@@ -155,19 +155,19 @@ inline std::string run(const Vector& vector) {
   dependencies.configure_surface = &record_configure;
   dependencies.draw_rectangle = &record_rectangle;
   if (vector.operation == 0x473AE5U) {
-    draw_window_tint_473ae5(
+    draw_window_tint(
         current.object.data(), nullptr,
         static_cast<std::uint32_t>(vector.value));
   } else if (vector.operation == 0x473BEFU) {
-    draw_window_edge_473bef(current.object.data(), nullptr);
+    draw_window_edge(current.object.data(), nullptr);
   } else if (vector.operation == 0x473A5BU) {
-    refresh_window_thumb_473a5b(
+    refresh_window_thumb(
         current.object.data(), nullptr, vector.value);
   } else if (vector.operation == 0x473A30U) {
-    set_window_span_473a30(
+    set_window_span(
         current.object.data(), nullptr, vector.value);
   } else if (vector.operation == 0x4736ECU) {
-    redraw_window_frame_4736ec(current.object.data(), nullptr);
+    redraw_window_frame(current.object.data(), nullptr);
   } else {
     throw std::runtime_error("unknown window frame operation");
   }

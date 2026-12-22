@@ -54,14 +54,14 @@ const std::uint8_t* native_bytes(std::uintptr_t address) noexcept {
 
 void* __fastcall default_probe_image(void* container, void*) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      container_initial_probe_40e090(container)));
+      container_initial_probe(container)));
 }
 
 std::uint8_t* __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset, std::uint32_t first,
     std::uint32_t count) noexcept {
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
-      container_extent_pointer_47fa40(container, offset, first, count)));
+      container_extent_pointer(container, offset, first, count)));
 }
 
 void __fastcall default_set_text_state(
@@ -73,14 +73,14 @@ void __fastcall default_set_text_state(
 
 void __fastcall default_set_text_color(
     void* cursor, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(cursor)->surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall default_set_text_tail(
     void* cursor, void*, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
+  set_text_surface_tail_color(
       static_cast<TextLayoutCursor*>(cursor)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -91,11 +91,11 @@ void __fastcall default_move_text(
 }
 
 std::uint32_t __cdecl default_first_range(std::uint32_t value) noexcept {
-  return first_range_is_enabled_420ab6(value);
+  return first_range_is_enabled(value);
 }
 
 std::uint32_t __cdecl default_second_range(std::uint32_t value) noexcept {
-  return second_range_is_enabled_420b42(value);
+  return second_range_is_enabled(value);
 }
 
 void __fastcall default_store_state(
@@ -105,33 +105,33 @@ void __fastcall default_store_state(
 
 MapUnitHoverDependencies kDefaultDependencies = {
     &action_code_at_tile_435991,
-    &prepare_map_origin_motion_45461c,
-    &render_map_region_45218f,
+    &prepare_map_origin_motion,
+    &render_map_region,
     &default_probe_image,
-    &capture_surface_bitmap_47e251,
-    &resolve_map_cursor_4544d3,
-    &retain_render_frame_41e5db,
-    &configure_map_region_453c17,
-    &draw_map_offset_bitmap_451913,
+    &capture_surface_bitmap,
+    &resolve_map_cursor,
+    &retain_render_frame,
+    &configure_map_region,
+    &draw_map_offset_bitmap,
     &default_set_text_state,
     &default_set_text_color,
     &default_set_text_tail,
     &default_move_text,
     &draw_formatted_text_40faa0,
-    &byte_in_12_16_435182,
-    &command_is_five_or_six_455c3a,
+    &byte_in_12_16,
+    &command_is_five_or_six,
     &default_first_range,
-    &editable_key_420b17,
-    &selection_key_420b98,
+    &editable_key,
+    &selection_key,
     &default_second_range,
     &default_lookup_container,
     &copy_bytes_47fcfd,
-    &grayscale_palette_bitmap_43087a,
-    &wait_for_cursor_interaction_end_42c600,
-    &scroll_map_cursor_455cb2,
+    &grayscale_palette_bitmap,
+    &wait_for_cursor_interaction_end,
+    &scroll_map_cursor,
     &default_store_state,
-    &refresh_map_state_453e32,
-    &release_render_frame_41e5f6,
+    &refresh_map_state,
+    &release_render_frame,
     reinterpret_cast<void*>(kImageContainer4ae4c8),
     reinterpret_cast<void*>(kTextureContainer4aeb50),
     nullptr,
@@ -147,7 +147,7 @@ MapUnitHoverDependencies dependencies = kDefaultDependencies;
 
 MapUnitHoverDependencies& map_unit_hover_dependencies() noexcept {
   if (dependencies.text_cursor_492f38 == nullptr) {
-    dependencies.text_cursor_492f38 = &fixed_text_layout_cursor_492f38();
+    dependencies.text_cursor_492f38 = &fixed_text_layout_cursor();
   }
   return dependencies;
 }
@@ -156,7 +156,7 @@ void reset_map_unit_hover_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_map_unit_hover_45576d(
+void __fastcall render_map_unit_hover(
     void* object, void*, const std::uint8_t* position,
     std::int32_t scroll_interaction) noexcept {
   auto& hooks = map_unit_hover_dependencies();
@@ -177,13 +177,13 @@ void __fastcall render_map_unit_hover_45576d(
   const auto unit = hooks.action_code_435991(position);
   if (position[0] == 0xFFU && position[1] == 0xFFU) return;
 
-  hooks.prepare_camera_45461c(object, nullptr);
+  hooks.prepare_camera(object, nullptr);
   hooks.render_region_45218f(object, nullptr, cell_x, cell_y, 1U, 1U);
   auto* const hover_image = static_cast<std::uint8_t*>(
-      hooks.probe_image_40e090(hooks.image_container_4ae4c8, nullptr));
+      hooks.probe_image_40e090(hooks.image_container, nullptr));
   hooks.capture_47e251(signed_u32(pixel_x), signed_u32(pixel_y), 0x30U, 0x30,
                        hover_image);
-  hooks.resolve_cursor_4544d3(object, nullptr, position);
+  hooks.resolve_cursor(object, nullptr, position);
 
   cell_x = static_cast<std::uint8_t>(
       cell_x + (cell_x >= half_extent ? -3 : 1));
@@ -195,17 +195,17 @@ void __fastcall render_map_unit_hover_45576d(
                          load_u32(object, 0x40U));
 
   hooks.retain_frame_41e5db();
-  hooks.configure_region_453c17(
+  hooks.configure_region(
       object, nullptr, cell_x, cell_y, 3U, 2U);
   hooks.draw_bitmap_451913(
       signed_u32(pixel_x + 8U), signed_u32(pixel_y + 8U), 0x30U, 0x30,
       static_cast<const std::uint8_t*>(
-          hooks.probe_image_40e090(hooks.image_container_4ae4c8, nullptr)),
+          hooks.probe_image_40e090(hooks.image_container, nullptr)),
       0U);
 
   hooks.set_text_state_40ed36(hooks.text_cursor_492f38, nullptr, 4U);
   hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x12U);
-  hooks.set_text_tail_40ecbc(hooks.text_cursor_492f38, nullptr, 0U);
+  hooks.set_text_tail(hooks.text_cursor_492f38, nullptr, 0U);
   const auto text_x = static_cast<std::uint32_t>(
       signed_u32(pixel_x + 0x40U) / 8);
   hooks.move_text_40ebd7(hooks.text_cursor_492f38, nullptr, text_x,
@@ -220,11 +220,11 @@ void __fastcall render_map_unit_hover_45576d(
   if (hooks.type_range_435182(unit) != 0U) {
     hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x35U);
     hooks.draw_text_40faa0(hooks.text_cursor_492f38,
-                          hooks.player_type_format_48e364);
+                          hooks.player_type_format);
   } else if (hooks.command_type_455c3a(unit) != 0U) {
     hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x15U);
     hooks.draw_text_40faa0(hooks.text_cursor_492f38,
-                          hooks.command_type_format_48e370);
+                          hooks.command_type_format);
   }
   hooks.set_text_color_40ec84(hooks.text_cursor_492f38, nullptr, 0x12U);
 
@@ -232,7 +232,7 @@ void __fastcall render_map_unit_hover_45576d(
   for (std::uint32_t index = 0; index < 4U; ++index) {
     const auto offset = index * 0x100U + 0x1A5C0U;
     const auto* const source = hooks.lookup_container_47fa40(
-        hooks.texture_container_4aeb50, nullptr, offset, 0U, 4U);
+        hooks.texture_container, nullptr, offset, 0U, 4U);
     hooks.copy_47fcfd(source, icon_pixels.data(), 0x100U);
     hooks.grayscale_43087a(icon_pixels.data(), 0x10, 0x10);
     hooks.draw_bitmap_451913(
@@ -240,42 +240,42 @@ void __fastcall render_map_unit_hover_45576d(
         signed_u32(pixel_y + 0x44U), 0x10U, 0x10, icon_pixels.data(), 4U);
   }
 
-  if (hooks.first_icon_range_420ab6(unit) != 0U) {
+  if (hooks.first_icon_range(unit) != 0U) {
     hooks.draw_bitmap_451913(
         signed_u32(pixel_x + 0x10U), signed_u32(pixel_y + 0x44U), 0x10U,
         0x10, hooks.lookup_container_47fa40(
-                   hooks.texture_container_4aeb50, nullptr, 0x1A5C0U, 0U, 4U),
+                   hooks.texture_container, nullptr, 0x1A5C0U, 0U, 4U),
         4U);
   }
-  if (hooks.editable_key_420b17(unit) != 0U) {
+  if (hooks.editable_key(unit) != 0U) {
     hooks.draw_bitmap_451913(
         signed_u32(pixel_x + 0x30U), signed_u32(pixel_y + 0x44U), 0x10U,
         0x10, hooks.lookup_container_47fa40(
-                   hooks.texture_container_4aeb50, nullptr, 0x1A6C0U, 0U, 4U),
+                   hooks.texture_container, nullptr, 0x1A6C0U, 0U, 4U),
         4U);
   }
-  if (hooks.selection_key_420b98(unit) != 0U) {
+  if (hooks.selection_key(unit) != 0U) {
     hooks.draw_bitmap_451913(
         signed_u32(pixel_x + 0x50U), signed_u32(pixel_y + 0x44U), 0x10U,
         0x10, hooks.lookup_container_47fa40(
-                   hooks.texture_container_4aeb50, nullptr, 0x1A7C0U, 0U, 4U),
+                   hooks.texture_container, nullptr, 0x1A7C0U, 0U, 4U),
         4U);
   }
-  if (hooks.fourth_icon_range_420b42(unit) != 0U) {
+  if (hooks.fourth_icon_range(unit) != 0U) {
     hooks.draw_bitmap_451913(
         signed_u32(pixel_x + 0x70U), signed_u32(pixel_y + 0x44U), 0x10U,
         0x10, hooks.lookup_container_47fa40(
-                   hooks.texture_container_4aeb50, nullptr, 0x1A8C0U, 0U, 4U),
+                   hooks.texture_container, nullptr, 0x1A8C0U, 0U, 4U),
         4U);
   }
 
   hooks.release_frame_41e5f6();
   if (scroll_interaction != 0) {
-    hooks.pump_interaction_42c600();
-    hooks.scroll_cursor_455cb2(object, nullptr);
-    hooks.pump_interaction_42c600();
-    hooks.store_camera_state_453e81(object, nullptr, 1U);
-    hooks.refresh_camera_state_453e32(object, nullptr);
+    hooks.pump_interaction();
+    hooks.scroll_cursor(object, nullptr);
+    hooks.pump_interaction();
+    hooks.store_camera_state(object, nullptr, 1U);
+    hooks.refresh_camera_state(object, nullptr);
   }
 }
 

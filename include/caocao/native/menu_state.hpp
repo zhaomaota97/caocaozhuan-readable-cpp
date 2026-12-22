@@ -47,12 +47,12 @@ void set_menu_state_dependencies(
 void reset_menu_state_dependencies() noexcept;
 const MenuStateDependencies& menu_state_dependencies() noexcept;
 
-void send_game_window_commands_475b17(std::uint32_t parameter) noexcept;
+void send_game_window_commands(std::uint32_t parameter) noexcept;
 void enable_game_menu_4759bc(std::uint32_t parameter) noexcept;
-void rebuild_game_menu_475967() noexcept;
-void clear_menu_check_marks_475cea(
+void rebuild_game_menu() noexcept;
+void clear_menu_check_marks(
     MenuHandleEntry menu, std::uint32_t count) noexcept;
-void update_checked_game_menu_state_426b35(
+void update_checked_game_menu_state(
     std::uint32_t parameter) noexcept;
 void update_selected_game_menu_state_426ba3() noexcept;
 void update_selected_game_menu_state_42979e() noexcept;

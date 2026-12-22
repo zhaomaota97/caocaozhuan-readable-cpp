@@ -99,7 +99,7 @@ inline Output run(const Vector& vector) {
   buffer.fill(0xa5U);
   using namespace caocao::native;
   list_control_grade_dependencies() = dependencies();
-  const auto result = format_list_control_grade_46cc75(
+  const auto result = format_list_control_grade(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x52000000U)),
       nullptr, reinterpret_cast<char*>(buffer.data()), vector.first,
       vector.second);

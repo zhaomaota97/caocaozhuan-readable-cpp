@@ -84,7 +84,7 @@ void* __cdecl default_initialize_text_object(void* object) noexcept {
 
 std::int32_t __cdecl default_append_exit_callback(
     std::uint32_t callback) noexcept {
-  return append_heap_vector_boolean_481100(callback);
+  return append_heap_vector_boolean(callback);
 }
 
 void __fastcall default_install_window_tracker(
@@ -96,11 +96,11 @@ void __fastcall default_install_window_tracker(
 
 std::uint8_t* __cdecl default_copy_string(
     std::uint8_t* destination, const std::uint8_t* source) noexcept {
-  return copy_c_string_481190(destination, source);
+  return copy_c_string(destination, source);
 }
 
 void __cdecl default_select_tab(std::int32_t tab) noexcept {
-  select_settings_tab_4790da(tab);
+  select_settings_tab(tab);
 }
 
 void __fastcall default_refresh_panel(
@@ -166,7 +166,7 @@ void reset_settings_window_initialization_dependencies() noexcept {
   };
 }
 
-void __fastcall initialize_settings_window_478f7b(
+void __fastcall initialize_settings_window(
     void* action_record, void*, void* window) noexcept {
   auto& hooks = current_dependencies;
   auto& state = current_state;

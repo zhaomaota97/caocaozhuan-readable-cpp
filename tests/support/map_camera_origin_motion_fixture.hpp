@@ -96,7 +96,7 @@ inline void __fastcall capture_animate(
     void* object, void* unused_edx, std::uint32_t x,
     std::uint32_t y) noexcept {
   context().trace += "animate:x=" + hex8(x) + ":y=" + hex8(y) + ";";
-  caocao::native::animate_map_origin_454cef(
+  caocao::native::animate_map_origin(
       object, unused_edx, x, y);
 }
 
@@ -124,11 +124,11 @@ inline std::string run(const Vector& vector) {
   map_camera_origin_motion_dependencies().wait_476882 = &capture_wait;
   map_camera_origin_motion_dependencies().animate_454cef = &capture_animate;
   if (vector.function == "prepare") {
-    prepare_map_origin_motion_45461c(object.data(), nullptr);
+    prepare_map_origin_motion(object.data(), nullptr);
   } else if (vector.function == "recenter") {
-    recenter_map_origin_45573c(object.data(), nullptr);
+    recenter_map_origin(object.data(), nullptr);
   } else {
-    animate_map_origin_454cef(
+    animate_map_origin(
         object.data(), nullptr, vector.target_x, vector.target_y);
   }
   reset_map_camera_origin_motion_dependencies();

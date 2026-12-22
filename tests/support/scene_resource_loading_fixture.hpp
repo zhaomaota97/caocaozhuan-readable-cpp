@@ -200,7 +200,7 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
   current.vector = &vector;
   current.trace.clear();
 
-  const auto result = caocao::native::load_scene_resource_4014f8(
+  const auto result = caocao::native::load_scene_resource(
       buffer.data(),
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(fields[7])),
       fields[4], fields[5], fields[6], dependencies);

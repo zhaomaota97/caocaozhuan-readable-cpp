@@ -7,7 +7,7 @@
 namespace caocao::native {
 namespace {
 
-FixedExitRegistrationEntry entry = &append_heap_vector_boolean_481100;
+FixedExitRegistrationEntry entry = &append_heap_vector_boolean;
 
 std::int32_t register_callback(std::uint32_t callback) noexcept {
   return entry(callback);
@@ -20,7 +20,7 @@ FixedExitRegistrationEntry& fixed_exit_registration_entry() noexcept {
 }
 
 void reset_fixed_exit_registration_entry() noexcept {
-  entry = &append_heap_vector_boolean_481100;
+  entry = &append_heap_vector_boolean;
 }
 
 #define CAOCAO_IMPLEMENT_FIXED_EXIT_REGISTRATION(address, callback) \

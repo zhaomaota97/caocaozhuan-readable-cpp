@@ -329,7 +329,7 @@ std::string run(const Vector& vector) {
   events.clear();
   std::array<std::uint8_t, 0x48> record{};
   record[0x2B] = static_cast<std::uint8_t>(vector.class_index);
-  refresh_action_terrain_panel_477b62(
+  refresh_action_terrain_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   return "name=" + vector.name + " events=" + events;
 }

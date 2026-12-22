@@ -39,7 +39,7 @@ int __stdcall system_is_window(void* window) noexcept {
 }
 
 std::uint32_t default_lookup_tracker(std::uint32_t key) noexcept {
-  return list_control_lookup_46d1d5(key);
+  return list_control_lookup(key);
 }
 
 constexpr DialogWindowActivationDependencies kDefaultDependencies = {
@@ -68,7 +68,7 @@ void reset_dialog_window_activation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall prepare_embedded_window_46e70c(
+void __fastcall prepare_embedded_window(
     void* receiver, void* unused_edx, void* window) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;
@@ -79,7 +79,7 @@ void __fastcall prepare_embedded_window_46e70c(
   hooks.attach_window(receiver, nullptr, window);
 }
 
-std::uint32_t __cdecl probe_tracked_window_46e9f9(void* window) noexcept {
+std::uint32_t __cdecl probe_tracked_window(void* window) noexcept {
   auto& hooks = dependencies;
   if (hooks.is_window(window) == 0) return 0U;
   const auto tracked = hooks.lookup_tracker(static_cast<std::uint32_t>(

@@ -259,7 +259,7 @@ inline std::string run(const Vector& vector) {
   install_dependencies();
 
   if (vector.function == 0x0041ECF8U) {
-    render_offset_text_41ecf8(
+    render_offset_text(
         std::bit_cast<std::int32_t>(vector.left),
         std::bit_cast<std::int32_t>(vector.top),
         std::bit_cast<std::int32_t>(vector.right),
@@ -267,7 +267,7 @@ inline std::string run(const Vector& vector) {
         std::bit_cast<std::int32_t>(vector.width), vector.offset,
         vector.surface_mode, current.text, vector.text_flag);
   } else if (vector.function == 0x0040B940U) {
-    show_startup_splash_40b940(vector.selector, current.text);
+    show_startup_splash(vector.selector, current.text);
   }
 
   reset_offset_text_render_dependencies();

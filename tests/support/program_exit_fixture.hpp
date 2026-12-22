@@ -83,15 +83,15 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   detail::active = &vector;
   detail::events.clear();
-  set_program_exit_state_4b6a6c(vector.program_exit_state);
+  set_program_exit_state(vector.program_exit_state);
   program_exit_dependencies() = {
       &detail::confirm_hook,
       &detail::hide_hook,
       &detail::destroy_hook,
   };
-  request_program_exit_474ba7();
+  request_program_exit();
   reset_program_exit_dependencies();
-  set_program_exit_state_4b6a6c(0U);
+  set_program_exit_state(0U);
   return "name=" + vector.name + " result=00000000 events=" +
          detail::events;
 }

@@ -112,7 +112,7 @@ inline Output run(const Vector& vector) {
       &record_level,
   };
   Output output;
-  output.result = average_action_record_level_40c14f();
+  output.result = average_action_record_level();
   reset_action_record_average_level_dependencies();
   output.events = ctx.events;
   return output;

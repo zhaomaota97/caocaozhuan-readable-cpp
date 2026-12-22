@@ -126,19 +126,19 @@ inline std::string run(Vector vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x004400A2U:
-      result = action_class_is_two_or_four_4400a2(
+      result = action_class_is_two_or_four(
           object.data(), nullptr);
       break;
     case 0x0043FF6EU:
-      result = action_class_is_in_physical_set_43ff6e(
+      result = action_class_is_in_physical_set(
           object.data(), nullptr);
       break;
     case 0x004400E1U:
-      result = action_class_is_in_default_set_4400e1(
+      result = action_class_is_in_default_set(
           object.data(), nullptr);
       break;
     case 0x0044015AU:
-      result = action_field_meets_fifth_44015a(
+      result = action_field_meets_fifth(
           object.data(), nullptr, vector.argument0);
       break;
     default:

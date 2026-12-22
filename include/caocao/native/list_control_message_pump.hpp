@@ -49,7 +49,7 @@ void reset_list_control_message_pump_dependencies() noexcept;
 // maintaining the native drag/session cursor state and the exact 300 ms timer,
 // message classification, cursor selection, translation and teardown order.
 // The native epilogue leaves the final KillTimer result in EAX.
-std::uint32_t __fastcall pump_list_control_messages_46d4d7(
+std::uint32_t __fastcall pump_list_control_messages(
     void* object) noexcept;
 
 }  // namespace caocao::native

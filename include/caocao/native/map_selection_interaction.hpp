@@ -48,7 +48,7 @@ struct MapSelectionInteractionDependencies {
   MapSelectionInitializeEntry initialize_pair_45f710;
   MapSelectionExitEntry register_exit_481100;
   MapSelectionSendMessageEntry send_message;
-  MapSelectionReceiverEntry refresh_map_state_453e32;
+  MapSelectionReceiverEntry refresh_map_state;
   MapSelectionReceiverEntry refresh_cursor_453ea8;
   MapSelectionCursorUpdateEntry update_cursor_454003;
   MapSelectionCopyEntry copy_coordinates_4065a0;
@@ -57,7 +57,7 @@ struct MapSelectionInteractionDependencies {
   MapSelectionNoArgEntry pump_message_47eac4;
   MapSelectionMapStateEntry map_interaction_state_454709;
   MapSelectionTimingEntry timing_ready_42f7f0;
-  MapSelectionIncrementEntry increment_record_05_406730;
+  MapSelectionIncrementEntry increment_record_05;
   MapSelectionReceiverEntry refresh_map_region_453b13;
   MapSelectionDelayEntry start_delay_42c4cb;
   MapSelectionUnitByteEntry unit_configuration_418c90;
@@ -67,7 +67,7 @@ struct MapSelectionInteractionDependencies {
   MapSelectionPredicateEntry unit_flag_406710;
   MapSelectionVisibleEntry is_window_visible;
   MapSelectionIdentityEntry action_identity_45f670;
-  MapSelectionSelectEntry select_action_identity_479795;
+  MapSelectionSelectEntry select_action_identity;
 };
 
 MapSelectionInteractionDependencies&
@@ -81,21 +81,21 @@ void reset_map_selection_interaction_dependencies() noexcept;
 // Edge scrolling advances the fixed map record on each ready four-tick delay.
 // A completed loop invalidates the first coordinate byte; an immediate
 // interaction-one exit preserves it.
-const std::uint8_t* __fastcall select_map_interaction_4541a9(
+const std::uint8_t* __fastcall select_map_interaction(
     void* object, void* unused_edx, std::uint8_t mode,
     std::uint8_t selected_index) noexcept;
 
 // Native statics used by 0x004541A9: initialization byte 0x004B4240, cursor
 // pair 0x004B4244, map edge state 0x004B4234 and selected unit 0x004B5DD8.
-std::uint8_t map_selection_initialization_flags_4b4240() noexcept;
-const std::uint8_t* map_selection_coordinate_4b4244() noexcept;
-std::uint8_t map_selection_edge_state_4b4234() noexcept;
-std::uint8_t map_selection_unit_index_4b5dd8() noexcept;
-void set_map_selection_unit_index_4b5dd8(std::uint8_t value) noexcept;
-void set_map_selection_state_4541a9(
+std::uint8_t map_selection_initialization_flags() noexcept;
+const std::uint8_t* map_selection_coordinate() noexcept;
+std::uint8_t map_selection_edge_state() noexcept;
+std::uint8_t map_selection_unit_index() noexcept;
+void set_map_selection_unit_index(std::uint8_t value) noexcept;
+void set_map_selection_state(
     std::uint8_t initialization_flags, std::uint8_t coordinate_x,
     std::uint8_t coordinate_y, std::uint8_t edge_state,
     std::uint8_t unit_index) noexcept;
-void set_map_selection_edge_state_4b4234(std::uint8_t value) noexcept;
+void set_map_selection_edge_state(std::uint8_t value) noexcept;
 
 }  // namespace caocao::native

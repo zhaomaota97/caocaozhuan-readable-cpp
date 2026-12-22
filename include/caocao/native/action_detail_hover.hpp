@@ -40,18 +40,18 @@ void reset_action_detail_hover_dependencies() noexcept;
 // Native function 0x0047733C. Resolve the cursor window, then test the three
 // action-detail rows assembled from controls 0x56F/0x572/0x575 and their paired
 // description controls 0x579/0x578/0x57A. Return 0xFF when no row is hit.
-std::uint8_t __cdecl action_detail_hover_index_47733c(void* parent) noexcept;
+std::uint8_t __cdecl action_detail_hover_index(void* parent) noexcept;
 
 // Native function 0x00477442. Preserve the native comparison that masks the
 // selector to 16 bits and then compares it with 32-bit 0xFFFFFFFF, which cannot
 // match; resolve the hovered row and capture only for rows zero through two.
-std::int32_t __cdecl begin_action_detail_hover_477442(
+std::int32_t __cdecl begin_action_detail_hover(
     void* parent, std::uint32_t selector) noexcept;
 
 // Native function 0x0047748B. When the hovered row changes, redraw the old and
 // new controls in native order, release capture when leaving all rows and store
 // the new row byte.
-void __cdecl update_action_detail_hover_47748b(
+void __cdecl update_action_detail_hover(
     void* parent, std::uint8_t* state) noexcept;
 
 }  // namespace caocao::native

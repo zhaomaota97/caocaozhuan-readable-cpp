@@ -182,7 +182,7 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x00425C48U:
-      result = call_25fe0_and_return_one_425c48(receiver, nullptr);
+      result = call_25fe0_and_return_one(receiver, nullptr);
       break;
     case 0x00417966U:
       result = forward_417966(receiver, nullptr);
@@ -194,10 +194,10 @@ inline std::string run(const Vector& vector) {
       result = forward_45bcd0(&receiver_field, nullptr);
       break;
     case 0x004758B0U:
-      result = end_dialog_two_4758b0(&receiver_field, nullptr);
+      result = end_dialog_two(&receiver_field, nullptr);
       break;
     case 0x0046A693U:
-      result = register_fixed_object_46a693();
+      result = register_fixed_object();
       break;
     case 0x004745FEU:
       result = forward_4745fe(receiver, nullptr, vector.argument0);

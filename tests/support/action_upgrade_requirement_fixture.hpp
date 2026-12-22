@@ -135,7 +135,7 @@ inline std::string run(const Vector& vector) {
       &state,
       &dispatch_error,
   };
-  const auto result = caocao::native::upgrade_action_availability_41c4e9(
+  const auto result = caocao::native::upgrade_action_availability(
       vector.item, vector.unit, static_cast<int>(vector.suppress_errors));
   caocao::native::reset_action_upgrade_requirement_dependencies();
   return "name=" + vector.name + " result=" + hex8(result) +

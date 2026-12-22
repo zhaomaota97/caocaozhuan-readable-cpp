@@ -103,7 +103,7 @@ void reset_rich_edit_modal_layout_dependencies() noexcept;
 // the measured extent, refresh text and style, discover up to three BUTTON
 // siblings, sort them by screen-left, distribute them across the remaining
 // client width, focus any default button, and center the dialog over its parent.
-void __fastcall layout_rich_edit_modal_46f335(
+void __fastcall layout_rich_edit_modal(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

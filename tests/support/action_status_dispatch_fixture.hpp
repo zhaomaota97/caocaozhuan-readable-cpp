@@ -131,7 +131,7 @@ inline bool __cdecl mode_is_three() noexcept {
 inline std::uint8_t* copy_text(
     std::uint8_t* output, const std::uint8_t* source) noexcept {
   auto& state = context();
-  auto* const result = caocao::native::copy_text_until_line_marker_4179a5(
+  auto* const result = caocao::native::copy_text_until_line_marker(
       nullptr, output, source);
   state.trace += "copy=" + text_hex(output) + ';';
   return result;

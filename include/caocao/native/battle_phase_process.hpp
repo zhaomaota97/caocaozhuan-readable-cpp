@@ -26,22 +26,22 @@ using BattlePhaseActionStoreEntry = void (__fastcall*)(
     void* action, void* unused_edx, std::uint32_t value) noexcept;
 
 struct BattlePhaseProcessDependencies {
-  BattlePhaseMethodIntEntry update_title_window_476176;
+  BattlePhaseMethodIntEntry update_title_window;
   BattlePhaseValueEntry enable_game_menu_4759bc;
-  BattlePhaseMethodEntry clear_map_state_44a421;
-  BattlePhaseNoArgEntry hide_action_dialog_479bf1;
+  BattlePhaseMethodEntry clear_map_state;
+  BattlePhaseNoArgEntry hide_action_dialog;
   BattlePhaseUpdateWindowEntry update_window;
-  BattlePhaseSequenceEntry process_sequence_4180c1;
+  BattlePhaseSequenceEntry process_sequence;
   BattlePhaseNoArgEntry pump_message_47eac4;
   BattlePhaseRecordByteEntry record_state_418c90;
   BattlePhaseRecordU32Entry action_index_45f670;
-  BattlePhaseActionPredicateEntry action_configuration_clear_41a190;
+  BattlePhaseActionPredicateEntry action_configuration_clear;
   BattlePhaseActionByteEntry action_byte_44f9c0;
   BattlePhaseSaturatingEntry saturating_sum_47fab5;
-  BattlePhaseActionStoreEntry store_action_byte_443180;
-  BattlePhaseNoArgEntry reset_session_window_4764b8;
-  BattlePhaseNoArgEntry reset_game_window_47b4f7;
-  BattlePhaseNoArgEntry prompt_and_save_44ed5b;
+  BattlePhaseActionStoreEntry store_action_byte;
+  BattlePhaseNoArgEntry reset_session_window;
+  BattlePhaseNoArgEntry reset_game_window;
+  BattlePhaseNoArgEntry prompt_and_save;
 };
 
 BattlePhaseProcessDependencies& battle_phase_process_dependencies() noexcept;
@@ -52,7 +52,7 @@ void reset_battle_phase_process_dependencies() noexcept;
 // player unit records, and for eligible state-2 records saturate action byte
 // +0 from 1 and store it at action byte +0x28. The tail always resets session
 // and game windows, runs the save prompt, and processes the sequence once more.
-void __fastcall process_battle_phase_44ebfd(
+void __fastcall process_battle_phase(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

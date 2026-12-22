@@ -61,7 +61,7 @@ struct FixedReceiverWrapperDependencies {
   FixedReceiverNoArgEntry restore_window_layout_47b4f7;
   FixedReceiverNoArgEntry hide_child_windows_4607ff;
   FixedReceiverMethodEntry close_fixed_4b69b8_474619;
-  FixedReceiverMethodEntry close_cd_fixed_4b69b8_47443f;
+  FixedReceiverMethodEntry close_cd_fixed;
   FixedReceiverMethodEntry stop_fixed_sound_4b69b0_474652;
   FixedReceiverValueEntry close_fixed_video_41f80d;
   FixedReceiverNoArgEntry restore_logo_42b6b2;
@@ -71,7 +71,7 @@ struct FixedReceiverWrapperDependencies {
   FixedReceiverNoArgEntry compact_fixed_476870;
   FixedReceiverNoArgEntry compact_fixed_476882;
   FixedReceiverNoArgEntry pump_mouse_42c600;
-  FixedReceiverFiveValueEntry configure_fixed_mci_41f862;
+  FixedReceiverFiveValueEntry configure_fixed_mci;
   FixedReceiverValueEntry initialize_scene_431290;
   FixedReceiverValueEntry destroy_runtime_42b5f0;
 };
@@ -108,26 +108,26 @@ std::uint32_t __cdecl destroy_fixed_4b69b0_4743bf() noexcept;
 std::uint32_t __cdecl destroy_fixed_4b6cc8_479155() noexcept;
 
 // Native function 0x0042B7B7. Invoke 0x0042B5F0 with the fixed argument one.
-std::uint32_t __cdecl invoke_fixed_one_42b7b7() noexcept;
+std::uint32_t __cdecl invoke_fixed_one() noexcept;
 
 // Native function 0x0042B5CD. Release the final three fixed memory holders.
-std::uint32_t __cdecl release_final_memory_holders_42b5cd() noexcept;
+std::uint32_t __cdecl release_final_memory_holders() noexcept;
 
 // Native function 0x0042B57D. Release seven fixed holders and then 0x0042B5CD.
-std::uint32_t __cdecl release_memory_holders_42b57d() noexcept;
+std::uint32_t __cdecl release_memory_holders() noexcept;
 
 // Native function 0x0042B540. Tear down the renderer and its fixed holders.
-std::uint32_t __cdecl release_renderer_state_42b540(
+std::uint32_t __cdecl release_renderer_state(
     std::uint32_t message_value) noexcept;
 
 // Native function 0x0042B5F0. Tear down the game runtime and preserve the mode
 // argument's full-dword branch semantics.
-std::uint32_t __cdecl destroy_game_runtime_42b5f0(
+std::uint32_t __cdecl destroy_game_runtime(
     std::uint32_t mode) noexcept;
 
 // Native function 0x0042B7C6. Select the startup scene mode and tear down the
 // runtime after the fixed input, sound and rendering sequences.
-std::uint32_t __cdecl select_startup_scene_42b7c6(
+std::uint32_t __cdecl select_startup_scene(
     std::uint32_t mode) noexcept;
 
 }  // namespace caocao::native

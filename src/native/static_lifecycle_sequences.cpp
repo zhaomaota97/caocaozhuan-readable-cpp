@@ -13,9 +13,9 @@ void invoke_default_step(std::uintptr_t address) noexcept {
   switch (address) {
     case 0x0040B592U: clear_global_492e08_40b592(); break;
     case 0x0040B5A1U: register_exit_callback_0040B5A1(); break;
-    case 0x0041957FU: initialize_fixed_zero_state_41957f(); break;
+    case 0x0041957FU: initialize_fixed_zero_state(); break;
     case 0x0041958EU: register_exit_callback_0041958E(); break;
-    case 0x0041EF4FU: initialize_fixed_string_state_41ef4f(); break;
+    case 0x0041EF4FU: initialize_fixed_string_state(); break;
     case 0x0041EF5EU: register_exit_callback_0041EF5E(); break;
     case 0x0041EF8EU: initialize_fixed_surface_497aa0_41ef8e(); break;
     case 0x0041EF9DU: register_exit_callback_0041EF9D(); break;
@@ -31,9 +31,9 @@ void invoke_default_step(std::uintptr_t address) noexcept {
     case 0x0042B44FU: register_exit_callback_0042B44F(); break;
     case 0x0042B47FU: clear_global_4ae4bc_42b47f(); break;
     case 0x0042B48EU: register_exit_callback_0042B48E(); break;
-    case 0x0045F89EU: initialize_fixed_fields_45f89e(); break;
+    case 0x0045F89EU: initialize_fixed_fields(); break;
     case 0x0045F8ADU: register_exit_callback_0045F8AD(); break;
-    case 0x0047435FU: initialize_fixed_window_47435f(); break;
+    case 0x0047435FU: initialize_fixed_window(); break;
     case 0x0047436EU: register_exit_callback_0047436E(); break;
     case 0x0047439EU: initialize_global_4b69b0_47439e(); break;
     case 0x004743ADU: register_exit_callback_004743AD(); break;

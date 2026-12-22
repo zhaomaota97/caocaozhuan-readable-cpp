@@ -155,7 +155,7 @@ inline Context& context() {
 inline std::uint8_t unit_index_from_pointer(const void* pointer) {
   const auto* const bytes = static_cast<const std::uint8_t*>(pointer);
   const auto* const base =
-      caocao::native::differential_unit_record_4b2c50(0U);
+      caocao::native::differential_unit_record(0U);
   return static_cast<std::uint8_t>((bytes - base) / 0x24U);
 }
 
@@ -265,7 +265,7 @@ inline std::uint8_t __fastcall class_record_byte(
     const void* record, void*) noexcept {
   std::size_t bytes = 0;
   const auto* const table =
-      caocao::native::differential_action_equipment_table_4af4c0(bytes);
+      caocao::native::differential_action_equipment_table(bytes);
   const auto offset = static_cast<const std::uint8_t*>(record) - table;
   context().trace += "class:" + hex32(static_cast<std::uint32_t>(offset)) +
       ':' + hex2(context().vector->class_record) + ';';
@@ -339,11 +339,11 @@ inline Result run(const Vector& vector) {
   current.range_coordinate = {0U, 0U};
   current.selection_coordinate = {0xFFU, 0xFFU};
 
-  seed_differential_unit_records_4b2c50(0U);
+  seed_differential_unit_records(0U);
   set_differential_global_value(0x004B422CU, vector.map_width);
   set_global_byte_4b4230(vector.global_flags);
   set_global_byte_4b2c28(vector.fallback);
-  set_map_selection_unit_index_4b5dd8(0xEEU);
+  set_map_selection_unit_index(0xEEU);
 
   reset_unit_action_selection_dependencies();
   auto& hooks = unit_action_selection_dependencies();
@@ -355,14 +355,14 @@ inline Result run(const Vector& vector) {
   hooks.copy_coordinates_4065a0 = &detail::copy;
   hooks.lookup_container_47fa40 = &detail::lookup;
   hooks.fill_bytes_47fd13 = &detail::fill;
-  hooks.expand_range_436586 = &detail::expand;
-  hooks.set_outline_4539dc = &detail::outline;
-  hooks.prepare_camera_45461c = &detail::prepare;
+  hooks.expand_range = &detail::expand;
+  hooks.set_outline = &detail::outline;
+  hooks.prepare_camera = &detail::prepare;
   hooks.refresh_map_453b13 = &detail::refresh;
   hooks.run_title_action_42f699 = &detail::run_title;
   hooks.special_class_43f917 = &detail::special_class;
   hooks.class_record_byte_425b50 = &detail::class_record_byte;
-  hooks.select_interaction_4541a9 = &detail::select;
+  hooks.select_interaction = &detail::select;
   hooks.pump_message_47eac4 = &detail::pump;
   hooks.occupant_435884 = &detail::occupant;
   hooks.play_sound_47467a = &detail::sound;
@@ -373,7 +373,7 @@ inline Result run(const Vector& vector) {
   std::array<std::uint8_t, 0x1B88> object{};
   object[0x61] = 0x5AU;
   object[0x1B78] = 0xA5U;
-  const auto result = select_unit_action_45533d(
+  const auto result = select_unit_action(
       object.data(), nullptr, vector.unit_index, vector.range_mode,
       vector.interaction_mode, vector.class_index);
 
@@ -385,7 +385,7 @@ inline Result run(const Vector& vector) {
       (static_cast<std::uint32_t>(object[0x1B79]) << 8U) |
       (static_cast<std::uint32_t>(object[0x1B7A]) << 16U) |
       (static_cast<std::uint32_t>(object[0x1B7B]) << 24U);
-  output.selected_unit = map_selection_unit_index_4b5dd8();
+  output.selected_unit = map_selection_unit_index();
   for (const auto& selection : vector.selections) {
     const auto offset = 0x12C0U + selection.first +
         selection.second * vector.map_width;
@@ -396,7 +396,7 @@ inline Result run(const Vector& vector) {
   set_global_byte_4b4230(0U);
   set_global_byte_4b2c28(0U);
   set_differential_global_value(0x004B422CU, 0U);
-  set_map_selection_unit_index_4b5dd8(0U);
+  set_map_selection_unit_index(0U);
   current.vector = nullptr;
   return output;
 }

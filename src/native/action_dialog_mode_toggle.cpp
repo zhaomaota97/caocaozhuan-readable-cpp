@@ -21,7 +21,7 @@ constexpr std::int32_t kHideWindow = 0;
 constexpr std::int32_t kShowWindow = 5;
 
 void __cdecl play_mode_sound() noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       reinterpret_cast<DirectSoundState*>(
           static_cast<std::uintptr_t>(0x004B69B0U)),
       nullptr, 0);
@@ -67,7 +67,7 @@ void reset_action_dialog_mode_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall toggle_action_dialog_mode_46b9dc(
+void __fastcall toggle_action_dialog_mode(
     void* receiver, void*, std::uint32_t mode) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);

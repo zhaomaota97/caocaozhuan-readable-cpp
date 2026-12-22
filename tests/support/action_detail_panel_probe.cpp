@@ -205,7 +205,7 @@ std::string run(const Vector& vector) {
     record[0x2E + index * 3] = static_cast<std::uint8_t>(vector.units[index]);
     record[0x2F + index * 3] = static_cast<std::uint8_t>(vector.values[index]);
   }
-  refresh_action_detail_panel_476eab(
+  refresh_action_detail_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   return "name=" + vector.name + " events=" + events;
 }

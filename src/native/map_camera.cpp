@@ -67,16 +67,16 @@ void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
 void __fastcall default_render_region_45218f(
     void* object, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
-  render_map_region_45218f(
+  render_map_region(
       object, unused_edx, x, y, width, height);
 }
 
 void __cdecl default_retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 std::intptr_t __stdcall default_send_message(
@@ -99,9 +99,9 @@ void __fastcall default_refresh_region_453b13(
   refresh_map_region_453b13(object, unused_edx);
 }
 
-void __fastcall default_refresh_viewport_44a6db(
+void __fastcall default_refresh_viewport(
     void* state, void* unused_edx) noexcept {
-  refresh_map_viewport_44a6db(state, unused_edx);
+  refresh_map_viewport(state, unused_edx);
 }
 
 std::int32_t __stdcall default_is_window_visible(void* window) noexcept {
@@ -112,35 +112,35 @@ std::uint8_t* __fastcall default_lookup_container_47fa40(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
-      container_extent_pointer_47fa40(object, offset, first_index, count)));
+      container_extent_pointer(object, offset, first_index, count)));
 }
 
 void __cdecl default_draw_border(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept {
-  draw_map_viewport_border_4611fa(left, top, right, bottom, restore);
+  draw_map_viewport_border(left, top, right, bottom, restore);
 }
 
 void __fastcall default_refresh_state_453e32(
     void* object, void* unused_edx) noexcept {
-  refresh_map_state_453e32(object, unused_edx);
+  refresh_map_state(object, unused_edx);
 }
 
-void __fastcall default_move_camera_454b7e(
+void __fastcall default_move_camera(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept {
-  move_map_camera_454b7e(object, unused_edx, x, y, mode);
+  move_map_camera(object, unused_edx, x, y, mode);
 }
 
 void* __fastcall default_lookup_container_40e090(
     void* object, void*) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      container_initial_probe_40e090(object)));
+      container_initial_probe(object)));
 }
 
-void __fastcall default_draw_reachable_44a436(
+void __fastcall default_draw_reachable(
     void* state, void* unused_edx) noexcept {
-  draw_map_reachable_area_44a436(state, unused_edx);
+  draw_map_reachable_area(state, unused_edx);
 }
 
 void* __stdcall default_set_active_window(void* window) noexcept {
@@ -149,19 +149,19 @@ void* __stdcall default_set_active_window(void* window) noexcept {
 
 std::uint8_t __cdecl default_subtract_47fad0(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return byte_saturating_subtract_47fad0(first, second);
+  return byte_saturating_subtract(first, second);
 }
 
-void __fastcall default_refresh_subregion_453b48(
+void __fastcall default_refresh_subregion(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept {
-  refresh_map_subregion_453b48(
+  refresh_map_subregion(
       object, unused_edx, x, y, width, height);
 }
 
 void __fastcall default_prepare_origin_motion(
     void* object, void* unused_edx) noexcept {
-  prepare_map_origin_motion_45461c(object, unused_edx);
+  prepare_map_origin_motion(object, unused_edx);
 }
 
 std::uint8_t* __fastcall default_map_dimensions(
@@ -182,7 +182,7 @@ void __cdecl default_store_origin_y(
 
 void __fastcall default_reset_map_drag(
     void* object, void* unused_edx) noexcept {
-  reset_window_object_distance_460d59(object, unused_edx);
+  reset_window_object_distance(object, unused_edx);
 }
 
 std::int32_t __stdcall default_release_capture() noexcept {
@@ -198,7 +198,7 @@ constexpr MapCameraRegionDependencies kDefaultRegionDependencies = {
 constexpr MapCameraMoveDependencies kDefaultMoveDependencies = {
     &default_is_window_visible,
     &default_refresh_region_453b13,
-    &default_refresh_viewport_44a6db,
+    &default_refresh_viewport,
     &default_retain_frame,
     &default_release_frame,
 };
@@ -206,7 +206,7 @@ constexpr MapCameraMoveDependencies kDefaultMoveDependencies = {
 constexpr MapCameraSizeDependencies kDefaultSizeDependencies = {
     &default_send_message,
     &default_refresh_state_453e32,
-    &default_move_camera_454b7e,
+    &default_move_camera,
     &default_invalidate_rect,
     &default_update_window,
 };
@@ -215,55 +215,55 @@ constexpr MapCameraBorderDependencies kDefaultBorderDependencies = {
     &default_is_window_visible,
     &default_retain_frame,
     &default_release_frame,
-    &configure_selected_primary_surface_47d1f1,
+    &configure_selected_primary_surface,
     &default_lookup_container_47fa40,
-    &capture_surface_bitmap_47e251,
-    &draw_surface_rectangle_47dbc3,
-    &draw_surface_bitmap_47e09b,
+    &capture_surface_bitmap,
+    &draw_surface_rectangle,
+    &draw_surface_bitmap,
 };
 
 constexpr MapCameraViewportDependencies kDefaultViewportDependencies = {
-    &select_surface_draw_base_47cae3,
-    &set_selected_surface_mode_47d1ca,
+    &select_surface_draw_base,
+    &set_selected_surface_mode,
     &default_draw_border,
 };
 
 constexpr MapCameraReachableAreaDependencies
     kDefaultReachableAreaDependencies = {
-        &select_surface_draw_base_47cae3,
-        &set_selected_surface_mode_47d1ca,
-        &configure_selected_primary_surface_47d1f1,
-        &draw_surface_rectangle_47dbc3,
+        &select_surface_draw_base,
+        &set_selected_surface_mode,
+        &configure_selected_primary_surface,
+        &draw_surface_rectangle,
 };
 
 constexpr MapCameraInitializationDependencies
     kDefaultInitializationDependencies = {
-        &select_surface_draw_base_47cae3,
-        &set_selected_surface_mode_47d1ca,
-        &configure_selected_primary_surface_47d1f1,
+        &select_surface_draw_base,
+        &set_selected_surface_mode,
+        &configure_selected_primary_surface,
         &default_retain_frame,
         &default_lookup_container_40e090,
-        &draw_surface_bitmap_47e09b,
-        &default_draw_reachable_44a436,
-        &default_refresh_viewport_44a6db,
+        &draw_surface_bitmap,
+        &default_draw_reachable,
+        &default_refresh_viewport,
         &default_release_frame,
         &default_set_active_window,
 };
 
 constexpr MapCameraCursorDependencies kDefaultCursorDependencies = {
     &default_subtract_47fad0,
-    &default_refresh_subregion_453b48,
+    &default_refresh_subregion,
 };
 
 constexpr MapCameraDragFinishDependencies kDefaultDragFinishDependencies = {
     &default_prepare_origin_motion,
-    &set_pane_borders_44a842,
+    &set_pane_borders,
     &default_map_dimensions,
     &default_store_origin_x,
     &default_store_origin_y,
     &default_reset_map_drag,
     &default_release_capture,
-    &select_surface_draw_base_47cae3,
+    &select_surface_draw_base,
 };
 
 MapCameraRegionDependencies region_dependencies = kDefaultRegionDependencies;
@@ -371,7 +371,7 @@ void __fastcall refresh_map_region_453b13(
       static_cast<std::uint32_t>(y / 0x30));
 }
 
-void __fastcall refresh_map_subregion_453b48(
+void __fastcall refresh_map_subregion(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept {
   map_camera_region_dependencies().render_region_45218f(
@@ -380,7 +380,7 @@ void __fastcall refresh_map_subregion_453b48(
       static_cast<std::uint32_t>(height));
 }
 
-void __fastcall resolve_map_cursor_4544d3(
+void __fastcall resolve_map_cursor(
     void* object, void* unused_edx, const std::uint8_t* position) noexcept {
   const auto origin_x = signed_value(load_u32(object, 0x04U));
   const auto origin_y = signed_value(load_u32(object, 0x08U));
@@ -419,24 +419,24 @@ void __fastcall resolve_map_cursor_4544d3(
     height = 5;
   }
 
-  hooks.refresh_subregion_453b48(
+  hooks.refresh_subregion(
       object, unused_edx, static_cast<std::uint8_t>(local_x),
       static_cast<std::uint8_t>(local_y), width, height);
 }
 
-void __fastcall refresh_map_state_453e32(
+void __fastcall refresh_map_state(
     void* object, void* unused_edx) noexcept {
   if (field_u32_453e97(object) == 0U) return;
   auto& hooks = map_camera_region_dependencies();
   hooks.retain_frame_41e5db();
   store_u32_453e81(object, 0U);
-  refresh_map_subregion_453b48(
+  refresh_map_subregion(
       object, unused_edx, load_u8(object, 0x44), load_u8(object, 0x45),
       load_u8(object, 0x46), load_u8(object, 0x47));
   hooks.release_frame_41e5f6();
 }
 
-void __cdecl draw_map_viewport_border_4611fa(
+void __cdecl draw_map_viewport_border(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept {
   auto& hooks = map_camera_border_dependencies();
@@ -496,10 +496,10 @@ void __fastcall finish_map_drag(
     void* object, void* unused_edx) noexcept {
   auto& hooks = map_camera_drag_finish_dependencies();
   if (load_u32(object, 0U) != 0U) {
-    void* const geometry = window_layout_object_4b4250();
-    void* const condition = fixed_condition_state_4b3d08();
+    void* const geometry = window_layout_object();
+    void* const condition = fixed_condition_state();
     hooks.prepare_origin_motion(geometry, nullptr);
-    hooks.set_pane_borders_44a842(
+    hooks.set_pane_borders(
         condition, static_cast<const std::int32_t*>(object) + 0x0eU);
 
     const auto* dimensions =
@@ -524,12 +524,12 @@ void __fastcall finish_map_drag(
   hooks.select_surface_47cae3(0);
 }
 
-void __fastcall refresh_map_viewport_44a6db(
+void __fastcall refresh_map_viewport(
     void* state, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = map_camera_viewport_dependencies();
   auto* bytes = static_cast<std::uint8_t*>(state);
-  auto* camera = window_layout_object_4b4250();
+  auto* camera = window_layout_object();
   hooks.select_surface_47cae3(3);
   hooks.set_surface_mode_47d1ca(7U);
 
@@ -570,7 +570,7 @@ void __fastcall refresh_map_viewport_44a6db(
   hooks.select_surface_47cae3(0);
 }
 
-void __fastcall draw_map_reachable_area_44a436(
+void __fastcall draw_map_reachable_area(
     void* state, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = map_camera_reachable_area_dependencies();
@@ -580,11 +580,11 @@ void __fastcall draw_map_reachable_area_44a436(
   const auto state_x = static_cast<std::int32_t>(load_u8(state, 0x508U));
   const auto state_y = static_cast<std::int32_t>(load_u8(state, 0x509U));
   for (std::uint32_t index = 0; index < 0x73U; ++index) {
-    const auto* record = differential_unit_record_4b2c50(index);
+    const auto* record = differential_unit_record(index);
     if (record == nullptr || configuration_byte_0c(record) != 2U) continue;
 
     std::uint32_t color = 0xACU;
-    switch (byte_if_at_most_three_43fc1a(record)) {
+    switch (byte_if_at_most_three(record)) {
       case 0: color = 0x2AU; break;
       case 1: color = 0xADU; break;
       case 2: color = 0xACU; break;
@@ -654,7 +654,7 @@ void __fastcall draw_map_reachable_area_44a436(
   hooks.select_surface_47cae3(0);
 }
 
-void __fastcall initialize_map_render_44a88a(
+void __fastcall initialize_map_render(
     void* state, void* unused_edx) noexcept {
   std::size_t camera_bytes = 0;
   auto* const camera = differential_global_object_4b4250(camera_bytes);
@@ -683,10 +683,10 @@ void __fastcall initialize_map_render_44a88a(
   hooks.select_surface_47cae3(0);
   hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
   (void)hooks.set_active_window(reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_handle_4b6a68())));
+      static_cast<std::uintptr_t>(game_window_handle())));
 }
 
-void __fastcall move_map_camera_454b7e(
+void __fastcall move_map_camera(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept {
   (void)unused_edx;
@@ -731,20 +731,20 @@ void __fastcall move_map_camera_454b7e(
   const auto popup = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       auxiliary_window_snapshot().popup_window_4b5fd8));
   if (hooks.is_window_visible(popup) != 0) {
-    hooks.refresh_viewport_44a6db(fixed_condition_state_4b3d08(), nullptr);
+    hooks.refresh_viewport_44a6db(fixed_condition_state(), nullptr);
   }
 }
 
-void __cdecl handle_window_size_message_47bf83(
+void __cdecl handle_window_size_message(
     void* window, std::uintptr_t wparam, std::uint32_t lparam) noexcept {
   auto& hooks = map_camera_size_dependencies();
   const auto sizing_window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      active_window_handle_4b6a8c()));
+      active_window_handle()));
   hooks.send_message(
       sizing_window, 5U, wparam,
       static_cast<std::intptr_t>(static_cast<std::int32_t>(lparam)));
 
-  auto* object = window_layout_object_4b4250();
+  auto* object = window_layout_object();
   if (field_u32_455d83(object) == 0U) return;
   if (field_u32_453e97(object) != 0U) {
     hooks.refresh_state_453e32(object, nullptr);

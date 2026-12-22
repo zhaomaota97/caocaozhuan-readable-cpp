@@ -152,7 +152,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_campaign_transition_request_dependencies();
   campaign_transition_request_dependencies() = dependencies();
-  const auto result = insert_campaign_transition_request_40d79c(
+  const auto result = insert_campaign_transition_request(
       table.data(), nullptr, vector.target, vector.index, vector.extra);
   reset_campaign_transition_request_dependencies();
 

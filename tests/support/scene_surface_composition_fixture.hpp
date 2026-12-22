@@ -237,7 +237,7 @@ inline void layers(std::int32_t x, std::int32_t y, std::uint32_t width,
                      pointer_offset(destination) + "," +
                      hex32(ignored) + "," + pointer_offset(palette) + "," +
                      hex32(factor) + ";";
-  caocao::native::draw_layered_bitmap_430369(
+  caocao::native::draw_layered_bitmap(
       x, y, width, height, mask, blend_mask, source, destination, ignored,
       palette, factor);
 }
@@ -247,7 +247,7 @@ inline void blend(std::int32_t width, std::int32_t height,
                   const std::uint8_t* source, std::uint8_t* destination,
                   const std::uint8_t* palette,
                   std::uint8_t factor) noexcept {
-  caocao::native::blend_layered_bitmaps_4300c8(
+  caocao::native::blend_layered_bitmaps(
       width, height, mask, blend_mask, source, destination, palette, factor);
 }
 
@@ -329,7 +329,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_scene_surface_composition_dependencies();
 
   if (vector.operation == "blend") {
-    caocao::native::blend_layered_bitmaps_4300c8(
+    caocao::native::blend_layered_bitmaps(
         vector.width, vector.height, current.memory.data() + kMaskOffset,
         current.memory.data() + kSecondaryOffset,
         current.memory.data() + kSourceOffset,
@@ -341,7 +341,7 @@ inline std::string run(const Vector& vector) {
     hooks.configure_surface = &configure;
     hooks.draw_bitmap = &draw;
     hooks.blend_layers = &blend;
-    caocao::native::draw_layered_bitmap_430369(
+    caocao::native::draw_layered_bitmap(
         vector.x, vector.y, static_cast<std::uint32_t>(vector.width),
         vector.height, current.memory.data() + kMaskOffset,
         current.memory.data() + kSecondaryOffset,
@@ -359,7 +359,7 @@ inline std::string run(const Vector& vector) {
     hooks.advance = &advance;
     hooks.shade_layers = &shade;
     hooks.draw_layers = &layers;
-    caocao::native::render_scene_surface_402cb5(
+    caocao::native::render_scene_surface(
         current.memory.data(), nullptr, vector.x, vector.y, vector.force);
   }
 

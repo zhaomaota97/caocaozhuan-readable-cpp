@@ -223,7 +223,7 @@ inline void prepare_state(const Vector& vector) {
       &configure_surface, &lookup_container, &capture_bitmap,
       &draw_rectangle, &draw_bitmap};
   map_camera_viewport_dependencies() = {
-      &select_surface, &set_surface_mode, &draw_map_viewport_border_4611fa};
+      &select_surface, &set_surface_mode, &draw_map_viewport_border};
 }
 
 inline std::array<std::uint8_t, 0x520> initial_state(const Vector& vector) {
@@ -242,9 +242,9 @@ inline std::string run(const Vector& vector) {
   prepare_state(vector);
   auto state = initial_state(vector);
   if (vector.kind == "viewport") {
-    refresh_map_viewport_44a6db(state.data(), nullptr);
+    refresh_map_viewport(state.data(), nullptr);
   } else {
-    draw_map_viewport_border_4611fa(
+    draw_map_viewport_border(
         vector.left, vector.top, vector.right, vector.bottom, vector.restore);
   }
   reset_map_camera_border_dependencies();

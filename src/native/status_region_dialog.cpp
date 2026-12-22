@@ -27,11 +27,11 @@ constexpr std::array<char, 13> kFallbackTitle = {
     static_cast<char>(0xBE)};
 
 std::uint8_t __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 void __cdecl default_set_status_ui(std::uint32_t enabled) noexcept {
-  toggle_status_ui_449de6(enabled);
+  toggle_status_ui(enabled);
 }
 
 char* __cdecl default_title_text() noexcept {
@@ -45,19 +45,19 @@ std::uint32_t __cdecl default_string_length(const char* text) noexcept {
 void __cdecl default_show_dialog(
     std::uint32_t title, std::uint32_t caption,
     std::uint32_t field) noexcept {
-  show_main_window_dialog_474b59(title, caption, field);
+  show_main_window_dialog(title, caption, field);
 }
 
 std::uint8_t __cdecl default_lock_count() noexcept {
-  return render_frame_lock_count_497a70();
+  return render_frame_lock_count();
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 void __cdecl default_center_map(std::uint32_t force) noexcept {
-  center_fixed_map_region_45a0ce(force);
+  center_fixed_map_region(force);
 }
 
 constexpr StatusRegionDialogDependencies kDefaultDependencies = {
@@ -94,10 +94,10 @@ void reset_status_region_dialog_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl show_status_region_dialog_449cec() noexcept {
+void __cdecl show_status_region_dialog() noexcept {
   auto& hooks = dependencies;
   if (hooks.editor_mode() == 0U) return;
-  const auto* const state = fixed_condition_state_4b3d08();
+  const auto* const state = fixed_condition_state();
   if (state[0] >= 0x3aU) return;
 
   hooks.set_status_ui(0U);

@@ -32,15 +32,15 @@ void fill_pattern(std::array<std::uint8_t, Size>& bytes,
 }  // namespace
 
 int main() {
-  using caocao::native::deserialize_action_record_409188;
-  using caocao::native::serialize_action_record_408f2e;
+  using caocao::native::deserialize_action_record;
+  using caocao::native::serialize_action_record;
 
   std::array<std::uint8_t, 0x60> record{};
   std::array<std::uint8_t, 0x60> buffer{};
   fill_pattern(record, 0x5AU, 13U);
   buffer.fill(0xCCU);
   const auto original_record = record;
-  auto* end = serialize_action_record_408f2e(
+  auto* end = serialize_action_record(
       record.data(), nullptr, buffer.data());
   check(end == buffer.data() + 0x20U);
   check(record == original_record);
@@ -76,7 +76,7 @@ int main() {
   fill_pattern(buffer, 0xA7U, 29U);
   record.fill(0xCCU);
   const auto original_buffer = buffer;
-  end = deserialize_action_record_409188(
+  end = deserialize_action_record(
       record.data(), nullptr, buffer.data());
   check(end == buffer.data() + 0x20U);
   check(buffer == original_buffer);

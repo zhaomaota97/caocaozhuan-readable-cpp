@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
     record[7] = vector.fields[4];
     record[8] = vector.fields[5];
     void* pointer = record.data();
-    const auto result = caocao::native::is_cpp_exception_record_482430(
+    const auto result = caocao::native::is_cpp_exception_record(
         &pointer);
     std::cout << "name=" << vector.name << " result=";
     print_hex(result);

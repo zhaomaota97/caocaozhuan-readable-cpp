@@ -65,11 +65,11 @@ const std::uint8_t* weather_name(std::uint32_t index) noexcept {
 }
 
 std::uint32_t __cdecl default_class_set(std::uint32_t value) noexcept {
-  return third_range_is_enabled_449bac(value);
+  return third_range_is_enabled(value);
 }
 
 std::uint32_t __cdecl default_class_16(std::uint32_t value) noexcept {
-  return byte_equals_16_449c36(value);
+  return byte_equals_16(value);
 }
 
 std::uint8_t __fastcall default_class_state(
@@ -87,7 +87,7 @@ std::uint32_t __cdecl default_length(const char* text) noexcept {
 }
 
 void* fixed_surface() noexcept {
-  return &fixed_text_layout_cursor_492f38();
+  return &fixed_text_layout_cursor();
 }
 
 void __fastcall default_move_text(
@@ -97,7 +97,7 @@ void __fastcall default_move_text(
 
 void __fastcall default_set_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -173,7 +173,7 @@ void reset_action_panel_text_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_action_panel_secondary_text_440e89(
+void __cdecl render_action_panel_secondary_text(
     std::int32_t x, std::int32_t y, std::uint32_t display_value,
     std::uint32_t result_value, std::uint32_t mode,
     std::uint32_t item_or_class) noexcept {
@@ -200,9 +200,9 @@ void __cdecl render_action_panel_secondary_text_440e89(
   if (mode_byte == 2U) {
     move_text(hooks, x += 1, y);
     set_color(hooks, 0x24U);
-    const auto in_detail_set = hooks.class_is_in_detail_set_449bac(index_byte);
+    const auto in_detail_set = hooks.class_is_in_detail_set(index_byte);
     const auto is_class_16 = in_detail_set == 0U
-                                 ? hooks.class_is_16_449c36(index_byte)
+                                 ? hooks.class_is_16(index_byte)
                                  : 0U;
     if (in_detail_set != 0U || is_class_16 != 0U) {
       draw_text(hooks, kCombatDamageLabel);
@@ -213,7 +213,7 @@ void __cdecl render_action_panel_secondary_text_440e89(
       const auto* const state_record = native_const_pointer(
           kActionStateBase +
           static_cast<std::uint32_t>(index_byte) * kActionStateStride);
-      const auto state_class = hooks.class_state_43e320(
+      const auto state_class = hooks.class_state(
           state_record, nullptr);
       draw_variable_text(hooks, hooks.action_name(state_class));
     }
@@ -230,7 +230,7 @@ void __cdecl render_action_panel_secondary_text_440e89(
     const auto* const state_record = native_const_pointer(
         kActionStateBase +
         static_cast<std::uint32_t>(index_byte) * kActionStateStride);
-    const auto state_class = hooks.class_state_43e320(state_record, nullptr);
+    const auto state_class = hooks.class_state(state_record, nullptr);
     move_text(hooks, x += 1, y);
     set_color(hooks, 0x35U);
     const auto* const name = hooks.action_name(state_class);

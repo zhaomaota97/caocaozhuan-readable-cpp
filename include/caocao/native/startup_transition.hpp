@@ -21,13 +21,13 @@ using StartupTransitionBitmapEntry = void(__cdecl*)(
     std::uint32_t height, std::uint32_t bitmap) noexcept;
 
 struct StartupTransitionDependencies {
-  StartupTransitionByteEntry read_second_byte_44f9a0;
-  StartupTransitionByteEntry read_first_byte_40b8b0;
+  StartupTransitionByteEntry read_second_byte;
+  StartupTransitionByteEntry read_first_byte;
   StartupTransitionValueEntry initialize_menu_42b81b;
   StartupTransitionHolderEntry query_holder_47fa40;
   StartupTransitionBindEntry decode_resource_40bc1a;
   StartupTransitionValueEntry select_surface_47cae3;
-  StartupTransitionNoArgEntry reset_window_layout_47b4f7;
+  StartupTransitionNoArgEntry reset_window_layout;
   StartupTransitionNoArgEntry retain_frame_41e5db;
   StartupTransitionNoArgEntry refresh_surface_41e68f;
   StartupTransitionTwoValueEntry load_palette_41e050;
@@ -48,10 +48,10 @@ void __cdecl set_startup_mode_40bbd0(
 
 // Native function 0x0040BC37. Query and refresh the startup display resource,
 // palette, bitmap and frame using the fixed menu cache and mode bytes.
-void __cdecl refresh_startup_display_40bc37() noexcept;
+void __cdecl refresh_startup_display() noexcept;
 
 // Native function 0x0040BDD7. Clear the fixed transition state, refresh the
 // startup display, wait for a transition event and return that complete state.
-std::uint32_t __cdecl reset_and_wait_startup_display_40bdd7() noexcept;
+std::uint32_t __cdecl reset_and_wait_startup_display() noexcept;
 
 }  // namespace caocao::native

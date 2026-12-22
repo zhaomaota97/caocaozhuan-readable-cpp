@@ -49,7 +49,7 @@ struct ActionDialogUnitDetailsDependencies {
   ActionDialogDetailsUpdateEntry update_window;
   ActionDialogDetailsLabelEntry format_unit_label_462174;
   ActionDialogDetailsShowEntry show_window;
-  ActionDialogDetailsImageEntry set_window_image_4633cf;
+  ActionDialogDetailsImageEntry set_window_image;
   ActionDialogDetailsConditionImageEntry condition_image_472c70;
   ActionDialogDetailsIdentityEntry identity_45f710;
   ActionDialogDetailsFormatDetailEntry format_detail_462005;
@@ -63,7 +63,7 @@ void reset_action_dialog_unit_details_dependencies() noexcept;
 // lookup, including their text, progress subobject, image rectangle, visibility
 // and generated unit label. The common section updates the slot image, formats
 // the unit identity, and writes the generated detail label.
-void __fastcall update_action_dialog_unit_details_46942a(
+void __fastcall update_action_dialog_unit_details(
     void* receiver, void* unused_edx, std::uint32_t action) noexcept;
 
 }  // namespace caocao::native

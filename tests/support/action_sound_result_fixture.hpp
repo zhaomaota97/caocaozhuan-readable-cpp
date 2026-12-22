@@ -107,7 +107,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::action_sound_result_dependencies() = {
       &dispatch, &set_bits,
   };
-  caocao::native::mark_action_sound_result_43dda8(
+  caocao::native::mark_action_sound_result(
       object.data(), nullptr, vector.sound);
   caocao::native::reset_action_sound_result_dependencies();
   return "name=" + vector.name + " bits=" + hex8(object[0x0D]) +

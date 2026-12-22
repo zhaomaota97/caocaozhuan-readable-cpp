@@ -61,7 +61,7 @@ void reset_text_dialog_dispatch_dependencies() noexcept;
 // destroys the base object. Quantity modes one and two construct the general
 // composite, initialize modal resource 0x015A with flag one or zero, destroy
 // its members, and preserve the modal result.
-std::uint32_t __cdecl dispatch_text_dialog_46d9a4(
+std::uint32_t __cdecl dispatch_text_dialog(
     void* window, std::uint32_t field_2, const std::uint16_t* text,
     std::int32_t mode) noexcept;
 

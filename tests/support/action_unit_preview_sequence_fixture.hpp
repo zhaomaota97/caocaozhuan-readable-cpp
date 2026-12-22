@@ -297,7 +297,7 @@ inline std::string run(const Vector& vector) {
       &score,
       &bits,
   };
-  caocao::native::update_action_unit_preview_404186(
+  caocao::native::update_action_unit_preview(
       current.receiver.data(), nullptr, vector.operation);
   caocao::native::reset_action_unit_preview_sequence_dependencies();
 

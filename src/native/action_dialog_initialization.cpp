@@ -32,7 +32,7 @@ std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
 }
 
 void __cdecl center_4623a6(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 std::uint32_t __fastcall query_40e1d0(
@@ -61,7 +61,7 @@ void __fastcall attach_46280a(
 
 void __cdecl configure_472281(
     void* window, const void* table, const void** handles) noexcept {
-  layout_window_columns_472281(
+  layout_window_columns(
       window, static_cast<const char* const*>(table),
       static_cast<const void* const*>(handles));
 }

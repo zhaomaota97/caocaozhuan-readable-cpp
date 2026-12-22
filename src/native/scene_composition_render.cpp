@@ -46,23 +46,23 @@ const std::uint8_t* load_bitmap(const void* object,
 }
 
 constexpr SceneCompositionRenderDependencies kDefaultDependencies = {
-    &wait_for_scene_thread_40284f,
-    &retain_render_frame_41e5db,
-    &load_scene_layer_402a2e,
-    &render_scene_surface_402cb5,
+    &wait_for_scene_thread,
+    &retain_render_frame,
+    &load_scene_layer,
+    &render_scene_surface,
     &wait_for_timing_42c4e0,
     &state_allows_action_403262,
-    &restart_unit_sound_403147,
-    &release_render_frame_41e5f6,
+    &restart_unit_sound,
+    &release_render_frame,
     &set_timing_deadline_403340,
-    &draw_surface_bitmap_47e09b,
-    &reset_scene_lifecycle_4025ae,
+    &draw_surface_bitmap,
+    &reset_scene_lifecycle,
     &raise_cpp_exception_481030,
 };
 
 }  // namespace
 
-std::uintptr_t __cdecl scene_composition_exception_cleanup_40310a(
+std::uintptr_t __cdecl scene_composition_exception_cleanup(
     void* object,
     const SceneCompositionRenderDependencies& dependencies) noexcept {
   dependencies.reset_scene(object, nullptr, 1U);
@@ -70,14 +70,14 @@ std::uintptr_t __cdecl scene_composition_exception_cleanup_40310a(
   return 0x00403123U;
 }
 
-void __fastcall finalize_scene_composition_403123(
+void __fastcall finalize_scene_composition(
     void* object, void* unused_edx,
     const SceneCompositionRenderDependencies& dependencies) noexcept {
   (void)unused_edx;
   dependencies.reset_scene(object, nullptr, 1U);
 }
 
-void __fastcall render_scene_composition_403014(
+void __fastcall render_scene_composition(
     void* object, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y,
     const SceneCompositionRenderDependencies& dependencies) noexcept {
@@ -85,7 +85,7 @@ void __fastcall render_scene_composition_403014(
   try {
     (void)dependencies.wait_for_thread(object, nullptr);
     if (load_u32(object, kSceneStateOffset) != kActiveState) {
-      finalize_scene_composition_403123(object, nullptr, dependencies);
+      finalize_scene_composition(object, nullptr, dependencies);
       return;
     }
 
@@ -113,10 +113,10 @@ void __fastcall render_scene_composition_403014(
         static_cast<std::int32_t>(load_u32(object, kHeightOffset)),
         load_bitmap(object, kBitmapOffset));
   } catch (...) {
-    scene_composition_exception_cleanup_40310a(object, dependencies);
+    scene_composition_exception_cleanup(object, dependencies);
   }
 
-  finalize_scene_composition_403123(object, nullptr, dependencies);
+  finalize_scene_composition(object, nullptr, dependencies);
 }
 
 }  // namespace caocao::native

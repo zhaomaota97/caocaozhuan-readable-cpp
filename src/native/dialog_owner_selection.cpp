@@ -58,12 +58,12 @@ void* __cdecl default_find_owner(std::int32_t window) noexcept {
 }
 
 std::uint32_t __cdecl default_probe_tracked(void* window) noexcept {
-  return probe_tracked_window_46e9f9(window);
+  return probe_tracked_window(window);
 }
 
 void __fastcall default_attach_window(
     void* receiver, void* unused_edx, void* window) noexcept {
-  prepare_embedded_window_46e70c(receiver, unused_edx, window);
+  prepare_embedded_window(receiver, unused_edx, window);
 }
 
 std::uint32_t __fastcall default_node_window(
@@ -76,7 +76,7 @@ std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
 }
 
 void* __cdecl default_construct_node(void* object) noexcept {
-  return initialize_text_subobject_40e410(object);
+  return initialize_text_subobject(object);
 }
 
 constexpr DialogOwnerSelectionDependencies kDefaultDependencies = {
@@ -125,7 +125,7 @@ void reset_dialog_owner_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-int __stdcall enumerate_dialog_owner_window_46e5ff(
+int __stdcall enumerate_dialog_owner_window(
     void* window, void* cursor_parameter) noexcept {
   auto& hooks = dependencies;
   const auto style = static_cast<std::uint32_t>(hooks.get_window_long(
@@ -151,7 +151,7 @@ int __stdcall enumerate_dialog_owner_window_46e5ff(
   return 1;
 }
 
-void __fastcall select_dialog_owner_46e523(
+void __fastcall select_dialog_owner(
     void* receiver, void* unused_edx, void* selection, void* window) noexcept {
   (void)unused_edx;
   if (selection == nullptr) return;
@@ -178,7 +178,7 @@ void __fastcall select_dialog_owner_46e523(
   void* cursor = receiver;
   const auto thread = hooks.get_thread_process_id(window, nullptr);
   (void)hooks.enumerate_thread_windows(
-      thread, &enumerate_dialog_owner_window_46e5ff, &cursor);
+      thread, &enumerate_dialog_owner_window, &cursor);
 
   void* top_level = window;
   while (hooks.get_parent(top_level) != nullptr) {

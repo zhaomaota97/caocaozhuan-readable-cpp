@@ -113,7 +113,7 @@ std::uint8_t expand(State& state, std::uint32_t mode,
   std::array<std::uint8_t, 16> object{};
   object[4] = state.marker;
   const std::uint8_t position[2] = {10, 10};
-  return action_expand_range_shape_436586(
+  return action_expand_range_shape(
       object.data(), nullptr, position, mode, flags, blocked);
 }
 

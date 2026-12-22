@@ -169,7 +169,7 @@ inline void prepare() {
   std::memcpy(tail.data() + 4, &active->tail_key, sizeof(active->tail_key));
   std::memcpy(tail.data() + 8, &active->tail_holder,
               sizeof(active->tail_holder));
-  set_native_window_tracker_map_4b68cc(
+  set_native_window_tracker_map(
       active->map_present != 0 ? word(map.data()) : 0);
 }
 
@@ -191,7 +191,7 @@ inline std::string run(const Vector& vector) {
     result = detail::word(initialize_three_4624a4(
         detail::head.data(), vector.window, vector.holder));
   } else if (vector.operation == 0x0046254DU) {
-    result = register_window_tracker_46254d(
+    result = register_window_tracker(
         detail::map.data(), nullptr, vector.window,
         detail::pointer(vector.holder));
   } else if (vector.operation == 0x0046280AU) {
@@ -202,7 +202,7 @@ inline std::string run(const Vector& vector) {
   }
 
   const auto map_head = detail::load(detail::word(detail::map.data()));
-  const auto global = native_window_tracker_map_4b68cc();
+  const auto global = native_window_tracker_map();
   const auto head_address = detail::word(detail::head.data());
   const auto result_text = result <= 1U ? hex32(result) : detail::tag(result);
   const auto allocation_address = detail::word(detail::allocation_node.data());
@@ -222,7 +222,7 @@ inline std::string run(const Vector& vector) {
          << " events=" << detail::events;
   reset_native_object_lifecycle_dependencies();
   set_set_window_long_entry(previous_set_window_long);
-  set_native_window_tracker_map_4b68cc(0);
+  set_native_window_tracker_map(0);
   return output.str();
 }
 

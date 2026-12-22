@@ -21,7 +21,7 @@ void __cdecl default_draw_action_image(
 }
 
 void __cdecl default_play_click_sound() noexcept {
-  update_fixed_rich_edit_bold_465392();
+  update_fixed_rich_edit_bold();
 }
 
 std::uint32_t __fastcall default_availability(
@@ -55,7 +55,7 @@ void reset_action_dialog_command_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall draw_action_dialog_image_467721(
+void __fastcall draw_action_dialog_image(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return;
   auto* const record = reinterpret_cast<std::uint8_t*>(
@@ -65,7 +65,7 @@ void __fastcall draw_action_dialog_image_467721(
       load_pointer(object, 0x0cU), record[0], record[2], record[3]);
 }
 
-void __fastcall close_action_dialog_by_identity_467ef5(
+void __fastcall close_action_dialog_by_identity(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return;
   dependencies.play_click_sound();
@@ -76,7 +76,7 @@ void __fastcall close_action_dialog_by_identity_467ef5(
       load_pointer(object, 0x0cU), static_cast<std::intptr_t>(record[0]));
 }
 
-void __fastcall close_available_action_dialog_466340(
+void __fastcall close_available_action_dialog(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return;
   if (dependencies.availability(object, nullptr, action_index) == 0U) return;

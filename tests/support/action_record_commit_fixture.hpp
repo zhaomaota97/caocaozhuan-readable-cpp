@@ -129,7 +129,7 @@ inline std::string run(const Vector& vector) {
       vector.action, 0x7f, vector.second, vector.third};
   caocao::native::action_record_commit_dependencies() = {
       &validate, &band, &remove, &store, &notify, &word, &toggle};
-  const auto result = caocao::native::commit_action_record_468d7e(
+  const auto result = caocao::native::commit_action_record(
       receiver, nullptr, record);
   caocao::native::reset_action_record_commit_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) +

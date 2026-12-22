@@ -27,17 +27,17 @@ std::int32_t __stdcall system_show_window(
 }
 
 void __cdecl select_surface(std::int32_t surface_index) noexcept {
-  select_surface_draw_base_47cae3(surface_index);
+  select_surface_draw_base(surface_index);
 }
 
 void __cdecl refresh_surface() noexcept {
-  refresh_surface_rectangle_47d340();
+  refresh_surface_rectangle();
 }
 
 void __cdecl configure_surface(
     std::uint32_t state, std::uint32_t first_color,
     std::uint32_t second_color) noexcept {
-  configure_selected_primary_surface_47d1f1(
+  configure_selected_primary_surface(
       state, first_color, second_color);
 }
 
@@ -67,7 +67,7 @@ void reset_action_dialog_reset_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl reset_action_dialog_overlay_469e77() noexcept {
+void __cdecl reset_action_dialog_overlay() noexcept {
   auto& hooks = dependencies;
   void* const overlay = reinterpret_cast<void*>(
       hooks.load_overlay_window());

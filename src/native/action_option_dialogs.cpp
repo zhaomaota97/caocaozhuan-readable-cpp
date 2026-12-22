@@ -23,7 +23,7 @@ std::int32_t narrow_dialog_result(std::intptr_t result) noexcept {
 }
 
 void* __fastcall default_construct_layout(void* object, void* edx) noexcept {
-  return construct_text_layout_composite_472a50(object, edx);
+  return construct_text_layout_composite(object, edx);
 }
 
 void* __fastcall default_construct_composite(void* object, void* edx) noexcept {
@@ -33,7 +33,7 @@ void* __fastcall default_construct_composite(void* object, void* edx) noexcept {
 
 void __fastcall default_set_text(
     void* object, void* edx, const void* text) noexcept {
-  store_nested_u32_472a10(object, edx, native_pointer_value(text));
+  store_nested_u32(object, edx, native_pointer_value(text));
 }
 
 std::int32_t __fastcall default_open_dialog_11a(
@@ -47,11 +47,11 @@ std::int32_t __fastcall default_open_dialog_f2(
 }
 
 void __fastcall default_destroy_layout(void* object, void* edx) noexcept {
-  destroy_layout_windows_472b80(object, edx);
+  destroy_layout_windows(object, edx);
 }
 
 void __fastcall default_destroy_composite(void* object, void* edx) noexcept {
-  destroy_composite_subobjects_43e3a0(object, edx);
+  destroy_composite_subobjects(object, edx);
 }
 
 const ActionOptionTextDialogDependencies kDefaultTextDialogDependencies = {
@@ -76,7 +76,7 @@ std::int32_t __cdecl default_prompt(const void* text) noexcept {
 
 void __fastcall default_mark_sound(
     void* object, void* edx, std::uint8_t sound) noexcept {
-  mark_action_sound_result_43dda8(object, edx, sound);
+  mark_action_sound_result(object, edx, sound);
 }
 
 const ActionOptionLoopDependencies kDefaultLoopDependencies = {

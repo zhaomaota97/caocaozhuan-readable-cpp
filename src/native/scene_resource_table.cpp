@@ -18,7 +18,7 @@ constexpr std::size_t kSecondaryOffset = 0xa0U;
 constexpr SceneResourceTableDependencies kDefaultDependencies = {
     &forward_41921f,
     &forward_419167,
-    &swap_startup_heap_retry_flag_480ff0,
+    &swap_startup_heap_retry_flag,
     &allocate_heap_block_480fe0,
 };
 SceneResourceTableDependencies dependencies = kDefaultDependencies;
@@ -71,10 +71,10 @@ void reset_scene_resource_table_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall populate_scene_resource_table_4028a6(
+std::uint32_t __fastcall populate_scene_resource_table(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
-  const auto entry_size = product_fields_4036c0(object);
+  const auto entry_size = product_fields(object);
   const auto header_bytes =
       static_cast<std::uint32_t>(static_cast<const std::uint8_t*>(object)[0x1cU]) *
           0x14U +

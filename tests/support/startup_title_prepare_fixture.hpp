@@ -84,11 +84,11 @@ inline void log_call(
   current.events += ";";
 }
 
-inline void __fastcall construct_context_4032b0(void*, void*) noexcept {
+inline void __fastcall construct_context(void*, void*) noexcept {
   log_call("construct-context", {});
 }
 
-inline void __fastcall set_configuration_byte_418d60(
+inline void __fastcall set_configuration_byte(
     void* receiver, void*, std::uint32_t value) noexcept {
   log_call("set-configuration-byte", {pointer_value(receiver), value});
 }
@@ -98,7 +98,7 @@ inline void __fastcall set_status_byte_42c410(
   log_call("set-status-byte", {pointer_value(receiver), value});
 }
 
-inline void __fastcall close_fixed_menu_474619(
+inline void __fastcall close_fixed_menu(
     void* receiver, void*) noexcept {
   log_call("close-fixed-menu", {pointer_value(receiver)});
 }
@@ -107,26 +107,26 @@ inline void __fastcall stop_sound_474652(void* receiver, void*) noexcept {
   log_call("stop-sound", {pointer_value(receiver)});
 }
 
-inline void __fastcall configure_sound_47467a(
+inline void __fastcall configure_sound(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   log_call("configure-sound",
            {pointer_value(receiver), first, second});
 }
 
-inline void __cdecl prepare_scene_41e5c2() noexcept {
+inline void __cdecl prepare_scene() noexcept {
   log_call("prepare-scene", {});
 }
 
-inline void __cdecl finish_scene_41e68f() noexcept {
+inline void __cdecl finish_scene() noexcept {
   log_call("finish-scene", {});
 }
 
-inline void __cdecl renderer_reset_47b4f7() noexcept {
+inline void __cdecl renderer_reset() noexcept {
   log_call("renderer-reset", {});
 }
 
-inline void __cdecl resume_audio_4764b8() noexcept {
+inline void __cdecl resume_audio() noexcept {
   log_call("resume-audio", {});
 }
 
@@ -134,12 +134,12 @@ inline void __cdecl pump_mouse_42c600() noexcept {
   log_call("pump-mouse", {});
 }
 
-inline void __cdecl configure_sequence_41e050(
+inline void __cdecl configure_sequence(
     std::uint32_t first, std::uint32_t second) noexcept {
   log_call("configure-sequence", {first, second});
 }
 
-inline void __fastcall load_logo_41fb35(
+inline void __fastcall load_logo(
     void*, void*, const char* name) noexcept {
   log_call("load-logo", {pointer_value(name)});
 }
@@ -155,12 +155,12 @@ inline std::uint32_t __fastcall query_holder_47fa40(
   return result;
 }
 
-inline void __fastcall bind_context_41fc89(
+inline void __fastcall bind_context(
     void*, void*, std::uint32_t index, std::uint32_t data) noexcept {
   log_call("bind-context", {index, data});
 }
 
-inline void __fastcall finalize_context_4192c5(void*, void*) noexcept {
+inline void __fastcall finalize_context(void*, void*) noexcept {
   log_call("finalize-context", {});
 }
 
@@ -168,7 +168,7 @@ inline void __cdecl select_surface_47cae3(std::uint32_t value) noexcept {
   log_call("select-surface", {value});
 }
 
-inline void __cdecl present_frame_41e5db() noexcept {
+inline void __cdecl present_frame() noexcept {
   log_call("present-frame", {});
 }
 
@@ -178,7 +178,7 @@ inline void __cdecl draw_bitmap_47e09b(
   log_call("draw-bitmap", {x, y, width, height, data});
 }
 
-inline std::uint32_t __cdecl read_logo_loop_497a70() noexcept {
+inline std::uint32_t __cdecl read_logo_loop() noexcept {
   return context().loop_reads_remaining == 0U ? 0U : 1U;
 }
 
@@ -190,7 +190,7 @@ inline void __cdecl wait_tick_41e5f6() noexcept {
   log_call("wait-tick", {current.loop_reads_remaining});
 }
 
-inline void __cdecl flush_input_41e405() noexcept {
+inline void __cdecl flush_input() noexcept {
   log_call("flush-input", {});
 }
 
@@ -203,44 +203,44 @@ inline void __cdecl wait_for_deadline_42c4e0() noexcept {
   log_call("wait-for-deadline", {});
 }
 
-inline std::uint32_t __cdecl run_title_scene_42f699(
+inline std::uint32_t __cdecl run_title_scene(
     std::uint32_t first, std::uint32_t second) noexcept {
   log_call("run-title-scene", {first, second});
   return context().vector->title_result;
 }
 
-inline void __fastcall destruct_context_4032d0(void*, void*) noexcept {
+inline void __fastcall destruct_context(void*, void*) noexcept {
   log_call("destruct-context", {});
 }
 
 inline void install_dependencies() {
   caocao::native::title_prepare_dependencies() = {
-      &construct_context_4032b0,
-      &set_configuration_byte_418d60,
+      &construct_context,
+      &set_configuration_byte,
       &set_status_byte_42c410,
-      &close_fixed_menu_474619,
+      &close_fixed_menu,
       &stop_sound_474652,
-      &configure_sound_47467a,
-      &prepare_scene_41e5c2,
-      &finish_scene_41e68f,
-      &renderer_reset_47b4f7,
-      &resume_audio_4764b8,
+      &configure_sound,
+      &prepare_scene,
+      &finish_scene,
+      &renderer_reset,
+      &resume_audio,
       &pump_mouse_42c600,
-      &configure_sequence_41e050,
-      &load_logo_41fb35,
+      &configure_sequence,
+      &load_logo,
       &query_holder_47fa40,
-      &bind_context_41fc89,
-      &finalize_context_4192c5,
+      &bind_context,
+      &finalize_context,
       &select_surface_47cae3,
-      &present_frame_41e5db,
+      &present_frame,
       &draw_bitmap_47e09b,
-      &read_logo_loop_497a70,
+      &read_logo_loop,
       &wait_tick_41e5f6,
-      &flush_input_41e405,
+      &flush_input,
       &set_deadline_403340,
       &wait_for_deadline_42c4e0,
-      &run_title_scene_42f699,
-      &destruct_context_4032d0,
+      &run_title_scene,
+      &destruct_context,
   };
 }
 
@@ -251,7 +251,7 @@ inline std::string run(const Vector& vector) {
   current.holder_calls = 0;
   current.events.clear();
   install_dependencies();
-  const auto result = caocao::native::prepare_startup_title_42c0a2();
+  const auto result = caocao::native::prepare_startup_title();
   current.events += "return=" + hex32(result) + ";";
   caocao::native::reset_title_prepare_dependencies();
   return current.events;

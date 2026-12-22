@@ -135,7 +135,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_action_neighbor_occupancy_dependencies();
   action_neighbor_occupancy_dependencies() = dependencies();
-  const auto result = target_in_neighbor_occupancy_4402fc(
+  const auto result = target_in_neighbor_occupancy(
       input.unit_index, input.target);
   reset_action_neighbor_occupancy_dependencies();
 

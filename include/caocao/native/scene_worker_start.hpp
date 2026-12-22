@@ -30,7 +30,7 @@ void reset_scene_load_dependencies() noexcept;
 // cumulative row counter and replace the 0x140-byte scene object table with a
 // freshly initialized allocation. The restored heap-retry flag and table are
 // retained only when resource population succeeds.
-std::uint32_t __fastcall begin_scene_load_4026ba(
+std::uint32_t __fastcall begin_scene_load(
     void* object, void* unused_edx) noexcept;
 
 using SceneBeginLoadEntry = std::uint32_t(__fastcall*)(
@@ -54,6 +54,6 @@ void reset_scene_worker_dependencies() noexcept;
 // Native function 0x00402574. The fixed CreateThread entry point: on success
 // it stores scene state 2, otherwise it resets the scene without waiting, then
 // exits the worker with the scene's first dword as its exit code.
-std::uint32_t __stdcall scene_worker_entry_402574(void* object) noexcept;
+std::uint32_t __stdcall scene_worker_entry(void* object) noexcept;
 
 }  // namespace caocao::native

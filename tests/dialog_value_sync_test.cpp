@@ -67,27 +67,27 @@ int main() {
   hooks.get_capture = &get_capture;
   hooks.release_capture = &release_capture;
 
-  check(sync_dialog_uint_468e1a(nullptr, 1, 7, 0) == 1);
+  check(sync_dialog_uint(nullptr, 1, 7, 0) == 1);
   check(events == "g");
   events.clear();
   translated = 0;
-  check(sync_dialog_uint_468e1a(nullptr, 1, 7, 0) == 1);
+  check(sync_dialog_uint(nullptr, 1, 7, 0) == 1);
   check(events == "gs");
 
   events.clear();
   const auto* text = reinterpret_cast<const std::uint8_t*>("same");
-  check(sync_window_text_468e67(nullptr, text) == 1);
+  check(sync_window_text(nullptr, text) == 1);
   check(events == "x");
   events.clear();
   current_text = "diff";
-  check(sync_window_text_468e67(nullptr, text) == 1);
+  check(sync_window_text(nullptr, text) == 1);
   check(events == "xt");
 
   alignas(4) std::uint8_t object[0x30]{};
   *reinterpret_cast<std::uint32_t*>(object + 4) = 0x61000000U;
   *reinterpret_cast<std::uint32_t*>(object + 0x2c) = 0xffffffffU;
   events.clear();
-  increment_and_release_capture_46a72e(object);
+  increment_and_release_capture(object);
   check(events == "cr");
   check(load(object, 0x2c) == 0U);
 

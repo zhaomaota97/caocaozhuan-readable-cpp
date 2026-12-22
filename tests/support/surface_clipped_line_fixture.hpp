@@ -134,7 +134,7 @@ inline std::string run(const Vector& vector) {
     set_word(0x004b78e8U + word * 4U, 0xA1B2C3D4U);
   }
 
-  draw_surface_clipped_line_47d4be(
+  draw_surface_clipped_line(
       std::bit_cast<std::int32_t>(vector["x1"]),
       std::bit_cast<std::int32_t>(vector["y1"]),
       std::bit_cast<std::int32_t>(vector["x2"]),
@@ -148,7 +148,7 @@ inline std::string run(const Vector& vector) {
          << hex8(vector["x2"]) << ',' << hex8(vector["y2"]) << " mask=";
   for (std::size_t byte = 0; byte < 16U; ++byte) {
     output << std::hex << std::nouppercase << std::setfill('0') << std::setw(2)
-           << static_cast<unsigned>(renderer.palette_bitmask_4b78e8[byte]);
+           << static_cast<unsigned>(renderer.palette_bitmask[byte]);
   }
   output << " update=" << hex8(state.update_mode_4bc018) << " rect="
          << hex8(static_cast<std::uint32_t>(state.rectangle_x_4b7dc8)) << ','

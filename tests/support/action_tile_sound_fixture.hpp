@@ -92,7 +92,7 @@ inline std::string run(const Vector& vector) {
   auto& deps = caocao::native::action_tile_sound_dependencies();
   deps.action_code_at_tile = &action_code;
   deps.play_sound_reset = &play_sound;
-  caocao::native::play_action_tile_sound_43f38b(
+  caocao::native::play_action_tile_sound(
       vector.selector, vector.coordinates);
   return "name=" + vector.name + " trace=" + context().trace;
 }

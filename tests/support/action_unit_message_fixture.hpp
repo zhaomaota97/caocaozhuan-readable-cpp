@@ -128,7 +128,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::action_unit_message_dependencies() = {
       &class_byte, &random_modulo, &load_record,
   };
-  caocao::native::format_action_unit_message_40c02f(
+  caocao::native::format_action_unit_message(
       output.data(), vector.unit);
   caocao::native::reset_action_unit_message_dependencies();
 

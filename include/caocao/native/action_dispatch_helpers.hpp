@@ -28,13 +28,13 @@ struct ActionDispatchHelperDependencies {
   ActionUnitCoordinatesEntry unit_coordinates_403360;
   ActionTileCodeEntry tile_action_code_435991;
   ActionPredicateEntry first_range_420ab6;
-  ActionPredicateEntry editable_key_420b17;
+  ActionPredicateEntry editable_key;
   ActionPredicateEntry second_range_420b42;
-  ActionPredicateEntry selection_key_420b98;
-  ActionRecordUpdateEntry set_record_bits_4066c0;
-  ActionRecordUpdateEntry clear_record_bits_418da0;
-  ActionRecordValueEntry record_action_index_45f670;
-  ActionListRefreshEntry refresh_action_selection_479a01;
+  ActionPredicateEntry selection_key;
+  ActionRecordUpdateEntry set_record_bits;
+  ActionRecordUpdateEntry clear_record_bits;
+  ActionRecordValueEntry record_action_index;
+  ActionListRefreshEntry refresh_action_selection;
   ActionTargetRangeEntry target_range_420bbd;
   ActionRangeBranchEntry range_branch_43ffed;
   ActionDirectionStateEntry direction_state_43f98e;
@@ -47,21 +47,21 @@ void reset_action_dispatch_helper_dependencies() noexcept;
 // the second argument, read its coordinate pair, resolve the tile action code,
 // and test that code against one of four five-entry action groups. Unknown
 // outer actions return one without reading a unit or tile.
-std::uint32_t __cdecl action_condition_matches_42097a(
+std::uint32_t __cdecl action_condition_matches(
     std::uint32_t action, std::uint32_t unit_index) noexcept;
 
 // Native function 0x00420E25. Apply the exact action-code mask to record byte
 // 0x1E for the selected low-byte unit index, then forward the record's dword
 // action index through the fixed action-list refresh path. All actions outside
 // the listed switch entries skip the record mutation but still refresh.
-void __cdecl apply_action_properties_420e25(
+void __cdecl apply_action_properties(
     std::uint32_t action, std::uint32_t unit_index) noexcept;
 
 // Native function 0x00420CB2. Call the already reconstructed target-range
 // selector, apply the exact direction-state branch for action low bytes 0x17
 // through 0x38, and refresh the selected unit record's action index. The range
 // result is intentionally stored by the original caller but never consumed.
-void __cdecl apply_action_direction_420cb2(
+void __cdecl apply_action_direction(
     std::uint32_t action, std::uint32_t unit_index) noexcept;
 
 }  // namespace caocao::native

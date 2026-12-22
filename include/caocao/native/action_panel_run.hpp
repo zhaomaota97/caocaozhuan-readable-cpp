@@ -27,7 +27,7 @@ void reset_action_panel_run_dependencies() noexcept;
 // Native function 0x004064F1. Initialize the panel, then run at most two full
 // update/render/ready cycles. A zero ready result exits after that cycle. The
 // final pair runs after either the ready failure or the two-cycle limit.
-void __fastcall run_action_panel_4064f1(
+void __fastcall run_action_panel(
     void* receiver, void* unused_edx, std::uint8_t acting_unit,
     std::uint8_t target_unit) noexcept;
 

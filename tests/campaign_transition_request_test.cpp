@@ -78,7 +78,7 @@ int main() {
     wrapped_table[kRequestOffset] = 0xffU;
     caocao::native::reset_draw_state_wrapper_dependencies();
     caocao::native::campaign_transition_request_dependencies() = dependencies();
-    const auto wrapped = caocao::native::insert_triplet_40d910(
+    const auto wrapped = caocao::native::insert_triplet(
         wrapped_table.data(), nullptr, 0xa1b2c356U);
     caocao::native::reset_campaign_transition_request_dependencies();
     if (wrapped != 0U) return 19;

@@ -105,39 +105,39 @@ void* __fastcall initialize_render_block_4613f3(
     std::uint32_t second, std::uint32_t third,
     std::uint32_t count) noexcept;
 
-void* __fastcall construct_game_session_45be6d(void* object) noexcept;
-void __fastcall clear_command_images_45c01b(void* object) noexcept;
-void* __fastcall destroy_game_session_45f680(
+void* __fastcall construct_game_session(void* object) noexcept;
+void __fastcall clear_command_images(void* object) noexcept;
+void* __fastcall destroy_game_session(
     void* object, void*, std::uint32_t flags) noexcept;
-void __cdecl sort_session_bytes_45bdc3(
+void __cdecl sort_session_bytes(
     void* bytes, std::uint32_t count,
     DialogSessionByteComparatorEntry compare, std::uint32_t direction,
     std::uint32_t context) noexcept;
 std::uint32_t __fastcall action_rank_407872(
     const void* record, void*) noexcept;
-int __cdecl compare_session_mode0_45dcee(
+int __cdecl compare_session_mode0(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept;
-int __cdecl compare_session_mode1_45dd32(
+int __cdecl compare_session_mode1(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept;
-int __cdecl compare_session_mode2_45dd81(
+int __cdecl compare_session_mode2(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept;
-int __cdecl compare_session_mode3_45ddd0(
+int __cdecl compare_session_mode3(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept;
-int __cdecl compare_session_mode4_45de14(
+int __cdecl compare_session_mode4(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept;
-int __cdecl compare_session_mode5_45de58(
+int __cdecl compare_session_mode5(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept;
-void __fastcall order_session_45de9c(
+void __fastcall order_session(
     void* object, void*, std::uint32_t mode) noexcept;
-void __fastcall refresh_session_order_45f7d0(void* object) noexcept;
+void __fastcall refresh_session_order(void* object) noexcept;
 
-void* __cdecl run_game_session_dialog_45e6b3(
+void* __cdecl run_game_session_dialog(
     void* units, std::uint32_t active_count, std::int32_t limit) noexcept;
 
 }  // namespace caocao::native

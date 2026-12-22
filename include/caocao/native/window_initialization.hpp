@@ -34,17 +34,17 @@ void* fixed_action_color_storage_4b74f0() noexcept;
 
 // Native function 0x00476894. Initialize common controls, construct the fixed
 // session window, enable menu state zero on success, and return -1 on failure.
-std::int32_t __cdecl initialize_session_window_476894(void* parent) noexcept;
+std::int32_t __cdecl initialize_session_window(void* parent) noexcept;
 
 // Native function 0x00476930. Resolve a dialog item with the low 16 bits of id,
 // set its scroll range through message 0x401 and current position through 0x402.
-void __cdecl configure_window_control_476930(
+void __cdecl configure_window_control(
     void* parent, std::uint32_t id, std::uint32_t value,
     std::int32_t extra) noexcept;
 
 // Native functions 0x00476E53 and 0x00476E88. Initialize three fixed
 // window-image color objects in forward order and destroy them in reverse order.
-void __cdecl initialize_fixed_window_images_476e53() noexcept;
-void __cdecl destroy_fixed_window_images_476e88() noexcept;
+void __cdecl initialize_fixed_window_images() noexcept;
+void __cdecl destroy_fixed_window_images() noexcept;
 
 }  // namespace caocao::native

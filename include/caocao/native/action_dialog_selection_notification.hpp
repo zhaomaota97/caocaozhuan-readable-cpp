@@ -74,7 +74,7 @@ void reset_action_dialog_selection_notification_dependencies() noexcept;
 // plays sound 0; code 10 plays sound 1 only when the resolved owner has focus;
 // code 9 updates navigation state, selection, overview artwork, three detail
 // slots and the secondary object's virtual slot 0x54.
-void __fastcall notify_action_dialog_selection_469ecb(
+void __fastcall notify_action_dialog_selection(
     void* receiver, void* unused_edx, std::int32_t code, void* window) noexcept;
 
 }  // namespace caocao::native

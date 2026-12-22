@@ -21,12 +21,12 @@ std::uint8_t default_height() noexcept {
 }
 
 std::uintptr_t default_map_base() noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       reinterpret_cast<void*>(kMapContainer), 0, 0, 4));
 }
 
 std::uintptr_t default_occupant_map_base() noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       reinterpret_cast<void*>(kMapContainer), kOccupantTableOffset, 0, 4));
 }
 
@@ -65,7 +65,7 @@ std::uint8_t __cdecl action_code_at_tile_435991(
   return *reinterpret_cast<const std::uint8_t*>(address);
 }
 
-std::uint8_t __cdecl action_occupant_at_tile_435884(
+std::uint8_t __cdecl action_occupant_at_tile(
     const std::uint8_t* coordinates) noexcept {
   auto& hooks = tile_lookup_dependencies();
   const auto width = hooks.width();
@@ -82,7 +82,7 @@ std::uint8_t __cdecl action_occupant_at_tile_435884(
   return value > 0x72U ? 0xFFU : value;
 }
 
-std::uint64_t __cdecl tile_origin_pixels_44fa7e(
+std::uint64_t __cdecl tile_origin_pixels(
     std::uint16_t coordinates) noexcept {
   std::size_t byte_count = 0;
   const auto* const camera = differential_global_object_4b4250(byte_count);
@@ -102,7 +102,7 @@ std::uint64_t __cdecl tile_origin_pixels_44fa7e(
       (static_cast<std::uint64_t>(y) << 32U);
 }
 
-std::uint16_t* __cdecl camera_relative_tile_44fa1f(
+std::uint16_t* __cdecl camera_relative_tile(
     std::uint16_t* output, std::uint32_t packed_coordinates) noexcept {
   std::size_t byte_count = 0;
   const auto* const camera = differential_global_object_4b4250(byte_count);

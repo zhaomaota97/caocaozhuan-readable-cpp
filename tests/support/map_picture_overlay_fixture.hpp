@@ -147,7 +147,7 @@ inline std::string run(const Vector& vector) {
   state.fill(0xA5U);
   store(state.data(), 0x14U, vector.active);
   state[0x18] = vector.frame;
-  caocao::native::set_auxiliary_window_handle_4b5fdc(
+  caocao::native::set_auxiliary_window_handle(
       vector.auxiliary_window);
 
   const auto previous_show = caocao::native::get_show_window_entry();
@@ -158,11 +158,11 @@ inline std::string run(const Vector& vector) {
       &lookup_container, &draw_bitmap};
 
   if (vector.operation == "draw") {
-    caocao::native::draw_map_picture_overlay_44a2fc(state.data(), nullptr);
+    caocao::native::draw_map_picture_overlay(state.data(), nullptr);
   } else if (vector.operation == "enable") {
-    caocao::native::enable_map_picture_overlay_44a3f6(state.data(), nullptr);
+    caocao::native::enable_map_picture_overlay(state.data(), nullptr);
   } else if (vector.operation == "disable") {
-    caocao::native::clear_u32_44a421(state.data());
+    caocao::native::clear_u32(state.data());
   } else {
     throw std::runtime_error("unknown map picture overlay operation");
   }

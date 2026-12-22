@@ -155,7 +155,7 @@ std::uint32_t __cdecl global_value(std::uint32_t address) noexcept {
 }
 
 void __cdecl status(void* control, std::uint8_t unit) noexcept {
-  set_action_status_text_478a0f(control, unit);
+  set_action_status_text(control, unit);
 }
 
 const std::uint8_t* __cdecl container() noexcept {
@@ -234,14 +234,14 @@ void install_hooks() {
 void seed(const Vector& vector) {
   current = &vector;
   events.clear();
-  set_selected_action_list_index_4b7504(vector.selected);
+  set_selected_action_list_index(vector.selected);
   for (std::uint32_t index = 0; index < 0x200U; ++index) {
     const auto value = index < vector.table.size() ? vector.table[index]
                                                    : 0xFFFFFFFFU;
     set_differential_game_lookup_value(0x004B6CF0U + index * 4U, value);
   }
-  seed_differential_unit_records_4b2c50(0U);
-  auto* const units = differential_unit_record_4b2c50(0U);
+  seed_differential_unit_records(0U);
+  auto* const units = differential_unit_record(0U);
   units[0x05] = static_cast<std::uint8_t>(vector.team);
   units[0x18] = 3U;
   units[0x1A] = 3U;

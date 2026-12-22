@@ -43,13 +43,13 @@ void __fastcall default_store_byte(
 
 void __fastcall default_set_bits(
     void* record, void*, std::uint32_t bits) noexcept {
-  set_byte_bits_442718(record, bits);
+  set_byte_bits(record, bits);
 }
 
 void __fastcall default_reset_state(
     void* record, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  reset_action_state_441744(record, nullptr, first, second);
+  reset_action_state(record, nullptr, first, second);
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {

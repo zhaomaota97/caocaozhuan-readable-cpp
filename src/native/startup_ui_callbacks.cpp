@@ -21,7 +21,7 @@ const std::uint8_t* default_action_record_name(
 
 std::int32_t __cdecl default_compare_zero_strings(
     const std::uint8_t* left, const std::uint8_t* right) noexcept {
-  return compare_zero_strings_47fcc3(left, right);
+  return compare_zero_strings(left, right);
 }
 
 StartupUiCallbackDependencies make_default_dependencies() noexcept {
@@ -45,19 +45,19 @@ void reset_startup_ui_callback_dependencies() noexcept {
   dependencies = make_default_dependencies();
 }
 
-std::uint32_t __cdecl find_action_record_by_name_41eec0(
+std::uint32_t __cdecl find_action_record_by_name(
     const std::uint8_t* text) noexcept {
   const auto& current = startup_ui_callback_dependencies();
   for (std::uint32_t index = 0; index < kActionRecordCount; ++index) {
-    if (current.compare_zero_strings_47fcc3(
-            text, current.action_record_name_41ef20(index)) == 0) {
+    if (current.compare_zero_strings(
+            text, current.action_record_name(index)) == 0) {
       return index;
     }
   }
   return 0xFFFFU;
 }
 
-std::int32_t __stdcall avi_mouse_hook_41efbe(
+std::int32_t __stdcall avi_mouse_hook(
     std::int32_t code, std::uintptr_t wparam,
     const NativeMouseHookInfo* info) noexcept {
   auto& current = startup_ui_callback_dependencies();
@@ -65,23 +65,23 @@ std::int32_t __stdcall avi_mouse_hook_41efbe(
     const std::int32_t x = info->x;
     const std::uint32_t message = info->message;
     if (message == 0x201U) {
-      if (avi_continue_flag_497a94() == 0U) {
+      if (avi_continue_flag() == 0U) {
         std::array<std::uint32_t, 3> parameters{};
-        parameters[0] = game_window_handle_4b6a68() & 0xFFFFU;
+        parameters[0] = game_window_handle() & 0xFFFFU;
         parameters[2] = 0U;
         parameters[1] = parameters[2];
         (void)current.send_mci_command(
-            avi_mci_device_497ae0(), 0x806U, 1U, parameters.data());
+            avi_mci_device(), 0x806U, 1U, parameters.data());
       } else if (static_cast<std::uintptr_t>(
                      static_cast<std::uint32_t>(x)) ==
-                 avi_overlay_window_497a9c()) {
-        set_avi_completion_flag_497a90(1U);
+                 avi_overlay_window()) {
+        set_avi_completion_flag(1U);
       }
     }
   }
 
   return current.call_next_hook_ex(
-      reinterpret_cast<void*>(avi_hook_handle_497a98()), code, wparam,
+      reinterpret_cast<void*>(avi_hook_handle()), code, wparam,
       const_cast<NativeMouseHookInfo*>(info));
 }
 

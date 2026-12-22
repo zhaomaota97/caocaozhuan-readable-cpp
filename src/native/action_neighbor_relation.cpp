@@ -44,9 +44,9 @@ constexpr ActionNeighborRelationDependencies kDefaultDependencies = {
     &default_action_index,
     &default_action_record,
     &default_has_marker,
-    &action_neighbor_coordinates_4359f5,
+    &action_neighbor_coordinates,
     &default_copy_pair_437d59,
-    &action_occupant_at_tile_435884,
+    &action_occupant_at_tile,
     &default_is_first_group,
 };
 
@@ -63,7 +63,7 @@ void reset_action_neighbor_relation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_has_adjacent_opponent_437d59(
+std::uint32_t __fastcall action_has_adjacent_opponent(
     const void* object, void*, const std::uint8_t* position) noexcept {
   auto& hooks = action_neighbor_relation_dependencies();
   const auto action_index = hooks.action_index(object, nullptr);

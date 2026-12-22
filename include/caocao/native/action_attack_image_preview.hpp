@@ -46,7 +46,7 @@ void reset_action_attack_image_preview_dependencies() noexcept;
 
 // Native function 0x00403B8F. Decode the selected UNIT_ATK.E5 icon, then copy
 // or row-reverse the fixed attack image region selected by record byte +0xF.
-void __fastcall preview_action_attack_image_403b8f(
+void __fastcall preview_action_attack_image(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

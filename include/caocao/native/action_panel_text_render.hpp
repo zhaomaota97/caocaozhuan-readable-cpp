@@ -26,9 +26,9 @@ using ActionPanelTextDrawValueEntry = void(__cdecl*)(
     std::uint32_t value) noexcept;
 
 struct ActionPanelTextRenderDependencies {
-  ActionPanelTextPredicateEntry class_is_in_detail_set_449bac;
-  ActionPanelTextPredicateEntry class_is_16_449c36;
-  ActionPanelTextStateEntry class_state_43e320;
+  ActionPanelTextPredicateEntry class_is_in_detail_set;
+  ActionPanelTextPredicateEntry class_is_16;
+  ActionPanelTextStateEntry class_state;
   ActionPanelTextConditionEntry item_condition_409540;
   ActionPanelTextLookupEntry action_name;
   ActionPanelTextLookupEntry weather_name;
@@ -47,7 +47,7 @@ void reset_action_panel_text_render_dependencies() noexcept;
 // selected action panel. Coordinates are advanced exactly as in the native
 // stack local, including the different mode-two advances for named and generic
 // action classes. Mode four renders weather-specific damage or validity text.
-void __cdecl render_action_panel_secondary_text_440e89(
+void __cdecl render_action_panel_secondary_text(
     std::int32_t x, std::int32_t y, std::uint32_t display_value,
     std::uint32_t result_value, std::uint32_t mode,
     std::uint32_t item_or_class) noexcept;

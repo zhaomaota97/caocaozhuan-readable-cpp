@@ -177,12 +177,12 @@ inline Output run(const Vector& vector) {
   action_dialog_mouse_dependencies() = dependencies();
   std::uint32_t result = 0;
   if (vector.operation == 0U) {
-    result = can_begin_action_dialog_mouse_46a77f(object.data(), nullptr);
+    result = can_begin_action_dialog_mouse(object.data(), nullptr);
   } else if (vector.operation == 1U) {
-    result = begin_action_dialog_mouse_46a7e8(
+    result = begin_action_dialog_mouse(
         object.data(), nullptr, 0xdeadbeefU, vector.parameter);
   } else {
-    result = update_action_dialog_mouse_46a852(
+    result = update_action_dialog_mouse(
         object.data(), nullptr, 0xdeadbeefU, vector.parameter);
   }
   reset_action_dialog_mouse_dependencies();

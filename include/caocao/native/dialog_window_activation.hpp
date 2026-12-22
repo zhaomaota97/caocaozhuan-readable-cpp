@@ -27,11 +27,11 @@ void reset_dialog_window_activation_dependencies() noexcept;
 
 // Native function 0x0046E70C. If the supplied window is disabled, enable it
 // and store one at receiver +0x14. Then attach the window through 0x0046280A.
-void __fastcall prepare_embedded_window_46e70c(
+void __fastcall prepare_embedded_window(
     void* receiver, void* unused_edx, void* window) noexcept;
 
 // Native function 0x0046E9F9. Return one only when the window exists, its
 // tracker lookup succeeds and virtual slot +0x24 returns exactly one.
-std::uint32_t __cdecl probe_tracked_window_46e9f9(void* window) noexcept;
+std::uint32_t __cdecl probe_tracked_window(void* window) noexcept;
 
 }  // namespace caocao::native

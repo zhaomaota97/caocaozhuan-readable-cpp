@@ -29,7 +29,7 @@ void reset_text_dialog_confirmation_dependencies() noexcept;
 // play the fixed click sound, and dispatch through 0x0041AD06 or 0x0041B16A
 // according to whether the signed dword at object +0x26C is zero. Only a
 // nonzero confirmation result ends the dialog at object +0x0C with that value.
-void __fastcall confirm_text_dialog_41ac86(
+void __fastcall confirm_text_dialog(
     void* object, void* unused_edx, std::uint32_t value) noexcept;
 
 }  // namespace caocao::native

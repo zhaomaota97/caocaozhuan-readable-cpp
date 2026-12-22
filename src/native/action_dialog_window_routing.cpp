@@ -50,7 +50,7 @@ void __fastcall default_store_472a30(
 
 void __fastcall default_toggle(
     void* receiver, void*, std::uint32_t mode) noexcept {
-  toggle_action_dialog_mode_46b9dc(receiver, nullptr, mode);
+  toggle_action_dialog_mode(receiver, nullptr, mode);
 }
 
 std::intptr_t __stdcall default_send_message(
@@ -102,7 +102,7 @@ void reset_action_dialog_window_routing_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall route_action_dialog_window_message_46b7ce(
+std::uint32_t __fastcall route_action_dialog_window_message(
     void* receiver, void* unused_edx, void* window, std::uint32_t message,
     std::uintptr_t wparam, void* lparam) noexcept {
   auto& hooks = dependencies;

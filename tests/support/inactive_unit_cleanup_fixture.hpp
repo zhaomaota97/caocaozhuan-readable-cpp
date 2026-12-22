@@ -102,7 +102,7 @@ inline void __fastcall trace_reset(
     void* unit_record, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   const auto* const base =
-      caocao::native::differential_unit_record_4b2c50(0U);
+      caocao::native::differential_unit_record(0U);
   const auto index = static_cast<std::size_t>(
       static_cast<const std::uint8_t*>(unit_record) - base) / 0x24U;
   context().events += "reset=" + hex2(static_cast<std::uint32_t>(index)) +
@@ -113,9 +113,9 @@ inline std::string run(const Vector& vector) {
   auto& current = context();
   current.vector = &vector;
   current.events.clear();
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   for (const auto& configuration : vector.records) {
-    auto* const record = caocao::native::differential_unit_record_4b2c50(
+    auto* const record = caocao::native::differential_unit_record(
         configuration.index);
     if (record == nullptr) continue;
     record[0x0C] = configuration.type;
@@ -125,7 +125,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::inactive_unit_cleanup_dependencies() = {
       &trace_reset,
   };
-  caocao::native::cleanup_inactive_units_44cc03();
+  caocao::native::cleanup_inactive_units();
   caocao::native::reset_inactive_unit_cleanup_dependencies();
   return "name=" + vector.name + " events=" + current.events;
 }

@@ -48,7 +48,7 @@ std::uint32_t append_pointer_table(void* object, std::uint32_t allocation,
 
 }  // namespace
 
-std::uint32_t initialize_allocation_layout_401000(
+std::uint32_t initialize_allocation_layout(
     void* object, const void* allocation) noexcept {
   if (load_u32(object, kCursorOffset) != 0U) return 0U;
 

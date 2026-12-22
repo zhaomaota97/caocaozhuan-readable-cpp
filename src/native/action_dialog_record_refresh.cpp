@@ -70,7 +70,7 @@ void reset_action_dialog_record_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_dialog_records_46bb6f(
+void __fastcall refresh_action_dialog_records(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   const auto holder = load_value<const void*>(receiver, kHolderOffset);

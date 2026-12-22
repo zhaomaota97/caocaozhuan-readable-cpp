@@ -86,7 +86,7 @@ std::uint8_t __fastcall default_find_unit_index(
       reinterpret_cast<std::uintptr_t>(action_record));
   const auto offset = address - kActionRecordBase;
   if (offset % kActionRecordStride != 0U) return 0xFFU;
-  auto* const mapped = differential_action_record_4a1b68(
+  auto* const mapped = differential_action_record(
       offset / kActionRecordStride);
   return mapped == nullptr
       ? 0xFFU
@@ -100,7 +100,7 @@ std::uint32_t __fastcall default_unit_mask(
       reinterpret_cast<std::uintptr_t>(unit_record));
   const auto offset = address - kUnitRecordBase;
   if (offset % kUnitRecordStride != 0U) return 0U;
-  const auto* const mapped = differential_unit_record_4b2c50(
+  const auto* const mapped = differential_unit_record(
       offset / kUnitRecordStride);
   return mapped == nullptr ? 0U : byte_mask_is_set_425af0(mapped, mask);
 }
@@ -115,7 +115,7 @@ std::uint32_t __fastcall default_height(const void* layout, void*) noexcept {
 
 std::uint8_t __cdecl default_action_record_is_clear(
     std::uint32_t action_index) noexcept {
-  return action_record_configuration_is_clear_41a190(action_index) ? 1U : 0U;
+  return action_record_configuration_is_clear(action_index) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall default_record_is_below_class_limit(
@@ -153,7 +153,7 @@ void __fastcall default_refresh_image(
 }
 
 void __cdecl default_cursor_hold(std::uint32_t iterations) noexcept {
-  run_cursor_hold_iterations_42c646(iterations);
+  run_cursor_hold_iterations(iterations);
 }
 
 void __fastcall default_refresh_map(void* layout, void*) noexcept {
@@ -167,7 +167,7 @@ std::uint32_t __fastcall default_forward_audio(
 
 std::uint32_t __fastcall default_record_state(
     const void* record, void*) noexcept {
-  return byte_is_zero_43ff54(record);
+  return byte_is_zero(record);
 }
 
 void __cdecl default_draw_unit_card(
@@ -175,7 +175,7 @@ void __cdecl default_draw_unit_card(
     std::int32_t attack_delta, std::int32_t movement_delta,
     std::uint32_t secondary_delta, std::uint32_t first_extra,
     std::uint32_t second_extra, std::int32_t delayed) noexcept {
-  draw_action_unit_card_450984(
+  draw_action_unit_card(
       unit_index, mode, attack_delta, movement_delta, secondary_delta,
       first_extra, second_extra, delayed);
 }
@@ -275,7 +275,7 @@ std::uint32_t __fastcall initialize_dialog_pause_layout(
       static_cast<std::uint32_t>(second_unit) * kUnitRecordStride;
   store_value(receiver, 0x34U, second_unit_address);
 
-  const auto* const layout = window_layout_object_4b4250();
+  const auto* const layout = window_layout_object();
   const auto signed_width = as_signed(hooks.width_455e44(layout, nullptr));
   const auto signed_height = as_signed(hooks.height_455e6b(layout, nullptr));
   const auto cell_columns = static_cast<std::uint8_t>(
@@ -372,7 +372,7 @@ void __fastcall finalize_dialog_pause_layout(
       second_image, nullptr, load_value(receiver, 0x58U));
   store_value(receiver, 0U, 0U);
   hooks.hold_cursor(0x1EU);
-  hooks.refresh_map(window_layout_object_4b4250(), nullptr);
+  hooks.refresh_map(window_layout_object(), nullptr);
   (void)hooks.forward_audio(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kCdAudioState)),
       nullptr, load_byte(receiver, 0x64U));

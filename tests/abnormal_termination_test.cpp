@@ -13,9 +13,9 @@ int main() {
   nested[3] = 0x11223344U;
   const auto previous = __readfsdword(0);
   __writefsdword(0, reinterpret_cast<std::uint32_t>(registration.data()));
-  const auto matched = caocao::native::abnormal_termination_480f9a();
+  const auto matched = caocao::native::detect_abnormal_termination();
   nested[3] = 0x11223345U;
-  const auto mismatched = caocao::native::abnormal_termination_480f9a();
+  const auto mismatched = caocao::native::detect_abnormal_termination();
   __writefsdword(0, previous);
   if (matched != 1U) return 1;
   if (mismatched != 0U) return 2;

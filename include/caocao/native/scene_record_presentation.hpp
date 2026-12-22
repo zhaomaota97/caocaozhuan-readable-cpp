@@ -29,7 +29,7 @@ struct SceneRecordPresentationDependencies {
 // Native function 0x0040227F. Render one translated scene record from the
 // selected layer descriptor, choosing the layered, blended or plain two-pass
 // path while preserving all byte masks and pointer-table indexes.
-void render_scene_record_40227f(
+void render_scene_record(
     const void* scene, std::uint32_t layer, std::uint32_t record,
     const SceneRecordPresentationDependencies& dependencies) noexcept;
 

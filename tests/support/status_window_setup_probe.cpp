@@ -274,7 +274,7 @@ void run_case(const Vector& vector) {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x6000)));
   caocao::native::set_dialog_parent(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x7000)));
-  caocao::native::set_program_instance_handle_4b6a60(vector.module);
+  caocao::native::set_program_instance_handle(vector.module);
   reset_status_window_dependencies();
   auto& hooks = status_window_dependencies();
   hooks.create_dialog = &create_dialog;

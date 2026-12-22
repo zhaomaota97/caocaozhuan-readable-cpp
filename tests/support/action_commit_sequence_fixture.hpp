@@ -326,7 +326,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_action_commit_dependencies();
   action_commit_dependencies() = dependencies();
-  reset_action_state_441744(
+  reset_action_state(
       receiver.data(), nullptr, vector.first, vector.second);
   reset_action_commit_dependencies();
 

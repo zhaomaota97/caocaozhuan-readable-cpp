@@ -52,28 +52,28 @@ std::uint8_t* layer_pointer(void* object, std::size_t slot,
 std::uint32_t __fastcall default_container(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 void __cdecl default_prepare_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  set_selected_surface_mode_47d1ca(7U);
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  set_selected_surface_mode(7U);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 DialogWindowDependencies dependencies = {
-    &unsigned_saturating_subtract_47fa9e,
+    &unsigned_saturating_subtract,
     &default_container,
     &default_prepare_bitmap,
-    &draw_surface_bitmap_47e09b,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
-    &select_surface_draw_base_47cae3,
-    &set_selected_surface_mode_47d1ca,
-    &configure_selected_primary_surface_47d1f1,
-    &draw_surface_clipped_line_47d4be,
+    &draw_surface_bitmap,
+    &retain_render_frame,
+    &release_render_frame,
+    &select_surface_draw_base,
+    &set_selected_surface_mode,
+    &configure_selected_primary_surface,
+    &draw_surface_clipped_line,
 };
 
 }  // namespace
@@ -84,20 +84,20 @@ DialogWindowDependencies& dialog_window_dependencies() noexcept {
 
 void reset_dialog_window_dependencies() noexcept {
   dependencies = {
-      &unsigned_saturating_subtract_47fa9e,
+      &unsigned_saturating_subtract,
       &default_container,
       &default_prepare_bitmap,
-      &draw_surface_bitmap_47e09b,
-      &retain_render_frame_41e5db,
-      &release_render_frame_41e5f6,
-      &select_surface_draw_base_47cae3,
-      &set_selected_surface_mode_47d1ca,
-      &configure_selected_primary_surface_47d1f1,
-      &draw_surface_clipped_line_47d4be,
+      &draw_surface_bitmap,
+      &retain_render_frame,
+      &release_render_frame,
+      &select_surface_draw_base,
+      &set_selected_surface_mode,
+      &configure_selected_primary_surface,
+      &draw_surface_clipped_line,
   };
 }
 
-void __fastcall prepare_dialog_window_47349c(
+void __fastcall prepare_dialog_window(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
   auto& current = dialog_window_dependencies();
@@ -134,7 +134,7 @@ void __fastcall prepare_dialog_window_47349c(
                              static_cast<std::uintptr_t>(bitmap)));
 }
 
-void __fastcall draw_dialog_window_background_473202(
+void __fastcall draw_dialog_window_background(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height, std::uint32_t style,
     std::uint32_t mode) noexcept {
@@ -201,10 +201,10 @@ void __fastcall draw_dialog_window_background_473202(
   current.release_frame();
 }
 
-void __fastcall draw_dialog_window_top_layer_473623(
+void __fastcall draw_dialog_window_top_layer(
     void* object, void*) noexcept {
   auto& current = dialog_window_dependencies();
-  decrement_nonzero_u8_4735fe(object);
+  decrement_nonzero_u8(object);
 
   const std::size_t slot =
       static_cast<const std::uint8_t*>(object)[kLayerCountOffset];

@@ -68,7 +68,7 @@ void reset_map_selection_clamp_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint16_t* __cdecl clamp_map_selection_44fc4b(
+std::uint16_t* __cdecl clamp_map_selection(
     std::uint16_t* output, std::uint32_t packed_coordinate,
     std::uint32_t width_value, std::uint8_t height,
     std::uint8_t selected_record) noexcept {
@@ -98,7 +98,7 @@ std::uint16_t* __cdecl clamp_map_selection_44fc4b(
                       : static_cast<std::uint8_t>(-(height - 1)));
   } else {
     const auto coordinates = access.record_coordinates_403360(
-        differential_unit_record_4b2c50(selected_record), nullptr);
+        differential_unit_record(selected_record), nullptr);
     const auto selected_camera_x = byte(
         access.camera_x_451a93(camera, nullptr) / 0x30U);
     const auto selected_camera_y = byte(

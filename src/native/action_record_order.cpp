@@ -19,7 +19,7 @@ ActionRecordOrderDependencies dependencies{nullptr, nullptr, nullptr};
 
 ActionRecordOrderDependencies& resolved_dependencies() noexcept {
   if (dependencies.records == nullptr) {
-    dependencies.records = differential_action_record_4a1b68(0U);
+    dependencies.records = differential_action_record(0U);
   }
   if (dependencies.order == nullptr) {
     dependencies.order = order_storage.data();
@@ -43,7 +43,7 @@ void reset_action_record_order_dependencies() noexcept {
   dependencies = {nullptr, nullptr, nullptr};
 }
 
-void sort_action_record_order_4326ac() noexcept {
+void sort_action_record_order() noexcept {
   auto& hooks = resolved_dependencies();
   *hooks.sentinel = 0U;
   for (std::uint32_t index = 0U; index < kOrderCount; ++index) {

@@ -34,7 +34,7 @@ void store_low_byte(void* object, std::size_t offset,
 
 }  // namespace
 
-std::uint8_t* __fastcall write_unit_state_44f153(
+std::uint8_t* __fastcall write_unit_state(
     void* object, void*, std::uint8_t* output) noexcept {
   const auto* const source = static_cast<const std::uint8_t*>(object);
   std::memcpy(output, source, 4U);
@@ -58,7 +58,7 @@ std::uint8_t* __fastcall write_unit_state_44f153(
   return output;
 }
 
-std::uint8_t* __fastcall read_unit_state_44f384(
+std::uint8_t* __fastcall read_unit_state(
     void* object, void*, const std::uint8_t* input) noexcept {
   auto* const destination = static_cast<std::uint8_t*>(object);
   std::memcpy(destination, input, 4U);
@@ -83,7 +83,7 @@ std::uint8_t* __fastcall read_unit_state_44f384(
   return const_cast<std::uint8_t*>(input);
 }
 
-std::uint8_t* __fastcall write_class_state_442bf6(
+std::uint8_t* __fastcall write_class_state(
     void* object, void*, std::uint8_t* output) noexcept {
   const auto field_0 = load_u32(object, 0x00);
   const auto field_10 = load_u32(object, 0x10);
@@ -105,7 +105,7 @@ std::uint8_t* __fastcall write_class_state_442bf6(
   return output + 0x1AU;
 }
 
-std::uint8_t* __fastcall read_class_state_442e26(
+std::uint8_t* __fastcall read_class_state(
     void* object, void*, const std::uint8_t* input) noexcept {
   store_u32(object, 0x00,
             static_cast<std::uint32_t>(input[0]) +

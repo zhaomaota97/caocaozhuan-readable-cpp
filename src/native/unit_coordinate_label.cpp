@@ -54,13 +54,13 @@ void __cdecl default_set_surface_state(
 
 void __cdecl default_set_color(
     TextLayoutCursor* cursor, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       cursor->surface, static_cast<std::uint8_t>(value));
 }
 
 void __cdecl default_set_tail_color(
     TextLayoutCursor* cursor, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
+  set_text_surface_tail_color(
       cursor->surface, static_cast<std::uint8_t>(value));
 }
 
@@ -92,16 +92,16 @@ constexpr UnitCoordinateLabelDependencies kDefaultDependencies = {
     &default_camera_y,
     &default_extent_x,
     &default_extent_y,
-    &format_fullwidth_decimal_42f114,
+    &format_fullwidth_decimal,
     &default_set_surface_state,
     &default_set_color,
     &default_set_tail_color,
     &default_set_shadow_enabled,
     &default_set_shadow_index,
     &default_move_to,
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &default_draw_formatted,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
 };
 
 UnitCoordinateLabelDependencies dependencies = kDefaultDependencies;
@@ -122,12 +122,12 @@ void reset_unit_coordinate_label_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl draw_unit_coordinate_label_44faf1(
+void __cdecl draw_unit_coordinate_label(
     std::uint32_t unit_index, std::uint32_t value, std::uint8_t color,
     std::uint8_t shadow_index) noexcept {
   auto& access = unit_coordinate_label_dependencies();
   const auto index = static_cast<std::uint8_t>(unit_index);
-  auto* const unit = differential_unit_record_4b2c50(index);
+  auto* const unit = differential_unit_record(index);
   const auto* const coordinates =
       access.record_coordinates_403360(unit, nullptr);
   const auto packed_x = coordinates[0];
@@ -145,7 +145,7 @@ void __cdecl draw_unit_coordinate_label_44faf1(
       static_cast<std::uint32_t>(packed_y) * 0x30U,
       access.camera_y_451aa4(camera, nullptr)));
 
-  access.format_fullwidth_42f114(buffer.data(), value);
+  access.format_fullwidth(buffer.data(), value);
   if (pixel_x < 0 ||
       pixel_x >= static_cast<std::int32_t>(
                       access.extent_x_455e44(camera, nullptr)) ||
@@ -155,7 +155,7 @@ void __cdecl draw_unit_coordinate_label_44faf1(
     return;
   }
 
-  auto* const cursor = &fixed_text_layout_cursor_492f38();
+  auto* const cursor = &fixed_text_layout_cursor();
   const auto text_y = static_cast<std::uint32_t>(pixel_y + 0x38);
   access.set_surface_state_40ed36(cursor, 4U);
   access.set_color_40ec84(cursor, color);

@@ -41,12 +41,12 @@ std::uint8_t __fastcall default_branch(
 
 std::uint8_t __cdecl default_candidate_group(
     std::uint8_t action) noexcept {
-  return byte_above_26_outside_40_43_439576(action);
+  return byte_above_26_outside_40_43(action);
 }
 
 std::uint8_t __cdecl default_initial_branch(
     std::uint8_t action) noexcept {
-  return action_initial_branch_439522(action);
+  return action_initial_branch(action);
 }
 
 const std::uint8_t* __cdecl default_primary_actions() noexcept {
@@ -83,7 +83,7 @@ std::uint8_t __fastcall default_expand_ranges(
     void* object, void*, const std::uint8_t* coordinates,
     std::uint32_t first, std::uint8_t second,
     std::uint32_t third) noexcept {
-  return action_expand_range_shape_436586(
+  return action_expand_range_shape(
       object, nullptr, coordinates, first, second,
       static_cast<std::uint8_t>(third));
 }

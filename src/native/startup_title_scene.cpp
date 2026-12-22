@@ -40,7 +40,7 @@ void unused_audio_config(
 
 void __cdecl post_native_left_click() noexcept {
   (void)get_send_message_entry()(
-      native_pointer(static_cast<std::uint32_t>(game_window_handle_4b6a68())),
+      native_pointer(static_cast<std::uint32_t>(game_window_handle())),
       0x0202U, 0U, 0);
 }
 
@@ -55,40 +55,40 @@ std::uint32_t __fastcall read_window_height(void* object, void*) noexcept {
 void __fastcall configure_text_state(
     void*, void*, std::uint32_t value) noexcept {
   set_text_surface_state_40ed36(
-      fixed_text_layout_cursor_492f38().surface,
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall configure_text_shadow(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_shadow_enabled(fixed_text_layout_cursor_492f38(), value);
+  set_text_shadow_enabled(fixed_text_layout_cursor(), value);
 }
 
 void __fastcall configure_text_color(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall configure_text_tail_color(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall move_text(
     void*, void*, std::uint32_t x, std::uint32_t y) noexcept {
-  move_text_to(fixed_text_layout_cursor_492f38(), x, y);
+  move_text_to(fixed_text_layout_cursor(), x, y);
 }
 
 void __fastcall show_title_cursor(void* object, void*) noexcept {
-  show_tracker_cursor_426066(object);
+  show_tracker_cursor(object);
 }
 
 void __fastcall pop_title_window(void* object, void*) noexcept {
-  draw_dialog_window_top_layer_473623(object, nullptr);
+  draw_dialog_window_top_layer(object, nullptr);
 }
 
 std::uint8_t __fastcall read_title_action_byte(void* object, void*) noexcept {
@@ -97,46 +97,46 @@ std::uint8_t __fastcall read_title_action_byte(void* object, void*) noexcept {
 
 constexpr TitleSceneDrawDependencies kDefaultDrawDependencies = {
     &string_length_47fc5a,
-    &global_byte_4ac63c_equals_3_40b922,
+    &global_byte_4ac63c_equals_3,
     &read_window_width,
     &read_window_height,
-    &update_game_window_cursor_42b81b,
-    &drain_renderer_messages_before_delay_42c557,
+    &update_game_window_cursor,
+    &drain_renderer_messages_before_delay,
     &show_title_cursor,
     &post_native_left_click,
-    &retain_render_frame_41e5db,
-    &draw_dialog_window_4735bb,
+    &retain_render_frame,
+    &draw_dialog_window,
     &configure_text_state,
     &configure_text_shadow,
     &configure_text_color,
     &configure_text_tail_color,
     &move_text,
-    &process_text_bytes_40fa1a,
-    &release_render_frame_41e5f6,
+    &process_text_bytes,
+    &release_render_frame,
     &read_title_action_byte,
-    &run_cursor_hold_iterations_42c646,
+    &run_cursor_hold_iterations,
     &pop_title_window,
-    &wait_for_cursor_interaction_end_42c600,
+    &wait_for_cursor_interaction_end,
 };
 
 TitleSceneDrawDependencies draw_dependencies = kDefaultDrawDependencies;
 
 StartupTitleSceneDependencies title_scene_dependencies = {
-    &format_title_text_42f190,
-    &wait_for_cursor_interaction_end_42c600,
-    &drain_renderer_messages_before_delay_42c557,
+    &format_title_text,
+    &wait_for_cursor_interaction_end,
+    &drain_renderer_messages_before_delay,
     &unused_menu_load,
     &unused_menu_replace,
-    &draw_title_menu_42f433,
+    &draw_title_menu,
     &post_native_left_click,
 };
 
 TitleSceneExitDependencies title_exit_dependencies = {
-    &wait_for_cursor_interaction_end_42c600,
+    &wait_for_cursor_interaction_end,
     &unused_no_arg,
     &unused_method,
     &unused_method,
-    &drain_renderer_messages_before_delay_42c557,
+    &drain_renderer_messages_before_delay,
     &unused_method_value,
     &unused_method_value,
     &unused_no_arg,
@@ -144,7 +144,7 @@ TitleSceneExitDependencies title_exit_dependencies = {
     &unused_no_arg,
 };
 
-std::uint32_t scene_available_48e7d0 = 0;
+std::uint32_t scene_available = 0;
 
 }  // namespace
 
@@ -154,12 +154,12 @@ StartupTitleSceneDependencies& startup_title_scene_dependencies() noexcept {
 
 void reset_startup_title_scene_dependencies() noexcept {
   title_scene_dependencies = {
-      &format_title_text_42f190,
-      &wait_for_cursor_interaction_end_42c600,
-      &drain_renderer_messages_before_delay_42c557,
+      &format_title_text,
+      &wait_for_cursor_interaction_end,
+      &drain_renderer_messages_before_delay,
       &unused_menu_load,
       &unused_menu_replace,
-      &draw_title_menu_42f433,
+      &draw_title_menu,
       &post_native_left_click,
   };
 }
@@ -178,11 +178,11 @@ void reset_title_scene_draw_dependencies() noexcept {
 
 void reset_title_scene_exit_dependencies() noexcept {
   title_exit_dependencies = {
-      &wait_for_cursor_interaction_end_42c600,
+      &wait_for_cursor_interaction_end,
       &unused_no_arg,
       &unused_method,
       &unused_method,
-      &drain_renderer_messages_before_delay_42c557,
+      &drain_renderer_messages_before_delay,
       &unused_method_value,
       &unused_method_value,
       &unused_no_arg,
@@ -191,37 +191,37 @@ void reset_title_scene_exit_dependencies() noexcept {
   };
 }
 
-std::uint32_t& title_scene_available_48e7d0() noexcept {
-  return scene_available_48e7d0;
+std::uint32_t& title_scene_available() noexcept {
+  return scene_available;
 }
 
-std::uint32_t __cdecl execute_title_menu_action_42f699(
+std::uint32_t __cdecl execute_title_menu_action(
     std::uint32_t mode, const std::uint32_t* format_arguments) noexcept {
   auto& access = startup_title_scene_dependencies();
   auto result = 1U;
 
   access.format_text_42f190(format_arguments);
   access.pump_mouse_42c600();
-  access.drain_renderer_input_42c557();
+  access.drain_renderer_input();
 
   if (mode == 0U) {
-    access.load_menu_474b59(title_text_buffer_4b1a18(), 0U, 1U);
+    access.load_menu_474b59(title_text_buffer(), 0U, 1U);
     access.post_left_click();
   } else if (mode == 1U) {
-    result = access.replace_menu_474af0(
-        title_text_buffer_4b1a18(), nullptr, 1U);
+    result = access.replace_menu(
+        title_text_buffer(), nullptr, 1U);
     access.post_left_click();
   } else if (mode == 2U) {
-    access.draw_menu_42f433(reinterpret_cast<std::uint8_t*>(
-        title_text_buffer_4b1a18()));
+    access.draw_menu(reinterpret_cast<std::uint8_t*>(
+        title_text_buffer()));
     access.post_left_click();
   }
   return result;
 }
 
-void __cdecl draw_title_menu_42f433(std::uint8_t* text) noexcept {
+void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
   auto& access = title_scene_draw_dependencies();
-  auto length = access.measure_text_47fc5a(
+  auto length = access.measure_text(
       reinterpret_cast<const char*>(text));
   std::uint32_t center_x = 0x140U;
   std::uint32_t center_y = 0xa0U;
@@ -269,11 +269,11 @@ void __cdecl draw_title_menu_42f433(std::uint8_t* text) noexcept {
       native_pointer(0x00492F38U), nullptr, 0U);
   access.configure_color_40ec84(
       native_pointer(0x00492F38U), nullptr, 0xACU);
-  access.configure_tail_color_40ecbc(
+  access.configure_tail_color(
       native_pointer(0x00492F38U), nullptr, 0U);
   access.move_text_40ebd7(
       native_pointer(0x00492F38U), nullptr, text_x >> 3U, text_y);
-  (void)access.process_text_40fa1a(
+  (void)access.process_text(
       native_pointer(0x00492F38U), text);
   access.release_frame_41e5f6();
   const auto action = access.action_byte_41c330(
@@ -284,26 +284,26 @@ void __cdecl draw_title_menu_42f433(std::uint8_t* text) noexcept {
   access.wait_cursor_42c600();
 }
 
-void __cdecl exit_title_scene_42f754(std::uint32_t mode) noexcept {
-  if (scene_available_48e7d0 == 0U) return;
+void __cdecl exit_title_scene(std::uint32_t mode) noexcept {
+  if (scene_available == 0U) return;
 
   auto& access = title_scene_exit_dependencies();
   access.pump_mouse_42c600();
   access.control_audio_4759bc_zero();
-  access.close_fixed_menu_474619(native_pointer(0x004B69B8U), nullptr);
+  access.close_fixed_menu(native_pointer(0x004B69B8U), nullptr);
   access.stop_sound_474652(native_pointer(0x004B69B0U), nullptr);
-  access.drain_renderer_input_42c557();
+  access.drain_renderer_input();
   access.configure_text_40ed36(native_pointer(0x00492F38U), nullptr, 4U);
   access.configure_text_40ec84(native_pointer(0x00492F38U), nullptr, 0x12U);
-  access.finish_scene_41e68f();
+  access.finish_scene();
 
   if (mode == 1U) {
-    access.configure_audio_41f862(1U, 0U, 0U, 0U, 0U);
+    access.configure_audio(1U, 0U, 0U, 0U, 0U);
   } else if (mode < 4U) {
-    access.configure_audio_41f862(
+    access.configure_audio(
         static_cast<std::uint16_t>(mode), 0U, 1U, 0U, 0U);
   }
-  access.initialize_text_41e222();
+  access.initialize_text();
 }
 
 }  // namespace caocao::native

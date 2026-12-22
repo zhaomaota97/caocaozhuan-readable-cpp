@@ -47,12 +47,12 @@ void reset_settings_sort_dependencies() noexcept;
 // parameter pointers through the caller's dword table, send
 // `LVM_GETITEMSPACING`, and return that result adjusted by the native value
 // offset. The shipped function is thiscall with `ret 4`.
-std::int32_t __fastcall get_settings_sort_spacing_479da1(
+std::int32_t __fastcall get_settings_sort_spacing(
     const void* object, void* unused_edx, std::uint32_t index) noexcept;
 
 // Native function 0x00479F91. Compare two action records for sort modes zero
 // through ten. The shipped function ignores ECX and cleans twelve stack bytes.
-std::int32_t __cdecl compare_settings_action_records_479f91(
+std::int32_t __cdecl compare_settings_action_records(
     const void* left, const void* right, std::uint32_t mode) noexcept;
 
 }  // namespace caocao::native

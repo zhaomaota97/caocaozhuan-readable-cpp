@@ -162,12 +162,12 @@ inline std::string run(const Vector& vector) {
   std::string result = "void";
   if (vector.operation == 0x00403470U) {
     const auto returned =
-        initialize_scene_object_table_403470(buffer.data(), nullptr);
+        initialize_scene_object_table(buffer.data(), nullptr);
     result = returned == nullptr ? "null" : "object";
   } else if (vector.operation == 0x004034B0U) {
-    release_scene_object_table_4034b0(buffer.data(), nullptr);
+    release_scene_object_table(buffer.data(), nullptr);
   } else if (vector.operation == 0x004032F0U) {
-    const auto returned = destroy_scene_object_table_4032f0(
+    const auto returned = destroy_scene_object_table(
         buffer.data(), nullptr, vector.flag);
     result = returned == nullptr ? "null" : "object";
   }

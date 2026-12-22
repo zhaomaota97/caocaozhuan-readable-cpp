@@ -25,12 +25,12 @@ constexpr std::uint32_t kAlternateTextMode2 = 0x00486E80U;
 constexpr std::uint32_t kQuantityDialogResource = 0x015AU;
 
 std::uint32_t __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_fixed_state_is_zero(
     const void* object, void*) noexcept {
-  return first_u32_is_zero_41a0a4(object);
+  return first_u32_is_zero(object);
 }
 
 std::int32_t __stdcall default_get_window_rect(
@@ -41,7 +41,7 @@ std::int32_t __stdcall default_get_window_rect(
 std::uint32_t __cdecl default_confirm_fixed(
     void* window, std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept {
-  return confirm_fixed_dialog_474b0f(
+  return confirm_fixed_dialog(
              window, field_10, field_14, field_0c)
              ? 1U
              : 0U;
@@ -52,7 +52,7 @@ void* __fastcall default_construct_text(void* object, void*) noexcept {
 }
 
 void* __fastcall default_construct_composite(void* object, void*) noexcept {
-  return initialize_composite_472e90(object, nullptr);
+  return initialize_composite(object, nullptr);
 }
 
 std::intptr_t __fastcall default_create_child(
@@ -62,7 +62,7 @@ std::intptr_t __fastcall default_create_child(
 
 void __fastcall default_render_fragment(
     void*, void*, const std::uint8_t* text) noexcept {
-  render_dialog_fragment_46d43a(nullptr, nullptr, text);
+  render_dialog_fragment(nullptr, nullptr, text);
 }
 
 std::int32_t __fastcall default_initialize_quantity(
@@ -76,17 +76,17 @@ constexpr TextDialogDispatchDependencies kDefaultDependencies = {
     &default_editor_mode,
     &default_fixed_state_is_zero,
     &default_get_window_rect,
-    &show_fixed_dialog_474b78,
+    &show_fixed_dialog,
     &default_confirm_fixed,
     &default_construct_text,
     &default_construct_composite,
     &default_create_child,
     &default_render_fragment,
-    &pump_list_control_messages_46d4d7,
-    &destroy_list_control_window_46d3f9,
+    &pump_list_control_messages,
+    &destroy_list_control_window,
     &destroy_40df90,
     &default_initialize_quantity,
-    &destroy_lambda_members_472f10,
+    &destroy_lambda_members,
 };
 
 TextDialogDispatchDependencies dependencies = kDefaultDependencies;
@@ -105,7 +105,7 @@ void reset_text_dialog_dispatch_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl dispatch_text_dialog_46d9a4(
+std::uint32_t __cdecl dispatch_text_dialog(
     void* window, std::uint32_t field_2, const std::uint16_t* text,
     std::int32_t mode) noexcept {
   std::uint32_t result = 0;

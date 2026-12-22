@@ -142,7 +142,7 @@ inline std::string run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_sizing_dependencies() = dependencies();
-  const auto result = size_action_dialog_list_46a118(
+  const auto result = size_action_dialog_list(
       object.data(), nullptr, vector.selector,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(output)));
   reset_action_dialog_sizing_dependencies();

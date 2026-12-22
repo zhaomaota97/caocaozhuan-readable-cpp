@@ -64,22 +64,22 @@ std::uint32_t __cdecl default_rebuild_action_table() noexcept {
 
 void* __fastcall default_initialize_surface(
     void* surface, void*) noexcept {
-  return initialize_seven_dwords_40b830(surface);
+  return initialize_seven_dwords(surface);
 }
 
 bool __fastcall default_load_surface(
     void* surface, void*, void* module, std::uint32_t resource_id) noexcept {
-  return load_bitmap_resource_40971d(surface, module, resource_id);
+  return load_bitmap_resource(surface, module, resource_id);
 }
 
 void* __fastcall default_refresh_surface(
     void* surface, void*) noexcept {
-  return refresh_surface_bitmap_40a51c(surface);
+  return refresh_surface_bitmap(surface);
 }
 
 std::uint32_t __fastcall default_detach_surface(
     void* surface, void*) noexcept {
-  return detach_and_destroy_surface_4096f2(surface, nullptr);
+  return detach_and_destroy_surface(surface, nullptr);
 }
 
 void __fastcall default_destroy_surface(void* surface, void*) noexcept {
@@ -140,7 +140,7 @@ std::uint32_t __cdecl default_class_style() noexcept {
 
 std::uint32_t __fastcall default_status_flag_is_clear(
     void* status, void*, std::uint32_t index) noexcept {
-  return object_bit_is_clear_41a028(status, index);
+  return object_bit_is_clear(status, index);
 }
 
 void __cdecl default_draw_content(
@@ -171,7 +171,7 @@ StatusWindowDependencies dependencies = {
     &default_store_handle,
     &default_class_style,
     &default_status_flag_is_clear,
-    &draw_window_owner_draw_default_471981,
+    &draw_window_owner_draw_default,
     &default_draw_content,
     &load_status_window_bitmap,
 };
@@ -249,7 +249,7 @@ void reset_status_window_dependencies() noexcept {
   dependencies.class_style = &default_class_style;
   dependencies.status_window_flag_is_clear = &default_status_flag_is_clear;
   dependencies.status_window_owner_draw_default =
-      &draw_window_owner_draw_default_471981;
+      &draw_window_owner_draw_default;
   dependencies.status_window_draw_content = &default_draw_content;
   dependencies.status_window_load_bitmap = &load_status_window_bitmap;
 }
@@ -284,7 +284,7 @@ void __fastcall initialize_status_windows(
   if (object == nullptr) return;
   status_window_dependencies();
   for (std::uint32_t bit = 0; bit < 4; ++bit) {
-    set_object_bit_41a07f(object, bit);
+    set_object_bit(object, bit);
   }
 
   store_u32(object, 0x14U, 1U);
@@ -311,7 +311,7 @@ void __fastcall initialize_status_windows(
     if (wait_after_each == 0) {
       if (hooks.set_deadline != nullptr) {
         hooks.set_deadline(
-            timing_deadline_object_4b1b18(), nullptr, 4U);
+            timing_deadline_object(), nullptr, 4U);
       }
       if (hooks.wait != nullptr) hooks.wait();
     }
@@ -341,7 +341,7 @@ std::uint32_t __cdecl load_status_window_bitmap(
   (void)hooks.load_surface(
       surface.data(),
       nullptr,
-      reinterpret_cast<void*>(program_instance_handle_4b6a60()),
+      reinterpret_cast<void*>(program_instance_handle()),
       resource_id);
   (void)hooks.refresh_surface(surface.data(), nullptr);
   const auto result = hooks.detach_surface(surface.data(), nullptr);

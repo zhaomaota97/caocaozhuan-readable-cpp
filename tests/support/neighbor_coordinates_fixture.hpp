@@ -116,13 +116,13 @@ inline std::string run(const detail::Vector& vector) {
   state.vector = &vector;
   detail::active = &state;
   detail::install_dependencies();
-  reset_neighbor_coordinate_scratch_4359f5();
+  reset_neighbor_coordinate_scratch();
   const std::uint8_t start[2] = {
       static_cast<std::uint8_t>(vector.start[0]),
       static_cast<std::uint8_t>(vector.start[1])};
   const std::uint8_t* previous = nullptr;
   for (const auto direction : vector.directions) {
-    auto* const result = action_neighbor_coordinates_4359f5(start, direction);
+    auto* const result = action_neighbor_coordinates(start, direction);
     const auto same = previous != nullptr && result == previous;
     detail::event("call:" + detail::hex8(direction) + ":" +
                   detail::hex8(result[0]) + ":" +

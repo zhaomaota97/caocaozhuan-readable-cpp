@@ -107,7 +107,7 @@ void __fastcall default_format_unit_text(
     output[0] = '\0';
     return;
   }
-  const auto condition_class = action_condition_class_40681a(unit_index);
+  const auto condition_class = action_condition_class(unit_index);
   static constexpr std::array<const char*, 3> labels = {
       "\xB9\xA5\xBB\xF7\xC1\xA6",
       "\xB7\xC0\xD3\xF9\xC1\xA6",
@@ -232,7 +232,7 @@ void reset_action_detail_panel_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_detail_panel_476eab(
+void __fastcall refresh_action_detail_panel(
     void* action_record, void*, void* dialog) noexcept {
   auto& hooks = action_detail_panel_dependencies();
   if (hooks.get_dlg_item(dialog, kDetailPresenceControl) == nullptr) return;

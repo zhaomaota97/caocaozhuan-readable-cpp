@@ -38,10 +38,10 @@ void reset_suspend_resume_dependencies() noexcept;
 
 // Native function 0x0047BD26. Pause MCI, CD and direct sound, then preserve the
 // fixed 0x004B4250 object fields 0x14 and 0x18 through their native accessors.
-void __cdecl suspend_audio_and_preserve_layout_47bd26() noexcept;
+void __cdecl suspend_audio_and_preserve_layout() noexcept;
 
 // Native function 0x0047BD9D. Preserve fixed object fields 0x1C and 0x20, then
 // resume direct sound, CD and MCI audio in that exact native order.
-void __cdecl resume_audio_and_preserve_layout_47bd9d() noexcept;
+void __cdecl resume_audio_and_preserve_layout() noexcept;
 
 }  // namespace caocao::native

@@ -87,7 +87,7 @@ std::uint8_t __fastcall default_expand_range(
     std::uint32_t variant, std::uint8_t flags,
     std::uint8_t blocked) noexcept {
   (void)unused_edx;
-  return action_expand_range_shape_436586(
+  return action_expand_range_shape(
       record, nullptr, coordinates, variant, flags, blocked);
 }
 
@@ -95,7 +95,7 @@ void __fastcall default_run(
     void* receiver, void* unused_edx, std::uint8_t unit,
     std::uint8_t mode) noexcept {
   (void)unused_edx;
-  run_action_panel_4064f1(receiver, nullptr, unit, mode);
+  run_action_panel(receiver, nullptr, unit, mode);
 }
 
 const ActionPanelTailDependencies kDefaultDependencies = {
@@ -110,7 +110,7 @@ const ActionPanelTailDependencies kDefaultDependencies = {
     &default_field_472c90,
     &default_test_bits,
     &default_expand_range,
-    &select_unit_action_image_435829,
+    &select_unit_action_image,
     &default_run,
 };
 
@@ -134,7 +134,7 @@ void reset_action_panel_tail_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall finish_action_panel_40639a(
+void __fastcall finish_action_panel(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_panel_tail_dependencies();
@@ -180,7 +180,7 @@ void __fastcall finish_action_panel_40639a(
             action_record, nullptr, 0x2C) != 0U) {
       valid = false;
     } else {
-      const auto last = hooks.expand_range_436586(
+      const auto last = hooks.expand_range(
           selected_record, nullptr, bytes + 0x425U, variant, 0U, 0U);
       if (last != bytes[0]) valid = false;
     }

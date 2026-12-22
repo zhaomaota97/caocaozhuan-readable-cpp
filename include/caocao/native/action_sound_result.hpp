@@ -22,7 +22,7 @@ void reset_action_sound_result_dependencies() noexcept;
 
 // Native function 0x0043DDA8. Dispatch the supplied sound for the object's unit
 // and set record marker bit 6 when the dispatch reports success.
-void __fastcall mark_action_sound_result_43dda8(
+void __fastcall mark_action_sound_result(
     void* object, void* unused_edx, std::uint8_t sound) noexcept;
 
 }  // namespace caocao::native

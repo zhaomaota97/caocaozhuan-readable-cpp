@@ -222,7 +222,7 @@ inline std::string run(const Vector& vector) {
               sizeof(vector.coordinates));
 
   caocao::native::unit_effect_dependencies() = dependencies;
-  caocao::native::dispatch_unit_effect_43e69f(
+  caocao::native::dispatch_unit_effect(
       vector.unit_index, vector.mode, vector.comparison);
   caocao::native::reset_unit_effect_dependencies();
   return "name=" + vector.name + " trace=" + current.trace;

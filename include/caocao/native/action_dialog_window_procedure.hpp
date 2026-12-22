@@ -58,7 +58,7 @@ struct ActionDialogWindowProcedureDependencies {
   ActionDialogWindowNotifyEntry notify_469ecb;
   ActionDialogWindowMouseEntry update_mouse_46a852;
   ActionDialogWindowGetCaptureEntry get_capture;
-  ActionDialogWindowReceiverEntry increment_release_46a72e;
+  ActionDialogWindowReceiverEntry increment_release;
   ActionDialogWindowHitTestEntry hit_test_469b7e;
   ActionDialogWindowReceiverEntry decrement_46a75c;
   ActionDialogWindowColorEntry dispatch_color;

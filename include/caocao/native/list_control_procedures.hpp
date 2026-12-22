@@ -48,14 +48,14 @@ void reset_list_control_procedure_dependencies() noexcept;
 
 // Native function 0x0046CC12. Read one action-row byte and, unless it is
 // 0xFF, read and return the corresponding row-prefix byte from 0x00443090.
-std::uint32_t __fastcall list_control_table_value_46cc12(
+std::uint32_t __fastcall list_control_table_value(
     void* unused_receiver, void* unused_edx, std::uint32_t row,
     std::uint32_t column) noexcept;
 
 // Native function 0x0046CD90. Query virtual slot +0x54 with both low-byte
 // arguments, format the integer result (or "--" for 0xFF), then map the exact
 // full result to one of the native position constants.
-std::uint32_t __fastcall format_list_control_value_46cd90(
+std::uint32_t __fastcall format_list_control_value(
     void* receiver, void* unused_edx, void* output,
     std::uint32_t first, std::uint32_t second) noexcept;
 

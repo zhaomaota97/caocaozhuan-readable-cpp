@@ -12,7 +12,7 @@ std::uint16_t* __fastcall unpack_unit_status_42a5c3(
 
 // Native function 0x0042A766. Pack the same eighteen sparse 16-bit fields into
 // a contiguous destination and return destination + 0x24.
-std::uint16_t* __fastcall pack_unit_status_42a766(
+std::uint16_t* __fastcall pack_unit_status(
     const void* source, void* unused_edx,
     std::uint16_t* destination) noexcept;
 

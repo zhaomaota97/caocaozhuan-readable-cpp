@@ -88,10 +88,10 @@ std::string run(const Vector& vector) {
   auto& dependencies = caocao::native::status_occupancy_dependencies();
   probe_mode = vector.probe_mode;
   trace.clear();
-  dependencies.probe_map_rectangle_4271c7 = &probe_map;
+  dependencies.probe_map_rectangle = &probe_map;
 
   auto* bytes = static_cast<std::uint8_t*>(
-      caocao::native::status_record_object_426aa8(0U));
+      caocao::native::status_record_object(0U));
   for (std::size_t index = 0; index < 0x80U; ++index) {
     auto* record = bytes + index * 0x40U;
     store_u16(record, 0x28, active(vector, index) ? 0x8000U : 0U);
@@ -101,10 +101,10 @@ std::string run(const Vector& vector) {
     store_u16(record, 0x04, x);
     store_u16(record, 0x06, y);
   }
-  caocao::native::set_selected_status_record_word_49cee4(vector.selected);
-  caocao::native::set_status_record_cursor_498078(vector.cursor);
+  caocao::native::set_selected_status_record_word(vector.selected);
+  caocao::native::set_status_record_cursor(vector.cursor);
 
-  const auto result = caocao::native::check_status_occupancy_4295a6(
+  const auto result = caocao::native::check_status_occupancy(
       vector.x, vector.y, vector.width, vector.height, vector.check);
   caocao::native::reset_status_occupancy_dependencies();
   std::ostringstream output;

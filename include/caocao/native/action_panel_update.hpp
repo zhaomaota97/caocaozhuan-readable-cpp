@@ -33,7 +33,7 @@ struct ActionPanelScoreUpdateDependencies {
   ActionPanelScoreUpdateCombatScoreEntry combat_score_43bc4b;
   ActionPanelScoreUpdateFieldEntry attack_value_472c90;
   ActionPanelScoreUpdateFieldEntry movement_value_472840;
-  ActionPanelScoreUpdateRatioEntry marker_ratio_405d69;
+  ActionPanelScoreUpdateRatioEntry marker_ratio;
   ActionPanelScoreUpdateRandomEntry random_less_than_47fb32;
   ActionPanelScoreUpdateScoreBarEntry score_bar_40379b;
   ActionPanelScoreUpdateScoreBarEntry score_bar_40397d;

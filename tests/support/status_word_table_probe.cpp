@@ -39,9 +39,9 @@ void print_snapshot(const char* name) {
 
 int main() {
   caocao::native::seed_differential_status_word_table();
-  caocao::native::reduce_status_word_table_427f8e();
+  caocao::native::reduce_status_word_table();
   print_snapshot("first");
-  caocao::native::reduce_status_word_table_427f8e();
+  caocao::native::reduce_status_word_table();
   print_snapshot("second");
   return 0;
 }

@@ -45,7 +45,7 @@ void* table_entry(const void* scene, std::size_t table_offset,
 
 }  // namespace
 
-void render_scene_record_40227f(
+void render_scene_record(
     const void* scene, std::uint32_t layer, std::uint32_t record,
     const SceneRecordPresentationDependencies& dependencies) noexcept {
   const auto layer_index = static_cast<std::uint8_t>(layer);

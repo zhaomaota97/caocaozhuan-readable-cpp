@@ -301,7 +301,7 @@ inline std::uint32_t __fastcall record_read_global(const void*) noexcept {
 
 inline void* __cdecl record_copy_string(char* destination,
                                        const char* source) noexcept {
-  return caocao::native::copy_c_string_481190(
+  return caocao::native::copy_c_string(
       reinterpret_cast<std::uint8_t*>(destination),
       reinterpret_cast<const std::uint8_t*>(source));
 }
@@ -475,11 +475,11 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x472000U) {
-    result = caocao::native::draw_window_list_item_472000(
+    result = caocao::native::draw_window_list_item(
         object.data(), vector.color, vector.mode,
         const_cast<std::int32_t*>(vector.point.data()));
   } else if (vector.operation == 0x471fdeU) {
-    caocao::native::draw_window_list_item_default_471fde(
+    caocao::native::draw_window_list_item_default(
         object.data(), vector.mode,
         const_cast<std::int32_t*>(vector.point.data()));
   } else if (vector.operation == 0x472281U) {
@@ -494,7 +494,7 @@ inline std::string run(const Vector& vector) {
             vector.children[0])),
         reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
             vector.children[1]))};
-    caocao::native::layout_window_columns_472281(
+    caocao::native::layout_window_columns(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.control_handle)),
         text_pointers.data(), children.data());

@@ -135,12 +135,12 @@ inline std::string run(const Vector& vector) {
 
   int result = 0;
   if (vector["operation"] == 0U) {
-    result = update_surface_frame_counter_47eba5(
+    result = update_surface_frame_counter(
                  std::bit_cast<std::int32_t>(vector["frame_operation"]))
                  ? 1
                  : 0;
   } else {
-    read_palette_rgb_47e9f1(
+    read_palette_rgb(
         std::bit_cast<std::int32_t>(vector["first"]),
         std::bit_cast<std::int32_t>(vector["count"]), output.data());
   }

@@ -4,25 +4,25 @@
 
 namespace caocao::native {
 
-std::uint32_t session_item_column_45d350(
+std::uint32_t session_item_column(
     const void* object, std::uint32_t item) noexcept {
   const auto index = find_indexed_byte_45d2bd(object, item);
   return static_cast<std::uint32_t>(index % 7U) * 0x38U + 8U;
 }
 
-std::uint32_t session_item_row_45d37a(
+std::uint32_t session_item_row(
     const void* object, std::uint32_t item) noexcept {
   const auto index = find_indexed_byte_45d2bd(object, item);
   return static_cast<std::uint32_t>(index / 7U) * 0x48U + 8U;
 }
 
-std::uint32_t session_drawable_column_45d3a2(
+std::uint32_t session_drawable_column(
     const void* object, std::uint32_t item) noexcept {
   const auto index = find_indexed_byte_45d2bd(object, item);
   return static_cast<std::uint32_t>(index % 7U) * 0x38U + 8U;
 }
 
-std::uint32_t session_drawable_row_45d3cc(
+std::uint32_t session_drawable_row(
     const void* object, std::uint32_t item) noexcept {
   const auto index = find_indexed_byte_45d2bd(object, item);
   return static_cast<std::uint32_t>(index / 7U) * 0x48U + 8U;

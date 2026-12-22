@@ -33,7 +33,7 @@ std::uint8_t load_u8(const void* object, std::uint32_t offset) noexcept {
 
 const void* __cdecl default_unit_record(
     std::uint32_t unit_index) noexcept {
-  return differential_unit_record_4b2c50(unit_index);
+  return differential_unit_record(unit_index);
 }
 
 std::uint8_t __fastcall default_record_byte_2c(
@@ -66,7 +66,7 @@ std::uint16_t __fastcall default_special_word(
 
 std::uint32_t __fastcall default_receiver_predicate(
     const void* record, void*) noexcept {
-  return byte_is_zero_43ff54(record);
+  return byte_is_zero(record);
 }
 
 const ActionScoreBarDependencies kDefaultDependencies = {
@@ -75,9 +75,9 @@ const ActionScoreBarDependencies kDefaultDependencies = {
     &default_unit_entry_index,
     &default_action_entry,
     &default_record_triple_2e,
-    &action_condition_class_40681a,
-    &action_score_with_floor_4072bd,
-    &unsigned_saturating_subtract_47fa9e,
+    &action_condition_class,
+    &action_score_with_floor,
+    &unsigned_saturating_subtract,
     &default_special_word,
     &default_receiver_predicate,
 };

@@ -104,7 +104,7 @@ void reset_action_detail_hover_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl action_detail_hover_index_47733c(void* parent) noexcept {
+std::uint8_t __cdecl action_detail_hover_index(void* parent) noexcept {
   auto& hooks = action_detail_hover_dependencies();
   std::int32_t cursor[2]{};
   (void)hooks.get_cursor_pos(cursor);
@@ -134,18 +134,18 @@ std::uint8_t __cdecl action_detail_hover_index_47733c(void* parent) noexcept {
   return 0xFFU;
 }
 
-std::int32_t __cdecl begin_action_detail_hover_477442(
+std::int32_t __cdecl begin_action_detail_hover(
     void* parent, std::uint32_t selector) noexcept {
   if ((selector & 0xFFFFU) == 0xFFFFFFFFU) return 0;
-  if (action_detail_hover_index_47733c(parent) >= 3U) return 0;
+  if (action_detail_hover_index(parent) >= 3U) return 0;
   (void)action_detail_hover_dependencies().set_capture(parent);
   return 1;
 }
 
-void __cdecl update_action_detail_hover_47748b(
+void __cdecl update_action_detail_hover(
     void* parent, std::uint8_t* state) noexcept {
   auto& hooks = action_detail_hover_dependencies();
-  const std::uint8_t hovered = action_detail_hover_index_47733c(parent);
+  const std::uint8_t hovered = action_detail_hover_index(parent);
   if (hovered == *state) return;
 
   if (*state < 3U) redraw_detail_control(hooks, parent, *state);

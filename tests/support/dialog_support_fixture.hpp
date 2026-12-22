@@ -69,7 +69,7 @@ inline void __cdecl record_rectangle(
 inline void __cdecl record_reverse(const std::uint8_t* source,
                                    std::uint8_t* destination,
                                    std::uint32_t count) noexcept {
-  caocao::native::reverse_copy_u16_41edf7(source, destination, count);
+  caocao::native::reverse_copy_u16(source, destination, count);
   ++context().reverse_count;
 }
 
@@ -185,18 +185,18 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x41e6a3U) {
-    fill_dialog_rectangle_41e6a3(
+    fill_dialog_rectangle(
         vector.x, vector.y, vector.width, vector.height, vector.style,
         static_cast<std::uint32_t>(vector.height));
   } else if (vector.operation == 0x41ee53U) {
     auto source = vector.data;
     current.destination.resize(source.size());
-    reverse_dialog_rows_41ee53(
+    reverse_dialog_rows(
         static_cast<std::uint16_t>(vector.x), vector.y,
         reinterpret_cast<std::uintptr_t>(source.data()),
         reinterpret_cast<std::uintptr_t>(current.destination.data()));
   } else if (vector.operation == 0x4735bbU) {
-    draw_dialog_window_4735bb(
+    draw_dialog_window(
         nullptr, nullptr, static_cast<std::uint32_t>(vector.x),
         static_cast<std::uint32_t>(vector.y),
         static_cast<std::uint32_t>(vector.width),
@@ -204,7 +204,7 @@ inline std::string run(const Vector& vector) {
         static_cast<std::uint32_t>(vector.style));
   } else if (vector.operation == 0x4075a7U) {
     auto record = vector.data;
-    result = static_cast<std::uint32_t>(dialog_record_width_4075a7(
+    result = static_cast<std::uint32_t>(dialog_record_width(
         record.data(), nullptr));
   } else {
     throw std::runtime_error("unknown dialog support operation");

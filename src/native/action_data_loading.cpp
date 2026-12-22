@@ -34,7 +34,7 @@ constexpr std::uint32_t kLoadedBufferAddress = 0x00496F60U;
 std::uint8_t* default_decode_unit(
     std::uint8_t* record, std::uint16_t selector, const std::uint8_t* source,
     std::int32_t variant) noexcept {
-  return decode_unit_record_408be3(record, selector, source, variant);
+  return decode_unit_record(record, selector, source, variant);
 }
 
 const void* default_load_resource(
@@ -52,7 +52,7 @@ const void* default_load_resource(
 
 const std::uint8_t* default_parse_header(
     void* record, const std::uint8_t* source) noexcept {
-  return parse_record_header_40c537(record, nullptr, source);
+  return parse_record_header(record, nullptr, source);
 }
 
 const std::uint8_t* default_copy_prefix(
@@ -62,24 +62,24 @@ const std::uint8_t* default_copy_prefix(
 
 std::uint8_t* default_copy_blocks(
     void* record, const std::uint8_t* source) noexcept {
-  return copy_two_blocks_40948a(record, source);
+  return copy_two_blocks(record, source);
 }
 
 std::uint8_t* default_decode_header(
     void* record, const std::uint8_t* source) noexcept {
-  return decode_binary_record_header_40dcce(
+  return decode_binary_record_header(
       static_cast<std::uint8_t*>(record), source);
 }
 
 std::uint8_t* default_decode_body(
     void* record, const std::uint8_t* source) noexcept {
-  return decode_binary_record_body_40ddaf(
+  return decode_binary_record_body(
       static_cast<std::uint8_t*>(record), source);
 }
 
 std::uint32_t __fastcall default_initialize_resource(
     void* receiver, void* unused_edx) noexcept {
-  return initialize_resource_state_40b088(receiver, unused_edx);
+  return initialize_resource_state(receiver, unused_edx);
 }
 
 constexpr ActionDataLoadingDependencies kDefaultDependencies = {
@@ -113,37 +113,37 @@ void reset_action_data_loading_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl load_action_record_41b606(
+void __cdecl load_action_record(
     void* source_rows, std::int32_t index, std::int32_t variant) noexcept {
   load_action_record_41b606_with_dependencies(
       source_rows, index, variant, dependencies);
 }
 
-void __cdecl load_condition_records_41b6cf() noexcept {
+void __cdecl load_condition_records() noexcept {
   load_condition_records_41b6cf_with_dependencies(dependencies);
 }
 
-void __cdecl load_class_records_41b72f() noexcept {
+void __cdecl load_class_records() noexcept {
   load_class_records_41b72f_with_dependencies(dependencies);
 }
 
-void __cdecl load_unit_records_41b666() noexcept {
+void __cdecl load_unit_records() noexcept {
   load_unit_records_41b666_with_dependencies(dependencies);
 }
 
-void __cdecl load_block_records_41b78f() noexcept {
+void __cdecl load_block_records() noexcept {
   load_block_records_41b78f_with_dependencies(dependencies);
 }
 
-void __cdecl load_header_records_41b7ef() noexcept {
+void __cdecl load_header_records() noexcept {
   load_header_records_41b7ef_with_dependencies(dependencies);
 }
 
-void __cdecl load_body_records_41b84f() noexcept {
+void __cdecl load_body_records() noexcept {
   load_body_records_41b84f_with_dependencies(dependencies);
 }
 
-void __cdecl load_action_tables_41b639() noexcept {
+void __cdecl load_action_tables() noexcept {
   load_action_tables_41b639_with_dependencies(dependencies);
 }
 

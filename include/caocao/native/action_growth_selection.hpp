@@ -41,7 +41,7 @@ void reset_action_growth_selection_dependencies() noexcept;
 // corresponding condition table offset, derive or clamp the requested value,
 // store the three-byte lane result, then publish the completed condition index
 // when both the selected action record and condition record permit it.
-void __fastcall select_action_growth_407dec(
+void __fastcall select_action_growth(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::int32_t index, std::uint8_t requested) noexcept;
 

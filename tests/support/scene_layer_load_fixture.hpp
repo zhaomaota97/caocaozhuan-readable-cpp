@@ -217,7 +217,7 @@ inline std::string run(const Vector& vector) {
   hooks.seek = &seek;
   hooks.read = &read;
   hooks.advance = &advance;
-  const auto result = caocao::native::load_scene_layer_402a2e(
+  const auto result = caocao::native::load_scene_layer(
       object.data(), nullptr, vector.argument);
   caocao::native::reset_scene_layer_load_dependencies();
 

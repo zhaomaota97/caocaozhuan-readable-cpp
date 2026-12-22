@@ -38,23 +38,23 @@ std::uint8_t* container_pixels(std::uint32_t address) noexcept {
 }
 
 std::uint64_t __cdecl default_tile_origin(std::uint32_t coordinates) noexcept {
-  return tile_origin_pixels_44fa7e(
+  return tile_origin_pixels(
       static_cast<std::uint16_t>(coordinates));
 }
 
 std::uint8_t __fastcall default_action_icon(
     const void* record, void*, std::uint32_t unit_class) noexcept {
-  return record_action_icon_43fc48(
+  return record_action_icon(
       static_cast<const std::uint32_t*>(record), nullptr, unit_class);
 }
 
 void __fastcall default_reset_resource(
     void* resource, void*) noexcept {
-  (void)clear_first_u32_and_return_4032b0(resource);
+  (void)clear_first_u32_and_return(resource);
 }
 
 std::uint32_t __fastcall default_destroy_resource(void* resource) noexcept {
-  return destroy_action_record_4032d0(
+  return destroy_action_record(
       static_cast<std::uint32_t*>(resource));
 }
 
@@ -65,34 +65,34 @@ std::uint32_t __fastcall default_refresh_map(
 
 void __fastcall default_refresh_action_map(
     void* object, void*) noexcept {
-  refresh_action_map_43fcc9(object, nullptr);
+  refresh_action_map(object, nullptr);
 }
 
 std::uint32_t __fastcall default_refresh_forwarded_map(
     void* object, void*) noexcept {
-  return refresh_forwarded_record_442abb(object, nullptr);
+  return refresh_forwarded_record(object, nullptr);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_lookup_container(
     void* object, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index, void* output) noexcept {
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, index, static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_close_resource(void* resource) noexcept {
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(resource));
+  return close_owned_handle(static_cast<std::uint32_t*>(resource));
 }
 
 void __fastcall default_play_sound(
@@ -103,20 +103,20 @@ void __fastcall default_play_sound(
 }
 
 void __cdecl default_draw_tile(std::int32_t x, std::int32_t y) noexcept {
-  draw_action_form_tile_4036f9(x, y);
+  draw_action_form_tile(x, y);
 }
 
 void __cdecl default_render_image(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t unit_class,
     const std::uint8_t* pixels) noexcept {
-  render_unit_image_45137c(
+  render_unit_image(
       x, y, width, height, unit_class, pixels);
 }
 
 void __fastcall default_set_object_bits(
     void* object, void*, std::uint32_t bits) noexcept {
-  set_byte_bits_442718(object, bits);
+  set_byte_bits(object, bits);
 }
 
 void __fastcall default_clear_object_bits(
@@ -126,7 +126,7 @@ void __fastcall default_clear_object_bits(
 
 constexpr ActionFormAnimationDependencies kDefaultDependencies = {
     &default_tile_origin,
-    &camera_relative_tile_44fa1f,
+    &camera_relative_tile,
     &default_action_icon,
     &default_reset_resource,
     &default_refresh_map,
@@ -139,16 +139,16 @@ constexpr ActionFormAnimationDependencies kDefaultDependencies = {
     &default_decode_resource,
     &default_close_resource,
     &default_play_sound,
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &default_draw_tile,
     &default_render_image,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
     &copy_bytes_47fcfd,
     &default_set_object_bits,
     &default_clear_object_bits,
-    &add_tint_palette_bitmap_4303c0,
-    &capture_surface_bitmap_47e251,
-    &blend_indexed_bitmap_42fd5a,
+    &add_tint_palette_bitmap,
+    &capture_surface_bitmap,
+    &blend_indexed_bitmap,
     &default_destroy_resource,
 };
 
@@ -158,12 +158,12 @@ void run_fade_pair(
     ActionFormAnimationDependencies& hooks, void* receiver,
     std::uint32_t delay) noexcept {
   (void)hooks.refresh_map_442ae4(receiver, nullptr);
-  hooks.refresh_action_map_43fcc9(receiver, nullptr);
+  hooks.refresh_action_map(receiver, nullptr);
   hooks.set_deadline_403340(
       reinterpret_cast<void*>(kTimingState), nullptr, delay);
   hooks.wait_42c4e0();
-  (void)hooks.refresh_forwarded_map_442abb(receiver, nullptr);
-  hooks.refresh_action_map_43fcc9(receiver, nullptr);
+  (void)hooks.refresh_forwarded_map(receiver, nullptr);
+  hooks.refresh_action_map(receiver, nullptr);
   hooks.set_deadline_403340(
       reinterpret_cast<void*>(kTimingState), nullptr, delay);
   hooks.wait_42c4e0();
@@ -194,7 +194,7 @@ void reset_action_form_animation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall animate_action_form_4419b6(
+void __fastcall animate_action_form(
     void* receiver, void*, std::uint8_t mode) noexcept {
   auto& hooks = action_form_animation_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
@@ -210,7 +210,7 @@ void __fastcall animate_action_form_4419b6(
       static_cast<std::uint32_t>(origin >> 32U));
 
   std::uint16_t relative_coordinate = 0U;
-  (void)hooks.camera_relative_tile_44fa1f(
+  (void)hooks.camera_relative_tile(
       &relative_coordinate,
       (static_cast<std::uint32_t>(x) & 0xFFFF0000U) |
           packed_coordinate);
@@ -244,7 +244,7 @@ void __fastcall animate_action_form_4419b6(
         reinterpret_cast<void*>(kSoundState), nullptr, 6, 1);
 
     hooks.retain_frame_41e5db();
-    hooks.draw_tile_4036f9(
+    hooks.draw_tile(
         static_cast<std::int32_t>(relative_x),
         static_cast<std::int32_t>(relative_y));
     const auto sprite_pixels = hooks.lookup_container_47fa40(
@@ -261,7 +261,7 @@ void __fastcall animate_action_form_4419b6(
         reinterpret_cast<void*>(kSoundState), nullptr, 0x11, 1);
     for (std::uint8_t index = 0U; index < 12U; ++index) {
       hooks.retain_frame_41e5db();
-      hooks.draw_tile_4036f9(
+      hooks.draw_tile(
           static_cast<std::int32_t>(relative_x),
           static_cast<std::int32_t>(relative_y));
       const auto pixels = hooks.lookup_container_47fa40(
@@ -284,7 +284,7 @@ void __fastcall animate_action_form_4419b6(
     hooks.copy_47fcfd(
         container_pixels(source),
         container_pixels(preserved), 0x900U);
-    hooks.set_object_bits_442718(receiver, nullptr, 0x20U);
+    hooks.set_object_bits(receiver, nullptr, 0x20U);
 
     for (std::uint8_t level = 1U; level < 3U; ++level) {
       const auto delay = static_cast<std::uint32_t>(5U - level * 2U);
@@ -294,19 +294,19 @@ void __fastcall animate_action_form_4419b6(
       }
     }
 
-    hooks.clear_object_bits_406690(receiver, nullptr, 0x20U);
+    hooks.clear_object_bits(receiver, nullptr, 0x20U);
     hooks.play_sound_47467a(
         reinterpret_cast<void*>(kSoundState), nullptr, 0x16, 1);
 
     for (std::uint8_t index = 0U; index < 16U; ++index) {
       hooks.retain_frame_41e5db();
-      hooks.draw_tile_4036f9(
+      hooks.draw_tile(
           static_cast<std::int32_t>(relative_x),
           static_cast<std::int32_t>(relative_y));
       const auto tint_pixels = hooks.lookup_container_47fa40(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x6900U, 0U, 4U);
-      hooks.add_tint_4303c0(
+      hooks.add_tint(
           container_pixels(tint_pixels), 0x30, 0x30,
           static_cast<std::uint8_t>(index / 2U + 1U));
       const auto render_pixels = hooks.lookup_container_47fa40(
@@ -320,7 +320,7 @@ void __fastcall animate_action_form_4419b6(
 
     for (std::uint8_t index = 0U; index < 16U; ++index) {
       hooks.retain_frame_41e5db();
-      hooks.draw_tile_4036f9(
+      hooks.draw_tile(
           static_cast<std::int32_t>(relative_x),
           static_cast<std::int32_t>(relative_y));
       const auto captured = hooks.lookup_container_47fa40(

@@ -46,7 +46,7 @@ void reset_action_cost_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall action_movement_cost_43f7cf(
+std::uint8_t __fastcall action_movement_cost(
     const void* object, void*, std::uint32_t action) noexcept {
   auto& hooks = action_cost_dependencies();
   const auto action_class =

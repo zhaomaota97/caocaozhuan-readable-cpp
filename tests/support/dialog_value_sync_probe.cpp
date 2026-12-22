@@ -138,15 +138,15 @@ int main(int argc, char** argv) {
       store(object, 0x2c, vector.object2c);
       std::uint32_t result = 0;
       if (vector.operation == 0x00468E1AU) {
-        result = static_cast<std::uint32_t>(sync_dialog_uint_468e1a(
+        result = static_cast<std::uint32_t>(sync_dialog_uint(
             nullptr, 0x123, vector.expected,
             static_cast<std::int32_t>(vector.signed_mode)));
       } else if (vector.operation == 0x00468E67U) {
-        result = static_cast<std::uint32_t>(sync_window_text_468e67(
+        result = static_cast<std::uint32_t>(sync_window_text(
             nullptr, reinterpret_cast<const std::uint8_t*>(
                          vector.new_text.c_str())));
       } else if (vector.operation == 0x0046A72EU) {
-        increment_and_release_capture_46a72e(object);
+        increment_and_release_capture(object);
       } else {
         result = 0xffffffffU;
       }

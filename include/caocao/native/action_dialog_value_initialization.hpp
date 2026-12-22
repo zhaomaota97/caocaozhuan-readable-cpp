@@ -33,7 +33,7 @@ void reset_action_dialog_value_dependencies() noexcept;
 // Native function 0x0046B931. Attach the two receiver windows, read the fixed
 // gameplay state value into control 0x475, attach control 0x56E to subobject
 // +0x778, then pass handles 0x5B1 and 0x3EB to the fixed configuration table.
-void __fastcall initialize_action_dialog_values_46b931(
+void __fastcall initialize_action_dialog_values(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

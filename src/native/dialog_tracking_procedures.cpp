@@ -28,25 +28,25 @@ void* __fastcall default_initialize_receiver_map(void* allocation) noexcept {
 
 std::uint32_t __fastcall default_register_receiver(
     void* map, void*, std::uint32_t window, void* holder) noexcept {
-  return register_window_tracker_46254d(map, nullptr, window, holder);
+  return register_window_tracker(map, nullptr, window, holder);
 }
 
 std::uint32_t default_lookup_receiver(
     const void* head, std::uint32_t key, std::uint32_t* output) noexcept {
-  return lookup_linked_list_value_462650(head, key, output);
+  return lookup_linked_list_value(head, key, output);
 }
 
-void __cdecl default_reparent_47252b(void* parent) noexcept {
-  reparent_child_window_47252b(parent);
+void __cdecl default_reparent(void* parent) noexcept {
+  reparent_child_window(parent);
 }
 
-void __cdecl default_repaint_47257e(
+void __cdecl default_repaint(
     void* window, std::uintptr_t) noexcept {
   repaint_window_47257e(window);
 }
 
 #if defined(_M_IX86)
-__declspec(naked) void __stdcall default_update_char_bold_746ad(
+__declspec(naked) void __stdcall default_update_char_bold(
     void*, std::uint32_t) noexcept {
   __asm {
     push ebp
@@ -105,7 +105,7 @@ __declspec(naked) std::uint32_t __stdcall call_vtable_three_args_raw(
   }
 }
 #else
-void __stdcall default_update_char_bold_746ad(
+void __stdcall default_update_char_bold(
     void* object, std::uint32_t command) noexcept {
   (void)object;
   (void)command;
@@ -165,9 +165,9 @@ constexpr DialogTrackingProcedureDependencies kDefaultDependencies = {
     &default_initialize_receiver_map,
     &default_register_receiver,
     &default_lookup_receiver,
-    &default_reparent_47252b,
-    &default_repaint_47257e,
-    &default_update_char_bold_746ad,
+    &default_reparent,
+    &default_repaint,
+    &default_update_char_bold,
     &default_invoke_vtable_no_args,
     &default_invoke_vtable_two_args,
     &default_invoke_vtable_three_args,
@@ -242,37 +242,37 @@ void reset_dialog_tracking_procedure_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __stdcall dialog_tracking_window_46d0f8(
+std::uint32_t __stdcall dialog_tracking_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = dialog_tracking_procedure_dependencies();
   auto* holder = reinterpret_cast<void*>(lparam);
-  auto* tracker = list_control_tracker_4b68e8();
+  auto* tracker = list_control_tracker();
 
   if (message == 0x110U) {
     if (tracker == nullptr) {
       tracker = hooks.allocate_receiver_map(4U);
       tracker = tracker == nullptr
                     ? nullptr : hooks.initialize_receiver_map(tracker);
-      set_list_control_tracker_4b68e8(tracker);
+      set_list_control_tracker(tracker);
     }
     (void)hooks.register_receiver(
         tracker, nullptr, value(window), holder);
     store_u32(holder, 4U, value(window));
   }
 
-  tracker = list_control_tracker_4b68e8();
+  tracker = list_control_tracker();
   if (tracker == nullptr) return 0U;
 
   std::uint32_t receiver = 0;
   if (hooks.lookup_receiver(tracker, value(window), &receiver) == 0U) {
     return 0U;
   }
-  return dialog_tracking_message_46d22e(
+  return dialog_tracking_message(
       pointer(receiver), nullptr, message, wparam, lparam);
 }
 
-std::uint32_t __fastcall dialog_tracking_message_46d22e(
+std::uint32_t __fastcall dialog_tracking_message(
     void* receiver, void*, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = dialog_tracking_procedure_dependencies();

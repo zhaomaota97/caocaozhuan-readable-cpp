@@ -98,7 +98,7 @@ inline std::string run(const Vector& vector) {
   set_differential_global_value(0x004bc028U, vector.count);
   set_differential_global_value(0x004bd044U, vector.seed + 0x7000U);
 
-  const auto result = register_renderer_surface_47ca88(
+  const auto result = register_renderer_surface(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.width, vector.height, vector.flags);
   const auto state = surface_initialization_snapshot();

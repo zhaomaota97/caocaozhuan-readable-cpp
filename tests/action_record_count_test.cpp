@@ -64,14 +64,14 @@ int main() {
   hooks.record_triple = &record_triple;
 
   clear_state();
-  check(count_action_records_467676(2) == 0);
+  check(count_action_records(2) == 0);
   check(condition_calls == 1 && configuration_calls == 0xAE);
   check(triple_calls == 0);
 
   clear_state();
   for (auto& value : enabled) value = true;
   records[2] = 2;
-  check(count_action_records_467676(2) == 0xAE);
+  check(count_action_records(2) == 0xAE);
   check(condition_calls == 1 && configuration_calls == 0xAE);
   check(triple_calls == 0xAE);
 
@@ -80,25 +80,25 @@ int main() {
   enabled[17] = true;
   enabled[0xAD] = true;
   records[2] = 2;
-  check(count_action_records_467676(2) == 3);
+  check(count_action_records(2) == 3);
   check(triple_calls == 3);
 
   clear_state();
   for (auto& value : enabled) value = true;
   records[2] = 0x02;
-  check(count_action_records_467676(0x102) == 0);
+  check(count_action_records(0x102) == 0);
   check(triple_calls == 0xAE);
 
   clear_state();
   for (auto& value : enabled) value = true;
   records[2] = 0x02;
-  check(count_action_records_467676(0xFFFFFFFFU) == 0);
+  check(count_action_records(0xFFFFFFFFU) == 0);
   check(condition_calls == 1);
 
   clear_state();
   for (std::uint32_t index = 0; index < 128; ++index) enabled[index] = true;
   records[2] = 2;
-  check(count_action_records_467676(2) == 0x80);
+  check(count_action_records(2) == 0x80);
 
   reset_action_record_count_dependencies();
   std::cout << "O\n";

@@ -53,57 +53,57 @@ void* __stdcall system_get_focus() noexcept {
 
 void __fastcall default_set_enabled(
     void* receiver, void* unused_edx, std::int32_t enabled) noexcept {
-  set_action_dialog_enabled_4698dd(receiver, unused_edx, enabled);
+  set_action_dialog_enabled(receiver, unused_edx, enabled);
 }
 
 void __fastcall default_sound(
     void* state, void* unused_edx, std::int32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       static_cast<DirectSoundState*>(state), unused_edx, sound);
 }
 
 std::uint32_t __fastcall default_container(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 std::int32_t __fastcall default_record_width(
     const void* record, void* unused_edx) noexcept {
-  return dialog_record_width_4075a7(record, unused_edx);
+  return dialog_record_width(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_decode(
     void* resource, void*, std::int32_t index,
     std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 void __cdecl default_select_surface(std::int32_t surface) noexcept {
-  select_surface_draw_base_47cae3(surface);
+  select_surface_draw_base(surface);
 }
 
 void __cdecl default_set_mode(std::uint32_t mode) noexcept {
-  set_selected_surface_mode_47d1ca(mode);
+  set_selected_surface_mode(mode);
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
 std::uint32_t __fastcall default_probe(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return container_initial_probe_40e090(object);
+  return container_initial_probe(object);
 }
 
 void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width, std::int32_t height,
     const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 std::uint32_t __cdecl default_surface_width() noexcept {
@@ -122,7 +122,7 @@ std::uint32_t __cdecl default_surface_height() noexcept {
 
 void __fastcall default_update_details(
     void* receiver, void* unused_edx, std::uint32_t slot) noexcept {
-  update_action_dialog_unit_details_46942a(receiver, unused_edx, slot);
+  update_action_dialog_unit_details(receiver, unused_edx, slot);
 }
 
 void __fastcall invoke_secondary_virtual(
@@ -145,7 +145,7 @@ constexpr ActionDialogSelectionNotificationDependencies kDefaultDependencies = {
     &default_set_enabled,
     &system_get_focus,
     &default_sound,
-    &send_overview_message_4698af,
+    &send_overview_message,
     &default_container,
     &default_record_width,
     &default_decode,
@@ -253,7 +253,7 @@ void reset_action_dialog_selection_notification_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall notify_action_dialog_selection_469ecb(
+void __fastcall notify_action_dialog_selection(
     void* receiver, void*, std::int32_t code, void* window) noexcept {
   auto& hooks = dependencies;
   void* const dialog = load_pointer(receiver, kDialogOffset);

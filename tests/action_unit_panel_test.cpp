@@ -120,7 +120,7 @@ int main() {
 
   present = false;
   events.clear();
-  refresh_action_unit_panel_4783c1(
+  refresh_action_unit_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events == "g=1446/");
 
@@ -129,7 +129,7 @@ int main() {
   selectors = {0x12U, 0x34U, 0x56U, 0x78U, 0x9AU};
   counts_visible = true;
   events.clear();
-  refresh_action_unit_panel_4783c1(
+  refresh_action_unit_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events ==
         "g=1446/q0=1/i=1018:18:0/q2=1/i=1377:86:0/"
@@ -141,7 +141,7 @@ int main() {
   status_id = 0xAEU;
   counts_visible = true;
   events.clear();
-  refresh_action_unit_panel_4783c1(
+  refresh_action_unit_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events.find("f=") == std::string::npos);
   check(events.find("w=1446:/") != std::string::npos);
@@ -150,7 +150,7 @@ int main() {
   status_id = 0xAFU;
   counts_visible = false;
   events.clear();
-  refresh_action_unit_panel_4783c1(
+  refresh_action_unit_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events.find("w=1446:/") != std::string::npos);
   check(events.find("c=175/w=1486:/") != std::string::npos);

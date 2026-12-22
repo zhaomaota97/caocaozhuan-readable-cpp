@@ -63,7 +63,7 @@ inline void __cdecl move_text_cursor(
     caocao::native::TextLayoutCursor& cursor, std::uint32_t x,
     std::uint32_t y) noexcept {
   const bool fixed = &cursor ==
-      &caocao::native::fixed_text_layout_cursor_492f38();
+      &caocao::native::fixed_text_layout_cursor();
   context().trace += "move=" + std::string(fixed ? "fixed" : "other") +
       ':' + hex32(x) + ':' + hex32(y) + ';';
 }
@@ -72,7 +72,7 @@ inline void __cdecl set_text_color(
     caocao::native::TextSurfaceColorState& state,
     std::uint8_t value) noexcept {
   const bool fixed = &state ==
-      &caocao::native::fixed_text_layout_cursor_492f38().surface;
+      &caocao::native::fixed_text_layout_cursor().surface;
   context().trace += "color=" + std::string(fixed ? "fixed" : "other") +
       ':' + hex32(value) + ';';
 }
@@ -81,7 +81,7 @@ inline void __cdecl set_text_tail_color(
     caocao::native::TextSurfaceColorState& state,
     std::uint8_t value) noexcept {
   const bool fixed = &state ==
-      &caocao::native::fixed_text_layout_cursor_492f38().surface;
+      &caocao::native::fixed_text_layout_cursor().surface;
   context().trace += "tail=" + std::string(fixed ? "fixed" : "other") +
       ':' + hex32(value) + ';';
 }
@@ -89,7 +89,7 @@ inline void __cdecl set_text_tail_color(
 inline void __cdecl draw_formatted_text(
     void* cursor, const std::uint8_t* text) noexcept {
   const bool fixed = cursor ==
-      &caocao::native::fixed_text_layout_cursor_492f38();
+      &caocao::native::fixed_text_layout_cursor();
   context().trace += "text=" + std::string(fixed ? "fixed" : "other") + ':';
   for (std::size_t index = 0; index != context().vector->text_size; ++index) {
     context().trace += hex32(text[index]).substr(6);

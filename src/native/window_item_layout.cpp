@@ -84,7 +84,7 @@ void __fastcall system_move_window_image(
   move_window_image_46341d(object, nullptr, image_list, image);
 }
 
-void __fastcall unimplemented_populate_panel_40c843(
+void __fastcall unimplemented_populate_panel(
     void*, void*, void*, std::uint32_t, std::uint32_t,
     std::uint32_t) noexcept {}
 
@@ -104,20 +104,20 @@ void* __fastcall system_initialize_render_block(
       block, nullptr, first, second, third, count);
 }
 
-void __fastcall unimplemented_render_styled_text_46146f(
+void __fastcall unimplemented_render_styled_text(
     void*, void*, void*, NativeLayoutRectangle*, void*,
     std::uint32_t) noexcept {}
 
 void __fastcall system_set_activation(
     void* receiver, std::int32_t value) noexcept {
-  set_item_activation_47024b(receiver, value);
+  set_item_activation(receiver, value);
 }
 
 std::uint32_t __fastcall system_read_state(void* receiver, void*) noexcept {
   return field_u32_472840(receiver);
 }
 
-void __cdecl unimplemented_notify_40bef7(
+void __cdecl unimplemented_notify(
     void*, std::uint32_t, std::uint8_t, std::uint8_t) noexcept {}
 
 std::uint32_t __fastcall system_dispatch_base(
@@ -214,13 +214,13 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_read_record_byte,
     &system_read_global_u32,
     &system_move_window_image,
-    &unimplemented_populate_panel_40c843,
+    &unimplemented_populate_panel,
     &system_draw_item_state,
     &system_initialize_render_block,
-    &unimplemented_render_styled_text_46146f,
+    &unimplemented_render_styled_text,
     &system_set_activation,
     &system_read_state,
-    &unimplemented_notify_40bef7,
+    &unimplemented_notify,
     &system_dispatch_base,
     &system_get_capture,
     &system_set_capture,
@@ -321,20 +321,20 @@ NativeLayoutSize* __fastcall measure_item_470431(
   return size;
 }
 
-std::uint8_t __fastcall item_visible_470664(void* receiver, void*) noexcept {
+std::uint8_t __fastcall item_visible(void* receiver, void*) noexcept {
   const auto identifier = add_i32(read_i32(receiver, 0x10U), 3);
   return static_cast<std::uint8_t>(dependencies.query_resource(
       static_cast<std::uint32_t>(identifier)));
 }
 
-void __fastcall set_item_activation_47024b(
+void __fastcall set_item_activation(
     void* receiver, std::int32_t value) noexcept {
-  if (item_visible_470664(receiver, nullptr) != 0) {
+  if (item_visible(receiver, nullptr) != 0) {
     write_i32(receiver, 0x14U, value);
   }
 }
 
-std::int32_t __fastcall align_item_rectangle_4708f1(
+std::int32_t __fastcall align_item_rectangle(
     void* receiver, void*, std::int32_t mode,
     NativeLayoutRectangle* target) noexcept {
   NativeLayoutRectangle window_rectangle{};
@@ -405,7 +405,7 @@ std::int32_t __fastcall align_item_rectangle_4708f1(
   return 1;
 }
 
-void __fastcall refresh_item_product_panel_470103(
+void __fastcall refresh_item_product_panel(
     void* receiver, void*) noexcept {
   void* const parent = read_pointer(receiver, 0x04U);
   void* const dialog_item = dependencies.get_dialog_item(parent, 0x415U);
@@ -428,7 +428,7 @@ void __fastcall refresh_item_product_panel_470103(
       static_cast<std::uint32_t>(read_u8(receiver, 0x29U)));
 }
 
-void __fastcall paint_item_state_47018c(
+void __fastcall paint_item_state(
     void* receiver, void*, void* device_context, void* window) noexcept {
   dependencies.draw_item_state(
       receiver, nullptr, device_context, window);
@@ -447,14 +447,14 @@ void __fastcall paint_item_state_47018c(
       render_block, nullptr, device_context, &rectangle, nullptr, 5U);
 }
 
-void __fastcall refresh_item_details_470493(void* receiver, void*) noexcept {
+void __fastcall refresh_item_details(void* receiver, void*) noexcept {
   void* const dialog = read_pointer(receiver, 0x04U);
   void* const holder = static_cast<std::uint8_t*>(receiver) + 0x20U;
   dependencies.install_window_tracker(
       holder, nullptr, dependencies.get_dialog_item(dialog, 0x415U));
 
   char text[32]{};
-  if (item_visible_470664(receiver, nullptr) == 0U) {
+  if (item_visible(receiver, nullptr) == 0U) {
     (void)dependencies.format_text(
         text, static_cast<const char*>(native_address(0x0048E7A8U)),
         static_cast<std::uint32_t>(read_i32(receiver, 0x0cU)),
@@ -487,7 +487,7 @@ void __fastcall refresh_item_details_470493(void* receiver, void*) noexcept {
   dependencies.move_window_image(holder, nullptr, image_list, image);
 }
 
-std::uint32_t __fastcall dispatch_item_mouse_message_47026d(
+std::uint32_t __fastcall dispatch_item_mouse_message(
     void* receiver, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   (void)wparam;
@@ -539,7 +539,7 @@ std::uint32_t __fastcall dispatch_item_mouse_message_47026d(
       receiver, nullptr, message, wparam, lparam);
 }
 
-void __fastcall rebuild_item_list_47072d(void* receiver, void*) noexcept {
+void __fastcall rebuild_item_list(void* receiver, void*) noexcept {
   write_i32(receiver, 0x0cU, 3);
   write_i32(receiver, 0x10U, 6);
   write_i32(receiver, 0x14U, 0);
@@ -560,7 +560,7 @@ void __fastcall rebuild_item_list_47072d(void* receiver, void*) noexcept {
     (void)dependencies.open_item(
         slot, nullptr, static_cast<std::uint32_t>(add_i32(row_count, 1)),
         item_index, read_pointer(receiver, 0x04U));
-    if (item_visible_470664(slot, nullptr) != 0U) {
+    if (item_visible(slot, nullptr) != 0U) {
       write_i32(receiver, 0x14U, add_i32(read_i32(receiver, 0x14U), 1));
     }
     write_i32(receiver, 0x18U, add_i32(row_count, 1));

@@ -62,8 +62,8 @@ struct ActionValueDisplayDependencies {
   ActionValueModeEntry mode_three_40b922;
   ActionValueProgressEventEntry progress_event_45778f;
   ActionValueSoundEntry sound_47467a;
-  ActionValueTitleFourEntry title_action_four_42f699;
-  ActionValueTitleThreeEntry title_action_three_42f699;
+  ActionValueTitleFourEntry title_action_four;
+  ActionValueTitleThreeEntry title_action_three;
   ActionValueIndexedByteEntry indexed_byte_409580;
   ActionValueSelfEntry self_45f710;
   ActionValueTripleEntry triple_4095e0;
@@ -84,14 +84,14 @@ void reset_action_value_display_dependencies() noexcept;
 // Native function 0x00406E17. Add a signed amount to one of the six
 // record-backed statistic fields and clamp it with the field-specific native
 // limits 0xFF, 500 and 250.
-void __fastcall increment_action_value_406e17(
+void __fastcall increment_action_value(
     void* record, void* unused_edx, std::uint8_t field,
     std::int32_t amount) noexcept;
 
 // Native function 0x004073B8. Grow seven statistic lanes from the selected
 // unit table row, cap the displayed total at 50, and optionally rebuild the
 // item rows and issue the fixed progress/event/sound sequence.
-std::uint8_t __fastcall add_action_progress_4073b8(
+std::uint8_t __fastcall add_action_progress(
     void* record, void* unused_edx, std::uint8_t amount,
     std::int32_t rebuild) noexcept;
 
@@ -104,13 +104,13 @@ void __fastcall set_action_digit_408950(
 // Native function 0x004082D6. Carry hundred-valued units into consecutive
 // triples, saturate the final triple or digit at the native lane limit, and
 // invoke the fixed render callback for every carry step.
-void __fastcall set_action_secondary_digit_4082d6(
+void __fastcall set_action_secondary_digit(
     void* record, void* unused_edx, std::uint32_t mode,
     std::int32_t value) noexcept;
 
 // Native function 0x00405C6C. Refresh the primary action-value draw and its
 // two digit lanes from the receiver fields at +0x428 and +0x42C.
-void __fastcall refresh_action_value_display_405c6c(
+void __fastcall refresh_action_value_display(
     void* receiver, void* unused_edx) noexcept;
 
 void __fastcall increment_action_value_406e17_with_dependencies(

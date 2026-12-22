@@ -307,7 +307,7 @@ inline std::string run(const Vector& vector) {
         &pop_window, &wait_cursor};
     auto text = vector.text;
     text.push_back(0);
-    draw_title_menu_42f433(text.data());
+    draw_title_menu(text.data());
     current.events += ';';
     reset_title_scene_draw_dependencies();
     return current.events;
@@ -330,7 +330,7 @@ inline std::string run(const Vector& vector) {
           reinterpret_cast<std::uintptr_t>(text.data()));
     }
     for (const auto value : vector.values) arguments[argument++] = value;
-    const auto result = execute_title_menu_action_42f699(
+    const auto result = execute_title_menu_action(
         vector.mode, arguments);
     current.events += ':' + hex32(result) + ';';
     reset_startup_title_scene_dependencies();
@@ -338,11 +338,11 @@ inline std::string run(const Vector& vector) {
   }
 
   if (vector.operation == 0x0042F754U) {
-    title_scene_available_48e7d0() = vector.scene_flag;
+    title_scene_available() = vector.scene_flag;
     title_scene_exit_dependencies() = {
         &pump_mouse, &no_arg, &method, &method, &drain_input,
         &method_value, &method_value, &no_arg, &audio_config, &no_arg};
-    exit_title_scene_42f754(vector.mode);
+    exit_title_scene(vector.mode);
     current.events += ';';
     reset_title_scene_exit_dependencies();
     return current.events;

@@ -784,7 +784,7 @@ void* __stdcall create_dib_section_47f3cc(
       device_context, bitmap_info, 0U, bits, nullptr, 0U);
 }
 
-void* __stdcall get_object_bits_47f3e6(
+void* __stdcall get_object_bits(
     void* object, void* bitmap_output) noexcept {
   // Recovery from the native `ret 8` and its caller proves this is a two
   // argument function: the caller supplies the 24-byte BITMAP buffer.
@@ -795,7 +795,7 @@ void* __stdcall get_object_bits_47f3e6(
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(bits));
 }
 
-std::int32_t __stdcall bitblt_copy_47f41b(
+std::int32_t __stdcall bitblt_copy(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y) noexcept {
@@ -917,7 +917,7 @@ std::int32_t delete_device_context(void* device_context) noexcept {
   return delete_device_context_entry(device_context);
 }
 
-void* create_compatible_device_context_47f33e() noexcept {
+void* create_compatible_device_context() noexcept {
   void* const source = get_device_context(nullptr);
   void* const compatible = create_compatible_device_context_entry(source);
   if (compatible != nullptr) {
@@ -927,7 +927,7 @@ void* create_compatible_device_context_47f33e() noexcept {
   return compatible;
 }
 
-std::uint32_t __stdcall initialize_bitmap_info_47f36e(
+std::uint32_t __stdcall initialize_bitmap_info(
     void* bitmap_info) noexcept {
   void* const device_context = get_device_context(nullptr);
   (void)get_device_caps(device_context, 0x0c);
@@ -955,7 +955,7 @@ std::uint32_t __stdcall initialize_bitmap_info_47f36e(
   return 1;
 }
 
-std::uint32_t __fastcall allocate_memory_holder_47f975(
+std::uint32_t __fastcall allocate_memory_holder(
     void* holder, void*, std::uintptr_t size, std::uint8_t flags) noexcept {
   auto* fields = static_cast<std::uint8_t*>(holder);
   if (fields[0x10] != 0) return 0;
@@ -992,7 +992,7 @@ std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {
   return static_cast<std::uint32_t>(image_list_destroy_entry(image_list));
 }
 
-void __fastcall image_list_get_icon_40b38b(
+void __fastcall image_list_get_icon(
     void* holder, void*, std::int32_t index, std::uint32_t flags) noexcept {
   image_list_get_icon_entry(*static_cast<void**>(holder), index, flags);
 }
@@ -1005,7 +1005,7 @@ void __fastcall delete_palette_object_40b518(void* holder) noexcept {
   }
 }
 
-void __fastcall image_list_draw_40b75f(
+void __fastcall image_list_draw(
     void* holder, void*, void* device_context, std::int32_t x,
     std::int32_t y) noexcept {
   auto* fields = static_cast<std::uint8_t*>(holder);
@@ -1017,7 +1017,7 @@ void __fastcall image_list_draw_40b75f(
 
 namespace {
 
-std::int32_t image_list_dimension_40b78d_40b7bc(
+std::int32_t image_list_dimension(
     void* holder, bool height) noexcept {
   std::int32_t width = 0;
   std::int32_t image_height = 0;
@@ -1030,20 +1030,20 @@ std::int32_t image_list_dimension_40b78d_40b7bc(
 }  // namespace
 
 std::int32_t __fastcall image_list_width_40b78d(void* holder) noexcept {
-  return image_list_dimension_40b78d_40b7bc(holder, false);
+  return image_list_dimension(holder, false);
 }
 
 std::int32_t __fastcall image_list_height_40b7bc(void* holder) noexcept {
-  return image_list_dimension_40b78d_40b7bc(holder, true);
+  return image_list_dimension(holder, true);
 }
 
-void __fastcall image_list_size_40b7eb(
+void __fastcall image_list_size(
     void* holder, void*, std::int32_t* width,
     std::int32_t* height) noexcept {
   image_list_get_icon_size_entry(*static_cast<void**>(holder), width, height);
 }
 
-void* __fastcall image_list_icon_40b80c(void* holder) noexcept {
+void* __fastcall image_list_icon(void* holder) noexcept {
   auto* fields = static_cast<std::uint8_t*>(holder);
   void* image_list = *reinterpret_cast<void**>(fields);
   std::int32_t index = 0;
@@ -1055,17 +1055,17 @@ void __fastcall delete_palette_object_40b8e0(void* holder) noexcept {
   delete_palette_object_40b518(holder);
 }
 
-std::int32_t __cdecl is_readable_483e20(
+std::int32_t __cdecl is_readable(
     const void* pointer, std::uintptr_t size) noexcept {
   return is_bad_read_ptr_entry(pointer, size) == 0 ? 1 : 0;
 }
 
-std::int32_t __cdecl is_writable_483e40(
+std::int32_t __cdecl is_writable(
     const void* pointer, std::uintptr_t size) noexcept {
   return is_bad_write_ptr_entry(pointer, size) == 0 ? 1 : 0;
 }
 
-std::int32_t __cdecl is_executable_483e60(const void* pointer) noexcept {
+std::int32_t __cdecl is_executable(const void* pointer) noexcept {
   return is_bad_code_ptr_entry(pointer) == 0 ? 1 : 0;
 }
 
@@ -1080,19 +1080,19 @@ void* cd_audio_device(void* holder) noexcept {
 
 }  // namespace
 
-std::uint32_t __fastcall cd_audio_pause_4744fb(void* holder) noexcept {
+std::uint32_t __fastcall cd_audio_pause(void* holder) noexcept {
   return cd_audio_pause_entry(cd_audio_device(holder));
 }
 
-std::uint32_t __fastcall cd_audio_resume_474516(void* holder) noexcept {
+std::uint32_t __fastcall cd_audio_resume(void* holder) noexcept {
   return cd_audio_resume_entry(cd_audio_device(holder));
 }
 
-std::uint32_t __fastcall cd_audio_is_playing_474531(void* holder) noexcept {
+std::uint32_t __fastcall cd_audio_is_playing(void* holder) noexcept {
   return cd_audio_is_playing_entry(cd_audio_device(holder));
 }
 
-std::uint32_t __fastcall cd_audio_get_num_tracks_474596(void* holder) noexcept {
+std::uint32_t __fastcall cd_audio_get_num_tracks(void* holder) noexcept {
   return cd_audio_get_num_tracks_entry(cd_audio_device(holder));
 }
 

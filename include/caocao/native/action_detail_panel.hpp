@@ -57,7 +57,7 @@ void reset_action_detail_panel_dependencies() noexcept;
 // refresh. Each present row receives the native entry name, optional byte
 // value, redraw/show commands for the first two rows, a generated detail string
 // and a color object update in the exact native order.
-void __fastcall refresh_action_detail_panel_476eab(
+void __fastcall refresh_action_detail_panel(
     void* action_record, void* unused_edx, void* dialog) noexcept;
 
 }  // namespace caocao::native

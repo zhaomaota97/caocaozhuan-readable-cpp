@@ -21,12 +21,12 @@ constexpr std::uint16_t kLastCandidate = 0xF900U;
 void __cdecl default_fill_bytes(
     std::uint8_t* output, std::uint32_t count,
     std::uint8_t value) noexcept {
-  fill_byte_426a3c(output, count, value);
+  fill_byte(output, count, value);
 }
 
 std::uint16_t __cdecl default_read_map_word(
     std::uint32_t byte_offset) noexcept {
-  return read_map_container_word_426bb6(byte_offset);
+  return read_map_container_word(byte_offset);
 }
 
 std::uint16_t __cdecl default_map_tile_value(
@@ -37,11 +37,11 @@ std::uint16_t __cdecl default_map_tile_value(
 
 void* __cdecl default_create_record(
     std::uint16_t identifier, std::uint16_t type) noexcept {
-  return create_status_record_426db2(identifier, type);
+  return create_status_record(identifier, type);
 }
 
 void* __cdecl default_record_at(std::uint16_t index) noexcept {
-  return status_record_object_426aa8(index);
+  return status_record_object(index);
 }
 
 std::uint32_t __cdecl default_initialize_record(
@@ -50,7 +50,7 @@ std::uint32_t __cdecl default_initialize_record(
     std::uint16_t field_0c, std::uint16_t field_0e,
     std::uint16_t field_2e, std::uint16_t template_index,
     void* record) noexcept {
-  return initialize_status_record_428c1e(
+  return initialize_status_record(
       identifier, x, y, layer, field_0a, field_0c, field_0e, field_2e,
       template_index, record);
 }
@@ -58,13 +58,13 @@ std::uint32_t __cdecl default_initialize_record(
 void __cdecl default_transform_coordinates(
     std::uint16_t* first, std::uint16_t* second,
     std::uint16_t argument) noexcept {
-  transform_map_coordinates_4272c5(first, second, argument);
+  transform_map_coordinates(first, second, argument);
 }
 
 void __fastcall default_set_word_bits(
     void* object, void*, std::uint32_t value,
     std::uint32_t mask) noexcept {
-  set_word_bits_zero_42a9b0(object, value, mask);
+  set_word_bits_zero(object, value, mask);
 }
 
 void __fastcall default_store_42ac50(
@@ -133,9 +133,9 @@ void reset_status_battle_layout_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl switch_status_mode_42739b(std::uint16_t mode) noexcept {
+void __cdecl switch_status_mode(std::uint16_t mode) noexcept {
   auto& access = status_battle_layout_dependencies();
-  auto* const table = selector_entries_49cef8();
+  auto* const table = selector_entries();
   access.fill_bytes_426a3c(table, static_cast<std::uint32_t>(kTableBytes), 0U);
 
   for (std::uint16_t layer = 0U;; ++layer) {

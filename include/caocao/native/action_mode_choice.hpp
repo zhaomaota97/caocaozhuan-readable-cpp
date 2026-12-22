@@ -20,7 +20,7 @@ void reset_action_mode_choice_dependencies() noexcept;
 // Native function 0x0043FBD0. Store byte modes zero through three at object
 // offset five. Higher modes reset the selected action record through
 // 0x004430E0 and invoke title action mode zero through 0x0042F699.
-void __fastcall choose_action_mode_43fbd0(
+void __fastcall choose_action_mode(
     void* object, void* unused_edx, std::uint32_t mode) noexcept;
 
 }  // namespace caocao::native

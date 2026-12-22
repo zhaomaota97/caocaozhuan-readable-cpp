@@ -218,16 +218,16 @@ inline std::string run(const Vector& vector) {
     source[index] = static_cast<std::uint8_t>(
         vector["source_seed"] + static_cast<std::uint32_t>(index) * 29U + 3U);
   }
-  update_animated_palette_47e867(
+  update_animated_palette(
       std::bit_cast<std::int32_t>(vector["first"]), count, source.data());
 
   const auto palette = palette_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " events=" << detail::events
-         << " block_crc=" << hex8(crc32(palette.palette_block_4b9548.data(),
-                                        palette.palette_block_4b9548.size()))
+         << " block_crc=" << hex8(crc32(palette.palette_block.data(),
+                                        palette.palette_block.size()))
          << " block_sample="
-         << hex_bytes(palette.palette_block_4b9548.data(), 64)
+         << hex_bytes(palette.palette_block.data(), 64)
          << " native_crc=" << hex8(crc32(palette.native_entries_4b9e10.data(),
                                          palette.native_entries_4b9e10.size()))
          << " native_sample="

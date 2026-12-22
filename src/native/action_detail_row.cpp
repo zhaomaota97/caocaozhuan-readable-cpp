@@ -37,7 +37,7 @@ void* __stdcall default_get_parent(void* control) noexcept {
 }
 
 std::uint32_t __cdecl default_selected_action_index() noexcept {
-  return selected_action_list_index_4b7504();
+  return selected_action_list_index();
 }
 
 std::uint32_t __cdecl default_action_table_word(
@@ -47,7 +47,7 @@ std::uint32_t __cdecl default_action_table_word(
 
 void* __cdecl default_resolve_action_record(
     std::uint32_t index) noexcept {
-  return differential_action_record_4a1b68(index);
+  return differential_action_record(index);
 }
 
 void __cdecl default_open_row_dialog(
@@ -79,7 +79,7 @@ void reset_action_detail_row_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall open_action_detail_row_47753d(
+void __fastcall open_action_detail_row(
     void*, void*, void* control, std::uint32_t row) noexcept {
   if ((row & 0xFFU) >= 3U) return;
 

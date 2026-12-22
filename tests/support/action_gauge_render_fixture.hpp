@@ -188,11 +188,11 @@ inline std::string run(const Vector& vector) {
   const auto* const record = reinterpret_cast<const void*>(
       static_cast<std::uintptr_t>(0x00700000U));
   if (vector.operation == "dual") {
-    caocao::native::render_dual_action_gauge_450ed5(
+    caocao::native::render_dual_action_gauge(
         vector.mode, vector.x, vector.y, record, vector.first_value,
         vector.second_value, vector.label_mode);
   } else {
-    caocao::native::render_action_gauge_45119f(
+    caocao::native::render_action_gauge(
         vector.mode, vector.x, vector.y, record, vector.first_value);
   }
   caocao::native::reset_action_gauge_dependencies();

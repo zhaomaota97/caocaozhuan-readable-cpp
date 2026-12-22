@@ -9,12 +9,12 @@ namespace {
 
 std::uint32_t __fastcall default_limit_500(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
 std::uint32_t __fastcall default_limit_250(
     const void* record, void*) noexcept {
-  return action_score_limit_250_40724a(record, nullptr);
+  return action_score_limit_250(record, nullptr);
 }
 
 constexpr ActionGaugeDependencies kDefaultDependencies = {

@@ -4,7 +4,7 @@
 
 namespace caocao::native {
 
-std::uint8_t* copy_text_until_line_marker_4179a5(
+std::uint8_t* copy_text_until_line_marker(
     const void* object, std::uint8_t* output,
     const std::uint8_t* source) noexcept {
   (void)object;
@@ -22,10 +22,10 @@ std::uint8_t* copy_text_until_line_marker_4179a5(
   return result;
 }
 
-std::uint8_t* format_radix_47fbf4(std::uint32_t value, std::uint8_t* output,
+std::uint8_t* format_radix(std::uint32_t value, std::uint8_t* output,
                                   std::uint32_t radix) noexcept {
   if (radix <= value) {
-    output = format_radix_47fbf4(value / radix, output, radix);
+    output = format_radix(value / radix, output, radix);
   }
   const auto digit = static_cast<std::uint8_t>(value % radix);
   auto encoded = static_cast<std::uint8_t>(digit + 0x30U);
@@ -43,7 +43,7 @@ std::uint8_t* format_signed_radix_47fbc3(std::uint32_t value,
     *output++ = '-';
     value = 0U - value;
   }
-  format_radix_47fbf4(value, output, radix);
+  format_radix(value, output, radix);
   return result;
 }
 
@@ -55,11 +55,11 @@ std::uint8_t* format_signed_radix_4758d0(std::uint32_t value,
 
 char* append_zero_string_47fca0(char* output, const char* source) noexcept {
   const auto length = string_length_47fc5a(output);
-  string_copy_47fc7d(output + length, source);
+  string_copy(output + length, source);
   return output;
 }
 
-std::uint32_t scan_option_flags_47fd40(const char** text) noexcept {
+std::uint32_t scan_option_flags(const char** text) noexcept {
   std::uint32_t flags = 0;
   while (true) {
     const auto character = **text;
@@ -85,7 +85,7 @@ std::uint32_t scan_option_flags_47fd40(const char** text) noexcept {
   return flags;
 }
 
-std::int32_t scan_decimal_or_star_47fda3(const char** text) noexcept {
+std::int32_t scan_decimal_or_star(const char** text) noexcept {
   if (**text == '*') {
     ++*text;
     return -1;
@@ -98,13 +98,13 @@ std::int32_t scan_decimal_or_star_47fda3(const char** text) noexcept {
   return static_cast<std::int32_t>(value);
 }
 
-std::int32_t scan_optional_dot_decimal_47fde2(const char** text) noexcept {
+std::int32_t scan_optional_dot_decimal(const char** text) noexcept {
   if (**text != '.') return 0;
   ++*text;
-  return scan_decimal_or_star_47fda3(text);
+  return scan_decimal_or_star(text);
 }
 
-std::uint32_t scan_single_suffix_47fdff(const char** text) noexcept {
+std::uint32_t scan_single_suffix(const char** text) noexcept {
   std::uint32_t result = 0;
   switch (**text) {
     case 'F': result = 2; break;

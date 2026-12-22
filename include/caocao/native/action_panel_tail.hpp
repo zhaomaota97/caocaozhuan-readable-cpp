@@ -42,7 +42,7 @@ struct ActionPanelTailDependencies {
   ActionPanelTailSelectedEntry store_selected_4b2c28;
   ActionPanelTailRecordDwordEntry field_472c90;
   ActionPanelTailMaskEntry test_bits_4066e0;
-  ActionPanelTailRangeEntry expand_range_436586;
+  ActionPanelTailRangeEntry expand_range;
   ActionPanelTailSelectionEntry select_unit_435829;
   ActionPanelTailRunEntry run_4064f1;
 };
@@ -53,7 +53,7 @@ void reset_action_panel_tail_dependencies() noexcept;
 // Native function 0x0040639A. Gate panel completion on fixed action state,
 // validate the selected action/target/range, publish the selected byte, then
 // re-enter the action panel for the selected unit and mode.
-void __fastcall finish_action_panel_40639a(
+void __fastcall finish_action_panel(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

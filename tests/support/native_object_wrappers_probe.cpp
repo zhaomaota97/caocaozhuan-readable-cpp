@@ -75,7 +75,7 @@ void __fastcall destroy_base_subobject(void*, void*) noexcept {
 
 void __cdecl sequence_initialize_surface() noexcept {
   events += "I/";
-  initialize_fixed_surface_composite_4758f8();
+  initialize_fixed_surface_composite();
 }
 
 void __cdecl sequence_destroy_surface() noexcept {
@@ -89,7 +89,7 @@ std::int32_t __cdecl sequence_register_surface() noexcept {
 
 void __cdecl sequence_initialize_medium() noexcept {
   events += "H/";
-  initialize_fixed_medium_surface_475937();
+  initialize_fixed_medium_surface();
 }
 
 void __cdecl sequence_destroy_medium() noexcept {
@@ -160,50 +160,50 @@ int main(int argc, char** argv) {
       std::uint8_t* state = object;
       std::size_t state_size = composite ? 0x120 : 0x40;
       if (fixed_surface) {
-        state = fixed_surface_composite_storage_4b6a98();
+        state = fixed_surface_composite_storage();
         state_size = 0x120;
       } else if (fixed_medium) {
-        state = fixed_medium_surface_storage_4b6bc0();
+        state = fixed_medium_surface_storage();
         state_size = 0xB4;
       }
       std::memset(state, vector.seed, state_size);
       active_object = state;
-      set_native_object_count_4b68c8(vector.count);
+      set_native_object_count(vector.count);
       events.clear();
       void* result = nullptr;
       std::string result_text = "void";
       if (vector.operation == 0x0047B2D0U) {
-        result = initialize_surface_holder_47b2d0(object, nullptr);
+        result = initialize_surface_holder(object, nullptr);
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047B350U) {
-        result = initialize_small_surface_holder_47b350(object, nullptr);
+        result = initialize_small_surface_holder(object, nullptr);
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047B120U) {
-        destroy_surface_holder_47b120(object, nullptr);
+        destroy_surface_holder(object, nullptr);
       } else if (vector.operation == 0x0047B170U) {
-        destroy_small_surface_holder_47b170(object, nullptr);
+        destroy_small_surface_holder(object, nullptr);
       } else if (vector.operation == 0x0047B080U) {
-        result = initialize_surface_composite_47b080(object, nullptr);
+        result = initialize_surface_composite(object, nullptr);
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047AFF0U) {
-        destroy_surface_composite_47aff0(object, nullptr);
+        destroy_surface_composite(object, nullptr);
       } else if (vector.operation == 0x0047B230U) {
-        result = initialize_medium_surface_composite_47b230(object, nullptr);
+        result = initialize_medium_surface_composite(object, nullptr);
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047B1C0U) {
-        destroy_medium_surface_composite_47b1c0(object, nullptr);
+        destroy_medium_surface_composite(object, nullptr);
       } else if (vector.operation == 0x004758F8U) {
-        initialize_fixed_surface_composite_4758f8();
+        initialize_fixed_surface_composite();
       } else if (vector.operation == 0x00475919U) {
-        destroy_fixed_surface_composite_475919();
+        destroy_fixed_surface_composite();
       } else if (vector.operation == 0x00475937U) {
-        initialize_fixed_medium_surface_475937();
+        initialize_fixed_medium_surface();
       } else if (vector.operation == 0x00475958U) {
-        destroy_fixed_medium_surface_475958();
+        destroy_fixed_medium_surface();
       } else if (vector.operation == 0x004758E9U) {
-        run_fixed_surface_lifecycle_4758e9();
+        run_fixed_surface_lifecycle();
       } else if (vector.operation == 0x00475928U) {
-        run_fixed_medium_lifecycle_475928();
+        run_fixed_medium_lifecycle();
       } else if (vector.operation == 0x0047B2B0U) {
         result = initialize_layout_47b2b0(object, nullptr);
         result_text = result == object ? "self" : "other";
@@ -213,7 +213,7 @@ int main(int argc, char** argv) {
         result_text = "unknown";
       }
       std::cout << "name=" << vector.name << " result=" << result_text
-                << " count=" << hex32(global_object_count_4b68c8())
+                << " count=" << hex32(global_object_count())
                 << " object=" << object_hex(state, state_size)
                 << " events=" << events << '\n';
     }

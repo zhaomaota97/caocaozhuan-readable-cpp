@@ -40,7 +40,7 @@ struct SettingsDialogState {
   std::uint32_t* record_index_table;
   std::uint8_t* records;
   void* popup_window_4b5fd0;
-  void* popup_message_window_4b5fd8;
+  void* popup_message_window;
   void* main_window_4b6a68;
   void* secondary_window_4b7508;
 };
@@ -129,14 +129,14 @@ std::uint32_t __fastcall dispatch_settings_mode_command(
 // Native function 0x00479164. Secondary settings dialog procedure with the
 // shipped stdcall `ret 16` boundary. Every handled and unhandled path returns
 // zero.
-std::uint32_t __stdcall dispatch_settings_dialog_479164(
+std::uint32_t __stdcall dispatch_settings_dialog(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
 // Native function 0x004794A2. Render one of controls 0x560, 0x564 or 0x565
 // from the selected action record, switching action and unit values according
 // to the unit's bits 0x10 and 0x04.
-void __cdecl render_settings_stat_button_4794a2(
+void __cdecl render_settings_stat_button(
     void* device_context, void* control,
     const void* action_record) noexcept;
 

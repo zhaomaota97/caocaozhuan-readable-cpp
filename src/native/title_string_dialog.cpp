@@ -28,9 +28,9 @@ constexpr std::uint32_t kInitialTextFormat48c830 = 0x0048C830U;
 constexpr std::uint32_t kRedrawTextFormat48c834 = 0x0048C834U;
 
 alignas(8) std::array<std::uint8_t, 0x79> dialog_window_4b6930{};
-alignas(8) std::array<std::uint8_t, 0x134> title_list_42e4b9{};
-alignas(8) std::array<std::uint8_t, 0x18> title_scrollbar_42e4b9{};
-alignas(8) std::array<std::uint8_t, 0x40> cursor_tracker_497fb0{};
+alignas(8) std::array<std::uint8_t, 0x134> title_list{};
+alignas(8) std::array<std::uint8_t, 0x18> title_scrollbar{};
+alignas(8) std::array<std::uint8_t, 0x40> cursor_tracker{};
 alignas(8) std::array<std::uint8_t, 4> resource_container_4ae4c8{};
 alignas(8) std::array<std::uint8_t, 0x5000> overlay_4af490{};
 
@@ -44,21 +44,21 @@ std::int32_t signed_bits(std::uint32_t value) noexcept {
 
 void __cdecl default_set_surface_state(std::uint8_t value) noexcept {
   set_text_surface_state_40ed36(
-      fixed_text_layout_cursor_492f38().surface, value);
+      fixed_text_layout_cursor().surface, value);
 }
 
 void __cdecl default_set_color(std::uint8_t value) noexcept {
-  set_text_surface_color_40ec84(
-      fixed_text_layout_cursor_492f38().surface, value);
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface, value);
 }
 
 void __cdecl default_set_tail_color(std::uint8_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
-      fixed_text_layout_cursor_492f38().surface, value);
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface, value);
 }
 
 void __cdecl default_move_text(std::uint32_t x, std::uint32_t y) noexcept {
-  move_text_to(fixed_text_layout_cursor_492f38(), x, y);
+  move_text_to(fixed_text_layout_cursor(), x, y);
 }
 
 void __cdecl default_draw_formatted_text(
@@ -76,7 +76,7 @@ std::uint8_t* __fastcall default_overlay(void*, void*) noexcept {
 std::uint32_t __fastcall default_lookup_resource(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
@@ -84,20 +84,20 @@ void __fastcall destroy_scrollbar_42b510(void* object, void*) noexcept {
   empty_thiscall_42b510(object);
 }
 
-void __fastcall destroy_title_list_42fa20(void* object, void*) noexcept {
-  destroy_nested_records_42fa20(object, nullptr);
+void __fastcall destroy_title_list(void* object, void*) noexcept {
+  destroy_nested_records(object, nullptr);
 }
 
 void __fastcall show_cursor(void* tracker) noexcept {
-  show_tracker_cursor_426066(tracker);
+  show_tracker_cursor(tracker);
 }
 
 void __fastcall poll_cursor(void* tracker, void*) noexcept {
-  poll_scrollbar_cursor_425bc2(tracker, nullptr);
+  poll_scrollbar_cursor(tracker, nullptr);
 }
 
 std::uint32_t __fastcall interaction_code(void* tracker, void*) noexcept {
-  return scrollbar_interaction_state_425c0d(tracker, nullptr);
+  return scrollbar_interaction_state(tracker, nullptr);
 }
 
 std::uint32_t __cdecl cursor_x_425c26(const void* tracker) noexcept {
@@ -109,43 +109,43 @@ std::uint32_t __cdecl cursor_y_425c37(const void* tracker) noexcept {
 }
 
 constexpr TitleStringDialogDependencies kDefaultDependencies = {
-    &drain_renderer_messages_before_delay_42c557,
+    &drain_renderer_messages_before_delay,
     &string_length_47fc5a,
-    &global_byte_4ac63c_equals_3_40b922,
-    &update_game_window_cursor_42b81b,
-    &draw_dialog_window_4735bb,
-    &draw_dialog_window_background_473202,
+    &global_byte_4ac63c_equals_3,
+    &update_game_window_cursor,
+    &draw_dialog_window,
+    &draw_dialog_window_background,
     &default_lookup_resource,
-    &capture_surface_bitmap_47e251,
-    &initialize_title_string_list_42f890,
+    &capture_surface_bitmap,
+    &initialize_title_string_list,
     &initialize_six_fields_42f810,
-    &refresh_window_thumb_473a5b,
-    &redraw_window_frame_4736ec,
-    &draw_title_list_rows_4740e5,
-    &process_title_list_rows_4741df,
-    &title_list_has_row_state_474237,
-    &wait_for_cursor_interaction_end_42c600,
-    &draw_dialog_window_top_layer_473623,
+    &refresh_window_thumb,
+    &redraw_window_frame,
+    &draw_title_list_rows,
+    &process_title_list_rows,
+    &title_list_has_row_state,
+    &wait_for_cursor_interaction_end,
+    &draw_dialog_window_top_layer,
     &destroy_scrollbar_42b510,
-    &destroy_title_list_42fa20,
+    &destroy_title_list,
     &show_cursor,
     &default_set_surface_state,
     &default_set_color,
     &default_set_tail_color,
-    &select_surface_draw_base_47cae3,
-    &configure_selected_primary_surface_47d1f1,
+    &select_surface_draw_base,
+    &configure_selected_primary_surface,
     &default_move_text,
     &default_draw_formatted_text,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &release_render_frame,
     &default_overlay,
-    &draw_surface_bitmap_47e09b,
-    &fill_dialog_rectangle_41e6a3,
+    &draw_surface_bitmap,
+    &fill_dialog_rectangle,
     &poll_cursor,
     &interaction_code,
     &cursor_x_425c26,
     &cursor_y_425c37,
-    &update_scrollbar_pointer_47371d,
+    &update_scrollbar_pointer,
     &pump_window_message_47eac4,
 };
 
@@ -161,7 +161,7 @@ void reset_title_string_dialog_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl run_title_string_dialog_42e4b9(
+std::uint8_t __cdecl run_title_string_dialog(
     std::uint32_t x, std::uint32_t y, const char* const* strings,
     std::uint32_t initial_max_rows, std::uint32_t flags,
     const std::uint8_t* fixed_data, std::uint32_t minimum_width,
@@ -202,7 +202,7 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
     visible_rows = total_rows;
   }
 
-  auto& list = title_list_42e4b9;
+  auto& list = title_list;
   hooks.initialize_list_42f890(
       list.data(), nullptr, strings, fixed_data, text_width, visible_rows);
 
@@ -250,7 +250,7 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
   const std::uint32_t scrollbar_x =
       x + static_cast<std::uint32_t>(text_width) * 8U + 0x10U;
 
-  auto& scrollbar = title_scrollbar_42e4b9;
+  auto& scrollbar = title_scrollbar;
   hooks.initialize_six_fields_42f810(
       scrollbar.data(), scrollbar_x >> 3U, y + text_origin_y,
       static_cast<std::uint32_t>(visible_rows) * row_height, visible_rows,
@@ -266,7 +266,7 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
   }
 
   if (!scroll_mode) {
-    hooks.draw_rows_4740e5(
+    hooks.draw_rows(
         list.data(), nullptr, static_cast<std::int32_t>((x >> 3U) + 1U),
         signed_bits(y + text_origin_y), 0x14U, 0U);
   } else {
@@ -289,7 +289,7 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
     }
   }
 
-  hooks.show_cursor_426066(cursor_tracker_497fb0.data());
+  hooks.show_cursor_426066(cursor_tracker.data());
   hooks.wait_for_interaction_end_42c600();
 
   std::uint32_t result = 0xFFFEU;
@@ -301,21 +301,21 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
     if (!scroll_mode) {
       hooks.update_cursor_42b81b(0);
       if (hooks.interaction_code_425c0d(
-              cursor_tracker_497fb0.data(), nullptr) == 1U) {
-        result = hooks.process_rows_4741df(list.data(), nullptr);
+              cursor_tracker.data(), nullptr) == 1U) {
+        result = hooks.process_rows(list.data(), nullptr);
         if (result != 0xFFU) break;
-        if (hooks.has_row_state_474237(list.data(), nullptr) == 0U &&
+        if (hooks.has_row_state(list.data(), nullptr) == 0U &&
             (flags_byte & 1U) == 0U) {
           result = 0xFFFEU;
           break;
         }
       }
     } else {
-      hooks.poll_cursor_425bc2(cursor_tracker_497fb0.data(), nullptr);
+      hooks.poll_cursor_425bc2(cursor_tracker.data(), nullptr);
       const auto pointer_x = hooks.cursor_x_425c26(
-          cursor_tracker_497fb0.data());
+          cursor_tracker.data());
       const auto pointer_y = hooks.cursor_y_425c37(
-          cursor_tracker_497fb0.data());
+          cursor_tracker.data());
       bool over_scrollbar = false;
       const std::uint32_t list_bottom =
           y + text_origin_y +
@@ -362,15 +362,15 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
                   static_cast<std::uint32_t>(text_width) * 8U - 8U),
               row_height, 1, 0x3AU);
         }
-        hooks.show_cursor_426066(cursor_tracker_497fb0.data());
+        hooks.show_cursor_426066(cursor_tracker.data());
         previous_hover = result;
       }
 
       if (hooks.interaction_code_425c0d(
-              cursor_tracker_497fb0.data(), nullptr) == 1U) {
+              cursor_tracker.data(), nullptr) == 1U) {
         scroll_redraw = false;
         if (scrollbar_active) {
-          const auto position = hooks.update_scrollbar_47371d(
+          const auto position = hooks.update_scrollbar(
               scrollbar.data(), nullptr);
           if (position != initial_selection) {
             initial_selection = position;
@@ -378,11 +378,11 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
           }
         }
 
-        hooks.poll_cursor_425bc2(cursor_tracker_497fb0.data(), nullptr);
+        hooks.poll_cursor_425bc2(cursor_tracker.data(), nullptr);
         const auto click_x = hooks.cursor_x_425c26(
-            cursor_tracker_497fb0.data());
+            cursor_tracker.data());
         const auto click_y = hooks.cursor_y_425c37(
-            cursor_tracker_497fb0.data());
+            cursor_tracker.data());
         const std::uint32_t clicked_list_bottom =
             y + text_origin_y +
             static_cast<std::uint32_t>(visible_rows) * row_height;
@@ -423,7 +423,7 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
             row = static_cast<std::uint8_t>(row + 1U);
           }
           hooks.release_frame_41e5f6();
-          hooks.show_cursor_426066(cursor_tracker_497fb0.data());
+          hooks.show_cursor_426066(cursor_tracker.data());
           hooks.wait_for_interaction_end_42c600();
         }
 
@@ -435,7 +435,7 @@ std::uint8_t __cdecl run_title_string_dialog_42e4b9(
     }
 
     if (hooks.interaction_code_425c0d(
-            cursor_tracker_497fb0.data(), nullptr) == 2U &&
+            cursor_tracker.data(), nullptr) == 2U &&
         (flags_byte & 1U) == 0U) {
       result = 0xFFFEU;
       break;

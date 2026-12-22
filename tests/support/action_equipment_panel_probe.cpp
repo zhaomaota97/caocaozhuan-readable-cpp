@@ -85,7 +85,7 @@ void __cdecl refresh_fixed() noexcept {
   std::size_t byte_count = 0;
   auto* const object = differential_global_object_4b6c78(byte_count);
   (void)byte_count;
-  refresh_action_equipment_object_4658c0(object, nullptr);
+  refresh_action_equipment_object(object, nullptr);
 }
 
 void __fastcall init_list(void*, void*, std::uint32_t count,
@@ -143,7 +143,7 @@ std::uint32_t fnv1a(const std::uint8_t* data, std::size_t size) {
 void seed(const Vector& vector) {
   current = &vector;
   events.clear();
-  set_selected_action_list_index_4b7504(vector.selected);
+  set_selected_action_list_index(vector.selected);
   for (std::uint32_t index = 0; index < 0x200U; ++index) {
     set_differential_game_lookup_value(0x004B6CF0U + index * 4U,
                                        0xFFFFFFFFU);
@@ -152,13 +152,13 @@ void seed(const Vector& vector) {
     set_differential_game_lookup_value(
         0x004B6CF0U + vector.selected * 4U, vector.action_index);
   }
-  auto* const record = differential_action_record_4a1b68(vector.action_index);
+  auto* const record = differential_action_record(vector.action_index);
   std::fill(record, record + 0x48U, 0U);
   record[0x2B] = static_cast<std::uint8_t>(vector.action_class);
   record[0x2C] = static_cast<std::uint8_t>(vector.level);
 
   std::size_t table_size = 0;
-  auto* const table = differential_action_equipment_table_4af4c0(table_size);
+  auto* const table = differential_action_equipment_table(table_size);
   std::fill(table, table + table_size, 0U);
   for (std::uint32_t slot = 0; slot < 0x44U; ++slot) {
     table[slot * 0x46U + 0x11U + vector.action_class] =
@@ -183,13 +183,13 @@ std::string run(const Vector& vector) {
   std::copy_n(reinterpret_cast<const std::uint8_t*>(&window), sizeof(window),
               object.data() + 0x10);
   if (vector.operation == "panel") {
-    refresh_action_equipment_panel_478615(
+    refresh_action_equipment_panel(
         reinterpret_cast<void*>(0x00600000U));
   } else {
-    refresh_action_equipment_object_4658c0(object.data(), nullptr);
+    refresh_action_equipment_object(object.data(), nullptr);
   }
   return "name=" + vector.name + " selected=" + hex8(
-      selected_action_list_index_4b7504()) + " object=" +
+      selected_action_list_index()) + " object=" +
       hex8(fnv1a(object.data(), object.size())) + " events=" + events;
 }
 

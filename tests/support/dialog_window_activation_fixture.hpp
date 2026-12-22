@@ -153,12 +153,12 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0046E70CU:
-      prepare_embedded_window_46e70c(
+      prepare_embedded_window(
           receiver_object.data(), nullptr,
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)));
       break;
     case 0x0046E9F9U:
-      result = probe_tracked_window_46e9f9(
+      result = probe_tracked_window(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)));
       break;
     default:

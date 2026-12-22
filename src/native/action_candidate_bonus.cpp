@@ -31,7 +31,7 @@ const void* action_record(std::uint32_t index) noexcept {
 std::uint32_t __cdecl default_eligibility(
     std::uint8_t unit, std::uint8_t target,
     std::uint8_t action) noexcept {
-  return can_execute_action_4390ef(unit, target, action);
+  return can_execute_action(unit, target, action);
 }
 
 std::uint32_t __fastcall default_unit_action_index(
@@ -55,7 +55,7 @@ std::uint32_t __fastcall default_unit_capacity(
 
 std::uint32_t __fastcall default_action_limit(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
 std::uint8_t __fastcall default_source_target_index(

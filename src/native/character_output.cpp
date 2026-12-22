@@ -7,7 +7,7 @@
 
 namespace caocao::native {
 
-std::int32_t repeat_character_47feb5(CharacterSink sink, std::int32_t count,
+std::int32_t repeat_character(CharacterSink sink, std::int32_t count,
                                     std::uint8_t value) noexcept {
   const auto result = count;
   while (count > 0) {
@@ -17,7 +17,7 @@ std::int32_t repeat_character_47feb5(CharacterSink sink, std::int32_t count,
   return result;
 }
 
-std::int32_t write_padded_string_47fe3c(CharacterSink sink, const char* text,
+std::int32_t write_padded_string(CharacterSink sink, const char* text,
                                        std::int32_t padding) noexcept {
   auto written = padding;
   while (padding > 0) {
@@ -31,7 +31,7 @@ std::int32_t write_padded_string_47fe3c(CharacterSink sink, const char* text,
   return written;
 }
 
-std::uint8_t write_sign_prefix_47fe77(CharacterSink sink,
+std::uint8_t write_sign_prefix(CharacterSink sink,
                                      std::uint8_t prefix,
                                      std::uint8_t flags,
                                      std::int32_t leading_digit) noexcept {
@@ -58,7 +58,7 @@ std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
   if ((flags & 0x40U) != 0) prefix = '-';
 
   std::uint8_t digits[12]{};
-  format_radix_47fbf4(value, digits, radix);
+  format_radix(value, digits, radix);
   if (digits[0] >= 'a' && digits[0] <= 'f' && hex_alpha_base == 0) {
     digits[0] = static_cast<std::uint8_t>(digits[0] - 0x20U);
   }
@@ -81,33 +81,33 @@ std::int32_t format_number_47fee2(CharacterSink sink, std::uint32_t value,
   if ((flags & 1U) == 0) {
     const bool zero_padded = (flags & 4U) != 0;
     if (zero_padded) {
-      add(write_sign_prefix_47fe77(sink, prefix, sign_flags,
+      add(write_sign_prefix(sink, prefix, sign_flags,
                                    hex_alpha_base));
     }
     const bool centered = (flags & 0x80U) != 0;
     const std::int32_t leading_padding = centered ? padding / 2 : padding;
-    add(repeat_character_47feb5(sink, leading_padding,
+    add(repeat_character(sink, leading_padding,
                                 zero_padded ? '0' : ' '));
     if (!zero_padded) {
-      add(write_sign_prefix_47fe77(sink, prefix, sign_flags,
+      add(write_sign_prefix(sink, prefix, sign_flags,
                                    hex_alpha_base));
     }
-    add(write_padded_string_47fe3c(
+    add(write_padded_string(
         sink, reinterpret_cast<const char*>(digits), precision - digits_length));
     if (!centered) return static_cast<std::int32_t>(emitted);
     padding = static_cast<std::int32_t>(
         static_cast<std::uint32_t>(padding) -
         static_cast<std::uint32_t>(leading_padding));
   } else {
-    add(write_sign_prefix_47fe77(sink, prefix, sign_flags, hex_alpha_base));
-    add(write_padded_string_47fe3c(
+    add(write_sign_prefix(sink, prefix, sign_flags, hex_alpha_base));
+    add(write_padded_string(
         sink, reinterpret_cast<const char*>(digits), precision - digits_length));
   }
-  add(repeat_character_47feb5(sink, padding, ' '));
+  add(repeat_character(sink, padding, ' '));
   return static_cast<std::int32_t>(emitted);
 }
 
-std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
+std::uint32_t write_string_field(CharacterSink sink, const char* text,
                                         std::uint32_t flags,
                                         std::int32_t width,
                                         std::uint32_t precision) noexcept {
@@ -124,12 +124,12 @@ std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
       sink(static_cast<std::uint8_t>(*text++));
     }
     return emitted + static_cast<std::uint32_t>(
-        repeat_character_47feb5(sink, width, ' '));
+        repeat_character(sink, width, ' '));
   }
 
   const bool centered = (flags & 0x80U) != 0;
   const std::int32_t leading_padding = centered ? width / 2 : width;
-  auto emitted = static_cast<std::uint32_t>(repeat_character_47feb5(
+  auto emitted = static_cast<std::uint32_t>(repeat_character(
       sink, leading_padding, (flags & 4U) != 0 ? '0' : ' '));
   emitted += precision;
   for (std::uint32_t index = 0; index < precision; ++index) {
@@ -140,7 +140,7 @@ std::uint32_t write_string_field_480061(CharacterSink sink, const char* text,
       static_cast<std::uint32_t>(width) -
       static_cast<std::uint32_t>(leading_padding));
   return emitted + static_cast<std::uint32_t>(
-      repeat_character_47feb5(sink, width, ' '));
+      repeat_character(sink, width, ' '));
 }
 
 std::int32_t format_message_480138(CharacterSink sink, const char* format,
@@ -164,14 +164,14 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
       continue;
     }
 
-    const auto flags = scan_option_flags_47fd40(&cursor);
-    auto width = scan_decimal_or_star_47fda3(&cursor);
+    const auto flags = scan_option_flags(&cursor);
+    auto width = scan_decimal_or_star(&cursor);
     if (width == -1) width = static_cast<std::int32_t>(*next_argument++);
-    auto precision = scan_optional_dot_decimal_47fde2(&cursor);
+    auto precision = scan_optional_dot_decimal(&cursor);
     if (precision == -1) {
       precision = static_cast<std::int32_t>(*next_argument++);
     }
-    scan_single_suffix_47fdff(&cursor);
+    scan_single_suffix(&cursor);
     const auto conversion = static_cast<std::uint8_t>(*cursor);
     if (conversion == 0) break;
     ++cursor;
@@ -198,7 +198,7 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
             sink, *next_argument++, flags & ~0x0aU, width, precision, 8, 0)));
         break;
       case 's':
-        add(write_string_field_480061(
+        add(write_string_field(
             sink, reinterpret_cast<const char*>(
                       static_cast<std::uintptr_t>(*next_argument++)),
             flags, width, static_cast<std::uint32_t>(precision)));
@@ -226,26 +226,26 @@ std::int32_t format_message_480138(CharacterSink sink, const char* format,
 
 namespace {
 
-std::uint8_t* format_output_cursor_4bcbb8 = nullptr;
+std::uint8_t* format_output_cursor = nullptr;
 
-void write_format_output_48040c(std::uint8_t value) noexcept {
-  *format_output_cursor_4bcbb8++ = value;
+void write_format_output(std::uint8_t value) noexcept {
+  *format_output_cursor++ = value;
 }
 
 }  // namespace
 
-void format_into_buffer_480422(
+void format_into_buffer(
     char* output, const char* format, ...) noexcept {
-  format_output_cursor_4bcbb8 =
+  format_output_cursor =
       reinterpret_cast<std::uint8_t*>(output);
   va_list arguments;
   va_start(arguments, format);
   (void)format_message_480138(
-      &write_format_output_48040c,
+      &write_format_output,
       format,
       reinterpret_cast<const std::uint32_t*>(arguments));
   va_end(arguments);
-  *format_output_cursor_4bcbb8 = 0;
+  *format_output_cursor = 0;
 }
 
 }  // namespace caocao::native

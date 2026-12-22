@@ -170,14 +170,14 @@ std::string run_vector(const Vector& vector) {
   active_menu_state = vector.menu_state;
   active_menu_count = vector.menu_count;
   write_global_byte_4ac63c_40b900(vector.global_mode);
-  set_game_window_handle_4b6a68(kGameWindow);
-  set_program_instance_handle_4b6a60(kProgramInstance);
+  set_game_window_handle(kGameWindow);
+  set_program_instance_handle(kProgramInstance);
   auto layout = window_layout_snapshot();
   layout.game_window_4b6a68 = static_cast<std::uint32_t>(kGameWindow);
   layout.size_window_4b6a8c = static_cast<std::uint32_t>(kSizeWindow);
   set_window_layout_state(layout);
 
-  auto& state = fixed_zero_state_496f38();
+  auto& state = fixed_zero_state();
   for (std::size_t index = 0U; index < state.size(); ++index) {
     state[index] = static_cast<std::uint8_t>(vector.state_seed + index);
   }
@@ -190,23 +190,23 @@ std::string run_vector(const Vector& vector) {
   set_menu_state_dependencies(dependencies);
 
   if (vector.function == 0x00475B17U) {
-    send_game_window_commands_475b17(vector.parameter);
+    send_game_window_commands(vector.parameter);
   } else if (vector.function == 0x00475967U) {
-    rebuild_game_menu_475967();
+    rebuild_game_menu();
   } else if (vector.function == 0x00475CEAU) {
-    clear_menu_check_marks_475cea(
+    clear_menu_check_marks(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parameter)),
         static_cast<std::uint32_t>(vector.menu_count));
   } else if (vector.function == 0x004759BCU) {
     enable_game_menu_4759bc(vector.parameter);
   } else if (vector.function == 0x00426B35U) {
-    update_checked_game_menu_state_426b35(vector.parameter);
+    update_checked_game_menu_state(vector.parameter);
   } else if (vector.function == 0x00426BA3U) {
-    write_global_word_4b0772(
+    write_global_word(
         static_cast<std::uint16_t>(vector.parameter));
     update_selected_game_menu_state_426ba3();
   } else if (vector.function == 0x0042979EU) {
-    write_global_word_4b0772(
+    write_global_word(
         static_cast<std::uint16_t>(vector.parameter));
     update_selected_game_menu_state_42979e();
   } else {

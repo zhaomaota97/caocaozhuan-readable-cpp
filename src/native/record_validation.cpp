@@ -57,7 +57,7 @@ std::uint32_t __fastcall default_object_field_10(
 
 std::uint8_t __fastcall default_direction_entry(
     const void* object, void*) noexcept {
-  return direction_table_entry_44a1d4(object);
+  return direction_table_entry(object);
 }
 
 std::uint8_t __fastcall default_triple_byte(
@@ -87,7 +87,7 @@ std::uint8_t __fastcall default_entry_byte_16(
 
 std::uint8_t __fastcall default_early_state(
     const void* object, void*) noexcept {
-  return nested_early_state_flag_40c76e(object) ? 1U : 0U;
+  return nested_early_state_flag(object) ? 1U : 0U;
 }
 
 std::uintptr_t __fastcall default_identity(
@@ -174,7 +174,7 @@ std::uint8_t __fastcall record_marker_value_407af2(
   return result;
 }
 
-std::uint32_t __cdecl validate_record_action_41fec9(
+std::uint32_t __cdecl validate_record_action(
     std::uint8_t action, std::uint32_t unit,
     std::int32_t show_message) noexcept {
   auto& hooks = record_validation_dependencies();

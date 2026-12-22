@@ -21,7 +21,7 @@ namespace {
 constexpr std::uint32_t kNativeFailure = 0xFFFFFFFFU;
 
 std::uint8_t* __cdecl default_roster(std::uint32_t identity) noexcept {
-  return differential_action_record_4a1b68(identity);
+  return differential_action_record(identity);
 }
 
 std::uint8_t* __cdecl default_find_unit(std::uint32_t identity) noexcept {
@@ -29,7 +29,7 @@ std::uint8_t* __cdecl default_find_unit(std::uint32_t identity) noexcept {
 }
 
 std::uint8_t* __cdecl default_unit_record(std::uint32_t index) noexcept {
-  return differential_unit_record_4b2c50(index);
+  return differential_unit_record(index);
 }
 
 std::uint8_t __fastcall default_read_roster_group(
@@ -58,7 +58,7 @@ std::uint8_t __fastcall default_identity_group(
 void __fastcall default_reset_unit(
     void* record, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  reset_action_state_441744(record, nullptr, first, second);
+  reset_action_state(record, nullptr, first, second);
 }
 
 std::uint32_t __fastcall default_refresh_source_form(
@@ -88,36 +88,36 @@ void __fastcall default_store_unit_byte(
 }
 
 std::uint32_t __cdecl default_available_state() noexcept {
-  return action_record_state_or_invalidate_43f935(
+  return action_record_state_or_invalidate(
       reinterpret_cast<const std::uint32_t*>(
           static_cast<std::uintptr_t>(0x004B313CU)));
 }
 
 void __fastcall default_choose_unit_mode(
     void* record, void*, std::uint32_t mode) noexcept {
-  choose_action_mode_43fbd0(record, nullptr, mode);
+  choose_action_mode(record, nullptr, mode);
 }
 
 std::uint32_t __fastcall default_refresh_unit_image(
     void* record, void*) noexcept {
-  prepare_action_movement_image_43fe2c(record, nullptr);
+  prepare_action_movement_image(record, nullptr);
   return 0U;
 }
 
 std::uint32_t __fastcall default_refresh_unit_map(
     void* record, void*) noexcept {
-  return refresh_forwarded_record_442abb(record, nullptr);
+  return refresh_forwarded_record(record, nullptr);
 }
 
 void __fastcall default_store_unit_status(
     void* record, void*, std::uint32_t value) noexcept {
-  store_byte_if_at_most_seven_442669(record, value);
+  store_byte_if_at_most_seven(record, value);
 }
 
 std::uint32_t __fastcall default_initialize_map(
     void*, void*) noexcept {
-  initialize_map_render_44a88a(
-      fixed_condition_state_4b3d08(), nullptr);
+  initialize_map_render(
+      fixed_condition_state(), nullptr);
   return 0U;
 }
 

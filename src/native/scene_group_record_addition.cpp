@@ -32,7 +32,7 @@ std::int32_t as_i32(std::uint32_t value) noexcept {
 
 }  // namespace
 
-std::uint8_t add_scene_group_records_401c88(
+std::uint8_t add_scene_group_records(
     void* scene, std::uint32_t requested, const std::uint8_t* ids,
     const SceneGroupRecordAdditionDependencies& dependencies) noexcept {
   std::array<std::int32_t, 0xe8U> positions{};
@@ -79,11 +79,11 @@ std::uint8_t add_scene_group_records_401c88(
   return dependencies.add_records(scene, nullptr, inserted, positions.data());
 }
 
-std::uint8_t add_single_scene_group_record_401e3c(
+std::uint8_t add_single_scene_group_record(
     void* scene, std::uint32_t id,
     const SceneGroupRecordAdditionDependencies& dependencies) noexcept {
   const auto input = static_cast<std::uint8_t>(id);
-  return add_scene_group_records_401c88(scene, 1U, &input, dependencies);
+  return add_scene_group_records(scene, 1U, &input, dependencies);
 }
 
 }  // namespace caocao::native

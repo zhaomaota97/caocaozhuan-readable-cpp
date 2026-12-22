@@ -14,18 +14,18 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __cdecl default_refresh_transition_417ed2() noexcept {
-  return refresh_sequence_record_417ed2();
+std::uint32_t __cdecl default_refresh_transition() noexcept {
+  return refresh_sequence_record();
 }
 
 constexpr SequenceControlFlowDependencies kDefaultDependencies = {
-    &reload_sequence_entries_4100a1,
-    &read_sequence_state_41084e,
+    &reload_sequence_entries,
+    &read_sequence_state,
     &field_u32_410950,
     &field_u16_418e50,
     &field_u16_418e70,
-    &default_refresh_transition_417ed2,
-    &increment_byte_418e30,
+    &default_refresh_transition,
+    &increment_byte,
     [](void* object) noexcept {
       dispatch_vtable_noargs_at(object, 0U);
     },
@@ -41,7 +41,7 @@ void run_transition_side_effects(void* object) noexcept {
   (void)access.refresh_transition_417ed2();
   access.virtual_reset_0(object);
   (void)access.begin_frame_417966(object, nullptr);
-  (void)access.commit_frame_417980(object, nullptr);
+  (void)access.commit_frame(object, nullptr);
 }
 
 std::uint32_t process_sequence_state(void* object) noexcept {
@@ -70,17 +70,17 @@ void reset_sequence_control_flow_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall process_sequence_control_4180c1(
+std::uint32_t __fastcall process_sequence_control(
     void* object, void*) noexcept {
   return process_sequence_state(object);
 }
 
-std::uint32_t __fastcall process_sequence_status_4182a4(
+std::uint32_t __fastcall process_sequence_status(
     void* object, void*) noexcept {
   auto& access = sequence_control_flow_dependencies();
   bool found = false;
   for (std::uint16_t index = 0; index < 0x80U; ++index) {
-    const auto* const record = status_record_object_426aa8(index);
+    const auto* const record = status_record_object(index);
     const auto marker = access.marker_418e50(record);
     if ((marker & 0x8000U) == 0U) continue;
     if (access.record_state_418e70(record) == 2U ||

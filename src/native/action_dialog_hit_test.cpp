@@ -87,7 +87,7 @@ void reset_action_dialog_hit_test_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall hit_test_action_dialog_controls_469b7e(
+std::uint8_t __fastcall hit_test_action_dialog_controls(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   ActionDialogPoint cursor{};

@@ -69,7 +69,7 @@ std::uint32_t __fastcall default_height(const void* object, void*) noexcept {
 
 void __fastcall default_initialize_checkerboard(
     void* object, void*, std::uint32_t value) noexcept {
-  initialize_secondary_checkerboard_451cea(object, value);
+  initialize_secondary_checkerboard(object, value);
 }
 
 std::int32_t __stdcall default_get_client_rectangle(
@@ -82,21 +82,21 @@ void __cdecl default_render_offset_text(
     std::int32_t bottom, std::int32_t width, std::uint32_t offset,
     std::uint32_t surface_mode, const char* text,
     std::uint32_t text_flag) noexcept {
-  render_offset_text_41ecf8(
+  render_offset_text(
       left, top, right, bottom, width, offset, surface_mode, text, text_flag);
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_secondary_surface_47d239(state, color, tail_color);
+  configure_selected_secondary_surface(state, color, tail_color);
 }
 
 void __cdecl default_draw_text(
     const std::int32_t* rectangle, std::int32_t half_width,
     std::int32_t height, const char* text, std::uint32_t center_horizontal,
     std::uint32_t top_left, std::uint32_t length) noexcept {
-  draw_splash_text_41e9b4(
+  draw_splash_text(
       rectangle, half_width, height, text, center_horizontal, top_left, length);
 }
 
@@ -124,21 +124,21 @@ CampaignTransitionDependencies dependencies = {
     &default_height,
     &default_initialize_checkerboard,
     &pump_window_message_47eac4,
-    &refresh_map_subregion_453b48,
+    &refresh_map_subregion,
     &default_forward_timing,
     &default_get_client_rectangle,
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &default_render_offset_text,
     &default_configure_surface,
     &default_draw_text,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
     &default_set_deadline,
     &wait_for_timing_42c4e0,
     &default_format_reward,
     &default_replace_camera_marker,
     &refresh_map_region_453b13,
-    &render_item_card_overlay_44b046,
-    &run_cursor_hold_iterations_42c646,
+    &render_item_card_overlay,
+    &run_cursor_hold_iterations,
 };
 
 }  // namespace
@@ -154,29 +154,29 @@ void reset_campaign_transition_dependencies() noexcept {
       &default_height,
       &default_initialize_checkerboard,
       &pump_window_message_47eac4,
-      &refresh_map_subregion_453b48,
+      &refresh_map_subregion,
       &default_forward_timing,
       &default_get_client_rectangle,
-      &retain_render_frame_41e5db,
+      &retain_render_frame,
       &default_render_offset_text,
       &default_configure_surface,
       &default_draw_text,
-      &release_render_frame_41e5f6,
+      &release_render_frame,
       &default_set_deadline,
       &wait_for_timing_42c4e0,
       &default_format_reward,
       &default_replace_camera_marker,
       &refresh_map_region_453b13,
-      &render_item_card_overlay_44b046,
-      &run_cursor_hold_iterations_42c646,
+      &render_item_card_overlay,
+      &run_cursor_hold_iterations,
   };
 }
 
-void __fastcall render_campaign_transition_44b5a8(
+void __fastcall render_campaign_transition(
     void* receiver, void*, std::uint32_t reward, const std::uint8_t* slots,
     std::int32_t alternate_path) noexcept {
   auto& hooks = dependencies;
-  auto* const camera = window_layout_object_4b4250();
+  auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
       as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
@@ -209,13 +209,13 @@ void __fastcall render_campaign_transition_44b5a8(
   const auto width = border_width >= 0x2D0U ? 0x40 : 0x30;
   ItemCardRectangle rectangle;
   (void)hooks.get_client_rectangle(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+      reinterpret_cast<void*>(game_window_handle()), &rectangle);
 
   hooks.retain_frame_41e5db();
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 2U, 0x18U, title, 1U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x15U, title, 1U);
   hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -225,7 +225,7 @@ void __fastcall render_campaign_transition_44b5a8(
   hooks.release_frame_41e5f6();
 
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr,
+      timing_deadline_object(), nullptr,
       alternate_path == 0 ? 0x14U : 0x0AU);
   hooks.wait_for_deadline_42c4e0();
 
@@ -234,10 +234,10 @@ void __fastcall render_campaign_transition_44b5a8(
 
   if (alternate_path != 0) {
     hooks.retain_frame_41e5db();
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 2U, 0xADU, kUnificationMessage, 1U);
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x25U, kUnificationMessage, 1U);
     hooks.configure_surface_47d239(4U, 0x43U, 0U);
@@ -246,7 +246,7 @@ void __fastcall render_campaign_transition_44b5a8(
         width, kUnificationMessage, 1U, 0U, 0U);
     hooks.release_frame_41e5f6();
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 0x14U);
+        timing_deadline_object(), nullptr, 0x14U);
     hooks.wait_for_deadline_42c4e0();
     hooks.delay_42c646(0x1EU);
   } else {
@@ -254,10 +254,10 @@ void __fastcall render_campaign_transition_44b5a8(
     (void)hooks.format_reward(
         reward_text.data(), kRewardFormat, reward);
     hooks.retain_frame_41e5db();
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 2U, 0xADU, reward_text.data(), 1U);
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x25U, reward_text.data(), 1U);
     hooks.configure_surface_47d239(4U, 0x43U, 0U);
@@ -266,7 +266,7 @@ void __fastcall render_campaign_transition_44b5a8(
         width, reward_text.data(), 1U, 0U, 0U);
     hooks.release_frame_41e5f6();
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 0x14U);
+        timing_deadline_object(), nullptr, 0x14U);
     hooks.wait_for_deadline_42c4e0();
     hooks.delay_42c646(0x1EU);
     hooks.render_item_card_44b046(
@@ -283,9 +283,9 @@ void __fastcall render_campaign_transition_44b5a8(
   hooks.refresh_map_453b13(camera, nullptr);
 }
 
-void __fastcall render_battle_begin_overlay_44bac2(void*, void*) noexcept {
+void __fastcall render_battle_begin_overlay(void*, void*) noexcept {
   auto& hooks = dependencies;
-  auto* const camera = window_layout_object_4b4250();
+  auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
       as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
@@ -313,13 +313,13 @@ void __fastcall render_battle_begin_overlay_44bac2(void*, void*) noexcept {
   const auto width = border_width >= 0x2D0U ? 0x40 : 0x30;
   ItemCardRectangle rectangle;
   (void)hooks.get_client_rectangle(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+      reinterpret_cast<void*>(game_window_handle()), &rectangle);
 
   hooks.retain_frame_41e5db();
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 2U, 0x18U, kBattleBegin, 1U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x15U, kBattleBegin, 1U);
   hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -328,7 +328,7 @@ void __fastcall render_battle_begin_overlay_44bac2(void*, void*) noexcept {
       width, kBattleBegin, 1U, 0U, 0U);
   hooks.release_frame_41e5f6();
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+      timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline_42c4e0();
 
   hooks.restore_camera_451dab(camera, nullptr);
@@ -340,10 +340,10 @@ void __fastcall render_battle_begin_overlay_44bac2(void*, void*) noexcept {
   hooks.refresh_map_453b13(camera, nullptr);
 }
 
-void __fastcall render_victory_condition_overlay_44bd27(
+void __fastcall render_victory_condition_overlay(
     void* receiver, void*, const char* condition) noexcept {
   auto& hooks = dependencies;
-  auto* const camera = window_layout_object_4b4250();
+  auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
       as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
@@ -366,16 +366,16 @@ void __fastcall render_victory_condition_overlay_44bd27(
 
   ItemCardRectangle rectangle;
   (void)hooks.get_client_rectangle(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+      reinterpret_cast<void*>(game_window_handle()), &rectangle);
   rectangle.top = wrapping_add(rectangle.top, 0x48U);
   rectangle.bottom = wrapping_add(
       rectangle.top, static_cast<std::uint32_t>(width));
 
   hooks.retain_frame_41e5db();
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 2U, 0x2AU, kVictoryConditionTitle, 0U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x28U, kVictoryConditionTitle, 0U);
   hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -384,7 +384,7 @@ void __fastcall render_victory_condition_overlay_44bd27(
       width, kVictoryConditionTitle, 0U, 0U, 0U);
   hooks.release_frame_41e5f6();
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+      timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline_42c4e0();
 
   while (*condition != '\0') {
@@ -410,10 +410,10 @@ void __fastcall render_victory_condition_overlay_44bd27(
     rectangle.bottom = wrapping_add(
         rectangle.bottom, static_cast<std::uint32_t>(width) + 0x10U);
     hooks.retain_frame_41e5db();
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 2U, 0x18U, line.data(), 0U);
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x15U, line.data(), 0U);
     hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -422,7 +422,7 @@ void __fastcall render_victory_condition_overlay_44bd27(
         width, line.data(), 0U, 0U, 0U);
     hooks.release_frame_41e5f6();
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 0x14U);
+        timing_deadline_object(), nullptr, 0x14U);
     hooks.wait_for_deadline_42c4e0();
   }
 
@@ -435,10 +435,10 @@ void __fastcall render_victory_condition_overlay_44bd27(
       turn_limit.data(), kTurnLimitFormat,
       static_cast<std::uint8_t*>(receiver)[3]);
   hooks.retain_frame_41e5db();
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 2U, 0x1FU, turn_limit.data(), 0U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x18U, turn_limit.data(), 0U);
   hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -447,7 +447,7 @@ void __fastcall render_victory_condition_overlay_44bd27(
       width, turn_limit.data(), 0U, 0U, 0U);
   hooks.release_frame_41e5f6();
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+      timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline_42c4e0();
   hooks.delay_42c646(0x14);
 

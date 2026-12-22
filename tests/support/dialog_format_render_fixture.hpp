@@ -104,23 +104,23 @@ inline void call_formatter(const Vector& vector, const char* format) {
   switch (vector.kind) {
     case 0U:
     case 6U:
-      format_dialog_fragment_46dcbb(context().receiver, format);
+      format_dialog_fragment(context().receiver, format);
       break;
     case 1U:
-      format_dialog_fragment_46dcbb(
+      format_dialog_fragment(
           context().receiver, format,
           static_cast<std::int32_t>(vector.arguments[0]));
       break;
     case 2U:
     case 3U:
-      format_dialog_fragment_46dcbb(
+      format_dialog_fragment(
           context().receiver, format, vector.arguments[0]);
       break;
     case 4U:
-      format_dialog_fragment_46dcbb(context().receiver, format, "sample");
+      format_dialog_fragment(context().receiver, format, "sample");
       break;
     case 5U:
-      format_dialog_fragment_46dcbb(
+      format_dialog_fragment(
           context().receiver, format,
           static_cast<std::int32_t>(vector.arguments[0]),
           vector.arguments[1], "X");

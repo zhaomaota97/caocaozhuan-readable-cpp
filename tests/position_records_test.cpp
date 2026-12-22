@@ -48,7 +48,7 @@ void reset_scripts() {
   status_record_dependencies().render_status_map_428b05 =
       &render_status_map;
   status_record_dependencies().random_modulo_47fb13 = &scripted_random;
-  status_record_dependencies().validate_map_footprint_42830a =
+  status_record_dependencies().validate_map_footprint =
       &scripted_validation;
 }
 
@@ -68,7 +68,7 @@ void expect_candidate(std::uint16_t mode, std::uint16_t x,
                       std::uint16_t y) {
   std::uint16_t actual_x = 0xffffU;
   std::uint16_t actual_y = 0xffffU;
-  choose_free_record_position_428dab(&actual_x, &actual_y, mode);
+  choose_free_record_position(&actual_x, &actual_y, mode);
   check(actual_x == x && actual_y == y);
   check(validation_arguments_match);
 }

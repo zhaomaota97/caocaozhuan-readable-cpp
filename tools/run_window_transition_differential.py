@@ -216,7 +216,7 @@ const createCompatibleDc = new NativeCallback(deviceContext => {
 }, 'pointer', ['pointer'], 'stdcall');
 const objectField472840 = new NativeCallback(object => {
   trace += 'field472840=' + hex32(methodOffset(object)) + ';';
-  return currentVector.object_field_472840 >>> 0;
+  return currentVector.object_field >>> 0;
 }, 'uint', ['pointer'], 'thiscall');
 const selectObject = new NativeCallback((deviceContext, object) => {
   trace += 'select=' + hex32(deviceContext.toUInt32()) + ':' +
@@ -690,7 +690,7 @@ FIELDS = ('operation', 'window_valid', 'visible_valid', 'window_handle',
           'surface_height', 'surface_width', 'renderer_index',
           'image_list_height', 'image_list_width', 'image_mode',
           'window_message', 'window_message_parameter', 'paint_dc',
-          'object_field_472840', 'compatible_dc', 'dispatch_result',
+          'object_field', 'compatible_dc', 'dispatch_result',
           'toolbar_parent', 'toolbar_style', 'toolbar_id',
           'toolbar_bitmap_count', 'toolbar_bitmap_instance',
           'toolbar_bitmap_id', 'toolbar_buttons', 'toolbar_button_count',

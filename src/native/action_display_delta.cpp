@@ -18,7 +18,7 @@ const void* __fastcall default_select_action_record(
     const void* object, void*) noexcept {
   std::uint32_t index = 0U;
   std::memcpy(&index, object, sizeof(index));
-  return differential_action_record_4a1b68(index);
+  return differential_action_record(index);
 }
 
 std::uint8_t __fastcall default_item_condition(
@@ -33,12 +33,12 @@ std::uint8_t __fastcall default_item_value(
 
 std::uint32_t __fastcall default_limit_500(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
 std::uint32_t __fastcall default_limit_250(
     const void* record, void*) noexcept {
-  return action_score_limit_250_40724a(record, nullptr);
+  return action_score_limit_250(record, nullptr);
 }
 
 constexpr ActionDisplayDeltaDependencies kDefaultDependencies = {

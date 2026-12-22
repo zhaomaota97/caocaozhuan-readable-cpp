@@ -40,20 +40,20 @@ using ActionPanelUpdateModeEntry = std::uint8_t(__cdecl*)(
     std::uint32_t selected_index) noexcept;
 
 struct ActionPanelUpdateDependencies {
-  ActionPanelUpdateConfigureEntry configure_map_45503f;
+  ActionPanelUpdateConfigureEntry configure_map;
   ActionPanelUpdateCursorEntry update_cursor_4544d3;
   ActionPanelUpdateMaskEntry mask_425af0;
   ActionPanelUpdateReceiverEntry reset_panel_44049e;
   ActionPanelUpdateStoreEntry store_4350f0;
   ActionPanelUpdateVariantEntry variant_43f8be;
-  ActionPanelUpdateDisplayEntry display_action_4539dc;
+  ActionPanelUpdateDisplayEntry display_action;
   ActionPanelUpdateMapEntry refresh_state_453e32;
-  ActionPanelUpdateAlignEntry align_map_454f10;
+  ActionPanelUpdateAlignEntry align_map;
   ActionPanelUpdateUnitEntry select_unit_453a40;
   ActionPanelUpdateRenderEntry render_4404bd;
   ActionPanelUpdateIncrementEntry increment_406730;
   ActionPanelUpdateMapEntry refresh_region_453b13;
-  ActionPanelUpdateCursorCodeEntry cursor_code_42c56b;
+  ActionPanelUpdateCursorCodeEntry cursor_code;
   ActionPanelUpdateDelayEntry delay_42c646;
   ActionPanelUpdateMapEntry close_45461c;
   ActionPanelUpdateItemEntry item_value_418c90;

@@ -19,18 +19,18 @@ void* fixed_object(std::uintptr_t address) noexcept {
 }
 
 void __cdecl default_pause_mci() noexcept {
-  pause_current_mci_audio_41f8ba();
+  pause_current_mci_audio();
 }
 
 void __fastcall default_pause_cd(void* holder, void* unused_edx) noexcept {
   (void)unused_edx;
-  (void)cd_audio_pause_4744fb(holder);
+  (void)cd_audio_pause(holder);
 }
 
 void __fastcall default_stop_direct_sound(
     void* state, void* unused_edx) noexcept {
   (void)unused_edx;
-  stop_active_direct_sound_47471e(
+  stop_active_direct_sound(
       static_cast<DirectSoundState*>(state));
 }
 
@@ -92,11 +92,11 @@ std::int32_t __fastcall default_resume_direct_sound(
 std::uint32_t __fastcall default_resume_cd(
     void* holder, void* unused_edx) noexcept {
   (void)unused_edx;
-  return cd_audio_resume_474516(holder);
+  return cd_audio_resume(holder);
 }
 
 std::uint32_t __cdecl default_resume_mci() noexcept {
-  return resume_current_mci_audio_41f8c9();
+  return resume_current_mci_audio();
 }
 
 const SuspendResumeDependencies kDefaultDependencies = {
@@ -128,7 +128,7 @@ void reset_suspend_resume_dependencies() noexcept {
   current_dependencies = kDefaultDependencies;
 }
 
-void __cdecl suspend_audio_and_preserve_layout_47bd26() noexcept {
+void __cdecl suspend_audio_and_preserve_layout() noexcept {
   auto& hooks = current_dependencies;
   hooks.pause_mci();
   hooks.pause_cd(fixed_object(kCdAudioHolder), nullptr);
@@ -142,7 +142,7 @@ void __cdecl suspend_audio_and_preserve_layout_47bd26() noexcept {
   hooks.set_field_18(fixed_object(kLayoutObject), nullptr, field_18);
 }
 
-void __cdecl resume_audio_and_preserve_layout_47bd9d() noexcept {
+void __cdecl resume_audio_and_preserve_layout() noexcept {
   auto& hooks = current_dependencies;
 
   const auto field_1c = hooks.get_field_1c(

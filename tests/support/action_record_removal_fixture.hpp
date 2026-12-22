@@ -168,10 +168,10 @@ inline std::string run(const Vector& vector) {
       &resolve, &validate, &commit};
   std::uint32_t result = 0U;
   if (vector.function == 0x00468834U) {
-    caocao::native::submit_action_record_468834(
+    caocao::native::submit_action_record(
         receiver, nullptr, static_cast<std::int32_t>(vector.action));
   } else {
-    result = caocao::native::remove_action_record_468cdc(
+    result = caocao::native::remove_action_record(
         receiver, nullptr, vector.action);
   }
   caocao::native::reset_action_record_removal_dependencies();

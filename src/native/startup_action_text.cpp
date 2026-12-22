@@ -26,13 +26,13 @@ std::uint32_t __fastcall default_select_value(
 std::uint8_t* default_copy_text(
     const void* unused_object, std::uint8_t* output,
     const std::uint8_t* source) noexcept {
-  return copy_text_until_line_marker_4179a5(
+  return copy_text_until_line_marker(
       unused_object, output, source);
 }
 
 std::uint8_t __cdecl default_subtract_byte(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return byte_saturating_subtract_47fad0(first, second);
+  return byte_saturating_subtract(first, second);
 }
 
 void __fastcall default_store_configuration_byte(
@@ -43,7 +43,7 @@ void __fastcall default_store_configuration_byte(
 
 void __cdecl default_show_splash(
     std::uint32_t selector, const char* text) noexcept {
-  show_startup_splash_40b940(selector, text);
+  show_startup_splash(selector, text);
 }
 
 StartupActionDependencies dependencies = {

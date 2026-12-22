@@ -12,7 +12,7 @@ namespace {
 constexpr std::uintptr_t kCursorTracker = 0x00497FB0U;
 
 void __fastcall default_poll(void* tracker, void* unused_edx) noexcept {
-  poll_scrollbar_cursor_425bc2(tracker, unused_edx);
+  poll_scrollbar_cursor(tracker, unused_edx);
 }
 
 std::uint32_t __fastcall default_x(
@@ -44,7 +44,7 @@ void reset_cursor_field_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_cursor_fields_453ea8(
+void __fastcall refresh_cursor_fields(
     void* object, void* unused_edx) noexcept {
   auto& hooks = cursor_field_refresh_dependencies();
   auto* const tracker = reinterpret_cast<void*>(kCursorTracker);

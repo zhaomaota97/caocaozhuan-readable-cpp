@@ -131,12 +131,12 @@ inline std::vector<Vector> load_vectors(const char* path) {
 inline std::string run(const Vector& vector) {
   auto& current = context();
   current = {&vector, vector.lock_count, {}};
-  auto* const state = fixed_condition_state_4b3d08();
+  auto* const state = fixed_condition_state();
   state[0] = vector.state_byte;
   status_region_dialog_dependencies() = {
       &editor_mode, &set_status_ui, &title_text, &string_length,
       &show_dialog, &lock_count, &release_frame, &center_map};
-  show_status_region_dialog_449cec();
+  show_status_region_dialog();
   reset_status_region_dialog_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +
       " frames=" + hex32(current.remaining_frames);

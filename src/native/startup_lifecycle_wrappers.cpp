@@ -44,7 +44,7 @@ std::uint32_t __cdecl initialize_startup_scene_403179() noexcept {
 }
 
 std::uint32_t __cdecl
-initialize_startup_scene_and_register_exit_40316a() noexcept {
+initialize_startup_scene_and_register_exit() noexcept {
   (void)initialize_startup_scene_403179();
   return static_cast<std::uint32_t>(register_exit_callback_00403188());
 }
@@ -54,14 +54,14 @@ std::uint32_t __cdecl destroy_startup_scene_40319a() noexcept {
       fixed_receiver(kSceneObjectAddress), nullptr);
 }
 
-std::uint32_t __cdecl initialize_startup_registry_4031b8() noexcept {
+std::uint32_t __cdecl initialize_startup_registry() noexcept {
   return startup_lifecycle_wrapper_dependencies().initialize_registry(
       fixed_receiver(kRegistryObjectAddress), nullptr);
 }
 
 std::uint32_t __cdecl
-initialize_startup_registry_and_register_exit_4031a9() noexcept {
-  (void)initialize_startup_registry_4031b8();
+initialize_startup_registry_and_register_exit() noexcept {
+  (void)initialize_startup_registry();
   return static_cast<std::uint32_t>(register_exit_callback_004031C7());
 }
 

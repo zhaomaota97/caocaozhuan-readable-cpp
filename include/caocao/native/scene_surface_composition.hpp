@@ -52,7 +52,7 @@ void reset_scene_surface_composition_dependencies() noexcept;
 
 // Native function 0x004300C8. Blend one indexed source through a mask and an
 // optional second mask, using the native fixed palette and reverse lookup.
-void blend_layered_bitmaps_4300c8(
+void blend_layered_bitmaps(
     std::int32_t width, std::int32_t height,
     const std::uint8_t* mask, const std::uint8_t* blend_mask,
     const std::uint8_t* source, std::uint8_t* destination,
@@ -61,7 +61,7 @@ void blend_layered_bitmaps_4300c8(
 
 // Native function 0x00430369. Compose the two optional layers into the
 // destination buffer, configure surface state zero and draw the result.
-void draw_layered_bitmap_430369(
+void draw_layered_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask,
     const std::uint8_t* blend_mask, const std::uint8_t* source,
@@ -72,7 +72,7 @@ void draw_layered_bitmap_430369(
 // Native function 0x00402CB5. Center the requested camera rectangle, retain
 // the prior capture only when it moved, allocate the composite destination on
 // demand, and dispatch to the no-layer, shaded or two-layer native renderer.
-void __fastcall render_scene_surface_402cb5(
+void __fastcall render_scene_surface(
     void* object, void* unused_edx, std::int32_t center_x, std::int32_t center_y,
     std::uint32_t force_redraw) noexcept;
 

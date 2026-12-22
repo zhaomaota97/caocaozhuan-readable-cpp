@@ -103,7 +103,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_save_prompt_sequence_dependencies();
   save_prompt_sequence_dependencies() = dependencies();
-  prompt_and_save_state_44ed5b();
+  prompt_and_save_state();
   reset_save_prompt_sequence_dependencies();
   return "name=" + input.name + " events=" + current.events;
 }

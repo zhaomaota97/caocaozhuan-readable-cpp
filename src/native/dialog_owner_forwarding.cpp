@@ -71,7 +71,7 @@ void reset_dialog_owner_forwarding_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall handle_dialog_owner_message_46e3c8(
+std::uint32_t __fastcall handle_dialog_owner_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept {
   (void)unused_edx;

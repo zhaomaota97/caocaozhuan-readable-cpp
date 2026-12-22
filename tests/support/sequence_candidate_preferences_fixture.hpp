@@ -124,9 +124,9 @@ inline std::string run(const Vector& vector) {
   context().vector = &vector;
   std::array<std::uint8_t, 8> stream{};
   context().stream = stream.data();
-  caocao::native::sequence_preferred_candidates_4b09f0().fill(0U);
-  caocao::native::sequence_excluded_candidates_4b0a04().fill(0U);
-  caocao::native::sequence_candidate_limit_4b09ec() = 0U;
+  caocao::native::sequence_preferred_candidates().fill(0U);
+  caocao::native::sequence_excluded_candidates().fill(0U);
+  caocao::native::sequence_candidate_limit() = 0U;
   caocao::native::sequence_candidate_preference_dependencies() = {
       &read_command_word,
       &close_status_windows,
@@ -135,14 +135,14 @@ inline std::string run(const Vector& vector) {
   const auto result = caocao::native::load_sequence_candidate_preferences(
       stream.data());
   const auto preferred = values_hex(
-      caocao::native::sequence_preferred_candidates_4b09f0());
+      caocao::native::sequence_preferred_candidates());
   const auto excluded = values_hex(
-      caocao::native::sequence_excluded_candidates_4b0a04());
-  const auto limit = caocao::native::sequence_candidate_limit_4b09ec();
+      caocao::native::sequence_excluded_candidates());
+  const auto limit = caocao::native::sequence_candidate_limit();
   const auto trace = context().trace;
-  caocao::native::sequence_preferred_candidates_4b09f0().fill(0U);
-  caocao::native::sequence_excluded_candidates_4b0a04().fill(0U);
-  caocao::native::sequence_candidate_limit_4b09ec() = 0U;
+  caocao::native::sequence_preferred_candidates().fill(0U);
+  caocao::native::sequence_excluded_candidates().fill(0U);
+  caocao::native::sequence_candidate_limit() = 0U;
   caocao::native::reset_sequence_candidate_preference_dependencies();
   return "name=" + vector.name + " ret=" + hex32(result) + " trace=" +
       trace + " preferred=" + preferred + " excluded=" + excluded +

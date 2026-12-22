@@ -10,7 +10,7 @@ namespace {
 std::uint32_t __fastcall default_target_availability(
     const void* receiver, void* unused_edx,
     const std::uint8_t* coordinates) noexcept {
-  return target_action_is_available_4401a8(
+  return target_action_is_available(
       receiver, unused_edx, coordinates);
 }
 
@@ -36,7 +36,7 @@ void __fastcall place_unit_coordinate_if_available(
   const bool available =
       unit_coordinate_placement_dependencies().target_availability(
           receiver, nullptr, coordinates) != 0U;
-  if (available || coordinate_within_global_limits_435cd1(coordinates) != 0U) {
+  if (available || coordinate_within_global_limits(coordinates) != 0U) {
     auto* bytes = static_cast<std::uint8_t*>(receiver);
     bytes[9] = x;
     bytes[10] = y;

@@ -25,7 +25,7 @@ void reset_map_selection_clamp_dependencies() noexcept;
 // is applied. Other selectors use the record's +6 coordinate pair and walk the
 // normalized rectangle until the selected record is outside it or a vertical
 // camera boundary is reached.
-std::uint16_t* __cdecl clamp_map_selection_44fc4b(
+std::uint16_t* __cdecl clamp_map_selection(
     std::uint16_t* output, std::uint32_t packed_coordinate,
     std::uint32_t width, std::uint8_t height,
     std::uint8_t selected_record) noexcept;

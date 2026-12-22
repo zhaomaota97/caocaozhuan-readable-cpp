@@ -140,16 +140,16 @@ bool test_range_tile() {
   State state;
   install(state);
   state.occupant = 0xFFU;
-  if (!expect(action_write_range_tile_437a04(4, 0, 7, 0, 0) == 4,
+  if (!expect(action_write_range_tile(4, 0, 7, 0, 0) == 4,
               "x bounds")) return false;
   if (!expect(state.events.str().empty(), "no x side effects"))
     return false;
-  if (!expect(action_write_range_tile_437a04(1, 3, 7, 0, 0) == 3,
+  if (!expect(action_write_range_tile(1, 3, 7, 0, 0) == 3,
               "y bounds")) return false;
   if (!expect(state.events.str().empty(), "no y side effects"))
     return false;
 
-  (void)action_write_range_tile_437a04(2, 1, 0x21, 0, 0);
+  (void)action_write_range_tile(2, 1, 0x21, 0, 0);
   if (!expect(state.events.str() ==
                   "range:6:33/visibility:6:33/occupant:2:1/",
               "empty tile order")) return false;
@@ -158,7 +158,7 @@ bool test_range_tile() {
   state.occupant = 5;
   state.occupant_group = true;
   state.occupant_value = 9;
-  if (!expect(action_write_range_tile_437a04(2, 1, 3, 0, 0) == 1,
+  if (!expect(action_write_range_tile(2, 1, 3, 0, 0) == 1,
               "candidate return byte")) return false;
   if (!expect(state.events.str() ==
                   "range:6:3/visibility:6:3/occupant:2:1/value/append:5/",
@@ -166,26 +166,26 @@ bool test_range_tile() {
 
   state.events.str("");
   state.occupant_group = false;
-  (void)action_write_range_tile_437a04(2, 1, 3, 1, 0);
+  (void)action_write_range_tile(2, 1, 3, 1, 0);
   if (!expect(state.events.str() ==
                   "range:6:3/visibility:6:3/occupant:2:1/value/append:5/",
               "flag one accepts same group")) return false;
 
   state.events.str("");
   state.occupant_group = true;
-  (void)action_write_range_tile_437a04(2, 1, 3, 1, 0);
+  (void)action_write_range_tile(2, 1, 3, 1, 0);
   if (!expect(state.events.str() ==
                   "range:6:3/visibility:6:3/occupant:2:1/",
               "flag one rejects opposite group")) return false;
 
   state.events.str("");
   state.occupant_group = false;
-  (void)action_write_range_tile_437a04(2, 1, 3, 0x80U, 0);
+  (void)action_write_range_tile(2, 1, 3, 0x80U, 0);
   if (!expect(state.events.str() == "occupant:2:1/",
               "flag 0x80 suppresses maps")) return false;
 
   state.events.str("");
-  if (!expect(action_write_range_tile_437a04(2, 1, 3, 0, 1) == 6,
+  if (!expect(action_write_range_tile(2, 1, 3, 0, 1) == 6,
               "blocked callback return")) return false;
   if (!expect(state.events.str() ==
                   "range:6:3/visibility:6:3/blocked:6:1/",
@@ -200,7 +200,7 @@ bool test_direct_neighbors() {
   state.occupant = 0xFFU;
   install(state);
   const std::uint8_t origin[2] = {2, 2};
-  action_write_direct_neighbors_437bfa(origin, 0, 0, 6);
+  action_write_direct_neighbors(origin, 0, 0, 6);
   const std::string expected =
       "neighbor:0/range-call:2:1:6:0:0/"
       "neighbor:1/range-call:3:2:6:0:0/"
@@ -211,7 +211,7 @@ bool test_direct_neighbors() {
 
   state.events.str("");
   state.valid_neighbors = false;
-  action_write_direct_neighbors_437bfa(origin, 0, 0, 6);
+  action_write_direct_neighbors(origin, 0, 0, 6);
   return expect(state.events.str() ==
                     "neighbor:0/neighbor:1/neighbor:2/neighbor:3/",
                 "direct sentinel");
@@ -224,7 +224,7 @@ bool test_diagonal_neighbors() {
   state.occupant = 0xFFU;
   install(state);
   const std::uint8_t origin[2] = {2, 2};
-  action_write_diagonal_neighbors_437c7a(origin, 0, 0, 6);
+  action_write_diagonal_neighbors(origin, 0, 0, 6);
   const std::string expected =
       "range-call:3:1:6:0:0/"
       "range-call:3:3:6:0:0/"
@@ -238,7 +238,7 @@ bool test_entire_map() {
   state.width = 3;
   state.height = 2;
   install(state);
-  action_write_entire_map_437ce9(7, 0x101U, 0x100U);
+  action_write_entire_map(7, 0x101U, 0x100U);
   const std::string expected =
       "range-call:0:0:7:1:0/"
       "range-call:1:0:7:1:0/"
@@ -251,14 +251,14 @@ bool test_entire_map() {
 
   state.events.str("");
   state.width = 0;
-  action_write_entire_map_437ce9(7, 0, 0);
+  action_write_entire_map(7, 0, 0);
   if (!expect(state.events.str().empty(), "zero width"))
     return false;
 
   state.events.str("");
   state.width = 2;
   state.height = 0;
-  action_write_entire_map_437ce9(7, 0, 0);
+  action_write_entire_map(7, 0, 0);
   return expect(state.events.str().empty(), "zero height");
 }
 
@@ -275,19 +275,19 @@ int run_probe() {
   install(state);
   state.occupant = 0xFFU;
   print_probe_row("x_bounds",
-                  action_write_range_tile_437a04(4, 0, 7, 0, 0), state);
+                  action_write_range_tile(4, 0, 7, 0, 0), state);
 
   state = State{};
   install(state);
   state.occupant = 0xFFU;
   print_probe_row("y_bounds",
-                  action_write_range_tile_437a04(1, 3, 7, 0, 0), state);
+                  action_write_range_tile(1, 3, 7, 0, 0), state);
 
   state = State{};
   install(state);
   state.occupant = 0xFFU;
   print_probe_row("empty",
-                  action_write_range_tile_437a04(2, 1, 0x21, 0, 0), state);
+                  action_write_range_tile(2, 1, 0x21, 0, 0), state);
 
   state = State{};
   install(state);
@@ -295,14 +295,14 @@ int run_probe() {
   state.occupant_group = true;
   state.occupant_value = 9;
   print_probe_row("candidate",
-                  action_write_range_tile_437a04(2, 1, 3, 0, 0), state);
+                  action_write_range_tile(2, 1, 3, 0, 0), state);
 
   state = State{};
   install(state);
   state.occupant = 5;
   state.occupant_value = 9;
   print_probe_row("same",
-                  action_write_range_tile_437a04(2, 1, 3, 1, 0), state);
+                  action_write_range_tile(2, 1, 3, 1, 0), state);
 
   state = State{};
   install(state);
@@ -310,17 +310,17 @@ int run_probe() {
   state.occupant_group = true;
   state.occupant_value = 9;
   print_probe_row("reject",
-                  action_write_range_tile_437a04(2, 1, 3, 1, 0), state);
+                  action_write_range_tile(2, 1, 3, 1, 0), state);
 
   state = State{};
   install(state);
   state.occupant = 0xFFU;
   print_probe_row("hidden",
-                  action_write_range_tile_437a04(2, 1, 3, 0x80U, 0), state);
+                  action_write_range_tile(2, 1, 3, 0x80U, 0), state);
 
   state = State{};
   install(state);
-  (void)action_write_range_tile_437a04(2, 1, 3, 0, 1);
+  (void)action_write_range_tile(2, 1, 3, 0, 1);
   print_probe_row("blocked", 1, state);
 
   state = State{};
@@ -329,7 +329,7 @@ int run_probe() {
   state.occupant = 0xFFU;
   install(state);
   const std::uint8_t origin[2] = {2, 2};
-  action_write_direct_neighbors_437bfa(origin, 0, 0, 6);
+  action_write_direct_neighbors(origin, 0, 0, 6);
   print_probe_row("direct", 0, state);
 
   state = State{};
@@ -338,7 +338,7 @@ int run_probe() {
   state.occupant = 0xFFU;
   state.valid_neighbors = false;
   install(state);
-  action_write_direct_neighbors_437bfa(origin, 0, 0, 6);
+  action_write_direct_neighbors(origin, 0, 0, 6);
   print_probe_row("direct_invalid", 0, state);
 
   state = State{};
@@ -346,21 +346,21 @@ int run_probe() {
   state.height = 5;
   state.occupant = 0xFFU;
   install(state);
-  action_write_diagonal_neighbors_437c7a(origin, 0, 0, 6);
+  action_write_diagonal_neighbors(origin, 0, 0, 6);
   print_probe_row("diagonal", 0, state);
 
   state = State{};
   state.width = 3;
   state.height = 2;
   install(state);
-  action_write_entire_map_437ce9(7, 0x101U, 0x100U);
+  action_write_entire_map(7, 0x101U, 0x100U);
   print_probe_row("sweep", 0, state);
 
   state = State{};
   state.width = 0;
   state.height = 0;
   install(state);
-  action_write_entire_map_437ce9(7, 0x101U, 0x100U);
+  action_write_entire_map(7, 0x101U, 0x100U);
   print_probe_row("sweep_empty", 0, state);
   return 0;
 }

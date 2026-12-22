@@ -128,11 +128,11 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   action_dialog_selection_visual_dependencies() = dependencies();
   if (vector.operation == "state") {
-    update_action_dialog_selection_46be3b(
+    update_action_dialog_selection(
         object.data(), nullptr, vector.next_state);
     current.events += "state=" + hex32(object[0x28]) + ';';
   } else {
-    draw_action_dialog_selection_46bdac(
+    draw_action_dialog_selection(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x55550000U)),
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x66660000U)));

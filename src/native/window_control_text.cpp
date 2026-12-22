@@ -102,7 +102,7 @@ const WindowControlTextDependencies kDefaultDependencies{
     &system_get_client_rectangle,
     &system_get_window_text,
     &system_is_window_enabled,
-    &draw_window_control_text_471411,
+    &draw_window_control_text,
 };
 
 WindowControlTextDependencies dependencies = kDefaultDependencies;
@@ -118,7 +118,7 @@ void reset_window_control_text_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __cdecl draw_window_control_text_471411(
+std::int32_t __cdecl draw_window_control_text(
     void* device_context, const char* text, std::int32_t count,
     std::uint32_t format, std::uint32_t text_color,
     NativeControlRectangle* rectangle, void* parameters,
@@ -146,7 +146,7 @@ std::int32_t __cdecl draw_window_control_text_471411(
   return extent[0];
 }
 
-std::int32_t __cdecl draw_window_caption_text_4714e4(
+std::int32_t __cdecl draw_window_caption_text(
     void* device_context, void* window, std::uint32_t format,
     std::uint32_t text_color, NativeControlRectangle* rectangle,
     void* parameters, std::int32_t shadow) noexcept {

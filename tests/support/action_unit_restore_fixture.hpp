@@ -219,7 +219,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_action_restore_unit_dependencies();
   action_restore_unit_dependencies() = dependencies();
-  apply_restored_unit_action_45965d(
+  apply_restored_unit_action(
       current.text.data(), vector.action_index);
   reset_action_restore_unit_dependencies();
 

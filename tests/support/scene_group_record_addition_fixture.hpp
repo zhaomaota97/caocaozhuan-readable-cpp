@@ -210,11 +210,11 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
   const auto requested = split_fields(vector.parameter, ':')[0];
   std::uint32_t result = 0;
   if (vector.operation == 0x00401C88U) {
-    result = caocao::native::add_scene_group_records_401c88(
+    result = caocao::native::add_scene_group_records(
         buffer.data(), parse_hex(requested), buffer.data() + 0xe00,
         dependencies);
   } else {
-    result = caocao::native::add_single_scene_group_record_401e3c(
+    result = caocao::native::add_single_scene_group_record(
         buffer.data(), parse_hex(requested), dependencies);
   }
 

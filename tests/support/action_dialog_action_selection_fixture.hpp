@@ -154,7 +154,7 @@ inline Output run(const Vector& vector) {
   const auto before = state_digest(object.data(), object.size());
   using namespace caocao::native;
   action_dialog_action_selection_dependencies() = dependencies();
-  commit_action_dialog_action_selection_46a89e(
+  commit_action_dialog_action_selection(
       object.data(), nullptr, vector.selection);
   reset_action_dialog_action_selection_dependencies();
   const auto after = state_digest(object.data(), object.size());

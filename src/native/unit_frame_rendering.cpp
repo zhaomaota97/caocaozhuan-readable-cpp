@@ -32,14 +32,14 @@ std::uint32_t __fastcall default_container_entry(
     void* container, void* unused_edx, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   (void)unused_edx;
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 void __cdecl default_draw_bitmap(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, const void* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(
+  draw_surface_bitmap(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), width,
       static_cast<std::int32_t>(height),
       static_cast<const std::uint8_t*>(bitmap));
@@ -48,7 +48,7 @@ void __cdecl default_draw_bitmap(
 void __cdecl default_capture_bitmap(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, void* bitmap) noexcept {
-  capture_surface_bitmap_47e251(
+  capture_surface_bitmap(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), width,
       static_cast<std::int32_t>(height), static_cast<std::uint8_t*>(bitmap));
 }
@@ -73,7 +73,7 @@ void reset_unit_frame_rendering_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall draw_unit_frame_432e21(
+void __fastcall draw_unit_frame(
     void* object, void*, std::uint32_t index) noexcept {
   const auto low_index = index & 0xffU;
   const auto offset = dependencies.table_entry(low_index);
@@ -87,7 +87,7 @@ void __fastcall draw_unit_frame_432e21(
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(resolved)));
 }
 
-void __fastcall capture_unit_frame_432e7d(
+void __fastcall capture_unit_frame(
     void* object, void*, std::uint32_t index) noexcept {
   const auto low_index = index & 0xffU;
   const auto offset = dependencies.table_entry(low_index);

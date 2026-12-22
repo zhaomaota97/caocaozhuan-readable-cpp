@@ -42,7 +42,7 @@ constexpr std::uintptr_t kResourceContainer = 0x004AEB50U;
 const std::uint8_t* __cdecl default_lookup_record(
     std::uint32_t action_index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(record_table_entry_40be60(action_index)));
+      static_cast<std::uintptr_t>(record_table_entry(action_index)));
 }
 
 std::uint32_t __fastcall default_camera_width(
@@ -99,17 +99,17 @@ const std::uint32_t* __cdecl default_status_coordinates(
 
 std::uint32_t __cdecl default_status_class(
     const void* identifier) noexcept {
-  return classify_status_record_428a69(identifier);
+  return classify_status_record(identifier);
 }
 
 bool __cdecl default_global_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 bool __fastcall default_fixed_state_is_zero(
     const void*, void*) noexcept {
   std::uint32_t value = 0U;
-  const auto state = fixed_zero_state_496f38();
+  const auto state = fixed_zero_state();
   std::memcpy(&value, state.data(), sizeof(value));
   return value == 0U;
 }
@@ -124,33 +124,33 @@ std::uint16_t __cdecl default_action_flags(const void* object) noexcept {
 }
 
 void __cdecl default_retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 void __cdecl default_set_text_state(std::uint32_t value) noexcept {
   set_text_surface_state_40ed36(
-      fixed_text_layout_cursor_492f38().surface,
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __cdecl default_set_text_tail(std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __cdecl default_set_text_color(std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __cdecl default_move_text(std::uint32_t x, std::int32_t y) noexcept {
-  move_text_to(fixed_text_layout_cursor_492f38(), x,
+  move_text_to(fixed_text_layout_cursor(), x,
                static_cast<std::uint32_t>(y));
 }
 
@@ -158,7 +158,7 @@ void __fastcall default_draw_dialog(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height,
     std::uint32_t style) noexcept {
-  draw_dialog_window_4735bb(
+  draw_dialog_window(
       object, nullptr, x, y, width, height, style);
 }
 
@@ -166,33 +166,33 @@ void __fastcall default_draw_background(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height, std::uint32_t style,
     std::uint32_t mode) noexcept {
-  draw_dialog_window_background_473202(
+  draw_dialog_window_background(
       object, nullptr, x, y, width, height, style, mode);
 }
 
 void __fastcall default_draw_top_layer(void* object, void*) noexcept {
-  draw_dialog_window_top_layer_473623(object, nullptr);
+  draw_dialog_window_top_layer(object, nullptr);
 }
 
 void __cdecl default_fill_rectangle(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t mode,
     std::uint32_t color) noexcept {
-  fill_dialog_rectangle_41e6a3(
+  fill_dialog_rectangle(
       x, y, width, height, mode, color);
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
 const std::uint8_t* __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+      static_cast<std::uintptr_t>(container_extent_pointer(
           container, offset, first_index, count)));
 }
 
@@ -211,29 +211,29 @@ void __cdecl default_reverse_vertical(
 void __cdecl default_reverse_rows(
     std::uint16_t width, std::int32_t rows, std::uintptr_t source,
     std::uintptr_t destination) noexcept {
-  reverse_dialog_rows_41ee53(width, rows, source, destination);
+  reverse_dialog_rows(width, rows, source, destination);
 }
 
 void __cdecl default_blit(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* pixels) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, pixels);
+  draw_surface_bitmap(x, y, width, height, pixels);
 }
 
 void __cdecl default_capture(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* pixels) noexcept {
-  capture_surface_bitmap_47e251(x, y, width, height, pixels);
+  capture_surface_bitmap(x, y, width, height, pixels);
 }
 
 std::int32_t __fastcall default_record_width(
     const void* record, void*) noexcept {
-  return dialog_record_width_4075a7(record, nullptr);
+  return dialog_record_width(record, nullptr);
 }
 
 void __cdecl default_cached_name(
     std::int32_t x, std::int32_t y, std::uint32_t index) noexcept {
-  draw_cached_startup_image_41e8e1(x, y, index);
+  draw_cached_startup_image(x, y, index);
 }
 
 std::uint8_t* __fastcall default_nondigit_name(
@@ -251,19 +251,19 @@ void __cdecl default_draw_formatted(
 std::int32_t __cdecl default_render_text(
     std::uint32_t x, std::int32_t y, const std::uint8_t* text,
     std::int32_t interactive) noexcept {
-  return render_dialog_text_42c8b0(x, y, text, interactive);
+  return render_dialog_text(x, y, text, interactive);
 }
 
 void __fastcall default_pump_tracker(void* object, void*) noexcept {
-  show_tracker_cursor_426066(object);
+  show_tracker_cursor(object);
 }
 
 void __cdecl default_delay(std::int32_t amount) noexcept {
-  run_cursor_hold_iterations_42c646(amount);
+  run_cursor_hold_iterations(amount);
 }
 
 void __cdecl default_hover_wait() noexcept {
-  begin_hover_toggle_wait_42c733();
+  begin_hover_toggle_wait();
 }
 
 std::intptr_t __stdcall default_send_message(
@@ -289,7 +289,7 @@ constexpr DialogDisplayDependencies kDefaultDependencies = {
     &default_fixed_state_is_zero,
     &default_action_mode,
     &default_action_flags,
-    &drain_renderer_messages_before_delay_42c557,
+    &drain_renderer_messages_before_delay,
     &default_retain_frame,
     &default_release_frame,
     &default_set_text_state,
@@ -340,12 +340,12 @@ void run_text_mode(std::uint8_t mode) noexcept {
   if (mode == 0U) hooks.delay_42c646(15);
   else if (mode == 1U) hooks.delay_42c646(10);
   else if (mode == 2U) hooks.delay_42c646(20);
-  else hooks.hover_wait_42c733();
+  else hooks.hover_wait();
 }
 
 void send_dialog_paint_message() noexcept {
   (void)dependencies.send_message(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), 0x0202U,
+      reinterpret_cast<void*>(game_window_handle()), 0x0202U,
       0U, 0);
 }
 
@@ -357,7 +357,7 @@ void copy_or_transform_dialog_icon(
     const auto* source = hooks.lookup_container_47fa40(
         container, nullptr, 0x197C0U, 0U, 4U);
     hooks.copy_bytes_47fcfd(source, buffer, 0x100U);
-    hooks.reverse_vertical_41ed5c(buffer, 0x10U, 0x10U);
+    hooks.reverse_vertical(buffer, 0x10U, 0x10U);
   } else if (orientation == 1U) {
     const auto* source = hooks.lookup_container_47fa40(
         container, nullptr, 0x196C0U, 0U, 4U);
@@ -385,10 +385,10 @@ std::uint32_t display_dialog_text_42d5f1_normal(
   const auto* const action_record = action_dialog
       ? hooks.lookup_record_40be60(action_index) : nullptr;
 
-  if (state.previous_record_4b1b24 !=
+  if (state.previous_record !=
       reinterpret_cast<std::uintptr_t>(action_record)) {
     state.record_flip_48c81c = toggle_value(state.record_flip_48c81c);
-    state.previous_record_4b1b24 =
+    state.previous_record =
         reinterpret_cast<std::uintptr_t>(action_record);
   }
   if (action_index == 0U) state.record_flip_48c81c = 1U;
@@ -407,13 +407,13 @@ std::uint32_t display_dialog_text_42d5f1_normal(
   } else {
     window_x = state.record_flip_48c81c != 0U
         ? 0x10 : static_cast<std::int32_t>(width - 0x1C0U);
-    const auto* const metadata = hooks.status_coordinates_4289f8(action_record);
+    const auto* const metadata = hooks.status_coordinates(action_record);
     if (metadata != nullptr) {
       const auto* const height_metadata =
-          hooks.status_coordinates_4289f8(action_record);
+          hooks.status_coordinates(action_record);
       portrait_height = signed_value(height_metadata[1]);
       const auto* const x_metadata =
-          hooks.status_coordinates_4289f8(action_record);
+          hooks.status_coordinates(action_record);
       portrait_x = signed_value(x_metadata[0]);
     }
     if (signed_value((width - 0x28U) >> 1U) < portrait_height) {
@@ -427,10 +427,10 @@ std::uint32_t display_dialog_text_42d5f1_normal(
   }
 
   (void)((flags & 0xC0U) >> 6U);
-  hooks.drain_messages_42c557();
+  hooks.drain_messages();
   hooks.retain_frame_41e5db();
   hooks.set_text_state_40ed36(4U);
-  hooks.set_text_tail_40ecbc(0U);
+  hooks.set_text_tail(0U);
 
   if (!action_dialog) {
     hooks.draw_dialog_4735bb(
@@ -461,7 +461,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
         static_cast<std::uint32_t>(window_x),
         static_cast<std::uint32_t>(window_y), 0x1B0U, 0x60U, 0U);
     hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
-    hooks.cached_name_41e8e1(
+    hooks.cached_name(
         window_x + static_cast<std::int32_t>(
             (0U - state.record_flip_48c81c) & 0xFFFFFEA0U) +
             0x168,
@@ -479,7 +479,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
     hooks.draw_formatted_text_40faa0(
         reinterpret_cast<const void *>(kTextCursor),
         reinterpret_cast<const void *>(kDialogFormatNormal),
-        hooks.nondigit_name_407757(
+        hooks.nondigit_name(
             const_cast<std::uint8_t *>(action_record), nullptr));
     hooks.fill_rectangle_41e6a3(
         window_x + static_cast<std::int32_t>(
@@ -564,16 +564,16 @@ std::uint32_t display_dialog_text_42d5f1_normal(
       line_y += action_dialog ? 0x14 : 0x1E;
       ++line;
     }
-    hooks.pump_tracker_426066(
+    hooks.pump_tracker(
         reinterpret_cast<void*>(kCursorTracker), nullptr);
     send_dialog_paint_message();
     run_text_mode(mode);
     first_group = false;
   }
 
-  hooks.pump_tracker_426066(
+  hooks.pump_tracker(
       reinterpret_cast<void*>(kCursorTracker), nullptr);
-  hooks.draw_top_layer_473623(
+  hooks.draw_top_layer(
       reinterpret_cast<void*>(kDialogWindow), nullptr);
   if (restore_portrait) {
     hooks.blit_47e09b(
@@ -696,14 +696,14 @@ std::uint32_t display_map_dialog_42cb6d_impl(
   image_y += image_viewport_y;
 
   (void)((flags & 0x10U) != 0U);
-  hooks.drain_messages_42c557();
+  hooks.drain_messages();
   hooks.retain_frame_41e5db();
   hooks.set_text_state_40ed36(4U);
-  hooks.set_text_tail_40ecbc(0U);
-  if (state.previous_special_record_4b1b20 !=
+  hooks.set_text_tail(0U);
+  if (state.previous_special_record !=
       reinterpret_cast<std::uintptr_t>(action_record)) {
     state.special_flip_48c818 = toggle_value(state.special_flip_48c818);
-    state.previous_special_record_4b1b20 =
+    state.previous_special_record =
         reinterpret_cast<std::uintptr_t>(action_record);
   }
   if (action_index == 0U) state.special_flip_48c818 = 1U;
@@ -722,7 +722,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
     hooks.blit_47e09b(
         image_x, image_y, 0x10U, 0x10, arrow.data());
   }
-  hooks.cached_name_41e8e1(
+  hooks.cached_name(
       window_x + static_cast<std::int32_t>(
           (-static_cast<std::int32_t>(state.special_flip_48c818)) &
           0xFFFFFEA0) + 0x168,
@@ -738,7 +738,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
   hooks.draw_formatted_text_40faa0(
       reinterpret_cast<const void *>(kTextCursor),
       reinterpret_cast<const void *>(kDialogFormatMap),
-      hooks.nondigit_name_407757(
+      hooks.nondigit_name(
           const_cast<std::uint8_t *>(action_record), nullptr));
   hooks.fill_rectangle_41e6a3(
       window_x + static_cast<std::int32_t>(
@@ -808,16 +808,16 @@ std::uint32_t display_map_dialog_42cb6d_impl(
       line_y += 0x14;
       ++line;
     }
-    hooks.pump_tracker_426066(
+    hooks.pump_tracker(
         reinterpret_cast<void*>(kCursorTracker), nullptr);
     send_dialog_paint_message();
     run_text_mode(mode);
     first_group = false;
   }
 
-  hooks.pump_tracker_426066(
+  hooks.pump_tracker(
       reinterpret_cast<void*>(kCursorTracker), nullptr);
-  hooks.draw_top_layer_473623(
+  hooks.draw_top_layer(
       reinterpret_cast<void*>(kDialogWindow), nullptr);
   if (positioned) {
     hooks.blit_47e09b(
@@ -844,16 +844,16 @@ void reset_dialog_display_global_state() noexcept {
   global_state = {};
 }
 
-std::uint32_t __cdecl display_map_dialog_42cb6d(
+std::uint32_t __cdecl display_map_dialog(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
   return display_map_dialog_42cb6d_impl(text, action_index, flags);
 }
 
-std::uint32_t __cdecl display_dialog_text_42d5f1(
+std::uint32_t __cdecl display_dialog_text(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept {
-  if (dependencies.global_mode_is_three_40b922() &&
+  if (dependencies.global_mode_is_three() &&
       action_index < 0x200U) {
     return display_map_dialog_42cb6d_impl(text, action_index, flags);
   }

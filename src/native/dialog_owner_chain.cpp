@@ -34,7 +34,7 @@ void* __stdcall system_get_parent(void* window) noexcept {
 std::uint32_t __fastcall system_lookup_tracker(
     void* map, void*, std::int32_t window,
     std::uint32_t* value) noexcept {
-  return lookup_linked_list_value_462650(
+  return lookup_linked_list_value(
       pointer(load_u32(map, 0)), static_cast<std::uint32_t>(window), value);
 }
 
@@ -68,18 +68,18 @@ void reset_dialog_owner_chain_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl resolve_tracked_dialog_462904(
+std::uint32_t __cdecl resolve_tracked_dialog(
     std::int32_t window) noexcept {
   std::uint32_t value = 0;
   auto& hooks = dialog_owner_chain_dependencies();
-  const auto map = pointer(native_window_tracker_map_4b68cc());
+  const auto map = pointer(native_window_tracker_map());
   const auto found = hooks.lookup_tracker(
       map, nullptr, window, &value);
   return found == 0U ? 0U : value;
 }
 
 void* __cdecl find_dialog_owner_46e7e6(std::int32_t window) noexcept {
-  auto owner = pointer(resolve_tracked_dialog_462904(window));
+  auto owner = pointer(resolve_tracked_dialog(window));
   if (owner == nullptr) return nullptr;
 
   const auto vtable = pointer(load_u32(owner, 0));
@@ -90,7 +90,7 @@ void* __cdecl find_dialog_owner_46e7e6(std::int32_t window) noexcept {
   return owner;
 }
 
-std::uint32_t __cdecl is_not_dialog_owner_47774e(void* window) noexcept {
+std::uint32_t __cdecl is_not_dialog_owner(void* window) noexcept {
   auto& hooks = dependencies;
   void* current = window;
   auto style = hooks.get_window_long(current, kWindowStyleIndex);

@@ -25,6 +25,6 @@ void reset_status_ui_toggle_dependencies() noexcept;
 // window border, command menu and fixed +0x04 state, or clear all three when
 // the caller's enable flag is zero. The nonzero path performs three fresh
 // reads in native order.
-void __cdecl toggle_status_ui_449de6(std::uint32_t enabled) noexcept;
+void __cdecl toggle_status_ui(std::uint32_t enabled) noexcept;
 
 }  // namespace caocao::native

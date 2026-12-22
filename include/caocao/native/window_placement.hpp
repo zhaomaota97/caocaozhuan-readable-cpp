@@ -92,7 +92,7 @@ void prepare_floating_window(FloatingWindowPreparationHost& host,
 
 // Mirrors MFC CPane::SetBorders at native 0x0044A842. The destination write
 // order is left, right, top, bottom at offsets 0x50C, 0x514, 0x510 and 0x518.
-void set_pane_borders_44a842(void* object,
+void set_pane_borders(void* object,
                              const std::int32_t* rectangle) noexcept;
 
 }  // namespace caocao::native

@@ -158,16 +158,16 @@ inline std::string run(const Vector& vector) {
   };
 
   if (vector.operation == 0x41e222U) {
-    fade_palette_to_black_41e222();
+    fade_palette_to_black();
   } else if (vector.operation == 0x41e231U) {
-    fade_loaded_palette_41e231(
+    fade_loaded_palette(
         static_cast<std::int32_t>(vector.argument));
   } else if (vector.operation == 0x41e405U) {
-    restore_loaded_palette_41e405();
+    restore_loaded_palette();
   } else if (vector.operation == 0x41e5c2U) {
-    release_and_fade_loaded_palette_41e5c2();
+    release_and_fade_loaded_palette();
   } else if (vector.operation == 0x413ee2U) {
-    (void)release_and_fade_and_return_one_413ee2();
+    (void)release_and_fade_and_return_one();
   } else {
     throw std::runtime_error("unknown palette transition operation");
   }

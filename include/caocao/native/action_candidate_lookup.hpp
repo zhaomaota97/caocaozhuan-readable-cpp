@@ -39,7 +39,7 @@ void reset_candidate_lookup_dependencies() noexcept;
 // chains and finally the full map for the nearest empty tile whose action code
 // has a defined byte in the selected class row. Equal-distance ties retain the
 // first candidate in the native row-major order.
-std::uint16_t* __cdecl nearest_action_candidate_43f040(
+std::uint16_t* __cdecl nearest_action_candidate(
     std::uint16_t* output, std::uint32_t target,
     std::uint32_t action_class) noexcept;
 

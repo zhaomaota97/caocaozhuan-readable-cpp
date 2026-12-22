@@ -191,7 +191,7 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 0x26> block{};
   block.fill(0xA5U);
   if (vector.operation == 0x004775C6U) {
-    render_window_hover_4775c6(
+    render_window_hover(
         nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(kDeviceContext)),
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(kWindow)),
@@ -199,7 +199,7 @@ inline std::string run(const Vector& vector) {
   } else {
     records[0x30U] = static_cast<std::uint8_t>(vector.record0);
     records[0x33U] = static_cast<std::uint8_t>(vector.record1);
-    render_hover_record_477697(
+    render_hover_record(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(kDeviceContext)),
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(kWindow)),
         records.data());

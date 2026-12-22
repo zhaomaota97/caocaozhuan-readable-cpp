@@ -196,10 +196,10 @@ inline std::string run(Vector vector) {
   auto* const window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.window));
   if (vector.operation == 0x4705d4U) {
-    caocao::native::draw_receiver_border_4705d4(
+    caocao::native::draw_receiver_border(
         receiver.data(), nullptr, dc, window);
   } else if (vector.operation == 0x4705faU) {
-    caocao::native::draw_parent_relative_border_4705fa(
+    caocao::native::draw_parent_relative_border(
         receiver.data(), nullptr, dc, window);
   } else {
     throw std::runtime_error("unknown paint-method operation");

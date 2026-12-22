@@ -44,7 +44,7 @@ struct Fixture {
       source[16] = 0x02;
     }
 
-    caocao::native::read_sequence_words_40fba9(
+    caocao::native::read_sequence_words(
         object.data(), nullptr, word_count);
   }
 

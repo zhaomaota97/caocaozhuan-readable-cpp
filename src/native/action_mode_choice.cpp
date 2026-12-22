@@ -11,13 +11,13 @@ namespace {
 std::uint32_t* __fastcall default_reset(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return reinterpret_cast<std::uint32_t*>(copy_selected_record_nondigits_4430e0(
+  return reinterpret_cast<std::uint32_t*>(copy_selected_record_nondigits(
       static_cast<const std::uint32_t*>(object)));
 }
 
 std::uint32_t __cdecl default_title(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
-  return execute_title_menu_action_42f699(mode, arguments);
+  return execute_title_menu_action(mode, arguments);
 }
 
 constexpr ActionModeChoiceDependencies kDefaultDependencies = {
@@ -37,7 +37,7 @@ void reset_action_mode_choice_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall choose_action_mode_43fbd0(
+void __fastcall choose_action_mode(
     void* object, void* unused_edx, std::uint32_t mode) noexcept {
   (void)unused_edx;
   const auto mode_byte = static_cast<std::uint8_t>(mode);

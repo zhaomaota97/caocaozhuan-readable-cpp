@@ -122,7 +122,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_record_insert_dependencies() = dependencies();
-  const auto result = insert_action_dialog_record_46ba91(
+  const auto result = insert_action_dialog_record(
       object.data(), nullptr, vector.source.data());
   reset_action_dialog_record_insert_dependencies();
   state.events += "return=" + hex32(result) + ';';

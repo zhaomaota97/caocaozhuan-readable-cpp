@@ -25,7 +25,7 @@ std::array<char, 0x1000> game_path_buffer{};
 constexpr char kPathSeparator[] = {static_cast<char>(0x5C), 0};
 
 char* system_join_path(const char* prefix, const char* filename) noexcept {
-  return build_game_path_418e90(prefix, filename);
+  return build_game_path(prefix, filename);
 }
 
 std::uint32_t __stdcall system_get_current_directory(
@@ -65,8 +65,8 @@ CurrentDirectoryPathDependencies current_directory_dependencies = {
 };
 
 FileOpenDependencies open_dependencies = {
-    &build_current_directory_path_418ed4,
-    &build_relative_path_418f06,
+    &build_current_directory_path,
+    &build_relative_path,
     &system_create_file,
 };
 
@@ -112,7 +112,7 @@ char* __cdecl append_zero_string_4811a0(
     char* destination, const char* source) noexcept {
   char* const result = destination;
   while (*destination != '\0') ++destination;
-  (void)copy_c_string_481190(
+  (void)copy_c_string(
       reinterpret_cast<std::uint8_t*>(destination),
       reinterpret_cast<const std::uint8_t*>(source));
   return result;
@@ -122,11 +122,11 @@ char* game_path_buffer_496e28() noexcept {
   return game_path_buffer.data();
 }
 
-char* __cdecl build_game_path_418e90(
+char* __cdecl build_game_path(
     const char* prefix, const char* filename) noexcept {
   char* const path = game_path_buffer_496e28();
   if (prefix != nullptr) {
-    (void)copy_c_string_481190(
+    (void)copy_c_string(
         reinterpret_cast<std::uint8_t*>(path),
         reinterpret_cast<const std::uint8_t*>(prefix));
     (void)append_zero_string_4811a0(path, kPathSeparator);
@@ -147,7 +147,7 @@ void reset_current_directory_path_dependencies() noexcept {
   };
 }
 
-char* __cdecl build_current_directory_path_418ed4(
+char* __cdecl build_current_directory_path(
     const char* filename) noexcept {
   char directory[kCurrentDirectoryCapacity] = {};
   auto& current = current_directory_path_dependencies();
@@ -155,7 +155,7 @@ char* __cdecl build_current_directory_path_418ed4(
   return current.join_path(directory, filename);
 }
 
-char* __cdecl build_relative_path_418f06(const char* filename) noexcept {
+char* __cdecl build_relative_path(const char* filename) noexcept {
   return current_directory_path_dependencies().join_path(".", filename);
 }
 
@@ -166,8 +166,8 @@ FileOpenDependencies& file_open_dependencies() noexcept {
 void reset_file_open_dependencies() noexcept {
   reset_current_directory_path_dependencies();
   open_dependencies = {
-      &build_current_directory_path_418ed4,
-      &build_relative_path_418f06,
+      &build_current_directory_path,
+      &build_relative_path,
       &system_create_file,
   };
 }
@@ -189,7 +189,7 @@ void reset_file_path_state() noexcept {
   reset_file_find_dependencies();
 }
 
-std::uint32_t __cdecl query_file_size_419330(const char* path) noexcept {
+std::uint32_t __cdecl query_file_size(const char* path) noexcept {
   NativeFindData data{};
   auto& dependencies = file_find_dependencies();
   const auto handle = dependencies.find_first_file(path, &data);
@@ -202,7 +202,7 @@ std::uint32_t __cdecl query_file_size_419330(const char* path) noexcept {
   return result;
 }
 
-std::uint32_t __thiscall NativeFileHandle::open_file_with_retry_418f5c(
+std::uint32_t __thiscall NativeFileHandle::open_file_with_retry(
     const char* filename, std::uint16_t mode) noexcept {
   if (handle != nullptr) return 1U;
 
@@ -223,7 +223,7 @@ std::uint32_t __thiscall NativeFileHandle::open_file_with_retry_418f5c(
   return 1U;
 }
 
-std::uint32_t __thiscall NativeFileHandle::open_or_create_file_4190bb(
+std::uint32_t __thiscall NativeFileHandle::open_or_create_file(
     const char* filename) noexcept {
   if (handle != nullptr) return 1U;
   auto& dependencies = file_open_dependencies();

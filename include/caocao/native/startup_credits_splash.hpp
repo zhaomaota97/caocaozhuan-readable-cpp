@@ -30,7 +30,7 @@ struct StartupCreditsSplashDependencies {
   StartupCreditsNoArgEntry retain_frame_41e5db;
   StartupCreditsContainerEntry container_47fa40;
   StartupCreditsDrawBitmapEntry draw_bitmap_47e09b;
-  StartupCreditsOffsetTextEntry render_offset_text_41ecf8;
+  StartupCreditsOffsetTextEntry render_offset_text;
   StartupCreditsConfigureSurfaceEntry configure_surface_47d239;
   StartupCreditsDrawTextEntry draw_text_41e9b4;
   StartupCreditsNoArgEntry release_frame_41e5f6;
@@ -45,10 +45,10 @@ void reset_startup_credits_splash_dependencies() noexcept;
 
 // Native function 0x00432385. Draw the fixed logo title, fade back in and
 // render the centered production-group title through three shadow offsets.
-void __cdecl render_startup_title_432385() noexcept;
+void __cdecl render_startup_title() noexcept;
 
 // Native function 0x00432546. Draw the simplified-Chinese edition label, wait
 // twenty ticks, then draw the two centered company-name lines and wait eighty.
-void __cdecl render_startup_credits_432546() noexcept;
+void __cdecl render_startup_credits() noexcept;
 
 }  // namespace caocao::native

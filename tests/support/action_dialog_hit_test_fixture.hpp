@@ -212,7 +212,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_hit_test_dependencies() = dependencies();
-  const auto result = hit_test_action_dialog_controls_469b7e(
+  const auto result = hit_test_action_dialog_controls(
       object.data(), nullptr);
   reset_action_dialog_hit_test_dependencies();
   return {state.events, result};

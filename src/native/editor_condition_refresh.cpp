@@ -13,7 +13,7 @@ constexpr std::uintptr_t kStateReceiver = 0x004B3D08U;
 constexpr std::uintptr_t kMapReceiver = 0x004B4250U;
 
 std::uint32_t __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 void __fastcall default_store_state(
@@ -22,7 +22,7 @@ void __fastcall default_store_state(
 }
 
 void __fastcall default_refresh_map(void* object, void*) noexcept {
-  refresh_map_state_453e32(object, nullptr);
+  refresh_map_state(object, nullptr);
 }
 
 constexpr EditorConditionRefreshDependencies kDefaultDependencies = {
@@ -44,7 +44,7 @@ void reset_editor_condition_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl refresh_editor_condition_449cae() noexcept {
+void __cdecl refresh_editor_condition() noexcept {
   auto& hooks = editor_condition_refresh_dependencies();
   if (hooks.mode_is_three() == 0U) return;
   hooks.store_state(reinterpret_cast<void*>(kStateReceiver), nullptr, 6U);

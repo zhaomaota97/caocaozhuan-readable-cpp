@@ -78,7 +78,7 @@ struct ItemCardOverlayDependencies {
   ItemCardMethodEntry refresh_map_453b13;
   ItemCardNoArgEntry retain_frame_41e5db;
   ItemCardOffsetTextEntry offset_text_41ecf8;
-  ItemCardConfigureEntry configure_secondary_surface_47d239;
+  ItemCardConfigureEntry configure_secondary_surface;
   ItemCardDrawTextEntry draw_text_41e9b4;
   ItemCardNoArgEntry release_frame_41e5f6;
   ItemCardValueEntry set_deadline_403340;
@@ -90,11 +90,11 @@ struct ItemCardOverlayDependencies {
   ItemCardOpenResourceEntry open_resource_41fb35;
   ItemCardDecodeResourceEntry decode_resource_41fc89;
   ItemCardCloseResourceEntry close_resource_4192c5;
-  ItemCardMaskedBitmapEntry draw_offset_bitmap_451913;
+  ItemCardMaskedBitmapEntry draw_offset_bitmap;
   ItemCardTextSetterEntry set_text_state_40ed36;
-  ItemCardTextSetterEntry set_text_shadow_40ed0a;
+  ItemCardTextSetterEntry set_text_shadow;
   ItemCardTextSetterEntry set_text_color_40ec84;
-  ItemCardTextSetterEntry set_text_tail_40ecbc;
+  ItemCardTextSetterEntry set_text_tail;
   ItemCardMoveTextEntry move_text_40ebd7;
   ItemCardPointerEntry pointer_self_45f710;
   ItemCardFormattedTextEntry draw_formatted_text_40faa0;
@@ -129,7 +129,7 @@ void reset_item_card_offset_bitmap_dependencies() noexcept;
 // Native function 0x00451913. Select the native 0x38 or 0x28 top inset from
 // camera mode zero/nonzero, clip to the camera extent, draw the state-flagged
 // bitmap, then restore primary-surface state zero.
-void __cdecl draw_map_offset_bitmap_451913(
+void __cdecl draw_map_offset_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept;
@@ -138,7 +138,7 @@ void __cdecl draw_map_offset_bitmap_451913(
 // three native item cards whose slots are selected by three bytes and where
 // 0xFF means absent. The rectangle is mutated with the original signed
 // wrapping arithmetic and restored dependencies are released in native order.
-void __fastcall render_item_card_overlay_44b046(
+void __fastcall render_item_card_overlay(
     void* unused_ecx, void*, ItemCardRectangle* rectangle,
     std::int32_t width, const std::uint8_t* slot_ids) noexcept;
 

@@ -44,6 +44,11 @@ def load_translations(errors):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true')
+    parser.add_argument(
+        '--list-addresses',
+        action='store_true',
+        help='include the native address inventory after the readable summary',
+    )
     args = parser.parse_args()
 
     errors = []
@@ -91,8 +96,9 @@ def main():
         print('%s: total=%d translated=%d untranslated=%d excluded=%d' %
               (module, sum(counts.values()), translated,
                counts['untranslated'], counts['resource-or-crt']))
-    for address, row in sorted(translations.items()):
-        print(address, row['state'], row['source'])
+    if args.list_addresses:
+        for address, row in sorted(translations.items()):
+            print(address, row['state'], row['source'])
 
     if errors:
         for error in errors:

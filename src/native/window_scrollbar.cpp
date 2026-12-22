@@ -33,11 +33,11 @@ void __fastcall default_poll_cursor(void* tracker, void*) noexcept {
   auto& current = window_scrollbar_dependencies();
   current.pump_message();
   (void)current.cursor_position(
-      tracker, reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      tracker, reinterpret_cast<void*>(game_window_handle()));
 }
 
 std::uint32_t __fastcall default_progress(void* object, void*) noexcept {
-  return progress_position_474290(object);
+  return progress_position(object);
 }
 
 std::uint32_t __fastcall default_clamped_progress(
@@ -58,13 +58,13 @@ WindowScrollbarDependencies dependencies = {
     &cursor_position_4261dd,
     &cursor_window_state_4263c5,
     &default_poll_cursor,
-    &scrollbar_interaction_state_425c0d,
+    &scrollbar_interaction_state,
     &default_progress,
     &default_clamped_progress,
-    &draw_window_tint_473ae5,
-    &refresh_window_thumb_473a5b,
-    &show_tracker_cursor_426066,
-    &wait_for_cursor_interaction_end_42c600,
+    &draw_window_tint,
+    &refresh_window_thumb,
+    &show_tracker_cursor,
+    &wait_for_cursor_interaction_end,
     &default_cursor_x,
     &default_cursor_y,
 };
@@ -110,33 +110,33 @@ void reset_window_scrollbar_dependencies() noexcept {
       &cursor_position_4261dd,
       &cursor_window_state_4263c5,
       &default_poll_cursor,
-      &scrollbar_interaction_state_425c0d,
+      &scrollbar_interaction_state,
       &default_progress,
       &default_clamped_progress,
-      &draw_window_tint_473ae5,
-      &refresh_window_thumb_473a5b,
-      &show_tracker_cursor_426066,
-      &wait_for_cursor_interaction_end_42c600,
+      &draw_window_tint,
+      &refresh_window_thumb,
+      &show_tracker_cursor,
+      &wait_for_cursor_interaction_end,
       &default_cursor_x,
       &default_cursor_y,
   };
 }
 
-void __fastcall poll_scrollbar_cursor_425bc2(
+void __fastcall poll_scrollbar_cursor(
     void* tracker, void*) noexcept {
   auto& current = window_scrollbar_dependencies();
   current.pump_message();
   (void)current.cursor_position(
-      tracker, reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      tracker, reinterpret_cast<void*>(game_window_handle()));
 }
 
-std::uint32_t __fastcall scrollbar_interaction_state_425c0d(
+std::uint32_t __fastcall scrollbar_interaction_state(
     void* tracker, void*) noexcept {
   return window_scrollbar_dependencies().cursor_state(
-      tracker, reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      tracker, reinterpret_cast<void*>(game_window_handle()));
 }
 
-std::uint32_t __fastcall update_scrollbar_pointer_47371d(
+std::uint32_t __fastcall update_scrollbar_pointer(
     void* object, void*) noexcept {
   auto& current = window_scrollbar_dependencies();
   poll_cursor();

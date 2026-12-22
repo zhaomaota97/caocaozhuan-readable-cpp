@@ -128,7 +128,7 @@ std::uint8_t __fastcall team(const void*, void*) noexcept {
 }
 
 std::uint32_t __cdecl mode() noexcept {
-  return differential_action_summary_mode_48e9a8();
+  return differential_action_summary_mode();
 }
 
 void install_hooks() {
@@ -147,14 +147,14 @@ void install_hooks() {
 std::string run(const Vector& vector) {
   current = &vector;
   events.clear();
-  set_differential_action_summary_mode_48e9a8(vector.mode);
+  set_differential_action_summary_mode(vector.mode);
   std::uint16_t record[8] = {
       static_cast<std::uint16_t>(vector.identifier), 0, 0, 0,
       0, 0, 0, 0};
-  refresh_action_summary_panel_476987(
+  refresh_action_summary_panel(
       record, nullptr, reinterpret_cast<void*>(0x600000U));
   return "name=" + vector.name + " mode=" +
-      std::to_string(differential_action_summary_mode_48e9a8()) +
+      std::to_string(differential_action_summary_mode()) +
       " events=" + events;
 }
 
@@ -168,7 +168,7 @@ int main(int argc, char** argv) {
       std::cout << run(vector) << '\n';
     }
     reset_action_summary_panel_dependencies();
-    set_differential_action_summary_mode_48e9a8(0U);
+    set_differential_action_summary_mode(0U);
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

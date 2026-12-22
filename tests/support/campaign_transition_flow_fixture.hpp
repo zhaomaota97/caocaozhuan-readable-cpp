@@ -131,7 +131,7 @@ inline std::string run(const Vector& vector) {
       &current.flag10,
       &current.value08,
   };
-  caocao::native::render_campaign_transition_flow_433359();
+  caocao::native::render_campaign_transition_flow();
   caocao::native::reset_campaign_transition_flow_dependencies();
   return "name=" + vector.name + " trace=" + current.trace;
 }

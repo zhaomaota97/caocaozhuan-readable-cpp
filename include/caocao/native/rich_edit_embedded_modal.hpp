@@ -46,7 +46,7 @@ void reset_embedded_modal_dependencies() noexcept;
 // resize its action panel to ten rows, move control 2 down by the returned
 // delta, extend the outer window by the same delta, and center it over the
 // fixed game-window handle at 0x004B6A68.
-void __fastcall initialize_embedded_rich_edit_modal_46eee5(
+void __fastcall initialize_embedded_rich_edit_modal(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

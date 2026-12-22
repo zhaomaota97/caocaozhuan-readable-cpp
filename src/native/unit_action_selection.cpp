@@ -62,33 +62,33 @@ std::uint8_t* __fastcall default_lookup_container(
     void*, void*, std::uint32_t byte_offset, std::uint32_t,
     std::uint32_t) noexcept {
   return reinterpret_cast<std::uint8_t*>(
-      map_container_data_4aeb38()) + byte_offset;
+      map_container_data()) + byte_offset;
 }
 
 void __cdecl default_fill_bytes(
     std::uint8_t* output, std::uint32_t count,
     std::uint32_t value) noexcept {
-  fill_u32_47fd13(output, count, value);
+  fill_u32(output, count, value);
 }
 
 std::uint8_t __fastcall default_expand_range(
     const void* record, void*, const std::uint8_t* coordinates,
     std::uint32_t mode, std::uint8_t flags,
     std::uint8_t blocked) noexcept {
-  return action_expand_range_shape_436586(
+  return action_expand_range_shape(
       record, nullptr, coordinates, mode, flags, blocked);
 }
 
 void __fastcall default_set_outline(
     void*, void*, std::uint32_t packed_position, std::uint32_t pattern,
     std::uint32_t include_center) noexcept {
-  set_map_outline_4539dc(
-      static_cast<MapOutlineState*>(window_layout_object_4b4250()),
+  set_map_outline(
+      static_cast<MapOutlineState*>(window_layout_object()),
       nullptr, packed_position, pattern, include_center);
 }
 
 void __fastcall default_prepare_camera(void* object, void*) noexcept {
-  prepare_map_origin_motion_45461c(object, nullptr);
+  prepare_map_origin_motion(object, nullptr);
 }
 
 void __fastcall default_refresh_map(void* object, void*) noexcept {
@@ -97,12 +97,12 @@ void __fastcall default_refresh_map(void* object, void*) noexcept {
 
 std::uint32_t __cdecl default_run_title_action(
     std::uint32_t mode, const std::uint32_t* argument) noexcept {
-  return execute_title_menu_action_42f699(mode, argument);
+  return execute_title_menu_action(mode, argument);
 }
 
 std::uint8_t __fastcall default_special_class(
     const void* record, void*) noexcept {
-  return action_record_special_class_discarded_43f917(
+  return action_record_special_class_discarded(
       static_cast<const std::uint32_t*>(record));
 }
 
@@ -114,7 +114,7 @@ std::uint8_t __fastcall default_class_record_byte(
 const std::uint8_t* __fastcall default_select_interaction(
     void* object, void*, std::uint8_t mode,
     std::uint8_t selected_index) noexcept {
-  return select_map_interaction_4541a9(
+  return select_map_interaction(
       object, nullptr, mode, selected_index);
 }
 
@@ -124,13 +124,13 @@ void __cdecl default_pump_message() noexcept {
 
 std::uint8_t __cdecl default_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 void __fastcall default_play_sound(
     void*, std::int32_t sound, std::int32_t restart) noexcept {
   play_sound_reset_47467a(
-      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state_4b69b0()),
+      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()),
       sound, restart);
 }
 
@@ -141,7 +141,7 @@ std::uint8_t __fastcall default_identity_group(
 }
 
 void __cdecl default_wait_for_interaction_end() noexcept {
-  wait_for_cursor_interaction_end_42c600();
+  wait_for_cursor_interaction_end();
 }
 
 constexpr UnitActionSelectionDependencies kDefaultDependencies = {
@@ -166,7 +166,7 @@ constexpr UnitActionSelectionDependencies kDefaultDependencies = {
     &default_play_sound,
     &default_identity_group,
     &default_wait_for_interaction_end,
-    &update_game_window_cursor_42b81b,
+    &update_game_window_cursor,
 };
 
 UnitActionSelectionDependencies dependencies = kDefaultDependencies;
@@ -203,7 +203,7 @@ void reset_unit_action_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall select_unit_action_45533d(
+std::uint8_t __fastcall select_unit_action(
     void* object, void* unused_edx, std::uint8_t unit_index,
     std::uint8_t range_mode, std::uint8_t interaction_mode,
     std::uint8_t class_index) noexcept {
@@ -219,7 +219,7 @@ std::uint8_t __fastcall select_unit_action_45533d(
   (void)hooks.initialize_45f710(selection_coordinate.data());
   (void)hooks.initialize_45f710(range_coordinate.data());
 
-  const void* const unit = differential_unit_record_4b2c50(unit_index);
+  const void* const unit = differential_unit_record(unit_index);
   if (hooks.unit_status_425ad0(unit, nullptr) != 7U &&
       (hooks.global_flags_4b4230() & 4U) == 0U) {
     return hooks.default_result_4b2c28();
@@ -236,20 +236,20 @@ std::uint8_t __fastcall select_unit_action_45533d(
   auto* const marker = marker_cell(hooks, 0U, 0U);
   hooks.fill_bytes_47fd13(marker, kMarkerByteCount, 0xFFU);
 
-  result = hooks.expand_range_436586(
+  result = hooks.expand_range(
       unit, nullptr, range_coordinate.data(), range_mode,
       group_mode ? 1U : 0U, 0U);
 
   if (range_mode != 0xFFU) {
     const auto packed = static_cast<std::uint32_t>(range_coordinate[0]) |
         (static_cast<std::uint32_t>(range_coordinate[1]) << 8U);
-    hooks.set_outline_4539dc(
-        window_layout_object_4b4250(), nullptr, packed, range_mode,
+    hooks.set_outline(
+        window_layout_object(), nullptr, packed, range_mode,
         group_mode ? 1U : 0U);
   }
 
   hooks.refresh_map_453b13(object, nullptr);
-  set_map_selection_unit_index_4b5dd8(unit_index);
+  set_map_selection_unit_index(unit_index);
 
   if (result == 0xFFU) {
     (void)hooks.run_title_action_42f699(
@@ -264,7 +264,7 @@ std::uint8_t __fastcall select_unit_action_45533d(
   } else if (interaction_mode == 2U || interaction_mode == 3U) {
     std::size_t table_bytes = 0U;
     auto* const class_table =
-        differential_action_equipment_table_4af4c0(table_bytes);
+        differential_action_equipment_table(table_bytes);
     const auto offset = static_cast<std::size_t>(class_index) *
         kClassRecordStride;
     object_bytes[kActionByteOffset] =
@@ -272,7 +272,7 @@ std::uint8_t __fastcall select_unit_action_45533d(
   }
 
   while (selecting != 0U) {
-    const auto* const selected = hooks.select_interaction_4541a9(
+    const auto* const selected = hooks.select_interaction(
         object, nullptr, interaction_mode, class_index);
     (void)hooks.copy_coordinates_4065a0(
         selection_coordinate.data(), nullptr, selected);
@@ -288,7 +288,7 @@ std::uint8_t __fastcall select_unit_action_45533d(
         hooks, selection_coordinate[0], selection_coordinate[1]);
     if (*cell == 0xFFU) {
       hooks.play_sound_47467a(
-          reinterpret_cast<void*>(fixed_global_sound_state_4b69b0()), 2, 1);
+          reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
       (void)hooks.run_title_action_42f699(
           2U, reinterpret_cast<const std::uint32_t*>(kInvalidCell));
       continue;
@@ -300,12 +300,12 @@ std::uint8_t __fastcall select_unit_action_45533d(
     if (occupant == 0xFFU) continue;
 
     const auto selected_group = hooks.identity_group_406710(unit, nullptr) != 0U;
-    const auto target = differential_unit_record_4b2c50(occupant);
+    const auto target = differential_unit_record(occupant);
     const auto target_group = hooks.identity_group_406710(target, nullptr) != 0U;
     const bool groups_match = selected_group == target_group;
     if ((!group_mode && groups_match) || (group_mode && !groups_match)) {
       hooks.play_sound_47467a(
-          reinterpret_cast<void*>(fixed_global_sound_state_4b69b0()), 2, 1);
+          reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
       (void)hooks.run_title_action_42f699(
           2U, identity_error_prompt(group_mode));
       result = 0xFFU;
@@ -316,14 +316,14 @@ std::uint8_t __fastcall select_unit_action_45533d(
 
   const auto packed = static_cast<std::uint32_t>(range_coordinate[0]) |
       (static_cast<std::uint32_t>(range_coordinate[1]) << 8U);
-  hooks.set_outline_4539dc(
-      window_layout_object_4b4250(), nullptr, packed, 0xFFU, 0U);
-  hooks.prepare_camera_45461c(object, nullptr);
+  hooks.set_outline(
+      window_layout_object(), nullptr, packed, 0xFFU, 0U);
+  hooks.prepare_camera(object, nullptr);
   hooks.refresh_map_453b13(object, nullptr);
 
   if (result == 0xFFU) {
     hooks.play_sound_47467a(
-        reinterpret_cast<void*>(fixed_global_sound_state_4b69b0()), 1, 1);
+        reinterpret_cast<void*>(fixed_global_sound_state()), 1, 1);
     hooks.wait_for_interaction_end_42c600();
   }
 

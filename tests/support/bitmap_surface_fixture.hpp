@@ -735,7 +735,7 @@ inline std::string run(const Vector& vector) {
         palette[index] = static_cast<std::uint8_t>(index * 5U + 3U) & 0x0fU;
       }
     }
-    caocao::native::rebuild_reverse_palette_42fcc6(palette.data());
+    caocao::native::rebuild_reverse_palette(palette.data());
   }
   if (surface_shading) {
     for (std::size_t index = 0; index < 0x100U; ++index) {
@@ -833,26 +833,26 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x4096a0U) {
-    result = static_cast<std::uint32_t>(display_bit_depth_4096a0(
+    result = static_cast<std::uint32_t>(display_bit_depth(
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc)));
   } else if (vector.operation == 0x409b08U) {
-    result = raw(initialize_surface_bitmap_409b08(
+    result = raw(initialize_surface_bitmap(
         surface.data(),
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc)));
   } else if (vector.operation == 0x40a51cU) {
-    result = raw(refresh_surface_bitmap_40a51c(surface.data()));
+    result = raw(refresh_surface_bitmap(surface.data()));
   } else if (vector.operation == 0x409b6dU) {
-    result = raw(rebuild_surface_bitmap_409b6d(surface.data()));
+    result = raw(rebuild_surface_bitmap(surface.data()));
   } else if (vector.operation == 0x40a4a2U) {
-    result = raw(prepare_surface_bits_40a4a2(
+    result = raw(prepare_surface_bits(
         surface.data(), vector.selector));
     if (current.bits != nullptr && result == raw(current.bits)) result = 1U;
   } else if (vector.operation == 0x40a4f0U) {
-    release_surface_scratch_40a4f0(surface.data());
+    release_surface_scratch(surface.data());
   } else if (vector.operation == 0x409caaU) {
     destroy_surface_409caa(surface.data());
   } else if (vector.operation == 0x4306aaU) {
-    shade_palette_bitmap_4306aa(
+    shade_palette_bitmap(
         source.data(), static_cast<std::int32_t>(vector.width),
         static_cast<std::int32_t>(vector.height),
         static_cast<std::uint8_t>(vector.foreground_color),
@@ -861,58 +861,58 @@ inline std::string run(const Vector& vector) {
         static_cast<std::uint8_t>(vector.mask_flag),
         static_cast<std::int32_t>(vector.draw_flags));
   } else if (vector.operation == 0x43087aU) {
-    grayscale_palette_bitmap_43087a(
+    grayscale_palette_bitmap(
         source.data(), static_cast<std::int32_t>(vector.width),
         static_cast<std::int32_t>(vector.height));
   } else if (vector.operation == 0x430948U) {
-    checkerboard_fill_bitmap_430948(
+    checkerboard_fill_bitmap(
         source.data(), vector.width, vector.height,
         static_cast<std::int32_t>(vector.draw_flags),
         static_cast<std::uint8_t>(vector.mask_flag));
   } else if (vector.operation == 0x430a76U) {
-    magnify_blend_palette_bitmap_430a76(
+    magnify_blend_palette_bitmap(
         source.data(), output.data(), vector.width, vector.height);
   } else if (vector.operation == 0x4303c0U) {
-    add_tint_palette_bitmap_4303c0(
+    add_tint_palette_bitmap(
         source.data(), static_cast<std::int32_t>(vector.width),
         static_cast<std::int32_t>(vector.height),
         static_cast<std::uint8_t>(vector.mask_flag));
   } else if (vector.operation == 0x43053eU) {
-    adjust_palette_bitmap_43053e(
+    adjust_palette_bitmap(
         source.data(), static_cast<std::int32_t>(vector.width),
         static_cast<std::int32_t>(vector.height),
         static_cast<std::uint8_t>(vector.foreground_color),
         static_cast<std::uint8_t>(vector.foreground_color >> 8U),
         static_cast<std::uint8_t>(vector.foreground_color >> 16U));
   } else if (vector.operation == 0x40aa39U) {
-    result = static_cast<std::uint32_t>(shade_surface_palette_40aa39(
+    result = static_cast<std::uint32_t>(shade_surface_palette(
         surface.data(), vector.foreground_color,
         static_cast<std::int32_t>(vector.mask_flag)));
   } else if (vector.operation == 0x40a79dU) {
     result = static_cast<std::uint32_t>(
-        surface_resource_triplets_differ_40a79d(surface.data()));
+        surface_resource_triplets_differ(surface.data()));
   } else if (vector.operation == 0x40a1c2U) {
-    result = static_cast<std::uint32_t>(render_surface_image_list_40a1c2(
+    result = static_cast<std::uint32_t>(render_surface_image_list(
         surface.data(), pointer(vector.input_dc),
         static_cast<std::int32_t>(vector.depth),
         static_cast<std::int32_t>(vector.header_depth),
         vector.selector, vector.positive));
   } else if (vector.operation == 0x40a58aU) {
-    result = static_cast<std::uint32_t>(initialize_surface_mask_40a58a(
+    result = static_cast<std::uint32_t>(initialize_surface_mask(
         surface.data(), vector.selector));
   } else if (vector.operation == 0x40a363U) {
-    result = materialize_surface_bits_40a363(surface.data()) != nullptr
+    result = materialize_surface_bits(surface.data()) != nullptr
                  ? 1U
                  : 0U;
   } else if (vector.operation == 0x40979dU) {
-    result = static_cast<std::uint32_t>(initialize_raw_surface_40979d(
+    result = static_cast<std::uint32_t>(initialize_raw_surface(
         surface.data(), source.data(), vector.width, vector.height));
   } else if (vector.operation == 0x40995fU) {
-    result = static_cast<std::uint32_t>(resize_raw_surface_40995f(
+    result = static_cast<std::uint32_t>(resize_raw_surface(
         surface.data(), source.data(), vector.width, vector.height));
   } else if (vector.operation == 0x409eecU) {
     const auto full_result =
-        surface_palette_entry_count_409eec(surface.data());
+        surface_palette_entry_count(surface.data());
     const bool supported_format = vector.header_present != 0U &&
                                   vector.bits_present != 0U &&
                                   vector.positive == 0U &&
@@ -928,25 +928,25 @@ inline std::string run(const Vector& vector) {
     }
     result = full_result & 0xffffU;
   } else if (vector.operation == 0x40971dU) {
-    result = load_bitmap_resource_40971d(
+    result = load_bitmap_resource(
                  surface.data(), pointer(vector.input_dc), vector.selector)
                  ? 1U
                  : 0U;
   } else if (vector.operation == 0x409d6eU) {
-    result = static_cast<std::uint32_t>(create_surface_palette_409d6e(
+    result = static_cast<std::uint32_t>(create_surface_palette(
         surface.data(),
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc)));
   } else if (vector.operation == 0x409f80U) {
-    result = select_surface_palette_409f80(
+    result = select_surface_palette(
         surface.data(),
         vector.input_dc == 0U ? nullptr : pointer(vector.input_dc));
   } else if (vector.operation == 0x409fe8U) {
-    result = static_cast<std::uint32_t>(stretch_surface_dibits_409fe8(
+    result = static_cast<std::uint32_t>(stretch_surface_dibits(
         surface.data(), pointer(vector.input_dc),
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));
   } else if (vector.operation == 0x40a095U) {
-    result = static_cast<std::uint32_t>(stretch_surface_bitmap_40a095(
+    result = static_cast<std::uint32_t>(stretch_surface_bitmap(
         surface.data(), pointer(vector.input_dc),
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));
@@ -956,7 +956,7 @@ inline std::string run(const Vector& vector) {
         vector.destination_x, vector.destination_y,
         vector.destination_width, vector.destination_height));
   } else if (vector.operation == 0x40a28bU) {
-    result = static_cast<std::uint32_t>(render_surface_image_list_ex_40a28b(
+    result = static_cast<std::uint32_t>(render_surface_image_list_ex(
         surface.data(), pointer(vector.input_dc),
         vector.destination_x, vector.destination_y, vector.foreground_color,
         vector.background_color, vector.draw_flags,

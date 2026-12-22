@@ -29,7 +29,7 @@ int main() {
   using namespace caocao::native;
 
   set_differential_map_grid_pointer_offset(0x10U);
-  initialize_map_grid_4276f3();
+  initialize_map_grid();
   const auto initialized = map_grid_snapshot();
   expect_equal(initialized[0], 0);
   expect_equal(initialized[1], 1);
@@ -42,10 +42,10 @@ int main() {
 
   seed_grid_flags();
   const auto before = map_grid_flags_snapshot();
-  or_map_grid_rectangle_427789(1, 2, 0, 7, 0xffffU);
+  or_map_grid_rectangle(1, 2, 0, 7, 0xffffU);
   expect_equal(map_grid_flags_snapshot() == before, 1);
 
-  or_map_grid_rectangle_427789(78, 1, 3, 2, 0x0080U);
+  or_map_grid_rectangle(78, 1, 3, 2, 0x0080U);
   const auto crossed = map_grid_flags_snapshot();
   expect_equal(crossed[1U * kMapGridColumns + 78U],
                before[1U * kMapGridColumns + 78U] | 0x0080U);
@@ -57,7 +57,7 @@ int main() {
                before[2U * kMapGridColumns + 78U] | 0x0080U);
 
   seed_grid_flags();
-  or_map_grid_rectangle_427789(
+  or_map_grid_rectangle(
       0x12340004U, 0xabcd0005U, 0x11110002U, 0x22220003U,
       0xffff4321U);
   const auto truncated = map_grid_flags_snapshot();
@@ -69,7 +69,7 @@ int main() {
                ((7U * kMapGridColumns + 5U) * 13U + 7U) | 0x4321U);
 
   seed_grid_flags();
-  or_map_grid_rectangle_427789(79, 0, 2, 1, 0x8000U);
+  or_map_grid_rectangle(79, 0, 2, 1, 0x8000U);
   const auto flat = map_grid_flags_snapshot();
   expect_equal(flat[79] & 0x8000U, 0x8000U);
   expect_equal(flat[80] & 0x8000U, 0x8000U);
@@ -90,7 +90,7 @@ int main() {
   set_differential_map_grid_state_word(0x0049CEBAU, 0x9999U);
   set_differential_map_grid_pointer_offset(0x20U);
 
-  reset_map_grid_state_4297ca();
+  reset_map_grid_state();
   const auto reset = map_grid_state_snapshot();
   for (std::size_t index = 0; index < kMapGridWords; ++index) {
     expect_equal(reset.flags[index], 0U);

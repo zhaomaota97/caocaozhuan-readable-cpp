@@ -133,7 +133,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_dialog_fragment_render_dependencies();
   dialog_fragment_render_dependencies() = test_dependencies();
-  render_dialog_fragment_46d43a(nullptr, nullptr, vector.text.data());
+  render_dialog_fragment(nullptr, nullptr, vector.text.data());
   reset_dialog_fragment_render_dependencies();
   current.vector = nullptr;
   current.text_begin = nullptr;

@@ -249,16 +249,16 @@ inline std::string run(const Vector& vector) {
   };
   std::uint32_t result = 0;
   if (vector.operation == 0x004744D4U) {
-    result = stop_cd_audio_4744d4(state.data());
+    result = stop_cd_audio(state.data());
   } else if (vector.operation == 0x0047454CU) {
-    result = get_cd_audio_playing_pos_47454c(state.data());
+    result = get_cd_audio_playing_pos(state.data());
   } else if (vector.operation == 0x004743E1U) {
-    result = initialize_cd_audio_4743e1(state.data());
+    result = initialize_cd_audio(state.data());
   } else if (vector.operation == 0x00474458U) {
-    result = play_cd_track_474458(state.data(), nullptr, vector.track,
+    result = play_cd_track(state.data(), nullptr, vector.track,
                                   vector.parameter);
   } else if (vector.operation == 0x004745B1U) {
-    select_cd_track_4745b1(state.data(), nullptr, vector.track,
+    select_cd_track(state.data(), nullptr, vector.track,
                            vector.parameter);
   } else {
     reset_cd_audio_state_dependencies();

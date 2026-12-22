@@ -21,7 +21,7 @@ void reset_action_dialog_predicate_dependencies() noexcept;
 // Native function 0x004653A9. Compare two signed 32-bit values directly in
 // mode zero, or compare the zero-extended byte fields at offsets 0x0F and
 // 0x0E of two 0x46-byte action-state records in modes one and two.
-std::int32_t __fastcall compare_action_state_values_4653a9(
+std::int32_t __fastcall compare_action_state_values(
     void* object, void*, std::int32_t left, std::int32_t right,
     std::int32_t mode) noexcept;
 

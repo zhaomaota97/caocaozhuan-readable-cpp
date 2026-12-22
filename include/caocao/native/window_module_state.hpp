@@ -17,14 +17,14 @@ struct WindowModuleMetrics {
   std::uint32_t value_48691c;
 };
 
-std::uintptr_t auxiliary_window_handle_4b5fdc() noexcept;
-void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept;
+std::uintptr_t auxiliary_window_handle() noexcept;
+void set_auxiliary_window_handle(std::uintptr_t handle) noexcept;
 std::uintptr_t repaint_window_handle_4b6014() noexcept;
 void set_repaint_window_handle_4b6014(std::uintptr_t handle) noexcept;
 std::uintptr_t repaint_window_handle_4b6018() noexcept;
 void set_repaint_window_handle_4b6018(std::uintptr_t handle) noexcept;
-std::uintptr_t program_instance_handle_4b6a60() noexcept;
-void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept;
+std::uintptr_t program_instance_handle() noexcept;
+void set_program_instance_handle(std::uintptr_t handle) noexcept;
 WindowModuleMetrics window_module_metrics() noexcept;
 void set_window_module_metrics(const WindowModuleMetrics& metrics) noexcept;
 

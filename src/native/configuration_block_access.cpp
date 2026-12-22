@@ -28,18 +28,18 @@ void* __fastcall default_init_holder(void* holder) noexcept {
 std::uint32_t __fastcall default_open_existing(
     void* holder, void*, const char* filename,
     std::uint16_t mode) noexcept {
-  return static_cast<NativeFileHandle*>(holder)->open_file_with_retry_418f5c(
+  return static_cast<NativeFileHandle*>(holder)->open_file_with_retry(
       filename, mode);
 }
 
 const char* __cdecl default_current_directory_path(
     const char* filename) noexcept {
-  return build_current_directory_path_418ed4(filename);
+  return build_current_directory_path(filename);
 }
 
 std::uint32_t __fastcall default_open_or_create(
     void* holder, void*, const char* path) noexcept {
-  return static_cast<NativeFileHandle*>(holder)->open_or_create_file_4190bb(
+  return static_cast<NativeFileHandle*>(holder)->open_or_create_file(
       path);
 }
 
@@ -60,12 +60,12 @@ std::uint32_t __fastcall default_read_at(
 
 std::uint32_t __fastcall default_close_handle(
     void* holder, void*) noexcept {
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(holder));
+  return close_owned_handle(static_cast<std::uint32_t*>(holder));
 }
 
 std::uint32_t __fastcall default_release_handle(
     void* holder, void*) noexcept {
-  return release_owned_handle_418f49(static_cast<std::uint32_t*>(holder));
+  return release_owned_handle(static_cast<std::uint32_t*>(holder));
 }
 
 ConfigurationBlockAccessDependencies make_default_dependencies() noexcept {
@@ -96,13 +96,13 @@ void reset_configuration_block_access_dependencies() noexcept {
   dependencies = make_default_dependencies();
 }
 
-void __cdecl write_configuration_block_41a1b0(
+void __cdecl write_configuration_block(
     std::uint32_t selector, std::uint8_t value) noexcept {
   write_configuration_block_41a1b0_with_dependencies(
       selector, value, dependencies);
 }
 
-std::uint8_t __cdecl read_configuration_block_41a284(
+std::uint8_t __cdecl read_configuration_block(
     std::uint32_t selector) noexcept {
   return read_configuration_block_41a284_with_dependencies(
       selector, dependencies);

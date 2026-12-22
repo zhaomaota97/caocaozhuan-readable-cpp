@@ -288,16 +288,16 @@ std::string run(const Vector& vector) {
 
   switch (vector.address) {
     case 0x004623a6U:
-      caocao::native::center_action_window_4623a6(
+      caocao::native::center_action_window(
           reinterpret_cast<void*>(dialog),
           reinterpret_cast<void*>(action_window));
       break;
     case 0x0046436dU:
-      caocao::native::initialize_action_image_list_46436d(object.data(),
+      caocao::native::initialize_action_image_list(object.data(),
                                                             nullptr);
       break;
     case 0x0047a3ccU:
-      caocao::native::initialize_action_panel_content_47a3cc(object.data(),
+      caocao::native::initialize_action_panel_content(object.data(),
                                                               nullptr);
       break;
     default:
@@ -334,12 +334,12 @@ int main(int argc, char** argv) {
     hooks.get_dialog_item = &get_dialog_item;
     hooks.query_mode = &query_mode;
     hooks.set_session_end = &set_session_end;
-    hooks.center_windows = &caocao::native::center_action_window_4623a6;
+    hooks.center_windows = &caocao::native::center_action_window;
     hooks.layout_width = &layout_width;
     hooks.send_message = &send_message;
     hooks.show_window = &show_window;
     hooks.initialize_image_list =
-        &caocao::native::initialize_action_image_list_46436d;
+        &caocao::native::initialize_action_image_list;
     hooks.update_layout = &update_layout;
     hooks.get_device_context = &get_device_context;
     hooks.release_device_context = &release_device_context;

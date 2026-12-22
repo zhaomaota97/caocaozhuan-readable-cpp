@@ -38,6 +38,6 @@ void reset_campaign_transition_initialization_dependencies() noexcept;
 // Native function 0x00434F84. Resolve the three action-unit pointers, copy the
 // record coordinate to the transition marker, count three resource probes and
 // scan 0x68 five-byte records to decide whether the follow-up branch is active.
-void __cdecl initialize_campaign_transition_434f84() noexcept;
+void __cdecl initialize_campaign_transition() noexcept;
 
 }  // namespace caocao::native

@@ -206,7 +206,7 @@ class DialogSessionHarness {
     dependencies = dependencies_;
     std::uint8_t units[16] = {};
     units_ = units;
-    const auto result = caocao::native::run_game_session_dialog_45e6b3(
+    const auto result = caocao::native::run_game_session_dialog(
         units, vector_.active_count, vector_.limit);
 
     DialogSessionResult output;

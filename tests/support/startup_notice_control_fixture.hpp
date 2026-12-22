@@ -108,10 +108,10 @@ inline char* __cdecl observe_copy(
     char* destination, const char* source) noexcept {
   auto& current = context();
   const auto label =
-      destination == caocao::native::action_text_buffer_4a1128().data()
+      destination == caocao::native::action_text_buffer().data()
           ? std::string("004a1128")
           : std::string("004b0758");
-  auto* copied = caocao::native::string_copy_47fc7d(destination, source);
+  auto* copied = caocao::native::string_copy(destination, source);
   current.events += "copy=" + label + ":source=";
   current.events += source == nullptr ? std::string("<null>") : source;
   current.events += ":checksum=" + hex32(checksum(destination, 0x16U)) + ';';
@@ -126,13 +126,13 @@ inline void append_text_event(
 inline void __cdecl show_action_text(char* text) noexcept {
   (void)text;
   append_text_event(
-      "notice=0047650f", caocao::native::action_text_buffer_4a1128());
+      "notice=0047650f", caocao::native::action_text_buffer());
 }
 
 inline void __cdecl show_notice_text(char* text) noexcept {
   (void)text;
   append_text_event(
-      "notice=00476612", caocao::native::notice_text_buffer_4b0758());
+      "notice=00476612", caocao::native::notice_text_buffer());
 }
 
 inline std::uint32_t __cdecl dispatch_title_action(
@@ -181,8 +181,8 @@ inline std::string run(const Vector& vector) {
   auto& current = context();
   current.vector = &vector;
   current.events.clear();
-  auto& action = caocao::native::action_text_buffer_4a1128();
-  auto& notice = caocao::native::notice_text_buffer_4b0758();
+  auto& action = caocao::native::action_text_buffer();
+  auto& notice = caocao::native::notice_text_buffer();
   auto& state = caocao::native::fixed_scene_state_492f90();
   action.fill(0);
   notice.fill(0);
@@ -197,16 +197,16 @@ inline std::string run(const Vector& vector) {
 
   switch (vector.operation) {
     case 0x0040BB48U:
-      caocao::native::route_action_text_40bb48(vector.text.c_str());
+      caocao::native::route_action_text(vector.text.c_str());
       break;
     case 0x0040BB78U:
-      caocao::native::route_notice_text_40bb78(vector.text.c_str());
+      caocao::native::route_notice_text(vector.text.c_str());
       break;
     case 0x0040BBA8U:
-      caocao::native::wait_for_startup_transition_40bba8();
+      caocao::native::wait_for_startup_transition();
       break;
     case 0x0044C601U:
-      caocao::native::poll_fixed_scene_count_44c601(
+      caocao::native::poll_fixed_scene_count(
           reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(0x00492F90U)),
           nullptr);

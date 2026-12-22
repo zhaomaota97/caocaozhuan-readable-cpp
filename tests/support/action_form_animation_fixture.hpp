@@ -363,7 +363,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_action_form_animation_dependencies();
   action_form_animation_dependencies() = dependencies();
-  animate_action_form_4419b6(
+  animate_action_form(
       receiver.data(), nullptr, static_cast<std::uint8_t>(vector.mode));
   reset_action_form_animation_dependencies();
 

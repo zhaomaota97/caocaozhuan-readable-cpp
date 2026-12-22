@@ -60,7 +60,7 @@ void reset_action_panel_message_dependencies() noexcept;
 // Native action-panel window procedure at vtable 0x00487700 + 0x24 and image
 // address 0x00464A97. Preserve the native control-registration, owner-draw,
 // notification, palette, row-render and default-branch ordering.
-std::uint32_t __fastcall dispatch_action_panel_message_464a97(
+std::uint32_t __fastcall dispatch_action_panel_message(
     void* object, void* unused_edx, void* window, std::uint32_t message,
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept;
 

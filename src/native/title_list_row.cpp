@@ -29,27 +29,27 @@ const char* native_text(std::uint32_t address) noexcept {
 
 void __cdecl set_surface_state(std::uint8_t value) noexcept {
   set_text_surface_state_40ed36(
-      fixed_text_layout_cursor_492f38().surface, value);
+      fixed_text_layout_cursor().surface, value);
 }
 
 void __cdecl set_color(std::uint8_t value) noexcept {
-  set_text_surface_color_40ec84(
-      fixed_text_layout_cursor_492f38().surface, value);
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface, value);
 }
 
 void __cdecl set_tail_color(std::uint8_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
-      fixed_text_layout_cursor_492f38().surface, value);
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface, value);
 }
 
 void __cdecl configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
 void __cdecl move_text(std::uint32_t x, std::uint32_t y) noexcept {
-  move_text_to(fixed_text_layout_cursor_492f38(), x, y);
+  move_text_to(fixed_text_layout_cursor(), x, y);
 }
 
 void __cdecl draw_formatted_text(
@@ -73,25 +73,25 @@ void* row_at(void* list, std::uint32_t index) noexcept {
   return static_cast<std::uint8_t*>(list) + 8U + index * 0x18U;
 }
 
-alignas(8) std::array<std::uint8_t, 0x40> tracker_storage_497fb0{};
-alignas(8) std::array<std::uint8_t, 0x5000> overlay_storage_4af490{};
+alignas(8) std::array<std::uint8_t, 0x40> tracker_storage{};
+alignas(8) std::array<std::uint8_t, 0x5000> overlay_storage{};
 
 void __fastcall poll_title_tracker(void* tracker, void*) noexcept {
-  poll_scrollbar_cursor_425bc2(tracker, nullptr);
+  poll_scrollbar_cursor(tracker, nullptr);
 }
 
 std::uint32_t __fastcall title_tracker_interaction(void* tracker, void*) noexcept {
-  return scrollbar_interaction_state_425c0d(tracker, nullptr);
+  return scrollbar_interaction_state(tracker, nullptr);
 }
 
 std::uint8_t* __cdecl title_overlay() noexcept {
-  return overlay_storage_4af490.data();
+  return overlay_storage.data();
 }
 
 void __cdecl play_title_row_sound(
     std::int32_t sound, std::int32_t restart) noexcept {
   play_sound_reset_47467a(
-      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state_4b69b0()),
+      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()),
       sound, restart);
 }
 
@@ -114,25 +114,25 @@ constexpr TitleListRowRenderDependencies kDefaultDependencies = {
     &set_surface_state,
     &set_color,
     &set_tail_color,
-    &select_surface_draw_base_47cae3,
-    &retain_render_frame_41e5db,
+    &select_surface_draw_base,
+    &retain_render_frame,
     &configure_surface,
-    &draw_surface_rectangle_47dbc3,
+    &draw_surface_rectangle,
     &move_text,
     &draw_formatted_text,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
 };
 
 constexpr TitleListRowSequenceDependencies kDefaultSequenceDependencies = {
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &initialize_title_row,
-    &render_title_list_row_473c61,
-    &release_render_frame_41e5f6,
+    &render_title_list_row,
+    &release_render_frame,
 };
 
 constexpr TitleListRowInteractionDependencies
     kDefaultInteractionDependencies = {
-        &process_title_row_interaction_473e33,
+        &process_title_row_interaction,
 };
 
 constexpr TitleListRowStateDependencies kDefaultStateDependencies = {
@@ -144,19 +144,19 @@ constexpr TitleListRowPointerDependencies kDefaultPointerDependencies = {
     &title_tracker_interaction,
     &field_u32_425c26,
     &field_u32_425c37,
-    &show_tracker_cursor_426066,
+    &show_tracker_cursor,
     &play_title_row_sound,
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &title_overlay,
-    &capture_surface_bitmap_47e251,
-    &configure_selected_primary_surface_47d1f1,
-    &draw_surface_rectangle_47dbc3,
-    &draw_surface_bitmap_47e09b,
-    &wait_for_cursor_interaction_end_42c600,
-    &start_global_timing_delay_42c4cb,
+    &capture_surface_bitmap,
+    &configure_selected_primary_surface,
+    &draw_surface_rectangle,
+    &draw_surface_bitmap,
+    &wait_for_cursor_interaction_end,
+    &start_global_timing_delay,
     &wait_for_timing_42c4e0,
-    &render_title_list_row_473c61,
-    &release_render_frame_41e5f6,
+    &render_title_list_row,
+    &release_render_frame,
 };
 
 TitleListRowRenderDependencies dependencies = kDefaultDependencies;
@@ -223,7 +223,7 @@ void reset_title_list_row_pointer_dependencies() noexcept {
   pointer_dependencies = kDefaultPointerDependencies;
 }
 
-void __fastcall render_title_list_row_473c61(
+void __fastcall render_title_list_row(
     void* row_object, void*) noexcept {
   auto& row = *static_cast<TitleListRowRecord*>(row_object);
   auto& hooks = title_list_row_render_dependencies();
@@ -272,7 +272,7 @@ void __fastcall render_title_list_row_473c61(
   hooks.release_frame_41e5f6();
 }
 
-void __fastcall draw_title_list_rows_4740e5(
+void __fastcall draw_title_list_rows(
     void* list, void*, std::int32_t x, std::int32_t y,
     std::uint32_t row_step, std::uint8_t fixed_origin) noexcept {
   auto& hooks = title_list_row_sequence_dependencies();
@@ -299,7 +299,7 @@ void __fastcall draw_title_list_rows_4740e5(
   hooks.release_frame_41e5f6();
 }
 
-std::uint8_t __fastcall process_title_list_rows_4741df(
+std::uint8_t __fastcall process_title_list_rows(
     void* list, void*) noexcept {
   auto& hooks = title_list_row_interaction_dependencies();
   std::uint8_t result = 0xFFU;
@@ -311,7 +311,7 @@ std::uint8_t __fastcall process_title_list_rows_4741df(
   return result;
 }
 
-std::uint32_t __fastcall title_list_has_row_state_474237(
+std::uint32_t __fastcall title_list_has_row_state(
     void* list, void*) noexcept {
   auto& hooks = title_list_row_state_dependencies();
   const auto row_count = read_u8(list, 0);
@@ -323,11 +323,11 @@ std::uint32_t __fastcall title_list_has_row_state_474237(
   return 0U;
 }
 
-std::uint8_t __fastcall process_title_row_interaction_473e33(
+std::uint8_t __fastcall process_title_row_interaction(
     void* row_object, void*) noexcept {
   auto& row = *static_cast<TitleListRowRecord*>(row_object);
   auto& hooks = title_list_row_pointer_dependencies();
-  auto* const tracker = tracker_storage_497fb0.data();
+  auto* const tracker = tracker_storage.data();
   hooks.poll_cursor_425bc2(tracker, nullptr);
   auto pointer_x = hooks.cursor_x_425c26(tracker);
   auto pointer_y = hooks.cursor_y_425c37(tracker);
@@ -350,7 +350,7 @@ std::uint8_t __fastcall process_title_row_interaction_473e33(
     hooks.retain_frame_41e5db();
 
     auto* bitmap = hooks.overlay_40e090();
-    hooks.capture_rectangle_47e251(
+    hooks.capture_rectangle(
         signed_value(add_u32(row.x, 8U)),
         signed_value(add_u32(row.y, 2U)), row.width - 0x10U, 0x10, bitmap);
 
@@ -384,7 +384,7 @@ std::uint8_t __fastcall process_title_row_interaction_473e33(
     pointer_x = hooks.cursor_x_425c26(tracker);
     pointer_y = hooks.cursor_y_425c37(tracker);
     hooks.start_delay_42c4cb(2);
-    hooks.wait_for_delay_42c4e0();
+    hooks.wait_for_delay();
     hooks.render_row_473c61(&row, nullptr);
 
     if (!inside()) {

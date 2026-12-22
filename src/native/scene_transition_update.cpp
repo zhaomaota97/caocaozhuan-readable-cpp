@@ -30,12 +30,12 @@ std::uint32_t __cdecl default_read_transition_state() noexcept {
 std::uint32_t __fastcall default_process_status(
     void* scene, void* unused_edx, std::uint16_t value) noexcept {
   (void)value;
-  return process_sequence_status_4182a4(scene, unused_edx);
+  return process_sequence_status(scene, unused_edx);
 }
 
 std::uint32_t __fastcall default_set_status_and_process(
     void* scene, void* unused_edx, std::uint16_t value) noexcept {
-  return set_status_flag_write_and_restore_4181dd(
+  return set_status_flag_write_and_restore(
       scene, unused_edx, value);
 }
 

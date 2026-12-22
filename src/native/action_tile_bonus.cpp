@@ -13,7 +13,7 @@ std::uint8_t __cdecl default_tile_code(
 
 constexpr ActionTileBonusDependencies kDefaultDependencies = {
     &default_tile_code,
-    &unit_chance_stat_43f84d,
+    &unit_chance_stat,
 };
 
 ActionTileBonusDependencies dependencies = kDefaultDependencies;

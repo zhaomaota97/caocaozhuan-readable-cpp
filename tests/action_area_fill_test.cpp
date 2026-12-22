@@ -145,7 +145,7 @@ void install(State& state) {
   hooks.coordinates_equal = &equal_entry;
   hooks.action_class = &class_entry;
   hooks.neighbor_coordinates = &neighbor_entry;
-  hooks.recurse = &action_fill_block_area_438178;
+  hooks.recurse = &action_fill_block_area;
 }
 
 State make_state(const std::string& name) {
@@ -184,7 +184,7 @@ State make_state(const std::string& name) {
 std::array<std::uint8_t, 256> run(State& state) {
   install(state);
   const std::uint8_t coordinates[2] = {state.start_x, state.start_y};
-  action_fill_block_area_438178(coordinates, state.amount, state.unit);
+  action_fill_block_area(coordinates, state.amount, state.unit);
   return state.block;
 }
 

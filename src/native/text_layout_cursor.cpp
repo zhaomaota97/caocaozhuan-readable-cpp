@@ -20,7 +20,7 @@ void store_u32_le(std::uint8_t* bytes, std::size_t offset,
 }
 
 alignas(TextLayoutCursor)
-std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38{};
+std::array<std::uint8_t, 0x4A> fixed_text_layout_state{};
 
 std::uint32_t __fastcall unavailable_character_render(
     void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
@@ -38,7 +38,7 @@ constexpr TextCharacterParserDependencies kDefaultParserDependencies = {
 TextCharacterParserDependencies parser_dependencies =
     kDefaultParserDependencies;
 
-constexpr std::array<std::uint8_t, 0xA0> digit_glyphs_48b2a8{
+constexpr std::array<std::uint8_t, 0xA0> digit_glyphs{
     0x00, 0x3C, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66,
     0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x3C, 0x00,
     0x00, 0x18, 0x18, 0x38, 0x58, 0x18, 0x18, 0x18,
@@ -62,10 +62,10 @@ constexpr std::array<std::uint8_t, 0xA0> digit_glyphs_48b2a8{
 };
 
 constexpr TextGlyphRenderDependencies kDefaultGlyphDependencies = {
-    &build_single_byte_glyph_47e79b,
-    &dispatch_double_byte_glyph_47e698,
-    &configure_selected_secondary_surface_47d239,
-    &draw_surface_masked_bitmap_47e382,
+    &build_single_byte_glyph,
+    &dispatch_double_byte_glyph,
+    &configure_selected_secondary_surface,
+    &draw_surface_masked_bitmap,
 };
 
 TextGlyphRenderDependencies glyph_dependencies = kDefaultGlyphDependencies;
@@ -99,12 +99,12 @@ void* initialize_text_layout_40eab7(void* object) noexcept {
   store_u32_le(bytes, 0x34, 0);
   store_u32_le(bytes, 0x38, 0);
   store_u32_le(bytes, 0x3C, 0);
-  fill_u32_47fd13(bytes + 0x40, 10, 0);
+  fill_u32(bytes + 0x40, 10, 0);
   return object;
 }
 
 void initialize_fixed_text_layout_40e48a() noexcept {
-  (void)initialize_text_layout_40eab7(fixed_text_layout_state_492f38.data());
+  (void)initialize_text_layout_40eab7(fixed_text_layout_state.data());
 }
 
 void initialize_fixed_text_layout_40e480() noexcept {
@@ -112,12 +112,12 @@ void initialize_fixed_text_layout_40e480() noexcept {
 }
 
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept {
-  return fixed_text_layout_state_492f38;
+  return fixed_text_layout_state;
 }
 
-TextLayoutCursor& fixed_text_layout_cursor_492f38() noexcept {
+TextLayoutCursor& fixed_text_layout_cursor() noexcept {
   return *reinterpret_cast<TextLayoutCursor*>(
-      fixed_text_layout_state_492f38.data());
+      fixed_text_layout_state.data());
 }
 
 TextCharacterParserDependencies&
@@ -141,35 +141,35 @@ void set_differential_fixed_text_layout_value(
     std::uint32_t address, std::uint32_t value) noexcept {
   constexpr std::uint32_t base = 0x00492f38U;
   if (address < base ||
-      address - base > fixed_text_layout_state_492f38.size() - sizeof(value)) {
+      address - base > fixed_text_layout_state.size() - sizeof(value)) {
     return;
   }
-  std::memcpy(fixed_text_layout_state_492f38.data() + (address - base),
+  std::memcpy(fixed_text_layout_state.data() + (address - base),
               &value, sizeof(value));
 }
 
-void set_text_surface_color_40ec84(
+void set_text_surface_color(
     TextSurfaceColorState& state, std::uint8_t color) noexcept {
   state.color = color;
-  configure_selected_secondary_surface_47d239(
+  configure_selected_secondary_surface(
       state.surface_state, state.color, state.tail_color);
 }
 
-void set_text_surface_tail_color_40ecbc(
+void set_text_surface_tail_color(
     TextSurfaceColorState& state, std::uint8_t tail_color) noexcept {
   state.tail_color = tail_color;
-  configure_selected_secondary_surface_47d239(
+  configure_selected_secondary_surface(
       state.surface_state, state.color, state.tail_color);
 }
 
 void set_text_surface_state_40ed36(
     TextSurfaceColorState& state, std::uint8_t surface_state) noexcept {
   state.surface_state = surface_state;
-  configure_selected_secondary_surface_47d239(
+  configure_selected_secondary_surface(
       state.surface_state, state.color, state.tail_color);
 }
 
-std::uint32_t write_signed_decimal_digits_40e499(
+std::uint32_t write_signed_decimal_digits(
     std::uint8_t** cursor, std::int32_t value) noexcept {
   if (value < 10) {
     **cursor = static_cast<std::uint8_t>(
@@ -179,12 +179,12 @@ std::uint32_t write_signed_decimal_digits_40e499(
   }
   const std::int32_t quotient = value / 10;
   const std::int32_t remainder = value % 10;
-  const auto count = write_signed_decimal_digits_40e499(cursor, quotient);
-  (void)write_signed_decimal_digits_40e499(cursor, remainder);
+  const auto count = write_signed_decimal_digits(cursor, quotient);
+  (void)write_signed_decimal_digits(cursor, remainder);
   return count + 1U;
 }
 
-std::uint32_t write_unsigned_decimal_digits_40e501(
+std::uint32_t write_unsigned_decimal_digits(
     std::uint8_t** cursor, std::uint32_t value) noexcept {
   if (value < 10U) {
     **cursor = static_cast<std::uint8_t>(value + 0x30U);
@@ -193,8 +193,8 @@ std::uint32_t write_unsigned_decimal_digits_40e501(
   }
   const std::uint32_t quotient = value / 10U;
   const std::uint32_t remainder = value % 10U;
-  const auto count = write_unsigned_decimal_digits_40e501(cursor, quotient);
-  (void)write_unsigned_decimal_digits_40e501(cursor, remainder);
+  const auto count = write_unsigned_decimal_digits(cursor, quotient);
+  (void)write_unsigned_decimal_digits(cursor, remainder);
   return count + 1U;
 }
 
@@ -260,7 +260,7 @@ void reset_text_right_limit(TextLayoutCursor& cursor) noexcept {
   cursor.right = 0x9FU;
 }
 
-std::uint32_t process_text_character_40edc0(
+std::uint32_t process_text_character(
     TextLayoutCursor& cursor, std::uint8_t character,
     std::uint32_t render_mode) noexcept {
   std::uint32_t result = 0;
@@ -275,7 +275,7 @@ std::uint32_t process_text_character_40edc0(
         case 0x4DU: cursor.parser_state = 6; break;
         case 0x52U: cursor.parser_state = 5; break;
         case 0x57U:
-          text_character_parser_dependencies().notice_w_42c540(1U);
+          text_character_parser_dependencies().notice_w(1U);
           cursor.parser_state = 0;
           break;
         default: break;
@@ -296,16 +296,16 @@ std::uint32_t process_text_character_40edc0(
     case 8:
     case 9: {
       std::uint8_t value = 0;
-      if (ascii_digit_40fac0(character) != 0U) {
+      if (ascii_digit(character) != 0U) {
         value = static_cast<std::uint8_t>(character - 0x30U);
       } else {
         value = static_cast<std::uint8_t>(
-            uppercase_ascii_40fb00(character) - 0x37U);
+            uppercase_ascii(character) - 0x37U);
       }
       if (cursor.parser_state == 4U) {
-        set_text_surface_color_40ec84(cursor.surface, value);
+        set_text_surface_color(cursor.surface, value);
       } else if (cursor.parser_state == 8U) {
-        set_text_surface_tail_color_40ecbc(cursor.surface, value);
+        set_text_surface_tail_color(cursor.surface, value);
       } else {
         set_text_shadow_index(cursor, value);
       }
@@ -364,7 +364,7 @@ std::uint32_t process_text_character_40edc0(
         advance_text_line(cursor);
       }
 
-      result = text_character_parser_dependencies().render_character_40f548(
+      result = text_character_parser_dependencies().render_character(
           &cursor, nullptr, cursor.cursor_x, cursor.cursor_y,
           character_code, render_mode);
 
@@ -389,7 +389,7 @@ std::uint32_t process_text_character_40edc0(
   return 0;
 }
 
-void dilate_text_glyph_40f279(
+void dilate_text_glyph(
     const void* source, void* destination,
     std::uint32_t glyph_width) noexcept {
   copy_bytes_47fcfd(source, destination, glyph_width * 16U);
@@ -453,7 +453,7 @@ void dilate_text_glyph_40f279(
   }
 }
 
-std::uint32_t __fastcall render_text_glyph_40f548(
+std::uint32_t __fastcall render_text_glyph(
     TextLayoutCursor& cursor, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t character, std::uint32_t render_mode) noexcept {
   const auto dependencies = text_glyph_render_dependencies();
@@ -464,26 +464,26 @@ std::uint32_t __fastcall render_text_glyph_40f548(
   if (character >= 0x30U && character <= 0x39U) {
     const auto offset = static_cast<std::size_t>(
         (character - 0x30U) * 0x10U);
-    copy_bytes_47fcfd(digit_glyphs_48b2a8.data() + offset,
+    copy_bytes_47fcfd(digit_glyphs.data() + offset,
                       glyph.data(), 0x10U);
     expand_scanlines = false;
   } else if ((cursor.surface.surface_state & 0x20U) != 0U) {
     glyph_width = 2;
   } else if (character < 0x200U) {
-    dependencies.build_single_byte_47e79b(character, glyph.data());
+    dependencies.build_single_byte(character, glyph.data());
   } else {
     glyph_width = 2;
-    dependencies.build_double_byte_47e698(character, glyph.data());
+    dependencies.build_double_byte(character, glyph.data());
   }
 
   if (expand_scanlines) {
-    expand_bitmap_scanlines_40f941(
+    expand_bitmap_scanlines(
         glyph.data(), static_cast<std::int32_t>(glyph_width));
   }
 
   if (cursor.shadow_enabled != 0U) {
     std::array<std::uint8_t, 0x80> shadow{};
-    dilate_text_glyph_40f279(glyph.data(), shadow.data(), glyph_width);
+    dilate_text_glyph(glyph.data(), shadow.data(), glyph_width);
     dependencies.configure_47d239(4U, cursor.shadow_index, 0U);
     dependencies.draw_47e382(
         x << 3U, y, glyph_width << 3U, 0x10U, shadow.data());

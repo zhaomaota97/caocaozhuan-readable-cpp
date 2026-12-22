@@ -147,17 +147,17 @@ Result execute(const Vector& vector) {
       result.value = action_record_score_40727b(object.data(), nullptr);
       break;
     case Operation::cap:
-      action_record_apply_score_cap_43f70e(
+      action_record_apply_score_cap(
           reinterpret_cast<std::uint32_t*>(object.data()), nullptr,
           vector.limit);
       break;
     case Operation::cap500:
-      action_record_apply_score_cap_500_43f6cd(
+      action_record_apply_score_cap_500(
           reinterpret_cast<std::uint32_t*>(object.data()), nullptr,
           vector.limit);
       break;
     case Operation::adjusted:
-      result.value = action_record_adjusted_score_43f74f(object_u32);
+      result.value = action_record_adjusted_score(object_u32);
       break;
   }
   result.object = object;

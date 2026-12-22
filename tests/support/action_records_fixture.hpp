@@ -160,7 +160,7 @@ inline std::uint32_t __fastcall hook_unit_field(
     const void* record, void*) noexcept {
   const auto address = pointer_low(record);
   const auto base = pointer_low(
-      caocao::native::differential_unit_record_4b2c50(0U));
+      caocao::native::differential_unit_record(0U));
   const auto index = (address - base) / kUnitRecordStride;
   event("unit:" + hex8(index));
   if (index == active->vector->match_index) {
@@ -264,20 +264,20 @@ inline std::string run(const detail::Vector& vector) {
   record[0x20] = static_cast<std::uint8_t>(vector.object_byte_20);
   if (vector.operation == "record_byte") {
     const std::int32_t selection = vector.selection;
-    result = selected_action_record_byte_43e3f0(&selection) & 0xFFU;
+    result = selected_action_record_byte(&selection) & 0xFFU;
   } else if (vector.operation == "unit_lookup") {
-    result = unit_index_by_field_43e4d6(vector.value);
+    result = unit_index_by_field(vector.value);
   } else if (vector.operation == "condition_class") {
-    result = action_condition_class_40681a(vector.entry_index);
+    result = action_condition_class(vector.entry_index);
   } else if (vector.operation == "branch_class") {
-    result = action_branch_class_40678e(vector.entry_index);
+    result = action_branch_class(vector.entry_index);
   } else if (vector.operation == "score") {
     result = action_record_score_407c0e(
         record.data(), nullptr, vector.class_code);
   } else if (vector.operation == "score_500") {
-    result = action_score_limit_500_40721b(record.data(), nullptr);
+    result = action_score_limit_500(record.data(), nullptr);
   } else if (vector.operation == "score_250") {
-    result = action_score_limit_250_40724a(record.data(), nullptr);
+    result = action_score_limit_250(record.data(), nullptr);
   } else {
     throw std::runtime_error("unknown action-record operation");
   }

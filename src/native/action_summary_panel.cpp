@@ -59,7 +59,7 @@ std::uint8_t __fastcall default_action_score(
 }
 
 const void* __cdecl default_unit_record(std::uint32_t unit_index) noexcept {
-  return differential_unit_record_4b2c50(unit_index);
+  return differential_unit_record(unit_index);
 }
 
 std::uint8_t __fastcall default_unit_team(
@@ -96,16 +96,16 @@ void reset_action_summary_panel_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void set_differential_action_summary_mode_48e9a8(
+void set_differential_action_summary_mode(
     std::uint32_t value) noexcept {
   summary_mode_48e9a8 = value;
 }
 
-std::uint32_t differential_action_summary_mode_48e9a8() noexcept {
+std::uint32_t differential_action_summary_mode() noexcept {
   return summary_mode_48e9a8;
 }
 
-void __fastcall refresh_action_summary_panel_476987(
+void __fastcall refresh_action_summary_panel(
     void* action_record, void*, void* dialog) noexcept {
   auto& hooks = action_summary_panel_dependencies();
   if (hooks.get_dlg_item(dialog, kSummaryPresenceControl) == nullptr) return;
@@ -133,11 +133,11 @@ void __fastcall refresh_action_summary_panel_476987(
   }
 
   if (hooks.summary_mode() == 0U) {
-    redraw_action_summary_children_476a79(dialog);
+    redraw_action_summary_children(dialog);
   }
 }
 
-void __cdecl redraw_action_summary_children_476a79(void* dialog) noexcept {
+void __cdecl redraw_action_summary_children(void* dialog) noexcept {
   auto& hooks = action_summary_panel_dependencies();
   for (const auto id : kSummaryControls) {
     hooks.redraw_window(hooks.get_dlg_item(dialog, id), nullptr, nullptr, 1U);

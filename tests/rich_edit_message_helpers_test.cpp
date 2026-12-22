@@ -68,7 +68,7 @@ int main() {
   hooks.read_choice = &read_choice;
   hooks.send_message = &send_message;
 
-  update_fixed_rich_edit_bold_465392();
+  update_fixed_rich_edit_bold();
   check(pointer_value(sound_state) == 0x004B69B0U);
   check(sound_value == 0);
 
@@ -78,24 +78,24 @@ int main() {
 
   choice = 0;
   message_result = 0xFFFFFFF0;
-  check(rich_edit_choice_bias_465453(object, nullptr, 7) == 6);
+  check(rich_edit_choice_bias(object, nullptr, 7) == 6);
   check(active_object == object && active_index == 7);
   check(events == "61000000:00001011:00000000:00486c28");
 
   choice = 1;
   message_result = 4;
-  check(rich_edit_choice_bias_465453(object, nullptr, -1) == 16);
+  check(rich_edit_choice_bias(object, nullptr, -1) == 16);
   check(active_index == -1);
   check(events == "61000000:00001011:00000000:00486c38");
 
   choice = 2;
   message_result = -1;
-  check(rich_edit_choice_bias_465453(object, nullptr, 0) == 11);
+  check(rich_edit_choice_bias(object, nullptr, 0) == 11);
   check(events == "61000000:00001011:00000000:00486c44");
 
   choice = 3;
   events.clear();
-  check(rich_edit_choice_bias_465453(object, nullptr, 0) == 0);
+  check(rich_edit_choice_bias(object, nullptr, 0) == 0);
   check(events.empty());
 
   reset_rich_edit_message_dependencies();

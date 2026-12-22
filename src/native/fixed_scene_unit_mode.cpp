@@ -32,13 +32,13 @@ std::uint32_t __fastcall default_query_secondary_identity(
 
 void __fastcall default_set_mode_five(
     void*, void*, std::uint32_t value) noexcept {
-  copy_indexed_mode5_44f840(
+  copy_indexed_mode5(
       fixed_scene_pointer(), nullptr, value);
 }
 
 void __fastcall default_set_mode_six(
     void*, void*, std::uint32_t value) noexcept {
-  copy_indexed_mode6_44f880(
+  copy_indexed_mode6(
       fixed_scene_pointer(), nullptr, value);
 }
 
@@ -69,7 +69,7 @@ void reset_fixed_scene_unit_mode_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall evaluate_fixed_scene_unit_mode_44c658(
+std::uint32_t __fastcall evaluate_fixed_scene_unit_mode(
     void* receiver, void*) noexcept {
   auto& hooks = fixed_scene_unit_mode_dependencies();
   if (static_cast<std::uint8_t*>(receiver)[1] != 0U) {
@@ -77,11 +77,11 @@ std::uint32_t __fastcall evaluate_fixed_scene_unit_mode_44c658(
   }
 
   for (std::uint8_t index = 0x23U;; ++index) {
-    const auto* record = differential_unit_record_4b2c50(index);
+    const auto* record = differential_unit_record(index);
     const auto type = configuration_byte_0c(record);
     if (type == 3U || type == 4U) {
       const auto identity = field_u32_45f670(record);
-      if (hooks.query_unit_identity_44f7d0(
+      if (hooks.query_unit_identity(
               fixed_scene_pointer(), nullptr, identity) != 0U) {
         hooks.set_mode_five_44f840(fixed_scene_pointer(), nullptr, 1U);
         return 1;
@@ -98,7 +98,7 @@ std::uint32_t __fastcall evaluate_fixed_scene_unit_mode_44c658(
   return 0;
 }
 
-std::uint32_t __fastcall evaluate_fixed_scene_secondary_mode_44c74d(
+std::uint32_t __fastcall evaluate_fixed_scene_secondary_mode(
     void* receiver, void*) noexcept {
   auto& hooks = fixed_scene_unit_mode_dependencies();
   if (static_cast<std::uint8_t*>(receiver)[1] != 0U) {
@@ -106,7 +106,7 @@ std::uint32_t __fastcall evaluate_fixed_scene_secondary_mode_44c74d(
   }
 
   for (std::uint8_t index = 0U;; ++index) {
-    const auto* record = differential_unit_record_4b2c50(index);
+    const auto* record = differential_unit_record(index);
     const auto type = configuration_byte_0c(record);
     if (type == 3U || type == 4U) {
       const auto identity = field_u32_45f670(record);
@@ -119,11 +119,11 @@ std::uint32_t __fastcall evaluate_fixed_scene_secondary_mode_44c74d(
     if (index == 0x23U) break;
   }
 
-  if (field_u32_45f670(differential_unit_record_4b2c50(0U)) == 0U) {
+  if (field_u32_45f670(differential_unit_record(0U)) == 0U) {
     std::uint8_t friendly_count = 0;
     for (std::uint8_t index = 0U;; ++index) {
       const auto type = configuration_byte_0c(
-          differential_unit_record_4b2c50(index));
+          differential_unit_record(index));
       if (type == 2U || type == 1U) {
         ++friendly_count;
       }

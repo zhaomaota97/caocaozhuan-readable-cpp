@@ -35,7 +35,7 @@ void reset_dialog_fragment_render_dependencies() noexcept;
 // fixed background at (0x71, 0x1B) with width `windowWidth - 0x94` and height
 // 0x40, then render fragments at x 0x0E from y 0x1F through y below 0x5B with
 // row pitch 0x14. Release the frame and restore surface zero afterward.
-void __fastcall render_dialog_fragment_46d43a(
+void __fastcall render_dialog_fragment(
     void* unused_receiver, void* unused_edx,
     const std::uint8_t* text) noexcept;
 

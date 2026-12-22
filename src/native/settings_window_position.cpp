@@ -31,12 +31,12 @@ constexpr std::array<std::int32_t, 4> kModeControlIdentifiers = {
 
 std::uint32_t __fastcall default_read_viewport_width(
     void*, void*) noexcept {
-  return field_u32_455e44(window_layout_object_4b4250());
+  return field_u32_455e44(window_layout_object());
 }
 
 std::uint32_t __fastcall default_read_viewport_height(
     void*, void*) noexcept {
-  return field_u32_455e6b(window_layout_object_4b4250());
+  return field_u32_455e6b(window_layout_object());
 }
 
 std::int32_t __stdcall default_get_window_rectangle(
@@ -224,7 +224,7 @@ void __fastcall position_embedded_settings_dialog(
     return;
   }
 
-  const auto* const camera = window_layout_object_4b4250();
+  const auto* const camera = window_layout_object();
   const auto camera_x = field_u32_451a4f(camera);
   const auto viewport_x = field_u32_451a93(camera);
   const auto tile_x = static_cast<std::uint32_t>(x & 0xFFU) * 0x30U;

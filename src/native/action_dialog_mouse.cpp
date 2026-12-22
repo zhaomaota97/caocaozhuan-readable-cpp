@@ -70,7 +70,7 @@ constexpr ActionDialogMouseDependencies kDefaultDependencies = {
     &system_get_window_long,
     &system_get_parent,
     &system_find_dialog_owner,
-    &hit_test_action_dialog_controls_469b7e,
+    &hit_test_action_dialog_controls,
     &system_invoke_selection,
     &system_get_capture,
     &system_set_capture,
@@ -102,7 +102,7 @@ void reset_action_dialog_mouse_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall can_begin_action_dialog_mouse_46a77f(
+std::uint32_t __fastcall can_begin_action_dialog_mouse(
     void* receiver, void*) noexcept {
   void* const top = top_level_window(load_pointer(receiver, kViewHolderOffset));
   if (load_word(receiver, kOwnerGateOffset) == 0U &&
@@ -114,12 +114,12 @@ std::uint32_t __fastcall can_begin_action_dialog_mouse_46a77f(
   return 0U;
 }
 
-std::uint32_t __fastcall begin_action_dialog_mouse_46a7e8(
+std::uint32_t __fastcall begin_action_dialog_mouse(
     void* receiver, void*, std::uint32_t, std::uint32_t parameter) noexcept {
   // The native AND limits the value to 16 bits but the following comparison is
   // against the full 32-bit -1 value. Preserve this always-taken machine path.
   if ((parameter & 0xffffU) == 0xffffffffU) return 0U;
-  if (can_begin_action_dialog_mouse_46a77f(receiver, nullptr) == 0U) return 0U;
+  if (can_begin_action_dialog_mouse(receiver, nullptr) == 0U) return 0U;
 
   const auto selection = dependencies.hit_test_controls(receiver, nullptr);
   invoke_selection(receiver, selection);
@@ -130,7 +130,7 @@ std::uint32_t __fastcall begin_action_dialog_mouse_46a7e8(
   return 0U;
 }
 
-std::uint32_t __fastcall update_action_dialog_mouse_46a852(
+std::uint32_t __fastcall update_action_dialog_mouse(
     void* receiver, void*, std::uint32_t, std::uint32_t) noexcept {
   if (dependencies.get_capture() !=
       load_pointer(receiver, kViewHolderOffset)) {

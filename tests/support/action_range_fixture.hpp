@@ -191,7 +191,7 @@ inline std::string run(const detail::Vector& vector) {
   } else if (vector.operation == "branch") {
     result = range_branch_43ffed(local_record.data(), nullptr);
   } else if (vector.operation == "range") {
-    result = action_target_range_420bbd(
+    result = action_target_range(
         static_cast<std::uint8_t>(vector.action), vector.target);
   } else {
     throw std::runtime_error("unknown action-range operation");

@@ -193,7 +193,7 @@ inline std::string run(const Vector& vector) {
   hooks.swap_heap_flag = &swap_heap_flag;
   hooks.allocate_heap = &allocate_heap;
   const auto result =
-      caocao::native::populate_scene_resource_table_4028a6(
+      caocao::native::populate_scene_resource_table(
           object.data(), nullptr);
   caocao::native::reset_scene_resource_table_dependencies();
 

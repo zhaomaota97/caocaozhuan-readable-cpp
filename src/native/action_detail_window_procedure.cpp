@@ -32,14 +32,14 @@ constexpr std::uintptr_t kImageSource492e14 = 0x00492E14U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 std::uint32_t __cdecl default_owns_dialog(void* window) noexcept {
-  return is_not_dialog_owner_47774e(window);
+  return is_not_dialog_owner(window);
 }
 
 std::int32_t __cdecl default_begin_hover(
     void* window, std::uint32_t hit_code,
     std::uint32_t mouse_message) noexcept {
   (void)mouse_message;
-  return begin_action_detail_hover_477442(window, hit_code);
+  return begin_action_detail_hover(window, hit_code);
 }
 
 void* __stdcall system_get_capture() noexcept {
@@ -52,11 +52,11 @@ std::int32_t __stdcall system_release_capture() noexcept {
 
 void __cdecl default_update_hover(
     void* window, std::uint8_t* state) noexcept {
-  update_action_detail_hover_47748b(window, state);
+  update_action_detail_hover(window, state);
 }
 
 void __cdecl default_open_row(void* control, std::uint32_t row) noexcept {
-  open_action_detail_row_47753d(nullptr, nullptr, control, row);
+  open_action_detail_row(nullptr, nullptr, control, row);
 }
 
 void* __stdcall system_get_dialog_item(
@@ -76,25 +76,25 @@ std::uint32_t __fastcall default_read_image_source(
 
 void __fastcall default_set_image_list(
     void* holder, void* unused_edx, std::uint32_t image_list) noexcept {
-  set_window_image_list_46337d(holder, unused_edx, image_list);
+  set_window_image_list(holder, unused_edx, image_list);
 }
 
 void __fastcall default_refresh_detail(
     void* record, void* unused_edx, void* dialog) noexcept {
-  refresh_action_detail_panel_476eab(record, unused_edx, dialog);
+  refresh_action_detail_panel(record, unused_edx, dialog);
 }
 
 void __cdecl default_draw_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_border_default_47128b(
+  draw_window_border_default(
       device_context, window, mode, rectangle);
 }
 
 void __cdecl default_render_hover(
     void* unused_context, void* device_context, void* window,
     std::uint32_t hovered_index) noexcept {
-  render_window_hover_4775c6(
+  render_window_hover(
       unused_context, device_context, window, hovered_index);
 }
 

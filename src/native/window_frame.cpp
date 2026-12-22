@@ -10,11 +10,11 @@ namespace caocao::native {
 namespace {
 
 WindowFrameDependencies dependencies = {
-    &select_surface_draw_base_47cae3,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
-    &configure_selected_primary_surface_47d1f1,
-    &draw_surface_rectangle_47dbc3,
+    &select_surface_draw_base,
+    &retain_render_frame,
+    &release_render_frame,
+    &configure_selected_primary_surface,
+    &draw_surface_rectangle,
 };
 
 std::int32_t load_i32(const void* object, std::size_t offset) noexcept {
@@ -45,15 +45,15 @@ WindowFrameDependencies& window_frame_dependencies() noexcept {
 
 void reset_window_frame_dependencies() noexcept {
   dependencies = {
-      &select_surface_draw_base_47cae3,
-      &retain_render_frame_41e5db,
-      &release_render_frame_41e5f6,
-      &configure_selected_primary_surface_47d1f1,
-      &draw_surface_rectangle_47dbc3,
+      &select_surface_draw_base,
+      &retain_render_frame,
+      &release_render_frame,
+      &configure_selected_primary_surface,
+      &draw_surface_rectangle,
   };
 }
 
-void __fastcall draw_window_tint_473ae5(
+void __fastcall draw_window_tint(
     void* object, void*, std::uint32_t mode) noexcept {
   auto& current = window_frame_dependencies();
   const auto x = load_i32(object, 0x00U);
@@ -61,7 +61,7 @@ void __fastcall draw_window_tint_473ae5(
   const auto mode_byte = static_cast<std::uint8_t>(mode);
   if (mode_byte == 0U) {
     y = add_i32(y, static_cast<std::int32_t>(
-                       progress_position_474290(object)));
+                       progress_position(object)));
   } else if (mode_byte > 2U && mode_byte < 5U) {
     y = add_i32(add_i32(y, -0x10), load_i32(object, 0x08U));
   }
@@ -79,7 +79,7 @@ void __fastcall draw_window_tint_473ae5(
   current.release_frame();
 }
 
-void __fastcall draw_window_edge_473bef(void* object, void*) noexcept {
+void __fastcall draw_window_edge(void* object, void*) noexcept {
   auto& current = window_frame_dependencies();
   const auto x = load_i32(object, 0x00U);
   const auto y = load_i32(object, 0x04U);
@@ -92,7 +92,7 @@ void __fastcall draw_window_edge_473bef(void* object, void*) noexcept {
   current.release_frame();
 }
 
-void __fastcall refresh_window_thumb_473a5b(
+void __fastcall refresh_window_thumb(
     void* object, void*, std::int32_t position) noexcept {
   if (load_i32(object, 0x14U) == position) return;
 
@@ -101,7 +101,7 @@ void __fastcall refresh_window_thumb_473a5b(
   current.retain_frame();
   current.configure_surface(4U, 0x15U, 0U);
   const auto progress = static_cast<std::int32_t>(
-      progress_position_474290(object));
+      progress_position(object));
   const auto x = load_i32(object, 0x00U);
   const auto y = load_i32(object, 0x04U);
   current.draw_rectangle(
@@ -110,21 +110,21 @@ void __fastcall refresh_window_thumb_473a5b(
   current.release_frame();
 
   store_i32(object, 0x14U, position);
-  draw_window_tint_473ae5(object, nullptr, 0U);
+  draw_window_tint(object, nullptr, 0U);
 }
 
-void __fastcall set_window_span_473a30(
+void __fastcall set_window_span(
     void* object, void*, std::int32_t width) noexcept {
   if (load_i32(object, 0x10U) == width) return;
-  refresh_window_thumb_473a5b(object, nullptr, 0);
+  refresh_window_thumb(object, nullptr, 0);
   store_i32(object, 0x10U, width);
 }
 
-void __fastcall redraw_window_frame_4736ec(void* object, void*) noexcept {
-  draw_window_tint_473ae5(object, nullptr, 1U);
-  draw_window_tint_473ae5(object, nullptr, 3U);
-  draw_window_edge_473bef(object, nullptr);
-  draw_window_tint_473ae5(object, nullptr, 0U);
+void __fastcall redraw_window_frame(void* object, void*) noexcept {
+  draw_window_tint(object, nullptr, 1U);
+  draw_window_tint(object, nullptr, 3U);
+  draw_window_edge(object, nullptr);
+  draw_window_tint(object, nullptr, 0U);
 }
 
 }  // namespace caocao::native

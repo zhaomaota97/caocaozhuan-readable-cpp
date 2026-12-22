@@ -133,9 +133,9 @@ void install(
   auto* const global = caocao::native::global_state_4b0770();
   std::fill(global, global + 0x10U, std::uint8_t{0});
   global[7] = transition_byte;
-  caocao::native::sequence_transition_even_name_48b390() = {
+  caocao::native::sequence_transition_even_name() = {
       'R', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
-  caocao::native::sequence_transition_odd_name_48b3a0() = {
+  caocao::native::sequence_transition_odd_name() = {
       'S', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
 }
 
@@ -147,34 +147,34 @@ bool trace_is(std::initializer_list<int> expected) {
 
 int main() {
   install(0U, 0U, 0U, true, 0U, 0U);
-  check(caocao::native::refresh_sequence_record_417ed2() == 0U, 20);
+  check(caocao::native::refresh_sequence_record() == 0U, 20);
   check(std::strcmp(fake.opened_name.data(), "R_00.EEX") == 0, 21);
   check(trace_is({1, 11, 9}), 22);
   check(fake.error_arguments == std::vector<std::string>{"R_00.EEX"}, 35);
 
   install(21U, 0U, 0U, true, 0U, 0U);
-  check(caocao::native::refresh_sequence_record_417ed2() == 0U, 23);
+  check(caocao::native::refresh_sequence_record() == 0U, 23);
   check(std::strcmp(fake.opened_name.data(), "S_10.EEX") == 0, 24);
 
   install(19U, 1U, 10U, false, 0U, 0U);
-  check(caocao::native::refresh_sequence_record_417ed2() == 0U, 25);
+  check(caocao::native::refresh_sequence_record() == 0U, 25);
   check(trace_is({1, 2, 3, 5, 4, 11, 9}), 26);
   check(fake.error_arguments == std::vector<std::string>{""}, 36);
 
   install(19U, 1U, 10U, true, 9U, 1U);
-  check(caocao::native::refresh_sequence_record_417ed2() == 0U, 27);
+  check(caocao::native::refresh_sequence_record() == 0U, 27);
   check(trace_is({1, 2, 3, 5, 4, 6, 7, 10, 11, 9}), 28);
   check(fake.error_arguments == std::vector<std::string>{"S_09.EEX"}, 37);
   check(fake.reads.size() == 1U && fake.reads[0][0] == 0U &&
             fake.reads[0][2] == 10U, 29);
 
   install(19U, 1U, 10U, true, 10U, 0U);
-  check(caocao::native::refresh_sequence_record_417ed2() == 0U, 30);
+  check(caocao::native::refresh_sequence_record() == 0U, 30);
   check(trace_is({1, 2, 3, 5, 4, 6, 7, 8, 10, 11, 9}), 31);
   check(fake.error_arguments == std::vector<std::string>{"S_09.EEX"}, 38);
 
   install(19U, 1U, 10U, true, 10U, 1U);
-  check(caocao::native::refresh_sequence_record_417ed2() == 1U, 32);
+  check(caocao::native::refresh_sequence_record() == 1U, 32);
   check(trace_is({1, 2, 3, 5, 4, 6, 7, 8, 9}), 33);
   check(fake.errors == 0U && fake.freed == 0U, 34);
 

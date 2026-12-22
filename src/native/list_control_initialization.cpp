@@ -50,48 +50,48 @@ void __fastcall default_draw_dialog(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height, std::uint32_t style,
     std::uint32_t mode) noexcept {
-  draw_dialog_window_background_473202(
+  draw_dialog_window_background(
       object, nullptr, x, y, width, height, style, mode);
 }
 
 std::uint32_t __fastcall default_container(
     void* object, void*, std::uint32_t offset, std::uint32_t first,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(object, offset, first, count);
+  return container_extent_pointer(object, offset, first, count);
 }
 
 std::int32_t __fastcall default_record_width(const void* record, void*) noexcept {
-  return dialog_record_width_4075a7(record, nullptr);
+  return dialog_record_width(record, nullptr);
 }
 
 std::uint32_t __fastcall default_decode(
     void* resource, std::int32_t index, std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 std::uint32_t __fastcall default_probe(void* object) noexcept {
-  return container_initial_probe_40e090(object);
+  return container_initial_probe(object);
 }
 
 void __fastcall default_text_color(
     void* unused, void*, std::uint32_t color) noexcept {
   (void)unused;
-  set_text_surface_color_40ec84(fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_color(fixed_text_layout_cursor().surface,
                                 static_cast<std::uint8_t>(color));
 }
 
 void __fastcall default_text_tail_color(
     void* unused, void*, std::uint32_t color) noexcept {
   (void)unused;
-  set_text_surface_tail_color_40ecbc(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(color));
 }
 
 void __fastcall default_move_text(
     void* unused, void*, std::uint32_t x, std::uint32_t y) noexcept {
   (void)unused;
-  move_text_to(fixed_text_layout_cursor_492f38(), x, y);
+  move_text_to(fixed_text_layout_cursor(), x, y);
 }
 
 std::uint8_t* __fastcall default_nondigits(void* record, void*) noexcept {
@@ -110,7 +110,7 @@ void* default_list_window() noexcept {
 }
 
 void* default_main_window() noexcept {
-  return list_control_main_window_4b6a68();
+  return list_control_main_window();
 }
 
 void* __stdcall system_set_parent(void* window, void* parent) noexcept {
@@ -148,21 +148,21 @@ std::int32_t default_list_height() noexcept { return kDefaultListHeight; }
 constexpr ListControlInitializationDependencies kDefaultDependencies = {
     &default_store,
     &default_draw_dialog,
-    &select_surface_draw_base_47cae3,
-    &retain_render_frame_41e5db,
+    &select_surface_draw_base,
+    &retain_render_frame,
     &default_container,
     &default_record_width,
     &default_decode,
     &default_probe,
-    &draw_surface_bitmap_47e09b,
+    &draw_surface_bitmap,
     &default_text_color,
     &default_text_tail_color,
     &default_move_text,
     &default_nondigits,
     &default_format,
-    &configure_selected_primary_surface_47d1f1,
-    &fill_dialog_rectangle_41e6a3,
-    &release_render_frame_41e5f6,
+    &configure_selected_primary_surface,
+    &fill_dialog_rectangle,
+    &release_render_frame,
     &default_list_window,
     &default_main_window,
     &system_set_parent,
@@ -187,7 +187,7 @@ void reset_list_control_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall initialize_list_control_46d749(void* object) noexcept {
+std::int32_t __fastcall initialize_list_control(void* object) noexcept {
   auto& hooks = dependencies;
   const auto window = load_u32(object, 0x04U);
   hooks.store_object(object, nullptr, 0U);

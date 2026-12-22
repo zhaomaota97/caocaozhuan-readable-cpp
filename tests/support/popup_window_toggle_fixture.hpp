@@ -113,7 +113,7 @@ inline std::string run(const Vector& input) {
   current.events.clear();
   caocao::native::reset_popup_window_toggle_dependencies();
   caocao::native::popup_window_toggle_dependencies() = dependencies();
-  caocao::native::toggle_popup_window_449d96();
+  caocao::native::toggle_popup_window();
   caocao::native::reset_popup_window_toggle_dependencies();
   return "name=" + input.name + " events=" + current.events;
 }

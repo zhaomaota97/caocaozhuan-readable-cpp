@@ -30,7 +30,7 @@ void reset_action_dialog_detail_dependencies() noexcept;
 
 // Native function 0x0046A6AE. Paint the matching enabled detail control 0x58E
 // or 0x58F through its corresponding stride-0x20 styled-text block.
-void __fastcall draw_action_dialog_detail_46a6ae(
+void __fastcall draw_action_dialog_detail(
     void* receiver, void* unused_edx, void* device_context,
     void* window) noexcept;
 

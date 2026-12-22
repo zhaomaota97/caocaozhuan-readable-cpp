@@ -21,9 +21,9 @@ std::uint8_t* __fastcall default_record_coordinates_403360(
 }
 
 constexpr MapCameraAlignmentDependencies kDefaultDependencies = {
-    &animate_map_origin_454cef,
+    &animate_map_origin,
     &default_record_coordinates_403360,
-    &byte_saturating_subtract_47fad0,
+    &byte_saturating_subtract,
 };
 
 MapCameraAlignmentDependencies dependencies = kDefaultDependencies;
@@ -64,11 +64,11 @@ void reset_map_camera_alignment_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall align_camera_to_unit_454f10(
+void __fastcall align_camera_to_unit(
     void* object, void* unused_edx, std::uint32_t unit_index,
     std::uint32_t mode) noexcept {
   (void)unused_edx;
-  auto* const record = differential_unit_record_4b2c50(
+  auto* const record = differential_unit_record(
       unit_index & 0xFFU);
   const auto packed = load_u16(record, 6U);
   const auto unit_x = static_cast<std::uint8_t>(packed);
@@ -101,11 +101,11 @@ void __fastcall align_camera_to_unit_454f10(
   if (mode == 0U) {
     dependencies.set_origin_454cef(object, nullptr, x, y);
   } else {
-    set_map_origin_45503f(object, nullptr, unit_x, unit_y);
+    set_map_origin(object, nullptr, unit_x, unit_y);
   }
 }
 
-void __fastcall set_map_origin_45503f(
+void __fastcall set_map_origin(
     void* object, void* unused_edx, std::uint8_t x,
     std::uint8_t y) noexcept {
   (void)unused_edx;
@@ -113,8 +113,8 @@ void __fastcall set_map_origin_45503f(
   const auto height_cells = signed_extent_byte(field_u32_455e6b(object));
   const auto half_width = static_cast<std::uint8_t>(width_cells / 2U);
   const auto half_height = static_cast<std::uint8_t>(height_cells / 2U);
-  auto target_x = byte_saturating_subtract_47fad0(x, half_width);
-  auto target_y = byte_saturating_subtract_47fad0(y, half_height);
+  auto target_x = byte_saturating_subtract(x, half_width);
+  auto target_y = byte_saturating_subtract(y, half_height);
   const auto dimensions = global_state_snapshot();
 
   if (static_cast<std::uint32_t>(target_x) + width_cells >
@@ -134,13 +134,13 @@ void __fastcall set_map_origin_45503f(
       object, nullptr, target_x, target_y);
 }
 
-void __fastcall follow_map_unit_455123(
+void __fastcall follow_map_unit(
     void* object, void* unused_edx, std::uint8_t pixel_x,
     std::uint8_t pixel_y, std::uint32_t unit_index) noexcept {
   (void)unused_edx;
   const auto width_cells = signed_extent_byte(field_u32_455e44(object));
   const auto height_cells = signed_extent_byte(field_u32_455e6b(object));
-  auto* const record = differential_unit_record_4b2c50(
+  auto* const record = differential_unit_record(
       unit_index & 0xFFU);
   const auto packed = load_u16(
       dependencies.record_coordinates_403360(record, nullptr), 0U);

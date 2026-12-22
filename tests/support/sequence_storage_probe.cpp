@@ -174,10 +174,10 @@ std::string snapshot(const Vector& vector) {
                                                      &free_block};
   std::uint32_t returned = 0;
   if (vector.address == 0x0040FE1FU) {
-    returned = caocao::native::replace_sequence_pointer_array_40fe1f(
+    returned = caocao::native::replace_sequence_pointer_array(
         object.data(), nullptr, vector.values[0], vector.values.data() + 1);
   } else {
-    returned = caocao::native::fill_sequence_pointer_blocks_40ff90(
+    returned = caocao::native::fill_sequence_pointer_blocks(
         object.data(), nullptr, vector.values[0], vector.values.data() + 1);
   }
   caocao::native::sequence_storage_dependencies() = old_dependencies;

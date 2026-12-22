@@ -22,7 +22,7 @@ struct ActionStatusRenderDependencies {
   ActionStatusRenderTextSetterEntry set_shadow_enabled_40ed0a;
   ActionStatusRenderTextSetterEntry set_color_40ec84;
   ActionStatusRenderTextSetterEntry set_shadow_index_40ecf4;
-  ActionStatusRenderCopyEntry copy_selected_record_4430e0;
+  ActionStatusRenderCopyEntry copy_selected_record;
   ActionStatusRenderFormattedTextEntry draw_formatted_text_40faa0;
 };
 
@@ -34,7 +34,7 @@ void reset_action_status_render_dependencies() noexcept;
 // state zero when the highlighted argument is nonzero and record byte +0x0D
 // has bit two set, draw the action record name through the fixed text surface
 // at 0x00492F38, then restore the native default text attributes.
-void __fastcall render_action_status_text_4403aa(
+void __fastcall render_action_status_text(
     const void* object, void* unused_edx, std::uint32_t highlighted) noexcept;
 
 }  // namespace caocao::native

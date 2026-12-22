@@ -255,7 +255,7 @@ std::string run(const Vector& vector) {
                           ? static_cast<std::uintptr_t>(vector.lparam)
                           : reinterpret_cast<std::uintptr_t>(row.data());
 
-  const auto result = caocao::native::dispatch_action_panel_message_464a97(
+  const auto result = caocao::native::dispatch_action_panel_message(
       object.data(), nullptr,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.message, static_cast<std::uintptr_t>(vector.wparam),

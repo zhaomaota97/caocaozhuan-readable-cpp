@@ -54,7 +54,7 @@ std::intptr_t __stdcall system_send_message(
 
 std::uint32_t __cdecl system_query_state_mask(
     const void* state, std::uint32_t mask) noexcept {
-  return word_mask_nonzero_40db83(state, nullptr, mask);
+  return word_mask_nonzero(state, nullptr, mask);
 }
 
 std::uint8_t __fastcall system_read_choice(
@@ -74,15 +74,15 @@ std::uint8_t __fastcall system_read_resource_mode(
 
 void __cdecl system_set_session_end(
     void* item, std::int32_t ending) noexcept {
-  set_window_session_end_41b8cf(item, ending);
+  set_window_session_end(item, ending);
 }
 
 void __cdecl system_apply_selection(void* parent) noexcept {
-  apply_configuration_window_selection_41b92d(parent);
+  apply_configuration_window_selection(parent);
 }
 
 void __cdecl system_initialize_controls(void* parent) noexcept {
-  initialize_configuration_window_controls_41bdb1(parent);
+  initialize_configuration_window_controls(parent);
 }
 
 std::intptr_t __stdcall system_end_dialog(
@@ -101,7 +101,7 @@ std::int32_t __stdcall system_update_window(void* window) noexcept {
 }
 
 void __cdecl system_reparent(void* parent) noexcept {
-  reparent_child_window_47252b(parent);
+  reparent_child_window(parent);
 }
 
 void __cdecl system_repaint(void* window, std::uintptr_t) noexcept {
@@ -119,7 +119,7 @@ std::uint8_t __fastcall system_apply_mode(
 std::intptr_t __cdecl system_item_descriptor(
     std::uint32_t selector) noexcept {
   return static_cast<std::intptr_t>(
-      initialization_block_pointer_offset_40af14(selector));
+      initialization_block_pointer_offset(selector));
 }
 
 void __cdecl system_store_selection(std::uint32_t selection) noexcept {
@@ -143,10 +143,10 @@ constexpr ConfigurationWindowDependencies kDefaultDependencies = {
     &system_reparent,
     &system_repaint,
     &system_apply_mode,
-    &draw_window_border_default_47128b,
-    &draw_window_styled_border_default_47158b,
-    &draw_window_owner_draw_default_471981,
-    &draw_window_list_item_default_471fde,
+    &draw_window_border_default,
+    &draw_window_styled_border_default,
+    &draw_window_owner_draw_default,
+    &draw_window_list_item_default,
     &constant_41c3b0,
     &system_item_descriptor,
     &system_store_selection,
@@ -195,13 +195,13 @@ std::intptr_t __stdcall configuration_window_procedure_41badd(
       parent, message, wparam, lparam, dependencies);
 }
 
-void __cdecl initialize_configuration_window_controls_41bdb1(
+void __cdecl initialize_configuration_window_controls(
     void* parent) noexcept {
   initialize_configuration_window_controls_41bdb1_with_dependencies(
       parent, dependencies);
 }
 
-std::intptr_t __stdcall selection_window_procedure_41c069(
+std::intptr_t __stdcall selection_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
   return selection_window_procedure_41c069_with_dependencies(
@@ -258,7 +258,7 @@ std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
     }
     case 0x0135U: {
       const auto previous = apply_requested_mode(parent, hooks);
-      hooks.draw_owner_button_71981(
+      hooks.draw_owner_button(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr, nullptr);
       restore_mode(previous, hooks);
@@ -332,7 +332,7 @@ std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
           1, nullptr);
       return 1;
     case 0x0135U:
-      hooks.draw_owner_button_71981(
+      hooks.draw_owner_button(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr, nullptr);
       return 1;

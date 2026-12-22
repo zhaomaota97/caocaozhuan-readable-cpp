@@ -27,24 +27,24 @@ void reset_action_record_state_dependencies() noexcept;
 
 // Native function 0x00407818. Class values 0x10 and 0x11 return one, class
 // 0x2B returns four, and every other class falls back to marker 0x2B.
-std::uint8_t __fastcall action_record_special_class_407818(
+std::uint8_t __fastcall action_record_special_class(
     const void* record, void* unused_edx) noexcept;
 
 // Native function 0x0043F917. Resolve the selected action record from the
 // unit's first dword and return the byte produced by 0x00407818. The final
 // wrapper name retains the historical Ghidra signature, but the native AL
 // value survives 0x0043F917 and is consumed by 0x0045533D.
-std::uint8_t __fastcall action_record_special_class_discarded_43f917(
+std::uint8_t __fastcall action_record_special_class_discarded(
     const std::uint32_t* unit_record) noexcept;
 
 // Native function 0x0043F935. Preserve state 0 and 0xFF; for every other
 // action-record state byte store 0xFF and return it.
-std::uint8_t __fastcall action_record_state_or_invalidate_43f935(
+std::uint8_t __fastcall action_record_state_or_invalidate(
     const std::uint32_t* unit_record) noexcept;
 
 // Native function 0x0043F98E. Update one of the six state bytes at object
 // offsets 0x18..0x1D according to its current low range and the enabled flag.
-void __fastcall action_set_direction_state_43f98e(
+void __fastcall action_set_direction_state(
     void* object, void* unused_edx, std::uint8_t index,
     std::int32_t enabled) noexcept;
 

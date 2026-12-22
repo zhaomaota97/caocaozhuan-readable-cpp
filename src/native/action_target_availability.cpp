@@ -19,7 +19,7 @@ constexpr std::uint8_t kUnavailable = 0xFFU;
 std::uint8_t __fastcall default_map_code(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  const auto address = container_extent_pointer_47fa40(
+  const auto address = container_extent_pointer(
       container, offset, first_index, count);
   return *reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(address));
@@ -38,7 +38,7 @@ std::uint8_t __cdecl default_action_code(
 
 std::uint32_t __fastcall default_action_cost(
     const void* object, void*, std::uint32_t action) noexcept {
-  return action_movement_cost_43f7cf(
+  return action_movement_cost(
       object, nullptr, static_cast<std::uint8_t>(action));
 }
 
@@ -62,7 +62,7 @@ void reset_action_target_availability_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall target_action_is_available_4401a8(
+std::uint32_t __fastcall target_action_is_available(
     const void* object, void* unused_edx,
     const std::uint8_t* coordinates) noexcept {
   auto& hooks = action_target_availability_dependencies();

@@ -156,7 +156,7 @@ void test_ordering() {
   std::array<std::uint8_t, 8> bytes = {7U, 2U, 9U, 1U, 5U, 3U, 8U, 4U};
   comparison_calls = 0;
   comparison_context = 0;
-  caocao::native::sort_session_bytes_45bdc3(
+  caocao::native::sort_session_bytes(
       bytes.data(), static_cast<std::uint32_t>(bytes.size()),
       &numeric_compare, 0U, 0x12345678U);
   require(bytes == std::array<std::uint8_t, 8>{
@@ -165,7 +165,7 @@ void test_ordering() {
   require(comparison_context == 0x12345678U);
 
   bytes = {7U, 2U, 9U, 1U, 5U, 3U, 8U, 4U};
-  caocao::native::sort_session_bytes_45bdc3(
+  caocao::native::sort_session_bytes(
       bytes.data(), static_cast<std::uint32_t>(bytes.size()),
       &numeric_compare, 1U, 0x87654321U);
   require(bytes == std::array<std::uint8_t, 8>{

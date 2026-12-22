@@ -57,10 +57,10 @@ int main() {
   using namespace caocao::native;
   const auto previous_send = get_send_message_entry();
   const auto previous_destroy =
-      native_object_lifecycle_dependencies().destroy_vtable_object_475830;
+      native_object_lifecycle_dependencies().destroy_vtable_object;
   const auto previous_end = window_control_dependencies().end_dialog;
   set_send_message_entry(&send_message);
-  native_object_lifecycle_dependencies().destroy_vtable_object_475830 =
+  native_object_lifecycle_dependencies().destroy_vtable_object =
       &destroy_object;
   window_control_dependencies().end_dialog = &end_dialog;
 
@@ -72,22 +72,22 @@ int main() {
 
   trace = {};
   trace.message_result = 1;
-  expect(query_window_session_end_41b8af(
+  expect(query_window_session_end(
       reinterpret_cast<void*>(window_10)));
   expect(trace.messages == std::vector<std::array<std::uintptr_t, 4>>{{
       window_10, 0x00f0U, 0U, 0U}});
 
   trace = {};
   trace.message_result = 0;
-  expect(!query_window_session_end_41b8af(
+  expect(!query_window_session_end(
       reinterpret_cast<void*>(window_10)));
   trace.message_result = -1;
-  expect(!query_window_session_end_41b8af(
+  expect(!query_window_session_end(
       reinterpret_cast<void*>(window_10)));
 
   for (const std::int32_t ending : {0, 1, -1, 0x10000}) {
     trace = {};
-    set_window_session_end_41b8cf(
+    set_window_session_end(
         reinterpret_cast<void*>(window_10), ending);
     expect(trace.messages.size() == 1U);
     expect(trace.messages[0] == std::array<std::uintptr_t, 4>{
@@ -96,7 +96,7 @@ int main() {
   }
 
   trace = {};
-  destroy_window_control_subobject_41c290(object.data());
+  destroy_window_control_subobject(object.data());
   expect(trace.destroyed == std::vector<std::uintptr_t>{
       reinterpret_cast<std::uintptr_t>(object.data()) + 0x0cU});
   expect(trace.messages.empty());
@@ -105,26 +105,26 @@ int main() {
        {std::intptr_t{0}, std::intptr_t{-1}, std::intptr_t{0x12345678}}) {
     trace = {};
     trace.message_result = message_result;
-    expect(notify_window_control_1004_41c3c0(object.data()) == message_result);
+    expect(notify_window_control_1004(object.data()) == message_result);
     expect(trace.messages == std::vector<std::array<std::uintptr_t, 4>>{{
         window_10, 0x1004U, 0U, 0U}});
   }
 
   trace = {};
-  notify_window_control_101d_41c430(
+  notify_window_control_101d(
       object.data(), nullptr, 0x1234abcdU);
   expect(trace.messages == std::vector<std::array<std::uintptr_t, 4>>{{
       window_10, 0x101dU, 0x1234abcdU, 0U}});
 
   trace = {};
-  close_window_control_dialog_41c4b0(object.data());
+  close_window_control_dialog(object.data());
   expect(trace.ended == std::vector<std::array<std::uintptr_t, 2>>{{window_04,
       static_cast<std::uintptr_t>(static_cast<std::intptr_t>(-1))}});
   expect(trace.messages.empty());
 
   reset_window_control_dependencies();
   window_control_dependencies().end_dialog = previous_end;
-  native_object_lifecycle_dependencies().destroy_vtable_object_475830 =
+  native_object_lifecycle_dependencies().destroy_vtable_object =
       previous_destroy;
   set_send_message_entry(previous_send);
   std::cout << "O\n";

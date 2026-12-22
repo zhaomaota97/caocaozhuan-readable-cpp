@@ -345,7 +345,7 @@ inline std::string run_render(const Vector& vector) {
       &string_length, &set_state, &set_color, &set_tail, &select_surface,
       &frame_begin, &configure, &rectangle, &move, &formatted, &frame_end,
   };
-  render_title_list_row_473c61(&row, nullptr);
+  render_title_list_row(&row, nullptr);
   reset_title_list_row_render_dependencies();
   return trace + "state-field:" + hex32(row.state);
 }
@@ -359,7 +359,7 @@ inline std::string run_draw_rows(const Vector& vector) {
   trace.clear();
   auto& hooks = title_list_row_sequence_dependencies();
   hooks = {&frame_begin, &initialize_row, &render_row, &frame_end};
-  draw_title_list_rows_4740e5(
+  draw_title_list_rows(
       list.data(), nullptr, static_cast<std::int32_t>(vector.x),
       static_cast<std::int32_t>(vector.y), vector.row_step,
       static_cast<std::uint8_t>(vector.fixed_origin));
@@ -378,7 +378,7 @@ inline std::string run_process_rows(const Vector& vector) {
   trace.clear();
   auto& hooks = title_list_row_interaction_dependencies();
   hooks = {&interact_row};
-  const auto result = process_title_list_rows_4741df(list.data(), nullptr);
+  const auto result = process_title_list_rows(list.data(), nullptr);
   reset_title_list_row_interaction_dependencies();
   current_list = nullptr;
   return trace + "result:" + hex32(result);
@@ -394,7 +394,7 @@ inline std::string run_has_state(const Vector& vector) {
   trace.clear();
   auto& hooks = title_list_row_state_dependencies();
   hooks = {&row_state};
-  const auto result = title_list_has_row_state_474237(list.data(), nullptr);
+  const auto result = title_list_has_row_state(list.data(), nullptr);
   reset_title_list_row_state_dependencies();
   current_list = nullptr;
   return trace + "result:" + hex32(result);
@@ -417,7 +417,7 @@ inline std::string run_interaction(const Vector& vector) {
       &rectangle, &bitmap, &wait_end, &start_delay, &wait_delay, &render_row,
       &frame_end,
   };
-  const auto result = process_title_row_interaction_473e33(&row, nullptr);
+  const auto result = process_title_row_interaction(&row, nullptr);
   reset_title_list_row_pointer_dependencies();
   return trace + "result:" + hex32(result) + "state-field:" + hex32(row.state);
 }

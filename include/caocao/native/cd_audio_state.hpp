@@ -41,28 +41,28 @@ void reset_cd_audio_state_dependencies() noexcept;
 // Native function 0x004744D4. Stop the device at holder offset four with
 // parameter zero, clear the remembered track dword and preserve CDAudioStop's
 // full 32-bit return value.
-std::uint32_t __fastcall stop_cd_audio_4744d4(void* holder) noexcept;
+std::uint32_t __fastcall stop_cd_audio(void* holder) noexcept;
 
 // Native function 0x0047454C. Query the four playback-position bytes at holder
 // offsets 0x1C..0x1F, returning -1 on failure or the zero-extended minute byte.
-std::uint32_t __fastcall get_cd_audio_playing_pos_47454c(void* holder) noexcept;
+std::uint32_t __fastcall get_cd_audio_playing_pos(void* holder) noexcept;
 
 // Native function 0x004743E1. Initialize CD audio, write the discovered drive
 // count at holder +0, repeatedly open the fixed name until successful or the
 // native retry prompt declines, and return one only for a valid device handle.
-std::uint32_t __fastcall initialize_cd_audio_4743e1(void* holder) noexcept;
+std::uint32_t __fastcall initialize_cd_audio(void* holder) noexcept;
 
 // Native function 0x00474458. Require a nonzero drive letter, leave the current
 // track untouched when it is already playing, otherwise stop first, play the
 // requested track and remember it only after a successful import call.
-std::uint32_t __fastcall play_cd_track_474458(
+std::uint32_t __fastcall play_cd_track(
     void* holder, void* unused_edx, std::uint32_t track,
     std::uint32_t parameter) noexcept;
 
 // Native function 0x004745B1. For track indexes below 0x16, publish the low
 // byte to the fixed configuration byte and play only when status bit 0x2000 is
 // set; ignore the nested play result.
-void __fastcall select_cd_track_4745b1(
+void __fastcall select_cd_track(
     void* holder, void* unused_edx, std::uint32_t track,
     std::uint32_t parameter) noexcept;
 

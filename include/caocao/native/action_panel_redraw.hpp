@@ -20,6 +20,6 @@ void reset_action_panel_redraw_dependencies() noexcept;
 
 // Native function 0x0047963C. Invalidate controls 0x560, 0x564 and 0x565 in
 // the native order with a null update rectangle, null region and RDW_INVALIDATE.
-void __cdecl redraw_action_panel_controls_47963c(void* dialog) noexcept;
+void __cdecl redraw_action_panel_controls(void* dialog) noexcept;
 
 }  // namespace caocao::native

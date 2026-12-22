@@ -23,7 +23,7 @@ void write_u32(void* object, std::uint32_t offset,
 
 }  // namespace
 
-std::uint8_t* __fastcall serialize_action_record_408f2e(
+std::uint8_t* __fastcall serialize_action_record(
     const void* record, void*, std::uint8_t* output) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(record);
   const auto selected = read_u16(record, 4U);
@@ -64,7 +64,7 @@ std::uint8_t* __fastcall serialize_action_record_408f2e(
   return cursor + 3U;
 }
 
-std::uint8_t* __fastcall deserialize_action_record_409188(
+std::uint8_t* __fastcall deserialize_action_record(
     void* record, void*, const std::uint8_t* input) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(record);
   write_u32(record, 4U, static_cast<std::uint16_t>(

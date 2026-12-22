@@ -57,7 +57,7 @@ void __fastcall install_tracker(
 void __cdecl layout_columns(
     void* window, const char* const* texts,
     const void* const* child_windows) noexcept {
-  layout_window_columns_472281(window, texts, child_windows);
+  layout_window_columns(window, texts, child_windows);
 }
 
 std::intptr_t __stdcall send_message(
@@ -79,7 +79,7 @@ std::int32_t __stdcall show_window(
 bool __fastcall insert_action(
     void* object, void* unused_edx, std::uint32_t action_index,
     const void* action_record) noexcept {
-  return insert_action_request_463d83(object, unused_edx, action_index,
+  return insert_action_request(object, unused_edx, action_index,
                                       action_record);
 }
 
@@ -97,7 +97,7 @@ void* __stdcall get_parent(void* window) noexcept {
 }
 
 void __cdecl center_window(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 constexpr RichEditModalInitializationDependencies kDefaultDependencies = {
@@ -136,7 +136,7 @@ void reset_rich_edit_modal_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_rich_edit_modal_46f161(
+void __fastcall initialize_rich_edit_modal(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;

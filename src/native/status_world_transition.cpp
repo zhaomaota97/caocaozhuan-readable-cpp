@@ -30,12 +30,12 @@ std::uint8_t __fastcall default_read_scene_byte(void*, void*) noexcept {
 std::uint32_t __cdecl default_container_extent(
     void* object, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 void* __cdecl default_record_at(std::uint16_t index) noexcept {
-  return status_record_object_426aa8(index);
+  return status_record_object(index);
 }
 
 void __fastcall default_unpack_unit_status(
@@ -76,34 +76,34 @@ std::uint32_t __cdecl default_create_with_fallback(
     std::uint16_t field_08, std::uint16_t field_0a,
     std::uint16_t field_0c, std::uint16_t field_0e,
     std::uint16_t field_2e, std::uint16_t field_2c) noexcept {
-  return create_status_record_with_fallback_428eb0(
+  return create_status_record_with_fallback(
       identifier, x, y, field_08, field_0a, field_0c, field_0e,
       field_2e, field_2c);
 }
 
 void __cdecl default_switch_status_mode(std::uint16_t mode) noexcept {
-  switch_status_mode_42739b(mode);
+  switch_status_mode(mode);
 }
 
 void __cdecl default_render_status_map() noexcept {
-  render_status_map_frame_4281b3();
+  render_status_map_frame();
 }
 
 void __cdecl default_restore_palette() noexcept {
-  restore_loaded_palette_41e405();
+  restore_loaded_palette();
 }
 
 void __cdecl default_render_action_text(char* text) noexcept {
-  render_action_window_text_47650f(text);
+  render_action_window_text(text);
 }
 
 void __cdecl default_render_notice_text(char* text) noexcept {
-  render_notice_window_text_476612(text);
+  render_notice_window_text(text);
 }
 
 std::uint32_t __cdecl default_execute_title_action(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
-  return execute_title_menu_action_42f699(mode, arguments);
+  return execute_title_menu_action(mode, arguments);
 }
 
 void __fastcall default_initialize_status_windows(
@@ -142,13 +142,13 @@ void reset_status_world_transition_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl finish_status_world_transition_42a054() noexcept {
+void __cdecl finish_status_world_transition() noexcept {
   auto& access = status_world_transition_dependencies();
-  auto* const sentinel = status_sentinel_object_49efa8();
+  auto* const sentinel = status_sentinel_object();
   const std::uint16_t zero = 0U;
   std::memcpy(sentinel, &zero, sizeof(zero));
 
-  if (scene_status_mode_4aab94() == 1U) {
+  if (scene_status_mode() == 1U) {
     auto* const scene_state = reinterpret_cast<void*>(kStatusSceneState);
     const auto first_byte = access.read_scene_byte_418e10(scene_state, nullptr);
     const auto second_byte = access.read_scene_byte_418e10(scene_state, nullptr);
@@ -198,19 +198,19 @@ void __cdecl finish_status_world_transition_42a054() noexcept {
       record = static_cast<std::uint8_t*>(record) + 0x40U;
     }
 
-    access.switch_status_mode_42739b(1U);
-    set_scene_status_mode_4aab94(0U);
+    access.switch_status_mode(1U);
+    set_scene_status_mode(0U);
     access.render_status_map_4281b3();
     access.restore_palette_41e405();
-    access.render_action_text_47650f(action_text_buffer_4a1128().data());
-    access.render_notice_text_476612(notice_text_buffer_4b0758().data());
+    access.render_action_text_47650f(action_text_buffer().data());
+    access.render_notice_text_476612(notice_text_buffer().data());
     access.execute_title_action_42f699(
         2U, reinterpret_cast<const std::uint32_t*>(
-                notice_text_buffer_4b0758().data()));
+                notice_text_buffer().data()));
     access.initialize_status_windows(
-        fixed_zero_state_496f38().data(), nullptr, 0);
+        fixed_zero_state().data(), nullptr, 0);
   } else {
-    access.switch_status_mode_42739b(0U);
+    access.switch_status_mode(0U);
     access.render_status_map_4281b3();
   }
 }

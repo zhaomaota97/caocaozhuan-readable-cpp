@@ -40,7 +40,7 @@ void reset_configuration_block_access_dependencies() noexcept;
 // the first argument, and write the whole block at offset zero. If opening the
 // existing file failed, write only the replacement byte at that selected
 // offset. Always close and then release the holder.
-void __cdecl write_configuration_block_41a1b0(
+void __cdecl write_configuration_block(
     std::uint32_t selector, std::uint8_t value) noexcept;
 
 // Native function 0x0041A284. Open SVCMN.E5S read-write. If it already exists,
@@ -48,7 +48,7 @@ void __cdecl write_configuration_block_41a1b0(
 // complete 0x6C-byte block, and write the whole block at offset zero. Read one
 // byte from the offset selected by the low eight bits of the argument, close
 // and release the holder, and return the byte read.
-std::uint8_t __cdecl read_configuration_block_41a284(
+std::uint8_t __cdecl read_configuration_block(
     std::uint32_t selector) noexcept;
 
 void __cdecl write_configuration_block_41a1b0_with_dependencies(

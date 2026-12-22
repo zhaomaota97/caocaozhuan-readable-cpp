@@ -18,8 +18,8 @@ using WindowRuntimeMenuEntry = void(__cdecl*)(std::uint32_t) noexcept;
 struct WindowRuntimeDependencies {
   WindowRuntimeIsWindowEntry is_window;
   WindowRuntimeLockEntry lock_window_update;
-  WindowRuntimeMethodIntEntry render_window_image_463183;
-  WindowRuntimeMethodIntEntry activate_window_content_462b2c;
+  WindowRuntimeMethodIntEntry render_window_image;
+  WindowRuntimeMethodIntEntry activate_window_content;
   WindowRuntimeConstructorEntry construct_title_window_476063;
   WindowRuntimeConstructorEntry construct_session_window_475d21;
   WindowRuntimeShowEntry show_window;
@@ -34,12 +34,12 @@ void reset_window_runtime_dependencies() noexcept;
 
 // Native function 0x00476029. Render action module +0xB4 for selector zero and
 // +0xE0 for every nonzero selector using the supplied render mode.
-void __fastcall render_action_window_476029(
+void __fastcall render_action_window(
     void* object, void*, std::int32_t selector, std::int32_t mode) noexcept;
 
 // Native function 0x00476176. When the object's toolbar window is valid, lock
 // updates while activating its three content modules in order, then unlock.
-void __fastcall update_title_window_content_476176(
+void __fastcall update_title_window_content(
     void* object, void*, std::int32_t selector) noexcept;
 
 // Native functions 0x004761D9 and 0x00476203. Construct the fixed title or
@@ -51,7 +51,7 @@ bool __cdecl construct_session_window_476203(void* parent) noexcept;
 // Native functions 0x0047645E and 0x004764B8. Hide the active fixed window,
 // destroy or reset the previous fixed object, reconstruct the title or session
 // window, send it command message five, show it with SW_SHOW, and reset menu 0.
-void __cdecl reset_title_window_47645e() noexcept;
-void __cdecl reset_session_window_4764b8() noexcept;
+void __cdecl reset_title_window() noexcept;
+void __cdecl reset_session_window() noexcept;
 
 }  // namespace caocao::native

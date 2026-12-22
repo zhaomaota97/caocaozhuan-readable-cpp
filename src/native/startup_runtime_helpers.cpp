@@ -21,12 +21,12 @@ std::uint32_t __stdcall system_get_current_directory(
   return ::GetCurrentDirectoryA(capacity, buffer);
 }
 
-std::uint32_t __cdecl native_abort_482770() noexcept {
+std::uint32_t __cdecl native_abort() noexcept {
   using Entry = std::uint32_t (__cdecl*)();
   return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00482770U))();
 }
 
-std::uint32_t __cdecl native_terminate_483e80() noexcept {
+std::uint32_t __cdecl native_terminate() noexcept {
   using Entry = std::uint32_t (__cdecl*)();
   return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00483E80U))();
 }
@@ -38,10 +38,10 @@ std::uint32_t __cdecl read_fixed_global_u32(
 
 constexpr StartupRuntimeHelperDependencies kDefaultDependencies = {
     &system_get_current_directory,
-    &draw_surface_masked_bitmap_47e382,
+    &draw_surface_masked_bitmap,
     &read_fixed_global_u32,
-    &native_abort_482770,
-    &native_terminate_483e80,
+    &native_abort,
+    &native_terminate,
 };
 
 StartupRuntimeHelperDependencies dependencies = kDefaultDependencies;
@@ -57,7 +57,7 @@ void reset_startup_runtime_helper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl current_drive_from_directory_4805a0() noexcept {
+std::uint32_t __cdecl current_drive_from_directory() noexcept {
   char directory[kDirectoryCapacity];
   auto& hooks = startup_runtime_helper_dependencies();
   (void)hooks.get_current_directory(kDirectoryCapacity, directory);
@@ -66,17 +66,17 @@ std::uint32_t __cdecl current_drive_from_directory_4805a0() noexcept {
   return first - 0x60U;
 }
 
-void __stdcall guarded_masked_draw_4806bd(
+void __stdcall guarded_masked_draw(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask) noexcept {
   auto& hooks = startup_runtime_helper_dependencies();
   const auto* const enable =
       reinterpret_cast<const void*>(kMaskedDrawEnableAddress);
   if (hooks.read_global_u32(enable) == 0U) return;
-  hooks.draw_masked_bitmap_47e382(x, y, width, height, mask);
+  hooks.draw_masked_bitmap(x, y, width, height, mask);
 }
 
-std::uint32_t __cdecl dispatch_exception_or_abort_482230(
+std::uint32_t __cdecl dispatch_exception_or_abort(
     const void* const* exception_pointer) noexcept {
   const auto* const record =
       static_cast<const std::uint32_t*>(*exception_pointer);

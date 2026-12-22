@@ -107,7 +107,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_mode_dependencies() = dependencies();
-  toggle_action_dialog_mode_46b9dc(
+  toggle_action_dialog_mode(
       object.data(), nullptr, vector.next_mode);
   reset_action_dialog_mode_dependencies();
   return current.events + "state=" + hex32(object[0x08]) + ';';

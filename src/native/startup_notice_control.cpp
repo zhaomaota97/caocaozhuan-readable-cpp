@@ -17,7 +17,7 @@ std::uint32_t __cdecl unavailable_dispatch(std::uint32_t) noexcept {
 }
 
 std::uint32_t __cdecl native_title_dispatch(std::uint32_t mode) noexcept {
-  return execute_title_menu_action_42f699(mode, nullptr);
+  return execute_title_menu_action(mode, nullptr);
 }
 
 std::uint32_t __fastcall unavailable_transition_event(
@@ -26,9 +26,9 @@ std::uint32_t __fastcall unavailable_transition_event(
 }
 
 constexpr StartupNoticeControlDependencies kDefaultDependencies = {
-    &string_copy_47fc7d,
-    &render_action_window_text_47650f,
-    &render_notice_window_text_476612,
+    &string_copy,
+    &render_action_window_text,
+    &render_notice_window_text,
     &native_title_dispatch,
     &unavailable_transition_event,
     &pump_window_message_47eac4,
@@ -54,11 +54,11 @@ void reset_startup_notice_control_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::array<char, 0x16>& action_text_buffer_4a1128() noexcept {
+std::array<char, 0x16>& action_text_buffer() noexcept {
   return action_text;
 }
 
-std::array<char, 0x16>& notice_text_buffer_4b0758() noexcept {
+std::array<char, 0x16>& notice_text_buffer() noexcept {
   return notice_text;
 }
 
@@ -66,21 +66,21 @@ std::array<std::uint8_t, 0x3D0C>& fixed_scene_state_492f90() noexcept {
   return fixed_scene_state;
 }
 
-void __cdecl route_action_text_40bb48(const char* text) noexcept {
+void __cdecl route_action_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
   (void)access.copy_47fc7d(action_text.data(), text);
   access.show_action_text_47650f(action_text.data());
   (void)access.dispatch_title_action_42f699(2U);
 }
 
-void __cdecl route_notice_text_40bb78(const char* text) noexcept {
+void __cdecl route_notice_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
   (void)access.copy_47fc7d(notice_text.data(), text);
   access.show_notice_text_476612(notice_text.data());
   (void)access.dispatch_title_action_42f699(2U);
 }
 
-void __cdecl wait_for_startup_transition_40bba8() noexcept {
+void __cdecl wait_for_startup_transition() noexcept {
   auto& access = startup_notice_control_dependencies();
   auto& transition = attract_transition_state_4abf9c();
   while ((transition & 0x6EU) == 0U) {
@@ -91,7 +91,7 @@ void __cdecl wait_for_startup_transition_40bba8() noexcept {
   }
 }
 
-void __fastcall poll_fixed_scene_count_44c601(
+void __fastcall poll_fixed_scene_count(
     void* receiver, void* unused_edx) noexcept {
   (void)receiver;
   (void)unused_edx;

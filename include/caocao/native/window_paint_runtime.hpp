@@ -67,14 +67,14 @@ void* window_paint_border_resource() noexcept;
 // Native function 0x004710C8. Resolve the root window and client origin,
 // initialize the two tiled native resources once, then render either the
 // system-color tile or the custom-color tile with its solid-fill fallback.
-std::uint32_t __cdecl draw_window_background_4710c8(
+std::uint32_t __cdecl draw_window_background(
     void* device_context, void* window, std::uint32_t color,
     const std::int32_t* rectangle, std::int32_t mode,
     std::int32_t* point) noexcept;
 
 // Native function 0x004712B1. Render a full client background and, when that
 // succeeds, clear the current DC clip region through a temporary rectangle.
-void __cdecl draw_window_border_4712b1(
+void __cdecl draw_window_border(
     void* device_context, void* window, std::uint32_t color,
     std::int32_t mode, std::int32_t* point) noexcept;
 

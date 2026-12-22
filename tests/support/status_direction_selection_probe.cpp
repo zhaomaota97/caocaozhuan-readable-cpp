@@ -81,13 +81,13 @@ std::string run(const Vector& vector) {
       caocao::native::status_occupancy_dependencies();
   dependencies.query_container_47fa40 = &query_container;
   dependencies.read_map_word_426bb6 = &read_map_word;
-  dependencies.validate_footprint_42830a = &validate;
-  caocao::native::set_status_direction_word_498058(vector.base);
+  dependencies.validate_footprint = &validate;
+  caocao::native::set_status_direction_word(vector.base);
   for (std::uint16_t direction = 0U; direction < 4U; ++direction) {
     cost_table[static_cast<std::size_t>(vector.columns) + direction + 1U] =
         vector.costs[direction];
   }
-  const auto result = caocao::native::select_status_direction_42836e(
+  const auto result = caocao::native::select_status_direction(
       vector.x, vector.y, vector.width, vector.height);
   caocao::native::reset_status_occupancy_dependencies();
   return "name=" + vector.name + " result=" + hex4(result) + " " + trace;

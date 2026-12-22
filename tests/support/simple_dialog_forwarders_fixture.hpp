@@ -142,7 +142,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_simple_dialog_forwarder_dependencies();
   simple_dialog_forwarder_dependencies() = test_dependencies();
-  set_game_window_handle_4b6a68(vector.global_window);
+  set_game_window_handle(vector.global_window);
 
   alignas(8) std::array<std::uint8_t, 0x40> receiver_object{};
   *reinterpret_cast<std::uint32_t*>(receiver_object.data()) = vector.window;
@@ -154,19 +154,19 @@ inline std::string run(const Vector& vector) {
 
   switch (vector.operation) {
     case 0x0044049EU:
-      reset_forwarded_object_44049e(receiver_object.data(), nullptr);
+      reset_forwarded_object(receiver_object.data(), nullptr);
       break;
     case 0x0045BAB4U:
-      close_forwarded_dialog_45bab4(
+      close_forwarded_dialog(
           receiver_object.data(), nullptr, vector.argument0);
       break;
     case 0x004350C0U:
-      dispatch_byte_pair_4350c0(
+      dispatch_byte_pair(
           receiver_object.data(), nullptr, bytes.data(), vector.argument0,
           vector.argument1);
       break;
     case 0x00425BE0U:
-      dispatch_main_window_pair_425be0(
+      dispatch_main_window_pair(
           receiver_object.data(), nullptr, vector.argument0,
           vector.argument1);
       break;
@@ -175,7 +175,7 @@ inline std::string run(const Vector& vector) {
   }
 
   reset_simple_dialog_forwarder_dependencies();
-  set_game_window_handle_4b6a68(0);
+  set_game_window_handle(0);
   current.receiver = nullptr;
   current.bytes = nullptr;
   return "name=" + vector.name + " result=00000000 events=" +

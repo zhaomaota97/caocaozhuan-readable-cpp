@@ -31,7 +31,7 @@ void reset_action_form_tile_dependencies() noexcept;
 // origins, truncating each origin division toward zero, then draw that cell's
 // 0x30-by-0x30 decoded bitmap at the native screen offset through the frame
 // retention pair.
-void __cdecl draw_action_form_tile_4036f9(
+void __cdecl draw_action_form_tile(
     std::int32_t x, std::int32_t y) noexcept;
 
 // Dependency-injected form used by deterministic and native differential

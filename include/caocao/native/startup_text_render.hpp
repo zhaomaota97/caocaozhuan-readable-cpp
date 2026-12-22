@@ -83,7 +83,7 @@ void reset_startup_text_render_dependencies() noexcept;
 // Native function 0x0041E9B4. Create a one-bit GDI text surface with the fixed
 // GB2312 font, reverse its DIB rows and draw it at the native top-left or
 // centered position selected by the last two arguments.
-void __cdecl draw_splash_text_41e9b4(
+void __cdecl draw_splash_text(
     const std::int32_t* rectangle, std::int32_t half_width,
     std::int32_t height, const char* text, std::uint32_t center_horizontal,
     std::uint32_t top_left, std::uint32_t length) noexcept;

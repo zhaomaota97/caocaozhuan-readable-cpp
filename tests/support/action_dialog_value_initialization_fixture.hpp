@@ -129,7 +129,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_value_dependencies() = dependencies();
-  initialize_action_dialog_values_46b931(object.data(), nullptr);
+  initialize_action_dialog_values(object.data(), nullptr);
   reset_action_dialog_value_dependencies();
   return current.events;
 }

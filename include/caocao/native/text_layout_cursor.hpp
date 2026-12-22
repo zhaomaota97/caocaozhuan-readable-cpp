@@ -66,8 +66,8 @@ using TextCharacterRenderEntry = std::uint32_t(__fastcall* )(
 using TextParserNoticeEntry = void(__cdecl*)(std::uint32_t value) noexcept;
 
 struct TextCharacterParserDependencies {
-  TextCharacterRenderEntry render_character_40f548;
-  TextParserNoticeEntry notice_w_42c540;
+  TextCharacterRenderEntry render_character;
+  TextParserNoticeEntry notice_w;
 };
 
 using GlyphBitmapBuildEntry = void(__cdecl*)(
@@ -80,8 +80,8 @@ using TextGlyphDrawEntry = void(__cdecl*)(
     std::int32_t height, const std::uint8_t* bitmap) noexcept;
 
 struct TextGlyphRenderDependencies {
-  GlyphBitmapBuildEntry build_single_byte_47e79b;
-  GlyphBitmapBuildEntry build_double_byte_47e698;
+  GlyphBitmapBuildEntry build_single_byte;
+  GlyphBitmapBuildEntry build_double_byte;
   TextGlyphConfigureEntry configure_47d239;
   TextGlyphDrawEntry draw_47e382;
 };
@@ -101,22 +101,22 @@ std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept;
 void set_differential_fixed_text_layout_value(
     std::uint32_t address, std::uint32_t value) noexcept;
 // Mutable view of the complete fixed native text-layout object at 0x00492F38.
-TextLayoutCursor& fixed_text_layout_cursor_492f38() noexcept;
+TextLayoutCursor& fixed_text_layout_cursor() noexcept;
 
 // Native functions 0x0040EC84, 0x0040ECBC and 0x0040ED36. Each stores one
 // byte and then reconfigures the selected secondary surface with all three.
-void set_text_surface_color_40ec84(
+void set_text_surface_color(
     TextSurfaceColorState& state, std::uint8_t color) noexcept;
-void set_text_surface_tail_color_40ecbc(
+void set_text_surface_tail_color(
     TextSurfaceColorState& state, std::uint8_t tail_color) noexcept;
 void set_text_surface_state_40ed36(
     TextSurfaceColorState& state, std::uint8_t surface_state) noexcept;
 
 // Native functions 0x0040E499 and 0x0040E501. The signed helper uses native
 // signed division, including its non-obvious output for negative values.
-std::uint32_t write_signed_decimal_digits_40e499(
+std::uint32_t write_signed_decimal_digits(
     std::uint8_t** cursor, std::int32_t value) noexcept;
-std::uint32_t write_unsigned_decimal_digits_40e501(
+std::uint32_t write_unsigned_decimal_digits(
     std::uint8_t** cursor, std::uint32_t value) noexcept;
 
 // Native function 0x0040EB54. The original subtracts an unsigned inclusive
@@ -167,20 +167,20 @@ void reset_text_right_limit(TextLayoutCursor& cursor) noexcept;
 // Native function 0x0040EDC0. Parse one byte through the command state at
 // +0x3C and the two-byte character accumulator at +0x25. The second native
 // stack argument is the render mode copied from +0x38 at function entry.
-std::uint32_t process_text_character_40edc0(
+std::uint32_t process_text_character(
     TextLayoutCursor& cursor, std::uint8_t character,
     std::uint32_t render_mode) noexcept;
 
 // Native function 0x0040F279. Copy a packed glyph and dilate it in both axes
 // with the native word/byte passes used to build the shadow bitmap.
-void dilate_text_glyph_40f279(
+void dilate_text_glyph(
     const void* source, void* destination,
     std::uint32_t glyph_width) noexcept;
 
 // Native function 0x0040F548. Build or copy the selected glyph, optionally
 // dilate and draw its shadow, then perform the native primary and tail-color
 // passes. The return value is always zero.
-std::uint32_t __fastcall render_text_glyph_40f548(
+std::uint32_t __fastcall render_text_glyph(
     TextLayoutCursor& cursor, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t character, std::uint32_t render_mode) noexcept;
 

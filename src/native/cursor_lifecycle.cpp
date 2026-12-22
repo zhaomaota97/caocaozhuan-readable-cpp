@@ -23,7 +23,7 @@ std::uint32_t __stdcall system_destroy_cursor(void* cursor) noexcept {
 CursorLifecycleDependencies dependencies = {
     reinterpret_cast<void* const*>(kCursorTableAddress),
     &system_destroy_cursor,
-    &destroy_cursor_array_425fa8,
+    &destroy_cursor_array,
 };
 
 }  // namespace
@@ -36,11 +36,11 @@ void reset_cursor_lifecycle_dependencies() noexcept {
   dependencies = {
       reinterpret_cast<void* const*>(kCursorTableAddress),
       &system_destroy_cursor,
-      &destroy_cursor_array_425fa8,
+      &destroy_cursor_array,
   };
 }
 
-std::uint32_t __fastcall destroy_cursor_array_425fa8(void*) noexcept {
+std::uint32_t __fastcall destroy_cursor_array(void*) noexcept {
   const auto table = cursor_lifecycle_dependencies().cursor_table;
   for (std::size_t index = 0; index < kCursorCount; ++index) {
     cursor_lifecycle_dependencies().destroy_cursor(table[index]);

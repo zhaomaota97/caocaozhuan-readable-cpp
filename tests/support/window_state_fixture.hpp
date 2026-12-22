@@ -167,20 +167,20 @@ inline std::string run(const Vector& vector) {
   detail::active_vector = &vector;
   detail::events.clear();
   detail::install_callbacks();
-  set_auxiliary_window_handle_4b5fdc(vector.auxiliary_4b5fdc);
-  set_popup_window_handle_4b5fd8(vector.popup_4b5fd8);
-  set_secondary_window_handle_4b7508(vector.secondary_4b7508);
+  set_auxiliary_window_handle(vector.auxiliary_4b5fdc);
+  set_popup_window_handle(vector.popup_4b5fd8);
+  set_secondary_window_handle(vector.secondary_4b7508);
   set_repaint_window_handle_4b6014(vector.repaint_4b6014);
   set_repaint_window_handle_4b6018(vector.repaint_4b6018);
-  set_game_window_handle_4b6a68(vector.game_4b6a68);
-  set_child_window_handle_4b6020(vector.auxiliary_4b5fdc);
+  set_game_window_handle(vector.game_4b6a68);
+  set_child_window_handle(vector.auxiliary_4b5fdc);
   if (vector.function == 0x47c0e9U) {
     hide_auxiliary_windows_47c0e9();
   } else if (vector.function == 0x47257eU) {
     repaint_window_47257e(reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(vector.target)));
   } else if (vector.function == 0x47252bU) {
-    reparent_child_window_47252b(reinterpret_cast<void*>(
+    reparent_child_window(reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(vector.target)));
   } else {
     throw std::runtime_error("unknown window-state function");
@@ -199,7 +199,7 @@ inline std::string run(const Vector& vector) {
          << " repaint2=" << hex8(static_cast<std::uint32_t>(
                 repaint_window_handle_4b6018()))
          << " game=" << hex8(static_cast<std::uint32_t>(
-                game_window_handle_4b6a68()))
+                game_window_handle()))
          << " events=" << detail::events;
   return output.str();
 }

@@ -330,36 +330,36 @@ inline std::string run(const Vector& vector) {
 
   const auto operation = vector["operation"];
   if (operation == 0U) {
-    constrain_window_layout_47b410(
+    constrain_window_layout(
         static_cast<std::int32_t>(vector["x"]),
         static_cast<std::int32_t>(vector["y"]));
   } else if (operation == 1U) {
-    reset_window_layout_47b4f7();
+    reset_window_layout();
   } else if (operation == 2U) {
-    set_window_layout_origin_47b739(
+    set_window_layout_origin(
         static_cast<std::int32_t>(vector["x"]),
         static_cast<std::int32_t>(vector["y"]));
   } else if (operation == 3U || operation == 4U) {
     NativeWindowRectangle rectangle{};
     if (operation == 3U) {
-      window_frame_bounds_47b75a(&rectangle);
+      window_frame_bounds(&rectangle);
     } else if (operation == 4U) {
-      auxiliary_frame_bounds_47bac7(&rectangle);
+      auxiliary_frame_bounds(&rectangle);
     } else {
       throw std::runtime_error("unsupported window-layout operation");
     }
     detail::query_rectangle = {
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom};
   } else if (operation == 5U) {
-    restore_window_frame_47bb9f();
+    restore_window_frame();
   } else if (operation == 6U) {
-    maximize_game_window_47bc6b();
+    maximize_game_window();
   } else if (operation == 7U) {
-    set_game_window_border_47bc88(static_cast<std::int32_t>(vector["x"]));
+    set_game_window_border(static_cast<std::int32_t>(vector["x"]));
   } else if (operation == 8U) {
-    preserve_window_layout_extents_47bd6e();
+    preserve_window_layout_extents();
   } else if (operation == 9U) {
-    choose_window_placement_47bde5(
+    choose_window_placement(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector["game_window"])),
         detail::placement.data());

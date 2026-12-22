@@ -121,7 +121,7 @@ void reset_action_terrain_panel_dependencies() noexcept;
 // native mode-three state branch, decodes UNIT_MOV.E5 or uses the tinted unit
 // overlay, paints and centers both the action icon and HITAREA.E5 image, and
 // completes through surface zero.
-void __fastcall refresh_action_terrain_panel_477b62(
+void __fastcall refresh_action_terrain_panel(
     void* action_record, void* unused_edx, void* dialog) noexcept;
 
 }  // namespace caocao::native

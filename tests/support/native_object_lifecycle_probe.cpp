@@ -174,21 +174,21 @@ std::uint32_t invoke(const Vector& vector) {
     case 0x004624CFU: destroy_owned_object_4624cf(object); return 0;
     case 0x0046250EU: destroy_owned_object_46250e(object); return 0;
     case 0x00462696U:
-      return unlink_window_tracker_462696(map, vector.target_key);
-    case 0x004628BEU: destroy_base_object_helper_4628be(object); return 0;
-    case 0x0046279FU: destroy_base_object_46279f(object); return 0;
+      return unlink_window_tracker(map, vector.target_key);
+    case 0x004628BEU: destroy_base_object_helper(object); return 0;
+    case 0x0046279FU: destroy_base_object(object); return 0;
     case 0x004727C0U:
-      return destroy_heap_object_4727c0(object, vector.flags) == object;
+      return destroy_heap_object(object, vector.flags) == object;
     case 0x004727F0U:
-      return destroy_base_heap_object_4727f0(object, vector.flags) == object;
-    case 0x0040E1F0U: destroy_subobject_40e1f0(object); return 0;
+      return destroy_base_heap_object(object, vector.flags) == object;
+    case 0x0040E1F0U: destroy_subobject(object); return 0;
     case 0x00463C83U: destroy_layout_object_463c83(object); return 0;
-    case 0x00475830U: destroy_vtable_object_475830(object); return 0;
-    case 0x00475790U: destroy_windows_object_475790(object); return 0;
+    case 0x00475830U: destroy_vtable_object(object); return 0;
+    case 0x00475790U: destroy_windows_object(object); return 0;
     case 0x00475730U: destroy_layout_object_475730(object); return 0;
     case 0x004757F0U: destroy_layout_range_4757f0(object); return 0;
-    case 0x0040E120U: destroy_text_window_object_40e120(object); return 0;
-    case 0x004756A0U: destroy_text_composite_object_4756a0(object); return 0;
+    case 0x0040E120U: destroy_text_window_object(object); return 0;
+    case 0x004756A0U: destroy_text_composite_object(object); return 0;
     default: return 0xffffffffU;
   }
 }
@@ -200,18 +200,18 @@ int main(int argc, char** argv) {
   try {
     auto& hooks = native_object_lifecycle_dependencies();
     hooks.free_heap_block_481020 = &free_block;
-    hooks.unlink_window_tracker_462696 = &unlink_map;
+    hooks.unlink_window_tracker = &unlink_map;
     hooks.destroy_layout_range_4814e0 = &layout_range_4814e0;
-    hooks.destroy_heap_object_4727c0 = &heap_destroy;
-    hooks.destroy_base_heap_object_4727f0 = &base_heap_destroy;
+    hooks.destroy_heap_object = &heap_destroy;
+    hooks.destroy_base_heap_object = &base_heap_destroy;
     hooks.destroy_owned_object_4624cf = &owned_4624cf;
     hooks.destroy_owned_object_46250e = &owned_46250e;
-    hooks.destroy_base_object_helper_4628be = &helper_4628be;
-    hooks.destroy_base_object_46279f = &base_46279f;
-    hooks.destroy_subobject_40e1f0 = &subobject_40e1f0;
+    hooks.destroy_base_object_helper = &helper_4628be;
+    hooks.destroy_base_object = &base_46279f;
+    hooks.destroy_subobject = &subobject_40e1f0;
     hooks.destroy_layout_object_463c83 = &layout_463c83;
-    hooks.destroy_vtable_object_475830 = &vtable_475830;
-    hooks.destroy_windows_object_475790 = &windows_475790;
+    hooks.destroy_vtable_object = &vtable_475830;
+    hooks.destroy_windows_object = &windows_475790;
     set_set_window_long_entry(&set_window_long);
 
     for (const auto& vector : load_vectors(argv[1])) {
@@ -236,8 +236,8 @@ int main(int argc, char** argv) {
       store(tail, 0, 0);
       store(tail, 4, vector.tail_key);
       store(map, 0, address(head));
-      set_native_object_count_4b68c8(vector.count);
-      set_native_window_tracker_map_4b68cc(
+      set_native_object_count(vector.count);
+      set_native_window_tracker_map(
           vector.map_present ? address(map) : 0);
 
       const auto result = invoke(vector);
@@ -248,8 +248,8 @@ int main(int argc, char** argv) {
                 << " map=" << tag(load(map, 0)) << ':'
                 << tag(load(head, 0)) << ':' << hex32(load(head, 4)) << ':'
                 << tag(load(tail, 0)) << ':' << hex32(load(tail, 4))
-                << " global=" << tag(native_window_tracker_map_4b68cc())
-                << " count=" << hex32(global_object_count_4b68c8())
+                << " global=" << tag(native_window_tracker_map())
+                << " count=" << hex32(global_object_count())
                 << " events=" << events << '\n';
     }
     active = nullptr;

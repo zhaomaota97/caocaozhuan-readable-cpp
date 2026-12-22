@@ -84,7 +84,7 @@ inline std::string run(const Vector& vector) {
     returned_correctly = returned ==
         reinterpret_cast<const std::uint16_t*>(source.data()) + 0x12;
   } else {
-    const auto* const returned = caocao::native::pack_unit_status_42a766(
+    const auto* const returned = caocao::native::pack_unit_status(
         source.data(), nullptr,
         reinterpret_cast<std::uint16_t*>(destination.data()));
     returned_correctly = returned ==

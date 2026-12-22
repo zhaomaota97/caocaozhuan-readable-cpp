@@ -55,19 +55,19 @@ std::uint8_t default_target_action_code(const void* record) noexcept {
 }
 
 std::uint32_t default_first_action_group(std::uint32_t value) noexcept {
-  return first_range_is_enabled_420ab6(value);
+  return first_range_is_enabled(value);
 }
 
 std::uint32_t default_editable_key_group(std::uint32_t value) noexcept {
-  return editable_key_420b17(value);
+  return editable_key(value);
 }
 
 std::uint32_t default_second_action_group(std::uint32_t value) noexcept {
-  return second_range_is_enabled_420b42(value);
+  return second_range_is_enabled(value);
 }
 
 std::uint32_t default_selection_key_group(std::uint32_t value) noexcept {
-  return selection_key_420b98(value);
+  return selection_key(value);
 }
 
 std::uint32_t default_message(
@@ -78,7 +78,7 @@ std::uint32_t default_message(
 
 std::uint32_t default_target_range(
     std::uint8_t action, std::uint32_t target) noexcept {
-  return action_target_range_420bbd(action, target);
+  return action_target_range(action, target);
 }
 
 std::uint32_t __fastcall default_unit_field_072c90(
@@ -121,7 +121,7 @@ std::uint8_t __fastcall default_target_byte_1e(
 
 std::uint32_t __fastcall default_target_byte_05_is_zero(
     const void* object, void*) noexcept {
-  return byte_is_zero_43ff54(object);
+  return byte_is_zero(object);
 }
 
 constexpr ActionValidationDependencies kDefaultDependencies = {
@@ -162,7 +162,7 @@ void reset_action_validation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl validate_action_target_420422(
+std::uint32_t __cdecl validate_action_target(
     std::uint8_t action, std::uint8_t unit, std::uint8_t target,
     std::int32_t show_message) noexcept {
   auto& hooks = action_validation_dependencies();

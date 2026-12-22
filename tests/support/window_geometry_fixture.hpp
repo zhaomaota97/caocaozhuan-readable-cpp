@@ -229,9 +229,9 @@ inline std::string run(const Vector& vector) {
   set_move_window_entry(&detail::move_window);
 
   if (vector.function == 0x0047ec2bU) {
-    query_work_area_47ec2b(detail::query_width, detail::query_height);
+    query_work_area(detail::query_width, detail::query_height);
   } else if (vector.function == 0x0047ec82U) {
-    resize_game_window_47ec82(
+    resize_game_window(
         vector.desired_width, vector.desired_height, vector.flags);
   } else {
     throw std::runtime_error("unsupported function: " + hex8(vector.function));
@@ -244,7 +244,7 @@ inline std::string run(const Vector& vector) {
        << " height=" << hex8(static_cast<std::uint32_t>(detail::query_height))
        << " requested_width=" << hex8(geometry.requested_width_4b75b8)
        << " requested_height=" << hex8(geometry.requested_height_4ba220)
-       << " flags=" << hex8(geometry.resize_flags_4b9e08)
+       << " flags=" << hex8(geometry.resize_flags)
        << " events=" << detail::events;
   return text.str();
 }

@@ -115,7 +115,7 @@ int main(int argc, char** argv) {
     if (vector.function == 0x004272C5U) {
       auto x = static_cast<std::uint16_t>(vector.arguments[0]);
       auto y = static_cast<std::uint16_t>(vector.arguments[1]);
-      caocao::native::transform_map_coordinates_4272c5(
+      caocao::native::transform_map_coordinates(
           &x, &y, vector.arguments[2]);
       std::cout << " x=" << hex16(x) << " y=" << hex16(y);
     } else if (vector.function == 0x004281C7U ||
@@ -123,10 +123,10 @@ int main(int argc, char** argv) {
       auto x = static_cast<std::uint16_t>(vector.arguments[0]);
       auto y = static_cast<std::uint16_t>(vector.arguments[1]);
       const auto result = vector.function == 0x004281C7U
-                              ? caocao::native::place_map_footprint_4281c7(
+                              ? caocao::native::place_map_footprint(
                                     &x, &y, vector.arguments[2],
                                     vector.arguments[3], vector.arguments[4])
-                              : caocao::native::validate_map_footprint_42830a(
+                              : caocao::native::validate_map_footprint(
                                     &x, &y, vector.arguments[2],
                                     vector.arguments[3], vector.arguments[4]);
       std::cout << " x=" << hex16(x) << " y=" << hex16(y)
@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
         caocao::native::set_differential_map_grid_flag_word(
             index, static_cast<std::uint16_t>(index * 13U + 7U));
       }
-      const auto result = caocao::native::clip_and_mark_viewport_42789d(
+      const auto result = caocao::native::clip_and_mark_viewport(
           vector.arguments[0], vector.arguments[1],
           vector.arguments[2], vector.arguments[3]);
       std::cout << " result=" << hex16(result)
@@ -145,14 +145,14 @@ int main(int argc, char** argv) {
     } else {
       std::uint16_t result = 0;
       if (vector.function == 0x00426BB6U) {
-        result = caocao::native::read_map_container_word_426bb6(
+        result = caocao::native::read_map_container_word(
             vector.arguments[0]);
       } else if (vector.function == 0x004270D3U) {
         result = caocao::native::map_tile_value_4270d3(
             vector.arguments[0], vector.arguments[1],
             vector.arguments[2]);
       } else if (vector.function == 0x004271C7U) {
-        result = caocao::native::probe_map_rectangle_4271c7(
+        result = caocao::native::probe_map_rectangle(
             vector.arguments[0], vector.arguments[1],
             vector.arguments[2], vector.arguments[3],
             vector.arguments[4], vector.arguments[5]);

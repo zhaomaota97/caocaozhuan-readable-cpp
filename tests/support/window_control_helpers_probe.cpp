@@ -104,25 +104,25 @@ std::uint32_t invoke(const Vector& vector) {
   store_pointer(object.data(), 0x10U, vector.window10);
   switch (vector.address) {
     case 0x0041B8AFU:
-      return caocao::native::query_window_session_end_41b8af(
+      return caocao::native::query_window_session_end(
           reinterpret_cast<void*>(vector.window10)) ? 1U : 0U;
     case 0x0041B8CFU:
-      caocao::native::set_window_session_end_41b8cf(
+      caocao::native::set_window_session_end(
           reinterpret_cast<void*>(vector.window10),
           static_cast<std::int32_t>(vector.argument0));
       return 0;
     case 0x0041C290U:
-      caocao::native::destroy_window_control_subobject_41c290(object.data());
+      caocao::native::destroy_window_control_subobject(object.data());
       return 0;
     case 0x0041C3C0U:
       return static_cast<std::uint32_t>(
-          caocao::native::notify_window_control_1004_41c3c0(object.data()));
+          caocao::native::notify_window_control_1004(object.data()));
     case 0x0041C430U:
-      caocao::native::notify_window_control_101d_41c430(
+      caocao::native::notify_window_control_101d(
           object.data(), nullptr, vector.argument0);
       return 0;
     case 0x0041C4B0U:
-      caocao::native::close_window_control_dialog_41c4b0(object.data());
+      caocao::native::close_window_control_dialog(object.data());
       return 0;
     default:
       throw std::runtime_error("unknown helper address");
@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
   try {
     caocao::native::set_send_message_entry(&send_message);
     caocao::native::native_object_lifecycle_dependencies()
-        .destroy_vtable_object_475830 = &destroy_object;
+        .destroy_vtable_object = &destroy_object;
     caocao::native::window_control_dependencies().end_dialog = &end_dialog;
     for (const auto& vector : load(argv[1])) {
       active = const_cast<Vector*>(&vector);

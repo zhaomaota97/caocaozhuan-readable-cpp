@@ -42,19 +42,19 @@ constexpr const char kUnitAttackPath[] = "UNIT_ATK.E5";
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       container, offset, first_index, count));
 }
 
 void* __cdecl default_clear_buffer(
     void* destination, std::int32_t value, std::uint32_t bytes) noexcept {
-  return native_memset_480b30(destination, value, bytes);
+  return native_memset(destination, value, bytes);
 }
 
 void __cdecl default_magnify_bitmap(
     const std::uint8_t* pixels, std::uint8_t* output, std::uint32_t width,
     std::uint32_t height) noexcept {
-  magnify_blend_palette_bitmap_430a76(pixels, output, width, height);
+  magnify_blend_palette_bitmap(pixels, output, width, height);
 }
 
 void __fastcall default_play_sound(
@@ -67,53 +67,53 @@ void __fastcall default_play_sound(
 
 std::uint8_t __fastcall default_linked_record_icon(
     const void* record, void* unused_edx, std::uint32_t ignored) noexcept {
-  return record_action_icon_43fc48(
+  return record_action_icon(
       static_cast<const std::uint32_t*>(record), unused_edx, ignored);
 }
 
 void* __fastcall default_reset_resource(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void* unused_edx, const char* path) noexcept {
   (void)unused_edx;
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void* unused_edx, std::int32_t index,
     void* output) noexcept {
   (void)unused_edx;
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, index, static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_close_resource(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(resource));
+  return close_owned_handle(static_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_destroy_resource(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return destroy_action_record_4032d0(
+  return destroy_action_record(
       static_cast<std::uint32_t*>(resource));
 }
 
 void __cdecl default_reverse_rows(
     std::uint16_t width, std::int32_t rows, std::uintptr_t source,
     std::uintptr_t destination) noexcept {
-  reverse_dialog_rows_41ee53(width, rows, source, destination);
+  reverse_dialog_rows(width, rows, source, destination);
 }
 
 std::uint32_t __fastcall default_select_track(
     void* bridge_state, void* unused_edx, std::uint32_t track) noexcept {
   (void)unused_edx;
-  select_cd_track_4745b1(bridge_state, nullptr, track, 1U);
+  select_cd_track(bridge_state, nullptr, track, 1U);
   return 0U;
 }
 
@@ -122,8 +122,8 @@ constexpr DialogIconRenderDependencies kDefaultDependencies = {
     &default_clear_buffer,
     &default_magnify_bitmap,
     &default_play_sound,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &release_render_frame,
     &draw_dialog_bitmap,
     &blit_clamped_dialog_bitmap,
 };
@@ -150,8 +150,8 @@ constexpr DialogIconActionDependencies kDefaultActionDependencies = {
     &default_lookup_container,
     &default_magnify_bitmap,
     &default_play_sound,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &release_render_frame,
     &draw_dialog_bitmap,
     &blit_clamped_dialog_bitmap,
     &refresh_action_image_43fd34,

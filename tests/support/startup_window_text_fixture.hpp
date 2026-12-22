@@ -193,7 +193,7 @@ inline void __cdecl draw_text(
 inline void __fastcall refresh_window(
     void* object, void*, std::int32_t selector) noexcept {
   const auto address =
-      object == caocao::native::transition_window_object_4b6a98()
+      object == caocao::native::transition_window_object()
           ? 0x004b6a98U
           : static_cast<std::uint32_t>(
                 reinterpret_cast<std::uintptr_t>(object));
@@ -230,10 +230,10 @@ inline std::string run(const Vector& vector) {
   auto text = vector.text;
   switch (vector.function) {
     case 0x0047650FU:
-      caocao::native::render_action_window_text_47650f(text.data());
+      caocao::native::render_action_window_text(text.data());
       break;
     case 0x00476612U:
-      caocao::native::render_notice_window_text_476612(text.data());
+      caocao::native::render_notice_window_text(text.data());
       break;
     default:
       caocao::native::reset_startup_window_text_dependencies();

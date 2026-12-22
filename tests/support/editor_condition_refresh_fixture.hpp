@@ -85,7 +85,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_editor_condition_refresh_dependencies();
   editor_condition_refresh_dependencies() = dependencies();
-  refresh_editor_condition_449cae();
+  refresh_editor_condition();
   reset_editor_condition_refresh_dependencies();
   return "name=" + input.name + " events=" + current.events;
 }

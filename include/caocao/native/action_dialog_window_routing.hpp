@@ -37,7 +37,7 @@ void reset_action_dialog_window_routing_dependencies() noexcept;
 // subobjects and selecting mode zero, otherwise dispatch both child message
 // procedures in order. Handle the device-change notification only for marker
 // 0xFFFFFDD9 and close on WM_COMMAND id 2 using the low word of wParam.
-std::uint32_t __fastcall route_action_dialog_window_message_46b7ce(
+std::uint32_t __fastcall route_action_dialog_window_message(
     void* receiver, void* unused_edx, void* window, std::uint32_t message,
     std::uintptr_t wparam, void* lparam) noexcept;
 

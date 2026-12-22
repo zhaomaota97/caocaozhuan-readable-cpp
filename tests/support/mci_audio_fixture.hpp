@@ -269,7 +269,7 @@ inline void __cdecl record_message_pump() noexcept {
   if (current_player == nullptr) return;
   if (current->stop_after_pump == pump_calls) current_player[5] = 0U;
   if (current->completion_after_pump == pump_calls) {
-    set_avi_completion_flag_497a90(1U);
+    set_avi_completion_flag(1U);
   }
 }
 
@@ -429,52 +429,52 @@ inline std::string run(const Vector& vector) {
   detail::current_player = nullptr;
   detail::CallbackState callbacks;
   set_differential_global_value(0x00497ae0U, vector.device);
-  set_game_window_handle_4b6a68(vector.window);
-  set_program_instance_handle_4b6a60(0x004b6a60U);
-  set_avi_hook_handle_497a98(vector.hook);
-  set_avi_overlay_window_497a9c(vector.overlay);
-  fixed_string_state_497a78().fill(0);
+  set_game_window_handle(vector.window);
+  set_program_instance_handle(0x004b6a60U);
+  set_avi_hook_handle(vector.hook);
+  set_avi_overlay_window(vector.overlay);
+  fixed_string_state().fill(0);
 
   std::uint32_t result = 0;
   std::array<std::uint32_t, 6> player{};
   detail::current_player = player.data();
   player[4] = vector.player_state_10;
-  reinterpret_cast<std::uint32_t*>(fixed_string_state_497a78().data())[4] =
+  reinterpret_cast<std::uint32_t*>(fixed_string_state().data())[4] =
       vector.player_state_10;
   switch (vector.operation) {
-    case 0: result = mci_playback_state_41f707(); break;
-    case 1: pause_mci_playback_41f76b(); break;
+    case 0: result = mci_playback_state(); break;
+    case 1: pause_mci_playback(); break;
     case 2:
-      result = play_mci_with_notification_41f7a1(vector.window);
+      result = play_mci_with_notification(vector.window);
       break;
-    case 3: pause_current_mci_audio_41f8ba(); break;
-    case 4: result = resume_current_mci_audio_41f8c9(); break;
+    case 3: pause_current_mci_audio(); break;
+    case 4: result = resume_current_mci_audio(); break;
     case 5: result = initialize_avi_device_41f072(); break;
     case 6: result = initialize_avi_device_41f05f(); break;
     case 7: result = initialize_avi_device_41f7fe(); break;
-    case 8: result = mci_playback_is_paused_41f6b3(); break;
+    case 8: result = mci_playback_is_paused(); break;
     case 9:
-      result = seek_and_play_avi_41f3e4(&player, vector.window);
+      result = seek_and_play_avi(&player, vector.window);
       break;
-    case 10: result = close_avi_player_41f0cb(&player, reinterpret_cast<void*>(
+    case 10: result = close_avi_player(&player, reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
-    case 11: result = close_fixed_avi_player_41f80d(reinterpret_cast<void*>(
+    case 11: result = close_fixed_avi_player(reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
-    case 12: center_avi_overlay_41f2da(&player, reinterpret_cast<void*>(
+    case 12: center_avi_overlay(&player, reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
     case 14:
-      result = initialize_avi_player_41f13b(
+      result = initialize_avi_player(
           &player, reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(vector.window)),
           detail::test_avi_path);
       break;
     case 16:
       detail::current_player = reinterpret_cast<std::uint32_t*>(
-          fixed_string_state_497a78().data());
-      play_avi_default_callback_41f862(
+          fixed_string_state().data());
+      play_avi_default_callback(
           static_cast<std::uint16_t>(vector.notify_result),
           static_cast<std::int32_t>(vector.play_loop),
           static_cast<std::int32_t>(vector.play_continue),
@@ -483,16 +483,16 @@ inline std::string run(const Vector& vector) {
       break;
     case 17:
       detail::current_player = reinterpret_cast<std::uint32_t*>(
-          fixed_string_state_497a78().data());
-      play_avi_fixed_callback_41f88f(
+          fixed_string_state().data());
+      play_avi_fixed_callback(
           static_cast<std::uint16_t>(vector.notify_result),
           static_cast<std::int32_t>(vector.play_loop),
           static_cast<std::int32_t>(vector.play_continue),
           static_cast<std::int32_t>(vector.play_keep_open));
       break;
-    case 18: initialize_fixed_avi_device_41ef70(); break;
+    case 18: initialize_fixed_avi_device(); break;
     case 15:
-      result = play_avi_41f4bd(
+      result = play_avi(
           &player, reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(vector.window)),
           static_cast<std::uint16_t>(vector.notify_result),
@@ -501,19 +501,19 @@ inline std::string run(const Vector& vector) {
           static_cast<std::int32_t>(vector.play_keep_open),
           vector.unused_argument, vector.input_callback_count);
       break;
-    case 13: center_fixed_avi_overlay_41f84f(reinterpret_cast<void*>(
+    case 13: center_fixed_avi_overlay(reinterpret_cast<void*>(
                   static_cast<std::uintptr_t>(vector.window)));
       break;
     default: throw std::runtime_error("unsupported MCI operation");
   }
 
-  detail::events += hex8(avi_mci_device_497ae0());
+  detail::events += hex8(avi_mci_device());
   detail::events += ':';
   detail::events += hex8(static_cast<std::uint32_t>(
-      avi_hook_handle_497a98()));
+      avi_hook_handle()));
   detail::events += ':';
   detail::events += hex8(static_cast<std::uint32_t>(
-      avi_overlay_window_497a9c()));
+      avi_overlay_window()));
   detail::events += ':';
   detail::events += hex8(detail::message_box_calls);
   detail::events += ':';
@@ -545,7 +545,7 @@ inline std::string run(const Vector& vector) {
   const auto* observed = vector.operation == 11U || vector.operation == 13U ||
           vector.operation == 16U || vector.operation == 17U ||
           vector.operation == 18U
-      ? fixed_string_state_497a78().data() : reinterpret_cast<const std::uint8_t*>(
+      ? fixed_string_state().data() : reinterpret_cast<const std::uint8_t*>(
           player.data());
   const auto* object = reinterpret_cast<const std::uint32_t*>(observed);
   output << "name=" << vector.name << " result=" << hex8(result)

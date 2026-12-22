@@ -26,7 +26,7 @@ void reset_scene_layer_load_dependencies() noexcept;
 // its 0x14-byte header, then load the primary, optional second-layer and
 // optional 0x300-byte terrain payload from either the resident table or a newly
 // advanced scene allocation, storing the selected row byte at +0x58.
-std::uint32_t __fastcall load_scene_layer_402a2e(
+std::uint32_t __fastcall load_scene_layer(
     void* object, void* unused_edx, std::uint32_t row) noexcept;
 
 }  // namespace caocao::native

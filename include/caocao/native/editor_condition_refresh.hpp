@@ -23,6 +23,6 @@ void reset_editor_condition_refresh_dependencies() noexcept;
 // Native function 0x00449CAE. When the global mode predicate is nonzero,
 // store byte 6 in the byte after fixed receiver 0x004B3D08 and refresh the map
 // receiver at 0x004B4250. A zero predicate performs no calls or writes.
-void __cdecl refresh_editor_condition_449cae() noexcept;
+void __cdecl refresh_editor_condition() noexcept;
 
 }  // namespace caocao::native

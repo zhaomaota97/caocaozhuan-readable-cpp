@@ -29,7 +29,7 @@ struct UnitCoordinateLabelDependencies {
   UnitCoordinateCameraEntry camera_y_451aa4;
   UnitCoordinateCameraEntry extent_x_455e44;
   UnitCoordinateCameraEntry extent_y_455e6b;
-  UnitCoordinateFullwidthEntry format_fullwidth_42f114;
+  UnitCoordinateFullwidthEntry format_fullwidth;
   UnitCoordinateCursorEntry set_surface_state_40ed36;
   UnitCoordinateCursorEntry set_color_40ec84;
   UnitCoordinateCursorEntry set_tail_color_40ecbc;
@@ -51,7 +51,7 @@ void reset_unit_coordinate_label_dependencies() noexcept;
 // map viewport. The viewport comparison happens before the native +0x38 text
 // offset. A zero value still performs the otherwise unused string-length call
 // and then returns without touching camera or text state.
-void __cdecl draw_unit_coordinate_label_44faf1(
+void __cdecl draw_unit_coordinate_label(
     std::uint32_t unit_index, std::uint32_t value, std::uint8_t color,
     std::uint8_t shadow_index) noexcept;
 

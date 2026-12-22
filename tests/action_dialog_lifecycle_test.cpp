@@ -44,34 +44,34 @@ int main() {
   hooks.is_window = &is_window;
   hooks.create_dialog = &create_dialog;
   hooks.show_window = &show_window;
-  hooks.prepare_dialog_4607ff = &prepare;
-  hooks.close_session_47645e = &close;
-  hooks.reset_game_status_426c32 = &reset;
+  hooks.prepare_dialog = &prepare;
+  hooks.close_session = &close;
+  hooks.reset_game_status = &reset;
 
-  set_program_instance_handle_4b6a60(0x40000000U);
-  set_game_window_handle_4b6a68(0x40100000U);
-  set_secondary_window_handle_4b7508(0U);
-  set_selected_action_list_index_4b7504(7U);
-  check(open_action_dialog_479b59() == 1U);
+  set_program_instance_handle(0x40000000U);
+  set_game_window_handle(0x40100000U);
+  set_secondary_window_handle(0U);
+  set_selected_action_list_index(7U);
+  check(open_action_dialog() == 1U);
   check(events == "ics");
-  check(selected_action_list_index_4b7504() == 0U);
+  check(selected_action_list_index() == 0U);
   check(auxiliary_window_snapshot().secondary_window_4b7508 == 0x77000000U);
 
   events.clear();
-  set_secondary_window_handle_4b7508(0x61000000U);
+  set_secondary_window_handle(0x61000000U);
   check(initialize_action_dialog_479bbd());
   check(events == "isp");
 
   events.clear();
-  close_action_dialog_479bd9();
+  close_action_dialog();
   check(events == "sx");
 
   events.clear();
-  set_popup_window_handle_4b5fd8(0x62000000U);
-  set_auxiliary_window_handle_4b5fdc(0x63000000U);
-  hide_action_dialog_479bf1();
+  set_popup_window_handle(0x62000000U);
+  set_auxiliary_window_handle(0x63000000U);
+  hide_action_dialog();
   check(events == "sssr");
-  const auto menu = menu_reset_values_48bae0();
+  const auto menu = menu_reset_values();
   check(menu[0] == 0xffffU && menu[1] == 0xffffU && menu[2] == 0xffffU);
 
   reset_action_dialog_lifecycle_dependencies();

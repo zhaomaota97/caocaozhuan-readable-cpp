@@ -15,7 +15,7 @@ std::uint16_t __cdecl default_probe_map_rectangle(
     std::uint32_t x, std::uint32_t y, std::uint32_t layer,
     std::uint32_t width, std::uint32_t height,
     std::uint32_t layers) noexcept {
-  return probe_map_rectangle_4271c7(x, y, layer, width, height, layers);
+  return probe_map_rectangle(x, y, layer, width, height, layers);
 }
 
 std::uint16_t __fastcall default_read_word_42af70(
@@ -23,45 +23,45 @@ std::uint16_t __fastcall default_read_word_42af70(
   return field_u16_42af70(object);
 }
 
-std::uint16_t __cdecl default_classify_direction_42855f(
+std::uint16_t __cdecl default_classify_direction(
     std::uint16_t first_x, std::uint16_t first_y,
     std::uint16_t second_x, std::uint16_t second_y) noexcept {
-  return classify_direction_42855f(
+  return classify_direction(
       first_x, first_y, second_x, second_y);
 }
 
 std::uint32_t __fastcall default_query_container_47fa40(
     void* object, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 std::uint16_t __cdecl default_read_map_word_426bb6(
     std::uint32_t byte_offset) noexcept {
-  return read_map_container_word_426bb6(byte_offset);
+  return read_map_container_word(byte_offset);
 }
 
-std::uint16_t __cdecl default_validate_footprint_42830a(
+std::uint16_t __cdecl default_validate_footprint(
     std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
     std::uint32_t height, std::uint32_t direction) noexcept {
-  return validate_map_footprint_42830a(
+  return validate_map_footprint(
       x, y, width, height, direction);
 }
 
-std::uint32_t __cdecl default_place_footprint_4281c7(
+std::uint32_t __cdecl default_place_footprint(
     std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
     std::uint32_t height, std::uint32_t direction) noexcept {
-  return place_map_footprint_4281c7(
+  return place_map_footprint(
       x, y, width, height, direction);
 }
 
-std::uint16_t __fastcall default_read_x_42aa20(
+std::uint16_t __fastcall default_read_x(
     void* object, void*) noexcept {
   return field_u16_42aa20(object);
 }
 
-std::uint16_t __fastcall default_read_y_42add0(
+std::uint16_t __fastcall default_read_y(
     void* object, void*) noexcept {
   return field_u16_42add0(object);
 }
@@ -76,42 +76,42 @@ std::uint16_t __fastcall default_read_height_42ad10(
   return field_u16_42ad10(object);
 }
 
-void __fastcall default_store_slot_42aef0(
+void __fastcall default_store_slot(
     void* object, void*, std::uint32_t value) noexcept {
   store_u16_42aef0(object, value);
 }
 
-void __fastcall default_store_offset_42af10(
+void __fastcall default_store_offset(
     void* object, void*, std::uint32_t value) noexcept {
   store_u16_42af10(object, value);
 }
 
-std::uint16_t __cdecl default_allocate_bit_4284c5() noexcept {
-  return allocate_first_clear_bit_4284c5();
+std::uint16_t __cdecl default_allocate_bit() noexcept {
+  return allocate_first_clear_bit();
 }
 
-std::uint16_t __cdecl default_select_direction_42836e(
+std::uint16_t __cdecl default_select_direction(
     std::uint16_t x, std::uint16_t y, std::uint16_t width,
     std::uint16_t height) noexcept {
-  return select_status_direction_42836e(x, y, width, height);
+  return select_status_direction(x, y, width, height);
 }
 
 constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_probe_map_rectangle,
     &default_read_word_42af70,
-    &default_classify_direction_42855f,
+    &default_classify_direction,
     &default_query_container_47fa40,
     &default_read_map_word_426bb6,
-    &default_validate_footprint_42830a,
-    &default_place_footprint_4281c7,
-    &default_read_x_42aa20,
-    &default_read_y_42add0,
+    &default_validate_footprint,
+    &default_place_footprint,
+    &default_read_x,
+    &default_read_y,
     &default_read_width_42acf0,
     &default_read_height_42ad10,
-    &default_store_slot_42aef0,
-    &default_store_offset_42af10,
-    &default_allocate_bit_4284c5,
-    &default_select_direction_42836e,
+    &default_store_slot,
+    &default_store_offset,
+    &default_allocate_bit,
+    &default_select_direction,
 };
 
 StatusOccupancyDependencies dependencies = kDefaultDependencies;
@@ -126,7 +126,7 @@ void reset_status_occupancy_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint16_t __cdecl select_status_direction_42836e(
+std::uint16_t __cdecl select_status_direction(
     std::uint16_t x, std::uint16_t y, std::uint16_t width,
     std::uint16_t height) noexcept {
   auto& access = status_occupancy_dependencies();
@@ -148,13 +148,13 @@ std::uint16_t __cdecl select_status_direction_42836e(
   if (best_cost == 0U) return 0xffffU;
 
   auto best_direction = static_cast<std::uint16_t>(0xffffU);
-  const auto base_direction = status_direction_word_498058();
+  const auto base_direction = status_direction_word();
   for (std::uint16_t index = 0U; index < 4U; ++index) {
     const auto direction = static_cast<std::uint16_t>(
         (static_cast<std::uint32_t>(base_direction) + index) & 3U);
     auto candidate_x = x;
     auto candidate_y = y;
-    if (access.validate_footprint_42830a(
+    if (access.validate_footprint(
             &candidate_x, &candidate_y, width, height,
             direction) == 0xffffU) {
       continue;
@@ -179,13 +179,13 @@ std::uint16_t __cdecl select_status_direction_42836e(
   return best_direction;
 }
 
-std::uint32_t __cdecl build_status_path_42869c(
+std::uint32_t __cdecl build_status_path(
     void* object, std::uint16_t terminal,
     std::uint32_t keep) noexcept {
   auto& access = status_occupancy_dependencies();
   auto x = access.read_x_42aa20(object, nullptr);
   auto y = access.read_y_42add0(object, nullptr);
-  const auto slot = access.allocate_bit_4284c5();
+  const auto slot = access.allocate_bit();
   if (slot == 0xffffU) return 0xffffU;
 
   access.store_slot_42aef0(object, nullptr, slot);
@@ -200,8 +200,8 @@ std::uint32_t __cdecl build_status_path_42869c(
   const auto width = access.read_width_42acf0(object, nullptr);
   const auto height = access.read_height_42ad10(object, nullptr);
   const auto target = status_record_coordinates_49ced8();
-  set_status_direction_word_498058(
-      access.classify_direction_42855f(
+  set_status_direction_word(
+      access.classify_direction(
           x, y, static_cast<std::uint16_t>(target[0]),
           static_cast<std::uint16_t>(target[1])));
 
@@ -210,9 +210,9 @@ std::uint32_t __cdecl build_status_path_42869c(
     const auto direction = access.select_direction_42836e(
         x, y, width, height);
     if (direction == 0xffffU) break;
-    set_status_direction_word_498058(direction);
+    set_status_direction_word(direction);
     *path++ = static_cast<std::uint8_t>(direction);
-    (void)access.place_footprint_4281c7(
+    (void)access.place_footprint(
         &x, &y, width, height, direction);
     ++count;
   }
@@ -232,11 +232,11 @@ std::uint32_t __cdecl build_status_path_42869c(
   return 0U;
 }
 
-std::uint16_t __cdecl check_status_occupancy_4295a6(
+std::uint16_t __cdecl check_status_occupancy(
     std::uint16_t x, std::uint16_t y, std::uint16_t width,
     std::uint16_t height, std::uint32_t check_units) noexcept {
   auto& access = status_occupancy_dependencies();
-  if (access.probe_map_rectangle_4271c7(
+  if (access.probe_map_rectangle(
           x, y, 0U, width, height, 1U) != 0U) {
     return 0xffffU;
   }
@@ -244,8 +244,8 @@ std::uint16_t __cdecl check_status_occupancy_4295a6(
 
   const auto selected_record =
       game_status_snapshot().selected_word_49cee4;
-  const auto cursor_record = status_record_cursor_498078();
-  auto* record = static_cast<std::uint8_t*>(status_record_object_426aa8(0U));
+  const auto cursor_record = status_record_cursor();
+  auto* record = static_cast<std::uint8_t*>(status_record_object(0U));
   for (std::uint16_t index = 0U; index < 0x80U; ++index) {
     if (index != selected_record && index != cursor_record &&
         (field_u16_418e50(record) & 0x8000U) != 0U) {
@@ -265,7 +265,7 @@ std::uint16_t __cdecl check_status_occupancy_4295a6(
   return 1U;
 }
 
-void __cdecl classify_status_pair_direction_429af7(
+void __cdecl classify_status_pair_direction(
     void* first, void* second) noexcept {
   auto& access = status_occupancy_dependencies();
   const auto first_x = field_u16_42aa20(first);
@@ -276,7 +276,7 @@ void __cdecl classify_status_pair_direction_429af7(
     (void)access.read_word_42af70(first, nullptr);
     return;
   }
-  (void)access.classify_direction_42855f(
+  (void)access.classify_direction(
       first_x, first_y, second_x, second_y);
 }
 

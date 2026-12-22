@@ -98,7 +98,7 @@ inline std::string run(const Vector& input) {
   current.events.clear();
   caocao::native::reset_status_ui_toggle_dependencies();
   caocao::native::status_ui_toggle_dependencies() = dependencies();
-  caocao::native::toggle_status_ui_449de6(input.enabled);
+  caocao::native::toggle_status_ui(input.enabled);
   caocao::native::reset_status_ui_toggle_dependencies();
   return "name=" + input.name + " events=" + current.events + "stored=" +
       hex32(current.stored_value);

@@ -30,37 +30,37 @@ constexpr ActionStatDependencies kDefaultDependencies = {
 
 ActionStatDependencies dependencies = kDefaultDependencies;
 
-std::uint8_t __cdecl default_condition_byte_43c548(
+std::uint8_t __cdecl default_condition_byte(
     const void* entry, void*) noexcept {
   return field_u8_425ad0(entry);
 }
 
-std::uint32_t __cdecl default_attack_stat_43c548(
+std::uint32_t __cdecl default_attack_stat(
     const void* unit_record, void*) noexcept {
   return unit_stat_43f5e3(unit_record, nullptr);
 }
 
-std::uint32_t __cdecl default_quality_stat_43c548(
+std::uint32_t __cdecl default_quality_stat(
     const void* unit_record, void*) noexcept {
   return unit_stat_43f67f(unit_record, nullptr);
 }
 
-std::uint32_t __cdecl default_score_500_43c548(
+std::uint32_t __cdecl default_score_500(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
-std::uint32_t __cdecl default_score_250_43c548(
+std::uint32_t __cdecl default_score_250(
     const void* record, void*) noexcept {
-  return action_score_limit_250_40724a(record, nullptr);
+  return action_score_limit_250(record, nullptr);
 }
 
 constexpr ActionValueDependencies kDefaultActionValueDependencies = {
-    &default_attack_stat_43c548,
-    &default_quality_stat_43c548,
-    &default_score_500_43c548,
-    &default_score_250_43c548,
-    &default_condition_byte_43c548,
+    &default_attack_stat,
+    &default_quality_stat,
+    &default_score_500,
+    &default_score_250,
+    &default_condition_byte,
     &random_modulo_47fb13,
 };
 
@@ -86,7 +86,7 @@ std::uint32_t add_class_score(
   const auto score = action_record_dependencies().record_score(
       record, nullptr, class_code) & 0xFFU;
   const auto base = static_cast<const std::uint8_t*>(record)[field_offset];
-  return signed_saturating_sum_47fa89(base, score, limit);
+  return signed_saturating_sum(base, score, limit);
 }
 
 std::uint32_t adjusted_unit_stat(
@@ -105,7 +105,7 @@ std::uint32_t adjusted_unit_stat(
   }
   const auto quality =
       static_cast<const std::uint8_t*>(unit_record)[quality_offset];
-  const auto adjusted = adjusted_value_43f54c(raw, quality);
+  const auto adjusted = adjusted_value(raw, quality);
   return adjusted < kUnitStatLimit ? adjusted : kUnitStatLimit;
 }
 
@@ -182,7 +182,7 @@ std::uint32_t __fastcall action_value_43c548(
     std::uint32_t unit_index, std::int32_t final_adjustment) noexcept {
   auto& hooks = action_value_dependencies();
   const void* action_record =
-      differential_action_record_4a1b68(load_u32(unit_record));
+      differential_action_record(load_u32(unit_record));
   std::uint32_t value = 0;
 
   switch (action_code) {
@@ -194,7 +194,7 @@ std::uint32_t __fastcall action_value_43c548(
     case 0x27U:
     case 0x29U: {
       const auto target_stat = hooks.attack_stat(
-          differential_unit_record_4b2c50(unit_index & 0xFFU), nullptr);
+          differential_unit_record(unit_index & 0xFFU), nullptr);
       value = target_stat / 10U + 0x28U;
       if (final_adjustment == 0) {
         const auto own_stat = hooks.quality_stat(unit_record, nullptr);
@@ -209,7 +209,7 @@ std::uint32_t __fastcall action_value_43c548(
     case 0x2BU:
     case 0x43U: {
       const auto target_stat = hooks.attack_stat(
-          differential_unit_record_4b2c50(unit_index & 0xFFU), nullptr);
+          differential_unit_record(unit_index & 0xFFU), nullptr);
       value = (target_stat >> 1U) + 0x46U;
       if (final_adjustment == 0) {
         const auto own_stat = hooks.quality_stat(unit_record, nullptr);

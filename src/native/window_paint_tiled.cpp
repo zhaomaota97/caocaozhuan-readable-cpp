@@ -27,7 +27,7 @@ void* compatible_dc = nullptr;
 std::int32_t __cdecl default_prepare_resource(
     void* resource, void* device_context, std::uint32_t color,
     std::int32_t mode) noexcept {
-  return prepare_tile_resource_40a83b(
+  return prepare_tile_resource(
       resource, device_context, color, mode);
 }
 

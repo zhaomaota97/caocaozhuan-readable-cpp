@@ -25,7 +25,7 @@ void reset_scene_thread_start_dependencies() noexcept;
 // Native function 0x00402F7F. Reset the scene object, store the two supplied
 // state values, open the requested file through +8 and start the fixed
 // 0x00402574 worker at elevated priority when creation succeeds.
-std::uint32_t __fastcall start_scene_file_thread_402f7f(
+std::uint32_t __fastcall start_scene_file_thread(
     void* object, void* unused_edx, const std::uint32_t* path,
     std::uint32_t first, std::uint32_t second) noexcept;
 

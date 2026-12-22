@@ -139,7 +139,7 @@ inline std::string load_case_name(const char* path) {
 inline std::string run_title(const std::string& name) {
   context().trace.clear();
   install_dependencies();
-  caocao::native::render_startup_title_432385();
+  caocao::native::render_startup_title();
   caocao::native::reset_startup_credits_splash_dependencies();
   return "name=" + name + " kind=title trace=" + context().trace;
 }
@@ -147,7 +147,7 @@ inline std::string run_title(const std::string& name) {
 inline std::string run_credits(const std::string& name) {
   context().trace.clear();
   install_dependencies();
-  caocao::native::render_startup_credits_432546();
+  caocao::native::render_startup_credits();
   caocao::native::reset_startup_credits_splash_dependencies();
   return "name=" + name + " kind=credits trace=" + context().trace;
 }

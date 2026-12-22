@@ -30,7 +30,7 @@ small_passthrough_wrapper_dependencies() noexcept;
 void reset_small_passthrough_wrapper_dependencies() noexcept;
 
 // Native function 0x0041590D. Invoke 0x00433359 and return one.
-std::uint32_t __cdecl call_33359_and_return_one_41590d() noexcept;
+std::uint32_t __cdecl call_33359_and_return_one() noexcept;
 
 // Native function 0x00476870. Forward 0x004B7514 to 0x0047650F.
 std::uint32_t __cdecl invoke_fixed_4b7514_476870() noexcept;

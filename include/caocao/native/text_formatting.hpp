@@ -17,11 +17,11 @@ void reset_formatted_text_dependencies() noexcept;
 
 // Mutable native state at 0x00492E30..0x00492F2F. The formatter starts at the
 // first byte for every call but does not pre-clear the buffer.
-std::array<std::uint8_t, 0x100>& formatted_text_buffer_492e30() noexcept;
+std::array<std::uint8_t, 0x100>& formatted_text_buffer() noexcept;
 
 // Native text output selector at 0x00492F30. One writes bytes into the fixed
 // formatter buffer; every other value sends them through 0x0040EDC0.
-std::uint32_t& formatted_text_output_mode_492f30() noexcept;
+std::uint32_t& formatted_text_output_mode() noexcept;
 
 // Native function 0x0040E56B. Format the byte string with the mutable argument
 // words that follow it in the original caller's stack block. The formatter

@@ -134,11 +134,11 @@ inline std::string run(const Vector& vector) {
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x0040D910U:
-      result = insert_triplet_40d910(
+      result = insert_triplet(
           receiver, nullptr, vector.argument0);
       break;
     case 0x0040E460U:
-      result = cleanup_subobject_40e460(receiver, nullptr);
+      result = cleanup_subobject(receiver, nullptr);
       break;
     default:
       reset_draw_state_wrapper_dependencies();

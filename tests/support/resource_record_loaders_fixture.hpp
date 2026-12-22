@@ -102,22 +102,22 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   switch (vector.operation) {
     case 0x0040BF56U:
-      load_resource_record_40bf56(buffer.data(), vector.record_index);
+      load_resource_record(buffer.data(), vector.record_index);
       break;
     case 0x0040BF82U:
-      load_resource_records_96_40bf82(buffer.data(), vector.record_index);
+      load_resource_records_96(buffer.data(), vector.record_index);
       break;
     case 0x0040BFA4U:
-      load_resource_records_fa_40bfa4(buffer.data(), vector.record_index);
+      load_resource_records_fa(buffer.data(), vector.record_index);
       break;
     case 0x0040BFC6U:
-      load_resource_records_15e_40bfc6(buffer.data(), vector.record_index);
+      load_resource_records_15e(buffer.data(), vector.record_index);
       break;
     case 0x0040BFE8U:
-      load_resource_records_1c2_40bfe8(buffer.data(), vector.record_index);
+      load_resource_records_1c2(buffer.data(), vector.record_index);
       break;
     case 0x0040C00DU:
-      load_resource_records_28a_40c00d(buffer.data(), vector.record_index);
+      load_resource_records_28a(buffer.data(), vector.record_index);
       break;
     default:
       reset_resource_record_loader_dependencies();

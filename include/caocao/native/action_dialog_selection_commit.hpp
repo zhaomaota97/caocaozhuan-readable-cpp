@@ -57,7 +57,7 @@ void reset_action_dialog_selection_commit_dependencies() noexcept;
 // remove the selected list value and commit the copied record in the order
 // selected by the signed 0x1028/0x1004 counts, then notify virtual slots +0x10
 // and +0x30.
-void __fastcall commit_action_dialog_selection_46bc8d(
+void __fastcall commit_action_dialog_selection(
     void* receiver, void* unused_edx, std::int32_t index) noexcept;
 
 }  // namespace caocao::native

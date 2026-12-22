@@ -104,7 +104,7 @@ void reset_dialog_drag_dependencies() noexcept {
   drag_state = {};
 }
 
-std::uint32_t __fastcall handle_dialog_drag_message_46e81f(
+std::uint32_t __fastcall handle_dialog_drag_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept {
   (void)unused_edx;

@@ -27,16 +27,16 @@ sequence_candidate_selection_dependencies() noexcept;
 void reset_sequence_candidate_selection_dependencies() noexcept;
 
 // Native globals used by the sequence participant selector.
-std::array<std::uint32_t, 5>& sequence_excluded_candidates_4b0a04() noexcept;
-std::array<std::uint32_t, 5>& sequence_preferred_candidates_4b09f0() noexcept;
+std::array<std::uint32_t, 5>& sequence_excluded_candidates() noexcept;
+std::array<std::uint32_t, 5>& sequence_preferred_candidates() noexcept;
 std::array<std::uint8_t*, kSequenceCandidateListCapacity>&
-sequence_candidate_records_4b5ee0() noexcept;
-std::uint8_t& sequence_candidate_limit_4b09ec() noexcept;
+sequence_candidate_records() noexcept;
+std::uint8_t& sequence_candidate_limit() noexcept;
 
 // Native function 0x0041856A. Build the action-record candidate set from the
 // preferred entries, optionally fill it to the historical capacity through the
 // native selection dialog, then publish the first 12 record bits to 0x0048B350.
-bool __fastcall collect_sequence_candidates_41856a(
+bool __fastcall collect_sequence_candidates(
     void* unused_receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

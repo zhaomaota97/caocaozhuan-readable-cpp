@@ -93,7 +93,7 @@ inline std::string run(const Vector& vector) {
       &ratio,
       &random,
   };
-  const auto result = caocao::native::check_action_ready_406181(
+  const auto result = caocao::native::check_action_ready(
       receiver.data(), nullptr);
   caocao::native::reset_action_ready_check_dependencies();
 

@@ -156,7 +156,7 @@ std::int32_t __stdcall system_draw_text(
 std::uint32_t __cdecl default_resolve_image(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
@@ -180,12 +180,12 @@ StyledTextDependencies current_dependencies = {
     &system_select_object,
     &system_set_text_color,
     &system_draw_text,
-    &format_into_buffer_480422,
+    &format_into_buffer,
     &string_length_47fc5a,
     &default_resolve_image,
-    &initialize_raw_surface_40979d,
+    &initialize_raw_surface,
     &render_surface_40a154,
-    &initialize_seven_dwords_40b830,
+    &initialize_seven_dwords,
     &default_destroy_surface,
 };
 
@@ -291,12 +291,12 @@ void reset_styled_text_dependencies() noexcept {
       &system_select_object,
       &system_set_text_color,
       &system_draw_text,
-      &format_into_buffer_480422,
+      &format_into_buffer,
       &string_length_47fc5a,
       &default_resolve_image,
-      &initialize_raw_surface_40979d,
+      &initialize_raw_surface,
       &render_surface_40a154,
-      &initialize_seven_dwords_40b830,
+      &initialize_seven_dwords,
       &default_destroy_surface,
   };
 }

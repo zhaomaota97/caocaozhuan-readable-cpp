@@ -90,7 +90,7 @@ void reset_startup_resource_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl initialize_primary_startup_buffers_42bac8() noexcept {
+void __cdecl initialize_primary_startup_buffers() noexcept {
   allocate_or_fail(0x004AF478U, 0x00012200U, 0x0048C7B0U);
   allocate_or_fail(0x004A1110U, 0x00001400U, 0x0048C7BCU);
   allocate_or_fail(0x004AAB68U, 0x00044C00U, 0x0048C7C8U);
@@ -98,43 +98,43 @@ void __cdecl initialize_primary_startup_buffers_42bac8() noexcept {
   allocate_or_fail(0x004AE4C8U, 0x00044C00U, 0x0048C7D8U);
   allocate_or_fail(0x004AEB50U, 0x00027100U, 0x0048C7DCU);
   allocate_or_fail(0x004AF490U, 0x00005000U, 0x0048C7E4U);
-  initialize_secondary_startup_buffers_42bbc0();
+  initialize_secondary_startup_buffers();
 }
 
-void __cdecl initialize_secondary_startup_buffers_42bbc0() noexcept {
+void __cdecl initialize_secondary_startup_buffers() noexcept {
   allocate_or_fail(0x004AE4A8U, 0x00384000U, 0x0048C7ECU);
   allocate_or_fail(0x004AAB80U, 0x002C7900U, 0x0048C7F4U);
   allocate_or_fail(0x004AEB38U, 0x00019000U, 0x0048C800U);
 }
 
-void __cdecl bind_startup_resources_42bc2b() noexcept {
+void __cdecl bind_startup_resources() noexcept {
   auto& access = startup_resource_dependencies();
-  (void)access.load_logo_41fb35(
+  (void)access.load_logo(
       native_pointer(0x004AC640U), nullptr, native_text(0x0048BB08U));
-  (void)access.load_logo_41fb35(
+  (void)access.load_logo(
       native_pointer(0x004AC538U), nullptr, native_text(0x0048BB38U));
-  (void)access.load_message_418f5c(
+  (void)access.load_message(
       native_pointer(0x004AE4BCU), nullptr, native_text(0x0048BB68U), 0U);
 }
 
-void __cdecl configure_startup_audio_42bf1e() noexcept {
+void __cdecl configure_startup_audio() noexcept {
   if (startup_audio_suppressed()) return;
   auto& access = startup_resource_dependencies();
-  access.control_audio_4759bc(0U);
-  access.configure_mci_41f862(0U, 0U, 1U, 0U, 0U);
+  access.control_audio(0U);
+  access.configure_mci(0U, 0U, 1U, 0U, 0U);
 }
 
-void __cdecl configure_attract_audio_42bf54() noexcept {
+void __cdecl configure_attract_audio() noexcept {
   if (startup_audio_suppressed()) return;
   auto& access = startup_resource_dependencies();
-  access.control_audio_4759bc(0U);
-  access.configure_mci_41f862(3U, 0U, 0U, 0U, 0x14U);
+  access.control_audio(0U);
+  access.configure_mci(3U, 0U, 0U, 0U, 0x14U);
 }
 
-void __cdecl dispatch_startup_scene_42b941() noexcept {
+void __cdecl dispatch_startup_scene() noexcept {
   auto& access = startup_resource_dependencies();
-  if (access.startup_scene_42b95e() != 0U) {
-    access.startup_attract_42bf8a();
+  if (access.startup_scene() != 0U) {
+    access.startup_attract();
   }
   access.shutdown_42b5f0(1U);
 }

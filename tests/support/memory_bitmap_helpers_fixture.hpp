@@ -187,17 +187,17 @@ inline std::string run(const Vector& vector) {
   std::string state;
   if (vector.function == 0x0047f33eU) {
     result = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-        create_compatible_device_context_47f33e()));
+        create_compatible_device_context()));
   } else if (vector.function == 0x0047f36eU) {
     std::array<std::uint8_t, 0x30> bitmap_info{};
     detail::fill_bytes(bitmap_info.data(), bitmap_info.size(),
                        vector.output_seed);
-    result = initialize_bitmap_info_47f36e(bitmap_info.data());
+    result = initialize_bitmap_info(bitmap_info.data());
     state = " bitmap=" + hex_bytes(bitmap_info.data(), bitmap_info.size());
   } else if (vector.function == 0x0047f975U) {
     std::array<std::uint8_t, 0x20> holder{};
     detail::initialize_holder(holder, vector);
-    result = allocate_memory_holder_47f975(
+    result = allocate_memory_holder(
         holder.data(), nullptr, vector.object_size,
         static_cast<std::uint8_t>(vector.mode));
     state = " holder=" + hex_bytes(holder.data(), holder.size());

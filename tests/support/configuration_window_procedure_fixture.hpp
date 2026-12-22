@@ -284,7 +284,7 @@ inline std::string run(const Vector& vector) {
   deps.apply_mode_40af77 = &apply_mode;
   deps.draw_border_7128b = &draw_border;
   deps.draw_styled_border_7158b = &draw_styled;
-  deps.draw_owner_button_71981 = &draw_owner;
+  deps.draw_owner_button = &draw_owner;
   deps.draw_list_item_71fde = &draw_list;
   deps.item_count_41c3b0 = &item_count;
   deps.item_descriptor_40af14 = &item_descriptor;
@@ -300,7 +300,7 @@ inline std::string run(const Vector& vector) {
   } else if (vector.function == 0x0041BDB1) {
     run_initialize(parent, deps);
   } else if (vector.function == 0x0041C069) {
-    output = static_cast<std::uint32_t>(selection_window_procedure_41c069(
+    output = static_cast<std::uint32_t>(selection_window_procedure(
         parent, vector.message, vector.wparam,
         static_cast<std::intptr_t>(vector.lparam)));
   } else {

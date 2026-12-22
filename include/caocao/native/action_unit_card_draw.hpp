@@ -67,7 +67,7 @@ using ActionUnitCardClassTextEntry = const void*(__cdecl*)(
     std::uint32_t index) noexcept;
 
 struct ActionUnitCardDrawDependencies {
-  ActionUnitCardZeroEntry record_byte_5_is_zero_43ff54;
+  ActionUnitCardZeroEntry record_byte_5_is_zero;
   ActionUnitCardClassEntry class_id_45f670;
   ActionUnitCardCoordinatesEntry coordinates_403360;
   ActionUnitCardStateEntry record_state_43fc1a;
@@ -91,17 +91,17 @@ struct ActionUnitCardDrawDependencies {
   ActionUnitCardVoidEntry release_frame_41e5f6;
   ActionUnitCardDeadlineEntry set_deadline_403340;
   ActionUnitCardVoidEntry wait_42c4e0;
-  ActionUnitCardMapRegionEntry configure_map_region_453c17;
-  ActionUnitCardSetterEntry store_map_state_453e81;
-  ActionUnitCardCursorEntry resolve_map_cursor_4544d3;
+  ActionUnitCardMapRegionEntry configure_map_region;
+  ActionUnitCardSetterEntry store_map_state;
+  ActionUnitCardCursorEntry resolve_map_cursor;
   ActionUnitCardMapEntry prepare_map_45461c;
   ActionUnitCardMapEntry refresh_map_453e32;
   ActionUnitCardLookupEntry lookup_47fa40;
   ActionUnitCardCaptureEntry capture_bitmap_47e251;
   ActionUnitCardBitmapEntry draw_bitmap_47e09b;
   ActionUnitCardOffsetBitmapEntry draw_map_bitmap_451913;
-  ActionUnitCardGaugeEntry render_gauge_45119f;
-  ActionUnitCardSpecialEntry draw_special_450036;
+  ActionUnitCardGaugeEntry render_gauge;
+  ActionUnitCardSpecialEntry draw_special;
 };
 
 ActionUnitCardDrawDependencies&
@@ -111,7 +111,7 @@ void reset_action_unit_card_draw_dependencies() noexcept;
 // Native function 0x00450984. Route byte-five-special records through the
 // verified 0x00450036 card, otherwise draw the compact name/action/class card,
 // two gauges and their five-frame quarter-step attack/movement animation.
-void __cdecl draw_action_unit_card_450984(
+void __cdecl draw_action_unit_card(
     std::uint32_t unit_index, std::uint32_t mode,
     std::int32_t attack_delta, std::int32_t movement_delta,
     std::uint32_t secondary_delta, std::uint32_t first_extra,

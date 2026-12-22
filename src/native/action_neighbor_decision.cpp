@@ -15,13 +15,13 @@ constexpr std::uint8_t kEmpty = 0xFFU;
 
 std::uint32_t __cdecl default_occupancy(
     std::uint32_t packed_unit, std::uint32_t packed_target) noexcept {
-  return target_in_neighbor_occupancy_4402fc(
+  return target_in_neighbor_occupancy(
       packed_unit, packed_target);
 }
 
 std::uint32_t __cdecl default_compare_pair(
     const std::uint8_t* left, const std::uint8_t* right) noexcept {
-  return equal_first_two_bytes_43b420(left, right);
+  return equal_first_two_bytes(left, right);
 }
 
 std::uint32_t __fastcall default_state(
@@ -39,7 +39,7 @@ std::uint8_t* __fastcall default_copy_pair(
 
 void __fastcall default_set_state(
     void* object, void*, std::uint32_t state) noexcept {
-  store_byte_if_at_most_seven_442669(
+  store_byte_if_at_most_seven(
       object, static_cast<std::uint8_t>(state));
 }
 
@@ -64,7 +64,7 @@ void reset_action_neighbor_decision_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall target_neighbor_decision_440252(
+std::uint32_t __fastcall target_neighbor_decision(
     void* object, void* unused_edx) noexcept {
   auto& hooks = action_neighbor_decision_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(object);

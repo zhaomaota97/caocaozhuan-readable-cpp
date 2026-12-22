@@ -66,7 +66,7 @@ inline std::array<std::uint8_t, 0x24> initial_object() {
 
 inline std::string run(const Vector& input) {
   auto object = initial_object();
-  caocao::native::store_bounded_parameter_406f54(
+  caocao::native::store_bounded_parameter(
       object.data(), nullptr, input.selector, input.value);
   return "name=" + input.name + " selector=" + hex32(input.selector) +
       " value=" + hex32(input.value) + " after=" +

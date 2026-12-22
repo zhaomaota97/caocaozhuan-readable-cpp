@@ -179,7 +179,7 @@ inline std::string run(const Vector& vector) {
       &class_below,
       &store,
   };
-  caocao::native::initialize_action_panel_4061fc(
+  caocao::native::initialize_action_panel(
       current.receiver.data(), nullptr, vector.acting, vector.target);
   caocao::native::reset_action_panel_initialize_dependencies();
 

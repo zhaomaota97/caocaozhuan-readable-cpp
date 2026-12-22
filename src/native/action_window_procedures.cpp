@@ -24,12 +24,12 @@ constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 void __fastcall default_refresh_terrain(
     void* record, void* unused_edx, void* window) noexcept {
-  refresh_action_terrain_panel_477b62(record, unused_edx, window);
+  refresh_action_terrain_panel(record, unused_edx, window);
 }
 
 void __fastcall default_refresh_unit(
     void* record, void* unused_edx, void* window) noexcept {
-  refresh_action_unit_panel_4783c1(record, unused_edx, window);
+  refresh_action_unit_panel(record, unused_edx, window);
 }
 
 int __stdcall system_show_window(void* window, int command) noexcept {
@@ -43,21 +43,21 @@ void* __stdcall system_set_parent(void* child, void* parent) noexcept {
 void __cdecl default_draw_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_border_default_47128b(
+  draw_window_border_default(
       device_context, window, mode, rectangle);
 }
 
 void __cdecl default_draw_styled_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_border_default_47158b(
+  draw_window_styled_border_default(
       device_context, window, mode, rectangle);
 }
 
 std::uint32_t __fastcall default_dispatch_action_panel(
     void* object, void* unused_edx, void* window, std::uint32_t message,
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
-  return dispatch_action_panel_message_464a97(
+  return dispatch_action_panel_message(
       object, unused_edx, window, message, wparam, lparam);
 }
 
@@ -138,7 +138,7 @@ void reset_action_window_procedure_dependencies() noexcept {
   };
 }
 
-std::uint32_t __stdcall refresh_action_terrain_window_4782e6(
+std::uint32_t __stdcall refresh_action_terrain_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = current_dependencies;
@@ -165,7 +165,7 @@ std::uint32_t __stdcall refresh_action_terrain_window_4782e6(
   return 0;
 }
 
-std::uint32_t __stdcall refresh_action_unit_window_478553(
+std::uint32_t __stdcall refresh_action_unit_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = current_dependencies;
@@ -185,7 +185,7 @@ std::uint32_t __stdcall refresh_action_unit_window_478553(
   }
 }
 
-std::uint32_t __stdcall dispatch_action_panel_dialog_478641(
+std::uint32_t __stdcall dispatch_action_panel_dialog(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = current_dependencies;

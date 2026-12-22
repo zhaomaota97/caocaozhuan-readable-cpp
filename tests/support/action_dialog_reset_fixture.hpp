@@ -112,7 +112,7 @@ inline std::string run(const Vector& vector) {
   events().clear();
   using namespace caocao::native;
   action_dialog_reset_dependencies() = dependencies();
-  reset_action_dialog_overlay_469e77();
+  reset_action_dialog_overlay();
   reset_action_dialog_reset_dependencies();
   return events();
 }

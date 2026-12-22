@@ -104,7 +104,7 @@ inline std::string run(const Vector& vector) {
   action_record = vector.action;
   caocao::native::action_record_availability_dependencies() = {
       &select, &predicate, &measure, &current_value};
-  const auto result = caocao::native::action_record_is_available_468c09(
+  const auto result = caocao::native::action_record_is_available(
       reinterpret_cast<void*>(0x12340000U), nullptr, vector.index);
   caocao::native::reset_action_record_availability_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) +

@@ -114,24 +114,24 @@ std::int32_t __fastcall default_action_restore(
 
 const CampaignTransitionFourthPageDependencies kDefaultDependencies = {
     &default_initialize_pair,
-    &mark_campaign_transition_tile_433726,
-    &clear_campaign_transition_tile_43378d,
+    &mark_campaign_transition_tile,
+    &clear_campaign_transition_tile,
     &default_event,
     &default_restore,
     &default_select,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
     &default_sound,
-    &render_map_unit_hover_45576d,
-    &refresh_map_state_453e32,
+    &render_map_unit_hover,
+    &refresh_map_state,
     &refresh_map_region_453b13,
     &default_coordinates,
     &default_copy_coordinates,
     &default_action_restore,
-    &reset_forwarded_object_44049e,
-    &campaign_transition_coordinate_4b2c18(),
+    &reset_forwarded_object,
+    &campaign_transition_coordinate(),
     &campaign_transition_object_4b2c04(),
-    &campaign_transition_record_4b2c14(),
+    &campaign_transition_record(),
 };
 
 CampaignTransitionFourthPageDependencies dependencies = kDefaultDependencies;
@@ -162,13 +162,13 @@ campaign_transition_fourth_page_dependencies() noexcept {
 }
 
 void reset_campaign_transition_fourth_page_dependencies() noexcept {
-  campaign_transition_coordinate_4b2c18() = 0U;
+  campaign_transition_coordinate() = 0U;
   campaign_transition_object_4b2c04() = 0U;
-  campaign_transition_record_4b2c14() = 0U;
+  campaign_transition_record() = 0U;
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_campaign_transition_fourth_page_43419f() noexcept {
+void __cdecl render_campaign_transition_fourth_page() noexcept {
   auto& hooks = campaign_transition_fourth_page_dependencies();
   auto* const map = reinterpret_cast<void*>(kMapReceiver4b4250);
   std::uint8_t pair[2]{};
@@ -199,7 +199,7 @@ void __cdecl render_campaign_transition_fourth_page_43419f() noexcept {
     *hooks.coordinate_4b2c18 = coordinate;
     hooks.mark_tile_433726(*hooks.coordinate_4b2c18);
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 4U);
+        timing_deadline_object(), nullptr, 4U);
     hooks.wait_42c4e0();
   }
 
@@ -263,7 +263,7 @@ void __cdecl render_campaign_transition_fourth_page_43419f() noexcept {
     *hooks.coordinate_4b2c18 = coordinate;
     hooks.mark_tile_433726(*hooks.coordinate_4b2c18);
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 4U);
+        timing_deadline_object(), nullptr, 4U);
     hooks.wait_42c4e0();
   }
 
@@ -277,7 +277,7 @@ void __cdecl render_campaign_transition_fourth_page_43419f() noexcept {
     *hooks.coordinate_4b2c18 = coordinate;
     hooks.mark_tile_433726(*hooks.coordinate_4b2c18);
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 4U);
+        timing_deadline_object(), nullptr, 4U);
     hooks.wait_42c4e0();
   }
 

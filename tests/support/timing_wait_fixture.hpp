@@ -91,24 +91,24 @@ inline std::string run(const Vector& vector) {
   std::uint32_t object_deadline = vector.deadline;
   std::uint32_t epoch = vector.deadline;
   std::uint32_t result = 0;
-  set_timing_epoch_4b1b1c(vector.deadline);
+  set_timing_epoch(vector.deadline);
   if (vector.operation == 0x42c4acU) {
-    capture_timing_epoch_42c4ac();
-    epoch = timing_epoch_4b1b1c();
+    capture_timing_epoch();
+    epoch = timing_epoch();
   } else if (vector.operation == 0x42c4bbU) {
-    result = elapsed_timing_ticks_42c4bb();
+    result = elapsed_timing_ticks();
   } else if (vector.operation == 0x42c45fU) {
     set_timing_deadline_42c45f(&object_deadline, nullptr, vector.amount);
   } else if (vector.operation == 0x403340U) {
     set_timing_deadline_403340(&object_deadline, nullptr, vector.amount);
   } else if (vector.operation == 0x42c479U) {
-    result = remaining_timing_ticks_42c479(&object_deadline, nullptr);
+    result = remaining_timing_ticks(&object_deadline, nullptr);
   } else if (vector.operation == 0x42f7f0U) {
-    result = wait_timing_ready_42f7f0(&object_deadline, nullptr) ? 1U : 0U;
+    result = wait_timing_ready(&object_deadline, nullptr) ? 1U : 0U;
   } else if (vector.operation == 0x42c4e0U) {
     set_timing_deadline_4b1b18(vector.deadline);
     wait_for_timing_42c4e0();
-    object_deadline = timing_deadline_4b1b18();
+    object_deadline = timing_deadline();
   } else {
     throw std::runtime_error("unknown timing operation");
   }

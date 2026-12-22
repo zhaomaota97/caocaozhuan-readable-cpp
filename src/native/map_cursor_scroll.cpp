@@ -16,7 +16,7 @@ constexpr std::uintptr_t kScrollDeadline = 0x004B1B18U;
 constexpr std::uintptr_t kCursorRecord = 0x004B3D08U;
 
 void __cdecl default_select_cursor(std::int32_t value) noexcept {
-  update_game_window_cursor_42b81b(value);
+  update_game_window_cursor(value);
 }
 
 void __fastcall default_store_state(
@@ -26,7 +26,7 @@ void __fastcall default_store_state(
 }
 
 void __cdecl default_start_delay(std::int32_t value) noexcept {
-  start_global_timing_delay_42c4cb(value);
+  start_global_timing_delay(value);
 }
 
 std::uint32_t __cdecl default_interaction_code() noexcept {
@@ -35,12 +35,12 @@ std::uint32_t __cdecl default_interaction_code() noexcept {
 
 std::uint32_t __fastcall default_timing_ready(
     const void* timing, void* unused_edx) noexcept {
-  return wait_timing_ready_42f7f0(timing, unused_edx) ? 1U : 0U;
+  return wait_timing_ready(timing, unused_edx) ? 1U : 0U;
 }
 
 void __fastcall default_refresh_cursor(
     void* object, void* unused_edx) noexcept {
-  refresh_cursor_fields_453ea8(object, unused_edx);
+  refresh_cursor_fields(object, unused_edx);
 }
 
 void __fastcall default_increment_record(std::uint8_t* record) noexcept {
@@ -75,7 +75,7 @@ void reset_map_cursor_scroll_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall scroll_map_cursor_455cb2(
+void __fastcall scroll_map_cursor(
     void* object, void* unused_edx) noexcept {
   auto& hooks = map_cursor_scroll_dependencies();
   auto cursor = std::uint8_t{10};
@@ -93,7 +93,7 @@ void __fastcall scroll_map_cursor_455cb2(
     cursor = static_cast<std::uint8_t>(cursor ^ 1U);
     hooks.select_cursor_42b81b(cursor);
     hooks.refresh_cursor_453ea8(object, nullptr);
-    hooks.increment_record_05_406730(
+    hooks.increment_record_05(
         reinterpret_cast<std::uint8_t*>(kCursorRecord));
     hooks.refresh_map_453b13(object, unused_edx);
     hooks.start_delay_42c4cb(4);

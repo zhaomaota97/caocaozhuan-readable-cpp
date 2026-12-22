@@ -235,10 +235,10 @@ int main(int argc, char** argv) {
     } else if (address == 0x0047f3e6U) {
       std::array<std::uint8_t, 24> bitmap{};
       result = reinterpret_cast<std::uintptr_t>(
-          caocao::native::get_object_bits_47f3e6(
+          caocao::native::get_object_bits(
               reinterpret_cast<void*>(arguments[0]), bitmap.data()));
     } else if (address == 0x0047f41bU) {
-      result = static_cast<std::uintptr_t>(caocao::native::bitblt_copy_47f41b(
+      result = static_cast<std::uintptr_t>(caocao::native::bitblt_copy(
           reinterpret_cast<void*>(arguments[0]),
           static_cast<std::int32_t>(arguments[1]),
           static_cast<std::int32_t>(arguments[2]),
@@ -256,18 +256,18 @@ int main(int argc, char** argv) {
         if (call_count == 0U) result = 0xFFFFFFFFU;
       } else {
         result = reinterpret_cast<std::uintptr_t>(
-            caocao::native::image_list_icon_40b80c(holder.data()));
+            caocao::native::image_list_icon(holder.data()));
       }
     } else if (address == 0x0040b38bU) {
       std::array<std::uintptr_t, 2> holder = {arguments[0], 0U};
-      caocao::native::image_list_get_icon_40b38b(
+      caocao::native::image_list_get_icon(
           holder.data(), nullptr, static_cast<std::int32_t>(arguments[1]),
           static_cast<std::uint32_t>(arguments[2]));
       result = 0U;
     } else if (address == 0x0040b75fU) {
       std::array<std::uintptr_t, 2> holder = {
           arguments[0], arguments[1]};
-      caocao::native::image_list_draw_40b75f(
+      caocao::native::image_list_draw(
           holder.data(), nullptr, reinterpret_cast<void*>(arguments[2]),
           static_cast<std::int32_t>(arguments[3]),
           static_cast<std::int32_t>(arguments[4]));
@@ -285,7 +285,7 @@ int main(int argc, char** argv) {
           static_cast<std::uint32_t>(arguments[1]));
       std::int32_t height = static_cast<std::int32_t>(
           static_cast<std::uint32_t>(arguments[2]));
-      caocao::native::image_list_size_40b7eb(
+      caocao::native::image_list_size(
           holder.data(), nullptr, &width, &height);
       captured[1] = static_cast<std::uintptr_t>(
           static_cast<std::uint32_t>(width));
@@ -302,26 +302,26 @@ int main(int argc, char** argv) {
       captured[1] = holder[0];
       result = 0U;
     } else if (address == 0x00483e20U) {
-      result = static_cast<std::uintptr_t>(caocao::native::is_readable_483e20(
+      result = static_cast<std::uintptr_t>(caocao::native::is_readable(
           reinterpret_cast<const void*>(arguments[0]), arguments[1]));
     } else if (address == 0x00483e40U) {
-      result = static_cast<std::uintptr_t>(caocao::native::is_writable_483e40(
+      result = static_cast<std::uintptr_t>(caocao::native::is_writable(
           reinterpret_cast<const void*>(arguments[0]), arguments[1]));
     } else if (address == 0x00483e60U) {
       result = static_cast<std::uintptr_t>(
-          caocao::native::is_executable_483e60(
+          caocao::native::is_executable(
               reinterpret_cast<const void*>(arguments[0])));
     } else if (address == 0x004744fbU || address == 0x00474516U ||
                address == 0x00474531U || address == 0x00474596U) {
       std::array<std::uintptr_t, 2> holder = {0U, arguments[1]};
       if (address == 0x004744fbU) {
-        result = caocao::native::cd_audio_pause_4744fb(holder.data());
+        result = caocao::native::cd_audio_pause(holder.data());
       } else if (address == 0x00474516U) {
-        result = caocao::native::cd_audio_resume_474516(holder.data());
+        result = caocao::native::cd_audio_resume(holder.data());
       } else if (address == 0x00474531U) {
-        result = caocao::native::cd_audio_is_playing_474531(holder.data());
+        result = caocao::native::cd_audio_is_playing(holder.data());
       } else {
-        result = caocao::native::cd_audio_get_num_tracks_474596(
+        result = caocao::native::cd_audio_get_num_tracks(
             holder.data());
       }
     } else {

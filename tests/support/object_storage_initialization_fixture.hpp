@@ -120,7 +120,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_object_storage_initialization_dependencies();
   object_storage_initialization_dependencies() = dependencies();
-  const auto* const result = initialize_object_storage_44f8a0(
+  const auto* const result = initialize_object_storage(
       object.data(), nullptr);
   reset_object_storage_initialization_dependencies();
   current.object = nullptr;

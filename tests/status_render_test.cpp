@@ -196,8 +196,8 @@ void install_map_trace_dependencies() {
       &configure_map_clip,
       &caocao::native::map_grid_flag_word,
       &read_map_word,
-      &caocao::native::map_tile_draw_origin_x_49cef0,
-      &caocao::native::map_grid_row_advance_49ceb0,
+      &caocao::native::map_tile_draw_origin_x,
+      &caocao::native::map_grid_row_advance,
       &map_tile_source,
   };
 }
@@ -231,13 +231,13 @@ int main() {
   set_object_u32(object.data(), 0x10U, 0x004aeb38U);
   set_object_word(object.data(), 0x2eU, 2U);
   set_object_word(object.data(), 0x2aU, 3U);
-  draw_status_object_42a2c4(object.data(), 0x0123U, 0x00c3U);
+  draw_status_object(object.data(), 0x0123U, 0x00c3U);
   check_trace(
       "copy;pair=00000123,00000083;draw=00000123,00000083,00000030,00000040,004aeb38;"
       "clip=00000123,00000083,00000030,00000040,;");
 
   reset_trace();
-  draw_status_object_42a2c4(object.data(), 0x8000U, 0x0040U);
+  draw_status_object(object.data(), 0x8000U, 0x0040U);
   check_trace(
       "copy;pair=00008000,00000000;draw=ffff8001,00000000,00000030,00000040,004aeb38;"
       "clip=00008000,00000000,00000030,00000040,;");
@@ -262,7 +262,7 @@ int main() {
   set_differential_global_value(0x00498074U, 2U);
   set_differential_global_value(0x0049ceb4U, 0U);
   set_differential_global_value(0x0049ceb6U, 0U);
-  draw_status_objects_427a94();
+  draw_status_objects();
   check_trace(
       "select=00000000;configure=00000004,00000000,00000000;"
       "copy;pair=0000fff0,0000fffc;draw=fffffff1,0000fffc,00000030,00000040,004aeb38;"
@@ -286,7 +286,7 @@ int main() {
   set_differential_map_grid_flag_word(kMapGridColumns + 1U, 3U);
   set_differential_map_grid_flag_word(kMapGridWords - 1U, 2U);
   set_differential_global_value(0x00498074U, 0U);
-  draw_status_map_layer_427ff2();
+  draw_status_map_layer();
   check_trace(
       "select-objects;sort-objects;"
       "clip-config=00000000,00000028,00000280,000001b8,;"
@@ -304,7 +304,7 @@ int main() {
       &reduce_status_words,
       &draw_map_layer,
   };
-  redraw_status_map_flags_428160();
+  redraw_status_map_flags();
   check_trace("reduce;draw-map;");
   const auto flags = map_grid_flags_snapshot();
   check(std::all_of(flags.begin(), flags.end(),
@@ -316,7 +316,7 @@ int main() {
       &reset_map_flags,
       &release_frame,
   };
-  render_status_map_frame_4281b3();
+  render_status_map_frame();
   check_trace("retain;reset-map;release;");
 
   reset_trace();
@@ -327,7 +327,7 @@ int main() {
   check(render_status_map_428b05() == 0U);
   check_trace("render-frame;");
   reset_trace();
-  check(render_status_map_and_restore_palette_428b11() == 0U);
+  check(render_status_map_and_restore_palette() == 0U);
   check_trace("render-frame;restore-palette");
   reset_status_render_dependencies();
   reset_status_map_render_dependencies();

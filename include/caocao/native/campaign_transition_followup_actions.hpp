@@ -50,7 +50,7 @@ struct CampaignTransitionRequestDependencies {
   CampaignTransitionObjectInitEntry initialize_object_40e0b0;
   CampaignTransitionObjectDestroyEntry destroy_object_40e120;
   CampaignFollowupTitleActionEntry title_action_42f699;
-  CampaignTransitionDetailEntry initialize_detail_46f034;
+  CampaignTransitionDetailEntry initialize_detail;
 };
 
 struct CampaignTransitionFollowupDependencies {
@@ -64,9 +64,9 @@ struct CampaignTransitionFollowupDependencies {
   CampaignFollowupActionGrowthEntry grow_action_4073b8;
   CampaignFollowupScoreLimitEntry score_limit_500_40721b;
   CampaignFollowupScoreLimitEntry score_limit_250_40724a;
-  CampaignFollowupLimitApplyEntry apply_limit_500_43f6cd;
-  CampaignFollowupLimitApplyEntry apply_limit_250_43f70e;
-  CampaignFollowupClampedAddEntry add_clamped_40dbed;
+  CampaignFollowupLimitApplyEntry apply_limit_500;
+  CampaignFollowupLimitApplyEntry apply_limit_250;
+  CampaignFollowupClampedAddEntry add_clamped;
   CampaignFollowupTitleActionEntry title_action_42f699;
   CampaignFollowupRecordByteEntry record_byte_18_409600;
   CampaignFollowupStateBandEntry state_band_40c6ea;
@@ -88,7 +88,7 @@ void reset_campaign_transition_request_dependencies() noexcept;
 // index; when no slot is free, present the overflow title and unit-detail dialog
 // using the original class and selection bytes. A 0xFF primary selector bypasses
 // all writes and dialogs.
-std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
+std::uint8_t __fastcall insert_campaign_transition_request(
     void* receiver, void* unused_edx, std::uint8_t class_index,
     std::uint8_t selection_x, std::uint8_t selection_y) noexcept;
 
@@ -96,11 +96,11 @@ std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
 // run the matching text/event sequence, query the chosen action, and either
 // grow the action record while applying both score caps or report the branch
 // failure before restoring the common final text.
-void __cdecl run_campaign_transition_followup_4347ff() noexcept;
+void __cdecl run_campaign_transition_followup() noexcept;
 
 // Native function 0x00434D33. Present the unit-table explanation and, after a
 // successful query, insert every active record into the fixed draw table using
 // its nested state band before restoring the common completion text.
-void __cdecl run_campaign_transition_unit_table_434d33() noexcept;
+void __cdecl run_campaign_transition_unit_table() noexcept;
 
 }  // namespace caocao::native

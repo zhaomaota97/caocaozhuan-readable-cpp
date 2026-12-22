@@ -24,7 +24,7 @@ std::uint32_t __cdecl initialize_startup_scene_403179() noexcept;
 
 // Native function 0x0040316A. Initialize the scene, register its verified
 // exit callback and return the registration result.
-std::uint32_t __cdecl initialize_startup_scene_and_register_exit_40316a() noexcept;
+std::uint32_t __cdecl initialize_startup_scene_and_register_exit() noexcept;
 
 // Native function 0x0040319A. Run the scene destructor with the fixed
 // 0x004917B0 receiver and preserve its return value.
@@ -32,11 +32,11 @@ std::uint32_t __cdecl destroy_startup_scene_40319a() noexcept;
 
 // Native function 0x004031B8. Run the registry initializer with the fixed
 // 0x00492788 receiver and preserve its return value.
-std::uint32_t __cdecl initialize_startup_registry_4031b8() noexcept;
+std::uint32_t __cdecl initialize_startup_registry() noexcept;
 
 // Native function 0x004031A9. Initialize the registry, register its verified
 // exit callback and return the registration result.
-std::uint32_t __cdecl initialize_startup_registry_and_register_exit_4031a9() noexcept;
+std::uint32_t __cdecl initialize_startup_registry_and_register_exit() noexcept;
 
 // Native function 0x004031D9. Run the registry destructor with the fixed
 // 0x00492788 receiver and preserve its return value.

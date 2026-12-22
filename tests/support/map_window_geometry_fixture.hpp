@@ -260,8 +260,8 @@ inline std::string run(const Vector& vector) {
   store(layout.rectangle_4b4250.data(), 0x34, vector.camera_width);
   store(layout.rectangle_4b4250.data(), 0x38, vector.camera_height);
   caocao::native::set_window_layout_state(layout);
-  caocao::native::set_game_window_handle_4b6a68(vector.game_window);
-  caocao::native::set_popup_window_handle_4b5fd8(vector.popup_window);
+  caocao::native::set_game_window_handle(vector.game_window);
+  caocao::native::set_popup_window_handle(vector.popup_window);
 
   const auto old_spi = caocao::native::get_system_parameters_info_entry();
   const auto old_metrics = caocao::native::get_get_system_metrics_entry();
@@ -275,7 +275,7 @@ inline std::string run(const Vector& vector) {
       &get_client_rectangle, &get_device_context, &get_text_metrics,
       &release_device_context};
 
-  caocao::native::initialize_map_window_44a971(state.data(), nullptr);
+  caocao::native::initialize_map_window(state.data(), nullptr);
 
   caocao::native::reset_map_window_geometry_dependencies();
   caocao::native::set_system_parameters_info_entry(old_spi);

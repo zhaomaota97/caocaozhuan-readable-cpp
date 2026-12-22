@@ -103,7 +103,7 @@ inline std::string run(const Vector& vector) {
   store_u32(object.data(), 0x14U, vector.extent_x);
   store_u32(object.data(), 0x18U, vector.extent_y);
 
-  auto* const record = caocao::native::differential_unit_record_4b2c50(
+  auto* const record = caocao::native::differential_unit_record(
       vector.unit_index);
   record[6] = static_cast<std::uint8_t>(vector.unit_x);
   record[7] = static_cast<std::uint8_t>(vector.unit_y);
@@ -115,15 +115,15 @@ inline std::string run(const Vector& vector) {
   map_camera_alignment_dependencies().set_origin_454cef =
       &capture_origin;
   if (vector.function == "align") {
-    align_camera_to_unit_454f10(
+    align_camera_to_unit(
         object.data(), nullptr, vector.unit_index, vector.mode);
   } else if (vector.function == "wrap") {
-    set_map_origin_45503f(
+    set_map_origin(
         object.data(), nullptr,
         static_cast<std::uint8_t>(vector.unit_x),
         static_cast<std::uint8_t>(vector.unit_y));
   } else {
-    follow_map_unit_455123(
+    follow_map_unit(
         object.data(), nullptr,
         static_cast<std::uint8_t>(vector.param1),
         static_cast<std::uint8_t>(vector.param2), vector.unit_index);

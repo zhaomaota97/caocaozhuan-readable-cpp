@@ -160,11 +160,11 @@ inline std::uint32_t invoke(const Vector& vector) {
   }
   bool result = false;
   switch (args.size()) {
-    case 0: result = confirm_native_message_474c11(format); break;
-    case 1: result = confirm_native_message_474c11(format, a0); break;
-    case 2: result = confirm_native_message_474c11(format, a0, a1); break;
-    case 3: result = confirm_native_message_474c11(format, a0, a1, a2); break;
-    case 4: result = confirm_native_message_474c11(format, a0, a1, a2, a3); break;
+    case 0: result = confirm_native_message(format); break;
+    case 1: result = confirm_native_message(format, a0); break;
+    case 2: result = confirm_native_message(format, a0, a1); break;
+    case 3: result = confirm_native_message(format, a0, a1, a2); break;
+    case 4: result = confirm_native_message(format, a0, a1, a2, a3); break;
     default: throw std::runtime_error("unsupported argument count");
   }
   return result ? 1U : 0U;
@@ -173,7 +173,7 @@ inline std::uint32_t invoke(const Vector& vector) {
 inline std::string run(const Vector& vector) {
   detail::active = &vector;
   detail::events.clear();
-  caocao::native::set_game_window_handle_4b6a68(vector.window);
+  caocao::native::set_game_window_handle(vector.window);
   auto& hooks = caocao::native::native_message_dialog_dependencies();
   hooks.format_message = &detail::format_message;
   hooks.message_box = &detail::message_box;

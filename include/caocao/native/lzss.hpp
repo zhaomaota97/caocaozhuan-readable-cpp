@@ -40,22 +40,22 @@ LzssReadAtEntry get_lzss_read_at_entry() noexcept;
 void set_lzss_diagnostic_entry(LzssDiagnosticEntry entry) noexcept;
 LzssDiagnosticEntry get_lzss_diagnostic_entry() noexcept;
 
-const LzssInputState& lzss_input_state_497af0() noexcept;
-void reset_lzss_input_state_497af0() noexcept;
+const LzssInputState& lzss_input_state() noexcept;
+void reset_lzss_input_state() noexcept;
 
-std::uint32_t read_lzss_byte_41f9b0(void* resource) noexcept;
-std::int32_t read_lzss_bits_41fa24(
+std::uint32_t read_lzss_byte(void* resource) noexcept;
+std::int32_t read_lzss_bits(
     void* resource, std::int32_t count) noexcept;
-std::int32_t read_lzss_code_41faba(void* resource) noexcept;
-void decode_lzss_41fbd7(
+std::int32_t read_lzss_code(void* resource) noexcept;
+void decode_lzss(
     void* resource, std::uint8_t* output, std::int32_t size) noexcept;
-bool read_lzss_resource_41fb35(
+bool read_lzss_resource(
     void* resource, const char* path) noexcept;
-bool load_lzss_window_41fb86(
+bool load_lzss_window(
     void* resource, const char* path) noexcept;
-std::uint32_t decompress_lzss_resource_41fc89(
+std::uint32_t decompress_lzss_resource(
     void* resource, std::int32_t index, std::uint8_t* output) noexcept;
-std::uint32_t __fastcall decode_lzss_resource_41c350(
+std::uint32_t __fastcall decode_lzss_resource(
     void* resource, void*, std::int32_t index,
     std::uint8_t* output) noexcept;
 

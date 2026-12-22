@@ -198,9 +198,9 @@ inline std::string run(const Vector& vector_value) {
   set_word(0x004b8bdcU, active.palette);
 
   if (active.function == 0x0047ef1fU) {
-    release_surface_47ef1f(active.release_index);
+    release_surface(active.release_index);
   } else if (active.function == 0x0047d107U) {
-    destroy_renderer_surfaces_47d107();
+    destroy_renderer_surfaces();
   } else {
     throw std::runtime_error("unknown surface cleanup function");
   }
@@ -210,7 +210,7 @@ inline std::string run(const Vector& vector_value) {
   output << "name=" << active.name << " count="
          << hex8(state.surface_count_4bc028);
   write_words(output, "surfaces", state.surfaces_4b9948);
-  write_words(output, "retained", state.retained_objects_4b78f8);
+  write_words(output, "retained", state.retained_objects);
   write_words(output, "objects", state.objects_4b7750);
   output << " main=" << hex8(state.main_device_context_4b78e0) << ','
          << hex8(state.main_map_mode_4ba3bc) << ','

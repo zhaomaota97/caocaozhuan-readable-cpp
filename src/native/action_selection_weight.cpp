@@ -33,8 +33,8 @@ const ActionSelectionWeightDependencies kDefaultDependencies = {
     &default_record_byte,
     &field_u32_45f670,
     &field_u8_425ab0,
-    &byte_is_zero_43ff54,
-    &action_score_with_floor_4072bd,
+    &byte_is_zero,
+    &action_score_with_floor,
 };
 
 ActionSelectionWeightDependencies dependencies = kDefaultDependencies;
@@ -73,7 +73,7 @@ std::uint32_t __fastcall action_selection_weight_4213a3(
       hooks.record_byte_4065d0(selected_action_record(first_identity)));
   const auto unit_class = hooks.class_byte_425ab0(fixed_pointer(
       kClassRecords + static_cast<std::uint32_t>(object[0]) * 0x46U));
-  if (hooks.unit_predicate_43ff54(selected_unit) == 0U) return 0U;
+  if (hooks.unit_predicate(selected_unit) == 0U) return 0U;
 
   std::uint32_t weight = 0U;
   if (unit_class == 0U &&

@@ -70,7 +70,7 @@ inline std::uint32_t __fastcall record_interaction(
 }
 
 inline std::uint32_t __fastcall record_progress(void* object, void*) noexcept {
-  const auto value = caocao::native::progress_position_474290(object);
+  const auto value = caocao::native::progress_position(object);
   trace_value("progress=" + hex32(value));
   return value;
 }
@@ -189,7 +189,7 @@ inline std::string run(const Vector& vector) {
   dependencies.wait_for_interaction_end = &record_wait;
   dependencies.cursor_x = &record_cursor_x;
   dependencies.cursor_y = &record_cursor_y;
-  const auto result = update_scrollbar_pointer_47371d(
+  const auto result = update_scrollbar_pointer(
       current.object.data(), nullptr);
   return "name=" + vector.name + " trace=" + join(current.trace) +
          " result=" + hex32(result) + " object=" +

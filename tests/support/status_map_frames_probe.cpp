@@ -72,11 +72,11 @@ void install_dependencies() {
   };
   caocao::native::status_map_frame_dependencies() = {
       &retain_frame,
-      &caocao::native::redraw_status_map_flags_428160,
+      &caocao::native::redraw_status_map_flags,
       &release_frame,
   };
   caocao::native::status_map_return_dependencies() = {
-      &caocao::native::render_status_map_frame_4281b3,
+      &caocao::native::render_status_map_frame,
       &restore_palette,
   };
 }
@@ -111,13 +111,13 @@ int main(int argc, char** argv) {
     seed_flags(vector.seed);
     std::uint32_t result = 0U;
     if (vector.function == 0x00428160U) {
-      redraw_status_map_flags_428160();
+      redraw_status_map_flags();
     } else if (vector.function == 0x004281B3U) {
-      render_status_map_frame_4281b3();
+      render_status_map_frame();
     } else if (vector.function == 0x00428B05U) {
       result = render_status_map_428b05();
     } else if (vector.function == 0x00428B11U) {
-      result = render_status_map_and_restore_palette_428b11();
+      result = render_status_map_and_restore_palette();
     } else {
       return 4;
     }

@@ -137,15 +137,15 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.procedure) {
     case 0x004782E6U:
-      result = refresh_action_terrain_window_4782e6(
+      result = refresh_action_terrain_window(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     case 0x00478553U:
-      result = refresh_action_unit_window_478553(
+      result = refresh_action_unit_window(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     case 0x00478641U:
-      result = dispatch_action_panel_dialog_478641(
+      result = dispatch_action_panel_dialog(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     default:

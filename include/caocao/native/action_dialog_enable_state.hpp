@@ -21,7 +21,7 @@ struct ActionDialogEnableStateDependencies {
   ActionDialogEnableGetItemEntry get_dialog_item;
   ActionDialogEnableWindowEntry enable_window;
   ActionDialogEnableShowEntry show_window;
-  ActionDialogEnableRefreshEntry refresh_rectangles_469a5e;
+  ActionDialogEnableRefreshEntry refresh_rectangles;
   ActionDialogEnableMessageEntry send_message;
   ActionDialogEnableFixedWindowEntry fixed_window;
 };
@@ -35,7 +35,7 @@ void reset_action_dialog_enable_state_dependencies() noexcept;
 // 404. Enabled state shows that window, refreshes both rectangles, queries
 // list-view counts through messages 147/146 and enables the navigation controls
 // from the signed count boundaries.
-void __fastcall set_action_dialog_enabled_4698dd(
+void __fastcall set_action_dialog_enabled(
     void* receiver, void* unused_edx, std::int32_t enabled) noexcept;
 
 }  // namespace caocao::native

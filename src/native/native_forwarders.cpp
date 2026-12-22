@@ -17,7 +17,7 @@ constexpr std::uint32_t kGameObjectVtable473010 = 0x00487288U;
 constexpr std::uint32_t kGameObjectVtable4730b0 = 0x004873A0U;
 
 std::uint32_t __fastcall default_audio_is_playing(void* holder, void*) noexcept {
-  return cd_audio_is_playing_474531(holder);
+  return cd_audio_is_playing(holder);
 }
 
 std::uint8_t __cdecl default_action_code(
@@ -26,7 +26,7 @@ std::uint8_t __cdecl default_action_code(
 }
 
 std::uint32_t __cdecl default_action_range(std::uint32_t action) noexcept {
-  return byte_in_12_16_435182(action);
+  return byte_in_12_16(action);
 }
 
 std::uint8_t* __fastcall default_copy_nondigits(void* object, void*) noexcept {
@@ -62,24 +62,24 @@ void reset_native_forwarder_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall cd_audio_is_playing_holder_47462c(
+std::uint32_t __fastcall cd_audio_is_playing_holder(
     void* holder) noexcept {
   return native_forwarder_dependencies().audio_is_playing(holder, nullptr);
 }
 
-std::uint32_t __cdecl classify_tile_action_4351c0(
+std::uint32_t __cdecl classify_tile_action(
     const std::uint8_t* coordinate) noexcept {
   auto& hooks = native_forwarder_dependencies();
   return hooks.action_range(hooks.action_code(coordinate));
 }
 
-std::uint8_t* __fastcall copy_selected_record_nondigits_4430e0(
+std::uint8_t* __fastcall copy_selected_record_nondigits(
     const std::uint32_t* selector) noexcept {
   return native_forwarder_dependencies().copy_nondigits(
       action_record(*selector), nullptr);
 }
 
-std::uint8_t* __cdecl copy_record_nondigits_below_512_406760(
+std::uint8_t* __cdecl copy_record_nondigits_below_512(
     std::uint32_t index) noexcept {
   if (index >= 0x200U) return nullptr;
   return native_forwarder_dependencies().copy_nondigits(

@@ -29,34 +29,34 @@ void* __fastcall selector_entry_constructor(void* object) noexcept {
 
 }  // namespace
 
-void initialize_selector_entries_42678f() noexcept {
-  construct_object_range_forward_481440(
+void initialize_selector_entries() noexcept {
+  construct_object_range_forward(
       entries_49cef8.data(), static_cast<std::uint32_t>(kEntryAdvance),
       static_cast<std::int32_t>(kEntryIterations), &selector_entry_constructor,
       trivial_destructor());
 }
 
-void destroy_selector_entries_4267be() noexcept {
+void destroy_selector_entries() noexcept {
   destroy_object_range_reverse_4814e0(
       entries_49cef8.data(), static_cast<std::uint32_t>(kEntryAdvance),
       static_cast<std::int32_t>(kEntryIterations), trivial_destructor());
 }
 
-void initialize_selector_entries_and_register_exit_426780() noexcept {
-  initialize_selector_entries_42678f();
+void initialize_selector_entries_and_register_exit() noexcept {
+  initialize_selector_entries();
   (void)register_exit_callback_004267AC();
 }
 
-void initialize_default_selector_4267e5() noexcept {
-  (void)initialize_selector_word_42aa80(object_4a1100.data());
+void initialize_default_selector() noexcept {
+  (void)initialize_selector_word(object_4a1100.data());
 }
 
-void destroy_default_selector_426806() noexcept {
+void destroy_default_selector() noexcept {
   empty_cdecl_42b4d0();
 }
 
-void initialize_default_selector_and_register_exit_4267d6() noexcept {
-  initialize_default_selector_4267e5();
+void initialize_default_selector_and_register_exit() noexcept {
+  initialize_default_selector();
   (void)register_exit_callback_004267F4();
 }
 
@@ -64,7 +64,7 @@ SelectorLifecycleSnapshot selector_lifecycle_snapshot() noexcept {
   return {entries_49cef8, object_4a1100};
 }
 
-std::uint8_t* selector_entries_49cef8() noexcept {
+std::uint8_t* selector_entries() noexcept {
   return entries_49cef8.data();
 }
 

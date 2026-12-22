@@ -101,7 +101,7 @@ inline std::string run(const Vector& vector) {
   dependencies.send_message = &send_message;
   dependencies.show_window = &show_window;
   dependencies.select_surface = &select_surface;
-  hide_fixed_window_sequence_4607ff();
+  hide_fixed_window_sequence();
   return "name=" + vector.name + " trace=" + current.trace;
 }
 

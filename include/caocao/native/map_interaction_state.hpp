@@ -36,8 +36,8 @@ struct MapInteractionStateDependencies {
   MapInteractionActiveWindowEntry get_active_window;
   MapInteractionQueryEntry interaction_code_42c56b;
   MapInteractionDeadlineEntry set_timing_deadline_403340;
-  MapInteractionReceiverEntry refresh_map_state_453e32;
-  MapInteractionMoveEntry move_map_camera_454b7e;
+  MapInteractionReceiverEntry refresh_map_state;
+  MapInteractionMoveEntry move_map_camera;
   MapInteractionWaitEntry wait_for_timing_42c4e0;
 };
 
@@ -49,7 +49,7 @@ void reset_map_interaction_state_dependencies() noexcept;
 // combine simultaneous directions, publish the cursor and global edge state,
 // advance the map camera by one or eight cells according to the interaction
 // code, and wait two timing ticks after a real edge scroll.
-std::int32_t __fastcall update_map_interaction_state_454709(
+std::int32_t __fastcall update_map_interaction_state(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

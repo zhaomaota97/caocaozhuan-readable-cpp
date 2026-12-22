@@ -29,7 +29,7 @@ void reset_progress_resource_loading_dependencies() noexcept;
 // destroy its holder. A failed open destroys the holder without closing it; a
 // successful open always closes before destruction and reports whether the
 // decoded size was nonzero.
-std::uint32_t __cdecl load_progress_resource_41b51e(
+std::uint32_t __cdecl load_progress_resource(
     const char* path, std::int32_t index, void* output) noexcept;
 
 }  // namespace caocao::native

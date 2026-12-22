@@ -48,10 +48,10 @@ void reset_cursor_resource_loading_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall load_cursor_resources_425c60(
+std::uint32_t __fastcall load_cursor_resources(
     void*, void*) noexcept {
   auto& access = cursor_resource_loading_dependencies();
-  auto* const instance = reinterpret_cast<void*>(program_instance_handle_4b6a60());
+  auto* const instance = reinterpret_cast<void*>(program_instance_handle());
   for (std::size_t index = 0; index < kCursorResources.size(); ++index) {
     const auto& resource = kCursorResources[index];
     void* const cursor = access.load_cursor_4863b0(

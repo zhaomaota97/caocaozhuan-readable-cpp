@@ -104,7 +104,7 @@ std::int32_t __stdcall default_update_window(void* window) noexcept {
 
 void __cdecl default_format_unit_label(
     char* output, std::int32_t unit) noexcept {
-  format_action_unit_label_462174(output, unit);
+  format_action_unit_label(output, unit);
 }
 
 std::int32_t __stdcall default_show_window(
@@ -114,7 +114,7 @@ std::int32_t __stdcall default_show_window(
 
 void __fastcall default_set_window_image(
     void* object, void*, std::uint32_t image) noexcept {
-  set_window_image_4633cf(object, nullptr, image);
+  set_window_image(object, nullptr, image);
 }
 
 std::uint8_t __fastcall default_condition_image(
@@ -187,7 +187,7 @@ void reset_action_dialog_unit_details_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_action_dialog_unit_details_46942a(
+void __fastcall update_action_dialog_unit_details(
     void* receiver, void*, std::uint32_t action) noexcept {
   auto& hooks = dependencies;
   const auto action_byte = static_cast<std::uint8_t>(action);
@@ -249,7 +249,7 @@ void __fastcall update_action_dialog_unit_details_46942a(
   void* const image_object = byte_pointer(
       receiver, kFirstImageOffset + action_value * kImageStride);
   if (lookup == 0xFFU) {
-    hooks.set_window_image_4633cf(image_object, nullptr, 0x68U);
+    hooks.set_window_image(image_object, nullptr, 0x68U);
     hooks.format_window_text_461ddc(
         hooks.get_dialog_item(dialog, kCommonFormatControl[action_value]),
         text(kCommonFormat[action_value]), kNoConditionArgument);
@@ -261,7 +261,7 @@ void __fastcall update_action_dialog_unit_details_46942a(
 
   void* const condition = condition_record(lookup);
   const auto image = hooks.condition_image_472c70(condition, nullptr);
-  hooks.set_window_image_4633cf(image_object, nullptr, image);
+  hooks.set_window_image(image_object, nullptr, image);
   hooks.format_window_text_461ddc(
       hooks.get_dialog_item(dialog, kCommonFormatControl[action_value]),
       text(kCommonFormat[action_value]),

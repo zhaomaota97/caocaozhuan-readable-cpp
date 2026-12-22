@@ -208,10 +208,10 @@ inline std::string run(const Vector& vector) {
 
   std::int32_t result = 0;
   if (vector.function == 0x00479DA1U) {
-    result = get_settings_sort_spacing_479da1(
+    result = get_settings_sort_spacing(
         object.data(), nullptr, vector.index);
   } else {
-    result = compare_settings_action_records_479f91(
+    result = compare_settings_action_records(
         records.data(), records.data() + 0x10U, vector.mode);
   }
 

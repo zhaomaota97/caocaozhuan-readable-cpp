@@ -51,7 +51,7 @@ void __fastcall default_clear_record_bits(
 
 void __fastcall default_set_record_bits(
     void* record, void*, std::uint32_t mask) noexcept {
-  set_byte_bits_442718(record, mask);
+  set_byte_bits(record, mask);
 }
 
 void __fastcall default_refresh_restored_map(
@@ -73,7 +73,7 @@ std::uint32_t __cdecl default_display_unit_text(
 std::uint32_t __fastcall default_restore_45965d(
     void*, void*, std::uint32_t argument,
     std::uint32_t action_index) noexcept {
-  apply_restored_unit_action_45965d(
+  apply_restored_unit_action(
       reinterpret_cast<const std::uint8_t*>(
           static_cast<std::uintptr_t>(argument)),
       action_index);
@@ -81,7 +81,7 @@ std::uint32_t __fastcall default_restore_45965d(
 }
 
 constexpr ActionRestoreSequenceDependencies kDefaultDependencies = {
-    &load_resource_records_28a_40c00d,
+    &load_resource_records_28a,
     &default_restore_45965d,
 };
 
@@ -89,14 +89,14 @@ constexpr ActionRestoreUnitDependencies kDefaultUnitDependencies = {
     &default_record_action_index,
     &default_record_state,
     &default_record_coordinate,
-    &set_map_origin_45503f,
+    &set_map_origin,
     &default_record_mask,
     &default_clear_record_bits,
     &default_refresh_restored_map,
-    &drain_renderer_messages_before_delay_42c557,
+    &drain_renderer_messages_before_delay,
     &default_display_unit_text,
     &default_set_record_bits,
-    &refresh_action_map_43fcc9,
+    &refresh_action_map,
 };
 
 ActionRestoreSequenceDependencies dependencies = kDefaultDependencies;
@@ -122,7 +122,7 @@ void reset_action_restore_unit_dependencies() noexcept {
   unit_dependencies = kDefaultUnitDependencies;
 }
 
-void __cdecl restore_disabled_action_44197b(
+void __cdecl restore_disabled_action(
     std::uint32_t action_index) noexcept {
   std::array<std::uint8_t, 0xCCU> record{};
   if (action_index >= kRecordLimit) return;
@@ -136,7 +136,7 @@ void __cdecl restore_disabled_action_44197b(
       action_index);
 }
 
-void __cdecl apply_restored_unit_action_45965d(
+void __cdecl apply_restored_unit_action(
     const std::uint8_t* text, std::uint32_t action_index) noexcept {
   auto& hooks = action_restore_unit_dependencies();
   void* found = nullptr;
@@ -157,7 +157,7 @@ void __cdecl apply_restored_unit_action_45965d(
               sizeof(packed_coordinate));
   const auto x = static_cast<std::uint8_t>(packed_coordinate);
   const auto y = static_cast<std::uint8_t>(packed_coordinate >> 8U);
-  hooks.set_map_origin_45503f(
+  hooks.set_map_origin(
       reinterpret_cast<void*>(kMapReceiver), nullptr, x, y);
 
   if (hooks.mask_425af0(found, nullptr, 2U) != 0U &&
@@ -168,7 +168,7 @@ void __cdecl apply_restored_unit_action_45965d(
     hooks.wait_42c557();
     (void)hooks.display_text_42d5f1(text, action_index, 0U);
     hooks.set_bits_442718(found, nullptr, 6U);
-    hooks.refresh_action_map_43fcc9(found, nullptr);
+    hooks.refresh_action_map(found, nullptr);
     return;
   }
 

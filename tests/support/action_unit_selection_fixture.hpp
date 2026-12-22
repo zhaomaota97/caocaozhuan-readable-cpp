@@ -149,7 +149,7 @@ inline std::string run(const Vector& vector) {
         &state, &coordinates, &store,
     };
     const auto result =
-        caocao::native::evaluate_unit_relative_direction_4351da(
+        caocao::native::evaluate_unit_relative_direction(
             vector.first, vector.second, vector.parameter,
             vector.store_first, vector.store_second);
     caocao::native::reset_unit_direction_dependencies();
@@ -159,9 +159,9 @@ inline std::string run(const Vector& vector) {
         &state, &coordinates, &store,
     };
     caocao::native::unit_selection_dependencies() = {
-        &caocao::native::evaluate_unit_relative_direction_4351da, &refresh,
+        &caocao::native::evaluate_unit_relative_direction, &refresh,
     };
-    caocao::native::select_unit_action_image_435829(
+    caocao::native::select_unit_action_image(
         vector.first, vector.second);
     caocao::native::reset_unit_selection_dependencies();
     caocao::native::reset_unit_direction_dependencies();

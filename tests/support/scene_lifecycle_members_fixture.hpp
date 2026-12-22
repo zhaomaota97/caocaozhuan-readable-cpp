@@ -104,9 +104,9 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x004011F2U) {
-    result = caocao::native::clear_scene_arrays_4011f2(buffer.data(), nullptr);
+    result = caocao::native::clear_scene_arrays(buffer.data(), nullptr);
   } else if (vector.operation == 0x00401425U) {
-    result = caocao::native::remove_tracked_scene_pointer_401425(
+    result = caocao::native::remove_tracked_scene_pointer(
         buffer.data(), nullptr, vector.target);
   } else if (vector.operation == 0x004016ABU) {
     caocao::native::destroy_scene_members_4016ab(buffer.data(), nullptr);

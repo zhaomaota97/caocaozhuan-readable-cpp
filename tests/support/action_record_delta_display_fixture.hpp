@@ -232,7 +232,7 @@ inline std::string run(const Vector& vector) {
       &sync_int,
       &sync_text,
   };
-  const auto result = caocao::native::display_action_record_delta_468ebe(
+  const auto result = caocao::native::display_action_record_delta(
       receiver.data(), nullptr, record.data());
   caocao::native::reset_action_delta_display_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) +

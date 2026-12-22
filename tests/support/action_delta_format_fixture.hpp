@@ -76,7 +76,7 @@ inline std::string snapshot(const Vector& vector) {
   caocao::native::action_delta_format_dependencies() = {&copy, &format};
   std::array<char, 32> buffer{};
   buffer.fill('?');
-  char* const returned = caocao::native::format_action_delta_4693cd(
+  char* const returned = caocao::native::format_action_delta(
       reinterpret_cast<const void*>(0x12345678U), nullptr, buffer.data(),
       vector.difference);
   caocao::native::reset_action_delta_format_dependencies();

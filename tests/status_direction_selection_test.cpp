@@ -63,39 +63,39 @@ void reset(std::uint16_t base, std::uint16_t mask,
       caocao::native::status_occupancy_dependencies();
   dependencies.query_container_47fa40 = &query_container;
   dependencies.read_map_word_426bb6 = &read_map_word;
-  dependencies.validate_footprint_42830a = &validate;
-  caocao::native::set_status_direction_word_498058(base);
+  dependencies.validate_footprint = &validate;
+  caocao::native::set_status_direction_word(base);
 }
 
 }  // namespace
 
 int main() {
   reset(0U, 0x0fU, 0U, {0U, 0U, 0U, 0U});
-  expect_equal(caocao::native::select_status_direction_42836e(
+  expect_equal(caocao::native::select_status_direction(
                    0U, 0U, 2U, 2U), 0xffffU, __LINE__);
   expect_equal(trace == "query=0:0:4;word=2;", 1U, __LINE__);
 
   reset(3U, 0x0fU, 9U, {7U, 5U, 5U, 4U});
-  expect_equal(caocao::native::select_status_direction_42836e(
+  expect_equal(caocao::native::select_status_direction(
                    0U, 0U, 2U, 2U), 3U, __LINE__);
 
   reset(3U, 0x0fU, 9U, {4U, 5U, 5U, 4U});
-  expect_equal(caocao::native::select_status_direction_42836e(
+  expect_equal(caocao::native::select_status_direction(
                    0U, 0U, 2U, 2U), 3U, __LINE__);
 
   reset(1U, 0x04U, 9U, {1U, 2U, 3U, 0U});
-  expect_equal(caocao::native::select_status_direction_42836e(
+  expect_equal(caocao::native::select_status_direction(
                    0U, 0U, 2U, 2U), 2U, __LINE__);
 
   reset(0xffffU, 0x0fU, 4U, {1U, 2U, 3U, 2U});
-  expect_equal(caocao::native::select_status_direction_42836e(
+  expect_equal(caocao::native::select_status_direction(
                    0U, 0U, 2U, 2U), 0U, __LINE__);
 
   reset(0U, 0U, 1U, {0U, 0U, 0U, 0U});
-  expect_equal(caocao::native::select_status_direction_42836e(
+  expect_equal(caocao::native::select_status_direction(
                    0U, 0U, 2U, 2U), 0xffffU, __LINE__);
 
   caocao::native::reset_status_occupancy_dependencies();
-  caocao::native::set_status_direction_word_498058(0U);
+  caocao::native::set_status_direction_word(0U);
   return 0;
 }

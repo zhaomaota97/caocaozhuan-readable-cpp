@@ -38,7 +38,7 @@ std::uint8_t __fastcall default_expand(
     const void* record, void* unused_edx, const std::uint8_t* coordinates,
     std::uint32_t mode, std::uint8_t flags,
     std::uint8_t blocked) noexcept {
-  return action_expand_range_shape_436586(
+  return action_expand_range_shape(
       record, unused_edx, coordinates, mode, flags, blocked);
 }
 
@@ -67,7 +67,7 @@ void reset_unit_range_check_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl validate_unit_range_destination_43e273(
+std::uint8_t __cdecl validate_unit_range_destination(
     std::uint32_t unit_index, std::uint8_t mode,
     std::uint8_t flags) noexcept {
   const auto* const record = reinterpret_cast<const void*>(
@@ -81,7 +81,7 @@ std::uint8_t __cdecl validate_unit_range_destination_43e273(
     std::array<std::uint8_t, 2> coordinates = {
         static_cast<std::uint8_t>(packed),
         static_cast<std::uint8_t>(packed >> 8U)};
-    const auto expanded = dependencies.expand_range_436586(
+    const auto expanded = dependencies.expand_range(
         record, nullptr, coordinates.data(), mode, flags, 0U);
     if ((expanded & 0xFFU) == 0xFFU) return 0U;
     return 1U;

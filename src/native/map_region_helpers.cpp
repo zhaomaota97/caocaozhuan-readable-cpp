@@ -17,41 +17,41 @@ constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
 std::uintptr_t __fastcall default_lookup_container_47fa40(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       object, offset, first_index, count));
 }
 
-std::uint8_t __cdecl default_condition_mode_41c2d0() noexcept {
-  return fixed_condition_state_4b3d08()[5U];
+std::uint8_t __cdecl default_condition_mode() noexcept {
+  return fixed_condition_state()[5U];
 }
 
 void __cdecl default_draw_bitmap_451913(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept {
-  draw_map_offset_bitmap_451913(
+  draw_map_offset_bitmap(
       x, y, width, height, bitmap, surface_state);
 }
 
 void __cdecl default_configure_surface_47d1f1(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
-void __cdecl default_draw_surface_bitmap_47e09b(
+void __cdecl default_draw_surface_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 constexpr MapMarkerDependencies kDefaultMarkerDependencies = {
     &default_configure_surface_47d1f1,
-    &default_draw_surface_bitmap_47e09b};
+    &default_draw_surface_bitmap};
 
 constexpr MapOverlayDependencies kDefaultOverlayDependencies = {
     &default_lookup_container_47fa40,
-    &default_condition_mode_41c2d0,
+    &default_condition_mode,
     &default_draw_bitmap_451913};
 
 MapMarkerDependencies marker_dependencies = kDefaultMarkerDependencies;
@@ -75,7 +75,7 @@ void reset_map_overlay_dependencies() noexcept {
   overlay_dependencies = kDefaultOverlayDependencies;
 }
 
-void __fastcall draw_map_marker_451dbd(
+void __fastcall draw_map_marker(
     void* object, void*, std::int32_t x, std::int32_t y,
     std::uint8_t marker) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
@@ -96,7 +96,7 @@ void __fastcall draw_map_marker_451dbd(
       x, y, 0x30U, 0x30, bytes + 0x126fU);
 }
 
-std::uint32_t __fastcall select_map_cursor_451ecd(
+std::uint32_t __fastcall select_map_cursor(
     void* object, void*, std::uint32_t x, std::uint32_t y) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(object);
   const auto selected_x = static_cast<std::int32_t>(bytes[0x54U]);
@@ -124,10 +124,10 @@ std::uint32_t __fastcall select_map_cursor_451ecd(
   }
 }
 
-void __cdecl draw_map_overlay_452744(
+void __cdecl draw_map_overlay(
     std::int32_t x, std::int32_t y, std::uint8_t overlay) noexcept {
   auto& hooks = map_overlay_dependencies();
-  const auto mode = hooks.condition_mode_41c2d0();
+  const auto mode = hooks.condition_mode();
   std::uint32_t offset = 0U;
   switch (overlay) {
     case 0:

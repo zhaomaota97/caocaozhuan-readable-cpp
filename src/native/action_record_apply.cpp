@@ -32,18 +32,18 @@ std::uint32_t default_current_value(const void* state) noexcept {
 
 std::uint8_t default_binding_read(
     const void* state, std::uint32_t action) noexcept {
-  return record_key_binding_40db3e(
+  return record_key_binding(
       static_cast<const std::uint8_t*>(state), action);
 }
 
 void default_binding_write(
     void* state, std::uint32_t action, std::uint32_t binding) noexcept {
-  set_record_key_binding_40dafb(
+  set_record_key_binding(
       static_cast<std::uint8_t*>(state), action, binding);
 }
 
 void default_subtract(void* state, std::uint32_t amount) noexcept {
-  subtract_from_clamped_value_40dc23(state, amount);
+  subtract_from_clamped_value(state, amount);
 }
 
 void* default_initialize_object(void* object) noexcept {
@@ -51,15 +51,15 @@ void* default_initialize_object(void* object) noexcept {
 }
 
 void default_destroy_object(void* object) noexcept {
-  destroy_lambda_472ef0(object, nullptr);
+  destroy_lambda(object, nullptr);
 }
 
 void default_begin_capture(void* object) noexcept {
-  begin_action_panel_capture_463e67(object, nullptr);
+  begin_action_panel_capture(object, nullptr);
 }
 
 void default_end_capture(void* object) noexcept {
-  decrement_and_dispatch_463e95(object);
+  decrement_and_dispatch(object);
 }
 
 std::int32_t default_calculate(
@@ -70,7 +70,7 @@ std::int32_t default_calculate(
 }
 
 std::int32_t default_count(void* object) noexcept {
-  return static_cast<std::int32_t>(notify_window_control_1004_41c3c0(object));
+  return static_cast<std::int32_t>(notify_window_control_1004(object));
 }
 
 const std::uint8_t* default_select(
@@ -92,7 +92,7 @@ void default_set_total(
 }
 
 void default_redraw(void* object, const std::uint8_t* record) noexcept {
-  redraw_action_item_by_value_464060(
+  redraw_action_item_by_value(
       object, nullptr,
       static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(record)));
@@ -133,7 +133,7 @@ void reset_action_record_apply_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall apply_action_record_4688eb(
+std::uint32_t __fastcall apply_action_record(
     void* receiver, void*, const std::uint8_t* record) noexcept {
   auto& hooks = action_record_apply_dependencies();
   auto* const state = reinterpret_cast<void*>(kSharedActionState);
@@ -142,7 +142,7 @@ std::uint32_t __fastcall apply_action_record_4688eb(
       action_table_entry(record[0]));
   const std::uint32_t current = hooks.current_value_40e1d0(state);
   std::uint8_t factor = static_cast<std::uint8_t>(
-      99U - hooks.binding_read_40db3e(state, action));
+      99U - hooks.binding_read(state, action));
   const std::uint32_t required = unit_cost * static_cast<std::uint32_t>(factor);
   if (current <= required && required - current != 0U) {
     factor = static_cast<std::uint8_t>(current / unit_cost);
@@ -166,8 +166,8 @@ std::uint32_t __fastcall apply_action_record_4688eb(
   }
 
   const std::uint32_t old_binding =
-      hooks.binding_read_40db3e(state, action);
-  hooks.binding_write_40dafb(
+      hooks.binding_read(state, action);
+  hooks.binding_write(
       state, action,
       old_binding + static_cast<std::uint32_t>(quantity));
 

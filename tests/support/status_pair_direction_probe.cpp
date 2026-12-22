@@ -58,7 +58,7 @@ std::uint16_t __cdecl classify(
 std::string run(const Vector& vector) {
   auto& dependencies = caocao::native::status_occupancy_dependencies();
   dependencies.read_word_42af70 = &read_state;
-  dependencies.classify_direction_42855f = &classify;
+  dependencies.classify_direction = &classify;
   trace.clear();
   first_state = vector.first_state;
 
@@ -71,7 +71,7 @@ std::string run(const Vector& vector) {
   store_u16(second.data(), 0x06, vector.second_y);
   store_u16(second.data(), 0x2e, vector.second_state);
 
-  caocao::native::classify_status_pair_direction_429af7(
+  caocao::native::classify_status_pair_direction(
       first.data(), second.data());
   caocao::native::reset_status_occupancy_dependencies();
   return "name=" + vector.name + " " + trace;

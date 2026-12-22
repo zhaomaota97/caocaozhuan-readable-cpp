@@ -32,9 +32,9 @@ void __fastcall default_set_fixed_origin(
   const auto origin_y = low_byte(
       signed_value(field_u32_455e6b(camera)) / 0x30);
 
-  auto target_x = byte_saturating_subtract_47fad0(
+  auto target_x = byte_saturating_subtract(
       x, static_cast<std::uint8_t>(origin_x / 2U));
-  auto target_y = byte_saturating_subtract_47fad0(
+  auto target_y = byte_saturating_subtract(
       y, static_cast<std::uint8_t>(origin_y / 2U));
   const auto dimensions = global_state_snapshot();
   if (static_cast<std::uint32_t>(dimensions.value_4b422c) <
@@ -64,18 +64,18 @@ void __fastcall default_set_fixed_origin(
   auto refresh_height = std::uint8_t{1};
   const auto style = static_cast<const std::uint8_t*>(camera)[0x61];
   if (style != 0U && style < 3U) {
-    refresh_x = byte_saturating_subtract_47fad0(refresh_x, 1U);
-    refresh_y = byte_saturating_subtract_47fad0(refresh_y, 1U);
+    refresh_x = byte_saturating_subtract(refresh_x, 1U);
+    refresh_y = byte_saturating_subtract(refresh_y, 1U);
     refresh_width = 3U;
     refresh_height = 3U;
   } else if (style == 3U) {
-    refresh_x = byte_saturating_subtract_47fad0(refresh_x, 2U);
-    refresh_y = byte_saturating_subtract_47fad0(refresh_y, 2U);
+    refresh_x = byte_saturating_subtract(refresh_x, 2U);
+    refresh_y = byte_saturating_subtract(refresh_y, 2U);
     refresh_width = 5U;
     refresh_height = 5U;
   }
   if (refresh_x != 0xffU && refresh_y != 0xffU) {
-    refresh_map_subregion_453b48(
+    refresh_map_subregion(
         camera, nullptr, refresh_x, refresh_y, refresh_width,
         refresh_height);
   }
@@ -96,7 +96,7 @@ void __fastcall default_set_fixed_origin(
     if (target_x < current_x) current_x -= step_x;
     if (current_y < target_y) current_y += step_y;
     if (target_y < current_y) current_y -= step_y;
-    move_map_camera_454b7e(camera, nullptr, current_x, current_y, 0U);
+    move_map_camera(camera, nullptr, current_x, current_y, 0U);
   }
 }
 
@@ -112,7 +112,7 @@ std::uint32_t __fastcall default_read_camera_y(
 
 void __fastcall default_initialize_checkerboard(
     void* camera, void*, std::uint32_t value) noexcept {
-  initialize_primary_checkerboard_451c2a(camera, value);
+  initialize_primary_checkerboard(camera, value);
 }
 
 void __fastcall default_render_region(
@@ -183,9 +183,9 @@ void reset_map_region_center_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl center_fixed_map_region_45a0ce(
+void __cdecl center_fixed_map_region(
     std::uint32_t force) noexcept {
-  auto* const state = fixed_condition_state_4b3d08();
+  auto* const state = fixed_condition_state();
   const auto flag = load_u32(state, 0x08U);
   auto x1 = state[0x0cU];
   auto y1 = state[0x0dU];
@@ -208,21 +208,21 @@ void __cdecl center_fixed_map_region_45a0ce(
       camera, nullptr, centered_coordinate(x1, x2),
       centered_coordinate(y1, y2));
 
-  x1 = byte_saturating_subtract_47fad0(
+  x1 = byte_saturating_subtract(
       x1, low_byte(signed_value(hooks.read_camera_x(camera, nullptr)) /
                    0x30));
-  y1 = byte_saturating_subtract_47fad0(
+  y1 = byte_saturating_subtract(
       y1, low_byte(signed_value(hooks.read_camera_y(camera, nullptr)) /
                    0x30));
-  x2 = byte_saturating_subtract_47fad0(
+  x2 = byte_saturating_subtract(
       x2, low_byte(signed_value(hooks.read_camera_x(camera, nullptr)) /
                    0x30));
-  y2 = byte_saturating_subtract_47fad0(
+  y2 = byte_saturating_subtract(
       y2, low_byte(signed_value(hooks.read_camera_y(camera, nullptr)) /
                    0x30));
   const auto width = static_cast<std::uint32_t>(x2) - x1 + 1U;
   const auto height = static_cast<std::uint32_t>(y2) - y1 + 1U;
-  void* const deadline = timing_deadline_object_4b1b18();
+  void* const deadline = timing_deadline_object();
   for (std::uint8_t iteration = 0U; iteration < 3U; ++iteration) {
     hooks.initialize_checkerboard(camera, nullptr, 0x28U);
     hooks.render_region(camera, nullptr, x1, y1, width, height);

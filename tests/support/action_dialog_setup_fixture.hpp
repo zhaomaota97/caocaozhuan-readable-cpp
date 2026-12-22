@@ -177,7 +177,7 @@ inline Output run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_setup_dependencies() = dependencies();
-  finish_action_dialog_setup_46bbe0(object.data(), nullptr);
+  finish_action_dialog_setup(object.data(), nullptr);
   reset_action_dialog_setup_dependencies();
   return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
 }
@@ -194,7 +194,7 @@ inline Output run_role_reset(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_setup_dependencies() = dependencies();
-  reset_action_dialog_records_46b32a(object.data(), nullptr);
+  reset_action_dialog_records(object.data(), nullptr);
   reset_action_dialog_setup_dependencies();
   return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
 }
@@ -211,7 +211,7 @@ inline Output run_command_reset(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_setup_dependencies() = dependencies();
-  reset_action_dialog_commands_46b5e0(object.data(), nullptr);
+  reset_action_dialog_commands(object.data(), nullptr);
   reset_action_dialog_setup_dependencies();
   return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
 }

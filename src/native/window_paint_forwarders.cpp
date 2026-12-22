@@ -21,14 +21,14 @@ std::uint32_t __cdecl default_draw_background(
     void* device_context, void* window, std::uint32_t color,
     const std::int32_t* rectangle, std::int32_t mode,
     std::int32_t* point) noexcept {
-  return draw_window_background_4710c8(
+  return draw_window_background(
       device_context, window, color, rectangle, mode, point);
 }
 
 void __cdecl default_draw_border(
     void* device_context, void* window, std::uint32_t color,
     std::int32_t mode, std::int32_t* rectangle) noexcept {
-  draw_window_border_4712b1(
+  draw_window_border(
       device_context, window, color, mode, rectangle);
 }
 
@@ -36,7 +36,7 @@ void __cdecl default_draw_styled_border(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_control_4715ba(
+  draw_window_styled_control(
       device_context, window, primary_color, secondary_color, mode, rectangle);
 }
 
@@ -44,7 +44,7 @@ void __cdecl default_draw_owner_draw_border(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode, void* parameters,
     std::int32_t* point) noexcept {
-  draw_window_button_4719b4(device_context, window, primary_color,
+  draw_window_button(device_context, window, primary_color,
                              secondary_color, mode, parameters, point);
 }
 
@@ -69,7 +69,7 @@ void reset_window_paint_forwarder_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl draw_window_background_default_47109e(
+void __cdecl draw_window_background_default(
     void* device_context, void* window, const std::int32_t* rectangle,
     std::int32_t mode, std::int32_t* point) noexcept {
   const auto color = dependencies.get_system_color(0x0f);
@@ -77,14 +77,14 @@ void __cdecl draw_window_background_default_47109e(
       device_context, window, color, rectangle, mode, point);
 }
 
-void __cdecl draw_window_border_default_47128b(
+void __cdecl draw_window_border_default(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
   const auto color = dependencies.get_system_color(0x0f);
   dependencies.draw_border(device_context, window, color, mode, rectangle);
 }
 
-void __cdecl draw_window_styled_border_default_47158b(
+void __cdecl draw_window_styled_border_default(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
   const auto secondary_color = dependencies.get_system_color(8);
@@ -93,7 +93,7 @@ void __cdecl draw_window_styled_border_default_47158b(
       device_context, window, primary_color, secondary_color, mode, rectangle);
 }
 
-void __cdecl draw_window_owner_draw_default_471981(
+void __cdecl draw_window_owner_draw_default(
     void* device_context, void* window, std::int32_t mode, void* parameters,
     std::int32_t* rectangle) noexcept {
   const auto secondary_color = dependencies.get_system_color(8);

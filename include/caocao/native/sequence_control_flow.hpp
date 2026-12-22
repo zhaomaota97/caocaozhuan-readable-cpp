@@ -25,7 +25,7 @@ struct SequenceControlFlowDependencies {
   SequenceControlIncrementEntry increment_418e30;
   SequenceControlVirtualEntry virtual_reset_0;
   SequenceControlMethodEntry begin_frame_417966;
-  SequenceControlMethodEntry commit_frame_417980;
+  SequenceControlMethodEntry commit_frame;
 };
 
 SequenceControlFlowDependencies&
@@ -36,14 +36,14 @@ void reset_sequence_control_flow_dependencies() noexcept;
 // native state reader, and when the reader reports state four, increment the
 // transition byte and run the transition refresh, virtual reset and the two
 // frame callbacks in their original order.
-std::uint32_t __fastcall process_sequence_control_4180c1(
+std::uint32_t __fastcall process_sequence_control(
     void* object, void* unused_edx) noexcept;
 
 // Native function 0x004182A4. Scan all 128 fixed 0x40-byte status records for
 // a marked record in state zero, one or two. If found, return six without
 // running the sequence state machine; otherwise use the same processing and
 // last-result contract as 0x004180C1.
-std::uint32_t __fastcall process_sequence_status_4182a4(
+std::uint32_t __fastcall process_sequence_status(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

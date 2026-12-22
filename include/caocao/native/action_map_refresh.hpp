@@ -24,7 +24,7 @@ void reset_action_map_refresh_dependencies() noexcept;
 
 // Native function 0x0043FCC9. For record state two, subtract the signed
 // camera pixel quotient from bytes +6/+7 and render a one-cell map region.
-void __fastcall refresh_action_map_43fcc9(
+void __fastcall refresh_action_map(
     const void* record, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

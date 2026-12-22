@@ -136,19 +136,19 @@ inline std::string run(const Vector& vector) {
   store32(tracker, 4, 0x12345678U);
   store32(tracker, 8, vector.window_field);
 
-  caocao::native::set_native_window_tracker_map_4b68cc(
+  caocao::native::set_native_window_tracker_map(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(map)));
   caocao::native::native_object_lifecycle_dependencies()
       .lookup_window_tracker = &lookup_tracker;
   caocao::native::native_object_lifecycle_dependencies()
-      .destroy_base_object_helper_4628be = &destroy_tracker;
+      .destroy_base_object_helper = &destroy_tracker;
 
   const auto result = caocao::native::route_tracked_window_message(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0xa1b2c3d4U)),
       vector.message, vector.wparam, vector.lparam);
 
   caocao::native::reset_native_object_lifecycle_dependencies();
-  caocao::native::set_native_window_tracker_map_4b68cc(0U);
+  caocao::native::set_native_window_tracker_map(0U);
   return "case=" + vector.name + "|result=" +
       hex32(static_cast<std::uint32_t>(result)) + "|window=" +
       hex32(load32(tracker, 8)) + "|events=" + current.events;

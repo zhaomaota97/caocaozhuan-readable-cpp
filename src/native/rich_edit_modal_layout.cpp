@@ -164,7 +164,7 @@ std::int32_t __stdcall system_get_class_name(
 
 std::int32_t __cdecl system_compare_class_name(
     const char* left, const char* right) noexcept {
-  return compare_case_insensitive_481750(
+  return compare_case_insensitive(
       reinterpret_cast<const std::uint8_t*>(left),
       reinterpret_cast<const std::uint8_t*>(right), nullptr);
 }
@@ -178,7 +178,7 @@ void* __stdcall system_get_parent(void* window) noexcept {
 }
 
 void __cdecl system_center_window(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 constexpr RichEditModalLayoutDependencies kDefaultDependencies = {
@@ -219,7 +219,7 @@ void reset_rich_edit_modal_layout_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall layout_rich_edit_modal_46f335(
+void __fastcall layout_rich_edit_modal(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;

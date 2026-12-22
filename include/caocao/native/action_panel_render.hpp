@@ -29,17 +29,17 @@ using ActionPanelRenderRestoreEntry = void(__cdecl*)(
     const std::uint8_t* text, std::uint32_t unit) noexcept;
 
 struct ActionPanelRenderDependencies {
-  ActionPanelRenderEntry attack_preview_403b8f;
+  ActionPanelRenderEntry attack_preview;
   ActionPanelRenderRecordStateEntry record_state_43e320;
   ActionPanelRenderSelectionEntry select_unit_435829;
-  ActionPanelRenderSpecialEntry special_preview_403d85;
-  ActionPanelRenderStoreEntry store_record_byte_406670;
+  ActionPanelRenderSpecialEntry special_preview;
+  ActionPanelRenderStoreEntry store_record_byte;
   ActionPanelRenderCoordinateEntry coordinates_403360;
-  ActionPanelRenderFollowEntry follow_unit_455123;
+  ActionPanelRenderFollowEntry follow_unit;
   ActionPanelRenderRandomEntry random_47fb32;
   ActionPanelRenderFormatEntry format_text_40c02f;
   ActionPanelRenderRefreshEntry refresh_map_43fcc9;
-  ActionPanelRenderRestoreEntry restore_unit_45965d;
+  ActionPanelRenderRestoreEntry restore_unit;
   ActionPanelRenderEntry finish_4044e9;
 };
 

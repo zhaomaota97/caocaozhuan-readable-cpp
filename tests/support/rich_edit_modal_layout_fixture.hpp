@@ -350,7 +350,7 @@ inline std::int32_t __stdcall get_class_name(
 
 inline std::int32_t __cdecl compare_class_name(const char* left,
                                                 const char* right) noexcept {
-  return caocao::native::compare_case_insensitive_481750(
+  return caocao::native::compare_case_insensitive(
       reinterpret_cast<const std::uint8_t*>(left),
       reinterpret_cast<const std::uint8_t*>(right), nullptr);
 }
@@ -401,7 +401,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_rich_edit_modal_layout_dependencies();
   rich_edit_modal_layout_dependencies() = test_dependencies();
-  layout_rich_edit_modal_46f335(receiver.data(), nullptr);
+  layout_rich_edit_modal(receiver.data(), nullptr);
   reset_rich_edit_modal_layout_dependencies();
   current = nullptr;
   return "name=" + vector.name + " events=" + events;

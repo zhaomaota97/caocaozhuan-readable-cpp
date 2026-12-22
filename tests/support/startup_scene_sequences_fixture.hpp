@@ -89,11 +89,11 @@ inline void log_call(
   current.events += ";";
 }
 
-inline void __cdecl renderer_reset_47b4f7() noexcept {
+inline void __cdecl renderer_reset() noexcept {
   log_call("renderer-reset", {});
 }
 
-inline void __fastcall close_fixed_menu_474619(
+inline void __fastcall close_fixed_menu(
     void* receiver, void*) noexcept {
   log_call("close-fixed-menu", {pointer_value(receiver)});
 }
@@ -102,16 +102,16 @@ inline void __cdecl pump_mouse_42c600() noexcept {
   log_call("pump-mouse", {});
 }
 
-inline void __fastcall construct_context_4032b0(void*, void*) noexcept {
+inline void __fastcall construct_context(void*, void*) noexcept {
   log_call("construct-context", {});
 }
 
-inline void __cdecl configure_sequence_41e050(
+inline void __cdecl configure_sequence(
     std::uint32_t first, std::uint32_t second) noexcept {
   log_call("configure-sequence", {first, second});
 }
 
-inline void __fastcall load_logo_41fb35(
+inline void __fastcall load_logo(
     void*, void*, const char* name) noexcept {
   log_call("load-logo", {pointer_value(name)});
 }
@@ -127,16 +127,16 @@ inline std::uint32_t __fastcall query_holder_47fa40(
   return result;
 }
 
-inline void __fastcall bind_context_41fc89(
+inline void __fastcall bind_context(
     void*, void*, std::uint32_t index, std::uint32_t data) noexcept {
   log_call("bind-context", {index, data});
 }
 
-inline void __fastcall finalize_context_4192c5(void*, void*) noexcept {
+inline void __fastcall finalize_context(void*, void*) noexcept {
   log_call("finalize-context", {});
 }
 
-inline void __cdecl present_frame_41e5db() noexcept {
+inline void __cdecl present_frame() noexcept {
   log_call("present-frame", {});
 }
 
@@ -144,7 +144,7 @@ inline void __cdecl select_surface_47cae3(std::uint32_t value) noexcept {
   log_call("select-surface", {value});
 }
 
-inline void __cdecl finish_frame_41e68f() noexcept {
+inline void __cdecl finish_frame() noexcept {
   log_call("finish-frame", {});
 }
 
@@ -162,29 +162,29 @@ inline void __cdecl wait_tick_41e5f6() noexcept {
   log_call("wait-tick", {current.loop_reads_remaining});
 }
 
-inline void __cdecl flush_input_41e405() noexcept {
+inline void __cdecl flush_input() noexcept {
   log_call("flush-input", {});
 }
 
-inline void __cdecl queue_scene_42c540(std::uint32_t value) noexcept {
+inline void __cdecl queue_scene(std::uint32_t value) noexcept {
   log_call("queue-scene", {value});
 }
 
-inline void __cdecl prepare_scene_41e5c2() noexcept {
+inline void __cdecl prepare_scene() noexcept {
   log_call("prepare-scene", {});
 }
 
-inline void __cdecl initialize_text_41e222() noexcept {
+inline void __cdecl initialize_text() noexcept {
   log_call("initialize-text", {});
 }
 
-inline void __cdecl size_surface_47d1f1(
+inline void __cdecl size_surface(
     std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
   log_call("size-surface", {first, second, third});
 }
 
-inline std::uint32_t __cdecl query_icon_41a284(
+inline std::uint32_t __cdecl query_icon(
     std::uint32_t index) noexcept {
   const auto low_index = index & 0xFFU;
   const auto result = (context().vector->icon_mask >> low_index) & 1U;
@@ -192,20 +192,20 @@ inline std::uint32_t __cdecl query_icon_41a284(
   return result;
 }
 
-inline std::uint32_t __cdecl read_logo_loop_497a70() noexcept {
+inline std::uint32_t __cdecl read_logo_loop() noexcept {
   const auto remaining = context().loop_reads_remaining;
   return remaining == 0U ? 0U : 1U;
 }
 
-inline void __fastcall destruct_context_4032d0(void*, void*) noexcept {
+inline void __fastcall destruct_context(void*, void*) noexcept {
   log_call("destruct-context", {});
 }
 
-inline void __cdecl control_audio_4759bc(std::uint32_t value) noexcept {
+inline void __cdecl control_audio(std::uint32_t value) noexcept {
   log_call("control-audio", {value});
 }
 
-inline void __fastcall apply_global_mode_40be00(
+inline void __fastcall apply_global_mode(
     void* receiver, void*, std::uint32_t value) noexcept {
   log_call("apply-global-mode", {pointer_value(receiver), value});
 }
@@ -216,7 +216,7 @@ inline void __cdecl size_window_47ec82(
   log_call("size-window", {first, second, third});
 }
 
-inline void __fastcall initialize_renderer_48044d(void*, void*) noexcept {
+inline void __fastcall initialize_renderer(void*, void*) noexcept {
   log_call("initialize-renderer", {});
 }
 
@@ -224,19 +224,19 @@ inline void __cdecl initialize_scene_42c89c() noexcept {
   log_call("initialize-scene", {});
 }
 
-inline void __cdecl initialize_buffers_42bac8() noexcept {
+inline void __cdecl initialize_buffers() noexcept {
   log_call("initialize-buffers", {});
 }
 
-inline void __cdecl initialize_status_42ba29() noexcept {
+inline void __cdecl initialize_status() noexcept {
   log_call("initialize-status", {});
 }
 
-inline void __fastcall reset_message_state_425c48(void* receiver, void*) noexcept {
+inline void __fastcall reset_message_state(void* receiver, void*) noexcept {
   log_call("reset-message-state", {pointer_value(receiver)});
 }
 
-inline void __cdecl set_scene_mode_42c858(std::uint32_t value) noexcept {
+inline void __cdecl set_scene_mode(std::uint32_t value) noexcept {
   log_call("set-scene-mode", {value});
 }
 
@@ -244,75 +244,75 @@ inline void __cdecl initialize_menu_42b81b(std::uint32_t value) noexcept {
   log_call("initialize-menu", {value});
 }
 
-inline void __cdecl bind_resources_42bc2b() noexcept {
+inline void __cdecl bind_resources() noexcept {
   log_call("bind-resources", {});
 }
 
-inline void __cdecl prepare_render_47fb05(std::uint32_t value) noexcept {
+inline void __cdecl prepare_render(std::uint32_t value) noexcept {
   log_call("prepare-render", {value});
 }
 
-inline void __cdecl start_audio_475967() noexcept {
+inline void __cdecl start_audio() noexcept {
   log_call("start-audio", {});
 }
 
-inline void __cdecl configure_attract_audio_42bf54() noexcept {
+inline void __cdecl configure_attract_audio() noexcept {
   log_call("configure-attract-audio", {});
 }
 
-inline void __cdecl present_logo_42bc5f() noexcept {
+inline void __cdecl present_logo() noexcept {
   log_call("present-logo", {});
 }
 
-inline void __cdecl configure_startup_audio_42bf1e() noexcept {
+inline void __cdecl configure_startup_audio() noexcept {
   log_call("configure-startup-audio", {});
 }
 
-inline void __cdecl present_title_42bd60() noexcept {
+inline void __cdecl present_title() noexcept {
   log_call("present-title", {});
 }
 
 inline void install_dependencies() {
   caocao::native::startup_scene_dependencies() = {
-      &renderer_reset_47b4f7,
-      &close_fixed_menu_474619,
+      &renderer_reset,
+      &close_fixed_menu,
       &pump_mouse_42c600,
-      &construct_context_4032b0,
-      &configure_sequence_41e050,
-      &load_logo_41fb35,
+      &construct_context,
+      &configure_sequence,
+      &load_logo,
       &query_holder_47fa40,
-      &bind_context_41fc89,
-      &finalize_context_4192c5,
-      &present_frame_41e5db,
+      &bind_context,
+      &finalize_context,
+      &present_frame,
       &select_surface_47cae3,
-      &finish_frame_41e68f,
+      &finish_frame,
       &draw_bitmap_47e09b,
       &wait_tick_41e5f6,
-      &flush_input_41e405,
-      &queue_scene_42c540,
-      &prepare_scene_41e5c2,
-      &initialize_text_41e222,
-      &size_surface_47d1f1,
-      &query_icon_41a284,
-      &read_logo_loop_497a70,
-      &destruct_context_4032d0,
-      &control_audio_4759bc,
-      &apply_global_mode_40be00,
+      &flush_input,
+      &queue_scene,
+      &prepare_scene,
+      &initialize_text,
+      &size_surface,
+      &query_icon,
+      &read_logo_loop,
+      &destruct_context,
+      &control_audio,
+      &apply_global_mode,
       &size_window_47ec82,
-      &initialize_renderer_48044d,
+      &initialize_renderer,
       &initialize_scene_42c89c,
-      &initialize_buffers_42bac8,
-      &initialize_status_42ba29,
-      &reset_message_state_425c48,
-      &set_scene_mode_42c858,
+      &initialize_buffers,
+      &initialize_status,
+      &reset_message_state,
+      &set_scene_mode,
       &initialize_menu_42b81b,
-      &bind_resources_42bc2b,
-      &prepare_render_47fb05,
-      &start_audio_475967,
-      &configure_attract_audio_42bf54,
-      &caocao::native::present_scene_logo_42bc5f,
-      &configure_startup_audio_42bf1e,
-      &caocao::native::present_startup_title_42bd60,
+      &bind_resources,
+      &prepare_render,
+      &start_audio,
+      &configure_attract_audio,
+      &caocao::native::present_scene_logo,
+      &configure_startup_audio,
+      &caocao::native::present_startup_title,
       context().vector->screen_first,
       context().vector->screen_second,
   };
@@ -329,15 +329,15 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   switch (vector.operation) {
     case 0x0042B6B2U:
-      present_startup_logo_42b6b2();
+      present_startup_logo();
       current.events += "return=void;";
       break;
     case 0x0042BC5FU:
-      present_scene_logo_42bc5f();
+      present_scene_logo();
       current.events += "return=void;";
       break;
     case 0x0042BD60U:
-      present_startup_title_42bd60();
+      present_startup_title();
       current.events += "return=void;";
       break;
     case 0x0042B95EU:

@@ -96,20 +96,20 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   detail::active = &vector;
   detail::events.clear();
-  set_game_window_handle_4b6a68(vector.game_window);
+  set_game_window_handle(vector.game_window);
   set_dialog_instance(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       0x40000000U)));
   set_dialog_box_param_a_entry(&detail::dialog_box);
   std::uint32_t result = 0;
   if (vector.operation == 0x00474B0FU) {
-    result = confirm_fixed_dialog_474b0f(
+    result = confirm_fixed_dialog(
                   reinterpret_cast<void*>(static_cast<std::uintptr_t>(
                       vector.parent)),
                   vector.field_10, vector.field_14, vector.field_0c)
                  ? 1U
                  : 0U;
   } else if (vector.operation == 0x00474AF0U) {
-    result = show_exit_confirmation_474af0(
+    result = show_exit_confirmation(
                  vector.field_10, vector.field_14, vector.field_0c)
                  ? 1U
                  : 0U;
@@ -120,7 +120,7 @@ inline std::string run(const Vector& vector) {
   }
   set_dialog_box_param_a_entry(nullptr);
   set_dialog_instance(nullptr);
-  set_game_window_handle_4b6a68(0);
+  set_game_window_handle(0);
   return "name=" + vector.name + " result=" + hex32(result) +
          " events=" + detail::events;
 }

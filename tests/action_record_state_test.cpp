@@ -80,7 +80,7 @@ void __fastcall store_state_entry(
 std::uint8_t __fastcall special_entry(
     const void* record, void*) noexcept {
   active->events << "special:";
-  return action_record_special_class_407818(record, nullptr);
+  return action_record_special_class(record, nullptr);
 }
 
 void install(State& state) {
@@ -122,19 +122,19 @@ Result execute(const Vector& vector) {
   Result result;
   switch (vector.operation) {
     case Operation::special_class:
-      result.value = action_record_special_class_407818(
+      result.value = action_record_special_class(
           object.data(), nullptr);
       break;
     case Operation::discard_special:
-      action_record_special_class_discarded_43f917(
+      action_record_special_class_discarded(
           reinterpret_cast<const std::uint32_t*>(object.data()));
       break;
     case Operation::invalidate_state:
-      result.value = action_record_state_or_invalidate_43f935(
+      result.value = action_record_state_or_invalidate(
           reinterpret_cast<const std::uint32_t*>(object.data()));
       break;
     case Operation::direction_state:
-      action_set_direction_state_43f98e(
+      action_set_direction_state(
           object.data(), nullptr, vector.direction_index, vector.enabled);
       break;
   }

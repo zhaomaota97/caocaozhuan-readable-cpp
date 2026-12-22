@@ -204,16 +204,16 @@ inline std::string run(Vector vector) {
   auto* window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.window));
   if (vector.operation == 0x47109eU) {
-    caocao::native::draw_window_background_default_47109e(
+    caocao::native::draw_window_background_default(
         device_context, window, rectangle, vector.mode, point);
   } else if (vector.operation == 0x47128bU) {
-    caocao::native::draw_window_border_default_47128b(
+    caocao::native::draw_window_border_default(
         device_context, window, vector.mode, rectangle);
   } else if (vector.operation == 0x47158bU) {
-    caocao::native::draw_window_styled_border_default_47158b(
+    caocao::native::draw_window_styled_border_default(
         device_context, window, vector.mode, rectangle);
   } else if (vector.operation == 0x471981U) {
-    caocao::native::draw_window_owner_draw_default_471981(
+    caocao::native::draw_window_owner_draw_default(
         device_context, window, vector.mode, point, rectangle);
   } else {
     throw std::runtime_error("unknown window-paint operation");

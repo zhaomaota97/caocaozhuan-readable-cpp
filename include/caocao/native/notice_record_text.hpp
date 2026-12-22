@@ -21,7 +21,7 @@ void reset_notice_record_text_dependencies() noexcept;
 // Native function 0x00449E52. When the receiver's first byte is below 0x3A,
 // load resource record 0xFA plus that index and copy its first 0x16 bytes into
 // the fixed 0x004B0758 notice buffer. No load or copy occurs at or above 0x3A.
-void __fastcall set_notice_text_from_record_449e52(
+void __fastcall set_notice_text_from_record(
     const std::uint8_t* selector) noexcept;
 
 }  // namespace caocao::native

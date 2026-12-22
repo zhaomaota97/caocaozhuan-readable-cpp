@@ -41,31 +41,31 @@ void reset_status_flag_helper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall clear_status_flag_and_write_418194(
+std::uint32_t __fastcall clear_status_flag_and_write(
     void* sequence, void* unused_edx) noexcept {
   (void)unused_edx;
   const auto original = read_global_4b0770();
   write_global_4b0770(static_cast<std::uint16_t>(original & 0xFFDFU));
 
   const std::uint32_t value = 0xFFFFU;
-  (void)status_flag_helper_dependencies().write_sequence_410077(
+  (void)status_flag_helper_dependencies().write_sequence(
       sequence, nullptr, 1U, &value, sizeof(value));
   return 0;
 }
 
-std::uint32_t __fastcall set_status_flag_write_and_restore_4181dd(
+std::uint32_t __fastcall set_status_flag_write_and_restore(
     void* sequence, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
   const auto original = read_global_4b0770();
   write_global_4b0770(static_cast<std::uint16_t>(original | 0x0020U));
-  (void)status_flag_helper_dependencies().write_sequence_410077(
+  (void)status_flag_helper_dependencies().write_sequence(
       sequence, nullptr, 1U, &value, sizeof(value));
   refresh_fixed_scene();
   write_global_4b0770(original);
   return 0;
 }
 
-std::uint32_t __fastcall pulse_status_mask_418238(
+std::uint32_t __fastcall pulse_status_mask(
     void* unused_receiver, void* unused_edx, std::uint32_t unused_argument,
     std::uint32_t mask) noexcept {
   (void)unused_receiver;

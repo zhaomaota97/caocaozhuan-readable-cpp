@@ -46,7 +46,7 @@ struct CampaignTransitionDependencies {
   CampaignMethodValueEntry forward_4745fe;
   CampaignClientRectEntry get_client_rectangle;
   CampaignNoArgEntry retain_frame_41e5db;
-  CampaignOffsetTextEntry render_offset_text_41ecf8;
+  CampaignOffsetTextEntry render_offset_text;
   CampaignConfigureSurfaceEntry configure_surface_47d239;
   CampaignDrawTextEntry draw_text_41e9b4;
   CampaignNoArgEntry release_frame_41e5f6;
@@ -67,21 +67,21 @@ void reset_campaign_transition_dependencies() noexcept;
 // edges toward the center, select the full-campaign or single-battle labels,
 // render the 48/64-pixel title and result panels, format the full-campaign
 // reward and optional item cards, then reveal the map from bottom to top.
-void __fastcall render_campaign_transition_44b5a8(
+void __fastcall render_campaign_transition(
     void* receiver, void* unused_edx, std::uint32_t reward,
     const std::uint8_t* slots, std::int32_t alternate_path) noexcept;
 
 // Native function 0x0044BAC2. Animate the checkerboard inward around the fixed
 // GBK "battle begins" label, wait twenty ticks, then restore the camera and
 // reveal the map one row at a time from top to bottom.
-void __fastcall render_battle_begin_overlay_44bac2(
+void __fastcall render_battle_begin_overlay(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0044BD27. Fill the checkerboard from top to bottom, draw
 // the fixed "victory conditions" heading, wrap the supplied condition text at
 // thirty bytes per line, append the native turn-limit line, then restore the
 // camera and reveal the map from top to bottom.
-void __fastcall render_victory_condition_overlay_44bd27(
+void __fastcall render_victory_condition_overlay(
     void* receiver, void* unused_edx, const char* condition) noexcept;
 
 }  // namespace caocao::native

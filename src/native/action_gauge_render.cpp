@@ -24,12 +24,12 @@ constexpr std::uint32_t kSinglePaletteOffsets[] = {0x80U, 0x40U, 0x140U, 0U};
 
 std::uint32_t __fastcall default_limit_500(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
 std::uint32_t __fastcall default_limit_250(
     const void* record, void*) noexcept {
-  return action_score_limit_250_40724a(record, nullptr);
+  return action_score_limit_250(record, nullptr);
 }
 
 void __cdecl default_draw_formatted_text(
@@ -50,12 +50,12 @@ void __cdecl default_draw_formatted_text(
 }
 
 constexpr ActionGaugeRenderDependencies kDefaultDependencies = {
-    &retain_render_frame_41e5db,
-    &fill_dialog_rectangle_41e6a3,
-    &container_extent_pointer_47fa40,
-    &expand_draw_palette_47d38d,
-    &draw_surface_rectangle_47dbc3,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &fill_dialog_rectangle,
+    &container_extent_pointer,
+    &expand_draw_palette,
+    &draw_surface_rectangle,
+    &release_render_frame,
     nullptr,
     nullptr,
     nullptr,
@@ -70,7 +70,7 @@ constexpr ActionGaugeRenderDependencies kDefaultDependencies = {
 ActionGaugeRenderDependencies dependencies = kDefaultDependencies;
 
 void* fixed_surface() noexcept {
-  return &fixed_text_layout_cursor_492f38();
+  return &fixed_text_layout_cursor();
 }
 
 void __fastcall default_set_surface_state(
@@ -87,14 +87,14 @@ void __fastcall default_set_shadow_enabled(
 
 void __fastcall default_set_tail_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
+  set_text_surface_tail_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall default_set_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -177,7 +177,7 @@ void reset_action_gauge_render_dependencies() noexcept {
   initialize_dependencies();
 }
 
-void __cdecl render_dual_action_gauge_450ed5(
+void __cdecl render_dual_action_gauge(
     std::uint32_t mode, std::uint32_t x, std::int32_t y,
     const void* record, std::uint32_t first_value,
     std::uint32_t second_value, std::uint32_t label_mode) noexcept {
@@ -219,7 +219,7 @@ void __cdecl render_dual_action_gauge_450ed5(
   hooks.set_shadow_enabled_40ed0a(fixed_surface(), nullptr, 0U);
 }
 
-void __cdecl render_action_gauge_45119f(
+void __cdecl render_action_gauge(
     std::uint32_t mode, std::uint32_t x, std::int32_t y,
     const void* record, std::uint32_t value) noexcept {
   auto& hooks = action_gauge_render_dependencies();

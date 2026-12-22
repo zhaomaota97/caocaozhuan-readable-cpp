@@ -102,7 +102,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_action_restore_sequence_dependencies();
   action_restore_sequence_dependencies() = dependencies();
-  restore_disabled_action_44197b(vector.action_index);
+  restore_disabled_action(vector.action_index);
   reset_action_restore_sequence_dependencies();
 
   return "name=" + vector.name + " events=" + current.events;

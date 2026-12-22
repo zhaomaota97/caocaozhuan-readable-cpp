@@ -162,12 +162,12 @@ inline std::string run(const Vector& vector) {
   current.receiver = receiver_object.data();
 
   using namespace caocao::native;
-  set_game_window_handle_4b6a68(vector.parent_window);
+  set_game_window_handle(vector.parent_window);
   reset_dialog_window_positioning_dependencies();
   dialog_window_positioning_dependencies() = test_dependencies();
-  position_dialog_over_parent_46db60(receiver_object.data(), nullptr);
+  position_dialog_over_parent(receiver_object.data(), nullptr);
   reset_dialog_window_positioning_dependencies();
-  set_game_window_handle_4b6a68(0);
+  set_game_window_handle(0);
 
   auto output = "name=" + vector.name + " events=" + current.events;
   current.vector = nullptr;

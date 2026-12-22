@@ -14,7 +14,7 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uintptr_t kMapWidth = 0x004B422CU;
 constexpr std::uintptr_t kMapHeight = 0x004B422DU;
 
-std::uint8_t neighbor_init_4b2c48 = 0;
+std::uint8_t neighbor_init = 0;
 std::uint8_t neighbor_scratch_4b2c3c[2] = {};
 
 constexpr std::uint8_t kDirectionOffsetBytes[256][2] = {
@@ -276,12 +276,12 @@ constexpr std::uint8_t kDirectionOffsetBytes[256][2] = {
     0x2D, 0xA1};
 
 std::int32_t default_register_cleanup(std::uint32_t callback) noexcept {
-  return append_heap_vector_boolean_481100(callback);
+  return append_heap_vector_boolean(callback);
 }
 
 std::uint32_t default_within_bounds(
     const std::uint8_t* position) noexcept {
-  return coordinate_within_global_limits_435cd1(position);
+  return coordinate_within_global_limits(position);
 }
 
 std::uint8_t default_map_width() noexcept {
@@ -312,12 +312,12 @@ std::uint8_t* __fastcall default_expand_from_position(
 
 const std::uint8_t* __cdecl default_neighbor_coordinates(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
-  return action_neighbor_coordinates_4359f5(position, direction);
+  return action_neighbor_coordinates(position, direction);
 }
 
 std::uint8_t __cdecl default_tile_occupant(
     const std::uint8_t* position) noexcept {
-  return action_occupant_at_tile_435884(position);
+  return action_occupant_at_tile(position);
 }
 
 bool __cdecl default_record_is_first_group(const void* record) noexcept {
@@ -328,7 +328,7 @@ bool __cdecl default_record_is_first_group(const void* record) noexcept {
 std::uint8_t* __fastcall default_add_direction_candidate(
     const void* object, void*, std::uint8_t first, std::uint8_t second,
     std::uint8_t* output, std::uint8_t filter) noexcept {
-  return action_add_direction_candidate_435bf2(
+  return action_add_direction_candidate(
       object, nullptr, first, second, output, filter);
 }
 
@@ -367,20 +367,20 @@ void reset_action_candidate_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void reset_neighbor_coordinate_scratch_4359f5() noexcept {
-  neighbor_init_4b2c48 = 0;
+void reset_neighbor_coordinate_scratch() noexcept {
+  neighbor_init = 0;
   neighbor_scratch_4b2c3c[0] = 0;
   neighbor_scratch_4b2c3c[1] = 0;
 }
 
-const std::uint8_t* neighbor_coordinate_scratch_4359f5() noexcept {
+const std::uint8_t* neighbor_coordinate_scratch() noexcept {
   return neighbor_scratch_4b2c3c;
 }
 
-std::uint8_t* __cdecl action_neighbor_coordinates_4359f5(
+std::uint8_t* __cdecl action_neighbor_coordinates(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
-  if ((neighbor_init_4b2c48 & 1U) == 0U) {
-    neighbor_init_4b2c48 |= 1U;
+  if ((neighbor_init & 1U) == 0U) {
+    neighbor_init |= 1U;
     (void)pointer_self_45f710(neighbor_scratch_4b2c3c);
     (void)action_candidate_dependencies().register_cleanup(0x00435AA8U);
   }
@@ -398,7 +398,7 @@ std::uint8_t* __cdecl action_neighbor_coordinates_4359f5(
   return neighbor_scratch_4b2c3c;
 }
 
-std::uint8_t* __fastcall action_add_direction_candidate_435bf2(
+std::uint8_t* __fastcall action_add_direction_candidate(
     const void* object, void*, std::uint8_t first, std::uint8_t second,
     std::uint8_t* output, std::uint8_t filter) noexcept {
   std::uint8_t coordinates[2];
@@ -614,7 +614,7 @@ std::uint8_t* __fastcall action_candidate_dispatch_435b3e(
       object, nullptr, position, flag, output, 1, 0xFFU, 0xFFU);
 }
 
-std::uint8_t* __fastcall action_seed_candidates_435aad(
+std::uint8_t* __fastcall action_seed_candidates(
     const void* object, void*, std::uint8_t unit,
     std::uint8_t branch, std::uint8_t flag, std::uint8_t* output,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept {

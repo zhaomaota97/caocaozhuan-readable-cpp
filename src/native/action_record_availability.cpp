@@ -51,7 +51,7 @@ void reset_action_record_availability_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_record_is_available_468c09(
+std::uint32_t __fastcall action_record_is_available(
     void* receiver, void*, std::int32_t index) noexcept {
   if (index < 0) return 0U;
   auto& hooks = action_record_availability_dependencies();

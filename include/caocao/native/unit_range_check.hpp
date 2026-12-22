@@ -18,7 +18,7 @@ struct UnitRangeCheckDependencies {
   UnitRangeGlobalEntry global_flags_4b4230;
   UnitRangeGlobalEntry default_result_4b2c28;
   UnitRangeCoordinateEntry coordinates_403360;
-  UnitRangeExpandEntry expand_range_436586;
+  UnitRangeExpandEntry expand_range;
 };
 
 UnitRangeCheckDependencies& unit_range_check_dependencies() noexcept;
@@ -28,7 +28,7 @@ void reset_unit_range_check_dependencies() noexcept;
 // unit's status is seven or global flag 0x04 is set. Those paths expand the
 // record's current coordinate with the requested mode/flags and accept the
 // destination unless expansion returns the native 0xFF sentinel.
-std::uint8_t __cdecl validate_unit_range_destination_43e273(
+std::uint8_t __cdecl validate_unit_range_destination(
     std::uint32_t unit_index, std::uint8_t mode,
     std::uint8_t flags) noexcept;
 

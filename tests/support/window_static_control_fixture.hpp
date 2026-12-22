@@ -371,7 +371,7 @@ inline std::string run(Vector vector) {
   current.events.clear();
   install_hooks();
   auto* const point = vector.point_valid ? vector.point : nullptr;
-  caocao::native::draw_window_styled_control_4715ba(
+  caocao::native::draw_window_styled_control(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.dc)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.primary_color, vector.secondary_color, vector.mode, point);

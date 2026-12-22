@@ -145,7 +145,7 @@ inline std::string run_join(const Vector& vector) {
   using namespace caocao::native;
   reset_file_path_state();
   const char* prefix = vector.prefix == "-" ? nullptr : vector.prefix.c_str();
-  char* const result = build_game_path_418e90(prefix, vector.filename.c_str());
+  char* const result = build_game_path(prefix, vector.filename.c_str());
   return "kind=join name=" + vector.name + " result=" + result;
 }
 
@@ -154,9 +154,9 @@ inline std::string run_cwd(const Vector& vector) {
   reset_file_path_state();
   auto& dependencies = current_directory_path_dependencies();
   dependencies.get_current_directory = &fake_current_directory;
-  dependencies.join_path = &build_game_path_418e90;
+  dependencies.join_path = &build_game_path;
   context().vector = &vector;
-  char* const result = build_current_directory_path_418ed4(
+  char* const result = build_current_directory_path(
       vector.filename.c_str());
   return "kind=cwd name=" + vector.name + " result=" + result;
 }
@@ -164,7 +164,7 @@ inline std::string run_cwd(const Vector& vector) {
 inline std::string run_relative(const Vector& vector) {
   using namespace caocao::native;
   reset_file_path_state();
-  char* const result = build_relative_path_418f06(vector.filename.c_str());
+  char* const result = build_relative_path(vector.filename.c_str());
   return "kind=relative name=" + vector.name + " result=" + result;
 }
 
@@ -180,7 +180,7 @@ inline std::string run_open(const Vector& vector) {
   dependencies.relative_path = &fake_relative_path;
   dependencies.create_file = &fake_create_file;
   NativeFileHandle handle{pointer(vector.initial_handle)};
-  const auto result = handle.open_file_with_retry_418f5c(
+  const auto result = handle.open_file_with_retry(
       vector.filename.c_str(), vector.mode);
   return "kind=open name=" + vector.name + " result=" + hex32(result) +
       " final=" + hex32(static_cast<std::uint32_t>(
@@ -199,7 +199,7 @@ inline std::string run_open_or_create(const Vector& vector) {
   dependencies.current_directory_path = &fake_current_path;
   dependencies.create_file = &fake_create_file;
   NativeFileHandle handle{pointer(vector.initial_handle)};
-  const auto result = handle.open_or_create_file_4190bb(
+  const auto result = handle.open_or_create_file(
       vector.filename.c_str());
   return "kind=open-or-create name=" + vector.name + " result=" +
       hex32(result) + " final=" + hex32(static_cast<std::uint32_t>(

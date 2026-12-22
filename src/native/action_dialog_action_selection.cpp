@@ -65,7 +65,7 @@ void reset_action_dialog_action_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall commit_action_dialog_action_selection_46a89e(
+void __fastcall commit_action_dialog_action_selection(
     void* receiver, void*, std::uint32_t selection) noexcept {
   selection &= 0xffU;
   if (selection >= 3U) return;

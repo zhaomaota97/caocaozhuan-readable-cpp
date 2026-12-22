@@ -12,11 +12,11 @@ using SavePromptTitleEntry = std::uint32_t (__cdecl*)(
 
 struct SavePromptSequenceDependencies {
   SavePromptNoArgEntry refresh_surface_41e68f;
-  SavePromptNoArgEntry refresh_palette_41e1e9;
+  SavePromptNoArgEntry refresh_palette;
   SavePromptStoreEntry store_mode_40be00;
   SavePromptTitleEntry run_title_action_42f699;
-  SavePromptNoArgEntry save_state_41a466;
-  SavePromptNoArgEntry initialize_text_41e222;
+  SavePromptNoArgEntry save_state;
+  SavePromptNoArgEntry initialize_text;
 };
 
 SavePromptSequenceDependencies&
@@ -28,6 +28,6 @@ void reset_save_prompt_sequence_dependencies() noexcept;
 // title-mode save prompt with the fixed 0x0048E210 text, and enter the save
 // path only when that prompt returns nonzero. Palette initialization always
 // follows the conditional save path.
-void __cdecl prompt_and_save_state_44ed5b() noexcept;
+void __cdecl prompt_and_save_state() noexcept;
 
 }  // namespace caocao::native

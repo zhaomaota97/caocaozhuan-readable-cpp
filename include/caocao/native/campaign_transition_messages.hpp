@@ -28,11 +28,11 @@ void reset_campaign_transition_message_dependencies() noexcept;
 // Native function 0x004333D2. Restore one fixed transition string, query the
 // next transition choice and return one exactly when the query low byte is
 // zero.
-std::uint32_t __cdecl query_campaign_transition_4333d2() noexcept;
+std::uint32_t __cdecl query_campaign_transition() noexcept;
 
 // Native function 0x00433404. Restore the transition header, selection and
 // branch-specific descriptions, query the transition choice, restore the
 // matching footer and return one exactly when the query low byte is zero.
-std::uint32_t __cdecl prepare_campaign_transition_433404() noexcept;
+std::uint32_t __cdecl prepare_campaign_transition() noexcept;
 
 }  // namespace caocao::native

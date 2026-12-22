@@ -34,7 +34,7 @@ void store_u32(void* object, std::size_t offset, std::uint32_t value) noexcept {
 }
 
 std::uint32_t __cdecl default_swap_retry(std::uint32_t value) noexcept {
-  return swap_startup_heap_retry_flag_480ff0(value);
+  return swap_startup_heap_retry_flag(value);
 }
 
 std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
@@ -46,7 +46,7 @@ const StartupAllocationRegistrationDependencies kDefaultDependencies{
 
 }  // namespace
 
-std::uint32_t register_scene_allocation_401386(
+std::uint32_t register_scene_allocation(
     void* object, std::uint32_t size,
     const StartupAllocationRegistrationDependencies& dependencies) noexcept {
   const auto count = load_u8(object, kCountOffset);
@@ -63,14 +63,14 @@ std::uint32_t register_scene_allocation_401386(
   return load_u32(object, slot);
 }
 
-std::uint32_t register_scene_allocation_401386(
+std::uint32_t register_scene_allocation(
     void* object, std::uint32_t size) noexcept {
-  return register_scene_allocation_401386(
+  return register_scene_allocation(
       object, size, kDefaultDependencies);
 }
 
 const StartupAllocationRegistrationDependencies&
-default_startup_allocation_registration_dependencies_401386() noexcept {
+default_startup_allocation_registration_dependencies() noexcept {
   return kDefaultDependencies;
 }
 

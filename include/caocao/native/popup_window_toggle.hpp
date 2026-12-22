@@ -27,6 +27,6 @@ void reset_popup_window_toggle_dependencies() noexcept;
 // Native function 0x00449D96. In mode three, reveal and render the fixed popup
 // twice around ShowWindow(...,5) when hidden, or bring the freshly reread popup
 // handle to the top when already visible.
-void __cdecl toggle_popup_window_449d96() noexcept;
+void __cdecl toggle_popup_window() noexcept;
 
 }  // namespace caocao::native

@@ -112,27 +112,27 @@ void run_case(const Vector& vector) {
   runtime = {};
   runtime.vector = &vector;
 
-  set_status_action_mask_498070(vector.seed_mask);
-  set_selected_status_record_word_49cee4(vector.seed_selected);
-  set_status_mode_49cee0(vector.seed_mode);
+  set_status_action_mask(vector.seed_mask);
+  set_selected_status_record_word(vector.seed_selected);
+  set_status_mode(vector.seed_mode);
 
   reset_runtime_world_reset_dependencies();
   auto& hooks = runtime_world_reset_dependencies();
   hooks.load_cursor_4863b0 = &load_cursor;
   hooks.set_cursor_486294 = &set_cursor;
-  hooks.reset_map_grid_state_4297ca = &reset_grid;
-  hooks.generate_triangle_table_427b5c = &generate_triangle;
-  hooks.load_map_resource_428857 = &load_map;
-  hooks.clear_initialization_globals_4297a8 = &clear_globals;
-  hooks.finish_status_transition_42a054 = &finish_transition;
+  hooks.reset_map_grid_state = &reset_grid;
+  hooks.generate_triangle_table = &generate_triangle;
+  hooks.load_map_resource = &load_map;
+  hooks.clear_initialization_globals = &clear_globals;
+  hooks.finish_status_transition = &finish_transition;
 
-  reset_runtime_world_429ff6();
+  reset_runtime_world();
 
   const auto globals = global_state_snapshot();
   const auto status = game_status_snapshot();
   std::cout << "case=" << vector.name << " mask=" << hex(globals.value_498070, 8)
             << " selected=" << hex(status.selected_word_49cee4, 4)
-            << " mode=" << hex(status.status_mode_49cee0, 4)
+            << " mode=" << hex(status.status_mode, 4)
             << " trace=" << runtime.trace << '\n';
 }
 

@@ -21,7 +21,7 @@ constexpr std::size_t kDialogFormatClearSize = 0x40U;
 
 void __fastcall render_formatted_text(
     void* receiver, void* unused_edx, const std::uint8_t* text) noexcept {
-  render_dialog_fragment_46d43a(receiver, unused_edx, text);
+  render_dialog_fragment(receiver, unused_edx, text);
 }
 
 constexpr DialogFormatRenderDependencies kDefaultDependencies = {
@@ -40,7 +40,7 @@ void reset_dialog_format_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl format_dialog_fragment_46dcbb(
+void __cdecl format_dialog_fragment(
     void* receiver, const char* format, ...) noexcept {
   std::array<std::uint8_t, kDialogFormatBufferSize> buffer{};
   std::memset(buffer.data(), 0, kDialogFormatClearSize);

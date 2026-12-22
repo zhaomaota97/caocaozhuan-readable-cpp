@@ -47,10 +47,10 @@ struct ActionPanelSecondaryDependencies {
   ActionPanelSecondaryFieldEntry movement_value_472840;
   ActionPanelSecondaryLimitEntry apply_movement_limit_43f70e;
   ActionPanelSecondaryClassEntry class_id_45f670;
-  ActionPanelSecondaryDigitEntry set_secondary_digit_4082d6;
-  ActionPanelSecondaryZeroEntry record_byte_5_is_zero_43ff54;
-  ActionPanelSecondaryBindingEntry configuration_binding_40db3e;
-  ActionPanelSecondarySoundEntry dispatch_sound_41dc43;
+  ActionPanelSecondaryDigitEntry set_secondary_digit;
+  ActionPanelSecondaryZeroEntry record_byte_5_is_zero;
+  ActionPanelSecondaryBindingEntry configuration_binding;
+  ActionPanelSecondarySoundEntry dispatch_sound;
   ActionPanelSecondaryBitsEntry clear_bits_406690;
 };
 
@@ -63,7 +63,7 @@ void reset_action_panel_secondary_dependencies() noexcept;
 // movement values against the selected unit record, populate the matching
 // action-record value lane, optionally dispatch sound 0x57 for eligible target
 // rows, then clear mask 0x20 before advancing.
-void __fastcall update_action_panel_secondary_405889(
+void __fastcall update_action_panel_secondary(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

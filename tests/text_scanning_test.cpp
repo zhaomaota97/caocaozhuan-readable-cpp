@@ -20,7 +20,7 @@ int main() {
       'A', 'b', 0x01, 'C', 'D', 0x02, 0};
   std::array<std::uint8_t, 8> visible_output{};
   visible_output.fill(0xcc);
-  expect(copy_text_until_line_marker_4179a5(
+  expect(copy_text_until_line_marker(
              nullptr, visible_output.data(), visible_source.data()) ==
          visible_output.data());
   const std::array<std::uint8_t, 7> expected_visible{
@@ -33,7 +33,7 @@ int main() {
       0x01, 0x0a, '&', 'B', 'C', 0x02, 0, 0};
   std::array<std::uint8_t, 8> line_marker_output{};
   line_marker_output.fill(0xcc);
-  copy_text_until_line_marker_4179a5(
+  copy_text_until_line_marker(
       nullptr, line_marker_output.data(), line_marker_source.data());
   const std::array<std::uint8_t, 3> expected_line_marker{0x01, 0, 0xcc};
   expect(std::memcmp(line_marker_output.data(),
@@ -44,7 +44,7 @@ int main() {
       0x0a, 0xb0, 0xa1, 0, 0};
   std::array<std::uint8_t, 8> newline_output{};
   newline_output.fill(0xcc);
-  copy_text_until_line_marker_4179a5(
+  copy_text_until_line_marker(
       nullptr, newline_output.data(), newline_source.data());
   const std::array<std::uint8_t, 5> expected_newline{
       0x0a, 0xb0, 0xa1, 0, 0xcc};
@@ -52,7 +52,7 @@ int main() {
                      expected_newline.size()) == 0);
 
   std::array<std::uint8_t, 16> formatted{};
-  const auto end = format_radix_47fbf4(0x1234U, formatted.data(), 16);
+  const auto end = format_radix(0x1234U, formatted.data(), 16);
   expect(end == formatted.data() + 4);
   const std::array<char, 5> expected_number{'1', '2', '3', '4', 0};
   expect(std::strcmp(reinterpret_cast<const char*>(formatted.data()),
@@ -87,38 +87,38 @@ int main() {
 
   std::array<char, 6> option_text{' ', '-', '0', '=', 'x', 0};
   const char* options = option_text.data();
-  expect(scan_option_flags_47fd40(&options) == 0x89U);
+  expect(scan_option_flags(&options) == 0x89U);
   expect(options == option_text.data() + 4);
 
   std::array<char, 7> decimal_text{'1', '2', '3', '4', '5', 'x', 0};
   const char* decimal = decimal_text.data();
-  expect(scan_decimal_or_star_47fda3(&decimal) == 12345);
+  expect(scan_decimal_or_star(&decimal) == 12345);
   expect(decimal[0] == 'x');
   std::array<char, 3> star_text{'*', 'x', 0};
   const char* star = star_text.data();
-  expect(scan_decimal_or_star_47fda3(&star) == -1);
+  expect(scan_decimal_or_star(&star) == -1);
   expect(star[0] == 'x');
 
   std::array<char, 5> dotted_text{'.', '4', '2', 'x', 0};
   const char* dotted = dotted_text.data();
-  expect(scan_optional_dot_decimal_47fde2(&dotted) == 42);
+  expect(scan_optional_dot_decimal(&dotted) == 42);
   expect(dotted[0] == 'x');
   std::array<char, 3> plain_text{'4', '2', 0};
   const char* plain = plain_text.data();
-  expect(scan_optional_dot_decimal_47fde2(&plain) == 0);
+  expect(scan_optional_dot_decimal(&plain) == 0);
   expect(plain[0] == '4');
 
   std::array<char, 3> suffix_f_text{'F', 'x', 0};
   const char* suffix_f = suffix_f_text.data();
-  expect(scan_single_suffix_47fdff(&suffix_f) == 2);
+  expect(scan_single_suffix(&suffix_f) == 2);
   expect(suffix_f[0] == 'x');
   std::array<char, 2> suffix_l_text{'l', 0};
   const char* suffix_l = suffix_l_text.data();
-  expect(scan_single_suffix_47fdff(&suffix_l) == 1);
+  expect(scan_single_suffix(&suffix_l) == 1);
   expect(suffix_l[0] == 0);
   std::array<char, 2> unknown_text{'q', 0};
   const char* suffix_unknown = unknown_text.data();
-  expect(scan_single_suffix_47fdff(&suffix_unknown) == 0);
+  expect(scan_single_suffix(&suffix_unknown) == 0);
   expect(suffix_unknown[0] == 'q');
   return 0;
 }

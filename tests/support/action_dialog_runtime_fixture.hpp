@@ -359,7 +359,7 @@ inline std::string run(const Vector& vector) {
 
   std::size_t equipment_size = 0;
   auto* const equipment_table =
-      caocao::native::differential_action_equipment_table_4af4c0(
+      caocao::native::differential_action_equipment_table(
           equipment_size);
   std::vector<std::uint8_t> previous_equipment(
       equipment_table, equipment_table + equipment_size);
@@ -424,30 +424,30 @@ inline std::string run(const Vector& vector) {
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)));
     result = hex32(value);
   } else if (vector.operation == 0x4659f9U) {
-    const auto value = caocao::native::can_use_action_4659f9(
+    const auto value = caocao::native::can_use_action(
         object.data(), nullptr, vector.action_index);
     result = hex32(value);
   } else if (vector.operation == 0x4670b5U) {
-    caocao::native::color_action_draw_item_4670b5(
+    caocao::native::color_action_draw_item(
         object.data(), nullptr, draw_item.data());
     result = "void";
   } else if (vector.operation == 0x4676efU) {
-    caocao::native::refresh_action_dialog_image_list_4676ef(
+    caocao::native::refresh_action_dialog_image_list(
         object.data(), nullptr);
     result = "void";
   } else if (vector.operation == 0x4654e1U) {
-    caocao::native::refresh_combat_status_columns_4654e1(object.data(), nullptr);
+    caocao::native::refresh_combat_status_columns(object.data(), nullptr);
     result = "void";
   } else if (vector.operation == 0x466388U) {
-    caocao::native::refresh_action_reach_466388(
+    caocao::native::refresh_action_reach(
         object.data(), nullptr, vector.action_index);
     result = "void";
   } else if (vector.operation == 0x466446U) {
-    const auto value = caocao::native::query_action_reach_466446(
+    const auto value = caocao::native::query_action_reach(
         object.data(), nullptr, vector.action_index);
     result = hex32(value);
   } else if (vector.operation == 0x466548U) {
-    caocao::native::refresh_action_dialog_columns_466548(object.data(), nullptr);
+    caocao::native::refresh_action_dialog_columns(object.data(), nullptr);
     result = "void";
   } else {
     throw std::runtime_error("unknown dialog runtime operation");

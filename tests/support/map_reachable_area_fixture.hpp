@@ -109,7 +109,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
 }
 
 inline void seed_record(std::uint32_t index, const Record& source) {
-  auto* const record = caocao::native::differential_unit_record_4b2c50(index);
+  auto* const record = caocao::native::differential_unit_record(index);
   record[0x05] = source.group;
   record[0x06] = source.x;
   record[0x07] = source.y;
@@ -120,7 +120,7 @@ inline void seed_record(std::uint32_t index, const Record& source) {
 inline std::string run(const Vector& vector) {
   auto& current = context();
   current.trace.clear();
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   for (std::uint32_t index = 0; index < 5U; ++index) {
     seed_record(index, vector.records[index]);
   }
@@ -132,7 +132,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::map_camera_reachable_area_dependencies() = {
       &select_surface, &set_surface_mode, &configure_surface,
       &draw_rectangle};
-  caocao::native::draw_map_reachable_area_44a436(state.data(), nullptr);
+  caocao::native::draw_map_reachable_area(state.data(), nullptr);
   caocao::native::reset_map_camera_reachable_area_dependencies();
 
   return "name=" + vector.name + " trace=" + current.trace;

@@ -210,7 +210,7 @@ inline std::string run(const Vector& vector) {
       initialize_nested_dialog_46eb6b(receiver, nullptr);
       break;
     case 0x0046F2E7U:
-      result = forward_dialog_message_46f2e7(
+      result = forward_dialog_message(
           receiver, nullptr, vector.message, vector.wparam, vector.lparam);
       break;
     default:

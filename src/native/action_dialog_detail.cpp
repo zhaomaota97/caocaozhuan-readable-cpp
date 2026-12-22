@@ -36,7 +36,7 @@ std::int32_t __stdcall default_get_client_rectangle(
       static_cast<HWND>(window), reinterpret_cast<RECT*>(rectangle));
 }
 
-void __fastcall default_render_styled_text_46146f(
+void __fastcall default_render_styled_text(
     void* render_block, void*, void* device_context,
     NativeClientRectangle* rectangle, const char* text,
     std::uint32_t mode) noexcept {
@@ -49,7 +49,7 @@ constexpr ActionDialogDetailDependencies kDefaultDependencies{
     &default_get_dialog_item,
     &default_is_window_enabled,
     &default_get_client_rectangle,
-    &default_render_styled_text_46146f,
+    &default_render_styled_text,
 };
 
 ActionDialogDetailDependencies dependencies = kDefaultDependencies;
@@ -75,7 +75,7 @@ void reset_action_dialog_detail_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall draw_action_dialog_detail_46a6ae(
+void __fastcall draw_action_dialog_detail(
     void* receiver, void*, void* device_context, void* window) noexcept {
   auto& hooks = dependencies;
   const auto dialog = load_value<void*>(receiver, kDialogOffset);

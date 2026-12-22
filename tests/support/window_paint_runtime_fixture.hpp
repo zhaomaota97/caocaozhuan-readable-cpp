@@ -373,10 +373,10 @@ inline std::string run(Vector vector) {
       static_cast<std::uintptr_t>(vector.window));
   std::uint32_t result = 0;
   if (vector.operation == 0x4710c8U) {
-    result = caocao::native::draw_window_background_4710c8(
+    result = caocao::native::draw_window_background(
         device_context, window, vector.color, rectangle, vector.mode, point);
   } else if (vector.operation == 0x4712b1U) {
-    caocao::native::draw_window_border_4712b1(
+    caocao::native::draw_window_border(
         device_context, window, vector.color, vector.mode, point);
   } else {
     throw std::runtime_error("unknown window-paint operation");

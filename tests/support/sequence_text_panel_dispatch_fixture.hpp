@@ -126,7 +126,7 @@ inline std::uint8_t* copy_text(
     const void*, std::uint8_t* output,
     const std::uint8_t* source) noexcept {
   auto& state = context();
-  const auto* result = caocao::native::copy_text_until_line_marker_4179a5(
+  const auto* result = caocao::native::copy_text_until_line_marker(
       nullptr, output, source);
   state.copied = text_hex(output);
   state.trace += "copy=" + state.copied + ';';

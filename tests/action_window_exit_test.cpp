@@ -25,8 +25,8 @@ int main() {
   auto& hooks = action_window_lifecycle_dependencies();
   hooks.initialize_4785e5 = &initialize;
   hooks.register_exit_4785f4 = &register_exit;
-  hooks.destroy_windows_475790 = &destroy;
-  initialize_action_window_4785d6();
+  hooks.destroy_windows = &destroy;
+  initialize_action_window();
   check(events == "ir");
   events.clear();
   destroy_action_window_478606();

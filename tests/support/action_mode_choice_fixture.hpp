@@ -83,7 +83,7 @@ inline std::string run(const Vector& vector) {
   auto& deps = caocao::native::action_mode_choice_dependencies();
   deps.reset_selected_record = &reset;
   deps.run_title_action = &title;
-  caocao::native::choose_action_mode_43fbd0(
+  caocao::native::choose_action_mode(
       object.data(), nullptr, vector.mode);
   return "name=" + vector.name + " trace=" + context().trace +
       "field5=" + hex(object[5], 2);

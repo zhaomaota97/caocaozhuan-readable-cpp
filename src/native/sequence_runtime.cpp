@@ -79,7 +79,7 @@ std::uint8_t __cdecl default_count_area(
     std::uint32_t selector, std::uint32_t filter,
     std::uint32_t x_begin, std::uint32_t y_begin,
     std::uint32_t x_end, std::uint32_t y_end) noexcept {
-  return count_sequence_area_44c8e6(
+  return count_sequence_area(
       nullptr, nullptr, selector, filter, x_begin, y_begin, x_end, y_end);
 }
 
@@ -131,7 +131,7 @@ void* sequence_dde_conversation() noexcept {
   return current_dde_conversation;
 }
 
-std::uint32_t __fastcall reload_sequence_entries_4100a1(
+std::uint32_t __fastcall reload_sequence_entries(
     void* object, void*) noexcept {
   if (static_cast<std::uint16_t>(load_u32(object, 0x10U)) != 0xffffU) {
     if (dependencies.invoke_virtual_c(object, nullptr) != 0U) return 0U;
@@ -142,20 +142,20 @@ std::uint32_t __fastcall reload_sequence_entries_4100a1(
   if (field_u32_410950(object) == 0U) return 0U;
   if (field_u32_410970(object) != 0U) return 0U;
 
-  reset_nested_u32_cursor_40fb78(object, nullptr);
+  reset_nested_u32_cursor(object, nullptr);
   const auto count = static_cast<std::uint32_t>(
-      consume_packed_word_40fce2(object, nullptr));
+      consume_packed_word(object, nullptr));
   store_u32(object, 0x24U, count);
 
   std::array<std::uint32_t, 5> result{};
   (void)initialize_fields_410910(result.data());
   for (std::uint32_t index = 0; index < count; ++index) {
-    read_sequence_words_40fba9(object, nullptr,
+    read_sequence_words(object, nullptr,
                                static_cast<std::int32_t>(index));
     if (load_u32(object, 0x34U) != 0U) {
-      (void)consume_packed_word_40fce2(object, nullptr);
+      (void)consume_packed_word(object, nullptr);
     }
-    (void)consume_packed_word_40fce2(object, nullptr);
+    (void)consume_packed_word(object, nullptr);
 
     bool all_states_are_one = true;
     std::uint32_t state = 0;
@@ -167,7 +167,7 @@ std::uint32_t __fastcall reload_sequence_entries_4100a1(
     } while (state != 3U);
 
     if (all_states_are_one) {
-      copy_u32_5_to_40fc66(object, result.data());
+      copy_u32_5_to(object, result.data());
     }
   }
 
@@ -175,11 +175,11 @@ std::uint32_t __fastcall reload_sequence_entries_4100a1(
       static_cast<std::int32_t>(result[1]) < 0) {
     return 0U;
   }
-  copy_u32_5_from_40fc1a(object, result.data());
+  copy_u32_5_from(object, result.data());
   return 1U;
 }
 
-std::uint32_t __fastcall load_sequence_record_410273(
+std::uint32_t __fastcall load_sequence_record(
     void* object, void*, const std::uint8_t* record) noexcept {
   const auto old_store = load_u32(object, 0x20U);
   if (old_store != 0U) dependencies.free_block(old_store);
@@ -216,14 +216,14 @@ std::uint32_t __fastcall load_sequence_record_410273(
   }
 
   store_pointer(object, 0x20U, record);
-  const auto nested = nested_indexed_u32_40fb50(object);
+  const auto nested = nested_indexed_u32(object);
   store_pointer(object, 0x0cU,
                 record + nested + load_u32(object, 0x08U));
   store_u32(object, 0x28U, 1U);
   return 1U;
 }
 
-std::uint32_t __fastcall advance_sequence_frame_4105a8(
+std::uint32_t __fastcall advance_sequence_frame(
     void* object, void*, std::int32_t entry_index) noexcept {
   bool single_path = true;
   bool delayed_path = false;
@@ -238,7 +238,7 @@ std::uint32_t __fastcall advance_sequence_frame_4105a8(
     if (read_first) {
       read_first = false;
       if (load_u32(object, 0x34U) != 0U) {
-        (void)consume_packed_word_40fce2(object, nullptr);
+        (void)consume_packed_word(object, nullptr);
       }
       const auto virtual_word = static_cast<std::uint16_t>(
           dependencies.invoke_virtual_10(object, nullptr));
@@ -287,7 +287,7 @@ std::uint32_t __fastcall advance_sequence_frame_4105a8(
       decode_step = false;
       const auto terminal_scan =
           ((state == 6 && !single_path) || state == 1) ? 1U : 0U;
-      const auto result = read_sequence_state_41084e(
+      const auto result = read_sequence_state(
           object, nullptr, terminal_scan, entry_index + 1);
       switch (result) {
         case 0: break;
@@ -311,7 +311,7 @@ std::uint32_t __fastcall advance_sequence_frame_4105a8(
         (entry_index == 0 && load_u32(object, 0x24U) == 1U)) {
       store_u32(object, 0x04U, load_u32(object, 0x04U) + 1U);
       store_u32(object, 0x08U, 0U);
-      const auto count = nested_word_count_40fc87(object);
+      const auto count = nested_word_count(object);
       if (load_u32(object, 0x04U) >= count) {
         store_u32(object, 0x28U, 0U);
         return 4U;
@@ -319,7 +319,7 @@ std::uint32_t __fastcall advance_sequence_frame_4105a8(
       return 3U;
     }
 
-    const auto count = nested_word_count_40fc87(object);
+    const auto count = nested_word_count(object);
     if (load_u32(object, 0x04U) >= count) {
       store_u32(object, 0x28U, 0U);
       return 4U;
@@ -332,28 +332,28 @@ std::uint32_t __fastcall advance_sequence_frame_4105a8(
   }
 }
 
-std::uint32_t __fastcall read_sequence_state_41084e(
+std::uint32_t __fastcall read_sequence_state(
     void* object, void*, std::uint32_t terminal_scan,
     std::int32_t entry_index) noexcept {
   if (load_u32(object, 0x28U) == 0U) return 4U;
 
   if (static_cast<std::int32_t>(load_u32(object, 0x14U)) < 0) {
     if (entry_index == 0) store_u32(object, 0x2cU, 1U);
-    const auto word = consume_packed_word_40fce2(object, nullptr);
+    const auto word = consume_packed_word(object, nullptr);
     if (terminal_scan == 0U) {
-      add_to_u32_pair_40fc3b(object, word);
+      add_to_u32_pair(object, word);
       if (entry_index == 0) store_u32(object, 0x2cU, 0U);
       return 0U;
     }
   }
 
-  const auto result = advance_sequence_frame_4105a8(object, nullptr,
+  const auto result = advance_sequence_frame(object, nullptr,
                                                      entry_index);
   if (result != 2U && entry_index == 0) store_u32(object, 0x2cU, 0U);
   return result;
 }
 
-std::uint32_t __cdecl compare_sequence_dword_411652(
+std::uint32_t __cdecl compare_sequence_dword(
     void* const packed_command) noexcept {
   const auto right = select_packed_value_4183f7(
       packed_command, nullptr, 4U);
@@ -364,7 +364,7 @@ std::uint32_t __cdecl compare_sequence_dword_411652(
   if (comparison == 0x8000U) return 5U;
 
   const auto left = static_cast<std::uint32_t>(
-      fixed_condition_state_4b3d08()[0x02]) + 1U;
+      fixed_condition_state()[0x02]) + 1U;
   if (comparison == 0U) {
     return static_cast<std::int32_t>(left) >=
                    static_cast<std::int32_t>(right)
@@ -380,7 +380,7 @@ std::uint32_t __cdecl compare_sequence_dword_411652(
   return left == right ? 1U : 0U;
 }
 
-std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
+std::uint32_t __cdecl compare_sequence_unit_attribute(
     void* const packed_command) noexcept {
   auto index = static_cast<std::uint16_t>(
       select_packed_value_4183f7(packed_command, nullptr, 2U));
@@ -398,7 +398,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
       select_packed_value_4183f7(packed_command, nullptr, 0x24U));
   if (comparison == 0x8000U) return 5U;
 
-  if (global_byte_4ac63c_equals_3_40b922() && index >= 0x400U &&
+  if (global_byte_4ac63c_equals_3() && index >= 0x400U &&
       index <= 0x402U) {
     std::size_t global_size = 0;
     auto* const identity_holder = differential_global_object_4b5df0(
@@ -414,16 +414,16 @@ std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
 
   std::uint32_t value = 0;
   if (attribute <= 6U) {
-    auto* const record = differential_action_record_4a1b68(index);
+    auto* const record = differential_action_record(index);
     if (record == nullptr) return 0U;
-    value = selector_byte_or_word_406d87(record, attribute);
+    value = selector_byte_or_word(record, attribute);
   } else {
-    auto* const action = differential_action_record_4a1b68(index);
+    auto* const action = differential_action_record(index);
     if (action == nullptr) return 0U;
     const auto unit = find_unit_index_by_action_identity(
         reinterpret_cast<const std::uint16_t*>(action), nullptr);
     if (unit == 0xffU) return 0U;
-    const auto* const record = differential_unit_record_4b2c50(unit);
+    const auto* const record = differential_unit_record(unit);
     if (record == nullptr) return 0U;
     value = field_u32_472c90(record);
   }
@@ -433,7 +433,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
   return value == right ? 1U : 0U;
 }
 
-std::uint8_t __fastcall count_sequence_area_44c8e6(
+std::uint8_t __fastcall count_sequence_area(
     void*, void*, std::uint32_t selector, std::uint32_t filter,
     std::uint32_t x_begin, std::uint32_t y_begin,
     std::uint32_t x_end, std::uint32_t y_end) noexcept {
@@ -452,12 +452,12 @@ std::uint8_t __fastcall count_sequence_area_44c8e6(
   };
   const auto count_unit = [&is_match](std::uint8_t unit) noexcept {
     if (unit == 0xffU) return std::uint8_t{0};
-    const auto* const record = differential_unit_record_4b2c50(unit);
+    const auto* const record = differential_unit_record(unit);
     if (record == nullptr || configuration_byte_0c(record) != 2U) {
       return std::uint8_t{0};
     }
     return static_cast<std::uint8_t>(
-        is_match(byte_if_at_most_three_43fc1a(record)));
+        is_match(byte_if_at_most_three(record)));
   };
 
   std::uint8_t count = 0;
@@ -468,7 +468,7 @@ std::uint8_t __fastcall count_sequence_area_44c8e6(
       for (;;) {
         const std::uint8_t coordinates[2] = {x, y};
         count = static_cast<std::uint8_t>(
-            count + count_unit(action_occupant_at_tile_435884(coordinates)));
+            count + count_unit(action_occupant_at_tile(coordinates)));
         if (x == static_cast<std::uint8_t>(x_end)) break;
         ++x;
       }
@@ -483,7 +483,7 @@ std::uint8_t __fastcall count_sequence_area_44c8e6(
   return count;
 }
 
-std::uint16_t* __fastcall select_configured_unit_name_44c38b(
+std::uint16_t* __fastcall select_configured_unit_name(
     void*, void*, std::uint16_t* output,
     std::uint32_t zero_uses_third_team_first) noexcept {
   output[0] = 0;
@@ -492,7 +492,7 @@ std::uint16_t* __fastcall select_configured_unit_name_44c38b(
   const auto find_in_range = [output](std::uint32_t begin,
                                       std::uint32_t end) noexcept {
     for (std::uint32_t index = begin; index < end; ++index) {
-      const auto* const record = differential_unit_record_4b2c50(index);
+      const auto* const record = differential_unit_record(index);
       if (record == nullptr || configuration_byte_0c(record) != 2U) continue;
       std::memcpy(output, record + 6U, sizeof(*output));
       return true;
@@ -512,7 +512,7 @@ std::uint16_t* __fastcall select_configured_unit_name_44c38b(
   return output;
 }
 
-std::uint32_t __cdecl compare_sequence_area_count_41149d(
+std::uint32_t __cdecl compare_sequence_area_count(
     void* const packed_command) noexcept {
   auto selector = static_cast<std::uint16_t>(
       select_packed_value_4183f7(packed_command, nullptr, 3U));

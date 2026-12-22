@@ -38,8 +38,8 @@ std::int32_t __stdcall show_window(
 }
 
 void __cdecl update_char_bold() noexcept {
-  play_direct_sound_forced_4746ad(
-      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state_4b69b0()),
+  play_direct_sound_forced(
+      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()),
       nullptr, 0);
 }
 
@@ -84,7 +84,7 @@ void reset_rich_edit_mode_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall switch_rich_edit_mode_46edba(
+void __fastcall switch_rich_edit_mode(
     void* receiver, void* unused_edx, std::uint32_t mode) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;
@@ -120,7 +120,7 @@ void __fastcall switch_rich_edit_mode_46edba(
   }
 }
 
-std::uint32_t __fastcall handle_rich_edit_message_46ebc7(
+std::uint32_t __fastcall handle_rich_edit_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept {
   (void)unused_edx;
@@ -147,7 +147,7 @@ std::uint32_t __fastcall handle_rich_edit_message_46ebc7(
                 static_cast<std::uintptr_t>(lparam)), 0)));
     const auto result = static_cast<std::uint32_t>(
         hooks.send_message(notification_window, 0x130bU, 0, 0));
-    switch_rich_edit_mode_46edba(
+    switch_rich_edit_mode(
         receiver, nullptr, static_cast<std::uint8_t>(result));
   }
   return dispatch_vtable_u32x3_return_at(

@@ -336,15 +336,15 @@ inline std::string run(const Vector& vector) {
                 text.size() + 1U);
   }
 
-  const auto result = save_text_dialog_progress_41b16a(
+  const auto result = save_text_dialog_progress(
       object.data(), nullptr, vector.index);
   reset_text_dialog_save_load_dependencies();
 
   const auto& state = dialog_flow_state();
   std::ostringstream output;
   output << ctx.events << "result=" << fixed(result)
-         << ":selected=" << fixed(state.selected_option_49773c)
-         << ":marker=" << fixed(state.save_marker_497740)
+         << ":selected=" << fixed(state.selected_option)
+         << ":marker=" << fixed(state.save_marker)
          << ":status-count=" << fixed(ctx.status_count)
          << ":action-count=" << fixed(ctx.action_count)
          << ":payload-bytes=" << fixed(ctx.payload_bytes)

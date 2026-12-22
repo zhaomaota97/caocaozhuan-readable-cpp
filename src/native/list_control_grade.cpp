@@ -63,7 +63,7 @@ void reset_list_control_grade_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall format_list_control_grade_46cc75(
+std::uint32_t __fastcall format_list_control_grade(
     void* receiver, void* unused_edx, char* output, std::uint32_t first,
     std::uint32_t second) noexcept {
   auto& hooks = dependencies;

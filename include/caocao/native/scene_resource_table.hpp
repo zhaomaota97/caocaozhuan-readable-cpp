@@ -26,7 +26,7 @@ void reset_scene_resource_table_dependencies() noexcept;
 // and exactly read width-times-height bytes into each counted primary table
 // slot followed by each counted secondary slot, stopping on a state change,
 // allocation failure or short read.
-std::uint32_t __fastcall populate_scene_resource_table_4028a6(
+std::uint32_t __fastcall populate_scene_resource_table(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

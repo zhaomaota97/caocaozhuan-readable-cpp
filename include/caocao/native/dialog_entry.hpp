@@ -19,8 +19,8 @@ void set_dialog_instance(void* instance) noexcept;
 void* dialog_instance() noexcept;
 void set_dialog_parent(void* parent) noexcept;
 void* dialog_parent() noexcept;
-std::intptr_t __cdecl open_kankyou_dialog_41bf43() noexcept;
-std::intptr_t __fastcall open_dynamic_dialog_46d098(
+std::intptr_t __cdecl open_kankyou_dialog() noexcept;
+std::intptr_t __fastcall open_dynamic_dialog(
     void* object, void*, std::uint32_t resource, void* parent) noexcept;
 std::intptr_t __fastcall open_dialog_46eafc(
     void* object, void*, void* parent) noexcept;
@@ -45,11 +45,11 @@ std::intptr_t __fastcall open_dialog_4700c4(
 std::intptr_t __fastcall open_dialog_4701fb(
     void* object, void*, std::uint32_t field_0c, std::uint32_t field_10,
     void* parent) noexcept;
-std::intptr_t __fastcall create_dynamic_dialog_46d0c8(
+std::intptr_t __fastcall create_dynamic_dialog(
     void* object, void*, std::uint32_t resource, void* parent) noexcept;
-std::intptr_t __fastcall open_configuration_dialog_4680b2(
+std::intptr_t __fastcall open_configuration_dialog(
     void* object, void*, void* instance, void* parent) noexcept;
-std::intptr_t __fastcall open_alternative_dialog_46a9cd(
+std::intptr_t __fastcall open_alternative_dialog(
     void* object, void*, void* instance, void* parent) noexcept;
 std::intptr_t __fastcall open_dialog_479f5f(
     void* object, void*, void* instance, void* parent) noexcept;

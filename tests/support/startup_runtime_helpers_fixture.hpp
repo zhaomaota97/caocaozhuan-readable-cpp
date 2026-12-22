@@ -125,11 +125,11 @@ inline std::string run(const Vector& vector) {
   switch (vector.function) {
     case 0x004805A0U:
       events += "entry:cwd;";
-      result = caocao::native::current_drive_from_directory_4805a0();
+      result = caocao::native::current_drive_from_directory();
       break;
     case 0x004806BDU:
       events += "entry:draw:" + hex32(vector.flag) + ';';
-      caocao::native::guarded_masked_draw_4806bd(
+      caocao::native::guarded_masked_draw(
           static_cast<std::int32_t>(vector.arg0),
           static_cast<std::int32_t>(vector.arg1), vector.arg2,
           static_cast<std::int32_t>(vector.arg3),
@@ -141,7 +141,7 @@ inline std::string run(const Vector& vector) {
       std::array<std::uint32_t, 8> record{};
       record[0] = vector.code;
       const void* pointer = record.data();
-      result = caocao::native::dispatch_exception_or_abort_482230(&pointer);
+      result = caocao::native::dispatch_exception_or_abort(&pointer);
       break;
     }
     case 0x004827DEU:

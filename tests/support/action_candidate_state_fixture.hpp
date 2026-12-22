@@ -139,7 +139,7 @@ inline std::string run(const Vector& vector) {
     object[index] = static_cast<std::uint8_t>(vector.seed + index * 13U);
   }
 
-  auto& candidates = caocao::native::sequence_candidate_indices_48b350();
+  auto& candidates = caocao::native::sequence_candidate_indices();
   candidates.fill(0xFFFFU);
   for (std::uint32_t index = 0; index < vector.candidate_count; ++index) {
     candidates[index] = vector.candidates[index];

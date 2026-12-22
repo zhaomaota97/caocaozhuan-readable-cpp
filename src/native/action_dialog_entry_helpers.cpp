@@ -24,12 +24,12 @@ void* __fastcall select_entry(
 
 std::uint32_t __cdecl condition_value(
     const std::uint8_t* entry, std::uint32_t modifier) noexcept {
-  return unit_condition_value_40c7a9(entry, modifier);
+  return unit_condition_value(entry, modifier);
 }
 
 void __fastcall dispatch_action(
     void* receiver, void* unused_edx, std::uint32_t action_record) noexcept {
-  dispatch_window_action_473080(receiver, unused_edx, action_record);
+  dispatch_window_action(receiver, unused_edx, action_record);
 }
 
 constexpr ActionDialogEntryDependencies kDefaultDependencies = {
@@ -61,7 +61,7 @@ void reset_action_dialog_entry_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_dialog_modified_entry_available_46b41f(
+std::uint32_t __fastcall action_dialog_modified_entry_available(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
   auto& hooks = dependencies;
   const auto* const selected = static_cast<const std::uint8_t*>(
@@ -71,7 +71,7 @@ std::uint32_t __fastcall action_dialog_modified_entry_available_46b41f(
       ? 1U : 0U;
 }
 
-std::uint32_t __fastcall action_dialog_entry_available_46b742(
+std::uint32_t __fastcall action_dialog_entry_available(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
   auto& hooks = dependencies;
   const auto* const selected = static_cast<const std::uint8_t*>(
@@ -81,7 +81,7 @@ std::uint32_t __fastcall action_dialog_entry_available_46b742(
       ? 1U : 0U;
 }
 
-void __fastcall register_action_dialog_command_46b6b6(
+void __fastcall register_action_dialog_command(
     void* receiver, void* unused_edx, std::uint32_t command) noexcept {
   const auto command_byte = static_cast<std::uint8_t>(command);
   const auto slot_index = static_cast<std::uint8_t>(command_byte - 0x57U);

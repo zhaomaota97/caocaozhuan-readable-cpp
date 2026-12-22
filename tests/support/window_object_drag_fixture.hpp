@@ -152,7 +152,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::window_object_control_dependencies() = {
       &select_surface, nullptr, nullptr, 0, 0, 0, 0,
       &draw_border, &reset_distance, &get_capture, &release_capture};
-  caocao::native::drag_window_object_460ec2(
+  caocao::native::drag_window_object(
       object, nullptr,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.new_y << 16U | vector.new_x);

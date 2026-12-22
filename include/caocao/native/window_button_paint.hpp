@@ -81,7 +81,7 @@ void reset_window_button_paint_dependencies() noexcept;
 // Native function 0x004719B4. Render every native button style, including
 // push, stateful check/radio, group box, image icon and clipping branches, with
 // the exact button-state, fallback-fill, caption, focus-sound and clip order.
-void __cdecl draw_window_button_4719b4(
+void __cdecl draw_window_button(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode, void* image_holder,
     std::int32_t* point) noexcept;

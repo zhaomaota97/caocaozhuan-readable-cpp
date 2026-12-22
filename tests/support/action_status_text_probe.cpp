@@ -66,9 +66,9 @@ std::string hex(const std::string& value) {
 }
 
 std::string run(const Vector& vector) {
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   if (vector.unit_index != 0xffU) {
-    auto* const record = caocao::native::differential_unit_record_4b2c50(
+    auto* const record = caocao::native::differential_unit_record(
         vector.unit_index);
     record[0x1e] = static_cast<std::uint8_t>(vector.flags);
     record[0x0d] = static_cast<std::uint8_t>(vector.status);
@@ -78,7 +78,7 @@ std::string run(const Vector& vector) {
     }
   }
   text.clear();
-  caocao::native::set_action_status_text_478a0f(
+  caocao::native::set_action_status_text(
       reinterpret_cast<void*>(0x00610000U),
       static_cast<std::uint8_t>(vector.unit_index));
   return "name=" + vector.name + " text=" + hex(text);

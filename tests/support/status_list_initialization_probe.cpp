@@ -330,7 +330,7 @@ void run_case(const Vector& vector) {
   hooks.assign_layout = &assign_layout;
   hooks.get_client_rect = &get_client_rect;
   hooks.send_message = &send_message;
-  hooks.format_resource_name = &format_stage_resource_name_41a995;
+  hooks.format_resource_name = &format_stage_resource_name;
   hooks.open_file = &open_file;
   hooks.read_file = &read_file;
   hooks.close_file = &close_file;

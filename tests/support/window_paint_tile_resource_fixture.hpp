@@ -330,7 +330,7 @@ inline std::string run(Vector vector) {
   dependencies.render_image_list = &record_render;
   dependencies.delete_object = &record_delete;
 
-  const auto result = caocao::native::prepare_tile_resource_40a83b(
+  const auto result = caocao::native::prepare_tile_resource(
       current.resource,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.dc)),
       vector.color, vector.mode);

@@ -51,7 +51,7 @@ void reset_dialog_owner_selection_dependencies() noexcept;
 // current window; attach the window; allocate and initialize a 24-byte child
 // node; copy the cursor window to child +0x10, link the child at cursor +0x0C
 // and make it the new cursor. Always return one.
-int __stdcall enumerate_dialog_owner_window_46e5ff(
+int __stdcall enumerate_dialog_owner_window(
     void* window, void* cursor_parameter) noexcept;
 
 // Native function 0x0046E523. For a nonzero selection value store it at +0x10.
@@ -59,7 +59,7 @@ int __stdcall enumerate_dialog_owner_window_46e5ff(
 // to the final terminal window and attach it. Otherwise attach directly when
 // the tracked-window probe reports one; else enumerate the window thread and
 // attach the final cursor node to the topmost parent of the supplied window.
-void __fastcall select_dialog_owner_46e523(
+void __fastcall select_dialog_owner(
     void* receiver, void* unused_edx, void* selection,
     void* window) noexcept;
 

@@ -339,7 +339,7 @@ inline std::string run(const Vector& vector) {
       &current.object,
       &current.record,
   };
-  caocao::native::render_campaign_transition_third_page_433bc8();
+  caocao::native::render_campaign_transition_third_page();
   caocao::native::reset_campaign_transition_third_page_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +
       " coordinate=" + hex32(current.coordinate) +

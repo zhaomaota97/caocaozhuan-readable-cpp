@@ -36,7 +36,7 @@ struct StatusWorldTransitionDependencies {
   StatusWorldFieldClearEntry clear_field;
   StatusWorldNibbleEntry high_nibble_4268aa;
   StatusWorldCreateEntry create_with_fallback_428eb0;
-  StatusWorldModeSwitchEntry switch_status_mode_42739b;
+  StatusWorldModeSwitchEntry switch_status_mode;
   StatusWorldNoArgEntry render_status_map_4281b3;
   StatusWorldNoArgEntry restore_palette_41e405;
   StatusWorldTextEntry render_action_text_47650f;
@@ -52,6 +52,6 @@ void reset_status_world_transition_dependencies() noexcept;
 // native unit-status records when the scene mode is one, rebuild active type
 // 0x1000 records, switch to battle status, restore the palette and windows, or
 // take the native inactive-mode reset path.
-void __cdecl finish_status_world_transition_42a054() noexcept;
+void __cdecl finish_status_world_transition() noexcept;
 
 }  // namespace caocao::native

@@ -58,7 +58,7 @@ std::uint8_t __fastcall locate_action_record_slot(
 // it with the receiver's current value. A current value of -1 is initialized
 // through 0x0041C3C0 first. Every submitted path restores current to -1 and
 // returns the located index byte.
-std::uint8_t __fastcall insert_action_dialog_record_46ba91(
+std::uint8_t __fastcall insert_action_dialog_record(
     void* receiver, void* unused_edx, const std::uint8_t* source) noexcept;
 
 }  // namespace caocao::native

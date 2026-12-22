@@ -42,7 +42,7 @@ struct ActionRecordValidationDependencies {
   ActionRecordValidationMeasureEntry measure_40e070;
   ActionRecordValidationFieldEntry current_40e1d0;
   ActionRecordValidationBandEntry band_40c6ea;
-  ActionRecordValidationFieldEntry controller_20_472f30;
+  ActionRecordValidationFieldEntry controller_20;
   ActionRecordValidationLookupEntry lookup_4065f0;
   ActionRecordValidationFieldEntry count_40d6e0;
   ActionRecordValidationFieldEntry secondary_identity_45f670;
@@ -71,7 +71,7 @@ void reset_action_record_validation_dependencies() noexcept;
 // for confirmation, subtracts the selected cost after acceptance, updates total
 // control 0x475, selects every row crossing from affordable to unaffordable,
 // redraws the submitted row, and releases the action-panel capture depth.
-std::uint32_t __fastcall validate_action_record_4684cc(
+std::uint32_t __fastcall validate_action_record(
     void* receiver, void* unused_edx, const std::uint8_t* record) noexcept;
 
 }  // namespace caocao::native

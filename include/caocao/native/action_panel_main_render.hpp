@@ -99,7 +99,7 @@ struct ActionPanelMainRenderDependencies {
   ActionPanelMainCameraEntry camera;
   ActionPanelMainClampEntry clamp_selection;
   ActionPanelMainRetainEntry retain_frame_41e5db;
-  ActionPanelMainMapRegionEntry configure_map_region_453c17;
+  ActionPanelMainMapRegionEntry configure_map_region;
   ActionPanelMainSurfaceEntry configure_surface_47d1f1;
   ActionPanelMainCameraFieldEntry camera_x_451a4f;
   ActionPanelMainCameraFieldEntry camera_y_451a60;
@@ -113,12 +113,12 @@ struct ActionPanelMainRenderDependencies {
   ActionPanelMainTextEntry class_text_48bea8;
   ActionPanelMainDrawTextEntry draw_formatted_text_40faa0;
   ActionPanelMainByteEntry record_byte_2c;
-  ActionPanelMainGaugeEntry render_dual_gauge_450ed5;
-  ActionPanelMainSingleGaugeEntry render_single_gauge_45119f;
+  ActionPanelMainGaugeEntry render_dual_gauge;
+  ActionPanelMainSingleGaugeEntry render_single_gauge;
   ActionPanelMainLookupEntry lookup_container_47fa40;
   ActionPanelMainBitmapEntry draw_bitmap_451913;
   ActionPanelMainCombatScoreEntry combat_score_43bc4b;
-  ActionPanelMainRelationEntry relation_probability_43b50d;
+  ActionPanelMainRelationEntry relation_probability;
   ActionPanelMainPredicateEntry predicate_449bac;
   ActionPanelMainPredicateEntry predicate_449c36;
   ActionPanelMainPredicateEntry predicate_449c55;
@@ -130,15 +130,15 @@ struct ActionPanelMainRenderDependencies {
   ActionPanelMainByteEntry item_condition_409540;
   ActionPanelMainDisplayDeltaEntry display_delta_43c42e;
   ActionPanelMainByteEntry item_value_41dd70;
-  ActionPanelMainAvailabilityEntry upgrade_availability_41c4e9;
+  ActionPanelMainAvailabilityEntry upgrade_availability;
   ActionPanelMainCoordinateEntry action_code_435991;
-  ActionPanelMainReceiverPredicateEntry receiver_state_is_zero_43ff54;
+  ActionPanelMainReceiverPredicateEntry receiver_state_is_zero;
   ActionPanelMainByteEntry record_byte_2d;
-  ActionPanelMainReceiverPredicateEntry receiver_byte_04_below_23_406710;
+  ActionPanelMainReceiverPredicateEntry receiver_byte_04_below_23;
   ActionPanelMainTextEntry terrain_text_48bdb0;
   ActionPanelMainUnitValueEntry unit_chance_43f84d;
-  ActionPanelMainSecondaryTextEntry secondary_text_440e89;
-  ActionPanelMainStoreEntry store_camera_state_453e81;
+  ActionPanelMainSecondaryTextEntry secondary_text;
+  ActionPanelMainStoreEntry store_camera_state;
   ActionPanelMainReleaseEntry release_frame_41e5f6;
 };
 

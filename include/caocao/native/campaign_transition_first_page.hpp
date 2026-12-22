@@ -46,6 +46,6 @@ void reset_campaign_transition_first_page_dependencies() noexcept;
 // Native function 0x0043353C. Show the basic interface explanation, advance
 // the marked map cell six rows with four-tick waits, display the three status
 // windows, reset the fixed action record, refresh the map and clear the marker.
-void __cdecl render_campaign_transition_first_page_43353c() noexcept;
+void __cdecl render_campaign_transition_first_page() noexcept;
 
 }  // namespace caocao::native

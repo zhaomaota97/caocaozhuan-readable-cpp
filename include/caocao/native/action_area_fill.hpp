@@ -47,7 +47,7 @@ void reset_action_area_fill_dependencies() noexcept;
 // Native function 0x00438178. Recursively add a byte weight to empty block-map
 // cells, stopping at existing weights, unsuitable units, classes 0x0F/0x10 and
 // the native amount thresholds.
-void __cdecl action_fill_block_area_438178(
+void __cdecl action_fill_block_area(
     const std::uint8_t* coordinates, std::int32_t amount,
     std::uint8_t unit) noexcept;
 

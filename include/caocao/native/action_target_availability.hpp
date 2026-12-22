@@ -29,7 +29,7 @@ void reset_action_target_availability_dependencies() noexcept;
 // coordinate offset. A non-0xFF map byte requires class-record byte one; a map
 // byte of 0xFF bypasses that check. Then read the action code at the coordinate
 // and return one exactly when its movement cost low byte is not 0xFF.
-std::uint32_t __fastcall target_action_is_available_4401a8(
+std::uint32_t __fastcall target_action_is_available(
     const void* object, void* unused_edx,
     const std::uint8_t* coordinates) noexcept;
 

@@ -144,7 +144,7 @@ inline std::string run(const Vector& vector) {
   dependencies.open_file = &open_file;
   dependencies.create_thread = &create_thread;
   dependencies.set_thread_priority = &set_thread_priority;
-  const auto result = caocao::native::start_scene_file_thread_402f7f(
+  const auto result = caocao::native::start_scene_file_thread(
       object.data(), nullptr, path, vector.first, vector.second);
   caocao::native::reset_scene_thread_start_dependencies();
 

@@ -18,11 +18,11 @@ DdeClientTransactionEntry dde_client_transaction_entry() noexcept;
 void set_rtl_unwind_entry(RtlUnwindEntry entry) noexcept;
 RtlUnwindEntry rtl_unwind_entry() noexcept;
 
-std::uintptr_t dde_client_transaction_47c74e(
+std::uintptr_t dde_client_transaction(
     void* data, std::uint32_t data_size, void* conversation,
     void* item, std::uint32_t format, std::uint32_t transaction_type,
     std::uint32_t timeout, std::uint32_t* result) noexcept;
-void rtl_unwind_484ed0(
+void rtl_unwind(
     void* target_frame, void* target_ip, void* exception_record,
     void* return_value) noexcept;
 

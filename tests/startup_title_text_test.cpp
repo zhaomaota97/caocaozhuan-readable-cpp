@@ -9,7 +9,7 @@ int main() {
   using namespace startup_title_text_test_support;
 
   std::array<char, 64> fullwidth{};
-  caocao::native::format_fullwidth_decimal_42f114(
+  caocao::native::format_fullwidth_decimal(
       fullwidth.data(), 42U);
   const char expected_fullwidth[] = {
       static_cast<char>(0xA2), static_cast<char>(0xB3),

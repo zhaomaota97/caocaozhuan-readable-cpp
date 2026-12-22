@@ -88,7 +88,7 @@ inline std::string run(const Vector& input) {
   current.events.clear();
   caocao::native::reset_configuration_dialog_sequence_dependencies();
   caocao::native::configuration_dialog_sequence_dependencies() = dependencies();
-  caocao::native::run_configuration_dialog_46838c(
+  caocao::native::run_configuration_dialog(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(input.instance)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(input.parent)));
   caocao::native::reset_configuration_dialog_sequence_dependencies();

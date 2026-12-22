@@ -138,7 +138,7 @@ inline std::string run(const Vector& vector) {
   text_dialog_confirmation_dependencies() = {
       &gate, &sound, &confirm_zero, &confirm_nonzero, &end_dialog,
   };
-  confirm_text_dialog_41ac86(object.data(), nullptr, vector.value);
+  confirm_text_dialog(object.data(), nullptr, vector.value);
   reset_text_dialog_confirmation_dependencies();
   return ctx.events;
 }

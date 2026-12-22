@@ -18,12 +18,12 @@ std::uint32_t __fastcall default_read_selector(
 }
 
 bool __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 void __fastcall default_dispatch_configuration(
     void* state, void* unused_edx) noexcept {
-  (void)forward_receiver_pair_449eca(state, unused_edx);
+  (void)forward_receiver_pair(state, unused_edx);
 }
 
 constexpr DialogConfigurationValueDependencies kDefaultDependencies = {
@@ -61,7 +61,7 @@ std::uint32_t __cdecl update_dialog_configuration_value(
     return 0U;
   }
 
-  auto* const state = fixed_condition_state_4b3d08();
+  auto* const state = fixed_condition_state();
   const auto byte_value = static_cast<std::uint8_t>(value);
   if (selector_word == 0U) {
     if (static_cast<std::uint8_t>(state[2] + 1U) >= byte_value) return 0U;

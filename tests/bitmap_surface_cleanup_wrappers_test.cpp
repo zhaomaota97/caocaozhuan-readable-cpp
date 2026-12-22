@@ -75,26 +75,26 @@ int main() {
   global_device_context = 0x61000000U;
   surface_object = 0x62000000U;
   events.clear();
-  cleanup_bitmap_surface_40acbc(
+  cleanup_bitmap_surface(
       reinterpret_cast<void*>(0x63000000U), nullptr);
   check(events == "d61000000/o62000000/x63000000/");
 
   global_device_context = 0;
   events.clear();
-  cleanup_bitmap_surface_40acbc(
+  cleanup_bitmap_surface(
       reinterpret_cast<void*>(0x63000000U), nullptr);
   check(events == "o62000000/x63000000/");
 
   global_device_context = 0x61000000U;
   surface_object = 0;
   events.clear();
-  cleanup_bitmap_surface_40acbc(
+  cleanup_bitmap_surface(
       reinterpret_cast<void*>(0x63000000U), nullptr);
   check(events == "d61000000/x63000000/");
 
   global_device_context = 0;
   events.clear();
-  cleanup_bitmap_surface_40acbc(
+  cleanup_bitmap_surface(
       reinterpret_cast<void*>(0x63000000U), nullptr);
   check(events == "x63000000/");
 

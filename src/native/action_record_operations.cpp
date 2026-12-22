@@ -29,12 +29,12 @@ std::uint32_t __fastcall default_record_score(
 
 std::uint32_t __fastcall default_score_limit(
     const void* record, void*) noexcept {
-  return action_score_limit_250_40724a(record, nullptr);
+  return action_score_limit_250(record, nullptr);
 }
 
 std::uint32_t __fastcall default_score_limit_500(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
 std::uint32_t __fastcall default_test_mask(
@@ -45,12 +45,12 @@ std::uint32_t __fastcall default_test_mask(
 
 std::uint32_t __cdecl default_saturating_subtract(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return byte_saturating_subtract_47fad0(first, second);
+  return byte_saturating_subtract(first, second);
 }
 
 constexpr ActionRecordOperationDependencies kDefaultDependencies = {
     &default_record_class_byte,
-    &saturating_byte_sum_47fab5,
+    &saturating_byte_sum,
     &default_record_score,
     &default_score_limit,
     &action_record_score_40727b,
@@ -81,23 +81,23 @@ std::uint8_t __fastcall action_record_score_40727b(
       class_byte, score, 0xFFU));
 }
 
-void __fastcall action_record_apply_score_cap_500_43f6cd(
+void __fastcall action_record_apply_score_cap_500(
     std::uint32_t* object, void*, std::uint32_t limit) noexcept {
   auto& hooks = action_record_operation_dependencies();
-  const auto* const record = differential_action_record_4a1b68(object[0]);
+  const auto* const record = differential_action_record(object[0]);
   const auto score = hooks.score_limit_500(record, nullptr);
   object[4] = score < limit ? score : limit;
 }
 
-void __fastcall action_record_apply_score_cap_43f70e(
+void __fastcall action_record_apply_score_cap(
     std::uint32_t* object, void*, std::uint32_t limit) noexcept {
   auto& hooks = action_record_operation_dependencies();
-  const auto* const record = differential_action_record_4a1b68(object[0]);
+  const auto* const record = differential_action_record(object[0]);
   const auto score = hooks.score_limit(record, nullptr);
   object[5] = score < limit ? score : limit;
 }
 
-std::uint8_t __fastcall action_record_adjusted_score_43f74f(
+std::uint8_t __fastcall action_record_adjusted_score(
     const std::uint32_t* object) noexcept {
   auto& hooks = action_record_operation_dependencies();
   const auto record = reinterpret_cast<const void*>(

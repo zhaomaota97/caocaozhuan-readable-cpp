@@ -23,7 +23,7 @@ std::uint8_t __fastcall default_record_state(
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       container, offset, first_index, count));
 }
 

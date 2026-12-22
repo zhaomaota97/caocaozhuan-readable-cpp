@@ -30,9 +30,9 @@ struct ActionPanelInitializeDependencies {
   ActionPanelInitCopyEntry copy_coordinates_4065a0;
   ActionPanelInitSpecialEntry special_class_407818;
   ActionPanelInitFillEntry fill_47fd13;
-  ActionPanelInitExpandEntry expand_candidates_43652e;
+  ActionPanelInitExpandEntry expand_candidates;
   ActionPanelInitPredicateEntry state_zero_43ff54;
-  ActionPanelInitPredicateEntry class_below_23_406710;
+  ActionPanelInitPredicateEntry class_below_23;
   ActionPanelInitStoreEntry store_44f960;
 };
 
@@ -46,7 +46,7 @@ void reset_action_panel_initialize_dependencies() noexcept;
 // head with the target, expand the target's candidate list, initialize the
 // panel state, and notify the fixed action state when the acting unit's byte
 // +4 is below 0x23.
-void __fastcall initialize_action_panel_4061fc(
+void __fastcall initialize_action_panel(
     void* receiver, void* unused_edx, std::uint8_t acting_unit,
     std::uint8_t target_unit) noexcept;
 

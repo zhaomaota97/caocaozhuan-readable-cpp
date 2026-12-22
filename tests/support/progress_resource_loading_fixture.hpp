@@ -121,7 +121,7 @@ inline std::string run(const Vector& vector) {
   deps.close_handle = &close_handle;
   deps.destroy_handle = &destroy_handle;
   void* output = vector.output_present != 0U ? ctx.output.data() : nullptr;
-  const auto result = load_progress_resource_41b51e(
+  const auto result = load_progress_resource(
       "progress.e5s", vector.index, output);
   reset_progress_resource_loading_dependencies();
   std::ostringstream stream;

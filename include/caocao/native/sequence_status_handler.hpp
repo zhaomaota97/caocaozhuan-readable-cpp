@@ -28,6 +28,6 @@ void reset_sequence_status_dependencies() noexcept;
 // byte to the fixed status record and destroys the fixed CD-audio holder.
 // Every other low word selects that unsigned 16-bit value plus two on the
 // fixed CD-audio holder. Both non-sentinel paths return 1.
-std::uint32_t __cdecl select_sequence_status_41581c(void* object) noexcept;
+std::uint32_t __cdecl select_sequence_status(void* object) noexcept;
 
 }  // namespace caocao::native

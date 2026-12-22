@@ -140,7 +140,7 @@ inline std::string run(const Vector& vector) {
   set_differential_global_value(0x004bd0e8U, vector.metrics_end);
   set_differential_global_value(0x004bd0f0U, vector.metrics_top);
   std::array<std::uint8_t, 0x20> output{};
-  build_double_byte_glyph_47e6b9(vector.character, output.data());
+  build_double_byte_glyph(vector.character, output.data());
   return "name=" + vector.name + " output=" +
          hex_bytes(output.data(), output.size()) + " events=" +
          detail::events;

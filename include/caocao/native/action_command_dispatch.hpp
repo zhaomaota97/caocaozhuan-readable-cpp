@@ -40,7 +40,7 @@ void reset_action_command_dispatch_dependencies() noexcept;
 // selector order, resolve the direct or area target, and dispatch commands
 // 0..8. Parsing is sequential, so every failed selector leaves the captured
 // command cursor immediately after the rejected word.
-std::uint32_t __cdecl dispatch_action_command_4150e7(
+std::uint32_t __cdecl dispatch_action_command(
     void* packed_command) noexcept;
 
 }  // namespace caocao::native

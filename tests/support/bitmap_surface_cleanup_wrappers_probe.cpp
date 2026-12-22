@@ -118,7 +118,7 @@ int main(int argc, char** argv) {
       events.clear();
       switch (vector.operation) {
         case 0x0040ACBCU:
-          cleanup_bitmap_surface_40acbc(
+          cleanup_bitmap_surface(
               reinterpret_cast<void*>(0x63000000U), nullptr);
           break;
         case 0x0047126DU: cleanup_fixed_surface_47126d(); break;

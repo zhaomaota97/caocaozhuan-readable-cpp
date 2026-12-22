@@ -69,9 +69,9 @@ struct ActionUnitFrameAnimationDependencies {
   ActionUnitFrameSubtractEntry saturating_subtract_47fa9e;
   ActionUnitFrameFieldEntry unit_class_45f670;
   ActionUnitFrameFieldEntry action_score_40721b;
-  ActionUnitFrameClassCodeEntry unit_class_code_43e515;
+  ActionUnitFrameClassCodeEntry unit_class_code;
   ActionUnitFrameBitsEntry set_bits_442718;
-  ActionUnitFrameFastcallVoidEntry increment_record_frame_406730;
+  ActionUnitFrameFastcallVoidEntry increment_record_frame;
   ActionUnitFrameDeadlineEntry set_deadline_403340;
   ActionUnitFrameVoidEntry wait_42c4e0;
   ActionUnitFrameVoidEntry retain_frame_41e5db;
@@ -79,16 +79,16 @@ struct ActionUnitFrameAnimationDependencies {
   ActionUnitFrameLookupEntry lookup_container_47fa40;
   ActionUnitFrameCaptureEntry capture_surface_4519e6;
   ActionUnitFrameBitmapEntry draw_map_bitmap_451913;
-  ActionUnitFrameTileEntry draw_tile_4036f9;
-  ActionUnitFrameMapUnitEntry draw_map_unit_43eb1f;
+  ActionUnitFrameTileEntry draw_tile;
+  ActionUnitFrameMapUnitEntry draw_map_unit;
   ActionUnitFrameRenderEntry render_image_45137c;
   ActionUnitFrameSoundEntry play_sound_47467a;
   ActionUnitFrameCopyEntry copy_47fcfd;
   ActionUnitFrameTintEntry tint_4303c0;
   ActionUnitFrameAdjustEntry adjust_43053e;
   ActionUnitFrameSelectionEntry select_unit_435829;
-  ActionUnitFrameLabelEntry draw_label_44faf1;
-  ActionUnitFramePreviewEntry update_preview_404186;
+  ActionUnitFrameLabelEntry draw_label;
+  ActionUnitFramePreviewEntry update_preview;
 };
 
 ActionUnitFrameAnimationDependencies&
@@ -99,7 +99,7 @@ void reset_action_unit_frame_animation_dependencies() noexcept;
 // sequence: capture both 64-pixel sprites, dispatch the nine native frame
 // branches, expand six deferred death frames, render target overlays and
 // labels, then wait one timing unit and pump the message loop for every frame.
-void __fastcall animate_action_unit_frames_4044e9(
+void __fastcall animate_action_unit_frames(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

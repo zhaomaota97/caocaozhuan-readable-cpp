@@ -25,7 +25,7 @@ constexpr std::uint32_t kSceneTableBytes = 0x140U;
 
 std::uint32_t __fastcall default_populate_resources(
     void* object, void* unused_edx) noexcept {
-  return populate_scene_resource_table_4028a6(object, unused_edx);
+  return populate_scene_resource_table(object, unused_edx);
 }
 
 void __stdcall default_exit_thread(std::uint32_t exit_code) noexcept {
@@ -34,22 +34,22 @@ void __stdcall default_exit_thread(std::uint32_t exit_code) noexcept {
 
 void __fastcall default_store_state(
     void* object, std::uint32_t value) noexcept {
-  exchange_u32_4036a0(object, value);
+  exchange_u32(object, value);
 }
 
 constexpr SceneLoadDependencies kDefaultLoadDependencies = {
-    &restore_scene_header_402805,
-    &destroy_scene_object_table_4032f0,
-    &swap_startup_heap_retry_flag_480ff0,
+    &restore_scene_header,
+    &destroy_scene_object_table,
+    &swap_startup_heap_retry_flag,
     &allocate_heap_block_480fe0,
     &default_populate_resources,
 };
 SceneLoadDependencies load_dependencies = kDefaultLoadDependencies;
 
 constexpr SceneWorkerDependencies kDefaultWorkerDependencies = {
-    &begin_scene_load_4026ba,
+    &begin_scene_load,
     &default_store_state,
-    &reset_scene_lifecycle_4025ae,
+    &reset_scene_lifecycle,
     &default_exit_thread,
 };
 SceneWorkerDependencies worker_dependencies = kDefaultWorkerDependencies;
@@ -81,13 +81,13 @@ void reset_scene_load_dependencies() noexcept {
   load_dependencies = kDefaultLoadDependencies;
 }
 
-std::uint32_t __fastcall begin_scene_load_4026ba(
+std::uint32_t __fastcall begin_scene_load(
     void* object, void* unused_edx) noexcept {
   auto& hooks = load_dependencies;
   if (hooks.restore_header(object, unused_edx) == 0U) return 0U;
 
-  const auto row_width = product_fields_4036c0(object);
-  const auto row_origin = increment_and_read_402544(object, row_width);
+  const auto row_width = product_fields(object);
+  const auto row_origin = increment_and_read(object, row_width);
   store_u32(object, kStateOffset, row_origin);
 
   auto* const old_table = load_pointer(object, kTablePointerOffset);
@@ -101,7 +101,7 @@ std::uint32_t __fastcall begin_scene_load_4026ba(
   auto* const table = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(allocation));
   if (table != nullptr) {
-    (void)initialize_scene_object_table_403470(table, nullptr);
+    (void)initialize_scene_object_table(table, nullptr);
   }
   store_u32(object, kTablePointerOffset, allocation);
   (void)hooks.swap_heap_flag(previous_heap_flag);
@@ -123,7 +123,7 @@ void reset_scene_worker_dependencies() noexcept {
   worker_dependencies = kDefaultWorkerDependencies;
 }
 
-std::uint32_t __stdcall scene_worker_entry_402574(void* object) noexcept {
+std::uint32_t __stdcall scene_worker_entry(void* object) noexcept {
   auto& hooks = worker_dependencies;
   if (hooks.begin_load(object, nullptr) == 0U) {
     hooks.reset_scene(object, nullptr, 0U);

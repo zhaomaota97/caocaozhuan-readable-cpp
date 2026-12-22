@@ -68,7 +68,7 @@ std::uint32_t __fastcall default_action_state_45f670(
 
 void __fastcall default_set_image_list_46337d(
     void* object, void*, std::uint32_t image_list) noexcept {
-  set_window_image_list_46337d(object, nullptr, image_list);
+  set_window_image_list(object, nullptr, image_list);
 }
 
 std::uint32_t __cdecl default_read_global_u32(
@@ -116,7 +116,7 @@ std::int32_t __stdcall default_show_window(
 
 std::uint8_t __cdecl default_action_record_is_clear(
     std::uint32_t index) noexcept {
-  return action_record_configuration_is_clear_41a190(index) ? 1U : 0U;
+  return action_record_configuration_is_clear(index) ? 1U : 0U;
 }
 
 std::int32_t __stdcall default_send_message(
@@ -127,9 +127,9 @@ std::int32_t __stdcall default_send_message(
       static_cast<LPARAM>(lparam)));
 }
 
-void __fastcall default_notify_selection_469ecb(
+void __fastcall default_notify_selection(
     void* receiver, void*, std::int32_t code, void* window) noexcept {
-  notify_action_dialog_selection_469ecb(
+  notify_action_dialog_selection(
       receiver, nullptr, code, window);
 }
 
@@ -167,7 +167,7 @@ constexpr ActionDialogFinishDependencies kDefaultDependencies{
     &default_show_window,
     &default_action_record_is_clear,
     &default_send_message,
-    &default_notify_selection_469ecb,
+    &default_notify_selection,
     &default_get_device_context,
     &default_get_device_caps,
     &default_multiply_divide,
@@ -199,7 +199,7 @@ void reset_action_dialog_finish_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall finish_action_dialog_469c60(
+void __fastcall finish_action_dialog(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   const auto dialog = load_value<void*>(receiver, kDialogOffset);
@@ -262,7 +262,7 @@ void __fastcall finish_action_dialog_469c60(
     }
   }
   (void)hooks.send_message(list, kListDeleteAllItems, 0U, 0U);
-  hooks.notify_selection_469ecb(receiver, nullptr, 9, nullptr);
+  hooks.notify_selection(receiver, nullptr, 9, nullptr);
 
   void* const device_context = hooks.get_device_context(list);
   const auto logical_pixels = hooks.get_device_caps(

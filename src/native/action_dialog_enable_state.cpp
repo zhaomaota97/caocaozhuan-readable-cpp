@@ -41,7 +41,7 @@ std::int32_t __stdcall default_show_window(
 
 void __fastcall default_refresh_rectangles(
     void* receiver, void*) noexcept {
-  refresh_action_dialog_control_rectangles_469a5e(receiver, nullptr);
+  refresh_action_dialog_control_rectangles(receiver, nullptr);
 }
 
 std::int32_t __stdcall default_send_message(
@@ -89,7 +89,7 @@ void reset_action_dialog_enable_state_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall set_action_dialog_enabled_4698dd(
+void __fastcall set_action_dialog_enabled(
     void* receiver, void*, std::int32_t enabled) noexcept {
   auto& hooks = dependencies;
   void* const dialog = load_pointer(receiver, kDialogOffset);
@@ -106,7 +106,7 @@ void __fastcall set_action_dialog_enabled_4698dd(
   }
 
   (void)hooks.show_window(hooks.fixed_window(), 5);
-  hooks.refresh_rectangles_469a5e(receiver, nullptr);
+  hooks.refresh_rectangles(receiver, nullptr);
   void* const list = hooks.get_dialog_item(dialog, 0x44A);
   const auto first = hooks.send_message(list, 0x147, 0, 0);
   const auto second = hooks.send_message(list, 0x146, 0, 0);

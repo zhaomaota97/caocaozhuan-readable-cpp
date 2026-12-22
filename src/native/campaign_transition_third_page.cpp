@@ -100,7 +100,7 @@ void __fastcall default_sound(
 
 std::uint8_t __fastcall default_score(
     const void* record, void*) noexcept {
-  return action_record_adjusted_score_43f74f(
+  return action_record_adjusted_score(
       static_cast<const std::uint32_t*>(record));
 }
 
@@ -140,7 +140,7 @@ std::uint8_t __fastcall default_variant(
 void __fastcall default_outline(
     void* map, void*, std::uint32_t packed_coordinate,
     std::uint32_t pattern, std::uint32_t include_center) noexcept {
-  set_map_outline_4539dc(
+  set_map_outline(
       static_cast<MapOutlineState*>(map), nullptr, packed_coordinate,
       pattern, include_center);
 }
@@ -153,12 +153,12 @@ void __fastcall default_set_map_mode(
 void __fastcall default_dispatch_pair(
     void* object, void*, const std::uint8_t* pair,
     std::uint32_t first, std::uint32_t second) noexcept {
-  dispatch_byte_pair_4350c0(object, nullptr, pair, first, second);
+  dispatch_byte_pair(object, nullptr, pair, first, second);
 }
 
 void __fastcall default_initialize_map(
     void* state, void*) noexcept {
-  initialize_map_render_44a88a(state, nullptr);
+  initialize_map_render(state, nullptr);
 }
 
 void __fastcall default_initialize_dialog(
@@ -180,14 +180,14 @@ void __fastcall default_store_dialog_40(
 }
 
 std::uint32_t __cdecl default_finalize_dialog() noexcept {
-  return open_fixed_dialog_45e69a();
+  return open_fixed_dialog();
 }
 
 const CampaignTransitionThirdPageDependencies kDefaultDependencies = {
     &default_initialize_pair,
     &default_restore,
-    &mark_campaign_transition_tile_433726,
-    &clear_campaign_transition_tile_43378d,
+    &mark_campaign_transition_tile,
+    &clear_campaign_transition_tile,
     &default_action_restore,
     &default_select,
     &set_timing_deadline_403340,
@@ -201,7 +201,7 @@ const CampaignTransitionThirdPageDependencies kDefaultDependencies = {
     &default_store,
     &default_variant,
     &default_outline,
-    &refresh_map_state_453e32,
+    &refresh_map_state,
     &refresh_map_region_453b13,
     &default_set_map_mode,
     &default_dispatch_pair,
@@ -210,9 +210,9 @@ const CampaignTransitionThirdPageDependencies kDefaultDependencies = {
     &default_store_dialog_38,
     &default_store_dialog_40,
     &default_finalize_dialog,
-    &campaign_transition_coordinate_4b2c18(),
+    &campaign_transition_coordinate(),
     &campaign_transition_object_4b2c0c(),
-    &campaign_transition_record_4b2c14(),
+    &campaign_transition_record(),
 };
 
 CampaignTransitionThirdPageDependencies dependencies = kDefaultDependencies;
@@ -264,13 +264,13 @@ campaign_transition_third_page_dependencies() noexcept {
 }
 
 void reset_campaign_transition_third_page_dependencies() noexcept {
-  campaign_transition_coordinate_4b2c18() = 0U;
+  campaign_transition_coordinate() = 0U;
   campaign_transition_object_4b2c0c() = 0U;
-  campaign_transition_record_4b2c14() = 0U;
+  campaign_transition_record() = 0U;
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_campaign_transition_third_page_433bc8() noexcept {
+void __cdecl render_campaign_transition_third_page() noexcept {
   auto& hooks = campaign_transition_third_page_dependencies();
   auto* const map = reinterpret_cast<void*>(kMapReceiver4b4250);
   std::uint8_t pair[2]{};
@@ -288,7 +288,7 @@ void __cdecl render_campaign_transition_third_page_433bc8() noexcept {
   restore(kText48d17c);
   hooks.mark_tile_433726(*hooks.coordinate_4b2c18);
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 4U);
+      timing_deadline_object(), nullptr, 4U);
   hooks.wait_42c4e0();
 
   hooks.clear_tile_43378d(*hooks.coordinate_4b2c18);
@@ -328,7 +328,7 @@ void __cdecl render_campaign_transition_third_page_433bc8() noexcept {
     *hooks.coordinate_4b2c18 = coordinate;
     hooks.mark_tile_433726(*hooks.coordinate_4b2c18);
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 4U);
+        timing_deadline_object(), nullptr, 4U);
     hooks.wait_42c4e0();
   }
 

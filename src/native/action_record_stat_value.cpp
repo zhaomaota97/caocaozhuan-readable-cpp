@@ -21,7 +21,7 @@ const void* condition_entry(std::int32_t action) noexcept {
 
 std::uint32_t __fastcall default_band_below_two(
     const void* entry, void*) noexcept {
-  return nested_state_band_is_below_two_40c74c(entry) ? 1U : 0U;
+  return nested_state_band_is_below_two(entry) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall default_value_15(
@@ -37,7 +37,7 @@ std::uint8_t __fastcall default_scaled_value(
 
 std::uint32_t __fastcall default_early_flag(
     const void* entry, void*) noexcept {
-  return nested_early_state_flag_40c76e(entry) ? 1U : 0U;
+  return nested_early_state_flag(entry) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall default_value_16(
@@ -46,12 +46,12 @@ std::uint8_t __fastcall default_value_16(
 }
 
 constexpr ActionRecordStatValueDependencies kDefaultDependencies = {
-    &action_condition_class_40681a,
+    &action_condition_class,
     &default_band_below_two,
     &default_value_15,
     &default_scaled_value,
     &default_early_flag,
-    &action_branch_class_40678e,
+    &action_branch_class,
     &default_value_16,
 };
 

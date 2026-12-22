@@ -23,13 +23,13 @@ constexpr std::size_t kEntryCount = 0x100U;
 std::array<std::uint8_t, kEntrySize * kEntryCount> entries{};
 
 std::uint8_t __fastcall read_band(const void* object) noexcept {
-  return nested_state_band_40c6ea(object);
+  return nested_state_band(object);
 }
 
 std::intptr_t __fastcall open_dialog(
     void* receiver, void* unused_edx, std::uint32_t resource,
     void* parent) noexcept {
-  return open_dynamic_dialog_46d098(receiver, unused_edx, resource, parent);
+  return open_dynamic_dialog(receiver, unused_edx, resource, parent);
 }
 
 constexpr UnitDetailDialogDependencies kDefaultDependencies = {
@@ -60,11 +60,11 @@ void reset_unit_detail_dialog_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t* unit_detail_entry_table_46f034() noexcept {
+std::uint8_t* unit_detail_entry_table() noexcept {
   return entries.data();
 }
 
-void __fastcall initialize_unit_detail_dialog_46f034(
+void __fastcall initialize_unit_detail_dialog(
     void* receiver, void* unused_edx, std::uint32_t class_index,
     std::uint32_t selection_x, std::uint32_t selection_y) noexcept {
   auto& hooks = dependencies;
@@ -84,7 +84,7 @@ void __fastcall initialize_unit_detail_dialog_46f034(
   store_u32(receiver, kModeOffset, 1U);
   (void)hooks.open_dialog(
       receiver, unused_edx, 0x149U,
-      reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      reinterpret_cast<void*>(game_window_handle()));
 }
 
 }  // namespace caocao::native

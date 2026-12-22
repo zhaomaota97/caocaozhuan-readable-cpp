@@ -29,12 +29,12 @@ std::uint32_t __fastcall default_state(
 std::uint32_t __fastcall default_container_at(
     void* object, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 std::uint32_t __fastcall default_probe(void* object) noexcept {
-  return container_initial_probe_40e090(object);
+  return container_initial_probe(object);
 }
 
 void __fastcall default_clear_bits(
@@ -46,7 +46,7 @@ void __fastcall default_clear_bits(
 void __fastcall default_set_bits(
     void* object, void* unused_edx, std::uint32_t bits) noexcept {
   (void)unused_edx;
-  set_byte_bits_442718(object, bits);
+  set_byte_bits(object, bits);
 }
 
 void __cdecl default_copy(
@@ -57,41 +57,41 @@ void __cdecl default_copy(
 std::uint8_t __fastcall default_record_icon(
     const void* object, void* unused_edx, std::uint32_t unit_class) noexcept {
   (void)unused_edx;
-  return record_action_icon_43fc48(
+  return record_action_icon(
       static_cast<const std::uint32_t*>(object), nullptr, unit_class);
 }
 
 void __fastcall default_reset_resource(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  (void)clear_first_u32_and_return_4032b0(resource);
+  (void)clear_first_u32_and_return(resource);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void* unused_edx, const char* path) noexcept {
   (void)unused_edx;
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void* unused_edx, std::int32_t index,
     void* output) noexcept {
   (void)unused_edx;
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, index, static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_close_resource(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       static_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_destroy_resource(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return destroy_action_record_4032d0(
+  return destroy_action_record(
       static_cast<std::uint32_t*>(resource));
 }
 
@@ -99,7 +99,7 @@ const ActionImageRefreshDependencies kDefaultDependencies = {
     &default_state,
     &default_container_at,
     &default_probe,
-    &reverse_dialog_rows_41ee53,
+    &reverse_dialog_rows,
     &default_copy,
     &default_clear_bits,
     &default_set_bits,
@@ -175,7 +175,7 @@ void __fastcall refresh_action_image_43fd34(
   }
 }
 
-void __fastcall prepare_action_movement_image_43fe2c(
+void __fastcall prepare_action_movement_image(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_image_refresh_dependencies();

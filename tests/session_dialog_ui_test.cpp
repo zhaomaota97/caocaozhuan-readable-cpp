@@ -245,18 +245,18 @@ int main() {
   put_u32(object, 0x10c, 3U);
 
   events.clear();
-  set_session_selection_45c085(object.data(), 0x03U);
+  set_session_selection(object.data(), 0x03U);
   EXPECT(object[0x09] == 0x03U);
   EXPECT(events == "g572653568:1;e286326784:1;");
 
   events.clear();
-  set_session_selection_45c085(object.data(), 0xffU);
+  set_session_selection(object.data(), 0xffU);
   EXPECT(object[0x09] == 0xffU);
   EXPECT(events == "g572653568:1;e286326784:0;");
 
   put_u32(object, 0x108, 0U);
   events.clear();
-  attach_session_dialog_window_45c528(
+  attach_session_dialog_window(
       object.data(), reinterpret_cast<void*>(0x33330000U));
   EXPECT(get_u32(object, 0x88) == 0x33330000U);
   EXPECT(events.empty());
@@ -264,42 +264,42 @@ int main() {
   put_u32(object, 0x108, 4U);
   put_u32(object, 0x10c, 9U);
   events.clear();
-  attach_session_dialog_window_45c528(
+  attach_session_dialog_window(
       object.data(), reinterpret_cast<void*>(0x44440000U));
   EXPECT(events.empty());
 
   put_u32(object, 0x10c, 3U);
   events.clear();
-  attach_session_dialog_window_45c528(object.data(), nullptr);
+  attach_session_dialog_window(object.data(), nullptr);
   EXPECT(events == "g1145307136:1;e286326784:1;");
 
   events.clear();
-  send_session_previous_command_45d275(object.data());
-  send_session_next_command_45d299(object.data());
+  send_session_previous_command(object.data());
+  send_session_next_command(object.data());
   EXPECT(events ==
          "s1145307136:273:1:0;s1145307136:273:2:0;");
 
   std::array<std::int32_t, 2> point{{7, 9}};
   events.clear();
-  EXPECT(session_hover_region_45df3c(point.data()) == 0U);
+  EXPECT(session_hover_region(point.data()) == 0U);
   EXPECT(events == "p0:7:9;");
 
   point = {{8, 9}};
   events.clear();
-  EXPECT(session_hover_region_45df3c(point.data()) == 0xffU);
+  EXPECT(session_hover_region(point.data()) == 0xffU);
   EXPECT(events == "p0:8:9;p16:8:9;");
 
   put_u32(object, 0x88, 0x44440000U);
   put_u32(object, 0x108, 4U);
   put_u32(object, 0x10c, 3U);
   events.clear();
-  update_session_status_text_45daa5(object.data());
+  update_session_status_text(object.data());
   EXPECT(events == "w:4:3;m1145307136:1388:12:0:status;");
 
   put_u32(object, 0x104, 0x7fU);
   point = {{7, 9}};
   events.clear();
-  EXPECT(enter_session_hover_45dfa6(object.data(), point.data()) == 0U);
+  EXPECT(enter_session_hover(object.data(), point.data()) == 0U);
   EXPECT(object[0x104] == 0U);
   EXPECT(events.starts_with("p0:7:9;c1432778632;n"))
       ;
@@ -310,19 +310,19 @@ int main() {
 
   point = {{50, 50}};
   events.clear();
-  EXPECT(enter_session_hover_45dfa6(object.data(), point.data()) == 0xffU);
+  EXPECT(enter_session_hover(object.data(), point.data()) == 0xffU);
   EXPECT(events == "p0:50:50;p16:50:50;");
 
   captured_window = reinterpret_cast<void*>(0x11223344U);
   put_u32(object, 0x104, 0xffU);
   point = {{7, 9}};
   events.clear();
-  EXPECT(track_session_hover_45e002(object.data(), point.data()) == 0xffU);
+  EXPECT(track_session_hover(object.data(), point.data()) == 0xffU);
   EXPECT(events == "q;");
 
   put_u32(object, 0x104, 0U);
   events.clear();
-  EXPECT(track_session_hover_45e002(object.data(), point.data()) == 0xffU);
+  EXPECT(track_session_hover(object.data(), point.data()) == 0xffU);
   EXPECT(object[0x104] == 0xffU);
   EXPECT(events.starts_with("q;r"));
 
@@ -334,24 +334,24 @@ int main() {
   put_pointer(object, 0x00, unit_records.data());
   object[0x08] = 3U;
   events.clear();
-  finalize_session_selection_45d7af(object.data());
+  finalize_session_selection(object.data());
   EXPECT(events == "a3021;w1719109785;");
 
   object[0x08] = 0xffU;
   events.clear();
-  finalize_session_selection_45d7af(object.data());
+  finalize_session_selection(object.data());
   EXPECT(events.empty());
 
   put_u32(object, 0x04, 2U);
   put_u32(object, 0x108, 4U);
   put_u32(object, 0x10c, 3U);
   events.clear();
-  render_session_items_45d217(object.data());
+  render_session_items(object.data());
   EXPECT(events == "b;i0;i1;t7;z;t0;w:4:3;m1145307136:1388:12:0:status;");
 
   put_u32(object, 0x108, 2U);
   events.clear();
-  refresh_session_units_45ce20(object.data());
+  refresh_session_units(object.data());
   EXPECT(events == "b;u0;u1;z;w:2:3;m1145307136:1388:12:0:status;");
 
   put_u32(object, 0x6c, 0x20000000U);
@@ -360,12 +360,12 @@ int main() {
   put_u32(object, 0x48, 1U);
   object[0x2a] = 2U;
   events.clear();
-  draw_session_unit_45cca0(object.data(), 1U);
+  draw_session_unit(object.data(), 1U);
   EXPECT(events ==
          "t8;b;h0:31:0;d51:1:48:48:536873216;z;t0;");
 
   events.clear();
-  draw_session_unit_with_overlay_45cd34(object.data(), 2U);
+  draw_session_unit_with_overlay(object.data(), 2U);
   EXPECT(events ==
          "t8;b;h0:31:0;d101:1:48:48:536875520;h4:31:0;"
          "d101:1:48:48:805310976;h0:31:0;z;t0;");

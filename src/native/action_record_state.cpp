@@ -50,7 +50,7 @@ constexpr ActionRecordStateDependencies kDefaultDependencies = {
     &default_marker_value,
     &default_record_state,
     &default_store_state,
-    &action_record_special_class_407818,
+    &action_record_special_class,
 };
 
 ActionRecordStateDependencies dependencies = kDefaultDependencies;
@@ -65,7 +65,7 @@ void reset_action_record_state_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall action_record_special_class_407818(
+std::uint8_t __fastcall action_record_special_class(
     const void* record, void*) noexcept {
   auto& hooks = action_record_state_dependencies();
   const auto action_class = hooks.record_class(record, nullptr);
@@ -81,13 +81,13 @@ std::uint8_t __fastcall action_record_special_class_407818(
       mutable_record, nullptr, kClassMarker);
 }
 
-std::uint8_t __fastcall action_record_special_class_discarded_43f917(
+std::uint8_t __fastcall action_record_special_class_discarded(
     const std::uint32_t* unit_record) noexcept {
   auto& hooks = action_record_state_dependencies();
   return hooks.special_class(selected_action_record(unit_record), nullptr);
 }
 
-std::uint8_t __fastcall action_record_state_or_invalidate_43f935(
+std::uint8_t __fastcall action_record_state_or_invalidate(
     const std::uint32_t* unit_record) noexcept {
   auto& hooks = action_record_state_dependencies();
   auto* const record = selected_action_record(unit_record);
@@ -97,7 +97,7 @@ std::uint8_t __fastcall action_record_state_or_invalidate_43f935(
   return 0xFFU;
 }
 
-void __fastcall action_set_direction_state_43f98e(
+void __fastcall action_set_direction_state(
     void* object, void*, std::uint8_t index,
     std::int32_t enabled) noexcept {
   if (index > 5U) return;

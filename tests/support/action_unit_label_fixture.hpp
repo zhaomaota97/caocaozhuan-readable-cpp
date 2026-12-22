@@ -100,7 +100,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::action_unit_label_dependencies() = {
       &active, &format_label,
   };
-  caocao::native::format_action_unit_label_462174(
+  caocao::native::format_action_unit_label(
       output.data(), vector.unit);
   caocao::native::reset_action_unit_label_dependencies();
 

@@ -57,7 +57,7 @@ void reset_action_dialog_width_query_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall query_action_dialog_width_46c4b9(
+std::int32_t __fastcall query_action_dialog_width(
     void* receiver, void*, std::int32_t mode) noexcept {
   auto& hooks = dependencies;
   const auto window = load_value<void*>(receiver, kWindowOffset);

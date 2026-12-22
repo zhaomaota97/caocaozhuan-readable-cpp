@@ -84,7 +84,7 @@ std::intptr_t __stdcall default_send_message(
 std::uint32_t __fastcall default_open_file(
     void* file, void*, const char* path, std::uint16_t mode) noexcept {
   return reinterpret_cast<NativeFileHandle*>(file)
-      ->open_file_with_retry_418f5c(path, mode);
+      ->open_file_with_retry(path, mode);
 }
 
 std::uint32_t __fastcall default_read_file(
@@ -96,7 +96,7 @@ std::uint32_t __fastcall default_read_file(
 }
 
 std::uint32_t __fastcall default_close_file(void* file, void*) noexcept {
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(file));
+  return close_owned_handle(static_cast<std::uint32_t*>(file));
 }
 
 int __cdecl default_format(
@@ -109,36 +109,36 @@ int __cdecl default_format(
 }
 
 void __fastcall default_initialize_image_list(void* object, void*) noexcept {
-  initialize_action_image_list_46436d(object, nullptr);
+  initialize_action_image_list(object, nullptr);
 }
 
 std::intptr_t __fastcall default_notify_list_updated(
     void* object, void*) noexcept {
-  return notify_window_control_1004_41c3c0(object);
+  return notify_window_control_1004(object);
 }
 
 bool __fastcall default_insert_item(
     void* object, void*, std::uint32_t item,
     std::uintptr_t value) noexcept {
-  return insert_action_request_463d83(
+  return insert_action_request(
       object, nullptr, item,
       reinterpret_cast<const void*>(value));
 }
 
 std::uint32_t __fastcall default_close_scratch_file(
     void* object, void*) noexcept {
-  return release_owned_handle_418f49(static_cast<std::uint32_t*>(object));
+  return release_owned_handle(static_cast<std::uint32_t*>(object));
 }
 
 constexpr StatusListInitializationDependencies kDefaultDependencies = {
-    &assign_action_layout_array_463cfb,
+    &assign_action_layout_array,
     &default_get_client_rect,
     &default_send_message,
-    &format_stage_resource_name_41a995,
+    &format_stage_resource_name,
     &default_open_file,
     &default_read_file,
     &default_close_file,
-    &load_resource_records_fa_40bfa4,
+    &load_resource_records_fa,
     &default_format,
     &default_initialize_image_list,
     &default_notify_list_updated,

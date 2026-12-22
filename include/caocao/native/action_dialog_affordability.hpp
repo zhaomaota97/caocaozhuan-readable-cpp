@@ -80,7 +80,7 @@ void reset_action_dialog_affordability_dependencies() noexcept;
 // action state: derive and append its affordability text, update the selected
 // counts, remove the matching list item, register the mapped action command,
 // clear the source triple and notify the list through message 0x405.
-void __fastcall apply_action_dialog_affordability_46b043(
+void __fastcall apply_action_dialog_affordability(
     void* receiver, void* unused_edx, const std::uint8_t* selected) noexcept;
 
 }  // namespace caocao::native

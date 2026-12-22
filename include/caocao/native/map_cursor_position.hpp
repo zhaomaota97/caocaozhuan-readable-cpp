@@ -27,11 +27,11 @@ struct MapCursorPositionDependencies {
   MapCursorPositionExitEntry register_exit_481100;
   MapCursorPositionClientRectangleEntry get_client_rectangle;
   MapCursorPositionActiveWindowEntry get_active_window;
-  MapCursorPositionEqualEntry equal_coordinates_43b420;
-  MapCursorPositionPrepareEntry prepare_origin_45461c;
+  MapCursorPositionEqualEntry equal_coordinates;
+  MapCursorPositionPrepareEntry prepare_origin;
   MapCursorPositionCopyEntry copy_coordinates_4065a0;
   MapCursorPositionFrameEntry retain_frame_41e5db;
-  MapCursorPositionResolveEntry resolve_cursor_4544d3;
+  MapCursorPositionResolveEntry resolve_cursor;
   MapCursorPositionFrameEntry release_frame_41e5f6;
 };
 
@@ -43,12 +43,12 @@ void reset_map_cursor_position_dependencies() noexcept;
 // window, apply the +0x54 forced-invalid-x rule, and only when the two-byte
 // cursor pair changes run the native invalidation, camera preparation, copy,
 // resolve and render-frame sequence.
-const std::uint8_t* __fastcall update_map_cursor_position_454003(
+const std::uint8_t* __fastcall update_map_cursor_position(
     void* object) noexcept;
 
 // Native static state shared by every call to 0x00454003.
 const std::uint8_t* map_cursor_position_454003() noexcept;
-void reset_map_cursor_position_state_454003(
+void reset_map_cursor_position_state(
     std::uint8_t initialization_flags, std::uint8_t x,
     std::uint8_t y) noexcept;
 

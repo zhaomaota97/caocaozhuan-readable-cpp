@@ -202,12 +202,12 @@ inline std::string run(const Vector& vector) {
   current.receiver = receiver.data();
 
   using namespace caocao::native;
-  set_game_window_handle_4b6a68(vector.anchor);
+  set_game_window_handle(vector.anchor);
   reset_dual_panel_dependencies();
   dual_panel_dependencies() = test_dependencies();
-  initialize_dual_panel_dialog_46ec96(receiver.data(), nullptr);
+  initialize_dual_panel_dialog(receiver.data(), nullptr);
   reset_dual_panel_dependencies();
-  set_game_window_handle_4b6a68(0);
+  set_game_window_handle(0);
 
   current.receiver = nullptr;
   current.vector = nullptr;

@@ -158,13 +158,13 @@ inline std::string run(const Vector& vector) {
       &record_end_dialog;
 
   if (vector.operation == 0x467721U) {
-    caocao::native::draw_action_dialog_image_467721(
+    caocao::native::draw_action_dialog_image(
         object.data(), nullptr, vector.action_index);
   } else if (vector.operation == 0x467ef5U) {
-    caocao::native::close_action_dialog_by_identity_467ef5(
+    caocao::native::close_action_dialog_by_identity(
         object.data(), nullptr, vector.action_index);
   } else if (vector.operation == 0x466340U) {
-    caocao::native::close_available_action_dialog_466340(
+    caocao::native::close_available_action_dialog(
         object.data(), nullptr, vector.action_index);
   } else {
     throw std::runtime_error("unknown dialog command operation");

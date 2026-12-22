@@ -39,7 +39,7 @@ std::uint32_t __fastcall load_event_scene_4217ff(
 // Native function 0x004218A9. Pass the third argument's effective byte to the
 // event-scene loader and, only when its complete EAX result is nonzero, present
 // the scene with the first two arguments as signed centre coordinates.
-void __fastcall conditional_event_scene_4218a9(
+void __fastcall conditional_event_scene(
     void* receiver, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y, std::uint32_t mode) noexcept;
 

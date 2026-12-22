@@ -81,9 +81,9 @@ struct TitleStringDialogDependencies {
   TitleDialogSixFieldsEntry initialize_six_fields_42f810;
   TitleDialogThumbEntry refresh_thumb_473a5b;
   TitleDialogObjectEntry redraw_frame_4736ec;
-  TitleDialogRowsDrawEntry draw_rows_4740e5;
-  TitleDialogRowsProcessEntry process_rows_4741df;
-  TitleDialogRowsStateEntry has_row_state_474237;
+  TitleDialogRowsDrawEntry draw_rows;
+  TitleDialogRowsProcessEntry process_rows;
+  TitleDialogRowsStateEntry has_row_state;
   TitleDialogNoArgEntry wait_for_interaction_end_42c600;
   TitleDialogObjectEntry pop_window_473623;
   TitleDialogObjectEntry destroy_scrollbar_42b510;
@@ -105,7 +105,7 @@ struct TitleStringDialogDependencies {
   TitleDialogInteractionEntry interaction_code_425c0d;
   TitleDialogFieldEntry cursor_x_425c26;
   TitleDialogFieldEntry cursor_y_425c37;
-  TitleDialogScrollbarEntry update_scrollbar_47371d;
+  TitleDialogScrollbarEntry update_scrollbar;
   TitleDialogNoArgEntry pump_message_47eac4;
 };
 
@@ -115,7 +115,7 @@ void reset_title_string_dialog_dependencies() noexcept;
 // Native function 0x0042E4B9. Lay out and run the fixed twelve-row title
 // selection dialog, including its optional scrollbar and hover feedback.
 // The return byte is the selected absolute row on success and 0xFF on cancel.
-std::uint8_t __cdecl run_title_string_dialog_42e4b9(
+std::uint8_t __cdecl run_title_string_dialog(
     std::uint32_t x, std::uint32_t y, const char* const* strings,
     std::uint32_t initial_max_rows, std::uint32_t flags,
     const std::uint8_t* fixed_data, std::uint32_t minimum_width,

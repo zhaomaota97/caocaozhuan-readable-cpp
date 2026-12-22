@@ -42,18 +42,18 @@ void reset_scene_tracked_free_entry() noexcept {
   free_entry = &free_heap_block_481020;
 }
 
-std::uint32_t __fastcall clear_scene_arrays_4011f2(
+std::uint32_t __fastcall clear_scene_arrays(
     void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
   const auto previous = load_u32(object, 0x294);
-  (void)native_memset_480b30(bytes + 0x0b4, 0, 0x0a0U);
-  (void)native_memset_480b30(bytes + 0x154, 0, 0x0a0U);
-  (void)native_memset_480b30(bytes + 0x1f4, 0, 0x0a0U);
+  (void)native_memset(bytes + 0x0b4, 0, 0x0a0U);
+  (void)native_memset(bytes + 0x154, 0, 0x0a0U);
+  (void)native_memset(bytes + 0x1f4, 0, 0x0a0U);
   store_u32(object, 0x294, 0);
   return previous;
 }
 
-std::uint32_t __fastcall remove_tracked_scene_pointer_401425(
+std::uint32_t __fastcall remove_tracked_scene_pointer(
     void* object, void*, std::uint32_t pointer) noexcept {
   if (pointer == 0U) return 0;
   const auto count = load_u8(object, 0x319);
@@ -74,18 +74,18 @@ std::uint32_t __fastcall remove_tracked_scene_pointer_401425(
 
 void __fastcall destroy_scene_members_4016ab(void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
-  (void)clear_scene_arrays_4011f2(object, nullptr);
+  (void)clear_scene_arrays(object, nullptr);
   store_u32(object, 0x298, 0);
   store_u32(object, 0x29c, 0);
   store_u32(object, 0x2a0, 0);
   store_u8(object, 0x2a4, 0);
-  (void)native_memset_480b30(bytes + 0x31c, 0, 0x3a0U);
-  (void)native_memset_480b30(bytes + 0x6bc, 0, 0x3a0U);
-  (void)native_memset_480b30(bytes + 0xa5c, 0, 0x1d0U);
-  (void)native_memset_480b30(bytes + 0xc2c, 0, 0x1d0U);
+  (void)native_memset(bytes + 0x31c, 0, 0x3a0U);
+  (void)native_memset(bytes + 0x6bc, 0, 0x3a0U);
+  (void)native_memset(bytes + 0xa5c, 0, 0x1d0U);
+  (void)native_memset(bytes + 0xc2c, 0, 0x1d0U);
   store_u32(object, 0xfd0, 0);
   for (std::uint8_t index = 0; index < load_u8(object, 0x319); ++index) {
-    (void)remove_tracked_scene_pointer_401425(
+    (void)remove_tracked_scene_pointer(
         object, nullptr,
         load_u32(object, 0x0dfcU + static_cast<std::size_t>(index) * 4U));
   }

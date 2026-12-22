@@ -115,7 +115,7 @@ inline std::uint8_t* copy_text(
     const void*, std::uint8_t* output,
     const std::uint8_t* source) noexcept {
   auto& state = context();
-  caocao::native::copy_text_until_line_marker_4179a5(
+  caocao::native::copy_text_until_line_marker(
       nullptr, output, source);
   state.trace += "copy=" + text_hex(output) + ';';
   return output;
@@ -123,7 +123,7 @@ inline std::uint8_t* copy_text(
 
 inline std::uint8_t __cdecl subtract_byte(
     std::uint32_t first, std::uint32_t second) noexcept {
-  const auto result = caocao::native::byte_saturating_subtract_47fad0(
+  const auto result = caocao::native::byte_saturating_subtract(
       first, second);
   context().trace += "subtract=" + hex32(first & 0xFFU) + ':' +
       hex32(second & 0xFFU) + ':' + hex32(result) + ';';

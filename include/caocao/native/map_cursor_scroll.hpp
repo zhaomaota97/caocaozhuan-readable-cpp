@@ -22,7 +22,7 @@ struct MapCursorScrollDependencies {
   MapCursorQueryEntry interaction_code_42c56b;
   MapCursorTimingEntry timing_ready_42f7f0;
   MapCursorRefreshEntry refresh_cursor_453ea8;
-  MapCursorIncrementEntry increment_record_05_406730;
+  MapCursorIncrementEntry increment_record_05;
   MapCursorRefreshEntry refresh_map_453b13;
 };
 
@@ -34,7 +34,7 @@ void reset_map_cursor_scroll_dependencies() noexcept;
 // cursors ten/eleven, refreshes the cursor and map, advances the fixed record
 // byte modulo eight, and starts another delay. Finish by clearing map activity
 // and selecting cursor zero.
-void __fastcall scroll_map_cursor_455cb2(
+void __fastcall scroll_map_cursor(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

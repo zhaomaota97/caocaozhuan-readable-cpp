@@ -121,13 +121,13 @@ inline std::string run(const Vector& vector) {
   const auto map_head = vector.node_count == 0U
                             ? 0U
                             : pointer_value(nodes[0].data());
-  caocao::native::set_native_window_tracker_map_4b68cc(
+  caocao::native::set_native_window_tracker_map(
       pointer_value(&map_head));
 
   std::uint32_t result = 0;
   std::uint32_t value = 0xA5A5A5A5U;
   if (vector.operation == 0x00462904U) {
-    result = caocao::native::resolve_tracked_dialog_462904(
+    result = caocao::native::resolve_tracked_dialog(
         static_cast<std::int32_t>(vector.key));
     value = result;
   } else if (vector.operation == 0x0046E7E6U) {
@@ -136,7 +136,7 @@ inline std::string run(const Vector& vector) {
     result = owner == nullptr ? 0U : 1U;
     value = result;
   } else if (vector.operation == 0x0047774EU) {
-    result = caocao::native::is_not_dialog_owner_47774e(
+    result = caocao::native::is_not_dialog_owner(
         reinterpret_cast<void*>(
             static_cast<std::uintptr_t>(vector.window)));
     value = result;

@@ -183,7 +183,7 @@ inline std::string run(const Vector& vector) {
       &refresh_panel,
   };
 
-  initialize_settings_window_478f7b(
+  initialize_settings_window(
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(vector.action_record)),
       nullptr,

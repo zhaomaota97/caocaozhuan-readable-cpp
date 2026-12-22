@@ -14,16 +14,16 @@ std::array<std::uint32_t, 0x100> candidate_indices{};
 }  // namespace
 
 std::array<std::uint32_t, 0x100>&
-sequence_candidate_indices_48b350() noexcept {
+sequence_candidate_indices() noexcept {
   return candidate_indices;
 }
 
 std::uint8_t*
-sequence_action_records_4a1b68() noexcept {
-  return differential_action_record_4a1b68(0U);
+sequence_action_records() noexcept {
+  return differential_action_record(0U);
 }
 
-std::uint32_t __fastcall calculate_trimmed_participant_stat_41885a(
+std::uint32_t __fastcall calculate_trimmed_participant_stat(
     void* unused_receiver, void* unused_edx) noexcept {
   (void)unused_receiver;
   (void)unused_edx;
@@ -38,7 +38,7 @@ std::uint32_t __fastcall calculate_trimmed_participant_stat_41885a(
   for (std::uint8_t index = 0; index < count; ++index) {
     const auto record_index = candidate_indices[index];
     statistics[index] =
-        sequence_action_records_4a1b68()[
+        sequence_action_records()[
             record_index * 0x48U + 0x2CU];
   }
 

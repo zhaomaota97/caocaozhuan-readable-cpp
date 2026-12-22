@@ -184,7 +184,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_action_neighbor_decision_dependencies();
   action_neighbor_decision_dependencies() = dependencies();
-  const auto result = target_neighbor_decision_440252(object.data(), nullptr);
+  const auto result = target_neighbor_decision(object.data(), nullptr);
   reset_action_neighbor_decision_dependencies();
 
   current.object = nullptr;

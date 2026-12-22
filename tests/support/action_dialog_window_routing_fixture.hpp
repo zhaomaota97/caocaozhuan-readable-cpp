@@ -178,7 +178,7 @@ inline Output run(const Vector& vector) {
 
   using namespace caocao::native;
   action_dialog_window_routing_dependencies() = dependencies();
-  const auto result = route_action_dialog_window_message_46b7ce(
+  const auto result = route_action_dialog_window_message(
       receiver.data(), nullptr, reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(0x51000000U)),
       vector.message, static_cast<std::uintptr_t>(vector.wparam),

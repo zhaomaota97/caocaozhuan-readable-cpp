@@ -69,7 +69,7 @@ void reset_action_status_text_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl set_action_status_text_478a0f(
+void __cdecl set_action_status_text(
     void* window, std::uint8_t unit_index) noexcept {
   auto& hooks = action_status_text_dependencies();
   if (unit_index == 0xffU) {
@@ -77,7 +77,7 @@ void __cdecl set_action_status_text_478a0f(
     return;
   }
 
-  auto* const record = differential_unit_record_4b2c50(unit_index);
+  auto* const record = differential_unit_record(unit_index);
   std::array<char, 0x100> output{};
   char* const text = output.data();
 

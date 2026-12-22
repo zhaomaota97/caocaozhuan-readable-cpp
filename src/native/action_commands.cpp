@@ -20,19 +20,19 @@ void __cdecl default_prepare(std::uint8_t, std::uint8_t,
 void __fastcall default_refresh(const void*, void*) noexcept {}
 
 void __cdecl default_post_update(std::uint32_t action_index) noexcept {
-  toggle_action_selection_479a01(action_index);
+  toggle_action_selection(action_index);
 }
 
 std::uint8_t __cdecl default_area_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 void __fastcall default_area_apply(
     void* receiver, void*, std::uint32_t unit_identity,
     std::uint8_t command, std::uint8_t value,
     std::int32_t prepare_visual) noexcept {
-  apply_action_command_45aa5c(
+  apply_action_command(
       receiver, nullptr, unit_identity, command, value, prepare_visual);
 }
 
@@ -79,16 +79,16 @@ void reset_action_command_area_dependencies() noexcept {
   area_dependencies = kDefaultAreaDependencies;
 }
 
-void __fastcall apply_action_command_45aa5c(
+void __fastcall apply_action_command(
     void*, void*, std::uint32_t unit_identity, std::uint8_t command,
     std::uint8_t value, std::int32_t prepare_visual) noexcept {
   if (unit_identity > 0x200U) return;
 
-  const auto index_word = unit_index_by_field_43e4d6(unit_identity);
+  const auto index_word = unit_index_by_field(unit_identity);
   const auto unit_index = static_cast<std::uint8_t>(index_word);
   if (unit_index == 0xffU) return;
 
-  auto* const record = differential_unit_record_4b2c50(unit_index);
+  auto* const record = differential_unit_record(unit_index);
   if (configuration_byte_0c(record) != 2U) return;
 
   auto& hooks = action_command_dependencies();
@@ -113,14 +113,14 @@ void __fastcall apply_action_command_45aa5c(
     case 7: {
       const auto current = field_u32_472c90(record);
       const auto limit = limited_axis_score(current, value);
-      action_record_apply_score_cap_500_43f6cd(
+      action_record_apply_score_cap_500(
           reinterpret_cast<std::uint32_t*>(record), nullptr, limit);
       break;
     }
     case 8: {
       const auto current = field_u32_472840(record);
       const auto limit = limited_axis_score(current, value);
-      action_record_apply_score_cap_43f70e(
+      action_record_apply_score_cap(
           reinterpret_cast<std::uint32_t*>(record), nullptr, limit);
       break;
     }
@@ -131,7 +131,7 @@ void __fastcall apply_action_command_45aa5c(
   hooks.post_update(field_u32_45f670(record));
 }
 
-void __fastcall scan_action_command_area_45ade5(
+void __fastcall scan_action_command_area(
     void* receiver, void*, std::uint8_t x_begin, std::uint8_t y_begin,
     std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
     std::uint8_t command, std::uint8_t value) noexcept {
@@ -146,9 +146,9 @@ void __fastcall scan_action_command_area_45ade5(
       const std::uint8_t coordinates[2] = {x, y};
       const auto unit_index = hooks.occupant(coordinates);
       if (unit_index != 0xffU) {
-        auto* const record = differential_unit_record_4b2c50(unit_index);
+        auto* const record = differential_unit_record(unit_index);
         if (record != nullptr && configuration_byte_0c(record) == 2U) {
-          const auto action_state = byte_if_at_most_three_43fc1a(record);
+          const auto action_state = byte_if_at_most_three(record);
           bool matched = false;
           if (action_group <= 3U) {
             matched = action_group == action_state;

@@ -54,7 +54,7 @@ void reset_tile_text_helper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl configure_and_draw_tile_40f501(
+std::uint32_t __cdecl configure_and_draw_tile(
     std::uint32_t x, std::uint32_t y, std::uint32_t width_blocks,
     std::uint32_t height_blocks, std::uint32_t mode,
     std::uint32_t bitmap) noexcept {
@@ -65,11 +65,11 @@ std::uint32_t __cdecl configure_and_draw_tile_40f501(
       x << 3U, y, width_blocks << 3U, height_blocks, bitmap);
 }
 
-std::uint32_t __cdecl append_text_bytes_40f9cf(
+std::uint32_t __cdecl append_text_bytes(
     void* object, const std::uint8_t* text) noexcept {
   std::uint32_t result = 0;
   while (*text != 0U) {
-    result = tile_text_helper_dependencies().walk_byte_40edc0(
+    result = tile_text_helper_dependencies().walk_byte(
         object, nullptr, *text, 0U);
     ++text;
     if (result != 0U) break;
@@ -77,7 +77,7 @@ std::uint32_t __cdecl append_text_bytes_40f9cf(
   return result;
 }
 
-std::uint32_t __cdecl process_text_bytes_40fa1a(
+std::uint32_t __cdecl process_text_bytes(
     void* object, const std::uint8_t* text) noexcept {
   auto& current = tile_text_helper_dependencies();
   (void)current.begin_41e5db();
@@ -85,7 +85,7 @@ std::uint32_t __cdecl process_text_bytes_40fa1a(
   return current.end_41e5f6();
 }
 
-void __cdecl center_and_process_text_40fa39(
+void __cdecl center_and_process_text(
     void* object, std::uint32_t width, const std::uint8_t* text) noexcept {
   const auto length = string_length_47fc5a(
       reinterpret_cast<const char*>(text));

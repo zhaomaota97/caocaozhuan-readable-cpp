@@ -310,7 +310,7 @@ inline std::string run(const Vector& vector) {
   install_overlay_dependencies();
   caocao::native::ItemCardRectangle rectangle{
       vector.left, vector.top, vector.right, vector.bottom};
-  caocao::native::render_item_card_overlay_44b046(
+  caocao::native::render_item_card_overlay(
       nullptr, nullptr, &rectangle, vector.width, vector.slots.data());
   caocao::native::reset_item_card_overlay_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +
@@ -327,7 +327,7 @@ inline std::string run_offset(const Vector& vector) {
   caocao::native::item_card_offset_bitmap_dependencies() = {
       defaults.mode_455d83, defaults.width_455e44, defaults.height_455e6b,
       &set_clip, &configure_primary, &draw_bitmap};
-  caocao::native::draw_map_offset_bitmap_451913(
+  caocao::native::draw_map_offset_bitmap(
       vector.icon_x, vector.icon_y, vector.icon_width, vector.icon_height,
       static_cast<const std::uint8_t*>(pointer_from_code(0x71000000U)),
       vector.icon_state);

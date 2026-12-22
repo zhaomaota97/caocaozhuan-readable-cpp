@@ -48,7 +48,7 @@ std::uint32_t __fastcall default_current(
 
 std::uint8_t __fastcall default_band(
     const void* entry, void*) noexcept {
-  return nested_state_band_40c6ea(entry);
+  return nested_state_band(entry);
 }
 
 std::uint32_t __fastcall default_controller_field(
@@ -64,7 +64,7 @@ std::uint8_t __fastcall default_lookup(
 
 std::uint32_t __fastcall default_count(
     const void* state, void*) noexcept {
-  return count_non_ff_entries_40d6e0(state);
+  return count_non_ff_entries(state);
 }
 
 std::uint32_t __fastcall default_secondary_identity(
@@ -75,7 +75,7 @@ std::uint32_t __fastcall default_secondary_identity(
 std::int32_t __fastcall default_item_count(
     void* receiver, void*) noexcept {
   return static_cast<std::int32_t>(
-      notify_window_control_1004_41c3c0(receiver));
+      notify_window_control_1004(receiver));
 }
 
 std::uint32_t __fastcall default_select(
@@ -90,7 +90,7 @@ std::uintptr_t __fastcall default_identity(
 
 std::uint32_t __fastcall default_class_index(
     const void* state, void*) noexcept {
-  return unsigned_byte_half_40d28f(state);
+  return unsigned_byte_half(state);
 }
 
 std::uint32_t __fastcall default_field(
@@ -100,13 +100,13 @@ std::uint32_t __fastcall default_field(
 
 void __fastcall default_subtract(
     void* state, void*, std::uint32_t value) noexcept {
-  subtract_from_clamped_value_40dc23(state, value);
+  subtract_from_clamped_value(state, value);
 }
 
 std::uint32_t __cdecl default_display(
     void* window, std::uint32_t object, const char* text,
     std::int32_t mode) noexcept {
-  return dispatch_text_dialog_46d9a4(
+  return dispatch_text_dialog(
       window, object, reinterpret_cast<const std::uint16_t*>(text), mode);
 }
 
@@ -133,16 +133,16 @@ std::intptr_t __stdcall default_send_message(
 
 std::uint32_t __fastcall default_redraw(
     void* receiver, void*, std::uint32_t value) noexcept {
-  return redraw_action_item_by_value_464060(receiver, nullptr, value) ? 1U
+  return redraw_action_item_by_value(receiver, nullptr, value) ? 1U
                                                                       : 0U;
 }
 
 void __fastcall default_release(void* receiver, void*) noexcept {
-  decrement_and_dispatch_463e95(receiver);
+  decrement_and_dispatch(receiver);
 }
 
 constexpr ActionRecordValidationDependencies kDefaultDependencies = {
-    &update_fixed_rich_edit_bold_465392,
+    &update_fixed_rich_edit_bold,
     &default_measure,
     &default_current,
     &default_band,
@@ -202,7 +202,7 @@ void reset_action_record_validation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall validate_action_record_4684cc(
+std::uint32_t __fastcall validate_action_record(
     void* receiver, void*, const std::uint8_t* record) noexcept {
   if (load_value<std::int32_t>(record, 4U) == 0) return 0U;
 
@@ -216,7 +216,7 @@ std::uint32_t __fastcall validate_action_record_4684cc(
 
   void* const nested = load_value<void*>(receiver, kControllerOffset);
   void* const controller = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.controller_20_472f30(nested, nullptr)));
+      hooks.controller_20(nested, nullptr)));
   const auto lookup = hooks.lookup_4065f0(
       controller, nullptr, static_cast<std::uint32_t>(selection_band));
   void* const dialog = load_value<void*>(receiver, kDialogWindowOffset);

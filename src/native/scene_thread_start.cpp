@@ -48,20 +48,20 @@ void reset_scene_thread_start_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall start_scene_file_thread_402f7f(
+std::uint32_t __fastcall start_scene_file_thread(
     void* object, void*, const std::uint32_t* path,
     std::uint32_t first, std::uint32_t second) noexcept {
-  reset_scene_lifecycle_4025ae(object, nullptr, 1U);
+  reset_scene_lifecycle(object, nullptr, 1U);
   store_u32(object, 0x10U, first);
   store_u32(object, 0x14U, second);
 
   auto* const bytes = static_cast<std::uint8_t*>(object);
-  (void)close_owned_handle_4192c5(
+  (void)close_owned_handle(
       reinterpret_cast<std::uint32_t*>(bytes + 8U));
   auto& hooks = scene_thread_start_dependencies();
   if (hooks.open_file(bytes + 8U, path, 0U) == 0U) return 0U;
 
-  (void)exchange_u32_4036a0(object, 1U);
+  (void)exchange_u32(object, 1U);
   std::uint32_t thread_id = 0;
   const auto thread = hooks.create_thread(
       nullptr, 0U,

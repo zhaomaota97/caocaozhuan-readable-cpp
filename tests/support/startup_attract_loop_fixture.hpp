@@ -112,24 +112,24 @@ const std::uint32_t* next_value(
   return &values[index++];
 }
 
-inline void __fastcall begin_loop_frame_417966(void*, void*) noexcept {
+inline void __fastcall begin_loop_frame(void*, void*) noexcept {
   log_call("begin-loop-frame", {});
 }
 
-inline void __fastcall commit_loop_frame_417980(void*, void*) noexcept {
+inline void __fastcall commit_loop_frame(void*, void*) noexcept {
   log_call("commit-loop-frame", {});
 }
 
-inline void __cdecl render_loop_background_4607ff() noexcept {
+inline void __cdecl render_loop_background() noexcept {
   log_call("render-loop-background", {});
 }
 
-inline void __fastcall layout_loop_overlay_41023c(
+inline void __fastcall layout_loop_overlay(
     void* receiver, void*) noexcept {
   log_call("layout-loop-overlay", {pointer_value(receiver)});
 }
 
-inline std::uint32_t __cdecl run_dialog_flow_41bf67() noexcept {
+inline std::uint32_t __cdecl run_dialog_flow() noexcept {
   auto& current = context();
   const auto* value = next_value(
       current.vector->dialog_results, current.dialog_index);
@@ -138,15 +138,15 @@ inline std::uint32_t __cdecl run_dialog_flow_41bf67() noexcept {
   return result;
 }
 
-inline void __cdecl prepare_scene_41e5c2() noexcept {
+inline void __cdecl prepare_scene() noexcept {
   log_call("prepare-scene", {});
 }
 
-inline void __cdecl finish_scene_41e68f() noexcept {
+inline void __cdecl finish_scene() noexcept {
   log_call("finish-scene", {});
 }
 
-inline std::uint32_t __fastcall query_loop_active_417ed2(
+inline std::uint32_t __fastcall query_loop_active(
     void* receiver, void*) noexcept {
   auto& current = context();
   const auto* value = next_value(
@@ -156,16 +156,16 @@ inline std::uint32_t __fastcall query_loop_active_417ed2(
   return result;
 }
 
-inline void __fastcall close_fixed_menu_474619(
+inline void __fastcall close_fixed_menu(
     void* receiver, void*) noexcept {
   log_call("close-fixed-menu", {pointer_value(receiver)});
 }
 
-inline void __cdecl initialize_start_menu_40bba8() noexcept {
+inline void __cdecl initialize_start_menu() noexcept {
   log_call("initialize-start-menu", {});
 }
 
-inline std::uint32_t __cdecl poll_loop_input_42c223() noexcept {
+inline std::uint32_t __cdecl poll_loop_input() noexcept {
   auto& current = context();
   const auto* value = next_value(
       current.vector->input_results, current.input_index);
@@ -174,11 +174,11 @@ inline std::uint32_t __cdecl poll_loop_input_42c223() noexcept {
   return result;
 }
 
-inline void __fastcall clear_input_473179(void* receiver, void*) noexcept {
+inline void __fastcall clear_input(void* receiver, void*) noexcept {
   log_call("clear-input", {pointer_value(receiver)});
 }
 
-inline std::uint32_t __cdecl prepare_title_42c0a2() noexcept {
+inline std::uint32_t __cdecl prepare_title() noexcept {
   auto& current = context();
   const auto* value = next_value(
       current.vector->title_results, current.title_index);
@@ -187,15 +187,15 @@ inline std::uint32_t __cdecl prepare_title_42c0a2() noexcept {
   return result;
 }
 
-inline void __cdecl set_scene_mode_42c858(std::uint32_t value) noexcept {
+inline void __cdecl set_scene_mode(std::uint32_t value) noexcept {
   log_call("set-scene-mode", {value});
 }
 
-inline void __cdecl reset_audio_4759bc(std::uint32_t value) noexcept {
+inline void __cdecl reset_audio(std::uint32_t value) noexcept {
   log_call("reset-audio", {value});
 }
 
-inline void __cdecl present_title_42bd60() noexcept {
+inline void __cdecl present_title() noexcept {
   log_call("present-title", {});
 }
 
@@ -206,22 +206,22 @@ inline void* __stdcall record_set_active_window(void* window) noexcept {
 
 inline void install_dependencies() {
   caocao::native::attract_loop_dependencies() = {
-      &begin_loop_frame_417966,
-      &commit_loop_frame_417980,
-      &render_loop_background_4607ff,
-      &layout_loop_overlay_41023c,
-      &run_dialog_flow_41bf67,
-      &prepare_scene_41e5c2,
-      &finish_scene_41e68f,
-      &query_loop_active_417ed2,
-      &close_fixed_menu_474619,
-      &initialize_start_menu_40bba8,
-      &poll_loop_input_42c223,
-      &clear_input_473179,
-      &prepare_title_42c0a2,
-      &set_scene_mode_42c858,
-      &reset_audio_4759bc,
-      &present_title_42bd60,
+      &begin_loop_frame,
+      &commit_loop_frame,
+      &render_loop_background,
+      &layout_loop_overlay,
+      &run_dialog_flow,
+      &prepare_scene,
+      &finish_scene,
+      &query_loop_active,
+      &close_fixed_menu,
+      &initialize_start_menu,
+      &poll_loop_input,
+      &clear_input,
+      &prepare_title,
+      &set_scene_mode,
+      &reset_audio,
+      &present_title,
       context().vector->game_window,
   };
 }
@@ -241,7 +241,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::set_set_active_window_entry(&record_set_active_window);
   caocao::native::attract_transition_state_4abf9c() = 0x12345678U;
 
-  caocao::native::run_startup_attract_loop_42bf8a();
+  caocao::native::run_startup_attract_loop();
   current.events += "state=" +
       hex32(caocao::native::attract_transition_state_4abf9c()) + ";";
 

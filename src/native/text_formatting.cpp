@@ -12,11 +12,11 @@ namespace caocao::native {
 namespace {
 
 std::array<std::uint8_t, 0x100> text_buffer_492e30{};
-std::uint32_t text_output_mode_492f30 = 0;
+std::uint32_t text_output_mode = 0;
 
 std::uint32_t process_fixed_character(void* object,
                                       std::uint8_t character) noexcept {
-  return process_text_character_40edc0(
+  return process_text_character(
       *static_cast<TextLayoutCursor*>(object), character, 0);
 }
 
@@ -35,12 +35,12 @@ struct FormatState {
   std::uint32_t result = 0;
 
   void emit(std::uint8_t value) noexcept {
-    if (text_output_mode_492f30 == 1U) {
+    if (text_output_mode == 1U) {
       *output++ = value;
       return;
     }
     result = dependencies.process_character_40edc0(
-        &fixed_text_layout_cursor_492f38(), value);
+        &fixed_text_layout_cursor(), value);
   }
 };
 
@@ -75,9 +75,9 @@ std::uint32_t write_decimal(std::uint8_t** cursor,
                             std::uint32_t value,
                             bool length_modifier) noexcept {
   return length_modifier != 0U
-             ? write_signed_decimal_digits_40e499(
+             ? write_signed_decimal_digits(
                    cursor, static_cast<std::int32_t>(value))
-             : write_unsigned_decimal_digits_40e501(cursor, value);
+             : write_unsigned_decimal_digits(cursor, value);
 }
 
 }  // namespace
@@ -90,12 +90,12 @@ void reset_formatted_text_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::array<std::uint8_t, 0x100>& formatted_text_buffer_492e30() noexcept {
+std::array<std::uint8_t, 0x100>& formatted_text_buffer() noexcept {
   return text_buffer_492e30;
 }
 
-std::uint32_t& formatted_text_output_mode_492f30() noexcept {
-  return text_output_mode_492f30;
+std::uint32_t& formatted_text_output_mode() noexcept {
+  return text_output_mode;
 }
 
 std::uint32_t __cdecl format_text_40e56b(
@@ -129,13 +129,13 @@ std::uint32_t __cdecl format_text_40e56b(
     }
 
     const std::uint8_t padding = *input == '0' ? 0x30U : 0x20U;
-    if (ascii_digit_40fac0(*input) != 0U) {
-      width = parse_digits_advancing_40ea71(&input);
+    if (ascii_digit(*input) != 0U) {
+      width = parse_digits_advancing(&input);
     }
 
     if (*input == '.') {
       ++input;
-      precision = parse_digits_advancing_40ea71(&input);
+      precision = parse_digits_advancing(&input);
       precision_set = true;
     }
 
@@ -145,7 +145,7 @@ std::uint32_t __cdecl format_text_40e56b(
     }
 
     const std::uint8_t original_type = *input++;
-    const std::uint8_t type = uppercase_ascii_40fb00(original_type);
+    const std::uint8_t type = uppercase_ascii(original_type);
     switch (type) {
       case 0U:
         return state.result;

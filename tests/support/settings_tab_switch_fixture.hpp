@@ -86,7 +86,7 @@ inline std::string run(const Vector& vector) {
       &set_selected_tab,
   };
 
-  select_settings_tab_4790da(vector.requested);
+  select_settings_tab(vector.requested);
 
   reset_settings_tab_switch_state();
   reset_settings_tab_switch_dependencies();

@@ -92,7 +92,7 @@ std::uint8_t __fastcall team(const void*, void*) noexcept {
 }
 
 std::uint32_t __cdecl mode() noexcept {
-  return differential_action_summary_mode_48e9a8();
+  return differential_action_summary_mode();
 }
 
 }  // namespace
@@ -113,37 +113,37 @@ int main() {
 
   events.clear();
   presence_control_exists = false;
-  refresh_action_summary_panel_476987(record.data(), nullptr,
+  refresh_action_summary_panel(record.data(), nullptr,
                                       reinterpret_cast<void*>(0x600000U));
   expect(events == "g=1382/");
 
   presence_control_exists = true;
   current_unit = 0xFFU;
   current_score = 42U;
-  set_differential_action_summary_mode_48e9a8(1U);
+  set_differential_action_summary_mode(1U);
   events.clear();
-  refresh_action_summary_panel_476987(record.data(), nullptr,
+  refresh_action_summary_panel(record.data(), nullptr,
                                       reinterpret_cast<void*>(0x600000U));
   expect(events == "g=1382/f=255:4660/s=42:4660/i=1008:42:0/");
 
   current_unit = 3U;
   current_team = 3U;
   events.clear();
-  refresh_action_summary_panel_476987(record.data(), nullptr,
+  refresh_action_summary_panel(record.data(), nullptr,
                                       reinterpret_cast<void*>(0x600000U));
   expect(events ==
          "g=1382/f=3:4660/u=3/t=3:3/s=42:4660/i=1008:42:0/");
 
   current_team = 4U;
   events.clear();
-  refresh_action_summary_panel_476987(record.data(), nullptr,
+  refresh_action_summary_panel(record.data(), nullptr,
                                       reinterpret_cast<void*>(0x600000U));
   expect(events ==
          "g=1382/f=3:4660/u=3/t=3:4/s=42:4660/w=1008:44 ( +2 )/");
 
-  set_differential_action_summary_mode_48e9a8(0U);
+  set_differential_action_summary_mode(0U);
   events.clear();
-  refresh_action_summary_panel_476987(record.data(), nullptr,
+  refresh_action_summary_panel(record.data(), nullptr,
                                       reinterpret_cast<void*>(0x600000U));
   expect(events.find(
              "g=1382/f=3:4660/u=3/t=3:4/s=42:4660/w=1008:44 ( +2 )/") == 0U);
@@ -154,12 +154,12 @@ int main() {
 
   current_score = 255U;
   events.clear();
-  refresh_action_summary_panel_476987(record.data(), nullptr,
+  refresh_action_summary_panel(record.data(), nullptr,
                                       reinterpret_cast<void*>(0x600000U));
   expect(events.find("w=1008:257 ( +2 )/") != std::string::npos);
 
   events.clear();
-  redraw_action_summary_children_476a79(
+  redraw_action_summary_children(
       reinterpret_cast<void*>(0x600000U));
   expect(events ==
          "g=1382/r=1382:0:0:1/g=1383/r=1383:0:0:1/"
@@ -167,7 +167,7 @@ int main() {
          "g=1386/r=1386:0:0:1/");
 
   reset_action_summary_panel_dependencies();
-  set_differential_action_summary_mode_48e9a8(0U);
+  set_differential_action_summary_mode(0U);
   std::cout << "O\n";
   return 0;
 }

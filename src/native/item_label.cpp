@@ -42,12 +42,12 @@ void* native_address(std::uint32_t address) noexcept {
 }
 
 char* __cdecl system_copy_text(char* output, const char* source) noexcept {
-  return string_copy_47fc7d(output, source);
+  return string_copy(output, source);
 }
 
 std::uint32_t __fastcall system_early_state(
     const void* record, void*) noexcept {
-  return nested_early_state_flag_40c76e(record) ? 1U : 0U;
+  return nested_early_state_flag(record) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall system_record_byte(
@@ -67,7 +67,7 @@ std::uint8_t __fastcall system_field_16(
 
 std::int32_t __fastcall system_select_state(
     const void* record, void*) noexcept {
-  return state_value_minus_18_40c812(
+  return state_value_minus_18(
       const_cast<void*>(record), nullptr);
 }
 
@@ -97,7 +97,7 @@ const ItemLabelDependencies kDefaultDependencies{
     &system_copy_text,
     &system_early_state,
     &system_record_byte,
-    &format_item_quantity_4621bb,
+    &format_item_quantity,
     &system_select_state,
     &system_category_text,
     &system_format_one,
@@ -117,12 +117,12 @@ const ItemQuantityDependencies kDefaultQuantityDependencies{
 
 std::uint32_t __cdecl system_classify_category(
     std::uint32_t item_index) noexcept {
-  return action_condition_class_40681a(item_index);
+  return action_condition_class(item_index);
 }
 
 std::uint32_t __fastcall system_band_below_two(
     const void* record, void*) noexcept {
-  return nested_state_band_is_below_two_40c74c(record) ? 1U : 0U;
+  return nested_state_band_is_below_two(record) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall system_scaled_count(
@@ -146,7 +146,7 @@ const ItemDetailLabelDependencies kDefaultDetailDependencies{
     &system_classify_category,
     &system_band_below_two,
     &system_scaled_count,
-    &format_item_quantity_4621bb,
+    &format_item_quantity,
     &format_item_label_461ef3,
     &system_format_quantity_number,
     &system_format_prefixed_count,
@@ -223,7 +223,7 @@ void __cdecl format_item_label_461ef3(
   }
 }
 
-std::uint32_t __cdecl format_item_quantity_4621bb(
+std::uint32_t __cdecl format_item_quantity(
     std::int32_t item_index, char* output) noexcept {
   auto* const record = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       kItemRecordBase + static_cast<std::uint32_t>(item_index) *

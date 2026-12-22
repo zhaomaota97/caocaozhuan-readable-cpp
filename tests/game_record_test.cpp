@@ -25,7 +25,7 @@ int main() {
   for (std::size_t index = 0; index < binary_source.size(); ++index) {
     binary_source[index] = static_cast<std::uint8_t>(index * 3U + 1U);
   }
-  auto* const header_end = caocao::native::decode_binary_record_header_40dcce(
+  auto* const header_end = caocao::native::decode_binary_record_header(
       binary_output.data(), binary_source.data());
   check(header_end == binary_source.data() + 0x24);
   check(binary_output[0x00] == binary_source[0x00]);
@@ -40,7 +40,7 @@ int main() {
   check(binary_output[0x28] == 0xCC);
 
   binary_output.fill(0xCC);
-  auto* const body_end = caocao::native::decode_binary_record_body_40ddaf(
+  auto* const body_end = caocao::native::decode_binary_record_body(
       binary_output.data(), binary_source.data());
   check(body_end == binary_source.data() + 0x46);
   for (std::size_t index = 0; index < 10; ++index) {
@@ -70,7 +70,7 @@ int main() {
   unit_source[13] = 0x34;
   unit_source[14] = 0x12;
   unit_source[24] = 0x01;
-  auto* const unit_end = caocao::native::decode_unit_record_408be3(
+  auto* const unit_end = caocao::native::decode_unit_record(
       unit_record.data(), 0xEFFFU, unit_source.data(), 0);
   check(unit_end == unit_source.data() + 0x20);
   check(unit_record[0] == 0xFF);
@@ -123,7 +123,7 @@ int main() {
   unit_source[27] = 0;
   unit_source[29] = 0xFF;
   unit_source[30] = 0x7F;
-  caocao::native::decode_unit_record_408be3(
+  caocao::native::decode_unit_record(
       unit_record.data(), 0x1000U, unit_source.data(), 1);
   check(unit_record[2] == 0xCC);
   check(unit_record[4] == 0xCC);
@@ -168,7 +168,7 @@ int main() {
   }
   serialized_source[36] = 0xAB;
   auto* const serialized_end =
-      caocao::native::decode_serialized_unit_record_40cc65(
+      caocao::native::decode_serialized_unit_record(
           serialized_record.data(), serialized_source.data());
   check(serialized_end == serialized_source.data() + 654);
   check(serialized_record[0x0C] == 0x11);
@@ -211,7 +211,7 @@ int main() {
 
   serialized_output.fill(0xCC);
   auto* const encoded_end =
-      caocao::native::encode_serialized_unit_record_40cf6a(
+      caocao::native::encode_serialized_unit_record(
           serialized_record.data(), serialized_output.data());
   check(encoded_end == serialized_output.data() + 654);
   for (std::size_t index = 0; index < serialized_source.size(); ++index) {
@@ -227,7 +227,7 @@ int main() {
   serialized_record[0x295] = 0x33;
   serialized_record[0x296] = 0x22;
   serialized_record[0x297] = 0x11;
-  caocao::native::encode_serialized_unit_record_40cf6a(
+  caocao::native::encode_serialized_unit_record(
       serialized_record.data(), serialized_output.data());
   check(serialized_output[16] == 0xDD);
   check(serialized_output[17] == 0xCC);
@@ -236,18 +236,18 @@ int main() {
 
   entry_table[0x11] = 0x0C;
   entry_table[0x12] = 4;
-  check(caocao::native::unit_condition_value_40c7a9(
+  check(caocao::native::unit_condition_value(
             entry_table.data(), 0) == 150);
-  check(caocao::native::unit_condition_value_40c7a9(
+  check(caocao::native::unit_condition_value(
             entry_table.data(), 1) == 300);
   entry_table[0x11] = 0x0E;
-  check(caocao::native::unit_condition_value_40c7a9(
+  check(caocao::native::unit_condition_value(
             entry_table.data(), 0) == 150);
   entry_table[0x11] = 0x12;
-  check(caocao::native::unit_condition_value_40c7a9(
+  check(caocao::native::unit_condition_value(
             entry_table.data(), 3) == 300);
   entry_table[0x12] = 0xFF;
-  check(caocao::native::unit_condition_value_40c7a9(
+  check(caocao::native::unit_condition_value(
             entry_table.data(), 3) == 0xFFFF);
 
   constexpr std::array<std::uint8_t, 17> expected_icons = {
@@ -287,27 +287,27 @@ int main() {
 
   entry_table.fill(0);
   record[0x26B] = 41;
-  check(caocao::native::adjust_record_key_or_condition_40da45(
+  check(caocao::native::adjust_record_key_or_condition(
             record.data(), entry_table.data(), 0x57) == 42);
   check(record[0x26B] == 42);
   const std::size_t condition_entry = 0x56U * 0x19U;
   entry_table[condition_entry + 0x11] = 0x0C;
   entry_table[condition_entry + 0x12] = 4;
   record[0x0C] = 100;
-  check(caocao::native::adjust_record_key_or_condition_40da45(
+  check(caocao::native::adjust_record_key_or_condition(
             record.data(), entry_table.data(), 0x56) == 0);
   check(record[0x0C] == 250);
   const std::size_t saturated_entry = 0x57U * 0x19U;
   entry_table[saturated_entry + 0x11] = 0x0C;
   entry_table[saturated_entry + 0x12] = 4;
-  check(caocao::native::unit_condition_value_40c7a9(
+  check(caocao::native::unit_condition_value(
             entry_table.data() + saturated_entry, 0) == 150);
   record[0x26B] = 99;
   record[0x0C] = 0xDC;
   record[0x0D] = 0x41;
   record[0x0E] = 0x0F;
   record[0x0F] = 0;
-  check(caocao::native::adjust_record_key_or_condition_40da45(
+  check(caocao::native::adjust_record_key_or_condition(
             record.data(), entry_table.data(), 0x57) == 0);
   check(record[0x26B] == 99);
   check(record[0x0C] == 0x3F);
@@ -382,30 +382,30 @@ int main() {
   check(caocao::native::record_triple_30(record.data(), 2) == 0xCD);
 
   record[0x26B] = 2;
-  caocao::native::decrement_record_key_binding_40d955(record.data(), 0x57);
+  caocao::native::decrement_record_key_binding(record.data(), 0x57);
   check(record[0x26B] == 1);
-  caocao::native::decrement_record_key_binding_40d955(record.data(), 0x56);
+  caocao::native::decrement_record_key_binding(record.data(), 0x56);
   check(record[0x26B] == 1);
   record[0x26B] = 0;
-  caocao::native::decrement_record_key_binding_40d955(record.data(), 0x57);
+  caocao::native::decrement_record_key_binding(record.data(), 0x57);
   check(record[0x26B] == 0);
-  caocao::native::set_record_key_binding_40dafb(
+  caocao::native::set_record_key_binding(
       record.data(), 0x57, 0x1CD);
   check(record[0x26B] == 0xCD);
-  caocao::native::set_record_key_binding_40dafb(
+  caocao::native::set_record_key_binding(
       record.data(), 0x56, 0x44);
   check(record[0x26B] == 0xCD);
-  check(caocao::native::record_key_binding_40db3e(record.data(), 0x57) ==
+  check(caocao::native::record_key_binding(record.data(), 0x57) ==
         0xCD);
-  check(caocao::native::record_key_binding_40db3e(record.data(), 0x56) ==
+  check(caocao::native::record_key_binding(record.data(), 0x56) ==
         0xFF);
-  check(!caocao::native::record_key_binding_is_below_63_40dad3(
+  check(!caocao::native::record_key_binding_is_below_63(
       record.data(), 0x57));
   record[0x26B] = 98;
-  check(caocao::native::record_key_binding_is_below_63_40dad3(
+  check(caocao::native::record_key_binding_is_below_63(
       record.data(), 0x57));
   record[0x26B] = 99;
-  check(!caocao::native::record_key_binding_is_below_63_40dad3(
+  check(!caocao::native::record_key_binding_is_below_63(
       record.data(), 0x57));
 
   record[0x02] = 1;
@@ -451,7 +451,7 @@ int main() {
   for (std::size_t index = 0; index < header_source.size(); ++index) {
     header_source[index] = static_cast<std::uint8_t>(index * 5U + 1U);
   }
-  auto* const parsed_end = caocao::native::parse_record_header_40c537(
+  auto* const parsed_end = caocao::native::parse_record_header(
       record.data(), nullptr, header_source.data());
   check(parsed_end == header_source.data() + 0x19);
   for (std::size_t index = 0; index < 0x10; ++index) {
@@ -495,15 +495,15 @@ int main() {
 
   record[0x11] = 0x0D;
   record[0x14] = 3;
-  check(caocao::native::state_value_minus_18_40c812(
+  check(caocao::native::state_value_minus_18(
             record.data(), nullptr) == -15);
   record[0x11] = 0x0E;
   record[0x14] = 0x21;
-  check(caocao::native::state_value_minus_18_40c812(
+  check(caocao::native::state_value_minus_18(
             record.data(), nullptr) == 15);
   record[0x11] = 0x12;
   record[0x14] = 0;
-  check(caocao::native::state_value_minus_18_40c812(
+  check(caocao::native::state_value_minus_18(
             record.data(), nullptr) == 0);
 
   record.fill(0xCC);

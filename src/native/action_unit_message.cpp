@@ -31,7 +31,7 @@ std::uint8_t __fastcall default_class_byte(
 const ActionUnitMessageDependencies kDefaultDependencies = {
     &default_class_byte,
     &random_modulo_47fb13,
-    &load_resource_record_40bf56,
+    &load_resource_record,
 };
 
 ActionUnitMessageDependencies dependencies = kDefaultDependencies;
@@ -46,7 +46,7 @@ void reset_action_unit_message_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl format_action_unit_message_40c02f(
+void __cdecl format_action_unit_message(
     std::uint8_t* output, std::uint32_t unit) noexcept {
   auto& hooks = action_unit_message_dependencies();
   auto record_index = static_cast<std::uint32_t>(kNoDirectRecord);

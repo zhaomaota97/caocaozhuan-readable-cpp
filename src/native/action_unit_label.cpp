@@ -14,7 +14,7 @@ constexpr std::uint32_t kUnitDefinitionStride = 0x19U;
 std::uint32_t __fastcall default_active(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return nested_early_state_flag_40c76e(record) ? 1U : 0U;
+  return nested_early_state_flag(record) ? 1U : 0U;
 }
 
 const ActionUnitLabelDependencies kDefaultDependencies = {
@@ -34,7 +34,7 @@ void reset_action_unit_label_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl format_action_unit_label_462174(
+void __cdecl format_action_unit_label(
     char* output, std::int32_t unit) noexcept {
   auto& hooks = action_unit_label_dependencies();
   if (unit != 0xFF) {

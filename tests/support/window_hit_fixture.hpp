@@ -161,7 +161,7 @@ inline std::int32_t __stdcall is_visible(void* window) noexcept {
 }
 
 inline void install_callbacks() noexcept {
-  set_cursor_position_entry_4261dd(&cursor_position_4261dd);
+  set_cursor_position_entry(&cursor_position_4261dd);
   set_get_active_window_entry(&get_active_window);
   set_get_cursor_position_entry(&get_cursor_position);
   set_screen_to_client_entry(&screen_to_client);
@@ -176,10 +176,10 @@ inline std::string run(const Vector& vector) {
   detail::active_vector = &vector;
   detail::events.clear();
   detail::install_callbacks();
-  set_game_window_handle_4b6a68(vector.game_window);
-  set_popup_window_handle_4b5fd8(vector.popup_window);
-  set_secondary_window_handle_4b7508(vector.secondary_window);
-  const auto result = cursor_inside_game_windows_47c156();
+  set_game_window_handle(vector.game_window);
+  set_popup_window_handle(vector.popup_window);
+  set_secondary_window_handle(vector.secondary_window);
+  const auto result = cursor_inside_game_windows();
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(
       static_cast<std::uint32_t>(result)) << " events=" << detail::events;

@@ -36,7 +36,7 @@ void reset_map_region_center_dependencies() noexcept;
 // coordinates to the map dimensions, reject inverted regions, convert the
 // centered origin to row/column coordinates with signed division by 0x30, then
 // perform three checkerboard/region refresh pairs with two ten-tick waits each.
-void __cdecl center_fixed_map_region_45a0ce(
+void __cdecl center_fixed_map_region(
     std::uint32_t force) noexcept;
 
 }  // namespace caocao::native

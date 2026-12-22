@@ -115,7 +115,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
 inline std::string run(const Vector& vector) {
   std::size_t table_size = 0;
   auto* const table =
-      caocao::native::differential_action_equipment_table_4af4c0(table_size);
+      caocao::native::differential_action_equipment_table(table_size);
   std::vector<std::uint8_t> previous(table, table + table_size);
   std::fill(table, table + table_size, 0U);
   const auto set_record = [table](std::int32_t index, std::uint8_t field_e,
@@ -141,7 +141,7 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   if (vector.operation == 0x4653a9U) {
     result = static_cast<std::uint32_t>(
-        caocao::native::compare_action_state_values_4653a9(
+        caocao::native::compare_action_state_values(
             nullptr, nullptr, vector.left, vector.right, vector.mode));
   } else if (vector.operation == 0x467146U) {
     result = caocao::native::action_record_is_selectable(

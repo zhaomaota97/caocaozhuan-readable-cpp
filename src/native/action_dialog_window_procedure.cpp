@@ -93,7 +93,7 @@ void __fastcall default_initialize_46aeb8(void* receiver, void*) noexcept {
 }
 
 void __fastcall default_close_46af6e(void* receiver, void*, std::uint8_t mode) noexcept {
-  set_action_dialog_visibility_mode_46af6e(receiver, nullptr, mode);
+  set_action_dialog_visibility_mode(receiver, nullptr, mode);
 }
 
 void __fastcall default_prepare_44f960(void* subobject, void*, void* value) noexcept {
@@ -107,49 +107,49 @@ void __fastcall default_store_44f960(void* subobject, void*, std::uint32_t value
 }
 
 void __fastcall default_finish_469c60(void* subobject, void*) noexcept {
-  finish_action_dialog_469c60(subobject, nullptr);
+  finish_action_dialog(subobject, nullptr);
 }
 
-std::uint32_t __fastcall default_begin_mouse_46a7e8(
+std::uint32_t __fastcall default_begin_mouse(
     void* subobject, void*, std::uint32_t argument,
     std::uint32_t low_parameter, std::uint32_t) noexcept {
-  return begin_action_dialog_mouse_46a7e8(
+  return begin_action_dialog_mouse(
       subobject, nullptr, argument, low_parameter);
 }
 
 void __cdecl default_reset_469e77() noexcept {
-  reset_action_dialog_overlay_469e77();
+  reset_action_dialog_overlay();
 }
 
-std::uint32_t __fastcall default_paint_46a1a3(
+std::uint32_t __fastcall default_paint(
     void* subobject, void*, std::uint32_t lparam) noexcept {
   return paint_action_dialog_item_46a1a3(
       subobject, nullptr, reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(lparam)));
 }
 
-std::uint32_t __fastcall default_sizing_46a118(
+std::uint32_t __fastcall default_sizing(
     void* subobject, void*, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
-  return size_action_dialog_list_46a118(
+  return size_action_dialog_list(
       subobject, nullptr, wparam, lparam);
 }
 
-void __fastcall default_step_469adc(
+void __fastcall default_step(
     void* subobject, void*, std::int32_t delta) noexcept {
-  scroll_action_dialog_selection_469adc(subobject, nullptr, delta);
+  scroll_action_dialog_selection(subobject, nullptr, delta);
 }
 
 void __fastcall default_notify_469ecb(
     void* subobject, void*, std::uint32_t code, void* window) noexcept {
-  notify_action_dialog_selection_469ecb(
+  notify_action_dialog_selection(
       subobject, nullptr, static_cast<std::int32_t>(code), window);
 }
 
-std::uint32_t __fastcall default_update_mouse_46a852(
+std::uint32_t __fastcall default_update_mouse(
     void* subobject, void*, std::uint32_t argument,
     std::uint32_t low_parameter, std::uint32_t) noexcept {
-  return update_action_dialog_mouse_46a852(
+  return update_action_dialog_mouse(
       subobject, nullptr, argument, low_parameter);
 }
 
@@ -157,17 +157,17 @@ void* __stdcall default_get_capture() noexcept {
   return static_cast<void*>(::GetCapture());
 }
 
-void __fastcall default_increment_release_46a72e(
+void __fastcall default_increment_release(
     void* subobject, void*) noexcept {
-  increment_and_release_capture_46a72e(subobject);
+  increment_and_release_capture(subobject);
 }
 
-std::uint8_t __fastcall default_hit_test_469b7e(void* subobject, void*) noexcept {
-  return hit_test_action_dialog_controls_469b7e(subobject, nullptr);
+std::uint8_t __fastcall default_hit_test(void* subobject, void*) noexcept {
+  return hit_test_action_dialog_controls(subobject, nullptr);
 }
 
 void __fastcall default_decrement_46a75c(void* subobject, void*) noexcept {
-  decrement_positive_u32_46a75c(subobject);
+  decrement_positive_u32(subobject);
 }
 
 std::uintptr_t __stdcall system_send_message(
@@ -190,16 +190,16 @@ constexpr ActionDialogWindowProcedureDependencies kDefaultDependencies = {
     &default_store_44f960,
     &default_finish_469c60,
     &default_close_46af6e,
-    &default_begin_mouse_46a7e8,
+    &default_begin_mouse,
     &default_reset_469e77,
-    &default_paint_46a1a3,
-    &default_sizing_46a118,
-    &default_step_469adc,
+    &default_paint,
+    &default_sizing,
+    &default_step,
     &default_notify_469ecb,
-    &default_update_mouse_46a852,
+    &default_update_mouse,
     &default_get_capture,
-    &default_increment_release_46a72e,
-    &default_hit_test_469b7e,
+    &default_increment_release,
+    &default_hit_test,
     &default_decrement_46a75c,
     &default_dispatch_color,
     &default_dispatch_left_up,
@@ -296,7 +296,7 @@ std::uint32_t __fastcall action_dialog_window_procedure_46aa02(
     case 0x202U:
     case 0x205U:
       if (hooks.get_capture() == window) {
-        hooks.increment_release_46a72e(action, nullptr);
+        hooks.increment_release(action, nullptr);
         const auto selection = hooks.hit_test_469b7e(action, nullptr);
         if (message == 0x202U) {
           hooks.dispatch_left_up(action, nullptr, selection);

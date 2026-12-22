@@ -13,7 +13,7 @@ constexpr std::uint32_t kConditionRecordStride = 0x19U;
 
 std::uint8_t __fastcall default_condition_band(
     const void* condition_record) noexcept {
-  return nested_state_band_40c6ea(condition_record);
+  return nested_state_band(condition_record);
 }
 
 std::uint32_t default_predicate(
@@ -23,7 +23,7 @@ std::uint32_t default_predicate(
 }
 
 bool __fastcall default_active(const void* condition_record) noexcept {
-  return nested_early_state_flag_40c76e(condition_record);
+  return nested_early_state_flag(condition_record);
 }
 
 void default_store(
@@ -40,7 +40,7 @@ std::uint16_t __fastcall default_selected_record(
 }
 
 bool default_configuration_clear(std::uint32_t action_index) noexcept {
-  return action_record_configuration_is_clear_41a190(action_index);
+  return action_record_configuration_is_clear(action_index);
 }
 
 std::uint8_t __fastcall default_record_byte_18(
@@ -84,7 +84,7 @@ void reset_action_growth_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall select_action_growth_407dec(
+void __fastcall select_action_growth(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::int32_t index, std::uint8_t requested) noexcept {
   select_action_growth_407dec_with_dependencies(

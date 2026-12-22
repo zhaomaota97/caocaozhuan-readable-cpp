@@ -28,7 +28,7 @@ void reset_window_teardown_dependencies() noexcept;
 
 // Native function 0x0046D207. Release the tracked handle at receiver +4 from
 // the fixed tracker map, then clear that receiver field.
-void __fastcall release_tracked_handle_46d207(void* receiver) noexcept;
+void __fastcall release_tracked_handle(void* receiver) noexcept;
 
 // Native function 0x0046E9DB. Destroy the receiver child at +0x0C, then run
 // the tracked-handle release path.
@@ -36,6 +36,6 @@ void __fastcall destroy_window_chain_46e9db(void* receiver) noexcept;
 
 // Native function 0x00470036. Hide and reparent the two fixed windows to the
 // main game window in native order, then destroy the receiver window chain.
-void __fastcall detach_window_pair_470036(void* receiver) noexcept;
+void __fastcall detach_window_pair(void* receiver) noexcept;
 
 }  // namespace caocao::native

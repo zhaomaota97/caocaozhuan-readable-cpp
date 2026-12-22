@@ -29,8 +29,8 @@ void reset_startup_notice_control_dependencies() noexcept;
 
 // Fixed native byte buffers at 0x004A1128 and 0x004B0758. Native callers copy
 // at most the 0x16 bytes reserved by the surrounding action-text format.
-std::array<char, 0x16>& action_text_buffer_4a1128() noexcept;
-std::array<char, 0x16>& notice_text_buffer_4b0758() noexcept;
+std::array<char, 0x16>& action_text_buffer() noexcept;
+std::array<char, 0x16>& notice_text_buffer() noexcept;
 
 // Native fixed scene state at 0x00492F90. Only the fields directly observed by
 // the reconstructed routines are represented; callers that need another
@@ -39,21 +39,21 @@ std::array<std::uint8_t, 0x3D0C>& fixed_scene_state_492f90() noexcept;
 
 // Native function 0x0040BB48. Copy an action line into the fixed 0x004A1128
 // buffer, show it through 0x0047650F and dispatch title action mode two.
-void __cdecl route_action_text_40bb48(const char* text) noexcept;
+void __cdecl route_action_text(const char* text) noexcept;
 
 // Native function 0x0040BB78. Copy a notice line into the fixed 0x004B0758
 // buffer, show it through 0x00476612 and dispatch title action mode two.
-void __cdecl route_notice_text_40bb78(const char* text) noexcept;
+void __cdecl route_notice_text(const char* text) noexcept;
 
 // Native function 0x0040BBA8. Wait until the fixed transition flags contain
 // one of 0x6E and service the fixed scene at 0x00492F90 on every iteration
 // whose complete state is not exactly two.
-void __cdecl wait_for_startup_transition_40bba8() noexcept;
+void __cdecl wait_for_startup_transition() noexcept;
 
 // Native function 0x0044C601. Snapshot the signed iteration count from fixed
 // scene field +0x24, then per iteration service 0x004180C1 with one pushed zero,
 // pump window messages, and stop as soon as fixed scene field +0x08 is zero.
-void __fastcall poll_fixed_scene_count_44c601(void* receiver,
+void __fastcall poll_fixed_scene_count(void* receiver,
                                               void* unused_edx) noexcept;
 
 }  // namespace caocao::native

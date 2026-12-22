@@ -70,7 +70,7 @@ inline std::string format_bytes(const std::array<std::uint8_t, 32>& bytes) {
 inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 32> output;
   output.fill(0xA5U);
-  caocao::native::format_stage_resource_name_41a995(
+  caocao::native::format_stage_resource_name(
       reinterpret_cast<char*>(output.data()), vector.stage, vector.kind);
   return format_bytes(output);
 }

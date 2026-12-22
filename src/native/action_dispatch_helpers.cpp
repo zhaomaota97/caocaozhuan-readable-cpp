@@ -22,11 +22,11 @@ const std::uint8_t* __cdecl default_unit_coordinates(
 }
 
 std::uint32_t __cdecl default_first_range(std::uint32_t value) noexcept {
-  return first_range_is_enabled_420ab6(value);
+  return first_range_is_enabled(value);
 }
 
 std::uint32_t __cdecl default_second_range(std::uint32_t value) noexcept {
-  return second_range_is_enabled_420b42(value);
+  return second_range_is_enabled(value);
 }
 
 void __fastcall default_set_record_bits(
@@ -51,16 +51,16 @@ const ActionDispatchHelperDependencies kDefaultDependencies = {
     &default_unit_coordinates,
     &action_code_at_tile_435991,
     &default_first_range,
-    &editable_key_420b17,
+    &editable_key,
     &default_second_range,
-    &selection_key_420b98,
+    &selection_key,
     &default_set_record_bits,
     &default_clear_record_bits,
     &default_record_action_index,
-    &toggle_action_selection_479a01,
-    &action_target_range_420bbd,
+    &toggle_action_selection,
+    &action_target_range,
     &range_branch_43ffed,
-    &action_set_direction_state_43f98e,
+    &action_set_direction_state,
 };
 
 ActionDispatchHelperDependencies dependencies = kDefaultDependencies;
@@ -89,7 +89,7 @@ void reset_action_dispatch_helper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl action_condition_matches_42097a(
+std::uint32_t __cdecl action_condition_matches(
     std::uint32_t action, std::uint32_t unit_index) noexcept {
   auto& hooks = action_dispatch_helper_dependencies();
   const auto value = action & 0xFFU;
@@ -97,50 +97,50 @@ std::uint32_t __cdecl action_condition_matches_42097a(
     return hooks.first_range_420ab6(tile_code_for_unit(unit_index)) != 0U;
   }
   if (value >= 5U && value <= 9U) {
-    return hooks.editable_key_420b17(tile_code_for_unit(unit_index)) != 0U;
+    return hooks.editable_key(tile_code_for_unit(unit_index)) != 0U;
   }
   if (value >= 10U && value <= 14U) {
     return hooks.second_range_420b42(tile_code_for_unit(unit_index)) != 0U;
   }
   if (value >= 15U && value <= 19U) {
-    return hooks.selection_key_420b98(tile_code_for_unit(unit_index)) != 0U;
+    return hooks.selection_key(tile_code_for_unit(unit_index)) != 0U;
   }
   return 1U;
 }
 
-void __cdecl apply_action_properties_420e25(
+void __cdecl apply_action_properties(
     std::uint32_t action, std::uint32_t unit_index) noexcept {
   auto& hooks = action_dispatch_helper_dependencies();
   auto* const record = unit_record(unit_index);
   switch (action & 0xFFU) {
     case 0x1F:
     case 0x20:
-      hooks.set_record_bits_4066c0(record, nullptr, 8U);
+      hooks.set_record_bits(record, nullptr, 8U);
       break;
     case 0x21:
     case 0x22:
-      hooks.set_record_bits_4066c0(record, nullptr, 0x10U);
+      hooks.set_record_bits(record, nullptr, 0x10U);
       break;
     case 0x23:
     case 0x24:
-      hooks.set_record_bits_4066c0(record, nullptr, 2U);
+      hooks.set_record_bits(record, nullptr, 2U);
       break;
     case 0x25:
-      hooks.set_record_bits_4066c0(record, nullptr, 4U);
+      hooks.set_record_bits(record, nullptr, 4U);
       break;
     case 0x2E:
     case 0x2F:
     case 0x43:
-      hooks.clear_record_bits_418da0(record, nullptr, 0x1EU);
+      hooks.clear_record_bits(record, nullptr, 0x1EU);
       break;
     default:
       break;
   }
-  hooks.refresh_action_selection_479a01(
-      hooks.record_action_index_45f670(record, nullptr));
+  hooks.refresh_action_selection(
+      hooks.record_action_index(record, nullptr));
 }
 
-void __cdecl apply_action_direction_420cb2(
+void __cdecl apply_action_direction(
     std::uint32_t action, std::uint32_t unit_index) noexcept {
   auto& hooks = action_dispatch_helper_dependencies();
   (void)hooks.target_range_420bbd(
@@ -189,8 +189,8 @@ void __cdecl apply_action_direction_420cb2(
     default:
       break;
   }
-  hooks.refresh_action_selection_479a01(
-      hooks.record_action_index_45f670(record, nullptr));
+  hooks.refresh_action_selection(
+      hooks.record_action_index(record, nullptr));
 }
 
 }  // namespace caocao::native

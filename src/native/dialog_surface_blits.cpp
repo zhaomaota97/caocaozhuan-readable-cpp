@@ -18,7 +18,7 @@ constexpr std::uintptr_t kImageContainer = 0x004AE4C8U;
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       container, offset, first_index, count));
 }
 
@@ -28,32 +28,32 @@ void __cdecl default_copy_bytes(
 }
 
 constexpr DialogSurfaceBlitDependencies kDefaultDependencies = {
-    &configure_selected_primary_surface_47d1f1,
+    &configure_selected_primary_surface,
     &default_lookup_container,
-    &draw_surface_bitmap_47e09b,
+    &draw_surface_bitmap,
     &default_copy_bytes,
 };
 
 std::int32_t __fastcall default_record_width(
     const void* record, void* unused_edx) noexcept {
-  return dialog_record_width_4075a7(record, unused_edx);
+  return dialog_record_width(record, unused_edx);
 }
 
 void __cdecl default_cached_image(
     std::int32_t x, std::int32_t y, std::uint32_t index) noexcept {
-  draw_cached_startup_image_41e8e1(x, y, index);
+  draw_cached_startup_image(x, y, index);
 }
 
 constexpr DialogRecordSurfaceDependencies kDefaultRecordDependencies = {
-    &configure_selected_primary_surface_47d1f1,
-    &retain_render_frame_41e5db,
+    &configure_selected_primary_surface,
+    &retain_render_frame,
     &default_record_width,
     &default_cached_image,
     &default_lookup_container,
-    &capture_surface_bitmap_47e251,
-    &grayscale_palette_bitmap_43087a,
-    &draw_surface_bitmap_47e09b,
-    &release_render_frame_41e5f6,
+    &capture_surface_bitmap,
+    &grayscale_palette_bitmap,
+    &draw_surface_bitmap,
+    &release_render_frame,
 };
 
 DialogSurfaceBlitDependencies dependencies = kDefaultDependencies;

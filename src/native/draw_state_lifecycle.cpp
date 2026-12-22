@@ -23,19 +23,19 @@ std::uint32_t __stdcall system_enable_window(
 
 std::uint32_t __fastcall destroy_child_adapter(
     void* object, void*, std::uint32_t flags) noexcept {
-  (void)destroy_draw_state_473110(object, nullptr, flags);
+  (void)destroy_draw_state(object, nullptr, flags);
   return 0U;
 }
 
 std::uint32_t __fastcall unregister_base_adapter(
     void* object, void*) noexcept {
-  destroy_base_object_helper_4628be(object);
+  destroy_base_object_helper(object);
   return 0U;
 }
 
 std::uint32_t __fastcall destroy_base_adapter(
     void* object, void*) noexcept {
-  destroy_base_object_46279f(object);
+  destroy_base_object(object);
   return 0U;
 }
 
@@ -78,20 +78,20 @@ void reset_draw_state_lifecycle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall cleanup_draw_state_46e377(
+std::uint32_t __fastcall cleanup_draw_state(
     void* object, void*) noexcept {
   store_u32(object, 0x004865E0U);
-  (void)destroy_child_draw_state_46e77e(object, nullptr);
+  (void)destroy_child_draw_state(object, nullptr);
   return draw_state_lifecycle_dependencies().destroy_base_46279f(
       object, nullptr);
 }
 
-std::uint32_t __fastcall destroy_child_draw_state_46e77e(
+std::uint32_t __fastcall destroy_child_draw_state(
     void* object, void*) noexcept {
   const auto child_value = load_u32(field_address(object, 0x0CU));
   if (child_value != 0U) {
     auto* child = integer_pointer(child_value);
-    (void)destroy_child_draw_state_46e77e(child, nullptr);
+    (void)destroy_child_draw_state(child, nullptr);
     if (load_u32(field_address(object, 0x0CU)) != 0U) {
       (void)draw_state_lifecycle_dependencies().destroy_child_473110(
           child, nullptr, 1U);
@@ -99,12 +99,12 @@ std::uint32_t __fastcall destroy_child_draw_state_46e77e(
     store_u32(field_address(object, 0x0CU), 0U);
   }
 
-  const auto result = disable_and_unregister_46e749(object, nullptr);
+  const auto result = disable_and_unregister(object, nullptr);
   store_u32(field_address(object, 0x10U), 0U);
   return result;
 }
 
-std::uint32_t __fastcall disable_and_unregister_46e749(
+std::uint32_t __fastcall disable_and_unregister(
     void* object, void*) noexcept {
   auto& access = draw_state_lifecycle_dependencies();
   if (load_u32(field_address(object, 0x14U)) != 0U) {

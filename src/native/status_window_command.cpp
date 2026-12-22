@@ -57,7 +57,7 @@ void store_u32(void* receiver, std::size_t offset,
 }
 
 std::uint32_t __cdecl default_selected_record_is_active() noexcept {
-  return selected_status_record_is_active_426af3();
+  return selected_status_record_is_active();
 }
 
 void* __cdecl default_status_receiver() noexcept {
@@ -70,17 +70,17 @@ void __cdecl default_enable_menu(std::uint32_t value) noexcept {
 
 void __fastcall default_set_low_control_bits(
     void* object, void* unused_edx) noexcept {
-  set_low_four_bits_41a0c0(object, unused_edx);
+  set_low_four_bits(object, unused_edx);
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 std::uint32_t __fastcall default_action_selector(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return unsigned_byte_half_40d28f(object);
+  return unsigned_byte_half(object);
 }
 
 void* __cdecl default_action_table_entry(std::uint8_t selector) noexcept {
@@ -105,13 +105,13 @@ std::uint32_t __cdecl default_action_field_four(
 
 std::uint8_t* __cdecl default_resolve_action_identity(
     std::uint32_t action) noexcept {
-  return copy_record_nondigits_below_512_406760(action);
+  return copy_record_nondigits_below_512(action);
 }
 
 std::uint32_t __cdecl default_display_dialog(
     const std::uint8_t* text, std::uint32_t action,
     std::uint32_t flags) noexcept {
-  return display_dialog_text_42d5f1(text, action, flags);
+  return display_dialog_text(text, action, flags);
 }
 
 void __cdecl default_run_sell_dialog(std::uint32_t mode) noexcept {
@@ -131,7 +131,7 @@ void __cdecl default_run_warehouse_dialog() noexcept {
 }
 
 bool __fastcall default_collect_candidates(void* object, void*) noexcept {
-  return collect_sequence_candidates_41856a(object, nullptr);
+  return collect_sequence_candidates(object, nullptr);
 }
 
 std::uintptr_t __cdecl default_secondary_window() noexcept {
@@ -145,7 +145,7 @@ std::int32_t __stdcall default_show_window(
 }
 
 std::uint32_t __cdecl default_set_dialog_word(std::uint16_t word) noexcept {
-  return set_dialog_action_word_42c858(word);
+  return set_dialog_action_word(word);
 }
 
 void __cdecl default_set_main_window_start_state(std::uint32_t value) noexcept {
@@ -226,7 +226,7 @@ void __cdecl status_window_draw_content(
   const auto selected_is_active = hooks.selected_record_is_active();
   if ((command & 0xffffU) != 0x056bU || (command >> 16U) != 0U) return;
   auto* receiver = hooks.status_receiver();
-  if (object_bit_is_clear_41a028(receiver, slot) == 0U) return;
+  if (object_bit_is_clear(receiver, slot) == 0U) return;
 
   hooks.enable_menu(0U);
   hooks.set_low_control_bits(receiver, nullptr);

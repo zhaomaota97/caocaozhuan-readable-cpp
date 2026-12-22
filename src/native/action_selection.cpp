@@ -59,7 +59,7 @@ void reset_action_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl action_initial_branch_439522(
+std::uint8_t __cdecl action_initial_branch(
     std::uint8_t action) noexcept {
   auto& hooks = action_selection_dependencies();
   const auto* const state_object = address_pointer(
@@ -70,7 +70,7 @@ std::uint8_t __cdecl action_initial_branch_439522(
   return 2U;
 }
 
-std::uint8_t __fastcall action_is_affordable_43a1f4(
+std::uint8_t __fastcall action_is_affordable(
     const std::uint32_t* unit_record, void*) noexcept {
   auto& hooks = action_selection_dependencies();
   const auto action_index = unit_record[0];

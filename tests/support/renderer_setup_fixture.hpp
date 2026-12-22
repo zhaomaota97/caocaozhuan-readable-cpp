@@ -273,7 +273,7 @@ inline std::string run(const Vector& vector) {
     set_differential_global_value(0x004bd0e0U + offset, 0U);
   }
 
-  const auto result = rebuild_renderer_surfaces_47cb16();
+  const auto result = rebuild_renderer_surfaces();
   const auto state = renderer_setup_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << hex8(result)
@@ -287,7 +287,7 @@ inline std::string run(const Vector& vector) {
          << " obj0=" << hex8(state.main_object_0_4b9e00)
          << " obj1=" << hex8(state.main_object_1_4b9e04)
          << " palette=" << hex8(state.palette_4b8bdc)
-         << " legacy=" << hex8(state.legacy_palette_mode_4b7db0);
+         << " legacy=" << hex8(state.legacy_palette_mode);
   output << " objects=";
   for (std::size_t index = 0; index < state.objects_4b7750.size(); ++index) {
     if (index != 0) output << ',';

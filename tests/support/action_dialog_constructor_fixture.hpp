@@ -126,7 +126,7 @@ inline Output run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_constructor_dependencies() = dependencies();
-  const auto returned = construct_action_dialog_46bfa5(object.data(), nullptr);
+  const auto returned = construct_action_dialog(object.data(), nullptr);
   reset_action_dialog_constructor_dependencies();
   current.events += returned == object.data() ? "return=1;" : "return=0;";
   *reinterpret_cast<std::uint32_t*>(object.data() + 0x58U) = 0x6a0U;

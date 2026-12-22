@@ -18,12 +18,12 @@ std::uint8_t __fastcall default_indexed_byte(
 
 std::uint8_t __fastcall default_tier(
     const void* record, void*, std::uint32_t index) noexcept {
-  return field_tier_4072fc(record, index);
+  return field_tier(record, index);
 }
 
 std::uint32_t __cdecl default_subtract(
     std::uint32_t value, std::uint32_t amount) noexcept {
-  return unsigned_saturating_subtract_47fa9e(value, amount);
+  return unsigned_saturating_subtract(value, amount);
 }
 
 constexpr ActionGrowthAccumulatorDependencies kDefaultDependencies = {
@@ -60,7 +60,7 @@ void reset_action_growth_accumulator_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall calculate_action_growth_4089cb(
+std::int32_t __fastcall calculate_action_growth(
     const void* record, void* unused_edx, std::uint32_t index) noexcept {
   return calculate_action_growth_4089cb_with_dependencies(
       record, unused_edx, index, dependencies);

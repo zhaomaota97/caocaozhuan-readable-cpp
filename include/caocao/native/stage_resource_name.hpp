@@ -9,7 +9,7 @@ namespace caocao::native {
 // ASCII digit base, and replacing byte four with E for kind one, S for kind
 // two and D for every other kind. No two-digit clamp is applied to the first
 // generated character.
-void __cdecl format_stage_resource_name_41a995(
+void __cdecl format_stage_resource_name(
     char* output, std::uint32_t stage, std::int32_t kind) noexcept;
 
 }  // namespace caocao::native

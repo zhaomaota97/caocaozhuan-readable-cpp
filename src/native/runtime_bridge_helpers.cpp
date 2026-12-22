@@ -8,10 +8,10 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kEventScene_492788 = 0x00492788U;
+constexpr std::uint32_t kEventScene = 0x00492788U;
 constexpr std::uint32_t kTimingObject_4b1b18 = 0x004B1B18U;
 
-void __fastcall native_render_scene_403014(
+void __fastcall native_render_scene(
     void* scene, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y) noexcept {
   using Entry = void (__fastcall*)(void*, void*, std::int32_t, std::int32_t);
@@ -19,7 +19,7 @@ void __fastcall native_render_scene_403014(
       scene, unused_edx, center_x, center_y);
 }
 
-std::uint32_t __fastcall native_forward_overview_468ebe(
+std::uint32_t __fastcall native_forward_overview(
     void* receiver, void* unused_edx, const std::uint8_t* message) noexcept {
   using Entry = std::uint32_t (__fastcall*)(
       void*, void*, const std::uint8_t*);
@@ -28,10 +28,10 @@ std::uint32_t __fastcall native_forward_overview_468ebe(
 }
 
 constexpr RuntimeBridgeHelperDependencies kDefaultDependencies = {
-    &native_render_scene_403014,
+    &native_render_scene,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
-    &native_forward_overview_468ebe,
+    &native_forward_overview,
 };
 
 RuntimeBridgeHelperDependencies dependencies = kDefaultDependencies;
@@ -51,20 +51,20 @@ void reset_runtime_bridge_helper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall present_scene_event_421879(
+void __fastcall present_scene_event(
     void* unused_receiver, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y) noexcept {
   (void)unused_receiver;
   (void)unused_edx;
   auto& hooks = runtime_bridge_helper_dependencies();
   hooks.render_scene_403014(
-      fixed_pointer<void>(kEventScene_492788), nullptr, center_x, center_y);
+      fixed_pointer<void>(kEventScene), nullptr, center_x, center_y);
   hooks.set_deadline_403340(
       fixed_pointer<void>(kTimingObject_4b1b18), nullptr, 4U);
   hooks.pump_42c4e0();
 }
 
-std::uint32_t __fastcall send_overview_message_4698af(
+std::uint32_t __fastcall send_overview_message(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   constexpr std::array<std::uint8_t, 8> message = {

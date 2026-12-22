@@ -25,13 +25,13 @@ std::int32_t __stdcall system_screen_to_client(
 void __cdecl system_draw_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_border_default_47128b(device_context, window, mode, rectangle);
+  draw_window_border_default(device_context, window, mode, rectangle);
 }
 
 void __cdecl system_draw_styled_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_border_default_47158b(
+  draw_window_styled_border_default(
       device_context, window, mode, rectangle);
 }
 
@@ -64,14 +64,14 @@ void reset_window_paint_method_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall draw_receiver_border_4705d4(
+void __fastcall draw_receiver_border(
     void* receiver, void*, void* device_context, void* window) noexcept {
   auto* const rectangle = reinterpret_cast<std::int32_t*>(
       reinterpret_cast<std::uintptr_t>(receiver) + 0x18U);
   dependencies.draw_border(device_context, window, 1, rectangle);
 }
 
-void __fastcall draw_parent_relative_border_4705fa(
+void __fastcall draw_parent_relative_border(
     void* receiver, void*, void* device_context, void* window) noexcept {
   std::int32_t point[2]{0, 0};
   (void)dependencies.client_to_screen(window, point);

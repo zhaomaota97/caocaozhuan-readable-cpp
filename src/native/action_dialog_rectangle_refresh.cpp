@@ -63,7 +63,7 @@ void reset_action_dialog_rectangle_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_dialog_control_rectangles_469a5e(
+void __fastcall refresh_action_dialog_control_rectangles(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   void* const dialog = load_pointer(receiver, kDialogOffset);

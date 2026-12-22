@@ -23,16 +23,16 @@ int __stdcall system_show_window(void* window, int command) noexcept {
 }
 
 void __fastcall default_play_tab_sound(void* state, void*, std::int32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       static_cast<DirectSoundState*>(state), nullptr, sound);
 }
 
 std::uint32_t __cdecl default_get_selected_tab() noexcept {
-  return differential_action_summary_mode_48e9a8();
+  return differential_action_summary_mode();
 }
 
 void __cdecl default_set_selected_tab(std::uint32_t tab) noexcept {
-  set_differential_action_summary_mode_48e9a8(tab);
+  set_differential_action_summary_mode(tab);
 }
 
 SettingsTabSwitchState current_state = {
@@ -75,7 +75,7 @@ void reset_settings_tab_switch_dependencies() noexcept {
   };
 }
 
-void __cdecl select_settings_tab_4790da(std::int32_t tab) noexcept {
+void __cdecl select_settings_tab(std::int32_t tab) noexcept {
   auto& hooks = current_dependencies;
   auto& state = current_state;
   const auto previous = static_cast<std::int32_t>(hooks.get_selected_tab());

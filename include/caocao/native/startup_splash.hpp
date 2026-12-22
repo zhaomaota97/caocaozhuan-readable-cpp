@@ -36,7 +36,7 @@ OffsetTextRenderDependencies& offset_text_render_dependencies() noexcept;
 void reset_offset_text_render_dependencies() noexcept;
 
 struct StartupSplashDependencies {
-  SplashFieldEntry fixed_surface_field_40be40;
+  SplashFieldEntry fixed_surface_field;
   SplashNoArgEntry compact_text_476870;
   SplashNoArgEntry compact_notice_476882;
   SplashMethodValueEntry set_surface_state_40ed36;
@@ -58,7 +58,7 @@ void reset_startup_splash_dependencies() noexcept;
 
 // Native function 0x0041ECF8. Offset all four rectangle edges, configure the
 // four-pixel secondary surface border and render the half-width text block.
-void __cdecl render_offset_text_41ecf8(
+void __cdecl render_offset_text(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t width, std::uint32_t offset,
     std::uint32_t surface_mode, const char* text,
@@ -66,7 +66,7 @@ void __cdecl render_offset_text_41ecf8(
 
 // Native function 0x0040B940. Show one of five fixed startup splash title
 // images, followed by the supplied title, through two shadow and delay phases.
-void __cdecl show_startup_splash_40b940(
+void __cdecl show_startup_splash(
     std::uint32_t selector, const char* text) noexcept;
 
 }  // namespace caocao::native

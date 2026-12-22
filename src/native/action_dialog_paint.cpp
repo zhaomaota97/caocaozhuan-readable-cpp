@@ -69,13 +69,13 @@ void store_rectangle(NativeTextRectangle* rectangle,
 void* __fastcall default_initialize_resource(
     void* resource, void*, std::uint32_t width,
     std::uint32_t height) noexcept {
-  return initialize_stride_blocks_40ac82(
+  return initialize_stride_blocks(
       resource, nullptr, width, height);
 }
 
 std::uint32_t __fastcall default_global_mode_is_one(
     const void* object, void*) noexcept {
-  return first_u32_equals_one_40b0b8(object);
+  return first_u32_equals_one(object);
 }
 
 void* normal_resource() noexcept {
@@ -87,12 +87,12 @@ void* selected_resource() noexcept {
 }
 
 std::uint32_t __cdecl cleanup_paint_resources() noexcept {
-  cleanup_bitmap_surface_40acbc(normal_resource(), nullptr);
+  cleanup_bitmap_surface(normal_resource(), nullptr);
   return 0U;
 }
 
 std::uint32_t __cdecl default_register_exit() noexcept {
-  return static_cast<std::uint32_t>(append_heap_vector_boolean_481100(
+  return static_cast<std::uint32_t>(append_heap_vector_boolean(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           &cleanup_paint_resources))));
 }
@@ -251,12 +251,12 @@ const ActionDialogPaintDependencies kDefaultDependencies{
     &default_fill_rectangle,
     &default_delete_object,
     &default_get_text_extent,
-    &native_strlen_4813c0,
+    &native_strlen,
     &default_extract_record_text,
     &default_draw_text,
     &default_record_class,
     &default_record_condition,
-    &threshold_from_remainder_468c7d,
+    &threshold_from_remainder,
     &default_class_text,
     &default_create_pen,
     &default_select_object,

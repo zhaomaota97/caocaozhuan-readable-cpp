@@ -20,11 +20,11 @@ std::uint32_t default_validate(
 }
 
 std::uint8_t default_band(const void* table_entry) noexcept {
-  return nested_state_band_40c6ea(table_entry);
+  return nested_state_band(table_entry);
 }
 
 std::uint32_t default_remove(void* receiver, std::uint32_t band) noexcept {
-  return remove_action_record_468cdc(receiver, nullptr, band);
+  return remove_action_record(receiver, nullptr, band);
 }
 
 void default_store(
@@ -35,7 +35,7 @@ void default_store(
 }
 
 void default_notify(void* receiver, std::uint32_t band) noexcept {
-  update_action_dialog_unit_details_46942a(receiver, nullptr, band);
+  update_action_dialog_unit_details(receiver, nullptr, band);
 }
 
 std::uint32_t default_word(const void* source) noexcept {
@@ -44,7 +44,7 @@ std::uint32_t default_word(const void* source) noexcept {
 }
 
 void default_toggle(std::uint32_t value) noexcept {
-  toggle_action_selection_479a01(value);
+  toggle_action_selection(value);
 }
 
 constexpr ActionRecordCommitDependencies kDefaultDependencies = {
@@ -77,7 +77,7 @@ void reset_action_record_commit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall commit_action_record_468d7e(
+std::uint32_t __fastcall commit_action_record(
     void* receiver, void*, const std::uint8_t* record) noexcept {
   auto& hooks = action_record_commit_dependencies();
   auto* const source = reinterpret_cast<void*>(read_pointer(

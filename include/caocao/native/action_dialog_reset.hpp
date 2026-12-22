@@ -32,6 +32,6 @@ void reset_action_dialog_reset_dependencies() noexcept;
 // Native function 0x00469E77. Hide fixed window 0x004B600C, select surface 0x10
 // and refresh it, restore surface state/colors (0,0x1F,0), reselect surface zero
 // and reparent the fixed window under 0x004B6A68.
-void __cdecl reset_action_dialog_overlay_469e77() noexcept;
+void __cdecl reset_action_dialog_overlay() noexcept;
 
 }  // namespace caocao::native

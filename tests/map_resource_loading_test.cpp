@@ -130,31 +130,31 @@ int main() {
 
   prepare(0x00U, container.data());
   container[0] = 0xCCCCU;
-  load_map_resource_428857();
+  load_map_resource();
   expect_trace(10);
   expect_equal(trace.decoded_index, 0U);
   expect_equal(container[0], 0x28U);
   expect_equal(container[1], 0xDDDDU);
 
   prepare(0x49U, container.data());
-  load_map_resource_428857();
+  load_map_resource();
   expect_trace(10);
   expect_equal(trace.decoded_index, 0x49U);
   expect_equal(container[0], 0x71U);
 
   prepare(0x4AU, container.data());
-  load_map_resource_428857();
+  load_map_resource();
   expect_trace(10);
   expect_equal(trace.decoded_index, 0xFFD8U);
   expect_equal(container[0], 0U);
 
   prepare(0x78U, container.data());
-  load_map_resource_428857();
+  load_map_resource();
   expect_trace(10);
   expect_equal(trace.decoded_index, 0U);
   expect_equal(container[0], 0x28U);
 
-  const auto& table = map_resource_selector_table_48b8d0();
+  const auto& table = map_resource_selector_table();
   expect_equal(table[0x00], 0x28U);
   expect_equal(table[0x49], 0x71U);
   expect_equal(table[0x78], 0xFFU);

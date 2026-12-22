@@ -118,12 +118,12 @@ inline std::string run(const Vector& vector) {
   set_differential_global_value(
       0x004B422CU, static_cast<std::uint32_t>(vector.map_width) |
                        (static_cast<std::uint32_t>(vector.map_height) << 8U));
-  set_popup_window_handle_4b5fd8(0x004B5FD8U);
+  set_popup_window_handle(0x004B5FD8U);
 
   map_camera_move_dependencies() = {
       &visible, &refresh_region, &refresh_viewport,
       &retain_frame, &release_frame};
-  move_map_camera_454b7e(
+  move_map_camera(
       object.data(), nullptr, vector.x, vector.y, vector.mode);
   reset_map_camera_move_dependencies();
 

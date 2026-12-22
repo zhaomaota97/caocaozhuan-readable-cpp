@@ -16,12 +16,12 @@ constexpr std::uint32_t kScannedActionRecords = 0xAEU;
 
 std::uint32_t __fastcall system_condition_band(
     const void* condition_record) noexcept {
-  return nested_state_band_40c6ea(condition_record);
+  return nested_state_band(condition_record);
 }
 
 std::int32_t __cdecl system_configuration_clear(
     std::uint32_t index) noexcept {
-  return action_record_configuration_is_clear_41a190(index) ? 1 : 0;
+  return action_record_configuration_is_clear(index) ? 1 : 0;
 }
 
 std::uint32_t __fastcall system_record_triple(
@@ -53,7 +53,7 @@ void reset_action_record_count_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl count_action_records_467676(
+std::uint8_t __cdecl count_action_records(
     std::uint32_t selection) noexcept {
   auto& hooks = action_record_count_dependencies();
   const auto condition_address =

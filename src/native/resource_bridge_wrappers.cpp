@@ -43,9 +43,9 @@ constexpr ResourceBridgeDependencies kDefaultDependencies = {
     &unavailable_query,
     &unavailable_apply,
     &unavailable_constructor,
-    &construct_icon_resource_40b338,
-    &construct_icon_bridge_40b153,
-    &build_current_directory_path_418ed4,
+    &construct_icon_resource,
+    &construct_icon_bridge,
+    &build_current_directory_path,
     &system_load_library,
     &system_free_library,
 };
@@ -91,7 +91,7 @@ void reset_resource_bridge_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall initialize_resource_state_40b088(
+std::uint32_t __fastcall initialize_resource_state(
     void* receiver, void*) noexcept {
   const auto queried = static_cast<std::uint8_t>(
       resource_bridge_dependencies().query_41a284(0x6BU));
@@ -102,7 +102,7 @@ std::uint32_t __fastcall initialize_resource_state_40b088(
   return pointer_value(receiver);
 }
 
-std::uint32_t __fastcall construct_resource_bridge_40b127(
+std::uint32_t __fastcall construct_resource_bridge(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
@@ -111,7 +111,7 @@ std::uint32_t __fastcall construct_resource_bridge_40b127(
   return pointer_value(receiver);
 }
 
-std::uint32_t __fastcall construct_icon_bridge_40b153(
+std::uint32_t __fastcall construct_icon_bridge(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
@@ -122,7 +122,7 @@ std::uint32_t __fastcall construct_icon_bridge_40b153(
   return pointer_value(receiver);
 }
 
-std::uint32_t __fastcall construct_icon_resource_40b338(
+std::uint32_t __fastcall construct_icon_resource(
     void* receiver, void*, const char* resource_name, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
@@ -137,23 +137,23 @@ std::uint32_t __fastcall construct_icon_resource_40b338(
   return load_u32(receiver);
 }
 
-std::uint32_t __cdecl initialize_mgc_icon_40b5d1() noexcept {
+std::uint32_t __cdecl initialize_mgc_icon() noexcept {
   return construct_fixed(0x00492E0CU, 0x0048B1B0U, 0x1FU, 0U, 0U);
 }
 
-std::uint32_t __cdecl initialize_mgc_subicon_40b61d() noexcept {
+std::uint32_t __cdecl initialize_mgc_subicon() noexcept {
   return construct_fixed(0x00492E10U, 0x0048B1BCU, 0x1FU, 1U, 1U);
 }
 
-std::uint32_t __cdecl initialize_item_icon_40b669() noexcept {
+std::uint32_t __cdecl initialize_item_icon() noexcept {
   return construct_fixed(0x00492E18U, 0x0048B1C8U, 0x69U, 1U, 0U);
 }
 
-std::uint32_t __cdecl initialize_item_subicon_40b6b5() noexcept {
+std::uint32_t __cdecl initialize_item_subicon() noexcept {
   return construct_fixed(0x00492E14U, 0x0048B1D8U, 0x69U, 1U, 1U);
 }
 
-std::uint32_t __cdecl initialize_command_icon_40b701() noexcept {
+std::uint32_t __cdecl initialize_command_icon() noexcept {
   return construct_fixed(0x00492E1CU, 0x0048B1E8U, 4U, 1U, 0x10U);
 }
 

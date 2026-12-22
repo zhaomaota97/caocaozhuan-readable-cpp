@@ -236,7 +236,7 @@ inline std::int32_t __cdecl draw_471411(
     std::uint32_t format, std::uint32_t text_color,
     caocao::native::NativeControlRectangle* rectangle, void* parameters,
     std::int32_t shadow) noexcept {
-  return caocao::native::draw_window_control_text_471411(
+  return caocao::native::draw_window_control_text(
       device_context, text, count, format, text_color, rectangle, parameters,
       shadow);
 }
@@ -328,11 +328,11 @@ inline std::string run(Vector vector) {
   auto* const parameters = vector.params_valid ? vector.params : nullptr;
   std::int32_t result = 0;
   if (vector.operation == 0x471411U) {
-    result = caocao::native::draw_window_control_text_471411(
+    result = caocao::native::draw_window_control_text(
         device_context, vector.text.data(), vector.text_count, vector.format,
         vector.text_color, rectangle, parameters, vector.shadow);
   } else if (vector.operation == 0x4714e4U) {
-    result = caocao::native::draw_window_caption_text_4714e4(
+    result = caocao::native::draw_window_caption_text(
         device_context, window, vector.format, vector.text_color, rectangle,
         parameters, vector.shadow);
   } else {

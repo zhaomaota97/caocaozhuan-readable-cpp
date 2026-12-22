@@ -20,7 +20,7 @@ void reset_action_status_text_dependencies() noexcept;
 // then emitted as decrease for values below three and increase for values
 // above three. Value three produces no stat text. "Normal" is used when no text
 // has accumulated, and bit two at record +0x0D appends "action complete".
-void __cdecl set_action_status_text_478a0f(void* window,
+void __cdecl set_action_status_text(void* window,
                                             std::uint8_t unit_index) noexcept;
 
 }  // namespace caocao::native

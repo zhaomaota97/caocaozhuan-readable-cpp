@@ -216,32 +216,32 @@ inline std::string run(const Vector& vector) {
   std::string pointer_result;
   switch (vector.operation) {
     case 0x00460b9eU:
-      caocao::native::hide_main_window_if_unmarked_460b9e(
+      caocao::native::hide_main_window_if_unmarked(
           current.object.data(), nullptr);
       break;
     case 0x00460d59U:
-      caocao::native::reset_window_object_distance_460d59(
+      caocao::native::reset_window_object_distance(
           current.object.data(), nullptr);
       break;
     case 0x00461c20U: {
-      const auto pointer = caocao::native::initialize_window_object_distance_461c20(
+      const auto pointer = caocao::native::initialize_window_object_distance(
           current.object.data(), nullptr);
       pointer_result = pointer == current.object.data() ? "self" : "other";
       break;
     }
     case 0x00461c40U: {
       const auto pointer =
-          caocao::native::initialize_three_fields_461c40(
+          caocao::native::initialize_three_fields(
               current.object.data());
       pointer_result = pointer == current.object.data() ? "self" : "other";
       break;
     }
     case 0x00460c6cU:
-      caocao::native::draw_window_object_frame_460c6c(
+      caocao::native::draw_window_object_frame(
           current.object.data(), nullptr);
       break;
     case 0x00460cb1U:
-      caocao::native::capture_window_object_at_point_460cb1(
+      caocao::native::capture_window_object_at_point(
           current.object.data(), nullptr,
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(
               vector.main_window)),

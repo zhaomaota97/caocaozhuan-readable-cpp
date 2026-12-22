@@ -78,7 +78,7 @@ std::string hex32(std::uint32_t value) {
 
 std::string run(const Vector& vector) {
   auto* bytes = static_cast<std::uint8_t*>(
-      caocao::native::status_record_object_426aa8(0U));
+      caocao::native::status_record_object(0U));
   for (std::size_t record_index = 0; record_index < kRecordCount;
        ++record_index) {
     auto* record = bytes + record_index * kRecordBytes;
@@ -105,7 +105,7 @@ std::string run(const Vector& vector) {
   }
 
   caocao::native::set_differential_global_value(0x00498070U, vector.mask);
-  caocao::native::maintain_status_records_429c95();
+  caocao::native::maintain_status_records();
   const auto mask = caocao::native::global_state_snapshot().value_498070;
   std::ostringstream output;
   output << "name=" << vector.name

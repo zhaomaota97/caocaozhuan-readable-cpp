@@ -81,7 +81,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
 inline void __fastcall play_sound_reset(
     void* state, void*, std::int32_t sound, std::int32_t restart) noexcept {
   auto& current = context();
-  current.trace += state == caocao::native::fixed_global_sound_state_4b69b0()
+  current.trace += state == caocao::native::fixed_global_sound_state()
       ? "state=fixed" : "state=other";
   current.trace += ":sound=" + hex32(static_cast<std::uint32_t>(sound));
   current.trace += ":restart=" + hex32(static_cast<std::uint32_t>(restart));
@@ -159,27 +159,27 @@ inline std::string run(const Vector& vector) {
 
   switch (vector.operation) {
     case 0x00403147U:
-      restart_unit_sound_403147(current.unit.data());
+      restart_unit_sound(current.unit.data());
       break;
     case 0x0044F840U:
-      copy_indexed_mode5_44f840(
+      copy_indexed_mode5(
           current.object.data(), nullptr, vector.value);
       break;
     case 0x0044F880U:
-      copy_indexed_mode6_44f880(
+      copy_indexed_mode6(
           current.object.data(), nullptr, vector.value);
       break;
     case 0x004519E6U:
-      capture_surface_forward_4519e6(
+      capture_surface_forward(
           static_cast<std::int32_t>(vector.x),
           static_cast<std::int32_t>(vector.y), vector.width,
           static_cast<std::int32_t>(vector.height), current.bitmap.data());
       break;
     case 0x0045F85FU:
-      reset_fixed_window_object_45f85f();
+      reset_fixed_window_object();
       break;
     case 0x0045F850U:
-      reset_window_object_and_register_exit_45f850();
+      reset_window_object_and_register_exit();
       break;
     default:
       return {};

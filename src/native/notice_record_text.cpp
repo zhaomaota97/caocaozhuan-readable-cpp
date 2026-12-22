@@ -11,7 +11,7 @@ namespace caocao::native {
 namespace {
 
 constexpr NoticeRecordTextDependencies kDefaultDependencies = {
-    &load_resource_records_fa_40bfa4,
+    &load_resource_records_fa,
     &move_bytes_4807f0,
 };
 
@@ -27,7 +27,7 @@ void reset_notice_record_text_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall set_notice_text_from_record_449e52(
+void __fastcall set_notice_text_from_record(
     const std::uint8_t* selector) noexcept {
   const auto record_index = *selector;
   if (record_index >= 0x3AU) return;
@@ -36,7 +36,7 @@ void __fastcall set_notice_text_from_record_449e52(
   std::array<std::uint8_t, 0xD0> record{};
   hooks.load_record_40bfa4(record.data(), record_index);
   (void)hooks.move_bytes_4807f0(
-      notice_text_buffer_4b0758().data(), record.data(), 0x16U);
+      notice_text_buffer().data(), record.data(), 0x16U);
 }
 
 }  // namespace caocao::native

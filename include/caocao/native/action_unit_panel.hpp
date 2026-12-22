@@ -43,7 +43,7 @@ void reset_action_unit_panel_dependencies() noexcept;
 // 0x5A6 gates the entire panel; status values below 0xAE load a fixed
 // 0x00C8-byte status string, while zero-0x2A action records expose the native
 // "deployed/retreat" count format from record bytes 0x27 and 0x29.
-void __fastcall refresh_action_unit_panel_4783c1(
+void __fastcall refresh_action_unit_panel(
     void* action_record, void* unused_edx, void* dialog) noexcept;
 
 }  // namespace caocao::native

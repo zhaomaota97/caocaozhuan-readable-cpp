@@ -38,7 +38,7 @@ MicroWrapperDependencies& micro_wrapper_dependencies() noexcept;
 void reset_micro_wrapper_dependencies() noexcept;
 
 // Native function 0x00425C48. Run 0x00425FE0 and return one.
-std::uint32_t __fastcall call_25fe0_and_return_one_425c48(
+std::uint32_t __fastcall call_25fe0_and_return_one(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00417966. Forward receiver, 8 and string 0x004865F0.
@@ -55,12 +55,12 @@ std::uint32_t __fastcall forward_45bcd0(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x004758B0. Read receiver + 4 and end the dialog with two.
-std::uint32_t __fastcall end_dialog_two_4758b0(
+std::uint32_t __fastcall end_dialog_two(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0046A693. Register fixed object 0x004B66A8, size 0x10C,
 // flags two and destructor 0x0040ACBC through 0x004814E0.
-std::uint32_t __cdecl register_fixed_object_46a693() noexcept;
+std::uint32_t __cdecl register_fixed_object() noexcept;
 
 // Native function 0x004745FE. Forward receiver and one stack argument, with
 // trailing flag one, to 0x004745B1 and clean four stack bytes.

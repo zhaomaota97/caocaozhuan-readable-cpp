@@ -174,7 +174,7 @@ inline std::string run(const Vector& vector) {
       &destroy,
       "UNIT_SPC.E5",
   };
-  caocao::native::preview_action_special_image_403d85(
+  caocao::native::preview_action_special_image(
       receiver.data(), nullptr, vector.index);
   caocao::native::reset_action_special_image_preview_dependencies();
   std::uint32_t x = 0;

@@ -155,7 +155,7 @@ inline std::string run(const Vector& vector) {
   fill_palette(state.palette_497770.data(), vector.palette_seed);
   fill_lookup(state.lookup_4b1b28.data(), vector.lookup_seed);
 
-  caocao::native::blend_indexed_bitmap_42fd5a(
+  caocao::native::blend_indexed_bitmap(
       vector.width, vector.height, mask.data(), source.data(), destination.data(),
       vector.blend_amount, vector.mode,
       vector.use_optional_palette ? optional_palette.data() : nullptr,

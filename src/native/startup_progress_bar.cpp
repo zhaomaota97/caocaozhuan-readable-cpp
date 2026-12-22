@@ -18,20 +18,20 @@ T* native_pointer(std::uint32_t address) noexcept {
 }
 
 bool __cdecl default_editor_mode() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 constexpr StartupProgressBarDependencies kDefaultDependencies = {
     &default_editor_mode,
-    &select_surface_draw_base_47cae3,
-    &retain_render_frame_41e5db,
-    &set_selected_surface_mode_47d1ca,
-    &configure_selected_primary_surface_47d1f1,
-    &container_extent_pointer_47fa40,
-    &expand_draw_palette_47d38d,
-    &draw_surface_rectangle_47dbc3,
-    &release_render_frame_41e5f6,
-    &refresh_selected_window_surface_475fc7,
+    &select_surface_draw_base,
+    &retain_render_frame,
+    &set_selected_surface_mode,
+    &configure_selected_primary_surface,
+    &container_extent_pointer,
+    &expand_draw_palette,
+    &draw_surface_rectangle,
+    &release_render_frame,
+    &refresh_selected_window_surface,
 };
 
 StartupProgressBarDependencies dependencies = kDefaultDependencies;
@@ -54,7 +54,7 @@ void reset_startup_progress_bar_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_alignment_progress_bar_476715(
+void __cdecl render_alignment_progress_bar(
     std::uint8_t value) noexcept {
   auto& hooks = startup_progress_bar_dependencies();
   if (hooks.editor_mode_40b922()) return;
@@ -81,7 +81,7 @@ void __cdecl render_alignment_progress_bar_476715(
   hooks.release_frame_41e5f6();
   hooks.select_surface_47cae3(0);
   hooks.refresh_window_475fc7(
-      transition_window_object_4b6a98(), nullptr, 2);
+      transition_window_object(), nullptr, 2);
 }
 
 }  // namespace caocao::native

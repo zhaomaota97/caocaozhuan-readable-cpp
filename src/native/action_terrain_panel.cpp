@@ -115,7 +115,7 @@ void __cdecl default_format_description(
     char* output, std::uint32_t class_index) noexcept {
   if (class_index >= 0x35U) return;
   get_lzss_read_at_entry()(
-      fixed_owned_handle_4ae4bc(), nullptr,
+      fixed_owned_handle(), nullptr,
       static_cast<std::int32_t>(kDescriptionFirstRecord + class_index) *
           kDescriptionRecordSize,
       output, kDescriptionRecordSize);
@@ -148,37 +148,37 @@ std::uint8_t __fastcall default_find_unit(
 }
 
 bool __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 std::uint8_t __fastcall default_unit_state(
     const void* unit, void*) noexcept {
-  return byte_if_at_most_three_43fc1a(unit);
+  return byte_if_at_most_three(unit);
 }
 
 void* __fastcall default_reset_resource(void* resource) noexcept {
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index, void* output) noexcept {
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, index, static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_close_resource(
     std::uint32_t* resource) noexcept {
-  return close_owned_handle_4192c5(resource);
+  return close_owned_handle(resource);
 }
 
 std::uint32_t __fastcall default_destroy_resource(
     std::uint32_t* resource) noexcept {
-  return destroy_action_record_4032d0(resource);
+  return destroy_action_record(resource);
 }
 
 void* __cdecl default_movement_overlay(
@@ -191,28 +191,28 @@ void* __cdecl default_movement_overlay(
 std::uint32_t __fastcall default_container(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 void __cdecl default_select_surface(std::int32_t index) noexcept {
-  select_surface_draw_base_47cae3(index);
+  select_surface_draw_base(index);
 }
 
 void __cdecl default_set_surface_mode(std::uint32_t mode) noexcept {
-  set_selected_surface_mode_47d1ca(mode);
+  set_selected_surface_mode(mode);
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
 void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 std::uint32_t __cdecl default_global_value(
@@ -342,7 +342,7 @@ void reset_action_terrain_panel_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_terrain_panel_477b62(
+void __fastcall refresh_action_terrain_panel(
     void* action_record, void*, void* dialog) noexcept {
   auto& hooks = action_terrain_panel_dependencies();
   if (hooks.get_dlg_item(dialog, kPanelGateControl) == nullptr) return;
@@ -410,7 +410,7 @@ void __fastcall refresh_action_terrain_panel_477b62(
     if (!hooks.mode_is_three() || unit_index > 0x72U) {
       action_image *= 3U;
     } else {
-      const auto* const unit = differential_unit_record_4b2c50(unit_index);
+      const auto* const unit = differential_unit_record(unit_index);
       auto state = hooks.unit_state(unit, nullptr);
       state = state < 3U ? hooks.unit_state(unit, nullptr) : 2U;
       action_image = action_image * 3U + state;

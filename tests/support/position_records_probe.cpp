@@ -122,7 +122,7 @@ void run_vector(const Vector& vector) {
   status_record_dependencies().render_status_map_428b05 =
       &render_status_map;
   status_record_dependencies().random_modulo_47fb13 = &scripted_random;
-  status_record_dependencies().validate_map_footprint_42830a =
+  status_record_dependencies().validate_map_footprint =
       &scripted_validation;
 
   std::uint16_t x = 0xffffU;
@@ -130,7 +130,7 @@ void run_vector(const Vector& vector) {
   if (vector.function != 0x00428DABU) {
     throw std::runtime_error("unsupported function");
   }
-  choose_free_record_position_428dab(&x, &y, vector.mode);
+  choose_free_record_position(&x, &y, vector.mode);
   std::cout << "case=" << vector.name << " result=00000000"
             << " x=" << hex32(x) << " y=" << hex32(y)
             << " rng=" << random_count

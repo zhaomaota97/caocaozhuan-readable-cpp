@@ -128,7 +128,7 @@ inline std::string run(const Vector& vector) {
   auto& current = context();
   current.vector = &vector;
   current.trace.clear();
-  auto* const state = fixed_condition_state_4b3d08();
+  auto* const state = fixed_condition_state();
   std::memset(state, 0, 0x18U);
   set_differential_fixed_condition_value(0x004b3d10U, vector.flag);
   state[0x0cU] = vector.x1;
@@ -143,7 +143,7 @@ inline std::string run(const Vector& vector) {
       &set_origin, &read_camera_x, &read_camera_y,
       &initialize_checkerboard, &render_region, &set_deadline,
       &wait, &clear_checkerboard};
-  center_fixed_map_region_45a0ce(vector.force);
+  center_fixed_map_region(vector.force);
   reset_map_region_center_dependencies();
 
   return "name=" + vector.name + " trace=" + current.trace +

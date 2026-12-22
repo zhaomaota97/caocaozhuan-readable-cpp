@@ -57,7 +57,7 @@ void* load_pixel_pointer(const void* scene, std::size_t index) noexcept {
 
 }  // namespace
 
-void __fastcall update_scene_sound_40205e(
+void __fastcall update_scene_sound(
     const void* scene,
     const SceneLayerPresentationDependencies& dependencies) noexcept {
   auto* const fixed_sound = reinterpret_cast<void*>(kFixedSoundObject);
@@ -67,7 +67,7 @@ void __fastcall update_scene_sound_40205e(
       1);
 }
 
-std::uint32_t present_scene_layer_40208b(
+std::uint32_t present_scene_layer(
     void* scene, std::uint32_t layer, std::uint32_t capture_only,
     const SceneLayerPresentationDependencies& dependencies) noexcept {
   dependencies.select_surface_state(0U, 0U, 0U);
@@ -122,7 +122,7 @@ std::uint32_t present_scene_layer_40208b(
   return move_all ? 1U : 0U;
 }
 
-void capture_scene_record_402221(
+void capture_scene_record(
     const void* scene, std::uint32_t index,
     const SceneLayerPresentationDependencies& dependencies) noexcept {
   const auto record_index = static_cast<std::uint8_t>(index);

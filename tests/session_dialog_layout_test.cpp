@@ -27,14 +27,14 @@ int main() {
   object[0x0b] = 0x17;
   object[0x0c] = 0x19;
 
-  expect_equal(session_item_column_45d350(object.data(), 0x17U), 0x40U);
-  expect_equal(session_item_row_45d37a(object.data(), 0x17U), 0x08U);
-  expect_equal(session_drawable_column_45d3a2(object.data(), 0x17U), 0x40U);
-  expect_equal(session_drawable_row_45d3cc(object.data(), 0x17U), 0x08U);
+  expect_equal(session_item_column(object.data(), 0x17U), 0x40U);
+  expect_equal(session_item_row(object.data(), 0x17U), 0x08U);
+  expect_equal(session_drawable_column(object.data(), 0x17U), 0x40U);
+  expect_equal(session_drawable_row(object.data(), 0x17U), 0x08U);
 
-  expect_equal(session_item_column_45d350(object.data(), 0x20U), 0xb0U);
-  expect_equal(session_item_row_45d37a(object.data(), 0x20U), 0xa28U);
-  expect_equal(session_drawable_column_45d3a2(object.data(), 0x20U), 0xb0U);
-  expect_equal(session_drawable_row_45d3cc(object.data(), 0x20U), 0xa28U);
+  expect_equal(session_item_column(object.data(), 0x20U), 0xb0U);
+  expect_equal(session_item_row(object.data(), 0x20U), 0xa28U);
+  expect_equal(session_drawable_column(object.data(), 0x20U), 0xb0U);
+  expect_equal(session_drawable_row(object.data(), 0x20U), 0xa28U);
   return 0;
 }

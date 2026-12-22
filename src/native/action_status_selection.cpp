@@ -81,7 +81,7 @@ std::uint32_t __cdecl update_action_status_selection(
     case 3U: {
       const auto value = static_cast<std::uint8_t>(fourth);
       hooks.set_startup_mode(kind_byte, value);
-      fixed_condition_state_4b3d08()[0U] = value;
+      fixed_condition_state()[0U] = value;
       break;
     }
     default:

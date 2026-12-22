@@ -11,7 +11,7 @@ void destroy_object_range_reverse_481590(
     void* end, std::uint32_t stride, std::int32_t count,
     ObjectDestructor destroy) noexcept;
 
-void construct_object_range_forward_481440(
+void construct_object_range_forward(
     void* base, std::uint32_t stride, std::int32_t count,
     ObjectConstructor construct, ObjectDestructor destroy);
 

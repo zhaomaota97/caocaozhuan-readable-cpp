@@ -124,7 +124,7 @@ inline void __cdecl draw(std::int32_t x, std::int32_t y,
 
 inline std::string run(const Vector& vector) {
   using caocao::native::TextLayoutCursor;
-  using caocao::native::render_text_glyph_40f548;
+  using caocao::native::render_text_glyph;
   using caocao::native::reset_text_glyph_render_dependencies;
   using caocao::native::text_glyph_render_dependencies;
 
@@ -141,7 +141,7 @@ inline std::string run(const Vector& vector) {
   object.shadow_enabled = vector.shadow_enabled;
   object.shadow_index = vector.shadow_index;
 
-  const auto result = render_text_glyph_40f548(
+  const auto result = render_text_glyph(
       object, nullptr, vector.x, vector.y, vector.character,
       vector.render_mode);
   reset_text_glyph_render_dependencies();

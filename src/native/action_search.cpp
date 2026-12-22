@@ -43,12 +43,12 @@ const void* unit_record(std::uint8_t index) noexcept {
 }
 
 std::uint8_t __cdecl default_global_enabled() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 std::uint8_t __cdecl default_find_unit_by_action(
     std::uint32_t action_index) noexcept {
-  if (!global_byte_4ac63c_equals_3_40b922()) return 0xFFU;
+  if (!global_byte_4ac63c_equals_3()) return 0xFFU;
   const auto wanted = static_cast<std::uint16_t>(
       load_u32(address_pointer(
           kActionRecordBase + action_index * kActionRecordStride)) & 0x0FFFU);
@@ -107,12 +107,12 @@ void __cdecl default_map_dimensions(std::uint8_t* output) noexcept {
 
 const std::uint8_t* __cdecl default_neighbor(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
-  return action_neighbor_coordinates_4359f5(position, direction);
+  return action_neighbor_coordinates(position, direction);
 }
 
 std::uint8_t __cdecl default_occupant(
     const std::uint8_t* position) noexcept {
-  return action_occupant_at_tile_435884(position);
+  return action_occupant_at_tile(position);
 }
 
 std::uint32_t __fastcall default_expand_reachable_ranges(
@@ -172,11 +172,11 @@ void reset_action_search_dependencies() noexcept {
 
 std::uint8_t __fastcall find_unit_index_by_action_identity(
     const std::uint16_t* identifier, void*) noexcept {
-  if (!global_byte_4ac63c_equals_3_40b922()) return 0xFFU;
+  if (!global_byte_4ac63c_equals_3()) return 0xFFU;
   const auto wanted = record_word_mask_0fff(
       reinterpret_cast<const std::uint8_t*>(identifier));
   for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
-    const auto* const record = differential_unit_record_4b2c50(unit);
+    const auto* const record = differential_unit_record(unit);
     if (record != nullptr && record[0x0C] != 0U &&
         field_u32_45f670(record) == static_cast<std::uint32_t>(wanted)) {
       return unit;
@@ -188,7 +188,7 @@ std::uint8_t __fastcall find_unit_index_by_action_identity(
 std::uint8_t* __cdecl find_configured_unit_by_identity(
     std::uint32_t identity) noexcept {
   for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
-    auto* const record = differential_unit_record_4b2c50(unit);
+    auto* const record = differential_unit_record(unit);
     if (record != nullptr && field_u32_45f670(record) == identity &&
         record[0x0C] != 0U) {
       return record;

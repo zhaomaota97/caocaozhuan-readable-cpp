@@ -23,7 +23,7 @@ constexpr std::uint32_t kPaletteIndexCount = 0xecU;
 
 std::uint32_t __cdecl default_device_depth() noexcept {
   void* const window =
-      reinterpret_cast<void*>(game_window_handle_4b6a68());
+      reinterpret_cast<void*>(game_window_handle());
   auto* const device_context = ::GetDC(static_cast<HWND>(window));
   const auto depth = static_cast<std::uint32_t>(
       ::GetDeviceCaps(device_context, 12));
@@ -36,13 +36,13 @@ void __cdecl default_pump_message() noexcept {
 }
 
 void __cdecl default_set_surface_mode(std::uint32_t mode) noexcept {
-  set_selected_surface_mode_47d1ca(mode);
+  set_selected_surface_mode(mode);
 }
 
 void __cdecl default_animate_palette(
     std::int32_t first, std::uint32_t count,
     const std::uint8_t* source) noexcept {
-  update_animated_palette_47e867(first, count, source);
+  update_animated_palette(first, count, source);
 }
 
 void __cdecl default_set_deadline(std::uint32_t amount) noexcept {
@@ -53,12 +53,12 @@ void __cdecl default_wait_for_deadline() noexcept {
   wait_for_timing_42c4e0();
 }
 
-void __cdecl default_release_fixed_window_objects_475efa() noexcept {
-  release_transition_object_475efa(transition_window_object_4b6a98());
+void __cdecl default_release_fixed_window_objects() noexcept {
+  release_transition_object(transition_window_object());
 }
 
-void __cdecl default_flush_fixed_window_objects_475f45() noexcept {
-  flush_transition_object_475f45(transition_window_object_4b6a98());
+void __cdecl default_flush_fixed_window_objects() noexcept {
+  flush_transition_object(transition_window_object());
 }
 
 PaletteTransitionDependencies dependencies{
@@ -68,8 +68,8 @@ PaletteTransitionDependencies dependencies{
     &default_animate_palette,
     &default_set_deadline,
     &default_wait_for_deadline,
-    &default_release_fixed_window_objects_475efa,
-    &default_flush_fixed_window_objects_475f45,
+    &default_release_fixed_window_objects,
+    &default_flush_fixed_window_objects,
 };
 
 std::array<std::uint8_t, 0x300> build_scaled_palette(
@@ -111,12 +111,12 @@ void reset_palette_transition_dependencies() noexcept {
       &default_animate_palette,
       &default_set_deadline,
       &default_wait_for_deadline,
-      &default_release_fixed_window_objects_475efa,
-      &default_flush_fixed_window_objects_475f45,
+      &default_release_fixed_window_objects,
+      &default_flush_fixed_window_objects,
   };
 }
 
-void fade_loaded_palette_41e231(std::int32_t mode) noexcept {
+void fade_loaded_palette(std::int32_t mode) noexcept {
   if (mode == 0) {
     animate_scaled_entries({});
     return;
@@ -136,11 +136,11 @@ void fade_loaded_palette_41e231(std::int32_t mode) noexcept {
   }
 }
 
-void fade_palette_to_black_41e222() noexcept {
-  fade_loaded_palette_41e231(0);
+void fade_palette_to_black() noexcept {
+  fade_loaded_palette(0);
 }
 
-void restore_loaded_palette_41e405() noexcept {
+void restore_loaded_palette() noexcept {
   const auto device_depth = dependencies.get_device_depth();
   dependencies.set_surface_mode(7U);
 
@@ -161,16 +161,16 @@ void restore_loaded_palette_41e405() noexcept {
           static_cast<std::size_t>(kFirstPaletteIndex) * 3U);
   dependencies.set_deadline(3U);
   dependencies.wait_for_deadline();
-  dependencies.flush_fixed_window_objects_475f45();
+  dependencies.flush_fixed_window_objects();
 }
 
-void release_and_fade_loaded_palette_41e5c2() noexcept {
-  dependencies.release_fixed_window_objects_475efa();
-  fade_loaded_palette_41e231(1);
+void release_and_fade_loaded_palette() noexcept {
+  dependencies.release_fixed_window_objects();
+  fade_loaded_palette(1);
 }
 
-std::uint32_t release_and_fade_and_return_one_413ee2() noexcept {
-  release_and_fade_loaded_palette_41e5c2();
+std::uint32_t release_and_fade_and_return_one() noexcept {
+  release_and_fade_loaded_palette();
   return 1U;
 }
 

@@ -140,7 +140,7 @@ inline std::string run(const Vector& vector) {
   current = {&vector, 0U, 0U, std::string()};
 
   auto* const layout = static_cast<std::uint8_t*>(
-      caocao::native::window_layout_object_4b4250());
+      caocao::native::window_layout_object());
   store_u32(layout, 0x14U, vector.width);
   store_u32(layout, 0x18U, vector.height);
 

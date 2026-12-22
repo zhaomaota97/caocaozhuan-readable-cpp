@@ -188,13 +188,13 @@ inline Context& context() {
 
 inline std::uint8_t unit_index_from_pointer(const void* pointer) {
   const auto base = reinterpret_cast<std::uintptr_t>(
-      caocao::native::differential_unit_record_4b2c50(0U));
+      caocao::native::differential_unit_record(0U));
   return static_cast<std::uint8_t>(
       (reinterpret_cast<std::uintptr_t>(pointer) - base) / 0x24U);
 }
 
 inline bool static_cursor(const void* object) {
-  return object == caocao::native::map_selection_coordinate_4b4244();
+  return object == caocao::native::map_selection_coordinate();
 }
 
 inline std::uintptr_t __fastcall initialize(void* object) noexcept {
@@ -364,11 +364,11 @@ inline Result run(const Vector& vector) {
   current.cursor = {0xFFU, 0xFFU};
   current.cell = {0U, 0U, 0U, 0U};
 
-  seed_differential_unit_records_4b2c50(0U);
+  seed_differential_unit_records(0U);
   set_differential_global_value(0x004B422CU, 0x140AU);
-  set_game_window_handle_4b6a68(0x12345678U);
-  set_secondary_window_handle_4b7508(0x87654321U);
-  set_map_selection_state_4541a9(
+  set_game_window_handle(0x12345678U);
+  set_secondary_window_handle(0x87654321U);
+  set_map_selection_state(
       vector.initialization_flags, vector.coordinate_x,
       vector.coordinate_y, vector.edge_state, vector.unit_index);
 
@@ -377,7 +377,7 @@ inline Result run(const Vector& vector) {
   hooks.initialize_pair_45f710 = &initialize;
   hooks.register_exit_481100 = &register_exit;
   hooks.send_message = &send_message;
-  hooks.refresh_map_state_453e32 = &refresh_state;
+  hooks.refresh_map_state = &refresh_state;
   hooks.refresh_cursor_453ea8 = &refresh_cursor_function;
   hooks.update_cursor_454003 = &update_cursor;
   hooks.copy_coordinates_4065a0 = &copy_coordinates;
@@ -386,7 +386,7 @@ inline Result run(const Vector& vector) {
   hooks.pump_message_47eac4 = &pump_message;
   hooks.map_interaction_state_454709 = &map_state;
   hooks.timing_ready_42f7f0 = &timing_ready;
-  hooks.increment_record_05_406730 = &increment_record;
+  hooks.increment_record_05 = &increment_record;
   hooks.refresh_map_region_453b13 = &refresh_map;
   hooks.start_delay_42c4cb = &start_delay;
   hooks.unit_configuration_418c90 = &unit_configuration;
@@ -396,28 +396,28 @@ inline Result run(const Vector& vector) {
   hooks.unit_flag_406710 = &unit_flag;
   hooks.is_window_visible = &is_visible;
   hooks.action_identity_45f670 = &action_identity;
-  hooks.select_action_identity_479795 = &select_identity;
+  hooks.select_action_identity = &select_identity;
 
   std::array<std::uint8_t, 0x1B88> object{};
-  const auto* const returned = select_map_interaction_4541a9(
+  const auto* const returned = select_map_interaction(
       object.data(), nullptr, vector.mode, vector.selected_index);
   Result result;
   result.trace = current.trace;
   result.coordinate = {
-      map_selection_coordinate_4b4244()[0],
-      map_selection_coordinate_4b4244()[1]};
-  result.initialization_flags = map_selection_initialization_flags_4b4240();
-  result.edge_state = map_selection_edge_state_4b4234();
-  result.unit_index = map_selection_unit_index_4b5dd8();
+      map_selection_coordinate()[0],
+      map_selection_coordinate()[1]};
+  result.initialization_flags = map_selection_initialization_flags();
+  result.edge_state = map_selection_edge_state();
+  result.unit_index = map_selection_unit_index();
   if (returned[0] != result.coordinate[0] ||
       returned[1] != result.coordinate[1]) {
     result.trace += "return-mismatch;";
   }
 
   reset_map_selection_interaction_dependencies();
-  set_map_selection_state_4541a9(0U, 0U, 0U, 0U, 0U);
-  set_game_window_handle_4b6a68(0U);
-  set_secondary_window_handle_4b7508(0U);
+  set_map_selection_state(0U, 0U, 0U, 0U, 0U);
+  set_game_window_handle(0U);
+  set_secondary_window_handle(0U);
   set_differential_global_value(0x004B422CU, 0U);
   current.active = nullptr;
   return result;

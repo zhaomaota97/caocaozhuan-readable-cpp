@@ -18,7 +18,7 @@ namespace {
 
 std::intptr_t __fastcall system_create_dialog(
     void* object, void*, std::uint32_t resource, void* parent) noexcept {
-  return create_dynamic_dialog_46d0c8(object, nullptr, resource, parent);
+  return create_dynamic_dialog(object, nullptr, resource, parent);
 }
 
 std::uint32_t __fastcall system_field_41a170(
@@ -74,7 +74,7 @@ std::int32_t __stdcall system_set_window_position(
 }
 
 void __cdecl system_center_window(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 void __cdecl system_format_window_text(
@@ -160,7 +160,7 @@ void __cdecl format_window_text_461ddc(
   (void)hooks.set_window_text(window, buffer);
 }
 
-void __fastcall resize_help_dialog_470e93(void* receiver, void*) noexcept {
+void __fastcall resize_help_dialog(void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   const auto parent = *reinterpret_cast<void* const*>(
       static_cast<const std::uint8_t*>(receiver) + 0x04U);

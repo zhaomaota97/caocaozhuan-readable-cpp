@@ -313,18 +313,18 @@ inline std::string run(const Vector& vector) {
     std::array<std::uint8_t, 0x400> palette_entries{};
     fill_local_pattern(palette_entries.data(), active.seed,
                        palette_entries.size());
-    returned = raw(allocate_system_palette_47f445(
+    returned = raw(allocate_system_palette(
         static_cast<std::int32_t>(active.first),
         static_cast<std::int32_t>(active.count),
         palette_entries.data()));
   } else if (active.function == 0x0047f56cU) {
-    rebuild_black_reserved_palette_47f56c();
+    rebuild_black_reserved_palette();
   } else if (active.function == 0x0047c754U) {
-    rebuild_surface_palette_47c754(
+    rebuild_surface_palette(
         static_cast<std::int32_t>(active.first),
         static_cast<std::int32_t>(active.count));
   } else if (active.function == 0x0047cd4fU) {
-    initialize_surface_palette_47cd4f();
+    initialize_surface_palette();
   } else {
     throw std::runtime_error("unknown palette rebuild function");
   }
@@ -334,11 +334,11 @@ inline std::string run(const Vector& vector) {
   output << "name=" << active.name << " function=" << hex8(active.function)
          << " return=" << hex8(returned) << " palette="
          << hex8(state.palette_4b8bdc) << " range="
-         << hex8(state.range_first_4b8bd8) << ','
-         << hex8(state.range_count_4b9ad8) << " legacy="
-         << hex8(state.legacy_palette_mode_4b7db0) << " surfaces="
+         << hex8(state.range_first) << ','
+         << hex8(state.range_count) << " legacy="
+         << hex8(state.legacy_palette_mode) << " surfaces="
          << hex8(state.surface_count_4bc028) << " block="
-         << bytes_hex(state.palette_block_4b9548) << " entries="
+         << bytes_hex(state.palette_block) << " entries="
          << bytes_hex(state.native_entries_4b9e10) << " events=";
   if (events.empty()) {
     output << "none";

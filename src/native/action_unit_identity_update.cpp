@@ -18,7 +18,7 @@ std::uint32_t __fastcall default_read_selector(
 }
 
 bool __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 std::uint8_t default_find_unit_by_action(
@@ -71,7 +71,7 @@ std::uint32_t __cdecl update_unit_identity_from_action(
       static_cast<std::uint16_t>(action));
   if (unit != 0xFFU) {
     hooks.store_unit_field(
-        differential_unit_record_4b2c50(unit),
+        differential_unit_record(unit),
         static_cast<std::uint16_t>(value) != 0U ? 1U : 0U);
   }
   return 1U;

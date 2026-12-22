@@ -22,7 +22,7 @@ std::uint8_t __fastcall default_select_unit(
     void* window_state, void* unused_edx, std::uint32_t unit_argument,
     std::uint32_t range_argument, std::uint32_t interaction_argument,
     std::uint32_t class_argument) noexcept {
-  return select_unit_action_45533d(
+  return select_unit_action(
       window_state, unused_edx, static_cast<std::uint8_t>(unit_argument),
       static_cast<std::uint8_t>(range_argument),
       static_cast<std::uint8_t>(interaction_argument),
@@ -56,27 +56,27 @@ std::uint8_t __fastcall default_item_value(
 
 void __fastcall default_apply_attack_limit(
     std::uint8_t* unit_record, void* context, std::uint32_t limit) noexcept {
-  action_record_apply_score_cap_500_43f6cd(
+  action_record_apply_score_cap_500(
       reinterpret_cast<std::uint32_t*>(unit_record), context, limit);
 }
 
 void __fastcall default_apply_movement_limit(
     std::uint8_t* unit_record, void* context, std::uint32_t limit) noexcept {
-  action_record_apply_score_cap_43f70e(
+  action_record_apply_score_cap(
       reinterpret_cast<std::uint32_t*>(unit_record), context, limit);
 }
 
 constexpr UnitSlotActionDependencies kDefaultDependencies = {
     &default_select_unit,
     &default_action_record_index,
-    &upgrade_action_availability_41c4e9,
+    &upgrade_action_availability,
     &default_render_effect,
     &default_action_record_state,
     &default_item_value,
     &set_action_digit_408950,
-    &action_score_limit_500_40721b,
+    &action_score_limit_500,
     &default_apply_attack_limit,
-    &action_score_limit_250_40724a,
+    &action_score_limit_250,
     &default_apply_movement_limit,
 };
 
@@ -113,18 +113,18 @@ void __fastcall prepare_unit_slot_action(void* object, void*) noexcept {
   const auto preserved_bits = object_bits & 0xFFFFFF00U;
 
   const auto selected_unit = hooks.select_unit(
-      window_layout_object_4b4250(), nullptr,
+      window_layout_object(), nullptr,
       preserved_bits | load_value<std::uint8_t>(object, 2U),
       preserved_bits | load_value<std::uint8_t>(object, 0x18U), 4U,
       preserved_bits | load_value<std::uint8_t>(object, 0U));
   store_value<std::uint8_t>(object, 3U, selected_unit);
   if (selected_unit == kInvalidUnit) return;
 
-  auto* const unit_record = differential_unit_record_4b2c50(selected_unit);
+  auto* const unit_record = differential_unit_record(selected_unit);
   store_value<const std::uint8_t*>(object, 8U, unit_record);
 
   const auto action_index = hooks.action_record_index(unit_record, nullptr);
-  auto* const action_record = differential_action_record_4a1b68(action_index);
+  auto* const action_record = differential_action_record(action_index);
   store_value<const std::uint8_t*>(object, 0x10U, action_record);
 
   if (hooks.check_availability(

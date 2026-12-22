@@ -13,7 +13,7 @@ constexpr std::uintptr_t kActionSoundState = 0x00497750U;
 void __fastcall default_set_bits(
     void* object, void* unused_edx, std::uint32_t bits) noexcept {
   (void)unused_edx;
-  set_byte_bits_442718(object, bits);
+  set_byte_bits(object, bits);
 }
 
 const ActionSoundResultDependencies kDefaultDependencies = {
@@ -34,7 +34,7 @@ void reset_action_sound_result_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall mark_action_sound_result_43dda8(
+void __fastcall mark_action_sound_result(
     void* object, void* unused_edx, std::uint8_t sound) noexcept {
   (void)unused_edx;
   auto& hooks = action_sound_result_dependencies();

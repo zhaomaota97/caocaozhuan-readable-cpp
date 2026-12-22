@@ -24,18 +24,18 @@ int __stdcall capture_text(void*, const char* text) noexcept {
 }
 
 void reset_record(std::uint8_t unit_index = 0U) {
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   captured.clear();
   if (unit_index != 0xffU) {
     auto* const record =
-        caocao::native::differential_unit_record_4b2c50(unit_index);
+        caocao::native::differential_unit_record(unit_index);
     (void)record;
   }
 }
 
 void set_neutral_stats() {
   auto* const record =
-      caocao::native::differential_unit_record_4b2c50(0U);
+      caocao::native::differential_unit_record(0U);
   record[0x18] = 3U;
   record[0x1a] = 3U;
   record[0x19] = 3U;
@@ -55,33 +55,33 @@ int main() {
   constexpr char complete[] = "\xD5\xFD\xB3\xA3 \xD0\xD0\xB6\xAF\xCD\xEA\xB1\xCF";
 
   reset_record(0xffU);
-  set_action_status_text_478a0f(reinterpret_cast<void*>(0x610000U), 0xffU);
+  set_action_status_text(reinterpret_cast<void*>(0x610000U), 0xffU);
   expect(captured == normal);
 
   reset_record();
   set_neutral_stats();
-  set_action_status_text_478a0f(reinterpret_cast<void*>(0x610000U), 0U);
+  set_action_status_text(reinterpret_cast<void*>(0x610000U), 0U);
   expect(captured == normal);
 
   reset_record();
   set_neutral_stats();
-  differential_unit_record_4b2c50(0U)[0x1e] = 8U;
-  set_action_status_text_478a0f(reinterpret_cast<void*>(0x610000U), 0U);
+  differential_unit_record(0U)[0x1e] = 8U;
+  set_action_status_text(reinterpret_cast<void*>(0x610000U), 0U);
   expect(captured == confused);
 
   reset_record();
   set_neutral_stats();
-  differential_unit_record_4b2c50(0U)[0x18] = 2U;
-  set_action_status_text_478a0f(reinterpret_cast<void*>(0x610000U), 0U);
+  differential_unit_record(0U)[0x18] = 2U;
+  set_action_status_text(reinterpret_cast<void*>(0x610000U), 0U);
   expect(captured == decrease);
 
   reset_record();
   set_neutral_stats();
   {
-    auto* const record = differential_unit_record_4b2c50(0U);
+    auto* const record = differential_unit_record(0U);
     record[0x0d] = 2U;
   }
-  set_action_status_text_478a0f(reinterpret_cast<void*>(0x610000U), 0U);
+  set_action_status_text(reinterpret_cast<void*>(0x610000U), 0U);
   expect(captured == complete);
 
   reset_action_status_text_dependencies();

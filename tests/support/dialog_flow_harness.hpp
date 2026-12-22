@@ -91,8 +91,8 @@ class FlowHarness {
   FlowResult run() {
     auto& state = caocao::native::dialog_flow_state();
     state = {};
-    state.end_marker_48bad8 = 0xDEADBEEFU;
-    state.container_result_496f60 = 0x13572468U;
+    state.end_marker = 0xDEADBEEFU;
+    state.container_result = 0x13572468U;
     clear_.fill(0xa5U);
     order_.clear();
     dialog_count_ = 0;
@@ -121,7 +121,7 @@ class FlowHarness {
     caocao::native::set_dialog_parent(
         reinterpret_cast<void*>(0x45670000U));
     active_ = this;
-    const auto result = caocao::native::run_start_dialog_flow_41bf67();
+    const auto result = caocao::native::run_start_dialog_flow();
     active_ = nullptr;
     caocao::native::set_dialog_box_param_a_entry(previous_entry);
     caocao::native::set_dialog_instance(previous_instance);
@@ -133,7 +133,7 @@ class FlowHarness {
     output.order = order_;
     output.dialog_count = dialog_count_;
     output.state = state;
-    output.extent = state.container_result_496f60;
+    output.extent = state.container_result;
     output.clear_is_zero = std::all_of(
         clear_.begin(), clear_.end(), [](std::uint8_t value) {
           return value == 0;
@@ -237,7 +237,7 @@ class FlowHarness {
       self.arguments_are_valid_ = false;
     }
     ++self.dialog_count_;
-    caocao::native::dialog_flow_state().selected_option_49773c = selection;
+    caocao::native::dialog_flow_state().selected_option = selection;
     return static_cast<std::intptr_t>(self.vector_.dialog_return);
   }
 
@@ -268,9 +268,9 @@ inline std::string format_flow_result(
   output += text({' ', 's', 't', 'a', 't', 'u', 's', '='});
   output += hex8(static_cast<std::uint32_t>(result.state.status_48b4c8));
   output += text({' ', 's', 'e', 'l', 'e', 'c', 't', 'e', 'd', '='});
-  output += hex8(result.state.selected_option_49773c);
+  output += hex8(result.state.selected_option);
   output += text({' ', 'e', 'n', 'd', '='});
-  output += hex8(result.state.end_marker_48bad8);
+  output += hex8(result.state.end_marker);
   output += text({' ', 'e', 'x', 't', 'e', 'n', 't', '='});
   output += hex8(result.extent);
   output += text({' ', 'c', 'l', 'e', 'a', 'r', '='});

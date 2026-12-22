@@ -99,7 +99,7 @@ std::uint32_t execute(const Vector& vector, std::string& events) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case Operation::audio:
-      result = cd_audio_is_playing_holder_47462c(
+      result = cd_audio_is_playing_holder(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.holder)));
       break;
     case Operation::classify: {
@@ -107,18 +107,18 @@ std::uint32_t execute(const Vector& vector, std::string& events) {
           static_cast<std::uint8_t>(vector.coordinate),
           static_cast<std::uint8_t>(vector.coordinate >> 8),
       };
-      result = classify_tile_action_4351c0(coordinate);
+      result = classify_tile_action(coordinate);
       break;
     }
     case Operation::selected_copy: {
-      result = copy_selected_record_nondigits_4430e0(&vector.index) ==
+      result = copy_selected_record_nondigits(&vector.index) ==
                        state.storage
                    ? 1U
                    : 0U;
       break;
     }
     case Operation::bounded_copy: {
-      auto* const returned = copy_record_nondigits_below_512_406760(vector.index);
+      auto* const returned = copy_record_nondigits_below_512(vector.index);
       if (vector.index >= 0x200U) state.events << "copy:none:";
       result = returned == state.storage ? 1U : 0U;
       break;

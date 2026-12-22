@@ -28,14 +28,14 @@ bool __cdecl default_group_is_first(const void* record) noexcept {
 
 std::uint8_t* __cdecl default_path_buffer() noexcept {
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
-      container_extent_pointer_47fa40(
+      container_extent_pointer(
           reinterpret_cast<void*>(kMapContainer), 0, 0, 4)) +
       kPathBufferOffset);
 }
 
 std::uint8_t __cdecl default_tile_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 std::uint8_t* __cdecl default_copy_pair(
@@ -47,17 +47,17 @@ std::uint8_t* __cdecl default_copy_pair(
 
 std::uint32_t __cdecl default_coordinates_equal(
     const std::uint8_t* left, const std::uint8_t* right) noexcept {
-  return equal_first_two_bytes_43b420(left, right);
+  return equal_first_two_bytes(left, right);
 }
 
 const std::uint8_t* __cdecl default_neighbor_coordinates(
     const std::uint8_t* coordinates, std::uint32_t direction) noexcept {
-  return action_neighbor_coordinates_4359f5(coordinates, direction);
+  return action_neighbor_coordinates(coordinates, direction);
 }
 
 std::uint32_t __fastcall default_has_adjacent_opponent(
     const void* object, void*, const std::uint8_t* coordinates) noexcept {
-  return action_has_adjacent_opponent_437d59(
+  return action_has_adjacent_opponent(
       object, nullptr, coordinates);
 }
 
@@ -73,13 +73,13 @@ std::uint8_t __cdecl default_action_code(
 
 std::uint8_t __fastcall default_action_cost(
     const void* object, void*, std::uint8_t action) noexcept {
-  return action_movement_cost_43f7cf(object, nullptr, action);
+  return action_movement_cost(object, nullptr, action);
 }
 
 void __cdecl default_finalize_area(
     const std::uint8_t* coordinates, std::uint32_t amount,
     std::uint8_t unit) noexcept {
-  action_fill_block_area_438178(
+  action_fill_block_area(
       coordinates, static_cast<std::int32_t>(amount), unit);
 }
 
@@ -111,7 +111,7 @@ void reset_action_path_search_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t* __fastcall action_search_path_437e2e(
+std::uint8_t* __fastcall action_search_path(
     const void* object, void*, const std::uint8_t* target,
     const std::uint8_t* start, std::uint8_t budget,
     std::uint8_t finalize_mode) noexcept {

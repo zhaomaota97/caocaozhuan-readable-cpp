@@ -30,7 +30,7 @@ void reset_action_text_render_dependencies() noexcept;
 
 // Native function 0x00464D62. Select the action-list text shadow from the
 // native global mode and virtual row query, then draw the text with count -1.
-void __fastcall draw_action_text_464d62(
+void __fastcall draw_action_text(
     void* owner, void* unused_edx, void* action_row, char* text,
     NativeTextRectangle* rectangle, std::uint32_t flags) noexcept;
 

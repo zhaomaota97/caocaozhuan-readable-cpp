@@ -381,33 +381,33 @@ std::string run_vector(const Vector& vector) {
   std::array<std::int32_t, 2> point{{vector.point_x, vector.point_y}};
   std::uint32_t result = 0;
   if (vector.operation == "selection") {
-    set_session_selection_45c085(object.data(),
+    set_session_selection(object.data(),
                                  static_cast<std::uint8_t>(vector.argument));
   } else if (vector.operation == "attach") {
-    attach_session_dialog_window_45c528(
+    attach_session_dialog_window(
         object.data(), reinterpret_cast<void*>(vector.argument));
   } else if (vector.operation == "previous") {
-    send_session_previous_command_45d275(object.data());
+    send_session_previous_command(object.data());
   } else if (vector.operation == "next") {
-    send_session_next_command_45d299(object.data());
+    send_session_next_command(object.data());
   } else if (vector.operation == "hover") {
-    result = session_hover_region_45df3c(point.data());
+    result = session_hover_region(point.data());
   } else if (vector.operation == "status-text") {
-    update_session_status_text_45daa5(object.data());
+    update_session_status_text(object.data());
   } else if (vector.operation == "hover-enter") {
-    result = enter_session_hover_45dfa6(object.data(), point.data());
+    result = enter_session_hover(object.data(), point.data());
   } else if (vector.operation == "hover-track") {
-    result = track_session_hover_45e002(object.data(), point.data());
+    result = track_session_hover(object.data(), point.data());
   } else if (vector.operation == "finalize-selection") {
-    finalize_session_selection_45d7af(object.data());
+    finalize_session_selection(object.data());
   } else if (vector.operation == "render-items") {
-    render_session_items_45d217(object.data());
+    render_session_items(object.data());
   } else if (vector.operation == "refresh-units") {
-    refresh_session_units_45ce20(object.data());
+    refresh_session_units(object.data());
   } else if (vector.operation == "draw-unit") {
-    draw_session_unit_45cca0(object.data(), vector.argument);
+    draw_session_unit(object.data(), vector.argument);
   } else if (vector.operation == "draw-unit-overlay") {
-    draw_session_unit_with_overlay_45cd34(object.data(), vector.argument);
+    draw_session_unit_with_overlay(object.data(), vector.argument);
   } else if (vector.operation == "render-session-item") {
     render_session_item_45ce6d(object.data(), vector.argument);
   } else {

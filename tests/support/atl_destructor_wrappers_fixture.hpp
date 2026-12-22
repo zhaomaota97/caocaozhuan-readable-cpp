@@ -107,13 +107,13 @@ inline std::string run(const Vector& vector) {
   caocao::native::small_passthrough_wrapper_dependencies().call_40e460 =
       &call_40e460;
   caocao::native::native_object_lifecycle_dependencies().
-      destroy_base_object_46279f = &call_46279f;
+      destroy_base_object = &call_46279f;
   if (vector.operation == 0x00472EF0U) {
-    caocao::native::destroy_lambda_472ef0(object.data(), nullptr);
+    caocao::native::destroy_lambda(object.data(), nullptr);
   } else if (vector.operation == 0x00472F10U) {
-    caocao::native::destroy_lambda_members_472f10(object.data(), nullptr);
+    caocao::native::destroy_lambda_members(object.data(), nullptr);
   } else if (vector.operation == 0x00475880U) {
-    caocao::native::destroy_atl_window_module_475880(object.data(), nullptr);
+    caocao::native::destroy_atl_window_module(object.data(), nullptr);
   } else {
     caocao::native::reset_small_passthrough_wrapper_dependencies();
     caocao::native::reset_native_object_lifecycle_dependencies();

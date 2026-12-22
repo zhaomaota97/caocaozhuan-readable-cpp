@@ -44,7 +44,7 @@ void* __stdcall default_get_dlg_item(
 
 void __cdecl default_refresh_fixed_object() noexcept {
   std::size_t byte_count = 0;
-  refresh_action_equipment_object_4658c0(
+  refresh_action_equipment_object(
       differential_global_object_4b6c78(byte_count), nullptr);
 }
 
@@ -65,11 +65,11 @@ std::intptr_t __stdcall default_send_message(
 
 std::uint32_t __fastcall default_slot_byte(
     const void* entry, void*, std::uint32_t class_index) noexcept {
-  return action_equipment_slot_byte_409580(entry, nullptr, class_index);
+  return action_equipment_slot_byte(entry, nullptr, class_index);
 }
 
 std::uint32_t __cdecl default_selected_action() noexcept {
-  return selected_action_list_index_4b7504();
+  return selected_action_list_index();
 }
 
 std::uint32_t __cdecl default_action_table_entry(
@@ -78,7 +78,7 @@ std::uint32_t __cdecl default_action_table_entry(
 }
 
 void* __cdecl default_action_record(std::uint32_t index) noexcept {
-  return differential_action_record_4a1b68(index);
+  return differential_action_record(index);
 }
 
 constexpr ActionEquipmentPanelDependencies kDefaultPanelDependencies = {
@@ -124,18 +124,18 @@ void reset_action_equipment_object_dependencies() noexcept {
   object_dependencies = kDefaultObjectDependencies;
 }
 
-std::uint32_t __fastcall action_equipment_slot_byte_409580(
+std::uint32_t __fastcall action_equipment_slot_byte(
     const void* entry, void*, std::uint32_t class_index) noexcept {
   return load_u8(entry, kEquipmentClassOffset + class_index);
 }
 
-std::uint8_t* differential_action_equipment_table_4af4c0(
+std::uint8_t* differential_action_equipment_table(
     std::size_t& byte_count) noexcept {
   byte_count = equipment_table_4af4c0.size();
   return equipment_table_4af4c0.data();
 }
 
-void __fastcall refresh_action_equipment_object_4658c0(
+void __fastcall refresh_action_equipment_object(
     void* object, void*) noexcept {
   auto& hooks = action_equipment_object_dependencies();
   if (load_u8(object, 0x14) == 0U) {
@@ -166,7 +166,7 @@ void __fastcall refresh_action_equipment_object_4658c0(
   hooks.select_row(object, nullptr, 0U, 0U);
 }
 
-void __cdecl refresh_action_equipment_panel_478615(void* dialog) noexcept {
+void __cdecl refresh_action_equipment_panel(void* dialog) noexcept {
   auto& hooks = action_equipment_panel_dependencies();
   if (hooks.get_dlg_item(dialog, kEquipmentChildId) != nullptr) {
     hooks.refresh_fixed_object();

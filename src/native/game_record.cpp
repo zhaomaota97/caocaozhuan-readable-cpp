@@ -62,7 +62,7 @@ std::uint8_t* copy_record_prefix(std::uint8_t* destination,
   return destination;
 }
 
-std::uint8_t* decode_binary_record_header_40dcce(
+std::uint8_t* decode_binary_record_header(
     std::uint8_t* record, const std::uint8_t* source) noexcept {
   write_u32(record, 0x00, read_u16(source, 0x00));
   write_u32(record, 0x04, read_u16(source, 0x02));
@@ -73,7 +73,7 @@ std::uint8_t* decode_binary_record_header_40dcce(
   return const_cast<std::uint8_t*>(source + 0x24);
 }
 
-std::uint8_t* decode_binary_record_body_40ddaf(
+std::uint8_t* decode_binary_record_body(
     std::uint8_t* record, const std::uint8_t* source) noexcept {
   for (std::size_t index = 0; index < 10; ++index) {
     record[index] = source[index];
@@ -91,7 +91,7 @@ std::uint8_t* decode_binary_record_body_40ddaf(
   return const_cast<std::uint8_t*>(source + 0x46);
 }
 
-std::uint8_t* decode_unit_record_408be3(
+std::uint8_t* decode_unit_record(
     std::uint8_t* record, std::uint16_t selector, const std::uint8_t* source,
     std::int32_t variant) noexcept {
   const std::uint16_t stored_selector =
@@ -154,7 +154,7 @@ std::uint8_t* decode_unit_record_408be3(
   return const_cast<std::uint8_t*>(cursor + 3);
 }
 
-std::uint8_t* decode_serialized_unit_record_40cc65(
+std::uint8_t* decode_serialized_unit_record(
     std::uint8_t* record, const std::uint8_t* source) noexcept {
   write_u32(record, 0x0C, read_u32(source, 0));
   record[0x05] = source[4];
@@ -189,7 +189,7 @@ std::uint8_t* decode_serialized_unit_record_40cc65(
   return const_cast<std::uint8_t*>(source + 17);
 }
 
-std::uint8_t* encode_serialized_unit_record_40cf6a(
+std::uint8_t* encode_serialized_unit_record(
     const std::uint8_t* record, std::uint8_t* destination) noexcept {
   write_u32(destination, 0, read_u32(record, 0x0C));
   destination[4] = record[0x05];
@@ -226,7 +226,7 @@ std::uint8_t* encode_serialized_unit_record_40cf6a(
   return destination + 17;
 }
 
-std::uint8_t* __fastcall parse_record_header_40c537(
+std::uint8_t* __fastcall parse_record_header(
     void* record_pointer, void*, const std::uint8_t* source) noexcept {
   auto* record = static_cast<std::uint8_t*>(record_pointer);
   for (std::size_t index = 0; index < 16; ++index) {
@@ -248,21 +248,21 @@ std::uint8_t __fastcall scaled_state_value_40c674(
     void* record, void*, std::uint32_t count) noexcept {
   std::uint8_t value = field_u8_41dd70(record);
   const std::uint8_t increment = field_u8_41ddf0(record);
-  if (!nested_state_band_is_below_two_40c74c(record)) return value;
+  if (!nested_state_band_is_below_two(record)) return value;
 
   const auto limit = static_cast<std::int32_t>(
       static_cast<std::uint32_t>(count & 0xFFU) - 1U);
   for (std::int32_t index = 0; index < limit; ++index) {
     value = static_cast<std::uint8_t>(
-        saturating_byte_sum_47fab5(value, increment, 0xFFU));
+        saturating_byte_sum(value, increment, 0xFFU));
   }
   return value;
 }
 
-std::int32_t __fastcall state_value_minus_18_40c812(
+std::int32_t __fastcall state_value_minus_18(
     void* record, void*) noexcept {
   const auto* bytes = static_cast<const std::uint8_t*>(record);
-  const std::uint8_t value = nested_state_band_is_below_two_40c74c(record)
+  const std::uint8_t value = nested_state_band_is_below_two(record)
                                  ? bytes[0x14]
                                  : bytes[0x11];
   return static_cast<std::int32_t>(value) - 0x12;
@@ -282,7 +282,7 @@ void __fastcall initialize_action_record_40cb81(
   record[0x07] = 0;
   record[0x12] = 0;
   for (std::uint32_t index = 0; index < 200; ++index) {
-    fill_indexed_triplet_ff_40d4f3(record, index);
+    fill_indexed_triplet_ff(record, index);
   }
   for (std::size_t index = 0; index < 17; ++index) {
     record[0x26B + index] = 0;
@@ -292,13 +292,13 @@ void __fastcall initialize_action_record_40cb81(
   std::memset(record + 0x294, 0xFF, 0x14);
 }
 
-std::uint32_t unit_condition_value_40c7a9(
+std::uint32_t unit_condition_value(
     const std::uint8_t* entry, std::uint32_t modifier) noexcept {
   std::uint32_t value =
       (static_cast<std::uint32_t>(entry[0x12]) * 300U) >> 2U;
   if (entry[0x12] == 0xFFU) {
     value = 0xFFFFU;
-  } else if (nested_state_band_is_below_two_40c74c(entry)) {
+  } else if (nested_state_band_is_below_two(entry)) {
     value = (value * ((modifier & 0xFFU) + 1U)) >> 1U;
   }
   return value;
@@ -313,9 +313,9 @@ std::uint8_t unit_action_icon_40d51b(
   const std::uint8_t* const entry = entry_table + entry_index * 0x19U;
   std::uint8_t icon = 0xFFU;
 
-  fill_indexed_triplet_ff_40d4f3(record, index);
-  if (nested_state_band_is_below_two_40c74c(entry) &&
-      !nested_early_state_flag_40c76e(entry) && action_type == 3U) {
+  fill_indexed_triplet_ff(record, index);
+  if (nested_state_band_is_below_two(entry) &&
+      !nested_early_state_flag(entry) && action_type == 3U) {
     switch (entry[0x11]) {
       case 0: icon = 0x67; break;
       case 2:
@@ -332,48 +332,48 @@ std::uint8_t unit_action_icon_40d51b(
   return icon;
 }
 
-std::uint8_t adjust_record_key_or_condition_40da45(
+std::uint8_t adjust_record_key_or_condition(
     std::uint8_t* record, const std::uint8_t* entry_table,
     std::uint32_t value) noexcept {
-  if (record_key_binding_is_below_63_40dad3(record, value)) {
-    const std::uint8_t index = keyboard_byte_40d9c4(value);
+  if (record_key_binding_is_below_63(record, value)) {
+    const std::uint8_t index = keyboard_byte(value);
     ++record[0x26B + index];
     return record[0x26B + index];
   }
 
   const std::uint8_t* const entry =
       entry_table + static_cast<std::uint8_t>(value) * 0x19U;
-  add_to_clamped_value_40dbed(record, unit_condition_value_40c7a9(entry, 0));
+  add_to_clamped_value(record, unit_condition_value(entry, 0));
   return 0;
 }
 
-void decrement_record_key_binding_40d955(
+void decrement_record_key_binding(
     std::uint8_t* record, std::uint32_t value) noexcept {
-  const auto index = keyboard_byte_40d9c4(value);
+  const auto index = keyboard_byte(value);
   if (index != 0xFFU) {
     auto& binding = record[0x26B + index];
     if (binding != 0) --binding;
   }
 }
 
-void set_record_key_binding_40dafb(
+void set_record_key_binding(
     std::uint8_t* record, std::uint32_t value,
     std::uint32_t binding) noexcept {
-  const auto index = keyboard_byte_40d9c4(value);
+  const auto index = keyboard_byte(value);
   if (index != 0xFFU) {
     record[0x26B + index] = static_cast<std::uint8_t>(binding);
   }
 }
 
-std::uint8_t record_key_binding_40db3e(
+std::uint8_t record_key_binding(
     const std::uint8_t* record, std::uint32_t value) noexcept {
-  const auto index = keyboard_byte_40d9c4(value);
+  const auto index = keyboard_byte(value);
   return index == 0xFFU ? 0xFFU : record[0x26B + index];
 }
 
-bool record_key_binding_is_below_63_40dad3(
+bool record_key_binding_is_below_63(
     const std::uint8_t* record, std::uint32_t value) noexcept {
-  return record_key_binding_40db3e(record, value) < 99U;
+  return record_key_binding(record, value) < 99U;
 }
 
 std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept {
@@ -546,9 +546,9 @@ std::uint8_t configuration_byte_2a(const std::uint8_t* record) noexcept {
   return record[0x2A];
 }
 
-bool action_record_configuration_is_clear_41a190(
+bool action_record_configuration_is_clear(
     std::uint32_t index) noexcept {
-  const auto* const record = differential_action_record_4a1b68(index);
+  const auto* const record = differential_action_record(index);
   if (record == nullptr) return true;
   return configuration_byte_2a(record) == 0U;
 }
@@ -565,7 +565,7 @@ std::uint32_t evaluate_action_condition_value(
       static_cast<std::uint32_t>(condition_base - kObjectTableStorageBase) +
       static_cast<std::uint32_t>(condition_index) * condition_stride;
   const auto* const condition = storage.data() + condition_offset;
-  const auto band = nested_state_band_40c6ea(condition);
+  const auto band = nested_state_band(condition);
   if (band == 3U) return 0U;
   if (band == 2U) {
     const auto tag = condition[0x17];

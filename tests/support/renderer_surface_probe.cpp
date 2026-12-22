@@ -205,21 +205,21 @@ std::string run_vector(const Vector& vector_value) {
   set_word(0x004ba21cU, 0);
 
   if (active.function == 0x0047c883U) {
-    add_surface_dirty_rectangle_47c883(
+    add_surface_dirty_rectangle(
         static_cast<std::int32_t>(active.x), static_cast<std::int32_t>(active.y),
         static_cast<std::int32_t>(active.width),
         static_cast<std::int32_t>(active.height));
   } else if (active.function == 0x0047c966U) {
-    blend_surface_rectangle_47c966(
+    blend_surface_rectangle(
         static_cast<std::int32_t>(active.current_index),
         static_cast<std::int32_t>(active.x), static_cast<std::int32_t>(active.y),
         static_cast<std::int32_t>(active.width),
         static_cast<std::int32_t>(active.height));
   } else if (active.function == 0x0047cae3U) {
-    select_surface_draw_base_47cae3(
+    select_surface_draw_base(
         static_cast<std::int32_t>(active.current_index));
   } else if (active.function == 0x0041e68fU) {
-    refresh_selected_surface_41e68f();
+    refresh_selected_surface();
   }
 
   const auto state = surface_update_snapshot();
@@ -230,7 +230,7 @@ std::string run_vector(const Vector& vector_value) {
          << " index=" << hex8(state.current_surface_index)
          << " update=" << hex8(state.update_mode_4bc018)
          << " disable=" << hex8(state.copy_disabled_4bc02c)
-         << " legacy=" << hex8(state.legacy_palette_mode_4b7db0)
+         << " legacy=" << hex8(state.legacy_palette_mode)
          << " rect="
          << hex8(std::bit_cast<std::uint32_t>(state.rectangle_x_4b7dc8))
          << "," << hex8(std::bit_cast<std::uint32_t>(state.rectangle_y_4b7f58))

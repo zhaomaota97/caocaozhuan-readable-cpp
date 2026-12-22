@@ -89,9 +89,9 @@ inline std::uint8_t __fastcall record_state(
 
 inline void __cdecl release_frame() noexcept {
   context().trace += "wait;";
-  caocao::native::set_render_frame_lock_count_497a70(
+  caocao::native::set_render_frame_lock_count(
       static_cast<std::uint8_t>(
-          caocao::native::render_frame_lock_count_497a70() - 1U));
+          caocao::native::render_frame_lock_count() - 1U));
 }
 
 inline std::uintptr_t __fastcall record_coordinates(void*, void*) noexcept {
@@ -155,18 +155,18 @@ inline std::string run(const Vector& vector) {
   hooks.release_frame_41e5f6 = &release_frame;
   hooks.record_coordinates_403360 = &record_coordinates;
   hooks.copy_coordinates_4065a0 = &copy_coordinates;
-  hooks.prepare_origin_45461c = &prepare;
-  hooks.center_origin_45503f = &center;
-  hooks.resolve_cursor_4544d3 = &resolve;
+  hooks.prepare_origin = &prepare;
+  hooks.center_origin = &center;
+  hooks.resolve_cursor = &resolve;
   hooks.reset_panel_44049e = &reset_panel;
-  set_render_frame_lock_count_497a70(
+  set_render_frame_lock_count(
       static_cast<std::uint8_t>(vector.lock_count));
 
-  focus_map_on_unit_455298(object.data(), nullptr, 0U);
-  const auto lock_count = render_frame_lock_count_497a70();
+  focus_map_on_unit(object.data(), nullptr, 0U);
+  const auto lock_count = render_frame_lock_count();
 
   reset_map_unit_camera_focus_dependencies();
-  set_render_frame_lock_count_497a70(0);
+  set_render_frame_lock_count(0);
   current.active = nullptr;
   return "name=" + vector.name + " trace=" + current.trace +
       " lock=" + hex2(lock_count);

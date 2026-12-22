@@ -40,7 +40,7 @@ std::uint32_t __fastcall default_mask(
 }
 
 void __fastcall default_reset(void* receiver, void*) noexcept {
-  reset_forwarded_object_44049e(receiver, nullptr);
+  reset_forwarded_object(receiver, nullptr);
 }
 
 void __fastcall default_store(
@@ -63,7 +63,7 @@ void __fastcall unavailable_display(
 }
 
 void __fastcall default_refresh_state(void* map, void*) noexcept {
-  refresh_map_state_453e32(map, nullptr);
+  refresh_map_state(map, nullptr);
 }
 
 void __fastcall unavailable_align(
@@ -100,7 +100,7 @@ std::uint32_t __cdecl default_cursor_code() noexcept {
 }
 
 void __cdecl default_delay(std::int32_t iterations) noexcept {
-  run_cursor_hold_iterations_42c646(iterations);
+  run_cursor_hold_iterations(iterations);
 }
 
 void __fastcall unavailable_close(void* map, void*) noexcept { (void)map; }
@@ -112,7 +112,7 @@ std::uint8_t __fastcall default_item_value(
 
 std::uint8_t __cdecl default_selected_mode(
     std::uint32_t selected_index) noexcept {
-  return range_class_2_or_3_44171e(selected_index);
+  return range_class_2_or_3(selected_index);
 }
 
 constexpr ActionPanelUpdateDependencies kDefaultDependencies = {
@@ -165,7 +165,7 @@ void __fastcall update_action_panel_441488(
   auto* const coordinate = bytes + 6U;
   auto* const map = reinterpret_cast<void*>(kMapReceiver);
 
-  hooks.configure_map_45503f(
+  hooks.configure_map(
       map, nullptr, coordinate[0], coordinate[1]);
   hooks.update_cursor_4544d3(map, nullptr, coordinate);
 
@@ -182,7 +182,7 @@ void __fastcall update_action_panel_441488(
         if (first != 0xFFU) {
           const auto second = hooks.variant_43f8be(
               static_cast<const std::uint32_t*>(receiver), nullptr);
-          hooks.display_action_4539dc(
+          hooks.display_action(
               map, nullptr, coordinate_word(coordinate), second, 0U);
         }
       }
@@ -193,12 +193,12 @@ void __fastcall update_action_panel_441488(
         if (first != 0xFFU) {
           const auto second = hooks.variant_43f8be(
               static_cast<const std::uint32_t*>(receiver), nullptr);
-          hooks.display_action_4539dc(
+          hooks.display_action(
               map, nullptr, coordinate_word(coordinate), second, 0U);
         }
       } else {
         hooks.refresh_state_453e32(map, nullptr);
-        hooks.align_map_454f10(map, nullptr, unit_index, 0U);
+        hooks.align_map(map, nullptr, unit_index, 0U);
         hooks.select_unit_453a40(map, nullptr, unit_index);
         auto* const unit_record = reinterpret_cast<void*>(
             kUnitRecords + static_cast<std::uint32_t>(unit_index) *
@@ -214,12 +214,12 @@ void __fastcall update_action_panel_441488(
         const auto first = hooks.item_value_418c90(item_record, nullptr);
         if (first != 0xFFU) {
           const auto second = hooks.item_value_418c90(item_record, nullptr);
-          hooks.display_action_4539dc(
+          hooks.display_action(
               map, nullptr, coordinate_word(coordinate), second, 0U);
         }
       } else {
         hooks.refresh_state_453e32(map, nullptr);
-        hooks.align_map_454f10(map, nullptr, unit_index, 0U);
+        hooks.align_map(map, nullptr, unit_index, 0U);
         hooks.select_unit_453a40(map, nullptr, unit_index);
         auto* const unit_record = reinterpret_cast<void*>(
             kUnitRecords + static_cast<std::uint32_t>(unit_index) *
@@ -234,14 +234,14 @@ void __fastcall update_action_panel_441488(
     hooks.increment_406730(
         reinterpret_cast<std::uint8_t*>(kIncrementRecord), nullptr);
     hooks.refresh_region_453b13(map, nullptr);
-    if (hooks.cursor_code_42c56b() != 0U) break;
+    if (hooks.cursor_code() != 0U) break;
     hooks.delay_42c646(4);
   }
 
   hooks.close_45461c(map, nullptr);
   hooks.refresh_state_453e32(map, nullptr);
   hooks.store_4350f0(map, nullptr, 0U);
-  hooks.display_action_4539dc(
+  hooks.display_action(
       map, nullptr, coordinate_word(coordinate), 0xFFU, 0U);
   hooks.refresh_region_453b13(map, nullptr);
 }

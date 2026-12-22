@@ -39,7 +39,7 @@ std::int32_t wrapping_add(std::int32_t left, std::int32_t right) noexcept {
 }
 
 const void* __cdecl default_unit_record(std::uint32_t index) noexcept {
-  return differential_unit_record_4b2c50(index & 0xffU);
+  return differential_unit_record(index & 0xffU);
 }
 
 std::uint32_t __fastcall default_query_identity(
@@ -82,8 +82,8 @@ std::uint32_t __fastcall default_unit_value(
 std::uint32_t __fastcall default_action_score(
     const void* action_record, void*, std::uint32_t column) noexcept {
   switch (column) {
-    case 4: return action_score_limit_500_40721b(action_record, nullptr);
-    case 5: return action_score_limit_250_40724a(action_record, nullptr);
+    case 4: return action_score_limit_500(action_record, nullptr);
+    case 5: return action_score_limit_250(action_record, nullptr);
     case 6: return action_stat_407126(action_record, nullptr);
     case 7: return action_stat_407188(action_record, nullptr);
     case 8: return action_stat_407157(action_record, nullptr);
@@ -137,17 +137,17 @@ const char* __cdecl default_class_text(std::uint32_t class_index) noexcept {
 
 std::uint32_t __cdecl default_threshold(
     std::uint32_t value, std::uint32_t threshold) noexcept {
-  return threshold_from_remainder_468c7d(value, threshold);
+  return threshold_from_remainder(value, threshold);
 }
 
 char* __cdecl default_copy_string(
     char* output, const char* source) noexcept {
-  return string_copy_47fc7d(output, source);
+  return string_copy(output, source);
 }
 
 std::uint8_t* __cdecl default_copy_fixed_string(
     std::uint8_t* output, const std::uint8_t* source) noexcept {
-  return copy_c_string_481190(output, source);
+  return copy_c_string(output, source);
 }
 
 std::uint32_t __stdcall default_set_text_color(
@@ -188,7 +188,7 @@ void reset_action_row_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_action_row_47a64f(
+void __fastcall render_action_row(
     void* object, void*, void* action_row) noexcept {
   auto& hooks = dependencies;
   const auto action_index = read_field<std::int32_t>(action_row, 0x08U);
@@ -271,7 +271,7 @@ void __fastcall render_action_row_47a64f(
                 action_record, nullptr, 0x2bU)));
         break;
       case 2:
-        format_into_buffer_480422(
+        format_into_buffer(
             reinterpret_cast<char*>(text.data()), "%u",
             static_cast<std::uint32_t>(hooks.record_byte(
                 action_record, nullptr, 0x2cU)));
@@ -283,7 +283,7 @@ void __fastcall render_action_row_47a64f(
           (void)hooks.copy_fixed_string(
               text.data(), reinterpret_cast<const std::uint8_t*>("MAX"));
         } else {
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%u",
               static_cast<std::uint32_t>(hooks.record_byte(
                   action_record, nullptr, 0x2dU)));
@@ -296,7 +296,7 @@ void __fastcall render_action_row_47a64f(
               action_record, nullptr, column);
           const auto repeated = hooks.action_score(
               action_record, nullptr, column);
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%3u/%3u",
               repeated, maximum);
         } else {
@@ -308,7 +308,7 @@ void __fastcall render_action_row_47a64f(
               action_record, nullptr, column);
           const auto current = hooks.unit_value(
               unit_record, nullptr, column);
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%3u/%3u",
               current, maximum);
         }
@@ -319,7 +319,7 @@ void __fastcall render_action_row_47a64f(
               action_record, nullptr, column);
           const auto repeated = hooks.action_score(
               action_record, nullptr, column);
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%3u/%3u",
               repeated, maximum);
         } else {
@@ -331,7 +331,7 @@ void __fastcall render_action_row_47a64f(
               action_record, nullptr, column);
           const auto current = hooks.unit_value(
               unit_record, nullptr, column);
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%3u/%3u",
               current, maximum);
         }
@@ -342,7 +342,7 @@ void __fastcall render_action_row_47a64f(
       case 9:
       case 10:
         if (unit_index == 0xffU) {
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%u",
               hooks.action_stat(action_record, nullptr, column));
         } else {
@@ -357,7 +357,7 @@ void __fastcall render_action_row_47a64f(
               if (repeated_attribute >= 4U) saved_color = 0xff0000U;
             }
           }
-          format_into_buffer_480422(
+          format_into_buffer(
               reinterpret_cast<char*>(text.data()), "%u",
               hooks.unit_stat(unit_record, nullptr, column));
         }
@@ -370,7 +370,7 @@ void __fastcall render_action_row_47a64f(
     if (saved_color != 0xffffffffU) {
       saved_color = hooks.set_text_color(device_context, saved_color);
     }
-    draw_action_text_464d62(
+    draw_action_text(
         object, nullptr, action_row, reinterpret_cast<char*>(text.data()),
         &rectangle, flags);
     rectangle.left = wrapping_add(rectangle.right, 5);

@@ -136,7 +136,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   if (vector.operation == 0x0042F114U) {
     std::array<std::uint8_t, 64> output{};
-    format_fullwidth_decimal_42f114(
+    format_fullwidth_decimal(
         reinterpret_cast<char*>(output.data()), vector.value);
     return hex_bytes(output.data(), output.size());
   }
@@ -145,11 +145,11 @@ inline std::string run(const Vector& vector) {
     std::vector<std::string> storage;
     auto pointers = make_string_pointers(vector.text, storage);
     std::array<std::uint8_t, 0x134> object{};
-    title_string_list_dependencies().construct_records_481440 =
+    title_string_list_dependencies().construct_records =
         &construct_title_records;
     const auto minimum_width = vector.values.empty() ? 0U : vector.values[0];
     const auto maximum_rows = vector.values.size() < 2U ? 0U : vector.values[1];
-    initialize_title_string_list_42f890(
+    initialize_title_string_list(
         object.data(), nullptr, pointers.data(),
         vector.format.empty() ? nullptr : vector.format.data(),
         minimum_width, maximum_rows);
@@ -183,13 +183,13 @@ inline std::string run(const Vector& vector) {
     arguments[argument++] = vector.values[index];
   }
 
-  auto* output = title_text_buffer_4b1a18();
+  auto* output = title_text_buffer();
   std::fill_n(output, kTitleTextBufferSize, '\0');
   if (vector.operation == 0x0042F422U) {
-    forward_title_format_42f422(
+    forward_title_format(
         arguments[0], arguments[1], arguments[2], arguments[3]);
   } else {
-    format_title_text_42f190(arguments.data());
+    format_title_text(arguments.data());
   }
   return hex_bytes(output, kTitleTextBufferSize);
 }

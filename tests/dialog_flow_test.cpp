@@ -19,7 +19,7 @@ void check(const caocao::test_support::FlowVector& vector,
   require(static_cast<std::uint32_t>(result.result) == expected_result);
   require(static_cast<std::uint32_t>(result.state.status_48b4c8) ==
           expected_status);
-  require(result.state.end_marker_48bad8 == expected_end);
+  require(result.state.end_marker == expected_end);
   require(result.dialog_count == expected_dialogs);
   require(result.extent == 0x22223333U);
   require(result.clear_is_zero);

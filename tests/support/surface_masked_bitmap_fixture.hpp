@@ -147,7 +147,7 @@ inline std::string run(const Vector& vector) {
   const auto y = std::bit_cast<std::int32_t>(vector["y"]);
   const auto width = vector["width"];
   const auto height = std::bit_cast<std::int32_t>(vector["height"]);
-  draw_surface_masked_bitmap_47e382(x, y, width, height, bitmap.data());
+  draw_surface_masked_bitmap(x, y, width, height, bitmap.data());
 
   const auto state = surface_update_snapshot();
   std::ostringstream output;

@@ -45,28 +45,28 @@ void __fastcall default_follow_unit(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint32_t unit) noexcept {
   (void)unused_edx;
-  follow_map_unit_455123(object, nullptr, x, y, unit);
+  follow_map_unit(object, nullptr, x, y, unit);
 }
 
 void __fastcall default_refresh_map(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  refresh_action_map_43fcc9(record, nullptr);
+  refresh_action_map(record, nullptr);
 }
 
 const ActionPanelRenderDependencies kDefaultDependencies = {
-    &preview_action_attack_image_403b8f,
+    &preview_action_attack_image,
     &default_record_state,
-    &select_unit_action_image_435829,
-    &preview_action_special_image_403d85,
+    &select_unit_action_image,
+    &preview_action_special_image,
     &default_store_state,
     &default_coordinates,
     &default_follow_unit,
     &random_less_than_47fb32,
-    &format_action_unit_message_40c02f,
+    &format_action_unit_message,
     &default_refresh_map,
-    &apply_restored_unit_action_45965d,
-    &animate_action_unit_frames_4044e9,
+    &apply_restored_unit_action,
+    &animate_action_unit_frames,
 };
 
 ActionPanelRenderDependencies dependencies = kDefaultDependencies;
@@ -96,14 +96,14 @@ void __fastcall render_action_panel_405744(
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   bytes[1] = bytes[0x10];
 
-  hooks.attack_preview_403b8f(receiver, nullptr);
+  hooks.attack_preview(receiver, nullptr);
   auto* const selected_record = reinterpret_cast<std::uint8_t*>(
       kUnitRecords + static_cast<std::uint32_t>(bytes[1]) *
           kUnitRecordStride);
   const auto state = hooks.record_state_43e320(selected_record, nullptr);
   hooks.select_unit_435829(bytes[1], bytes[0]);
-  hooks.special_preview_403d85(receiver, nullptr, 0U);
-  hooks.store_record_byte_406670(selected_record, nullptr, state);
+  hooks.special_preview(receiver, nullptr, 0U);
+  hooks.store_record_byte(selected_record, nullptr, state);
   hooks.select_unit_435829(bytes[1], 0xFFU);
 
   const auto target_record = reinterpret_cast<const void*>(
@@ -112,7 +112,7 @@ void __fastcall render_action_panel_405744(
       target_record, nullptr);
   const auto* const coordinates = reinterpret_cast<const std::uint8_t*>(
       coordinate_pointer);
-  hooks.follow_unit_455123(
+  hooks.follow_unit(
       reinterpret_cast<void*>(kMapState), nullptr, coordinates[0],
       coordinates[1], bytes[1]);
 
@@ -122,7 +122,7 @@ void __fastcall render_action_panel_405744(
     std::array<std::uint8_t, 0xCC> text{};
     hooks.format_text_40c02f(text.data(), unit);
     hooks.refresh_map_43fcc9(target_record, nullptr);
-    hooks.restore_unit_45965d(text.data(), unit);
+    hooks.restore_unit(text.data(), unit);
   }
   hooks.finish_4044e9(receiver, nullptr);
 }

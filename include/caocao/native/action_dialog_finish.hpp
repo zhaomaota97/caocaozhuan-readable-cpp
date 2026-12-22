@@ -58,7 +58,7 @@ struct ActionDialogFinishDependencies {
   ActionDialogFinishShowWindowEntry show_window;
   ActionDialogFinishRecordEntry action_record_is_clear_41a190;
   ActionDialogFinishMessageEntry send_message;
-  ActionDialogFinishNotifyEntry notify_selection_469ecb;
+  ActionDialogFinishNotifyEntry notify_selection;
   ActionDialogFinishGetDcEntry get_device_context;
   ActionDialogFinishDeviceCapsEntry get_device_caps;
   ActionDialogFinishMulDivEntry multiply_divide;
@@ -71,7 +71,7 @@ void reset_action_dialog_finish_dependencies() noexcept;
 // Native function 0x00469C60. Attach the three action-detail windows, place
 // and show the fixed overlay, rebuild the 0xAE-record list, notify selection
 // code nine, then install the native icon-derived list row height.
-void __fastcall finish_action_dialog_469c60(
+void __fastcall finish_action_dialog(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

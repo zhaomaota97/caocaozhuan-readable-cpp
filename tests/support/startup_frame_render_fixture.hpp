@@ -171,26 +171,26 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.trace.clear();
   current.bitmap.fill(0xA5U);
-  startup_image_cache_a_48bad8() = vector.cache_a;
-  startup_image_cache_b_48badc() = vector.cache_b;
-  startup_image_side_497a74() = vector.state;
+  startup_image_cache_a() = vector.cache_a;
+  startup_image_cache_b() = vector.cache_b;
+  startup_image_side() = vector.state;
   install_dependencies();
 
   if (vector.function == 0x0041E8BAU) {
-    draw_fixed_startup_image_41e8ba(
+    draw_fixed_startup_image(
         std::bit_cast<std::int32_t>(vector.x),
         std::bit_cast<std::int32_t>(vector.y), current.bitmap.data());
   } else if (vector.function == 0x0041E8E1U) {
-    draw_cached_startup_image_41e8e1(
+    draw_cached_startup_image(
         std::bit_cast<std::int32_t>(vector.x),
         std::bit_cast<std::int32_t>(vector.y), vector.selector);
   } else if (vector.function == 0x0041E61FU) {
-    capture_mode_seven_bitmap_41e61f(
+    capture_mode_seven_bitmap(
         std::bit_cast<std::int32_t>(vector.x),
         std::bit_cast<std::int32_t>(vector.y), vector.width,
         std::bit_cast<std::int32_t>(vector.height), current.bitmap.data());
   } else if (vector.function == 0x0041E64AU) {
-    draw_configured_bitmap_41e64a(
+    draw_configured_bitmap(
         std::bit_cast<std::int32_t>(vector.x),
         std::bit_cast<std::int32_t>(vector.y), vector.width,
         std::bit_cast<std::int32_t>(vector.height), vector.color,
@@ -199,9 +199,9 @@ inline std::string run(const Vector& vector) {
 
   reset_startup_frame_render_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +
-         " state=" + hex32(startup_image_cache_a_48bad8()) + ':' +
-         hex32(startup_image_cache_b_48badc()) + ':' +
-         hex32(startup_image_side_497a74());
+         " state=" + hex32(startup_image_cache_a()) + ':' +
+         hex32(startup_image_cache_b()) + ':' +
+         hex32(startup_image_side());
 }
 
 }  // namespace startup_frame_render_test_support

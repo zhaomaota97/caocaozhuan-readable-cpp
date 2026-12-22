@@ -25,7 +25,7 @@ int main() {
   for (const auto value : image) expect(value == 0x10);
 
   image.fill(0x7e);
-  fill_rows_47f61d(3, 3, 5, 0xa5, image.data());
+  fill_rows(3, 3, 5, 0xa5, image.data());
   const std::array<std::uint8_t, 13> expected_rows{
       0xa5, 0xa5, 0xa5, 0x7e, 0x7e,
       0xa5, 0xa5, 0xa5, 0x7e, 0x7e,
@@ -39,7 +39,7 @@ int main() {
     source[index] = static_cast<std::uint8_t>(index + 1);
   }
   std::array<std::uint8_t, 20> destination{};
-  copy_rows_47f649(4, 3, 6, 8, source.data(), destination.data());
+  copy_rows(4, 3, 6, 8, source.data(), destination.data());
   for (std::size_t row = 0; row < 3; ++row) {
     for (std::size_t column = 0; column < 4; ++column) {
       expect(destination[row * 6 + column] ==
@@ -48,7 +48,7 @@ int main() {
   }
 
   destination.fill(0);
-  copy_rows_swapped_stride_47f794(
+  copy_rows_swapped_stride(
       4, 3, 8, 6, source.data(), destination.data());
   for (std::size_t row = 0; row < 3; ++row) {
     for (std::size_t column = 0; column < 4; ++column) {

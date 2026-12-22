@@ -23,6 +23,6 @@ void reset_action_record_average_level_dependencies() noexcept;
 // sort that collected array, add at most the first 15 entries to the sort
 // scratch value without clearing it first, and return one for an empty set or
 // an average below two; otherwise return the low byte of the unsigned average.
-std::uint8_t average_action_record_level_40c14f() noexcept;
+std::uint8_t average_action_record_level() noexcept;
 
 }  // namespace caocao::native

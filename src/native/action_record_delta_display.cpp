@@ -60,7 +60,7 @@ std::uint32_t __cdecl default_validate(
 
 std::uint32_t __fastcall default_band(
     const void* entry, void*) noexcept {
-  return nested_state_band_40c6ea(entry);
+  return nested_state_band(entry);
 }
 
 std::uint8_t __fastcall default_byte_2c(
@@ -91,18 +91,18 @@ constexpr ActionDeltaDisplayDependencies kDefaultDependencies = {
     &default_band,
     &default_byte_2c,
     &default_value,
-    &action_score_limit_500_40721b,
-    &action_score_limit_250_40724a,
+    &action_score_limit_500,
+    &action_score_limit_250,
     &action_stat_407126,
     &action_stat_407188,
     &action_stat_407157,
     &action_stat_4071b9,
     &action_stat_4071ea,
     &default_stat_49f,
-    &format_action_delta_4693cd,
+    &format_action_delta,
     &default_get_dialog_item,
-    &sync_dialog_uint_468e1a,
-    &sync_window_text_468e67,
+    &sync_dialog_uint,
+    &sync_window_text,
 };
 
 ActionDeltaDisplayDependencies dependencies = kDefaultDependencies;
@@ -116,7 +116,7 @@ const std::uint8_t* __fastcall default_resolve_selected_record(
 
 std::uint32_t __fastcall default_display_delta(
     void* controller, void*, const std::uint8_t* record) noexcept {
-  return display_action_record_delta_468ebe(controller, nullptr, record);
+  return display_action_record_delta(controller, nullptr, record);
 }
 
 constexpr ActionDeltaSelectionDependencies kDefaultSelectionDependencies = {
@@ -182,7 +182,7 @@ void reset_action_delta_selection_dependencies() noexcept {
   selection_dependencies = kDefaultSelectionDependencies;
 }
 
-std::uint32_t __fastcall display_action_record_delta_468ebe(
+std::uint32_t __fastcall display_action_record_delta(
     void* receiver, void*, const std::uint8_t* record) noexcept {
   auto& hooks = action_delta_display_dependencies();
   const auto* const source = reinterpret_cast<const void*>(
@@ -239,28 +239,28 @@ std::uint32_t __fastcall display_action_record_delta_468ebe(
       dialog, 0x471, hooks.byte_2c_4065d0(source, nullptr), 0);
   hooks.sync_int_468e1a(
       dialog, 0x495,
-      add_difference(hooks.stat_495_40721b(source, nullptr), delta_5), 0);
+      add_difference(hooks.stat_495(source, nullptr), delta_5), 0);
   hooks.sync_int_468e1a(
       dialog, 0x496,
-      add_difference(hooks.stat_496_40724a(source, nullptr), delta_6), 0);
+      add_difference(hooks.stat_496(source, nullptr), delta_6), 0);
   hooks.sync_int_468e1a(
       dialog, 0x49B,
-      add_difference(hooks.stat_49b_407126(source, nullptr), delta_0), 0);
+      add_difference(hooks.stat_49b(source, nullptr), delta_0), 0);
   hooks.sync_int_468e1a(
       dialog, 0x49D,
-      add_difference(hooks.stat_49d_407188(source, nullptr), delta_2), 0);
+      add_difference(hooks.stat_49d(source, nullptr), delta_2), 0);
   hooks.sync_int_468e1a(
       dialog, 0x49C,
-      add_difference(hooks.stat_49c_407157(source, nullptr), delta_1), 0);
+      add_difference(hooks.stat_49c(source, nullptr), delta_1), 0);
   hooks.sync_int_468e1a(
       dialog, 0x487,
-      add_difference(hooks.stat_487_4071b9(source, nullptr), delta_3), 0);
+      add_difference(hooks.stat_487(source, nullptr), delta_3), 0);
   hooks.sync_int_468e1a(
       dialog, 0x49E,
-      add_difference(hooks.stat_49e_4071ea(source, nullptr), delta_4), 0);
+      add_difference(hooks.stat_49e(source, nullptr), delta_4), 0);
   hooks.sync_int_468e1a(
       dialog, 0x49F,
-      add_difference(hooks.stat_49f_40727b(source, nullptr) & 0xFFU,
+      add_difference(hooks.stat_49f(source, nullptr) & 0xFFU,
                      delta_7), 0);
 
   std::array<char, 32> buffer{};

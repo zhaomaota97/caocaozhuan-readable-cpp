@@ -65,11 +65,11 @@ inline std::string object_label(void* object) {
         value - context().local_object));
   }
   if (value == reinterpret_cast<std::uintptr_t>(
-                   caocao::native::transition_window_object_4b6a98())) {
+                   caocao::native::transition_window_object())) {
     return "004B6A98";
   }
   if (value == reinterpret_cast<std::uintptr_t>(
-                   caocao::native::fixed_medium_surface_storage_4b6bc0())) {
+                   caocao::native::fixed_medium_surface_storage())) {
     return "004B6BC0";
   }
   if (object == caocao::native::fixed_action_color_storage_4b6cd8()) {
@@ -233,16 +233,16 @@ inline std::string run(const Vector& vector) {
   install_dependencies();
 
   using namespace caocao::native;
-  set_active_window_handle_4b6a8c(vector.initial_active);
-  set_game_window_handle_4b6a68(vector.game_window);
+  set_active_window_handle(vector.initial_active);
+  set_game_window_handle(vector.game_window);
 
   alignas(8) std::uint8_t object[0x110]{};
   current.local_object = reinterpret_cast<std::uintptr_t>(object);
   fill_object(object, sizeof(object), vector.object_seed);
   store_window(object, vector.window_handle);
 
-  void* const session = transition_window_object_4b6a98();
-  void* const title = fixed_medium_surface_storage_4b6bc0();
+  void* const session = transition_window_object();
+  void* const title = fixed_medium_surface_storage();
   fill_object(session, 0x110U, vector.object_seed + 0x20U);
   fill_object(title, 0xB4U, vector.object_seed + 0x40U);
   store_window(session, vector.session_window);
@@ -251,12 +251,12 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x00476029U:
-      render_action_window_476029(
+      render_action_window(
           object, nullptr, static_cast<std::int32_t>(vector.first),
           static_cast<std::int32_t>(vector.second));
       break;
     case 0x00476176U:
-      update_title_window_content_476176(
+      update_title_window_content(
           object, nullptr, static_cast<std::int32_t>(vector.first));
       break;
     case 0x004761D9U:
@@ -270,27 +270,27 @@ inline std::string run(const Vector& vector) {
           1U : 0U;
       break;
     case 0x0047645EU:
-      reset_title_window_47645e();
+      reset_title_window();
       break;
     case 0x004764B8U:
-      reset_session_window_4764b8();
+      reset_session_window();
       break;
     case 0x00476894U:
-      result = static_cast<std::uint32_t>(initialize_session_window_476894(
+      result = static_cast<std::uint32_t>(initialize_session_window(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.first))));
       break;
     case 0x00476930U:
-      configure_window_control_476930(
+      configure_window_control(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(
               vector.window_handle)),
           vector.first, vector.second, static_cast<std::int32_t>(
               vector.object_seed));
       break;
     case 0x00476E53U:
-      initialize_fixed_window_images_476e53();
+      initialize_fixed_window_images();
       break;
     case 0x00476E88U:
-      destroy_fixed_window_images_476e88();
+      destroy_fixed_window_images();
       break;
     default:
       return "unknown-operation";
@@ -303,7 +303,7 @@ inline std::string run(const Vector& vector) {
   output << "trace=" << current.trace
          << " result=" << hex32(result)
          << " active=" << hex32(static_cast<std::uint32_t>(
-                active_window_handle_4b6a8c()))
+                active_window_handle()))
          << " session=" << hex32(static_cast<std::uint32_t>(
                 *reinterpret_cast<const std::uint32_t*>(
                     static_cast<const std::uint8_t*>(session) + 0x08U)))

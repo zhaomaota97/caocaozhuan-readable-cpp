@@ -34,26 +34,26 @@ int main() {
 
   const char empty[] = {0};
   const char abc[] = {97, 98, 99, 0};
-  if (check(native_strlen_4813c0(empty) == 0U) != 0) return 1;
-  if (check(native_strlen_4813c0(abc) == 3U) != 0) return 2;
+  if (check(native_strlen(empty) == 0U) != 0) return 1;
+  if (check(native_strlen(abc) == 3U) != 0) return 2;
 
   const std::array<std::uint8_t, 8> left{1, 2, 3, 4, 5, 6, 7, 8};
   const std::array<std::uint8_t, 8> equal{1, 2, 3, 4, 5, 6, 7, 8};
   const std::array<std::uint8_t, 8> lower{1, 2, 2, 4, 5, 6, 7, 8};
   const std::array<std::uint8_t, 8> greater{1, 2, 4, 4, 5, 6, 7, 8};
-  if (check(native_memcmp_481280(left.data(), equal.data(), 8) == 0) != 0) {
+  if (check(native_memcmp(left.data(), equal.data(), 8) == 0) != 0) {
     return 3;
   }
-  if (check(native_memcmp_481280(left.data(), lower.data(), 8) == 1) != 0) {
+  if (check(native_memcmp(left.data(), lower.data(), 8) == 1) != 0) {
     return 4;
   }
-  if (check(native_memcmp_481280(left.data(), greater.data(), 8) == -1) != 0) {
+  if (check(native_memcmp(left.data(), greater.data(), 8) == -1) != 0) {
     return 5;
   }
 
   std::array<char, 16> destination{};
   destination.fill(static_cast<char>(0xA5));
-  if (check(native_strncpy_484b60(destination.data(), abc, 8) ==
+  if (check(native_strncpy(destination.data(), abc, 8) ==
             destination.data()) != 0) {
     return 6;
   }
@@ -65,7 +65,7 @@ int main() {
   }
 
   std::array<std::uint8_t, 16> filled{};
-  if (check(native_memset_480b30(filled.data(), 0x15A, 5) ==
+  if (check(native_memset(filled.data(), 0x15A, 5) ==
             filled.data()) != 0) {
     return 8;
   }
@@ -90,7 +90,7 @@ int main() {
       0U, 1U, 4U, 0x1234U, 0x7FFFFFFFU, 0x80000000U, 0xFFFFFFFCU,
       0xFFFFFFFFU};
   for (const auto adjustment : adjustments) {
-    if (check(native_adjustor_480bd0(
+    if (check(native_adjustor(
                   adjustment, reinterpret_cast<void*>(&return_ecx)) ==
               adjustment) != 0) {
       return 14;

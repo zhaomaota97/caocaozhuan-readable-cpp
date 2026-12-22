@@ -28,7 +28,7 @@ int main() {
   caocao::native::reset_sequence_command_dispatch_dependencies();
   if (caocao::native::sequence_command_dispatch_dependencies()
           .handlers[0x24U - 2U] !=
-      &caocao::native::select_sequence_status_41581c) {
+      &caocao::native::select_sequence_status) {
     return 12;
   }
   return 0;

@@ -52,7 +52,7 @@ void reset_window_paint_tile_resource_state() noexcept;
 // Native function 0x0040A83B. Reuse a matching cached tile surface or rebuild
 // its 0x30-by-0x30 eight-bit image, palette cache and compatible bitmap, fill
 // the background colour, then render every 0x30-aligned tile and clean up.
-std::int32_t __cdecl prepare_tile_resource_40a83b(
+std::int32_t __cdecl prepare_tile_resource(
     void* resource, void* device_context, std::uint32_t color,
     std::int32_t mode) noexcept;
 

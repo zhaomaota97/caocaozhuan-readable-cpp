@@ -121,7 +121,7 @@ inline std::string run(const Vector& input) {
   if (input.operation == 0x0041C260U) {
     std::array<std::uint8_t, 0x280> object;
     object.fill(static_cast<std::uint8_t>(input.seed));
-    initialize_save_dialog_object_41c260(object.data(), nullptr);
+    initialize_save_dialog_object(object.data(), nullptr);
     return "name=" + input.name + " bytes=" +
         bytes_hex(object.data(), object.size());
   }
@@ -129,8 +129,8 @@ inline std::string run(const Vector& input) {
   reset_save_dialog_dependencies();
   save_dialog_dependencies() = dependencies();
   const auto result = input.operation == 0x0041A347U
-      ? load_state_dialog_41a347()
-      : save_state_dialog_41a466();
+      ? load_state_dialog()
+      : save_state_dialog();
   reset_save_dialog_dependencies();
   return "name=" + input.name + " events=" + current.events + "result=" +
       hex32(result);

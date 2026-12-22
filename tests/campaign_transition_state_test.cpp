@@ -19,58 +19,58 @@ int main() {
   auto& flow = campaign_transition_flow_dependencies();
 
   if (initialization.coordinate_4b2c18 !=
-          &campaign_transition_coordinate_4b2c18() ||
+          &campaign_transition_coordinate() ||
       initialization.object_4b2c0c !=
           &campaign_transition_object_4b2c0c() ||
       initialization.object_4b2c04 !=
           &campaign_transition_object_4b2c04() ||
       initialization.record_4b2c14 !=
-          &campaign_transition_record_4b2c14() ||
+          &campaign_transition_record() ||
       initialization.flag_4b2c10 !=
-          &campaign_transition_flag_4b2c10() ||
+          &campaign_transition_flag() ||
       initialization.flag_4b2c08 !=
-          &campaign_transition_value_4b2c08()) {
+          &campaign_transition_value()) {
     return 10;
   }
 
   if (first.coordinate_4b2c18 !=
-          &campaign_transition_coordinate_4b2c18() ||
+          &campaign_transition_coordinate() ||
       first.object_4b2c0c != &campaign_transition_object_4b2c0c() ||
       second.coordinate_4b2c18 !=
-          &campaign_transition_coordinate_4b2c18() ||
+          &campaign_transition_coordinate() ||
       second.object_4b2c04 != &campaign_transition_object_4b2c04() ||
-      second.record_4b2c14 != &campaign_transition_record_4b2c14() ||
+      second.record_4b2c14 != &campaign_transition_record() ||
       third.coordinate_4b2c18 !=
-          &campaign_transition_coordinate_4b2c18() ||
+          &campaign_transition_coordinate() ||
       third.object_4b2c0c != &campaign_transition_object_4b2c0c() ||
-      third.record_4b2c14 != &campaign_transition_record_4b2c14() ||
+      third.record_4b2c14 != &campaign_transition_record() ||
       fourth.coordinate_4b2c18 !=
-          &campaign_transition_coordinate_4b2c18() ||
+          &campaign_transition_coordinate() ||
       fourth.object_4b2c04 != &campaign_transition_object_4b2c04() ||
-      fourth.record_4b2c14 != &campaign_transition_record_4b2c14()) {
+      fourth.record_4b2c14 != &campaign_transition_record()) {
     return 11;
   }
 
-  if (messages.flag_4b2c10 != &campaign_transition_flag_4b2c10() ||
-      flow.flag_4b2c10 != &campaign_transition_flag_4b2c10() ||
-      flow.value_4b2c08 != &campaign_transition_value_4b2c08()) {
+  if (messages.flag_4b2c10 != &campaign_transition_flag() ||
+      flow.flag_4b2c10 != &campaign_transition_flag() ||
+      flow.value_4b2c08 != &campaign_transition_value()) {
     return 12;
   }
 
-  campaign_transition_flag_4b2c10() = 0xA5U;
-  campaign_transition_value_4b2c08() = 0x10203040U;
+  campaign_transition_flag() = 0xA5U;
+  campaign_transition_value() = 0x10203040U;
   if (*messages.flag_4b2c10 != 0xA5U || *flow.flag_4b2c10 != 0xA5U ||
       *flow.value_4b2c08 != 0x10203040U) {
     return 13;
   }
 
   reset_campaign_transition_state();
-  if (campaign_transition_coordinate_4b2c18() != 0U ||
+  if (campaign_transition_coordinate() != 0U ||
       campaign_transition_object_4b2c0c() != 0U ||
       campaign_transition_object_4b2c04() != 0U ||
-      campaign_transition_record_4b2c14() != 0U ||
-      campaign_transition_flag_4b2c10() != 0U ||
-      campaign_transition_value_4b2c08() != 0U) {
+      campaign_transition_record() != 0U ||
+      campaign_transition_flag() != 0U ||
+      campaign_transition_value() != 0U) {
     return 14;
   }
 

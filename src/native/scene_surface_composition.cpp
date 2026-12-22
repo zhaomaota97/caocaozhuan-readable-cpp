@@ -54,18 +54,18 @@ std::uint8_t map_rgb(const std::uint8_t* palette,
 
 std::uint32_t __fastcall default_advance(
     void* object, std::uint32_t amount) noexcept {
-  return increment_and_read_402544(object, amount);
+  return increment_and_read(object, amount);
 }
 
 constexpr SceneSurfaceCompositionDependencies kDefaultDependencies = {
-    &configure_selected_primary_surface_47d1f1,
-    &update_surface_frame_counter_47eba5,
-    &draw_surface_bitmap_47e09b,
-    &capture_surface_bitmap_47e251,
+    &configure_selected_primary_surface,
+    &update_surface_frame_counter,
+    &draw_surface_bitmap,
+    &capture_surface_bitmap,
     &default_advance,
-    &render_shaded_bitmap_43030e,
-    &draw_layered_bitmap_430369,
-    &blend_layered_bitmaps_4300c8,
+    &render_shaded_bitmap,
+    &draw_layered_bitmap,
+    &blend_layered_bitmaps,
 };
 
 SceneSurfaceCompositionDependencies dependencies = kDefaultDependencies;
@@ -81,7 +81,7 @@ void reset_scene_surface_composition_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void blend_layered_bitmaps_4300c8(
+void blend_layered_bitmaps(
     std::int32_t width, std::int32_t height,
     const std::uint8_t* mask, const std::uint8_t* blend_mask,
     const std::uint8_t* source, std::uint8_t* destination,
@@ -147,7 +147,7 @@ void blend_layered_bitmaps_4300c8(
   }
 }
 
-void draw_layered_bitmap_430369(
+void draw_layered_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask,
     const std::uint8_t* blend_mask, const std::uint8_t* source,
@@ -162,7 +162,7 @@ void draw_layered_bitmap_430369(
   dependencies.draw_bitmap(x, y, width, height, destination);
 }
 
-void __fastcall render_scene_surface_402cb5(
+void __fastcall render_scene_surface(
     void* object, void* unused_edx, std::int32_t center_x, std::int32_t center_y,
     std::uint32_t force_redraw) noexcept {
   (void)unused_edx;
@@ -195,7 +195,7 @@ void __fastcall render_scene_surface_402cb5(
   if (load_u32(object, 0x0cU) == 0U) {
     store_i32(object, 0x54, load_i32(object, 0x44));
   } else if (load_u32(object, 0x54U) == 0U) {
-    const auto product = product_fields_4036c0(object);
+    const auto product = product_fields(object);
     store_i32(object, 0x54, static_cast<std::int32_t>(hooks.advance(
                                   object, product)));
   }

@@ -78,7 +78,7 @@ int main() {
   alignas(4) std::array<std::uint8_t, 0x2100> object{};
   const auto instance = reinterpret_cast<void*>(0x12340000U);
   const auto parent = reinterpret_cast<void*>(0x23450000U);
-  const auto configuration_result = open_configuration_dialog_4680b2(
+  const auto configuration_result = open_configuration_dialog(
       object.data(), nullptr, instance, parent);
   expect_equal(static_cast<std::uintptr_t>(configuration_result),
                static_cast<std::uintptr_t>(-1));
@@ -95,7 +95,7 @@ int main() {
                reinterpret_cast<std::uintptr_t>(object.data()));
 
   captured = {};
-  const auto alternative_result = open_alternative_dialog_46a9cd(
+  const auto alternative_result = open_alternative_dialog(
       object.data(), nullptr, instance, nullptr);
   expect_equal(static_cast<std::uintptr_t>(alternative_result),
                static_cast<std::uintptr_t>(-1));
@@ -143,7 +143,7 @@ int main() {
 
   captured = {};
   captured.return_value = -3;
-  const auto open_dynamic_result = open_dynamic_dialog_46d098(
+  const auto open_dynamic_result = open_dynamic_dialog(
       object.data(), nullptr, 0x12340117U, parent);
   expect_equal(static_cast<std::uintptr_t>(open_dynamic_result),
                static_cast<std::uintptr_t>(-3));
@@ -160,7 +160,7 @@ int main() {
 
   captured = {};
   captured.return_value = 0x55667788;
-  const auto create_dynamic_result = create_dynamic_dialog_46d0c8(
+  const auto create_dynamic_result = create_dynamic_dialog(
       object.data(), nullptr, 0xABCD00ECU, nullptr);
   expect_equal(static_cast<std::uintptr_t>(create_dynamic_result),
                0x55667788U);
@@ -176,7 +176,7 @@ int main() {
 
   captured = {};
   captured.return_value = -4;
-  const auto kankyou_result = open_kankyou_dialog_41bf43();
+  const auto kankyou_result = open_kankyou_dialog();
   expect_equal(static_cast<std::uintptr_t>(kankyou_result),
                static_cast<std::uintptr_t>(-4));
   expect_equal(captured.count, 1U);

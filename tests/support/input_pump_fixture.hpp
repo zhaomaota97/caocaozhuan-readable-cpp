@@ -157,9 +157,9 @@ inline std::string run(const Vector& vector) {
   std::uint32_t value = 0;
   std::uint32_t source = 0;
   if (vector.function == 0x0047ea6aU) {
-    result = pump_and_check_input_47ea6a() ? 1U : 0U;
+    result = pump_and_check_input() ? 1U : 0U;
   } else if (vector.function == 0x0047ea7bU) {
-    wait_for_input_47ea7b(value, source);
+    wait_for_input(value, source);
   } else if (vector.function == 0x0047eac4U) {
     pump_window_message_47eac4();
   } else if (vector.function == 0x0047eaf5U) {

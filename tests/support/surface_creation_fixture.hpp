@@ -218,7 +218,7 @@ inline std::string run(const Vector& vector) {
 
   if (vector.function == 0x0047ee63U) {
     const auto result = static_cast<std::uint32_t>(
-        reinterpret_cast<std::uintptr_t>(create_renderer_surface_47ee63(
+        reinterpret_cast<std::uintptr_t>(create_renderer_surface(
             vector.index, vector.width, vector.height)));
 
     const auto state = surface_initialization_snapshot();
@@ -231,9 +231,9 @@ inline std::string run(const Vector& vector) {
     write_words(output, "widths", state.widths_4b9220);
     write_words(output, "heights", state.heights_4b9ae0);
     write_words(output, "objects", state.objects_4b7750);
-    write_words(output, "retained", state.retained_objects_4b78f8);
-    write_words(output, "orientations", state.vertical_orientations_4b8a48);
-    write_words(output, "deltas", state.height_deltas_4ba570);
+    write_words(output, "retained", state.retained_objects);
+    write_words(output, "orientations", state.vertical_orientations);
+    write_words(output, "deltas", state.height_deltas);
     output << " events=" << detail::events;
     return output.str();
   }
@@ -251,7 +251,7 @@ inline std::string run(const Vector& vector) {
   }
   set_differential_global_value(0x004b8bdcU, vector.palette);
 
-  const auto result = resize_selected_surface_47ee0d(
+  const auto result = resize_selected_surface(
       vector.width, vector.height);
 
   const auto state = surface_initialization_snapshot();

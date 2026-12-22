@@ -192,7 +192,7 @@ inline std::string run(const Vector& vector) {
       &current.flag10,
       &current.flag08,
   };
-  caocao::native::initialize_campaign_transition_434f84();
+  caocao::native::initialize_campaign_transition();
   caocao::native::reset_campaign_transition_initialization_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +
       " coordinate=" + hex32(current.coordinate) +

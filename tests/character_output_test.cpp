@@ -25,23 +25,23 @@ void expect(bool condition) {
 int main() {
   using namespace caocao::native;
 
-  expect(repeat_character_47feb5(append_character, 3, 0xa5) == 3);
+  expect(repeat_character(append_character, 3, 0xa5) == 3);
   const std::vector<std::uint8_t> repeated{0xa5, 0xa5, 0xa5};
   expect(output == repeated);
 
   output.clear();
   const char text[] = {'A', 'B', '\0'};
-  expect(write_padded_string_47fe3c(append_character, text, 3) == 5);
+  expect(write_padded_string(append_character, text, 3) == 5);
   const std::vector<std::uint8_t> padded{'0', '0', '0', 'A', 'B'};
   expect(output == padded);
 
   output.clear();
-  expect(write_sign_prefix_47fe77(append_character, '+', 0x20, 1) == 2);
+  expect(write_sign_prefix(append_character, '+', 0x20, 1) == 2);
   const std::vector<std::uint8_t> prefixed{'+', 'Y'};
   expect(output == prefixed);
 
   output.clear();
-  expect(write_sign_prefix_47fe77(append_character, 0, 0, 0) == 0);
+  expect(write_sign_prefix(append_character, 0, 0, 0) == 0);
   expect(output.empty());
 
   output.clear();
@@ -83,40 +83,40 @@ int main() {
 
   output.clear();
   const char field_text[] = {'A', 'B', 'C', '\0'};
-  expect(write_string_field_480061(
+  expect(write_string_field(
       append_character, field_text, 0, 5, 0) == 5);
   const std::vector<std::uint8_t> default_field{' ', ' ', 'A', 'B', 'C'};
   expect(output == default_field);
 
   output.clear();
-  expect(write_string_field_480061(
+  expect(write_string_field(
       append_character, field_text, 0, 5, 2) == 5);
   const std::vector<std::uint8_t> truncated_field{
       ' ', ' ', ' ', 'A', 'B'};
   expect(output == truncated_field);
 
   output.clear();
-  expect(write_string_field_480061(
+  expect(write_string_field(
       append_character, field_text, 1, 5, 0) == 5);
   const std::vector<std::uint8_t> left_field{
       'A', 'B', 'C', ' ', ' '};
   expect(output == left_field);
 
   output.clear();
-  expect(write_string_field_480061(
+  expect(write_string_field(
       append_character, field_text, 4, 5, 0) == 5);
   const std::vector<std::uint8_t> zero_field{'0', '0', 'A', 'B', 'C'};
   expect(output == zero_field);
 
   output.clear();
-  expect(write_string_field_480061(
+  expect(write_string_field(
       append_character, field_text, 0x80, 7, 0) == 7);
   const std::vector<std::uint8_t> centered_field{
       ' ', ' ', 'A', 'B', 'C', ' ', ' '};
   expect(output == centered_field);
 
   output.clear();
-  expect(write_string_field_480061(
+  expect(write_string_field(
       append_character, field_text, 0, 10, 8) == 10);
   const std::vector<std::uint8_t> long_precision_field{
       ' ', ' ', ' ', ' ', ' ', ' ', ' ', 'A', 'B', 'C'};
@@ -182,11 +182,11 @@ int main() {
 
   std::array<char, 64> buffer{};
   buffer.fill(static_cast<char>(0xa5));
-  format_into_buffer_480422(buffer.data(), "%3u/%3u", 1U, 2U);
+  format_into_buffer(buffer.data(), "%3u/%3u", 1U, 2U);
   expect(std::strcmp(buffer.data(), "  1/  2") == 0);
 
   buffer.fill(static_cast<char>(0xa5));
-  format_into_buffer_480422(
+  format_into_buffer(
       buffer.data(), "%s:%#x:%%", field_text, 0xabU);
   expect(std::strcmp(buffer.data(), "ABC:0xab:%") == 0);
   expect(buffer[10] == '\0');

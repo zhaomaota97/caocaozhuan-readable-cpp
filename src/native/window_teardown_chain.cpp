@@ -15,12 +15,12 @@ namespace {
 
 std::uint32_t __fastcall system_destroy_child(
     void* child, void*) noexcept {
-  return destroy_child_draw_state_46e77e(child, nullptr);
+  return destroy_child_draw_state(child, nullptr);
 }
 
 std::uint32_t __stdcall system_unlink_tracker(
     void* map, std::uint32_t key) noexcept {
-  return unlink_window_tracker_462696(map, key);
+  return unlink_window_tracker(map, key);
 }
 
 std::int32_t __stdcall system_show_window(
@@ -93,7 +93,7 @@ void reset_window_teardown_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall release_tracked_handle_46d207(void* receiver) noexcept {
+void __fastcall release_tracked_handle(void* receiver) noexcept {
   auto& hooks = dependencies;
   const auto tracked_handle = read_u32(receiver, 4U);
   (void)hooks.unlink_tracker(hooks.tracker_map(), tracked_handle);
@@ -104,10 +104,10 @@ void __fastcall destroy_window_chain_46e9db(void* receiver) noexcept {
   auto& hooks = dependencies;
   (void)hooks.destroy_child(
       static_cast<std::uint8_t*>(receiver) + 0x0cU, nullptr);
-  release_tracked_handle_46d207(receiver);
+  release_tracked_handle(receiver);
 }
 
-void __fastcall detach_window_pair_470036(void* receiver) noexcept {
+void __fastcall detach_window_pair(void* receiver) noexcept {
   auto& hooks = dependencies;
   const auto first_window = hooks.window_4b5ff8();
   (void)hooks.show_window(first_window, 0);

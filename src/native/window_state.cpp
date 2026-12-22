@@ -24,7 +24,7 @@ std::uintptr_t active_window_4b6a8c = 0;
 std::uint32_t program_exit_state_4b6a6c_storage = 0;
 std::uintptr_t program_instance_4b6a60 = 0;
 std::uintptr_t child_window_4b6020 = 0;
-std::array<std::uint8_t, 0x28> cursor_tracker_497fb0{};
+std::array<std::uint8_t, 0x28> cursor_tracker{};
 WindowModuleMetrics window_module_metrics_storage{};
 
 std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
@@ -115,16 +115,16 @@ void* __stdcall system_set_parent(void* child, void* parent) noexcept {
 }
 
 void __cdecl system_select_reparent_surface(std::int32_t value) noexcept {
-  select_surface_draw_base_47cae3(value);
+  select_surface_draw_base(value);
 }
 
 void __cdecl system_set_reparent_surface_mode(std::uint32_t value) noexcept {
-  set_selected_surface_mode_47d1ca(value);
+  set_selected_surface_mode(value);
 }
 
 void __cdecl system_plot_reparent_pixel(
     std::int32_t x, std::int32_t y) noexcept {
-  plot_surface_pixel_47d3eb(x, y);
+  plot_surface_pixel(x, y);
 }
 
 WindowReparentDependencies reparent_dependencies{
@@ -151,7 +151,7 @@ ScreenToClientEntry screen_to_client_entry = &system_screen_to_client;
 ClientToScreenEntry client_to_screen_entry = &system_client_to_screen;
 GetWindowRectangleEntry get_window_rectangle_entry =
     &system_get_window_rectangle;
-CursorPositionEntry cursor_position_entry_4261dd = &cursor_position_4261dd;
+CursorPositionEntry cursor_position_entry = &cursor_position_4261dd;
 
 }  // namespace
 
@@ -283,12 +283,12 @@ GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept {
   return get_window_rectangle_entry;
 }
 
-void set_cursor_position_entry_4261dd(CursorPositionEntry entry) noexcept {
-  cursor_position_entry_4261dd = entry;
+void set_cursor_position_entry(CursorPositionEntry entry) noexcept {
+  cursor_position_entry = entry;
 }
 
 CursorPositionEntry get_cursor_position_entry_4261dd() noexcept {
-  return cursor_position_entry_4261dd;
+  return cursor_position_entry;
 }
 
 WindowReparentDependencies& window_reparent_dependencies() noexcept {
@@ -304,11 +304,11 @@ void reset_window_reparent_dependencies() noexcept {
   };
 }
 
-void set_auxiliary_window_handle_4b5fdc(std::uintptr_t handle) noexcept {
+void set_auxiliary_window_handle(std::uintptr_t handle) noexcept {
   auxiliary_window_4b5fdc = handle;
 }
 
-std::uintptr_t auxiliary_window_handle_4b5fdc() noexcept {
+std::uintptr_t auxiliary_window_handle() noexcept {
   return auxiliary_window_4b5fdc;
 }
 
@@ -320,11 +320,11 @@ void set_window_module_metrics(const WindowModuleMetrics& metrics) noexcept {
   window_module_metrics_storage = metrics;
 }
 
-void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept {
+void set_popup_window_handle(std::uintptr_t handle) noexcept {
   popup_window_4b5fd8 = handle;
 }
 
-void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept {
+void set_secondary_window_handle(std::uintptr_t handle) noexcept {
   secondary_window_4b7508 = handle;
 }
 
@@ -344,23 +344,23 @@ std::uintptr_t repaint_window_handle_4b6018() noexcept {
   return repaint_window_4b6018;
 }
 
-void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept {
+void set_game_window_handle(std::uintptr_t handle) noexcept {
   game_window_4b6a68 = handle;
 }
 
-std::uintptr_t game_window_handle_4b6a68() noexcept {
+std::uintptr_t game_window_handle() noexcept {
   return game_window_4b6a68;
 }
 
-void set_active_window_handle_4b6a8c(std::uintptr_t handle) noexcept {
+void set_active_window_handle(std::uintptr_t handle) noexcept {
   active_window_4b6a8c = handle;
 }
 
-std::uintptr_t active_window_handle_4b6a8c() noexcept {
+std::uintptr_t active_window_handle() noexcept {
   return active_window_4b6a8c;
 }
 
-void set_program_exit_state_4b6a6c(std::uint32_t value) noexcept {
+void set_program_exit_state(std::uint32_t value) noexcept {
   program_exit_state_4b6a6c_storage = value;
 }
 
@@ -368,19 +368,19 @@ std::uint32_t program_exit_state_4b6a6c() noexcept {
   return program_exit_state_4b6a6c_storage;
 }
 
-void set_program_instance_handle_4b6a60(std::uintptr_t handle) noexcept {
+void set_program_instance_handle(std::uintptr_t handle) noexcept {
   program_instance_4b6a60 = handle;
 }
 
-std::uintptr_t program_instance_handle_4b6a60() noexcept {
+std::uintptr_t program_instance_handle() noexcept {
   return program_instance_4b6a60;
 }
 
-void set_child_window_handle_4b6020(std::uintptr_t handle) noexcept {
+void set_child_window_handle(std::uintptr_t handle) noexcept {
   child_window_4b6020 = handle;
 }
 
-std::uintptr_t child_window_handle_4b6020() noexcept {
+std::uintptr_t child_window_handle() noexcept {
   return child_window_4b6020;
 }
 
@@ -390,14 +390,14 @@ AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {
 }
 
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
-  return {cursor_tracker_497fb0};
+  return {cursor_tracker};
 }
 
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
-  cursor_tracker_497fb0 = state.bytes_497fb0;
+  cursor_tracker = state.bytes_497fb0;
 }
 
-void __cdecl reparent_child_window_47252b(void* parent) noexcept {
+void __cdecl reparent_child_window(void* parent) noexcept {
   auto& hooks = window_reparent_dependencies();
   auto* const child =
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(child_window_4b6020));
@@ -470,10 +470,10 @@ bool point_inside_window(const NativeWindowPoint& point,
 
 }  // namespace
 
-std::int32_t cursor_inside_game_windows_47c156() noexcept {
+std::int32_t cursor_inside_game_windows() noexcept {
   auto* window = reinterpret_cast<void*>(game_window_4b6a68);
-  NativeWindowPoint point = *cursor_position_entry_4261dd(
-      cursor_tracker_497fb0.data(), window);
+  NativeWindowPoint point = *cursor_position_entry(
+      cursor_tracker.data(), window);
   client_to_screen_entry(window, &point);
 
   NativeWindowRectangle rectangle{};

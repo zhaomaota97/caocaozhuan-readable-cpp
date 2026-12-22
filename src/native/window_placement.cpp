@@ -91,7 +91,7 @@ void prepare_floating_window(FloatingWindowPreparationHost& host,
   host.set_cursor(cursor);
 }
 
-void set_pane_borders_44a842(void* object,
+void set_pane_borders(void* object,
                              const std::int32_t* rectangle) noexcept {
   auto* destination = static_cast<std::uint8_t*>(object);
   std::memcpy(destination + 0x50C, rectangle + 0, sizeof(std::int32_t));

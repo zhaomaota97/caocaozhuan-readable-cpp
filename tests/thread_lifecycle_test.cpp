@@ -170,7 +170,7 @@ int main() {
   FakeHost host;
 
   object.fill(0xCC);
-  create_thread_object_47c2aa(host, object.data(), nullptr, 7);
+  create_thread_object(host, object.data(), nullptr, 7);
   check(load<std::uint32_t>(object, 0x00) == 0x12345678U);
   check(load<std::uint32_t>(object, 0x04) == host.configured_thread_id);
   check(load<std::uint32_t>(object, 0x08) == 0);
@@ -178,32 +178,32 @@ int main() {
 
   host.events.clear();
   store<std::uint32_t>(object, 0x00, 0);
-  check(thread_is_running_47c32a(host, object.data()) == 1);
+  check(thread_is_running(host, object.data()) == 1);
   check(host.events.empty());
   store<std::uint32_t>(object, 0x00, 0x12345678U);
-  check(thread_is_running_47c32a(host, object.data()) == 0);
+  check(thread_is_running(host, object.data()) == 0);
   host.configured_exit_code = 7;
-  check(thread_is_running_47c32a(host, object.data()) == 1);
-  check(thread_is_running_wrapper_47c521(host, object.data()) == 1);
+  check(thread_is_running(host, object.data()) == 1);
+  check(thread_is_running_wrapper(host, object.data()) == 1);
 
   host.events.clear();
   store<std::uint32_t>(object, 0x08, 1);
-  suspend_thread_object_47c368(host, object.data());
+  suspend_thread_object(host, object.data());
   check(load<std::uint32_t>(object, 0x08) == 0);
   check(host.events == std::vector<Event>({{4, 0x12345678, 0}}));
-  suspend_thread_object_47c368(host, object.data());
+  suspend_thread_object(host, object.data());
   check(host.events.size() == 1);
   host.events.clear();
-  resume_thread_object_47c39a(host, object.data());
+  resume_thread_object(host, object.data());
   check(load<std::uint32_t>(object, 0x08) == 1);
   check(host.events == std::vector<Event>({{5, 0x12345678, 0}}));
-  resume_thread_object_47c39a(host, object.data());
+  resume_thread_object(host, object.data());
   check(host.events.size() == 1);
 
   host.events.clear();
   store<std::uint32_t>(object, 0x00, 0);
-  suspend_thread_object_47c368(host, object.data());
-  resume_thread_object_47c39a(host, object.data());
+  suspend_thread_object(host, object.data());
+  resume_thread_object(host, object.data());
   check(host.events.empty());
 
   host.events.clear();
@@ -215,25 +215,25 @@ int main() {
   host.pump_object = &object;
   host.pump_field_offset = 0x10;
   host.pump_count = 0;
-  finish_or_wait_thread_47c3cc(host, object.data());
+  finish_or_wait_thread(host, object.data());
   check(host.pump_count == 3);
   check(load<std::uint32_t>(object, 0x10) == 0);
   check(load<std::uint32_t>(object, 0x14) == 0);
 
   host.events.clear();
   host.pump_object = nullptr;
-  terminate_thread_object_47c434(host, object.data());
+  terminate_thread_object(host, object.data());
   check(load<std::uint32_t>(object, 0x00) == 0);
   check(load<std::uint32_t>(object, 0x08) == 0);
   check(host.events == std::vector<Event>({{6, 0x12345678, 0}}));
   host.events.clear();
-  terminate_thread_object_47c434(host, object.data());
+  terminate_thread_object(host, object.data());
   check(host.events.empty());
 
   host.events.clear();
   store<std::uint32_t>(object, 0x00, 0x12345678U);
   store<std::uint32_t>(object, 0x08, 0);
-  wait_and_terminate_thread_47c468(host, object.data());
+  wait_and_terminate_thread(host, object.data());
   check(load<std::uint32_t>(object, 0x0C) == 1);
   check(load<std::uint32_t>(object, 0x00) == 0);
   check(host.events == std::vector<Event>({{6, 0x12345678, 0}}));
@@ -244,7 +244,7 @@ int main() {
   host.pump_object = &object;
   host.pump_field_offset = 0x00;
   host.pump_count = 0;
-  wait_and_terminate_thread_47c468(host, object.data());
+  wait_and_terminate_thread(host, object.data());
   check(host.pump_count == 1);
   check(host.events.size() == 1);
 
@@ -256,13 +256,13 @@ int main() {
   store<std::uint32_t>(object, 0x00, 0x12345678U);
   store<std::uint32_t>(object, 0x08, 1);
   store<std::uint32_t>(object, 0x14, 0);
-  set_thread_wait_value_47c4a5(host, object.data(), 9);
+  set_thread_wait_value(host, object.data(), 9);
   check(load<std::int32_t>(object, 0x10) == 9);
   check(host.pump_count == 2);
   check(load<std::uint32_t>(object, 0x14) == 1);
 
   object.fill(0xCC);
-  check(initialize_thread_vector_47c4da(object.data()) == object.data());
+  check(initialize_thread_vector(object.data()) == object.data());
   for (const std::size_t offset : {0x00U, 0x08U, 0x0CU, 0x10U, 0x14U,
                                    0x18U, 0x1CU, 0x20U}) {
     check(load<std::uint32_t>(object, offset) == 0);
@@ -284,7 +284,7 @@ int main() {
 
   host.events.clear();
   object.fill(0);
-  check(start_thread_after_exit_47c5b4(
+  check(start_thread_after_exit(
             host, object.data(), 0x11223344U, 0x55667788U) == 1);
   check(load<std::uint32_t>(object, 0x18) == 0x11223344U);
   check(load<std::uint32_t>(object, 0x20) == 0x55667788U);
@@ -294,7 +294,7 @@ int main() {
 
   object.fill(0xCC);
   host.events.clear();
-  initialize_thread_manager_47c608(host, object.data());
+  initialize_thread_manager(host, object.data());
   for (const std::size_t offset : {0x00U, 0x08U, 0x0CU, 0x10U, 0x14U,
                                    0x18U, 0x1CU, 0x20U}) {
     check(load<std::uint32_t>(object, offset) == 0);
@@ -308,7 +308,7 @@ int main() {
   host.pump_count = 0;
   object.fill(0);
   store<std::uint32_t>(object, 0x00, 0x12345678U);
-  wait_map_resource_thread_44c36b(host, object.data());
+  wait_map_resource_thread(host, object.data());
   check(host.pump_count == 3);
   check(host.events == std::vector<Event>({
       {3, 0x12345678U, 0}, {8, 0, 0}, {3, 0x12345678U, 0},
@@ -317,15 +317,15 @@ int main() {
 
   host.events.clear();
   host.exit_code_sequence.clear();
-  reset_map_resource_filename_48e1f0();
-  set_map_resource_selection_48baec(0xFFFFFFFFU);
+  reset_map_resource_filename();
+  set_map_resource_selection(0xFFFFFFFFU);
   std::array<std::uint8_t, 0x40> receiver{};
   std::array<std::uint8_t, 0x40> thread_object{};
-  set_map_resource_44c2e3(host, receiver.data(), thread_object.data(), 42,
+  set_map_resource(host, receiver.data(), thread_object.data(), 42,
                           &test_map_resource_lookup);
   check(receiver[0] == 42);
-  check(std::string(map_resource_filename_48e1f0().data()) == "HM42.E5");
-  check(map_resource_selection_48baec() == 42);
+  check(std::string(map_resource_filename().data()) == "HM42.E5");
+  check(map_resource_selection() == 42);
   check(load<std::uint32_t>(thread_object, 0x00) == 0x12345678U);
   check(load<std::uint32_t>(thread_object, 0x20) == 0x60000000U);
   check(load<std::uint32_t>(thread_object, 0x08) == 1);
@@ -336,21 +336,21 @@ int main() {
   object.fill(0);
   store<std::uint32_t>(object, 0x18, 0xA1B2C3D4U);
   store<std::uint32_t>(object, 0x20, 0x10203040U);
-  check(thread_file_entry_47c647(file_host, object.data()) == 0);
+  check(thread_file_entry(file_host, object.data()) == 0);
   check(file_host.events == std::vector<Event>({
       {10, 0xA1B2C3D4U, 0}, {11, 0x24681357U, 0x10203040U},
       {12, 0x24681357U, 0}}));
 
   file_host.events.clear();
   file_host.read_result = 0;
-  check(thread_file_entry_47c647(file_host, object.data()) == 0xFFFFFFFFU);
+  check(thread_file_entry(file_host, object.data()) == 0xFFFFFFFFU);
   check(file_host.events == std::vector<Event>({
       {10, 0xA1B2C3D4U, 0}, {11, 0x24681357U, 0x10203040U},
       {12, 0x24681357U, 0}}));
 
   file_host.events.clear();
   file_host.open_result = false;
-  check(load_thread_file_47c66b(file_host, object.data()) == 0);
+  check(load_thread_file(file_host, object.data()) == 0);
   check(file_host.events == std::vector<Event>({{10, 0xA1B2C3D4U, 0}}));
   return 0;
 }

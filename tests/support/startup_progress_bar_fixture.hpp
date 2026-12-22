@@ -130,7 +130,7 @@ inline void __cdecl rectangle(
 inline void __fastcall refresh_window(
     void* object, void*, std::int32_t selector) noexcept {
   const auto address =
-      object == caocao::native::transition_window_object_4b6a98()
+      object == caocao::native::transition_window_object()
           ? 0x004b6a98U
           : static_cast<std::uint32_t>(
                 reinterpret_cast<std::uintptr_t>(object));
@@ -157,7 +157,7 @@ inline std::string run(const Vector& vector) {
   current = &vector;
   trace.clear();
   install_dependencies();
-  caocao::native::render_alignment_progress_bar_476715(vector.value);
+  caocao::native::render_alignment_progress_bar(vector.value);
   caocao::native::reset_startup_progress_bar_dependencies();
   return "name=" + vector.name + " trace=" + trace;
 }

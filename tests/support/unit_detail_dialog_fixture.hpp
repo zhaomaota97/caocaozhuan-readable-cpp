@@ -113,18 +113,18 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   alignas(8) std::array<std::uint8_t, 0x20> receiver_object{};
   current.receiver = receiver_object.data();
-  current.entry = caocao::native::unit_detail_entry_table_46f034() +
+  current.entry = caocao::native::unit_detail_entry_table() +
       vector.class_index * 0x19U;
 
   using namespace caocao::native;
-  set_game_window_handle_4b6a68(vector.parent);
+  set_game_window_handle(vector.parent);
   reset_unit_detail_dialog_dependencies();
   unit_detail_dialog_dependencies() = test_dependencies();
-  initialize_unit_detail_dialog_46f034(
+  initialize_unit_detail_dialog(
       receiver_object.data(), nullptr, vector.class_index, vector.selection_x,
       vector.selection_y);
   reset_unit_detail_dialog_dependencies();
-  set_game_window_handle_4b6a68(0);
+  set_game_window_handle(0);
 
   const auto output = "name=" + vector.name + " state=" +
       hex_bytes(receiver_object.data() + 0x0cU, 8U) + " events=" +

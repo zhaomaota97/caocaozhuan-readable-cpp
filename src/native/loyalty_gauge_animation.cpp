@@ -18,11 +18,11 @@ constexpr std::uintptr_t kActionWindow = 0x004B6A98U;
 
 std::uint8_t __cdecl default_subtract(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return byte_saturating_subtract_47fad0(first, second);
+  return byte_saturating_subtract(first, second);
 }
 
 void __cdecl default_render(std::uint8_t value) noexcept {
-  render_alignment_progress_bar_476715(value);
+  render_alignment_progress_bar(value);
 }
 
 void __fastcall default_wait(
@@ -33,7 +33,7 @@ void __fastcall default_wait(
 void __fastcall default_window(
     void* window, void* unused_edx, std::int32_t selector,
     std::int32_t mode) noexcept {
-  render_action_window_476029(window, unused_edx, selector, mode);
+  render_action_window(window, unused_edx, selector, mode);
 }
 
 void __cdecl default_pump() noexcept {
@@ -61,7 +61,7 @@ void reset_loyalty_gauge_animation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall animate_loyalty_gauge_40d2a9(
+void __fastcall animate_loyalty_gauge(
     void* object, void*, std::uint8_t delta) noexcept {
   auto& hooks = loyalty_gauge_animation_dependencies();
   auto* const gauge = static_cast<std::uint8_t*>(object) + kGaugeOffset;
@@ -74,23 +74,23 @@ void __fastcall animate_loyalty_gauge_40d2a9(
   for (std::uint8_t index = 0; index < kStepCount; ++index) {
     const auto value = static_cast<std::uint8_t>(
         static_cast<std::uint32_t>(*gauge) + index * step);
-    hooks.render_bar_476715(value);
-    hooks.wait_403340(timing_deadline_object_4b1b18(), nullptr, 3U);
-    hooks.render_window_476029(
+    hooks.render_bar(value);
+    hooks.wait_403340(timing_deadline_object(), nullptr, 3U);
+    hooks.render_window(
         reinterpret_cast<void*>(kActionWindow), nullptr, 0,
         static_cast<std::int32_t>((index + 1U) & 1U));
     hooks.pump_messages_42c4e0();
   }
 
   *gauge = static_cast<std::uint8_t>(*gauge + delta);
-  hooks.render_bar_476715(*gauge);
-  hooks.render_window_476029(
+  hooks.render_bar(*gauge);
+  hooks.render_window(
       reinterpret_cast<void*>(kActionWindow), nullptr, 0, 0);
-  hooks.wait_403340(timing_deadline_object_4b1b18(), nullptr, 1U);
+  hooks.wait_403340(timing_deadline_object(), nullptr, 1U);
   hooks.pump_messages_42c4e0();
 }
 
-void __fastcall animate_loyalty_gauge_decrease_40d3ae(
+void __fastcall animate_loyalty_gauge_decrease(
     void* object, void*, std::uint8_t delta) noexcept {
   auto& hooks = loyalty_gauge_animation_dependencies();
   auto* const gauge = static_cast<std::uint8_t*>(object) + kGaugeOffset;
@@ -100,19 +100,19 @@ void __fastcall animate_loyalty_gauge_decrease_40d3ae(
   const auto step = static_cast<std::uint8_t>(delta / kStepCount);
   for (std::uint8_t index = 0; index < kStepCount; ++index) {
     const auto value = static_cast<std::uint8_t>(*gauge - index * step);
-    hooks.render_bar_476715(value);
-    hooks.wait_403340(timing_deadline_object_4b1b18(), nullptr, 3U);
-    hooks.render_window_476029(
+    hooks.render_bar(value);
+    hooks.wait_403340(timing_deadline_object(), nullptr, 3U);
+    hooks.render_window(
         reinterpret_cast<void*>(kActionWindow), nullptr, 1,
         static_cast<std::int32_t>((index + 1U) & 1U));
     hooks.pump_messages_42c4e0();
   }
 
   *gauge = static_cast<std::uint8_t>(*gauge - delta);
-  hooks.render_bar_476715(*gauge);
-  hooks.render_window_476029(
+  hooks.render_bar(*gauge);
+  hooks.render_window(
       reinterpret_cast<void*>(kActionWindow), nullptr, 1, 0);
-  hooks.wait_403340(timing_deadline_object_4b1b18(), nullptr, 1U);
+  hooks.wait_403340(timing_deadline_object(), nullptr, 1U);
   hooks.pump_messages_42c4e0();
 }
 

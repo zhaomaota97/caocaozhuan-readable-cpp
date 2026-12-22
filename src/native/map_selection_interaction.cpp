@@ -35,7 +35,7 @@ std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
 
 std::int32_t __cdecl default_register_exit(
     std::uint32_t callback) noexcept {
-  return append_heap_vector_boolean_481100(callback);
+  return append_heap_vector_boolean(callback);
 }
 
 std::intptr_t __stdcall default_send_message(
@@ -45,15 +45,15 @@ std::intptr_t __stdcall default_send_message(
 }
 
 void __fastcall default_refresh_map_state(void* object, void*) noexcept {
-  refresh_map_state_453e32(object, nullptr);
+  refresh_map_state(object, nullptr);
 }
 
 void __fastcall default_refresh_cursor(void* object, void*) noexcept {
-  refresh_cursor_fields_453ea8(object, nullptr);
+  refresh_cursor_fields(object, nullptr);
 }
 
 const std::uint8_t* __fastcall default_update_cursor(void* object) noexcept {
-  return update_map_cursor_position_454003(object);
+  return update_map_cursor_position(object);
 }
 
 std::uint8_t* __fastcall default_copy_coordinates(
@@ -63,7 +63,7 @@ std::uint8_t* __fastcall default_copy_coordinates(
 
 std::uint8_t __cdecl default_occupant(
     const std::uint8_t* coordinate) noexcept {
-  return action_occupant_at_tile_435884(coordinate);
+  return action_occupant_at_tile(coordinate);
 }
 
 std::uint32_t __cdecl default_interaction_code() noexcept {
@@ -76,12 +76,12 @@ void __cdecl default_pump_message() noexcept {
 
 std::int32_t __fastcall default_map_interaction_state(
     void* object, void* unused_edx) noexcept {
-  return update_map_interaction_state_454709(object, unused_edx);
+  return update_map_interaction_state(object, unused_edx);
 }
 
 std::uint32_t __fastcall default_timing_ready(
     const void* timing, void*) noexcept {
-  return wait_timing_ready_42f7f0(timing, nullptr) ? 1U : 0U;
+  return wait_timing_ready(timing, nullptr) ? 1U : 0U;
 }
 
 void __fastcall default_increment_record(std::uint8_t* record) noexcept {
@@ -93,7 +93,7 @@ void __fastcall default_refresh_map_region(void* object, void*) noexcept {
 }
 
 void __cdecl default_start_delay(std::int32_t amount) noexcept {
-  start_global_timing_delay_42c4cb(amount);
+  start_global_timing_delay(amount);
 }
 
 std::uint8_t __fastcall default_unit_configuration(
@@ -104,12 +104,12 @@ std::uint8_t __fastcall default_unit_configuration(
 std::uint32_t __fastcall default_lookup_container(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 void __fastcall default_reset_panel(void* record, void*) noexcept {
-  reset_forwarded_object_44049e(record, nullptr);
+  reset_forwarded_object(record, nullptr);
 }
 
 void __fastcall default_render_panel(
@@ -136,7 +136,7 @@ std::uint32_t __fastcall default_action_identity(
 
 void __cdecl default_select_action_identity(
     std::uint32_t identity) noexcept {
-  select_action_identity_479795(identity);
+  select_action_identity(identity);
 }
 
 constexpr MapSelectionInteractionDependencies kDefaultDependencies = {
@@ -172,7 +172,7 @@ std::uint8_t edge_state{};
 std::uint8_t selected_unit_index{};
 
 const void* unit_record(std::uint8_t index) noexcept {
-  return differential_unit_record_4b2c50(index);
+  return differential_unit_record(index);
 }
 
 }  // namespace
@@ -186,31 +186,31 @@ void reset_map_selection_interaction_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t map_selection_initialization_flags_4b4240() noexcept {
+std::uint8_t map_selection_initialization_flags() noexcept {
   return initialization_flags;
 }
 
-const std::uint8_t* map_selection_coordinate_4b4244() noexcept {
+const std::uint8_t* map_selection_coordinate() noexcept {
   return coordinate.data();
 }
 
-std::uint8_t map_selection_edge_state_4b4234() noexcept {
+std::uint8_t map_selection_edge_state() noexcept {
   return edge_state;
 }
 
-void set_map_selection_edge_state_4b4234(std::uint8_t value) noexcept {
+void set_map_selection_edge_state(std::uint8_t value) noexcept {
   edge_state = value;
 }
 
-std::uint8_t map_selection_unit_index_4b5dd8() noexcept {
+std::uint8_t map_selection_unit_index() noexcept {
   return selected_unit_index;
 }
 
-void set_map_selection_unit_index_4b5dd8(std::uint8_t value) noexcept {
+void set_map_selection_unit_index(std::uint8_t value) noexcept {
   selected_unit_index = value;
 }
 
-void set_map_selection_state_4541a9(
+void set_map_selection_state(
     std::uint8_t flags, std::uint8_t coordinate_x, std::uint8_t coordinate_y,
     std::uint8_t new_edge_state, std::uint8_t unit_index) noexcept {
   initialization_flags = flags;
@@ -219,7 +219,7 @@ void set_map_selection_state_4541a9(
   selected_unit_index = unit_index;
 }
 
-const std::uint8_t* __fastcall select_map_interaction_4541a9(
+const std::uint8_t* __fastcall select_map_interaction(
     void* object, void* unused_edx, std::uint8_t mode,
     std::uint8_t selected_index) noexcept {
   auto& hooks = map_selection_interaction_dependencies();
@@ -233,7 +233,7 @@ const std::uint8_t* __fastcall select_map_interaction_4541a9(
   }
 
   std::uint8_t previous_occupant = 0xFFU;
-  hooks.refresh_map_state_453e32(object, nullptr);
+  hooks.refresh_map_state(object, nullptr);
   hooks.refresh_cursor_453ea8(object, nullptr);
   const auto* const current = hooks.update_cursor_454003(object);
   (void)hooks.copy_coordinates_4065a0(
@@ -242,7 +242,7 @@ const std::uint8_t* __fastcall select_map_interaction_4541a9(
   if (mode == 0U) previous_occupant = occupant;
 
   (void)hooks.send_message(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()),
+      reinterpret_cast<void*>(game_window_handle()),
       0x0202U, 0U, 0);
 
   std::uint32_t loop_active = 1U;
@@ -258,7 +258,7 @@ const std::uint8_t* __fastcall select_map_interaction_4541a9(
     if (hooks.map_interaction_state_454709(object, nullptr) == 0U &&
         hooks.timing_ready_42f7f0(
             reinterpret_cast<const void*>(kTiming4b1b18), nullptr) != 0U) {
-      hooks.increment_record_05_406730(
+      hooks.increment_record_05(
           reinterpret_cast<std::uint8_t*>(kIncrementRecord4b3d08));
       hooks.refresh_map_region_453b13(object, nullptr);
       hooks.start_delay_42c4cb(4);
@@ -269,7 +269,7 @@ const std::uint8_t* __fastcall select_map_interaction_4541a9(
         coordinate.data(), nullptr, next);
     const auto next_occupant = hooks.occupant_435884(coordinate.data());
     if (previous_occupant != next_occupant) {
-      hooks.refresh_map_state_453e32(object, nullptr);
+      hooks.refresh_map_state(object, nullptr);
       previous_occupant = next_occupant;
       if (next_occupant != 0xFFU) {
         const void* const record = unit_record(next_occupant);
@@ -310,7 +310,7 @@ const std::uint8_t* __fastcall select_map_interaction_4541a9(
           const auto panel = reinterpret_cast<void*>(
               auxiliary_window_snapshot().secondary_window_4b7508);
           if (hooks.is_window_visible(panel) != 0) {
-            hooks.select_action_identity_479795(
+            hooks.select_action_identity(
                 hooks.action_identity_45f670(record));
           }
         }
@@ -323,7 +323,7 @@ const std::uint8_t* __fastcall select_map_interaction_4541a9(
     }
   }
 
-  hooks.refresh_map_state_453e32(object, nullptr);
+  hooks.refresh_map_state(object, nullptr);
   if (loop_active == 0U) coordinate[0] = 0xFFU;
   return coordinate.data();
 }

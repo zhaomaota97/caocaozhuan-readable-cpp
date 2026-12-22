@@ -97,10 +97,10 @@ int main(int argc, char* argv[]) {
       std::uint8_t* cursor = output.data();
       std::uint32_t result = 0;
       if (is_signed_decimal) {
-        result = caocao::native::write_signed_decimal_digits_40e499(
+        result = caocao::native::write_signed_decimal_digits(
             &cursor, static_cast<std::int32_t>(vector.argument_x));
       } else {
-        result = caocao::native::write_unsigned_decimal_digits_40e501(
+        result = caocao::native::write_unsigned_decimal_digits(
             &cursor, vector.argument_x);
       }
       print_snapshot(vector, result, output.data(),

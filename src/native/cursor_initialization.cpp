@@ -49,12 +49,12 @@ void reset_cursor_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* __fastcall initialize_cursor_position_425fe0(
+void* __fastcall initialize_cursor_position(
     void* receiver, void*) noexcept {
   auto& access = cursor_initialization_dependencies();
   auto* const fields = static_cast<std::uint32_t*>(receiver);
-  auto* const game_window = reinterpret_cast<void*>(game_window_handle_4b6a68());
-  fields[0] = static_cast<std::uint32_t>(game_window_handle_4b6a68());
+  auto* const game_window = reinterpret_cast<void*>(game_window_handle());
+  fields[0] = static_cast<std::uint32_t>(game_window_handle());
   fields[2] = 0U;
   fields[3] = 0U;
   fields[6] = 0x140U;

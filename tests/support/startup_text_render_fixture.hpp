@@ -414,7 +414,7 @@ inline std::string run(const Vector& vector) {
       std::bit_cast<std::int32_t>(vector.rect_right),
       std::bit_cast<std::int32_t>(vector.rect_bottom),
   };
-  draw_splash_text_41e9b4(
+  draw_splash_text(
       rectangle, std::bit_cast<std::int32_t>(vector.half_width),
       std::bit_cast<std::int32_t>(vector.height), current.text,
       vector.center_horizontal, vector.top_left, vector.length);

@@ -12,7 +12,7 @@ std::uint32_t deadline_4b1b18 = 0;
 std::uint32_t epoch_4b1b1c = 0;
 
 std::uint32_t __cdecl default_timing_tick() noexcept {
-  return tick_count_divided_by_50_47eb97();
+  return tick_count_divided_by_50();
 }
 
 void __cdecl default_timing_pump() noexcept {
@@ -34,7 +34,7 @@ void store_deadline(void* timing, std::uint32_t value) noexcept {
 
 }  // namespace
 
-std::uint32_t timing_deadline_4b1b18() noexcept {
+std::uint32_t timing_deadline() noexcept {
   return deadline_4b1b18;
 }
 
@@ -42,15 +42,15 @@ void set_timing_deadline_4b1b18(std::uint32_t value) noexcept {
   deadline_4b1b18 = value;
 }
 
-void* timing_deadline_object_4b1b18() noexcept {
+void* timing_deadline_object() noexcept {
   return &deadline_4b1b18;
 }
 
-std::uint32_t timing_epoch_4b1b1c() noexcept {
+std::uint32_t timing_epoch() noexcept {
   return epoch_4b1b1c;
 }
 
-void set_timing_epoch_4b1b1c(std::uint32_t value) noexcept {
+void set_timing_epoch(std::uint32_t value) noexcept {
   epoch_4b1b1c = value;
 }
 
@@ -75,11 +75,11 @@ void reset_timing_wait_dependencies() noexcept {
   timing_pump_entry = &default_timing_pump;
 }
 
-void capture_timing_epoch_42c4ac() noexcept {
+void capture_timing_epoch() noexcept {
   epoch_4b1b1c = timing_tick_entry();
 }
 
-std::uint32_t elapsed_timing_ticks_42c4bb() noexcept {
+std::uint32_t elapsed_timing_ticks() noexcept {
   return timing_tick_entry() - epoch_4b1b1c;
 }
 
@@ -93,7 +93,7 @@ void __fastcall set_timing_deadline_403340(
   set_timing_deadline_42c45f(timing, nullptr, amount);
 }
 
-std::uint32_t __fastcall remaining_timing_ticks_42c479(
+std::uint32_t __fastcall remaining_timing_ticks(
     const void* timing, void*) noexcept {
   const auto first_tick = timing_tick_entry();
   const auto deadline = load_deadline(timing);
@@ -105,13 +105,13 @@ std::uint32_t __fastcall remaining_timing_ticks_42c479(
   return deadline - selected_tick;
 }
 
-bool __fastcall wait_timing_ready_42f7f0(
+bool __fastcall wait_timing_ready(
     const void* timing, void*) noexcept {
-  return remaining_timing_ticks_42c479(timing, nullptr) == 0U;
+  return remaining_timing_ticks(timing, nullptr) == 0U;
 }
 
 void wait_for_timing_42c4e0() noexcept {
-  while (!wait_timing_ready_42f7f0(&deadline_4b1b18, nullptr)) {
+  while (!wait_timing_ready(&deadline_4b1b18, nullptr)) {
     timing_pump_entry();
   }
 }

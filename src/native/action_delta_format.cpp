@@ -23,7 +23,7 @@ std::int32_t __cdecl default_format(
 }
 
 constexpr ActionDeltaFormatDependencies kDefaultDependencies = {
-    &string_copy_47fc7d,
+    &string_copy,
     &default_format,
 };
 
@@ -39,7 +39,7 @@ void reset_action_delta_format_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-char* __fastcall format_action_delta_4693cd(
+char* __fastcall format_action_delta(
     const void*, void*, char* output,
     std::int32_t difference) noexcept {
   auto& hooks = action_delta_format_dependencies();

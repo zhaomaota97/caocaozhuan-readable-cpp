@@ -19,9 +19,9 @@ using ActionRecordRemovalCommitEntry = std::uint32_t (__fastcall*)(
     void* receiver, void* unused_edx, const std::uint8_t* record) noexcept;
 
 struct ActionRecordRemovalDependencies {
-  ActionRecordRemovalGetterEntry get_first_4065f0;
-  ActionRecordRemovalGetterEntry get_second_4095e0;
-  ActionRecordRemovalGetterEntry get_third_409680;
+  ActionRecordRemovalGetterEntry get_first;
+  ActionRecordRemovalGetterEntry get_second;
+  ActionRecordRemovalGetterEntry get_third;
   ActionRecordRemovalScanEntry scan_controller_vtable58;
   ActionRecordRemovalStoreEntry store_407d78;
   ActionRecordRemovalResolveEntry resolve_463f9c;
@@ -37,14 +37,14 @@ void reset_action_record_removal_dependencies() noexcept;
 // not 0xFF and the controller's vtable+0x58 scan returns at most 199. The scan
 // receives a four-byte stack block whose first, third and fourth bytes are the
 // three indexed getters; the second byte retains the original stack contents.
-std::uint32_t __fastcall remove_action_record_468cdc(
+std::uint32_t __fastcall remove_action_record(
     void* receiver, void*, std::uint32_t action) noexcept;
 
 // Native function 0x00468834. Reject negative indices immediately; otherwise
 // resolve the selected action record, run the 0x004684CC validation, and only
 // after success load the receiver's +0x50 controller and submit the record
 // through 0x00468D7E.
-void __fastcall submit_action_record_468834(
+void __fastcall submit_action_record(
     void* receiver, void*, std::int32_t index) noexcept;
 
 }  // namespace caocao::native

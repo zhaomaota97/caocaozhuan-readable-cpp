@@ -187,7 +187,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_dialog_owner_forwarding_dependencies();
   dialog_owner_forwarding_dependencies() = test_dependencies();
-  const auto result = handle_dialog_owner_message_46e3c8(
+  const auto result = handle_dialog_owner_message(
       receiver_object.data(), nullptr, vector.message, vector.wparam,
       vector.lparam);
   reset_dialog_owner_forwarding_dependencies();

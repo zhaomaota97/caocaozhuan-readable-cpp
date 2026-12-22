@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
     const auto name = line.substr(0, separator);
     const auto adjustment = parse_hex(line.substr(separator + 1));
 #if defined(_M_IX86)
-    const auto result = caocao::native::native_adjustor_480bd0(
+    const auto result = caocao::native::native_adjustor(
         adjustment, reinterpret_cast<void*>(&return_ecx));
 #else
     const auto result = 0U;

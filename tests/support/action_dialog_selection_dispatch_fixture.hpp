@@ -129,10 +129,10 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   action_dialog_selection_dependencies() = dependencies();
   if (vector.operation == "gate") {
-    dispatch_action_dialog_selection_46b3da(
+    dispatch_action_dialog_selection(
         object.data(), nullptr, vector.argument);
   } else {
-    dispatch_action_dialog_quantity_46b671(
+    dispatch_action_dialog_quantity(
         object.data(), nullptr, vector.argument);
   }
   reset_action_dialog_selection_dependencies();

@@ -14,7 +14,7 @@ std::uint32_t value_4b2c08 = 0U;
 
 }  // namespace
 
-std::uint16_t& campaign_transition_coordinate_4b2c18() noexcept {
+std::uint16_t& campaign_transition_coordinate() noexcept {
   return coordinate_4b2c18;
 }
 
@@ -26,15 +26,15 @@ std::uint32_t& campaign_transition_object_4b2c04() noexcept {
   return object_4b2c04;
 }
 
-std::uint32_t& campaign_transition_record_4b2c14() noexcept {
+std::uint32_t& campaign_transition_record() noexcept {
   return record_4b2c14;
 }
 
-std::uint8_t& campaign_transition_flag_4b2c10() noexcept {
+std::uint8_t& campaign_transition_flag() noexcept {
   return flag_4b2c10;
 }
 
-std::uint32_t& campaign_transition_value_4b2c08() noexcept {
+std::uint32_t& campaign_transition_value() noexcept {
   return value_4b2c08;
 }
 

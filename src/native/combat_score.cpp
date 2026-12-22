@@ -32,17 +32,17 @@ const void* action_record(std::uint32_t index) noexcept {
 
 std::uint32_t __cdecl default_action_index_from_record(
     std::uint32_t record_address) noexcept {
-  return record_divisor_40be7d(record_address);
+  return record_divisor(record_address);
 }
 
 std::uint32_t __cdecl default_unit_index_by_action(
     std::uint32_t action_index) noexcept {
-  return unit_index_by_field_43e4d6(action_index);
+  return unit_index_by_field(action_index);
 }
 
 std::uint32_t __fastcall default_unit_chance(
     const void* record, void*) noexcept {
-  return unit_chance_stat_43f84d(record, nullptr);
+  return unit_chance_stat(record, nullptr);
 }
 
 std::uint32_t __fastcall default_unit_class(
@@ -62,7 +62,7 @@ std::uint32_t __fastcall default_unit_defense(
 
 std::uint32_t __fastcall default_source_record_byte(
     const void* record, void*) noexcept {
-  return selected_action_record_byte_43e3f0(
+  return selected_action_record_byte(
       static_cast<const std::int32_t*>(record));
 }
 
@@ -119,7 +119,7 @@ CombatScoreDependencies dependencies = kDefaultDependencies;
 
 std::uint32_t subtract_with_floor(
     std::uint32_t value, std::uint32_t amount) noexcept {
-  const auto result = unsigned_saturating_subtract_47fa9e(value, amount);
+  const auto result = unsigned_saturating_subtract(value, amount);
   return result == 0U ? 1U : result;
 }
 
@@ -191,7 +191,7 @@ std::uint32_t __fastcall combat_score_43bc4b(
     if (hooks.record_has_marker(target_action_record, nullptr, 0x3DU) != 0U) {
       const auto value_action_index = hooks.unit_action_index(target_unit, nullptr);
       const void* const value_action_record = action_record(value_action_index);
-      score = unsigned_saturating_subtract_47fa9e(score,
+      score = unsigned_saturating_subtract(score,
           multiply_divide(score,
               hooks.record_marker_value(value_action_record, nullptr, 0x3DU),
               100U));

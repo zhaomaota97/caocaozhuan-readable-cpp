@@ -186,13 +186,13 @@ inline std::string run(const Vector& vector) {
   install_dependencies();
   std::uint32_t result = 0;
   if (vector.function == 0x0042097AU) {
-    result = caocao::native::action_condition_matches_42097a(
+    result = caocao::native::action_condition_matches(
         vector.action, vector.unit_index);
   } else if (vector.function == 0x00420E25U) {
-    caocao::native::apply_action_properties_420e25(
+    caocao::native::apply_action_properties(
         vector.action, vector.unit_index);
   } else if (vector.function == 0x00420CB2U) {
-    caocao::native::apply_action_direction_420cb2(
+    caocao::native::apply_action_direction(
         vector.action, vector.unit_index);
   } else {
     events += "invalid;";

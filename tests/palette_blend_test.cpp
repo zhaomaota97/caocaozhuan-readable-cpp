@@ -31,7 +31,7 @@ int main() {
   const std::array<std::uint8_t, 3> mask{1U, 0U, 1U};
   const std::array<std::uint8_t, 3> source{0x20U, 0x30U, 0x40U};
   std::array<std::uint8_t, 3> destination{0xa1U, 0xa2U, 0xa3U};
-  blend_indexed_bitmap_42fd5a(
+  blend_indexed_bitmap(
       3, 1, mask.data(), source.data(), destination.data(), 0, 0,
       low_palette.data(), 0);
   if (destination != std::array<std::uint8_t, 3>{0x91U, 0x30U, 0x91U}) {
@@ -41,7 +41,7 @@ int main() {
   const std::array<std::uint8_t, 4> full_mask{1U, 2U, 3U, 4U};
   const std::array<std::uint8_t, 4> full_source{0x11U, 0x22U, 0x33U, 0x44U};
   std::array<std::uint8_t, 4> full_destination{};
-  blend_indexed_bitmap_42fd5a(
+  blend_indexed_bitmap(
       2, 2, full_mask.data(), full_source.data(), full_destination.data(), 0x10,
       0, nullptr, 0);
   if (full_destination != full_source) return 11;

@@ -51,7 +51,7 @@ void reset_action_path_search_dependencies() noexcept;
 // coordinate toward the first coordinate, spending the caller-supplied byte
 // budget. The returned bytes are native direction codes, reversed after the
 // search so that callers can execute the path from the starting tile.
-std::uint8_t* __fastcall action_search_path_437e2e(
+std::uint8_t* __fastcall action_search_path(
     const void* object, void* unused_edx,
     const std::uint8_t* target, const std::uint8_t* start,
     std::uint8_t budget, std::uint8_t finalize_mode) noexcept;

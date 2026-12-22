@@ -46,7 +46,7 @@ std::uint8_t __cdecl default_map_height() noexcept {
 
 std::uintptr_t default_range_cell(
     std::uint32_t linear_index, std::uint8_t value) noexcept {
-  const auto base = container_extent_pointer_47fa40(
+  const auto base = container_extent_pointer(
       reinterpret_cast<void*>(kRangeContainer), 0, 0, 4);
   auto* const cell = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(base) + kRangeMapOffset + linear_index);
@@ -56,7 +56,7 @@ std::uintptr_t default_range_cell(
 
 std::uintptr_t default_visibility_cell(
     std::uint32_t linear_index, std::uint8_t value) noexcept {
-  const auto base = container_extent_pointer_47fa40(
+  const auto base = container_extent_pointer(
       reinterpret_cast<void*>(kBlockContainer), 0, 0, 4);
   auto* const cell = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(base) + linear_index);
@@ -66,7 +66,7 @@ std::uintptr_t default_visibility_cell(
 
 std::uintptr_t default_blocked_cell(
     std::uint32_t linear_index, std::uint8_t value) noexcept {
-  const auto base = container_extent_pointer_47fa40(
+  const auto base = container_extent_pointer(
       reinterpret_cast<void*>(kBlockContainer), 0, 0, 4);
   auto* const cell = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(base) + kBlockMapOffset + linear_index);
@@ -76,7 +76,7 @@ std::uintptr_t default_blocked_cell(
 
 std::uint8_t __cdecl default_tile_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 bool __cdecl default_unit_is_first_group(const void* record) noexcept {
@@ -113,7 +113,7 @@ std::uint8_t __cdecl default_selected_candidate() noexcept {
 
 const std::uint8_t* __cdecl default_neighbor_coordinates(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
-  return action_neighbor_coordinates_4359f5(position, direction);
+  return action_neighbor_coordinates(position, direction);
 }
 
 std::uint8_t* __cdecl default_copy_pair(
@@ -135,10 +135,10 @@ constexpr ActionTileWalkDependencies kDefaultDependencies = {
     &default_append_candidate,
     &default_neighbor_coordinates,
     &default_copy_pair,
-    &action_write_range_tile_437a04,
-    &action_write_direct_neighbors_437bfa,
-    &action_write_diagonal_neighbors_437c7a,
-    &action_write_entire_map_437ce9,
+    &action_write_range_tile,
+    &action_write_direct_neighbors,
+    &action_write_diagonal_neighbors,
+    &action_write_entire_map,
     &default_reset_candidates,
     &default_secondary_candidates,
     &default_selected_candidate,
@@ -156,7 +156,7 @@ void reset_action_tile_walk_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __cdecl action_write_range_tile_437a04(
+std::uint8_t __cdecl action_write_range_tile(
     std::uint8_t x, std::uint8_t y, std::uint8_t marker,
     std::uint32_t flags, std::uint8_t blocked) noexcept {
   auto& hooks = action_tile_walk_dependencies();
@@ -204,7 +204,7 @@ std::uint8_t __cdecl action_write_range_tile_437a04(
   return static_cast<std::uint8_t>(occupant_group);
 }
 
-void __cdecl action_write_direct_neighbors_437bfa(
+void __cdecl action_write_direct_neighbors(
     const std::uint8_t* position, std::uint8_t flags,
     std::uint8_t blocked, std::uint8_t marker) noexcept {
   auto& hooks = action_tile_walk_dependencies();
@@ -220,7 +220,7 @@ void __cdecl action_write_direct_neighbors_437bfa(
   }
 }
 
-void __cdecl action_write_diagonal_neighbors_437c7a(
+void __cdecl action_write_diagonal_neighbors(
     const std::uint8_t* position, std::uint8_t flags,
     std::uint8_t blocked, std::uint8_t marker) noexcept {
   auto& hooks = action_tile_walk_dependencies();
@@ -233,7 +233,7 @@ void __cdecl action_write_diagonal_neighbors_437c7a(
   }
 }
 
-void __cdecl action_write_entire_map_437ce9(
+void __cdecl action_write_entire_map(
     std::uint8_t marker, std::uint32_t flags,
     std::uint32_t blocked) noexcept {
   auto& hooks = action_tile_walk_dependencies();
@@ -248,7 +248,7 @@ void __cdecl action_write_entire_map_437ce9(
   }
 }
 
-std::uint8_t __fastcall action_expand_range_shape_436586(
+std::uint8_t __fastcall action_expand_range_shape(
     const void* object, void*, const std::uint8_t* position,
     std::uint32_t mode, std::uint8_t flags,
     std::uint8_t blocked) noexcept {

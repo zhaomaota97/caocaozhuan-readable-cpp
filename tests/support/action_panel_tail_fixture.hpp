@@ -202,7 +202,7 @@ inline std::string run_vector(const Vector& vector) {
       &select,
       &run,
   };
-  caocao::native::finish_action_panel_40639a(
+  caocao::native::finish_action_panel(
       current.receiver.data(), nullptr);
   caocao::native::reset_action_panel_tail_dependencies();
 

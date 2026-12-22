@@ -112,7 +112,7 @@ std::string run_vector(const Vector& vector) {
     seed_record(vector.match_index, vector.identifier, vector.active_value,
                 vector.record_state, vector.x, vector.y);
   }
-  set_selected_status_record_word_49cee4(
+  set_selected_status_record_word(
       vector.function == 0x00428C1EU ? 0x1234U : vector.selected_word);
   set_differential_byte_table_byte(
       vector.table_encoded, 1U, vector.table_byte);
@@ -125,7 +125,7 @@ std::string run_vector(const Vector& vector) {
   std::uint32_t result = 0U;
   std::string return_kind = "value";
   if (vector.function == 0x0042896AU) {
-    result = lookup_status_record_42896a(
+    result = lookup_status_record(
         static_cast<std::int16_t>(vector.identifier));
   } else if (vector.function == 0x004289F8U) {
     const auto* pointer = status_record_coordinates_4289f8(identifier);
@@ -135,21 +135,21 @@ std::string run_vector(const Vector& vector) {
                              ? "coordinates"
                              : "other");
   } else if (vector.function == 0x00428A69U) {
-    result = classify_status_record_428a69(identifier);
+    result = classify_status_record(identifier);
   } else if (vector.function == 0x00428B22U) {
-    result = clear_status_record_428b22(
+    result = clear_status_record(
         static_cast<std::int16_t>(vector.identifier));
   } else if (vector.function == 0x00428B87U) {
-    result = configure_status_record_428b87(
+    result = configure_status_record(
         static_cast<std::int16_t>(vector.identifier),
         static_cast<std::int16_t>(vector.first_value),
         static_cast<std::int16_t>(vector.second_value));
   } else if (vector.function == 0x00428C1EU) {
-    result = initialize_status_record_428c1e(
+    result = initialize_status_record(
         vector.identifier, vector.record_state, vector.x, vector.y,
         vector.first_value, vector.second_value, vector.selected_word,
         vector.inactive_index, vector.table_encoded,
-        status_record_object_426aa8(vector.match_index));
+        status_record_object(vector.match_index));
   }
 
   const auto snapshot = game_status_snapshot();

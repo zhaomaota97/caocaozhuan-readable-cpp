@@ -82,7 +82,7 @@ std::intptr_t __stdcall system_send_dialog_item(
 
 std::uint32_t __fastcall default_condition_value(
     const std::uint8_t* entry, void*, std::uint32_t modifier) noexcept {
-  return unit_condition_value_40c7a9(entry, modifier);
+  return unit_condition_value(entry, modifier);
 }
 
 std::uint32_t __fastcall default_scaled_byte(
@@ -97,7 +97,7 @@ std::uintptr_t __fastcall default_identity(
 
 void __cdecl default_format_fragment(
     void* receiver, const char* format, std::uint32_t value) noexcept {
-  format_dialog_fragment_46dcbb(receiver, format, value);
+  format_dialog_fragment(receiver, format, value);
 }
 
 void __fastcall default_render_purchase_message(
@@ -128,7 +128,7 @@ std::int32_t __stdcall system_hide_caret(void* window) noexcept {
 void __fastcall default_update_value(
     void* object, void*, std::uint32_t value,
     std::int32_t translated) noexcept {
-  update_quantity_dialog_value_46e1ac(object, nullptr, value, translated);
+  update_quantity_dialog_value(object, nullptr, value, translated);
 }
 
 std::uint32_t __fastcall default_dispatch(
@@ -175,7 +175,7 @@ void reset_quantity_dialog_value_update_dependencies() noexcept {
   update_dependencies = kDefaultUpdateDependencies;
 }
 
-void __fastcall update_quantity_dialog_value_46e1ac(
+void __fastcall update_quantity_dialog_value(
     void* object, void*, std::uint32_t value,
     std::int32_t translated) noexcept {
   auto& hooks = update_dependencies;
@@ -230,7 +230,7 @@ void reset_quantity_dialog_window_message_dependencies() noexcept {
   message_dependencies = kDefaultMessageDependencies;
 }
 
-std::uint32_t __fastcall handle_quantity_dialog_message_46de9c(
+std::uint32_t __fastcall handle_quantity_dialog_message(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = message_dependencies;

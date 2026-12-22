@@ -47,12 +47,12 @@ struct SceneRenderLoopDependencies {
 
 // Native function 0x00402016. Exception-arm cleanup: destroy all scene members
 // and then raise the native non-continuable C++ exception with metadata (0, 0).
-void __cdecl scene_render_exception_cleanup_402016(
+void __cdecl scene_render_exception_cleanup(
     void* scene, const SceneRenderLoopDependencies& dependencies) noexcept;
 
 // Native function 0x0040202D. Finally-arm cleanup. When enabled is nonzero,
 // pump one timing wait and present layer zero with capture_only cleared.
-void __cdecl finalize_scene_render_loop_40202d(
+void __cdecl finalize_scene_render_loop(
     void* scene, std::uint32_t enabled,
     const SceneRenderLoopDependencies& dependencies) noexcept;
 
@@ -64,7 +64,7 @@ void __cdecl finalize_scene_render_loop_40202d(
 // restarts the fixed scene sound before the frame is released and the deadline
 // is reset from the scene's +0x04 amount. The finalizer optionally waits and
 // presents layer zero again.
-void __fastcall run_scene_render_loop_401e5c(
+void __fastcall run_scene_render_loop(
     void* scene, void* unused_edx, void* render_context,
     std::uint32_t finalize_presentation,
     const SceneRenderLoopDependencies& dependencies) noexcept;

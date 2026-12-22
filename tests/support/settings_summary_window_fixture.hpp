@@ -233,14 +233,14 @@ inline std::string run(const Vector& vector) {
   auto* const device_context = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.device_context));
   if (vector.function == 0x00476ADFU) {
-    (void)dispatch_settings_summary_window_476adf(
+    (void)dispatch_settings_summary_window(
         window, vector.message,
         reinterpret_cast<std::uintptr_t>(device_context),
         reinterpret_cast<std::uintptr_t>(target));
   } else {
     const auto offset =
         static_cast<std::ptrdiff_t>(vector.record_index) * 0x48;
-    render_settings_summary_button_476b85(
+    render_settings_summary_button(
         device_context, target, records.data() + offset);
   }
 

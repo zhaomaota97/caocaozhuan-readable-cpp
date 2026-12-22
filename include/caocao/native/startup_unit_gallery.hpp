@@ -30,14 +30,14 @@ struct StartupUnitGalleryDependencies {
   StartupGalleryFillEntry fill_rectangle_41e6a3;
   StartupGalleryConfigureEntry configure_primary_47d1f1;
   StartupGalleryDecodeEntry decode_resource_41e6e2;
-  StartupGalleryDrawEntry draw_fixed_image_41e8ba;
+  StartupGalleryDrawEntry draw_fixed_image;
   StartupGalleryMoveEntry move_text_40ebd7;
   StartupGalleryValueEntry set_shadow_40ed0a;
   StartupGalleryValueEntry set_color_40ec84;
-  StartupGalleryValueEntry set_tail_index_40ecf4;
-  StartupGalleryIndexEntry draw_early_index_40faa0;
-  StartupGalleryIndexEntry draw_late_index_40faa0;
-  StartupGalleryWaitEntry wait_for_cursor_press_42c615;
+  StartupGalleryValueEntry set_tail_index;
+  StartupGalleryIndexEntry draw_early_index;
+  StartupGalleryIndexEntry draw_late_index;
+  StartupGalleryWaitEntry wait_for_cursor_press;
   SetCursorEntry set_cursor;
 };
 
@@ -51,7 +51,7 @@ void reset_startup_unit_gallery_dependencies() noexcept;
 // [ebp-0x10] value to SetCursor; saved_cursor represents that undefined slot so
 // portable callers can supply the value while snapshot tests normalize its
 // otherwise nondeterministic pointer identity.
-void __cdecl draw_startup_unit_gallery_41e6f9(
+void __cdecl draw_startup_unit_gallery(
     std::uintptr_t saved_cursor = 0U) noexcept;
 
 }  // namespace caocao::native

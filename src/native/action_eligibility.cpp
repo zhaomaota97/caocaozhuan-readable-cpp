@@ -20,13 +20,13 @@ const void* address_pointer(std::uint32_t address) noexcept {
 std::uint32_t __cdecl default_validate_record(
     std::uint8_t action, std::uint32_t unit,
     std::int32_t show_message) noexcept {
-  return validate_record_action_41fec9(action, unit, show_message);
+  return validate_record_action(action, unit, show_message);
 }
 
 std::uint32_t __cdecl default_validate_target(
     std::uint8_t action, std::uint8_t unit, std::uint8_t target,
     std::int32_t show_message) noexcept {
-  return validate_action_target_420422(
+  return validate_action_target(
       action, unit, target, show_message);
 }
 
@@ -60,7 +60,7 @@ void reset_action_eligibility_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl can_execute_action_4390ef(
+std::uint32_t __cdecl can_execute_action(
     std::uint8_t unit, std::uint8_t target,
     std::uint8_t action) noexcept {
   auto& hooks = action_eligibility_dependencies();

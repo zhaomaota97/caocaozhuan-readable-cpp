@@ -173,7 +173,7 @@ std::uint32_t __fastcall query_selection_identity(
 void __cdecl select_selection_identity(std::uint32_t identity) noexcept {
   if (trace.vector->address != 0x0047ade4U) return;
   event("s=" + hex8(identity));
-  caocao::native::select_action_identity_479795(identity);
+  caocao::native::select_action_identity(identity);
 }
 
 std::uint8_t __fastcall find_selection_unit(
@@ -224,35 +224,35 @@ void install_hooks() {
 
 std::string run(const Vector& vector) {
   trace = {&vector, {}};
-  caocao::native::set_secondary_window_handle_4b7508(0x00610000U);
-  caocao::native::set_selected_action_list_index_4b7504(vector.selected);
+  caocao::native::set_secondary_window_handle(0x00610000U);
+  caocao::native::set_selected_action_list_index(vector.selected);
   set_table(vector.table);
 
   switch (vector.address) {
     case 0x0047993AU:
-      caocao::native::send_action_panel_command_47993a();
+      caocao::native::send_action_panel_command();
       break;
     case 0x00479728U:
       caocao::native::refresh_action_panel_479728(vector.argument0);
       break;
     case 0x00479795U:
-      caocao::native::select_action_identity_479795(vector.argument0);
+      caocao::native::select_action_identity(vector.argument0);
       break;
     case 0x00479A01U:
-      caocao::native::toggle_action_selection_479a01(vector.argument0);
+      caocao::native::toggle_action_selection(vector.argument0);
       break;
     case 0x00479954U:
-      caocao::native::replace_action_list_with_identity_479954(
+      caocao::native::replace_action_list_with_identity(
           vector.argument0);
       break;
     case 0x004799B0U:
-      caocao::native::ensure_action_index_selected_4799b0(vector.argument0);
+      caocao::native::ensure_action_index_selected(vector.argument0);
       break;
     case 0x0047ADE4U: {
       alignas(4) std::array<std::uint8_t, 0x60> object{};
       std::memcpy(object.data() + 0x54U, &vector.selection_mode,
                   sizeof(vector.selection_mode));
-      caocao::native::select_action_at_index_47ade4(
+      caocao::native::select_action_at_index(
           object.data(), nullptr, static_cast<std::int32_t>(vector.argument0));
       break;
     }
@@ -262,9 +262,9 @@ std::string run(const Vector& vector) {
 
   const auto lookup = caocao::native::game_lookup_table_snapshot();
   std::string output = "name=" + vector.name + " result=00000000 selected=" +
-      hex8(caocao::native::selected_action_list_index_4b7504()) + " table=";
+      hex8(caocao::native::selected_action_list_index()) + " table=";
   for (std::size_t index = 0; index < 4U; ++index) {
-    output += hex8(lookup.dword_table_4b6cf0[index]);
+    output += hex8(lookup.dword_table[index]);
   }
   output += " events=" + trace.events;
   return output;

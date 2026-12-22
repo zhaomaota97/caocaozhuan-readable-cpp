@@ -30,17 +30,17 @@ std::int32_t as_signed(std::uint32_t value) noexcept {
 }
 
 void __cdecl default_retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_secondary_surface_47d239(state, color, tail_color);
+  configure_selected_secondary_surface(state, color, tail_color);
 }
 
 std::uint8_t* __fastcall default_copy_nondigits(
@@ -62,14 +62,14 @@ void __fastcall default_set_shadow_enabled(
 
 void __fastcall default_set_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall default_set_tail_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
+  set_text_surface_tail_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -82,15 +82,15 @@ void __fastcall default_move_text(
 
 void __fastcall default_render_status(
     void* record, void*, std::uint32_t highlighted) noexcept {
-  render_action_status_text_4403aa(record, nullptr, highlighted);
+  render_action_status_text(record, nullptr, highlighted);
 }
 
 constexpr DialogPauseSelectionDependencies kDefaultDependencies = {
     &default_retain_frame,
     &default_release_frame,
-    &render_offset_text_41ecf8,
+    &render_offset_text,
     &default_configure_surface,
-    &draw_splash_text_41e9b4,
+    &draw_splash_text,
     &default_copy_nondigits,
     &string_length_47fc5a,
     &default_set_surface_state,
@@ -198,7 +198,7 @@ void __fastcall draw_dialog_pause_selection(
       ? record[5] + 0x58U
       : record[5] - 0x18U;
 
-  auto* const surface = &fixed_text_layout_cursor_492f38();
+  auto* const surface = &fixed_text_layout_cursor();
   hooks.set_surface_state(surface, nullptr, 4U);
   hooks.set_shadow_enabled(surface, nullptr, 1U);
   hooks.set_color(surface, nullptr, 0x12U);

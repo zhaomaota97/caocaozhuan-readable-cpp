@@ -53,7 +53,7 @@ std::uintptr_t advance(std::uintptr_t address,
 std::uintptr_t __fastcall default_lookup_container_47fa40(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       object, offset, first_index, count));
 }
 
@@ -62,48 +62,48 @@ std::uint8_t __cdecl default_map_width() noexcept {
 }
 
 void __cdecl default_retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __cdecl default_pump_message() noexcept {
   pump_window_message_47eac4();
 }
 
-std::uint32_t __fastcall default_occupied_453b6d(
+std::uint32_t __fastcall default_occupied(
     void* object, void* unused_edx, std::int32_t x,
     std::int32_t y) noexcept {
   (void)unused_edx;
-  return point_in_tile_rectangle_453b6d(object, x, y);
+  return point_in_tile_rectangle(object, x, y);
 }
 
 void __cdecl default_draw_bitmap_451913(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept {
-  draw_map_offset_bitmap_451913(
+  draw_map_offset_bitmap(
       x, y, width, height, bitmap, surface_state);
 }
 
-void __fastcall default_draw_marker_451dbd(
+void __fastcall default_draw_marker(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t marker) noexcept {
-  draw_map_marker_451dbd(object, unused_edx, x, y, marker);
+  draw_map_marker(object, unused_edx, x, y, marker);
 }
 
 std::uint32_t __fastcall default_selection_451ecd(
     void* object, void* unused_edx, std::uint32_t x,
     std::uint32_t y) noexcept {
-  return select_map_cursor_451ecd(object, unused_edx, x, y);
+  return select_map_cursor(object, unused_edx, x, y);
 }
 
-void __cdecl default_draw_overlay_452744(
+void __cdecl default_draw_overlay(
     std::int32_t x, std::int32_t y, std::uint8_t overlay) noexcept {
-  draw_map_overlay_452744(x, y, overlay);
+  draw_map_overlay(x, y, overlay);
 }
 
-void __cdecl default_draw_unit_43eb1f(
+void __cdecl default_draw_unit(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept {
-  draw_map_unit_43eb1f(x, y, unit_index);
+  draw_map_unit(x, y, unit_index);
 }
 
 constexpr MapRegionRenderDependencies kDefaultDependencies = {
@@ -111,13 +111,13 @@ constexpr MapRegionRenderDependencies kDefaultDependencies = {
     &default_map_width,
     &default_retain_frame,
     &default_pump_message,
-    &default_occupied_453b6d,
+    &default_occupied,
     &default_draw_bitmap_451913,
-    &default_draw_marker_451dbd,
+    &default_draw_marker,
     &default_selection_451ecd,
-    &default_draw_overlay_452744,
-    &default_draw_unit_43eb1f,
-    &release_render_frame_41e5f6,
+    &default_draw_overlay,
+    &default_draw_unit,
+    &release_render_frame,
 };
 
 MapRegionRenderDependencies dependencies = kDefaultDependencies;
@@ -132,7 +132,7 @@ void reset_map_region_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_map_region_45218f(
+void __fastcall render_map_region(
     void* object, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
   auto& hooks = dependencies;
@@ -195,7 +195,7 @@ void __fastcall render_map_region_45218f(
               reinterpret_cast<const std::uint8_t*>(map_bitmap), 0U);
           if (load_u8(object, 0x1b85U) != 0xffU &&
               byte_at(fixed_marker) != 0U) {
-            hooks.draw_marker_451dbd(
+            hooks.draw_marker(
                 object, unused_edx,
                 signed_value(static_cast<std::uint32_t>(local_x) +
                              load_u32(object, 0x3cU)),
@@ -214,7 +214,7 @@ void __fastcall render_map_region_45218f(
           if (byte_at(marker_layer) != 0xffU) {
             const auto marker = load_u32(object, 0x64U) != 0U
                 ? std::uint8_t{0x3c} : std::uint8_t{0x5a};
-            hooks.draw_marker_451dbd(
+            hooks.draw_marker(
                 object, unused_edx,
                 signed_value(static_cast<std::uint32_t>(local_x) +
                              load_u32(object, 0x3cU)),
@@ -237,7 +237,7 @@ void __fastcall render_map_region_45218f(
         }
 
         if (byte_at(overlay_layer) != 0xffU) {
-          hooks.draw_overlay_452744(
+          hooks.draw_overlay(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +
@@ -274,7 +274,7 @@ void __fastcall render_map_region_45218f(
         const auto unit_index = byte_at(occupied_layer);
         if (unit_index != 0xffU && unit_index < 0x73U &&
             load_u8(object, 0x6dU) != 0U) {
-          hooks.draw_unit_43eb1f(
+          hooks.draw_unit(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +

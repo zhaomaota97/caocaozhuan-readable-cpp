@@ -42,7 +42,7 @@ using ActionUnitPreviewBitsEntry = void(__fastcall*)(
     void* object, void* unused_edx, std::uint32_t bits) noexcept;
 
 struct ActionUnitPreviewSequenceDependencies {
-  ActionUnitPreviewAdvanceEntry preview_special_403d85;
+  ActionUnitPreviewAdvanceEntry preview_special;
   ActionUnitPreviewCoordinateEntry record_coordinates_403360;
   ActionUnitPreviewCopyEntry copy_coordinates_4065a0;
   ActionUnitPreviewFieldEntry camera_x_451a93;
@@ -50,13 +50,13 @@ struct ActionUnitPreviewSequenceDependencies {
   ActionUnitPreviewDeadlineEntry set_deadline_403340;
   ActionUnitPreviewWaitEntry wait_42c4e0;
   ActionUnitPreviewFrameEntry retain_frame_41e5db;
-  ActionUnitPreviewTileEntry draw_tile_4036f9;
+  ActionUnitPreviewTileEntry draw_tile;
   ActionUnitPreviewFieldEntry action_value_472c90;
-  ActionUnitPreviewMapUnitEntry draw_map_unit_43eb1f;
+  ActionUnitPreviewMapUnitEntry draw_map_unit;
   ActionUnitPreviewLookupEntry lookup_container_47fa40;
   ActionUnitPreviewImageEntry render_image_45137c;
   ActionUnitPreviewFrameEntry release_frame_41e5f6;
-  ActionUnitPreviewLabelEntry draw_label_44faf1;
+  ActionUnitPreviewLabelEntry draw_label;
   ActionUnitPreviewSoundEntry play_sound_47467a;
   ActionUnitPreviewFieldEntry unit_class_45f670;
   ActionUnitPreviewSubtractEntry saturating_subtract_47fa9e;
@@ -74,7 +74,7 @@ void reset_action_unit_preview_sequence_dependencies() noexcept;
 // action availability 0x19 with the native score threshold flag, or no render
 // for every other operation. The selected byte is restored to list entry zero
 // before return.
-void __fastcall update_action_unit_preview_404186(
+void __fastcall update_action_unit_preview(
     void* receiver, void* unused_edx, std::uint32_t operation) noexcept;
 
 }  // namespace caocao::native

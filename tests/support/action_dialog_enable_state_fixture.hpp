@@ -143,7 +143,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_enable_state_dependencies() = dependencies();
-  set_action_dialog_enabled_4698dd(
+  set_action_dialog_enabled(
       object.data(), nullptr, static_cast<std::int32_t>(vector.enabled));
   reset_action_dialog_enable_state_dependencies();
   return {state.events, fnv1a(object.data() + 0x30U, 0x6d0U)};

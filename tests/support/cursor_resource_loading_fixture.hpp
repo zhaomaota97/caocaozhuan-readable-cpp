@@ -110,10 +110,10 @@ inline std::string run(const Vector& input) {
   current.cursor_table.fill(input.table_seed);
   current.receiver.fill(0x5a);
   using namespace caocao::native;
-  set_program_instance_handle_4b6a60(input.instance);
+  set_program_instance_handle(input.instance);
   reset_cursor_resource_loading_dependencies();
   cursor_resource_loading_dependencies() = dependencies();
-  const auto returned = load_cursor_resources_425c60(
+  const auto returned = load_cursor_resources(
       current.receiver.data(), nullptr);
   reset_cursor_resource_loading_dependencies();
   return "name=" + input.name + " events=" + current.events +

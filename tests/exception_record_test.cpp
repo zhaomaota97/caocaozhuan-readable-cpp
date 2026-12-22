@@ -11,16 +11,16 @@ int main() {
   record[6] = 0x11111111U;
   record[7] = 0U;
   void* pointer = record.data();
-  if (caocao::native::is_cpp_exception_record_482430(&pointer) != 1U) {
+  if (caocao::native::is_cpp_exception_record(&pointer) != 1U) {
     return 1;
   }
   record[7] = 1U;
-  if (caocao::native::is_cpp_exception_record_482430(&pointer) != 0U) {
+  if (caocao::native::is_cpp_exception_record(&pointer) != 0U) {
     return 2;
   }
   record[7] = 0U;
   record[5] = 0x19930521U;
-  if (caocao::native::is_cpp_exception_record_482430(&pointer) != 0U) {
+  if (caocao::native::is_cpp_exception_record(&pointer) != 0U) {
     return 3;
   }
   return 0;

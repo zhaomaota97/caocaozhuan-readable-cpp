@@ -123,7 +123,7 @@ inline std::string run(const Vector& vector) {
   install_dependencies();
   auto* const receiver = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(0x00450000U));
-  caocao::native::load_weather_resource_449ef0(receiver);
+  caocao::native::load_weather_resource(receiver);
   caocao::native::reset_weather_resource_text_dependencies();
   return "name=" + vector.name + " events=" + events;
 }

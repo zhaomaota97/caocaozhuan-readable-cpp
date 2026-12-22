@@ -39,19 +39,19 @@ void reset_resource_bridge_dependencies() noexcept;
 
 // Native function 0x0040B088. Read the signed dword at the receiver, query
 // resource 0x6B and apply its low byte when that dword is below five.
-std::uint32_t __fastcall initialize_resource_state_40b088(
+std::uint32_t __fastcall initialize_resource_state(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0040B127. Forward the receiver and five stack arguments to
 // 0x0040B19E, then return the original receiver.
-std::uint32_t __fastcall construct_resource_bridge_40b127(
+std::uint32_t __fastcall construct_resource_bridge(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
 
 // Native function 0x0040B153. Forward the receiver and five stack arguments to
 // 0x0040B338, then return the original receiver.
-std::uint32_t __fastcall construct_icon_bridge_40b153(
+std::uint32_t __fastcall construct_icon_bridge(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
@@ -61,24 +61,24 @@ std::uint32_t __fastcall construct_icon_bridge_40b153(
 // 0x0040B19E with the fixed tail argument 100, write the returned list into the
 // receiver, free the library and return the stored list. The fifth stack
 // argument participates in the native ret 0x14 cleanup but is otherwise unused.
-std::uint32_t __fastcall construct_icon_resource_40b338(
+std::uint32_t __fastcall construct_icon_resource(
     void* receiver, void* unused_edx, const char* resource_name,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept;
 
 // Native function 0x0040B5D1. Construct the fixed MGC icon resource.
-std::uint32_t __cdecl initialize_mgc_icon_40b5d1() noexcept;
+std::uint32_t __cdecl initialize_mgc_icon() noexcept;
 
 // Native function 0x0040B61D. Construct the fixed MGC sub-icon resource.
-std::uint32_t __cdecl initialize_mgc_subicon_40b61d() noexcept;
+std::uint32_t __cdecl initialize_mgc_subicon() noexcept;
 
 // Native function 0x0040B669. Construct the fixed item-icon resource.
-std::uint32_t __cdecl initialize_item_icon_40b669() noexcept;
+std::uint32_t __cdecl initialize_item_icon() noexcept;
 
 // Native function 0x0040B6B5. Construct the fixed item sub-icon resource.
-std::uint32_t __cdecl initialize_item_subicon_40b6b5() noexcept;
+std::uint32_t __cdecl initialize_item_subicon() noexcept;
 
 // Native function 0x0040B701. Construct the fixed command-icon resource.
-std::uint32_t __cdecl initialize_command_icon_40b701() noexcept;
+std::uint32_t __cdecl initialize_command_icon() noexcept;
 
 }  // namespace caocao::native

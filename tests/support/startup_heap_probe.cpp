@@ -125,7 +125,7 @@ void print_snapshot(std::string_view name,
   std::cout << name << ".page-hash=" << normalized_page_hash(snapshot)
             << '\n';
   std::cout << name << ".current="
-            << classify(caocao::native::startup_heap_current_metadata_491588(),
+            << classify(caocao::native::startup_heap_current_metadata(),
                         snapshot.metadata)
             << '\n';
   std::cout << name << ".cursor-index="
@@ -140,20 +140,20 @@ void print_snapshot(std::string_view name,
                           8U))
             << '\n';
   std::cout << name << ".reclaim-count="
-            << caocao::native::startup_heap_reclaim_count_4bd010() << '\n';
+            << caocao::native::startup_heap_reclaim_count() << '\n';
 }
 
 }  // namespace
 
 int main() {
   using namespace caocao::native;
-  std::cout << "startup-result=" << initialize_startup_heap_483bc0() << '\n';
-  std::cout << "handle-nonzero=" << (startup_heap_handle_4bd764() != 0) << '\n';
+  std::cout << "startup-result=" << initialize_startup_heap() << '\n';
+  std::cout << "handle-nonzero=" << (startup_heap_handle() != 0) << '\n';
   const auto first = snapshot_startup_heap(kStatic);
   std::cout << "first.metadata=static\n";
   print_snapshot("first", first);
 
-  const auto second_address = initialize_private_heap_483ea0();
+  const auto second_address = initialize_private_heap();
   std::cout << "second-result-nonzero=" << (second_address != 0) << '\n';
   std::cout << "second.metadata=dynamic\n";
   print_snapshot("second", snapshot_startup_heap(second_address));
@@ -181,7 +181,7 @@ int main() {
   for (std::size_t index = blocks.size(); index != 0; --index) {
     free_heap_block_482940(blocks[index - 1]);
   }
-  std::cout << "reclaim-count=" << startup_heap_reclaim_count_4bd010()
+  std::cout << "reclaim-count=" << startup_heap_reclaim_count()
             << '\n';
   print_snapshot("allocated", snapshot_startup_heap(kStatic));
 
@@ -190,47 +190,47 @@ int main() {
             << (reused == 0 ? 0 : reused - region) << '\n';
   free_heap_block_482940(reused);
   std::cout << "zero-reclaim-count="
-            << startup_heap_reclaim_count_4bd010() << '\n';
+            << startup_heap_reclaim_count() << '\n';
 
   const auto extra = allocate_heap_block_482890(480);
   const auto extra_metadata =
-      snapshot_startup_heap(startup_heap_current_metadata_491588());
+      snapshot_startup_heap(startup_heap_current_metadata());
   std::cout << "post-reclaim-block="
             << (extra == 0 ? 0 : extra - extra_metadata.region_begin)
             << '\n';
   print_snapshot("post-reclaim", extra_metadata);
   free_heap_block_482940(extra);
 
-  const auto null_resized = reallocate_heap_block_482a20(0, 37);
+  const auto null_resized = reallocate_heap_block(0, 37);
   fill_block(null_resized, 37);
   std::cout << "realloc-null-size="
-            << heap_block_size_482bc0(null_resized) << '\n';
+            << heap_block_size(null_resized) << '\n';
   std::cout << "realloc-null-hash=" << block_hash(null_resized, 37) << '\n';
   std::cout << "realloc-zero-result="
-            << reallocate_heap_block_482a20(null_resized, 0) << '\n';
+            << reallocate_heap_block(null_resized, 0) << '\n';
 
   const auto grow_original = allocate_heap_block_482890(16);
   const auto grow_neighbor = allocate_heap_block_482890(480);
   fill_block(grow_original, 16);
   free_heap_block_482940(grow_neighbor);
-  const auto grown = reallocate_heap_block_482a20(grow_original, 480);
+  const auto grown = reallocate_heap_block(grow_original, 480);
   std::cout << "realloc-grow-same=" << (grown == grow_original) << '\n';
-  std::cout << "realloc-grow-size=" << heap_block_size_482bc0(grown)
+  std::cout << "realloc-grow-size=" << heap_block_size(grown)
             << '\n';
   std::cout << "realloc-grow-hash=" << block_hash(grown, 16) << '\n';
 
-  const auto shrunk = reallocate_heap_block_482a20(grown, 100);
+  const auto shrunk = reallocate_heap_block(grown, 100);
   std::cout << "realloc-shrink-same=" << (shrunk == grown) << '\n';
-  std::cout << "realloc-shrink-size=" << heap_block_size_482bc0(shrunk)
+  std::cout << "realloc-shrink-size=" << heap_block_size(shrunk)
             << '\n';
   std::cout << "realloc-shrink-hash=" << block_hash(shrunk, 16) << '\n';
 
   const auto same_size = allocate_heap_block_482890(480);
   fill_block(same_size, 16);
-  const auto same_resized = reallocate_heap_block_482a20(same_size, 470);
+  const auto same_resized = reallocate_heap_block(same_size, 470);
   std::cout << "realloc-same-moved=" << (same_resized != same_size)
             << '\n';
-  std::cout << "realloc-same-size=" << heap_block_size_482bc0(same_resized)
+  std::cout << "realloc-same-size=" << heap_block_size(same_resized)
             << '\n';
   std::cout << "realloc-same-hash=" << block_hash(same_resized, 16)
             << '\n';
@@ -239,9 +239,9 @@ int main() {
   const auto blocked = allocate_heap_block_482890(32);
   const auto blocker = allocate_heap_block_482890(32);
   fill_block(blocked, 32);
-  const auto moved = reallocate_heap_block_482a20(blocked, 480);
+  const auto moved = reallocate_heap_block(blocked, 480);
   std::cout << "realloc-moved-different=" << (moved != blocked) << '\n';
-  std::cout << "realloc-moved-size=" << heap_block_size_482bc0(moved)
+  std::cout << "realloc-moved-size=" << heap_block_size(moved)
             << '\n';
   std::cout << "realloc-moved-hash=" << block_hash(moved, 32) << '\n';
   free_heap_block_482940(blocker);
@@ -250,9 +250,9 @@ int main() {
 
   const auto external = allocate_heap_block_482890(481);
   fill_block(external, 481);
-  const auto external_resized = reallocate_heap_block_482a20(external, 700);
+  const auto external_resized = reallocate_heap_block(external, 700);
   std::cout << "realloc-external-size="
-            << heap_block_size_482bc0(external_resized) << '\n';
+            << heap_block_size(external_resized) << '\n';
   std::cout << "realloc-external-hash="
             << block_hash(external_resized, 481) << '\n';
   free_heap_block_482940(external_resized);
@@ -261,7 +261,7 @@ int main() {
   fill_block(wrapper_block, 33);
   std::cout << "wrapper-block-nonzero="
             << (wrapper_block != 0) << '\n';
-  std::cout << "wrapper-size=" << heap_block_size_482bc0(wrapper_block)
+  std::cout << "wrapper-size=" << heap_block_size(wrapper_block)
             << '\n';
   std::cout << "wrapper-hash=" << block_hash(wrapper_block, 33) << '\n';
   free_heap_block_481020(wrapper_block);
@@ -270,25 +270,25 @@ int main() {
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           &retry_callback)));
   retry_calls = 0;
-  set_startup_heap_retry_flag_4bd00c(1);
+  set_startup_heap_retry_flag(1);
   const auto retry_result = allocate_heap_block_482890(0xffffffe0U);
-  set_startup_heap_retry_flag_4bd00c(0);
+  set_startup_heap_retry_flag(0);
   std::cout << "retry-result=" << retry_result << '\n';
   std::cout << "retry-calls=" << retry_calls << '\n';
   exchange_global_4bcc48(previous_callback);
 
   const auto vector_initial_block =
-      caocao::native::initialize_heap_vector_481120();
+      caocao::native::initialize_heap_vector();
   const auto vector_initial_begin =
-      caocao::native::startup_heap_vector_begin_4bd890();
+      caocao::native::startup_heap_vector_begin();
   const auto vector_initial_end =
-      caocao::native::startup_heap_vector_end_4bd88c();
+      caocao::native::startup_heap_vector_end();
   std::cout << "vector-initial-nonzero="
             << (vector_initial_block != 0) << '\n';
   std::cout << "vector-initial-empty="
             << (vector_initial_begin == vector_initial_end) << '\n';
   std::cout << "vector-initial-capacity="
-            << caocao::native::heap_block_size_482bc0(vector_initial_begin)
+            << caocao::native::heap_block_size(vector_initial_begin)
             << '\n';
   const std::array<std::uint32_t, 36> vector_values{
       0x11111111U, 0x22222222U, 0x33333333U,
@@ -306,19 +306,19 @@ int main() {
   std::cout << "vector-direct-results=";
   for (std::size_t index = 0; index < vector_values.size(); ++index) {
     if (index != 0) std::cout << ',';
-    std::cout << caocao::native::append_heap_vector_481080(
+    std::cout << caocao::native::append_heap_vector(
         vector_values[index]);
   }
   std::cout << '\n';
   std::cout << "vector-boolean-results="
-            << caocao::native::append_heap_vector_boolean_481100(0xABCDEF01U)
-            << ',' << caocao::native::append_heap_vector_boolean_481100(0)
+            << caocao::native::append_heap_vector_boolean(0xABCDEF01U)
+            << ',' << caocao::native::append_heap_vector_boolean(0)
             << '\n';
-  const auto vector_begin = caocao::native::startup_heap_vector_begin_4bd890();
-  const auto vector_end = caocao::native::startup_heap_vector_end_4bd88c();
+  const auto vector_begin = caocao::native::startup_heap_vector_begin();
+  const auto vector_end = caocao::native::startup_heap_vector_end();
   std::cout << "vector-count=" << (vector_end - vector_begin) / 4U << '\n';
   std::cout << "vector-capacity="
-            << caocao::native::heap_block_size_482bc0(vector_begin) << '\n';
+            << caocao::native::heap_block_size(vector_begin) << '\n';
   std::cout << "vector-values=";
   for (std::uint32_t address = vector_begin; address < vector_end;
        address += 4U) {

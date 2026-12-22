@@ -34,7 +34,7 @@ void reset_action_neighbor_decision_dependencies() noexcept;
 // compares receiver +9/+A with receiver +6/+7; any nonzero comparison result
 // is true. When the byte at +0xE is 0 or 4, the function copies +6/+7 to
 // +9/+A and stores state 3 at +0xE.
-std::uint32_t __fastcall target_neighbor_decision_440252(
+std::uint32_t __fastcall target_neighbor_decision(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

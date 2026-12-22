@@ -154,12 +154,12 @@ std::uint32_t __cdecl threshold(
 }
 
 char* __cdecl copy_string(char* output, const char* source) noexcept {
-  return caocao::native::string_copy_47fc7d(output, source);
+  return caocao::native::string_copy(output, source);
 }
 
 std::uint8_t* __cdecl copy_fixed_string(
     std::uint8_t* output, const std::uint8_t* source) noexcept {
-  return caocao::native::copy_c_string_481190(output, source);
+  return caocao::native::copy_c_string(output, source);
 }
 
 std::uint32_t __stdcall set_text_color(
@@ -286,7 +286,7 @@ void run_row(std::uint32_t action_index = 9) {
       columns.data());
   std::memcpy(object.data() + 0x18U, &column_pointer,
               sizeof(column_pointer));
-  caocao::native::render_action_row_47a64f(
+  caocao::native::render_action_row(
       object.data(), nullptr, row.data());
 }
 

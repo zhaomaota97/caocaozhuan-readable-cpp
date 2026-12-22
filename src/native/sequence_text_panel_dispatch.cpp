@@ -25,7 +25,7 @@ std::uint32_t __fastcall default_select_value(
 std::uint8_t* default_copy_text(
     const void* unused_object, std::uint8_t* output,
     const std::uint8_t* source) noexcept {
-  return copy_text_until_line_marker_4179a5(
+  return copy_text_until_line_marker(
       unused_object, output, source);
 }
 

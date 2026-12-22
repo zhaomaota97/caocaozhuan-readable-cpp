@@ -146,7 +146,7 @@ inline std::string run(const detail::Vector& vector) {
   state.output.fill(0xCCU);
   detail::active = &state;
   detail::install_dependencies();
-  auto* const result = action_add_direction_candidate_435bf2(
+  auto* const result = action_add_direction_candidate(
       state.object.data(), nullptr, static_cast<std::uint8_t>(vector.first),
       static_cast<std::uint8_t>(vector.second), state.output.data(),
       static_cast<std::uint8_t>(vector.filter));

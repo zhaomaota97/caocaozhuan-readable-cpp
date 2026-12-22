@@ -171,11 +171,11 @@ inline std::string run(const Vector& vector) {
   install_dependencies();
   std::uint32_t result = 0;
   if (vector.operation == 0x0046E377U) {
-    result = cleanup_draw_state_46e377(root.data(), nullptr);
+    result = cleanup_draw_state(root.data(), nullptr);
   } else if (vector.operation == 0x0046E77EU) {
-    result = destroy_child_draw_state_46e77e(root.data(), nullptr);
+    result = destroy_child_draw_state(root.data(), nullptr);
   } else if (vector.operation == 0x0046E749U) {
-    result = disable_and_unregister_46e749(root.data(), nullptr);
+    result = disable_and_unregister(root.data(), nullptr);
   }
   reset_draw_state_lifecycle_dependencies();
 

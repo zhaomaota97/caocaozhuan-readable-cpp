@@ -24,17 +24,17 @@ void reset_draw_state_lifecycle_dependencies() noexcept;
 
 // Native function 0x0046E377. Install vtable 0x004865E0, recursively destroy
 // the child draw state, then call the native base destructor at 0x0046279F.
-std::uint32_t __fastcall cleanup_draw_state_46e377(
+std::uint32_t __fastcall cleanup_draw_state(
     void* object, void* unused_edx) noexcept;
 
 // Native function 0x0046E77E. Recursively destroy the object at +0x0C and free
 // it with flag one, disable/unregister this object, then clear +0x10.
-std::uint32_t __fastcall destroy_child_draw_state_46e77e(
+std::uint32_t __fastcall destroy_child_draw_state(
     void* object, void* unused_edx) noexcept;
 
 // Native function 0x0046E749. Disable the window at +8 when +0x14 is set,
 // clear +0x14, then unregister the object through 0x004628BE.
-std::uint32_t __fastcall disable_and_unregister_46e749(
+std::uint32_t __fastcall disable_and_unregister(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

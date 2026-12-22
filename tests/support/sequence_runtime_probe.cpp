@@ -256,21 +256,21 @@ void install_handler_probe_dependencies() {
   hooks.call_fixed_4b3d08_44c658 = &call_44c658;
   hooks.call_fixed_4b3d08_44c74d = &call_44c74d;
   hooks.clear_fixed_4b3d08_44bac2 = &clear_44bac2;
-  hooks.apply_fixed_4b3d08_text_44bd27 = &fixed_apply_text;
+  hooks.apply_fixed_4b3d08_text = &fixed_apply_text;
   hooks.set_scenario_mode_42f754 = &scenario_mode;
   hooks.release_fixed_4b2b98_433070 = &indexed_release;
   hooks.release_fixed_4b3c80_4490da = &fixed_release;
   hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4498e0;
-  hooks.restore_fixed_4b3c80_448ff5 = &restore_448ff5;
-  hooks.copy_text_to_fixed_496ca0 = &fixed_copy_text;
-  hooks.cleanup_inactive_units_44cc03 = &cleanup_44cc03;
+  hooks.restore_fixed = &restore_448ff5;
+  hooks.copy_text_to_fixed = &fixed_copy_text;
+  hooks.cleanup_inactive_units = &cleanup_44cc03;
   hooks.render_status_428b11 = &render_428b11;
   hooks.fade_palette_41e405 = &fade_41e405;
-  hooks.configure_fixed_4b4250_45503f = &fixed_45503f;
-  hooks.apply_fixed_window_value_41a1b0 = &window_41a1b0;
-  hooks.select_runtime_mode_42b7c6 = &runtime_mode_42b7c6;
+  hooks.configure_fixed = &fixed_45503f;
+  hooks.apply_fixed_window_value = &window_41a1b0;
+  hooks.select_runtime_mode = &runtime_mode_42b7c6;
   hooks.select_fixed_direct_sound_474a07 = &sound_474a07;
-  hooks.apply_fixed_4b3c80_pair_448524 = &fixed_448524;
+  hooks.apply_fixed_4b3c80_pair = &fixed_448524;
   hooks.build_pause_pair = &pause_pair;
   hooks.apply_action_record_byte_418c50 = &action_418c50;
 }
@@ -501,17 +501,17 @@ void setup_compare_vector(const Vector& vector,
   store_u32(storage.data(), 0x42, vector.version);
   store_u16(storage.data(), 0x46, vector.setup == 2 ? 0x25U : 0x24U);
   store_u16(storage.data(), 0x48, static_cast<std::uint16_t>(vector.mode));
-  caocao::native::fixed_condition_state_4b3d08()[0x02] =
+  caocao::native::fixed_condition_state()[0x02] =
       static_cast<std::uint8_t>(vector.first_result);
 }
 
 void clear_attribute_records() {
   for (std::uint32_t index = 0; index <= 0x202U; ++index) {
     auto* const action =
-        caocao::native::differential_action_record_4a1b68(index);
+        caocao::native::differential_action_record(index);
     if (action != nullptr) std::memset(action, 0, 0x48);
   }
-  caocao::native::seed_differential_unit_records_4b2c50(0);
+  caocao::native::seed_differential_unit_records(0);
   std::size_t identity_size = 0;
   auto* const identity = caocao::native::differential_global_object_4b5df0(
       identity_size);
@@ -542,7 +542,7 @@ void setup_attribute_vector(const Vector& vector,
       0x004ac63cU, vector.dde_present);
 
   if (vector.setup <= 1) {
-    auto* const action = caocao::native::differential_action_record_4a1b68(
+    auto* const action = caocao::native::differential_action_record(
         index);
     const auto actual = attribute == 6U ? 7U : attribute == 5U ? 10U : 5U;
     if (attribute <= 4U) action[0x15 + attribute] =
@@ -552,7 +552,7 @@ void setup_attribute_vector(const Vector& vector,
     else store_u32(action, 0, vector.second_result);
   }
   if (vector.setup == 1) {
-    auto* const unit = caocao::native::differential_unit_record_4b2c50(0U);
+    auto* const unit = caocao::native::differential_unit_record(0U);
     unit[0x0c] = 2;
     store_u32(unit, 0x00, vector.second_result);
     store_u32(unit, 0x10, 20);
@@ -562,9 +562,9 @@ void setup_attribute_vector(const Vector& vector,
     auto* const identity =
         caocao::native::differential_global_object_4b5df0(identity_size);
     store_u32(identity, 0x00, vector.setup == 8 ? 5U : 6U);
-    auto* const action = caocao::native::differential_action_record_4a1b68(5U);
+    auto* const action = caocao::native::differential_action_record(5U);
     store_u32(action, 0x1c, 10);
-    auto* const unit = caocao::native::differential_unit_record_4b2c50(5U);
+    auto* const unit = caocao::native::differential_unit_record(5U);
     unit[0x0c] = 2;
     store_u32(unit, 0x00, 5);
     store_u32(unit, 0x10, 1);
@@ -603,9 +603,9 @@ void setup_count_vector(const Vector& vector,
                         std::array<std::uint8_t, 0x400>& storage) {
   fake.record_base = address(storage.data());
   fake.record_end = fake.record_base + static_cast<std::uint32_t>(storage.size());
-  caocao::native::seed_differential_unit_records_4b2c50(0);
+  caocao::native::seed_differential_unit_records(0);
   for (std::uint32_t index = 0; index < 7; ++index) {
-    auto* const record = caocao::native::differential_unit_record_4b2c50(index);
+    auto* const record = caocao::native::differential_unit_record(index);
     record[0x05] = index == 4 ? 4 : static_cast<std::uint8_t>(index);
     record[0x0c] = index == 5 ? 1 : 2;
   }
@@ -621,16 +621,16 @@ void setup_count_vector(const Vector& vector,
 }
 
 void seed_select_units(std::uint32_t scenario) {
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   for (std::uint32_t index = 0; index < 0x73U; ++index) {
     auto* const unit =
-        caocao::native::differential_unit_record_4b2c50(index);
+        caocao::native::differential_unit_record(index);
     unit[6] = static_cast<std::uint8_t>(0x80U + index);
     unit[7] = static_cast<std::uint8_t>(index * 3U);
   }
   const auto set_class = [](std::uint32_t index,
                             std::uint8_t value) {
-    caocao::native::differential_unit_record_4b2c50(index)[0x0c] = value;
+    caocao::native::differential_unit_record(index)[0x0c] = value;
   };
   switch (scenario) {
     case 0: break;
@@ -707,9 +707,9 @@ void setup_command_handler_vector(
   store_u32(object.data(), 0x0c, address(command));
   caocao::native::set_differential_global_value(
       0x004ac63cU, static_cast<std::uint8_t>(vector.dde_present));
-  caocao::native::fixed_condition_state_4b3d08()[0x10] =
+  caocao::native::fixed_condition_state()[0x10] =
       static_cast<std::uint8_t>(vector.dde_present >> 8U);
-  caocao::native::write_global_word_4b0772(0);
+  caocao::native::write_global_word(0);
   caocao::native::store_u32_4184eb(object.data(), vector.second_result);
   caocao::native::store_indexed_u32_4184d1(object.data(), 0, vector.second_result);
   install_handler_probe_dependencies();
@@ -815,7 +815,7 @@ void setup_action_handler_vector(
     store_u16(command, 0x08, 0x3a);
     store_u16(command, 0x0a, static_cast<std::uint16_t>(vector.mode));
     if (static_cast<std::uint16_t>(vector.setup) != 0x8000U) {
-      auto* const action = caocao::native::differential_action_record_4a1b68(
+      auto* const action = caocao::native::differential_action_record(
           static_cast<std::uint16_t>(vector.setup));
       std::memset(action, 0, 0x48);
       action[0x2a] = static_cast<std::uint8_t>(vector.dde_present);
@@ -850,7 +850,7 @@ void setup_condition_handler_vector(
   store_u16(command, 0x0a, 0x24);
   store_u16(command, 0x0c, static_cast<std::uint16_t>(vector.mode));
   store_u32(object.data(), 0x0c, address(command));
-  caocao::native::write_global_word_4b0772(0);
+  caocao::native::write_global_word(0);
   caocao::native::set_differential_global_value(0x004ac63cU, 0);
   caocao::native::store_u32_4184eb(
       caocao::native::global_state_4b0770(), 0);
@@ -877,7 +877,7 @@ void setup_condition_handler_vector(
 }
 std::string snapshot(const Vector& vector) {
   fake = FakeRuntime{};
-  caocao::native::write_global_word_4b0772(0);
+  caocao::native::write_global_word(0);
   std::array<std::uint8_t, 0x2100> object{};
   std::array<std::uint8_t, 0x400> storage{};
   std::uint32_t returned = 0;
@@ -886,28 +886,28 @@ std::string snapshot(const Vector& vector) {
       &dde_available, &dde_send};
   if (vector.address == 0x00410273U) {
     setup_load_vector(vector, object, storage);
-    returned = caocao::native::load_sequence_record_410273(
+    returned = caocao::native::load_sequence_record(
         object.data(), nullptr, storage.data());
   } else if (vector.address == 0x004100A1U) {
     setup_reload_vector(vector, object, storage);
-    returned = caocao::native::reload_sequence_entries_4100a1(
+    returned = caocao::native::reload_sequence_entries(
         object.data(), nullptr);
   } else if (vector.address == 0x004105A8U) {
     setup_state_vector(vector, object, storage);
-    returned = caocao::native::advance_sequence_frame_4105a8(
+    returned = caocao::native::advance_sequence_frame(
         object.data(), nullptr, static_cast<std::int32_t>(vector.version));
   } else if (vector.address == 0x0041084EU) {
     setup_state_vector(vector, object, storage);
-    returned = caocao::native::read_sequence_state_41084e(
+    returned = caocao::native::read_sequence_state(
         object.data(), nullptr, vector.mode,
         static_cast<std::int32_t>(vector.version));
   } else if (vector.address == 0x004112E9U) {
     setup_attribute_vector(vector, object, storage);
-    returned = caocao::native::compare_sequence_unit_attribute_4112e9(
+    returned = caocao::native::compare_sequence_unit_attribute(
         object.data());
   } else if (vector.address == 0x0041149DU) {
     setup_area_vector(vector, object, storage);
-    returned = caocao::native::compare_sequence_area_count_41149d(
+    returned = caocao::native::compare_sequence_area_count(
         object.data());
   } else if (vector.address == 0x004116EEU ||
              vector.address == 0x004117A1U ||
@@ -925,29 +925,29 @@ std::string snapshot(const Vector& vector) {
       setup_command_handler_vector(vector, object, storage);
     }
     if (vector.address == 0x004116EEU) {
-      returned = caocao::native::sequence_command_mode_byte_match_4116ee(object.data());
+      returned = caocao::native::sequence_command_mode_byte_match(object.data());
     } else if (vector.address == 0x004117A1U) {
-      returned = caocao::native::sequence_command_index_predicate_pairs_4117a1(object.data());
+      returned = caocao::native::sequence_command_index_predicate_pairs(object.data());
     } else if (vector.address == 0x004118D4U) {
-      returned = caocao::native::compare_sequence_global_value_4118d4(
+      returned = caocao::native::compare_sequence_global_value(
           object.data());
     } else if (vector.address == 0x004119E7U) {
-      returned = caocao::native::compare_sequence_indexed_value_4119e7(
+      returned = caocao::native::compare_sequence_indexed_value(
           object.data());
     } else if (vector.address == 0x00411FA5U) {
-      returned = caocao::native::compare_sequence_command_dword_411fa5(object.data());
+      returned = caocao::native::compare_sequence_command_dword(object.data());
     } else if (vector.address == 0x00411FDCU) {
-      returned = caocao::native::validate_sequence_text_operand_411fdc(object.data());
+      returned = caocao::native::validate_sequence_text_operand(object.data());
     } else if (vector.address == 0x004142B2U) {
-      returned = caocao::native::store_sequence_command_predicate_4142b2(
+      returned = caocao::native::store_sequence_command_predicate(
           object.data());
     } else if (vector.address == 0x0041431EU) {
-      returned = caocao::native::apply_sequence_dialog_word_41431e(object.data());
+      returned = caocao::native::apply_sequence_dialog_word(object.data());
     } else {
-      returned = caocao::native::store_sequence_command_dword_414361(object.data());
+      returned = caocao::native::store_sequence_command_dword(object.data());
     }  } else if (vector.address == 0x0044C8E6U) {
     setup_count_vector(vector, object, storage);
-    returned = caocao::native::count_sequence_area_44c8e6(
+    returned = caocao::native::count_sequence_area(
         nullptr, nullptr, vector.dde_present, vector.first_result,
         vector.version & 0xffffU, vector.version >> 16U,
         vector.mode & 0xffffU, vector.mode >> 16U);
@@ -955,7 +955,7 @@ std::string snapshot(const Vector& vector) {
     setup_unit_name_select_vector(vector, object, storage);
     const auto* const output = reinterpret_cast<std::uint16_t*>(
         object.data() + 0x38);
-    returned = caocao::native::select_configured_unit_name_44c38b(
+    returned = caocao::native::select_configured_unit_name(
                    nullptr, nullptr, const_cast<std::uint16_t*>(output),
                    vector.setup) == output
                    ? 0U : 1U;
@@ -973,7 +973,7 @@ std::string snapshot(const Vector& vector) {
       caocao::native::sequence_command_dispatch_dependencies()
           .handlers[vector.setup - 2U] = &selected_command;
     }
-    returned = caocao::native::dispatch_sequence_command_4109ef(
+    returned = caocao::native::dispatch_sequence_command(
         object.data());
   } else if (vector.address == 0x00411A54U ||
              vector.address == 0x00411B50U ||
@@ -1001,19 +1001,19 @@ std::string snapshot(const Vector& vector) {
              vector.address == 0x00413B07U) {
     setup_action_handler_vector(vector, object, storage);
     if (vector.address == 0x00411A54U) {
-      returned = caocao::native::sequence_action_search_411a54(
+      returned = caocao::native::sequence_action_search(
           object.data());
     } else if (vector.address == 0x00411B50U) {
-      returned = caocao::native::sequence_action_target_match_411b50(
+      returned = caocao::native::sequence_action_target_match(
           object.data());
     } else if (vector.address == 0x00411C36U) {
-      returned = caocao::native::sequence_action_rectangle_match_411c36(
+      returned = caocao::native::sequence_action_rectangle_match(
           object.data());
     } else if (vector.address == 0x00411D63U) {
-      returned = caocao::native::call_fixed_state_and_compare_five_411d63(
+      returned = caocao::native::call_fixed_state_and_compare_five(
           object.data());
     } else if (vector.address == 0x00411D8EU) {
-      returned = caocao::native::call_fixed_state_and_compare_six_411d8e(
+      returned = caocao::native::call_fixed_state_and_compare_six(
           object.data());
     } else if (vector.address == 0x004121EDU) {
       returned = caocao::native::set_scenario_mode_4121ed(object.data());
@@ -1021,75 +1021,75 @@ std::string snapshot(const Vector& vector) {
       returned = caocao::native::apply_action_record_byte_4135de(
           object.data());
     } else if (vector.address == 0x00414257U) {
-      returned = caocao::native::configure_fixed_pair_414257(object.data());
+      returned = caocao::native::configure_fixed_pair(object.data());
     } else if (vector.address == 0x004157B4U) {
       returned = caocao::native::select_fixed_direct_sound_4157b4(
           object.data());
     } else if (vector.address == 0x004158AFU) {
-      returned = caocao::native::apply_runtime_mode_value_4158af(
+      returned = caocao::native::apply_runtime_mode_value(
           object.data());
     } else if (vector.address == 0x004172BBU) {
-      returned = caocao::native::release_indexed_fixed_entries_4172bb(
+      returned = caocao::native::release_indexed_fixed_entries(
           object.data());
     } else if (vector.address == 0x00417535U) {
       returned = caocao::native::request_dialog_pause_actions(
           object.data());
     } else if (vector.address == 0x004177B6U) {
-      returned = caocao::native::apply_fixed_command_pair_4177b6(
+      returned = caocao::native::apply_fixed_command_pair(
           object.data());
     } else if (vector.address == 0x004176BCU) {
-      returned = caocao::native::release_fixed_entry_4176bc(object.data());
+      returned = caocao::native::release_fixed_entry(object.data());
     } else if (vector.address == 0x00413BD1U) {
-      returned = caocao::native::copy_sequence_text_to_fixed_413bd1(
+      returned = caocao::native::copy_sequence_text_to_fixed(
           object.data());
     } else if (vector.address == 0x00413C0EU) {
-      returned = caocao::native::apply_fixed_state_text_in_mode_three_413c0e(
+      returned = caocao::native::apply_fixed_state_text_in_mode_three(
           object.data());
     } else if (vector.address == 0x00411748U) {
-      returned = caocao::native::compare_sequence_runtime_word_411748(
+      returned = caocao::native::compare_sequence_runtime_word(
           object.data());
     } else if (vector.address == 0x004134C9U) {
-      returned = caocao::native::configure_status_position_4134c9(
+      returned = caocao::native::configure_status_position(
           object.data());
     } else if (vector.address == 0x00413567U) {
       returned =
-          caocao::native::configure_status_position_without_y_413567(
+          caocao::native::configure_status_position_without_y(
               object.data());
     } else if (vector.address == 0x00415CBFU) {
-      returned = caocao::native::compare_unit_configuration_byte_415cbf(
+      returned = caocao::native::compare_unit_configuration_byte(
           object.data());
     } else if (vector.address == 0x00413A05U) {
-      returned = caocao::native::present_sequence_text_413a05(
+      returned = caocao::native::present_sequence_text(
           object.data());
     } else if (vector.address == 0x00413A5AU) {
-      returned = caocao::native::present_sequence_wrapped_text_413a5a(
+      returned = caocao::native::present_sequence_wrapped_text(
           object.data());
     } else if (vector.address == 0x00413AB4U) {
-      returned = caocao::native::present_sequence_notice_text_413ab4(
+      returned = caocao::native::present_sequence_notice_text(
           object.data());
     } else {
-      returned = caocao::native::present_sequence_dialog_text_413b07(
+      returned = caocao::native::present_sequence_dialog_text(
           object.data());
     }
   } else if (vector.address == 0x00413652U) {
-    returned = caocao::native::reset_status_objects_command_413652();
+    returned = caocao::native::reset_status_objects_command();
   } else if (vector.address == 0x004175E8U) {
-    returned = caocao::native::finalize_fixed_command_state_4175e8();
+    returned = caocao::native::finalize_fixed_command_state();
   } else if (vector.address == 0x004176A8U) {
-    returned = caocao::native::restore_fixed_command_state_4176a8();
+    returned = caocao::native::restore_fixed_command_state();
   } else if (vector.address == 0x00415771U) {
     caocao::native::set_differential_global_value(
         0x004ac63cU, static_cast<std::uint8_t>(vector.first_result));
-    returned = caocao::native::cleanup_inactive_units_in_mode_three_415771();
+    returned = caocao::native::cleanup_inactive_units_in_mode_three();
   } else if (vector.address == 0x00416C97U) {
-    returned = caocao::native::clear_fixed_command_state_416c97();
+    returned = caocao::native::clear_fixed_command_state();
   } else if (vector.address == 0x00413EBDU) {
     caocao::native::set_differential_global_value(
         0x004ac63cU, static_cast<std::uint8_t>(vector.first_result));
-    returned = caocao::native::render_status_in_mode_two_413ebd();
+    returned = caocao::native::render_status_in_mode_two();
   } else {
     setup_compare_vector(vector, object, storage);
-    returned = caocao::native::compare_sequence_dword_411652(object.data());
+    returned = caocao::native::compare_sequence_dword(object.data());
   }
 
   std::ostringstream output;
@@ -1110,7 +1110,7 @@ std::string snapshot(const Vector& vector) {
          << ";slot003c=" << hex8(load_u32(object.data(), 0x3c))
          << ";field2038=" << hex8(load_u32(object.data(), 0x2038))
          << ";field203c=" << hex8(load_u32(object.data(), 0x203c))
-         << ";global772=" << hex8(caocao::native::read_global_word_4b0772())
+         << ";global772=" << hex8(caocao::native::read_global_word())
          << ";freed=[";
   for (std::size_t index = 0; index < fake.freed.size(); ++index) {
     if (index != 0) output << ',';

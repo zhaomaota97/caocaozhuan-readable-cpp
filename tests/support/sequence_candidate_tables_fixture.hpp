@@ -110,8 +110,8 @@ inline std::string run(const Vector& vector) {
   context().vector = &vector;
   std::array<std::uint8_t, 8> stream{};
   context().stream = stream.data();
-  caocao::native::sequence_preferred_candidates_4b09f0().fill(0U);
-  caocao::native::sequence_excluded_candidates_4b0a04().fill(0U);
+  caocao::native::sequence_preferred_candidates().fill(0U);
+  caocao::native::sequence_excluded_candidates().fill(0U);
   caocao::native::sequence_candidate_table_dependencies() = {
       &read_command_word,
       &collect_candidates,
@@ -119,11 +119,11 @@ inline std::string run(const Vector& vector) {
   const auto result = caocao::native::load_sequence_candidate_tables(
       stream.data());
   const auto preferred = values_hex(
-      caocao::native::sequence_preferred_candidates_4b09f0());
+      caocao::native::sequence_preferred_candidates());
   const auto excluded = values_hex(
-      caocao::native::sequence_excluded_candidates_4b0a04());
-  caocao::native::sequence_preferred_candidates_4b09f0().fill(0U);
-  caocao::native::sequence_excluded_candidates_4b0a04().fill(0U);
+      caocao::native::sequence_excluded_candidates());
+  caocao::native::sequence_preferred_candidates().fill(0U);
+  caocao::native::sequence_excluded_candidates().fill(0U);
   caocao::native::reset_sequence_candidate_table_dependencies();
   return "name=" + vector.name + " ret=" + hex32(result) + " trace=" +
       context().trace + " preferred=" + preferred + " excluded=" + excluded;

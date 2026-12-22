@@ -236,7 +236,7 @@ inline std::string run_vector(const Vector& vector) {
       &attack_limit, &movement_value, &movement_limit, &class_id,
       &secondary, &byte5_zero, &binding, &sound, &clear_bits,
   };
-  caocao::native::update_action_panel_secondary_405889(
+  caocao::native::update_action_panel_secondary(
       current.receiver.data(), nullptr);
   caocao::native::reset_action_panel_secondary_dependencies();
 

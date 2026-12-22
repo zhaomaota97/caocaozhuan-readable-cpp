@@ -73,7 +73,7 @@ void reset_window_control_text_dependencies() noexcept;
 // Native function 0x00471411. Create the native 9-point control font,
 // select it, render optional system-highlight shadowed text through
 // 0x0047130C, measure the rendered text, then restore and delete the font.
-std::int32_t __cdecl draw_window_control_text_471411(
+std::int32_t __cdecl draw_window_control_text(
     void* device_context, const char* text, std::int32_t count,
     std::uint32_t format, std::uint32_t text_color,
     NativeControlRectangle* rectangle, void* parameters,
@@ -82,7 +82,7 @@ std::int32_t __cdecl draw_window_control_text_471411(
 // Native function 0x004714E4. Resolve the native client or supplied
 // rectangle, read the window caption, substitute system color 16 and shadow
 // mode when disabled, then render through 0x00471411.
-std::int32_t __cdecl draw_window_caption_text_4714e4(
+std::int32_t __cdecl draw_window_caption_text(
     void* device_context, void* window, std::uint32_t format,
     std::uint32_t text_color, NativeControlRectangle* rectangle,
     void* parameters, std::int32_t shadow) noexcept;

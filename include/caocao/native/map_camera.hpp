@@ -116,12 +116,12 @@ struct MapCameraInitializationDependencies {
 
 struct MapCameraCursorDependencies {
   MapCameraSubtractEntry subtract_47fad0;
-  MapCameraSubregionEntry refresh_subregion_453b48;
+  MapCameraSubregionEntry refresh_subregion;
 };
 
 struct MapCameraDragFinishDependencies {
   MapCameraRefreshEntry prepare_origin_motion;
-  MapCameraPaneBordersEntry set_pane_borders_44a842;
+  MapCameraPaneBordersEntry set_pane_borders;
   MapCameraDimensionsEntry map_dimensions;
   MapCameraOriginStoreEntry store_origin_x;
   MapCameraOriginStoreEntry store_origin_y;
@@ -159,7 +159,7 @@ void __fastcall refresh_map_region_453b13(void* object, void* unused_edx) noexce
 
 // Native function 0x00453B48. Refresh a byte-sized map region beginning at the
 // supplied grid origin through the shared 0x0045218F renderer.
-void __fastcall refresh_map_subregion_453b48(
+void __fastcall refresh_map_subregion(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept;
 
@@ -167,24 +167,24 @@ void __fastcall refresh_map_subregion_453b48(
 // camera-relative grid coordinates, reject coordinates outside the viewport,
 // store the accepted tile at object bytes +0x54/+0x55, then refresh a 1x1, 3x3
 // or 5x5 neighbourhood selected by byte +0x61 with saturating inset subtraction.
-void __fastcall resolve_map_cursor_4544d3(
+void __fastcall resolve_map_cursor(
     void* object, void* unused_edx, const std::uint8_t* position) noexcept;
 
 // Native function 0x00453E32. When the state flag at offset 0x50 is nonzero,
 // clear it and refresh the four byte-sized map extents at offsets 0x44..0x47
 // between the matching render-frame retain/release pair.
-void __fastcall refresh_map_state_453e32(void* object, void* unused_edx) noexcept;
+void __fastcall refresh_map_state(void* object, void* unused_edx) noexcept;
 
 // Native function 0x0044A6DB. Erase the previous viewport border, recompute the
 // visible six-by-six cell rectangle from the current map origin, and redraw it.
-void __fastcall refresh_map_viewport_44a6db(void* state, void* unused_edx) noexcept;
+void __fastcall refresh_map_viewport(void* state, void* unused_edx) noexcept;
 
 // Native function 0x0044A436. Select surface three in mode seven, scan all
 // 0x73 unit records, and draw the reachable-area rectangle for every configured
 // unit. Group zero uses color 0x2A, group one uses 0xAD, and every other
 // reachable group uses 0xAC. Group zero units carrying both mask bits two and
 // four receive the inner color-0x2E rectangle before surface zero is restored.
-void __fastcall draw_map_reachable_area_44a436(
+void __fastcall draw_map_reachable_area(
     void* state, void* unused_edx) noexcept;
 
 // Native function 0x0044A88A. Read the signed map width and height, select
@@ -192,12 +192,12 @@ void __fastcall draw_map_reachable_area_44a436(
 // container, render reachable-area rectangles, clear the saved-viewport flag,
 // refresh the viewport, release the frame, restore surface zero and activate
 // the main game window.
-void __fastcall initialize_map_render_44a88a(
+void __fastcall initialize_map_render(
     void* state, void* unused_edx) noexcept;
 
 // Native function 0x004611FA. Capture or restore the four one-pixel edges of a
 // map viewport rectangle, then draw mode-one rectangle edges on the visible path.
-void __cdecl draw_map_viewport_border_4611fa(
+void __cdecl draw_map_viewport_border(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept;
 
@@ -210,14 +210,14 @@ void __fastcall finish_map_drag(void* object, void* unused_edx) noexcept;
 // Native function 0x00454B7E. Clamp and move the map camera by whole cells when
 // the byte mode is one, retaining the exact signed divide, wrap and byte-narrow
 // behavior, then refresh the map or visible viewport only when required.
-void __fastcall move_map_camera_454b7e(
+void __fastcall move_map_camera(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept;
 
 // Native function 0x0047BF83. Forward message five to the sizing window and,
 // when the map object is present, refresh its state, apply the native 16-bit
 // width/height clamping path, move the camera and repaint the supplied window.
-void __cdecl handle_window_size_message_47bf83(
+void __cdecl handle_window_size_message(
     void* window, std::uintptr_t wparam, std::uint32_t lparam) noexcept;
 
 }  // namespace caocao::native

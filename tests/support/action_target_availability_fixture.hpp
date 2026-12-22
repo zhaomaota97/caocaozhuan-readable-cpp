@@ -141,7 +141,7 @@ inline std::string run(const Vector& input) {
       static_cast<std::uint8_t>(input.x),
       static_cast<std::uint8_t>(input.y)};
 
-  const auto result = target_action_is_available_4401a8(
+  const auto result = target_action_is_available(
       object.data(), nullptr, coordinates.data());
 
   tile_lookup_dependencies().width = previous_width;

@@ -60,7 +60,7 @@ void reset_rich_edit_modal_initialization_dependencies() noexcept;
 // latter, initialize the embedded editor at receiver +0x14, insert receiver
 // +0x0C as action zero, disable control 2, remove the system close command and
 // center the dialog over its parent.
-void __fastcall initialize_rich_edit_modal_46f161(
+void __fastcall initialize_rich_edit_modal(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

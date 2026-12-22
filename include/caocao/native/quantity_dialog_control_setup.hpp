@@ -53,7 +53,7 @@ void reset_quantity_dialog_control_setup_dependencies() noexcept;
 // binding of 0x63 or above formats the fixed note, disables controls 0x59D and
 // 0x59C, clears byte +0x40, and dispatches virtual slot +0x10. Preserve the
 // final native EAX result.
-std::uint32_t __fastcall initialize_quantity_dialog_controls_46dfa0(
+std::uint32_t __fastcall initialize_quantity_dialog_controls(
     void* object, void*) noexcept;
 
 }  // namespace caocao::native

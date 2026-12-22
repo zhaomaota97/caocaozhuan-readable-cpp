@@ -70,7 +70,7 @@ void reset_bitmap_surface_cleanup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall cleanup_bitmap_surface_40acbc(
+void __fastcall cleanup_bitmap_surface(
     void* surface, void*) noexcept {
   auto& hooks = bitmap_surface_cleanup_dependencies();
   if (auto* const device_context = hooks.global_device_context()) {
@@ -84,11 +84,11 @@ void __fastcall cleanup_bitmap_surface_40acbc(
 }
 
 void __cdecl cleanup_fixed_surface_47126d() noexcept {
-  cleanup_bitmap_surface_40acbc(fixed_surface(kFirstFixedSurface), nullptr);
+  cleanup_bitmap_surface(fixed_surface(kFirstFixedSurface), nullptr);
 }
 
 void __cdecl cleanup_fixed_surface_47127c() noexcept {
-  cleanup_bitmap_surface_40acbc(fixed_surface(kSecondFixedSurface), nullptr);
+  cleanup_bitmap_surface(fixed_surface(kSecondFixedSurface), nullptr);
 }
 
 }  // namespace caocao::native

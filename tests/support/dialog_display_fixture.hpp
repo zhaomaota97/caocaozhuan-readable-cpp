@@ -581,26 +581,26 @@ inline std::string run(const Vector& vector) {
   dialog_display_dependencies() = dependencies();
   auto& state = dialog_display_global_state();
   reset_dialog_display_global_state();
-  state.previous_special_record_4b1b20 = vector.special_prev_match != 0U
+  state.previous_special_record = vector.special_prev_match != 0U
       ? record_pointer(vector) : 0U;
-  state.previous_record_4b1b24 = vector.record_prev_match != 0U
+  state.previous_record = vector.record_prev_match != 0U
       ? record_pointer(vector) : 0U;
   state.special_flip_48c818 = vector.initial_special_flip;
   state.record_flip_48c81c = vector.initial_record_flip;
 
   std::uint32_t result = 0U;
   if (vector.function == "map") {
-    result = display_map_dialog_42cb6d(
+    result = display_map_dialog(
         current.text.data(), vector.action_index, vector.flags);
   } else {
-    result = display_dialog_text_42d5f1(
+    result = display_dialog_text(
         current.text.data(), vector.action_index, vector.flags);
   }
 
   const auto special_previous = static_cast<std::uint32_t>(
-      state.previous_special_record_4b1b20);
+      state.previous_special_record);
   const auto record_previous = static_cast<std::uint32_t>(
-      state.previous_record_4b1b24);
+      state.previous_record);
   const auto special_flip = state.special_flip_48c818;
   const auto record_flip = state.record_flip_48c81c;
   reset_dialog_display_dependencies();

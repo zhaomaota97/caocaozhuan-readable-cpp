@@ -113,14 +113,14 @@ std::string run(const Vector& vector) {
 
   if (vector.operation == 0x004768c0U) {
     for (std::uint32_t index = 0; index < 0xaeU; ++index) {
-      auto* const record = caocao::native::differential_action_record_4a1b68(
+      auto* const record = caocao::native::differential_action_record(
           index);
       record[0x2a] = 1U;
     }
     for (std::uint32_t index = 0; index < 0xaeU; ++index) {
       const auto word = vector.clean[index / 32U];
       if (((word >> (index % 32U)) & 1U) != 0U) {
-        caocao::native::differential_action_record_4a1b68(index)[0x2a] = 0U;
+        caocao::native::differential_action_record(index)[0x2a] = 0U;
       }
     }
     const auto result = caocao::native::rebuild_action_table_4768c0();
@@ -128,7 +128,7 @@ std::string run(const Vector& vector) {
     std::string output = std::string{"name="} + vector.name;
     output += std::string{" result="} + hex8(result);
     output += std::string{" table="};
-    for (const auto value : lookup.dword_table_4b6cf0) {
+    for (const auto value : lookup.dword_table) {
       output += hex8(value);
     }
     return output;

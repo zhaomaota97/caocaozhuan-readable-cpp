@@ -255,13 +255,13 @@ inline std::string run(const Vector& vector) {
   void* const parent = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.parent));
   if (vector.operation == 0x0047733CU) {
-    result = caocao::native::action_detail_hover_index_47733c(parent);
+    result = caocao::native::action_detail_hover_index(parent);
   } else if (vector.operation == 0x00477442U) {
     result = static_cast<std::uint32_t>(
-        caocao::native::begin_action_detail_hover_477442(
+        caocao::native::begin_action_detail_hover(
             parent, vector.parameter));
   } else if (vector.operation == 0x0047748BU) {
-    caocao::native::update_action_detail_hover_47748b(parent, &state);
+    caocao::native::update_action_detail_hover(parent, &state);
   } else if (vector.operation == 0x0047753DU) {
     selected_record.fill(0);
     const auto row = static_cast<std::size_t>(vector.hover_index);
@@ -273,7 +273,7 @@ inline std::string run(const Vector& vector) {
       selected_record[0x30 + row * 3U] =
           static_cast<std::uint8_t>(vector.parameter);
     }
-    caocao::native::open_action_detail_row_47753d(
+    caocao::native::open_action_detail_row(
         nullptr, nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
         vector.hover_index);

@@ -183,7 +183,7 @@ inline std::string run(const Vector& vector) {
   *reinterpret_cast<std::int32_t*>(row.data() + 0x20U) = vector.top;
   *reinterpret_cast<std::int32_t*>(row.data() + 0x24U) = vector.right;
   *reinterpret_cast<std::int32_t*>(row.data() + 0x28U) = vector.bottom;
-  render_action_resource_grid_41aa4d(object.data(), nullptr, row.data());
+  render_action_resource_grid(object.data(), nullptr, row.data());
   reset_action_resource_grid_dependencies();
   return ctx.events;
 }

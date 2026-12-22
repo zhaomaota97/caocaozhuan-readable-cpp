@@ -59,12 +59,12 @@ void reset_centered_fullscreen_text_dependencies() noexcept;
 // one, paint the full measured client surface, then restore surface selector
 // zero. The text offset preserves the native signed width arithmetic and
 // unsigned logical half-length subtraction.
-void __cdecl render_centered_fullscreen_text_47622d(char* text) noexcept;
+void __cdecl render_centered_fullscreen_text(char* text) noexcept;
 
 // Native function 0x00449EA4. Retain one outer render frame around the fixed
 // 0x004B0758 notice text, invoke 0x0047622D, then release the outer frame.
 // The original thiscall receiver is accepted but does not affect behaviour.
-void __fastcall render_fixed_centered_fullscreen_text_449ea4(
+void __fastcall render_fixed_centered_fullscreen_text(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

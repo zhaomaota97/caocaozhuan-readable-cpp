@@ -19,7 +19,7 @@ constexpr std::array<std::array<std::int32_t, 2>, 4> kDiagonalOffsets{{
 
 }  // namespace
 
-void __cdecl mark_adjacent_cells_45389f(
+void __cdecl mark_adjacent_cells(
     std::uint16_t position) noexcept {
   const std::uint8_t origin[2] = {
       static_cast<std::uint8_t>(position & 0xFFU),
@@ -29,30 +29,30 @@ void __cdecl mark_adjacent_cells_45389f(
   (void)set_configuration_pair(neighbor, 0xFFU, 0xFFU);
   for (std::uint32_t direction = 0; direction < 4U; ++direction) {
     const auto* const candidate =
-        action_neighbor_coordinates_4359f5(origin, direction);
+        action_neighbor_coordinates(origin, direction);
     (void)copy_record_prefix(neighbor, candidate);
     if (neighbor[0] != 0xFFU) {
-      mark_map_cell_453840(neighbor[0], neighbor[1]);
+      mark_map_cell(neighbor[0], neighbor[1]);
     }
   }
 }
 
-void __cdecl mark_diagonal_cells_453913(
+void __cdecl mark_diagonal_cells(
     std::uint16_t position) noexcept {
   const auto x = static_cast<std::int32_t>(position & 0xFFU);
   const auto y = static_cast<std::int32_t>((position >> 8U) & 0xFFU);
   for (const auto& offset : kDiagonalOffsets) {
-    mark_map_cell_453840(
+    mark_map_cell(
         static_cast<std::uint8_t>(x + offset[0]),
         static_cast<std::uint8_t>(y + offset[1]));
   }
 }
 
-void __cdecl mark_entire_map_453978() noexcept {
+void __cdecl mark_entire_map() noexcept {
   auto& hooks = grid_cell_dependencies();
   for (std::uint8_t y = 0; y < hooks.height(); ++y) {
     for (std::uint8_t x = 0; x < hooks.width(); ++x) {
-      mark_map_cell_453840(x, y);
+      mark_map_cell(x, y);
     }
   }
 }

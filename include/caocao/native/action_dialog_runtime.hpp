@@ -64,8 +64,8 @@ struct ActionDialogRuntimeDependencies {
 
 ActionDialogRuntimeDependencies& action_dialog_runtime_dependencies() noexcept;
 void reset_action_dialog_runtime_dependencies() noexcept;
-void* action_dialog_runtime_image_list_holder_492e18() noexcept;
-void* action_dialog_runtime_stat_image_list_holder_492e0c() noexcept;
+void* action_dialog_runtime_image_list_holder() noexcept;
+void* action_dialog_runtime_stat_image_list_holder() noexcept;
 
 // Native function 0x004663F9. Repaint the item-0x564 panel through mode 9
 // only when the supplied window is that dialog item, then return zero.
@@ -74,37 +74,37 @@ std::uint32_t __fastcall paint_action_dialog_item_4663f9(
 
 // Native function 0x004659F9. A nonnegative action is available when its
 // native reach value is less than or equal to the unsigned limit at +0x14.
-std::uint32_t __fastcall can_use_action_4659f9(
+std::uint32_t __fastcall can_use_action(
     void* object, void*, std::int32_t action_index) noexcept;
 
 // Native function 0x004670B5. Process the native draw item, query selection
 // state, and apply red 0x00FF0000 text to unavailable status-0xC8 rows.
-void __fastcall color_action_draw_item_4670b5(
+void __fastcall color_action_draw_item(
     void* object, void*, void* draw_item) noexcept;
 
 // Native function 0x004676EF. Install the image list from global 0x00492E18
 // with message 0x1003 and then refresh every action-dialog column.
-void __fastcall refresh_action_dialog_image_list_4676ef(
+void __fastcall refresh_action_dialog_image_list(
     void* object, void*) noexcept;
 
 // Native function 0x004654E1. Publish the three combat-status columns, then
 // reconcile panel widths and install the image list from global 0x00492E0C.
-void __fastcall refresh_combat_status_columns_4654e1(
+void __fastcall refresh_combat_status_columns(
     void* object, void*) noexcept;
 
 // Native function 0x00466388. Store limit minus available reach at +0x54 and
 // invalidate dialog item 0x564, using zero reach for rejected actions.
-void __fastcall refresh_action_reach_466388(
+void __fastcall refresh_action_reach(
     void* object, void*, std::int32_t action_index) noexcept;
 
 // Native function 0x00466446. Read the action state's byte 0x0E and divide it
 // by the selected unit class marker value when marker 0x31 is present.
-std::uint32_t __fastcall query_action_reach_466446(
+std::uint32_t __fastcall query_action_reach(
     void* object, void*, std::int32_t action_index) noexcept;
 
 // Native function 0x00466548. Rebuild all thirteen action columns from the
 // object's layout, reconciling widths before publishing each native row.
-void __fastcall refresh_action_dialog_columns_466548(
+void __fastcall refresh_action_dialog_columns(
     void* object, void*) noexcept;
 
 }  // namespace caocao::native

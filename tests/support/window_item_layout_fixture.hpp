@@ -349,7 +349,7 @@ inline void __fastcall render_styled_text(
 inline void __fastcall set_activation(
     void* receiver, std::int32_t value) noexcept {
   events += "activate=" + hex_signed(value) + ';';
-  set_item_activation_47024b(receiver, value);
+  set_item_activation(receiver, value);
 }
 
 inline std::uint32_t __fastcall read_state(void*, void*) noexcept {
@@ -579,7 +579,7 @@ inline std::string run(const Vector& vector) {
   label_hooks.copy_text = &detail::item_label_copy;
   label_hooks.early_state = &detail::item_label_early;
   label_hooks.record_byte = &detail::item_label_byte;
-  label_hooks.format_quantity = &format_item_quantity_4621bb;
+  label_hooks.format_quantity = &format_item_quantity;
   label_hooks.select_state = &detail::item_label_state;
   label_hooks.category_text = &detail::item_label_category;
   label_hooks.format_one = &detail::item_label_format_one;
@@ -637,35 +637,35 @@ inline std::string run(const Vector& vector) {
     state = " size=" + hex_signed(size.width) + ':' +
             hex_signed(size.height);
   } else if (vector.operation == 0x470664U) {
-    result = item_visible_470664(receiver.data(), nullptr);
+    result = item_visible(receiver.data(), nullptr);
     state = " state=0";
   } else if (vector.operation == 0x47024bU) {
-    set_item_activation_47024b(receiver.data(), vector.x);
+    set_item_activation(receiver.data(), vector.x);
     std::int32_t activation = 0;
     std::memcpy(&activation, receiver.data() + 0x14, sizeof(activation));
     state = " state=" + hex_signed(activation);
   } else if (vector.operation == 0x4708f1U) {
-    result = align_item_rectangle_4708f1(
+    result = align_item_rectangle(
         receiver.data(), nullptr, vector.mode, &target);
     state = " rect=" + rectangle_text(target);
   } else if (vector.operation == 0x470103U) {
-    refresh_item_product_panel_470103(receiver.data(), nullptr);
+    refresh_item_product_panel(receiver.data(), nullptr);
   } else if (vector.operation == 0x47018CU) {
-    paint_item_state_47018c(
+    paint_item_state(
         receiver.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(x)),
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(y)));
   } else if (vector.operation == 0x47026DU) {
-    result = static_cast<std::int32_t>(dispatch_item_mouse_message_47026d(
+    result = static_cast<std::int32_t>(dispatch_item_mouse_message(
         receiver.data(), nullptr, static_cast<std::uint32_t>(vector.mode),
         static_cast<std::uint32_t>(y), static_cast<std::uint32_t>(x)));
     std::int32_t activation = 0;
     std::memcpy(&activation, receiver.data() + 0x14, sizeof(activation));
     state = " state=" + hex_signed(activation);
   } else if (vector.operation == 0x470493U) {
-    refresh_item_details_470493(receiver.data(), nullptr);
+    refresh_item_details(receiver.data(), nullptr);
   } else if (vector.operation == 0x47072dU) {
-    rebuild_item_list_47072d(receiver.data(), nullptr);
+    rebuild_item_list(receiver.data(), nullptr);
     std::int32_t columns = 0;
     std::int32_t rows_major = 0;
     std::int32_t visible = 0;
@@ -687,7 +687,7 @@ inline std::string run(const Vector& vector) {
     text.fill('#');
     text.back() = '\0';
     char* const output = vector.resource_result == 0U ? nullptr : text.data();
-    result = static_cast<std::int32_t>(format_item_quantity_4621bb(
+    result = static_cast<std::int32_t>(format_item_quantity(
         vector.x, output));
     state = output == nullptr ? " text=<null>"
                               : " text=" + std::string(text.data());

@@ -70,7 +70,7 @@ inline std::string run(const Vector& vector) {
   detail::events.clear();
   detail::install_callbacks();
   std::array<std::uint8_t, 0x20> output{};
-  dispatch_double_byte_glyph_47e698(vector.character, output.data());
+  dispatch_double_byte_glyph(vector.character, output.data());
   std::ostringstream bytes;
   bytes << std::hex << std::nouppercase << std::setfill('0');
   for (const auto value : output) {

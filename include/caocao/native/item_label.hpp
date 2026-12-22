@@ -80,7 +80,7 @@ void __cdecl format_item_label_461ef3(
 
 // Native function 0x004621BB. Select the early/late quantity byte, apply the
 // category-specific text or numeric format, and return the selected quantity.
-std::uint32_t __cdecl format_item_quantity_4621bb(
+std::uint32_t __cdecl format_item_quantity(
     std::int32_t item_index, char* output) noexcept;
 
 // Native function 0x00462005. Format an item detail using the condition

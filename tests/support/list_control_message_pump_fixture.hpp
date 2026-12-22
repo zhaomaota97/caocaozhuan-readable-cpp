@@ -210,7 +210,7 @@ inline Output run(const Vector& vector) {
       &set_timer, &set_cursor, &get_message, &kill_timer, &translate,
       &dispatch, &cursor_value,
   };
-  output.result = pump_list_control_messages_46d4d7(output.buffer.data());
+  output.result = pump_list_control_messages(output.buffer.data());
   reset_list_control_message_pump_dependencies();
   ctx.object = nullptr;
   output.events = ctx.events;

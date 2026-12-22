@@ -37,7 +37,7 @@ void reset_action_record_commit_dependencies() noexcept;
 // Native function 0x00468D7E. Validate and remove an action record, store the
 // committed triplet, refresh the action dialog, then forward the source record's
 // masked word to the secondary-panel toggle.
-std::uint32_t __fastcall commit_action_record_468d7e(
+std::uint32_t __fastcall commit_action_record(
     void* receiver, void*, const std::uint8_t* record) noexcept;
 
 }  // namespace caocao::native

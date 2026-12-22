@@ -81,7 +81,7 @@ void* clear_first_u32_40b8c0(void* object) noexcept {
   return object;
 }
 
-std::uint32_t nested_word_value_409bf2(const void* object) noexcept {
+std::uint32_t nested_word_value(const void* object) noexcept {
   const auto nested = load_pointer(object, 0x00);
   if (nested == 0) return 0;
   std::uint32_t value = 0;
@@ -89,7 +89,7 @@ std::uint32_t nested_word_value_409bf2(const void* object) noexcept {
   return value;
 }
 
-std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept {
+std::uint32_t nested_word_is_positive(const void* object) noexcept {
   const auto nested = load_pointer(object, 0x00);
   if (nested == 0) return 0;
   std::uint32_t value = 0;
@@ -97,7 +97,7 @@ std::uint32_t nested_word_is_positive_40a778(const void* object) noexcept {
   return static_cast<std::int32_t>(value) > 0 ? 1U : 0U;
 }
 
-std::uint32_t nested_signed_absolute_409c11(const void* object) noexcept {
+std::uint32_t nested_signed_absolute(const void* object) noexcept {
   const auto nested = load_pointer(object, 0x00);
   if (nested == 0) return 0;
   std::uint32_t value = 0;
@@ -105,18 +105,18 @@ std::uint32_t nested_signed_absolute_409c11(const void* object) noexcept {
   return static_cast<std::int32_t>(value) < 0 ? 0U - value : value;
 }
 
-std::uint32_t field_reaches_two_thirds_45c0ee(const void* object) noexcept {
+std::uint32_t field_reaches_two_thirds(const void* object) noexcept {
   const auto doubled = load_u32(object, 0x10C) << 1U;
   return load_u32(object, 0x108) >= doubled / 3U ? 1U : 0U;
 }
 
-std::uint8_t direction_table_entry_44a1d4(const void* object) noexcept {
+std::uint8_t direction_table_entry(const void* object) noexcept {
   const auto column = load_u8(object, 0x04);
   const auto row = load_u8(object, 0x11);
   return kDirectionTable48e100[static_cast<std::size_t>(row) * 6U + column];
 }
 
-std::uint8_t direction_choice_44a1f9(const void* object,
+std::uint8_t direction_choice(const void* object,
                                      std::uint32_t requested) noexcept {
   const auto row = static_cast<std::size_t>(load_u8(object, 0x11));
   const auto value = static_cast<std::uint8_t>(requested);
@@ -137,7 +137,7 @@ std::uint8_t direction_choice_44a1f9(const void* object,
   return index;
 }
 
-std::uint8_t* copy_two_bytes_to_object_40dc60(
+std::uint8_t* copy_two_bytes_to_object(
     void* object, std::uint8_t* source) noexcept {
   store_u8(object, 0x00, *source);
   ++source;
@@ -145,7 +145,7 @@ std::uint8_t* copy_two_bytes_to_object_40dc60(
   return source + 1;
 }
 
-std::uint8_t* copy_two_object_bytes_40dc97(
+std::uint8_t* copy_two_object_bytes(
     void* object, std::uint8_t* output) noexcept {
   *output = load_u8(object, 0x00);
   ++output;
@@ -153,20 +153,20 @@ std::uint8_t* copy_two_object_bytes_40dc97(
   return output + 1;
 }
 
-std::uint32_t nested_indexed_u32_40fb50(const void* object) noexcept {
+std::uint32_t nested_indexed_u32(const void* object) noexcept {
   const auto* base = reinterpret_cast<const void*>(load_pointer(object, 0x20));
   const auto byte_offset = load_u32(object, 0x30);
   const auto element_offset = load_u32(object, 0x04) * 4U;
   return load_u32(base, static_cast<std::size_t>(byte_offset) + element_offset);
 }
 
-std::uint32_t nested_word_count_40fc87(const void* object) noexcept {
+std::uint32_t nested_word_count(const void* object) noexcept {
   const auto* base = reinterpret_cast<const void*>(load_pointer(object, 0x20));
   const auto byte_offset = load_u32(object, 0x30);
   return (load_u32(base, byte_offset) - byte_offset) >> 2U;
 }
 
-std::uint8_t increment_state_and_consume_byte_40fcb1(
+std::uint8_t increment_state_and_consume_byte(
     void* object) noexcept {
   store_u32(object, 0x08, load_u32(object, 0x08) + 1U);
   auto source = load_pointer(object, 0x0C);
@@ -175,7 +175,7 @@ std::uint8_t increment_state_and_consume_byte_40fcb1(
   return value;
 }
 
-std::uint32_t increment_and_read_402544(
+std::uint32_t increment_and_read(
     void* object, std::uint32_t amount) noexcept {
   const auto previous = load_u32(object, 0x18);
   store_u32(object, 0x18, previous + amount);
@@ -189,20 +189,20 @@ void configure_4262a2(void* object, std::uint32_t first,
   store_u32(object, 0x00, first);
 }
 
-std::uint32_t nested_record_offset_42b010(const void* object) noexcept {
+std::uint32_t nested_record_offset(const void* object) noexcept {
   const auto row = static_cast<std::uint32_t>(load_u16(object, 0x2E));
   const auto column = static_cast<std::uint32_t>(load_u16(object, 0x2A));
   return load_u32(object, 0x10) + (row * 0x14U + column) * 0xC00U;
 }
 
-std::uint32_t progress_position_474290(const void* object) noexcept {
+std::uint32_t progress_position(const void* object) noexcept {
   const auto numerator = (load_u32(object, 0x08) - 0x30U) *
                          load_u32(object, 0x14);
   const auto denominator = load_u32(object, 0x10) - load_u32(object, 0x0C);
   return numerator / denominator + 0x10U;
 }
 
-void saturate_field_45c052(void* object) noexcept {
+void saturate_field(void* object) noexcept {
   const auto value = load_u8(object, 0x08);
   store_u8(object, 0x09,
            value < load_u32(object, 0x110) ? 0xFFU : value);
@@ -215,7 +215,7 @@ void* initialize_vtable_40e3a0(void* object) noexcept {
   return object;
 }
 
-std::uint8_t* copy_two_blocks_40948a(
+std::uint8_t* copy_two_blocks(
     void* object, const std::uint8_t* source) noexcept {
   for (std::uint32_t index = 0; index < 0x1EU; ++index) {
     store_u8(object, index, source[index]);
@@ -227,7 +227,7 @@ std::uint8_t* copy_two_blocks_40948a(
   return const_cast<std::uint8_t*>(source + 0x1EU);
 }
 
-const std::uint8_t* scan_zero_and_advance_40fd4a(void* object) noexcept {
+const std::uint8_t* scan_zero_and_advance(void* object) noexcept {
   auto source = load_pointer(object, 0x0C);
   const auto first = source;
   do {
@@ -237,13 +237,13 @@ const std::uint8_t* scan_zero_and_advance_40fd4a(void* object) noexcept {
   return reinterpret_cast<const std::uint8_t*>(first);
 }
 
-std::uint8_t nested_state_class_40c63a(const void* object) noexcept {
+std::uint8_t nested_state_class(const void* object) noexcept {
   const auto state = load_u8(object, 0x11);
   if (state < 0x12U) return static_cast<std::uint8_t>(state >> 1U);
   return state < 0x3FU ? 9U : 10U;
 }
 
-std::uint8_t nested_state_band_40c6ea(const void* object) noexcept {
+std::uint8_t nested_state_band(const void* object) noexcept {
   const auto state = load_u8(object, 0x11);
   if (state < 0x0EU) return 0;
   if (state < 0x12U) return 1;
@@ -251,7 +251,7 @@ std::uint8_t nested_state_band_40c6ea(const void* object) noexcept {
   return 3;
 }
 
-std::uint32_t selection_state_allowed_4031e8(
+std::uint32_t selection_state_allowed(
     const void* object, std::uint32_t index) noexcept {
   const auto count = static_cast<const std::uint8_t*>(object)[0];
   if (index >= count) return 0U;
@@ -261,20 +261,20 @@ std::uint32_t selection_state_allowed_4031e8(
   return ((index == 0U && state != 2U) || state == 3U) ? 1U : 0U;
 }
 
-bool nested_state_band_is_not_three_40c72a(const void* object) noexcept {
-  return nested_state_band_40c6ea(object) != 3U;
+bool nested_state_band_is_not_three(const void* object) noexcept {
+  return nested_state_band(object) != 3U;
 }
 
-bool nested_state_band_is_below_two_40c74c(const void* object) noexcept {
-  return nested_state_band_40c6ea(object) < 2U;
+bool nested_state_band_is_below_two(const void* object) noexcept {
+  return nested_state_band(object) < 2U;
 }
 
-bool nested_early_state_flag_40c76e(const void* object) noexcept {
-  return nested_state_band_is_below_two_40c74c(object) &&
+bool nested_early_state_flag(const void* object) noexcept {
+  return nested_state_band_is_below_two(object) &&
          (static_cast<const std::uint8_t*>(object)[0x11] & 1U) == 1U;
 }
 
-void* initialize_zero_state_41a130(void* object) noexcept {
+void* initialize_zero_state(void* object) noexcept {
   for (std::uint32_t index = 0; index < 4U; ++index) {
     store_u32(object, index * 4U, 0);
   }
@@ -282,7 +282,7 @@ void* initialize_zero_state_41a130(void* object) noexcept {
   return object;
 }
 
-std::uint32_t indexed_positive_or_tail_41c460(
+std::uint32_t indexed_positive_or_tail(
     const void* object, std::uint32_t index) noexcept {
   const auto signed_index = static_cast<std::int32_t>(index);
   if (signed_index >= 0 &&
@@ -293,7 +293,7 @@ std::uint32_t indexed_positive_or_tail_41c460(
   return load_u32(object, 0x26cU) != 0U ? 1U : 0U;
 }
 
-void set_word_bits_zero_42a9b0(void* object, std::uint32_t value,
+void set_word_bits_zero(void* object, std::uint32_t value,
                                std::uint32_t mask) noexcept {
   const auto word_mask = static_cast<std::uint16_t>(mask);
   const auto word =
@@ -303,7 +303,7 @@ void set_word_bits_zero_42a9b0(void* object, std::uint32_t value,
   store_u16(object, 0x00, word);
 }
 
-void set_word_bits_28_42ae10(void* object, std::uint32_t value,
+void set_word_bits_28(void* object, std::uint32_t value,
                              std::uint32_t mask) noexcept {
   const auto word_mask = static_cast<std::uint16_t>(mask);
   const auto word =
@@ -313,13 +313,13 @@ void set_word_bits_28_42ae10(void* object, std::uint32_t value,
   store_u16(object, 0x28, word);
 }
 
-void set_byte_bits_442718(void* object, std::uint32_t bits) noexcept {
+void set_byte_bits(void* object, std::uint32_t bits) noexcept {
   const auto mask = static_cast<std::uint8_t>(bits);
   store_u8(object, 0x0d,
            static_cast<std::uint8_t>(load_u8(object, 0x0d) | mask));
 }
 
-std::uint32_t word_bit_and_value_44f7f0(
+std::uint32_t word_bit_and_value(
     const void* object, std::uint32_t value) noexcept {
   return (load_u16(object, 0x00) & 1U) != 0U &&
                  static_cast<std::uint16_t>(value) == load_u16(object, 0x02)
@@ -327,7 +327,7 @@ std::uint32_t word_bit_and_value_44f7f0(
              : 0U;
 }
 
-std::uint32_t first_u32_equals_one_40b0b8(const void* object) noexcept {
+std::uint32_t first_u32_equals_one(const void* object) noexcept {
   return load_u32(object, 0x00) == 1 ? 1U : 0U;
 }
 
@@ -337,57 +337,57 @@ std::uint32_t selector_value_40b0e8(const void* object) noexcept {
              : 0xffffffffU;
 }
 
-std::uint8_t keyboard_byte_40d9c4(std::uint32_t value) noexcept {
+std::uint8_t keyboard_byte(std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return byte < 0x57U ? 0xffU : static_cast<std::uint8_t>(byte - 0x57U);
 }
 
-void store_clamped_u32_40e1a0(void* object, std::uint32_t value) noexcept {
+void store_clamped_u32(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x0c, value > 999999U ? 999999U : value);
 }
 
-void add_to_clamped_value_40dbed(void* object,
+void add_to_clamped_value(void* object,
                                  std::uint32_t value) noexcept {
-  store_clamped_u32_40e1a0(
-      object, signed_saturating_sum_47fa89(
+  store_clamped_u32(
+      object, signed_saturating_sum(
                   load_u32(object, 0x0c), value, 0x000f423fU));
 }
 
-void subtract_from_clamped_value_40dc23(void* object,
+void subtract_from_clamped_value(void* object,
                                         std::uint32_t value) noexcept {
-  store_clamped_u32_40e1a0(
-      object, unsigned_saturating_subtract_47fa9e(
+  store_clamped_u32(
+      object, unsigned_saturating_subtract(
                   load_u32(object, 0x0c), value));
 }
 
-std::uint8_t find_packed_triplet_40d6bf(
+std::uint8_t find_packed_triplet(
     const void* object, std::uint32_t packed) noexcept {
-  return find_triplet_40d623(object, packed, packed >> 8U, packed >> 16U);
+  return find_triplet(object, packed, packed >> 8U, packed >> 16U);
 }
 
-std::uint32_t triplet_table_has_free_entry_40d931(
+std::uint32_t triplet_table_has_free_entry(
     const void* object) noexcept {
-  return count_non_ff_entries_40d6e0(object) == 200U ? 0U : 1U;
+  return count_non_ff_entries(object) == 200U ? 0U : 1U;
 }
 
-void enable_global_triplet_bits_40dba3(
+void enable_global_triplet_bits(
     const void* object, std::uint32_t mask) noexcept {
   write_global_4b0770(static_cast<std::uint16_t>(
       load_u16(object, 0x00) | static_cast<std::uint16_t>(mask)));
 }
 
-void disable_global_triplet_bits_40dbc6(
+void disable_global_triplet_bits(
     const void* object, std::uint32_t mask) noexcept {
   write_global_4b0770(static_cast<std::uint16_t>(
       load_u16(object, 0x00) & static_cast<std::uint16_t>(~mask)));
 }
 
-void add_to_u32_pair_40fc3b(void* object, std::uint32_t value) noexcept {
+void add_to_u32_pair(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x08, load_u32(object, 0x08) + value);
   store_u32(object, 0x0c, load_u32(object, 0x0c) + value);
 }
 
-std::uint32_t object_bit_is_clear_41a028(const void* object,
+std::uint32_t object_bit_is_clear(const void* object,
                                         std::uint32_t bit) noexcept {
   return (static_cast<std::uint32_t>(load_u8(object, 0x10)) &
           masked_bit(bit)) == 0
@@ -395,21 +395,21 @@ std::uint32_t object_bit_is_clear_41a028(const void* object,
              : 0U;
 }
 
-void clear_object_bit_41a058(void* object, std::uint32_t bit) noexcept {
+void clear_object_bit(void* object, std::uint32_t bit) noexcept {
   store_u8(object, 0x10, load_u8(object, 0x10) &
                             ~masked_bit(bit));
 }
 
-void set_object_bit_41a07f(void* object, std::uint32_t bit) noexcept {
+void set_object_bit(void* object, std::uint32_t bit) noexcept {
   store_u8(object, 0x10, load_u8(object, 0x10) | masked_bit(bit));
 }
 
-std::uint32_t editable_key_420b17(std::uint32_t value) noexcept {
+std::uint32_t editable_key(std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return (byte >= 7U && byte <= 10U) || byte == 13U ? 1U : 0U;
 }
 
-std::uint32_t selection_key_420b98(std::uint32_t value) noexcept {
+std::uint32_t selection_key(std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return byte >= 3U && byte <= 4U ? 1U : 0U;
 }
@@ -420,47 +420,47 @@ std::uint32_t byte_mask_is_set_425af0(const void* object,
   return (load_u8(object, 0x0d) & byte_mask) == byte_mask ? 1U : 0U;
 }
 
-std::uint32_t byte_equals_16_449c36(std::uint32_t value) noexcept {
+std::uint32_t byte_equals_16(std::uint32_t value) noexcept {
   return static_cast<std::uint8_t>(value) == 0x16U ? 1U : 0U;
 }
 
-std::uint32_t byte_in_27_2b_449c55(std::uint32_t value) noexcept {
+std::uint32_t byte_in_27_2b(std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return byte >= 0x27U && byte <= 0x2bU ? 1U : 0U;
 }
 
-std::uint32_t byte_in_2c_2d_449c7a(std::uint32_t value) noexcept {
+std::uint32_t byte_in_2c_2d(std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return byte >= 0x2cU && byte <= 0x2dU ? 1U : 0U;
 }
 
-void decrement_positive_u32_46a75c(void* object) noexcept {
+void decrement_positive_u32(void* object) noexcept {
   const auto value = load_u32(object, 0x2c);
   if (static_cast<std::int32_t>(value) > 0) store_u32(object, 0x2c, value - 1U);
 }
 
-void decrement_nonzero_u8_4735fe(void* object) noexcept {
+void decrement_nonzero_u8(void* object) noexcept {
   const auto value = load_u8(object, 0x78);
   if (value != 0) store_u8(object, 0x78, value - 1U);
 }
 
-std::uint32_t round_up_multiple_42697e(std::uint32_t divisor,
+std::uint32_t round_up_multiple(std::uint32_t divisor,
                                       std::uint32_t value) noexcept {
   const auto remainder = value % divisor;
   return remainder == 0 ? value : value - remainder + divisor;
 }
 
-std::uint8_t byte_if_at_most_three_43fc1a(const void* object) noexcept {
+std::uint8_t byte_if_at_most_three(const void* object) noexcept {
   const auto value = load_u8(object, 0x05);
   return value <= 3U ? value : 0U;
 }
 
-std::uint8_t range_class_2_or_3_44171e(std::uint32_t value) noexcept {
+std::uint8_t range_class_2_or_3(std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   return byte >= 0x27U && byte <= 0x39U ? 3U : 2U;
 }
 
-void* initialize_three_fields_461c40(void* object) noexcept {
+void* initialize_three_fields(void* object) noexcept {
   store_u32(object, 0x08, 1);
   store_u32(object, 0x00, 0);
   store_u32(object, 0x04, 0);
@@ -490,10 +490,10 @@ std::uint16_t field_u16_40d261(const void* object) noexcept {
 void store_u16_40d277(void* object, std::uint32_t value) noexcept {
   store_u16(object, 0x02, value);
 }
-std::uint32_t unsigned_byte_half_40d28f(const void* object) noexcept {
+std::uint32_t unsigned_byte_half(const void* object) noexcept {
   return load_u8(object, 0x07) / 2U;
 }
-std::uint32_t __fastcall word_mask_nonzero_40db83(
+std::uint32_t __fastcall word_mask_nonzero(
     const void* object, void*, std::uint32_t mask) noexcept {
   return (load_u16(object, 0x00) & mask) != 0 ? 1U : 0U;
 }
@@ -527,7 +527,7 @@ void store_u32_418518(void* object, std::uint32_t value) noexcept {
 std::uint32_t field_u32_418531(const void* object) noexcept {
   return load_u32(object, 0x203c);
 }
-void* clear_u32_pair_41f980(void* object) noexcept {
+void* clear_u32_pair(void* object) noexcept {
   store_u32(object, 0x10, 0);
   store_u32(object, 0x14, 0);
   return object;
@@ -612,7 +612,7 @@ void store_u32_472fd0(void* object, std::uint32_t value) noexcept {
 void store_u32_4730f0(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x08, value);
 }
-void* initialize_eight_records_43327a(void* object) noexcept {
+void* initialize_eight_records(void* object) noexcept {
   clear_global_4abf9c_43327a();
   for (std::size_t index = 0; index < 8; ++index) {
     const std::size_t offset = index * 0x0cU;
@@ -640,7 +640,7 @@ void store_u32_47c593(void* object, std::uint32_t value) noexcept {
   store_u32(object, 0x20, value);
 }
 
-void* clear_u32_5_47c260(void* object) noexcept {
+void* clear_u32_5(void* object) noexcept {
   store_u32(object, 0x00, 0);
   store_u32(object, 0x08, 0);
   store_u32(object, 0x0c, 0);
@@ -772,11 +772,11 @@ std::uint8_t field_u8_451eb9(const void* object) noexcept {
   return load_u8(object, 0x1b6f);
 }
 
-std::uint32_t product_fields_4036c0(const void* object) noexcept {
+std::uint32_t product_fields(const void* object) noexcept {
   return load_u32(object, 0x24) * load_u32(object, 0x28);
 }
 
-std::uint32_t record_divisor_40be7d(std::uint32_t record_address) noexcept {
+std::uint32_t record_divisor(std::uint32_t record_address) noexcept {
   const auto difference =
       static_cast<std::int32_t>(record_address - 0x004a1b68U);
   return static_cast<std::uint32_t>(difference / 0x48);
@@ -786,13 +786,13 @@ std::uint32_t measure_action_cost(const void* object) noexcept {
   return static_cast<std::uint32_t>(load_u8(object, 0x12)) * 100U;
 }
 
-std::uint8_t byte_from_object_pointer_40fd82(const void* object,
+std::uint8_t byte_from_object_pointer(const void* object,
                                              std::uint32_t index) noexcept {
   const auto pointer = load_pointer(object, 0x0c);
   return *reinterpret_cast<const std::uint8_t*>(pointer + index);
 }
 
-std::uint8_t* copy_three_40e030(const void* object, std::uint8_t* output,
+std::uint8_t* copy_three(const void* object, std::uint8_t* output,
                                 std::uint32_t index) noexcept {
   const auto* source = static_cast<const std::uint8_t*>(object) +
                        (index & 0xffU) * 3U + 0x2eU;
@@ -800,7 +800,7 @@ std::uint8_t* copy_three_40e030(const void* object, std::uint8_t* output,
   return output;
 }
 
-void increment_byte_418e30(void* object) noexcept {
+void increment_byte(void* object) noexcept {
   store_u8(object, 0x07, static_cast<std::uint32_t>(
                              static_cast<std::uint8_t>(load_u8(object, 0x07) + 1U)));
 }
@@ -810,13 +810,13 @@ void* clear_word_42a970(void* object) noexcept {
   return object;
 }
 
-void* set_word_ffff_42aab0(void* object) noexcept {
+void* set_word_ffff(void* object) noexcept {
   store_u16(object, 0x00, 0xffffU);
   return object;
 }
 
-void* initialize_selector_word_42aa80(void* object) noexcept {
-  (void)set_word_ffff_42aab0(object);
+void* initialize_selector_word(void* object) noexcept {
+  (void)set_word_ffff(object);
   store_u8(object, 0x04, 0);
   store_u16(object, 0x00, 0x3000U);
   return object;
@@ -826,7 +826,7 @@ void clear_word_42abf0(void* object) noexcept {
   store_u16(object, 0x28, 0);
 }
 
-void* clear_byte_42b4f0(void* object) noexcept {
+void* clear_byte(void* object) noexcept {
   store_u8(object, 0x00, 0);
   return object;
 }
@@ -841,7 +841,7 @@ std::uint8_t indexed_byte_443090(const void* object,
   return load_u8(object, index);
 }
 
-void clear_u32_44a421(void* object) noexcept {
+void clear_u32(void* object) noexcept {
   store_u32(object, 0x14, 0);
 }
 
@@ -857,20 +857,20 @@ void set_byte_ff_451dab(void* object) noexcept {
   store_u8(object, 0x6d, 0xffU);
 }
 
-void* initialize_u32_pair_ffff_455fdf(void* object) noexcept {
+void* initialize_u32_pair_ffff(void* object) noexcept {
   store_u32(object, 0x00, 0xffffU);
   store_u32(object, 0x04, 0xffffU);
   return object;
 }
 
-std::uint16_t* copy_word_43b490(const void* object,
+std::uint16_t* copy_word(const void* object,
                                 std::uint16_t* output) noexcept {
   std::memcpy(output, static_cast<const std::uint8_t*>(object) + 0x09,
               sizeof(*output));
   return output;
 }
 
-std::uint32_t record_stride_45d415(std::uint32_t value) noexcept {
+std::uint32_t record_stride(std::uint32_t value) noexcept {
   return ((value >> 3U) << 6U) + 1U;
 }
 
@@ -883,7 +883,7 @@ std::uint8_t indexed_byte_45f790(const void* object,
   return load_u8(object, (index & 0xffU) + 0x28U);
 }
 
-std::uint32_t indexed_u32_45f7f0(const void* object,
+std::uint32_t indexed_u32(const void* object,
                                  std::uint32_t index) noexcept {
   return load_u32(object, index * 4U + 0x8cU);
 }
@@ -893,7 +893,7 @@ void store_indexed_u32_45f810(void* object, std::uint32_t index,
   store_u32(object, index * 4U + 0x8cU, value);
 }
 
-std::uint32_t u32_from_object_pointer_45f830(const void* object,
+std::uint32_t u32_from_object_pointer(const void* object,
                                              std::uint32_t index) noexcept {
   const auto pointer = load_pointer(object, 0x00);
   std::uint32_t value = 0;
@@ -903,13 +903,13 @@ std::uint32_t u32_from_object_pointer_45f830(const void* object,
   return value;
 }
 
-void copy_u32_5_from_40fc1a(void* object,
+void copy_u32_5_from(void* object,
                             const std::uint32_t* source) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x04, source,
               5U * sizeof(std::uint32_t));
 }
 
-void copy_u32_5_to_40fc66(const void* object,
+void copy_u32_5_to(const void* object,
                           std::uint32_t* output) noexcept {
   std::memcpy(output, static_cast<const std::uint8_t*>(object) + 0x04,
               5U * sizeof(std::uint32_t));
@@ -944,12 +944,12 @@ void copy_word_pair_42b040(void* object) noexcept {
   store_u16(object, 0x24, load_u16(object, 0x20));
 }
 
-std::uint32_t indexed_u32_nonzero_4184b2(const void* object,
+std::uint32_t indexed_u32_nonzero(const void* object,
                                          std::uint32_t index) noexcept {
   return load_u32(object, index * 4U + 0x38U) != 0 ? 1U : 0U;
 }
 
-std::uint32_t byte_is_zero_43ff54(const void* object) noexcept {
+std::uint32_t byte_is_zero(const void* object) noexcept {
   return load_u8(object, 0x05) == 0 ? 1U : 0U;
 }
 
@@ -961,15 +961,15 @@ std::uint32_t byte_nonzero_41c390(const void* object) noexcept {
   return load_u8(object, 0x78) != 0 ? 1U : 0U;
 }
 
-std::uint16_t word_divide_by_8_42787c(std::uint32_t value) noexcept {
+std::uint16_t word_divide_by_8(std::uint32_t value) noexcept {
   return static_cast<std::uint16_t>((value & 0xffffU) / 8U);
 }
 
-std::uint32_t unsigned_remainder_45d3f4(std::uint32_t value) noexcept {
+std::uint32_t unsigned_remainder(std::uint32_t value) noexcept {
   return (value % 8U) * 50U + 1U;
 }
 
-std::uint32_t saturating_byte_sum_47fab5(std::uint32_t first,
+std::uint32_t saturating_byte_sum(std::uint32_t first,
                                          std::uint32_t second,
                                          std::uint32_t limit) noexcept {
   const std::uint32_t sum = (first & 0xffU) + (second & 0xffU);
@@ -977,16 +977,16 @@ std::uint32_t saturating_byte_sum_47fab5(std::uint32_t first,
   return sum < bounded ? sum : bounded;
 }
 
-std::uint32_t extended_ascii_range_47fc3c(
+std::uint32_t extended_ascii_range(
     std::uint32_t value) noexcept {
   return value >= 0x80U && value <= 0xfeU ? 1U : 0U;
 }
 
-std::uint32_t argument_is_zero_426886(std::uint32_t value) noexcept {
+std::uint32_t argument_is_zero(std::uint32_t value) noexcept {
   return value == 0 ? 1U : 0U;
 }
 
-std::uint32_t signed_saturating_sum_47fa89(std::uint32_t first,
+std::uint32_t signed_saturating_sum(std::uint32_t first,
                                            std::uint32_t second,
                                            std::uint32_t limit) noexcept {
   const std::uint32_t sum = first + second;
@@ -995,53 +995,53 @@ std::uint32_t signed_saturating_sum_47fa89(std::uint32_t first,
   return signed_sum > signed_limit ? limit : sum;
 }
 
-std::uint32_t unsigned_saturating_subtract_47fa9e(
+std::uint32_t unsigned_saturating_subtract(
     std::uint32_t first, std::uint32_t second) noexcept {
   return first > second ? first - second : 0;
 }
 
-std::uint8_t byte_saturating_subtract_47fad0(
+std::uint8_t byte_saturating_subtract(
     std::uint32_t first, std::uint32_t second) noexcept {
   const auto lhs = static_cast<std::uint8_t>(first);
   const auto rhs = static_cast<std::uint8_t>(second);
   return lhs > rhs ? static_cast<std::uint8_t>(lhs - rhs) : 0;
 }
 
-std::uint32_t first_u32_is_zero_41a0a4(const void* object) noexcept {
+std::uint32_t first_u32_is_zero(const void* object) noexcept {
   return load_u32(object, 0x00) == 0 ? 1U : 0U;
 }
 
-std::uint32_t field_u32_equals_1_426317(const void* object) noexcept {
+std::uint32_t field_u32_equals_1(const void* object) noexcept {
   return load_u32(object, 0x28) == 1U ? 1U : 0U;
 }
 
-std::uint32_t field_u32_equals_3_426334(const void* object) noexcept {
+std::uint32_t field_u32_equals_3(const void* object) noexcept {
   return load_u32(object, 0x28) == 3U ? 1U : 0U;
 }
 
-std::uint32_t field_u32_equals_2_426351(const void* object) noexcept {
+std::uint32_t field_u32_equals_2(const void* object) noexcept {
   return load_u32(object, 0x30) == 2U ? 1U : 0U;
 }
 
-std::uint32_t field_u32_equals_4_42636e(const void* object) noexcept {
+std::uint32_t field_u32_equals_4(const void* object) noexcept {
   return load_u32(object, 0x30) == 4U ? 1U : 0U;
 }
 
-std::uint32_t field_u32_equals_5_42638b(const void* object) noexcept {
+std::uint32_t field_u32_equals_5(const void* object) noexcept {
   return load_u32(object, 0x28) == 5U ? 1U : 0U;
 }
 
-std::uint32_t field_u32_equals_6_4263a8(const void* object) noexcept {
+std::uint32_t field_u32_equals_6(const void* object) noexcept {
   return load_u32(object, 0x30) == 6U ? 1U : 0U;
 }
 
-void store_byte_if_at_most_seven_442669(void* object,
+void store_byte_if_at_most_seven(void* object,
                                         std::uint32_t value) noexcept {
   const auto byte = static_cast<std::uint8_t>(value);
   if (byte <= 7U) store_u8(object, 0x0e, byte);
 }
 
-void copy_u32_pair_455719(void* object) noexcept {
+void copy_u32_pair(void* object) noexcept {
   store_u32(object, 0x48, load_u32(object, 0x04));
   store_u32(object, 0x4c, load_u32(object, 0x08));
 }
@@ -1050,7 +1050,7 @@ std::uint32_t string_length_47fc5a(const char* text) noexcept {
   return static_cast<std::uint32_t>(std::strlen(text));
 }
 
-char* string_copy_47fc7d(char* output, const char* source) noexcept {
+char* string_copy(char* output, const char* source) noexcept {
   char* cursor = output;
   while ((*cursor++ = *source++) != '\0') {
   }
@@ -1090,9 +1090,9 @@ std::uint8_t indexed_byte_472c50(const void* object,
   return load_u8(object, (index & 0xffU) + 0x18U);
 }
 
-std::uint32_t all_bits_480619() noexcept { return 0xffffffffU; }
+std::uint32_t all_bits() noexcept { return 0xffffffffU; }
 
-std::uint8_t count_non_ff_entries_40d6e0(const void* object) noexcept {
+std::uint8_t count_non_ff_entries(const void* object) noexcept {
   std::uint8_t count = 0;
   for (std::uint32_t index = 0; index < 200U; ++index) {
     if (load_u8(object, 0x13U + index * 3U) != 0xffU) {
@@ -1102,7 +1102,7 @@ std::uint8_t count_non_ff_entries_40d6e0(const void* object) noexcept {
   return count;
 }
 
-std::uint8_t count_matching_entries_40d73b(
+std::uint8_t count_matching_entries(
     const void* object, std::uint32_t value) noexcept {
   const auto expected = static_cast<std::uint8_t>(value);
   std::uint8_t count = 0;
@@ -1121,7 +1121,7 @@ std::uint32_t __fastcall state_allows_action_403262(
   return ((disabled == 0 && action != 2) || action == 3) ? 1U : 0U;
 }
 
-void* initialize_render_state_403420(void* object) noexcept {
+void* initialize_render_state(void* object) noexcept {
   store_u8(object, 0x00, 0);
   store_u32(object, 0x04, 0x32);
   store_u8(object, 0x10, 0);
@@ -1133,7 +1133,7 @@ void* initialize_render_state_403420(void* object) noexcept {
   return object;
 }
 
-void* initialize_palette_state_403600(void* object) noexcept {
+void* initialize_palette_state(void* object) noexcept {
   store_u8(object, 0x00, 0xff);
   store_u8(object, 0x01, 0xff);
   store_u8(object, 0x02, 0x10);
@@ -1170,7 +1170,7 @@ void store_indexed_triplet_40d4a7(
   store_u8(object, offset + 0x15U, third);
 }
 
-void fill_indexed_triplet_ff_40d4f3(
+void fill_indexed_triplet_ff(
     void* object, std::uint32_t index) noexcept {
   store_indexed_triplet_40d4a7(object, index, 0xFFU, 0xFFU, 0xFFU);
 }
@@ -1197,7 +1197,7 @@ std::uint8_t find_indexed_byte_45d305(
   return 0xffU;
 }
 
-void* initialize_window_state_474a70(void* object) noexcept {
+void* initialize_window_state(void* object) noexcept {
   store_u32(object, 0x00, 1);
   store_u32(object, 0x04, 0xffffffffU);
   store_u8(object, 0x08, 0x44);
@@ -1229,14 +1229,14 @@ void* initialize_rectangle_42fa70(
   return object;
 }
 
-void* initialize_seven_dwords_40b830(void* object) noexcept {
+void* initialize_seven_dwords(void* object) noexcept {
   for (std::uint32_t index = 0; index < 7; ++index) {
     store_u32(object, index * 4U, 0);
   }
   return object;
 }
 
-std::uint8_t find_stride_twelve_entry_432aa1(
+std::uint8_t find_stride_twelve_entry(
     const void* object, std::uint32_t value) noexcept {
   for (std::uint8_t index = 0; index < 8; ++index) {
     if (load_u32(object, static_cast<std::size_t>(index) * 12U) == value) {
@@ -1246,14 +1246,14 @@ std::uint8_t find_stride_twelve_entry_432aa1(
   return 0xffU;
 }
 
-std::uint32_t any_nonzero_byte_40d9ee(const void* object) noexcept {
+std::uint32_t any_nonzero_byte(const void* object) noexcept {
   for (std::uint32_t index = 0; index <= 0x10U; ++index) {
     if (load_u8(object, index + 0x26bU) != 0) return 1U;
   }
   return 0U;
 }
 
-void clear_list_state_45d7f4(void* object) noexcept {
+void clear_list_state(void* object) noexcept {
   for (std::uint32_t index = 0; index < 0x1eU; ++index) {
     store_u32(object, 0x8cU + index * 4U, 0);
   }
@@ -1263,7 +1263,7 @@ void clear_list_state_45d7f4(void* object) noexcept {
   store_u32(object, 0x108, 0);
 }
 
-void clear_six_stride_state_473179(void* object) noexcept {
+void clear_six_stride_state(void* object) noexcept {
   for (std::uint32_t index = 0; index < 6; ++index) {
     const auto offset = index * 4U;
     store_u32(object, offset, 0);
@@ -1275,7 +1275,7 @@ void clear_six_stride_state_473179(void* object) noexcept {
   store_u8(object, 0x78, 0);
 }
 
-std::uint32_t selector_byte_or_word_406d87(
+std::uint32_t selector_byte_or_word(
     const void* object, std::uint32_t selector) noexcept {
   switch (selector & 0xffU) {
     case 0: return load_u8(object, 0x15);
@@ -1289,7 +1289,7 @@ std::uint32_t selector_byte_or_word_406d87(
   }
 }
 
-std::uint8_t doubled_selector_byte_40709a(
+std::uint8_t doubled_selector_byte(
     const void* object, std::uint32_t selector,
     std::uint32_t double_value) noexcept {
   std::uint32_t value = 0;
@@ -1305,29 +1305,29 @@ std::uint8_t doubled_selector_byte_40709a(
   return static_cast<std::uint8_t>(value);
 }
 
-std::uint8_t query_doubled_selector_0_41de30(
+std::uint8_t query_doubled_selector_0(
     const void* object, std::uint32_t double_value) noexcept {
-  return doubled_selector_byte_40709a(object, 0U, double_value);
+  return doubled_selector_byte(object, 0U, double_value);
 }
 
-std::uint8_t query_doubled_selector_1_41de70(
+std::uint8_t query_doubled_selector_1(
     const void* object, std::uint32_t double_value) noexcept {
-  return doubled_selector_byte_40709a(object, 1U, double_value);
+  return doubled_selector_byte(object, 1U, double_value);
 }
 
-std::uint8_t query_doubled_selector_2_41deb0(
+std::uint8_t query_doubled_selector_2(
     const void* object, std::uint32_t double_value) noexcept {
-  return doubled_selector_byte_40709a(object, 2U, double_value);
+  return doubled_selector_byte(object, 2U, double_value);
 }
 
-std::uint8_t query_doubled_selector_4_41def0(
+std::uint8_t query_doubled_selector_4(
     const void* object, std::uint32_t double_value) noexcept {
-  return doubled_selector_byte_40709a(object, 4U, double_value);
+  return doubled_selector_byte(object, 4U, double_value);
 }
 
-std::uint8_t query_doubled_selector_3_41df30(
+std::uint8_t query_doubled_selector_3(
     const void* object, std::uint32_t double_value) noexcept {
-  return doubled_selector_byte_40709a(object, 3U, double_value);
+  return doubled_selector_byte(object, 3U, double_value);
 }
 
 std::uint8_t* copy_nondigits_407757(void* object) noexcept {
@@ -1346,7 +1346,7 @@ std::uint8_t* copy_nondigits_407757(void* object) noexcept {
   return output;
 }
 
-void masked_byte_copy_430a07(
+void masked_byte_copy(
     std::uint8_t* output, const std::uint8_t* source,
     std::uint32_t width, std::uint32_t rows,
     std::uint32_t replacement) noexcept {
@@ -1373,7 +1373,7 @@ std::uint32_t clamped_progress_4742c0(
              : progress;
 }
 
-std::uint32_t nested_allocation_size_409c47(
+std::uint32_t nested_allocation_size(
     const void* object) noexcept {
   const auto nested_address = load_pointer(object, 0x00);
   if (nested_address == 0) return 0;
@@ -1400,7 +1400,7 @@ std::uint8_t grid_byte_45c614(
   return load_u8(object, index + 0x28U);
 }
 
-void append_decimal_42f090(char* text, std::uint32_t value) noexcept {
+void append_decimal(char* text, std::uint32_t value) noexcept {
   while (*text != '\0') ++text;
   char digits[10]{};
   std::uint32_t count = 0;
@@ -1414,7 +1414,7 @@ void append_decimal_42f090(char* text, std::uint32_t value) noexcept {
   *text = '\0';
 }
 
-void transform_palette_bytes_42e42b(
+void transform_palette_bytes(
     std::uint8_t* bytes, std::uint32_t width,
     std::uint32_t rows, std::uint32_t mode) noexcept {
   const auto enabled = mode != 0;
@@ -1432,7 +1432,7 @@ void transform_palette_bytes_42e42b(
   }
 }
 
-std::uint32_t import_short_fields_410506(
+std::uint32_t import_short_fields(
     void* object, const std::int16_t* fields) noexcept {
   if (fields == nullptr) return 0x400U;
   store_u32(object, 0x04, static_cast<std::uint32_t>(fields[0]));
@@ -1443,7 +1443,7 @@ std::uint32_t import_short_fields_410506(
   return 10;
 }
 
-std::uint32_t export_short_fields_410470(
+std::uint32_t export_short_fields(
     const void* object, std::uint16_t* fields) noexcept {
   if (fields == nullptr) return 0x400U;
   fields[0] = load_u16(object, 0x04);
@@ -1469,7 +1469,7 @@ void reverse_rows_41ed5c(
   }
 }
 
-std::uint8_t find_triplet_40d623(
+std::uint8_t find_triplet(
     const void* object, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
   const auto expected_first = static_cast<std::uint8_t>(first);
@@ -1486,7 +1486,7 @@ std::uint8_t find_triplet_40d623(
   return 200;
 }
 
-void* initialize_surface_state_41f8e0(void* object) noexcept {
+void* initialize_surface_state(void* object) noexcept {
   store_u32(object, 0x08, 0);
   store_u32(object, 0x0c, 0);
   store_u32(object, 0x18, 0x140);
@@ -1524,7 +1524,7 @@ std::uint8_t grid_byte_45c57a(
   return load_u8(object, index + 0x0aU);
 }
 
-void initialize_primary_checkerboard_451c2a(
+void initialize_primary_checkerboard(
     void* object, std::uint32_t value) noexcept {
   const auto fill = static_cast<std::uint8_t>(value);
   store_u8(object, 0x6c, fill);
@@ -1536,7 +1536,7 @@ void initialize_primary_checkerboard_451c2a(
   }
 }
 
-void initialize_secondary_checkerboard_451cea(
+void initialize_secondary_checkerboard(
     void* object, std::uint32_t value) noexcept {
   const auto stored = static_cast<std::uint8_t>(value);
   store_u8(object, 0x6d, stored);
@@ -1549,7 +1549,7 @@ void initialize_secondary_checkerboard_451cea(
   }
 }
 
-std::uint16_t classify_direction_42855f(
+std::uint16_t classify_direction(
     std::int16_t x1, std::int16_t y1,
     std::int16_t x2, std::int16_t y2) noexcept {
   const auto horizontal = static_cast<std::uint16_t>(
@@ -1567,7 +1567,7 @@ std::uint16_t classify_direction_42855f(
   return leftward < upward ? 0U : 3U;
 }
 
-std::uint32_t point_in_tile_rectangle_453b6d(
+std::uint32_t point_in_tile_rectangle(
     const void* object, std::int32_t x, std::int32_t y) noexcept {
   if (load_u32(object, 0x50) == 0) return 0;
   const auto column = static_cast<std::uint8_t>(x / 0x30);
@@ -1581,7 +1581,7 @@ std::uint32_t point_in_tile_rectangle_453b6d(
   return 1;
 }
 
-std::uint8_t field_tier_4072fc(const void* object,
+std::uint8_t field_tier(const void* object,
                                 std::uint32_t index) noexcept {
   if (index > 4U) return 0;
   const auto value = load_u8(object, 0x21U + index);

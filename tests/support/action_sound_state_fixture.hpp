@@ -116,7 +116,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::action_sound_state_dependencies() = {
       &definition_code, &action_class,
   };
-  caocao::native::initialize_action_sound_state_41dbbc(
+  caocao::native::initialize_action_sound_state(
       state.data(), nullptr, vector.sound, vector.unit);
   caocao::native::reset_action_sound_state_dependencies();
 

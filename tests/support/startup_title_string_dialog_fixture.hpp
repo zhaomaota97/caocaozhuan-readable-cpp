@@ -338,7 +338,7 @@ inline std::string run(const Vector& vector) {
       &poll, &code, &cursor_x, &cursor_y, &scrollbar, &pump,
   };
   std::uint8_t selected = static_cast<std::uint8_t>(vector.selected);
-  const auto result = run_title_string_dialog_42e4b9(
+  const auto result = run_title_string_dialog(
       vector.x, vector.y, pointers.data(), vector.capacities, vector.flags,
       vector.fixed.empty() ? nullptr : vector.fixed.data(),
       vector.minimum_width, &selected);

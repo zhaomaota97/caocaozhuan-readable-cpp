@@ -23,7 +23,7 @@ std::int32_t __fastcall default_initialize(
 }
 
 std::uint32_t __cdecl default_class_half(const void* state) noexcept {
-  return unsigned_byte_half_40d28f(state);
+  return unsigned_byte_half(state);
 }
 
 std::uint32_t __cdecl default_field(const void* entry) noexcept {
@@ -37,21 +37,21 @@ void* __fastcall default_create(
 }
 
 void __cdecl default_render_text(const std::uint8_t* text) noexcept {
-  render_dialog_fragment_46d43a(nullptr, nullptr, text);
+  render_dialog_fragment(nullptr, nullptr, text);
 }
 
 std::int32_t __fastcall default_open(
     void* object, void*, std::uint32_t resource, void* parent) noexcept {
-  return static_cast<std::int32_t>(open_dynamic_dialog_46d098(
+  return static_cast<std::int32_t>(open_dynamic_dialog(
       object, nullptr, resource, parent));
 }
 
 void __fastcall default_pump(void* object) noexcept {
-  (void)pump_list_control_messages_46d4d7(object);
+  (void)pump_list_control_messages(object);
 }
 
 void __fastcall default_destroy(void* object) noexcept {
-  destroy_list_control_window_46d3f9(object);
+  destroy_list_control_window(object);
 }
 
 constexpr QuantityDialogInitializationDependencies kDefaultDependencies = {

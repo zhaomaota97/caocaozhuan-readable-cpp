@@ -135,7 +135,7 @@ inline std::string run(const detail::Vector& vector) {
   std::array<std::uint32_t, 5> record{};
   record[0] = vector.action_index;
   record[4] = vector.unit_value;
-  const auto result = action_is_affordable_43a1f4(record.data(), nullptr);
+  const auto result = action_is_affordable(record.data(), nullptr);
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)
          << " events=" << state.events.str();

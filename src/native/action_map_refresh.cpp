@@ -33,7 +33,7 @@ std::uint32_t __fastcall default_camera_y(
 void __fastcall default_render(
     void* camera, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
-  render_map_region_45218f(camera, unused_edx, x, y, width, height);
+  render_map_region(camera, unused_edx, x, y, width, height);
 }
 
 constexpr ActionMapRefreshDependencies kDefaultDependencies = {
@@ -65,7 +65,7 @@ void reset_action_map_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_map_43fcc9(
+void __fastcall refresh_action_map(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_map_refresh_dependencies();

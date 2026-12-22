@@ -37,7 +37,7 @@ void* object_pointer(ObjectTableDescriptor table) noexcept {
 
 void* __fastcall construct_42b4b0(void* object) noexcept {
   record_event(0x0042B4B0U, object);
-  return set_word_ffff_and_clear_byte_42b4b0(object);
+  return set_word_ffff_and_clear_byte(object);
 }
 
 void __fastcall empty_destructor_42b510(void* object) noexcept {
@@ -51,10 +51,10 @@ void __fastcall empty_destructor_42b4d0(void* object) noexcept {
 
 void* __fastcall construct_42b4f0(void* object) noexcept {
   record_event(0x0042B4F0U, object);
-  return clear_byte_42b4f0(object);
+  return clear_byte(object);
 }
 
-void* __fastcall identity_construct_45f710(void* object) noexcept {
+void* __fastcall identity_construct(void* object) noexcept {
   record_event(0x0045F710U, object);
   return reinterpret_cast<void*>(pointer_self_45f710(object));
 }
@@ -62,7 +62,7 @@ void* __fastcall identity_construct_45f710(void* object) noexcept {
 void initialize_table(ObjectTableDescriptor table,
                       ObjectConstructor constructor,
                       ObjectDestructor destructor) {
-  construct_object_range_forward_481440(
+  construct_object_range_forward(
       object_pointer(table), table.stride, table.count,
       constructor, destructor);
 }
@@ -84,7 +84,7 @@ void initialize_with_clear(std::size_t index) {
 
 void initialize_with_identity(std::size_t index) {
   initialize_table(
-      tables[index], &identity_construct_45f710, &empty_destructor_42b510);
+      tables[index], &identity_construct, &empty_destructor_42b510);
 }
 
 }  // namespace
@@ -116,103 +116,103 @@ std::uint32_t object_table_storage_hash() noexcept {
   return hash;
 }
 
-void initialize_action_records_42b0be() noexcept { initialize_actions(); }
+void initialize_action_records() noexcept { initialize_actions(); }
 
-void destroy_action_records_42b0f0() noexcept {
+void destroy_action_records() noexcept {
   destroy_table(tables[0], &empty_destructor_42b4d0);
 }
 
-void initialize_and_register_action_records_42b0af() noexcept {
-  initialize_action_records_42b0be();
+void initialize_and_register_action_records() noexcept {
+  initialize_action_records();
   (void)register_exit_callback_0042B0DE();
 }
 
-void initialize_condition_entries_42b11a() noexcept {
+void initialize_condition_entries() noexcept {
   initialize_with_clear(1);
 }
 
-void destroy_condition_entries_42b149() noexcept {
+void destroy_condition_entries() noexcept {
   destroy_table(tables[1], &empty_destructor_42b510);
 }
 
-void initialize_and_register_condition_entries_42b10b() noexcept {
-  initialize_condition_entries_42b11a();
+void initialize_and_register_condition_entries() noexcept {
+  initialize_condition_entries();
   (void)register_exit_callback_0042B137();
 }
 
-void initialize_action_states_42b170() noexcept {
+void initialize_action_states() noexcept {
   initialize_with_clear(2);
 }
 
-void destroy_action_states_42b19f() noexcept {
+void destroy_action_states() noexcept {
   destroy_table(tables[2], &empty_destructor_42b510);
 }
 
-void initialize_and_register_action_states_42b161() noexcept {
-  initialize_action_states_42b170();
+void initialize_and_register_action_states() noexcept {
+  initialize_action_states();
   (void)register_exit_callback_0042B18D();
 }
 
-void initialize_class_entries_42b1c6() noexcept {
+void initialize_class_entries() noexcept {
   initialize_with_identity(3);
 }
 
-void destroy_class_entries_42b1f5() noexcept {
+void destroy_class_entries() noexcept {
   destroy_table(tables[3], &empty_destructor_42b510);
 }
 
-void initialize_and_register_class_entries_42b1b7() noexcept {
-  initialize_class_entries_42b1c6();
+void initialize_and_register_class_entries() noexcept {
+  initialize_class_entries();
   (void)register_exit_callback_0042B1E3();
 }
 
-void initialize_class_actions_42b21c() noexcept {
+void initialize_class_actions() noexcept {
   initialize_with_identity(4);
 }
 
-void destroy_class_actions_42b24b() noexcept {
+void destroy_class_actions() noexcept {
   destroy_table(tables[4], &empty_destructor_42b510);
 }
 
-void initialize_and_register_class_actions_42b20d() noexcept {
-  initialize_class_actions_42b21c();
+void initialize_and_register_class_actions() noexcept {
+  initialize_class_actions();
   (void)register_exit_callback_0042B239();
 }
 
-void initialize_secondary_class_entries_42b272() noexcept {
+void initialize_secondary_class_entries() noexcept {
   initialize_with_identity(5);
 }
 
-void destroy_secondary_class_entries_42b2a1() noexcept {
+void destroy_secondary_class_entries() noexcept {
   destroy_table(tables[5], &empty_destructor_42b510);
 }
 
-void initialize_and_register_secondary_class_entries_42b263() noexcept {
-  initialize_secondary_class_entries_42b272();
+void initialize_and_register_secondary_class_entries() noexcept {
+  initialize_secondary_class_entries();
   (void)register_exit_callback_0042B28F();
 }
 
 const std::array<ObjectTableLifecycle, 6>&
 object_table_lifecycles() noexcept {
   static constexpr std::array<ObjectTableLifecycle, 6> entries = {{
-      {"0x0042B0AF", tables[0], &initialize_action_records_42b0be,
-       &destroy_action_records_42b0f0,
-       &initialize_and_register_action_records_42b0af},
-      {"0x0042B10B", tables[1], &initialize_condition_entries_42b11a,
-       &destroy_condition_entries_42b149,
-       &initialize_and_register_condition_entries_42b10b},
-      {"0x0042B161", tables[2], &initialize_action_states_42b170,
-       &destroy_action_states_42b19f,
-       &initialize_and_register_action_states_42b161},
-      {"0x0042B1B7", tables[3], &initialize_class_entries_42b1c6,
-       &destroy_class_entries_42b1f5,
-       &initialize_and_register_class_entries_42b1b7},
-      {"0x0042B20D", tables[4], &initialize_class_actions_42b21c,
-       &destroy_class_actions_42b24b,
-       &initialize_and_register_class_actions_42b20d},
-      {"0x0042B263", tables[5], &initialize_secondary_class_entries_42b272,
-       &destroy_secondary_class_entries_42b2a1,
-       &initialize_and_register_secondary_class_entries_42b263},
+      {"0x0042B0AF", tables[0], &initialize_action_records,
+       &destroy_action_records,
+       &initialize_and_register_action_records},
+      {"0x0042B10B", tables[1], &initialize_condition_entries,
+       &destroy_condition_entries,
+       &initialize_and_register_condition_entries},
+      {"0x0042B161", tables[2], &initialize_action_states,
+       &destroy_action_states,
+       &initialize_and_register_action_states},
+      {"0x0042B1B7", tables[3], &initialize_class_entries,
+       &destroy_class_entries,
+       &initialize_and_register_class_entries},
+      {"0x0042B20D", tables[4], &initialize_class_actions,
+       &destroy_class_actions,
+       &initialize_and_register_class_actions},
+      {"0x0042B263", tables[5], &initialize_secondary_class_entries,
+       &destroy_secondary_class_entries,
+       &initialize_and_register_secondary_class_entries},
   }};
   return entries;
 }

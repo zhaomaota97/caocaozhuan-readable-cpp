@@ -121,7 +121,7 @@ std::string run_vector(const Vector& vector) {
     seed(object.data(), object.size(), vector.variant);
     callback_base = reinterpret_cast<std::uintptr_t>(object.data());
     auto* returned = static_cast<std::uint8_t*>(
-        status_record_constructor_42aaf0(object.data()));
+        status_record_constructor(object.data()));
     result = static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(returned) - callback_base);
     hash = fnv1a(object.data(), object.size());
@@ -132,7 +132,7 @@ std::string run_vector(const Vector& vector) {
     seed(storage.data(), storage.size(), vector.variant);
     callback_base = reinterpret_cast<std::uintptr_t>(storage.data());
     if (vector.function == 0x00481440U) {
-      construct_object_range_forward_481440(
+      construct_object_range_forward(
           storage.data(), vector.stride, vector.count,
           &probe_constructor, &probe_destructor);
     } else if (vector.function == 0x004814E0U) {
@@ -150,18 +150,18 @@ std::string run_vector(const Vector& vector) {
     seed_game_objects(vector.variant);
     fixed_exit_registration_entry() = &capture_registration;
     if (vector.function == 0x00426824U) {
-      initialize_status_record_objects_426824();
+      initialize_status_record_objects();
     } else if (vector.function == 0x00426856U) {
-      destroy_status_record_objects_426856();
+      destroy_status_record_objects();
     } else if (vector.function == 0x00426815U) {
-      initialize_status_record_objects_and_register_exit_426815();
+      initialize_status_record_objects_and_register_exit();
     }
     reset_fixed_exit_registration_entry();
     const auto snapshot = game_status_snapshot();
     main_hash = fnv1a(
         snapshot.objects_49cf68.data(), snapshot.objects_49cf68.size());
-    sentinel_hash = fnv1a(snapshot.sentinel_object_49efa8.data(),
-                          snapshot.sentinel_object_49efa8.size());
+    sentinel_hash = fnv1a(snapshot.sentinel_object.data(),
+                          snapshot.sentinel_object.size());
   }
 
   std::ostringstream output;

@@ -76,7 +76,7 @@ inline std::string run(const Vector& vector) {
   hooks.records = records.data();
   hooks.order = order.data();
   hooks.sentinel = &sentinel;
-  caocao::native::sort_action_record_order_4326ac();
+  caocao::native::sort_action_record_order();
   caocao::native::reset_action_record_order_dependencies();
 
   std::ostringstream stream;

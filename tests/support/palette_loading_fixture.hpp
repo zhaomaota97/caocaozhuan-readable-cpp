@@ -129,7 +129,7 @@ struct Callbacks {
     auto& current = context();
     current.trace += "rebuild=" + hex32(static_cast<std::uint32_t>(
         palette - current.palette)) + ';';
-    caocao::native::rebuild_reverse_palette_42fcc6(palette);
+    caocao::native::rebuild_reverse_palette(palette);
   }
 
   static void __cdecl animate_palette(
@@ -202,11 +202,11 @@ inline std::string run(const Vector& vector) {
   };
 
   if (vector.operation == 0x41e050U) {
-    load_palette_resource_41e050(vector.index, vector.resource_mode);
+    load_palette_resource(vector.index, vector.resource_mode);
   } else if (vector.operation == 0x41e1f3U) {
-    animate_loaded_palette_41e1f3();
+    animate_loaded_palette();
   } else if (vector.operation == 0x41e1e9U) {
-    refresh_loaded_palette_41e1e9();
+    refresh_loaded_palette();
   } else {
     throw std::runtime_error("unknown palette loading operation");
   }

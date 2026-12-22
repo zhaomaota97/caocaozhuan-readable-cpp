@@ -25,7 +25,7 @@ GetTickCountEntry get_tick_count_entry_function() noexcept {
   return tick_count_entry;
 }
 
-std::uint32_t tick_count_divided_by_50_47eb97() noexcept {
+std::uint32_t tick_count_divided_by_50() noexcept {
   return tick_count_entry() / 50U;
 }
 

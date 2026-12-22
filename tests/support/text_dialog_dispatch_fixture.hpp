@@ -224,7 +224,7 @@ inline Output run(const Vector& vector) {
       &initialize_quantity,
       &destroy_members,
   };
-  const auto result = dispatch_text_dialog_46d9a4(
+  const auto result = dispatch_text_dialog(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.field_2,
       reinterpret_cast<const std::uint16_t*>(

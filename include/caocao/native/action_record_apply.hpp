@@ -34,8 +34,8 @@ using ActionRecordApplyRedrawEntry =
 struct ActionRecordApplyDependencies {
   ActionRecordApplyMeasureEntry measure_40e070;
   ActionRecordApplyCurrentValueEntry current_value_40e1d0;
-  ActionRecordApplyBindingReadEntry binding_read_40db3e;
-  ActionRecordApplyBindingWriteEntry binding_write_40dafb;
+  ActionRecordApplyBindingReadEntry binding_read;
+  ActionRecordApplyBindingWriteEntry binding_write;
   ActionRecordApplySubtractEntry subtract_40dc23;
   ActionRecordApplyObjectEntry initialize_object_472e50;
   ActionRecordApplyDestroyEntry destroy_object_472ef0;
@@ -56,7 +56,7 @@ void reset_action_record_apply_dependencies() noexcept;
 // calculate the affordable quantity, subtract that quantity from the shared
 // state, reject action rows that no longer fit, and redraw the selected row.
 // The function is thiscall with one stack argument and returns one on success.
-std::uint32_t __fastcall apply_action_record_4688eb(
+std::uint32_t __fastcall apply_action_record(
     void* receiver, void*, const std::uint8_t* record) noexcept;
 
 }  // namespace caocao::native

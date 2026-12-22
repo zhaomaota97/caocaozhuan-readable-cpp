@@ -29,26 +29,26 @@ constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 void __fastcall default_refresh_summary(
     void* record, void* unused_edx, void* window) noexcept {
-  refresh_action_summary_panel_476987(record, unused_edx, window);
+  refresh_action_summary_panel(record, unused_edx, window);
 }
 
 void __cdecl default_draw_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_border_default_47128b(
+  draw_window_border_default(
       device_context, window, mode, rectangle);
 }
 
 void __cdecl default_draw_styled_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_border_default_47158b(
+  draw_window_styled_border_default(
       device_context, window, mode, rectangle);
 }
 
 void __cdecl default_render_button(
     void* device_context, void* window, const void* record) noexcept {
-  render_settings_summary_button_476b85(device_context, window, record);
+  render_settings_summary_button(device_context, window, record);
 }
 
 std::uint8_t __fastcall default_find_unit(
@@ -271,7 +271,7 @@ void reset_settings_summary_button_dependencies() noexcept {
   };
 }
 
-std::uint32_t __stdcall dispatch_settings_summary_window_476adf(
+std::uint32_t __stdcall dispatch_settings_summary_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = current_window_dependencies;
@@ -300,7 +300,7 @@ std::uint32_t __stdcall dispatch_settings_summary_window_476adf(
   return 0;
 }
 
-void __cdecl render_settings_summary_button_476b85(
+void __cdecl render_settings_summary_button(
     void* device_context, void* window, const void* record) noexcept {
   auto& hooks = current_button_dependencies;
   constexpr std::array<std::uint32_t, 5> kControlIds = {
@@ -321,7 +321,7 @@ void __cdecl render_settings_summary_button_476b85(
 
   if (unit_index != 0xFFU) {
     const auto* const unit_record =
-        differential_unit_record_4b2c50(unit_index & 0xFFU);
+        differential_unit_record(unit_index & 0xFFU);
     for (std::size_t index = 0; index < statuses.size(); ++index) {
       statuses[index] = hooks.unit_fields[index](unit_record, nullptr);
     }

@@ -195,12 +195,12 @@ inline Result run(const Vector& vector) {
   hooks.get_active_window = &get_active_window;
   hooks.interaction_code_42c56b = &interaction_code;
   hooks.set_timing_deadline_403340 = &set_deadline;
-  hooks.refresh_map_state_453e32 = &refresh_state;
-  hooks.move_map_camera_454b7e = &move_camera;
+  hooks.refresh_map_state = &refresh_state;
+  hooks.move_map_camera = &move_camera;
   hooks.wait_for_timing_42c4e0 = &wait_timing;
 
-  set_game_window_handle_4b6a68(0x11223344U);
-  set_map_selection_edge_state_4b4234(0U);
+  set_game_window_handle(0x11223344U);
+  set_map_selection_edge_state(0U);
   set_differential_global_value(0x004B422CU, vector.map_width);
   set_differential_global_value(0x004B422DU, vector.map_height);
 
@@ -215,13 +215,13 @@ inline Result run(const Vector& vector) {
   store_i32(object.data(), 0x1B74U, vector.mouse_y);
 
   Result result;
-  result.value = update_map_interaction_state_454709(object.data(), nullptr);
+  result.value = update_map_interaction_state(object.data(), nullptr);
   result.trace = current.trace;
-  result.edge_state = map_selection_edge_state_4b4234();
+  result.edge_state = map_selection_edge_state();
 
   reset_map_interaction_state_dependencies();
-  set_game_window_handle_4b6a68(0U);
-  set_map_selection_edge_state_4b4234(0U);
+  set_game_window_handle(0U);
+  set_map_selection_edge_state(0U);
   set_differential_global_value(0x004B422CU, 0U);
   set_differential_global_value(0x004B422DU, 0U);
   current.active = nullptr;

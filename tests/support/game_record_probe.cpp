@@ -102,26 +102,26 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
   using namespace caocao::native;
   switch (v.address) {
   case 0x4065A0: return {static_cast<std::uint32_t>(copy_record_prefix(r, r + v.argument0) - r), pointer};
-  case 0x408BE3: return {static_cast<std::uint32_t>(decode_unit_record_408be3(
+  case 0x408BE3: return {static_cast<std::uint32_t>(decode_unit_record(
       r, static_cast<std::uint16_t>(v.argument0), r + 0x100,
       static_cast<std::int32_t>(v.argument1)) - r), pointer};
   case 0x40CC65: return {static_cast<std::uint32_t>(
-      decode_serialized_unit_record_40cc65(r, r + v.argument0) - r), pointer};
+      decode_serialized_unit_record(r, r + v.argument0) - r), pointer};
   case 0x40CF6A: return {static_cast<std::uint32_t>(
-      encode_serialized_unit_record_40cf6a(r, r + v.argument0) - r), pointer};
+      encode_serialized_unit_record(r, r + v.argument0) - r), pointer};
   case 0x40C537: return {static_cast<std::uint32_t>(
-      parse_record_header_40c537(r, nullptr, r + v.argument0) - r), pointer};
+      parse_record_header(r, nullptr, r + v.argument0) - r), pointer};
   case 0x40C674: return {scaled_state_value_40c674(
       r, nullptr, v.argument0), u8};
   case 0x40C812: return {static_cast<std::uint32_t>(
-      state_value_minus_18_40c812(r, nullptr)), u32};
+      state_value_minus_18(r, nullptr)), u32};
   case 0x40CB81:
     initialize_action_record_40cb81(r);
     return {0, u32};
-  case 0x40C7A9: return {unit_condition_value_40c7a9(r, v.argument0), u32};
+  case 0x40C7A9: return {unit_condition_value(r, v.argument0), u32};
   case 0x40D51B: return {unit_action_icon_40d51b(
       r, r + 0x2000, v.argument0), u8};
-  case 0x40DA45: return {adjust_record_key_or_condition_40da45(
+  case 0x40DA45: return {adjust_record_key_or_condition(
       r, r + 0x2000, v.argument0), u8};
   case 0x4065D0: return {record_byte_2c(r), u8};
   case 0x4065F0: return {record_triple_2e(r, v.argument0), u8};

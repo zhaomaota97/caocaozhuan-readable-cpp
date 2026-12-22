@@ -8,7 +8,7 @@ namespace {
 std::uint8_t lock_count_497a70 = 0;
 
 bool __cdecl default_surface_frame_update(std::int32_t adjust) noexcept {
-  return update_surface_frame_counter_47eba5(adjust);
+  return update_surface_frame_counter(adjust);
 }
 
 SurfaceFrameUpdateEntry surface_frame_update_entry =
@@ -16,11 +16,11 @@ SurfaceFrameUpdateEntry surface_frame_update_entry =
 
 }  // namespace
 
-std::uint8_t render_frame_lock_count_497a70() noexcept {
+std::uint8_t render_frame_lock_count() noexcept {
   return lock_count_497a70;
 }
 
-void set_render_frame_lock_count_497a70(std::uint8_t value) noexcept {
+void set_render_frame_lock_count(std::uint8_t value) noexcept {
   lock_count_497a70 = value;
 }
 
@@ -32,12 +32,12 @@ void set_surface_frame_update_entry(SurfaceFrameUpdateEntry entry) noexcept {
   surface_frame_update_entry = entry;
 }
 
-void retain_render_frame_41e5db() noexcept {
+void retain_render_frame() noexcept {
   ++lock_count_497a70;
   (void)surface_frame_update_entry(0);
 }
 
-void release_render_frame_41e5f6() noexcept {
+void release_render_frame() noexcept {
   if (lock_count_497a70 == 0U) return;
   (void)surface_frame_update_entry(1);
   --lock_count_497a70;

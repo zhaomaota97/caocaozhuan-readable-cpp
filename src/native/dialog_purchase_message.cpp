@@ -37,7 +37,7 @@ std::uint8_t* __cdecl lookup_market_entry(std::uint32_t index) noexcept {
 
 std::uint32_t __cdecl condition_value(
     const std::uint8_t* entry, std::uint32_t modifier) noexcept {
-  return unit_condition_value_40c7a9(entry, modifier);
+  return unit_condition_value(entry, modifier);
 }
 
 std::uint32_t __cdecl scaled_byte(const std::uint8_t* entry) noexcept {
@@ -53,7 +53,7 @@ void __fastcall format_purchase_message(
     std::uint32_t quantity, std::uint32_t entry_address,
     std::uint32_t amount) noexcept {
   (void)unused_edx;
-  format_dialog_fragment_46dcbb(
+  format_dialog_fragment(
       receiver, format, quantity, entry_address, amount);
 }
 

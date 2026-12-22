@@ -48,7 +48,7 @@ constexpr char kAllocationError[] = {
 std::uint32_t default_open_file(
     void* handle, const char* path, std::uint16_t mode) noexcept {
   return reinterpret_cast<NativeFileHandle*>(handle)
-      ->open_file_with_retry_418f5c(path, mode);
+      ->open_file_with_retry(path, mode);
 }
 
 std::uint32_t default_file_size(void* handle) noexcept {
@@ -74,17 +74,17 @@ std::uint32_t default_read_file(
 }
 
 std::uint32_t default_close_handle(void* handle) noexcept {
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       static_cast<std::uint32_t*>(handle));
 }
 
 std::uint32_t default_load_sequence(
     std::uint8_t* sequence, const std::uint8_t* record) noexcept {
-  return load_sequence_record_410273(sequence, nullptr, record);
+  return load_sequence_record(sequence, nullptr, record);
 }
 
 std::uint32_t default_release_handle(void* handle) noexcept {
-  return release_owned_handle_418f49(
+  return release_owned_handle(
       static_cast<std::uint32_t*>(handle));
 }
 
@@ -137,15 +137,15 @@ void reset_sequence_transition_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::array<char, 16>& sequence_transition_even_name_48b390() noexcept {
+std::array<char, 16>& sequence_transition_even_name() noexcept {
   return even_name;
 }
 
-std::array<char, 16>& sequence_transition_odd_name_48b3a0() noexcept {
+std::array<char, 16>& sequence_transition_odd_name() noexcept {
   return odd_name;
 }
 
-std::uint32_t __cdecl refresh_sequence_record_417ed2() noexcept {
+std::uint32_t __cdecl refresh_sequence_record() noexcept {
   auto& access = sequence_transition_dependencies();
   std::array<std::uint32_t, 1> handle{0U};
 

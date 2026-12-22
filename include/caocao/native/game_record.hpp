@@ -12,39 +12,39 @@ namespace caocao::native {
 
 std::uint8_t* copy_record_prefix(std::uint8_t* destination,
                                  const std::uint8_t* source) noexcept; // 4065A0
-std::uint8_t* decode_binary_record_header_40dcce(
+std::uint8_t* decode_binary_record_header(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
-std::uint8_t* decode_binary_record_body_40ddaf(
+std::uint8_t* decode_binary_record_body(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
-std::uint8_t* decode_unit_record_408be3(
+std::uint8_t* decode_unit_record(
     std::uint8_t* record, std::uint16_t selector, const std::uint8_t* source,
     std::int32_t variant) noexcept;
-std::uint8_t* decode_serialized_unit_record_40cc65(
+std::uint8_t* decode_serialized_unit_record(
     std::uint8_t* record, const std::uint8_t* source) noexcept;
-std::uint8_t* encode_serialized_unit_record_40cf6a(
+std::uint8_t* encode_serialized_unit_record(
     const std::uint8_t* record, std::uint8_t* destination) noexcept;
-std::uint8_t* __fastcall parse_record_header_40c537(
+std::uint8_t* __fastcall parse_record_header(
     void* record, void* unused_edx, const std::uint8_t* source) noexcept;
 std::uint8_t __fastcall scaled_state_value_40c674(
     void* record, void* unused_edx, std::uint32_t count) noexcept;
-std::int32_t __fastcall state_value_minus_18_40c812(
+std::int32_t __fastcall state_value_minus_18(
     void* record, void* unused_edx) noexcept;
 void __fastcall initialize_action_record_40cb81(void* record) noexcept;
-std::uint32_t unit_condition_value_40c7a9(
+std::uint32_t unit_condition_value(
     const std::uint8_t* entry, std::uint32_t modifier) noexcept;
 std::uint8_t unit_action_icon_40d51b(
     std::uint8_t* record, const std::uint8_t* entry_table,
     std::uint32_t index) noexcept;
-std::uint8_t adjust_record_key_or_condition_40da45(
+std::uint8_t adjust_record_key_or_condition(
     std::uint8_t* record, const std::uint8_t* entry_table,
     std::uint32_t value) noexcept;
-void decrement_record_key_binding_40d955(
+void decrement_record_key_binding(
     std::uint8_t* record, std::uint32_t value) noexcept;
-void set_record_key_binding_40dafb(
+void set_record_key_binding(
     std::uint8_t* record, std::uint32_t value, std::uint32_t binding) noexcept;
-std::uint8_t record_key_binding_40db3e(
+std::uint8_t record_key_binding(
     const std::uint8_t* record, std::uint32_t value) noexcept;
-bool record_key_binding_is_below_63_40dad3(
+bool record_key_binding_is_below_63(
     const std::uint8_t* record, std::uint32_t value) noexcept;
 std::uint8_t record_byte_2c(const std::uint8_t* record) noexcept;      // 4065D0
 std::uint8_t record_byte_2b(const std::uint8_t* record) noexcept;      // 406610
@@ -104,7 +104,7 @@ void set_configuration_byte_11(std::uint8_t* record,
 void set_configuration_byte_07(std::uint8_t* record,
                                std::uint32_t value) noexcept;          // 418D60
 std::uint8_t configuration_byte_2a(const std::uint8_t* record) noexcept;
-bool action_record_configuration_is_clear_41a190(
+bool action_record_configuration_is_clear(
     std::uint32_t index) noexcept;
 std::uint32_t evaluate_action_condition_value(
     const void* owner, std::uint8_t condition_index) noexcept;

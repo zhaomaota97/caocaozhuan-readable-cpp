@@ -101,14 +101,14 @@ inline std::string run(const Vector& vector) {
       &set_startup_mode,
   };
   caocao::native::attract_transition_state_4abf9c() = vector.transition;
-  caocao::native::fixed_condition_state_4b3d08()[0U] =
+  caocao::native::fixed_condition_state()[0U] =
       static_cast<std::uint8_t>(vector.state0);
 
   const auto result = caocao::native::update_action_status_selection(
       stream.data());
   const auto transition =
       caocao::native::attract_transition_state_4abf9c();
-  const auto state0 = caocao::native::fixed_condition_state_4b3d08()[0U];
+  const auto state0 = caocao::native::fixed_condition_state()[0U];
   const auto trace = context().trace;
   caocao::native::reset_action_status_selection_dependencies();
   return "name=" + vector.name + " ret=" + hex32(result) +

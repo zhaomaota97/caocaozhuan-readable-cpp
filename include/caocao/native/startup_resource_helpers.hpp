@@ -27,13 +27,13 @@ using StartupShutdownEntry = void(__cdecl*)(std::uint32_t mode) noexcept;
 struct StartupResourceDependencies {
   StartupResourceAllocatorEntry allocate_47f975;
   StartupResourceFatalEntry fatal_42b540;
-  StartupResourceLoadEntry load_logo_41fb35;
-  StartupMessageLoadEntry load_message_418f5c;
+  StartupResourceLoadEntry load_logo;
+  StartupMessageLoadEntry load_message;
   StartupStatusWordEntry status_word_42a910;
-  StartupAudioControlEntry control_audio_4759bc;
-  StartupMciConfigureEntry configure_mci_41f862;
-  StartupSceneEntry startup_scene_42b95e;
-  StartupActionEntry startup_attract_42bf8a;
+  StartupAudioControlEntry control_audio;
+  StartupMciConfigureEntry configure_mci;
+  StartupSceneEntry startup_scene;
+  StartupActionEntry startup_attract;
   StartupShutdownEntry shutdown_42b5f0;
 };
 
@@ -43,19 +43,19 @@ void reset_startup_resource_dependencies() noexcept;
 // Native functions 0x0042BAC8 and 0x0042BBC0. Allocate the ten fixed startup
 // buffers in their original order. A zero allocator result enters the fixed
 // fatal-message path but does not change the remaining allocation order.
-void __cdecl initialize_primary_startup_buffers_42bac8() noexcept;
-void __cdecl initialize_secondary_startup_buffers_42bbc0() noexcept;
+void __cdecl initialize_primary_startup_buffers() noexcept;
+void __cdecl initialize_secondary_startup_buffers() noexcept;
 
 // Native function 0x0042BC2B. Bind the fixed MMAP, FACE and IMSG resources.
-void __cdecl bind_startup_resources_42bc2b() noexcept;
+void __cdecl bind_startup_resources() noexcept;
 
 // Native functions 0x0042BF1E and 0x0042BF54. Configure the two startup audio
 // branches unless status bit 0x0200 at object 0x004B0770 is set.
-void __cdecl configure_startup_audio_42bf1e() noexcept;
-void __cdecl configure_attract_audio_42bf54() noexcept;
+void __cdecl configure_startup_audio() noexcept;
+void __cdecl configure_attract_audio() noexcept;
 
 // Native function 0x0042B941. Run the startup scene, conditionally enter its
 // attract loop, then tear down the runtime with mode one.
-void __cdecl dispatch_startup_scene_42b941() noexcept;
+void __cdecl dispatch_startup_scene() noexcept;
 
 }  // namespace caocao::native

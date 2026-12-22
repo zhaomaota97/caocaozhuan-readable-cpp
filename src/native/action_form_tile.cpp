@@ -26,7 +26,7 @@ std::uint32_t __fastcall default_camera_y(
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       container, offset, first_index, count));
 }
 
@@ -34,7 +34,7 @@ void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::uint32_t height, const std::uint8_t* pixels,
     std::uint32_t surface_state) noexcept {
-  draw_map_offset_bitmap_451913(
+  draw_map_offset_bitmap(
       x, y, width, height, pixels, surface_state);
 }
 
@@ -42,9 +42,9 @@ constexpr ActionFormTileDependencies kDefaultDependencies = {
     &default_camera_x,
     &default_camera_y,
     &default_lookup_container,
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &default_draw_bitmap,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
 };
 
 ActionFormTileDependencies dependencies = kDefaultDependencies;
@@ -91,7 +91,7 @@ void __cdecl draw_action_form_tile_with_dependencies(
   hooks.release_frame_41e5f6();
 }
 
-void __cdecl draw_action_form_tile_4036f9(
+void __cdecl draw_action_form_tile(
     std::int32_t x, std::int32_t y) noexcept {
   draw_action_form_tile_with_dependencies(
       x, y, global_state_snapshot().value_4b422c, dependencies);

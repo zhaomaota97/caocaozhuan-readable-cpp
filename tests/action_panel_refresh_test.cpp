@@ -164,14 +164,14 @@ void install() {
 void seed(std::uint32_t selected, std::uint16_t identity,
           std::uint8_t class_index = 6U) {
   events.clear();
-  set_selected_action_list_index_4b7504(selected);
+  set_selected_action_list_index(selected);
   for (std::uint32_t index = 0; index < 0x200U; ++index) {
     set_differential_game_lookup_value(
         0x004B6CF0U + index * 4U,
         index < table.size() ? table[index] : 0xFFFFFFFFU);
   }
-  seed_differential_unit_records_4b2c50(0U);
-  auto* const unit = differential_unit_record_4b2c50(0U);
+  seed_differential_unit_records(0U);
+  auto* const unit = differential_unit_record(0U);
   unit[0x05] = 2U;
   unit[0x18] = 3U;
   unit[0x1A] = 3U;

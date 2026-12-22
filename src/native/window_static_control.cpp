@@ -46,7 +46,7 @@ std::uint32_t __cdecl system_draw_background(
     void* device_context, void* window, std::uint32_t color,
     const std::int32_t* rectangle, std::int32_t mode,
     std::int32_t* point) noexcept {
-  return draw_window_background_4710c8(
+  return draw_window_background(
       device_context, window, color, rectangle, mode, point);
 }
 
@@ -54,7 +54,7 @@ void __cdecl default_draw_button(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode, void* parameters,
     std::int32_t* point) noexcept {
-  draw_window_button_4719b4(device_context, window, primary_color,
+  draw_window_button(device_context, window, primary_color,
                              secondary_color, mode, parameters, point);
 }
 
@@ -99,7 +99,7 @@ std::int32_t __stdcall system_draw_icon(
 
 bool __fastcall system_global_predicate(const void*) noexcept {
   const auto snapshot = global_state_snapshot();
-  return first_u32_equals_one_40b0b8(&snapshot.value_492e20) != 0U;
+  return first_u32_equals_one(&snapshot.value_492e20) != 0U;
 }
 
 std::uint32_t __stdcall system_get_system_color(
@@ -135,7 +135,7 @@ const WindowStaticControlDependencies kDefaultDependencies{
     &system_draw_icon,
     &system_global_predicate,
     &system_get_system_color,
-    &draw_window_caption_text_4714e4,
+    &draw_window_caption_text,
     &system_create_rectangle_region,
     &system_select_clip_region,
 };
@@ -163,7 +163,7 @@ void reset_window_static_control_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl draw_window_styled_control_4715ba(
+void __cdecl draw_window_styled_control(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode,
     std::int32_t* point) noexcept {

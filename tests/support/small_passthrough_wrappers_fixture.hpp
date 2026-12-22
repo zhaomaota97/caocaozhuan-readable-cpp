@@ -158,7 +158,7 @@ inline std::string run(const Vector& vector) {
       static_cast<std::uintptr_t>(vector.receiver_or_argument));
   std::uint32_t result = 0;
   switch (vector.operation) {
-    case 0x0041590DU: result = call_33359_and_return_one_41590d(); break;
+    case 0x0041590DU: result = call_33359_and_return_one(); break;
     case 0x00476870U: result = invoke_fixed_4b7514_476870(); break;
     case 0x00476882U: result = invoke_fixed_4b7518_476882(); break;
     case 0x00481630U:

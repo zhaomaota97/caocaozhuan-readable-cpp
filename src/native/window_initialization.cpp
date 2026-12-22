@@ -47,11 +47,11 @@ void __cdecl default_enable_game_menu(std::uint32_t value) noexcept {
 
 void* __fastcall default_initialize_window_image(
     void* object, void*) noexcept {
-  return initialize_window_image_object_463322(object);
+  return initialize_window_image_object(object);
 }
 
 void __fastcall default_destroy_object(void* object, void*) noexcept {
-  destroy_subobject_40e1f0(object);
+  destroy_subobject(object);
 }
 
 constexpr WindowInitializationDependencies kDefaultDependencies = {
@@ -89,7 +89,7 @@ void* fixed_action_color_storage_4b74f0() noexcept {
   return action_color_4b74f0;
 }
 
-std::int32_t __cdecl initialize_session_window_476894(
+std::int32_t __cdecl initialize_session_window(
     void* parent) noexcept {
   auto& hooks = window_initialization_dependencies();
   hooks.init_common_controls();
@@ -98,7 +98,7 @@ std::int32_t __cdecl initialize_session_window_476894(
   return 0;
 }
 
-void __cdecl configure_window_control_476930(
+void __cdecl configure_window_control(
     void* parent, std::uint32_t id, std::uint32_t value,
     std::int32_t extra) noexcept {
   auto& hooks = window_initialization_dependencies();
@@ -111,7 +111,7 @@ void __cdecl configure_window_control_476930(
       item, 0x402U, value & 0xFFFFU, 0);
 }
 
-void __cdecl initialize_fixed_window_images_476e53() noexcept {
+void __cdecl initialize_fixed_window_images() noexcept {
   auto& hooks = window_initialization_dependencies();
   (void)hooks.initialize_window_image(
       fixed_action_color_storage_4b6cd8(), nullptr);
@@ -121,7 +121,7 @@ void __cdecl initialize_fixed_window_images_476e53() noexcept {
       fixed_action_color_storage_4b74f0(), nullptr);
 }
 
-void __cdecl destroy_fixed_window_images_476e88() noexcept {
+void __cdecl destroy_fixed_window_images() noexcept {
   auto& hooks = window_initialization_dependencies();
   hooks.destroy_object(fixed_action_color_storage_4b74f0(), nullptr);
   hooks.destroy_object(fixed_action_color_storage_4b6a78(), nullptr);

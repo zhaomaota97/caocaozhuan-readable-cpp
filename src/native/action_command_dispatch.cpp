@@ -19,7 +19,7 @@ std::uint32_t __fastcall default_select_packed_value(
 }
 
 std::uint8_t __cdecl default_global_status() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_validate_configured_identity(
@@ -42,19 +42,19 @@ void __fastcall default_apply_direct(
     void* receiver, void*, std::uint32_t identity,
     std::uint8_t command, std::uint8_t value,
     std::int32_t prepare_visual) noexcept {
-  apply_action_command_45aa5c(
+  apply_action_command(
       receiver, nullptr, identity, command, value, prepare_visual);
 }
 
 void __cdecl default_post_update(std::uint32_t action_index) noexcept {
-  toggle_action_selection_479a01(action_index);
+  toggle_action_selection(action_index);
 }
 
 void __fastcall default_apply_area(
     void* receiver, void*, std::uint8_t x_begin, std::uint8_t y_begin,
     std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
     std::uint8_t command, std::uint8_t value) noexcept {
-  scan_action_command_area_45ade5(
+  scan_action_command_area(
       receiver, nullptr, x_begin, y_begin, x_end, y_end, action_group,
       command, value);
 }
@@ -92,7 +92,7 @@ void reset_action_command_dispatch_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl dispatch_action_command_4150e7(
+std::uint32_t __cdecl dispatch_action_command(
     void* const packed_command) noexcept {
   auto& hooks = action_command_dispatch_dependencies();
 
@@ -163,7 +163,7 @@ std::uint32_t __cdecl dispatch_action_command_4150e7(
   }
 
   if (type == 1U) {
-    const auto record = differential_unit_record_4b2c50(
+    const auto record = differential_unit_record(
         configuration_index);
     if (record == nullptr ||
         hooks.unit_configuration(record, nullptr) != 2U) {

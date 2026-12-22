@@ -23,8 +23,8 @@ constexpr std::size_t kMapContainerStorageBytes =
 // The native DAT_0049CEA4 pointer targets 0x13C4 words into the map extent
 // returned at byte offset 0x9C50 from the DAT_004AEB38 container data.
 std::array<std::uint8_t, kMapContainerStorageBytes>
-    map_grid_storage_4aeb38{};
-std::array<std::uint16_t, kMapGridWords> map_grid_flags_49f1c0{};
+    map_grid_storage{};
+std::array<std::uint16_t, kMapGridWords> map_grid_flags{};
 std::uint16_t map_state_word_498050 = 0U;
 std::uint16_t map_state_word_498054 = 0U;
 std::size_t map_grid_pointer_offset_49cea0 = 0U;
@@ -34,8 +34,8 @@ std::size_t map_grid_pointer_offset_49cea8 =
     kDefaultMapGridPointerOffset;
 std::size_t map_grid_pointer_offset_49ceac =
     kDefaultMapGridPointerOffset;
-std::uint16_t map_tile_draw_origin_49cef0 = 0U;
-std::uint16_t map_grid_row_advance_value_49ceb0 = 0U;
+std::uint16_t map_tile_draw_origin = 0U;
+std::uint16_t map_grid_row_advance_value = 0U;
 std::uint16_t map_grid_value_49ceb2 = 0U;
 std::uint16_t map_grid_value_49ceb8 = 0U;
 std::uint16_t map_grid_value_49ceba = 0U;
@@ -52,7 +52,7 @@ std::uint8_t* default_grid_cell(std::uint16_t x, std::uint16_t y,
                                 std::uint16_t width) noexcept {
   const auto index = static_cast<std::uint32_t>(y) * width + x;
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
-      container_extent_pointer_47fa40(
+      container_extent_pointer(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AF4A8U)),
           index, 0U, 4U)));
 }
@@ -67,19 +67,19 @@ GridCellDependencies grid_dependencies = kDefaultGridCellDependencies;
 
 std::uint16_t* current_map_grid() noexcept {
   return reinterpret_cast<std::uint16_t*>(
-      map_grid_storage_4aeb38.data()) + map_grid_pointer_offset_49cea4;
+      map_grid_storage.data()) + map_grid_pointer_offset_49cea4;
 }
 
 const std::uint16_t* current_map_grid_const() noexcept {
   return reinterpret_cast<const std::uint16_t*>(
-      map_grid_storage_4aeb38.data()) + map_grid_pointer_offset_49cea4;
+      map_grid_storage.data()) + map_grid_pointer_offset_49cea4;
 }
 
 std::uint16_t read_map_storage_word(std::uint32_t byte_offset) noexcept {
   const auto maximum_offset = kMapGridStorageBytes - sizeof(std::uint16_t);
   const auto bounded_offset =
       byte_offset > maximum_offset ? maximum_offset : byte_offset;
-  const auto* bytes = map_grid_storage_4aeb38.data();
+  const auto* bytes = map_grid_storage.data();
   std::uint16_t value = 0;
   std::memcpy(&value, bytes + bounded_offset, sizeof(value));
   return value;
@@ -95,7 +95,7 @@ void reset_grid_cell_dependencies() noexcept {
   grid_dependencies = kDefaultGridCellDependencies;
 }
 
-void __cdecl mark_map_cell_453840(
+void __cdecl mark_map_cell(
     std::uint8_t x, std::uint8_t y) noexcept {
   auto& hooks = grid_cell_dependencies();
   const auto width = hooks.width();
@@ -104,7 +104,7 @@ void __cdecl mark_map_cell_453840(
   *hooks.cell(x, y, width) = 1U;
 }
 
-void initialize_map_grid_4276f3() noexcept {
+void initialize_map_grid() noexcept {
   auto* grid = current_map_grid();
   std::uint16_t value = 0;
   for (std::uint16_t row = 0; row < kMapGridRows; ++row) {
@@ -115,22 +115,22 @@ void initialize_map_grid_4276f3() noexcept {
   }
 }
 
-void reset_map_grid_state_4297ca() noexcept {
-  fill_byte_426a3c(
-      reinterpret_cast<std::uint8_t*>(map_grid_flags_49f1c0.data()),
+void reset_map_grid_state() noexcept {
+  fill_byte(
+      reinterpret_cast<std::uint8_t*>(map_grid_flags.data()),
       0x1F40U, 0U);
   map_state_word_498054 = 0U;
   map_state_word_498050 = 0U;
-  map_tile_draw_origin_49cef0 = 0U;
+  map_tile_draw_origin = 0U;
 
   auto* const grid_base = reinterpret_cast<std::uint16_t*>(
-      map_grid_storage_4aeb38.data() + kMapContainerGridOffsetBytes);
-  fill_word_426a71(grid_base, kNativeMapContainerWords, 0U);
+      map_grid_storage.data() + kMapContainerGridOffsetBytes);
+  fill_word(grid_base, kNativeMapContainerWords, 0U);
 
-  map_grid_row_advance_value_49ceb0 = 0x00C8U;
+  map_grid_row_advance_value = 0x00C8U;
   map_grid_value_49ceb2 = 0x0078U;
   map_grid_value_49ceb8 = 0x0032U;
-  set_map_view_origin_49ceb4_49ceb6(0x003CU, 0x0019U);
+  set_map_view_origin(0x003CU, 0x0019U);
 
   map_grid_pointer_offset_49cea0 = kMapContainerGridOffsetWords;
   map_grid_pointer_offset_49cea4 = kMapContainerGridOffsetWords +
@@ -140,7 +140,7 @@ void reset_map_grid_state_4297ca() noexcept {
   map_grid_pointer_offset_49cea8 = map_grid_pointer_offset_49cea4;
 }
 
-void or_map_grid_rectangle_427789(
+void or_map_grid_rectangle(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t value) noexcept {
   const auto start_x = static_cast<std::uint16_t>(x);
@@ -153,12 +153,12 @@ void or_map_grid_rectangle_427789(
         (static_cast<std::uint32_t>(start_y) + row) * kMapGridColumns +
         start_x);
     for (std::uint16_t column = 0; column < rectangle_width; ++column) {
-      map_grid_flags_49f1c0[start + column] |= word_value;
+      map_grid_flags[start + column] |= word_value;
     }
   }
 }
 
-std::uint16_t read_map_container_word_426bb6(
+std::uint16_t read_map_container_word(
     std::uint32_t byte_offset) noexcept {
   return read_map_storage_word(byte_offset & 0xffffU);
 }
@@ -168,9 +168,9 @@ std::uint16_t map_tile_value_4270d3(
   const auto column = static_cast<std::uint16_t>(x);
   const auto row = static_cast<std::uint16_t>(y);
   const auto level = static_cast<std::uint16_t>(layer);
-  const auto column_count = read_map_container_word_426bb6(2);
-  const auto row_count = read_map_container_word_426bb6(4);
-  const auto level_count = read_map_container_word_426bb6(6);
+  const auto column_count = read_map_container_word(2);
+  const auto row_count = read_map_container_word(4);
+  const auto level_count = read_map_container_word(6);
   if (level >= level_count || row >= row_count || column >= column_count) {
     return 0xF000U;
   }
@@ -184,7 +184,7 @@ std::uint16_t map_tile_value_4270d3(
   return read_map_storage_word(index * 2U + 0x10U);
 }
 
-std::uint16_t probe_map_rectangle_4271c7(
+std::uint16_t probe_map_rectangle(
     std::uint32_t argument0, std::uint32_t argument1,
     std::uint32_t argument2, std::uint32_t argument3,
     std::uint32_t argument4, std::uint32_t argument5) noexcept {
@@ -215,7 +215,7 @@ std::uint16_t probe_map_rectangle_4271c7(
   return 0;
 }
 
-std::uint32_t place_map_footprint_4281c7(
+std::uint32_t place_map_footprint(
     std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
     std::uint32_t height, std::uint32_t direction) noexcept {
   static constexpr std::int16_t kDirectionY[16] = {
@@ -243,8 +243,8 @@ std::uint32_t place_map_footprint_4281c7(
       static_cast<std::int32_t>(static_cast<std::int16_t>(candidate_y_start)) -
       height_word);
 
-  const auto column_count = read_map_container_word_426bb6(2);
-  const auto row_count = read_map_container_word_426bb6(4);
+  const auto column_count = read_map_container_word(2);
+  const auto row_count = read_map_container_word(4);
   if (static_cast<std::int16_t>(candidate_x) < 0 ||
       static_cast<std::uint16_t>(candidate_x) >= column_count ||
       static_cast<std::int16_t>(candidate_x_end) < 0 ||
@@ -263,18 +263,18 @@ std::uint32_t place_map_footprint_4281c7(
   return 1;
 }
 
-std::uint16_t validate_map_footprint_42830a(
+std::uint16_t validate_map_footprint(
     std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
     std::uint32_t height, std::uint32_t direction) noexcept {
-  if (place_map_footprint_4281c7(x, y, width, height, direction) == 0) {
+  if (place_map_footprint(x, y, width, height, direction) == 0) {
     return 0xFFFFU;
   }
-  return probe_map_rectangle_4271c7(*x, *y, 0, width, height, 1) == 0
+  return probe_map_rectangle(*x, *y, 0, width, height, 1) == 0
              ? 0U
              : 0xFFFFU;
 }
 
-std::uint16_t clip_and_mark_viewport_42789d(
+std::uint16_t clip_and_mark_viewport(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height) noexcept {
   auto source_x = static_cast<std::uint16_t>(x);
@@ -322,20 +322,20 @@ std::uint16_t clip_and_mark_viewport_42789d(
   const auto visible_height = static_cast<std::uint16_t>(
       source_height - vertical_loss);
 
-  const auto tile_x = ceil_unsigned_word_div_eight_427837(draw_x);
-  const auto tile_y = ceil_unsigned_word_div_eight_427837(draw_y);
-  const auto tile_right = ceil_unsigned_word_div_eight_427837(
+  const auto tile_x = ceil_unsigned_word_div_eight(draw_x);
+  const auto tile_y = ceil_unsigned_word_div_eight(draw_y);
+  const auto tile_right = ceil_unsigned_word_div_eight(
       static_cast<std::uint16_t>(draw_x + visible_width));
-  const auto tile_bottom = ceil_unsigned_word_div_eight_427837(
+  const auto tile_bottom = ceil_unsigned_word_div_eight(
       static_cast<std::uint16_t>(draw_y + visible_height));
-  or_map_grid_rectangle_427789(
+  or_map_grid_rectangle(
       tile_x, tile_y,
       static_cast<std::uint16_t>(tile_right - tile_x),
       static_cast<std::uint16_t>(tile_bottom - tile_y), 2);
   return 1;
 }
 
-void transform_map_coordinates_4272c5(
+void transform_map_coordinates(
     std::uint16_t* argument0, std::uint16_t* argument1,
     std::uint32_t argument2) noexcept {
   const auto source0 = *argument0;
@@ -354,7 +354,7 @@ void transform_map_coordinates_4272c5(
   first = static_cast<std::uint16_t>(
       first +
       static_cast<std::uint16_t>(
-          static_cast<std::uint32_t>(read_map_container_word_426bb6(8)) * 4U) -
+          static_cast<std::uint32_t>(read_map_container_word(8)) * 4U) -
       8U);
   const auto globals = global_state_snapshot();
   first = static_cast<std::uint16_t>(
@@ -373,19 +373,19 @@ MapGridSnapshot map_grid_snapshot() noexcept {
 }
 
 MapGridSnapshot map_grid_flags_snapshot() noexcept {
-  return map_grid_flags_49f1c0;
+  return map_grid_flags;
 }
 
 MapGridStateSnapshot map_grid_state_snapshot() noexcept {
   MapGridStateSnapshot snapshot{};
-  snapshot.flags = map_grid_flags_49f1c0;
+  snapshot.flags = map_grid_flags;
   std::memcpy(snapshot.storage.data(),
-              map_grid_storage_4aeb38.data() + kMapContainerGridOffsetBytes,
+              map_grid_storage.data() + kMapContainerGridOffsetBytes,
               snapshot.storage.size());
   snapshot.value_498050 = map_state_word_498050;
   snapshot.value_498054 = map_state_word_498054;
-  snapshot.value_49cef0 = map_tile_draw_origin_49cef0;
-  snapshot.value_49ceb0 = map_grid_row_advance_value_49ceb0;
+  snapshot.value_49cef0 = map_tile_draw_origin;
+  snapshot.value_49ceb0 = map_grid_row_advance_value;
   snapshot.value_49ceb2 = map_grid_value_49ceb2;
   const auto globals = global_state_snapshot();
   snapshot.value_49ceb4 = globals.value_49ceb4;
@@ -399,13 +399,13 @@ MapGridStateSnapshot map_grid_state_snapshot() noexcept {
   return snapshot;
 }
 
-std::uint16_t* map_container_data_4aeb38() noexcept {
-  return reinterpret_cast<std::uint16_t*>(map_grid_storage_4aeb38.data());
+std::uint16_t* map_container_data() noexcept {
+  return reinterpret_cast<std::uint16_t*>(map_grid_storage.data());
 }
 
 std::uint16_t map_grid_word_from_current_pointer(
     std::size_t word_offset) noexcept {
-  const auto storage_words = map_grid_storage_4aeb38.size() /
+  const auto storage_words = map_grid_storage.size() /
                              sizeof(std::uint16_t);
   if (map_grid_pointer_offset_49cea4 >= storage_words ||
       word_offset >= storage_words - map_grid_pointer_offset_49cea4) {
@@ -415,27 +415,27 @@ std::uint16_t map_grid_word_from_current_pointer(
 }
 
 std::uint16_t map_grid_flag_word(std::size_t word_index) noexcept {
-  return word_index < map_grid_flags_49f1c0.size()
-             ? map_grid_flags_49f1c0[word_index]
+  return word_index < map_grid_flags.size()
+             ? map_grid_flags[word_index]
              : 0U;
 }
 
-void fill_map_grid_flags_49f1c0(std::uint16_t value) noexcept {
-  map_grid_flags_49f1c0.fill(value);
+void fill_map_grid_flags(std::uint16_t value) noexcept {
+  map_grid_flags.fill(value);
 }
 
-std::uint16_t map_tile_draw_origin_x_49cef0() noexcept {
-  return map_tile_draw_origin_49cef0;
+std::uint16_t map_tile_draw_origin_x() noexcept {
+  return map_tile_draw_origin;
 }
 
-std::uint16_t map_grid_row_advance_49ceb0() noexcept {
-  return map_grid_row_advance_value_49ceb0;
+std::uint16_t map_grid_row_advance() noexcept {
+  return map_grid_row_advance_value;
 }
 
 void set_differential_map_tile_globals(
     std::uint16_t draw_origin_x, std::uint16_t row_advance) noexcept {
-  map_tile_draw_origin_49cef0 = draw_origin_x;
-  map_grid_row_advance_value_49ceb0 = row_advance;
+  map_tile_draw_origin = draw_origin_x;
+  map_grid_row_advance_value = row_advance;
 }
 
 void set_differential_map_grid_pointer_offset(
@@ -448,7 +448,7 @@ void set_differential_map_grid_pointer_offset(
 
 void set_differential_map_grid_word(
     std::size_t index, std::uint16_t value) noexcept {
-  const auto storage_words = map_grid_storage_4aeb38.size() /
+  const auto storage_words = map_grid_storage.size() /
                              sizeof(std::uint16_t);
   if (map_grid_pointer_offset_49cea4 < storage_words &&
       index < storage_words - map_grid_pointer_offset_49cea4) {
@@ -459,12 +459,12 @@ void set_differential_map_grid_word(
 void set_differential_map_grid_byte(
     std::size_t byte_offset, std::uint8_t value) noexcept {
   if (byte_offset >= kMapGridStorageBytes) return;
-  map_grid_storage_4aeb38[byte_offset] = value;
+  map_grid_storage[byte_offset] = value;
 }
 
 void set_differential_map_grid_flag_word(
     std::size_t index, std::uint16_t value) noexcept {
-  if (index < kMapGridWords) map_grid_flags_49f1c0[index] = value;
+  if (index < kMapGridWords) map_grid_flags[index] = value;
 }
 
 void set_differential_map_grid_state_word(
@@ -472,15 +472,15 @@ void set_differential_map_grid_state_word(
   switch (address) {
     case 0x00498050U: map_state_word_498050 = value; break;
     case 0x00498054U: map_state_word_498054 = value; break;
-    case 0x0049CEF0U: map_tile_draw_origin_49cef0 = value; break;
-    case 0x0049CEB0U: map_grid_row_advance_value_49ceb0 = value; break;
+    case 0x0049CEF0U: map_tile_draw_origin = value; break;
+    case 0x0049CEB0U: map_grid_row_advance_value = value; break;
     case 0x0049CEB2U: map_grid_value_49ceb2 = value; break;
     case 0x0049CEB4U:
-      set_map_view_origin_49ceb4_49ceb6(
+      set_map_view_origin(
           value, global_state_snapshot().value_49ceb6);
       break;
     case 0x0049CEB6U:
-      set_map_view_origin_49ceb4_49ceb6(
+      set_map_view_origin(
           global_state_snapshot().value_49ceb4, value);
       break;
     case 0x0049CEB8U: map_grid_value_49ceb8 = value; break;
@@ -492,7 +492,7 @@ void set_differential_map_grid_state_word(
 void set_differential_map_grid_storage_byte(
     std::size_t byte_offset, std::uint8_t value) noexcept {
   if (byte_offset >= kMapGridStorageBytes) return;
-  map_grid_storage_4aeb38[kMapContainerGridOffsetBytes + byte_offset] =
+  map_grid_storage[kMapContainerGridOffsetBytes + byte_offset] =
       value;
 }
 

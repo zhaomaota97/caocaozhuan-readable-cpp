@@ -187,11 +187,11 @@ inline std::string run(const Vector& vector) {
 
   std::string result = "void";
   if (vector.operation == 0x0040284FU) {
-    result = hex32(wait_for_scene_thread_40284f(object.data(), nullptr));
+    result = hex32(wait_for_scene_thread(object.data(), nullptr));
   } else if (vector.operation == 0x004025AEU) {
-    reset_scene_lifecycle_4025ae(object.data(), nullptr, vector.wait);
+    reset_scene_lifecycle(object.data(), nullptr, vector.wait);
   } else if (vector.operation == 0x0040269BU) {
-    terminate_scene_lifecycle_40269b(object.data(), nullptr);
+    terminate_scene_lifecycle(object.data(), nullptr);
   }
   normalize_nested(nested);
   reset_scene_lifecycle_reset_dependencies();

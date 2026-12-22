@@ -269,7 +269,7 @@ void install_hooks() {
 }
 
 void refresh(std::array<std::uint8_t, 0x48>& record) {
-  refresh_action_terrain_panel_477b62(
+  refresh_action_terrain_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
 }
 

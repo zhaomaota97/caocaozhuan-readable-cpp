@@ -65,7 +65,7 @@ std::uintptr_t execute(const Vector& vector, std::string& events) {
   std::uintptr_t result = 0;
   switch (vector.operation) {
     case Operation::palette:
-      result = cleanup_palette_context_40b5b3();
+      result = cleanup_palette_context();
       break;
     case Operation::list_0c:
       result = destroy_image_list_00492e0c_40b5ff();

@@ -279,7 +279,7 @@ std::string run(const Vector& vector) {
     for (std::uint32_t index = 0; index < vector.count; ++index) {
       values[index] = vector.seed + index * 0x01010101U;
     }
-    caocao::native::assign_action_layout_array_463cfb(
+    caocao::native::assign_action_layout_array(
         object.data(), nullptr, static_cast<std::uint8_t>(vector.count),
         values.data());
     std::uint32_t pointer = 0;
@@ -310,7 +310,7 @@ std::string run(const Vector& vector) {
     std::memcpy(object.data() + 0x10U, &window, sizeof(window));
     const auto record = static_cast<std::uintptr_t>(
         0x004a0000U + ((vector.seed & 0xffU) * 0x48U));
-    const auto result = caocao::native::insert_action_request_463d83(
+    const auto result = caocao::native::insert_action_request(
         object.data(), nullptr, vector.seed,
         reinterpret_cast<const void*>(record));
     std::string output = std::string{"name="} + vector.name;
@@ -329,7 +329,7 @@ std::string run(const Vector& vector) {
       trace.message_widths[index] = 10U + index * 10U;
       trace.preferred_widths[index] = 10U + index * 10U;
     }
-    caocao::native::relayout_action_panel_4640cd(object.data(), nullptr);
+    caocao::native::relayout_action_panel(object.data(), nullptr);
     std::string output = std::string{"name="} + vector.name;
     output += " rects=" + std::to_string(trace.client_rect_calls);
     output += " show=";
@@ -356,7 +356,7 @@ std::string run(const Vector& vector) {
     std::memcpy(object.data() + 0x1cU, &selected, sizeof(selected));
     update_count = vector.count;
     update_seed = vector.seed;
-    caocao::native::update_action_panel_layout_479d12(
+    caocao::native::update_action_panel_layout(
         object.data(), nullptr);
     std::string output = std::string{"name="} + vector.name + " rebuild=";
     for (std::size_t index = 0; index < trace.update_rebuilds.size(); ++index) {
@@ -365,7 +365,7 @@ std::string run(const Vector& vector) {
     }
     output += " insert=";
     const auto record_base = reinterpret_cast<std::uintptr_t>(
-        caocao::native::differential_action_record_4a1b68(0U));
+        caocao::native::differential_action_record(0U));
     for (std::size_t index = 0; index < trace.inserted_indices.size(); ++index) {
       output += std::to_string(trace.inserted_indices[index]);
       output += ":" + hex8(static_cast<std::uint32_t>(
@@ -390,7 +390,7 @@ std::string run(const Vector& vector) {
     std::memcpy(object.data() + 0x1cU, &selected, sizeof(selected));
     update_count = vector.count;
     update_seed = vector.seed;
-    caocao::native::set_action_panel_selection_47ae51(
+    caocao::native::set_action_panel_selection(
         object.data(), nullptr, selector);
     std::uint32_t final_selector = 0;
     std::memcpy(&final_selector, object.data() + 0x58U,
@@ -412,7 +412,7 @@ std::string run(const Vector& vector) {
   if (vector.operation == 0x00479c45U) {
     object.fill(0xa5U);
     void* const result =
-        caocao::native::initialize_action_panel_object_479c45(
+        caocao::native::initialize_action_panel_object(
             object.data(), nullptr);
     std::uint32_t vtable = 0;
     std::uint32_t mode = 0;
@@ -441,7 +441,7 @@ std::string run(const Vector& vector) {
         static_cast<std::uintptr_t>(vector.object_window));
     const auto parent = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(vector.old_present));
-    caocao::native::open_action_panel_dialog_47af8a(instance, parent);
+    caocao::native::open_action_panel_dialog(instance, parent);
     const bool same = trace.dialog_objects.size() == 3U &&
                       trace.dialog_objects[0] == trace.dialog_objects[1] &&
                       trace.dialog_objects[1] == trace.dialog_objects[2];
@@ -463,23 +463,23 @@ std::string run(const Vector& vector) {
     const auto initial_object = vector.client_width != 0U
                                     ? panel
                                     : nullptr;
-    caocao::native::set_action_panel_dialog_global_4b7510(initial_object);
+    caocao::native::set_action_panel_dialog_global(initial_object);
     trace.dialog_dispatch_result = vector.message_result;
     const auto lparam = vector.count == 0x110U
                             ? static_cast<std::intptr_t>(
                                   reinterpret_cast<std::uintptr_t>(panel))
                             : static_cast<std::intptr_t>(vector.seed);
-    const auto result = caocao::native::action_panel_dialog_proc_47ae9c(
+    const auto result = caocao::native::action_panel_dialog_proc(
         window, vector.count, vector.old_present,
         lparam);
     const auto global = static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(
-            caocao::native::action_panel_dialog_global_4b7510()));
+            caocao::native::action_panel_dialog_global()));
     std::string output = std::string{"name="} + vector.name;
     output += " result=" + hex8(static_cast<std::uint32_t>(result));
     output += " global=";
     output += global == 0U ? "none" :
-              caocao::native::action_panel_dialog_global_4b7510() == panel
+              caocao::native::action_panel_dialog_global() == panel
                   ? "panel" : "other";
     output += " dispatch=";
     for (std::size_t index = 0; index < trace.dialog_dispatches.size();

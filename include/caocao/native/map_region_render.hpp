@@ -34,10 +34,10 @@ struct MapRegionRenderDependencies {
   MapRegionPumpEntry pump_message_47eac4;
   MapRegionOccupyEntry occupied_453b6d;
   MapRegionBitmapEntry draw_bitmap_451913;
-  MapRegionMarkerEntry draw_marker_451dbd;
+  MapRegionMarkerEntry draw_marker;
   MapRegionSelectionEntry selection_451ecd;
-  MapRegionOverlayEntry draw_overlay_452744;
-  MapRegionUnitEntry draw_unit_43eb1f;
+  MapRegionOverlayEntry draw_overlay;
+  MapRegionUnitEntry draw_unit;
   MapRegionPumpEntry release_frame_41e5f6;
 };
 
@@ -48,7 +48,7 @@ void reset_map_region_render_dependencies() noexcept;
 // fixed map containers, preserving the native per-cell message pumps, signed
 // camera-relative origin, occupied-cell suppression, selection and marker
 // overlays, unit lookup and row-stride advancement.
-void __fastcall render_map_region_45218f(
+void __fastcall render_map_region(
     void* object, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept;
 

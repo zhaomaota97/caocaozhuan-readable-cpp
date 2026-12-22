@@ -24,7 +24,7 @@ PaletteBlendState& palette_blend_state() noexcept { return state; }
 
 void reset_palette_blend_state() noexcept { state = {}; }
 
-std::uint8_t nearest_palette_index_42fb10(
+std::uint8_t nearest_palette_index(
     const std::uint8_t* rgb, const std::uint8_t* palette) noexcept {
   std::uint8_t source_level = 0;
   std::size_t source_dominant = 0;
@@ -70,7 +70,7 @@ std::uint8_t nearest_palette_index_42fb10(
   return best_index;
 }
 
-void rebuild_reverse_palette_42fcc6(const std::uint8_t* palette) noexcept {
+void rebuild_reverse_palette(const std::uint8_t* palette) noexcept {
   for (std::uint32_t red = 0; red < 0x10U; ++red) {
     for (std::uint32_t green = 0; green < 0x10U; ++green) {
       for (std::uint32_t blue = 0; blue < 0x10U; ++blue) {
@@ -80,13 +80,13 @@ void rebuild_reverse_palette_42fcc6(const std::uint8_t* palette) noexcept {
             static_cast<std::uint8_t>(blue)};
         const auto lookup_index = red * 0x100U + green * 0x10U + blue;
         state.lookup_4b1b28[lookup_index] =
-            nearest_palette_index_42fb10(rgb.data(), palette);
+            nearest_palette_index(rgb.data(), palette);
       }
     }
   }
 }
 
-void blend_indexed_bitmap_42fd5a(
+void blend_indexed_bitmap(
     std::int32_t width, std::int32_t height, const std::uint8_t* mask,
     const std::uint8_t* source, std::uint8_t* destination,
     std::uint8_t blend_amount, std::int32_t mode,

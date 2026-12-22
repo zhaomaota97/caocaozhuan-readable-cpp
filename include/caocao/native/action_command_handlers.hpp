@@ -63,21 +63,21 @@ struct ActionCommandHandlerDependencies {
   ActionCommandSequenceCallEntry call_fixed_4b3d08_44c658;
   ActionCommandSequenceCallEntry call_fixed_4b3d08_44c74d;
   ActionCommandSequenceCallEntry clear_fixed_4b3d08_44bac2;
-  ActionCommandSequenceTextCallEntry apply_fixed_4b3d08_text_44bd27;
+  ActionCommandSequenceTextCallEntry apply_fixed_4b3d08_text;
   ActionCommandSequenceWordCallEntry set_scenario_mode_42f754;
   ActionCommandSequenceWordCallEntry release_fixed_4b2b98_433070;
   ActionCommandSequenceWordCallEntry release_fixed_4b3c80_4490da;
   ActionCommandSequenceCallEntry finalize_fixed_4b3c80_4498e0;
-  ActionCommandSequenceCallEntry restore_fixed_4b3c80_448ff5;
-  ActionCommandFixedSequenceTextEntry copy_text_to_fixed_496ca0;
-  ActionCommandSequenceCallEntry cleanup_inactive_units_44cc03;
+  ActionCommandSequenceCallEntry restore_fixed;
+  ActionCommandFixedSequenceTextEntry copy_text_to_fixed;
+  ActionCommandSequenceCallEntry cleanup_inactive_units;
   ActionCommandSequenceCallEntry render_status_428b11;
   ActionCommandSequenceCallEntry fade_palette_41e405;
-  ActionCommandSequenceTwoWordCallEntry configure_fixed_4b4250_45503f;
-  ActionCommandSequenceTwoWordCallEntry apply_fixed_window_value_41a1b0;
-  ActionCommandSequenceWordCallEntry select_runtime_mode_42b7c6;
+  ActionCommandSequenceTwoWordCallEntry configure_fixed;
+  ActionCommandSequenceTwoWordCallEntry apply_fixed_window_value;
+  ActionCommandSequenceWordCallEntry select_runtime_mode;
   ActionCommandSequenceTwoWordCallEntry select_fixed_direct_sound_474a07;
-  ActionCommandSequenceTwoWordCallEntry apply_fixed_4b3c80_pair_448524;
+  ActionCommandSequenceTwoWordCallEntry apply_fixed_4b3c80_pair;
   ActionCommandSequenceTwoWordCallEntry build_pause_pair;
   ActionCommandSequenceTwoWordCallEntry apply_action_record_byte_418c50;
 };
@@ -87,45 +87,45 @@ action_command_handler_dependencies() noexcept;
 void reset_action_command_handler_dependencies() noexcept;
 
 // Native function 0x004116EE.
-std::uint32_t __cdecl sequence_command_mode_byte_match_4116ee(
+std::uint32_t __cdecl sequence_command_mode_byte_match(
     void* packed_command) noexcept;
 
 // Native function 0x004117A1.
-std::uint32_t __cdecl sequence_command_index_predicate_pairs_4117a1(
+std::uint32_t __cdecl sequence_command_index_predicate_pairs(
     void* packed_command) noexcept;
 
 // Native function 0x004118D4.
-std::uint32_t __cdecl compare_sequence_global_value_4118d4(
+std::uint32_t __cdecl compare_sequence_global_value(
     void* packed_command) noexcept;
 
 // Native function 0x004119E7.
-std::uint32_t __cdecl compare_sequence_indexed_value_4119e7(
+std::uint32_t __cdecl compare_sequence_indexed_value(
     void* packed_command) noexcept;
 
 // Native function 0x00411A54.
-std::uint32_t __cdecl sequence_action_search_411a54(
+std::uint32_t __cdecl sequence_action_search(
     void* packed_command) noexcept;
 
 // Native function 0x00411B50.
-std::uint32_t __cdecl sequence_action_target_match_411b50(
+std::uint32_t __cdecl sequence_action_target_match(
     void* packed_command) noexcept;
 
 // Native function 0x00411C36.
-std::uint32_t __cdecl sequence_action_rectangle_match_411c36(
+std::uint32_t __cdecl sequence_action_rectangle_match(
     void* packed_command) noexcept;
 
 // Native functions 0x00411D63 and 0x00411D8E.
-std::uint32_t __cdecl call_fixed_state_and_compare_five_411d63(
+std::uint32_t __cdecl call_fixed_state_and_compare_five(
     void* packed_command) noexcept;
-std::uint32_t __cdecl call_fixed_state_and_compare_six_411d8e(
+std::uint32_t __cdecl call_fixed_state_and_compare_six(
     void* packed_command) noexcept;
 
 // Native function 0x00413BD1.
-std::uint32_t __cdecl copy_sequence_text_to_fixed_413bd1(
+std::uint32_t __cdecl copy_sequence_text_to_fixed(
     void* packed_command) noexcept;
 
 // Native function 0x00413C0E.
-std::uint32_t __cdecl apply_fixed_state_text_in_mode_three_413c0e(
+std::uint32_t __cdecl apply_fixed_state_text_in_mode_three(
     void* packed_command) noexcept;
 
 // Native function 0x004121ED.
@@ -133,33 +133,33 @@ std::uint32_t __cdecl set_scenario_mode_4121ed(
     void* packed_command) noexcept;
 
 // Native function 0x004172BB.
-std::uint32_t __cdecl release_indexed_fixed_entries_4172bb(
+std::uint32_t __cdecl release_indexed_fixed_entries(
     void* packed_command) noexcept;
 
 // Native function 0x004176BC.
-std::uint32_t __cdecl release_fixed_entry_4176bc(
+std::uint32_t __cdecl release_fixed_entry(
     void* packed_command) noexcept;
 
 // Native functions 0x004175E8 and 0x004176A8.
-std::uint32_t __cdecl finalize_fixed_command_state_4175e8() noexcept;
-std::uint32_t __cdecl restore_fixed_command_state_4176a8() noexcept;
+std::uint32_t __cdecl finalize_fixed_command_state() noexcept;
+std::uint32_t __cdecl restore_fixed_command_state() noexcept;
 
 // Native functions 0x00415771 and 0x00416C97.
-std::uint32_t __cdecl cleanup_inactive_units_in_mode_three_415771() noexcept;
-std::uint32_t __cdecl clear_fixed_command_state_416c97() noexcept;
+std::uint32_t __cdecl cleanup_inactive_units_in_mode_three() noexcept;
+std::uint32_t __cdecl clear_fixed_command_state() noexcept;
 
 // Native function 0x00413EBD.
-std::uint32_t __cdecl render_status_in_mode_two_413ebd() noexcept;
+std::uint32_t __cdecl render_status_in_mode_two() noexcept;
 
 // Native functions 0x00414257, 0x004158AF, 0x004157B4,
 // 0x004177B6 and 0x004135DE.
-std::uint32_t __cdecl configure_fixed_pair_414257(
+std::uint32_t __cdecl configure_fixed_pair(
     void* packed_command) noexcept;
-std::uint32_t __cdecl apply_runtime_mode_value_4158af(
+std::uint32_t __cdecl apply_runtime_mode_value(
     void* packed_command) noexcept;
 std::uint32_t __cdecl select_fixed_direct_sound_4157b4(
     void* packed_command) noexcept;
-std::uint32_t __cdecl apply_fixed_command_pair_4177b6(
+std::uint32_t __cdecl apply_fixed_command_pair(
     void* packed_command) noexcept;
 
 // Native function 0x00417535. Parse two selector-2 words, reject either
@@ -172,79 +172,79 @@ std::uint32_t __cdecl apply_action_record_byte_4135de(
     void* packed_command) noexcept;
 
 // Native function 0x00411748.
-std::uint32_t __cdecl compare_sequence_runtime_word_411748(
+std::uint32_t __cdecl compare_sequence_runtime_word(
     void* packed_command) noexcept;
 
 // Native function 0x00411FA5.
-std::uint32_t __cdecl compare_sequence_command_dword_411fa5(
+std::uint32_t __cdecl compare_sequence_command_dword(
     void* packed_command) noexcept;
 
 // Native function 0x00411FDC.
-std::uint32_t __cdecl validate_sequence_text_operand_411fdc(
+std::uint32_t __cdecl validate_sequence_text_operand(
     void* packed_command) noexcept;
 
 // Native function 0x004142B2.
-std::uint32_t __cdecl store_sequence_command_predicate_4142b2(
+std::uint32_t __cdecl store_sequence_command_predicate(
     void* packed_command) noexcept;
 // Native function 0x0041431E.
-std::uint32_t __cdecl apply_sequence_dialog_word_41431e(
+std::uint32_t __cdecl apply_sequence_dialog_word(
     void* packed_command) noexcept;
 
 // Native function 0x00414361.
-std::uint32_t __cdecl store_sequence_command_dword_414361(
+std::uint32_t __cdecl store_sequence_command_dword(
     void* packed_command) noexcept;
 
 // Native functions 0x00413A05, 0x00413A5A, 0x00413AB4 and 0x00413B07.
-std::uint32_t __cdecl present_sequence_text_413a05(
+std::uint32_t __cdecl present_sequence_text(
     void* packed_command) noexcept;
-std::uint32_t __cdecl present_sequence_wrapped_text_413a5a(
+std::uint32_t __cdecl present_sequence_wrapped_text(
     void* packed_command) noexcept;
-std::uint32_t __cdecl present_sequence_notice_text_413ab4(
+std::uint32_t __cdecl present_sequence_notice_text(
     void* packed_command) noexcept;
-std::uint32_t __cdecl present_sequence_dialog_text_413b07(
+std::uint32_t __cdecl present_sequence_dialog_text(
     void* packed_command) noexcept;
 
 // Native function 0x004134C9.
-std::uint32_t __cdecl configure_status_position_4134c9(
+std::uint32_t __cdecl configure_status_position(
     void* packed_command) noexcept;
 
 // Native function 0x00413567.
-std::uint32_t __cdecl configure_status_position_without_y_413567(
+std::uint32_t __cdecl configure_status_position_without_y(
     void* packed_command) noexcept;
 
 // Native function 0x00413652.
-std::uint32_t __cdecl reset_status_objects_command_413652() noexcept;
+std::uint32_t __cdecl reset_status_objects_command() noexcept;
 
 // Native function 0x00415CBF.
-std::uint32_t __cdecl compare_unit_configuration_byte_415cbf(
+std::uint32_t __cdecl compare_unit_configuration_byte(
     void* packed_command) noexcept;
 
 // Native function 0x00414EC4.
-std::uint32_t __cdecl parse_condition_byte_04_414ec4(
+std::uint32_t __cdecl parse_condition_byte_04(
     void* packed_command) noexcept;
 
 // Native function 0x00414F03.
-std::uint32_t __cdecl parse_condition_byte_11_414f03(
+std::uint32_t __cdecl parse_condition_byte_11(
     void* packed_command) noexcept;
 
 // Native function 0x00455FFD.
-std::uint32_t __cdecl store_mode_gated_condition_byte_455ffd(
+std::uint32_t __cdecl store_mode_gated_condition_byte(
     std::uint8_t value) noexcept;
 
 // Native functions 0x00415795 and 0x00415890.
-std::uint32_t __cdecl store_condition_byte_two_415795() noexcept;
-std::uint32_t __cdecl store_condition_byte_three_415890() noexcept;
+std::uint32_t __cdecl store_condition_byte_two() noexcept;
+std::uint32_t __cdecl store_condition_byte_three() noexcept;
 
 // Native function 0x00415AD7.
-std::uint32_t __cdecl clear_indexed_command_dwords_415ad7(
+std::uint32_t __cdecl clear_indexed_command_dwords(
     void* object) noexcept;
 
 // Native function 0x00415B0F.
-std::uint32_t __cdecl parse_delay_dword_415b0f(
+std::uint32_t __cdecl parse_delay_dword(
     void* packed_command) noexcept;
 
 // Native function 0x00415C67.
-std::uint32_t __cdecl parse_status_reset_word_415c67(
+std::uint32_t __cdecl parse_status_reset_word(
     void* packed_command) noexcept;
 
 }  // namespace caocao::native

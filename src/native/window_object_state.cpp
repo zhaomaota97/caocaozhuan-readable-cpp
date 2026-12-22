@@ -42,7 +42,7 @@ std::int32_t __stdcall default_show_window(
 std::uint8_t* __fastcall default_global_object(
     std::uint32_t address) noexcept {
   if (address == kConditionObjectAddress) {
-    return fixed_condition_state_4b3d08();
+    return fixed_condition_state();
   }
   if (address == kGeometryObjectAddress) {
     std::size_t byte_count = 0;
@@ -58,14 +58,14 @@ WindowObjectStateDependencies dependencies = {
 };
 
 void __cdecl default_select_surface(std::int32_t surface_index) noexcept {
-  select_surface_draw_base_47cae3(surface_index);
+  select_surface_draw_base(surface_index);
 }
 
 void __cdecl default_fill_rectangle(
     std::int32_t left, std::int32_t top, std::int32_t width,
     std::int32_t height, std::int32_t mode,
     std::uint32_t color) noexcept {
-  fill_dialog_rectangle_41e6a3(left, top, width, height, mode, color);
+  fill_dialog_rectangle(left, top, width, height, mode, color);
 }
 
 void* __stdcall default_set_capture(void* window) noexcept {
@@ -83,11 +83,11 @@ std::int32_t __stdcall default_release_capture() noexcept {
 void __cdecl default_draw_map_border(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept {
-  draw_map_viewport_border_4611fa(left, top, right, bottom, restore);
+  draw_map_viewport_border(left, top, right, bottom, restore);
 }
 
 void __fastcall default_reset_distance(void* object, void* unused) noexcept {
-  reset_window_object_distance_460d59(object, unused);
+  reset_window_object_distance(object, unused);
 }
 
 WindowObjectControlDependencies control_dependencies = {
@@ -165,7 +165,7 @@ void reset_window_object_control_dependencies() noexcept {
   };
 }
 
-void __fastcall hide_main_window_if_unmarked_460b9e(
+void __fastcall hide_main_window_if_unmarked(
     void* object, void*) noexcept {
   if (load_value<std::uint32_t>(object, 0x08) != 0U) return;
   auto& hooks = window_object_state_dependencies();
@@ -174,7 +174,7 @@ void __fastcall hide_main_window_if_unmarked_460b9e(
   store_value<std::uint32_t>(object, 0x08, 1U);
 }
 
-void __fastcall reset_window_object_distance_460d59(
+void __fastcall reset_window_object_distance(
     void* object, void*) noexcept {
   store_value<std::uint32_t>(object, 0x10, 0U);
   store_value<std::uint32_t>(object, 0x14, 0U);
@@ -227,14 +227,14 @@ void __fastcall reset_window_object_distance_460d59(
   store_value<std::uint32_t>(object, 0x00, 0U);
 }
 
-void* __fastcall initialize_window_object_distance_461c20(
+void* __fastcall initialize_window_object_distance(
     void* object, void*) noexcept {
   store_value<std::uint32_t>(object, 0x04, 1U);
-  reset_window_object_distance_460d59(object, nullptr);
+  reset_window_object_distance(object, nullptr);
   return object;
 }
 
-void __fastcall draw_window_object_frame_460c6c(void*, void*) noexcept {
+void __fastcall draw_window_object_frame(void*, void*) noexcept {
   auto& hooks = window_object_control_dependencies();
   hooks.select_surface(9);
   hooks.fill_rectangle(hooks.frame_x_486870, hooks.frame_y_486874,
@@ -243,10 +243,10 @@ void __fastcall draw_window_object_frame_460c6c(void*, void*) noexcept {
   hooks.select_surface(0);
 }
 
-void __fastcall capture_window_object_at_point_460cb1(
+void __fastcall capture_window_object_at_point(
     void* object, void*, void* window,
     std::uint32_t packed_point) noexcept {
-  reset_window_object_distance_460d59(object, nullptr);
+  reset_window_object_distance(object, nullptr);
   const auto x = packed_point & 0xffffU;
   const auto y = (packed_point >> 16U) & 0xffffU;
   store_value<std::uint32_t>(object, 0x10, x);
@@ -259,7 +259,7 @@ void __fastcall capture_window_object_at_point_460cb1(
   const auto signed_y = static_cast<std::int32_t>(y);
   if (signed_x < signed_at(0x28) || signed_x > signed_at(0x30) ||
       signed_y < signed_at(0x2c) || signed_y > signed_at(0x34)) {
-    reset_window_object_distance_460d59(object, nullptr);
+    reset_window_object_distance(object, nullptr);
     return;
   }
 
@@ -269,7 +269,7 @@ void __fastcall capture_window_object_at_point_460cb1(
   store_value<std::uint32_t>(object, 0x00, 1U);
 }
 
-void __fastcall drag_window_object_460ec2(
+void __fastcall drag_window_object(
     void* object, void*, void* window,
     std::uint32_t packed_point) noexcept {
   if (load_value<std::uint32_t>(object, 0x00) == 0U) return;

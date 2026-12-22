@@ -311,7 +311,7 @@ void reset_trace() {
   trace.rebuilt_tables[0] = {0xffffffffU};
   trace.rebuilt_tables[1] = {0xffffffffU};
   set_table({0xffffffffU});
-  caocao::native::set_selected_action_list_index_4b7504(0U);
+  caocao::native::set_selected_action_list_index(0U);
 }
 
 void install_trace() {
@@ -368,11 +368,11 @@ int main() {
   using namespace caocao::native;
   constexpr std::uintptr_t panel = 0x00610000U;
   const auto previous_set_active_window = get_set_active_window_entry();
-  set_secondary_window_handle_4b7508(panel);
+  set_secondary_window_handle(panel);
   install_trace();
 
   reset_trace();
-  send_action_panel_command_47993a();
+  send_action_panel_command();
   expect(trace.command_count == 1U);
   expect(trace.command[0] == panel);
   expect(trace.command[1] == 0x01110001U);
@@ -399,7 +399,7 @@ int main() {
               sizeof(action_selection_mode));
   trace.selection_word = 0xabcdU;
   trace.selection_unit_index = 0x27U;
-  select_action_at_index_47ade4(
+  select_action_at_index(
       selection_object.data(), nullptr, -1);
   expect(trace.selection_events.empty());
   expect(trace.active_windows.empty());
@@ -409,7 +409,7 @@ int main() {
   std::memcpy(selection_object.data() + 0x54, &action_selection_mode,
               sizeof(action_selection_mode));
   trace.selection_word = 0x1234U;
-  select_action_at_index_47ade4(
+  select_action_at_index(
       selection_object.data(), nullptr, 0x10203040);
   expect(trace.selection_events == "q/s=564/a/");
   expect(trace.selection_query_index == 0x10203040U);
@@ -424,7 +424,7 @@ int main() {
               sizeof(action_selection_mode));
   trace.selection_word = 0xffffU;
   trace.selection_unit_index = 0x5aU;
-  select_action_at_index_47ade4(
+  select_action_at_index(
       selection_object.data(), nullptr, 7);
   const auto status_object = std::to_string(0x004b4250U);
   expect(trace.selection_events ==
@@ -441,7 +441,7 @@ int main() {
               sizeof(no_previous_layout));
   const std::array<std::uint32_t, 3> layout_values{
       0x11223344U, 0xaabbccddU, 0x01020304U};
-  assign_action_layout_array_463cfb(
+  assign_action_layout_array(
       layout_object.data(), nullptr, static_cast<std::uint8_t>(3U),
       layout_values.data());
   expect(layout_object[0x14] == 3U);
@@ -459,7 +459,7 @@ int main() {
               sizeof(previous_layout));
   const std::array<std::uint32_t, 2> replacement_values{
       0x76543210U, 0xfedcba98U};
-  assign_action_layout_array_463cfb(
+  assign_action_layout_array(
       layout_object.data(), nullptr, static_cast<std::uint8_t>(2U),
       replacement_values.data());
   expect(trace.freed_blocks == std::vector<std::uint32_t>{previous_layout});
@@ -473,7 +473,7 @@ int main() {
   std::memcpy(layout_object.data() + 0x10, &action_window,
               sizeof(action_window));
   constexpr std::uintptr_t action_record = 0x004a1f40U;
-  expect(insert_action_request_463d83(
+  expect(insert_action_request(
       layout_object.data(), nullptr, 0x123456abU,
       reinterpret_cast<const void*>(action_record)));
   expect(trace.command_count == 1U);
@@ -485,7 +485,7 @@ int main() {
 
   reset_trace();
   trace.message_result = -1;
-  expect(!insert_action_request_463d83(
+  expect(!insert_action_request(
       layout_object.data(), nullptr, 5U,
       reinterpret_cast<const void*>(action_record)));
 
@@ -498,7 +498,7 @@ int main() {
   trace.preferred_widths[1] = 20U;
   trace.preferred_widths[2] = 30U;
   trace.client_width = 60;
-  relayout_action_panel_4640cd(layout_object.data(), nullptr);
+  relayout_action_panel(layout_object.data(), nullptr);
   expect(trace.resized_indices.empty());
   expect(trace.show_commands.empty());
   expect(trace.client_rect_calls == 1U);
@@ -511,7 +511,7 @@ int main() {
   trace.preferred_widths[1] = 20U;
   trace.preferred_widths[2] = 30U;
   trace.client_width = 100;
-  relayout_action_panel_4640cd(layout_object.data(), nullptr);
+  relayout_action_panel(layout_object.data(), nullptr);
   expect(trace.show_commands == std::vector<std::int32_t>{0, 5});
   expect(trace.client_rect_calls == 2U);
   expect(trace.resized_indices == std::vector<std::uint32_t>{2U, 1U, 0U});
@@ -529,11 +529,11 @@ int main() {
   std::memcpy(update_object.data() + 0x1c, &negative_selection,
               sizeof(negative_selection));
   set_table({0U, 2U, 5U});
-  update_action_panel_layout_479d12(update_object.data(), nullptr);
+  update_action_panel_layout(update_object.data(), nullptr);
   expect(trace.update_rebuilds == std::vector<std::uint32_t>{0xffffffffU});
   expect(trace.inserted_indices == std::vector<std::uint32_t>{0U, 1U, 2U});
   const auto record_base = reinterpret_cast<std::uintptr_t>(
-      differential_action_record_4a1b68(0U));
+      differential_action_record(0U));
   expect(trace.inserted_records == std::vector<std::uintptr_t>{
       record_base, record_base + 2U * 0x48U, record_base + 5U * 0x48U});
   expect(trace.stored_values.empty());
@@ -549,7 +549,7 @@ int main() {
   std::memcpy(update_object.data() + 0x1c, &selected_value,
               sizeof(selected_value));
   set_table({4U, 7U});
-  update_action_panel_layout_479d12(update_object.data(), nullptr);
+  update_action_panel_layout(update_object.data(), nullptr);
   expect(trace.update_rebuilds == std::vector<std::uint32_t>{unit_selector});
   expect(trace.inserted_records == std::vector<std::uintptr_t>{
       record_base + 4U * 0x48U, record_base + 7U * 0x48U});
@@ -567,7 +567,7 @@ int main() {
   std::memcpy(update_object.data() + 0x1c, &negative_selection,
               sizeof(negative_selection));
   set_table({0U, 2U, 5U});
-  set_action_panel_selection_47ae51(
+  set_action_panel_selection(
       update_object.data(), nullptr,
       static_cast<std::int32_t>(changed_selector));
   std::uint32_t stored_selector = 0;
@@ -581,7 +581,7 @@ int main() {
   expect(trace.relayouts == 1U);
 
   reset_trace();
-  set_action_panel_selection_47ae51(
+  set_action_panel_selection(
       update_object.data(), nullptr,
       static_cast<std::int32_t>(changed_selector));
   expect(trace.forced_sounds == 0U);
@@ -592,7 +592,7 @@ int main() {
   reset_trace();
   alignas(4) std::array<std::uint8_t, 0x60> constructor_object{};
   constructor_object.fill(0xa5U);
-  expect(initialize_action_panel_object_479c45(
+  expect(initialize_action_panel_object(
              constructor_object.data(), nullptr) == constructor_object.data());
   expect(trace.construction_base_calls == 1U);
   expect(constructor_object[0x30U] == 0x6bU);
@@ -619,7 +619,7 @@ int main() {
   reset_trace();
   const auto dialog_instance = reinterpret_cast<void*>(0x00640000U);
   const auto dialog_parent = reinterpret_cast<void*>(0x00650000U);
-  open_action_panel_dialog_47af8a(dialog_instance, dialog_parent);
+  open_action_panel_dialog(dialog_instance, dialog_parent);
   expect(trace.dialog_order == std::string{"cod"});
   expect(trace.dialog_objects.size() == 3U);
   expect(trace.dialog_objects[0] == trace.dialog_objects[1]);
@@ -628,13 +628,13 @@ int main() {
   expect(trace.dialog_parent == dialog_parent);
 
   reset_trace();
-  set_action_panel_dialog_global_4b7510(nullptr);
+  set_action_panel_dialog_global(nullptr);
   const auto dialog_window = reinterpret_cast<void*>(0x00660000U);
   const auto dialog_panel = reinterpret_cast<void*>(0x00670000U);
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 0x110U, 0x12345678U,
              reinterpret_cast<std::intptr_t>(dialog_panel)) == 0);
-  expect(action_panel_dialog_global_4b7510() == dialog_panel);
+  expect(action_panel_dialog_global() == dialog_panel);
   expect(trace.dialog_dispatches.size() == 1U);
   expect(trace.dialog_dispatches[0] == std::array<std::uintptr_t, 5>{
       reinterpret_cast<std::uintptr_t>(dialog_panel),
@@ -643,40 +643,40 @@ int main() {
 
   reset_trace();
   trace.dialog_dispatch_result = 1;
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 0x111U, 0x409U, 0) == 1);
-  expect(action_panel_dialog_global_4b7510() == dialog_panel);
+  expect(action_panel_dialog_global() == dialog_panel);
   expect(trace.dialog_dispatches.size() == 1U);
   expect(trace.dialog_selections.empty());
 
   reset_trace();
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 0x111U, 0x12340002U, 0) == 0);
   expect(trace.dialog_ends == std::vector<std::array<std::intptr_t, 2>>{{
       reinterpret_cast<std::intptr_t>(dialog_window), 0}});
 
   reset_trace();
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 0x111U, 0x12340409U, 0) == 0);
   expect(trace.dialog_selections ==
          std::vector<std::array<std::intptr_t, 2>>{{
              reinterpret_cast<std::intptr_t>(dialog_panel), 1}});
 
   reset_trace();
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 0x111U, 0x12340413U, 0) == 0);
   expect(trace.dialog_selections ==
          std::vector<std::array<std::intptr_t, 2>>{{
              reinterpret_cast<std::intptr_t>(dialog_panel), 0}});
 
   reset_trace();
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 2U, 0, 0) == 0);
-  expect(action_panel_dialog_global_4b7510() == nullptr);
+  expect(action_panel_dialog_global() == nullptr);
   expect(trace.dialog_dispatches.size() == 1U);
 
   reset_trace();
-  expect(action_panel_dialog_proc_47ae9c(
+  expect(action_panel_dialog_proc(
              dialog_window, 2U, 0, 0) == 0);
   expect(trace.dialog_dispatches.empty());
 
@@ -696,41 +696,41 @@ int main() {
 
   reset_trace();
   trace.rebuilt_tables[0] = {10U, 20U, 30U};
-  select_action_identity_479795(20U);
+  select_action_identity(20U);
   expect(trace.rebuild_selectors == std::vector<std::uint32_t>{1U});
-  expect(selected_action_list_index_4b7504() == 1U);
+  expect(selected_action_list_index() == 1U);
   expect(trace.refreshed == std::vector<std::uint32_t>{20U});
 
   reset_trace();
   trace.rebuilt_tables[0] = {10U, 20U};
   trace.rebuilt_tables[1] = {30U, 40U};
-  select_action_identity_479795(30U);
+  select_action_identity(30U);
   expect(trace.rebuild_selectors == std::vector<std::uint32_t>({1U, 0U}));
-  expect(selected_action_list_index_4b7504() == 0U);
+  expect(selected_action_list_index() == 0U);
 
   reset_trace();
   trace.mode = 0U;
   set_table({40U, 50U});
-  select_action_identity_479795(50U);
+  select_action_identity(50U);
   expect(trace.rebuild_selectors.empty());
-  expect(selected_action_list_index_4b7504() == 1U);
+  expect(selected_action_list_index() == 1U);
 
   reset_trace();
   trace.visible = 0;
   set_table({60U, 70U});
-  toggle_action_selection_479a01(70U);
+  toggle_action_selection(70U);
   expect(trace.command_count == 0U);
   expect(trace.rebuild_selectors.empty());
 
   reset_trace();
   trace.configuration = 3U;
   trace.unit_index = 5U;
-  set_selected_action_list_index_4b7504(1U);
+  set_selected_action_list_index(1U);
   set_table({3U, 7U});
   trace.rebuilt_tables[0] = {0xffffffffU};
-  toggle_action_selection_479a01(7U);
+  toggle_action_selection(7U);
   expect(trace.rebuild_selectors == std::vector<std::uint32_t>{1U});
-  expect(selected_action_list_index_4b7504() == 0xffffU);
+  expect(selected_action_list_index() == 0xffffU);
   expect(trace.command_count == 1U);
   expect(trace.refreshed.empty());
 
@@ -738,60 +738,60 @@ int main() {
   trace.configuration = 3U;
   trace.unit_index = 6U;
   trace.below_limit = 0U;
-  set_selected_action_list_index_4b7504(1U);
+  set_selected_action_list_index(1U);
   set_table({3U, 7U, 9U});
   trace.rebuilt_tables[1] = {1U, 4U};
-  toggle_action_selection_479a01(7U);
+  toggle_action_selection(7U);
   expect(trace.rebuild_selectors == std::vector<std::uint32_t>({0U, 1U, 0U}));
-  expect(selected_action_list_index_4b7504() == 0U);
+  expect(selected_action_list_index() == 0U);
   expect(trace.refreshed == std::vector<std::uint32_t>{1U});
 
   reset_trace();
   trace.configuration = 3U;
   trace.unit_index = 7U;
-  set_selected_action_list_index_4b7504(2U);
+  set_selected_action_list_index(2U);
   set_table({2U, 7U, 11U});
   trace.rebuilt_tables[0] = {4U, 8U};
-  toggle_action_selection_479a01(7U);
+  toggle_action_selection(7U);
   expect(trace.rebuild_selectors == std::vector<std::uint32_t>{1U});
-  expect(selected_action_list_index_4b7504() == 1U);
+  expect(selected_action_list_index() == 1U);
   expect(trace.refreshed.empty());
 
   reset_trace();
   trace.configuration = 2U;
   trace.unit_index = 8U;
-  set_selected_action_list_index_4b7504(1U);
+  set_selected_action_list_index(1U);
   set_table({5U, 12U});
   trace.rebuilt_tables[0] = {12U};
-  toggle_action_selection_479a01(12U);
+  toggle_action_selection(12U);
   expect(trace.refreshed == std::vector<std::uint32_t>{12U});
 
   reset_trace();
-  replace_action_list_with_identity_479954(99U);
+  replace_action_list_with_identity(99U);
   auto lookup = game_lookup_table_snapshot();
-  expect(lookup.dword_table_4b6cf0[0] == 99U);
-  expect(lookup.dword_table_4b6cf0[1] == 0xffffU);
-  expect(lookup.dword_table_4b6cf0[2] == 0xffffU);
-  expect(lookup.dword_table_4b6cf0[3] == 0xffffU);
-  expect(lookup.dword_table_4b6cf0[0x1ff] == 0xffffU);
-  expect(selected_action_list_index_4b7504() == 0U);
+  expect(lookup.dword_table[0] == 99U);
+  expect(lookup.dword_table[1] == 0xffffU);
+  expect(lookup.dword_table[2] == 0xffffU);
+  expect(lookup.dword_table[3] == 0xffffU);
+  expect(lookup.dword_table[0x1ff] == 0xffffU);
+  expect(selected_action_list_index() == 0U);
   expect(trace.refreshed == std::vector<std::uint32_t>{99U});
 
   reset_trace();
   set_table({4U, 6U, 8U});
-  ensure_action_index_selected_4799b0(6U);
-  expect(selected_action_list_index_4b7504() == 1U);
+  ensure_action_index_selected(6U);
+  expect(selected_action_list_index() == 1U);
   expect(trace.refreshed == std::vector<std::uint32_t>{6U});
 
   reset_trace();
   trace.mode = 0U;
   set_table({7U});
-  seed_differential_unit_records_4b2c50(0U);
-  auto* const unit = differential_unit_record_4b2c50(0U);
+  seed_differential_unit_records(0U);
+  auto* const unit = differential_unit_record(0U);
   unit[0] = 7U;
   unit[0x0c] = 2U;
   reset_action_command_dependencies();
-  apply_action_command_45aa5c(nullptr, nullptr, 7U, 0xffU, 0U, 0);
+  apply_action_command(nullptr, nullptr, 7U, 0xffU, 0U, 0);
   expect(trace.refreshed == std::vector<std::uint32_t>{7U});
   expect(trace.redraws == 1U);
   expect(trace.show_commands == std::vector<std::int32_t>{9});

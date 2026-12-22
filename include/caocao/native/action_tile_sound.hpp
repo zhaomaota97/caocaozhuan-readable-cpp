@@ -30,7 +30,7 @@ void reset_action_pointer_sound_dependencies() noexcept;
 // byte mask; the coordinate pair 0xFFFF/0xFFFF maps directly to action code
 // 0x1E, otherwise 0x00435991 supplies the code. Action codes 2, 7, 9, 10 and
 // 13 have dedicated sounds, and the remaining sounds depend on the selector.
-void __cdecl play_action_tile_sound_43f38b(
+void __cdecl play_action_tile_sound(
     std::uint32_t selector, std::uint32_t packed_coordinates) noexcept;
 
 // Native function 0x0043F4D3. Build the cursor tile pair 0xFFFF/0xFFFF and

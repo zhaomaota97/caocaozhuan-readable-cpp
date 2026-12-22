@@ -102,55 +102,55 @@ void reset_window_class_registration_dependencies() noexcept {
   }
 
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_soldier_face_class_45fbbe, kDefaultClassStyle,
+    register_soldier_face_class, kDefaultClassStyle,
     window_proc_46032b, false, true, "SoldierFace")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_soldier_char_class_45fc27, kDefaultClassStyle,
+    register_soldier_char_class, kDefaultClassStyle,
     window_proc_460376, false, true, "SoldierChar")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_small_map_class_45fc90, kDefaultClassStyle,
+    register_small_map_class, kDefaultClassStyle,
     window_proc_4603c1, true, true, "SmallMap")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_weather_class_45fd04, kDefaultClassStyle,
+    register_weather_class, kDefaultClassStyle,
     window_proc_460511, false, true, "Weather")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_effect_class_45fd6d, kDefaultClassStyle,
+    register_effect_class, kDefaultClassStyle,
     window_proc_46055c, false, true, "Effect")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_influence_class_45fdd6, kDefaultClassStyle,
+    register_influence_class, kDefaultClassStyle,
     window_proc_4605a7, false, true, "Influence")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_unit_select_class_45fe3f, kSelectableClassStyle,
+    register_unit_select_class, kSelectableClassStyle,
     window_proc_45f201, false, true, "ButaiSlct")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_enemy_unit_select_class_45fea8, kSelectableClassStyle,
+    register_enemy_unit_select_class, kSelectableClassStyle,
     window_proc_45f427, false, true, "GoButaiSlct")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_name_input_class_45ff11, kSelectableClassStyle,
+    register_name_input_class, kSelectableClassStyle,
     window_proc_4605f2, false, false, "NamePut")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_practice_class_45ff71, kSelectableClassStyle,
+    register_practice_class, kSelectableClassStyle,
     window_proc_46063d, false, false, "Practice")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_magic_effect_class_45ffd1, kDefaultClassStyle,
+    register_magic_effect_class, kDefaultClassStyle,
     window_proc_460688, false, true, "MgcEffect")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_magic_influence_class_46003a, kDefaultClassStyle,
+    register_magic_influence_class, kDefaultClassStyle,
     window_proc_4606d3, false, true, "MgcInfluence")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_practice_message_class_4600a3, kSelectableClassStyle,
+    register_practice_message_class, kSelectableClassStyle,
     window_proc_46071e, false, false, "PracMesBox")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_skill_effect_class_460103, kSelectableClassStyle,
+    register_skill_effect_class, kSelectableClassStyle,
     window_proc_460769, false, false, "TokugiEff")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_skill_influence_class_460163, kSelectableClassStyle,
+    register_skill_influence_class, kSelectableClassStyle,
     window_proc_4607b4, false, false, "TokugiInf")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_hex_map_name_class_4601c3, kDefaultClassStyle,
+    register_hex_map_name_class, kDefaultClassStyle,
     window_proc_460295, false, true, "HexMapName")
 CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION(
-    register_hex_turn_name_class_46022c, kDefaultClassStyle,
+    register_hex_turn_name_class, kDefaultClassStyle,
     window_proc_4602e0, false, true, "HexTurnName")
 
 #undef CAOCAO_DEFINE_WINDOW_CLASS_REGISTRATION

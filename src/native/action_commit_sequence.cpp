@@ -33,7 +33,7 @@ std::uint32_t __fastcall default_field_20(
 
 std::uint32_t __fastcall default_state_zero(
     const void* object, void*) noexcept {
-  return byte_is_zero_43ff54(object);
+  return byte_is_zero(object);
 }
 
 std::uint32_t __fastcall default_action_index(
@@ -55,13 +55,13 @@ std::uint32_t __fastcall default_refresh_map(
 
 std::uint32_t __fastcall default_refresh_action_map(
     void* object, void*) noexcept {
-  refresh_action_map_43fcc9(object, nullptr);
+  refresh_action_map(object, nullptr);
   return 0U;
 }
 
 std::uint8_t __cdecl default_action_record_is_clear(
     std::uint32_t action_index) noexcept {
-  return action_record_configuration_is_clear_41a190(action_index) ? 1U : 0U;
+  return action_record_configuration_is_clear(action_index) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall default_record_byte_29(
@@ -72,7 +72,7 @@ std::uint8_t __fastcall default_record_byte_29(
 std::uint32_t __cdecl default_saturating_sum(
     std::uint32_t first, std::uint32_t second,
     std::uint32_t limit) noexcept {
-  return saturating_byte_sum_47fab5(first, second, limit);
+  return saturating_byte_sum(first, second, limit);
 }
 
 void __fastcall default_store_record_byte_29(
@@ -86,11 +86,11 @@ void __fastcall default_store_record_byte_0c(
 }
 
 void __fastcall default_initialize_map(void* object, void*) noexcept {
-  initialize_map_render_44a88a(object, nullptr);
+  initialize_map_render(object, nullptr);
 }
 
 void __cdecl default_toggle_action(std::uint32_t action_index) noexcept {
-  toggle_action_selection_479a01(action_index);
+  toggle_action_selection(action_index);
 }
 
 void __fastcall default_refresh_action_image(
@@ -115,18 +115,18 @@ void __fastcall default_store_unit_class(
 
 void __fastcall default_store_unit_status(
     void* unit, void*, std::uint32_t value) noexcept {
-  store_byte_if_at_most_seven_442669(unit, value);
+  store_byte_if_at_most_seven(unit, value);
 }
 
 constexpr ActionCommitDependencies kDefaultDependencies = {
     &default_field_20,
     &default_state_zero,
-    &restore_disabled_action_44197b,
+    &restore_disabled_action,
     &default_action_index,
-    &set_map_origin_45503f,
-    &align_camera_to_unit_454f10,
+    &set_map_origin,
+    &align_camera_to_unit,
     &default_play_sound,
-    &animate_action_form_4419b6,
+    &animate_action_form,
     &default_refresh_map,
     &default_refresh_action_map,
     &default_action_record_is_clear,
@@ -155,7 +155,7 @@ void reset_action_commit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall reset_action_state_441744(
+void __fastcall reset_action_state(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   auto& hooks = action_commit_dependencies();
@@ -167,29 +167,29 @@ void __fastcall reset_action_state_441744(
   auto* const map = reinterpret_cast<void*>(kMapReceiver);
 
   if (first != 0U) {
-    hooks.align_map_454f10(map, nullptr, selected_class, 0U);
-    hooks.set_action_form_4419b6(receiver, nullptr, 1U);
+    hooks.align_map(map, nullptr, selected_class, 0U);
+    hooks.set_action_form(receiver, nullptr, 1U);
     hooks.refresh_map_442ae4(receiver, nullptr);
-    hooks.refresh_action_map_43fcc9(receiver, nullptr);
+    hooks.refresh_action_map(receiver, nullptr);
   } else {
     if (hooks.field_20_472f30(receiver, nullptr) != 0U &&
         hooks.state_zero_43ff54(receiver, nullptr) != 0U) {
-      hooks.restore_disabled_action_44197b(action_index);
+      hooks.restore_disabled_action(action_index);
     }
 
     if (second == 0U &&
         hooks.action_index_45f670(receiver, nullptr) != 0U) {
-      hooks.align_map_454f10(map, nullptr, selected_class, 0U);
+      hooks.align_map(map, nullptr, selected_class, 0U);
       hooks.play_sound_47467a(
           reinterpret_cast<void*>(kSoundState), nullptr, 0x10, 1);
-      hooks.set_action_form_4419b6(receiver, nullptr, 0U);
+      hooks.set_action_form(receiver, nullptr, 0U);
     } else {
-      hooks.configure_map_45503f(map, nullptr, bytes[6], bytes[7]);
-      hooks.set_action_form_4419b6(receiver, nullptr, 2U);
+      hooks.configure_map(map, nullptr, bytes[6], bytes[7]);
+      hooks.set_action_form(receiver, nullptr, 2U);
     }
 
     hooks.refresh_map_442ae4(receiver, nullptr);
-    hooks.refresh_action_map_43fcc9(receiver, nullptr);
+    hooks.refresh_action_map(receiver, nullptr);
     if (hooks.action_record_is_clear_41a190(action_index) != 0U) {
       auto* const action_record = reinterpret_cast<void*>(
           kActionRecords +
@@ -198,12 +198,12 @@ void __fastcall reset_action_state_441744(
           action_record, nullptr);
       const auto updated = hooks.saturating_sum_47fab5(
           current, 1U, 0xFFU);
-      hooks.store_record_byte_29_443100(
+      hooks.store_record_byte_29(
           action_record, nullptr, updated);
     }
   }
 
-  hooks.store_record_byte_0c_443120(receiver, nullptr, 3U);
+  hooks.store_record_byte_0c(receiver, nullptr, 3U);
   bytes[0x1EU] = 0U;
   hooks.initialize_map_44a888(
       reinterpret_cast<void*>(kRecordState), nullptr);
@@ -222,7 +222,7 @@ void __fastcall reset_action_state_441744(
         (hooks.unit_status_425ad0(unit, nullptr) == 4U);
     if (!matches) continue;
 
-    hooks.store_unit_class_443140(unit, nullptr, 0xFFU);
+    hooks.store_unit_class(unit, nullptr, 0xFFU);
     hooks.store_unit_status_442669(unit, nullptr, 1U);
   }
 }

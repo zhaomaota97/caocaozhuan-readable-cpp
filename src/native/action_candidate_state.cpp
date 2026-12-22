@@ -13,7 +13,7 @@ namespace caocao::native {
 namespace {
 
 void __cdecl default_reset_status_objects() noexcept {
-  reset_game_status_426c32();
+  reset_game_status();
 }
 
 std::uint8_t* default_resolve_record(
@@ -59,7 +59,7 @@ std::uint32_t __cdecl initialize_action_candidate_state(
     store_u32(record + 8U, 0U);
   }
 
-  const auto& candidates = sequence_candidate_indices_48b350();
+  const auto& candidates = sequence_candidate_indices();
   for (std::uint32_t index = 0; candidates[index] != 0xFFFFU; ++index) {
     store_u32(hooks.resolve_record(state, index), candidates[index]);
   }

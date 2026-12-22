@@ -25,22 +25,22 @@ std::int32_t __stdcall default_lock_window_update(void* window) noexcept {
   return window_transition_dependencies().lock_window_update(window);
 }
 
-void __fastcall default_render_window_image_463183(
+void __fastcall default_render_window_image(
     void* object, void*, std::int32_t mode) noexcept {
-  render_window_image_463183(object, mode);
+  render_window_image(object, mode);
 }
 
-void __fastcall default_activate_window_content_462b2c(
+void __fastcall default_activate_window_content(
     void* object, void*, std::int32_t selector) noexcept {
-  activate_window_content_462b2c(object, nullptr, selector);
+  activate_window_content(object, nullptr, selector);
 }
 
-void* __fastcall default_construct_title_window_476063(
+void* __fastcall default_construct_title_window(
     void* object, void*, void* parent) noexcept {
   return construct_title_window_476063(object, nullptr, parent);
 }
 
-void* __fastcall default_construct_session_window_475d21(
+void* __fastcall default_construct_session_window(
     void* object, void*, void* parent) noexcept {
   return construct_session_window_475d21(object, nullptr, parent);
 }
@@ -60,30 +60,30 @@ std::intptr_t __stdcall default_send_message(
   return get_send_message_entry()(window, message, w_param, l_param);
 }
 
-void __fastcall default_destroy_action_window_46364f(void* object, void*) noexcept {
+void __fastcall default_destroy_action_window(void* object, void*) noexcept {
   destroy_action_window_46364f(object, nullptr);
 }
 
 WindowRuntimeDependencies dependencies{
     &default_is_window,
     &default_lock_window_update,
-    &default_render_window_image_463183,
-    &default_activate_window_content_462b2c,
-    &default_construct_title_window_476063,
-    &default_construct_session_window_475d21,
+    &default_render_window_image,
+    &default_activate_window_content,
+    &default_construct_title_window,
+    &default_construct_session_window,
     &default_show_window,
     &default_destroy_window,
     &default_send_message,
-    &default_destroy_action_window_46364f,
+    &default_destroy_action_window,
     &enable_game_menu_4759bc,
 };
 
 void* title_object() noexcept {
-  return fixed_medium_surface_storage_4b6bc0();
+  return fixed_medium_surface_storage();
 }
 
 void* session_object() noexcept {
-  return transition_window_object_4b6a98();
+  return transition_window_object();
 }
 
 void* child_at(void* object, std::size_t offset) noexcept {
@@ -96,11 +96,11 @@ void* object_window(void* object) noexcept {
 }
 
 void* active_window() noexcept {
-  return reinterpret_cast<void*>(active_window_handle_4b6a8c());
+  return reinterpret_cast<void*>(active_window_handle());
 }
 
 void publish_constructed_window(void* window) noexcept {
-  set_active_window_handle_4b6a8c(
+  set_active_window_handle(
       reinterpret_cast<std::uintptr_t>(window));
 }
 
@@ -114,37 +114,37 @@ void reset_window_runtime_dependencies() noexcept {
   dependencies = {
       &default_is_window,
       &default_lock_window_update,
-      &default_render_window_image_463183,
-      &default_activate_window_content_462b2c,
-      &default_construct_title_window_476063,
-      &default_construct_session_window_475d21,
+      &default_render_window_image,
+      &default_activate_window_content,
+      &default_construct_title_window,
+      &default_construct_session_window,
       &default_show_window,
       &default_destroy_window,
       &default_send_message,
-      &default_destroy_action_window_46364f,
+      &default_destroy_action_window,
       &enable_game_menu_4759bc,
   };
 }
 
-void __fastcall render_action_window_476029(
+void __fastcall render_action_window(
     void* object, void*, std::int32_t selector, std::int32_t mode) noexcept {
   auto& hooks = window_runtime_dependencies();
-  hooks.render_window_image_463183(
+  hooks.render_window_image(
       child_at(object, selector == 0 ? 0xB4U : 0xE0U), nullptr, mode);
 }
 
-void __fastcall update_title_window_content_476176(
+void __fastcall update_title_window_content(
     void* object, void*, std::int32_t selector) noexcept {
   auto& hooks = window_runtime_dependencies();
   void* const window = object_window(object);
   if (hooks.is_window(window) == 0) return;
 
   (void)hooks.lock_window_update(window);
-  hooks.activate_window_content_462b2c(
+  hooks.activate_window_content(
       child_at(object, 0x18U), nullptr, selector);
-  hooks.activate_window_content_462b2c(
+  hooks.activate_window_content(
       child_at(object, 0x4CU), nullptr, selector);
-  hooks.activate_window_content_462b2c(
+  hooks.activate_window_content(
       child_at(object, 0x80U), nullptr, selector);
   (void)hooks.lock_window_update(nullptr);
 }
@@ -165,23 +165,23 @@ bool __cdecl construct_session_window_476203(void* parent) noexcept {
   return window != nullptr;
 }
 
-void __cdecl reset_title_window_47645e() noexcept {
+void __cdecl reset_title_window() noexcept {
   auto& hooks = window_runtime_dependencies();
   (void)hooks.show_window(active_window(), 0);
   (void)hooks.destroy_window(active_window());
   (void)construct_title_window_4761d9(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      reinterpret_cast<void*>(game_window_handle()));
   (void)hooks.send_message(active_window(), 5U, 0U, 0);
   (void)hooks.show_window(active_window(), 5);
   hooks.enable_game_menu_4759bc(0U);
 }
 
-void __cdecl reset_session_window_4764b8() noexcept {
+void __cdecl reset_session_window() noexcept {
   auto& hooks = window_runtime_dependencies();
   (void)hooks.show_window(active_window(), 0);
   hooks.destroy_action_window_46364f(title_object(), nullptr);
   (void)construct_session_window_476203(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      reinterpret_cast<void*>(game_window_handle()));
   (void)hooks.send_message(active_window(), 5U, 0U, 0);
   (void)hooks.show_window(active_window(), 5);
   hooks.enable_game_menu_4759bc(0U);

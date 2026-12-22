@@ -151,8 +151,8 @@ std::string run_vector(const Vector& vector) {
   events.clear();
   active_seed = vector.seed;
   active_handle = 0x13572400U | vector.seed;
-  set_selected_status_record_word_49cee4(vector.selected);
-  set_map_resource_selection_48baec(0x12345678U);
+  set_selected_status_record_word(vector.selected);
+  set_map_resource_selection(0x12345678U);
   for (std::uint32_t offset = 0U; offset < map_buffer.size(); ++offset) {
     map_buffer[offset] = static_cast<std::uint8_t>(
         vector.seed + offset * 13U);
@@ -167,12 +167,12 @@ std::string run_vector(const Vector& vector) {
     status_record_dependencies().destroy_resource_4032d0 = &destroy_callback;
     status_record_dependencies().container_extent_47fa40 =
         &container_callback;
-    status_record_dependencies().copy_map_block_41ee53 = &copy_callback;
-    initialize_status_record_slot_426c6a(vector.type, vector.slot);
+    status_record_dependencies().copy_map_block = &copy_callback;
+    initialize_status_record_slot(vector.type, vector.slot);
   } else if (vector.function == 0x00426ABDU) {
     status_record_dependencies().record_address_426aa8 =
         &record_address_callback;
-    result = finish_status_record_selection_426abd();
+    result = finish_status_record_selection();
   } else if (vector.function == 0x00426AF3U) {
     if (vector.type < 0x80U) {
       set_differential_game_status_word(
@@ -180,7 +180,7 @@ std::string run_vector(const Vector& vector) {
               0x28U,
           vector.slot);
     }
-    result = selected_status_record_is_active_426af3();
+    result = selected_status_record_is_active();
   } else {
     return "unsupported";
   }
@@ -192,7 +192,7 @@ std::string run_vector(const Vector& vector) {
   }
   std::ostringstream output;
   output << "case=" << vector.name << " result=" << hex32(result)
-         << " global=" << hex32(map_resource_selection_48baec())
+         << " global=" << hex32(map_resource_selection())
          << " map=" << hex32(hash_bytes(map_buffer.data(), map_buffer.size()))
          << " trace=" << trace.str();
   return output.str();

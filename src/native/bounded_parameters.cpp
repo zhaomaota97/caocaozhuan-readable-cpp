@@ -5,7 +5,7 @@
 
 namespace caocao::native {
 
-void __fastcall store_bounded_parameter_406f54(
+void __fastcall store_bounded_parameter(
     void* object, void*, std::uint32_t selector,
     std::uint32_t value) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);

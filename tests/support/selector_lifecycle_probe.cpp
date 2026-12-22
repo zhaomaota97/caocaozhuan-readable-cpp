@@ -64,17 +64,17 @@ std::string run_vector(const Vector& vector) {
   fixed_exit_registration_entry() = &capture_registration;
 
   if (vector.function == 0x0042678FU) {
-    initialize_selector_entries_42678f();
+    initialize_selector_entries();
   } else if (vector.function == 0x004267BEU) {
-    destroy_selector_entries_4267be();
+    destroy_selector_entries();
   } else if (vector.function == 0x00426780U) {
-    initialize_selector_entries_and_register_exit_426780();
+    initialize_selector_entries_and_register_exit();
   } else if (vector.function == 0x004267E5U) {
-    initialize_default_selector_4267e5();
+    initialize_default_selector();
   } else if (vector.function == 0x00426806U) {
-    destroy_default_selector_426806();
+    destroy_default_selector();
   } else if (vector.function == 0x004267D6U) {
-    initialize_default_selector_and_register_exit_4267d6();
+    initialize_default_selector_and_register_exit();
   }
 
   reset_fixed_exit_registration_entry();

@@ -40,6 +40,6 @@ void reset_campaign_transition_fourth_page_dependencies() noexcept;
 // the marker down and right, inspect the hovered unit, restore the fixed action
 // target, move the marker back, reset the action object and finish all text,
 // selection and event operations in native order.
-void __cdecl render_campaign_transition_fourth_page_43419f() noexcept;
+void __cdecl render_campaign_transition_fourth_page() noexcept;
 
 }  // namespace caocao::native

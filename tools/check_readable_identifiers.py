@@ -40,6 +40,11 @@ def load_baseline() -> set[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-baseline", action="store_true")
+    parser.add_argument(
+        "--require-zero",
+        action="store_true",
+        help="fail while any address-suffixed C++ identifier remains",
+    )
     args = parser.parse_args()
 
     current = current_identifiers()
@@ -66,7 +71,10 @@ def main() -> int:
         print("After verifying the rename, regenerate the shrinking baseline.")
     if introduced or removed:
         return 1
-    print(f"PASS: {len(current)} legacy identifiers remain; no new debt added")
+    print(f"PASS: no new identifier debt; {len(current)} legacy names remain")
+    if args.require_zero and current:
+        print("FAIL: readability migration is incomplete")
+        return 1
     return 0
 
 

@@ -19,7 +19,7 @@ struct ActionSelectionWeightDependencies {
   ActionSelectionRecordByteEntry record_byte_4065d0;
   ActionSelectionIdentityEntry unit_identity_45f670;
   ActionSelectionClassEntry class_byte_425ab0;
-  ActionSelectionPredicateEntry unit_predicate_43ff54;
+  ActionSelectionPredicateEntry unit_predicate;
   ActionSelectionScoreEntry score_4072bd;
 };
 

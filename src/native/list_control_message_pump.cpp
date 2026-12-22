@@ -103,7 +103,7 @@ void reset_list_control_message_pump_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall pump_list_control_messages_46d4d7(
+std::uint32_t __fastcall pump_list_control_messages(
     void* object) noexcept {
   auto& hooks = dependencies;
   const auto window = load_u32(object, 0x04U);

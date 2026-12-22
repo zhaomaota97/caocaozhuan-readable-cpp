@@ -126,9 +126,9 @@ inline std::string run(const Vector& vector) {
   hooks.interaction_code_42c56b = &interaction_code;
   hooks.timing_ready_42f7f0 = &timing_ready;
   hooks.refresh_cursor_453ea8 = &refresh_cursor;
-  hooks.increment_record_05_406730 = &increment_record;
+  hooks.increment_record_05 = &increment_record;
   hooks.refresh_map_453b13 = &refresh_map;
-  scroll_map_cursor_455cb2(object.data(), nullptr);
+  scroll_map_cursor(object.data(), nullptr);
 
   reset_map_cursor_scroll_dependencies();
   current.active = nullptr;

@@ -28,7 +28,7 @@ constexpr const char* kEffectResource = "MEFF.E5";
 constexpr std::uint32_t kEffectOutputLimit = 0x44C00U;
 
 std::uint8_t* effect_probe_record(std::uint32_t unit_index) noexcept {
-  auto* record = differential_unit_record_4b2c50(unit_index & 0xffU);
+  auto* record = differential_unit_record(unit_index & 0xffU);
   if (record != nullptr) return record;
   static std::array<std::uint8_t, 0x24> fallback{};
   return fallback.data();
@@ -93,7 +93,7 @@ void __cdecl default_configure_camera(
 std::uintptr_t __fastcall default_lookup(
     void*, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       reinterpret_cast<void*>(kEffectBitmapContainer), offset, first_index,
       count));
 }
@@ -106,21 +106,21 @@ void __fastcall default_resource_destroy_scene(
 void* __fastcall default_resource_initialize(
     SceneResourceRecord* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 std::uint32_t __fastcall default_resource_open(
     SceneResourceRecord* resource, void* unused_edx,
     const char* path) noexcept {
   (void)unused_edx;
-  return read_lzss_resource_41fb35(resource, path) ? 1U : 0U;
+  return read_lzss_resource(resource, path) ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_resource_decode(
     SceneResourceRecord* resource, void* unused_edx, std::uint32_t index,
     std::uint32_t output) noexcept {
   (void)unused_edx;
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, static_cast<std::int32_t>(index),
       reinterpret_cast<std::uint8_t*>(
           static_cast<std::uintptr_t>(output)));
@@ -129,20 +129,20 @@ std::uint32_t __fastcall default_resource_decode(
 std::uint32_t __fastcall default_resource_close(
     SceneResourceRecord* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       reinterpret_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_resource_layout(
     void* scene, void* unused_edx, const void* output) noexcept {
   (void)unused_edx;
-  return initialize_allocation_layout_401000(scene, output);
+  return initialize_allocation_layout(scene, output);
 }
 
 void __fastcall default_resource_destroy(
     SceneResourceRecord* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  (void)destroy_action_record_4032d0(
+  (void)destroy_action_record(
       reinterpret_cast<std::uint32_t*>(resource));
 }
 
@@ -159,7 +159,7 @@ constexpr SceneResourceLoadDependencies kResourceDependencies = {
 std::uint32_t __cdecl default_load_resource(
     void* scene, const char* path, std::uint32_t index,
     std::uint32_t output, std::uint32_t limit) noexcept {
-  return load_scene_resource_4014f8(
+  return load_scene_resource(
       scene, path, index, output, limit, kResourceDependencies);
 }
 
@@ -191,13 +191,13 @@ std::uint8_t __fastcall default_add_records(
     void* scene, void* unused_edx, std::uint8_t count,
     const std::int32_t* positions) noexcept {
   (void)unused_edx;
-  return add_scene_records_4019a4(scene, count, positions);
+  return add_scene_records(scene, count, positions);
 }
 
 constexpr SceneGroupRecordAdditionDependencies kGroupDependencies = {
     &default_scene_record_for_id,
     &default_scene_record_offset,
-    &tile_origin_pixels_44fa7e,
+    &tile_origin_pixels,
     &default_screen_width,
     &default_screen_height,
     &default_add_records,
@@ -205,7 +205,7 @@ constexpr SceneGroupRecordAdditionDependencies kGroupDependencies = {
 
 std::uint8_t __cdecl default_add_record(
     void* scene, std::uint32_t unit_index) noexcept {
-  return add_single_scene_group_record_401e3c(
+  return add_single_scene_group_record(
       scene, unit_index, kGroupDependencies);
 }
 
@@ -229,14 +229,14 @@ std::uint32_t __fastcall default_action_index(
 }
 
 void __cdecl default_toggle_action(std::uint32_t action) noexcept {
-  toggle_action_selection_479a01(action);
+  toggle_action_selection(action);
 }
 
 constexpr UnitEffectDependencies kDefaultDependencies = {
     &default_record_for_unit,
     &default_record_coordinates,
     &default_configure_camera,
-    &tile_origin_pixels_44fa7e,
+    &tile_origin_pixels,
     &default_attack,
     &default_defense,
     &default_spirit,
@@ -313,7 +313,7 @@ void reset_unit_effect_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl dispatch_unit_effect_43e69f(
+void __cdecl dispatch_unit_effect(
     std::uint32_t unit_index, std::uint32_t comparison_mode,
     std::uint32_t comparison_value) noexcept {
   auto& hooks = dependencies;

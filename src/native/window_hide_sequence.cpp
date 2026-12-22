@@ -17,7 +17,7 @@ FixedWindowHideDependencies make_default_dependencies() noexcept {
       &default_window_handle,
       get_send_message_entry(),
       get_show_window_entry(),
-      &select_surface_draw_base_47cae3,
+      &select_surface_draw_base,
   };
 }
 
@@ -33,7 +33,7 @@ void reset_fixed_window_hide_dependencies() noexcept {
   dependencies = make_default_dependencies();
 }
 
-void __cdecl hide_fixed_window_sequence_4607ff() noexcept {
+void __cdecl hide_fixed_window_sequence() noexcept {
   auto& current = fixed_window_hide_dependencies();
   for (std::uint32_t index = 0; index < kWindowCount; ++index) {
     void* const window = current.window_handle(index);

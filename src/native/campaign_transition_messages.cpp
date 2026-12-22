@@ -25,7 +25,7 @@ constexpr std::uintptr_t kText48cbe0 = 0x0048CBE0U;
 
 std::uint32_t __fastcall default_restore(
     void*, void*, std::uintptr_t text, std::uint32_t mode) noexcept {
-  apply_restored_unit_action_45965d(
+  apply_restored_unit_action(
       reinterpret_cast<const std::uint8_t*>(text), mode);
   return 0U;
 }
@@ -55,7 +55,7 @@ const CampaignTransitionMessageDependencies kDefaultDependencies = {
     &default_restore,
     &default_query,
     &default_selection,
-    &campaign_transition_flag_4b2c10(),
+    &campaign_transition_flag(),
 };
 
 CampaignTransitionMessageDependencies dependencies = kDefaultDependencies;
@@ -80,16 +80,16 @@ campaign_transition_message_dependencies() noexcept {
 }
 
 void reset_campaign_transition_message_dependencies() noexcept {
-  campaign_transition_flag_4b2c10() = 0U;
+  campaign_transition_flag() = 0U;
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl query_campaign_transition_4333d2() noexcept {
+std::uint32_t __cdecl query_campaign_transition() noexcept {
   restore(kText48c994, 0x9DU);
   return query_low_byte(kText48c9ac) == 0U ? 1U : 0U;
 }
 
-std::uint32_t __cdecl prepare_campaign_transition_433404() noexcept {
+std::uint32_t __cdecl prepare_campaign_transition() noexcept {
   auto& hooks = campaign_transition_message_dependencies();
   restore(kText48c9c4, 0x9DU);
   hooks.select_457428(

@@ -291,9 +291,9 @@ inline std::string run(const Vector& vector) {
   dependencies.saturating_subtract_47fa9e = saturating_subtract;
   dependencies.unit_class_45f670 = unit_class;
   dependencies.action_score_40721b = action_score;
-  dependencies.unit_class_code_43e515 = actor_class;
+  dependencies.unit_class_code = actor_class;
   dependencies.set_bits_442718 = set_bits;
-  dependencies.increment_record_frame_406730 = increment_frame;
+  dependencies.increment_record_frame = increment_frame;
   dependencies.set_deadline_403340 = deadline;
   dependencies.wait_42c4e0 = wait;
   dependencies.retain_frame_41e5db = retain;
@@ -301,17 +301,17 @@ inline std::string run(const Vector& vector) {
   dependencies.lookup_container_47fa40 = lookup;
   dependencies.capture_surface_4519e6 = capture;
   dependencies.draw_map_bitmap_451913 = draw_map_bitmap;
-  dependencies.draw_tile_4036f9 = tile;
-  dependencies.draw_map_unit_43eb1f = map_unit;
+  dependencies.draw_tile = tile;
+  dependencies.draw_map_unit = map_unit;
   dependencies.render_image_45137c = render;
   dependencies.play_sound_47467a = sound;
   dependencies.copy_47fcfd = copy;
   dependencies.tint_4303c0 = tint;
   dependencies.adjust_43053e = adjust;
   dependencies.select_unit_435829 = select;
-  dependencies.draw_label_44faf1 = label;
-  dependencies.update_preview_404186 = preview;
-  caocao::native::animate_action_unit_frames_4044e9(
+  dependencies.draw_label = label;
+  dependencies.update_preview = preview;
+  caocao::native::animate_action_unit_frames(
       current.receiver.data(), nullptr);
   caocao::native::reset_action_unit_frame_animation_dependencies();
   std::string result{'n', 'a', 'm', 'e', '='};

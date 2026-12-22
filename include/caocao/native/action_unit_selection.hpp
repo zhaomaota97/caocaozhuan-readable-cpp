@@ -20,11 +20,11 @@ using UnitSelectionRefreshEntry = void(__fastcall*)(
 struct UnitDirectionDependencies {
   UnitDirectionStateEntry state_43e320;
   UnitDirectionCoordinateEntry coordinates_403360;
-  UnitDirectionStoreEntry store_direction_406670;
+  UnitDirectionStoreEntry store_direction;
 };
 
 struct UnitSelectionDependencies {
-  UnitRelativeDirectionEntry relative_direction_4351da;
+  UnitRelativeDirectionEntry relative_direction;
   UnitSelectionRefreshEntry refresh_image_43fd34;
 };
 
@@ -37,7 +37,7 @@ void reset_unit_selection_dependencies() noexcept;
 // equal/sentinel unit pairs, otherwise compare both packed coordinates and
 // choose one of the eight native direction values while optionally writing the
 // paired direction bytes back to the two unit records.
-std::uint8_t __cdecl evaluate_unit_relative_direction_4351da(
+std::uint8_t __cdecl evaluate_unit_relative_direction(
     std::uint8_t first_unit, std::uint8_t second_unit,
     std::int32_t diagonal_offset, std::int32_t store_first,
     std::int32_t store_second) noexcept;
@@ -45,7 +45,7 @@ std::uint8_t __cdecl evaluate_unit_relative_direction_4351da(
 // Native function 0x00435829. Evaluate a unit against the selected mode with
 // the fixed relative-orientation arguments, then refresh that unit's image to
 // state one only when the result is exactly one and to state zero otherwise.
-void __cdecl select_unit_action_image_435829(
+void __cdecl select_unit_action_image(
     std::uint8_t unit, std::uint8_t mode) noexcept;
 
 }  // namespace caocao::native

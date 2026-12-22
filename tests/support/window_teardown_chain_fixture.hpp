@@ -175,11 +175,11 @@ inline std::string run(const Vector& vector) {
       &fixed_window_1, &fixed_window_2, &main_window, &tracker_map,
       &teardown_chain};
   if (vector.operation == 0x0046D207U) {
-    release_tracked_handle_46d207(current.receiver.data());
+    release_tracked_handle(current.receiver.data());
   } else if (vector.operation == 0x0046E9DBU) {
     destroy_window_chain_46e9db(current.receiver.data());
   } else {
-    detach_window_pair_470036(current.receiver.data());
+    detach_window_pair(current.receiver.data());
   }
   reset_window_teardown_dependencies();
   std::string result("name=");

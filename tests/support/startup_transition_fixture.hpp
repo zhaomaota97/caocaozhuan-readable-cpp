@@ -128,7 +128,7 @@ inline std::uint32_t __fastcall query_holder(
 inline void __fastcall decode_resource(
     void* receiver, void*, std::uint32_t index,
     std::uint32_t data) noexcept {
-  const auto cache = menu_reset_values_48bae0();
+  const auto cache = menu_reset_values();
   append("decode=" + hex32(pointer_value(receiver)) + ':' + hex32(index) +
          ':' + holder_label(data) + ":cache=" + hex32(cache[0]) + ':' +
          hex32(cache[1]) + ':' + hex32(cache[2]));
@@ -194,7 +194,7 @@ inline std::string run(const Vector& vector) {
   write_global_byte_4ac63c_40b900(static_cast<std::uint8_t>(vector.state0));
   write_global_byte_4ac63d(static_cast<std::uint8_t>(vector.state1));
   attract_transition_state_4abf9c() = vector.transition;
-  set_menu_reset_values_48bae0(
+  set_menu_reset_values(
       vector.cache0, vector.cache1, vector.cache2);
   install_dependencies();
 
@@ -202,12 +202,12 @@ inline std::string run(const Vector& vector) {
   if (vector.function == 0x0040BBD0U) {
     set_startup_mode_40bbd0(vector.argument0, vector.argument1);
   } else if (vector.function == 0x0040BC37U) {
-    refresh_startup_display_40bc37();
+    refresh_startup_display();
   } else if (vector.function == 0x0040BDD7U) {
-    result = reset_and_wait_startup_display_40bdd7();
+    result = reset_and_wait_startup_display();
   }
 
-  const auto cache = menu_reset_values_48bae0();
+  const auto cache = menu_reset_values();
   std::string output = "name=" + vector.name;
   output.append(" result=").append(hex32(result));
   output.append(" state=").append(hex32(read_global_byte_4ac63c()));

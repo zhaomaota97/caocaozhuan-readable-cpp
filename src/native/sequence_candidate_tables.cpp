@@ -15,7 +15,7 @@ std::uint32_t __fastcall default_read_command_word(
 }
 
 bool __fastcall default_collect_candidates(void*, void*) noexcept {
-  return collect_sequence_candidates_41856a(nullptr, nullptr);
+  return collect_sequence_candidates(nullptr, nullptr);
 }
 
 SequenceCandidateTableDependencies dependencies = {
@@ -73,17 +73,17 @@ std::uint32_t __cdecl load_sequence_candidate_preferences(
   auto limit = hooks.read_command_word(command_stream, nullptr, 0x04U);
   if (limit == 0x80000000U) return 5U;
 
-  auto& preferred = sequence_preferred_candidates_4b09f0();
+  auto& preferred = sequence_preferred_candidates();
   for (auto& value : preferred) {
     value = hooks.read_command_word(command_stream, nullptr, 0x38U);
   }
-  auto& excluded = sequence_excluded_candidates_4b0a04();
+  auto& excluded = sequence_excluded_candidates();
   for (auto& value : excluded) {
     value = hooks.read_command_word(command_stream, nullptr, 0x39U);
   }
 
   if (limit == 0U) limit = 1U;
-  sequence_candidate_limit_4b09ec() = static_cast<std::uint8_t>(limit);
+  sequence_candidate_limit() = static_cast<std::uint8_t>(limit);
   auto* const windows = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(0x00496F38U));
   if (static_cast<std::uint16_t>(gate) == 0U) {
@@ -102,11 +102,11 @@ std::uint32_t __cdecl load_sequence_candidate_tables(
     return 5U;
   }
 
-  auto& preferred = sequence_preferred_candidates_4b09f0();
+  auto& preferred = sequence_preferred_candidates();
   for (auto& value : preferred) {
     value = hooks.read_command_word(command_stream, nullptr, 0x38U);
   }
-  auto& excluded = sequence_excluded_candidates_4b0a04();
+  auto& excluded = sequence_excluded_candidates();
   for (auto& value : excluded) {
     value = hooks.read_command_word(command_stream, nullptr, 0x39U);
   }

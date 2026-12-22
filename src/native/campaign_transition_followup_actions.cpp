@@ -33,22 +33,22 @@ constexpr std::size_t kRequestCapacity = 200U;
 constexpr std::size_t kDialogStorageSize = 0x6c0U;
 
 void* __fastcall default_initialize_transition_object(void* object) noexcept {
-  return initialize_text_window_object_40e0b0(object);
+  return initialize_text_window_object(object);
 }
 
 void __fastcall default_destroy_transition_object(void* object) noexcept {
-  destroy_text_window_object_40e120(object);
+  destroy_text_window_object(object);
 }
 
 std::uint32_t __cdecl default_transition_title_action(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
-  return execute_title_menu_action_42f699(mode, arguments);
+  return execute_title_menu_action(mode, arguments);
 }
 
 void __fastcall default_transition_detail_dialog(
     void* dialog, void* unused_edx, std::uint32_t class_index,
     std::uint32_t selection_x, std::uint32_t selection_y) noexcept {
-  initialize_unit_detail_dialog_46f034(
+  initialize_unit_detail_dialog(
       dialog, unused_edx, class_index, selection_x, selection_y);
 }
 
@@ -64,7 +64,7 @@ CampaignTransitionRequestDependencies request_dependencies =
 
 std::uint32_t __fastcall default_restore(void*, void*,
     std::uintptr_t text, std::uint32_t mode) noexcept {
-  apply_restored_unit_action_45965d(
+  apply_restored_unit_action(
       reinterpret_cast<const std::uint8_t*>(text), mode);
   return 0U;
 }
@@ -123,12 +123,12 @@ std::uint8_t __fastcall default_record_byte(const void* record,
 
 std::uint8_t __fastcall default_state_band(const void* record,
     void*) noexcept {
-  return nested_state_band_40c6ea(record);
+  return nested_state_band(record);
 }
 
 std::uint8_t __fastcall default_insert(void* table, void*,
     std::uint8_t index, std::uint8_t value, std::uint8_t extra) noexcept {
-  return insert_campaign_transition_request_40d79c(
+  return insert_campaign_transition_request(
       table, nullptr, index, value, extra);
 }
 
@@ -141,16 +141,16 @@ const CampaignTransitionFollowupDependencies kDefaultDependencies = {
     &default_deadline,
     &wait_for_timing_42c4e0,
     &default_grow_action,
-    &action_score_limit_500_40721b,
-    &action_score_limit_250_40724a,
-    &action_record_apply_score_cap_500_43f6cd,
-    &action_record_apply_score_cap_43f70e,
-    &add_to_clamped_value_40dbed,
-    &execute_title_menu_action_42f699,
+    &action_score_limit_500,
+    &action_score_limit_250,
+    &action_record_apply_score_cap_500,
+    &action_record_apply_score_cap,
+    &add_to_clamped_value,
+    &execute_title_menu_action,
     &default_record_byte,
     &default_state_band,
     &default_insert,
-    &campaign_transition_flag_4b2c10(),
+    &campaign_transition_flag(),
     &campaign_transition_object_4b2c0c(),
 };
 
@@ -199,9 +199,9 @@ void apply_score_limits() noexcept {
   auto* const object = reinterpret_cast<std::uint32_t*>(
       static_cast<std::uintptr_t>(*dependencies.object_4b2c0c));
   const auto* const record = reinterpret_cast<const void*>(kActionRecord4a1b68);
-  dependencies.apply_limit_500_43f6cd(
+  dependencies.apply_limit_500(
       object, nullptr, dependencies.score_limit_500_40721b(record, nullptr));
-  dependencies.apply_limit_250_43f70e(
+  dependencies.apply_limit_250(
       object, nullptr, dependencies.score_limit_250_40724a(record, nullptr));
 }
 
@@ -219,7 +219,7 @@ void show_failure(std::uintptr_t first, std::uintptr_t second,
   restore(first, 0U);
   restore(second);
   play_sound(sound);
-  dependencies.add_clamped_40dbed(
+  dependencies.add_clamped(
       reinterpret_cast<void*>(kDrawTable4b0770), amount);
   (void)dependencies.title_action_42f699(2U,
       reinterpret_cast<const std::uint32_t*>(title_arguments));
@@ -303,7 +303,7 @@ void reset_campaign_transition_request_dependencies() noexcept {
   request_dependencies = kDefaultRequestDependencies;
 }
 
-std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
+std::uint8_t __fastcall insert_campaign_transition_request(
     void* receiver, void* unused_edx, std::uint8_t class_index,
     std::uint8_t selection_x, std::uint8_t selection_y) noexcept {
   alignas(16) std::array<std::uint8_t, kDialogStorageSize> dialog_storage;
@@ -318,7 +318,7 @@ std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
         (void)hooks.title_action_42f699(
             0U, reinterpret_cast<const std::uint32_t*>(
                     static_cast<std::uintptr_t>(0x0048B288U)));
-        hooks.initialize_detail_46f034(
+        hooks.initialize_detail(
             dialog_storage.data(), unused_edx, class_index, selection_x,
             selection_y);
       }
@@ -342,7 +342,7 @@ std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
   return index;
 }
 
-void __cdecl run_campaign_transition_followup_4347ff() noexcept {
+void __cdecl run_campaign_transition_followup() noexcept {
   switch (*dependencies.flag_4b2c10) {
     case 1U: run_first_branch(); break;
     case 2U: run_second_branch(); break;
@@ -353,7 +353,7 @@ void __cdecl run_campaign_transition_followup_4347ff() noexcept {
   restore(0x0048DD40U);
 }
 
-void __cdecl run_campaign_transition_unit_table_434d33() noexcept {
+void __cdecl run_campaign_transition_unit_table() noexcept {
   select(0U);
   restore(0x0048DD74U);
   select(2U);

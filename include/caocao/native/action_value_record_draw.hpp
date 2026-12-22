@@ -81,12 +81,12 @@ struct ActionValueRecordDrawDependencies {
   ActionValueRecordFrameEntry release_frame_41e5f6;
   ActionValueRecordDeadlineEntry set_deadline_403340;
   ActionValueRecordVoidEntry wait_42c4e0;
-  ActionValueRecordMapRegionEntry configure_map_region_453c17;
-  ActionValueRecordSetterEntry store_map_state_453e81;
-  ActionValueRecordCursorEntry resolve_map_cursor_4544d3;
+  ActionValueRecordMapRegionEntry configure_map_region;
+  ActionValueRecordSetterEntry store_map_state;
+  ActionValueRecordCursorEntry resolve_map_cursor;
   ActionValueRecordMapEntry prepare_map_45461c;
   ActionValueRecordMapEntry refresh_map_453e32;
-  ActionValueRecordGaugeEntry render_gauge_45119f;
+  ActionValueRecordGaugeEntry render_gauge;
   ActionValueRecordLookupEntry lookup_47fa40;
   ActionValueRecordCaptureEntry capture_bitmap_47e251;
   ActionValueRecordDrawEntry draw_bitmap_47e09b;
@@ -100,7 +100,7 @@ void reset_action_value_record_draw_dependencies() noexcept;
 // Native function 0x00450036. Render the complete multi-row unit value card,
 // including class/name text, attack or movement gauges, optional secondary
 // values and the three native animation phases.
-void __cdecl draw_action_value_record_450036(
+void __cdecl draw_action_value_record(
     std::uint32_t unit_index, std::uint8_t mode,
     std::int32_t attack_delta, std::int32_t movement_delta,
     std::uint32_t secondary_delta, std::uint32_t first_extra,

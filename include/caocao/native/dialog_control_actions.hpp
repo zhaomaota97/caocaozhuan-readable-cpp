@@ -28,20 +28,20 @@ void reset_dialog_control_dependencies() noexcept;
 // Native function 0x0046DB13. On WM_COMMAND with low wparam word one, invoke
 // virtual slot +0x28 and discard its result, then always invoke 0x004758A0
 // with the complete message arguments and discard its result as well.
-void __fastcall handle_secondary_dialog_message_46db13(
+void __fastcall handle_secondary_dialog_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
 
 // Native function 0x0046DD05. Set a two-tick deadline, pump until it expires,
 // select sound ten for mode zero or sound nine otherwise, then end the dialog
 // at receiver +0x04 with result one.
-void __fastcall close_secondary_dialog_46dd05(
+void __fastcall close_secondary_dialog(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0046E32E. In zero mode run the two-tick wait and sound-ten
 // reset sequence, then always end the receiver dialog with the quantity byte at
 // receiver +0x40 and discard the EndDialog result.
-void __fastcall confirm_quantity_dialog_46e32e(
+void __fastcall confirm_quantity_dialog(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

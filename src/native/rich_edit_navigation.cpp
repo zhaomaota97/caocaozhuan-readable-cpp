@@ -52,7 +52,7 @@ std::intptr_t __stdcall system_send_message(
 void __fastcall system_play_forced_sound(
     void* fixed_sound_state, void* unused_edx,
     std::int32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       static_cast<DirectSoundState*>(fixed_sound_state), unused_edx, sound);
 }
 
@@ -67,7 +67,7 @@ void __cdecl system_draw_frame(
 
 std::uint32_t __cdecl system_alternate_mode() noexcept {
   const auto state = global_state_snapshot();
-  return first_u32_equals_one_40b0b8(&state.value_492e20);
+  return first_u32_equals_one(&state.value_492e20);
 }
 
 std::uint32_t __stdcall system_get_system_color(
@@ -88,7 +88,7 @@ std::uint32_t __cdecl system_draw_text(
 }
 
 void* fixed_sound_state() noexcept {
-  return fixed_global_sound_state_4b69b0();
+  return fixed_global_sound_state();
 }
 
 constexpr RichEditNavigationDependencies kDefaultDependencies = {
@@ -117,7 +117,7 @@ void reset_rich_edit_navigation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall draw_rich_edit_control_line_463a66(
+std::int32_t __fastcall draw_rich_edit_control_line(
     void* object, void*, const void* draw_item) noexcept {
   const auto identifier = read_field<std::uint32_t>(
       draw_item, kDrawItemIdentifierOffset);
@@ -167,7 +167,7 @@ std::int32_t __fastcall draw_rich_edit_control_line_463a66(
   return 1;
 }
 
-void __fastcall format_rich_edit_lines_4639d7(void* object) noexcept {
+void __fastcall format_rich_edit_lines(void* object) noexcept {
   auto& hooks = rich_edit_navigation_dependencies();
   const auto window_word = read_field<std::uintptr_t>(
       object, kControlWindowOffset);
@@ -192,7 +192,7 @@ void __fastcall format_rich_edit_lines_4639d7(void* object) noexcept {
   }
 }
 
-std::int32_t __fastcall select_rich_edit_line_4638f9(
+std::int32_t __fastcall select_rich_edit_line(
     void* object, void*, RichEditLinePoint* point) noexcept {
   auto& hooks = rich_edit_navigation_dependencies();
   const auto window_word = read_field<std::uintptr_t>(
@@ -236,7 +236,7 @@ std::int32_t __fastcall select_rich_edit_line_4638f9(
   return -1;
 }
 
-std::int32_t __fastcall dispatch_rich_edit_mouse_message_463811(
+std::int32_t __fastcall dispatch_rich_edit_mouse_message(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   std::int32_t result = 0;
@@ -250,7 +250,7 @@ std::int32_t __fastcall dispatch_rich_edit_mouse_message_463811(
     RichEditLinePoint point{
         std::bit_cast<std::int32_t>(lparam & 0xffffU),
         std::bit_cast<std::int32_t>((lparam >> 16U) & 0xffffU), 0U};
-    const auto line = select_rich_edit_line_4638f9(object, nullptr, &point);
+    const auto line = select_rich_edit_line(object, nullptr, &point);
     if (line >= 0) {
       if (message == 0x201U) {
         rich_edit_navigation_dependencies().play_forced_sound(

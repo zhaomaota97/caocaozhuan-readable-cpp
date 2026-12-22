@@ -83,7 +83,7 @@ void reset_action_dialog_sizing_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall size_action_dialog_list_46a118(
+std::uint32_t __fastcall size_action_dialog_list(
     void* receiver, void*, std::uint32_t selector,
     std::uint32_t output) noexcept {
   if (selector != static_cast<std::uint32_t>(kListControl)) return 0U;

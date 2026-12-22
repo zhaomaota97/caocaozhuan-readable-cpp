@@ -144,12 +144,12 @@ void seed_runtime(const Vector& vector) {
     write_word(bytes, 0x3AU, identifier);
   }
 
-  auto* const sentinel = caocao::native::status_sentinel_object_49efa8();
+  auto* const sentinel = caocao::native::status_sentinel_object();
   for (std::size_t index = 0; index < 0x40U; ++index) {
     sentinel[index] = static_cast<std::uint8_t>(index * 17U + 0x31U);
   }
-  auto& action = caocao::native::action_text_buffer_4a1128();
-  auto& notice = caocao::native::notice_text_buffer_4b0758();
+  auto& action = caocao::native::action_text_buffer();
+  auto& notice = caocao::native::notice_text_buffer();
   for (std::size_t index = 0; index < action.size(); ++index) {
     action[index] = static_cast<char>(index * 3U + 0x41U);
     notice[index] = static_cast<char>(index * 5U + 0x51U);
@@ -235,18 +235,18 @@ void __cdecl restore_palette() noexcept { event("palette"); }
 
 void __cdecl render_action_text(char* text) noexcept {
   event("action:" + std::string(text ==
-      caocao::native::action_text_buffer_4a1128().data() ? "004a1128" : "bad"));
+      caocao::native::action_text_buffer().data() ? "004a1128" : "bad"));
 }
 
 void __cdecl render_notice_text(char* text) noexcept {
   event("notice:" + std::string(text ==
-      caocao::native::notice_text_buffer_4b0758().data() ? "004b0758" : "bad"));
+      caocao::native::notice_text_buffer().data() ? "004b0758" : "bad"));
 }
 
 std::uint32_t __cdecl execute_title_action(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
   const auto label = reinterpret_cast<const char*>(arguments) ==
-      caocao::native::notice_text_buffer_4b0758().data()
+      caocao::native::notice_text_buffer().data()
       ? "004b0758" : "bad";
   event("title:" + hex(mode, 2) + ":" + label);
   return 0x55U;
@@ -254,7 +254,7 @@ std::uint32_t __cdecl execute_title_action(
 
 void __fastcall initialize_windows(
     void* object, void*, std::int32_t wait) noexcept {
-  const auto label = object == caocao::native::fixed_zero_state_496f38().data()
+  const auto label = object == caocao::native::fixed_zero_state().data()
       ? "00496f38" : "bad";
   event("windows:" + std::string(label) + ":" +
         hex(static_cast<std::uint32_t>(wait), 8));
@@ -265,7 +265,7 @@ void run_case(const Vector& vector) {
   runtime = {};
   runtime.vector = &vector;
   seed_runtime(vector);
-  set_scene_status_mode_4aab94(vector.mode);
+  set_scene_status_mode(vector.mode);
 
   reset_status_world_transition_dependencies();
   auto& hooks = status_world_transition_dependencies();
@@ -277,7 +277,7 @@ void run_case(const Vector& vector) {
   hooks.clear_field = &clear_field;
   hooks.high_nibble_4268aa = &high_nibble;
   hooks.create_with_fallback_428eb0 = &create_with_fallback;
-  hooks.switch_status_mode_42739b = &switch_mode;
+  hooks.switch_status_mode = &switch_mode;
   hooks.render_status_map_4281b3 = &render_status;
   hooks.restore_palette_41e405 = &restore_palette;
   hooks.render_action_text_47650f = &render_action_text;
@@ -285,14 +285,14 @@ void run_case(const Vector& vector) {
   hooks.execute_title_action_42f699 = &execute_title_action;
   hooks.initialize_status_windows = &initialize_windows;
 
-  finish_status_world_transition_42a054();
+  finish_status_world_transition();
 
   const auto status = game_status_snapshot();
   std::cout << "case=" << vector.name
-            << " mode=" << hex(scene_status_mode_4aab94(), 2)
+            << " mode=" << hex(scene_status_mode(), 2)
             << " sentinel="
-            << hex(checksum(status.sentinel_object_49efa8.data(),
-                            status.sentinel_object_49efa8.size()), 8)
+            << hex(checksum(status.sentinel_object.data(),
+                            status.sentinel_object.size()), 8)
             << " records="
             << hex(checksum(runtime.records.data(),
                             runtime.records.size()), 8)
@@ -300,11 +300,11 @@ void run_case(const Vector& vector) {
             << hex(checksum(runtime.container.data(),
                             runtime.container.size()), 8)
             << " action="
-            << hex(checksum(action_text_buffer_4a1128().data(),
-                            action_text_buffer_4a1128().size()), 8)
+            << hex(checksum(action_text_buffer().data(),
+                            action_text_buffer().size()), 8)
             << " notice="
-            << hex(checksum(notice_text_buffer_4b0758().data(),
-                            notice_text_buffer_4b0758().size()), 8)
+            << hex(checksum(notice_text_buffer().data(),
+                            notice_text_buffer().size()), 8)
             << " trace=" << runtime.trace << static_cast<char>(10);
 }
 

@@ -18,7 +18,7 @@ std::uint32_t __fastcall default_read(const void* object, void*) noexcept {
 
 void __cdecl default_set_border(
     std::uint32_t enabled, std::uint32_t) noexcept {
-  set_game_window_border_47bc88(static_cast<std::int32_t>(enabled));
+  set_game_window_border(static_cast<std::int32_t>(enabled));
 }
 
 void __cdecl default_set_menu(std::uint32_t value) noexcept {
@@ -48,7 +48,7 @@ void reset_status_ui_toggle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl toggle_status_ui_449de6(std::uint32_t enabled) noexcept {
+void __cdecl toggle_status_ui(std::uint32_t enabled) noexcept {
   auto& access = status_ui_toggle_dependencies();
   auto* const status_source =
       reinterpret_cast<const void*>(kStatusObject4b3d08);

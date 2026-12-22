@@ -35,14 +35,14 @@ constexpr char kSoftwareCompany[] = {
 std::uintptr_t __cdecl default_container(
     std::uintptr_t object, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       reinterpret_cast<void*>(object), offset, first_index, count);
 }
 
 void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 void __cdecl default_offset_text(
@@ -50,20 +50,20 @@ void __cdecl default_offset_text(
     std::int32_t bottom, std::int32_t width, std::uint32_t offset,
     std::uint32_t surface_mode, const char* text,
     std::uint32_t text_flag) noexcept {
-  render_offset_text_41ecf8(
+  render_offset_text(
       left, top, right, bottom, width, offset, surface_mode, text,
       text_flag);
 }
 
 constexpr StartupCreditsSplashDependencies kDefaultDependencies = {
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &default_container,
     &default_draw_bitmap,
     &default_offset_text,
-    &configure_selected_secondary_surface_47d239,
-    &draw_splash_text_41e9b4,
-    &release_render_frame_41e5f6,
-    &restore_loaded_palette_41e405,
+    &configure_selected_secondary_surface,
+    &draw_splash_text,
+    &release_render_frame,
+    &restore_loaded_palette,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
 };
@@ -98,36 +98,36 @@ void reset_startup_credits_splash_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_startup_title_432385() noexcept {
+void __cdecl render_startup_title() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
   hooks.retain_frame_41e5db();
   draw_background();
 
   const std::int32_t game_title_rectangle[4] = {0x80, 0x64, 0x200, 0xA4};
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       0x80, 0x64, 0x200, 0xA4, 0x40, 1U, 0x15U, kGameTitle, 0U);
   configure_and_draw(game_title_rectangle, 0x20, 0x40, kGameTitle);
   hooks.release_frame_41e5f6();
   hooks.restore_palette_41e405();
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+      timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline_42c4e0();
 
   hooks.retain_frame_41e5db();
   const std::int32_t group_rectangle[4] = {0xB0, 0xDC, 0x1D0, 0x11C};
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       0xB0, 0xDC, 0x1D0, 0x11C, 0x40, 3U, 0xACU, kProductionGroup, 0U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       group_rectangle[0], group_rectangle[1], group_rectangle[2],
       group_rectangle[3], 0x40, 2U, 0x3AU, kProductionGroup, 0U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       group_rectangle[0], group_rectangle[1], group_rectangle[2],
       group_rectangle[3], 0x40, 1U, 0x35U, kProductionGroup, 0U);
   configure_and_draw(group_rectangle, 0x20, 0x40, kProductionGroup);
   hooks.release_frame_41e5f6();
 }
 
-void __cdecl render_startup_credits_432546() noexcept {
+void __cdecl render_startup_credits() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
   hooks.retain_frame_41e5db();
   draw_background();
@@ -137,7 +137,7 @@ void __cdecl render_startup_credits_432546() noexcept {
       edition_rectangle, 0x10, 0x20, kSimplifiedChineseEdition);
   hooks.release_frame_41e5f6();
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+      timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline_42c4e0();
 
   hooks.retain_frame_41e5db();
@@ -150,7 +150,7 @@ void __cdecl render_startup_credits_432546() noexcept {
   configure_and_draw(company_rectangle, 0x20, 0x40, kSoftwareCompany);
   hooks.release_frame_41e5f6();
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x50U);
+      timing_deadline_object(), nullptr, 0x50U);
   hooks.wait_for_deadline_42c4e0();
 }
 

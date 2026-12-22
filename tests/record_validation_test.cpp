@@ -169,47 +169,47 @@ int main() {
   fixture = Fixture{};
   record.fill(0);
   fixture.direction = 1;
-  check(validate_record_action_41fec9(0, 0x101, 0) == 1);
+  check(validate_record_action(0, 0x101, 0) == 1);
   check(fixture.last_unit == 1);
 
   fixture.direction = 2;
-  check(validate_record_action_41fec9(4, 0, 0) == 0);
+  check(validate_record_action(4, 0, 0) == 0);
   check(fixture.message_count == 0);
-  check(validate_record_action_41fec9(4, 0, 1) == 0);
+  check(validate_record_action(4, 0, 1) == 0);
   check(fixture.message_count == 1);
 
   fixture.field_10 = 2;
-  check(validate_record_action_41fec9(0x3E, 0, 0) == 0);
+  check(validate_record_action(0x3E, 0, 0) == 0);
   fixture.field_10 = 3;
-  check(validate_record_action_41fec9(0x3E, 0, 0) == 1);
+  check(validate_record_action(0x3E, 0, 0) == 1);
 
   fixture.has_marker = 1;
   fixture.marker_value = 0x40;
   fixture.direction = 2;
-  check(validate_record_action_41fec9(0x40, 0, 0) == 1);
+  check(validate_record_action(0x40, 0, 0) == 1);
   fixture.direction = 1;
-  check(validate_record_action_41fec9(0x40, 0, 0) == 0);
+  check(validate_record_action(0x40, 0, 0) == 0);
 
   fixture.marker_value = 0x41;
   fixture.direction = 0;
-  check(validate_record_action_41fec9(0x41, 0, 0) == 1);
+  check(validate_record_action(0x41, 0, 0) == 1);
   fixture.direction = 1;
-  check(validate_record_action_41fec9(0x41, 0, 0) == 0);
+  check(validate_record_action(0x41, 0, 0) == 0);
 
   fixture.marker_value = 0x42;
   fixture.direction = 1;
-  check(validate_record_action_41fec9(0x42, 0, 0) == 1);
+  check(validate_record_action(0x42, 0, 0) == 1);
   fixture.direction = 0;
-  check(validate_record_action_41fec9(0x42, 0, 0) == 0);
+  check(validate_record_action(0x42, 0, 0) == 0);
 
   fixture.marker_value = 0x43;
   fixture.direction = 0xFF;
-  check(validate_record_action_41fec9(0x43, 0, 0) == 1);
+  check(validate_record_action(0x43, 0, 0) == 1);
 
   fixture.has_marker = 0;
   fixture.entries[3] = {0x32, 0, 0x43, 0, 0};
   fixture.message_count = 0;
-  check(validate_record_action_41fec9(0x43, 0, 1) == 0);
+  check(validate_record_action(0x43, 0, 1) == 0);
   check(fixture.message_count == 1);
 
   reset_record_validation_dependencies();

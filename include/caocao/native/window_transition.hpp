@@ -139,17 +139,17 @@ using WindowTransitionEraseBackgroundEntry = std::uint32_t (__cdecl*)(
 struct WindowTransitionDependencies {
   WindowTransitionIsWindowEntry is_window;
   WindowTransitionLockEntry lock_window_update;
-  WindowTransitionMethodEntry release_string_object_462d7c;
-  WindowTransitionMethodEntry deactivate_string_object_462dc9;
-  WindowTransitionMethodEntry release_secondary_object_46308d;
-  WindowTransitionMethodEntry deactivate_secondary_object_463111;
+  WindowTransitionMethodEntry release_string_object;
+  WindowTransitionMethodEntry deactivate_string_object;
+  WindowTransitionMethodEntry release_secondary_object;
+  WindowTransitionMethodEntry deactivate_secondary_object;
   WindowTransitionIsWindowVisibleEntry is_window_visible;
   WindowTransitionGetDeviceContextEntry get_device_context;
   WindowTransitionReleaseDeviceContextEntry release_device_context;
   WindowTransitionInvalidateRectEntry invalidate_rect;
   WindowTransitionUpdateWindowEntry update_window;
-  WindowTransitionMethodEntry begin_visible_462bde;
-  WindowTransitionMethodEntry end_visible_462cf4;
+  WindowTransitionMethodEntry begin_visible;
+  WindowTransitionMethodEntry end_visible;
   WindowTransitionSurfaceInitializeEntry initialize_surface_409b08;
   WindowTransitionSurfaceRefreshEntry refresh_surface_40a51c;
   WindowTransitionGetClientRectEntry get_client_rect;
@@ -161,7 +161,7 @@ struct WindowTransitionDependencies {
   WindowTransitionFreeEntry free_heap_block_481020;
   WindowTransitionSelectSurfaceEntry select_surface_47cae3;
   WindowTransitionCaptureSurfaceEntry capture_surface_47e251;
-  WindowTransitionInitializeSurfacePayloadEntry initialize_surface_payload_40979d;
+  WindowTransitionInitializeSurfacePayloadEntry initialize_surface_payload;
   WindowTransitionResizeSurfaceEntry resize_surface_40995f;
   WindowTransitionSurfaceU32Entry surface_height_409c11;
   WindowTransitionSurfaceU32Entry surface_width_409bf2;
@@ -170,7 +170,7 @@ struct WindowTransitionDependencies {
   WindowTransitionImageListMeasureEntry image_list_width_40b78d;
   WindowTransitionImageListRenderEntry render_image_list_40a1c2;
   WindowTransitionCreateCompatibleDcEntry create_compatible_dc;
-  WindowTransitionObjectFieldEntry object_field_472840;
+  WindowTransitionObjectFieldEntry object_field;
   WindowTransitionSelectObjectEntry select_object;
   WindowTransitionBitBltEntry bit_blt;
   WindowTransitionDeleteDeviceContextEntry delete_compatible_dc;
@@ -178,71 +178,71 @@ struct WindowTransitionDependencies {
   WindowTransitionEndPaintEntry end_paint;
   WindowTransitionDispatchEntry dispatch_window_message;
   WindowTransitionCreateToolbarEntry create_toolbar;
-  WindowTransitionAttachToolbarEntry attach_toolbar_46280a;
+  WindowTransitionAttachToolbarEntry attach_toolbar;
   WindowTransitionCreateWindowExEntry create_window_ex;
   WindowTransitionSetParentEntry set_parent;
   WindowTransitionMoveWindowEntry move_window;
-  WindowTransitionLoadSurfaceResourceEntry load_surface_resource_40971d;
-  WindowTransitionCreateTextWindowEntry create_text_window_462a32;
-  WindowTransitionCreateActionWindowEntry create_action_window_462f79;
+  WindowTransitionLoadSurfaceResourceEntry load_surface_resource;
+  WindowTransitionCreateTextWindowEntry create_text_window;
+  WindowTransitionCreateActionWindowEntry create_action_window;
   WindowTransitionIsWindowEnabledEntry is_window_enabled;
-  WindowTransitionImageListSizeEntry image_list_size_40b7eb;
-  WindowTransitionImageListIconEntry image_list_icon_40b80c;
-  WindowTransitionImageListDrawEntry image_list_draw_40b75f;
+  WindowTransitionImageListSizeEntry image_list_size;
+  WindowTransitionImageListIconEntry image_list_icon;
+  WindowTransitionImageListDrawEntry image_list_draw;
   WindowTransitionDrawStateEntry draw_state;
   WindowTransitionDestroyIconEntry destroy_icon;
   WindowTransitionGetSysColorEntry get_sys_color;
   WindowTransitionCreateSolidBrushEntry create_solid_brush;
   WindowTransitionFillRectEntry fill_rect;
   WindowTransitionDeleteObjectEntry delete_object;
-  WindowTransitionEraseBackgroundEntry erase_background_47109e;
+  WindowTransitionEraseBackgroundEntry erase_background;
 };
 
 WindowTransitionDependencies& window_transition_dependencies() noexcept;
 void reset_window_transition_dependencies() noexcept;
 
 // Readable backing storage for the native fixed window object at 0x004B6A98.
-void* transition_window_object_4b6a98() noexcept;
+void* transition_window_object() noexcept;
 
 // Native function 0x00462BDE. Query the client rectangle, allocate exactly
 // width * height bytes with the retry flag suspended, capture that client area
 // into the object's bitmap surface, attach the created bitmap to the window and
 // hide the companion visibility window before restoring renderer state.
-void begin_visible_window_462bde(void* object) noexcept;
+void begin_visible_window(void* object) noexcept;
 
 // Native function 0x00462CF4. Ask the window whether it may become visible. On
 // a nonzero result show the companion window, clear the attached bitmap and
 // resize the window to the surface dimensions plus the native two-pixel border.
 // The surface teardown is unconditional.
-void end_visible_window_462cf4(void* object) noexcept;
+void end_visible_window(void* object) noexcept;
 
 // Native function 0x00462D7C. Initialize the window once when it and its
 // visibility window are valid and the native activation counter is zero, then
 // increment that counter with 32-bit wraparound.
-void retain_window_activation_462d7c(void* object) noexcept;
+void retain_window_activation(void* object) noexcept;
 
 // Native function 0x00462DC9. Decrement the activation counter, deactivate on
 // an exact zero-to-zero transition when the window is valid, and clamp only a
 // negative result back to zero.
-void release_window_activation_462dc9(void* object) noexcept;
+void release_window_activation(void* object) noexcept;
 
 // Native function 0x0046308D. Initialize the bitmap surface once when the
 // window is valid and its counter is zero, refresh the window, then increment.
-void retain_window_surface_46308d(void* object) noexcept;
+void retain_window_surface(void* object) noexcept;
 
 // Native function 0x00463111. Decrement the surface counter and, on an exact
 // zero-to-zero transition when the window is valid, rebuild the bitmap surface
 // and refresh the window. Only a negative result is clamped back to zero.
-void release_window_surface_463111(void* object) noexcept;
+void release_window_surface(void* object) noexcept;
 
 // Native function 0x0046337D. Store an optional image list and, when present,
 // resize the object window to its queried icon width and height plus two.
-void set_window_image_list_46337d(
+void set_window_image_list(
     void* object, void*, std::uint32_t image_list) noexcept;
 
 // Native function 0x004633CF. Store the image object and, when an image list is
 // attached and the window visible, invalidate and update the complete window.
-void set_window_image_4633cf(
+void set_window_image(
     void* object, void*, std::uint32_t image) noexcept;
 
 // Native function 0x0046341D. Apply the image-list/window geometry selector and
@@ -266,7 +266,7 @@ void* create_toolbar_46359e(
 // Native function 0x00462A32. Create the fixed child-window class, attach it,
 // and when the companion is valid reparent and size it before activating the
 // selected content.
-void* __fastcall create_text_window_462a32(
+void* __fastcall create_text_window(
     void* object, void* unused_edx, void* parent, void* companion,
     std::uint32_t field_value, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height,
@@ -275,7 +275,7 @@ void* __fastcall create_text_window_462a32(
 // Native function 0x00462F79. Load the fixed bitmap resource, create the
 // fixed action-window class at its surface dimensions, attach it, initialize
 // the nested surface through the empty or window-DC branch, and set visibility.
-void* __fastcall create_action_window_462f79(
+void* __fastcall create_action_window(
     void* object, void* unused_edx, void* parent, std::uint32_t bitmap_id,
     std::int32_t x, std::int32_t y, std::int32_t visible) noexcept;
 
@@ -293,7 +293,7 @@ void* __fastcall construct_title_window_476063(
 // and destroy it afterwards. Flag bit one mirrors the image at the left edge;
 // the original disabled path deliberately uses the queried width for the first
 // square draw and the queried height for the mirrored square draw.
-void __cdecl draw_window_image_472403(
+void __cdecl draw_window_image(
     void* device_context, void* holder, const std::int32_t* rectangle,
     std::int32_t enabled, std::uint32_t flags) noexcept;
 
@@ -301,18 +301,18 @@ void __cdecl draw_window_image_472403(
 // image list or disabled icon through DrawStateA on WM_PAINT, and clear the
 // client area with the system face color on WM_ERASEBKGND when the native
 // background helper reports false. Other messages use vtable +0x04.
-std::uint32_t handle_toolbar_window_message_463442(
+std::uint32_t handle_toolbar_window_message(
     void* object, std::int32_t message, void* device_context,
     std::uint32_t parameter) noexcept;
 
 // Native function 0x0046337D's sibling drawing selector 0x00463183. Draw the
 // attached surface directly for selector zero, or perform the native
 // compatible-DC blend sequence for every nonzero selector.
-void render_window_image_463183(void* object, std::int32_t mode) noexcept;
+void render_window_image(void* object, std::int32_t mode) noexcept;
 
 // Native function 0x004632B1. Handle paint message 0x0F through the attached
 // surface, otherwise forward all three arguments to virtual method +0x04.
-std::uint32_t handle_window_message_4632b1(
+std::uint32_t handle_window_message(
     void* object, std::int32_t message, void* device_context,
     std::uint32_t parameter) noexcept;
 
@@ -320,33 +320,33 @@ std::uint32_t handle_window_message_4632b1(
 // conditionally restores the captured item bitmap and shrinks the window to
 // its surface dimensions plus two. Nonzero selectors show an empty companion
 // or begin the captured visibility transition.
-void __fastcall activate_window_content_462b2c(
+void __fastcall activate_window_content(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
 // Native function 0x00462E1A. When the activation count is positive, capture
 // the complete client rectangle into the nested surface, repaint it into the
 // companion window and hide that companion before restoring renderer state.
-void __fastcall refresh_window_surface_462e1a(
+void __fastcall refresh_window_surface(
     void* object, void* unused_edx) noexcept;
 
 // Native function 0x00475E67. Lock the top-level window, switch the three
 // text-group objects and two action-panel objects to the requested selector,
 // unlock paint and store the selector at +0x10C.
-void __fastcall set_window_content_visible_475e67(
+void __fastcall set_window_content_visible(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
 // Native function 0x00475FC7. When the top-level window is valid, refresh the
 // text group selected by an exact selector of zero, one or two.
-void __fastcall refresh_selected_window_surface_475fc7(
+void __fastcall refresh_selected_window_surface(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
 // Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by
 // two 0x0046308D releases on fixed subobjects of the supplied window object.
-void release_transition_object_475efa(void* object) noexcept;
+void release_transition_object(void* object) noexcept;
 
 // Native function 0x00475F45. Lock the object window, invoke three 0x00462DC9
 // operations, unlock, then invoke two 0x00463111 operations. Each lock is
 // guarded by a separate IsWindow call against the same object handle.
-void flush_transition_object_475f45(void* object) noexcept;
+void flush_transition_object(void* object) noexcept;
 
 }  // namespace caocao::native

@@ -36,7 +36,7 @@ void reset_action_dialog_list_finalize_dependencies() noexcept;
 // Native function 0x0046C43A. Attach parent/secondary windows, bind control
 // 0x5B1 to primary subobject +8, invoke primary vtable slot +0x28, prepare and
 // finish secondary subobject +0x6A0, then reattach receiver windows +0/+4.
-void __fastcall finalize_action_dialog_list_46c43a(
+void __fastcall finalize_action_dialog_list(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -192,14 +192,14 @@ int main() {
   callback_bits = 0x89ABCDEFU;
   callback_result = 0U;
   std::array<std::uint8_t, 24> bitmap{};
-  const auto bits = get_object_bits_47f3e6(
+  const auto bits = get_object_bits(
       reinterpret_cast<void*>(0x66666666U), bitmap.data());
   if (reinterpret_cast<std::uintptr_t>(bits) != 0x89ABCDEFU) return 6;
   if (arguments[0] != 0x66666666U || arguments[1] != 24U ||
       arguments[2] == 0U) return 7;
   callback_result = 1U;
   std::array<std::uint8_t, 24> bitmap_after_success{};
-  const auto bits_after_success = get_object_bits_47f3e6(
+  const auto bits_after_success = get_object_bits(
       reinterpret_cast<void*>(0x77777777U), bitmap_after_success.data());
   if (reinterpret_cast<std::uintptr_t>(bits_after_success) != 0x89ABCDEFU) {
     return 8;
@@ -207,7 +207,7 @@ int main() {
 
   set_bitblt_entry(&capture_bitblt);
   callback_result = 0x12345679U;
-  const auto bitblt_result = bitblt_copy_47f41b(
+  const auto bitblt_result = bitblt_copy(
       reinterpret_cast<void*>(0x10101010U), 0x20202020, 0x30303030,
       0x40404040, 0x50505050, reinterpret_cast<void*>(0x60606060),
       0x70707070, 0x80808080);
@@ -240,19 +240,19 @@ int main() {
       arguments[0] != 0x99999999U) return 12;
 
   callback_result = 0xBBBBBBBBU;
-  const auto icon = image_list_icon_40b80c(image_list_holder.data());
+  const auto icon = image_list_icon(image_list_holder.data());
   if (reinterpret_cast<std::uintptr_t>(icon) != 0xBBBBBBBBU ||
       callback_calls != 2U || arguments[0] != 0x99999999U ||
       arguments[1] != 0x12345678U || arguments[2] != 0U) return 13;
 
   callback_result = 0xCCCCCCCCU;
-  image_list_get_icon_40b38b(image_list_holder.data(), nullptr, 0x10203040,
+  image_list_get_icon(image_list_holder.data(), nullptr, 0x10203040,
                              0x55667788U);
   if (callback_calls != 3U || arguments[0] != 0x99999999U ||
       arguments[1] != 0x10203040U || arguments[2] != 0x55667788U) return 14;
 
   callback_result = 0x12345679U;
-  image_list_draw_40b75f(image_list_holder.data(), nullptr,
+  image_list_draw(image_list_holder.data(), nullptr,
                          reinterpret_cast<void*>(0x11112222U), -7, 13);
   if (callback_calls != 4U || arguments[0] != 0x99999999U ||
       arguments[1] != 0x12345678U || arguments[2] != 0x11112222U ||
@@ -275,7 +275,7 @@ int main() {
   callback_result = 1U;
   std::int32_t width = 0;
   std::int32_t height = 0;
-  image_list_size_40b7eb(
+  image_list_size(
       image_list_holder.data(), nullptr, &width, &height);
   if (width != 0x33334444 || height != 0x55556666) return 19;
 
@@ -292,17 +292,17 @@ int main() {
 
   const auto calls_before_pointer_checks = callback_calls;
   callback_result = 0U;
-  if (is_readable_483e20(reinterpret_cast<void*>(0x11111111U), 0x22222222U) != 1 ||
+  if (is_readable(reinterpret_cast<void*>(0x11111111U), 0x22222222U) != 1 ||
       callback_calls != calls_before_pointer_checks + 1U ||
       arguments[0] != 0x11111111U ||
       arguments[1] != 0x22222222U) return 23;
   callback_result = 1U;
-  if (is_writable_483e40(reinterpret_cast<void*>(0x33333333U), 0x44444444U) != 0 ||
+  if (is_writable(reinterpret_cast<void*>(0x33333333U), 0x44444444U) != 0 ||
       callback_calls != calls_before_pointer_checks + 2U ||
       arguments[0] != 0x33333333U ||
       arguments[1] != 0x44444444U) return 24;
   callback_result = 0U;
-  if (is_executable_483e60(reinterpret_cast<void*>(0x55555555U)) != 1 ||
+  if (is_executable(reinterpret_cast<void*>(0x55555555U)) != 1 ||
       arguments[0] != 0x55555555U) return 25;
 
   set_cd_audio_pause_entry(&capture_cd_audio);
@@ -311,16 +311,16 @@ int main() {
   set_cd_audio_get_num_tracks_entry(&capture_cd_audio);
   image_list_holder[1] = 0xABCDEF01U;
   callback_result = 0x10203040U;
-  if (cd_audio_pause_4744fb(image_list_holder.data()) != 0x10203040U ||
+  if (cd_audio_pause(image_list_holder.data()) != 0x10203040U ||
       arguments[0] != 0xABCDEF01U) return 26;
   callback_result = 0x50607080U;
-  if (cd_audio_resume_474516(image_list_holder.data()) != 0x50607080U ||
+  if (cd_audio_resume(image_list_holder.data()) != 0x50607080U ||
       arguments[0] != 0xABCDEF01U) return 27;
   callback_result = 0x90A0B0C0U;
-  if (cd_audio_is_playing_474531(image_list_holder.data()) != 0x90A0B0C0U ||
+  if (cd_audio_is_playing(image_list_holder.data()) != 0x90A0B0C0U ||
       arguments[0] != 0xABCDEF01U) return 28;
   callback_result = 0xD0E0F001U;
-  if (cd_audio_get_num_tracks_474596(image_list_holder.data()) != 0xD0E0F001U ||
+  if (cd_audio_get_num_tracks(image_list_holder.data()) != 0xD0E0F001U ||
       arguments[0] != 0xABCDEF01U) return 29;
 
   set_set_dib_color_table_entry(previous_set);

@@ -17,7 +17,7 @@ using small_forwarder_variants_test_support::Vector;
 
 std::uint32_t __cdecl record_is_clear(std::uint32_t index) noexcept {
   const auto* const record =
-      caocao::native::differential_action_record_4a1b68(index);
+      caocao::native::differential_action_record(index);
   return record != nullptr && record[0x2A] == 0U ? 1U : 0U;
 }
 
@@ -43,7 +43,7 @@ std::string join_values(const std::uint32_t* values,
 bool prepare(const Vector& vector) {
   using namespace caocao::native;
 
-  auto* const records = sequence_action_records_4a1b68();
+  auto* const records = sequence_action_records();
   std::fill_n(records, 0x200U * 0x48U, 0U);
 
   const std::array<std::uint32_t, 5> excluded = {
@@ -60,10 +60,10 @@ bool prepare(const Vector& vector) {
       (vector.argument2 >> 24U) & 0xFFU,
       vector.callee_result & 0xFFU,
   };
-  sequence_excluded_candidates_4b0a04() = excluded;
-  sequence_preferred_candidates_4b09f0() = preferred;
-  sequence_candidate_records_4b5ee0().fill(nullptr);
-  sequence_candidate_limit_4b09ec() =
+  sequence_excluded_candidates() = excluded;
+  sequence_preferred_candidates() = preferred;
+  sequence_candidate_records().fill(nullptr);
+  sequence_candidate_limit() =
       static_cast<std::uint8_t>(vector.argument0);
 
   const auto period = static_cast<std::uint8_t>(vector.argument0 >> 8U);
@@ -81,7 +81,7 @@ bool prepare(const Vector& vector) {
     record[1] = static_cast<std::uint8_t>(id >> 8U);
   }
 
-  sequence_candidate_indices_48b350().fill(0xFFFFU);
+  sequence_candidate_indices().fill(0xFFFFU);
   sequence_candidate_selection_dependencies() = {
       &record_is_clear,
       &record_id,
@@ -93,11 +93,11 @@ bool prepare(const Vector& vector) {
 std::string expected_output(const Vector& vector) {
   using namespace caocao::native;
   if (!prepare(vector)) return {};
-  const bool result = collect_sequence_candidates_41856a(nullptr, nullptr);
+  const bool result = collect_sequence_candidates(nullptr, nullptr);
 
   std::array<std::uint32_t, 16> candidates{};
   std::size_t candidate_count = 0;
-  const auto& published = sequence_candidate_indices_48b350();
+  const auto& published = sequence_candidate_indices();
   while (candidate_count < candidates.size() &&
          published[candidate_count] != 0xFFFFU) {
     candidates[candidate_count] = published[candidate_count];
@@ -106,7 +106,7 @@ std::string expected_output(const Vector& vector) {
 
   std::array<std::uint32_t, 16> selected{};
   std::size_t selected_count = 0;
-  const auto& records = sequence_candidate_records_4b5ee0();
+  const auto& records = sequence_candidate_records();
   while (selected_count < selected.size() &&
          records[selected_count] != nullptr) {
     selected[selected_count] = record_id(records[selected_count]);
@@ -115,7 +115,7 @@ std::string expected_output(const Vector& vector) {
 
   const auto result_value = static_cast<std::uint32_t>(result);
   return "name=" + vector.name + " result=" + hex32(result_value) +
-      " capacity=" + hex32(sequence_candidate_limit_4b09ec()) +
+      " capacity=" + hex32(sequence_candidate_limit()) +
       " candidates=" + join_values(candidates.data(), candidate_count) +
       " records=" + join_values(selected.data(), selected_count) +
       " events=";

@@ -105,7 +105,7 @@ inline std::string run(const Vector& input) {
   current.events.clear();
   caocao::native::reset_load_state_sequence_dependencies();
   caocao::native::load_state_sequence_dependencies() = dependencies();
-  const auto result = caocao::native::finish_load_state_41a3f9();
+  const auto result = caocao::native::finish_load_state();
   caocao::native::reset_load_state_sequence_dependencies();
   return "name=" + input.name + " events=" + current.events + "result=" +
       hex32(result);

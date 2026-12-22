@@ -108,7 +108,7 @@ inline std::uint32_t __cdecl process_character(
     void* object, std::uint8_t character) noexcept {
   auto& current = context();
   const bool expected =
-      object == &caocao::native::fixed_text_layout_cursor_492f38();
+      object == &caocao::native::fixed_text_layout_cursor();
   current.process += "process:object=" + hex32(expected ? 1U : 0U) +
       ":char=" + hex8(character) + ":trailing=00000000;";
   return current.vector->process_result;
@@ -163,9 +163,9 @@ inline std::string run(const Vector& vector) {
   current.order.clear();
   install_dependencies();
 
-  auto& output = formatted_text_buffer_492e30();
+  auto& output = formatted_text_buffer();
   output.fill(vector.initial_byte);
-  formatted_text_output_mode_492f30() = vector.mode;
+  formatted_text_output_mode() = vector.mode;
 
   std::array<std::vector<std::uint8_t>, 6> string_storage;
   auto arguments = vector.arguments;

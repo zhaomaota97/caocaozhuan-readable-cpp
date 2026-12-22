@@ -112,7 +112,7 @@ inline std::string run(const Vector& vector) {
   }
   std::uint8_t width = vector.width;
   auto& hooks = caocao::native::campaign_transition_tile_dependencies();
-  hooks.relative_coordinates_44fa1f = &relative;
+  hooks.relative_coordinates = &relative;
   hooks.container_47fa40 = &container;
   hooks.refresh_453b48 = &refresh;
   hooks.map_width_4b422c = &width;
@@ -121,9 +121,9 @@ inline std::string run(const Vector& vector) {
   context().trace.clear();
 
   if (vector.procedure == 0x00433726U) {
-    caocao::native::mark_campaign_transition_tile_433726(vector.packed);
+    caocao::native::mark_campaign_transition_tile(vector.packed);
   } else {
-    caocao::native::clear_campaign_transition_tile_43378d(vector.packed);
+    caocao::native::clear_campaign_transition_tile(vector.packed);
   }
 
   caocao::native::reset_campaign_transition_tile_dependencies();

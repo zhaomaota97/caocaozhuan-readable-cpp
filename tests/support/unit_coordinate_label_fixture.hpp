@@ -203,7 +203,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_unit_coordinate_label_dependencies();
   unit_coordinate_label_dependencies() = dependencies();
-  draw_unit_coordinate_label_44faf1(
+  draw_unit_coordinate_label(
       input.unit_index, input.value, static_cast<std::uint8_t>(input.color),
       static_cast<std::uint8_t>(input.shadow_index));
   reset_unit_coordinate_label_dependencies();

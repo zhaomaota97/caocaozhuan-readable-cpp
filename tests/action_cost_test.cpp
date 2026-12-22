@@ -56,7 +56,7 @@ std::uint8_t run(State& state) {
   object[1] = static_cast<std::uint8_t>(state.action_index >> 8);
   object[2] = static_cast<std::uint8_t>(state.action_index >> 16);
   object[3] = static_cast<std::uint8_t>(state.action_index >> 24);
-  return action_movement_cost_43f7cf(object.data(), nullptr, state.action);
+  return action_movement_cost(object.data(), nullptr, state.action);
 }
 
 State make_state(const std::string& name) {

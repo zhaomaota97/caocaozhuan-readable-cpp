@@ -34,7 +34,7 @@ void reset_dual_panel_dependencies() noexcept;
 // 0x403 through their WM_INITDIALOG messages, attach control 0x405 to the
 // receiver tracker at +0x0C, send two formatted list entries followed by
 // message 0x130C, then switch the rich-edit mode to low byte zero.
-void __fastcall initialize_dual_panel_dialog_46ec96(
+void __fastcall initialize_dual_panel_dialog(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

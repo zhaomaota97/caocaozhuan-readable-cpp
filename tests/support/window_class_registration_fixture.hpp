@@ -143,23 +143,23 @@ inline std::uint32_t invoke(const Vector& vector) {
   const auto instance = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       vector.instance));
   switch (vector.operation) {
-    case 0x0045FBBEU: return caocao::native::register_soldier_face_class_45fbbe(instance);
-    case 0x0045FC27U: return caocao::native::register_soldier_char_class_45fc27(instance);
-    case 0x0045FC90U: return caocao::native::register_small_map_class_45fc90(instance);
-    case 0x0045FD04U: return caocao::native::register_weather_class_45fd04(instance);
-    case 0x0045FD6DU: return caocao::native::register_effect_class_45fd6d(instance);
-    case 0x0045FDD6U: return caocao::native::register_influence_class_45fdd6(instance);
-    case 0x0045FE3FU: return caocao::native::register_unit_select_class_45fe3f(instance);
-    case 0x0045FEA8U: return caocao::native::register_enemy_unit_select_class_45fea8(instance);
-    case 0x0045FF11U: return caocao::native::register_name_input_class_45ff11(instance);
-    case 0x0045FF71U: return caocao::native::register_practice_class_45ff71(instance);
-    case 0x0045FFD1U: return caocao::native::register_magic_effect_class_45ffd1(instance);
-    case 0x0046003AU: return caocao::native::register_magic_influence_class_46003a(instance);
-    case 0x004600A3U: return caocao::native::register_practice_message_class_4600a3(instance);
-    case 0x00460103U: return caocao::native::register_skill_effect_class_460103(instance);
-    case 0x00460163U: return caocao::native::register_skill_influence_class_460163(instance);
-    case 0x004601C3U: return caocao::native::register_hex_map_name_class_4601c3(instance);
-    case 0x0046022CU: return caocao::native::register_hex_turn_name_class_46022c(instance);
+    case 0x0045FBBEU: return caocao::native::register_soldier_face_class(instance);
+    case 0x0045FC27U: return caocao::native::register_soldier_char_class(instance);
+    case 0x0045FC90U: return caocao::native::register_small_map_class(instance);
+    case 0x0045FD04U: return caocao::native::register_weather_class(instance);
+    case 0x0045FD6DU: return caocao::native::register_effect_class(instance);
+    case 0x0045FDD6U: return caocao::native::register_influence_class(instance);
+    case 0x0045FE3FU: return caocao::native::register_unit_select_class(instance);
+    case 0x0045FEA8U: return caocao::native::register_enemy_unit_select_class(instance);
+    case 0x0045FF11U: return caocao::native::register_name_input_class(instance);
+    case 0x0045FF71U: return caocao::native::register_practice_class(instance);
+    case 0x0045FFD1U: return caocao::native::register_magic_effect_class(instance);
+    case 0x0046003AU: return caocao::native::register_magic_influence_class(instance);
+    case 0x004600A3U: return caocao::native::register_practice_message_class(instance);
+    case 0x00460103U: return caocao::native::register_skill_effect_class(instance);
+    case 0x00460163U: return caocao::native::register_skill_influence_class(instance);
+    case 0x004601C3U: return caocao::native::register_hex_map_name_class(instance);
+    case 0x0046022CU: return caocao::native::register_hex_turn_name_class(instance);
     default: throw std::runtime_error("unknown class registration operation");
   }
 }

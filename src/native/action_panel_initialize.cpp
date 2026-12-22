@@ -41,13 +41,13 @@ std::uintptr_t __fastcall default_coordinates(
 void __cdecl default_fill(
     std::uint8_t* output, std::uint32_t count,
     std::uint8_t value) noexcept {
-  fill_u32_47fd13(output, count, value);
+  fill_u32(output, count, value);
 }
 
 std::uint32_t __fastcall default_state_zero(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return byte_is_zero_43ff54(object);
+  return byte_is_zero(object);
 }
 
 std::uint32_t __fastcall default_class_below_23(
@@ -67,7 +67,7 @@ const ActionPanelInitializeDependencies kDefaultDependencies = {
     &default_unit_class,
     &default_coordinates,
     &default_copy_coordinates,
-    &action_record_special_class_407818,
+    &action_record_special_class,
     &default_fill,
     &action_expand_candidates_43652e,
     &default_state_zero,
@@ -109,7 +109,7 @@ void reset_action_panel_initialize_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_action_panel_4061fc(
+void __fastcall initialize_action_panel(
     void* receiver, void* unused_edx, std::uint8_t acting_unit,
     std::uint8_t target_unit) noexcept {
   (void)unused_edx;
@@ -145,7 +145,7 @@ void __fastcall initialize_action_panel_4061fc(
   hooks.fill_47fd13(bytes + 0x254U, 0x74U, 0U);
   bytes[0x10U] = target_unit;
 
-  (void)hooks.expand_candidates_43652e(
+  (void)hooks.expand_candidates(
       acting_record, nullptr, target_unit, bytes[0x424U], bytes + 0x11U,
       0U, 0xFFU, 0xFFU);
   store_u32(receiver, 0x428U, 0U);
@@ -157,7 +157,7 @@ void __fastcall initialize_action_panel_4061fc(
   store_u32(receiver, 0x604U, 0U);
   store_u32(receiver, 0x60CU, 0U);
   store_u32(receiver, 0x610U, 0U);
-  if (hooks.class_below_23_406710(acting_record, nullptr) != 0U) {
+  if (hooks.class_below_23(acting_record, nullptr) != 0U) {
     hooks.store_44f960(
         reinterpret_cast<void*>(kActionState), nullptr, class_id);
   }

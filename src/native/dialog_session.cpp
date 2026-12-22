@@ -61,7 +61,7 @@ constexpr std::array<std::size_t, 8> kRenderBlockOffsets = {
     0x194U, 0x1b4U, 0x1d4U, 0x1f4U};
 
 void* __fastcall default_initialize_object(void* object) noexcept {
-  return initialize_byte_10_42b520(object);
+  return initialize_byte_10(object);
 }
 
 void* __fastcall default_initialize_render_block(
@@ -75,7 +75,7 @@ void* __fastcall default_initialize_render_block(
 std::uint32_t __fastcall default_allocate_holder(
     void* holder, void* unused_edx, std::uint32_t size,
     std::uint8_t flags) noexcept {
-  return allocate_memory_holder_47f975(
+  return allocate_memory_holder(
       holder, unused_edx, size, flags);
 }
 
@@ -84,14 +84,14 @@ void __fastcall default_release_holder(void* holder) noexcept {
 }
 
 void __fastcall default_clear_images(void* object) noexcept {
-  clear_command_images_45c01b(object);
+  clear_command_images(object);
 }
 
 void __cdecl default_free_block(std::uint32_t block) noexcept {
   free_heap_block_481020(block);
 }
 
-void __cdecl pending_sort_bytes_45bdc3(
+void __cdecl pending_sort_bytes(
     void* bytes, std::uint32_t count,
     DialogSessionByteComparatorEntry compare, std::uint32_t direction,
     std::uint32_t context) noexcept {
@@ -102,7 +102,7 @@ void __cdecl pending_sort_bytes_45bdc3(
   static_cast<void>(context);
 }
 
-void __cdecl pending_allocation_error_42b540(
+void __cdecl pending_allocation_error(
     const char* message) noexcept {
   static_cast<void>(message);
 }
@@ -123,17 +123,17 @@ std::uint8_t __fastcall default_read_indexed_byte(
 
 std::uint32_t __fastcall default_resolve_indexed_value(
     const void* object, void*, std::uint32_t index) noexcept {
-  return u32_from_object_pointer_45f830(object, index);
+  return u32_from_object_pointer(object, index);
 }
 
 DialogSessionDependencies current_dependencies = {
     &exchange_global_4bcc48,
     &allocate_heap_block_480fe0,
-    &construct_game_session_45be6d,
+    &construct_game_session,
     &default_initialize,
     &default_read_indexed_byte,
     &default_resolve_indexed_value,
-    &destroy_game_session_45f680,
+    &destroy_game_session,
     &default_message_box,
     reinterpret_cast<void**>(kObjectSlot4b5e84),
     reinterpret_cast<std::uint32_t*>(kValues4b5e08),
@@ -144,7 +144,7 @@ DialogSessionConstructorDependencies current_constructor_dependencies = {
     &default_initialize_object,
     &default_initialize_render_block,
     &default_allocate_holder,
-    &pending_allocation_error_42b540,
+    &pending_allocation_error,
 };
 
 DialogSessionClearDependencies current_clear_dependencies = {
@@ -157,7 +157,7 @@ DialogSessionDestroyDependencies current_destroy_dependencies = {
 };
 
 DialogSessionOrderDependencies current_order_dependencies = {
-    &pending_sort_bytes_45bdc3,
+    &pending_sort_bytes,
     &action_stat_407126,
     &action_stat_407188,
     &action_stat_407157,
@@ -183,7 +183,7 @@ void* __fastcall initialize_render_block_4613f3(
   return block;
 }
 
-void* __fastcall construct_game_session_45be6d(void* object) noexcept {
+void* __fastcall construct_game_session(void* object) noexcept {
   auto& dependencies = current_constructor_dependencies;
   auto* const base = static_cast<std::uint8_t*>(object);
 
@@ -215,7 +215,7 @@ void* __fastcall construct_game_session_45be6d(void* object) noexcept {
   return object;
 }
 
-void __fastcall clear_command_images_45c01b(void* object) noexcept {
+void __fastcall clear_command_images(void* object) noexcept {
   auto& dependencies = current_clear_dependencies;
   auto* const base = static_cast<std::uint8_t*>(object);
   constexpr std::array<std::size_t, 4> offsets = {
@@ -225,7 +225,7 @@ void __fastcall clear_command_images_45c01b(void* object) noexcept {
   }
 }
 
-void* __fastcall destroy_game_session_45f680(
+void* __fastcall destroy_game_session(
     void* object, void*, std::uint32_t flags) noexcept {
   auto& dependencies = current_destroy_dependencies;
   dependencies.clear_images(object);
@@ -236,7 +236,7 @@ void* __fastcall destroy_game_session_45f680(
   return object;
 }
 
-void __cdecl sort_session_bytes_45bdc3(
+void __cdecl sort_session_bytes(
     void* bytes, std::uint32_t count,
     DialogSessionByteComparatorEntry compare, std::uint32_t direction,
     std::uint32_t context) noexcept {
@@ -272,7 +272,7 @@ std::uint32_t __fastcall action_rank_407872(
   return result;
 }
 
-int __cdecl compare_session_mode0_45dcee(
+int __cdecl compare_session_mode0(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
   const auto left_value = field_u16_42a910(
@@ -282,7 +282,7 @@ int __cdecl compare_session_mode0_45dcee(
   return signed_dword(static_cast<std::uint32_t>(left_value) - right_value);
 }
 
-int __cdecl compare_session_mode1_45dd32(
+int __cdecl compare_session_mode1(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
   const auto left_value = action_rank_407872(
@@ -292,7 +292,7 @@ int __cdecl compare_session_mode1_45dd32(
   return signed_dword(right_value - left_value);
 }
 
-int __cdecl compare_session_mode2_45dd81(
+int __cdecl compare_session_mode2(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
   const auto left_value = record_byte_2c(
@@ -302,7 +302,7 @@ int __cdecl compare_session_mode2_45dd81(
   return signed_dword(static_cast<std::uint32_t>(right_value) - left_value);
 }
 
-int __cdecl compare_session_mode3_45ddd0(
+int __cdecl compare_session_mode3(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
   const auto right_value = current_order_dependencies.action_stat_mode3(
@@ -312,7 +312,7 @@ int __cdecl compare_session_mode3_45ddd0(
   return signed_dword(right_value - left_stat);
 }
 
-int __cdecl compare_session_mode4_45de14(
+int __cdecl compare_session_mode4(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
   const auto right_value = current_order_dependencies.action_stat_mode4(
@@ -322,7 +322,7 @@ int __cdecl compare_session_mode4_45de14(
   return signed_dword(right_value - left_value);
 }
 
-int __cdecl compare_session_mode5_45de58(
+int __cdecl compare_session_mode5(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
   const auto right_value = current_order_dependencies.action_stat_mode5(
@@ -332,27 +332,27 @@ int __cdecl compare_session_mode5_45de58(
   return signed_dword(right_value - left_value);
 }
 
-void __fastcall order_session_45de9c(
+void __fastcall order_session(
     void* object, void*, std::uint32_t mode) noexcept {
   DialogSessionByteComparatorEntry compare = nullptr;
   switch (mode) {
     case 0U:
-      compare = &compare_session_mode0_45dcee;
+      compare = &compare_session_mode0;
       break;
     case 1U:
-      compare = &compare_session_mode1_45dd32;
+      compare = &compare_session_mode1;
       break;
     case 2U:
-      compare = &compare_session_mode2_45dd81;
+      compare = &compare_session_mode2;
       break;
     case 3U:
-      compare = &compare_session_mode3_45ddd0;
+      compare = &compare_session_mode3;
       break;
     case 4U:
-      compare = &compare_session_mode4_45de14;
+      compare = &compare_session_mode4;
       break;
     case 5U:
-      compare = &compare_session_mode5_45de58;
+      compare = &compare_session_mode5;
       break;
     default:
       break;
@@ -368,8 +368,8 @@ void __fastcall order_session_45de9c(
       const_cast<std::uint8_t*>(base + 0x0a), count, compare, 0U, context);
 }
 
-void __fastcall refresh_session_order_45f7d0(void* object) noexcept {
-  order_session_45de9c(object, nullptr, current_order_state.active_mode);
+void __fastcall refresh_session_order(void* object) noexcept {
+  order_session(object, nullptr, current_order_state.active_mode);
 }
 
 DialogSessionDependencies& dialog_session_dependencies() noexcept {
@@ -380,11 +380,11 @@ void reset_dialog_session_dependencies() noexcept {
   current_dependencies = {
       &exchange_global_4bcc48,
       &allocate_heap_block_480fe0,
-      &construct_game_session_45be6d,
+      &construct_game_session,
       &default_initialize,
       &default_read_indexed_byte,
       &default_resolve_indexed_value,
-      &destroy_game_session_45f680,
+      &destroy_game_session,
       &default_message_box,
       reinterpret_cast<void**>(kObjectSlot4b5e84),
       reinterpret_cast<std::uint32_t*>(kValues4b5e08),
@@ -402,7 +402,7 @@ void reset_dialog_session_constructor_dependencies() noexcept {
       &default_initialize_object,
       &default_initialize_render_block,
       &default_allocate_holder,
-      &pending_allocation_error_42b540,
+      &pending_allocation_error,
   };
 }
 
@@ -433,7 +433,7 @@ DialogSessionOrderDependencies& dialog_session_order_dependencies() noexcept {
 
 void reset_dialog_session_order_dependencies() noexcept {
   current_order_dependencies = {
-      &pending_sort_bytes_45bdc3,
+      &pending_sort_bytes,
       &action_stat_407126,
       &action_stat_407188,
       &action_stat_407157,
@@ -448,7 +448,7 @@ void reset_dialog_session_order_state() noexcept {
   current_order_state = {};
 }
 
-void* __cdecl run_game_session_dialog_45e6b3(
+void* __cdecl run_game_session_dialog(
     void* units, std::uint32_t active_count, std::int32_t limit) noexcept {
   auto& dependencies = current_dependencies;
 

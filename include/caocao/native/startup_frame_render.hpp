@@ -32,29 +32,29 @@ struct StartupFrameRenderDependencies {
 StartupFrameRenderDependencies& startup_frame_render_dependencies() noexcept;
 void reset_startup_frame_render_dependencies() noexcept;
 
-std::uint32_t& startup_image_cache_a_48bad8() noexcept;
-std::uint32_t& startup_image_cache_b_48badc() noexcept;
-std::uint32_t& startup_image_side_497a74() noexcept;
+std::uint32_t& startup_image_cache_a() noexcept;
+std::uint32_t& startup_image_cache_b() noexcept;
+std::uint32_t& startup_image_side() noexcept;
 
 // Native function 0x0041E8BA. Select surface zero and blit one fixed 0x40 by
 // 0x50 startup bitmap.
-void __cdecl draw_fixed_startup_image_41e8ba(
+void __cdecl draw_fixed_startup_image(
     std::int32_t x, std::int32_t y, const std::uint8_t* bitmap) noexcept;
 
 // Native function 0x0041E8E1. Reduce the selector modulo 0xE4, update the
 // alternating A/B resource cache and draw that page through 0x0041E8BA.
-void __cdecl draw_cached_startup_image_41e8e1(
+void __cdecl draw_cached_startup_image(
     std::int32_t x, std::int32_t y, std::uint32_t selector) noexcept;
 
 // Native function 0x0041E61F. Select surface mode seven and capture an
 // arbitrary bitmap rectangle from the current surface.
-void __cdecl capture_mode_seven_bitmap_41e61f(
+void __cdecl capture_mode_seven_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* bitmap) noexcept;
 
 // Native function 0x0041E64A. Select surface zero and mode seven, configure
 // the primary surface from the supplied color and draw one bitmap rectangle.
-void __cdecl draw_configured_bitmap_41e64a(
+void __cdecl draw_configured_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint32_t color,
     const std::uint8_t* bitmap) noexcept;

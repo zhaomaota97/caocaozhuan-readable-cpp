@@ -11,7 +11,7 @@
 namespace {
 
 using caocao::native::TextLayoutCursor;
-using caocao::native::process_text_character_40edc0;
+using caocao::native::process_text_character;
 using caocao::native::reset_text_character_parser_dependencies;
 using caocao::native::set_differential_global_value;
 using caocao::native::text_character_parser_dependencies;
@@ -75,7 +75,7 @@ TextLayoutCursor make_cursor() {
 
 std::uint32_t parse(TextLayoutCursor& cursor, std::uint8_t character,
                     std::uint32_t mode = 0) {
-  return process_text_character_40edc0(cursor, character, mode);
+  return process_text_character(cursor, character, mode);
 }
 
 }  // namespace

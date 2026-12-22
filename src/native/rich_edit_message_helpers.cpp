@@ -31,7 +31,7 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
 
 void __fastcall system_play_forced_sound(
     void* sound_state, void* unused, std::int32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       static_cast<DirectSoundState*>(sound_state), unused, sound);
 }
 
@@ -88,12 +88,12 @@ void reset_rich_edit_message_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl update_fixed_rich_edit_bold_465392() noexcept {
+void __cdecl update_fixed_rich_edit_bold() noexcept {
   auto& hooks = rich_edit_message_dependencies();
   hooks.play_forced_sound(address_pointer(kFixedSoundState), nullptr, 0);
 }
 
-std::int32_t __fastcall rich_edit_choice_bias_465453(
+std::int32_t __fastcall rich_edit_choice_bias(
     const void* object, void*, std::int32_t index) noexcept {
   auto& hooks = rich_edit_message_dependencies();
   switch (hooks.read_choice(object, index)) {

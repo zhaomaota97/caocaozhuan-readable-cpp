@@ -71,7 +71,7 @@ std::intptr_t __stdcall send_message(
 
 void seed_table(std::uint32_t action_class, std::uint32_t pattern) {
   std::size_t count = 0;
-  auto* const table = differential_action_equipment_table_4af4c0(count);
+  auto* const table = differential_action_equipment_table(count);
   std::fill(table, table + count, 0U);
   for (std::uint32_t slot = 0; slot < 0x44U; ++slot) {
     table[slot * 0x46U + 0x11U + action_class] =
@@ -81,7 +81,7 @@ void seed_table(std::uint32_t action_class, std::uint32_t pattern) {
 
 void seed_selection(std::uint32_t selected, std::uint32_t action_index,
                     std::uint8_t action_class, std::uint8_t level) {
-  set_selected_action_list_index_4b7504(selected);
+  set_selected_action_list_index(selected);
   for (std::uint32_t index = 0; index < 0x200U; ++index) {
     set_differential_game_lookup_value(0x004B6CF0U + index * 4U,
                                        0xFFFFFFFFU);
@@ -90,7 +90,7 @@ void seed_selection(std::uint32_t selected, std::uint32_t action_index,
     set_differential_game_lookup_value(0x004B6CF0U + selected * 4U,
                                        action_index);
   }
-  auto* const record = differential_action_record_4a1b68(action_index);
+  auto* const record = differential_action_record(action_index);
   std::fill(record, record + 0x48U, 0U);
   record[0x2B] = action_class;
   record[0x2C] = level;
@@ -111,28 +111,28 @@ int main() {
   object.send_message = &send_message;
 
   events.clear();
-  refresh_action_equipment_panel_478615(
+  refresh_action_equipment_panel(
       reinterpret_cast<void*>(0x00600000U));
   expect(events == "g=1313/r/");
 
   reset_action_equipment_panel_dependencies();
   panel.get_dlg_item = &get_missing_item;
   events.clear();
-  refresh_action_equipment_panel_478615(nullptr);
+  refresh_action_equipment_panel(nullptr);
   expect(events == "g=1313/");
 
   std::size_t table_size = 0;
-  auto* const table = differential_action_equipment_table_4af4c0(table_size);
+  auto* const table = differential_action_equipment_table(table_size);
   expect(table_size == 0x44U * 0x46U);
   table[0x11U + 5U] = 0xA5U;
-  expect(action_equipment_slot_byte_409580(table, nullptr, 5U) == 0xA5U);
+  expect(action_equipment_slot_byte(table, nullptr, 5U) == 0xA5U);
 
   events.clear();
   additions = 0U;
   seed_table(2U, 1U);
   seed_selection(1U, 0U, 2U, 5U);
   std::array<std::uint8_t, 0x60> fixed_object{};
-  refresh_action_equipment_object_4658c0(fixed_object.data(), nullptr);
+  refresh_action_equipment_object(fixed_object.data(), nullptr);
   expect(additions == 5U);
   expect(events.find("l=2:0:2/p/") == 0U);
   expect(events.find("a=0:1/") != std::string::npos);
@@ -147,7 +147,7 @@ int main() {
   std::copy_n(reinterpret_cast<const std::uint8_t*>(&window), sizeof(window),
               fixed_object.data() + 0x10);
   seed_selection(0xFFFFU, 0U, 2U, 5U);
-  refresh_action_equipment_object_4658c0(fixed_object.data(), nullptr);
+  refresh_action_equipment_object(fixed_object.data(), nullptr);
   expect(additions == 0U);
   expect(events.find("m=6356992:4105:0:0/") == 0U);
 

@@ -168,7 +168,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_detail_dependencies() = dependencies();
-  draw_action_dialog_detail_46a6ae(
+  draw_action_dialog_detail(
       object.data(), nullptr,
       reinterpret_cast<void*>(kDeviceContext), selected_window());
   reset_action_dialog_detail_dependencies();

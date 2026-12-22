@@ -96,7 +96,7 @@ inline std::uint8_t find_unit_by_action(std::uint32_t action) noexcept {
 inline void store_unit_field(
     std::uint8_t* unit, std::uint32_t value) noexcept {
   const auto* const base =
-      caocao::native::differential_unit_record_4b2c50(0U);
+      caocao::native::differential_unit_record(0U);
   const auto index = static_cast<std::uint32_t>(unit - base) / 0x24U;
   context().trace += "store=" +
       hex32(0x004B2C50U + index * 0x24U) + ':' + hex32(value) + ';';

@@ -51,7 +51,7 @@ char* __cdecl append_zero_string_4811a0(
 // A non-null prefix is copied first and followed by the fixed backslash at
 // 0x48B3FC; the filename is always appended. The buffer is not cleared when
 // the prefix is null, matching the native global persistence.
-char* __cdecl build_game_path_418e90(
+char* __cdecl build_game_path(
     const char* prefix, const char* filename) noexcept;
 
 struct CurrentDirectoryPathDependencies {
@@ -64,12 +64,12 @@ void reset_current_directory_path_dependencies() noexcept;
 
 // Native function 0x00418ED4: query up to 0x104 current-directory bytes, ignore
 // the query result, and join the unmodified stack buffer with the filename.
-char* __cdecl build_current_directory_path_418ed4(
+char* __cdecl build_current_directory_path(
     const char* filename) noexcept;
 
 // Native function 0x00418F06: copy the fixed relative-directory string . and
 // join it with the filename through 0x00418E90.
-char* __cdecl build_relative_path_418f06(const char* filename) noexcept;
+char* __cdecl build_relative_path(const char* filename) noexcept;
 
 struct FileOpenDependencies {
   FileNamePathEntry current_directory_path;
@@ -87,7 +87,7 @@ void reset_file_path_state() noexcept;
 // A high size dword returns zero immediately without closing the find handle;
 // otherwise every nonzero returned handle, including INVALID_HANDLE_VALUE, is
 // passed to FindClose and the low size dword is returned.
-std::uint32_t __cdecl query_file_size_419330(const char* path) noexcept;
+std::uint32_t __cdecl query_file_size(const char* path) noexcept;
 
 // Native function 0x00418F5C. The object address is the handle holder in ECX;
 // its first dword is the opened handle. Modes 0/3/4/default request GENERIC_READ, 1/5
@@ -100,10 +100,10 @@ std::uint32_t __cdecl query_file_size_419330(const char* path) noexcept;
 struct NativeFileHandle {
   void* handle;
 
-  std::uint32_t __thiscall open_file_with_retry_418f5c(
+  std::uint32_t __thiscall open_file_with_retry(
       const char* filename, std::uint16_t mode) noexcept;
 
-  std::uint32_t __thiscall open_or_create_file_4190bb(
+  std::uint32_t __thiscall open_or_create_file(
       const char* filename) noexcept;
 };
 

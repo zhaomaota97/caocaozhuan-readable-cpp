@@ -108,13 +108,13 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.function) {
     case 0x00421879U:
-      caocao::native::present_scene_event_421879(
+      caocao::native::present_scene_event(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.arg0)),
           nullptr, static_cast<std::int32_t>(vector.arg0),
           static_cast<std::int32_t>(vector.arg1));
       break;
     case 0x004698AFU:
-      result = caocao::native::send_overview_message_4698af(
+      result = caocao::native::send_overview_message(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.arg0)),
           nullptr);
       break;

@@ -33,6 +33,6 @@ void reset_settings_tab_switch_dependencies() noexcept;
 // change sound only when that page was visible and differs from the request,
 // normalize -1 to page zero, show the requested page with command five and
 // publish the selected index through global 0x0048E9A8.
-void __cdecl select_settings_tab_4790da(std::int32_t tab) noexcept;
+void __cdecl select_settings_tab(std::int32_t tab) noexcept;
 
 }  // namespace caocao::native

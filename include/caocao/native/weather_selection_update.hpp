@@ -66,7 +66,7 @@ void reset_weather_selection_update_dependencies() noexcept;
 // selection zero to five and seven to zero. Only a changed weather table value
 // kills timer 999, reloads MEFF.E5 and its centred map record, presents it,
 // loads the matching WEATHER.E5 frame and restarts timer 999 after 500 ms.
-void __fastcall update_weather_selection_449f91(
+void __fastcall update_weather_selection(
     void* receiver, void* unused_edx, std::uint32_t requested) noexcept;
 
 }  // namespace caocao::native

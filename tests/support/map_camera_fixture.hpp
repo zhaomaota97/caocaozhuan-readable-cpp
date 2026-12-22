@@ -93,7 +93,7 @@ inline std::int32_t __stdcall send_message(
 }
 
 inline void __fastcall refresh_state(void* object, void*) noexcept {
-  const auto address = object == window_layout_object_4b4250()
+  const auto address = object == window_layout_object()
                            ? 0x004B4250U
                            : static_cast<std::uint32_t>(
                                  reinterpret_cast<std::uintptr_t>(object));
@@ -103,7 +103,7 @@ inline void __fastcall refresh_state(void* object, void*) noexcept {
 inline void __fastcall move_camera(
     void* object, void*, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept {
-  const auto address = object == window_layout_object_4b4250()
+  const auto address = object == window_layout_object()
                            ? 0x004B4250U
                            : static_cast<std::uint32_t>(
                                  reinterpret_cast<std::uintptr_t>(object));
@@ -165,7 +165,7 @@ inline std::string run(const Vector& vector) {
   map_camera_size_dependencies() = {
       &send_message, &refresh_state, &move_camera,
       &invalidate_rect, &update_window};
-  handle_window_size_message_47bf83(
+  handle_window_size_message(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.wparam, vector.lparam);
   reset_map_camera_size_dependencies();

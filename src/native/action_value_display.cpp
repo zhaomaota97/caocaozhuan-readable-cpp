@@ -36,13 +36,13 @@ void __cdecl unavailable_draw(
 std::uint32_t __cdecl default_title_four(
     std::uint32_t mode, const void* text, const void*,
     std::uint32_t) noexcept {
-  return execute_title_menu_action_42f699(
+  return execute_title_menu_action(
       mode, static_cast<const std::uint32_t*>(text));
 }
 
 std::uint32_t __cdecl default_title_three(
     std::uint32_t mode, const void* text, const void*) noexcept {
-  return execute_title_menu_action_42f699(
+  return execute_title_menu_action(
       mode, static_cast<const std::uint32_t*>(text));
 }
 
@@ -65,7 +65,7 @@ std::uint8_t __fastcall fast_indexed_byte_11(
 
 std::uint8_t __fastcall fast_tier(
     const void* record, void*, std::uint32_t index) noexcept {
-  return field_tier_4072fc(record, index);
+  return field_tier(record, index);
 }
 
 std::uint8_t __fastcall fast_triple_2f(
@@ -102,7 +102,7 @@ std::uint8_t __fastcall fast_indexed_byte_2e(
 
 std::uint32_t __fastcall fast_active(
     const void* record, void*) noexcept {
-  return nested_early_state_flag_40c76e(record) ? 1U : 0U;
+  return nested_early_state_flag(record) ? 1U : 0U;
 }
 
 void* __fastcall fast_self(void* record, void*) noexcept {
@@ -116,13 +116,13 @@ void __fastcall default_sound(
 }
 
 constexpr ActionValueDisplayDependencies kDefaultDependencies = {
-    &signed_saturating_sum_47fa89,
+    &signed_saturating_sum,
     &fast_record_word,
     &fast_indexed_byte_02,
     &fast_tier,
-    &increment_action_value_406e17,
-    &add_action_progress_4073b8,
-    &global_byte_4ac63c_equals_3_40b922,
+    &increment_action_value,
+    &add_action_progress,
+    &global_byte_4ac63c_equals_3,
     &unavailable_progress_event,
     &default_sound,
     &default_title_four,
@@ -136,9 +136,9 @@ constexpr ActionValueDisplayDependencies kDefaultDependencies = {
     &fast_indexed_byte_2e,
     &fast_record_byte_2d,
     &fast_active,
-    &toggle_action_selection_479a01,
+    &toggle_action_selection,
     &unavailable_render,
-    &draw_action_unit_card_450984,
+    &draw_action_unit_card,
 };
 
 ActionValueDisplayDependencies dependencies = kDefaultDependencies;
@@ -171,7 +171,7 @@ void reset_action_value_display_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall increment_action_value_406e17(
+void __fastcall increment_action_value(
     void* record, void* unused_edx, std::uint8_t field,
     std::int32_t amount) noexcept {
   increment_action_value_406e17_with_dependencies(
@@ -196,7 +196,7 @@ void __fastcall increment_action_value_406e17_with_dependencies(
   }
 }
 
-std::uint8_t __fastcall add_action_progress_4073b8(
+std::uint8_t __fastcall add_action_progress(
     void* record, void* unused_edx, std::uint8_t amount,
     std::int32_t rebuild) noexcept {
   return add_action_progress_4073b8_with_dependencies(
@@ -242,7 +242,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
     }
     hooks.sound_47467a(
         reinterpret_cast<void*>(kDirectSoundState), 0x0B, 1);
-    (void)hooks.title_action_four_42f699(
+    (void)hooks.title_action_four(
         2U, reinterpret_cast<const void*>(kProgressText),
         bytes + 8U, bytes[0x2C]);
 
@@ -252,7 +252,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
       const auto value = hooks.indexed_byte_409580(
           item, nullptr, bytes[0x2B]);
       if (value == bytes[0x2C]) {
-        (void)hooks.title_action_three_42f699(
+        (void)hooks.title_action_three(
             2U, reinterpret_cast<const void*>(kItemText),
             hooks.self_45f710(item, nullptr));
       }
@@ -286,7 +286,7 @@ void __fastcall set_action_digit_408950_with_dependencies(
   }
 }
 
-void __fastcall set_action_secondary_digit_4082d6(
+void __fastcall set_action_secondary_digit(
     void* record, void* unused_edx, std::uint32_t mode,
     std::int32_t value) noexcept {
   set_action_secondary_digit_4082d6_with_dependencies(
@@ -330,7 +330,7 @@ void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
   }
 }
 
-void __fastcall refresh_action_value_display_405c6c(
+void __fastcall refresh_action_value_display(
     void* receiver, void* unused_edx) noexcept {
   refresh_action_value_display_405c6c_with_dependencies(
       receiver, unused_edx, dependencies);

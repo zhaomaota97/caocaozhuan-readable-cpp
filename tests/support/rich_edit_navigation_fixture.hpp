@@ -309,9 +309,9 @@ inline std::string run(const Vector& vector) {
   const auto initial_second = point.second;
   std::int32_t result = 0;
   if (vector.function == 0x004638f9U) {
-    result = select_rich_edit_line_4638f9(object.data(), nullptr, &point);
+    result = select_rich_edit_line(object.data(), nullptr, &point);
   } else if (vector.function == 0x004639d7U) {
-    format_rich_edit_lines_4639d7(object.data());
+    format_rich_edit_lines(object.data());
   } else if (vector.function == 0x00463a66U) {
     alignas(4) std::array<std::uint8_t, 0x40> draw_item{};
     write_field(draw_item.data(), 0x00U, vector.message);
@@ -327,13 +327,13 @@ inline std::string run(const Vector& vector) {
                             ? 0 : vector.line_heights.front();
     write_field(draw_item.data(), 0x28U,
                 std::bit_cast<std::uint32_t>(bottom));
-    result = draw_rich_edit_control_line_463a66(
+    result = draw_rich_edit_control_line(
         object.data(), nullptr, draw_item.data());
   } else if (vector.function == 0x00463811U) {
     point.first = std::bit_cast<std::int32_t>(vector.lparam & 0xffffU);
     point.second = std::bit_cast<std::int32_t>(
         (vector.lparam >> 16U) & 0xffffU);
-    result = dispatch_rich_edit_mouse_message_463811(
+    result = dispatch_rich_edit_mouse_message(
         object.data(), nullptr, vector.message, vector.wparam, vector.lparam);
   } else {
     throw std::runtime_error("unknown rich-edit navigation function");

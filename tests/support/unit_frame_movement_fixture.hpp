@@ -107,7 +107,7 @@ inline std::string object_label(const void* pointer) {
 }
 
 inline std::string record_label(const void* pointer) {
-  const auto base = caocao::native::differential_action_record_4a1b68(0U);
+  const auto base = caocao::native::differential_action_record(0U);
   const auto value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(pointer));
   const auto base_value = static_cast<std::uint32_t>(
@@ -324,7 +324,7 @@ inline std::string run(const Vector& vector) {
 
   if (vector.operation == "move") {
     install_movement_dependencies();
-    caocao::native::move_unit_frame_432af4(
+    caocao::native::move_unit_frame(
         workspace.data(), nullptr, vector.lookup,
         static_cast<std::int32_t>(vector.target_x),
         static_cast<std::int32_t>(vector.target_y));
@@ -332,17 +332,17 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == "hide" || vector.operation == "show") {
     install_presence_dependencies();
     if (vector.operation == "hide") {
-      caocao::native::hide_unit_frame_433070(
+      caocao::native::hide_unit_frame(
           workspace.data(), nullptr, vector.lookup);
     } else {
-      caocao::native::show_unit_frame_4331be(
+      caocao::native::show_unit_frame(
           workspace.data(), nullptr, vector.identity, vector.x,
           static_cast<std::int32_t>(vector.target_y));
     }
     caocao::native::reset_unit_frame_presence_dependencies();
   } else {
     install_animation_dependencies();
-    caocao::native::animate_unit_frame_432ed9(
+    caocao::native::animate_unit_frame(
         workspace.data(), nullptr, vector.index, vector.prepare,
         vector.animate);
     caocao::native::reset_unit_frame_animation_dependencies();

@@ -36,7 +36,7 @@ void reset_action_chance_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall unit_chance_stat_43f84d(
+std::uint32_t __fastcall unit_chance_stat(
     const void* unit_record, void*) noexcept {
   auto& hooks = action_chance_dependencies();
   const auto gate_class = static_cast<std::uint8_t>(

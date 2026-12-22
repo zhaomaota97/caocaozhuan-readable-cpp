@@ -24,7 +24,7 @@ void reset_object_storage_initialization_dependencies() noexcept;
 // 250 times from receiver +0x19 with a five-byte stride, invoke identity at
 // receiver +0x508, write zero to receiver +0x520 and +0x14, then return the
 // original receiver.
-void* __fastcall initialize_object_storage_44f8a0(
+void* __fastcall initialize_object_storage(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

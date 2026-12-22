@@ -195,7 +195,7 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 0x20> receiver{};
   receiver[4] = static_cast<std::uint8_t>(vector.initial_selection);
   receiver[0x11] = 0;
-  caocao::native::update_weather_selection_449f91(
+  caocao::native::update_weather_selection(
       receiver.data(), nullptr, vector.requested);
   caocao::native::reset_weather_selection_update_dependencies();
   return "name=" + vector.name + " events=" + events + "selection=" +

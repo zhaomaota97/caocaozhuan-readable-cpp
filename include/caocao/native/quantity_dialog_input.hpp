@@ -53,7 +53,7 @@ void reset_quantity_dialog_value_update_dependencies() noexcept;
 // update the edit control and purchase/sale message, and enable the accept
 // control. The rejected state disables accept and renders the applicable fixed
 // price message.
-void __fastcall update_quantity_dialog_value_46e1ac(
+void __fastcall update_quantity_dialog_value(
     void* object, void*, std::uint32_t value, std::int32_t translated) noexcept;
 
 using QuantityDialogInputHideCaretEntry = std::int32_t(__stdcall*)(
@@ -79,7 +79,7 @@ void reset_quantity_dialog_window_message_dependencies() noexcept;
 // control's 0x300 command notification and WM_VSCROLL by reading the dialog
 // integer and updating the quantity, then dispatch every message through
 // virtual slot +4 and preserve that slot's EAX result.
-std::uint32_t __fastcall handle_quantity_dialog_message_46de9c(
+std::uint32_t __fastcall handle_quantity_dialog_message(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uintptr_t lparam) noexcept;
 

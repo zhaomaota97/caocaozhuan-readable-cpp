@@ -20,7 +20,7 @@ void reset_action_sound_state_dependencies() noexcept;
 // Native function 0x0041DBBC. Bind the sound definition, selected unit and its
 // action class into the action-sound state object and initialize its control
 // fields.
-void __fastcall initialize_action_sound_state_41dbbc(
+void __fastcall initialize_action_sound_state(
     void* state, void* unused_edx, std::uint8_t sound,
     std::uint8_t unit) noexcept;
 

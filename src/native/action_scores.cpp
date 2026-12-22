@@ -55,7 +55,7 @@ std::uint32_t __fastcall default_unit_stat_4(
 std::uint32_t __cdecl default_validate_target(
     std::uint8_t action, std::uint8_t unit, std::uint8_t target,
     std::int32_t show_message) noexcept {
-  return validate_action_target_420422(
+  return validate_action_target(
       action, unit, target, show_message);
 }
 
@@ -140,14 +140,14 @@ std::uint32_t strength_ratio(
     std::uint32_t attacker, std::uint32_t target) noexcept {
   if (attacker >= target * 2U) return 100U;
   if (attacker >= target) {
-    return unsigned_saturating_subtract_47fa9e(attacker, target) * 10U /
+    return unsigned_saturating_subtract(attacker, target) * 10U /
         target + 90U;
   }
   if (attacker >= target / 2U) {
-    return unsigned_saturating_subtract_47fa9e(attacker, target / 2U) * 30U /
+    return unsigned_saturating_subtract(attacker, target / 2U) * 30U /
         (target / 2U) + 60U;
   }
-  return unsigned_saturating_subtract_47fa9e(attacker, target / 3U) * 30U /
+  return unsigned_saturating_subtract(attacker, target / 3U) * 30U /
       (target / 3U) + 30U;
 }
 
@@ -169,7 +169,7 @@ std::uint32_t __fastcall source_class_gate_44005d(
       ? 1U : 0U;
 }
 
-std::uint32_t __fastcall relation_probability_43b50d(
+std::uint32_t __fastcall relation_probability(
     const void* acting_record, void*, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept {
   auto& hooks = action_score_dependencies();
@@ -203,17 +203,17 @@ std::uint32_t __fastcall relation_probability_43b50d(
   std::uint32_t score = strength_ratio(source_strength, target_strength);
 
   if (hooks.record_has_marker(source_record, nullptr, 0x27U) != 0U) {
-    score = signed_saturating_sum_47fa89(
+    score = signed_saturating_sum(
         score, hooks.record_marker_value(
                    source_record, nullptr, 0x27U), 100U);
   }
   if (hooks.record_has_marker(target_record, nullptr, 0x35U) != 0U) {
-    score = unsigned_saturating_subtract_47fa9e(
+    score = unsigned_saturating_subtract(
         score, hooks.record_marker_value(
                    target_record, nullptr, 0x35U));
   }
   if (hooks.record_has_marker(target_record, nullptr, 0x37U) != 0U) {
-    score = unsigned_saturating_subtract_47fa9e(
+    score = unsigned_saturating_subtract(
         score, hooks.record_marker_value(
                    target_record, nullptr, 0x37U));
   }
@@ -227,7 +227,7 @@ std::uint32_t __fastcall action_probability_43b4b0(
     std::uint8_t mode, std::uint8_t action) noexcept {
   auto& hooks = action_score_dependencies();
   const auto probability = static_cast<std::uint8_t>(mode) == 1U
-      ? relation_probability_43b50d(
+      ? relation_probability(
             acting_record, nullptr, 0, enemy_record, action)
       : hooks.score_action(
             acting_record, nullptr, 0, enemy_record, action);
@@ -275,17 +275,17 @@ std::uint32_t __fastcall action_score_43b73f(
   const void* const source_record = action_record(source_action);
   const void* const target_record = action_record(target_action);
   if (hooks.record_has_marker(source_record, nullptr, 0x34U) != 0U) {
-    score = signed_saturating_sum_47fa89(
+    score = signed_saturating_sum(
         score, hooks.record_marker_value(
                    source_record, nullptr, 0x34U), 100U);
   }
   if (hooks.record_has_marker(target_record, nullptr, 0x36U) != 0U) {
-    score = unsigned_saturating_subtract_47fa9e(
+    score = unsigned_saturating_subtract(
         score, hooks.record_marker_value(
                    target_record, nullptr, 0x36U));
   }
   if (hooks.record_has_marker(target_record, nullptr, 0x37U) != 0U) {
-    score = unsigned_saturating_subtract_47fa9e(
+    score = unsigned_saturating_subtract(
         score, hooks.record_marker_value(
                    target_record, nullptr, 0x37U));
   }

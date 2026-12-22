@@ -45,19 +45,19 @@ void* __stdcall system_get_dialog_item(
 }
 
 bool __cdecl system_query_dialog_item(void* window) noexcept {
-  return query_window_session_end_41b8af(window);
+  return query_window_session_end(window);
 }
 
 void __fastcall system_set_state_bits(
     void* receiver, void* unused_edx, std::uint32_t mask) noexcept {
   (void)unused_edx;
-  enable_global_triplet_bits_40dba3(receiver, mask);
+  enable_global_triplet_bits(receiver, mask);
 }
 
 void __fastcall system_clear_state_bits(
     void* receiver, void* unused_edx, std::uint32_t mask) noexcept {
   (void)unused_edx;
-  disable_global_triplet_bits_40dbc6(receiver, mask);
+  disable_global_triplet_bits(receiver, mask);
 }
 
 void __fastcall system_store_choice(
@@ -181,13 +181,13 @@ void reset_configuration_window_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl toggle_configuration_state_from_item_41b8ef(
+void __cdecl toggle_configuration_state_from_item(
     void* parent, std::int32_t identifier, std::uint16_t mask) noexcept {
   toggle_configuration_state_from_item_41b8ef_with_dependencies(
       parent, identifier, mask, dependencies);
 }
 
-void __cdecl apply_configuration_window_selection_41b92d(
+void __cdecl apply_configuration_window_selection(
     void* parent) noexcept {
   apply_configuration_window_selection_41b92d_with_dependencies(
       parent, dependencies);

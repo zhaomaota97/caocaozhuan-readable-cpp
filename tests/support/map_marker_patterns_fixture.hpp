@@ -110,19 +110,19 @@ inline std::string run(const Vector& vector) {
   detail::active = &vector;
   detail::cell_events.clear();
   detail::configure_dependencies();
-  reset_neighbor_coordinate_scratch_4359f5();
+  reset_neighbor_coordinate_scratch();
 
   if (vector.function == 0x0045389FU) {
-    mark_adjacent_cells_45389f(static_cast<std::uint16_t>(vector.position));
+    mark_adjacent_cells(static_cast<std::uint16_t>(vector.position));
   } else if (vector.function == 0x00453913U) {
-    mark_diagonal_cells_453913(static_cast<std::uint16_t>(vector.position));
+    mark_diagonal_cells(static_cast<std::uint16_t>(vector.position));
   } else if (vector.function == 0x00453978U) {
-    mark_entire_map_453978();
+    mark_entire_map();
   } else {
     throw std::runtime_error("unknown marker function");
   }
 
-  const auto* const scratch = neighbor_coordinate_scratch_4359f5();
+  const auto* const scratch = neighbor_coordinate_scratch();
   std::ostringstream output;
   output << vector.name << '\t' << detail::cell_events
          << '\t' << detail::hex(scratch[0], 2)

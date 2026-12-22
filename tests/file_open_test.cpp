@@ -53,7 +53,7 @@ std::uint32_t query_find_size(
   auto& dependencies = caocao::native::file_find_dependencies();
   dependencies.find_first_file = &fake_find_first;
   dependencies.find_close = &fake_find_close;
-  return caocao::native::query_file_size_419330("FIND.DAT");
+  return caocao::native::query_file_size("FIND.DAT");
 }
 
 }  // namespace
@@ -105,8 +105,8 @@ int main() {
 
   using namespace caocao::native;
   reset_file_path_state();
-  (void)build_game_path_418e90("A", "B");
-  if (std::string(build_game_path_418e90(nullptr, "C")) != "A\\BC") return 19;
+  (void)build_game_path("A", "B");
+  if (std::string(build_game_path(nullptr, "C")) != "A\\BC") return 19;
 
   const auto valid_handle = reinterpret_cast<void*>(0x1234U);
   if (query_find_size(valid_handle, 0, 0x5678U) != 0x5678U ||

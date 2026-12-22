@@ -99,7 +99,7 @@ bool expect(bool condition, const char* message) {
 
 std::uint32_t run(State& state) {
   const std::uint8_t position[2] = {10, 10};
-  return action_has_adjacent_opponent_437d59(
+  return action_has_adjacent_opponent(
       state.self.data(), nullptr, position);
 }
 

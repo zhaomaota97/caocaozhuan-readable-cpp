@@ -54,12 +54,12 @@ const CampaignTransitionInitializationDependencies kDefaultDependencies = {
     &default_copy_coordinates,
     &default_query_resource,
     &default_record_byte,
-    &campaign_transition_coordinate_4b2c18(),
+    &campaign_transition_coordinate(),
     &campaign_transition_object_4b2c0c(),
     &campaign_transition_object_4b2c04(),
-    &campaign_transition_record_4b2c14(),
-    &campaign_transition_flag_4b2c10(),
-    &campaign_transition_value_4b2c08(),
+    &campaign_transition_record(),
+    &campaign_transition_flag(),
+    &campaign_transition_value(),
 };
 
 CampaignTransitionInitializationDependencies dependencies =
@@ -86,7 +86,7 @@ void reset_campaign_transition_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl initialize_campaign_transition_434f84() noexcept {
+void __cdecl initialize_campaign_transition() noexcept {
   auto& hooks = campaign_transition_initialization_dependencies();
 
   const auto record_index = hooks.find_unit_477adc(

@@ -155,11 +155,11 @@ inline std::string run(const Vector& vector) {
       static_cast<std::uint32_t>(vector.x) |
       (static_cast<std::uint32_t>(vector.y) << 8U);
   if (vector.function == 0x004539DCU) {
-    set_map_outline_4539dc(
+    set_map_outline(
         &state, nullptr, packed_position, vector.pattern,
         vector.include_center);
   } else if (vector.function == 0x00453A40U) {
-    mark_unit_outline_453a40(&state, nullptr, vector.unit);
+    mark_unit_outline(&state, nullptr, vector.unit);
   } else {
     throw std::runtime_error("unknown marker entry function");
   }

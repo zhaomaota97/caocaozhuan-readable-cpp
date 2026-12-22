@@ -19,7 +19,7 @@ constexpr std::uintptr_t kSelectionError48b608 = 0x0048b608U;
 std::uint32_t __fastcall default_container_extent(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
@@ -35,12 +35,12 @@ std::uint32_t unresolved_check_selection() noexcept { return 0; }
 void unresolved_show_error(const char*) noexcept {}
 
 void default_open_kankyou() noexcept {
-  static_cast<void>(open_kankyou_dialog_41bf43());
+  static_cast<void>(open_kankyou_dialog());
 }
 
 DialogFlowDependencies current_dependencies = {
     &default_container_extent,
-    &fill_u32_47fd13,
+    &fill_u32,
     &unresolved_initialize_modules,
     &initialize_action_record_40cb81,
     &unresolved_initialize_window,
@@ -49,7 +49,7 @@ DialogFlowDependencies current_dependencies = {
     &unresolved_check_selection,
     &unresolved_show_error,
     &hide_auxiliary_windows_47c0e9,
-    &reset_game_status_426c32,
+    &reset_game_status,
 };
 
 DialogFlowState current_state;
@@ -63,7 +63,7 @@ DialogFlowDependencies& dialog_flow_dependencies() noexcept {
 void reset_dialog_flow_dependencies() noexcept {
   current_dependencies = {
       &default_container_extent,
-      &fill_u32_47fd13,
+      &fill_u32,
       &unresolved_initialize_modules,
       &initialize_action_record_40cb81,
       &unresolved_initialize_window,
@@ -72,7 +72,7 @@ void reset_dialog_flow_dependencies() noexcept {
       &unresolved_check_selection,
       &unresolved_show_error,
       &hide_auxiliary_windows_47c0e9,
-      &reset_game_status_426c32,
+      &reset_game_status,
   };
 }
 
@@ -80,12 +80,12 @@ DialogFlowState& dialog_flow_state() noexcept {
   return current_state;
 }
 
-std::int32_t __cdecl run_start_dialog_flow_41bf67() noexcept {
+std::int32_t __cdecl run_start_dialog_flow() noexcept {
   auto& state = current_state;
   const auto& dependencies = current_dependencies;
 
   state.status_48b4c8 = 0xff;
-  state.container_result_496f60 = dependencies.container_extent(
+  state.container_result = dependencies.container_extent(
       reinterpret_cast<void*>(kContainerObject4aab68), nullptr, 0, 0, 4);
   dependencies.fill_bytes(
       reinterpret_cast<std::uint8_t*>(kClearBytes4a1128), 0x16, 0);
@@ -103,7 +103,7 @@ std::int32_t __cdecl run_start_dialog_flow_41bf67() noexcept {
             reinterpret_cast<void*>(kDialogProcedure41c069), 0);
     }
 
-    switch (state.selected_option_49773c) {
+    switch (state.selected_option) {
       case 0:
         state.status_48b4c8 = 0;
         break;
@@ -128,7 +128,7 @@ std::int32_t __cdecl run_start_dialog_flow_41bf67() noexcept {
   }
 
   dependencies.reset_status();
-  state.end_marker_48bad8 = 0xffff;
+  state.end_marker = 0xffff;
   return state.status_48b4c8;
 }
 

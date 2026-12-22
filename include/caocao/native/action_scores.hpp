@@ -64,7 +64,7 @@ std::uint32_t __fastcall source_class_gate_44005d(
 
 // Native function 0x0043B50D. Compute the native relationship success
 // probability from the two action records and the swap selector.
-std::uint32_t __fastcall relation_probability_43b50d(
+std::uint32_t __fastcall relation_probability(
     const void* acting_record, void* unused_edx, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept;
 

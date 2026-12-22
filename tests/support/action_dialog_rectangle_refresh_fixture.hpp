@@ -144,7 +144,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_rectangle_refresh_dependencies() = dependencies();
-  refresh_action_dialog_control_rectangles_469a5e(object.data(), nullptr);
+  refresh_action_dialog_control_rectangles(object.data(), nullptr);
   reset_action_dialog_rectangle_refresh_dependencies();
   return {state.events, fnv1a(object.data() + 0x30U, 0x2d0U)};
 }

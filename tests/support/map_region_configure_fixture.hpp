@@ -163,7 +163,7 @@ inline std::string run(const Vector& vector) {
       &line,
       &release,
   };
-  caocao::native::configure_map_region_453c17(
+  caocao::native::configure_map_region(
       camera.data(), nullptr, vector.x, vector.y, vector.width,
       vector.height);
   caocao::native::reset_map_region_configure_dependencies();

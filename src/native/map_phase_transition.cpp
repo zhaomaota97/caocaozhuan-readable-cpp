@@ -37,7 +37,7 @@ std::int32_t wrapping_signed_add(
 
 void __fastcall default_initialize_checkerboard(
     void* object, void*, std::uint32_t value) noexcept {
-  initialize_secondary_checkerboard_451cea(object, value);
+  initialize_secondary_checkerboard(object, value);
 }
 
 std::int32_t __stdcall default_get_client_rectangle(
@@ -50,21 +50,21 @@ void __cdecl default_render_offset_text(
     std::int32_t bottom, std::int32_t width, std::uint32_t offset,
     std::uint32_t surface_mode, const char* text,
     std::uint32_t text_flag) noexcept {
-  render_offset_text_41ecf8(
+  render_offset_text(
       left, top, right, bottom, width, offset, surface_mode, text, text_flag);
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_secondary_surface_47d239(state, color, tail_color);
+  configure_selected_secondary_surface(state, color, tail_color);
 }
 
 void __cdecl default_draw_text(
     const std::int32_t* rectangle, std::int32_t half_width,
     std::int32_t height, const char* text, std::uint32_t center_horizontal,
     std::uint32_t top_left, std::uint32_t length) noexcept {
-  draw_splash_text_41e9b4(
+  draw_splash_text(
       rectangle, half_width, height, text, center_horizontal, top_left, length);
 }
 
@@ -79,7 +79,7 @@ void __fastcall default_clear_unit_action(
 }
 
 void __fastcall default_render_map(void* state, void* unused_edx) noexcept {
-  initialize_map_render_44a88a(state, unused_edx);
+  initialize_map_render(state, unused_edx);
 }
 
 void __fastcall default_restore_camera(void* object, void*) noexcept {
@@ -114,13 +114,13 @@ void __cdecl default_format_stage_title(
 MapPhaseTransitionDependencies dependencies = {
     &default_initialize_checkerboard,
     &pump_window_message_47eac4,
-    &refresh_map_subregion_453b48,
+    &refresh_map_subregion,
     &default_get_client_rectangle,
-    &retain_render_frame_41e5db,
+    &retain_render_frame,
     &default_render_offset_text,
     &default_configure_surface,
     &default_draw_text,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
     &default_set_deadline,
     &wait_for_timing_42c4e0,
     &default_clear_unit_action,
@@ -139,13 +139,13 @@ void reset_map_phase_transition_dependencies() noexcept {
   dependencies = {
       &default_initialize_checkerboard,
       &pump_window_message_47eac4,
-      &refresh_map_subregion_453b48,
+      &refresh_map_subregion,
       &default_get_client_rectangle,
-      &retain_render_frame_41e5db,
+      &retain_render_frame,
       &default_render_offset_text,
       &default_configure_surface,
       &default_draw_text,
-      &release_render_frame_41e5f6,
+      &release_render_frame,
       &default_set_deadline,
       &wait_for_timing_42c4e0,
       &default_clear_unit_action,
@@ -155,11 +155,11 @@ void reset_map_phase_transition_dependencies() noexcept {
   };
 }
 
-void __fastcall render_map_phase_transition_44ac28(
+void __fastcall render_map_phase_transition(
     void* state, void*, std::uint8_t stage, std::int32_t enemy_phase,
     std::int32_t preserve_units) noexcept {
   auto& hooks = dependencies;
-  auto* const camera = window_layout_object_4b4250();
+  auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
       static_cast<std::int32_t>(field_u32_455e44(camera)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
@@ -173,14 +173,14 @@ void __fastcall render_map_phase_transition_44ac28(
     if (enemy_phase != 0) {
       for (std::uint8_t index = columns; index != 0U; --index) {
         hooks.pump_messages_47eac4();
-        hooks.refresh_map_column_453b48(
+        hooks.refresh_map_column(
             camera, nullptr, static_cast<std::uint8_t>(index - 1U), 0U,
             1U, rows);
       }
     } else {
       for (std::uint8_t index = 0U; index < columns; ++index) {
         hooks.pump_messages_47eac4();
-        hooks.refresh_map_column_453b48(camera, nullptr, index, 0U, 1U, rows);
+        hooks.refresh_map_column(camera, nullptr, index, 0U, 1U, rows);
       }
     }
   };
@@ -191,13 +191,13 @@ void __fastcall render_map_phase_transition_44ac28(
   const auto width = border_width < 0x2D0U ? 0x30 : 0x40;
   MapPhaseRectangle rectangle{};
   (void)hooks.get_client_rectangle(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), &rectangle);
+      reinterpret_cast<void*>(game_window_handle()), &rectangle);
 
   hooks.retain_frame_41e5db();
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 2U, enemy_phase == 0 ? 0x2AU : 0x3AU, stage_text, 1U);
-  hooks.render_offset_text_41ecf8(
+  hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, enemy_phase == 0 ? 0x24U : 0x35U, stage_text, 1U);
   hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -208,7 +208,7 @@ void __fastcall render_map_phase_transition_44ac28(
 
   if (enemy_phase == 0) {
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 10U);
+        timing_deadline_object(), nullptr, 10U);
     hooks.wait_for_deadline_42c4e0();
 
     rectangle.top = wrapping_signed_add(rectangle.top, 0x10U + width * 2U);
@@ -217,10 +217,10 @@ void __fastcall render_map_phase_transition_44ac28(
         title, stage, static_cast<std::uint8_t*>(state)[3]);
 
     hooks.retain_frame_41e5db();
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 2U, 0x1FU, title, 1U);
-    hooks.render_offset_text_41ecf8(
+    hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x18U, title, 1U);
     hooks.configure_surface_47d239(4U, 0x12U, 0U);
@@ -231,13 +231,13 @@ void __fastcall render_map_phase_transition_44ac28(
   }
 
   hooks.set_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+      timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline_42c4e0();
 
   if (preserve_units == 0) {
     for (std::uint32_t index = 0U; index < 0x73U; ++index) {
       hooks.clear_unit_action_406690(
-          differential_unit_record_4b2c50(index), nullptr, 6U);
+          differential_unit_record(index), nullptr, 6U);
     }
   }
 

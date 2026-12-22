@@ -30,7 +30,7 @@ ActionTileSoundDependencies dependencies = kDefaultDependencies;
 
 void __cdecl default_pointer_dispatch(
     std::uint32_t selector, std::uint32_t packed_coordinates) noexcept {
-  play_action_tile_sound_43f38b(selector, packed_coordinates);
+  play_action_tile_sound(selector, packed_coordinates);
 }
 
 constexpr ActionPointerSoundDependencies kDefaultPointerDependencies = {
@@ -92,7 +92,7 @@ void reset_action_pointer_sound_dependencies() noexcept {
   pointer_dependencies = kDefaultPointerDependencies;
 }
 
-void __cdecl play_action_tile_sound_43f38b(
+void __cdecl play_action_tile_sound(
     std::uint32_t selector, std::uint32_t packed_coordinates) noexcept {
   const auto selector_byte = static_cast<std::uint8_t>(selector);
   if (selector_byte == 0x14U) return;

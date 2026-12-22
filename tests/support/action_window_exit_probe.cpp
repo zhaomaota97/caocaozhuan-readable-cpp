@@ -63,13 +63,13 @@ int main(int argc, char** argv) {
     auto& hooks = action_window_lifecycle_dependencies();
     hooks.initialize_4785e5 = &initialize;
     hooks.register_exit_4785f4 = &register_exit;
-    hooks.destroy_windows_475790 = &destroy;
+    hooks.destroy_windows = &destroy;
     for (const auto& vector : load(argv[1])) {
       if (argc == 3 && vector.name != argv[2]) continue;
       events.clear();
       std::uint32_t result = 0;
       if (vector.operation == 0x004785D6U) {
-        initialize_action_window_4785d6();
+        initialize_action_window();
       } else if (vector.operation == 0x00478606U) {
         destroy_action_window_478606();
       } else {

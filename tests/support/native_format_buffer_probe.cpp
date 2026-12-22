@@ -64,11 +64,11 @@ std::string run(const Vector& vector) {
   output.fill(static_cast<char>(0xa5));
   constexpr char first_string[] = "ABC";
   if (vector.string_first) {
-    caocao::native::format_into_buffer_480422(
+    caocao::native::format_into_buffer(
         output.data(), vector.format.c_str(), first_string,
         vector.argument1, vector.argument2, vector.argument3);
   } else {
-    caocao::native::format_into_buffer_480422(
+    caocao::native::format_into_buffer(
         output.data(), vector.format.c_str(), vector.argument1,
         vector.argument2, vector.argument3);
   }

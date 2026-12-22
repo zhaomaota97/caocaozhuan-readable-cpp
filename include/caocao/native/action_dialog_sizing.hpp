@@ -39,7 +39,7 @@ void reset_action_dialog_sizing_dependencies() noexcept;
 // Native function 0x0046A118. For selector 0x44A, store the list client width
 // at output+0xC, query device pixels per inch and store MulDiv(9,pixels,0x48)+2
 // at output+0x10. Every other selector returns zero without touching output.
-std::uint32_t __fastcall size_action_dialog_list_46a118(
+std::uint32_t __fastcall size_action_dialog_list(
     void* receiver, void* unused_edx, std::uint32_t selector,
     std::uint32_t output) noexcept;
 

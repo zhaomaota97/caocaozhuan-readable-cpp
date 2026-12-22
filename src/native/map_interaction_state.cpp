@@ -60,7 +60,7 @@ std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
 }
 
 const std::uint8_t* __fastcall default_update_cursor(void* object) noexcept {
-  return update_map_cursor_position_454003(object);
+  return update_map_cursor_position(object);
 }
 
 std::uint8_t* __fastcall default_copy_coordinates(
@@ -74,11 +74,11 @@ std::int32_t __stdcall default_get_client_rectangle(
 }
 
 std::int32_t __cdecl default_cursor_hit_test() noexcept {
-  return cursor_inside_game_windows_47c156();
+  return cursor_inside_game_windows();
 }
 
 void __cdecl default_update_cursor_style(std::int32_t style) noexcept {
-  update_game_window_cursor_42b81b(style);
+  update_game_window_cursor(style);
 }
 
 void* __stdcall default_get_active_window() noexcept {
@@ -96,13 +96,13 @@ void __fastcall default_set_timing_deadline(
 
 void __fastcall default_refresh_map_state(
     void* object, void* unused_edx) noexcept {
-  refresh_map_state_453e32(object, unused_edx);
+  refresh_map_state(object, unused_edx);
 }
 
 void __fastcall default_move_map_camera(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept {
-  move_map_camera_454b7e(object, unused_edx, x, y, mode);
+  move_map_camera(object, unused_edx, x, y, mode);
 }
 
 void __cdecl default_wait_for_timing() noexcept {
@@ -137,7 +137,7 @@ void reset_map_interaction_state_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall update_map_interaction_state_454709(
+std::int32_t __fastcall update_map_interaction_state(
     void* object, void* unused_edx) noexcept {
   auto& hooks = map_interaction_state_dependencies();
   std::array<std::uint8_t, 2> cursor{};
@@ -148,7 +148,7 @@ std::int32_t __fastcall update_map_interaction_state_454709(
 
   Rectangle client{};
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_handle_4b6a68()));
+      static_cast<std::uintptr_t>(game_window_handle()));
   (void)hooks.get_client_rectangle(game_window, &client);
 
   if (hooks.cursor_hit_test_47c156() != 0) {
@@ -223,7 +223,7 @@ std::int32_t __fastcall update_map_interaction_state_454709(
   }
 
   hooks.update_cursor_style_42b81b(edge_state);
-  set_map_selection_edge_state_4b4234(edge_state);
+  set_map_selection_edge_state(edge_state);
 
   auto camera_x = load_i32(object, 0x04U) / 0x30;
   auto camera_y = load_i32(object, 0x08U) / 0x30;
@@ -252,9 +252,9 @@ std::int32_t __fastcall update_map_interaction_state_454709(
     }
 
     hooks.set_timing_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 2U);
-    hooks.refresh_map_state_453e32(object, unused_edx);
-    hooks.move_map_camera_454b7e(object, unused_edx, camera_x, camera_y, 0U);
+        timing_deadline_object(), nullptr, 2U);
+    hooks.refresh_map_state(object, unused_edx);
+    hooks.move_map_camera(object, unused_edx, camera_x, camera_y, 0U);
     hooks.wait_for_timing_42c4e0();
     return 1;
   }

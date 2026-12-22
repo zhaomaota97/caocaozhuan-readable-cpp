@@ -54,9 +54,9 @@ using UnitSpriteCompositeEntry = void(__cdecl*)(
 
 struct UnitSpriteSelectionDependencies {
   UnitSpriteMaskEntry block_mask_425af0;
-  UnitSpriteFieldEntry field_predicate_44015a;
+  UnitSpriteFieldEntry field_predicate;
   UnitSpriteClassEntry unit_class_43e515;
-  UnitSpriteModeEntry condition_mode_41c2d0;
+  UnitSpriteModeEntry condition_mode;
   UnitSpriteMaskEntry record_mask_4066e0;
   UnitSpriteLookupEntry lookup_container_47fa40;
 };
@@ -65,7 +65,7 @@ struct UnitImageRenderDependencies {
   UnitSpriteRecordPointerEntry record_coordinates_403360;
   UnitSpriteByteFromPointerEntry action_code_435991;
   UnitSpriteRecordByteEntry class_byte_43e320;
-  UnitSpriteModeEntry condition_mode_41c2d0;
+  UnitSpriteModeEntry condition_mode;
   UnitSpriteLookupEntry lookup_container_47fa40;
   UnitSpriteCopyEntry copy_47fcfd;
   UnitSpriteMaskedCopyEntry masked_copy_430a07;
@@ -81,7 +81,7 @@ struct MapUnitDrawDependencies {
   UnitSpriteFieldEntry field_472c90;
   UnitSpriteTintEntry tint_430480;
   UnitSpriteRecordMaskEntry record_mask_4066e0;
-  UnitSpriteModeEntry condition_mode_41c2d0;
+  UnitSpriteModeEntry condition_mode;
   UnitSpriteAdjustEntry adjust_43053e;
   UnitSpriteCompositeEntry render_image_45137c;
   UnitSpriteLookupEntry lookup_container_47fa40;
@@ -98,13 +98,13 @@ void reset_map_unit_draw_dependencies() noexcept;
 // Native function 0x0043E572. Select the decoded 48-by-48 sprite block from
 // fixed container 0x004AAB80 using unit index, state masks, action predicate,
 // unit class and condition-mode bits.
-std::uintptr_t __cdecl select_unit_sprite_43e572(
+std::uintptr_t __cdecl select_unit_sprite(
     std::uint32_t unit_index) noexcept;
 
 // Native function 0x0045137C. Copy the supplied unit pixels, apply terrain
 // masks for actions 1, 2, 7, 9 and 10, compose class-dependent action-13
 // overlays, draw the result, then draw the centered action-13 status icon.
-void __cdecl render_unit_image_45137c(
+void __cdecl render_unit_image(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t unit_index,
     const std::uint8_t* pixels) noexcept;
@@ -112,7 +112,7 @@ void __cdecl render_unit_image_45137c(
 // Native function 0x0043EB1F. Decode and shade one unit sprite, delegate its
 // class-specific terrain composition, then draw the native status-icon branch
 // selected by record byte 0x1E and the condition-mode parity.
-void __cdecl draw_map_unit_43eb1f(
+void __cdecl draw_map_unit(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept;
 
 }  // namespace caocao::native

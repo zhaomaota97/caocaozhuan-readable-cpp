@@ -66,14 +66,14 @@ void reset_dialog_window_positioning_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall position_dialog_over_parent_46db60(
+void __fastcall position_dialog_over_parent(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;
   DialogWindowRect parent{};
   DialogWindowRect dialog{};
   (void)hooks.get_window_rect(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), &parent);
+      reinterpret_cast<void*>(game_window_handle()), &parent);
   auto* const window = reinterpret_cast<void*>(
       load_pointer(receiver, kWindowOffset));
   (void)hooks.get_window_rect(window, &dialog);

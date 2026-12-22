@@ -37,7 +37,7 @@ class SceneRenderLoopFinalizer {
       : scene_(scene), enabled_(enabled), dependencies_(dependencies) {}
 
   ~SceneRenderLoopFinalizer() noexcept {
-    finalize_scene_render_loop_40202d(scene_, enabled_, dependencies_);
+    finalize_scene_render_loop(scene_, enabled_, dependencies_);
   }
 
   SceneRenderLoopFinalizer(const SceneRenderLoopFinalizer&) = delete;
@@ -56,13 +56,13 @@ void* load_pointer(const void* object, std::size_t offset) noexcept {
 
 }  // namespace
 
-void __cdecl scene_render_exception_cleanup_402016(
+void __cdecl scene_render_exception_cleanup(
     void* scene, const SceneRenderLoopDependencies& dependencies) noexcept {
   dependencies.destroy_scene_members(scene, nullptr);
   dependencies.raise_cpp_exception(0, 0);
 }
 
-void __cdecl finalize_scene_render_loop_40202d(
+void __cdecl finalize_scene_render_loop(
     void* scene, std::uint32_t enabled,
     const SceneRenderLoopDependencies& dependencies) noexcept {
   if (enabled == 0U) return;
@@ -70,7 +70,7 @@ void __cdecl finalize_scene_render_loop_40202d(
   (void)dependencies.present_layer(scene, nullptr, 0, 0);
 }
 
-void __fastcall run_scene_render_loop_401e5c(
+void __fastcall run_scene_render_loop(
     void* scene, void* unused_edx, void* render_context,
     std::uint32_t finalize_presentation,
     const SceneRenderLoopDependencies& dependencies) noexcept {
@@ -87,7 +87,7 @@ void __fastcall run_scene_render_loop_401e5c(
     bool wait_for_each_layer = true;
     (void)dependencies.send_message(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-            game_window_handle_4b6a68())),
+            game_window_handle())),
         kLeftButtonUpMessage, 0, 0);
 
     for (std::uint32_t layer = 0U; layer < load_u8(scene, kLayerCountOffset);
@@ -131,7 +131,7 @@ void __fastcall run_scene_render_loop_401e5c(
           load_u32(scene, kDeadlineAmountOffset));
     }
   } catch (...) {
-    scene_render_exception_cleanup_402016(scene, dependencies);
+    scene_render_exception_cleanup(scene, dependencies);
   }
 }
 

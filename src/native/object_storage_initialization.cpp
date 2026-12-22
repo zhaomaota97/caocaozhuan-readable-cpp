@@ -10,7 +10,7 @@ namespace caocao::native {
 namespace {
 
 void* __fastcall default_identity(void* object, void*) noexcept {
-  return reinterpret_cast<void*>(identity_and_return_44f940(object));
+  return reinterpret_cast<void*>(identity_and_return(object));
 }
 
 void __stdcall default_repeat_range(
@@ -41,7 +41,7 @@ void reset_object_storage_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* __fastcall initialize_object_storage_44f8a0(
+void* __fastcall initialize_object_storage(
     void* object, void* unused_edx) noexcept {
   auto& hooks = object_storage_initialization_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(object);

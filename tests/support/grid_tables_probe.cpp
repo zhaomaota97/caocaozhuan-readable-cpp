@@ -105,7 +105,7 @@ int main(int argc, char** argv) {
         caocao::native::set_differential_map_grid_word(
             index, static_cast<std::uint16_t>(index * 7U + 3U));
       }
-      caocao::native::initialize_map_grid_4276f3();
+      caocao::native::initialize_map_grid();
       print_grid(caocao::native::map_grid_snapshot());
     } else if (vector.function == 0x00427789U) {
       for (std::size_t index = 0;
@@ -113,7 +113,7 @@ int main(int argc, char** argv) {
         caocao::native::set_differential_map_grid_flag_word(
             index, static_cast<std::uint16_t>(index * 13U + 7U));
       }
-      caocao::native::or_map_grid_rectangle_427789(
+      caocao::native::or_map_grid_rectangle(
           vector.argument0, vector.argument1, vector.argument2,
           vector.argument3, vector.argument4);
       print_grid(caocao::native::map_grid_flags_snapshot());
@@ -147,7 +147,7 @@ int main(int argc, char** argv) {
       caocao::native::set_differential_map_grid_state_word(
           0x0049CEBAU, 0x9999U);
       caocao::native::set_differential_map_grid_pointer_offset(0x20U);
-      caocao::native::reset_map_grid_state_4297ca();
+      caocao::native::reset_map_grid_state();
       const auto state = caocao::native::map_grid_state_snapshot();
       print_grid(state.flags);
       std::cout << " storage=";

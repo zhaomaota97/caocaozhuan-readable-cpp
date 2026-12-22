@@ -103,7 +103,7 @@ inline std::string run(const Vector& input) {
   using namespace caocao::native;
   reset_cursor_field_refresh_dependencies();
   cursor_field_refresh_dependencies() = dependencies();
-  refresh_cursor_fields_453ea8(object.data(), nullptr);
+  refresh_cursor_fields(object.data(), nullptr);
   reset_cursor_field_refresh_dependencies();
   return "name=" + input.name + " events=" + current.events +
       "region=" + hex_bytes(object.data() + 0x1B60, 0x18);

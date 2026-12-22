@@ -115,8 +115,8 @@ inline std::string run(const Vector& vector) {
   hooks.global_flags_4b4230 = &global_flags;
   hooks.default_result_4b2c28 = &fallback;
   hooks.coordinates_403360 = &coordinates;
-  hooks.expand_range_436586 = &expand;
-  const auto result = caocao::native::validate_unit_range_destination_43e273(
+  hooks.expand_range = &expand;
+  const auto result = caocao::native::validate_unit_range_destination(
       vector.unit_index, vector.mode, vector.flags);
   caocao::native::reset_unit_range_check_dependencies();
   return "name=" + vector.name + " result=" + hex8(result) +

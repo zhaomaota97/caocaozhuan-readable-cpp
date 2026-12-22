@@ -41,17 +41,17 @@ std::uint8_t __fastcall action_record_score_40727b(
 
 // Native function 0x0043F6CD. Store the smaller of the class-five score limit
 // and the caller-supplied unsigned limit at object offset 0x10.
-void __fastcall action_record_apply_score_cap_500_43f6cd(
+void __fastcall action_record_apply_score_cap_500(
     std::uint32_t* object, void* unused_edx, std::uint32_t limit) noexcept;
 
 // Native function 0x0043F70E. Store the smaller of the class-six score limit
 // and the caller-supplied unsigned limit at object offset 0x14.
-void __fastcall action_record_apply_score_cap_43f70e(
+void __fastcall action_record_apply_score_cap(
     std::uint32_t* object, void* unused_edx, std::uint32_t limit) noexcept;
 
 // Native function 0x0043F74F. Return zero when object flag bit 2 is set;
 // otherwise adjust the record score by object state byte 0x1D.
-std::uint8_t __fastcall action_record_adjusted_score_43f74f(
+std::uint8_t __fastcall action_record_adjusted_score(
     const std::uint32_t* object) noexcept;
 
 }  // namespace caocao::native

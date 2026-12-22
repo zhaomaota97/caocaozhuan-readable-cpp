@@ -43,7 +43,7 @@ void reset_action_panel_redraw_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl redraw_action_panel_controls_47963c(void* dialog) noexcept {
+void __cdecl redraw_action_panel_controls(void* dialog) noexcept {
   auto& hooks = action_panel_redraw_dependencies();
   for (const auto control : kControls) {
     (void)hooks.redraw_window(

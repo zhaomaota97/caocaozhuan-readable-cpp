@@ -109,7 +109,7 @@ std::uint32_t __fastcall range_branch_43ffed(
   }
 }
 
-std::uint8_t __cdecl action_target_range_420bbd(
+std::uint8_t __cdecl action_target_range(
     std::uint8_t action, std::uint32_t target) noexcept {
   auto& hooks = action_range_dependencies();
   const auto* const record = unit_record(target);

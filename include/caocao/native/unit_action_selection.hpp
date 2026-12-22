@@ -47,14 +47,14 @@ struct UnitActionSelectionDependencies {
   UnitActionCopyEntry copy_coordinates_4065a0;
   UnitActionContainerEntry lookup_container_47fa40;
   UnitActionFillEntry fill_bytes_47fd13;
-  UnitActionExpandEntry expand_range_436586;
-  UnitActionOutlineEntry set_outline_4539dc;
-  UnitActionReceiverEntry prepare_camera_45461c;
+  UnitActionExpandEntry expand_range;
+  UnitActionOutlineEntry set_outline;
+  UnitActionReceiverEntry prepare_camera;
   UnitActionReceiverEntry refresh_map_453b13;
   UnitActionTitleActionEntry run_title_action_42f699;
   UnitActionUnitByteEntry special_class_43f917;
   UnitActionUnitByteEntry class_record_byte_425b50;
-  UnitActionSelectionEntry select_interaction_4541a9;
+  UnitActionSelectionEntry select_interaction;
   UnitActionMessageEntry pump_message_47eac4;
   UnitActionOccupantEntry occupant_435884;
   UnitActionSoundEntry play_sound_47467a;
@@ -73,7 +73,7 @@ void reset_unit_action_selection_dependencies() noexcept;
 // invalid target records and caller-dependent identity-group mismatches keep
 // the loop active after their exact feedback sound and prompt. A completed
 // selection clears the mode byte, object dword +0x1B78 and game cursor state.
-std::uint8_t __fastcall select_unit_action_45533d(
+std::uint8_t __fastcall select_unit_action(
     void* object, void* unused_edx, std::uint8_t unit_index,
     std::uint8_t range_mode, std::uint8_t interaction_mode,
     std::uint8_t class_index) noexcept;

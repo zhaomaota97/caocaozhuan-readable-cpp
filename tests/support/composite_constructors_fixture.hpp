@@ -130,7 +130,7 @@ inline std::string run(const Vector& vector) {
   } else {
     object.fill(static_cast<std::uint8_t>(parse_hex(vector.seed)));
   }
-  caocao::native::set_native_object_count_4b68c8(0);
+  caocao::native::set_native_object_count(0);
 
   void* returned = nullptr;
   switch (vector.operation) {
@@ -139,43 +139,43 @@ inline std::string run(const Vector& vector) {
           object.data(), nullptr);
       break;
     case 0x00472A50U:
-      returned = caocao::native::construct_text_layout_composite_472a50(
+      returned = caocao::native::construct_text_layout_composite(
           object.data(), nullptr);
       break;
     case 0x00472AB0U:
-      returned = caocao::native::construct_layout_render_composite_472ab0(
+      returned = caocao::native::construct_layout_render_composite(
           object.data(), nullptr);
       break;
     case 0x00472CB0U:
-      returned = caocao::native::construct_nested_text_layout_472cb0(
+      returned = caocao::native::construct_nested_text_layout(
           object.data(), nullptr);
       break;
     case 0x00472F50U:
-      returned = caocao::native::construct_render_table_472f50(
+      returned = caocao::native::construct_render_table(
           object.data(), nullptr);
       break;
     case 0x00472B80U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
-      const auto previous_windows = lifecycle.destroy_windows_object_475790;
+      const auto previous_windows = lifecycle.destroy_windows_object;
       const auto previous_cleanup = draw.cleanup_46e377;
-      lifecycle.destroy_windows_object_475790 = &trace_windows;
+      lifecycle.destroy_windows_object = &trace_windows;
       draw.cleanup_46e377 = &trace_cleanup;
-      caocao::native::destroy_layout_windows_472b80(object.data(), nullptr);
-      lifecycle.destroy_windows_object_475790 = previous_windows;
+      caocao::native::destroy_layout_windows(object.data(), nullptr);
+      lifecycle.destroy_windows_object = previous_windows;
       draw.cleanup_46e377 = previous_cleanup;
       break;
     }
     case 0x0043E3A0U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
-      const auto previous_windows = lifecycle.destroy_windows_object_475790;
+      const auto previous_windows = lifecycle.destroy_windows_object;
       const auto previous_cleanup = draw.cleanup_46e377;
-      lifecycle.destroy_windows_object_475790 = &trace_windows;
+      lifecycle.destroy_windows_object = &trace_windows;
       draw.cleanup_46e377 = &trace_cleanup;
-      caocao::native::destroy_composite_subobjects_43e3a0(
+      caocao::native::destroy_composite_subobjects(
           object.data(), nullptr);
-      lifecycle.destroy_windows_object_475790 = previous_windows;
+      lifecycle.destroy_windows_object = previous_windows;
       draw.cleanup_46e377 = previous_cleanup;
       break;
     }
@@ -186,23 +186,23 @@ inline std::string run(const Vector& vector) {
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
       const auto previous_cleanup = draw.cleanup_46e377;
       draw.cleanup_46e377 = &trace_cleanup;
-      caocao::native::destroy_text_composite_5f720(object.data());
+      caocao::native::destroy_text_composite(object.data());
       draw.cleanup_46e377 = previous_cleanup;
       break;
     }
     case 0x00472DE0U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
-      const auto previous_subobject = lifecycle.destroy_subobject_40e1f0;
-      const auto previous_windows = lifecycle.destroy_windows_object_475790;
-      const auto previous_vtable = lifecycle.destroy_vtable_object_475830;
-      lifecycle.destroy_subobject_40e1f0 = &trace_subobject;
-      lifecycle.destroy_windows_object_475790 = &trace_windows;
-      lifecycle.destroy_vtable_object_475830 = &trace_vtable;
-      caocao::native::destroy_nested_text_layout_472de0(
+      const auto previous_subobject = lifecycle.destroy_subobject;
+      const auto previous_windows = lifecycle.destroy_windows_object;
+      const auto previous_vtable = lifecycle.destroy_vtable_object;
+      lifecycle.destroy_subobject = &trace_subobject;
+      lifecycle.destroy_windows_object = &trace_windows;
+      lifecycle.destroy_vtable_object = &trace_vtable;
+      caocao::native::destroy_nested_text_layout(
           object.data(), nullptr);
-      lifecycle.destroy_subobject_40e1f0 = previous_subobject;
-      lifecycle.destroy_windows_object_475790 = previous_windows;
-      lifecycle.destroy_vtable_object_475830 = previous_vtable;
+      lifecycle.destroy_subobject = previous_subobject;
+      lifecycle.destroy_windows_object = previous_windows;
+      lifecycle.destroy_vtable_object = previous_vtable;
       break;
     }
     case 0x004726A0U:
@@ -210,25 +210,25 @@ inline std::string run(const Vector& vector) {
     case 0x004726D0U:
     case 0x00472750U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
-      const auto previous_subobject = lifecycle.destroy_subobject_40e1f0;
-      const auto previous_windows = lifecycle.destroy_windows_object_475790;
-      lifecycle.destroy_subobject_40e1f0 = &trace_subobject;
-      lifecycle.destroy_windows_object_475790 = &trace_windows;
+      const auto previous_subobject = lifecycle.destroy_subobject;
+      const auto previous_windows = lifecycle.destroy_windows_object;
+      lifecycle.destroy_subobject = &trace_subobject;
+      lifecycle.destroy_windows_object = &trace_windows;
       if (vector.operation == 0x004726A0U) {
-        caocao::native::destroy_window_image_range_4726a0(
+        caocao::native::destroy_window_image_range(
             object.data(), nullptr);
       } else if (vector.operation == 0x00472600U) {
-        caocao::native::destroy_window_image_roots_472600(
+        caocao::native::destroy_window_image_roots(
             object.data(), nullptr);
       } else if (vector.operation == 0x004726D0U) {
-        caocao::native::destroy_nested_windows_4726d0(
+        caocao::native::destroy_nested_windows(
             object.data(), nullptr);
       } else {
-        caocao::native::destroy_nested_subobjects_472750(
+        caocao::native::destroy_nested_subobjects(
             object.data(), nullptr);
       }
-      lifecycle.destroy_subobject_40e1f0 = previous_subobject;
-      lifecycle.destroy_windows_object_475790 = previous_windows;
+      lifecycle.destroy_subobject = previous_subobject;
+      lifecycle.destroy_windows_object = previous_windows;
       break;
     }
     case 0x00473110U: {
@@ -238,26 +238,26 @@ inline std::string run(const Vector& vector) {
       const auto previous_free = lifecycle.free_heap_block_481020;
       draw.cleanup_46e377 = &trace_cleanup;
       lifecycle.free_heap_block_481020 = &trace_free;
-      returned = caocao::native::destroy_draw_state_473110(
+      returned = caocao::native::destroy_draw_state(
           object.data(), nullptr, vector.flags);
       draw.cleanup_46e377 = previous_cleanup;
       lifecycle.free_heap_block_481020 = previous_free;
       break;
     }
     case 0x004728C0U:
-      returned = caocao::native::construct_nested_window_4728c0(
+      returned = caocao::native::construct_nested_window(
           object.data(), nullptr);
       break;
     case 0x004729C0U: {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& passthrough =
           caocao::native::small_passthrough_wrapper_dependencies();
-      const auto previous_subobject = lifecycle.destroy_subobject_40e1f0;
+      const auto previous_subobject = lifecycle.destroy_subobject;
       const auto previous_base = passthrough.call_40e460;
-      lifecycle.destroy_subobject_40e1f0 = &trace_subobject;
+      lifecycle.destroy_subobject = &trace_subobject;
       passthrough.call_40e460 = &trace_base;
-      caocao::native::destroy_window_base_4729c0(object.data(), nullptr);
-      lifecycle.destroy_subobject_40e1f0 = previous_subobject;
+      caocao::native::destroy_window_base(object.data(), nullptr);
+      lifecycle.destroy_subobject = previous_subobject;
       passthrough.call_40e460 = previous_base;
       break;
     }
@@ -266,7 +266,7 @@ inline std::string run(const Vector& vector) {
       return {};
   }
 
-  const auto count = caocao::native::global_object_count_4b68c8();
+  const auto count = caocao::native::global_object_count();
   const auto is_destructor = vector.operation == 0x00472B80U ||
                              vector.operation == 0x0043E3A0U ||
                              vector.operation == 0x0045F720U ||

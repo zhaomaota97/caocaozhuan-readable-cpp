@@ -48,9 +48,9 @@ int __stdcall system_message_box(
 }
 
 constexpr ProgramExitDependencies kDefaultProgramExitDependencies = {
-    &show_exit_confirmation_474af0,
+    &show_exit_confirmation,
     &hide_auxiliary_windows_47c0e9,
-    &invoke_fixed_one_42b7b7,
+    &invoke_fixed_one,
 };
 
 ProgramExitDependencies program_exit = kDefaultProgramExitDependencies;
@@ -58,38 +58,38 @@ ProgramExitDependencies program_exit = kDefaultProgramExitDependencies;
 constexpr NativeErrorDependencies kDefaultNativeErrorDependencies = {
     &system_format_native_error,
     &system_message_box,
-    &request_program_exit_474ba7,
+    &request_program_exit,
 };
 
 NativeErrorDependencies native_error = kDefaultNativeErrorDependencies;
 
 }  // namespace
 
-void __cdecl show_fixed_dialog_474b78(
+void __cdecl show_fixed_dialog(
     void* parent, std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept {
   std::array<std::uint32_t, 6> receiver;
-  (void)initialize_vtable_object_475600(receiver.data());
+  (void)initialize_vtable_object(receiver.data());
   (void)open_dialog_46f982(
       receiver.data(),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(field_10)), parent,
       field_10, field_14, 0x0153U, field_0c);
 }
 
-void __cdecl show_main_window_dialog_474b59(
+void __cdecl show_main_window_dialog(
     std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept {
-  show_fixed_dialog_474b78(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), field_10, field_14,
+  show_fixed_dialog(
+      reinterpret_cast<void*>(game_window_handle()), field_10, field_14,
       field_0c);
 }
 
-bool __cdecl confirm_fixed_dialog_474b0f(
+bool __cdecl confirm_fixed_dialog(
     void* parent, std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept {
   if (field_14 == 0U) field_14 = kDefaultDialogTextAddress;
   std::array<std::uint32_t, 6> receiver;
-  (void)initialize_vtable_object_475600(receiver.data());
+  (void)initialize_vtable_object(receiver.data());
   const auto result = open_dialog_46f982(
       receiver.data(),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(field_10)), parent,
@@ -97,11 +97,11 @@ bool __cdecl confirm_fixed_dialog_474b0f(
   return result == 6;
 }
 
-bool __cdecl show_exit_confirmation_474af0(
+bool __cdecl show_exit_confirmation(
     std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept {
-  return confirm_fixed_dialog_474b0f(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), field_10, field_14,
+  return confirm_fixed_dialog(
+      reinterpret_cast<void*>(game_window_handle()), field_10, field_14,
       field_0c);
 }
 
@@ -113,7 +113,7 @@ void reset_program_exit_dependencies() noexcept {
   program_exit = kDefaultProgramExitDependencies;
 }
 
-void __cdecl request_program_exit_474ba7() noexcept {
+void __cdecl request_program_exit() noexcept {
   if (program_exit_state_4b6a6c() != 0U) return;
   auto& hooks = program_exit_dependencies();
   if (!hooks.confirm(kExitPromptAddress, kExitConfirmationAddress, 1U)) return;
@@ -129,12 +129,12 @@ void reset_native_error_dependencies() noexcept {
   native_error = kDefaultNativeErrorDependencies;
 }
 
-void __cdecl show_execution_error_419529(const char* message) noexcept {
+void __cdecl show_execution_error(const char* message) noexcept {
   std::array<char, 128> buffer{};
   auto& hooks = native_error_dependencies();
   (void)hooks.format_message(buffer.data(), "%s", message);
   (void)hooks.message_box(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()),
+      reinterpret_cast<void*>(game_window_handle()),
       buffer.data(), kExecutionErrorCaption, 0x2030U);
   hooks.after_message();
 }

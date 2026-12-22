@@ -509,7 +509,7 @@ inline std::uint32_t __fastcall method_4180c1(
 inline std::uint32_t __cdecl sequence_candidate_is_clear(
     std::uint32_t index) noexcept {
   const auto* const record =
-      caocao::native::differential_action_record_4a1b68(index);
+      caocao::native::differential_action_record(index);
   return record != nullptr && record[0x2A] == 0U ? 1U : 0U;
 }
 
@@ -799,7 +799,7 @@ inline std::string run(const Vector& vector) {
   scene_persistence_writes = 0;
   scene_persistence_base = nullptr;
   install_dependencies();
-  caocao::native::fixed_forwarder_global_4b6a68() = vector.memory_value;
+  caocao::native::fixed_forwarder_global() = vector.memory_value;
   const auto has_status_state =
       vector.operation == 0x00418194U ||
       vector.operation == 0x004181DDU ||
@@ -819,7 +819,7 @@ inline std::string run(const Vector& vector) {
         static_cast<std::uint8_t>(vector.argument0 >> 16U);
     for (std::uint16_t record_index = 0; record_index < 0x80U;
          ++record_index) {
-      auto* const record = caocao::native::status_record_object_426aa8(
+      auto* const record = caocao::native::status_record_object(
           record_index);
       std::fill_n(static_cast<std::uint8_t*>(record), 0x40U, 0U);
     }
@@ -831,7 +831,7 @@ inline std::string run(const Vector& vector) {
       for (const auto entry : entries) {
         const auto record_index = static_cast<std::uint16_t>(entry);
         if (record_index == 0xffffU || record_index >= 0x80U) continue;
-        auto* const record = caocao::native::status_record_object_426aa8(
+        auto* const record = caocao::native::status_record_object(
             record_index);
         store_u32(record, 0x28U, marker);
         store_u32(record, 0x30U, entry >> 16U);
@@ -839,7 +839,7 @@ inline std::string run(const Vector& vector) {
     } else if (scenario == 2U) {
       for (std::uint16_t record_index = 0; record_index < 0x80U;
            ++record_index) {
-        auto* const record = caocao::native::status_record_object_426aa8(
+        auto* const record = caocao::native::status_record_object(
             record_index);
         store_u32(record, 0x28U, marker);
         store_u32(record, 0x30U, vector.receiver >> 16U);
@@ -850,9 +850,9 @@ inline std::string run(const Vector& vector) {
     caocao::native::write_global_4b0770(0U);
     caocao::native::global_state_4b0770()[7] =
         static_cast<std::uint8_t>(vector.receiver);
-    caocao::native::sequence_transition_even_name_48b390() = {
+    caocao::native::sequence_transition_even_name() = {
         'R', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
-    caocao::native::sequence_transition_odd_name_48b3a0() = {
+    caocao::native::sequence_transition_odd_name() = {
         'S', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
   }
 
@@ -865,10 +865,10 @@ inline std::string run(const Vector& vector) {
   std::string extra;
   switch (vector.operation) {
     case 0x0040E2F0U:
-      result = end_dialog_ff_40e2f0(&dialog_object, nullptr);
+      result = end_dialog_ff(&dialog_object, nullptr);
       break;
     case 0x00472E70U:
-      result = end_dialog_zero_472e70(&dialog_object, nullptr);
+      result = end_dialog_zero(&dialog_object, nullptr);
       break;
     case 0x00419167U:
       result = forward_419167(receiver, nullptr,
@@ -890,39 +890,39 @@ inline std::string run(const Vector& vector) {
       result = forward_418174(receiver, nullptr);
       break;
     case 0x00418194U:
-      result = clear_status_flag_and_write_418194(receiver, nullptr);
+      result = clear_status_flag_and_write(receiver, nullptr);
       break;
     case 0x004181DDU:
-      result = set_status_flag_write_and_restore_4181dd(
+      result = set_status_flag_write_and_restore(
           receiver, nullptr, vector.argument0);
       break;
     case 0x00418238U:
-      result = pulse_status_mask_418238(
+      result = pulse_status_mask(
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x004180C1U: {
       std::array<std::uint8_t, 0x30> object{};
       store_u32(object.data(), 0x28U,
                 (vector.argument0 >> 8U) & 0xffU);
-      result = process_sequence_control_4180c1(object.data(), nullptr);
+      result = process_sequence_control(object.data(), nullptr);
       break;
     }
     case 0x004182A4U: {
       std::array<std::uint8_t, 0x30> object{};
       store_u32(object.data(), 0x28U,
                 (vector.argument0 >> 8U) & 0xffU);
-      result = process_sequence_status_4182a4(object.data(), nullptr);
+      result = process_sequence_status(object.data(), nullptr);
       break;
     }
     case 0x00417ED2U:
-      result = refresh_sequence_record_417ed2();
+      result = refresh_sequence_record();
       break;
     case 0x004190BBU: {
       caocao::native::NativeFileHandle handle{
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(
               vector.receiver))};
       const auto filename = "PERSIST-" + hex32(vector.argument0) + ".SAV";
-      result = handle.open_or_create_file_4190bb(filename.c_str());
+      result = handle.open_or_create_file(filename.c_str());
       extra = " final=" + hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(handle.handle)));
       break;
@@ -945,9 +945,9 @@ inline std::string run(const Vector& vector) {
       };
       const auto path = "SCENE-" + hex32(vector.argument0) + ".DAT";
       result = vector.operation == 0x00417A54U
-          ? caocao::native::load_scene_persistence_417a54(
+          ? caocao::native::load_scene_persistence(
                 object.data(), nullptr, path.c_str())
-          : caocao::native::save_scene_persistence_417c84(
+          : caocao::native::save_scene_persistence(
                 object.data(), nullptr, path.c_str());
       extra = " reads=" + hex32(scene_persistence_reads) +
           " writes=" + hex32(scene_persistence_writes) +
@@ -961,24 +961,24 @@ inline std::string run(const Vector& vector) {
           &file_size_find_close,
       };
       const auto path = "SIZE-" + hex32(vector.argument0) + ".BIN";
-      result = caocao::native::query_file_size_419330(path.c_str());
+      result = caocao::native::query_file_size(path.c_str());
       break;
     }
     case 0x00419529U: {
-      caocao::native::set_game_window_handle_4b6a68(vector.memory_value);
+      caocao::native::set_game_window_handle(vector.memory_value);
       caocao::native::native_error_dependencies() = {
           &format_native_error,
           &show_native_error_message,
           &after_native_error,
       };
       const auto message = "ERROR-" + hex32(vector.argument0) + ".MSG";
-      caocao::native::show_execution_error_419529(message.c_str());
+      caocao::native::show_execution_error(message.c_str());
       break;
     }
     case 0x00418A30U: {
       std::array<std::uint8_t, 0x3D04> object{};
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
-      const auto returned = initialize_sequence_storage_418a30(
+      const auto returned = initialize_sequence_storage(
           object.data(), nullptr);
       result = returned == object.data() ? 1U : 0U;
       constexpr std::array<std::size_t, 11> offsets = {
@@ -1005,12 +1005,12 @@ inline std::string run(const Vector& vector) {
       current.pointer_array = static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(pointers.data()));
       current.field_20 = vector.memory_value;
-      destroy_sequence_storage_418b40(object.data(), nullptr);
+      destroy_sequence_storage(object.data(), nullptr);
       extra = " vtable=" + hex32(load_u32(object.data(), 0U));
       break;
     }
     case 0x0041856AU: {
-      auto* const records = sequence_action_records_4a1b68();
+      auto* const records = sequence_action_records();
       std::fill_n(records, 0x200U * 0x48U, 0U);
       const std::array<std::uint32_t, 5> excluded = {
           vector.receiver & 0xFFU,
@@ -1026,10 +1026,10 @@ inline std::string run(const Vector& vector) {
           (vector.argument2 >> 24U) & 0xFFU,
           vector.callee_result & 0xFFU,
       };
-      sequence_excluded_candidates_4b0a04() = excluded;
-      sequence_preferred_candidates_4b09f0() = preferred;
-      sequence_candidate_records_4b5ee0().fill(nullptr);
-      sequence_candidate_limit_4b09ec() =
+      sequence_excluded_candidates() = excluded;
+      sequence_preferred_candidates() = preferred;
+      sequence_candidate_records().fill(nullptr);
+      sequence_candidate_limit() =
           static_cast<std::uint8_t>(vector.argument0);
       const auto period = static_cast<std::uint8_t>(vector.argument0 >> 8U);
       const auto span = static_cast<std::uint8_t>(vector.argument0 >> 16U);
@@ -1047,15 +1047,15 @@ inline std::string run(const Vector& vector) {
         record[0] = static_cast<std::uint8_t>(id);
         record[1] = static_cast<std::uint8_t>(id >> 8U);
       }
-      sequence_candidate_indices_48b350().fill(0xFFFFU);
+      sequence_candidate_indices().fill(0xFFFFU);
       sequence_candidate_selection_dependencies() = {
           &sequence_candidate_is_clear,
           &sequence_candidate_id,
           &pass_through_candidate_order,
       };
-      result = collect_sequence_candidates_41856a(nullptr, nullptr) ? 1U : 0U;
+      result = collect_sequence_candidates(nullptr, nullptr) ? 1U : 0U;
       std::string candidate_values;
-      const auto& published = sequence_candidate_indices_48b350();
+      const auto& published = sequence_candidate_indices();
       for (std::size_t candidate_index = 0;
            candidate_index < 16U &&
            published[candidate_index] != 0xFFFFU; ++candidate_index) {
@@ -1063,7 +1063,7 @@ inline std::string run(const Vector& vector) {
         candidate_values += hex32(published[candidate_index]);
       }
       std::string record_values;
-      const auto& selected_records = sequence_candidate_records_4b5ee0();
+      const auto& selected_records = sequence_candidate_records();
       for (std::size_t record_index = 0;
            record_index < 16U &&
            selected_records[record_index] != nullptr; ++record_index) {
@@ -1071,13 +1071,13 @@ inline std::string run(const Vector& vector) {
         record_values += hex32(sequence_candidate_id(
             selected_records[record_index]));
       }
-      extra = " capacity=" + hex32(sequence_candidate_limit_4b09ec()) +
+      extra = " capacity=" + hex32(sequence_candidate_limit()) +
           " candidates=" + candidate_values + " records=" + record_values;
       break;
     }
     case 0x0041885AU: {
-      auto& candidates = sequence_candidate_indices_48b350();
-      auto* const records = sequence_action_records_4a1b68();
+      auto& candidates = sequence_candidate_indices();
+      auto* const records = sequence_action_records();
       candidates.fill(0xFFFFU);
       std::fill_n(records, 0x200U * 0x48U, 0U);
       const std::array<std::uint32_t, 4> packed = {
@@ -1091,7 +1091,7 @@ inline std::string run(const Vector& vector) {
         records[static_cast<std::size_t>(id) * 0x48U + 0x2CU] =
             static_cast<std::uint8_t>(vector.callee_result + index * 0x31U);
       }
-      result = calculate_trimmed_participant_stat_41885a(nullptr, nullptr);
+      result = calculate_trimmed_participant_stat(nullptr, nullptr);
       break;
     }
     case 0x00418545U:
@@ -1099,7 +1099,7 @@ inline std::string run(const Vector& vector) {
       break;
     case 0x00419301U: {
       const auto path = "delete-" + hex32(vector.argument0) + ".tmp";
-      result = remove_file_419301(receiver, nullptr, path.c_str());
+      result = remove_file(receiver, nullptr, path.c_str());
       break;
     }
     case 0x004193A5U: {
@@ -1116,7 +1116,7 @@ inline std::string run(const Vector& vector) {
     }
     case 0x004191AFU: {
       std::uint32_t handle = vector.memory_value;
-      seek_file_4191af(
+      seek_file(
           &handle, nullptr, static_cast<std::int32_t>(vector.argument0),
           vector.argument1);
       break;
@@ -1147,14 +1147,14 @@ inline std::string run(const Vector& vector) {
       result = forward_442ae4(receiver, nullptr);
       break;
     case 0x0045E69AU:
-      result = open_fixed_dialog_45e69a();
+      result = open_fixed_dialog();
       break;
     case 0x0045B6D0U: {
       const std::array<std::uint8_t, 2> input{
           static_cast<std::uint8_t>(vector.argument0),
           static_cast<std::uint8_t>(vector.argument1)};
       current.packed_input_base = input.data();
-      result = forward_packed_pair_45b6d0(
+      result = forward_packed_pair(
           receiver, nullptr, input.data());
       break;
     }
@@ -1164,7 +1164,7 @@ inline std::string run(const Vector& vector) {
       object[2] = static_cast<std::uint8_t>(vector.argument0);
       object[3] = static_cast<std::uint8_t>(vector.argument1);
       current.object_base = object.data();
-      result = forward_receiver_pair_449eca(object.data(), nullptr);
+      result = forward_receiver_pair(object.data(), nullptr);
       break;
     }
     case 0x00442ABBU: {
@@ -1174,7 +1174,7 @@ inline std::string run(const Vector& vector) {
       object[6] = static_cast<std::uint8_t>(vector.argument1);
       object[7] = static_cast<std::uint8_t>(vector.argument2);
       current.object_base = object.data();
-      result = refresh_forwarded_record_442abb(object.data(), nullptr);
+      result = refresh_forwarded_record(object.data(), nullptr);
       break;
     }
     case 0x00433310U: {
@@ -1182,12 +1182,12 @@ inline std::string run(const Vector& vector) {
       object.fill(static_cast<std::uint8_t>(vector.memory_value));
       current.object_base = object.data();
       attract_transition_state_4abf9c() = vector.callee_result;
-      result = refresh_startup_state_433310(object.data(), nullptr);
+      result = refresh_startup_state(object.data(), nullptr);
       extra = " state=" + hex32(attract_transition_state_4abf9c());
       break;
     }
     case 0x00433512U:
-      result = load_fixed_text_pairs_433512();
+      result = load_fixed_text_pairs();
       break;
     case 0x00472E50U: {
       const auto returned = initialize_vtable_472e50(&vtable_object, nullptr);
@@ -1206,7 +1206,7 @@ inline std::string run(const Vector& vector) {
       caocao::native::reset_status_flag_helper_dependencies();
       caocao::native::reset_sequence_storage_lifecycle_dependencies();
       caocao::native::reset_sequence_candidate_selection_dependencies();
-      caocao::native::fixed_forwarder_global_4b6a68() = 0;
+      caocao::native::fixed_forwarder_global() = 0;
       caocao::native::write_global_4b0770(0U);
       return {};
   }
@@ -1229,9 +1229,9 @@ inline std::string run(const Vector& vector) {
   }
   if (vector.operation == 0x00417ED2U) {
     extra += " names=";
-    extra += caocao::native::sequence_transition_even_name_48b390().data();
+    extra += caocao::native::sequence_transition_even_name().data();
     extra += "/";
-    extra += caocao::native::sequence_transition_odd_name_48b3a0().data();
+    extra += caocao::native::sequence_transition_odd_name().data();
   }
   reset_small_forwarder_variant_dependencies();
   caocao::native::reset_status_flag_helper_dependencies();
@@ -1241,11 +1241,11 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_file_open_dependencies();
   caocao::native::reset_file_find_dependencies();
   caocao::native::reset_native_error_dependencies();
-  caocao::native::set_game_window_handle_4b6a68(0U);
+  caocao::native::set_game_window_handle(0U);
   caocao::native::reset_scene_persistence_dependencies();
   scene_persistence_base = nullptr;
   caocao::native::reset_sequence_candidate_selection_dependencies();
-  caocao::native::fixed_forwarder_global_4b6a68() = 0;
+  caocao::native::fixed_forwarder_global() = 0;
   caocao::native::write_global_4b0770(0U);
   caocao::native::attract_transition_state_4abf9c() = 0U;
   return "name=" + vector.name + " result=" + hex32(result) + extra +

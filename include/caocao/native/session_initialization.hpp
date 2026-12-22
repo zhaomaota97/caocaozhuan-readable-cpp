@@ -69,23 +69,23 @@ SessionImageInitializationDependencies&
 session_image_initialization_dependencies() noexcept;
 void reset_session_image_initialization_dependencies() noexcept;
 
-std::int8_t __cdecl action_icon_code_406a75(
+std::int8_t __cdecl action_icon_code(
     std::uint32_t action_index) noexcept;
 std::uint8_t __fastcall unit_action_icon_406947(
     const void* unit, void*) noexcept;
-std::uint8_t __fastcall record_action_icon_43fc48(
+std::uint8_t __fastcall record_action_icon(
     const std::uint32_t* record, void*, std::uint32_t ignored) noexcept;
-void __cdecl tint_session_image_430480(
+void __cdecl tint_session_image(
     std::uint8_t* pixels, int width, int height,
     std::uint8_t shade) noexcept;
-void __fastcall initialize_session_images_45c119(
+void __fastcall initialize_session_images(
     void* object, void*, const void* const* units,
     std::uint32_t drawable_count, std::int32_t unit_limit) noexcept;
-std::uint32_t __fastcall destroy_action_record_4032d0(
+std::uint32_t __fastcall destroy_action_record(
     std::uint32_t* handle) noexcept;
-std::uint32_t __fastcall release_owned_handle_418f49(
+std::uint32_t __fastcall release_owned_handle(
     std::uint32_t* handle) noexcept;
-std::uint32_t __fastcall close_owned_handle_4192c5(
+std::uint32_t __fastcall close_owned_handle(
     std::uint32_t* handle) noexcept;
 
 }  // namespace caocao::native

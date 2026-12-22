@@ -151,10 +151,10 @@ inline std::string run(const Vector& input) {
         input.receiver_seed >> ((index & 3U) * 8U));
   }
   using namespace caocao::native;
-  set_game_window_handle_4b6a68(input.game_window);
+  set_game_window_handle(input.game_window);
   reset_cursor_initialization_dependencies();
   cursor_initialization_dependencies() = dependencies();
-  void* const returned = initialize_cursor_position_425fe0(
+  void* const returned = initialize_cursor_position(
       current.receiver.data(), nullptr);
   reset_cursor_initialization_dependencies();
   return "name=" + input.name + " events=" + current.events +

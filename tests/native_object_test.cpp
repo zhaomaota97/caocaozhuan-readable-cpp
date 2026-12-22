@@ -29,7 +29,7 @@ int main() {
   check(reinterpret_cast<std::uintptr_t>(
             initialize_native_object_462765(object.data())) ==
             reinterpret_cast<std::uintptr_t>(object.data()), 1U);
-  check(global_object_count_4b68c8(), 0U);
+  check(global_object_count(), 0U);
   std::uint32_t word = 0;
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486f00U);
@@ -43,29 +43,29 @@ int main() {
   second.value = 0x5555aaaa;
   Node first{reinterpret_cast<std::uintptr_t>(&second), 0x1111, 0xaaaa5555};
   std::uint32_t output = 0xdeadbeef;
-  check(lookup_linked_list_value_462650(&first, 0x1111, &output), 1U);
+  check(lookup_linked_list_value(&first, 0x1111, &output), 1U);
   check(output, 0xaaaa5555U);
-  check(lookup_linked_list_value_462650(&first, 0x2222, &output), 1U);
+  check(lookup_linked_list_value(&first, 0x2222, &output), 1U);
   check(output, 0x5555aaaaU);
   output = 0xdeadbeef;
-  check(lookup_linked_list_value_462650(&first, 0x3333, &output), 0U);
+  check(lookup_linked_list_value(&first, 0x3333, &output), 0U);
   check(output, 0xdeadbeefU);
 
   set_differential_native_object_value(0x004b68c8U, 7U);
   initialize_text_object_40e290(object.data());
-  check(global_object_count_4b68c8(), 8U);
+  check(global_object_count(), 8U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486580U);
 
   set_differential_native_object_value(0x004b68c8U, 5U);
-  initialize_native_subobject_472820(object.data());
-  check(global_object_count_4b68c8(), 6U);
+  initialize_native_subobject(object.data());
+  check(global_object_count(), 6U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486f78U);
 
   set_differential_native_object_value(0x004b68c8U, 0xffffffffU);
-  initialize_native_layout_object_463bad(object.data());
-  check(global_object_count_4b68c8(), 1U);
+  initialize_native_layout_object(object.data());
+  check(global_object_count(), 1U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486f20U);
   check(object[0x14], 0U);
@@ -85,7 +85,7 @@ int main() {
 
   set_differential_native_object_value(0x004b68c8U, 100U);
   initialize_text_layout_object_40e250(object.data());
-  check(global_object_count_4b68c8(), 102U);
+  check(global_object_count(), 102U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486528U);
   std::memcpy(&word, object.data() + 0x2c, sizeof(word));
@@ -93,15 +93,15 @@ int main() {
   std::memcpy(&word, object.data() + 0x34, sizeof(word));
   check(word, 0x0100001eU);
 
-  initialize_text_base_object_40e210(object.data());
+  initialize_text_base_object(object.data());
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004864d0U);
-  check(global_object_count_4b68c8(), 104U);
+  check(global_object_count(), 104U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 10U);
-  initialize_text_subobject_40e410(object.data());
-  check(global_object_count_4b68c8(), 11U);
+  initialize_text_subobject(object.data());
+  check(global_object_count(), 11U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004865e0U);
   for (const std::size_t offset : {0x04U, 0x08U, 0x0cU, 0x10U, 0x14U}) {
@@ -113,7 +113,7 @@ int main() {
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 20U);
   initialize_text_composite_40e3e0(object.data());
-  check(global_object_count_4b68c8(), 21U);
+  check(global_object_count(), 21U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004865b8U);
   std::memcpy(&word, object.data() + 4, sizeof(word));
@@ -131,8 +131,8 @@ int main() {
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 40U);
-  initialize_text_window_base_40df70(object.data());
-  check(global_object_count_4b68c8(), 41U);
+  initialize_text_window_base(object.data());
+  check(global_object_count(), 41U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486480U);
   std::memcpy(&word, object.data() + 0x0c, sizeof(word));
@@ -140,8 +140,8 @@ int main() {
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 30U);
-  initialize_text_window_object_40e0b0(object.data());
-  check(global_object_count_4b68c8(), 33U);
+  initialize_text_window_object(object.data());
+  check(global_object_count(), 33U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004864a8U);
   std::memcpy(&word, object.data() + 4, sizeof(word));
@@ -160,21 +160,21 @@ int main() {
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 100U);
   initialize_text_layout_object_472940(object.data());
-  check(global_object_count_4b68c8(), 102U);
+  check(global_object_count(), 102U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486f90U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 10U);
   initialize_layout_object_472b40(object.data());
-  check(global_object_count_4b68c8(), 12U);
+  check(global_object_count(), 12U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00487090U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 20U);
   initialize_text_composite_472ed0(object.data());
-  check(global_object_count_4b68c8(), 21U);
+  check(global_object_count(), 21U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00487250U);
   std::memcpy(&word, object.data() + 0x0c, sizeof(word));
@@ -183,14 +183,14 @@ int main() {
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 30U);
   initialize_text_layout_object_473060(object.data());
-  check(global_object_count_4b68c8(), 32U);
+  check(global_object_count(), 32U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00487348U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 40U);
-  initialize_vtable_object_475600(object.data());
-  check(global_object_count_4b68c8(), 40U);
+  initialize_vtable_object(object.data());
+  check(global_object_count(), 40U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00487410U);
   std::memcpy(&word, object.data() + 4, sizeof(word));
@@ -201,28 +201,28 @@ int main() {
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 50U);
   initialize_layout_object_475810(object.data());
-  check(global_object_count_4b68c8(), 52U);
+  check(global_object_count(), 52U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00487580U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 52U);
   initialize_layout_object_475750(object.data());
-  check(global_object_count_4b68c8(), 54U);
+  check(global_object_count(), 54U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00487488U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 54U);
   initialize_layout_object_475770(object.data());
-  check(global_object_count_4b68c8(), 56U);
+  check(global_object_count(), 56U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004874e8U);
 
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 60U);
   initialize_text_layout_object_43e410(object.data());
-  check(global_object_count_4b68c8(), 62U);
+  check(global_object_count(), 62U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x00486738U);
   std::memcpy(&word, object.data() + 0x50, sizeof(word));
@@ -231,7 +231,7 @@ int main() {
   object.fill(0x5aU);
   set_differential_native_object_value(0x004b68c8U, 70U);
   initialize_text_layout_object_473030(object.data());
-  check(global_object_count_4b68c8(), 72U);
+  check(global_object_count(), 72U);
   std::memcpy(&word, object.data(), sizeof(word));
   check(word, 0x004872e8U);
   std::memcpy(&word, object.data() + 0x50, sizeof(word));

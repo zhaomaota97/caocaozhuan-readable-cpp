@@ -78,13 +78,13 @@ inline Context& context() {
 }
 
 inline std::uint32_t unit_index(const void* record) {
-  const auto* const base = caocao::native::differential_unit_record_4b2c50(0U);
+  const auto* const base = caocao::native::differential_unit_record(0U);
   return static_cast<std::uint32_t>(
       (static_cast<const std::uint8_t*>(record) - base) / 0x24U);
 }
 
 inline std::uint32_t action_index(const void* action) {
-  const auto* const base = caocao::native::differential_action_record_4a1b68(0U);
+  const auto* const base = caocao::native::differential_action_record(0U);
   return static_cast<std::uint32_t>(
       (static_cast<const std::uint8_t*>(action) - base) / 0x48U);
 }
@@ -212,10 +212,10 @@ inline std::string run(const Vector& input) {
   current.receiver.fill(0);
   current.receiver[1] = static_cast<std::uint8_t>(input.receiver_state);
   using namespace caocao::native;
-  set_game_window_handle_4b6a68(input.game_window);
+  set_game_window_handle(input.game_window);
   reset_battle_phase_process_dependencies();
   battle_phase_process_dependencies() = dependencies();
-  process_battle_phase_44ebfd(current.receiver.data(), nullptr);
+  process_battle_phase(current.receiver.data(), nullptr);
   reset_battle_phase_process_dependencies();
   return "name=" + input.name + " events=" + current.events;
 }

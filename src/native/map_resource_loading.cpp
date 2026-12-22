@@ -59,31 +59,31 @@ std::uint8_t __fastcall default_read_selector(
 }
 
 void* __fastcall default_construct_holder(void* holder, void*) noexcept {
-  return clear_first_u32_and_return_4032b0(holder);
+  return clear_first_u32_and_return(holder);
 }
 
 bool __fastcall default_open_resource(
     void* holder, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(holder, path);
+  return read_lzss_resource(holder, path);
 }
 
 std::uint32_t __fastcall default_probe_container(
     void*, void*) noexcept {
-  return container_initial_probe_40e090(
+  return container_initial_probe(
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(kMapResourceContainer4aeb38)));
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* holder, void*, std::uint32_t index, void* output) noexcept {
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       holder, static_cast<std::int32_t>(index),
       static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_close_holder(
     std::uint32_t* holder) noexcept {
-  return close_owned_handle_4192c5(holder);
+  return close_owned_handle(holder);
 }
 
 std::uint32_t __fastcall default_query_container(
@@ -93,20 +93,20 @@ std::uint32_t __fastcall default_query_container(
   (void)first_index;
   (void)count;
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-      map_container_data_4aeb38()));
+      map_container_data()));
 }
 
 void __cdecl default_refresh_display() noexcept {
-  refresh_startup_display_40bc37();
+  refresh_startup_display();
 }
 
 void __cdecl default_initialize_grid() noexcept {
-  initialize_map_grid_4276f3();
+  initialize_map_grid();
 }
 
 std::uint32_t __fastcall default_destroy_holder(
     std::uint32_t* holder) noexcept {
-  return destroy_action_record_4032d0(holder);
+  return destroy_action_record(holder);
 }
 
 constexpr MapResourceLoadDependencies kDefaultDependencies = {
@@ -135,15 +135,15 @@ MapResourceLoadDependencies& map_resource_load_dependencies() noexcept {
 
 void reset_map_resource_load_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  dependencies.container_base_4aeb38 = map_container_data_4aeb38();
+  dependencies.container_base_4aeb38 = map_container_data();
 }
 
 const std::array<std::uint8_t, 0x100>&
-map_resource_selector_table_48b8d0() noexcept {
+map_resource_selector_table() noexcept {
   return kSelectorTable48b8d0;
 }
 
-void __cdecl load_map_resource_428857() noexcept {
+void __cdecl load_map_resource() noexcept {
   auto& access = map_resource_load_dependencies();
   std::array<std::uint32_t, 65> holder{};
   access.construct_holder_4032b0(holder.data(), nullptr);
@@ -153,7 +153,7 @@ void __cdecl load_map_resource_428857() noexcept {
           static_cast<std::uintptr_t>(kMapResourceSelector4ac63c)),
       nullptr);
   auto mapped = static_cast<std::uint16_t>(
-      access.selector_table_48b8d0[selector]);
+      access.selector_table[selector]);
   if (mapped == 0x00FFU) mapped = 0x0028U;
 
   access.open_resource_41fb35(

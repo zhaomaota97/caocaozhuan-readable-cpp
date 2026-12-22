@@ -120,10 +120,10 @@ void run_vector(const Vector& vector) {
   const auto parent = reinterpret_cast<void*>(vector.parent);
   std::intptr_t result = 0;
   if (vector.function == 0x004680b2U) {
-    result = caocao::native::open_configuration_dialog_4680b2(
+    result = caocao::native::open_configuration_dialog(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x0046a9cdU) {
-    result = caocao::native::open_alternative_dialog_46a9cd(
+    result = caocao::native::open_alternative_dialog(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x00479f5fU) {
     result = caocao::native::open_dialog_479f5f(
@@ -135,7 +135,7 @@ void run_vector(const Vector& vector) {
     result = caocao::native::open_dialog_46c030(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x0046d098U) {
-    result = caocao::native::open_dynamic_dialog_46d098(
+    result = caocao::native::open_dynamic_dialog(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
         parent);
   } else if (vector.function == 0x0046eafcU) {
@@ -173,11 +173,11 @@ void run_vector(const Vector& vector) {
     result = caocao::native::open_dialog_4701fb(
         object.data(), nullptr, 0x10203040U, 0x50607080U, parent);
   } else if (vector.function == 0x0046d0c8U) {
-    result = caocao::native::create_dynamic_dialog_46d0c8(
+    result = caocao::native::create_dynamic_dialog(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
         parent);
   } else if (vector.function == 0x0041bf43U) {
-    result = caocao::native::open_kankyou_dialog_41bf43();
+    result = caocao::native::open_kankyou_dialog();
   } else {
     throw std::runtime_error("unknown vector function: " + vector.name);
   }

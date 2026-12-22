@@ -65,7 +65,7 @@ inline std::string hex8(std::int32_t value) {
 inline std::string run(const Vector& vector) {
   std::array<std::int32_t, 4> output = {
       0x11223344, 0x55667788, 0x55667788, 0x55667788};
-  const auto result = intersect_surface_rectangle_47d689(
+  const auto result = intersect_surface_rectangle(
       output, vector.rectangle, vector.clip);
   std::ostringstream stream;
   stream << "name=" << vector.name << " result=" << result << " output="

@@ -72,7 +72,7 @@ std::int32_t __stdcall system_delete_object(void* object) noexcept {
 void __cdecl default_draw_image(
     void* device_context, void* holder, const std::int32_t* rectangle,
     std::int32_t enabled, std::uint32_t flags) noexcept {
-  draw_window_image_472403(
+  draw_window_image(
       device_context, holder, rectangle, enabled, flags);
 }
 
@@ -119,7 +119,7 @@ bool __fastcall default_global_predicate(const void* state) noexcept {
     const auto snapshot = global_state_snapshot();
     state = &snapshot.value_492e20;
   }
-  return first_u32_equals_one_40b0b8(state) != 0U;
+  return first_u32_equals_one(state) != 0U;
 }
 
 std::int32_t __cdecl default_draw_text(
@@ -138,7 +138,7 @@ std::uint32_t __fastcall default_read_global(const void* state) noexcept {
 
 void* __cdecl system_copy_string(
     char* destination, const char* source) noexcept {
-  return copy_c_string_481190(
+  return copy_c_string(
       reinterpret_cast<std::uint8_t*>(destination),
       reinterpret_cast<const std::uint8_t*>(source));
 }
@@ -206,7 +206,7 @@ void reset_window_dialog_content_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl draw_window_list_item_472000(
+std::uint32_t __cdecl draw_window_list_item(
     void* item, std::uint32_t color, std::int32_t mode,
     std::int32_t* point) noexcept {
   const auto system_color = dependencies.get_system_color(8);
@@ -306,13 +306,13 @@ std::uint32_t __cdecl draw_window_list_item_472000(
   return 1;
 }
 
-void __cdecl draw_window_list_item_default_471fde(
+void __cdecl draw_window_list_item_default(
     void* item, std::int32_t mode, std::int32_t* point) noexcept {
   const auto color = dependencies.get_system_color(0xf);
-  (void)draw_window_list_item_472000(item, color, mode, point);
+  (void)draw_window_list_item(item, color, mode, point);
 }
 
-void __cdecl layout_window_columns_472281(
+void __cdecl layout_window_columns(
     void* window, const char* const* texts,
     const void* const* child_windows) noexcept {
   (void)dependencies.send_message(window, 0x132bU, 0, 0x40006);

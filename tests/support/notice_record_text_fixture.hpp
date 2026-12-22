@@ -104,11 +104,11 @@ inline void install_dependencies() {
 inline std::string run(const Vector& vector) {
   current = &vector;
   events.clear();
-  auto& buffer = caocao::native::notice_text_buffer_4b0758();
+  auto& buffer = caocao::native::notice_text_buffer();
   std::fill(buffer.begin(), buffer.end(), static_cast<char>(0x5A));
   install_dependencies();
   const auto selector = static_cast<std::uint8_t>(vector.selector);
-  caocao::native::set_notice_text_from_record_449e52(&selector);
+  caocao::native::set_notice_text_from_record(&selector);
   caocao::native::reset_notice_record_text_dependencies();
   return "name=" + vector.name + " events=" + events + "buffer=" +
          bytes_hex(reinterpret_cast<const std::uint8_t*>(buffer.data()),

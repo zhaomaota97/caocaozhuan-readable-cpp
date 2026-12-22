@@ -56,10 +56,10 @@ void reset_sequence_storage_lifecycle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* __fastcall initialize_sequence_storage_418a30(
+void* __fastcall initialize_sequence_storage(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  (void)initialize_control_window_418ae0(object);
+  (void)initialize_control_window(object);
   auto* record = static_cast<std::uint8_t*>(object) + kSequenceRecordBase;
   for (std::size_t index = 0; index < kSequenceRecordCount; ++index) {
     (void)identity_object_418aa0(record + index * kSequenceRecordStride);
@@ -68,7 +68,7 @@ void* __fastcall initialize_sequence_storage_418a30(
   return object;
 }
 
-void __fastcall destroy_sequence_storage_418b40(
+void __fastcall destroy_sequence_storage(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = sequence_storage_lifecycle_dependencies();
@@ -87,7 +87,7 @@ void __fastcall destroy_sequence_storage_418b40(
   }
   hooks.free_heap_block_481020(pointer_array);
   hooks.free_heap_block_481020(load_u32(object, 0x20U));
-  hooks.destroy_tail_42b510(
+  hooks.destroy_tail(
       static_cast<std::uint8_t*>(object) + 0x04U, nullptr);
 }
 

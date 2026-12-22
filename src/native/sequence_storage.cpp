@@ -24,7 +24,7 @@ void store_u8(std::uint32_t address, std::uint8_t value) noexcept {
 
 std::uint32_t __cdecl default_swap_retry_flag(
     std::uint32_t value) noexcept {
-  return swap_startup_heap_retry_flag_480ff0(value);
+  return swap_startup_heap_retry_flag(value);
 }
 
 std::uint32_t __cdecl default_allocate_block(std::uint32_t size) noexcept {
@@ -47,7 +47,7 @@ SequenceStorageDependencies& sequence_storage_dependencies() noexcept {
   return dependencies;
 }
 
-std::uint32_t __fastcall replace_sequence_pointer_array_40fe1f(
+std::uint32_t __fastcall replace_sequence_pointer_array(
     void* object, void*, std::uint32_t count,
     const std::uint32_t* block_sizes) noexcept {
   const auto previous_retry = dependencies.swap_retry_flag(0U);
@@ -91,7 +91,7 @@ std::uint32_t __fastcall replace_sequence_pointer_array_40fe1f(
   return 1U;
 }
 
-std::uint32_t __fastcall fill_sequence_pointer_blocks_40ff90(
+std::uint32_t __fastcall fill_sequence_pointer_blocks(
     void* object, void*, std::uint32_t expected_count,
     const std::uint32_t* fill_counts) noexcept {
   const auto array = load_u32(object, 0x1cU);

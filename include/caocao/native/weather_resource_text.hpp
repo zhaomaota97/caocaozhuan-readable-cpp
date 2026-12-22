@@ -37,6 +37,6 @@ void reset_weather_resource_text_dependencies() noexcept;
 // look up palette block 0x1C7E0, decode the receiver's native six-column
 // weather entry, close the file, then destroy the temporary resource in the
 // original order. Close and destroy return values do not alter the sequence.
-void __fastcall load_weather_resource_449ef0(void* receiver) noexcept;
+void __fastcall load_weather_resource(void* receiver) noexcept;
 
 }  // namespace caocao::native

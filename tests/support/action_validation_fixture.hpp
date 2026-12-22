@@ -316,7 +316,7 @@ inline std::string run(const detail::Vector& vector) {
   state.vector = &vector;
   detail::active = &state;
   detail::install_dependencies();
-  const auto result = validate_action_target_420422(
+  const auto result = validate_action_target(
       static_cast<std::uint8_t>(vector.action),
       static_cast<std::uint8_t>(vector.unit),
       static_cast<std::uint8_t>(vector.target),

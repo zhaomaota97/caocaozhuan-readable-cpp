@@ -68,15 +68,15 @@ void __fastcall default_event(
 const CampaignTransitionFirstPageDependencies kDefaultDependencies = {
     &default_initialize_pair,
     &default_restore,
-    &mark_campaign_transition_tile_433726,
-    &clear_campaign_transition_tile_43378d,
+    &mark_campaign_transition_tile,
+    &clear_campaign_transition_tile,
     &default_select,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
-    &reset_forwarded_object_44049e,
+    &reset_forwarded_object,
     &default_event,
-    &refresh_map_state_453e32,
-    &campaign_transition_coordinate_4b2c18(),
+    &refresh_map_state,
+    &campaign_transition_coordinate(),
     &campaign_transition_object_4b2c0c(),
 };
 
@@ -102,12 +102,12 @@ campaign_transition_first_page_dependencies() noexcept {
 }
 
 void reset_campaign_transition_first_page_dependencies() noexcept {
-  campaign_transition_coordinate_4b2c18() = 0U;
+  campaign_transition_coordinate() = 0U;
   campaign_transition_object_4b2c0c() = 0U;
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_campaign_transition_first_page_43353c() noexcept {
+void __cdecl render_campaign_transition_first_page() noexcept {
   auto& hooks = campaign_transition_first_page_dependencies();
   std::uint8_t pair[4]{};
   (void)hooks.initialize_pair_45f710(pair, nullptr);
@@ -137,7 +137,7 @@ void __cdecl render_campaign_transition_first_page_43353c() noexcept {
     *hooks.coordinate_4b2c18 = coordinate;
     hooks.mark_tile_433726(coordinate);
     hooks.set_deadline_403340(
-        timing_deadline_object_4b1b18(), nullptr, 4U);
+        timing_deadline_object(), nullptr, 4U);
     hooks.wait_42c4e0();
   }
 

@@ -27,11 +27,11 @@ std::uint8_t __cdecl default_map_height() noexcept {
 
 std::uint8_t __cdecl default_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 const void* __cdecl default_unit_record(std::uint8_t unit_index) noexcept {
-  return differential_unit_record_4b2c50(unit_index);
+  return differential_unit_record(unit_index);
 }
 
 std::uint8_t __fastcall default_configuration(
@@ -41,7 +41,7 @@ std::uint8_t __fastcall default_configuration(
 
 std::uint8_t __fastcall default_unit_state(
     const void* record, void*) noexcept {
-  return byte_if_at_most_three_43fc1a(record);
+  return byte_if_at_most_three(record);
 }
 
 std::uint32_t __fastcall default_unit_identity(

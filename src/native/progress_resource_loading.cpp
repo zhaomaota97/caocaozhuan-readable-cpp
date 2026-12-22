@@ -11,26 +11,26 @@ namespace caocao::native {
 namespace {
 
 void* __fastcall default_init_handle(void* handle) noexcept {
-  return clear_first_u32_and_return_4032b0(handle);
+  return clear_first_u32_and_return(handle);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index, void* output) noexcept {
-  return decode_lzss_resource_41c350(
+  return decode_lzss_resource(
       resource, nullptr, index, static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_close_handle(void* handle, void*) noexcept {
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(handle));
+  return close_owned_handle(static_cast<std::uint32_t*>(handle));
 }
 
 std::uint32_t __fastcall default_destroy_handle(void* handle, void*) noexcept {
-  return destroy_action_record_4032d0(static_cast<std::uint32_t*>(handle));
+  return destroy_action_record(static_cast<std::uint32_t*>(handle));
 }
 
 constexpr ProgressResourceLoadingDependencies kDefaultDependencies = {
@@ -54,7 +54,7 @@ void reset_progress_resource_loading_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl load_progress_resource_41b51e(
+std::uint32_t __cdecl load_progress_resource(
     const char* path, std::int32_t index, void* output) noexcept {
   auto& hooks = dependencies;
   std::array<std::uint32_t, 0x44> handle{};

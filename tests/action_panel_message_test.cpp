@@ -210,7 +210,7 @@ std::uint32_t dispatch(
     void* object, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) {
   trace.object_pointer = object;
-  return caocao::native::dispatch_action_panel_message_464a97(
+  return caocao::native::dispatch_action_panel_message(
       object, nullptr, reinterpret_cast<void*>(0x1000U), message, wparam,
       lparam);
 }

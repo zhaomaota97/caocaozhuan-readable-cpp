@@ -75,7 +75,7 @@ void reset_window_child_handler_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::intptr_t __fastcall forward_child_window_message_4629df(
+std::intptr_t __fastcall forward_child_window_message(
     void* object, void*, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
   auto& hooks = window_child_handler_dependencies();
@@ -84,14 +84,14 @@ std::intptr_t __fastcall forward_child_window_message_4629df(
                                 lparam);
 }
 
-void __fastcall paint_attached_child_window_462a0c(
+void __fastcall paint_attached_child_window(
     void* object, void*, void* device_context) noexcept {
   auto& hooks = window_child_handler_dependencies();
   hooks.paint_child(device_context, load_pointer(object, 0x08U), nullptr, 1U,
                     nullptr);
 }
 
-void __fastcall detach_child_window_462af9(void* object, void*) noexcept {
+void __fastcall detach_child_window(void* object, void*) noexcept {
   auto& hooks = window_child_handler_dependencies();
   void* const child = load_pointer(object, 0x0cU);
   (void)hooks.show_window(child, 0);
@@ -99,10 +99,10 @@ void __fastcall detach_child_window_462af9(void* object, void*) noexcept {
   store_pointer(object, 0x0cU, nullptr);
 }
 
-std::uint32_t __fastcall handle_child_window_message_462f3d(
+std::uint32_t __fastcall handle_child_window_message(
     void* object, void*, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  if (message == 2U) detach_child_window_462af9(object, nullptr);
+  if (message == 2U) detach_child_window(object, nullptr);
   auto& hooks = window_child_handler_dependencies();
   return hooks.dispatch_virtual(object, nullptr, message, wparam, lparam);
 }

@@ -151,9 +151,9 @@ inline std::string run(const Vector& vector) {
   };
 
   if (vector.function == 0x0047BD26U) {
-    suspend_audio_and_preserve_layout_47bd26();
+    suspend_audio_and_preserve_layout();
   } else {
-    resume_audio_and_preserve_layout_47bd9d();
+    resume_audio_and_preserve_layout();
   }
 
   const auto output = ascii({110, 97, 109, 101, 61}) + vector.name +

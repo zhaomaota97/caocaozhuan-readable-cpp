@@ -292,13 +292,13 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
   build_scene(buffer, vector);
   std::uint32_t result = 0;
   if (vector.operation == 0x0040205EU) {
-    caocao::native::update_scene_sound_40205e(buffer.data(), dependencies);
+    caocao::native::update_scene_sound(buffer.data(), dependencies);
   } else if (vector.operation == 0x0040208BU) {
-    result = caocao::native::present_scene_layer_40208b(
+    result = caocao::native::present_scene_layer(
         buffer.data(), parse_hex(parameter(vector.parameter, "layer")),
         parse_hex(parameter(vector.parameter, "capture")), dependencies);
   } else if (vector.operation == 0x00402221U) {
-    caocao::native::capture_scene_record_402221(
+    caocao::native::capture_scene_record(
         buffer.data(), parse_hex(parameter(vector.parameter, "index")),
         dependencies);
   }

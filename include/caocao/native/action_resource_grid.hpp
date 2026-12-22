@@ -33,7 +33,7 @@ void reset_action_resource_grid_dependencies() noexcept;
 // 0x8024/0x8026/0x8025 for low bits 0/1/2. Message 0x101D supplies each item
 // width. Kinds 0/1/2 format respectively a one-based row number, a positive
 // row level or "--", and the fixed 50-byte text block at object +0x78.
-void __fastcall render_action_resource_grid_41aa4d(
+void __fastcall render_action_resource_grid(
     void* object, void* unused_edx, void* action_row) noexcept;
 
 }  // namespace caocao::native

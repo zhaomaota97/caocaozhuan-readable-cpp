@@ -155,7 +155,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_action_commit_dependencies() = dependencies();
-  commit_action_dialog_action_46befb(object.data(), nullptr, vector.action);
+  commit_action_dialog_action(object.data(), nullptr, vector.action);
   reset_action_dialog_action_commit_dependencies();
   return {state.events, fnv1a(object.data() + 0x100U,
                               object.size() - 0x100U)};

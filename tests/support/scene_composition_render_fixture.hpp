@@ -213,7 +213,7 @@ inline std::string encode_object() {
 
 inline std::string run(const Vector& vector) {
   build_object(vector);
-  caocao::native::render_scene_composition_403014(
+  caocao::native::render_scene_composition(
       context().object.data(), nullptr, vector.center_x, vector.center_y,
       dependencies);
   if (vector.bitmap_present != 0U) {
@@ -228,7 +228,7 @@ inline std::string run_exception_cleanup() {
   object.fill(0xccU);
   context().trace.clear();
   const auto continuation =
-      caocao::native::scene_composition_exception_cleanup_40310a(
+      caocao::native::scene_composition_exception_cleanup(
           object.data(), dependencies);
   return "name=handler-exception object=" + encode_object() +
       " trace=" + context().trace + " continuation=" + hex32(
@@ -239,7 +239,7 @@ inline std::string run_final_cleanup() {
   auto& object = context().object;
   object.fill(0xccU);
   context().trace.clear();
-  caocao::native::finalize_scene_composition_403123(
+  caocao::native::finalize_scene_composition(
       object.data(), nullptr, dependencies);
   return "name=handler-finalizer object=" + encode_object() +
       " trace=" + context().trace;

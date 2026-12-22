@@ -19,7 +19,7 @@ void* __cdecl default_read_window() noexcept {
 }
 
 void __fastcall default_render_map(void* object, void*) noexcept {
-  initialize_map_render_44a88a(object, nullptr);
+  initialize_map_render(object, nullptr);
 }
 
 std::int32_t __stdcall default_is_visible(void* window) noexcept {
@@ -36,7 +36,7 @@ std::int32_t __stdcall default_bring_to_top(void* window) noexcept {
 }
 
 std::uint32_t __cdecl default_query_mode() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 constexpr PopupWindowToggleDependencies kDefaultDependencies = {
@@ -60,7 +60,7 @@ void reset_popup_window_toggle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl toggle_popup_window_449d96() noexcept {
+void __cdecl toggle_popup_window() noexcept {
   auto& access = popup_window_toggle_dependencies();
   if (access.query_mode_40b922() == 0U) return;
 

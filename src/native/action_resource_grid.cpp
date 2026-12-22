@@ -65,7 +65,7 @@ int __cdecl default_format(
 void __fastcall default_draw(
     void* object, void*, void* action_row, char* text,
     NativeTextRectangle* rectangle, std::uint32_t flags) noexcept {
-  draw_action_text_464d62(object, nullptr, action_row, text, rectangle, flags);
+  draw_action_text(object, nullptr, action_row, text, rectangle, flags);
 }
 
 constexpr ActionResourceGridDependencies kDefaultDependencies = {
@@ -87,7 +87,7 @@ void reset_action_resource_grid_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_action_resource_grid_41aa4d(
+void __fastcall render_action_resource_grid(
     void* object, void*, void* action_row) noexcept {
   auto& hooks = dependencies;
   NativeTextRectangle rectangle{

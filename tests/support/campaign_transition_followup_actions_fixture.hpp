@@ -255,9 +255,9 @@ inline std::string run(const Vector& vector) {
       &current.object,
   };
   if (vector.function == "followup") {
-    caocao::native::run_campaign_transition_followup_4347ff();
+    caocao::native::run_campaign_transition_followup();
   } else {
-    caocao::native::run_campaign_transition_unit_table_434d33();
+    caocao::native::run_campaign_transition_unit_table();
   }
   caocao::native::reset_campaign_transition_followup_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +

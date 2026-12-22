@@ -40,19 +40,19 @@ ActionSummaryPanelDependencies&
 action_summary_panel_dependencies() noexcept;
 void reset_action_summary_panel_dependencies() noexcept;
 
-void set_differential_action_summary_mode_48e9a8(
+void set_differential_action_summary_mode(
     std::uint32_t value) noexcept;
-std::uint32_t differential_action_summary_mode_48e9a8() noexcept;
+std::uint32_t differential_action_summary_mode() noexcept;
 
 // Native function 0x00476987. Refresh the action-summary score when control
 // 0x566 exists. Units in team group below four use an integer control value;
 // other units use the native "%u ( +%d )" formatted text. Summary mode zero
 // then redraws controls 0x566 through 0x56A.
-void __fastcall refresh_action_summary_panel_476987(
+void __fastcall refresh_action_summary_panel(
     void* action_record, void* unused_edx, void* dialog) noexcept;
 
 // Native function 0x00476A79. Redraw controls 0x566 through 0x56A in order
 // with RDW_INVALIDATE (1), null update rectangle and null update region.
-void __cdecl redraw_action_summary_children_476a79(void* dialog) noexcept;
+void __cdecl redraw_action_summary_children(void* dialog) noexcept;
 
 }  // namespace caocao::native

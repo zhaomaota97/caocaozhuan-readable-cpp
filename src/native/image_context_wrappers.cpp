@@ -47,7 +47,7 @@ void reset_image_context_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uintptr_t __cdecl cleanup_palette_context_40b5b3() noexcept {
+std::uintptr_t __cdecl cleanup_palette_context() noexcept {
   return image_context_wrapper_dependencies().delete_palette_object(
       fixed_context(kPaletteContext), nullptr);
 }

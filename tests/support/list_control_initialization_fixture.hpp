@@ -360,7 +360,7 @@ inline Output run(const Vector& vector) {
       &list_window, &main_window, &set_parent, &move_window, &show_window,
       &client_to_screen, &set_window_pos, &list_width, &list_height,
   };
-  output.result = initialize_list_control_46d749(output.buffer.data());
+  output.result = initialize_list_control(output.buffer.data());
   reset_list_control_initialization_dependencies();
   ctx.object = nullptr;
   output.events = ctx.events;

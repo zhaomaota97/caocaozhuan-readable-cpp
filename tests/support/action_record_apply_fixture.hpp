@@ -217,7 +217,7 @@ inline std::string run(const Vector& vector) {
       &set_total,
       &redraw,
   };
-  const auto result = caocao::native::apply_action_record_4688eb(
+  const auto result = caocao::native::apply_action_record(
       receiver.data(), nullptr, record.data());
   caocao::native::reset_action_record_apply_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) +

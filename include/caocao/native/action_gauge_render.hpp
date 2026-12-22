@@ -52,7 +52,7 @@ void reset_action_gauge_render_dependencies() noexcept;
 // swap the two layer values for modes three and four, select the four native
 // palette offsets, overlay the two proportional fills and then draw the
 // mode-zero/mode-one numeric label on the fixed text surface.
-void __cdecl render_dual_action_gauge_450ed5(
+void __cdecl render_dual_action_gauge(
     std::uint32_t mode, std::uint32_t x, std::int32_t y,
     const void* record, std::uint32_t first_value,
     std::uint32_t second_value, std::uint32_t label_mode) noexcept;
@@ -60,7 +60,7 @@ void __cdecl render_dual_action_gauge_450ed5(
 // Native function 0x0045119F. Render the single-layer action gauge using the
 // fixed mode palette table, overlay its proportional fill, then draw the mode
 // zero, one or two label. Mode two renders MAX for low-byte 0xFF.
-void __cdecl render_action_gauge_45119f(
+void __cdecl render_action_gauge(
     std::uint32_t mode, std::uint32_t x, std::int32_t y,
     const void* record, std::uint32_t value) noexcept;
 

@@ -284,7 +284,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_finish_dependencies() = dependencies();
-  finish_action_dialog_469c60(object.data(), nullptr);
+  finish_action_dialog(object.data(), nullptr);
   reset_action_dialog_finish_dependencies();
   return current.events;
 }

@@ -42,27 +42,27 @@ std::uint32_t __stdcall default_set_dlg_item_text(
 
 std::uint8_t __fastcall default_selector_zero(
     const void* action_record, void*, std::uint32_t doubled) noexcept {
-  return query_doubled_selector_0_41de30(action_record, doubled);
+  return query_doubled_selector_0(action_record, doubled);
 }
 
 std::uint8_t __fastcall default_selector_two(
     const void* action_record, void*, std::uint32_t doubled) noexcept {
-  return query_doubled_selector_2_41deb0(action_record, doubled);
+  return query_doubled_selector_2(action_record, doubled);
 }
 
 std::uint8_t __fastcall default_selector_one(
     const void* action_record, void*, std::uint32_t doubled) noexcept {
-  return query_doubled_selector_1_41de70(action_record, doubled);
+  return query_doubled_selector_1(action_record, doubled);
 }
 
 std::uint8_t __fastcall default_selector_three(
     const void* action_record, void*, std::uint32_t doubled) noexcept {
-  return query_doubled_selector_3_41df30(action_record, doubled);
+  return query_doubled_selector_3(action_record, doubled);
 }
 
 std::uint8_t __fastcall default_selector_four(
     const void* action_record, void*, std::uint32_t doubled) noexcept {
-  return query_doubled_selector_4_41def0(action_record, doubled);
+  return query_doubled_selector_4(action_record, doubled);
 }
 
 std::uint16_t __fastcall default_status_id(
@@ -74,7 +74,7 @@ void __cdecl default_format_status(
     char* output, std::uint32_t status_id) noexcept {
   if (status_id >= kStatusLimit) return;
   get_lzss_read_at_entry()(
-      fixed_owned_handle_4ae4bc(), nullptr,
+      fixed_owned_handle(), nullptr,
       (static_cast<std::int32_t>(status_id) + kUnitDescriptionRecordBase) *
           kMessageRecordSize,
       output, kMessageRecordSize);
@@ -92,7 +92,7 @@ constexpr ActionUnitPanelDependencies kDefaultDependencies = {
     &default_selector_four,
     &default_status_id,
     &default_format_status,
-    &action_record_configuration_is_clear_41a190,
+    &action_record_configuration_is_clear,
 };
 
 ActionUnitPanelDependencies dependencies = kDefaultDependencies;
@@ -107,7 +107,7 @@ void reset_action_unit_panel_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_unit_panel_4783c1(
+void __fastcall refresh_action_unit_panel(
     void* action_record, void*, void* dialog) noexcept {
   auto& hooks = action_unit_panel_dependencies();
   if (hooks.get_dlg_item(dialog, kUnitPresenceControl) == nullptr) return;

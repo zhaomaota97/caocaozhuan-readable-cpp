@@ -262,7 +262,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_selection_notification_dependencies() = dependencies();
-  notify_action_dialog_selection_469ecb(
+  notify_action_dialog_selection(
       object.data(), nullptr, static_cast<std::int32_t>(vector.code),
       vector.window ? at(0x300U) : nullptr);
   reset_action_dialog_selection_notification_dependencies();

@@ -142,7 +142,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   install_dependencies();
   constexpr auto receiver = static_cast<std::uintptr_t>(0x00700000U);
-  caocao::native::render_action_status_text_4403aa(
+  caocao::native::render_action_status_text(
       reinterpret_cast<const void*>(receiver), nullptr,
       vector.highlighted);
   caocao::native::reset_action_status_render_dependencies();

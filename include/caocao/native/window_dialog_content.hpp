@@ -84,19 +84,19 @@ void reset_window_dialog_content_dependencies() noexcept;
 // field is 0x65: paint/reset the item background, retrieve text and image
 // metadata through the native list messages, center and draw the optional image,
 // compute the native text rectangle and invoke the shared text renderer.
-std::uint32_t __cdecl draw_window_list_item_472000(
+std::uint32_t __cdecl draw_window_list_item(
     void* item, std::uint32_t color, std::int32_t mode,
     std::int32_t* point) noexcept;
 
 // Native function 0x00471FDE. Supply the native default background color and
 // discard the owner-draw result when forwarding to 0x00472000.
-void __cdecl draw_window_list_item_default_471fde(
+void __cdecl draw_window_list_item_default(
     void* item, std::int32_t mode, std::int32_t* point) noexcept;
 
 // Native function 0x00472281. Recreate the two-column list header from the
 // caller's string pair, report its rectangle to the parent, derive placement
 // from GetDialogBaseUnits and position both child windows when valid.
-void __cdecl layout_window_columns_472281(
+void __cdecl layout_window_columns(
     void* window, const char* const* texts,
     const void* const* child_windows) noexcept;
 

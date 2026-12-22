@@ -295,7 +295,7 @@ inline void seed_record(const Vector& vector) {
   record[0x06U] = 0x12;
   record[0x07U] = 0x34;
   auto* native_record =
-      caocao::native::differential_unit_record_4b2c50(vector.unit_index);
+      caocao::native::differential_unit_record(vector.unit_index);
   std::memcpy(native_record, record.data(), record.size());
 }
 
@@ -307,9 +307,9 @@ inline void configure_dependencies() {
       &record_coordinates, &action_code, &class_byte, &mode, &lookup,
       &copy, &masked_copy, &reverse_rows, &draw_bitmap};
   map_unit_draw_dependencies() = {
-      &caocao::native::select_unit_sprite_43e572, &unit_record, &copy,
+      &caocao::native::select_unit_sprite, &unit_record, &copy,
       &block_mask, &record_field, &tint, &record_mask, &mode, &adjust,
-      &caocao::native::render_unit_image_45137c, &lookup, &draw_bitmap};
+      &caocao::native::render_unit_image, &lookup, &draw_bitmap};
 }
 
 inline void reset_dependencies() {
@@ -335,14 +335,14 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0U;
   if (vector.operation == "select") {
     const auto pointer =
-        caocao::native::select_unit_sprite_43e572(vector.unit_index);
+        caocao::native::select_unit_sprite(vector.unit_index);
     result = checksum(reinterpret_cast<const std::uint8_t*>(pointer), 0x20U);
   } else if (vector.operation == "render") {
-    caocao::native::render_unit_image_45137c(
+    caocao::native::render_unit_image(
         vector.x, vector.y, vector.width, vector.height, vector.unit_index,
         current.pixels.data());
   } else if (vector.operation == "draw") {
-    caocao::native::draw_map_unit_43eb1f(
+    caocao::native::draw_map_unit(
         vector.x, vector.y, vector.unit_index);
   } else {
     throw std::runtime_error("unknown unit sprite operation");

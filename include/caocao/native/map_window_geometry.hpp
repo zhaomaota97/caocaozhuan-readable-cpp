@@ -48,10 +48,10 @@ using MapWindowReleaseDeviceContextEntry = std::int32_t(__stdcall*)(
 struct MapWindowGeometryDependencies {
   MapWindowResourceEntry construct_resource_4032b0;
   MapWindowResourceEntry destroy_resource_4032d0;
-  MapWindowOpenEntry open_map_resource_41fb35;
-  MapWindowLookupEntry lookup_texture_container_47fa40;
-  MapWindowDecodeEntry decode_map_resource_41fc89;
-  MapWindowHandleEntry close_map_resource_4192c5;
+  MapWindowOpenEntry open_map_resource;
+  MapWindowLookupEntry lookup_texture_container;
+  MapWindowDecodeEntry decode_map_resource;
+  MapWindowHandleEntry close_map_resource;
   MapWindowClientToScreenEntry client_to_screen;
   MapWindowGetWindowLongEntry get_window_long;
   MapWindowAdjustRectEntry adjust_window_rect;
@@ -70,7 +70,7 @@ void reset_map_window_geometry_dependencies() noexcept;
 // apply one text-metric height correction when the client is shorter than one
 // eighth of the map height, then decode the state's low-byte SMLMAP.E5 index
 // into texture-container 0x004AF478.
-void __fastcall initialize_map_window_44a971(
+void __fastcall initialize_map_window(
     void* state, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -22,7 +22,7 @@ std::uint32_t __cdecl default_global_gate() noexcept {
 std::uint32_t __fastcall default_ratio(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
-  return action_condition_ratio_405ce6(receiver, nullptr);
+  return action_condition_ratio(receiver, nullptr);
 }
 
 std::uint8_t __cdecl default_random(std::uint32_t threshold) noexcept {
@@ -47,7 +47,7 @@ void reset_action_ready_check_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall check_action_ready_406181(
+std::uint32_t __fastcall check_action_ready(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_ready_check_dependencies();
@@ -61,7 +61,7 @@ std::uint32_t __fastcall check_action_ready_406181(
     result = 0U;
   } else {
     const auto threshold = static_cast<std::uint32_t>(
-        hooks.condition_ratio_405ce6(receiver, nullptr) & 0xFFU);
+        hooks.condition_ratio(receiver, nullptr) & 0xFFU);
     if (hooks.random_less_than_47fb32(threshold) == 0U) {
       result = 0U;
     }

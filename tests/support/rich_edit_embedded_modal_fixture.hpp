@@ -235,12 +235,12 @@ inline std::string run(const Vector& vector) {
   current.receiver = receiver.data();
 
   using namespace caocao::native;
-  set_game_window_handle_4b6a68(vector.anchor);
+  set_game_window_handle(vector.anchor);
   reset_embedded_modal_dependencies();
   embedded_modal_dependencies() = test_dependencies();
-  initialize_embedded_rich_edit_modal_46eee5(receiver.data(), nullptr);
+  initialize_embedded_rich_edit_modal(receiver.data(), nullptr);
   reset_embedded_modal_dependencies();
-  set_game_window_handle_4b6a68(0);
+  set_game_window_handle(0);
   current.receiver = nullptr;
   current.vector = nullptr;
   return "name=" + vector.name + " events=" + current.events;

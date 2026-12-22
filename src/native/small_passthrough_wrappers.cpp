@@ -30,7 +30,7 @@ std::uint32_t __cdecl unavailable_exit(std::uint32_t, std::uint32_t,
 
 std::uint32_t __fastcall destroy_windows_object_adapter(
     void* receiver, void*) noexcept {
-  destroy_windows_object_475790(receiver);
+  destroy_windows_object(receiver);
   return 0;
 }
 
@@ -41,12 +41,12 @@ std::uint32_t __fastcall terminate_cd_audio_adapter(
 
 std::uint32_t __fastcall stop_cd_audio_adapter(
     void* receiver, void*) noexcept {
-  return stop_cd_audio_4744d4(receiver);
+  return stop_cd_audio(receiver);
 }
 
 std::uint32_t __fastcall destroy_window_image_range_adapter(
     void* receiver, void*) noexcept {
-  destroy_window_image_range_4726a0(receiver, nullptr);
+  destroy_window_image_range(receiver, nullptr);
   return 0U;
 }
 
@@ -55,7 +55,7 @@ constexpr SmallPassthroughWrapperDependencies kDefaultDependencies = {
     &unavailable_pointer,
     &unavailable_pointer,
     &unavailable_exit,
-    &cleanup_subobject_40e460,
+    &cleanup_subobject,
     &unavailable_method,
     &destroy_windows_object_adapter,
     &destroy_window_image_range_adapter,
@@ -80,7 +80,7 @@ void reset_small_passthrough_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl call_33359_and_return_one_41590d() noexcept {
+std::uint32_t __cdecl call_33359_and_return_one() noexcept {
   (void)small_passthrough_wrapper_dependencies().call_33359();
   return 1U;
 }

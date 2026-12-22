@@ -70,11 +70,11 @@ std::uint32_t __fastcall default_virtual_width(
 
 std::uint8_t* __fastcall default_copy_string(
     std::uint8_t* destination, void*, const std::uint8_t* source) noexcept {
-  return copy_c_string_481190(destination, source);
+  return copy_c_string(destination, source);
 }
 
 void __fastcall default_relayout(void* object, void*) noexcept {
-  relayout_action_panel_4640cd(object, nullptr);
+  relayout_action_panel(object, nullptr);
 }
 
 std::int32_t __stdcall default_redraw_window(
@@ -111,7 +111,7 @@ constexpr ActionDialogRuntimeDependencies kDefaultDependencies = {
     &default_lookup_identity,
     &default_set_text_color,
     &default_get_image_list,
-    &refresh_action_dialog_columns_466548,
+    &refresh_action_dialog_columns,
     &default_virtual_width,
     &default_copy_string,
     &default_relayout,
@@ -123,7 +123,7 @@ constexpr ActionDialogRuntimeDependencies kDefaultDependencies = {
 
 ActionDialogRuntimeDependencies dependencies = kDefaultDependencies;
 std::array<std::uint8_t, 4> image_list_holder_492e18{};
-std::array<std::uint8_t, 4> stat_image_list_holder_492e0c{};
+std::array<std::uint8_t, 4> stat_image_list_holder{};
 
 struct ActionColumnRecord {
   std::uint32_t sentinel;
@@ -184,12 +184,12 @@ void reset_action_dialog_runtime_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* action_dialog_runtime_image_list_holder_492e18() noexcept {
+void* action_dialog_runtime_image_list_holder() noexcept {
   return image_list_holder_492e18.data();
 }
 
-void* action_dialog_runtime_stat_image_list_holder_492e0c() noexcept {
-  return stat_image_list_holder_492e0c.data();
+void* action_dialog_runtime_stat_image_list_holder() noexcept {
+  return stat_image_list_holder.data();
 }
 
 std::uint32_t __fastcall paint_action_dialog_item_4663f9(
@@ -205,17 +205,17 @@ std::uint32_t __fastcall paint_action_dialog_item_4663f9(
   return 0U;
 }
 
-std::uint32_t __fastcall can_use_action_4659f9(
+std::uint32_t __fastcall can_use_action(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return 0U;
   auto& hooks = dependencies;
-  const auto reach = query_action_reach_466446(object, nullptr, action_index);
+  const auto reach = query_action_reach(object, nullptr, action_index);
   const auto limit = hooks.read_limit_field(load_pointer(object, 0x50U),
                                             nullptr);
   return reach <= limit ? 1U : 0U;
 }
 
-void __fastcall color_action_draw_item_4670b5(
+void __fastcall color_action_draw_item(
     void* object, void*, void* draw_item) noexcept {
   auto& hooks = dependencies;
   hooks.process_draw_item(object, nullptr, draw_item);
@@ -236,18 +236,18 @@ void __fastcall color_action_draw_item_4670b5(
   }
 }
 
-void __fastcall refresh_action_dialog_image_list_4676ef(
+void __fastcall refresh_action_dialog_image_list(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   void* const image_list = hooks.get_image_list(
-      action_dialog_runtime_image_list_holder_492e18(), nullptr);
+      action_dialog_runtime_image_list_holder(), nullptr);
   (void)get_send_message_entry()(
       load_pointer(object, 0x10U), 0x1003U, 1U,
       static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(image_list)));
   hooks.refresh_columns(object, nullptr);
 }
 
-void __fastcall refresh_combat_status_columns_4654e1(
+void __fastcall refresh_combat_status_columns(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   const auto count = static_cast<const std::uint8_t*>(object)[0x14U];
@@ -275,19 +275,19 @@ void __fastcall refresh_combat_status_columns_4654e1(
 
   hooks.relayout(object, nullptr);
   void* const image_list = hooks.get_image_list(
-      action_dialog_runtime_stat_image_list_holder_492e0c(), nullptr);
+      action_dialog_runtime_stat_image_list_holder(), nullptr);
   (void)get_send_message_entry()(
       load_pointer(object, 0x10U), 0x1003U, 1U,
       static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(image_list)));
 }
 
-void __fastcall refresh_action_reach_466388(
+void __fastcall refresh_action_reach(
     void* object, void*, std::int32_t action_index) noexcept {
   auto& hooks = dependencies;
   std::uint32_t reach = 0U;
   if (action_index >= 0 &&
       hooks.availability(object, nullptr, action_index) != 0U) {
-    reach = query_action_reach_466446(object, nullptr, action_index);
+    reach = query_action_reach(object, nullptr, action_index);
   }
   const auto limit = hooks.read_limit_field(load_pointer(object, 0x50U),
                                             nullptr);
@@ -298,21 +298,21 @@ void __fastcall refresh_action_reach_466388(
   (void)hooks.redraw_window(item, nullptr, nullptr, 1U);
 }
 
-std::uint32_t __fastcall query_action_reach_466446(
+std::uint32_t __fastcall query_action_reach(
     void* object, void*, std::int32_t action_index) noexcept {
   auto& hooks = dependencies;
   const auto table_index = hooks.lookup_identity(object, nullptr, action_index);
   std::size_t table_size = 0;
   const auto* const equipment_table =
-      differential_action_equipment_table_4af4c0(table_size);
+      differential_action_equipment_table(table_size);
   (void)table_size;
   std::uint32_t reach = equipment_table[
       static_cast<std::uintptr_t>(table_index) * 0x46U + 0x0eU];
 
-  auto* const record = differential_action_record_4a1b68(
+  auto* const record = differential_action_record(
       hooks.read_unit_index(load_pointer(object, 0x50U), nullptr));
   if (hooks.marker_present(record, nullptr, 0x31) != 0U) {
-    auto* const marker_record = differential_action_record_4a1b68(
+    auto* const marker_record = differential_action_record(
         hooks.read_unit_index(load_pointer(object, 0x50U), nullptr));
     const auto divisor = static_cast<std::int32_t>(
         hooks.marker_value(marker_record, nullptr, 0x31));
@@ -323,7 +323,7 @@ std::uint32_t __fastcall query_action_reach_466446(
   return reach;
 }
 
-void __fastcall refresh_action_dialog_columns_466548(
+void __fastcall refresh_action_dialog_columns(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   const auto count = static_cast<const std::uint8_t*>(object)[0x14U];

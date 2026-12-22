@@ -104,7 +104,7 @@ inline Output run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_width_query_dependencies() = dependencies();
-  const auto result = query_action_dialog_width_46c4b9(
+  const auto result = query_action_dialog_width(
       object.data(), nullptr, vector.mode);
   reset_action_dialog_width_query_dependencies();
   return {current.events, result};

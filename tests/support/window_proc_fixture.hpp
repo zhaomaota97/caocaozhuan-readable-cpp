@@ -243,8 +243,8 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b994cU, vector["surface_dc_1"]);
   set_word(0x004b8bd8U, 3U);
   set_word(0x004b9ad8U, 4U);
-  set_renderer_input_state_47eaf5(0U);
-  clear_input_queue_47cf49();
+  set_renderer_input_state(0U);
+  clear_input_queue();
 
   std::uintptr_t result = 0;
   if (vector["operation"] == 0U) {
@@ -254,7 +254,7 @@ inline std::string run(const Vector& vector) {
         static_cast<std::intptr_t>(std::bit_cast<std::int32_t>(
             vector["lparam"])));
   } else {
-    terminate_renderer_47f304(vector["exit_code"]);
+    terminate_renderer(vector["exit_code"]);
   }
 
   const auto globals = global_state_snapshot();

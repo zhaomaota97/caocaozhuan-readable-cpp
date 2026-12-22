@@ -141,7 +141,7 @@ inline std::string run(const Vector& vector) {
   std::fill(camera, camera + camera_bytes, 0U);
   store(camera, 0x34, vector.camera_width);
   store(camera, 0x38, vector.camera_height);
-  caocao::native::set_game_window_handle_4b6a68(vector.active_window);
+  caocao::native::set_game_window_handle(vector.active_window);
 
   std::array<std::uint8_t, 0x520> state{};
   state[0x508] = vector.state_x;
@@ -151,7 +151,7 @@ inline std::string run(const Vector& vector) {
       &select_surface, &set_surface_mode, &configure_surface, &retain_frame,
       &lookup_container, &draw_bitmap, &draw_reachable, &refresh_viewport,
       &release_frame, &set_active_window};
-  caocao::native::initialize_map_render_44a88a(state.data(), nullptr);
+  caocao::native::initialize_map_render(state.data(), nullptr);
   caocao::native::reset_map_camera_initialization_dependencies();
 
   std::uint32_t saved_flag = 0;

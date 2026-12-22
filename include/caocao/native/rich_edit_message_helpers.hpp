@@ -23,11 +23,11 @@ void reset_rich_edit_message_dependencies() noexcept;
 
 // Native function 0x00465392. Play sound zero through the forced direct-sound
 // wrapper using the fixed native sound state at 0x004B69B0.
-void __cdecl update_fixed_rich_edit_bold_465392() noexcept;
+void __cdecl update_fixed_rich_edit_bold() noexcept;
 
 // Native function 0x00465453. Map a dword choice in the array at object offset
 // 0x18 through RichEdit message 0x1011 and add the native per-choice bias.
-std::int32_t __fastcall rich_edit_choice_bias_465453(
+std::int32_t __fastcall rich_edit_choice_bias(
     const void* object, void* unused, std::int32_t index) noexcept;
 
 }  // namespace caocao::native

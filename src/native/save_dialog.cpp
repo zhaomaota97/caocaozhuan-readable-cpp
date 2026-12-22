@@ -21,7 +21,7 @@ std::uint32_t __fastcall default_busy(
 }
 
 void __fastcall default_construct(void* object) noexcept {
-  (void)initialize_save_dialog_object_41c260(object, nullptr);
+  (void)initialize_save_dialog_object(object, nullptr);
 }
 
 std::intptr_t __fastcall default_open(
@@ -30,7 +30,7 @@ std::intptr_t __fastcall default_open(
 }
 
 void __fastcall default_destroy(void* object) noexcept {
-  destroy_window_control_subobject_41c290(object);
+  destroy_window_control_subobject(object);
 }
 
 constexpr SaveDialogDependencies kDefaultDependencies = {
@@ -52,10 +52,10 @@ void reset_save_dialog_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* __fastcall initialize_save_dialog_object_41c260(
+void* __fastcall initialize_save_dialog_object(
     void* object, void*) noexcept {
   (void)initialize_vtable_40e3a0(object);
-  (void)initialize_native_layout_41c3f0(
+  (void)initialize_native_layout(
       static_cast<std::uint8_t*>(object) + 0x0CU, nullptr);
   const auto vtable = kSaveDialogVtable486640;
   std::memcpy(object, &vtable, sizeof(vtable));
@@ -81,11 +81,11 @@ std::uint32_t run_state_dialog(std::uint32_t mode) noexcept {
 
 }  // namespace
 
-std::uint32_t __cdecl save_state_dialog_41a466() noexcept {
+std::uint32_t __cdecl save_state_dialog() noexcept {
   return run_state_dialog(1U);
 }
 
-std::uint32_t __cdecl load_state_dialog_41a347() noexcept {
+std::uint32_t __cdecl load_state_dialog() noexcept {
   return run_state_dialog(0U);
 }
 

@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
       active = const_cast<Vector*>(&vector);
       events.clear();
       const auto result = vector.operation == 0x00467676U
-          ? static_cast<std::uint32_t>(count_action_records_467676(vector.selection))
+          ? static_cast<std::uint32_t>(count_action_records(vector.selection))
           : 0xFFFFFFFFU;
       std::cout << "name=" << vector.name << " result=" << hex32(result)
                 << " events=" << events << '\n';

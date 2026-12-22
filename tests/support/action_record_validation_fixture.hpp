@@ -302,7 +302,7 @@ inline std::string run(const Vector& vector) {
       &lookup, &allocation_count, &secondary_identity, &item_count, &select, &identity,
       &class_index, &field, &subtract, &display, &format, &set_dialog_int,
       &send_message, &redraw, &release};
-  const auto result = caocao::native::validate_action_record_4684cc(
+  const auto result = caocao::native::validate_action_record(
       receiver, nullptr, record);
   caocao::native::reset_action_record_validation_dependencies();
   current_record = nullptr;

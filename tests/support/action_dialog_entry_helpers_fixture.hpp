@@ -129,13 +129,13 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0U;
   std::string slot_bytes;
   if (vector.operation == "modified") {
-    result = action_dialog_modified_entry_available_46b41f(
+    result = action_dialog_modified_entry_available(
         object.data(), nullptr, static_cast<std::int32_t>(vector.argument));
   } else if (vector.operation == "plain") {
-    result = action_dialog_entry_available_46b742(
+    result = action_dialog_entry_available(
         object.data(), nullptr, static_cast<std::int32_t>(vector.argument));
   } else if (vector.operation == "register") {
-    register_action_dialog_command_46b6b6(
+    register_action_dialog_command(
         object.data(), nullptr, vector.argument);
     const auto command = static_cast<std::uint8_t>(vector.argument);
     const auto slot_index = static_cast<std::uint8_t>(command - 0x57U);

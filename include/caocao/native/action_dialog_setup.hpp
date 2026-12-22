@@ -46,20 +46,20 @@ void reset_action_dialog_setup_dependencies() noexcept;
 // action order 0/3/1/2/5/9 and reset the action menu; otherwise ask the action
 // window to rebuild role 0x1009. Fill all records at +0x54, clear the current
 // role, lay out the list and focus the action window.
-void __fastcall reset_action_dialog_records_46b32a(
+void __fastcall reset_action_dialog_records(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0046B5E0. For mode byte zero initialize the five-entry
 // action order 0/4/5/11/9 and reset the action menu; otherwise request the
 // 0x1009 rebuild. Fill command records at +0x50, clear +0x1C, then lay out.
-void __fastcall reset_action_dialog_commands_46b5e0(
+void __fastcall reset_action_dialog_commands(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0046BBE0. For mode byte zero initialize the six-entry
 // action order 0/3/1/2/5/8 with terminal value 6 and reset the action menu;
 // otherwise ask the action window to rebuild role 0x1009. Fill all action
 // records with filter 0xFF, clear the current role, and lay out the list.
-void __fastcall finish_action_dialog_setup_46bbe0(
+void __fastcall finish_action_dialog_setup(
     void* receiver, void* unused_edx) noexcept;
 
 // Initialize the seven-entry action order 0/3/8/5/11/7/6 and reset the menu

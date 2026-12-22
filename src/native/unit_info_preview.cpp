@@ -156,32 +156,32 @@ const char* __fastcall default_class_name(
 
 void __cdecl default_format_name(
     char* output, std::uint32_t index) noexcept {
-  load_resource_records_96_40bf82(output, index);
+  load_resource_records_96(output, index);
 }
 
 void* __fastcall default_reset_resource(void* resource) noexcept {
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index,
     std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 std::uint32_t __fastcall default_close_resource(
     void* resource, void*) noexcept {
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(resource));
+  return close_owned_handle(static_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_destroy_resource(
     void* resource, void*) noexcept {
-  return destroy_action_record_4032d0(static_cast<std::uint32_t*>(resource));
+  return destroy_action_record(static_cast<std::uint32_t*>(resource));
 }
 
 std::int32_t __stdcall default_show_window(
@@ -190,23 +190,23 @@ std::int32_t __stdcall default_show_window(
 }
 
 void __cdecl default_select_surface(std::int32_t surface) noexcept {
-  select_surface_draw_base_47cae3(surface);
+  select_surface_draw_base(surface);
 }
 
 void __cdecl default_set_surface_mode(std::uint32_t mode) noexcept {
-  set_selected_surface_mode_47d1ca(mode);
+  set_selected_surface_mode(mode);
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
 void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 std::uint32_t __cdecl default_global_u32(
@@ -338,7 +338,7 @@ void reset_unit_info_preview_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_unit_info_preview_46fa85(
+void __fastcall refresh_unit_info_preview(
     void* receiver, void*) noexcept {
   auto& hooks = unit_info_preview_dependencies();
   void* const dialog = dialog_for(receiver);
@@ -377,13 +377,13 @@ void __fastcall refresh_unit_info_preview_46fa85(
   void* const name_control = hooks.get_dlg_item(dialog, 0x525);
   (void)hooks.set_window_text(name_control, text.data());
 
-  refresh_hit_area_preview_46fc40(receiver, nullptr);
-  refresh_effect_area_preview_46fd6f(receiver, nullptr);
-  layout_unit_info_previews_46fe96(receiver, nullptr);
+  refresh_hit_area_preview(receiver, nullptr);
+  refresh_effect_area_preview(receiver, nullptr);
+  layout_unit_info_previews(receiver, nullptr);
   hooks.select_surface(0);
 }
 
-void __fastcall refresh_hit_area_preview_46fc40(
+void __fastcall refresh_hit_area_preview(
     void* receiver, void*) noexcept {
   auto& hooks = unit_info_preview_dependencies();
   const void* const record = selected_record(receiver);
@@ -394,7 +394,7 @@ void __fastcall refresh_hit_area_preview_46fc40(
       kHitAreaHeightAddress);
 }
 
-void __fastcall refresh_effect_area_preview_46fd6f(
+void __fastcall refresh_effect_area_preview(
     void* receiver, void*) noexcept {
   auto& hooks = unit_info_preview_dependencies();
   const void* const record = selected_record(receiver);
@@ -405,7 +405,7 @@ void __fastcall refresh_effect_area_preview_46fd6f(
       kEffectAreaHeightAddress);
 }
 
-void __fastcall layout_unit_info_previews_46fe96(
+void __fastcall layout_unit_info_previews(
     void* receiver, void*) noexcept {
   auto& hooks = unit_info_preview_dependencies();
   void* const dialog = dialog_for(receiver);

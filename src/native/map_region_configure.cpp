@@ -28,19 +28,19 @@ std::uint32_t add_u32(std::uint32_t first, std::uint32_t second) noexcept {
 std::uint32_t default_lookup(void* object, std::uint32_t offset,
                              std::uint32_t first_index,
                              std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 constexpr MapRegionConfigureDependencies kDefaultDependencies = {
-    &retain_render_frame_41e5db,
-    &configure_selected_primary_surface_47d1f1,
+    &retain_render_frame,
+    &configure_selected_primary_surface,
     &default_lookup,
-    &capture_surface_bitmap_47e251,
-    &tint_session_image_430480,
-    &draw_surface_bitmap_47e09b,
-    &draw_surface_clipped_line_47d4be,
-    &release_render_frame_41e5f6,
+    &capture_surface_bitmap,
+    &tint_session_image,
+    &draw_surface_bitmap,
+    &draw_surface_clipped_line,
+    &release_render_frame,
 };
 
 MapRegionConfigureDependencies dependencies = kDefaultDependencies;
@@ -62,7 +62,7 @@ void reset_map_region_configure_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall configure_map_region_453c17(
+void __fastcall configure_map_region(
     void* camera, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
   auto& hooks = map_region_configure_dependencies();
@@ -96,7 +96,7 @@ void __fastcall configure_map_region_453c17(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           hooks.lookup_container_47fa40(
               container, kTileTextureOffset, 0U, 4U))));
-  hooks.tint_image_430480(
+  hooks.tint_image(
       tinted_buffer, narrow_i32(pixel_width),
       narrow_i32(pixel_height), 4U);
 

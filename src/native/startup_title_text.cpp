@@ -26,14 +26,14 @@ void append_padding(char*& output, std::uint32_t count) noexcept {
 }
 
 void* __fastcall construct_zero_title_record(void* object) noexcept {
-  initialize_zero_rectangle_42fa40(object, nullptr);
+  initialize_zero_rectangle(object, nullptr);
   return object;
 }
 
 void __fastcall destroy_empty_title_record(void*) noexcept {}
 
 void __cdecl construct_title_records(void* object) noexcept {
-  construct_object_range_forward_481440(
+  construct_object_range_forward(
       static_cast<std::uint8_t*>(object) + 8U, 0x18U, 0xc,
       &construct_zero_title_record, &destroy_empty_title_record);
 }
@@ -60,14 +60,14 @@ void reset_title_string_list_dependencies() noexcept {
   list_dependencies = kDefaultListDependencies;
 }
 
-char* title_text_buffer_4b1a18() noexcept {
+char* title_text_buffer() noexcept {
   return title_buffer_4b1a18.data();
 }
 
-void __cdecl format_fullwidth_decimal_42f114(
+void __cdecl format_fullwidth_decimal(
     char* output, std::uint32_t value) noexcept {
   char decimal[12]{};
-  append_decimal_42f090(decimal, value);
+  append_decimal(decimal, value);
 
   for (std::uint8_t index = 0; decimal[index] != '\0'; ++index) {
     *output++ = static_cast<char>(0xA2);
@@ -77,9 +77,9 @@ void __cdecl format_fullwidth_decimal_42f114(
   *output = '\0';
 }
 
-void __cdecl format_title_text_42f190(
+void __cdecl format_title_text(
     const std::uint32_t* arguments) noexcept {
-  auto* output = title_text_buffer_4b1a18();
+  auto* output = title_text_buffer();
   auto* format = native_text(arguments[0]);
   auto* values = arguments + 1;
 
@@ -107,17 +107,17 @@ void __cdecl format_title_text_42f190(
         } else if (*format == 'u' || *format == 'w') {
           std::array<char, 20> formatted{};
           if (*format == 'u') {
-            append_decimal_42f090(formatted.data(), *values);
+            append_decimal(formatted.data(), *values);
           } else {
             width <<= 1U;
-            format_fullwidth_decimal_42f114(formatted.data(), *values);
+            format_fullwidth_decimal(formatted.data(), *values);
           }
 
           const auto length = static_cast<std::uint8_t>(
               string_length_47fc5a(formatted.data()));
           if (length < width) append_padding(output, width - length);
           *output = '\0';
-          string_copy_47fc7d(output, formatted.data());
+          string_copy(output, formatted.data());
           output += length;
           ++values;
         }
@@ -135,12 +135,12 @@ void __cdecl format_title_text_42f190(
   *output = '\0';
 }
 
-void __cdecl forward_title_format_42f422(
+void __cdecl forward_title_format(
     std::uint32_t first_argument, ...) noexcept {
-  format_title_text_42f190(&first_argument);
+  format_title_text(&first_argument);
 }
 
-void* __fastcall initialize_title_string_list_42f890(
+void* __fastcall initialize_title_string_list(
     void* object, void*, const char* const* strings,
     const std::uint8_t* fixed_data, std::uint32_t minimum_width,
     std::uint32_t maximum_rows) noexcept {
@@ -156,7 +156,7 @@ void* __fastcall initialize_title_string_list_42f890(
     }
   };
 
-  access.construct_records_481440(object);
+  access.construct_records(object);
   store_u32(object, 4U, static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(strings)));
 

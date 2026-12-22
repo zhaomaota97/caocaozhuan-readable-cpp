@@ -39,14 +39,14 @@ struct ActionDeltaDisplayDependencies {
   ActionDeltaDisplayBandEntry band_40c6ea;
   ActionDeltaDisplayByteEntry byte_2c_4065d0;
   ActionDeltaDisplayValueEntry value_461e1b;
-  ActionDeltaDisplayStatEntry stat_495_40721b;
-  ActionDeltaDisplayStatEntry stat_496_40724a;
-  ActionDeltaDisplayStatEntry stat_49b_407126;
-  ActionDeltaDisplayStatEntry stat_49d_407188;
-  ActionDeltaDisplayStatEntry stat_49c_407157;
-  ActionDeltaDisplayStatEntry stat_487_4071b9;
-  ActionDeltaDisplayStatEntry stat_49e_4071ea;
-  ActionDeltaDisplayStatEntry stat_49f_40727b;
+  ActionDeltaDisplayStatEntry stat_495;
+  ActionDeltaDisplayStatEntry stat_496;
+  ActionDeltaDisplayStatEntry stat_49b;
+  ActionDeltaDisplayStatEntry stat_49d;
+  ActionDeltaDisplayStatEntry stat_49c;
+  ActionDeltaDisplayStatEntry stat_487;
+  ActionDeltaDisplayStatEntry stat_49e;
+  ActionDeltaDisplayStatEntry stat_49f;
   ActionDeltaDisplayFormatEntry format_4693cd;
   ActionDeltaDisplayGetItemEntry get_dialog_item;
   ActionDeltaDisplaySyncIntEntry sync_int_468e1a;
@@ -68,7 +68,7 @@ void reset_action_delta_selection_dependencies() noexcept;
 // Native function 0x00468EBE. Resolve the current and candidate action/unit
 // pair, calculate all eight class differences, synchronize the nine numeric
 // fields, then format and synchronize the eight explanation fields.
-std::uint32_t __fastcall display_action_record_delta_468ebe(
+std::uint32_t __fastcall display_action_record_delta(
     void* receiver, void* unused_edx,
     const std::uint8_t* record) noexcept;
 

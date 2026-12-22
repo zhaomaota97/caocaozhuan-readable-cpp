@@ -27,7 +27,7 @@ void* list_window_4b601c = nullptr;
 void* main_window_4b6a68 = nullptr;
 void* tracker_4b68e8 = nullptr;
 void* image_list_4b68d0 = nullptr;
-std::int32_t image_list_count_4b68d4 = 0;
+std::int32_t image_list_count = 0;
 
 std::uint32_t __fastcall default_draw_state(
     void* receiver, void* unused_edx, std::uint32_t device_context,
@@ -45,7 +45,7 @@ std::uint32_t __fastcall default_paint_item(
 
 std::uint32_t default_lookup(
     const void* head, std::uint32_t key, std::uint32_t* output) noexcept {
-  return lookup_linked_list_value_462650(head, key, output);
+  return lookup_linked_list_value(head, key, output);
 }
 
 int __stdcall system_show_window(void* window, int command) noexcept {
@@ -78,7 +78,7 @@ int __stdcall system_destroy_image_list(void* image_list) noexcept {
 }
 
 void __fastcall default_reset_action_panel(void* object) noexcept {
-  reset_action_panel_state_464fef(object, nullptr);
+  reset_action_panel_state(object, nullptr);
 }
 
 constexpr ListControlRuntimeDependencies kDefaultDependencies = {
@@ -130,7 +130,7 @@ void reset_list_control_runtime_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void set_list_control_window_4b601c(void* window) noexcept {
+void set_list_control_window(void* window) noexcept {
   list_window_4b601c = window;
 }
 
@@ -138,31 +138,31 @@ void* list_control_window_4b601c() noexcept {
   return list_window_4b601c;
 }
 
-void set_list_control_main_window_4b6a68(void* window) noexcept {
+void set_list_control_main_window(void* window) noexcept {
   main_window_4b6a68 = window;
 }
 
-void* list_control_main_window_4b6a68() noexcept {
+void* list_control_main_window() noexcept {
   return main_window_4b6a68;
 }
 
-void* list_control_tracker_4b68e8() noexcept {
+void* list_control_tracker() noexcept {
   return tracker_4b68e8;
 }
 
-void set_list_control_tracker_4b68e8(void* tracker) noexcept {
+void set_list_control_tracker(void* tracker) noexcept {
   tracker_4b68e8 = tracker;
 }
 
-void set_list_control_image_list_4b68d0(void* image_list) noexcept {
+void set_list_control_image_list(void* image_list) noexcept {
   image_list_4b68d0 = image_list;
 }
 
-std::int32_t& list_control_image_list_count_4b68d4() noexcept {
-  return image_list_count_4b68d4;
+std::int32_t& list_control_image_list_count() noexcept {
+  return image_list_count;
 }
 
-std::uint32_t __fastcall paint_list_control_46eacc(
+std::uint32_t __fastcall paint_list_control(
     void* receiver, void*, void* device_context, void* window) noexcept {
   auto& hooks = list_control_runtime_dependencies();
   (void)hooks.draw_state(
@@ -172,7 +172,7 @@ std::uint32_t __fastcall paint_list_control_46eacc(
       nullptr, device_context, window);
 }
 
-std::uint32_t __fastcall list_control_table_byte_46cd5e(
+std::uint32_t __fastcall list_control_table_byte(
     void*, void*, std::uint32_t row, std::uint32_t column) noexcept {
   const auto object = pointer(
       kActionTableBase + (row & 0xFFU) * kActionTableStride);
@@ -180,7 +180,7 @@ std::uint32_t __fastcall list_control_table_byte_46cd5e(
       object, column & 0xFFU);
 }
 
-std::uint32_t list_control_lookup_46d1d5(std::uint32_t key) noexcept {
+std::uint32_t list_control_lookup(std::uint32_t key) noexcept {
   std::uint32_t output = 0;
   if (tracker_4b68e8 == nullptr ||
       list_control_runtime_dependencies().lookup_value(
@@ -190,14 +190,14 @@ std::uint32_t list_control_lookup_46d1d5(std::uint32_t key) noexcept {
   return output;
 }
 
-void __fastcall hide_reparent_list_control_46d96f(void* receiver) noexcept {
+void __fastcall hide_reparent_list_control(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
   (void)hooks.show_window(list_window_4b601c, 0);
   (void)hooks.set_parent(list_window_4b601c, main_window_4b6a68);
   hooks.destroy_window_chain(receiver);
 }
 
-void __fastcall destroy_list_control_window_46d3f9(void* receiver) noexcept {
+void __fastcall destroy_list_control_window(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
   store_u32(receiver, 0x28U, 0U);
   void* const window = pointer(load_u32(receiver, 4U));
@@ -205,11 +205,11 @@ void __fastcall destroy_list_control_window_46d3f9(void* receiver) noexcept {
   (void)hooks.destroy_window(window);
 }
 
-void __fastcall release_list_control_image_list_46cbc9(void* receiver) noexcept {
+void __fastcall release_list_control_image_list(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
-  if (image_list_count_4b68d4 > 0) {
-    --image_list_count_4b68d4;
-    if (image_list_count_4b68d4 == 0) {
+  if (image_list_count > 0) {
+    --image_list_count;
+    if (image_list_count == 0) {
       (void)hooks.destroy_image_list(image_list_4b68d0);
       image_list_4b68d0 = nullptr;
     }

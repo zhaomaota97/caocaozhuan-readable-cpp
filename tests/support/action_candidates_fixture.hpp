@@ -113,7 +113,7 @@ inline std::string run(const detail::Vector& vector) {
   state.output.fill(0xCCU);
   detail::active = &state;
   detail::install_dependencies();
-  auto* const result = action_seed_candidates_435aad(
+  auto* const result = action_seed_candidates(
       nullptr, nullptr,
       static_cast<std::uint8_t>(vector.unit),
       static_cast<std::uint8_t>(vector.branch),

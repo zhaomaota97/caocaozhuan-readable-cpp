@@ -134,7 +134,7 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b7f58U + word_offset, 0U);
   set_word(0x004b7a90U + word_offset, 0U);
   set_word(0x004b7c20U + word_offset, 0U);
-  expand_draw_palette_47d38d(
+  expand_draw_palette(
       0, static_cast<std::int32_t>(pattern_period), pattern.data());
 
   const std::array<std::int32_t, 4> rectangle = {
@@ -142,7 +142,7 @@ inline std::string run(const Vector& vector) {
       std::bit_cast<std::int32_t>(vector["y1"]),
       std::bit_cast<std::int32_t>(vector["x2"]),
       std::bit_cast<std::int32_t>(vector["y2"])};
-  fill_surface_pattern_rectangle_47dd8f(rectangle);
+  fill_surface_pattern_rectangle(rectangle);
 
   const auto state = surface_update_snapshot();
   std::ostringstream output;

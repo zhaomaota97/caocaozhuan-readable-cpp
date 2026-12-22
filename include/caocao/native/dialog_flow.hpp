@@ -33,16 +33,16 @@ struct DialogFlowDependencies {
 
 struct DialogFlowState {
   std::int32_t status_48b4c8 = 0;
-  std::uint32_t selected_option_49773c = 0;
-  std::uint32_t save_marker_497740 = 0;
-  std::uint32_t end_marker_48bad8 = 0;
-  std::uint32_t container_result_496f60 = 0;
+  std::uint32_t selected_option = 0;
+  std::uint32_t save_marker = 0;
+  std::uint32_t end_marker = 0;
+  std::uint32_t container_result = 0;
 };
 
 DialogFlowDependencies& dialog_flow_dependencies() noexcept;
 void reset_dialog_flow_dependencies() noexcept;
 DialogFlowState& dialog_flow_state() noexcept;
 
-std::int32_t __cdecl run_start_dialog_flow_41bf67() noexcept;
+std::int32_t __cdecl run_start_dialog_flow() noexcept;
 
 }  // namespace caocao::native

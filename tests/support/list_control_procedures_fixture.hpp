@@ -194,7 +194,7 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0046CC12U:
-      result = list_control_table_value_46cc12(
+      result = list_control_table_value(
           nullptr, nullptr, vector.hwnd, vector.message);
       break;
     case 0x0046CD90U:

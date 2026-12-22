@@ -42,7 +42,7 @@ struct SceneResourceLoadDependencies {
 // supplied output/limit fields, decode the selected resource into the output,
 // update the native allocation counters with 32-bit wrapping semantics and
 // always destroy the temporary resource record on both success and failure.
-std::uint32_t load_scene_resource_4014f8(
+std::uint32_t load_scene_resource(
     void* scene, const char* path, std::uint32_t index,
     std::uint32_t output, std::uint32_t limit,
     const SceneResourceLoadDependencies& dependencies) noexcept;

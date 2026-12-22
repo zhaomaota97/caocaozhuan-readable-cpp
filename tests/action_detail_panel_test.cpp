@@ -147,14 +147,14 @@ int main() {
 
   present = false;
   events.clear();
-  refresh_action_detail_panel_476eab(
+  refresh_action_detail_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events == "g=1391/");
 
   present = true;
   units = {0xFFU, 0xFFU, 0xFFU};
   events.clear();
-  refresh_action_detail_panel_476eab(
+  refresh_action_detail_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events.find("n=1391:") != std::string::npos);
   check(events.find("s=1422:0") != std::string::npos);
@@ -164,7 +164,7 @@ int main() {
   values = {1U, 2U, 3U};
   colors = {0x2AU, 0x68U, 0xFFU};
   events.clear();
-  refresh_action_detail_panel_476eab(
+  refresh_action_detail_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   check(events.find("i=1392:1:0/") != std::string::npos);
   check(events.find("r=1422:1/") != std::string::npos);

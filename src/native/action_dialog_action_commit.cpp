@@ -27,12 +27,12 @@ std::uint8_t __fastcall default_lookup(
 }
 
 std::uint8_t default_count() noexcept {
-  return count_non_ff_entries_40d6e0(reinterpret_cast<const void*>(
+  return count_non_ff_entries(reinterpret_cast<const void*>(
       static_cast<std::uintptr_t>(kActionRecordTable)));
 }
 
 void default_sound(std::int32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       reinterpret_cast<DirectSoundState*>(
           static_cast<std::uintptr_t>(kSoundState)),
       nullptr, sound);
@@ -40,16 +40,16 @@ void default_sound(std::int32_t sound) noexcept {
 
 std::uint32_t __fastcall default_remove(
     void* receiver, void*, std::uint32_t action) noexcept {
-  return remove_action_record_468cdc(receiver, nullptr, action);
+  return remove_action_record(receiver, nullptr, action);
 }
 
 void __fastcall default_notify(
     void* receiver, void*, std::uint32_t action) noexcept {
-  update_action_dialog_unit_details_46942a(receiver, nullptr, action);
+  update_action_dialog_unit_details(receiver, nullptr, action);
 }
 
 void __fastcall default_overview(void* receiver, void*) noexcept {
-  (void)send_overview_message_4698af(receiver, nullptr);
+  (void)send_overview_message(receiver, nullptr);
 }
 
 std::uint32_t __fastcall default_word(
@@ -59,11 +59,11 @@ std::uint32_t __fastcall default_word(
 }
 
 void default_toggle(std::uint32_t action_index) noexcept {
-  toggle_action_selection_479a01(action_index);
+  toggle_action_selection(action_index);
 }
 
 void __fastcall default_layout(void* secondary, void*) noexcept {
-  relayout_action_panel_4640cd(secondary, nullptr);
+  relayout_action_panel(secondary, nullptr);
 }
 
 constexpr ActionDialogActionCommitDependencies kDefaultDependencies = {
@@ -99,7 +99,7 @@ void reset_action_dialog_action_commit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall commit_action_dialog_action_46befb(
+void __fastcall commit_action_dialog_action(
     void* receiver, void*, std::uint32_t action) noexcept {
   auto& hooks = dependencies;
   const auto action_byte = static_cast<std::uint8_t>(action);

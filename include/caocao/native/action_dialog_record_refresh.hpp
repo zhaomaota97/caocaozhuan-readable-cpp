@@ -24,7 +24,7 @@ void reset_action_dialog_record_refresh_dependencies() noexcept;
 // Native function 0x0046BB6F. Resolve the controller through holder field
 // +0x20, refresh the dword after every non-0xFF record action among the 200
 // eight-byte records at +0x58, then notify the fixed action window.
-void __fastcall refresh_action_dialog_records_46bb6f(
+void __fastcall refresh_action_dialog_records(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

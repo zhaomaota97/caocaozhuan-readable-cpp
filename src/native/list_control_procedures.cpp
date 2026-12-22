@@ -58,12 +58,12 @@ __declspec(naked) std::uint32_t __stdcall call_thiscall_u32x4_return_raw(
 }
 #endif
 
-std::uint32_t __fastcall default_table_byte_443070(
+std::uint32_t __fastcall default_table_byte(
     void* object, void*, std::uint32_t index) noexcept {
   return indexed_byte_443070(object, index);
 }
 
-std::uint32_t __fastcall default_table_value_443090(
+std::uint32_t __fastcall default_table_value(
     void* object, void*, std::uint32_t index) noexcept {
   return indexed_byte_443090(object, index);
 }
@@ -124,24 +124,24 @@ std::uint32_t __fastcall default_dispatch(
 #endif
 }
 
-std::uint32_t __fastcall default_route_46b7ce(
+std::uint32_t __fastcall default_route(
     void* object, void* unused_edx, void* window, std::uint32_t message,
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
-  return route_action_dialog_window_message_46b7ce(
+  return route_action_dialog_window_message(
       object, unused_edx, window, message, wparam,
       reinterpret_cast<void*>(lparam));
 }
 
 ListControlProcedureDependencies current_dependencies = {
-    &default_table_byte_443070,
-    &default_table_value_443090,
+    &default_table_byte,
+    &default_table_value,
     &default_query_vtable_54,
     &default_format_number,
     &default_format_literal,
     &default_store_45f650,
     &default_store_472a30,
     &default_dispatch<0x0046AA02U>,
-    &default_route_46b7ce,
+    &default_route,
     &default_dispatch<0x0046C065U>,
     &default_dispatch<0x004680E7U>,
 };
@@ -211,21 +211,21 @@ void reset_list_control_procedure_state() noexcept {
 
 void reset_list_control_procedure_dependencies() noexcept {
   current_dependencies = {
-      &default_table_byte_443070,
-      &default_table_value_443090,
+      &default_table_byte,
+      &default_table_value,
       &default_query_vtable_54,
       &default_format_number,
       &default_format_literal,
       &default_store_45f650,
       &default_store_472a30,
       &default_dispatch<0x0046AA02U>,
-      &default_route_46b7ce,
+      &default_route,
       &default_dispatch<0x0046C065U>,
       &default_dispatch<0x004680E7U>,
   };
 }
 
-std::uint32_t __fastcall list_control_table_value_46cc12(
+std::uint32_t __fastcall list_control_table_value(
     void*, void*, std::uint32_t row, std::uint32_t column) noexcept {
   auto& hooks = list_control_procedure_dependencies();
   const auto* object = reinterpret_cast<const void*>(
@@ -250,7 +250,7 @@ std::uint32_t __cdecl format_list_control_value_with_registers(
 }
 
 #if defined(_M_IX86)
-__declspec(naked) std::uint32_t __fastcall format_list_control_value_46cd90(
+__declspec(naked) std::uint32_t __fastcall format_list_control_value(
     void*, void*, void*, std::uint32_t, std::uint32_t) noexcept {
   __asm {
     push ebp
@@ -274,7 +274,7 @@ __declspec(naked) std::uint32_t __fastcall format_list_control_value_46cd90(
   }
 }
 #else
-std::uint32_t __fastcall format_list_control_value_46cd90(
+std::uint32_t __fastcall format_list_control_value(
     void* receiver, void*, void* output, std::uint32_t first,
     std::uint32_t second) noexcept {
   return format_list_control_value_with_registers(

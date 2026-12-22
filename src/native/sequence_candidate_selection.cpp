@@ -18,7 +18,7 @@ std::uint8_t candidate_limit = 0;
 
 std::uint32_t __cdecl default_record_is_clear(
     std::uint32_t index) noexcept {
-  return action_record_configuration_is_clear_41a190(index) ? 1U : 0U;
+  return action_record_configuration_is_clear(index) ? 1U : 0U;
 }
 
 std::uint16_t default_record_id(const std::uint8_t* record) noexcept {
@@ -28,7 +28,7 @@ std::uint16_t default_record_id(const std::uint8_t* record) noexcept {
 void* __cdecl default_choose_order(
     void* records, std::uint32_t active_count,
     std::int32_t previous_limit) noexcept {
-  return run_game_session_dialog_45e6b3(
+  return run_game_session_dialog(
       records, active_count, previous_limit);
 }
 
@@ -41,7 +41,7 @@ constexpr SequenceCandidateSelectionDependencies kDefaultDependencies = {
 SequenceCandidateSelectionDependencies dependencies = kDefaultDependencies;
 
 std::uint8_t* record_for_index(std::uint32_t index) noexcept {
-  return differential_action_record_4a1b68(index);
+  return differential_action_record(index);
 }
 
 std::uint32_t selected_record_id(
@@ -62,34 +62,34 @@ void reset_sequence_candidate_selection_dependencies() noexcept {
 }
 
 std::array<std::uint32_t, 5>&
-sequence_excluded_candidates_4b0a04() noexcept {
+sequence_excluded_candidates() noexcept {
   return excluded_candidates;
 }
 
 std::array<std::uint32_t, 5>&
-sequence_preferred_candidates_4b09f0() noexcept {
+sequence_preferred_candidates() noexcept {
   return preferred_candidates;
 }
 
 std::array<std::uint8_t*, kSequenceCandidateListCapacity>&
-sequence_candidate_records_4b5ee0() noexcept {
+sequence_candidate_records() noexcept {
   return candidate_records;
 }
 
-std::uint8_t& sequence_candidate_limit_4b09ec() noexcept {
+std::uint8_t& sequence_candidate_limit() noexcept {
   return candidate_limit;
 }
 
-bool __fastcall collect_sequence_candidates_41856a(
+bool __fastcall collect_sequence_candidates(
     void* unused_receiver, void* unused_edx) noexcept {
   (void)unused_receiver;
   (void)unused_edx;
 
   auto& hooks = sequence_candidate_selection_dependencies();
-  auto& excluded = sequence_excluded_candidates_4b0a04();
-  auto& preferred = sequence_preferred_candidates_4b09f0();
-  auto& selected = sequence_candidate_records_4b5ee0();
-  auto& candidates = sequence_candidate_indices_48b350();
+  auto& excluded = sequence_excluded_candidates();
+  auto& preferred = sequence_preferred_candidates();
+  auto& selected = sequence_candidate_records();
+  auto& candidates = sequence_candidate_indices();
 
   std::uint8_t index = 0;
   while (index < 5U && excluded[index] != 0U) ++index;
@@ -112,7 +112,7 @@ bool __fastcall collect_sequence_candidates_41856a(
   }
   selected[count] = nullptr;
 
-  auto& limit = sequence_candidate_limit_4b09ec();
+  auto& limit = sequence_candidate_limit();
   if (limit < count) limit = count;
 
   const void* ordered = selected.data();

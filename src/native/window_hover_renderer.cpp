@@ -64,14 +64,14 @@ void __cdecl default_draw_styled_control(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_control_4715ba(
+  draw_window_styled_control(
       device_context, window, primary_color, secondary_color, mode, rectangle);
 }
 
 void __cdecl default_draw_default_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_border_default_47158b(
+  draw_window_styled_border_default(
       device_context, window, mode, rectangle);
 }
 
@@ -125,7 +125,7 @@ void reset_window_hover_renderer_state() noexcept {
   };
 }
 
-void __cdecl render_hover_record_477697(
+void __cdecl render_hover_record(
     void* device_context, void* window, void* record) noexcept {
   auto& hooks = current_dependencies;
   const auto* const bytes = static_cast<const std::uint8_t*>(record);
@@ -151,7 +151,7 @@ void __cdecl render_hover_record_477697(
   }
 }
 
-void __cdecl render_window_hover_4775c6(
+void __cdecl render_window_hover(
     void* unused_context, void* device_context, void* window,
     std::uint32_t hovered_index) noexcept {
   (void)unused_context;
@@ -178,7 +178,7 @@ void __cdecl render_window_hover_4775c6(
   const auto record_index = current_state.record_index_table[selected];
   const auto byte_offset = record_index * kActionRecordStride;
   auto* const record = current_state.records + byte_offset;
-  render_hover_record_477697(device_context, window, record);
+  render_hover_record(device_context, window, record);
 }
 
 }  // namespace caocao::native

@@ -388,7 +388,7 @@ inline std::string run_vector(const Vector& vector) {
       &draw_bitmap,
       &draw_map_bitmap,
   };
-  caocao::native::draw_action_value_record_450036(
+  caocao::native::draw_action_value_record(
       vector.unit, vector.mode, vector.attack_delta,
       vector.movement_delta, vector.secondary_delta,
       vector.first_extra, vector.second_extra, vector.delayed);

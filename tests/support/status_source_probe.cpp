@@ -78,11 +78,11 @@ std::string run_vector(const Vector& vector) {
   std::uint32_t pointer = 0U;
   if (vector.function == 0x004268CCU) {
     pointer = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-        status_source_object_4268cc(vector.identifier)));
+        status_source_object(vector.identifier)));
   } else if (vector.function == 0x00426923U) {
-    release_status_source_426923(vector.identifier);
+    release_status_source(vector.identifier);
     pointer = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-        status_source_object_4268cc(vector.identifier)));
+        status_source_object(vector.identifier)));
   } else {
     return "unsupported";
   }

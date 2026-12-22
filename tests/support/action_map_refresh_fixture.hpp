@@ -106,7 +106,7 @@ inline std::string run(const Vector& vector) {
   deps.camera_x = &camera_x;
   deps.camera_y = &camera_y;
   deps.render_region = &render;
-  caocao::native::refresh_action_map_43fcc9(record.data(), nullptr);
+  caocao::native::refresh_action_map(record.data(), nullptr);
   return "name=" + vector.name + " trace=" + context().trace;
 }
 

@@ -153,8 +153,8 @@ inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, 0x48> object{};
   object.fill(0xa5);
   current.object = object.data();
-  current.geometry = caocao::native::window_layout_object_4b4250();
-  current.condition = caocao::native::fixed_condition_state_4b3d08();
+  current.geometry = caocao::native::window_layout_object();
+  current.condition = caocao::native::fixed_condition_state();
   current.dimensions = {vector.dimension_x, vector.dimension_y};
   store_value(object.data(), 0x00U, vector.active);
   store_value(object.data(), 0x38U, vector.left);

@@ -92,12 +92,12 @@ void render_actor(
 
 std::uint32_t __fastcall default_actor_default_set(
     const void* object, void* unused_edx) noexcept {
-  return action_class_is_in_default_set_4400e1(object, unused_edx);
+  return action_class_is_in_default_set(object, unused_edx);
 }
 
 std::uint32_t __fastcall default_actor_class_two_or_four(
     const void* object, void* unused_edx) noexcept {
-  return action_class_is_two_or_four_4400a2(object, unused_edx);
+  return action_class_is_two_or_four(object, unused_edx);
 }
 
 std::uintptr_t __fastcall default_coordinates(
@@ -147,32 +147,32 @@ std::uint32_t __fastcall default_lookup(
     void* container, void* unused_edx, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   (void)unused_edx;
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 void __cdecl default_capture(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* pixels) noexcept {
-  capture_surface_bitmap_47e251(x, y, width, height, pixels);
+  capture_surface_bitmap(x, y, width, height, pixels);
 }
 
 void __cdecl default_draw_map_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* pixels,
     std::uint32_t surface_state) noexcept {
-  draw_map_offset_bitmap_451913(
+  draw_map_offset_bitmap(
       x, y, width, height, pixels, surface_state);
 }
 
 void __cdecl default_select(std::uint8_t unit, std::uint8_t mode) noexcept {
-  select_unit_action_image_435829(unit, mode);
+  select_unit_action_image(unit, mode);
 }
 
 void __fastcall default_set_bits(
     void* object, void* unused_edx, std::uint32_t bits) noexcept {
   (void)unused_edx;
-  set_byte_bits_442718(object, bits);
+  set_byte_bits(object, bits);
 }
 
 constexpr ActionUnitFrameAnimationDependencies kDefaultDependencies = {
@@ -182,29 +182,29 @@ constexpr ActionUnitFrameAnimationDependencies kDefaultDependencies = {
     &default_camera_x,
     &default_camera_y,
     &default_action_value,
-    &unsigned_saturating_subtract_47fa9e,
+    &unsigned_saturating_subtract,
     &default_unit_class,
-    &action_score_limit_500_40721b,
-    &unit_class_code_43e515,
+    &action_score_limit_500,
+    &unit_class_code,
     &default_set_bits,
     &default_increment_frame,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &release_render_frame,
     &default_lookup,
     &default_capture,
     &default_draw_map_bitmap,
-    &draw_action_form_tile_4036f9,
-    &draw_map_unit_43eb1f,
-    &render_unit_image_45137c,
+    &draw_action_form_tile,
+    &draw_map_unit,
+    &render_unit_image,
     &default_play_sound,
     &copy_bytes_47fcfd,
-    &add_tint_palette_bitmap_4303c0,
-    &adjust_palette_bitmap_43053e,
+    &add_tint_palette_bitmap,
+    &adjust_palette_bitmap,
     &default_select,
-    &draw_unit_coordinate_label_44faf1,
-    &update_action_unit_preview_404186,
+    &draw_unit_coordinate_label,
+    &update_action_unit_preview,
 };
 
 ActionUnitFrameAnimationDependencies dependencies = kDefaultDependencies;
@@ -220,7 +220,7 @@ void reset_action_unit_frame_animation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall animate_action_unit_frames_4044e9(
+void __fastcall animate_action_unit_frames(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_unit_frame_animation_dependencies();
@@ -268,8 +268,8 @@ void __fastcall animate_action_unit_frames_4044e9(
     switch (frame) {
       case 0: {
         hooks.retain_frame_41e5db();
-        hooks.draw_tile_4036f9(actor_cell_x, actor_cell_y);
-        hooks.draw_tile_4036f9(selected_cell_x, selected_cell_y);
+        hooks.draw_tile(actor_cell_x, actor_cell_y);
+        hooks.draw_tile(selected_cell_x, selected_cell_y);
 
         auto* const actor_capture = image_pixels(hooks, 0x4900U);
         hooks.capture_surface_4519e6(
@@ -282,7 +282,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
             0x40U, 0x40, selected_capture);
 
-        hooks.increment_record_frame_406730(nullptr, nullptr);
+        hooks.increment_record_frame(nullptr, nullptr);
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -291,12 +291,12 @@ void __fastcall animate_action_unit_frames_4044e9(
             hooks, signed_pixel(actor_x - 8U),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
-        hooks.draw_map_unit_43eb1f(
+        hooks.draw_map_unit(
             signed_pixel(selected_x),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
             selected);
 
-        const auto class_code = hooks.unit_class_code_43e515(actor);
+        const auto class_code = hooks.unit_class_code(actor);
         render_actor(
             hooks, actor, actor_x,
             pixel_coordinate(actor_cell_y_u, 0x38U), 0x30U, 0x30U,
@@ -315,7 +315,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             hooks, signed_pixel(actor_x - 8U),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
-        hooks.draw_map_unit_43eb1f(
+        hooks.draw_map_unit(
             signed_pixel(selected_x),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
             selected);
@@ -340,7 +340,7 @@ void __fastcall animate_action_unit_frames_4044e9(
       }
       case 8: {
         hooks.retain_frame_41e5db();
-        hooks.increment_record_frame_406730(nullptr, nullptr);
+        hooks.increment_record_frame(nullptr, nullptr);
         draw_map_bitmap(
             hooks, signed_pixel(selected_x - 8U),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x30U)),
@@ -349,7 +349,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             hooks, signed_pixel(actor_x - 8U),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
-        hooks.draw_map_unit_43eb1f(
+        hooks.draw_map_unit(
             signed_pixel(selected_x),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
             selected);
@@ -436,7 +436,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             hooks, signed_pixel(actor_x - 8U),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
-        hooks.draw_map_unit_43eb1f(
+        hooks.draw_map_unit(
             signed_pixel(selected_x),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
             selected);
@@ -459,7 +459,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
 
         if (hooks.action_value_472c90(selected_record, nullptr) == 0U) {
-          hooks.draw_map_unit_43eb1f(
+          hooks.draw_map_unit(
               signed_pixel(selected_x),
               signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
               selected);
@@ -514,7 +514,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
 
         if (hooks.action_value_472c90(selected_record, nullptr) == 0U) {
-          hooks.draw_map_unit_43eb1f(
+          hooks.draw_map_unit(
               signed_pixel(selected_x),
               signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
               selected);
@@ -564,7 +564,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
         if (hooks.action_value_472c90(selected_record, nullptr) == 0U) {
-          hooks.draw_map_unit_43eb1f(
+          hooks.draw_map_unit(
               signed_pixel(selected_x),
               signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
               selected);
@@ -592,7 +592,7 @@ void __fastcall animate_action_unit_frames_4044e9(
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
         if (hooks.action_value_472c90(selected_record, nullptr) == 0U) {
-          hooks.draw_map_unit_43eb1f(
+          hooks.draw_map_unit(
               signed_pixel(selected_x),
               signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
               selected);
@@ -612,13 +612,13 @@ void __fastcall animate_action_unit_frames_4044e9(
           const auto slot84 = load_u32(bytes, 0x84U);
           const auto slot254 = load_u32(bytes, 0x254U);
           if (slot84 != 0U) {
-            hooks.draw_label_44faf1(selected, slot84, 0x12U, 0x18U);
+            hooks.draw_label(selected, slot84, 0x12U, 0x18U);
           } else if (slot254 != 0U) {
-            hooks.draw_label_44faf1(selected, slot254, 0x45U, 0x18U);
+            hooks.draw_label(selected, slot254, 0x45U, 0x18U);
           }
         }
         hooks.release_frame_41e5f6();
-        hooks.update_preview_404186(receiver, nullptr, frame);
+        hooks.update_preview(receiver, nullptr, frame);
         break;
       }
       case 0x19: {
@@ -637,7 +637,7 @@ void __fastcall animate_action_unit_frames_4044e9(
         }
 
         hooks.retain_frame_41e5db();
-        hooks.draw_tile_4036f9(selected_cell_x, selected_cell_y);
+        hooks.draw_tile(selected_cell_x, selected_cell_y);
         auto* const selected_capture = image_pixels(hooks, 0x5900U);
         hooks.capture_surface_4519e6(
             signed_pixel(selected_x - 8U),
@@ -651,16 +651,16 @@ void __fastcall animate_action_unit_frames_4044e9(
             hooks, signed_pixel(actor_x - 8U),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x30U)),
             0x40U, 0x40, image_pixels(hooks, 0x4900U));
-        hooks.draw_map_unit_43eb1f(
+        hooks.draw_map_unit(
             signed_pixel(selected_x),
             signed_pixel(pixel_coordinate(selected_cell_y_u, 0x38U)),
             selected);
-        hooks.draw_map_unit_43eb1f(
+        hooks.draw_map_unit(
             signed_pixel(actor_x),
             signed_pixel(pixel_coordinate(actor_cell_y_u, 0x38U)),
             actor);
         hooks.release_frame_41e5f6();
-        hooks.update_preview_404186(receiver, nullptr, frame);
+        hooks.update_preview(receiver, nullptr, frame);
         break;
       }
       default:

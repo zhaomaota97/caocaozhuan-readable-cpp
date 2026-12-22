@@ -29,7 +29,7 @@ std::uint8_t __fastcall default_indexed_byte(
 
 std::uint8_t __cdecl default_subtract(
     std::uint32_t value, std::uint32_t amount) noexcept {
-  return byte_saturating_subtract_47fad0(value, amount);
+  return byte_saturating_subtract(value, amount);
 }
 
 constexpr ActionGrowthRowDependencies kDefaultDependencies = {
@@ -58,7 +58,7 @@ void reset_action_growth_row_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall prepare_action_growth_row_407fe7(
+void __fastcall prepare_action_growth_row(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::int32_t decrement) noexcept {
   prepare_action_growth_row_407fe7_with_dependencies(

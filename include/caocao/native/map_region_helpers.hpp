@@ -26,7 +26,7 @@ struct MapMarkerDependencies {
 
 struct MapOverlayDependencies {
   MapHelperLookupEntry lookup_container_47fa40;
-  MapHelperModeEntry condition_mode_41c2d0;
+  MapHelperModeEntry condition_mode;
   MapHelperBitmapEntry draw_bitmap_451913;
 };
 
@@ -37,7 +37,7 @@ void reset_map_overlay_dependencies() noexcept;
 
 // Native function 0x00451DBD. Rebuild the fixed checkerboard buffer whenever
 // the marker color changes, then draw it over one 48-by-48 cell.
-void __fastcall draw_map_marker_451dbd(
+void __fastcall draw_map_marker(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t marker) noexcept;
 
@@ -45,13 +45,13 @@ void __fastcall draw_map_marker_451dbd(
 // cursor shape selected by receiver byte 0x61. Modes one and three combine
 // orthogonal arms with a filled center, mode two is a full square, and every
 // other mode selects one cell.
-std::uint32_t __fastcall select_map_cursor_451ecd(
+std::uint32_t __fastcall select_map_cursor(
     void* object, void* unused_edx, std::uint32_t x,
     std::uint32_t y) noexcept;
 
 // Native function 0x00452744. Dispatch overlay bytes zero through three to the
 // native texture-table offsets and draw the selected 48-by-48 bitmap.
-void __cdecl draw_map_overlay_452744(
+void __cdecl draw_map_overlay(
     std::int32_t x, std::int32_t y, std::uint8_t overlay) noexcept;
 
 }  // namespace caocao::native

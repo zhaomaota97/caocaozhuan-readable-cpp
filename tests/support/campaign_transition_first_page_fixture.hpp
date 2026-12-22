@@ -156,7 +156,7 @@ inline std::string run(const Vector& vector) {
       &current.coordinate,
       &current.object,
   };
-  caocao::native::render_campaign_transition_first_page_43353c();
+  caocao::native::render_campaign_transition_first_page();
   caocao::native::reset_campaign_transition_first_page_dependencies();
   return "name=" + vector.name + " trace=" + current.trace +
       " coordinate=" + hex32(current.coordinate) +

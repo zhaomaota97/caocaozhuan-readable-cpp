@@ -227,10 +227,10 @@ int main(int argc, char** argv) {
       const auto selected = object[3];
       const auto unit_identity = selected == 0xFFU
           ? std::string("none:0")
-          : identity(unit_pointer, differential_unit_record_4b2c50(0), 0x24);
+          : identity(unit_pointer, differential_unit_record(0), 0x24);
       const auto action_identity = selected == 0xFFU
           ? std::string("none:0")
-          : identity(action_pointer, differential_action_record_4a1b68(0), 0x48);
+          : identity(action_pointer, differential_action_record(0), 0x48);
 
       std::string head;
       for (std::size_t index = 0; index < 8; ++index) {

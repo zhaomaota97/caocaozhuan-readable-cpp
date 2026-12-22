@@ -136,7 +136,7 @@ inline void install_dependencies() {
       &lookup_palette,
       &load_scene,
       &caocao::native::load_event_scene_4217ff,
-      &caocao::native::present_scene_event_421879,
+      &caocao::native::present_scene_event,
   };
   caocao::native::runtime_bridge_helper_dependencies() = {
       &render_event_scene,
@@ -160,7 +160,7 @@ inline std::string run(const Vector& vector) {
     case 0x004218A9U:
       events += "entry:conditional:" + hex32(vector.request) + ':' +
                 hex32(vector.center_x) + ':' + hex32(vector.center_y) + ';';
-      caocao::native::conditional_event_scene_4218a9(
+      caocao::native::conditional_event_scene(
           nullptr, nullptr, static_cast<std::int32_t>(vector.center_x),
           static_cast<std::int32_t>(vector.center_y), vector.request);
       break;

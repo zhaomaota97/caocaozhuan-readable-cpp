@@ -19,7 +19,7 @@ std::uint8_t* __cdecl default_find_unit(std::uint32_t identity) noexcept {
 }
 
 bool __cdecl default_record_clear(std::uint32_t identity) noexcept {
-  return action_record_configuration_is_clear_41a190(identity);
+  return action_record_configuration_is_clear(identity);
 }
 
 void __fastcall default_clear_bits(
@@ -34,7 +34,7 @@ std::uint8_t __cdecl default_mode_value(std::uint32_t selector) noexcept {
 
 void __fastcall default_store_mode(
     void* record, void*, std::uint32_t value) noexcept {
-  store_byte_if_at_most_seven_442669(record, value);
+  store_byte_if_at_most_seven(record, value);
 }
 
 std::uint32_t __fastcall default_copy_configuration(

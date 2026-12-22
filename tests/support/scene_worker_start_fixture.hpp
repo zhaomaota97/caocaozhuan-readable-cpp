@@ -203,8 +203,8 @@ inline std::string run(const Vector& vector) {
   worker_hooks.exit_thread = &exit_thread;
 
   const auto result = vector.operation == 0x004026BAU
-      ? caocao::native::begin_scene_load_4026ba(object.data(), nullptr)
-      : caocao::native::scene_worker_entry_402574(object.data());
+      ? caocao::native::begin_scene_load(object.data(), nullptr)
+      : caocao::native::scene_worker_entry(object.data());
 
   caocao::native::reset_scene_load_dependencies();
   caocao::native::reset_scene_worker_dependencies();

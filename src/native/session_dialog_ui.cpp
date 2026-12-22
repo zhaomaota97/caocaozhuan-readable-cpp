@@ -67,34 +67,34 @@ void reset_session_dialog_ui_dependencies() noexcept {
   dependencies = {};
 }
 
-void set_session_selection_45c085(
+void set_session_selection(
     void* object, std::uint8_t selection) noexcept {
   store_u8(object, 0x09, selection);
   const auto enable = selection != 0xffU &&
-                      field_reaches_two_thirds_45c0ee(object) != 0U;
+                      field_reaches_two_thirds(object) != 0U;
   void* const item = dependencies.get_dialog_item(dialog_window(object), 1);
   (void)dependencies.enable_window(item, enable ? 1 : 0);
 }
 
-void attach_session_dialog_window_45c528(
+void attach_session_dialog_window(
     void* object, void* window) noexcept {
   if (window != nullptr) store_pointer(object, 0x88, window);
   if (load_u32(object, 0x108) == 0U) return;
-  if (field_reaches_two_thirds_45c0ee(object) == 0U) return;
+  if (field_reaches_two_thirds(object) == 0U) return;
 
   void* const item = dependencies.get_dialog_item(dialog_window(object), 1);
   (void)dependencies.enable_window(item, 1);
 }
 
-void send_session_previous_command_45d275(void* object) noexcept {
+void send_session_previous_command(void* object) noexcept {
   (void)dependencies.send_message(dialog_window(object), 0x111U, 1U, 0U);
 }
 
-void send_session_next_command_45d299(void* object) noexcept {
+void send_session_next_command(void* object) noexcept {
   (void)dependencies.send_message(dialog_window(object), 0x111U, 2U, 0U);
 }
 
-std::uint8_t session_hover_region_45df3c(const void* point) noexcept {
+std::uint8_t session_hover_region(const void* point) noexcept {
   std::int32_t x = 0;
   std::int32_t y = 0;
   std::memcpy(&x, point, sizeof(x));
@@ -110,7 +110,7 @@ std::uint8_t session_hover_region_45df3c(const void* point) noexcept {
   return region < 2U ? region : 0xffU;
 }
 
-void update_session_status_text_45daa5(void* object) noexcept {
+void update_session_status_text(void* object) noexcept {
   char text[0x18]{};
   (void)dependencies.format_status_text(
       text, kSessionStatusFormat, load_u32(object, 0x108),
@@ -120,9 +120,9 @@ void update_session_status_text_45daa5(void* object) noexcept {
       reinterpret_cast<std::uintptr_t>(text));
 }
 
-std::uint8_t enter_session_hover_45dfa6(
+std::uint8_t enter_session_hover(
     void* object, const void* point) noexcept {
-  const auto region = session_hover_region_45df3c(point);
+  const auto region = session_hover_region(point);
   if (region >= 2U) return region;
 
   (void)dependencies.set_capture(dependencies.hover_window);
@@ -133,11 +133,11 @@ std::uint8_t enter_session_hover_45dfa6(
   return region;
 }
 
-std::uint8_t track_session_hover_45e002(
+std::uint8_t track_session_hover(
     void* object, const void* point) noexcept {
   const std::uint8_t region =
       dependencies.get_capture() == dependencies.hover_window
-          ? session_hover_region_45df3c(point)
+          ? session_hover_region(point)
           : static_cast<std::uint8_t>(0xffU);
   if (region != static_cast<const std::uint8_t*>(object)[0x104]) {
     store_u8(object, 0x104, region);
@@ -146,7 +146,7 @@ std::uint8_t track_session_hover_45e002(
   return region;
 }
 
-void finalize_session_selection_45d7af(void* object) noexcept {
+void finalize_session_selection(void* object) noexcept {
   const auto index = static_cast<const std::uint8_t*>(object)[0x08];
   if (index == 0xffU) return;
 
@@ -158,7 +158,7 @@ void finalize_session_selection_45d7af(void* object) noexcept {
   (void)dependencies.set_active_window(dependencies.active_window);
 }
 
-void render_session_items_45d217(void* object) noexcept {
+void render_session_items(void* object) noexcept {
   dependencies.begin_render();
   const auto count = load_u32(object, 0x04);
   for (std::uint32_t index = 0; index < count; ++index) {
@@ -167,28 +167,28 @@ void render_session_items_45d217(void* object) noexcept {
   dependencies.select_surface(7U);
   dependencies.end_render();
   dependencies.select_surface(0U);
-  update_session_status_text_45daa5(object);
+  update_session_status_text(object);
 }
 
-void refresh_session_units_45ce20(void* object) noexcept {
+void refresh_session_units(void* object) noexcept {
   dependencies.begin_render();
   const auto count = load_u32(object, 0x108);
   for (std::uint32_t index = 0; index < count; ++index) {
     dependencies.refresh_session_unit(object, index);
   }
   dependencies.end_render();
-  update_session_status_text_45daa5(object);
+  update_session_status_text(object);
 }
 
-void draw_session_unit_45cca0(void* object, std::uint32_t index) noexcept {
+void draw_session_unit(void* object, std::uint32_t index) noexcept {
   dependencies.select_surface(8U);
   dependencies.begin_render();
-  const auto x = unsigned_remainder_45d3f4(index);
-  const auto y = record_stride_45d415(index);
+  const auto x = unsigned_remainder(index);
+  const auto y = record_stride(index);
   dependencies.configure_surface(0U, 0x1fU, 0U);
 
   const auto holder = static_cast<std::uint8_t*>(object) + 0x60U;
-  const auto bitmap = container_extent_pointer_47fa40(
+  const auto bitmap = container_extent_pointer(
       holder, index * 0x900U, 0U, 4U);
   dependencies.draw_bitmap(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
@@ -199,16 +199,16 @@ void draw_session_unit_45cca0(void* object, std::uint32_t index) noexcept {
   dependencies.select_surface(0U);
 }
 
-void draw_session_unit_with_overlay_45cd34(
+void draw_session_unit_with_overlay(
     void* object, std::uint32_t index) noexcept {
   dependencies.select_surface(8U);
   dependencies.begin_render();
-  const auto x = unsigned_remainder_45d3f4(index);
-  const auto y = record_stride_45d415(index);
+  const auto x = unsigned_remainder(index);
+  const auto y = record_stride(index);
   dependencies.configure_surface(0U, 0x1fU, 0U);
 
   auto holder = static_cast<std::uint8_t*>(object) + 0x60U;
-  auto bitmap = container_extent_pointer_47fa40(
+  auto bitmap = container_extent_pointer(
       holder, index * 0x900U, 0U, 4U);
   dependencies.draw_bitmap(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
@@ -219,7 +219,7 @@ void draw_session_unit_with_overlay_45cd34(
   const auto overlay =
       static_cast<const std::uint8_t*>(object)[index + 0x28U];
   holder = static_cast<std::uint8_t*>(object) + 0x38U;
-  bitmap = container_extent_pointer_47fa40(
+  bitmap = container_extent_pointer(
       holder, static_cast<std::uint32_t>(overlay) * 0x900U, 0U, 4U);
   dependencies.draw_bitmap(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
@@ -243,12 +243,12 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
   dependencies.select_surface(7U);
   dependencies.begin_render();
 
-  auto x = session_drawable_column_45d3a2(object, item);
-  auto y = session_drawable_row_45d3cc(object, item);
+  auto x = session_drawable_column(object, item);
+  auto y = session_drawable_row(object, item);
   dependencies.configure_surface(0U, 0x1fU, 0U);
   const auto drawable =
       find_indexed_byte_45d2bd(object, item);
-  auto bitmap_address = container_extent_pointer_47fa40(
+  auto bitmap_address = container_extent_pointer(
       static_cast<std::uint8_t*>(object) + 0x4cU,
       static_cast<std::uint32_t>(drawable) * 0xe00U, 0U, 4U);
   dependencies.draw_bitmap(
@@ -256,10 +256,10 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
       0x40, reinterpret_cast<const std::uint8_t*>(
                 static_cast<std::uintptr_t>(bitmap_address)));
 
-  x = session_item_column_45d350(object, item);
-  y = session_item_row_45d37a(object, item);
+  x = session_item_column(object, item);
+  y = session_item_row(object, item);
   dependencies.configure_surface(4U, 0x1fU, 0U);
-  bitmap_address = container_extent_pointer_47fa40(
+  bitmap_address = container_extent_pointer(
       static_cast<std::uint8_t*>(object) + 0x38U, item * 0x900U, 0U, 4U);
   const auto* const bitmap = reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(bitmap_address));
@@ -272,7 +272,7 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
     dependencies.capture_bitmap(
         static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
         0x30, captured.data());
-    render_shaded_bitmap_43030e(
+    render_shaded_bitmap(
         static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), 0x30U,
         0x30, bitmap, captured.data(), captured.data(), 4U, 0x0bU, 0,
         nullptr, 6U);
@@ -293,8 +293,8 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
   dependencies.set_text_tail_color(0U);
   dependencies.draw_level(kSessionLevelFormat, record_byte_2c(record));
 
-  x = session_drawable_column_45d3a2(object, item);
-  y = session_drawable_row_45d3cc(object, item);
+  x = session_drawable_column(object, item);
+  y = session_drawable_row(object, item);
   auto* const name = reinterpret_cast<char*>(copy_nondigits_407757(record));
   const auto name_length = string_length_47fc5a(name);
   dependencies.move_text(
@@ -313,7 +313,7 @@ void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept {
   dependencies.select_surface(0U);
 }
 
-void render_shaded_bitmap_43030e(
+void render_shaded_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask,
     std::uint8_t* source, std::uint8_t* destination,

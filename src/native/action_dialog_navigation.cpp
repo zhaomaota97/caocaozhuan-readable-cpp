@@ -29,7 +29,7 @@ std::int32_t __stdcall system_send_message(
 
 void __fastcall native_notify_selection(
     void* receiver, void* unused_edx, std::int16_t code, void* window) noexcept {
-  notify_action_dialog_selection_469ecb(
+  notify_action_dialog_selection(
       receiver, unused_edx, code, window);
 }
 
@@ -68,7 +68,7 @@ void reset_action_dialog_navigation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall scroll_action_dialog_selection_469adc(
+void __fastcall scroll_action_dialog_selection(
     void* receiver, void*, std::int32_t delta) noexcept {
   auto& hooks = dependencies;
   void* const dialog = load_pointer(receiver, kDialogOffset);
@@ -84,7 +84,7 @@ void __fastcall scroll_action_dialog_selection_469adc(
   if (candidate != first) {
     (void)hooks.send_message(
         list, 0x14EU, static_cast<std::uint32_t>(candidate), 0);
-    hooks.notify_selection_469ecb(receiver, nullptr, 9, nullptr);
+    hooks.notify_selection(receiver, nullptr, 9, nullptr);
   }
 }
 

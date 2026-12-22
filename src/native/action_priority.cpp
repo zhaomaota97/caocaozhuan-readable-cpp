@@ -59,7 +59,7 @@ std::uint8_t __fastcall default_relation_gate(
 std::uint32_t __cdecl default_validate_target(
     std::uint8_t action, std::uint8_t unit, std::uint8_t target,
     std::int32_t show_message) noexcept {
-  return validate_action_target_420422(
+  return validate_action_target(
       action, unit, target, show_message);
 }
 
@@ -218,7 +218,7 @@ std::uint32_t __fastcall action_priority_43bfaa(
 
   const auto factor = action_factor(action);
   if (acting_strength < target_strength) {
-    score = unsigned_saturating_subtract_47fa9e(
+    score = unsigned_saturating_subtract(
         score, (target_strength - acting_strength) / 3U);
   } else {
     score += (acting_strength - target_strength) / 3U;
@@ -270,7 +270,7 @@ std::uint32_t __fastcall action_priority_43bfaa(
   if (deterministic == 0) {
     const auto jitter = hooks.random_below(7U);
     if (jitter < 3U) {
-      score = unsigned_saturating_subtract_47fa9e(score, jitter);
+      score = unsigned_saturating_subtract(score, jitter);
     } else {
       score = (score - 2U) + jitter;
     }

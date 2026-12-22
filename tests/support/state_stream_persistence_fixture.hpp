@@ -135,11 +135,11 @@ inline caocao::native::StateStreamPersistenceDependencies dependencies() {
       &capture_record,
       &capture_title,
       &capture_copy,
-      &string_copy_47fc7d,
-      &write_unit_state_44f153,
-      &read_unit_state_44f384,
-      &write_class_state_442bf6,
-      &read_class_state_442e26,
+      &string_copy,
+      &write_unit_state,
+      &read_unit_state,
+      &write_class_state,
+      &read_class_state,
   };
 }
 
@@ -158,7 +158,7 @@ inline void seed_stream(std::array<std::uint8_t, 0x5000>& stream,
 }
 
 inline void seed_records(std::uint8_t fill) noexcept {
-  auto* const records = caocao::native::differential_unit_record_4b2c50(0U);
+  auto* const records = caocao::native::differential_unit_record(0U);
   for (std::size_t index = 0; index < 0x73U * 0x24U; ++index) {
     records[index] = static_cast<std::uint8_t>(fill + index * 9U);
   }
@@ -198,7 +198,7 @@ inline std::string run(const Vector& input) {
     std::size_t class_bytes = 0x73U * 0x24U;
     result += "load:" + current.events + "object=" +
         hex_bytes(object.data(), object.size()) + ";classes=" +
-        hex_bytes(differential_unit_records_4b2c50(class_bytes),
+        hex_bytes(differential_unit_records(class_bytes),
                   class_bytes) +
         ";stream=" + hex_bytes(current.stream.data(), 0x1703U) + ";map=" +
         hex_bytes(current.map_container.data() + 0xC80U, 0x640U) + ";";

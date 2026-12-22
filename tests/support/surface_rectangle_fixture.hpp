@@ -135,7 +135,7 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b7f58U + word_offset, 0U);
   set_word(0x004b7a90U + word_offset, 0U);
   set_word(0x004b7c20U + word_offset, 0U);
-  expand_draw_palette_47d38d(
+  expand_draw_palette(
       0, static_cast<std::int32_t>(vector["pattern_period"]), pattern.data());
 
   const auto x1 = std::bit_cast<std::int32_t>(vector["x1"]);
@@ -144,9 +144,9 @@ inline std::string run(const Vector& vector) {
   const auto y2 = std::bit_cast<std::int32_t>(vector["y2"]);
   if (vector["operation"] == 0U) {
     const std::array<std::int32_t, 4> rectangle = {x1, y1, x2, y2};
-    fill_surface_solid_rectangle_47dc50(rectangle);
+    fill_surface_solid_rectangle(rectangle);
   } else {
-    draw_surface_rectangle_47dbc3(
+    draw_surface_rectangle(
         x1, y1, x2, y2, std::bit_cast<std::int32_t>(vector["draw_mode"]));
   }
 

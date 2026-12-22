@@ -27,7 +27,7 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
 
 std::uint8_t __fastcall default_icon(
     const void* record, void* unused_edx, std::uint32_t selector) noexcept {
-  return record_action_icon_43fc48(
+  return record_action_icon(
       static_cast<const std::uint32_t*>(record), unused_edx, selector);
 }
 
@@ -40,27 +40,27 @@ std::uint8_t __fastcall default_state(
 std::uint32_t __fastcall default_lookup(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 void* __fastcall default_construct(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 bool __fastcall default_open(
     void* resource, void* unused_edx, const char* path) noexcept {
   (void)unused_edx;
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode(
     void* resource, void* unused_edx, std::int32_t index,
     void* output) noexcept {
   (void)unused_edx;
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, index, static_cast<std::uint8_t*>(output));
 }
 
@@ -72,13 +72,13 @@ void __cdecl default_copy(
 std::uint32_t __fastcall default_close(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(resource));
+  return close_owned_handle(static_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_destroy(
     void* resource, void* unused_edx) noexcept {
   (void)unused_edx;
-  return destroy_action_record_4032d0(static_cast<std::uint32_t*>(resource));
+  return destroy_action_record(static_cast<std::uint32_t*>(resource));
 }
 
 const ActionAttackImagePreviewDependencies kDefaultDependencies = {
@@ -89,7 +89,7 @@ const ActionAttackImagePreviewDependencies kDefaultDependencies = {
     &default_open,
     &default_decode,
     &default_close,
-    reverse_dialog_rows_41ee53,
+    reverse_dialog_rows,
     &default_copy,
     &default_destroy,
     kUnitAttackPath,
@@ -115,7 +115,7 @@ void reset_action_attack_image_preview_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall preview_action_attack_image_403b8f(
+void __fastcall preview_action_attack_image(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_attack_image_preview_dependencies();

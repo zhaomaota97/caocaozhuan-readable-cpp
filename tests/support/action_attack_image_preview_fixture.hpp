@@ -163,7 +163,7 @@ inline std::string run(const Vector& vector) {
       &destroy,
       "UNIT_ATK.E5",
   };
-  caocao::native::preview_action_attack_image_403b8f(
+  caocao::native::preview_action_attack_image(
       receiver.data(), nullptr);
   caocao::native::reset_action_attack_image_preview_dependencies();
   return "name=" + vector.name + " events=" + current.events;

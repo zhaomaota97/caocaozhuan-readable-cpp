@@ -93,7 +93,7 @@ inline bool __cdecl mode_is_three() noexcept {
 }
 
 inline void __fastcall dispatch_configuration(void* state, void*) noexcept {
-  context().trace += state == caocao::native::fixed_condition_state_4b3d08()
+  context().trace += state == caocao::native::fixed_condition_state()
       ? "dispatch=004b3d08;" : "dispatch=other;";
 }
 
@@ -102,7 +102,7 @@ inline std::string run(const Vector& vector) {
   context().vector = &vector;
   std::array<std::uint8_t, 8> stream{};
   context().stream = stream.data();
-  auto* const state = caocao::native::fixed_condition_state_4b3d08();
+  auto* const state = caocao::native::fixed_condition_state();
   state[0] = 0xA1U;
   state[1] = 0xA2U;
   state[2] = vector.base;

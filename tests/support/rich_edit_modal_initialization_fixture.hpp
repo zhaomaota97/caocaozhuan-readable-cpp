@@ -265,7 +265,7 @@ inline std::string run(const Vector& v) {
   using namespace caocao::native;
   reset_rich_edit_modal_initialization_dependencies();
   rich_edit_modal_initialization_dependencies() = test_dependencies();
-  initialize_rich_edit_modal_46f161(receiver.data(), nullptr);
+  initialize_rich_edit_modal(receiver.data(), nullptr);
   reset_rich_edit_modal_initialization_dependencies();
   current.receiver = nullptr;
   current.vector = nullptr;

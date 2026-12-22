@@ -179,31 +179,31 @@ ActionListDialogDependencies& action_list_dialog_dependencies() noexcept;
 void reset_action_list_dialog_dependencies() noexcept;
 ActionListSelectionDependencies& action_list_selection_dependencies() noexcept;
 void reset_action_list_selection_dependencies() noexcept;
-void* action_panel_dialog_global_4b7510() noexcept;
-void set_action_panel_dialog_global_4b7510(void* object) noexcept;
+void* action_panel_dialog_global() noexcept;
+void set_action_panel_dialog_global(void* object) noexcept;
 
-std::uint32_t selected_action_list_index_4b7504() noexcept;
-void set_selected_action_list_index_4b7504(std::uint32_t index) noexcept;
+std::uint32_t selected_action_list_index() noexcept;
+void set_selected_action_list_index(std::uint32_t index) noexcept;
 
 // Native function 0x0047993A. Ask the secondary/action panel to execute its
 // command-one handler by posting WM_COMMAND(1, 0).
-void __cdecl send_action_panel_command_47993a() noexcept;
+void __cdecl send_action_panel_command() noexcept;
 
 // Native function 0x004623A6. Center the supplied window over a visible,
 // non-iconic anchor, otherwise over the primary work area. Always clamp the
 // result against the work area before moving without changing size or Z-order.
-void __cdecl center_action_window_4623a6(void* window, void* anchor) noexcept;
+void __cdecl center_action_window(void* window, void* anchor) noexcept;
 
 // Native function 0x0046436D. Create a one-pixel-wide image list whose height
 // is nine logical pixels scaled by the action window's vertical DPI, then send
 // it to the action control through message 0x1003 with wparam one.
-void __fastcall initialize_action_image_list_46436d(void* object, void*) noexcept;
+void __fastcall initialize_action_image_list(void* object, void*) noexcept;
 
 // Native function 0x0047A3CC. Initialize the action list from the mode-selected
 // table, map every layout value to its native label/style, publish each record
 // through message 0x101B, hide the two mode-dependent controls when disabled,
 // install the DPI-scaled image list and reconcile the final panel layout.
-void __fastcall initialize_action_panel_content_47a3cc(void* object, void*) noexcept;
+void __fastcall initialize_action_panel_content(void* object, void*) noexcept;
 
 // Native function 0x00463F9C. Query the action identity associated with an
 // index through RichEdit message 0x1005. The request block begins with three
@@ -215,50 +215,50 @@ std::uint32_t __fastcall lookup_action_record(
 // Native function 0x00463CFB. Free the existing dword array at object offset
 // 0x18, store the byte count at 0x14, allocate count*4 through the startup
 // heap, copy the source dwords in ascending order and store the new pointer.
-void __fastcall assign_action_layout_array_463cfb(
+void __fastcall assign_action_layout_array(
     void* object, void*, std::uint8_t count,
     const std::uint32_t* values) noexcept;
 
 // Native function 0x00463D83. Submit one action record through RichEdit
 // message 0x1007 using the complete nine-dword request layout. Return whether
 // the native message result differs from -1.
-bool __fastcall insert_action_request_463d83(
+bool __fastcall insert_action_request(
     void* object, void*, std::uint32_t action_index,
     const void* action_record) noexcept;
 
 // Native function 0x004640CD. Query each control width, hide the panel when
 // the current client width differs from their sum, resize every item through
 // RichEdit message 0x101E using MulDiv and 16-bit widths, then show it again.
-void __fastcall relayout_action_panel_4640cd(void* object, void*) noexcept;
+void __fastcall relayout_action_panel(void* object, void*) noexcept;
 
 // Native function 0x00479D12. Rebuild the action table through the mode-selected
 // entry, insert every table index with its 0x48-byte record, dispatch a
 // nonnegative selected index, then reconcile the panel control widths.
-void __fastcall update_action_panel_layout_479d12(
+void __fastcall update_action_panel_layout(
     void* object, void*) noexcept;
 
 // Native function 0x0047AE51. When the selector changes, play forced sound one
 // through the fixed native sound state, store the selector at 0x58, send
 // RichEdit message 0x1009 and rebuild the complete action panel layout.
-void __fastcall set_action_panel_selection_47ae51(
+void __fastcall set_action_panel_selection(
     void* object, void*, std::int32_t selector) noexcept;
 
 // Native function 0x00479C45. Construct the native object base, install vtable
 // 0x00487700, initialize both mode fields, assign the eleven-entry default
 // layout array and clear the selected slot last.
-void* __fastcall initialize_action_panel_object_479c45(
+void* __fastcall initialize_action_panel_object(
     void* object, void*) noexcept;
 
 // Native function 0x0047AF8A. Construct a 0x60-byte action-panel object on the
 // stack, open dialog resource 0xBA with the supplied instance and parent, then
 // destroy the object in native order.
-void __cdecl open_action_panel_dialog_47af8a(
+void __cdecl open_action_panel_dialog(
     void* instance, void* parent) noexcept;
 
 // Native function 0x0047AE9C. Action-panel dialog procedure: install the
 // LPARAM object during WM_INITDIALOG, forward messages through vtable offset
 // 0x24, and only handle WM_COMMAND/WM_DESTROY when that dispatch returns zero.
-std::intptr_t __stdcall action_panel_dialog_proc_47ae9c(
+std::intptr_t __stdcall action_panel_dialog_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 
@@ -272,13 +272,13 @@ void __cdecl refresh_action_panel_479728(std::uint32_t action_index) noexcept;
 // with selector one, then retry with selector zero when the identity is absent.
 // Publish the selected index and refresh the raw indexed table entry. The raw
 // entry is intentionally read for index 0xFFFF as well.
-void __cdecl select_action_identity_479795(std::uint32_t identity) noexcept;
+void __cdecl select_action_identity(std::uint32_t identity) noexcept;
 
 // Native function 0x0047ADE4. For a nonnegative list index, query the UI
 // item's action identifier, select it using the native low-12-bit mask, and
 // optionally notify the fixed unit-status object with the matching unit index.
 // The fixed secondary window is activated after every nonnegative path.
-void __fastcall select_action_at_index_47ade4(
+void __fastcall select_action_at_index(
     void* object, void* unused_edx, std::int32_t action_index) noexcept;
 
 // Native function 0x00479A01. Process a secondary-panel record activation:
@@ -286,16 +286,16 @@ void __fastcall select_action_at_index_47ade4(
 // selected index when an earlier record was removed, and refresh the current
 // matching action. The final refresh is deliberately outside the mode-three
 // and unit-kind-three branches.
-void __cdecl toggle_action_selection_479a01(std::uint32_t action_index) noexcept;
+void __cdecl toggle_action_selection(std::uint32_t action_index) noexcept;
 
 // Native function 0x00479954. Replace the action list with one identity and an
 // immediate 0xFFFF terminator, reset the selected index, and refresh it.
-void __cdecl replace_action_list_with_identity_479954(
+void __cdecl replace_action_list_with_identity(
     std::uint32_t identity) noexcept;
 
 // Native function 0x004799B0. Select an action already present in the current
 // table, or replace the table with that lone action when absent.
-void __cdecl ensure_action_index_selected_4799b0(
+void __cdecl ensure_action_index_selected(
     std::uint32_t action_index) noexcept;
 
 }  // namespace caocao::native

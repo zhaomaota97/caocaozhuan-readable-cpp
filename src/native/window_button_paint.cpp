@@ -38,7 +38,7 @@ std::uint32_t __cdecl system_draw_background(
     void* device_context, void* window, std::uint32_t color,
     const std::int32_t* rectangle, std::int32_t mode,
     std::int32_t* point) noexcept {
-  return draw_window_background_4710c8(
+  return draw_window_background(
       device_context, window, color, rectangle, mode, point);
 }
 
@@ -64,19 +64,19 @@ std::int32_t __stdcall system_is_window_enabled(void* window) noexcept {
 void __cdecl system_draw_image(
     void* device_context, void* holder, const std::int32_t* rectangle,
     std::int32_t enabled, std::uint32_t flags) noexcept {
-  draw_window_image_472403(device_context, holder, rectangle, enabled, flags);
+  draw_window_image(device_context, holder, rectangle, enabled, flags);
 }
 
 bool __fastcall system_global_predicate(const void*) noexcept {
   const auto snapshot = global_state_snapshot();
-  return first_u32_equals_one_40b0b8(&snapshot.value_492e20) != 0U;
+  return first_u32_equals_one(&snapshot.value_492e20) != 0U;
 }
 
 std::int32_t __cdecl system_draw_caption(
     void* device_context, void* window, std::uint32_t format,
     std::uint32_t text_color, NativeControlRectangle* rectangle,
     void* parameters, std::int32_t shadow) noexcept {
-  return draw_window_caption_text_4714e4(device_context, window, format,
+  return draw_window_caption_text(device_context, window, format,
                                           text_color, rectangle, parameters,
                                           shadow);
 }
@@ -116,8 +116,8 @@ std::uint32_t __stdcall system_get_base_units() noexcept {
 }
 
 void __cdecl system_play_activation_sound() noexcept {
-  play_direct_sound_forced_4746ad(
-      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state_4b69b0()),
+  play_direct_sound_forced(
+      reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()),
       nullptr, 1);
 }
 
@@ -187,7 +187,7 @@ void reset_window_button_paint_dependencies() noexcept {
   focus_window_4b68f8 = nullptr;
 }
 
-void __cdecl draw_window_button_4719b4(
+void __cdecl draw_window_button(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode, void* image_holder,
     std::int32_t* point) noexcept {

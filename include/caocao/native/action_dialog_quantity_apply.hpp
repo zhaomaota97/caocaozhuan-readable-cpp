@@ -33,12 +33,12 @@ using QuantityApplySetIntEntry = std::int32_t (__stdcall*)(
 struct ActionDialogQuantityApplyDependencies {
   QuantityApplyConditionEntry condition_40c7a9;
   QuantityApplyCurrentEntry current_40e1d0;
-  QuantityApplyBindingReadEntry binding_read_40db3e;
+  QuantityApplyBindingReadEntry binding_read;
   QuantityApplyObjectEntry initialize_object_472e50;
   QuantityApplyObjectCallEntry begin_capture_463e67;
   QuantityApplyCalculateEntry calculate_46dd57;
   QuantityApplyObjectCallEntry end_capture_463e95;
-  QuantityApplyBindingWriteEntry binding_write_40dafb;
+  QuantityApplyBindingWriteEntry binding_write;
   QuantityApplyRecordEntry redraw_464060;
   QuantityApplyObjectCallEntry begin_update_463f36;
   QuantityApplyRecordEntry delete_by_value_463dfa;
@@ -57,7 +57,7 @@ void reset_action_dialog_quantity_apply_dependencies() noexcept;
 // then subtract the accepted amount from its binding, apply the wrapped
 // condition-value cost, update control 0x475 and either redraw the selected row
 // or remove and relayout it when it became exhausted.
-void __fastcall apply_action_dialog_quantity_46b479(
+void __fastcall apply_action_dialog_quantity(
     void* receiver, void* unused_edx, const std::uint8_t* selected) noexcept;
 
 }  // namespace caocao::native

@@ -34,12 +34,12 @@ void reset_palette_load_dependencies() noexcept;
 
 // Native function 0x0041E050. Loads one of the three fixed palette resources,
 // narrows every RGB byte to its high nibble and rebuilds the reverse table.
-void load_palette_resource_41e050(
+void load_palette_resource(
     std::uint32_t index, std::uint8_t resource_mode) noexcept;
 
 // Native functions 0x0041E1F3 and 0x0041E1E9. Select surface mode 7 and
 // animate palette entries 10 through 245 from the loaded palette block.
-void animate_loaded_palette_41e1f3() noexcept;
-void refresh_loaded_palette_41e1e9() noexcept;
+void animate_loaded_palette() noexcept;
+void refresh_loaded_palette() noexcept;
 
 }  // namespace caocao::native

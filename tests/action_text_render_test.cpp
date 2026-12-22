@@ -87,7 +87,7 @@ void run_case(void* owner) {
   std::memcpy(row + 0x18U, &device_context, sizeof(device_context));
   char text[] = "A1";
   caocao::native::NativeTextRectangle rectangle{left, top, right, bottom};
-  caocao::native::draw_action_text_464d62(
+  caocao::native::draw_action_text(
       owner, nullptr, row, text, &rectangle, 0x8024U);
 }
 

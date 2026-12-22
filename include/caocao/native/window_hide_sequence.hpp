@@ -25,6 +25,6 @@ void reset_fixed_window_hide_dependencies() noexcept;
 // table 0x004B5FD0. Index two receives WM_COMMAND 0x111 with WPARAM 0x9CBD;
 // every other window is hidden with ShowWindow(...,0). Finally select surface
 // zero. Return values are intentionally ignored by the native caller.
-void __cdecl hide_fixed_window_sequence_4607ff() noexcept;
+void __cdecl hide_fixed_window_sequence() noexcept;
 
 }  // namespace caocao::native

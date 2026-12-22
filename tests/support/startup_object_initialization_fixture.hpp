@@ -202,16 +202,16 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
   bool has_numeric_result = false;
   switch (vector.operation) {
     case 0x004033B0U:
-      result = caocao::native::initialize_scene_storage_4033b0(buffer.data());
+      result = caocao::native::initialize_scene_storage(buffer.data());
       break;
     case 0x00401265U:
-      result = caocao::native::initialize_large_scene_401265(buffer.data());
+      result = caocao::native::initialize_large_scene(buffer.data());
       break;
     case 0x00403510U:
-      result = caocao::native::initialize_registry_state_403510(buffer.data());
+      result = caocao::native::initialize_registry_state(buffer.data());
       break;
     case 0x00401000U:
-      numeric_result = caocao::native::initialize_allocation_layout_401000(
+      numeric_result = caocao::native::initialize_allocation_layout(
           buffer.data(), argument->data());
       has_numeric_result = true;
       if (numeric_result != 0U) {
@@ -234,19 +234,19 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
       const auto size = parse_hex(vector.argument.substr(0, first));
       const caocao::native::StartupAllocationRegistrationDependencies deps{
           &fixture_swap_retry, &fixture_allocate};
-      numeric_result = caocao::native::register_scene_allocation_401386(
+      numeric_result = caocao::native::register_scene_allocation(
           buffer.data(), size, deps);
       has_numeric_result = true;
       trace_suffix = " trace=" + allocation_callback_trace;
       break;
     }
     case 0x004017AFU:
-      caocao::native::sort_scene_records_4017af(buffer.data(), nullptr);
+      caocao::native::sort_scene_records(buffer.data(), nullptr);
       numeric_result = 0U;
       has_numeric_result = true;
       break;
     case 0x004018BDU:
-      caocao::native::mark_scene_record_collisions_4018bd(
+      caocao::native::mark_scene_record_collisions(
           buffer.data(), nullptr);
       numeric_result = 0U;
       has_numeric_result = true;
@@ -259,7 +259,7 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
       allocation_results = parse_u32_list(fields[2]);
       const caocao::native::StartupAllocationRegistrationDependencies deps{
           &fixture_swap_retry, &fixture_allocate};
-      numeric_result = caocao::native::add_scene_records_4019a4(
+      numeric_result = caocao::native::add_scene_records(
           buffer.data(), static_cast<std::uint8_t>(parse_hex(fields[0])),
           reinterpret_cast<const std::int32_t*>(buffer.data() + 0xe00), deps);
       has_numeric_result = true;

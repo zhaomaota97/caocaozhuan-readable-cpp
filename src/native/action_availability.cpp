@@ -22,12 +22,12 @@ std::uint32_t __cdecl default_marker_present(
 
 std::uint8_t __cdecl default_selector_value(
     const void* action_record, std::uint32_t double_value) {
-  return query_doubled_selector_4_41def0(action_record, double_value);
+  return query_doubled_selector_4(action_record, double_value);
 }
 
 std::uint8_t __cdecl default_saturating_subtract(
     std::uint32_t first, std::uint32_t second) {
-  return byte_saturating_subtract_47fad0(first, second);
+  return byte_saturating_subtract(first, second);
 }
 
 constexpr ActionAvailabilityDependencies kDefaultDependencies = {
@@ -53,7 +53,7 @@ std::uint32_t __fastcall default_action_class(
 
 std::uint32_t __fastcall default_action_score(
     const void* record, void* unused_edx) noexcept {
-  return action_score_limit_500_40721b(record, unused_edx);
+  return action_score_limit_500(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_action_record_mask(
@@ -82,7 +82,7 @@ std::uint32_t __fastcall default_special_action(
 
 std::uint8_t __fastcall default_availability(
     const void* unit_record, void*, std::uint32_t branch) noexcept {
-  return action_availability_value_43c738(unit_record, nullptr, branch);
+  return action_availability_value(unit_record, nullptr, branch);
 }
 
 std::uint8_t __cdecl default_random_below(std::uint32_t threshold) noexcept {
@@ -91,7 +91,7 @@ std::uint8_t __cdecl default_random_below(std::uint32_t threshold) noexcept {
 
 std::uint8_t __cdecl default_dispatch_saturating_subtract(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return byte_saturating_subtract_47fad0(first, second);
+  return byte_saturating_subtract(first, second);
 }
 
 void __cdecl default_update_action(void*, std::uint32_t, std::uint8_t,
@@ -142,7 +142,7 @@ void reset_action_availability_predicate_dependencies() noexcept {
   predicate_dependencies = kDefaultPredicateDependencies;
 }
 
-std::uint32_t __fastcall action_class_is_two_or_four_4400a2(
+std::uint32_t __fastcall action_class_is_two_or_four(
     const void* object, void* unused_edx) noexcept {
   const auto action_class = static_cast<std::uint8_t>(
       action_availability_predicate_dependencies().action_class(
@@ -150,7 +150,7 @@ std::uint32_t __fastcall action_class_is_two_or_four_4400a2(
   return action_class == 2U || action_class == 4U ? 1U : 0U;
 }
 
-std::uint32_t __fastcall action_class_is_in_physical_set_43ff6e(
+std::uint32_t __fastcall action_class_is_in_physical_set(
     const void* object, void* unused_edx) noexcept {
   const auto action_class = static_cast<std::uint8_t>(
       action_availability_predicate_dependencies().action_class(
@@ -169,7 +169,7 @@ std::uint32_t __fastcall action_class_is_in_physical_set_43ff6e(
   }
 }
 
-std::uint32_t __fastcall action_class_is_in_default_set_4400e1(
+std::uint32_t __fastcall action_class_is_in_default_set(
     const void* object, void* unused_edx) noexcept {
   const auto action_class = static_cast<std::uint8_t>(
       action_availability_predicate_dependencies().action_class(
@@ -189,7 +189,7 @@ std::uint32_t __fastcall action_class_is_in_default_set_4400e1(
   }
 }
 
-std::uint32_t __fastcall action_field_meets_fifth_44015a(
+std::uint32_t __fastcall action_field_meets_fifth(
     const void* object, void* unused_edx, std::uint32_t argument) noexcept {
   (void)argument;  // The native call never forwards its incoming stack word.
   std::uint32_t action_index = 0;
@@ -213,10 +213,10 @@ std::uint32_t __fastcall action_field_meets_fifth_44015a(
              ? 0U : 1U;
 }
 
-std::uint8_t __fastcall action_availability_value_43c738(
+std::uint8_t __fastcall action_availability_value(
     const void* unit_record, void*, std::uint32_t branch) noexcept {
   auto& hooks = action_availability_dependencies();
-  const auto* const action_record = differential_action_record_4a1b68(
+  const auto* const action_record = differential_action_record(
       field_u32_45f670(unit_record));
 
   if (branch != 0U) {
@@ -230,7 +230,7 @@ std::uint8_t __fastcall action_availability_value_43c738(
   return hooks.saturating_subtract(0x3cU, selector);
 }
 
-void __fastcall add_available_actions_43c7d6(
+void __fastcall add_available_actions(
     const void* unit_record, void*) noexcept {
   auto& hooks = action_availability_dispatch_dependencies();
   if (hooks.configuration_type(unit_record, nullptr) != 2U) return;
@@ -278,7 +278,7 @@ void __fastcall add_available_actions_43c7d6(
   }
 }
 
-void __fastcall cycle_unit_action_slots_43c975(
+void __fastcall cycle_unit_action_slots(
     const void* unit_record, void*) noexcept {
   auto& hooks = action_availability_dispatch_dependencies();
   if (hooks.configuration_type(unit_record, nullptr) != 2U) return;

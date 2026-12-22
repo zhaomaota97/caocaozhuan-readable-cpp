@@ -7,16 +7,16 @@ namespace caocao::native {
 
 // Native candidate-index table at 0x0048B350. The original treats the first
 // 0xFFFF entry as the terminator.
-std::array<std::uint32_t, 0x100>& sequence_candidate_indices_48b350() noexcept;
+std::array<std::uint32_t, 0x100>& sequence_candidate_indices() noexcept;
 
 // Native 0x200-entry action-record table at 0x004A1B68. This returns the same
 // storage used by every other recovered action-record consumer.
-std::uint8_t* sequence_action_records_4a1b68() noexcept;
+std::uint8_t* sequence_action_records() noexcept;
 
 // Native function 0x0041885A. Read the candidate count, collect offset 0x2C
 // from each indexed record, sort descending, discard one quarter from each end,
 // and return the unsigned mean of the remaining bytes.
-std::uint32_t __fastcall calculate_trimmed_participant_stat_41885a(
+std::uint32_t __fastcall calculate_trimmed_participant_stat(
     void* unused_receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

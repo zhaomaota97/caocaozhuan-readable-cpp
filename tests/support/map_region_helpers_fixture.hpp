@@ -160,14 +160,14 @@ inline std::string run(const Vector& vector) {
   caocao::native::map_overlay_dependencies() = {&lookup, &mode, &draw_bitmap};
   std::uint32_t result = 0U;
   if (vector.operation == "marker") {
-    caocao::native::draw_map_marker_451dbd(
+    caocao::native::draw_map_marker(
         object.data(), nullptr, static_cast<std::int32_t>(vector.x),
         static_cast<std::int32_t>(vector.y), vector.marker);
   } else if (vector.operation == "selection") {
-    result = caocao::native::select_map_cursor_451ecd(
+    result = caocao::native::select_map_cursor(
         object.data(), nullptr, vector.x, vector.y);
   } else {
-    caocao::native::draw_map_overlay_452744(
+    caocao::native::draw_map_overlay(
         static_cast<std::int32_t>(vector.x),
         static_cast<std::int32_t>(vector.y), vector.overlay);
   }

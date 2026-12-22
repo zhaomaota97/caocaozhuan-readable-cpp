@@ -304,7 +304,7 @@ inline Output run(const Vector& vector) {
     receiver.fill(0xA5U);
     context().receiver = receiver.data();
     store_u32(receiver.data(), 0x10U, 0xDEADBEEFU);
-    select_dialog_owner_46e523(
+    select_dialog_owner(
         receiver.data(), nullptr, pointer(vector.selection), pointer(vector.window));
     output.selection = load_u32(receiver.data(), 0x10U);
   } else {
@@ -314,7 +314,7 @@ inline Output run(const Vector& vector) {
     store_u32(receiver.data(), 0x0CU, 0xDEADBEEFU);
     store_u32(receiver.data(), 0x10U, vector.cursor_window);
     void* cursor = receiver.data();
-    output.result = enumerate_dialog_owner_window_46e5ff(
+    output.result = enumerate_dialog_owner_window(
         pointer(vector.window), &cursor);
     output.cursor = child_label(cursor);
     output.linked_child = child_label(pointer(load_u32(receiver.data(), 0x0CU)));

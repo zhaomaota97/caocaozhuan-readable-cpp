@@ -53,7 +53,7 @@ void __fastcall prepare_secondary_44f960(
 }
 
 void __fastcall finish_secondary_469c60(void* subobject, void*) noexcept {
-  finish_action_dialog_469c60(subobject, nullptr);
+  finish_action_dialog(subobject, nullptr);
 }
 
 void __cdecl attach_windows_4623a6(void* first, void* second) noexcept {
@@ -95,7 +95,7 @@ void reset_action_dialog_list_finalize_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall finalize_action_dialog_list_46c43a(
+void __fastcall finalize_action_dialog_list(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);

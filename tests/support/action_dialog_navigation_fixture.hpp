@@ -130,7 +130,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_navigation_dependencies() = dependencies();
-  scroll_action_dialog_selection_469adc(
+  scroll_action_dialog_selection(
       object.data(), nullptr, static_cast<std::int32_t>(vector.delta));
   reset_action_dialog_navigation_dependencies();
   return {state.events, fnv1a(object.data() + 0x30U, 0x2d0U)};

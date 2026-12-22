@@ -16,7 +16,7 @@ std::uint32_t __fastcall default_read_selector(
 }
 
 bool __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 void __cdecl default_apply_combined(

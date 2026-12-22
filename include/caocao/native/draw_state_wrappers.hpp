@@ -48,12 +48,12 @@ std::uint32_t __fastcall draw_state_71981_40e370(
 
 // Native function 0x0040D910. Split the packed argument into three low bytes
 // and forward them to 0x0040D79C with the original thiscall receiver.
-std::uint32_t __fastcall insert_triplet_40d910(
+std::uint32_t __fastcall insert_triplet(
     void* receiver, void* unused_edx, std::uint32_t packed) noexcept;
 
 // Native function 0x0040E460. Forward receiver + 0x0C to 0x0046E377 and
 // preserve the callee result.
-std::uint32_t __fastcall cleanup_subobject_40e460(
+std::uint32_t __fastcall cleanup_subobject(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

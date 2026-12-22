@@ -53,7 +53,7 @@ std::uint32_t __stdcall system_terminate_cd_audio() noexcept {
 
 std::uint32_t __fastcall stop_cd_audio_adapter(
     void* receiver, void*) noexcept {
-  return stop_cd_audio_4744d4(receiver);
+  return stop_cd_audio(receiver);
 }
 
 constexpr MicroWrapperDependencies kDefaultDependencies = {
@@ -97,7 +97,7 @@ void reset_micro_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall call_25fe0_and_return_one_425c48(
+std::uint32_t __fastcall call_25fe0_and_return_one(
     void* receiver, void*) noexcept {
   (void)micro_wrapper_dependencies().call_25fe0(receiver, nullptr);
   return 1U;
@@ -121,13 +121,13 @@ std::uint32_t __fastcall forward_45bcd0(
       receiver, nullptr, load_u32(field_address(receiver, 4U)));
 }
 
-std::uint32_t __fastcall end_dialog_two_4758b0(
+std::uint32_t __fastcall end_dialog_two(
     void* receiver, void*) noexcept {
   return micro_wrapper_dependencies().end_dialog(
       integer_pointer(load_u32(field_address(receiver, 4U))), 2U);
 }
 
-std::uint32_t __cdecl register_fixed_object_46a693() noexcept {
+std::uint32_t __cdecl register_fixed_object() noexcept {
   return micro_wrapper_dependencies().register_4814e0(
       integer_pointer(0x004B66A8U), 0x10CU, 2U,
       integer_pointer(0x0040ACBCU));

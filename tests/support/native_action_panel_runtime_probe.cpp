@@ -111,7 +111,7 @@ std::uint32_t __fastcall panel_available(void*, void*) noexcept {
 }
 
 std::uint32_t __fastcall current_item(void* object, void*) noexcept {
-  return caocao::native::find_action_panel_selected_item_464535(object,
+  return caocao::native::find_action_panel_selected_item(object,
                                                                 nullptr);
 }
 
@@ -683,61 +683,61 @@ std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.function == 0x00464fefU) {
-    caocao::native::reset_action_panel_state_464fef(object.data(), nullptr);
+    caocao::native::reset_action_panel_state(object.data(), nullptr);
   } else if (vector.function == 0x00464e1fU) {
-    caocao::native::update_action_panel_item_464e1f(
+    caocao::native::update_action_panel_item(
         object.data(), nullptr, static_cast<std::int32_t>(vector.item_index));
   } else if (vector.function == 0x00464f8eU) {
-    caocao::native::select_action_panel_current_item_464f8e(
+    caocao::native::select_action_panel_current_item(
         object.data(), nullptr);
   } else if (vector.function == 0x00464535U) {
-    result = caocao::native::find_action_panel_selected_item_464535(
+    result = caocao::native::find_action_panel_selected_item(
         object.data(), nullptr);
   } else if (vector.function == 0x00464599U) {
-    caocao::native::draw_action_panel_item_464599(object.data(), nullptr,
+    caocao::native::draw_action_panel_item(object.data(), nullptr,
                                                   item.data());
   } else if (vector.function == 0x004643dfU) {
     result = static_cast<std::uint32_t>(
-        caocao::native::resize_action_panel_4643df(
+        caocao::native::resize_action_panel(
             object.data(), nullptr,
             static_cast<std::int32_t>(vector.item_index)));
   } else if (vector.function == 0x0046403fU) {
     caocao::native::notify_action_panel_changed(object.data(), nullptr);
   } else if (vector.function == 0x00463ecdU) {
-    result = caocao::native::action_panel_available_463ecd(
+    result = caocao::native::action_panel_available(
         object.data(), nullptr);
   } else if (vector.function == 0x00463636U) {
-    caocao::native::attach_action_window_child_463636(
+    caocao::native::attach_action_window_child(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.values[0])));
   } else if (vector.function == 0x0046364fU) {
     caocao::native::destroy_action_window_46364f(object.data(), nullptr);
   } else if (vector.function == 0x00463691U) {
-    result = caocao::native::route_action_window_message_463691(
+    result = caocao::native::route_action_window_message(
         object.data(), nullptr, vector.item_index, vector.values[0],
         vector.values[1]);
   } else if (vector.function == 0x0046305aU) {
-    caocao::native::set_action_window_visible_46305a(
+    caocao::native::set_action_window_visible(
         object.data(), nullptr,
         static_cast<std::int32_t>(vector.item_index));
   } else if (vector.function == 0x00463e67U) {
-    caocao::native::begin_action_panel_capture_463e67(object.data(), nullptr);
+    caocao::native::begin_action_panel_capture(object.data(), nullptr);
   } else if (vector.function == 0x00463f36U) {
-    caocao::native::begin_action_panel_update_463f36(object.data(), nullptr);
+    caocao::native::begin_action_panel_update(object.data(), nullptr);
   } else if (vector.function == 0x00463f67U) {
-    caocao::native::end_action_panel_update_463f67(object.data(), nullptr);
+    caocao::native::end_action_panel_update(object.data(), nullptr);
   } else if (vector.function == 0x00465225U) {
-    result = caocao::native::validate_action_panel_capture_465225(
+    result = caocao::native::validate_action_panel_capture(
         object.data(), nullptr);
   } else if (vector.function == 0x00464e90U) {
-    result = caocao::native::handle_action_panel_pointer_464e90(
+    result = caocao::native::handle_action_panel_pointer(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.capture_window)),
         vector.item_index, static_cast<std::uint16_t>(vector.previous_item));
   } else if (vector.function == 0x004652b9U) {
-    caocao::native::relay_action_panel_pointer_4652b9(
+    caocao::native::relay_action_panel_pointer(
         object.data(), nullptr, vector.item_index,
         static_cast<std::uintptr_t>(vector.previous_item),
         static_cast<std::intptr_t>(vector.array_nonnull));
@@ -745,47 +745,47 @@ std::string run(const Vector& vector) {
     const auto lparam = vector.array_nonnull == 1U
                             ? pointer_value(values.data())
                             : vector.array_nonnull;
-    result = caocao::native::dispatch_action_panel_input_465053(
+    result = caocao::native::dispatch_action_panel_input(
         object.data(), nullptr, vector.item_index, vector.previous_item,
         lparam);
   } else if (vector.function == 0x004651f7U) {
-    result = caocao::native::paint_action_panel_4651f7(
+    result = caocao::native::paint_action_panel(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.capture_window)));
   } else if (vector.function == 0x00464994U) {
-    caocao::native::destroy_fixed_action_panel_objects_464994();
+    caocao::native::destroy_fixed_action_panel_objects();
   } else if (vector.function == 0x00464a44U) {
-    caocao::native::attach_action_child_at_origin_464a44(
+    caocao::native::attach_action_child_at_origin(
         object.data(), nullptr);
   } else if (vector.function == 0x0046400eU) {
     result = static_cast<std::uint32_t>(
-        caocao::native::query_action_panel_item_count_46400e(
+        caocao::native::query_action_panel_item_count(
             object.data(), nullptr));
   } else if (vector.function == 0x00463fdaU) {
-    result = caocao::native::find_action_item_by_value_463fda(
+    result = caocao::native::find_action_item_by_value(
         object.data(), nullptr, vector.item_index);
   } else if (vector.function == 0x00464060U) {
     result = static_cast<std::uint32_t>(
-        caocao::native::redraw_action_item_by_value_464060(
+        caocao::native::redraw_action_item_by_value(
             object.data(), nullptr, vector.item_index));
   } else if (vector.function == 0x00463dfaU) {
     result = static_cast<std::uint32_t>(
-        caocao::native::delete_action_item_by_value_463dfa(
+        caocao::native::delete_action_item_by_value(
             object.data(), nullptr, vector.item_index));
   } else if (vector.function == 0x004644a6U) {
-    result = caocao::native::handle_action_panel_cursor_4644a6(
+    result = caocao::native::handle_action_panel_cursor(
         object.data(), nullptr);
   } else if (vector.function == 0x00464239U) {
     result = static_cast<std::uint32_t>(
-        caocao::native::layout_action_panel_rectangle_464239(
+        caocao::native::layout_action_panel_rectangle(
             object.data(), nullptr, rectangle.data()));
     events += "rect:" + hex32(static_cast<std::uint32_t>(rectangle[0])) +
               ":" + hex32(static_cast<std::uint32_t>(rectangle[1])) + ":" +
               hex32(static_cast<std::uint32_t>(rectangle[2])) + ":" +
               hex32(static_cast<std::uint32_t>(rectangle[3])) + "/";
   } else if (vector.function == 0x004649afU) {
-    caocao::native::draw_action_panel_rows_4649af(
+    caocao::native::draw_action_panel_rows(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.capture_window)));

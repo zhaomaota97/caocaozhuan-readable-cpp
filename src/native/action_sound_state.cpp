@@ -54,7 +54,7 @@ void reset_action_sound_state_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_action_sound_state_41dbbc(
+void __fastcall initialize_action_sound_state(
     void* state, void* unused_edx, std::uint8_t sound,
     std::uint8_t unit) noexcept {
   (void)unused_edx;

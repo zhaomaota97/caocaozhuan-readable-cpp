@@ -253,14 +253,14 @@ inline std::string run(const Vector& vector_value) {
       set_word(0x004b9ae0U + index * 4U, heights[index]);
       set_word(0x004b88b8U + index * 4U, modes[index]);
     }
-    initialize_renderer_surfaces_47cf49();
+    initialize_renderer_surfaces();
   } else if (active.function == 0x0047d340U &&
              active.selected_index < kActiveSurfaces) {
     const auto index = active.selected_index;
     set_word(0x004b9220U + index * 4U, widths[index]);
     set_word(0x004b9ae0U + index * 4U, heights[index]);
     set_word(0x004b88b8U + index * 4U, modes[index]);
-    refresh_surface_rectangle_47d340();
+    refresh_surface_rectangle();
   } else {
     throw std::runtime_error("unknown surface initialization function");
   }
@@ -284,8 +284,8 @@ inline std::string run(const Vector& vector_value) {
   write_words(output, "heights", state.heights_4b9ae0);
   write_words(output, "modes", state.modes_4b88b8);
   write_words(output, "masks", state.masks_4b8278);
-  write_words(output, "primary", state.primary_states_4ba3e0);
-  write_words(output, "secondary", state.secondary_states_4b75c0);
+  write_words(output, "primary", state.primary_states);
+  write_words(output, "secondary", state.secondary_states);
   write_words(output, "primary_colors", state.primary_colors_4b9c70);
   write_words(output, "primary_tails", state.primary_tails_4b93b8);
   write_words(output, "secondary_colors", state.secondary_colors_4b80e8);
@@ -297,8 +297,8 @@ inline std::string run(const Vector& vector_value) {
   write_words(output, "objects", state.objects_4b7750);
   write_words(output, "surfaces", state.surfaces_4b9948);
   write_words(output, "windows", state.windows_4bbe80);
-  write_words(output, "offset_x", state.offsets_x_4b8598);
-  write_words(output, "offset_y", state.offsets_y_4b859c);
+  write_words(output, "offset_x", state.offsets_x);
+  write_words(output, "offset_y", state.offsets_y);
   write_words(output, "clip_l", state.clip_left_4bd120);
   write_words(output, "clip_t", state.clip_top_4bd124);
   write_words(output, "clip_r", state.clip_right_4bd128);
@@ -308,10 +308,10 @@ inline std::string run(const Vector& vector_value) {
   write_words(output, "rect_w", state.rect_width_4b8be8);
   write_words(output, "rect_h", state.rect_height_4b8bec);
   write_words(output, "values", state.values_4ba228);
-  output << " queue=" << hex8(state.input_queue_count_4bc01c) << ','
-         << hex8(state.input_queue_write_4bc020) << ','
-         << hex8(state.input_queue_read_4bc024);
-  write_words(output, "queue_values", state.input_queue_values_4ba3c0);
+  output << " queue=" << hex8(state.input_queue_count) << ','
+         << hex8(state.input_queue_write) << ','
+         << hex8(state.input_queue_read);
+  write_words(output, "queue_values", state.input_queue_values);
   output << " buffers=";
   for (std::size_t index = 0; index < active_buffers.size(); ++index) {
     if (index != 0) output << ',';

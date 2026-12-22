@@ -146,7 +146,7 @@ inline std::string run(const Vector& vector) {
   std::memcpy(record.data() + 0x34U, &template_pointer,
               sizeof(template_pointer));
 
-  const auto returned = advance_status_record_42a4f5(
+  const auto returned = advance_status_record(
       record.data(), nullptr, vector.direction);
   auto normalized_record = record;
   std::memset(normalized_record.data() + 0x34U, 0,

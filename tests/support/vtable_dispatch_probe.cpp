@@ -163,13 +163,13 @@ void run_vector(const Vector& vector) {
   state.replacement = replacement;
   active_callback = &state;
   if (vector.function == 0x00463e95U) {
-    caocao::native::decrement_and_dispatch_463e95(object.data());
+    caocao::native::decrement_and_dispatch(object.data());
   } else if (vector.function == 0x00464d2bU) {
-    caocao::native::store_and_dispatch_464d2b(
+    caocao::native::store_and_dispatch(
         object.data(), vector.argument0, vector.argument1);
   } else {
     result = static_cast<std::uint32_t>(
-        caocao::native::compare_via_vtable_54_46cb68(
+        caocao::native::compare_via_vtable_54(
             object.data(), vector.argument0, vector.argument1,
             vector.field));
   }

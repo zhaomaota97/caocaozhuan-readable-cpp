@@ -222,7 +222,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_selection_commit_dependencies() = dependencies();
-  commit_action_dialog_selection_46bc8d(
+  commit_action_dialog_selection(
       receiver.data(), nullptr, vector.index);
   reset_action_dialog_selection_commit_dependencies();
   return {state.events, selected,

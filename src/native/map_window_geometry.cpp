@@ -60,35 +60,35 @@ std::int32_t map_window_extent(std::uint32_t field) noexcept {
 
 void __fastcall default_construct_resource(void* object,
                                            void*) noexcept {
-  (void)clear_first_u32_and_return_4032b0(object);
+  (void)clear_first_u32_and_return(object);
 }
 
 void __fastcall default_destroy_resource(void* object,
                                          void*) noexcept {
-  (void)destroy_action_record_4032d0(
+  (void)destroy_action_record(
       static_cast<std::uint32_t*>(object));
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_lookup_container(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(object, offset, first_index, count);
+  return container_extent_pointer(object, offset, first_index, count);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index,
     std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 std::uint32_t __fastcall default_close_resource(
     void* resource, void*) noexcept {
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       static_cast<std::uint32_t*>(resource));
 }
 
@@ -174,21 +174,21 @@ void reset_map_window_geometry_dependencies() noexcept {
   };
 }
 
-void __fastcall initialize_map_window_44a971(void* state, void*) noexcept {
+void __fastcall initialize_map_window(void* state, void*) noexcept {
   auto& hooks = dependencies;
   std::array<std::uint8_t, 0x104> resource{};
   hooks.construct_resource_4032b0(resource.data(), nullptr);
 
   std::int32_t work_width = 0;
   std::int32_t work_height = 0;
-  query_work_area_47ec2b(work_width, work_height);
+  query_work_area(work_width, work_height);
 
   NativeWindowPoint point{};
-  auto* const camera = window_layout_object_4b4250();
+  auto* const camera = window_layout_object();
   point.x = signed_value(field_u32_455e44(camera));
   point.y = 0;
   const auto game_window = reinterpret_cast<void*>(
-      game_window_handle_4b6a68());
+      game_window_handle());
   (void)hooks.client_to_screen(game_window, &point);
 
   NativeWindowRectangle window_rectangle{};
@@ -244,17 +244,17 @@ void __fastcall initialize_map_window_44a971(void* state, void*) noexcept {
                             corrected_height, 0);
   }
 
-  (void)hooks.open_map_resource_41fb35(
+  (void)hooks.open_map_resource(
       resource.data(), nullptr,
       reinterpret_cast<const char*>(kMapResourcePath48bba8));
   auto* const destination = reinterpret_cast<std::uint8_t*>(
-      static_cast<std::uintptr_t>(hooks.lookup_texture_container_47fa40(
+      static_cast<std::uintptr_t>(hooks.lookup_texture_container(
           reinterpret_cast<void*>(kTextureContainer4af478), nullptr, 0U,
           0U, 4U)));
-  (void)hooks.decode_map_resource_41fc89(
+  (void)hooks.decode_map_resource(
       resource.data(), nullptr, static_cast<std::int32_t>(state_bytes[0]),
       destination);
-  (void)hooks.close_map_resource_4192c5(resource.data(), nullptr);
+  (void)hooks.close_map_resource(resource.data(), nullptr);
   hooks.destroy_resource_4032d0(resource.data(), nullptr);
 }
 

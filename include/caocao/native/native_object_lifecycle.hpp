@@ -24,18 +24,18 @@ using NativeObjectLookupEntry = std::uint32_t (__fastcall*)(
 struct NativeObjectLifecycleDependencies {
   NativeObjectAllocateEntry allocate_heap_block_480fe0;
   NativeObjectFreeEntry free_heap_block_481020;
-  NativeObjectUnlinkEntry unlink_window_tracker_462696;
+  NativeObjectUnlinkEntry unlink_window_tracker;
   NativeObjectLayoutRangeDestroyEntry destroy_layout_range_4814e0;
-  NativeObjectHeapDestructorEntry destroy_heap_object_4727c0;
-  NativeObjectHeapDestructorEntry destroy_base_heap_object_4727f0;
+  NativeObjectHeapDestructorEntry destroy_heap_object;
+  NativeObjectHeapDestructorEntry destroy_base_heap_object;
   NativeObjectOneArgEntry destroy_owned_object_4624cf;
   NativeObjectOneArgEntry destroy_owned_object_46250e;
-  NativeObjectOneArgEntry destroy_base_object_helper_4628be;
-  NativeObjectOneArgEntry destroy_base_object_46279f;
-  NativeObjectOneArgEntry destroy_subobject_40e1f0;
+  NativeObjectOneArgEntry destroy_base_object_helper;
+  NativeObjectOneArgEntry destroy_base_object;
+  NativeObjectOneArgEntry destroy_subobject;
   NativeObjectOneArgEntry destroy_layout_object_463c83;
-  NativeObjectOneArgEntry destroy_vtable_object_475830;
-  NativeObjectOneArgEntry destroy_windows_object_475790;
+  NativeObjectOneArgEntry destroy_vtable_object;
+  NativeObjectOneArgEntry destroy_windows_object;
   NativeObjectLookupEntry lookup_window_tracker;
 };
 
@@ -43,13 +43,13 @@ NativeObjectLifecycleDependencies&
 native_object_lifecycle_dependencies() noexcept;
 void reset_native_object_lifecycle_dependencies() noexcept;
 
-std::uint32_t native_window_tracker_map_4b68cc() noexcept;
-void set_native_window_tracker_map_4b68cc(std::uint32_t value) noexcept;
+std::uint32_t native_window_tracker_map() noexcept;
+void set_native_window_tracker_map(std::uint32_t value) noexcept;
 
 // Native function 0x0046254D. Insert one window/holder tracker after the last
 // node in the native linked list, or return zero when the window key already
 // exists. Allocation failure still reports success and stores a null node.
-std::uint32_t __fastcall register_window_tracker_46254d(
+std::uint32_t __fastcall register_window_tracker(
     void* map, void* unused_edx, std::uint32_t window,
     void* holder) noexcept;
 
@@ -70,42 +70,42 @@ void __fastcall destroy_owned_object_46250e(void* object) noexcept;
 // Native function 0x00462696. Remove the first linked-list node whose key at
 // offset four matches, clear the detached node's next pointer, destroy it and
 // return one; return zero when no node matches.
-std::uint32_t __fastcall unlink_window_tracker_462696(
+std::uint32_t __fastcall unlink_window_tracker(
     void* map, std::uint32_t key) noexcept;
 
 // Native function 0x004628BE. Unregister a window-procedure holder from the
 // global map, restore its previous WNDPROC through SetWindowLongA(-4), and
 // clear the old-procedure field.
-void __fastcall destroy_base_object_helper_4628be(void* object) noexcept;
+void __fastcall destroy_base_object_helper(void* object) noexcept;
 
 // Native function 0x0046279F. Install the base vtable, release the window-map
 // registration, decrement the native object count and destroy the global map
 // when the count reaches zero.
-void __fastcall destroy_base_object_46279f(void* object) noexcept;
+void __fastcall destroy_base_object(void* object) noexcept;
 
 // Native function 0x004727C0. Run the 0x004624CF member cleanup and optionally
 // free the object, returning the original pointer.
-void* __fastcall destroy_heap_object_4727c0(
+void* __fastcall destroy_heap_object(
     void* object, std::uint32_t flags) noexcept;
 
 // Native function 0x004727F0. Run the 0x0046250E member cleanup and optionally
 // free the object, returning the original pointer.
-void* __fastcall destroy_base_heap_object_4727f0(
+void* __fastcall destroy_base_heap_object(
     void* object, std::uint32_t flags) noexcept;
 
 // Native function 0x0040E1F0. Alias the base destructor for a 0x40-offset
 // composite subobject.
-void __fastcall destroy_subobject_40e1f0(void* object) noexcept;
+void __fastcall destroy_subobject(void* object) noexcept;
 
 // Native function 0x00463C83. Destroy the layout object's allocation at offset
 // 0x18, then its 0x40-offset subobject and finally its base object.
 void __fastcall destroy_layout_object_463c83(void* object) noexcept;
 
 // Native function 0x00475830. Forward the object to 0x00463C83.
-void __fastcall destroy_vtable_object_475830(void* object) noexcept;
+void __fastcall destroy_vtable_object(void* object) noexcept;
 
 // Native function 0x00475790. Forward the object through 0x00475830.
-void __fastcall destroy_windows_object_475790(void* object) noexcept;
+void __fastcall destroy_windows_object(void* object) noexcept;
 
 // Native function 0x00475730. Forward receiver +0x0C to 0x004757F0.
 void __fastcall destroy_layout_object_475730(void* object) noexcept;
@@ -116,11 +116,11 @@ void __fastcall destroy_layout_range_4757f0(void* object) noexcept;
 
 // Native function 0x0040E120. Destroy the text subobject at 0x6A8, then the
 // windows-object chain at 0x14.
-void __fastcall destroy_text_window_object_40e120(void* object) noexcept;
+void __fastcall destroy_text_window_object(void* object) noexcept;
 
 // Native function 0x004756A0. Destroy windows objects at 0x68 and 0x18, then
 // the 0xC-offset subobject.
-void __fastcall destroy_text_composite_object_4756a0(void* object) noexcept;
+void __fastcall destroy_text_composite_object(void* object) noexcept;
 
 // Native function 0x00462934. Resolve the tracked object for the supplied
 // window, invoke its first virtual handler with the complete message, and on

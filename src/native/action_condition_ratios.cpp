@@ -11,7 +11,7 @@ namespace {
 
 const void* __cdecl default_unit_record(
     std::uint32_t unit_index) noexcept {
-  return differential_unit_record_4b2c50(unit_index);
+  return differential_unit_record(unit_index);
 }
 
 const ActionConditionRatioDependencies kDefaultDependencies = {
@@ -74,13 +74,13 @@ void reset_action_condition_ratio_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_condition_ratio_405ce6(
+std::uint32_t __fastcall action_condition_ratio(
     const void* receiver, void* unused_edx) noexcept {
   return action_condition_ratio_405ce6_with_dependencies(
       receiver, unused_edx, dependencies);
 }
 
-std::uint32_t __fastcall action_condition_marker_ratio_405d69(
+std::uint32_t __fastcall action_condition_marker_ratio(
     const void* receiver, void* unused_edx) noexcept {
   return action_condition_marker_ratio_405d69_with_dependencies(
       receiver, unused_edx, dependencies);

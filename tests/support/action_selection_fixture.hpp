@@ -109,7 +109,7 @@ inline std::string run(const detail::Vector& vector) {
   state.vector = &vector;
   detail::active = &state;
   detail::install_dependencies();
-  const auto result = action_initial_branch_439522(
+  const auto result = action_initial_branch(
       static_cast<std::uint8_t>(vector.action));
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)

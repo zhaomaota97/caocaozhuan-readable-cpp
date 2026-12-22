@@ -48,36 +48,36 @@ void reset_window_control_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-bool __cdecl query_window_session_end_41b8af(void* window) noexcept {
+bool __cdecl query_window_session_end(void* window) noexcept {
   return get_send_message_entry()(window, 0x00f0U, 0U, 0) == 1;
 }
 
-void __cdecl set_window_session_end_41b8cf(
+void __cdecl set_window_session_end(
     void* window, std::int32_t ending) noexcept {
   send_control_message(window, 0x00f1U, ending != 0 ? 1U : 0U, 0);
 }
 
-void __fastcall destroy_window_control_subobject_41c290(
+void __fastcall destroy_window_control_subobject(
     void* object) noexcept {
-  native_object_lifecycle_dependencies().destroy_vtable_object_475830(
+  native_object_lifecycle_dependencies().destroy_vtable_object(
       static_cast<std::uint8_t*>(object) + 0x0cU);
 }
 
-std::intptr_t __fastcall notify_window_control_1004_41c3c0(
+std::intptr_t __fastcall notify_window_control_1004(
     void* object) noexcept {
   return send_control_message(
       reinterpret_cast<void*>(load_pointer(object, 0x10U)),
       0x1004U, 0U, 0);
 }
 
-void __fastcall notify_window_control_101d_41c430(
+void __fastcall notify_window_control_101d(
     void* object, void*, std::uintptr_t wparam) noexcept {
   send_control_message(
       reinterpret_cast<void*>(load_pointer(object, 0x10U)),
       0x101dU, wparam, 0);
 }
 
-void __fastcall close_window_control_dialog_41c4b0(void* object) noexcept {
+void __fastcall close_window_control_dialog(void* object) noexcept {
   (void)dependencies.end_dialog(
       reinterpret_cast<void*>(load_pointer(object, 0x04U)), -1);
 }

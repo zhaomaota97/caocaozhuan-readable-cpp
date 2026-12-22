@@ -332,7 +332,7 @@ inline std::string run(Vector vector) {
                                  static_cast<std::uintptr_t>(
                                      vector.image_holder))
                            : nullptr;
-  caocao::native::draw_window_button_4719b4(
+  caocao::native::draw_window_button(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.dc)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.primary_color, vector.secondary_color, vector.mode, holder, point);

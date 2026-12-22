@@ -16,21 +16,21 @@ constexpr std::uintptr_t kMapContainer = 0x004AF4A8U;
 
 void default_clear_marker_buffer() noexcept {
   auto* const buffer = reinterpret_cast<std::uint8_t*>(
-      static_cast<std::uintptr_t>(container_initial_probe_40e090(
+      static_cast<std::uintptr_t>(container_initial_probe(
           reinterpret_cast<void*>(kMapContainer))));
-  fill_u32_47fd13(buffer, 0x640U, 0U);
+  fill_u32(buffer, 0x640U, 0U);
 }
 
 constexpr MapMarkerEntryDependencies kDefaultMarkerEntryDependencies = {
     &default_clear_marker_buffer,
-    &mark_map_outline_452898,
+    &mark_map_outline,
 };
 
 MapMarkerEntryDependencies marker_entry_dependencies =
     kDefaultMarkerEntryDependencies;
 
 void mark(const MapOutlineState& state, int dx, int dy) noexcept {
-  mark_map_cell_453840(
+  mark_map_cell(
       static_cast<std::uint8_t>(static_cast<int>(state.x) + dx),
       static_cast<std::uint8_t>(static_cast<int>(state.y) + dy));
 }
@@ -96,7 +96,7 @@ void reset_map_marker_entry_dependencies() noexcept {
   marker_entry_dependencies = kDefaultMarkerEntryDependencies;
 }
 
-void __fastcall mark_map_outline_452898(
+void __fastcall mark_map_outline(
     const MapOutlineState* state, void* unused_edx,
     std::uint32_t include_center) noexcept {
   (void)unused_edx;
@@ -104,42 +104,42 @@ void __fastcall mark_map_outline_452898(
 
   switch (state->pattern) {
     case 0:
-      mark_adjacent_cells_45389f(
+      mark_adjacent_cells(
           static_cast<std::uint16_t>(state->x | (state->y << 8U)));
       break;
     case 1: {
       const auto position =
           static_cast<std::uint16_t>(state->x | (state->y << 8U));
-      mark_adjacent_cells_45389f(position);
-      mark_diagonal_cells_453913(position);
+      mark_adjacent_cells(position);
+      mark_diagonal_cells(position);
       break;
     }
     case 2:
-      mark_diagonal_cells_453913(
+      mark_diagonal_cells(
           static_cast<std::uint16_t>(state->x | (state->y << 8U)));
       mark_cardinal(2, *state);
       break;
     case 3:
-      mark_diagonal_cells_453913(
+      mark_diagonal_cells(
           static_cast<std::uint16_t>(state->x | (state->y << 8U)));
       mark_band_radius3(*state);
       mark_cardinal(3, *state);
       break;
     case 4:
-      mark_diagonal_cells_453913(
+      mark_diagonal_cells(
           static_cast<std::uint16_t>(state->x | (state->y << 8U)));
       mark_case_4(*state);
       break;
     case 5:
-      mark_adjacent_cells_45389f(
+      mark_adjacent_cells(
           static_cast<std::uint16_t>(state->x | (state->y << 8U)));
       mark_cardinal(2, *state);
       break;
     case 6: {
       const auto position =
           static_cast<std::uint16_t>(state->x | (state->y << 8U));
-      mark_adjacent_cells_45389f(position);
-      mark_diagonal_cells_453913(position);
+      mark_adjacent_cells(position);
+      mark_diagonal_cells(position);
       mark_cardinal(2, *state);
       break;
     }
@@ -154,13 +154,13 @@ void __fastcall mark_map_outline_452898(
       mark_cardinal(2, *state);
       break;
     case 10:
-      mark_entire_map_453978();
+      mark_entire_map();
       break;
     case 12: {
       const auto position =
           static_cast<std::uint16_t>(state->x | (state->y << 8U));
-      mark_adjacent_cells_45389f(position);
-      mark_diagonal_cells_453913(position);
+      mark_adjacent_cells(position);
+      mark_diagonal_cells(position);
       mark_band_radius3(*state);
       mark_cardinal(3, *state);
       break;
@@ -168,8 +168,8 @@ void __fastcall mark_map_outline_452898(
     case 13: {
       const auto position =
           static_cast<std::uint16_t>(state->x | (state->y << 8U));
-      mark_adjacent_cells_45389f(position);
-      mark_diagonal_cells_453913(position);
+      mark_adjacent_cells(position);
+      mark_diagonal_cells(position);
       mark_case_4(*state);
       break;
     }
@@ -194,7 +194,7 @@ void __fastcall mark_map_outline_452898(
   }
 }
 
-void __fastcall set_map_outline_4539dc(
+void __fastcall set_map_outline(
     MapOutlineState* state, void* unused_edx, std::uint32_t packed_position,
     std::uint32_t pattern, std::uint32_t include_center) noexcept {
   state->pattern = static_cast<std::uint8_t>(pattern);
@@ -207,7 +207,7 @@ void __fastcall set_map_outline_4539dc(
   }
 }
 
-void __fastcall mark_unit_outline_453a40(
+void __fastcall mark_unit_outline(
     MapOutlineState* state, void* unused_edx, std::uint32_t unit) noexcept {
   (void)unused_edx;
   auto& marker_hooks = map_marker_entry_dependencies();
@@ -223,7 +223,7 @@ void __fastcall mark_unit_outline_453a40(
   (void)copy_record_prefix(
       coordinates.data(),
       action_candidate_dependencies().unit_coordinates(unit_index));
-  mark_map_cell_453840(coordinates[0], coordinates[1]);
+  mark_map_cell(coordinates[0], coordinates[1]);
 }
 
 }  // namespace caocao::native

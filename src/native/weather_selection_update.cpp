@@ -24,8 +24,8 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kEffectScene_4917b0 = 0x004917B0U;
-constexpr std::uint32_t kEffectContainer_4ae4c8 = 0x004AE4C8U;
-constexpr std::uint32_t kEffectPath_48bbf8 = 0x0048BBF8U;
+constexpr std::uint32_t kEffectContainer = 0x004AE4C8U;
+constexpr std::uint32_t kEffectPath = 0x0048BBF8U;
 constexpr std::uint32_t kEffectOutputLimit = 0x44C00U;
 constexpr std::uint32_t kWeatherTimerId = 999U;
 
@@ -36,12 +36,12 @@ T* native_pointer(std::uint32_t address) noexcept {
 
 void __fastcall default_initialize(
     void* resource, void*) noexcept {
-  (void)clear_first_u32_and_return_4032b0(resource);
+  (void)clear_first_u32_and_return(resource);
 }
 
 void __fastcall default_destroy_temporary(
     void* resource, void*) noexcept {
-  (void)destroy_action_record_4032d0(
+  (void)destroy_action_record(
       static_cast<std::uint32_t*>(resource));
 }
 
@@ -54,16 +54,16 @@ std::uint32_t __cdecl default_height() noexcept {
 }
 
 std::uintptr_t __cdecl default_game_window() noexcept {
-  return game_window_handle_4b6a68();
+  return game_window_handle();
 }
 
 std::uint32_t __fastcall default_weather_index(
     const void* receiver, void*) noexcept {
-  return direction_table_entry_44a1d4(receiver);
+  return direction_table_entry(receiver);
 }
 
 void __fastcall default_load_weather(void* receiver, void*) noexcept {
-  load_weather_resource_449ef0(receiver);
+  load_weather_resource(receiver);
 }
 
 void __stdcall default_kill_timer(
@@ -84,36 +84,36 @@ void __fastcall default_destroy_scene(void* scene, void*) noexcept {
 
 void* __fastcall default_initialize_record(
     SceneResourceRecord* resource, void*) noexcept {
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 std::uint32_t __fastcall default_open_record(
     SceneResourceRecord* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path) ? 1U : 0U;
+  return read_lzss_resource(resource, path) ? 1U : 0U;
 }
 
 std::uint32_t __fastcall default_decode_record(
     SceneResourceRecord* resource, void*, std::uint32_t index,
     std::uint32_t output) noexcept {
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, static_cast<std::int32_t>(index),
       native_pointer<std::uint8_t>(output));
 }
 
 std::uint32_t __fastcall default_close_record(
     SceneResourceRecord* resource, void*) noexcept {
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       reinterpret_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_initialize_layout(
     void* scene, void*, const void* output) noexcept {
-  return initialize_allocation_layout_401000(scene, output);
+  return initialize_allocation_layout(scene, output);
 }
 
 void __fastcall default_destroy_record(
     SceneResourceRecord* resource, void*) noexcept {
-  (void)destroy_action_record_4032d0(
+  (void)destroy_action_record(
       reinterpret_cast<std::uint32_t*>(resource));
 }
 
@@ -130,14 +130,14 @@ constexpr SceneResourceLoadDependencies kSceneLoadDependencies = {
 void __fastcall default_load_scene(
     void* scene, void*, const char* path, std::uint32_t index,
     std::uint32_t output, std::uint32_t limit) noexcept {
-  (void)load_scene_resource_4014f8(
+  (void)load_scene_resource(
       scene, path, index, output, limit, kSceneLoadDependencies);
 }
 
 void __fastcall default_add_records(
     void* scene, void*, std::uint32_t requested,
     const std::int32_t* positions) noexcept {
-  (void)add_scene_records_4019a4(
+  (void)add_scene_records(
       scene, static_cast<std::uint8_t>(requested), positions);
 }
 
@@ -160,10 +160,10 @@ const WeatherSelectionUpdateDependencies kDefaultDependencies = {
     &default_game_window,
     &default_kill_timer,
     &default_set_timer,
-    &container_extent_pointer_47fa40,
+    &container_extent_pointer,
     &default_load_scene,
     &default_add_records,
-    &select_surface_draw_base_47cae3,
+    &select_surface_draw_base,
     &default_present_scene,
     &destroy_scene_members_4016ab,
     &default_load_weather,
@@ -187,7 +187,7 @@ void reset_weather_selection_update_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_weather_selection_449f91(
+void __fastcall update_weather_selection(
     void* receiver, void* unused_edx, std::uint32_t requested) noexcept {
   (void)unused_edx;
   auto& hooks = weather_selection_update_dependencies();
@@ -223,11 +223,11 @@ void __fastcall update_weather_selection_449f91(
     hooks.kill_timer(window, kWeatherTimerId);
 
     const auto palette = hooks.lookup_palette_47fa40(
-        native_pointer<void>(kEffectContainer_4ae4c8), 0U, 0U, 4U);
+        native_pointer<void>(kEffectContainer), 0U, 0U, 4U);
     const auto weather = hooks.weather_index_44a1d4(receiver, nullptr);
     hooks.load_scene_4014f8(
         native_pointer<void>(kEffectScene_4917b0), nullptr,
-        native_pointer<const char>(kEffectPath_48bbf8), weather + 0x34U,
+        native_pointer<const char>(kEffectPath), weather + 0x34U,
         palette, kEffectOutputLimit);
 
     std::array<std::int32_t, 2> center = {

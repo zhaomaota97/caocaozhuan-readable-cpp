@@ -51,25 +51,25 @@ void store_field(void* object, std::size_t offset, Value value) noexcept {
 }
 
 std::int32_t __cdecl default_triplets_differ(void* object) noexcept {
-  return surface_resource_triplets_differ_40a79d(object);
+  return surface_resource_triplets_differ(object);
 }
 
 std::uint32_t __cdecl default_lookup_resource(
     void* object, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 std::int32_t __cdecl default_initialize_surface(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept {
-  return initialize_raw_surface_40979d(surface, source, width, height);
+  return initialize_raw_surface(surface, source, width, height);
 }
 
 std::int32_t __cdecl default_shade_palette(
     void* surface, std::uint32_t color, std::int32_t mode) noexcept {
-  return shade_surface_palette_40aa39(surface, color, mode);
+  return shade_surface_palette(surface, color, mode);
 }
 
 void __cdecl default_destroy_surface(void* surface) noexcept {
@@ -79,7 +79,7 @@ void __cdecl default_destroy_surface(void* surface) noexcept {
 void __cdecl default_read_palette(
     std::int32_t first, std::int32_t count,
     std::uint8_t* output) noexcept {
-  read_palette_rgb_47e9f1(first, count, output);
+  read_palette_rgb(first, count, output);
 }
 
 void* __stdcall default_create_compatible_bitmap(
@@ -110,7 +110,7 @@ std::int32_t __stdcall default_fill_rect(
 std::int32_t __cdecl default_render_image_list(
     void* surface, void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
-  return render_surface_image_list_40a1c2(
+  return render_surface_image_list(
       surface, device_context, x, y, mask_flag, draw_flags);
 }
 
@@ -154,7 +154,7 @@ void reset_window_paint_tile_resource_state() noexcept {
   resource_lookup_storage.bytes.fill(0);
 }
 
-std::int32_t __cdecl prepare_tile_resource_40a83b(
+std::int32_t __cdecl prepare_tile_resource(
     void* resource, void* device_context, std::uint32_t color,
     std::int32_t mode) noexcept {
   const auto bitmap = load_field<std::uint32_t>(resource, kBitmap);

@@ -19,7 +19,7 @@ T read_field(const void* object, std::size_t offset) noexcept {
 
 std::uint32_t __fastcall default_global_mode(
     const void* object, void*) noexcept {
-  return first_u32_equals_one_40b0b8(object);
+  return first_u32_equals_one(object);
 }
 
 std::uint32_t __stdcall default_get_text_color(
@@ -60,7 +60,7 @@ void reset_action_text_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall draw_action_text_464d62(
+void __fastcall draw_action_text(
     void* owner, void*, void* action_row, char* text,
     NativeTextRectangle* rectangle, std::uint32_t flags) noexcept {
   auto& hooks = dependencies;

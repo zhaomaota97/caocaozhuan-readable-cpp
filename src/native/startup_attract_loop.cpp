@@ -144,26 +144,26 @@ std::uint32_t& attract_transition_state_4abf9c() noexcept {
   return attract_transition_state;
 }
 
-void __cdecl run_startup_attract_loop_42bf8a() noexcept {
+void __cdecl run_startup_attract_loop() noexcept {
   auto& access = attract_loop_dependencies();
   attract_transition_state = 0;
 
   for (;;) {
-    access.begin_loop_frame_417966(
+    access.begin_loop_frame(
         native_pointer(0x00492F90U), nullptr);
-    access.commit_loop_frame_417980(
+    access.commit_loop_frame(
         native_pointer(0x00492F90U), nullptr);
-    access.render_loop_background_4607ff();
-    access.layout_loop_overlay_41023c(
+    access.render_loop_background();
+    access.layout_loop_overlay(
         native_pointer(0x00492F90U), nullptr);
 
-    const auto dialog_result = access.run_dialog_flow_41bf67();
+    const auto dialog_result = access.run_dialog_flow();
     attract_transition_state = 0;
     if (dialog_result == 0xFFFFU) return;
 
-    access.prepare_scene_41e5c2();
-    access.finish_scene_41e68f();
-    if (access.query_loop_active_417ed2(
+    access.prepare_scene();
+    access.finish_scene();
+    if (access.query_loop_active(
             native_pointer(0x00492F90U), nullptr) == 0U) {
       return;
     }
@@ -171,81 +171,81 @@ void __cdecl run_startup_attract_loop_42bf8a() noexcept {
     (void)get_set_active_window_entry()(
         native_pointer(access.game_window));
     if (dialog_result == 0U) {
-      access.close_fixed_menu_474619(
+      access.close_fixed_menu(
           native_pointer(0x004B69B8U), nullptr);
-      access.layout_loop_overlay_41023c(
+      access.layout_loop_overlay(
           native_pointer(0x00492F90U), nullptr);
-      access.initialize_start_menu_40bba8();
+      access.initialize_start_menu();
     }
 
     std::uint32_t flags = 0;
     for (;;) {
-      flags = access.poll_loop_input_42c223();
+      flags = access.poll_loop_input();
       if ((flags & 0x44U) != 0U || (flags & 0x20U) != 0U) break;
       if ((flags & 0x08U) == 0U) continue;
-      if (access.query_loop_active_417ed2(
+      if (access.query_loop_active(
               native_pointer(0x00492F90U), nullptr) == 0U) {
         break;
       }
-      access.clear_input_473179(
+      access.clear_input(
           native_pointer(0x004B6930U), nullptr);
     }
 
     if ((flags & 0x60U) == 0U) return;
-    if (access.prepare_title_42c0a2() == 0U) return;
-    access.set_scene_mode_42c858(1U);
-    access.reset_audio_4759bc(0U);
-    access.present_title_42bd60();
+    if (access.prepare_title() == 0U) return;
+    access.set_scene_mode(1U);
+    access.reset_audio(0U);
+    access.present_title();
   }
 }
 
-std::uint32_t __cdecl prepare_startup_title_42c0a2() noexcept {
+std::uint32_t __cdecl prepare_startup_title() noexcept {
   auto& access = title_prepare_dependencies();
   SceneContext context{};
 
-  access.construct_context_4032b0(&context, nullptr);
-  access.set_configuration_byte_418d60(
+  access.construct_context(&context, nullptr);
+  access.set_configuration_byte(
       native_pointer(0x004B0770U), nullptr, 0U);
   access.set_status_byte_42c410(
       native_pointer(0x004B0770U), nullptr, 0U);
-  access.close_fixed_menu_474619(
+  access.close_fixed_menu(
       native_pointer(0x004B69B8U), nullptr);
   access.stop_sound_474652(
       native_pointer(0x004B69B0U), nullptr);
-  access.configure_sound_47467a(
+  access.configure_sound(
       native_pointer(0x004B69B0U), nullptr, 0x28U, 1U);
-  access.prepare_scene_41e5c2();
-  access.finish_scene_41e68f();
-  access.renderer_reset_47b4f7();
-  access.resume_audio_4764b8();
+  access.prepare_scene();
+  access.finish_scene();
+  access.renderer_reset();
+  access.resume_audio();
   access.pump_mouse_42c600();
-  access.configure_sequence_41e050(2U, 2U);
-  access.load_logo_41fb35(
+  access.configure_sequence(2U, 2U);
+  access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
   auto holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.bind_context_41fc89(&context, nullptr, 7U, holder);
-  access.finalize_context_4192c5(&context, nullptr);
+  access.bind_context(&context, nullptr, 7U, holder);
+  access.finalize_context(&context, nullptr);
   access.select_surface_47cae3(0U);
-  access.present_frame_41e5db();
+  access.present_frame();
 
   holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
-  while (access.read_logo_loop_497a70() > 0U) {
+  while (access.read_logo_loop() > 0U) {
     access.wait_tick_41e5f6();
   }
 
-  access.flush_input_41e405();
+  access.flush_input();
   access.set_deadline_403340(
       native_pointer(0x004B1B18U), nullptr, 0x32U);
   access.wait_for_deadline_42c4e0();
-  const auto result = access.run_title_scene_42f699(
+  const auto result = access.run_title_scene(
       1U, 0x0048C808U);
-  access.prepare_scene_41e5c2();
-  access.finish_scene_41e68f();
-  access.destruct_context_4032d0(&context, nullptr);
+  access.prepare_scene();
+  access.finish_scene();
+  access.destruct_context(&context, nullptr);
   return result;
 }
 

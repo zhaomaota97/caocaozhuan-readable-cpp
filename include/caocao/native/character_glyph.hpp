@@ -59,11 +59,11 @@ void draw_native_text_47130c(
     std::uint32_t text_color, std::uint32_t shadow_color,
     void* parameters) noexcept;
 
-void dispatch_double_byte_glyph_47e698(
+void dispatch_double_byte_glyph(
     std::uint32_t character, void* output) noexcept;
-void build_double_byte_glyph_47e6b9(
+void build_double_byte_glyph(
     std::uint32_t character, void* output) noexcept;
-void build_single_byte_glyph_47e79b(
+void build_single_byte_glyph(
     std::uint32_t character, void* output) noexcept;
 
 }  // namespace caocao::native

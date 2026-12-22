@@ -60,15 +60,15 @@ std::uintptr_t load_pointer(const void* address) noexcept {
 
 }  // namespace
 
-std::uint32_t global_object_count_4b68c8() noexcept {
+std::uint32_t global_object_count() noexcept {
   return object_count_4b68c8;
 }
 
-void set_native_object_count_4b68c8(std::uint32_t value) noexcept {
+void set_native_object_count(std::uint32_t value) noexcept {
   object_count_4b68c8 = value;
 }
 
-void decrement_native_object_count_4b68c8() noexcept {
+void decrement_native_object_count() noexcept {
   --object_count_4b68c8;
 }
 
@@ -80,7 +80,7 @@ void* initialize_native_object_462765(void* object) noexcept {
   return object;
 }
 
-std::uint32_t lookup_linked_list_value_462650(
+std::uint32_t lookup_linked_list_value(
     const void* head, std::uint32_t key, std::uint32_t* output) noexcept {
   auto node = reinterpret_cast<const std::uint8_t*>(head);
   while (node != nullptr) {
@@ -102,16 +102,16 @@ void* initialize_text_object_40e290(void* object) noexcept {
   return object;
 }
 
-void* initialize_native_subobject_472820(void* object) noexcept {
+void* initialize_native_subobject(void* object) noexcept {
   initialize_native_object_462765(object);
   store_u32(object, 0, kSubobjectVtable);
   return object;
 }
 
-void* initialize_native_layout_object_463bad(void* object) noexcept {
+void* initialize_native_layout_object(void* object) noexcept {
   initialize_native_object_462765(object);
   auto* subobject = static_cast<std::uint8_t*>(object) + 0x40;
-  initialize_native_subobject_472820(subobject);
+  initialize_native_subobject(subobject);
   store_u32(object, 0x00, kLayoutVtable);
   store_u32(object, 0x0c, 0);
   store_u32(object, 0x10, 0);
@@ -129,7 +129,7 @@ void* initialize_native_layout_object_463bad(void* object) noexcept {
   return object;
 }
 
-void* initialize_window_image_object_463322(void* object) noexcept {
+void* initialize_window_image_object(void* object) noexcept {
   initialize_native_object_462765(object);
   initialize_u32_pair_40b73e(
       static_cast<std::uint8_t*>(object) + 0x0c, 0, 0);
@@ -138,20 +138,20 @@ void* initialize_window_image_object_463322(void* object) noexcept {
 }
 
 void* initialize_text_layout_object_40e250(void* object) noexcept {
-  initialize_native_layout_object_463bad(object);
+  initialize_native_layout_object(object);
   store_u32(object, 0x00, kTextLayoutVtable);
   store_u32(object, 0x2c, load_u32(object, 0x28));
   store_u32(object, 0x34, load_u32(object, 0x30));
   return object;
 }
 
-void* initialize_text_base_object_40e210(void* object) noexcept {
+void* initialize_text_base_object(void* object) noexcept {
   initialize_text_layout_object_40e250(object);
   store_u32(object, 0x00, kTextBaseVtable);
   return object;
 }
 
-void* initialize_text_subobject_40e410(void* object) noexcept {
+void* initialize_text_subobject(void* object) noexcept {
   initialize_native_object_462765(object);
   store_u32(object, 0x00, kTextSubobjectVtable);
   store_u32(object, 0x0c, 0);
@@ -162,12 +162,12 @@ void* initialize_text_subobject_40e410(void* object) noexcept {
 
 void* initialize_text_composite_40e3e0(void* object) noexcept {
   initialize_vtable_40e3a0(object);
-  initialize_text_subobject_40e410(static_cast<std::uint8_t*>(object) + 0x0c);
+  initialize_text_subobject(static_cast<std::uint8_t*>(object) + 0x0c);
   store_u32(object, 0x00, kTextCompositeVtable);
   return object;
 }
 
-void* initialize_control_window_418ae0(void* object) noexcept {
+void* initialize_control_window(void* object) noexcept {
   (void)initialize_fields_410910(
       static_cast<std::uint8_t*>(object) + 0x04U);
   for (std::size_t offset = 0x18U; offset <= 0x2cU; offset += 4U) {
@@ -177,15 +177,15 @@ void* initialize_control_window_418ae0(void* object) noexcept {
   return object;
 }
 
-void* initialize_text_window_base_40df70(void* object) noexcept {
+void* initialize_text_window_base(void* object) noexcept {
   initialize_text_composite_40e3e0(object);
   store_u32(object, 0x00, kTextWindowBaseVtable);
   return object;
 }
 
-void* initialize_text_window_object_40e0b0(void* object) noexcept {
+void* initialize_text_window_object(void* object) noexcept {
   initialize_vtable_40e3a0(object);
-  initialize_text_base_object_40e210(static_cast<std::uint8_t*>(object) + 0x14);
+  initialize_text_base_object(static_cast<std::uint8_t*>(object) + 0x14);
   initialize_text_object_40e290(static_cast<std::uint8_t*>(object) + 0x6a8);
   store_u32(object, 0x00, kTextWindowVtable);
   return object;
@@ -198,7 +198,7 @@ void* initialize_text_layout_object_472940(void* object) noexcept {
 }
 
 void* initialize_layout_object_472b40(void* object) noexcept {
-  initialize_native_layout_object_463bad(object);
+  initialize_native_layout_object(object);
   store_u32(object, 0x00, kLayout472b40Vtable);
   return object;
 }
@@ -215,7 +215,7 @@ void* initialize_text_layout_object_473060(void* object) noexcept {
   return object;
 }
 
-void* initialize_vtable_object_475600(void* object) noexcept {
+void* initialize_vtable_object(void* object) noexcept {
   initialize_vtable_40e3a0(object);
   store_u32(object, 0x00, kVtable475600);
   return object;
@@ -234,7 +234,7 @@ void* initialize_layout_object_475770(void* object) noexcept {
 }
 
 void* initialize_layout_object_475810(void* object) noexcept {
-  initialize_native_layout_object_463bad(object);
+  initialize_native_layout_object(object);
   store_u32(object, 0x00, kLayout475810Vtable);
   return object;
 }
@@ -261,9 +261,9 @@ void* initialize_text_composite_5f6b0(void* object) noexcept {
   return object;
 }
 
-void __fastcall destroy_text_composite_5f720(void* object) noexcept {
+void __fastcall destroy_text_composite(void* object) noexcept {
   store_u32(object, 0x00, kTextComposite5f6b0Vtable);
-  (void)cleanup_subobject_40e460(object, nullptr);
+  (void)cleanup_subobject(object, nullptr);
   empty_thiscall_42b510(object);
 }
 

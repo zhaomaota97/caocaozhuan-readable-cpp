@@ -227,7 +227,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
 }
 
 inline void seed_unit_records() noexcept {
-  auto* const records = caocao::native::differential_unit_record_4b2c50(0U);
+  auto* const records = caocao::native::differential_unit_record(0U);
   constexpr std::size_t size = 0x73U * 0x24U;
   for (std::size_t index = 0; index < size; ++index) {
     records[index] = static_cast<std::uint8_t>(index * 37U + index / 0x24U);
@@ -246,7 +246,7 @@ inline std::string run(const Vector& vector) {
   std::memcpy(layout.rectangle_4b4250.data() + 0x18, &vector.camera_y,
               sizeof(vector.camera_y));
   caocao::native::set_window_layout_state(layout);
-  caocao::native::set_game_window_handle_4b6a68(0x60000000U);
+  caocao::native::set_game_window_handle(0x60000000U);
   seed_unit_records();
 
   std::array<std::uint8_t, 0x520> state;
@@ -258,17 +258,17 @@ inline std::string run(const Vector& vector) {
       &get_client_rectangle, &retain_frame, &offset_text, &configure_surface,
       &draw_text, &release_frame, &set_deadline, &wait_for_deadline,
       &clear_unit_action, &render_map, &restore_camera, &format_stage_title};
-  caocao::native::render_map_phase_transition_44ac28(
+  caocao::native::render_map_phase_transition(
       state.data(), nullptr, vector.stage, vector.enemy_phase,
       vector.preserve_units);
   caocao::native::reset_map_phase_transition_dependencies();
 
   const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
   const auto* const camera_object = static_cast<const std::uint8_t*>(
-      caocao::native::window_layout_object_4b4250());
+      caocao::native::window_layout_object());
   std::size_t unit_count = 0U;
   const auto* const units =
-      caocao::native::differential_unit_records_4b2c50(unit_count);
+      caocao::native::differential_unit_records(unit_count);
   return "name=" + vector.name + " trace=" + current.trace +
       " state=" + hex32(hash_bytes(state.data(), state.size())) +
       " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +

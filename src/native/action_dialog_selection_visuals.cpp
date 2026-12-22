@@ -35,9 +35,9 @@ std::int32_t __stdcall system_redraw_window(
                         static_cast<HRGN>(region), flags);
 }
 
-void __fastcall draw_selection_detail_46a6ae(
+void __fastcall draw_selection_detail(
     void* receiver, void*, void* device_context, void* window) noexcept {
-  draw_action_dialog_detail_46a6ae(
+  draw_action_dialog_detail(
       receiver, nullptr, device_context, window);
 }
 
@@ -53,11 +53,11 @@ std::int32_t __stdcall system_get_control_id(void* window) noexcept {
 constexpr ActionDialogSelectionVisualDependencies kDefaultDependencies = {
     &system_get_dialog_item,
     &system_redraw_window,
-    &display_action_record_delta_468ebe,
+    &display_action_record_delta,
     &system_get_system_color,
     &system_get_control_id,
-    &draw_window_styled_control_4715ba,
-    &draw_selection_detail_46a6ae,
+    &draw_window_styled_control,
+    &draw_selection_detail,
 };
 
 ActionDialogSelectionVisualDependencies dependencies = kDefaultDependencies;
@@ -82,7 +82,7 @@ void reset_action_dialog_selection_visual_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_action_dialog_selection_46be3b(
+void __fastcall update_action_dialog_selection(
     void* receiver, void* unused_edx, std::uint32_t state) noexcept {
   const auto next = static_cast<std::uint8_t>(state);
   auto& current = state_byte(receiver);
@@ -105,7 +105,7 @@ void __fastcall update_action_dialog_selection_46be3b(
   (void)hooks.apply_delta_468ebe(receiver, unused_edx, record.data());
 }
 
-void __fastcall draw_action_dialog_selection_46bdac(
+void __fastcall draw_action_dialog_selection(
     void* receiver, void* unused_edx, void* device_context,
     void* window) noexcept {
   auto& hooks = dependencies;
@@ -119,7 +119,7 @@ void __fastcall draw_action_dialog_selection_46bdac(
   }
   hooks.draw_styled_control_4715ba(device_context, window, primary,
                                     secondary, 1, nullptr);
-  hooks.draw_selection_detail_46a6ae(
+  hooks.draw_selection_detail(
       receiver, unused_edx, device_context, window);
 }
 

@@ -36,19 +36,19 @@ void __fastcall submit_463d83(
 
 std::uint8_t __fastcall default_count_entries(
     const void* table, void*) noexcept {
-  return count_non_ff_entries_40d6e0(table);
+  return count_non_ff_entries(table);
 }
 
 std::uint8_t __fastcall default_insert_request(
     void* table, void*, std::uint8_t class_index, std::uint8_t selection_x,
     std::uint8_t selection_y) noexcept {
-  return insert_campaign_transition_request_40d79c(
+  return insert_campaign_transition_request(
       table, nullptr, class_index, selection_x, selection_y);
 }
 
 std::uint32_t __fastcall default_state_half(
     const void* table, void*) noexcept {
-  return unsigned_byte_half_40d28f(table);
+  return unsigned_byte_half(table);
 }
 
 std::uint32_t __fastcall default_record_identity(
@@ -59,7 +59,7 @@ std::uint32_t __fastcall default_record_identity(
 std::uint32_t __cdecl default_dispatch_dialog(
     void* window, std::uint32_t identity, const std::uint16_t* text,
     std::int32_t mode) noexcept {
-  return dispatch_text_dialog_46d9a4(window, identity, text, mode);
+  return dispatch_text_dialog(window, identity, text, mode);
 }
 
 constexpr ActionDialogRecordInsertDependencies kDefaultDependencies = {
@@ -139,7 +139,7 @@ std::uint8_t __fastcall locate_action_record_slot(
   return static_cast<std::uint8_t>(kRecordCount);
 }
 
-std::uint8_t __fastcall insert_action_dialog_record_46ba91(
+std::uint8_t __fastcall insert_action_dialog_record(
     void* receiver, void*, const std::uint8_t* source) noexcept {
   auto& hooks = dependencies;
   const auto index = static_cast<std::uint8_t>(

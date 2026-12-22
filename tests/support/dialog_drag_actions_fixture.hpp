@@ -166,7 +166,7 @@ inline std::string run(const Vector& vector) {
   std::memcpy(receiver_object.data() + 0x04U, &window, sizeof(window));
   current.receiver = receiver_object.data();
 
-  const auto result = handle_dialog_drag_message_46e81f(
+  const auto result = handle_dialog_drag_message(
       receiver_object.data(), nullptr, vector.message, vector.wparam,
       vector.lparam);
   const auto state = dialog_drag_state();

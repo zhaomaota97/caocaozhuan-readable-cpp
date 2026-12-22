@@ -114,7 +114,7 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0040316AU:
-      result = initialize_startup_scene_and_register_exit_40316a();
+      result = initialize_startup_scene_and_register_exit();
       break;
     case 0x00403179U:
       result = initialize_startup_scene_403179();
@@ -123,10 +123,10 @@ inline std::string run(const Vector& vector) {
       result = destroy_startup_scene_40319a();
       break;
     case 0x004031A9U:
-      result = initialize_startup_registry_and_register_exit_4031a9();
+      result = initialize_startup_registry_and_register_exit();
       break;
     case 0x004031B8U:
-      result = initialize_startup_registry_4031b8();
+      result = initialize_startup_registry();
       break;
     case 0x004031D9U:
       result = destroy_startup_registry_4031d9();

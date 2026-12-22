@@ -98,7 +98,7 @@ constexpr MenuStateDependencies kDefaultDependencies{
 MenuStateDependencies dependencies = kDefaultDependencies;
 
 void* game_window() noexcept {
-  return reinterpret_cast<void*>(game_window_handle_4b6a68());
+  return reinterpret_cast<void*>(game_window_handle());
 }
 
 void* size_window() noexcept {
@@ -113,15 +113,15 @@ void send_command(std::uint32_t command, std::uint32_t parameter) noexcept {
       static_cast<std::intptr_t>(parameter & 0xffffU));
 }
 
-void set_first_four_menu_bits_41a0c0(void* state) noexcept {
+void set_first_four_menu_bits(void* state) noexcept {
   for (std::uint32_t bit = 0U; bit < 4U; ++bit) {
-    set_object_bit_41a07f(state, bit);
+    set_object_bit(state, bit);
   }
 }
 
-void clear_first_four_menu_bits_41a0f3(void* state) noexcept {
+void clear_first_four_menu_bits(void* state) noexcept {
   for (std::uint32_t bit = 0U; bit < 4U; ++bit) {
-    clear_object_bit_41a058(state, bit);
+    clear_object_bit(state, bit);
   }
 }
 
@@ -140,7 +140,7 @@ const MenuStateDependencies& menu_state_dependencies() noexcept {
   return dependencies;
 }
 
-void send_game_window_commands_475b17(std::uint32_t parameter) noexcept {
+void send_game_window_commands(std::uint32_t parameter) noexcept {
   constexpr std::array<std::uint32_t, 12> commands{
       0x65U, 0x66U, 0x6bU, 0x69U, 0x9cd3U, 0x9cd6U,
       0x9cd7U, 0x6aU, 0x6cU, 0x6dU, 0x6eU, 0x6fU};
@@ -148,7 +148,7 @@ void send_game_window_commands_475b17(std::uint32_t parameter) noexcept {
     send_command(command, parameter);
   }
 
-  if (parameter != 0U && !global_byte_4ac63c_equals_3_40b922()) {
+  if (parameter != 0U && !global_byte_4ac63c_equals_3()) {
     send_command(0x6cU, 0U);
     send_command(0x6dU, 0U);
     send_command(0x6eU, 0U);
@@ -159,7 +159,7 @@ void send_game_window_commands_475b17(std::uint32_t parameter) noexcept {
 void enable_game_menu_4759bc(std::uint32_t parameter) noexcept {
   auto* menu = dependencies.get_menu(game_window());
   (void)dependencies.get_menu_item_count(menu);
-  send_game_window_commands_475b17(parameter);
+  send_game_window_commands(parameter);
 
   const std::uint32_t enable = parameter == 0U ? 1U : 0U;
   for (std::uint32_t index = 0U; index < 3U; ++index) {
@@ -169,7 +169,7 @@ void enable_game_menu_4759bc(std::uint32_t parameter) noexcept {
   auto* sub_menu = dependencies.get_sub_menu(menu, 1);
   dependencies.enable_menu_item(sub_menu, 0x6bU, enable);
   if (parameter != 0U &&
-      !global_byte_4ac63c_equals_3_40b922()) {
+      !global_byte_4ac63c_equals_3()) {
     dependencies.enable_menu_item(sub_menu, 0x6eU, 1U);
     dependencies.enable_menu_item(sub_menu, 0x6dU, 1U);
   } else {
@@ -181,7 +181,7 @@ void enable_game_menu_4759bc(std::uint32_t parameter) noexcept {
   for (std::uint32_t index = 0U; index < 6U; ++index) {
     dependencies.enable_menu_item(sub_menu, index, enable | 0x400U);
   }
-  if (!global_byte_4ac63c_equals_3_40b922() && parameter != 0U) {
+  if (!global_byte_4ac63c_equals_3() && parameter != 0U) {
     dependencies.enable_menu_item(sub_menu, 0x6aU, 1U);
     dependencies.enable_menu_item(sub_menu, 0x6cU, 1U);
   }
@@ -190,10 +190,10 @@ void enable_game_menu_4759bc(std::uint32_t parameter) noexcept {
   dependencies.update_window(game_window());
 }
 
-void rebuild_game_menu_475967() noexcept {
+void rebuild_game_menu() noexcept {
   auto* const old_menu = dependencies.get_menu(game_window());
   auto* const new_menu = dependencies.load_menu(
-      reinterpret_cast<void*>(program_instance_handle_4b6a60()),
+      reinterpret_cast<void*>(program_instance_handle()),
       reinterpret_cast<const char*>(
           static_cast<std::uintptr_t>(0x0048EBA8U)));
   (void)dependencies.set_menu(game_window(), new_menu);
@@ -201,14 +201,14 @@ void rebuild_game_menu_475967() noexcept {
   (void)dependencies.destroy_menu(old_menu);
 }
 
-void clear_menu_check_marks_475cea(
+void clear_menu_check_marks(
     MenuHandleEntry menu, std::uint32_t count) noexcept {
   for (std::uint32_t item = 0U; item < count; ++item) {
     (void)dependencies.check_menu_item(menu, item, 0x400U);
   }
 }
 
-void update_checked_game_menu_state_426b35(
+void update_checked_game_menu_state(
     std::uint32_t parameter) noexcept {
   auto* menu = dependencies.get_menu(game_window());
   const auto state = static_cast<std::uint8_t>(
@@ -220,18 +220,18 @@ void update_checked_game_menu_state_426b35(
 
   enable_game_menu_4759bc(parameter);
 
-  auto& menu_flags = fixed_zero_state_496f38();
-  if (first_u32_is_zero_41a0a4(menu_flags.data()) == 0U) {
+  auto& menu_flags = fixed_zero_state();
+  if (first_u32_is_zero(menu_flags.data()) == 0U) {
     if (parameter == 0U) {
-      set_first_four_menu_bits_41a0c0(menu_flags.data());
+      set_first_four_menu_bits(menu_flags.data());
     } else {
-      clear_first_four_menu_bits_41a0f3(menu_flags.data());
+      clear_first_four_menu_bits(menu_flags.data());
     }
   }
 }
 
 void update_selected_game_menu_state_426ba3() noexcept {
-  update_checked_game_menu_state_426b35(
+  update_checked_game_menu_state(
       discard_word_4b0772_42c88d());
 }
 

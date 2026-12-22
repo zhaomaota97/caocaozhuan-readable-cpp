@@ -55,7 +55,7 @@ std::uint32_t __fastcall destroy_table_entry(void* object) noexcept {
   } else {
     active->events << "table:foreign:";
   }
-  return destroy_cursor_array_425fa8(object);
+  return destroy_cursor_array(object);
 }
 
 std::string execute(const Vector& vector) {
@@ -72,7 +72,7 @@ std::string execute(const Vector& vector) {
   switch (vector.operation) {
     case Operation::array:
       state.events << "table:self:";
-      result = destroy_cursor_array_425fa8(state.object);
+      result = destroy_cursor_array(state.object);
       break;
     case Operation::table:
       result = destroy_cursor_table_425baf(state.object);

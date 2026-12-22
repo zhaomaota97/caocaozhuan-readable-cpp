@@ -29,7 +29,7 @@ std::uint8_t __cdecl default_action_code(
 
 std::uint8_t* __cdecl default_block_buffer() noexcept {
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
-      container_extent_pointer_47fa40(
+      container_extent_pointer(
           reinterpret_cast<void*>(kBlockContainer),
           kBlockHeaderOffset, 0, 4)));
 }
@@ -40,12 +40,12 @@ std::uint8_t __cdecl default_map_width() noexcept {
 
 std::uint32_t __fastcall default_unit_stat(
     const void* record, void*) noexcept {
-  return unit_chance_stat_43f84d(record, nullptr);
+  return unit_chance_stat(record, nullptr);
 }
 
 std::uint8_t __cdecl default_tile_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 std::uintptr_t __fastcall default_unit_coordinates(
@@ -55,7 +55,7 @@ std::uintptr_t __fastcall default_unit_coordinates(
 
 std::uint32_t __cdecl default_coordinates_equal(
     const std::uint8_t* left, const std::uint8_t* right) noexcept {
-  return equal_first_two_bytes_43b420(left, right);
+  return equal_first_two_bytes(left, right);
 }
 
 std::uint8_t __fastcall default_action_class(
@@ -65,13 +65,13 @@ std::uint8_t __fastcall default_action_class(
 
 const std::uint8_t* __cdecl default_neighbor_coordinates(
     const std::uint8_t* coordinates, std::uint32_t direction) noexcept {
-  return action_neighbor_coordinates_4359f5(coordinates, direction);
+  return action_neighbor_coordinates(coordinates, direction);
 }
 
 void __cdecl default_recurse(
     const std::uint8_t* coordinates, std::int32_t amount,
     std::uint8_t unit) noexcept {
-  action_fill_block_area_438178(coordinates, amount, unit);
+  action_fill_block_area(coordinates, amount, unit);
 }
 
 constexpr ActionAreaFillDependencies kDefaultDependencies = {
@@ -100,7 +100,7 @@ void reset_action_area_fill_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl action_fill_block_area_438178(
+void __cdecl action_fill_block_area(
     const std::uint8_t* coordinates, std::int32_t amount,
     std::uint8_t unit) noexcept {
   if (amount < 9) return;

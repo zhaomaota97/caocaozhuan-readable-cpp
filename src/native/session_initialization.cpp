@@ -46,28 +46,28 @@ const SessionInitializationDependencies kDefaultDependencies = {
     &default_close_handle,
     reinterpret_cast<const std::uint8_t*>(kColorPaletteBase),
     reinterpret_cast<const std::uint8_t*>(kColorMappingBase),
-    &byte_saturating_subtract_47fad0,
+    &byte_saturating_subtract,
 };
 
 void* __fastcall default_reset_resource(void* resource) noexcept {
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index, void* output) noexcept {
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       resource, index, static_cast<std::uint8_t*>(output));
 }
 
 std::uint32_t __fastcall default_container_extent(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
@@ -82,20 +82,20 @@ void __cdecl default_pump_messages() noexcept {
 
 std::uint32_t __fastcall default_close_resource(
     std::uint32_t* resource) noexcept {
-  return close_owned_handle_4192c5(resource);
+  return close_owned_handle(resource);
 }
 
 void __fastcall default_clear_unit_list(void* object) noexcept {
-  clear_list_state_45d7f4(object);
+  clear_list_state(object);
 }
 
 void __fastcall default_order_units(
     void* object, void*, std::uint32_t mode) noexcept {
-  order_session_45de9c(object, nullptr, mode);
+  order_session(object, nullptr, mode);
 }
 
 void __fastcall default_refresh_unit_order(void* object) noexcept {
-  refresh_session_order_45f7d0(object);
+  refresh_session_order(object);
 }
 
 std::uint16_t __fastcall default_unit_word(
@@ -111,7 +111,7 @@ std::uint8_t __fastcall default_unit_icon(
 void __cdecl default_fill_image(
     std::uint8_t* pixels, int width, int height,
     std::uint8_t shade) noexcept {
-  tint_session_image_430480(pixels, width, height, shade);
+  tint_session_image(pixels, width, height, shade);
 }
 
 SessionImageInitializationDependencies current_image_dependencies = {
@@ -177,7 +177,7 @@ void reset_session_image_initialization_dependencies() noexcept {
   };
 }
 
-std::int8_t __cdecl action_icon_code_406a75(
+std::int8_t __cdecl action_icon_code(
     std::uint32_t action_index) noexcept {
   if (action_index >= 0x200U) return static_cast<std::int8_t>(-1);
 
@@ -246,14 +246,14 @@ std::uint8_t __fastcall unit_action_icon_406947(
   };
 
   const auto* const bytes = static_cast<const std::uint8_t*>(unit);
-  const auto icon = static_cast<std::uint8_t>(action_icon_code_406a75(
+  const auto icon = static_cast<std::uint8_t>(action_icon_code(
       record_word_mask_0fff(bytes)));
   if (icon != 0xffU) return icon;
   const auto type = record_byte_2b(bytes);
   return type < fallback_icons.size() ? fallback_icons[type] : 0x45U;
 }
 
-std::uint8_t __fastcall record_action_icon_43fc48(
+std::uint8_t __fastcall record_action_icon(
     const std::uint32_t* record, void*, std::uint32_t) noexcept {
   const auto selected = static_cast<const std::uint8_t*>(
       current_dependencies.select_action_record(record[0]));
@@ -267,7 +267,7 @@ std::uint8_t __fastcall record_action_icon_43fc48(
   return static_cast<std::uint8_t>(icon * 3U + bounded_adjustment);
 }
 
-void __cdecl tint_session_image_430480(
+void __cdecl tint_session_image(
     std::uint8_t* pixels, int width, int height,
     std::uint8_t shade) noexcept {
   auto& dependencies = current_dependencies;
@@ -288,7 +288,7 @@ void __cdecl tint_session_image_430480(
   }
 }
 
-void __fastcall initialize_session_images_45c119(
+void __fastcall initialize_session_images(
     void* object, void*, const void* const* units,
     std::uint32_t drawable_count, std::int32_t unit_limit) noexcept {
   auto& dependencies = current_image_dependencies;
@@ -384,17 +384,17 @@ void __fastcall initialize_session_images_45c119(
   (void)dependencies.close_resource(resource.data());
 }
 
-std::uint32_t __fastcall destroy_action_record_4032d0(
+std::uint32_t __fastcall destroy_action_record(
     std::uint32_t* handle) noexcept {
-  return release_owned_handle_418f49(handle);
+  return release_owned_handle(handle);
 }
 
-std::uint32_t __fastcall release_owned_handle_418f49(
+std::uint32_t __fastcall release_owned_handle(
     std::uint32_t* handle) noexcept {
-  return close_owned_handle_4192c5(handle);
+  return close_owned_handle(handle);
 }
 
-std::uint32_t __fastcall close_owned_handle_4192c5(
+std::uint32_t __fastcall close_owned_handle(
     std::uint32_t* handle) noexcept {
   if (*handle == 0U) return 1U;
   const auto result = current_dependencies.close_handle(

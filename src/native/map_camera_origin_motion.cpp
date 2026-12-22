@@ -32,19 +32,19 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
 }
 
 void __fastcall default_prepare(void* object, void* unused_edx) noexcept {
-  prepare_map_origin_motion_45461c(object, unused_edx);
+  prepare_map_origin_motion(object, unused_edx);
 }
 
 void __fastcall default_move(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept {
-  move_map_camera_454b7e(object, unused_edx, x, y, mode);
+  move_map_camera(object, unused_edx, x, y, mode);
 }
 
 void __fastcall default_refresh(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept {
-  refresh_map_subregion_453b48(
+  refresh_map_subregion(
       object, unused_edx, x, y, width, height);
 }
 
@@ -55,7 +55,7 @@ std::uint32_t __cdecl default_wait() noexcept {
 void __fastcall default_animate(
     void* object, void* unused_edx, std::uint32_t target_x,
     std::uint32_t target_y) noexcept {
-  animate_map_origin_454cef(object, unused_edx, target_x, target_y);
+  animate_map_origin(object, unused_edx, target_x, target_y);
 }
 
 constexpr MapCameraOriginMotionDependencies kDefaultDependencies = {
@@ -92,7 +92,7 @@ void reset_map_camera_origin_motion_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall prepare_map_origin_motion_45461c(
+void __fastcall prepare_map_origin_motion(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
   auto* const bytes = static_cast<std::uint8_t*>(object);
@@ -104,12 +104,12 @@ void __fastcall prepare_map_origin_motion_45461c(
   const auto state = bytes[0x61U];
   std::uint8_t extent = 1U;
   if (state != 0U && state <= 2U) {
-    x = byte_saturating_subtract_47fad0(x, 1U);
-    y = byte_saturating_subtract_47fad0(y, 1U);
+    x = byte_saturating_subtract(x, 1U);
+    y = byte_saturating_subtract(y, 1U);
     extent = 3U;
   } else if (state == 3U) {
-    x = byte_saturating_subtract_47fad0(x, 2U);
-    y = byte_saturating_subtract_47fad0(y, 2U);
+    x = byte_saturating_subtract(x, 2U);
+    y = byte_saturating_subtract(y, 2U);
     extent = 5U;
   }
 
@@ -120,7 +120,7 @@ void __fastcall prepare_map_origin_motion_45461c(
   (void)hooks.wait_476882();
 }
 
-void __fastcall animate_map_origin_454cef(
+void __fastcall animate_map_origin(
     void* object, void* unused_edx, std::uint32_t target_x,
     std::uint32_t target_y) noexcept {
   (void)unused_edx;
@@ -142,7 +142,7 @@ void __fastcall animate_map_origin_454cef(
   }
 }
 
-void __fastcall recenter_map_origin_45573c(
+void __fastcall recenter_map_origin(
     void* object, void* unused_edx) noexcept {
   const auto target_y = static_cast<std::uint32_t>(
       signed_value(load_u32(object, 0x4CU)) /

@@ -89,45 +89,45 @@ struct DialogDisplayDependencies {
   DialogUnitIdentityEntry unit_index_477adc;
   DialogFastcallByteEntry record_state_418c90;
   DialogFastcallPointerEntry record_coordinates_403360;
-  DialogStatusMetadataEntry status_coordinates_4289f8;
+  DialogStatusMetadataEntry status_coordinates;
   DialogStatusClassEntry status_class_428a69;
-  DialogGlobalModeEntry global_mode_is_three_40b922;
+  DialogGlobalModeEntry global_mode_is_three;
   DialogObjectPredicateEntry fixed_state_is_zero_41a0a4;
   DialogActionModeEntry action_mode_41c330;
   DialogStatusWordEntry action_flags_42a910;
-  DialogNoArgEntry drain_messages_42c557;
+  DialogNoArgEntry drain_messages;
   DialogNoArgEntry retain_frame_41e5db;
   DialogNoArgEntry release_frame_41e5f6;
   DialogColorEntry set_text_state_40ed36;
-  DialogColorEntry set_text_tail_40ecbc;
+  DialogColorEntry set_text_tail;
   DialogColorEntry set_text_color_40ec84;
   DialogMoveTextEntry move_text_40ebd7;
   DialogDialogWindowEntry draw_dialog_4735bb;
   DialogBackgroundEntry draw_background_473202;
-  DialogPopupEntry draw_top_layer_473623;
+  DialogPopupEntry draw_top_layer;
   DialogFillRectangleEntry fill_rectangle_41e6a3;
   DialogConfigureSurfaceEntry configure_surface_47d1f1;
   DialogLookupContainerEntry lookup_container_47fa40;
   DialogCopyEntry copy_bytes_47fcfd;
-  DialogReverseVerticalEntry reverse_vertical_41ed5c;
+  DialogReverseVerticalEntry reverse_vertical;
   DialogReverseRowsEntry reverse_rows_41ee53;
   DialogBlitEntry blit_47e09b;
   DialogCaptureEntry capture_47e251;
   DialogRecordWidthEntry record_width_4075a7;
-  DialogCachedNameEntry cached_name_41e8e1;
-  DialogNamePointerEntry nondigit_name_407757;
+  DialogCachedNameEntry cached_name;
+  DialogNamePointerEntry nondigit_name;
   DialogFormattedTextEntry draw_formatted_text_40faa0;
   DialogTextLineEntry render_text_42c8b0;
-  DialogPumpEntry pump_tracker_426066;
+  DialogPumpEntry pump_tracker;
   DialogDelayEntry delay_42c646;
-  DialogNoArgEntry hover_wait_42c733;
+  DialogNoArgEntry hover_wait;
   DialogSendEntry send_message;
 };
 
 struct DialogDisplayGlobalState {
-  std::uintptr_t previous_special_record_4b1b20{0};
+  std::uintptr_t previous_special_record{0};
   std::uint32_t special_flip_48c818{0};
-  std::uintptr_t previous_record_4b1b24{0};
+  std::uintptr_t previous_record{0};
   std::uint32_t record_flip_48c81c{0};
 };
 
@@ -140,7 +140,7 @@ void reset_dialog_display_global_state() noexcept;
 // the native four-way arrow and clamped rectangle from the unit coordinate and
 // camera origin. The routine leaves the selected portrait backing store intact
 // around the completed text loop.
-std::uint32_t __cdecl display_map_dialog_42cb6d(
+std::uint32_t __cdecl display_map_dialog(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept;
 
@@ -148,7 +148,7 @@ std::uint32_t __cdecl display_map_dialog_42cb6d(
 // global mode 3 is active and the action index is below 0x200, delegate to the
 // map-positioned 0x0042CB6D path; otherwise run the width-dependent dialog
 // layout and paginate the text in four or three-line groups.
-std::uint32_t __cdecl display_dialog_text_42d5f1(
+std::uint32_t __cdecl display_dialog_text(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept;
 

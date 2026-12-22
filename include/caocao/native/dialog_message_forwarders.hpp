@@ -32,7 +32,7 @@ void __fastcall initialize_nested_dialog_46eb6b(
 // Native function 0x0046F2E7. On WM_COMMAND, first end the dialog at
 // receiver +0x04 with the low 16 bits of wparam. Always forward the complete
 // message, wparam and lparam through virtual slot +0x04 and return its result.
-std::uint32_t __fastcall forward_dialog_message_46f2e7(
+std::uint32_t __fastcall forward_dialog_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
 

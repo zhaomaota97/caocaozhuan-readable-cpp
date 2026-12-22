@@ -73,7 +73,7 @@ int main() {
     reset_fake();
     std::array<std::uint8_t, 0x40> object{};
     const std::uint32_t sizes[] = {3, 7, 9};
-    check(caocao::native::replace_sequence_pointer_array_40fe1f(
+    check(caocao::native::replace_sequence_pointer_array(
               object.data(), nullptr, 3, sizes) == 1U,
           1);
     check(load_u32(object.data(), 0x18) == 3U, 2);
@@ -100,7 +100,7 @@ int main() {
     store_u32(reinterpret_cast<void*>(arena_base() + 0x400U), 4,
               arena_base() + 0x600U);
     const std::uint32_t sizes[] = {1};
-    check(caocao::native::replace_sequence_pointer_array_40fe1f(
+    check(caocao::native::replace_sequence_pointer_array(
               object.data(), nullptr, 1, sizes) == 1U,
           9);
     check(fake.freed == std::vector<std::uint32_t>({arena_base() + 0x500U,
@@ -114,7 +114,7 @@ int main() {
     fake.fail_allocation = 3;
     std::array<std::uint8_t, 0x40> object{};
     const std::uint32_t sizes[] = {1, 2, 3};
-    check(caocao::native::replace_sequence_pointer_array_40fe1f(
+    check(caocao::native::replace_sequence_pointer_array(
               object.data(), nullptr, 3, sizes) == 0U,
           12);
     check(fake.freed == std::vector<std::uint32_t>({arena_base() + 0x1040U,
@@ -132,7 +132,7 @@ int main() {
     store_u32(reinterpret_cast<void*>(arena_base() + 0x400U), 4,
               arena_base() + 0x700U);
     const std::uint32_t counts[] = {3, 2};
-    check(caocao::native::fill_sequence_pointer_blocks_40ff90(
+    check(caocao::native::fill_sequence_pointer_blocks(
               object.data(), nullptr, 2, counts) == 1U,
           15);
     for (std::uint32_t index = 0; index < 8; ++index) {
@@ -153,13 +153,13 @@ int main() {
               arena_base() + 0x600U);
     store_u32(reinterpret_cast<void*>(arena_base() + 0x400U), 4, 0);
     const std::uint32_t counts[] = {1, 1};
-    check(caocao::native::fill_sequence_pointer_blocks_40ff90(
+    check(caocao::native::fill_sequence_pointer_blocks(
               object.data(), nullptr, 2, counts) == 0U,
           18);
     check(fake.freed ==
               std::vector<std::uint32_t>({arena_base() + 0x400U}),
           19);
-    check(caocao::native::fill_sequence_pointer_blocks_40ff90(
+    check(caocao::native::fill_sequence_pointer_blocks(
               object.data(), nullptr, 1, counts) == 0U,
           20);
   }

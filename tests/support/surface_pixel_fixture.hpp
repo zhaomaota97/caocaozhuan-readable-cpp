@@ -131,7 +131,7 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b7a90U + offset, 0U);
   set_word(0x004b7c20U + offset, 0U);
 
-  plot_surface_pixel_47d3eb(
+  plot_surface_pixel(
       static_cast<std::int32_t>(vector.x),
       static_cast<std::int32_t>(vector.y));
   const auto state = surface_update_snapshot();

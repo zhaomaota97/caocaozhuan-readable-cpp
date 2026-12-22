@@ -23,7 +23,7 @@ std::uint32_t __fastcall read_resource_failed(
 void __fastcall seek_resource_failed(
     void*, void*, std::int32_t, std::int32_t) noexcept {}
 
-void __fastcall read_resource_at_19184(
+void __fastcall read_resource_at(
     void* resource, void*, std::int32_t offset, void* buffer,
     std::uint32_t size) noexcept {
   get_lzss_seek_entry()(resource, nullptr, offset, 0);
@@ -38,7 +38,7 @@ std::uint32_t __cdecl ignore_diagnostic(
 LzssOpenEntry open_entry = &open_resource_failed;
 LzssReadEntry read_entry = &read_resource_failed;
 LzssSeekEntry seek_entry = &seek_resource_failed;
-LzssReadAtEntry read_at_entry = &read_resource_at_19184;
+LzssReadAtEntry read_at_entry = &read_resource_at;
 LzssDiagnosticEntry diagnostic_entry = &ignore_diagnostic;
 
 std::uint32_t read_big_endian_32(
@@ -91,11 +91,11 @@ LzssDiagnosticEntry get_lzss_diagnostic_entry() noexcept {
   return diagnostic_entry;
 }
 
-const LzssInputState& lzss_input_state_497af0() noexcept {
+const LzssInputState& lzss_input_state() noexcept {
   return input_state;
 }
 
-void reset_lzss_input_state_497af0() noexcept {
+void reset_lzss_input_state() noexcept {
   input_state.buffer.fill(0);
   input_state.remaining = 0;
   input_state.cursor = 0;
@@ -103,7 +103,7 @@ void reset_lzss_input_state_497af0() noexcept {
   input_state.bit_cache = 0;
 }
 
-std::uint32_t read_lzss_byte_41f9b0(void* resource) noexcept {
+std::uint32_t read_lzss_byte(void* resource) noexcept {
   if (input_state.remaining == 0U) {
     input_state.remaining = get_lzss_read_entry()(
         resource, nullptr, input_state.buffer.data(),
@@ -120,7 +120,7 @@ std::uint32_t read_lzss_byte_41f9b0(void* resource) noexcept {
   return value;
 }
 
-std::int32_t read_lzss_bits_41fa24(
+std::int32_t read_lzss_bits(
     void* resource, std::int32_t count) noexcept {
   std::uint32_t result = 0;
   for (;;) {
@@ -128,7 +128,7 @@ std::int32_t read_lzss_bits_41fa24(
     --count;
     if (original_count == 0) return static_cast<std::int32_t>(result);
     if (input_state.bit_count == 0U) {
-      const auto value = read_lzss_byte_41f9b0(resource);
+      const auto value = read_lzss_byte(resource);
       if (value == kEndOfInput) return -1;
       input_state.bit_cache = static_cast<std::uint8_t>(value);
       input_state.bit_count = 8;
@@ -141,35 +141,35 @@ std::int32_t read_lzss_bits_41fa24(
   }
 }
 
-std::int32_t read_lzss_code_41faba(void* resource) noexcept {
+std::int32_t read_lzss_code(void* resource) noexcept {
   std::uint32_t result = 0;
   std::int16_t bit_count = 0;
   do {
-    const auto bit = read_lzss_bits_41fa24(resource, 1);
+    const auto bit = read_lzss_bits(resource, 1);
     if (bit == -1) return -1;
     result = result * 2U + static_cast<std::uint32_t>(bit);
     ++bit_count;
   } while ((result & 1U) != 0U);
 
-  const auto remainder = read_lzss_bits_41fa24(
+  const auto remainder = read_lzss_bits(
       resource, static_cast<std::int32_t>(bit_count));
   if (remainder == -1) return -1;
   result += static_cast<std::uint32_t>(remainder);
   return static_cast<std::int32_t>(result);
 }
 
-void decode_lzss_41fbd7(
+void decode_lzss(
     void* resource, std::uint8_t* output, std::int32_t size) noexcept {
   auto* dictionary = static_cast<std::uint8_t*>(resource) + 4;
   do {
-    const auto code = read_lzss_code_41faba(resource);
+    const auto code = read_lzss_code(resource);
     if (code < 0x100) {
       *output = dictionary[code];
       ++output;
       --size;
     } else {
       const auto offset = code - 0x100;
-      const auto length = read_lzss_code_41faba(resource) + 3;
+      const auto length = read_lzss_code(resource) + 3;
       auto* source = output - offset;
       for (std::int32_t index = 0; index < length; ++index) {
         *output = *source;
@@ -181,7 +181,7 @@ void decode_lzss_41fbd7(
   } while (size != 0);
 }
 
-bool read_lzss_resource_41fb35(
+bool read_lzss_resource(
     void* resource, const char* path) noexcept {
   if (!get_lzss_open_entry()(resource, nullptr, path, 4)) {
     (void)get_lzss_diagnostic_entry()(0, kFileOpenError, path);
@@ -193,7 +193,7 @@ bool read_lzss_resource_41fb35(
   return true;
 }
 
-bool load_lzss_window_41fb86(
+bool load_lzss_window(
     void* resource, const char* path) noexcept {
   if (!get_lzss_open_entry()(resource, nullptr, path, 0)) {
     (void)get_lzss_diagnostic_entry()(0, kFileOpenError, path);
@@ -205,7 +205,7 @@ bool load_lzss_window_41fb86(
   return true;
 }
 
-std::uint32_t decompress_lzss_resource_41fc89(
+std::uint32_t decompress_lzss_resource(
     void* resource, std::int32_t index, std::uint8_t* output) noexcept {
   std::uint8_t header[12]{};
   input_state.remaining = 0;
@@ -229,17 +229,17 @@ std::uint32_t decompress_lzss_resource_41fc89(
       (void)get_lzss_read_entry()(
           resource, nullptr, output, output_size);
     } else {
-      decode_lzss_41fbd7(
+      decode_lzss(
           resource, output, static_cast<std::int32_t>(output_size));
     }
   }
   return output_size;
 }
 
-std::uint32_t __fastcall decode_lzss_resource_41c350(
+std::uint32_t __fastcall decode_lzss_resource(
     void* resource, void*, std::int32_t index,
     std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 }  // namespace caocao::native

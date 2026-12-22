@@ -63,19 +63,19 @@ void __fastcall default_secondary_digit(
     void* record, void* unused_edx, std::uint32_t mode,
     std::int32_t value) noexcept {
   (void)unused_edx;
-  set_action_secondary_digit_4082d6(record, nullptr, mode, value);
+  set_action_secondary_digit(record, nullptr, mode, value);
 }
 
 std::uint32_t __fastcall default_state_zero(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return byte_is_zero_43ff54(record);
+  return byte_is_zero(record);
 }
 
 std::uint8_t __fastcall default_binding(
     const void* record, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  return record_key_binding_40db3e(
+  return record_key_binding(
       static_cast<const std::uint8_t*>(record), value);
 }
 
@@ -90,11 +90,11 @@ const ActionPanelSecondaryDependencies kDefaultDependencies = {
     &default_set_bits,
     &default_record_state,
     &random_less_than_47fb32,
-    &draw_action_unit_card_450984,
+    &draw_action_unit_card,
     &default_attack_value,
-    &action_record_apply_score_cap_500_43f6cd,
+    &action_record_apply_score_cap_500,
     &default_movement_value,
-    &action_record_apply_score_cap_43f70e,
+    &action_record_apply_score_cap,
     &default_class_id,
     &default_secondary_digit,
     &default_state_zero,
@@ -143,7 +143,7 @@ void reset_action_panel_secondary_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_action_panel_secondary_405889(
+void __fastcall update_action_panel_secondary(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_panel_secondary_dependencies();
@@ -205,7 +205,7 @@ void __fastcall update_action_panel_secondary_405889(
     const auto selected_class = hooks.class_id_45f670(
         selected_record, nullptr);
     auto* const selected_action_record = action_record(selected_class);
-    hooks.set_secondary_digit_4082d6(
+    hooks.set_secondary_digit(
         selected_action_record, nullptr, 1U,
         static_cast<std::int32_t>(score));
 
@@ -221,15 +221,15 @@ void __fastcall update_action_panel_secondary_405889(
           hooks.clear_bits_406690(selected_record, nullptr, 0x20U);
           continue;
         }
-        if (hooks.record_byte_5_is_zero_43ff54(
+        if (hooks.record_byte_5_is_zero(
                 selected_record, nullptr) == 0U) {
-          (void)hooks.dispatch_sound_41dc43(
+          (void)hooks.dispatch_sound(
               reinterpret_cast<void*>(kActionSoundState), nullptr, 0x57U,
               selected_unit, 0, 1);
-        } else if (hooks.configuration_binding_40db3e(
+        } else if (hooks.configuration_binding(
                        reinterpret_cast<void*>(kConfigurationState), nullptr,
                        0x57U) != 0U) {
-          (void)hooks.dispatch_sound_41dc43(
+          (void)hooks.dispatch_sound(
               reinterpret_cast<void*>(kActionSoundState), nullptr, 0x57U,
               selected_unit, 0, 0);
         }

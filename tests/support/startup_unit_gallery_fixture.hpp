@@ -129,16 +129,16 @@ inline std::string run(const Vector& vector) {
   dependencies.fill_rectangle_41e6a3 = &fill;
   dependencies.configure_primary_47d1f1 = &configure;
   dependencies.decode_resource_41e6e2 = &decode;
-  dependencies.draw_fixed_image_41e8ba = &draw;
+  dependencies.draw_fixed_image = &draw;
   dependencies.move_text_40ebd7 = &move;
   dependencies.set_shadow_40ed0a = &set_shadow;
   dependencies.set_color_40ec84 = &set_color;
-  dependencies.set_tail_index_40ecf4 = &set_tail;
-  dependencies.draw_early_index_40faa0 = &draw_early;
-  dependencies.draw_late_index_40faa0 = &draw_late;
-  dependencies.wait_for_cursor_press_42c615 = &wait;
+  dependencies.set_tail_index = &set_tail;
+  dependencies.draw_early_index = &draw_early;
+  dependencies.draw_late_index = &draw_late;
+  dependencies.wait_for_cursor_press = &wait;
   dependencies.set_cursor = &set_cursor;
-  draw_startup_unit_gallery_41e6f9();
+  draw_startup_unit_gallery();
   return "name=" + vector.name + " frames=" + std::to_string(current.frames) +
          " trace=" + current.trace;
 }

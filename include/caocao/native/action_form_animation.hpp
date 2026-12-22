@@ -59,27 +59,27 @@ using ActionFormBlendEntry = void(__cdecl*)(
 
 struct ActionFormAnimationDependencies {
   ActionFormTileOriginEntry tile_origin_44fa7e;
-  ActionFormRelativeTileEntry camera_relative_tile_44fa1f;
+  ActionFormRelativeTileEntry camera_relative_tile;
   ActionFormIconEntry action_icon_43fc48;
   ActionFormResourceResetEntry reset_resource_4032b0;
   ActionFormRefreshEntry refresh_map_442ae4;
-  ActionFormRefreshActionEntry refresh_action_map_43fcc9;
+  ActionFormRefreshActionEntry refresh_action_map;
   ActionFormDeadlineEntry set_deadline_403340;
   ActionFormWaitEntry wait_42c4e0;
-  ActionFormRefreshEntry refresh_forwarded_map_442abb;
+  ActionFormRefreshEntry refresh_forwarded_map;
   ActionFormResourceOpenEntry open_resource_41fb35;
   ActionFormContainerEntry lookup_container_47fa40;
   ActionFormResourceDecodeEntry decode_resource_41fc89;
   ActionFormResourceCloseEntry close_resource_4192c5;
   ActionFormSoundEntry play_sound_47467a;
   ActionFormFrameEntry retain_frame_41e5db;
-  ActionFormDrawStateEntry draw_tile_4036f9;
+  ActionFormDrawStateEntry draw_tile;
   ActionFormRenderEntry render_image_45137c;
   ActionFormFrameEntry release_frame_41e5f6;
   ActionFormCopyEntry copy_47fcfd;
-  ActionFormBitsEntry set_object_bits_442718;
-  ActionFormBitsEntry clear_object_bits_406690;
-  ActionFormTintEntry add_tint_4303c0;
+  ActionFormBitsEntry set_object_bits;
+  ActionFormBitsEntry clear_object_bits;
+  ActionFormTintEntry add_tint;
   ActionFormCaptureEntry capture_surface_47e251;
   ActionFormBlendEntry blend_42fd5a;
   ActionFormResourceDestroyEntry destroy_resource_4032d0;
@@ -92,7 +92,7 @@ void reset_action_form_animation_dependencies() noexcept;
 // camera-relative tile origin, then run the native two-frame, twelve-frame
 // shrink, or thirty-two-frame tint/blend animation before destroying the local
 // resource holder.
-void __fastcall animate_action_form_4419b6(
+void __fastcall animate_action_form(
     void* receiver, void* unused_edx, std::uint8_t mode) noexcept;
 
 }  // namespace caocao::native

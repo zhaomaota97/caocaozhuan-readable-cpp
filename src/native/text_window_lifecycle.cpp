@@ -12,17 +12,17 @@ namespace {
 
 std::uint32_t __fastcall construct_base_adapter(void* receiver, void*) noexcept {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-      initialize_text_window_base_40df70(receiver)));
+      initialize_text_window_base(receiver)));
 }
 
 std::uint32_t __fastcall construct_member_adapter(
     void* receiver, void*) noexcept {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-      initialize_window_image_object_463322(receiver)));
+      initialize_window_image_object(receiver)));
 }
 
 std::uint32_t __fastcall destroy_member_adapter(void* receiver, void*) noexcept {
-  destroy_subobject_40e1f0(receiver);
+  destroy_subobject(receiver);
   return 0U;
 }
 

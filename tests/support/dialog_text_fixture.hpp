@@ -61,7 +61,7 @@ inline void __cdecl record_draw(std::uint32_t, std::int32_t,
                                 std::uint16_t text) noexcept {
   auto& current = context();
   const auto& cursor =
-      caocao::native::fixed_text_layout_cursor_492f38();
+      caocao::native::fixed_text_layout_cursor();
   std::ostringstream draw;
   draw << std::hex << std::setfill('0') << std::setw(4) << cursor.cursor_x
        << ':' << std::setw(4) << cursor.cursor_y << ':'
@@ -157,7 +157,7 @@ inline std::string run(const Vector& vector) {
   current.mode_action_count = 0;
   current.draws.clear();
 
-  write_global_word_4b0772(0xBEEFU);
+  write_global_word(0xBEEFU);
   write_global_byte_4ac63c_40b900(vector.mode);
   set_timing_tick_entry(&record_tick);
   set_timing_pump_entry(&record_pump);
@@ -168,13 +168,13 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x42c858U) {
-    result = set_dialog_action_word_42c858(
+    result = set_dialog_action_word(
         static_cast<std::uint16_t>(vector.x));
   } else if (vector.operation == 0x42c8b0U) {
     initialize_fixed_text_layout_40e48a();
     const auto text = vector.text.empty()
         ? std::vector<std::uint8_t>{0U} : vector.text;
-    result = static_cast<std::uint32_t>(render_dialog_text_42c8b0(
+    result = static_cast<std::uint32_t>(render_dialog_text(
         vector.x, vector.y, text.data(), vector.interactive));
   } else {
     throw std::runtime_error("unknown dialog text operation");
@@ -186,7 +186,7 @@ inline std::string run(const Vector& vector) {
     draws << current.draws[index];
   }
   return "name=" + vector.name + " result=" + hex32(result) +
-         " word=" + hex32(read_global_word_4b0772()) +
+         " word=" + hex32(read_global_word()) +
          " interactions=" + std::to_string(current.interaction_count) +
          " modeActions=" + std::to_string(current.mode_action_count) +
          " ticks=" + std::to_string(current.tick_index) +

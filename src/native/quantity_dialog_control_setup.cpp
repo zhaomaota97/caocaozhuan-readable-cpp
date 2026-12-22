@@ -91,12 +91,12 @@ void __cdecl format_window_text(
 
 void __cdecl format_fragment(
     void* receiver, const char* format, std::uintptr_t value) noexcept {
-  format_dialog_fragment_46dcbb(receiver, format, value);
+  format_dialog_fragment(receiver, format, value);
 }
 
 std::uint32_t __fastcall default_condition_value(
     const std::uint8_t* record, void*, std::uint32_t value) noexcept {
-  return record_key_binding_40db3e(record, value);
+  return record_key_binding(record, value);
 }
 
 std::uintptr_t __fastcall default_identity(
@@ -112,7 +112,7 @@ constexpr QuantityDialogControlSetupDependencies kDefaultDependencies = {
     &system_send_dialog_item,
     &system_get_dialog_item,
     &system_set_focus,
-    &update_quantity_dialog_value_46e1ac,
+    &update_quantity_dialog_value,
     &format_window_text,
     &default_condition_value,
     &default_identity,
@@ -146,7 +146,7 @@ void reset_quantity_dialog_control_setup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall initialize_quantity_dialog_controls_46dfa0(
+std::uint32_t __fastcall initialize_quantity_dialog_controls(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   auto* const dialog = reinterpret_cast<void*>(static_cast<std::uintptr_t>(

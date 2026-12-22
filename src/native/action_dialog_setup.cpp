@@ -123,7 +123,7 @@ void reset_action_dialog_setup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall reset_action_dialog_records_46b32a(
+void __fastcall reset_action_dialog_records(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
@@ -143,7 +143,7 @@ void __fastcall reset_action_dialog_records_46b32a(
   (void)hooks.set_focus(load_value<void*>(receiver, kWindowOffset));
 }
 
-void __fastcall reset_action_dialog_commands_46b5e0(
+void __fastcall reset_action_dialog_commands(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
@@ -161,7 +161,7 @@ void __fastcall reset_action_dialog_commands_46b5e0(
   hooks.layout_4640cd(receiver, nullptr);
 }
 
-void __fastcall finish_action_dialog_setup_46bbe0(
+void __fastcall finish_action_dialog_setup(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);

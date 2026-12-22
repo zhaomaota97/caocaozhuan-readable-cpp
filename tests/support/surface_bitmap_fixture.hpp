@@ -152,9 +152,9 @@ inline std::string run(const Vector& vector) {
   const auto width = vector["width"];
   const auto height = std::bit_cast<std::int32_t>(vector["height"]);
   if (draw) {
-    draw_surface_bitmap_47e09b(x, y, width, height, bitmap.data());
+    draw_surface_bitmap(x, y, width, height, bitmap.data());
   } else {
-    capture_surface_bitmap_47e251(x, y, width, height, bitmap.data());
+    capture_surface_bitmap(x, y, width, height, bitmap.data());
   }
 
   const auto state = surface_update_snapshot();

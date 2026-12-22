@@ -112,99 +112,99 @@ void reset_startup_scene_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl present_startup_logo_42b6b2() noexcept {
+void __cdecl present_startup_logo() noexcept {
   auto& access = startup_scene_dependencies();
   SceneContext context{};
 
-  access.renderer_reset_47b4f7();
-  access.close_fixed_menu_474619(
+  access.renderer_reset();
+  access.close_fixed_menu(
       native_pointer(0x004B69B8U), nullptr);
   access.pump_mouse_42c600();
-  access.construct_context_4032b0(&context, nullptr);
-  access.configure_sequence_41e050(1U, 2U);
-  access.load_logo_41fb35(
+  access.construct_context(&context, nullptr);
+  access.configure_sequence(1U, 2U);
+  access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
   auto holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.bind_context_41fc89(&context, nullptr, 6U, holder);
-  access.finalize_context_4192c5(&context, nullptr);
-  access.present_frame_41e5db();
+  access.bind_context(&context, nullptr, 6U, holder);
+  access.finalize_context(&context, nullptr);
+  access.present_frame();
   access.select_surface_47cae3(0U);
-  access.finish_frame_41e68f();
+  access.finish_frame();
 
   holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
-  while (access.read_logo_loop_497a70() > 0U) {
+  while (access.read_logo_loop() > 0U) {
     access.wait_tick_41e5f6();
   }
-  access.flush_input_41e405();
-  access.queue_scene_42c540(3U);
-  access.destruct_context_4032d0(&context, nullptr);
+  access.flush_input();
+  access.queue_scene(3U);
+  access.destruct_context(&context, nullptr);
 }
 
-void __cdecl present_scene_logo_42bc5f() noexcept {
+void __cdecl present_scene_logo() noexcept {
   auto& access = startup_scene_dependencies();
   SceneContext context{};
 
-  access.construct_context_4032b0(&context, nullptr);
-  access.configure_sequence_41e050(3U, 2U);
-  access.finish_frame_41e68f();
-  access.initialize_text_41e222();
-  access.load_logo_41fb35(
+  access.construct_context(&context, nullptr);
+  access.configure_sequence(3U, 2U);
+  access.finish_frame();
+  access.initialize_text();
+  access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
   const auto holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.bind_context_41fc89(&context, nullptr, 0x0CU, holder);
-  access.finalize_context_4192c5(&context, nullptr);
+  access.bind_context(&context, nullptr, 0x0CU, holder);
+  access.finalize_context(&context, nullptr);
   access.select_surface_47cae3(0U);
-  access.size_surface_47d1f1(4U, 0x1FU, 0U);
-  access.present_frame_41e5db();
+  access.size_surface(4U, 0x1FU, 0U);
+  access.present_frame();
 
   const auto draw_data = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0U, 0x280U, 0x1E0U, draw_data);
   access.wait_tick_41e5f6();
-  access.flush_input_41e405();
-  access.queue_scene_42c540(1U);
-  access.prepare_scene_41e5c2();
-  access.finish_frame_41e68f();
-  access.destruct_context_4032d0(&context, nullptr);
+  access.flush_input();
+  access.queue_scene(1U);
+  access.prepare_scene();
+  access.finish_frame();
+  access.destruct_context(&context, nullptr);
 }
 
-void __cdecl present_startup_title_42bd60() noexcept {
+void __cdecl present_startup_title() noexcept {
   auto& access = startup_scene_dependencies();
   SceneContext context{};
 
-  access.construct_context_4032b0(&context, nullptr);
-  access.configure_sequence_41e050(0U, 2U);
-  access.finish_frame_41e68f();
-  access.initialize_text_41e222();
-  access.load_logo_41fb35(
+  access.construct_context(&context, nullptr);
+  access.configure_sequence(0U, 2U);
+  access.finish_frame();
+  access.initialize_text();
+  access.load_logo(
       &context, nullptr, native_text(0x0048BAF0U));
 
   auto holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.bind_context_41fc89(&context, nullptr, 0U, holder);
+  access.bind_context(&context, nullptr, 0U, holder);
   for (std::uint32_t index = 0; index < 3U; ++index) {
     holder = access.query_holder_47fa40(
         native_pointer(0x004AE4C8U), nullptr, index << 12U, 0U, 4U);
-    access.bind_context_41fc89(
+    access.bind_context(
         &context, nullptr, index + 1U, holder);
   }
 
-  access.finalize_context_4192c5(&context, nullptr);
+  access.finalize_context(&context, nullptr);
   access.select_surface_47cae3(0U);
-  access.size_surface_47d1f1(4U, 0x1FU, 0U);
-  access.present_frame_41e5db();
+  access.size_surface(4U, 0x1FU, 0U);
+  access.present_frame();
 
   holder = access.query_holder_47fa40(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
   access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
   for (std::uint32_t index = 0; index < 3U; ++index) {
-    if (access.query_icon_41a284(index) == 0U) continue;
+    if (access.query_icon(index) == 0U) continue;
     holder = access.query_holder_47fa40(
         native_pointer(0x004AE4C8U), nullptr, index << 12U, 0U, 4U);
     access.draw_bitmap_47e09b(
@@ -212,38 +212,38 @@ void __cdecl present_startup_title_42bd60() noexcept {
   }
 
   access.wait_tick_41e5f6();
-  access.flush_input_41e405();
-  access.destruct_context_4032d0(&context, nullptr);
+  access.flush_input();
+  access.destruct_context(&context, nullptr);
 }
 
 std::uint32_t __cdecl initialize_startup_scene_42b95e() noexcept {
   auto& access = startup_scene_dependencies();
 
-  access.control_audio_4759bc(0U);
-  access.apply_global_mode_40be00(
+  access.control_audio(0U);
+  access.apply_global_mode(
       native_pointer(0x004AC63CU), nullptr, 0U);
   access.size_window_47ec82(
       access.screen_first, access.screen_second - 0x28U, 1U);
-  access.renderer_reset_47b4f7();
-  access.initialize_renderer_48044d(
+  access.renderer_reset();
+  access.initialize_renderer(
       native_pointer(0x004BCBC4U), nullptr);
   access.initialize_scene_42c89c();
-  access.initialize_buffers_42bac8();
-  access.configure_sequence_41e050(0U, 2U);
-  access.finish_frame_41e68f();
-  access.initialize_status_42ba29();
-  access.reset_message_state_425c48(
+  access.initialize_buffers();
+  access.configure_sequence(0U, 2U);
+  access.finish_frame();
+  access.initialize_status();
+  access.reset_message_state(
       native_pointer(0x00497FB0U), nullptr);
-  access.set_scene_mode_42c858(1U);
+  access.set_scene_mode(1U);
   access.initialize_menu_42b81b(0U);
-  access.bind_resources_42bc2b();
-  access.prepare_render_47fb05(0U);
-  access.start_audio_475967();
-  access.control_audio_4759bc(0U);
-  access.configure_attract_audio_42bf54();
-  access.present_logo_42bc5f();
-  access.configure_startup_audio_42bf1e();
-  access.present_title_42bd60();
+  access.bind_resources();
+  access.prepare_render(0U);
+  access.start_audio();
+  access.control_audio(0U);
+  access.configure_attract_audio();
+  access.present_logo();
+  access.configure_startup_audio();
+  access.present_title();
   return 1U;
 }
 

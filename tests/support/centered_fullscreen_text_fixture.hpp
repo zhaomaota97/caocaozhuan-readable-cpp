@@ -227,15 +227,15 @@ inline std::string run(const Vector& vector) {
   install_dependencies();
   auto text = vector.text;
   if (vector.function == 0x00449EA4U) {
-    auto& buffer = caocao::native::notice_text_buffer_4b0758();
+    auto& buffer = caocao::native::notice_text_buffer();
     buffer.fill('\0');
     const auto count = std::min(text.size(), buffer.size() - 1U);
     std::copy_n(text.begin(), count, buffer.begin());
     char dummy{};
-    caocao::native::render_fixed_centered_fullscreen_text_449ea4(
+    caocao::native::render_fixed_centered_fullscreen_text(
         &dummy, nullptr);
   } else if (vector.function == 0x0047622DU) {
-    caocao::native::render_centered_fullscreen_text_47622d(text.data());
+    caocao::native::render_centered_fullscreen_text(text.data());
   } else {
     caocao::native::reset_centered_fullscreen_text_dependencies();
     return {};

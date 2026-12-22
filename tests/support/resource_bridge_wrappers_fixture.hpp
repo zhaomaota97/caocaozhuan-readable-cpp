@@ -182,41 +182,41 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0040B088U:
-      result = initialize_resource_state_40b088(receiver, nullptr);
+      result = initialize_resource_state(receiver, nullptr);
       if (receiver_value >= 5) result = vector.receiver;
       break;
     case 0x0040B127U:
-      result = construct_resource_bridge_40b127(
+      result = construct_resource_bridge(
           receiver, nullptr, vector.arguments[0], vector.arguments[1],
           vector.arguments[2], vector.arguments[3], vector.arguments[4]);
       break;
     case 0x0040B153U:
-      result = construct_icon_bridge_40b153(
+      result = construct_icon_bridge(
           receiver, nullptr, vector.arguments[0], vector.arguments[1],
           vector.arguments[2], vector.arguments[3], vector.arguments[4]);
       break;
     case 0x0040B338U: {
       current.library_path.clear();
       const auto resource_name = hex32(vector.arguments[0]);
-      result = construct_icon_resource_40b338(
+      result = construct_icon_resource(
           receiver, nullptr, resource_name.c_str(), vector.arguments[1],
           vector.arguments[2], vector.arguments[3], vector.arguments[4]);
       break;
     }
     case 0x0040B5D1U:
-      result = initialize_mgc_icon_40b5d1();
+      result = initialize_mgc_icon();
       break;
     case 0x0040B61DU:
-      result = initialize_mgc_subicon_40b61d();
+      result = initialize_mgc_subicon();
       break;
     case 0x0040B669U:
-      result = initialize_item_icon_40b669();
+      result = initialize_item_icon();
       break;
     case 0x0040B6B5U:
-      result = initialize_item_subicon_40b6b5();
+      result = initialize_item_subicon();
       break;
     case 0x0040B701U:
-      result = initialize_command_icon_40b701();
+      result = initialize_command_icon();
       break;
     default:
       reset_resource_bridge_dependencies();

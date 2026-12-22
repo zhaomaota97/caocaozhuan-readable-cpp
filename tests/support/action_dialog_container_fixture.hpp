@@ -124,7 +124,7 @@ inline Output run(const Vector& vector) {
   using namespace caocao::native;
   action_dialog_container_dependencies() = dependencies();
   const auto returned =
-      construct_action_dialog_container_46a917(object.data(), nullptr);
+      construct_action_dialog_container(object.data(), nullptr);
   reset_action_dialog_container_dependencies();
   state.events += returned == object.data() ? "return=1;" : "return=0;";
   const auto word = [&object](std::size_t offset) {

@@ -45,7 +45,7 @@ void reset_scene_object_table_lifecycle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* __fastcall initialize_scene_object_table_403470(
+void* __fastcall initialize_scene_object_table(
     void* object, void*) noexcept {
   std::memset(object, 0, kSecondTableOffset);
   std::memset(static_cast<std::uint8_t*>(object) + kSecondTableOffset, 0,
@@ -53,7 +53,7 @@ void* __fastcall initialize_scene_object_table_403470(
   return object;
 }
 
-void __fastcall release_scene_object_table_4034b0(
+void __fastcall release_scene_object_table(
     void* object, void*) noexcept {
   auto& hooks = scene_object_table_lifecycle_dependencies();
   for (std::size_t index = 0; index < kEntryCount; ++index) {
@@ -64,9 +64,9 @@ void __fastcall release_scene_object_table_4034b0(
   }
 }
 
-void* __fastcall destroy_scene_object_table_4032f0(
+void* __fastcall destroy_scene_object_table(
     void* object, void*, std::uint32_t delete_flag) noexcept {
-  release_scene_object_table_4034b0(object, nullptr);
+  release_scene_object_table(object, nullptr);
   if ((delete_flag & 1U) != 0U) {
     scene_object_table_lifecycle_dependencies().release_scene_object(object);
   }

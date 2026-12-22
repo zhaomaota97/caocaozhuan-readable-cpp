@@ -29,17 +29,17 @@ void* offset_pointer(void* object, std::size_t offset) noexcept {
   return static_cast<std::uint8_t*>(object) + offset;
 }
 
-void* __fastcall construct_window_module_entry_475850(void* object) noexcept {
-  return initialize_window_module_475850(object, nullptr);
+void* __fastcall construct_window_module_entry(void* object) noexcept {
+  return initialize_window_module(object, nullptr);
 }
 
-void __fastcall destroy_window_module_entry_475880(void* object) noexcept {
-  destroy_atl_window_module_475880(object, nullptr);
+void __fastcall destroy_window_module_entry(void* object) noexcept {
+  destroy_atl_window_module(object, nullptr);
 }
 
 }  // namespace
 
-void* __fastcall construct_text_layout_pair_475620(
+void* __fastcall construct_text_layout_pair(
     void* object, void*) noexcept {
   (void)initialize_vtable_40e3a0(object);
   (void)initialize_text_object_40e290(offset_pointer(object, 0x0cU));
@@ -49,39 +49,39 @@ void* __fastcall construct_text_layout_pair_475620(
   return object;
 }
 
-void* __fastcall construct_nested_window_module_table_475700(
+void* __fastcall construct_nested_window_module_table(
     void* object, void*) noexcept {
   (void)initialize_vtable_40e3a0(object);
-  (void)construct_window_module_table_4757b0(
+  (void)construct_window_module_table(
       offset_pointer(object, 0x0cU), nullptr);
   store_u32(object, 0x00U, kNestedWindowModuleTableVtable475700);
   return object;
 }
 
-void* __fastcall construct_window_module_table_4757b0(
+void* __fastcall construct_window_module_table(
     void* object, void*) noexcept {
   (void)initialize_vtable_40e3a0(object);
-  construct_object_range_forward_481440(
+  construct_object_range_forward(
       offset_pointer(object, 0x1cU), 0x34U, 0x32,
-      &construct_window_module_entry_475850,
-      &destroy_window_module_entry_475880);
+      &construct_window_module_entry,
+      &destroy_window_module_entry);
   store_u32(object, 0x00U, kWindowModuleTableVtable4757b0);
   return object;
 }
 
-void __fastcall dispatch_window_action_473080(
+void __fastcall dispatch_window_action(
     void* object, void*, std::uint32_t action_record) noexcept {
   const auto action_index = static_cast<std::uint32_t>(
-      notify_window_control_1004_41c3c0(object));
-  (void)insert_action_request_463d83(
+      notify_window_control_1004(object));
+  (void)insert_action_request(
       object, nullptr, action_index,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(action_record)));
 }
 
-void* __fastcall initialize_window_module_475850(
+void* __fastcall initialize_window_module(
     void* object, void*) noexcept {
   (void)initialize_vtable_40e3a0(object);
-  (void)initialize_window_image_object_463322(offset_pointer(object, 0x20U));
+  (void)initialize_window_image_object(offset_pointer(object, 0x20U));
   store_u32(object, 0x00U, kWindowModuleVtable);
   return object;
 }

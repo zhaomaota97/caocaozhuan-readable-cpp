@@ -25,7 +25,7 @@ void store_i32(void* object, std::size_t offset, std::int32_t value) noexcept {
 
 }  // namespace
 
-void __fastcall sort_scene_records_4017af(
+void __fastcall sort_scene_records(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
   const auto count = static_cast<std::int32_t>(load_u8(object, 0x2a4U));

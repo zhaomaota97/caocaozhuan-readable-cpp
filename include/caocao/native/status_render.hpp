@@ -35,36 +35,36 @@ struct StatusRenderDependencies {
   StatusConfigureSurfaceEntry configure_surface_47d1f1;
   StatusCopyWordPairEntry copy_word_pair_42b040;
   StatusStoreWordPairEntry store_word_pair_42ae60;
-  StatusNestedRecordOffsetEntry nested_record_offset_42b010;
+  StatusNestedRecordOffsetEntry nested_record_offset;
   StatusDrawBitmapEntry draw_bitmap_47e09b;
   StatusClipFootprintEntry clip_footprint_42789d;
 };
 
 struct StatusMapRenderDependencies {
-  StatusVoidEntry select_status_objects_427e77;
-  StatusVoidEntry sort_status_objects_427c37;
-  StatusClipConfigureEntry configure_clip_47d281;
+  StatusVoidEntry select_status_objects;
+  StatusVoidEntry sort_status_objects;
+  StatusClipConfigureEntry configure_clip;
   StatusWordIndexEntry map_grid_flag_word_49f1c0;
   StatusWordIndexEntry map_grid_word_from_current_pointer;
-  StatusWordEntry map_tile_draw_origin_x_49cef0;
-  StatusWordEntry map_grid_row_advance_49ceb0;
-  StatusTileSourceEntry tile_source_4aab80;
+  StatusWordEntry map_tile_draw_origin_x;
+  StatusWordEntry map_grid_row_advance;
+  StatusTileSourceEntry tile_source;
 };
 
 struct StatusMapResetDependencies {
-  StatusVoidEntry reduce_status_word_table_427f8e;
-  StatusVoidEntry draw_status_map_layer_427ff2;
+  StatusVoidEntry reduce_status_word_table;
+  StatusVoidEntry draw_status_map_layer;
 };
 
 struct StatusMapFrameDependencies {
-  StatusVoidEntry retain_render_frame_41e5db;
-  StatusVoidEntry redraw_status_map_flags_428160;
-  StatusVoidEntry release_render_frame_41e5f6;
+  StatusVoidEntry retain_render_frame;
+  StatusVoidEntry redraw_status_map_flags;
+  StatusVoidEntry release_render_frame;
 };
 
 struct StatusMapReturnDependencies {
-  StatusVoidEntry render_status_map_frame_4281b3;
-  StatusVoidEntry restore_loaded_palette_41e405;
+  StatusVoidEntry render_status_map_frame;
+  StatusVoidEntry restore_loaded_palette;
 };
 
 StatusRenderDependencies& status_render_dependencies() noexcept;
@@ -81,32 +81,32 @@ void reset_status_map_return_dependencies() noexcept;
 // Native function 0x0042A2C4. Mirror the object's source coordinate pair,
 // update its rendered footprint, select the nested bitmap record, draw a
 // 48x64 sprite at y-64, and mark the clipped footprint in the viewport grid.
-void draw_status_object_42a2c4(
+void draw_status_object(
     void* object, std::uint16_t x, std::uint16_t y) noexcept;
 
 // Native function 0x00427A94. Walk the selected status objects in native
 // order, convert their map coordinates, raise each sprite by 40 pixels, and
 // render it through 0x0042A2C4 while the selected surface is configured.
-void draw_status_objects_427a94() noexcept;
+void draw_status_objects() noexcept;
 
 // Native function 0x00427FF2. Rebuild and sort the status object list, draw
 // the 50x80 map-tile flag layer at eight-pixel spacing, render the selected
 // status objects over it, and restore the 0,0x28,0x280,0x1B8 clip rectangle.
-void draw_status_map_layer_427ff2() noexcept;
+void draw_status_map_layer() noexcept;
 
 // Native function 0x00428160. Reduce the status word table, overwrite all
 // 4000 map flags with 9, then redraw the status map layer.
-void redraw_status_map_flags_428160() noexcept;
+void redraw_status_map_flags() noexcept;
 
 // Native function 0x004281B3. Retain the render frame, redraw the map flags,
 // then release the render frame.
-void render_status_map_frame_4281b3() noexcept;
+void render_status_map_frame() noexcept;
 
 // Native function 0x00428B05. Render the status map frame and return zero.
 std::uint32_t render_status_map_428b05() noexcept;
 
 // Native function 0x00428B11. Render the status map frame, restore the
 // loaded palette, and return zero.
-std::uint32_t render_status_map_and_restore_palette_428b11() noexcept;
+std::uint32_t render_status_map_and_restore_palette() noexcept;
 
 }  // namespace caocao::native

@@ -205,7 +205,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_dialog_tracking_procedure_dependencies();
   dialog_tracking_procedure_dependencies() = test_dependencies();
-  set_list_control_tracker_4b68e8(pointer(vector.tracker));
+  set_list_control_tracker(pointer(vector.tracker));
 
   alignas(8) std::array<std::uint8_t, 0x40> receiver_object{};
   alignas(8) std::array<std::uint8_t, 0x20> holder_object{};
@@ -218,20 +218,20 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x0046D0F8U) {
-    result = dialog_tracking_window_46d0f8(
+    result = dialog_tracking_window(
         pointer(vector.window), vector.message, vector.wparam,
         reinterpret_cast<std::uintptr_t>(holder_object.data()));
   } else if (vector.operation == 0x0046D22EU) {
-    result = dialog_tracking_message_46d22e(
+    result = dialog_tracking_message(
         receiver_object.data(), nullptr, vector.message, vector.wparam,
         vector.lparam);
   }
 
-  const auto tracker = value(list_control_tracker_4b68e8());
+  const auto tracker = value(list_control_tracker());
   const auto holder = *reinterpret_cast<const std::uint32_t*>(
       holder_object.data() + 4U);
   reset_dialog_tracking_procedure_dependencies();
-  set_list_control_tracker_4b68e8(nullptr);
+  set_list_control_tracker(nullptr);
   current.receiver_object = nullptr;
   current.holder_object = nullptr;
   return "name=" + vector.name + " result=" + hex32(result) +

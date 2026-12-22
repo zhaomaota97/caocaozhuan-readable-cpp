@@ -19,9 +19,9 @@ std::uint32_t window_height_48e85c = 0x1e0U;
 std::uint32_t game_window_4b6a68 = 0;
 NativeWindowRectangle window_rectangle_4b7548{};
 
-constexpr std::array<char, 8> window_title_48e848{
+constexpr std::array<char, 8> window_title{
     '\xc8', '\xfd', '\xb9', '\xfa', '\xd6', '\xbe', '\xb2', '\xdc'};
-constexpr std::array<char, 5> window_title_tail_48e850{
+constexpr std::array<char, 5> window_title_tail{
     '\xb2', '\xd9', '\xb4', '\xab', '\0'};
 
 std::uint32_t low_word_pair(std::int32_t first, std::int32_t second) noexcept {
@@ -75,7 +75,7 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
   window_width_48e858 = state.width_48e858;
   window_height_48e85c = state.height_48e85c;
   game_window_4b6a68 = state.game_window_4b6a68;
-  set_active_window_handle_4b6a8c(state.size_window_4b6a8c);
+  set_active_window_handle(state.size_window_4b6a8c);
   window_rectangle_4b7548 = {
       state.rectangle_4b7548.left, state.rectangle_4b7548.top,
       state.rectangle_4b7548.right, state.rectangle_4b7548.bottom};
@@ -89,25 +89,25 @@ WindowLayoutSnapshot window_layout_snapshot() noexcept {
   result.height_48e85c = window_height_48e85c;
   result.game_window_4b6a68 = game_window_4b6a68;
   result.size_window_4b6a8c =
-      static_cast<std::uint32_t>(active_window_handle_4b6a8c());
+      static_cast<std::uint32_t>(active_window_handle());
   result.rectangle_4b7548 = {
       window_rectangle_4b7548.left, window_rectangle_4b7548.top,
       window_rectangle_4b7548.right, window_rectangle_4b7548.bottom};
   return result;
 }
 
-void* window_layout_object_4b4250() noexcept {
+void* window_layout_object() noexcept {
   return window_rectangle_4b4250.data();
 }
 
-void set_window_layout_origin_47b739(std::int32_t x,
+void set_window_layout_origin(std::int32_t x,
                                      std::int32_t y) noexcept {
   auto* rectangle = window_rectangle_4b4250.data();
   store_u32_455f3f(rectangle, static_cast<std::uint32_t>(x));
   store_u32_455f66(rectangle, static_cast<std::uint32_t>(y));
 }
 
-NativeWindowRectangle* window_frame_bounds_47b75a(
+NativeWindowRectangle* window_frame_bounds(
     NativeWindowRectangle* output) noexcept {
   const auto first_metric = get_get_system_metrics_entry()(0x37);
   const auto second_metric = get_get_system_metrics_entry()(4);
@@ -165,7 +165,7 @@ NativeWindowRectangle* window_frame_bounds_47b75a(
   return output;
 }
 
-NativeWindowRectangle* auxiliary_frame_bounds_47bac7(
+NativeWindowRectangle* auxiliary_frame_bounds(
     NativeWindowRectangle* output) noexcept {
   const auto first_metric = get_get_system_metrics_entry()(0x37);
   const auto second_metric = get_get_system_metrics_entry()(4);
@@ -185,13 +185,13 @@ NativeWindowRectangle* auxiliary_frame_bounds_47bac7(
   return output;
 }
 
-void restore_window_frame_47bb9f() noexcept {
+void restore_window_frame() noexcept {
   NativeWindowRectangle auxiliary{};
-  auxiliary_frame_bounds_47bac7(&auxiliary);
+  auxiliary_frame_bounds(&auxiliary);
   const auto game_window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(game_window_4b6a68));
   const auto size_window = reinterpret_cast<void*>(
-      active_window_handle_4b6a8c());
+      active_window_handle());
   if (get_is_iconic_entry()(game_window) != 0) {
     get_show_window_entry()(game_window, 9);
   }
@@ -207,25 +207,25 @@ void restore_window_frame_47bb9f() noexcept {
                                   low_word_pair(width, message_height))));
 
   char title[13]{};
-  for (std::size_t index = 0; index < window_title_48e848.size(); ++index) {
-    title[index] = window_title_48e848[index];
+  for (std::size_t index = 0; index < window_title.size(); ++index) {
+    title[index] = window_title[index];
   }
-  for (std::size_t index = 0; index < window_title_tail_48e850.size(); ++index) {
-    title[window_title_48e848.size() + index] =
-        window_title_tail_48e850[index];
+  for (std::size_t index = 0; index < window_title_tail.size(); ++index) {
+    title[window_title.size() + index] =
+        window_title_tail[index];
   }
   get_set_window_text_entry()(game_window, title);
   get_repaint_window_entry()(game_window);
 }
 
-void maximize_game_window_47bc6b() noexcept {
+void maximize_game_window() noexcept {
   get_show_window_entry()(
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(game_window_4b6a68)),
       3);
 }
 
-void set_game_window_border_47bc88(std::int32_t enabled) noexcept {
+void set_game_window_border(std::int32_t enabled) noexcept {
   const auto game_window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(game_window_4b6a68));
   auto style = get_get_window_long_entry()(game_window, -16);
@@ -243,24 +243,24 @@ void set_game_window_border_47bc88(std::int32_t enabled) noexcept {
   }
 
   char title[13]{};
-  for (std::size_t index = 0; index < window_title_48e848.size(); ++index) {
-    title[index] = window_title_48e848[index];
+  for (std::size_t index = 0; index < window_title.size(); ++index) {
+    title[index] = window_title[index];
   }
-  for (std::size_t index = 0; index < window_title_tail_48e850.size(); ++index) {
-    title[window_title_48e848.size() + index] =
-        window_title_tail_48e850[index];
+  for (std::size_t index = 0; index < window_title_tail.size(); ++index) {
+    title[window_title.size() + index] =
+        window_title_tail[index];
   }
   get_set_window_text_entry()(game_window, title);
   get_repaint_window_entry()(game_window);
 }
 
-void preserve_window_layout_extents_47bd6e() noexcept {
+void preserve_window_layout_extents() noexcept {
   auto* rectangle = window_rectangle_4b4250.data();
   store_u32_455ea3(rectangle, field_u32_455e44(rectangle));
   store_u32_455eca(rectangle, field_u32_455e6b(rectangle));
 }
 
-void* choose_window_placement_47bde5(void* window,
+void* choose_window_placement(void* window,
                                      void* placement) noexcept {
   auto* output = static_cast<std::int32_t*>(placement);
   if (field_u32_455d83(window_rectangle_4b4250.data()) == 0) {
@@ -282,9 +282,9 @@ void* choose_window_placement_47bde5(void* window,
   }
 
   NativeWindowRectangle bounds{};
-  window_frame_bounds_47b75a(&bounds);
+  window_frame_bounds(&bounds);
   NativeWindowRectangle auxiliary{};
-  auxiliary_frame_bounds_47bac7(&auxiliary);
+  auxiliary_frame_bounds(&auxiliary);
 
   output[6] = wrapping_subtract(auxiliary.right, auxiliary.left);
   output[7] = wrapping_add(
@@ -298,7 +298,7 @@ void* choose_window_placement_47bde5(void* window,
   return placement;
 }
 
-void constrain_window_layout_47b410(std::int32_t x,
+void constrain_window_layout(std::int32_t x,
                                     std::int32_t y) noexcept {
   auto* rectangle = window_rectangle_4b4250.data();
   const auto left = static_cast<std::int32_t>((x / 0x30) * 0x30);
@@ -324,7 +324,7 @@ void constrain_window_layout_47b410(std::int32_t x,
   store_u32_455e7c(rectangle, limited_bottom - 0x28U);
 }
 
-void reset_window_layout_47b4f7() noexcept {
+void reset_window_layout() noexcept {
   const auto game_window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(game_window_4b6a68));
   if (get_is_iconic_entry()(game_window) != 0) {
@@ -369,22 +369,22 @@ void reset_window_layout_47b4f7() noexcept {
   get_select_surface_draw_base_entry()(0);
   get_resize_game_window_entry()(outer_width, outer_height, 0U);
 
-  calculate_selected_surface_clip_47d281(
+  calculate_selected_surface_clip(
       0, 0, static_cast<std::int32_t>(field_u32_455e44(rectangle)),
       static_cast<std::int32_t>(field_u32_455e6b(rectangle)));
   get_send_message_entry()(
-      reinterpret_cast<void*>(active_window_handle_4b6a8c()),
+      reinterpret_cast<void*>(active_window_handle()),
       5U, 0,
       static_cast<std::intptr_t>(
           low_word_pair(outer_width, outer_height)));
 
   char title[13]{};
-  for (std::size_t index = 0; index < window_title_48e848.size(); ++index) {
-    title[index] = window_title_48e848[index];
+  for (std::size_t index = 0; index < window_title.size(); ++index) {
+    title[index] = window_title[index];
   }
-  for (std::size_t index = 0; index < window_title_tail_48e850.size(); ++index) {
-    title[window_title_48e848.size() + index] =
-        window_title_tail_48e850[index];
+  for (std::size_t index = 0; index < window_title_tail.size(); ++index) {
+    title[window_title.size() + index] =
+        window_title_tail[index];
   }
   get_set_window_text_entry()(game_window, title);
   get_repaint_window_entry()(game_window);

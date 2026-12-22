@@ -55,21 +55,21 @@ void reset_action_equipment_object_dependencies() noexcept;
 
 // Native helper 0x00409580. Read the class-indexed byte from one fixed
 // 0x46-byte equipment-slot record at entry + 0x11 + class_index.
-std::uint32_t __fastcall action_equipment_slot_byte_409580(
+std::uint32_t __fastcall action_equipment_slot_byte(
     const void* entry, void*, std::uint32_t class_index) noexcept;
 
-std::uint8_t* differential_action_equipment_table_4af4c0(
+std::uint8_t* differential_action_equipment_table(
     std::size_t& byte_count) noexcept;
 
 // Native function 0x004658C0. Initialize or notify the fixed equipment-list
 // object, then filter all 68 equipment slots through the selected action
 // record's class byte and level. Matching slots are appended to row zero,
 // followed by a layout refresh and the native row-zero selection call.
-void __fastcall refresh_action_equipment_object_4658c0(
+void __fastcall refresh_action_equipment_object(
     void* object, void* unused_edx) noexcept;
 
 // Native function 0x00478615. Refresh control 0x521's fixed 0x004B6C78
 // equipment object only when that child window exists.
-void __cdecl refresh_action_equipment_panel_478615(void* dialog) noexcept;
+void __cdecl refresh_action_equipment_panel(void* dialog) noexcept;
 
 }  // namespace caocao::native

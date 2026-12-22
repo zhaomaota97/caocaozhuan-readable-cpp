@@ -33,16 +33,16 @@ std::uint32_t __fastcall default_block_mask(
 
 std::uint32_t __fastcall default_field_predicate(
     const void* object, void* unused_edx) noexcept {
-  return action_field_meets_fifth_44015a(object, unused_edx, 0U);
+  return action_field_meets_fifth(object, unused_edx, 0U);
 }
 
 std::uint32_t __cdecl default_unit_class(
     std::uint32_t unit_index) noexcept {
-  return unit_class_code_43e515(unit_index);
+  return unit_class_code(unit_index);
 }
 
 std::uint8_t __cdecl default_mode() noexcept {
-  return fixed_condition_state_4b3d08()[5U];
+  return fixed_condition_state()[5U];
 }
 
 std::uint32_t __fastcall default_record_mask(
@@ -54,7 +54,7 @@ std::uint32_t __fastcall default_record_mask(
 std::uintptr_t __fastcall default_lookup(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       object, offset, first_index, count));
 }
 
@@ -86,24 +86,24 @@ constexpr UnitImageRenderDependencies kDefaultImageDependencies = {
     &default_mode,
     &default_lookup,
     &copy_bytes_47fcfd,
-    &masked_byte_copy_430a07,
-    &reverse_dialog_rows_41ee53,
-    &draw_map_offset_bitmap_451913,
+    &masked_byte_copy,
+    &reverse_dialog_rows,
+    &draw_map_offset_bitmap,
 };
 
 constexpr MapUnitDrawDependencies kDefaultDrawDependencies = {
-    &select_unit_sprite_43e572,
-    &differential_unit_record_4b2c50,
+    &select_unit_sprite,
+    &differential_unit_record,
     &copy_bytes_47fcfd,
     &default_block_mask,
     &default_record_field,
-    &tint_session_image_430480,
+    &tint_session_image,
     &default_record_mask,
     &default_mode,
-    &adjust_palette_bitmap_43053e,
-    &render_unit_image_45137c,
+    &adjust_palette_bitmap,
+    &render_unit_image,
     &default_lookup,
-    &draw_map_offset_bitmap_451913,
+    &draw_map_offset_bitmap,
 };
 
 UnitSpriteSelectionDependencies selection_dependencies =
@@ -119,7 +119,7 @@ std::uint32_t texture_offset(bool width_is_64, std::uint32_t offset_64,
 void draw_status_icon(
     MapUnitDrawDependencies& hooks, std::int32_t x, std::int32_t y,
     std::uint32_t mask) noexcept {
-  const auto mode = hooks.condition_mode_41c2d0();
+  const auto mode = hooks.condition_mode();
   const auto odd = (mode & 1U) != 0U;
   const auto draw = [&](std::uint32_t texture_offset_45218f,
                         std::int32_t offset_x) {
@@ -181,13 +181,13 @@ void reset_map_unit_draw_dependencies() noexcept {
   draw_dependencies = kDefaultDrawDependencies;
 }
 
-std::uintptr_t __cdecl select_unit_sprite_43e572(
+std::uintptr_t __cdecl select_unit_sprite(
     std::uint32_t unit_index) noexcept {
   auto& hooks = selection_dependencies;
-  auto* const record = differential_unit_record_4b2c50(unit_index);
+  auto* const record = differential_unit_record(unit_index);
   const auto has_24 = hooks.block_mask_425af0(record, nullptr, 2U) != 0U ||
       hooks.block_mask_425af0(record, nullptr, 4U) != 0U;
-  const auto predicate = hooks.field_predicate_44015a(record, nullptr) != 0U;
+  const auto predicate = hooks.field_predicate(record, nullptr) != 0U;
   std::uint32_t sprite_class = 9U;
   if (!predicate) {
     const auto unit_class = hooks.unit_class_43e515(unit_index);
@@ -195,8 +195,8 @@ std::uintptr_t __cdecl select_unit_sprite_43e572(
   }
   if (!has_24) {
     if (hooks.record_mask_4066e0(record, nullptr, 2U) == 0U) {
-      if ((hooks.condition_mode_41c2d0() & 1U) != 0U) ++sprite_class;
-    } else if ((hooks.condition_mode_41c2d0() >> 2U) != 0U) {
+      if ((hooks.condition_mode() & 1U) != 0U) ++sprite_class;
+    } else if ((hooks.condition_mode() >> 2U) != 0U) {
       ++sprite_class;
     }
   }
@@ -206,7 +206,7 @@ std::uintptr_t __cdecl select_unit_sprite_43e572(
       offset, 0U, 4U);
 }
 
-void __cdecl render_unit_image_45137c(
+void __cdecl render_unit_image(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t unit_index,
     const std::uint8_t* pixels) noexcept {
@@ -215,7 +215,7 @@ void __cdecl render_unit_image_45137c(
   alignas(4) std::array<std::uint8_t, 0x1000> overlay{};
   hooks.copy_47fcfd(pixels, foreground.data(), width * height);
 
-  auto* const record = differential_unit_record_4b2c50(unit_index & 0xffU);
+  auto* const record = differential_unit_record(unit_index & 0xffU);
   const auto coordinates = hooks.record_coordinates_403360(record, nullptr);
   const auto action = hooks.action_code_435991(
       reinterpret_cast<const std::uint8_t*>(coordinates));
@@ -252,7 +252,7 @@ void __cdecl render_unit_image_45137c(
   if (action == 13U) {
     const auto unit_class = hooks.class_byte_43e320(record);
     const auto parity = static_cast<std::uint32_t>(
-        hooks.condition_mode_41c2d0() & 1U) * width * height;
+        hooks.condition_mode() & 1U) * width * height;
     std::uint32_t offset = 0U;
     switch (unit_class) {
       case 0:
@@ -292,7 +292,7 @@ void __cdecl render_unit_image_45137c(
   if (action == 13U) {
     const auto unit_class = hooks.class_byte_43e320(record);
     const auto parity = static_cast<std::uint32_t>(
-        hooks.condition_mode_41c2d0() & 1U) * 0x900U;
+        hooks.condition_mode() & 1U) * 0x900U;
     std::uint32_t offset = 0U;
     switch (unit_class) {
       case 0: offset = 0xd3c0U + parity; break;
@@ -319,7 +319,7 @@ void __cdecl render_unit_image_45137c(
   }
 }
 
-void __cdecl draw_map_unit_43eb1f(
+void __cdecl draw_map_unit(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept {
   auto& hooks = map_unit_draw_dependencies();
   alignas(4) std::array<std::uint8_t, 0x900> pixels{};
@@ -335,7 +335,7 @@ void __cdecl draw_map_unit_43eb1f(
     hooks.tint_430480(pixels.data(), 0x30, 0x30, 4U);
   }
   if (hooks.record_mask_4066e0(record, nullptr, 0x10U) != 0U &&
-      (hooks.condition_mode_41c2d0() & 3U) > 1U) {
+      (hooks.condition_mode() & 3U) > 1U) {
     hooks.adjust_43053e(pixels.data(), 0x30, 0x30, 4U, 8U, 4U);
   }
 

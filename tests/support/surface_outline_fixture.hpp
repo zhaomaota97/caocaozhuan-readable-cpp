@@ -126,14 +126,14 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b7f58U + word_offset, 0U);
   set_word(0x004b7a90U + word_offset, 0U);
   set_word(0x004b7c20U + word_offset, 0U);
-  expand_palette_bitmask_47d723(vector["pattern_bits"]);
+  expand_palette_bitmask(vector["pattern_bits"]);
 
   const std::array<std::int32_t, 4> rectangle = {
       std::bit_cast<std::int32_t>(vector["x1"]),
       std::bit_cast<std::int32_t>(vector["y1"]),
       std::bit_cast<std::int32_t>(vector["x2"]),
       std::bit_cast<std::int32_t>(vector["y2"])};
-  draw_surface_rectangle_outline_47df7b(rectangle);
+  draw_surface_rectangle_outline(rectangle);
 
   const auto state = surface_update_snapshot();
   std::ostringstream output;

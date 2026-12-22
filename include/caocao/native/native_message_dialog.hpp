@@ -25,7 +25,7 @@ void __cdecl show_native_error_message_474bd7(
 
 // Native function 0x00474C11. Use the same formatting path and show the
 // 0x2035 confirmation message box, returning true only for IDYES.
-bool __cdecl confirm_native_message_474c11(
+bool __cdecl confirm_native_message(
     const char* format, ...) noexcept;
 
 }  // namespace caocao::native

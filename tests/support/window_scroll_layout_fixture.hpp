@@ -277,13 +277,13 @@ inline std::string run(const Vector& vector) {
   }
 
   if (vector.operation == 0x470b00U) {
-    layout_scroll_items_470b00(
+    layout_scroll_items(
         receiver.data(), nullptr, vector.input_width, vector.input_height);
   } else if (vector.operation == 0x470c62U) {
-    scroll_items_to_470c62(
+    scroll_items_to(
         receiver.data(), nullptr, vector.target_position);
   } else if (vector.operation == 0x470df3U) {
-    dispatch_scroll_action_470df3(
+    dispatch_scroll_action(
         receiver.data(), nullptr, vector.action,
         static_cast<std::int16_t>(vector.action_position));
   } else {

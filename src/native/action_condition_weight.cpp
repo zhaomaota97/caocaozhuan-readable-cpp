@@ -36,10 +36,10 @@ std::uint8_t default_record_byte(const void* record) noexcept {
 const ActionConditionWeightDependencies kDefaultDependencies = {
     &field_u8_425ab0,
     &default_action_byte,
-    &action_condition_class_40681a,
+    &action_condition_class,
     &default_record_byte,
     &field_u32_45f670,
-    &action_score_with_floor_4072bd,
+    &action_score_with_floor,
 };
 
 ActionConditionWeightDependencies dependencies = kDefaultDependencies;

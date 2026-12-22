@@ -123,7 +123,7 @@ inline std::string run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_visibility_dependencies() = dependencies();
-  set_action_dialog_visibility_mode_46af6e(
+  set_action_dialog_visibility_mode(
       object.data(), nullptr, vector.next_mode);
   reset_action_dialog_visibility_dependencies();
   return state.events + "state=" + hex32(object[0x08]) + ';';

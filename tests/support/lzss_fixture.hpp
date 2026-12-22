@@ -180,7 +180,7 @@ class Session {
     events.clear();
     file_position = 0;
     chunk_index = 0;
-    reset_lzss_input_state_497af0();
+    reset_lzss_input_state();
     set_lzss_open_entry(&open_resource);
     set_lzss_read_entry(&read_resource);
     set_lzss_seek_entry(&seek_resource);
@@ -209,7 +209,7 @@ class Session {
 };
 
 inline std::string state_text() {
-  const auto& state = lzss_input_state_497af0();
+  const auto& state = lzss_input_state();
   return "remaining=" + hex8(state.remaining) +
          " cursor=" + hex8(state.cursor) +
          " bit_count=" + hex8(state.bit_count) +
@@ -217,7 +217,7 @@ inline std::string state_text() {
 }
 
 inline std::string decode_state_text() {
-  const auto& state = lzss_input_state_497af0();
+  const auto& state = lzss_input_state();
   return "remaining=" + hex8(state.remaining) +
          " bit_count=" + hex8(state.bit_count) +
          " bit_cache=" + hex8(state.bit_cache);
@@ -241,14 +241,14 @@ inline std::string run(const Vector& vector) {
     output << " results=";
     for (std::int32_t index = 0; index < calls; ++index) {
       if (index != 0) output << ',';
-      output << hex8(read_lzss_byte_41f9b0(resource.data()));
+      output << hex8(read_lzss_byte(resource.data()));
     }
     output << ' ' << detail::state_text();
   } else if (vector.operation == "bits") {
     output << " results=";
     for (std::size_t index = 0; index < vector.arguments.size(); ++index) {
       if (index != 0) output << ',';
-      const auto value = read_lzss_bits_41fa24(
+      const auto value = read_lzss_bits(
           resource.data(), vector.arguments[index]);
       output << hex8(static_cast<std::uint32_t>(value));
     }
@@ -259,21 +259,21 @@ inline std::string run(const Vector& vector) {
     for (std::int32_t index = 0; index < calls; ++index) {
       if (index != 0) output << ',';
       output << hex8(static_cast<std::uint32_t>(
-          read_lzss_code_41faba(resource.data())));
+          read_lzss_code(resource.data())));
     }
     output << ' ' << detail::state_text();
   } else if (vector.operation == "decode") {
     std::vector<std::uint8_t> decoded(vector.output_size, 0xCCU);
-    decode_lzss_41fbd7(resource.data(), decoded.data(),
+    decode_lzss(resource.data(), decoded.data(),
                        static_cast<std::int32_t>(vector.output_size));
     output << " output=" << hex_bytes(decoded.data(), decoded.size())
            << ' ' << detail::state_text();
   } else if (vector.operation == "open35" ||
              vector.operation == "open86") {
     const bool result = vector.operation == "open35"
-                            ? read_lzss_resource_41fb35(
+                            ? read_lzss_resource(
                                   resource.data(), vector.path.c_str())
-                            : load_lzss_window_41fb86(
+                            : load_lzss_window(
                                   resource.data(), vector.path.c_str());
     output << " result=" << hex8(result ? 1U : 0U)
            << " dictionary=" << hex_bytes(resource.data() + 4, 0x100);
@@ -284,7 +284,7 @@ inline std::string run(const Vector& vector) {
     auto* destination = vector.operation == "decompress_null"
                             ? nullptr
                             : decoded.data();
-    const auto result = decompress_lzss_resource_41fc89(
+    const auto result = decompress_lzss_resource(
         resource.data(), static_cast<std::int32_t>(vector.index), destination);
     output << " result=" << hex8(result)
            << " output=" << hex_bytes(decoded.data(), decoded.size())
@@ -292,7 +292,7 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == "wrapper_thiscall") {
     std::array<std::uint8_t, 7> decoded{};
     decoded.fill(0xCCU);
-    const auto result = decode_lzss_resource_41c350(
+    const auto result = decode_lzss_resource(
         resource.data(), nullptr, static_cast<std::int32_t>(vector.index),
         decoded.data());
     output << " result=" << hex8(result)
@@ -303,9 +303,9 @@ inline std::string run(const Vector& vector) {
     std::array<std::uint8_t, 7> decoded{};
     decoded.fill(0xCCU);
     if (vector.operation == "wrapper_unit") {
-      decode_fixed_unit_resource_40bc1a(vector.index, decoded.data());
+      decode_fixed_unit_resource(vector.index, decoded.data());
     } else {
-      decode_fixed_ui_resource_41e6e2(vector.index, decoded.data());
+      decode_fixed_ui_resource(vector.index, decoded.data());
     }
     output << " output=" << hex_bytes(decoded.data(), decoded.size())
            << ' ' << detail::decode_state_text();

@@ -60,38 +60,38 @@ void* __stdcall default_create_bitmap(
   return ::CreateBitmap(width, height, planes, bits_per_pixel, bits);
 }
 
-void* __cdecl default_rebuild_surface_409b6d(void* surface) noexcept {
-  return rebuild_surface_bitmap_409b6d(surface);
+void* __cdecl default_rebuild_surface(void* surface) noexcept {
+  return rebuild_surface_bitmap(surface);
 }
 
 void* __cdecl default_initialize_surface_409b08(
     void* surface, void* device_context) noexcept {
-  return initialize_surface_bitmap_409b08(surface, device_context);
+  return initialize_surface_bitmap(surface, device_context);
 }
 
-void* __cdecl default_prepare_surface_bits_40a4a2(
+void* __cdecl default_prepare_surface_bits(
     void* surface, std::uint32_t selector) noexcept {
-  return prepare_surface_bits_40a4a2(surface, selector);
+  return prepare_surface_bits(surface, selector);
 }
 
-void __cdecl default_release_surface_scratch_40a4f0(
+void __cdecl default_release_surface_scratch(
     void* surface) noexcept {
-  release_surface_scratch_40a4f0(surface);
+  release_surface_scratch(surface);
 }
 
-void* __cdecl default_materialize_surface_bits_40a363(
+void* __cdecl default_materialize_surface_bits(
     void* surface) noexcept {
-  return materialize_surface_bits_40a363(surface);
+  return materialize_surface_bits(surface);
 }
 
-void* __cdecl default_refresh_surface_bitmap_40a51c(
+void* __cdecl default_refresh_surface_bitmap(
     void* surface) noexcept {
-  return refresh_surface_bitmap_40a51c(surface);
+  return refresh_surface_bitmap(surface);
 }
 
-std::int32_t __cdecl default_initialize_surface_mask_40a58a(
+std::int32_t __cdecl default_initialize_surface_mask(
     void* surface, std::uint32_t mask_value) noexcept {
-  return initialize_surface_mask_40a58a(surface, mask_value);
+  return initialize_surface_mask(surface, mask_value);
 }
 
 void* __stdcall default_create_image_list(
@@ -106,10 +106,10 @@ std::int32_t __stdcall default_add_image_list(
       static_cast<HBITMAP>(bitmap), static_cast<HBITMAP>(mask));
 }
 
-void __cdecl default_read_palette_rgb_47e9f1(
+void __cdecl default_read_palette_rgb(
     std::int32_t first, std::int32_t count,
     std::uint8_t* output) noexcept {
-  read_palette_rgb_47e9f1(first, count, output);
+  read_palette_rgb(first, count, output);
 }
 
 std::int32_t __stdcall default_draw_image_list(
@@ -208,29 +208,29 @@ std::int32_t __stdcall default_stretch_blt(
       source_height, raster_operation);
 }
 
-std::uint32_t __cdecl default_nested_word_is_positive_40a778(
+std::uint32_t __cdecl default_nested_word_is_positive(
     const void* surface) noexcept {
-  return nested_word_is_positive_40a778(surface);
+  return nested_word_is_positive(surface);
 }
 
 std::uint32_t __cdecl default_surface_height_409c11(
     const void* surface) noexcept {
-  return nested_signed_absolute_409c11(surface);
+  return nested_signed_absolute(surface);
 }
 
 std::uint32_t __cdecl default_surface_width_409bf2(
     const void* surface) noexcept {
-  return nested_word_value_409bf2(surface);
+  return nested_word_value(surface);
 }
 
-std::uint32_t __cdecl default_surface_allocation_size_409c47(
+std::uint32_t __cdecl default_surface_allocation_size(
     const void* surface) noexcept {
-  return nested_allocation_size_409c47(surface);
+  return nested_allocation_size(surface);
 }
 
 std::uint32_t __cdecl default_swap_heap_retry_480ff0(
     std::uint32_t value) noexcept {
-  return swap_startup_heap_retry_flag_480ff0(value);
+  return swap_startup_heap_retry_flag(value);
 }
 
 std::uint32_t __cdecl default_allocate_heap_block_480fe0(
@@ -252,21 +252,21 @@ BitmapSurfaceDependencies dependencies{
     &default_delete_display_dc,
     &default_get_device_caps,
     &default_create_bitmap,
-    &default_rebuild_surface_409b6d,
+    &default_rebuild_surface,
     &default_initialize_surface_409b08,
-    &default_prepare_surface_bits_40a4a2,
-    &default_release_surface_scratch_40a4f0,
-    &default_materialize_surface_bits_40a363,
-    &default_nested_word_is_positive_40a778,
+    &default_prepare_surface_bits,
+    &default_release_surface_scratch,
+    &default_materialize_surface_bits,
+    &default_nested_word_is_positive,
     &default_surface_height_409c11,
     &default_surface_width_409bf2,
-    &default_surface_allocation_size_409c47,
+    &default_surface_allocation_size,
     &default_swap_heap_retry_480ff0,
     &default_allocate_heap_block_480fe0,
     &default_free_heap_block_481020,
     &default_allocation_error_474bd7,
-    &default_refresh_surface_bitmap_40a51c,
-    &default_initialize_surface_mask_40a58a,
+    &default_refresh_surface_bitmap,
+    &default_initialize_surface_mask,
     &default_create_image_list,
     &default_add_image_list,
     &default_draw_image_list,
@@ -284,7 +284,7 @@ BitmapSurfaceDependencies dependencies{
     &default_create_compatible_dc,
     &default_select_object,
     &default_stretch_blt,
-    &default_read_palette_rgb_47e9f1,
+    &default_read_palette_rgb,
 };
 
 void* load_pointer(const void* address) noexcept {
@@ -331,21 +331,21 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_delete_display_dc,
       &default_get_device_caps,
       &default_create_bitmap,
-      &default_rebuild_surface_409b6d,
+      &default_rebuild_surface,
       &default_initialize_surface_409b08,
-      &default_prepare_surface_bits_40a4a2,
-      &default_release_surface_scratch_40a4f0,
-      &default_materialize_surface_bits_40a363,
-      &default_nested_word_is_positive_40a778,
+      &default_prepare_surface_bits,
+      &default_release_surface_scratch,
+      &default_materialize_surface_bits,
+      &default_nested_word_is_positive,
       &default_surface_height_409c11,
       &default_surface_width_409bf2,
-      &default_surface_allocation_size_409c47,
+      &default_surface_allocation_size,
       &default_swap_heap_retry_480ff0,
       &default_allocate_heap_block_480fe0,
       &default_free_heap_block_481020,
       &default_allocation_error_474bd7,
-      &default_refresh_surface_bitmap_40a51c,
-      &default_initialize_surface_mask_40a58a,
+      &default_refresh_surface_bitmap,
+      &default_initialize_surface_mask,
       &default_create_image_list,
       &default_add_image_list,
       &default_draw_image_list,
@@ -363,16 +363,16 @@ void reset_bitmap_surface_dependencies() noexcept {
       &default_create_compatible_dc,
       &default_select_object,
       &default_stretch_blt,
-      &default_read_palette_rgb_47e9f1,
+      &default_read_palette_rgb,
   };
 }
 
-std::int32_t __fastcall surface_resource_triplets_differ_40a79d(
+std::int32_t __fastcall surface_resource_triplets_differ(
     const void* object) noexcept {
   const auto* bytes = static_cast<const std::uint8_t*>(object);
   for (std::uint32_t index = 0; index <= 0x47U; ++index) {
     std::uint8_t runtime_triplet[3]{};
-    dependencies.read_palette_rgb_47e9f1(
+    dependencies.read_palette_rgb(
         static_cast<std::int32_t>(index + 0xAEU), 1, runtime_triplet);
     const std::size_t offset = 0x34U + index * 3U;
     if (bytes[offset] != runtime_triplet[0] ||
@@ -384,7 +384,7 @@ std::int32_t __fastcall surface_resource_triplets_differ_40a79d(
   return 0;
 }
 
-void shade_palette_bitmap_4306aa(std::uint8_t* pixels,
+void shade_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t blue,
     std::uint8_t green, std::uint8_t red, std::uint8_t transparent,
     std::int32_t mode) noexcept {
@@ -430,7 +430,7 @@ void shade_palette_bitmap_4306aa(std::uint8_t* pixels,
   }
 }
 
-void grayscale_palette_bitmap_43087a(std::uint8_t* pixels,
+void grayscale_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height) noexcept {
   auto& state = palette_blend_state();
   const auto* palette = state.palette_497770.data();
@@ -450,7 +450,7 @@ void grayscale_palette_bitmap_43087a(std::uint8_t* pixels,
   }
 }
 
-void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
+void checkerboard_fill_bitmap(std::uint8_t* pixels,
     std::uint32_t width, std::uint32_t height, std::int32_t clear,
     std::uint8_t fill) noexcept {
   for (std::uint32_t y = 0; y < height; ++y) {
@@ -462,7 +462,7 @@ void checkerboard_fill_bitmap_430948(std::uint8_t* pixels,
   }
 }
 
-std::uint8_t average_palette_indexes_430a76(
+std::uint8_t average_palette_indexes(
     std::uint8_t left, std::uint8_t right) noexcept {
   const auto& state = palette_blend_state();
   std::array<std::uint8_t, 3> channels{};
@@ -483,7 +483,7 @@ std::uint8_t average_palette_indexes_430a76(
   return state.lookup_4b1b28[lookup_index];
 }
 
-void magnify_blend_palette_bitmap_430a76(const std::uint8_t* pixels,
+void magnify_blend_palette_bitmap(const std::uint8_t* pixels,
     std::uint8_t* output, std::uint32_t width,
     std::uint32_t height) noexcept {
   const std::uint32_t output_stride = width * 4U;
@@ -503,22 +503,22 @@ void magnify_blend_palette_bitmap_430a76(const std::uint8_t* pixels,
 
       if (x + 1U < width && pixels[source_index] != 0U &&
           pixels[source_index + 1U] != 0U) {
-        output[bottom_right] = average_palette_indexes_430a76(
+        output[bottom_right] = average_palette_indexes(
             pixels[source_index], pixels[source_index + 1U]);
         output[top_right] = output[bottom_right];
       }
       if (y + 1U < height && pixels[source_index] != 0U &&
           pixels[source_index + width] != 0U) {
-        output[bottom_left] = average_palette_indexes_430a76(
+        output[bottom_left] = average_palette_indexes(
             pixels[source_index], pixels[source_index + width]);
       }
       if (output[top_left] != output[top_right] ||
           output[top_left] != output[bottom_left]) {
-        output[bottom_right] = average_palette_indexes_430a76(
+        output[bottom_right] = average_palette_indexes(
             output[top_right], output[bottom_left]);
         if (y + 1U < height && x + 1U < width &&
             pixels[source_index + width + 1U] != 0U) {
-          output[bottom_right] = average_palette_indexes_430a76(
+          output[bottom_right] = average_palette_indexes(
               pixels[source_index + width + 1U], output[bottom_right]);
         }
       }
@@ -537,21 +537,21 @@ void magnify_blend_palette_bitmap_430a76(const std::uint8_t* pixels,
 
       if (x != 0U && pixels[source_index - 1U] != 0U) {
         if (y != 0U && pixels[source_index - width] != 0U) {
-          output[top_left] = average_palette_indexes_430a76(
+          output[top_left] = average_palette_indexes(
               pixels[source_index - width], pixels[source_index - 1U]);
         }
         if (y + 1U < height && pixels[source_index + width] != 0U) {
-          output[bottom_left] = average_palette_indexes_430a76(
+          output[bottom_left] = average_palette_indexes(
               pixels[source_index + width], pixels[source_index - 1U]);
         }
       }
       if (x + 1U < width && pixels[source_index + 1U] != 0U) {
         if (y != 0U && pixels[source_index - width] != 0U) {
-          output[top_right] = average_palette_indexes_430a76(
+          output[top_right] = average_palette_indexes(
               pixels[source_index - width], pixels[source_index + 1U]);
         }
         if (y + 1U < height && pixels[source_index + width] != 0U) {
-          output[bottom_right] = average_palette_indexes_430a76(
+          output[bottom_right] = average_palette_indexes(
               pixels[source_index + width], pixels[source_index + 1U]);
         }
       }
@@ -559,7 +559,7 @@ void magnify_blend_palette_bitmap_430a76(const std::uint8_t* pixels,
   }
 }
 
-void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,
+void add_tint_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t tint) noexcept {
   auto& state = palette_blend_state();
   const auto* palette = state.palette_497770.data();
@@ -571,7 +571,7 @@ void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,
     const std::size_t offset = static_cast<std::size_t>(pixel) * 3U;
     std::array<std::uint8_t, 3> channels{};
     for (std::size_t channel = 0; channel < channels.size(); ++channel) {
-      channels[channel] = static_cast<std::uint8_t>(saturating_byte_sum_47fab5(
+      channels[channel] = static_cast<std::uint8_t>(saturating_byte_sum(
           palette[offset + channel], tint, 0x0fU));
     }
     const std::uint32_t lookup_index =
@@ -581,7 +581,7 @@ void add_tint_palette_bitmap_4303c0(std::uint8_t* pixels,
   }
 }
 
-void adjust_palette_bitmap_43053e(std::uint8_t* pixels,
+void adjust_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t blue,
     std::uint8_t green, std::uint8_t red) noexcept {
   auto& state = palette_blend_state();
@@ -597,11 +597,11 @@ void adjust_palette_bitmap_43053e(std::uint8_t* pixels,
     for (std::size_t channel = 0; channel < channels.size(); ++channel) {
       const auto value = setting[channel];
       channels[channel] = value < 8U
-                              ? byte_saturating_subtract_47fad0(
+                              ? byte_saturating_subtract(
                                     palette[offset + channel],
                                     value == 0U ? 0x0fU : (7U - value) * 2U)
                               : static_cast<std::uint8_t>(
-                                    saturating_byte_sum_47fab5(
+                                    saturating_byte_sum(
                                         palette[offset + channel],
                                         static_cast<std::uint8_t>(
                                             value * 2U - 0x0eU),
@@ -614,11 +614,11 @@ void adjust_palette_bitmap_43053e(std::uint8_t* pixels,
   }
 }
 
-std::int32_t __fastcall shade_surface_palette_40aa39(
+std::int32_t __fastcall shade_surface_palette(
     void* surface, std::uint32_t color, std::int32_t mode) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(surface);
   std::uint8_t highlight[3]{};
-  dependencies.read_palette_rgb_47e9f1(0x12, 1, highlight);
+  dependencies.read_palette_rgb(0x12, 1, highlight);
 
   auto blue = static_cast<std::uint8_t>(color);
   auto green = static_cast<std::uint8_t>(color >> 8U);
@@ -631,7 +631,7 @@ std::int32_t __fastcall shade_surface_palette_40aa39(
     blue = static_cast<std::uint8_t>(palette[offset + 2U] << 4U);
   }
 
-  const auto depth = display_bit_depth_4096a0(nullptr);
+  const auto depth = display_bit_depth(nullptr);
   const bool initialized = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(load_pointer(bytes + 0x18U))) != 0U;
   if (depth >= 9 && initialized) {
@@ -644,7 +644,7 @@ std::int32_t __fastcall shade_surface_palette_40aa39(
     const std::uint32_t base = static_cast<std::uint32_t>(palette[0x80U]) +
                                palette[0x81U] + palette[0x82U];
     if (base != 0U) {
-      const auto count = surface_palette_entry_count_409eec(surface) & 0xffffU;
+      const auto count = surface_palette_entry_count(surface) & 0xffffU;
       for (std::uint32_t index = 0; index < count; ++index) {
         auto* entry = palette + static_cast<std::size_t>(index) * 4U;
         const std::uint32_t entry_sum = static_cast<std::uint32_t>(entry[0]) +
@@ -664,7 +664,7 @@ std::int32_t __fastcall shade_surface_palette_40aa39(
   }
 
   if (highlight[0] > 0x0eU) {
-    shade_palette_bitmap_4306aa(
+    shade_palette_bitmap(
         static_cast<std::uint8_t*>(load_pointer(bytes + kBitsOffset)), 0x30,
         0x30, blue, green, red, 0x16, mode);
     return 1;
@@ -672,7 +672,7 @@ std::int32_t __fastcall shade_surface_palette_40aa39(
   return 0;
 }
 
-std::int32_t display_bit_depth_4096a0(void* device_context) noexcept {
+std::int32_t display_bit_depth(void* device_context) noexcept {
   const bool created = device_context == nullptr;
   if (created) device_context = dependencies.create_display_dc();
   const auto depth = dependencies.get_device_caps(device_context, 12);
@@ -680,7 +680,7 @@ std::int32_t display_bit_depth_4096a0(void* device_context) noexcept {
   return depth;
 }
 
-std::uint32_t surface_palette_entry_count_409eec(
+std::uint32_t surface_palette_entry_count(
     const void* surface) noexcept {
   const auto surface_value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(surface));
@@ -704,10 +704,10 @@ std::uint32_t surface_palette_entry_count_409eec(
   return high_word | static_cast<std::uint16_t>(header_word);
 }
 
-std::int32_t create_surface_palette_409d6e(
+std::int32_t create_surface_palette(
     void* surface, void* device_context) noexcept {
   const auto entry_count = static_cast<std::uint16_t>(
-      surface_palette_entry_count_409eec(surface));
+      surface_palette_entry_count(surface));
   if (entry_count != 0U) {
     const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
     const auto allocation_size =
@@ -748,15 +748,15 @@ std::int32_t create_surface_palette_409d6e(
   return 0;
 }
 
-std::uint32_t select_surface_palette_409f80(
+std::uint32_t select_surface_palette(
     void* surface, void* device_context) noexcept {
   std::uint32_t realized = 0;
-  const auto depth = display_bit_depth_4096a0(device_context);
+  const auto depth = display_bit_depth(device_context);
   if (depth > 8) return realized;
 
   if (load_pointer(static_cast<const std::uint8_t*>(surface) + 0x0cU) ==
       nullptr) {
-    (void)create_surface_palette_409d6e(surface, device_context);
+    (void)create_surface_palette(surface, device_context);
   }
   const auto palette = load_pointer(
       static_cast<const std::uint8_t*>(surface) + 0x0cU);
@@ -767,7 +767,7 @@ std::uint32_t select_surface_palette_409f80(
   return realized;
 }
 
-std::int32_t stretch_surface_dibits_409fe8(
+std::int32_t stretch_surface_dibits(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept {
@@ -786,7 +786,7 @@ std::int32_t stretch_surface_dibits_409fe8(
         dependencies.surface_height_409c11(surface));
   }
 
-  (void)select_surface_palette_409f80(surface, device_context);
+  (void)select_surface_palette(surface, device_context);
   (void)dependencies.set_stretch_blt_mode(device_context, 3);
   const auto source_height = static_cast<std::int32_t>(
       dependencies.surface_height_409c11(surface));
@@ -799,13 +799,13 @@ std::int32_t stretch_surface_dibits_409fe8(
   return 1;
 }
 
-std::int32_t stretch_surface_bitmap_40a095(
+std::int32_t stretch_surface_bitmap(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept {
   if (load_pointer(static_cast<const std::uint8_t*>(surface) + 0x10U) ==
       nullptr) {
-    if (dependencies.rebuild_surface_409b6d(surface) == nullptr) return 0;
+    if (dependencies.rebuild_surface(surface) == nullptr) return 0;
   }
   if (destination_width < 0) {
     destination_width = static_cast<std::int32_t>(
@@ -839,17 +839,17 @@ std::int32_t render_surface_40a154(
       load_pointer(static_cast<const std::uint8_t*>(surface) + 0U));
   if (header == nullptr) return 0;
   const auto display_depth =
-      static_cast<std::uint32_t>(display_bit_depth_4096a0(device_context));
+      static_cast<std::uint32_t>(display_bit_depth(device_context));
   const auto header_depth = static_cast<std::uint32_t>(load_u16(header + 0x0eU));
   if (display_depth == header_depth) {
-    return stretch_surface_bitmap_40a095(surface, device_context,
+    return stretch_surface_bitmap(surface, device_context,
         destination_x, destination_y, destination_width, destination_height);
   }
-  return stretch_surface_dibits_409fe8(surface, device_context, destination_x,
+  return stretch_surface_dibits(surface, device_context, destination_x,
       destination_y, destination_width, destination_height);
 }
 
-bool load_bitmap_resource_40971d(
+bool load_bitmap_resource(
     void* surface, void* module, std::uint32_t resource_id) noexcept {
   destroy_surface_409caa(surface);
   const auto* const name = reinterpret_cast<const char*>(
@@ -865,7 +865,7 @@ bool load_bitmap_resource_40971d(
   store_pointer(byte_offset(surface, kBitmapInfoOffset), locked);
   store_pointer(byte_offset(surface, kBitsOffset), locked);
   const auto palette_entries =
-      surface_palette_entry_count_409eec(surface) & 0xffffU;
+      surface_palette_entry_count(surface) & 0xffffU;
   const auto bits_value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(locked));
   store_pointer(byte_offset(surface, kBitsOffset),
@@ -874,7 +874,7 @@ bool load_bitmap_resource_40971d(
   return true;
 }
 
-void* initialize_surface_bitmap_409b08(
+void* initialize_surface_bitmap(
     void* surface, void* device_context) noexcept {
   void* const bitmap_info = load_pointer(
       byte_offset(surface, kBitmapInfoOffset));
@@ -892,13 +892,13 @@ void* initialize_surface_bitmap_409b08(
   return bitmap;
 }
 
-void release_surface_scratch_40a4f0(void* surface) noexcept {
+void release_surface_scratch(void* surface) noexcept {
   const auto scratch = load_u32(byte_offset(surface, kScratchBitsOffset));
   dependencies.free_heap_block_481020(scratch);
   store_u32(byte_offset(surface, kScratchBitsOffset), 0U);
 }
 
-void* materialize_surface_bits_40a363(void* surface) noexcept {
+void* materialize_surface_bits(void* surface) noexcept {
   void* const bitmap_info = load_pointer(
       byte_offset(surface, kBitmapInfoOffset));
   void* const source = load_pointer(byte_offset(surface, kBitsOffset));
@@ -907,10 +907,10 @@ void* materialize_surface_bits_40a363(void* surface) noexcept {
   const auto height = dependencies.surface_height_409c11(surface);
   if (height == 0U) return nullptr;
 
-  dependencies.release_surface_scratch_40a4f0(surface);
+  dependencies.release_surface_scratch(surface);
   const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
   const auto allocation_size =
-      dependencies.surface_allocation_size_409c47(surface);
+      dependencies.surface_allocation_size(surface);
   const auto allocation =
       dependencies.allocate_heap_block_480fe0(allocation_size);
   store_u32(byte_offset(surface, kScratchBitsOffset), allocation);
@@ -922,7 +922,7 @@ void* materialize_surface_bits_40a363(void* surface) noexcept {
   }
 
   const auto copy_size =
-      dependencies.surface_allocation_size_409c47(surface);
+      dependencies.surface_allocation_size(surface);
   const auto copy_height = dependencies.surface_height_409c11(surface);
   const auto source_stride = copy_size / copy_height;
   const auto source_stride_signed = std::bit_cast<std::int32_t>(source_stride);
@@ -963,7 +963,7 @@ void destroy_surface_409caa(void* surface) noexcept {
   }
   store_u32(byte_offset(surface, 0x18U), 0U);
   store_u32(byte_offset(surface, 0x04U), 0U);
-  dependencies.release_surface_scratch_40a4f0(surface);
+  dependencies.release_surface_scratch(surface);
   store_u32(byte_offset(surface, 0x00U), 0U);
 
   for (const std::size_t offset : {0x0cU, 0x10U, 0x14U}) {
@@ -976,7 +976,7 @@ void destroy_surface_409caa(void* surface) noexcept {
   }
 }
 
-void* populate_surface_bits_4099f5(
+void* populate_surface_bits(
     void* surface, const void* source) noexcept {
   const auto bitmap_info = load_u32(byte_offset(surface, 0x00U));
   const auto width = dependencies.surface_width_409bf2(surface);
@@ -1016,7 +1016,7 @@ void* populate_surface_bits_4099f5(
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(allocation));
 }
 
-std::int32_t resize_raw_surface_40995f(
+std::int32_t resize_raw_surface(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept {
   if (load_u32(byte_offset(surface, 0x18U)) == 0U) return 0;
@@ -1033,7 +1033,7 @@ std::int32_t resize_raw_surface_40995f(
       (adjusted_width / 4) * 4);
   store_u32(header + 0x14U, aligned_width * height);
 
-  if (populate_surface_bits_4099f5(surface, source) != nullptr) return 1;
+  if (populate_surface_bits(surface, source) != nullptr) return 1;
 
   store_u32(header + 0x04U, 0U);
   store_u32(header + 0x08U, 0U);
@@ -1041,7 +1041,7 @@ std::int32_t resize_raw_surface_40995f(
   return 0;
 }
 
-std::int32_t initialize_raw_surface_40979d(
+std::int32_t initialize_raw_surface(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept {
   destroy_surface_409caa(surface);
@@ -1083,7 +1083,7 @@ std::int32_t initialize_raw_surface_40979d(
       palette_destination += 4U;
     }
 
-    if (populate_surface_bits_4099f5(surface, source) != nullptr) {
+    if (populate_surface_bits(surface, source) != nullptr) {
       store_u32(byte_offset(surface, 0x18U), 1U);
       return 1;
     }
@@ -1097,7 +1097,7 @@ std::int32_t initialize_raw_surface_40979d(
   return 0;
 }
 
-std::int32_t render_surface_image_list_40a1c2(
+std::int32_t render_surface_image_list(
     void* surface, void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
   const auto height = dependencies.surface_height_409c11(surface);
@@ -1114,7 +1114,7 @@ std::int32_t render_surface_image_list_40a1c2(
     (void)dependencies.refresh_surface_bitmap_40a51c_method(surface);
   }
   if (load_u32(byte_offset(surface, 0x14U)) == 0U) {
-    (void)dependencies.initialize_surface_mask_40a58a(
+    (void)dependencies.initialize_surface_mask(
         surface, static_cast<std::uint8_t>(mask_flag));
   }
 
@@ -1131,7 +1131,7 @@ std::int32_t render_surface_image_list_40a1c2(
   return 1;
 }
 
-std::int32_t render_surface_image_list_ex_40a28b(
+std::int32_t render_surface_image_list_ex(
     void* surface, void* device_context, std::int32_t destination_x,
     std::int32_t destination_y, std::uint32_t foreground_color,
     std::uint32_t background_color, std::uint32_t draw_flags,
@@ -1150,7 +1150,7 @@ std::int32_t render_surface_image_list_ex_40a28b(
     (void)dependencies.refresh_surface_bitmap_40a51c_method(surface);
   }
   if (load_u32(byte_offset(surface, 0x14U)) == 0U) {
-    (void)dependencies.initialize_surface_mask_40a58a(surface, mask_flag);
+    (void)dependencies.initialize_surface_mask(surface, mask_flag);
   }
 
   const auto bitmap = load_u32(byte_offset(surface, 0x10U));
@@ -1167,7 +1167,7 @@ std::int32_t render_surface_image_list_ex_40a28b(
   return 1;
 }
 
-std::int32_t initialize_surface_mask_40a58a(
+std::int32_t initialize_surface_mask(
     void* surface, std::uint32_t mask_value) noexcept {
   void* const bitmap_info = load_pointer(
       byte_offset(surface, kBitmapInfoOffset));
@@ -1186,7 +1186,7 @@ std::int32_t initialize_surface_mask_40a58a(
       std::bit_cast<std::uint32_t>(width_signed) + 0x0fU);
   const auto output_stride = std::bit_cast<std::int32_t>(
       std::bit_cast<std::uint32_t>(adjusted_width / 16) << 1U);
-  const auto source_stride = dependencies.surface_allocation_size_409c47(
+  const auto source_stride = dependencies.surface_allocation_size(
       surface) / height;
 
   const auto previous_retry = dependencies.swap_heap_retry_480ff0(0U);
@@ -1198,7 +1198,7 @@ std::int32_t initialize_surface_mask_40a58a(
     return 0;
   }
 
-  const void* const prepared = dependencies.prepare_surface_bits_40a4a2(
+  const void* const prepared = dependencies.prepare_surface_bits(
       surface, 1U);
   if (prepared != nullptr) {
     auto* const mask_bits = reinterpret_cast<std::uint8_t*>(
@@ -1229,23 +1229,23 @@ std::int32_t initialize_surface_mask_40a58a(
     dependencies.free_heap_block_481020(allocation);
   }
 
-  dependencies.release_surface_scratch_40a4f0(surface);
+  dependencies.release_surface_scratch(surface);
   return static_cast<std::int32_t>(load_u32(byte_offset(surface, 0x14U)));
 }
 
-void* prepare_surface_bits_40a4a2(
+void* prepare_surface_bits(
     void* surface, std::uint32_t selector) noexcept {
   void* const bits = load_pointer(byte_offset(surface, kBitsOffset));
   if (bits == nullptr) return nullptr;
-  const auto positive = dependencies.nested_word_is_positive_40a778(surface);
+  const auto positive = dependencies.nested_word_is_positive(surface);
   if ((selector == 1U && positive != 0U) ||
       (selector == 0U && positive == 0U)) {
-    return dependencies.materialize_surface_bits_40a363(surface);
+    return dependencies.materialize_surface_bits(surface);
   }
   return bits;
 }
 
-void* rebuild_surface_bitmap_409b6d(void* surface) noexcept {
+void* rebuild_surface_bitmap(void* surface) noexcept {
   void* const bitmap_info = load_pointer(
       byte_offset(surface, kBitmapInfoOffset));
   if (bitmap_info == nullptr ||
@@ -1262,30 +1262,30 @@ void* rebuild_surface_bitmap_409b6d(void* surface) noexcept {
   const auto planes = static_cast<std::uint32_t>(load_u16(header + 0x0cU));
   const auto bits_per_pixel = static_cast<std::uint32_t>(
       load_u16(header + 0x0eU));
-  void* const bits = dependencies.prepare_surface_bits_40a4a2(surface, 1U);
+  void* const bits = dependencies.prepare_surface_bits(surface, 1U);
   const auto height = dependencies.surface_height_409c11(surface);
   const auto width = dependencies.surface_width_409bf2(surface);
   void* const bitmap = dependencies.create_bitmap(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       planes, bits_per_pixel, bits);
   store_pointer(byte_offset(surface, kBitmapHandleOffset), bitmap);
-  dependencies.release_surface_scratch_40a4f0(surface);
+  dependencies.release_surface_scratch(surface);
   return load_pointer(byte_offset(surface, kBitmapHandleOffset));
 }
 
-void* refresh_surface_bitmap_40a51c(void* surface) noexcept {
+void* refresh_surface_bitmap(void* surface) noexcept {
   void* const bitmap_info = load_pointer(
       byte_offset(surface, kBitmapInfoOffset));
   if (bitmap_info == nullptr) return nullptr;
 
   void* const device_context = dependencies.create_display_dc();
-  const auto depth = display_bit_depth_4096a0(device_context);
+  const auto depth = display_bit_depth(device_context);
   std::uint16_t native_bit_count = 0;
   std::memcpy(&native_bit_count,
               static_cast<const std::uint8_t*>(bitmap_info) + 0x0eU,
               sizeof(native_bit_count));
   if (depth == native_bit_count) {
-    dependencies.rebuild_surface_409b6d(surface);
+    dependencies.rebuild_surface(surface);
   } else {
     (void)dependencies.initialize_surface_409b08(surface, device_context);
   }

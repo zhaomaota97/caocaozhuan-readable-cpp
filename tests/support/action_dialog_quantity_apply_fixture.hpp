@@ -215,7 +215,7 @@ inline Output run(const Vector& vector) {
               sizeof(vector.window));
   using namespace caocao::native;
   action_dialog_quantity_apply_dependencies() = dependencies();
-  apply_action_dialog_quantity_46b479(
+  apply_action_dialog_quantity(
       receiver.data(), nullptr, selected.data());
   reset_action_dialog_quantity_apply_dependencies();
   return {events, fnv1a(receiver.data(), receiver.size())};

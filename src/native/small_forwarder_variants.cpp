@@ -100,7 +100,7 @@ constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
 };
 
 SmallForwarderVariantDependencies dependencies = kDefaultDependencies;
-std::uint32_t forwarder_global_4b6a68 = 0;
+std::uint32_t forwarder_global = 0;
 
 void* field_address(void* receiver, std::uintptr_t offset) noexcept {
   return reinterpret_cast<void*>(
@@ -136,18 +136,18 @@ void reset_small_forwarder_variant_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t& fixed_forwarder_global_4b6a68() noexcept {
-  return forwarder_global_4b6a68;
+std::uint32_t& fixed_forwarder_global() noexcept {
+  return forwarder_global;
 }
 
-std::uint32_t __fastcall end_dialog_ff_40e2f0(
+std::uint32_t __fastcall end_dialog_ff(
     void* receiver, void*) noexcept {
   return small_forwarder_variant_dependencies().end_dialog(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           load_u32(field_address(receiver, 4U)))), 0xFFU);
 }
 
-std::uint32_t __fastcall end_dialog_zero_472e70(
+std::uint32_t __fastcall end_dialog_zero(
     void* receiver, void*) noexcept {
   return small_forwarder_variant_dependencies().end_dialog(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
@@ -208,7 +208,7 @@ void __fastcall forward_418545(
   (void)hooks.call_4100a1(receiver, nullptr);
 }
 
-std::uint32_t __fastcall remove_file_419301(
+std::uint32_t __fastcall remove_file(
     void* receiver, void*, const char* path) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   (void)hooks.call_4192c5(receiver, nullptr);
@@ -239,7 +239,7 @@ std::uint32_t __fastcall read_file_419102(
   }
 }
 
-void __fastcall seek_file_4191af(
+void __fastcall seek_file(
     void* receiver, void*, std::int32_t distance,
     std::uint32_t method) noexcept {
   const auto normalized = method <= 2U ? method : 0U;
@@ -264,7 +264,7 @@ std::uint32_t __fastcall write_file_41923c(
 std::uint32_t __fastcall write_file_at_41929a(
     void* receiver, void*, std::int32_t distance,
     const void* buffer, std::uint32_t bytes) noexcept {
-  seek_file_4191af(receiver, nullptr, distance, 0U);
+  seek_file(receiver, nullptr, distance, 0U);
   return write_file_41923c(receiver, nullptr, buffer, bytes);
 }
 
@@ -273,7 +273,7 @@ std::uint32_t __cdecl forward_40bed8(
     std::uint32_t third) noexcept {
   return small_forwarder_variant_dependencies().call_40bef7(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-          fixed_forwarder_global_4b6a68())),
+          fixed_forwarder_global())),
       first, second, third);
 }
 
@@ -305,7 +305,7 @@ void* __fastcall initialize_vtable_4730d0(
       0x00487400U);
 }
 
-std::uint32_t __cdecl open_fixed_dialog_45e69a() noexcept {
+std::uint32_t __cdecl open_fixed_dialog() noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   (void)hooks.call_45bc05(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5E98U)),
@@ -315,7 +315,7 @@ std::uint32_t __cdecl open_fixed_dialog_45e69a() noexcept {
       nullptr);
 }
 
-std::uint32_t __fastcall forward_packed_pair_45b6d0(
+std::uint32_t __fastcall forward_packed_pair(
     void* receiver, void*, const std::uint8_t* input) noexcept {
   const auto receiver_value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(receiver));
@@ -327,7 +327,7 @@ std::uint32_t __fastcall forward_packed_pair_45b6d0(
       (receiver_value & 0xFFFFFF00U) | input[1]);
 }
 
-std::uint32_t __fastcall forward_receiver_pair_449eca(
+std::uint32_t __fastcall forward_receiver_pair(
     void* receiver, void*) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(receiver);
   const auto receiver_value = static_cast<std::uint32_t>(
@@ -337,7 +337,7 @@ std::uint32_t __fastcall forward_receiver_pair_449eca(
       (receiver_value & 0xFFFFFF00U) | bytes[3]);
 }
 
-std::uint32_t __fastcall refresh_forwarded_record_442abb(
+std::uint32_t __fastcall refresh_forwarded_record(
     void* receiver, void*) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   const auto value = static_cast<const std::uint8_t*>(receiver)[4];
@@ -349,7 +349,7 @@ std::uint32_t __fastcall refresh_forwarded_record_442abb(
   return hooks.call_43fcc9(receiver, nullptr);
 }
 
-std::uint32_t __fastcall refresh_startup_state_433310(
+std::uint32_t __fastcall refresh_startup_state(
     void* receiver, void*) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   (void)hooks.call_43327a(receiver, nullptr);
@@ -358,7 +358,7 @@ std::uint32_t __fastcall refresh_startup_state_433310(
   return attract_transition_state_4abf9c();
 }
 
-std::uint32_t __cdecl load_fixed_text_pairs_433512() noexcept {
+std::uint32_t __cdecl load_fixed_text_pairs() noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   auto* const receiver = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(0x004B5DF0U));

@@ -102,14 +102,14 @@ void __fastcall default_set_shadow_enabled(
 
 void __fastcall default_set_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall default_set_tail_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
+  set_text_surface_tail_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -151,7 +151,7 @@ std::uint8_t __fastcall default_receiver_unit(
 
 std::uint32_t __fastcall default_receiver_state_is_zero(
     const void* receiver, void*) noexcept {
-  return byte_is_zero_43ff54(receiver);
+  return byte_is_zero(receiver);
 }
 
 void __fastcall default_store_camera_state(
@@ -162,18 +162,18 @@ void __fastcall default_store_camera_state(
 std::uint32_t __fastcall default_lookup_container(
     void* object, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       object, offset, first_index, count);
 }
 
 const void* __fastcall default_select_action_record(
     const void* receiver, void*) noexcept {
-  return differential_action_record_4a1b68(
+  return differential_action_record(
       read_field<std::uint32_t>(receiver, 0U));
 }
 
 const void* __cdecl default_unit_record(std::uint32_t unit_index) noexcept {
-  return differential_unit_record_4b2c50(unit_index & 0xffU);
+  return differential_unit_record(unit_index & 0xffU);
 }
 
 void* __cdecl default_camera() noexcept {
@@ -184,7 +184,7 @@ void* __cdecl default_camera() noexcept {
 void __fastcall default_configure_map_region(
     void* camera, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
-  configure_map_region_453c17(camera, unused_edx, x, y, width, height);
+  configure_map_region(camera, unused_edx, x, y, width, height);
 }
 
 const void* __cdecl default_class_text(std::uint32_t index) noexcept {
@@ -197,17 +197,17 @@ const void* __cdecl default_terrain_text(std::uint32_t index) noexcept {
 
 std::uint32_t __cdecl default_predicate_449bac(
     std::uint32_t value) noexcept {
-  return third_range_is_enabled_449bac(value);
+  return third_range_is_enabled(value);
 }
 
 std::uint32_t __cdecl default_predicate_449c55(
     std::uint32_t value) noexcept {
-  return byte_in_27_2b_449c55(value);
+  return byte_in_27_2b(value);
 }
 
 std::uint32_t __cdecl default_predicate_449c7a(
     std::uint32_t value) noexcept {
-  return byte_in_2c_2d_449c7a(value);
+  return byte_in_2c_2d(value);
 }
 
 std::uint32_t __fastcall default_combat_score(
@@ -220,7 +220,7 @@ std::uint32_t __fastcall default_combat_score(
 std::uint32_t __fastcall default_relation_probability(
     const void* acting_record, void*, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept {
-  return relation_probability_43b50d(
+  return relation_probability(
       acting_record, nullptr, swapped, enemy_record, action);
 }
 
@@ -248,7 +248,7 @@ std::uint32_t __fastcall default_display_delta(
 std::uint32_t __cdecl default_upgrade_availability(
     std::uint32_t item_index, std::uint32_t unit_index,
     int suppress_errors) noexcept {
-  return upgrade_action_availability_41c4e9(
+  return upgrade_action_availability(
       item_index, unit_index, suppress_errors);
 }
 
@@ -262,21 +262,21 @@ std::uint32_t __fastcall default_receiver_byte_04_below_23(
 
 std::uint32_t __fastcall default_unit_chance(
     const void* unit_record, void*) noexcept {
-  return unit_chance_stat_43f84d(unit_record, nullptr);
+  return unit_chance_stat(unit_record, nullptr);
 }
 
 constexpr ActionPanelMainRenderDependencies kDefaultDependencies = {
     &default_select_action_record,
     &default_unit_record,
     &default_camera,
-    &clamp_map_selection_44fc4b,
-    &retain_render_frame_41e5db,
+    &clamp_map_selection,
+    &retain_render_frame,
     &default_configure_map_region,
-    &configure_selected_primary_surface_47d1f1,
+    &configure_selected_primary_surface,
     &default_camera_x,
     &default_camera_y,
     &default_move_text,
-    &render_action_status_text_4403aa,
+    &render_action_status_text,
     &default_set_surface_state,
     &default_set_shadow_enabled,
     &default_set_color,
@@ -285,14 +285,14 @@ constexpr ActionPanelMainRenderDependencies kDefaultDependencies = {
     &default_class_text,
     &draw_formatted_text_40faa0,
     &default_record_byte_2c,
-    &render_dual_action_gauge_450ed5,
-    &render_action_gauge_45119f,
+    &render_dual_action_gauge,
+    &render_action_gauge,
     &default_lookup_container,
-    &draw_map_offset_bitmap_451913,
+    &draw_map_offset_bitmap,
     &default_combat_score,
     &default_relation_probability,
     &default_predicate_449bac,
-    &byte_equals_16_449c36,
+    &byte_equals_16,
     &default_predicate_449c55,
     &default_predicate_449c7a,
     &default_receiver_unit,
@@ -309,9 +309,9 @@ constexpr ActionPanelMainRenderDependencies kDefaultDependencies = {
     &default_receiver_byte_04_below_23,
     &default_terrain_text,
     &default_unit_chance,
-    &render_action_panel_secondary_text_440e89,
+    &render_action_panel_secondary_text,
     &default_store_camera_state,
-    &release_render_frame_41e5f6,
+    &release_render_frame,
 };
 
 ActionPanelMainRenderDependencies dependencies = kDefaultDependencies;
@@ -375,7 +375,7 @@ void __fastcall render_action_panel_4404bd(
   const auto y = static_cast<std::uint8_t>(coordinates[1]);
 
   hooks.retain_frame_41e5db();
-  hooks.configure_map_region_453c17(camera, nullptr, x, y, 4U, 2U);
+  hooks.configure_map_region(camera, nullptr, x, y, 4U, 2U);
   hooks.configure_surface_47d1f1(0U, 0x12U, 0x1fU);
 
   const auto camera_x = wrapping_add(
@@ -391,19 +391,19 @@ void __fastcall render_action_panel_4404bd(
   auto text_y = base_y;
 
   hooks.move_text_40ebd7(
-      &fixed_text_layout_cursor_492f38(), nullptr, base_x, text_y);
+      &fixed_text_layout_cursor(), nullptr, base_x, text_y);
   hooks.render_status_4403aa(receiver, nullptr, 1U);
   hooks.set_surface_state_40ed36(
-      &fixed_text_layout_cursor_492f38(), nullptr, 4U);
+      &fixed_text_layout_cursor(), nullptr, 4U);
   hooks.set_shadow_enabled_40ed0a(
-      &fixed_text_layout_cursor_492f38(), nullptr, 0U);
+      &fixed_text_layout_cursor(), nullptr, 0U);
   hooks.set_color_40ec84(
-      &fixed_text_layout_cursor_492f38(), nullptr, 0x12U);
+      &fixed_text_layout_cursor(), nullptr, 0x12U);
   hooks.set_tail_color_40ecbc(
-      &fixed_text_layout_cursor_492f38(), nullptr, 0U);
+      &fixed_text_layout_cursor(), nullptr, 0U);
 
   hooks.move_text_40ebd7(
-      &fixed_text_layout_cursor_492f38(), nullptr,
+      &fixed_text_layout_cursor(), nullptr,
       wrapping_add(base_x, 9U), text_y);
   const auto class_index = hooks.class_code_41df70(receiver, nullptr);
   draw_text(hooks, native_format(kClassFormat),
@@ -420,24 +420,24 @@ void __fastcall render_action_panel_4404bd(
   switch (mode) {
     case 0U:
       text_y = wrapping_add(text_y, 0x14U);
-      hooks.render_single_gauge_45119f(
+      hooks.render_single_gauge(
           0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           sent_value);
       break;
     case 1U:
       display_value = hooks.combat_score_43bc4b(
           selected_unit, nullptr, action_record, 0, 0);
-      result_value = hooks.relation_probability_43b50d(
+      result_value = hooks.relation_probability(
           receiver, nullptr, 1, selected_unit, selected_index);
       text_y = wrapping_add(text_y, 0x14U);
-      hooks.render_dual_gauge_450ed5(
+      hooks.render_dual_gauge(
           0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           sent_value, wrapping_add(sent_value, 0U - display_value), 1U);
       break;
     case 2U: {
       if (hooks.predicate_449bac(selected_index) == 0U) {
         text_y = wrapping_add(text_y, 0x14U);
-        hooks.render_single_gauge_45119f(
+        hooks.render_single_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value);
       } else {
@@ -448,7 +448,7 @@ void __fastcall render_action_panel_4404bd(
             selected_unit, nullptr, source_unit, action_record,
             selected_index, 1);
         text_y = wrapping_add(text_y, 0x14U);
-        hooks.render_dual_gauge_450ed5(
+        hooks.render_dual_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value, wrapping_add(sent_value, 0U - display_value), 2U);
       }
@@ -459,14 +459,14 @@ void __fastcall render_action_panel_4404bd(
     case 3U:
       if (hooks.predicate_449c55(selected_index) == 0U) {
         text_y = wrapping_add(text_y, 0x14U);
-        hooks.render_single_gauge_45119f(
+        hooks.render_single_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value);
       } else {
         display_value = hooks.action_value_43c548(
             receiver, nullptr, selected_index, unit_index, 1);
         text_y = wrapping_add(text_y, 0x14U);
-        hooks.render_dual_gauge_450ed5(
+        hooks.render_dual_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value, wrapping_add(sent_value, display_value), 3U);
       }
@@ -483,18 +483,18 @@ void __fastcall render_action_panel_4404bd(
         display_value = hooks.display_delta_43c42e(
             receiver, nullptr, item_index);
         text_y = wrapping_add(text_y, 0x14U);
-        hooks.render_dual_gauge_450ed5(
+        hooks.render_dual_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value, wrapping_add(sent_value, display_value), 4U);
       } else {
         display_value = hooks.item_value_41dd70(
             item_record, nullptr);
         text_y = wrapping_add(text_y, 0x14U);
-        hooks.render_single_gauge_45119f(
+        hooks.render_single_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value);
       }
-      const auto available = hooks.upgrade_availability_41c4e9(
+      const auto available = hooks.upgrade_availability(
           item_index, read_field<std::uint8_t>(receiver, 4U), 1);
       result_value = available != 0U ? 100U : 0U;
       break;
@@ -507,13 +507,13 @@ void __fastcall render_action_panel_4404bd(
 
   if (mode == 0U || mode == 1U) {
     text_y = wrapping_add(text_y, 0x18U);
-    hooks.render_single_gauge_45119f(
+    hooks.render_single_gauge(
         1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
         spirit_value);
   } else if (mode == 2U) {
     if (hooks.predicate_449c36(selected_index) == 0U) {
       text_y = wrapping_add(text_y, 0x18U);
-      hooks.render_single_gauge_45119f(
+      hooks.render_single_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value);
     } else {
@@ -524,21 +524,21 @@ void __fastcall render_action_panel_4404bd(
           selected_unit, nullptr, source_unit, action_record,
           selected_index, 1);
       text_y = wrapping_add(text_y, 0x18U);
-      hooks.render_dual_gauge_450ed5(
+      hooks.render_dual_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value, wrapping_add(spirit_value, 0U - display_value), 2U);
     }
   } else if (mode == 3U) {
     if (hooks.predicate_449c7a(selected_index) == 0U) {
       text_y = wrapping_add(text_y, 0x18U);
-      hooks.render_single_gauge_45119f(
+      hooks.render_single_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value);
     } else {
       display_value = hooks.action_value_43c548(
           receiver, nullptr, selected_index, unit_index, 1);
       text_y = wrapping_add(text_y, 0x18U);
-      hooks.render_dual_gauge_450ed5(
+      hooks.render_dual_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value, wrapping_add(spirit_value, display_value), 3U);
     }
@@ -552,12 +552,12 @@ void __fastcall render_action_panel_4404bd(
       display_value = hooks.display_delta_43c42e(
           receiver, nullptr, item_index);
       text_y = wrapping_add(text_y, 0x18U);
-      hooks.render_dual_gauge_450ed5(
+      hooks.render_dual_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value, wrapping_add(spirit_value, display_value), 4U);
     } else {
       text_y = wrapping_add(text_y, 0x18U);
-      hooks.render_single_gauge_45119f(
+      hooks.render_single_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value);
     }
@@ -565,26 +565,26 @@ void __fastcall render_action_panel_4404bd(
 
   draw_bitmap_icon(hooks, icon_x, text_y, kSecondIconOffset);
   hooks.set_shadow_enabled_40ed0a(
-      &fixed_text_layout_cursor_492f38(), nullptr, 0U);
+      &fixed_text_layout_cursor(), nullptr, 0U);
   text_y = wrapping_add(text_y, 0x1bU);
   hooks.move_text_40ebd7(
-      &fixed_text_layout_cursor_492f38(), nullptr, base_x, text_y);
+      &fixed_text_layout_cursor(), nullptr, base_x, text_y);
 
   if (mode == 0U) {
     const auto action_code = hooks.action_code_435991(
         static_cast<const std::uint8_t*>(receiver) + 6U);
     hooks.move_text_40ebd7(
-        &fixed_text_layout_cursor_492f38(), nullptr,
+        &fixed_text_layout_cursor(), nullptr,
         wrapping_add(base_x, 1U), text_y);
-    if (hooks.receiver_state_is_zero_43ff54(receiver, nullptr) != 0U) {
+    if (hooks.receiver_state_is_zero(receiver, nullptr) != 0U) {
       hooks.set_color_40ec84(
-          &fixed_text_layout_cursor_492f38(), nullptr, 0x12U);
+          &fixed_text_layout_cursor(), nullptr, 0x12U);
       draw_text(hooks, native_format(kStatusOwnedFormat));
       hooks.move_text_40ebd7(
-          &fixed_text_layout_cursor_492f38(), nullptr,
+          &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 6U), text_y);
       hooks.set_color_40ec84(
-          &fixed_text_layout_cursor_492f38(), nullptr, 0x12U);
+          &fixed_text_layout_cursor(), nullptr, 0x12U);
       if (hooks.record_byte_2d(action_record, nullptr) == 0xffU) {
         draw_text(hooks, native_format(kStatusValidFormat));
       } else {
@@ -593,43 +593,43 @@ void __fastcall render_action_panel_4404bd(
                       hooks.record_byte_2d(action_record, nullptr)));
       }
       hooks.move_text_40ebd7(
-          &fixed_text_layout_cursor_492f38(), nullptr,
+          &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 11U), text_y);
-    } else if (hooks.receiver_byte_04_below_23_406710(
+    } else if (hooks.receiver_byte_04_below_23(
                    receiver, nullptr) != 0U) {
       hooks.set_color_40ec84(
-          &fixed_text_layout_cursor_492f38(), nullptr, 0x24U);
+          &fixed_text_layout_cursor(), nullptr, 0x24U);
       draw_text(hooks, native_format(kStatusShortFormat));
       hooks.move_text_40ebd7(
-          &fixed_text_layout_cursor_492f38(), nullptr,
+          &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 11U), text_y);
     } else {
       hooks.set_color_40ec84(
-          &fixed_text_layout_cursor_492f38(), nullptr, 0x35U);
+          &fixed_text_layout_cursor(), nullptr, 0x35U);
       draw_text(hooks, native_format(kStatusLongFormat));
       hooks.move_text_40ebd7(
-          &fixed_text_layout_cursor_492f38(), nullptr,
+          &fixed_text_layout_cursor(), nullptr,
           wrapping_add(base_x, 11U), text_y);
     }
 
     hooks.set_color_40ec84(
-        &fixed_text_layout_cursor_492f38(), nullptr, 0x53U);
+        &fixed_text_layout_cursor(), nullptr, 0x53U);
     draw_text(hooks, native_format(kTerrainNameFormat),
               hooks.terrain_text_48bdb0(action_code));
     hooks.set_color_40ec84(
-        &fixed_text_layout_cursor_492f38(), nullptr, 0x12U);
+        &fixed_text_layout_cursor(), nullptr, 0x12U);
     const auto chance = hooks.unit_chance_43f84d(receiver, nullptr) * 10U;
     draw_text(hooks, native_format(kChanceFormat), chance);
   } else {
-    hooks.secondary_text_440e89(
+    hooks.secondary_text(
         static_cast<std::int32_t>(base_x),
         static_cast<std::int32_t>(text_y), display_value, result_value,
         mode, selected_index);
   }
 
   hooks.set_shadow_enabled_40ed0a(
-      &fixed_text_layout_cursor_492f38(), nullptr, 0U);
-  hooks.store_camera_state_453e81(camera, nullptr, 1U);
+      &fixed_text_layout_cursor(), nullptr, 0U);
+  hooks.store_camera_state(camera, nullptr, 1U);
   hooks.release_frame_41e5f6();
 }
 

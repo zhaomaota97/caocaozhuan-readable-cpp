@@ -74,13 +74,13 @@ int main(int argc, char** argv) {
       if (vector.operation == 0x00408F2EU) {
         fill_pattern(record, vector.seed, 13U);
         buffer.fill(0xCCU);
-        const auto* end = caocao::native::serialize_action_record_408f2e(
+        const auto* end = caocao::native::serialize_action_record(
             record.data(), nullptr, buffer.data());
         result = static_cast<std::uint32_t>(end - buffer.data());
       } else if (vector.operation == 0x00409188U) {
         record.fill(0xCCU);
         fill_pattern(buffer, vector.seed, 29U);
-        const auto* end = caocao::native::deserialize_action_record_409188(
+        const auto* end = caocao::native::deserialize_action_record(
             record.data(), nullptr, buffer.data());
         result = static_cast<std::uint32_t>(end - buffer.data());
       }

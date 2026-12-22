@@ -162,7 +162,7 @@ std::string run(const Vector& vector) {
   record[0x01] = static_cast<std::uint8_t>(vector.status >> 8U);
   record[0x27] = vector.counts[0];
   record[0x29] = vector.counts[1];
-  refresh_action_unit_panel_4783c1(
+  refresh_action_unit_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x600000U));
   return "name=" + vector.name + " events=" + events;
 }

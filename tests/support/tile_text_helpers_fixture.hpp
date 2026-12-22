@@ -178,16 +178,16 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   switch (vector.operation) {
     case 0x0040F501U:
-      result = configure_and_draw_tile_40f501(
+      result = configure_and_draw_tile(
           vector.arguments[0], vector.arguments[1],
           vector.arguments[2], vector.arguments[3],
           vector.arguments[4], vector.arguments[5]);
       break;
     case 0x0040F9CFU:
-      result = append_text_bytes_40f9cf(receiver, text.data());
+      result = append_text_bytes(receiver, text.data());
       break;
     case 0x0040FA1AU:
-      result = process_text_bytes_40fa1a(receiver, text.data());
+      result = process_text_bytes(receiver, text.data());
       break;
     case 0x0040FA39U: {
       std::array<std::uint8_t, 0x4A> object{};
@@ -198,7 +198,7 @@ inline std::string run(const Vector& vector) {
       std::memcpy(object.data() + 0x10, &vector.arguments[3],
                   sizeof(std::uint32_t));
       current.expected_receiver = object.data();
-      center_and_process_text_40fa39(
+      center_and_process_text(
           object.data(), vector.arguments[0], text.data());
       std::uint32_t cursor_x = 0;
       std::memcpy(&cursor_x, object.data() + 0x04,

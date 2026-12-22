@@ -132,7 +132,7 @@ void print(const Vector& vector, std::uint16_t* container) {
   prepare(vector.selector, container);
   container[0] = 0xCCCCU;
   container[1] = 0xDDDDU;
-  caocao::native::load_map_resource_428857();
+  caocao::native::load_map_resource();
   std::cout << "case=" << vector.name
             << " selector=" << hex(vector.selector, 2)
             << " index=" << hex(trace.index, 4)

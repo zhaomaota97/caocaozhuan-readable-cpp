@@ -130,7 +130,7 @@ inline std::string run(const Vector& input) {
   reset_map_selection_clamp_dependencies();
   map_selection_clamp_dependencies() = dependencies();
   std::uint16_t output = 0xCCCC;
-  const auto* const result = clamp_map_selection_44fc4b(
+  const auto* const result = clamp_map_selection(
       &output, input.packed, input.width,
       static_cast<std::uint8_t>(input.height),
       static_cast<std::uint8_t>(input.selected));

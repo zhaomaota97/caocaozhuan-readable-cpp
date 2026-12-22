@@ -68,7 +68,7 @@ void store_record_bounds(void* object, std::uint32_t index,
 
 }  // namespace
 
-std::uint8_t add_scene_records_4019a4(
+std::uint8_t add_scene_records(
     void* object, std::uint8_t requested, const std::int32_t* positions,
     const StartupAllocationRegistrationDependencies& dependencies) noexcept {
   const auto count = load_u8(object, kCountOffset);
@@ -105,7 +105,7 @@ std::uint8_t add_scene_records_4019a4(
   while (inserted < requested) {
     const auto index = static_cast<std::uint32_t>(count) + inserted;
     const auto allocation =
-        register_scene_allocation_401386(object, tile_bytes, dependencies);
+        register_scene_allocation(object, tile_bytes, dependencies);
     store_u32(object,
               kAllocationOffset + static_cast<std::size_t>(index) * 4U,
               allocation);
@@ -122,12 +122,12 @@ std::uint8_t add_scene_records_4019a4(
   return inserted;
 }
 
-std::uint8_t add_scene_records_4019a4(
+std::uint8_t add_scene_records(
     void* object, std::uint8_t requested,
     const std::int32_t* positions) noexcept {
-  return add_scene_records_4019a4(
+  return add_scene_records(
       object, requested, positions,
-      default_startup_allocation_registration_dependencies_401386());
+      default_startup_allocation_registration_dependencies());
 }
 
 }  // namespace caocao::native

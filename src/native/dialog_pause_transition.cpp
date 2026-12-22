@@ -50,45 +50,45 @@ std::uint32_t wrapping_add(std::uint32_t first,
 }
 
 void* __fastcall default_construct_resource(void* resource, void*) noexcept {
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 std::uint32_t __fastcall default_destroy_resource(void* resource) noexcept {
-  return destroy_action_record_4032d0(
+  return destroy_action_record(
       static_cast<std::uint32_t*>(resource));
 }
 
 std::uint32_t __fastcall default_close_resource(void* resource) noexcept {
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       static_cast<std::uint32_t*>(resource));
 }
 
 void __cdecl default_retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 void __fastcall default_draw_background(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height, std::uint32_t style,
     std::uint32_t mode) noexcept {
-  draw_dialog_window_background_473202(
+  draw_dialog_window_background(
       object, nullptr, x, y, width, height, style, mode);
 }
 
 void __cdecl default_configure_primary_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_primary_surface_47d1f1(state, color, tail_color);
+  configure_selected_primary_surface(state, color, tail_color);
 }
 
 void __cdecl default_draw_line(
     std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2,
     std::uint32_t pattern_bits) noexcept {
-  draw_surface_clipped_line_47d4be(x1, y1, x2, y2, pattern_bits);
+  draw_surface_clipped_line(x1, y1, x2, y2, pattern_bits);
 }
 
 std::uint32_t __fastcall default_forward_audio(
@@ -128,32 +128,32 @@ void __fastcall default_draw_centered_label(void* receiver, void*) noexcept {
 
 bool __fastcall default_load_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index,
     std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 void __cdecl default_capture_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  capture_surface_bitmap_47e251(
+  capture_surface_bitmap(
       x, y, width, height,
       const_cast<std::uint8_t*>(bitmap));
 }
@@ -268,25 +268,25 @@ void __fastcall run_dialog_pause_transition(
   (void)hooks.forward_audio(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kCdAudioState)),
       nullptr, 10U);
-  hooks.set_deadline(timing_deadline_object_4b1b18(), nullptr, 10U);
+  hooks.set_deadline(timing_deadline_object(), nullptr, 10U);
   hooks.wait_for_deadline();
 
   hooks.retain_frame();
   hooks.draw_record(receiver, nullptr, 0U, 0U);
   hooks.draw_panel(receiver, nullptr, 0U, 0U);
   hooks.release_frame();
-  hooks.set_deadline(timing_deadline_object_4b1b18(), nullptr, 0x14U);
+  hooks.set_deadline(timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline();
 
   hooks.draw_centered_label(receiver, nullptr);
-  hooks.set_deadline(timing_deadline_object_4b1b18(), nullptr, 0x14U);
+  hooks.set_deadline(timing_deadline_object(), nullptr, 0x14U);
   hooks.wait_for_deadline();
 
   hooks.retain_frame();
   hooks.draw_record(receiver, nullptr, 1U, 0U);
   hooks.draw_panel(receiver, nullptr, 1U, 0U);
   hooks.release_frame();
-  hooks.set_deadline(timing_deadline_object_4b1b18(), nullptr, 0x4BU);
+  hooks.set_deadline(timing_deadline_object(), nullptr, 0x4BU);
   hooks.wait_for_deadline();
 
   hooks.retain_frame();

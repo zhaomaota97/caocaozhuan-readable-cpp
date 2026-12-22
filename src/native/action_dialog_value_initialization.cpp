@@ -89,7 +89,7 @@ void reset_action_dialog_value_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_action_dialog_values_46b931(
+void __fastcall initialize_action_dialog_values(
     void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);

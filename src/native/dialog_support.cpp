@@ -23,11 +23,11 @@ std::uint8_t __cdecl action_record_byte_06() noexcept {
 }
 
 DialogSupportDependencies dependencies = {
-    &configure_selected_primary_surface_47d1f1,
-    &draw_surface_rectangle_47dbc3,
-    &reverse_copy_u16_41edf7,
-    &prepare_dialog_window_47349c,
-    &draw_dialog_window_background_473202,
+    &configure_selected_primary_surface,
+    &draw_surface_rectangle,
+    &reverse_copy_u16,
+    &prepare_dialog_window,
+    &draw_dialog_window_background,
     &action_record_byte_11,
     &action_record_byte_06,
 };
@@ -54,17 +54,17 @@ DialogSupportDependencies& dialog_support_dependencies() noexcept {
 
 void reset_dialog_support_dependencies() noexcept {
   dependencies = {
-      &configure_selected_primary_surface_47d1f1,
-      &draw_surface_rectangle_47dbc3,
-      &reverse_copy_u16_41edf7,
-      &prepare_dialog_window_47349c,
-      &draw_dialog_window_background_473202,
+      &configure_selected_primary_surface,
+      &draw_surface_rectangle,
+      &reverse_copy_u16,
+      &prepare_dialog_window,
+      &draw_dialog_window_background,
       &action_record_byte_11,
       &action_record_byte_06,
   };
 }
 
-void __cdecl fill_dialog_rectangle_41e6a3(
+void __cdecl fill_dialog_rectangle(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t mode,
     std::uint32_t color) noexcept {
@@ -74,7 +74,7 @@ void __cdecl fill_dialog_rectangle_41e6a3(
                          inclusive_end(y, height), mode);
 }
 
-void __cdecl reverse_dialog_rows_41ee53(
+void __cdecl reverse_dialog_rows(
     std::uint16_t width, std::int32_t rows,
     std::uintptr_t source, std::uintptr_t destination) noexcept {
   for (std::uint16_t row = 0;
@@ -87,7 +87,7 @@ void __cdecl reverse_dialog_rows_41ee53(
   }
 }
 
-void __fastcall draw_dialog_window_4735bb(
+void __fastcall draw_dialog_window(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height,
     std::uint32_t style) noexcept {
@@ -96,7 +96,7 @@ void __fastcall draw_dialog_window_4735bb(
   current.draw_window(object, nullptr, x, y, width, height, style, 0U);
 }
 
-std::int32_t __fastcall dialog_record_width_4075a7(
+std::int32_t __fastcall dialog_record_width(
     const void* record, void*) noexcept {
   const auto* bytes = static_cast<const std::uint8_t*>(record);
   const std::uint32_t identifier = record_word_mask_0fff(bytes);

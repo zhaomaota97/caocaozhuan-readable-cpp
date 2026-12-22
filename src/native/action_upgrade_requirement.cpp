@@ -59,7 +59,7 @@ std::uint8_t __fastcall default_state_byte(
 
 std::uint32_t __cdecl default_dispatch_error(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
-  return execute_title_menu_action_42f699(mode, arguments);
+  return execute_title_menu_action(mode, arguments);
 }
 
 constexpr ActionUpgradeRequirementDependencies kDefaultDependencies = {
@@ -85,7 +85,7 @@ void reset_action_upgrade_requirement_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl upgrade_action_availability_41c4e9(
+std::uint32_t __cdecl upgrade_action_availability(
     std::uint32_t item_index, std::uint32_t unit_index,
     int suppress_errors) noexcept {
   auto& hooks = action_upgrade_requirement_dependencies();

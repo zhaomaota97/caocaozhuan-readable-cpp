@@ -15,8 +15,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kPaletteContainer_4ae4c8 = 0x004AE4C8U;
-constexpr std::uint32_t kEventScene_492788 = 0x00492788U;
+constexpr std::uint32_t kPaletteContainer = 0x004AE4C8U;
+constexpr std::uint32_t kEventScene = 0x00492788U;
 constexpr char kFormat[] = "MCALL%02u.E5";
 constexpr std::array<char, 11> kInitialTemplate = {
     'M', 'C', 'A', 'L', 'L', '0', '0', '.', 'E', '5', 0,
@@ -27,7 +27,7 @@ std::int32_t __cdecl system_format_mcall(
   return ::wsprintfA(output, kFormat, index);
 }
 
-std::uint32_t __fastcall native_load_scene_402f7f(
+std::uint32_t __fastcall native_load_scene(
     void* scene, void* unused_edx, const char* path,
     std::uint32_t palette, std::uint32_t limit) noexcept {
   using Entry = std::uint32_t (__fastcall*)(
@@ -38,10 +38,10 @@ std::uint32_t __fastcall native_load_scene_402f7f(
 
 constexpr EventSceneHelperDependencies kDefaultDependencies = {
     &system_format_mcall,
-    &container_extent_pointer_47fa40,
-    &native_load_scene_402f7f,
+    &container_extent_pointer,
+    &native_load_scene,
     &load_event_scene_4217ff,
-    &present_scene_event_421879,
+    &present_scene_event,
 };
 
 EventSceneHelperDependencies dependencies = kDefaultDependencies;
@@ -71,13 +71,13 @@ std::uint32_t __fastcall load_event_scene_4217ff(
   (void)hooks.format_mcall_name(
       name.data(), (request & 0xFFU) % 100U);
   const auto palette = hooks.lookup_palette_47fa40(
-      fixed_pointer<void>(kPaletteContainer_4ae4c8), 0U, 0U, 4U);
+      fixed_pointer<void>(kPaletteContainer), 0U, 0U, 4U);
   return hooks.load_scene_402f7f(
-      fixed_pointer<void>(kEventScene_492788), nullptr, name.data(), palette,
+      fixed_pointer<void>(kEventScene), nullptr, name.data(), palette,
       0x44C00U);
 }
 
-void __fastcall conditional_event_scene_4218a9(
+void __fastcall conditional_event_scene(
     void* receiver, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y, std::uint32_t mode) noexcept {
   (void)unused_edx;

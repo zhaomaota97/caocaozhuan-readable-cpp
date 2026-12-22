@@ -28,7 +28,7 @@ void __cdecl default_delete_palette(void* holder) noexcept {
 
 std::uint32_t __cdecl default_swap_heap_retry(
     std::uint32_t value) noexcept {
-  return swap_startup_heap_retry_flag_480ff0(value);
+  return swap_startup_heap_retry_flag(value);
 }
 
 std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
@@ -40,7 +40,7 @@ void __cdecl default_free(std::uint32_t block) noexcept {
 }
 
 std::int32_t __cdecl default_display_depth(void* device_context) noexcept {
-  return display_bit_depth_4096a0(device_context);
+  return display_bit_depth(device_context);
 }
 
 void* __stdcall default_create_palette(const void* log_palette) noexcept {

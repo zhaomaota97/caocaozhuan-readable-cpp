@@ -87,6 +87,6 @@ void reset_list_control_initialization_dependencies() noexcept;
 // contents, recreate the selected record header bitmaps, reparent and size the
 // fixed list window, then position the receiver window against screen point
 // (0x10, 0x38). The returned value is the final SetWindowPos result in EAX.
-std::int32_t __fastcall initialize_list_control_46d749(void* object) noexcept;
+std::int32_t __fastcall initialize_list_control(void* object) noexcept;
 
 }  // namespace caocao::native

@@ -28,7 +28,7 @@ std::uint16_t* __fastcall unpack_unit_status_42a5c3(
   return const_cast<std::uint16_t*>(source) + 0x12;
 }
 
-std::uint16_t* __fastcall pack_unit_status_42a766(
+std::uint16_t* __fastcall pack_unit_status(
     const void* source, void*, std::uint16_t* destination) noexcept {
   const auto* const source_bytes = static_cast<const std::uint8_t*>(source);
   for (std::size_t index = 0; index < kUnitStatusOffsets.size(); ++index) {

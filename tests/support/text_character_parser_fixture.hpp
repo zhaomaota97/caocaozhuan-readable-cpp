@@ -163,7 +163,7 @@ inline std::string run(const Vector& vector) {
   object.tail.fill(0xA5);
 
   text_character_parser_dependencies() = {&render, &notice};
-  const auto result = process_text_character_40edc0(
+  const auto result = process_text_character(
       object, vector.character, vector.render_mode);
   reset_text_character_parser_dependencies();
   const auto renderer = renderer_global_state_snapshot();
@@ -183,9 +183,9 @@ inline std::string run(const Vector& vector) {
                                                       : current.glyph_event)
          << " notice=" << (current.notice_event.empty() ? "none"
                                                          : current.notice_event)
-         << " renderer=" << hex32(renderer.secondary_surface_state_4b75c0)
+         << " renderer=" << hex32(renderer.secondary_surface_state)
          << ':' << hex32(renderer.secondary_color_4b80e8)
-         << ':' << hex32(renderer.secondary_tail_color_4b8408)
+         << ':' << hex32(renderer.secondary_tail_color)
          << " object=" << object_bytes(object);
   return output.str();
 }

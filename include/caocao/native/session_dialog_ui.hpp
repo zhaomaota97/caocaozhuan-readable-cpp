@@ -94,26 +94,26 @@ struct SessionDialogUiDependencies {
 SessionDialogUiDependencies& session_dialog_ui_dependencies() noexcept;
 void reset_session_dialog_ui_dependencies() noexcept;
 
-void set_session_selection_45c085(
+void set_session_selection(
     void* object, std::uint8_t selection) noexcept;
-void attach_session_dialog_window_45c528(
+void attach_session_dialog_window(
     void* object, void* window) noexcept;
-void send_session_previous_command_45d275(void* object) noexcept;
-void send_session_next_command_45d299(void* object) noexcept;
-std::uint8_t session_hover_region_45df3c(const void* point) noexcept;
-void update_session_status_text_45daa5(void* object) noexcept;
-std::uint8_t enter_session_hover_45dfa6(
+void send_session_previous_command(void* object) noexcept;
+void send_session_next_command(void* object) noexcept;
+std::uint8_t session_hover_region(const void* point) noexcept;
+void update_session_status_text(void* object) noexcept;
+std::uint8_t enter_session_hover(
     void* object, const void* point) noexcept;
-std::uint8_t track_session_hover_45e002(
+std::uint8_t track_session_hover(
     void* object, const void* point) noexcept;
-void finalize_session_selection_45d7af(void* object) noexcept;
-void render_session_items_45d217(void* object) noexcept;
-void refresh_session_units_45ce20(void* object) noexcept;
-void draw_session_unit_45cca0(void* object, std::uint32_t index) noexcept;
-void draw_session_unit_with_overlay_45cd34(
+void finalize_session_selection(void* object) noexcept;
+void render_session_items(void* object) noexcept;
+void refresh_session_units(void* object) noexcept;
+void draw_session_unit(void* object, std::uint32_t index) noexcept;
+void draw_session_unit_with_overlay(
     void* object, std::uint32_t index) noexcept;
 void render_session_item_45ce6d(void* object, std::uint32_t item) noexcept;
-void render_shaded_bitmap_43030e(
+void render_shaded_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask,
     std::uint8_t* source, std::uint8_t* destination,

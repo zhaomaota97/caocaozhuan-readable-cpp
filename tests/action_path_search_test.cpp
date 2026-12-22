@@ -299,7 +299,7 @@ std::uint8_t run(State& state) {
   std::array<std::uint8_t, 16> object{};
   object[4] = state.object_unit;
   object[0x0D] = state.object_flags;
-  const auto* const result = action_search_path_437e2e(
+  const auto* const result = action_search_path(
       object.data(), nullptr, destination, current,
       state.budget, state.finalize_mode);
   return result[0];

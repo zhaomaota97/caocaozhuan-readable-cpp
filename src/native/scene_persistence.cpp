@@ -25,17 +25,17 @@ constexpr std::array<std::uint32_t, 8> kRecordSizes = {
 std::uint32_t default_open_file(
     void* handle, const char* path, std::uint16_t mode) noexcept {
   return reinterpret_cast<NativeFileHandle*>(handle)
-      ->open_file_with_retry_418f5c(path, mode);
+      ->open_file_with_retry(path, mode);
 }
 
 std::uint32_t default_create_file(
     void* handle, const char* path) noexcept {
   return reinterpret_cast<NativeFileHandle*>(handle)
-      ->open_or_create_file_4190bb(path);
+      ->open_or_create_file(path);
 }
 
 char* default_current_directory_path(const char* path) noexcept {
-  return build_current_directory_path_418ed4(path);
+  return build_current_directory_path(path);
 }
 
 std::uint32_t default_read_file(
@@ -58,21 +58,21 @@ std::uint32_t default_write_file(
 
 std::uint32_t default_import_fields(
     void* object, const std::int16_t* fields) noexcept {
-  return import_short_fields_410506(object, fields);
+  return import_short_fields(object, fields);
 }
 
 std::uint32_t default_export_fields(
     const void* object, std::uint16_t* fields) noexcept {
-  return export_short_fields_410470(object, fields);
+  return export_short_fields(object, fields);
 }
 
 std::uint32_t default_close_handle(void* handle) noexcept {
-  return close_owned_handle_4192c5(
+  return close_owned_handle(
       static_cast<std::uint32_t*>(handle));
 }
 
 std::uint32_t default_release_handle(void* handle) noexcept {
-  return release_owned_handle_418f49(
+  return release_owned_handle(
       static_cast<std::uint32_t*>(handle));
 }
 
@@ -127,7 +127,7 @@ void reset_scene_persistence_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall load_scene_persistence_417a54(
+std::uint32_t __fastcall load_scene_persistence(
     void* object, void*, const char* path) noexcept {
   auto& access = scene_persistence_dependencies();
   std::array<std::uint32_t, 1> handle{0U};
@@ -154,7 +154,7 @@ std::uint32_t __fastcall load_scene_persistence_417a54(
   return imported;
 }
 
-std::uint32_t __fastcall save_scene_persistence_417c84(
+std::uint32_t __fastcall save_scene_persistence(
     void* object, void*, const char* path) noexcept {
   auto& access = scene_persistence_dependencies();
   std::array<std::uint32_t, 1> handle{0U};

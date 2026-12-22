@@ -54,7 +54,7 @@ std::uint16_t marker_418e50(const void* object) noexcept {
   const auto index = static_cast<std::int32_t>(
       (static_cast<const std::uint8_t*>(object) -
        static_cast<const std::uint8_t*>(
-           caocao::native::status_record_object_426aa8(0U))) /
+           caocao::native::status_record_object(0U))) /
       0x40U);
   return index == fake.marked_index ? fake.marker_result : 0U;
 }
@@ -120,35 +120,35 @@ int main() {
   std::array<std::uint8_t, 0x30> object{};
 
   install(0U, {}, 1U);
-  check(caocao::native::process_sequence_control_4180c1(
+  check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 0U, 20);
   check(trace_is({1, 4}), 21);
 
   install(1U, {2U}, 1U);
-  check(caocao::native::process_sequence_control_4180c1(
+  check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 2U, 22);
   check(trace_is({1, 2, 4}), 23);
 
   install(1U, {4U, 1U}, 0U);
-  check(caocao::native::process_sequence_control_4180c1(
+  check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 1U, 24);
   check(trace_is({1, 2, 6, 5, 7, 8, 9, 4, 3}), 25);
   check(caocao::native::global_state_4b0770()[7] == 1U, 26);
 
   install(0U, {4U}, 0U);
-  check(caocao::native::process_sequence_control_4180c1(
+  check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 4U, 27);
   check(trace_is({1, 4, 2, 6, 5, 7, 8, 9}), 28);
 
   install(1U, {4U, 4U}, 0U);
-  check(caocao::native::process_sequence_control_4180c1(
+  check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 4U, 29);
   check(trace_is({1, 2, 6, 5, 7, 8, 9, 4,
                   3, 6, 5, 7, 8, 9}), 30);
 
   install(0U, {4U}, 0U);
   caocao::native::global_state_4b0770()[7] = 0xFFU;
-  check(caocao::native::process_sequence_control_4180c1(
+  check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 4U, 31);
   check(caocao::native::global_state_4b0770()[7] == 0U, 32);
 
@@ -156,7 +156,7 @@ int main() {
   fake.marked_index = 5;
   fake.marker_result = 0x8000U;
   fake.record_state = 2U;
-  check(caocao::native::process_sequence_status_4182a4(
+  check(caocao::native::process_sequence_status(
             object.data(), nullptr) == 6U, 40);
   check(fake.marker_calls == 0x80U && fake.record_state_calls == 1U &&
             fake.trace.empty(), 41);
@@ -165,7 +165,7 @@ int main() {
   fake.marked_index = 5;
   fake.marker_result = 0x8000U;
   fake.record_state = 1U;
-  check(caocao::native::process_sequence_status_4182a4(
+  check(caocao::native::process_sequence_status(
             object.data(), nullptr) == 6U, 42);
   check(fake.record_state_calls == 2U && fake.trace.empty(), 43);
 
@@ -173,7 +173,7 @@ int main() {
   fake.marked_index = 5;
   fake.marker_result = 0x8000U;
   fake.record_state = 0U;
-  check(caocao::native::process_sequence_status_4182a4(
+  check(caocao::native::process_sequence_status(
             object.data(), nullptr) == 6U, 44);
   check(fake.record_state_calls == 3U && fake.trace.empty(), 45);
 
@@ -181,7 +181,7 @@ int main() {
   fake.marked_index = 5;
   fake.marker_result = 0x7FFFU;
   fake.record_state = 2U;
-  check(caocao::native::process_sequence_status_4182a4(
+  check(caocao::native::process_sequence_status(
             object.data(), nullptr) == 2U, 46);
   check(fake.record_state_calls == 0U && trace_is({1, 2, 4}), 47);
 
@@ -189,7 +189,7 @@ int main() {
   fake.marked_index = 5;
   fake.marker_result = 0x8000U;
   fake.record_state = 3U;
-  check(caocao::native::process_sequence_status_4182a4(
+  check(caocao::native::process_sequence_status(
             object.data(), nullptr) == 0U, 48);
   check(fake.record_state_calls == 3U && trace_is({1, 4}), 49);
 

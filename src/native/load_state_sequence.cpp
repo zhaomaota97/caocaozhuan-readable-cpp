@@ -20,7 +20,7 @@ void __cdecl default_enable_menu(std::uint32_t value) noexcept {
 }
 
 void __fastcall default_clear_status(void* object, void*) noexcept {
-  set_low_four_bits_41a0c0(object, nullptr);
+  set_low_four_bits(object, nullptr);
 }
 
 void __fastcall default_close_status(void* object, void*) noexcept {
@@ -34,10 +34,10 @@ void __fastcall default_store_condition(
 
 constexpr LoadStateSequenceDependencies kDefaultDependencies = {
     &empty_cdecl_40b913,
-    &load_state_dialog_41a347,
+    &load_state_dialog,
     &default_enable_menu,
     &default_clear_status,
-    &release_and_fade_loaded_palette_41e5c2,
+    &release_and_fade_loaded_palette,
     &default_close_status,
     &default_store_condition,
 };
@@ -54,7 +54,7 @@ void reset_load_state_sequence_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl finish_load_state_41a3f9() noexcept {
+std::uint32_t __cdecl finish_load_state() noexcept {
   auto& access = load_state_sequence_dependencies();
   const auto mode = access.read_mode_40b913();
   const auto result = access.load_dialog_41a347();
@@ -70,7 +70,7 @@ std::uint32_t __cdecl finish_load_state_41a3f9() noexcept {
           reinterpret_cast<void*>(kStatusObject496f38), nullptr);
       break;
     case 3U:
-      access.store_fixed_4b3d08_40be20(
+      access.store_fixed(
           reinterpret_cast<void*>(kConditionObject4b3d08), nullptr, 5U);
       break;
     default:

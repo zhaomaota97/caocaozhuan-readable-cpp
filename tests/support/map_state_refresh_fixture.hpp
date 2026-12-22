@@ -115,11 +115,11 @@ inline std::string run(const Vector& vector) {
   if (vector.operation == 0U) {
     refresh_map_region_453b13(object.data(), nullptr);
   } else if (vector.operation == 1U) {
-    refresh_map_subregion_453b48(
+    refresh_map_subregion(
         object.data(), nullptr, vector.x, vector.y, vector.width,
         vector.height);
   } else {
-    refresh_map_state_453e32(object.data(), nullptr);
+    refresh_map_state(object.data(), nullptr);
   }
   reset_map_camera_region_dependencies();
 

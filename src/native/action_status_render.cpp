@@ -15,7 +15,7 @@ constexpr std::uint8_t kStringFormat[] = {'%', 's', 0};
 
 std::uint8_t __fastcall default_state(
     const void* object, void*) noexcept {
-  return byte_if_at_most_three_43fc1a(object);
+  return byte_if_at_most_three(object);
 }
 
 std::uint32_t __fastcall default_mask(
@@ -24,7 +24,7 @@ std::uint32_t __fastcall default_mask(
 }
 
 void* fixed_surface() noexcept {
-  return &fixed_text_layout_cursor_492f38();
+  return &fixed_text_layout_cursor();
 }
 
 void __fastcall default_set_surface_state(
@@ -41,7 +41,7 @@ void __fastcall default_set_shadow_enabled(
 
 void __fastcall default_set_color(
     void* surface, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(surface)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -53,7 +53,7 @@ void __fastcall default_set_shadow_index(
 
 std::uint8_t* __fastcall default_copy_selected_record(
     const void* object, void*) noexcept {
-  return copy_selected_record_nondigits_4430e0(
+  return copy_selected_record_nondigits(
       static_cast<const std::uint32_t*>(object));
 }
 
@@ -90,7 +90,7 @@ void reset_action_status_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_action_status_text_4403aa(
+void __fastcall render_action_status_text(
     const void* object, void*, std::uint32_t highlighted) noexcept {
   auto& hooks = action_status_render_dependencies();
   std::uint8_t color = 0x12U;
@@ -121,7 +121,7 @@ void __fastcall render_action_status_text_4403aa(
   hooks.set_shadow_enabled_40ed0a(surface, nullptr, 1U);
   hooks.set_color_40ec84(surface, nullptr, color);
   hooks.set_shadow_index_40ecf4(surface, nullptr, shadow);
-  const auto* const record = hooks.copy_selected_record_4430e0(
+  const auto* const record = hooks.copy_selected_record(
       object, nullptr);
   hooks.draw_formatted_text_40faa0(surface, kStringFormat, record);
   hooks.set_color_40ec84(surface, nullptr, 0x12U);

@@ -46,10 +46,10 @@ using MapPhaseFormatEntry = void(__cdecl*)(
 struct MapPhaseTransitionDependencies {
   MapPhaseMethodValueEntry initialize_checkerboard_451cea;
   MapPhaseNoArgEntry pump_messages_47eac4;
-  MapPhaseScrollEntry refresh_map_column_453b48;
+  MapPhaseScrollEntry refresh_map_column;
   MapPhaseClientRectEntry get_client_rectangle;
   MapPhaseNoArgEntry retain_frame_41e5db;
-  MapPhaseOffsetTextEntry render_offset_text_41ecf8;
+  MapPhaseOffsetTextEntry render_offset_text;
   MapPhaseConfigureSurfaceEntry configure_surface_47d239;
   MapPhaseDrawTextEntry draw_text_41e9b4;
   MapPhaseNoArgEntry release_frame_41e5f6;
@@ -69,7 +69,7 @@ void reset_map_phase_transition_dependencies() noexcept;
 // the stage label and, on the friendly path, the round label, clear unit action
 // mask six unless suppressed, rebuild the map, restore the camera and replay
 // the same scroll in the same direction through the restored map.
-void __fastcall render_map_phase_transition_44ac28(
+void __fastcall render_map_phase_transition(
     void* state, void*, std::uint8_t stage, std::int32_t enemy_phase,
     std::int32_t preserve_units) noexcept;
 

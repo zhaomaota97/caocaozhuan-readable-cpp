@@ -286,7 +286,7 @@ inline std::string run_vector(const Vector& vector) {
       &map_cursor, &prepare_map, &refresh_map, &lookup, &capture,
       &draw_bitmap, &draw_map_bitmap, &gauge, &special,
   };
-  caocao::native::draw_action_unit_card_450984(
+  caocao::native::draw_action_unit_card(
       vector.unit, vector.mode, vector.attack_delta, vector.movement_delta,
       vector.secondary_delta, vector.first_extra, vector.second_extra,
       vector.delayed);

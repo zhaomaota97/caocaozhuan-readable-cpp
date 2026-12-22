@@ -42,25 +42,25 @@ void reset_action_record_dependencies() noexcept;
 
 // Native function 0x0043E3F0. The shipped function returns the selected
 // record byte in AL while the upper 24 EAX bits retain the low pointer bits.
-std::uint32_t __fastcall selected_action_record_byte_43e3f0(
+std::uint32_t __fastcall selected_action_record_byte(
     const std::int32_t* selection) noexcept;
 
 // Native function 0x0043E4D6. A match returns its index in AL and preserves
 // the matched 32-bit field in the upper 24 EAX bits; no match returns 0xFF.
-std::uint32_t __cdecl unit_index_by_field_43e4d6(
+std::uint32_t __cdecl unit_index_by_field(
     std::uint32_t value) noexcept;
 
-void construct_unit_records_43e48f() noexcept;
-void destroy_unit_records_43e4be() noexcept;
-void initialize_unit_records_43e480() noexcept;
+void construct_unit_records() noexcept;
+void destroy_unit_records() noexcept;
+void initialize_unit_records() noexcept;
 
-std::uint32_t __cdecl unit_class_code_43e515(
+std::uint32_t __cdecl unit_class_code(
     std::uint32_t unit_index) noexcept;
 
-std::uint32_t __cdecl action_condition_class_40681a(
+std::uint32_t __cdecl action_condition_class(
     std::uint32_t entry_index) noexcept;
 
-std::uint32_t __cdecl action_branch_class_40678e(
+std::uint32_t __cdecl action_branch_class(
     std::uint32_t entry_index) noexcept;
 
 std::uint32_t __fastcall action_record_score_407c0e(
@@ -68,13 +68,13 @@ std::uint32_t __fastcall action_record_score_407c0e(
 
 // Native function 0x004072BD. Read class-eight action score and apply the
 // native minimum of ten, returning only the low byte.
-std::uint8_t __fastcall action_score_with_floor_4072bd(
+std::uint8_t __fastcall action_score_with_floor(
     const void* record, void* unused_edx) noexcept;
 
-std::uint32_t __fastcall action_score_limit_500_40721b(
+std::uint32_t __fastcall action_score_limit_500(
     const void* record, void* unused_edx) noexcept;
 
-std::uint32_t __fastcall action_score_limit_250_40724a(
+std::uint32_t __fastcall action_score_limit_250(
     const void* record, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -19,13 +19,13 @@ int main() {
   set_get_tick_count_entry(&get_fixed_tick_count);
 
   fixed_tick_count = 0U;
-  if (tick_count_divided_by_50_47eb97() != 0U) return 2;
+  if (tick_count_divided_by_50() != 0U) return 2;
   fixed_tick_count = 49U;
-  if (tick_count_divided_by_50_47eb97() != 0U) return 3;
+  if (tick_count_divided_by_50() != 0U) return 3;
   fixed_tick_count = 50U;
-  if (tick_count_divided_by_50_47eb97() != 1U) return 4;
+  if (tick_count_divided_by_50() != 1U) return 4;
   fixed_tick_count = 0xffffffffU;
-  if (tick_count_divided_by_50_47eb97() != 0x051eb851U) return 5;
+  if (tick_count_divided_by_50() != 0x051eb851U) return 5;
 
   set_get_tick_count_entry(previous);
   return 0;

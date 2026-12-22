@@ -122,21 +122,21 @@ struct TextDialogSaveLoadDependencies {
 TextDialogSaveLoadDependencies&
 text_dialog_save_load_dependencies() noexcept;
 void reset_text_dialog_save_load_dependencies() noexcept;
-std::uint8_t* text_dialog_save_load_data_buffer_496f60() noexcept;
+std::uint8_t* text_dialog_save_load_data_buffer() noexcept;
 void reset_text_dialog_save_load_state() noexcept;
 
 // Native function 0x0041AD06. Validate a zero-based slot in 0..9, ask whether
 // to load it, read the 0x23-byte header, then reload 0x56DC bytes of native
 // state. Restore action text, mode, configuration, 0x80 status records, 0x200
 // action records, scene data and editor/startup state in the exact native order.
-std::uint32_t __fastcall load_text_dialog_progress_41ad06(
+std::uint32_t __fastcall load_text_dialog_progress(
     void* object, void* unused_edx, std::uint32_t index) noexcept;
 
 // Native function 0x0041B16A. Ask to overwrite the supplied zero-based slot,
 // serialize the exact 0x54DC-byte progress payload, write the scene and either
 // the editor stream or the 30-byte scene trailer, then present the native
 // completion notice. The shipped save path accepts any 32-bit slot value.
-std::uint32_t __fastcall save_text_dialog_progress_41b16a(
+std::uint32_t __fastcall save_text_dialog_progress(
     void* object, void* unused_edx, std::uint32_t index) noexcept;
 
 }  // namespace caocao::native

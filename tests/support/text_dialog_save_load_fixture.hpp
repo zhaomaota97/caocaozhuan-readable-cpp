@@ -286,8 +286,8 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_text_dialog_save_load_state();
   attract_transition_state_4abf9c() = vector.transition_seed;
-  set_state_flag_497738(vector.flag_seed);
-  set_map_resource_selection_48baec(vector.map_seed);
+  set_state_flag(vector.flag_seed);
+  set_map_resource_selection(vector.map_seed);
   text_dialog_save_load_dependencies() = {
       &init_handle, &format_dialog, &confirm_dialog, &show_error_dialog,
       &format_stage_name, &open_file, &read_file, &release_file, &close_file,
@@ -308,7 +308,7 @@ inline std::string run(const Vector& vector) {
     std::memcpy(object.data() + 0x78U + slot * 0x32U, text.c_str(),
                 text.size() + 1U);
   }
-  const auto result = load_text_dialog_progress_41ad06(
+  const auto result = load_text_dialog_progress(
       object.data(), nullptr, static_cast<std::uint32_t>(vector.index));
   reset_text_dialog_save_load_dependencies();
 
@@ -319,16 +319,16 @@ inline std::string run(const Vector& vector) {
     ctx.events.replace(slot + 5U, end - slot - 5U,
                        "SLOT" + std::to_string(vector.index));
   }
-  const auto menu = caocao::native::menu_reset_values_48bae0();
+  const auto menu = caocao::native::menu_reset_values();
   output << ctx.events << "result=" << fixed(result)
          << ":status-count=" << fixed(ctx.status_count)
          << ":action-count=" << fixed(ctx.action_count)
-         << ":scene=" << fixed(scene_status_mode_4aab94())
+         << ":scene=" << fixed(scene_status_mode())
          << ":dialog-status=" << fixed(static_cast<std::uint32_t>(
                 dialog_flow_state().status_48b4c8))
          << ":transition=" << fixed(attract_transition_state_4abf9c())
          << ":flag=" << fixed(state_flag_497738())
-         << ":map=" << fixed(map_resource_selection_48baec())
+         << ":map=" << fixed(map_resource_selection())
          << ":config=" << fixed(read_global_byte_4ac63c())
          << ',' << fixed(read_global_byte_4ac63d())
          << ":menu=" << fixed(menu[0]) << ',' << fixed(menu[1]) << ','

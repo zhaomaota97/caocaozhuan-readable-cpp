@@ -12,13 +12,13 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __cdecl default_abort_482770() noexcept {
+std::uint32_t __cdecl default_abort() noexcept {
   using RawEntry = std::uint32_t(__cdecl*)();
   return reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00482770U))();
 }
 
 constexpr RuntimeTerminationDependencies kDefaultTerminationDependencies = {
-    &default_abort_482770,
+    &default_abort,
 };
 
 RuntimeTerminationDependencies termination_dependencies =
@@ -38,14 +38,14 @@ std::uint32_t __cdecl abort_via_482770_48286e() noexcept {
   return runtime_termination_dependencies().abort_482770();
 }
 
-std::uint32_t native_strlen_4813c0(const char* text) noexcept {
+std::uint32_t native_strlen(const char* text) noexcept {
   const auto* cursor = reinterpret_cast<const unsigned char*>(text);
   const auto* begin = cursor;
   while (*cursor != 0U) ++cursor;
   return static_cast<std::uint32_t>(cursor - begin);
 }
 
-std::int32_t native_memcmp_481280(
+std::int32_t native_memcmp(
     const void* left, const void* right, std::uint32_t size) noexcept {
   const auto* left_bytes = static_cast<const std::uint8_t*>(left);
   const auto* right_bytes = static_cast<const std::uint8_t*>(right);
@@ -56,7 +56,7 @@ std::int32_t native_memcmp_481280(
   return 0;
 }
 
-void* native_strncpy_484b60(
+void* native_strncpy(
     char* destination, const char* source, std::uint32_t count) noexcept {
   char* const result = destination;
   while (count != 0U && *source != '\0') {
@@ -67,7 +67,7 @@ void* native_strncpy_484b60(
   return result;
 }
 
-void* native_memset_480b30(
+void* native_memset(
     void* destination, std::int32_t value, std::uint32_t size) noexcept {
   auto* bytes = static_cast<std::uint8_t*>(destination);
   const auto byte_value = static_cast<std::uint8_t>(value);
@@ -85,7 +85,7 @@ void __stdcall raise_cpp_exception_481030(
   ::RaiseException(0xE06D7363U, EXCEPTION_NONCONTINUABLE, 3, arguments);
 }
 
-std::uint32_t is_cpp_exception_record_482430(
+std::uint32_t is_cpp_exception_record(
     void* const* exception_pointer) noexcept {
   const auto* record = static_cast<const std::uint32_t*>(*exception_pointer);
   if (record[0] != 0xe06d7363U) return 0;
@@ -94,7 +94,7 @@ std::uint32_t is_cpp_exception_record_482430(
   return record[7] == 0U ? 1U : 0U;
 }
 
-std::uint32_t abnormal_termination_480f9a() noexcept {
+std::uint32_t detect_abnormal_termination() noexcept {
 #if defined(_M_IX86)
   const auto* registration =
       reinterpret_cast<const std::uint32_t*>(__readfsdword(0));
@@ -118,7 +118,7 @@ std::uint32_t abnormal_termination_480f9a() noexcept {
 }
 
 #if defined(_M_IX86)
-__declspec(naked) std::uint32_t __stdcall native_adjustor_480bd0(
+__declspec(naked) std::uint32_t __stdcall native_adjustor(
     std::uint32_t, void*) noexcept {
   __asm {
     pop eax
@@ -128,7 +128,7 @@ __declspec(naked) std::uint32_t __stdcall native_adjustor_480bd0(
   }
 }
 #else
-std::uint32_t __stdcall native_adjustor_480bd0(
+std::uint32_t __stdcall native_adjustor(
     std::uint32_t, void*) noexcept {
   return 0U;
 }

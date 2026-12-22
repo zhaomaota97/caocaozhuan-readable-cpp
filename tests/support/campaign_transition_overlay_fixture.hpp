@@ -300,18 +300,18 @@ inline std::string run(const Vector& vector) {
   std::memcpy(layout.rectangle_4b4250.data() + 0x18,
               &vector.camera_height, sizeof(vector.camera_height));
   caocao::native::set_window_layout_state(layout);
-  caocao::native::set_game_window_handle_4b6a68(0x60000000U);
+  caocao::native::set_game_window_handle(0x60000000U);
   install_dependencies();
 
   auto slots = vector.slots;
-  caocao::native::render_campaign_transition_44b5a8(
+  caocao::native::render_campaign_transition(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x71000000U)),
       nullptr, vector.reward, slots.data(), vector.alternate_path);
   caocao::native::reset_campaign_transition_dependencies();
 
   const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
   const auto* const camera_object = static_cast<const std::uint8_t*>(
-      caocao::native::window_layout_object_4b4250());
+      caocao::native::window_layout_object());
   return "name=" + vector.name + " trace=" + current.trace +
       " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +
       hex32(camera_object[0x6D]) + " slots=" +
@@ -330,17 +330,17 @@ inline std::string run_begin(const Vector& vector) {
   std::memcpy(layout.rectangle_4b4250.data() + 0x18,
               &vector.camera_height, sizeof(vector.camera_height));
   caocao::native::set_window_layout_state(layout);
-  caocao::native::set_game_window_handle_4b6a68(0x60000000U);
+  caocao::native::set_game_window_handle(0x60000000U);
   install_dependencies();
 
-  caocao::native::render_battle_begin_overlay_44bac2(
+  caocao::native::render_battle_begin_overlay(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x71000000U)),
       nullptr);
   caocao::native::reset_campaign_transition_dependencies();
 
   const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
   const auto* const camera_object = static_cast<const std::uint8_t*>(
-      caocao::native::window_layout_object_4b4250());
+      caocao::native::window_layout_object());
   return "name=" + vector.name + " trace=" + current.trace +
       " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +
       hex32(camera_object[0x6D]);
@@ -358,18 +358,18 @@ inline std::string run_victory(const Vector& vector) {
   std::memcpy(layout.rectangle_4b4250.data() + 0x18,
               &vector.camera_height, sizeof(vector.camera_height));
   caocao::native::set_window_layout_state(layout);
-  caocao::native::set_game_window_handle_4b6a68(0x60000000U);
+  caocao::native::set_game_window_handle(0x60000000U);
   install_dependencies();
 
   std::array<std::uint8_t, 8> receiver{};
   receiver[3] = vector.turn_limit;
-  caocao::native::render_victory_condition_overlay_44bd27(
+  caocao::native::render_victory_condition_overlay(
       receiver.data(), nullptr, vector.condition_text.data());
   caocao::native::reset_campaign_transition_dependencies();
 
   const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
   const auto* const camera_object = static_cast<const std::uint8_t*>(
-      caocao::native::window_layout_object_4b4250());
+      caocao::native::window_layout_object());
   return "name=" + vector.name + " trace=" + current.trace +
       " camera=" + hex32(hash_bytes(camera.data(), camera.size())) + ':' +
       hex32(camera_object[0x6D]) + " receiver=" +

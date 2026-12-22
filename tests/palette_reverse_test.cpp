@@ -17,9 +17,9 @@ bool contains(const std::string& value, const std::string& needle) noexcept {
 int main() {
   using namespace caocao::native;
 
-  if (byte_saturating_subtract_47fad0(0x40U, 0x10U) != 0x30U) return 10;
-  if (byte_saturating_subtract_47fad0(0x10U, 0x40U) != 0) return 11;
-  if (byte_saturating_subtract_47fad0(0xffU, 0xffU) != 0) return 12;
+  if (byte_saturating_subtract(0x40U, 0x10U) != 0x30U) return 10;
+  if (byte_saturating_subtract(0x10U, 0x40U) != 0) return 11;
+  if (byte_saturating_subtract(0xffU, 0xffU) != 0) return 12;
 
   std::array<std::uint8_t, 0x300> palette{};
   palette[10U * 3U] = 1;
@@ -30,14 +30,14 @@ int main() {
   palette[11U * 3U + 2U] = 6;
   const std::array<std::uint8_t, 3> exact_first{1, 2, 3};
   const std::array<std::uint8_t, 3> exact_second{4, 5, 6};
-  if (nearest_palette_index_42fb10(
+  if (nearest_palette_index(
           exact_first.data(), palette.data()) != 10U) return 13;
-  if (nearest_palette_index_42fb10(
+  if (nearest_palette_index(
           exact_second.data(), palette.data()) != 11U) return 14;
   palette[11U * 3U] = 1;
   palette[11U * 3U + 1U] = 2;
   palette[11U * 3U + 2U] = 3;
-  if (nearest_palette_index_42fb10(
+  if (nearest_palette_index(
           exact_first.data(), palette.data()) != 11U) return 15;
 
   palette.fill(0);
@@ -45,7 +45,7 @@ int main() {
   palette[0xf4U * 3U + 1U] = 15;
   auto& state = palette_blend_state();
   reset_palette_blend_state();
-  rebuild_reverse_palette_42fcc6(palette.data());
+  rebuild_reverse_palette(palette.data());
   if (state.lookup_4b1b28[0xf00U] != 0xf5U) return 16;
   if (state.lookup_4b1b28[0x0f0U] != 0xf4U) return 17;
 

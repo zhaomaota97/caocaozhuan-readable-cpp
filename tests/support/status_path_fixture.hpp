@@ -167,22 +167,22 @@ inline std::string run(const Vector& vector) {
   state.input_y = vector.y;
   state.select_index = 0U;
   state.trace.clear();
-  caocao::native::set_status_record_coordinates_49ced8(
+  caocao::native::set_status_record_coordinates(
       vector.target_x, vector.target_y);
-  caocao::native::set_status_direction_word_498058(0U);
+  caocao::native::set_status_direction_word(0U);
   auto& dependencies = caocao::native::status_occupancy_dependencies();
   dependencies.read_x_42aa20 = &read_x;
   dependencies.read_y_42add0 = &read_y;
   dependencies.read_width_42acf0 = &read_width;
   dependencies.read_height_42ad10 = &read_height;
-  dependencies.allocate_bit_4284c5 = &allocate;
+  dependencies.allocate_bit = &allocate;
   dependencies.store_slot_42aef0 = &store_slot;
   dependencies.store_offset_42af10 = &store_offset;
   dependencies.query_container_47fa40 = &query;
-  dependencies.classify_direction_42855f = &classify;
+  dependencies.classify_direction = &classify;
   dependencies.select_direction_42836e = &select_direction;
-  dependencies.place_footprint_4281c7 = &place;
-  const auto result = caocao::native::build_status_path_42869c(
+  dependencies.place_footprint = &place;
+  const auto result = caocao::native::build_status_path(
       state.object.data(), vector.terminal, vector.keep);
   caocao::native::reset_status_occupancy_dependencies();
 
@@ -193,7 +193,7 @@ inline std::string run(const Vector& vector) {
   std::memcpy(&stored_offset, state.object.data() + 0x3eU,
               sizeof(stored_offset));
   std::string output = "name=" + vector.name + " result=" + hex4(result) +
-      " dir=" + hex4(caocao::native::status_direction_word_498058()) +
+      " dir=" + hex4(caocao::native::status_direction_word()) +
       " x=" + hex4(state.input_x) + " y=" + hex4(state.input_y) +
       " object=" + hex4(stored_slot) + ":" + hex4(stored_offset) + " path=";
   if (vector.slot == 0xffffU) {

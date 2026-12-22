@@ -243,9 +243,9 @@ inline std::string run(const Vector& vector) {
   rich_edit_mode_dependencies() = test_dependencies();
   std::uint32_t result = 0;
   if (vector.operation == 0x0046EDBAU) {
-    switch_rich_edit_mode_46edba(receiver_object.data(), nullptr, vector.mode);
+    switch_rich_edit_mode(receiver_object.data(), nullptr, vector.mode);
   } else {
-    result = handle_rich_edit_message_46ebc7(
+    result = handle_rich_edit_message(
         receiver_object.data(), nullptr, vector.message, vector.wparam,
         notification_address);
   }

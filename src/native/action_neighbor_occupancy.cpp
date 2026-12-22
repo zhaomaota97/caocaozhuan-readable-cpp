@@ -30,12 +30,12 @@ std::uint8_t* __cdecl default_copy_pair(
 
 std::uint32_t __cdecl default_occupant(
     const std::uint8_t* coordinates) noexcept {
-  return action_occupant_at_tile_435884(coordinates);
+  return action_occupant_at_tile(coordinates);
 }
 
 constexpr ActionNeighborOccupancyDependencies kDefaultDependencies = {
     &default_class_position,
-    &action_neighbor_coordinates_4359f5,
+    &action_neighbor_coordinates,
     &default_copy_pair,
     &default_occupant,
 };
@@ -53,7 +53,7 @@ void reset_action_neighbor_occupancy_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl target_in_neighbor_occupancy_4402fc(
+std::uint32_t __cdecl target_in_neighbor_occupancy(
     std::uint32_t unit_index, std::uint32_t target_occupant) noexcept {
   auto& hooks = action_neighbor_occupancy_dependencies();
   const auto class_record = reinterpret_cast<const void*>(

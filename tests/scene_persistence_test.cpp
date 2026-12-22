@@ -83,13 +83,13 @@ std::uint32_t write_file(
 std::uint32_t import_fields(
     void* object, const std::int16_t* fields) noexcept {
   fake.trace.push_back(4);
-  return caocao::native::import_short_fields_410506(object, fields);
+  return caocao::native::import_short_fields(object, fields);
 }
 
 std::uint32_t export_fields(
     const void* object, std::uint16_t* fields) noexcept {
   fake.trace.push_back(5);
-  return caocao::native::export_short_fields_410470(object, fields);
+  return caocao::native::export_short_fields(object, fields);
 }
 
 std::uint32_t close_handle(void*) noexcept {
@@ -120,7 +120,7 @@ void install() {
 
 void test_load() {
   install();
-  const auto result = caocao::native::load_scene_persistence_417a54(
+  const auto result = caocao::native::load_scene_persistence(
       fake.object.data(), nullptr, "SAVE.DAT");
   check(result == 10U, 20);
   check(fake.reads.size() == 2975U, 21);
@@ -143,7 +143,7 @@ void test_load() {
 
 void test_save_existing() {
   install();
-  const auto result = caocao::native::save_scene_persistence_417c84(
+  const auto result = caocao::native::save_scene_persistence(
       fake.object.data(), nullptr, "SAVE.DAT");
   check(result == 10U, 30);
   check(fake.writes.size() == 2975U, 31);
@@ -164,7 +164,7 @@ void test_save_existing() {
 void test_save_fallback() {
   install();
   fake.open_result = 0U;
-  const auto result = caocao::native::save_scene_persistence_417c84(
+  const auto result = caocao::native::save_scene_persistence(
       fake.object.data(), nullptr, "SAVE.DAT");
   check(result == 10U, 40);
   check(fake.trace == std::vector<int>({1, 3, 2, 5, 6, 7}), 41);

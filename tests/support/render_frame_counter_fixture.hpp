@@ -61,18 +61,18 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
 inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   trace().clear();
-  set_render_frame_lock_count_497a70(vector.initial_count);
+  set_render_frame_lock_count(vector.initial_count);
   set_surface_frame_update_entry(&record_update);
   if (vector.operation == 0x41e5dbU) {
-    retain_render_frame_41e5db();
+    retain_render_frame();
   } else if (vector.operation == 0x41e5f6U) {
-    release_render_frame_41e5f6();
+    release_render_frame();
   } else {
     throw std::runtime_error("unknown frame counter operation");
   }
   std::ostringstream count;
   count << std::hex << std::setfill('0') << std::setw(2)
-        << static_cast<unsigned>(render_frame_lock_count_497a70());
+        << static_cast<unsigned>(render_frame_lock_count());
   return "name=" + vector.name + " lock=" + count.str() +
          " trace=" + trace();
 }

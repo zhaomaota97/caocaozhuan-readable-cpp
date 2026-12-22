@@ -179,7 +179,7 @@ inline std::string run(const Vector& vector) {
   deps.close_resource = &close_resource;
   deps.destroy_resource = &destroy_resource;
   deps.movement_resource = "UNIT_MOV.E5";
-  caocao::native::prepare_action_movement_image_43fe2c(
+  caocao::native::prepare_action_movement_image(
       object.data(), nullptr);
   std::string row = "name=" + vector.name;
   row.append(" trace=");

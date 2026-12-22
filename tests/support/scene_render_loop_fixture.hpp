@@ -141,7 +141,7 @@ inline void build_scene(Buffer& buffer, const Vector& vector) {
   context().buffer = &buffer;
   context().vector = &vector;
   context().trace.clear();
-  caocao::native::set_game_window_handle_4b6a68(kWindowHandle);
+  caocao::native::set_game_window_handle(kWindowHandle);
 
   store_u8(buffer, 0, static_cast<std::uint8_t>(vector.layers));
   store_u32(buffer, 4, vector.deadline);
@@ -301,7 +301,7 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
   build_scene(buffer, vector);
   void* render_context = vector.context == 0U
       ? nullptr : buffer.data() + kContextOffset;
-  caocao::native::run_scene_render_loop_401e5c(
+  caocao::native::run_scene_render_loop(
       buffer.data(), nullptr, render_context, vector.cleanup, dependencies);
   normalize_pointers(buffer);
   return "name=" + vector.name + " buffer=" + encode(buffer) +

@@ -82,7 +82,7 @@ void reset_dialog_value_sync_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __cdecl sync_dialog_uint_468e1a(
+std::int32_t __cdecl sync_dialog_uint(
     void* dialog, std::int32_t control, std::uint32_t expected,
     std::int32_t signed_value) noexcept {
   auto& hooks = dialog_value_sync_dependencies();
@@ -93,7 +93,7 @@ std::int32_t __cdecl sync_dialog_uint_468e1a(
   return hooks.set_dialog_item_int(dialog, control, expected, signed_value);
 }
 
-std::int32_t __cdecl sync_window_text_468e67(
+std::int32_t __cdecl sync_window_text(
     void* window, const std::uint8_t* text) noexcept {
   auto& hooks = dialog_value_sync_dependencies();
   const auto expected_length = static_cast<std::int32_t>(
@@ -102,7 +102,7 @@ std::int32_t __cdecl sync_window_text_468e67(
   const auto current_length = hooks.get_window_text(
       window, current.data(), static_cast<std::int32_t>(current.size()));
   if (current_length == expected_length &&
-      compare_zero_strings_47fcc3(
+      compare_zero_strings(
           text, reinterpret_cast<const std::uint8_t*>(current.data())) == 0) {
     return 1;
   }
@@ -110,7 +110,7 @@ std::int32_t __cdecl sync_window_text_468e67(
       window, reinterpret_cast<const char*>(text));
 }
 
-void __fastcall increment_and_release_capture_46a72e(void* object) noexcept {
+void __fastcall increment_and_release_capture(void* object) noexcept {
   store_u32(object, 0x2c, load_u32(object, 0x2c) + 1U);
   auto& hooks = dialog_value_sync_dependencies();
   if (hooks.get_capture() ==

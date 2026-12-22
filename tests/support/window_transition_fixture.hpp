@@ -47,7 +47,7 @@ struct Vector {
   std::int32_t window_message = 0;
   std::uint32_t window_message_parameter = 0;
   std::uint32_t paint_dc = 0;
-  std::uint32_t object_field_472840 = 0;
+  std::uint32_t object_field = 0;
   std::uint32_t compatible_dc = 0;
   std::uint32_t dispatch_result = 0;
   std::uint32_t toolbar_parent = 0;
@@ -371,7 +371,7 @@ inline void* __stdcall record_create_compatible_dc(
 inline std::uint32_t __fastcall record_object_field_472840(
     void* object, void*) noexcept {
   context().trace += "field472840=" + hex32(method_offset(object)) + ';';
-  return context().vector->object_field_472840;
+  return context().vector->object_field;
 }
 
 inline void* __stdcall record_select_object(
@@ -769,7 +769,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.window_message = optional_signed(24);
     vector.window_message_parameter = optional_unsigned(25, 0U);
     vector.paint_dc = optional_unsigned(26, 0U);
-    vector.object_field_472840 = optional_unsigned(27, 0U);
+    vector.object_field = optional_unsigned(27, 0U);
     vector.compatible_dc = optional_unsigned(28, 0U);
     vector.dispatch_result = optional_unsigned(29, 0U);
     vector.toolbar_parent = optional_unsigned(30, 0U);
@@ -832,14 +832,14 @@ inline void run_window_module_operation(
   const auto parent = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.window_handle));
   if (vector.operation == 0x462a32U) {
-    result = create_text_window_462a32(
+    result = create_text_window(
         object, nullptr, parent,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.visible_handle)),
         vector.child_field, vector.child_x, vector.child_y,
         vector.child_width, vector.child_height, vector.selector);
   } else if (vector.operation == 0x462f79U) {
-    result = create_action_window_462f79(
+    result = create_action_window(
         object, nullptr, parent, vector.child_field,
         vector.child_x, vector.child_y, vector.selector);
   } else if (vector.operation == 0x475d21U) {
@@ -894,8 +894,8 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.object = object.data();
   current.trace.clear();
-  set_program_instance_handle_4b6a60(vector.program_instance);
-  set_auxiliary_window_handle_4b5fdc(vector.auxiliary_window);
+  set_program_instance_handle(vector.program_instance);
+  set_auxiliary_window_handle(vector.auxiliary_window);
   set_repaint_window_handle_4b6014(vector.repaint_window_6014);
   set_repaint_window_handle_4b6018(vector.repaint_window_6018);
   set_window_module_metrics(vector.module_metrics);
@@ -903,17 +903,17 @@ inline std::string run(const Vector& vector) {
   window_transition_dependencies() = {
       &record_is_window,
       &record_lock_window_update,
-      &retain_window_activation_462d7c,
-      &release_window_activation_462dc9,
-      &retain_window_surface_46308d,
-      &release_window_surface_463111,
+      &retain_window_activation,
+      &release_window_activation,
+      &retain_window_surface,
+      &release_window_surface,
       &record_is_window_visible,
       &record_get_device_context,
       &record_release_device_context,
       &record_invalidate_rect,
       &record_update_window,
-      &begin_visible_window_462bde,
-      &end_visible_window_462cf4,
+      &begin_visible_window,
+      &end_visible_window,
       &record_initialize_surface,
       &record_refresh_surface,
       &record_get_client_rect,
@@ -965,37 +965,37 @@ inline std::string run(const Vector& vector) {
   ActionPanelShowWindowScope action_panel_show_window_scope;
 
   if (vector.operation == 0x475efaU) {
-    release_transition_object_475efa(object.data());
+    release_transition_object(object.data());
   } else if (vector.operation == 0x475f45U) {
-    flush_transition_object_475f45(object.data());
+    flush_transition_object(object.data());
   } else if (vector.operation == 0x462b2cU) {
-    activate_window_content_462b2c(
+    activate_window_content(
         object.data(), nullptr, vector.selector);
   } else if (vector.operation == 0x462e1aU) {
-    refresh_window_surface_462e1a(object.data(), nullptr);
+    refresh_window_surface(object.data(), nullptr);
   } else if (vector.operation == 0x475e67U) {
-    set_window_content_visible_475e67(
+    set_window_content_visible(
         object.data(), nullptr, vector.selector);
   } else if (vector.operation == 0x475fc7U) {
-    refresh_selected_window_surface_475fc7(
+    refresh_selected_window_surface(
         object.data(), nullptr, vector.selector);
   } else if (vector.operation == 0x462d7cU) {
-    retain_window_activation_462d7c(object.data());
+    retain_window_activation(object.data());
   } else if (vector.operation == 0x462dc9U) {
-    release_window_activation_462dc9(object.data());
+    release_window_activation(object.data());
   } else if (vector.operation == 0x46308dU) {
-    retain_window_surface_46308d(object.data());
+    retain_window_surface(object.data());
   } else if (vector.operation == 0x463111U) {
-    release_window_surface_463111(object.data());
+    release_window_surface(object.data());
   } else if (vector.operation == 0x462bdeU) {
-    begin_visible_window_462bde(object.data());
+    begin_visible_window(object.data());
   } else if (vector.operation == 0x462cf4U) {
-    end_visible_window_462cf4(object.data());
+    end_visible_window(object.data());
   } else if (vector.operation == 0x46337dU) {
-    set_window_image_list_46337d(object.data(), nullptr,
+    set_window_image_list(object.data(), nullptr,
                                  vector.visible_handle);
   } else if (vector.operation == 0x4633cfU) {
-    set_window_image_4633cf(object.data(), nullptr, vector.renderer_index);
+    set_window_image(object.data(), nullptr, vector.renderer_index);
   } else if (vector.operation == 0x46341dU) {
     move_window_image_46341d(object.data(), nullptr, vector.visible_handle,
                              vector.renderer_index);
@@ -1022,7 +1022,7 @@ inline std::string run(const Vector& vector) {
                reinterpret_cast<std::uintptr_t>(result))) +
            " object=" + hex32(crc32(object.data(), object.size()));
   } else if (vector.operation == 0x463442U) {
-    const auto result = handle_toolbar_window_message_463442(
+    const auto result = handle_toolbar_window_message(
         object.data(), vector.window_message,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.renderer_index)),
@@ -1031,9 +1031,9 @@ inline std::string run(const Vector& vector) {
            " result=" + hex32(result) + " object=" +
            hex32(crc32(object.data(), object.size()));
   } else if (vector.operation == 0x463183U) {
-    render_window_image_463183(object.data(), vector.image_mode);
+    render_window_image(object.data(), vector.image_mode);
   } else if (vector.operation == 0x4632b1U) {
-    const auto result = handle_window_message_4632b1(
+    const auto result = handle_window_message(
         object.data(), vector.window_message,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.renderer_index)),
@@ -1045,7 +1045,7 @@ inline std::string run(const Vector& vector) {
     const std::array<std::int32_t, 4> rectangle{
         vector.client_left, vector.client_top, vector.client_right,
         vector.client_bottom};
-    draw_window_image_472403(
+    draw_window_image(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.renderer_index)),
         object.data(), rectangle.data(),

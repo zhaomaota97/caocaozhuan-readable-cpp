@@ -83,7 +83,7 @@ inline std::string run(const Vector& input) {
   {
     auto object = seed_object<0x520>(fill);
     auto stream = seed_stream<0x500>(fill);
-    auto* const end = write_unit_state_44f153(
+    auto* const end = write_unit_state(
         object.data(), nullptr, stream.data());
     result += "unit-write:result=" +
         hex32(address_of(end) - address_of(stream.data())) +
@@ -93,7 +93,7 @@ inline std::string run(const Vector& input) {
   {
     auto object = seed_object<0x520>(fill);
     auto stream = seed_stream<0x500>(fill);
-    auto* const end = read_unit_state_44f384(
+    auto* const end = read_unit_state(
         object.data(), nullptr, stream.data());
     result += "unit-read:result=" +
         hex32(address_of(end) - address_of(stream.data())) +
@@ -103,7 +103,7 @@ inline std::string run(const Vector& input) {
   {
     auto object = seed_object<0x24>(fill);
     auto stream = seed_stream<0x20>(fill);
-    auto* const end = write_class_state_442bf6(
+    auto* const end = write_class_state(
         object.data(), nullptr, stream.data());
     result += "class-write:result=" +
         hex32(address_of(end) - address_of(stream.data())) +
@@ -113,7 +113,7 @@ inline std::string run(const Vector& input) {
   {
     auto object = seed_object<0x24>(fill);
     auto stream = seed_stream<0x20>(fill);
-    auto* const end = read_class_state_442e26(
+    auto* const end = read_class_state(
         object.data(), nullptr, stream.data());
     result += "class-read:result=" +
         hex32(address_of(end) - address_of(stream.data())) +

@@ -175,10 +175,10 @@ inline std::string run(const Vector& vector) {
               sizeof(vector.y));
 
   if (vector.address == 0x00432E21U) {
-    caocao::native::draw_unit_frame_432e21(
+    caocao::native::draw_unit_frame(
         object.data(), nullptr, vector.index);
   } else {
-    caocao::native::capture_unit_frame_432e7d(
+    caocao::native::capture_unit_frame(
         object.data(), nullptr, vector.index);
   }
 

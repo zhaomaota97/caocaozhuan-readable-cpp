@@ -16,7 +16,7 @@ constexpr std::size_t kSecondaryTableOffset = 0xa0U;
 
 std::uint32_t __fastcall default_advance(
     void* object, std::uint32_t amount) noexcept {
-  return increment_and_read_402544(object, amount);
+  return increment_and_read(object, amount);
 }
 
 constexpr SceneLayerLoadDependencies kDefaultDependencies = {
@@ -98,7 +98,7 @@ void reset_scene_layer_load_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall load_scene_layer_402a2e(
+std::uint32_t __fastcall load_scene_layer(
     void* object, void*, std::uint32_t row) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(object);
@@ -108,7 +108,7 @@ std::uint32_t __fastcall load_scene_layer_402a2e(
   (void)hooks.seek(bytes + 8U, nullptr, block_header, 0U);
   if (!read_exact(object, 0x30U, kHeaderBytes)) return 0U;
 
-  const auto entry_size = product_fields_4036c0(object);
+  const auto entry_size = product_fields(object);
   auto payload_offset =
       static_cast<std::uint32_t>(bytes[0x1cU]) * 0x14U + 0x14U;
   const auto primary_offset =

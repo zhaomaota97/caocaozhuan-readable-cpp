@@ -25,7 +25,7 @@ void reset_cursor_initialization_dependencies() noexcept;
 // 320-by-240 point fields, convert that point to screen coordinates, move the
 // pointer there and install the first handle from the fixed cursor table. The
 // function returns the complete SetCursor result.
-void* __fastcall initialize_cursor_position_425fe0(
+void* __fastcall initialize_cursor_position(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -28,7 +28,7 @@ constexpr std::int32_t kCompactResultLimit = 200;
 
 void __cdecl draw_default_item(
     void* item, std::int32_t mode, std::int32_t* point) noexcept {
-  draw_window_list_item_default_471fde(item, mode, point);
+  draw_window_list_item_default(item, mode, point);
 }
 
 std::uint32_t __fastcall insert_choice(
@@ -74,7 +74,7 @@ void reset_embedded_choice_dialog_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall handle_embedded_choice_dialog_message_46f0ac(
+std::uint32_t __fastcall handle_embedded_choice_dialog_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept {
   (void)unused_edx;

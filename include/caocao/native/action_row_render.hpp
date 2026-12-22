@@ -68,7 +68,7 @@ void reset_action_row_render_dependencies() noexcept;
 // columns for one native 0x2C-byte row. The function preserves the native
 // rectangle advancement, selected-row coloring, missing-unit branches,
 // per-column formatting and DC text-color save/restore order.
-void __fastcall render_action_row_47a64f(
+void __fastcall render_action_row(
     void* object, void* unused_edx, void* action_row) noexcept;
 
 }  // namespace caocao::native

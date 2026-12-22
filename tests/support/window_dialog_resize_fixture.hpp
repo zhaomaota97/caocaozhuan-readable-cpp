@@ -409,7 +409,7 @@ inline std::string run(const Vector& vector) {
     invoke_text(vector);
   } else if (vector.operation == 0x00470E93U) {
     detail::write32(receiver.data() + 4, vector.parent);
-    resize_help_dialog_470e93(receiver.data(), nullptr);
+    resize_help_dialog(receiver.data(), nullptr);
   } else {
     throw std::runtime_error("unknown dialog resize operation");
   }

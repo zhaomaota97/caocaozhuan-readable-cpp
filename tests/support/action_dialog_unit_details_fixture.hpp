@@ -254,7 +254,7 @@ inline Output run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_unit_details_dependencies() = dependencies();
-  update_action_dialog_unit_details_46942a(
+  update_action_dialog_unit_details(
       object.data(), nullptr, vector.action);
   reset_action_dialog_unit_details_dependencies();
   return {state.events, fnv1a(object.data() + 0x30U, 0x6d0U)};

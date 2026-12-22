@@ -30,7 +30,7 @@ void reset_action_dialog_visibility_dependencies() noexcept;
 // fixed sound zero. Mode zero enables the action panel, hides the +0xE0 child
 // and shows the +0x0C child; mode one disables it and reverses that order.
 // Other modes only update the wrapped mode byte.
-void __fastcall set_action_dialog_visibility_mode_46af6e(
+void __fastcall set_action_dialog_visibility_mode(
     void* receiver, void* unused_edx, std::uint32_t mode) noexcept;
 
 }  // namespace caocao::native

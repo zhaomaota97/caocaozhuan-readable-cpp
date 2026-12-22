@@ -81,16 +81,16 @@ std::int32_t __stdcall default_screen_to_client(
 }
 
 std::uint32_t __fastcall default_panel_available(void* object, void*) noexcept {
-  return action_panel_available_463ecd(object, nullptr);
+  return action_panel_available(object, nullptr);
 }
 
 std::uint32_t __fastcall default_current_item(void* object, void*) noexcept {
-  return find_action_panel_selected_item_464535(object, nullptr);
+  return find_action_panel_selected_item(object, nullptr);
 }
 
 std::uint32_t __fastcall default_item_count(void* object, void*) noexcept {
   return static_cast<std::uint32_t>(
-      notify_window_control_1004_41c3c0(object));
+      notify_window_control_1004(object));
 }
 
 void* __stdcall default_get_capture() noexcept {
@@ -196,7 +196,7 @@ void __fastcall default_apply_palette(
 
 void __fastcall default_draw_panel(
     void* object, void*, void* device_context) noexcept {
-  draw_action_panel_rows_4649af(object, nullptr, device_context);
+  draw_action_panel_rows(object, nullptr, device_context);
 }
 
 void* __cdecl default_find_child_at_origin(void* parent) noexcept {
@@ -315,7 +315,7 @@ void __cdecl default_repaint_action_window(
 
 void __fastcall default_play_action_direct_sound(
     void* state, void*, std::uint32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       static_cast<DirectSoundState*>(state), nullptr,
       static_cast<std::int32_t>(sound));
 }
@@ -385,7 +385,7 @@ void reset_action_panel_runtime_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall find_action_item_by_value_463fda(
+std::uint32_t __fastcall find_action_item_by_value(
     void* object, void*, std::uint32_t value) noexcept {
   // The native frame leaves the middle dword uninitialized. Preserve that
   // shape without manufacturing a value the control never receives.
@@ -398,10 +398,10 @@ std::uint32_t __fastcall find_action_item_by_value_463fda(
           request.data()))));
 }
 
-bool __fastcall redraw_action_item_by_value_464060(
+bool __fastcall redraw_action_item_by_value(
     void* object, void*, std::uint32_t value) noexcept {
   auto& hooks = dependencies;
-  const auto index = find_action_item_by_value_463fda(object, nullptr, value);
+  const auto index = find_action_item_by_value(object, nullptr, value);
   if (index == 0xffffffffU) return false;
   void* const window = field_pointer(object, kControlWindowOffset);
   (void)hooks.send_message(window, 0x1015U, index, index);
@@ -409,20 +409,20 @@ bool __fastcall redraw_action_item_by_value_464060(
   return true;
 }
 
-bool __fastcall delete_action_item_by_value_463dfa(
+bool __fastcall delete_action_item_by_value(
     void* object, void*, std::uint32_t value) noexcept {
   auto& hooks = dependencies;
-  const auto index = find_action_item_by_value_463fda(object, nullptr, value);
+  const auto index = find_action_item_by_value(object, nullptr, value);
   if (index == 0xffffffffU) return false;
-  begin_action_panel_update_463f36(object, nullptr);
+  begin_action_panel_update(object, nullptr);
   void* const window = field_pointer(object, kControlWindowOffset);
   (void)hooks.send_message(window, 0x1008U, index, 0);
   (void)hooks.send_message(window, 0x102aU, index, 0);
-  end_action_panel_update_463f67(object, nullptr);
+  end_action_panel_update(object, nullptr);
   return true;
 }
 
-std::uint32_t __fastcall handle_action_panel_cursor_4644a6(
+std::uint32_t __fastcall handle_action_panel_cursor(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   std::array<std::int32_t, 2> point{};
@@ -435,7 +435,7 @@ std::uint32_t __fastcall handle_action_panel_cursor_4644a6(
     return 0xffffffffU;
   }
   std::array<std::int32_t, 4> rectangle{};
-  (void)layout_action_panel_rectangle_464239(object, nullptr,
+  (void)layout_action_panel_rectangle(object, nullptr,
                                              rectangle.data());
   if (point[1] < rectangle[1]) return 0xffffffffU;
   const auto message_result = hooks.send_message(
@@ -448,7 +448,7 @@ std::uint32_t __fastcall handle_action_panel_cursor_4644a6(
   return static_cast<std::uint32_t>(message_result);
 }
 
-std::uint32_t __fastcall find_action_panel_selected_item_464535(
+std::uint32_t __fastcall find_action_panel_selected_item(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   std::uint32_t item = 0;
@@ -463,7 +463,7 @@ std::uint32_t __fastcall find_action_panel_selected_item_464535(
   return item;
 }
 
-void __fastcall draw_action_panel_item_464599(
+void __fastcall draw_action_panel_item(
     void* object, void*, void* item) noexcept {
   auto& hooks = dependencies;
   const std::uint32_t item_index = read_field<std::uint32_t>(item, 0x08U);
@@ -500,7 +500,7 @@ void __fastcall draw_action_panel_item_464599(
                         read_field<std::uint32_t>(object, 0x3cU));
 }
 
-std::int32_t __fastcall resize_action_panel_4643df(
+std::int32_t __fastcall resize_action_panel(
     void* object, void*, std::int32_t rows) noexcept {
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
@@ -511,7 +511,7 @@ std::int32_t __fastcall resize_action_panel_4643df(
   std::int32_t delta = 0;
 
   std::array<std::uint8_t, 0x10> layout{};
-  if (layout_action_panel_rectangle_464239(object, nullptr,
+  if (layout_action_panel_rectangle(object, nullptr,
                                            layout.data()) == 0) {
     return delta;
   }
@@ -553,7 +553,7 @@ void __fastcall notify_action_panel_changed(void* object, void*) noexcept {
                            0x102aU, 0U, 0);
 }
 
-std::uint32_t __fastcall action_panel_available_463ecd(
+std::uint32_t __fastcall action_panel_available(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   void* window = field_pointer(object, kDialogWindowOffset);
@@ -570,7 +570,7 @@ std::uint32_t __fastcall action_panel_available_463ecd(
   return 0U;
 }
 
-void __fastcall attach_action_window_child_463636(
+void __fastcall attach_action_window_child(
     void* object, void*, void* child) noexcept {
   dependencies.attach_child(object, nullptr, child);
 }
@@ -581,7 +581,7 @@ void __fastcall destroy_action_window_46364f(void* object, void*) noexcept {
   write_field<std::uint32_t>(object, kControlWindowOffset, 0U);
 }
 
-std::uint32_t __fastcall route_action_window_message_463691(
+std::uint32_t __fastcall route_action_window_message(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   auto& hooks = dependencies;
@@ -635,13 +635,13 @@ std::uint32_t __fastcall route_action_window_message_463691(
   return hooks.virtual_04(object, message, wparam, lparam);
 }
 
-void __fastcall set_action_window_visible_46305a(
+void __fastcall set_action_window_visible(
     void* object, void*, std::int32_t visible) noexcept {
   dependencies.show_window(
       field_pointer(object, 0x08U), visible == 0 ? 0 : 5);
 }
 
-void __fastcall begin_action_panel_capture_463e67(
+void __fastcall begin_action_panel_capture(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   const auto depth = static_cast<std::uint32_t>(
@@ -653,7 +653,7 @@ void __fastcall begin_action_panel_capture_463e67(
   }
 }
 
-void __fastcall begin_action_panel_update_463f36(
+void __fastcall begin_action_panel_update(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   const auto previous = read_field<std::int32_t>(
@@ -667,7 +667,7 @@ void __fastcall begin_action_panel_update_463f36(
   }
 }
 
-void __fastcall end_action_panel_update_463f67(
+void __fastcall end_action_panel_update(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   const auto depth = static_cast<std::int32_t>(
@@ -680,7 +680,7 @@ void __fastcall end_action_panel_update_463f67(
   }
 }
 
-void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {
+void __fastcall reset_action_panel_state(void* object, void*) noexcept {
   auto& hooks = dependencies;
   write_field<std::uintptr_t>(object, kDialogWindowOffset, 0U);
   write_field<std::uintptr_t>(object, kControlWindowOffset, 0U);
@@ -692,7 +692,7 @@ void __fastcall reset_action_panel_state_464fef(void* object, void*) noexcept {
   write_field<std::uint32_t>(object, kCaptureDepthOffset, 0U);
 }
 
-void __fastcall update_action_panel_item_464e1f(
+void __fastcall update_action_panel_item(
     void* object, void*, std::int32_t item_index) noexcept {
   auto& hooks = dependencies;
   const auto previous_was_selected = static_cast<std::uint32_t>(
@@ -717,7 +717,7 @@ void __fastcall update_action_panel_item_464e1f(
                                   : static_cast<std::uint32_t>(item_index));
 }
 
-void __fastcall select_action_panel_current_item_464f8e(
+void __fastcall select_action_panel_current_item(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   if (hooks.panel_available(object, nullptr) == 0U) return;
@@ -733,7 +733,7 @@ void __fastcall select_action_panel_current_item_464f8e(
   hooks.virtual_30(object, 0xffffffffU);
 }
 
-std::uint32_t __fastcall validate_action_panel_capture_465225(
+std::uint32_t __fastcall validate_action_panel_capture(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
@@ -759,7 +759,7 @@ std::uint32_t __fastcall validate_action_panel_capture_465225(
   return 1U;
 }
 
-std::uint32_t __fastcall handle_action_panel_pointer_464e90(
+std::uint32_t __fastcall handle_action_panel_pointer(
     void* object, void*, void* pointer_window, std::uint32_t key_flags,
     std::uint16_t area_code) noexcept {
   auto& hooks = dependencies;
@@ -803,7 +803,7 @@ std::uint32_t __fastcall handle_action_panel_pointer_464e90(
   return 1U;
 }
 
-void __fastcall relay_action_panel_pointer_4652b9(
+void __fastcall relay_action_panel_pointer(
     void* object, void*, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
   auto& hooks = dependencies;
@@ -845,7 +845,7 @@ void __fastcall relay_action_panel_pointer_4652b9(
   }
 }
 
-std::uint32_t __fastcall dispatch_action_panel_input_465053(
+std::uint32_t __fastcall dispatch_action_panel_input(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   auto& hooks = dependencies;
@@ -901,7 +901,7 @@ std::uint32_t __fastcall dispatch_action_panel_input_465053(
   return hooks.virtual_04(object, message, wparam, lparam);
 }
 
-std::uint32_t __fastcall paint_action_panel_4651f7(
+std::uint32_t __fastcall paint_action_panel(
     void* object, void*, void* device_context) noexcept {
   auto& hooks = dependencies;
   hooks.apply_palette(reinterpret_cast<void*>(0x00492E08U), nullptr,
@@ -910,14 +910,14 @@ std::uint32_t __fastcall paint_action_panel_4651f7(
   return 1U;
 }
 
-void __cdecl destroy_fixed_action_panel_objects_464994() noexcept {
+void __cdecl destroy_fixed_action_panel_objects() noexcept {
   auto& hooks = dependencies;
   hooks.destroy_action_objects(
       reinterpret_cast<void*>(0x004B6168U), 0x10cU, 4,
       hooks.destroy_action_object);
 }
 
-void __fastcall attach_action_child_at_origin_464a44(
+void __fastcall attach_action_child_at_origin(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
@@ -928,7 +928,7 @@ void __fastcall attach_action_child_at_origin_464a44(
   }
 }
 
-std::intptr_t __fastcall query_action_panel_item_count_46400e(
+std::intptr_t __fastcall query_action_panel_item_count(
     void* object, void*) noexcept {
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
@@ -936,7 +936,7 @@ std::intptr_t __fastcall query_action_panel_item_count_46400e(
   return hooks.send_message(control, 0x1027U, 0, 0);
 }
 
-std::intptr_t __fastcall layout_action_panel_rectangle_464239(
+std::intptr_t __fastcall layout_action_panel_rectangle(
     void* object, void*, void* rectangle) noexcept {
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
@@ -968,7 +968,7 @@ std::intptr_t __fastcall layout_action_panel_rectangle_464239(
     hooks.begin_suppressed_layout(object, nullptr, 0U, 0U);
   } else {
     count = static_cast<std::uint32_t>(
-        query_action_panel_item_count_46400e(object, nullptr));
+        query_action_panel_item_count(object, nullptr));
   }
 
   if (rectangle != nullptr) {
@@ -989,20 +989,20 @@ std::intptr_t __fastcall layout_action_panel_rectangle_464239(
   return result;
 }
 
-void __fastcall draw_action_panel_rows_4649af(
+void __fastcall draw_action_panel_rows(
     void* object, void*, void* device_context) noexcept {
   auto& hooks = dependencies;
   std::array<std::uint8_t, 0x10> client{};
   std::array<std::uint8_t, 0x10> row{};
   (void)hooks.get_client_rect(field_pointer(object, kControlWindowOffset),
                              client.data());
-  (void)layout_action_panel_rectangle_464239(object, nullptr, row.data());
+  (void)layout_action_panel_rectangle(object, nullptr, row.data());
 
   const auto row_height =
       read_field<std::int32_t>(row.data(), 0x0cU) -
       read_field<std::int32_t>(row.data(), 0x04U);
   std::int32_t row_index = static_cast<std::int32_t>(
-      query_action_panel_item_count_46400e(object, nullptr));
+      query_action_panel_item_count(object, nullptr));
 
   const auto numerator = static_cast<std::int32_t>(
       static_cast<std::uint32_t>(

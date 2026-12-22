@@ -205,42 +205,42 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_list_control_runtime_dependencies();
   list_control_runtime_dependencies() = test_dependencies();
-  set_list_control_window_4b601c(pointer(vector.memory_value));
-  set_list_control_main_window_4b6a68(pointer(vector.argument2));
-  set_list_control_tracker_4b68e8(pointer(vector.memory_value));
-  set_list_control_image_list_4b68d0(pointer(vector.memory_value));
-  list_control_image_list_count_4b68d4() =
+  set_list_control_window(pointer(vector.memory_value));
+  set_list_control_main_window(pointer(vector.argument2));
+  set_list_control_tracker(pointer(vector.memory_value));
+  set_list_control_image_list(pointer(vector.memory_value));
+  list_control_image_list_count() =
       static_cast<std::int32_t>(vector.argument0);
 
   std::uint32_t result = 0;
   std::string extra;
   switch (vector.operation) {
     case 0x0046EACCU:
-      result = paint_list_control_46eacc(
+      result = paint_list_control(
           object.data(), nullptr, pointer(vector.argument0),
           pointer(vector.argument1));
       break;
     case 0x0046CD5EU:
-      result = list_control_table_byte_46cd5e(
+      result = list_control_table_byte(
           nullptr, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x0046D1D5U:
-      result = list_control_lookup_46d1d5(vector.argument0);
+      result = list_control_lookup(vector.argument0);
       break;
     case 0x0046D96FU:
-      hide_reparent_list_control_46d96f(object.data());
+      hide_reparent_list_control(object.data());
       break;
     case 0x0046D3F9U:
       store_u32(object.data(), 4U, vector.argument0);
       store_u32(object.data(), 0x28U, vector.memory_value);
-      destroy_list_control_window_46d3f9(object.data());
+      destroy_list_control_window(object.data());
       extra = " field28=" + hex32(*reinterpret_cast<std::uint32_t*>(
           object.data() + 0x28U));
       break;
     case 0x0046CBC9U:
-      release_list_control_image_list_46cbc9(object.data());
+      release_list_control_image_list(object.data());
       extra = " count=" + hex32(static_cast<std::uint32_t>(
-          list_control_image_list_count_4b68d4()));
+          list_control_image_list_count()));
       break;
     default:
       reset_list_control_runtime_dependencies();

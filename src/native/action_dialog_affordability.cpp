@@ -40,7 +40,7 @@ constexpr std::uint32_t kMaximumActionSlots = 200U;
 
 std::uint32_t __fastcall default_condition(
     const void* entry, void*, std::uint32_t modifier) noexcept {
-  return unit_condition_value_40c7a9(
+  return unit_condition_value(
       static_cast<const std::uint8_t*>(entry), modifier);
 }
 
@@ -51,7 +51,7 @@ std::uint32_t __fastcall default_current(
 
 std::uint8_t __fastcall default_band(
     const void* entry, void*) noexcept {
-  return nested_state_band_40c6ea(entry);
+  return nested_state_band(entry);
 }
 
 std::uintptr_t __fastcall default_identity(
@@ -60,12 +60,12 @@ std::uintptr_t __fastcall default_identity(
 }
 
 void __fastcall default_begin_capture(void* object, void*) noexcept {
-  begin_action_panel_capture_463e67(object, nullptr);
+  begin_action_panel_capture(object, nullptr);
 }
 
 std::uint32_t __fastcall default_class_index(
     const void* object, void*) noexcept {
-  return unsigned_byte_half_40d28f(object);
+  return unsigned_byte_half(object);
 }
 
 std::uint32_t __fastcall default_field(
@@ -83,25 +83,25 @@ std::uint32_t __cdecl default_display(
 }
 
 void __fastcall default_begin_update(void* object, void*) noexcept {
-  begin_action_panel_update_463f36(object, nullptr);
+  begin_action_panel_update(object, nullptr);
 }
 
 bool __fastcall default_delete_by_value(
     void* object, void*, std::uint32_t value) noexcept {
-  return delete_action_item_by_value_463dfa(object, nullptr, value);
+  return delete_action_item_by_value(object, nullptr, value);
 }
 
 void __fastcall default_layout(void* object, void*) noexcept {
-  relayout_action_panel_4640cd(object, nullptr);
+  relayout_action_panel(object, nullptr);
 }
 
 void __fastcall default_end_update(void* object, void*) noexcept {
-  end_action_panel_update_463f67(object, nullptr);
+  end_action_panel_update(object, nullptr);
 }
 
 void __fastcall default_add_current(
     void* object, void*, std::uint32_t value) noexcept {
-  add_to_clamped_value_40dbed(object, value);
+  add_to_clamped_value(object, value);
 }
 
 std::int32_t __stdcall default_set_dialog_int(
@@ -120,14 +120,14 @@ std::uint8_t __fastcall default_action_icon(
 
 std::uint8_t __fastcall default_adjust(
     void* object, void*, std::uint32_t value) noexcept {
-  return adjust_record_key_or_condition_40da45(
+  return adjust_record_key_or_condition(
       static_cast<std::uint8_t*>(object),
       reinterpret_cast<const std::uint8_t*>(kUnitEntryTable4a1140), value);
 }
 
 void __fastcall default_register_command(
     void* object, void*, std::uint32_t value) noexcept {
-  register_action_dialog_command_46b6b6(object, nullptr, value);
+  register_action_dialog_command(object, nullptr, value);
 }
 
 std::int32_t __stdcall default_post_message(
@@ -137,7 +137,7 @@ std::int32_t __stdcall default_post_message(
 }
 
 void __fastcall default_release_capture(void* object, void*) noexcept {
-  decrement_and_dispatch_463e95(object);
+  decrement_and_dispatch(object);
 }
 
 void __cdecl default_format_primary(
@@ -222,7 +222,7 @@ void reset_action_dialog_affordability_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall apply_action_dialog_affordability_46b043(
+void __fastcall apply_action_dialog_affordability(
     void* receiver, void* unused_edx, const std::uint8_t* selected) noexcept {
   auto& hooks = dependencies;
   const auto* const entry = unit_entry(selected[0]);

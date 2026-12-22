@@ -45,9 +45,9 @@ std::uint8_t __cdecl default_map_height() noexcept {
 constexpr CandidateLookupDependencies kDefaultDependencies = {
     &default_initialize_output,
     &default_initialize_scratch,
-    &action_neighbor_coordinates_4359f5,
+    &action_neighbor_coordinates,
     &default_copy_coordinate,
-    &action_occupant_at_tile_435884,
+    &action_occupant_at_tile,
     &action_code_at_tile_435991,
     &default_indexed_class_byte,
     &default_map_width,
@@ -80,7 +80,7 @@ void reset_candidate_lookup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint16_t* __cdecl nearest_action_candidate_43f040(
+std::uint16_t* __cdecl nearest_action_candidate(
     std::uint16_t* output, std::uint32_t target,
     std::uint32_t action_class) noexcept {
   auto& hooks = candidate_lookup_dependencies();

@@ -35,7 +35,7 @@ struct MapResourceLoadDependencies {
   MapResourceNoArgEntry initialize_grid_4276f3;
   MapResourceCloseEntry destroy_holder_4032d0;
   std::uint16_t* container_base_4aeb38;
-  const std::uint8_t* selector_table_48b8d0;
+  const std::uint8_t* selector_table;
   const char* resource_name;
 };
 
@@ -44,12 +44,12 @@ void reset_map_resource_load_dependencies() noexcept;
 
 // Read the fixed 0x48B8D0 selector table over the full 256-byte native range.
 const std::array<std::uint8_t, 0x100>&
-map_resource_selector_table_48b8d0() noexcept;
+map_resource_selector_table() noexcept;
 
 // Native function 0x00428857. Map the startup selector through 0x48B8D0,
 // substitute 0x28 for 0xFF, load PMAP.E5 into the 0x4AEB38 container, publish
 // the selected low word at the container base, refresh the display and
 // initialize the 80x50 grid.
-void __cdecl load_map_resource_428857() noexcept;
+void __cdecl load_map_resource() noexcept;
 
 }  // namespace caocao::native

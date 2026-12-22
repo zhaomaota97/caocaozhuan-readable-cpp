@@ -321,7 +321,7 @@ std::uint32_t invoke(const Vector& vector,
   host.pump_object = target;
   switch (vector.address) {
     case 0x47C2AA:
-      create_thread_object_47c2aa(
+      create_thread_object(
           host, target,
           reinterpret_cast<ThreadStartRoutine>(
               static_cast<std::uintptr_t>(vector.argument0)),
@@ -332,30 +332,30 @@ std::uint32_t invoke(const Vector& vector,
           host, target, static_cast<std::int32_t>(vector.argument0));
       return 0;
     case 0x47C32A:
-      return thread_is_running_47c32a(host, target);
+      return thread_is_running(host, target);
     case 0x47C368:
-      suspend_thread_object_47c368(host, target);
+      suspend_thread_object(host, target);
       return 0;
     case 0x47C39A:
-      resume_thread_object_47c39a(host, target);
+      resume_thread_object(host, target);
       return 0;
     case 0x47C3CC:
-      finish_or_wait_thread_47c3cc(host, target);
+      finish_or_wait_thread(host, target);
       return 0;
     case 0x47C434:
-      terminate_thread_object_47c434(host, target);
+      terminate_thread_object(host, target);
       return 0;
     case 0x47C468:
-      wait_and_terminate_thread_47c468(host, target);
+      wait_and_terminate_thread(host, target);
       return 0;
     case 0x47C4A5:
-      set_thread_wait_value_47c4a5(
+      set_thread_wait_value(
           host, target, static_cast<std::int32_t>(vector.argument0));
       return 0;
     case 0x47C4DA:
-      return initialize_thread_vector_47c4da(target) == target ? 0 : 1;
+      return initialize_thread_vector(target) == target ? 0 : 1;
     case 0x47C521:
-      return thread_is_running_wrapper_47c521(host, target);
+      return thread_is_running_wrapper(host, target);
     case 0x47C534:
       return field_u32_47c534(target);
     case 0x47C545:
@@ -375,48 +375,48 @@ std::uint32_t invoke(const Vector& vector,
       empty_thiscall_47c5a9(target);
       return 0;
     case 0x47C5B4:
-      return start_thread_after_exit_47c5b4(
+      return start_thread_after_exit(
           host, target, vector.argument0, vector.argument1);
     case 0x44C36B:
-      wait_map_resource_thread_44c36b(host, target);
+      wait_map_resource_thread(host, target);
       return 0;
     case 0x44C2E3: {
-      reset_map_resource_filename_48e1f0();
-      set_map_resource_selection_48baec(0xFFFFFFFFU);
+      reset_map_resource_filename();
+      set_map_resource_selection(0xFFFFFFFFU);
       std::array<std::uint8_t, 0x40> thread_object{};
       map_resource_lookup_result = vector.argument1;
-      set_map_resource_44c2e3(host, static_cast<std::uint8_t*>(target),
+      set_map_resource(host, static_cast<std::uint8_t*>(target),
                               thread_object.data(), vector.argument0,
                               &probe_map_resource_lookup);
       std::uint32_t filename_first = 0;
       std::uint32_t filename_last = 0;
       std::memcpy(&filename_first,
-                  map_resource_filename_48e1f0().data(), 4U);
+                  map_resource_filename().data(), 4U);
       std::memcpy(&filename_last,
-                  map_resource_filename_48e1f0().data() + 4U, 4U);
+                  map_resource_filename().data() + 4U, 4U);
       host.events.push_back({
           14, static_cast<std::uint8_t*>(target)[0],
           0, filename_first});
       host.events.push_back({
-          15, filename_last, map_resource_selection_48baec(), 0});
+          15, filename_last, map_resource_selection(), 0});
       return 0;
     }
     case 0x47C608:
-      initialize_thread_manager_47c608(host, target);
+      initialize_thread_manager(host, target);
       return 0;
     case 0x47C617:
-      initialize_thread_global_47c617(target);
+      initialize_thread_global(target);
       return 0;
     case 0x47C626:
-      append_thread_cleanup_47c626(host);
+      append_thread_cleanup(host);
       return 0;
     case 0x47C647: {
       RecordingFileHost file_host(vector, host.events);
-      return thread_file_entry_47c647(file_host, target);
+      return thread_file_entry(file_host, target);
     }
     case 0x47C66B: {
       RecordingFileHost file_host(vector, host.events);
-      return load_thread_file_47c66b(file_host, target);
+      return load_thread_file(file_host, target);
     }
     default:
       return 0xFFFFFFFFU;

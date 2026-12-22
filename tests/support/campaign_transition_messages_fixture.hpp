@@ -126,8 +126,8 @@ inline std::string run(const Vector& vector) {
   context().trace.clear();
 
   const auto result = vector.procedure == 0x004333D2U
-      ? caocao::native::query_campaign_transition_4333d2()
-      : caocao::native::prepare_campaign_transition_433404();
+      ? caocao::native::query_campaign_transition()
+      : caocao::native::prepare_campaign_transition();
 
   caocao::native::reset_campaign_transition_message_dependencies();
   context().vector = nullptr;

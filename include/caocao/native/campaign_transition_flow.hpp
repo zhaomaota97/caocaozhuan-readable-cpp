@@ -13,11 +13,11 @@ using CampaignFlowRestoreEntry = std::uint32_t (__fastcall*)(
 struct CampaignTransitionFlowDependencies {
   CampaignFlowNoArgEntry initialize_434f84;
   CampaignFlowPredicateEntry prepare_433404;
-  CampaignFlowNoArgEntry render_first_page_43353c;
+  CampaignFlowNoArgEntry render_first_page;
   CampaignFlowPredicateEntry query_4333d2;
-  CampaignFlowNoArgEntry render_second_page_4337f4;
-  CampaignFlowNoArgEntry render_third_page_433bc8;
-  CampaignFlowNoArgEntry render_fourth_page_43419f;
+  CampaignFlowNoArgEntry render_second_page;
+  CampaignFlowNoArgEntry render_third_page;
+  CampaignFlowNoArgEntry render_fourth_page;
   CampaignFlowNoArgEntry finish_common_433512;
   CampaignFlowNoArgEntry conditional_4347ff;
   CampaignFlowNoArgEntry conditional_434d33;
@@ -33,6 +33,6 @@ void reset_campaign_transition_flow_dependencies() noexcept;
 // Native function 0x00433359. Run the transition-page sequence with each next
 // page gated by 0x004333D2, finish the first branch through 0x00433512, run the
 // two global-state follow-ups and restore the fixed closing text.
-void __cdecl render_campaign_transition_flow_433359() noexcept;
+void __cdecl render_campaign_transition_flow() noexcept;
 
 }  // namespace caocao::native

@@ -103,20 +103,20 @@ inline std::string run(const Vector& vector) {
   set_dialog_instance(reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(vector.instance)));
   set_dialog_box_param_a_entry(&detail::dialog_box);
-  set_game_window_handle_4b6a68(vector.parent);
+  set_game_window_handle(vector.parent);
   if (vector.operation == 0x00474B78U) {
-    show_fixed_dialog_474b78(
+    show_fixed_dialog(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parent)),
         vector.field_10, vector.field_14, vector.field_0c);
   } else if (vector.operation == 0x00474B59U) {
-    show_main_window_dialog_474b59(
+    show_main_window_dialog(
         vector.field_10, vector.field_14, vector.field_0c);
   } else {
     throw std::runtime_error("unknown fixed dialog operation");
   }
   set_dialog_box_param_a_entry(nullptr);
   set_dialog_instance(nullptr);
-  set_game_window_handle_4b6a68(0U);
+  set_game_window_handle(0U);
   return "name=" + vector.name + " result=00000000 events=" +
          detail::events;
 }

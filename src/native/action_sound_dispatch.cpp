@@ -54,7 +54,7 @@ void __fastcall default_decrement(
     std::uint8_t* configuration, void* unused_edx,
     std::uint32_t sound) noexcept {
   (void)unused_edx;
-  decrement_record_key_binding_40d955(configuration, sound);
+  decrement_record_key_binding(configuration, sound);
 }
 
 std::uint32_t __fastcall default_class(
@@ -64,7 +64,7 @@ std::uint32_t __fastcall default_class(
 }
 
 const ActionSoundDispatchDependencies kDefaultDependencies = {
-    &initialize_action_sound_state_41dbbc,
+    &initialize_action_sound_state,
     &default_attack,
     &default_movement,
     &default_property,
@@ -73,7 +73,7 @@ const ActionSoundDispatchDependencies kDefaultDependencies = {
     &default_item,
     &default_decrement,
     &default_class,
-    &toggle_action_selection_479a01,
+    &toggle_action_selection,
 };
 
 ActionSoundDispatchDependencies dependencies = kDefaultDependencies;

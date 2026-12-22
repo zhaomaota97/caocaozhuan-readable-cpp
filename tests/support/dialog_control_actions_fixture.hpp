@@ -151,15 +151,15 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0046DB13U:
-      handle_secondary_dialog_message_46db13(
+      handle_secondary_dialog_message(
           receiver_object.data(), nullptr, vector.message, vector.wparam,
           vector.lparam);
       break;
     case 0x0046DD05U:
-      close_secondary_dialog_46dd05(receiver_object.data(), nullptr);
+      close_secondary_dialog(receiver_object.data(), nullptr);
       break;
     case 0x0046E32EU:
-      confirm_quantity_dialog_46e32e(receiver_object.data(), nullptr);
+      confirm_quantity_dialog(receiver_object.data(), nullptr);
       break;
     default:
       break;

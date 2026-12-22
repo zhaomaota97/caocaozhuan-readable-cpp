@@ -129,21 +129,21 @@ int main() {
   set_differential_global_value(0x004b8bdcU, 0x00120000U);
   set_differential_global_value(0x004b7db0U, 0);
 
-  add_surface_dirty_rectangle_47c883(10, 20, 30, 40);
+  add_surface_dirty_rectangle(10, 20, 30, 40);
   auto state = surface_update_snapshot();
   if (!expect(state.rectangle_x_4b7dc8 == 10) ||
       !expect(state.rectangle_y_4b7f58 == 20) ||
       !expect(state.rectangle_width_4b7a90 == 30) ||
       !expect(state.rectangle_height_4b7c20 == 40)) return 1;
 
-  add_surface_dirty_rectangle_47c883(20, 25, 40, 50);
+  add_surface_dirty_rectangle(20, 25, 40, 50);
   state = surface_update_snapshot();
   if (!expect(state.rectangle_x_4b7dc8 == 10) ||
       !expect(state.rectangle_y_4b7f58 == 20) ||
       !expect(state.rectangle_width_4b7a90 == 50) ||
       !expect(state.rectangle_height_4b7c20 == 55)) return 2;
 
-  add_surface_dirty_rectangle_47c883(0, 5, 20, 15);
+  add_surface_dirty_rectangle(0, 5, 20, 15);
   state = surface_update_snapshot();
   if (!expect(state.rectangle_x_4b7dc8 == 0) ||
       !expect(state.rectangle_y_4b7f58 == 5) ||
@@ -159,7 +159,7 @@ int main() {
   set_differential_global_value(0x004b9ae0U + 4U, 40);
   set_differential_global_value(0x004b9948U + 4U, 0x00220000U);
   set_differential_global_value(0x004bbe80U + 4U, 0x00110000U);
-  add_surface_dirty_rectangle_47c883(10, 20, 100, 50);
+  add_surface_dirty_rectangle(10, 20, 100, 50);
   state = surface_update_snapshot();
   if (!expect(state.rectangle_width_4b7a90 == 0) ||
       !expect(state.rectangle_height_4b7c20 == 0) ||
@@ -172,17 +172,17 @@ int main() {
 
   events.clear();
   set_differential_global_value(0x004b7db0U, 1);
-  blend_surface_rectangle_47c966(1, 10, 20, 100, 50);
+  blend_surface_rectangle(1, 10, 20, 100, 50);
   if (!expect(events.size() == 5) || !expect(events[0] == "dc") ||
       !expect(events[4] == "release")) return 6;
 
   object_bits = 0x55667788U;
   set_differential_global_value(0x004b7750U + 4U, 0x00660000U);
-  select_surface_draw_base_47cae3(1);
+  select_surface_draw_base(1);
   state = surface_update_snapshot();
   if (!expect(state.current_surface_index == 1) ||
       !expect(state.draw_base_4ba21c == object_bits)) return 7;
-  select_surface_draw_base_47cae3(2);
+  select_surface_draw_base(2);
   if (!expect(surface_update_snapshot().current_surface_index == 1)) return 8;
 
   set_get_palette_entries_entry(old_palette_entries);

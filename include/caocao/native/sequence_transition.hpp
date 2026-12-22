@@ -36,13 +36,13 @@ struct SequenceTransitionDependencies {
 SequenceTransitionDependencies& sequence_transition_dependencies() noexcept;
 void reset_sequence_transition_dependencies() noexcept;
 
-std::array<char, 16>& sequence_transition_even_name_48b390() noexcept;
-std::array<char, 16>& sequence_transition_odd_name_48b3a0() noexcept;
+std::array<char, 16>& sequence_transition_even_name() noexcept;
+std::array<char, 16>& sequence_transition_odd_name() noexcept;
 
 // Native function 0x00417ED2. Construct the native R_/S_ sequence filename,
 // open and read the file into a temporary heap allocation, load the EEX record
 // into fixed scene 0x00492F90, and preserve all native close, free and error
 // paths. Return one only after a complete read and successful sequence load.
-std::uint32_t __cdecl refresh_sequence_record_417ed2() noexcept;
+std::uint32_t __cdecl refresh_sequence_record() noexcept;
 
 }  // namespace caocao::native

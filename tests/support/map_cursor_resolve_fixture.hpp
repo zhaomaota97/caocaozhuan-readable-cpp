@@ -79,7 +79,7 @@ inline std::uint8_t subtract(std::uint32_t first,
   events += ':';
   events += std::to_string(second & 0xFFU);
   events += ',';
-  return caocao::native::byte_saturating_subtract_47fad0(first, second);
+  return caocao::native::byte_saturating_subtract(first, second);
 }
 
 inline void __fastcall refresh(
@@ -118,7 +118,7 @@ inline std::string run(const Vector& vector) {
   reset_map_camera_cursor_dependencies();
   auto& hooks = map_camera_cursor_dependencies();
   hooks.subtract_47fad0 = &detail::subtract;
-  hooks.refresh_subregion_453b48 = &detail::refresh;
+  hooks.refresh_subregion = &detail::refresh;
 
   std::array<std::uint8_t, 0x62> object{};
   object.fill(0xEEU);
@@ -130,7 +130,7 @@ inline std::string run(const Vector& vector) {
   const std::array<std::uint8_t, 2> position{
       vector.position_x, vector.position_y};
 
-  resolve_map_cursor_4544d3(object.data(), nullptr, position.data());
+  resolve_map_cursor(object.data(), nullptr, position.data());
   const auto output = vector.name + '\t' + detail::hex8(object[0x54U]) +
       ':' + detail::hex8(object[0x55U]) + '\t' + detail::events;
   reset_map_camera_cursor_dependencies();

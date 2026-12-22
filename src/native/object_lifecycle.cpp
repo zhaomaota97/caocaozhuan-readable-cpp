@@ -15,7 +15,7 @@ void destroy_object_range_reverse_481590(
   }
 }
 
-void construct_object_range_forward_481440(
+void construct_object_range_forward(
     void* base, std::uint32_t stride, std::int32_t count,
     ObjectConstructor construct, ObjectDestructor destroy) {
   auto* current = static_cast<std::uint8_t*>(base);

@@ -49,7 +49,7 @@ struct ActionValidationDependencies {
 ActionValidationDependencies& action_validation_dependencies() noexcept;
 void reset_action_validation_dependencies() noexcept;
 
-std::uint32_t __cdecl validate_action_target_420422(
+std::uint32_t __cdecl validate_action_target(
     std::uint8_t action, std::uint8_t unit, std::uint8_t target,
     std::int32_t show_message) noexcept;
 

@@ -38,7 +38,7 @@ std::int32_t as_signed(std::uint32_t value) noexcept {
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       container, offset, first_index, count));
 }
 
@@ -56,7 +56,7 @@ void __fastcall default_set_text_state(
 
 void __fastcall default_set_text_color(
     void* state, void*, std::uint8_t value) noexcept {
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       *static_cast<TextSurfaceColorState*>(state), value);
 }
 
@@ -67,17 +67,17 @@ std::uint8_t __fastcall default_action_mode(
 
 constexpr DialogPauseTextPanelDependencies kDefaultDependencies = {
     &default_lookup_container,
-    &draw_surface_bitmap_47e09b,
-    &configure_selected_primary_surface_47d1f1,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
-    &draw_surface_rectangle_47dbc3,
+    &draw_surface_bitmap,
+    &configure_selected_primary_surface,
+    &retain_render_frame,
+    &release_render_frame,
+    &draw_surface_rectangle,
     &default_send_window_message,
     &default_set_text_state,
     &default_set_text_color,
-    &render_dialog_text_42c8b0,
-    &show_tracker_cursor_426066,
-    &run_cursor_hold_iterations_42c646,
+    &render_dialog_text,
+    &show_tracker_cursor,
+    &run_cursor_hold_iterations,
     &default_action_mode,
 };
 
@@ -173,9 +173,9 @@ void __fastcall draw_dialog_pause_text_panel(
     }
     (void)hooks.send_window_message();
     hooks.set_text_state(
-        &fixed_text_layout_cursor_492f38().surface, nullptr, 4U);
+        &fixed_text_layout_cursor().surface, nullptr, 4U);
     hooks.set_text_color(
-        &fixed_text_layout_cursor_492f38().surface, nullptr, 0x1FU);
+        &fixed_text_layout_cursor().surface, nullptr, 0x1FU);
     for (std::uint8_t row = 0U; *cursor != 0U && row < 3U; ++row) {
       const auto consumed = hooks.render_text(
           (record_base + 0x10U) >> 3U,

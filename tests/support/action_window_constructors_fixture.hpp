@@ -127,29 +127,29 @@ inline std::string run(const Vector& vector) {
     object.fill(static_cast<std::uint8_t>(parse_hex(vector.seed)));
   }
   store_u32(object, 0x10U, kWindow);
-  caocao::native::set_native_object_count_4b68c8(0);
+  caocao::native::set_native_object_count(0);
   current.previous_send = caocao::native::get_send_message_entry();
   caocao::native::set_send_message_entry(&send_message);
 
   std::string result = "void";
   if (vector.operation == 0x00473080U) {
-    caocao::native::dispatch_window_action_473080(
+    caocao::native::dispatch_window_action(
         object.data(), nullptr, vector.action_record);
   } else if (vector.operation == 0x00475620U) {
-    const auto returned = caocao::native::construct_text_layout_pair_475620(
+    const auto returned = caocao::native::construct_text_layout_pair(
         object.data(), nullptr);
     result = returned == object.data() ? "object" : "other";
   } else if (vector.operation == 0x00475700U) {
     const auto returned =
-        caocao::native::construct_nested_window_module_table_475700(
+        caocao::native::construct_nested_window_module_table(
             object.data(), nullptr);
     result = returned == object.data() ? "object" : "other";
   } else if (vector.operation == 0x004757b0U) {
-    const auto returned = caocao::native::construct_window_module_table_4757b0(
+    const auto returned = caocao::native::construct_window_module_table(
         object.data(), nullptr);
     result = returned == object.data() ? "object" : "other";
   } else if (vector.operation == 0x00475850U) {
-    const auto returned = caocao::native::initialize_window_module_475850(
+    const auto returned = caocao::native::initialize_window_module(
         object.data(), nullptr);
     result = returned == object.data() ? "object" : "other";
   } else {
@@ -158,7 +158,7 @@ inline std::string run(const Vector& vector) {
     return {};
   }
 
-  const auto count = caocao::native::global_object_count_4b68c8();
+  const auto count = caocao::native::global_object_count();
   caocao::native::set_send_message_entry(current.previous_send);
   const auto row = "name=" + vector.name + " count=" + hex32(count) +
                    " result=" + result + " object=" + encode(object) +

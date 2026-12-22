@@ -27,7 +27,7 @@ void reset_embedded_choice_dialog_dependencies() noexcept;
 // receiver's three selection bytes when the signed result is below 200 and then
 // ends the dialog with that result. Every accepted message finally falls
 // through to the receiver's outer virtual method at slot +0x04.
-std::uint32_t __fastcall handle_embedded_choice_dialog_message_46f0ac(
+std::uint32_t __fastcall handle_embedded_choice_dialog_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
 

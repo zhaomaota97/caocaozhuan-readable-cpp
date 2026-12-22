@@ -57,6 +57,6 @@ void reset_campaign_transition_third_page_dependencies() noexcept;
 // Native function 0x00433BC8. Show the third interface explanation, move the
 // marker through the vertical status sequence, render the action twice, run
 // the embedded dialog and map initialization, and finish the text/event flow.
-void __cdecl render_campaign_transition_third_page_433bc8() noexcept;
+void __cdecl render_campaign_transition_third_page() noexcept;
 
 }  // namespace caocao::native

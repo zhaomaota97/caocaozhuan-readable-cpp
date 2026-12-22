@@ -41,7 +41,7 @@ void* __fastcall initialize_473060(void* subobject, void*) noexcept {
 }
 
 void* __fastcall initialize_472f50(void* subobject, void*) noexcept {
-  return construct_render_table_472f50(subobject, nullptr);
+  return construct_render_table(subobject, nullptr);
 }
 
 void* __fastcall initialize_40e290(void* subobject, void*) noexcept {
@@ -106,7 +106,7 @@ void reset_action_dialog_container_dependencies() noexcept {
   container_dependencies = kDefaultContainerDependencies;
 }
 
-void* __fastcall construct_action_dialog_46bfa5(void* receiver, void*) noexcept {
+void* __fastcall construct_action_dialog(void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   auto* const primary = bytes + kPrimarySubobjectOffset;
@@ -119,7 +119,7 @@ void* __fastcall construct_action_dialog_46bfa5(void* receiver, void*) noexcept 
   return receiver;
 }
 
-void* __fastcall construct_action_dialog_container_46a917(
+void* __fastcall construct_action_dialog_container(
     void* receiver, void*) noexcept {
   auto& hooks = container_dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);

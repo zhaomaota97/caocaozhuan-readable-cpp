@@ -49,12 +49,12 @@ const std::uint8_t* __fastcall default_resolve(
 
 std::uint32_t __fastcall default_validate(
     void* receiver, void*, const std::uint8_t* record) noexcept {
-  return validate_action_record_4684cc(receiver, nullptr, record);
+  return validate_action_record(receiver, nullptr, record);
 }
 
 std::uint32_t __fastcall default_commit(
     void* receiver, void*, const std::uint8_t* record) noexcept {
-  return commit_action_record_468d7e(receiver, nullptr, record);
+  return commit_action_record(receiver, nullptr, record);
 }
 
 constexpr ActionRecordRemovalDependencies kDefaultDependencies = {
@@ -88,22 +88,22 @@ void reset_action_record_removal_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall remove_action_record_468cdc(
+std::uint32_t __fastcall remove_action_record(
     void* receiver, void*, std::uint32_t action) noexcept {
   auto& hooks = action_record_removal_dependencies();
   const auto* const bytes = static_cast<const std::uint8_t*>(receiver);
   auto* const source = reinterpret_cast<void*>(read_pointer(bytes, 0x20));
   auto* const controller = reinterpret_cast<void*>(read_pointer(bytes, 0x24));
-  if (hooks.get_first_4065f0(source, action) != 0xFFU) {
+  if (hooks.get_first(source, action) != 0xFFU) {
     struct ScanFields {
       std::uint8_t first;
       std::uint8_t reserved;
       std::uint8_t second;
       std::uint8_t third;
     } fields;
-    fields.first = hooks.get_first_4065f0(source, action);
-    fields.second = hooks.get_second_4095e0(source, action);
-    fields.third = hooks.get_third_409680(source, action);
+    fields.first = hooks.get_first(source, action);
+    fields.second = hooks.get_second(source, action);
+    fields.third = hooks.get_third(source, action);
     if (hooks.scan_controller_vtable58(controller,
                                        reinterpret_cast<const std::uint8_t*>(
                                            &fields)) > 199U) {
@@ -114,7 +114,7 @@ std::uint32_t __fastcall remove_action_record_468cdc(
   return 1U;
 }
 
-void __fastcall submit_action_record_468834(
+void __fastcall submit_action_record(
     void* receiver, void*, std::int32_t index) noexcept {
   if (index < 0) return;
   auto& hooks = action_record_removal_dependencies();

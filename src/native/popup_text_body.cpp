@@ -19,12 +19,12 @@ void __cdecl move_fixed_text_cursor(
 
 void __cdecl set_fixed_text_color(
     TextSurfaceColorState& state, std::uint8_t color) noexcept {
-  set_text_surface_color_40ec84(state, color);
+  set_text_surface_color(state, color);
 }
 
 void __cdecl set_fixed_text_tail_color(
     TextSurfaceColorState& state, std::uint8_t color) noexcept {
-  set_text_surface_tail_color_40ecbc(state, color);
+  set_text_surface_tail_color(state, color);
 }
 
 void __cdecl draw_fixed_formatted_text(
@@ -34,15 +34,15 @@ void __cdecl draw_fixed_formatted_text(
 
 PopupTextBodyDependencies make_default_dependencies() noexcept {
   return {
-      &select_surface_draw_base_47cae3,
-      &set_selected_surface_mode_47d1ca,
-      &retain_render_frame_41e5db,
+      &select_surface_draw_base,
+      &set_selected_surface_mode,
+      &retain_render_frame,
       &move_fixed_text_cursor,
       &set_fixed_text_color,
       &set_fixed_text_tail_color,
       &draw_fixed_formatted_text,
-      &fill_dialog_rectangle_41e6a3,
-      &release_render_frame_41e5f6,
+      &fill_dialog_rectangle,
+      &release_render_frame,
       0,
       0,
       0,
@@ -68,7 +68,7 @@ std::int32_t __cdecl draw_popup_text_body(
   current.set_surface_mode(7U);
   current.retain_frame();
 
-  auto& cursor = fixed_text_layout_cursor_492f38();
+  auto& cursor = fixed_text_layout_cursor();
   current.move_text_cursor(cursor, 1U, 2U);
   current.set_text_color(cursor.surface, 0x1FU);
   current.set_text_tail_color(cursor.surface, 0x12U);

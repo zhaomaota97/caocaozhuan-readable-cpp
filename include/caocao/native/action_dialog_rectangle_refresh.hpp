@@ -30,7 +30,7 @@ void reset_action_dialog_rectangle_refresh_dependencies() noexcept;
 // Native function 0x00469A5E. Query controls 0x58E and 0x58F into the same
 // stack rectangle through 0x00461B6A, invalidate each rectangle on the dialog
 // with erase false, then update the dialog. Native return values are ignored.
-void __fastcall refresh_action_dialog_control_rectangles_469a5e(
+void __fastcall refresh_action_dialog_control_rectangles(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

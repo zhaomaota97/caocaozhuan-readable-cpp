@@ -44,7 +44,7 @@ void reset_scene_lifecycle_reset_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall wait_for_scene_thread_40284f(void* object, void*) noexcept {
+std::uint32_t __fastcall wait_for_scene_thread(void* object, void*) noexcept {
   std::uint32_t handle = 0;
   std::memcpy(&handle, static_cast<std::uint8_t*>(object) + 4U,
               sizeof(handle));
@@ -62,7 +62,7 @@ std::uint32_t __fastcall wait_for_scene_thread_40284f(void* object, void*) noexc
   return exit_code;
 }
 
-std::uint32_t __fastcall restore_scene_header_402805(
+std::uint32_t __fastcall restore_scene_header(
     void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
   const auto count = forward_419184(
@@ -78,28 +78,28 @@ std::uint32_t __fastcall restore_scene_header_402805(
   return count == 0x14U ? 1U : 0U;
 }
 
-std::uint32_t __fastcall scene_file_size_402f21(
+std::uint32_t __fastcall scene_file_size(
     const void* object, void*) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(object);
   const auto first = static_cast<std::uint32_t>(bytes[0x1cU]);
   const auto second = static_cast<std::uint32_t>(bytes[0x1dU]);
-  const auto product = product_fields_4036c0(object);
+  const auto product = product_fields(object);
   const auto third = static_cast<std::uint32_t>(bytes[0x1eU]);
-  const auto second_product = product_fields_4036c0(object);
+  const auto second_product = product_fields(object);
   return first * 0x14U + 0x14U + second * product +
          third * second_product +
          static_cast<std::uint32_t>(bytes[0x1fU]) * 0x300U;
 }
 
-void __fastcall reset_scene_lifecycle_4025ae(
+void __fastcall reset_scene_lifecycle(
     void* object, void*, std::uint32_t wait_for_thread) noexcept {
   if (wait_for_thread != 0U) {
-    (void)wait_for_scene_thread_40284f(object, nullptr);
+    (void)wait_for_scene_thread(object, nullptr);
   }
   auto* const bytes = static_cast<std::uint8_t*>(object);
   std::memset(bytes + 0x1cU, 0, 0x14U);
   std::memset(bytes + 0x30U, 0, 0x14U);
-  exchange_u32_4036a0(object, 0U);
+  exchange_u32(object, 0U);
   for (std::size_t offset = 0x44U; offset <= 0x54U; offset += 4U) {
     store_u32(object, offset, 0U);
   }
@@ -108,19 +108,19 @@ void __fastcall reset_scene_lifecycle_4025ae(
 
   auto* const nested = load_pointer(object, 0xcU);
   if (nested != nullptr) {
-    (void)destroy_scene_object_table_4032f0(nested, nullptr, 1U);
+    (void)destroy_scene_object_table(nested, nullptr, 1U);
   }
   store_u32(object, 0xcU, 0U);
-  (void)close_owned_handle_4192c5(
+  (void)close_owned_handle(
       reinterpret_cast<std::uint32_t*>(bytes + 8U));
   store_u32(object, 0x5cU, 0xfffffc18U);
   store_u32(object, 0x60U, 0xfffffc18U);
 }
 
-void __fastcall terminate_scene_lifecycle_40269b(
+void __fastcall terminate_scene_lifecycle(
     void* object, void*) noexcept {
-  exchange_u32_4036a0(object, 3U);
-  reset_scene_lifecycle_4025ae(object, nullptr, 1U);
+  exchange_u32(object, 3U);
+  reset_scene_lifecycle(object, nullptr, 1U);
 }
 
 }  // namespace caocao::native

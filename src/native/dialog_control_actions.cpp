@@ -26,7 +26,7 @@ DirectSoundState dialog_sound_state{};
 
 void __cdecl set_two_tick_deadline(std::uint32_t amount) noexcept {
   set_timing_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, amount);
+      timing_deadline_object(), nullptr, amount);
 }
 
 void __cdecl wait_for_two_tick_deadline() noexcept {
@@ -82,7 +82,7 @@ void reset_dialog_control_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall handle_secondary_dialog_message_46db13(
+void __fastcall handle_secondary_dialog_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept {
   (void)unused_edx;
@@ -92,7 +92,7 @@ void __fastcall handle_secondary_dialog_message_46db13(
   (void)dependencies.finalize_message(receiver, message, wparam, lparam);
 }
 
-void __fastcall close_secondary_dialog_46dd05(
+void __fastcall close_secondary_dialog(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;
@@ -103,7 +103,7 @@ void __fastcall close_secondary_dialog_46dd05(
       reinterpret_cast<void*>(load_pointer(receiver, kWindowOffset)), 1);
 }
 
-void __fastcall confirm_quantity_dialog_46e32e(
+void __fastcall confirm_quantity_dialog(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;

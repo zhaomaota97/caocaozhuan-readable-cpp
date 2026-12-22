@@ -25,7 +25,7 @@ std::uint32_t __fastcall default_gate_vtable_20(
 }
 
 void __fastcall default_play_click_sound(void*, void*) noexcept {
-  update_fixed_rich_edit_bold_465392();
+  update_fixed_rich_edit_bold();
 }
 
 std::uint32_t __fastcall default_confirm_mode_zero(
@@ -64,7 +64,7 @@ void reset_text_dialog_confirmation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall confirm_text_dialog_41ac86(
+void __fastcall confirm_text_dialog(
     void* object, void*, std::uint32_t value) noexcept {
   auto& hooks = dependencies;
   if (hooks.gate_vtable_20(object, nullptr, value) == 0U) return;

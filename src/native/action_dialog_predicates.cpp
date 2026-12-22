@@ -30,7 +30,7 @@ const std::uint8_t* __fastcall default_lookup_record(
 
 std::uint8_t default_nested_state_is_not_three(
     const void* object) noexcept {
-  return nested_state_band_is_not_three_40c72a(object) ? 1U : 0U;
+  return nested_state_band_is_not_three(object) ? 1U : 0U;
 }
 
 constexpr ActionDialogPredicateDependencies kDefaultDependencies = {
@@ -42,7 +42,7 @@ ActionDialogPredicateDependencies dependencies = kDefaultDependencies;
 
 const std::uint8_t* action_state_record(std::int32_t index) noexcept {
   std::size_t size = 0;
-  const auto* const table = differential_action_equipment_table_4af4c0(size);
+  const auto* const table = differential_action_equipment_table(size);
   (void)size;
   return table + static_cast<std::uint32_t>(index) * 0x46U;
 }
@@ -58,7 +58,7 @@ void reset_action_dialog_predicate_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall compare_action_state_values_4653a9(
+std::int32_t __fastcall compare_action_state_values(
     void*, void*, std::int32_t left, std::int32_t right,
     std::int32_t mode) noexcept {
   switch (mode) {

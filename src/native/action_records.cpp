@@ -31,7 +31,7 @@ const void* action_record(std::int32_t selection) noexcept {
 }
 
 const void* unit_record(std::uint32_t index) noexcept {
-  return differential_unit_record_4b2c50(index);
+  return differential_unit_record(index);
 }
 
 const void* condition_entry(std::uint32_t index) noexcept {
@@ -39,11 +39,11 @@ const void* condition_entry(std::uint32_t index) noexcept {
       kConditionEntryBase + index * kConditionEntryStride);
 }
 
-void* __fastcall construct_unit_record_4430b0(void* object) noexcept {
-  return initialize_identity_object_4430b0(object);
+void* __fastcall construct_unit_record(void* object) noexcept {
+  return initialize_identity_object(object);
 }
 
-void __fastcall destroy_unit_record_42b510(void*) noexcept {}
+void __fastcall destroy_unit_record(void*) noexcept {}
 
 std::uint32_t load_u32(const void* object, std::uint32_t offset) noexcept {
   const auto* const bytes = static_cast<const std::uint8_t*>(object);
@@ -90,7 +90,7 @@ std::uint8_t __fastcall default_scaled_state_value(
 
 std::uint32_t __fastcall default_early_state_flag(
     const void* entry, void*) noexcept {
-  return nested_early_state_flag_40c76e(entry) ? 1U : 0U;
+  return nested_early_state_flag(entry) ? 1U : 0U;
 }
 
 std::uint8_t __fastcall default_entry_field_15(
@@ -115,8 +115,8 @@ constexpr ActionRecordDependencies kDefaultDependencies = {
     &default_entry_field_15,
     &default_entry_field_16,
     &action_record_score_407c0e,
-    &action_condition_class_40681a,
-    &action_branch_class_40678e,
+    &action_condition_class,
+    &action_branch_class,
 };
 
 ActionRecordDependencies dependencies = kDefaultDependencies;
@@ -131,7 +131,7 @@ void reset_action_record_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall selected_action_record_byte_43e3f0(
+std::uint32_t __fastcall selected_action_record_byte(
     const std::int32_t* selection) noexcept {
   auto& hooks = action_record_dependencies();
   const auto* const record = action_record(selection[0]);
@@ -141,7 +141,7 @@ std::uint32_t __fastcall selected_action_record_byte_43e3f0(
   return (selection_low & 0xFFFFFF00U) | byte;
 }
 
-std::uint32_t __cdecl unit_index_by_field_43e4d6(
+std::uint32_t __cdecl unit_index_by_field(
     std::uint32_t value) noexcept {
   auto& hooks = action_record_dependencies();
   for (std::uint32_t index = 0; index < kUnitRecordCount; ++index) {
@@ -153,26 +153,26 @@ std::uint32_t __cdecl unit_index_by_field_43e4d6(
   return 0xFFU;
 }
 
-void construct_unit_records_43e48f() noexcept {
-  construct_object_range_forward_481440(
-      differential_unit_record_4b2c50(0U), kUnitRecordStride,
+void construct_unit_records() noexcept {
+  construct_object_range_forward(
+      differential_unit_record(0U), kUnitRecordStride,
       static_cast<std::int32_t>(kUnitRecordCount),
-      &construct_unit_record_4430b0, &destroy_unit_record_42b510);
+      &construct_unit_record, &destroy_unit_record);
 }
 
-void destroy_unit_records_43e4be() noexcept {
+void destroy_unit_records() noexcept {
   destroy_object_range_reverse_4814e0(
-      differential_unit_record_4b2c50(0U), kUnitRecordStride,
+      differential_unit_record(0U), kUnitRecordStride,
       static_cast<std::int32_t>(kUnitRecordCount),
-      &destroy_unit_record_42b510);
+      &destroy_unit_record);
 }
 
-void initialize_unit_records_43e480() noexcept {
-  construct_unit_records_43e48f();
+void initialize_unit_records() noexcept {
+  construct_unit_records();
   register_exit_callback_0043E4AC();
 }
 
-std::uint32_t __cdecl unit_class_code_43e515(
+std::uint32_t __cdecl unit_class_code(
     std::uint32_t unit_index) noexcept {
   const auto value = field_u8_43e320(unit_record(unit_index));
   switch (value) {
@@ -183,7 +183,7 @@ std::uint32_t __cdecl unit_class_code_43e515(
   }
 }
 
-std::uint32_t __cdecl action_condition_class_40681a(
+std::uint32_t __cdecl action_condition_class(
     std::uint32_t entry_index) noexcept {
   const auto value = action_record_dependencies().entry_byte_11(
       condition_entry(entry_index), nullptr);
@@ -199,7 +199,7 @@ std::uint32_t __cdecl action_condition_class_40681a(
   return 0xFFU;
 }
 
-std::uint32_t __cdecl action_branch_class_40678e(
+std::uint32_t __cdecl action_branch_class(
     std::uint32_t entry_index) noexcept {
   const auto value = action_record_dependencies().entry_byte_14(
       condition_entry(entry_index), nullptr);
@@ -251,7 +251,7 @@ std::uint32_t __fastcall action_record_score_407c0e(
   return total;
 }
 
-std::uint8_t __fastcall action_score_with_floor_4072bd(
+std::uint8_t __fastcall action_score_with_floor(
     const void* record, void*) noexcept {
   auto& hooks = action_record_dependencies();
   const auto score = hooks.record_score(record, nullptr, 8U) & 0xFFU;
@@ -260,19 +260,19 @@ std::uint8_t __fastcall action_score_with_floor_4072bd(
       hooks.record_score(record, nullptr, 8U) & 0xFFU);
 }
 
-std::uint32_t __fastcall action_score_limit_500_40721b(
+std::uint32_t __fastcall action_score_limit_500(
     const void* record, void*) noexcept {
   auto& hooks = action_record_dependencies();
   const auto score = hooks.record_score(record, nullptr, 5U) & 0xFFU;
-  return signed_saturating_sum_47fa89(load_u32(record, 0x1CU), score, 500U);
+  return signed_saturating_sum(load_u32(record, 0x1CU), score, 500U);
 }
 
-std::uint32_t __fastcall action_score_limit_250_40724a(
+std::uint32_t __fastcall action_score_limit_250(
     const void* record, void*) noexcept {
   auto& hooks = action_record_dependencies();
   const auto score = hooks.record_score(record, nullptr, 6U) & 0xFFU;
   const auto value = static_cast<const std::uint8_t*>(record)[0x20];
-  return signed_saturating_sum_47fa89(value, score, 250U);
+  return signed_saturating_sum(value, score, 250U);
 }
 
 }  // namespace caocao::native

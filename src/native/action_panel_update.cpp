@@ -28,7 +28,7 @@ void* __cdecl default_fill(
 
 const void* __cdecl default_unit_record(
     std::uint32_t unit_index) noexcept {
-  return differential_unit_record_4b2c50(unit_index);
+  return differential_unit_record(unit_index);
 }
 
 std::uint32_t __fastcall default_class_id(
@@ -80,7 +80,7 @@ const ActionPanelScoreUpdateDependencies kDefaultDependencies = {
     &default_combat_score,
     &default_attack_value,
     &default_movement_value,
-    &action_condition_marker_ratio_405d69,
+    &action_condition_marker_ratio,
     &random_less_than_47fb32,
     &action_panel_score_bar_40379b,
     &action_panel_score_bar_40397d,
@@ -155,7 +155,7 @@ void __fastcall update_action_panel_405e03(
     if (index == 0U && hooks.attack_value_472c90(
                             selected_record, nullptr) != 0U) {
       const auto threshold = static_cast<std::uint8_t>(
-          hooks.marker_ratio_405d69(receiver, nullptr));
+          hooks.marker_ratio(receiver, nullptr));
       if (hooks.random_less_than_47fb32(threshold) != 0U) {
         if (hooks.record_has_marker_407a09(
                 selected_action_record, nullptr, '9') == 0U) {

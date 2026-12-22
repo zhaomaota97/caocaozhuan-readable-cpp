@@ -172,7 +172,7 @@ inline std::string run(const Vector& v) {
   using namespace caocao::native;
   reset_embedded_choice_dialog_dependencies();
   embedded_choice_dialog_dependencies() = test_dependencies();
-  const auto result = handle_embedded_choice_dialog_message_46f0ac(
+  const auto result = handle_embedded_choice_dialog_message(
       receiver.data(), nullptr, v.message, v.wparam, v.lparam);
   reset_embedded_choice_dialog_dependencies();
   current.receiver = nullptr;

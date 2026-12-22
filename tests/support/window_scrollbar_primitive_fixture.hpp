@@ -137,7 +137,7 @@ inline std::string run(const Vector& vector) {
   current.trace.clear();
   current.tracker.fill(0);
   apply_sparse_object(vector.data, current.tracker);
-  set_game_window_handle_4b6a68(kWindow);
+  set_game_window_handle(kWindow);
   reset_window_scrollbar_dependencies();
   auto& dependencies = window_scrollbar_dependencies();
   dependencies.pump_message = &record_pump;
@@ -146,9 +146,9 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x425BC2U) {
-    poll_scrollbar_cursor_425bc2(current.tracker.data(), nullptr);
+    poll_scrollbar_cursor(current.tracker.data(), nullptr);
   } else if (vector.operation == 0x425C0DU) {
-    result = scrollbar_interaction_state_425c0d(
+    result = scrollbar_interaction_state(
         current.tracker.data(), nullptr);
   } else {
     throw std::runtime_error("unknown scrollbar primitive operation");

@@ -60,7 +60,7 @@ void reset_settings_window_initialization_dependencies() noexcept;
 // settings pages from the native resource/procedure tables, select the global
 // page, synchronize the tab control on fixed dialog 0x004B6A90 and refresh the
 // action panel. The shipped function is thiscall with `ret 4`.
-void __fastcall initialize_settings_window_478f7b(
+void __fastcall initialize_settings_window(
     void* action_record, void* unused_edx, void* window) noexcept;
 
 }  // namespace caocao::native

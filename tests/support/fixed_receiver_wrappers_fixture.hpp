@@ -290,7 +290,7 @@ inline std::uint32_t __cdecl pump_mouse_42c600() noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl configure_fixed_mci_41f862(
+inline std::uint32_t __cdecl configure_fixed_mci(
     std::uint32_t first, std::uint32_t second, std::uint32_t third,
     std::uint32_t fourth, std::uint32_t fifth) noexcept {
   context().events += "call=0041f862:first=" + hex32(first) +
@@ -359,7 +359,7 @@ inline void install_dependencies() {
       &compact_fixed_476870,
       &compact_fixed_476882,
       &pump_mouse_42c600,
-      &configure_fixed_mci_41f862,
+      &configure_fixed_mci,
       &initialize_scene_431290,
       &destroy_runtime_42b5f0,
   };
@@ -383,18 +383,18 @@ inline std::string run(const Vector& vector) {
     case 0x00474380U: result = initialize_fixed_4b69b8_474380(); break;
     case 0x004743BFU: result = destroy_fixed_4b69b0_4743bf(); break;
     case 0x00479155U: result = destroy_fixed_4b6cc8_479155(); break;
-    case 0x0042B7B7U: result = invoke_fixed_one_42b7b7(); break;
-    case 0x0042B5CDU: result = release_final_memory_holders_42b5cd(); break;
-    case 0x0042B57DU: result = release_memory_holders_42b57d(); break;
+    case 0x0042B7B7U: result = invoke_fixed_one(); break;
+    case 0x0042B5CDU: result = release_final_memory_holders(); break;
+    case 0x0042B57DU: result = release_memory_holders(); break;
     case 0x0042B540U:
-      result = release_renderer_state_42b540(vector.callee_result);
+      result = release_renderer_state(vector.callee_result);
       break;
     case 0x0042B5F0U:
-      set_game_window_handle_4b6a68(0x60000000U);
-      result = destroy_game_runtime_42b5f0(vector.callee_result);
+      set_game_window_handle(0x60000000U);
+      result = destroy_game_runtime(vector.callee_result);
       break;
     case 0x0042B7C6U:
-      result = select_startup_scene_42b7c6(vector.callee_result);
+      result = select_startup_scene(vector.callee_result);
       break;
     default:
       reset_fixed_receiver_wrapper_dependencies();

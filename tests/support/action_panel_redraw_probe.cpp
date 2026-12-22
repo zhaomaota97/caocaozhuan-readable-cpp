@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
     install();
     for (const auto& vector : load(argv[1])) {
       events.clear();
-      redraw_action_panel_controls_47963c(
+      redraw_action_panel_controls(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(
               vector.dialog)));
       std::cout << "name=" << vector.name << " events=" << events << '\n';

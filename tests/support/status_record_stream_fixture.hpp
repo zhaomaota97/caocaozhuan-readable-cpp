@@ -160,9 +160,9 @@ inline std::string run(const Vector& vector) {
   context().vector = &vector;
   auto& dependencies = caocao::native::status_record_dependencies();
   dependencies.container_extent_47fa40 = &scripted_container;
-  dependencies.read_stream_byte_427f04 = &scripted_read;
-  dependencies.advance_stream_byte_427f2e = &scripted_advance;
-  dependencies.advance_status_record_42a4f5 = &scripted_step;
+  dependencies.read_stream_byte = &scripted_read;
+  dependencies.advance_stream_byte = &scripted_advance;
+  dependencies.advance_status_record = &scripted_step;
 
   std::array<std::uint8_t, 0x40> record{};
   for (std::size_t index = 0; index < record.size(); ++index) {
@@ -177,7 +177,7 @@ inline std::string run(const Vector& vector) {
   store(0x3cU, vector.stream_id);
   store(0x3eU, vector.stream_offset);
 
-  const auto result = caocao::native::process_status_stream_42a361(
+  const auto result = caocao::native::process_status_stream(
       record.data());
   const auto kind = return_kind(result, record.data());
   caocao::native::reset_status_record_dependencies();

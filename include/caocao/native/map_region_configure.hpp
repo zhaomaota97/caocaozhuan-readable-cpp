@@ -29,7 +29,7 @@ struct MapRegionConfigureDependencies {
   MapRegionConfigureSurfaceEntry configure_surface_47d1f1;
   MapRegionConfigureLookupEntry lookup_container_47fa40;
   MapRegionConfigureCaptureEntry capture_bitmap_47e251;
-  MapRegionConfigureTintEntry tint_image_430480;
+  MapRegionConfigureTintEntry tint_image;
   MapRegionConfigureBitmapEntry draw_bitmap_47e09b;
   MapRegionConfigureLineEntry draw_line_47d4be;
   MapRegionConfigureFrameEntry release_frame_41e5f6;
@@ -43,7 +43,7 @@ void reset_map_region_configure_dependencies() noexcept;
 // capture and tint the corresponding 48-pixel cell rectangle from the fixed
 // texture container, redraw it, then add the three inner and outer border
 // passes in their native color order.
-void __fastcall configure_map_region_453c17(
+void __fastcall configure_map_region(
     void* camera, void* unused_edx, std::uint32_t x,
     std::uint32_t y, std::uint32_t width,
     std::uint32_t height) noexcept;

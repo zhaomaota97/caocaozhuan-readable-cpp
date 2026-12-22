@@ -127,7 +127,7 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b7a90U + offset, 0x293A4B5CU);
   set_word(0x004b7c20U + offset, 0x6D7E8F90U);
 
-  plot_surface_pattern_pixel_47db25(
+  plot_surface_pattern_pixel(
       static_cast<std::int32_t>(vector.x),
       static_cast<std::int32_t>(vector.y),
       static_cast<std::uint8_t>(vector.pattern));

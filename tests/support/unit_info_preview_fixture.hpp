@@ -404,13 +404,13 @@ inline std::string run(const Vector& vector) {
   storage[0x2024U] = vector.selection;
 
   if (vector.operation == 0x0046FA85U) {
-    caocao::native::refresh_unit_info_preview_46fa85(storage.data(), nullptr);
+    caocao::native::refresh_unit_info_preview(storage.data(), nullptr);
   } else if (vector.operation == 0x0046FC40U) {
-    caocao::native::refresh_hit_area_preview_46fc40(storage.data(), nullptr);
+    caocao::native::refresh_hit_area_preview(storage.data(), nullptr);
   } else if (vector.operation == 0x0046FD6FU) {
-    caocao::native::refresh_effect_area_preview_46fd6f(storage.data(), nullptr);
+    caocao::native::refresh_effect_area_preview(storage.data(), nullptr);
   } else if (vector.operation == 0x0046FE96U) {
-    caocao::native::layout_unit_info_previews_46fe96(storage.data(), nullptr);
+    caocao::native::layout_unit_info_previews(storage.data(), nullptr);
   } else {
     throw std::runtime_error("unknown unit-info operation");
   }

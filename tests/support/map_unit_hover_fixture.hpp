@@ -168,37 +168,37 @@ inline void __cdecl draw_text(
 }
 
 inline std::uint32_t __cdecl type_range(std::uint32_t value) noexcept {
-  const auto result = caocao::native::byte_in_12_16_435182(value);
+  const auto result = caocao::native::byte_in_12_16(value);
   context().trace += "type:" + std::to_string(result) + ';';
   return result;
 }
 
 inline std::uint32_t __cdecl command_type(std::uint32_t value) noexcept {
-  const auto result = caocao::native::command_is_five_or_six_455c3a(value);
+  const auto result = caocao::native::command_is_five_or_six(value);
   context().trace += "command:" + std::to_string(result) + ';';
   return result;
 }
 
 inline std::uint32_t __cdecl first_range(std::uint32_t value) noexcept {
-  const auto result = caocao::native::first_range_is_enabled_420ab6(value);
+  const auto result = caocao::native::first_range_is_enabled(value);
   context().trace += "first:" + std::to_string(result) + ';';
   return result;
 }
 
 inline std::uint32_t __cdecl editable(std::uint32_t value) noexcept {
-  const auto result = caocao::native::editable_key_420b17(value);
+  const auto result = caocao::native::editable_key(value);
   context().trace += "editable:" + std::to_string(result) + ';';
   return result;
 }
 
 inline std::uint32_t __cdecl selection(std::uint32_t value) noexcept {
-  const auto result = caocao::native::selection_key_420b98(value);
+  const auto result = caocao::native::selection_key(value);
   context().trace += "selection:" + std::to_string(result) + ';';
   return result;
 }
 
 inline std::uint32_t __cdecl fourth_range(std::uint32_t value) noexcept {
-  const auto result = caocao::native::second_range_is_enabled_420b42(value);
+  const auto result = caocao::native::second_range_is_enabled(value);
   context().trace += "fourth:" + std::to_string(result) + ';';
   return result;
 }
@@ -257,42 +257,42 @@ inline std::string run(const Vector& vector) {
   reset_map_unit_hover_dependencies();
   auto& hooks = map_unit_hover_dependencies();
   hooks.action_code_435991 = &action_code;
-  hooks.prepare_camera_45461c = &prepare;
+  hooks.prepare_camera = &prepare;
   hooks.render_region_45218f = &region;
   hooks.probe_image_40e090 = &image;
   hooks.capture_47e251 = &capture;
-  hooks.resolve_cursor_4544d3 = &resolve;
+  hooks.resolve_cursor = &resolve;
   hooks.retain_frame_41e5db = &retain;
-  hooks.configure_region_453c17 = &configure;
+  hooks.configure_region = &configure;
   hooks.draw_bitmap_451913 = &bitmap;
   hooks.set_text_state_40ed36 = &set_text;
   hooks.set_text_color_40ec84 = &set_text;
-  hooks.set_text_tail_40ecbc = &set_text;
+  hooks.set_text_tail = &set_text;
   hooks.move_text_40ebd7 = &move_text;
   hooks.draw_text_40faa0 = &draw_text;
   hooks.type_range_435182 = &type_range;
   hooks.command_type_455c3a = &command_type;
-  hooks.first_icon_range_420ab6 = &first_range;
-  hooks.editable_key_420b17 = &editable;
-  hooks.selection_key_420b98 = &selection;
-  hooks.fourth_icon_range_420b42 = &fourth_range;
+  hooks.first_icon_range = &first_range;
+  hooks.editable_key = &editable;
+  hooks.selection_key = &selection;
+  hooks.fourth_icon_range = &fourth_range;
   hooks.lookup_container_47fa40 = &lookup;
   hooks.copy_47fcfd = &copy;
   hooks.grayscale_43087a = &grayscale;
-  hooks.pump_interaction_42c600 = &pump;
-  hooks.scroll_cursor_455cb2 = &scroll;
-  hooks.store_camera_state_453e81 = &store_state;
-  hooks.refresh_camera_state_453e32 = &refresh_state;
+  hooks.pump_interaction = &pump;
+  hooks.scroll_cursor = &scroll;
+  hooks.store_camera_state = &store_state;
+  hooks.refresh_camera_state = &refresh_state;
   hooks.release_frame_41e5f6 = &release;
-  hooks.image_container_4ae4c8 = current.image.data();
-  hooks.texture_container_4aeb50 = current.texture.data();
+  hooks.image_container = current.image.data();
+  hooks.texture_container = current.texture.data();
   hooks.text_cursor_492f38 = &current.cursor;
   hooks.unit_names_48bdb0 = current.unit_names.data();
   hooks.record_format_48e360 = current.record_format.data();
-  hooks.player_type_format_48e364 = current.player_format.data();
-  hooks.command_type_format_48e370 = current.command_format.data();
+  hooks.player_type_format = current.player_format.data();
+  hooks.command_type_format = current.command_format.data();
 
-  render_map_unit_hover_45576d(
+  render_map_unit_hover(
       current.object.data(), nullptr, current.position.data(),
       vector.scroll_interaction);
   reset_map_unit_hover_dependencies();

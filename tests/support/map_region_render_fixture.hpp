@@ -236,7 +236,7 @@ inline std::string run(const Vector& vector) {
   object[0x6dU] = vector.layer_6d;
   object[0x1b85U] = vector.visible_1b85;
   set_dependencies();
-  caocao::native::render_map_region_45218f(
+  caocao::native::render_map_region(
       object.data(), nullptr, vector.region_x, vector.region_y,
       vector.region_width, vector.region_height);
   caocao::native::reset_map_region_render_dependencies();

@@ -74,7 +74,7 @@ inline const std::uint8_t* record_name(std::uint32_t index) noexcept {
 
 inline std::int32_t __cdecl compare_strings(
     const std::uint8_t* left, const std::uint8_t* right) noexcept {
-  return caocao::native::compare_zero_strings_47fcc3(left, right);
+  return caocao::native::compare_zero_strings(left, right);
 }
 
 inline std::uint32_t __stdcall record_mci(
@@ -142,34 +142,34 @@ inline std::string run(const Vector& vector) {
   current.lookups = 0;
   reset_startup_ui_callback_dependencies();
   auto& dependencies = startup_ui_callback_dependencies();
-  dependencies.action_record_name_41ef20 = &record_name;
-  dependencies.compare_zero_strings_47fcc3 = &compare_strings;
+  dependencies.action_record_name = &record_name;
+  dependencies.compare_zero_strings = &compare_strings;
   dependencies.send_mci_command = &record_mci;
   dependencies.call_next_hook_ex = &record_next_hook;
-  set_game_window_handle_4b6a68(vector.window);
-  set_avi_continue_flag_497a94(vector.continue_flag);
-  set_avi_completion_flag_497a90(0U);
-  set_avi_overlay_window_497a9c(vector.overlay);
-  set_avi_hook_handle_497a98(vector.hook);
-  set_avi_mci_device_497ae0(vector.device);
+  set_game_window_handle(vector.window);
+  set_avi_continue_flag(vector.continue_flag);
+  set_avi_completion_flag(0U);
+  set_avi_overlay_window(vector.overlay);
+  set_avi_hook_handle(vector.hook);
+  set_avi_mci_device(vector.device);
 
   std::uint32_t result = 0;
   if (vector.function == 0x0041EEC0U) {
-    result = find_action_record_by_name_41eec0(
+    result = find_action_record_by_name(
         reinterpret_cast<const std::uint8_t*>(vector.text.c_str()));
   } else if (vector.function == 0x0041EFBEU) {
     NativeMouseHookInfo info{};
     info.x = vector.mouse_x;
     info.message = vector.message;
     info.window = static_cast<std::uintptr_t>(vector.window);
-    result = static_cast<std::uint32_t>(avi_mouse_hook_41efbe(
+    result = static_cast<std::uint32_t>(avi_mouse_hook(
         vector.code, vector.code, &info));
   } else {
     throw std::runtime_error("unknown startup UI function");
   }
 
   return "name=" + vector.name + " result=" + hex32(result) +
-         " completion=" + hex32(avi_completion_flag_497a90()) +
+         " completion=" + hex32(avi_completion_flag()) +
          " trace=" + current.trace;
 }
 

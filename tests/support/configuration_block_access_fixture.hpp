@@ -163,9 +163,9 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t output = 0U;
   if (vector.function == 0x0041A1B0U) {
-    write_configuration_block_41a1b0(vector.selector, vector.value);
+    write_configuration_block(vector.selector, vector.value);
   } else if (vector.function == 0x0041A284U) {
-    output = read_configuration_block_41a284(vector.selector);
+    output = read_configuration_block(vector.selector);
   } else {
     reset_configuration_block_access_dependencies();
     return "unsupported-function";

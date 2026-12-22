@@ -47,7 +47,7 @@ std::uint32_t __fastcall default_validate(
 
 void __fastcall default_fill(
     void* object, void*, std::uint32_t index) noexcept {
-  fill_indexed_triplet_ff_40d4f3(object, index);
+  fill_indexed_triplet_ff(object, index);
 }
 
 void __fastcall default_sound(
@@ -58,7 +58,7 @@ void __fastcall default_sound(
 }
 
 void __fastcall default_begin_update(void* receiver, void*) noexcept {
-  begin_action_panel_update_463f36(receiver, nullptr);
+  begin_action_panel_update(receiver, nullptr);
 }
 
 std::intptr_t __stdcall default_send_message(
@@ -68,25 +68,25 @@ std::intptr_t __stdcall default_send_message(
 }
 
 std::intptr_t __fastcall default_count(void* receiver, void*) noexcept {
-  return notify_window_control_1004_41c3c0(receiver);
+  return notify_window_control_1004(receiver);
 }
 
 std::uint32_t __fastcall default_commit(
     void* receiver, void*, const std::uint8_t* record) noexcept {
-  return commit_action_record_468d7e(receiver, nullptr, record);
+  return commit_action_record(receiver, nullptr, record);
 }
 
 bool __fastcall default_delete(
     void* receiver, void*, std::uint32_t value) noexcept {
-  return delete_action_item_by_value_463dfa(receiver, nullptr, value);
+  return delete_action_item_by_value(receiver, nullptr, value);
 }
 
 void __fastcall default_end_update(void* receiver, void*) noexcept {
-  end_action_panel_update_463f67(receiver, nullptr);
+  end_action_panel_update(receiver, nullptr);
 }
 
 void __fastcall default_layout(void* receiver, void*) noexcept {
-  relayout_action_panel_4640cd(receiver, nullptr);
+  relayout_action_panel(receiver, nullptr);
 }
 
 std::uint32_t __fastcall default_virtual_10(void* receiver, void*) noexcept {
@@ -168,7 +168,7 @@ void reset_action_dialog_selection_commit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall commit_action_dialog_selection_46bc8d(
+void __fastcall commit_action_dialog_selection(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
   if (index < 0) return;
   auto& hooks = dependencies;

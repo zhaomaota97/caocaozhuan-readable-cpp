@@ -165,7 +165,7 @@ inline std::string run(const Vector& vector) {
       &draw_text,
       &draw_value,
   };
-  caocao::native::render_action_panel_secondary_text_440e89(
+  caocao::native::render_action_panel_secondary_text(
       vector.x, vector.y, vector.display_value, vector.result_value,
       vector.mode, vector.index);
   caocao::native::reset_action_panel_text_render_dependencies();

@@ -140,7 +140,7 @@ std::string action_icon_snapshot(const ActionIconCase& action_case) {
     action_icon_records[action_case.index * 0x48U + 0x2bU] =
         action_case.byte;
   }
-  const auto result = caocao::native::action_icon_code_406a75(
+  const auto result = caocao::native::action_icon_code(
       action_case.index);
   return "name=action-icon-" +
       caocao::test_support::dialog_constructor_hex8(action_case.index) + '-' +
@@ -184,7 +184,7 @@ std::string record_action_snapshot(const RecordActionCase& c) {
   action_icon_records[offset + 0x2bU] = c.type;
   std::memcpy(object.data(), &c.record_index, sizeof(c.record_index));
   object[5U] = c.adjustment;
-  const auto result = caocao::native::record_action_icon_43fc48(
+  const auto result = caocao::native::record_action_icon(
       reinterpret_cast<const std::uint32_t*>(object.data()), nullptr, 0U);
   std::ostringstream out;
   out << "name=record-action-" << std::hex << std::setfill('0');
@@ -210,7 +210,7 @@ void prepare_color_tables() {
 std::string tint_snapshot(
     const char* name, std::array<std::uint8_t, 18> pixels,
     int width, int height, std::uint8_t shade) {
-  caocao::native::tint_session_image_430480(
+  caocao::native::tint_session_image(
       pixels.data(), width, height, shade);
   std::ostringstream output;
   output << "name=" << name << " hash="
@@ -382,7 +382,7 @@ std::string image_snapshot(const SessionImageCase& image_case) {
   dependencies.build_order_mode = &image_build_order_mode;
   dependencies.active_order_mode = &image_active_order_mode;
 
-  caocao::native::initialize_session_images_45c119(
+  caocao::native::initialize_session_images(
       object.data(), nullptr, unit_pointers.data(),
       image_case.drawable_count, image_case.unit_limit);
 
@@ -508,7 +508,7 @@ void print_sort_snapshot(
   sort_comparisons = 0;
   sort_context = 0;
   sort_events.clear();
-  caocao::native::sort_session_bytes_45bdc3(
+  caocao::native::sort_session_bytes(
       bytes.data(), static_cast<std::uint32_t>(bytes.size()),
       &probe_compare, direction, context);
   std::cout << "name=" << name << " bytes=";
@@ -559,12 +559,12 @@ int main(int argc, char** argv) {
   constexpr std::array<
       int (__cdecl*)(std::uint32_t, std::uint32_t, std::uint32_t), 6>
       comparators = {
-          &caocao::native::compare_session_mode0_45dcee,
-          &caocao::native::compare_session_mode1_45dd32,
-          &caocao::native::compare_session_mode2_45dd81,
-          &caocao::native::compare_session_mode3_45ddd0,
-          &caocao::native::compare_session_mode4_45de14,
-          &caocao::native::compare_session_mode5_45de58,
+          &caocao::native::compare_session_mode0,
+          &caocao::native::compare_session_mode1,
+          &caocao::native::compare_session_mode2,
+          &caocao::native::compare_session_mode3,
+          &caocao::native::compare_session_mode4,
+          &caocao::native::compare_session_mode5,
       };
   auto& order_dependencies =
       caocao::native::dialog_session_order_dependencies();
@@ -610,27 +610,27 @@ int main(int argc, char** argv) {
   }
   std::cout << handle_snapshot(
                    "destroy-zero",
-                   &caocao::native::destroy_action_record_4032d0,
+                   &caocao::native::destroy_action_record,
                    0U, 0)
             << '\n';
   std::cout << handle_snapshot(
                    "destroy-fail",
-                   &caocao::native::destroy_action_record_4032d0,
+                   &caocao::native::destroy_action_record,
                    0x12345678U, 0)
             << '\n';
   std::cout << handle_snapshot(
                    "destroy-success",
-                   &caocao::native::destroy_action_record_4032d0,
+                   &caocao::native::destroy_action_record,
                    0x12345678U, 1)
             << '\n';
   std::cout << handle_snapshot(
                    "release-success-high",
-                   &caocao::native::release_owned_handle_418f49,
+                   &caocao::native::release_owned_handle,
                    0xffffffffU, 1)
             << '\n';
   std::cout << handle_snapshot(
                    "close-success",
-                   &caocao::native::close_owned_handle_4192c5,
+                   &caocao::native::close_owned_handle,
                    0x01020304U, 1)
             << '\n';
   for (const auto& action_case : unit_action_cases) {

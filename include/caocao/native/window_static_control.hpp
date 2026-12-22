@@ -101,7 +101,7 @@ void reset_window_static_control_dependencies() noexcept;
 // Native function 0x004715BA. Dispatch BUTTON controls directly to the
 // owner-draw button renderer and STATIC controls through the exact style,
 // icon, background, caption and clipping branches before clearing the region.
-void __cdecl draw_window_styled_control_4715ba(
+void __cdecl draw_window_styled_control(
     void* device_context, void* window, std::uint32_t primary_color,
     std::uint32_t secondary_color, std::int32_t mode,
     std::int32_t* point) noexcept;

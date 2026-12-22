@@ -44,26 +44,26 @@ void __cdecl default_compact_notice() noexcept {
 void __fastcall default_set_surface_state(
     void*, void*, std::uint32_t value) noexcept {
   set_text_surface_state_40ed36(
-      fixed_text_layout_cursor_492f38().surface,
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall default_set_shadow(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_shadow_enabled(fixed_text_layout_cursor_492f38(), value);
+  set_text_shadow_enabled(fixed_text_layout_cursor(), value);
 }
 
 void __fastcall default_set_tail_color(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_surface_tail_color_40ecbc(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
 void __fastcall default_set_color(
     void*, void*, std::uint32_t value) noexcept {
-  set_text_surface_color_40ec84(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(value));
 }
 
@@ -74,7 +74,7 @@ std::int32_t __stdcall default_get_client_rect(
 }
 
 void __cdecl default_refresh_rectangle() noexcept {
-  refresh_surface_rectangle_47d340();
+  refresh_surface_rectangle();
 }
 
 void __cdecl default_render_offset(
@@ -82,40 +82,40 @@ void __cdecl default_render_offset(
     std::int32_t bottom, std::int32_t width, std::uint32_t offset,
     std::uint32_t surface_mode, const char* text,
     std::uint32_t text_flag) noexcept {
-  render_offset_text_41ecf8(
+  render_offset_text(
       left, top, right, bottom, width, offset, surface_mode, text,
       text_flag);
 }
 
 void __cdecl default_restore_palette() noexcept {
-  restore_loaded_palette_41e405();
+  restore_loaded_palette();
 }
 
 void __fastcall default_set_deadline(
     void*, void*, std::uint32_t amount) noexcept {
   set_timing_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, amount);
+      timing_deadline_object(), nullptr, amount);
 }
 
 void __cdecl default_delay(std::uint32_t iterations) noexcept {
-  run_cursor_hold_iterations_42c646(
+  run_cursor_hold_iterations(
       static_cast<std::int32_t>(iterations));
 }
 
 void __cdecl default_fade_palette() noexcept {
-  release_and_fade_loaded_palette_41e5c2();
+  release_and_fade_loaded_palette();
 }
 
 void __cdecl default_configure_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  configure_selected_secondary_surface_47d239(
+  configure_selected_secondary_surface(
       state, color, tail_color);
 }
 
 constexpr OffsetTextRenderDependencies kDefaultOffsetDependencies = {
     &default_configure_surface,
-    &draw_splash_text_41e9b4,
+    &draw_splash_text,
 };
 
 constexpr StartupSplashDependencies kDefaultDependencies = {
@@ -129,7 +129,7 @@ constexpr StartupSplashDependencies kDefaultDependencies = {
     &default_get_client_rect,
     &default_refresh_rectangle,
     &default_render_offset,
-    &draw_splash_text_41e9b4,
+    &draw_splash_text,
     &default_restore_palette,
     &default_set_deadline,
     &default_delay,
@@ -177,7 +177,7 @@ void reset_startup_splash_dependencies() noexcept {
   splash_dependencies = kDefaultDependencies;
 }
 
-void __cdecl render_offset_text_41ecf8(
+void __cdecl render_offset_text(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t width, std::uint32_t offset,
     std::uint32_t surface_mode, const char* text,
@@ -195,7 +195,7 @@ void __cdecl render_offset_text_41ecf8(
       rectangle, width / 2, width, text, text_flag, 0U, 0U);
 }
 
-void __cdecl show_startup_splash_40b940(
+void __cdecl show_startup_splash(
     std::uint32_t selector, const char* text) noexcept {
   if ((selector & 0xFFU) > 4U) return;
 
@@ -207,8 +207,8 @@ void __cdecl show_startup_splash_40b940(
       0x0048B224U,
   };
   auto& access = startup_splash_dependencies();
-  if (access.fixed_surface_field_40be40(
-          fixed_surface_composite_storage_4b6a98(), nullptr) != 0U) {
+  if (access.fixed_surface_field(
+          fixed_surface_composite_storage(), nullptr) != 0U) {
     access.compact_text_476870();
     access.compact_notice_476882();
   }
@@ -219,7 +219,7 @@ void __cdecl show_startup_splash_40b940(
 
   std::int32_t rectangle[4]{};
   (void)access.get_client_rect(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), rectangle);
+      reinterpret_cast<void*>(game_window_handle()), rectangle);
   rectangle[1] = wrapping_signed_add(rectangle[1], 0x28U);
 
   const auto* const image = reinterpret_cast<const char*>(

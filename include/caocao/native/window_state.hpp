@@ -103,21 +103,21 @@ void set_client_to_screen_entry(ClientToScreenEntry entry) noexcept;
 ClientToScreenEntry get_client_to_screen_entry() noexcept;
 void set_get_window_rectangle_entry(GetWindowRectangleEntry entry) noexcept;
 GetWindowRectangleEntry get_get_window_rectangle_entry() noexcept;
-void set_cursor_position_entry_4261dd(CursorPositionEntry entry) noexcept;
+void set_cursor_position_entry(CursorPositionEntry entry) noexcept;
 CursorPositionEntry get_cursor_position_entry_4261dd() noexcept;
 WindowReparentDependencies& window_reparent_dependencies() noexcept;
 void reset_window_reparent_dependencies() noexcept;
 
-void set_popup_window_handle_4b5fd8(std::uintptr_t handle) noexcept;
-void set_secondary_window_handle_4b7508(std::uintptr_t handle) noexcept;
-void set_game_window_handle_4b6a68(std::uintptr_t handle) noexcept;
-std::uintptr_t game_window_handle_4b6a68() noexcept;
-void set_active_window_handle_4b6a8c(std::uintptr_t handle) noexcept;
-std::uintptr_t active_window_handle_4b6a8c() noexcept;
-void set_program_exit_state_4b6a6c(std::uint32_t value) noexcept;
+void set_popup_window_handle(std::uintptr_t handle) noexcept;
+void set_secondary_window_handle(std::uintptr_t handle) noexcept;
+void set_game_window_handle(std::uintptr_t handle) noexcept;
+std::uintptr_t game_window_handle() noexcept;
+void set_active_window_handle(std::uintptr_t handle) noexcept;
+std::uintptr_t active_window_handle() noexcept;
+void set_program_exit_state(std::uint32_t value) noexcept;
 std::uint32_t program_exit_state_4b6a6c() noexcept;
-void set_child_window_handle_4b6020(std::uintptr_t handle) noexcept;
-std::uintptr_t child_window_handle_4b6020() noexcept;
+void set_child_window_handle(std::uintptr_t handle) noexcept;
+std::uintptr_t child_window_handle() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;
@@ -125,7 +125,7 @@ void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;
 // Native function 0x0047252B. Reparent the fixed child window 0x004B6020 to
 // the caller window, select surface 0x15 and mode 7, plot pixel (0,0), restore
 // the child to the game window and select surface zero.
-void __cdecl reparent_child_window_47252b(void* parent) noexcept;
+void __cdecl reparent_child_window(void* parent) noexcept;
 
 // Native function 0x0047257E. Invalidate and update the supplied window. When
 // it is the game window, also invalidate and update fixed windows 0x004B6014,
@@ -135,6 +135,6 @@ void repaint_window_47257e(void* window) noexcept;
 void hide_auxiliary_windows_47c0e9() noexcept;
 NativeWindowPoint* cursor_position_4261dd(
     void* tracker, void* active_window) noexcept;
-std::int32_t cursor_inside_game_windows_47c156() noexcept;
+std::int32_t cursor_inside_game_windows() noexcept;
 
 }  // namespace caocao::native

@@ -295,7 +295,7 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   using namespace caocao::native;
   action_dialog_affordability_dependencies() = dependencies();
-  apply_action_dialog_affordability_46b043(
+  apply_action_dialog_affordability(
       receiver.data(), nullptr, selected.data());
   reset_action_dialog_affordability_dependencies();
   current.events += "receiver=" +

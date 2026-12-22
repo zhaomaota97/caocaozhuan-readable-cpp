@@ -10,5 +10,5 @@ int main() {
   const auto& hooks =
       caocao::native::native_object_lifecycle_dependencies();
   return hooks.lookup_window_tracker != nullptr &&
-      hooks.destroy_base_object_helper_4628be != nullptr ? 0 : 2;
+      hooks.destroy_base_object_helper != nullptr ? 0 : 2;
 }

@@ -108,14 +108,14 @@ std::vector<Vector> load(const char* path) {
 
 std::uint32_t invoke(const Vector& vector) {
   switch (vector.operation) {
-    case 0x00479B59U: return open_action_dialog_479b59();
+    case 0x00479B59U: return open_action_dialog();
     case 0x00479BBDU:
       return initialize_action_dialog_479bbd() ? 1U : 0U;
     case 0x00479BD9U:
-      close_action_dialog_479bd9();
+      close_action_dialog();
       return 0;
     case 0x00479BF1U:
-      hide_action_dialog_479bf1();
+      hide_action_dialog();
       return 0;
     default: return 0xffffffffU;
   }
@@ -130,28 +130,28 @@ int main(int argc, char** argv) {
     hooks.is_window = &hook_is_window;
     hooks.create_dialog = &hook_create_dialog;
     hooks.show_window = &hook_show_window;
-    hooks.prepare_dialog_4607ff = &hook_prepare;
-    hooks.close_session_47645e = &hook_close;
-    hooks.reset_game_status_426c32 = &hook_reset;
+    hooks.prepare_dialog = &hook_prepare;
+    hooks.close_session = &hook_close;
+    hooks.reset_game_status = &hook_reset;
 
     for (const auto& vector : load(argv[1])) {
       if (argc == 3 && vector.name != argv[2]) continue;
       active = const_cast<Vector*>(&vector);
       events.clear();
-      set_selected_action_list_index_4b7504(vector.selected);
-      set_secondary_window_handle_4b7508(vector.secondary);
-      set_popup_window_handle_4b5fd8(vector.popup);
-      set_auxiliary_window_handle_4b5fdc(vector.auxiliary);
-      set_program_instance_handle_4b6a60(vector.instance);
-      set_game_window_handle_4b6a68(vector.parent);
-      set_menu_reset_values_48bae0(0x11111111U, 0x22222222U, 0x33333333U);
+      set_selected_action_list_index(vector.selected);
+      set_secondary_window_handle(vector.secondary);
+      set_popup_window_handle(vector.popup);
+      set_auxiliary_window_handle(vector.auxiliary);
+      set_program_instance_handle(vector.instance);
+      set_game_window_handle(vector.parent);
+      set_menu_reset_values(0x11111111U, 0x22222222U, 0x33333333U);
 
       const auto result = invoke(vector);
       const auto windows = auxiliary_window_snapshot();
-      const auto menu = menu_reset_values_48bae0();
+      const auto menu = menu_reset_values();
       std::cout << "name=" << vector.name << " result=" << hex32(result)
                 << " selected="
-                << hex32(selected_action_list_index_4b7504())
+                << hex32(selected_action_list_index())
                 << " popup=" << hex32(windows.popup_window_4b5fd8)
                 << " auxiliary=" << hex32(windows.auxiliary_window_4b5fdc)
                 << " secondary=" << hex32(windows.secondary_window_4b7508)

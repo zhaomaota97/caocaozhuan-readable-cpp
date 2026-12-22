@@ -102,8 +102,8 @@ void __cdecl slot_callback(
 void* __cdecl child_create_callback(
     std::uint16_t identifier, std::uint16_t type) noexcept {
   event("create:" + hex32(identifier) + ":" + hex32(type));
-  if (active_child_result >= 0x80U) return status_record_end_426aa8();
-  return status_record_object_426aa8(active_child_result);
+  if (active_child_result >= 0x80U) return status_record_end();
+  return status_record_object(active_child_result);
 }
 
 std::uint32_t __cdecl container_callback(
@@ -153,10 +153,10 @@ std::uint32_t hash_bytes(const std::uint8_t* bytes, std::size_t count) {
 }
 
 std::string record_result(const void* pointer) {
-  if (pointer == status_record_end_426aa8()) return "end";
+  if (pointer == status_record_end()) return "end";
   const auto address = reinterpret_cast<std::uintptr_t>(pointer);
   const auto base = reinterpret_cast<std::uintptr_t>(
-      status_record_object_426aa8(0U));
+      status_record_object(0U));
   if (address < base || address >= base + 0x2000U ||
       (address - base) % 0x40U != 0U) {
     return "other";
@@ -223,7 +223,7 @@ std::string run_vector(const Vector& vector) {
   source_object[0] = static_cast<std::uint8_t>(vector.source_word);
   source_object[1] = static_cast<std::uint8_t>(vector.source_word >> 8U);
   source_object[2] = static_cast<std::uint8_t>(vector.source_type);
-  set_selected_status_record_word_49cee4(vector.selected_word);
+  set_selected_status_record_word(vector.selected_word);
   for (std::uint16_t index = 0U; index < 15U; ++index) {
     set_game_status_state_byte(index, 0xffU);
     set_differential_game_status_byte(
@@ -253,18 +253,18 @@ std::string run_vector(const Vector& vector) {
   }
 
   status_record_dependencies().source_record_4268cc = &source_callback;
-  status_record_dependencies().validate_map_footprint_42830a =
+  status_record_dependencies().validate_map_footprint =
       &validator_callback;
-  status_record_dependencies().search_record_position_429017 =
+  status_record_dependencies().search_record_position =
       &search_callback;
-  status_record_dependencies().choose_record_position_428dab =
+  status_record_dependencies().choose_record_position =
       &choose_callback;
-  status_record_dependencies().initialize_record_slot_426c6a =
+  status_record_dependencies().initialize_record_slot =
       &slot_callback;
   status_record_dependencies().container_extent_47fa40 =
       &container_callback;
   status_record_dependencies().restore_palette_41e405 = &restore_callback;
-  status_record_dependencies().finish_record_selection_426abd =
+  status_record_dependencies().finish_record_selection =
       &finish_callback;
   status_record_dependencies().create_with_fallback_428eb0 = &typed_callback;
   active_validation_result = vector.validation_result;
@@ -280,21 +280,21 @@ std::string run_vector(const Vector& vector) {
   std::uint16_t x = vector.x;
   std::uint16_t y = vector.y;
   if (vector.function == 0x00426DB2U) {
-    return_value = record_result(create_status_record_426db2(
+    return_value = record_result(create_status_record(
         vector.identifier, vector.source_type));
   } else if (vector.function == 0x00428EB0U) {
-    result = create_status_record_with_fallback_428eb0(
+    result = create_status_record_with_fallback(
         vector.identifier, x, y, vector.arguments[0], vector.arguments[1],
         vector.arguments[2], vector.arguments[3], vector.arguments[4],
         vector.arguments[5]);
   } else if (vector.function == 0x00429017U) {
-    result = search_status_record_position_429017(&x, &y);
+    result = search_status_record_position(&x, &y);
   } else if (vector.function == 0x0042909DU) {
-    result = create_typed_status_record_42909d(
+    result = create_typed_status_record(
         vector.identifier, x, y, vector.arguments[0], vector.arguments[1],
         vector.arguments[2]);
   } else if (vector.function == 0x004290FBU) {
-    result = status_record_is_not_four_4290fb(
+    result = status_record_is_not_four(
         static_cast<std::int16_t>(vector.identifier));
   }
 
@@ -317,7 +317,7 @@ std::string run_vector(const Vector& vector) {
   append_hex("state", hash_bytes(
       snapshot.state_bytes_49efb0.data(), snapshot.state_bytes_49efb0.size()));
   append_hex("age", hash_bytes(
-      snapshot.age_bytes_498060.data(), snapshot.age_bytes_498060.size()));
+      snapshot.age_bytes.data(), snapshot.age_bytes.size()));
   append_hex("bases", hash_bytes(
       status_base_record_snapshot().data(), status_base_record_snapshot().size()));
   append_hex("x", x);

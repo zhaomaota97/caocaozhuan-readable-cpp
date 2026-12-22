@@ -132,7 +132,7 @@ inline std::string run(const Vector& vector_value) {
       std::bit_cast<std::int32_t>(vector_value.y1),
       std::bit_cast<std::int32_t>(vector_value.x2),
       std::bit_cast<std::int32_t>(vector_value.y2)};
-  draw_surface_line_47da09(line);
+  draw_surface_line(line);
   const auto state = surface_update_snapshot();
   std::ostringstream output;
   output << "name=" << vector_value.name << " line="

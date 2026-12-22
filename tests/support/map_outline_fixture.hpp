@@ -105,13 +105,13 @@ inline std::string run(const Vector& vector) {
   detail::active = &vector;
   detail::cell_events.clear();
   detail::configure_dependencies();
-  reset_neighbor_coordinate_scratch_4359f5();
+  reset_neighbor_coordinate_scratch();
 
   MapOutlineState state{};
   state.pattern = vector.pattern;
   state.x = vector.x;
   state.y = vector.y;
-  mark_map_outline_452898(&state, nullptr, vector.include_center);
+  mark_map_outline(&state, nullptr, vector.include_center);
 
   reset_action_candidate_dependencies();
   reset_grid_cell_dependencies();

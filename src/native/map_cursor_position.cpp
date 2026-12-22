@@ -27,7 +27,7 @@ std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
 
 std::int32_t __cdecl default_register_exit(
     std::uint32_t callback) noexcept {
-  return append_heap_vector_boolean_481100(callback);
+  return append_heap_vector_boolean(callback);
 }
 
 std::int32_t __stdcall default_client_rectangle(
@@ -41,14 +41,14 @@ void* __stdcall default_active_window() noexcept {
 
 std::uint32_t __cdecl default_equal_coordinates(
     const void* left, const void* right) noexcept {
-  return equal_first_two_bytes_43b420(
+  return equal_first_two_bytes(
       static_cast<const std::uint8_t*>(left),
       static_cast<const std::uint8_t*>(right));
 }
 
 void __fastcall default_prepare_origin(
     void* object, void* unused_edx) noexcept {
-  prepare_map_origin_motion_45461c(object, unused_edx);
+  prepare_map_origin_motion(object, unused_edx);
 }
 
 std::uint8_t* __fastcall default_copy_coordinates(
@@ -59,17 +59,17 @@ std::uint8_t* __fastcall default_copy_coordinates(
 }
 
 void __cdecl default_retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __fastcall default_resolve_cursor(
     void* object, void* unused_edx,
     const std::uint8_t* position) noexcept {
-  resolve_map_cursor_4544d3(object, unused_edx, position);
+  resolve_map_cursor(object, unused_edx, position);
 }
 
 void __cdecl default_release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 constexpr MapCursorPositionDependencies kDefaultDependencies = {
@@ -126,13 +126,13 @@ const std::uint8_t* map_cursor_position_454003() noexcept {
   return position.data();
 }
 
-void reset_map_cursor_position_state_454003(
+void reset_map_cursor_position_state(
     std::uint8_t flags, std::uint8_t x, std::uint8_t y) noexcept {
   initialization_flags = flags;
   position = {x, y};
 }
 
-const std::uint8_t* __fastcall update_map_cursor_position_454003(
+const std::uint8_t* __fastcall update_map_cursor_position(
     void* object) noexcept {
   auto& hooks = map_cursor_position_dependencies();
   if ((initialization_flags & 1U) == 0U) {
@@ -149,7 +149,7 @@ const std::uint8_t* __fastcall update_map_cursor_position_454003(
 
   NativeWindowRectangle client{};
   (void)hooks.get_client_rectangle(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), &client);
+      reinterpret_cast<void*>(game_window_handle()), &client);
 
   const auto left = load_u32(object, 0x3CU);
   const auto top = load_u32(object, 0x40U);
@@ -166,7 +166,7 @@ const std::uint8_t* __fastcall update_map_cursor_position_454003(
   } else if (signed_mouse_x < client.right &&
              signed_mouse_y < client.bottom) {
     const auto* const game_window =
-        reinterpret_cast<void*>(game_window_handle_4b6a68());
+        reinterpret_cast<void*>(game_window_handle());
     if (game_window == hooks.get_active_window()) {
       candidate[0] = map_coordinate(
           mouse_x, load_u32(object, 0x04U), left);
@@ -180,16 +180,16 @@ const std::uint8_t* __fastcall update_map_cursor_position_454003(
   }
 
   if (load_u8(object, 0x54U) == 0xFFU) position[0] = 0xFFU;
-  if (hooks.equal_coordinates_43b420(
+  if (hooks.equal_coordinates(
           position.data(), candidate.data()) != 0U) {
     return position.data();
   }
 
-  if (position[0] != 0xFFU) hooks.prepare_origin_45461c(object, nullptr);
+  if (position[0] != 0xFFU) hooks.prepare_origin(object, nullptr);
   (void)hooks.copy_coordinates_4065a0(
       position.data(), nullptr, candidate.data());
   hooks.retain_frame_41e5db();
-  hooks.resolve_cursor_4544d3(object, nullptr, position.data());
+  hooks.resolve_cursor(object, nullptr, position.data());
   hooks.release_frame_41e5f6();
   return position.data();
 }

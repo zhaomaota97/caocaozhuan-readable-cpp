@@ -121,7 +121,7 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
   install_dependencies();
   auto receiver = static_cast<std::uintptr_t>(vector.receiver);
-  const auto result = caocao::native::select_sequence_status_41581c(
+  const auto result = caocao::native::select_sequence_status(
       reinterpret_cast<void*>(receiver));
   caocao::native::reset_sequence_status_dependencies();
   return "name=" + vector.name + " result=" + hex32(result) +

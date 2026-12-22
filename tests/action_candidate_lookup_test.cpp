@@ -164,7 +164,7 @@ std::uint16_t execute(const Vector& vector, std::string& events) {
   hooks.map_height = &map_height;
 
   std::uint16_t output = 0;
-  const auto* const returned = nearest_action_candidate_43f040(
+  const auto* const returned = nearest_action_candidate(
       &output, vector.target, 3U);
   const auto returned_correctly = returned == &output;
   const auto result = returned_correctly ? output : 0xFFFFU;

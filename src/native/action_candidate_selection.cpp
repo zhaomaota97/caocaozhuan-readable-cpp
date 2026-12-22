@@ -79,7 +79,7 @@ std::uint8_t __fastcall default_action_field_0d(
 
 std::uint8_t __cdecl default_initial_branch(
     std::uint8_t action) noexcept {
-  return action_initial_branch_439522(action);
+  return action_initial_branch(action);
 }
 
 std::uint32_t __fastcall default_unit_capacity(
@@ -89,14 +89,14 @@ std::uint32_t __fastcall default_unit_capacity(
 
 std::uint32_t __fastcall default_action_limit_500(
     const void* record, void*) noexcept {
-  return action_score_limit_500_40721b(record, nullptr);
+  return action_score_limit_500(record, nullptr);
 }
 
 std::uint8_t* __fastcall default_seed_candidates(
     const void* object, void*, std::uint8_t unit, std::uint8_t branch,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t first_limit,
     std::uint8_t second_limit) noexcept {
-  return action_seed_candidates_435aad(
+  return action_seed_candidates(
       object, nullptr, unit, branch, flag, output,
       first_limit, second_limit);
 }
@@ -104,7 +104,7 @@ std::uint8_t* __fastcall default_seed_candidates(
 std::uint32_t __cdecl default_can_execute(
     std::uint8_t unit, std::uint8_t target,
     std::uint8_t action) noexcept {
-  return can_execute_action_4390ef(unit, target, action);
+  return can_execute_action(unit, target, action);
 }
 
 std::uint32_t __fastcall default_action_priority(
@@ -123,7 +123,7 @@ std::uint32_t __fastcall default_unit_value_14(
 
 std::uint32_t __fastcall default_action_limit_250(
     const void* record, void*) noexcept {
-  return action_score_limit_250_40724a(record, nullptr);
+  return action_score_limit_250(record, nullptr);
 }
 
 std::uint32_t __cdecl default_action_search(
@@ -147,7 +147,7 @@ std::uint32_t __fastcall default_action_class(
 
 std::uint8_t __fastcall default_is_affordable(
     const std::uint32_t* record, void*) noexcept {
-  return action_is_affordable_43a1f4(record, nullptr);
+  return action_is_affordable(record, nullptr);
 }
 
 std::uint32_t __fastcall default_class_from_state(

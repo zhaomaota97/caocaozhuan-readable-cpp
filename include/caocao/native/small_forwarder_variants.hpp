@@ -68,14 +68,14 @@ struct SmallForwarderVariantDependencies {
 SmallForwarderVariantDependencies&
 small_forwarder_variant_dependencies() noexcept;
 void reset_small_forwarder_variant_dependencies() noexcept;
-std::uint32_t& fixed_forwarder_global_4b6a68() noexcept;
+std::uint32_t& fixed_forwarder_global() noexcept;
 
 // Native function 0x0040E2F0. End the dialog held at receiver + 4 with 0xFF.
-std::uint32_t __fastcall end_dialog_ff_40e2f0(
+std::uint32_t __fastcall end_dialog_ff(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00472E70. End the dialog held at receiver + 4 with zero.
-std::uint32_t __fastcall end_dialog_zero_472e70(
+std::uint32_t __fastcall end_dialog_zero(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00419167. Forward receiver and two stack arguments.
@@ -118,7 +118,7 @@ void __fastcall forward_418545(
 
 // Native function 0x00419301. Close the stored handle, then remove the supplied
 // path and preserve the file-deletion result in EAX.
-std::uint32_t __fastcall remove_file_419301(
+std::uint32_t __fastcall remove_file(
     void* receiver, void* unused_edx, const char* path) noexcept;
 
 // Native function 0x004193A5. Read the 32-bit file size for a non-null stored
@@ -135,7 +135,7 @@ std::uint32_t __fastcall read_file_419102(
 
 // Native function 0x004191AF. Normalize seek mode zero, one and two, defaulting
 // every other mode to zero, then seek a non-null stored handle.
-void __fastcall seek_file_4191af(
+void __fastcall seek_file(
     void* receiver, void* unused_edx, std::int32_t distance,
     std::uint32_t method) noexcept;
 
@@ -177,33 +177,33 @@ void* __fastcall initialize_vtable_4730d0(
 // Native function 0x0045E69A. Call the fixed dialog object at 0x004B5E98, then
 // the fixed secondary object at 0x004B5EBC through 0x0041C2B0 and preserve the
 // complete EAX result.
-std::uint32_t __cdecl open_fixed_dialog_45e69a() noexcept;
+std::uint32_t __cdecl open_fixed_dialog() noexcept;
 
 // Native function 0x0045B6D0. Replace the low bytes of the receiver and input
 // pointer registers with the first two input bytes, forward those complete
 // register values to 0x0044268C, and preserve that call's complete EAX result.
-std::uint32_t __fastcall forward_packed_pair_45b6d0(
+std::uint32_t __fastcall forward_packed_pair(
     void* receiver, void* unused_edx, const std::uint8_t* input) noexcept;
 
 // Native function 0x00449ECA. Forward a zero-extended byte +2 plus one and a
 // receiver-derived byte +3 with its original high register bytes to 0x0047631D,
 // then preserve that call's complete EAX result.
-std::uint32_t __fastcall forward_receiver_pair_449eca(
+std::uint32_t __fastcall forward_receiver_pair(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00442ABB. Forward receiver +6 and a receiver-derived byte
 // +4 with its original high register bytes to 0x00435900, then return the
 // result of the receiver's 0x0043FCC9 path.
-std::uint32_t __fastcall refresh_forwarded_record_442abb(
+std::uint32_t __fastcall refresh_forwarded_record(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00433310. Reinitialize the receiver, refresh and wait for
 // the startup transition, then return the complete fixed 0x004ABF9C state.
-std::uint32_t __fastcall refresh_startup_state_433310(
+std::uint32_t __fastcall refresh_startup_state(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00433512. Invoke the fixed 0x004B5DF0 receiver with the two
 // static strings and stored modes zero and 0x9D, preserving the second result.
-std::uint32_t __cdecl load_fixed_text_pairs_433512() noexcept;
+std::uint32_t __cdecl load_fixed_text_pairs() noexcept;
 
 }  // namespace caocao::native

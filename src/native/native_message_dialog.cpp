@@ -43,7 +43,7 @@ int format_and_show(const char* format, va_list arguments,
   auto& hooks = native_message_dialog_dependencies();
   (void)hooks.format_message(buffer, format, arguments);
   return hooks.message_box(
-      reinterpret_cast<void*>(game_window_handle_4b6a68()), buffer, caption,
+      reinterpret_cast<void*>(game_window_handle()), buffer, caption,
       type);
 }
 
@@ -66,7 +66,7 @@ void __cdecl show_native_error_message_474bd7(
   va_end(arguments);
 }
 
-bool __cdecl confirm_native_message_474c11(
+bool __cdecl confirm_native_message(
     const char* format, ...) noexcept {
   va_list arguments;
   va_start(arguments, format);

@@ -11,8 +11,8 @@ using ZeroStringCompareEntry = std::int32_t(__cdecl*)(
     const std::uint8_t* left, const std::uint8_t* right) noexcept;
 
 struct StartupUiCallbackDependencies {
-  ActionRecordNameEntry action_record_name_41ef20;
-  ZeroStringCompareEntry compare_zero_strings_47fcc3;
+  ActionRecordNameEntry action_record_name;
+  ZeroStringCompareEntry compare_zero_strings;
   MciSendCommandEntry send_mci_command;
   CallNextHookExEntry call_next_hook_ex;
 };
@@ -31,14 +31,14 @@ void reset_startup_ui_callback_dependencies() noexcept;
 // Native function 0x0041EEC0. Scan all 0x200 fixed 0x48-byte action records,
 // comparing the caller text against the record string at offset eight, and
 // return the first zero-comparison index or 0xFFFF.
-std::uint32_t __cdecl find_action_record_by_name_41eec0(
+std::uint32_t __cdecl find_action_record_by_name(
     const std::uint8_t* text) noexcept;
 
 // Native function 0x0041EFBE. Handle the AVI overlay mouse hook, issue the
 // native MCI window command when continuation is disabled, set the completion
 // flag for a left click on the recorded overlay value when continuation is
 // enabled, and always forward the original arguments to CallNextHookEx.
-std::int32_t __stdcall avi_mouse_hook_41efbe(
+std::int32_t __stdcall avi_mouse_hook(
     std::int32_t code, std::uintptr_t wparam,
     const NativeMouseHookInfo* info) noexcept;
 

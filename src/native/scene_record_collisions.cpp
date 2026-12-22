@@ -30,7 +30,7 @@ std::int32_t wrapping_add(std::int32_t left, std::int32_t right) noexcept {
 
 }  // namespace
 
-void __fastcall mark_scene_record_collisions_4018bd(
+void __fastcall mark_scene_record_collisions(
     void* object, void*) noexcept {
   const auto width = load_i32(object, 8);
   const auto height = load_i32(object, 0xc);

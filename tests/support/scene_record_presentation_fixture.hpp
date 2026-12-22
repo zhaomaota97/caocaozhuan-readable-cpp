@@ -304,7 +304,7 @@ inline std::string encode(const Buffer& buffer) {
 
 inline std::string run(const Vector& vector, Buffer& buffer) {
   build_scene(buffer, vector);
-  caocao::native::render_scene_record_40227f(
+  caocao::native::render_scene_record(
       buffer.data(), parse_hex(parameter(vector.parameter, "layer")),
       parse_hex(parameter(vector.parameter, "record")), dependencies);
   normalize_pointers(buffer);

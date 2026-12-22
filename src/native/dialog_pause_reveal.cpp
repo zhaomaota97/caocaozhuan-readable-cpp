@@ -37,14 +37,14 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
-  return static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+  return static_cast<std::uintptr_t>(container_extent_pointer(
       container, offset, first_index, count));
 }
 
 void __cdecl default_magnify_bitmap(
     const std::uint8_t* pixels, std::uint8_t* output,
     std::uint32_t width, std::uint32_t height) noexcept {
-  magnify_blend_palette_bitmap_430a76(pixels, output, width, height);
+  magnify_blend_palette_bitmap(pixels, output, width, height);
 }
 
 void __fastcall default_blit_bitmap(
@@ -73,9 +73,9 @@ void __fastcall default_finish_transition(
 constexpr DialogPauseRevealDependencies kDefaultDependencies = {
     &default_lookup_container,
     &default_magnify_bitmap,
-    &configure_selected_primary_surface_47d1f1,
+    &configure_selected_primary_surface,
     &copy_bytes_47fcfd,
-    &add_tint_palette_bitmap_4303c0,
+    &add_tint_palette_bitmap,
     &default_blit_bitmap,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
@@ -134,10 +134,10 @@ void __fastcall reveal_dialog_pause_panel(
         static_cast<std::int32_t>(load_u32(record, 0x20U)),
         static_cast<std::int32_t>(load_u32(receiver, 0x80U)),
         0x60U, 0x60, scratch, record);
-    hooks.set_deadline(timing_deadline_object_4b1b18(), nullptr, 1U);
+    hooks.set_deadline(timing_deadline_object(), nullptr, 1U);
     hooks.wait_for_deadline();
   }
-  hooks.set_deadline(timing_deadline_object_4b1b18(), nullptr, 5U);
+  hooks.set_deadline(timing_deadline_object(), nullptr, 5U);
   hooks.wait_for_deadline();
 
   if (action != 0U) {

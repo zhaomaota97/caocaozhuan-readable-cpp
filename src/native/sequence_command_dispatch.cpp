@@ -15,7 +15,7 @@ std::uint32_t __cdecl unimplemented_sequence_command(void*) noexcept {
 SequenceCommandDispatchDependencies dependencies = [] {
   SequenceCommandDispatchDependencies result;
   result.handlers.fill(&unimplemented_sequence_command);
-  result.handlers[0x24U - 2U] = &select_sequence_status_41581c;
+  result.handlers[0x24U - 2U] = &select_sequence_status;
   return result;
 }();
 
@@ -28,13 +28,13 @@ sequence_command_dispatch_dependencies() noexcept {
 
 void reset_sequence_command_dispatch_dependencies() noexcept {
   dependencies.handlers.fill(&unimplemented_sequence_command);
-  dependencies.handlers[0x24U - 2U] = &select_sequence_status_41581c;
+  dependencies.handlers[0x24U - 2U] = &select_sequence_status;
 }
 
-std::uint32_t __cdecl dispatch_sequence_command_4109ef(
+std::uint32_t __cdecl dispatch_sequence_command(
     void* const packed_command) noexcept {
   const auto command = static_cast<std::uint32_t>(
-      consume_packed_word_40fce2(packed_command, nullptr));
+      consume_packed_word(packed_command, nullptr));
   if (command == 0U) return 3U;
   if (command == 1U) return 4U;
   if (command > 0x6bU) return 5U;

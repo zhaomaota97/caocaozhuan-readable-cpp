@@ -19,7 +19,7 @@ void __fastcall default_reset_4404bd(
       static_cast<std::uint8_t>(selected_index));
 }
 
-void __fastcall unavailable_update_45ba9e(
+void __fastcall unavailable_update(
     void*, void*, std::uint32_t) noexcept {}
 
 int __stdcall unavailable_end_dialog(void*, int) noexcept {
@@ -35,7 +35,7 @@ void __fastcall unavailable_dispatch_426241(
 
 constexpr SimpleDialogForwarderDependencies kDefaultDependencies = {
     &default_reset_4404bd,
-    &unavailable_update_45ba9e,
+    &unavailable_update,
     &unavailable_end_dialog,
     &unavailable_dispatch_442b03,
     &unavailable_dispatch_426241,
@@ -54,13 +54,13 @@ void reset_simple_dialog_forwarder_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall reset_forwarded_object_44049e(
+void __fastcall reset_forwarded_object(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   dependencies.reset_4404bd(receiver, nullptr, 0U, 0xFFU, 0xFFU);
 }
 
-void __fastcall close_forwarded_dialog_45bab4(
+void __fastcall close_forwarded_dialog(
     void* receiver, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
   dependencies.update_45ba9e(receiver, nullptr, value & 0xFFU);
@@ -71,7 +71,7 @@ void __fastcall close_forwarded_dialog_45bab4(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)), 0);
 }
 
-void __fastcall dispatch_byte_pair_4350c0(
+void __fastcall dispatch_byte_pair(
     void* receiver, void* unused_edx, const std::uint8_t* bytes,
     std::uint32_t first, std::uint32_t second) noexcept {
   (void)unused_edx;
@@ -87,14 +87,14 @@ void __fastcall dispatch_byte_pair_4350c0(
       receiver, nullptr, packed_first, packed_second, first, second);
 }
 
-void __fastcall dispatch_main_window_pair_425be0(
+void __fastcall dispatch_main_window_pair(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second) noexcept {
   (void)unused_edx;
   const std::array<std::uint32_t, 2> pair{first, second};
   dependencies.dispatch_426241(
       receiver, nullptr,
-      static_cast<std::uint32_t>(game_window_handle_4b6a68()),
+      static_cast<std::uint32_t>(game_window_handle()),
       pair.data());
 }
 

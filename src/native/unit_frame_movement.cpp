@@ -50,20 +50,20 @@ std::uint32_t __fastcall default_table_950(
 
 void __fastcall default_capture(
     void* object, void* unused_edx, std::uint32_t index) noexcept {
-  capture_unit_frame_432e7d(object, unused_edx, index);
+  capture_unit_frame(object, unused_edx, index);
 }
 
 std::uint32_t __fastcall default_container(
     void* container, void* unused_edx, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   (void)unused_edx;
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 std::int32_t __fastcall default_record_width(
     const void* record, void* unused_edx) noexcept {
-  return dialog_record_width_4075a7(record, unused_edx);
+  return dialog_record_width(record, unused_edx);
 }
 
 void __fastcall default_decode(
@@ -71,12 +71,12 @@ void __fastcall default_decode(
     std::uint8_t* output) noexcept {
   (void)resource;
   (void)unused_edx;
-  decode_fixed_ui_resource_41e6e2(
+  decode_fixed_ui_resource(
       static_cast<std::uint32_t>(index), output);
 }
 
 void __cdecl default_retain() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 void __cdecl default_blend(
@@ -84,7 +84,7 @@ void __cdecl default_blend(
     const std::uint8_t* source, std::uint8_t* destination,
     std::uint8_t blend_amount, std::int32_t mode,
     const std::uint8_t* optional_palette, std::uint8_t factor) noexcept {
-  blend_indexed_bitmap_42fd5a(
+  blend_indexed_bitmap(
       width, height, mask, source, destination, blend_amount, mode,
       optional_palette, factor);
 }
@@ -92,14 +92,14 @@ void __cdecl default_blend(
 void __cdecl default_draw(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, const void* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(
+  draw_surface_bitmap(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), width,
       static_cast<std::int32_t>(height),
       static_cast<const std::uint8_t*>(bitmap));
 }
 
 void __cdecl default_release() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 void __fastcall default_deadline(
@@ -113,18 +113,18 @@ void __cdecl default_wait() noexcept {
 
 void __fastcall default_draw_indexed(
     void* object, void* unused_edx, std::uint32_t index) noexcept {
-  draw_unit_frame_432e21(object, unused_edx, index);
+  draw_unit_frame(object, unused_edx, index);
 }
 
 void __fastcall default_capture_indexed(
     void* object, void* unused_edx, std::uint32_t index) noexcept {
-  capture_unit_frame_432e7d(object, unused_edx, index);
+  capture_unit_frame(object, unused_edx, index);
 }
 
 void __fastcall default_animate_indexed(
     void* object, void* unused_edx, std::uint32_t index,
     std::uint32_t prepare, std::uint32_t animate) noexcept {
-  animate_unit_frame_432ed9(
+  animate_unit_frame(
       object, unused_edx, index, prepare, animate);
 }
 
@@ -156,7 +156,7 @@ constexpr UnitFrameMovementDependencies kDefaultMovementDependencies = {
 void __cdecl default_palette(
     std::int32_t first_index, std::int32_t count,
     std::uint8_t* output) noexcept {
-  read_palette_rgb_47e9f1(first_index, count, output);
+  read_palette_rgb(first_index, count, output);
 }
 
 constexpr UnitFramePresenceDependencies kDefaultPresenceDependencies = {
@@ -224,7 +224,7 @@ void reset_unit_frame_presence_dependencies() noexcept {
   presence_dependencies = kDefaultPresenceDependencies;
 }
 
-void __fastcall animate_unit_frame_432ed9(
+void __fastcall animate_unit_frame(
     void* object, void*, std::uint32_t index,
     std::uint32_t prepare, std::uint32_t animate) noexcept {
   auto& hooks = unit_frame_animation_dependencies();
@@ -239,7 +239,7 @@ void __fastcall animate_unit_frame_432ed9(
         hooks.table_930(low_index), 0U, 4U);
     const auto record_index = load_u32(entry, 0U);
     const auto* const record =
-        differential_action_record_4a1b68(record_index);
+        differential_action_record(record_index);
     const auto decoded_width = hooks.record_width_4075a7(record, nullptr);
     hooks.decode_41fc89(
         reinterpret_cast<void*>(kUiResourceState), nullptr, decoded_width,
@@ -293,10 +293,10 @@ void __fastcall animate_unit_frame_432ed9(
   hooks.release_41e5f6();
 }
 
-void __fastcall move_unit_frame_432af4(
+void __fastcall move_unit_frame(
     void* object, void*, std::uint32_t identity,
     std::int32_t target_x, std::int32_t target_y) noexcept {
-  const auto index = find_stride_twelve_entry_432aa1(object, identity);
+  const auto index = find_stride_twelve_entry(object, identity);
   if (index == 0xffU) return;
 
   auto& hooks = unit_frame_movement_dependencies();
@@ -369,9 +369,9 @@ void __fastcall move_unit_frame_432af4(
   }
 }
 
-void __fastcall hide_unit_frame_433070(
+void __fastcall hide_unit_frame(
     void* object, void*, std::uint32_t identity) noexcept {
-  const auto index = find_stride_twelve_entry_432aa1(object, identity);
+  const auto index = find_stride_twelve_entry(object, identity);
   if (index == 0xffU) return;
 
   auto& hooks = unit_frame_presence_dependencies();
@@ -418,10 +418,10 @@ void __fastcall hide_unit_frame_433070(
   store_u32(entry, 8U, 0U);
 }
 
-void __fastcall show_unit_frame_4331be(
+void __fastcall show_unit_frame(
     void* object, void*, std::uint32_t identity,
     std::uint32_t x, std::int32_t y) noexcept {
-  const auto index = find_stride_twelve_entry_432aa1(object, 0xffffU);
+  const auto index = find_stride_twelve_entry(object, 0xffffU);
   if (index == 0xffU) return;
 
   auto& hooks = unit_frame_presence_dependencies();

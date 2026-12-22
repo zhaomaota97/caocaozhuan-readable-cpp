@@ -83,7 +83,7 @@ void __fastcall initialize_nested_dialog_46eb6b(
   initialize_nested_dialog(receiver);
 }
 
-std::uint32_t __fastcall forward_dialog_message_46f2e7(
+std::uint32_t __fastcall forward_dialog_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept {
   (void)unused_edx;

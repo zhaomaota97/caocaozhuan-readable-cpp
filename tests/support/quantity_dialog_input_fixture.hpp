@@ -305,7 +305,7 @@ inline UpdateOutput run_update(const UpdateVector& vector) {
       &send_dialog_item, &condition_value, &scaled_byte, &identity,
       &format_fragment, &render_purchase_message,
   };
-  update_quantity_dialog_value_46e1ac(output.buffer.data(), nullptr,
+  update_quantity_dialog_value(output.buffer.data(), nullptr,
                                       vector.value, vector.translated);
   reset_quantity_dialog_value_update_dependencies();
   ctx.object = nullptr;
@@ -375,7 +375,7 @@ inline RouteOutput run_route(const RouteVector& vector) {
       &dispatch_virtual,
   };
   RouteOutput output;
-  output.result = handle_quantity_dialog_message_46de9c(
+  output.result = handle_quantity_dialog_message(
       object.data(), nullptr, vector.message, vector.wparam,
       static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(&notification)));
   reset_quantity_dialog_window_message_dependencies();

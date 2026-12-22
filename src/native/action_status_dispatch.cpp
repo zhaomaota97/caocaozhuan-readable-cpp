@@ -18,12 +18,12 @@ std::uint32_t __fastcall default_read_selector(
 }
 
 bool __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922();
+  return global_byte_4ac63c_equals_3();
 }
 
 std::uint8_t* default_copy_text(
     std::uint8_t* output, const std::uint8_t* source) noexcept {
-  return copy_text_until_line_marker_4179a5(
+  return copy_text_until_line_marker(
       nullptr, output, source);
 }
 

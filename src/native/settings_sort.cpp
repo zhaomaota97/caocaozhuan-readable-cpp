@@ -80,17 +80,17 @@ std::uint32_t __fastcall default_unit_field_14(
 const void* __fastcall default_unit_record(
     std::uint8_t unit_index, void* unused_edx) noexcept {
   (void)unused_edx;
-  return differential_unit_record_4b2c50(unit_index);
+  return differential_unit_record(unit_index);
 }
 
 std::uint32_t __fastcall default_score_0(
     const void* record, void* unused_edx) noexcept {
-  return action_score_limit_500_40721b(record, unused_edx);
+  return action_score_limit_500(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_1(
     const void* record, void* unused_edx) noexcept {
-  return action_score_limit_250_40724a(record, unused_edx);
+  return action_score_limit_250(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_2(
@@ -213,7 +213,7 @@ void reset_settings_sort_dependencies() noexcept {
   current_dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall get_settings_sort_spacing_479da1(
+std::int32_t __fastcall get_settings_sort_spacing(
     const void* object, void* unused_edx, std::uint32_t index) noexcept {
   (void)unused_edx;
   auto& hooks = current_dependencies;
@@ -283,7 +283,7 @@ std::int32_t __fastcall get_settings_sort_spacing_479da1(
       static_cast<std::uint32_t>(offset));
 }
 
-std::int32_t __cdecl compare_settings_action_records_479f91(
+std::int32_t __cdecl compare_settings_action_records(
     const void* left, const void* right, std::uint32_t mode) noexcept {
   auto& hooks = current_dependencies;
   const auto left_unit = hooks.find_unit(

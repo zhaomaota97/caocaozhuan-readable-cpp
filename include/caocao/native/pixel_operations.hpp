@@ -17,27 +17,27 @@ void xor_pixels_47f6f7(
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination,
     std::int32_t mode) noexcept;
-void copy_nonzero_pixels_47f740(
+void copy_nonzero_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination,
     std::int32_t mode) noexcept;
-void expand_bits_pair_47f7c2(
+void expand_bits_pair(
     std::uint32_t width, std::int32_t height,
     std::int32_t destination_stride,
     std::uint8_t set_value, std::uint8_t clear_value,
     const std::uint8_t* source, std::uint8_t* destination) noexcept;
-void expand_bits_single_47f83b(
+void expand_bits_single(
     std::uint32_t width, std::int32_t height,
     std::int32_t destination_stride, std::uint8_t set_value,
     std::uint32_t ignored, const std::uint8_t* source,
     std::uint8_t* destination) noexcept;
-void pack_nibbles_47f8ac(
+void pack_nibbles(
     std::uint32_t width, std::int32_t height,
     const std::uint8_t* source, std::uint8_t* destination) noexcept;
-void stretch_palette_bytes_480788(
+void stretch_palette_bytes(
     std::uint8_t* bytes, std::int32_t packed_mode) noexcept;
-void expand_bitmap_scanlines_40f941(
+void expand_bitmap_scanlines(
     std::uint8_t* bytes, std::int32_t scanline_count) noexcept;
 
 }  // namespace caocao::native

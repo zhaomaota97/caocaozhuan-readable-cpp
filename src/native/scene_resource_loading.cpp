@@ -42,7 +42,7 @@ std::int32_t wrapping_product(std::int32_t left, std::int32_t right) noexcept {
 
 }  // namespace
 
-std::uint32_t load_scene_resource_4014f8(
+std::uint32_t load_scene_resource(
     void* scene, const char* path, std::uint32_t index,
     std::uint32_t output, std::uint32_t limit,
     const SceneResourceLoadDependencies& dependencies) noexcept {

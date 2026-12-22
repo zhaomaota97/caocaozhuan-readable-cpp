@@ -45,20 +45,20 @@ struct SceneCompositionRenderDependencies {
 // retains and releases the frame around the surface composition, timing wait,
 // action-state sound restart and deadline update. The final path waits once
 // more and presents the cached primary bitmap.
-void __fastcall render_scene_composition_403014(
+void __fastcall render_scene_composition(
     void* object, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y,
     const SceneCompositionRenderDependencies& dependencies) noexcept;
 
 // Native function 0x0040310A. Exception-arm cleanup resets the scene with
 // thread waiting enabled, then raises the native metadata-(0, 0) C++ exception.
-std::uintptr_t __cdecl scene_composition_exception_cleanup_40310a(
+std::uintptr_t __cdecl scene_composition_exception_cleanup(
     void* object,
     const SceneCompositionRenderDependencies& dependencies) noexcept;
 
 // Native function 0x00403123. Common cleanup restores the exception state and
 // resets the scene with thread waiting enabled.
-void __fastcall finalize_scene_composition_403123(
+void __fastcall finalize_scene_composition(
     void* object, void* unused_edx,
     const SceneCompositionRenderDependencies& dependencies) noexcept;
 

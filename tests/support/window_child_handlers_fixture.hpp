@@ -168,18 +168,18 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   if (vector.operation == 0x4629dfU) {
     result = static_cast<std::uint32_t>(
-        caocao::native::forward_child_window_message_4629df(
+        caocao::native::forward_child_window_message(
             current.object.data(), nullptr, vector.message, vector.wparam,
             static_cast<std::intptr_t>(vector.lparam)));
   } else if (vector.operation == 0x462a0cU) {
-    caocao::native::paint_attached_child_window_462a0c(
+    caocao::native::paint_attached_child_window(
         current.object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.device_context)));
   } else if (vector.operation == 0x462af9U) {
-    caocao::native::detach_child_window_462af9(current.object.data(), nullptr);
+    caocao::native::detach_child_window(current.object.data(), nullptr);
   } else if (vector.operation == 0x462f3dU) {
-    result = caocao::native::handle_child_window_message_462f3d(
+    result = caocao::native::handle_child_window_message(
         current.object.data(), nullptr, vector.message, vector.wparam,
         static_cast<std::intptr_t>(vector.lparam));
   } else {

@@ -93,37 +93,37 @@ void __fastcall default_play_sound(
 void __fastcall default_set_bits(
     void* object, void* unused_edx, std::uint32_t bits) noexcept {
   (void)unused_edx;
-  set_byte_bits_442718(object, bits);
+  set_byte_bits(object, bits);
 }
 
 std::uint32_t __fastcall default_lookup(
     void* container, void* unused_edx, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   (void)unused_edx;
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 const ActionUnitPreviewSequenceDependencies kDefaultDependencies = {
-    &preview_action_special_image_403d85,
+    &preview_action_special_image,
     &default_record_coordinates,
     &default_copy_coordinates,
     &default_camera_x,
     &default_camera_y,
     &set_timing_deadline_403340,
     &wait_for_timing_42c4e0,
-    &retain_render_frame_41e5db,
-    &draw_action_form_tile_4036f9,
+    &retain_render_frame,
+    &draw_action_form_tile,
     &default_action_value,
-    &draw_map_unit_43eb1f,
+    &draw_map_unit,
     &default_lookup,
-    &render_unit_image_45137c,
-    &release_render_frame_41e5f6,
-    &draw_unit_coordinate_label_44faf1,
+    &render_unit_image,
+    &release_render_frame,
+    &draw_unit_coordinate_label,
     &default_play_sound,
     &default_unit_class,
-    &unsigned_saturating_subtract_47fa9e,
-    &action_score_limit_500_40721b,
+    &unsigned_saturating_subtract,
+    &action_score_limit_500,
     &default_set_bits,
 };
 
@@ -148,12 +148,12 @@ void run_preview(
       reinterpret_cast<void*>(kTimingState), nullptr, 4U);
   hooks.wait_42c4e0();
   hooks.retain_frame_41e5db();
-  hooks.draw_tile_4036f9(
+  hooks.draw_tile(
       static_cast<std::int32_t>(cell_x),
       static_cast<std::int32_t>(cell_y));
 
   if (hooks.action_value_472c90(unit_record(selector), nullptr) == 0U) {
-    hooks.draw_map_unit_43eb1f(
+    hooks.draw_map_unit(
         static_cast<std::int32_t>(pixel_x),
         static_cast<std::int32_t>(pixel_y), selector);
   } else {
@@ -176,12 +176,12 @@ void run_preview(
         receiver, 0x254U + selected_index * sizeof(std::uint32_t));
     const auto flag = load_u32(receiver, 0x604U) != 0U ? 1 : 0;
     if (slot84 != 0U) {
-      hooks.draw_label_44faf1(selector, slot84, 0x12U, 0x18U);
+      hooks.draw_label(selector, slot84, 0x12U, 0x18U);
       hooks.play_sound_47467a(
           reinterpret_cast<void*>(kSoundState), nullptr,
           0x23 + flag, 1);
     } else if (slot254 != 0U) {
-      hooks.draw_label_44faf1(selector, slot254, 0x45U, 0x18U);
+      hooks.draw_label(selector, slot254, 0x45U, 0x18U);
       hooks.play_sound_47467a(
           reinterpret_cast<void*>(kSoundState), nullptr,
           0x23 + flag, 1);
@@ -216,10 +216,10 @@ void run_availability(
       reinterpret_cast<void*>(kTimingState), nullptr, 4U);
   hooks.wait_42c4e0();
   hooks.retain_frame_41e5db();
-  hooks.draw_tile_4036f9(
+  hooks.draw_tile(
       static_cast<std::int32_t>(cell_x),
       static_cast<std::int32_t>(cell_y));
-  hooks.draw_map_unit_43eb1f(
+  hooks.draw_map_unit(
       static_cast<std::int32_t>(pixel_x),
       static_cast<std::int32_t>(pixel_y), selector);
   hooks.release_frame_41e5f6();
@@ -236,7 +236,7 @@ void reset_action_unit_preview_sequence_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_action_unit_preview_404186(
+void __fastcall update_action_unit_preview(
     void* receiver, void* unused_edx, std::uint32_t operation) noexcept {
   (void)unused_edx;
   auto& hooks = action_unit_preview_sequence_dependencies();
@@ -246,7 +246,7 @@ void __fastcall update_action_unit_preview_404186(
   while (static_cast<std::uint8_t>(bytes[0x10U + index]) != 0xFFU) {
     store_u8(receiver, 1, bytes[0x10U + index]);
     const auto selector = static_cast<std::uint32_t>(load_u8(receiver, 1));
-    hooks.preview_special_403d85(receiver, nullptr, index);
+    hooks.preview_special(receiver, nullptr, index);
 
     const auto coordinates = hooks.record_coordinates_403360(
         unit_record(selector), nullptr);

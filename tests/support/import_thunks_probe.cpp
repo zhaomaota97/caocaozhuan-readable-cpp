@@ -108,7 +108,7 @@ void run_vector(const Vector& vector) {
   if (vector.function == 0x0047c74eU) {
     const auto previous = caocao::native::dde_client_transaction_entry();
     caocao::native::set_dde_client_transaction_entry(&capture_dde);
-    result = caocao::native::dde_client_transaction_47c74e(
+    result = caocao::native::dde_client_transaction(
         reinterpret_cast<void*>(vector.arguments[0]),
         static_cast<std::uint32_t>(vector.arguments[1]),
         reinterpret_cast<void*>(vector.arguments[2]),
@@ -121,7 +121,7 @@ void run_vector(const Vector& vector) {
   } else if (vector.function == 0x00484ed0U) {
     const auto previous = caocao::native::rtl_unwind_entry();
     caocao::native::set_rtl_unwind_entry(&capture_unwind);
-    caocao::native::rtl_unwind_484ed0(
+    caocao::native::rtl_unwind(
         reinterpret_cast<void*>(vector.arguments[0]),
         reinterpret_cast<void*>(vector.arguments[1]),
         reinterpret_cast<void*>(vector.arguments[2]),

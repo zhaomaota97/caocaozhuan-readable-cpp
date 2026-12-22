@@ -23,7 +23,7 @@ constexpr std::uintptr_t kFaceName48b6cc = 0x0048B6CCU;
 constexpr std::uintptr_t kAllocationFormat486ef0 = 0x00486EF0U;
 
 std::uint32_t __cdecl default_string_length(const char* text) noexcept {
-  return native_strlen_4813c0(text);
+  return native_strlen(text);
 }
 
 void* __stdcall default_get_device_context(void* window) noexcept {
@@ -64,7 +64,7 @@ std::int32_t __stdcall default_get_text_extent(
 
 std::uint32_t __cdecl default_swap_heap_retry(
     std::uint32_t value) noexcept {
-  return swap_startup_heap_retry_flag_480ff0(value);
+  return swap_startup_heap_retry_flag(value);
 }
 
 void* __cdecl default_allocate(std::uint32_t size) noexcept {
@@ -111,7 +111,7 @@ void __cdecl default_reverse_rows(
 void __cdecl default_draw_masked(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_masked_bitmap_47e382(x, y, width, height, bitmap);
+  draw_surface_masked_bitmap(x, y, width, height, bitmap);
 }
 
 std::int32_t __stdcall default_delete_object(void* object) noexcept {
@@ -197,7 +197,7 @@ void reset_startup_text_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl draw_splash_text_41e9b4(
+void __cdecl draw_splash_text(
     const std::int32_t* rectangle, std::int32_t half_width,
     std::int32_t height, const char* text, std::uint32_t center_horizontal,
     std::uint32_t top_left, std::uint32_t length) noexcept {
@@ -206,7 +206,7 @@ void __cdecl draw_splash_text_41e9b4(
     length = access.string_length(text);
   }
 
-  auto* const window = reinterpret_cast<void*>(game_window_handle_4b6a68());
+  auto* const window = reinterpret_cast<void*>(game_window_handle());
   void* const screen_dc = access.get_device_context(window);
   void* const compatible_dc = access.create_compatible_dc(screen_dc);
   const auto font_height = std::bit_cast<std::int32_t>(

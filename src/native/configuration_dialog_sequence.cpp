@@ -10,16 +10,16 @@ namespace caocao::native {
 namespace {
 
 void __fastcall default_construct(void* object, void*) noexcept {
-  (void)construct_nested_text_layout_472cb0(object, nullptr);
+  (void)construct_nested_text_layout(object, nullptr);
 }
 
 std::intptr_t __fastcall default_open(
     void* object, void*, void* instance, void* parent) noexcept {
-  return open_configuration_dialog_4680b2(object, nullptr, instance, parent);
+  return open_configuration_dialog(object, nullptr, instance, parent);
 }
 
 void __fastcall default_destroy(void* object, void*) noexcept {
-  destroy_nested_text_layout_472de0(object, nullptr);
+  destroy_nested_text_layout(object, nullptr);
 }
 
 constexpr ConfigurationDialogSequenceDependencies kDefaultDependencies = {
@@ -41,7 +41,7 @@ void reset_configuration_dialog_sequence_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl run_configuration_dialog_46838c(
+void __cdecl run_configuration_dialog(
     void* instance, void* parent) noexcept {
   auto& access = configuration_dialog_sequence_dependencies();
   std::array<std::uint8_t, 0xEA4> object;

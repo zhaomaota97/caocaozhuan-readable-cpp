@@ -33,6 +33,6 @@ void reset_status_region_dialog_dependencies() noexcept;
 // when it is empty or at least 0xFA bytes long, open the fixed status dialog,
 // release every outstanding render frame, center the fixed map region and
 // restore the status UI.
-void __cdecl show_status_region_dialog_449cec() noexcept;
+void __cdecl show_status_region_dialog() noexcept;
 
 }  // namespace caocao::native

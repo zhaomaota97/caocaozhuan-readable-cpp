@@ -9,7 +9,7 @@ int main() {
   }
   const auto& hooks = caocao::native::map_camera_drag_finish_dependencies();
   return hooks.prepare_origin_motion != nullptr &&
-      hooks.set_pane_borders_44a842 != nullptr &&
+      hooks.set_pane_borders != nullptr &&
       hooks.map_dimensions != nullptr &&
       hooks.store_origin_x != nullptr &&
       hooks.store_origin_y != nullptr &&

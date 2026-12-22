@@ -44,7 +44,7 @@ const UnitDirectionDependencies kDefaultDirectionDependencies = {
 };
 
 const UnitSelectionDependencies kDefaultSelectionDependencies = {
-    &evaluate_unit_relative_direction_4351da,
+    &evaluate_unit_relative_direction,
     &default_refresh_image,
 };
 
@@ -76,11 +76,11 @@ void store_pair(
     std::uint32_t first_direction, std::uint32_t second_direction,
     UnitDirectionDependencies& hooks) noexcept {
   if (store_first != 0) {
-    hooks.store_direction_406670(
+    hooks.store_direction(
         unit_record(first_unit), nullptr, first_direction);
   }
   if (store_second != 0) {
-    hooks.store_direction_406670(
+    hooks.store_direction(
         unit_record(second_unit), nullptr, second_direction);
   }
 }
@@ -103,7 +103,7 @@ void reset_unit_selection_dependencies() noexcept {
   selection_dependencies = kDefaultSelectionDependencies;
 }
 
-std::uint8_t __cdecl evaluate_unit_relative_direction_4351da(
+std::uint8_t __cdecl evaluate_unit_relative_direction(
     std::uint8_t first_unit, std::uint8_t second_unit,
     std::int32_t diagonal_offset, std::int32_t store_first,
     std::int32_t store_second) noexcept {
@@ -196,10 +196,10 @@ std::uint8_t __cdecl evaluate_unit_relative_direction_4351da(
   return 1U;
 }
 
-void __cdecl select_unit_action_image_435829(
+void __cdecl select_unit_action_image(
     std::uint8_t unit, std::uint8_t mode) noexcept {
   auto& hooks = unit_selection_dependencies();
-  const auto direction = hooks.relative_direction_4351da(
+  const auto direction = hooks.relative_direction(
       unit, mode, 0, 1, 0);
   hooks.refresh_image_43fd34(
       unit_record(unit), nullptr, direction == 1U ? 1U : 0U);

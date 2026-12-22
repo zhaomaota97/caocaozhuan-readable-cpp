@@ -57,32 +57,32 @@ void reset_action_tile_walk_dependencies() noexcept;
 
 // Native function 0x00437A04. Mark one in-bounds tile and conditionally append
 // its occupant as a candidate. The C++ return value models the native low AL.
-std::uint8_t __cdecl action_write_range_tile_437a04(
+std::uint8_t __cdecl action_write_range_tile(
     std::uint8_t x, std::uint8_t y, std::uint8_t marker,
     std::uint32_t flags, std::uint8_t blocked) noexcept;
 
 // Native function 0x00437BFA. Walk the four cardinal directions through the
 // native neighbor scratch record.
-void __cdecl action_write_direct_neighbors_437bfa(
+void __cdecl action_write_direct_neighbors(
     const std::uint8_t* position, std::uint8_t flags,
     std::uint8_t blocked, std::uint8_t marker) noexcept;
 
 // Native function 0x00437C7A. Walk the four diagonal directions through the
 // native direction-offset table.
-void __cdecl action_write_diagonal_neighbors_437c7a(
+void __cdecl action_write_diagonal_neighbors(
     const std::uint8_t* position, std::uint8_t flags,
     std::uint8_t blocked, std::uint8_t marker) noexcept;
 
 // Native function 0x00437CE9. Sweep the complete map in native y-major and
 // x-minor order, forwarding only the low byte of each argument.
-void __cdecl action_write_entire_map_437ce9(
+void __cdecl action_write_entire_map(
     std::uint8_t marker, std::uint32_t flags,
     std::uint32_t blocked) noexcept;
 
 // Native function 0x00436586. Expand one of the sixteen native range shapes,
 // initialize or append to the secondary candidate list, and return the first
 // candidate matching the selected candidate byte.
-std::uint8_t __fastcall action_expand_range_shape_436586(
+std::uint8_t __fastcall action_expand_range_shape(
     const void* object, void* unused_edx, const std::uint8_t* position,
     std::uint32_t mode, std::uint8_t flags, std::uint8_t blocked) noexcept;
 

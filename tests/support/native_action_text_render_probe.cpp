@@ -161,7 +161,7 @@ std::string run(const Vector& vector) {
   std::memcpy(row + 0x08U, &vector.index, sizeof(vector.index));
   std::memcpy(row + 0x18U, &device_context, sizeof(device_context));
   auto rectangle = vector.rectangle;
-  caocao::native::draw_action_text_464d62(
+  caocao::native::draw_action_text(
       owner, nullptr, row, const_cast<char*>(vector.text.data()), &rectangle,
       vector.flags);
   return "name=" + vector.name + " events=" + events + " rect=" +

@@ -61,7 +61,7 @@ void __cdecl format_window_text_461ddc(
 // two dialog controls from the native client rectangles and dialog base units,
 // resize the parent by the recovered deltas, center it, refresh the two object
 // fields, set the fixed control text and show the created dialog.
-void __fastcall resize_help_dialog_470e93(
+void __fastcall resize_help_dialog(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

@@ -141,10 +141,10 @@ inline std::string run(const Vector& vector) {
         object.data(), nullptr, vector.duration,
         vector.first_result, vector.second_result);
   } else if (vector.operation == 0x00402805U) {
-    result = caocao::native::restore_scene_header_402805(
+    result = caocao::native::restore_scene_header(
         object.data(), nullptr);
   } else if (vector.operation == 0x00402F21U) {
-    result = caocao::native::scene_file_size_402f21(
+    result = caocao::native::scene_file_size(
         object.data(), nullptr);
   } else {
     caocao::native::reset_small_forwarder_variant_dependencies();

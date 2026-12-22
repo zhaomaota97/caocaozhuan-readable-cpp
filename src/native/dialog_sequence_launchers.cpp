@@ -21,7 +21,7 @@ std::intptr_t __fastcall default_open_primary_dialog(
 
 std::intptr_t __fastcall default_open_low_mode_dialog(
     void* object, void* unused_edx, void* instance, void* parent) noexcept {
-  return open_alternative_dialog_46a9cd(
+  return open_alternative_dialog(
       object, unused_edx, instance, parent);
 }
 
@@ -31,15 +31,15 @@ std::intptr_t __fastcall default_open_high_mode_dialog(
 }
 
 const DialogSequenceLauncherDependencies kDefaultDependencies = {
-    &construct_action_dialog_46bfa5,
+    &construct_action_dialog,
     &default_open_primary_dialog,
-    &destroy_window_image_roots_472600,
-    &construct_action_dialog_container_46a917,
+    &destroy_window_image_roots,
+    &construct_action_dialog_container,
     &default_open_low_mode_dialog,
-    &destroy_nested_windows_4726d0,
-    &construct_nested_window_4728c0,
+    &destroy_nested_windows,
+    &construct_nested_window,
     &default_open_high_mode_dialog,
-    &destroy_nested_subobjects_472750,
+    &destroy_nested_subobjects,
 };
 
 DialogSequenceLauncherDependencies dependencies = kDefaultDependencies;

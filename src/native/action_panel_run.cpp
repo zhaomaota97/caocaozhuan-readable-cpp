@@ -17,17 +17,17 @@ namespace {
 void __fastcall default_initialize(
     void* receiver, void* unused_edx, std::uint8_t acting_unit,
     std::uint8_t target_unit) noexcept {
-  initialize_action_panel_4061fc(
+  initialize_action_panel(
       receiver, unused_edx, acting_unit, target_unit);
 }
 
 std::uint32_t __fastcall default_ready(
     void* receiver, void* unused_edx) noexcept {
-  return check_action_ready_406181(receiver, unused_edx);
+  return check_action_ready(receiver, unused_edx);
 }
 
 void __fastcall default_finish(void* receiver, void* unused_edx) noexcept {
-  refresh_action_value_display_405c6c(receiver, unused_edx);
+  refresh_action_value_display(receiver, unused_edx);
 }
 
 void __fastcall default_render(void* receiver, void* unused_edx) noexcept {
@@ -41,11 +41,11 @@ void __fastcall default_update(
 
 void __fastcall default_secondary(
     void* receiver, void* unused_edx) noexcept {
-  update_action_panel_secondary_405889(receiver, unused_edx);
+  update_action_panel_secondary(receiver, unused_edx);
 }
 
 void __fastcall default_tail(void* receiver, void* unused_edx) noexcept {
-  finish_action_panel_40639a(receiver, unused_edx);
+  finish_action_panel(receiver, unused_edx);
 }
 
 const ActionPanelRunDependencies kDefaultDependencies = {
@@ -70,7 +70,7 @@ void reset_action_panel_run_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall run_action_panel_4064f1(
+void __fastcall run_action_panel(
     void* receiver, void* unused_edx, std::uint8_t acting_unit,
     std::uint8_t target_unit) noexcept {
   (void)unused_edx;

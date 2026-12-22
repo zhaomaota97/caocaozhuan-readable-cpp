@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
   caocao::native::set_get_tick_count_entry(get_current_tick);
   while (stream >> name >> tick >> expected) {
     current_tick = static_cast<std::uint32_t>(std::stoul(tick, nullptr, 16));
-    const auto result = caocao::native::tick_count_divided_by_50_47eb97();
+    const auto result = caocao::native::tick_count_divided_by_50();
     std::cout << "name=" << name << " result=";
     print_hex(result);
     std::cout << " expected=";

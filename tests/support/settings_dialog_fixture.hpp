@@ -340,11 +340,11 @@ inline std::string run(const Vector& vector) {
                                ? reinterpret_cast<std::uintptr_t>(
                                      notification.data())
                                : static_cast<std::uintptr_t>(vector.lparam);
-    (void)dispatch_settings_dialog_479164(
+    (void)dispatch_settings_dialog(
         window, vector.message, vector.wparam, parameter);
     append("selected=" + hex32(selected));
   } else {
-    render_settings_stat_button_4794a2(
+    render_settings_stat_button(
         device_context, window, records.data() + vector.record_index * 0x48U);
   }
 

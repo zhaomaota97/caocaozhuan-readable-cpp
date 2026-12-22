@@ -16,53 +16,53 @@ namespace caocao::native {
 namespace {
 
 const StatusRenderDependencies kDefaultDependencies = {
-    &select_surface_draw_base_47cae3,
-    &configure_selected_primary_surface_47d1f1,
+    &select_surface_draw_base,
+    &configure_selected_primary_surface,
     &copy_word_pair_42b040,
     &store_word_pair_42ae60,
-    &nested_record_offset_42b010,
-    &draw_surface_bitmap_47e09b,
-    &clip_and_mark_viewport_42789d,
+    &nested_record_offset,
+    &draw_surface_bitmap,
+    &clip_and_mark_viewport,
 };
 
 StatusRenderDependencies dependencies = kDefaultDependencies;
 
 std::uint32_t default_tile_source(std::uint32_t offset) noexcept {
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004aab80U)),
       offset, 0U, 4U);
 }
 
 const StatusMapRenderDependencies kDefaultMapDependencies = {
-    &select_status_objects_427e77,
-    &sort_status_objects_427c37,
-    &calculate_selected_surface_clip_47d281,
+    &select_status_objects,
+    &sort_status_objects,
+    &calculate_selected_surface_clip,
     &map_grid_flag_word,
     &map_grid_word_from_current_pointer,
-    &map_tile_draw_origin_x_49cef0,
-    &map_grid_row_advance_49ceb0,
+    &map_tile_draw_origin_x,
+    &map_grid_row_advance,
     &default_tile_source,
 };
 
 StatusMapRenderDependencies map_dependencies = kDefaultMapDependencies;
 
 const StatusMapResetDependencies kDefaultResetDependencies = {
-    &reduce_status_word_table_427f8e,
-    &draw_status_map_layer_427ff2,
+    &reduce_status_word_table,
+    &draw_status_map_layer,
 };
 
 const StatusMapFrameDependencies kDefaultFrameDependencies = {
-    &retain_render_frame_41e5db,
-    &redraw_status_map_flags_428160,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &redraw_status_map_flags,
+    &release_render_frame,
 };
 
 StatusMapResetDependencies reset_dependencies = kDefaultResetDependencies;
 StatusMapFrameDependencies frame_dependencies = kDefaultFrameDependencies;
 
 const StatusMapReturnDependencies kDefaultReturnDependencies = {
-    &render_status_map_frame_4281b3,
-    &restore_loaded_palette_41e405,
+    &render_status_map_frame,
+    &restore_loaded_palette,
 };
 
 StatusMapReturnDependencies return_dependencies = kDefaultReturnDependencies;
@@ -109,7 +109,7 @@ void reset_status_map_return_dependencies() noexcept {
   return_dependencies = kDefaultReturnDependencies;
 }
 
-void draw_status_object_42a2c4(
+void draw_status_object(
     void* object, std::uint16_t x, std::uint16_t y) noexcept {
   const auto raised_y = static_cast<std::uint16_t>(y - 0x40U);
   dependencies.copy_word_pair_42b040(object);
@@ -121,7 +121,7 @@ void draw_status_object_42a2c4(
         static_cast<std::uint32_t>(x) - 0xffffU);
   }
 
-  const auto bitmap_address = dependencies.nested_record_offset_42b010(object);
+  const auto bitmap_address = dependencies.nested_record_offset(object);
   dependencies.draw_bitmap_47e09b(
       draw_x, static_cast<std::int32_t>(raised_y), 0x30U, 0x40,
       reinterpret_cast<const std::uint8_t*>(
@@ -130,11 +130,11 @@ void draw_status_object_42a2c4(
       x, raised_y, 0x30U, 0x40U);
 }
 
-void draw_status_objects_427a94() noexcept {
+void draw_status_objects() noexcept {
   dependencies.select_surface_47cae3(0);
   dependencies.configure_surface_47d1f1(4U, 0U, 0U);
 
-  const auto count = selected_status_object_count_498074();
+  const auto count = selected_status_object_count();
   for (std::uint16_t index = 0;
        static_cast<std::int32_t>(index) <
        static_cast<std::int32_t>(count);
@@ -142,24 +142,24 @@ void draw_status_objects_427a94() noexcept {
     void* const object = selected_status_object(index);
     auto x = static_cast<std::uint16_t>(field_u16_42aa20(object));
     auto y = static_cast<std::uint16_t>(field_u16_42add0(object));
-    transform_map_coordinates_4272c5(
+    transform_map_coordinates(
         &x, &y, static_cast<std::uint32_t>(field_u16_42adf0(object)));
     y = static_cast<std::uint16_t>(y + 0x28U);
-    draw_status_object_42a2c4(object, x, y);
+    draw_status_object(object, x, y);
   }
 
   dependencies.configure_surface_47d1f1(0U, 0U, 0U);
 }
 
-void draw_status_map_layer_427ff2() noexcept {
-  map_dependencies.select_status_objects_427e77();
-  map_dependencies.sort_status_objects_427c37();
-  map_dependencies.configure_clip_47d281(0, 0x28, 0x280, 0x1b8);
+void draw_status_map_layer() noexcept {
+  map_dependencies.select_status_objects();
+  map_dependencies.sort_status_objects();
+  map_dependencies.configure_clip(0, 0x28, 0x280, 0x1b8);
 
   const auto draw_origin_x =
-      map_dependencies.map_tile_draw_origin_x_49cef0();
+      map_dependencies.map_tile_draw_origin_x();
   const auto row_advance =
-      map_dependencies.map_grid_row_advance_49ceb0();
+      map_dependencies.map_grid_row_advance();
   auto draw_x = draw_origin_x;
   auto draw_y = static_cast<std::uint16_t>(0x28U);
   std::size_t flag_index = 0;
@@ -177,7 +177,7 @@ void draw_status_map_layer_427ff2() noexcept {
         const auto tile =
             map_dependencies.map_grid_word_from_current_pointer(
                 row_word_offset + column);
-        const auto bitmap = map_dependencies.tile_source_4aab80(
+        const auto bitmap = map_dependencies.tile_source(
             static_cast<std::uint32_t>(tile) << 6U);
         dependencies.draw_bitmap_47e09b(
             draw_x, draw_y, 8U, 8,
@@ -193,30 +193,30 @@ void draw_status_map_layer_427ff2() noexcept {
     row_word_offset += row_advance;
   }
 
-  draw_status_objects_427a94();
-  map_dependencies.configure_clip_47d281(0, 0x28, 0x280, 0x1b8);
+  draw_status_objects();
+  map_dependencies.configure_clip(0, 0x28, 0x280, 0x1b8);
 }
 
-void redraw_status_map_flags_428160() noexcept {
-  reset_dependencies.reduce_status_word_table_427f8e();
-  fill_map_grid_flags_49f1c0(9U);
-  reset_dependencies.draw_status_map_layer_427ff2();
+void redraw_status_map_flags() noexcept {
+  reset_dependencies.reduce_status_word_table();
+  fill_map_grid_flags(9U);
+  reset_dependencies.draw_status_map_layer();
 }
 
-void render_status_map_frame_4281b3() noexcept {
-  frame_dependencies.retain_render_frame_41e5db();
-  frame_dependencies.redraw_status_map_flags_428160();
-  frame_dependencies.release_render_frame_41e5f6();
+void render_status_map_frame() noexcept {
+  frame_dependencies.retain_render_frame();
+  frame_dependencies.redraw_status_map_flags();
+  frame_dependencies.release_render_frame();
 }
 
 std::uint32_t render_status_map_428b05() noexcept {
-  return_dependencies.render_status_map_frame_4281b3();
+  return_dependencies.render_status_map_frame();
   return 0U;
 }
 
-std::uint32_t render_status_map_and_restore_palette_428b11() noexcept {
-  return_dependencies.render_status_map_frame_4281b3();
-  return_dependencies.restore_loaded_palette_41e405();
+std::uint32_t render_status_map_and_restore_palette() noexcept {
+  return_dependencies.render_status_map_frame();
+  return_dependencies.restore_loaded_palette();
   return 0U;
 }
 

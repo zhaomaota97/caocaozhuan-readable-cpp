@@ -34,7 +34,7 @@ std::uint32_t __fastcall stop_direct_sound_adapter(
 
 std::uint32_t __fastcall destroy_native_subobject_adapter(
     void* receiver, void*) noexcept {
-  destroy_subobject_40e1f0(receiver);
+  destroy_subobject(receiver);
   return 0;
 }
 
@@ -89,7 +89,7 @@ std::uint32_t __fastcall update_fixed_4b6a98_adapter(
 
 std::uint32_t __fastcall update_fixed_4b6bc0_adapter(
     void* receiver, void*, std::uint32_t value) noexcept {
-  update_title_window_content_476176(
+  update_title_window_content(
       receiver, nullptr, static_cast<std::int32_t>(value));
   return 0U;
 }
@@ -120,7 +120,7 @@ std::uint32_t __cdecl query_mode_three_adapter() noexcept {
 }
 
 std::uint32_t __cdecl restore_normal_window_adapter() noexcept {
-  reset_session_window_4764b8();
+  reset_session_window();
   return 0U;
 }
 
@@ -225,7 +225,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &initialize_4743ce,
     &stop_direct_sound_adapter,
     &destroy_native_subobject_adapter,
-    &destroy_game_runtime_42b5f0,
+    &destroy_game_runtime,
     &release_fixed_memory_adapter,
     &release_fixed_memory_adapter,
     &release_fixed_memory_adapter,
@@ -264,7 +264,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &pump_mouse_42c600_adapter,
     &configure_fixed_mci_41f862_adapter,
     &initialize_scene_431290_adapter,
-    &destroy_game_runtime_42b5f0,
+    &destroy_game_runtime,
 };
 
 FixedReceiverWrapperDependencies dependencies = kDefaultDependencies;
@@ -329,11 +329,11 @@ std::uint32_t __cdecl destroy_fixed_4b6cc8_479155() noexcept {
       fixed_receiver(0x004B6CC8U), nullptr);
 }
 
-std::uint32_t __cdecl invoke_fixed_one_42b7b7() noexcept {
+std::uint32_t __cdecl invoke_fixed_one() noexcept {
   return fixed_receiver_wrapper_dependencies().invoke_42b5f0(1U);
 }
 
-std::uint32_t __cdecl release_final_memory_holders_42b5cd() noexcept {
+std::uint32_t __cdecl release_final_memory_holders() noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
   auto result = hooks.release_4ae4a8_47f9b6(
       fixed_receiver(0x004AE4A8U), nullptr);
@@ -343,7 +343,7 @@ std::uint32_t __cdecl release_final_memory_holders_42b5cd() noexcept {
       fixed_receiver(0x004AEB38U), nullptr);
 }
 
-std::uint32_t __cdecl release_memory_holders_42b57d() noexcept {
+std::uint32_t __cdecl release_memory_holders() noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
   auto result = hooks.release_4af478_47f9b6(
       fixed_receiver(0x004AF478U), nullptr);
@@ -359,10 +359,10 @@ std::uint32_t __cdecl release_memory_holders_42b57d() noexcept {
       fixed_receiver(0x004AF490U), nullptr);
   result = hooks.release_4aeb50_47f9b6(
       fixed_receiver(0x004AEB50U), nullptr);
-  return release_final_memory_holders_42b5cd();
+  return release_final_memory_holders();
 }
 
-std::uint32_t __cdecl release_renderer_state_42b540(
+std::uint32_t __cdecl release_renderer_state(
     std::uint32_t message_value) noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
   auto result = hooks.show_message_474bd7(
@@ -370,17 +370,17 @@ std::uint32_t __cdecl release_renderer_state_42b540(
           static_cast<std::uintptr_t>(0x0048C778U)),
       message_value);
   result = hooks.finish_palette_and_input_41e68f();
-  result = release_memory_holders_42b57d();
+  result = release_memory_holders();
   result = hooks.finalize_fixed_4bcbc4_480538(
       fixed_receiver(0x004BCBC4U), nullptr, 0U, 1U);
   result = hooks.release_renderer_surfaces_47d107();
   return hooks.exit_process_47f304(0U);
 }
 
-std::uint32_t __cdecl destroy_game_runtime_42b5f0(
+std::uint32_t __cdecl destroy_game_runtime(
     std::uint32_t mode) noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
-  const auto window = static_cast<std::uint32_t>(game_window_handle_4b6a68());
+  const auto window = static_cast<std::uint32_t>(game_window_handle());
 
   auto result = hooks.update_4b6a98_475e67(
       fixed_receiver(0x004B6A98U), nullptr, 0U);
@@ -400,7 +400,7 @@ std::uint32_t __cdecl destroy_game_runtime_42b5f0(
   result = hooks.hide_child_windows_4607ff();
   result = hooks.close_fixed_4b69b8_474619(
       fixed_receiver(0x004B69B8U), nullptr);
-  result = hooks.close_cd_fixed_4b69b8_47443f(
+  result = hooks.close_cd_fixed(
       fixed_receiver(0x004B69B8U), nullptr);
   result = hooks.stop_fixed_sound_4b69b0_474652(
       fixed_receiver(0x004B69B0U), nullptr);
@@ -408,7 +408,7 @@ std::uint32_t __cdecl destroy_game_runtime_42b5f0(
   if (mode != 0U) {
     result = hooks.restore_logo_42b6b2();
   }
-  result = release_memory_holders_42b57d();
+  result = release_memory_holders();
   result = hooks.kill_timer(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)), 999U);
   result = hooks.release_renderer_surfaces_47d107();
@@ -417,7 +417,7 @@ std::uint32_t __cdecl destroy_game_runtime_42b5f0(
   return hooks.exit_game_481630(0U);
 }
 
-std::uint32_t __cdecl select_startup_scene_42b7c6(
+std::uint32_t __cdecl select_startup_scene(
     std::uint32_t mode) noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
 
@@ -429,7 +429,7 @@ std::uint32_t __cdecl select_startup_scene_42b7c6(
       fixed_receiver(0x004B69B8U), nullptr);
   result = hooks.pump_mouse_42c600();
   result = hooks.finish_palette_and_input_41e68f();
-  result = hooks.configure_fixed_mci_41f862(2U, 0U, 0U, 0U, 0U);
+  result = hooks.configure_fixed_mci(2U, 0U, 0U, 0U, 0U);
   result = hooks.initialize_scene_431290(mode & 0xFFU);
   return hooks.destroy_runtime_42b5f0(0U);
 }

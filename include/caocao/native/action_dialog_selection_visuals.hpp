@@ -30,7 +30,7 @@ struct ActionDialogSelectionVisualDependencies {
   ActionVisualSystemColorEntry get_system_color;
   ActionVisualControlIdEntry get_control_id;
   ActionVisualStyledControlEntry draw_styled_control_4715ba;
-  ActionVisualDetailEntry draw_selection_detail_46a6ae;
+  ActionVisualDetailEntry draw_selection_detail;
 };
 
 ActionDialogSelectionVisualDependencies&
@@ -40,13 +40,13 @@ void reset_action_dialog_selection_visual_dependencies() noexcept;
 // Native function 0x0046BE3B. Redraw the old and new active controls with the
 // native selection identifiers when their byte state is below three, store the
 // wrapped byte state, then clear the selected action record through 0x00468EBE.
-void __fastcall update_action_dialog_selection_46be3b(
+void __fastcall update_action_dialog_selection(
     void* receiver, void* unused_edx, std::uint32_t state) noexcept;
 
 // Native function 0x0046BDAC. Choose system colours 15/8 for the default
 // control, override to 13/14 when its id matches the active selection table,
 // then draw the styled control and the selection-specific detail surface.
-void __fastcall draw_action_dialog_selection_46bdac(
+void __fastcall draw_action_dialog_selection(
     void* receiver, void* unused_edx, void* device_context,
     void* window) noexcept;
 

@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
 
     const auto previous = __readfsdword(0);
     __writefsdword(0, reinterpret_cast<std::uint32_t>(registration.data()));
-    const auto result = caocao::native::abnormal_termination_480f9a();
+    const auto result = caocao::native::detect_abnormal_termination();
     __writefsdword(0, previous);
 
     std::cout << "name=" << vector.name << " result=";

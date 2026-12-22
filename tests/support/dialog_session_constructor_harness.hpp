@@ -173,7 +173,7 @@ class DialogSessionConstructorHarness {
         &report_allocation_error,
     };
     void* const result =
-        caocao::native::construct_game_session_45be6d(object_.data());
+        caocao::native::construct_game_session(object_.data());
 
     DialogSessionConstructorResult output;
     output.result_matches = result == object_.data();
@@ -288,7 +288,7 @@ class DialogSessionLifecycleHarness {
     caocao::native::dialog_session_clear_dependencies() = {
         &release_holder,
     };
-    caocao::native::clear_command_images_45c01b(object_.data());
+    caocao::native::clear_command_images(object_.data());
     return output(true);
   }
 
@@ -299,7 +299,7 @@ class DialogSessionLifecycleHarness {
         &free_block,
     };
     void* const result =
-        caocao::native::destroy_game_session_45f680(
+        caocao::native::destroy_game_session(
             object_.data(), nullptr, flags);
     return output(result == object_.data());
   }
@@ -380,7 +380,7 @@ class DialogSessionOrderHarness {
         nullptr,
         nullptr,
     };
-    caocao::native::order_session_45de9c(object_.data(), nullptr, mode);
+    caocao::native::order_session(object_.data(), nullptr, mode);
 
     DialogSessionOrderResult result;
     result.called = called_;
@@ -411,7 +411,7 @@ class DialogSessionOrderHarness {
         nullptr,
     };
     caocao::native::dialog_session_order_state().active_mode = mode;
-    caocao::native::refresh_session_order_45f7d0(object_.data());
+    caocao::native::refresh_session_order(object_.data());
     caocao::native::reset_dialog_session_order_state();
 
     DialogSessionOrderResult result;
@@ -451,22 +451,22 @@ class DialogSessionOrderHarness {
 
   static std::uint32_t native_comparator_address(
       caocao::native::DialogSessionByteComparatorEntry compare) noexcept {
-    if (compare == &caocao::native::compare_session_mode0_45dcee) {
+    if (compare == &caocao::native::compare_session_mode0) {
       return 0x0045dceeU;
     }
-    if (compare == &caocao::native::compare_session_mode1_45dd32) {
+    if (compare == &caocao::native::compare_session_mode1) {
       return 0x0045dd32U;
     }
-    if (compare == &caocao::native::compare_session_mode2_45dd81) {
+    if (compare == &caocao::native::compare_session_mode2) {
       return 0x0045dd81U;
     }
-    if (compare == &caocao::native::compare_session_mode3_45ddd0) {
+    if (compare == &caocao::native::compare_session_mode3) {
       return 0x0045ddd0U;
     }
-    if (compare == &caocao::native::compare_session_mode4_45de14) {
+    if (compare == &caocao::native::compare_session_mode4) {
       return 0x0045de14U;
     }
-    if (compare == &caocao::native::compare_session_mode5_45de58) {
+    if (compare == &caocao::native::compare_session_mode5) {
       return 0x0045de58U;
     }
     return static_cast<std::uint32_t>(

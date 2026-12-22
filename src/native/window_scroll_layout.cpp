@@ -150,7 +150,7 @@ void reset_window_scroll_layout_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall layout_scroll_items_470b00(
+void __fastcall layout_scroll_items(
     void* receiver, void*, std::int32_t width,
     std::int32_t height) noexcept {
   NativeLayoutSize item_size{};
@@ -194,7 +194,7 @@ void __fastcall layout_scroll_items_470b00(
   (void)dependencies.set_scroll_info(window, kScrollBar, &information, 1);
 }
 
-void __fastcall scroll_items_to_470c62(
+void __fastcall scroll_items_to(
     void* receiver, void*, std::int32_t position) noexcept {
   const auto window = read_pointer(receiver, 0x04U);
   std::int32_t minimum = 0;
@@ -248,7 +248,7 @@ void __fastcall scroll_items_to_470c62(
       window, kScrollBar, position, 1);
 }
 
-void __fastcall dispatch_scroll_action_470df3(
+void __fastcall dispatch_scroll_action(
     void* receiver, void*, std::int32_t action,
     std::int16_t position) noexcept {
   const auto window = read_pointer(receiver, 0x04U);
@@ -274,7 +274,7 @@ void __fastcall dispatch_scroll_action_470df3(
     default:
       return;
   }
-  scroll_items_to_470c62(receiver, nullptr, target);
+  scroll_items_to(receiver, nullptr, target);
 }
 
 }  // namespace caocao::native

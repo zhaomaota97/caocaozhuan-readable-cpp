@@ -137,7 +137,7 @@ inline std::string run(const detail::Vector& vector) {
   std::array<std::uint8_t, detail::kUnitRecordSize> unit{};
   state.unit_record = unit.data();
   detail::install_dependencies();
-  const auto result = unit_chance_stat_43f84d(unit.data(), nullptr);
+  const auto result = unit_chance_stat(unit.data(), nullptr);
 
   std::ostringstream output;
   output << "name=" << vector.name << " result=" << detail::hex8(result)

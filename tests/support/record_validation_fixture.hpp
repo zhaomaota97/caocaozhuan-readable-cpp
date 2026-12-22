@@ -361,7 +361,7 @@ inline std::string run(const detail::Vector& vector) {
     result = record_marker_value_407af2(
         record.data(), nullptr, vector.marker);
   } else if (vector.operation == "validate") {
-    result = validate_record_action_41fec9(
+    result = validate_record_action(
         vector.action, vector.unit, vector.show_message);
   } else {
     throw std::runtime_error("unknown record-validation operation");

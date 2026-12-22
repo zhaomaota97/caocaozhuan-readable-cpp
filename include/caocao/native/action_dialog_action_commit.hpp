@@ -42,7 +42,7 @@ void reset_action_dialog_action_commit_dependencies() noexcept;
 // the selected action, and on success play sound one before updating the
 // overview, toggling the controller word's low 12 bits and relaying out the
 // receiver's secondary panel.
-void __fastcall commit_action_dialog_action_46befb(
+void __fastcall commit_action_dialog_action(
     void* receiver, void* unused_edx, std::uint32_t action) noexcept;
 
 }  // namespace caocao::native

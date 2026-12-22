@@ -35,7 +35,7 @@ void* __fastcall default_initialize_holder(
 void __cdecl default_draw(
     void* device_context, void* control, std::int32_t mode, void* parameters,
     std::int32_t* rectangle) noexcept {
-  draw_window_owner_draw_default_471981(
+  draw_window_owner_draw_default(
       device_context, control, mode, parameters, rectangle);
 }
 

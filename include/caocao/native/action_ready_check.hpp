@@ -12,7 +12,7 @@ using ActionReadyRandomEntry = std::uint8_t(__cdecl*)(
 
 struct ActionReadyCheckDependencies {
   ActionReadyGlobalEntry global_gate_492e04;
-  ActionReadyRatioEntry condition_ratio_405ce6;
+  ActionReadyRatioEntry condition_ratio;
   ActionReadyRandomEntry random_less_than_47fb32;
 };
 
@@ -23,7 +23,7 @@ void reset_action_ready_check_dependencies() noexcept;
 // zero global gate and zero receiver byte +0x608, then return one only when the
 // low byte of the native condition ratio is greater than the PRNG percentage.
 // Receiver dword +0x604 is cleared on every path.
-std::uint32_t __fastcall check_action_ready_406181(
+std::uint32_t __fastcall check_action_ready(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

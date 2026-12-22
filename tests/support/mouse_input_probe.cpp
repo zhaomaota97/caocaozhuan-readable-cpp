@@ -372,8 +372,8 @@ std::string run_vector(const Vector& vector) {
   set_get_window_rectangle_entry(&probe_get_window_rectangle);
   set_is_window_visible_entry(&probe_is_window_visible);
   set_send_message_entry(&probe_send_message);
-  set_popup_window_handle_4b5fd8(0x61000000U);
-  set_secondary_window_handle_4b7508(0x62000000U);
+  set_popup_window_handle(0x61000000U);
+  set_secondary_window_handle(0x62000000U);
 
   std::array<std::uint8_t, 0x40> object{};
   for (std::size_t index = 0; index < object.size(); ++index) {
@@ -426,10 +426,10 @@ std::string run_vector(const Vector& vector) {
     if (vector.variant == 6) column = 0xffffffffU, row = 0;
     write_u32(object.data(), 0x38, base_x - column * 8U);
     write_u32(object.data(), 0x3c, base_y - row * 16U);
-    set_game_window_handle_4b6a68(0x60001000U);
+    set_game_window_handle(0x60001000U);
   } else if (vector.function == 0x0042B81BU) {
     const auto active = 0x60001000U + vector.variant * 4U;
-    set_game_window_handle_4b6a68(
+    set_game_window_handle(
         vector.variant == 8 ? 0x60002000U : active);
     write_global_byte_4ac63c_40b900(
         vector.variant == 3 || vector.variant == 4 ? 3 : 0);
@@ -467,9 +467,9 @@ std::string run_vector(const Vector& vector) {
              vector.function == 0x0042C615U) {
     set_timing_deadline_4b1b18(0xabcdef01U);
     const auto active = 0x60001000U + vector.variant * 4U;
-    set_game_window_handle_4b6a68(active);
-    set_popup_window_handle_4b5fd8(0x61000000U);
-    set_secondary_window_handle_4b7508(0x62000000U);
+    set_game_window_handle(active);
+    set_popup_window_handle(0x61000000U);
+    set_secondary_window_handle(0x62000000U);
     write_global_byte_4ac63c_40b900(
         vector.function == 0x0042C646U && vector.variant == 4 ? 3 : 0);
     auto tracker = cursor_tracker_snapshot();
@@ -487,11 +487,11 @@ std::string run_vector(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.function == 0x00426066U) {
-    show_tracker_cursor_426066(object.data());
+    show_tracker_cursor(object.data());
   } else if (vector.function == 0x0042608CU) {
-    hide_tracker_cursor_42608c(object.data());
+    hide_tracker_cursor(object.data());
   } else if (vector.function == 0x004260B2U) {
-    update_mouse_button_state_4260b2(
+    update_mouse_button_state(
         object.data(), 0x11223344U + vector.variant * 3U,
         0x200 + static_cast<std::int32_t>(vector.variant),
         0x55667788U + vector.variant * 5U);
@@ -499,11 +499,11 @@ std::string run_vector(const Vector& vector) {
     const NativeWindowPoint point{
         static_cast<std::int32_t>(0x0456U + vector.variant * 13U),
         static_cast<std::int32_t>(0x0789U + vector.variant * 17U)};
-    position_cursor_from_client_point_426241(
+    position_cursor_from_client_point(
         object.data(), reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             0x50002000U + vector.variant * 4U)), &point);
   } else if (vector.function == 0x004262E3U) {
-    apply_active_window_cursor_4262e3(object.data());
+    apply_active_window_cursor(object.data());
   } else if (vector.function == 0x004263C5U ||
              vector.function == 0x004264C1U) {
     const auto active = 0x60001000U + vector.variant * 4U;
@@ -512,15 +512,15 @@ std::string run_vector(const Vector& vector) {
     if (vector.function == 0x004263C5U) {
       result = cursor_window_state_4263c5(object.data(), window);
     } else {
-      void* position = cursor_position_inside_window_4264c1(
+      void* position = cursor_position_inside_window(
           object.data(), window);
       result = static_cast<std::uint32_t>(
           static_cast<std::uint8_t*>(position) - object.data());
     }
   } else if (vector.function == 0x0042666AU) {
-    result = cursor_tile_value_42666a(object.data());
+    result = cursor_tile_value(object.data());
   } else if (vector.function == 0x004265AEU) {
-    fill_cursor_overlay_4265ae(
+    fill_cursor_overlay(
         object.data(), vector.variant == 0 ? 0 : 0xa5);
   } else if (vector.function == 0x004265E0U) {
     std::uint32_t x = 0;
@@ -530,59 +530,59 @@ std::string run_vector(const Vector& vector) {
     if (vector.variant == 1) x = 10, y = 3, width = 17, height = 5;
     if (vector.variant == 2) width = 0;
     if (vector.variant == 3) height = 0;
-    fill_cursor_overlay_rectangle_4265e0(
+    fill_cursor_overlay_rectangle(
         object.data(), x, y, width, height,
         static_cast<std::uint8_t>(0x80U + vector.variant * 9U));
   } else if (vector.function == 0x004266EDU) {
-    save_and_clear_cursor_overlay_4266ed(object.data());
+    save_and_clear_cursor_overlay(object.data());
   } else if (vector.function == 0x00426728U) {
-    restore_cursor_overlay_426728(object.data());
+    restore_cursor_overlay(object.data());
   } else if (vector.function == 0x0042B81BU) {
-    if (vector.variant == 0) update_game_window_cursor_42b81b(0);
-    if (vector.variant == 2) update_game_window_cursor_42b81b(2);
-    if (vector.variant == 4) update_game_window_cursor_42b81b(4);
-    if (vector.variant == 10) update_game_window_cursor_42b81b(24);
-    if (vector.variant == 12) update_game_window_cursor_42b81b(12);
-    if (vector.variant == 13) update_game_window_cursor_42b81b(13);
-    if (vector.variant == 14) update_game_window_cursor_42b81b(-1);
+    if (vector.variant == 0) update_game_window_cursor(0);
+    if (vector.variant == 2) update_game_window_cursor(2);
+    if (vector.variant == 4) update_game_window_cursor(4);
+    if (vector.variant == 10) update_game_window_cursor(24);
+    if (vector.variant == 12) update_game_window_cursor(12);
+    if (vector.variant == 13) update_game_window_cursor(13);
+    if (vector.variant == 14) update_game_window_cursor(-1);
     if (vector.variant == 1 || vector.variant == 3 ||
         vector.variant == 5 || vector.variant == 6 ||
         vector.variant == 7 || vector.variant == 8 ||
         vector.variant == 9 || vector.variant == 11 ||
         vector.variant == 15) {
-      update_game_window_cursor_42b81b(3);
+      update_game_window_cursor(3);
     }
   } else if (vector.function == 0x0042C557U) {
-    drain_renderer_messages_before_delay_42c557();
+    drain_renderer_messages_before_delay();
   } else if (vector.function == 0x0042C89CU) {
-    drain_renderer_messages_after_delay_42c89c();
+    drain_renderer_messages_after_delay();
   } else if (vector.function == 0x0042C4CBU) {
     static constexpr std::int32_t amounts[] = {
         0, 1, 17, -1, static_cast<std::int32_t>(0x40000001U)};
-    start_global_timing_delay_42c4cb(amounts[vector.variant]);
+    start_global_timing_delay(amounts[vector.variant]);
   } else if (vector.function == 0x0042C56BU) {
     result = cursor_interaction_code_42c56b();
   } else if (vector.function == 0x0042C600U) {
-    wait_for_cursor_interaction_end_42c600();
+    wait_for_cursor_interaction_end();
   } else if (vector.function == 0x0042C646U) {
     static constexpr std::int32_t iterations[] = {0, 1, 1, 1, 1, 2, 1};
-    run_cursor_hold_iterations_42c646(iterations[vector.variant]);
+    run_cursor_hold_iterations(iterations[vector.variant]);
   } else if (vector.function == 0x0042C733U) {
-    begin_hover_toggle_wait_42c733();
+    begin_hover_toggle_wait();
   } else if (vector.function == 0x0042C4FAU) {
-    wait_for_delay_or_cursor_state_42c4fa();
+    wait_for_delay_or_cursor_state();
   } else if (vector.function == 0x0042C522U) {
     static constexpr std::int32_t amounts[] = {0, 1, -1, 17};
-    wait_for_optional_delay_42c522(amounts[vector.variant]);
+    wait_for_optional_delay(amounts[vector.variant]);
   } else if (vector.function == 0x0042C540U) {
     static constexpr std::int32_t amounts[] = {0, 1, 2, -1};
-    run_cursor_hold_scaled_by_thirty_42c540(amounts[vector.variant]);
+    run_cursor_hold_scaled_by_thirty(amounts[vector.variant]);
   } else if (vector.function == 0x0042C5C6U) {
     static constexpr std::int32_t retries[] = {0, 1, 1, 2};
     result = static_cast<std::uint32_t>(
-        poll_cursor_with_one_tick_retries_42c5c6(retries[vector.variant]));
+        poll_cursor_with_one_tick_retries(retries[vector.variant]));
   } else if (vector.function == 0x0042C615U) {
-    result = static_cast<std::uint32_t>(wait_for_cursor_press_42c615());
+    result = static_cast<std::uint32_t>(wait_for_cursor_press());
   }
 
   if (vector.function == 0x004265AEU ||
@@ -601,7 +601,7 @@ std::string run_vector(const Vector& vector) {
     append_event("tracker:" + hex32(fnv1a(
         tracker.bytes_497fb0.data(), tracker.bytes_497fb0.size())));
   } else if (vector.function == 0x0042C4CBU) {
-    append_event("deadline:" + hex32(timing_deadline_4b1b18()));
+    append_event("deadline:" + hex32(timing_deadline()));
   } else if (vector.function == 0x0042C646U ||
              vector.function == 0x0042C733U ||
              vector.function == 0x0042C522U ||
@@ -609,7 +609,7 @@ std::string run_vector(const Vector& vector) {
     const auto tracker = cursor_tracker_snapshot();
     append_event("tracker:" + hex32(fnv1a(
         tracker.bytes_497fb0.data(), tracker.bytes_497fb0.size())) +
-        ":deadline:" + hex32(timing_deadline_4b1b18()));
+        ":deadline:" + hex32(timing_deadline()));
   }
 
   return std::string("case=") + vector.name +

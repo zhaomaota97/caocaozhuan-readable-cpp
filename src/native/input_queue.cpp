@@ -81,7 +81,7 @@ DispatchWindowMessageEntry get_dispatch_window_message_entry() noexcept {
   return dispatch_window_message_entry;
 }
 
-void enqueue_input_word_47f220(std::uint16_t value) noexcept {
+void enqueue_input_word(std::uint16_t value) noexcept {
   if (queue_count < kInputQueueCapacity) {
     queue_values[queue_write_index] = value;
     queue_write_index = (queue_write_index + 1U) & 0x0fU;
@@ -89,11 +89,11 @@ void enqueue_input_word_47f220(std::uint16_t value) noexcept {
   }
 }
 
-void enqueue_input_byte_47f210(std::uint8_t value) noexcept {
-  enqueue_input_word_47f220(static_cast<std::uint16_t>(value));
+void enqueue_input_byte(std::uint8_t value) noexcept {
+  enqueue_input_word(static_cast<std::uint16_t>(value));
 }
 
-void translate_key_to_input_47f24b(std::uint16_t key) noexcept {
+void translate_key_to_input(std::uint16_t key) noexcept {
   std::uint16_t translated = 0;
   if (key < 0x70U || key > 0x79U) {
     switch (key) {
@@ -112,7 +112,7 @@ void translate_key_to_input_47f24b(std::uint16_t key) noexcept {
   } else {
     translated = static_cast<std::uint16_t>((key & 0x0fU) + 0x3b00U);
   }
-  if (translated != 0) enqueue_input_word_47f220(translated);
+  if (translated != 0) enqueue_input_word(translated);
 }
 
 void pump_window_message_47eac4() noexcept {
@@ -123,12 +123,12 @@ void pump_window_message_47eac4() noexcept {
   }
 }
 
-bool pump_and_check_input_47ea6a() noexcept {
+bool pump_and_check_input() noexcept {
   pump_window_message_47eac4();
   return queue_count != 0U;
 }
 
-void wait_for_input_47ea7b(
+void wait_for_input(
     std::uint32_t& value, std::uint32_t& source) noexcept {
   while (queue_count == 0U) {
     pump_window_message_47eac4();
@@ -143,8 +143,8 @@ void process_renderer_input_47eaf5(std::int32_t operation) noexcept {
   if (operation == 1) {
     std::uint32_t value = 0;
     std::uint32_t source = 0;
-    while (pump_and_check_input_47ea6a()) {
-      wait_for_input_47ea7b(value, source);
+    while (pump_and_check_input()) {
+      wait_for_input(value, source);
     }
     return;
   }
@@ -170,7 +170,7 @@ void process_renderer_input_47eaf5(std::int32_t operation) noexcept {
   }
 }
 
-void set_renderer_input_state_47eaf5(std::uint32_t state) noexcept {
+void set_renderer_input_state(std::uint32_t state) noexcept {
   renderer_input_state = state;
 }
 
@@ -194,7 +194,7 @@ void set_differential_input_queue_value(std::uint32_t address,
   }
 }
 
-void clear_input_queue_47cf49() noexcept {
+void clear_input_queue() noexcept {
   queue_count = 0;
   queue_write_index = 0;
   queue_read_index = 0;

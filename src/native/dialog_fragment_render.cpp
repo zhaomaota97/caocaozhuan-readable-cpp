@@ -29,17 +29,17 @@ constexpr std::uint32_t kDialogBackgroundColor = 0x12;
 constexpr std::uint32_t kDialogTextColor = 0x1f;
 
 void __cdecl select_surface(std::int32_t surface) noexcept {
-  select_surface_draw_base_47cae3(surface);
+  select_surface_draw_base(surface);
 }
 
 void __cdecl retain_frame() noexcept {
-  retain_render_frame_41e5db();
+  retain_render_frame();
 }
 
 std::int32_t __cdecl window_width() noexcept {
   RECT rectangle{};
   if (!::GetClientRect(
-          reinterpret_cast<HWND>(game_window_handle_4b6a68()), &rectangle)) {
+          reinterpret_cast<HWND>(game_window_handle()), &rectangle)) {
     return 0;
   }
   return rectangle.right;
@@ -48,23 +48,23 @@ std::int32_t __cdecl window_width() noexcept {
 void __cdecl fill_dialog_background(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t mode, std::uint32_t color) noexcept {
-  fill_dialog_rectangle_41e6a3(x, y, width, height, mode, color);
+  fill_dialog_rectangle(x, y, width, height, mode, color);
 }
 
 void __cdecl set_dialog_text_color(std::uint32_t color) noexcept {
-  set_text_surface_color_40ec84(
-      fixed_text_layout_cursor_492f38().surface,
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface,
       static_cast<std::uint8_t>(color));
 }
 
 std::int32_t __cdecl render_fragment(
     std::uint32_t x, std::int32_t y, const std::uint8_t* text,
     std::int32_t interactive) noexcept {
-  return render_dialog_text_42c8b0(x, y, text, interactive);
+  return render_dialog_text(x, y, text, interactive);
 }
 
 void __cdecl release_frame() noexcept {
-  release_render_frame_41e5f6();
+  release_render_frame();
 }
 
 constexpr DialogFragmentRenderDependencies kDefaultDependencies = {
@@ -90,7 +90,7 @@ void reset_dialog_fragment_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_dialog_fragment_46d43a(
+void __fastcall render_dialog_fragment(
     void* unused_receiver, void* unused_edx,
     const std::uint8_t* text) noexcept {
   (void)unused_receiver;

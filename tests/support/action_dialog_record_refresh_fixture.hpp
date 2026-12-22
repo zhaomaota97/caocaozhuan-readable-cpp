@@ -119,7 +119,7 @@ inline Output run(const Vector& vector) {
   current.events.clear();
   using namespace caocao::native;
   action_dialog_record_refresh_dependencies() = dependencies();
-  refresh_action_dialog_records_46bb6f(object.data(), nullptr);
+  refresh_action_dialog_records(object.data(), nullptr);
   reset_action_dialog_record_refresh_dependencies();
   return {current.events, fnv1a(object.data() + 0x58U, 200U * 8U)};
 }

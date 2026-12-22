@@ -131,19 +131,19 @@ std::uint32_t __cdecl default_global_value(
 
 const std::uint8_t* __cdecl default_container_probe() noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(container_extent_pointer_47fa40(
+      static_cast<std::uintptr_t>(container_extent_pointer(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004A1110U)),
           0U, 0U, 4U)));
 }
 
 std::int32_t __fastcall default_dialog_width(
     const void* action_record, void*) noexcept {
-  return dialog_record_width_4075a7(action_record, nullptr);
+  return dialog_record_width(action_record, nullptr);
 }
 
 std::uint32_t __cdecl default_decode(
     std::int32_t width, const std::uint8_t* source) noexcept {
-  return decompress_lzss_resource_41fc89(
+  return decompress_lzss_resource(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AC538U)),
       width, const_cast<std::uint8_t*>(source));
 }
@@ -153,23 +153,23 @@ void __cdecl default_complete_layout() noexcept {
 }
 void __fastcall default_refresh_summary(
     void* action_record, void*, void* dialog) noexcept {
-  refresh_action_summary_panel_476987(action_record, nullptr, dialog);
+  refresh_action_summary_panel(action_record, nullptr, dialog);
 }
 void __fastcall default_refresh_detail(
     void* action_record, void*, void* dialog) noexcept {
-  refresh_action_detail_panel_476eab(action_record, nullptr, dialog);
+  refresh_action_detail_panel(action_record, nullptr, dialog);
 }
 void __fastcall default_refresh_equipment(
     void*, void*, void* dialog) noexcept {
-  refresh_action_equipment_panel_478615(dialog);
+  refresh_action_equipment_panel(dialog);
 }
 void __fastcall default_refresh_unit(
     void* action_record, void* unused_edx, void* dialog) noexcept {
-  refresh_action_unit_panel_4783c1(action_record, unused_edx, dialog);
+  refresh_action_unit_panel(action_record, unused_edx, dialog);
 }
 void __fastcall default_refresh_terrain(
     void* action_record, void* unused_edx, void* dialog) noexcept {
-  refresh_action_terrain_panel_477b62(action_record, unused_edx, dialog);
+  refresh_action_terrain_panel(action_record, unused_edx, dialog);
 }
 
 std::uint32_t __fastcall default_global_level(
@@ -195,14 +195,14 @@ constexpr ActionPanelRefreshDependencies kDefaultDependencies = {
     &default_class_name,
     &default_window_handle,
     &default_global_value,
-    &set_action_status_text_478a0f,
+    &set_action_status_text,
     &default_container_probe,
     &default_dialog_width,
     &default_decode,
-    &select_surface_draw_base_47cae3,
-    &set_selected_surface_mode_47d1ca,
-    &configure_selected_primary_surface_47d1f1,
-    &draw_surface_bitmap_47e09b,
+    &select_surface_draw_base,
+    &set_selected_surface_mode,
+    &configure_selected_primary_surface,
+    &draw_surface_bitmap,
     &default_complete_layout,
     &default_refresh_summary,
     &default_refresh_detail,
@@ -238,11 +238,11 @@ void reset_action_panel_refresh_dependencies() noexcept {
 void __fastcall refresh_action_panel_478688(
     void* action_record, void*, void* dialog) noexcept {
   auto& hooks = action_panel_refresh_dependencies();
-  const auto selected = selected_action_list_index_4b7504();
+  const auto selected = selected_action_list_index();
 
   (void)hooks.enable_window(control(hooks, dialog, 0x403),
                             selected == 0U ? 0 : 1);
-  const auto next_index = signed_saturating_sum_47fa89(selected, 1U, 0x200U);
+  const auto next_index = signed_saturating_sum(selected, 1U, 0x200U);
   (void)hooks.enable_window(
       control(hooks, dialog, 0x404),
       action_identity_table_word_at_index(next_index) < 0x200U ? 1 : 0);
@@ -259,8 +259,8 @@ void __fastcall refresh_action_panel_478688(
   if (unit_index == 0xFFU) {
     show_control(hooks, dialog, 0x3F7, 0);
   } else {
-    auto* const unit_record = differential_unit_record_4b2c50(unit_index);
-    const auto team = byte_if_at_most_three_43fc1a(unit_record);
+    auto* const unit_record = differential_unit_record(unit_index);
+    const auto team = byte_if_at_most_three(unit_record);
     const char* team_text = hooks.constant_text(kUnknownTeamAddress);
     if (team == 0U) team_text = kArmyText;
     if (team == 1U) team_text = kAllyText;

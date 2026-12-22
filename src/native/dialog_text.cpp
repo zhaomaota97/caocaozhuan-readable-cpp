@@ -28,13 +28,13 @@ DialogTextDependencies dependencies = {
 
 void wait_one_text_tick() noexcept {
   set_timing_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 1U);
+      timing_deadline_object(), nullptr, 1U);
   wait_for_timing_42c4e0();
 }
 
 void wait_six_text_ticks() noexcept {
   set_timing_deadline_403340(
-      timing_deadline_object_4b1b18(), nullptr, 6U);
+      timing_deadline_object(), nullptr, 6U);
   wait_for_timing_42c4e0();
 }
 
@@ -52,16 +52,16 @@ void reset_dialog_text_dependencies() noexcept {
   };
 }
 
-std::uint32_t __cdecl set_dialog_action_word_42c858(
+std::uint32_t __cdecl set_dialog_action_word(
     std::uint16_t action) noexcept {
-  write_global_word_4b0772(action);
+  write_global_word(action);
   if (read_global_byte_4ac63c() == 2U) {
     dialog_text_dependencies().mode_action();
   }
   return 0U;
 }
 
-std::int32_t __cdecl render_dialog_text_42c8b0(
+std::int32_t __cdecl render_dialog_text(
     std::uint32_t x, std::int32_t y, const std::uint8_t* text,
     std::int32_t interactive) noexcept {
   const auto& current = dialog_text_dependencies();
@@ -75,11 +75,11 @@ std::int32_t __cdecl render_dialog_text_42c8b0(
     }
     if (interactive != 0) wait_one_text_tick();
 
-    const bool double_byte = extended_ascii_range_47fc3c(*cursor) != 0U;
+    const bool double_byte = extended_ascii_range(*cursor) != 0U;
     std::array<std::uint8_t, 2> unit{*cursor, 0U};
     if (double_byte) unit[1] = cursor[1];
 
-    move_text_to(fixed_text_layout_cursor_492f38(), draw_x,
+    move_text_to(fixed_text_layout_cursor(), draw_x,
                  static_cast<std::uint32_t>(y));
     current.draw(draw_x, y,
                  static_cast<std::uint16_t>(unit[0] | (unit[1] << 8U)));

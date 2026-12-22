@@ -27,7 +27,7 @@ constexpr std::uintptr_t kItemFormat = 0x0048e784U;
 constexpr std::uintptr_t kItemLabels = 0x00486cc8U;
 
 void __cdecl center_window(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 void* __stdcall get_dlg_item(void* window, std::int32_t id) noexcept {
@@ -55,7 +55,7 @@ std::int32_t __stdcall send_message(
 
 void __fastcall switch_mode(void* receiver, void* unused_edx,
                             std::uint32_t mode) noexcept {
-  switch_rich_edit_mode_46edba(receiver, unused_edx, mode);
+  switch_rich_edit_mode(receiver, unused_edx, mode);
 }
 
 constexpr DualPanelDependencies kDefaultDependencies = {
@@ -97,7 +97,7 @@ void reset_dual_panel_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_dual_panel_dialog_46ec96(
+void __fastcall initialize_dual_panel_dialog(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;
@@ -107,7 +107,7 @@ void __fastcall initialize_dual_panel_dialog_46ec96(
       static_cast<std::uintptr_t>(window));
   hooks.center_window(
       native_window,
-      reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      reinterpret_cast<void*>(game_window_handle()));
 
   const auto first_control =
       pointer_value(hooks.get_dlg_item(native_window, 0x402));

@@ -188,9 +188,9 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.events.clear();
   current.query_index = 0;
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   for (const auto& configuration : vector.configurations) {
-    auto* const record = caocao::native::differential_unit_record_4b2c50(
+    auto* const record = caocao::native::differential_unit_record(
         configuration.index);
     if (record == nullptr) continue;
     std::memcpy(record, &configuration.identity, sizeof(configuration.identity));
@@ -200,9 +200,9 @@ inline std::string run(const Vector& vector) {
   receiver[1] = vector.receiver_state;
   install_dependencies();
   const auto result = vector.operation == 0x0044C658U
-                          ? caocao::native::evaluate_fixed_scene_unit_mode_44c658(
+                          ? caocao::native::evaluate_fixed_scene_unit_mode(
                                 receiver.data(), nullptr)
-                          : caocao::native::evaluate_fixed_scene_secondary_mode_44c74d(
+                          : caocao::native::evaluate_fixed_scene_secondary_mode(
                                 receiver.data(), nullptr);
   caocao::native::reset_fixed_scene_unit_mode_dependencies();
   return "name=" + vector.name + " return=" + hex32(result) +

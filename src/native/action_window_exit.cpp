@@ -11,21 +11,21 @@ namespace caocao::native {
 namespace {
 
 void __cdecl default_initialize_4785e5() noexcept {
-  initialize_layout_global_4785e5();
+  initialize_layout_global();
 }
 
 void __cdecl default_register_exit_4785f4() noexcept {
   (void)register_exit_callback_004785F4();
 }
 
-void __fastcall default_destroy_windows_475790(void* object) noexcept {
-  destroy_windows_object_475790(object);
+void __fastcall default_destroy_windows(void* object) noexcept {
+  destroy_windows_object(object);
 }
 
 constexpr ActionWindowLifecycleDependencies kDefaultDependencies = {
     &default_initialize_4785e5,
     &default_register_exit_4785f4,
-    &default_destroy_windows_475790,
+    &default_destroy_windows,
 };
 
 ActionWindowLifecycleDependencies dependencies = kDefaultDependencies;
@@ -46,14 +46,14 @@ void reset_action_window_lifecycle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl initialize_action_window_4785d6() noexcept {
+void __cdecl initialize_action_window() noexcept {
   auto& hooks = action_window_lifecycle_dependencies();
   hooks.initialize_4785e5();
   hooks.register_exit_4785f4();
 }
 
 void __cdecl destroy_action_window_478606() noexcept {
-  action_window_lifecycle_dependencies().destroy_windows_475790(
+  action_window_lifecycle_dependencies().destroy_windows(
       fixed_action_window_object());
 }
 

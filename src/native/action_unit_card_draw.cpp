@@ -48,7 +48,7 @@ const std::uint8_t* text_format(std::uintptr_t address) noexcept {
 std::uint32_t __fastcall default_zero(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return byte_is_zero_43ff54(record);
+  return byte_is_zero(record);
 }
 
 std::uint32_t __fastcall default_class(
@@ -66,7 +66,7 @@ std::uintptr_t __fastcall default_coordinates(
 std::uint8_t __fastcall default_state(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return byte_if_at_most_three_43fc1a(record);
+  return byte_if_at_most_three(record);
 }
 
 std::uint32_t __fastcall default_camera_x(
@@ -110,7 +110,7 @@ void __fastcall default_shadow(
 void __fastcall default_color(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  set_text_surface_color_40ec84(
+  set_text_surface_color(
       static_cast<TextLayoutCursor*>(object)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -118,7 +118,7 @@ void __fastcall default_color(
 void __fastcall default_tail(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  set_text_surface_tail_color_40ecbc(
+  set_text_surface_tail_color(
       static_cast<TextLayoutCursor*>(object)->surface,
       static_cast<std::uint8_t>(value));
 }
@@ -139,7 +139,7 @@ void __fastcall default_move(
 std::uint8_t* __fastcall default_name(
     const std::uint32_t* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return copy_selected_record_nondigits_4430e0(record);
+  return copy_selected_record_nondigits(record);
 }
 
 std::uint8_t __fastcall default_byte_2c(
@@ -189,14 +189,14 @@ std::uint32_t __fastcall default_lookup(
     void* container, void* unused_edx, std::uint32_t offset,
     std::uint32_t first_index, std::uint32_t count) noexcept {
   (void)unused_edx;
-  return container_extent_pointer_47fa40(
+  return container_extent_pointer(
       container, offset, first_index, count);
 }
 
 void __cdecl default_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap) noexcept {
-  draw_surface_bitmap_47e09b(x, y, width, height, bitmap);
+  draw_surface_bitmap(x, y, width, height, bitmap);
 }
 
 const ActionUnitCardDrawDependencies kDefaults = {
@@ -204,7 +204,7 @@ const ActionUnitCardDrawDependencies kDefaults = {
     &default_class,
     &default_coordinates,
     &default_state,
-    &clamp_map_selection_44fc4b,
+    &clamp_map_selection,
     &default_camera_x,
     &default_camera_y,
     &default_attack_value,
@@ -220,21 +220,21 @@ const ActionUnitCardDrawDependencies kDefaults = {
     &default_action_class,
     &default_class_text,
     &default_text,
-    &retain_render_frame_41e5db,
-    &release_render_frame_41e5f6,
+    &retain_render_frame,
+    &release_render_frame,
     &default_deadline,
     &wait_for_timing_42c4e0,
-    &configure_map_region_453c17,
+    &configure_map_region,
     &default_store,
-    &resolve_map_cursor_4544d3,
-    &prepare_map_origin_motion_45461c,
-    &refresh_map_state_453e32,
+    &resolve_map_cursor,
+    &prepare_map_origin_motion,
+    &refresh_map_state,
     &default_lookup,
-    &capture_surface_bitmap_47e251,
+    &capture_surface_bitmap,
     &default_bitmap,
-    &draw_map_offset_bitmap_451913,
-    &render_action_gauge_45119f,
-    &draw_action_value_record_450036,
+    &draw_map_offset_bitmap,
+    &render_action_gauge,
+    &draw_action_value_record,
 };
 
 ActionUnitCardDrawDependencies dependencies = kDefaults;
@@ -278,7 +278,7 @@ void reset_action_unit_card_draw_dependencies() noexcept {
   dependencies = kDefaults;
 }
 
-void __cdecl draw_action_unit_card_450984(
+void __cdecl draw_action_unit_card(
     std::uint32_t unit_index, std::uint32_t mode,
     std::int32_t attack_delta, std::int32_t movement_delta,
     std::uint32_t secondary_delta, std::uint32_t first_extra,
@@ -290,9 +290,9 @@ void __cdecl draw_action_unit_card_450984(
 
   auto& hooks = action_unit_card_draw_dependencies();
   auto* const unit = unit_record(unit_index);
-  const auto blank = hooks.record_byte_5_is_zero_43ff54(unit, nullptr);
+  const auto blank = hooks.record_byte_5_is_zero(unit, nullptr);
   if (blank != 0U) {
-    hooks.draw_special_450036(
+    hooks.draw_special(
         unit_index, static_cast<std::uint8_t>(mode), attack_delta,
         movement_delta, secondary_delta,
         first_extra, second_extra, delayed);
@@ -303,7 +303,7 @@ void __cdecl draw_action_unit_card_450984(
   const auto packed = *reinterpret_cast<const std::uint16_t*>(
       hooks.coordinates_403360(unit, nullptr));
   const auto second_blank =
-      hooks.record_byte_5_is_zero_43ff54(unit, nullptr);
+      hooks.record_byte_5_is_zero(unit, nullptr);
   std::uint16_t clamped = 0U;
   (void)hooks.clamp_coordinates_44fc4b(
       &clamped, packed, 4U,
@@ -322,10 +322,10 @@ void __cdecl draw_action_unit_card_450984(
       static_cast<std::uint32_t>(cells[1]) * 0x30U);
 
   hooks.retain_frame_41e5db();
-  hooks.configure_map_region_453c17(
+  hooks.configure_map_region(
       map, nullptr, cells[0], cells[1], 4U, 2U);
-  hooks.store_map_state_453e81(map, nullptr, 1U);
-  hooks.resolve_map_cursor_4544d3(
+  hooks.store_map_state(map, nullptr, 1U);
+  hooks.resolve_map_cursor(
       map, nullptr, reinterpret_cast<const std::uint8_t*>(&packed));
 
   const auto shadow_index = shadow_for_state(
@@ -380,10 +380,10 @@ void __cdecl draw_action_unit_card_450984(
       x * 8 + 0x28, y + 0x20, 0x98U, 0x30,
       reinterpret_cast<std::uint8_t*>(
           static_cast<std::uintptr_t>(base_bitmap)));
-  hooks.render_gauge_45119f(
+  hooks.render_gauge(
       0U, x * 8 + 0x28, y + 0x20, action,
       hooks.attack_value_472c90(unit, nullptr));
-  hooks.render_gauge_45119f(
+  hooks.render_gauge(
       1U, x * 8 + 0x28, y + 0x38, action,
       hooks.movement_value_472840(unit, nullptr));
   hooks.release_frame_41e5f6();
@@ -403,12 +403,12 @@ void __cdecl draw_action_unit_card_450984(
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(bitmap)));
       const auto tick = static_cast<std::uint32_t>(frame);
-      hooks.render_gauge_45119f(
+      hooks.render_gauge(
           0U, x * 8 + 0x28, y + 0x20, action,
           hooks.attack_value_472c90(unit, nullptr) -
               static_cast<std::uint32_t>(attack_delta) +
               attack_quarter * tick);
-      hooks.render_gauge_45119f(
+      hooks.render_gauge(
           1U, x * 8 + 0x28, y + 0x38, action,
           hooks.movement_value_472840(unit, nullptr) -
               static_cast<std::uint32_t>(movement_delta) +

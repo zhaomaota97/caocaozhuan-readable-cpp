@@ -67,7 +67,7 @@ void __cdecl store_pair(void* object, std::uint32_t first,
 
 std::uint32_t __cdecl nested_offset(const void* object) noexcept {
   const auto value = static_cast<std::uint32_t>(
-      caocao::native::nested_record_offset_42b010(object) - 0x00400000U);
+      caocao::native::nested_record_offset(object) - 0x00400000U);
   std::ostringstream stream;
   stream << std::hex << std::setfill('0') << std::setw(8) << value;
   trace += "bitmap=" + stream.str() + ';';
@@ -155,8 +155,8 @@ void install_map_dependencies() {
       &configure_clip_traced,
       &caocao::native::map_grid_flag_word,
       &map_grid_word_traced,
-      &caocao::native::map_tile_draw_origin_x_49cef0,
-      &caocao::native::map_grid_row_advance_49ceb0,
+      &caocao::native::map_tile_draw_origin_x,
+      &caocao::native::map_grid_row_advance,
       &tile_source_traced,
   };
 }
@@ -249,7 +249,7 @@ int main(int argc, char** argv) {
     if (vector.function == 0x0042a2c4U) {
       std::array<std::uint8_t, 0x40> object{};
       seed_object(object.data(), 0U);
-      draw_status_object_42a2c4(
+      draw_status_object(
           object.data(), static_cast<std::uint16_t>(vector.x),
           static_cast<std::uint16_t>(vector.y));
       append_object(object_output, object.data());
@@ -267,7 +267,7 @@ int main(int argc, char** argv) {
         auto* mutable_object = const_cast<std::uint8_t*>(object);
         seed_object(mutable_object, index);
       }
-      draw_status_objects_427a94();
+      draw_status_objects();
       for (std::size_t index = 0; index < vector.count; ++index) {
         append_object(object_output, static_cast<const std::uint8_t*>(
             selected_status_object(static_cast<std::uint16_t>(index))));
@@ -287,7 +287,7 @@ int main(int argc, char** argv) {
         if (object == nullptr) return 6;
         seed_object(object, index);
       }
-      draw_status_map_layer_427ff2();
+      draw_status_map_layer();
       for (std::size_t index = 0; index < vector.count; ++index) {
         append_object(object_output, static_cast<const std::uint8_t*>(
             selected_status_object(static_cast<std::uint16_t>(index))));

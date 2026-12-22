@@ -27,7 +27,7 @@ void reset_action_dialog_action_selection_dependencies() noexcept;
 // reject a controller lookup whose low byte is 0xFF, then read the controller's
 // 0x2F/0x30 triple-stride states, repeat the lookup and open the row dialog.
 // The lookup result is read again rather than reusing the first result.
-void __fastcall commit_action_dialog_action_selection_46a89e(
+void __fastcall commit_action_dialog_action_selection(
     void* receiver, void* unused_edx, std::uint32_t selection) noexcept;
 
 }  // namespace caocao::native

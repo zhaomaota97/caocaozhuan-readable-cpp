@@ -35,7 +35,7 @@ void reset_sequence_status_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl select_sequence_status_41581c(void* object) noexcept {
+std::uint32_t __cdecl select_sequence_status(void* object) noexcept {
   auto& hooks = sequence_status_dependencies();
   const auto value = hooks.select_value(object, nullptr, kPackedSelector);
   const auto low_word = value & 0xFFFFU;

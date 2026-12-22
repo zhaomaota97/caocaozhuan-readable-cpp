@@ -15,7 +15,7 @@ constexpr std::uint32_t kActionRecordCount = 0x1AU;
 constexpr std::size_t kMaximumAveragedRecords = 0x0FU;
 
 bool __cdecl default_configuration_clear(std::uint32_t index) noexcept {
-  return action_record_configuration_is_clear_41a190(index);
+  return action_record_configuration_is_clear(index);
 }
 
 std::uint8_t __fastcall default_record_level(
@@ -41,7 +41,7 @@ void reset_action_record_average_level_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t average_action_record_level_40c14f() noexcept {
+std::uint8_t average_action_record_level() noexcept {
   auto& hooks = dependencies;
   std::array<std::uint32_t, kActionRecordCount> levels{};
   std::uint32_t collected = 0;

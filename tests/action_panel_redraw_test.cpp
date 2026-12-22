@@ -43,7 +43,7 @@ int main() {
   auto& hooks = action_panel_redraw_dependencies();
   hooks.get_dlg_item = &get_item;
   hooks.redraw_window = &redraw;
-  redraw_action_panel_controls_47963c(
+  redraw_action_panel_controls(
       reinterpret_cast<void*>(0x600000U));
   check(events ==
         "g=6291456:1376/R=7341408:0:0:1/"

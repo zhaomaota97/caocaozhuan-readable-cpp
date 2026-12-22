@@ -164,10 +164,10 @@ void prepare_area_command(std::uint8_t* command, std::uint16_t selector,
 void clear_attribute_records() {
   for (std::uint32_t index = 0; index <= 0x202U; ++index) {
     auto* const action =
-        caocao::native::differential_action_record_4a1b68(index);
+        caocao::native::differential_action_record(index);
     if (action != nullptr) std::memset(action, 0, 0x48);
   }
-  caocao::native::seed_differential_unit_records_4b2c50(0);
+  caocao::native::seed_differential_unit_records(0);
   caocao::native::set_differential_global_value(0x004ac63cU, 3);
   std::size_t identity_size = 0;
   auto* const identity = caocao::native::differential_global_object_4b5df0(
@@ -176,16 +176,16 @@ void clear_attribute_records() {
 }
 
 void seed_select_units(std::uint32_t scenario) {
-  caocao::native::seed_differential_unit_records_4b2c50(0U);
+  caocao::native::seed_differential_unit_records(0U);
   for (std::uint32_t index = 0; index < 0x73U; ++index) {
     auto* const unit =
-        caocao::native::differential_unit_record_4b2c50(index);
+        caocao::native::differential_unit_record(index);
     unit[6] = static_cast<std::uint8_t>(0x80U + index);
     unit[7] = static_cast<std::uint8_t>(index * 3U);
   }
   const auto set_class = [](std::uint32_t index,
                             std::uint8_t value) {
-    caocao::native::differential_unit_record_4b2c50(index)[0x0c] = value;
+    caocao::native::differential_unit_record(index)[0x0c] = value;
   };
   switch (scenario) {
     case 0: break;
@@ -239,7 +239,7 @@ int main() {
     std::array<std::uint8_t, 0x40> record{};
     store_u32(object.data(), 0x20, address(record.data()));
     store_u32(object.data(), 0x34, 7);
-    check(caocao::native::load_sequence_record_410273(
+    check(caocao::native::load_sequence_record(
               object.data(), nullptr, record.data()) == 0U,
           1);
     check(fake.freed == std::vector<std::uint32_t>({address(record.data())}),
@@ -254,7 +254,7 @@ int main() {
     write_magic(record, 0, 0);
     store_u32(record.data(), 0x10, 17);
     store_u32(object.data(), 0x08, 3);
-    check(caocao::native::load_sequence_record_410273(
+    check(caocao::native::load_sequence_record(
               object.data(), nullptr, record.data()) == 1U,
           5);
     check(load_u32(object.data(), 0x20) == address(record.data()), 6);
@@ -275,7 +275,7 @@ int main() {
     store_u16(record.data(), 0x0e, 0);
     store_u16(record.data(), 0x10, 0);
     store_u32(record.data(), 0x12, 9);
-    check(caocao::native::load_sequence_record_410273(
+    check(caocao::native::load_sequence_record(
               object.data(), nullptr, record.data()) == 1U,
           11);
     check(load_u32(object.data(), 0x30) == 0x12U, 12);
@@ -293,7 +293,7 @@ int main() {
     std::memcpy(record.data() + 0x0a, "A", 2);
     store_u16(record.data(), 0x0c, 0);
     store_u16(record.data(), 0x0e, 0);
-    check(caocao::native::load_sequence_record_410273(
+    check(caocao::native::load_sequence_record(
               object.data(), nullptr, record.data()) == 1U,
           16);
     check(load_u32(object.data(), 0x34) == 1U, 17);
@@ -305,7 +305,7 @@ int main() {
     std::array<std::uint8_t, 0x100> record{};
     store_u32(object.data(), 0x20, 0x11223344U);
     write_magic(record, 1, 3);
-    check(caocao::native::load_sequence_record_410273(
+    check(caocao::native::load_sequence_record(
               object.data(), nullptr, record.data()) == 0U,
           19);
     check(fake.freed == std::vector<std::uint32_t>({0x11223344U}), 20);
@@ -315,7 +315,7 @@ int main() {
     fake.virtual_c_result = 0;
     std::array<std::uint8_t, 0x80> object{};
     store_u32(object.data(), 0x10, 0x12345678U);
-    check(caocao::native::reload_sequence_entries_4100a1(
+    check(caocao::native::reload_sequence_entries(
               object.data(), nullptr) == 1U,
           21);
     check(load_u16(object.data(), 0x10) == 0xffffU, 22);
@@ -325,7 +325,7 @@ int main() {
     fake.virtual_c_result = 1;
     std::array<std::uint8_t, 0x80> object{};
     store_u32(object.data(), 0x10, 0x12345678U);
-    check(caocao::native::reload_sequence_entries_4100a1(
+    check(caocao::native::reload_sequence_entries(
               object.data(), nullptr) == 0U,
           23);
     check(load_u32(object.data(), 0x10) == 0x12345678U, 24);
@@ -334,12 +334,12 @@ int main() {
     reset_fake();
     std::array<std::uint8_t, 0x80> object{};
     store_u32(object.data(), 0x10, 0xffffU);
-    check(caocao::native::reload_sequence_entries_4100a1(
+    check(caocao::native::reload_sequence_entries(
               object.data(), nullptr) == 0U,
           25);
     store_u32(object.data(), 0x28, 1);
     store_u32(object.data(), 0x2c, 1);
-    check(caocao::native::reload_sequence_entries_4100a1(
+    check(caocao::native::reload_sequence_entries(
               object.data(), nullptr) == 0U,
           26);
   }
@@ -355,7 +355,7 @@ int main() {
     store_u16(sequence.data(), 0x20, 1);
     store_u16(sequence.data(), 0x40, 0);
     store_u16(sequence.data(), 0x42, 7);
-    check(caocao::native::reload_sequence_entries_4100a1(
+    check(caocao::native::reload_sequence_entries(
               object.data(), nullptr) == 1U,
           27);
     check(load_u32(object.data(), 0x24) == 1U, 28);
@@ -374,13 +374,13 @@ int main() {
     store_u16(sequence.data(), 0x20, 1);
     store_u16(sequence.data(), 0x40, 0);
     store_u16(sequence.data(), 0x42, 7);
-    check(caocao::native::reload_sequence_entries_4100a1(
+    check(caocao::native::reload_sequence_entries(
               object.data(), nullptr) == 0U,
           31);
   }
   {
     reset_fake();
-    caocao::native::fixed_condition_state_4b3d08()[0x02] = 5U;
+    caocao::native::fixed_condition_state()[0x02] = 5U;
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x40> command{};
     store_u32(object.data(), 0x0c, address(command.data()));
@@ -388,14 +388,14 @@ int main() {
     store_u32(command.data(), 0x02, 6);
     store_u16(command.data(), 0x06, 0x24);
     store_u16(command.data(), 0x08, 2);
-    check(caocao::native::compare_sequence_dword_411652(
+    check(caocao::native::compare_sequence_dword(
               object.data()) == 1U,
           32);
     check(load_u32(object.data(), 0x0c) == address(command.data() + 0x0a), 33);
   }
   {
     reset_fake();
-    caocao::native::fixed_condition_state_4b3d08()[0x02] = 5U;
+    caocao::native::fixed_condition_state()[0x02] = 5U;
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x40> command{};
     store_u32(object.data(), 0x0c, address(command.data()));
@@ -403,13 +403,13 @@ int main() {
     store_u32(command.data(), 0x02, 7);
     store_u16(command.data(), 0x06, 0x24);
     store_u16(command.data(), 0x08, 1);
-    check(caocao::native::compare_sequence_dword_411652(
+    check(caocao::native::compare_sequence_dword(
               object.data()) == 1U,
           34);
   }
   {
     reset_fake();
-    caocao::native::fixed_condition_state_4b3d08()[0x02] = 0xffU;
+    caocao::native::fixed_condition_state()[0x02] = 0xffU;
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x40> command{};
     store_u32(object.data(), 0x0c, address(command.data()));
@@ -417,18 +417,18 @@ int main() {
     store_u32(command.data(), 0x02, 0xffffffffU);
     store_u16(command.data(), 0x06, 0x24);
     store_u16(command.data(), 0x08, 1);
-    check(caocao::native::compare_sequence_dword_411652(
+    check(caocao::native::compare_sequence_dword(
               object.data()) == 0U,
           35);
   }
   {
     reset_fake();
-    caocao::native::fixed_condition_state_4b3d08()[0x02] = 6U;
+    caocao::native::fixed_condition_state()[0x02] = 6U;
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x40> command{};
     store_u32(object.data(), 0x0c, address(command.data()));
     store_u16(command.data(), 0x00, 5);
-    check(caocao::native::compare_sequence_dword_411652(
+    check(caocao::native::compare_sequence_dword(
               object.data()) == 5U,
           36);
     check(load_u32(object.data(), 0x0c) == address(command.data() + 2), 37);
@@ -439,10 +439,10 @@ int main() {
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x20> command{};
     prepare_attribute_command(command.data(), 0, 5, 10, 0);
-    store_u32(caocao::native::differential_action_record_4a1b68(0U), 0x1c,
+    store_u32(caocao::native::differential_action_record(0U), 0x1c,
               10);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 1U,
           38);
     check(load_u32(object.data(), 0x0c) == address(command.data() + 0x12), 39);
@@ -453,10 +453,10 @@ int main() {
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x20> command{};
     prepare_attribute_command(command.data(), 0, 5, 11, 0);
-    store_u32(caocao::native::differential_action_record_4a1b68(0U), 0x1c,
+    store_u32(caocao::native::differential_action_record(0U), 0x1c,
               10);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 0U,
           40);
   }
@@ -466,9 +466,9 @@ int main() {
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x20> command{};
     prepare_attribute_command(command.data(), 0, 6, 8, 1);
-    caocao::native::differential_action_record_4a1b68(0U)[0x20] = 7;
+    caocao::native::differential_action_record(0U)[0x20] = 7;
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 1U,
           41);
   }
@@ -478,14 +478,14 @@ int main() {
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x20> command{};
     prepare_attribute_command(command.data(), 4, 7, 20, 0);
-    auto* const action = caocao::native::differential_action_record_4a1b68(4U);
+    auto* const action = caocao::native::differential_action_record(4U);
     store_u32(action, 0x00, 0x735);
-    auto* const unit = caocao::native::differential_unit_record_4b2c50(0U);
+    auto* const unit = caocao::native::differential_unit_record(0U);
     unit[0x0c] = 2;
     store_u32(unit, 0x00, 0x735);
     store_u32(unit, 0x10, 20);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 1U,
           42);
   }
@@ -495,9 +495,9 @@ int main() {
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x20> command{};
     prepare_attribute_command(command.data(), 4, 7, 20, 1);
-    caocao::native::differential_action_record_4a1b68(4U)[0] = 0x35;
+    caocao::native::differential_action_record(4U)[0] = 0x35;
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 0U,
           43);
   }
@@ -508,13 +508,13 @@ int main() {
     std::array<std::uint8_t, 0x20> command{};
     prepare_attribute_command(command.data(), 0xffff, 0, 0, 0);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 0U,
           44);
     prepare_attribute_command(command.data(), 0, 5, 0, 0);
     command.at(0x00) = 3;
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_unit_attribute_4112e9(
+    check(caocao::native::compare_sequence_unit_attribute(
               object.data()) == 5U,
           45);
   }
@@ -525,7 +525,7 @@ int main() {
     std::array<std::uint8_t, 0x40> command{};
     prepare_area_command(command.data(), 2, 10, 2, 1, 1, 2, 3, 4);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_area_count_41149d(
+    check(caocao::native::compare_sequence_area_count(
               object.data()) == 1U,
           46);
     check(fake.area_calls.size() == 1U, 47);
@@ -541,7 +541,7 @@ int main() {
     std::array<std::uint8_t, 0x40> command{};
     prepare_area_command(command.data(), 0xffff, 11, 1, 0xffff, 1, 2, 3, 4);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_area_count_41149d(
+    check(caocao::native::compare_sequence_area_count(
               object.data()) == 1U,
           50);
     check(fake.area_calls[0] ==
@@ -555,17 +555,17 @@ int main() {
     std::array<std::uint8_t, 0x40> command{};
     prepare_area_command(command.data(), 2, 9, 0, 1, 1, 2, 3, 4);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_area_count_41149d(
+    check(caocao::native::compare_sequence_area_count(
               object.data()) == 1U,
           52);
     prepare_area_command(command.data(), 2, 10, 1, 1, 1, 2, 3, 4);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_area_count_41149d(
+    check(caocao::native::compare_sequence_area_count(
               object.data()) == 0U,
           53);
     store_u16(command.data(), 0x00, 5);
     store_u32(object.data(), 0x0c, address(command.data()));
-    check(caocao::native::compare_sequence_area_count_41149d(
+    check(caocao::native::compare_sequence_area_count(
               object.data()) == 5U,
           54);
   }
@@ -589,7 +589,7 @@ int main() {
       store_u16(object.data(), 0x38, 0xa5a5);
       seed_select_units(item.scenario);
       auto* const result =
-          caocao::native::select_configured_unit_name_44c38b(
+          caocao::native::select_configured_unit_name(
               nullptr, nullptr,
               reinterpret_cast<std::uint16_t*>(object.data() + 0x38),
               item.fallback_order);
@@ -609,7 +609,7 @@ int main() {
     auto dispatch = [&object, &command](std::uint16_t value) {
       store_u16(command.data(), 0, value);
       store_u32(object.data(), 0x0c, address(command.data()));
-      return caocao::native::dispatch_sequence_command_4109ef(
+      return caocao::native::dispatch_sequence_command(
           object.data());
     };
     check(dispatch(0) == 3U, 55);

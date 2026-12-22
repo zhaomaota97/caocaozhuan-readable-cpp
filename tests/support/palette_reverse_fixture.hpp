@@ -113,14 +113,14 @@ inline std::string run(const Vector& vector) {
 
   std::uint8_t result = 0;
   if (vector.function == 0x47fad0U) {
-    result = byte_saturating_subtract_47fad0(vector.first, vector.second);
+    result = byte_saturating_subtract(vector.first, vector.second);
   } else if (vector.function == 0x42fb10U) {
     const std::uint8_t rgb[3] = {
         vector.first, vector.second, vector.third};
-    result = nearest_palette_index_42fb10(
+    result = nearest_palette_index(
         rgb, state.palette_497770.data());
   } else if (vector.function == 0x42fcc6U) {
-    rebuild_reverse_palette_42fcc6(state.palette_497770.data());
+    rebuild_reverse_palette(state.palette_497770.data());
   } else {
     throw std::runtime_error("unknown palette reverse function");
   }

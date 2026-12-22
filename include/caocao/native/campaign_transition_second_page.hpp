@@ -80,6 +80,6 @@ void reset_campaign_transition_second_page_dependencies() noexcept;
 // Native function 0x004337F4. Show the second interface explanation, move the
 // marked row, restore the fixed action record, render its object and both map
 // selections, and then run the remaining text and event sequence.
-void __cdecl render_campaign_transition_second_page_4337f4() noexcept;
+void __cdecl render_campaign_transition_second_page() noexcept;
 
 }  // namespace caocao::native

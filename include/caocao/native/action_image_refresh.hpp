@@ -59,7 +59,7 @@ void __fastcall refresh_action_image_43fd34(
 // Native function 0x0043FE2C. Resolve the selected UNIT_MOV.E5 icon, decode it
 // into the fixed movement container, copy the unit-class image, preserve and
 // clear flag bit eight, delegate to the image refresh, then destroy the resource.
-void __fastcall prepare_action_movement_image_43fe2c(
+void __fastcall prepare_action_movement_image(
     void* object, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

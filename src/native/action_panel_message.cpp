@@ -115,7 +115,7 @@ void default_virtual_28(void* object) noexcept {
 }
 
 void default_virtual_2c(void* object, void* argument) noexcept {
-  draw_action_panel_item_464599(object, nullptr, argument);
+  draw_action_panel_item(object, nullptr, argument);
 }
 
 void default_virtual_30(void* object, std::uint32_t argument) noexcept {
@@ -177,7 +177,7 @@ void reset_action_panel_message_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall dispatch_action_panel_message_464a97(
+std::uint32_t __fastcall dispatch_action_panel_message(
     void* object, void*, void* window, std::uint32_t message,
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
   auto& hooks = dependencies;

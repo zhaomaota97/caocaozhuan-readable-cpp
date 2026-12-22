@@ -35,11 +35,11 @@ struct StateStreamPersistenceDependencies {
   StateStreamRecordByteEntry record_byte_4065d0;
   StateStreamTitleEntry title_text_41c370;
   StateStreamCopyEntry copy_47fcfd;
-  StateStreamStringCopyEntry string_copy_47fc7d;
-  StateStreamUnitWriteEntry write_unit_44f153;
-  StateStreamUnitReadEntry read_unit_44f384;
-  StateStreamClassWriteEntry write_class_442bf6;
-  StateStreamClassReadEntry read_class_442e26;
+  StateStreamStringCopyEntry string_copy;
+  StateStreamUnitWriteEntry write_unit;
+  StateStreamUnitReadEntry read_unit;
+  StateStreamClassWriteEntry write_class;
+  StateStreamClassReadEntry read_class;
 };
 
 StateStreamPersistenceDependencies&

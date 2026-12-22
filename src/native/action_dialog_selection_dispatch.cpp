@@ -24,23 +24,23 @@ std::uint32_t __fastcall gate_vtable_20(
       receiver, nullptr, index);
 }
 
-void __fastcall apply_affordability_46b043(
+void __fastcall apply_affordability(
     void* receiver, void*, const std::uint8_t* selected) noexcept {
-  apply_action_dialog_affordability_46b043(
+  apply_action_dialog_affordability(
       receiver, nullptr, selected);
 }
 
-void __fastcall apply_quantity_46b479(
+void __fastcall apply_quantity(
     void* receiver, void*, const std::uint8_t* selected) noexcept {
-  apply_action_dialog_quantity_46b479(receiver, nullptr, selected);
+  apply_action_dialog_quantity(receiver, nullptr, selected);
 }
 
 constexpr ActionDialogSelectionDependencies kDefaultDependencies = {
     &select_463f9c,
     &gate_vtable_20,
-    &update_fixed_rich_edit_bold_465392,
-    &apply_affordability_46b043,
-    &apply_quantity_46b479,
+    &update_fixed_rich_edit_bold,
+    &apply_affordability,
+    &apply_quantity,
 };
 
 ActionDialogSelectionDependencies dependencies = kDefaultDependencies;
@@ -56,7 +56,7 @@ void reset_action_dialog_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall dispatch_action_dialog_selection_46b3da(
+void __fastcall dispatch_action_dialog_selection(
     void* receiver, void* unused_edx,
     std::int32_t index) noexcept {
   auto& hooks = dependencies;
@@ -64,10 +64,10 @@ void __fastcall dispatch_action_dialog_selection_46b3da(
       hooks.select_463f9c(receiver, unused_edx, index));
   if (hooks.gate_vtable_20(receiver, unused_edx, index) == 0U) return;
   hooks.sound_465392();
-  hooks.apply_affordability_46b043(receiver, unused_edx, selected);
+  hooks.apply_affordability(receiver, unused_edx, selected);
 }
 
-void __fastcall dispatch_action_dialog_quantity_46b671(
+void __fastcall dispatch_action_dialog_quantity(
     void* receiver, void* unused_edx,
     std::int32_t index) noexcept {
   auto& hooks = dependencies;
@@ -75,7 +75,7 @@ void __fastcall dispatch_action_dialog_quantity_46b671(
       hooks.select_463f9c(receiver, unused_edx, index));
   if (hooks.gate_vtable_20(receiver, unused_edx, index) == 0U) return;
   hooks.sound_465392();
-  hooks.apply_quantity_46b479(receiver, unused_edx, selected);
+  hooks.apply_quantity(receiver, unused_edx, selected);
 }
 
 }  // namespace caocao::native

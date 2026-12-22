@@ -21,13 +21,13 @@ std::uint32_t __fastcall default_select_value(
 void __fastcall default_show_frame(
     void* object, void* unused_edx, std::uint32_t identity,
     std::uint32_t x, std::int32_t y) noexcept {
-  show_unit_frame_4331be(object, unused_edx, identity, x, y);
+  show_unit_frame(object, unused_edx, identity, x, y);
 }
 
 void __fastcall default_move_frame(
     void* object, void* unused_edx, std::uint32_t identity,
     std::int32_t target_x, std::int32_t target_y) noexcept {
-  move_unit_frame_432af4(
+  move_unit_frame(
       object, unused_edx, identity, target_x, target_y);
 }
 

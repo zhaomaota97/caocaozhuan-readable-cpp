@@ -86,7 +86,7 @@ inline void __cdecl render(std::uint8_t value) noexcept {
 inline void __fastcall wait(
     void* timing, void*, std::uint32_t amount) noexcept {
   const auto matches =
-      timing == caocao::native::timing_deadline_object_4b1b18();
+      timing == caocao::native::timing_deadline_object();
   event("wait:" + std::string(matches ? "timing" : "other") + ":" +
         hex32(amount));
 }
@@ -113,16 +113,16 @@ inline std::string run(const Vector& vector) {
 
   auto& hooks = caocao::native::loyalty_gauge_animation_dependencies();
   hooks.saturating_subtract_47fad0 = &subtract;
-  hooks.render_bar_476715 = &render;
+  hooks.render_bar = &render;
   hooks.wait_403340 = &wait;
-  hooks.render_window_476029 = &window;
+  hooks.render_window = &window;
   hooks.pump_messages_42c4e0 = &pump;
 
   if (vector.operation == "increase") {
-    caocao::native::animate_loyalty_gauge_40d2a9(
+    caocao::native::animate_loyalty_gauge(
         current.object.data(), nullptr, vector.delta);
   } else if (vector.operation == "decrease") {
-    caocao::native::animate_loyalty_gauge_decrease_40d3ae(
+    caocao::native::animate_loyalty_gauge_decrease(
         current.object.data(), nullptr, vector.delta);
   } else {
     current.events = "unknown-operation;";

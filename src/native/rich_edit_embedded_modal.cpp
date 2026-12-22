@@ -32,7 +32,7 @@ void* __stdcall get_dlg_item(void* window, std::int32_t identifier) noexcept {
 
 std::int32_t __fastcall resize_panel(
     void* object, void* unused_edx, std::int32_t rows) noexcept {
-  return resize_action_panel_4643df(object, unused_edx, rows);
+  return resize_action_panel(object, unused_edx, rows);
 }
 
 std::int32_t __stdcall get_window_rect(
@@ -57,7 +57,7 @@ std::int32_t __stdcall set_window_pos(
 }
 
 void __cdecl center_window(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 constexpr EmbeddedModalDependencies kDefaultDependencies = {
@@ -107,7 +107,7 @@ void reset_embedded_modal_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_embedded_rich_edit_modal_46eee5(
+void __fastcall initialize_embedded_rich_edit_modal(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = dependencies;
@@ -141,7 +141,7 @@ void __fastcall initialize_embedded_rich_edit_modal_46eee5(
   (void)hooks.set_window_pos(
       window, nullptr, 0, 0, width, height, kWindowPositionFlags);
   hooks.center_window(
-      window, reinterpret_cast<void*>(game_window_handle_4b6a68()));
+      window, reinterpret_cast<void*>(game_window_handle()));
 }
 
 }  // namespace caocao::native

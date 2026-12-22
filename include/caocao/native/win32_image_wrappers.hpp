@@ -203,9 +203,9 @@ std::uint32_t __stdcall set_dib_color_table_47f402(
     void* colors) noexcept;
 void* __stdcall create_dib_section_47f3cc(
     void* device_context, const void* bitmap_info, void** bits) noexcept;
-void* __stdcall get_object_bits_47f3e6(
+void* __stdcall get_object_bits(
     void* object, void* bitmap_output) noexcept;
-std::int32_t __stdcall bitblt_copy_47f41b(
+std::int32_t __stdcall bitblt_copy(
     void* destination, std::int32_t destination_x, std::int32_t destination_y,
     std::int32_t width, std::int32_t height, void* source,
     std::int32_t source_x, std::int32_t source_y) noexcept;
@@ -245,10 +245,10 @@ std::int32_t set_map_mode(void* device_context, std::int32_t mode) noexcept;
 void* select_object(void* device_context, void* object) noexcept;
 std::int32_t delete_object(void* object) noexcept;
 std::int32_t delete_device_context(void* device_context) noexcept;
-void* create_compatible_device_context_47f33e() noexcept;
-std::uint32_t __stdcall initialize_bitmap_info_47f36e(
+void* create_compatible_device_context() noexcept;
+std::uint32_t __stdcall initialize_bitmap_info(
     void* bitmap_info) noexcept;
-std::uint32_t __fastcall allocate_memory_holder_47f975(
+std::uint32_t __fastcall allocate_memory_holder(
     void* holder, void* unused_edx, std::uintptr_t size,
     std::uint8_t flags) noexcept;
 void __fastcall release_memory_holder_47f9b6(void* holder) noexcept;
@@ -256,28 +256,28 @@ std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is
 // deliberately accepted as an unused parameter for ABI fidelity.
-void __fastcall image_list_get_icon_40b38b(
+void __fastcall image_list_get_icon(
     void* holder, void* unused_edx, std::int32_t index,
     std::uint32_t flags) noexcept;
 void __fastcall delete_palette_object_40b518(void* holder) noexcept;
-void __fastcall image_list_draw_40b75f(
+void __fastcall image_list_draw(
     void* holder, void* unused_edx, void* device_context,
     std::int32_t x, std::int32_t y) noexcept;
 std::int32_t __fastcall image_list_width_40b78d(void* holder) noexcept;
 std::int32_t __fastcall image_list_height_40b7bc(void* holder) noexcept;
-void __fastcall image_list_size_40b7eb(
+void __fastcall image_list_size(
     void* holder, void* unused_edx, std::int32_t* width,
     std::int32_t* height) noexcept;
-void* __fastcall image_list_icon_40b80c(void* holder) noexcept;
+void* __fastcall image_list_icon(void* holder) noexcept;
 void __fastcall delete_palette_object_40b8e0(void* holder) noexcept;
-std::int32_t __cdecl is_readable_483e20(
+std::int32_t __cdecl is_readable(
     const void* pointer, std::uintptr_t size) noexcept;
-std::int32_t __cdecl is_writable_483e40(
+std::int32_t __cdecl is_writable(
     const void* pointer, std::uintptr_t size) noexcept;
-std::int32_t __cdecl is_executable_483e60(const void* pointer) noexcept;
-std::uint32_t __fastcall cd_audio_pause_4744fb(void* holder) noexcept;
-std::uint32_t __fastcall cd_audio_resume_474516(void* holder) noexcept;
-std::uint32_t __fastcall cd_audio_is_playing_474531(void* holder) noexcept;
-std::uint32_t __fastcall cd_audio_get_num_tracks_474596(void* holder) noexcept;
+std::int32_t __cdecl is_executable(const void* pointer) noexcept;
+std::uint32_t __fastcall cd_audio_pause(void* holder) noexcept;
+std::uint32_t __fastcall cd_audio_resume(void* holder) noexcept;
+std::uint32_t __fastcall cd_audio_is_playing(void* holder) noexcept;
+std::uint32_t __fastcall cd_audio_get_num_tracks(void* holder) noexcept;
 
 }  // namespace caocao::native

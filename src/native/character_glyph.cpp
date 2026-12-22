@@ -74,7 +74,7 @@ DrawTextExEntry draw_text_ex_entry = &system_draw_text_ex;
 }  // namespace
 
 BuildGlyphBitmapEntry build_glyph_bitmap_entry =
-    &build_double_byte_glyph_47e6b9;
+    &build_double_byte_glyph;
 
 void set_build_glyph_bitmap_entry(BuildGlyphBitmapEntry entry) noexcept {
   build_glyph_bitmap_entry = entry;
@@ -174,14 +174,14 @@ void draw_native_text_47130c(
   (void)set_text_color_entry(device_context, original_color);
 }
 
-void dispatch_double_byte_glyph_47e698(
+void dispatch_double_byte_glyph(
     std::uint32_t character, void* output) noexcept {
   const auto reordered = ((character >> 8U) & 0xffU) * 0x100U +
                          (character & 0xffU);
   build_glyph_bitmap_entry(reordered, output);
 }
 
-void build_double_byte_glyph_47e6b9(
+void build_double_byte_glyph(
     std::uint32_t character, void* output) noexcept {
   std::memset(output, 0, 0x20);
   if (character == 0xa1a1U) return;
@@ -229,7 +229,7 @@ void build_double_byte_glyph_47e6b9(
   }
 }
 
-void build_single_byte_glyph_47e79b(
+void build_single_byte_glyph(
     std::uint32_t character, void* output) noexcept {
   std::memset(output, 0, 0x10);
   if (character == 0x20U) return;

@@ -64,7 +64,7 @@ inline void trace(const std::string& value) {
 
 inline std::uint32_t __cdecl record_subtract(std::uint32_t first,
                                              std::uint32_t second) noexcept {
-  const auto result = caocao::native::unsigned_saturating_subtract_47fa9e(
+  const auto result = caocao::native::unsigned_saturating_subtract(
       first, second);
   trace("subtract=" + hex32(first) + ":" + hex32(second) + ":" +
         hex32(result));
@@ -220,20 +220,20 @@ inline std::string run(const Vector& vector) {
   dependencies.draw_line = &record_line;
 
   if (vector.operation == 0x47349CU) {
-    prepare_dialog_window_47349c(
+    prepare_dialog_window(
         current.object.data(), nullptr, vector.x, vector.y,
         vector.width, vector.height);
   } else if (vector.operation == 0x473202U) {
-    draw_dialog_window_background_473202(
+    draw_dialog_window_background(
         nullptr, nullptr, vector.x, vector.y, vector.width, vector.height,
         vector.style, vector.action06);
   } else if (vector.operation == 0x4735BBU) {
     reset_dialog_support_dependencies();
-    draw_dialog_window_4735bb(
+    draw_dialog_window(
         current.object.data(), nullptr, vector.x, vector.y, vector.width,
         vector.height, vector.style);
   } else if (vector.operation == 0x473623U) {
-    draw_dialog_window_top_layer_473623(current.object.data(), nullptr);
+    draw_dialog_window_top_layer(current.object.data(), nullptr);
   } else {
     throw std::runtime_error("unknown dialog window operation");
   }

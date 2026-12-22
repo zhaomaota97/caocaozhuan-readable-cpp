@@ -18,7 +18,7 @@ void reset_image_context_wrapper_dependencies() noexcept;
 
 // Native function 0x0040B5B3. Invoke the palette-object cleanup function with
 // the game-owned holder at 0x00492E08 and preserve its return value.
-std::uintptr_t __cdecl cleanup_palette_context_40b5b3() noexcept;
+std::uintptr_t __cdecl cleanup_palette_context() noexcept;
 
 // Native functions 0x0040B5FF, 0x0040B64B, 0x0040B697, 0x0040B6E3 and
 // 0x0040B72F. Destroy the game-owned image-list holders at the fixed native

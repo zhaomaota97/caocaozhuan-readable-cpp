@@ -41,7 +41,7 @@ constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 void __cdecl default_draw_list_item(
     void* item, std::int32_t mode, std::int32_t* point) noexcept {
-  draw_window_list_item_default_471fde(item, mode, point);
+  draw_window_list_item_default(item, mode, point);
 }
 
 std::int32_t __stdcall system_show_window(
@@ -55,7 +55,7 @@ void* __stdcall system_set_parent(void* child, void* parent) noexcept {
 
 void __fastcall default_initialize_settings(
     void* action_record, void* unused_edx, void* window) noexcept {
-  initialize_settings_window_478f7b(action_record, unused_edx, window);
+  initialize_settings_window(action_record, unused_edx, window);
 }
 
 std::intptr_t __stdcall system_send_message(
@@ -67,27 +67,27 @@ std::intptr_t __stdcall system_send_message(
 }
 
 void __cdecl default_select_tab(std::int32_t tab) noexcept {
-  select_settings_tab_4790da(tab);
+  select_settings_tab(tab);
 }
 
 void __cdecl default_draw_owner_draw(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_owner_draw_default_471981(
+  draw_window_owner_draw_default(
       device_context, window, mode, nullptr, rectangle);
 }
 
 void __cdecl default_draw_default_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_border_default_47128b(
+  draw_window_border_default(
       device_context, window, mode, rectangle);
 }
 
 void __cdecl default_draw_styled_border(
     void* device_context, void* window, std::int32_t mode,
     std::int32_t* rectangle) noexcept {
-  draw_window_styled_border_default_47158b(
+  draw_window_styled_border_default(
       device_context, window, mode, rectangle);
 }
 
@@ -97,11 +97,11 @@ void __fastcall default_refresh_panel(
 }
 
 void __cdecl default_redraw_controls(void* window) noexcept {
-  redraw_action_panel_controls_47963c(window);
+  redraw_action_panel_controls(window);
 }
 
 void __cdecl default_reparent_child(void* window) noexcept {
-  reparent_child_window_47252b(window);
+  reparent_child_window(window);
 }
 
 void __cdecl default_repaint_window(void* window) noexcept {
@@ -110,25 +110,25 @@ void __cdecl default_repaint_window(void* window) noexcept {
 
 std::uint32_t __cdecl default_unsigned_subtract(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return unsigned_saturating_subtract_47fa9e(first, second);
+  return unsigned_saturating_subtract(first, second);
 }
 
 std::uint32_t __cdecl default_signed_sum(
     std::uint32_t first, std::uint32_t second,
     std::uint32_t limit) noexcept {
-  return signed_saturating_sum_47fa89(first, second, limit);
+  return signed_saturating_sum(first, second, limit);
 }
 
 void __cdecl default_render_stats(
     void* device_context, void* control,
     const void* action_record) noexcept {
-  render_settings_stat_button_4794a2(
+  render_settings_stat_button(
       device_context, control, action_record);
 }
 
 void __fastcall default_set_settings_mode(
     void* receiver, void* unused_edx, std::uint32_t mode) noexcept {
-  close_forwarded_dialog_45bab4(receiver, unused_edx, mode);
+  close_forwarded_dialog(receiver, unused_edx, mode);
 }
 
 std::uint8_t __fastcall default_find_unit(
@@ -138,12 +138,12 @@ std::uint8_t __fastcall default_find_unit(
 
 std::uint32_t __fastcall default_score_limit_500(
     const void* action_record, void* unused_edx) noexcept {
-  return action_score_limit_500_40721b(action_record, unused_edx);
+  return action_score_limit_500(action_record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_limit_250(
     const void* action_record, void* unused_edx) noexcept {
-  return action_score_limit_250_40724a(action_record, unused_edx);
+  return action_score_limit_250(action_record, unused_edx);
 }
 
 std::uint8_t __cdecl default_action_byte_2d(
@@ -339,7 +339,7 @@ std::uint32_t __fastcall dispatch_settings_mode_command(
   return dispatch(receiver, nullptr, message, wparam, lparam);
 }
 
-std::uint32_t __stdcall dispatch_settings_dialog_479164(
+std::uint32_t __stdcall dispatch_settings_dialog(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = current_dependencies;
@@ -400,7 +400,7 @@ std::uint32_t __stdcall dispatch_settings_dialog_479164(
     case 0x0112U:
       if (wparam == 0xF120U) {
         (void)hooks.send_message(
-            state.popup_message_window_4b5fd8, 6U, 1U, 0);
+            state.popup_message_window, 6U, 1U, 0);
         (void)hooks.send_message(state.main_window_4b6a68, 6U, 1U, 0);
       }
       break;
@@ -429,7 +429,7 @@ std::uint32_t __stdcall dispatch_settings_dialog_479164(
   return 0;
 }
 
-void __cdecl render_settings_stat_button_4794a2(
+void __cdecl render_settings_stat_button(
     void* device_context, void* control,
     const void* action_record) noexcept {
   auto& hooks = current_stat_dependencies;
@@ -453,7 +453,7 @@ void __cdecl render_settings_stat_button_4794a2(
 
   if (unit_index != 0xFFU) {
     const auto* const unit_record =
-        differential_unit_record_4b2c50(unit_index);
+        differential_unit_record(unit_index);
     if (hooks.test_unit_bits(unit_record, 0x10U) != 0U) {
       modes[0] = 2U;
     }

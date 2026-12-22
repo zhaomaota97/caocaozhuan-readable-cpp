@@ -20,7 +20,7 @@ std::uint32_t __fastcall default_read_selector(
 
 std::uint8_t* default_copy_text(
     std::uint8_t* output, const std::uint8_t* source) noexcept {
-  return copy_text_until_line_marker_4179a5(nullptr, output, source);
+  return copy_text_until_line_marker(nullptr, output, source);
 }
 
 void __fastcall default_draw_text(

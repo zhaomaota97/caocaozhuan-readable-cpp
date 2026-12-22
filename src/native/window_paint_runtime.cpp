@@ -68,14 +68,14 @@ std::int32_t __stdcall default_get_client_rect(
 
 void __cdecl default_initialize_resource(
     void* resource, std::int32_t width, std::int32_t height) noexcept {
-  (void)initialize_stride_blocks_40ac82(
+  (void)initialize_stride_blocks(
       resource, nullptr, static_cast<std::uint32_t>(width),
       static_cast<std::uint32_t>(height));
 }
 
 std::int32_t __cdecl default_register_exit(
     std::uint32_t callback) noexcept {
-  return append_heap_vector_boolean_481100(callback);
+  return append_heap_vector_boolean(callback);
 }
 
 std::uint32_t __cdecl default_draw_tiled_background(
@@ -179,7 +179,7 @@ void* window_paint_border_resource() noexcept {
   return &border_storage;
 }
 
-std::uint32_t __cdecl draw_window_background_4710c8(
+std::uint32_t __cdecl draw_window_background(
     void* device_context, void* window, std::uint32_t color,
     const std::int32_t* rectangle, std::int32_t mode,
     std::int32_t* point) noexcept {
@@ -241,10 +241,10 @@ std::uint32_t __cdecl draw_window_background_4710c8(
   return 1;
 }
 
-void __cdecl draw_window_border_4712b1(
+void __cdecl draw_window_border(
     void* device_context, void* window, std::uint32_t color,
     std::int32_t mode, std::int32_t* point) noexcept {
-  if (draw_window_background_4710c8(
+  if (draw_window_background(
           device_context, window, color, nullptr, mode, point) != 0U) {
     void* const region =
         dependencies.create_rectangle_region(0, 0, 0, 0);

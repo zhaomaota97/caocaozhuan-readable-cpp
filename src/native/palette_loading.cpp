@@ -17,37 +17,37 @@ constexpr char kLogoPalettePath[] = "LOGO_P.E5";
 constexpr std::size_t kResourceExtent = 0x104U;
 
 void* __fastcall default_reset_resource(void* resource) noexcept {
-  return clear_first_u32_and_return_4032b0(resource);
+  return clear_first_u32_and_return(resource);
 }
 
 void __cdecl default_set_surface_mode(std::uint32_t mode) noexcept {
-  set_selected_surface_mode_47d1ca(mode);
+  set_selected_surface_mode(mode);
 }
 
 bool __fastcall default_open_resource(
     void* resource, void*, const char* path) noexcept {
-  return read_lzss_resource_41fb35(resource, path);
+  return read_lzss_resource(resource, path);
 }
 
 std::uint32_t __fastcall default_decode_resource(
     void* resource, void*, std::int32_t index, std::uint8_t* output) noexcept {
-  return decompress_lzss_resource_41fc89(resource, index, output);
+  return decompress_lzss_resource(resource, index, output);
 }
 
 std::uint32_t __fastcall default_close_resource(
     std::uint32_t* handle) noexcept {
-  return close_owned_handle_4192c5(handle);
+  return close_owned_handle(handle);
 }
 
 void __cdecl default_rebuild_reverse(
     const std::uint8_t* palette) noexcept {
-  rebuild_reverse_palette_42fcc6(palette);
+  rebuild_reverse_palette(palette);
 }
 
 void __cdecl default_animate_palette(
     std::int32_t first, std::uint32_t count,
     const std::uint8_t* source) noexcept {
-  update_animated_palette_47e867(first, count, source);
+  update_animated_palette(first, count, source);
 }
 
 PaletteLoadDependencies dependencies{
@@ -78,7 +78,7 @@ void reset_palette_load_dependencies() noexcept {
   };
 }
 
-void load_palette_resource_41e050(
+void load_palette_resource(
     std::uint32_t index, std::uint8_t resource_mode) noexcept {
   std::array<std::uint8_t, kResourceExtent> resource{};
   (void)dependencies.reset_resource(resource.data());
@@ -111,14 +111,14 @@ void load_palette_resource_41e050(
   (void)dependencies.close_resource(handle);
 }
 
-void animate_loaded_palette_41e1f3() noexcept {
+void animate_loaded_palette() noexcept {
   dependencies.set_surface_mode(7U);
   dependencies.animate_palette(
       10, 0xecU, palette_blend_state().palette_497770.data() + 0x1eU);
 }
 
-void refresh_loaded_palette_41e1e9() noexcept {
-  animate_loaded_palette_41e1f3();
+void refresh_loaded_palette() noexcept {
+  animate_loaded_palette();
 }
 
 }  // namespace caocao::native

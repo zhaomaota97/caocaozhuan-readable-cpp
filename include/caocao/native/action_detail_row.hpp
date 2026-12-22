@@ -32,7 +32,7 @@ void reset_action_detail_row_dependencies() noexcept;
 // Native function 0x0047753D. Ignore the unused thiscall receiver, resolve the
 // current global action table word and 0x004A1B68 record, then for rows below
 // three read offsets 0x30/0x2F/0x2E, resolve the dialog owner and open the row.
-void __fastcall open_action_detail_row_47753d(
+void __fastcall open_action_detail_row(
     void* action_record, void*, void* control, std::uint32_t row) noexcept;
 
 }  // namespace caocao::native

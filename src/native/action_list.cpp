@@ -40,18 +40,18 @@ std::int32_t __stdcall default_panel_visible(void* panel) noexcept {
 
 void __cdecl default_play_panel_open_sound() noexcept {
   auto* const state = reinterpret_cast<DirectSoundState*>(
-      fixed_global_sound_state_4b69b0());
+      fixed_global_sound_state());
   play_sound_reset_47467a(state, 0, 1);
 }
 
 void __cdecl default_refresh_panel(
     std::uint32_t action_index, void* panel) noexcept {
   refresh_action_panel_478688(
-      differential_action_record_4a1b68(action_index), nullptr, panel);
+      differential_action_record(action_index), nullptr, panel);
 }
 
 void __cdecl default_redraw_panel(void* panel) noexcept {
-  redraw_action_panel_controls_47963c(panel);
+  redraw_action_panel_controls(panel);
 }
 
 std::int32_t __stdcall default_show_window(
@@ -60,7 +60,7 @@ std::int32_t __stdcall default_show_window(
 }
 
 void __cdecl default_select_surface(std::uint32_t surface) noexcept {
-  select_surface_draw_base_47cae3(surface);
+  select_surface_draw_base(surface);
 }
 
 std::uintptr_t __stdcall default_send_command(
@@ -72,12 +72,12 @@ std::uintptr_t __stdcall default_send_command(
 
 std::uint32_t __cdecl default_rebuild(
     std::uint32_t selector) noexcept {
-  return rebuild_action_identity_table_47980d(selector);
+  return rebuild_action_identity_table(selector);
 }
 
 std::uint16_t __cdecl default_find(
     std::uint32_t identity) noexcept {
-  return find_dword_table_index_479694(identity);
+  return find_dword_table_index(identity);
 }
 
 std::uint8_t __fastcall default_find_unit(
@@ -100,7 +100,7 @@ std::uint32_t __fastcall default_unit_below_identity_limit(
 }
 
 std::uint8_t __cdecl default_mode_is_three() noexcept {
-  return global_byte_4ac63c_equals_3_40b922() ? 1U : 0U;
+  return global_byte_4ac63c_equals_3() ? 1U : 0U;
 }
 
 std::uint8_t __cdecl default_initialization_mode() noexcept {
@@ -114,19 +114,19 @@ void* __stdcall default_get_dialog_item(
 
 void __cdecl default_set_session_end(
     void* window, std::int32_t ending) noexcept {
-  set_window_session_end_41b8cf(window, ending);
+  set_window_session_end(window, ending);
 }
 
 void __cdecl default_center_windows(void* window, void* anchor) noexcept {
-  center_action_window_4623a6(window, anchor);
+  center_action_window(window, anchor);
 }
 
 void __fastcall default_initialize_image_list(void* object, void*) noexcept {
-  initialize_action_image_list_46436d(object, nullptr);
+  initialize_action_image_list(object, nullptr);
 }
 
 void __fastcall default_update_action_layout(void* object, void*) noexcept {
-  update_action_panel_layout_479d12(object, nullptr);
+  update_action_panel_layout(object, nullptr);
 }
 
 void* __stdcall default_create_image_list(
@@ -162,7 +162,7 @@ void __cdecl default_free_heap_block(std::uint32_t block) noexcept {
 
 std::uint32_t __fastcall default_layout_width(
     void* object, void*, std::uint32_t index) noexcept {
-  return dispatch_vtable_14_u32_4640cd(object, index);
+  return dispatch_vtable_14_u32(object, index);
 }
 
 std::int32_t __stdcall default_client_rect(
@@ -173,7 +173,7 @@ std::int32_t __stdcall default_client_rect(
 
 void __fastcall default_forced_sound(
     void* sound_state, void*, std::int32_t sound) noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       static_cast<DirectSoundState*>(sound_state), nullptr, sound);
 }
 
@@ -232,7 +232,7 @@ ActionListInitializationDependencies initialization_dependencies =
 
 constexpr ActionListSelectionDependencies kDefaultSelectionDependencies = {
     &lookup_action_record,
-    &select_action_identity_479795,
+    &select_action_identity,
     &default_find_unit,
     &default_unbound_unit_status_begin,
     &default_unbound_unit_status_load,
@@ -248,24 +248,24 @@ std::uint32_t __cdecl default_rebuild_records() noexcept {
 
 std::uint32_t __cdecl default_rebuild_identities(
     std::uint32_t selector) noexcept {
-  return rebuild_action_identity_table_47980d(selector);
+  return rebuild_action_identity_table(selector);
 }
 
 bool __fastcall default_insert_record(
     void* object, void*, std::uint32_t index,
     const void* action_record) noexcept {
-  return insert_action_request_463d83(
+  return insert_action_request(
       object, nullptr, index, action_record);
 }
 
 void __fastcall default_store_selection(
     void* object, void*, std::uint32_t value,
     std::uint32_t preserve_value) noexcept {
-  store_and_dispatch_464d2b(object, value, preserve_value);
+  store_and_dispatch(object, value, preserve_value);
 }
 
 void __fastcall default_relayout_panel(void* object, void*) noexcept {
-  relayout_action_panel_4640cd(object, nullptr);
+  relayout_action_panel(object, nullptr);
 }
 
 constexpr ActionListUpdateDependencies kDefaultUpdateDependencies = {
@@ -280,13 +280,13 @@ ActionListUpdateDependencies update_dependencies =
     kDefaultUpdateDependencies;
 
 void* __fastcall default_initialize_base(void* object, void*) noexcept {
-  return initialize_native_layout_object_463bad(object);
+  return initialize_native_layout_object(object);
 }
 
 void __fastcall default_assign_layout(
     void* object, void*, std::uint8_t count,
     const std::uint32_t* values) noexcept {
-  assign_action_layout_array_463cfb(object, nullptr, count, values);
+  assign_action_layout_array(object, nullptr, count, values);
 }
 
 constexpr ActionListConstructionDependencies kDefaultConstructionDependencies = {
@@ -298,7 +298,7 @@ ActionListConstructionDependencies construction_dependencies =
     kDefaultConstructionDependencies;
 
 void* __fastcall default_construct_dialog_panel(void* object, void*) noexcept {
-  return initialize_action_panel_object_479c45(object, nullptr);
+  return initialize_action_panel_object(object, nullptr);
 }
 
 std::intptr_t __fastcall default_open_dialog_panel(
@@ -307,13 +307,13 @@ std::intptr_t __fastcall default_open_dialog_panel(
 }
 
 void __fastcall default_destroy_dialog_panel(void* object) noexcept {
-  destroy_vtable_object_475830(object);
+  destroy_vtable_object(object);
 }
 
 std::intptr_t __fastcall default_dispatch_dialog_message(
     void* object, void*, void* window, std::uint32_t message,
     std::uintptr_t wparam, std::intptr_t lparam) noexcept {
-  return static_cast<std::intptr_t>(dispatch_action_panel_message_464a97(
+  return static_cast<std::intptr_t>(dispatch_action_panel_message(
       object, nullptr, window, message, wparam,
       static_cast<std::uintptr_t>(lparam)));
 }
@@ -326,7 +326,7 @@ std::intptr_t __stdcall default_end_dialog(
 
 void __fastcall default_set_dialog_selection(
     void* object, void*, std::int32_t selector) noexcept {
-  set_action_panel_selection_47ae51(object, nullptr, selector);
+  set_action_panel_selection(object, nullptr, selector);
 }
 
 constexpr ActionListDialogDependencies kDefaultDialogDependencies = {
@@ -340,14 +340,14 @@ constexpr ActionListDialogDependencies kDefaultDialogDependencies = {
 
 ActionListDialogDependencies dialog_dependencies =
     kDefaultDialogDependencies;
-void* dialog_action_panel_4b7510 = nullptr;
+void* dialog_action_panel = nullptr;
 
-void* secondary_panel_4b7508() noexcept {
+void* secondary_panel() noexcept {
   return reinterpret_cast<void*>(
       auxiliary_window_snapshot().secondary_window_4b7508);
 }
 
-void redraw_action_panel_with_479728(std::uint32_t action_index) noexcept {
+void redraw_action_panel_with(std::uint32_t action_index) noexcept {
   refresh_action_panel_479728(action_index);
 }
 
@@ -404,27 +404,27 @@ void reset_action_list_selection_dependencies() noexcept {
   selection_dependencies = kDefaultSelectionDependencies;
 }
 
-void* action_panel_dialog_global_4b7510() noexcept {
-  return dialog_action_panel_4b7510;
+void* action_panel_dialog_global() noexcept {
+  return dialog_action_panel;
 }
 
-void set_action_panel_dialog_global_4b7510(void* object) noexcept {
-  dialog_action_panel_4b7510 = object;
+void set_action_panel_dialog_global(void* object) noexcept {
+  dialog_action_panel = object;
 }
 
-std::uint32_t selected_action_list_index_4b7504() noexcept {
+std::uint32_t selected_action_list_index() noexcept {
   return selected_action_index;
 }
 
-void set_selected_action_list_index_4b7504(
+void set_selected_action_list_index(
     std::uint32_t index) noexcept {
   selected_action_index = index;
 }
 
-void __cdecl send_action_panel_command_47993a() noexcept {
+void __cdecl send_action_panel_command() noexcept {
   auto& hooks = action_list_dependencies();
   (void)hooks.send_command(
-      secondary_panel_4b7508(), 0x111U, 1U, 0);
+      secondary_panel(), 0x111U, 1U, 0);
 }
 
 std::uint32_t __fastcall lookup_action_record(
@@ -448,7 +448,7 @@ std::uint32_t __fastcall lookup_action_record(
   return request.response[5];
 }
 
-void __fastcall assign_action_layout_array_463cfb(
+void __fastcall assign_action_layout_array(
     void* object, void*, std::uint8_t count,
     const std::uint32_t* values) noexcept {
   auto& hooks = action_list_dependencies();
@@ -469,7 +469,7 @@ void __fastcall assign_action_layout_array_463cfb(
   }
 }
 
-bool __fastcall insert_action_request_463d83(
+bool __fastcall insert_action_request(
     void* object, void*, std::uint32_t action_index,
     const void* action_record) noexcept {
   struct Request {
@@ -503,7 +503,7 @@ bool __fastcall insert_action_request_463d83(
   return result != -1;
 }
 
-void __fastcall relayout_action_panel_4640cd(
+void __fastcall relayout_action_panel(
     void* object, void*) noexcept {
   auto& hooks = action_list_dependencies();
   std::uintptr_t window = 0;
@@ -565,7 +565,7 @@ void __fastcall relayout_action_panel_4640cd(
   (void)hooks.show_window(native_window, 5);
 }
 
-void __cdecl center_action_window_4623a6(
+void __cdecl center_action_window(
     void* window, void* anchor) noexcept {
   ActionListRectangle window_rectangle{};
   (void)get_window_geometry_rectangle_entry()(window, &window_rectangle);
@@ -607,7 +607,7 @@ void __cdecl center_action_window_4623a6(
       window, nullptr, x, y, 0, 0, 5U);
 }
 
-void __fastcall initialize_action_image_list_46436d(
+void __fastcall initialize_action_image_list(
     void* object, void*) noexcept {
   auto& hooks = action_list_initialization_dependencies();
   std::uintptr_t window = 0;
@@ -650,7 +650,7 @@ constexpr std::array<ActionColumnMapping, 11> kActionColumnMappings{{
     {1, "\xCA\xBF\xC6\xF8"},
 }};
 
-void __fastcall initialize_action_panel_content_47a3cc(
+void __fastcall initialize_action_panel_content(
     void* object, void*) noexcept {
   auto& hooks = action_list_initialization_dependencies();
   const auto mode = static_cast<std::uint32_t>(hooks.query_mode());
@@ -693,7 +693,7 @@ void __fastcall initialize_action_panel_content_47a3cc(
     std::memcpy(&value, values + index, sizeof(value));
     if (value < kActionColumnMappings.size()) {
       const auto& mapping = kActionColumnMappings[value];
-      (void)copy_c_string_481190(
+      (void)copy_c_string(
           reinterpret_cast<std::uint8_t*>(text.data()),
           reinterpret_cast<const std::uint8_t*>(mapping.text));
       style = mapping.style;
@@ -717,7 +717,7 @@ void __fastcall initialize_action_panel_content_47a3cc(
   hooks.update_layout(object, nullptr);
 }
 
-void __fastcall update_action_panel_layout_479d12(
+void __fastcall update_action_panel_layout(
     void* object, void*) noexcept {
   auto& hooks = action_list_update_dependencies();
   std::uint32_t mode = 0;
@@ -738,7 +738,7 @@ void __fastcall update_action_panel_layout_479d12(
     const auto record_index = action_identity_table_word_at_index(index);
     (void)hooks.insert_record(
         object, nullptr, index,
-        differential_action_record_4a1b68(record_index));
+        differential_action_record(record_index));
   }
   if (static_cast<std::int32_t>(selected) >= 0) {
     hooks.store_selection(object, nullptr, selected, 0U);
@@ -746,7 +746,7 @@ void __fastcall update_action_panel_layout_479d12(
   hooks.relayout(object, nullptr);
 }
 
-void __fastcall set_action_panel_selection_47ae51(
+void __fastcall set_action_panel_selection(
     void* object, void*, std::int32_t selector) noexcept {
   std::int32_t previous = 0;
   std::memcpy(&previous, static_cast<const std::uint8_t*>(object) + 0x58U,
@@ -754,7 +754,7 @@ void __fastcall set_action_panel_selection_47ae51(
   if (previous == selector) return;
 
   action_list_dependencies().play_forced_sound(
-      fixed_global_sound_state_4b69b0(), nullptr, 1);
+      fixed_global_sound_state(), nullptr, 1);
   std::memcpy(static_cast<std::uint8_t*>(object) + 0x58U,
               &selector, sizeof(selector));
   std::uintptr_t window = 0;
@@ -762,10 +762,10 @@ void __fastcall set_action_panel_selection_47ae51(
               sizeof(window));
   (void)get_send_message_entry()(
       reinterpret_cast<void*>(window), 0x1009U, 0U, 0);
-  update_action_panel_layout_479d12(object, nullptr);
+  update_action_panel_layout(object, nullptr);
 }
 
-void* __fastcall initialize_action_panel_object_479c45(
+void* __fastcall initialize_action_panel_object(
     void* object, void*) noexcept {
   auto& hooks = action_list_construction_dependencies();
   (void)hooks.initialize_base(object, nullptr);
@@ -787,7 +787,7 @@ void* __fastcall initialize_action_panel_object_479c45(
   return object;
 }
 
-void __cdecl open_action_panel_dialog_47af8a(
+void __cdecl open_action_panel_dialog(
     void* instance, void* parent) noexcept {
   alignas(4) std::array<std::uint8_t, 0x60> object;
   auto& hooks = action_list_dialog_dependencies();
@@ -796,19 +796,19 @@ void __cdecl open_action_panel_dialog_47af8a(
   hooks.destroy_panel(object.data());
 }
 
-std::intptr_t __stdcall action_panel_dialog_proc_47ae9c(
+std::intptr_t __stdcall action_panel_dialog_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
   auto& hooks = action_list_dialog_dependencies();
   if (message == 0x110U) {
     auto* const object = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(lparam));
-    dialog_action_panel_4b7510 = object;
+    dialog_action_panel = object;
     return hooks.dispatch_message(
         object, nullptr, window, 0x110U, wparam, 0x402);
   }
 
-  void* const object = dialog_action_panel_4b7510;
+  void* const object = dialog_action_panel;
   if (object != nullptr &&
       hooks.dispatch_message(
           object, nullptr, window, message, wparam, lparam) != 0) {
@@ -816,7 +816,7 @@ std::intptr_t __stdcall action_panel_dialog_proc_47ae9c(
   }
 
   if (message == 2U) {
-    dialog_action_panel_4b7510 = nullptr;
+    dialog_action_panel = nullptr;
   } else if (message == 0x111U) {
     switch (wparam & 0xffffU) {
       case 2U:
@@ -840,7 +840,7 @@ void __cdecl refresh_action_panel_479728(
   if (action_index >= 0x200U) return;
 
   auto& hooks = action_list_dependencies();
-  auto* const panel = secondary_panel_4b7508();
+  auto* const panel = secondary_panel();
   if (hooks.panel_visible(panel) == 0) {
     hooks.play_panel_open_sound();
   }
@@ -851,7 +851,7 @@ void __cdecl refresh_action_panel_479728(
   hooks.select_surface(kPrimarySurface);
 }
 
-void __cdecl select_action_identity_479795(
+void __cdecl select_action_identity(
     std::uint32_t identity) noexcept {
   auto& hooks = action_list_dependencies();
   if (hooks.mode_is_three() != 0U) {
@@ -865,11 +865,11 @@ void __cdecl select_action_identity_479795(
     selected_action_index = hooks.find_table_index(identity);
   }
 
-  redraw_action_panel_with_479728(
+  redraw_action_panel_with(
       action_identity_table_word_at_index(selected_action_index));
 }
 
-void __fastcall select_action_at_index_47ade4(
+void __fastcall select_action_at_index(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return;
 
@@ -896,10 +896,10 @@ void __fastcall select_action_at_index_47ade4(
       auxiliary_window_snapshot().secondary_window_4b7508));
 }
 
-void __cdecl toggle_action_selection_479a01(
+void __cdecl toggle_action_selection(
     std::uint32_t action_index) noexcept {
   auto& hooks = action_list_dependencies();
-  if (hooks.panel_visible(secondary_panel_4b7508()) == 0 ||
+  if (hooks.panel_visible(secondary_panel()) == 0 ||
       selected_action_index >= 0x200U) {
     return;
   }
@@ -909,7 +909,7 @@ void __cdecl toggle_action_selection_479a01(
     const auto unit_index = hooks.find_unit(&identifier, nullptr);
     if (unit_index > 0x72U) return;
 
-    auto* const unit_record = differential_unit_record_4b2c50(unit_index);
+    auto* const unit_record = differential_unit_record(unit_index);
     if (hooks.unit_configuration(unit_record, nullptr) == 3U) {
       if (action_identity_table_word_at_index(
               selected_action_index) == action_index) {
@@ -924,7 +924,7 @@ void __cdecl toggle_action_selection_479a01(
             selected_action_index);
         if (action_index >= 0x200U) {
           selected_action_index = 0xffffU;
-          send_action_panel_command_47993a();
+          send_action_panel_command();
           return;
         }
       } else {
@@ -942,25 +942,25 @@ void __cdecl toggle_action_selection_479a01(
 
   if (action_identity_table_word_at_index(
           selected_action_index) == action_index) {
-    select_action_identity_479795(action_index);
+    select_action_identity(action_index);
   }
 }
 
-void __cdecl replace_action_list_with_identity_479954(
+void __cdecl replace_action_list_with_identity(
     std::uint32_t identity) noexcept {
-  seed_single_action_identity_table_479954(identity);
+  seed_single_action_identity_table(identity);
   selected_action_index = 0U;
   refresh_action_panel_479728(identity);
 }
 
-void __cdecl ensure_action_index_selected_4799b0(
+void __cdecl ensure_action_index_selected(
     std::uint32_t action_index) noexcept {
   if (action_index >= 0x200U) return;
 
   auto& hooks = action_list_dependencies();
   selected_action_index = hooks.find_table_index(action_index);
   if (selected_action_index == 0xffffU) {
-    replace_action_list_with_identity_479954(action_index);
+    replace_action_list_with_identity(action_index);
   } else {
     refresh_action_panel_479728(action_identity_table_word_at_index(
         selected_action_index));

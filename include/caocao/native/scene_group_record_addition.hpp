@@ -30,13 +30,13 @@ struct SceneGroupRecordAdditionDependencies {
 // 0x18, retain only positions inside the original signed screen bounds, and
 // append them through the verified scene-record routine. A 0xFF ID terminates
 // the scan, and reaching exactly 0x74 total records stops it immediately.
-std::uint8_t add_scene_group_records_401c88(
+std::uint8_t add_scene_group_records(
     void* scene, std::uint32_t requested, const std::uint8_t* ids,
     const SceneGroupRecordAdditionDependencies& dependencies) noexcept;
 
 // Native function 0x00401E3C. Forward one stack byte to 0x00401C88 and return
 // the low byte left in EAX by the append operation.
-std::uint8_t add_single_scene_group_record_401e3c(
+std::uint8_t add_single_scene_group_record(
     void* scene, std::uint32_t id,
     const SceneGroupRecordAdditionDependencies& dependencies) noexcept;
 

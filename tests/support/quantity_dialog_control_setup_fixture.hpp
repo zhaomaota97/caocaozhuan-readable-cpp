@@ -254,7 +254,7 @@ inline SetupOutput run_setup(const SetupVector& vector) {
       &set_dialog_text,
       &dispatch_vtable_10,
   };
-  output.result = initialize_quantity_dialog_controls_46dfa0(
+  output.result = initialize_quantity_dialog_controls(
       output.buffer.data(), nullptr);
   reset_quantity_dialog_control_setup_dependencies();
   output.events = ctx.events;

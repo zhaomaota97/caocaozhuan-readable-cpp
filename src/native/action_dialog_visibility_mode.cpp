@@ -36,7 +36,7 @@ std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
 }
 
 void __cdecl play_visibility_sound() noexcept {
-  play_direct_sound_forced_4746ad(
+  play_direct_sound_forced(
       reinterpret_cast<DirectSoundState*>(
           static_cast<std::uintptr_t>(0x004B69B0U)),
       nullptr, 0);
@@ -44,7 +44,7 @@ void __cdecl play_visibility_sound() noexcept {
 
 void __fastcall set_enabled(
     void* receiver, void* unused_edx, std::int32_t enabled) noexcept {
-  set_action_dialog_enabled_4698dd(receiver, unused_edx, enabled);
+  set_action_dialog_enabled(receiver, unused_edx, enabled);
 }
 
 std::uint32_t __fastcall field_472c90(
@@ -85,7 +85,7 @@ void reset_action_dialog_visibility_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall set_action_dialog_visibility_mode_46af6e(
+void __fastcall set_action_dialog_visibility_mode(
     void* receiver, void*, std::uint32_t mode) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);

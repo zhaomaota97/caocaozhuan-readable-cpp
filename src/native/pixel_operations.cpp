@@ -65,7 +65,7 @@ void xor_pixels_47f6f7(
                source, destination, CombineOperation::xor_pixels, mode);
 }
 
-void copy_nonzero_pixels_47f740(
+void copy_nonzero_pixels(
     std::int32_t width, std::int32_t height,
     std::int32_t destination_stride, std::int32_t source_stride,
     const std::uint8_t* source, std::uint8_t* destination,
@@ -85,7 +85,7 @@ void copy_nonzero_pixels_47f740(
   }
 }
 
-void expand_bits_pair_47f7c2(
+void expand_bits_pair(
     std::uint32_t width, std::int32_t height,
     std::int32_t destination_stride,
     std::uint8_t set_value, std::uint8_t clear_value,
@@ -113,7 +113,7 @@ void expand_bits_pair_47f7c2(
   }
 }
 
-void expand_bits_single_47f83b(
+void expand_bits_single(
     std::uint32_t width, std::int32_t height,
     std::int32_t destination_stride, std::uint8_t set_value,
     std::uint32_t, const std::uint8_t* source,
@@ -143,7 +143,7 @@ void expand_bits_single_47f83b(
   }
 }
 
-void pack_nibbles_47f8ac(
+void pack_nibbles(
     std::uint32_t width, std::int32_t height,
     const std::uint8_t* source, std::uint8_t* destination) noexcept {
   if (height <= 0) return;
@@ -164,9 +164,9 @@ void pack_nibbles_47f8ac(
   }
 }
 
-void stretch_palette_bytes_480788(
+void stretch_palette_bytes(
     std::uint8_t* bytes, std::int32_t packed_mode) noexcept {
-  if (global_palette_stretch_enabled_4bcc3c() != 1U) return;
+  if (global_palette_stretch_enabled() != 1U) return;
   if (packed_mode == 0) {
     for (int pair = 0; pair < 16; ++pair) {
       const auto high = bytes[0];
@@ -187,7 +187,7 @@ void stretch_palette_bytes_480788(
   }
 }
 
-void expand_bitmap_scanlines_40f941(
+void expand_bitmap_scanlines(
     std::uint8_t* bytes, std::int32_t scanline_count) noexcept {
   if (scanline_count == 1) return;
   const std::int32_t byte_count = scanline_count * 16;

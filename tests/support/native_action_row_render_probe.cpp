@@ -222,13 +222,13 @@ std::uint32_t __cdecl threshold(
 }
 
 char* __cdecl copy_string(char* output, const char* source) noexcept {
-  return caocao::native::string_copy_47fc7d(output, source);
+  return caocao::native::string_copy(output, source);
 }
 
 std::uint8_t* __cdecl copy_fixed_string(
     std::uint8_t* output, const std::uint8_t* source) noexcept {
   events += "x/";
-  return caocao::native::copy_c_string_481190(output, source);
+  return caocao::native::copy_c_string(output, source);
 }
 
 std::uint32_t __stdcall set_text_color(
@@ -320,7 +320,7 @@ std::string run(Vector& vector) {
   std::memcpy(row.data() + 0x24U, &vector.right, sizeof(vector.right));
   std::memcpy(row.data() + 0x28U, &vector.bottom, sizeof(vector.bottom));
 
-  caocao::native::render_action_row_47a64f(
+  caocao::native::render_action_row(
       object.data(), nullptr, row.data());
   return "name=" + vector.name + " events=" + events;
 }

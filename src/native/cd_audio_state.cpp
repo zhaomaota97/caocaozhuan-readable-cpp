@@ -102,7 +102,7 @@ std::uint32_t __cdecl system_open(const char* name) noexcept {
 }
 
 std::uint32_t __cdecl system_confirm_retry(const char* format) noexcept {
-  return confirm_native_message_474c11(format) ? 1U : 0U;
+  return confirm_native_message(format) ? 1U : 0U;
 }
 
 std::uint8_t __cdecl system_get_drive_letter(void* device) noexcept {
@@ -187,7 +187,7 @@ void reset_cd_audio_state_dependencies() noexcept {
                   &system_status_word};
 }
 
-std::uint32_t __fastcall stop_cd_audio_4744d4(void* holder) noexcept {
+std::uint32_t __fastcall stop_cd_audio(void* holder) noexcept {
   const auto result = cd_audio_state_dependencies().stop(
       device_at(holder), 0U);
   const std::uint32_t zero = 0U;
@@ -196,7 +196,7 @@ std::uint32_t __fastcall stop_cd_audio_4744d4(void* holder) noexcept {
   return result;
 }
 
-std::uint32_t __fastcall get_cd_audio_playing_pos_47454c(
+std::uint32_t __fastcall get_cd_audio_playing_pos(
     void* holder) noexcept {
   auto* bytes = static_cast<std::uint8_t*>(holder);
   const auto result = cd_audio_state_dependencies().get_playing_position(
@@ -205,7 +205,7 @@ std::uint32_t __fastcall get_cd_audio_playing_pos_47454c(
   return result == 0U ? 0xFFFFFFFFU : bytes[0x1C];
 }
 
-std::uint32_t __fastcall initialize_cd_audio_4743e1(void* holder) noexcept {
+std::uint32_t __fastcall initialize_cd_audio(void* holder) noexcept {
   if (dependencies.initialize() == 0U) return 0U;
   write_u32(holder, 0U, dependencies.get_num_drives());
   for (;;) {
@@ -220,7 +220,7 @@ std::uint32_t __fastcall initialize_cd_audio_4743e1(void* holder) noexcept {
   }
 }
 
-std::uint32_t __fastcall play_cd_track_474458(
+std::uint32_t __fastcall play_cd_track(
     void* holder, void*, std::uint32_t track,
     std::uint32_t parameter) noexcept {
   const auto drive_letter = dependencies.get_drive_letter(device_at(holder));
@@ -228,7 +228,7 @@ std::uint32_t __fastcall play_cd_track_474458(
 
   if (dependencies.is_playing(device_at(holder)) != 0U) {
     if (read_u32(holder, 0x0CU) == track) return 1U;
-    (void)stop_cd_audio_4744d4(holder);
+    (void)stop_cd_audio(holder);
   }
 
   if (dependencies.play_track(device_at(holder), track, parameter) == 0U) {
@@ -238,14 +238,14 @@ std::uint32_t __fastcall play_cd_track_474458(
   return 1U;
 }
 
-void __fastcall select_cd_track_4745b1(
+void __fastcall select_cd_track(
     void* holder, void*, std::uint32_t track,
     std::uint32_t parameter) noexcept {
   if (track >= 0x16U) return;
   auto* const state = global_state_4b0770();
   dependencies.set_status_byte(state, nullptr, track & 0xFFU);
   if ((dependencies.status_word(state) & 0x2000U) == 0U) return;
-  (void)play_cd_track_474458(holder, nullptr, track, parameter);
+  (void)play_cd_track(holder, nullptr, track, parameter);
 }
 
 }  // namespace caocao::native

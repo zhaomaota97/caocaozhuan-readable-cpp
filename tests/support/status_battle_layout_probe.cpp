@@ -114,7 +114,7 @@ void write_word(void* object, std::size_t offset, std::uint16_t value) {
 
 std::string pointer_label(const void* object) {
   const auto* pointer = static_cast<const std::uint8_t*>(object);
-  const auto* table = caocao::native::selector_entries_49cef8();
+  const auto* table = caocao::native::selector_entries();
   if (pointer >= table && pointer < table + 0x70U) {
     return "t" + hex(static_cast<std::uint32_t>(pointer - table), 2);
   }
@@ -285,7 +285,7 @@ void run_case(const Vector& vector) {
   for (std::size_t index = 0; index < runtime.records.size(); ++index) {
     runtime.records[index] = static_cast<std::uint8_t>(index * 13U + 9U);
   }
-  auto* const table = selector_entries_49cef8();
+  auto* const table = selector_entries();
   for (std::size_t index = 0; index < 0x70U; ++index) {
     table[index] = static_cast<std::uint8_t>(index * 17U + 5U);
   }
@@ -308,7 +308,7 @@ void run_case(const Vector& vector) {
   hooks.store_42aa60 = &store_42aa60;
   hooks.read_word_42a990 = &read_word_42a990;
 
-  switch_status_mode_42739b(vector.mode);
+  switch_status_mode(vector.mode);
 
   std::cout << "case=" << vector.name
             << " table=" << hex(checksum(table, 0x70U), 8)

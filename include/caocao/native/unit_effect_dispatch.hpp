@@ -58,7 +58,7 @@ void reset_unit_effect_dependencies() noexcept;
 // five or state bits in mode six, load the low-byte code from MEFF.E5, append
 // the unit once, present and destroy that temporary scene, then toggle the
 // unit's action identity.
-void __cdecl dispatch_unit_effect_43e69f(
+void __cdecl dispatch_unit_effect(
     std::uint32_t unit_index, std::uint32_t comparison_mode,
     std::uint32_t comparison_value) noexcept;
 

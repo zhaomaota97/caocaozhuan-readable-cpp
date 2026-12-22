@@ -23,7 +23,7 @@ struct ActionEligibilityDependencies {
 ActionEligibilityDependencies& action_eligibility_dependencies() noexcept;
 void reset_action_eligibility_dependencies() noexcept;
 
-std::uint32_t __cdecl can_execute_action_4390ef(
+std::uint32_t __cdecl can_execute_action(
     std::uint8_t unit, std::uint8_t target,
     std::uint8_t action) noexcept;
 

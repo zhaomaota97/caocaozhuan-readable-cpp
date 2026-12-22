@@ -46,7 +46,7 @@ std::string run(const Vector& vector) {
   record[0x3d] = static_cast<std::uint8_t>(vector.slot >> 8U);
 
   caocao::native::set_differential_global_value(0x00498070U, vector.mask);
-  caocao::native::retire_status_record_429d44(record.data());
+  caocao::native::retire_status_record(record.data());
 
   const auto mask = caocao::native::global_state_snapshot().value_498070;
   std::ostringstream output;
