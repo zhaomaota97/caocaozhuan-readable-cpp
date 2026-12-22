@@ -5,6 +5,25 @@
 namespace caocao::native {
 
 using RuntimeTerminationEntry = std::uint32_t(__cdecl*)() noexcept;
+using RuntimeTerminationHandler =
+    std::uint32_t(__cdecl*)(std::uint32_t code) noexcept;
+
+struct MainRuntimeAbortDependencies {
+  RuntimeTerminationEntry* callback_slot;
+  RuntimeTerminationEntry abort_crt;
+};
+
+struct CrtAbortDependencies {
+  RuntimeTerminationHandler report_runtime_error;
+  RuntimeTerminationHandler dispatch_signal_handler;
+  RuntimeTerminationHandler exit_process;
+};
+
+MainRuntimeAbortDependencies& main_runtime_abort_dependencies() noexcept;
+void reset_main_runtime_abort_dependencies() noexcept;
+
+CrtAbortDependencies& crt_abort_dependencies() noexcept;
+void reset_crt_abort_dependencies() noexcept;
 
 struct RuntimeTerminationDependencies {
   RuntimeTerminationEntry abort;
@@ -12,6 +31,15 @@ struct RuntimeTerminationDependencies {
 
 RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept;
 void reset_runtime_termination_dependencies() noexcept;
+
+// Run the optional registered callback and then the recovered CRT abort entry.
+// The callback slot is read once. The CRT result is returned unchanged when a
+// native test hook substitutes a returning implementation.
+std::uint32_t __cdecl abort_main_runtime() noexcept;
+
+// Preserve the VS 1998 CRT abort order: report category 0x0A, dispatch signal
+// 0x16, then exit with status 3. A returning hook's final EAX value is returned.
+std::uint32_t __cdecl abort_crt_runtime() noexcept;
 
 // Call the recovered main-runtime termination entry and preserve its complete
 // EAX result unchanged through the native call/return thunk.

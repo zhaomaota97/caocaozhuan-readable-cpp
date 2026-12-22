@@ -3038,6 +3038,19 @@ preserves the complete 32-bit result for zero, one, three and repeated calls,
 including zero, high-bit and `0xDEADBEEF` values. Output SHA-256 is
 `7a00dc31d68eddf72d45d4151894702e8a27983030db5c1c8f55273b04b846fd`.
 
+The main abort entry `abort_main_runtime` and CRT `abort_crt_runtime` are
+differential-verified with six native snapshots. The suite replaces the
+registered callback, CRT abort, runtime-error, signal and exit entries, then
+checks callback presence, exact call order, the `0x0A`, `0x16` and status-3
+arguments and all returned 32-bit values. Output SHA-256 is
+`b01eede035a9853f9fb9a95d98cf3d3d5d220792a2a3d2aca140f71a5df43a3f`.
+
+The action-dialog command filler `fill_action_command_records` is
+differential-verified with four native snapshots. It compares all `0x11` binding
+queries, the complete `0x88`-byte command buffer, ordered notification and
+insertion callbacks and the final inserted count. Output SHA-256 is
+`c9b6024b2615da9a2181be793fa15a5583ae3ba468c3330cd8c686398dfac3e7`.
+
 The unit-status transfer pair `unpack_unit_status_42a5c3` and `pack_unit_status` is
 differential-verified with six native snapshots. The suite compares both complete
 `0x40`-byte buffers and the returned `+0x24` pointer. It covers the exact sparse

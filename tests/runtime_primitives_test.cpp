@@ -12,10 +12,43 @@ int check(bool condition) noexcept {
 
 std::uint32_t abort_result = 0;
 std::size_t abort_calls = 0;
+std::uint32_t main_callback_result = 0;
+std::size_t main_callback_calls = 0;
+std::uint32_t main_crt_result = 0;
+std::size_t main_crt_calls = 0;
+std::uint32_t crt_exit_result = 0;
+std::array<std::uint32_t, 3> crt_events{};
+std::size_t crt_event_count = 0;
 
 std::uint32_t __cdecl abort_entry() noexcept {
   ++abort_calls;
   return abort_result;
+}
+
+std::uint32_t __cdecl main_callback_entry() noexcept {
+  ++main_callback_calls;
+  return main_callback_result;
+}
+
+std::uint32_t __cdecl main_crt_entry() noexcept {
+  ++main_crt_calls;
+  return main_crt_result;
+}
+
+std::uint32_t __cdecl report_runtime_error_entry(std::uint32_t code) noexcept {
+  crt_events[crt_event_count++] = 0x100U + code;
+  return 0xA5U;
+}
+
+std::uint32_t __cdecl dispatch_signal_handler_entry(
+    std::uint32_t code) noexcept {
+  crt_events[crt_event_count++] = 0x200U + code;
+  return 0x5AU;
+}
+
+std::uint32_t __cdecl exit_process_entry(std::uint32_t code) noexcept {
+  crt_events[crt_event_count++] = 0x300U + code;
+  return crt_exit_result;
 }
 
 #if defined(_M_IX86)
@@ -85,6 +118,40 @@ int main() {
   if (check(abort_calls == 2U) != 0) return 13;
   reset_runtime_termination_dependencies();
 
+  RuntimeTerminationEntry callback = &main_callback_entry;
+  main_runtime_abort_dependencies() = {&callback, &main_crt_entry};
+  main_callback_calls = 0U;
+  main_crt_calls = 0U;
+  main_callback_result = 0x11223344U;
+  main_crt_result = 0x89ABCDEFU;
+  if (check(abort_main_runtime() == 0x89ABCDEFU) != 0) return 14;
+  if (check(main_callback_calls == 1U && main_crt_calls == 1U) != 0) {
+    return 15;
+  }
+  callback = nullptr;
+  main_crt_result = 0x76543210U;
+  if (check(abort_main_runtime() == 0x76543210U) != 0) return 16;
+  if (check(main_callback_calls == 1U && main_crt_calls == 2U) != 0) {
+    return 17;
+  }
+  reset_main_runtime_abort_dependencies();
+
+  crt_abort_dependencies() = {
+      &report_runtime_error_entry,
+      &dispatch_signal_handler_entry,
+      &exit_process_entry,
+  };
+  crt_events.fill(0U);
+  crt_event_count = 0U;
+  crt_exit_result = 0xC001D00DU;
+  if (check(abort_crt_runtime() == 0xC001D00DU) != 0) return 18;
+  if (check(crt_event_count == 3U) != 0) return 19;
+  if (check(crt_events[0] == 0x10AU && crt_events[1] == 0x216U &&
+            crt_events[2] == 0x303U) != 0) {
+    return 20;
+  }
+  reset_crt_abort_dependencies();
+
 #if defined(_M_IX86)
   constexpr std::uint32_t adjustments[] = {
       0U, 1U, 4U, 0x1234U, 0x7FFFFFFFU, 0x80000000U, 0xFFFFFFFCU,
@@ -93,7 +160,7 @@ int main() {
     if (check(native_adjustor(
                   adjustment, reinterpret_cast<void*>(&return_ecx)) ==
               adjustment) != 0) {
-      return 14;
+      return 21;
     }
   }
 #endif

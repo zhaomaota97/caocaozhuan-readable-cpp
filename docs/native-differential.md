@@ -4303,6 +4303,44 @@ python tools\run_runtime_abort_bridge_differential.py `
 All five snapshots match with output SHA-256
 `7a00dc31d68eddf72d45d4151894702e8a27983030db5c1c8f55273b04b846fd`.
 
+The main abort entry `0x00482770` and CRT `_abort` `0x00483E80` execute
+through their shipped addresses with six native snapshots. The runner replaces
+the exception callback slot, CRT abort entry, runtime-error notification,
+signal dispatch and process exit with returning hooks. It compares callback
+presence, ordered call traces, the fixed category/signal/status arguments and
+the complete final EAX values. Coverage includes absent and present callbacks,
+repeated invocations, zero, high-bit and nonzero hook results:
+
+```powershell
+python tools\run_runtime_termination_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\runtime_termination_probe.exe `
+  --output verification\runtime-termination.json
+```
+
+All six snapshots match with output SHA-256
+`b01eede035a9853f9fb9a95d98cf3d3d5d220792a2a3d2aca140f71a5df43a3f`.
+
+The action-dialog command filler `0x00466A73` executes through its shipped
+address with four native snapshots. The runner replaces the key-binding query,
+window-control notification and action-record insertion callbacks, then
+compares all seventeen binding probes, the complete `0x88`-byte record buffer,
+ordered notification/insertion traces and the returned inserted count. Coverage
+includes no bindings, both boundary commands, all commands and alternating
+commands with high-bit action-index wrapping:
+
+```powershell
+python tools\run_action_dialog_command_fill_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_command_fill_probe.exe `
+  --output verification\action-dialog-command-fill.json
+```
+
+All four snapshots match with output SHA-256
+`c9b6024b2615da9a2181be793fa15a5583ae3ba468c3330cd8c686398dfac3e7`.
+
 The unit-status transfer pair `0x0042A5C3` and `0x0042A766` executes through
 both shipped addresses with six native snapshots. The runner compares the full
 `0x40`-byte source and destination buffers plus the returned `+0x24` pointer.

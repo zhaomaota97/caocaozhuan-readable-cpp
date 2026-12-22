@@ -1,0 +1,7 @@
+case	function	callback_present	callback_result	abort_result	report_result	dispatch_result	exit_result	calls	expected
+crt-order	00483E80	0	00000000	00000000	A5A5A5A5	5A5A5A5A	C001D00D	1	calls=1 results=c001d00d events=report:0000000a:a5a5a5a5;dispatch:00000016:5a5a5a5a;exit:00000003:c001d00d;
+crt-zero-result	00483E80	0	00000000	00000000	01234567	89ABCDEF	00000000	1	calls=1 results=00000000 events=report:0000000a:01234567;dispatch:00000016:89abcdef;exit:00000003:00000000;
+crt-two-calls	00483E80	0	00000000	00000000	00000001	00000002	FFFFFFFF	2	calls=2 results=ffffffff,ffffffff events=report:0000000a:00000001;dispatch:00000016:00000002;exit:00000003:ffffffff;report:0000000a:00000001;dispatch:00000016:00000002;exit:00000003:ffffffff;
+main-no-callback	00482770	0	11111111	89ABCDEF	00000000	00000000	00000000	1	calls=1 results=89abcdef events=abort:89abcdef;
+main-callback	00482770	1	12345678	DEADBEEF	00000000	00000000	00000000	1	calls=1 results=deadbeef events=callback:12345678;abort:deadbeef;
+main-callback-two-calls	00482770	1	80000000	00000001	00000000	00000000	00000000	2	calls=2 results=00000001,00000001 events=callback:80000000;abort:00000001;callback:80000000;abort:00000001;

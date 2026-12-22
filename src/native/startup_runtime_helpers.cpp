@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/runtime_primitives.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -22,13 +23,11 @@ std::uint32_t __stdcall system_get_current_directory(
 }
 
 std::uint32_t __cdecl native_abort() noexcept {
-  using Entry = std::uint32_t (__cdecl*)();
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00482770U))();
+  return abort_main_runtime();
 }
 
 std::uint32_t __cdecl native_terminate() noexcept {
-  using Entry = std::uint32_t (__cdecl*)();
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00483E80U))();
+  return abort_crt_runtime();
 }
 
 std::uint32_t __cdecl read_fixed_global_u32(

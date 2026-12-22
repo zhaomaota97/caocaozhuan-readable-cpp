@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-termination",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "776455d75a06683c013a8d902fe5d416d2a0b20afb5b3f8c95ead18c8b03a8cc",
+  "vectorCount": 6,
+  "outputSha256": "b01eede035a9853f9fb9a95d98cf3d3d5d220792a2a3d2aca140f71a5df43a3f",
+  "functions": [
+    "0x00482770",
+    "0x00483E80"
+  ]
+}

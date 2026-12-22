@@ -26,6 +26,23 @@ using ActionDialogSetupLayoutEntry = void(__fastcall*)(
 using ActionDialogSetupActionRecordsEntry = std::int32_t(__fastcall*)(
     void* receiver, void* unused_edx, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept;
+using ActionDialogCommandBindingEntry = std::uint8_t(__fastcall*)(
+    void* record_table, void* unused_edx, std::uint32_t command) noexcept;
+using ActionDialogCommandNotifyEntry = std::intptr_t(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using ActionDialogCommandInsertEntry = bool(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t action_index,
+    const void* action_record) noexcept;
+
+struct ActionDialogCommandFillDependencies {
+  ActionDialogCommandBindingEntry read_binding;
+  ActionDialogCommandNotifyEntry notify_window;
+  ActionDialogCommandInsertEntry insert_record;
+};
+
+ActionDialogCommandFillDependencies&
+action_dialog_command_fill_dependencies() noexcept;
+void reset_action_dialog_command_fill_dependencies() noexcept;
 
 struct ActionDialogSetupDependencies {
   ActionDialogSetupSendMessageEntry send_message;
@@ -67,5 +84,11 @@ void __fastcall finish_action_dialog_setup(
 // records at +0x54, clear the current role, and lay out the list.
 void __fastcall initialize_action_dialog_record_order(
     void* receiver, void* unused_edx) noexcept;
+
+// Initialize all 0x11 eight-byte command records, preserving their command
+// letters and indices, and insert each command whose binding in the fixed key
+// table is nonzero. Return the number of inserted commands.
+std::int32_t __fastcall fill_action_command_records(
+    void* receiver, void* unused_edx, void* records) noexcept;
 
 }  // namespace caocao::native

@@ -1,5 +1,9 @@
 #include <caocao/native/action_dialog_setup.hpp>
 
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/window_control_helpers.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -17,6 +21,7 @@ constexpr std::size_t kModeOffset = 0x14U;
 constexpr std::size_t kCurrentOffset = 0x54U;
 constexpr std::size_t kRecordOffset = 0x58U;
 constexpr std::uint32_t kRebuildMessage = 0x1009U;
+constexpr std::uintptr_t kCommandBindingTable = 0x004B0770U;
 
 std::intptr_t __stdcall system_send_message(
     void* window, std::uint32_t message, std::uint32_t wparam,
@@ -67,9 +72,7 @@ void __fastcall layout(void* receiver, void*) noexcept {
 
 void __fastcall fill_commands(
     void* receiver, void*, void* records) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00466A73U))(
-      receiver, nullptr, records);
+  (void)fill_action_command_records(receiver, nullptr, records);
 }
 
 std::int32_t __fastcall populate_action_records(
@@ -94,6 +97,34 @@ constexpr ActionDialogSetupDependencies kDefaultDependencies = {
 };
 
 ActionDialogSetupDependencies dependencies = kDefaultDependencies;
+
+std::uint8_t __fastcall default_read_command_binding(
+    void* record_table, void*, std::uint32_t command) noexcept {
+  return record_key_binding(
+      static_cast<const std::uint8_t*>(record_table), command);
+}
+
+std::intptr_t __fastcall default_notify_command_window(
+    void* receiver, void*) noexcept {
+  return notify_window_control_1004(receiver);
+}
+
+bool __fastcall default_insert_command_record(
+    void* receiver, void*, std::uint32_t action_index,
+    const void* action_record) noexcept {
+  return insert_action_request(
+      receiver, nullptr, action_index, action_record);
+}
+
+constexpr ActionDialogCommandFillDependencies
+    kDefaultCommandFillDependencies = {
+        &default_read_command_binding,
+        &default_notify_command_window,
+        &default_insert_command_record,
+};
+
+ActionDialogCommandFillDependencies command_fill_dependencies =
+    kDefaultCommandFillDependencies;
 
 template <typename T>
 T load_value(const void* object, std::size_t offset) noexcept {
@@ -121,6 +152,15 @@ ActionDialogSetupDependencies& action_dialog_setup_dependencies() noexcept {
 
 void reset_action_dialog_setup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionDialogCommandFillDependencies&
+action_dialog_command_fill_dependencies() noexcept {
+  return command_fill_dependencies;
+}
+
+void reset_action_dialog_command_fill_dependencies() noexcept {
+  command_fill_dependencies = kDefaultCommandFillDependencies;
 }
 
 void __fastcall reset_action_dialog_records(
@@ -203,6 +243,35 @@ void __fastcall initialize_action_dialog_record_order(
       receiver, nullptr, bytes + kCurrentOffset, 0xffU, nullptr, 1);
   hooks.set_current(receiver, nullptr, 0, 0);
   hooks.layout(receiver, nullptr);
+}
+
+std::int32_t __fastcall fill_action_command_records(
+    void* receiver, void*, void* records) noexcept {
+  auto& hooks = action_dialog_command_fill_dependencies();
+  auto* const bytes = static_cast<std::uint8_t*>(records);
+  auto* const binding_table = reinterpret_cast<void*>(kCommandBindingTable);
+  std::int32_t inserted = 0;
+
+  for (std::int32_t index = 0; index < 0x11; ++index) {
+    auto* const record = bytes + index * 8;
+    record[0] = static_cast<std::uint8_t>(index + 0x57);
+    record[1] = static_cast<std::uint8_t>(index);
+    record[2] = 0U;
+    record[3] = 0U;
+    store_value<std::uint32_t>(record, 4U, 1U);
+
+    if (hooks.read_binding(
+            binding_table, nullptr, static_cast<std::uint32_t>(record[0])) ==
+        0U) {
+      continue;
+    }
+
+    const auto action = static_cast<std::uint32_t>(
+        hooks.notify_window(receiver, nullptr));
+    (void)hooks.insert_record(receiver, nullptr, action, record);
+    ++inserted;
+  }
+  return inserted;
 }
 
 }  // namespace caocao::native

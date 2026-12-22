@@ -12,9 +12,38 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kMainExceptionCallbackSlot = 0x004BCCB0U;
+
+std::uint32_t __cdecl ignore_runtime_abort_notification(
+    std::uint32_t) noexcept {
+  return 0U;
+}
+
+std::uint32_t __cdecl exit_aborted_process(std::uint32_t code) noexcept {
+  ::TerminateProcess(::GetCurrentProcess(), code);
+  return code;
+}
+
+constexpr CrtAbortDependencies kDefaultCrtAbortDependencies = {
+    &ignore_runtime_abort_notification,
+    &ignore_runtime_abort_notification,
+    &exit_aborted_process,
+};
+
+CrtAbortDependencies stored_crt_abort_dependencies =
+    kDefaultCrtAbortDependencies;
+
+const MainRuntimeAbortDependencies kDefaultMainAbortDependencies = {
+    reinterpret_cast<RuntimeTerminationEntry*>(
+        kMainExceptionCallbackSlot),
+    &abort_crt_runtime,
+};
+
+MainRuntimeAbortDependencies main_abort_dependencies =
+    kDefaultMainAbortDependencies;
+
 std::uint32_t __cdecl default_abort() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00482770U))();
+  return abort_main_runtime();
 }
 
 constexpr RuntimeTerminationDependencies kDefaultTerminationDependencies = {
@@ -25,6 +54,37 @@ RuntimeTerminationDependencies termination_dependencies =
     kDefaultTerminationDependencies;
 
 }  // namespace
+
+MainRuntimeAbortDependencies&
+main_runtime_abort_dependencies() noexcept {
+  return main_abort_dependencies;
+}
+
+void reset_main_runtime_abort_dependencies() noexcept {
+  main_abort_dependencies = kDefaultMainAbortDependencies;
+}
+
+CrtAbortDependencies& crt_abort_dependencies() noexcept {
+  return stored_crt_abort_dependencies;
+}
+
+void reset_crt_abort_dependencies() noexcept {
+  stored_crt_abort_dependencies = kDefaultCrtAbortDependencies;
+}
+
+std::uint32_t __cdecl abort_main_runtime() noexcept {
+  auto& hooks = main_runtime_abort_dependencies();
+  const auto callback = *hooks.callback_slot;
+  if (callback != nullptr) (void)callback();
+  return hooks.abort_crt();
+}
+
+std::uint32_t __cdecl abort_crt_runtime() noexcept {
+  auto& hooks = crt_abort_dependencies();
+  (void)hooks.report_runtime_error(0x0AU);
+  (void)hooks.dispatch_signal_handler(0x16U);
+  return hooks.exit_process(3U);
+}
 
 RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept {
   return termination_dependencies;

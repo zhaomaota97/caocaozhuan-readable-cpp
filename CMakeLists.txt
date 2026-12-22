@@ -3130,6 +3130,22 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_setup COMMAND action_dialog_setup_test)
 
+  add_executable(action_dialog_command_fill_probe
+    tests/support/action_dialog_command_fill_probe.cpp)
+  target_link_libraries(action_dialog_command_fill_probe PRIVATE caocao_core)
+  target_include_directories(action_dialog_command_fill_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_command_fill_test
+    tests/action_dialog_command_fill_test.cpp)
+  target_link_libraries(action_dialog_command_fill_test PRIVATE caocao_core)
+  target_include_directories(action_dialog_command_fill_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_command_fill_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_command_fill
+    COMMAND action_dialog_command_fill_test)
+
   add_executable(action_dialog_role_reset_probe
     tests/support/action_dialog_role_reset_probe.cpp)
   target_link_libraries(action_dialog_role_reset_probe PRIVATE caocao_core)
@@ -6765,6 +6781,19 @@ if(BUILD_TESTING)
     tests/support/runtime_abort_bridge_probe.cpp)
   target_link_libraries(runtime_abort_bridge_probe PRIVATE caocao_core)
   target_include_directories(runtime_abort_bridge_probe PRIVATE tests/support)
+
+  add_executable(runtime_termination_test
+    tests/runtime_termination_test.cpp)
+  target_link_libraries(runtime_termination_test PRIVATE caocao_core)
+  target_include_directories(runtime_termination_test PRIVATE tests)
+  target_compile_definitions(runtime_termination_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME runtime_termination COMMAND runtime_termination_test)
+
+  add_executable(runtime_termination_probe
+    tests/support/runtime_termination_probe.cpp)
+  target_link_libraries(runtime_termination_probe PRIVATE caocao_core)
+  target_include_directories(runtime_termination_probe PRIVATE tests/support)
 
   add_executable(unit_status_transfer_test
     tests/unit_status_transfer_test.cpp)
