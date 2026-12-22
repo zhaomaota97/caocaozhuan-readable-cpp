@@ -24,6 +24,7 @@ add_library(caocao_core
   src/native/action_dialog_value_initialization.cpp
   src/native/action_dialog_record_refresh.cpp
   src/native/action_dialog_setup.cpp
+  src/native/action_dialog_width_query.cpp
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
@@ -2379,6 +2380,22 @@ if(BUILD_TESTING)
   target_compile_definitions(action_dialog_setup_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_setup COMMAND action_dialog_setup_test)
+
+  add_executable(action_dialog_width_query_probe
+    tests/support/action_dialog_width_query_probe.cpp)
+  target_link_libraries(action_dialog_width_query_probe PRIVATE caocao_core)
+  target_include_directories(action_dialog_width_query_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_width_query_test
+    tests/action_dialog_width_query_test.cpp)
+  target_link_libraries(action_dialog_width_query_test PRIVATE caocao_core)
+  target_include_directories(action_dialog_width_query_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_width_query_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_width_query
+    COMMAND action_dialog_width_query_test)
 
   add_executable(map_picture_overlay_test
     tests/map_picture_overlay_test.cpp)

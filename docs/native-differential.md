@@ -7109,3 +7109,21 @@ python tools/run_action_dialog_setup_differential.py `
 
 All four snapshots match with output SHA-256
 `61d4f06d9802d700b9341bea9c71dfdb9f09d0390b895f18363d92b6ea7b2330`.
+
+The action-dialog width query `0x0046C4B9` is differential-verified with six
+native snapshots. The suite replaces the `SendMessageA` import and compares the
+complete ordered measurement calls, fixed primary and alternate text pointers,
+window handles, mode branch, signed threshold behavior at 51 pixels, repeated
+query behavior and final 32-bit wrapped result. Vectors cover the exact boundary,
+negative measurements, high-bit mode values and both text branches.
+
+```powershell
+python tools/run_action_dialog_width_query_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_width_query_probe.exe `
+  --output verification/action-dialog-width-query.json
+```
+
+All six snapshots match with output SHA-256
+`42ef03b824fe84768c30c2531ee1d4b82dfa35f0cd37566c01cfb4349496a978`.
