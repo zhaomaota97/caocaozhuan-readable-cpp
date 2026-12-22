@@ -180,6 +180,13 @@ void __fastcall animate_unit_attack_frames(
     void* receiver, void* unused_edx, void* state_record,
     const void* overlay_bitmap) noexcept;
 
+// Native function 0x004446D1. Load and magnify four UNIT_ATK.E5 frames, then
+// play the attack sound and draw the complete four-frame sequence twice, with a
+// two-tick wait after every frame.
+void __fastcall animate_repeated_unit_attack_sequence(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
 // Native function 0x00448524. Select the front or back state record from the
 // caller's side argument, swap the overlay object to the other slot, and invoke
 // the action entry selected by the low byte of the action argument.

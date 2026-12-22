@@ -349,6 +349,9 @@ function snapshot(vector) {
   } else if (vector.function === "44496") {
     callThiscallTwoArguments(0x00444496, receiver, address32(header),
                              address32(overlay));
+  } else if (vector.function === "446D1") {
+    callThiscallTwoArguments(0x004446d1, receiver, address32(header),
+                             address32(overlay));
   } else {
     installDispatchHooks();
     callThiscallTwoArguments(0x00448524, dispatchState, vector.side,

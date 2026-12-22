@@ -3,7 +3,7 @@
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const auto vectors = dialog_icon_render_test_support::load_vectors(argv[1]);
-  if (vectors.size() != 35U) return 1;
+  if (vectors.size() != 37U) return 1;
   for (const auto& vector : vectors) {
     (void)dialog_icon_render_test_support::run(vector);
   }

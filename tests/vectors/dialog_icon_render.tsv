@@ -28,6 +28,8 @@ large-attack-icon-unreversed	442EA	00000130	FFFFFFF8	05	00	00	02	0B
 large-attack-frames	44496	00000140	00000028	04	00	00	01	0C
 large-attack-frames-unreversed	44496	00000150	00000024	06	00	00	02	0D
 large-attack-frames-wrapped-position	44496	80000160	FFFFFFF0	FF	00	00	01	03
+repeated-attack-sequence	446D1	00000140	00000028	04	00	00	01	0C
+repeated-attack-sequence-unreversed	446D1	00000150	FFFFFFF8	07	00	00	02	0E
 dispatch-front-unit-icon	448524	00000120	00000030	01	00	00	01	07
 dispatch-back-guarded-icon	448524	00000120	00000030	01	01	05	01	07
 dispatch-back-eleven-icon	448524	00000120	00000030	01	01	0B	02	07
