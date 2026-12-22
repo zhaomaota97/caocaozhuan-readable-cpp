@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
@@ -23,6 +24,18 @@ using DialogIconBlitEntry = void(__fastcall*)(
     void* receiver, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint32_t width, std::int32_t height, const std::uint8_t* pixels,
     void* bitmap_header) noexcept;
+using DialogIconActionEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx, void* state,
+    const void* overlay_bitmap) noexcept;
+using DialogIconRefreshEntry = void(__fastcall*)(
+    void* record, void* unused_edx, std::uint32_t state) noexcept;
+using DialogIconDeadlineEntry = void(__fastcall*)(
+    void* timing, void* unused_edx, std::uint32_t amount) noexcept;
+using DialogIconWaitEntry = void(__cdecl*)() noexcept;
+using DialogIconClassEntry = std::uint32_t(__fastcall*)(
+    const void* record, void* unused_edx) noexcept;
+using DialogIconActionSoundEntry = void(__cdecl*)(
+    std::uint32_t selector) noexcept;
 
 struct DialogIconRenderDependencies {
   DialogIconLookupEntry lookup_container;
@@ -35,8 +48,26 @@ struct DialogIconRenderDependencies {
   DialogIconBlitEntry blit_bitmap;
 };
 
+struct DialogIconActionDependencies {
+  DialogIconLookupEntry lookup_container;
+  DialogIconMagnifyEntry magnify_bitmap;
+  DialogIconSoundEntry play_sound;
+  DialogIconFrameEntry retain_frame;
+  DialogIconFrameEntry release_frame;
+  DialogIconDrawEntry draw_bitmap;
+  DialogIconBlitEntry blit_bitmap;
+  DialogIconRefreshEntry refresh_action_image;
+  DialogIconDeadlineEntry set_deadline;
+  DialogIconWaitEntry wait_for_deadline;
+  DialogIconClassEntry action_class;
+  DialogIconActionSoundEntry play_action_sound;
+  std::array<DialogIconActionEntry, 16> dispatch;
+};
+
 DialogIconRenderDependencies& dialog_icon_render_dependencies() noexcept;
 void reset_dialog_icon_render_dependencies() noexcept;
+DialogIconActionDependencies& dialog_icon_action_dependencies() noexcept;
+void reset_dialog_icon_action_dependencies() noexcept;
 
 // Native function 0x00443D8D. Clear the shared 0x4000-byte icon buffer, retain
 // a render frame, draw the supplied overlay state, blit the empty 0x60-by-0x60
@@ -57,5 +88,46 @@ void __fastcall draw_dialog_icon_variant_zero(
 void __fastcall draw_dialog_icon_variant_eleven(
     void* receiver, void* unused_edx, void* bitmap_header,
     const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444CCF. Toggle the action image between states one and
+// three, refresh the linked record, then draw the normal unit icon with sound
+// six. The toggle is based on record byte 0x0E and preserves both refresh paths.
+void __fastcall toggle_dialog_icon_state_record(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444BBF. Magnify two consecutive 0x30-by-0x30 frames into
+// the two 0x4000-byte shared icon slots, play sound eight, and alternate the
+// frames six times with an eight-tick wait after each draw.
+void __fastcall animate_alternating_dialog_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444DAD. Magnify two action frames, play sound six, then
+// move the icon by one pixel in the direction selected by record byte 0x0E for
+// four one-tick frames, holding each magnified frame for two updates.
+void __fastcall animate_dialog_icon_short_step(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444939. Begin with the linked record's action class and
+// corresponding action sound, then animate four one-pixel steps with the
+// opposite direction rule and two updates per magnified frame.
+void __fastcall animate_dialog_icon_action_short_step(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444A7C. Repeat action-class lookup and sound for each of
+// four larger 0x18-pixel steps, with two updates per magnified frame.
+void __fastcall animate_dialog_icon_action_long_step(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00448524. Select the front or back state record from the
+// caller's side argument, swap the overlay object to the other slot, and invoke
+// the action entry selected by the low byte of the action argument.
+void __fastcall dispatch_dialog_icon_action(
+    void* receiver, void* unused_edx, std::uint32_t side,
+    std::uint32_t action) noexcept;
 
 }  // namespace caocao::native

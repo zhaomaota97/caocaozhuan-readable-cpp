@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred one of 2,968 behaviour-bearing native
+Two thousand three hundred seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 667 untranslated functions; no function is marked draft or
+The remaining inventory is 661 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -88,13 +88,17 @@ separate pixel and bitmap-header objects rather than one combined bitmap.
 WinMM and Koeicda imports are muted before native execution. Output SHA-256 is
 `124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
 
-The first three dialog-icon renderers `0x00443CE6`, `0x00443D8D` and
-`0x00444243` are differential-verified with nine native snapshots. The suite
-covers the cleared empty icon, unit-index scaling by `0x6300`, resource bases
-`0x4800` and `0x5100`, 48-to-96 pixel magnification, sound `8` with restart
-`1`, frame retain/release ordering, and the final `0x60`-by-`0x60` blit.
-WinMM and Koeicda imports are muted before native execution. Output SHA-256 is
-`c9b0867d9c000c0eee89749a34d0a5475d82beedbb9faad0ed935718ed4a0e2a`.
+The first three dialog-icon renderers, five adjacent state/action animations,
+and the sixteen-way dispatcher at `0x00448524` are differential-verified with
+twenty-four native snapshots. The suite covers front/back state exchange,
+low-byte action selection and invalid actions, alternating frames, both
+eight-pixel direction rules, larger `0x18`-pixel steps, linked action-class
+sound ordering, state-byte toggling, unit-index scaling by `0x6300`, resource
+bases `0x2400/0x4800/0x5100`, 48-to-96 pixel magnification, sounds `6/8` with
+restart `1`, frame retain/release ordering, and the final `0x60`-by-`0x60`
+blit. WinMM and Koeicda imports are muted before native execution. Output
+SHA-256 is
+`c6f81736c75da59c6622a03e2ba1a6651e15eaedd7ce5c3fc1a114d66f2b8043`.
 
 The text-dialog chain `0x004664CB`, `0x0043DD2B` and `0x0043DCDC` is
 differential-verified with nine native snapshots. The suite covers the 0x98-byte

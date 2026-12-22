@@ -1,10 +1,25 @@
-case	function	receiver_y	bitmap_x	unit
-empty-unit-zero	43D8D	00000120	00000020	00
-empty-negative-y	43D8D	80000120	00000030	07
-empty-wrapped-x	43D8D	00000080	FFFFFFF0	FF
-variant-zero-unit-zero	43CE6	00000120	00000020	00
-variant-zero-unit-one	43CE6	00000130	00000024	01
-variant-zero-unit-127	43CE6	00000140	00000028	7F
-variant-eleven-unit-zero	44243	00000120	00000020	00
-variant-eleven-unit-17	44243	00000130	00000024	11
-variant-eleven-unit-255	44243	00000140	00000028	FF
+case	function	receiver_y	bitmap_x	unit	side	action	direction	action_class
+empty-unit-zero	43D8D	00000120	00000020	00	00	00	01	07
+empty-negative-y	43D8D	80000120	00000030	07	00	00	01	07
+empty-wrapped-x	43D8D	00000080	FFFFFFF0	FF	00	00	01	07
+variant-zero-unit-zero	43CE6	00000120	00000020	00	00	00	01	07
+variant-zero-unit-one	43CE6	00000130	00000024	01	00	00	01	07
+variant-zero-unit-127	43CE6	00000140	00000028	7F	00	00	01	07
+variant-eleven-unit-zero	44243	00000120	00000020	00	00	00	01	07
+variant-eleven-unit-17	44243	00000130	00000024	11	00	00	01	07
+variant-eleven-unit-255	44243	00000140	00000028	FF	00	00	01	07
+toggle-direction-one	44CCF	00000120	00000030	03	00	00	01	07
+toggle-other-direction	44CCF	00000130	FFFFFFF8	05	00	00	02	0A
+alternate-six-frames	44BBF	00000140	00000028	02	00	00	01	07
+short-step-direction-one	44DAD	00000120	00000030	01	00	00	01	07
+short-step-other-direction	44DAD	00000120	FFFFFFF4	04	00	00	02	07
+action-short-step-direction-one	44939	00000120	00000030	01	00	00	01	09
+action-short-step-other-direction	44939	00000120	FFFFFFF4	04	00	00	02	0B
+action-long-step-direction-one	44A7C	00000120	00000030	01	00	00	01	03
+action-long-step-other-direction	44A7C	00000120	FFFFFFF4	04	00	00	02	0D
+dispatch-front-unit-icon	448524	00000120	00000030	01	00	00	01	07
+dispatch-back-guarded-icon	448524	00000120	00000030	01	01	05	01	07
+dispatch-back-eleven-icon	448524	00000120	00000030	01	01	0B	02	07
+dispatch-back-empty-icon	448524	00000120	00000030	01	01	0D	01	07
+dispatch-invalid-branch	448524	00000120	00000030	01	00	10	01	07
+dispatch-action-low-byte	448524	00000120	00000030	01	01	0100	01	07

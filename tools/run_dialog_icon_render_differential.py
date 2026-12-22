@@ -28,6 +28,10 @@ def load_vectors(path):
                 "receiver_y": u32("receiver_y"),
                 "bitmap_x": u32("bitmap_x"),
                 "unit": u32("unit"),
+                "side": u32("side"),
+                "action": u32("action"),
+                "direction": u32("direction"),
+                "action_class": u32("action_class"),
             })
     if not result:
         raise ValueError("dialog-icon vector file is empty")
@@ -42,7 +46,7 @@ def reference_digest():
     raise RuntimeError("Ekd5.exe is absent from the reference manifest")
 
 
-def run_native(vectors, executable, working_directory):
+def run_native_batch(vectors, executable, working_directory):
     finished = threading.Event()
     payloads = []
     errors = []
@@ -84,6 +88,17 @@ def run_native(vectors, executable, working_directory):
             device.kill(pid)
         except frida.ProcessNotFoundError:
             pass
+
+
+def run_native(vectors, executable, working_directory):
+    rows = []
+    for vector in vectors:
+        try:
+            rows.extend(run_native_batch([vector], executable,
+                                         working_directory))
+        except Exception as error:
+            raise RuntimeError(f"{vector['name']}: {error}") from error
+    return rows
 
 
 def main():
@@ -133,7 +148,9 @@ def main():
             "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
             "vectorCount": len(vectors),
             "outputSha256": output_digest,
-            "functions": ["0x00443CE6", "0x00443D8D", "0x00444243"],
+            "functions": ["0x00443CE6", "0x00443D8D", "0x00444243",
+                          "0x00448524", "0x00444CCF", "0x00444BBF",
+                          "0x00444DAD", "0x00444939", "0x00444A7C"],
         }, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {len(vectors)} dialog-icon snapshots match")
     print("output sha256: " + output_digest)

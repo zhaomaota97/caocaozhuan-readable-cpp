@@ -5,6 +5,9 @@ const moduleBase = Process.getModuleByName("Ekd5.exe").base;
 const keepAlive = [];
 let iconAddress = null;
 let sourceAddress = null;
+let linkedRecordAddress = null;
+let currentActionClass = 0;
+let currentDispatchAction = null;
 let events = "";
 
 function address(va) {
@@ -85,6 +88,11 @@ function containerName(container) {
   return "bad";
 }
 
+function inRegion(pointer, base, size) {
+  const distance = pointer.sub(base);
+  return distance.compare(ptr(0)) >= 0 && distance.compare(ptr(size)) < 0;
+}
+
 const lookup = new NativeCallback((container, offset, first, count) => {
   const name = containerName(container);
   event("lookup:" + name + ":offset=" + hex32(offset) + ":first=" +
@@ -100,8 +108,10 @@ const clear = new NativeCallback((destination, value, bytes) => {
 }, "pointer", ["pointer", "int32", "uint"], "mscdecl");
 
 const magnify = new NativeCallback((source, output, width, height) => {
-  event("magnify:source=" + (source.equals(sourceAddress) ? "unit" : "bad") +
-        ":output=" + (output.equals(iconAddress) ? "image" : "bad") +
+  event("magnify:source=" + (inRegion(source, sourceAddress, 0x2000) ?
+                              "unit" : "bad") +
+        ":output=" + (inRegion(output, iconAddress, 0x8000) ?
+                        "image" : "bad") +
         ":width=" + hex32(width) + ":height=" + hex32(height));
 }, "void", ["pointer", "pointer", "uint", "uint"], "mscdecl");
 
@@ -115,6 +125,30 @@ const retain = new NativeCallback(() => event("retain"), "void", [],
                                   "mscdecl");
 const release = new NativeCallback(() => event("release"), "void", [],
                                    "mscdecl");
+
+const refresh = new NativeCallback((record, state) => {
+  event("refresh:record=" +
+        (record.equals(linkedRecordAddress) ? "linked" : "bad") +
+        ":state=" + hex32(state));
+}, "void", ["pointer", "uint"], "mscdecl");
+
+const deadline = new NativeCallback((timing, amount) => {
+  event("deadline:timing=" +
+        (address32(timing) === 0x004b1b18 ? "global" : "bad") +
+        ":amount=" + hex32(amount));
+}, "void", ["pointer", "uint"], "mscdecl");
+
+const wait = new NativeCallback(() => event("wait"), "void", [], "mscdecl");
+
+const actionClass = new NativeCallback(record => {
+  event("action-class:record=" +
+        (record.equals(linkedRecordAddress) ? "linked" : "bad"));
+  return currentActionClass;
+}, "uint8", ["pointer"], "mscdecl");
+
+const actionSound = new NativeCallback(selector => {
+  event("action-sound:selector=" + hex32(selector));
+}, "void", ["uint"], "mscdecl");
 
 const configure = new NativeCallback((surface, color, mode) => {
   event("configure:" + hex32(surface) + ":" + hex32(color) + ":" +
@@ -130,13 +164,19 @@ const copy = new NativeCallback((source, destination, bytes) => {
 }, "void", ["pointer", "pointer", "uint"], "mscdecl");
 
 keepAlive.push(lookup, clear, magnify, sound, retain, release, configure,
-               surfaceDraw, copy);
+               surfaceDraw, copy, refresh, deadline, wait, actionClass,
+               actionSound);
 install(0x47fa40, lookup, 3);
 Interceptor.replace(address(0x480b30), clear);
 Interceptor.replace(address(0x430a76), magnify);
 install(0x47467a, sound, 2);
 Interceptor.replace(address(0x41e5db), retain);
 Interceptor.replace(address(0x41e5f6), release);
+install(0x43fd34, refresh, 1);
+install(0x403340, deadline, 1);
+Interceptor.replace(address(0x42c4e0), wait);
+install(0x43b470, actionClass, 0);
+Interceptor.replace(address(0x43f4d3), actionSound);
 Interceptor.replace(address(0x47d1f1), configure);
 Interceptor.replace(address(0x47e09b), surfaceDraw);
 Interceptor.replace(address(0x47fcfd), copy);
@@ -150,31 +190,111 @@ const drawVariantEleven = new NativeFunction(
     address(0x444243), "void", ["pointer", "pointer", "pointer"], "thiscall");
 keepAlive.push(drawEmpty, drawVariantZero, drawVariantEleven);
 
+let dispatchHooksInstalled = false;
+
+function dispatchEvent(index, receiver, state, overlay) {
+  const stateOffset = state.sub(receiver).toInt32();
+  const overlayOffset = overlay.sub(receiver).toInt32();
+  event("dispatch:index=" + hex32(index) + ":state=" +
+        (stateOffset === 4 ? "front" : "back") + ":overlay=" +
+        (overlayOffset === 0x30 ? "back" : "front"));
+}
+
+function makeDispatchProbe(index) {
+  return new NativeCallback((receiver, state, overlay) => {
+    dispatchEvent(index, receiver, state, overlay);
+  }, "void", ["pointer", "pointer", "pointer"], "mscdecl");
+}
+
+function installDispatchHooks() {
+  if (dispatchHooksInstalled) return;
+  dispatchHooksInstalled = true;
+  const addresses = [0x443ce6, 0x44ccf, 0x44a7c, 0x44939, 0x44dad,
+                     0x443dff, 0x443f51, 0x440f1, 0x442ea, 0x44496,
+                     0x446d1, 0x444243, 0x44bbf, 0x443d8d, 0x44eea,
+                     0x45943];
+  if (currentDispatchAction === null || currentDispatchAction > 0xf) return;
+  const callback = makeDispatchProbe(currentDispatchAction);
+  keepAlive.push(callback);
+  install(addresses[currentDispatchAction], callback, 2);
+  Interceptor.flush();
+}
+
+function callThiscallTwoArguments(target, receiver, first, second) {
+  const code = [0x55, 0x89, 0xe5, 0x68, 0, 0, 0, 0, 0x68, 0, 0, 0, 0,
+                0xb9, 0, 0, 0, 0, 0xb8, 0, 0, 0, 0, 0xff, 0xd0, 0xc9,
+                0xc3];
+  const stub = Memory.alloc(32);
+  Memory.patchCode(stub, code.length, cursor => cursor.writeByteArray(code));
+  stub.add(4).writeU32(second);
+  stub.add(9).writeU32(first);
+  stub.add(14).writeU32(address32(receiver));
+  stub.add(19).writeU32(target);
+  const call = new NativeFunction(stub, "void", [], "mscdecl");
+  keepAlive.push(stub, call);
+  call();
+}
+
 function snapshot(vector) {
   events = "";
   const receiver = Memory.alloc(0x84);
   const header = Memory.alloc(0x28);
   const overlay = Memory.alloc(0x28);
+  const dispatchState = Memory.alloc(0x84);
   receiver.writeByteArray(new Array(0x84).fill(0xa5));
   header.writeByteArray(new Array(0x28).fill(0xa5));
   overlay.writeByteArray(new Array(0x28).fill(0xa5));
+  dispatchState.writeByteArray(new Array(0x84).fill(0xa5));
   receiver.add(0x80).writeU32(vector.receiver_y);
   header.add(0x20).writeU32(vector.bitmap_x);
   header.add(0x0d).writeU8(vector.unit);
+  header.add(0x0e).writeU8(vector.direction);
+  header.add(4).writeU32(0x11000000);
+  dispatchState.add(0x80).writeU32(vector.receiver_y);
+  dispatchState.add(0x24).writeU32(vector.bitmap_x);
+  dispatchState.add(4).writeU32(0x11000000);
+  dispatchState.add(0x0d).writeU8(vector.unit);
+  dispatchState.add(0x0e).writeU8(vector.direction);
   iconAddress = Memory.alloc(0x4000);
   iconAddress.writeByteArray(new Array(0x4000).fill(0xa5));
   sourceAddress = ptr("0x10004000");
+  linkedRecordAddress = ptr("0x11000000");
+  currentActionClass = vector.action_class;
+  currentDispatchAction = (vector.action >>> 0) & 0xff;
 
   if (vector.function === "43D8D") {
     drawEmpty(receiver, header, overlay);
   } else if (vector.function === "43CE6") {
     drawVariantZero(receiver, header, overlay);
-  } else {
+  } else if (vector.function === "44243") {
     drawVariantEleven(receiver, header, overlay);
+  } else if (vector.function === "44CCF") {
+    callThiscallTwoArguments(0x00444ccf, receiver, address32(header),
+                             address32(overlay));
+  } else if (vector.function === "44BBF") {
+    callThiscallTwoArguments(0x00444bbf, receiver, address32(header),
+                             address32(overlay));
+  } else if (vector.function === "44DAD") {
+    callThiscallTwoArguments(0x00444dad, receiver, address32(header),
+                             address32(overlay));
+  } else if (vector.function === "44939") {
+    callThiscallTwoArguments(0x00444939, receiver, address32(header),
+                             address32(overlay));
+  } else if (vector.function === "44A7C") {
+    callThiscallTwoArguments(0x00444a7c, receiver, address32(header),
+                             address32(overlay));
+  } else {
+    installDispatchHooks();
+    callThiscallTwoArguments(0x00448524, dispatchState, vector.side,
+                             vector.action);
   }
   iconAddress = null;
   sourceAddress = null;
-  return "case=" + vector.name + "|result=00000000|events=" + events;
+  linkedRecordAddress = null;
+  return "case=" + vector.name + "|result=00000000|x=" +
+      hex32(vector.function === "448524" ? dispatchState.add(0x24).readU32() :
+            header.add(0x20).readU32()) +
+      "|direction=" + hex32(header.add(0x0e).readU8()) + "|events=" + events;
 }
 
 try {
