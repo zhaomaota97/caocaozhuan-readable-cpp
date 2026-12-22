@@ -6622,3 +6622,21 @@ python tools/run_action_ready_check_differential.py `
 
 All six snapshots match with output SHA-256
 `7f8c625795349e5d8f89530db067cf3b574eec28dcb47c49fedbf00cc9cbb81d`.
+
+The action-panel initializer `0x004061FC` is differential-verified with six
+native snapshots. The suite replaces unit/class lookup, target coordinates,
+two-byte copy, special-class lookup, four fills, candidate expansion, the two
+predicates and the fixed-state store. It compares every initialized byte,
+dword, candidate-array boundary, expansion seed, state field and call order for
+normal, duplicate-unit, alternate-class and `0xFE`/`0xFF` edge vectors.
+
+```powershell
+python tools/run_action_panel_initialize_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_panel_initialize_probe.exe `
+  --output verification/action-panel-initialize.json
+```
+
+All six snapshots match with output SHA-256
+`6a10e82020537b186d461010d95462a288303d1ee0443c857824ef58f46533a1`.

@@ -1,0 +1,7 @@
+name	acting	target	class_id	coordinates	special	state_zero	class_below	expanded
+full	03	05	0a	1516	02	01	01	aabb
+no-store	04	06	0b	2324	03	00	00	ccdd
+edge	ff	fe	00	1020	ff	01	00	1234
+duplicate	07	07	0b	c3c4	2b	01	01	5566
+alternate	01	01	00	0000	00	00	01	7778
+wraps	02	ff	80	7f80	2a	01	00	8899
