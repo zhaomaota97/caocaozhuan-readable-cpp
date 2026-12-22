@@ -1,0 +1,11 @@
+name	status	global_flags	fallback	unit_index	mode	flags	packed	expand_result
+fallback	00	00	a7	05	02	03	1234	ff
+fallback-masked-unit	ff	fb	5a	12345678	00	00	abcd	ff
+status-seven-accepted	07	00	11	02	01	00	1020	00
+status-seven-sentinel	07	00	11	05	02	04	3040	ff
+status-seven-last-unit	07	00	11	72	ff	fe	f0e1	fe
+global-flag-accepted	00	04	a7	03	03	05	5060	00
+global-flag-sentinel	00	04	a7	04	00	ff	7080	ff
+global-mask-ignored	00	fb	a5	06	09	07	90a0	01
+global-other-bits	00	08	3c	07	10	20	b0c0	7f
+extreme-pack	07	00	00	08	ff	ff	ffff	00

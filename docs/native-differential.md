@@ -6910,3 +6910,22 @@ python tools/run_action_unit_frame_animation_differential.py `
 
 All twelve snapshots match with output SHA-256
 `32a79d60d668aa9537f099bfb9970210715d5b7c01200bc5860bf763d6e2ae43`.
+
+The unit range-destination validator `0x0043E273` is differential-verified with
+ten native snapshots. The suite executes the shipped cdecl entry while
+replacing the status, coordinate, range-expansion and global-byte dependencies.
+It compares the complete ordered event stream for status fallback, the masked
+unit index, status-seven acceptance and `0xFF` rejection, the last table entry,
+global bit-2 acceptance and rejection, ignored global bits, and extreme packed
+coordinates.
+
+```powershell
+python tools/run_unit_range_check_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/unit_range_check_probe.exe `
+  --output verification/unit-range-check.json
+```
+
+All ten snapshots match with output SHA-256
+`8fb3319dc412c6d10626759bfb69bb9efb97f1fb004fdf83460f95a92850854e`.

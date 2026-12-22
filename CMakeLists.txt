@@ -130,6 +130,7 @@ add_library(caocao_core
   src/native/action_value_record_draw.cpp
   src/native/action_unit_card_draw.cpp
   src/native/action_unit_frame_animation.cpp
+  src/native/unit_range_check.cpp
   src/native/action_sound_dispatch.cpp
   src/native/action_sound_result.cpp
   src/native/action_sound_state.cpp
@@ -1699,6 +1700,19 @@ if(BUILD_TESTING)
   add_test(NAME action_unit_frame_animation
     COMMAND action_unit_frame_animation_test
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_unit_frame_animation.tsv)
+
+  add_executable(unit_range_check_probe
+    tests/support/unit_range_check_probe.cpp)
+  target_link_libraries(unit_range_check_probe PRIVATE caocao_core)
+  target_include_directories(unit_range_check_probe PRIVATE tests/support)
+
+  add_executable(unit_range_check_test
+    tests/unit_range_check_test.cpp)
+  target_link_libraries(unit_range_check_test PRIVATE caocao_core)
+  target_include_directories(unit_range_check_test PRIVATE tests)
+  add_test(NAME unit_range_check
+    COMMAND unit_range_check_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/unit_range_check.tsv)
 
   add_executable(action_panel_update_probe
     tests/support/action_panel_update_probe.cpp)
