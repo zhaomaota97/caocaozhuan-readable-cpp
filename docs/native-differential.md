@@ -8819,6 +8819,25 @@ python tools\run_startup_action_text_differential.py `
 All eight snapshots match with output SHA-256
 `1c604d7b2cd820d8e1b164a8a4836a9d5fa91ecb33446861dd881525561de335`.
 
+The action status text command `0x00413911` is differential-verified with eight
+native snapshots. The worker keeps the shipped selector order, mode gate,
+line-marker copy and final status dispatch, replacing only those external
+boundaries. Coverage includes normal mode-three dispatch, the non-mode return,
+both low-word `0x8000` selectors, the source pointer sentinel, the `0xFFFF`
+second-word rejection, control-byte copying, the `0x0A 0x26` terminator and
+high-byte text.
+
+```powershell
+python tools\run_action_status_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_status_dispatch_probe.exe `
+  --output verification\action_status_dispatch.json
+```
+
+All eight snapshots match with output SHA-256
+`6d04a98688feff900c0baeadce4a842cbbde91519092231f2d9d1ad18c29e94a`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
