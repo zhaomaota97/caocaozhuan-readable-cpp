@@ -547,10 +547,10 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     /MAP
     /DELAYLOAD:koeicda.dll
     /DELAYLOAD:AutoDLL.dll
-    /EXPORT:Native_004817e0
-    /EXPORT:FUN_004755b4
-    /EXPORT:FUN_00475264
-    /EXPORT:FUN_00474e57)
+    /EXPORT:crt_program_entry
+    /EXPORT:run_game_application
+    /EXPORT:create_game_main_window
+    /EXPORT:game_main_window_procedure)
   target_link_libraries(caocao_host PRIVATE
     comctl32 gdi32 shell32 user32 winmm delayimp
     ${KOEICDA_IMPORT_LIBRARY} ${AUTODLL_IMPORT_LIBRARY})

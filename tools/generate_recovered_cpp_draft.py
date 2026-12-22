@@ -26,6 +26,16 @@ ABSOLUTE_ADDRESS = re.compile(
     r'\[(?:[A-Za-z0-9_]+:)?0x([0-9A-Fa-f]+)\]',
     re.IGNORECASE)
 
+# These host-facing entries must be discoverable by readable names. Their
+# original addresses remain in the ledger and in the generated evidence
+# comments; no executable export or declaration uses an address as identity.
+READABLE_FUNCTION_NAMES = {
+    '004817e0': 'crt_program_entry',
+    '004755b4': 'run_game_application',
+    '00475264': 'create_game_main_window',
+    '00474e57': 'game_main_window_procedure',
+}
+
 
 @lru_cache(maxsize=1)
 def byte_global_addresses():
@@ -1009,6 +1019,20 @@ def generate(source, language):
         header, tail = recover_vsprintf_variadic(header, tail)
         body = header + tail
         records.append((address, header, convert(body, address)))
+
+    readable_renames = {
+        function_name(header): READABLE_FUNCTION_NAMES[address]
+        for address, header, _ in records
+        if address in READABLE_FUNCTION_NAMES
+    }
+    renamed_records = []
+    for address, header, body in records:
+        for native_name, readable_name in readable_renames.items():
+            header = replace_symbol(header, native_name, readable_name)
+            body = replace_symbol(body, native_name, readable_name)
+        renamed_records.append((address, header, body))
+    records = renamed_records
+
     prelude = 'native_prelude.hpp' if language == 'cxx' else 'native_prelude_c.h'
     lines = [
         '// Generated translation draft. Do not treat as verified source.',
