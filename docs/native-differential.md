@@ -6929,3 +6929,22 @@ python tools/run_unit_range_check_differential.py `
 
 All ten snapshots match with output SHA-256
 `8fb3319dc412c6d10626759bfb69bb9efb97f1fb004fdf83460f95a92850854e`.
+
+The loyalty-gauge animation `0x0040D2A9` is differential-verified with fourteen
+native snapshots. The suite executes the shipped thiscall entry while replacing
+the saturating byte subtraction, bar renderer, timing waits and pump, and the
+selector-zero action-window renderer. It compares the complete ordered event
+stream and final object byte for zero and exact-maximum updates, five integer
+step sizes, one-byte saturation, values already at or above 100, maximum byte
+deltas, and subtraction below the five-step quotient.
+
+```powershell
+python tools/run_loyalty_gauge_animation_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/loyalty_gauge_animation_probe.exe `
+  --output verification/loyalty-gauge-animation.json
+```
+
+All fourteen snapshots match with output SHA-256
+`0398bb74a9e6a2fadf952e56f31fab2ac4f8475c3136bfa8dab240815ed3c2dc`.

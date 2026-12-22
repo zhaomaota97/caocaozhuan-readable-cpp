@@ -131,6 +131,7 @@ add_library(caocao_core
   src/native/action_unit_card_draw.cpp
   src/native/action_unit_frame_animation.cpp
   src/native/unit_range_check.cpp
+  src/native/loyalty_gauge_animation.cpp
   src/native/action_sound_dispatch.cpp
   src/native/action_sound_result.cpp
   src/native/action_sound_state.cpp
@@ -1713,6 +1714,19 @@ if(BUILD_TESTING)
   add_test(NAME unit_range_check
     COMMAND unit_range_check_test
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/unit_range_check.tsv)
+
+  add_executable(loyalty_gauge_animation_probe
+    tests/support/loyalty_gauge_animation_probe.cpp)
+  target_link_libraries(loyalty_gauge_animation_probe PRIVATE caocao_core)
+  target_include_directories(loyalty_gauge_animation_probe PRIVATE tests/support)
+
+  add_executable(loyalty_gauge_animation_test
+    tests/loyalty_gauge_animation_test.cpp)
+  target_link_libraries(loyalty_gauge_animation_test PRIVATE caocao_core)
+  target_include_directories(loyalty_gauge_animation_test PRIVATE tests)
+  add_test(NAME loyalty_gauge_animation
+    COMMAND loyalty_gauge_animation_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/loyalty_gauge_animation.tsv)
 
   add_executable(action_panel_update_probe
     tests/support/action_panel_update_probe.cpp)
