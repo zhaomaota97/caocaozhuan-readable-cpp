@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred nine of 2,968 behaviour-bearing native functions
+Two thousand two hundred ten of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 759 untranslated functions; no function is marked draft or
+inventory is 758 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2879,3 +2879,11 @@ amounts one, two, three and six, both score caps, failure delays of 2000, 4000
 and 10000, the full 104-record unit-table scan, nested state-band selection and
 the exact zero/`0xFF`/three insertion values. Output SHA-256 is
 `342d4734ee496d7498ca565e26841fe76034bbe1efa6020b45e165e816e61fdd`.
+
+The action-dialog control hit test `0x00469B7E` is differential-verified with
+thirteen native snapshots. It covers disabled controls, an unrelated top-level
+window, direct and one/two-level parent traversal, all three control outcomes,
+no hit, null and secondary window pointers, inclusive left/top and exclusive
+right/bottom rectangle boundaries, and negative screen coordinates. Output
+SHA-256 is
+`8503a10fda913d9a4c31692cb95995e3ba79ed7e547e44549ee5e29c3cbf9d5a`.

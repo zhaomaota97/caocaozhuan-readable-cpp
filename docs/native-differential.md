@@ -7311,3 +7311,23 @@ python tools/run_action_dialog_selection_notification_differential.py `
 
 All twelve snapshots match with output SHA-256
 `cb2525b080e0896866a309f670df14e5eed4074413856a90997c07ee4af9599d`.
+
+The action-dialog control hit test `0x00469B7E` is differential-verified with
+thirteen native snapshots. The suite replaces cursor lookup, point-to-window
+resolution, extended-style query, parent traversal, dialog item lookup, enabled
+state, rectangle query and point containment. It exercises disabled controls,
+an unrelated top-level window, direct and one/two-level parent chains, all three
+control outcomes, no hit, null and secondary window pointers, inclusive
+left/top and exclusive right/bottom rectangle boundaries, and negative screen
+coordinates.
+
+```powershell
+python tools/run_action_dialog_hit_test_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_hit_test_probe.exe `
+  --output verification/action-dialog-hit-test.json
+```
+
+All thirteen snapshots match with output SHA-256
+`8503a10fda913d9a4c31692cb95995e3ba79ed7e547e44549ee5e29c3cbf9d5a`.
