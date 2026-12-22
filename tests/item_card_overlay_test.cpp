@@ -94,6 +94,26 @@ int main() {
         !has(mode_zero, "bitmap=00000010:00000020:00000020:00000020:71000000;")) {
       return 17;
     }
+
+    const auto focus = run_focus(*find("one-middle"));
+    if (count(focus, "offset=") != 3U ||
+        count(focus, "secondary=00000004:00000012:00000000;") != 1U ||
+        count(focus, "title=") != 1U || count(focus, "retain;") != 1U ||
+        count(focus, "release;") != 1U ||
+        !has(focus, "offset=000000c8:000000e0:000001b8:00000140:") ||
+        !has(focus, "title=000000c8:000000e0:000001b8:00000140:")) {
+      return 18;
+    }
+
+    const auto restore = run_restore(*find("one-middle"));
+    if (count(restore, "deadline=00000014;") != 2U ||
+        count(restore, "deadline=0000000a;") != 1U ||
+        count(restore, "wait;") != 3U || count(restore, "retain;") != 3U ||
+        count(restore, "release;") != 3U || count(restore, "offset=") != 3U ||
+        !has(restore, "lookup=004aab68:00000000:00000000:00000004;") ||
+        !has(restore, "bitmap=00000000:00000040:00000270:00000180:70000000;")) {
+      return 19;
+    }
   } catch (const std::exception&) {
     return 40;
   }

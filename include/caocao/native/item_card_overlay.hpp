@@ -55,6 +55,8 @@ using ItemCardPointerEntry = std::uintptr_t (__fastcall*)(
 using ItemCardFormattedTextEntry = void (__cdecl*)(
     const void*, const std::uint8_t*, ...) noexcept;
 using ItemCardDelayEntry = void (__cdecl*)(std::int32_t) noexcept;
+using ItemCardDialogBitmapEntry = void (__fastcall*)(
+    void*, void*, const void*, std::uint32_t) noexcept;
 
 struct ItemCardOverlayDependencies {
   ItemCardResourceEntry construct_resource_4032b0;
@@ -83,6 +85,7 @@ struct ItemCardOverlayDependencies {
   ItemCardPointerEntry pointer_self_45f710;
   ItemCardFormattedTextEntry draw_formatted_text_40faa0;
   ItemCardDelayEntry delay_42c646;
+  ItemCardDialogBitmapEntry draw_dialog_bitmap;
 };
 
 using ItemCardFieldEntry = std::uint32_t (__fastcall*)(const void*, void*) noexcept;
@@ -117,5 +120,17 @@ void __cdecl draw_map_offset_bitmap_451913(
 void __fastcall render_item_card_overlay_44b046(
     void* unused_ecx, void*, ItemCardRectangle* rectangle,
     std::int32_t width, const std::uint8_t* slot_ids) noexcept;
+
+// Native function 0x00443653. Derive the centered 0xF0-by-0x60 pause label
+// rectangle with unsigned midpoint arithmetic, draw its three shadowed passes,
+// configure the fixed secondary surface, and draw the label.
+void __fastcall draw_centered_pause_text(
+    void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x00448FF5. Restore the 0x270-by-0x180 pause backdrop,
+// redraw both dialog records, draw the centered pause label, redraw the dialog
+// records, and preserve the native 0x14/0x14/10 tick waits.
+void __fastcall restore_pause_screen(
+    void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

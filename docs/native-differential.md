@@ -25,11 +25,15 @@ The executable SHA-256 must match `reference/manifests/reference-modules.json`.
 This prevents a different game build from being accepted as the oracle.
 
 The item-card suite invokes `0x0044B046` through its discarded-ECX, three-stack
-argument boundary and invokes `0x00451913` directly after restoring its native
-entry point. It compares complete construct/open/decode/close/destruct order,
-banner and card geometry, five texture draws and eight line draws per card,
-text-cursor calls, record pointers, delay order, final rectangles and both
-camera clip modes. Its eight vectors produce sixteen matching snapshots:
+argument boundary, invokes `0x00451913` directly after restoring its native
+entry point, and also compares `0x00443653` plus `0x00448FF5`. It covers the
+complete construct/open/decode/close/destruct order, banner and card geometry,
+five texture draws and eight line draws per card, text-cursor calls, record
+pointers, delay order, final rectangles, both camera clip modes, wrapping pause
+label geometry, three shadow passes, the fixed backdrop and both dialog-record
+redraws around the label. Its eight vectors produce thirty-two matching
+snapshots with output SHA-256
+`7cbeb0aebbdf2dba249b73be0bf583b7526ca77a277aef25481962aaf6c9d6d6`:
 
 ```powershell
 python tools/run_item_card_overlay_differential.py `

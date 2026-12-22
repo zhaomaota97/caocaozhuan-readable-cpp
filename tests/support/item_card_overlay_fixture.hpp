@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/dialog_surface_blits.hpp>
 #include <caocao/native/item_card_overlay.hpp>
 
 #include <array>
@@ -53,6 +54,11 @@ inline std::uint32_t as_u32(std::int32_t value) {
   return std::bit_cast<std::uint32_t>(value);
 }
 
+inline void store_u32(
+    void* object, std::size_t offset, std::uint32_t value) {
+  std::memcpy(static_cast<std::uint8_t*>(object) + offset, &value, 4U);
+}
+
 inline std::string bytes_hex(const char* text) {
   std::string result;
   if (text == nullptr) return "null";
@@ -63,6 +69,11 @@ inline std::string bytes_hex(const char* text) {
     result += digits[value & 0x0FU];
   }
   return result;
+}
+
+inline std::string label_hex(const char* text) {
+  const auto address = reinterpret_cast<std::uintptr_t>(text);
+  return address == 0x0048E0F4U ? "fixed=0048e0f4" : bytes_hex(text);
 }
 
 inline void* pointer_from_code(std::uint32_t code) {
@@ -96,7 +107,7 @@ inline void __cdecl offset_text(
   context().trace += "offset=" + hex32(as_u32(left)) + ':' +
       hex32(as_u32(top)) + ':' + hex32(as_u32(right)) + ':' +
       hex32(as_u32(bottom)) + ':' + hex32(as_u32(width)) + ':' +
-      hex32(offset) + ':' + hex32(mode) + ':' + bytes_hex(text) + ':' +
+      hex32(offset) + ':' + hex32(mode) + ':' + label_hex(text) + ':' +
       hex32(flag) + ';';
 }
 
@@ -113,7 +124,7 @@ inline void __cdecl draw_text(
   context().trace += "title=" + hex32(as_u32(rectangle[0])) + ':' +
       hex32(as_u32(rectangle[1])) + ':' + hex32(as_u32(rectangle[2])) + ':' +
       hex32(as_u32(rectangle[3])) + ':' + hex32(as_u32(half_width)) + ':' +
-      hex32(as_u32(height)) + ':' + bytes_hex(text) + ':' +
+      hex32(as_u32(height)) + ':' + label_hex(text) + ':' +
       hex32(center) + ':' + hex32(top_left) + ':' + hex32(length) + ';';
 }
 
@@ -136,6 +147,13 @@ inline void* __fastcall lookup_container(
       hex32(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(object))) +
       ':' + hex32(offset) + ':' + hex32(first) + ':' + hex32(count) + ';';
   return pointer_from_code(0x70000000U + (offset & 0xFFFFU));
+}
+
+inline std::uintptr_t __fastcall dialog_lookup_container(
+    void* object, void* unused_edx, std::uint32_t offset,
+    std::uint32_t first, std::uint32_t count) noexcept {
+  return reinterpret_cast<std::uintptr_t>(lookup_container(
+      object, unused_edx, offset, first, count));
 }
 
 inline void __cdecl draw_bitmap(
@@ -224,6 +242,11 @@ inline void __cdecl set_clip(
       hex32(as_u32(bottom)) + ';';
 }
 
+inline void __cdecl copy_bytes(
+    const void*, void*, std::uint32_t bytes) noexcept {
+  context().trace += "copy=" + hex32(bytes) + ';';
+}
+
 inline std::vector<Vector> load_vectors(const char* path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("failed to open item-card vectors");
@@ -272,7 +295,7 @@ inline void install_overlay_dependencies() {
       &configure_primary, &draw_line, &open_resource, &decode_resource,
       &close_resource, &masked_bitmap, &text_setter, &text_setter,
       &text_setter, &text_setter, &move_text, &pointer_self,
-      &formatted_text, &delay};
+      &formatted_text, &delay, &caocao::native::draw_dialog_bitmap};
 }
 
 inline std::string run(const Vector& vector) {
@@ -305,6 +328,42 @@ inline std::string run_offset(const Vector& vector) {
       vector.icon_state);
   caocao::native::reset_item_card_offset_bitmap_dependencies();
   return "offset:" + vector.name + " trace=" + current.trace;
+}
+
+inline void prepare_pause_object(
+    std::array<std::uint8_t, 0x84>& object, const Vector& vector) {
+  object.fill(0xA5U);
+  store_u32(object.data(), 0x68U, as_u32(vector.left));
+  store_u32(object.data(), 0x6CU, as_u32(vector.right));
+  store_u32(object.data(), 0x70U, as_u32(vector.top));
+  store_u32(object.data(), 0x74U, as_u32(vector.bottom));
+}
+
+inline std::string run_focus(const Vector& vector) {
+  auto& current = context();
+  current.trace.clear();
+  install_overlay_dependencies();
+  alignas(4) std::array<std::uint8_t, 0x84> object{};
+  prepare_pause_object(object, vector);
+  caocao::native::draw_centered_pause_text(
+      object.data(), nullptr);
+  caocao::native::reset_item_card_overlay_dependencies();
+  return "focus:" + vector.name + " trace=" + current.trace;
+}
+
+inline std::string run_restore(const Vector& vector) {
+  auto& current = context();
+  current.trace.clear();
+  install_overlay_dependencies();
+  alignas(4) std::array<std::uint8_t, 0x84> object{};
+  prepare_pause_object(object, vector);
+  caocao::native::dialog_surface_blit_dependencies() = {
+      &configure_primary, &dialog_lookup_container, &draw_bitmap,
+      &copy_bytes};
+  caocao::native::restore_pause_screen(object.data(), nullptr);
+  caocao::native::reset_dialog_surface_blit_dependencies();
+  caocao::native::reset_item_card_overlay_dependencies();
+  return "restore:" + vector.name + " trace=" + current.trace;
 }
 
 }  // namespace item_card_overlay_test_support

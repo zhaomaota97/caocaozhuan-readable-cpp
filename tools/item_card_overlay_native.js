@@ -20,6 +20,10 @@ function bytesHex(pointer) {
   }
   return result;
 }
+function textHex(pointer) {
+  return pointer.sub(moduleBase).add(0x400000).toUInt32() === 0x0048E0F4 ?
+      'fixed=0048e0f4' : bytesHex(pointer);
+}
 function pointerFromCode(value) {
   return ptr('0x' + (value >>> 0).toString(16));
 }
@@ -94,7 +98,7 @@ const offsetText = new NativeCallback(
     (left, top, right, bottom, width, offset, mode, text, flag) => {
   trace += 'offset=' + hex32(left) + ':' + hex32(top) + ':' + hex32(right) +
       ':' + hex32(bottom) + ':' + hex32(width) + ':' + hex32(offset) + ':' +
-      hex32(mode) + ':' + bytesHex(text) + ':' + hex32(flag) + ';';
+      hex32(mode) + ':' + textHex(text) + ':' + hex32(flag) + ';';
 }, 'void', ['int', 'int', 'int', 'int', 'int', 'uint', 'uint', 'pointer',
             'uint'], 'mscdecl');
 const configureSecondary = new NativeCallback((state, color, tail) => {
@@ -107,7 +111,7 @@ const drawText = new NativeCallback(
       hex32(rectangle.add(4).readS32()) + ':' +
       hex32(rectangle.add(8).readS32()) + ':' +
       hex32(rectangle.add(12).readS32()) + ':' + hex32(halfWidth) + ':' +
-      hex32(height) + ':' + bytesHex(text) + ':' + hex32(center) + ':' +
+      hex32(height) + ':' + textHex(text) + ':' + hex32(center) + ':' +
       hex32(topLeft) + ':' + hex32(length) + ';';
 }, 'void', ['pointer', 'int', 'int', 'pointer', 'uint', 'uint', 'uint'],
    'mscdecl');
@@ -170,7 +174,6 @@ const setClip = new NativeCallback((left, top, right, bottom) => {
   trace += 'clip=' + hex32(left) + ':' + hex32(top) + ':' + hex32(right) +
       ':' + hex32(bottom) + ';';
 }, 'void', ['int', 'int', 'int', 'int'], 'mscdecl');
-
 keepAlive.push(constructResource, destroyResource, refreshMap, retainFrame,
                releaseFrame, offsetText, configureSecondary, drawText,
                setDeadline, waitDeadline, lookupContainer, drawBitmap,
@@ -232,6 +235,11 @@ Interceptor.replace(address(0x42C646),
 const clientSlot = moduleBase.add(iat.GetClientRect);
 
 const overlay = makeFastcallThree(0x44B046);
+const drawFocus = new NativeFunction(
+    address(0x443653), 'void', ['pointer'], 'thiscall');
+const restore = new NativeFunction(
+    address(0x448FF5), 'void', ['pointer'], 'thiscall');
+keepAlive.push(drawFocus, restore);
 const camera = address(0x4B4250);
 
 function prepareCamera(vector) {
@@ -260,6 +268,16 @@ function overlaySnapshot(vector) {
       hex32(rectangle.add(12).readS32());
 }
 
+function preparePauseObject(vector) {
+  const object = Memory.alloc(0x84);
+  object.writeByteArray(new Array(0x84).fill(0xA5));
+  object.add(0x68).writeU32(vector.left >>> 0);
+  object.add(0x6C).writeU32(vector.right >>> 0);
+  object.add(0x70).writeU32(vector.top >>> 0);
+  object.add(0x74).writeU32(vector.bottom >>> 0);
+  return object;
+}
+
 try {
   const overlayRows = vectors.map(overlaySnapshot);
   Interceptor.revert(maskedAddress);
@@ -275,10 +293,26 @@ try {
                      vector.icon_state >>> 0);
     return 'offset:' + vector.name + ' trace=' + trace;
   });
+  const focusRows = vectors.map(vector => {
+    current = vector;
+    trace = '';
+    const object = preparePauseObject(vector);
+    drawFocus(object);
+    return 'focus:' + vector.name + ' trace=' + trace;
+  });
+  const restoreRows = vectors.map(vector => {
+    current = vector;
+    trace = '';
+    const object = preparePauseObject(vector);
+    restore(object);
+    return 'restore:' + vector.name + ' trace=' + trace;
+  });
   const rows = [];
   for (let index = 0; index < vectors.length; index++) {
     rows.push(overlayRows[index]);
     rows.push(offsetRows[index]);
+    rows.push(focusRows[index]);
+    rows.push(restoreRows[index]);
   }
   send({rows, done: true});
 } catch (error) {

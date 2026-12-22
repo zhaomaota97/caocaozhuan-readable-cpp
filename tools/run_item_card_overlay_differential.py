@@ -15,7 +15,7 @@ from run_map_phase_transition_differential import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'item_card_overlay.tsv'
 FRIDA_PATH = Path(__file__).with_name('item_card_overlay_native.js')
-PROCEDURES = (0x0044B046, 0x00451913)
+PROCEDURES = (0x0044B046, 0x00451913, 0x00443653, 0x00448FF5)
 IMPORTS = ('GetClientRect',)
 
 

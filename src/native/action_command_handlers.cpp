@@ -1,5 +1,7 @@
 #include <caocao/native/action_command_handlers.hpp>
 
+#include <caocao/native/item_card_overlay.hpp>
+
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -177,8 +179,7 @@ void __cdecl default_finalize_fixed_4b3c80_4498e0() noexcept {
 }
 
 void __cdecl default_restore_fixed_4b3c80_448ff5() noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00448FF5U))(
+  restore_pause_screen(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
       nullptr);
 }

@@ -1,6 +1,7 @@
 #include <caocao/native/item_card_overlay.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/dialog_surface_blits.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/map_camera.hpp>
@@ -32,6 +33,8 @@ constexpr std::uint32_t kImageContainer4ae4c8 = 0x004AE4C8U;
 constexpr std::uint32_t kCardTileOffset = 0x00018DC0U;
 constexpr std::uint32_t kIconOffset = 0x00006900U;
 constexpr std::uint32_t kItemRecordBase = 0x004A1140U;
+constexpr std::uint32_t kPauseBackdropContainer4aab68 = 0x004AAB68U;
+constexpr std::uint32_t kPauseLabelText48e0f4 = 0x0048E0F4U;
 
 std::uint32_t as_u32(std::int32_t value) noexcept {
   return std::bit_cast<std::uint32_t>(value);
@@ -53,6 +56,11 @@ std::int32_t wrapping_subtract(
 std::int32_t wrapped_midpoint(
     std::int32_t high, std::int32_t low) noexcept {
   return wrapping_subtract(high, low) / 2;
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  return *reinterpret_cast<const std::uint32_t*>(
+      static_cast<const std::uint8_t*>(object) + offset);
 }
 
 void* __fastcall default_construct_resource(void* object, void*) noexcept {
@@ -183,6 +191,7 @@ ItemCardOverlayDependencies overlay_dependencies = {
     &default_pointer_self,
     &draw_formatted_text_40faa0,
     &run_cursor_hold_iterations_42c646,
+    &draw_dialog_bitmap,
 };
 
 ItemCardOffsetBitmapDependencies offset_dependencies = {
@@ -304,6 +313,7 @@ void reset_item_card_overlay_dependencies() noexcept {
       &default_pointer_self,
       &draw_formatted_text_40faa0,
       &run_cursor_hold_iterations_42c646,
+      &draw_dialog_bitmap,
   };
 }
 
@@ -394,6 +404,80 @@ void __fastcall render_item_card_overlay_44b046(
 
   (void)hooks.destroy_resource_4032d0(
       reinterpret_cast<std::uint32_t*>(resource.data()), nullptr);
+}
+
+void __fastcall draw_centered_pause_text(
+    void* receiver, void* unused_edx) noexcept {
+  (void)unused_edx;
+  auto& hooks = overlay_dependencies;
+  const auto left_edge = static_cast<std::int32_t>(load_u32(receiver, 0x68U));
+  const auto right_edge = static_cast<std::int32_t>(load_u32(receiver, 0x6CU));
+  const auto top_edge = static_cast<std::int32_t>(load_u32(receiver, 0x70U));
+  const auto bottom_edge = static_cast<std::int32_t>(load_u32(receiver, 0x74U));
+  const auto left = wrapping_add(
+      wrapping_subtract(left_edge, 0x78U),
+      as_i32((as_u32(right_edge) - as_u32(left_edge)) >> 1U));
+  const auto right = wrapping_add(left, 0xF0U);
+  const auto top = wrapping_add(
+      wrapping_subtract(top_edge, 0x30U),
+      as_i32((as_u32(bottom_edge) - as_u32(top_edge)) >> 1U));
+  const auto bottom = wrapping_add(top, 0x60U);
+  const std::array<std::int32_t, 4> rectangle{
+      left, top, right, bottom};
+  const auto* const text = reinterpret_cast<const char*>(
+      static_cast<std::uintptr_t>(kPauseLabelText48e0f4));
+
+  hooks.retain_frame_41e5db();
+  hooks.offset_text_41ecf8(
+      left, top, right, bottom, 0x60, 3U, 0x1FU, text, 0U);
+  hooks.offset_text_41ecf8(
+      left, top, right, bottom, 0x60, 2U, 0x18U, text, 0U);
+  hooks.offset_text_41ecf8(
+      left, top, right, bottom, 0x60, 1U, 0x15U, text, 0U);
+  hooks.configure_secondary_surface_47d239(4U, 0x12U, 0U);
+  hooks.draw_text_41e9b4(
+      rectangle.data(), 0x30, 0x60, text, 0U, 1U, 0U);
+  hooks.release_frame_41e5f6();
+}
+
+void __fastcall restore_pause_screen(
+    void* receiver, void* unused_edx) noexcept {
+  (void)unused_edx;
+  auto& hooks = overlay_dependencies;
+  auto* const back_record =
+      static_cast<std::uint8_t*>(receiver) + 0x30U;
+  auto* const front_record = static_cast<std::uint8_t*>(receiver) + 4U;
+
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+  hooks.wait_42c4e0();
+  hooks.retain_frame_41e5db();
+  hooks.configure_primary_surface_47d1f1(4U, 0x1FU, 0U);
+  auto* const backdrop = static_cast<const std::uint8_t*>(
+      hooks.lookup_container_47fa40(
+          reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(kPauseBackdropContainer4aab68)),
+          nullptr, 0U, 0U, 4U));
+  hooks.draw_bitmap_47e09b(
+      static_cast<std::int32_t>(load_u32(receiver, 0x68U)),
+      static_cast<std::int32_t>(load_u32(receiver, 0x70U)),
+      0x270U, 0x180, backdrop);
+  hooks.draw_dialog_bitmap(receiver, nullptr, back_record, 1U);
+  hooks.draw_dialog_bitmap(receiver, nullptr, front_record, 0U);
+  hooks.release_frame_41e5f6();
+
+  draw_centered_pause_text(receiver, nullptr);
+
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+  hooks.wait_42c4e0();
+  hooks.retain_frame_41e5db();
+  hooks.draw_dialog_bitmap(receiver, nullptr, back_record, 1U);
+  hooks.draw_dialog_bitmap(receiver, nullptr, front_record, 0U);
+  hooks.release_frame_41e5f6();
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr, 0x0AU);
+  hooks.wait_42c4e0();
 }
 
 }  // namespace caocao::native

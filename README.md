@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred fifteen of 2,968 behaviour-bearing native
+Two thousand three hundred seventeen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 653 untranslated functions; no function is marked draft or
+The remaining inventory is 651 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -1318,14 +1318,19 @@ complete `0x73` unit action-mask cleanup, map rebuild, camera byte restoration
 and replay of the same scroll direction with complete state, camera and unit
 record hashes.
 
-The item-card overlay `0x0044B046` and its offset-bitmap helper `0x00451913`
-are differential-verified with sixteen native snapshots. The pair preserves the
+The item-card overlay `0x0044B046`, its offset-bitmap helper `0x00451913`, the
+centered pause label `0x00443653` and the pause-screen restore sequence
+`0x00448FF5` are differential-verified with thirty-two native snapshots. They preserve the
 fixed `0x104`-byte resource holder lifecycle, zero-to-three slot validation,
 signed rectangle mutation and midpoint rounding, five 48-pixel card tiles,
 the six inner and two outer native line calls per card, `ITEM.E5` lookup and
 decode order, text cursor setup, delayed rendering and the fixed `0x28/0x38`
-camera clip insets. The offset helper was corrected from native evidence to
-use the fixed camera inset rather than the image Y coordinate for its clip top.
+camera clip insets. The pause functions preserve wrapping label geometry,
+three shadow passes, both dialog-record redraws around the label, the
+`0x270`-by-`0x180` backdrop, and waits `0x14/0x14/10`. The offset helper was
+corrected from native evidence to use the fixed camera inset rather than the
+image Y coordinate for its clip top. Output SHA-256 is
+`7cbeb0aebbdf2dba249b73be0bf583b7526ca77a277aef25481962aaf6c9d6d6`.
 
 The map picture-overlay state chain `0x0044A2FC`, `0x0044A3F6` and
 `0x0044A421` is differential-verified with nine native snapshots. It preserves
