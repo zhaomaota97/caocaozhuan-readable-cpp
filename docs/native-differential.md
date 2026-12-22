@@ -7638,3 +7638,24 @@ python tools/run_action_dialog_quantity_apply_differential.py `
 
 All ten snapshots match with output SHA-256
 `74341e4091c23426da26eeedbe66e285c39f73e40c9a381faa0d7e363c46b664`.
+
+The action-dialog window router `0x0046B7CE` is differential-verified with ten
+native snapshots. The runner installs two synthetic dispatch vtables, replaces
+the initializer, field store, mode toggle plus `SendMessageA` and `EndDialog`,
+and compares normalized child offsets, dispatch order, short-circuit results,
+device marker handling and receiver state. Initialization proves that child
+results are ignored before both subobjects are linked. Native evidence also
+confirms that the mode handoff is byte-wide: the high register residuals are
+not part of `0x0046B9DC` behaviour.
+
+```powershell
+python tools/run_action_dialog_window_routing_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_window_routing_probe.exe `
+  --vectors tests\vectors\action_dialog_window_routing.tsv `
+  --output verification\action-dialog-window-routing.json
+```
+
+All ten snapshots match with output SHA-256
+`84d79cac3363de6a0f41814fe65b1273a3b2947c6525e2873db42a599dc27bb6`.

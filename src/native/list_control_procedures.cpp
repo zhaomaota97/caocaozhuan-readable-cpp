@@ -1,5 +1,6 @@
 #include <caocao/native/list_control_procedures.hpp>
 
+#include <caocao/native/action_dialog_window_routing.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #ifndef NOMINMAX
@@ -123,6 +124,14 @@ std::uint32_t __fastcall default_dispatch(
 #endif
 }
 
+std::uint32_t __fastcall default_route_46b7ce(
+    void* object, void* unused_edx, void* window, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
+  return route_action_dialog_window_message_46b7ce(
+      object, unused_edx, window, message, wparam,
+      reinterpret_cast<void*>(lparam));
+}
+
 ListControlProcedureDependencies current_dependencies = {
     &default_table_byte_443070,
     &default_table_value_443090,
@@ -132,7 +141,7 @@ ListControlProcedureDependencies current_dependencies = {
     &default_store_45f650,
     &default_store_472a30,
     &default_dispatch<0x0046AA02U>,
-    &default_dispatch<0x0046B7CEU>,
+    &default_route_46b7ce,
     &default_dispatch<0x0046C065U>,
     &default_dispatch<0x004680E7U>,
 };
@@ -210,7 +219,7 @@ void reset_list_control_procedure_dependencies() noexcept {
       &default_store_45f650,
       &default_store_472a30,
       &default_dispatch<0x0046AA02U>,
-      &default_dispatch<0x0046B7CEU>,
+      &default_route_46b7ce,
       &default_dispatch<0x0046C065U>,
       &default_dispatch<0x004680E7U>,
   };
