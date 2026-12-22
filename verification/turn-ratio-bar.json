@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "turn-ratio-bar",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b34f947f4f809ecc9557dd9805f6432950b2c639903389ee717c0ad6d6748e9c",
+  "vectorCount": 8,
+  "outputSha256": "e9b7e455b5f089e08f72e69d58ff514f82968b15f9808ba8e99225bc470c97a5",
+  "functions": [
+    "0x0047631D"
+  ]
+}

@@ -68,9 +68,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred fifty of 2,968 behaviour-bearing native
+Two thousand three hundred fifty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 618 untranslated functions; no function is marked draft or
+The remaining inventory is 617 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2054,6 +2054,13 @@ width mapping, one-pixel minimum, `0x10` and `0x55` palette thresholds, both
 eight-entry palette expansions, the two seven-pixel-high rectangles and the
 final selector-two window refresh. Boundary vectors cover zero, one, both
 threshold edges, the maximum byte and the editor short-circuit.
+
+The turn-ratio bar renderer `render_turn_ratio_bar` is differential-verified
+with eight native snapshots. It preserves low-byte argument truncation, the
+fixed GB2312 count format, `MulDiv` division by a zero denominator, the full
+`0x80`-pixel track, proportional fill width, both palette offsets, height
+subtraction, text state and colors, and the unconditional final surface-zero
+restore.
 
 The window-dialog content batch `draw_window_list_item_default`, `draw_window_list_item` and `layout_window_columns` is
 now differential-verified across 13 native snapshots. The tests cover the

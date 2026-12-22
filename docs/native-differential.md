@@ -4051,6 +4051,24 @@ python tools\run_startup_progress_bar_differential.py `
 All eight snapshots match with output SHA-256
 `9c854b29452384f644602ca7b4507c7a199f7747f05a8bf729ec97a5525b115f`.
 
+The turn-ratio bar `0x0047631D` executes through its shipped address with
+eight native snapshots. The runner replaces only the surface, frame, palette,
+rectangle, text-state and formatted-draw boundaries. It compares the complete
+ordered trace and covers low-byte truncation, full and proportional fills,
+zero numerator, `255/1`, unit and zero height, and the Windows `MulDiv`
+zero-denominator result:
+
+```powershell
+python tools\run_turn_ratio_bar_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\turn_ratio_bar_probe.exe `
+  --output verification\turn-ratio-bar.json
+```
+
+All eight snapshots match with output SHA-256
+`e9b7e455b5f089e08f72e69d58ff514f82968b15f9808ba8e99225bc470c97a5`.
+
 The window-size map path `0x0047BF83` executes through its shipped address with
 ten native snapshots. The runner replaces only `SendMessageA`, the state refresh
 at `0x00453E32`, camera movement at `0x00454B7E`, `InvalidateRect` and

@@ -186,7 +186,7 @@ std::uint32_t __fastcall forward_packed_pair(
     void* receiver, void* unused_edx, const std::uint8_t* input) noexcept;
 
 // Forward a zero-extended byte +2 plus one and a
-// receiver-derived byte +3 with its original high register bytes to 0x0047631D,
+// receiver-derived byte +3 with its original high register bytes to render_turn_ratio_bar,
 // then preserve that call's complete EAX result.
 std::uint32_t __fastcall forward_receiver_pair(
     void* receiver, void* unused_edx) noexcept;

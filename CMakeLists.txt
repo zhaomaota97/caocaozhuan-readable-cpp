@@ -287,6 +287,7 @@ add_library(caocao_core
   src/native/action_panel_redraw.cpp
   src/native/action_gauge.cpp
   src/native/action_gauge_render.cpp
+  src/native/turn_ratio_bar.cpp
   src/native/action_display_delta.cpp
   src/native/action_panel_text_render.cpp
   src/native/action_status_render.cpp
@@ -1190,6 +1191,14 @@ if(BUILD_TESTING)
   add_executable(action_cost_test tests/action_cost_test.cpp)
   target_link_libraries(action_cost_test PRIVATE caocao_core)
   add_test(NAME action_cost COMMAND action_cost_test)
+
+  add_executable(turn_ratio_bar_test tests/turn_ratio_bar_test.cpp)
+  target_link_libraries(turn_ratio_bar_test PRIVATE caocao_core)
+  add_test(NAME turn_ratio_bar COMMAND turn_ratio_bar_test)
+
+  add_executable(turn_ratio_bar_probe
+    tests/support/turn_ratio_bar_probe.cpp)
+  target_link_libraries(turn_ratio_bar_probe PRIVATE caocao_core)
 
   add_executable(action_record_state_test
     tests/action_record_state_test.cpp)
