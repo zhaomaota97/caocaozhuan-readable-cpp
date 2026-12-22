@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "progress-resource-loading",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "c1202ba5828238616681e8e24b2f3ee4c0a84ac4a0fcc3d420353f29b6619461",
+  "vectorCount": 4,
+  "outputSha256": "43cc3718717d2eb7c4fdf0c3cbabda481ad9d2fb278c2c0b1e46f085691b8e35",
+  "functions": [
+    "0x0041B51E"
+  ]
+}

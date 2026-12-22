@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred forty-six of 2,968 behaviour-bearing native functions
+Two thousand two hundred forty-seven of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 722 untranslated functions; no function is marked draft or
+inventory is 721 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -95,6 +95,12 @@ creation and completion notice. Native execution corrected the status/action
 boundary: status packing starts at the end of the config field and lands at
 `0x14DC`, where the action-record cursor is then explicitly reset. Output SHA-256
 is `fda0064b1a48bd4d3b5d4621f1e29e7ed98b53ea8bb1c2ea4d49639e76832778`.
+
+The progress-resource loader `0x0041B51E` is differential-verified with four
+native snapshots. It preserves holder construction, failed-open cleanup without
+a close call, indexed decode into an optional output, successful close-before-
+destroy ordering, and the zero-size decode result. Output SHA-256 is
+`43cc3718717d2eb7c4fdf0c3cbabda481ad9d2fb278c2c0b1e46f085691b8e35`.
 
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random

@@ -7873,3 +7873,24 @@ python tools\run_text_dialog_save_progress_differential.py `
 
 All six snapshots match with output SHA-256
 `fda0064b1a48bd4d3b5d4621f1e29e7ed98b53ea8bb1c2ea4d49639e76832778`.
+
+The progress-resource loader `0x0041B51E` is differential-verified with four
+native snapshots. The suite replaces holder construction, LZSS open, indexed
+decode, close and destruction, and compares ordered callbacks, the returned
+boolean, signed index bit patterns, null and non-null output handling, and the
+first output byte. Vectors cover failed open, zero decoded size, successful
+decode and a negative high-bit index with null output. Native execution
+confirmed that failed open destroys the holder without calling close, while a
+successful open closes before destruction.
+
+```powershell
+python tools\run_progress_resource_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\progress_resource_loading_probe.exe `
+  --vectors tests\vectors\progress_resource_loading.tsv `
+  --output verification\progress-resource-loading.json
+```
+
+All four snapshots match with output SHA-256
+`43cc3718717d2eb7c4fdf0c3cbabda481ad9d2fb278c2c0b1e46f085691b8e35`.

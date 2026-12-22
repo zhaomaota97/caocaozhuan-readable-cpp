@@ -26,6 +26,7 @@ add_library(caocao_core
   src/native/text_dialog_dispatch.cpp
   src/native/text_dialog_confirmation.cpp
   src/native/text_dialog_save_load.cpp
+  src/native/progress_resource_loading.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
   src/native/stage_resource_name.cpp
@@ -3346,6 +3347,19 @@ if(BUILD_TESTING)
   target_compile_definitions(text_dialog_save_progress_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
   add_test(NAME text_dialog_save_progress COMMAND text_dialog_save_progress_test)
+
+  add_executable(progress_resource_loading_probe
+    tests/support/progress_resource_loading_probe.cpp)
+  target_link_libraries(progress_resource_loading_probe PRIVATE caocao_core)
+  target_include_directories(progress_resource_loading_probe PRIVATE tests/support)
+
+  add_executable(progress_resource_loading_test
+    tests/progress_resource_loading_test.cpp)
+  target_link_libraries(progress_resource_loading_test PRIVATE caocao_core)
+  target_include_directories(progress_resource_loading_test PRIVATE tests/support)
+  target_compile_definitions(progress_resource_loading_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  add_test(NAME progress_resource_loading COMMAND progress_resource_loading_test)
 
   add_executable(dialog_owner_selection_probe
     tests/support/dialog_owner_selection_probe.cpp)
