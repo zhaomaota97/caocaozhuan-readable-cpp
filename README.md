@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred eighty-four of 2,968 behaviour-bearing native
+Two thousand two hundred eighty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 684 untranslated functions; no function is marked draft or
+The remaining inventory is 683 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -1067,6 +1067,13 @@ native snapshots. It preserves the selection call's non-zero-extended register
 arguments, unit and action record stores, availability gate, effect byte `0x2C`,
 all five selector masks and the untouched selector paths. Output SHA-256 is
 `53b2c7f84267e3c7ce609f9bd25d5b863d255d2ddaed7cb9bceaae7d8c470fee`.
+
+The action-slot path `0x0041D3D9` is differential-verified with ten native
+snapshots. It preserves the selection argument register residue, availability
+gate, effect `0xFF`, action/item digit sum and refresh, both score calculations,
+and the distinct deterministic/stale EDX paths into the class-five and class-six
+limit stores. Output SHA-256 is
+`9cce3fefd5653f43abed2898de9fbd641e3c0c5dc1dd086f00165d235d5f4a64`.
 
 The runtime world reset `0x00429FF6` is differential-verified with six vectors.
 It preserves cursor resource `0x7F02`, the saved-cursor restoration, the

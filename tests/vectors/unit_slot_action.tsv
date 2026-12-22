@@ -1,0 +1,11 @@
+case	item	selector	source	class_index	selected	action_index	availability	action_state	item_value	limit_500	limit_250
+cancel	00	4B	02	07	FF	00	01	00	00	00	00
+unavailable	7A	4B	FE	09	00	03	00	01	02	03	04
+zero-digits	10	4B	11	12	01	00	01	00	00	00	00
+max-digits	FF	4B	FF	FF	02	35	FFFFFFFF	FF	FF	FFFFFFFF	FFFFFFFF
+carry-sum	20	4B	21	22	03	07	80	FE	80	7FFFFFFF	80000000
+score-low	30	4B	31	32	04	08	01	05	03	64	19
+score-boundary-500	40	4B	41	42	05	09	01	0A	0B	01F4	00FA
+score-boundary-250	50	4B	51	52	06	0A	01	0C	0D	00FB	00F9
+selected-boundary	60	4B	61	62	72	35	01	7F	01	0100	0200
+high-score-wrap	70	4B	71	72	07	0B	01	FF	01	FFFFFFFF	FFFFFFFF
