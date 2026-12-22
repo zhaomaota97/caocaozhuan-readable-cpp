@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred eighty-two of 2,968 behaviour-bearing native
+Two thousand two hundred eighty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 686 untranslated functions; no function is marked draft or
+The remaining inventory is 685 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -1051,6 +1051,16 @@ bytes including `是！`, pending-flag consumption, secondary-window transition,
 and the final menu restoration. Complete `0x30`-byte receiver and
 `0x004AE4C0` state snapshots are compared. Output SHA-256 is
 `779bce0a9b21af379bf1649763ab2823a0de27d598d3ed81f3a7ee9a1823afee`.
+
+The save/status list initializer `0x0041A518` is differential-verified with
+eight native snapshots. It covers the fixed three-column layout, both measured
+column templates, three column formats and widths including zero and negative
+results, all ten paired SV00D/SV00S reads, unused slots, generic/round/battle
+text branches, record-index boundaries at `0x39` and `0x3A`, image-list
+installation, and the ordered ten row update/submit sequence. The suite
+compares the complete initialized `0x21C`-byte data/text area and full callback
+trace. Output SHA-256 is
+`4c431706bfa35c596ee0a1c0d4a0a44fb4c102919de5193c3fdb50cb540aab65`.
 
 The runtime world reset `0x00429FF6` is differential-verified with six vectors.
 It preserves cursor resource `0x7F02`, the saved-cursor restoration, the
