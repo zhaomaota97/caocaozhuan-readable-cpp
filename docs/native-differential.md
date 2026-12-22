@@ -7787,3 +7787,25 @@ python tools\run_list_control_initialization_differential.py `
 
 All eight snapshots match with output SHA-256
 `3b07522258c5b3399a392786e99f63772b9911047da1907f9f310f0858332891`.
+
+The quantity-dialog input pair `0x0046E1AC` and `0x0046DE9C` is verified with
+sixteen native snapshots. The suite replaces five dialog-control imports and the
+fixed condition, scaled-byte, identity, formatting, purchase-message, caret,
+integer, update and virtual-dispatch boundaries. It compares every ordered
+callback, the complete `0x50`-byte update receiver, the final virtual result and
+normalized notification/object addresses. Cases cover accepted and rejected
+quantities, zero and negative signed remainders, failed translation, both price
+modes, large multipliers, wrapped action indices, notification codes, matching
+and non-matching command ids/notifications, scrolling, unrelated messages and
+32-bit boundary values.
+
+```powershell
+python tools\run_quantity_dialog_input_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\quantity_dialog_input_probe.exe `
+  --output verification\quantity_dialog_input.json
+```
+
+All sixteen snapshots match with output SHA-256
+`b535fcf5c8a12ca0578bb85f57fa3ac6e8ca44f18e398aa190706b7eccc720be`.
