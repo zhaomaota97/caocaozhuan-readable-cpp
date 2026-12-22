@@ -8553,6 +8553,29 @@ python tools\run_dialog_pause_text_panel_differential.py `
 All six snapshots match with output SHA-256
 `48c7c44aafc27bc5e169bf4993fab52f770ffd833637a60c2580f69146bdec49`.
 
+The pause position marker `0x00443534` and side-selection panel `0x00443773`
+are differential-verified together with eight native snapshots. The worker
+keeps both shipped routines in place and replaces frame retention, offset text,
+surface configuration, text drawing, non-digit name extraction, string length,
+text surface properties, cursor movement and action-status rendering. Coverage
+includes positive, negative and high-bit marker rectangles; front/back state
+zero panels; front/back live-state action rows; zero-width names; exact
+side-specific outline and surface colors; and the native packed X/Y placement.
+Native execution corrected the zero-state side-zero path to one width lookup
+and exposed the side-one color masks as `0x2A/0x2A/0x28`, rather than the values
+suggested by a direct high-level reading of the decompilation.
+
+```powershell
+python tools\run_dialog_pause_selection_panel_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\dialog_pause_selection_panel_probe.exe `
+  --output verification\dialog_pause_selection_panel.json
+```
+
+All eight snapshots match with output SHA-256
+`62128cfab622243136137d457cfdadec8b7c31a1a79615e5e74af4cbadc70927`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
