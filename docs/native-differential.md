@@ -9030,3 +9030,23 @@ python tools\run_action_dialog_list_window_differential.py `
 
 All twenty snapshots match with output SHA-256
 `739b02e2e61ffe0186a70ee692b872ad46bfeb83cbd7973f1e4a69902e5b2268`.
+
+The rich-edit container window procedure `0x004680E7` is differential-verified
+with eleven native snapshots. The suite keeps the native initialization,
+primary-before-secondary dispatch order, notify-object field reads, command
+masking and return paths while replacing the receiver initializer, both child
+message methods, rich-edit mode switch, target-window send and modal close.
+Coverage includes initialization, either child consuming the message, generic
+fallthrough, both send-result mode bytes, notification-code mismatch, close
+with high command bits and an unrelated command.
+
+```powershell
+python tools\run_rich_edit_container_message_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\rich_edit_container_message_probe.exe `
+  --output verification\rich-edit-container-message.json
+```
+
+All eleven snapshots match with output SHA-256
+`06faa85d8531c7aae074581acc2c5791e60622695309f7055802ede6a8f25d72`.
