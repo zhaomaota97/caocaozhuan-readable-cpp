@@ -49,7 +49,7 @@ std::uint32_t __fastcall default_query_identity(
 
 std::uint8_t __fastcall default_find_unit(
     const void* action_record, void*) noexcept {
-  return find_unit_by_record_identity_477adc(
+  return find_unit_index_by_action_identity(
       static_cast<const std::uint16_t*>(action_record), nullptr);
 }
 

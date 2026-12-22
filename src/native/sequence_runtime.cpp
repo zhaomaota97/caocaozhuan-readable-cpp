@@ -405,7 +405,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
         global_size);
     if (identity_holder != nullptr && global_size >= sizeof(std::uint32_t)) {
       index = static_cast<std::uint16_t>(
-          validate_configured_unit_identity_45602b(
+          validate_unit_identity_in_first_field(
               identity_holder, nullptr));
     }
   }
@@ -420,7 +420,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute_4112e9(
   } else {
     auto* const action = differential_action_record_4a1b68(index);
     if (action == nullptr) return 0U;
-    const auto unit = find_unit_by_record_identity_477adc(
+    const auto unit = find_unit_index_by_action_identity(
         reinterpret_cast<const std::uint16_t*>(action), nullptr);
     if (unit == 0xffU) return 0U;
     const auto* const record = differential_unit_record_4b2c50(unit);

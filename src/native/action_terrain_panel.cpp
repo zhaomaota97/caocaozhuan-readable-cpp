@@ -144,7 +144,7 @@ std::uint8_t __fastcall default_action_icon(
 
 std::uint8_t __fastcall default_find_unit(
     const std::uint16_t* record, void*) noexcept {
-  return find_unit_by_record_identity_477adc(record, nullptr);
+  return find_unit_index_by_action_identity(record, nullptr);
 }
 
 bool __cdecl default_mode_is_three() noexcept {

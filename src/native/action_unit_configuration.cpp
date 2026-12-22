@@ -17,7 +17,7 @@ constexpr std::uint32_t kNativeFailure = 0xFFFFFFFFU;
 constexpr std::uint32_t kActionUnitMask = 0x80U;
 
 std::uint8_t* __cdecl default_find_unit(std::uint32_t identity) noexcept {
-  return find_configured_unit_by_identity_456079(identity);
+  return find_configured_unit_by_identity(identity);
 }
 
 void __fastcall default_clear_bits(

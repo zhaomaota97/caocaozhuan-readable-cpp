@@ -1700,14 +1700,14 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
         action_record_configuration_is_clear_41a190(
             vector.argument0) ? 1U : 0U};
     case 0x00477ADC: return {address, kU8,
-        find_unit_by_record_identity_477adc(
+        find_unit_index_by_action_identity(
             static_cast<const std::uint16_t*>(self), nullptr)};
     case 0x00456079:
       seed_configured_unit_lookup_456079(vector.argument0,
                                          vector.argument1);
     {
       auto* const result =
-          find_configured_unit_by_identity_456079(vector.argument0);
+          find_configured_unit_by_identity(vector.argument0);
       if (result == reinterpret_cast<std::uint8_t*>(
                         static_cast<std::uintptr_t>(~0U))) {
         return {address, kPtrModuleOffset, 0xFFFFFFFFU};
@@ -2661,11 +2661,11 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0045602B:
       seed_configured_unit_validation_45602b(vector.argument0);
       return {address, kU32,
-              validate_configured_unit_identity_45602b(self, nullptr)};
+              validate_unit_identity_in_first_field(self, nullptr)};
     case 0x004560F0:
       seed_configured_unit_validation_45602b(vector.argument0);
       return {address, kU32,
-              validate_configured_unit_holder_4560f0(self, nullptr)};
+              validate_unit_identity_in_second_field(self, nullptr)};
     case 0x00453840: {
       grid_test_width = static_cast<std::uint8_t>(vector.argument2);
       grid_test_height = static_cast<std::uint8_t>(vector.argument2 >> 8U);

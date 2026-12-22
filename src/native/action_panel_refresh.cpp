@@ -179,7 +179,7 @@ std::uint32_t __fastcall default_global_level(
 
 std::uint8_t __fastcall default_find_unit(
     const std::uint16_t* action_identifier, void*) noexcept {
-  return find_unit_by_record_identity_477adc(action_identifier, nullptr);
+  return find_unit_index_by_action_identity(action_identifier, nullptr);
 }
 
 constexpr ActionPanelRefreshDependencies kDefaultDependencies = {

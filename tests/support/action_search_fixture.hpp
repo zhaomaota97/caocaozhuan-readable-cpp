@@ -247,7 +247,7 @@ inline std::string run(const detail::Vector& vector) {
   }
   detail::active = &state;
   detail::install_dependencies();
-  const auto result = action_search_45afca(
+  const auto result = find_action_target_relation(
       vector.first_action, vector.second_action,
       static_cast<std::int32_t>(vector.direct));
   std::ostringstream output;

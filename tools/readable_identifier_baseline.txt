@@ -73,7 +73,6 @@ action_panel_score_bar_403a85
 action_priority_43bfaa
 action_probability_43b4b0
 action_rank_407872
-action_reachability_45b2a8
 action_record_adjusted_score_43f74f
 action_record_apply_score_cap_43f70e
 action_record_apply_score_cap_500_43f6cd
@@ -96,7 +95,6 @@ action_score_43b73f
 action_score_limit_250_40724a
 action_score_limit_500_40721b
 action_score_with_floor_4072bd
-action_search_45afca
 action_search_path_437e2e
 action_seed_candidates_435aad
 action_selection_weight_4213a3
@@ -107,7 +105,6 @@ action_stat_407188
 action_stat_4071b9
 action_stat_4071ea
 action_state_45f670
-action_target_match_45b371
 action_target_range_420bbd
 action_text_buffer_4a1128
 action_tile_bonus_43a4bf
@@ -1547,7 +1544,6 @@ finalize_session_selection_45d7af
 find_action_item_by_value_463fda
 find_action_panel_selected_item_464535
 find_action_record_by_name_41eec0
-find_configured_unit_by_identity_456079
 find_dialog_owner_46e7e6
 find_dword_table_index_479694
 find_indexed_byte_45d2bd
@@ -1560,7 +1556,6 @@ find_state_slot_426efe
 find_stride_twelve_entry_432aa1
 find_triplet_40d623
 find_unit_477adc
-find_unit_by_record_identity_477adc
 find_unit_index_by_field_4796dc
 finish_4044e9
 finish_405c6c
@@ -3930,8 +3925,6 @@ validate_4684cc
 validate_action_panel_capture_465225
 validate_action_record_4684cc
 validate_action_target_420422
-validate_configured_unit_holder_4560f0
-validate_configured_unit_identity_45602b
 validate_footprint_42830a
 validate_map_footprint_42830a
 validate_record_action_41fec9

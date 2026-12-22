@@ -77,7 +77,7 @@ std::uint32_t __fastcall default_viewport_y(
 
 std::uint8_t __fastcall default_unit_index(
     const std::uint16_t* identifier, void*) noexcept {
-  return find_unit_by_record_identity_477adc(identifier, nullptr);
+  return find_unit_index_by_action_identity(identifier, nullptr);
 }
 
 std::uint8_t __fastcall default_record_state(

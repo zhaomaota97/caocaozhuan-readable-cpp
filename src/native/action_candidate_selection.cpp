@@ -129,7 +129,7 @@ std::uint32_t __fastcall default_action_limit_250(
 std::uint32_t __cdecl default_action_search(
     std::uint32_t first, std::uint32_t second,
     std::int32_t direct) noexcept {
-  return action_search_45afca(first, second, direct);
+  return find_action_target_relation(first, second, direct);
 }
 
 std::int32_t __cdecl default_candidate_bonus(

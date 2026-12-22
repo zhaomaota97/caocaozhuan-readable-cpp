@@ -162,7 +162,7 @@ std::string run(const Vector& vector, bool& valid) {
   hooks.unit_identity_45f670 = &hook_identity;
   hooks.unit_class_below_23 = &hook_class;
   hooks.occupant = &hook_occupant;
-  const auto result = action_target_rectangle_matches_45b4a5(
+  const auto result = rectangle_contains_action_target(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5DF0U)),
       nullptr, vector.selector,
       static_cast<std::uint8_t>(vector.coordinates[0]),

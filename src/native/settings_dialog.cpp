@@ -133,7 +133,7 @@ void __fastcall default_set_settings_mode(
 
 std::uint8_t __fastcall default_find_unit(
     const std::uint16_t* identifier, void* unused_edx) noexcept {
-  return find_unit_by_record_identity_477adc(identifier, unused_edx);
+  return find_unit_index_by_action_identity(identifier, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_limit_500(

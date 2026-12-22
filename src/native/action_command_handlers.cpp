@@ -58,13 +58,13 @@ void __cdecl default_reset_status_objects() noexcept {
 std::uint32_t __cdecl default_search_actions(
     std::uint32_t first, std::uint32_t second,
     std::int32_t direct) noexcept {
-  return action_search_45afca(first, second, direct);
+  return find_action_target_relation(first, second, direct);
 }
 
 std::uint8_t __cdecl default_target_matches(
     std::uint32_t selector, std::uint8_t x,
     std::uint8_t y) noexcept {
-  return action_target_match_45b371(selector, x, y);
+  return map_tile_matches_action_target(selector, x, y);
 }
 
 std::uint32_t __cdecl default_configure_status(
@@ -113,7 +113,7 @@ void __cdecl default_transform_dialog_text(const char* text) noexcept {
 std::uint32_t __cdecl default_target_rectangle_matches(
     std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
     std::uint8_t second_x, std::uint8_t second_y) noexcept {
-  return action_target_rectangle_matches_45b4a5(
+  return rectangle_contains_action_target(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5DF0U)),
       nullptr, selector, first_x, first_y, second_x, second_y);
 }

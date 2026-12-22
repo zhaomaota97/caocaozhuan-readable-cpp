@@ -25,7 +25,7 @@ std::uint8_t* __cdecl default_roster(std::uint32_t identity) noexcept {
 }
 
 std::uint8_t* __cdecl default_find_unit(std::uint32_t identity) noexcept {
-  return find_configured_unit_by_identity_456079(identity);
+  return find_configured_unit_by_identity(identity);
 }
 
 std::uint8_t* __cdecl default_unit_record(std::uint32_t index) noexcept {

@@ -117,12 +117,12 @@ const std::uint8_t* __cdecl default_candidate_list() noexcept {
 
 std::uint8_t __cdecl default_reachable(
     std::uint8_t source_unit, std::uint8_t target_unit) noexcept {
-  return action_reachability_45b2a8(source_unit, target_unit);
+  return candidate_list_contains_reachable_unit(source_unit, target_unit);
 }
 
 std::uint8_t __cdecl default_target_match(
     std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept {
-  return action_target_match_45b371(selector, x, y);
+  return map_tile_matches_action_target(selector, x, y);
 }
 
 constexpr ActionSearchDependencies kDefaultDependencies = {
@@ -153,7 +153,7 @@ void reset_action_search_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall find_unit_by_record_identity_477adc(
+std::uint8_t __fastcall find_unit_index_by_action_identity(
     const std::uint16_t* identifier, void*) noexcept {
   if (!global_byte_4ac63c_equals_3_40b922()) return 0xFFU;
   const auto wanted = record_word_mask_0fff(
@@ -168,7 +168,7 @@ std::uint8_t __fastcall find_unit_by_record_identity_477adc(
   return 0xFFU;
 }
 
-std::uint8_t* __cdecl find_configured_unit_by_identity_456079(
+std::uint8_t* __cdecl find_configured_unit_by_identity(
     std::uint32_t identity) noexcept {
   for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
     auto* const record = differential_unit_record_4b2c50(unit);
@@ -180,10 +180,10 @@ std::uint8_t* __cdecl find_configured_unit_by_identity_456079(
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(~0U));
 }
 
-std::uint32_t __fastcall validate_configured_unit_identity_45602b(
+std::uint32_t __fastcall validate_unit_identity_in_first_field(
     const void* identity_holder, void*) noexcept {
   const auto identity = load_u32(identity_holder);
-  auto* const record = find_configured_unit_by_identity_456079(identity);
+  auto* const record = find_configured_unit_by_identity(identity);
   if (record == reinterpret_cast<std::uint8_t*>(
                     static_cast<std::uintptr_t>(~0U))) {
     return 0xFFFFU;
@@ -194,11 +194,11 @@ std::uint32_t __fastcall validate_configured_unit_identity_45602b(
   return identity;
 }
 
-std::uint32_t __fastcall validate_configured_unit_holder_4560f0(
+std::uint32_t __fastcall validate_unit_identity_in_second_field(
     const void* identity_holder, void*) noexcept {
   const auto identity = load_u32(
       static_cast<const std::uint8_t*>(identity_holder) + 4U);
-  auto* const record = find_configured_unit_by_identity_456079(identity);
+  auto* const record = find_configured_unit_by_identity(identity);
   if (record == reinterpret_cast<std::uint8_t*>(
                     static_cast<std::uintptr_t>(~0U))) {
     return 0xFFFFU;
@@ -209,7 +209,7 @@ std::uint32_t __fastcall validate_configured_unit_holder_4560f0(
   return identity;
 }
 
-std::uint8_t action_reachability_45b2a8(
+std::uint8_t candidate_list_contains_reachable_unit(
     std::uint8_t source_unit, std::uint8_t candidate_unit) noexcept {
   auto& hooks = action_search_dependencies();
   const auto* const record = unit_record(source_unit);
@@ -238,7 +238,7 @@ std::uint8_t action_reachability_45b2a8(
   }
 }
 
-std::uint8_t action_target_match_45b371(
+std::uint8_t map_tile_matches_action_target(
     std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept {
   auto& hooks = action_search_dependencies();
   if (hooks.global_enabled() == 0U || selector == 0xFFFFU) return 0U;
@@ -267,7 +267,7 @@ std::uint8_t action_target_match_45b371(
   return hooks.unit_identity_45f670(record, nullptr) == selector ? 1U : 0U;
 }
 
-std::uint32_t __fastcall action_target_rectangle_matches_45b4a5(
+std::uint32_t __fastcall rectangle_contains_action_target(
     void*, void*, std::uint32_t selector, std::uint8_t x_begin,
     std::uint8_t y_begin, std::uint8_t x_end,
     std::uint8_t y_end) noexcept {
@@ -303,7 +303,7 @@ std::uint32_t __fastcall action_target_rectangle_matches_45b4a5(
   return 0U;
 }
 
-std::uint32_t action_search_45afca(
+std::uint32_t find_action_target_relation(
     std::uint32_t first_action_index, std::uint32_t second_action_index,
     std::int32_t direct_match) noexcept {
   auto& hooks = action_search_dependencies();

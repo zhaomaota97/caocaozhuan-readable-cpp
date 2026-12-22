@@ -15,7 +15,7 @@ constexpr std::uint32_t kSelectionMask = 0x80U;
 constexpr std::uintptr_t kModeValues = 0x0048E380U;
 
 std::uint8_t* __cdecl default_find_unit(std::uint32_t identity) noexcept {
-  return find_configured_unit_by_identity_456079(identity);
+  return find_configured_unit_by_identity(identity);
 }
 
 bool __cdecl default_record_clear(std::uint32_t identity) noexcept {

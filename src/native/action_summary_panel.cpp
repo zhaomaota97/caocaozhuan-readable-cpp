@@ -50,7 +50,7 @@ std::int32_t __stdcall default_redraw_window(
 
 std::uint8_t __fastcall default_find_unit(
     const std::uint16_t* identifier, void*) noexcept {
-  return find_unit_by_record_identity_477adc(identifier, nullptr);
+  return find_unit_index_by_action_identity(identifier, nullptr);
 }
 
 std::uint8_t __fastcall default_action_score(

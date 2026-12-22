@@ -24,7 +24,7 @@ std::uint8_t __cdecl default_global_status() noexcept {
 
 std::uint32_t __fastcall default_validate_configured_identity(
     const void* holder, void* unused_edx) noexcept {
-  return validate_configured_unit_identity_45602b(holder, unused_edx);
+  return validate_unit_identity_in_first_field(holder, unused_edx);
 }
 
 std::uint32_t __fastcall default_unit_configuration(
