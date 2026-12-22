@@ -13,10 +13,11 @@
 
 - Public C++ functions, types, fields and parameters describe game behaviour.
 - Addresses identify recovered functions only in `translations/ledger.tsv`,
-  `docs/function-ledger.md`, native trace harnesses and verification evidence.
-- In the readable function ledger, the C++ behaviour name is the leading
-  column. The native reference address is the final evidence column and is
-  never presented as the function's name.
+  private manifests under `reference/manifests`, native trace harnesses and
+  verification evidence.
+- The public function ledger contains only the readable C++ behaviour name,
+  observed behaviour and verification state. It has no native-address column;
+  exact address provenance remains in the private evidence manifests.
 - An address is never part of a public C++ identifier. For example,
   `refresh_action_record_condition_values` is correct;
   `refresh_action_record_values_46871c` is not.

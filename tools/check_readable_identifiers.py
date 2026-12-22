@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import csv
 from pathlib import Path
 import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "readable_identifier_baseline.txt"
-FUNCTION_LEDGER = ROOT / "docs" / "function-ledger.md"
+FUNCTION_ADDRESS_MAP = (
+    ROOT / "reference" / "manifests" / "readable-function-addresses.tsv")
 SOURCE_ROOTS = (ROOT / "include", ROOT / "src")
 SOURCE_SUFFIXES = {".h", ".hpp", ".c", ".cc", ".cpp", ".cxx"}
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
@@ -18,17 +20,18 @@ EMBEDDED_ADDRESS_SUFFIX = re.compile(r"^(.+?)([0-9A-Fa-f]{6})$")
 NATIVE_ADDRESS_LABEL = re.compile(
     r"\bNative functions?\s+0x[0-9A-Fa-f]{5,8}\b", re.IGNORECASE
 )
-FUNCTION_LEDGER_ROW = re.compile(
-    r"^\| `([^`]+)` \|.*\| `([^`]+)` \| `(0x[0-9A-Fa-f]{8})` \|$",
-    re.MULTILINE,
-)
 LINE_COMMENT_ADDRESS = re.compile(r"//.*?\b(0x[0-9A-Fa-f]{8})\b")
 
 
 def recovered_function_addresses() -> set[str]:
     """Return native addresses whose readable C++ implementation is in the ledger."""
-    text = FUNCTION_LEDGER.read_text(encoding="utf-8")
-    return {address for _, _, address in FUNCTION_LEDGER_ROW.findall(text)}
+    with FUNCTION_ADDRESS_MAP.open(encoding="utf-8", newline="") as stream:
+        rows = csv.DictReader(stream, delimiter="\t")
+        if rows.fieldnames != ["address", "name"]:
+            raise ValueError(
+                f"{FUNCTION_ADDRESS_MAP.relative_to(ROOT)}: expected "
+                "address/name columns")
+        return {row["address"].upper() for row in rows}
 
 
 def current_identifiers() -> set[str]:

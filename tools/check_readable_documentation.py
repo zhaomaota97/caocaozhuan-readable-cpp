@@ -11,13 +11,15 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'docs' / 'function-ledger.md'
+ADDRESS_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv')
 TRANSLATION_LEDGER = ROOT / 'translations' / 'ledger.tsv'
 FUNCTION_MANIFEST = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
 PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
 DOCUMENTS = (ROOT / 'README.md',)
 LEDGER_ROW = re.compile(
-    r'^\| `([^`]+)` \|.*\| `([^`]+)` \| `(0x[0-9A-Fa-f]{8})` \|$',
+    r'^\| `([^`]+)` \|.*\| `([^`]+)` \|$',
     re.MULTILINE,
 )
 ADDRESS = re.compile(r'\b0x[0-9A-Fa-f]{6,8}\b')
@@ -30,12 +32,57 @@ def normalise_address(address: str) -> str:
 
 
 def ledger_behaviour_names() -> dict[str, str]:
-    text = LEDGER.read_text(encoding='utf-8')
-    return {
-        address.upper(): name
-        for name, state, address in LEDGER_ROW.findall(text)
-        if state == 'differential-verified'
+    with ADDRESS_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['address', 'name']:
+            return {}
+        return {
+            row['address'].upper(): row['name']
+            for row in rows
+            if row['address'] and row['name']
+        }
+
+
+def readable_address_manifest_failures(
+        names: dict[str, str], verified: set[str],
+        identifiers: set[str]) -> list[str]:
+    failures: list[str] = []
+    relative = ADDRESS_LEDGER.relative_to(ROOT).as_posix()
+    with ADDRESS_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['address', 'name']:
+            return [f'{relative}: expected address/name columns']
+        seen_addresses: set[str] = set()
+        seen_names: set[str] = set()
+        for line_number, row in enumerate(rows, 2):
+            address = normalise_address(row['address'])
+            name = row['name']
+            if address in seen_addresses:
+                failures.append(
+                    f'{relative}:{line_number}: duplicate address {address}')
+            if name in seen_names:
+                failures.append(
+                    f'{relative}:{line_number}: duplicate name {name}')
+            seen_addresses.add(address)
+            seen_names.add(name)
+            if address not in verified:
+                failures.append(
+                    f'{relative}:{line_number}: {address} is not '
+                    'differential-verified')
+            symbol = name.rsplit('::', 1)[-1]
+            if not name or symbol not in identifiers:
+                failures.append(
+                    f'{relative}:{line_number}: {address} names missing '
+                    f'implementation {name}')
+    documented = {
+        name for name, _ in LEDGER_ROW.findall(LEDGER.read_text(encoding='utf-8'))
     }
+    for address, name in sorted(names.items()):
+        if name not in documented:
+            failures.append(
+                f'{relative}: {address} maps to {name}, which is absent from '
+                'the readable function ledger')
+    return failures
 
 
 def function_addresses() -> set[str]:
@@ -148,32 +195,35 @@ def ledger_identifier_failures() -> list[str]:
         match = LEDGER_ROW.fullmatch(line)
         if match is None:
             continue
-        name, _, address = match.groups()
+        name, _ = match.groups()
         if any(
             any(character.isdigit() for character in segment.group(1))
             for segment in HEX_ADDRESS_SEGMENT.finditer(name)
         ):
             failures.append(
                 f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
-                f'{address} uses address-suffixed implementation name {name}'
+                f'uses address-suffixed implementation name {name}'
             )
     return failures
 
 
 def ledger_presentation_failures() -> list[str]:
-    expected_header = (
-        '| C++ implementation | Behaviour | State | Native reference address |')
+    expected_header = '| C++ implementation | Behaviour | State |'
     failures: list[str] = []
     lines = LEDGER.read_text(encoding='utf-8').splitlines()
     if not lines or lines[2] != expected_header:
         failures.append(
-            f'{LEDGER.relative_to(ROOT).as_posix()}:3: expected readable-name '
-            'column before the native reference address')
+            f'{LEDGER.relative_to(ROOT).as_posix()}:3: expected readable '
+            'implementation, behaviour and state columns')
     for line_number, line in enumerate(lines, 1):
         if line.startswith('| `0x'):
             failures.append(
                 f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
                 'native address is presented as the implementation name')
+        if line.startswith('| `') and LEDGER_ROW.fullmatch(line) is None:
+            failures.append(
+                f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
+                'expected a three-column readable function row')
     return failures
 
 
@@ -244,8 +294,12 @@ def main() -> int:
     addresses = function_addresses()
     verified = verified_functions()
     names = ledger_behaviour_names()
-    manifest_names, failures = prose_name_manifest_failures(
+    identifiers = implementation_names(source)
+    failures = readable_address_manifest_failures(
+        names, verified, identifiers)
+    manifest_names, manifest_failures = prose_name_manifest_failures(
         source, addresses, verified)
+    failures.extend(manifest_failures)
     for address, name in manifest_names.items():
         if address in names:
             failures.append(

@@ -19,17 +19,19 @@ Behaviour is established in this order:
 
 Translated functions are referred to by behavioural names in source and
 user-facing documentation. Their original image addresses remain in the
-translation ledger as binary evidence. A function is not considered verified
-merely because it compiles or looks plausible.
+translation ledger and explicit evidence manifests as binary provenance. A
+function is not considered verified merely because it compiles or looks
+plausible.
 
 When browsing evidence, a leading `0x...` value is a native address, memory
 offset, message value or test operand, not the name of a recovered C++ function.
-The readable function ledger leads with the C++ behaviour name; its native
-reference address is kept in the final evidence column.
-For example, the source symbol is `finish_map_drag`; the ledger separately maps
-it back to its native address. Run `python tools/check_readable_identifiers.py`
-to audit this boundary. The current source tree has no address-based C++
-identifier debt.
+The readable function ledger contains only the C++ behaviour name, observed
+behaviour and verification state, with no native-address column. The private
+`reference/manifests/readable-function-addresses.tsv` map retains the exact
+native provenance for verification. For example, the source symbol is
+`finish_map_drag`, while that evidence map separately records its native
+address. Run `python tools/check_readable_identifiers.py` to audit this
+boundary. The current source tree has no address-based C++ identifier debt.
 
 ## Architecture
 
