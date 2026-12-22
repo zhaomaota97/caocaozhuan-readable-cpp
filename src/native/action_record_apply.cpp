@@ -5,6 +5,7 @@
 #include <caocao/native/atl_destructor_wrappers.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/quantity_dialog_initialization.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/window_control_helpers.hpp>
@@ -64,11 +65,8 @@ void default_end_capture(void* object) noexcept {
 std::int32_t default_calculate(
     void* object, std::uintptr_t window, std::uint32_t action,
     std::uint8_t factor, std::uint32_t flag) noexcept {
-  using Entry = std::int32_t(__fastcall*)(
-      void*, void*, std::uintptr_t, std::uint32_t, std::uint8_t,
-      std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046DD57U))(
-      object, nullptr, window, action, factor, flag);
+  return initialize_quantity_dialog_46dd57(
+      object, nullptr, reinterpret_cast<void*>(window), action, factor, flag);
 }
 
 std::int32_t default_count(void* object) noexcept {

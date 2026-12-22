@@ -20,6 +20,7 @@ add_library(caocao_core
   src/native/action_dialog_entry_helpers.cpp
   src/native/action_dialog_selection_dispatch.cpp
   src/native/action_dialog_quantity_apply.cpp
+  src/native/quantity_dialog_initialization.cpp
   src/native/action_dialog_window_routing.cpp
   src/native/action_dialog_selection_visuals.cpp
   src/native/action_dialog_mode_toggle.cpp
@@ -3199,6 +3200,20 @@ if(BUILD_TESTING)
   target_compile_definitions(list_control_grade_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME list_control_grade COMMAND list_control_grade_test)
+
+  add_executable(quantity_dialog_initialization_probe
+    tests/support/quantity_dialog_initialization_probe.cpp)
+  target_link_libraries(quantity_dialog_initialization_probe PRIVATE caocao_core)
+  target_include_directories(quantity_dialog_initialization_probe PRIVATE tests/support)
+
+  add_executable(quantity_dialog_initialization_test
+    tests/quantity_dialog_initialization_test.cpp)
+  target_link_libraries(quantity_dialog_initialization_test PRIVATE caocao_core)
+  target_include_directories(quantity_dialog_initialization_test PRIVATE tests/support)
+  target_compile_definitions(quantity_dialog_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME quantity_dialog_initialization
+    COMMAND quantity_dialog_initialization_test)
 
   add_executable(list_control_procedures_probe
     tests/support/list_control_procedures_probe.cpp)

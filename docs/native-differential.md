@@ -7699,3 +7699,23 @@ python tools/run_list_control_grade_differential.py `
 
 All ten snapshots match with output SHA-256
 `29b5b1dd9548b0db9e61d5efeb33b89bd506624e532e2cd9069d6dbeb7559faf`.
+
+The quantity-dialog initializer `0x0046DD57` is differential-verified with ten
+native snapshots. The suite replaces `0x0046DC1C` and compares the normalized
+receiver, command, window, text, flag, effective return value and complete
+`0x50`-byte receiver state. It covers every decimal boundary, a high-byte-only
+factor and signed-result values including `0x80000000` and `0xFFFFFFFF`.
+Although Ghidra labels this function `void`, the native tail call leaves
+`0x0046DC1C`'s result in EAX and the quantity callers consume it.
+
+```powershell
+python tools/run_quantity_dialog_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\quantity_dialog_initialization_probe.exe `
+  --vectors tests\vectors\quantity_dialog_initialization.tsv `
+  --output verification\quantity-dialog-initialization.json
+```
+
+All ten snapshots match with output SHA-256
+`cf0974582e48b650e6897f3608b9a0586a50cdb6cdc75b75776a4615cafcde44`.
