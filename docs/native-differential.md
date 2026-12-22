@@ -8705,6 +8705,26 @@ python tools\run_action_candidate_state_differential.py `
 All five snapshots match with output SHA-256
 `f2709428aa75184caf39661d970f7456d33e50525581904d54adcc54718e8a0c`.
 
+The action candidate-record update `0x00415E31` is differential-verified with
+fourteen native snapshots. Native execution keeps the shipped selector order,
+record predicates and three-field mutation, replacing only the packed selector,
+nested-record resolver and kind classifier with traced boundaries. Coverage
+includes all four kind classes, the candidate `0xFFFF` clear-bit path, every
+distinct sentinel, occupied records with either low state bit set, a record
+with only high state bits set, full selector high bytes, and the last record
+index `0x72`.
+
+```powershell
+python tools\run_action_candidate_update_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_candidate_update_probe.exe `
+  --output verification\action_candidate_update.json
+```
+
+All fourteen snapshots match with output SHA-256
+`3412015e80a4619bc445723835db21ca0ea36a6379ce6f2a4347a7ef00d746c7`.
+
 The sequence text panel commands `0x004175FC` and `0x00417701` are
 differential-verified with ten native snapshots. The worker keeps both shipped
 orchestration functions and replaces only the verified selector, text-copy,
