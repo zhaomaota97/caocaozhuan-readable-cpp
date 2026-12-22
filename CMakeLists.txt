@@ -2272,6 +2272,19 @@ if(BUILD_TESTING)
   target_link_libraries(item_card_overlay_probe PRIVATE caocao_core)
   target_include_directories(item_card_overlay_probe PRIVATE tests/support)
 
+  add_executable(pause_transition_test
+    tests/pause_transition_test.cpp)
+  target_link_libraries(pause_transition_test PRIVATE caocao_core)
+  target_include_directories(pause_transition_test PRIVATE tests)
+  target_compile_definitions(pause_transition_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME pause_transition COMMAND pause_transition_test)
+
+  add_executable(pause_transition_probe
+    tests/support/pause_transition_probe.cpp)
+  target_link_libraries(pause_transition_probe PRIVATE caocao_core)
+  target_include_directories(pause_transition_probe PRIVATE tests/support)
+
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)
   target_link_libraries(campaign_transition_overlay_test PRIVATE caocao_core)

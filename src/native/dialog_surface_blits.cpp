@@ -1,8 +1,12 @@
 #include <caocao/native/dialog_surface_blits.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/dialog_support.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/startup_frame_render.hpp>
 
 #include <cstddef>
 
@@ -30,7 +34,31 @@ constexpr DialogSurfaceBlitDependencies kDefaultDependencies = {
     &default_copy_bytes,
 };
 
+std::int32_t __fastcall default_record_width(
+    const void* record, void* unused_edx) noexcept {
+  return dialog_record_width_4075a7(record, unused_edx);
+}
+
+void __cdecl default_cached_image(
+    std::int32_t x, std::int32_t y, std::uint32_t index) noexcept {
+  draw_cached_startup_image_41e8e1(x, y, index);
+}
+
+constexpr DialogRecordSurfaceDependencies kDefaultRecordDependencies = {
+    &configure_selected_primary_surface_47d1f1,
+    &retain_render_frame_41e5db,
+    &default_record_width,
+    &default_cached_image,
+    &default_lookup_container,
+    &capture_surface_bitmap_47e251,
+    &grayscale_palette_bitmap_43087a,
+    &draw_surface_bitmap_47e09b,
+    &release_render_frame_41e5f6,
+};
+
 DialogSurfaceBlitDependencies dependencies = kDefaultDependencies;
+DialogRecordSurfaceDependencies record_surface_dependencies =
+    kDefaultRecordDependencies;
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   return *reinterpret_cast<const std::uint32_t*>(
@@ -59,6 +87,53 @@ dialog_surface_blit_dependencies() noexcept {
 
 void reset_dialog_surface_blit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+DialogRecordSurfaceDependencies&
+dialog_record_surface_dependencies() noexcept {
+  return record_surface_dependencies;
+}
+
+void reset_dialog_record_surface_dependencies() noexcept {
+  record_surface_dependencies = kDefaultRecordDependencies;
+}
+
+void __fastcall draw_dialog_record_surface(
+    void* receiver, void* unused_edx, std::uint32_t record_side,
+    std::uint32_t shade_recursively) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_record_surface_dependencies();
+  auto* const record = static_cast<std::uint8_t*>(receiver) +
+      (record_side != 0U ? 0x30U : 4U);
+  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.retain_frame_41e5db();
+
+  const auto width = hooks.record_width_4075a7(
+      *reinterpret_cast<const void* const*>(record), nullptr);
+  hooks.draw_cached_record_image(
+      static_cast<std::int32_t>(load_u32(record, 0x10U)),
+      static_cast<std::int32_t>(load_u32(record, 0x14U)),
+      static_cast<std::uint32_t>(width));
+
+  if (shade_recursively != 0U) {
+    const auto lookup = [&](std::uint32_t offset) {
+      return reinterpret_cast<std::uint8_t*>(hooks.lookup_container_47fa40(
+          reinterpret_cast<void*>(kImageContainer), nullptr,
+          offset, 0U, 4U));
+    };
+    auto* const captured = lookup(0x14000U);
+    hooks.capture_bitmap_47e251(
+        static_cast<std::int32_t>(load_u32(record, 0x10U)),
+        static_cast<std::int32_t>(load_u32(record, 0x14U)),
+        0x40U, 0x50, captured);
+    hooks.apply_grayscale(lookup(0x14000U), 0x40, 0x50);
+    hooks.draw_bitmap_47e09b(
+        static_cast<std::int32_t>(load_u32(record, 0x10U)),
+        static_cast<std::int32_t>(load_u32(record, 0x14U)),
+        0x40U, 0x50, lookup(0x14000U));
+  }
+
+  hooks.release_frame_41e5f6();
 }
 
 void __fastcall draw_dialog_bitmap(

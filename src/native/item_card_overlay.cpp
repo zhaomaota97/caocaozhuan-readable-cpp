@@ -1,13 +1,17 @@
 #include <caocao/native/item_card_overlay.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/dialog_surface_blits.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/memory_copy.hpp>
 #include <caocao/native/startup_splash.hpp>
 #include <caocao/native/startup_text_render.hpp>
 #include <caocao/native/text_formatting.hpp>
@@ -61,6 +65,38 @@ std::int32_t wrapped_midpoint(
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   return *reinterpret_cast<const std::uint32_t*>(
       static_cast<const std::uint8_t*>(object) + offset);
+}
+
+void store_u32(void* object, std::size_t offset,
+               std::uint32_t value) noexcept {
+  *reinterpret_cast<std::uint32_t*>(
+      static_cast<std::uint8_t*>(object) + offset) = value;
+}
+
+std::uint32_t __fastcall default_record_state_is_zero(
+    const void* object, void*) noexcept {
+  return byte_is_zero_43ff54(object);
+}
+
+std::uint8_t __fastcall default_record_compact_value(
+    const void* record, void*) noexcept {
+  return record_byte_2c(static_cast<const std::uint8_t*>(record));
+}
+
+std::uint16_t __fastcall default_record_palette_word(
+    const void* record, void*) noexcept {
+  return record_word_3d06(static_cast<const std::uint8_t*>(record));
+}
+
+void __cdecl default_copy_bytes(
+    const void* source, void* destination, std::uint32_t bytes) noexcept {
+  copy_bytes_47fcfd(source, destination, bytes);
+}
+
+void __cdecl default_grayscale_bitmap(
+    std::uint8_t* pixels, std::int32_t width,
+    std::int32_t height) noexcept {
+  grayscale_palette_bitmap_43087a(pixels, width, height);
 }
 
 void* __fastcall default_construct_resource(void* object, void*) noexcept {
@@ -192,6 +228,13 @@ ItemCardOverlayDependencies overlay_dependencies = {
     &draw_formatted_text_40faa0,
     &run_cursor_hold_iterations_42c646,
     &draw_dialog_bitmap,
+    &draw_dialog_record_surface,
+    &default_record_state_is_zero,
+    &default_record_compact_value,
+    &default_record_palette_word,
+    &unsigned_saturating_subtract_47fa9e,
+    &default_copy_bytes,
+    &default_grayscale_bitmap,
 };
 
 ItemCardOffsetBitmapDependencies offset_dependencies = {
@@ -314,6 +357,13 @@ void reset_item_card_overlay_dependencies() noexcept {
       &draw_formatted_text_40faa0,
       &run_cursor_hold_iterations_42c646,
       &draw_dialog_bitmap,
+      &draw_dialog_record_surface,
+      &default_record_state_is_zero,
+      &default_record_compact_value,
+      &default_record_palette_word,
+      &unsigned_saturating_subtract_47fa9e,
+      &default_copy_bytes,
+      &default_grayscale_bitmap,
   };
 }
 
@@ -477,6 +527,105 @@ void __fastcall restore_pause_screen(
   hooks.release_frame_41e5f6();
   hooks.set_deadline_403340(
       timing_deadline_object_4b1b18(), nullptr, 0x0AU);
+  hooks.wait_42c4e0();
+}
+
+void __fastcall draw_pause_record_transition(
+    void* receiver, void* unused_edx,
+    std::uint32_t front_record_requested) noexcept {
+  (void)unused_edx;
+  auto& hooks = overlay_dependencies;
+  auto* const front_record = static_cast<std::uint8_t*>(receiver) + 4U;
+  auto* const back_record = static_cast<std::uint8_t*>(receiver) + 0x30U;
+
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr, 0x14U);
+  hooks.wait_42c4e0();
+  hooks.retain_frame_41e5db();
+
+  auto* const selected_record =
+      front_record_requested != 0U ? front_record : back_record;
+  const auto record_extent = load_u32(selected_record, 0x24U);
+  const auto inset = record_extent == 0x60U ? 0U : 0x10U;
+  const auto x = load_u32(selected_record, 0x20U) - inset;
+  const auto y = load_u32(receiver, 0x80U) - inset;
+
+  const auto lookup = [&](std::uint32_t offset) {
+    return static_cast<std::uint8_t*>(hooks.lookup_container_47fa40(
+        reinterpret_cast<void*>(
+            static_cast<std::uintptr_t>(kImageContainer4ae4c8)),
+        nullptr, offset, 0U, 4U));
+  };
+  auto* const destination = lookup(0x18000U);
+  auto* const source = lookup(
+      front_record_requested != 0U ? 0x20000U : 0x1C000U);
+  hooks.copy_bytes(source, destination, 0x4000U);
+  hooks.grayscale_bitmap(
+      lookup(0x18000U), static_cast<std::int32_t>(record_extent),
+      static_cast<std::int32_t>(record_extent));
+
+  hooks.draw_bitmap_47e09b(
+      static_cast<std::int32_t>(load_u32(receiver, 0x68U)),
+      static_cast<std::int32_t>(load_u32(receiver, 0x70U)),
+      0x270U, 0x180,
+      static_cast<const std::uint8_t*>(hooks.lookup_container_47fa40(
+          reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(kPauseBackdropContainer4aab68)),
+          nullptr, 0U, 0U, 4U)));
+
+  if (front_record_requested != 0U) {
+    hooks.draw_dialog_record_surface(receiver, nullptr, 0U, 1U);
+    hooks.draw_dialog_bitmap(receiver, nullptr, back_record, 1U);
+    blit_clamped_dialog_bitmap(
+        receiver, nullptr, static_cast<std::int32_t>(x),
+        static_cast<std::int32_t>(y), record_extent,
+        static_cast<std::int32_t>(record_extent), lookup(0x18000U),
+        front_record);
+
+    const auto record_state = load_u32(back_record, 4U);
+    if (hooks.record_state_is_zero(
+            reinterpret_cast<const void*>(
+                static_cast<std::uintptr_t>(record_state)), nullptr) != 0U) {
+      const auto first = hooks.record_compact_value(
+          *reinterpret_cast<const void* const*>(back_record), nullptr);
+      const auto second = hooks.record_compact_value(
+          *reinterpret_cast<const void* const*>(front_record), nullptr);
+      std::uint32_t comparison_width = 0U;
+      if (first < second) {
+        const auto width = (static_cast<std::uint32_t>(second) - first) * 8U + 0x20U;
+        comparison_width = width <= 0xC8U ? width : 0xC8U;
+      } else {
+        const auto amount =
+            (static_cast<std::uint32_t>(first) - second) * 4U;
+        comparison_width = hooks.saturating_subtract(0x20U, amount);
+        if (comparison_width < 10U) {
+          comparison_width = 10U;
+        } else {
+          comparison_width = hooks.saturating_subtract(0x20U, amount);
+        }
+      }
+      store_u32(receiver, 0x84U, comparison_width);
+
+      if (hooks.record_palette_word(
+              reinterpret_cast<const void*>(
+                  static_cast<std::uintptr_t>(0x00492F90U)), nullptr) ==
+          load_u32(front_record, 8U)) {
+        store_u32(receiver, 0x84U, comparison_width << 1U);
+      }
+    }
+  } else {
+    hooks.draw_dialog_record_surface(receiver, nullptr, 1U, 1U);
+    hooks.draw_dialog_bitmap(receiver, nullptr, front_record, 1U);
+    blit_clamped_dialog_bitmap(
+        receiver, nullptr, static_cast<std::int32_t>(x),
+        static_cast<std::int32_t>(y), record_extent,
+        static_cast<std::int32_t>(record_extent), lookup(0x18000U),
+        back_record);
+  }
+
+  hooks.release_frame_41e5f6();
+  hooks.set_deadline_403340(
+      timing_deadline_object_4b1b18(), nullptr, 0x14U);
   hooks.wait_42c4e0();
 }
 

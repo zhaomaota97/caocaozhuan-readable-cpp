@@ -15,6 +15,17 @@ using DialogSurfaceDrawEntry = void(__cdecl*)(
     std::int32_t height, const std::uint8_t* pixels) noexcept;
 using DialogSurfaceCopyEntry = void(__cdecl*)(
     const void* source, void* destination, std::uint32_t bytes) noexcept;
+using DialogSurfaceNoArgEntry = void(__cdecl*)() noexcept;
+using DialogSurfaceRecordWidthEntry = std::int32_t(__fastcall*)(
+    const void* record, void* unused_edx) noexcept;
+using DialogSurfaceCachedImageEntry = void(__cdecl*)(
+    std::int32_t x, std::int32_t y, std::uint32_t index) noexcept;
+using DialogSurfaceCaptureEntry = void(__cdecl*)(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, std::uint8_t* pixels) noexcept;
+using DialogSurfaceGrayscaleEntry = void(__cdecl*)(
+    std::uint8_t* pixels, std::int32_t width,
+    std::int32_t height) noexcept;
 
 struct DialogSurfaceBlitDependencies {
   DialogSurfaceConfigureEntry configure_surface_47d1f1;
@@ -23,9 +34,33 @@ struct DialogSurfaceBlitDependencies {
   DialogSurfaceCopyEntry copy_bytes_47fcfd;
 };
 
+struct DialogRecordSurfaceDependencies {
+  DialogSurfaceConfigureEntry configure_surface_47d1f1;
+  DialogSurfaceNoArgEntry retain_frame_41e5db;
+  DialogSurfaceRecordWidthEntry record_width_4075a7;
+  DialogSurfaceCachedImageEntry draw_cached_record_image;
+  DialogSurfaceLookupEntry lookup_container_47fa40;
+  DialogSurfaceCaptureEntry capture_bitmap_47e251;
+  DialogSurfaceGrayscaleEntry apply_grayscale;
+  DialogSurfaceDrawEntry draw_bitmap_47e09b;
+  DialogSurfaceNoArgEntry release_frame_41e5f6;
+};
+
 DialogSurfaceBlitDependencies&
 dialog_surface_blit_dependencies() noexcept;
 void reset_dialog_surface_blit_dependencies() noexcept;
+
+DialogRecordSurfaceDependencies&
+dialog_record_surface_dependencies() noexcept;
+void reset_dialog_record_surface_dependencies() noexcept;
+
+// Native function 0x00443A0D. Select the front or back `0x2C`-byte dialog
+// record, configure the primary surface and retain a frame, draw its cached
+// image at the record position, then optionally capture a `0x40`-by-`0x50`
+// region, grayscale it recursively and redraw it before releasing the frame.
+void __fastcall draw_dialog_record_surface(
+    void* receiver, void* unused_edx, std::uint32_t record_side,
+    std::uint32_t shade_recursively) noexcept;
 
 // Native function 0x00443AED. Configure the shared color-0x12 surface, draw the
 // optional fixed backdrop from buffer 0x24000, then overlay the supplied bitmap

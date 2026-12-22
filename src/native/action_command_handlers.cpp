@@ -165,8 +165,7 @@ void __cdecl default_release_fixed_4b2b98_433070(
 
 void __cdecl default_release_fixed_4b3c80_4490da(
     std::uint32_t value) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004490DAU))(
+  draw_pause_record_transition(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
       nullptr, value);
 }

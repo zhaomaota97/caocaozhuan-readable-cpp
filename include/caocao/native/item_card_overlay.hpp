@@ -57,6 +57,20 @@ using ItemCardFormattedTextEntry = void (__cdecl*)(
 using ItemCardDelayEntry = void (__cdecl*)(std::int32_t) noexcept;
 using ItemCardDialogBitmapEntry = void (__fastcall*)(
     void*, void*, const void*, std::uint32_t) noexcept;
+using ItemCardRecordSurfaceEntry = void (__fastcall*)(
+    void*, void*, std::uint32_t, std::uint32_t) noexcept;
+using ItemCardPredicateEntry = std::uint32_t (__fastcall*)(
+    const void*, void*) noexcept;
+using ItemCardByteValueEntry = std::uint8_t (__fastcall*)(
+    const void*, void*) noexcept;
+using ItemCardWordValueEntry = std::uint16_t (__fastcall*)(
+    const void*, void*) noexcept;
+using ItemCardSubtractEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t, std::uint32_t) noexcept;
+using ItemCardCopyEntry = void (__cdecl*)(
+    const void*, void*, std::uint32_t) noexcept;
+using ItemCardGrayscaleEntry = void (__cdecl*)(
+    std::uint8_t*, std::int32_t, std::int32_t) noexcept;
 
 struct ItemCardOverlayDependencies {
   ItemCardResourceEntry construct_resource_4032b0;
@@ -86,6 +100,13 @@ struct ItemCardOverlayDependencies {
   ItemCardFormattedTextEntry draw_formatted_text_40faa0;
   ItemCardDelayEntry delay_42c646;
   ItemCardDialogBitmapEntry draw_dialog_bitmap;
+  ItemCardRecordSurfaceEntry draw_dialog_record_surface;
+  ItemCardPredicateEntry record_state_is_zero;
+  ItemCardByteValueEntry record_compact_value;
+  ItemCardWordValueEntry record_palette_word;
+  ItemCardSubtractEntry saturating_subtract;
+  ItemCardCopyEntry copy_bytes;
+  ItemCardGrayscaleEntry grayscale_bitmap;
 };
 
 using ItemCardFieldEntry = std::uint32_t (__fastcall*)(const void*, void*) noexcept;
@@ -132,5 +153,13 @@ void __fastcall draw_centered_pause_text(
 // records, and preserve the native 0x14/0x14/10 tick waits.
 void __fastcall restore_pause_screen(
     void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x004490DA. Draw the selected dialog record with its
+// recursive grayscale pass and the shared pause backdrop, then update the
+// signed pause rows, restore the saved pixels and compute the native comparison
+// width from the two compact record values.
+void __fastcall draw_pause_record_transition(
+    void* receiver, void* unused_edx,
+    std::uint32_t front_record_requested) noexcept;
 
 }  // namespace caocao::native

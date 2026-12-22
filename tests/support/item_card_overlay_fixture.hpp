@@ -288,6 +288,7 @@ inline void set_camera(const Vector& vector) {
 }
 
 inline void install_overlay_dependencies() {
+  const auto defaults = caocao::native::item_card_overlay_dependencies();
   caocao::native::item_card_overlay_dependencies() = {
       &construct_resource, &destroy_resource, &refresh_map, &retain_frame,
       &offset_text, &configure_secondary, &draw_text, &release_frame,
@@ -295,7 +296,11 @@ inline void install_overlay_dependencies() {
       &configure_primary, &draw_line, &open_resource, &decode_resource,
       &close_resource, &masked_bitmap, &text_setter, &text_setter,
       &text_setter, &text_setter, &move_text, &pointer_self,
-      &formatted_text, &delay, &caocao::native::draw_dialog_bitmap};
+      &formatted_text, &delay, &caocao::native::draw_dialog_bitmap,
+      defaults.draw_dialog_record_surface, defaults.record_state_is_zero,
+      defaults.record_compact_value, defaults.record_palette_word,
+      defaults.saturating_subtract, defaults.copy_bytes,
+      defaults.grayscale_bitmap};
 }
 
 inline std::string run(const Vector& vector) {

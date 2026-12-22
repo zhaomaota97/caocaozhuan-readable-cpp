@@ -42,6 +42,21 @@ python tools/run_item_card_overlay_differential.py `
   --output verification\item-card-overlay.json
 ```
 
+The pause-transition suite invokes `0x00443A0D` directly with both record sides
+and invokes `0x004490DA` for both front and back transition requests. It
+compares every record-width lookup, cached-image draw, recursive capture lookup,
+grayscale redraw, pause-backdrop draw, source-buffer choice, pixel restore,
+compact-value subtraction and palette doubling. Its eight vectors produce
+sixteen matching snapshots with output SHA-256
+`6d5e22c935b85a1c82fefae9e27bbf92809f07f8da7faa95ff124af4cf24df9e`:
+
+```powershell
+python tools/run_pause_transition_differential.py `
+  --exe path\to\Ekd5.exe `
+  --cxx-probe build-win32\Release\pause_transition_probe.exe `
+  --output verification\pause-transition.json
+```
+
 The campaign-transition suite invokes `0x0044B5A8` through its discarded-ECX,
 three-stack argument boundary, `0x0044BAC2` through its discarded-ECX,
 zero-stack argument boundary, and `0x0044BD27` through its receiver,

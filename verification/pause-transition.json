@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "pause-transition",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "c7789473b87160011c52c547e93ee750c75f74e6e1bf660ac0d60ada275399c8",
+  "vectorCount": 8,
+  "snapshotCount": 16,
+  "outputSha256": "6d5e22c935b85a1c82fefae9e27bbf92809f07f8da7faa95ff124af4cf24df9e",
+  "functions": [
+    "0x00443A0D",
+    "0x004490DA"
+  ]
+}
