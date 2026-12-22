@@ -5231,6 +5231,19 @@ if(BUILD_TESTING)
   target_include_directories(settings_mode_selection_probe
     PRIVATE tests/support)
 
+  add_executable(settings_embedding_test
+    tests/settings_embedding_test.cpp)
+  target_link_libraries(settings_embedding_test PRIVATE caocao_core)
+  target_include_directories(settings_embedding_test PRIVATE tests/support)
+  target_compile_definitions(settings_embedding_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME settings_embedding COMMAND settings_embedding_test)
+
+  add_executable(settings_embedding_probe
+    tests/support/settings_embedding_probe.cpp)
+  target_link_libraries(settings_embedding_probe PRIVATE caocao_core)
+  target_include_directories(settings_embedding_probe PRIVATE tests/support)
+
   add_executable(settings_sort_test
     tests/settings_sort_test.cpp)
   target_link_libraries(settings_sort_test PRIVATE caocao_core)

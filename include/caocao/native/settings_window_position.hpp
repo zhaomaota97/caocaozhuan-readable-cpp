@@ -68,4 +68,18 @@ void __fastcall position_settings_window(
 void __fastcall bind_settings_window_controls(
     void* receiver, void* unused_edx, void* dialog) noexcept;
 
+// Native function 0x0045B930. For low-byte X 0xFF use (0x30,0x30); otherwise
+// derive the embedded origin from camera fields +0x3C/+0x40 minus viewport
+// fields +4/+8 and the wrapped tile coordinates multiplied by 0x30.
+void __fastcall position_embedded_settings_dialog(
+    void* receiver, void* unused_edx, std::uint32_t x,
+    std::uint32_t y) noexcept;
+
+// Native function 0x0045BBA0. Clear all four mode-enable flags, clear the
+// embedded dialog handle and byte +4, set byte +4 to 0xFF, then derive the
+// embedded origin from the received low coordinate bytes.
+void __fastcall reset_settings_mode_controls(
+    void* receiver, void* unused_edx, std::uint32_t x,
+    std::uint32_t y) noexcept;
+
 }  // namespace caocao::native

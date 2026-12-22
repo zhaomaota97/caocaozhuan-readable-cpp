@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "settings-embedding",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "5062f7bf7b125a338a90b338dba25d4a3c9a03b0d4aa53103e3267a5cff9a97a",
+  "vectorCount": 8,
+  "outputSha256": "d0651ca2e8dfa6777fe560ba9ab315c5f5231e64474814aea45fe0740328e876",
+  "procedures": [
+    "0x0045B930",
+    "0x0045BBA0"
+  ]
+}

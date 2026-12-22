@@ -214,4 +214,43 @@ void __fastcall bind_settings_window_controls(
   }
 }
 
+void __fastcall position_embedded_settings_dialog(
+    void* receiver, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  if ((x & 0xFFU) == 0xFFU) {
+    const std::uint32_t inset = kVerticalInset;
+    std::memcpy(bytes + 8U, &inset, sizeof(inset));
+    std::memcpy(bytes + 12U, &inset, sizeof(inset));
+    return;
+  }
+
+  const auto* const camera = window_layout_object_4b4250();
+  const auto camera_x = field_u32_451a4f(camera);
+  const auto viewport_x = field_u32_451a93(camera);
+  const auto tile_x = static_cast<std::uint32_t>(x & 0xFFU) * 0x30U;
+  const auto destination_x = camera_x + tile_x - viewport_x;
+  std::memcpy(bytes + 8U, &destination_x, sizeof(destination_x));
+
+  const auto camera_y = field_u32_451a60(camera);
+  const auto viewport_y = field_u32_451aa4(camera);
+  const auto tile_y = static_cast<std::uint32_t>(y & 0xFFU) * 0x30U;
+  const auto destination_y = camera_y + tile_y - viewport_y;
+  std::memcpy(bytes + 12U, &destination_y, sizeof(destination_y));
+}
+
+void __fastcall reset_settings_mode_controls(
+    void* receiver, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  const std::uint32_t zero = 0;
+  std::memcpy(bytes + 0x34U, &zero, sizeof(zero));
+  std::memcpy(bytes + 0x38U, &zero, sizeof(zero));
+  std::memcpy(bytes + 0x3CU, &zero, sizeof(zero));
+  std::memcpy(bytes + 0x40U, &zero, sizeof(zero));
+
+  auto* const embedded = bytes + kEmbeddedOffset;
+  store_u32_45f650(embedded, 0);
+  store_u8_45ba9e(embedded, 0xFFU);
+  position_embedded_settings_dialog(embedded, nullptr, x, y);
+}
+
 }  // namespace caocao::native

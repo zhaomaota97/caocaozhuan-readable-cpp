@@ -8115,6 +8115,25 @@ python tools\run_settings_mode_selection_differential.py `
 All six snapshots match with output SHA-256
 `c5790d0e3b3cd6974c36e3dd05154be3290e01b871d4161c315ec2cf230e7bce`.
 
+The embedded settings-dialog origin calculation `0x0045B930` and control reset
+`0x0045BBA0` are differential-verified with eight native snapshots. Vectors cover
+the sentinel origin, grid-derived origins, high stack-byte masking, wrapping
+arithmetic, and the reset path's handle and byte initialization. Both functions
+are compared over complete receiver buffers; WinMM and Koeicda imports are muted
+before native execution.
+
+```powershell
+python tools\run_settings_embedding_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\settings_embedding_probe.exe `
+  --vectors tests\vectors\settings_embedding.tsv `
+  --output verification\settings-embedding.json
+```
+
+All eight snapshots match with output SHA-256
+`d0651ca2e8dfa6777fe560ba9ab315c5f5231e64474814aea45fe0740328e876`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

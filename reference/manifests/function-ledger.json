@@ -27186,8 +27186,8 @@
         "bytes": 139,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/settings_window_position.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045b930"
       },
       {
@@ -27231,8 +27231,8 @@
         "bytes": 101,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/settings_window_position.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045bba0"
       },
       {
