@@ -1,6 +1,7 @@
 #include <caocao/native/action_dialog_window_procedure.hpp>
 
 #include <caocao/native/action_dialog_initialization.hpp>
+#include <caocao/native/action_dialog_reset.hpp>
 #include <caocao/native/action_dialog_sizing.hpp>
 #include <caocao/native/action_dialog_visibility_mode.hpp>
 
@@ -105,7 +106,7 @@ std::uint32_t __fastcall default_begin_mouse_46a7e8(
 }
 
 void __cdecl default_reset_469e77() noexcept {
-  native_entry<void(__cdecl*)()>(0x00469E77U)();
+  reset_action_dialog_overlay_469e77();
 }
 
 std::uint32_t __fastcall default_paint_46a1a3(

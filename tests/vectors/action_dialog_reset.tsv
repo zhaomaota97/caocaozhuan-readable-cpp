@@ -1,0 +1,5 @@
+name	overlay	game_window
+single	004b600c	004b6a68
+alternate	11223344	55667788
+zero	00000000	00000000
+high-bits	ffffffff	80000000

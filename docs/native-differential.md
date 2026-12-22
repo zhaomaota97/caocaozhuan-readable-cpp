@@ -7469,3 +7469,21 @@ python tools/run_action_dialog_sizing_differential.py `
 
 All seven snapshots match with output SHA-256
 `c57dd41b22487c5435bd8ed05d58dfabd857fef8265e92ee5e8fa6a440dcf4b8`.
+
+The action-dialog teardown `0x00469E77` is differential-verified with four native
+snapshots over distinct runtime overlay and game-window values. The suite
+replaces visibility, surface selection, surface refresh, surface configuration
+and parent assignment. It confirms the hide/select/refresh/configure/select/
+reparent order and that both final Win32 operations use the loaded globals rather
+than hard-coded handles.
+
+```powershell
+python tools/run_action_dialog_reset_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_reset_probe.exe `
+  --output verification/action-dialog-reset.json
+```
+
+All four snapshots match with output SHA-256
+`5ce3dcccb2f82b89ed4a97af0f91ef62ef1f9107ed65ddf49c2e8b17c345c2d0`.
