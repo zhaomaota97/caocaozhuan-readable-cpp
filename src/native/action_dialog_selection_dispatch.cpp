@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_selection_dispatch.hpp>
 
+#include <caocao/native/action_dialog_affordability.hpp>
 #include <caocao/native/rich_edit_message_helpers.hpp>
 
 #include <cstdint>
@@ -24,8 +25,7 @@ std::uint32_t __fastcall gate_vtable_20(
 
 void __fastcall apply_affordability_46b043(
     void* receiver, void*, const std::uint8_t* selected) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, const std::uint8_t*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046B043U))(
+  apply_action_dialog_affordability_46b043(
       receiver, nullptr, selected);
 }
 

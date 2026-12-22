@@ -7557,3 +7557,24 @@ python tools/run_action_dialog_reset_differential.py `
 
 All four snapshots match with output SHA-256
 `5ce3dcccb2f82b89ed4a97af0f91ef62ef1f9107ed65ddf49c2e8b17c345c2d0`.
+
+The action-dialog affordability path `0x0046B043` is differential-verified with
+eight native snapshots. The suite covers primary-display failure, both label
+format branches, the selected-slot `200` boundary, absent and mapped action
+icons, registration and non-registration, signed condition values, wrapped high
+bytes and complete receiver-state hashes. Native execution corrected two
+Ghidra omissions: the condition call writes only `CL`, so the modifier retains
+the receiver pointer's high 24 bits, and the conversion branch independently
+reacquires the target then source identity addresses.
+
+```powershell
+python tools/run_action_dialog_affordability_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_affordability_probe.exe `
+  --vectors tests\vectors\action_dialog_affordability.tsv `
+  --output verification\action-dialog-affordability.json
+```
+
+All eight snapshots match with output SHA-256
+`71fbe390989640278c7bd75861fc6f2524fdb74e2a7edc8887fb738862e1da5b`.

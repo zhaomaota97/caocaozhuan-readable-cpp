@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred twenty-three of 2,968 behaviour-bearing native functions
+Two thousand two hundred twenty-four of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 745 untranslated functions; no function is marked draft or
+inventory is 744 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2923,3 +2923,13 @@ enabled match through its stride-`0x20` text block. The vectors cover both
 slots, disabled and absent controls, mismatched windows, duplicate handles,
 null children and signed rectangle wrapping. Output SHA-256 is
 `27ff03f6736bfe20e105588a87cb85da80fd7b78c4bfbb5dd33568254b4d3a96`.
+
+The action-dialog affordability path `0x0046B043` is differential-verified with
+eight native snapshots. It covers primary display failure, both text-format
+branches, the 200-slot boundary, missing and mapped icons, registration versus
+non-registration, signed values, high bytes and complete receiver-state hashes.
+The native trace corrected two Ghidra omissions: the condition modifier keeps
+the receiver pointer's high 24 bits because the machine code writes only `CL`,
+and the conversion branch independently reacquires the target then source
+identity addresses. Output SHA-256 is
+`71fbe390989640278c7bd75861fc6f2524fdb74e2a7edc8887fb738862e1da5b`.

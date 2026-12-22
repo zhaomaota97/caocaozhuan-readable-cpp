@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/action_dialog_hit_test.cpp
   src/native/action_dialog_mouse.cpp
   src/native/action_dialog_action_selection.cpp
+  src/native/action_dialog_affordability.cpp
   src/native/action_dialog_detail.cpp
   src/native/action_dialog_finish.cpp
   src/native/action_dialog_paint.cpp
@@ -2475,6 +2476,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_detail
     COMMAND action_dialog_detail_test)
+
+  add_executable(action_dialog_affordability_probe
+    tests/support/action_dialog_affordability_probe.cpp)
+  target_link_libraries(action_dialog_affordability_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_affordability_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_affordability_test
+    tests/action_dialog_affordability_test.cpp)
+  target_link_libraries(action_dialog_affordability_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_affordability_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_affordability_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_affordability
+    COMMAND action_dialog_affordability_test)
 
   add_executable(action_dialog_value_initialization_probe
     tests/support/action_dialog_value_initialization_probe.cpp)
