@@ -1929,6 +1929,19 @@ if(BUILD_TESTING)
   add_test(NAME dialog_sequence_launchers
     COMMAND dialog_sequence_launchers_test)
 
+  add_executable(tracked_window_routing_probe
+    tests/support/tracked_window_routing_probe.cpp)
+  target_link_libraries(tracked_window_routing_probe PRIVATE caocao_core)
+  target_include_directories(tracked_window_routing_probe PRIVATE tests/support)
+
+  add_executable(tracked_window_routing_test
+    tests/tracked_window_routing_test.cpp)
+  target_link_libraries(tracked_window_routing_test PRIVATE caocao_core)
+  target_include_directories(tracked_window_routing_test PRIVATE tests)
+  target_compile_definitions(tracked_window_routing_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME tracked_window_routing COMMAND tracked_window_routing_test)
+
   add_executable(action_sound_state_probe
     tests/support/action_sound_state_probe.cpp)
   target_link_libraries(action_sound_state_probe PRIVATE caocao_core)

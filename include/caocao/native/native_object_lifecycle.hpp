@@ -17,6 +17,9 @@ using NativeObjectUnlinkEntry =
 using NativeObjectLayoutRangeDestroyEntry = void (__stdcall*)(
     void* base, std::uint32_t stride, std::int32_t count,
     std::uint32_t destructor_address) noexcept;
+using NativeObjectLookupEntry = std::uint32_t (__fastcall*)(
+    const void* map, void* unused_edx, std::uint32_t key,
+    std::uint32_t* output) noexcept;
 
 struct NativeObjectLifecycleDependencies {
   NativeObjectAllocateEntry allocate_heap_block_480fe0;
@@ -33,6 +36,7 @@ struct NativeObjectLifecycleDependencies {
   NativeObjectOneArgEntry destroy_layout_object_463c83;
   NativeObjectOneArgEntry destroy_vtable_object_475830;
   NativeObjectOneArgEntry destroy_windows_object_475790;
+  NativeObjectLookupEntry lookup_window_tracker_462650;
 };
 
 NativeObjectLifecycleDependencies&
@@ -117,5 +121,13 @@ void __fastcall destroy_text_window_object_40e120(void* object) noexcept;
 // Native function 0x004756A0. Destroy windows objects at 0x68 and 0x18, then
 // the 0xC-offset subobject.
 void __fastcall destroy_text_composite_object_4756a0(void* object) noexcept;
+
+// Native function 0x00462934. Resolve the tracked object for the supplied
+// window, invoke its first virtual handler with the complete message, and on
+// WM_DESTROY unregister the object and clear its window field before returning
+// the handler result.
+std::int32_t __stdcall route_tracked_window_message(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept;
 
 }  // namespace caocao::native

@@ -8333,6 +8333,26 @@ python tools\run_dialog_sequence_launchers_differential.py `
 All eight snapshots match with output SHA-256
 `767ced54fcf4eaf6706de8e87189e656745e7d5dcb411f41940f1aa9e00d00f0`.
 
+The tracked-window message router `0x00462934` is differential-verified with
+seven native snapshots. The suite replaces the global-map lookup and unregister
+boundaries while supplying a real virtual handler through the tracker's first
+vtable slot. It compares the lookup key, unchanged `message`, `WPARAM` and
+`LPARAM`, full signed handler return propagation, exact `WM_DESTROY` equality,
+unregister-before-field-clear ordering, and clearing of tracker `+8` only on
+message two. WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_tracked_window_routing_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\tracked_window_routing_probe.exe `
+  --vectors tests\vectors\tracked_window_routing.tsv `
+  --output verification\tracked-window-routing.json
+```
+
+All seven snapshots match with output SHA-256
+`87ce2d410a0b6aa10b9eb460b6159b618c53c289776b4841e80fc0e74eba899a`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

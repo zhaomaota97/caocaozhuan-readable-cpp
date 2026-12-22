@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "tracked-window-routing",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "34d4b8c881f6e9c155e9684a6f5376cf37e19b00b78c11b09e6d45ecc59fcc32",
+  "vectorCount": 7,
+  "outputSha256": "87ce2d410a0b6aa10b9eb460b6159b618c53c289776b4841e80fc0e74eba899a",
+  "functions": [
+    "0x00462934"
+  ]
+}

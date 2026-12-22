@@ -70,6 +70,12 @@ void __stdcall default_destroy_layout_range_4814e0(
       reinterpret_cast<ObjectDestructor>(&destroy_atl_window_module_475880));
 }
 
+std::uint32_t __fastcall default_lookup_window_tracker_462650(
+    const void* map, void*, std::uint32_t key,
+    std::uint32_t* output) noexcept {
+  return lookup_linked_list_value_462650(map, key, output);
+}
+
 constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
     &default_allocate_heap_block_480fe0,
     &default_free_heap_block_481020,
@@ -85,6 +91,7 @@ constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
     &destroy_layout_object_463c83,
     &destroy_vtable_object_475830,
     &destroy_windows_object_475790,
+    &default_lookup_window_tracker_462650,
 };
 
 NativeObjectLifecycleDependencies dependencies = kDefaultDependencies;
@@ -312,6 +319,30 @@ void __fastcall destroy_text_composite_object_4756a0(void* object) noexcept {
       static_cast<std::uint8_t*>(object) + 0x18);
   hooks.destroy_subobject_40e1f0(
       static_cast<std::uint8_t*>(object) + 0x0c);
+}
+
+std::int32_t __stdcall route_tracked_window_message(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  auto& hooks = native_object_lifecycle_dependencies();
+  std::uint32_t tracker;
+  (void)hooks.lookup_window_tracker_462650(
+      pointer(window_tracker_map_4b68cc), nullptr,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)),
+      &tracker);
+  const auto vtable = load_u32(pointer(tracker), 0);
+  using Handler = std::int32_t(__fastcall*)(
+      void*, void*, std::uint32_t, std::uint32_t,
+      std::uint32_t) noexcept;
+  const auto handler = reinterpret_cast<Handler>(static_cast<std::uintptr_t>(
+      load_u32(pointer(vtable), 0)));
+  const auto result = handler(
+      pointer(tracker), nullptr, message, wparam, lparam);
+  if (message == 2U) {
+    hooks.destroy_base_object_helper_4628be(pointer(tracker));
+    store_u32(pointer(tracker), 8, 0);
+  }
+  return result;
 }
 
 }  // namespace caocao::native
