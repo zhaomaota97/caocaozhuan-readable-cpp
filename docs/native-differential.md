@@ -8033,6 +8033,27 @@ python tools\run_action_dialog_role_reset_differential.py `
 All four snapshots match with output SHA-256
 `637963eed4794f2153fb3fba4eda4955a15c4b4cb42388acf246f1c2a11e2210`.
 
+The action-slot locator `0x00468448` is differential-verified with six native
+snapshots. The suite replaces request counting, insertion, fixed-table half
+selection, unit identity lookup and text-dialog dispatch. It covers the empty
+and below-limit paths, the last available slot, exactly full, wrapped and
+high half-byte full-table states, source byte extraction, unit stride
+`0x28`, receiver `+0x0C`, fixed notice text `0x0048E708`, all byte return
+values and the complete receiver-state hash. WinMM and Koeicda imports are
+muted before native execution.
+
+```powershell
+python tools\run_action_dialog_slot_locate_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_dialog_slot_locate_probe.exe `
+  --vectors tests\vectors\action_dialog_slot_locate.tsv `
+  --output verification\action-dialog-slot-locate.json
+```
+
+All six snapshots match with output SHA-256
+`19f382792b346c4d0e96cd727507e943e26fe8aa10694b7ca77df1f0db6cde28`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

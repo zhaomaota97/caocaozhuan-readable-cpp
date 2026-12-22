@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-dialog-slot-locate",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "26285de2cf5ea62b6d55edb6c474007c261f68277e9fd80390f754b6f4904721",
+  "vectorCount": 6,
+  "outputSha256": "19f382792b346c4d0e96cd727507e943e26fe8aa10694b7ca77df1f0db6cde28",
+  "procedures": [
+    "0x00468448"
+  ]
+}

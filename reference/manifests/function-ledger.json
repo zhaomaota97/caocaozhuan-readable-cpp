@@ -29634,8 +29634,8 @@
         "bytes": 132,
         "calleeCount": 5,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_dialog_record_insert.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00468448"
       },
       {

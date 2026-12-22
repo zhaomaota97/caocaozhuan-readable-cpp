@@ -1,0 +1,7 @@
+name	count	insert_result	half	identity	window	source
+empty	00	05	00	11111111	50000000	11223344
+below-limit	63	aa	01	22222222	51000010	a1b2c3d4
+last-slot	c7	ff	ff	33333333	ffffffff	deadbeef
+full	c8	44	00	44444444	52000020	01020304
+full-wrapped	ff	55	01	55555555	80000030	aabbccdd
+full-high-half	fe	66	ff	66666666	12345678	7f80ff01

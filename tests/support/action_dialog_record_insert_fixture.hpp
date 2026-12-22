@@ -79,14 +79,14 @@ inline std::uint32_t offset32(const void* pointer) {
       reinterpret_cast<std::uintptr_t>(context().receiver));
 }
 
-inline std::uint32_t __fastcall locate(
+inline std::uint8_t __fastcall locate(
     void*, void*, const std::uint8_t* source) noexcept {
   std::uint32_t value = 0;
   for (std::size_t index = 0; index < 4U; ++index) {
     value |= static_cast<std::uint32_t>(source[index]) << (index * 8U);
   }
   context().events += "locate=" + hex32(value) + ';';
-  return context().vector->index;
+  return static_cast<std::uint8_t>(context().vector->index);
 }
 
 inline std::uint32_t __fastcall current(void*, void*) noexcept {
