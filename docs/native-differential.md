@@ -8686,6 +8686,24 @@ python tools\run_sequence_text_panel_dispatch_differential.py `
 All ten snapshots match with output SHA-256
 `0fca3cd7db1e45d529d566f1d7f485ad53ed5316983a2fdb5cf0248ec64e3bf5`.
 
+The unit-frame command dispatchers `0x00417143` and `0x004171FF` are
+differential-verified with eleven native snapshots. Native execution retains
+both shipped orchestration functions and replaces only the verified selector,
+show-frame and move-frame boundaries. Coverage includes normal show and move,
+each selector sentinel, the last valid index `0x1FF`, the first rejected index
+`0x200`, full high bytes and zero-extended coordinate truncation.
+
+```powershell
+python tools\run_unit_frame_command_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\unit_frame_command_dispatch_probe.exe `
+  --output verification\unit_frame_command_dispatch.json
+```
+
+All eleven snapshots match with output SHA-256
+`77df670ea0345b6918030113cbaec597bcc55f29555babb3acc1b7a7cfba9717`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

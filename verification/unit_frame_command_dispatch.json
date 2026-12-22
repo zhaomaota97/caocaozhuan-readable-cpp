@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "unit-frame-command-dispatch",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f3d72c4c9d1ea09597846a23325ffdab58abf2fc40e9c0c5c780274be6a1be03",
+  "vectorCount": 11,
+  "snapshotCount": 11,
+  "outputSha256": "77df670ea0345b6918030113cbaec597bcc55f29555babb3acc1b7a7cfba9717",
+  "functions": [
+    "0x00417143",
+    "0x004171FF"
+  ]
+}

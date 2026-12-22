@@ -1,0 +1,12 @@
+case	entry	s0	s1	s2
+show-normal	show	00000001	00001234	00005678
+move-normal	move	ABCD0002	00001234	00005678
+show-identity-sentinel	show	12348000	00000001	00000002
+show-x-sentinel	show	00000001	ABCD8000	00000002
+show-y-sentinel	show	00000001	00000002	ABCD8000
+move-identity-sentinel	move	12348000	00000001	00000002
+move-x-sentinel	move	00000001	ABCD8000	00000002
+move-y-sentinel	move	00000001	00000002	ABCD8000
+show-last-valid-index	show	123401FF	FFFF0001	1234FFFF
+show-first-invalid-index	show	12340200	00000001	00000002
+move-full-high-bytes	move	FFFFFFFF	ABCD002A	BCDE8001

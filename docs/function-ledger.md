@@ -2,6 +2,8 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00417143` | Parse identity selector `2` and X/Y selector `4` words; reject low-word `0x8000` and identities at or above `0x200`, otherwise show fixed `0x004B2B98` through `0x004331BE` with the coordinate low words | `show_selected_unit_frame` | `differential-verified` |
+| `0x004171FF` | Parse identity selector `2` and target X/Y selector `4` words; reject low-word `0x8000` and identities at or above `0x200`, otherwise move fixed `0x004B2B98` through `0x00432AF4` with zero-extended coordinate low words | `move_selected_unit_frame` | `differential-verified` |
 | `0x004175FC` | Parse side selector `0x26`, string selector `5` and action selector `0x4C`; reject low-word `0x8000` sides/actions and dword `0x80000000` strings; copy through `0x004179A5`, then reveal fixed `0x004B3C80` through `0x00449480` with the low-word side and low-byte action | `reveal_selected_sequence_text` | `differential-verified` |
 | `0x00417701` | Parse side selector `0x26`, string selector `5` and second mode selector `0x26`; reject low-word `0x8000` sides/modes and dword `0x80000000` strings; copy through `0x004179A5`, then draw fixed `0x004B3C80` through `0x004431AF` with both low words | `draw_selected_sequence_text` | `differential-verified` |
 | `0x00415D92` | Read selector `0x04`; return `5` for the dword sentinel `0x80000000`; otherwise load five selector-`0x38` words into preferred table `0x004B09F0`, five selector-`0x39` words into excluded table `0x004B0A04`, run `0x0041856A` and return `1` | `load_sequence_candidate_tables` | `differential-verified` |
