@@ -6481,3 +6481,22 @@ python tools/run_action_record_commit_differential.py `
 
 All sixteen snapshots match with output SHA-256
 `eb1a0966ae6ed5004187cbcc4d3ee1aa7cc76129b963952af73dcd4e19407136`.
+
+The action-record class-stat value function `0x00461E1B` is differential-verified
+with eighteen native snapshots. The suite replaces both class selectors, the
+state-band predicate, scaled/base value readers and both branches of the
+early-state contribution. It compares the complete ordered dependency trace for
+action `0xFF`, class mismatches, classes zero through eight, base and scaled
+values, early-flag and branch-class matches, nonzero units and full 32-bit
+parameter widths.
+
+```powershell
+python tools/run_action_record_stat_value_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_stat_value_probe.exe `
+  --output verification/action-record-stat-value.json
+```
+
+All eighteen snapshots match with output SHA-256
+`b1deb3993a8f0ea578742078c45ee0c71d07be2bf1fcf977ba825f9f8b75a515`.
