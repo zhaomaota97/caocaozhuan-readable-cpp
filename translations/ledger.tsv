@@ -1731,6 +1731,7 @@ address	state	source	behaviour
 0x0040E310	differential-verified	src/native/draw_state_wrappers.cpp	Forward two stack arguments to 0x0047128B followed by mode one and a null pointer while preserving the callee result
 0x0040E340	differential-verified	src/native/draw_state_wrappers.cpp	Forward two stack arguments to 0x0047158B followed by mode one and a null pointer while preserving the callee result
 0x0040E370	differential-verified	src/native/draw_state_wrappers.cpp	Forward two stack arguments to 0x00471981 followed by mode one and two null pointers while preserving the callee result
+0x0040D79C	differential-verified	src/native/campaign_transition_followup_actions.cpp	Scan 200 three-byte request slots at receiver plus 0x13, insert the request at the first 0xFF slot or open the overflow title and unit-detail dialog using the original class and selection bytes, then destroy the temporary text-window object and return the byte slot index
 0x0040D910	differential-verified	src/native/draw_state_wrappers.cpp	Split a packed argument into three low bytes and forward them with the original thiscall receiver to 0x0040D79C
 0x0040E460	differential-verified	src/native/draw_state_wrappers.cpp	Forward receiver plus 0x0C to 0x0046E377 and preserve the callee result
 0x0040F501	differential-verified	src/native/tile_text_helpers.cpp	Configure the secondary surface from the two low byte pairs of argument five and draw a clipped 8x8 tile

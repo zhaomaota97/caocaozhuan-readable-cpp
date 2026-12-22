@@ -6950,3 +6950,25 @@ python tools/run_loyalty_gauge_animation_differential.py `
 
 All twenty-eight snapshots match with output SHA-256
 `de6c2faaf64ade15c33dda7cc12360ba8444059311d7190c6a821c91af67e01b`.
+
+The campaign transition request inserter `0x0040D79C` is differential-verified
+with nine native snapshots. The suite executes the shipped thiscall entry,
+replaces the temporary text-window lifecycle, title action and unit-detail
+initializer boundaries, and compares the return byte, the complete 619-byte
+receiver state and the ordered lifecycle call stream. Vectors cover insertion
+at the first slot and tail, multiple blanks, zero and high-bit selection bytes,
+the `0xFF` request bypass, an entirely full table, and the distinction between
+the overflow return index `200` and the original class and selection bytes
+passed to the unit-detail dialog. This resolves the recovered-assembly versus
+Ghidra control-flow conflict from the binary itself.
+
+```powershell
+python tools/run_campaign_transition_request_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/campaign_transition_request_probe.exe `
+  --output verification/campaign-transition-request.json
+```
+
+All nine snapshots match with output SHA-256
+`4b10c3d6806f822b8788be758d6c77a3785bd21dc7f170ac529aa6cedde86d20`.

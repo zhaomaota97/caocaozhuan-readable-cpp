@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred eighty-seven of 2,968 behaviour-bearing native functions
+Two thousand one hundred eighty-eight of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 781 untranslated functions; no function is marked draft or
+inventory is 780 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -83,6 +83,15 @@ native snapshots. It preserves the byte-wide request gate, one-step random
 advance and zero/seven wrap, unchanged-weather early exit, timer 999
 cancellation, palette lookup, centred `MEFF.E5` scene presentation, matching
 `WEATHER.E5` refresh, 500 ms timer restart and exception-frame cleanup order.
+
+The campaign transition request inserter `0x0040D79C` is differential-verified
+with nine native snapshots. It scans the 200 stride-three request slots at
+receiver `+0x13`, stops at the first `0xFF` entry, preserves the `0xFF` request
+bypass, and reproduces the full-table title and unit-detail dialog boundary.
+The overflow snapshot also corrected a Ghidra-style ambiguity: the return index
+is `200`, while the dialog receives the original class and selection bytes. The
+verified implementation is now the default target of both campaign follow-up
+insertion and wrapper `0x0040D910`.
 
 The startup runtime helpers `0x004805A0`, `0x004806BD`, `0x00482230` and
 `0x004827DE` are differential-verified with thirteen native snapshots. The

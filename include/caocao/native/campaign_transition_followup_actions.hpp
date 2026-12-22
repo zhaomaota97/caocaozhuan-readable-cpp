@@ -38,6 +38,20 @@ using CampaignFollowupStateBandEntry = std::uint8_t(__fastcall*)(
 using CampaignFollowupInsertEntry = std::uint8_t(__fastcall*)(void* table,
     void* unused_edx, std::uint8_t index, std::uint8_t value,
     std::uint8_t extra) noexcept;
+using CampaignTransitionObjectInitEntry = void*(__fastcall*)(
+    void* object) noexcept;
+using CampaignTransitionObjectDestroyEntry = void(__fastcall*)(
+    void* object) noexcept;
+using CampaignTransitionDetailEntry = void(__fastcall*)(void* dialog,
+    void* unused_edx, std::uint32_t class_index, std::uint32_t selection_x,
+    std::uint32_t selection_y) noexcept;
+
+struct CampaignTransitionRequestDependencies {
+  CampaignTransitionObjectInitEntry initialize_object_40e0b0;
+  CampaignTransitionObjectDestroyEntry destroy_object_40e120;
+  CampaignFollowupTitleActionEntry title_action_42f699;
+  CampaignTransitionDetailEntry initialize_detail_46f034;
+};
 
 struct CampaignTransitionFollowupDependencies {
   CampaignFollowupRestoreEntry restore_45965d;
@@ -64,6 +78,19 @@ struct CampaignTransitionFollowupDependencies {
 CampaignTransitionFollowupDependencies&
 campaign_transition_followup_dependencies() noexcept;
 void reset_campaign_transition_followup_dependencies() noexcept;
+
+CampaignTransitionRequestDependencies&
+campaign_transition_request_dependencies() noexcept;
+void reset_campaign_transition_request_dependencies() noexcept;
+
+// Native function 0x0040D79C. Scan at most 200 three-byte request slots at
+// receiver + 0x13. Insert the three bytes at the first 0xFF slot and return its
+// index; when no slot is free, present the overflow title and unit-detail dialog
+// using the original class and selection bytes. A 0xFF primary selector bypasses
+// all writes and dialogs.
+std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
+    void* receiver, void* unused_edx, std::uint8_t class_index,
+    std::uint8_t selection_x, std::uint8_t selection_y) noexcept;
 
 // Native function 0x004347FF. Select one of three transition resource cases,
 // run the matching text/event sequence, query the chosen action, and either

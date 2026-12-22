@@ -1,5 +1,6 @@
 #include <caocao/native/draw_state_wrappers.hpp>
 
+#include <caocao/native/campaign_transition_followup_actions.hpp>
 #include <caocao/native/draw_state_lifecycle.hpp>
 
 #include <cstdint>
@@ -19,10 +20,12 @@ std::uint32_t __cdecl unavailable_draw5(
   return 0;
 }
 
-std::uint32_t __fastcall unavailable_triplet(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_insert_triplet(
+    void* receiver, void* unused_edx, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  return insert_campaign_transition_request_40d79c(
+      receiver, unused_edx, static_cast<std::uint8_t>(first),
+      static_cast<std::uint8_t>(second), static_cast<std::uint8_t>(third));
 }
 
 std::uint32_t __fastcall unavailable_cleanup(void*, void*) noexcept {
@@ -33,7 +36,7 @@ constexpr DrawStateWrapperDependencies kDefaultDependencies = {
     &unavailable_draw4,
     &unavailable_draw4,
     &unavailable_draw5,
-    &unavailable_triplet,
+    &default_insert_triplet,
     &cleanup_draw_state_46e377,
 };
 

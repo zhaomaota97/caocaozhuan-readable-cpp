@@ -6,10 +6,15 @@
 #include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 #include <caocao/native/timing_wait.hpp>
+#include <caocao/native/unit_detail_dialog.hpp>
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
@@ -22,6 +27,40 @@ constexpr std::uintptr_t kDrawTable4b0770 = 0x004B0770U;
 constexpr std::uintptr_t kActionRecord4a1b68 = 0x004A1B68U;
 constexpr std::uintptr_t kScanRecordBase4a1140 = 0x004A1140U;
 constexpr std::uint32_t kScanRecordStride = 0x19U;
+constexpr std::size_t kRequestOffset = 0x13U;
+constexpr std::size_t kRequestStride = 3U;
+constexpr std::size_t kRequestCapacity = 200U;
+constexpr std::size_t kDialogStorageSize = 0x6c0U;
+
+void* __fastcall default_initialize_transition_object(void* object) noexcept {
+  return initialize_text_window_object_40e0b0(object);
+}
+
+void __fastcall default_destroy_transition_object(void* object) noexcept {
+  destroy_text_window_object_40e120(object);
+}
+
+std::uint32_t __cdecl default_transition_title_action(
+    std::uint32_t mode, const std::uint32_t* arguments) noexcept {
+  return execute_title_menu_action_42f699(mode, arguments);
+}
+
+void __fastcall default_transition_detail_dialog(
+    void* dialog, void* unused_edx, std::uint32_t class_index,
+    std::uint32_t selection_x, std::uint32_t selection_y) noexcept {
+  initialize_unit_detail_dialog_46f034(
+      dialog, unused_edx, class_index, selection_x, selection_y);
+}
+
+constexpr CampaignTransitionRequestDependencies kDefaultRequestDependencies = {
+    &default_initialize_transition_object,
+    &default_destroy_transition_object,
+    &default_transition_title_action,
+    &default_transition_detail_dialog,
+};
+
+CampaignTransitionRequestDependencies request_dependencies =
+    kDefaultRequestDependencies;
 
 std::uint32_t __fastcall default_restore(void*, void*,
     std::uintptr_t text, std::uint32_t mode) noexcept {
@@ -89,9 +128,7 @@ std::uint8_t __fastcall default_state_band(const void* record,
 
 std::uint8_t __fastcall default_insert(void* table, void*,
     std::uint8_t index, std::uint8_t value, std::uint8_t extra) noexcept {
-  using Entry = std::uint8_t(__fastcall*)(void*, void*, std::uint8_t,
-      std::uint8_t, std::uint8_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040D79CU))(
+  return insert_campaign_transition_request_40d79c(
       table, nullptr, index, value, extra);
 }
 
@@ -253,8 +290,56 @@ campaign_transition_followup_dependencies() noexcept {
   return dependencies;
 }
 
+CampaignTransitionRequestDependencies&
+campaign_transition_request_dependencies() noexcept {
+  return request_dependencies;
+}
+
 void reset_campaign_transition_followup_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+void reset_campaign_transition_request_dependencies() noexcept {
+  request_dependencies = kDefaultRequestDependencies;
+}
+
+std::uint8_t __fastcall insert_campaign_transition_request_40d79c(
+    void* receiver, void* unused_edx, std::uint8_t class_index,
+    std::uint8_t selection_x, std::uint8_t selection_y) noexcept {
+  alignas(16) std::array<std::uint8_t, kDialogStorageSize> dialog_storage;
+  auto& hooks = request_dependencies;
+  (void)hooks.initialize_object_40e0b0(dialog_storage.data());
+
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  std::uint8_t index = 0U;
+  for (;;) {
+    if (index >= kRequestCapacity) {
+      if (class_index != 0xffU) {
+        (void)hooks.title_action_42f699(
+            0U, reinterpret_cast<const std::uint32_t*>(
+                    static_cast<std::uintptr_t>(0x0048B288U)));
+        hooks.initialize_detail_46f034(
+            dialog_storage.data(), unused_edx, class_index, selection_x,
+            selection_y);
+      }
+      break;
+    }
+
+    auto* const slot = bytes + kRequestOffset +
+        static_cast<std::size_t>(index) * kRequestStride;
+    if (*slot == 0xffU) {
+      if (class_index != 0xffU) {
+        slot[0] = class_index;
+        slot[1] = selection_x;
+        slot[2] = selection_y;
+      }
+      break;
+    }
+    ++index;
+  }
+
+  hooks.destroy_object_40e120(dialog_storage.data());
+  return index;
 }
 
 void __cdecl run_campaign_transition_followup_4347ff() noexcept {

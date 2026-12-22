@@ -1,0 +1,10 @@
+name	target	index	extra	blanks
+empty-first	05	00	55	all
+scan-to-tail	c7	01	ff	c7
+sentinel-first	ff	a5	5a	all
+sentinel-middle	ff	12	34	2a
+full-insert	07	33	44	none
+full-sentinel	ff	80	90	none
+zero-values	00	80	90	00
+first-of-several	09	10	20	05,06,c7
+high-byte-fields	fe	00	7f	49
