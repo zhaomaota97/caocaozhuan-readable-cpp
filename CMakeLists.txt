@@ -70,6 +70,7 @@ add_library(caocao_core
   src/native/action_panel_message.cpp
   src/native/action_panel_runtime.cpp
   src/native/action_commit_sequence.cpp
+  src/native/unit_action_refresh.cpp
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
   src/native/action_unit_image_effect.cpp
@@ -4547,6 +4548,14 @@ if(BUILD_TESTING)
   add_test(NAME action_commit_sequence
     COMMAND action_commit_sequence_test)
 
+  add_executable(unit_action_refresh_test
+    tests/unit_action_refresh_test.cpp)
+  target_link_libraries(unit_action_refresh_test PRIVATE caocao_core)
+  target_compile_definitions(unit_action_refresh_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_action_refresh
+    COMMAND unit_action_refresh_test)
+
   add_executable(action_form_animation_test
     tests/action_form_animation_test.cpp)
   target_link_libraries(action_form_animation_test PRIVATE caocao_core)
@@ -4568,6 +4577,9 @@ if(BUILD_TESTING)
   add_executable(action_commit_sequence_probe
     tests/support/action_commit_sequence_probe.cpp)
   target_link_libraries(action_commit_sequence_probe PRIVATE caocao_core)
+  add_executable(unit_action_refresh_probe
+    tests/support/unit_action_refresh_probe.cpp)
+  target_link_libraries(unit_action_refresh_probe PRIVATE caocao_core)
   add_executable(action_form_animation_probe
     tests/support/action_form_animation_probe.cpp)
   target_link_libraries(action_form_animation_probe PRIVATE caocao_core)

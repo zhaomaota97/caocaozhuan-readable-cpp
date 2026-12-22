@@ -1,0 +1,7 @@
+name	mode_0	mode_1	mode_2	mode_72	mode_73
+none	00	00	00	00	00
+single-zero	02	00	00	00	00
+multiple	02	00	02	00	00
+upper-boundary	00	02	00	02	00
+excluded-boundary	00	00	00	00	02
+preserved-neighbors	02	02	02	02	02

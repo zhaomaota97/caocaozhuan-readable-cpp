@@ -9206,3 +9206,12 @@ python tools\run_action_unit_attack_sequence_differential.py `
 
 All seven snapshots match with output SHA-256
 `4aefa37f51cb734fde6f2d1bff4601da81bddfa8b1da55e9b2a45e226b454868`.
+
+The configured unit-action refresh `refresh_configured_unit_actions_and_map`
+is differential-verified with six native snapshots. The harness replaces the
+eight dependency entries while the original function still scans all 115 unit
+records and issues both fixed map refreshes. Coverage includes no matching
+records, one and multiple matches, indices `0x72` and `0x73`, exact clear masks,
+action-index forwarding, score-cap publication, untouched neighboring bits,
+and map refresh order. Output SHA-256 is
+`a57d9a01dadf0ee7a78834c97339ddfeee0c2761432544a0ed9253a0113c7ddf`.
