@@ -1,0 +1,9 @@
+case	x	y	image_state	skip	state	unit	old_coordinate	candidate_x	candidate_y	action_class	expected
+state-one-candidate	12	34	00000007	00000000	01	05	abcd	56	78	00000009	ret=1;events=state=1;store_state=2;image=7;pair=12:34;class=9;candidate=12:34:9;copy=56:78;marker=6:56:78:05;refresh;record=56:78unit=05
+state-two-clear-old	21	43	00000008	00000000	02	06	3412	00	00	00000000	ret=1;events=state=2;state=2;marker=6:12:34:ff;refresh;marker=6:21:43:06;refresh;record=21:43unit=06
+state-zero-direct	0a	0b	00000001	00000000	00	07	0000	00	00	00000000	ret=1;events=state=0;state=0;marker=6:0a:0b:07;refresh;record=0a:0bunit=07
+state-three-direct	fe	ef	00000002	00000000	03	08	0000	00	00	00000000	ret=1;events=state=3;state=3;marker=6:fe:ef:08;refresh;record=fe:efunit=08
+skip-state-one	aa	bb	00000003	00000001	01	09	0000	00	00	00000000	ret=1;events=record=00:00unit=09
+skip-state-two	55	66	00000004	00000002	02	0a	0000	00	00	00000000	ret=1;events=record=00:00unit=0a
+state-one-candidate-ff	ff	7f	ffffffff	00000000	01	ff	ffff	fe	01	ffffffff	ret=1;events=state=1;store_state=2;image=4294967295;pair=ff:7f;class=4294967295;candidate=ff:7f:4294967295;copy=fe:01;marker=6:fe:01:ff;refresh;record=fe:01unit=ff
+state-two-zero-unit	01	02	00000000	00000000	02	00	ffff	00	00	00000000	ret=1;events=state=2;state=2;marker=6:ff:ff:ff;refresh;marker=6:01:02:00;refresh;record=01:02unit=00

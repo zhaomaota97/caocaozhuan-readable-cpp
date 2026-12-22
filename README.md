@@ -3375,6 +3375,15 @@ post-action waits. Native execution corrected a Ghidra simplification: the
 rotation switch re-reads facing after action-image selection. Output SHA-256
 is `c123e1d44aa4f392de29558f49a8683e57b46277e95569bc8a1ab9133a60deff`.
 
+The unit map-position path `apply_unit_map_position` is differential-verified
+with eight native snapshots. It preserves the two state reads for every non-one
+configuration, state-one image promotion and nearest compatible-tile search,
+state-two old-marker clearing, packed byte order, visible-cell and occupancy
+writes, both refreshes and the zero-work early return. Native execution
+corrected the skip path: its nonzero final flag bypasses every helper and leaves
+the record unchanged. Output SHA-256 is
+`635231f17a5f5b10bf4743d4e780f89840a72446db05ba5bb44fc07bd40c2dd9`.
+
 The renderer-finalization entry `finalize_renderer_state` is
 differential-verified with six native snapshots. It replaces the remaining raw
 call to `0x00480538` with readable C++ that preserves the no-op prelude,

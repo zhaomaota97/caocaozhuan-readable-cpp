@@ -80,6 +80,7 @@ add_library(caocao_core
   src/native/dialog_pause_text_panel.cpp
   src/native/dialog_pause_selection_panel.cpp
   src/native/unit_occupancy_marker.cpp
+  src/native/unit_map_position.cpp
   src/native/popup_text_body.cpp
   src/native/unit_coordinate_placement.cpp
   src/native/scene_control_flags.cpp
@@ -2611,6 +2612,18 @@ if(BUILD_TESTING)
   target_link_libraries(action_unit_facing_update_probe PRIVATE caocao_core)
   target_include_directories(action_unit_facing_update_probe
     PRIVATE tests/support)
+
+  add_executable(unit_map_position_test tests/unit_map_position_test.cpp)
+  target_link_libraries(unit_map_position_test PRIVATE caocao_core)
+  target_include_directories(unit_map_position_test PRIVATE tests/support)
+  add_test(NAME unit_map_position
+    COMMAND unit_map_position_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/unit_map_position.tsv)
+
+  add_executable(unit_map_position_probe
+    tests/support/unit_map_position_probe.cpp)
+  target_link_libraries(unit_map_position_probe PRIVATE caocao_core)
+  target_include_directories(unit_map_position_probe PRIVATE tests/support)
 
   add_executable(action_status_selection_test
     tests/action_status_selection_test.cpp)

@@ -9092,3 +9092,23 @@ python tools\run_action_unit_facing_update_differential.py `
 
 All seventeen snapshots match with output SHA-256
 `c123e1d44aa4f392de29558f49a8683e57b46277e95569bc8a1ab9133a60deff`.
+
+The unit map-position path `0x00442B03` is differential-verified with eight
+native snapshots. The suite preserves the first state read, the second state
+read for every non-one result, state-one image refresh and nearest-tile search,
+state-two old-marker clearing, packed pair byte order, final visible-cell and
+occupancy writes, both action-map refreshes and the early return that ignores
+all input when the final flag is nonzero. Coverage includes states zero through
+three, zero and maximum unit indices, maximum image/class values, candidate
+byte wraparound and both skipped-update paths.
+
+```powershell
+python tools\run_unit_map_position_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\unit_map_position_probe.exe `
+  --output verification\unit-map-position.json
+```
+
+All eight snapshots match with output SHA-256
+`635231f17a5f5b10bf4743d4e780f89840a72446db05ba5bb44fc07bd40c2dd9`.

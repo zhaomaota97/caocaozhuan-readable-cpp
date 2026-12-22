@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "unit-map-position",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a98034af80899bb47f043389d78c89ae9566a081e88c68ad6c60e20f2a9fa762",
+  "vectorCount": 8,
+  "outputSha256": "635231f17a5f5b10bf4743d4e780f89840a72446db05ba5bb44fc07bd40c2dd9",
+  "functions": [
+    "0x00442B03"
+  ]
+}
