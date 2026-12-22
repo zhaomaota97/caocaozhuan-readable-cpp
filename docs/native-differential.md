@@ -7070,3 +7070,21 @@ python tools/run_action_dialog_value_initialization_differential.py `
 
 All four snapshots match with output SHA-256
 `813603eec99f77a3bafd9fdf27c8464e241ef7f26a696bd038a540843d82d169`.
+
+The action-dialog record refresh `0x0046BB6F` is differential-verified with four
+native snapshots. The suite replaces the controller field getter
+`0x00472F30`, validation predicate `0x00407907` and final window refresh
+`0x0046403F`. It compares the complete traversal and call order for all 200
+records, the exact skip behavior for `0xFF` action slots, every returned dword,
+and an FNV-1a digest of the complete 1,600-byte record block.
+
+```powershell
+python tools/run_action_dialog_record_refresh_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_record_refresh_probe.exe `
+  --output verification/action-dialog-record-refresh.json
+```
+
+All four snapshots match with output SHA-256
+`a82e1a371dca2f4c16d1cb69982d047432a91a2e542db4788cb2212932086fdc`.

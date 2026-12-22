@@ -1,0 +1,5 @@
+name	holder	controller	multiplier	offset
+sparse	70000001	12345678	07	fb
+all-empty	70000002	89abcdef	00	ff
+many	70000003	fedcba98	49	11
+full-range	70000004	80000001	ff	00
