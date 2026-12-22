@@ -1,0 +1,7 @@
+name	sound	unit	definition_code	action_class
+zero	00	00	00	00000000
+basic	01	02	3f	00000001
+high-byte	57	fe	ff	0000007f
+definition-width	80	01	a5	01020304
+unit-width	fe	ff	00	0000002a
+action-class-wrap	ff	80	ff	ffffffff

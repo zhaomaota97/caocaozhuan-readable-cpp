@@ -6812,6 +6812,25 @@ python tools/run_action_sound_dispatch_differential.py `
 All twelve snapshots match with output SHA-256
 `3288018694be1719dc9cdf327870bb20f2ffb7946fe0ea6ee3af99bd22fb3829`.
 
+The action-sound state initializer `0x0041DBBC` is differential-verified with
+six native snapshots. The suite executes the shipped thiscall entry and replaces
+its definition-code and unit-class boundaries, comparing the complete ordered
+calls, all three bound record addresses, both width-truncated inputs, the copied
+definition code and the two control fields. Coverage includes zero and maximum
+sound/unit bytes, a wide definition byte, a large class index and 32-bit class
+pointer wrapping.
+
+```powershell
+python tools/run_action_sound_state_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_sound_state_probe.exe `
+  --output verification/action-sound-state.json
+```
+
+All six snapshots match with output SHA-256
+`055a5fa7ba97c74fe3eb569c60a5a94a2805801f2e87c8774b2b54bb40da8f6c`.
+
 The action-sound result marker `0x0043DDA8` is differential-verified with five
 native snapshots. It verifies the fixed state address, sound and object-unit
 forwarding, mode one/restart zero arguments, zero and full-width success results,

@@ -1,6 +1,7 @@
 #include <caocao/native/action_sound_dispatch.hpp>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_sound_state.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 
@@ -11,14 +12,6 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kConfigurationState = 0x004B0770U;
-
-void __fastcall default_notify(
-    void* state, void* unused_edx, std::uint8_t sound,
-    std::uint8_t unit) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint8_t, std::uint8_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041DBBCU))(
-      state, unused_edx, sound, unit);
-}
 
 void __fastcall default_attack(
     void* state, void* unused_edx, std::int32_t mode) noexcept {
@@ -71,7 +64,7 @@ std::uint32_t __fastcall default_class(
 }
 
 const ActionSoundDispatchDependencies kDefaultDependencies = {
-    &default_notify,
+    &initialize_action_sound_state_41dbbc,
     &default_attack,
     &default_movement,
     &default_property,
