@@ -1,5 +1,7 @@
 #include <caocao/native/action_dialog_list_finalize.hpp>
 
+#include <caocao/native/action_dialog_finish.hpp>
+
 #include <cstddef>
 #include <cstdint>
 
@@ -51,9 +53,7 @@ void __fastcall prepare_secondary_44f960(
 }
 
 void __fastcall finish_secondary_469c60(void* subobject, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00469C60U))(
-      subobject, nullptr);
+  finish_action_dialog_469c60(subobject, nullptr);
 }
 
 void __cdecl attach_windows_4623a6(void* first, void* second) noexcept {

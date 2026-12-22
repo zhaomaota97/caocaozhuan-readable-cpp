@@ -1,6 +1,7 @@
 #include <caocao/native/action_dialog_window_procedure.hpp>
 
 #include <caocao/native/action_dialog_initialization.hpp>
+#include <caocao/native/action_dialog_finish.hpp>
 #include <caocao/native/action_dialog_hit_test.hpp>
 #include <caocao/native/action_dialog_mouse.hpp>
 #include <caocao/native/action_dialog_navigation.hpp>
@@ -106,7 +107,7 @@ void __fastcall default_store_44f960(void* subobject, void*, std::uint32_t value
 }
 
 void __fastcall default_finish_469c60(void* subobject, void*) noexcept {
-  native_entry<void(__fastcall*)(void*, void*)>(0x00469C60U)(subobject, nullptr);
+  finish_action_dialog_469c60(subobject, nullptr);
 }
 
 std::uint32_t __fastcall default_begin_mouse_46a7e8(

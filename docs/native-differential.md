@@ -7368,11 +7368,32 @@ parameters and the region lifetime. Output SHA-256 is
 `35c9e239f905acbb60fca8a848358729e3ab2c20ae556502c49ee33216be9630`.
 
 ```powershell
-python tools\\run_action_dialog_paint_differential.py `
-  --exe C:\\Users\\40902\\Desktop\\caocaozhuan-remake\\Ekd5.exe `
-  --working-directory C:\\Users\\40902\\Desktop\\caocaozhuan-remake `
-  --cxx-probe build-win32\\Release\\action_dialog_paint_probe.exe `
-  --output verification\\action-dialog-paint.json
+python tools\run_action_dialog_paint_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_paint_probe.exe `
+  --output verification\action-dialog-paint.json
+```
+
+The action-dialog-finish suite verifies `0x00469C60` with twelve snapshots.
+Native execution keeps the shipped completion routine while replacing only its
+dialog, tracker, action-state, global-value, rectangle, list, selection and
+device boundaries. The vectors cover no records, first and last records,
+fixed-stride and complete record patterns, positive and negative centering,
+odd dimensions, wrapped dimensions, wrapped signed rectangles, high handles,
+negative device metrics and wrapped row heights. The trace compares every
+window operation, all three holder attachments, fixed-state reads, predicate
+order, inserted record addresses, selection notification and device release.
+The native differential also corrected the original `SetParent` argument order
+from the initial readable draft. Output SHA-256 is
+`a2d4a01dc72a0f33c90b01256caac83f7225b3d7c53570f0523b92184bc38ce8`.
+
+```powershell
+python tools\run_action_dialog_finish_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_finish_probe.exe `
+  --output verification\action-dialog-finish.json
 ```
 
 The action-dialog selection commit `0x0046A89E` is differential-verified with
