@@ -8838,6 +8838,26 @@ python tools\run_action_status_dispatch_differential.py `
 All eight snapshots match with output SHA-256
 `6d04a98688feff900c0baeadce4a842cbbde91519092231f2d9d1ad18c29e94a`.
 
+The action status selection command `0x00413D13` is differential-verified with
+fifteen native snapshots. Native execution keeps the shipped five-selector
+order, sentinel gates, switch behavior, conditional `0xFFFF` replacement,
+case-three fixed-state store and transition-bit update, replacing only the
+selector and `0x0040BBD0` boundaries. Coverage includes all four dispatch cases,
+the default case, all five sentinel positions, `0xFFFF` replacement in the
+first three cases, the case-three `0xFFFF` byte, full high selector bytes,
+already-set transition bits and nonvolatile fixed state on early returns.
+
+```powershell
+python tools\run_action_status_selection_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_status_selection_probe.exe `
+  --output verification\action_status_selection.json
+```
+
+All fifteen snapshots match with output SHA-256
+`8ca142367d0550afdd021088312b5c5bbb332fcb9c2ef053434c951107ec9f0f`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
