@@ -165,6 +165,7 @@ clear_fixed_six_stride_main_slot_1	differential-verified	src/native/wrapper_help
 clear_fixed_six_stride_main_slot_2	differential-verified	src/native/wrapper_helpers.cpp	Clear and return the fixed six-stride object at 0x4B6930
 clear_flag_in_mode_three_and_return_one	differential-verified	src/native/trivial_calls.cpp	Clear global 4B3D10 in mode byte three and always return one
 clear_indexed_command_dwords	differential-verified	src/native/action_command_handlers.cpp	Clear all 0x100 indexed command dwords through 0x004184D1 and return one
+clear_list_state	differential-verified	src/native/scalar_fields.cpp	Clear thirty dwords, initialize fifteen bytes to 0xFF and zero the count
 clear_menu_check_marks	differential-verified	src/native/menu_state.cpp	Check-menu-item clear flag 0x400 for every item index below the supplied count while preserving the native unsigned loop bound
 clear_status_record	differential-verified	src/native/status_records.cpp	Clear the resolved record's active word, additionally clear the selected status word for identifier 0x1000, and return 0 or the 0xFFFF miss sentinel
 clear_text_conversion_state	differential-verified	src/native/game_globals.cpp	Clear the 257-byte text conversion block and six code-page state fields

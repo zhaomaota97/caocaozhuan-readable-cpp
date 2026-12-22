@@ -153,6 +153,7 @@ add_library(caocao_core
   src/native/unit_frame_movement.cpp
   src/native/unit_move_animation.cpp
   src/native/campaign_transition_messages.cpp
+  src/native/dialog_session_command_state.cpp
   src/native/campaign_transition_tiles.cpp
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
@@ -2203,6 +2204,20 @@ if(BUILD_TESTING)
     tests/support/unit_record_commands_probe.cpp)
   target_link_libraries(unit_record_commands_probe PRIVATE caocao_core)
   target_include_directories(unit_record_commands_probe PRIVATE tests/support)
+
+  add_executable(dialog_session_command_state_test
+    tests/dialog_session_command_state_test.cpp)
+  target_link_libraries(dialog_session_command_state_test PRIVATE caocao_core)
+  target_include_directories(dialog_session_command_state_test PRIVATE tests/support)
+  target_compile_definitions(dialog_session_command_state_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_session_command_state
+    COMMAND dialog_session_command_state_test)
+
+  add_executable(dialog_session_command_state_probe
+    tests/support/dialog_session_command_state_probe.cpp)
+  target_link_libraries(dialog_session_command_state_probe PRIVATE caocao_core)
+  target_include_directories(dialog_session_command_state_probe PRIVATE tests/support)
 
   add_executable(action_tile_sound_test tests/action_tile_sound_test.cpp)
   target_link_libraries(action_tile_sound_test PRIVATE caocao_core)

@@ -168,6 +168,7 @@
 | `clear_fixed_six_stride_main_slot_2` | Clear and return the fixed six-stride object at 0x4B6930 | `differential-verified` |
 | `clear_flag_in_mode_three_and_return_one` | Clear global 4B3D10 in mode byte three and always return one | `differential-verified` |
 | `clear_indexed_command_dwords` | Clear all 0x100 indexed command dwords through `store_indexed_u32_default_store_indexed_dword` and return one | `differential-verified` |
+| `clear_list_state` | Clear thirty dwords, initialize fifteen bytes to 0xFF and zero the count | `differential-verified` |
 | `clear_menu_check_marks` | Check-menu-item clear flag 0x400 for every item index below the supplied count while preserving the native unsigned loop bound | `differential-verified` |
 | `clear_status_record` | Clear the resolved record's active word, additionally clear the selected status word for identifier 0x1000, and return 0 or the 0xFFFF miss sentinel | `differential-verified` |
 | `clear_text_conversion_state` | Clear the 257-byte text conversion block and six code-page state fields | `differential-verified` |
