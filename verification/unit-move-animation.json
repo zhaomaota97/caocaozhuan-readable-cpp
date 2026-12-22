@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "unit-move-animation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0950d5ebcdef354da4394dc802839e3cd3c2e761b81f86a8c47ed17bf5660166",
+  "vectorCount": 12,
+  "outputSha256": "e8aa0c0a660ea40ccf65b1f404ce9654a918bfb1bdd85dbb1f660584cfa1cfc2",
+  "functions": [
+    "0x004573C1"
+  ]
+}

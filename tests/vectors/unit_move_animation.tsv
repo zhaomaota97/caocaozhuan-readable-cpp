@@ -1,0 +1,13 @@
+case	identity	class
+ordinary	00000001	00
+special-first	A2	00
+special-last	A9	00
+below-special	A1	00
+above-special	AA	00
+special-wrapping	FFFFFFA2	00
+class-first	01	31
+class-last	01	32
+class-low	01	30
+class-high	01	33
+both-paths	A5	31
+ordinary-high-class	FFFFFFFF	FF

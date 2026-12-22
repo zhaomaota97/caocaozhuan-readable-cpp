@@ -8275,6 +8275,43 @@ python tools\run_action_option_dialogs_differential.py `
 All nine snapshots match with output SHA-256
 `01e5a5bd674fa7ea9b3323eb2fcc716c31dffdd9d540728dcf151b3f15eebf22`.
 
+The unit move-animation predicate `0x004573C1` is differential-verified with
+twelve native snapshots. The suite replaces both record readers and compares
+the complete identity-then-class call sequence. It covers ordinary identities,
+the inclusive `0xA2/A9` bounds, adjacent misses, wrapping high bits, class
+`0x31/0x32`, adjacent misses, and a vector that satisfies both branches.
+
+```powershell
+python tools\run_unit_move_animation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\unit_move_animation_probe.exe `
+  --vectors tests\vectors\unit_move_animation.tsv `
+  --output verification\unit-move-animation.json
+```
+
+All twelve snapshots match with output SHA-256
+`e8aa0c0a660ea40ccf65b1f404ce9654a918bfb1bdd85dbb1f660584cfa1cfc2`.
+
+The scene transition update `0x00429733` is differential-verified with eleven
+native snapshots. The suite replaces the two possible sequence calls, writes the
+two real global gates, and compares the exact read short circuit plus mode
+dispatch. It covers advance, write, zero and `0xFFFF` values, unknown and
+high-word modes, either blocked gate, a high complete-state value, and both
+gates blocked together.
+
+```powershell
+python tools\run_scene_transition_update_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_transition_update_probe.exe `
+  --vectors tests\vectors\scene_transition_update.tsv `
+  --output verification\scene-transition-update.json
+```
+
+All eleven snapshots match with output SHA-256
+`276e536a37c911c175f3b1c6413924853f5685b518e432e056e2f15a9c7d9458`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

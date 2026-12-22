@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred eighty-eight of 2,968 behaviour-bearing native
+Two thousand two hundred ninety of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 680 untranslated functions; no function is marked draft or
+The remaining inventory is 678 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -85,6 +85,19 @@ layout-composite temporary, the 0x10C-byte text-composite temporary, resources
 width, destruction ordering, mask-bit-2 short circuiting, and every non-`0xFF`
 dialog result dispatched to the verified action-sound marker. Output SHA-256 is
 `01e5a5bd674fa7ea9b3323eb2fcc716c31dffdd9d540728dcf151b3f15eebf22`.
+
+The unit move-animation predicate `0x004573C1` is differential-verified with
+twelve native snapshots. It preserves the exact unsigned identity interval
+`0xA2..0xA9`, the independent class alternatives `0x31/0x32`, and the
+identity-before-class call order. Output SHA-256 is
+`e8aa0c0a660ea40ccf65b1f404ce9654a918bfb1bdd85dbb1f660584cfa1cfc2`.
+
+The scene transition update `0x00429733` is differential-verified with eleven
+native snapshots. It preserves the sentinel-word short circuit, complete-state
+`2` block, low-word mode and value truncation, fixed scene receiver, the
+read-only mode-zero path, mode-one write path, ignored other modes, and the
+always-zero return. Output SHA-256 is
+`276e536a37c911c175f3b1c6413924853f5685b518e432e056e2f15a9c7d9458`.
 
 The action-unit notification and record-copy pair `0x0045B5FE` and `0x0045B700`
 is differential-verified with seven native snapshots. The suite checks the

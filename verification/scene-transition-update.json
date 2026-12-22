@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-transition-update",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "2fedfd80ef51f87fdc2e74c5ec6deee772b9e79706fecdbb05c3e13a6e8d7c5e",
+  "vectorCount": 11,
+  "outputSha256": "276e536a37c911c175f3b1c6413924853f5685b518e432e056e2f15a9c7d9458",
+  "functions": [
+    "0x00429733"
+  ]
+}

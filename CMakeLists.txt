@@ -115,6 +115,7 @@ add_library(caocao_core
   src/native/unit_coordinate_label.cpp
   src/native/unit_frame_rendering.cpp
   src/native/unit_frame_movement.cpp
+  src/native/unit_move_animation.cpp
   src/native/campaign_transition_messages.cpp
   src/native/campaign_transition_tiles.cpp
   src/native/save_prompt_sequence.cpp
@@ -232,6 +233,7 @@ add_library(caocao_core
   src/native/sequence_object_lifecycle.cpp
   src/native/sequence_candidate_selection.cpp
   src/native/sequence_control_flow.cpp
+  src/native/scene_transition_update.cpp
   src/native/sequence_transition.cpp
   src/native/scene_persistence.cpp
   src/native/sequence_participant_stat.cpp
@@ -3257,6 +3259,19 @@ if(BUILD_TESTING)
   target_link_libraries(sequence_control_flow_test PRIVATE caocao_core)
   add_test(NAME sequence_control_flow
     COMMAND sequence_control_flow_test)
+
+  add_executable(scene_transition_update_test
+    tests/scene_transition_update_test.cpp)
+  target_link_libraries(scene_transition_update_test PRIVATE caocao_core)
+  target_include_directories(scene_transition_update_test PRIVATE tests)
+  target_compile_definitions(scene_transition_update_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_transition_update COMMAND scene_transition_update_test)
+
+  add_executable(scene_transition_update_probe
+    tests/support/scene_transition_update_probe.cpp)
+  target_link_libraries(scene_transition_update_probe PRIVATE caocao_core)
+  target_include_directories(scene_transition_update_probe PRIVATE tests/support)
 
   add_executable(sequence_transition_test
     tests/sequence_transition_test.cpp)
@@ -6284,6 +6299,19 @@ if(BUILD_TESTING)
     tests/support/unit_frame_movement_probe.cpp)
   target_link_libraries(unit_frame_movement_probe PRIVATE caocao_core)
   target_include_directories(unit_frame_movement_probe PRIVATE tests/support)
+
+  add_executable(unit_move_animation_test
+    tests/unit_move_animation_test.cpp)
+  target_link_libraries(unit_move_animation_test PRIVATE caocao_core)
+  target_include_directories(unit_move_animation_test PRIVATE tests)
+  target_compile_definitions(unit_move_animation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_move_animation COMMAND unit_move_animation_test)
+
+  add_executable(unit_move_animation_probe
+    tests/support/unit_move_animation_probe.cpp)
+  target_link_libraries(unit_move_animation_probe PRIVATE caocao_core)
+  target_include_directories(unit_move_animation_probe PRIVATE tests/support)
 
   add_executable(action_record_order_test
     tests/action_record_order_test.cpp)
