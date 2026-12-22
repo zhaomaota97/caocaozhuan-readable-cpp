@@ -1622,6 +1622,20 @@ if(BUILD_TESTING)
   target_link_libraries(action_record_delta_display_probe PRIVATE caocao_core)
   target_include_directories(action_record_delta_display_probe PRIVATE tests/support)
 
+  add_executable(action_record_delta_selection_test
+    tests/action_record_delta_selection_test.cpp)
+  target_link_libraries(action_record_delta_selection_test PRIVATE caocao_core)
+  target_include_directories(action_record_delta_selection_test PRIVATE tests/support)
+  target_compile_definitions(action_record_delta_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_delta_selection
+    COMMAND action_record_delta_selection_test)
+
+  add_executable(action_record_delta_selection_probe
+    tests/support/action_record_delta_selection_probe.cpp)
+  target_link_libraries(action_record_delta_selection_probe PRIVATE caocao_core)
+  target_include_directories(action_record_delta_selection_probe PRIVATE tests/support)
+
   add_executable(action_attack_image_preview_test
     tests/action_attack_image_preview_test.cpp)
   target_link_libraries(action_attack_image_preview_test PRIVATE caocao_core)

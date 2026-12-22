@@ -1,6 +1,7 @@
 #include <caocao/native/action_record_delta_display.hpp>
 
 #include <caocao/native/action_delta_format.hpp>
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/action_record_stat_value.hpp>
@@ -106,6 +107,26 @@ constexpr ActionDeltaDisplayDependencies kDefaultDependencies = {
 
 ActionDeltaDisplayDependencies dependencies = kDefaultDependencies;
 
+const std::uint8_t* __fastcall default_resolve_selected_record(
+    void* receiver, void*, std::int32_t index) noexcept {
+  return reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(
+          lookup_action_record(receiver, nullptr, index)));
+}
+
+std::uint32_t __fastcall default_display_delta(
+    void* controller, void*, const std::uint8_t* record) noexcept {
+  return display_action_record_delta_468ebe(controller, nullptr, record);
+}
+
+constexpr ActionDeltaSelectionDependencies kDefaultSelectionDependencies = {
+    &default_resolve_selected_record,
+    &default_display_delta,
+};
+
+ActionDeltaSelectionDependencies selection_dependencies =
+    kDefaultSelectionDependencies;
+
 std::int32_t difference(std::uint32_t current,
                         std::uint32_t candidate) noexcept {
   return static_cast<std::int32_t>(current - candidate);
@@ -150,6 +171,15 @@ action_delta_display_dependencies() noexcept {
 
 void reset_action_delta_display_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionDeltaSelectionDependencies&
+action_delta_selection_dependencies() noexcept {
+  return selection_dependencies;
+}
+
+void reset_action_delta_selection_dependencies() noexcept {
+  selection_dependencies = kDefaultSelectionDependencies;
 }
 
 std::uint32_t __fastcall display_action_record_delta_468ebe(
@@ -243,6 +273,25 @@ std::uint32_t __fastcall display_action_record_delta_468ebe(
   synchronize_text(hooks, receiver, buffer, delta_4, 0x3F7);
   synchronize_text(hooks, receiver, buffer, delta_7, 0x3FA);
   return 1U;
+}
+
+void __fastcall display_selected_action_record_delta(
+    void* receiver, void*, std::int32_t index) noexcept {
+  auto& hooks = selection_dependencies;
+  const auto controller = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(load_u32(receiver, 0x50)));
+  if (index < 0) {
+    constexpr std::array<std::uint8_t, 8> kUnselectedRecord = {
+        0xFFU, 0U, 0U, 1U, 0U, 0U, 0U, 0U,
+    };
+    (void)hooks.display_delta(
+        controller, nullptr, kUnselectedRecord.data());
+    return;
+  }
+
+  const auto* const record = hooks.resolve_selected_record(
+      receiver, nullptr, index);
+  (void)hooks.display_delta(controller, nullptr, record);
 }
 
 }  // namespace caocao::native

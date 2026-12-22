@@ -6541,6 +6541,26 @@ python tools/run_action_record_delta_display_differential.py `
 All twelve snapshots match with output SHA-256
 `b55e631e270e6cff960c1068f50aec04c0c7eac772b2422d886a12fa2ef95e8b`.
 
+The selected-record delta display `0x004683EF` is differential-verified with six
+native snapshots. The suite replaces record selection and the controller delta
+updater while leaving the real audio imports muted. It covers negative one,
+the signed minimum, zero, one, the signed maximum and an additional positive
+row; negative indices bypass selection and pass the exact
+`FF/00/00/01/00/00/00/00` record, while positive indices preserve the resolved
+pointer, controller, call order and complete receiver-state hash.
+
+```powershell
+python tools\run_action_record_delta_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_record_delta_selection_probe.exe `
+  --vectors tests\vectors\action_record_delta_selection.tsv `
+  --output verification\action-record-delta-selection.json
+```
+
+All six snapshots match with output SHA-256
+`6ab01d1fb4323dbd097c126f1a25043c17b4afd1d2babecdead185c738f2120d`.
+
 The action attack image preview `0x00403B8F` is differential-verified with six
 native snapshots. The suite replaces the icon selector, record-mode reader,
 container lookup, resource lifecycle, row reversal and byte-copy dependencies.

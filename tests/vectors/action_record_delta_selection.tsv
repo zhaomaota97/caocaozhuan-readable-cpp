@@ -1,0 +1,7 @@
+name	index	selected_address
+negative-one	ffffffff	22220000
+negative-min	80000000	33330000
+zero	00000000	44440000
+one	00000001	00000000
+maximum	7fffffff	55550000
+selected-high	00000100	66660000

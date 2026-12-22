@@ -27,6 +27,10 @@ using ActionDeltaDisplaySyncIntEntry = std::int32_t(__cdecl*)(
     std::int32_t signed_value) noexcept;
 using ActionDeltaDisplaySyncTextEntry = std::int32_t(__cdecl*)(
     void* window, const std::uint8_t* text) noexcept;
+using ActionDeltaSelectionResolveEntry = const std::uint8_t*(__fastcall*)(
+    void* receiver, void* unused_edx, std::int32_t index) noexcept;
+using ActionDeltaSelectionDisplayEntry = std::uint32_t(__fastcall*)(
+    void* controller, void* unused_edx, const std::uint8_t* record) noexcept;
 
 struct ActionDeltaDisplayDependencies {
   ActionDeltaDisplayTripleEntry triple_first_4065f0;
@@ -49,9 +53,17 @@ struct ActionDeltaDisplayDependencies {
   ActionDeltaDisplaySyncTextEntry sync_text_468e67;
 };
 
+struct ActionDeltaSelectionDependencies {
+  ActionDeltaSelectionResolveEntry resolve_selected_record;
+  ActionDeltaSelectionDisplayEntry display_delta;
+};
+
 ActionDeltaDisplayDependencies&
 action_delta_display_dependencies() noexcept;
 void reset_action_delta_display_dependencies() noexcept;
+ActionDeltaSelectionDependencies&
+action_delta_selection_dependencies() noexcept;
+void reset_action_delta_selection_dependencies() noexcept;
 
 // Native function 0x00468EBE. Resolve the current and candidate action/unit
 // pair, calculate all eight class differences, synchronize the nine numeric
@@ -59,5 +71,11 @@ void reset_action_delta_display_dependencies() noexcept;
 std::uint32_t __fastcall display_action_record_delta_468ebe(
     void* receiver, void* unused_edx,
     const std::uint8_t* record) noexcept;
+
+// Native function 0x004683EF. A negative index displays the fixed
+// FF/00/00/01/00/00/00/00 record; otherwise resolve the selected record and
+// display its deltas through the receiver's +0x50 controller.
+void __fastcall display_selected_action_record_delta(
+    void* receiver, void* unused_edx, std::int32_t index) noexcept;
 
 }  // namespace caocao::native

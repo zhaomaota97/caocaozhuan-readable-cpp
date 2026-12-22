@@ -29625,8 +29625,8 @@
         "bytes": 89,
         "calleeCount": 2,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_record_delta_display.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_004683ef"
       },
       {
