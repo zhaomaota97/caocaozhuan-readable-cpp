@@ -7127,3 +7127,23 @@ python tools/run_action_dialog_width_query_differential.py `
 
 All six snapshots match with output SHA-256
 `42ef03b824fe84768c30c2531ee1d4b82dfa35f0cd37566c01cfb4349496a978`.
+
+The action-dialog list finalization `0x0046C43A` is differential-verified with
+four native snapshots. The suite replaces `0x00472880`, `0x004728A0`,
+`0x0044F960`, `0x00469C60`, `0x004623A6` and the `GetDlgItem` import, and uses
+an executable object-method slot at `+0x28` for the primary callback. It
+compares the complete ordered call sequence, relative subobject offsets,
+control `0x5B1`, parent/secondary window identities and the primary callback's
+this-field identity. The trace also corrected the primary dispatch as a direct
+method pointer stored at object `+0x28`, not a second vtable dereference.
+
+```powershell
+python tools/run_action_dialog_list_finalize_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_list_finalize_probe.exe `
+  --output verification/action-dialog-list-finalize.json
+```
+
+All four snapshots match with output SHA-256
+`be09cfd0bc3ecb3ff938f84ff50760abc7036c84494c958d20d1fa65572bb8e4`.
