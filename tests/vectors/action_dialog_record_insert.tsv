@@ -1,0 +1,7 @@
+name	index	current	source
+first	00000000	ffffffff	11223344
+middle	00000005	12345678	aabbccdd
+last	000000c7	ffffffff	deadbeef
+overflow	000000c8	ffffffff	01020304
+wrapped	00000100	ffffffff	55667788
+high-byte-index	0000017f	00000007	ffeeddcc

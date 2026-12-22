@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-dialog-record-insert",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6e7ca254d136e660b6bb9295d07e2121d60c055a96e0f3b2ab1e176b6102a12f",
+  "vectorCount": 6,
+  "outputSha256": "9ac036f53922f5c074a5c7b2e5020b4c5d4698e35ab7d92e20e4069ee9be61dd",
+  "procedures": [
+    "0x0046BA91"
+  ]
+}

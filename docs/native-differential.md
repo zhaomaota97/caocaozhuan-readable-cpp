@@ -7165,3 +7165,21 @@ python tools/run_action_dialog_constructor_differential.py `
 
 All four snapshots match with output SHA-256
 `06564c32b288297f992f9f36de7409692d5b045d8c0c0dfda0b1f6f573589cad`.
+
+The action-dialog record insertion `0x0046BA91` is differential-verified with
+six native snapshots. The suite replaces slot lookup `0x00468448`, current-value
+creation `0x0041C3C0` and submission `0x00463D83`. It compares the lookup input,
+the strict 200-slot boundary, exact record-byte layout, current `-1` branch,
+low-byte submission argument, restored sentinel, result byte and complete
+receiver state digest.
+
+```powershell
+python tools/run_action_dialog_record_insert_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_record_insert_probe.exe `
+  --output verification/action-dialog-record-insert.json
+```
+
+All six snapshots match with output SHA-256
+`9ac036f53922f5c074a5c7b2e5020b4c5d4698e35ab7d92e20e4069ee9be61dd`.
