@@ -1,0 +1,9 @@
+name	operation	argument	selected	gate
+gate-blocked	gate	00000000	050403	00000000
+gate-allowed	gate	00000001	010203	00000001
+gate-negative	gate	ffffffff	ff0000	00000001
+gate-high-index	gate	00010007	0a0b0c	80000000
+quantity-blocked	quantity	ffffffff	ff1234	00000000
+quantity-allowed	quantity	00000009	000102	00000001
+quantity-negative-index	quantity	ffffffff	f10203	00000001
+quantity-high-index	quantity	00010001	010102	00000001

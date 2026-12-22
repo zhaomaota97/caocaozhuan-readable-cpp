@@ -6991,3 +6991,23 @@ python tools/run_action_dialog_entry_helpers_differential.py `
 
 All seventeen snapshots match with output SHA-256
 `d143cd195fb2f9d4a75d4361f02d48e4708dcbba2975a7d426aa8b5c27d91c48`.
+
+The action-dialog selection dispatchers `0x0046B3DA` and `0x0046B671` are
+differential-verified with eight native snapshots. The suite replaces the
+selected-record resolver, receiver virtual gate, fixed sound and final
+affordability/quantity boundaries, then compares the complete ordered call
+stream. Vectors cover blocked and allowed gates, negative and high-bit indices,
+sound-before-final-dispatch ordering, and exact selected-record forwarding. The
+native trace also confirmed the `0x0046B671` virtual gate that Ghidra pseudocode
+had made easy to overlook.
+
+```powershell
+python tools/run_action_dialog_selection_dispatch_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_selection_dispatch_probe.exe `
+  --output verification/action-dialog-selection-dispatch.json
+```
+
+All eight snapshots match with output SHA-256
+`9eae0bb6e5efd10882293be489e09104151b3fe7d3cac68ec0b8f2b63fd0ae31`.
