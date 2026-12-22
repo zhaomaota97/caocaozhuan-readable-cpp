@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "settings-mode-button-draw",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6c10d6221947d2a9913ca8d21a69dda0f749fc47937e4f5745f7498ff80c0eaf",
+  "vectorCount": 5,
+  "outputSha256": "4f2666d316fb0f2820529d87190e1f930583563af64341b53d310c154a0a2b6a",
+  "procedures": [
+    "0x0045BD05"
+  ]
+}

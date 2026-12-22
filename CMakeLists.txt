@@ -279,6 +279,7 @@ add_library(caocao_core
   src/native/settings_window_position.cpp
   src/native/settings_summary_window.cpp
   src/native/settings_dialog.cpp
+  src/native/settings_mode_button_draw.cpp
   src/native/settings_sort.cpp
   src/native/suspend_resume.cpp
   src/native/action_equipment_panel.cpp
@@ -5197,6 +5198,22 @@ if(BUILD_TESTING)
     tests/support/settings_mode_command_probe.cpp)
   target_link_libraries(settings_mode_command_probe PRIVATE caocao_core)
   target_include_directories(settings_mode_command_probe
+    PRIVATE tests/support)
+
+  add_executable(settings_mode_button_draw_test
+    tests/settings_mode_button_draw_test.cpp)
+  target_link_libraries(settings_mode_button_draw_test PRIVATE caocao_core)
+  target_include_directories(settings_mode_button_draw_test
+    PRIVATE tests/support)
+  target_compile_definitions(settings_mode_button_draw_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME settings_mode_button_draw
+    COMMAND settings_mode_button_draw_test)
+
+  add_executable(settings_mode_button_draw_probe
+    tests/support/settings_mode_button_draw_probe.cpp)
+  target_link_libraries(settings_mode_button_draw_probe PRIVATE caocao_core)
+  target_include_directories(settings_mode_button_draw_probe
     PRIVATE tests/support)
 
   add_executable(settings_window_position_test

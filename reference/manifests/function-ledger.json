@@ -27276,8 +27276,8 @@
         "bytes": 190,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/settings_mode_button_draw.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045bd05"
       },
       {

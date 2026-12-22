@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred sixty-four of 2,968 behaviour-bearing native functions
+Two thousand two hundred sixty-five of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 704 untranslated functions; no function is marked draft or
+inventory is 703 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -77,6 +77,13 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The settings mode-button painter `0x0045BD05` is differential-verified with five
+native snapshots. It routes the dialog default control to the parameterless
+owner draw and the four mode controls to image-list indices `0/1/2/3`, preserving
+the exact `GetDlgCtrlID`, fixed image-list source and shared mode-one draw call
+order. Output SHA-256 is
+`4f2666d316fb0f2820529d87190e1f930583563af64341b53d310c154a0a2b6a`.
 
 The progress-load path `0x0041AD06` is differential-verified with nine native
 snapshots. It preserves signed slot rejection, prompt confirmation, the distinct

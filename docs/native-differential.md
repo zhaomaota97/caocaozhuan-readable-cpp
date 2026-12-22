@@ -8134,6 +8134,25 @@ python tools\run_settings_embedding_differential.py `
 All eight snapshots match with output SHA-256
 `d0651ca2e8dfa6777fe560ba9ab315c5f5231e64474814aea45fe0740328e876`.
 
+The settings mode-button painter `0x0045BD05` is differential-verified with five
+native snapshots. The suite patches `GetDlgCtrlID` and the shared owner-draw
+boundary, sets each fixed image-list value, and compares every control ID,
+device context, control handle, draw mode, two-dword parameter block and null
+rectangle. Vectors cover all four mode identifiers plus dialog default control
+`2`; WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_settings_mode_button_draw_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\settings_mode_button_draw_probe.exe `
+  --vectors tests\vectors\settings_mode_button_draw.tsv `
+  --output verification\settings-mode-button-draw.json
+```
+
+All five snapshots match with output SHA-256
+`4f2666d316fb0f2820529d87190e1f930583563af64341b53d310c154a0a2b6a`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
