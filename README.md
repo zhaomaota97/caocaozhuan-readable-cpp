@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred sixty-nine of 2,968 behaviour-bearing native functions
+Two thousand two hundred seventy of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 699 untranslated functions; no function is marked draft or
+inventory is 698 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -97,6 +97,12 @@ native snapshots. It preserves inclusive map-boundary clamping, row-major scan
 order, configured-record filtering, the exact state selectors `0..6`, and the
 identity plus unchanged-parameter arguments sent to the reset operation. Output
 SHA-256 is `aa619fb64ecdb515408b32cbf83e0c9024fac1eb3efda62a1f9b21ae967c5e09`.
+
+The action-unit selection commit `0x00459D8B` is differential-verified with ten
+native snapshots. It preserves the selector rejection boundary, action-record
+clear gate, table-derived status byte, and the distinct copy-versus-position
+tails for selectors `3/5` and `4/6`. Output SHA-256 is
+`8f78ba3ab50905d494dc47be97a593fd63392cb47e053d04c10478f8ad321f2f`.
 
 The progress-load path `0x0041AD06` is differential-verified with nine native
 snapshots. It preserves signed slot rejection, prompt confirmation, the distinct

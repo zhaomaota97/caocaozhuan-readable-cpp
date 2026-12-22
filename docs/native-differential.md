@@ -8194,6 +8194,25 @@ python tools\run_action_unit_region_reset_differential.py `
 All thirteen snapshots match with output SHA-256
 `aa619fb64ecdb515408b32cbf83e0c9024fac1eb3efda62a1f9b21ae967c5e09`.
 
+The action-unit selection commit `0x00459D8B` is differential-verified with ten
+native snapshots. The suite replaces unit lookup, the action-record clear test,
+mask clearing, mode storage, configuration copying and position configuration,
+while writing each selector's fixed table value into native memory. Vectors
+cover selectors `0..6`, selector `7`, a missing unit, and a non-clear record.
+WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_action_unit_selection_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_selection_commit_probe.exe `
+  --vectors tests\vectors\action_unit_selection_commit.tsv `
+  --output verification\action-unit-selection-commit.json
+```
+
+All ten snapshots match with output SHA-256
+`8f78ba3ab50905d494dc47be97a593fd63392cb47e053d04c10478f8ad321f2f`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
