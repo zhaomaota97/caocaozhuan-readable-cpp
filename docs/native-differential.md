@@ -7766,3 +7766,24 @@ python tools/run_list_control_message_pump_differential.py `
 
 All thirteen snapshots match with output SHA-256
 `efab52aef1bf4e1a30a272cf5f819b82b33714e7c2a963422902798c039072f7`.
+
+The list-control initializer `0x0046D749` is differential-verified with eight
+native snapshots. The suite replaces its internal draw, decode, resource,
+container, text, fill and window/NT-user boundaries, then compares every ordered
+callback, the final return value and the complete `0x80`-byte receiver. It also
+seeds the native `0x00486928` width and `0x0048692C` height before each call.
+Vectors cover the normal `436x100` dialog, a `496x144` resize and wrapped
+negative dimensions, preventing the reconstruction from silently hardcoding the
+default geometry.
+
+```powershell
+python tools\run_list_control_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\list_control_initialization_probe.exe `
+  --vectors tests\vectors\list_control_initialization.tsv `
+  --output verification\list_control_initialization.json
+```
+
+All eight snapshots match with output SHA-256
+`3b07522258c5b3399a392786e99f63772b9911047da1907f9f310f0858332891`.

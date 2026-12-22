@@ -134,8 +134,16 @@ void set_list_control_window_4b601c(void* window) noexcept {
   list_window_4b601c = window;
 }
 
+void* list_control_window_4b601c() noexcept {
+  return list_window_4b601c;
+}
+
 void set_list_control_main_window_4b6a68(void* window) noexcept {
   main_window_4b6a68 = window;
+}
+
+void* list_control_main_window_4b6a68() noexcept {
+  return main_window_4b6a68;
 }
 
 void* list_control_tracker_4b68e8() noexcept {
