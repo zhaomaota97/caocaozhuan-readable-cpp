@@ -36,7 +36,7 @@ struct NativeObjectLifecycleDependencies {
   NativeObjectOneArgEntry destroy_layout_object_463c83;
   NativeObjectOneArgEntry destroy_vtable_object_475830;
   NativeObjectOneArgEntry destroy_windows_object_475790;
-  NativeObjectLookupEntry lookup_window_tracker_462650;
+  NativeObjectLookupEntry lookup_window_tracker;
 };
 
 NativeObjectLifecycleDependencies&

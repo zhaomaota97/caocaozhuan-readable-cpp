@@ -139,7 +139,7 @@ inline std::string run(const Vector& vector) {
   caocao::native::set_native_window_tracker_map_4b68cc(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(map)));
   caocao::native::native_object_lifecycle_dependencies()
-      .lookup_window_tracker_462650 = &lookup_tracker;
+      .lookup_window_tracker = &lookup_tracker;
   caocao::native::native_object_lifecycle_dependencies()
       .destroy_base_object_helper_4628be = &destroy_tracker;
 

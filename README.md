@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred ninety-six of 2,968 behaviour-bearing native
+Two thousand two hundred ninety-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 672 untranslated functions; no function is marked draft or
+The remaining inventory is 670 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -77,6 +77,16 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The shared dialog surface blits `0x00443AED` and `0x00443C1D` are
+differential-verified with sixteen native snapshots. The suite covers the
+optional `0x270`-by-`0x80` backdrop, null and `0xFF` bitmap gates, compact and
+standard insets, both resource selections, unsigned horizontal clamping with
+32-bit wrap, full bitmap-header mutation, and the exact `0x4000`-byte resource
+copy. Native execution corrected the second routine's ABI: the caller supplies
+separate pixel and bitmap-header objects rather than one combined bitmap.
+WinMM and Koeicda imports are muted before native execution. Output SHA-256 is
+`124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
 
 The text-dialog chain `0x004664CB`, `0x0043DD2B` and `0x0043DCDC` is
 differential-verified with nine native snapshots. The suite covers the 0x98-byte

@@ -172,7 +172,7 @@ inline std::string run(const Vector& vector) {
       &release_capture,
       &select_surface,
   };
-  caocao::native::finish_map_drag_461157(object.data(), nullptr);
+  caocao::native::finish_map_drag(object.data(), nullptr);
   caocao::native::reset_map_camera_drag_finish_dependencies();
 
   return "case=" + vector.name + "|result=00000000|events=" +

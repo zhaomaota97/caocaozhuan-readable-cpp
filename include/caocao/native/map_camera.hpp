@@ -120,12 +120,12 @@ struct MapCameraCursorDependencies {
 };
 
 struct MapCameraDragFinishDependencies {
-  MapCameraRefreshEntry prepare_origin_motion_45461c;
+  MapCameraRefreshEntry prepare_origin_motion;
   MapCameraPaneBordersEntry set_pane_borders_44a842;
-  MapCameraDimensionsEntry map_dimensions_461c70;
-  MapCameraOriginStoreEntry store_origin_x_455db9;
-  MapCameraOriginStoreEntry store_origin_y_455de0;
-  MapCameraRefreshEntry reset_object_460d59;
+  MapCameraDimensionsEntry map_dimensions;
+  MapCameraOriginStoreEntry store_origin_x;
+  MapCameraOriginStoreEntry store_origin_y;
+  MapCameraRefreshEntry reset_map_drag;
   MapCameraCaptureReleaseEntry release_capture;
   MapCameraSelectSurfaceEntry select_surface_47cae3;
 };
@@ -205,7 +205,7 @@ void __cdecl draw_map_viewport_border_4611fa(
 // motion, applying its rectangle as pane borders, deriving both six-pixel
 // origins from the packed map dimensions, resetting the object, releasing
 // capture and restoring surface zero. Inactive drags only restore surface zero.
-void __fastcall finish_map_drag_461157(void* object, void* unused_edx) noexcept;
+void __fastcall finish_map_drag(void* object, void* unused_edx) noexcept;
 
 // Native function 0x00454B7E. Clamp and move the map camera by whole cells when
 // the byte mode is one, retaining the exact signed divide, wrap and byte-narrow

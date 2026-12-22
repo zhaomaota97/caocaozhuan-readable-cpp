@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-surface-blit",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0702cd92dd2ca3e9d0b57ab241378a325a54e78e47aca248df616d9dd9dfd668",
+  "vectorCount": 16,
+  "outputSha256": "124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481",
+  "functions": [
+    "0x00443AED",
+    "0x00443C1D"
+  ]
+}

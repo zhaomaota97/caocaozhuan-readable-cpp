@@ -159,28 +159,28 @@ void __fastcall default_refresh_subregion_453b48(
       object, unused_edx, x, y, width, height);
 }
 
-void __fastcall default_prepare_origin_motion_45461c(
+void __fastcall default_prepare_origin_motion(
     void* object, void* unused_edx) noexcept {
   prepare_map_origin_motion_45461c(object, unused_edx);
 }
 
-std::uint8_t* __fastcall default_map_dimensions_461c70(
+std::uint8_t* __fastcall default_map_dimensions(
     const void* object, void*) noexcept {
   return reinterpret_cast<std::uint8_t*>(
       pointer_offset_461c70(object));
 }
 
-void __cdecl default_store_origin_x_455db9(
+void __cdecl default_store_origin_x(
     void* object, std::uint32_t value) noexcept {
   store_u32_455db9(object, value);
 }
 
-void __cdecl default_store_origin_y_455de0(
+void __cdecl default_store_origin_y(
     void* object, std::uint32_t value) noexcept {
   store_u32_455de0(object, value);
 }
 
-void __fastcall default_reset_object_460d59(
+void __fastcall default_reset_map_drag(
     void* object, void* unused_edx) noexcept {
   reset_window_object_distance_460d59(object, unused_edx);
 }
@@ -256,12 +256,12 @@ constexpr MapCameraCursorDependencies kDefaultCursorDependencies = {
 };
 
 constexpr MapCameraDragFinishDependencies kDefaultDragFinishDependencies = {
-    &default_prepare_origin_motion_45461c,
+    &default_prepare_origin_motion,
     &set_pane_borders_44a842,
-    &default_map_dimensions_461c70,
-    &default_store_origin_x_455db9,
-    &default_store_origin_y_455de0,
-    &default_reset_object_460d59,
+    &default_map_dimensions,
+    &default_store_origin_x,
+    &default_store_origin_y,
+    &default_reset_map_drag,
     &default_release_capture,
     &select_surface_draw_base_47cae3,
 };
@@ -492,33 +492,33 @@ void __cdecl draw_map_viewport_border_4611fa(
   hooks.release_frame_41e5f6();
 }
 
-void __fastcall finish_map_drag_461157(
+void __fastcall finish_map_drag(
     void* object, void* unused_edx) noexcept {
   auto& hooks = map_camera_drag_finish_dependencies();
   if (load_u32(object, 0U) != 0U) {
     void* const geometry = window_layout_object_4b4250();
     void* const condition = fixed_condition_state_4b3d08();
-    hooks.prepare_origin_motion_45461c(geometry, nullptr);
+    hooks.prepare_origin_motion(geometry, nullptr);
     hooks.set_pane_borders_44a842(
         condition, static_cast<const std::int32_t*>(object) + 0x0eU);
 
     const auto* dimensions =
-        hooks.map_dimensions_461c70(condition, nullptr);
+        hooks.map_dimensions(condition, nullptr);
     const auto origin_x = wrapping_multiply(
         wrapping_subtract(signed_value(load_u32(object, 0x38U)),
                           static_cast<std::int32_t>(dimensions[0])),
         0x30) / 6;
-    hooks.store_origin_x_455db9(
+    hooks.store_origin_x(
         geometry, static_cast<std::uint32_t>(origin_x));
 
-    dimensions = hooks.map_dimensions_461c70(condition, nullptr);
+    dimensions = hooks.map_dimensions(condition, nullptr);
     const auto origin_y = wrapping_multiply(
         wrapping_subtract(signed_value(load_u32(object, 0x3CU)),
                           static_cast<std::int32_t>(dimensions[1])),
         0x30) / 6;
-    hooks.store_origin_y_455de0(
+    hooks.store_origin_y(
         geometry, static_cast<std::uint32_t>(origin_y));
-    hooks.reset_object_460d59(object, unused_edx);
+    hooks.reset_map_drag(object, unused_edx);
     (void)hooks.release_capture();
   }
   hooks.select_surface_47cae3(0);

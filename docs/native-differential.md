@@ -8395,6 +8395,29 @@ python tools\run_map_drag_finish_differential.py `
 All seven snapshots match with output SHA-256
 `e48a7d90b67971b8f8d9c51403677b92b8bce62be043b87fc92ee45e3cd7cba7`.
 
+The shared dialog surface blits `0x00443AED` and `0x00443C1D` are
+differential-verified with sixteen native snapshots. The worker leaves both
+routines at their shipped addresses and replaces the surface configuration,
+image-container lookup, bitmap draw and byte-copy boundaries. Coverage includes
+the optional fixed backdrop, absent and `0xFF` bitmaps, compact and standard
+insets, both resource-buffer selections, unsigned lower/upper clamping with
+32-bit wrap, bitmap-header width publication, exact `0x4000`-byte copying and
+the final caller-pixel draw. Native execution corrected the split ABI for the
+clamped routine: the pixel buffer and bitmap header are separate arguments.
+WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_dialog_surface_blit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_surface_blit_probe.exe `
+  --vectors tests\vectors\dialog_surface_blit.tsv `
+  --output verification\dialog-surface-blit.json
+```
+
+All sixteen snapshots match with output SHA-256
+`124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

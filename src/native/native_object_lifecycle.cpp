@@ -70,7 +70,7 @@ void __stdcall default_destroy_layout_range_4814e0(
       reinterpret_cast<ObjectDestructor>(&destroy_atl_window_module_475880));
 }
 
-std::uint32_t __fastcall default_lookup_window_tracker_462650(
+std::uint32_t __fastcall default_lookup_window_tracker(
     const void* map, void*, std::uint32_t key,
     std::uint32_t* output) noexcept {
   return lookup_linked_list_value_462650(map, key, output);
@@ -91,7 +91,7 @@ constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
     &destroy_layout_object_463c83,
     &destroy_vtable_object_475830,
     &destroy_windows_object_475790,
-    &default_lookup_window_tracker_462650,
+    &default_lookup_window_tracker,
 };
 
 NativeObjectLifecycleDependencies dependencies = kDefaultDependencies;
@@ -326,7 +326,7 @@ std::int32_t __stdcall route_tracked_window_message(
     std::uint32_t lparam) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   std::uint32_t tracker;
-  (void)hooks.lookup_window_tracker_462650(
+  (void)hooks.lookup_window_tracker(
       pointer(window_tracker_map_4b68cc), nullptr,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)),
       &tracker);
