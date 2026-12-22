@@ -1,6 +1,7 @@
 #include <caocao/native/action_dialog_selection_dispatch.hpp>
 
 #include <caocao/native/action_dialog_affordability.hpp>
+#include <caocao/native/action_dialog_quantity_apply.hpp>
 #include <caocao/native/rich_edit_message_helpers.hpp>
 
 #include <cstdint>
@@ -31,9 +32,7 @@ void __fastcall apply_affordability_46b043(
 
 void __fastcall apply_quantity_46b479(
     void* receiver, void*, const std::uint8_t* selected) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, const std::uint8_t*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046B479U))(
-      receiver, nullptr, selected);
+  apply_action_dialog_quantity_46b479(receiver, nullptr, selected);
 }
 
 constexpr ActionDialogSelectionDependencies kDefaultDependencies = {

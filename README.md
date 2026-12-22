@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred twenty-six of 2,968 behaviour-bearing native functions
+Two thousand two hundred twenty-seven of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 742 untranslated functions; no function is marked draft or
+inventory is 741 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -105,6 +105,13 @@ with eight native snapshots. They preserve selected-record resolution, receiver
 virtual gate `+0x20`, the sound-before-final-dispatch order and exact forwarding
 to the affordability and quantity paths. Native tracing corrected a Ghidra
 reading that omitted the virtual gate from `0x0046B671`.
+
+The action-dialog quantity path `0x0046B479` is differential-verified with ten
+native snapshots and is now the default implementation reached by `0x0046B671`.
+It preserves the first binding read before the modal, the repeated read after
+acceptance, the full wrapped subtraction passed to the binding writer, the
+redraw-versus-remove boundary, wrapped condition-times-quantity cost, total
+control refresh and unconditional temporary-object destruction.
 
 The action-dialog role reset `0x0046B32A` is differential-verified with four
 native snapshots. It preserves the distinct six-entry order ending in `9`, the

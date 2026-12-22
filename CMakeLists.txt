@@ -19,6 +19,7 @@ add_library(caocao_core
   src/native/action_dialog_runtime.cpp
   src/native/action_dialog_entry_helpers.cpp
   src/native/action_dialog_selection_dispatch.cpp
+  src/native/action_dialog_quantity_apply.cpp
   src/native/action_dialog_selection_visuals.cpp
   src/native/action_dialog_mode_toggle.cpp
   src/native/action_dialog_value_initialization.cpp
@@ -2577,6 +2578,22 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_command_reset
     COMMAND action_dialog_command_reset_test)
+
+  add_executable(action_dialog_quantity_apply_probe
+    tests/support/action_dialog_quantity_apply_probe.cpp)
+  target_link_libraries(action_dialog_quantity_apply_probe PRIVATE caocao_core)
+  target_include_directories(action_dialog_quantity_apply_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_quantity_apply_test
+    tests/action_dialog_quantity_apply_test.cpp)
+  target_link_libraries(action_dialog_quantity_apply_test PRIVATE caocao_core)
+  target_include_directories(action_dialog_quantity_apply_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_quantity_apply_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_quantity_apply
+    COMMAND action_dialog_quantity_apply_test)
 
   add_executable(action_dialog_width_query_probe
     tests/support/action_dialog_width_query_probe.cpp)

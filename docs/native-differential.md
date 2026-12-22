@@ -7617,3 +7617,24 @@ python tools/run_action_dialog_command_reset_differential.py `
 
 All four snapshots match with output SHA-256
 `f3488929cb454cc93ea3cace76243d428757558632ceddeca28de95563647b6e`.
+
+The action-dialog quantity path `0x0046B479` is differential-verified with ten
+native snapshots. The suite replaces the condition/current accessors, both
+binding operations, temporary object lifecycle, capture scope, quantity dialog,
+redraw/remove/update boundaries, clamped addition and `SetDlgItemInt`. It covers
+the redraw and exhausted-removal branches, a binding changed during the modal,
+zero and negative quantities, integer minimum, zero old binding and wrapped
+32-bit subtraction and cost multiplication. The default `0x0046B671` dispatch
+now calls this readable implementation.
+
+```powershell
+python tools/run_action_dialog_quantity_apply_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_quantity_apply_probe.exe `
+  --vectors tests\vectors\action_dialog_quantity_apply.tsv `
+  --output verification\action-dialog-quantity-apply.json
+```
+
+All ten snapshots match with output SHA-256
+`74341e4091c23426da26eeedbe66e285c39f73e40c9a381faa0d7e363c46b664`.
