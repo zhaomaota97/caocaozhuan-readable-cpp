@@ -7270,3 +7270,20 @@ python tools/run_action_dialog_rectangle_refresh_differential.py `
 
 All four snapshots match with output SHA-256
 `98b7ddaca6b5de93bf1e1674282b84d072a9b417c9e362ff2c3d4f2e3fa968ee`.
+
+The action-dialog selection navigation `0x00469ADC` is differential-verified
+with eight native snapshots. The suite replaces dialog/list lookup, list
+messages and the `0x00469ECB` notification. It exercises unchanged positions,
+negative movement, the final item, movement past the count, empty and already
+negative lists, signed addition overflow and clamped no-op behavior.
+
+```powershell
+python tools/run_action_dialog_navigation_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_navigation_probe.exe `
+  --output verification/action-dialog-navigation.json
+```
+
+All eight snapshots match with output SHA-256
+`b6f36d3ba16711bbba73efb70811c4879fb8a15aeb0abbac0a4f4ba293dc8b3b`.
