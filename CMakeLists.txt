@@ -24,6 +24,7 @@ add_library(caocao_core
   src/native/quantity_dialog_input.cpp
   src/native/quantity_dialog_control_setup.cpp
   src/native/text_dialog_dispatch.cpp
+  src/native/text_dialog_confirmation.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
   src/native/stage_resource_name.cpp
@@ -3305,6 +3306,19 @@ if(BUILD_TESTING)
   target_compile_definitions(text_dialog_dispatch_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME text_dialog_dispatch COMMAND text_dialog_dispatch_test)
+
+  add_executable(text_dialog_confirmation_probe
+    tests/support/text_dialog_confirmation_probe.cpp)
+  target_link_libraries(text_dialog_confirmation_probe PRIVATE caocao_core)
+  target_include_directories(text_dialog_confirmation_probe PRIVATE tests/support)
+
+  add_executable(text_dialog_confirmation_test
+    tests/text_dialog_confirmation_test.cpp)
+  target_link_libraries(text_dialog_confirmation_test PRIVATE caocao_core)
+  target_include_directories(text_dialog_confirmation_test PRIVATE tests/support)
+  target_compile_definitions(text_dialog_confirmation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME text_dialog_confirmation COMMAND text_dialog_confirmation_test)
 
   add_executable(dialog_owner_selection_probe
     tests/support/dialog_owner_selection_probe.cpp)
