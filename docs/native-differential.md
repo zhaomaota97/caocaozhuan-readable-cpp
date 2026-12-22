@@ -6888,3 +6888,25 @@ python tools/run_action_unit_card_draw_differential.py `
 
 All sixteen snapshots match with output SHA-256
 `55fe01017c297ac758095b99e0251bca370c430fe85ecd217fd033f377c47819`.
+
+The twenty-seven-frame action animation `0x004044E9` is
+differential-verified with twelve native snapshots. The suite executes the
+shipped thiscall entry while replacing both coordinate/predicate streams,
+camera and record accessors, timing/frame boundaries, image/sprite lookup,
+capture and map/unit rendering, sound, copy/tint/adjust, selection, label and
+preview calls. It compares the complete ordered event stream for the baseline,
+all three attack sounds, ordinary and class-dependent death/retreat paths,
+capture-enabled six-step tint expansion, target effects with and without
+highlight fields, both primary and secondary labels, signed camera extremes and
+32-bit threshold wrapping.
+
+```powershell
+python tools/run_action_unit_frame_animation_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_unit_frame_animation_probe.exe `
+  --output verification/action_unit_frame_animation.json
+```
+
+All twelve snapshots match with output SHA-256
+`32a79d60d668aa9537f099bfb9970210715d5b7c01200bc5860bf763d6e2ae43`.

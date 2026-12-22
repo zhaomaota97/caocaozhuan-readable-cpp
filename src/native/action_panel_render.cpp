@@ -6,6 +6,7 @@
 #include <caocao/native/action_special_image_preview.hpp>
 #include <caocao/native/action_unit_selection.hpp>
 #include <caocao/native/action_unit_message.hpp>
+#include <caocao/native/action_unit_frame_animation.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -65,7 +66,7 @@ const ActionPanelRenderDependencies kDefaultDependencies = {
     &format_action_unit_message_40c02f,
     &default_refresh_map,
     &apply_restored_unit_action_45965d,
-    nullptr,
+    &animate_action_unit_frames_4044e9,
 };
 
 ActionPanelRenderDependencies dependencies = kDefaultDependencies;
