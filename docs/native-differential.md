@@ -9050,3 +9050,24 @@ python tools\run_rich_edit_container_message_differential.py `
 
 All eleven snapshots match with output SHA-256
 `06faa85d8531c7aae074581acc2c5791e60622695309f7055802ede6a8f25d72`.
+
+The action-status text display `0x00459777` is differential-verified with
+twelve native snapshots. The suite keeps the native `ECX` receiver and three
+stack arguments, both complete record scans, the retained first match after a
+failed second scan, two state checks on a valid first match, packed-coordinate
+byte order, fixed map receiver and clear/restore order while replacing the
+record readers and rendering boundaries. Coverage includes first and second
+identity hits, both miss paths, only bit two, only bit four, both mask bits,
+high coordinate bytes, signed first identities, full-width identity comparison
+and the requested-second fallback.
+
+```powershell
+python tools\run_action_status_text_display_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_status_text_display_probe.exe `
+  --output verification\action-status-text-display.json
+```
+
+All twelve snapshots match with output SHA-256
+`b630ce5997468a4a4ff95a819aa64bc9e9f0d266a0034ffd6780bbfc693aac0f`.

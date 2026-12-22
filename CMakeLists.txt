@@ -89,6 +89,7 @@ add_library(caocao_core
   src/native/dialog_configuration_value.cpp
   src/native/action_unit_identity_update.cpp
   src/native/action_status_dispatch.cpp
+  src/native/action_status_text_display.cpp
   src/native/action_status_selection.cpp
   src/native/action_status_placement.cpp
   src/native/sequence_effect_command.cpp
@@ -2578,6 +2579,21 @@ if(BUILD_TESTING)
     tests/support/action_status_dispatch_probe.cpp)
   target_link_libraries(action_status_dispatch_probe PRIVATE caocao_core)
   target_include_directories(action_status_dispatch_probe
+    PRIVATE tests/support)
+
+  add_executable(action_status_text_display_test
+    tests/action_status_text_display_test.cpp)
+  target_link_libraries(action_status_text_display_test PRIVATE caocao_core)
+  target_include_directories(action_status_text_display_test
+    PRIVATE tests/support)
+  add_test(NAME action_status_text_display
+    COMMAND action_status_text_display_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_status_text_display.tsv)
+
+  add_executable(action_status_text_display_probe
+    tests/support/action_status_text_display_probe.cpp)
+  target_link_libraries(action_status_text_display_probe PRIVATE caocao_core)
+  target_include_directories(action_status_text_display_probe
     PRIVATE tests/support)
 
   add_executable(action_status_selection_test

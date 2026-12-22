@@ -1,5 +1,6 @@
 #include <caocao/native/action_status_dispatch.hpp>
 
+#include <caocao/native/action_status_text_display.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/text_scanning.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -30,10 +31,9 @@ std::uint8_t* default_copy_text(
 void __cdecl default_display_status_text(
     const std::uint16_t* text, std::uint32_t first,
     std::uint32_t second) noexcept {
-  using RawEntry = void(__cdecl*)(
-      const std::uint16_t*, std::int32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00459777U))(text, first, second);
+  display_action_status_text(
+      reinterpret_cast<void*>(0x004B5DF0U), nullptr, text,
+      static_cast<std::int32_t>(first), second);
 }
 
 constexpr ActionStatusDispatchDependencies kDefaultDependencies = {

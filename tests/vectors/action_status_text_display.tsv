@@ -1,0 +1,13 @@
+case	first	second	first_index	first_identity	first_state	first_coordinate	first_flags	second_index	second_identity	second_state	second_coordinate	second_flags	text	expected
+first-state-two	11111111	22222222	0000	11111111	02	3412	00	0001	22222222	02	7856	00	4142	state=0:2;state=0:2;origin=fixed:12:34;identity=11111111:mask=0:2:0;wait;display=11111111:0:4142;
+first-flag-two	11111111	22222222	0000	11111111	02	3412	02	0001	22222222	02	7856	00	4142	state=0:2;state=0:2;origin=fixed:12:34;identity=11111111:mask=0:2:1;identity=11111111:mask=0:4:0;wait;display=11111111:0:4142;
+first-flag-four	11111111	22222222	0000	11111111	02	3412	04	0001	22222222	02	7856	00	4142	state=0:2;state=0:2;origin=fixed:12:34;identity=11111111:mask=0:2:0;wait;display=11111111:0:4142;
+first-flag-six	11111111	22222222	0000	11111111	02	3412	06	0001	22222222	02	7856	00	4142	state=0:2;state=0:2;origin=fixed:12:34;identity=11111111:mask=0:2:1;identity=11111111:mask=0:4:1;clear=0:6;refresh=0;wait;display=11111111:0:4142;set=0:6;refresh=0;
+second-hit	33333333	22222222	FFFF	00000000	00	0000	00	0001	22222222	02	EFCD	06	0A26	state=1:2;origin=fixed:cd:ef;identity=22222222:mask=1:2:1;identity=22222222:mask=1:4:1;clear=1:6;refresh=1;wait;display=22222222:0:0a26;set=1:6;refresh=1;
+second-state-one	33333333	22222222	FFFF	00000000	00	0000	00	0001	22222222	01	7856	00	4142	state=1:1;wait;display=22222222:0:4142;
+both-miss	33333333	22222222	FFFF	00000000	00	0000	00	FFFF	00000000	00	0000	00	C4E3	wait;display=22222222:0:c4e3;
+first-state-one-second-hit	11111111	22222222	0000	11111111	01	3412	00	0001	22222222	02	7856	00	4142	state=0:1;state=1:2;origin=fixed:56:78;identity=22222222:mask=1:2:0;wait;display=22222222:0:4142;
+first-state-one-second-miss	11111111	22222222	0000	11111111	01	3412	00	FFFF	00000000	00	0000	00	4142	state=0:1;state=0:1;wait;display=22222222:0:4142;
+same-identity	11111111	11111111	0002	11111111	02	A1B2	00	0002	11111111	02	A1B2	00	4142	state=2:2;state=2:2;origin=fixed:b2:a1;identity=11111111:mask=2:2:0;wait;display=11111111:0:4142;
+negative-first	FFFFFFFE	22222222	0003	FFFFFFFE	02	FF7F	00	0001	22222222	02	7856	00	4142	state=3:2;state=3:2;origin=fixed:7f:ff;identity=fffffffe:mask=3:2:0;wait;display=fffffffe:0:4142;
+full-identity-mismatch	00000011	22222222	0004	12345611	02	3412	00	0001	22222222	02	7856	00	4142	state=1:2;origin=fixed:56:78;identity=22222222:mask=1:2:0;wait;display=22222222:0:4142;
