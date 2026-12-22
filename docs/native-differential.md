@@ -8174,6 +8174,26 @@ python tools\run_action_unit_configuration_differential.py `
 All thirteen snapshots match with output SHA-256
 `c97927406bd1257b7e876174aa8089f8ef5edb3030b3be30d6407a09e08a58ed`.
 
+The action-unit region reset `0x0045A80F` is differential-verified with thirteen
+native snapshots. The suite replaces coordinate initialization, tile occupancy,
+record configuration and state reads, identity resolution and the reset target,
+then compares the complete row-major call stream. Vectors cover exact selectors
+`0..3`, grouped selectors `4..6`, an invalid selector, empty and nonconfigured
+tiles, clamped region ends, high start-byte truncation, and both unchanged reset
+arguments. WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_action_unit_region_reset_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_region_reset_probe.exe `
+  --vectors tests\vectors\action_unit_region_reset.tsv `
+  --output verification\action-unit-region-reset.json
+```
+
+All thirteen snapshots match with output SHA-256
+`aa619fb64ecdb515408b32cbf83e0c9024fac1eb3efda62a1f9b21ae967c5e09`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

@@ -290,6 +290,7 @@ add_library(caocao_core
   src/native/action_summary_panel.cpp
   src/native/action_search.cpp
   src/native/action_unit_configuration.cpp
+  src/native/action_unit_region_reset.cpp
   src/native/action_status_text.cpp
   src/native/action_row_render.cpp
   src/native/action_text_render.cpp
@@ -5231,6 +5232,22 @@ if(BUILD_TESTING)
     tests/support/action_unit_configuration_probe.cpp)
   target_link_libraries(action_unit_configuration_probe PRIVATE caocao_core)
   target_include_directories(action_unit_configuration_probe
+    PRIVATE tests/support)
+
+  add_executable(action_unit_region_reset_test
+    tests/action_unit_region_reset_test.cpp)
+  target_link_libraries(action_unit_region_reset_test PRIVATE caocao_core)
+  target_include_directories(action_unit_region_reset_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_unit_region_reset_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_unit_region_reset
+    COMMAND action_unit_region_reset_test)
+
+  add_executable(action_unit_region_reset_probe
+    tests/support/action_unit_region_reset_probe.cpp)
+  target_link_libraries(action_unit_region_reset_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_region_reset_probe
     PRIVATE tests/support)
 
   add_executable(settings_window_position_test

@@ -27033,8 +27033,8 @@
         "bytes": 561,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_unit_region_reset.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045a80f"
       },
       {
