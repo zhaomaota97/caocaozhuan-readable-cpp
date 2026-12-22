@@ -8213,6 +8213,26 @@ python tools\run_action_unit_selection_commit_differential.py `
 All ten snapshots match with output SHA-256
 `8f78ba3ab50905d494dc47be97a593fd63392cb47e053d04c10478f8ad321f2f`.
 
+The action-unit region commit `0x00459E79` is differential-verified with nine
+native snapshots. The suite replaces coordinate initialization, tile occupancy,
+configuration, state and identity reads, and the selection commit, then compares
+the complete row-major call stream. Vectors cover exact selectors `0..3`, grouped
+selectors `4..6`, empty and nonconfigured tiles, clamped region ends, and the
+unchanged commit payload. WinMM and Koeicda imports are muted before native
+execution.
+
+```powershell
+python tools\run_action_unit_region_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_region_commit_probe.exe `
+  --vectors tests\vectors\action_unit_region_commit.tsv `
+  --output verification\action-unit-region-commit.json
+```
+
+All nine snapshots match with output SHA-256
+`e626289801ffd5be5e4ff2df9c30da38f56b36b85e2247b0ef4040de061c1669`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

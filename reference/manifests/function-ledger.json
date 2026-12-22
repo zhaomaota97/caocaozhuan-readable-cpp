@@ -26979,8 +26979,8 @@
         "bytes": 569,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_unit_region_commit.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_00459e79"
       },
       {
