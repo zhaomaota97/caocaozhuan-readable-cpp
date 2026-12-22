@@ -22,6 +22,13 @@ user-facing documentation. Their original image addresses remain in the
 translation ledger as binary evidence. A function is not considered verified
 merely because it compiles or looks plausible.
 
+When browsing evidence, a leading `0x...` value is a native address, memory
+offset, message value or test operand, not the name of a recovered C++ function.
+For example, the source symbol is `finish_map_drag`; the ledger separately maps
+it back to its native address. Run `python tools/check_readable_identifiers.py`
+to audit this boundary. The current source tree has no address-based C++
+identifier debt.
+
 ## Architecture
 
 - `game_core`: portable game state, timing, menus, battle, story and persistence.
@@ -68,10 +75,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred sixty-three of 2,968 behaviour-bearing native
+Two thousand three hundred sixty-four of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 605 untranslated functions; no function is marked draft or
-blocked. The inventory separately excludes 296 DLL entries classified as
+The remaining inventory is 604 untranslated functions; no function is marked
+draft or blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
 suite checks
