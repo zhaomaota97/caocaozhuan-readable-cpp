@@ -6463,3 +6463,21 @@ python tools/run_action_record_removal_differential.py `
 
 All twelve snapshots match with output SHA-256
 `be478b8f053e7c8ee95a28c392770eeac14c00d41f8729346f521a53e2070af9`.
+
+The action-record commit path `0x00468D7E` is differential-verified with sixteen
+native snapshots. The suite replaces validation, band lookup, removal, triplet
+store, dialog notification, source-word read and selection toggle. It compares
+the full ordered trace for validation and removal failures, all band values,
+high validation and removal words, action bytes at zero, `0xFE` and `0xFF`,
+record bytes two and three, and masked/overwide source words forwarded unchanged.
+
+```powershell
+python tools/run_action_record_commit_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_commit_probe.exe `
+  --output verification/action-record-commit.json
+```
+
+All sixteen snapshots match with output SHA-256
+`eb1a0966ae6ed5004187cbcc4d3ee1aa7cc76129b963952af73dcd4e19407136`.
