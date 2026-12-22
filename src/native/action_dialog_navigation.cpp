@@ -1,4 +1,5 @@
 #include <caocao/native/action_dialog_navigation.hpp>
+#include <caocao/native/action_dialog_selection_notification.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -28,10 +29,8 @@ std::int32_t __stdcall system_send_message(
 
 void __fastcall native_notify_selection(
     void* receiver, void* unused_edx, std::int16_t code, void* window) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::int16_t, void*);
-  (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00469ECBU))(
-      receiver, nullptr, code, window);
+  notify_action_dialog_selection_469ecb(
+      receiver, unused_edx, code, window);
 }
 
 constexpr ActionDialogNavigationDependencies kDefaultDependencies = {

@@ -7287,3 +7287,27 @@ python tools/run_action_dialog_navigation_differential.py `
 
 All eight snapshots match with output SHA-256
 `b6f36d3ba16711bbba73efb70811c4879fb8a15aeb0abbac0a4f4ba293dc8b3b`.
+
+The action-dialog selection notification `0x00469ECB` is differential-verified
+with twelve native snapshots. The suite covers code seven, code ten with and
+without focus, empty and negative list counts, unchanged and rejected item
+states, selections with and without an explicit owner window, every navigation
+control boundary, fixed sound selection, overview artwork, surface operations,
+all three detail slots and the secondary virtual method.
+
+Native disassembly corrected three Ghidra misidentifications: the apparent
+`CRichEditView::OnUpdateCharBold` calls are direct-sound dispatches through the
+fixed object `0x004B69B0`, and the low byte of the detail slot is the only part
+consumed by `0x0046942A`. The readable navigation path now calls this function
+instead of jumping to the native address.
+
+```powershell
+python tools/run_action_dialog_selection_notification_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_selection_notification_probe.exe `
+  --output verification/action-dialog-selection-notification.json
+```
+
+All twelve snapshots match with output SHA-256
+`cb2525b080e0896866a309f670df14e5eed4074413856a90997c07ee4af9599d`.
