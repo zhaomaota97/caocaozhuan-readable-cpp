@@ -7659,3 +7659,24 @@ python tools/run_action_dialog_window_routing_differential.py `
 
 All ten snapshots match with output SHA-256
 `84d79cac3363de6a0f41814fe65b1273a3b2947c6525e2873db42a599dc27bb6`.
+
+The action-dialog selection commit `0x0046BC8D` is differential-verified with
+ten native snapshots. The suite replaces record selection, controller source
+lookup, action validation, condition-triplet clearing, sound, update scope,
+both count queries, action-record commit, list-item removal, relayout and both
+virtual slots. It covers negative indices, validation rejection, all three
+count-order relations, signed boundary comparisons, record mutation and the
+complete virtual-result handoff. The native image stores this entry in vtable
+slot `0x004873D4`; no direct call site exists.
+
+```powershell
+python tools/run_action_dialog_selection_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_selection_commit_probe.exe `
+  --vectors tests\vectors\action_dialog_selection_commit.tsv `
+  --output verification\action-dialog-selection-commit.json
+```
+
+All ten snapshots match with output SHA-256
+`fa7e133c2fcc97d9c3c39573a97faf63a1dd61a311738d2801e2732baf46f0fd`.

@@ -1,0 +1,63 @@
+#pragma once
+
+#include <cstdint>
+
+namespace caocao::native {
+
+using ActionDialogSelectionCommitSelectEntry = void*(__fastcall*)(
+    void* receiver, void* unused_edx, std::int32_t index) noexcept;
+using ActionDialogSelectionCommitFieldEntry = std::uint32_t(__fastcall*)(
+    const void* object, void* unused_edx) noexcept;
+using ActionDialogSelectionCommitValidateEntry = std::uint32_t(__fastcall*)(
+    const void* source, void* unused_edx, std::uint32_t action) noexcept;
+using ActionDialogSelectionCommitFillEntry = void(__fastcall*)(
+    void* object, void* unused_edx, std::uint32_t index) noexcept;
+using ActionDialogSelectionCommitSoundEntry = void(__fastcall*)(
+    void* state, void* unused_edx, std::int32_t sound,
+    std::int32_t restart) noexcept;
+using ActionDialogSelectionCommitReceiverEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using ActionDialogSelectionCommitSendEntry = std::intptr_t(__stdcall*)(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
+using ActionDialogSelectionCommitCountEntry = std::intptr_t(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using ActionDialogSelectionCommitRecordEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx, const std::uint8_t* record) noexcept;
+using ActionDialogSelectionCommitDeleteEntry = bool(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t value) noexcept;
+using ActionDialogSelectionCommitVirtualEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using ActionDialogSelectionCommitVirtualArgumentEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t value) noexcept;
+
+struct ActionDialogSelectionCommitDependencies {
+  ActionDialogSelectionCommitSelectEntry select_463f9c;
+  ActionDialogSelectionCommitFieldEntry field_472f30;
+  ActionDialogSelectionCommitValidateEntry validate_407907;
+  ActionDialogSelectionCommitFillEntry fill_40d4f3;
+  ActionDialogSelectionCommitSoundEntry sound_47467a;
+  ActionDialogSelectionCommitReceiverEntry begin_update_463f36;
+  ActionDialogSelectionCommitSendEntry send_message;
+  ActionDialogSelectionCommitCountEntry count_41c3c0;
+  ActionDialogSelectionCommitRecordEntry commit_468d7e;
+  ActionDialogSelectionCommitDeleteEntry delete_463dfa;
+  ActionDialogSelectionCommitReceiverEntry end_update_463f67;
+  ActionDialogSelectionCommitReceiverEntry layout_4640cd;
+  ActionDialogSelectionCommitVirtualEntry virtual_10;
+  ActionDialogSelectionCommitVirtualArgumentEntry virtual_30;
+};
+
+ActionDialogSelectionCommitDependencies&
+action_dialog_selection_commit_dependencies() noexcept;
+void reset_action_dialog_selection_commit_dependencies() noexcept;
+
+// Native function 0x0046BC8D. Resolve the selected action record, validate its
+// action against the controller source, clear the fixed condition triplet,
+// remove the selected list value and commit the copied record in the order
+// selected by the signed 0x1028/0x1004 counts, then notify virtual slots +0x10
+// and +0x30.
+void __fastcall commit_action_dialog_selection_46bc8d(
+    void* receiver, void* unused_edx, std::int32_t index) noexcept;
+
+}  // namespace caocao::native
