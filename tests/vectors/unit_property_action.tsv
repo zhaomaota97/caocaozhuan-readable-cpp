@@ -1,0 +1,13 @@
+case	item	selector	source	class_index	selected	action_index	availability
+cancel	00	41	02	07	FF	00	01
+unavailable-zero	7A	45	FE	09	00	03	00
+unavailable-high-unit	FF	41	FF	FF	72	07	00
+clear-eight	11	41	22	33	01	00	01
+clear-ten	12	42	23	34	02	01	01
+clear-two	13	43	24	35	03	02	01
+clear-four	14	44	25	36	04	35	7FFFFFFF
+clear-thirty	15	45	26	37	05	07	FFFFFFFF
+no-clear-40	16	40	27	38	06	08	01
+no-clear-46	17	46	28	39	07	09	01
+boundary-target	72	43	FD	FC	72	35	80
+zero-pass-through	00	45	00	00	00	00	00

@@ -372,6 +372,7 @@ add_library(caocao_core
   src/native/status_window_command.cpp
   src/native/status_window_setup.cpp
   src/native/status_list_initialization.cpp
+  src/native/unit_property_action.cpp
   src/native/startup_heap.cpp
   src/native/text_scanning.cpp
   src/native/thread_lifecycle.cpp
@@ -5667,6 +5668,10 @@ if(BUILD_TESTING)
   add_executable(status_list_initialization_probe
     tests/support/status_list_initialization_probe.cpp)
   target_link_libraries(status_list_initialization_probe PRIVATE caocao_core)
+
+  add_executable(unit_property_action_probe
+    tests/support/unit_property_action_probe.cpp)
+  target_link_libraries(unit_property_action_probe PRIVATE caocao_core)
 
   add_executable(status_window_command_probe
     tests/support/status_window_command_probe.cpp)
