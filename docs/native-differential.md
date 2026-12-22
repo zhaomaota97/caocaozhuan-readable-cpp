@@ -7389,3 +7389,29 @@ python tools/run_action_dialog_container_differential.py `
 
 All four snapshots match with output SHA-256
 `bc0fb20801bfb88bea3a06026f25b1e573dd969c0b81ba968224e697f2a16a04`.
+
+The complete action-dialog window procedure `0x0046AA02` is differential-verified
+with twenty-five native snapshots. The suite replaces both child-window virtual
+dispatches, initialization, close, action-panel mouse, reset, paint, sizing,
+navigation, color, selection, capture, message-send and dialog-end boundaries.
+It covers initialization and teardown, each child gate, every handled message,
+capture ownership, command masking, notification payloads and native return
+values.
+
+Native disassembly corrected a Ghidra reading error: initialization sends
+command `0x3EB` to receiver `+0xE0` first and command `0x5B1` to receiver `+0x0C`
+second. Ordinary messages use the opposite order, `+0x0C` before `+0xE0`.
+The mouse paths pass the full `wParam`, the low 16 bits of `lParam`, and a third
+high-word argument; the low word is the only input consumed by `0x0046A7E8`
+and `0x0046A852`.
+
+```powershell
+python tools/run_action_dialog_window_procedure_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_window_procedure_probe.exe `
+  --output verification/action-dialog-window-procedure.json
+```
+
+All twenty-five snapshots match with output SHA-256
+`158f5065289153d911c4b48bba3522f00f45762d45dd5de884d611478058ff67`.
