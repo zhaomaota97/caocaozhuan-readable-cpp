@@ -9186,3 +9186,23 @@ modes, all three clear modes, invalid actions `5` and `0xFF`, full-width values,
 and the clear-mode-two path that deliberately omits the reset. All snapshots
 match with output SHA-256
 `17e556fb5ea3ea6bce82602df2607f7b7e7d6ba92a5fd87189d65ddeba4e4fd7`.
+
+The action-unit attack resolver `resolve_action_unit_attack` is differential-verified with
+seven native snapshots. It preserves mode-zero record aliasing, exact
+four-argument unit selection, `0xFF` rejection, selected-unit and action-class
+publication, availability gating, the unit-image effect, coordinate copying,
+camera following, the delayed action card and the class-five attack cap.
+Native execution corrected two recovery errors: selection order is unit,
+interaction, range four and class; and the common display path reads the
+selected unit record at receiver `+8`, not the action-class record at `+0x10`.
+
+```powershell
+python tools\run_action_unit_attack_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_attack_sequence_probe.exe `
+  --output verification\action-unit-attack-sequence.json
+```
+
+All seven snapshots match with output SHA-256
+`4aefa37f51cb734fde6f2d1bff4601da81bddfa8b1da55e9b2a45e226b454868`.

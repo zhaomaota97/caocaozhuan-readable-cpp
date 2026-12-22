@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_sound_state.hpp>
+#include <caocao/native/action_unit_attack_sequence.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 
@@ -15,9 +16,7 @@ constexpr std::uintptr_t kConfigurationState = 0x004B0770U;
 
 void __fastcall default_attack(
     void* state, void* unused_edx, std::int32_t mode) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::int32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041CCDFU))(
-      state, unused_edx, mode);
+  resolve_action_unit_attack(state, unused_edx, mode);
 }
 
 void __fastcall default_movement(void* state, void* unused_edx) noexcept {

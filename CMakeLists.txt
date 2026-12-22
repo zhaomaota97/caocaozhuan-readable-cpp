@@ -212,6 +212,7 @@ add_library(caocao_core
   src/native/unit_range_check.cpp
   src/native/loyalty_gauge_animation.cpp
   src/native/action_sound_dispatch.cpp
+  src/native/action_unit_attack_sequence.cpp
   src/native/action_sound_result.cpp
   src/native/action_option_dialogs.cpp
   src/native/dialog_sequence_launchers.cpp
@@ -2714,6 +2715,21 @@ if(BUILD_TESTING)
     tests/support/sequence_effect_mutation_probe.cpp)
   target_link_libraries(sequence_effect_mutation_probe PRIVATE caocao_core)
   target_include_directories(sequence_effect_mutation_probe
+    PRIVATE tests/support)
+
+  add_executable(action_unit_attack_sequence_test
+    tests/action_unit_attack_sequence_test.cpp)
+  target_link_libraries(action_unit_attack_sequence_test PRIVATE caocao_core)
+  target_include_directories(action_unit_attack_sequence_test
+    PRIVATE tests/support)
+  add_test(NAME action_unit_attack_sequence
+    COMMAND action_unit_attack_sequence_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_unit_attack_sequence.tsv)
+
+  add_executable(action_unit_attack_sequence_probe
+    tests/support/action_unit_attack_sequence_probe.cpp)
+  target_link_libraries(action_unit_attack_sequence_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_attack_sequence_probe
     PRIVATE tests/support)
 
   add_executable(positioned_sequence_text_test

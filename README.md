@@ -75,9 +75,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred sixty-seven of 2,968 behaviour-bearing native
+Two thousand three hundred sixty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 601 untranslated functions; no function is marked
+The remaining inventory is 600 untranslated functions; no function is marked
 draft or blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -3428,3 +3428,14 @@ ordered child calls. Coverage includes both sides, high `side` bits, every valid
 action, invalid actions `5` and `0xFF`, full-width values and the clear-mode-two
 path that must not reset first. Output SHA-256 is
 `17e556fb5ea3ea6bce82602df2607f7b7e7d6ba92a5fd87189d65ddeba4e4fd7`.
+
+The action-unit attack resolver `resolve_action_unit_attack` is
+differential-verified with seven native snapshots. It preserves mode-zero record
+aliasing, the exact four-argument unit-selection order, `0xFF` selection
+rejection, selected-unit and action-class publication, availability gating,
+unit-image effects, coordinate copying, camera following, the delayed action
+card, and the class-five attack cap. Native execution corrected two recovery
+errors: selection receives interaction before the range-four selector, and the
+common display path operates on the selected unit record rather than the action
+record. Output SHA-256 is
+`4aefa37f51cb734fde6f2d1bff4601da81bddfa8b1da55e9b2a45e226b454868`.
