@@ -283,7 +283,7 @@ void run_case(const Vector& vector) {
   hooks.render_action_text_47650f = &render_action_text;
   hooks.render_notice_text_476612 = &render_notice_text;
   hooks.execute_title_action_42f699 = &execute_title_action;
-  hooks.initialize_status_windows_419d22 = &initialize_windows;
+  hooks.initialize_status_windows = &initialize_windows;
 
   finish_status_world_transition_42a054();
 

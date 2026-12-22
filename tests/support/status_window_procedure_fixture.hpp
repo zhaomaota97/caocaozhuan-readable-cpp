@@ -207,19 +207,19 @@ inline std::string run(const Vector& vector) {
   std::uintptr_t result = 0;
   switch (vector.procedure) {
     case 0x004195AFU:
-      result = status_window_proc_156(
+      result = status_window_proc_slot0(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     case 0x004199CBU:
-      result = status_window_proc_157(
+      result = status_window_proc_slot1(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     case 0x00419AE8U:
-      result = status_window_proc_158(
+      result = status_window_proc_slot2(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     case 0x00419C05U:
-      result = status_window_proc_155(
+      result = status_window_proc_slot3(
           window, vector.message, vector.wparam, vector.lparam);
       break;
     default:

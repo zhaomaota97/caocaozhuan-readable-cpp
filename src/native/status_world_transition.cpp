@@ -108,7 +108,7 @@ std::uint32_t __cdecl default_execute_title_action(
 
 void __fastcall default_initialize_status_windows(
     void* object, void*, std::int32_t wait_after_each) noexcept {
-  initialize_status_windows_419d22(object, nullptr, wait_after_each);
+  initialize_status_windows(object, nullptr, wait_after_each);
 }
 
 constexpr StatusWorldTransitionDependencies kDefaultDependencies = {
@@ -207,7 +207,7 @@ void __cdecl finish_status_world_transition_42a054() noexcept {
     access.execute_title_action_42f699(
         2U, reinterpret_cast<const std::uint32_t*>(
                 notice_text_buffer_4b0758().data()));
-    access.initialize_status_windows_419d22(
+    access.initialize_status_windows(
         fixed_zero_state_496f38().data(), nullptr, 0);
   } else {
     access.switch_status_mode_42739b(0U);

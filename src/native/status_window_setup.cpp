@@ -54,7 +54,7 @@ std::intptr_t __stdcall system_end_dialog(
   return ::EndDialog(static_cast<HWND>(window), result);
 }
 
-void __cdecl default_wait_42c4e0() noexcept {
+void __cdecl default_wait_for_timing() noexcept {
   wait_for_timing_42c4e0();
 }
 
@@ -155,7 +155,7 @@ StatusWindowDependencies dependencies = {
     &system_show_window,
     &system_redraw_window,
     &set_timing_deadline_403340,
-    &default_wait_42c4e0,
+    &default_wait_for_timing,
     &default_rebuild_action_table,
     &system_end_dialog,
     &default_initialize_surface,
@@ -173,7 +173,7 @@ StatusWindowDependencies dependencies = {
     &default_status_flag_is_clear,
     &draw_window_owner_draw_default_471981,
     &default_draw_content,
-    &load_status_window_bitmap_4196cc,
+    &load_status_window_bitmap,
 };
 
 void store_u32(void* object, std::size_t offset,
@@ -199,7 +199,7 @@ void store_handle(void* object, std::size_t index,
 void create_status_dialog(void* object, std::size_t index,
                           std::uint32_t procedure) noexcept {
   if (load_handle(object, index) != 0) return;
-  const auto entry = dependencies.create_dialog_4862b0;
+  const auto entry = dependencies.create_dialog;
   if (entry == nullptr) return;
   const auto handle = entry(
       dialog_instance(),
@@ -213,33 +213,33 @@ void create_status_dialog(void* object, std::size_t index,
 
 StatusWindowDependencies& status_window_dependencies() noexcept {
   auto& access = dependencies;
-  if (access.create_dialog_4862b0 == nullptr) {
-    access.create_dialog_4862b0 = create_dialog_param_a_entry();
+  if (access.create_dialog == nullptr) {
+    access.create_dialog = create_dialog_param_a_entry();
   }
-  if (access.peek_message_4862ac == nullptr) {
-    access.peek_message_4862ac = get_peek_window_message_entry();
+  if (access.peek_message == nullptr) {
+    access.peek_message = get_peek_window_message_entry();
   }
-  if (access.move_window_4862bc == nullptr) {
-    access.move_window_4862bc = get_move_window_entry();
+  if (access.move_window == nullptr) {
+    access.move_window = get_move_window_entry();
   }
   return access;
 }
 
 void reset_status_window_dependencies() noexcept {
-  dependencies.create_dialog_4862b0 = create_dialog_param_a_entry();
-  dependencies.peek_message_4862ac = get_peek_window_message_entry();
-  dependencies.move_window_4862bc = get_move_window_entry();
-  dependencies.show_window_4862e0 = &system_show_window;
-  dependencies.redraw_window_4862b4 = &system_redraw_window;
-  dependencies.set_deadline_403340 = &set_timing_deadline_403340;
-  dependencies.wait_42c4e0 = &default_wait_42c4e0;
-  dependencies.rebuild_action_table_4768c0 = &default_rebuild_action_table;
-  dependencies.end_dialog_4862d4 = &system_end_dialog;
-  dependencies.initialize_surface_40b830 = &default_initialize_surface;
-  dependencies.load_surface_40971d = &default_load_surface;
-  dependencies.refresh_surface_40a51c = &default_refresh_surface;
-  dependencies.detach_surface_4096f2 = &default_detach_surface;
-  dependencies.destroy_surface_40b890 = &default_destroy_surface;
+  dependencies.create_dialog = create_dialog_param_a_entry();
+  dependencies.peek_message = get_peek_window_message_entry();
+  dependencies.move_window = get_move_window_entry();
+  dependencies.show_window = &system_show_window;
+  dependencies.redraw_window = &system_redraw_window;
+  dependencies.set_deadline = &set_timing_deadline_403340;
+  dependencies.wait = &default_wait_for_timing;
+  dependencies.rebuild_action_table = &default_rebuild_action_table;
+  dependencies.end_dialog = &system_end_dialog;
+  dependencies.initialize_surface = &default_initialize_surface;
+  dependencies.load_surface = &default_load_surface;
+  dependencies.refresh_surface = &default_refresh_surface;
+  dependencies.detach_surface = &default_detach_surface;
+  dependencies.destroy_surface = &default_destroy_surface;
   dependencies.get_item = &system_get_item;
   dependencies.delete_object = &system_delete_object;
   dependencies.set_class_long = &system_set_class_long;
@@ -251,35 +251,35 @@ void reset_status_window_dependencies() noexcept {
   dependencies.status_window_owner_draw_default =
       &draw_window_owner_draw_default_471981;
   dependencies.status_window_draw_content = &default_draw_content;
-  dependencies.status_window_load_bitmap = &load_status_window_bitmap_4196cc;
+  dependencies.status_window_load_bitmap = &load_status_window_bitmap;
 }
 
-void __cdecl drain_status_window_messages_419eed(
+void __cdecl drain_status_window_messages(
     std::uint32_t first, std::uint32_t last) noexcept {
   NativeWindowMessage message{};
-  const auto entry = status_window_dependencies().peek_message_4862ac;
+  const auto entry = status_window_dependencies().peek_message;
   if (entry == nullptr) return;
   while (entry(&message, dialog_parent(), first, last, 1U) != 0) {
   }
 }
 
-void __cdecl drain_status_window_message_classes_419ec4() noexcept {
-  drain_status_window_messages_419eed(0x200U, 0x209U);
-  drain_status_window_messages_419eed(0x100U, 0x108U);
+void __cdecl drain_status_window_message_classes() noexcept {
+  drain_status_window_messages(0x200U, 0x209U);
+  drain_status_window_messages(0x100U, 0x108U);
 }
 
-void __cdecl move_status_window_419f22(
+void __cdecl place_status_window(
     void* object, std::uint32_t, std::uint32_t,
     std::int32_t x, std::int32_t y, std::uint32_t selector) noexcept {
   if (object == nullptr || selector > 3U) return;
-  const auto entry = status_window_dependencies().move_window_4862bc;
+  const auto entry = status_window_dependencies().move_window;
   if (entry == nullptr) return;
   const auto handle = reinterpret_cast<void*>(load_handle(object, selector));
   entry(handle, x - static_cast<std::int32_t>(50U * (selector + 1U)),
         y - 50, 50, 50, 1);
 }
 
-void __fastcall initialize_status_windows_419d22(
+void __fastcall initialize_status_windows(
     void* object, void*, std::int32_t wait_after_each) noexcept {
   if (object == nullptr) return;
   status_window_dependencies();
@@ -296,36 +296,36 @@ void __fastcall initialize_status_windows_419d22(
   create_status_dialog(object, 2, 0x00419ae8U);
   create_status_dialog(object, 3, 0x00419c05U);
 
-  drain_status_window_message_classes_419ec4();
+  drain_status_window_message_classes();
   auto& hooks = status_window_dependencies();
   for (std::uint32_t index = 0; index < 4; ++index) {
-    move_status_window_419f22(
+    place_status_window(
         object, 0U, 0U, 0x280, 0x1b8, index);
     const auto handle = reinterpret_cast<void*>(load_handle(object, index));
-    if (hooks.show_window_4862e0 != nullptr) {
-      hooks.show_window_4862e0(handle, 5);
+    if (hooks.show_window != nullptr) {
+      hooks.show_window(handle, 5);
     }
-    if (hooks.redraw_window_4862b4 != nullptr) {
-      hooks.redraw_window_4862b4(handle, nullptr, nullptr, 0x101U);
+    if (hooks.redraw_window != nullptr) {
+      hooks.redraw_window(handle, nullptr, nullptr, 0x101U);
     }
     if (wait_after_each == 0) {
-      if (hooks.set_deadline_403340 != nullptr) {
-        hooks.set_deadline_403340(
+      if (hooks.set_deadline != nullptr) {
+        hooks.set_deadline(
             timing_deadline_object_4b1b18(), nullptr, 4U);
       }
-      if (hooks.wait_42c4e0 != nullptr) hooks.wait_42c4e0();
+      if (hooks.wait != nullptr) hooks.wait();
     }
   }
 
-  if (hooks.rebuild_action_table_4768c0 != nullptr) {
-    hooks.rebuild_action_table_4768c0();
+  if (hooks.rebuild_action_table != nullptr) {
+    hooks.rebuild_action_table();
   }
   static_cast<std::uint8_t*>(object)[0x10] = 0;
 }
 
-void __fastcall close_status_dialogs_419fe2(
+void __fastcall close_status_dialogs(
     void* object, void*) noexcept {
-  const auto entry = status_window_dependencies().end_dialog_4862d4;
+  const auto entry = status_window_dependencies().end_dialog;
   for (std::uint32_t index = 0; index < 4; ++index) {
     const auto window = reinterpret_cast<void*>(load_handle(object, index));
     if (entry != nullptr) entry(window, 0);
@@ -333,19 +333,19 @@ void __fastcall close_status_dialogs_419fe2(
   }
 }
 
-std::uint32_t __cdecl load_status_window_bitmap_4196cc(
+std::uint32_t __cdecl load_status_window_bitmap(
     std::uint32_t resource_id) noexcept {
   std::array<std::uint32_t, 7> surface;
   auto& hooks = status_window_dependencies();
-  hooks.initialize_surface_40b830(surface.data(), nullptr);
-  (void)hooks.load_surface_40971d(
+  hooks.initialize_surface(surface.data(), nullptr);
+  (void)hooks.load_surface(
       surface.data(),
       nullptr,
       reinterpret_cast<void*>(program_instance_handle_4b6a60()),
       resource_id);
-  (void)hooks.refresh_surface_40a51c(surface.data(), nullptr);
-  const auto result = hooks.detach_surface_4096f2(surface.data(), nullptr);
-  hooks.destroy_surface_40b890(surface.data(), nullptr);
+  (void)hooks.refresh_surface(surface.data(), nullptr);
+  const auto result = hooks.detach_surface(surface.data(), nullptr);
+  hooks.destroy_surface(surface.data(), nullptr);
   return result;
 }
 
@@ -361,7 +361,7 @@ std::uintptr_t __stdcall handle_status_window_message(
 
   if (message <= 5U) {
     if (message == 5U) {
-      (void)hooks.move_window_4862bc(child(), 1, 1, 0x30, 0x30, 0);
+      (void)hooks.move_window(child(), 1, 1, 0x30, 0x30, 0);
     } else if (message == 2U) {
       (void)hooks.delete_object(reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(hooks.get_handle(slot))));
@@ -397,28 +397,28 @@ std::uintptr_t __stdcall handle_status_window_message(
 
 }  // namespace
 
-std::uintptr_t __stdcall status_window_proc_155(
+std::uintptr_t __stdcall status_window_proc_slot3(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   return handle_status_window_message(
       window, message, wparam, lparam, 3);
 }
 
-std::uintptr_t __stdcall status_window_proc_156(
+std::uintptr_t __stdcall status_window_proc_slot0(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   return handle_status_window_message(
       window, message, wparam, lparam, 0);
 }
 
-std::uintptr_t __stdcall status_window_proc_157(
+std::uintptr_t __stdcall status_window_proc_slot1(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   return handle_status_window_message(
       window, message, wparam, lparam, 1);
 }
 
-std::uintptr_t __stdcall status_window_proc_158(
+std::uintptr_t __stdcall status_window_proc_slot2(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   return handle_status_window_message(

@@ -24,7 +24,7 @@ void __fastcall default_clear_status(void* object, void*) noexcept {
 }
 
 void __fastcall default_close_status(void* object, void*) noexcept {
-  close_status_dialogs_419fe2(object, nullptr);
+  close_status_dialogs(object, nullptr);
 }
 
 void __fastcall default_store_condition(

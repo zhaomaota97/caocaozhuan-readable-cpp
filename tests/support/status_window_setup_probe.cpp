@@ -277,20 +277,20 @@ void run_case(const Vector& vector) {
   caocao::native::set_program_instance_handle_4b6a60(vector.module);
   reset_status_window_dependencies();
   auto& hooks = status_window_dependencies();
-  hooks.create_dialog_4862b0 = &create_dialog;
-  hooks.peek_message_4862ac = &peek_message;
-  hooks.move_window_4862bc = &move_window;
-  hooks.show_window_4862e0 = &show_window;
-  hooks.redraw_window_4862b4 = &redraw_window;
-  hooks.set_deadline_403340 = &set_deadline;
-  hooks.wait_42c4e0 = &wait_for_deadline;
-  hooks.rebuild_action_table_4768c0 = &rebuild_action_table;
-  hooks.end_dialog_4862d4 = &end_dialog;
-  hooks.initialize_surface_40b830 = &initialize_surface;
-  hooks.load_surface_40971d = &load_surface;
-  hooks.refresh_surface_40a51c = &refresh_surface;
-  hooks.detach_surface_4096f2 = &detach_surface;
-  hooks.destroy_surface_40b890 = &destroy_surface;
+  hooks.create_dialog = &create_dialog;
+  hooks.peek_message = &peek_message;
+  hooks.move_window = &move_window;
+  hooks.show_window = &show_window;
+  hooks.redraw_window = &redraw_window;
+  hooks.set_deadline = &set_deadline;
+  hooks.wait = &wait_for_deadline;
+  hooks.rebuild_action_table = &rebuild_action_table;
+  hooks.end_dialog = &end_dialog;
+  hooks.initialize_surface = &initialize_surface;
+  hooks.load_surface = &load_surface;
+  hooks.refresh_surface = &refresh_surface;
+  hooks.detach_surface = &detach_surface;
+  hooks.destroy_surface = &destroy_surface;
 
   std::array<std::uint8_t, 0x40> object{};
   object.fill(0xcc);
@@ -302,19 +302,19 @@ void run_case(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.function == 0x00419eedU) {
-    drain_status_window_messages_419eed(vector.first, vector.last);
+    drain_status_window_messages(vector.first, vector.last);
   } else if (vector.function == 0x00419ec4U) {
-    drain_status_window_message_classes_419ec4();
+    drain_status_window_message_classes();
   } else if (vector.function == 0x00419f22U) {
-    move_status_window_419f22(
+    place_status_window(
         object.data(), 0U, 0U, vector.x, vector.y, vector.selector);
   } else if (vector.function == 0x00419d22U) {
-    initialize_status_windows_419d22(
+    initialize_status_windows(
         object.data(), nullptr, vector.wait_after_each);
   } else if (vector.function == 0x00419fe2U) {
-    close_status_dialogs_419fe2(object.data(), nullptr);
+    close_status_dialogs(object.data(), nullptr);
   } else if (vector.function == 0x004196ccU) {
-    result = load_status_window_bitmap_4196cc(vector.resource_id);
+    result = load_status_window_bitmap(vector.resource_id);
   } else {
     throw std::runtime_error("unknown status-window function");
   }

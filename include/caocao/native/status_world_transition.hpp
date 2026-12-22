@@ -42,7 +42,7 @@ struct StatusWorldTransitionDependencies {
   StatusWorldTextEntry render_action_text_47650f;
   StatusWorldTextEntry render_notice_text_476612;
   StatusWorldTitleActionEntry execute_title_action_42f699;
-  StatusWorldWindowEntry initialize_status_windows_419d22;
+  StatusWorldWindowEntry initialize_status_windows;
 };
 
 StatusWorldTransitionDependencies& status_world_transition_dependencies() noexcept;

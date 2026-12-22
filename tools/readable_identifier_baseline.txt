@@ -530,7 +530,6 @@ close_owned_handle_4192c5
 close_resource_4192c5
 close_secondary_dialog_46dd05
 close_session_47645e
-close_status_dialogs_419fe2
 close_window_control_dialog_41c4b0
 collect_sequence_candidates_41856a
 color_action_draw_item_4670b5
@@ -749,7 +748,6 @@ create_46d3d2
 create_action_window_462f79
 create_child_46d3d2
 create_compatible_device_context_47f33e
-create_dialog_4862b0
 create_dib_section_47f3cc
 create_dynamic_dialog_46d0c8
 create_record_426db2
@@ -974,7 +972,6 @@ default_update_mouse_46a852
 default_validate_footprint_42830a
 default_value_4065f0
 default_value_409680
-default_wait_42c4e0
 defense_41dfb0
 definition_code_409540
 delay_42c646
@@ -1108,7 +1105,6 @@ destroy_windows_object_475790
 destruct_context_4032d0
 detach_and_destroy_surface_4096f2
 detach_child_window_462af9
-detach_surface_4096f2
 detach_window_pair_470036
 dialog_action_panel_4b7510
 dialog_record_width_4075a7
@@ -1189,8 +1185,6 @@ drain_messages_42c557
 drain_renderer_input_42c557
 drain_renderer_messages_after_delay_42c89c
 drain_renderer_messages_before_delay_42c557
-drain_status_window_message_classes_419ec4
-drain_status_window_messages_419eed
 draw_432e21
 draw_450984
 draw_471411
@@ -1356,7 +1350,6 @@ encode_serialized_unit_record_40cf6a
 end_41e5f6
 end_action_panel_update_463f67
 end_capture_463e95
-end_dialog_4862d4
 end_dialog_ff_40e2f0
 end_dialog_two_4758b0
 end_dialog_zero_472e70
@@ -2073,10 +2066,8 @@ initialize_status_record_428c1e
 initialize_status_record_objects_426824
 initialize_status_record_objects_and_register_exit_426815
 initialize_status_record_slot_426c6a
-initialize_status_windows_419d22
 initialize_stride_blocks_40ac82
 initialize_surface_409b08
-initialize_surface_40b830
 initialize_surface_bitmap_409b08
 initialize_surface_composite_47b080
 initialize_surface_holder_47b2d0
@@ -2233,8 +2224,6 @@ load_scene_persistence_417a54
 load_scene_resource_4014f8
 load_sequence_record_410273
 load_state_dialog_41a347
-load_status_window_bitmap_4196cc
-load_surface_40971d
 load_surface_resource_40971d
 load_text_dialog_progress_41ad06
 load_thread_file_47c66b
@@ -2340,11 +2329,9 @@ move_bytes_4819e0
 move_camera_454b7e
 move_item_4703f5
 move_map_camera_454b7e
-move_status_window_419f22
 move_text_40ebd7
 move_to_40ebd7
 move_unit_frame_432af4
-move_window_4862bc
 move_window_image_46341d
 movement_41ce3d
 movement_425b30
@@ -2473,7 +2460,6 @@ parse_record_header_40c537
 parse_status_reset_word_415c67
 pause_current_mci_audio_41f8ba
 pause_mci_playback_41f76b
-peek_message_4862ac
 pending_allocation_error_42b540
 pending_sort_bytes_45bdc3
 place_footprint_4281c7
@@ -2778,7 +2764,6 @@ redraw_action_panel_with_479728
 redraw_action_summary_children_476a79
 redraw_frame_4736ec
 redraw_status_map_flags_428160
-redraw_window_4862b4
 redraw_window_frame_4736ec
 reduce_status_word_table_427f8e
 refresh_40bc37
@@ -3475,7 +3460,6 @@ show_startup_splash_40b940
 show_status_region_dialog_449cec
 show_tracker_cursor_426066
 show_unit_frame_4331be
-show_window_4862e0
 shutdown_42b5f0
 signed_saturating_sum_47fa89
 size_action_dialog_list_46a118
