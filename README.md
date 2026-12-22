@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred eighty-one of 2,968 behaviour-bearing native
+Two thousand two hundred eighty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 687 untranslated functions; no function is marked draft or
+The remaining inventory is 686 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -1037,7 +1037,20 @@ It proves the per-procedure resource IDs, global handle slots and status-bit
 indices; the class-style read before the first `GetDlgItem`; the second
 `GetDlgItem` after bitmap loading; the exact `SetClassLongA` and `SendMessageA`
 arguments; and the always-zero return value. Output SHA-256 is
-`157db6a2bb1638ffd6b70b3d260f1ce996e7daec68047a23aa5fce5c533545c1`.
+`f07df8e26bd3cbe3222b2ad8b8f1b9fe0ba94c9f0be2fe811280e0f581d7736f`.
+
+The status-window command dispatcher `0x0041973C` is differential-verified with
+fifteen native snapshots using its actual cdecl signature `(slot, bitmap,
+command)`. The suite distinguishes invalid command words, already-active slots,
+empty and nonempty warehouse/buy/sell flags, inactive selected records, all four
+dispatch slots, candidate-selection success and failure, and out-of-range slots.
+It verifies the unconditional selected-record read, the
+menu/clear/release call sequence, action-table selector truncation, field
+`+0x00` versus `+0x04` selection, item-name formatting, the exact GBK dialog
+bytes including `是！`, pending-flag consumption, secondary-window transition,
+and the final menu restoration. Complete `0x30`-byte receiver and
+`0x004AE4C0` state snapshots are compared. Output SHA-256 is
+`779bce0a9b21af379bf1649763ab2823a0de27d598d3ed81f3a7ee9a1823afee`.
 
 The runtime world reset `0x00429FF6` is differential-verified with six vectors.
 It preserves cursor resource `0x7F02`, the saved-cursor restoration, the

@@ -49,9 +49,8 @@ using StatusWindowFlagEntry = std::uint32_t(__fastcall*)(
 using StatusWindowOwnerDrawEntry = void(__cdecl*)(
     void* device_context, void* window, std::int32_t mode,
     void* parameters, std::int32_t* rectangle) noexcept;
-using StatusWindowContentEntry = void(__fastcall*)(
-    void* content, void* unused_edx, std::uint32_t slot, void* window,
-    std::uint32_t command) noexcept;
+using StatusWindowContentEntry = void(__cdecl*)(
+    std::uint32_t slot, void* bitmap, std::uint32_t command) noexcept;
 using StatusWindowBitmapEntry = std::uint32_t(__cdecl*)(
     std::uint32_t resource_id) noexcept;
 

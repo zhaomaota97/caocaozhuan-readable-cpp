@@ -5,6 +5,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/status_window_command.hpp>
 #include <caocao/native/window_paint_forwarders.hpp>
 #include <caocao/native/window_module_state.hpp>
 
@@ -142,14 +143,9 @@ std::uint32_t __fastcall default_status_flag_is_clear(
   return object_bit_is_clear_41a028(status, index);
 }
 
-void __fastcall default_draw_content(
-    void* content, void*, std::uint32_t slot, void* window,
-    std::uint32_t command) noexcept {
-  using RawContent = void(__fastcall*)(
-      void*, void*, std::uint32_t, void*, std::uint32_t) noexcept;
-  reinterpret_cast<RawContent>(
-      static_cast<std::uintptr_t>(0x0041973CU))(
-          content, nullptr, slot, window, command);
+void __cdecl default_draw_content(
+    std::uint32_t slot, void* bitmap, std::uint32_t command) noexcept {
+  status_window_draw_content(slot, bitmap, command);
 }
 
 StatusWindowDependencies dependencies = {
@@ -385,14 +381,12 @@ std::uintptr_t __stdcall handle_status_window_message(
   } else if (message == 0x111U) {
     const auto bitmap = hooks.get_handle(slot);
     hooks.status_window_draw_content(
-        reinterpret_cast<void*>(static_cast<std::uintptr_t>(bitmap)),
-        nullptr, slot,
+        slot,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(bitmap)),
         static_cast<std::uint32_t>(wparam));
   } else if (message == 0x135U &&
              hooks.status_window_flag_is_clear(
-                 reinterpret_cast<void*>(
-                     static_cast<std::uintptr_t>(0x00496F38U)),
+                 status_window_receiver(),
                  nullptr, slot) != 0U) {
     hooks.status_window_owner_draw_default(
         reinterpret_cast<void*>(wparam),

@@ -161,11 +161,10 @@ inline void __cdecl draw_owner(
         fixed(pointer_value(rectangle)));
 }
 
-inline void __fastcall draw_content(
-    void* content, void*, std::uint32_t slot, void* bitmap,
-    std::uint32_t command) noexcept {
-  event("content:" + fixed(pointer_value(content)) + ':' + fixed(slot) + ':' +
-        fixed(pointer_value(bitmap)) + ':' + fixed(command));
+inline void __cdecl draw_content(
+    std::uint32_t slot, void* bitmap, std::uint32_t command) noexcept {
+  event("content:" + fixed(slot) + ':' + fixed(pointer_value(bitmap)) + ':' +
+        fixed(command));
 }
 
 inline std::uint32_t __cdecl load_bitmap(std::uint32_t resource) noexcept {

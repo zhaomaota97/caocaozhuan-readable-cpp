@@ -96,10 +96,10 @@ const loadBitmap = new NativeCallback(resource => {
   event('bitmap:' + hex32(resource) + ':' + hex32(current.bitmap));
   return current.bitmap;
 }, 'uint', ['uint'], 'mscdecl');
-const drawContent = new NativeCallback((content, slot, bitmap, command) => {
-  event('content:' + hex32(pointerValue(content)) + ':' + hex32(slot) + ':' +
-        hex32(pointerValue(bitmap)) + ':' + hex32(command));
-}, 'void', ['pointer', 'uint', 'pointer', 'pointer'], 'thiscall');
+const drawContent = new NativeCallback((slot, bitmap, command) => {
+  event('content:' + hex32(slot) + ':' + hex32(pointerValue(bitmap)) + ':' +
+        hex32(command));
+}, 'void', ['uint', 'pointer', 'uint'], 'mscdecl');
 const flagIsClear = new NativeCallback((status, slot) => {
   event('flag:' + hex32(pointerValue(status)) + ':' + hex32(slot) + ':' +
         hex32(current.flag_clear));

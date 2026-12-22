@@ -893,6 +893,7 @@ address	state	source	behaviour
 0x00482F70	differential-verified	src/native/game_lookup_tables.cpp	Test the low indexed font attribute byte with mask zero and required bits 0x04
 0x00413652	differential-verified	src/native/game_status.cpp	Reset the status object and return one
 0x0041957F	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed zero state at 0x496F38
+0x0041973C	differential-verified	src/native/status_window_command.cpp	Dispatch status-window command 0x056B by slot, preserving the selected-record gate, pending-item dialogs, candidate-selection transition, menu restoration and fixed receiver state
 0x0041EF4F	differential-verified	src/native/wrapper_helpers.cpp	Clear the fixed string state at 0x497A78
 0x0041EF8E	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed surface at 0x497AA0
 0x00425B7F	differential-verified	src/native/wrapper_helpers.cpp	Initialize the fixed surface at 0x497FB0

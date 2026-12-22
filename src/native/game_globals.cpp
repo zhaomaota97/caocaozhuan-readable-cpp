@@ -954,6 +954,10 @@ std::uint32_t consume_global_4ae4c0() noexcept {
   return was_set ? 1U : 0U;
 }
 
+void set_main_window_start_state(std::uint32_t value) noexcept {
+  global_4ae4c0 = value;
+}
+
 std::uint32_t match_one_and_global_word_41f480(
     void* object, std::uint32_t expected_one,
     std::uint32_t expected_word) noexcept {

@@ -348,6 +348,7 @@ void clear_global_byte_4aeb60_42b3b1() noexcept;
 void clear_global_byte_4af488_42b3ca() noexcept;
 void clear_global_byte_4a1120_42b3e3() noexcept;
 std::uint32_t consume_global_4ae4c0() noexcept;
+void set_main_window_start_state(std::uint32_t value) noexcept;
 std::uint32_t match_one_and_global_word_41f480(
     void* object, std::uint32_t expected_one,
     std::uint32_t expected_word) noexcept;
