@@ -5,6 +5,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/window_paint_forwarders.hpp>
 #include <caocao/native/window_module_state.hpp>
 
 #include <array>
@@ -84,6 +85,73 @@ void __fastcall default_destroy_surface(void* surface, void*) noexcept {
   destroy_surface_40b890(surface, nullptr);
 }
 
+void* __stdcall system_get_item(void* window, int identifier) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(window), identifier);
+}
+
+std::int32_t __stdcall system_delete_object(void* object) noexcept {
+  return ::DeleteObject(static_cast<HGDIOBJ>(object));
+}
+
+std::int32_t __stdcall system_set_class_long(
+    void* window, int index, std::int32_t value) noexcept {
+  return static_cast<std::int32_t>(::SetClassLongA(
+      static_cast<HWND>(window), index, value));
+}
+
+std::intptr_t __stdcall system_send_message(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return ::SendMessageA(
+      static_cast<HWND>(window), message, static_cast<WPARAM>(wparam),
+      static_cast<LPARAM>(lparam));
+}
+
+constexpr std::array<std::uint32_t, 4> kStatusHandleAddresses{
+    0x00496F30U, 0x00496F58U, 0x00496F5CU, 0x00496F34U};
+constexpr std::array<std::uint32_t, 4> kStatusBitmapResources{
+    0x156U, 0x157U, 0x158U, 0x155U};
+
+std::uint32_t load_fixed_u32(std::uint32_t address) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(address)), sizeof(value));
+  return value;
+}
+
+void store_fixed_u32(std::uint32_t address, std::uint32_t value) noexcept {
+  std::memcpy(reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(address)), &value, sizeof(value));
+}
+
+std::uint32_t __cdecl default_get_handle(std::uint32_t slot) noexcept {
+  return load_fixed_u32(kStatusHandleAddresses[slot & 3U]);
+}
+
+void __cdecl default_store_handle(
+    std::uint32_t slot, std::uint32_t value) noexcept {
+  store_fixed_u32(kStatusHandleAddresses[slot & 3U], value);
+}
+
+std::uint32_t __cdecl default_class_style() noexcept {
+  return load_fixed_u32(0x00497FF0U);
+}
+
+std::uint32_t __fastcall default_status_flag_is_clear(
+    void* status, void*, std::uint32_t index) noexcept {
+  return object_bit_is_clear_41a028(status, index);
+}
+
+void __fastcall default_draw_content(
+    void* content, void*, std::uint32_t slot, void* window,
+    std::uint32_t command) noexcept {
+  using RawContent = void(__fastcall*)(
+      void*, void*, std::uint32_t, void*, std::uint32_t) noexcept;
+  reinterpret_cast<RawContent>(
+      static_cast<std::uintptr_t>(0x0041973CU))(
+          content, nullptr, slot, window, command);
+}
+
 StatusWindowDependencies dependencies = {
     nullptr,
     &system_peek_message,
@@ -99,6 +167,17 @@ StatusWindowDependencies dependencies = {
     &default_refresh_surface,
     &default_detach_surface,
     &default_destroy_surface,
+    &system_get_item,
+    &system_delete_object,
+    &system_set_class_long,
+    &system_send_message,
+    &default_get_handle,
+    &default_store_handle,
+    &default_class_style,
+    &default_status_flag_is_clear,
+    &draw_window_owner_draw_default_471981,
+    &default_draw_content,
+    &load_status_window_bitmap_4196cc,
 };
 
 void store_u32(void* object, std::size_t offset,
@@ -165,6 +244,18 @@ void reset_status_window_dependencies() noexcept {
   dependencies.refresh_surface_40a51c = &default_refresh_surface;
   dependencies.detach_surface_4096f2 = &default_detach_surface;
   dependencies.destroy_surface_40b890 = &default_destroy_surface;
+  dependencies.get_item = &system_get_item;
+  dependencies.delete_object = &system_delete_object;
+  dependencies.set_class_long = &system_set_class_long;
+  dependencies.send_message = &system_send_message;
+  dependencies.get_handle = &default_get_handle;
+  dependencies.store_handle = &default_store_handle;
+  dependencies.class_style = &default_class_style;
+  dependencies.status_window_flag_is_clear = &default_status_flag_is_clear;
+  dependencies.status_window_owner_draw_default =
+      &draw_window_owner_draw_default_471981;
+  dependencies.status_window_draw_content = &default_draw_content;
+  dependencies.status_window_load_bitmap = &load_status_window_bitmap_4196cc;
 }
 
 void __cdecl drain_status_window_messages_419eed(
@@ -260,6 +351,84 @@ std::uint32_t __cdecl load_status_window_bitmap_4196cc(
   const auto result = hooks.detach_surface_4096f2(surface.data(), nullptr);
   hooks.destroy_surface_40b890(surface.data(), nullptr);
   return result;
+}
+
+namespace {
+
+std::uintptr_t __stdcall handle_status_window_message(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam, std::uint32_t slot) noexcept {
+  auto& hooks = status_window_dependencies();
+  const auto child = [&]() noexcept {
+    return hooks.get_item(window, 0x56B);
+  };
+
+  if (message <= 5U) {
+    if (message == 5U) {
+      (void)hooks.move_window_4862bc(child(), 1, 1, 0x30, 0x30, 0);
+    } else if (message == 2U) {
+      (void)hooks.delete_object(reinterpret_cast<void*>(
+          static_cast<std::uintptr_t>(hooks.get_handle(slot))));
+    }
+    return 0;
+  }
+
+  if (message == 0x110U) {
+    const auto class_style = hooks.class_style();
+    const auto control = child();
+    (void)hooks.set_class_long(
+        control, -12, static_cast<std::int32_t>(class_style));
+    const auto bitmap = hooks.status_window_load_bitmap(
+        kStatusBitmapResources[slot]);
+    hooks.store_handle(slot, bitmap);
+    (void)hooks.send_message(child(), 0xF7, 0, bitmap);
+  } else if (message == 0x111U) {
+    const auto bitmap = hooks.get_handle(slot);
+    hooks.status_window_draw_content(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(bitmap)),
+        nullptr, slot,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(bitmap)),
+        static_cast<std::uint32_t>(wparam));
+  } else if (message == 0x135U &&
+             hooks.status_window_flag_is_clear(
+                 reinterpret_cast<void*>(
+                     static_cast<std::uintptr_t>(0x00496F38U)),
+                 nullptr, slot) != 0U) {
+    hooks.status_window_owner_draw_default(
+        reinterpret_cast<void*>(wparam),
+        reinterpret_cast<void*>(lparam), 1, nullptr, nullptr);
+  }
+  return 0;
+}
+
+}  // namespace
+
+std::uintptr_t __stdcall status_window_proc_155(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return handle_status_window_message(
+      window, message, wparam, lparam, 3);
+}
+
+std::uintptr_t __stdcall status_window_proc_156(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return handle_status_window_message(
+      window, message, wparam, lparam, 0);
+}
+
+std::uintptr_t __stdcall status_window_proc_157(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return handle_status_window_message(
+      window, message, wparam, lparam, 1);
+}
+
+std::uintptr_t __stdcall status_window_proc_158(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return handle_status_window_message(
+      window, message, wparam, lparam, 2);
 }
 
 }  // namespace caocao::native

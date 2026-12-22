@@ -30,6 +30,30 @@ using StatusWindowDetachSurfaceEntry = std::uint32_t(__fastcall*)(
     void* surface, void* unused_edx) noexcept;
 using StatusWindowDestroySurfaceEntry = void(__fastcall*)(
     void* surface, void* unused_edx) noexcept;
+using StatusWindowGetItemEntry = void*(__stdcall*)(void* window,
+                                                   int identifier) noexcept;
+using StatusWindowDeleteObjectEntry = std::int32_t(__stdcall*)(
+    void* object) noexcept;
+using StatusWindowSetClassLongEntry = std::int32_t(__stdcall*)(
+    void* window, int index, std::int32_t value) noexcept;
+using StatusWindowSendMessageEntry = std::intptr_t(__stdcall*)(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept;
+using StatusWindowHandleGetEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t slot) noexcept;
+using StatusWindowHandleStoreEntry = void(__cdecl*)(
+    std::uint32_t slot, std::uint32_t value) noexcept;
+using StatusWindowClassStyleEntry = std::uint32_t(__cdecl*)() noexcept;
+using StatusWindowFlagEntry = std::uint32_t(__fastcall*)(
+    void* status, void* unused_edx, std::uint32_t index) noexcept;
+using StatusWindowOwnerDrawEntry = void(__cdecl*)(
+    void* device_context, void* window, std::int32_t mode,
+    void* parameters, std::int32_t* rectangle) noexcept;
+using StatusWindowContentEntry = void(__fastcall*)(
+    void* content, void* unused_edx, std::uint32_t slot, void* window,
+    std::uint32_t command) noexcept;
+using StatusWindowBitmapEntry = std::uint32_t(__cdecl*)(
+    std::uint32_t resource_id) noexcept;
 
 struct StatusWindowDependencies {
   CreateDialogParamAEntry create_dialog_4862b0;
@@ -46,6 +70,17 @@ struct StatusWindowDependencies {
   StatusWindowRefreshSurfaceEntry refresh_surface_40a51c;
   StatusWindowDetachSurfaceEntry detach_surface_4096f2;
   StatusWindowDestroySurfaceEntry destroy_surface_40b890;
+  StatusWindowGetItemEntry get_item;
+  StatusWindowDeleteObjectEntry delete_object;
+  StatusWindowSetClassLongEntry set_class_long;
+  StatusWindowSendMessageEntry send_message;
+  StatusWindowHandleGetEntry get_handle;
+  StatusWindowHandleStoreEntry store_handle;
+  StatusWindowClassStyleEntry class_style;
+  StatusWindowFlagEntry status_window_flag_is_clear;
+  StatusWindowOwnerDrawEntry status_window_owner_draw_default;
+  StatusWindowContentEntry status_window_draw_content;
+  StatusWindowBitmapEntry status_window_load_bitmap;
 };
 
 StatusWindowDependencies& status_window_dependencies() noexcept;
@@ -85,5 +120,21 @@ void __fastcall close_status_dialogs_419fe2(
 // detached handle.
 std::uint32_t __cdecl load_status_window_bitmap_4196cc(
     std::uint32_t resource_id) noexcept;
+
+// Native window procedures 0x00419C05, 0x004195AF, 0x004199CB and 0x00419AE8.
+// Handle child placement/destruction, bitmap resource initialization, command
+// forwarding, active-status owner drawing, and always return zero.
+std::uintptr_t __stdcall status_window_proc_155(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept;
+std::uintptr_t __stdcall status_window_proc_156(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept;
+std::uintptr_t __stdcall status_window_proc_157(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept;
+std::uintptr_t __stdcall status_window_proc_158(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept;
 
 }  // namespace caocao::native

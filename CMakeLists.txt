@@ -5663,6 +5663,11 @@ if(BUILD_TESTING)
     tests/support/status_window_setup_probe.cpp)
   target_link_libraries(status_window_setup_probe PRIVATE caocao_core)
 
+  add_executable(status_window_procedure_probe
+    tests/support/status_window_procedure_probe.cpp)
+  target_include_directories(status_window_procedure_probe PRIVATE tests/support)
+  target_link_libraries(status_window_procedure_probe PRIVATE caocao_core)
+
   add_executable(runtime_world_reset_probe
     tests/support/runtime_world_reset_probe.cpp)
   target_link_libraries(runtime_world_reset_probe PRIVATE caocao_core)

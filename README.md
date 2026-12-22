@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred seventy-seven of 2,968 behaviour-bearing native
+Two thousand two hundred eighty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 691 untranslated functions; no function is marked draft or
+The remaining inventory is 687 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -1028,6 +1028,16 @@ addresses, show/redraw/wait ordering, action-table rebuild, final status-bit
 clear, and ordered EndDialog calls followed by handle clearing in all four
 slots. The verification also reports the full ordered native call trace and
 complete `0x40`-byte receiver snapshot.
+
+The four status-window procedures `0x004195AF`, `0x004199CB`, `0x00419AE8` and
+`0x00419C05` are differential-verified with twenty-eight native snapshots. The
+suite covers resize, destroy, dialog initialization, command forwarding, both
+active and inactive owner-draw paths, and unhandled messages for every procedure.
+It proves the per-procedure resource IDs, global handle slots and status-bit
+indices; the class-style read before the first `GetDlgItem`; the second
+`GetDlgItem` after bitmap loading; the exact `SetClassLongA` and `SendMessageA`
+arguments; and the always-zero return value. Output SHA-256 is
+`157db6a2bb1638ffd6b70b3d260f1ce996e7daec68047a23aa5fce5c533545c1`.
 
 The runtime world reset `0x00429FF6` is differential-verified with six vectors.
 It preserves cursor resource `0x7F02`, the saved-cursor restoration, the
