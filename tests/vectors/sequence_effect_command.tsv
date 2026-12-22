@@ -1,0 +1,11 @@
+case	entry	s0	s1	s2
+command-normal	command	00000000	12340002	00000003
+command-high-sides	command	FFFF0001	ABCD00FF	12340004
+command-first-sentinel	command	12348000	00000002	00000003
+command-action-sentinel	command	00000001	ABCD8000	00000003
+command-value-sentinel	command	00000001	00000002	00008000
+clear-normal	clear	00000001	00000004	00000005
+clear-high-sides	clear	12340000	FFFF0000	ABCD0006
+clear-first-sentinel	clear	00008000	00000004	00000005
+clear-action-sentinel	clear	00000001	00008000	00000005
+clear-value-sentinel	clear	00000001	00000004	FFFF8000

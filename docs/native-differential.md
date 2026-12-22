@@ -8877,6 +8877,24 @@ python tools\run_action_status_placement_differential.py `
 All twelve snapshots match with output SHA-256
 `3fb309ee903deae9b56d3a9cadb5d8a16a9e108b4b07268c8818ac239c533428`.
 
+The sequence effect commands `0x00417826` and `0x004178C6` are
+differential-verified with ten native snapshots. Native execution keeps both
+shipped selector orders, three sentinel gates, fixed receiver `0x004B3C80` and
+byte truncation, replacing only the selector and effect-application boundaries.
+Coverage includes both command entries, full high selector bytes, each of the
+three sentinel positions for both entries, and low-byte action truncation.
+
+```powershell
+python tools\run_sequence_effect_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\sequence_effect_command_probe.exe `
+  --output verification\sequence_effect_command.json
+```
+
+All ten snapshots match with output SHA-256
+`fd42984f1c4f063acd3685232f2bed9e35ea0fcda184f6a9299cf9f476928bed`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
