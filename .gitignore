@@ -1,6 +1,7 @@
 /build/
 /build-test/
 /build-win32/
+/build-x86/
 /Testing/
 /out/
 /.vs/

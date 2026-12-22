@@ -82,9 +82,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred forty of 2,968 behaviour-bearing native
+Two thousand five hundred forty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 428 untranslated functions: 209 in the main module,
+The remaining inventory is 426 untranslated functions: 207 in the main module,
 108 in `AutoDLL.dll` and 111 in `Koeicda.dll`; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support.
@@ -681,6 +681,15 @@ the ordered `0xFFFF`, parameter-byte, `0xFF` triplet, zero, verified
 configuration-byte setter, zero and verified configuration-word setter
 sequence. Output SHA-256 is
 `63de742d2de39cd14c53d9c630df6db767ab151035360723c6223f39b5c35af5`.
+
+The unit command pair `apply_unit_effect_command` and `apply_unit_value_command`
+is differential-verified with twenty-five native snapshots. The suite preserves
+the ordered selector reads, low-word and complete-dword sentinels, `0xFFFF`
+normalization, configuration-mode gate, full-value arithmetic operations,
+low-byte configuration writes and loyalty-gauge dispatch. Every row compares
+the return value, fixed unit-record receiver and the complete dependency-call
+trace. Output SHA-256 is
+`134afd7c4431a244b3bbe467709d3432abec61dc5167a66e85723712185e96a0`.
 
 The packed-identity classifier `classify_packed_identity` is differential-verified with eight
 native snapshots. It preserves the two separate selector-two reads, both

@@ -14,6 +14,7 @@ add_library(caocao_core
   src/native/action_candidate_aggregate.cpp
   src/native/action_command_dispatch.cpp
   src/native/action_command_handlers.cpp
+  src/native/unit_record_commands.cpp
   src/native/action_dialog_commands.cpp
   src/native/action_dialog_predicates.cpp
   src/native/action_dialog_runtime.cpp
@@ -2189,6 +2190,19 @@ if(BUILD_TESTING)
     tests/support/unit_effect_dispatch_probe.cpp)
   target_link_libraries(unit_effect_dispatch_probe PRIVATE caocao_core)
   target_include_directories(unit_effect_dispatch_probe PRIVATE tests/support)
+
+  add_executable(unit_record_commands_test
+    tests/unit_record_commands_test.cpp)
+  target_link_libraries(unit_record_commands_test PRIVATE caocao_core)
+  target_include_directories(unit_record_commands_test PRIVATE tests/support)
+  target_compile_definitions(unit_record_commands_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_record_commands COMMAND unit_record_commands_test)
+
+  add_executable(unit_record_commands_probe
+    tests/support/unit_record_commands_probe.cpp)
+  target_link_libraries(unit_record_commands_probe PRIVATE caocao_core)
+  target_include_directories(unit_record_commands_probe PRIVATE tests/support)
 
   add_executable(action_tile_sound_test tests/action_tile_sound_test.cpp)
   target_link_libraries(action_tile_sound_test PRIVATE caocao_core)

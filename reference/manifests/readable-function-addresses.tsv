@@ -169,6 +169,8 @@ address	name
 0X00413EE2	release_and_fade_and_return_one
 0X00413EFB	dispatch_action_status_placement
 0X004143AE	select_zero_action_and_return_seven
+0X004148FE	apply_unit_effect_command
+0X004149F7	apply_unit_value_command
 0X00414EC4	parse_condition_byte_04
 0X00414F03	parse_condition_byte_11
 0X004150E7	dispatch_action_command
