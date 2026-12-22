@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import json
 from pathlib import Path
 import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'docs' / 'function-ledger.md'
+TRANSLATION_LEDGER = ROOT / 'translations' / 'ledger.tsv'
+FUNCTION_MANIFEST = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
+PROSE_NAME_MANIFEST = (
+    ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
 DOCUMENTS = (ROOT / 'README.md',)
 LEDGER_ROW = re.compile(
     r'^\| `(0x[0-9A-Fa-f]{8})` \|.*\| `([^`]+)` \| `([^`]+)` \|$',
@@ -23,13 +29,99 @@ def normalise_address(address: str) -> str:
     return f'0x{address[2:].upper().zfill(8)}'.upper()
 
 
-def behaviour_names() -> dict[str, str]:
+def ledger_behaviour_names() -> dict[str, str]:
     text = LEDGER.read_text(encoding='utf-8')
     return {
         address.upper(): name
         for address, name, state in LEDGER_ROW.findall(text)
         if state == 'differential-verified'
     }
+
+
+def function_addresses() -> set[str]:
+    manifest = json.loads(FUNCTION_MANIFEST.read_text(encoding='utf-8'))
+    functions = {
+        function['address'].upper()
+        for function in manifest['mainModule']['functions']
+    }
+    for module in manifest['dllModules']:
+        functions.update(
+            function['address'].upper()
+            for function in module.get('functions', ())
+        )
+    return functions
+
+
+def verified_functions() -> set[str]:
+    with TRANSLATION_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        verified = {
+            normalise_address(row['address'])
+            for row in rows
+            if row['state'] == 'differential-verified'
+        }
+    return verified & function_addresses()
+
+
+def implementation_names(source: str) -> set[str]:
+    return set(IDENTIFIER.findall(source))
+
+
+def prose_name_manifest_failures(
+        source: str, addresses: set[str],
+        verified: set[str]) -> tuple[dict[str, str], list[str]]:
+    failures: list[str] = []
+    names: dict[str, str] = {}
+    identifiers = implementation_names(source)
+    with PROSE_NAME_MANIFEST.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['address', 'name', 'provenance']:
+            return names, [
+                f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}: '
+                'expected address/name/provenance columns'
+            ]
+        for line_number, row in enumerate(rows, 2):
+            address = normalise_address(row['address'])
+            name = row['name']
+            if address in names:
+                failures.append(
+                    f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}:'
+                    f'{line_number}: duplicate address {address}')
+                continue
+            if address not in addresses:
+                failures.append(
+                    f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}:'
+                    f'{line_number}: {address} is not a native function')
+                continue
+            if address not in verified:
+                failures.append(
+                    f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}:'
+                    f'{line_number}: {address} is not differential-verified')
+                continue
+            symbol = name.rsplit('::', 1)[-1]
+            if not name or symbol not in identifiers:
+                failures.append(
+                    f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}:'
+                    f'{line_number}: {address} names missing implementation '
+                    f'{name}')
+                continue
+            names[address] = name
+    return names, failures
+
+
+def translated_address_failures(
+        path: Path, names: dict[str, str], translated: set[str]) -> list[str]:
+    failures: list[str] = []
+    relative = path.relative_to(ROOT).as_posix()
+    for line_number, line in enumerate(
+            path.read_text(encoding='utf-8').splitlines(), 1):
+        for match in ADDRESS.finditer(line):
+            address = normalise_address(match.group(0))
+            if address in translated and address not in names:
+                failures.append(
+                    f'{relative}:{line_number}: translated function '
+                    f'{address} has no prose name')
+    return failures
 
 
 def addressed_identifier(path: Path) -> list[str]:
@@ -65,6 +157,19 @@ def ledger_identifier_failures() -> list[str]:
                 f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
                 f'{address} uses address-suffixed implementation name {name}'
             )
+    return failures
+
+
+def prose_name_identifier_failures(names: dict[str, str]) -> list[str]:
+    failures: list[str] = []
+    for address, name in sorted(names.items()):
+        if any(
+            any(character.isdigit() for character in segment.group(1))
+            for segment in HEX_ADDRESS_SEGMENT.finditer(name)
+        ):
+            failures.append(
+                f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}: '
+                f'{address} uses address-suffixed prose name {name}')
     return failures
 
 
@@ -113,9 +218,29 @@ def main() -> int:
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
 
-    names = behaviour_names()
-    failures = ledger_identifier_failures()
+    source = '\n'.join(
+        path.read_text(encoding='utf-8')
+        for root in (ROOT / 'include', ROOT / 'src')
+        for path in root.rglob('*')
+        if path.is_file() and path.suffix in {'.h', '.hpp', '.cpp'}
+    )
+    addresses = function_addresses()
+    verified = verified_functions()
+    names = ledger_behaviour_names()
+    manifest_names, failures = prose_name_manifest_failures(
+        source, addresses, verified)
+    for address, name in manifest_names.items():
+        if address in names:
+            failures.append(
+                f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}: '
+                f'{address} duplicates the function ledger name {names[address]}')
+        else:
+            names[address] = name
+    failures.extend(ledger_identifier_failures())
+    failures.extend(prose_name_identifier_failures(names))
     for path in DOCUMENTS:
+        failures.extend(
+            translated_address_failures(path, names, verified))
         failures.extend(update(path, names, args.write))
         failures.extend(addressed_identifier(path))
     if failures:

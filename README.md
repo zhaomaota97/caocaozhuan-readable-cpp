@@ -154,7 +154,7 @@ unregister-before-field-clear ordering and full signed return propagation.
 Output SHA-256 is
 `87ce2d410a0b6aa10b9eb460b6159b618c53c289776b4841e80fc0e74eba899a`.
 
-The item-detail formatter pair `0x00462005` and `0x004620FF` is
+The item-detail formatter pair `format_item_detail_label` and `format_item_effect_label` is
 differential-verified with fourteen native snapshots. The suite checks the
 missing-item paths, all three category-specific detail formats, the generic
 item-label fallback, both effect branches, byte truncation of categories and
@@ -162,7 +162,7 @@ scaled counts, wide and negative item indices, and the exact formatter and
 dependency call order. Output SHA-256 is
 `4f5583a9d9e29ee730f11f3fe9b3f4031564aead1238993d0324bd579c5104e3`.
 
-The map-drag finish routine `0x00461157` is differential-verified with seven
+The map-drag finish routine `finish_map_drag` is differential-verified with seven
 native snapshots. It checks inactive capture, the fixed camera and condition
 objects, exact rectangle forwarding, the two independent packed-dimension
 lookups, signed multiply-and-divide semantics including 32-bit wrap, both
@@ -170,7 +170,7 @@ camera-origin stores, reset and capture-release order, and unconditional
 surface-zero restoration. Output SHA-256 is
 `e48a7d90b67971b8f8d9c51403677b92b8bce62be043b87fc92ee45e3cd7cba7`.
 
-The action-unit notification and record-copy pair `0x0045B5FE` and `0x0045B700`
+The action-unit notification and record-copy pair `queue_unit_action_notification` and `copy_action_unit_record`
 is differential-verified with seven native snapshots. The suite checks the
 suppression and unit-state gates, low-byte unit-index truncation, the exact
 identity/X/Y queue arguments and drain order, destination-based status
@@ -217,7 +217,7 @@ clear gate, table-derived status byte, and the distinct copy-versus-position
 tails for selectors `3/5` and `4/6`. Output SHA-256 is
 `8f78ba3ab50905d494dc47be97a593fd63392cb47e053d04c10478f8ad321f2f`.
 
-The progress-load path `0x0041AD06` is differential-verified with nine native
+The progress-load path `load_text_dialog_progress` is differential-verified with nine native
 snapshots. It preserves signed slot rejection, prompt confirmation, the distinct
 `close_owned_handle` and `release_owned_handle` cleanup paths, header validation, status reset,
 `0x56DC`-byte state reload, `0x80` status and `0x200` action loops, scene and
@@ -246,7 +246,7 @@ selection `0/2/3`, unit lookup from fixed table `0x004AEB68`, the receiver
 Output SHA-256 is
 `19f382792b346c4d0e96cd727507e943e26fe8aa10694b7ca77df1f0db6cde28`.
 
-The progress-save path `0x0041B16A` is differential-verified with six native
+The progress-save path `save_text_dialog_progress` is differential-verified with six native
 snapshots. It preserves the unrestricted 32-bit slot arithmetic, prompt and
 cancellation, the `0x54DC` serialized payload, `0x80` status and `0x200` action
 records, scene write, editor stream or 30-byte ordinary scene trailer, fallback
@@ -255,7 +255,7 @@ boundary: status packing starts at the end of the config field and lands at
 `0x14DC`, where the action-record cursor is then explicitly reset. Output SHA-256
 is `fda0064b1a48bd4d3b5d4621f1e29e7ed98b53ea8bb1c2ea4d49639e76832778`.
 
-The progress-resource loader `0x0041B51E` is differential-verified with four
+The progress-resource loader `load_progress_resource` is differential-verified with four
 native snapshots. It preserves holder construction, failed-open cleanup without
 a close call, indexed decode into an optional output, successful close-before-
 destroy ordering, and the zero-size decode result. Output SHA-256 is
@@ -288,7 +288,7 @@ before the global selection store, and the distinctive return value of command
 
 The action-record submission entry `submit_action_record` is differential-verified with
 twenty native snapshots. It rejects negative signed indices without invoking
-dependencies, resolves nonnegative records through `0x00463F9C`, validates them
+dependencies, resolves nonnegative records through `lookup_action_record`, validates them
 through `validate_action_record`, and only after a nonzero validation result loads receiver
 `+0x50` and submits the exact controller and record through `commit_action_record`.
 Output SHA-256 is
@@ -299,10 +299,10 @@ sixteen native snapshots. Its suite covers the record gate, missing controller
 entries, the 200-record allocation boundary, fixed failure presentation,
 confirmation cancellation and success, unsigned total updates, every
 affordable-to-unaffordable row crossing, negative item counts, high action
-bytes and independent `0x0045F670` and `0x0041A170` record fields. Native
+bytes and independent `field_u32_add_available_actions` and `field_u32_default_field` record fields. Native
 execution corrected two pseudocode traps: the controller lookup uses the
-`0x0040C6EA` state band rather than the action byte, and the full-table notice
-uses the secondary record's `0x0045F670` field. Output SHA-256 is
+`nested_state_band` state band rather than the action byte, and the full-table notice
+uses the secondary record's `field_u32_add_available_actions` field. Output SHA-256 is
 `bfe1462159c67e5e1c7017a76e8a9d5f5c77644103d96db73ac5b22924d3fdbb`.
 
 The action-record condition refresh `refresh_action_record_condition_values` and affordability query
@@ -315,9 +315,12 @@ its readable API is now `refresh_selected_action_record`, while this batch uses
 `refresh_action_record_condition_values` and `action_record_is_affordable`.
 New public C++ identifiers no longer embed native addresses, including when the
 address appears before a readable suffix. The address-to-name mapping lives in
-the translation ledgers. `python tools/check_readable_identifiers.py` rejects
-any five-to-eight-digit hexadecimal identifier segment, and the documentation
-audit rejects translated function addresses used as prose names.
+the translation ledgers and `reference/manifests/function-prose-names.tsv`.
+`python tools/check_readable_identifiers.py` rejects any five-to-eight-digit
+hexadecimal identifier segment. The documentation audit rejects translated
+function addresses used as prose names and fails when a differential-verified
+function address has no validated C++ prose name. Data addresses, field offsets,
+sentinels and other evidence operands remain explicit hexadecimal values.
 
 The weather-selection updater `update_weather_selection` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random
@@ -332,7 +335,7 @@ bypass, and reproduces the full-table title and unit-detail dialog boundary.
 The overflow snapshot also corrected a Ghidra-style ambiguity: the return index
 is `200`, while the dialog receives the original class and selection bytes. The
 verified implementation is now the default target of both campaign follow-up
-insertion and wrapper `0x0040D910`.
+insertion and wrapper `insert_triplet`.
 
 The dialog entry helpers `action_dialog_modified_entry_available`, `action_dialog_entry_available` and `register_action_dialog_command` are
 differential-verified with seventeen native snapshots. They preserve the signed
@@ -436,7 +439,7 @@ paint order.
 The mode toggle `toggle_action_dialog_mode` is differential-verified with eight native
 snapshots. It preserves the conditional visible-owner sound, mode-zero and
 mode-one window order, the two subobject field indirections, high-byte mode
-wrapping and forced direct-sound boundary `0x004746AD`.
+wrapping and forced direct-sound boundary `play_direct_sound_forced`.
 
 The startup runtime helpers `current_drive_from_directory`, `guarded_masked_draw`, `dispatch_exception_or_abort` and
 `abort_via_run` are differential-verified with thirteen native snapshots. The
@@ -642,8 +645,8 @@ decoding, the exact 0x68-record condition stream and 0x35-record class stream,
 source strides, fixed destination addresses, loader failure short-circuits and
 the fixed DATA.E5 stream selectors.
 
-The SmallMap, ButaiSlct and GoButaiSlct window registrations `0x0045FC90`,
-`0x0045FE3F` and `0x0045FEA8` are differential-verified with six additional
+The SmallMap, ButaiSlct and GoButaiSlct window registrations `register_small_map_class`,
+`register_unit_select_class` and `register_enemy_unit_select_class` are differential-verified with six additional
 native snapshots. The suite now compares all seventeen registered classes,
 including SmallMap icon resource `0x89`, both selectable class styles, exact
 window-procedure identities, icon and cursor callback order, the complete
@@ -668,7 +671,7 @@ packed byte-stream state after execution. Output SHA-256 is
 
 The composite subobject destructor `destroy_composite_subobjects` is differential-verified with
 two native snapshots. It destroys the nested windows object at `+0x24` before
-running the inherited `0x0040E460` cleanup on the receiver. The snapshots
+running the inherited `cleanup_subobject` cleanup on the receiver. The snapshots
 compare the complete `0x2400`-byte receiver and ordered dependency trace for
 zero and patterned initial state. Output SHA-256 is
 `b1038577ebeefaf6cf6248afffd5476e20a0152822c6a04bf051e554a725216a`.
@@ -677,7 +680,7 @@ The text-composite pair `initialize_text_composite_run` and `destroy_text_compos
 differential-verified with four additional native snapshots. The constructor
 runs the identity seam at `+9`, initializes the verified text composite and
 installs vtable `0x004867C8`; the destructor restores that vtable, cleans the
-inherited `+0xC` subobject and reaches the verified empty `0x0042B510` tail.
+inherited `+0xC` subobject and reaches the verified empty `empty_object_destructor` tail.
 Zero-filled and patterned receivers compare the complete `0x2400`-byte object
 and ordered cleanup trace. The combined composite suite output SHA-256 is
 `ad6fb91d2f3320a1bea41ced0c5ddf79c5f007c1251e1e629d8711cf109bb718`.
@@ -717,7 +720,7 @@ state refresh, camera move and wait sequence, and the no-edge exit. Output
 SHA-256 is
 `1233c0408aa79590fad4a845bf55b357538d1db9192b07ca660e80baed790f81`.
 
-The dialog-display pair `0x0042CB6D` and `0x0042D5F1` is differential-verified
+The dialog-display pair `display_map_dialog` and `display_dialog_text` is differential-verified
 with seventeen native snapshots. It preserves both dialog text formats, distinct
 camera read order and repeated viewport reads, map-positioned four-way arrows,
 the unit identity table, repeated status-coordinate lookups, narrator versus
@@ -781,12 +784,12 @@ required second status read before resetting a matching unit. Output SHA-256 is
 
 The disabled-action restore wrapper `restore_disabled_action` is differential-verified with
 five native snapshots. It preserves the unsigned `0x1A` boundary, the exact
-`0xCC`-byte record buffer, the `0x0040C00D` loader call, and the fixed
-`0x004B5DF0` receiver plus original index passed through `0x0045965D`. Output
+`0xCC`-byte record buffer, the `load_resource_records_28a` loader call, and the fixed
+`0x004B5DF0` receiver plus original index passed through `apply_restored_unit_action`. Output
 SHA-256 is
 `97736f338e2d522de00cd250db6488da6a9299438dba9be96c759d23e04d0cec`.
 
-The action-form animation `0x004419B6` is differential-verified with seven
+The action-form animation `animate_action_form` is differential-verified with seven
 native snapshots. It preserves the receiver-pointer-high coordinate argument,
 the two-pair fade, the twelve-frame shrink, the two-level fade followed by
 sixteen tint and sixteen capture/blend frames, every repeated container lookup
@@ -794,7 +797,7 @@ in native order, and unconditional destruction of the local resource holder.
 Output SHA-256 is
 `a9eb506b6d5068f6306cb69a5d602ef650ba57fe5948b7e8ab0215a10ec0acdc`.
 
-The restored-unit action display `0x0045965D` is differential-verified with
+The restored-unit action display `apply_restored_unit_action` is differential-verified with
 seven native snapshots. It preserves the ascending `0x73`-record identity scan,
 first-match state-two gate, packed-coordinate map centering, text display, and
 the conditional clear/display/set/refresh sequence for records carrying both
@@ -813,7 +816,7 @@ walking of both axes until the unit is visible. Output SHA-256 is
 The camera-origin motion set `prepare_map_origin_motion`, `animate_map_origin` and `recenter_map_origin` is
 differential-verified with seventeen native snapshots. It preserves the previous
 region invalidation, one/three/five-cell inset extents, `0xFF` refresh skip,
-the unconditional `0x00476882` call, signed pixel-to-cell conversion, and every
+the unconditional `invoke_fixed_default_wait` call, signed pixel-to-cell conversion, and every
 one-to-four-cell movement step toward the requested byte origin. The recenter
 wrapper covers positive, negative, sub-cell and high-bit `+0x48`/`+0x4C`
 origins. Output SHA-256 is
@@ -896,33 +899,33 @@ class image copy, state-bit preservation and the two-path integration with
 `refresh_action_image`. Output SHA-256 is
 `f28e22fbd35899805ad0fbc87335e5e29e939fcc9e6f93071029704463fd5aa7`.
 
-The action-status renderer `0x004403AA` is differential-verified with ten native
+The action-status renderer `render_action_status_text` is differential-verified with ten native
 snapshots. It preserves state normalization, the optional completed-action
 color brightening, colors and shadow choices for states zero through three, the
 fixed `0x00492F38` text surface, record-name formatting and the exact restoration
 order for color, shadow index and shadow enablement. Output SHA-256 is
 `f4ee19581aad1618aaba328d57922132e198847a904bf374e084e71e23ad3896`.
 
-The action-gauge proportion helper `0x0045111C` is differential-verified with
+The action-gauge proportion helper `action_gauge` is differential-verified with
 eleven native snapshots. It preserves action-limit selection, the mode-two
 `0xFF` sentinel, 32-bit multiplication wraparound, shifting and unsigned
 truncating division. Output SHA-256 is
 `f941b911e6af347a71fe2b8c66d6d6ddd40bb58a539f5504987f32405f8a017c`.
 
-The dual and single action-gauge renderers `0x00450ED5` and `0x0045119F` are
+The dual and single action-gauge renderers `render_dual_action_gauge` and `render_action_gauge` are
 differential-verified with twelve native snapshots. They preserve the two-layer
 value swap for label modes three and four, four palette offsets, exact
 proportional fill rectangles, score labels, the mode-two MAX sentinel, fixed
 text-surface attribute order and final shadow reset. Output SHA-256 is
 `f5ceecc08922c5b8229424a4dbd2cf0afd1234b806311c53f3d3e09a829cf985`.
 
-The action-display delta resolver `0x0043C42E` is differential-verified with ten
+The action-display delta resolver `action_display_delta` is differential-verified with ten
 native snapshots. It preserves item entry decoding, condition bytes `0x3F` and
 `0x40`, unsigned available-capacity subtraction, the `0xFF` sentinel and the
 native duplicate score lookup on the clamping path. Output SHA-256 is
 `6544799e347cda2f87a1abf00ee1ccf22412e25285b1127bec24c019947ba35f`.
 
-The map-region configurator `0x00453C17` is differential-verified with eight
+The map-region configurator `configure_map_region` is differential-verified with eight
 native snapshots. It preserves the four byte-sized camera fields, 32-bit cell
 coordinate wrapping, the 48-pixel capture extent, the fixed texture container
 lookup sequence, tint and redraw order, all three border passes and the final
@@ -939,7 +942,7 @@ release. The previously verified `reset_forwarded_object` forwarder now invokes 
 by default. Output SHA-256 is
 `f863832fd622c497e81187244808da6311e682339c9b88d49d79c85a9134155c`.
 
-The action-upgrade availability predicate `0x0041C4E9` is differential-verified
+The action-upgrade availability predicate `upgrade_action_availability` is differential-verified
 with twenty-four native snapshots. It preserves item-condition lookup, the
 diagnostic-only unit state checks for conditions `0x41` through `0x45`, action
 level and source rejection boundaries, modulo-three upgrade thresholds, the
@@ -947,7 +950,7 @@ duplicate action-record lookup on the level-check path and all four native error
 message argument layouts. Output SHA-256 is
 `4d2f8407c8dca7a52c51c0cce306be567b170e0198a69b542422089a7e8e5488`.
 
-The action-panel secondary text renderer `0x00440E89` is differential-verified
+The action-panel secondary text renderer `render_action_panel_secondary_text` is differential-verified
 with seventeen native snapshots. It preserves all four native text modes, the
 short-circuited generic-class checks, mode-two stack-local coordinate updates,
 fixed action and weather pointer tables and the condition jump table that selects
@@ -964,7 +967,7 @@ updates, exception reset/raise ordering and the exact handler continuation.
 Output SHA-256 is
 `3cc9b332e4d91db1232653edfd69685e20ff8d4045955e2a3d9712d4ee4114bc`.
 The same audit corrected the native `ret 8` convention for `raise_cpp_exception` and the
-missing reregister conventions of `render_scene_surface` and `0x00403262`.
+missing reregister conventions of `render_scene_surface` and `state_allows_action`.
 
 The embedded rich-edit modal initializer `initialize_embedded_rich_edit_modal` is differential-verified
 with nine native snapshots. It preserves the exact control `0x5CF`
@@ -1065,7 +1068,7 @@ surrounding object region. Output SHA-256 is
 
 The object-storage initializer `initialize_object_storage` is differential-verified with five
 native snapshots. It proves the fixed 250-entry five-byte range walk, identity
-callback `0x0044F940`, final `+0x508` identity call, both dword clears and the
+callback `identity_and_return`, final `+0x508` identity call, both dword clears and the
 returned receiver, comparing the complete `0x524`-byte object. Output SHA-256 is
 `2bb9a396f5d7ae81e49e1f24dcd0ee5ffde66d51e75b7570954fdd88ecabbf3e`.
 
@@ -1117,7 +1120,7 @@ of the exact `0xEA4`-byte stack object. Their output SHA-256 values are
 `246551fb02cc6f198591efb79ec363217392654e3cd9b0cb10625fd5a9c718b7`.
 
 The status-window setup and cleanup chain `initialize_status_windows`, `drain_status_window_message_classes`,
-`drain_status_window_messages`, `place_status_window` and `0x00419FE2` is differential-verified with
+`drain_status_window_messages`, `place_status_window` and `close_status_dialogs` is differential-verified with
 twenty-one vectors. It also covers the shared `load_status_window_bitmap` bitmap-resource path:
 the temporary seven-dword surface is initialized, the program-instance bitmap is
 loaded and rebuilt, its detached GDI handle becomes the function result, and the
@@ -1130,8 +1133,8 @@ clear, and ordered EndDialog calls followed by handle clearing in all four
 slots. The verification also reports the full ordered native call trace and
 complete `0x40`-byte receiver snapshot.
 
-The four status-window procedures `0x004195AF`, `0x004199CB`, `0x00419AE8` and
-`0x00419C05` are differential-verified with twenty-eight native snapshots. The
+The four status-window procedures `status_window_proc_slot0`, `status_window_proc_slot1`, `status_window_proc_slot2` and
+`status_window_proc_slot3` are differential-verified with twenty-eight native snapshots. The
 suite covers resize, destroy, dialog initialization, command forwarding, both
 active and inactive owner-draw paths, and unhandled messages for every procedure.
 It proves the per-procedure resource IDs, global handle slots and status-bit
@@ -1140,7 +1143,7 @@ indices; the class-style read before the first `GetDlgItem`; the second
 arguments; and the always-zero return value. Output SHA-256 is
 `f07df8e26bd3cbe3222b2ad8b8f1b9fe0ba94c9f0be2fe811280e0f581d7736f`.
 
-The status-window command dispatcher `0x0041973C` is differential-verified with
+The status-window command dispatcher `status_window_draw_content` is differential-verified with
 fifteen native snapshots using its actual cdecl signature `(slot, bitmap,
 command)`. The suite distinguishes invalid command words, already-active slots,
 empty and nonempty warehouse/buy/sell flags, inactive selected records, all four
@@ -1153,7 +1156,7 @@ and the final menu restoration. Complete `0x30`-byte receiver and
 `0x004AE4C0` state snapshots are compared. Output SHA-256 is
 `779bce0a9b21af379bf1649763ab2823a0de27d598d3ed81f3a7ee9a1823afee`.
 
-The save/status list initializer `0x0041A518` is differential-verified with
+The save/status list initializer `initialize_status_list` is differential-verified with
 eight native snapshots. It covers the fixed three-column layout, both measured
 column templates, three column formats and widths including zero and negative
 results, all ten paired SV00D/SV00S reads, unused slots, generic/round/battle
@@ -1163,13 +1166,13 @@ compares the complete initialized `0x21C`-byte data/text area and full callback
 trace. Output SHA-256 is
 `4c431706bfa35c596ee0a1c0d4a0a44fb4c102919de5193c3fdb50cb540aab65`.
 
-The unit property action `0x0041CF61` is differential-verified with twelve
+The unit property action `prepare_unit_property_action` is differential-verified with twelve
 native snapshots. It preserves the selection call's non-zero-extended register
 arguments, unit and action record stores, availability gate, effect byte `0x2C`,
 all five selector masks and the untouched selector paths. Output SHA-256 is
 `53b2c7f84267e3c7ce609f9bd25d5b863d255d2ddaed7cb9bceaae7d8c470fee`.
 
-The action-slot path `0x0041D3D9` is differential-verified with ten native
+The action-slot path `prepare_unit_slot_action` is differential-verified with ten native
 snapshots. It preserves the selection argument register residue, availability
 gate, effect `0xFF`, action/item digit sum and refresh, both score calculations,
 and the distinct deterministic/stale EDX paths into the class-five and class-six
@@ -1215,52 +1218,52 @@ vectors. It preserves the otherwise easily lost distinction between equal
 coordinates, which read object `+0x2E`, and unequal coordinates, which call the
 endpoint direction classifier and intentionally discard its return value.
 
-The status direction selector `0x0042836E` is differential-verified with ten
+The status direction selector `select_status_direction` is differential-verified with ten
 vectors. It preserves the fixed container query and map-column lookup, the
 early `0xFFFF` result for a zero starting cost, the four-direction order
 relative to `0x00498058`, failed-footprint skipping, strict cost improvement
 without tie replacement, and 16-bit direction wraparound.
 
-The status path generator `0x0042869C` is differential-verified with eight
+The status path generator `build_status_path` is differential-verified with eight
 vectors. It preserves first-clear-bit allocation, object fields `+0x3C` and
 `+0x3E`, the shifted `0x400`-byte path offset, fixed-container lookup, initial
 direction classification, cheapest-direction walk, low-word truncation for
 terminal `0xFFFF`, terminal low-byte code OR `0x10`, and the final `0xEF`
 sentinel.
 
-The sequence and file-handle helpers `0x00418174`, `0x00418545`, `0x00419301`
-and `0x004193A5` are differential-verified in the expanded forty-five-vector
+The sequence and file-handle helpers `forward_run_slot_7`, `forward_run_slot_8`, `remove_file`
+and `file_size` are differential-verified in the expanded forty-five-vector
 small-forwarder suite. The snapshots cover canonical zero-or-one sequence
 reload results, the four-byte mode-zero write followed by reload, handle close
 before path deletion with the deletion result returned through EAX, and the
 null-handle plus `0xFFFFFFFF` file-size failure paths.
 
-The file-I/O helpers `0x00419102`, `0x004191AF`, `0x0041923C` and `0x0041929A`
+The file-I/O helpers `read_file_default_read_file`, `seek_file`, `write_file_write_file_at` and `write_file_at`
 are differential-verified with fourteen dedicated native snapshots. They preserve the
 seven-call read retry boundary, first-read and null-handle paths, normalized
 seek modes, invalid-mode fallback, null/full/partial write counts and the
 WriteFile-failure zero result plus the composed seek-then-write call order,
 without mocking the addresses under test.
 
-The save-file creation helper `0x004190BB` is differential-verified with three
+The save-file creation helper `NativeFileHandle::open_or_create_file` is differential-verified with three
 native snapshots. It leaves an existing holder untouched, creates a missing file
 through `CreateFileA` with read-write access, share-read, `OPEN_ALWAYS` and flags
 `0x80`, and preserves the native `0xFFFFFFFF` failure sentinel in the holder
 while returning zero.
 
-The file-size query `0x00419330` is differential-verified with four native
+The file-size query `query_file_size` is differential-verified with four native
 snapshots. It preserves the `FindFirstFileA` result and low size dword, the
 immediate zero return without `FindClose` when the high size dword is nonzero,
 the close of a valid handle, the close of `INVALID_HANDLE_VALUE`, and the skipped
 close for a null handle.
 
-The execution-error message path `0x00419529` is differential-verified with two
+The execution-error message path `show_execution_error` is differential-verified with two
 native snapshots. It preserves the `%s` formatting call, the 128-byte stack
 buffer, the exact GBK execution-error caption, the current main-window parent,
 `MessageBoxA` flags `0x2030`, and the subsequent native exit request for both
 populated and null parent handles.
 
-The complete scene-persistence pair `0x00417A54` and `0x00417C84` is
+The complete scene-persistence pair `load_scene_persistence` and `save_scene_persistence` is
 differential-verified with three native snapshots. The load path preserves the
 mode-two open, all `0x73` eight-field records, the `0x181`-byte tail block,
 adjacent byte fields, `0x800` dwords, both final dwords, the ten-byte trailer,
@@ -1270,26 +1273,26 @@ length, final write result, close and release. The snapshots compare all 2,975
 access offsets and sizes, the FNV-1a hash of every scene byte written, and the
 complete ordered I/O event sequence.
 
-The status-flag helpers `0x00418194`, `0x004181DD` and `0x00418238` are
+The status-flag helpers `clear_status_flag_and_write`, `set_status_flag_write_and_restore` and `pulse_status_mask` are
 differential-verified with eleven dedicated native snapshots. They preserve the
 16-bit status word at `0x004B0770`, sequence mode one, pushed transition argument
 `0xFFFF`, the fixed-scene receiver `0x00492F90`, restoration after the temporary
 set path, and the full 32-bit complement/AND behavior of the mask clear path.
 
-The sequence storage lifecycle pair `0x00418A30` and `0x00418B40` is
+The sequence storage lifecycle pair `initialize_sequence_storage` and `destroy_sequence_storage` is
 differential-verified with seven native snapshots. The constructor checks the
 control-window base fields, all `0x73` embedded `0x40`-byte record calls in
 forward order, late vtable install and returned receiver. The destructor checks
 the base vtable, signed forward pointer release order, both owned allocations
 and the final destructor receiver at object offset `0x04`.
 
-The sequence participant statistic `0x0041885A` is differential-verified with
+The sequence participant statistic `calculate_trimmed_participant_stat` is differential-verified with
 ten native snapshots. It preserves the `0xFFFF` candidate terminator scan,
 record byte `+0x2C` reads through the native action-record layout, descending
 bubble order, one-quarter upper trim, the distinct `count - trim` summation
 bound, and unsigned division by `count - 2 * trim`.
 
-The sequence candidate selector `0x0041856A` is differential-verified with
+The sequence candidate selector `collect_sequence_candidates` is differential-verified with
 seven native snapshots. It preserves the five-entry excluded and preferred
 tables, the base-record insertion rule, the zero and `0xFFFF` filters, forward
 record scanning, duplicate detection by the low 12 record bits, historical
@@ -1297,7 +1300,7 @@ capacity growth, the conditional native order dialog, and the published
 candidate terminator. The participant statistic now uses the same action-record
 storage as the rest of the recovered runtime.
 
-The sequence transition reload `0x00417ED2` is differential-verified with six
+The sequence transition reload `refresh_sequence_record` is differential-verified with six
 native snapshots. It independently rereads the transition byte for the quotient
 and remainder, updates both `R_xx.EEX` and `S_xx.EEX` names, selects the parity
 path, and preserves the exact open, size, allocator-retry, allocation, read,
@@ -1305,16 +1308,16 @@ close, load, handle-release, buffer-free and error order for successful, short
 read, load-failure, allocation-failure and open-failure paths, including the
 selected filename passed to both named file errors.
 
-The sequence control dispatcher `0x004180C1` is differential-verified with
+The sequence control dispatcher `process_sequence_control` is differential-verified with
 eight native snapshots. It preserves the initial reload gate, the distinct
-state-four branches around `0x0041084E`, the final field check through
-`0x00410950`, the last-result return contract, and the exact increment, refresh,
+state-four branches around `read_sequence_state`, the final field check through
+`field_u32_reload_sequence_entries_slot_1`, the last-result return contract, and the exact increment, refresh,
 virtual reset, begin-frame and commit-frame side-effect order.
 
-The status-aware dispatcher `0x004182A4` adds eight native snapshots. It scans
+The status-aware dispatcher `process_sequence_status` adds eight native snapshots. It scans
 all 128 fixed status records, preserves the marked-record and state zero, one
 or two short-circuit reads, continues scanning after a match, returns six when
-any match exists, and otherwise delegates to the verified `0x004180C1` state
+any match exists, and otherwise delegates to the verified `process_sequence_control` state
 contract.
 
 The map reachable-area renderer `draw_map_reachable_area` is differential-verified with nine
@@ -1385,22 +1388,22 @@ reparenting, default/styled border forwarding, exact handled-message return
 values, fixed action-panel receiver dispatch, forced `WM_INITDIALOG` control
 `0x521` and propagation of all other dispatch results.
 
-The settings-tab selector `0x004790DA` is differential-verified with six native
+The settings-tab selector `select_settings_tab` is differential-verified with six native
 snapshots. It preserves selected-page hiding, visibility-gated tab sound,
 `-1` normalization, requested-page show command and publication through
 `0x0048E9A8`.
 
-The settings-window initializer `0x00478F7B` is differential-verified with four
+The settings-window initializer `initialize_settings_window` is differential-verified with four
 native snapshots. It preserves the original first-entry callback setup, all
 five page resources and window procedures, tab text insertion, selected-tab
 synchronization and final action-panel refresh.
 
-The summary dialog procedure `0x00476ADF` and selected-button renderer
-`0x00476B85` are differential-verified with eleven native snapshots. They
+The summary dialog procedure `dispatch_settings_summary_window` and selected-button renderer
+`render_settings_summary_button` are differential-verified with eleven native snapshots. They
 preserve the paint/border dispatch, five stat controls, all status modes and
 the exact render-block and client-rectangle sequence.
 
-The CD-audio state chain `0x004743E1`, `0x00474458` and `0x004745B1` is now
+The CD-audio state chain `initialize_cd_audio`, `play_cd_track` and `select_cd_track` is now
 differential-verified with thirty-one native snapshots. The original executable
 runs through its real addresses while only the imported `koeicda.dll` calls,
 the retry dialog, the configuration-byte setter and the status-word reader are
@@ -1432,11 +1435,11 @@ snapshots. It covers tracked-handle removal, child-chain destruction, both
 fixed-window hide and reparent operations, repeated global loads, ignored return
 values and receiver-field mutation in native call order.
 
-The item product-panel refresh `0x00470103` verifies dialog lookup, tracked-window
+The item product-panel refresh `refresh_item_product_panel` verifies dialog lookup, tracked-window
 installation, wrapping record addressing, zero-extended field reads and the
 complete five-argument panel-population call order.
 
-The item-state painter `0x0047018C` extends the window-item layout suite to
+The item-state painter `paint_item_state` extends the window-item layout suite to
 one hundred thirty-two native snapshots. It verifies the unconditional state draw, dialog
 item 0x565 branch, complete 0x20-byte render-block initialization, client
 rectangle query and mode-five styled-text call.
@@ -1445,29 +1448,29 @@ The item activation guard `set_item_activation` verifies the zero-extended
 resource-byte test, the conditional receiver write and unchanged `+0x14` state
 on falsey results.
 
-The item mouse-message state machine `0x0047026D` verifies the original
+The item mouse-message state machine `dispatch_item_mouse_message` verifies the original
 capture, hit-test, press, release, parent-notification and virtual base-dispatch
 order for messages `0x0200`, `0x0201`, `0x0202`, `0x0204`, `0x0205` and
 `0x0215`.
 
-The item-detail refresh `0x00470493` verifies the dialog-tracker attachment,
+The item-detail refresh `refresh_item_details` verifies the dialog-tracker attachment,
 visible and missing item formatting branches, control disable state, record
 lookup and image-list selection in native call order. Its visible branch now
 executes the recovered item-label formatter rather than a test stub.
 
-The item-label formatter `0x00461EF3` verifies missing index `0xFF`, the
+The item-label formatter `format_item_label` verifies missing index `0xFF`, the
 early-state record-byte rejection, category-table masking, bounded quantity
 formatting and all zero, `0xFF` and numeric quantity branches. The native
 differential executes the shipped formatter through its real cdecl wrapper and
 checks the exact formatter pointer arguments and output buffers.
 
-The quantity-label selector `0x004621BB` executes as its real native target.
+The quantity-label selector `format_item_quantity` executes as its real native target.
 The vectors cover every category from `0x00` through `0x3A`, both out-of-range
 categories, the early and late quantity bytes, selector masking, wrapped
 negative record indexes, null output, and the zero, `0xFF` and positive number
 format paths.
 
-The item-list rebuild and centering path `0x0047072D` executes as its real native
+The item-list rebuild and centering path `rebuild_item_list` executes as its real native
 target with fifteen vectors. The suite covers empty, single, alternating,
 last-only and full 104-record lists, lower visible-row counts, measured and zero
 sizes, oversized non-client areas, negative odd centers and wrapped 32-bit
@@ -1476,7 +1479,7 @@ ordinal, scroll reset, client-in-parent rectangle, first-row measurement and
 final `MoveWindow` arguments.
 
 The startup lifecycle wrappers are differential-verified through
-`0x004031D9`. Eighteen snapshots check both fixed receivers
+`destroy_startup_registry_run`. Eighteen snapshots check both fixed receivers
 `0x004917B0`/`0x00492788`, initializer/destructor order, the verified exit
 callbacks and the exact 32-bit value returned by every wrapper. Output SHA-256
 is `a8ff6a210345d6a852d3f1b69c3990313f62026dc243abacc585bf41057d4c41`.
@@ -1484,7 +1487,7 @@ is `a8ff6a210345d6a852d3f1b69c3990313f62026dc243abacc585bf41057d4c41`.
 The startup allocation layout `initialize_allocation_layout`, scene allocation registration
 `register_scene_allocation`, scene record sort `sort_scene_records`, scene collision marking
 `mark_scene_record_collisions`, scene record addition `add_scene_records` and concrete object
-initializers `0x004033B0`, `0x00401265` and `0x00403510` are
+initializers `initialize_scene_storage`, `initialize_large_scene` and `initialize_registry_state` are
 differential-verified with thirty-nine full-buffer snapshots.
 The suite covers empty, mixed,
 signed-stride, full and already-initialized allocation tables, the native
@@ -1533,13 +1536,13 @@ the `0x28` overlay cutoff, layer/index masking, signed geometry and width
 masking. Output SHA-256 is
 `6e64e520c103b8f0b045c66c79d6975396819ee89d1db5958647e6701eda71b8`.
 
-The scene and registry destructor wrappers `0x0040133E` and `0x00403650` are
+The scene and registry destructor wrappers `destroy_startup_scene_run_slot_2` and `destroy_startup_registry_startup_object_destruction` are
 verified with eight native snapshots. They preserve thiscall receivers, the
 flag-one registry clear, the `+8` subobject pointer and the final nested return
 value. Output SHA-256 is
 `1ea3ce8fb600efdaf327a1513d185c852bd374cf7cbf87706585c63cd3e22d83`.
 
-The startup attract loop `0x0042BF8A` and title preparation `0x0042C0A2` are
+The startup attract loop `run_startup_attract_loop` and title preparation `prepare_startup_title` are
 differential-verified together with thirteen native snapshots. The attract
 suite preserves frame ordering, dialog and activation exits, start-menu input
 polling, scene reset and title transition branches. The title suite preserves
@@ -1549,7 +1552,7 @@ result. Output SHA-256 values are
 `71c8dd51ed6390670c2d960453f2e3e20aff17a666153f51f50dad4a5aa68413` and
 `09ae1d990d8d4a1a5611034c7181785a9ce152ffa6504da4164809e76a7e374c`.
 
-The title text path `0x0042F114`, `0x0042F190`, `0x0042F422` and `0x0042F890`
+The title text path `format_fullwidth_decimal`, `format_title_text`, `forward_title_format` and `initialize_title_string_list`
 is differential-verified with twenty-two snapshots over the complete 0x200-byte
 fixed title buffer and the complete 0x134-byte title-list object. The suite
 covers ASCII and two-byte literal copying, the 1..8 width parser, `%s`, `%u` and
@@ -1559,7 +1562,7 @@ lists, minimum-width selection, row limiting and fixed-data copying. Output
 SHA-256 is
 `14a471254edc77a55a71a36f4f7123ab77678d120dbba4e5ab25cb4d382ffa4b`.
 
-The title menu path `0x0042F433`, `0x0042F699` and `0x0042F754` is
+The title menu path `draw_title_menu`, `execute_title_menu_action` and `exit_title_scene` is
 differential-verified with twenty snapshots. The render pass covers default and
 editor-window centering, ceil-half character width, all three native remainder
 insets, row rounding and the complete draw/configure/delay/pop sequence. The
@@ -1569,8 +1572,8 @@ through mode-four teardown/audio branches. Every callback and fixed receiver is
 compared in order. Output SHA-256 is
 `ce19954dc61629f013e7f3e8ee6b5b254c5572c7968801052d7a70b2237a5f6a`.
 
-The title-list row path `0x00473C61`, `0x00473E33`, `0x004740E5`, `0x004741DF`
-and `0x00474237` is differential-verified with twenty-two native snapshots. The
+The title-list row path `render_title_list_row`, `process_title_row_interaction`, `draw_title_list_rows`, `process_title_list_rows`
+and `title_list_has_row_state` is differential-verified with twenty-two native snapshots. The
 suite covers centered and left-aligned text, flag-dependent colors, empty text,
 fixed and variable row stride, row initialization, first-action termination,
 row-state aggregation, in-row and forced clicks, disabled rows, non-click input,
@@ -1578,7 +1581,7 @@ release inside and outside, inclusive boundary rejection and signed origins.
 Output SHA-256 is
 `461355668be3ca8b4c87f09930a11f2632f7d58629b47d6686b456c0d676ec5d`.
 
-The scene member lifecycle `0x004011F2` through `0x004016AB` is verified with
+The scene member lifecycle `clear_scene_arrays` through `destroy_scene_members` is verified with
 thirteen snapshots. The suite checks the previous +0x294 return value, exact
 0xA0-byte clears, byte-counted pointer removal, tracked frees, slot compaction
 and the native loop's count-reload behavior over a complete 0xFE0-byte buffer.
@@ -1592,9 +1595,9 @@ shutdown call orders against the binary. Output SHA-256 is
 
 Fifteen fixed-receiver wrappers are now differential-verified independently
 from their callees. Forty-five snapshots check exact receiver/callee pairs,
-the constant-one cdecl call at `0x0042B7B7`, the ten-holder ordered teardown
-through `0x0042B5CD`, `0x0042B57D`, `0x0042B540`, `0x0042B5F0` and
-`0x0042B7C6`, the full runtime shutdown branch, startup-scene low-byte
+the constant-one cdecl call at `invoke_fixed_one`, the ten-holder ordered teardown
+through `release_final_memory_holders`, `release_memory_holders`, `release_renderer_state`, `destroy_game_runtime` and
+`select_startup_scene`, the full runtime shutdown branch, startup-scene low-byte
 semantics, Win32 timer/window arguments and preservation of each callee's
 32-bit return value. Output SHA-256 is
 `310bc4a3a56172660c29631d60f69e681523609c9e9d18a21d89cd9c7229ac9c`.
@@ -1633,7 +1636,7 @@ dword load, the fixed object registration call, descriptor-word unwinding and
 the CD-audio termination sequence. Output SHA-256 is
 `fe67680e68547f0b711c81fbf40793f7265c4ad4339edb731b6e1795dca6c8e2`.
 
-The startup resource bridge is differential-verified through `0x0040B701` with
+The startup resource bridge is differential-verified through `initialize_command_icon` with
 34 native snapshots. The suite covers the signed resource-state cutoff, the
 byte-width apply argument, five-argument thiscall forwarding, receiver return
 preservation, the fixed names, counts, modes and limits of all five icon
@@ -1663,19 +1666,19 @@ truncation, cursor wrapping and the render-frame begin/append/end ordering.
 Output SHA-256 is
 `80d579056f45e11809bfd8ba049563d42fb25cd67ca166acf167ce23c72859d9`.
 
-The native text formatter `0x0040E56B` and its render-frame wrapper
-`0x0040FAA0` are differential-verified with 20 snapshots. The formatter
+The native text formatter `format_text_draw_formatted_text` and its render-frame wrapper
+`draw_formatted_text` are differential-verified with 20 snapshots. The formatter
 preserves C, D, S and U conversions, left and right alignment, zero and space
 padding, precision, the lowercase `l` path, truncated format tails, the
 malformed `%lu` signed-digit behavior and the original in-place absolute-value
 write for negative `%d` arguments. The suite compares the complete 256-byte
 buffer at `0x00492E30`, both output modes, parser stop results and wrapper
 begin/end ordering. It also verifies the non-obvious ABI where the first stack
-argument at `0x0040FAA0` is ignored and the format string is the second argument.
+argument at `draw_formatted_text` is ignored and the format string is the second argument.
 Output SHA-256 is
 `f18249bae806701554434585302d85009c6df45fde68f9acf19bdf07d4e77e7f`.
 
-The sequence word reader `0x0040FBA9` is differential-verified with six native
+The sequence word reader `read_sequence_words` is differential-verified with six native
 snapshots. It preserves the unconditional header-word consumption, the signed
 negative count gate, the optional extra word selected by object offset `0x34`,
 low-byte-first word parsing, and unsigned 16-bit accumulation into both cursor
@@ -1683,7 +1686,7 @@ fields. The suite compares the complete 16,384-byte object, nested source block,
 source pointer offset and both cursor values. Output SHA-256 is
 `55b8fa9b99eb1f07001671d1bd5fe2f0465841f93a91bb4bf98f022bd843da5c`.
 
-The sequence-storage functions `0x0040FE1F` and `0x0040FF90` are
+The sequence-storage functions `replace_sequence_pointer_array` and `fill_sequence_pointer_blocks` are
 differential-verified with eight native snapshots. The suite checks replacement
 and release of an existing counted pointer array, per-entry allocation sizes,
 array and block allocation failures with rollback, retry-flag restoration,
@@ -1691,7 +1694,7 @@ length rejection, null-block rejection, and exact `0xFF` byte filling. The C++
 test additionally checks the complete allocation and free order. Output SHA-256
 is `cc4a92c4b5ec7b6dfa97859977104c7e19bda74f979610a563c2ff99d9386ef8`.
 
-The sequence-runtime functions `0x004100A1` and `0x00410273` are
+The sequence-runtime functions `reload_sequence_entries` and `load_sequence_record` are
 differential-verified with fifteen native snapshots. The suite checks the
 closed-sequence virtual branch, missing start and busy preconditions, signed
 negative output rejection, repeated virtual-state collection, empty sequences,
@@ -1700,7 +1703,7 @@ the native DDE transaction call, old-store release order and the derived cursor
 and record span. Output SHA-256 is
 `0ed1ced695a7650fb405dab83054a81035472bf31e84d9423445a0ee74f81605`.
 
-The sequence state-machine functions `0x004105A8` and `0x0041084E` are
+The sequence state-machine functions `advance_sequence_frame` and `read_sequence_state` are
 differential-verified together with the runtime functions above. The extended
 suite contains twenty-eight native snapshots and checks all virtual-state
 transitions, delayed-entry preservation and clearing, nested path selection,
@@ -1708,20 +1711,20 @@ terminal and exhausted entry handling, packed-word consumption and cursor
 updates. Output SHA-256 is
 `0e6633763cb3347f199202c61574ef4927d2e4c631350869632320adc7ca7a69`.
 
-The sequence dword comparison `0x00411652` is differential-verified across ten
+The sequence dword comparison `compare_sequence_dword` is differential-verified across ten
 additional snapshots, including both signed comparison modes, equality, unknown
 mode fallback, both selector rejection paths and the global-byte increment.
 The combined sequence-runtime suite now contains thirty-eight native snapshots.
-The sequence attribute comparison `0x004112E9` adds seventeen snapshots for
+The sequence attribute comparison `compare_sequence_unit_attribute` adds seventeen snapshots for
 action attributes, unit lookup, special identity mapping, parser rejection and
-all unsigned comparison modes. Area comparison `0x0041149D` and its unit-count
-routine `0x0044C8E6` add twenty-three snapshots for the fixed unit table,
+all unsigned comparison modes. Area comparison `compare_sequence_area_count` and its unit-count
+routine `count_sequence_area` add twenty-three snapshots for the fixed unit table,
 rectangle occupancy, class predicates, sentinel normalization and every parser
 rejection path. The combined sequence-runtime suite then contained seventy-eight
 native snapshots. Output SHA-256 was
 `bd20ea562cf3676caf4361dd238dd05edc9aafb4983f50b1f75bddc0e656fe47`.
 
-The sequence command dispatcher `0x004109EF` adds 109 native snapshots for the
+The sequence command dispatcher `dispatch_sequence_command` adds 109 native snapshots for the
 fixed zero, one and out-of-range results plus every one of the 106 table-backed
 commands from `0x02` through `0x6B`. The suite then contained 187 native
 snapshots. Output SHA-256 was
@@ -1735,8 +1738,8 @@ plus-two track calculation, including `0xFFFF + 2 = 0x10001`. Output SHA-256 is
 `df18c5f5a099a0d0e7644c2beb10203606bc2ae3cf2e1cfc6819d3fda83660ee`.
 
 Nine table-backed sequence handlers are differential-verified next:
-`0x004116EE`, `0x004117A1`, `0x004118D4`, `0x004119E7`, `0x00411FA5`,
-`0x00411FDC`, `0x004142B2`, `0x0041431E` and `0x00414361`. Forty-two
+`sequence_command_mode_byte_match`, `sequence_command_index_predicate_pairs`, `compare_sequence_global_value`, `compare_sequence_indexed_value`, `compare_sequence_command_dword`,
+`validate_sequence_text_operand`, `store_sequence_command_predicate`, `apply_sequence_dialog_word` and `store_sequence_command_dword`. Forty-two
 additional snapshots cover mode-byte matching, both indexed predicate passes,
 the three global-value comparison sources and comparison modes, indexed table
 reads gated by status bit `0x20`, the indexed predicate store, dword and
@@ -1747,8 +1750,8 @@ SHA-256 is
 `103e4ecaa81cffc345c7d09dea005f881d193ecb9e54f980061536579eb04c15`.
 
 The conditional action-search, terrain-target, status-position, status-reset
-and unit-configuration handlers `0x00411A54`, `0x00411B50`, `0x004134C9`,
-`0x00413567`, `0x00413652` and `0x00415CBF` add thirty native snapshots. The
+and unit-configuration handlers `sequence_action_search`, `sequence_action_target_match`, `configure_status_position`,
+`configure_status_position_without_y`, `reset_status_objects_command` and `compare_unit_configuration_byte` add thirty native snapshots. The
 comparison covers unit and direct-search selectors, mode-three gates, the
 0x200 and 0x400..0x402 target ranges, low-byte coordinate forwarding,
 identifier tagging, every 0x8000 parser sentinel, the nested status reset and
@@ -1759,8 +1762,8 @@ SHA-256 is
 `3d747316d417d935964c6315c5e0fa1116fb2f6c63ae457b730154b729266d4c`.
 
 The runtime-word, rectangle-target and four text-command wrappers
-`0x00411748`, `0x00411C36`, `0x00413A05`, `0x00413A5A`, `0x00413AB4` and
-`0x00413B07` add twenty native snapshots. The suite verifies low-word runtime
+`compare_sequence_runtime_word`, `sequence_action_rectangle_match`, `present_sequence_text`, `present_sequence_wrapped_text`, `present_sequence_notice_text` and
+`present_sequence_dialog_text` add twenty native snapshots. The suite verifies low-word runtime
 comparison, all four coordinate-dword sentinels, the mode-three and selector
 range gates, exact five-byte rectangle forwarding, line-marker copies, direct
 versus copied text paths and the fixed display arguments `0xFFFF` and `0x20`.
@@ -1769,9 +1772,9 @@ SHA-256 is
 `fb6f1e5ffcf798fff11468838842454f5212d40ea00fd5cf18b7e9c692addabd`.
 
 Nine additional table-backed command handlers are differential-verified:
-`0x00411D63`, `0x00411D8E`, `0x004121ED`, `0x004172BB`, `0x00413BD1`,
-`0x00413C0E`, `0x004175E8`, `0x004176A8` and `0x004176BC`. Twenty-two
-snapshots cover the indirect `0x0041004D` table reads, fixed-state calls,
+`call_fixed_state_and_compare_five`, `call_fixed_state_and_compare_six`, `set_scenario_mode_main`, `release_indexed_fixed_entries`, `copy_sequence_text_to_fixed`,
+`apply_fixed_state_text_in_mode_three`, `finalize_fixed_command_state`, `restore_fixed_command_state` and `release_fixed_entry`. Twenty-two
+snapshots cover the indirect `copy_indexed_table_value` table reads, fixed-state calls,
 direct `0x00496CA0` text copies, the global mode-three text path,
 scenario-mode forwarding, the 0x200 indexed-release boundary, low-word
 release operands, selector sentinels and the two fixed `0x004B3C80`
@@ -1780,14 +1783,14 @@ SHA-256 is
 `a5d4533bbb111f33235a8b0bb8c3f528df99361dff57697ad9c9aefa179dbb1c`.
 
 Eight remaining short sequence commands are differential-verified:
-`0x004135DE`, `0x00413EBD`, `0x00414257`, `0x00415771`, `0x004157B4`,
-`0x004158AF`, `0x00416C97` and `0x004177B6`. Twenty snapshots cover the
+`apply_action_record_byte_main`, `render_status_in_mode_two`, `configure_fixed_pair`, `cleanup_inactive_units_in_mode_three`, `select_fixed_direct_sound_main`,
+`apply_runtime_mode_value`, `clear_fixed_command_state` and `apply_fixed_command_pair`. Twenty snapshots cover the
 mode-three unit cleanup, mode-two status rendering, fixed-state clearing,
 double-dword and mixed word/dword forwarding, the selector-0x12 runtime-mode
 branch, direct sound selection and indexed action-record byte writes. The
 comparison preserves every low-word and dword parser sentinel, masks the
 native EDX high bytes that the selector-0x12 path does not define, and checks
-the computed `0x00418C50` thiscall receiver index rather than undefined stack
+the computed `set_configuration_byte_02` thiscall receiver index rather than undefined stack
 padding. The combined suite contains 321 native snapshots and reports the
 digest above.
 
@@ -1804,18 +1807,18 @@ base ordering, the exact `receiver + 0x2C` member receiver, destruction order
 and the final base-result preservation. Output SHA-256 is
 `56e698fb26c6ce97af6ff1e3c0a556fb1b3d6b2862da3a8c60035fc6048dfee1`.
 
-The native text-character dispatcher `0x0040EDC0` is differential-verified with
+The native text-character dispatcher `process_text_character` is differential-verified with
 43 snapshots. The suite covers all ten parser states, command transitions,
 single- and double-byte accumulation, horizontal and vertical advances,
 automatic and punctuation-specific wrapping, player color and shadow setters,
 surface-state updates and the `run_cursor_hold_scaled_by_thirty` notification. The comparison
-intercepts the still-untranslated glyph renderer at `0x0040F548`, so it proves
+intercepts the still-untranslated glyph renderer at `render_text_glyph`, so it proves
 the dispatcher and cursor semantics independently of glyph rasterization.
 Output SHA-256 is
 `9428a7a28bd9b05b3e3538d7e9872efad07c1d17ebbe1502ab091c32bc1e806a`.
 
 The text-glyph renderer and its shadow dilator are differential-verified as
-`0x0040F548` and `0x0040F279` with eight snapshots. The suite covers digit-table
+`render_text_glyph` and `dilate_text_glyph` with eight snapshots. The suite covers digit-table
 copying, single- and double-byte build routing, scanline expansion, both shadow
 widths, the 32-by-32 render-mode path, primary redraw ordering, tail-color
 configuration and final surface restoration. Glyph builders are intercepted at
@@ -1962,7 +1965,7 @@ with output SHA-256
 The action-area batch verifies `scan_action_command_area`. It traverses a byte-coordinate
 rectangle with X varying fastest, asks the verified occupant lookup for each
 cell, skips `0xFF`, and requires configured unit type two. Action state comes
-from record byte `+0x05` through `0x0043FC1A`; groups zero through three require
+from record byte `+0x05` through `byte_if_at_most_three`; groups zero through three require
 equality, group four accepts states zero and one, group five accepts states two
 and three, group six accepts every valid configured unit, and all other groups
 reject. Each match forwards its identity, command and value to `apply_action_command`
@@ -1973,7 +1976,7 @@ proves X-inner/Y-outer ordering. The common scalar suite now passes all 2,456
 native/C++ snapshots with output SHA-256
 `7980ac7f15cdbd41d20512410a9847724bca2aaebba97e207a641c75fc473c43`.
 
-The action-slot batch verifies `0x0043C975`. It reads both availability branches
+The action-slot batch verifies `cycle_unit_action_slots`. It reads both availability branches
 and advances the six unit bytes at offsets `0x18..0x1D`: states below two
 increment, state two consults high availability, state four consults low
 availability, states five and above decrement, and state three remains
@@ -1983,7 +1986,7 @@ wraparound states. The common scalar suite now passes all 2,426 native/C++
 snapshots with output SHA-256
 `304f995085405c1d9b0126530c7743f6c0794580f908c5d7bff5941e27862755`.
 
-The action-dispatch batch verifies `0x0043C7D6`. It rejects units whose
+The action-dispatch batch verifies `add_available_actions`. It rejects units whose
 configuration type is not `2`; resolves a present special action into command
 `0x9E` and returns immediately; otherwise evaluates action availability with
 the native nonzero branch and gates commands `0x82`, `0x84`, `0x88` and `0x90`
@@ -2013,7 +2016,7 @@ the mode-three gates, consumes selector `0x22`, `0x47`, `0x37` and dword selecto
 dwords, and records delay and status-reset calls. Fourteen vectors cover both
 success and rejection paths for the parsers, both sides of the mode gate, the
 two mode-three wrappers, the full indexed clear, and the delay/reset side
-effects. The action-list builder `0x0047980D` then rebuilds all 512 table
+effects. The action-list builder `rebuild_action_identity_table` then rebuilds all 512 table
 entries from the 0x73 configured unit records, preserving the exact `0x23`
 status split, configuration-kind gate and unsigned identity ordering. Six
 dedicated vectors cover empty, filtered, complementary, mixed and high-bit
@@ -2118,7 +2121,7 @@ allocation and palette-creation failures, both eight-bit and fixed-colour
 `LOGPALETTE` construction, temporary-buffer release, lazy creation, existing
 palette reuse, selection and realization, and signed foreground flags.
 
-The action-availability batch verifies `0x0043C738`. It resolves the unit's
+The action-availability batch verifies `action_availability_value`. It resolves the unit's
 selected `0x48`-byte action record, returns `100` when the nonzero branch finds
 marker `0x14`, otherwise reads selector four. The zero branch caps selector
 values above `50` to `10`; accepted values are read again and passed to the
@@ -2130,7 +2133,7 @@ The common scalar suite now passes all 2,403 native/C++ snapshots with output
 SHA-256
 `de63d1b3425f1f8add7a2e7646e9b25e7a05149a798eac4b661b078bc78f529e`.
 
-The action-value batch verifies `0x0043C548`. It reconstructs every native
+The action-value batch verifies `action_value_action_panel_main_render_dependencies`. It reconstructs every native
 action-code branch: the two score-minus-receiver paths, the attack and policy
 stat scalings with their class-specific `+5..10` random bonus, the condition
 byte path, and the final `250`/`500` target-score clipping against receiver
@@ -2182,8 +2185,8 @@ lookup bands. The common suite now compares all 2,355 native/C++ snapshots with
 output SHA-256
 `c9ddcd8d3c43eb3ac6d3af3ad950ab8b0b980561b68265cb1bdd63098fa9bd5e`.
 
-The coordinate and unit lookup batch adds `0x0044FA7E`, `0x00456079` and
-`0x004072BD`. The first reconstructs the native fixed-object camera-to-tile
+The coordinate and unit lookup batch adds `tile_origin_pixels`, `find_configured_unit_by_identity` and
+`action_score_with_floor`. The first reconstructs the native fixed-object camera-to-tile
 pixel conversion with signed `idiv 0x30` truncation, the `0x38` Y origin and
 32-bit wrapping, returning X and Y in `EAX` and `EDX`. The second scans all
 `0x73` units at `0x004B2C50` for an active record whose leading identity dword
@@ -2203,7 +2206,7 @@ low-byte-indexed `0xFF` triplet store. The rebuilt common suite compares all
 The action-stat suite adds ten differential-verified functions covering the
 five class-score record writers and the five unit-stat selectors, including
 their native quality bands and 400 limit. The action-priority suite adds
-`0x0043B73F` with 39 snapshots for swapped unit resolution, validation
+`action_score_default_action_score` with 39 snapshots for swapped unit resolution, validation
 short-circuits, strength bands, record markers, every action multiplier and the
 class-0C action-14 bonus.
 
@@ -2333,7 +2336,7 @@ native oracle also checks the nine-byte template address and byte copied by
 identifiers, both `0x1000` selected-record branches, the complete `0x4001`
 subtype branch, boundary record slots and both tested templates, for thirty-one
 deterministic traces in total.
-The free-position selector `0x00428DAB` adds another verified function. Eleven
+The free-position selector `choose_free_record_position` adds another verified function. Eleven
 native snapshots cover the second PRNG draw, invalid-footprint retries,
 non-avoidance mode, inactive and active record filtering, the occupied-first and
 occupied-last slots, X-only and Y-only comparisons, unsigned `0xFFFF` mode
@@ -2397,17 +2400,17 @@ native snapshots. It verifies the ordered message pump and cursor-position
 refresh, the fixed game-window handle argument, all tested interaction return
 values and preservation of the remaining tracker bytes.
 
-The action-priority suite adds `0x0043BFAA` with 32 snapshots covering the
+The action-priority suite adds `action_priority` with 32 snapshots covering the
 direct-action gate, relation rejection, validation, early action-point returns,
 condition/strength comparison, all action multiplier groups, record markers,
 both random branches and the final action-point cap.
 
-The action-search suite adds `0x0045AFCA` with 20 snapshots covering the global
+The action-search suite adds `find_action_target_relation` with 20 snapshots covering the global
 mode gate, both action-index regimes, missing-unit and zero-value rejection,
 direct and bidirectional reachability, eight-direction short-circuiting, and
 the high-selector target matcher.
 
-The rectangle target matcher `0x0045B4A5` is now readable and
+The rectangle target matcher `rectangle_contains_action_target` is now readable and
 differential-verified with fourteen native snapshots. It preserves the native
 Y-outer/X-inner inclusive traversal, early return at the first match,
 configuration and nonzero-strength gates, selector `0x400`, both class sides of
@@ -2416,7 +2419,7 @@ now calls this readable function instead of retaining a raw native tail call.
 Output SHA-256 is
 `40b77b4478507e06644ffef8417f371f7af5ec7f98adae69189627f564fb4ff2`.
 
-The action-search leaf suite directly verifies `0x0045B2A8` and `0x0045B371`
+The action-search leaf suite directly verifies `candidate_list_contains_reachable_unit` and `map_tile_matches_action_target`
 with twenty-four native snapshots. It covers candidate-list termination and
 membership, all action-class marker overrides, unchanged expansion flags,
 selector and map gates, empty occupants, configuration and strength rejection,
@@ -2435,19 +2438,19 @@ targets, chance-scaled power bands, every source-class jump-table case,
 target-class multipliers, both marker paths, probability rejection, all jitter
 branches, score reduction and the repeated capacity read used by clamping.
 
-The action-candidate-bonus suite adds `0x00438D96` with 25 snapshots covering
+The action-candidate-bonus suite adds `action_candidate_bonus` with 25 snapshots covering
 the `0xFF`-terminated candidate walk, all six mode dispatch targets, the empty
 list adjustment, source-target matching, score/capacity and density bands,
 candidate state gates, multiple candidates, negative scores and 32-bit signed
 overflow flooring to zero.
 
-The action-candidate-selection suite adds `0x004395AE` with 63 snapshots
+The action-candidate-selection suite adds `action_candidate_selection` with 63 snapshots
 covering every first-group dispatch path and the dedicated `0x16`, `0x1F/20`,
 `0x25`, `0x27/28/2B`, `0x29/2A`, `0x2C/2D`, `0x2E/2F` and `0x39` branches,
 including candidate expansion, ordered side effects, density bands and all
 three bonus modes.
 
-The action-candidate-dispatch suite adds `0x00435B3E` with ten snapshots for
+The action-candidate-dispatch suite adds `action_candidate_dispatch` with ten snapshots for
 the direct-occupancy path, its original output-start return semantics, the
 high-bit-insensitive mode byte, mode-one limit forwarding and the unconditional
 fallback expansion mode.
@@ -2692,17 +2695,17 @@ value, marker `0x22` replacement and the native repeated class gate. The movemen
 path implementation now calls this reconstructed function directly instead of
 bridging through a fixed native address.
 
-The action-record-state suite adds `0x00407818`, `0x0043F917`, `0x0043F935`
-and `0x0043F98E` with 21 native snapshots. It covers the special class and
+The action-record-state suite adds `action_record_special_class`, `action_record_special_class_discarded`, `action_record_state_or_invalidate`
+and `action_set_direction_state` with 21 native snapshots. It covers the special class and
 marker fallback, discarded call result, state preservation and invalidation,
 all six direction-state byte selectors, the enabled flag and the native
 five-index cutoff.
 
-The action-record-operations suite adds `0x0040727B`, `0x0043F6CD`,
-`0x0043F70E` and `0x0043F74F` with 18 native snapshots. It covers both
+The action-record-operations suite adds `action_record_score_default_stat_49f`, `action_record_apply_score_cap_500`,
+`action_record_apply_score_cap` and `action_record_adjusted_score` with 18 native snapshots. It covers both
 class-score cap selectors, caller-versus-record limit selection and state-band
 score adjustment.
-`0x0043F84D` is covered by the existing action-chance stat suite.
+`unit_chance_stat` is covered by the existing action-chance stat suite.
 
 The image-context-wrapper suite adds six fixed-holder cleanup entry points with
 seven native snapshots. It verifies the exact ECX holder addresses, ordered
@@ -2784,10 +2787,10 @@ compared without depending on the host CRT's initialization order.
 The small shared-wrapper batch adds seven differential-verified functions.
 The packed-word wrappers preserve native word-consumption order and 16-bit
 halves. The nested-record destructor preserves the offset, `0x18` stride,
-twelve-element reverse order and `0x0042B510` callback. The rectangle
+twelve-element reverse order and `empty_object_destructor` callback. The rectangle
 constructor forwards seven zero arguments. The nested identity wrapper uses
 offsets `0x44`, `0x46`, `0x54` and `0x1B86` and returns its receiver. The final
-layout initializer runs `0x00472B40` and then stores vtable `0x00487678`.
+layout initializer runs `initialize_layout_object_construct_layout_render_composite` and then stores vtable `0x00487678`.
 The common trivial-call suite now contains 2,318 native/C++ snapshots.
 
 `release_and_fade_and_return_one` adds two low- and high-depth snapshots for the native palette
@@ -2830,8 +2833,8 @@ rectangle, null region and `RDW_INVALIDATE`. The production default for
 SHA-256 is
 `2d8e5c6aaa25ba043fb32b095de6a3e04e49bc8a7da7090e5f2f74e12115d5c1`.
 
-The direct-sound path now verifies ten functions from `0x0047463F` through
-`0x00474A07`. Thirty-three native snapshots cover the `0x1000` enable bit, idle-state
+The direct-sound path now verifies ten functions from `stop_direct_sound_stop_direct_sound_adapter` through
+`play_direct_sound_selector`. Thirty-three native snapshots cover the `0x1000` enable bit, idle-state
 gate, all `SE00/SE_M_00/SE_E_00` index ranges and boundaries, conditional and
 forced playback, loop mode, repeated playback with six-tick waits, failures and
 the native signed negative-index behavior, plus active-flag stop, remembered
@@ -2854,18 +2857,18 @@ resolve the real source dimensions and all five nested panel handles and expose
 the complete 53-entry class table through the `0x34` boundary.
 
 The action-equipment panel path is differential-verified across nine native
-snapshots. `0x00478615` gates refresh on control `0x521`, and `0x004658C0`
+snapshots. `refresh_action_equipment_panel` gates refresh on control `0x521`, and `refresh_action_equipment_object`
 matches the native initialize/notify branch, all 68 class- and level-filtered
 slots, layout refresh and row-zero selection. The shared slot-byte helper
-`0x00409580` is exercised in the same real native call chain.
+`record_indexed_byte_11` is exercised in the same real native call chain.
 
 The action-summary panel path is differential-verified across nine native
-snapshots. `0x00476987` now resolves the unit before its score, uses integer
+snapshots. `refresh_action_summary_panel` now resolves the unit before its score, uses integer
 display for team groups below four, and preserves the native
-`score + 2 ( +2 )` formatting for other teams. `0x00476A79` redraws controls
+`score + 2 ( +2 )` formatting for other teams. `redraw_action_summary_children` redraws controls
 `0x566` through `0x56A` in their exact order and flags.
 
-The title-string dialog `0x0042E4B9` is now differential-verified against the
+The title-string dialog `run_title_string_dialog` is now differential-verified against the
 original executable across nine native vectors. The suite covers non-scroll
 selection, plain-background cancel behaviour, scrollbar hover and drag with
 full-page text redraw, zero-row clamping, ignored cancel, overflow-free and
@@ -3004,7 +3007,7 @@ The accepted trace requires hide-before-destroy order and the exact fixed
 confirmation addresses. Output SHA-256 is
 `84d6a7d3e0e6ac4132021efc636221c22445e760642545f8ff06bcd9454928b8`.
 
-The dialog-owner chain `0x00462904`, `0x0046E7E6` and `0x0047774E` is now
+The dialog-owner chain `resolve_tracked_dialog`, `find_dialog_owner` and `is_not_dialog_owner` is now
 differential-verified with ten native snapshots. It preserves the global
 tracker lookup, virtual owner-class comparison against the exact `0x00486A98`
 pointer, the signed `GetWindowLongA(-16)` parent-style test, and the native
@@ -3165,13 +3168,13 @@ restoration, the exact activation result four, and fallback through virtual slot
 
 The dialog positioning helper `position_dialog_over_parent` is differential-verified with eight
 native snapshots. It centers against the fixed main-window rectangle, reads the
-nested child through the verified `0x0041A170` boundary, clamps the vertical
+nested child through the verified `field_u32_default_field` boundary, clamps the vertical
 position against the child's bottom edge and preserves signed 32-bit coordinate
 semantics. Output SHA-256 is
 `b3ae194fdd3f168a8accf1f640ce7de9278a3c9748e232961f4fba73beab1154`.
 
 The unit-detail dialog initializer `initialize_unit_detail_dialog` is differential-verified with
-eight native snapshots. It preserves class-byte truncation, the `0x0040C6EA`
+eight native snapshots. It preserves class-byte truncation, the `nested_state_band`
 state-band split for optional selection bytes, fixed count and mode fields, and
 resource `0x149` dialog entry under the game-window parent. Output SHA-256 is
 `332d63000ab03563a581fb68ca420a84c8dea3d2d46d630a15ce60b76fdf78ef`.
