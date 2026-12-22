@@ -6735,3 +6735,24 @@ python tools/run_action_panel_update_differential.py `
 
 All fifteen snapshots match with output SHA-256
 `efd0e886cf4c2fcf222e8974fdef2811b4984b4e53f13556618c6f5309ff6208`.
+
+The selected-unit direction and image pair `0x004351DA` and `0x00435829` is
+differential-verified with twenty-seven native snapshots. The runner executes
+both shipped functions and replaces the native state, coordinate, direction
+store and image-refresh boundaries while retaining their complete ordered calls.
+The vectors cover equal units, both sentinels, every vertical and same-row
+relation, near and far cells on both sides, diagonal offsets in every reachable
+classification, the no-store path and both image-selector outcomes. The suite
+also verifies the original function's non-obvious split between masked return
+values and unmasked paired base-direction writes.
+
+```powershell
+python tools/run_action_unit_selection_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_unit_selection_probe.exe `
+  --output verification/action-unit-selection.json
+```
+
+All twenty-seven snapshots match with output SHA-256
+`082c03998dea788f97661949c29839f2d938f8222b83301bfdaeaf2b617126d7`.

@@ -3,6 +3,7 @@
 #include <caocao/native/action_panel_run.hpp>
 #include <caocao/native/action_record_variant.hpp>
 #include <caocao/native/action_tile_walk.hpp>
+#include <caocao/native/action_unit_selection.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -109,7 +110,7 @@ const ActionPanelTailDependencies kDefaultDependencies = {
     &default_field_472c90,
     &default_test_bits,
     &default_expand_range,
-    nullptr,
+    &select_unit_action_image_435829,
     &default_run,
 };
 

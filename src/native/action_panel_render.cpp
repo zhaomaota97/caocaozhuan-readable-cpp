@@ -4,6 +4,7 @@
 #include <caocao/native/action_map_refresh.hpp>
 #include <caocao/native/action_restore_sequence.hpp>
 #include <caocao/native/action_special_image_preview.hpp>
+#include <caocao/native/action_unit_selection.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -54,7 +55,7 @@ void __fastcall default_refresh_map(
 const ActionPanelRenderDependencies kDefaultDependencies = {
     &preview_action_attack_image_403b8f,
     &default_record_state,
-    nullptr,
+    &select_unit_action_image_435829,
     &preview_action_special_image_403d85,
     &default_store_state,
     &default_coordinates,
