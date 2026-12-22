@@ -6370,3 +6370,21 @@ python tools/run_action_selection_weight_differential.py `
 
 All twenty-two snapshots match with output SHA-256
 `a8e6a3108767435abaa7748d919eb1805907646c1abc93b6af0a51f545796ba9`.
+
+The compiler adjustor thunk `0x00480BD0` is differential-verified with eight
+native snapshots. The spawned original and the naked C++ reconstruction both
+jump into a target that returns ECX, which proves the return-address pop, first
+argument transfer into ECX, target-address stack exchange, effective argument
+cleanup and indirect tail jump for adjustments spanning zero, low values,
+positive and negative boundaries, and `0xFFFFFFFF`.
+
+```powershell
+python tools/run_runtime_adjustor_thunk_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/runtime_adjustor_thunk_probe.exe `
+  --output verification/runtime-adjustor-thunk.json
+```
+
+All eight snapshots match with output SHA-256
+`34e9c89adbb029f773d07ccaeae011283e2e13178edb77d9455c113746d0f9db`.

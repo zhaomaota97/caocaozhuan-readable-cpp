@@ -36,4 +36,12 @@ std::uint32_t is_cpp_exception_record_482430(
 
 std::uint32_t abnormal_termination_480f9a() noexcept;
 
+// Native function 0x00480BD0. Pop the native return address and first stack
+// argument, load that argument into ECX, replace the remaining stack dword
+// with the return address, and tail-jump to the target address supplied as the
+// second argument. This is the compiler-generated adjustor thunk, not a normal
+// C++ call and has no C++ prologue or epilogue.
+extern "C" std::uint32_t __stdcall native_adjustor_480bd0(
+    std::uint32_t adjustment, void* target) noexcept;
+
 }  // namespace caocao::native

@@ -117,4 +117,21 @@ std::uint32_t abnormal_termination_480f9a() noexcept {
 #endif
 }
 
+#if defined(_M_IX86)
+__declspec(naked) std::uint32_t __stdcall native_adjustor_480bd0(
+    std::uint32_t, void*) noexcept {
+  __asm {
+    pop eax
+    pop ecx
+    xchg dword ptr [esp], eax
+    jmp eax
+  }
+}
+#else
+std::uint32_t __stdcall native_adjustor_480bd0(
+    std::uint32_t, void*) noexcept {
+  return 0U;
+}
+#endif
+
 }  // namespace caocao::native

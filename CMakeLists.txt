@@ -4611,6 +4611,10 @@ if(BUILD_TESTING)
   target_link_libraries(runtime_primitives_test PRIVATE caocao_core)
   add_test(NAME runtime_primitives COMMAND runtime_primitives_test)
 
+  add_executable(runtime_adjustor_thunk_probe
+    tests/support/runtime_adjustor_thunk_probe.cpp)
+  target_link_libraries(runtime_adjustor_thunk_probe PRIVATE caocao_core)
+
   add_executable(runtime_abort_bridge_test
     tests/runtime_abort_bridge_test.cpp)
   target_link_libraries(runtime_abort_bridge_test PRIVATE caocao_core)

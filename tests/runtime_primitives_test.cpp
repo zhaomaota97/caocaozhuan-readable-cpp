@@ -18,6 +18,15 @@ std::uint32_t __cdecl abort_entry() noexcept {
   return abort_result;
 }
 
+#if defined(_M_IX86)
+__declspec(naked) std::uint32_t __cdecl return_ecx() noexcept {
+  __asm {
+    mov eax, ecx
+    ret
+  }
+}
+#endif
+
 }  // namespace
 
 int main() {
@@ -75,6 +84,19 @@ int main() {
   if (check(abort_via_482770_48286e() == 0x89ABCDEFU) != 0) return 12;
   if (check(abort_calls == 2U) != 0) return 13;
   reset_runtime_termination_dependencies();
+
+#if defined(_M_IX86)
+  constexpr std::uint32_t adjustments[] = {
+      0U, 1U, 4U, 0x1234U, 0x7FFFFFFFU, 0x80000000U, 0xFFFFFFFCU,
+      0xFFFFFFFFU};
+  for (const auto adjustment : adjustments) {
+    if (check(native_adjustor_480bd0(
+                  adjustment, reinterpret_cast<void*>(&return_ecx)) ==
+              adjustment) != 0) {
+      return 14;
+    }
+  }
+#endif
 
   return 0;
 }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-adjustor-thunk",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "50c546cfd9179b2fea813d21d0018d1180ec7f81a2f85e441e18bc22e287cc0a",
+  "vectorCount": 8,
+  "outputSha256": "34e9c89adbb029f773d07ccaeae011283e2e13178edb77d9455c113746d0f9db",
+  "functions": [
+    "0x00480BD0"
+  ]
+}
