@@ -8576,6 +8576,24 @@ python tools\run_dialog_pause_selection_panel_differential.py `
 All eight snapshots match with output SHA-256
 `62128cfab622243136137d457cfdadec8b7c31a1a79615e5e74af4cbadc70927`.
 
+The unit occupancy marker `0x00435900` is differential-verified with five
+native snapshots. The worker keeps the shipped routine in place and replaces
+the configuration-byte lookup and fixed container lookup while setting the
+native `0x004B422C` map width for each case. Coverage includes unit-zero,
+state-three at the `0x72` boundary, values above `0x72` bypassing state lookup,
+the `0xFF` sentinel, full-byte coordinates and a non-power-of-two map width.
+
+```powershell
+python tools\run_unit_occupancy_marker_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\unit_occupancy_marker_probe.exe `
+  --output verification\unit_occupancy_marker.json
+```
+
+All five snapshots match with output SHA-256
+`2db5eff58128408eb5090a3cb3258a0ea0c06c52ab3d458154ce4b73e60ece85`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

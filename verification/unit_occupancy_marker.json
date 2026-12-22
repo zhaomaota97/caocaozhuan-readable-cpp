@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "unit-occupancy-marker",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "dad6fc31572681c92b9796d4eb62505cd11dd6c31018bb36599941e356425806",
+  "vectorCount": 5,
+  "snapshotCount": 5,
+  "outputSha256": "2db5eff58128408eb5090a3cb3258a0ea0c06c52ab3d458154ce4b73e60ece85",
+  "functions": [
+    "0x00435900"
+  ]
+}
