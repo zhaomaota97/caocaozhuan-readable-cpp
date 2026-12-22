@@ -8374,6 +8374,27 @@ python tools\run_item_detail_format_differential.py `
 All fourteen snapshots match with output SHA-256
 `4f5583a9d9e29ee730f11f3fe9b3f4031564aead1238993d0324bd579c5104e3`.
 
+The map-drag finish routine `0x00461157` is differential-verified with seven
+native snapshots. The worker leaves the routine at its shipped address and
+replaces the fixed camera preparation, pane-border, packed-dimension,
+camera-origin, object reset, capture release and surface selection boundaries.
+It covers inactive capture, exact rectangle forwarding, two independent
+dimension lookups, negative origins, truncating division, 32-bit multiply wrap
+and wide packed dimensions. WinMM and Koeicda imports are muted before native
+execution.
+
+```powershell
+python tools\run_map_drag_finish_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\map_drag_finish_probe.exe `
+  --vectors tests\vectors\map_drag_finish.tsv `
+  --output verification\map-drag-finish.json
+```
+
+All seven snapshots match with output SHA-256
+`e48a7d90b67971b8f8d9c51403677b92b8bce62be043b87fc92ee45e3cd7cba7`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

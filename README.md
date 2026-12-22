@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred ninety-five of 2,968 behaviour-bearing native
+Two thousand two hundred ninety-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 673 untranslated functions; no function is marked draft or
+The remaining inventory is 672 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -121,6 +121,14 @@ item-label fallback, both effect branches, byte truncation of categories and
 scaled counts, wide and negative item indices, and the exact formatter and
 dependency call order. Output SHA-256 is
 `4f5583a9d9e29ee730f11f3fe9b3f4031564aead1238993d0324bd579c5104e3`.
+
+The map-drag finish routine `0x00461157` is differential-verified with seven
+native snapshots. It checks inactive capture, the fixed camera and condition
+objects, exact rectangle forwarding, the two independent packed-dimension
+lookups, signed multiply-and-divide semantics including 32-bit wrap, both
+camera-origin stores, reset and capture-release order, and unconditional
+surface-zero restoration. Output SHA-256 is
+`e48a7d90b67971b8f8d9c51403677b92b8bce62be043b87fc92ee45e3cd7cba7`.
 
 The action-unit notification and record-copy pair `0x0045B5FE` and `0x0045B700`
 is differential-verified with seven native snapshots. The suite checks the

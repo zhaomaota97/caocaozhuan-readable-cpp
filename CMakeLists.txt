@@ -2182,6 +2182,17 @@ if(BUILD_TESTING)
   target_link_libraries(map_viewport_probe PRIVATE caocao_core)
   target_include_directories(map_viewport_probe PRIVATE tests/support)
 
+  add_executable(map_drag_finish_test tests/map_drag_finish_test.cpp)
+  target_link_libraries(map_drag_finish_test PRIVATE caocao_core)
+  target_include_directories(map_drag_finish_test PRIVATE tests)
+  target_compile_definitions(map_drag_finish_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_drag_finish COMMAND map_drag_finish_test)
+
+  add_executable(map_drag_finish_probe tests/support/map_drag_finish_probe.cpp)
+  target_link_libraries(map_drag_finish_probe PRIVATE caocao_core)
+  target_include_directories(map_drag_finish_probe PRIVATE tests/support)
+
   add_executable(map_reachable_area_test
     tests/map_reachable_area_test.cpp)
   target_link_libraries(map_reachable_area_test PRIVATE caocao_core)

@@ -47,6 +47,13 @@ using MapCameraSubtractEntry = std::uint8_t(__cdecl*)(
 using MapCameraSubregionEntry = void(__fastcall*)(
     void*, void*, std::uint8_t, std::uint8_t, std::uint8_t,
     std::uint8_t) noexcept;
+using MapCameraPaneBordersEntry = void(__cdecl*)(
+    void*, const std::int32_t*) noexcept;
+using MapCameraDimensionsEntry = std::uint8_t*(__fastcall*)(
+    const void*, void*) noexcept;
+using MapCameraOriginStoreEntry = void(__cdecl*)(
+    void*, std::uint32_t) noexcept;
+using MapCameraCaptureReleaseEntry = std::int32_t(__stdcall*)() noexcept;
 
 struct MapCameraRegionDependencies {
   MapCameraRegionRenderEntry render_region_45218f;
@@ -112,6 +119,17 @@ struct MapCameraCursorDependencies {
   MapCameraSubregionEntry refresh_subregion_453b48;
 };
 
+struct MapCameraDragFinishDependencies {
+  MapCameraRefreshEntry prepare_origin_motion_45461c;
+  MapCameraPaneBordersEntry set_pane_borders_44a842;
+  MapCameraDimensionsEntry map_dimensions_461c70;
+  MapCameraOriginStoreEntry store_origin_x_455db9;
+  MapCameraOriginStoreEntry store_origin_y_455de0;
+  MapCameraRefreshEntry reset_object_460d59;
+  MapCameraCaptureReleaseEntry release_capture;
+  MapCameraSelectSurfaceEntry select_surface_47cae3;
+};
+
 MapCameraRegionDependencies& map_camera_region_dependencies() noexcept;
 void reset_map_camera_region_dependencies() noexcept;
 MapCameraMoveDependencies& map_camera_move_dependencies() noexcept;
@@ -130,6 +148,9 @@ map_camera_initialization_dependencies() noexcept;
 void reset_map_camera_initialization_dependencies() noexcept;
 MapCameraCursorDependencies& map_camera_cursor_dependencies() noexcept;
 void reset_map_camera_cursor_dependencies() noexcept;
+MapCameraDragFinishDependencies&
+map_camera_drag_finish_dependencies() noexcept;
+void reset_map_camera_drag_finish_dependencies() noexcept;
 
 // Native function 0x00453B13. Refresh the complete map region from the signed
 // pixel origin stored at object offsets 0x14 and 0x18, truncating each divided
@@ -179,6 +200,12 @@ void __fastcall initialize_map_render_44a88a(
 void __cdecl draw_map_viewport_border_4611fa(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept;
+
+// Native function 0x00461157. Finish an active map drag by preparing camera
+// motion, applying its rectangle as pane borders, deriving both six-pixel
+// origins from the packed map dimensions, resetting the object, releasing
+// capture and restoring surface zero. Inactive drags only restore surface zero.
+void __fastcall finish_map_drag_461157(void* object, void* unused_edx) noexcept;
 
 // Native function 0x00454B7E. Clamp and move the map camera by whole cells when
 // the byte mode is one, retaining the exact signed divide, wrap and byte-narrow

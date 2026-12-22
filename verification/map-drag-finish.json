@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "map-drag-finish",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6c109a7fc7524b40c8b35d79e10166baaaf1dae64b62417673765e018c14e87c",
+  "vectorCount": 7,
+  "outputSha256": "e48a7d90b67971b8f8d9c51403677b92b8bce62be043b87fc92ee45e3cd7cba7",
+  "functions": [
+    "0x00461157"
+  ]
+}
