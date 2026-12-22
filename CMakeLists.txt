@@ -17,6 +17,7 @@ add_library(caocao_core
   src/native/action_dialog_commands.cpp
   src/native/action_dialog_predicates.cpp
   src/native/action_dialog_runtime.cpp
+  src/native/action_dialog_entry_helpers.cpp
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
@@ -2249,6 +2250,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME campaign_transition_request
     COMMAND campaign_transition_request_test)
+
+  add_executable(action_dialog_entry_helpers_probe
+    tests/support/action_dialog_entry_helpers_probe.cpp)
+  target_link_libraries(action_dialog_entry_helpers_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_entry_helpers_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_entry_helpers_test
+    tests/action_dialog_entry_helpers_test.cpp)
+  target_link_libraries(action_dialog_entry_helpers_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_entry_helpers_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_entry_helpers_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_entry_helpers
+    COMMAND action_dialog_entry_helpers_test)
 
   add_executable(map_picture_overlay_test
     tests/map_picture_overlay_test.cpp)

@@ -6972,3 +6972,22 @@ python tools/run_campaign_transition_request_differential.py `
 
 All nine snapshots match with output SHA-256
 `4b10c3d6806f822b8788be758d6c77a3785bd21dc7f170ac529aa6cedde86d20`.
+
+The dialog entry helpers `0x0046B41F`, `0x0046B742` and `0x0046B6B6` are
+differential-verified with seventeen native snapshots. The suite replaces the
+selected-entry resolver, fixed condition-value lookup and action-window dispatch
+boundaries, then compares return values, ordered calls and the complete eight-byte
+mutated slot. Vectors cover signed negative indices, zero and high selected
+indices, upper-byte modifiers, the `0xFFFF` sentinel, and registration commands
+at the base, offset and byte-wrap boundaries.
+
+```powershell
+python tools/run_action_dialog_entry_helpers_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_entry_helpers_probe.exe `
+  --output verification/action-dialog-entry-helpers.json
+```
+
+All seventeen snapshots match with output SHA-256
+`d143cd195fb2f9d4a75d4361f02d48e4708dcbba2975a7d426aa8b5c27d91c48`.
