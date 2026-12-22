@@ -1545,6 +1545,7 @@ address	state	source	behaviour
 0x00413A5A	differential-verified	src/native/action_command_handlers.cpp	Parse and copy a line-marked string, then display it through 0x0042D5F1 with the fixed 0xFFFF and 0x20 arguments
 0x00413AB4	differential-verified	src/native/action_command_handlers.cpp	Parse and copy a line-marked string, then transform it through the notice-text path at 0x0040BB78
 0x00413B07	differential-verified	src/native/action_command_handlers.cpp	Parse a direct string pointer, reject sentinel 0x80000000 and transform the original line-marked string through 0x0040BB48
+0x00413B3D	differential-verified	src/native/startup_action_text.cpp	Parse selector four and selector-five text, reject the low-word 0x8000 selector and dword 0x80000000 string, copy through 0x004179A5, derive zero-saturating side-minus-one through 0x0047FAD0, store it at fixed state byte 0x06 and show the byte selector with copied text through 0x0040B940
 0x0047993A	differential-verified	src/native/action_list.cpp	Send WM_COMMAND 0x111 with wparam one and lparam zero to the secondary action-panel window
 0x0047963C	differential-verified	src/native/action_panel_redraw.cpp	Resolve controls 0x560, 0x564 and 0x565 in order and invalidate each with a null update rectangle, null region and RDW_INVALIDATE
 0x00479728	differential-verified	src/native/action_list.cpp	Reject action indices at or above 0x200, otherwise play the hidden-panel sound, refresh the 0x48-byte record, redraw the three child controls, restore the panel and select primary surface zero

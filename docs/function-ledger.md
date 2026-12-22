@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00413B3D` | Parse selector `4` and selector-`5` text; reject low-word `0x8000` and dword `0x80000000`; copy through `0x004179A5`, derive zero-saturating `side-1` through `0x0047FAD0`, store it at fixed state byte `0x06`, and show the byte selector with copied text through `0x0040B940` | `show_selected_startup_action_text` | `differential-verified` |
 | `0x00417143` | Parse identity selector `2` and X/Y selector `4` words; reject low-word `0x8000` and identities at or above `0x200`, otherwise show fixed `0x004B2B98` through `0x004331BE` with the coordinate low words | `show_selected_unit_frame` | `differential-verified` |
 | `0x004171FF` | Parse identity selector `2` and target X/Y selector `4` words; reject low-word `0x8000` and identities at or above `0x200`, otherwise move fixed `0x004B2B98` through `0x00432AF4` with zero-extended coordinate low words | `move_selected_unit_frame` | `differential-verified` |
 | `0x004175FC` | Parse side selector `0x26`, string selector `5` and action selector `0x4C`; reject low-word `0x8000` sides/actions and dword `0x80000000` strings; copy through `0x004179A5`, then reveal fixed `0x004B3C80` through `0x00449480` with the low-word side and low-byte action | `reveal_selected_sequence_text` | `differential-verified` |

@@ -83,6 +83,7 @@ add_library(caocao_core
   src/native/sequence_candidate_tables.cpp
   src/native/sequence_text_panel_dispatch.cpp
   src/native/unit_frame_command_dispatch.cpp
+  src/native/startup_action_text.cpp
   src/native/action_condition_ratios.cpp
   src/native/action_growth_accumulator.cpp
   src/native/action_growth_row.cpp
@@ -2488,6 +2489,19 @@ if(BUILD_TESTING)
   target_link_libraries(unit_frame_command_dispatch_probe PRIVATE caocao_core)
   target_include_directories(unit_frame_command_dispatch_probe
     PRIVATE tests/support)
+
+  add_executable(startup_action_text_test
+    tests/startup_action_text_test.cpp)
+  target_link_libraries(startup_action_text_test PRIVATE caocao_core)
+  target_include_directories(startup_action_text_test PRIVATE tests/support)
+  add_test(NAME startup_action_text
+    COMMAND startup_action_text_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/startup_action_text.tsv)
+
+  add_executable(startup_action_text_probe
+    tests/support/startup_action_text_probe.cpp)
+  target_link_libraries(startup_action_text_probe PRIVATE caocao_core)
+  target_include_directories(startup_action_text_probe PRIVATE tests/support)
 
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)

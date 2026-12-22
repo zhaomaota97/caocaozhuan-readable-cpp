@@ -8704,6 +8704,24 @@ python tools\run_unit_frame_command_dispatch_differential.py `
 All eleven snapshots match with output SHA-256
 `77df670ea0345b6918030113cbaec597bcc55f29555babb3acc1b7a7cfba9717`.
 
+The startup action text command `0x00413B3D` is differential-verified with
+eight native snapshots. The worker keeps the shipped orchestration function and
+replaces only the verified selector, copied text, saturating subtraction,
+configuration-byte store and startup-splash boundaries. Coverage includes
+selectors zero through four, both early-return sentinels, high selector bits,
+control bytes, high-byte text and the native line-marker terminator.
+
+```powershell
+python tools\run_startup_action_text_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\startup_action_text_probe.exe `
+  --output verification\startup_action_text.json
+```
+
+All eight snapshots match with output SHA-256
+`1c604d7b2cd820d8e1b164a8a4836a9d5fa91ecb33446861dd881525561de335`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
