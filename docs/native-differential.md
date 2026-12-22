@@ -8074,6 +8074,27 @@ python tools\run_settings_mode_command_differential.py `
 All eight snapshots match with output SHA-256
 `b9511b08e988612e153f527239973ed80e77078f6586894c0689e3e116c9cace`.
 
+The settings-window positioner `0x0045B9BB` is differential-verified with nine
+native snapshots. The suite replaces the four Win32 window/import boundaries,
+sets the recovered viewport dimensions, and compares the ordered call stream,
+screen conversion arguments, final placement and complete receiver buffer.
+Vectors cover both horizontal half-screen branches, the exact half boundary,
+bottom and top clamping, negative coordinates, odd and negative heights, and
+32-bit wrapped framed widths. WinMM and Koeicda imports are muted before native
+execution.
+
+```powershell
+python tools\run_settings_window_position_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\settings_window_position_probe.exe `
+  --vectors tests\vectors\settings_window_position.tsv `
+  --output verification\settings-window-position.json
+```
+
+All nine snapshots match with output SHA-256
+`63902d36c684b7c3d6ac4a457b3757b21a44dd9be6f3466740af039c07a50027`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

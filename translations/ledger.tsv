@@ -1726,6 +1726,7 @@ address	state	source	behaviour
 0x00482CC5	differential-verified	src/native/micro_wrappers.cpp	Read two dwords from descriptor offsets 0x18 and 0x1C and forward them to 0x00480F32
 0x0045BCEA	differential-verified	src/native/micro_wrappers.cpp	Forward receiver +0x24 to 0x0045BAB4 with the fixed value 0xFF
 0x0045BC23	differential-verified	src/native/settings_dialog.cpp	Handle only WM_COMMAND and match its low wParam word; map command identifiers 0x507/0x508/0x509/0x50B to modes 1/2/3/4 on receiver +0x24, then forward the complete original message through virtual slot +4 and preserve the 32-bit result
+0x0045B9BB	differential-verified	src/native/settings_window_position.cpp	Read the dialog rectangle and desired receiver +8/+0C origin, position left of the viewport half by +0x40 or right of it by the framed width, center around the 0x30 vertical inset, clamp to the viewport bottom and zero, then convert through the parent client area and move without resizing or changing Z-order
 0x0047443F	differential-verified	src/native/micro_wrappers.cpp	Call 0x004744D4 with the receiver, then invoke the fixed CD-audio termination entry
 0x0040B088	differential-verified	src/native/resource_bridge_wrappers.cpp	Query resource 0x6B and apply its low byte when the signed receiver value is below five
 0x0040B127	differential-verified	src/native/resource_bridge_wrappers.cpp	Forward the receiver and five stack arguments to 0x0040B19E and return the receiver

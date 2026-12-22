@@ -27195,8 +27195,8 @@
         "bytes": 227,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/settings_window_position.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045b9bb"
       },
       {

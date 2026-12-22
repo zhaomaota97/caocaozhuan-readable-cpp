@@ -276,6 +276,7 @@ add_library(caocao_core
   src/native/action_window_procedures.cpp
   src/native/settings_tab_switch.cpp
   src/native/settings_window_initialization.cpp
+  src/native/settings_window_position.cpp
   src/native/settings_summary_window.cpp
   src/native/settings_dialog.cpp
   src/native/settings_sort.cpp
@@ -5196,6 +5197,22 @@ if(BUILD_TESTING)
     tests/support/settings_mode_command_probe.cpp)
   target_link_libraries(settings_mode_command_probe PRIVATE caocao_core)
   target_include_directories(settings_mode_command_probe
+    PRIVATE tests/support)
+
+  add_executable(settings_window_position_test
+    tests/settings_window_position_test.cpp)
+  target_link_libraries(settings_window_position_test PRIVATE caocao_core)
+  target_include_directories(settings_window_position_test
+    PRIVATE tests/support)
+  target_compile_definitions(settings_window_position_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME settings_window_position
+    COMMAND settings_window_position_test)
+
+  add_executable(settings_window_position_probe
+    tests/support/settings_window_position_probe.cpp)
+  target_link_libraries(settings_window_position_probe PRIVATE caocao_core)
+  target_include_directories(settings_window_position_probe
     PRIVATE tests/support)
 
   add_executable(settings_sort_test
