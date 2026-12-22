@@ -7354,3 +7354,21 @@ python tools/run_action_dialog_mouse_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `ff0c4ece1e992cb2d06aac433b1f39ee44edc70cdef458c29a0b2905edaf507a`.
+
+The action-dialog selection commit `0x0046A89E` is differential-verified with
+twelve native snapshots. The suite replaces controller lookup,
+`0x004095E0/0x00409680` state reads and the row-dialog commit. It covers all
+valid low-byte selections, high-byte masking, the `0xFF` short circuit,
+high-bit handling, distinct repeated-lookup results, null controllers and
+receiver-state preservation.
+
+```powershell
+python tools/run_action_dialog_action_selection_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_action_selection_probe.exe `
+  --output verification/action-dialog-action-selection.json
+```
+
+All twelve snapshots match with output SHA-256
+`e69e2b4388303b887a0d2b7e6c57e13b0478d133572e5fdfefc8a5191ad2d2e0`.
