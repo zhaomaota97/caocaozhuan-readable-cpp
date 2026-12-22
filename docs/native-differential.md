@@ -6603,3 +6603,22 @@ python tools/run_action_unit_preview_sequence_differential.py `
 
 All eight snapshots match with output SHA-256
 `906e11cf9f76f613991420537e2c7ea381bbeac7ffea4539beb7d2bbe66de3c5`.
+
+The action-ready check `0x00406181` is differential-verified with six native
+snapshots. The suite writes the real fixed gate at `0x00492E04`, replaces the
+condition-ratio and unsigned random-percentage dependencies, and covers the
+successful predicate, predicate failure, nonzero global and receiver-byte
+gates, the full `0xFF` byte gate, and low-byte truncation of a wider ratio.
+Every snapshot verifies the returned 0/1 value, receiver byte one restored from
+`+0x10`, and dword `+0x604` cleared.
+
+```powershell
+python tools/run_action_ready_check_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_ready_check_probe.exe `
+  --output verification/action-ready-check.json
+```
+
+All six snapshots match with output SHA-256
+`7f8c625795349e5d8f89530db067cf3b574eec28dcb47c49fedbf00cc9cbb81d`.
