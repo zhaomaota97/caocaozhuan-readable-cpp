@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred eighty-five of 2,968 behaviour-bearing native
+Two thousand two hundred eighty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 683 untranslated functions; no function is marked draft or
+The remaining inventory is 680 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -77,6 +77,14 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The text-dialog chain `0x004664CB`, `0x0043DD2B` and `0x0043DCDC` is
+differential-verified with nine native snapshots. The suite covers the 0x98-byte
+layout-composite temporary, the 0x10C-byte text-composite temporary, resources
+`0x11A` and `0xF2`, the current game window as parent, full-versus-byte return
+width, destruction ordering, mask-bit-2 short circuiting, and every non-`0xFF`
+dialog result dispatched to the verified action-sound marker. Output SHA-256 is
+`01e5a5bd674fa7ea9b3323eb2fcc716c31dffdd9d540728dcf151b3f15eebf22`.
 
 The action-unit notification and record-copy pair `0x0045B5FE` and `0x0045B700`
 is differential-verified with seven native snapshots. The suite checks the

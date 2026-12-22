@@ -1,0 +1,10 @@
+case	operation	mask_bits	initial_bits	dialog1	dialog2	dialog3
+layout-byte	text11a	00	00	00000005	00000000	00000000
+layout-byte-low	text11a	00	00	800000ff	00000000	00000000
+composite-high	textf2	00	00	87654321	00000000	00000000
+composite-negative	textf2	00	00	ffffffff	00000000	00000000
+loop-masked	dialogloop	02	02	00000005	00000006	000000ff
+loop-sequence	dialogloop	00	00	00000005	00000080	000000ff
+loop-immediate-cancel	dialogloop	00	00	000000ff	00000000	00000000
+loop-existing-unrelated-bit	dialogloop	00	01	00000000	00000001	000000ff
+loop-high-result	dialogloop	00	00	00000080	0000007f	000000ff

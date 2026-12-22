@@ -180,6 +180,7 @@ add_library(caocao_core
   src/native/loyalty_gauge_animation.cpp
   src/native/action_sound_dispatch.cpp
   src/native/action_sound_result.cpp
+  src/native/action_option_dialogs.cpp
   src/native/action_sound_state.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
@@ -1897,6 +1898,19 @@ if(BUILD_TESTING)
   target_compile_definitions(action_sound_result_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_sound_result COMMAND action_sound_result_test)
+
+  add_executable(action_option_dialogs_probe
+    tests/support/action_option_dialogs_probe.cpp)
+  target_link_libraries(action_option_dialogs_probe PRIVATE caocao_core)
+  target_include_directories(action_option_dialogs_probe PRIVATE tests/support)
+
+  add_executable(action_option_dialogs_test
+    tests/action_option_dialogs_test.cpp)
+  target_link_libraries(action_option_dialogs_test PRIVATE caocao_core)
+  target_include_directories(action_option_dialogs_test PRIVATE tests)
+  target_compile_definitions(action_option_dialogs_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_option_dialogs COMMAND action_option_dialogs_test)
 
   add_executable(action_sound_state_probe
     tests/support/action_sound_state_probe.cpp)

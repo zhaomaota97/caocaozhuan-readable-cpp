@@ -8253,6 +8253,28 @@ python tools\run_action_unit_group_assignment_differential.py `
 All eleven snapshots match with output SHA-256
 `8cf069e51f63a6cbd49365bac443785a693e3459d470bcada3c84c060bd381b9`.
 
+The text-dialog chain `0x004664CB`, `0x0043DD2B` and `0x0043DCDC` is
+differential-verified with nine native snapshots. The suite replaces both
+temporary-object constructors, the nested text setter, both dialog entries,
+both destructors, the composite prompt and the action-sound marker. It compares
+the complete construction/set/open/destruction sequence, temporary-object and
+parent identities, resource `0x11A` byte-return truncation, resource `0xF2` full
+dword retention, object mask-bit-2 short circuiting, and every non-`0xFF` result
+dispatched with the unchanged object. WinMM and Koeicda imports are muted before
+native execution.
+
+```powershell
+python tools\run_action_option_dialogs_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_option_dialogs_probe.exe `
+  --vectors tests\vectors\action_option_dialogs.tsv `
+  --output verification\action-option-dialogs.json
+```
+
+All nine snapshots match with output SHA-256
+`01e5a5bd674fa7ea9b3323eb2fcc716c31dffdd9d540728dcf151b3f15eebf22`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
