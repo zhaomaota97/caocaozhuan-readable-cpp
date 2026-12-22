@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred forty-five of 2,968 behaviour-bearing native functions
+Two thousand two hundred forty-six of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 723 untranslated functions; no function is marked draft or
+inventory is 722 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -86,6 +86,15 @@ global-state updates, and both editor and ordinary-mode tails. Native execution
 also corrected the `0x47FCFD` direction: the loaded `0x496F60` buffer is copied
 into the save-source container. Output SHA-256 is
 `3b0bb8f70cde4b7c5965f690728075fc35d89f8ad6464ebe8917b4ebf426716a`.
+
+The progress-save path `0x0041B16A` is differential-verified with six native
+snapshots. It preserves the unrestricted 32-bit slot arithmetic, prompt and
+cancellation, the `0x54DC` serialized payload, `0x80` status and `0x200` action
+records, scene write, editor stream or 30-byte ordinary scene trailer, fallback
+creation and completion notice. Native execution corrected the status/action
+boundary: status packing starts at the end of the config field and lands at
+`0x14DC`, where the action-record cursor is then explicitly reset. Output SHA-256
+is `fda0064b1a48bd4d3b5d4621f1e29e7ed98b53ea8bb1c2ea4d49639e76832778`.
 
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random

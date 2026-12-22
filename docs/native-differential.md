@@ -7843,3 +7843,33 @@ python tools/run_text_dialog_save_load_differential.py `
 
 All nine snapshots match with output SHA-256
 `3b0bb8f70cde4b7c5965f690728075fc35d89f8ad6464ebe8917b4ebf426716a`.
+
+The progress-save dialog `0x0041B16A` is differential-verified with six native
+snapshots. The suite replaces the prompt formatter, fixed confirmation and
+completion dialogs, stage-name formatter, file open/write/close/release
+boundaries, cursor updates, record/config/action-state readers, string copies,
+unit/config/status/action encoders, scene save, editor predicate, current-path
+fallback and scene-title lookup. Each row compares the ordered event stream,
+return value, `0x0049773C` selected slot, `0x00497740` marker, record counts,
+payload length and FNV-1a digest, and a digest of the complete `0x56DC` buffer.
+
+The vectors cover cancellation, ordinary status/action packing, the
+configuration `[2] == 3` editor-value branch, editor extra-stream output,
+write-open failure with current-directory creation, and wrapped slot
+`0xFFFFFFFF`, which also exercises the native one-based prompt wrap to zero.
+Native execution corrected the earlier status cursor assumption: packing starts
+immediately after the two-byte config field, the 128 status records land at
+`0x14DC`, and only then does the action loop reset its cursor explicitly to
+`0x14DC`. The final payload is `0x54DC` bytes.
+
+```powershell
+python tools\run_text_dialog_save_progress_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\text_dialog_save_progress_probe.exe `
+  --vectors tests\vectors\text_dialog_save_progress.tsv `
+  --output verification\text-dialog-save-progress.json
+```
+
+All six snapshots match with output SHA-256
+`fda0064b1a48bd4d3b5d4621f1e29e7ed98b53ea8bb1c2ea4d49639e76832778`.

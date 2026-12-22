@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "text-dialog-save-progress",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9a09a1729cb6a690a9c1517b0dc7b6a405290f87da9e3569f8a958a5395ccb72",
+  "vectorCount": 6,
+  "outputSha256": "fda0064b1a48bd4d3b5d4621f1e29e7ed98b53ea8bb1c2ea4d49639e76832778",
+  "functions": [
+    "0x0041B16A"
+  ]
+}

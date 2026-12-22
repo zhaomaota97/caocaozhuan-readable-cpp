@@ -3334,6 +3334,19 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME text_dialog_save_load COMMAND text_dialog_save_load_test)
 
+  add_executable(text_dialog_save_progress_probe
+    tests/support/text_dialog_save_progress_probe.cpp)
+  target_link_libraries(text_dialog_save_progress_probe PRIVATE caocao_core)
+  target_include_directories(text_dialog_save_progress_probe PRIVATE tests/support)
+
+  add_executable(text_dialog_save_progress_test
+    tests/text_dialog_save_progress_test.cpp)
+  target_link_libraries(text_dialog_save_progress_test PRIVATE caocao_core)
+  target_include_directories(text_dialog_save_progress_test PRIVATE tests/support)
+  target_compile_definitions(text_dialog_save_progress_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  add_test(NAME text_dialog_save_progress COMMAND text_dialog_save_progress_test)
+
   add_executable(dialog_owner_selection_probe
     tests/support/dialog_owner_selection_probe.cpp)
   target_link_libraries(dialog_owner_selection_probe PRIVATE caocao_core)

@@ -49,6 +49,7 @@ constexpr std::uintptr_t kWindowState4b69b8 = 0x004B69B8U;
 constexpr std::uintptr_t kSceneState492f90 = 0x00492F90U;
 constexpr std::uintptr_t kConditionState4b3d08 = 0x004B3D08U;
 constexpr std::uintptr_t kActionText4a1128 = 0x004A1128U;
+constexpr std::uintptr_t kNotificationText4b0758 = 0x004B0758U;
 
 constexpr char kReadPrompt[] =
     "\xbd\xf8\xb6\xc8No.%2d: %s\xa3\xac\n"
@@ -57,6 +58,12 @@ constexpr char kReadLabel[] = "\xb6\xc1\xc8\xa1";
 constexpr char kInvalidProgress[] =
     "\xb2\xbb\xc4\xdc\xca\xb9\xd3\xc3\xd5\xe2\xb8\xf6"
     "\xbd\xf8\xb6\xc8\xa1\xa3";
+constexpr char kSavePrompt[] =
+    "\xbd\xf8\xb6\xc8No.%2d: %s\xa3\xac\n"
+    "\xbf\xc9\xd2\xd4\xb1\xa3\xb4\xe6\xc2\xf0\xa3\xbf";
+constexpr char kSaveLabel[] = "\xb1\xa3\xb4\xe6";
+constexpr char kSavedNotice[] =
+    "\xb1\xa3\xb4\xe6\xcd\xea\xb1\xcf\xa1\xa3";
 
 alignas(8) std::array<std::uint8_t, kStateBytes> data_buffer_496f60{};
 
@@ -205,6 +212,81 @@ void __fastcall default_read_state_stream(
   read_state_stream_44f6e6(state, nullptr, file);
 }
 
+std::uint8_t __fastcall default_read_record_byte(
+    const void* record, void*) noexcept {
+  return record_byte_2c(static_cast<const std::uint8_t*>(record));
+}
+
+std::uint8_t __fastcall default_read_config_first_byte(
+    const void* object, void*) noexcept {
+  return first_byte_40b8b0(static_cast<const std::uint8_t*>(object));
+}
+
+std::uint32_t __fastcall default_read_action_state_value(
+    void* object, void*) noexcept {
+  return unsigned_byte_half_40d28f(object);
+}
+
+std::uint8_t __fastcall default_read_editor_value(
+    const void* object, void*) noexcept {
+  return field_u8_41c2d0(object);
+}
+
+std::uint8_t __fastcall default_read_regular_value(
+    const void* object, void*) noexcept {
+  return field_u8_44f9a0(object);
+}
+
+std::uint8_t* __fastcall default_encode_unit_record(
+    void* record, void*, std::uint8_t* output) noexcept {
+  return encode_serialized_unit_record_40cf6a(
+      static_cast<const std::uint8_t*>(record), output);
+}
+
+std::uint8_t* __fastcall default_encode_config(
+    void* config, void*, std::uint8_t* output) noexcept {
+  return copy_two_object_bytes_40dc97(config, output);
+}
+
+std::uint16_t* __fastcall default_pack_status(
+    const void* status, void*, std::uint16_t* output) noexcept {
+  return pack_unit_status_42a766(status, nullptr, output);
+}
+
+std::uint8_t* __fastcall default_serialize_action(
+    const void* record, void*, std::uint8_t* output) noexcept {
+  return serialize_action_record_408f2e(record, nullptr, output);
+}
+
+std::uint32_t __fastcall default_save_scene(
+    void* scene, void*, const char* path) noexcept {
+  return save_scene_persistence_417c84(scene, nullptr, path);
+}
+
+void __fastcall default_write_state_stream(
+    void* state, void*, void* file) noexcept {
+  write_state_stream_44f5be(state, nullptr, file);
+}
+
+std::uint32_t __fastcall default_write_file(
+    void* file, void*, const void* buffer, std::uint32_t bytes) noexcept {
+  return forward_41927d(
+      file, nullptr,
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(buffer)),
+      bytes);
+}
+
+std::uint32_t __fastcall default_write_file_at(
+    void* file, void*, std::int32_t offset, const void* buffer,
+    std::uint32_t bytes) noexcept {
+  return write_file_at_41929a(file, nullptr, offset, buffer, bytes);
+}
+
+void* __fastcall default_get_scene_title(void*, void*) noexcept {
+  return reinterpret_cast<void*>(pointer_offset_41c370(pointer(kSceneState492f90)));
+}
+
 std::uint8_t* __cdecl default_data_buffer() noexcept {
   return data_buffer_496f60.data();
 }
@@ -238,6 +320,20 @@ constexpr TextDialogSaveLoadDependencies kDefaultDependencies = {
     &default_create_file,
     &default_read_state_stream,
     &default_data_buffer,
+    &default_read_record_byte,
+    &default_read_config_first_byte,
+    &default_read_action_state_value,
+    &default_read_editor_value,
+    &default_read_regular_value,
+    &default_encode_unit_record,
+    &default_encode_config,
+    &default_pack_status,
+    &default_serialize_action,
+    &default_save_scene,
+    &default_write_state_stream,
+    &default_write_file_at,
+    &default_write_file,
+    &default_get_scene_title,
 };
 
 TextDialogSaveLoadDependencies dependencies = kDefaultDependencies;
@@ -374,6 +470,98 @@ std::uint32_t __fastcall load_text_dialog_progress_41ad06(
     hooks.render_action_text(static_cast<char*>(pointer(kActionText4a1128)));
   }
 
+  (void)hooks.release_file(handle.data(), nullptr);
+  return 1U;
+}
+
+std::uint32_t __fastcall save_text_dialog_progress_41b16a(
+    void* object, void*, std::uint32_t index) noexcept {
+  auto& hooks = dependencies;
+  std::array<std::uint8_t, 4> handle{};
+  std::array<char, 0x104> path{};
+  auto* const data = hooks.data_buffer();
+  void* const window = read_value<void*>(object, 0x0CU);
+  const auto slot_offset = 0x78U + index * 0x32U;
+  const auto* const slot_text =
+      static_cast<const char*>(object) + slot_offset;
+
+  hooks.init_handle(handle.data(), nullptr);
+  dialog_flow_state().selected_option_49773c = index;
+  dialog_flow_state().save_marker_497740 = 0U;
+  (void)hooks.format_dialog(
+      path.data(), kSavePrompt,
+      static_cast<int>(index + 1U), slot_text);
+  if (hooks.confirm_dialog(window, path.data(), kSaveLabel, 1U) == 0U) {
+    (void)hooks.release_file(handle.data(), nullptr);
+    return 0U;
+  }
+
+  hooks.update_cursor(0x0E);
+  data[0] = 5U;
+  data[1] = hooks.read_record_byte(pointer(kActionRecords4a1b68), nullptr);
+  data[2] = hooks.read_config_first_byte(pointer(0x004AC63CU), nullptr);
+  data[3] = static_cast<std::uint8_t>(
+      hooks.read_action_state_value(pointer(kActionState4b0770), nullptr));
+  data[4] = data[2] == 3U
+      ? hooks.read_editor_value(pointer(kActionState4b0770), nullptr)
+      : hooks.read_regular_value(pointer(0x004AC63CU), nullptr);
+
+  (void)hooks.copy_string(
+      reinterpret_cast<char*>(data + 5U),
+      static_cast<const char*>(pointer(kActionText4a1128)));
+  (void)hooks.copy_string(
+      reinterpret_cast<char*>(data + 0x1BU),
+      static_cast<const char*>(pointer(kNotificationText4b0758)));
+
+  auto* cursor = hooks.encode_unit_record(
+      pointer(kActionState4b0770), nullptr, data + 0x32U);
+  cursor = hooks.encode_config(
+      pointer(0x004AC63CU), nullptr, data + 0x2DAU);
+
+  auto* status_record = pointer(kStatusObjects49cf68);
+  for (std::size_t status = 0; status < kStatusCount; ++status) {
+    cursor = reinterpret_cast<std::uint8_t*>(hooks.pack_status(
+        status_record, nullptr, reinterpret_cast<std::uint16_t*>(cursor)));
+    status_record = static_cast<std::uint8_t*>(status_record) + 0x40U;
+  }
+
+  cursor = data + 0x14DCU;
+  for (std::size_t action = 0; action < kActionCount; ++action) {
+    cursor = hooks.serialize_action(
+        static_cast<std::uint8_t*>(pointer(kActionRecords4a1b68)) +
+            action * 0x48U,
+        nullptr, cursor);
+  }
+
+  hooks.format_stage_name(path.data(), index, 0);
+  (void)hooks.open_file(handle.data(), path.data(), 2U);
+  const auto payload_bytes = static_cast<std::uint32_t>(cursor - data);
+  (void)hooks.write_file(handle.data(), nullptr, data, payload_bytes);
+  (void)hooks.close_file(handle.data(), nullptr);
+
+  hooks.update_cursor(0x0E);
+  hooks.format_stage_name(path.data(), index, 1);
+  (void)hooks.save_scene(
+      pointer(kSceneState492f90), nullptr, path.data());
+
+  hooks.format_stage_name(path.data(), index, 2);
+  if (hooks.open_file(handle.data(), path.data(), 1U) == 0U) {
+    char* const absolute_path = hooks.current_directory_path(path.data());
+    (void)hooks.create_file(handle.data(), absolute_path);
+  }
+
+  if (hooks.editor_mode() != 0U) {
+    hooks.write_state_stream(
+        pointer(kConditionState4b3d08), nullptr, handle.data());
+  } else {
+    void* const title = hooks.get_scene_title(
+        pointer(kSceneState492f90), nullptr);
+    (void)hooks.write_file_at(handle.data(), nullptr, 5, title, 0x1EU);
+  }
+
+  (void)hooks.close_file(handle.data(), nullptr);
+  hooks.update_cursor(0);
+  hooks.show_error_dialog(window, kSavedNotice, 0U, 1U);
   (void)hooks.release_file(handle.data(), nullptr);
   return 1U;
 }
