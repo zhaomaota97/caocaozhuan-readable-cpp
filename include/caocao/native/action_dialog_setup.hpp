@@ -7,6 +7,7 @@ namespace caocao::native {
 using ActionDialogSetupSendMessageEntry = std::intptr_t(__stdcall*)(
     void* window, std::uint32_t message, std::uint32_t wparam,
     std::intptr_t lparam) noexcept;
+using ActionDialogSetupSetFocusEntry = void* (__stdcall*)(void* window) noexcept;
 using ActionDialogSetupListEntry = void(__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t count,
     const void* values) noexcept;
@@ -23,6 +24,7 @@ using ActionDialogSetupLayoutEntry = void(__fastcall*)(
 
 struct ActionDialogSetupDependencies {
   ActionDialogSetupSendMessageEntry send_message;
+  ActionDialogSetupSetFocusEntry set_focus;
   ActionDialogSetupListEntry initialize_list_463cfb;
   ActionDialogSetupMenuEntry reset_menu_4676ef;
   ActionDialogSetupRecordsEntry fill_records_46677d;
@@ -32,6 +34,13 @@ struct ActionDialogSetupDependencies {
 
 ActionDialogSetupDependencies& action_dialog_setup_dependencies() noexcept;
 void reset_action_dialog_setup_dependencies() noexcept;
+
+// Native function 0x0046B32A. For mode byte zero initialize the six-entry
+// action order 0/3/1/2/5/9 and reset the action menu; otherwise ask the action
+// window to rebuild role 0x1009. Fill all records at +0x54, clear the current
+// role, lay out the list and focus the action window.
+void __fastcall reset_action_dialog_records_46b32a(
+    void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0046BBE0. For mode byte zero initialize the six-entry
 // action order 0/3/1/2/5/8 with terminal value 6 and reset the action menu;

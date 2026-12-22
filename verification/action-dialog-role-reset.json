@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-dialog-role-reset",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "10a98fede36e22a25c1099b61385777e67992b500d91b7c30317c062be411265",
+  "vectorCount": 4,
+  "outputSha256": "3540412079427ab2a3911f74cac2015d4bc7f05f2287005739669f24ac9997e3",
+  "procedures": [
+    "0x0046B32A"
+  ]
+}

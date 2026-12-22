@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred twenty-four of 2,968 behaviour-bearing native functions
+Two thousand two hundred twenty-five of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 744 untranslated functions; no function is marked draft or
+inventory is 743 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -105,6 +105,13 @@ with eight native snapshots. They preserve selected-record resolution, receiver
 virtual gate `+0x20`, the sound-before-final-dispatch order and exact forwarding
 to the affordability and quantity paths. Native tracing corrected a Ghidra
 reading that omitted the virtual gate from `0x0046B671`.
+
+The action-dialog role reset `0x0046B32A` is differential-verified with four
+native snapshots. It preserves the distinct six-entry order ending in `9`, the
+record region beginning at `+0x54`, the `0x1009` rebuild path for nonzero modes,
+the clear-current and relayout order, and the final `SetFocus` call on window
+`+0x10`. The nearby setup function `0x0046BBE0` is intentionally different: it
+ends the order in `8`, begins records at `+0x58`, and does not set focus.
 
 The selection visuals `0x0046BDAC` and `0x0046BE3B` are differential-verified
 with nine native snapshots. They preserve the exact old/new control redraw order,

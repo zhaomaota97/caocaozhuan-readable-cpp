@@ -78,6 +78,12 @@ inline std::intptr_t __stdcall send_message(
   return 0x76543210;
 }
 
+inline void* __stdcall set_focus(void* window) noexcept {
+  context().events += "focus=" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(window))) + ';';
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x24681357U));
+}
+
 inline void __fastcall initialize_list(
     void* receiver, void*, std::uint32_t count, const void* values) noexcept {
   context().events += "init=" + hex32(count) + ':';
@@ -120,8 +126,8 @@ inline void __fastcall layout(void*, void*) noexcept {
 }
 
 inline caocao::native::ActionDialogSetupDependencies dependencies() {
-  return {&send_message, &initialize_list, &reset_menu, &fill_records,
-          &set_current, &layout};
+  return {&send_message, &set_focus, &initialize_list, &reset_menu,
+          &fill_records, &set_current, &layout};
 }
 
 inline std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t count) {
@@ -145,6 +151,23 @@ inline Output run(const Vector& vector) {
   using namespace caocao::native;
   action_dialog_setup_dependencies() = dependencies();
   finish_action_dialog_setup_46bbe0(object.data(), nullptr);
+  reset_action_dialog_setup_dependencies();
+  return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
+}
+
+inline Output run_role_reset(const Vector& vector) {
+  alignas(8) std::array<std::uint8_t, 0x700> object;
+  object.fill(0xa5U);
+  *reinterpret_cast<std::uint32_t*>(object.data() + 0x10U) = vector.window;
+  *reinterpret_cast<std::uint32_t*>(object.data() + 0x14U) = vector.high;
+  object[0x14U] = static_cast<std::uint8_t>(vector.mode);
+  auto& current = context();
+  current.vector = &vector;
+  current.receiver = object.data();
+  current.events.clear();
+  using namespace caocao::native;
+  action_dialog_setup_dependencies() = dependencies();
+  reset_action_dialog_records_46b32a(object.data(), nullptr);
   reset_action_dialog_setup_dependencies();
   return {current.events, fnv1a(object.data() + 0x10U, 0x100U)};
 }

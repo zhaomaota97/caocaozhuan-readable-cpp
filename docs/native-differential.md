@@ -7578,3 +7578,23 @@ python tools/run_action_dialog_affordability_differential.py `
 
 All eight snapshots match with output SHA-256
 `71fbe390989640278c7bd75861fc6f2524fdb74e2a7edc8887fb738862e1da5b`.
+
+The action-dialog role reset `0x0046B32A` is differential-verified with four
+native snapshots. The suite replaces the six helper boundaries plus the
+`SendMessageA` and `SetFocus` imports. It covers zero, nonzero and wrapped mode
+bytes, high-byte preservation and the full receiver-state hash. Native evidence
+separates this function from `0x0046BBE0`: the action order ends in `9` rather
+than `8`, records begin at `+0x54` rather than `+0x58`, and focus is assigned
+after layout.
+
+```powershell
+python tools/run_action_dialog_role_reset_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_role_reset_probe.exe `
+  --vectors tests\vectors\action_dialog_role_reset.tsv `
+  --output verification\action-dialog-role-reset.json
+```
+
+All four snapshots match with output SHA-256
+`3540412079427ab2a3911f74cac2015d4bc7f05f2287005739669f24ac9997e3`.
