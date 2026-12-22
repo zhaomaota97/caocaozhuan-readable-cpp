@@ -1,0 +1,8 @@
+case	x	y	availability	width	height	seed
+available-inside	12	34	00000001	50	50	A5
+available-outside	FE	7F	00000001	50	50	3C
+unavailable-inside	02	03	00000000	50	50	69
+unavailable-x-edge	50	03	00000000	50	50	C3
+unavailable-y-edge	03	50	00000000	50	50	17
+zero-width	00	00	00000000	00	FF	81
+byte-extremes	FF	FF	FFFFFFFF	FF	FF	DE

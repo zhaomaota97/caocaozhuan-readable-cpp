@@ -734,6 +734,7 @@ address	state	source	behaviour
 0x0042638B	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x28 equals five
 0x004263A8	differential-verified	src/native/scalar_fields.cpp	Return whether object field 0x30 equals six
 0x00442669	differential-verified	src/native/scalar_fields.cpp	Store the low argument byte at object offset 0x0E when it is at most seven
+0x0044268C	differential-verified	src/native/unit_coordinate_placement.cpp	Pack X/Y, query target availability on every call, and write X to receiver +9, Y to +10 and 0xFF to +8 when availability succeeds or both bytes lie inside the global map width and height
 0x00455719	differential-verified	src/native/scalar_fields.cpp	Copy object words 0x04 and 0x08 to offsets 0x48 and 0x4C
 0x00415C46	differential-verified	src/native/game_globals.cpp	Consume global 0x4AE4C0, returning whether it was set before clearing it
 0x0041F690	differential-verified	src/native/game_globals.cpp	Return whether 16-bit global 0x497AE0 is not 0xFFFF

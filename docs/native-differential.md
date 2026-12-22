@@ -8613,6 +8613,24 @@ python tools\run_popup_text_body_differential.py `
 All seven snapshots match with output SHA-256
 `d660ed87578737c85fa748e5b4c4a003995e6a86e77ab7f6565b1699235d8550`.
 
+The unit coordinate placement `0x0044268C` is differential-verified with seven
+native snapshots. Native execution retains the shipped packed-pair writer and
+replaces only target availability, while seeding the map width and height used
+by the inline bounds check. Coverage includes available coordinates inside and
+outside the map, unavailable in-range coordinates, both exact map edges, zero
+width, and byte extremes.
+
+```powershell
+python tools\run_unit_coordinate_placement_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\unit_coordinate_placement_probe.exe `
+  --output verification\unit_coordinate_placement.json
+```
+
+All seven snapshots match with output SHA-256
+`b11cc72733486616c9672d64c89a46829d6f94150d5a667228b8f60ae213f4b3`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
