@@ -1,10 +1,12 @@
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 
 #include <caocao/native/direct_sound.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
+#include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -13,6 +15,43 @@
 
 namespace caocao::native {
 namespace {
+
+void run_renderer_finalize_no_op() noexcept {
+  empty_cdecl_invoke_slot_1();
+}
+
+std::uint32_t exchange_renderer_handoff_value(
+    std::uint32_t value) noexcept {
+  return exchange_global(value);
+}
+
+std::uint32_t acknowledge_renderer_release_request() noexcept {
+  return constant_invoke_slot_10();
+}
+
+void refresh_renderer_finalize_surface() noexcept {
+  refresh_surface_rectangle();
+}
+
+void destroy_renderer_finalize_surfaces() noexcept {
+  destroy_renderer_surfaces();
+}
+
+void terminate_renderer_finalize(std::uint32_t exit_code) noexcept {
+  terminate_renderer(exit_code);
+}
+
+const FinalizeRendererStateDependencies kDefaultFinalizeRendererDependencies{
+    &run_renderer_finalize_no_op,
+    &exchange_renderer_handoff_value,
+    &acknowledge_renderer_release_request,
+    &refresh_renderer_finalize_surface,
+    &destroy_renderer_finalize_surfaces,
+    &terminate_renderer_finalize,
+};
+
+FinalizeRendererStateDependencies finalize_renderer_dependencies =
+    kDefaultFinalizeRendererDependencies;
 
 std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
   return 0;
@@ -68,10 +107,7 @@ std::uint32_t __cdecl release_renderer_surfaces_adapter() noexcept {
 std::uint32_t __fastcall finalize_fixed_4bcbc4_adapter(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  using RawEntry = std::uint32_t(__thiscall*)(
-      void*, std::uint32_t, std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00480538U))(receiver, first, second);
+  return finalize_renderer_state(receiver, nullptr, first, second);
 }
 
 std::uint32_t __cdecl exit_process_adapter(std::uint32_t value) noexcept {
@@ -282,6 +318,34 @@ fixed_receiver_wrapper_dependencies() noexcept {
 
 void reset_fixed_receiver_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+FinalizeRendererStateDependencies&
+finalize_renderer_state_dependencies() noexcept {
+  return finalize_renderer_dependencies;
+}
+
+void reset_finalize_renderer_state_dependencies() noexcept {
+  finalize_renderer_dependencies = kDefaultFinalizeRendererDependencies;
+}
+
+std::uint32_t __fastcall finalize_renderer_state(
+    void* receiver, void*, std::uint32_t exit_code,
+    std::uint32_t release_surfaces) noexcept {
+  (void)receiver;
+  auto& hooks = finalize_renderer_state_dependencies();
+  hooks.run_entry_no_op();
+  (void)hooks.exchange_handoff_value(renderer_handoff_value());
+  const auto flags = renderer_finalization_flags();
+  if ((flags & 4U) != 0U) {
+    (void)hooks.acknowledge_release_request();
+  }
+  if ((flags & 8U) != 0U) {
+    hooks.refresh_surface();
+    if (release_surfaces != 0U) hooks.release_surfaces();
+  }
+  hooks.terminate(exit_code);
+  return 0;
 }
 
 std::uint32_t __cdecl initialize_fixed_run_slot_1() noexcept {

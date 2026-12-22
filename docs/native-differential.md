@@ -8932,6 +8932,24 @@ python tools\run_positioned_sequence_text_differential.py `
 All eleven snapshots match with output SHA-256
 `b7ea3347ea475b69a228179265a0ee62f35bb7f2144c0f2c4af4b6227b50d45d`.
 
+The renderer-finalization entry `0x00480538` is differential-verified with six
+native snapshots. Native execution keeps the empty prelude, handoff exchange,
+both flag-4/flag-8 branches, the full-dword surface-release argument test and
+the first-argument termination call, replacing only the dependency boundaries.
+Coverage includes no flags, each branch separately, both branches together,
+unrelated bits and high-bit argument values.
+
+```powershell
+python tools\run_finalize_renderer_state_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\finalize_renderer_state_probe.exe `
+  --output verification\finalize-renderer-state.json
+```
+
+All six snapshots match with output SHA-256
+`404ab31ce9c9a7af4bdf6a513ce7f2f86b50c8175e1f29b3d66101a1cb3c5c6b`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

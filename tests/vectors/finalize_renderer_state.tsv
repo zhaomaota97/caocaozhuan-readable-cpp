@@ -1,0 +1,7 @@
+name	handoff	flags	exit_code	release_surfaces	expected
+no-flags	11111111	00	000000A5	00000000	name=no-flags result=00000000 events=entry;exchange=11111111;terminate=000000a5;
+notify-only	22222222	04	000000A5	00000000	name=notify-only result=00000000 events=entry;exchange=22222222;acknowledge;terminate=000000a5;
+refresh-only	33333333	08	12345678	00000000	name=refresh-only result=00000000 events=entry;exchange=33333333;refresh;terminate=12345678;
+release-requested	44444444	08	89ABCDEF	00000001	name=release-requested result=00000000 events=entry;exchange=44444444;refresh;release;terminate=89abcdef;
+both-flags	55555555	0C	FFFFFFFF	FFFFFFFF	name=both-flags result=00000000 events=entry;exchange=55555555;acknowledge;refresh;release;terminate=ffffffff;
+unrelated-bits	66666666	F2	80000000	00000001	name=unrelated-bits result=00000000 events=entry;exchange=66666666;terminate=80000000;

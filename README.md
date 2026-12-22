@@ -3345,3 +3345,10 @@ the receiver pointer's high 24 bits because the machine code writes only `CL`,
 and the conversion branch independently reacquires the target then source
 identity addresses. Output SHA-256 is
 `71fbe390989640278c7bd75861fc6f2524fdb74e2a7edc8887fb738862e1da5b`.
+
+The renderer-finalization entry `finalize_renderer_state` is
+differential-verified with six native snapshots. It replaces the remaining raw
+call to `0x00480538` with readable C++ that preserves the no-op prelude,
+handoff exchange, flag-4 acknowledgement, flag-8 refresh/release branches and
+the first-argument termination call. Output SHA-256 is
+`404ab31ce9c9a7af4bdf6a513ce7f2f86b50c8175e1f29b3d66101a1cb3c5c6b`.

@@ -542,5 +542,9 @@ void set_state_flag(std::uint32_t value) noexcept;
 std::uint32_t flag_word() noexcept;
 void set_flag_word(std::uint32_t value) noexcept;
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;
+std::uint32_t renderer_handoff_value() noexcept;
+std::uint8_t renderer_finalization_flags() noexcept;
+void set_renderer_handoff_value(std::uint32_t value) noexcept;
+void set_renderer_finalization_flags(std::uint8_t value) noexcept;
 
 }  // namespace caocao::native

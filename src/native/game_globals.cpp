@@ -86,6 +86,8 @@ std::uintptr_t avi_hook_handle_497a98_value = 0;
 std::uintptr_t avi_overlay_window_497a9c_value = 0;
 std::uint32_t global_next_random = 0;
 std::uint32_t global_exchange_global = 0;
+std::uint32_t renderer_handoff_state = 0;
+std::uint8_t renderer_finalization_flag_state = 0;
 std::uint32_t global_clear_initialization_globals_slot_1 = 0x4abf98U;
 std::uint32_t global_set_differential_global_value_slot_1 = 0;
 std::uint32_t global_clear_initialization_globals_slot_2 = 0x4af4bcU;
@@ -3947,6 +3949,22 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           global_ensure_text_conversion_api_modes_slot_1,
           global_ensure_text_conversion_api_modes_slot_2,
           palette_bitmask_snapshot()};
+}
+
+std::uint32_t renderer_handoff_value() noexcept {
+  return renderer_handoff_state;
+}
+
+std::uint8_t renderer_finalization_flags() noexcept {
+  return renderer_finalization_flag_state;
+}
+
+void set_renderer_handoff_value(std::uint32_t value) noexcept {
+  renderer_handoff_state = value;
+}
+
+void set_renderer_finalization_flags(std::uint8_t value) noexcept {
+  renderer_finalization_flag_state = value;
 }
 
 }  // namespace caocao::native

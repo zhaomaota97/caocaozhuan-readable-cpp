@@ -23,6 +23,26 @@ using FixedReceiverDestroyWindowEntry = std::uint32_t(__stdcall*)(
 using FixedReceiverFiveValueEntry = std::uint32_t(__cdecl*)(
     std::uint32_t first, std::uint32_t second, std::uint32_t third,
     std::uint32_t fourth, std::uint32_t fifth) noexcept;
+using FinalizeRendererNoArgEntry = void(__cdecl*)() noexcept;
+using FinalizeRendererValueEntry = void(__cdecl*)(std::uint32_t) noexcept;
+
+struct FinalizeRendererStateDependencies {
+  FinalizeRendererNoArgEntry run_entry_no_op;
+  FixedReceiverValueEntry exchange_handoff_value;
+  FixedReceiverNoArgEntry acknowledge_release_request;
+  FinalizeRendererNoArgEntry refresh_surface;
+  FinalizeRendererNoArgEntry release_surfaces;
+  FinalizeRendererValueEntry terminate;
+};
+
+FinalizeRendererStateDependencies& finalize_renderer_state_dependencies() noexcept;
+void reset_finalize_renderer_state_dependencies() noexcept;
+
+// Finish the renderer handoff, honor both cleanup flags, and terminate with
+// the first stack argument while preserving the second's full-dword test.
+std::uint32_t __fastcall finalize_renderer_state(
+    void* receiver, void*, std::uint32_t exit_code,
+    std::uint32_t release_surfaces) noexcept;
 
 struct FixedReceiverWrapperDependencies {
   FixedReceiverMethodEntry initialize_fixed_receiver_wrapper_dependencies_slot_1;

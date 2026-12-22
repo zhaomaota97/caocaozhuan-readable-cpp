@@ -300,6 +300,7 @@ address	state	source	behaviour
 0x004805C9	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 1 from a standalone function
 0x00480612	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
 0x0048061D	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 0 from a standalone function
+0x00480538	differential-verified	src/native/fixed_receiver_wrappers.cpp	Call the renderer-finalize entry no-op, exchange the modeled handoff value, conditionally acknowledge bit 4, refresh and conditionally release surfaces for bit 8, then terminate with the first stack argument
 0x0047F96C	differential-verified	src/native/trivial_calls.cpp	Return zero and consume two cdecl arguments
 0x00426871	differential-verified	src/native/exact_helpers.cpp	Mask a 16-bit index, multiply by 9 and add byte-table base 0x48B920
 0x0042689A	differential-verified	src/native/exact_helpers.cpp	Subtract record base 0x49CF68 and perform a 32-bit arithmetic right shift by 6

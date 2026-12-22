@@ -1248,6 +1248,19 @@ if(BUILD_TESTING)
     tests/support/fixed_receiver_wrappers_probe.cpp)
   target_link_libraries(fixed_receiver_wrappers_probe PRIVATE caocao_core)
 
+  add_executable(finalize_renderer_state_test
+    tests/finalize_renderer_state_test.cpp)
+  target_link_libraries(finalize_renderer_state_test PRIVATE caocao_core)
+  target_include_directories(finalize_renderer_state_test PRIVATE tests)
+  add_test(NAME finalize_renderer_state
+    COMMAND finalize_renderer_state_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/finalize_renderer_state.tsv)
+
+  add_executable(finalize_renderer_state_probe
+    tests/support/finalize_renderer_state_probe.cpp)
+  target_link_libraries(finalize_renderer_state_probe PRIVATE caocao_core)
+  target_include_directories(finalize_renderer_state_probe PRIVATE tests)
+
   add_executable(native_message_dialog_test
     tests/native_message_dialog_test.cpp)
   target_link_libraries(native_message_dialog_test PRIVATE caocao_core)
