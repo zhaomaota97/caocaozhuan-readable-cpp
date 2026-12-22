@@ -1,6 +1,7 @@
 #include <caocao/native/action_search.hpp>
 
 #include <caocao/native/action_candidates.hpp>
+#include <caocao/native/action_record_variant.hpp>
 #include <caocao/native/action_range.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -20,9 +21,6 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 constexpr std::uint32_t kActionRangeList = 0x004AC748U;
-constexpr std::uint32_t kActionClassEntryBase = 0x004ABFA0U;
-constexpr std::uint32_t kActionClassEntryStride = 0x1BU;
-
 using RawExpandActionRanges = std::uint32_t(__fastcall*)(
     const void*, void*, const std::uint8_t*, std::uint32_t,
     std::uint32_t, std::uint32_t) noexcept;
@@ -91,6 +89,22 @@ const std::uint8_t* __fastcall default_unit_position(
   return static_cast<const std::uint8_t*>(unit_record) + 6;
 }
 
+std::uint8_t __fastcall default_unit_record_variant(
+    const std::uint32_t* unit_record, void*) noexcept {
+  return action_record_variant_43f8be(unit_record, nullptr);
+}
+
+std::uint32_t __fastcall default_unit_action_class(
+    const void* unit_record, void*) noexcept {
+  return action_class_43b470(unit_record, nullptr);
+}
+
+void __cdecl default_map_dimensions(std::uint8_t* output) noexcept {
+  const auto dimensions = global_state_snapshot();
+  output[0] = dimensions.value_4b422c;
+  output[1] = dimensions.value_4b422d;
+}
+
 const std::uint8_t* __cdecl default_neighbor(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
   return action_neighbor_coordinates_4359f5(position, direction);
@@ -133,6 +147,9 @@ constexpr ActionSearchDependencies kDefaultDependencies = {
     &default_unit_identity,
     &default_unit_class_below_23,
     &default_unit_position,
+    &default_unit_record_variant,
+    &default_unit_action_class,
+    &default_map_dimensions,
     &default_neighbor,
     &default_occupant,
     &default_expand_reachable_ranges,
@@ -213,19 +230,11 @@ std::uint8_t candidate_list_contains_reachable_unit(
     std::uint8_t source_unit, std::uint8_t candidate_unit) noexcept {
   auto& hooks = action_search_dependencies();
   const auto* const record = unit_record(source_unit);
-  const auto* const position =
-      static_cast<const std::uint8_t*>(record) + 6;
-  auto marker = record_has_marker_407a09(
-      const_cast<void*>(record), nullptr, 0x2A) != 0U
-      ? record_marker_value_407af2(
-            const_cast<void*>(record), nullptr, 0x2A)
-      : static_cast<const std::uint8_t*>(address_pointer(
-            kActionClassEntryBase +
-            static_cast<std::uint32_t>(
-                static_cast<const std::uint8_t*>(record)[0x2B]) *
-                kActionClassEntryStride))[1];
+  const auto* const position = hooks.unit_position(record, nullptr);
+  auto marker = hooks.unit_record_variant(
+      static_cast<const std::uint32_t*>(record), nullptr);
 
-  const auto action_class = action_class_43b470(record, nullptr);
+  const auto action_class = hooks.unit_action_class(record, nullptr);
   if (action_class == 2U || action_class == 4U || action_class == 5U) {
     marker = 1U;
   }
@@ -243,8 +252,9 @@ std::uint8_t map_tile_matches_action_target(
   auto& hooks = action_search_dependencies();
   if (hooks.global_enabled() == 0U || selector == 0xFFFFU) return 0U;
 
-  const auto dimensions = global_state_snapshot();
-  if (x >= dimensions.value_4b422c || y >= dimensions.value_4b422d) {
+  std::uint8_t dimensions[2] = {};
+  hooks.map_dimensions(dimensions);
+  if (x >= dimensions[0] || y >= dimensions[1]) {
     return 0U;
   }
 

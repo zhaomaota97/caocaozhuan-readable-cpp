@@ -15,6 +15,12 @@ using ActionSearchUnitClassBelowEntry = std::uint8_t(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
 using ActionSearchPositionEntry = const std::uint8_t*(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
+using ActionSearchRecordVariantEntry = std::uint8_t(__fastcall*)(
+    const std::uint32_t* unit_record, void* unused_edx) noexcept;
+using ActionSearchActionClassEntry = std::uint32_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using ActionSearchMapDimensionsEntry = void(__cdecl*)(
+    std::uint8_t* output) noexcept;
 using ActionSearchNeighborEntry = const std::uint8_t*(__cdecl*)(
     const std::uint8_t* position, std::uint32_t direction) noexcept;
 using ActionSearchOccupantEntry = std::uint8_t(__cdecl*)(
@@ -37,6 +43,9 @@ struct ActionSearchDependencies {
   ActionSearchUnitValueEntry unit_identity_45f670;
   ActionSearchUnitClassBelowEntry unit_class_below_23;
   ActionSearchPositionEntry unit_position;
+  ActionSearchRecordVariantEntry unit_record_variant;
+  ActionSearchActionClassEntry unit_action_class;
+  ActionSearchMapDimensionsEntry map_dimensions;
   ActionSearchNeighborEntry neighbor;
   ActionSearchOccupantEntry occupant;
   ActionSearchExpandEntry expand_reachable_ranges;

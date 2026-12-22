@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred seventy-three of 2,968 behaviour-bearing native
+Two thousand two hundred seventy-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 695 untranslated functions; no function is marked draft or
+The remaining inventory is 693 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2239,6 +2239,13 @@ configuration and nonzero-strength gates, selector `0x400`, both class sides of
 now calls this readable function instead of retaining a raw native tail call.
 Output SHA-256 is
 `40b77b4478507e06644ffef8417f371f7af5ec7f98adae69189627f564fb4ff2`.
+
+The action-search leaf suite directly verifies `0x0045B2A8` and `0x0045B371`
+with twenty-four native snapshots. It covers candidate-list termination and
+membership, all action-class marker overrides, unchanged expansion flags,
+selector and map gates, empty occupants, configuration and strength rejection,
+both class branches and exact identity matching. Output SHA-256 is
+`82344f615d84626f58b1c7d25f6c5177b2dc15982c4a8c0da9a8495b3d9b42a8`.
 
 The action-probability suite adds `0x0044005D`, `0x0043B50D` and
 `0x0043B4B0` with 42 snapshots. Native assembly corrected a prior assumption:
