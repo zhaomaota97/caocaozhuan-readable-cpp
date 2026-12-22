@@ -3402,3 +3402,11 @@ call to `0x00480538` with readable C++ that preserves the no-op prelude,
 handoff exchange, flag-4 acknowledgement, flag-8 refresh/release branches and
 the first-argument termination call. Output SHA-256 is
 `404ab31ce9c9a7af4bdf6a513ce7f2f86b50c8175e1f29b3d66101a1cb3c5c6b`.
+
+The marker-resource loader `load_mark_resource` is differential-verified with
+four native snapshots. It preserves the two record initializations, the
+`MARK.E5` read-mode open, fixed container probe, zero-offset `0x1C7E0`-byte
+request, and all three cleanup calls without branching on helper results.
+Open failure, a zero destination, a retry after close failure, and total close
+failure are covered. Output SHA-256 is
+`d1ddec974efdc142649193d357139bdb3063cf93dd67fcd8288b5bd21dcd30fb`.

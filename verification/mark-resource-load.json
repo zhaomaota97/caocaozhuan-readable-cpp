@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "mark-resource-load",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3e156e50a4ef61b1402454225cb0b0982ff9df08c9bc57b0077dfb0c6da26da9",
+  "vectorCount": 4,
+  "outputSha256": "d1ddec974efdc142649193d357139bdb3063cf93dd67fcd8288b5bd21dcd30fb",
+  "functions": [
+    "0x0042BA29"
+  ]
+}

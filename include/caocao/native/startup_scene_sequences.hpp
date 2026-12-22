@@ -29,6 +29,7 @@ using StartupSceneBitmapEntry = void(__cdecl*)(
 using StartupSceneQueryEntry = std::uint32_t(__cdecl*)(
     std::uint32_t index) noexcept;
 using StartupSceneFlagEntry = std::uint32_t(__cdecl*)() noexcept;
+using StartupSceneMarkerEntry = std::uint32_t(__cdecl*)() noexcept;
 
 struct StartupSceneDependencies {
   StartupSceneNoArgEntry renderer_reset;
@@ -59,7 +60,7 @@ struct StartupSceneDependencies {
   StartupSceneMethodEntry initialize_renderer;
   StartupSceneNoArgEntry initialize_scene_startup_scene_dependencies;
   StartupSceneNoArgEntry initialize_buffers;
-  StartupSceneNoArgEntry initialize_status;
+  StartupSceneMarkerEntry load_marker_resource;
   StartupSceneMethodEntry reset_message_state;
   StartupSceneValueEntry set_scene_mode;
   StartupSceneValueEntry initialize_menu;

@@ -162,9 +162,10 @@ const initializeScene = new NativeCallback(() => {
 const initializeBuffers = new NativeCallback(() => {
   log('initialize-buffers');
 }, 'void', [], 'mscdecl');
-const initializeStatus = new NativeCallback(() => {
-  log('initialize-status');
-}, 'void', [], 'mscdecl');
+const loadMarkerResource = new NativeCallback(() => {
+  log('load-marker-resource');
+  return 1;
+}, 'uint', [], 'mscdecl');
 const resetMessageState = new NativeCallback(object => {
   log('reset-message-state', [object]);
 }, 'void', ['pointer'], 'thiscall');
@@ -211,7 +212,7 @@ for (const [target, callback] of [
   [0x4759bc, controlAudio], [0x40be00, applyGlobalMode],
   [0x47ec82, sizeWindow], [0x48044d, initializeRenderer],
   [0x42c89c, initializeScene], [0x42bac8, initializeBuffers],
-  [0x42ba29, initializeStatus], [0x425c48, resetMessageState],
+  [0x42ba29, loadMarkerResource], [0x425c48, resetMessageState],
   [0x42c858, setSceneMode], [0x42b81b, initializeMenu],
   [0x42bc2b, bindResources], [0x47fb05, prepareRender],
   [0x475967, startAudio], [0x42bf54, configureAttractAudio],

@@ -9135,3 +9135,23 @@ python tools\run_action_unit_image_effect_differential.py `
 
 All four snapshots match with output SHA-256
 `712d388427740068a109fc0e32a31bc56c21ed9e3c946468b8b70f565b699568`.
+
+The marker-resource loader `0x0042BA29` is differential-verified with four
+native snapshots. The suite replaces only the atomic initialization, open,
+container probe, read, and close entries so the original function still drives
+its own two record initializers and three cleanup wrappers. Coverage includes a
+successful open and read, open failure followed by an unconditional read,
+the first close failing while the second succeeds, and all close calls failing.
+The recovered C++ preserves the helper results as native EAX without branching
+and returns the final runtime-record close result.
+
+```powershell
+python tools\run_mark_resource_load_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\mark_resource_load_probe.exe `
+  --output verification\mark-resource-load.json
+```
+
+All four snapshots match with output SHA-256
+`d1ddec974efdc142649193d357139bdb3063cf93dd67fcd8288b5bd21dcd30fb`.

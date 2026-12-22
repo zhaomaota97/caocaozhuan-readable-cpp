@@ -1,0 +1,5 @@
+name	open_result	probe_result	read_result	close_1	close_2	close_3
+normal	1	004c1000	0001c7e0	1	1	1
+open-failed	0	004c2000	00000000	1	1	1
+close-retry	1	004c3000	0001c7e0	0	1	1
+close-all-failed	1	00000000	00000000	0	0	0

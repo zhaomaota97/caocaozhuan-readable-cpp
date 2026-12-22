@@ -73,6 +73,7 @@ add_library(caocao_core
   src/native/action_form_animation.cpp
   src/native/action_form_tile.cpp
   src/native/action_unit_image_effect.cpp
+  src/native/mark_resource_loading.cpp
   src/native/dialog_icon_render.cpp
   src/native/dialog_surface_blits.cpp
   src/native/dialog_pause_layout.cpp
@@ -2642,6 +2643,15 @@ if(BUILD_TESTING)
   target_link_libraries(action_unit_image_effect_probe PRIVATE caocao_core)
   target_include_directories(action_unit_image_effect_probe
     PRIVATE tests/support)
+
+  add_executable(mark_resource_load_test
+    tests/mark_resource_load_test.cpp)
+  target_link_libraries(mark_resource_load_test PRIVATE caocao_core)
+  add_test(NAME mark_resource_load COMMAND mark_resource_load_test)
+
+  add_executable(mark_resource_load_probe
+    tests/support/mark_resource_load_probe.cpp)
+  target_link_libraries(mark_resource_load_probe PRIVATE caocao_core)
 
   add_executable(action_status_selection_test
     tests/action_status_selection_test.cpp)

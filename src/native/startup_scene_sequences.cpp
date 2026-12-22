@@ -1,5 +1,7 @@
 #include <caocao/native/startup_scene_sequences.hpp>
 
+#include <caocao/native/mark_resource_loading.hpp>
+
 #include <cstddef>
 #include <cstdint>
 
@@ -77,7 +79,7 @@ constexpr StartupSceneDependencies kDefaultDependencies = {
     &unavailable_method,
     &unavailable_no_arg,
     &unavailable_no_arg,
-    &unavailable_no_arg,
+    &load_mark_resource,
     &unavailable_method,
     &unavailable_value,
     &unavailable_value,
@@ -231,7 +233,7 @@ std::uint32_t __cdecl initialize_startup_scene_run() noexcept {
   access.initialize_buffers();
   access.configure_sequence(0U, 2U);
   access.finish_frame();
-  access.initialize_status();
+  access.load_marker_resource();
   access.reset_message_state(
       native_pointer(0x00497FB0U), nullptr);
   access.set_scene_mode(1U);

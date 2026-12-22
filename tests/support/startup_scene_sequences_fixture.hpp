@@ -228,8 +228,9 @@ inline void __cdecl initialize_buffers() noexcept {
   log_call("initialize-buffers", {});
 }
 
-inline void __cdecl initialize_status() noexcept {
-  log_call("initialize-status", {});
+inline std::uint32_t __cdecl load_marker_resource() noexcept {
+  log_call("load-marker-resource", {});
+  return 1U;
 }
 
 inline void __fastcall reset_message_state(void* receiver, void*) noexcept {
@@ -302,7 +303,7 @@ inline void install_dependencies() {
       &initialize_renderer,
       &initialize_scene_startup_scene_dependencies,
       &initialize_buffers,
-      &initialize_status,
+      &load_marker_resource,
       &reset_message_state,
       &set_scene_mode,
       &initialize_menu,
