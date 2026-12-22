@@ -25,8 +25,9 @@ void reset_positioned_sequence_text_dependencies() noexcept;
 
 // Read selector-5 text, rejecting sentinel
 // 0x80000000, then read three selector-0x26 words and reject every low-word
-// 0x8000. Normalize each 0xFFFF word to zero, copy through 0x004179A5 into a
-// 0x404-byte buffer and draw fixed receiver 0x004B2B98 through 0x004327EF.
+// 0x8000. Normalize each 0xFFFF word to zero, copy through the shared text-copy
+// helper into a 0x404-byte buffer, and draw the fixed receiver through the
+// recovered positioned-text renderer.
 std::uint32_t __cdecl dispatch_positioned_sequence_text(
     void* command_stream) noexcept;
 

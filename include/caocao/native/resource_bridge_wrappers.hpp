@@ -42,8 +42,8 @@ void reset_resource_bridge_dependencies() noexcept;
 std::uint32_t __fastcall initialize_resource_state(
     void* receiver, void* unused_edx) noexcept;
 
-// Forward the receiver and five stack arguments to
-// 0x0040B19E, then return the original receiver.
+// Forward the receiver and five stack arguments to the recovered resource-list
+// constructor, then return the original receiver.
 std::uint32_t __fastcall construct_resource_bridge(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
@@ -58,7 +58,8 @@ std::uint32_t __fastcall construct_icon_bridge(
 
 // Build the current-directory path from the
 // resource-name argument, load that library, construct the icon list through
-// 0x0040B19E with the fixed tail argument 100, write the returned list into the
+// the recovered resource-list constructor with the fixed tail argument 100,
+// write the returned list into the
 // receiver, free the library and return the stored list. The fifth stack
 // argument participates in the native ret 0x14 cleanup but is otherwise unused.
 std::uint32_t __fastcall construct_icon_resource(

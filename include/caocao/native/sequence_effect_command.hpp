@@ -23,14 +23,14 @@ void reset_sequence_effect_command_dependencies() noexcept;
 // Read side selector 0x26, action selector 0x4D
 // and value selector 0x26, rejecting every low-word 0x8000 with five, then
 // dispatch fixed receiver 0x004B3C80 with both low words and the action low
-// byte through 0x00448394.
+// byte through the recovered five-mode effect command.
 std::uint32_t __cdecl dispatch_sequence_effect_command(
     void* command_stream) noexcept;
 
 // Read side selector 0x26, action selector 0x4E
 // and value selector 0x26, rejecting every low-word 0x8000 with five, then
 // dispatch fixed receiver 0x004B3C80 with both low words and the action low
-// byte through 0x0044847B.
+// byte through the recovered three-mode clear command.
 std::uint32_t __cdecl dispatch_sequence_effect_clear_command(
     void* command_stream) noexcept;
 

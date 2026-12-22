@@ -28,8 +28,8 @@ void reset_action_status_dispatch_dependencies() noexcept;
 // text pointer, returning five for either low-word 0x8000 sentinel or the
 // 0x80000000 source sentinel. Outside mode three, or for a second word of
 // 0xFFFF, return one without touching text. Otherwise copy through 0x004179A5
-// into a 0x404-byte buffer and dispatch it with both low words through
-// 0x00459777. Return one.
+// into a 0x404-byte buffer and dispatch it with both low words through the
+// recovered low-word status-text dispatcher. Return one.
 std::uint32_t __cdecl dispatch_action_status_text(
     void* command_stream) noexcept;
 

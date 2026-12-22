@@ -40,8 +40,8 @@ void __fastcall reset_forwarded_object(
 void __fastcall close_forwarded_dialog(
     void* receiver, void* unused_edx, std::uint32_t value) noexcept;
 
-// Read the first two bytes of the supplied pair
-// and forward them with the two dwords to 0x00442B03.
+// Read the first two bytes of the supplied pair and forward them with the two
+// dwords to the recovered byte-pair dialog dispatcher.
 void __fastcall dispatch_byte_pair(
     void* receiver, void* unused_edx, const std::uint8_t* bytes,
     std::uint32_t first, std::uint32_t second) noexcept;

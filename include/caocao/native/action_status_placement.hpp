@@ -28,8 +28,9 @@ void reset_action_status_placement_dependencies() noexcept;
 // Read two selector-4 dwords, selector 0x10 and
 // two selector-0x26 words, rejecting both string sentinels and every low-word
 // 0x8000. Replace each 0xFFFF side with zero. In mode three, selector-0x10 low
-// word zero invokes 0x00456140 with kind 0x1A and both sides, while low word
-// one invokes 0x004567C1 with flag zero and the first side. Return one.
+// word zero invokes the kind-selected placement dispatcher with kind 0x1A and
+// both sides, while low word one invokes the flag-selected placement dispatcher
+// with flag zero and the first side. Return one.
 std::uint32_t __cdecl dispatch_action_status_placement(
     void* command_stream) noexcept;
 

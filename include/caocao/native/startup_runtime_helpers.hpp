@@ -37,14 +37,14 @@ void __stdcall guarded_masked_draw(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask) noexcept;
 
-// Dereference the supplied exception pointer once,
-// inspect the first dword of the resulting record, call 0x00482770 only for
-// native C++ exception code 0xE06D7363, then return zero in every case.
+// Dereference the supplied exception pointer once, inspect the first dword of
+// the resulting record, call the recovered main-runtime termination entry only
+// for native C++ exception code 0xE06D7363, then return zero in every case.
 std::uint32_t __cdecl dispatch_exception_or_abort(
     const void* const* exception_pointer) noexcept;
 
-// Tail-forward to 0x00483E80 and preserve the EAX
-// result if the native termination path is replaced by a returning test hook.
+// Tail-forward to the recovered run-time termination entry and preserve EAX if
+// the native termination path is replaced by a returning test hook.
 std::uint32_t __cdecl abort_via_run() noexcept;
 
 }  // namespace caocao::native

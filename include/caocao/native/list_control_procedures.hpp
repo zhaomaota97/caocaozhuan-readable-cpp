@@ -79,13 +79,13 @@ std::uint32_t __stdcall list_control_window_run_slot_2(
     std::uintptr_t lparam) noexcept;
 
 // Bind global receiver 0x004B68E0 at
-// WM_INITDIALOG and forward through 0x0046C065.
+// WM_INITDIALOG and forward through the recovered list-control initializer.
 std::uint32_t __stdcall list_control_window_run_slot_3(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
 // Bind global receiver 0x004B68E4 at
-// WM_INITDIALOG and forward through 0x004680E7.
+// WM_INITDIALOG and forward through the recovered list-control window router.
 std::uint32_t __stdcall list_control_window_run_slot_4(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
