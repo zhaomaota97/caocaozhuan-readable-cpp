@@ -6756,3 +6756,22 @@ python tools/run_action_unit_selection_differential.py `
 
 All twenty-seven snapshots match with output SHA-256
 `082c03998dea788f97661949c29839f2d938f8222b83301bfdaeaf2b617126d7`.
+
+The action-unit message formatter `0x0040C02F` is differential-verified with
+eight native snapshots. The suite executes the shipped function, replaces the
+class-byte, random-modulo and 200-byte record-loader boundaries, and compares
+both the ordered dependency calls and the complete produced text. Coverage
+includes direct records from the beginning, middle and final table positions,
+indirect class/random selection, zero- and high-class bytes, empty records,
+mixed escapes, bare backslashes and a trailing backslash.
+
+```powershell
+python tools/run_action_unit_message_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_unit_message_probe.exe `
+  --output verification/action-unit-message.json
+```
+
+All eight snapshots match with output SHA-256
+`3a4af0061e77bfaabbac865bcfdac7cbb7782aba6e2ae07089d0469391c20183`.

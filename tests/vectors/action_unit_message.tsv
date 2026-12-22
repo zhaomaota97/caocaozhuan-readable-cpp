@@ -1,0 +1,9 @@
+name	unit	class	random	payload
+direct-zero	00	00	00	616263
+direct-one-escaped-newline	01	00	00	615c6e62
+direct-last-table-order	20	00	00	5c6e6c656164
+direct-77-trailing-backslash	77	00	00	747261696c5c
+unknown-bare-backslash	05	00	00	626172655c78
+unknown-mixed-escapes	08	01	02	615c715c6e63
+unknown-empty-record	08	ff	02	
+direct-two-prefix	02	00	00	6d61782d

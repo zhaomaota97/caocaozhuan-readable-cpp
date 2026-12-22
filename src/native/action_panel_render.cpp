@@ -5,6 +5,7 @@
 #include <caocao/native/action_restore_sequence.hpp>
 #include <caocao/native/action_special_image_preview.hpp>
 #include <caocao/native/action_unit_selection.hpp>
+#include <caocao/native/action_unit_message.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -61,7 +62,7 @@ const ActionPanelRenderDependencies kDefaultDependencies = {
     &default_coordinates,
     &default_follow_unit,
     &random_less_than_47fb32,
-    nullptr,
+    &format_action_unit_message_40c02f,
     &default_refresh_map,
     &apply_restored_unit_action_45965d,
     nullptr,
