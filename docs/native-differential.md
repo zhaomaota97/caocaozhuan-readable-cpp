@@ -7251,3 +7251,22 @@ python tools/run_action_dialog_enable_state_differential.py `
 
 All six snapshots match with output SHA-256
 `569679e8e073116b97cdd7c7acc566da3363379be3b8baaf0060c48bb6006f3b`.
+
+The action-dialog rectangle refresh `0x00469A5E` is differential-verified with
+four native snapshots. The suite replaces `GetDlgItem`, `InvalidateRect`,
+`UpdateWindow`, and the child-parent rectangle query `0x00461B6A`; it compares
+dialog loads, fixed control order `0x58E/0x58F`, the reused stack rectangle,
+erase flag zero, update ordering and unchanged receiver state. The readable
+enable-state path now calls this implementation instead of jumping to the
+native address.
+
+```powershell
+python tools/run_action_dialog_rectangle_refresh_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_rectangle_refresh_probe.exe `
+  --output verification/action-dialog-rectangle-refresh.json
+```
+
+All four snapshots match with output SHA-256
+`98b7ddaca6b5de93bf1e1674282b84d072a9b417c9e362ff2c3d4f2e3fa968ee`.

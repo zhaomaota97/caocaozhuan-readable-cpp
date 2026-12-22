@@ -1,4 +1,5 @@
 #include <caocao/native/action_dialog_enable_state.hpp>
+#include <caocao/native/action_dialog_rectangle_refresh.hpp>
 
 #include <array>
 #include <cstddef>
@@ -40,9 +41,7 @@ std::int32_t __stdcall default_show_window(
 
 void __fastcall default_refresh_rectangles(
     void* receiver, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00469A5EU))(
-      receiver, nullptr);
+  refresh_action_dialog_control_rectangles_469a5e(receiver, nullptr);
 }
 
 std::int32_t __stdcall default_send_message(

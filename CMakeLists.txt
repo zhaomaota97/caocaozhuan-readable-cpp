@@ -31,6 +31,7 @@ add_library(caocao_core
   src/native/action_dialog_action_commit.cpp
   src/native/action_dialog_unit_details.cpp
   src/native/action_dialog_enable_state.cpp
+  src/native/action_dialog_rectangle_refresh.cpp
   src/native/action_commands.cpp
   src/native/action_list.cpp
   src/native/action_panel_message.cpp
@@ -2504,6 +2505,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_enable_state
     COMMAND action_dialog_enable_state_test)
+
+  add_executable(action_dialog_rectangle_refresh_probe
+    tests/support/action_dialog_rectangle_refresh_probe.cpp)
+  target_link_libraries(action_dialog_rectangle_refresh_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_rectangle_refresh_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_rectangle_refresh_test
+    tests/action_dialog_rectangle_refresh_test.cpp)
+  target_link_libraries(action_dialog_rectangle_refresh_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_rectangle_refresh_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_rectangle_refresh_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_rectangle_refresh
+    COMMAND action_dialog_rectangle_refresh_test)
 
   add_executable(map_picture_overlay_test
     tests/map_picture_overlay_test.cpp)
