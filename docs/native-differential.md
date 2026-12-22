@@ -6445,3 +6445,21 @@ python tools/run_action_record_availability_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `381615656fa15a198c30e23fdaddbff4f67deaa4ca105d1b5be1db213448e9c9`.
+
+The action-record removal path `0x00468CDC` is differential-verified with twelve
+native snapshots. The suite replaces the three indexed getters, controller scan
+and triplet store, and installs a controlled vtable+0x58 target in the spawned
+original. It compares the repeated first getter, scan-block byte positions,
+signed 199/200 boundary, changed second read, high action words, missing-action
+early success and store arguments.
+
+```powershell
+python tools/run_action_record_removal_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_removal_probe.exe `
+  --output verification/action-record-removal.json
+```
+
+All twelve snapshots match with output SHA-256
+`be478b8f053e7c8ee95a28c392770eeac14c00d41f8729346f521a53e2070af9`.

@@ -109,6 +109,7 @@ add_library(caocao_core
   src/native/action_record_refresh.cpp
   src/native/action_record_apply.cpp
   src/native/action_record_availability.cpp
+  src/native/action_record_removal.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1461,6 +1462,20 @@ if(BUILD_TESTING)
     tests/support/action_record_availability_probe.cpp)
   target_link_libraries(action_record_availability_probe PRIVATE caocao_core)
   target_include_directories(action_record_availability_probe PRIVATE tests/support)
+
+  add_executable(action_record_removal_test
+    tests/action_record_removal_test.cpp)
+  target_link_libraries(action_record_removal_test PRIVATE caocao_core)
+  target_include_directories(action_record_removal_test PRIVATE tests)
+  target_compile_definitions(action_record_removal_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_removal
+    COMMAND action_record_removal_test)
+
+  add_executable(action_record_removal_probe
+    tests/support/action_record_removal_probe.cpp)
+  target_link_libraries(action_record_removal_probe PRIVATE caocao_core)
+  target_include_directories(action_record_removal_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)
