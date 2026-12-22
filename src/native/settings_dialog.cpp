@@ -9,6 +9,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/simple_dialog_forwarders.hpp>
 #include <caocao/native/settings_tab_switch.hpp>
 #include <caocao/native/settings_window_initialization.hpp>
 #include <caocao/native/styled_text_renderer.hpp>
@@ -125,6 +126,11 @@ void __cdecl default_render_stats(
       device_context, control, action_record);
 }
 
+void __fastcall default_set_settings_mode(
+    void* receiver, void* unused_edx, std::uint32_t mode) noexcept {
+  close_forwarded_dialog_45bab4(receiver, unused_edx, mode);
+}
+
 std::uint8_t __fastcall default_find_unit(
     const std::uint16_t* identifier, void* unused_edx) noexcept {
   return find_unit_by_record_identity_477adc(identifier, unused_edx);
@@ -239,8 +245,14 @@ const SettingsStatDependencies kDefaultStatDependencies = {
     &default_render_text,
 };
 
+const SettingsModeCommandDependencies kDefaultModeDependencies = {
+    &default_set_settings_mode,
+};
+
 SettingsDialogState current_state = kDefaultState;
 SettingsDialogDependencies current_dependencies = kDefaultDependencies;
+SettingsModeCommandDependencies current_mode_dependencies =
+    kDefaultModeDependencies;
 SettingsStatDependencies current_stat_dependencies =
     kDefaultStatDependencies;
 
@@ -266,6 +278,11 @@ SettingsDialogDependencies& settings_dialog_dependencies() noexcept {
   return current_dependencies;
 }
 
+SettingsModeCommandDependencies&
+settings_mode_command_dependencies() noexcept {
+  return current_mode_dependencies;
+}
+
 SettingsStatDependencies& settings_stat_dependencies() noexcept {
   return current_stat_dependencies;
 }
@@ -278,8 +295,48 @@ void reset_settings_dialog_dependencies() noexcept {
   current_dependencies = kDefaultDependencies;
 }
 
+void reset_settings_mode_command_dependencies() noexcept {
+  current_mode_dependencies = kDefaultModeDependencies;
+}
+
 void reset_settings_stat_dependencies() noexcept {
   current_stat_dependencies = kDefaultStatDependencies;
+}
+
+std::uint32_t __fastcall dispatch_settings_mode_command(
+    void* receiver, void*, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
+  auto& hooks = current_mode_dependencies;
+  if (message == 0x0111U) {
+    const auto identifier = static_cast<std::uint32_t>(wparam) & 0xFFFFU;
+    switch (identifier) {
+      case 0x0507U:
+        hooks.set_mode(
+            static_cast<std::uint8_t*>(receiver) + 0x24U, nullptr, 1U);
+        break;
+      case 0x0508U:
+        hooks.set_mode(
+            static_cast<std::uint8_t*>(receiver) + 0x24U, nullptr, 2U);
+        break;
+      case 0x0509U:
+        hooks.set_mode(
+            static_cast<std::uint8_t*>(receiver) + 0x24U, nullptr, 3U);
+        break;
+      case 0x050BU:
+        hooks.set_mode(
+            static_cast<std::uint8_t*>(receiver) + 0x24U, nullptr, 4U);
+        break;
+      default:
+        break;
+    }
+  }
+
+  const auto* const table = *static_cast<void* const*>(receiver);
+  using DispatchEntry = std::uint32_t (__fastcall*)(
+      void*, void*, std::uint32_t, std::uintptr_t, std::uintptr_t) noexcept;
+  const auto dispatch = reinterpret_cast<DispatchEntry>(
+      static_cast<void* const*>(table)[1]);
+  return dispatch(receiver, nullptr, message, wparam, lparam);
 }
 
 std::uint32_t __stdcall dispatch_settings_dialog_479164(

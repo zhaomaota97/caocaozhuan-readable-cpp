@@ -32,6 +32,8 @@ using SettingsDialogSignedSumEntry = std::uint32_t (__cdecl*)(
     std::uint32_t limit) noexcept;
 using SettingsDialogRenderStatsEntry = void (__cdecl*)(
     void* device_context, void* control, const void* action_record) noexcept;
+using SettingsDialogModeEntry = void (__fastcall*)(
+    void* receiver, void* unused_edx, std::uint32_t mode) noexcept;
 
 struct SettingsDialogState {
   std::uint32_t* selected_record_index;
@@ -60,6 +62,10 @@ struct SettingsDialogDependencies {
   SettingsDialogUnsignedSubtractEntry unsigned_subtract;
   SettingsDialogSignedSumEntry signed_sum;
   SettingsDialogRenderStatsEntry render_stats;
+};
+
+struct SettingsModeCommandDependencies {
+  SettingsDialogModeEntry set_mode;
 };
 
 using SettingsStatFindUnitEntry = std::uint8_t (__fastcall*)(
@@ -105,10 +111,20 @@ struct SettingsStatDependencies {
 
 SettingsDialogState& settings_dialog_state() noexcept;
 SettingsDialogDependencies& settings_dialog_dependencies() noexcept;
+SettingsModeCommandDependencies&
+settings_mode_command_dependencies() noexcept;
 SettingsStatDependencies& settings_stat_dependencies() noexcept;
 void reset_settings_dialog_state() noexcept;
 void reset_settings_dialog_dependencies() noexcept;
+void reset_settings_mode_command_dependencies() noexcept;
 void reset_settings_stat_dependencies() noexcept;
+
+// Native function 0x0045BC23. Map command notifications 0x507/0x508/0x509/
+// 0x50B to display modes 1/2/3/4 on the receiver's +0x24 child, then forward
+// the original message to virtual slot +4 and preserve its complete EAX result.
+std::uint32_t __fastcall dispatch_settings_mode_command(
+    void* receiver, void* unused_edx, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept;
 
 // Native function 0x00479164. Secondary settings dialog procedure with the
 // shipped stdcall `ret 16` boundary. Every handled and unhandled path returns

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "settings-mode-command",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "89d57e25bc9c971dce32b78a791f8eaf3b2045b2b8f8c5a63a9c4aac13d1406d",
+  "vectorCount": 8,
+  "outputSha256": "b9511b08e988612e153f527239973ed80e77078f6586894c0689e3e116c9cace",
+  "procedures": [
+    "0x0045BC23"
+  ]
+}

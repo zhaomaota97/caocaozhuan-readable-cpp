@@ -8054,6 +8054,26 @@ python tools\run_action_dialog_slot_locate_differential.py `
 All six snapshots match with output SHA-256
 `19f382792b346c4d0e96cd727507e943e26fe8aa10694b7ca77df1f0db6cde28`.
 
+The settings-mode command dispatcher `0x0045BC23` is differential-verified with
+eight native snapshots. The suite replaces the mode setter and virtual message
+dispatch boundaries, then compares their ordered call stream, exact receiver
+offset, complete message arguments and return value. Vectors cover all four
+recognized command identifiers, an unrecognized neighboring identifier, a high
+`wParam` half that must be ignored, another window message and a destroy message.
+WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_settings_mode_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\settings_mode_command_probe.exe `
+  --vectors tests\vectors\settings_mode_command.tsv `
+  --output verification\settings-mode-command.json
+```
+
+All eight snapshots match with output SHA-256
+`b9511b08e988612e153f527239973ed80e77078f6586894c0689e3e116c9cace`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

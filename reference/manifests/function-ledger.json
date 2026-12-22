@@ -27249,8 +27249,8 @@
         "bytes": 153,
         "calleeCount": 1,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/settings_dialog.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045bc23"
       },
       {
