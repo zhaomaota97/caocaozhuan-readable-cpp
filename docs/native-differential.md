@@ -8686,6 +8686,25 @@ python tools\run_sequence_candidate_preferences_differential.py `
 All eight snapshots match with output SHA-256
 `19374659208c2965d4cd4de3fa065b340601ccc2cc987f2ab272fa460193edfc`.
 
+The action candidate-state initializer `0x00412230` is differential-verified
+with five native snapshots. Native execution keeps the shipped clearing loops,
+fixed-state record arithmetic and candidate-copy loop, replacing only the
+indexed store, status reset and nested-record resolution boundaries. Coverage
+includes an empty candidate list, sequential and duplicate candidates, the last
+record index `0x72`, and index zero while comparing every one of the `0x100`
+cleared dwords plus both observed fields of all `0x73` records.
+
+```powershell
+python tools\run_action_candidate_state_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_candidate_state_probe.exe `
+  --output verification\action_candidate_state.json
+```
+
+All five snapshots match with output SHA-256
+`f2709428aa75184caf39661d970f7456d33e50525581904d54adcc54718e8a0c`.
+
 The sequence text panel commands `0x004175FC` and `0x00417701` are
 differential-verified with ten native snapshots. The worker keeps both shipped
 orchestration functions and replaces only the verified selector, text-copy,

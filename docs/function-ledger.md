@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00412230` | Clear `0x100` indexed command dwords, reset status objects, mark all `0x73` nested records at fixed scene state `0x00492F90` with identity `0xFFFF` and field `+8` zero, copy fixed candidate indices from `0x0048B350` into matching records until `0xFFFF`, and return `1` | `initialize_action_candidate_state` | `differential-verified` |
 | `0x00415B45` | Read selector `0x2E`; return `5` for low-word `0x8000`; otherwise read selector `4` as a candidate limit and return `5` for dword `0x80000000`, load five selector-`0x38` preferred and five selector-`0x39` excluded values, replace zero with one and store the low byte, then close fixed status windows `0x00496F38` when the selector low word is zero or initialize them with wait zero otherwise and return `1` | `load_sequence_candidate_preferences` | `differential-verified` |
 | `0x00413B3D` | Parse selector `4` and selector-`5` text; reject low-word `0x8000` and dword `0x80000000`; copy through `0x004179A5`, derive zero-saturating `side-1` through `0x0047FAD0`, store it at fixed state byte `0x06`, and show the byte selector with copied text through `0x0040B940` | `show_selected_startup_action_text` | `differential-verified` |
 | `0x00417143` | Parse identity selector `2` and X/Y selector `4` words; reject low-word `0x8000` and identities at or above `0x200`, otherwise show fixed `0x004B2B98` through `0x004331BE` with the coordinate low words | `show_selected_unit_frame` | `differential-verified` |

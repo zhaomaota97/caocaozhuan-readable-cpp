@@ -81,6 +81,7 @@ add_library(caocao_core
   src/native/unit_coordinate_placement.cpp
   src/native/scene_control_flags.cpp
   src/native/sequence_candidate_tables.cpp
+  src/native/action_candidate_state.cpp
   src/native/sequence_text_panel_dispatch.cpp
   src/native/unit_frame_command_dispatch.cpp
   src/native/startup_action_text.cpp
@@ -2474,6 +2475,19 @@ if(BUILD_TESTING)
   target_link_libraries(sequence_candidate_preferences_probe PRIVATE caocao_core)
   target_include_directories(sequence_candidate_preferences_probe
     PRIVATE tests/support)
+
+  add_executable(action_candidate_state_test
+    tests/action_candidate_state_test.cpp)
+  target_link_libraries(action_candidate_state_test PRIVATE caocao_core)
+  target_include_directories(action_candidate_state_test PRIVATE tests/support)
+  add_test(NAME action_candidate_state
+    COMMAND action_candidate_state_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_candidate_state.tsv)
+
+  add_executable(action_candidate_state_probe
+    tests/support/action_candidate_state_probe.cpp)
+  target_link_libraries(action_candidate_state_probe PRIVATE caocao_core)
+  target_include_directories(action_candidate_state_probe PRIVATE tests/support)
 
   add_executable(sequence_text_panel_dispatch_test
     tests/sequence_text_panel_dispatch_test.cpp)
