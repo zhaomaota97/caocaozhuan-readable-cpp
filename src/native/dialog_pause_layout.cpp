@@ -112,6 +112,33 @@ std::uint32_t __fastcall default_height(const void* layout, void*) noexcept {
   return field_u32_455e6b(layout);
 }
 
+std::uint8_t __cdecl default_action_record_is_clear(
+    std::uint32_t action_index) noexcept {
+  return action_record_configuration_is_clear_41a190(action_index) ? 1U : 0U;
+}
+
+std::uint8_t __fastcall default_record_is_below_class_limit(
+    const void* unit_record, void*) noexcept {
+  return record_byte_04_is_below_23(
+      static_cast<const std::uint8_t*>(unit_record)) ? 1U : 0U;
+}
+
+std::uint32_t __fastcall default_initialize_layout(
+    void* receiver, void* unused_edx) noexcept {
+  return initialize_dialog_pause_layout(receiver, unused_edx);
+}
+
+void __fastcall default_run_pause_transition(void* receiver, void*) noexcept {
+  using RawEntry = void(__fastcall*)(void*, void*);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004486F4U))(
+      receiver, nullptr);
+}
+
+void __fastcall default_refresh_pause_image(
+    void* record, void*, std::uint32_t state) noexcept {
+  refresh_action_image_43fd34(record, nullptr, state);
+}
+
 constexpr DialogPauseLayoutDependencies kDefaultDependencies = {
     &default_width,
     &default_height,
@@ -179,6 +206,17 @@ constexpr DialogPauseFinalizeDependencies kDefaultFinalizeDependencies = {
 DialogPauseFinalizeDependencies finalize_dependencies =
     kDefaultFinalizeDependencies;
 
+constexpr DialogPauseBuildDependencies kDefaultBuildDependencies = {
+    &default_action_record_is_clear,
+    &default_find_unit_index,
+    &default_record_is_below_class_limit,
+    &default_initialize_layout,
+    &default_run_pause_transition,
+    &default_refresh_pause_image,
+};
+
+DialogPauseBuildDependencies build_dependencies = kDefaultBuildDependencies;
+
 }  // namespace
 
 DialogPauseLayoutDependencies& dialog_pause_layout_dependencies() noexcept {
@@ -196,6 +234,14 @@ dialog_pause_finalize_dependencies() noexcept {
 
 void reset_dialog_pause_finalize_dependencies() noexcept {
   finalize_dependencies = kDefaultFinalizeDependencies;
+}
+
+DialogPauseBuildDependencies& dialog_pause_build_dependencies() noexcept {
+  return build_dependencies;
+}
+
+void reset_dialog_pause_build_dependencies() noexcept {
+  build_dependencies = kDefaultBuildDependencies;
 }
 
 std::uint32_t __fastcall initialize_dialog_pause_layout(
@@ -342,6 +388,53 @@ void __fastcall finalize_dialog_pause_layout(
       hooks.record_byte(second_action, nullptr));
   hooks.set_action_digit(
       second_action, nullptr, digit + secondary_delta, 1);
+}
+
+void __fastcall build_dialog_pause_pair(
+    void* receiver, void*, std::uint32_t first_action,
+    std::uint32_t second_action) noexcept {
+  auto& hooks = build_dependencies;
+  auto first_index = first_action;
+  auto second_index = second_action;
+
+  if (hooks.action_record_is_clear(first_index) != 0U) {
+    first_index = second_action;
+    second_index = first_action;
+  } else if (hooks.action_record_is_clear(second_index) == 0U) {
+    const auto first_action_address = kActionRecordBase +
+        first_index * kActionRecordStride;
+    const auto unit_index = hooks.find_unit_index(
+        reinterpret_cast<const std::uint16_t*>(
+            static_cast<std::uintptr_t>(first_action_address)),
+        nullptr);
+    const auto unit_address = kUnitRecordBase +
+        static_cast<std::uint32_t>(unit_index) * kUnitRecordStride;
+    if (hooks.record_is_below_class_limit(
+            reinterpret_cast<const void*>(
+                static_cast<std::uintptr_t>(unit_address)),
+            nullptr) != 0U) {
+      first_index = second_action;
+      second_index = first_action;
+    }
+  }
+
+  store_value(receiver, 0x0CU, first_index);
+  store_value(receiver, 0x38U, second_index);
+  const auto initialized = hooks.initialize_layout(receiver, nullptr);
+  store_value(receiver, 0x00U, initialized);
+  if (initialized == 0U) return;
+
+  hooks.run_transition(receiver, nullptr);
+  store_byte(receiver, 0x12U, 1U);
+  store_byte(receiver, 0x3EU, 3U);
+  hooks.refresh_image(
+      reinterpret_cast<void*>(
+          static_cast<std::uintptr_t>(load_value(receiver, 0x08U))),
+      nullptr, 1U);
+  hooks.refresh_image(
+      reinterpret_cast<void*>(
+          static_cast<std::uintptr_t>(load_value(receiver, 0x34U))),
+      nullptr, 0U);
 }
 
 }  // namespace caocao::native

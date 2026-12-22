@@ -39,6 +39,16 @@ using DialogPauseFinalizeByteEntry = std::uint8_t(__fastcall*)(
 using DialogPauseFinalizeDigitEntry = void(__fastcall*)(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh) noexcept;
+using DialogPauseActionPredicateEntry = std::uint8_t(__cdecl*)(
+    std::uint32_t action_index) noexcept;
+using DialogPauseUnitPredicateEntry = std::uint8_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
+using DialogPauseInitializeEntry = std::uint32_t(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using DialogPauseTransitionEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx) noexcept;
+using DialogPauseImageRefreshEntry = void(__fastcall*)(
+    void* record, void* unused_edx, std::uint32_t state) noexcept;
 
 struct DialogPauseFinalizeDependencies {
   DialogPauseFinalizeRefreshEntry refresh_image;
@@ -51,11 +61,22 @@ struct DialogPauseFinalizeDependencies {
   DialogPauseFinalizeDigitEntry set_action_digit;
 };
 
+struct DialogPauseBuildDependencies {
+  DialogPauseActionPredicateEntry action_record_is_clear;
+  DialogPauseLayoutFindUnitEntry find_unit_index;
+  DialogPauseUnitPredicateEntry record_is_below_class_limit;
+  DialogPauseInitializeEntry initialize_layout;
+  DialogPauseTransitionEntry run_transition;
+  DialogPauseImageRefreshEntry refresh_image;
+};
+
 DialogPauseLayoutDependencies& dialog_pause_layout_dependencies() noexcept;
 void reset_dialog_pause_layout_dependencies() noexcept;
 DialogPauseFinalizeDependencies&
 dialog_pause_finalize_dependencies() noexcept;
 void reset_dialog_pause_finalize_dependencies() noexcept;
+DialogPauseBuildDependencies& dialog_pause_build_dependencies() noexcept;
+void reset_dialog_pause_build_dependencies() noexcept;
 
 // Native function 0x004495F8. Resolve both action and unit records, derive
 // the pause/dialog rectangles from the signed 0x30-cell layout dimensions,
@@ -71,5 +92,13 @@ std::uint32_t __fastcall initialize_dialog_pause_layout(
 // digit when its record byte five is zero.
 void __fastcall finalize_dialog_pause_layout(
     void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x0044999F. Select the action-pair order from the two
+// configuration predicates and the first unit's class, run the layout
+// initializer, and only publish the transition and image states when that
+// initialization succeeds.
+void __fastcall build_dialog_pause_pair(
+    void* receiver, void* unused_edx, std::uint32_t first_action,
+    std::uint32_t second_action) noexcept;
 
 }  // namespace caocao::native

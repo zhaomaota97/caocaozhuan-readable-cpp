@@ -2312,6 +2312,19 @@ if(BUILD_TESTING)
   target_link_libraries(dialog_pause_finalize_probe PRIVATE caocao_core)
   target_include_directories(dialog_pause_finalize_probe PRIVATE tests/support)
 
+  add_executable(dialog_pause_build_test
+    tests/dialog_pause_build_test.cpp)
+  target_link_libraries(dialog_pause_build_test PRIVATE caocao_core)
+  target_include_directories(dialog_pause_build_test PRIVATE tests/support)
+  add_test(NAME dialog_pause_build
+    COMMAND dialog_pause_build_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/dialog_pause_build.tsv)
+
+  add_executable(dialog_pause_build_probe
+    tests/support/dialog_pause_build_probe.cpp)
+  target_link_libraries(dialog_pause_build_probe PRIVATE caocao_core)
+  target_include_directories(dialog_pause_build_probe PRIVATE tests/support)
+
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)
   target_link_libraries(campaign_transition_overlay_test PRIVATE caocao_core)
