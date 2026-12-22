@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_window_procedure.hpp>
 
+#include <caocao/native/action_dialog_initialization.hpp>
 #include <caocao/native/action_dialog_visibility_mode.hpp>
 
 #include <cstddef>
@@ -73,7 +74,7 @@ Function native_entry(std::uintptr_t address) noexcept {
 }
 
 void __fastcall default_initialize_46aeb8(void* receiver, void*) noexcept {
-  native_entry<void(__fastcall*)(void*, void*)>(0x0046AEB8U)(receiver, nullptr);
+  initialize_action_dialog_46aeb8(receiver, nullptr);
 }
 
 void __fastcall default_close_46af6e(void* receiver, void*, std::uint8_t mode) noexcept {

@@ -7434,3 +7434,21 @@ python tools/run_action_dialog_visibility_mode_differential.py `
 
 All nine snapshots match with output SHA-256
 `7bf6fe809c346b3b62c26a6aeaa9d69fbcf2060165d9e272be30252ee9f55d18`.
+
+The action-dialog initialization `0x0046AEB8` is differential-verified with four
+native snapshots. The suite replaces window centering, fixed-state access,
+dialog-item lookup and integer publication, window tracking, column layout and
+message delivery. It checks exact call order, both receiver handles, fixed state
+and table addresses, the `0x56D` to `+0x27C` attachment, controls `0x5B1/0x3EB`
+and the final `0x130C` message.
+
+```powershell
+python tools/run_action_dialog_initialization_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_initialization_probe.exe `
+  --output verification/action-dialog-initialization.json
+```
+
+All four snapshots match with output SHA-256
+`f615d2f737c60d0c51bd05b6f7a24ca1b13a3b66fb20c43de81593326e6419f5`.
