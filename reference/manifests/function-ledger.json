@@ -29661,8 +29661,8 @@
         "bytes": 170,
         "calleeCount": 6,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_dialog_setup.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0046878a"
       },
       {

@@ -8,9 +8,29 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'action_dialog_role_reset.tsv'
+DEFAULT_ROLE_RESET_VECTORS = (
+    ROOT / 'tests' / 'vectors' / 'action_dialog_role_reset.tsv')
+DEFAULT_RECORD_ORDER_VECTORS = (
+    ROOT / 'tests' / 'vectors' / 'action_dialog_setup.tsv')
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
-PROCEDURES = (0x0046B32A,)
+OPERATIONS = {
+    'role-reset': {
+        'vectors': DEFAULT_ROLE_RESET_VECTORS,
+        'procedure': 0x0046B32A,
+        'record_fill': 0x0046677D,
+        'record_prefix': 'records',
+        'suite': 'action-dialog-role-reset',
+        'label': 'action dialog role reset',
+    },
+    'record-order': {
+        'vectors': DEFAULT_RECORD_ORDER_VECTORS,
+        'procedure': 0x0046878A,
+        'record_fill': 0x00466B2D,
+        'record_prefix': 'actions',
+        'suite': 'action-dialog-record-order',
+        'label': 'action dialog record order initialization',
+    },
+}
 
 FRIDA_SOURCE = r'''
 const moduleBase = Process.getModuleByName('Ekd5.exe').base;
@@ -73,9 +93,9 @@ const reset = new NativeCallback(() => {
 }, 'void', [], 'mscdecl');
 const records = new NativeCallback(
     (receiver, recordPointer, filter, predicate, fillValues) => {
-      event('records=' + hex32(offset(recordPointer)) + ':' + hex32(filter) +
-            ':' + hex32(predicate) + ':' + hex32(fillValues) +
-            ';records-receiver=' + hex32(offset(receiver)));
+      event(__RECORD_PREFIX__ + '=' + hex32(offset(recordPointer)) + ':' +
+            hex32(filter) + ':' + hex32(predicate) + ':' + hex32(fillValues) +
+            ';' + __RECORD_PREFIX__ + '-receiver=' + hex32(offset(receiver)));
       return 0x1234;
     }, 'int', ['pointer', 'pointer', 'uint', 'pointer', 'int'], 'mscdecl');
 const currentRole = new NativeCallback((_receiver, value, condition) => {
@@ -94,14 +114,16 @@ keepAlive.push(sendMessage, initialize, reset, records, currentRole, layout,
 const sendSlot = moduleBase.add(sendIat);
 Memory.protect(sendSlot, Process.pointerSize, 'rw-');
 sendSlot.writePointer(sendMessage);
-const focusSlot = moduleBase.add(focusIat);
-Memory.protect(focusSlot, Process.pointerSize, 'rw-');
-focusSlot.writePointer(focus);
+if (focusIat !== null) {
+  const focusSlot = moduleBase.add(focusIat);
+  Memory.protect(focusSlot, Process.pointerSize, 'rw-');
+  focusSlot.writePointer(focus);
+}
 Interceptor.replace(address(0x463cfb),
                     makeThiscallCallbackWrapper(initialize, 2, 2));
 Interceptor.replace(address(0x4676ef),
                     makeThiscallCallbackWrapper(reset, 0, 0));
-Interceptor.replace(address(0x46677d),
+Interceptor.replace(address(__RECORD_FILL_ADDRESS__),
                     makeThiscallCallbackWrapper(records, 4, 4));
 Interceptor.replace(address(0x464d2b),
                     makeThiscallCallbackWrapper(currentRole, 2, 2));
@@ -109,9 +131,9 @@ Interceptor.replace(address(0x4640cd),
                     makeThiscallCallbackWrapper(layout, 0, 0));
 Interceptor.flush();
 
-const resetRecords = new NativeFunction(
-    address(0x46b32a), 'void', ['pointer'], 'thiscall');
-keepAlive.push(resetRecords);
+const invokeProcedure = new NativeFunction(
+    address(__PROCEDURE_ADDRESS__), 'void', ['pointer'], 'thiscall');
+keepAlive.push(invokeProcedure);
 function snapshot(vector) {
   current = vector;
   events = '';
@@ -121,7 +143,7 @@ function snapshot(vector) {
   receiver.add(0x10).writeU32(vector.window >>> 0);
   receiver.add(0x14).writeU32(vector.high >>> 0);
   receiver.add(0x14).writeU8(vector.mode & 0xff);
-  resetRecords(receiver);
+  invokeProcedure(receiver);
   const state = fnv1a(receiver.add(0x10), 0x100);
   return events + 'state=' + hex32(state);
 }
@@ -146,11 +168,11 @@ def reference_digest():
   raise RuntimeError('Ekd5.exe is absent from the reference manifest')
 
 
-def load_vectors(path):
+def load_vectors(path, label):
   with Path(path).open(newline='', encoding='utf-8') as stream:
     rows = list(csv.DictReader(stream, delimiter='\t'))
   if len(rows) == 0:
-    raise ValueError('action dialog role reset vector file is empty')
+    raise ValueError(label + ' vector file is empty')
   return [{
       'name': row['name'],
       'window': int(row['window'], 16),
@@ -172,7 +194,8 @@ def find_import_iat(executable, imported_name):
   raise RuntimeError(imported_name + ' import is absent')
 
 
-def run_native(vectors, executable, working_directory, send_iat, focus_iat):
+def run_native(vectors, executable, working_directory, send_iat, focus_iat,
+               operation):
   import frida
   finished = threading.Event()
   payloads = []
@@ -193,7 +216,12 @@ def run_native(vectors, executable, working_directory, send_iat, focus_iat):
   source = (FRIDA_SOURCE
             .replace('__VECTORS__', json.dumps(vectors, separators=(',', ':')))
             .replace('__IAT__', str(send_iat))
-            .replace('__FOCUS_IAT__', str(focus_iat)))
+            .replace('__FOCUS_IAT__',
+                     'null' if focus_iat is None else str(focus_iat))
+            .replace('__PROCEDURE_ADDRESS__', hex(operation['procedure']))
+            .replace('__RECORD_FILL_ADDRESS__', hex(operation['record_fill']))
+            .replace('__RECORD_PREFIX__',
+                     json.dumps(operation['record_prefix'])))
   device = frida.get_local_device()
   pid = device.spawn([str(executable)], cwd=str(working_directory),
                      stdio='pipe')
@@ -204,7 +232,7 @@ def run_native(vectors, executable, working_directory, send_iat, focus_iat):
     script.on('message', on_message)
     script.load()
     if finished.wait(45) is False:
-      raise RuntimeError('action dialog role reset worker produced no snapshot')
+      raise RuntimeError(operation['label'] + ' worker produced no snapshot')
     if errors:
       raise RuntimeError(errors[0])
     return payloads[0]['rows']
@@ -222,22 +250,26 @@ def main():
   parser.add_argument('--exe', type=Path, required=True)
   parser.add_argument('--working-directory', type=Path)
   parser.add_argument('--cxx-probe', type=Path, required=True)
-  parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument('--operation', choices=tuple(OPERATIONS),
+                      default='role-reset')
+  parser.add_argument('--vectors', type=Path)
   parser.add_argument('--output', type=Path)
   args = parser.parse_args()
 
+  operation = OPERATIONS[args.operation]
   executable = args.exe.resolve()
   working_directory = (args.working_directory or executable.parent).resolve()
   probe = args.cxx_probe.resolve()
-  vectors_path = args.vectors.resolve()
-  vectors = load_vectors(vectors_path)
+  vectors_path = (args.vectors or operation['vectors']).resolve()
+  vectors = load_vectors(vectors_path, operation['label'])
   digest = sha256(executable)
   if digest != reference_digest():
     raise ValueError('Ekd5.exe digest does not match the reference manifest')
   send_iat = find_import_iat(executable, 'SendMessageA')
-  focus_iat = find_import_iat(executable, 'SetFocus')
+  focus_iat = (find_import_iat(executable, 'SetFocus')
+               if args.operation == 'role-reset' else None)
   native_rows = run_native(
-      vectors, executable, working_directory, send_iat, focus_iat)
+      vectors, executable, working_directory, send_iat, focus_iat, operation)
   completed = subprocess.run(
       [str(probe), str(vectors_path)], check=True,
       capture_output=True, text=True, encoding='utf-8')
@@ -256,19 +288,20 @@ def main():
       ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
   report = {
       'schemaVersion': 1,
-      'suite': 'action-dialog-role-reset',
+      'suite': operation['suite'],
       'nativeImage': 'Ekd5.exe',
       'nativeImageSha256': digest,
       'cxxProbeSha256': sha256(probe),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'procedures': [f'0x{value:08X}' for value in PROCEDURES],
+      'procedures': ['0x' + format(operation['procedure'], '08X')],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + '\n',
                            encoding='utf-8')
-  print(f'PASS: {len(vectors)} action dialog role reset snapshots match')
+  print('PASS: ' + str(len(vectors)) + ' ' + operation['label'] +
+        ' snapshots match')
   print('output sha256: ' + output_digest)
   return 0
 

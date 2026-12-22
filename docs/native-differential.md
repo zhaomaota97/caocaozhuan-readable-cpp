@@ -7993,6 +7993,26 @@ python tools\run_action_record_refresh_differential.py `
 All fifteen snapshots match with output SHA-256
 `c2e000e1c8b418731aa0d7dbb88267cf81ba40405e7737a6c853f373578c4840`.
 
+The action-dialog record-order initializer `0x0046878A` is
+differential-verified with four native snapshots. The suite replaces the list,
+menu, action-record, current-role and layout boundaries; for this operation it
+does not intercept `SetFocus`. It covers zero, nonzero and wrapped mode bytes,
+high-byte preservation, the seven-entry order `0/3/8/5/11/7/6`, action storage
+at `+0x54`, the `0x1009` rebuild branch and the full receiver-state hash.
+
+```powershell
+python tools\run_action_dialog_role_reset_differential.py `
+  --operation record-order `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_dialog_record_order_probe.exe `
+  --vectors tests\vectors\action_dialog_setup.tsv `
+  --output verification\action-dialog-record-order.json
+```
+
+All four snapshots match with output SHA-256
+`637963eed4794f2153fb3fba4eda4955a15c4b4cb42388acf246f1c2a11e2210`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

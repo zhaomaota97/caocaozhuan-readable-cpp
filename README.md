@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred fifty-six of 2,968 behaviour-bearing native functions
+Two thousand two hundred fifty-seven of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 712 untranslated functions; no function is marked draft or
+inventory is 711 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -86,6 +86,13 @@ global-state updates, and both editor and ordinary-mode tails. Native execution
 also corrected the `0x47FCFD` direction: the loaded `0x496F60` buffer is copied
 into the save-source container. Output SHA-256 is
 `3b0bb8f70cde4b7c5965f690728075fc35d89f8ad6464ebe8917b4ebf426716a`.
+
+The action-dialog record-order initializer `0x0046878A` is differential-verified
+with four native snapshots. It restores the seven-entry order
+`0/3/8/5/11/7/6`, the alternate `0x1009` rebuild, population of the action
+records at `+0x54`, current-role clearing and layout without a focus call.
+Output SHA-256 is
+`637963eed4794f2153fb3fba4eda4955a15c4b4cb42388acf246f1c2a11e2210`.
 
 The progress-save path `0x0041B16A` is differential-verified with six native
 snapshots. It preserves the unrestricted 32-bit slot arithmetic, prompt and
