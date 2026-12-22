@@ -10,15 +10,16 @@ using ActionCommandGlobalStatusEntry = std::uint8_t(__cdecl*)() noexcept;
 using ActionCommandIdentityEntry = std::uint32_t(__fastcall*)(
     const void* object, void* unused_edx) noexcept;
 using ActionCommandDirectEntry = void(__fastcall*)(
-    const void* receiver, void* unused_edx, std::uint32_t identity,
+    void* receiver, void* unused_edx, std::uint32_t identity,
     std::uint8_t command, std::uint8_t value,
     std::int32_t prepare_visual) noexcept;
 using ActionCommandPostEntry = void(__cdecl*)(
     std::uint32_t action_index) noexcept;
-using ActionCommandAreaEntry = void(__cdecl*)(
-    const void* receiver, std::uint8_t x_begin, std::uint8_t y_begin,
-    std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
-    std::uint8_t command, std::uint8_t value) noexcept;
+using ActionCommandAreaEntry = void(__fastcall*)(
+    void* receiver, void* unused_edx, std::uint8_t x_begin,
+    std::uint8_t y_begin, std::uint8_t x_end, std::uint8_t y_end,
+    std::uint8_t action_group, std::uint8_t command,
+    std::uint8_t value) noexcept;
 
 struct ActionCommandDispatchDependencies {
   ActionCommandPackedValueEntry select_packed_value;

@@ -28,11 +28,12 @@ std::uint8_t __cdecl default_area_occupant(
   return action_occupant_at_tile_435884(coordinates);
 }
 
-void __cdecl default_area_apply(
-    std::uint32_t unit_identity, std::uint8_t command, std::uint8_t value,
+void __fastcall default_area_apply(
+    void* receiver, void*, std::uint32_t unit_identity,
+    std::uint8_t command, std::uint8_t value,
     std::int32_t prepare_visual) noexcept {
   apply_action_command_45aa5c(
-      unit_identity, command, value, prepare_visual);
+      receiver, nullptr, unit_identity, command, value, prepare_visual);
 }
 
 constexpr ActionCommandDependencies kDefaultDependencies = {
@@ -78,9 +79,9 @@ void reset_action_command_area_dependencies() noexcept {
   area_dependencies = kDefaultAreaDependencies;
 }
 
-void __cdecl apply_action_command_45aa5c(
-    std::uint32_t unit_identity, std::uint8_t command, std::uint8_t value,
-    std::int32_t prepare_visual) noexcept {
+void __fastcall apply_action_command_45aa5c(
+    void*, void*, std::uint32_t unit_identity, std::uint8_t command,
+    std::uint8_t value, std::int32_t prepare_visual) noexcept {
   if (unit_identity > 0x200U) return;
 
   const auto index_word = unit_index_by_field_43e4d6(unit_identity);
@@ -130,11 +131,10 @@ void __cdecl apply_action_command_45aa5c(
   hooks.post_update(field_u32_45f670(record));
 }
 
-void __cdecl scan_action_command_area_45ade5(
-    const void* receiver, std::uint8_t x_begin, std::uint8_t y_begin,
+void __fastcall scan_action_command_area_45ade5(
+    void* receiver, void*, std::uint8_t x_begin, std::uint8_t y_begin,
     std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
     std::uint8_t command, std::uint8_t value) noexcept {
-  (void)receiver;
   auto& hooks = action_command_area_dependencies();
 
   auto y = y_begin;
@@ -161,7 +161,8 @@ void __cdecl scan_action_command_area_45ade5(
           }
           if (matched) {
             hooks.apply(
-                field_u32_45f670(record), command, value, 1);
+                receiver, nullptr, field_u32_45f670(record), command,
+                value, 1);
           }
         }
       }

@@ -2908,10 +2908,14 @@ def run_native(vectors, executable, working_directory):
         device.kill(pid)
 
 
-def run_cxx(probe, vectors_path, case=None):
+def run_cxx(probe, vectors_path, case=None, address=None):
     command = [str(probe), str(vectors_path)]
     if case:
         command.append(case)
+    if address is not None:
+        if not case:
+            command.append('')
+        command.extend(['--address', hex(address)])
     completed = subprocess.run(
         command, check=True, capture_output=True,
         text=True, encoding='utf-8')
@@ -2926,6 +2930,7 @@ def main():
     parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
     parser.add_argument('--suite', default='trivial-calls')
     parser.add_argument('--case')
+    parser.add_argument('--address', type=lambda value: int(value, 0))
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
 
@@ -2933,6 +2938,12 @@ def main():
     working_directory = (args.working_directory or executable.parent).resolve()
     probe = args.cxx_probe.resolve()
     vectors = load_vectors(args.vectors)
+    if args.address is not None:
+        vectors = [vector for vector in vectors
+                   if vector['address'] == args.address]
+        if not vectors:
+            raise ValueError('differential address was not found: '
+                             + hex(args.address))
     if args.case:
         vectors = [vector for vector in vectors if vector['case'] == args.case]
         if not vectors:
@@ -2942,7 +2953,11 @@ def main():
     if actual_digest != reference['sha256']:
         raise ValueError('Ekd5.exe digest does not match the reference manifest')
 
-    cxx_rows = run_cxx(probe, args.vectors.resolve(), args.case)
+    cxx_rows = run_cxx(
+        probe, args.vectors.resolve(), args.case, args.address)
+    if args.address is not None:
+        cxx_rows = [row for row in cxx_rows
+                    if int(row.split('\t', 1)[0], 16) == args.address]
     native_rows = run_native(vectors, executable, working_directory)
     if cxx_rows != native_rows:
         for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):

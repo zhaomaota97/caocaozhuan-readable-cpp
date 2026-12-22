@@ -316,9 +316,9 @@ std::uint8_t __cdecl capture_action_area_occupant_45ade5(
   return unit;
 }
 
-void __cdecl capture_action_area_apply_45ade5(
-    std::uint32_t unit_identity, std::uint8_t command, std::uint8_t value,
-    std::int32_t prepare_visual) noexcept {
+void __fastcall capture_action_area_apply_45ade5(
+    void*, void*, std::uint32_t unit_identity, std::uint8_t command,
+    std::uint8_t value, std::int32_t prepare_visual) noexcept {
   action_area_events_45ade5 +=
       std::string(1, 'a') + '=' + std::to_string(unit_identity) + ',' +
       std::to_string(command) + ',' + std::to_string(value) + ',' +
@@ -374,7 +374,7 @@ std::uint32_t __fastcall capture_action_dispatch_identity_4150e7(
 }
 
 void __fastcall capture_action_dispatch_direct_4150e7(
-    const void* receiver, void*, std::uint32_t identity,
+    void* receiver, void*, std::uint32_t identity,
     std::uint8_t command, std::uint8_t value,
     std::int32_t prepare_visual) noexcept {
   std::size_t fixed_global_size = 0;
@@ -396,8 +396,8 @@ void __cdecl capture_action_dispatch_post_4150e7(
       std::string(1, 'q') + '=' + std::to_string(action_index) + ';';
 }
 
-void __cdecl capture_action_dispatch_area_4150e7(
-    const void* receiver, std::uint8_t x_begin, std::uint8_t y_begin,
+void __fastcall capture_action_dispatch_area_4150e7(
+    void* receiver, void*, std::uint8_t x_begin, std::uint8_t y_begin,
     std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
     std::uint8_t command, std::uint8_t value) noexcept {
   std::size_t fixed_global_size = 0;
@@ -2127,7 +2127,8 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       record_hooks.score_limit_500 = &zero_action_command_score_limit_45aa5c;
       record_hooks.score_limit = &zero_action_command_score_limit_45aa5c;
       caocao::native::apply_action_command_45aa5c(
-          unit_identity, static_cast<std::uint8_t>(vector.argument1),
+          nullptr, nullptr, unit_identity,
+          static_cast<std::uint8_t>(vector.argument1),
           static_cast<std::uint8_t>(vector.argument2), prepare_visual);
       caocao::native::reset_action_record_operation_dependencies();
       caocao::native::reset_action_command_dependencies();
@@ -2148,7 +2149,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       hooks.occupant = &capture_action_area_occupant_45ade5;
       hooks.apply = &capture_action_area_apply_45ade5;
       caocao::native::scan_action_command_area_45ade5(
-          self, x_begin, y_begin, x_end, y_end, action_group,
+          self, nullptr, x_begin, y_begin, x_end, y_end, action_group,
           command, value);
       caocao::native::reset_action_command_area_dependencies();
       return {address, kVoid, 0};
@@ -2949,12 +2950,21 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 2 && argc != 3) return 2;
+  if (argc != 2 && argc != 3 && argc != 5) return 2;
   const auto vectors = load_vectors(argv[1]);
   const std::string filter = argc == 3 ? argv[2] : std::string();
+  std::uint32_t address_filter = 0;
+  bool has_address_filter = false;
+  if (argc == 5) {
+    if (std::string(argv[3]) != "--address") return 2;
+    address_filter = static_cast<std::uint32_t>(
+        std::strtoul(argv[4], nullptr, 0));
+    has_address_filter = true;
+  }
   bool draw_palette_group_initialized = false;
   for (const Vector& vector : vectors) {
     if (!filter.empty() && vector.case_name != filter) continue;
+    if (has_address_filter && vector.address != address_filter) continue;
     if (!filter.empty()) std::cerr << vector.case_name << std::endl;
     if (!draw_palette_group_initialized &&
         vector.case_name.rfind("palette-", 0) == 0) {

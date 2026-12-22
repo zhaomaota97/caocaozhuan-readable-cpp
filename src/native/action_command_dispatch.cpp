@@ -39,23 +39,24 @@ std::uint32_t __fastcall default_unit_identity(
 }
 
 void __fastcall default_apply_direct(
-    const void*, void*, std::uint32_t identity, std::uint8_t command,
-    std::uint8_t value, std::int32_t prepare_visual) noexcept {
+    void* receiver, void*, std::uint32_t identity,
+    std::uint8_t command, std::uint8_t value,
+    std::int32_t prepare_visual) noexcept {
   apply_action_command_45aa5c(
-      identity, command, value, prepare_visual);
+      receiver, nullptr, identity, command, value, prepare_visual);
 }
 
 void __cdecl default_post_update(std::uint32_t action_index) noexcept {
   toggle_action_selection_479a01(action_index);
 }
 
-void __cdecl default_apply_area(
-    const void* receiver, std::uint8_t x_begin, std::uint8_t y_begin,
+void __fastcall default_apply_area(
+    void* receiver, void*, std::uint8_t x_begin, std::uint8_t y_begin,
     std::uint8_t x_end, std::uint8_t y_end, std::uint8_t action_group,
     std::uint8_t command, std::uint8_t value) noexcept {
   scan_action_command_area_45ade5(
-      receiver, x_begin, y_begin, x_end, y_end, action_group, command,
-      value);
+      receiver, nullptr, x_begin, y_begin, x_end, y_end, action_group,
+      command, value);
 }
 
 constexpr ActionCommandDispatchDependencies kDefaultDependencies = {
@@ -182,7 +183,7 @@ std::uint32_t __cdecl dispatch_action_command_4150e7(
   if (command != 0xffffU) {
     const auto value = action_group_from_selector(group_selector);
     if (type == 2U) {
-      hooks.apply_area(fixed_global, x_begin, y_begin, x_end, y_end,
+      hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
                        static_cast<std::uint8_t>(action_group),
                        static_cast<std::uint8_t>(command), value);
     } else {
@@ -195,7 +196,7 @@ std::uint32_t __cdecl dispatch_action_command_4150e7(
   if (value_six_selector != 0xffffU) {
     const auto value = static_cast<std::uint8_t>(value_six_selector);
     if (type == 2U) {
-      hooks.apply_area(fixed_global, x_begin, y_begin, x_end, y_end,
+      hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
                        static_cast<std::uint8_t>(action_group), 6, value);
     } else {
       hooks.apply_direct(fixed_global, nullptr, target, 6, value, 1);
@@ -206,7 +207,7 @@ std::uint32_t __cdecl dispatch_action_command_4150e7(
   if (value_seven != 0U) {
     const auto value = static_cast<std::uint8_t>(value_seven);
     if (type == 2U) {
-      hooks.apply_area(fixed_global, x_begin, y_begin, x_end, y_end,
+      hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
                        static_cast<std::uint8_t>(action_group), 7, value);
     } else {
       hooks.apply_direct(fixed_global, nullptr, target, 7, value, 1);
@@ -217,7 +218,7 @@ std::uint32_t __cdecl dispatch_action_command_4150e7(
   if (value_eight != 0U) {
     const auto value = static_cast<std::uint8_t>(value_eight);
     if (type == 2U) {
-      hooks.apply_area(fixed_global, x_begin, y_begin, x_end, y_end,
+      hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
                        static_cast<std::uint8_t>(action_group), 8, value);
     } else {
       hooks.apply_direct(fixed_global, nullptr, target, 8, value, 1);

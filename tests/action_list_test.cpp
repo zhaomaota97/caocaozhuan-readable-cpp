@@ -791,7 +791,7 @@ int main() {
   unit[0] = 7U;
   unit[0x0c] = 2U;
   reset_action_command_dependencies();
-  apply_action_command_45aa5c(7U, 0xffU, 0U, 0);
+  apply_action_command_45aa5c(nullptr, nullptr, 7U, 0xffU, 0U, 0);
   expect(trace.refreshed == std::vector<std::uint32_t>{7U});
   expect(trace.redraws == 1U);
   expect(trace.show_commands == std::vector<std::int32_t>{9});

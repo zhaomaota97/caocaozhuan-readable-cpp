@@ -1702,6 +1702,19 @@ The differential harness now restores a temporary five-byte hook before reusing
 the same native entry point, preventing an earlier action-availability probe
 from contaminating later action-command snapshots.
 
+A subsequent calling-convention audit of this path found that the recovered
+entry points use the native register argument rather than a flat stack receiver.
+`0x0045AA5C` and `0x0045ADE5` now take their `0x004B5DF0` receiver in `ECX`,
+and the area scan forwards that same receiver to each command application.
+`0x004150E7` does the same for both its direct and area hooks. Focused native
+differentials pass 17 application, 13 area and 11 dispatch snapshots with
+output SHA-256 values
+`a2d9d0ac394f6c38b4cf23c1c14c59f855e7a3f7d697ce2ed5568d5b1f3e9430`,
+`8b5ad7eeb22caed22edc283ff2c00233abe3d7042ba5d95fb124e3530416b9d1`
+and `a3d11e4cf4bfeda4fc2c25003e871336b163146375e54de9fdeac52c3901d0f4`.
+The focused runner applies the address filter inside both the C++ probe and the
+native worker so module-global side effects follow the same vector sequence.
+
 The action-row renderer `0x0047A64F` is now differential-verified against the
 shipped implementation. It generates all eleven configured native columns,
 preserves the special missing-unit and `Exp == 0xFF` branches, applies the
