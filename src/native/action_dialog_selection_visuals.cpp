@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_selection_visuals.hpp>
 
+#include <caocao/native/action_dialog_detail.hpp>
 #include <caocao/native/action_record_delta_display.hpp>
 #include <caocao/native/window_static_control.hpp>
 
@@ -36,8 +37,7 @@ std::int32_t __stdcall system_redraw_window(
 
 void __fastcall draw_selection_detail_46a6ae(
     void* receiver, void*, void* device_context, void* window) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046A6AEU))(
+  draw_action_dialog_detail_46a6ae(
       receiver, nullptr, device_context, window);
 }
 

@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred twenty-two of 2,968 behaviour-bearing native functions
+Two thousand two hundred twenty-three of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 746 untranslated functions; no function is marked draft or
+inventory is 745 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2915,3 +2915,11 @@ the device-derived row height. Patterned record predicates, negative and
 wrapping geometry, high handles and wrapped row heights are covered. The
 native differential corrected the `SetParent` argument order. Output SHA-256 is
 `a2d4a01dc72a0f33c90b01256caac83f7225b3d7c53570f0523b92184bc38ce8`.
+
+The action-dialog detail painter `0x0046A6AE` is differential-verified with
+eight native snapshots. It scans controls `0x58E` and `0x58F` independently,
+checks enablement only after resolving a matching child, and renders each
+enabled match through its stride-`0x20` text block. The vectors cover both
+slots, disabled and absent controls, mismatched windows, duplicate handles,
+null children and signed rectangle wrapping. Output SHA-256 is
+`27ff03f6736bfe20e105588a87cb85da80fd7b78c4bfbb5dd33568254b4d3a96`.

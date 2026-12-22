@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/action_dialog_hit_test.cpp
   src/native/action_dialog_mouse.cpp
   src/native/action_dialog_action_selection.cpp
+  src/native/action_dialog_detail.cpp
   src/native/action_dialog_finish.cpp
   src/native/action_dialog_paint.cpp
   src/native/action_dialog_window_procedure.cpp
@@ -2456,6 +2457,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_finish
     COMMAND action_dialog_finish_test)
+
+  add_executable(action_dialog_detail_probe
+    tests/support/action_dialog_detail_probe.cpp)
+  target_link_libraries(action_dialog_detail_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_detail_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_detail_test
+    tests/action_dialog_detail_test.cpp)
+  target_link_libraries(action_dialog_detail_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_detail_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_detail_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_detail
+    COMMAND action_dialog_detail_test)
 
   add_executable(action_dialog_value_initialization_probe
     tests/support/action_dialog_value_initialization_probe.cpp)

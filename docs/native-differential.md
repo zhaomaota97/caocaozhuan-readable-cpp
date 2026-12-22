@@ -7396,6 +7396,25 @@ python tools\run_action_dialog_finish_differential.py `
   --output verification\action-dialog-finish.json
 ```
 
+The action-dialog-detail suite verifies `0x0046A6AE` with eight snapshots.
+Native execution keeps the shipped detail painter in place while replacing
+`GetDlgItem`, `IsWindowEnabled`, `GetClientRect`, and the styled-text renderer
+`0x0046146F`. The vectors cover both controls, enabled and disabled states,
+window mismatch, one handle shared by both controls, a null first or second
+child, and negative rectangle coordinates crossing the sign boundary. The
+trace compares control lookup order, enablement gating, every renderer target
+offset, the reused client rectangle, null text and render mode five. Output
+SHA-256 is
+`27ff03f6736bfe20e105588a87cb85da80fd7b78c4bfbb5dd33568254b4d3a96`.
+
+```powershell
+python tools\run_action_dialog_detail_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_detail_probe.exe `
+  --output verification\action-dialog-detail.json
+```
+
 The action-dialog selection commit `0x0046A89E` is differential-verified with
 twelve native snapshots. The suite replaces controller lookup,
 `0x004095E0/0x00409680` state reads and the row-dialog commit. It covers all
@@ -7452,8 +7471,9 @@ readable implementations for field storage `0x0044F960`, mouse gate and handlers
 `0x00469ADC`, selection notification `0x00469ECB`, capture-count transitions
 `0x0046A72E/0x0046A75C`, and Win32 `GetCapture`, `SendMessageA` and `EndDialog`
 operations. It no longer jumps back to those native addresses. The only native
-entries remaining in this window procedure are the still-untranslated paint
-helper `0x0046A1A3` and finalization helper `0x00469C60`.
+entries in this path now route through the differential-verified readable paint
+helper `0x0046A1A3`, detail helper `0x0046A6AE`, and finalization helper
+`0x00469C60` rather than jumping to their native addresses.
 
 ```powershell
 python tools/run_action_dialog_window_procedure_differential.py `
