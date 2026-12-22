@@ -1,0 +1,114 @@
+#include <caocao/native/action_dialog_value_initialization.hpp>
+
+#include <caocao/native/exact_helpers.hpp>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::size_t kFirstWindowOffset = 0x00U;
+constexpr std::size_t kSecondWindowOffset = 0x04U;
+constexpr std::size_t kPrimaryListSubobjectOffset = 0x778U;
+constexpr std::uintptr_t kFixedStateAddress = 0x004B0770U;
+constexpr std::uintptr_t kConfigurationTable = 0x00486C78U;
+
+void __cdecl attach_4623a6(void* first, void* second) noexcept {
+  using Entry = void(__cdecl*)(void*, void*);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004623A6U))(
+      first, second);
+}
+
+std::uint32_t __fastcall query_40e1d0(const void* object, void*) noexcept {
+  return field_u32_40e1d0(object);
+}
+
+std::int32_t __stdcall system_set_dialog_item_int(
+    void* dialog, std::int32_t identifier, std::uint32_t value,
+    std::int32_t signed_value) noexcept {
+  return ::SetDlgItemInt(static_cast<HWND>(dialog), identifier, value,
+                         signed_value);
+}
+
+void* __stdcall system_get_dialog_item(
+    void* dialog, std::int32_t identifier) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(dialog), identifier);
+}
+
+void __fastcall attach_subobject_46280a(
+    void* subobject, void*, void* window) noexcept {
+  using Entry = void(__fastcall*)(void*, void*, void*);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046280AU))(
+      subobject, nullptr, window);
+}
+
+void __cdecl configure_472281(
+    void* window, const void* table, const void** handles) noexcept {
+  using Entry = void(__cdecl*)(void*, const void*, const void**);
+  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00472281U))(
+      window, table, handles);
+}
+
+constexpr ActionDialogValueInitializationDependencies kDefaultDependencies = {
+    &attach_4623a6,
+    &query_40e1d0,
+    &system_set_dialog_item_int,
+    &system_get_dialog_item,
+    &attach_subobject_46280a,
+    &configure_472281,
+};
+
+ActionDialogValueInitializationDependencies dependencies =
+    kDefaultDependencies;
+
+template <typename T>
+T load_value(const void* object, std::size_t offset) noexcept {
+  T value{};
+  const auto* const bytes = static_cast<const std::uint8_t*>(object);
+  for (std::size_t index = 0; index < sizeof(T); ++index) {
+    reinterpret_cast<std::uint8_t*>(&value)[index] = bytes[offset + index];
+  }
+  return value;
+}
+
+}  // namespace
+
+ActionDialogValueInitializationDependencies&
+action_dialog_value_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_action_dialog_value_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+void __fastcall initialize_action_dialog_values_46b931(
+    void* receiver, void*) noexcept {
+  auto& hooks = dependencies;
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  const auto first = load_value<void*>(receiver, kFirstWindowOffset);
+  hooks.attach_4623a6(
+      first, load_value<void*>(receiver, kSecondWindowOffset));
+  const auto value = hooks.query_40e1d0(
+      reinterpret_cast<const void*>(kFixedStateAddress), nullptr);
+  (void)hooks.set_dialog_item_int(first, 0x475, value, 0);
+  hooks.attach_subobject_46280a(
+      bytes + kPrimaryListSubobjectOffset, nullptr,
+      hooks.get_dialog_item(first, 0x56e));
+  std::array<const void*, 2> handles = {
+      hooks.get_dialog_item(first, 0x5b1),
+      hooks.get_dialog_item(first, 0x3eb),
+  };
+  hooks.configure_472281(
+      hooks.get_dialog_item(first, 0x56e),
+      reinterpret_cast<const void*>(kConfigurationTable), handles.data());
+}
+
+}  // namespace caocao::native

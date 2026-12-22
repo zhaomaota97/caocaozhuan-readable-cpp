@@ -7050,3 +7050,23 @@ python tools/run_action_dialog_mode_toggle_differential.py `
 
 All eight snapshots match with output SHA-256
 `770c7f54f40bc3180dee89f7e540bc29f2b92ed952cf2d0afb95281d6023df20`.
+
+The action-dialog value initialization `0x0046B931` is differential-verified
+with four native snapshots. The suite replaces window attachment `0x004623A6`,
+fixed-state accessor `0x0040E1D0`, subobject attachment `0x0046280A`, list
+configuration `0x00472281`, and the `SetDlgItemInt`/`GetDlgItem` imports. It
+compares the complete call order, receiver window and subobject arguments,
+fixed table, control identifiers, state value and both returned list handles.
+The traces also verify that control `0x56E` is resolved twice rather than
+caching its first handle.
+
+```powershell
+python tools/run_action_dialog_value_initialization_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_value_initialization_probe.exe `
+  --output verification/action-dialog-value-initialization.json
+```
+
+All four snapshots match with output SHA-256
+`813603eec99f77a3bafd9fdf27c8464e241ef7f26a696bd038a540843d82d169`.
