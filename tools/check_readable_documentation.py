@@ -17,7 +17,7 @@ PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
 DOCUMENTS = (ROOT / 'README.md',)
 LEDGER_ROW = re.compile(
-    r'^\| `(0x[0-9A-Fa-f]{8})` \|.*\| `([^`]+)` \| `([^`]+)` \|$',
+    r'^\| `([^`]+)` \|.*\| `([^`]+)` \| `(0x[0-9A-Fa-f]{8})` \|$',
     re.MULTILINE,
 )
 ADDRESS = re.compile(r'\b0x[0-9A-Fa-f]{6,8}\b')
@@ -33,7 +33,7 @@ def ledger_behaviour_names() -> dict[str, str]:
     text = LEDGER.read_text(encoding='utf-8')
     return {
         address.upper(): name
-        for address, name, state in LEDGER_ROW.findall(text)
+        for name, state, address in LEDGER_ROW.findall(text)
         if state == 'differential-verified'
     }
 
@@ -148,7 +148,7 @@ def ledger_identifier_failures() -> list[str]:
         match = LEDGER_ROW.fullmatch(line)
         if match is None:
             continue
-        address, name, _ = match.groups()
+        name, _, address = match.groups()
         if any(
             any(character.isdigit() for character in segment.group(1))
             for segment in HEX_ADDRESS_SEGMENT.finditer(name)
@@ -157,6 +157,23 @@ def ledger_identifier_failures() -> list[str]:
                 f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
                 f'{address} uses address-suffixed implementation name {name}'
             )
+    return failures
+
+
+def ledger_presentation_failures() -> list[str]:
+    expected_header = (
+        '| C++ implementation | Behaviour | State | Native reference address |')
+    failures: list[str] = []
+    lines = LEDGER.read_text(encoding='utf-8').splitlines()
+    if not lines or lines[2] != expected_header:
+        failures.append(
+            f'{LEDGER.relative_to(ROOT).as_posix()}:3: expected readable-name '
+            'column before the native reference address')
+    for line_number, line in enumerate(lines, 1):
+        if line.startswith('| `0x'):
+            failures.append(
+                f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
+                'native address is presented as the implementation name')
     return failures
 
 
@@ -237,6 +254,7 @@ def main() -> int:
         else:
             names[address] = name
     failures.extend(ledger_identifier_failures())
+    failures.extend(ledger_presentation_failures())
     failures.extend(prose_name_identifier_failures(names))
     for path in DOCUMENTS:
         failures.extend(

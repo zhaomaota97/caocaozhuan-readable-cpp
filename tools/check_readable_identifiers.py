@@ -19,7 +19,7 @@ NATIVE_ADDRESS_LABEL = re.compile(
     r"\bNative functions?\s+0x[0-9A-Fa-f]{5,8}\b", re.IGNORECASE
 )
 FUNCTION_LEDGER_ROW = re.compile(
-    r"^\| `(0x[0-9A-Fa-f]{8})` \|.*\| `([^`]+)` \| `([^`]+)` \|$",
+    r"^\| `([^`]+)` \|.*\| `([^`]+)` \| `(0x[0-9A-Fa-f]{8})` \|$",
     re.MULTILINE,
 )
 LINE_COMMENT_ADDRESS = re.compile(r"//.*?\b(0x[0-9A-Fa-f]{8})\b")
@@ -28,7 +28,7 @@ LINE_COMMENT_ADDRESS = re.compile(r"//.*?\b(0x[0-9A-Fa-f]{8})\b")
 def recovered_function_addresses() -> set[str]:
     """Return native addresses whose readable C++ implementation is in the ledger."""
     text = FUNCTION_LEDGER.read_text(encoding="utf-8")
-    return {address for address, _, _ in FUNCTION_LEDGER_ROW.findall(text)}
+    return {address for _, _, address in FUNCTION_LEDGER_ROW.findall(text)}
 
 
 def current_identifiers() -> set[str]:

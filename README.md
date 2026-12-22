@@ -24,6 +24,8 @@ merely because it compiles or looks plausible.
 
 When browsing evidence, a leading `0x...` value is a native address, memory
 offset, message value or test operand, not the name of a recovered C++ function.
+The readable function ledger leads with the C++ behaviour name; its native
+reference address is kept in the final evidence column.
 For example, the source symbol is `finish_map_drag`; the ledger separately maps
 it back to its native address. Run `python tools/check_readable_identifiers.py`
 to audit this boundary. The current source tree has no address-based C++
