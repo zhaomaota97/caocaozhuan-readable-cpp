@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-value-record-draw",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3380b7ce9e5e40a4a059ec8264c50f524fa63851a29ef401987bbe1fd8aefb65",
+  "vectorCount": 16,
+  "outputSha256": "74596c7a703492300ad958351d2b7c07c27e04f266f90ebb3bc15c7a16d02771",
+  "functions": [
+    "0x00450036"
+  ]
+}

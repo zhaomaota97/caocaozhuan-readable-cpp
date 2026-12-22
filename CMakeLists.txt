@@ -127,6 +127,7 @@ add_library(caocao_core
   src/native/action_unit_selection.cpp
   src/native/action_unit_message.cpp
   src/native/action_unit_label.cpp
+  src/native/action_value_record_draw.cpp
   src/native/action_sound_dispatch.cpp
   src/native/action_sound_result.cpp
   src/native/action_sound_state.cpp
@@ -1654,6 +1655,20 @@ if(BUILD_TESTING)
   target_compile_definitions(action_panel_secondary_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_panel_secondary COMMAND action_panel_secondary_test)
+
+  add_executable(action_value_record_draw_probe
+    tests/support/action_value_record_draw_probe.cpp)
+  target_link_libraries(action_value_record_draw_probe PRIVATE caocao_core)
+  target_include_directories(action_value_record_draw_probe PRIVATE tests/support)
+
+  add_executable(action_value_record_draw_test
+    tests/action_value_record_draw_test.cpp)
+  target_link_libraries(action_value_record_draw_test PRIVATE caocao_core)
+  target_include_directories(action_value_record_draw_test PRIVATE tests)
+  target_compile_definitions(action_value_record_draw_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_value_record_draw
+    COMMAND action_value_record_draw_test)
 
   add_executable(action_panel_update_probe
     tests/support/action_panel_update_probe.cpp)

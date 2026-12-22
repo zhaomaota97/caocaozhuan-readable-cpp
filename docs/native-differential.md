@@ -6846,3 +6846,25 @@ python tools/run_action_sound_result_differential.py `
 
 All five snapshots match with output SHA-256
 `4cb9e2dcb9bfdf6517650c2e017b72c516845272368ae57c9221256d6871dc81`.
+
+The action-value record card renderer `0x00450036` is differential-verified with
+sixteen native snapshots. The suite executes the shipped cdecl entry and
+replaces every unit, action, camera, text, timing, map, gauge and bitmap
+boundary while storing controlled class-name and lookup pointers. It compares
+the complete ordered call stream, all three icon placements, the full card
+capture, every gauge frame, both optional-value animation thirds, the final
+delay and map refresh. Coverage includes missing and `0xFF` channels, positive
+and negative deltas, 100-point clipping, coordinate/camera signed division,
+32-bit arithmetic wrapping, zero-length animation inputs and both delayed
+branches.
+
+```powershell
+python tools/run_action_value_record_draw_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_value_record_draw_probe.exe `
+  --output verification/action-value-record-draw.json
+```
+
+All sixteen snapshots match with output SHA-256
+`74596c7a703492300ad958351d2b7c07c27e04f266f90ebb3bc15c7a16d02771`.
