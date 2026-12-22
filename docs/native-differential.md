@@ -6640,3 +6640,20 @@ python tools/run_action_panel_initialize_differential.py `
 
 All six snapshots match with output SHA-256
 `6a10e82020537b186d461010d95462a288303d1ee0443c857824ef58f46533a1`.
+
+The action-panel run loop `0x004064F1` is differential-verified with four native
+snapshots. The suite replaces initialization, update, render, secondary,
+ready, value-display and tail-update dependencies while executing the shipped
+loop itself. It covers two successful cycles, first-cycle ready failure,
+second-cycle ready failure, and full-width nonzero ready values.
+
+```powershell
+python tools/run_action_panel_run_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_panel_run_probe.exe `
+  --output verification/action-panel-run.json
+```
+
+All four snapshots match with output SHA-256
+`790f73d8aa433f05dbd11fe654178b2ede32ce6cfc4de0262f6d62afdacd31c8`.

@@ -1,0 +1,5 @@
+name	acting	target	ready1	ready2
+two-cycles	03	05	1	1
+first-fails	07	09	0	1
+second-fails	02	04	1	0
+high-ready	ff	fe	12345678	ffffffff
