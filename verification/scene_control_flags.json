@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-control-flags",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9a461c6a827614369ec97c4a34c5fbe960d6e74daef7a7eb4c1010e053eb37ef",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "8af6202c4d317eebca5dfc98bca11d1c5a80be39e507326bfc4b104700d7a6d5",
+  "functions": [
+    "0x00416FD8"
+  ]
+}

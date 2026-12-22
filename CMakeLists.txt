@@ -79,6 +79,7 @@ add_library(caocao_core
   src/native/unit_occupancy_marker.cpp
   src/native/popup_text_body.cpp
   src/native/unit_coordinate_placement.cpp
+  src/native/scene_control_flags.cpp
   src/native/action_condition_ratios.cpp
   src/native/action_growth_accumulator.cpp
   src/native/action_growth_row.cpp
@@ -2426,6 +2427,19 @@ if(BUILD_TESTING)
   target_link_libraries(unit_coordinate_placement_probe PRIVATE caocao_core)
   target_include_directories(unit_coordinate_placement_probe
     PRIVATE tests/support)
+
+  add_executable(scene_control_flags_test
+    tests/scene_control_flags_test.cpp)
+  target_link_libraries(scene_control_flags_test PRIVATE caocao_core)
+  target_include_directories(scene_control_flags_test PRIVATE tests/support)
+  add_test(NAME scene_control_flags
+    COMMAND scene_control_flags_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/scene_control_flags.tsv)
+
+  add_executable(scene_control_flags_probe
+    tests/support/scene_control_flags_probe.cpp)
+  target_link_libraries(scene_control_flags_probe PRIVATE caocao_core)
+  target_include_directories(scene_control_flags_probe PRIVATE tests/support)
 
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)

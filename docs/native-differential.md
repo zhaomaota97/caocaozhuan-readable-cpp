@@ -8631,6 +8631,24 @@ python tools\run_unit_coordinate_placement_differential.py `
 All seven snapshots match with output SHA-256
 `b11cc72733486616c9672d64c89a46829d6f94150d5a667228b8f60ae213f4b3`.
 
+The scene-control command merge `0x00416FD8` is differential-verified with
+eight native snapshots. The worker keeps the shipped command-byte getter and
+setter plus fixed state mutation, replacing only the packed command reader.
+Coverage includes zero, low-nibble values, the special `0xFF` clear path,
+commands with nonzero high bytes, the exact `0x8000` sentinel, the adjacent
+`0x8001` non-sentinel, and all bits set.
+
+```powershell
+python tools\run_scene_control_flags_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\scene_control_flags_probe.exe `
+  --output verification\scene_control_flags.json
+```
+
+All eight snapshots match with output SHA-256
+`8af6202c4d317eebca5dfc98bca11d1c5a80be39e507326bfc4b104700d7a6d5`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

@@ -1,0 +1,9 @@
+case	command	seed
+zero	00000000	A5
+one	00000001	5A
+low-nibble-f	0000000F	37
+clear-byte	000000FF	C8
+word-drops-high-byte	00001234	6D
+sentinel	00008000	E1
+near-sentinel	00008001	19
+all-bits	0000FFFF	0C
