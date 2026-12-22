@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "stage-resource-name",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9da625022a9fe6f9201c672107e1375da6d211db1c08bb33a8871e5b629ec385",
+  "vectorCount": 11,
+  "outputSha256": "809ab6a92ba772fb5f60dcacc676efed8483fad4ef211f2134e638096cba5866",
+  "functions": [
+    "0x0041A995"
+  ]
+}

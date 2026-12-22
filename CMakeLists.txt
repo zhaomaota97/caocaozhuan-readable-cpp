@@ -26,6 +26,7 @@ add_library(caocao_core
   src/native/text_dialog_dispatch.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
+  src/native/stage_resource_name.cpp
   src/native/action_dialog_window_routing.cpp
   src/native/action_dialog_selection_visuals.cpp
   src/native/action_dialog_mode_toggle.cpp
@@ -3330,6 +3331,19 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_record_average_level
     COMMAND action_record_average_level_test)
+
+  add_executable(stage_resource_name_probe
+    tests/support/stage_resource_name_probe.cpp)
+  target_link_libraries(stage_resource_name_probe PRIVATE caocao_core)
+  target_include_directories(stage_resource_name_probe PRIVATE tests/support)
+
+  add_executable(stage_resource_name_test
+    tests/stage_resource_name_test.cpp)
+  target_link_libraries(stage_resource_name_test PRIVATE caocao_core)
+  target_include_directories(stage_resource_name_test PRIVATE tests/support)
+  target_compile_definitions(stage_resource_name_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME stage_resource_name COMMAND stage_resource_name_test)
 
   add_executable(list_control_procedures_probe
     tests/support/list_control_procedures_probe.cpp)
