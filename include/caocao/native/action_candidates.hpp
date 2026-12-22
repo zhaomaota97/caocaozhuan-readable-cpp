@@ -28,6 +28,8 @@ using ActionCandidateCleanupRegistrationEntry =
     std::int32_t (*)(std::uint32_t) noexcept;
 using ActionCandidateBoundsEntry = std::uint32_t (__cdecl*)(
     const std::uint8_t* position) noexcept;
+using ActionCandidateConditionEntry = std::uint32_t (__cdecl*)(
+    std::uint32_t action, std::uint32_t unit) noexcept;
 
 struct ActionCandidateDependencies {
   ActionCandidateExpansionEntry expand_neighbors;
@@ -41,6 +43,7 @@ struct ActionCandidateDependencies {
   ActionCandidateMapDimensionEntry map_height;
   ActionCandidateBoundsEntry within_bounds;
   ActionCandidateCleanupRegistrationEntry register_cleanup;
+  ActionCandidateConditionEntry condition_matches;
 };
 
 ActionCandidateDependencies& action_candidate_dependencies() noexcept;
@@ -75,5 +78,12 @@ std::uint8_t* __fastcall action_seed_candidates(
     const void* object, void* unused_edx, std::uint8_t unit,
     std::uint8_t branch, std::uint8_t flag, std::uint8_t* output,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept;
+
+// Generate the object's candidate list, retain entries accepted by the
+// action condition predicate, compact them in place, and terminate the
+// retained prefix with 0xFF. The generated sentinel and any bytes after it
+// remain unchanged.
+void __fastcall filter_action_candidates(
+    void* object, void* unused_edx, std::uint8_t mode) noexcept;
 
 }  // namespace caocao::native

@@ -1,0 +1,15 @@
+case	action	unit	flag	mode	generated	accept	expected
+all_keep	01	10	00	00	11,12	1,1,1	3
+reject_middle	01	10	00	00	11,12	1,0,1	2
+reject_first	01	10	00	00	11,12	0,1,1	2
+all_reject	01	10	00	00	11,12	0,0,0	0
+no_generated_reject	01	10	00	00	-	0	0
+duplicate_values	02	20	00	00	20,20	1,0,1	2
+early_generated_sentinel	03	20	00	00	21,FF,22	0,1	1
+source_sentinel	04	FF	00	00	11,12	-	0
+high_bits	12345678	100	1234	ABCD	01,02	1,1,1	3
+nonzero_predicate	05	30	01	01	31,32	00000100,FFFFFFFF,0	2
+long_all_reject	06	40	00	00	41,42,43,44,45,46,47,48,49,4A,4B,4C	0,0,0,0,0,0,0,0,0,0,0,0,0	0
+long_keep_last	06	50	00	00	51,52,53,54,55,56,57,58,59,5A,5B,5C	0,0,0,0,0,0,0,0,0,0,0,1	1
+candidate_extremes	07	60	00	00	FE,80,01	1,0,1	2
+sentinel_after_accept	08	70	00	00	FF,71	1	1

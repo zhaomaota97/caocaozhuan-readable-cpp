@@ -1,10 +1,13 @@
 #include <caocao/native/action_candidates.hpp>
 
+#include <caocao/native/action_dispatch_helpers.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/tile_lookup.hpp>
+
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -341,6 +344,11 @@ std::uint8_t* __fastcall default_expand_neighbors(
       first_limit, second_limit);
 }
 
+std::uint32_t __cdecl default_condition_matches(
+    std::uint32_t action, std::uint32_t unit) noexcept {
+  return action_condition_matches(action, unit);
+}
+
 constexpr ActionCandidateDependencies kDefaultDependencies = {
     &default_expand_neighbors,
     &default_expand_from_position,
@@ -353,6 +361,7 @@ constexpr ActionCandidateDependencies kDefaultDependencies = {
     &default_map_height,
     &default_within_bounds,
     &default_register_cleanup,
+    &default_condition_matches,
 };
 
 ActionCandidateDependencies dependencies = kDefaultDependencies;
@@ -631,6 +640,34 @@ std::uint8_t* __fastcall action_seed_candidates(
   }
   return hooks.expand_neighbors(
       object, nullptr, unit, flag, output, 1, 0xFFU, 0xFFU);
+}
+
+void __fastcall filter_action_candidates(
+    void* object, void*, std::uint8_t mode) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(object);
+  auto& hooks = action_candidate_dependencies();
+
+  bytes[0x0D] = bytes[0x0C];
+  void* receiver = nullptr;
+  std::memcpy(&receiver, bytes + 8, sizeof(receiver));
+  (void)hooks.expand_neighbors(
+      receiver, nullptr, bytes[0x0C], bytes[0x2CA], bytes + 0x0E, mode,
+      0xFFU, 0xFFU);
+
+  std::uint8_t write = 0;
+  std::uint8_t read = 0;
+  while (bytes[read + 0x0D] != 0xFFU) {
+    if (hooks.condition_matches(bytes[0], bytes[read + 0x0D]) != 0U) {
+      bytes[write + 0x0D] = bytes[read + 0x0D];
+      ++write;
+    }
+    ++read;
+  }
+
+  while (bytes[write + 0x0D] != 0xFFU) {
+    bytes[write + 0x0D] = 0xFFU;
+    ++write;
+  }
 }
 
 }  // namespace caocao::native

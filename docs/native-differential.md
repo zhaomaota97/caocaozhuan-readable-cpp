@@ -9155,3 +9155,24 @@ python tools\run_mark_resource_load_differential.py `
 
 All four snapshots match with output SHA-256
 `d1ddec974efdc142649193d357139bdb3063cf93dd67fcd8288b5bd21dcd30fb`.
+
+The action-candidate filter is differential-verified with fourteen native
+snapshots. The suite replaces only the candidate generator and action predicate
+so the original function still performs its own field copy, receiver load,
+generation call, in-place compaction and tail clearing. It verifies the exact
+generator receiver, byte arguments, output address, fixed limits, predicate
+call order and nonzero acceptance rule. Coverage includes full retention,
+first/middle/all rejection, empty generation, duplicate values, arbitrary
+nonzero predicate results, a source-unit sentinel, early generated sentinels,
+high input bits, and long retained and rejected lists.
+
+```powershell
+python tools\run_action_candidate_filter_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_candidate_filter_probe.exe `
+  --output verification\action-candidate-filter.json
+```
+
+All fourteen snapshots match with output SHA-256
+`c1d750fe56e805f9d512979bc2a179605af89d0e4643c54a4eea2b58784042e3`.
