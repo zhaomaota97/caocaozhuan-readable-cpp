@@ -1,0 +1,6 @@
+name	selector	mode	state	coordinates	flag604	unit	random
+normal-no-prompt	03	05	17	1234	00000000	11111111	00
+prompt-random-fail	07	09	28	abcd	00000001	22222222	00
+prompt-formats	02	04	3c	fedc	00000001	33333333	01
+high-values	ff	fe	80	00ff	ffffffff	89abcdef	01
+zero-coordinates	00	00	00	0000	00000001	00000000	01

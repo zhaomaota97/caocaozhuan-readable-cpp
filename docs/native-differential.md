@@ -6657,3 +6657,21 @@ python tools/run_action_panel_run_differential.py `
 
 All four snapshots match with output SHA-256
 `790f73d8aa433f05dbd11fe654178b2ede32ce6cfc4de0262f6d62afdacd31c8`.
+
+The action-panel render dependency `0x00405744` is differential-verified with
+five native snapshots. The suite replaces both previews, selected-state access,
+the two selector writes, target-coordinate lookup, camera following, random
+predicate, text formatting, map refresh, restored-unit display and final close.
+It covers the no-prompt path, random rejection, full display, high-byte
+coordinates and the zero selector/unit boundary.
+
+```powershell
+python tools/run_action_panel_render_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_panel_render_probe.exe `
+  --output verification/action-panel-render.json
+```
+
+All five snapshots match with output SHA-256
+`4f7d5eb5632c3ef28168e9860c81c359d82952fec3d58c663755ad15d94e1360`.

@@ -1,7 +1,9 @@
 #include <caocao/native/action_panel_run.hpp>
 
 #include <caocao/native/action_panel_initialize.hpp>
+#include <caocao/native/action_panel_render.hpp>
 #include <caocao/native/action_ready_check.hpp>
+#include <caocao/native/action_value_display.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -21,13 +23,21 @@ std::uint32_t __fastcall default_ready(
   return check_action_ready_406181(receiver, unused_edx);
 }
 
+void __fastcall default_finish(void* receiver, void* unused_edx) noexcept {
+  refresh_action_value_display_405c6c(receiver, unused_edx);
+}
+
+void __fastcall default_render(void* receiver, void* unused_edx) noexcept {
+  render_action_panel_405744(receiver, unused_edx);
+}
+
 const ActionPanelRunDependencies kDefaultDependencies = {
     &default_initialize,
     nullptr,
-    nullptr,
+    &default_render,
     nullptr,
     &default_ready,
-    nullptr,
+    &default_finish,
     nullptr,
 };
 

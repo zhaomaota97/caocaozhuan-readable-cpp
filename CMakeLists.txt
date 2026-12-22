@@ -120,6 +120,7 @@ add_library(caocao_core
   src/native/action_ready_check.cpp
   src/native/action_panel_initialize.cpp
   src/native/action_panel_run.cpp
+  src/native/action_panel_render.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1619,6 +1620,18 @@ if(BUILD_TESTING)
     tests/support/action_panel_run_probe.cpp)
   target_link_libraries(action_panel_run_probe PRIVATE caocao_core)
   target_include_directories(action_panel_run_probe PRIVATE tests/support)
+
+  add_executable(action_panel_render_probe
+    tests/support/action_panel_render_probe.cpp)
+  target_link_libraries(action_panel_render_probe PRIVATE caocao_core)
+  target_include_directories(action_panel_render_probe PRIVATE tests/support)
+
+  add_executable(action_panel_render_test tests/action_panel_render_test.cpp)
+  target_link_libraries(action_panel_render_test PRIVATE caocao_core)
+  target_include_directories(action_panel_render_test PRIVATE tests)
+  target_compile_definitions(action_panel_render_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_panel_render COMMAND action_panel_render_test)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)
