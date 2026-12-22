@@ -63,7 +63,7 @@ void reset_startup_window_text_dependencies() noexcept;
 // 0x12 through the fixed text object, then refresh window selector zero.
 void __cdecl render_action_window_text(char* text) noexcept;
 
-// The notice-window counterpart of 0x0047650F,
+// The notice-window counterpart of render_action_window_text,
 // using measured width 0x00486918, surface 0x13 and final selector one.
 void __cdecl render_notice_window_text(char* text) noexcept;
 

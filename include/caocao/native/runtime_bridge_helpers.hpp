@@ -31,7 +31,7 @@ void __fastcall present_scene_event(
     std::int32_t center_y) noexcept;
 
 // Construct the exact eight-byte overview message
-// {FF,00,00,01,00,00,00,00}, forward it to 0x00468EBE with the original
+// {FF,00,00,01,00,00,00,00}, forward it to display_action_record_delta with the original
 // receiver, and preserve the callee's full EAX result.
 std::uint32_t __fastcall send_overview_message(
     void* receiver, void* unused_edx) noexcept;

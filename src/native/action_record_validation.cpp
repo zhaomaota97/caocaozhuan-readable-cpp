@@ -22,9 +22,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kActionDefinitionTable4a1140 = 0x004A1140U;
-constexpr std::uintptr_t kSecondaryTable4aeb68 = 0x004AEB68U;
-constexpr std::uintptr_t kSharedActionState4b0770 = 0x004B0770U;
+constexpr std::uintptr_t kActionDefinitionTable = 0x004A1140U;
+constexpr std::uintptr_t kSecondaryTable = 0x004AEB68U;
+constexpr std::uintptr_t kSharedActionState = 0x004B0770U;
 constexpr std::uintptr_t kFailureText = 0x0048E720U;
 constexpr std::uintptr_t kConfirmationFormat = 0x00486D48U;
 constexpr std::size_t kActionStride = 0x19U;
@@ -176,19 +176,19 @@ Value load_value(const void* object, std::size_t offset) noexcept {
 
 const void* action_entry(std::uint8_t action) noexcept {
   return reinterpret_cast<const void*>(
-      kActionDefinitionTable4a1140 +
+      kActionDefinitionTable +
       static_cast<std::uintptr_t>(action) * kActionStride);
 }
 
 const void* secondary_entry(std::uint32_t index) noexcept {
   return reinterpret_cast<const void*>(
-      kSecondaryTable4aeb68 +
+      kSecondaryTable +
       static_cast<std::uintptr_t>(static_cast<std::uint8_t>(index)) *
           kSecondaryStride);
 }
 
 void* action_state() noexcept {
-  return reinterpret_cast<void*>(kSharedActionState4b0770);
+  return reinterpret_cast<void*>(kSharedActionState);
 }
 
 }  // namespace

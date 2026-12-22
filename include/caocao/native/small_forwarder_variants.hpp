@@ -160,7 +160,7 @@ std::uint32_t __cdecl forward_run_slot_9(
 std::uint32_t __fastcall forward_run_slot_10(
     void* receiver, void* unused_edx) noexcept;
 
-// Forward receiver + 6 and 0xFF to 0x00435900.
+// Forward receiver + 6 and 0xFF to write_unit_occupancy_marker.
 std::uint32_t __fastcall forward_default_refresh_map(
     void* receiver, void* unused_edx) noexcept;
 
@@ -169,7 +169,7 @@ std::uint32_t __fastcall forward_default_refresh_map(
 void* __fastcall initialize_vtable_default_initialize_object(
     void* receiver, void* unused_edx) noexcept;
 
-// Run 0x00472F50, install vtable 0x00487400 and
+// Run construct_render_table, install vtable 0x00487400 and
 // return the original receiver.
 void* __fastcall initialize_vtable_initialize(
     void* receiver, void* unused_edx) noexcept;
@@ -181,7 +181,7 @@ std::uint32_t __cdecl open_fixed_dialog() noexcept;
 
 // Replace the low bytes of the receiver and input
 // pointer registers with the first two input bytes, forward those complete
-// register values to 0x0044268C, and preserve that call's complete EAX result.
+// register values to place_unit_coordinate_if_available, and preserve that call's complete EAX result.
 std::uint32_t __fastcall forward_packed_pair(
     void* receiver, void* unused_edx, const std::uint8_t* input) noexcept;
 
@@ -192,8 +192,8 @@ std::uint32_t __fastcall forward_receiver_pair(
     void* receiver, void* unused_edx) noexcept;
 
 // Forward receiver +6 and a receiver-derived byte
-// +4 with its original high register bytes to 0x00435900, then return the
-// result of the receiver's 0x0043FCC9 path.
+// +4 with its original high register bytes to write_unit_occupancy_marker, then return the
+// result of the receiver's refresh_action_map path.
 std::uint32_t __fastcall refresh_forwarded_record(
     void* receiver, void* unused_edx) noexcept;
 

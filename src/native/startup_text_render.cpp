@@ -19,8 +19,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kFaceName48b6cc = 0x0048B6CCU;
-constexpr std::uintptr_t kAllocationFormat486ef0 = 0x00486EF0U;
+constexpr std::uintptr_t kFaceName = 0x0048B6CCU;
+constexpr std::uintptr_t kAllocationFormat = 0x00486EF0U;
 
 std::uint32_t __cdecl default_string_length(const char* text) noexcept {
   return native_strlen(text);
@@ -213,7 +213,7 @@ void __cdecl draw_splash_text(
       std::uint32_t{0} - std::bit_cast<std::uint32_t>(height));
   void* const font = access.create_font(
       font_height, half_width, 0, 0, 700, 0, 0, 0, 0x86, 4, 0, 0, 0,
-      reinterpret_cast<const char*>(kFaceName48b6cc));
+      reinterpret_cast<const char*>(kFaceName));
   void* const old_font = access.select_object(compatible_dc, font);
 
   StartupTextSize size{};
@@ -233,7 +233,7 @@ void __cdecl draw_splash_text(
     access.delete_dc(compatible_dc);
     access.release_device_context(window, screen_dc);
     access.allocation_error(
-        reinterpret_cast<const char*>(kAllocationFormat486ef0));
+        reinterpret_cast<const char*>(kAllocationFormat));
     return;
   }
 

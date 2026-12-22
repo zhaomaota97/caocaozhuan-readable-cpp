@@ -41,15 +41,15 @@ constexpr std::size_t kStateBytes = 0x56DCU;
 constexpr std::size_t kSaveSourceBytes = 0x5000U;
 constexpr std::size_t kStatusCount = 0x80U;
 constexpr std::size_t kActionCount = 0x200U;
-constexpr std::uintptr_t kSaveSource4af490 = 0x004AF490U;
-constexpr std::uintptr_t kStatusObjects49cf68 = 0x0049CF68U;
-constexpr std::uintptr_t kActionRecords4a1b68 = 0x004A1B68U;
-constexpr std::uintptr_t kActionState4b0770 = 0x004B0770U;
-constexpr std::uintptr_t kWindowState4b69b8 = 0x004B69B8U;
-constexpr std::uintptr_t kSceneState492f90 = 0x00492F90U;
-constexpr std::uintptr_t kConditionState4b3d08 = 0x004B3D08U;
-constexpr std::uintptr_t kActionText4a1128 = 0x004A1128U;
-constexpr std::uintptr_t kNotificationText4b0758 = 0x004B0758U;
+constexpr std::uintptr_t kSaveSource = 0x004AF490U;
+constexpr std::uintptr_t kStatusObjects = 0x0049CF68U;
+constexpr std::uintptr_t kActionRecords = 0x004A1B68U;
+constexpr std::uintptr_t kActionState = 0x004B0770U;
+constexpr std::uintptr_t kWindowState = 0x004B69B8U;
+constexpr std::uintptr_t kSceneState = 0x00492F90U;
+constexpr std::uintptr_t kConditionState = 0x004B3D08U;
+constexpr std::uintptr_t kActionText = 0x004A1128U;
+constexpr std::uintptr_t kNotificationText = 0x004B0758U;
 
 constexpr char kReadPrompt[] =
     "\xbd\xf8\xb6\xc8No.%2d: %s\xa3\xac\n"
@@ -140,7 +140,7 @@ void __cdecl default_reset_status() noexcept {
 
 void* __fastcall default_get_save_source(void*, void*) noexcept {
   return pointer(static_cast<std::uintptr_t>(container_extent_pointer(
-      pointer(kSaveSource4af490), 0, 0, 4)));
+      pointer(kSaveSource), 0, 0, 4)));
 }
 
 void __cdecl default_copy_bytes(
@@ -284,7 +284,7 @@ std::uint32_t __fastcall default_write_file_at(
 }
 
 void* __fastcall default_get_scene_title(void*, void*) noexcept {
-  return reinterpret_cast<void*>(pointer_offset_default_get_scene_title(pointer(kSceneState492f90)));
+  return reinterpret_cast<void*>(pointer_offset_default_get_scene_title(pointer(kSceneState)));
 }
 
 std::uint8_t* __cdecl default_data_buffer() noexcept {
@@ -408,17 +408,17 @@ std::uint32_t __fastcall load_text_dialog_progress(
   (void)hooks.read_file(handle.data(), nullptr, data, kStateBytes);
   (void)hooks.close_file(handle.data(), nullptr);
 
-  void* const save_source = hooks.get_save_source(pointer(kSaveSource4af490),
+  void* const save_source = hooks.get_save_source(pointer(kSaveSource),
                                                    nullptr);
   hooks.copy_bytes(data, save_source, kSaveSourceBytes);
   (void)hooks.copy_string(
-      static_cast<char*>(pointer(kActionText4a1128)),
+      static_cast<char*>(pointer(kActionText)),
       reinterpret_cast<const char*>(data + 5));
   (void)hooks.copy_string(
       static_cast<char*>(pointer(0x004B0758U)),
       reinterpret_cast<const char*>(data + 0x1B));
   (void)hooks.decode_action_state(
-      pointer(kActionState4b0770), nullptr, data + 0x32);
+      pointer(kActionState), nullptr, data + 0x32);
 
   auto menu_values = menu_reset_values();
   set_menu_reset_values(menu_values[0], 0xFFFFU, menu_values[2]);
@@ -426,7 +426,7 @@ std::uint32_t __fastcall load_text_dialog_progress(
   cursor = hooks.decode_config(
       pointer(0x004AC63CU), nullptr, const_cast<std::uint8_t*>(cursor));
 
-  auto* status_record = pointer(kStatusObjects49cf68);
+  auto* status_record = pointer(kStatusObjects);
   for (std::size_t status = 0; status < kStatusCount; ++status) {
     cursor = reinterpret_cast<const std::uint8_t*>(hooks.unpack_status(
         status_record, nullptr,
@@ -437,14 +437,14 @@ std::uint32_t __fastcall load_text_dialog_progress(
   cursor = data + 0x14DCU;
   for (std::size_t action = 0; action < kActionCount; ++action) {
     cursor = hooks.deserialize_action(
-        static_cast<std::uint8_t*>(pointer(kActionRecords4a1b68)) +
+        static_cast<std::uint8_t*>(pointer(kActionRecords)) +
             action * 0x48U,
         nullptr, cursor);
   }
 
   hooks.update_cursor(0x0E);
   hooks.format_stage_name(path.data(), index, 1);
-  (void)hooks.load_scene(pointer(kSceneState492f90), nullptr, path.data());
+  (void)hooks.load_scene(pointer(kSceneState), nullptr, path.data());
   set_scene_status_mode(1U);
   dialog_flow_state().status_run_start_dialog_flow = 1;
   attract_transition_state() |= 8U;
@@ -462,12 +462,12 @@ std::uint32_t __fastcall load_text_dialog_progress(
     set_state_flag(1U);
     set_map_resource_selection(0xFFU);
   } else {
-    (void)hooks.destroy_window_state(pointer(kWindowState4b69b8), nullptr);
-    const auto mode = hooks.read_mode_byte(pointer(kActionState4b0770), nullptr);
+    (void)hooks.destroy_window_state(pointer(kWindowState), nullptr);
+    const auto mode = hooks.read_mode_byte(pointer(kActionState), nullptr);
     (void)hooks.forward_window_mode(
-        pointer(kWindowState4b69b8), nullptr, mode);
+        pointer(kWindowState), nullptr, mode);
     set_map_resource_selection(0xFFU);
-    hooks.render_action_text(static_cast<char*>(pointer(kActionText4a1128)));
+    hooks.render_action_text(static_cast<char*>(pointer(kActionText)));
   }
 
   (void)hooks.release_file(handle.data(), nullptr);
@@ -498,27 +498,27 @@ std::uint32_t __fastcall save_text_dialog_progress(
 
   hooks.update_cursor(0x0E);
   data[0] = 5U;
-  data[1] = hooks.read_record_byte(pointer(kActionRecords4a1b68), nullptr);
+  data[1] = hooks.read_record_byte(pointer(kActionRecords), nullptr);
   data[2] = hooks.read_config_first_byte(pointer(0x004AC63CU), nullptr);
   data[3] = static_cast<std::uint8_t>(
-      hooks.read_action_state_value(pointer(kActionState4b0770), nullptr));
+      hooks.read_action_state_value(pointer(kActionState), nullptr));
   data[4] = data[2] == 3U
-      ? hooks.read_editor_value(pointer(kActionState4b0770), nullptr)
+      ? hooks.read_editor_value(pointer(kActionState), nullptr)
       : hooks.read_regular_value(pointer(0x004AC63CU), nullptr);
 
   (void)hooks.copy_string(
       reinterpret_cast<char*>(data + 5U),
-      static_cast<const char*>(pointer(kActionText4a1128)));
+      static_cast<const char*>(pointer(kActionText)));
   (void)hooks.copy_string(
       reinterpret_cast<char*>(data + 0x1BU),
-      static_cast<const char*>(pointer(kNotificationText4b0758)));
+      static_cast<const char*>(pointer(kNotificationText)));
 
   auto* cursor = hooks.encode_unit_record(
-      pointer(kActionState4b0770), nullptr, data + 0x32U);
+      pointer(kActionState), nullptr, data + 0x32U);
   cursor = hooks.encode_config(
       pointer(0x004AC63CU), nullptr, data + 0x2DAU);
 
-  auto* status_record = pointer(kStatusObjects49cf68);
+  auto* status_record = pointer(kStatusObjects);
   for (std::size_t status = 0; status < kStatusCount; ++status) {
     cursor = reinterpret_cast<std::uint8_t*>(hooks.pack_status(
         status_record, nullptr, reinterpret_cast<std::uint16_t*>(cursor)));
@@ -528,7 +528,7 @@ std::uint32_t __fastcall save_text_dialog_progress(
   cursor = data + 0x14DCU;
   for (std::size_t action = 0; action < kActionCount; ++action) {
     cursor = hooks.serialize_action(
-        static_cast<std::uint8_t*>(pointer(kActionRecords4a1b68)) +
+        static_cast<std::uint8_t*>(pointer(kActionRecords)) +
             action * 0x48U,
         nullptr, cursor);
   }
@@ -542,7 +542,7 @@ std::uint32_t __fastcall save_text_dialog_progress(
   hooks.update_cursor(0x0E);
   hooks.format_stage_name(path.data(), index, 1);
   (void)hooks.save_scene(
-      pointer(kSceneState492f90), nullptr, path.data());
+      pointer(kSceneState), nullptr, path.data());
 
   hooks.format_stage_name(path.data(), index, 2);
   if (hooks.open_file(handle.data(), path.data(), 1U) == 0U) {
@@ -552,10 +552,10 @@ std::uint32_t __fastcall save_text_dialog_progress(
 
   if (hooks.editor_mode() != 0U) {
     hooks.write_state_stream(
-        pointer(kConditionState4b3d08), nullptr, handle.data());
+        pointer(kConditionState), nullptr, handle.data());
   } else {
     void* const title = hooks.get_scene_title(
-        pointer(kSceneState492f90), nullptr);
+        pointer(kSceneState), nullptr);
     (void)hooks.write_file_at(handle.data(), nullptr, 5, title, 0x1EU);
   }
 

@@ -73,7 +73,7 @@ bool __cdecl confirm_native_message(
   const auto result = format_and_show(
       format, arguments, kConfirmationCaption, 0x2035U);
   va_end(arguments);
-  // The shipped 0x00474C11 compares MessageBoxA's result with the literal 4,
+  // The shipped confirm_native_message compares MessageBoxA's result with the literal 4,
   // not with the IDYES constant (6). Preserve that native behavior exactly.
   return result == 4;
 }

@@ -63,7 +63,7 @@ void __cdecl render_hover_record(
 
 // Resolve control ids 0x56F/0x572/0x575, draw the
 // selected item with system colours when its byte index matches, otherwise draw
-// the default border and render the selected record through 0x00477697.
+// the default border and render the selected record through render_hover_record.
 void __cdecl render_window_hover(
     void* unused_context, void* device_context, void* window,
     std::uint32_t hovered_index) noexcept;

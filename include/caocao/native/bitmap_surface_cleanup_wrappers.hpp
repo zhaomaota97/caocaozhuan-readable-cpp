@@ -27,7 +27,7 @@ void reset_bitmap_surface_cleanup_dependencies() noexcept;
 
 // Delete the global device context when present,
 // delete surface field 0x20 when present, then run the verified surface
-// destructor 0x0040B890 on the same receiver.
+// destructor destroy_surface on the same receiver.
 void __fastcall cleanup_bitmap_surface(
     void* surface, void* unused) noexcept;
 

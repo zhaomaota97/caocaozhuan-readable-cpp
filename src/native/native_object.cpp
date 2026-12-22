@@ -28,7 +28,7 @@ constexpr std::uint32_t kTextLayout472940Vtable = 0x00486f90U;
 constexpr std::uint32_t kLayout472b40Vtable = 0x00487090U;
 constexpr std::uint32_t kTextComposite472ed0Vtable = 0x00487250U;
 constexpr std::uint32_t kTextLayout473060Vtable = 0x00487348U;
-constexpr std::uint32_t kVtable475600 = 0x00487410U;
+constexpr std::uint32_t kVtable = 0x00487410U;
 constexpr std::uint32_t kLayout475750Vtable = 0x00487488U;
 constexpr std::uint32_t kLayout475770Vtable = 0x004874e8U;
 constexpr std::uint32_t kLayout475810Vtable = 0x00487580U;
@@ -217,7 +217,7 @@ void* initialize_text_layout_object_initialize(void* object) noexcept {
 
 void* initialize_vtable_object(void* object) noexcept {
   initialize_vtable_construct_text_layout_pair(object);
-  store_u32(object, 0x00, kVtable475600);
+  store_u32(object, 0x00, kVtable);
   return object;
 }
 

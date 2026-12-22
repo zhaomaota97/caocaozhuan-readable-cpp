@@ -72,7 +72,7 @@ void __fastcall scroll_items_to(
 
 // Translate native scroll-bar actions zero through
 // seven into a target position, using the signed low 16 bits for action five,
-// then dispatch to 0x00470C62.
+// then dispatch to scroll_items_to.
 void __fastcall dispatch_scroll_action(
     void* receiver, void* unused_edx, std::int32_t action,
     std::int16_t position) noexcept;

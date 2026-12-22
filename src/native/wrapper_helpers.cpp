@@ -24,7 +24,7 @@ std::array<std::uint8_t, 0x18> string_state{};
 std::array<std::uint8_t, 0x40> surface_state_main{};
 std::array<std::uint8_t, 0x40> surface_state_wrapper_global_snapshot{};
 std::array<std::uint8_t, 0x12> state_seed_differential_wrapper_global_state{};
-Callback480580 callback = nullptr;
+OptionalCallback callback = nullptr;
 
 template <std::size_t Size>
 void seed_pattern(std::array<std::uint8_t, Size>& state) noexcept {
@@ -305,26 +305,26 @@ void dispatch_vtable_38(
 
 void repeat_callback(std::uint32_t, std::uint32_t,
                             std::int32_t count,
-                            Callback403380 callback_function) noexcept {
+                            RepeatingCallback callback_function) noexcept {
   while (--count >= 0) callback_function();
 }
 
 void invoke_startup_callback_range(
-    const StartupCallback481720* begin,
-    const StartupCallback481720* end) noexcept {
+    const StartupCallback* begin,
+    const StartupCallback* end) noexcept {
   auto cursor = reinterpret_cast<std::uintptr_t>(begin);
   const auto limit = reinterpret_cast<std::uintptr_t>(end);
   while (cursor < limit) {
-    StartupCallback481720 entry = nullptr;
+    StartupCallback entry = nullptr;
     std::memcpy(&entry, reinterpret_cast<const void*>(cursor),
                 sizeof(entry));
     if (entry != nullptr) entry();
-    cursor += sizeof(StartupCallback481720);
+    cursor += sizeof(StartupCallback);
   }
 }
 
 void invoke_startup_initializers(
-    StartupCallbackTable481600& state) noexcept {
+    StartupCallbackTable& state) noexcept {
   if (state.optional != nullptr) state.optional();
   invoke_startup_callback_range(
       state.initializers_invoke_startup_initializers_slot_2.data(),
@@ -336,7 +336,7 @@ void invoke_startup_initializers(
 
 std::int32_t compare_case_insensitive(
     const std::uint8_t* left, const std::uint8_t* right,
-    CaseFold481750 case_fold) noexcept {
+    CaseFold case_fold) noexcept {
   const auto fold_ascii = [](std::uint8_t value) noexcept {
     return static_cast<std::uint8_t>(
         value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
@@ -806,7 +806,7 @@ std::uint32_t optional_callback() noexcept {
   return 1U;
 }
 
-void set_callback(Callback480580 value) noexcept {
+void set_callback(OptionalCallback value) noexcept {
   callback = value;
 }
 

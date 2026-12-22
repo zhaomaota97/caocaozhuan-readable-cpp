@@ -12,8 +12,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSaveBusyObject4b6930 = 0x004B6930U;
-constexpr std::uint32_t kSaveDialogVtable486640 = 0x00486640U;
+constexpr std::uintptr_t kSaveBusyObject = 0x004B6930U;
+constexpr std::uint32_t kSaveDialogVtable = 0x00486640U;
 
 std::uint32_t __fastcall default_busy(
     const void* object, void*) noexcept {
@@ -57,7 +57,7 @@ void* __fastcall initialize_save_dialog_object(
   (void)initialize_vtable_construct_text_layout_pair(object);
   (void)initialize_native_layout(
       static_cast<std::uint8_t*>(object) + 0x0CU, nullptr);
-  const auto vtable = kSaveDialogVtable486640;
+  const auto vtable = kSaveDialogVtable;
   std::memcpy(object, &vtable, sizeof(vtable));
   return object;
 }
@@ -67,7 +67,7 @@ namespace {
 std::uint32_t run_state_dialog(std::uint32_t mode) noexcept {
   auto& access = save_dialog_dependencies();
   const auto* const busy_object =
-      reinterpret_cast<const void*>(kSaveBusyObject4b6930);
+      reinterpret_cast<const void*>(kSaveBusyObject);
   if (access.busy(busy_object, nullptr) != 0U) return 0U;
 
   std::array<std::uint8_t, 0x280> object{};

@@ -8,7 +8,7 @@ namespace caocao::native {
 
 namespace {
 
-constexpr std::uint8_t kDirectionTable48e100[36] = {
+constexpr std::uint8_t kDirectionTable[36] = {
     0, 0, 0, 1, 2, 3, 0, 0, 0, 0, 1, 2, 0, 1, 2, 2, 3, 3,
     0, 0, 1, 1, 4, 4, 0, 1, 4, 4, 4, 4, 0, 0, 0xBD, 0xE1, 0xCA,
     0xF8,
@@ -113,7 +113,7 @@ std::uint32_t field_reaches_two_thirds(const void* object) noexcept {
 std::uint8_t direction_table_entry(const void* object) noexcept {
   const auto column = load_u8(object, 0x04);
   const auto row = load_u8(object, 0x11);
-  return kDirectionTable48e100[static_cast<std::size_t>(row) * 6U + column];
+  return kDirectionTable[static_cast<std::size_t>(row) * 6U + column];
 }
 
 std::uint8_t direction_choice(const void* object,
@@ -122,12 +122,12 @@ std::uint8_t direction_choice(const void* object,
   const auto value = static_cast<std::uint8_t>(requested);
   std::uint8_t index = 0;
   if (value <= 1U) {
-    while (index < 6U && kDirectionTable48e100[row * 6U + index] != value) {
+    while (index < 6U && kDirectionTable[row * 6U + index] != value) {
       ++index;
     }
   } else {
     for (index = 6; index != 0; --index) {
-      const auto entry = kDirectionTable48e100[row * 6U + index - 1U];
+      const auto entry = kDirectionTable[row * 6U + index - 1U];
       if (entry == 2U || entry == 3U || entry == 4U) {
         --index;
         break;

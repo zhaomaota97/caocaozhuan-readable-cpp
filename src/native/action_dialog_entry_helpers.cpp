@@ -10,7 +10,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kUnitEntryTable4a1140 = 0x004A1140U;
+constexpr std::uintptr_t kUnitEntryTable = 0x004A1140U;
 constexpr std::size_t kUnitEntryStride = 0x19U;
 constexpr std::size_t kActionSlotOffset = 0x50U;
 constexpr std::size_t kActionSlotStride = 8U;
@@ -42,7 +42,7 @@ ActionDialogEntryDependencies dependencies = kDefaultDependencies;
 
 const std::uint8_t* fixed_entry(const std::uint8_t* selected) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      kUnitEntryTable4a1140 +
+      kUnitEntryTable +
       static_cast<std::uintptr_t>(selected[0]) * kUnitEntryStride);
 }
 

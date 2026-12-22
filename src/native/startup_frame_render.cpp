@@ -9,8 +9,8 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kDefaultImageCache = 0xFFFFU;
-constexpr std::uintptr_t kImageBufferA4ad0a8 = 0x004AD0A8U;
-constexpr std::uintptr_t kImageBufferB4aab98 = 0x004AAB98U;
+constexpr std::uintptr_t kImageBufferA = 0x004AD0A8U;
+constexpr std::uintptr_t kImageBufferB = 0x004AAB98U;
 
 void __cdecl default_select_surface(std::int32_t index) noexcept {
   select_surface_draw_base(index);
@@ -95,8 +95,8 @@ void __cdecl draw_cached_startup_image(
   auto& access = startup_frame_render_dependencies();
   if (selector > 0xE3U) selector %= 0xE4U;
 
-  const auto buffer_a = image_buffer(kImageBufferA4ad0a8);
-  const auto buffer_b = image_buffer(kImageBufferB4aab98);
+  const auto buffer_a = image_buffer(kImageBufferA);
+  const auto buffer_b = image_buffer(kImageBufferB);
   const std::uint8_t* selected = buffer_a;
   if (selector == startup_image_cache_a()) {
     startup_image_side() = 1U;

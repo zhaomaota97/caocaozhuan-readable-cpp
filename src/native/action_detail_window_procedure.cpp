@@ -20,15 +20,15 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kHoverLock4b750c = 0x004B750CU;
-constexpr std::uintptr_t kHoverState48eba4 = 0x0048EBA4U;
-constexpr std::uintptr_t kSelectedRecordIndex4b7504 = 0x004B7504U;
-constexpr std::uintptr_t kRecordIndexTable4b6cf0 = 0x004B6CF0U;
-constexpr std::uintptr_t kActionRecords4a1b68 = 0x004A1B68U;
-constexpr std::uintptr_t kTracker5824b6cd8 = 0x004B6CD8U;
-constexpr std::uintptr_t kTracker5834b6a78 = 0x004B6A78U;
-constexpr std::uintptr_t kTracker5844b74f0 = 0x004B74F0U;
-constexpr std::uintptr_t kImageSource492e14 = 0x00492E14U;
+constexpr std::uintptr_t kHoverLock = 0x004B750CU;
+constexpr std::uintptr_t kHoverState = 0x0048EBA4U;
+constexpr std::uintptr_t kSelectedRecordIndex = 0x004B7504U;
+constexpr std::uintptr_t kRecordIndexTable = 0x004B6CF0U;
+constexpr std::uintptr_t kActionRecords = 0x004A1B68U;
+constexpr std::uintptr_t kTracker582 = 0x004B6CD8U;
+constexpr std::uintptr_t kTracker583 = 0x004B6A78U;
+constexpr std::uintptr_t kTracker584 = 0x004B74F0U;
+constexpr std::uintptr_t kImageSource = 0x00492E14U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 std::uint32_t __cdecl default_owns_dialog(void* window) noexcept {
@@ -99,15 +99,15 @@ void __cdecl default_render_hover(
 }
 
 ActionDetailWindowState current_state = {
-    reinterpret_cast<std::uint32_t*>(kHoverLock4b750c),
-    reinterpret_cast<std::uint8_t*>(kHoverState48eba4),
-    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-    reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-    reinterpret_cast<std::uint8_t*>(kActionRecords4a1b68),
-    reinterpret_cast<void*>(kTracker5824b6cd8),
-    reinterpret_cast<void*>(kTracker5834b6a78),
-    reinterpret_cast<void*>(kTracker5844b74f0),
-    reinterpret_cast<void*>(kImageSource492e14),
+    reinterpret_cast<std::uint32_t*>(kHoverLock),
+    reinterpret_cast<std::uint8_t*>(kHoverState),
+    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+    reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+    reinterpret_cast<std::uint8_t*>(kActionRecords),
+    reinterpret_cast<void*>(kTracker582),
+    reinterpret_cast<void*>(kTracker583),
+    reinterpret_cast<void*>(kTracker584),
+    reinterpret_cast<void*>(kImageSource),
 };
 
 ActionDetailWindowDependencies current_dependencies = {
@@ -175,15 +175,15 @@ void reset_action_detail_window_dependencies() noexcept {
 
 void reset_action_detail_window_state() noexcept {
   current_state = {
-      reinterpret_cast<std::uint32_t*>(kHoverLock4b750c),
-      reinterpret_cast<std::uint8_t*>(kHoverState48eba4),
-      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-      reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-      reinterpret_cast<std::uint8_t*>(kActionRecords4a1b68),
-      reinterpret_cast<void*>(kTracker5824b6cd8),
-      reinterpret_cast<void*>(kTracker5834b6a78),
-      reinterpret_cast<void*>(kTracker5844b74f0),
-      reinterpret_cast<void*>(kImageSource492e14),
+      reinterpret_cast<std::uint32_t*>(kHoverLock),
+      reinterpret_cast<std::uint8_t*>(kHoverState),
+      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+      reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+      reinterpret_cast<std::uint8_t*>(kActionRecords),
+      reinterpret_cast<void*>(kTracker582),
+      reinterpret_cast<void*>(kTracker583),
+      reinterpret_cast<void*>(kTracker584),
+      reinterpret_cast<void*>(kImageSource),
   };
 }
 

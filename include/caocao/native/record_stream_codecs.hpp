@@ -9,7 +9,7 @@ namespace caocao::native {
 std::uint8_t* __fastcall write_unit_state(
     void* object, void* unused_edx, std::uint8_t* output) noexcept;
 
-// Decode the stream produced by 0x0044F153 into
+// Decode the stream produced by write_unit_state into
 // the fixed unit-state fields and return the first unread byte.
 std::uint8_t* __fastcall read_unit_state(
     void* object, void* unused_edx, const std::uint8_t* input) noexcept;

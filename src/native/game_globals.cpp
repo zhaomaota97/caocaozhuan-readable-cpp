@@ -133,23 +133,23 @@ std::uint32_t global_set_differential_global_value_slot_7 = 0;
 std::uint32_t global_set_differential_global_value_slot_8 = 0;
 std::array<std::uint32_t, 3> menu_reset_values_storage{};
 
-constexpr std::uint32_t kUnitRecordBase4b2c50 = 0x004b2c50U;
-constexpr std::uint32_t kUnitRecordStride4b2c50 = 0x24U;
-constexpr std::size_t kUnitRecordCount4b2c50 = 0x73U;
+constexpr std::uint32_t kUnitRecordBase = 0x004b2c50U;
+constexpr std::uint32_t kUnitRecordStride = 0x24U;
+constexpr std::size_t kUnitRecordCount = 0x73U;
 std::array<std::uint8_t,
-           kUnitRecordStride4b2c50 * kUnitRecordCount4b2c50>
+           kUnitRecordStride * kUnitRecordCount>
     unit_records{};
-std::array<std::uint8_t, kUnitRecordStride4b2c50>
+std::array<std::uint8_t, kUnitRecordStride>
     boundary_unit_record{};
 
-constexpr std::size_t kGlobalObjectSize4b4250 = 0x1b90U;
-constexpr std::size_t kGlobalObjectSize4b6c78 = 0x60U;
-constexpr std::size_t kGlobalObjectSize4b5df0 = 0x08U;
-alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b4250>
+constexpr std::size_t kGlobalObjectSizeSlot1 = 0x1b90U;
+constexpr std::size_t kGlobalObjectSizeSlot2 = 0x60U;
+constexpr std::size_t kGlobalObjectSizeSlot3 = 0x08U;
+alignas(4) std::array<std::uint8_t, kGlobalObjectSizeSlot1>
     global_object_differential_global_object_slot_1{};
-alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b6c78>
+alignas(4) std::array<std::uint8_t, kGlobalObjectSizeSlot2>
     global_object_differential_global_object_slot_2{};
-alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b5df0>
+alignas(4) std::array<std::uint8_t, kGlobalObjectSizeSlot3>
     global_object_differential_global_object_slot_3{0xff, 0xff, 0xff, 0xff,
                          0xff, 0xff, 0xff, 0xff};
 
@@ -3606,11 +3606,11 @@ void set_differential_global_value(std::uint32_t address,
     std::memcpy(object_storage.data() + offset, &value, sizeof(value));
     return;
   }
-  if (address >= kUnitRecordBase4b2c50 &&
-      address - kUnitRecordBase4b2c50 <=
+  if (address >= kUnitRecordBase &&
+      address - kUnitRecordBase <=
           unit_records.size() - sizeof(value)) {
     const auto offset = static_cast<std::size_t>(
-        address - kUnitRecordBase4b2c50);
+        address - kUnitRecordBase);
     std::memcpy(unit_records.data() + offset, &value, sizeof(value));
     return;
   }
@@ -3815,11 +3815,11 @@ void set_menu_reset_values(
 
 std::uint8_t* differential_unit_record(
     std::uint32_t index) noexcept {
-  if (index == kUnitRecordCount4b2c50) {
+  if (index == kUnitRecordCount) {
     return boundary_unit_record.data();
   }
   const auto offset = static_cast<std::size_t>(
-      index * kUnitRecordStride4b2c50);
+      index * kUnitRecordStride);
   return offset < unit_records.size()
       ? unit_records.data() + offset
       : nullptr;

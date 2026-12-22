@@ -31,7 +31,7 @@ void __cdecl mark_campaign_transition_tile(
     std::uint32_t packed_coordinates) noexcept;
 
 // Apply the same conversion and addressing path as
-// 0x00433726, but write marker 0xFF and refresh that one cell.
+// mark_campaign_transition_tile, but write marker 0xFF and refresh that one cell.
 void __cdecl clear_campaign_transition_tile(
     std::uint32_t packed_coordinates) noexcept;
 

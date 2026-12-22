@@ -2,7 +2,7 @@
 
 namespace caocao::native {
 
-// Forward the receiver to 0x00472F10.
+// Forward the receiver to destroy_lambda_members.
 void __fastcall destroy_lambda(
     void* object, void* unused_edx) noexcept;
 
@@ -12,7 +12,7 @@ void __fastcall destroy_lambda_members(
     void* object, void* unused_edx) noexcept;
 
 // Destroy the ATL window-module subobject at
-// receiver +0x20 through 0x0040E1F0.
+// receiver +0x20 through destroy_subobject.
 void __fastcall destroy_atl_window_module(
     void* object, void* unused_edx) noexcept;
 

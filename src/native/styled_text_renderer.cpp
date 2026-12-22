@@ -19,7 +19,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTextureContainer4aeb50 = 0x004AEB50U;
+constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
 constexpr char kFontFace[] = "\xCB\xCE\xCC\xE5";
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
@@ -238,7 +238,7 @@ void draw_texture(
     const StyledTextDependencies& dependencies) noexcept {
   if (texture_id < 0) return;
   const auto source = dependencies.resolve_image(
-      reinterpret_cast<void*>(kTextureContainer4aeb50),
+      reinterpret_cast<void*>(kTextureContainer),
       static_cast<std::uint32_t>(texture_id), 0U, 4U);
   (void)dependencies.initialize_surface(
       surface, reinterpret_cast<const void*>(

@@ -15,7 +15,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTextureContainer4aeb50 = 0x004AEB50U;
+constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
 constexpr std::uint32_t kMinimapFrameOffset = 0x1C7E0U;
 constexpr std::uint32_t kMinimapFrameStride = 0x2A30U;
 constexpr std::uint32_t kMinimapFrameWidth = 0xD8U;
@@ -122,7 +122,7 @@ void __fastcall draw_map_picture_overlay(
     const auto offset = frame * kMinimapFrameStride + kMinimapFrameOffset;
     auto* const bitmap = reinterpret_cast<const std::uint8_t*>(
         static_cast<std::uintptr_t>(hooks.lookup_container_render_map_region(
-            reinterpret_cast<void*>(kTextureContainer4aeb50), nullptr,
+            reinterpret_cast<void*>(kTextureContainer), nullptr,
             offset, 0U, 4U)));
     hooks.draw_bitmap_draw_map_viewport_border(0, 0, kMinimapFrameWidth,
                              kMinimapFrameHeight, bitmap);

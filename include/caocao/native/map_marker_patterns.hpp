@@ -5,7 +5,7 @@
 namespace caocao::native {
 
 // Mark the valid orthogonal neighbors of a packed
-// byte coordinate through the verified 0x004359F5 coordinate stepper.
+// byte coordinate through the verified action_neighbor_coordinates coordinate stepper.
 void __cdecl mark_adjacent_cells(std::uint16_t position) noexcept;
 
 // Mark the four diagonal neighbors using the

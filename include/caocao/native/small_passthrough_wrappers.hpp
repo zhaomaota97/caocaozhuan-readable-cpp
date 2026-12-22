@@ -29,13 +29,13 @@ SmallPassthroughWrapperDependencies&
 small_passthrough_wrapper_dependencies() noexcept;
 void reset_small_passthrough_wrapper_dependencies() noexcept;
 
-// Invoke 0x00433359 and return one.
+// Invoke render_campaign_transition_flow and return one.
 std::uint32_t __cdecl call_33359_and_return_one() noexcept;
 
-// Forward 0x004B7514 to 0x0047650F.
+// Forward 0x004B7514 to render_action_window_text.
 std::uint32_t __cdecl invoke_fixed_default_compact_text() noexcept;
 
-// Forward 0x004B7518 to 0x00476612.
+// Forward 0x004B7518 to render_notice_window_text.
 std::uint32_t __cdecl invoke_fixed_default_wait() noexcept;
 
 // Dispatch an exit with flags zero and zero.
@@ -52,11 +52,11 @@ std::uint32_t __fastcall destroy_destroy_lambda_members(
 std::uint32_t __fastcall destroy_run_slot_1(
     void* receiver, void* unused_edx) noexcept;
 
-// Forward the thiscall receiver to 0x00475790.
+// Forward the thiscall receiver to destroy_windows_object.
 std::uint32_t __fastcall destroy_run_slot_2(
     void* receiver, void* unused_edx) noexcept;
 
-// Forward the thiscall receiver to 0x004726A0.
+// Forward the thiscall receiver to destroy_window_image_range.
 std::uint32_t __fastcall destroy_run_slot_3(
     void* receiver, void* unused_edx) noexcept;
 
@@ -64,7 +64,7 @@ std::uint32_t __fastcall destroy_run_slot_3(
 std::uint32_t __fastcall initialize_test_terminate_default_chain(
     void* receiver, void* unused_edx) noexcept;
 
-// Forward the thiscall receiver to 0x004744D4.
+// Forward the thiscall receiver to stop_cd_audio.
 std::uint32_t __fastcall destroy_system_close_audio(
     void* receiver, void* unused_edx) noexcept;
 

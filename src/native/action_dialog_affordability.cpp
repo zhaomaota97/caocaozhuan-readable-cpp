@@ -20,9 +20,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kUnitEntryTable4a1140 = 0x004A1140U;
-constexpr std::uintptr_t kActionState4b0770 = 0x004B0770U;
-constexpr std::uintptr_t kSecondaryTable4aeb68 = 0x004AEB68U;
+constexpr std::uintptr_t kUnitEntryTable = 0x004A1140U;
+constexpr std::uintptr_t kActionState = 0x004B0770U;
+constexpr std::uintptr_t kSecondaryTable = 0x004AEB68U;
 constexpr std::size_t kUnitEntryStride = 0x19U;
 constexpr std::size_t kSecondaryStride = 0x28U;
 constexpr std::size_t kDialogOffset = 0x0CU;
@@ -115,14 +115,14 @@ std::uint8_t __fastcall default_action_icon(
     void* object, void*, std::uint32_t index) noexcept {
   return unit_action_icon_main(
       static_cast<std::uint8_t*>(object),
-      reinterpret_cast<const std::uint8_t*>(kUnitEntryTable4a1140), index);
+      reinterpret_cast<const std::uint8_t*>(kUnitEntryTable), index);
 }
 
 std::uint8_t __fastcall default_adjust(
     void* object, void*, std::uint32_t value) noexcept {
   return adjust_record_key_or_condition(
       static_cast<std::uint8_t*>(object),
-      reinterpret_cast<const std::uint8_t*>(kUnitEntryTable4a1140), value);
+      reinterpret_cast<const std::uint8_t*>(kUnitEntryTable), value);
 }
 
 void __fastcall default_register_command(
@@ -197,18 +197,18 @@ Value load_value(const void* object, std::size_t offset) noexcept {
 
 const std::uint8_t* unit_entry(std::uint8_t index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      kUnitEntryTable4a1140 + static_cast<std::uintptr_t>(index) *
+      kUnitEntryTable + static_cast<std::uintptr_t>(index) *
                                   kUnitEntryStride);
 }
 
 const std::uint8_t* secondary_record(std::uint32_t value) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      kSecondaryTable4aeb68 + static_cast<std::uint8_t>(value) *
+      kSecondaryTable + static_cast<std::uint8_t>(value) *
                                   kSecondaryStride);
 }
 
 void* action_state() noexcept {
-  return reinterpret_cast<void*>(kActionState4b0770);
+  return reinterpret_cast<void*>(kActionState);
 }
 
 }  // namespace

@@ -300,7 +300,7 @@ std::int32_t resize_raw_surface(
 
 // Destroy the existing surface, allocate the fixed
 // 0x428-byte eight-bit bitmap-info block with retry suspended, initialize its
-// header and 256-entry palette, then copy the source rows through 0x004099F5.
+// header and 256-entry palette, then copy the source rows through populate_surface_bits.
 std::int32_t initialize_raw_surface(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept;

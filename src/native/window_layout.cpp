@@ -11,8 +11,8 @@ namespace caocao::native {
 
 namespace {
 
-constexpr std::size_t kWindowLayoutObjectSize4b4250 = 0x1b90U;
-std::array<std::uint8_t, kWindowLayoutObjectSize4b4250>
+constexpr std::size_t kWindowLayoutObjectSize = 0x1b90U;
+std::array<std::uint8_t, kWindowLayoutObjectSize>
     window_rectangle_window_frame_bounds{};
 std::uint32_t window_width_reset_window_layout = 0x280U;
 std::uint32_t window_height_reset_window_layout = 0x1e0U;

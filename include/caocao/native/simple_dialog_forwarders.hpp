@@ -31,7 +31,7 @@ simple_dialog_forwarder_dependencies() noexcept;
 void reset_simple_dialog_forwarder_dependencies() noexcept;
 
 // Forward the receiver and 0/0xFF/0xFF to
-// 0x004404BD and discard its EAX result.
+// render_action_panel and discard its EAX result.
 void __fastcall reset_forwarded_object(
     void* receiver, void* unused_edx) noexcept;
 
@@ -48,7 +48,7 @@ void __fastcall dispatch_byte_pair(
 
 // Copy both dwords into a two-word stack object,
 // then forward the receiver, global window 0x004B6A68 and the copy to
-// 0x00426241.
+// position_cursor_from_client_point.
 void __fastcall dispatch_main_window_pair(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second) noexcept;

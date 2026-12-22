@@ -33,7 +33,7 @@ std::uint8_t __fastcall action_record_special_class(
 // Resolve the selected action record from the
 // unit's first dword and return the byte produced by 0x00407818. The final
 // wrapper name retains the historical Ghidra signature, but the native AL
-// value survives 0x0043F917 and is consumed by 0x0045533D.
+// value survives 0x0043F917 and is consumed by select_unit_action.
 std::uint8_t __fastcall action_record_special_class_discarded(
     const std::uint32_t* unit_record) noexcept;
 

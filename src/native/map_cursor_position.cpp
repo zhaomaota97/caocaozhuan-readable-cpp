@@ -19,7 +19,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kCellPixels = 0x30U;
-constexpr std::uint32_t kExitCallback45418a = 0x0045418AU;
+constexpr std::uint32_t kExitCallback = 0x0045418AU;
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
   return pointer_self(object);
@@ -139,7 +139,7 @@ const std::uint8_t* __fastcall update_map_cursor_position(
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);
     (void)hooks.initialize_pair(position.data());
-    (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback45418a);
+    (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback);
   }
 
   const auto mouse_x = load_u32(object, 0x1B70U);

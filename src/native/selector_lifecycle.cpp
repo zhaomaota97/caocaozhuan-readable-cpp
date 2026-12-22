@@ -11,7 +11,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::size_t kEntryStorageBytes = 14 * 8;
-// 0x0042678F and 0x004267BE push 0xE before 0x8. The native range helper
+// initialize_selector_entries and destroy_selector_entries push 0xE before 0x8. The native range helper
 // treats the first value as the byte advance and the second as the count.
 constexpr std::size_t kEntryAdvance = 14;
 constexpr std::size_t kEntryIterations = 8;

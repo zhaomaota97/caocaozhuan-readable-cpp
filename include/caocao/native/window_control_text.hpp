@@ -72,7 +72,7 @@ void reset_window_control_text_dependencies() noexcept;
 
 // Create the native 9-point control font,
 // select it, render optional system-highlight shadowed text through
-// 0x0047130C, measure the rendered text, then restore and delete the font.
+// draw_native_text, measure the rendered text, then restore and delete the font.
 std::int32_t __cdecl draw_window_control_text(
     void* device_context, const char* text, std::int32_t count,
     std::uint32_t format, std::uint32_t text_color,

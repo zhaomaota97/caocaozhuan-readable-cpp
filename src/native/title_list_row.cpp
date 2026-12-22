@@ -19,7 +19,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kStringFormat48e7cc = 0x0048E7CCU;
+constexpr std::uint32_t kStringFormat = 0x0048E7CCU;
 constexpr char kStringFormatText[] = "%s";
 
 const char* native_text(std::uint32_t address) noexcept {
@@ -266,7 +266,7 @@ void __fastcall render_title_list_row(
         (add_u32(row.width >> 3U, 0U) - text_length) >> 1U);
     hooks.move_text(centered_x, add_u32(row.y, 2U));
     hooks.draw_formatted_text(
-        nullptr, kStringFormat48e7cc, native_text(row.text));
+        nullptr, kStringFormat, native_text(row.text));
   }
 
   hooks.release_frame();

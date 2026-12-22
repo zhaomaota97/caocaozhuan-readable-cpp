@@ -37,7 +37,7 @@ struct MicroWrapperDependencies {
 MicroWrapperDependencies& micro_wrapper_dependencies() noexcept;
 void reset_micro_wrapper_dependencies() noexcept;
 
-// Run 0x00425FE0 and return one.
+// Run initialize_cursor_position and return one.
 std::uint32_t __fastcall call_25fe0_and_return_one(
     void* receiver, void* unused_edx) noexcept;
 
@@ -50,7 +50,7 @@ std::uint32_t __fastcall forward_run_slot_2(
     void* receiver, void* unused_edx) noexcept;
 
 // Load receiver + 4 and forward it as the one
-// stack argument to 0x0045BADB.
+// stack argument to bind_settings_window_controls.
 std::uint32_t __fastcall forward_run_slot_3(
     void* receiver, void* unused_edx) noexcept;
 
@@ -59,7 +59,7 @@ std::uint32_t __fastcall end_dialog_two(
     void* receiver, void* unused_edx) noexcept;
 
 // Register fixed object 0x004B66A8, size 0x10C,
-// flags two and destructor 0x0040ACBC through 0x004814E0.
+// flags two and destructor cleanup_bitmap_surface through destroy_object_range_reverse.
 std::uint32_t __cdecl register_fixed_object() noexcept;
 
 // Forward receiver and one stack argument, with
@@ -71,11 +71,11 @@ std::uint32_t __fastcall forward_default_forward_audio(
 // frame descriptor to the local-unwind routine.
 std::uint32_t __cdecl local_unwind_run(void* descriptor) noexcept;
 
-// Forward receiver + 0x24 and 0xFF to 0x0045BAB4.
+// Forward receiver + 0x24 and 0xFF to close_forwarded_dialog.
 std::uint32_t __fastcall forward_run_slot_4(
     void* receiver, void* unused_edx) noexcept;
 
-// Run 0x004744D4 with the receiver, terminate CD
+// Run stop_cd_audio with the receiver, terminate CD
 // audio and preserve the final callee result.
 std::uint32_t __fastcall terminate_cd_audio(
     void* receiver, void* unused_edx) noexcept;

@@ -8,7 +8,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kCursorTableAddress497ff0 = 0x00497FF0U;
+constexpr std::uintptr_t kCursorTableAddress = 0x00497FF0U;
 
 struct CursorResource {
   std::uint16_t identifier;
@@ -31,7 +31,7 @@ void* __stdcall default_load_cursor(
 }
 
 const CursorResourceLoadingDependencies kDefaultDependencies = {
-    reinterpret_cast<void**>(kCursorTableAddress497ff0),
+    reinterpret_cast<void**>(kCursorTableAddress),
     &default_load_cursor,
 };
 

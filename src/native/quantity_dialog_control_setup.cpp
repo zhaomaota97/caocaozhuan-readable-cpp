@@ -28,15 +28,15 @@ constexpr std::uint32_t kCbResetContent = 0x0465U;
 constexpr std::uint32_t kCbSetCurSel = 0x0467U;
 constexpr std::uint32_t kEmSetSel = 0x00B1U;
 
-constexpr std::uintptr_t kActionRecordTable4A1140 = 0x004A1140U;
+constexpr std::uintptr_t kActionRecordTable = 0x004A1140U;
 constexpr std::size_t kActionRecordStride = 0x19U;
-constexpr std::uintptr_t kActionBindingRecord4B0770 = 0x004B0770U;
+constexpr std::uintptr_t kActionBindingRecord = 0x004B0770U;
 
-constexpr std::uintptr_t kSellPriceFormat486E88 = 0x00486E88U;
-constexpr std::uintptr_t kSellButtonText486E78 = 0x00486E78U;
-constexpr std::uintptr_t kBuyPriceFormat486EA0 = 0x00486EA0U;
-constexpr std::uintptr_t kBuyButtonText486E80 = 0x00486E80U;
-constexpr std::uintptr_t kUnavailableNote486E18 = 0x00486E18U;
+constexpr std::uintptr_t kSellPriceFormat = 0x00486E88U;
+constexpr std::uintptr_t kSellButtonText = 0x00486E78U;
+constexpr std::uintptr_t kBuyPriceFormat = 0x00486EA0U;
+constexpr std::uintptr_t kBuyButtonText = 0x00486E80U;
+constexpr std::uintptr_t kUnavailableNote = 0x00486E18U;
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   std::uint32_t value = 0;
@@ -131,7 +131,7 @@ std::uint32_t selected_factor(std::uint8_t factor) noexcept {
 
 const std::uint8_t* action_record(std::uint32_t index) noexcept {
   const auto offset = static_cast<std::uint32_t>(
-      kActionRecordTable4A1140 + index * kActionRecordStride);
+      kActionRecordTable + index * kActionRecordStride);
   return reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(offset));
 }
@@ -167,24 +167,24 @@ std::uint32_t __fastcall initialize_quantity_dialog_controls(
   if (load_u32(object, 0x3CU) == 0U) {
     hooks.format_window_text(
         hooks.get_dialog_item(dialog, kPriceControl),
-        reinterpret_cast<const char*>(kBuyPriceFormat486EA0),
+        reinterpret_cast<const char*>(kBuyPriceFormat),
         selected_factor(factor), factor);
     return static_cast<std::uint32_t>(hooks.set_dialog_text(
         dialog, kAcceptControl,
-        reinterpret_cast<const char*>(kBuyButtonText486E80)));
+        reinterpret_cast<const char*>(kBuyButtonText)));
   }
 
   hooks.format_window_text(
       hooks.get_dialog_item(dialog, kPriceControl),
-      reinterpret_cast<const char*>(kSellPriceFormat486E88),
+      reinterpret_cast<const char*>(kSellPriceFormat),
       selected_factor(factor), factor);
   auto result = static_cast<std::uint32_t>(hooks.set_dialog_text(
       dialog, kAcceptControl,
-      reinterpret_cast<const char*>(kSellButtonText486E78)));
+      reinterpret_cast<const char*>(kSellButtonText)));
 
   const auto action_byte = load_u8(object, 0x44U);
   const auto binding = hooks.condition_value(
-      reinterpret_cast<const std::uint8_t*>(kActionBindingRecord4B0770),
+      reinterpret_cast<const std::uint8_t*>(kActionBindingRecord),
       nullptr, action_byte);
   if ((binding & 0xFFU) < 0x63U) return binding & 0xFFU;
 
@@ -192,7 +192,7 @@ std::uint32_t __fastcall initialize_quantity_dialog_controls(
   const auto* const entry = action_record(action_index);
   const auto identity = hooks.identity(entry, nullptr);
   hooks.format_fragment(
-      object, reinterpret_cast<const char*>(kUnavailableNote486E18), identity);
+      object, reinterpret_cast<const char*>(kUnavailableNote), identity);
   (void)hooks.enable_window(
       hooks.get_dialog_item(dialog, kQuantityControl), 0);
   (void)hooks.enable_window(hooks.get_dialog_item(dialog, kPriceControl), 0);

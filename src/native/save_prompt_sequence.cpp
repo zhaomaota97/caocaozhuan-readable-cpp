@@ -12,8 +12,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSavePromptMode4ac63c = 0x004AC63CU;
-constexpr std::uintptr_t kSavePromptText48e210 = 0x0048E210U;
+constexpr std::uintptr_t kSavePromptMode = 0x004AC63CU;
+constexpr std::uintptr_t kSavePromptText = 0x0048E210U;
 
 std::uint32_t __cdecl default_title_action(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
@@ -51,9 +51,9 @@ void __cdecl prompt_and_save_state() noexcept {
   access.refresh_surface_save_prompt_sequence_dependencies();
   access.refresh_palette();
   access.store_mode(
-      reinterpret_cast<void*>(kSavePromptMode4ac63c), 4U);
+      reinterpret_cast<void*>(kSavePromptMode), 4U);
   const auto* const prompt = reinterpret_cast<const std::uint32_t*>(
-      kSavePromptText48e210);
+      kSavePromptText);
   if (access.run_title_action(1U, prompt) != 0U) {
     access.save_state();
   }

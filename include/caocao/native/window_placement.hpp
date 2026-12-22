@@ -33,8 +33,8 @@ struct Rect32 {
                                    std::int32_t numerator,
                                    std::int32_t denominator) noexcept;
 
-// Native 0x0046F9BA reads the target HWND from the object's +4 field after
-// 0x0046E982 has run. Keeping the operation callbacks explicit makes the
+// Native place_floating_window reads the target HWND from the object's +4 field after
+// prepare_floating_window has run. Keeping the operation callbacks explicit makes the
 // original ordering and every Win32 side effect observable in differential
 // tests, while the desktop host supplies the concrete Win32 implementation.
 class FloatingWindowHost {
@@ -61,11 +61,11 @@ class FloatingWindowHost {
       std::uint32_t flags) noexcept = 0;
 };
 
-// Translation of native Ekd5.exe function 0x0046F9BA. `object` must have the
+// Translation of native Ekd5.exe function place_floating_window. `object` must have the
 // native layout: field +4 is the target HWND.
 void place_floating_window(FloatingWindowHost& host, void* object) noexcept;
 
-// Win32 operations used by native 0x0046E982. The embedded window object starts
+// Win32 operations used by native prepare_floating_window. The embedded window object starts
 // at object+0xC and is updated only when the target has a parent window.
 class FloatingWindowPreparationHost {
  public:
@@ -85,7 +85,7 @@ class FloatingWindowPreparationHost {
   virtual void set_cursor(std::uint32_t cursor) noexcept = 0;
 };
 
-// Translation of native Ekd5.exe function 0x0046E982. `object` must have the
+// Translation of native Ekd5.exe function prepare_floating_window. `object` must have the
 // native layout: field +4 is the HWND and the embedded target starts at +0xC.
 void prepare_floating_window(FloatingWindowPreparationHost& host,
                              void* object) noexcept;

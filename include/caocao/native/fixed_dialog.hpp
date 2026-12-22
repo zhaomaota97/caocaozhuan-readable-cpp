@@ -33,7 +33,7 @@ void __cdecl show_fixed_dialog(
     std::uint32_t field_0c) noexcept;
 
 // Forward the three fixed dialog fields to
-// 0x00474B78 with the current main game window as the parent.
+// show_fixed_dialog with the current main game window as the parent.
 void __cdecl show_main_window_dialog(
     std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept;
@@ -46,7 +46,7 @@ bool __cdecl confirm_fixed_dialog(
     std::uint32_t field_0c) noexcept;
 
 // Forward the three fixed text/field arguments to
-// 0x00474B0F using the current main game window.
+// confirm_fixed_dialog using the current main game window.
 bool __cdecl show_exit_confirmation(
     std::uint32_t field_10, std::uint32_t field_14,
     std::uint32_t field_0c) noexcept;

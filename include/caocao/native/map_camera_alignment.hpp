@@ -25,7 +25,7 @@ void reset_map_camera_alignment_dependencies() noexcept;
 // Convert the signed pixel origin to byte cells,
 // expand or contract the current cell origin until the selected unit's packed
 // coordinate lies inside the viewport, then either set that cell origin or
-// center the unit through 0x0045503F. The mode is tested as a full dword.
+// center the unit through set_map_origin. The mode is tested as a full dword.
 void __fastcall align_camera_to_unit(
     void* object, void* unused_edx, std::uint32_t unit_index,
     std::uint32_t mode) noexcept;
@@ -41,7 +41,7 @@ void __fastcall set_map_origin(
 // byte cell counts, center the requested pixel position with zero saturation,
 // clamp the resulting origin against the fixed map dimensions, then walk each
 // axis until the selected record's signed packed coordinate is inside the
-// viewport before setting the origin through 0x00454CEF.
+// viewport before setting the origin through animate_map_origin.
 void __fastcall follow_map_unit(
     void* object, void* unused_edx, std::uint8_t pixel_x,
     std::uint8_t pixel_y, std::uint32_t unit_index) noexcept;

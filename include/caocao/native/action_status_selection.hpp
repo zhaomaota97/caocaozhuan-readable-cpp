@@ -20,7 +20,7 @@ void reset_action_status_selection_dependencies() noexcept;
 
 // Read selectors 0x2D, 0x0C, 0x1A, 0x1C and
 // 0x15, rejecting any low-word 0x8000 with five. For selector-0x2D low words
-// zero through three, apply the matching byte selector through 0x0040BBD0;
+// zero through three, apply the matching byte selector through set_startup_mode;
 // selectors zero through two replace a 0xFFFF source with zero, while case
 // three stores its byte at 0x004B3D08. Every surviving path sets transition
 // bit two and returns two.

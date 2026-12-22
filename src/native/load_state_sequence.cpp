@@ -12,8 +12,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kStatusObject496f38 = 0x00496F38U;
-constexpr std::uintptr_t kConditionObject4b3d08 = 0x004B3D08U;
+constexpr std::uintptr_t kStatusObject = 0x00496F38U;
+constexpr std::uintptr_t kConditionObject = 0x004B3D08U;
 
 void __cdecl default_enable_menu(std::uint32_t value) noexcept {
   enable_game_menu(value);
@@ -64,14 +64,14 @@ std::uint32_t __cdecl finish_load_state() noexcept {
   switch (mode) {
     case 2U:
       access.clear_fixed_fixed_receiver_wrapper_dependencies(
-          reinterpret_cast<void*>(kStatusObject496f38), nullptr);
+          reinterpret_cast<void*>(kStatusObject), nullptr);
       access.release_and_fade();
       access.close_fixed_load_state_sequence_dependencies(
-          reinterpret_cast<void*>(kStatusObject496f38), nullptr);
+          reinterpret_cast<void*>(kStatusObject), nullptr);
       break;
     case 3U:
       access.store_fixed(
-          reinterpret_cast<void*>(kConditionObject4b3d08), nullptr, 5U);
+          reinterpret_cast<void*>(kConditionObject), nullptr, 5U);
       break;
     default:
       break;

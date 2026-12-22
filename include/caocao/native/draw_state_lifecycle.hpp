@@ -23,7 +23,7 @@ draw_state_lifecycle_dependencies() noexcept;
 void reset_draw_state_lifecycle_dependencies() noexcept;
 
 // Install vtable 0x004865E0, recursively destroy
-// the child draw state, then call the native base destructor at 0x0046279F.
+// the child draw state, then call the native base destructor at destroy_base_object.
 std::uint32_t __fastcall cleanup_draw_state(
     void* object, void* unused_edx) noexcept;
 
@@ -33,7 +33,7 @@ std::uint32_t __fastcall destroy_child_draw_state(
     void* object, void* unused_edx) noexcept;
 
 // Disable the window at +8 when +0x14 is set,
-// clear +0x14, then unregister the object through 0x004628BE.
+// clear +0x14, then unregister the object through destroy_base_object_helper.
 std::uint32_t __fastcall disable_and_unregister(
     void* object, void* unused_edx) noexcept;
 

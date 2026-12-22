@@ -55,28 +55,28 @@ void initialize_fixed_fields() noexcept;
 void exchange_u32(void* object, std::uint32_t value) noexcept;
 void dispatch_vtable_38(void* object, std::uint32_t argument) noexcept;
 std::uint32_t optional_callback() noexcept;
-using Callback480580 = void (*)() noexcept;
-void set_callback(Callback480580 callback) noexcept;
-using Callback403380 = void (*)() noexcept;
+using OptionalCallback = void (*)() noexcept;
+void set_callback(OptionalCallback callback) noexcept;
+using RepeatingCallback = void (*)() noexcept;
 void repeat_callback(std::uint32_t ignored_first,
                             std::uint32_t ignored_second,
                             std::int32_t count,
-                            Callback403380 callback) noexcept;
-using StartupCallback481720 = void (*)() noexcept;
+                            RepeatingCallback callback) noexcept;
+using StartupCallback = void (*)() noexcept;
 void invoke_startup_callback_range(
-    const StartupCallback481720* begin,
-    const StartupCallback481720* end) noexcept;
-struct StartupCallbackTable481600 {
-  StartupCallback481720 optional{};
-  std::array<StartupCallback481720, 72> initializers_invoke_startup_initializers_slot_1{};
-  std::array<StartupCallback481720, 3> initializers_invoke_startup_initializers_slot_2{};
+    const StartupCallback* begin,
+    const StartupCallback* end) noexcept;
+struct StartupCallbackTable {
+  StartupCallback optional{};
+  std::array<StartupCallback, 72> initializers_invoke_startup_initializers_slot_1{};
+  std::array<StartupCallback, 3> initializers_invoke_startup_initializers_slot_2{};
 };
 void invoke_startup_initializers(
-    StartupCallbackTable481600& state) noexcept;
-using CaseFold481750 = std::uint8_t (*)(std::uint8_t) noexcept;
+    StartupCallbackTable& state) noexcept;
+using CaseFold = std::uint8_t (*)(std::uint8_t) noexcept;
 std::int32_t compare_case_insensitive(
     const std::uint8_t* left, const std::uint8_t* right,
-    CaseFold481750 case_fold) noexcept;
+    CaseFold case_fold) noexcept;
 void dispatch_vtable_04_args3(void* object, std::uint32_t first,
                                      std::uint32_t second,
                                      std::uint32_t third) noexcept;

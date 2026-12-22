@@ -13,7 +13,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kBitmapContainer4aab68 = 0x004AAB68U;
+constexpr std::uintptr_t kBitmapContainer = 0x004AAB68U;
 
 constexpr char kGameTitle[] = {
     '\xC8', '\xFD', '\xB9', '\xFA', '\xD6', '\xBE', '\xB2', '\xDC',
@@ -73,7 +73,7 @@ StartupCreditsSplashDependencies dependencies = kDefaultDependencies;
 void draw_background() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
   const auto bitmap = hooks.container(
-      kBitmapContainer4aab68, 0U, 0U, 4U);
+      kBitmapContainer, 0U, 0U, 4U);
   hooks.draw_bitmap_draw_map_viewport_border(
       0, 0x28, 0x280U, 0x190, reinterpret_cast<const std::uint8_t*>(bitmap));
 }

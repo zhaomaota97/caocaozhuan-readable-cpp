@@ -48,7 +48,7 @@ void reset_quantity_dialog_control_setup_dependencies() noexcept;
 
 // Reset fixed combo control 0x59E from factor
 // byte +0x41, focus and select the quantity edit control 0x59D, validate its
-// value through 0x0046E1AC, and publish the mode-dependent price/action text.
+// value through update_quantity_dialog_value, and publish the mode-dependent price/action text.
 // In mode +0x3C != 0, the fixed action binding at byte +0x44 is queried; a
 // binding of 0x63 or above formats the fixed note, disables controls 0x59D and
 // 0x59C, clears byte +0x40, and dispatches virtual slot +0x10. Preserve the

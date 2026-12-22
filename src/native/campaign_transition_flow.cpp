@@ -16,8 +16,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTransitionReceiver4b5df0 = 0x004B5DF0U;
-constexpr std::uintptr_t kClosingText48c970 = 0x0048C970U;
+constexpr std::uintptr_t kTransitionReceiver = 0x004B5DF0U;
+constexpr std::uintptr_t kClosingText = 0x0048C970U;
 
 void __cdecl default_initialize() noexcept {
   initialize_campaign_transition();
@@ -108,8 +108,8 @@ void __cdecl render_campaign_transition_flow() noexcept {
   }
 
   (void)hooks.restore(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
-      kClosingText48c970, 0x9DU);
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
+      kClosingText, 0x9DU);
 }
 
 }  // namespace caocao::native

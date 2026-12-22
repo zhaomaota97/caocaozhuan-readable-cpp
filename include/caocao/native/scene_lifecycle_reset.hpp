@@ -26,7 +26,7 @@ std::uint32_t __fastcall wait_for_scene_thread(
     void* object, void* unused_edx) noexcept;
 
 // Read the 0x14-byte scene header through
-// 0x00419184 and divide the wrapped duration field at +0x20 by 50 when the
+// forward and divide the wrapped duration field at +0x20 by 50 when the
 // exact header byte count is returned.
 std::uint32_t __fastcall restore_scene_header(
     void* object, void* unused_edx) noexcept;

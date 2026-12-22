@@ -35,7 +35,7 @@ std::uint32_t __cdecl open_action_dialog() noexcept;
 bool __cdecl initialize_action_dialog_main() noexcept;
 
 // Hide the secondary action dialog, then run the
-// fixed session-close sequence through 0x0047645E.
+// fixed session-close sequence through reset_title_window.
 void __cdecl close_action_dialog() noexcept;
 
 // Hide the popup, auxiliary and secondary windows

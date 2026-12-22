@@ -10,7 +10,7 @@ namespace caocao::native {
 void* __fastcall construct_text_layout_pair(
     void* object, void* unused_edx) noexcept;
 
-// Construct the 0x004757B0 module table at
+// Construct the construct_window_module_table module table at
 // receiver +0x0C, install vtable 0x00487460 and return the receiver.
 void* __fastcall construct_nested_window_module_table(
     void* object, void* unused_edx) noexcept;
@@ -20,7 +20,7 @@ void* __fastcall construct_nested_window_module_table(
 void* __fastcall construct_window_module_table(
     void* object, void* unused_edx) noexcept;
 
-// Query the control through 0x0041C3C0, pass the
+// Query the control through notify_window_control_1004, pass the
 // low byte of the returned value and the caller's action-record pointer to
 // 0x00463D83, then discard the insertion result.
 void __fastcall dispatch_window_action(

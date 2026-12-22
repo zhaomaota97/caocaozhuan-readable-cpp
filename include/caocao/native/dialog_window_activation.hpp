@@ -26,7 +26,7 @@ dialog_window_activation_dependencies() noexcept;
 void reset_dialog_window_activation_dependencies() noexcept;
 
 // If the supplied window is disabled, enable it
-// and store one at receiver +0x14. Then attach the window through 0x0046280A.
+// and store one at receiver +0x14. Then attach the window through install_window_tracker.
 void __fastcall prepare_embedded_window(
     void* receiver, void* unused_edx, void* window) noexcept;
 

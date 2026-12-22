@@ -72,7 +72,7 @@ std::int32_t __fastcall select_rich_edit_line(
     void* object, void* unused_edx, RichEditLinePoint* point) noexcept;
 
 // Handle the native move/button message subset,
-// remap its packed client coordinates through 0x004638F9, play sound zero for
+// remap its packed client coordinates through select_rich_edit_line, play sound zero for
 // a left-button hit, and otherwise dispatch through vtable offsets +0x08 or
 // +0x04 in the original order.
 std::int32_t __fastcall dispatch_rich_edit_mouse_message(

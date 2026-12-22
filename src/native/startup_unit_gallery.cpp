@@ -13,9 +13,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kDecodedImage4ad0a8 = 0x004AD0A8U;
-constexpr std::uintptr_t kEarlyFormat48b6c0 = 0x0048B6C0U;
-constexpr std::uintptr_t kLateFormat48b6c8 = 0x0048B6C8U;
+constexpr std::uintptr_t kDecodedImage = 0x004AD0A8U;
+constexpr std::uintptr_t kEarlyFormat = 0x0048B6C0U;
+constexpr std::uintptr_t kLateFormat = 0x0048B6C8U;
 
 void default_retain() noexcept { retain_render_frame(); }
 void default_release() noexcept { release_render_frame(); }
@@ -66,13 +66,13 @@ void default_set_tail(std::uint32_t value) noexcept {
 void default_draw_early(std::uint32_t index) noexcept {
   draw_formatted_text(
       &fixed_text_layout_cursor(),
-      reinterpret_cast<const std::uint8_t*>(kEarlyFormat48b6c0), index);
+      reinterpret_cast<const std::uint8_t*>(kEarlyFormat), index);
 }
 
 void default_draw_late(std::uint32_t index) noexcept {
   draw_formatted_text(
       &fixed_text_layout_cursor(),
-      reinterpret_cast<const std::uint8_t*>(kLateFormat48b6c8), index);
+      reinterpret_cast<const std::uint8_t*>(kLateFormat), index);
 }
 
 StartupUnitGalleryDependencies make_default_dependencies() noexcept {
@@ -110,7 +110,7 @@ void reset_startup_unit_gallery_dependencies() noexcept {
 void __cdecl draw_startup_unit_gallery(
     std::uintptr_t saved_cursor) noexcept {
   auto& current = startup_unit_gallery_dependencies();
-  auto* const image = reinterpret_cast<std::uint8_t*>(kDecodedImage4ad0a8);
+  auto* const image = reinterpret_cast<std::uint8_t*>(kDecodedImage);
   std::uint16_t frame_index = 0;
 
   for (;;) {

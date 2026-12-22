@@ -20,12 +20,12 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kObjectSlot4b5e84 = 0x004b5e84U;
-constexpr std::uintptr_t kValues4b5e08 = 0x004b5e08U;
-constexpr std::uintptr_t kSecondary4b5e44 = 0x004b5e44U;
-constexpr std::uintptr_t kDialogProcedure45e87d = 0x0045e87dU;
-constexpr std::uintptr_t kErrorCaption48e488 = 0x0048e488U;
-constexpr std::uintptr_t kErrorText48e498 = 0x0048e498U;
+constexpr std::uintptr_t kObjectSlot = 0x004b5e84U;
+constexpr std::uintptr_t kValues = 0x004b5e08U;
+constexpr std::uintptr_t kSecondary = 0x004b5e44U;
+constexpr std::uintptr_t kDialogProcedure = 0x0045e87dU;
+constexpr std::uintptr_t kErrorCaption = 0x0048e488U;
+constexpr std::uintptr_t kErrorText = 0x0048e498U;
 constexpr std::size_t kValueCount = 0x1fU;
 constexpr std::size_t kCommandCount = 0x0fU;
 constexpr std::array<std::uint8_t, 0x1b> kActionRankTable = {
@@ -135,9 +135,9 @@ DialogSessionDependencies current_dependencies = {
     &default_resolve_indexed_value,
     &destroy_game_session,
     &default_message_box,
-    reinterpret_cast<void**>(kObjectSlot4b5e84),
-    reinterpret_cast<std::uint32_t*>(kValues4b5e08),
-    reinterpret_cast<std::uint32_t*>(kSecondary4b5e44),
+    reinterpret_cast<void**>(kObjectSlot),
+    reinterpret_cast<std::uint32_t*>(kValues),
+    reinterpret_cast<std::uint32_t*>(kSecondary),
 };
 
 DialogSessionConstructorDependencies current_constructor_dependencies = {
@@ -386,9 +386,9 @@ void reset_dialog_session_dependencies() noexcept {
       &default_resolve_indexed_value,
       &destroy_game_session,
       &default_message_box,
-      reinterpret_cast<void**>(kObjectSlot4b5e84),
-      reinterpret_cast<std::uint32_t*>(kValues4b5e08),
-      reinterpret_cast<std::uint32_t*>(kSecondary4b5e44),
+      reinterpret_cast<void**>(kObjectSlot),
+      reinterpret_cast<std::uint32_t*>(kValues),
+      reinterpret_cast<std::uint32_t*>(kSecondary),
   };
 }
 
@@ -465,8 +465,8 @@ void* __cdecl run_game_session_dialog(
   if (object == nullptr) {
     dependencies.message_box(
         dialog_parent(),
-        reinterpret_cast<const char*>(kErrorText48e498),
-        reinterpret_cast<const char*>(kErrorCaption48e488), 0x30U);
+        reinterpret_cast<const char*>(kErrorText),
+        reinterpret_cast<const char*>(kErrorCaption), 0x30U);
     return nullptr;
   }
 
@@ -477,7 +477,7 @@ void* __cdecl run_game_session_dialog(
   if (dialog_entry != nullptr) {
     dialog_entry(dialog_instance(), reinterpret_cast<const char*>(0xecU),
                  dialog_parent(),
-                 reinterpret_cast<void*>(kDialogProcedure45e87d), 0);
+                 reinterpret_cast<void*>(kDialogProcedure), 0);
   }
 
   for (std::uint32_t index = 0; index < kCommandCount; ++index) {

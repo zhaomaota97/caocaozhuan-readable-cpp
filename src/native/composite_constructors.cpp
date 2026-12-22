@@ -15,11 +15,11 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kTextWindowVtable472960 = 0x00486fe8U;
-constexpr std::uint32_t kTextCompositeVtable472a50 = 0x00487010U;
-constexpr std::uint32_t kLayoutCompositeVtable472ab0 = 0x00487038U;
-constexpr std::uint32_t kTextLayoutVtable472cb0 = 0x004870e8U;
-constexpr std::uint32_t kRenderTableVtable472f50 = 0x00487278U;
+constexpr std::uint32_t kTextWindowVtable = 0x00486fe8U;
+constexpr std::uint32_t kTextCompositeVtable = 0x00487010U;
+constexpr std::uint32_t kLayoutCompositeVtable = 0x00487038U;
+constexpr std::uint32_t kTextLayoutVtable = 0x004870e8U;
+constexpr std::uint32_t kRenderTableVtable = 0x00487278U;
 
 void* offset_pointer(void* object, std::size_t offset) noexcept {
   return static_cast<std::uint8_t*>(object) + offset;
@@ -51,7 +51,7 @@ void __fastcall destroy_window_image(void* object) {
 void* __fastcall construct_text_window_run(void* object, void*) noexcept {
   (void)initialize_text_window_base(object);
   (void)initialize_window_image_object(offset_pointer(object, 0x2028U));
-  store_u32(object, 0x00U, kTextWindowVtable472960);
+  store_u32(object, 0x00U, kTextWindowVtable);
   return object;
 }
 
@@ -60,7 +60,7 @@ void* __fastcall construct_text_layout_composite(
   (void)initialize_text_composite_construct_text_layout_composite(object);
   (void)construct_layout_render_composite(
       offset_pointer(object, 0x24U), nullptr);
-  store_u32(object, 0x00U, kTextCompositeVtable472a50);
+  store_u32(object, 0x00U, kTextCompositeVtable);
   return object;
 }
 
@@ -68,7 +68,7 @@ void* __fastcall construct_layout_render_composite(
     void* object, void*) noexcept {
   (void)initialize_layout_object_construct_layout_render_composite(object);
   (void)initialize_render_block_construct_layout_render_composite(offset_pointer(object, 0x54U), nullptr);
-  store_u32(object, 0x00U, kLayoutCompositeVtable472ab0);
+  store_u32(object, 0x00U, kLayoutCompositeVtable);
   store_u32(object, 0x50U, 0U);
   store_u32(object, 0x2cU, load_u32(object, 0x28U));
   store_u32(object, 0x34U, load_u32(object, 0x30U));
@@ -81,7 +81,7 @@ void* __fastcall construct_nested_text_layout(
   (void)initialize_text_layout_construct_nested_text_layout_slot_1(offset_pointer(object, 0x5cU), nullptr);
   (void)initialize_text_layout_construct_nested_text_layout_slot_2(offset_pointer(object, 0xdb4U), nullptr);
   (void)initialize_text_object(offset_pointer(object, 0xe8cU));
-  store_u32(object, 0x00U, kTextLayoutVtable472cb0);
+  store_u32(object, 0x00U, kTextLayoutVtable);
   store_u32(object, 0x50U, 0U);
   store_u32(object, 0x54U, 0U);
   return object;
@@ -95,7 +95,7 @@ void* __fastcall construct_render_table(void* object, void*) noexcept {
   construct_object_range_forward(
       offset_pointer(object, 0x90U), 0x14U, 3,
       &construct_window_image, &destroy_window_image);
-  store_u32(object, 0x00U, kRenderTableVtable472f50);
+  store_u32(object, 0x00U, kRenderTableVtable);
   store_u32(object, 0x04U, 0U);
   store_u32(object, 0x20U, 0U);
   store_u32(object, 0x24U, 0U);

@@ -19,8 +19,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTitleWindowState4b6bc0 = 0x004B6BC0U;
-constexpr std::uintptr_t kSequenceState492f90 = 0x00492F90U;
+constexpr std::uintptr_t kTitleWindowState = 0x004B6BC0U;
+constexpr std::uintptr_t kSequenceState = 0x00492F90U;
 
 std::int32_t __stdcall default_update_window(void* window) noexcept {
   return ::UpdateWindow(static_cast<HWND>(window));
@@ -95,11 +95,11 @@ void __fastcall process_battle_phase(
     void* receiver, void*) noexcept {
   auto& access = battle_phase_process_dependencies();
   auto* const title_state =
-      reinterpret_cast<void*>(kTitleWindowState4b6bc0);
+      reinterpret_cast<void*>(kTitleWindowState);
   void* const main_window =
       reinterpret_cast<void*>(game_window_handle());
   auto* const sequence_state =
-      reinterpret_cast<void*>(kSequenceState492f90);
+      reinterpret_cast<void*>(kSequenceState);
 
   access.update_title_window(title_state, nullptr, 0);
   access.enable_game_menu(0U);

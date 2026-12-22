@@ -26,12 +26,12 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kImageContainer4ae4c8 = 0x004AE4C8U;
-constexpr std::uintptr_t kTextureContainer4aeb50 = 0x004AEB50U;
-constexpr std::uintptr_t kUnitNameTable48bdb0 = 0x0048BDB0U;
-constexpr std::uintptr_t kRecordFormat48e360 = 0x0048E360U;
-constexpr std::uintptr_t kPlayerTypeFormat48e364 = 0x0048E364U;
-constexpr std::uintptr_t kCommandTypeFormat48e370 = 0x0048E370U;
+constexpr std::uintptr_t kImageContainer = 0x004AE4C8U;
+constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
+constexpr std::uintptr_t kUnitNameTable = 0x0048BDB0U;
+constexpr std::uintptr_t kRecordFormat = 0x0048E360U;
+constexpr std::uintptr_t kPlayerTypeFormat = 0x0048E364U;
+constexpr std::uintptr_t kCommandTypeFormat = 0x0048E370U;
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   std::uint32_t value = 0;
@@ -132,13 +132,13 @@ MapUnitHoverDependencies kDefaultDependencies = {
     &default_store_state,
     &refresh_map_state,
     &release_render_frame,
-    reinterpret_cast<void*>(kImageContainer4ae4c8),
-    reinterpret_cast<void*>(kTextureContainer4aeb50),
+    reinterpret_cast<void*>(kImageContainer),
+    reinterpret_cast<void*>(kTextureContainer),
     nullptr,
-    reinterpret_cast<const std::uint32_t*>(kUnitNameTable48bdb0),
-    native_bytes(kRecordFormat48e360),
-    native_bytes(kPlayerTypeFormat48e364),
-    native_bytes(kCommandTypeFormat48e370),
+    reinterpret_cast<const std::uint32_t*>(kUnitNameTable),
+    native_bytes(kRecordFormat),
+    native_bytes(kPlayerTypeFormat),
+    native_bytes(kCommandTypeFormat),
 };
 
 MapUnitHoverDependencies dependencies = kDefaultDependencies;

@@ -50,7 +50,7 @@ std::uint32_t __fastcall construct_resource_bridge(
     std::uint32_t fifth) noexcept;
 
 // Forward the receiver and five stack arguments to
-// 0x0040B338, then return the original receiver.
+// construct_icon_resource, then return the original receiver.
 std::uint32_t __fastcall construct_icon_bridge(
     void* receiver, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,

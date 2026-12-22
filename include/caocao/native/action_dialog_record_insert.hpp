@@ -56,7 +56,7 @@ std::uint8_t __fastcall locate_action_record_slot(
 // Locate an action-slot index, and when it is below
 // 200 write the four-byte candidate record with index/state fields and submit
 // it with the receiver's current value. A current value of -1 is initialized
-// through 0x0041C3C0 first. Every submitted path restores current to -1 and
+// through notify_window_control_1004 first. Every submitted path restores current to -1 and
 // returns the located index byte.
 std::uint8_t __fastcall insert_action_dialog_record(
     void* receiver, void* unused_edx, const std::uint8_t* source) noexcept;

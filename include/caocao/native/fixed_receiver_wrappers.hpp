@@ -86,16 +86,16 @@ std::uint32_t __cdecl initialize_fixed_run_slot_1() noexcept;
 // Destroy 0x00492F90 through 0x00418A10.
 std::uint32_t __cdecl destroy_fixed_run_slot_1() noexcept;
 
-// Initialize 0x004B3D08 through 0x0044F8A0.
+// Initialize 0x004B3D08 through initialize_object_storage.
 std::uint32_t __cdecl initialize_fixed_run_slot_2() noexcept;
 
-// Destroy 0x004B3D08 through 0x0044A2FC.
+// Destroy 0x004B3D08 through draw_map_picture_overlay.
 std::uint32_t __cdecl destroy_fixed_run_slot_2() noexcept;
 
-// Initialize 0x004B5E98 through 0x0045F6B0.
+// Initialize 0x004B5E98 through initialize_text_composite.
 std::uint32_t __cdecl initialize_fixed_run_slot_3() noexcept;
 
-// Destroy 0x004B5E98 through 0x0045F720.
+// Destroy 0x004B5E98 through destroy_text_composite.
 std::uint32_t __cdecl destroy_fixed_run_slot_3() noexcept;
 
 // Initialize 0x004B69B8 through 0x004743CE.
@@ -104,7 +104,7 @@ std::uint32_t __cdecl initialize_fixed_run_slot_4() noexcept;
 // Destroy 0x004B69B0 through 0x0047463F.
 std::uint32_t __cdecl destroy_fixed_run_slot_4() noexcept;
 
-// Destroy 0x004B6CC8 through 0x0040E1F0.
+// Destroy 0x004B6CC8 through destroy_subobject.
 std::uint32_t __cdecl destroy_fixed_run_slot_5() noexcept;
 
 // Invoke 0x0042B5F0 with the fixed argument one.

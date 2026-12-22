@@ -38,7 +38,7 @@ void reset_action_unit_region_commit_dependencies() noexcept;
 
 // Clamp an inclusive map region, scan rows and then
 // columns, filter configured units by state selectors 0..6, and submit every
-// match through 0x00459D8B with the selection payload and unchanged arguments.
+// match through commit_action_unit_selection with the selection payload and unchanged arguments.
 void __fastcall commit_action_units_in_region(
     void* receiver, void* unused_edx, std::uint32_t x_start,
     std::uint32_t y_start, std::uint32_t x_end, std::uint32_t y_end,

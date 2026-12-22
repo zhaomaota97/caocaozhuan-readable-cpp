@@ -13,7 +13,7 @@ struct TextSurfaceColorState {
   std::uint8_t tail_color{0};
 };
 
-// State used by the native text layout routines around Ekd5.exe 0x0040EB54.
+// State used by the native text layout routines around Ekd5.exe move_text_x.
 // Offsets are intentionally documented because native differential traces will
 // eventually compare this object byte-for-byte with the original process.
 #pragma pack(push, 1)

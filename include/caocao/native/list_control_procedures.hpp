@@ -60,20 +60,20 @@ std::uint32_t __fastcall format_list_control_value(
     std::uint32_t first, std::uint32_t second) noexcept;
 
 // Readable entry preserving the incoming EAX and ECX register residuals used
-// by the native low-byte replacement instructions in 0x0046CD90.
+// by the native low-byte replacement instructions in format_list_control_value.
 std::uint32_t __cdecl format_list_control_value_with_registers(
     void* receiver, void* output, std::uint32_t first,
     std::uint32_t second, std::uint32_t eax_register,
     std::uint32_t ecx_register) noexcept;
 
 // Bind global receiver 0x004B68D8 at
-// WM_INITDIALOG and forward through 0x0046AA02.
+// WM_INITDIALOG and forward through handle_action_dialog_window_message.
 std::uint32_t __stdcall list_control_window_run_slot_1(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
 // Bind global receiver 0x004B68DC at
-// WM_INITDIALOG and forward through 0x0046B7CE.
+// WM_INITDIALOG and forward through route_action_dialog_window_message.
 std::uint32_t __stdcall list_control_window_run_slot_2(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;

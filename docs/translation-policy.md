@@ -17,12 +17,19 @@
 - An address is never part of a public C++ identifier. For example,
   `refresh_action_record_condition_values` is correct;
   `refresh_action_record_values_46871c` is not.
+- The prohibition also covers an address glued directly to a descriptive
+  prefix, such as `kHoverState48eba4`; rename it to `kHoverState`. Six
+  hexadecimal characters with at least one decimal digit at the end of an
+  identifier are treated as native-address debt.
 - Historical address-suffixed identifiers are implementation debt. They are
   renamed whenever a touched subsystem is repaired, and no new instance may be
   introduced.
 - Source comments describe behaviour. They do not label declarations with
   `Native function 0x...`; the exact address remains in the translation ledger
   and native differential harness.
+- Source comments also do not identify a recovered function by its absolute
+  address. Refer to the readable C++ behaviour name instead; the ledger maps
+  that name back to the native address for verification.
 - When a name is ambiguous, derive it from the verified inputs, state changes and
   output. Do not invent a name from a superficial Ghidra label.
 

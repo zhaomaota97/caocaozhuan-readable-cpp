@@ -30,7 +30,7 @@ void reset_startup_runtime_helper_dependencies() noexcept;
 std::uint32_t __cdecl current_drive_from_directory() noexcept;
 
 // When native global dword 0x0048ECF4 is nonzero,
-// forward the five drawing arguments to 0x0047E382 in unchanged order. The
+// forward the five drawing arguments to draw_surface_masked_bitmap in unchanged order. The
 // stdcall entry always releases the five stack arguments, including the gated
 // path where no draw occurs.
 void __stdcall guarded_masked_draw(

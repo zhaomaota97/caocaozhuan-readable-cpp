@@ -54,17 +54,17 @@ std::uint32_t __fastcall register_window_tracker(
     void* holder) noexcept;
 
 // Lazily initialize the global window tracker map,
-// store the window at holder +8, replace its WNDPROC with 0x00462934 while
+// store the window at holder +8, replace its WNDPROC with route_tracked_window_message while
 // saving the previous procedure at holder +4, then register the holder.
 void __fastcall install_window_tracker(
     void* holder, void* unused_edx, std::uint32_t window) noexcept;
 
 // Destroy the owned pointer stored at offset zero
-// through 0x004727C0, preserving the caller's pointer field.
+// through destroy_heap_object, preserving the caller's pointer field.
 void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_1(void* object) noexcept;
 
 // The base-class ownership helper has the same
-// unlink/free semantics as 0x004624CF but is used by 0x004727F0.
+// unlink/free semantics as destroy_owned_object but is used by destroy_base_heap_object.
 void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_2(void* object) noexcept;
 
 // Remove the first linked-list node whose key at
@@ -83,12 +83,12 @@ void __fastcall destroy_base_object_helper(void* object) noexcept;
 // when the count reaches zero.
 void __fastcall destroy_base_object(void* object) noexcept;
 
-// Run the 0x004624CF member cleanup and optionally
+// Run the destroy_owned_object member cleanup and optionally
 // free the object, returning the original pointer.
 void* __fastcall destroy_heap_object(
     void* object, std::uint32_t flags) noexcept;
 
-// Run the 0x0046250E member cleanup and optionally
+// Run the destroy_owned_object member cleanup and optionally
 // free the object, returning the original pointer.
 void* __fastcall destroy_base_heap_object(
     void* object, std::uint32_t flags) noexcept;
@@ -101,17 +101,17 @@ void __fastcall destroy_subobject(void* object) noexcept;
 // 0x18, then its 0x40-offset subobject and finally its base object.
 void __fastcall destroy_layout_object_native_object_lifecycle_dependencies(void* object) noexcept;
 
-// Forward the object to 0x00463C83.
+// Forward the object to destroy_layout_object.
 void __fastcall destroy_vtable_object(void* object) noexcept;
 
-// Forward the object through 0x00475830.
+// Forward the object through destroy_vtable_object.
 void __fastcall destroy_windows_object(void* object) noexcept;
 
-// Forward receiver +0x0C to 0x004757F0.
+// Forward receiver +0x0C to destroy_layout_range.
 void __fastcall destroy_layout_object_invoke(void* object) noexcept;
 
 // Destroy 0x32 strided elements at receiver +0x1C
-// with stride 0x34 and native destructor 0x00475880.
+// with stride 0x34 and native destructor destroy_atl_window_module.
 void __fastcall destroy_layout_range_destroy_layout_object(void* object) noexcept;
 
 // Destroy the text subobject at 0x6A8, then the

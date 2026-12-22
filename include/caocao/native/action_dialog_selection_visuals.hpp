@@ -39,7 +39,7 @@ void reset_action_dialog_selection_visual_dependencies() noexcept;
 
 // Redraw the old and new active controls with the
 // native selection identifiers when their byte state is below three, store the
-// wrapped byte state, then clear the selected action record through 0x00468EBE.
+// wrapped byte state, then clear the selected action record through display_action_record_delta.
 void __fastcall update_action_dialog_selection(
     void* receiver, void* unused_edx, std::uint32_t state) noexcept;
 

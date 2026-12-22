@@ -8,7 +8,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kWindowLayout4b4250 = 0x004B4250U;
+constexpr std::uintptr_t kWindowLayout = 0x004B4250U;
 
 std::uint32_t __fastcall default_camera_x(
     const void* camera, void*) noexcept {
@@ -73,7 +73,7 @@ std::uint16_t* __cdecl clamp_map_selection(
     std::uint32_t width_value, std::uint8_t height,
     std::uint8_t selected_record) noexcept {
   auto& access = map_selection_clamp_dependencies();
-  const auto* const camera = reinterpret_cast<const void*>(kWindowLayout4b4250);
+  const auto* const camera = reinterpret_cast<const void*>(kWindowLayout);
   const auto camera_x = byte(access.camera_x_animate_action_unit_frames(camera, nullptr) / 0x30U);
   const auto camera_y = byte(access.camera_y_animate_action_unit_frames(camera, nullptr) / 0x30U);
   const auto extent_x_tiles =

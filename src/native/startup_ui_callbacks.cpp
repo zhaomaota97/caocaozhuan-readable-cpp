@@ -8,14 +8,14 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kActionRecords4a1b68 = 0x004A1B68U;
+constexpr std::uintptr_t kActionRecords = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordCount = 0x200U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 const std::uint8_t* default_action_record_name(
     std::uint32_t index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      kActionRecords4a1b68 + static_cast<std::uintptr_t>(index) *
+      kActionRecords + static_cast<std::uintptr_t>(index) *
                                 kActionRecordStride + 8U);
 }
 

@@ -24,8 +24,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kInitialTextFormat48c830 = 0x0048C830U;
-constexpr std::uint32_t kRedrawTextFormat48c834 = 0x0048C834U;
+constexpr std::uint32_t kInitialTextFormat = 0x0048C830U;
+constexpr std::uint32_t kRedrawTextFormat = 0x0048C834U;
 
 alignas(8) std::array<std::uint8_t, 0x79> dialog_window{};
 alignas(8) std::array<std::uint8_t, 0x134> title_list{};
@@ -283,7 +283,7 @@ std::uint8_t __cdecl run_title_string_dialog(
           y + static_cast<std::uint32_t>(row) * row_height +
               (row_height - 0x10U) / 2U + text_origin_y);
       hooks.draw_formatted_text(
-          native_pointer(0x00492F38U), kInitialTextFormat48c830,
+          native_pointer(0x00492F38U), kInitialTextFormat,
           strings[initial_selection + row]);
       row = static_cast<std::uint8_t>(row + 1U);
     }
@@ -418,7 +418,7 @@ std::uint8_t __cdecl run_title_string_dialog(
                     static_cast<std::uint32_t>(row) * row_height +
                     (row_height - 0x10U) / 2U);
             hooks.draw_formatted_text(
-                native_pointer(0x00492F38U), kRedrawTextFormat48c834,
+                native_pointer(0x00492F38U), kRedrawTextFormat,
                 strings[initial_selection + row]);
             row = static_cast<std::uint8_t>(row + 1U);
           }

@@ -38,11 +38,11 @@ std::array<char, 0x16>& notice_text_buffer() noexcept;
 std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept;
 
 // Copy an action line into the fixed 0x004A1128
-// buffer, show it through 0x0047650F and dispatch title action mode two.
+// buffer, show it through render_action_window_text and dispatch title action mode two.
 void __cdecl route_action_text(const char* text) noexcept;
 
 // Copy a notice line into the fixed 0x004B0758
-// buffer, show it through 0x00476612 and dispatch title action mode two.
+// buffer, show it through render_notice_window_text and dispatch title action mode two.
 void __cdecl route_notice_text(const char* text) noexcept;
 
 // Wait until the fixed transition flags contain

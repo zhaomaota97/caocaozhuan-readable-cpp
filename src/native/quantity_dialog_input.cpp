@@ -18,7 +18,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kActionEntryTable4A1140 = 0x004A1140U;
+constexpr std::uintptr_t kActionEntryTable = 0x004A1140U;
 constexpr std::size_t kActionEntryStride = 0x19U;
 constexpr std::int32_t kQuantityControl = 0x59DU;
 constexpr std::uint32_t kWmCommand = 0x111U;
@@ -155,13 +155,13 @@ constexpr QuantityDialogWindowMessageDependencies kDefaultMessageDependencies = 
 QuantityDialogWindowMessageDependencies message_dependencies =
     kDefaultMessageDependencies;
 
-constexpr std::uintptr_t kEmptyText4B6928 = 0x004B6928U;
-constexpr std::uintptr_t kBuyFormat486DA8 = 0x00486DA8U;
-constexpr std::uintptr_t kSellFormat486DC0 = 0x00486DC0U;
+constexpr std::uintptr_t kEmptyText = 0x004B6928U;
+constexpr std::uintptr_t kBuyFormat = 0x00486DA8U;
+constexpr std::uintptr_t kSellFormat = 0x00486DC0U;
 
 const std::uint8_t* action_entry(std::uint32_t index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      kActionEntryTable4A1140 + index * kActionEntryStride);
+      kActionEntryTable + index * kActionEntryStride);
 }
 
 }  // namespace
@@ -187,7 +187,7 @@ void __fastcall update_quantity_dialog_value(
   if (translated == 0 || static_cast<std::int32_t>(remainder) <= 0) {
     (void)hooks.set_dialog_text(
         dialog, kQuantityControl,
-        reinterpret_cast<const char*>(kEmptyText4B6928));
+        reinterpret_cast<const char*>(kEmptyText));
     store_u8(object, 0x40U, 0U);
     (void)hooks.enable_window(hooks.get_dialog_item(dialog, 1), 0);
 
@@ -200,8 +200,8 @@ void __fastcall update_quantity_dialog_value(
     hooks.format_fragment(
         object,
         reinterpret_cast<const char*>(
-            load_u32(object, 0x3CU) != 0U ? kBuyFormat486DA8
-                                          : kSellFormat486DC0),
+            load_u32(object, 0x3CU) != 0U ? kBuyFormat
+                                          : kSellFormat),
         static_cast<std::uint32_t>(hooks.identity(entry, nullptr)));
     return;
   }

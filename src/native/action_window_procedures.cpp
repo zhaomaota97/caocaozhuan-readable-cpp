@@ -13,13 +13,13 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSelectedRecordIndex4b7504 = 0x004B7504U;
-constexpr std::uintptr_t kRecordIndexTable4b6cf0 = 0x004B6CF0U;
-constexpr std::uintptr_t kRecords4a1b68 = 0x004A1B68U;
-constexpr std::uintptr_t kTerrainCompanion4b5fd4 = 0x004B5FD4U;
-constexpr std::uintptr_t kUnitCompanion4b6010 = 0x004B6010U;
-constexpr std::uintptr_t kMainWindow4b6a68 = 0x004B6A68U;
-constexpr std::uintptr_t kActionPanel4b6c78 = 0x004B6C78U;
+constexpr std::uintptr_t kSelectedRecordIndex = 0x004B7504U;
+constexpr std::uintptr_t kRecordIndexTable = 0x004B6CF0U;
+constexpr std::uintptr_t kRecords = 0x004A1B68U;
+constexpr std::uintptr_t kTerrainCompanion = 0x004B5FD4U;
+constexpr std::uintptr_t kUnitCompanion = 0x004B6010U;
+constexpr std::uintptr_t kMainWindow = 0x004B6A68U;
+constexpr std::uintptr_t kActionPanel = 0x004B6C78U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 void __fastcall default_refresh_terrain(
@@ -62,13 +62,13 @@ std::uint32_t __fastcall default_dispatch_action_panel(
 }
 
 ActionWindowProcedureState current_state = {
-    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-    reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-    reinterpret_cast<std::uint8_t*>(kRecords4a1b68),
-    reinterpret_cast<void*>(kTerrainCompanion4b5fd4),
-    reinterpret_cast<void*>(kUnitCompanion4b6010),
-    reinterpret_cast<void*>(kMainWindow4b6a68),
-    reinterpret_cast<void*>(kActionPanel4b6c78),
+    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+    reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+    reinterpret_cast<std::uint8_t*>(kRecords),
+    reinterpret_cast<void*>(kTerrainCompanion),
+    reinterpret_cast<void*>(kUnitCompanion),
+    reinterpret_cast<void*>(kMainWindow),
+    reinterpret_cast<void*>(kActionPanel),
 };
 
 ActionWindowProcedureDependencies current_dependencies = {
@@ -116,13 +116,13 @@ action_window_procedure_dependencies() noexcept {
 
 void reset_action_window_procedure_state() noexcept {
   current_state = {
-      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-      reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-      reinterpret_cast<std::uint8_t*>(kRecords4a1b68),
-      reinterpret_cast<void*>(kTerrainCompanion4b5fd4),
-      reinterpret_cast<void*>(kUnitCompanion4b6010),
-      reinterpret_cast<void*>(kMainWindow4b6a68),
-      reinterpret_cast<void*>(kActionPanel4b6c78),
+      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+      reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+      reinterpret_cast<std::uint8_t*>(kRecords),
+      reinterpret_cast<void*>(kTerrainCompanion),
+      reinterpret_cast<void*>(kUnitCompanion),
+      reinterpret_cast<void*>(kMainWindow),
+      reinterpret_cast<void*>(kActionPanel),
   };
 }
 

@@ -52,7 +52,7 @@ std::uint32_t rebuild_action_table() noexcept;
 std::uint32_t __cdecl find_unit_index_by_field(
     std::uint32_t value) noexcept;
 
-// Raw native view of the dword table. 0x00479795 indexes the table with 0xFFFF
+// Raw native view of the dword table. select_action_identity indexes the table with 0xFFFF
 // when neither filter finds the selected identity. The x86 address calculation
 // is 0x004B6CF0 + 0xFFFF * 4, which is the out-of-image address 0x004F6CEC;
 // it is not the table word immediately before 0x004B6CF0.

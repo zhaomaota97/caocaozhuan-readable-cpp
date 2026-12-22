@@ -62,7 +62,7 @@ void reset_centered_fullscreen_text_dependencies() noexcept;
 void __cdecl render_centered_fullscreen_text(char* text) noexcept;
 
 // Retain one outer render frame around the fixed
-// 0x004B0758 notice text, invoke 0x0047622D, then release the outer frame.
+// 0x004B0758 notice text, invoke render_centered_fullscreen_text, then release the outer frame.
 // The original thiscall receiver is accepted but does not affect behaviour.
 void __fastcall render_fixed_centered_fullscreen_text(
     void* receiver, void* unused_edx) noexcept;

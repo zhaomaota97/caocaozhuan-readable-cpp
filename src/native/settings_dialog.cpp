@@ -30,13 +30,13 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSelectedRecordIndex4b7504 = 0x004B7504U;
-constexpr std::uintptr_t kRecordIndexTable4b6cf0 = 0x004B6CF0U;
-constexpr std::uintptr_t kRecords4a1b68 = 0x004A1B68U;
-constexpr std::uintptr_t kPopupWindow4b5fd0 = 0x004B5FD0U;
-constexpr std::uintptr_t kPopupMessageWindow4b5fd8 = 0x004B5FD8U;
-constexpr std::uintptr_t kMainWindow4b6a68 = 0x004B6A68U;
-constexpr std::uintptr_t kSecondaryWindow4b7508 = 0x004B7508U;
+constexpr std::uintptr_t kSelectedRecordIndex = 0x004B7504U;
+constexpr std::uintptr_t kRecordIndexTable = 0x004B6CF0U;
+constexpr std::uintptr_t kRecords = 0x004A1B68U;
+constexpr std::uintptr_t kPopupWindow = 0x004B5FD0U;
+constexpr std::uintptr_t kPopupMessageWindow = 0x004B5FD8U;
+constexpr std::uintptr_t kMainWindow = 0x004B6A68U;
+constexpr std::uintptr_t kSecondaryWindow = 0x004B7508U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 void __cdecl default_draw_list_item(
@@ -202,13 +202,13 @@ void __fastcall default_render_text(
 }
 
 const SettingsDialogState kDefaultState = {
-    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-    reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-    reinterpret_cast<std::uint8_t*>(kRecords4a1b68),
-    reinterpret_cast<void*>(kPopupWindow4b5fd0),
-    reinterpret_cast<void*>(kPopupMessageWindow4b5fd8),
-    reinterpret_cast<void*>(kMainWindow4b6a68),
-    reinterpret_cast<void*>(kSecondaryWindow4b7508),
+    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+    reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+    reinterpret_cast<std::uint8_t*>(kRecords),
+    reinterpret_cast<void*>(kPopupWindow),
+    reinterpret_cast<void*>(kPopupMessageWindow),
+    reinterpret_cast<void*>(kMainWindow),
+    reinterpret_cast<void*>(kSecondaryWindow),
 };
 
 const SettingsDialogDependencies kDefaultDependencies = {

@@ -3,13 +3,13 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kWindowTable4b5fd0 = 0x004B5FD0U;
+constexpr std::uintptr_t kWindowTable = 0x004B5FD0U;
 constexpr std::uint32_t kWindowCount = 0x15U;
 
 void* default_window_handle(std::uint32_t index) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       *reinterpret_cast<const std::uint32_t*>(
-          kWindowTable4b5fd0 + index * sizeof(std::uint32_t))));
+          kWindowTable + index * sizeof(std::uint32_t))));
 }
 
 FixedWindowHideDependencies make_default_dependencies() noexcept {

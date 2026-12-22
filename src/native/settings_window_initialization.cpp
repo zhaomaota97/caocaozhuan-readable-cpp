@@ -19,12 +19,12 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTextObject4b6cc8 = 0x004B6CC8U;
-constexpr std::uintptr_t kInitializationFlag4b6bbc = 0x004B6BBCU;
-constexpr std::uintptr_t kTabWindows4b6ba8 = 0x004B6BA8U;
-constexpr std::uintptr_t kSelectedTab48e9a8 = 0x0048E9A8U;
-constexpr std::uintptr_t kMainActionPanel4b6a90 = 0x004B6A90U;
-constexpr std::uint32_t kExitCallback479155 = 0x00479155U;
+constexpr std::uintptr_t kTextObject = 0x004B6CC8U;
+constexpr std::uintptr_t kInitializationFlag = 0x004B6BBCU;
+constexpr std::uintptr_t kTabWindows = 0x004B6BA8U;
+constexpr std::uintptr_t kSelectedTab = 0x0048E9A8U;
+constexpr std::uintptr_t kMainActionPanel = 0x004B6A90U;
+constexpr std::uint32_t kExitCallback = 0x00479155U;
 
 constexpr std::array<const char*, 5> kTabNames = {
     "\xC4\xDC\xC1\xA6",
@@ -109,11 +109,11 @@ void __fastcall default_refresh_panel(
 }
 
 SettingsWindowInitializationState current_state = {
-    reinterpret_cast<std::uint8_t*>(kInitializationFlag4b6bbc),
-    reinterpret_cast<void*>(kTextObject4b6cc8),
-    reinterpret_cast<void**>(kTabWindows4b6ba8),
-    reinterpret_cast<std::uint32_t*>(kSelectedTab48e9a8),
-    reinterpret_cast<void**>(kMainActionPanel4b6a90),
+    reinterpret_cast<std::uint8_t*>(kInitializationFlag),
+    reinterpret_cast<void*>(kTextObject),
+    reinterpret_cast<void**>(kTabWindows),
+    reinterpret_cast<std::uint32_t*>(kSelectedTab),
+    reinterpret_cast<void**>(kMainActionPanel),
 };
 
 SettingsWindowInitializationDependencies current_dependencies = {
@@ -143,11 +143,11 @@ settings_window_initialization_dependencies() noexcept {
 
 void reset_settings_window_initialization_state() noexcept {
   current_state = {
-      reinterpret_cast<std::uint8_t*>(kInitializationFlag4b6bbc),
-      reinterpret_cast<void*>(kTextObject4b6cc8),
-      reinterpret_cast<void**>(kTabWindows4b6ba8),
-      reinterpret_cast<std::uint32_t*>(kSelectedTab48e9a8),
-      reinterpret_cast<void**>(kMainActionPanel4b6a90),
+      reinterpret_cast<std::uint8_t*>(kInitializationFlag),
+      reinterpret_cast<void*>(kTextObject),
+      reinterpret_cast<void**>(kTabWindows),
+      reinterpret_cast<std::uint32_t*>(kSelectedTab),
+      reinterpret_cast<void**>(kMainActionPanel),
   };
 }
 
@@ -175,7 +175,7 @@ void __fastcall initialize_settings_window(
   if ((initial_flag & 1U) == 0U) {
     *state.initialization_flag = static_cast<std::uint8_t>(initial_flag | 1U);
     (void)hooks.initialize_text_object(state.text_object);
-    (void)hooks.append_exit_callback(kExitCallback479155);
+    (void)hooks.append_exit_callback(kExitCallback);
   }
 
   auto* const settings_control = hooks.get_dlg_item(window, 0x405);

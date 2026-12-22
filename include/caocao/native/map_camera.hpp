@@ -158,7 +158,7 @@ void reset_map_camera_drag_finish_dependencies() noexcept;
 void __fastcall refresh_map_region_default_refresh_map(void* object, void* unused_edx) noexcept;
 
 // Refresh a byte-sized map region beginning at the
-// supplied grid origin through the shared 0x0045218F renderer.
+// supplied grid origin through the shared render_map_region renderer.
 void __fastcall refresh_map_subregion(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept;

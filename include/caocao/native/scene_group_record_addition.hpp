@@ -34,7 +34,7 @@ std::uint8_t add_scene_group_records(
     void* scene, std::uint32_t requested, const std::uint8_t* ids,
     const SceneGroupRecordAdditionDependencies& dependencies) noexcept;
 
-// Forward one stack byte to 0x00401C88 and return
+// Forward one stack byte to add_scene_group_records and return
 // the low byte left in EAX by the append operation.
 std::uint8_t add_single_scene_group_record(
     void* scene, std::uint32_t id,

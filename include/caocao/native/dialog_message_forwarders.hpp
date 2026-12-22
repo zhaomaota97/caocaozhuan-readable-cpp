@@ -24,7 +24,7 @@ void reset_dialog_message_forwarder_dependencies() noexcept;
 void __fastcall initialize_nested_dialog_run_slot_1(
     void* receiver, void* unused_edx) noexcept;
 
-// Identical to 0x0046EA8E at the instruction
+// Identical to initialize_nested_dialog at the instruction
 // level, including the single GetDlgItem call and fixed 0x521 lParam.
 void __fastcall initialize_nested_dialog_run_slot_2(
     void* receiver, void* unused_edx) noexcept;

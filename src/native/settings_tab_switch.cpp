@@ -11,8 +11,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTabs4b6ba8 = 0x004B6BA8U;
-constexpr std::uintptr_t kSound4b69b0 = 0x004B69B0U;
+constexpr std::uintptr_t kTabs = 0x004B6BA8U;
+constexpr std::uintptr_t kSound = 0x004B69B0U;
 
 int __stdcall system_is_window_visible(const void* window) noexcept {
   return ::IsWindowVisible(static_cast<HWND>(const_cast<void*>(window)));
@@ -36,8 +36,8 @@ void __cdecl default_set_selected_tab(std::uint32_t tab) noexcept {
 }
 
 SettingsTabSwitchState current_state = {
-    reinterpret_cast<void**>(kTabs4b6ba8),
-    reinterpret_cast<void*>(kSound4b69b0),
+    reinterpret_cast<void**>(kTabs),
+    reinterpret_cast<void*>(kSound),
 };
 
 SettingsTabSwitchDependencies current_dependencies = {
@@ -60,8 +60,8 @@ SettingsTabSwitchDependencies& settings_tab_switch_dependencies() noexcept {
 
 void reset_settings_tab_switch_state() noexcept {
   current_state = {
-      reinterpret_cast<void**>(kTabs4b6ba8),
-      reinterpret_cast<void*>(kSound4b69b0),
+      reinterpret_cast<void**>(kTabs),
+      reinterpret_cast<void*>(kSound),
   };
 }
 

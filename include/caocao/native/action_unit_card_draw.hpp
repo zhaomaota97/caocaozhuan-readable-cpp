@@ -109,7 +109,7 @@ action_unit_card_draw_dependencies() noexcept;
 void reset_action_unit_card_draw_dependencies() noexcept;
 
 // Route byte-five-special records through the
-// verified 0x00450036 card, otherwise draw the compact name/action/class card,
+// verified draw_action_value_record card, otherwise draw the compact name/action/class card,
 // two gauges and their five-frame quarter-step attack/movement animation.
 void __cdecl draw_action_unit_card(
     std::uint32_t unit_index, std::uint32_t mode,

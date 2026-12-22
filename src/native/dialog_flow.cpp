@@ -9,12 +9,12 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kContainerObject4aab68 = 0x004aab68U;
-constexpr std::uintptr_t kClearBytes4a1128 = 0x004a1128U;
-constexpr std::uintptr_t kActionRecord4b0770 = 0x004b0770U;
-constexpr std::uintptr_t kWindowState4b69b8 = 0x004b69b8U;
-constexpr std::uintptr_t kDialogProcedure41c069 = 0x0041c069U;
-constexpr std::uintptr_t kSelectionError48b608 = 0x0048b608U;
+constexpr std::uintptr_t kContainerObject = 0x004aab68U;
+constexpr std::uintptr_t kClearBytes = 0x004a1128U;
+constexpr std::uintptr_t kActionRecord = 0x004b0770U;
+constexpr std::uintptr_t kWindowState = 0x004b69b8U;
+constexpr std::uintptr_t kDialogProcedure = 0x0041c069U;
+constexpr std::uintptr_t kSelectionError = 0x0048b608U;
 
 std::uint32_t __fastcall default_container_extent(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
@@ -86,21 +86,21 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
 
   state.status_run_start_dialog_flow = 0xff;
   state.container_result = dependencies.container_extent(
-      reinterpret_cast<void*>(kContainerObject4aab68), nullptr, 0, 0, 4);
+      reinterpret_cast<void*>(kContainerObject), nullptr, 0, 0, 4);
   dependencies.fill_bytes(
-      reinterpret_cast<std::uint8_t*>(kClearBytes4a1128), 0x16, 0);
+      reinterpret_cast<std::uint8_t*>(kClearBytes), 0x16, 0);
   dependencies.initialize_modules();
   dependencies.initialize_action_record(
-      reinterpret_cast<void*>(kActionRecord4b0770));
+      reinterpret_cast<void*>(kActionRecord));
   dependencies.initialize_window(
-      reinterpret_cast<void*>(kWindowState4b69b8), nullptr, 0x12);
+      reinterpret_cast<void*>(kWindowState), nullptr, 0x12);
 
   for (;;) {
     const auto entry = dialog_box_param_a_entry();
     if (entry != nullptr) {
       entry(dialog_instance(), reinterpret_cast<const char*>(0xc1U),
             dialog_parent(),
-            reinterpret_cast<void*>(kDialogProcedure41c069), 0);
+            reinterpret_cast<void*>(kDialogProcedure), 0);
     }
 
     switch (state.selected_option) {
@@ -122,7 +122,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
   }
 
   if (dependencies.check_selection() == 0) {
-    dependencies.show_error(reinterpret_cast<const char*>(kSelectionError48b608));
+    dependencies.show_error(reinterpret_cast<const char*>(kSelectionError));
     dependencies.hide_windows();
     return 0xffff;
   }

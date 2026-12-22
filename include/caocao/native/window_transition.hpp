@@ -289,7 +289,7 @@ void* __fastcall construct_title_window_window_runtime_dependencies(
 
 // Center the selected image-list icon horizontally
 // in a rectangle and vertically between its top and bottom edges. Draw the
-// enabled image through 0x0040B75F, or render a disabled icon through DrawStateA
+// enabled image through image_list_draw, or render a disabled icon through DrawStateA
 // and destroy it afterwards. Flag bit one mirrors the image at the left edge;
 // the original disabled path deliberately uses the queried width for the first
 // square draw and the queried height for the mirrored square draw.
@@ -339,12 +339,12 @@ void __fastcall set_window_content_visible(
 void __fastcall refresh_selected_window_surface(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
-// Invoke three 0x00462D7C releases followed by
-// two 0x0046308D releases on fixed subobjects of the supplied window object.
+// Invoke three retain_window_activation releases followed by
+// two retain_window_surface releases on fixed subobjects of the supplied window object.
 void release_transition_object(void* object) noexcept;
 
-// Lock the object window, invoke three 0x00462DC9
-// operations, unlock, then invoke two 0x00463111 operations. Each lock is
+// Lock the object window, invoke three release_window_activation
+// operations, unlock, then invoke two release_window_surface operations. Each lock is
 // guarded by a separate IsWindow call against the same object handle.
 void flush_transition_object(void* object) noexcept;
 

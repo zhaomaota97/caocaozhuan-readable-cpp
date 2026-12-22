@@ -29,7 +29,7 @@ action_neighbor_decision_dependencies() noexcept;
 void reset_action_neighbor_decision_dependencies() noexcept;
 
 // A non-0xFF target at receiver +8 forwards only
-// the low bytes of receiver +4 and +8 to 0x004402FC while preserving the
+// the low bytes of receiver +4 and +8 to target_in_neighbor_occupancy while preserving the
 // receiver's high address bytes in both packed arguments. A target of 0xFF
 // compares receiver +9/+A with receiver +6/+7; any nonzero comparison result
 // is true. When the byte at +0xE is 0 or 4, the function copies +6/+7 to

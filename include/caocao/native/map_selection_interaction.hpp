@@ -85,7 +85,7 @@ const std::uint8_t* __fastcall select_map_interaction(
     void* object, void* unused_edx, std::uint8_t mode,
     std::uint8_t selected_index) noexcept;
 
-// Native statics used by 0x004541A9: initialization byte 0x004B4240, cursor
+// Native statics used by select_map_interaction: initialization byte 0x004B4240, cursor
 // pair 0x004B4244, map edge state 0x004B4234 and selected unit 0x004B5DD8.
 std::uint8_t map_selection_initialization_flags() noexcept;
 const std::uint8_t* map_selection_coordinate() noexcept;

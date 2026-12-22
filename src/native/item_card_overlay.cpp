@@ -32,13 +32,13 @@ constexpr char kItemResource[] = {'I', 'T', 'E', 'M', '.', 'E', '5', '\0'};
 constexpr char kTitle[] = {
     '\xD5', '\xBD', '\xC0', '\xFB', '\xC6', '\xB7', '\0'};
 
-constexpr std::uint32_t kTextureContainer4aeb50 = 0x004AEB50U;
-constexpr std::uint32_t kImageContainer4ae4c8 = 0x004AE4C8U;
+constexpr std::uint32_t kTextureContainer = 0x004AEB50U;
+constexpr std::uint32_t kImageContainer = 0x004AE4C8U;
 constexpr std::uint32_t kCardTileOffset = 0x00018DC0U;
 constexpr std::uint32_t kIconOffset = 0x00006900U;
 constexpr std::uint32_t kItemRecordBase = 0x004A1140U;
-constexpr std::uint32_t kPauseBackdropContainer4aab68 = 0x004AAB68U;
-constexpr std::uint32_t kPauseLabelText48e0f4 = 0x0048E0F4U;
+constexpr std::uint32_t kPauseBackdropContainer = 0x004AAB68U;
+constexpr std::uint32_t kPauseLabelText = 0x0048E0F4U;
 
 std::uint32_t as_u32(std::int32_t value) noexcept {
   return std::bit_cast<std::uint32_t>(value);
@@ -258,7 +258,7 @@ void draw_card(
     const auto* const tile = static_cast<const std::uint8_t*>(
         hooks.lookup_container_render_map_region(
             reinterpret_cast<void*>(
-                static_cast<std::uintptr_t>(kTextureContainer4aeb50)),
+                static_cast<std::uintptr_t>(kTextureContainer)),
             nullptr, kCardTileOffset, 0U, 4U));
     hooks.draw_bitmap_draw_map_viewport_border(
         static_cast<std::int32_t>(x + static_cast<std::int32_t>(index * 0x30U)),
@@ -288,7 +288,7 @@ void draw_card(
 
   (void)hooks.open_resource(resource, nullptr, kItemResource);
   auto* const icon = hooks.lookup_container_render_map_region(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(kImageContainer4ae4c8)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(kImageContainer)),
       nullptr, kIconOffset, 0U, 4U);
   (void)hooks.decode_resource_initialize_status_record_slot(
       resource, nullptr, static_cast<std::int32_t>(slot), icon);
@@ -296,7 +296,7 @@ void draw_card(
       static_cast<std::uint32_t*>(resource));
 
   auto* const icon_for_draw = hooks.lookup_container_render_map_region(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(kImageContainer4ae4c8)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(kImageContainer)),
       nullptr, kIconOffset, 0U, 4U);
   hooks.draw_offset_bitmap(
       half_width - 0x68, y + 8, 0x20U, 0x20,
@@ -475,7 +475,7 @@ void __fastcall draw_centered_pause_text(
   const std::array<std::int32_t, 4> rectangle{
       left, top, right, bottom};
   const auto* const text = reinterpret_cast<const char*>(
-      static_cast<std::uintptr_t>(kPauseLabelText48e0f4));
+      static_cast<std::uintptr_t>(kPauseLabelText));
 
   hooks.retain_frame();
   hooks.offset_text(
@@ -506,7 +506,7 @@ void __fastcall restore_pause_screen(
   auto* const backdrop = static_cast<const std::uint8_t*>(
       hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(
-              static_cast<std::uintptr_t>(kPauseBackdropContainer4aab68)),
+              static_cast<std::uintptr_t>(kPauseBackdropContainer)),
           nullptr, 0U, 0U, 4U));
   hooks.draw_bitmap_draw_map_viewport_border(
       static_cast<std::int32_t>(load_u32(receiver, 0x68U)),
@@ -553,7 +553,7 @@ void __fastcall draw_pause_record_transition(
   const auto lookup = [&](std::uint32_t offset) {
     return static_cast<std::uint8_t*>(hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(
-            static_cast<std::uintptr_t>(kImageContainer4ae4c8)),
+            static_cast<std::uintptr_t>(kImageContainer)),
         nullptr, offset, 0U, 4U));
   };
   auto* const destination = lookup(0x18000U);
@@ -570,7 +570,7 @@ void __fastcall draw_pause_record_transition(
       0x270U, 0x180,
       static_cast<const std::uint8_t*>(hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(
-              static_cast<std::uintptr_t>(kPauseBackdropContainer4aab68)),
+              static_cast<std::uintptr_t>(kPauseBackdropContainer)),
           nullptr, 0U, 0U, 4U)));
 
   if (front_record_requested != 0U) {

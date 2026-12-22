@@ -19,7 +19,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kFixedState496f38 = 0x00496F38U;
+constexpr std::uintptr_t kFixedState = 0x00496F38U;
 constexpr std::uint32_t kAlternateTextMode1 = 0x00486E78U;
 constexpr std::uint32_t kAlternateTextMode2 = 0x00486E80U;
 constexpr std::uint32_t kQuantityDialogResource = 0x015AU;
@@ -115,7 +115,7 @@ std::uint32_t __cdecl dispatch_text_dialog(
   if (quantity_path) {
     quantity_path =
         hooks.fixed_state_is_zero(
-            fixed_pointer(kFixedState496f38), nullptr) == 0U;
+            fixed_pointer(kFixedState), nullptr) == 0U;
   }
 
   if (!quantity_path) {

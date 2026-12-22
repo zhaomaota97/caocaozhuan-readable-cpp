@@ -14,8 +14,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kWindowLayout4b4250 = 0x004B4250U;
-constexpr char kUnsignedFormat48e270[] = {'%', 'u', '\0'};
+constexpr std::uintptr_t kWindowLayout = 0x004B4250U;
+constexpr char kUnsignedFormat[] = {'%', 'u', '\0'};
 
 std::uint8_t* __fastcall default_record_coordinates(
     void* record, void*) noexcept {
@@ -137,7 +137,7 @@ void __cdecl draw_unit_coordinate_label(
   (void)access.string_length(buffer.data());
   if (value == 0U) return;
 
-  const auto* const camera = reinterpret_cast<const void*>(kWindowLayout4b4250);
+  const auto* const camera = reinterpret_cast<const void*>(kWindowLayout);
   const auto pixel_x = static_cast<std::int32_t>(subtract_pixels(
       static_cast<std::uint32_t>(packed_x) * 0x30U,
       access.camera_x_animate_action_unit_frames(camera, nullptr)));
@@ -165,7 +165,7 @@ void __cdecl draw_unit_coordinate_label(
   access.move_to(
       cursor, static_cast<std::uint32_t>(pixel_x / 8), text_y);
   access.retain_frame();
-  access.draw_formatted(cursor, kUnsignedFormat48e270, value);
+  access.draw_formatted(cursor, kUnsignedFormat, value);
   access.release_frame();
   access.set_shadow_enabled(cursor, 0U);
 }

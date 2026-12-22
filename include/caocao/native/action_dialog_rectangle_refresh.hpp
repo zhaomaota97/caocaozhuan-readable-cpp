@@ -28,7 +28,7 @@ action_dialog_rectangle_refresh_dependencies() noexcept;
 void reset_action_dialog_rectangle_refresh_dependencies() noexcept;
 
 // Query controls 0x58E and 0x58F into the same
-// stack rectangle through 0x00461B6A, invalidate each rectangle on the dialog
+// stack rectangle through get_client_rectangle_in_parent, invalidate each rectangle on the dialog
 // with erase false, then update the dialog. Native return values are ignored.
 void __fastcall refresh_action_dialog_control_rectangles(
     void* receiver, void* unused_edx) noexcept;

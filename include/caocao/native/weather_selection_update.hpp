@@ -61,7 +61,7 @@ WeatherSelectionUpdateDependencies&
 weather_selection_update_dependencies() noexcept;
 void reset_weather_selection_update_dependencies() noexcept;
 
-// Native thiscall function 0x00449F91. Update receiver byte +4 directly for
+// Native thiscall function update_weather_selection. Update receiver byte +4 directly for
 // requests below six; otherwise advance toward the random 0..7 value, wrapping
 // selection zero to five and seven to zero. Only a changed weather table value
 // kills timer 999, reloads MEFF.E5 and its centred map record, presents it,

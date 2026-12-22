@@ -41,9 +41,9 @@ std::uint32_t __fastcall remove_action_record(
     void* receiver, void*, std::uint32_t action) noexcept;
 
 // Reject negative indices immediately; otherwise
-// resolve the selected action record, run the 0x004684CC validation, and only
+// resolve the selected action record, run the validate_action_record validation, and only
 // after success load the receiver's +0x50 controller and submit the record
-// through 0x00468D7E.
+// through commit_action_record.
 void __fastcall submit_action_record(
     void* receiver, void*, std::int32_t index) noexcept;
 

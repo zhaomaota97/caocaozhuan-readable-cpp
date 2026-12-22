@@ -43,7 +43,7 @@ void reset_map_unit_camera_focus_dependencies() noexcept;
 // For a unit record whose configuration byte is
 // two, wait until the global render-frame lock count reaches zero, copy the
 // record's native coordinate pair, prepare and center the map origin, resolve
-// the occupied cursor cell, then reset the unit panel through 0x0044049E.
+// the occupied cursor cell, then reset the unit panel through reset_forwarded_object.
 void __fastcall focus_map_on_unit(
     void* object, void* unused_edx, std::uint32_t unit_index) noexcept;
 

@@ -31,7 +31,7 @@ campaign_transition_flow_dependencies() noexcept;
 void reset_campaign_transition_flow_dependencies() noexcept;
 
 // Run the transition-page sequence with each next
-// page gated by 0x004333D2, finish the first branch through 0x00433512, run the
+// page gated by query_campaign_transition, finish the first branch through 0x00433512, run the
 // two global-state follow-ups and restore the fixed closing text.
 void __cdecl render_campaign_transition_flow() noexcept;
 

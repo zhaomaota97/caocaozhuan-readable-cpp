@@ -28,8 +28,8 @@ get_release_device_context_entry() noexcept;
 
 namespace {
 
-constexpr std::uintptr_t kTextureContainer4af478 = 0x004AF478U;
-constexpr std::uintptr_t kMapResourcePath48bba8 = 0x0048BBA8U;
+constexpr std::uintptr_t kTextureContainer = 0x004AF478U;
+constexpr std::uintptr_t kMapResourcePath = 0x0048BBA8U;
 
 std::int32_t signed_value(std::uint32_t value) noexcept {
   return std::bit_cast<std::int32_t>(value);
@@ -246,10 +246,10 @@ void __fastcall initialize_map_window(void* state, void*) noexcept {
 
   (void)hooks.open_map_resource(
       resource.data(), nullptr,
-      reinterpret_cast<const char*>(kMapResourcePath48bba8));
+      reinterpret_cast<const char*>(kMapResourcePath));
   auto* const destination = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(hooks.lookup_texture_container(
-          reinterpret_cast<void*>(kTextureContainer4af478), nullptr, 0U,
+          reinterpret_cast<void*>(kTextureContainer), nullptr, 0U,
           0U, 4U)));
   (void)hooks.decode_map_resource(
       resource.data(), nullptr, static_cast<std::int32_t>(state_bytes[0]),

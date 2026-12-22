@@ -14,11 +14,11 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kMapResourceContainer4aeb38 = 0x004AEB38U;
-constexpr std::uint32_t kMapResourceSelector4ac63c = 0x004AC63CU;
+constexpr std::uint32_t kMapResourceContainer = 0x004AEB38U;
+constexpr std::uint32_t kMapResourceSelector = 0x004AC63CU;
 constexpr const char* kMapResourceName = "PMAP.E5";
 
-const std::array<std::uint8_t, 0x100> kSelectorTable48b8d0 = {
+const std::array<std::uint8_t, 0x100> kSelectorTable = {
     0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F,
     0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
     0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F,
@@ -71,7 +71,7 @@ std::uint32_t __fastcall default_probe_container(
     void*, void*) noexcept {
   return container_initial_probe(
       reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(kMapResourceContainer4aeb38)));
+          static_cast<std::uintptr_t>(kMapResourceContainer)));
 }
 
 std::uint32_t __fastcall default_decode_resource(
@@ -121,7 +121,7 @@ constexpr MapResourceLoadDependencies kDefaultDependencies = {
     &default_initialize_grid,
     &default_destroy_holder,
     nullptr,
-    kSelectorTable48b8d0.data(),
+    kSelectorTable.data(),
     kMapResourceName,
 };
 
@@ -140,7 +140,7 @@ void reset_map_resource_load_dependencies() noexcept {
 
 const std::array<std::uint8_t, 0x100>&
 map_resource_selector_table() noexcept {
-  return kSelectorTable48b8d0;
+  return kSelectorTable;
 }
 
 void __cdecl load_map_resource() noexcept {
@@ -150,7 +150,7 @@ void __cdecl load_map_resource() noexcept {
 
   const auto selector = access.read_selector(
       reinterpret_cast<const void*>(
-          static_cast<std::uintptr_t>(kMapResourceSelector4ac63c)),
+          static_cast<std::uintptr_t>(kMapResourceSelector)),
       nullptr);
   auto mapped = static_cast<std::uint16_t>(
       access.selector_table[selector]);
@@ -162,7 +162,7 @@ void __cdecl load_map_resource() noexcept {
       static_cast<std::uintptr_t>(
           access.probe_container(
               reinterpret_cast<void*>(
-                  static_cast<std::uintptr_t>(kMapResourceContainer4aeb38)),
+                  static_cast<std::uintptr_t>(kMapResourceContainer)),
               nullptr)));
   const auto index = static_cast<std::uint32_t>(
       static_cast<std::uint16_t>(mapped - 0x0028U));
@@ -172,7 +172,7 @@ void __cdecl load_map_resource() noexcept {
 
   const auto container = access.query_container(
       reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(kMapResourceContainer4aeb38)),
+          static_cast<std::uintptr_t>(kMapResourceContainer)),
       nullptr, 0U, 0U, 4U);
   *reinterpret_cast<std::uint16_t*>(
       static_cast<std::uintptr_t>(container)) = mapped;

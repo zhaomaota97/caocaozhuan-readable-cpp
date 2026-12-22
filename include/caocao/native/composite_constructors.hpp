@@ -48,7 +48,7 @@ void __fastcall destroy_nested_text_layout(
     void* object, void* unused_edx) noexcept;
 
 // Destroy the three +0x90 window-image objects in
-// reverse order with stride 0x14 through 0x0040E1F0.
+// reverse order with stride 0x14 through destroy_subobject.
 void __fastcall destroy_window_image_range(
     void* object, void* unused_edx) noexcept;
 

@@ -12,19 +12,19 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTransitionReceiver4b5df0 = 0x004B5DF0U;
-constexpr std::uintptr_t kMapReceiver4b4250 = 0x004B4250U;
+constexpr std::uintptr_t kTransitionReceiver = 0x004B5DF0U;
+constexpr std::uintptr_t kMapReceiver = 0x004B4250U;
 
-constexpr std::uintptr_t kText48cc98 = 0x0048CC98U;
-constexpr std::uintptr_t kText48ccb4 = 0x0048CCB4U;
-constexpr std::uintptr_t kText48ccc8 = 0x0048CCC8U;
-constexpr std::uintptr_t kText48cd08 = 0x0048CD08U;
-constexpr std::uintptr_t kText48cd40 = 0x0048CD40U;
-constexpr std::uintptr_t kText48cd58 = 0x0048CD58U;
-constexpr std::uintptr_t kText48cd88 = 0x0048CD88U;
-constexpr std::uintptr_t kText48cdb8 = 0x0048CDB8U;
-constexpr std::uintptr_t kText48cdec = 0x0048CDECU;
-constexpr std::uintptr_t kText48ce24 = 0x0048CE24U;
+constexpr std::uintptr_t kTextLine01 = 0x0048CC98U;
+constexpr std::uintptr_t kTextLine02 = 0x0048CCB4U;
+constexpr std::uintptr_t kTextLine03 = 0x0048CCC8U;
+constexpr std::uintptr_t kTextLine04 = 0x0048CD08U;
+constexpr std::uintptr_t kTextLine05 = 0x0048CD40U;
+constexpr std::uintptr_t kTextLine06 = 0x0048CD58U;
+constexpr std::uintptr_t kTextLine07 = 0x0048CD88U;
+constexpr std::uintptr_t kTextLine08 = 0x0048CDB8U;
+constexpr std::uintptr_t kTextLine09 = 0x0048CDECU;
+constexpr std::uintptr_t kTextLine10 = 0x0048CE24U;
 
 std::uintptr_t __fastcall default_initialize_pair(
     void* pair, void*) noexcept {
@@ -37,7 +37,7 @@ std::uint32_t __fastcall default_restore(
       void*, void*, std::uintptr_t, std::uint32_t);
   return reinterpret_cast<RestoreEntry>(
       static_cast<std::uintptr_t>(0x0045965DU))(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       text, mode);
 }
 
@@ -50,7 +50,7 @@ void __fastcall default_select(
       std::uint32_t, std::uint32_t, std::uint32_t);
   reinterpret_cast<SelectionEntry>(
       static_cast<std::uintptr_t>(0x00457428U))(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       action, target, state, first, second, third);
 }
 
@@ -61,7 +61,7 @@ void __fastcall default_event(
       void*, void*, std::uint32_t, std::uint32_t,
       std::uint32_t, std::uint32_t);
   reinterpret_cast<EventEntry>(static_cast<std::uintptr_t>(0x0045778FU))(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       action, value, first, second);
 }
 
@@ -84,13 +84,13 @@ CampaignTransitionFirstPageDependencies dependencies = kDefaultDependencies;
 
 void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
   (void)dependencies.restore(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       text, mode);
 }
 
 void select(std::uint32_t state) noexcept {
   dependencies.select_campaign_transition_first_page_dependencies(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       0x9DU, 0xFFFF, static_cast<std::uint8_t>(state), 0U, 1U, 1U);
 }
 
@@ -112,8 +112,8 @@ void __cdecl render_campaign_transition_first_page() noexcept {
   std::uint8_t pair[4]{};
   (void)hooks.initialize_pair(pair, nullptr);
 
-  restore(kText48cc98, 0x9DU);
-  restore(kText48ccb4, 0x9DU);
+  restore(kTextLine01, 0x9DU);
+  restore(kTextLine02, 0x9DU);
 
   std::uint16_t coordinate = *hooks.coordinate_render_campaign_transition_fourth_page;
   coordinate = static_cast<std::uint16_t>(
@@ -123,10 +123,10 @@ void __cdecl render_campaign_transition_first_page() noexcept {
   hooks.mark_tile(coordinate);
   select(1U);
 
-  restore(kText48ccc8, 0x9DU);
+  restore(kTextLine03, 0x9DU);
   select(2U);
-  restore(kText48cd08, 0x9DU);
-  restore(kText48cd40, 0x9DU);
+  restore(kTextLine04, 0x9DU);
+  restore(kTextLine05, 0x9DU);
 
   for (std::uint32_t index = 0U; index < 6U; ++index) {
     hooks.clear_tile(coordinate);
@@ -144,23 +144,23 @@ void __cdecl render_campaign_transition_first_page() noexcept {
   hooks.reset_campaign_transition_first_page(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(*hooks.object_campaign_transition_first_page_dependencies)),
       nullptr);
-  restore(kText48cd58, 0x9DU);
+  restore(kTextLine06, 0x9DU);
   hooks.event(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       0x9DU, 1U, 1U, 1U);
-  restore(kText48cd88, 0x9DU);
+  restore(kTextLine07, 0x9DU);
   hooks.event(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       0x9DU, 2U, 1U, 1U);
-  restore(kText48cdb8, 0x9DU);
+  restore(kTextLine08, 0x9DU);
   hooks.event(
-      reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
+      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       0x9DU, 0U, 1U, 1U);
-  restore(kText48cdec, 0x9DU);
+  restore(kTextLine09, 0x9DU);
   hooks.refresh_map_action_unit_card_draw_dependencies(
-      reinterpret_cast<void*>(kMapReceiver4b4250), nullptr);
+      reinterpret_cast<void*>(kMapReceiver), nullptr);
   hooks.clear_tile(coordinate);
-  restore(kText48ce24, 0x9DU);
+  restore(kTextLine10, 0x9DU);
 }
 
 }  // namespace caocao::native

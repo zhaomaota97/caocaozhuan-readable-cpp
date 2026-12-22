@@ -26,7 +26,7 @@ std::int32_t format_message(CharacterSink sink, const char* format,
                                    const std::uint32_t* arguments) noexcept;
 
 // Format 32-bit C ABI arguments into the supplied
-// byte buffer through the native 0x00480138 formatter, leave the internal write
+// byte buffer through the native format_message formatter, leave the internal write
 // cursor after the produced bytes and terminate the result with a zero byte.
 void format_into_buffer(
     char* output, const char* format, ...) noexcept;

@@ -12,7 +12,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kCursorTableAddress497ff0 = 0x00497FF0U;
+constexpr std::uintptr_t kCursorTableAddress = 0x00497FF0U;
 
 std::int32_t __stdcall system_client_to_screen(
     void* window, void* point) noexcept {
@@ -30,7 +30,7 @@ void* __stdcall system_set_cursor(void* cursor) noexcept {
 }
 
 const CursorInitializationDependencies kDefaultDependencies = {
-    reinterpret_cast<void* const*>(kCursorTableAddress497ff0),
+    reinterpret_cast<void* const*>(kCursorTableAddress),
     &system_client_to_screen,
     &system_set_cursor_position,
     &system_set_cursor,

@@ -13,8 +13,8 @@ namespace {
 
 constexpr std::uintptr_t kActionRecordBase = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
-constexpr std::uint32_t kGameObjectVtable473010 = 0x00487288U;
-constexpr std::uint32_t kGameObjectVtable4730b0 = 0x004873A0U;
+constexpr std::uint32_t kGameObjectPrimaryVtable = 0x00487288U;
+constexpr std::uint32_t kGameObjectSecondaryVtable = 0x004873A0U;
 
 std::uint32_t __fastcall default_audio_is_playing(void* holder, void*) noexcept {
   return cd_audio_is_playing(holder);
@@ -88,13 +88,13 @@ std::uint8_t* __cdecl copy_record_nondigits_below_512(
 
 void* __fastcall initialize_game_object_initialize_slot_1(void* object) noexcept {
   native_forwarder_dependencies().initialize_text_layout(object, nullptr);
-  *reinterpret_cast<volatile std::uint32_t*>(object) = kGameObjectVtable473010;
+  *reinterpret_cast<volatile std::uint32_t*>(object) = kGameObjectPrimaryVtable;
   return object;
 }
 
 void* __fastcall initialize_game_object_initialize_slot_2(void* object) noexcept {
   native_forwarder_dependencies().initialize_text_layout(object, nullptr);
-  *reinterpret_cast<volatile std::uint32_t*>(object) = kGameObjectVtable4730b0;
+  *reinterpret_cast<volatile std::uint32_t*>(object) = kGameObjectSecondaryVtable;
   return object;
 }
 

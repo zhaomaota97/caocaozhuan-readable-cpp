@@ -28,7 +28,7 @@ struct DrawStateWrapperDependencies {
 DrawStateWrapperDependencies& draw_state_wrapper_dependencies() noexcept;
 void reset_draw_state_wrapper_dependencies() noexcept;
 
-// Forward two stack arguments to 0x0047128B
+// Forward two stack arguments to draw_window_border_default
 // followed by mode one and a null pointer, preserving the callee result.
 std::uint32_t __fastcall draw_state_run_slot_1(
     void* receiver, void* unused_edx, std::uint32_t device_context,
@@ -47,11 +47,11 @@ std::uint32_t __fastcall draw_state_run_slot_2(
     std::uint32_t window) noexcept;
 
 // Split the packed argument into three low bytes
-// and forward them to 0x0040D79C with the original thiscall receiver.
+// and forward them to insert_campaign_transition_request with the original thiscall receiver.
 std::uint32_t __fastcall insert_triplet(
     void* receiver, void* unused_edx, std::uint32_t packed) noexcept;
 
-// Forward receiver + 0x0C to 0x0046E377 and
+// Forward receiver + 0x0C to cleanup_draw_state and
 // preserve the callee result.
 std::uint32_t __fastcall cleanup_subobject(
     void* receiver, void* unused_edx) noexcept;

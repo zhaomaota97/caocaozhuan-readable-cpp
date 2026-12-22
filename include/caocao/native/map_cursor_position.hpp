@@ -46,7 +46,7 @@ void reset_map_cursor_position_dependencies() noexcept;
 const std::uint8_t* __fastcall update_map_cursor_position(
     void* object) noexcept;
 
-// Native static state shared by every call to 0x00454003.
+// Native static state shared by every call to update_map_cursor_position.
 const std::uint8_t* map_cursor_position() noexcept;
 void reset_map_cursor_position_state(
     std::uint8_t initialization_flags, std::uint8_t x,

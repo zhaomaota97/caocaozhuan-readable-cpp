@@ -9,8 +9,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kStatusObject4b3d08 = 0x004B3D08U;
-constexpr std::uintptr_t kStateObject4b5f80 = 0x004B5F80U;
+constexpr std::uintptr_t kStatusObject = 0x004B3D08U;
+constexpr std::uintptr_t kStateObject = 0x004B5F80U;
 
 std::uint32_t __fastcall default_read(const void* object, void*) noexcept {
   return field_u32_default_read(object);
@@ -51,8 +51,8 @@ void reset_status_ui_toggle_dependencies() noexcept {
 void __cdecl toggle_status_ui(std::uint32_t enabled) noexcept {
   auto& access = status_ui_toggle_dependencies();
   auto* const status_source =
-      reinterpret_cast<const void*>(kStatusObject4b3d08);
-  auto* const state_store = reinterpret_cast<void*>(kStateObject4b5f80);
+      reinterpret_cast<const void*>(kStatusObject);
+  auto* const state_store = reinterpret_cast<void*>(kStateObject);
   if (enabled != 0U) {
     auto value = access.read_toggle_status_ui(status_source, nullptr);
     access.set_border(value, 0U);

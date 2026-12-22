@@ -14,9 +14,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kTextLayoutPairVtable475620 = 0x00487438U;
-constexpr std::uint32_t kNestedWindowModuleTableVtable475700 = 0x00487460U;
-constexpr std::uint32_t kWindowModuleTableVtable4757b0 = 0x00487548U;
+constexpr std::uint32_t kTextLayoutPairVtable = 0x00487438U;
+constexpr std::uint32_t kNestedWindowModuleTableVtable = 0x00487460U;
+constexpr std::uint32_t kWindowModuleTableVtable = 0x00487548U;
 constexpr std::uint32_t kWindowModuleVtable = 0x004875e0U;
 
 void store_u32(void* object, std::size_t offset,
@@ -45,7 +45,7 @@ void* __fastcall construct_text_layout_pair(
   (void)initialize_text_object(offset_pointer(object, 0x0cU));
   (void)initialize_layout_object_construct_text_layout_pair_slot_1(offset_pointer(object, 0x18U));
   (void)initialize_layout_object_construct_text_layout_pair_slot_2(offset_pointer(object, 0x68U));
-  store_u32(object, 0x00U, kTextLayoutPairVtable475620);
+  store_u32(object, 0x00U, kTextLayoutPairVtable);
   return object;
 }
 
@@ -54,7 +54,7 @@ void* __fastcall construct_nested_window_module_table(
   (void)initialize_vtable_construct_text_layout_pair(object);
   (void)construct_window_module_table(
       offset_pointer(object, 0x0cU), nullptr);
-  store_u32(object, 0x00U, kNestedWindowModuleTableVtable475700);
+  store_u32(object, 0x00U, kNestedWindowModuleTableVtable);
   return object;
 }
 
@@ -65,7 +65,7 @@ void* __fastcall construct_window_module_table(
       offset_pointer(object, 0x1cU), 0x34U, 0x32,
       &construct_window_module_entry,
       &destroy_window_module_entry);
-  store_u32(object, 0x00U, kWindowModuleTableVtable4757b0);
+  store_u32(object, 0x00U, kWindowModuleTableVtable);
   return object;
 }
 

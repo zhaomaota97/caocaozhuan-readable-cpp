@@ -96,7 +96,7 @@ std::uint8_t __fastcall add_action_progress(
     std::int32_t rebuild) noexcept;
 
 // Store a capped digit byte and refresh the
-// selected record word through 0x00479A01.
+// selected record word through toggle_action_selection.
 void __fastcall set_action_digit(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh) noexcept;

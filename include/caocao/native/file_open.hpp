@@ -68,7 +68,7 @@ char* __cdecl build_current_directory_path(
     const char* filename) noexcept;
 
 // copy the fixed relative-directory string . and
-// join it with the filename through 0x00418E90.
+// join it with the filename through build_game_path.
 char* __cdecl build_relative_path(const char* filename) noexcept;
 
 struct FileOpenDependencies {

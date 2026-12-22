@@ -11,7 +11,7 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kStatusObject4b3d08 = 0x004B3D08U;
+constexpr std::uintptr_t kStatusObject = 0x004B3D08U;
 
 void* __cdecl default_read_window() noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
@@ -69,7 +69,7 @@ void __cdecl toggle_popup_window() noexcept {
     return;
   }
 
-  auto* const object = reinterpret_cast<void*>(kStatusObject4b3d08);
+  auto* const object = reinterpret_cast<void*>(kStatusObject);
   access.render_map(object, nullptr);
   access.show_window(access.read_window(), 5);
   access.render_map(object, nullptr);

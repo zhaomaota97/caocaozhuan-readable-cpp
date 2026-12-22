@@ -32,7 +32,7 @@ void reset_event_scene_helper_dependencies() noexcept;
 // Copy the fixed eleven-byte MCALL00.E5 template,
 // format the request's low byte modulo 100 through MCALL%02u.E5, resolve the
 // fixed four-entry palette, and load fixed event scene 0x00492788 with the
-// pre-pushed 0x44C00 limit. Return the complete EAX result from 0x00402F7F.
+// pre-pushed 0x44C00 limit. Return the complete EAX result from start_scene_file_thread.
 std::uint32_t __fastcall load_event_scene(
     void* receiver, void* unused_edx, std::uint32_t request) noexcept;
 

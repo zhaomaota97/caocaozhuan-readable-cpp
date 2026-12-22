@@ -37,7 +37,7 @@ void reset_action_unit_region_reset_dependencies() noexcept;
 
 // Clamp both inclusive region end points to the
 // byte map bounds, scan rows and then columns, and reset every configured unit
-// whose state passes the selected 0..6 filter through 0x0045A7B7.
+// whose state passes the selected 0..6 filter through reset_action_unit_state.
 void __fastcall reset_action_units_in_region(
     void* receiver, void* unused_edx, std::uint32_t x_start,
     std::uint32_t y_start, std::uint32_t x_end, std::uint32_t y_end,

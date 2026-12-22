@@ -21,9 +21,9 @@ constexpr std::array<std::uint32_t, 3> kHoverControlIds = {
     0x056FU, 0x0572U, 0x0575U};
 constexpr std::array<std::uint32_t, 2> kRecordControlIds = {
     0x058EU, 0x058FU};
-constexpr std::uintptr_t kSelectedRecordIndex4b7504 = 0x004B7504U;
-constexpr std::uintptr_t kRecordIndexTable4b6cf0 = 0x004B6CF0U;
-constexpr std::uintptr_t kActionRecords4a1b68 = 0x004A1B68U;
+constexpr std::uintptr_t kSelectedRecordIndex = 0x004B7504U;
+constexpr std::uintptr_t kRecordIndexTable = 0x004B6CF0U;
+constexpr std::uintptr_t kActionRecords = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 std::int32_t __stdcall system_get_control_id(void* window) noexcept {
@@ -76,9 +76,9 @@ void __cdecl default_draw_default_border(
 }
 
 WindowHoverState current_state = {
-    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-    reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-    reinterpret_cast<std::uint8_t*>(kActionRecords4a1b68),
+    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+    reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+    reinterpret_cast<std::uint8_t*>(kActionRecords),
 };
 
 WindowHoverDependencies current_dependencies = {
@@ -119,9 +119,9 @@ void reset_window_hover_renderer_dependencies() noexcept {
 
 void reset_window_hover_renderer_state() noexcept {
   current_state = {
-      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-      reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-      reinterpret_cast<std::uint8_t*>(kActionRecords4a1b68),
+      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+      reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+      reinterpret_cast<std::uint8_t*>(kActionRecords),
   };
 }
 

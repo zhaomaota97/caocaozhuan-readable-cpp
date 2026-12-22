@@ -23,10 +23,10 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kExitCallback4544ce = 0x004544CEU;
-constexpr std::uintptr_t kMapContainer4aeb38 = 0x004AEB38U;
-constexpr std::uintptr_t kTiming4b1b18 = 0x004B1B18U;
-constexpr std::uintptr_t kIncrementRecord4b3d08 = 0x004B3D08U;
+constexpr std::uintptr_t kExitCallback = 0x004544CEU;
+constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
+constexpr std::uintptr_t kTiming = 0x004B1B18U;
+constexpr std::uintptr_t kIncrementRecord = 0x004B3D08U;
 constexpr std::uint32_t kMapCellBase = 0x12C0U;
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
@@ -229,7 +229,7 @@ const std::uint8_t* __fastcall select_map_interaction(
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);
     (void)hooks.initialize_pair(coordinate.data());
-    (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback4544ce);
+    (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback);
   }
 
   std::uint8_t previous_occupant = 0xFFU;
@@ -257,9 +257,9 @@ const std::uint8_t* __fastcall select_map_interaction(
     hooks.refresh_cursor(object, nullptr);
     if (hooks.map_interaction_state(object, nullptr) == 0U &&
         hooks.timing_ready(
-            reinterpret_cast<const void*>(kTiming4b1b18), nullptr) != 0U) {
+            reinterpret_cast<const void*>(kTiming), nullptr) != 0U) {
       hooks.increment_record_05(
-          reinterpret_cast<std::uint8_t*>(kIncrementRecord4b3d08));
+          reinterpret_cast<std::uint8_t*>(kIncrementRecord));
       hooks.refresh_map_region_default_refresh_map(object, nullptr);
       hooks.start_delay(4);
     }
@@ -280,7 +280,7 @@ const std::uint8_t* __fastcall select_map_interaction(
                   static_cast<std::uint32_t>(
                       global_state_snapshot().value_default_map_width);
           const auto cell_address = hooks.lookup_container_render_map_region(
-              reinterpret_cast<void*>(kMapContainer4aeb38), nullptr,
+              reinterpret_cast<void*>(kMapContainer), nullptr,
               cell_offset, 0U, 4U);
           const auto* const cell =
               reinterpret_cast<const std::uint8_t*>(

@@ -40,7 +40,7 @@ void reset_action_unit_configuration_dependencies() noexcept;
 
 // Resolve one configured unit, validate the low
 // bytes of both coordinates against the map dimensions, clear mask 0x80 and
-// then apply the supplied position through 0x0044268C.
+// then apply the supplied position through place_unit_coordinate_if_available.
 std::uint32_t __fastcall configure_action_unit_position(
     void* receiver, void* unused_edx, std::uint32_t identity,
     std::uint32_t x, std::uint32_t y) noexcept;

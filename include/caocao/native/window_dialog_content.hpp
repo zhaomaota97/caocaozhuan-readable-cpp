@@ -89,7 +89,7 @@ std::uint32_t __cdecl draw_window_list_item(
     std::int32_t* point) noexcept;
 
 // Supply the native default background color and
-// discard the owner-draw result when forwarding to 0x00472000.
+// discard the owner-draw result when forwarding to draw_window_list_item.
 void __cdecl draw_window_list_item_default(
     void* item, std::int32_t mode, std::int32_t* point) noexcept;
 

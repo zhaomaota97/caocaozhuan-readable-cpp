@@ -12,11 +12,11 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kUnitRecordBase4b2c50 = 0x004B2C50U;
-constexpr std::uintptr_t kRecordIdentifier4a4790 = 0x004A4790U;
-constexpr std::uintptr_t kActionIdentifier4a1b68 = 0x004A1B68U;
-constexpr std::uintptr_t kPrimaryIdentifier4a2468 = 0x004A2468U;
-constexpr std::uintptr_t kScanRecordBase4a1140 = 0x004A1140U;
+constexpr std::uintptr_t kUnitRecordBase = 0x004B2C50U;
+constexpr std::uintptr_t kRecordIdentifier = 0x004A4790U;
+constexpr std::uintptr_t kActionIdentifier = 0x004A1B68U;
+constexpr std::uintptr_t kPrimaryIdentifier = 0x004A2468U;
+constexpr std::uintptr_t kScanRecordBase = 0x004A1140U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uint32_t kScanRecordStride = 0x19U;
 
@@ -66,7 +66,7 @@ CampaignTransitionInitializationDependencies dependencies =
     kDefaultDependencies;
 
 std::uint32_t unit_record_address(std::uint8_t index) noexcept {
-  return static_cast<std::uint32_t>(kUnitRecordBase4b2c50) +
+  return static_cast<std::uint32_t>(kUnitRecordBase) +
       static_cast<std::uint32_t>(index) * kUnitRecordStride;
 }
 
@@ -90,17 +90,17 @@ void __cdecl initialize_campaign_transition() noexcept {
   auto& hooks = campaign_transition_initialization_dependencies();
 
   const auto record_index = hooks.find_unit(
-      static_cast<const std::uint16_t*>(fixed_pointer(kRecordIdentifier4a4790)),
+      static_cast<const std::uint16_t*>(fixed_pointer(kRecordIdentifier)),
       nullptr);
   *hooks.record = unit_record_address(record_index);
 
   const auto action_index = hooks.find_unit(
-      static_cast<const std::uint16_t*>(fixed_pointer(kActionIdentifier4a1b68)),
+      static_cast<const std::uint16_t*>(fixed_pointer(kActionIdentifier)),
       nullptr);
   *hooks.object_campaign_transition_first_page_dependencies = unit_record_address(action_index);
 
   const auto primary_index = hooks.find_unit(
-      static_cast<const std::uint16_t*>(fixed_pointer(kPrimaryIdentifier4a2468)),
+      static_cast<const std::uint16_t*>(fixed_pointer(kPrimaryIdentifier)),
       nullptr);
   *hooks.object_render_campaign_transition_second_page = unit_record_address(primary_index);
 
@@ -120,7 +120,7 @@ void __cdecl initialize_campaign_transition() noexcept {
 
   for (std::uint8_t index = 0U; index <= 0x67U; ++index) {
     const auto* const scan_record = fixed_pointer(
-        kScanRecordBase4a1140 +
+        kScanRecordBase +
         static_cast<std::uint32_t>(index) * kScanRecordStride);
     if (hooks.record_byte_18(scan_record, nullptr) != 0U &&
         hooks.query_resource(

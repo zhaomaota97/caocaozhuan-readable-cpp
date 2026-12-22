@@ -10,8 +10,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kTileContainer4aeb38 = 0x004AEB38U;
-constexpr std::uintptr_t kMapReceiver4b4250 = 0x004B4250U;
+constexpr std::uintptr_t kTileContainer = 0x004AEB38U;
+constexpr std::uintptr_t kMapReceiver = 0x004B4250U;
 constexpr std::size_t kMarkerBaseOffset = 0x1F40U;
 
 std::uint8_t map_width_storage = 0U;
@@ -51,7 +51,7 @@ void write_marker(std::uint32_t packed_coordinates,
   (void)hooks.relative_coordinates(
       &relative, static_cast<std::uint16_t>(packed_coordinates));
   const auto container = hooks.container(
-      kTileContainer4aeb38, 0U, 0U, 4U);
+      kTileContainer, 0U, 0U, 4U);
   const auto x = static_cast<std::uint8_t>(packed_coordinates);
   const auto y = static_cast<std::uint8_t>(packed_coordinates >> 8U);
   auto* const tile = reinterpret_cast<std::uint8_t*>(
@@ -60,7 +60,7 @@ void write_marker(std::uint32_t packed_coordinates,
           static_cast<std::uint32_t>(*hooks.map_width));
   *tile = marker;
   hooks.refresh_campaign_transition_tile_dependencies(
-      reinterpret_cast<void*>(kMapReceiver4b4250), nullptr,
+      reinterpret_cast<void*>(kMapReceiver), nullptr,
       static_cast<std::uint8_t>(relative),
       static_cast<std::uint8_t>(relative >> 8U), 1U, 1U);
 }

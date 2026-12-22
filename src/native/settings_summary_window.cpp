@@ -22,9 +22,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSelectedRecordIndex4b7504 = 0x004B7504U;
-constexpr std::uintptr_t kRecordIndexTable4b6cf0 = 0x004B6CF0U;
-constexpr std::uintptr_t kRecords4a1b68 = 0x004A1B68U;
+constexpr std::uintptr_t kSelectedRecordIndex = 0x004B7504U;
+constexpr std::uintptr_t kRecordIndexTable = 0x004B6CF0U;
+constexpr std::uintptr_t kRecords = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 void __fastcall default_refresh_summary(
@@ -158,9 +158,9 @@ void __fastcall default_render_text(
 }
 
 SettingsSummaryWindowState current_state = {
-    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-    reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-    reinterpret_cast<std::uint8_t*>(kRecords4a1b68),
+    reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+    reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+    reinterpret_cast<std::uint8_t*>(kRecords),
 };
 
 SettingsSummaryWindowDependencies current_window_dependencies = {
@@ -224,9 +224,9 @@ settings_summary_button_dependencies() noexcept {
 
 void reset_settings_summary_window_state() noexcept {
   current_state = {
-      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex4b7504),
-      reinterpret_cast<std::uint32_t*>(kRecordIndexTable4b6cf0),
-      reinterpret_cast<std::uint8_t*>(kRecords4a1b68),
+      reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
+      reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
+      reinterpret_cast<std::uint8_t*>(kRecords),
   };
 }
 

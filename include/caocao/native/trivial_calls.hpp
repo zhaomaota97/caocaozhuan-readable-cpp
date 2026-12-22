@@ -97,7 +97,7 @@ std::uint32_t ignored_return_block_slice_offset(std::uint32_t argument0,
                                      std::uint32_t argument1) noexcept;
 
 // Forward the fixed ECX receiver to the bitmap
-// surface destructor 0x00409CAA without changing its stack or result contract.
+// surface destructor destroy_surface without changing its stack or result contract.
 void __fastcall destroy_surface_default_destroy_surface_slot_2(void* surface, void*) noexcept;
 
 // Detach offset 0x10 before destroying the
@@ -206,13 +206,13 @@ void initialize_nested_global() noexcept;
 void initialize_layout_global() noexcept;
 
 // Copy the table-selected source into the supplied
-// destination with the verified overlap-safe 0x004807F0 primitive.
+// destination with the verified overlap-safe move_bytes primitive.
 void __fastcall copy_indexed_table_value(
     void* object, void*, std::uint32_t index, void* destination,
     std::uint32_t count) noexcept;
 
 // Copy the supplied source into the table-selected
-// destination with the verified overlap-safe 0x004807F0 primitive.
+// destination with the verified overlap-safe move_bytes primitive.
 void __fastcall copy_to_indexed_table_value(
     void* object, void*, std::uint32_t index, const void* source,
     std::uint32_t count) noexcept;
@@ -224,7 +224,7 @@ void __fastcall store_nested_u32(
 
 // Initialize the receiver as a 0x26-entry render
 // block with zero first, second and third arguments; preserve the returned
-// receiver pointer from 0x004613F3.
+// receiver pointer from initialize_render_block.
 void* __fastcall initialize_render_block_construct_layout_render_composite(void* object, void*) noexcept;
 
 }  // namespace caocao::native
