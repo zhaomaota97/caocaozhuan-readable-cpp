@@ -2896,6 +2896,17 @@ This command cross-checks translated addresses against the complete native
 function inventory, verifies source paths and prints the number of untranslated,
 draft, verified and blocked functions.
 
+The separate native-address audit finds executable C++ paths that still call an
+unrecovered function through a raw address:
+
+```powershell
+python tools/audit_native_address_references.py --list-untranslated
+```
+
+Its counts are debt, not translated functions. `--require-no-untranslated`
+returns nonzero until every executable native bridge has a readable
+implementation.
+
 The native message-dialog pair `show_native_error_message_474bd7` and `confirm_native_message` is
 differential-verified with fourteen snapshots. The suite compares buffered ANSI
 formatting, the main-window handle, exact error and confirmation caption bytes,
