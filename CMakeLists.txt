@@ -27,6 +27,7 @@ add_library(caocao_core
   src/native/text_dialog_confirmation.cpp
   src/native/text_dialog_save_load.cpp
   src/native/progress_resource_loading.cpp
+  src/native/configuration_block_access.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
   src/native/stage_resource_name.cpp
@@ -3360,6 +3361,20 @@ if(BUILD_TESTING)
   target_compile_definitions(progress_resource_loading_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
   add_test(NAME progress_resource_loading COMMAND progress_resource_loading_test)
+
+  add_executable(configuration_block_access_probe
+    tests/support/configuration_block_access_probe.cpp)
+  target_link_libraries(configuration_block_access_probe PRIVATE caocao_core)
+  target_include_directories(configuration_block_access_probe PRIVATE tests/support)
+
+  add_executable(configuration_block_access_test
+    tests/configuration_block_access_test.cpp)
+  target_link_libraries(configuration_block_access_test PRIVATE caocao_core)
+  target_include_directories(configuration_block_access_test PRIVATE tests/support)
+  target_compile_definitions(configuration_block_access_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  add_test(NAME configuration_block_access
+    COMMAND configuration_block_access_test)
 
   add_executable(dialog_owner_selection_probe
     tests/support/dialog_owner_selection_probe.cpp)

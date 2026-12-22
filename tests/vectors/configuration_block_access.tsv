@@ -1,0 +1,6 @@
+case	function	selector	value	existing	read_value
+write-create-file	0041A1B0	00000000	5A	00	00
+write-existing	0041A1B0	00000003	7F	01	00
+write-low-byte-create	0041A1B0	00000123	55	00	00
+read-existing	0041A284	00000000	00	01	C4
+read-create-file	0041A284	000000FF	00	00	9D

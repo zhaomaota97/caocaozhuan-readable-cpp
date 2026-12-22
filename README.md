@@ -102,6 +102,15 @@ a close call, indexed decode into an optional output, successful close-before-
 destroy ordering, and the zero-size decode result. Output SHA-256 is
 `43cc3718717d2eb7c4fdf0c3cbabda481ad9d2fb278c2c0b1e46f085691b8e35`.
 
+The configuration-block access pair `0x0041A1B0` and `0x0041A284` is
+differential-verified with five native snapshots. Native execution corrected a
+misleading pseudocode branch: a zero return from `0x00418F5C` means the existing
+file was not opened, so the full `0x6C`-byte block is created and written; an
+already-open file takes the single-byte write path. The suite also verifies
+low-byte selector truncation, one-byte reads and close-before-release ordering.
+Output SHA-256 is
+`3d55277b3d50ed4bb7e82b97918b5bd78640e3446648f5368548a3216c7687fc`.
+
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random
 advance and zero/seven wrap, unchanged-weather early exit, timer 999

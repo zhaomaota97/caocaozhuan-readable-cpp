@@ -7894,3 +7894,24 @@ python tools\run_progress_resource_loading_differential.py `
 
 All four snapshots match with output SHA-256
 `43cc3718717d2eb7c4fdf0c3cbabda481ad9d2fb278c2c0b1e46f085691b8e35`.
+
+The configuration-block access pair `0x0041A1B0` and `0x0041A284` is
+differential-verified with five native snapshots. The suite replaces holder
+construction, `SVCMN.E5S` opening, current-directory path construction, create,
+full-block write, indexed byte write/read, close and release. It compares the
+ordered calls, selected low-byte offset, written length, block sum, read result
+and final return byte. Native execution corrected the branch interpretation:
+`0x00418F5C` returning zero means no existing handle was opened, which takes the
+create-and-write-full-block path; an already-open file writes only one byte.
+
+```powershell
+python tools\run_configuration_block_access_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\configuration_block_access_probe.exe `
+  --vectors tests\vectors\configuration_block_access.tsv `
+  --output verification\configuration-block-access.json
+```
+
+All five snapshots match with output SHA-256
+`3d55277b3d50ed4bb7e82b97918b5bd78640e3446648f5368548a3216c7687fc`.
