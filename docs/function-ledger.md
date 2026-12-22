@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00460BCB` | Select surface `9`, configure mode `7`, retain a frame, move the fixed `0x00492F38` text cursor to `1/2`, set primary/tail colors `0x1F/0x12`, format the supplied byte string, compute `text_length*8+0x10` with 32-bit wrapping, fill the fixed frame in mode `1` with color `0x3A`, release the frame and restore surface `0` | `draw_popup_text_body` | `differential-verified` |
 | `0x00443534` | Center the fixed `0x40`-square `VS` marker in receiver fields `+0x68/+0x6C/+0x70/+0x74` with unsigned half-extents and 32-bit wrapping, retain a frame, draw passes `3/0x1F`, `2/0x18` and `1/0x15`, configure surface `4/0x12/0`, draw the centered marker with flags `0/1/0`, and release the frame | `draw_dialog_pause_position_marker` | `differential-verified` |
 | `0x00443773` | Select record `+0x04` or `+0x30`; at state zero draw its stripped non-digit name in a width-derived rectangle with side-specific outline/surface colors; otherwise set surface `4`, shadow on, color `0x12`, tail `0`, move by `((record[4]+0x20)>>3)-(width>>1)` and side-specific Y, render the selected action status, and clear the shadow | `draw_dialog_pause_selection` | `differential-verified` |
 | `0x00435900` | Map unit indices above `0x72` to `0xFF`; for the remaining in-range indices, map configuration byte `0x0C == 3` to `0xFF`; then write the marker into the fixed `0x004AEB38` layer at `0xC80 + x + y * 0x004B422C` with 32-bit wrapping | `write_unit_occupancy_marker` | `differential-verified` |

@@ -77,6 +77,7 @@ add_library(caocao_core
   src/native/dialog_pause_text_panel.cpp
   src/native/dialog_pause_selection_panel.cpp
   src/native/unit_occupancy_marker.cpp
+  src/native/popup_text_body.cpp
   src/native/action_condition_ratios.cpp
   src/native/action_growth_accumulator.cpp
   src/native/action_growth_row.cpp
@@ -2398,6 +2399,17 @@ if(BUILD_TESTING)
   target_link_libraries(unit_occupancy_marker_probe PRIVATE caocao_core)
   target_include_directories(unit_occupancy_marker_probe
     PRIVATE tests/support)
+
+  add_executable(popup_text_body_test tests/popup_text_body_test.cpp)
+  target_link_libraries(popup_text_body_test PRIVATE caocao_core)
+  target_include_directories(popup_text_body_test PRIVATE tests/support)
+  add_test(NAME popup_text_body
+    COMMAND popup_text_body_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/popup_text_body.tsv)
+
+  add_executable(popup_text_body_probe tests/support/popup_text_body_probe.cpp)
+  target_link_libraries(popup_text_body_probe PRIVATE caocao_core)
+  target_include_directories(popup_text_body_probe PRIVATE tests/support)
 
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)

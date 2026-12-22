@@ -8594,6 +8594,25 @@ python tools\run_unit_occupancy_marker_differential.py `
 All five snapshots match with output SHA-256
 `2db5eff58128408eb5090a3cb3258a0ea0c06c52ab3d458154ce4b73e60ece85`.
 
+The popup text body `0x00460BCB` is differential-verified with seven native
+snapshots. The worker keeps the shipped routine in place and replaces the
+surface selection/mode, frame retention/release, cursor movement, primary and
+tail colors, formatted-text rendering and rectangle fill boundaries. Coverage
+includes non-empty and empty text, percent formatting bytes, signed frame
+coordinates, negative and minimum signed lengths, and two independent 32-bit
+text-length multiplication wraps.
+
+```powershell
+python tools\run_popup_text_body_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\popup_text_body_probe.exe `
+  --output verification\popup_text_body.json
+```
+
+All seven snapshots match with output SHA-256
+`d660ed87578737c85fa748e5b4c4a003995e6a86e77ab7f6565b1699235d8550`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
