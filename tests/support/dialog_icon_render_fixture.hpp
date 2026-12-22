@@ -118,7 +118,10 @@ inline void* __cdecl clear(
 inline void __cdecl magnify(
     const std::uint8_t* source, std::uint8_t* output,
     std::uint32_t width, std::uint32_t height) noexcept {
-  trace << "magnify:source=" << (in_source_region(source) ? "unit" : "bad")
+  trace << "magnify:source="
+        << (in_source_region(source) ? "unit"
+                                     : in_image_region(source) ? "image"
+                                                               : "bad")
         << ":output=" << (in_image_region(output) ? "image" : "bad")
         << ":width=" << hex32(width) << ":height=" << hex32(height) << ';';
 }
@@ -161,6 +164,60 @@ inline std::uint32_t __fastcall action_class(
 
 inline void __cdecl action_sound(std::uint32_t selector) noexcept {
   trace << "action-sound:selector=" << hex32(selector) << ';';
+}
+
+inline std::uint8_t __fastcall linked_record_icon(
+    const void* record, void*, std::uint32_t index) noexcept {
+  trace << "record-icon:record="
+        << (record == linked_record_address ? "linked" : "bad")
+        << ":index=" << hex32(index) << ';';
+  return static_cast<std::uint8_t>(current_action_class);
+}
+
+inline void* __fastcall reset_resource(void* resource, void*) noexcept {
+  trace << "reset-resource;";
+  return resource;
+}
+
+inline bool __fastcall open_resource(
+    void*, void*, const char* path) noexcept {
+  const std::string resource_path(path);
+  trace << "open-resource:path="
+        << (resource_path == "UNIT_SPC.E5" || resource_path == "UNIT_ATK.E5"
+                ? resource_path
+                : "bad")
+        << ';';
+  return true;
+}
+
+inline std::uint32_t __fastcall decode_resource(
+    void*, void*, std::int32_t index, void* output) noexcept {
+  trace << "decode-resource:index=" << hex32(static_cast<std::uint32_t>(index))
+        << ":output=" << (in_image_region(output) ? "image" : "bad") << ';';
+  return 1U;
+}
+
+inline std::uint32_t __fastcall close_resource(void*, void*) noexcept {
+  trace << "close-resource;";
+  return 0U;
+}
+
+inline std::uint32_t __fastcall destroy_resource(void*, void*) noexcept {
+  trace << "destroy-resource;";
+  return 0U;
+}
+
+inline void __cdecl reverse_rows(
+    std::uint16_t width, std::int32_t rows, std::uintptr_t source,
+    std::uintptr_t destination) noexcept {
+  trace << "reverse-rows:width=" << hex32(width) << ":rows="
+        << hex32(static_cast<std::uint32_t>(rows)) << ":source="
+        << (in_image_region(reinterpret_cast<const void*>(source))
+                ? "image" : "bad")
+        << ":destination="
+        << (in_image_region(reinterpret_cast<const void*>(destination))
+                ? "image" : "bad")
+        << ';';
 }
 
 inline void __cdecl configure(
@@ -237,6 +294,9 @@ inline caocao::native::DialogIconActionDependencies action_dependencies() {
           &caocao::native::draw_dialog_bitmap,
           &caocao::native::blit_clamped_dialog_bitmap, &refresh_action,
           &set_deadline, &wait_for_deadline, &action_class, &action_sound,
+          &linked_record_icon, &reset_resource, &open_resource,
+          &decode_resource, &close_resource, &destroy_resource,
+          &reverse_rows, "UNIT_SPC.E5", "UNIT_ATK.E5",
           {{&dispatch_entry_0, &dispatch_entry_1, &dispatch_entry_2,
             &dispatch_entry_3, &dispatch_entry_4, &dispatch_entry_5,
             &dispatch_entry_6, &dispatch_entry_7, &dispatch_entry_8,
@@ -317,6 +377,21 @@ inline std::string run(const Vector& vector) {
         receiver.data(), nullptr, header.data(), overlay.data());
   } else if (vector.function == "44A7C") {
     caocao::native::animate_dialog_icon_action_long_step(
+        receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "43DFF") {
+    caocao::native::draw_loaded_unit_special_icon(
+        receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "43F51") {
+    caocao::native::draw_reversed_loaded_unit_special_icon(
+        receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "440F1") {
+    caocao::native::draw_overlay_loaded_unit_special_icon(
+        receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "442EA") {
+    caocao::native::draw_large_unit_attack_icon(
+        receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "44496") {
+    caocao::native::animate_unit_attack_frames(
         receiver.data(), nullptr, header.data(), overlay.data());
   } else {
     caocao::native::dispatch_dialog_icon_action(

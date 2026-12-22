@@ -36,6 +36,20 @@ using DialogIconClassEntry = std::uint32_t(__fastcall*)(
     const void* record, void* unused_edx) noexcept;
 using DialogIconActionSoundEntry = void(__cdecl*)(
     std::uint32_t selector) noexcept;
+using DialogIconRecordEntry = std::uint8_t(__fastcall*)(
+    const void* record, void* unused_edx, std::uint32_t ignored) noexcept;
+using DialogIconResourceResetEntry = void*(__fastcall*)(
+    void* resource, void* unused_edx) noexcept;
+using DialogIconResourceOpenEntry = bool(__fastcall*)(
+    void* resource, void* unused_edx, const char* path) noexcept;
+using DialogIconResourceDecodeEntry = std::uint32_t(__fastcall*)(
+    void* resource, void* unused_edx, std::int32_t index,
+    void* output) noexcept;
+using DialogIconResourceResultEntry = std::uint32_t(__fastcall*)(
+    void* resource, void* unused_edx) noexcept;
+using DialogIconReverseRowsEntry = void(__cdecl*)(
+    std::uint16_t width, std::int32_t rows, std::uintptr_t source,
+    std::uintptr_t destination) noexcept;
 
 struct DialogIconRenderDependencies {
   DialogIconLookupEntry lookup_container;
@@ -61,6 +75,15 @@ struct DialogIconActionDependencies {
   DialogIconWaitEntry wait_for_deadline;
   DialogIconClassEntry action_class;
   DialogIconActionSoundEntry play_action_sound;
+  DialogIconRecordEntry linked_record_icon;
+  DialogIconResourceResetEntry reset_resource;
+  DialogIconResourceOpenEntry open_resource;
+  DialogIconResourceDecodeEntry decode_resource;
+  DialogIconResourceResultEntry close_resource;
+  DialogIconResourceResultEntry destroy_resource;
+  DialogIconReverseRowsEntry reverse_rows;
+  const char* unit_special_path;
+  const char* unit_attack_path;
   std::array<DialogIconActionEntry, 16> dispatch;
 };
 
@@ -120,6 +143,40 @@ void __fastcall animate_dialog_icon_action_short_step(
 // Native function 0x00444A7C. Repeat action-class lookup and sound for each of
 // four larger 0x18-pixel steps, with two updates per magnified frame.
 void __fastcall animate_dialog_icon_action_long_step(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00443DFF. Load UNIT_SPC.E5 at the linked record's icon
+// index, magnify image base 0x39C00, play sound eight, draw once, and destroy
+// the temporary resource.
+void __fastcall draw_loaded_unit_special_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00443F51. Load the same special resource but use image base
+// 0x38A00, conditionally reverse its 0x30-square rows into 0x43800 when state
+// byte 0x0E is one, then magnify, sound and draw once.
+void __fastcall draw_reversed_loaded_unit_special_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x004440F1. Load UNIT_SPC.E5 at the linked record's icon
+// index and draw image base 0x39300 with sound eight, then destroy the resource.
+void __fastcall draw_overlay_loaded_unit_special_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x004442EA. Load UNIT_ATK.E5 at the linked icon index, use
+// the 0x40-square image at 0x3F800 (optionally row-reversed into 0x43800), and
+// draw an 0x80-square icon offset by negative 0x10 on both axes.
+void __fastcall draw_large_unit_attack_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444496. Decode four 0x40-square attack frames, play
+// sound seven, and draw each frame once with a one-tick wait through the large
+// icon path.
+void __fastcall animate_unit_attack_frames(
     void* receiver, void* unused_edx, void* state_record,
     const void* overlay_bitmap) noexcept;
 

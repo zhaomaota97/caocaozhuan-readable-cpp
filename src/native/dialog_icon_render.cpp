@@ -4,13 +4,18 @@
 #include <caocao/native/action_range.hpp>
 #include <caocao/native/action_tile_sound.hpp>
 #include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/dialog_support.hpp>
 #include <caocao/native/dialog_surface_blits.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/lzss.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/runtime_primitives.hpp>
+#include <caocao/native/session_initialization.hpp>
 #include <caocao/native/timing_wait.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
+#include <array>
 #include <cstddef>
 
 namespace caocao::native {
@@ -25,6 +30,12 @@ constexpr std::uint32_t kSecondIconBufferOffset = 0x4000U;
 constexpr std::uint32_t kSourceIconExtent = 0x30U;
 constexpr std::uint32_t kOutputIconExtent = 0x60U;
 constexpr std::uint32_t kSourceFrameOffset = 0x900U;
+constexpr std::uint32_t kLargeSourceExtent = 0x40U;
+constexpr std::uint32_t kLargeOutputExtent = 0x80U;
+constexpr std::uint32_t kLargeSourceFrameOffset = 0x1000U;
+constexpr std::uint32_t kLargeOutputFrameOffset = 0x4000U;
+constexpr const char kUnitSpecialPath[] = "UNIT_SPC.E5";
+constexpr const char kUnitAttackPath[] = "UNIT_ATK.E5";
 
 std::uintptr_t __fastcall default_lookup_container(
     void* container, void*, std::uint32_t offset,
@@ -50,6 +61,51 @@ void __fastcall default_play_sound(
   (void)unused_edx;
   play_sound_reset_47467a(
       static_cast<DirectSoundState*>(sound_state), sound, restart);
+}
+
+std::uint8_t __fastcall default_linked_record_icon(
+    const void* record, void* unused_edx, std::uint32_t ignored) noexcept {
+  return record_action_icon_43fc48(
+      static_cast<const std::uint32_t*>(record), unused_edx, ignored);
+}
+
+void* __fastcall default_reset_resource(
+    void* resource, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return clear_first_u32_and_return_4032b0(resource);
+}
+
+bool __fastcall default_open_resource(
+    void* resource, void* unused_edx, const char* path) noexcept {
+  (void)unused_edx;
+  return read_lzss_resource_41fb35(resource, path);
+}
+
+std::uint32_t __fastcall default_decode_resource(
+    void* resource, void* unused_edx, std::int32_t index,
+    void* output) noexcept {
+  (void)unused_edx;
+  return decompress_lzss_resource_41fc89(
+      resource, index, static_cast<std::uint8_t*>(output));
+}
+
+std::uint32_t __fastcall default_close_resource(
+    void* resource, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return close_owned_handle_4192c5(static_cast<std::uint32_t*>(resource));
+}
+
+std::uint32_t __fastcall default_destroy_resource(
+    void* resource, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return destroy_action_record_4032d0(
+      static_cast<std::uint32_t*>(resource));
+}
+
+void __cdecl default_reverse_rows(
+    std::uint16_t width, std::int32_t rows, std::uintptr_t source,
+    std::uintptr_t destination) noexcept {
+  reverse_dialog_rows_41ee53(width, rows, source, destination);
 }
 
 constexpr DialogIconRenderDependencies kDefaultDependencies = {
@@ -78,30 +134,6 @@ void __fastcall forward_reversed_special_icon(
     const void* overlay_bitmap) noexcept {
   using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
   reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00443F51U))(
-      receiver, unused_edx, state_record, overlay_bitmap);
-}
-
-void __fastcall forward_loaded_unit_special_icon(
-    void* receiver, void* unused_edx, void* state_record,
-    const void* overlay_bitmap) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004440F1U))(
-      receiver, unused_edx, state_record, overlay_bitmap);
-}
-
-void __fastcall forward_large_unit_attack_icon(
-    void* receiver, void* unused_edx, void* state_record,
-    const void* overlay_bitmap) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004442EAU))(
-      receiver, unused_edx, state_record, overlay_bitmap);
-}
-
-void __fastcall forward_unit_attack_sound_sequence(
-    void* receiver, void* unused_edx, void* state_record,
-    const void* overlay_bitmap) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00444496U))(
       receiver, unused_edx, state_record, overlay_bitmap);
 }
 
@@ -142,17 +174,26 @@ constexpr DialogIconActionDependencies kDefaultActionDependencies = {
     &wait_for_timing_42c4e0,
     &action_class_43b470,
     &play_action_sound_43f4d3,
+    &default_linked_record_icon,
+    &default_reset_resource,
+    &default_open_resource,
+    &default_decode_resource,
+    &default_close_resource,
+    &default_destroy_resource,
+    &default_reverse_rows,
+    kUnitSpecialPath,
+    kUnitAttackPath,
     {{
         &draw_dialog_icon_variant_zero,
         &toggle_dialog_icon_state_record,
         &animate_dialog_icon_action_long_step,
         &animate_dialog_icon_action_short_step,
         &animate_dialog_icon_short_step,
-        &forward_guarded_special_icon,
-        &forward_reversed_special_icon,
-        &forward_loaded_unit_special_icon,
-        &forward_large_unit_attack_icon,
-        &forward_unit_attack_sound_sequence,
+        &draw_loaded_unit_special_icon,
+        &draw_reversed_loaded_unit_special_icon,
+        &draw_overlay_loaded_unit_special_icon,
+        &draw_large_unit_attack_icon,
+        &animate_unit_attack_frames,
         &forward_repeated_unit_attack_sequence,
         &draw_dialog_icon_variant_eleven,
         &animate_alternating_dialog_icon,
@@ -230,6 +271,20 @@ void draw_action_icon_buffer(
       static_cast<std::int32_t>(load_u32(state_record, 0x20U)),
       static_cast<std::int32_t>(load_u32(receiver, 0x80U)),
       kOutputIconExtent, static_cast<std::int32_t>(kOutputIconExtent),
+      icon_buffer, state_record);
+  hooks.release_frame();
+}
+
+void draw_large_action_icon_buffer(
+    DialogIconActionDependencies& hooks, void* receiver, void* state_record,
+    const void* overlay_bitmap, const std::uint8_t* icon_buffer) noexcept {
+  hooks.retain_frame();
+  hooks.draw_bitmap(receiver, nullptr, overlay_bitmap, 1U);
+  hooks.blit_bitmap(
+      receiver, nullptr,
+      static_cast<std::int32_t>(load_u32(state_record, 0x20U) - 0x10U),
+      static_cast<std::int32_t>(load_u32(receiver, 0x80U) - 0x10U),
+      kLargeOutputExtent, static_cast<std::int32_t>(kLargeOutputExtent),
       icon_buffer, state_record);
   hooks.release_frame();
 }
@@ -420,6 +475,180 @@ void __fastcall animate_dialog_icon_action_long_step(
         hooks, receiver, state_record, overlay_bitmap, frames, frame >> 1U);
     wait_ticks(hooks, 1U);
   }
+}
+
+void __fastcall draw_loaded_unit_special_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_icon_action_dependencies();
+  std::array<std::uint32_t, 65> resource{};
+  (void)hooks.reset_resource(resource.data(), nullptr);
+  const auto linked_record = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(load_u32(state_record, 4U)));
+  const auto icon = hooks.linked_record_icon(
+      linked_record, nullptr, static_cast<const std::uint8_t*>(
+          state_record)[0x0DU]);
+  (void)hooks.open_resource(resource.data(), nullptr, hooks.unit_special_path);
+  (void)hooks.decode_resource(
+      resource.data(), nullptr, icon,
+      lookup_image(hooks, 0x37800U));
+  (void)hooks.close_resource(resource.data(), nullptr);
+
+  auto* const image_buffer = lookup_image(hooks, 0U);
+  const auto* const source = lookup_image(hooks, 0x39C00U);
+  hooks.magnify_bitmap(source, image_buffer, kSourceIconExtent,
+                       kSourceIconExtent);
+  hooks.play_sound(reinterpret_cast<void*>(kSoundState), nullptr, 8, 1);
+  draw_action_icon_buffer(
+      hooks, receiver, state_record, overlay_bitmap, image_buffer);
+  (void)hooks.destroy_resource(resource.data(), nullptr);
+}
+
+void __fastcall draw_reversed_loaded_unit_special_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_icon_action_dependencies();
+  std::array<std::uint32_t, 65> resource{};
+  (void)hooks.reset_resource(resource.data(), nullptr);
+  const auto linked_record = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(load_u32(state_record, 4U)));
+  const auto icon = hooks.linked_record_icon(
+      linked_record, nullptr, static_cast<const std::uint8_t*>(
+          state_record)[0x0DU]);
+  (void)hooks.open_resource(resource.data(), nullptr, hooks.unit_special_path);
+  (void)hooks.decode_resource(
+      resource.data(), nullptr, icon,
+      lookup_image(hooks, 0x37800U));
+  (void)hooks.close_resource(resource.data(), nullptr);
+
+  auto* const image_buffer = lookup_image(hooks, 0U);
+  const auto* source = lookup_image(hooks, 0x38A00U);
+  auto* const reversed = lookup_image(hooks, 0x43800U);
+  if (static_cast<const std::uint8_t*>(state_record)[0x0EU] == 1U) {
+    hooks.reverse_rows(
+        static_cast<std::uint16_t>(kSourceIconExtent),
+        static_cast<std::int32_t>(kSourceIconExtent),
+        reinterpret_cast<std::uintptr_t>(source),
+        reinterpret_cast<std::uintptr_t>(reversed));
+    source = reversed;
+  }
+  hooks.magnify_bitmap(source, image_buffer, kSourceIconExtent,
+                       kSourceIconExtent);
+  hooks.play_sound(reinterpret_cast<void*>(kSoundState), nullptr, 8, 1);
+  draw_action_icon_buffer(
+      hooks, receiver, state_record, overlay_bitmap, image_buffer);
+  (void)hooks.destroy_resource(resource.data(), nullptr);
+}
+
+void __fastcall draw_overlay_loaded_unit_special_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_icon_action_dependencies();
+  std::array<std::uint32_t, 65> resource{};
+  (void)hooks.reset_resource(resource.data(), nullptr);
+  const auto linked_record = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(load_u32(state_record, 4U)));
+  const auto icon = hooks.linked_record_icon(
+      linked_record, nullptr, static_cast<const std::uint8_t*>(
+          state_record)[0x0DU]);
+  (void)hooks.open_resource(resource.data(), nullptr, hooks.unit_special_path);
+  (void)hooks.decode_resource(
+      resource.data(), nullptr, icon,
+      lookup_image(hooks, 0x37800U));
+  (void)hooks.close_resource(resource.data(), nullptr);
+
+  auto* const image_buffer = lookup_image(hooks, 0U);
+  const auto* const source = lookup_image(hooks, 0x39300U);
+  hooks.magnify_bitmap(source, image_buffer, kSourceIconExtent,
+                       kSourceIconExtent);
+  hooks.play_sound(reinterpret_cast<void*>(kSoundState), nullptr, 8, 1);
+  draw_action_icon_buffer(
+      hooks, receiver, state_record, overlay_bitmap, image_buffer);
+  (void)hooks.destroy_resource(resource.data(), nullptr);
+}
+
+void __fastcall draw_large_unit_attack_icon(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_icon_action_dependencies();
+  std::array<std::uint32_t, 65> resource{};
+  (void)hooks.reset_resource(resource.data(), nullptr);
+  const auto linked_record = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(load_u32(state_record, 4U)));
+  const auto icon = hooks.linked_record_icon(
+      linked_record, nullptr, static_cast<const std::uint8_t*>(
+          state_record)[0x0DU]);
+  (void)hooks.open_resource(resource.data(), nullptr, hooks.unit_attack_path);
+  (void)hooks.decode_resource(
+      resource.data(), nullptr, icon, lookup_image(hooks, 0x37800U));
+  (void)hooks.close_resource(resource.data(), nullptr);
+
+  auto* const image_buffer = lookup_image(hooks, 0U);
+  const auto* source = lookup_image(hooks, 0x3F800U);
+  auto* const reversed = lookup_image(hooks, 0x43800U);
+  if (static_cast<const std::uint8_t*>(state_record)[0x0EU] == 1U) {
+    hooks.reverse_rows(
+        static_cast<std::uint16_t>(kLargeSourceExtent),
+        static_cast<std::int32_t>(kLargeSourceExtent),
+        reinterpret_cast<std::uintptr_t>(source),
+        reinterpret_cast<std::uintptr_t>(reversed));
+    source = reversed;
+  }
+  hooks.magnify_bitmap(
+      source, image_buffer, kLargeSourceExtent, kLargeSourceExtent);
+  hooks.play_sound(reinterpret_cast<void*>(kSoundState), nullptr, 8, 1);
+  draw_large_action_icon_buffer(
+      hooks, receiver, state_record, overlay_bitmap, image_buffer);
+  (void)hooks.destroy_resource(resource.data(), nullptr);
+}
+
+void __fastcall animate_unit_attack_frames(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_icon_action_dependencies();
+  std::array<std::uint32_t, 65> resource{};
+  (void)hooks.reset_resource(resource.data(), nullptr);
+  const auto linked_record = reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(load_u32(state_record, 4U)));
+  const auto icon = hooks.linked_record_icon(
+      linked_record, nullptr, static_cast<const std::uint8_t*>(
+          state_record)[0x0DU]);
+  (void)hooks.open_resource(resource.data(), nullptr, hooks.unit_attack_path);
+  (void)hooks.decode_resource(
+      resource.data(), nullptr, icon, lookup_image(hooks, 0x37800U));
+  (void)hooks.close_resource(resource.data(), nullptr);
+
+  auto* const image_buffer = lookup_image(hooks, 0U);
+  auto* const source = lookup_image(hooks, 0x3F800U);
+  auto* const reversed = lookup_image(hooks, 0x43800U);
+  for (std::uint32_t frame = 0U; frame < 4U; ++frame) {
+    const auto* frame_source = source + frame * kLargeSourceFrameOffset;
+    if (static_cast<const std::uint8_t*>(state_record)[0x0EU] == 1U) {
+      hooks.reverse_rows(
+          static_cast<std::uint16_t>(kLargeSourceExtent),
+          static_cast<std::int32_t>(kLargeSourceExtent),
+          reinterpret_cast<std::uintptr_t>(frame_source),
+          reinterpret_cast<std::uintptr_t>(reversed));
+      frame_source = reversed;
+    }
+    hooks.magnify_bitmap(
+        frame_source, image_buffer + frame * kLargeOutputFrameOffset,
+        kLargeSourceExtent, kLargeSourceExtent);
+  }
+
+  hooks.play_sound(reinterpret_cast<void*>(kSoundState), nullptr, 7, 1);
+  for (std::uint32_t frame = 0U; frame < 4U; ++frame) {
+    draw_large_action_icon_buffer(
+        hooks, receiver, state_record, overlay_bitmap,
+        image_buffer + frame * kLargeOutputFrameOffset);
+    wait_ticks(hooks, 1U);
+  }
+  (void)hooks.destroy_resource(resource.data(), nullptr);
 }
 
 void __fastcall dispatch_dialog_icon_action(

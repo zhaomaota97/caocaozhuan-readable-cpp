@@ -8418,8 +8418,8 @@ python tools\run_dialog_surface_blit_differential.py `
 All sixteen snapshots match with output SHA-256
 `124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
 
-The dialog-icon dispatcher `0x00448524`, the original three renderers and five
-adjacent action branches are differential-verified with twenty-four native
+The dialog-icon dispatcher `0x00448524`, eight renderers and five adjacent
+action branches are differential-verified with thirty-five native
 snapshots. The worker leaves native routines at their shipped addresses and
 replaces the image lookup, buffer clear, palette magnification, sound,
 frame-counter, action-image refresh, action-class and action-sound, timing,
@@ -8427,10 +8427,11 @@ surface configuration, surface draw and byte-copy boundaries. Coverage includes
 front/back state-record exchange, low-byte action selection and invalid action
 return, alternating frames, both eight-pixel direction rules, `0x18`-pixel
 steps, linked action-class sound ordering, state byte `0x0E` toggling, resource
-bases `0x2400/0x4800/0x5100`, the `0x6300` unit stride, exact 48-to-96-pixel
-magnification, sounds `6/8` with restart `1`, ordered frame retention and
-release, and the final 96-by-96 caller-buffer blit. WinMM and Koeicda imports
-are muted before native execution.
+bases `0x2400/0x4800/0x5100`, `UNIT_SPC.E5` and `UNIT_ATK.E5`, the `0x6300`
+unit stride, exact 48-to-96 and 64-to-128 pixel magnification, four-frame
+`0x1000/0x4000` strides, sounds `6/7/8` with restart `1`, ordered frame
+retention and release, and the 96/128-square caller-buffer blits. WinMM and
+Koeicda imports are muted before native execution.
 
 ```powershell
 python tools\run_dialog_icon_render_differential.py `
@@ -8441,8 +8442,8 @@ python tools\run_dialog_icon_render_differential.py `
   --output verification\dialog-icon-render.json
 ```
 
-All twenty-four snapshots match with output SHA-256
-`c6f81736c75da59c6622a03e2ba1a6651e15eaedd7ce5c3fc1a114d66f2b8043`.
+All thirty-five snapshots match with output SHA-256
+`c643d22f200114cb9c5df1f56ec04c87e0d7dc410138546f04e147d3b5fa821d`.
 
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
