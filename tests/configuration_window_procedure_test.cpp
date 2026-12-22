@@ -1,0 +1,91 @@
+#include <configuration_window_procedure_fixture.hpp>
+
+#include <string>
+
+namespace {
+
+bool contains(const std::string& text, const std::string& part) {
+  return text.find(part) != std::string::npos;
+}
+
+}  // namespace
+
+int main() {
+  using namespace configuration_window_procedure_test_support;
+  const auto vectors = load_vectors(
+      CAOCAO_SOURCE_DIR
+      "/tests/vectors/configuration_window_procedure.tsv");
+  if (vectors.size() != 12U) return 1;
+
+  const auto initialize = run(vectors[0]);
+  if (!contains(initialize,
+                "query-mask:mask=00002000;get-item:id=0000040c;"
+                "session:item=0000140c:state=00000001")) return 10;
+  if (!contains(initialize,
+                "query-mask:mask=00001000;get-item:id=0000040d;"
+                "session:item=0000140d:state=00000001")) return 11;
+  if (!contains(initialize,
+                "query-mask:mask=00000800;get-item:id=000003ee;"
+                "session:item=000013ee:state=00000001")) return 12;
+  if (!contains(initialize,
+                "get-item:id=00000413;"
+                "session:item=00001413:state=00000001")) return 13;
+  if (!contains(initialize,
+                "get-item:id=00000410;"
+                "session:item=00001410:state=00000001")) return 14;
+  if (!contains(initialize,
+                "send:item=000015d0:message=0000014b")) return 15;
+  if (!contains(initialize,
+                "send:item=000015d0:message=00000143:wparam=00000000:"
+                "lparam=mode-four")) return 16;
+  if (!contains(initialize,
+                "read-resource-mode;send:item=000015d0:message=0000014e:"
+                "wparam=00000004")) return 17;
+
+  const auto dialog = run(vectors[1]);
+  if (!contains(dialog,
+                "query-mask:mask=00002000;get-item:id=0000040c;"
+                "session:item=0000140c:state=00000001")) return 20;
+  if (!contains(dialog, "output=00000001")) return 21;
+
+  const auto draw_item = run(vectors[2]);
+  if (!contains(draw_item,
+                "get-item:id=000005d0;"
+                "send:item=000015d0:message=00000147:wparam=00000000:"
+                "lparam=00000000;apply-mode:value=00000003:mode=00000000;"
+                "draw-list:item=00002000:mode=00000001:point=00000000;"
+                "apply-mode:value=00000007:mode=00000000;output=00000000")) {
+    return 22;
+  }
+  const auto styled = run(vectors[3]);
+  if (!contains(styled,
+                "draw-styled:dc=00003001:window=00003002:mode=00000001:"
+                "rectangle=00000000")) return 23;
+  const auto owner = run(vectors[4]);
+  if (!contains(owner,
+                "draw-border:dc=00003003:window=00003004:mode=00000001:"
+                "rectangle=00000000")) return 24;
+  const auto border = run(vectors[5]);
+  if (!contains(border,
+                "draw-owner:dc=00003005:window=00003006:mode=00000001:"
+                "parameters=00000000:rectangle=00000000")) return 25;
+
+  const auto command_ok = run(vectors[6]);
+  if (!contains(command_ok,
+                "apply-selection:parent=00001777;end-dialog:result=00000001;"
+                "output=00000000")) return 26;
+  const auto command_cancel = run(vectors[7]);
+  if (command_cancel !=
+      "end-dialog:result=00000001;output=00000000") return 27;
+  const auto combo = run(vectors[8]);
+  if (!contains(combo,
+                "invalidate:window=00001777:rectangle=00000000:erase=00000001;"
+                "update:window=00001777;output=00000000")) return 28;
+  if (!contains(run(vectors[9]),
+                "reparent:parent=00001777;output=00000000")) return 29;
+  if (!contains(run(vectors[10]),
+                "repaint:window=00001777:ignored=0000002a;"
+                "output=00000000")) return 30;
+  if (run(vectors[11]) != "output=00000000") return 31;
+  return 0;
+}

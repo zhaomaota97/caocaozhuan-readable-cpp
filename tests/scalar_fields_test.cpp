@@ -267,9 +267,9 @@ int main() {
   expect_equal(unsigned_byte_half_40d28f(object.data()), 0x7fU);
   object[0x00] = 0x34;
   object[0x01] = 0x12;
-  expect_equal(word_mask_nonzero_40db83(object.data(), 0x0200U), 1U);
-  expect_equal(word_mask_nonzero_40db83(object.data(), 0x1234U), 1U);
-  expect_equal(word_mask_nonzero_40db83(object.data(), 0x0800U), 0U);
+  expect_equal(word_mask_nonzero_40db83(object.data(), nullptr, 0x0200U), 1U);
+  expect_equal(word_mask_nonzero_40db83(object.data(), nullptr, 0x1234U), 1U);
+  expect_equal(word_mask_nonzero_40db83(object.data(), nullptr, 0x0800U), 0U);
 
   object.fill(0xcc);
   expect_equal(initialize_fields_41023c(object.data()), 1U);

@@ -493,8 +493,8 @@ void store_u16_40d277(void* object, std::uint32_t value) noexcept {
 std::uint32_t unsigned_byte_half_40d28f(const void* object) noexcept {
   return load_u8(object, 0x07) / 2U;
 }
-std::uint32_t word_mask_nonzero_40db83(const void* object,
-                                      std::uint32_t mask) noexcept {
+std::uint32_t __fastcall word_mask_nonzero_40db83(
+    const void* object, void*, std::uint32_t mask) noexcept {
   return (load_u16(object, 0x00) & mask) != 0 ? 1U : 0U;
 }
 void store_u8_40dfb0(void* object, std::uint32_t value) noexcept {

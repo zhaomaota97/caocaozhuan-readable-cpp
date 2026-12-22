@@ -1618,7 +1618,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x0040D28F: return {address, kU32,
         unsigned_byte_half_40d28f(self)};
     case 0x0040DB83: return {address, kU32,
-        word_mask_nonzero_40db83(self, vector.argument0)};
+        word_mask_nonzero_40db83(self, nullptr, vector.argument0)};
     case 0x0041023C: return {address, kU32,
         initialize_fields_41023c(self)};
     case 0x00410910: return {address, kPtrOffset, pointer_delta(

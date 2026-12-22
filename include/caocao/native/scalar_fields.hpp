@@ -92,8 +92,8 @@ std::uint32_t field_u32_40be40(const void* object) noexcept;
 std::uint16_t field_u16_40d261(const void* object) noexcept;
 void store_u16_40d277(void* object, std::uint32_t value) noexcept;
 std::uint32_t unsigned_byte_half_40d28f(const void* object) noexcept;
-std::uint32_t word_mask_nonzero_40db83(const void* object,
-                                      std::uint32_t mask) noexcept;
+std::uint32_t __fastcall word_mask_nonzero_40db83(
+    const void* object, void* unused_edx, std::uint32_t mask) noexcept;
 void store_u8_40dfb0(void* object, std::uint32_t value) noexcept;
 void store_u8_40dff0(void* object, std::uint32_t value) noexcept;
 void store_u8_40e010(void* object, std::uint32_t value) noexcept;

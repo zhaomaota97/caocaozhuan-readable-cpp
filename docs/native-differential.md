@@ -7915,3 +7915,25 @@ python tools\run_configuration_block_access_differential.py `
 
 All five snapshots match with output SHA-256
 `3d55277b3d50ed4bb7e82b97918b5bd78640e3446648f5368548a3216c7687fc`.
+
+The configuration-window procedure pair `0x0041BADD` and `0x0041BDB1` is
+differential-verified with twelve native snapshots. The suite replaces control
+lookup, message dispatch, state readers, resource-mode application, dialog
+termination, parent invalidation, reparenting, repaint and all four native draw
+helpers. It compares the ordered call stream and return value for initialization,
+commands, owner draw, list draw, the three color paths, IME messages and unknown
+messages. Native execution caught two implementation errors: the
+`WM_CTLCOLOREDIT` and `WM_CTLCOLORBTN` branches were reversed, and `0x0041C3B0`
+is re-queried on every list-loop condition, producing six calls for five items.
+
+```powershell
+python tools\run_configuration_window_procedure_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\configuration_window_procedure_probe.exe `
+  --vectors tests\vectors\configuration_window_procedure.tsv `
+  --output verification\configuration-window-procedure.json
+```
+
+All twelve snapshots match with output SHA-256
+`51944a8ac75699b0e59312198a7004b3ecd298d5c5ad997d1cf6ea982601e268`.
