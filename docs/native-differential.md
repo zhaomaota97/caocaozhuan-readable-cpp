@@ -9235,3 +9235,27 @@ python tools\run_exception_context_capture_differential.py `
 
 All eight snapshots match with output SHA-256
 `465967451857b18dc298ac54ddd184a1b260b17b979fd3ad5f16429d442c9451`.
+
+The icon image-list constructor `construct_icon_image_list` is
+differential-verified with twelve native snapshots. The harness drives the
+shipped thiscall routine directly and replaces only the bitmap loader, mask
+initializer, colour refresh, image-list add and cleanup boundaries. Coverage
+includes replacement of an existing handle, zero-item lists, 16-, 32- and
+custom-size lists, masked and unmasked flags, one- and two-item resource
+ranges, a signed wrapping negative count, a first-resource value below 100,
+allocation failure, bitmap-load failure that still reaches add, and the
+minimum signed first-resource boundary. The recovered C++ preserves 32-bit
+arithmetic, signed loop termination, mask-before-colour ordering, resource-ID
+selection, old-list destruction before create, every temporary cleanup, the
+final container cleanup and the stored handle result.
+
+```powershell
+python tools\run_icon_image_list_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\icon_image_list_probe.exe `
+  --output verification\icon-image-list-differential.json
+```
+
+All twelve snapshots match with output SHA-256
+`25538356d0b2ebe259795133df9e1e24cd4c92541d053a5b5c1d1c31e5c10d18`.

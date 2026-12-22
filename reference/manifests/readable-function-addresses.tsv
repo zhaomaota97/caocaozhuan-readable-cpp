@@ -99,6 +99,7 @@ address	name
 0X0040AD27	draw_tiled_background
 0X0040AF14	initialization_block_pointer_offset
 0X0040B17F	destroy_image_list_default_destroy_image_list
+0X0040B19E	construct_icon_image_list
 0X0040B338	construct_icon_resource
 0X0040B38B	image_list_get_icon
 0X0040B3AC	prepare_palette

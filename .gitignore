@@ -1,6 +1,7 @@
 /build/
 /build-test/
 /build-win32/
+/Testing/
 /out/
 /.vs/
 /.vscode/

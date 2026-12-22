@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "icon-image-list",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "51949dff071b8b1f0c005324d38fc43b5a513579f88d5c9ad9b7bcf625e9fc80",
+  "vectorCount": 12,
+  "outputSha256": "25538356d0b2ebe259795133df9e1e24cd4c92541d053a5b5c1d1c31e5c10d18",
+  "functions": [
+    "0x0040B19E"
+  ]
+}

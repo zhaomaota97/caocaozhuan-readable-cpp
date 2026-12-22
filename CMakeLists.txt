@@ -276,6 +276,7 @@ add_library(caocao_core
   src/native/sequence_participant_stat.cpp
   src/native/micro_wrappers.cpp
   src/native/resource_bridge_wrappers.cpp
+  src/native/icon_image_list.cpp
   src/native/resource_record_loaders.cpp
   src/native/draw_state_wrappers.cpp
   src/native/tile_text_helpers.cpp
@@ -5105,6 +5106,18 @@ if(BUILD_TESTING)
   add_executable(resource_bridge_wrappers_probe
     tests/support/resource_bridge_wrappers_probe.cpp)
   target_link_libraries(resource_bridge_wrappers_probe PRIVATE caocao_core)
+
+  add_executable(icon_image_list_test
+    tests/icon_image_list_test.cpp)
+  target_link_libraries(icon_image_list_test PRIVATE caocao_core)
+  target_compile_definitions(icon_image_list_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME icon_image_list
+    COMMAND icon_image_list_test)
+
+  add_executable(icon_image_list_probe
+    tests/support/icon_image_list_probe.cpp)
+  target_link_libraries(icon_image_list_probe PRIVATE caocao_core)
 
   add_executable(resource_record_loaders_test
     tests/resource_record_loaders_test.cpp)

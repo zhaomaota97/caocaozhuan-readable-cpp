@@ -82,9 +82,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred thirty-nine of 2,968 behaviour-bearing native
+Two thousand five hundred forty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 429 untranslated functions: 210 in the main module,
+The remaining inventory is 428 untranslated functions: 209 in the main module,
 108 in `AutoDLL.dll` and 111 in `Koeicda.dll`; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support.
@@ -1665,6 +1665,14 @@ resources, and the complete resource-name to current-directory path,
 `LoadLibraryA`, icon-list construction, receiver write-back and `FreeLibrary`
 sequence of `construct_icon_resource`. Output SHA-256 is
 `608a412851802d11111fedf38085c3073dadef4b122de19c94aabf1a960f40ac`.
+
+The icon image-list constructor `construct_icon_image_list` is
+differential-verified with twelve native snapshots. It preserves the 16-, 32-
+and custom-size branches, the distinct masked and unmasked list flags, old-list
+destruction before replacement, allocation-error reporting, wrapping signed
+resource ranges, both resource-ID formulas, mask-before-colour refresh order,
+and separate per-item and final surface cleanup. Output SHA-256 is
+`25538356d0b2ebe259795133df9e1e24cd4c92541d053a5b5c1d1c31e5c10d18`.
 
 Six resource record loaders are differential-verified with 25 native snapshots.
 The suite preserves the 200-byte stride and multiplication wraparound,

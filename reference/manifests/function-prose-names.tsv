@@ -220,7 +220,6 @@ address	name	provenance
 0X00409540	record_byte_11	differential-probe-handler
 0X004095E0	record_triple_2f	differential-probe-handler
 0X00409680	record_triple_30	differential-probe-handler
-0X0040B19E	construct_icon_resource	recovered-call-target-name
 0X0040B8B0	first_byte	differential-probe-handler
 0X0040B940	show_startup_splash	differential-probe-handler
 0X0040BEF7	open_row_dialog	native-behaviour-evidence
