@@ -7233,3 +7233,21 @@ python tools/run_action_dialog_unit_details_differential.py `
 
 All six snapshots match with output SHA-256
 `9c70e18debdbaa7889e67d665f750295a03390bf2c7bf5fe1da7451ea51d1e16`.
+
+The action-dialog enable-state routine `0x004698DD` is differential-verified
+with six native snapshots. The suite replaces dialog lookup, window
+enable/show, both rectangle refreshes, list messages and fixed-window lookup,
+then compares the full 50-control call sequence, fixed window address, commands,
+message order and signed count boundaries for disabled, first, interior, last
+and out-of-range list states.
+
+```powershell
+python tools/run_action_dialog_enable_state_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_enable_state_probe.exe `
+  --output verification/action-dialog-enable-state.json
+```
+
+All six snapshots match with output SHA-256
+`569679e8e073116b97cdd7c7acc566da3363379be3b8baaf0060c48bb6006f3b`.
