@@ -113,6 +113,7 @@ add_library(caocao_core
   src/native/action_record_commit.cpp
   src/native/action_record_stat_value.cpp
   src/native/action_delta_format.cpp
+  src/native/action_record_delta_display.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1519,6 +1520,20 @@ if(BUILD_TESTING)
     tests/support/action_delta_format_probe.cpp)
   target_link_libraries(action_delta_format_probe PRIVATE caocao_core)
   target_include_directories(action_delta_format_probe PRIVATE tests/support)
+
+  add_executable(action_record_delta_display_test
+    tests/action_record_delta_display_test.cpp)
+  target_link_libraries(action_record_delta_display_test PRIVATE caocao_core)
+  target_include_directories(action_record_delta_display_test PRIVATE tests)
+  target_compile_definitions(action_record_delta_display_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_delta_display
+    COMMAND action_record_delta_display_test)
+
+  add_executable(action_record_delta_display_probe
+    tests/support/action_record_delta_display_probe.cpp)
+  target_link_libraries(action_record_delta_display_probe PRIVATE caocao_core)
+  target_include_directories(action_record_delta_display_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

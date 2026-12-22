@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-record-delta-display",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "7156b677fb45dbbf04b09daa3c2410bb3fb48001ba7eebb7c9321ddd518d5f19",
+  "vectorCount": 12,
+  "outputSha256": "b55e631e270e6cff960c1068f50aec04c0c7eac772b2422d886a12fa2ef95e8b",
+  "functions": [
+    "0x00468EBE"
+  ]
+}

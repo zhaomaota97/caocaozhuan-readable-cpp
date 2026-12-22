@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred sixty-three of 2,968 behaviour-bearing native functions
+Two thousand one hundred sixty-four of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 805 untranslated functions; no function is marked draft or
+inventory is 804 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -162,6 +162,11 @@ early-state branch while accumulating results as 32-bit values.
 The signed difference formatter `0x004693CD` is differential-verified with eleven
 native snapshots. It preserves the empty-string, `+%d` and `%d` branches across
 the full signed 32-bit range and returns the original output buffer.
+
+The action-record delta panel updater `0x00468EBE` is differential-verified with
+twelve native snapshots. It preserves both candidate-selection paths, all
+sixteen class-stat calls in candidate-before-current order, nine synchronized
+numeric controls, eight formatted text controls and the fixed success result.
 
 The compiler adjustor thunk `0x00480BD0` is differential-verified with eight
 native snapshots. The naked reconstruction preserves the two pops, stack-dword

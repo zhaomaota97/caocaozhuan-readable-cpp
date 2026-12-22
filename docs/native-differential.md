@@ -6517,3 +6517,26 @@ python tools/run_action_delta_format_differential.py `
 
 All eleven snapshots match with output SHA-256
 `197c6412846867894e96d3b6296d0f1b8d14ee869275035c311f11f6d705298b`.
+
+The action-record delta panel updater `0x00468EBE` is differential-verified
+with twelve native snapshots. The suite replaces both candidate-selection
+getters, validation, band lookup, all stat value readers, the class-stat
+calculator, the formatter, dialog lookup and both dialog writers. It covers
+all receiver-index branches, valid and invalid action records, full 32-bit
+statistics and differences, the sixteen-call candidate-before-current order,
+nine numeric controls and eight text controls. The invalid-action branch
+canonicalizes the native caller's uninitialized unit byte because
+`0x00461E1B` returns before reading it. A widened internal text buffer preserves
+the observable full string without reproducing the original eight-byte stack
+overflow.
+
+```powershell
+python tools/run_action_record_delta_display_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_delta_display_probe.exe `
+  --output verification/action-record-delta-display.json
+```
+
+All twelve snapshots match with output SHA-256
+`b55e631e270e6cff960c1068f50aec04c0c7eac772b2422d886a12fa2ef95e8b`.
