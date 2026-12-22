@@ -18,12 +18,12 @@ using ActionConditionScoreEntry = std::uint8_t (__fastcall*)(
     const void* action_record, void* owner) noexcept;
 
 struct ActionConditionWeightDependencies {
-  ActionConditionClassEntry class_byte_425ab0;
-  ActionConditionTripleEntry action_byte_4065f0;
+  ActionConditionClassEntry class_byte_action_condition_weight_dependencies;
+  ActionConditionTripleEntry action_byte_action_condition_weight_dependencies;
   ActionConditionClassifierEntry condition_class;
   ActionConditionRecordByteEntry record_byte;
   ActionConditionIdentityEntry action_identity;
-  ActionConditionScoreEntry action_score_4072bd;
+  ActionConditionScoreEntry action_score_action_condition_weight_dependencies;
 };
 
 ActionConditionWeightDependencies&

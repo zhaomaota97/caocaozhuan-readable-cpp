@@ -8,7 +8,7 @@ using TimingTickEntry = std::uint32_t (__cdecl*)() noexcept;
 using TimingPumpEntry = void (__cdecl*)() noexcept;
 
 std::uint32_t timing_deadline() noexcept;
-void set_timing_deadline_4b1b18(std::uint32_t value) noexcept;
+void set_timing_deadline_start_global_timing_delay(std::uint32_t value) noexcept;
 void* timing_deadline_object() noexcept;
 std::uint32_t timing_epoch() noexcept;
 void set_timing_epoch(std::uint32_t value) noexcept;
@@ -28,11 +28,11 @@ std::uint32_t elapsed_timing_ticks() noexcept;
 
 // Native function 0x0042C45F. Set a deadline to the current 50-tick clock plus
 // the supplied amount.
-void __fastcall set_timing_deadline_42c45f(
+void __fastcall set_timing_deadline_timing_wait(
     void* timing, void*, std::uint32_t amount) noexcept;
 
 // Native function 0x00403340. Forward the thiscall deadline setter.
-void __fastcall set_timing_deadline_403340(
+void __fastcall set_timing_deadline_default_set_deadline(
     void* timing, void*, std::uint32_t amount) noexcept;
 
 // Native function 0x0042C479. Return the unsigned distance to the deadline,

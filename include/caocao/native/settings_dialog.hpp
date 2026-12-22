@@ -39,9 +39,9 @@ struct SettingsDialogState {
   std::uint32_t* selected_record_index;
   std::uint32_t* record_index_table;
   std::uint8_t* records;
-  void* popup_window_4b5fd0;
+  void* popup_window_dispatch_settings_dialog;
   void* popup_message_window;
-  void* main_window_4b6a68;
+  void* main_window_settings_dialog_state;
   void* secondary_window;
 };
 

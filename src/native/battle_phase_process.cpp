@@ -42,7 +42,7 @@ void __fastcall default_clear_map_state(void* object, void*) noexcept {
 
 std::uint32_t __fastcall default_action_index(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __cdecl default_action_configuration(
@@ -52,12 +52,12 @@ std::uint32_t __cdecl default_action_configuration(
 
 std::uint8_t __fastcall default_action_byte(
     const void* action, void*) noexcept {
-  return field_u8_44f9c0(action);
+  return field_u8_default_action_byte(action);
 }
 
 void __fastcall default_store_action(
     void* action, void*, std::uint32_t value) noexcept {
-  store_u8_443180(action, value);
+  store_u8_default_store_action(action, value);
 }
 
 const BattlePhaseProcessDependencies kDefaultDependencies = {
@@ -116,7 +116,7 @@ void __fastcall process_battle_phase(
 
     for (std::uint8_t index = 0; index < 0x23U; ++index) {
       auto* const record = differential_unit_record(index);
-      if (access.record_state_418c90(record, nullptr) != 2U) continue;
+      if (access.record_state_battle_phase_process_dependencies(record, nullptr) != 2U) continue;
       const auto action_index = access.action_index(record, nullptr);
       if (access.action_configuration_clear(action_index) == 0U) {
         continue;
@@ -125,9 +125,9 @@ void __fastcall process_battle_phase(
           access.action_index(record, nullptr);
       auto* const action =
           differential_action_record(read_action_index);
-      const auto current = access.action_byte_44f9c0(action, nullptr);
+      const auto current = access.action_byte_battle_phase_process_dependencies(action, nullptr);
       const auto updated =
-          access.saturating_sum_47fab5(current, 1U, 0xFFU);
+          access.saturating_sum_action_commit_dependencies(current, 1U, 0xFFU);
       const auto store_action_index =
           access.action_index(record, nullptr);
       auto* const store_action =

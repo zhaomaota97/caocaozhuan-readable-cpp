@@ -121,8 +121,8 @@ int main(int argc, char** argv) {
           cleanup_bitmap_surface(
               reinterpret_cast<void*>(0x63000000U), nullptr);
           break;
-        case 0x0047126DU: cleanup_fixed_surface_47126d(); break;
-        case 0x0047127CU: cleanup_fixed_surface_47127c(); break;
+        case 0x0047126DU: cleanup_fixed_surface_main_slot_1(); break;
+        case 0x0047127CU: cleanup_fixed_surface_main_slot_2(); break;
         default: throw std::runtime_error("unknown cleanup operation");
       }
       std::cout << "name=" << vector.name << " events=" << events << '\n';

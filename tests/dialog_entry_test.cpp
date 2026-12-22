@@ -111,7 +111,7 @@ int main() {
 
   captured = {};
   captured.return_value = 0x24681357;
-  const auto dialog_479f5f_result = open_dialog_479f5f(
+  const auto dialog_479f5f_result = open_dialog_default_open_dialog_panel(
       object.data(), nullptr, instance, parent);
   expect_equal(load_pointer(object, 0x50),
                reinterpret_cast<std::uintptr_t>(parent));
@@ -122,7 +122,7 @@ int main() {
 
   captured = {};
   captured.return_value = -2;
-  const auto dialog_46b799_result = open_dialog_46b799(
+  const auto dialog_46b799_result = open_dialog_default_open_high_mode_dialog(
       object.data(), nullptr, instance, parent);
   expect_equal(load_pointer(object, 0x04),
                reinterpret_cast<std::uintptr_t>(parent));
@@ -133,7 +133,7 @@ int main() {
 
   captured = {};
   captured.return_value = 0x10203040;
-  const auto dialog_46c030_result = open_dialog_46c030(
+  const auto dialog_46c030_result = open_dialog_default_open_primary_dialog(
       object.data(), nullptr, instance, nullptr);
   expect_equal(load_pointer(object, 0x04), 0U);
   expect_equal(captured.template_name, 0x148U);
@@ -190,7 +190,7 @@ int main() {
 
   captured = {};
   captured.return_value = 0x89abcdef;
-  const auto dialog_46eafc_result = open_dialog_46eafc(
+  const auto dialog_46eafc_result = open_dialog_default_open_dialog_11a(
       object.data(), nullptr, parent);
   expect_equal(static_cast<std::uintptr_t>(dialog_46eafc_result),
                0x89abcdefU);
@@ -206,7 +206,7 @@ int main() {
 
   captured = {};
   captured.return_value = -5;
-  const auto dialog_46eba9_result = open_dialog_46eba9(
+  const auto dialog_46eba9_result = open_dialog_default_open_dialog_f2(
       object.data(), nullptr, nullptr);
   expect_equal(static_cast<std::uintptr_t>(dialog_46eba9_result),
                static_cast<std::uintptr_t>(-5));
@@ -219,7 +219,7 @@ int main() {
 
   captured = {};
   captured.return_value = 0x76543210;
-  const auto dialog_46ee76_result = open_dialog_46ee76(
+  const auto dialog_46ee76_result = open_dialog_main_slot_1(
       object.data(), nullptr);
   expect_equal(static_cast<std::uintptr_t>(dialog_46ee76_result),
                0x76543210U);
@@ -234,7 +234,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x11223344;
-  const auto dialog_45bc05_result = open_dialog_45bc05(
+  const auto dialog_45bc05_result = open_dialog_main_slot_2(
       object.data(), nullptr);
   expect_equal(static_cast<std::uintptr_t>(dialog_45bc05_result),
                0x11223344U);
@@ -246,7 +246,7 @@ int main() {
   captured = {};
   captured.return_value = 0x55667788;
   const auto field_24 = reinterpret_cast<void*>(0xdeadbeefU);
-  const auto dialog_46d3d2_result = open_dialog_46d3d2(
+  const auto dialog_46d3d2_result = open_dialog_default_create(
       object.data(), nullptr, parent, field_24);
   expect_equal(static_cast<std::uintptr_t>(dialog_46d3d2_result),
                0x55667788U);
@@ -259,7 +259,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x99aabbcc;
-  const auto dialog_46efdc_zero_result = open_dialog_46efdc(
+  const auto dialog_46efdc_zero_result = open_dialog_default_open(
       object.data(), nullptr, 0U);
   expect_equal(static_cast<std::uintptr_t>(dialog_46efdc_zero_result),
                0x99aabbccU);
@@ -269,7 +269,7 @@ int main() {
 
   captured = {};
   captured.return_value = 0xddeeff00;
-  const auto dialog_46efdc_nonzero_result = open_dialog_46efdc(
+  const auto dialog_46efdc_nonzero_result = open_dialog_default_open(
       object.data(), nullptr, 1U);
   expect_equal(static_cast<std::uintptr_t>(dialog_46efdc_nonzero_result),
                0xddeeff00U);
@@ -280,7 +280,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x13572468;
-  const auto dialog_46f982_result = open_dialog_46f982(
+  const auto dialog_46f982_result = open_dialog_show_fixed_dialog(
       object.data(), nullptr, parent, 0x10203040U, 0x50607080U, 0x0123U,
       0x90a0b0c0U);
   expect_equal(static_cast<std::uintptr_t>(dialog_46f982_result),
@@ -295,7 +295,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x24681357;
-  const auto dialog_471080_result = open_dialog_471080(
+  const auto dialog_471080_result = open_dialog_main_slot_3(
       object.data(), nullptr);
   expect_equal(static_cast<std::uintptr_t>(dialog_471080_result),
                0x24681357U);
@@ -306,7 +306,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x31415926;
-  const auto dialog_47008d_result = open_dialog_47008d(
+  const auto dialog_47008d_result = open_dialog_main_slot_4(
       object.data(), nullptr, parent, 0x12345643U);
   expect_equal(static_cast<std::uintptr_t>(dialog_47008d_result),
                0x31415926U);
@@ -318,7 +318,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x27182818;
-  const auto dialog_4700c4_result = open_dialog_4700c4(
+  const auto dialog_4700c4_result = open_dialog_default_open_dialog(
       object.data(), nullptr, parent, 0x67U, 0xaaU, 0xbbU);
   expect_equal(static_cast<std::uintptr_t>(dialog_4700c4_result),
                0x27182818U);
@@ -330,7 +330,7 @@ int main() {
   object.fill(0);
   captured = {};
   captured.return_value = 0x1234abcd;
-  const auto dialog_4701fb_result = open_dialog_4701fb(
+  const auto dialog_4701fb_result = open_dialog_system_open_item(
       object.data(), nullptr, 0x10203040U, 0x50607080U, parent);
   expect_equal(static_cast<std::uintptr_t>(dialog_4701fb_result),
                0x1234abcdU);

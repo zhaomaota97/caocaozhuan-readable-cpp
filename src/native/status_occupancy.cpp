@@ -18,9 +18,9 @@ std::uint16_t __cdecl default_probe_map_rectangle(
   return probe_map_rectangle(x, y, layer, width, height, layers);
 }
 
-std::uint16_t __fastcall default_read_word_42af70(
+std::uint16_t __fastcall default_read_word_status_occupancy(
     void* object, void*) noexcept {
-  return field_u16_42af70(object);
+  return field_u16_default_read_word_slot_2(object);
 }
 
 std::uint16_t __cdecl default_classify_direction(
@@ -58,32 +58,32 @@ std::uint32_t __cdecl default_place_footprint(
 
 std::uint16_t __fastcall default_read_x(
     void* object, void*) noexcept {
-  return field_u16_42aa20(object);
+  return field_u16_sort_status_objects_slot_1(object);
 }
 
 std::uint16_t __fastcall default_read_y(
     void* object, void*) noexcept {
-  return field_u16_42add0(object);
+  return field_u16_sort_status_objects_slot_3(object);
 }
 
 std::uint16_t __fastcall default_read_width(
     void* object, void*) noexcept {
-  return field_u16_42acf0(object);
+  return field_u16_default_read_width(object);
 }
 
 std::uint16_t __fastcall default_read_height(
     void* object, void*) noexcept {
-  return field_u16_42ad10(object);
+  return field_u16_default_read_height(object);
 }
 
 void __fastcall default_store_slot(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42aef0(object, value);
+  store_u16_default_store_slot(object, value);
 }
 
 void __fastcall default_store_offset(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42af10(object, value);
+  store_u16_default_store_offset(object, value);
 }
 
 std::uint16_t __cdecl default_allocate_bit() noexcept {
@@ -98,7 +98,7 @@ std::uint16_t __cdecl default_select_direction(
 
 constexpr StatusOccupancyDependencies kDefaultDependencies = {
     &default_probe_map_rectangle,
-    &default_read_word_42af70,
+    &default_read_word_status_occupancy,
     &default_classify_direction,
     &default_query_container,
     &default_read_map_word,
@@ -197,9 +197,9 @@ std::uint32_t __cdecl build_status_path(
           reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(0x004AE4C8U)),
           nullptr, path_offset, 0U, 4U)));
-  const auto width = access.read_width_42acf0(object, nullptr);
-  const auto height = access.read_height_42ad10(object, nullptr);
-  const auto target = status_record_coordinates_49ced8();
+  const auto width = access.read_width_status_occupancy_dependencies(object, nullptr);
+  const auto height = access.read_height_status_occupancy_dependencies(object, nullptr);
+  const auto target = status_record_coordinates_build_status_path();
   set_status_direction_word(
       access.classify_direction(
           x, y, static_cast<std::uint16_t>(target[0]),
@@ -248,9 +248,9 @@ std::uint16_t __cdecl check_status_occupancy(
   auto* record = static_cast<std::uint8_t*>(status_record_object(0U));
   for (std::uint16_t index = 0U; index < 0x80U; ++index) {
     if (index != selected_record && index != cursor_record &&
-        (field_u16_418e50(record) & 0x8000U) != 0U) {
-      const auto record_x = field_u16_42aa20(record);
-      const auto record_y = field_u16_42add0(record);
+        (field_u16_select_status_objects(record) & 0x8000U) != 0U) {
+      const auto record_x = field_u16_sort_status_objects_slot_1(record);
+      const auto record_y = field_u16_sort_status_objects_slot_3(record);
       if (record_x < 0x5bU && record_x >= 8U &&
           record_y < 0x5bU && record_y >= 8U &&
           static_cast<std::int32_t>(record_x - 1U) <= x &&
@@ -268,12 +268,12 @@ std::uint16_t __cdecl check_status_occupancy(
 void __cdecl classify_status_pair_direction(
     void* first, void* second) noexcept {
   auto& access = status_occupancy_dependencies();
-  const auto first_x = field_u16_42aa20(first);
-  const auto first_y = field_u16_42add0(first);
-  const auto second_x = field_u16_42aa20(second);
-  const auto second_y = field_u16_42add0(second);
+  const auto first_x = field_u16_sort_status_objects_slot_1(first);
+  const auto first_y = field_u16_sort_status_objects_slot_3(first);
+  const auto second_x = field_u16_sort_status_objects_slot_1(second);
+  const auto second_y = field_u16_sort_status_objects_slot_3(second);
   if (first_x == second_x && first_y == second_y) {
-    (void)access.read_word_42af70(first, nullptr);
+    (void)access.read_word_status_occupancy_dependencies(first, nullptr);
     return;
   }
   (void)access.classify_direction(

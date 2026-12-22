@@ -27,7 +27,7 @@ constexpr StatusFlagHelperDependencies kDefaultDependencies = {
 StatusFlagHelperDependencies dependencies = kDefaultDependencies;
 
 void refresh_fixed_scene() noexcept {
-  (void)status_flag_helper_dependencies().refresh_transition_4180c1(
+  (void)status_flag_helper_dependencies().refresh_transition_status_flag_helper_dependencies(
       fixed_scene_state().data(), nullptr, 0xFFFFU);
 }
 
@@ -44,8 +44,8 @@ void reset_status_flag_helper_dependencies() noexcept {
 std::uint32_t __fastcall clear_status_flag_and_write(
     void* sequence, void* unused_edx) noexcept {
   (void)unused_edx;
-  const auto original = read_global_4b0770();
-  write_global_4b0770(static_cast<std::uint16_t>(original & 0xFFDFU));
+  const auto original = read_global_pulse_status_mask();
+  write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(original & 0xFFDFU));
 
   const std::uint32_t value = 0xFFFFU;
   (void)status_flag_helper_dependencies().write_sequence(
@@ -56,12 +56,12 @@ std::uint32_t __fastcall clear_status_flag_and_write(
 std::uint32_t __fastcall set_status_flag_write_and_restore(
     void* sequence, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  const auto original = read_global_4b0770();
-  write_global_4b0770(static_cast<std::uint16_t>(original | 0x0020U));
+  const auto original = read_global_pulse_status_mask();
+  write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(original | 0x0020U));
   (void)status_flag_helper_dependencies().write_sequence(
       sequence, nullptr, 1U, &value, sizeof(value));
   refresh_fixed_scene();
-  write_global_4b0770(original);
+  write_global_set_status_flag_write_and_restore(original);
   return 0;
 }
 
@@ -72,12 +72,12 @@ std::uint32_t __fastcall pulse_status_mask(
   (void)unused_edx;
   (void)unused_argument;
 
-  const auto enabled = static_cast<std::uint32_t>(read_global_4b0770()) | mask;
-  write_global_4b0770(static_cast<std::uint16_t>(enabled));
+  const auto enabled = static_cast<std::uint32_t>(read_global_pulse_status_mask()) | mask;
+  write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(enabled));
   refresh_fixed_scene();
-  const auto disabled = static_cast<std::uint32_t>(read_global_4b0770()) &
+  const auto disabled = static_cast<std::uint32_t>(read_global_pulse_status_mask()) &
                         ~mask;
-  write_global_4b0770(static_cast<std::uint16_t>(disabled));
+  write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(disabled));
   return 0;
 }
 

@@ -43,7 +43,7 @@ struct StartupSceneDependencies {
   StartupSceneNoArgEntry present_frame;
   StartupSceneValueEntry select_surface;
   StartupSceneNoArgEntry finish_frame;
-  StartupSceneBitmapEntry draw_bitmap_47e09b;
+  StartupSceneBitmapEntry draw_bitmap_draw_map_viewport_border;
   StartupSceneNoArgEntry wait_tick;
   StartupSceneNoArgEntry flush_input;
   StartupSceneValueEntry queue_scene;
@@ -55,9 +55,9 @@ struct StartupSceneDependencies {
   StartupSceneMethodEntry destruct_context;
   StartupSceneValueEntry control_audio;
   StartupSceneMethodValueEntry apply_global_mode;
-  StartupSceneThreeValueEntry size_window_47ec82;
+  StartupSceneThreeValueEntry size_window_startup_scene_dependencies;
   StartupSceneMethodEntry initialize_renderer;
-  StartupSceneNoArgEntry initialize_scene_42c89c;
+  StartupSceneNoArgEntry initialize_scene_startup_scene_dependencies;
   StartupSceneNoArgEntry initialize_buffers;
   StartupSceneNoArgEntry initialize_status;
   StartupSceneMethodEntry reset_message_state;
@@ -90,6 +90,6 @@ void __cdecl present_startup_title() noexcept;
 
 // Native function 0x0042B95E. Execute the fixed startup scene sequence and
 // return one after queueing the title path.
-std::uint32_t __cdecl initialize_startup_scene_42b95e() noexcept;
+std::uint32_t __cdecl initialize_startup_scene_run() noexcept;
 
 }  // namespace caocao::native

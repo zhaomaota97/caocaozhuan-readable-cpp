@@ -12,7 +12,7 @@ using StatusTransitionRefreshEntry = std::uint32_t(__fastcall*)(
 
 struct StatusFlagHelperDependencies {
   StatusSequenceWriteEntry write_sequence;
-  StatusTransitionRefreshEntry refresh_transition_4180c1;
+  StatusTransitionRefreshEntry refresh_transition_status_flag_helper_dependencies;
 };
 
 StatusFlagHelperDependencies& status_flag_helper_dependencies() noexcept;

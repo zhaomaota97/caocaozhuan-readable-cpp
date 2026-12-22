@@ -97,13 +97,13 @@ inline void append(const std::string& event) {
 }
 
 inline std::uint8_t __fastcall read_second(const void*, void*) noexcept {
-  const auto value = read_global_byte_4ac63d();
+  const auto value = read_global_byte_default_read_selector();
   append("read-second=" + hex32(value));
   return value;
 }
 
 inline std::uint8_t __fastcall read_first(const void*, void*) noexcept {
-  const auto value = read_global_byte_4ac63c();
+  const auto value = read_global_byte_render_status_in_mode_two();
   append("read-first=" + hex32(value));
   return value;
 }
@@ -191,8 +191,8 @@ inline std::string run(const Vector& vector) {
   current.query_count = 0;
   current.holder1.fill(0xA1);
   current.holder2.fill(0xA2);
-  write_global_byte_4ac63c_40b900(static_cast<std::uint8_t>(vector.state0));
-  write_global_byte_4ac63d(static_cast<std::uint8_t>(vector.state1));
+  write_global_byte_set_startup_mode_slot_1(static_cast<std::uint8_t>(vector.state0));
+  write_global_byte_set_startup_mode_slot_2(static_cast<std::uint8_t>(vector.state1));
   attract_transition_state() = vector.transition;
   set_menu_reset_values(
       vector.cache0, vector.cache1, vector.cache2);
@@ -210,9 +210,9 @@ inline std::string run(const Vector& vector) {
   const auto cache = menu_reset_values();
   std::string output = "name=" + vector.name;
   output.append(" result=").append(hex32(result));
-  output.append(" state=").append(hex32(read_global_byte_4ac63c()));
+  output.append(" state=").append(hex32(read_global_byte_render_status_in_mode_two()));
   output.push_back(':');
-  output.append(hex32(read_global_byte_4ac63d()));
+  output.append(hex32(read_global_byte_default_read_selector()));
   output.append(" transition=")
       .append(hex32(attract_transition_state()));
   output.append(" cache=").append(hex32(cache[0])).push_back(':');

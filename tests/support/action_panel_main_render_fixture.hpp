@@ -35,10 +35,10 @@ struct Vector {
   std::uint32_t item_value = 0;
   std::uint32_t display_delta = 0;
   std::uint32_t availability = 0;
-  std::uint32_t predicate_449bac = 0;
-  std::uint32_t predicate_449c36 = 0;
-  std::uint32_t predicate_449c55 = 0;
-  std::uint32_t predicate_449c7a = 0;
+  std::uint32_t predicate_action_panel_main_render_dependencies_slot_1 = 0;
+  std::uint32_t predicate_action_panel_main_render_dependencies_slot_2 = 0;
+  std::uint32_t predicate_action_panel_main_render_dependencies_slot_3 = 0;
+  std::uint32_t predicate_action_panel_main_render_dependencies_slot_4 = 0;
   std::uint32_t combat_score = 0;
   std::uint32_t relation = 0;
   std::uint32_t priority = 0;
@@ -107,10 +107,10 @@ inline std::vector<Vector> load_vectors(const char* path) {
     vector.item_value = number(fields[19]);
     vector.display_delta = number(fields[20]);
     vector.availability = number(fields[21]);
-    vector.predicate_449bac = number(fields[22]);
-    vector.predicate_449c36 = number(fields[23]);
-    vector.predicate_449c55 = number(fields[24]);
-    vector.predicate_449c7a = number(fields[25]);
+    vector.predicate_action_panel_main_render_dependencies_slot_1 = number(fields[22]);
+    vector.predicate_action_panel_main_render_dependencies_slot_2 = number(fields[23]);
+    vector.predicate_action_panel_main_render_dependencies_slot_3 = number(fields[24]);
+    vector.predicate_action_panel_main_render_dependencies_slot_4 = number(fields[25]);
     vector.combat_score = number(fields[26]);
     vector.relation = number(fields[27]);
     vector.priority = number(fields[28]);
@@ -309,17 +309,17 @@ inline std::uint32_t __cdecl predicate(
   return result;
 }
 
-inline std::uint32_t __cdecl predicate_449bac(std::uint32_t value) noexcept {
-  return predicate("pred-449bac", value, vector().predicate_449bac);
+inline std::uint32_t __cdecl predicate_action_panel_main_render_dependencies_slot_1(std::uint32_t value) noexcept {
+  return predicate("pred-449bac", value, vector().predicate_action_panel_main_render_dependencies_slot_1);
 }
-inline std::uint32_t __cdecl predicate_449c36(std::uint32_t value) noexcept {
-  return predicate("pred-449c36", value, vector().predicate_449c36);
+inline std::uint32_t __cdecl predicate_action_panel_main_render_dependencies_slot_2(std::uint32_t value) noexcept {
+  return predicate("pred-449c36", value, vector().predicate_action_panel_main_render_dependencies_slot_2);
 }
-inline std::uint32_t __cdecl predicate_449c55(std::uint32_t value) noexcept {
-  return predicate("pred-449c55", value, vector().predicate_449c55);
+inline std::uint32_t __cdecl predicate_action_panel_main_render_dependencies_slot_3(std::uint32_t value) noexcept {
+  return predicate("pred-449c55", value, vector().predicate_action_panel_main_render_dependencies_slot_3);
 }
-inline std::uint32_t __cdecl predicate_449c7a(std::uint32_t value) noexcept {
-  return predicate("pred-449c7a", value, vector().predicate_449c7a);
+inline std::uint32_t __cdecl predicate_action_panel_main_render_dependencies_slot_4(std::uint32_t value) noexcept {
+  return predicate("pred-449c7a", value, vector().predicate_action_panel_main_render_dependencies_slot_4);
 }
 
 inline std::uint8_t __fastcall receiver_unit(const void*, void*) noexcept {
@@ -441,13 +441,13 @@ inline std::string run(const Vector& vector_value) {
       &map_region, &surface, &camera_x, &camera_y, &move_text, &status,
       &set_state, &set_shadow, &set_color, &set_tail, &class_code,
       &class_text, &draw_text, &record_2c, &dual_gauge, &single_gauge,
-      &lookup, &bitmap, &combat, &relation, &predicate_449bac,
-      &predicate_449c36, &predicate_449c55, &predicate_449c7a,
+      &lookup, &bitmap, &combat, &relation, &predicate_action_panel_main_render_dependencies_slot_1,
+      &predicate_action_panel_main_render_dependencies_slot_2, &predicate_action_panel_main_render_dependencies_slot_3, &predicate_action_panel_main_render_dependencies_slot_4,
       &receiver_unit, &priority, &score, &action_value, &item_condition,
       &display_delta, &item_value, &availability, &action_code,
       &receiver_zero, &record_2d, &receiver_below_23, &terrain_text,
       &chance, &secondary, &store_camera, &release};
-  caocao::native::render_action_panel_4404bd(
+  caocao::native::render_action_panel_default_render_slot_1(
       receiver, nullptr, static_cast<std::uint8_t>(vector_value.mode),
       static_cast<std::uint8_t>(vector_value.unit_index),
       static_cast<std::uint8_t>(vector_value.selected_index));

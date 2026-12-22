@@ -66,23 +66,23 @@ std::uint32_t load(const void* base, std::size_t offset) {
 int main() {
   alignas(4) std::uint8_t object[0x700]{};
   auto& hooks = native_object_lifecycle_dependencies();
-  hooks.free_heap_block_481020 = &free_block;
+  hooks.free_heap_block_default_free_heap_block = &free_block;
   hooks.destroy_heap_object = &heap_destroy;
   hooks.destroy_base_heap_object = &base_heap_destroy;
   hooks.unlink_window_tracker = &unlink;
-  hooks.destroy_owned_object_4624cf = &owned;
-  hooks.destroy_owned_object_46250e = &owned_base;
+  hooks.destroy_owned_object_native_object_lifecycle_dependencies_slot_1 = &owned;
+  hooks.destroy_owned_object_native_object_lifecycle_dependencies_slot_2 = &owned_base;
   hooks.destroy_base_object_helper = &base_helper;
   hooks.destroy_base_object = &base;
   hooks.destroy_subobject = &subobject;
-  hooks.destroy_layout_object_463c83 = &layout;
+  hooks.destroy_layout_object_native_object_lifecycle_dependencies = &layout;
   hooks.destroy_vtable_object = &vtable;
   hooks.destroy_windows_object = &windows;
   set_set_window_long_entry(&set_window_long);
 
   *reinterpret_cast<std::uint32_t*>(object) = 0x71000000U;
-  destroy_owned_object_4624cf(object);
-  destroy_owned_object_46250e(object);
+  destroy_owned_object_native_object_lifecycle_dependencies_slot_1(object);
+  destroy_owned_object_native_object_lifecycle_dependencies_slot_2(object);
   check(events == "h1h1");
 
   events.clear();
@@ -92,7 +92,7 @@ int main() {
 
   events.clear();
   *reinterpret_cast<std::uint32_t*>(object + 0x18) = 0x70000000U;
-  destroy_layout_object_463c83(object);
+  destroy_layout_object_native_object_lifecycle_dependencies(object);
   check(events == "f7sp");
 
   events.clear();

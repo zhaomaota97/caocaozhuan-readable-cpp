@@ -246,8 +246,8 @@ std::uint8_t* __fastcall parse_record_header(
 
 std::uint8_t __fastcall scaled_state_value(
     void* record, void*, std::uint32_t count) noexcept {
-  std::uint8_t value = field_u8_41dd70(record);
-  const std::uint8_t increment = field_u8_41ddf0(record);
+  std::uint8_t value = field_u8_default_item_value(record);
+  const std::uint8_t increment = field_u8_scaled_state_value(record);
   if (!nested_state_band_is_below_two(record)) return value;
 
   const auto limit = static_cast<std::int32_t>(
@@ -304,7 +304,7 @@ std::uint32_t unit_condition_value(
   return value;
 }
 
-std::uint8_t unit_action_icon_40d51b(
+std::uint8_t unit_action_icon_main(
     std::uint8_t* record, const std::uint8_t* entry_table,
     std::uint32_t index) noexcept {
   const std::uint32_t triplet = (index & 0xFFU) * 3U;

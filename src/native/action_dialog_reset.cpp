@@ -75,8 +75,8 @@ void __cdecl reset_action_dialog_overlay() noexcept {
       hooks.load_game_window());
   (void)hooks.show_window(overlay, 0);
   hooks.select_surface(0x10);
-  hooks.refresh_surface_47d340();
-  hooks.configure_surface_47d1f1(0, 0x1f, 0);
+  hooks.refresh_surface_action_dialog_reset_dependencies();
+  hooks.configure_surface_render_title_list_row(0, 0x1f, 0);
   hooks.select_surface(0);
   (void)hooks.set_parent(overlay, game_window);
 }

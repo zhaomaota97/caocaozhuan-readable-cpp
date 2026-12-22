@@ -298,14 +298,14 @@ const std::uint8_t* default_unit_coordinates(std::uint32_t unit) noexcept {
           kUnitRecordBase +
           (unit & 0xFFU) * kUnitRecordStride));
   return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_403360(record));
+      pointer_offset_default_coordinates(record));
 }
 
 std::uint8_t* __fastcall default_expand_from_position(
     const void* object, void*, std::uint16_t position,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t mode,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept {
-  return action_expand_candidates_435d06(
+  return action_expand_candidates_default_expand_from_position(
       object, nullptr, position, flag, output, mode,
       first_limit, second_limit);
 }
@@ -336,7 +336,7 @@ std::uint8_t* __fastcall default_expand_neighbors(
     const void* object, void*, std::uint8_t unit,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t mode,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept {
-  return action_expand_candidates_43652e(
+  return action_expand_candidates_default_expand_neighbors(
       object, nullptr, unit, flag, output, mode,
       first_limit, second_limit);
 }
@@ -432,7 +432,7 @@ std::uint8_t* __fastcall action_add_direction_candidate(
   return output + 1;
 }
 
-std::uint8_t* __fastcall action_expand_candidates_435d06(
+std::uint8_t* __fastcall action_expand_candidates_default_expand_from_position(
     const void* object, void*, std::uint16_t position,
     std::uint8_t shape, std::uint8_t* output, std::uint8_t filter,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept {
@@ -572,7 +572,7 @@ std::uint8_t* __fastcall action_expand_candidates_435d06(
   return output;
 }
 
-std::uint8_t* __fastcall action_expand_candidates_43652e(
+std::uint8_t* __fastcall action_expand_candidates_default_expand_neighbors(
     const void* object, void*, std::uint32_t unit,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t mode,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept {

@@ -96,7 +96,7 @@ void seed_record(const RecordSeed& record) {
 std::string records_hash() {
   const auto snapshot = game_status_snapshot();
   std::uint32_t hash = 2166136261U;
-  for (const auto value : snapshot.objects_49cf68) {
+  for (const auto value : snapshot.objects_game_status_snapshot) {
     hash ^= value;
     hash *= 16777619U;
   }
@@ -119,7 +119,7 @@ void run_vector(const Vector& vector) {
   random_count = 0U;
   validation_count = 0U;
   callback_error = false;
-  status_record_dependencies().render_status_map_428b05 =
+  status_record_dependencies().render_status_map_status_record_dependencies =
       &render_status_map;
   status_record_dependencies().random_modulo = &scripted_random;
   status_record_dependencies().validate_map_footprint =

@@ -32,7 +32,7 @@ using StatusOccupancyDirectionSelect = std::uint16_t (__cdecl*)(
 
 struct StatusOccupancyDependencies {
   StatusOccupancyMapProbe probe_map_rectangle;
-  StatusOccupancyWordRead read_word_42af70;
+  StatusOccupancyWordRead read_word_status_occupancy_dependencies;
   StatusOccupancyDirectionClassify classify_direction;
   StatusOccupancyContainerQuery query_container;
   StatusOccupancyMapWordRead read_map_word;
@@ -40,8 +40,8 @@ struct StatusOccupancyDependencies {
   StatusOccupancyFootprintPlace place_footprint;
   StatusOccupancyWordRead read_x;
   StatusOccupancyWordRead read_y;
-  StatusOccupancyWordRead read_width_42acf0;
-  StatusOccupancyWordRead read_height_42ad10;
+  StatusOccupancyWordRead read_width_status_occupancy_dependencies;
+  StatusOccupancyWordRead read_height_status_occupancy_dependencies;
   StatusOccupancyObjectWordStore store_slot;
   StatusOccupancyObjectWordStore store_offset;
   StatusOccupancyBitAllocate allocate_bit;

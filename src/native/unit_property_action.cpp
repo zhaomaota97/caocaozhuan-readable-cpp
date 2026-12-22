@@ -29,7 +29,7 @@ std::uint8_t __fastcall default_select_unit(
 std::uint32_t __fastcall default_action_record_index(
     const void* unit_record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(unit_record);
+  return field_u32_add_available_actions(unit_record);
 }
 
 void __fastcall default_render_effect(

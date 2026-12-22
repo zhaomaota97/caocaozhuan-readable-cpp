@@ -15,7 +15,7 @@ using MapCameraAlignmentSubtractEntry = std::uint8_t(__cdecl*)(
 struct MapCameraAlignmentDependencies {
   MapCameraOriginEntry set_origin;
   MapCameraRecordCoordinatesEntry record_coordinates;
-  MapCameraAlignmentSubtractEntry subtract_47fad0;
+  MapCameraAlignmentSubtractEntry subtract_resolve_map_cursor;
 };
 
 MapCameraAlignmentDependencies&

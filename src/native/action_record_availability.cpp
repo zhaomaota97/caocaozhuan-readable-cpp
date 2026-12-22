@@ -55,12 +55,12 @@ std::uint32_t __fastcall action_record_is_available(
     void* receiver, void*, std::int32_t index) noexcept {
   if (index < 0) return 0U;
   auto& hooks = action_record_availability_dependencies();
-  const std::uint8_t* const record = hooks.select_463f9c(receiver, index);
-  if (hooks.predicate_467146(receiver, index) == 0U) return 0U;
+  const std::uint8_t* const record = hooks.select_action_dialog_entry_dependencies(receiver, index);
+  if (hooks.predicate_action_record_availability_dependencies(receiver, index) == 0U) return 0U;
   const auto cost = hooks.measure(reinterpret_cast<const void*>(
       kActionDefinitionTable +
       static_cast<std::uint32_t>(record[0]) * 0x19U));
-  const auto current = hooks.current_40e1d0(
+  const auto current = hooks.current_validate_action_record(
       reinterpret_cast<const void*>(kSharedActionState));
   return cost <= current ? 1U : 0U;
 }

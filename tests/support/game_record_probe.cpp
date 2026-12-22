@@ -119,7 +119,7 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
     initialize_action_record(r);
     return {0, u32};
   case 0x40C7A9: return {unit_condition_value(r, v.argument0), u32};
-  case 0x40D51B: return {unit_action_icon_40d51b(
+  case 0x40D51B: return {unit_action_icon_main(
       r, r + 0x2000, v.argument0), u8};
   case 0x40DA45: return {adjust_record_key_or_condition(
       r, r + 0x2000, v.argument0), u8};

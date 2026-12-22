@@ -44,25 +44,25 @@ struct Trace {
   std::vector<std::string> dialog_texts;
   std::uint32_t rectangle_result = 0;
   std::vector<std::array<std::uint32_t, 5>> rectangles;
-  std::size_t call_44c658 = 0;
-  std::size_t call_44c74d = 0;
-  std::size_t finalize_4b3c80 = 0;
-  std::size_t restore_4b3c80 = 0;
+  std::size_t call_main_slot_1 = 0;
+  std::size_t call_main_slot_2 = 0;
+  std::size_t finalize_main = 0;
+  std::size_t restore_main = 0;
   std::vector<std::uint32_t> scenario_modes;
-  std::vector<std::uint32_t> indexed_releases_4b2b98;
-  std::vector<std::uint32_t> fixed_releases_4b3c80;
+  std::vector<std::uint32_t> indexed_releases_main;
+  std::vector<std::uint32_t> fixed_releases_main;
   std::vector<std::string> fixed_applied_texts;
   std::vector<std::string> fixed_copied_texts;
-  std::size_t cleanup_44cc03 = 0;
-  std::size_t render_428b11 = 0;
-  std::size_t fade_41e405 = 0;
-  std::vector<std::array<std::uint32_t, 2>> fixed_45503f;
-  std::vector<std::array<std::uint32_t, 2>> window_41a1b0;
-  std::vector<std::uint32_t> runtime_modes_42b7c6;
-  std::vector<std::array<std::uint32_t, 2>> sound_474a07;
-  std::vector<std::array<std::uint32_t, 2>> fixed_448524;
+  std::size_t cleanup_main = 0;
+  std::size_t render_main = 0;
+  std::size_t fade_main = 0;
+  std::vector<std::array<std::uint32_t, 2>> fixed_snapshot_slot_1;
+  std::vector<std::array<std::uint32_t, 2>> window_snapshot;
+  std::vector<std::uint32_t> runtime_modes_main;
+  std::vector<std::array<std::uint32_t, 2>> sound_snapshot;
+  std::vector<std::array<std::uint32_t, 2>> fixed_snapshot_slot_2;
   std::vector<std::array<std::uint32_t, 2>> pause_pairs;
-  std::vector<std::array<std::uint32_t, 2>> action_bytes_418c50;
+  std::vector<std::array<std::uint32_t, 2>> action_bytes_snapshot;
 };
 
 Trace trace;
@@ -155,21 +155,21 @@ std::uint32_t __cdecl rectangle_entry(
   return trace.rectangle_result;
 }
 
-void __cdecl call_44c658_entry() noexcept { ++trace.call_44c658; }
-void __cdecl call_44c74d_entry() noexcept { ++trace.call_44c74d; }
-void __cdecl finalize_4b3c80_entry() noexcept { ++trace.finalize_4b3c80; }
-void __cdecl restore_4b3c80_entry() noexcept { ++trace.restore_4b3c80; }
+void __cdecl call_44c658_entry() noexcept { ++trace.call_main_slot_1; }
+void __cdecl call_44c74d_entry() noexcept { ++trace.call_main_slot_2; }
+void __cdecl finalize_4b3c80_entry() noexcept { ++trace.finalize_main; }
+void __cdecl restore_4b3c80_entry() noexcept { ++trace.restore_main; }
 
 void __cdecl scenario_mode_entry(std::uint32_t value) noexcept {
   trace.scenario_modes.push_back(value);
 }
 
 void __cdecl indexed_release_entry(std::uint32_t value) noexcept {
-  trace.indexed_releases_4b2b98.push_back(value);
+  trace.indexed_releases_main.push_back(value);
 }
 
 void __cdecl fixed_release_entry(std::uint32_t value) noexcept {
-  trace.fixed_releases_4b3c80.push_back(value);
+  trace.fixed_releases_main.push_back(value);
 }
 
 void __cdecl fixed_text_entry(const char* text) noexcept {
@@ -182,32 +182,32 @@ std::uint8_t* __cdecl fixed_copy_entry(const std::uint8_t* source) noexcept {
   return const_cast<std::uint8_t*>(source);
 }
 
-void __cdecl cleanup_44cc03_entry() noexcept { ++trace.cleanup_44cc03; }
-void __cdecl render_428b11_entry() noexcept { ++trace.render_428b11; }
-void __cdecl fade_41e405_entry() noexcept { ++trace.fade_41e405; }
+void __cdecl cleanup_44cc03_entry() noexcept { ++trace.cleanup_main; }
+void __cdecl render_428b11_entry() noexcept { ++trace.render_main; }
+void __cdecl fade_41e405_entry() noexcept { ++trace.fade_main; }
 
 void __cdecl fixed_45503f_entry(
     std::uint32_t first, std::uint32_t second) noexcept {
-  trace.fixed_45503f.push_back({first, second});
+  trace.fixed_snapshot_slot_1.push_back({first, second});
 }
 
 void __cdecl window_41a1b0_entry(
     std::uint32_t first, std::uint32_t second) noexcept {
-  trace.window_41a1b0.push_back({first, second});
+  trace.window_snapshot.push_back({first, second});
 }
 
 void __cdecl runtime_mode_42b7c6_entry(std::uint32_t value) noexcept {
-  trace.runtime_modes_42b7c6.push_back(value);
+  trace.runtime_modes_main.push_back(value);
 }
 
 void __cdecl sound_474a07_entry(
     std::uint32_t first, std::uint32_t second) noexcept {
-  trace.sound_474a07.push_back({first, second});
+  trace.sound_snapshot.push_back({first, second});
 }
 
 void __cdecl fixed_448524_entry(
     std::uint32_t first, std::uint32_t second) noexcept {
-  trace.fixed_448524.push_back({first, second});
+  trace.fixed_snapshot_slot_2.push_back({first, second});
 }
 
 void __cdecl pause_pair_entry(
@@ -217,7 +217,7 @@ void __cdecl pause_pair_entry(
 
 void __cdecl action_418c50_entry(
     std::uint32_t first, std::uint32_t second) noexcept {
-  trace.action_bytes_418c50.push_back({first, second});
+  trace.action_bytes_snapshot.push_back({first, second});
 }
 
 void install_trace() {
@@ -239,26 +239,26 @@ void install_trace() {
   hooks.transform_notice_text = &notice_text_entry;
   hooks.transform_dialog_text = &dialog_text_entry;
   hooks.target_rectangle_matches = &rectangle_entry;
-  hooks.call_fixed_4b3d08_44c658 = &call_44c658_entry;
-  hooks.call_fixed_4b3d08_44c74d = &call_44c74d_entry;
-  hooks.clear_fixed_4b3d08_44bac2 = &call_44c74d_entry;
+  hooks.call_fixed_action_command_handler_dependencies_slot_1 = &call_44c658_entry;
+  hooks.call_fixed_action_command_handler_dependencies_slot_2 = &call_44c74d_entry;
+  hooks.clear_fixed_action_command_handler_dependencies = &call_44c74d_entry;
   hooks.apply_fixed_4b3d08_text = &fixed_text_entry;
-  hooks.set_scenario_mode_42f754 = &scenario_mode_entry;
-  hooks.release_fixed_4b2b98_433070 = &indexed_release_entry;
-  hooks.release_fixed_4b3c80_4490da = &fixed_release_entry;
-  hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4b3c80_entry;
+  hooks.set_scenario_mode_action_command_handler_dependencies = &scenario_mode_entry;
+  hooks.release_fixed_action_command_handler_dependencies_slot_1 = &indexed_release_entry;
+  hooks.release_fixed_action_command_handler_dependencies_slot_2 = &fixed_release_entry;
+  hooks.finalize_fixed_action_command_handler_dependencies = &finalize_4b3c80_entry;
   hooks.restore_fixed = &restore_4b3c80_entry;
   hooks.copy_text_to_fixed = &fixed_copy_entry;
   hooks.cleanup_inactive_units = &cleanup_44cc03_entry;
-  hooks.render_status_428b11 = &render_428b11_entry;
+  hooks.render_status_action_command_handler_dependencies = &render_428b11_entry;
   hooks.fade_palette = &fade_41e405_entry;
   hooks.configure_fixed = &fixed_45503f_entry;
   hooks.apply_fixed_window_value = &window_41a1b0_entry;
   hooks.select_runtime_mode = &runtime_mode_42b7c6_entry;
-  hooks.select_fixed_direct_sound_474a07 = &sound_474a07_entry;
+  hooks.select_fixed_direct_sound_action_command_handler_dependencies = &sound_474a07_entry;
   hooks.apply_fixed_4b3c80_pair = &fixed_448524_entry;
   hooks.build_pause_pair = &pause_pair_entry;
-  hooks.apply_action_record_byte_418c50 = &action_418c50_entry;
+  hooks.apply_action_record_byte_action_command_handler_dependencies = &action_418c50_entry;
 }
 
 }  // namespace
@@ -272,7 +272,7 @@ int main() {
   global_state()[2] = 0x72;
   global_state()[3] = 0x07;
   set_differential_global_value(0x004b0770U, 0x800U);
-  expect(read_global_4b0770() == 0x800U,
+  expect(read_global_pulse_status_mask() == 0x800U,
          "differential word storage should update the first word");
   expect(read_global_word() == 0x0772U,
          "differential word storage must preserve the adjacent word");
@@ -423,7 +423,7 @@ int main() {
          "index predicate pairs should reject a count sentinel");
 
   std::array<std::uint8_t, 0x2040> wide_object{};
-  store_u32_4184eb(wide_object.data(), 0x12345678U);
+  store_u32_main_slot_1(wide_object.data(), 0x12345678U);
   trace.parsed_value = 0x12345678U;
   expect(compare_sequence_command_dword(wide_object.data()) == 1U,
          "sequence dword comparison should match offset 0x2038");
@@ -456,14 +456,14 @@ int main() {
   trace.parsed_value = 0x3456U;
   expect(store_sequence_command_dword(wide_object.data()) == 1U,
          "sequence command dword store should succeed");
-  expect(field_u32_418531(wide_object.data()) == 0x3456U,
+  expect(field_u32_main_slot_2(wide_object.data()) == 0x3456U,
          "sequence command dword store should write offset 0x203c");
   trace.parsed_value = 0x18000U;
   expect(store_sequence_command_dword(wide_object.data()) == 5U,
          "sequence command dword store should reject the sentinel");
   trace.parsed_values = {7U, 2U};
   trace.parsed_index = 0;
-  store_indexed_u32_4184d1(wide_object.data(), 7, 0);
+  store_indexed_u32_default_store_indexed_dword(wide_object.data(), 7, 0);
   expect(store_sequence_command_predicate(wide_object.data()) == 1U,
          "sequence predicate store should succeed");
   expect(indexed_u32_nonzero(wide_object.data(), 7) == 1U,
@@ -686,13 +686,13 @@ int main() {
   std::memcpy(wide_object.data() + 0x1c, &command_lookup_address,
               sizeof(command_lookup_address));
   check(call_fixed_state_and_compare_five(wide_object.data()) == 1U);
-  check(trace.call_44c658 == 1U);
+  check(trace.call_main_slot_1 == 1U);
   command_lookup_value = 0U;
   check(call_fixed_state_and_compare_five(wide_object.data()) == 0U);
-  check(trace.call_44c658 == 2U);
+  check(trace.call_main_slot_1 == 2U);
   command_lookup_value = 1U;
   check(call_fixed_state_and_compare_six(wide_object.data()) == 1U);
-  check(trace.call_44c74d == 1U);
+  check(trace.call_main_slot_2 == 1U);
 
   std::array<std::uint8_t, 8> fixed_source{{'T', 'X', 0, 0, 0, 0, 0, 0}};
   trace.parsed_values = {static_cast<std::uint32_t>(
@@ -727,67 +727,67 @@ int main() {
   trace.parsed_values = {0x10002U};
   trace.parsed_index = 0;
   trace.scenario_modes.clear();
-  check(set_scenario_mode_4121ed(object.data()) == 1U);
+  check(set_scenario_mode_main(object.data()) == 1U);
   check(trace.parse_selector == 0x1bU);
   check(trace.scenario_modes == std::vector<std::uint32_t>{2U});
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
-  check(set_scenario_mode_4121ed(object.data()) == 5U);
+  check(set_scenario_mode_main(object.data()) == 5U);
   check(trace.scenario_modes.size() == 1U);
 
   trace.parsed_values = {0x1ffU};
   trace.parsed_index = 0;
-  trace.indexed_releases_4b2b98.clear();
+  trace.indexed_releases_main.clear();
   check(release_indexed_fixed_entries(object.data()) == 1U);
-  check(trace.indexed_releases_4b2b98 ==
+  check(trace.indexed_releases_main ==
         std::vector<std::uint32_t>{0x1ffU});
   trace.parsed_values = {0x200U};
   trace.parsed_index = 0;
   check(release_indexed_fixed_entries(object.data()) == 0U);
-  check(trace.indexed_releases_4b2b98.size() == 1U);
+  check(trace.indexed_releases_main.size() == 1U);
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
   check(release_indexed_fixed_entries(object.data()) == 5U);
 
   trace.parsed_values = {0x12345678U};
   trace.parsed_index = 0;
-  trace.fixed_releases_4b3c80.clear();
+  trace.fixed_releases_main.clear();
   check(release_fixed_entry(object.data()) == 1U);
   check(trace.parse_selector == 0x26U);
-  check(trace.fixed_releases_4b3c80 ==
+  check(trace.fixed_releases_main ==
         std::vector<std::uint32_t>{0x5678U});
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
   check(release_fixed_entry(object.data()) == 5U);
-  check(trace.fixed_releases_4b3c80.size() == 1U);
+  check(trace.fixed_releases_main.size() == 1U);
 
-  trace.finalize_4b3c80 = 0U;
-  trace.restore_4b3c80 = 0U;
+  trace.finalize_main = 0U;
+  trace.restore_main = 0U;
   check(finalize_fixed_command_state() == 1U);
   check(restore_fixed_command_state() == 1U);
-  check(trace.finalize_4b3c80 == 1U && trace.restore_4b3c80 == 1U);
+  check(trace.finalize_main == 1U && trace.restore_main == 1U);
 
   trace.mode = 0U;
   check(cleanup_inactive_units_in_mode_three() == 1U);
-  check(trace.cleanup_44cc03 == 0U);
+  check(trace.cleanup_main == 0U);
   trace.mode = 1U;
   check(cleanup_inactive_units_in_mode_three() == 1U);
-  check(trace.cleanup_44cc03 == 1U);
-  trace.call_44c74d = 0U;
+  check(trace.cleanup_main == 1U);
+  trace.call_main_slot_2 = 0U;
   check(clear_fixed_command_state() == 1U);
-  check(trace.call_44c74d == 1U);
+  check(trace.call_main_slot_2 == 1U);
 
-  write_global_byte_4ac63c_40b900(2U);
+  write_global_byte_set_startup_mode_slot_1(2U);
   check(render_status_in_mode_two() == 1U);
-  check(trace.render_428b11 == 1U && trace.fade_41e405 == 0U);
-  write_global_byte_4ac63c_40b900(1U);
+  check(trace.render_main == 1U && trace.fade_main == 0U);
+  write_global_byte_set_startup_mode_slot_1(1U);
   check(render_status_in_mode_two() == 1U);
-  check(trace.render_428b11 == 1U && trace.fade_41e405 == 1U);
+  check(trace.render_main == 1U && trace.fade_main == 1U);
 
   trace.parsed_values = {0x4142U, 0x4344U};
   trace.parsed_index = 0;
   check(configure_fixed_pair(object.data()) == 1U);
-  check(trace.fixed_45503f ==
+  check(trace.fixed_snapshot_slot_1 ==
         std::vector<std::array<std::uint32_t, 2>>{{0x42U, 0x44U}});
   trace.parsed_values = {0x4142U, 0x80000000U};
   trace.parsed_index = 0;
@@ -796,14 +796,14 @@ int main() {
   trace.parsed_values = {2U};
   trace.parsed_index = 0;
   check(apply_runtime_mode_value(object.data()) == 1U);
-  check(trace.window_41a1b0 ==
+  check(trace.window_snapshot ==
         std::vector<std::array<std::uint32_t, 2>>{{2U, 1U}});
-  check(trace.runtime_modes_42b7c6 == std::vector<std::uint32_t>{2U});
+  check(trace.runtime_modes_main == std::vector<std::uint32_t>{2U});
   trace.parsed_values = {3U};
   trace.parsed_index = 0;
   check(apply_runtime_mode_value(object.data()) == 1U);
-  check(trace.window_41a1b0.size() == 1U);
-  check(trace.runtime_modes_42b7c6 ==
+  check(trace.window_snapshot.size() == 1U);
+  check(trace.runtime_modes_main ==
         std::vector<std::uint32_t>{2U, 3U});
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
@@ -811,17 +811,17 @@ int main() {
 
   trace.parsed_values = {0x12345U, 0x89abcdefU};
   trace.parsed_index = 0;
-  check(select_fixed_direct_sound_4157b4(object.data()) == 1U);
-  check(trace.sound_474a07 ==
+  check(select_fixed_direct_sound_main(object.data()) == 1U);
+  check(trace.sound_snapshot ==
         std::vector<std::array<std::uint32_t, 2>>{{0x2345U, 0x89abcdefU}});
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
-  check(select_fixed_direct_sound_4157b4(object.data()) == 5U);
+  check(select_fixed_direct_sound_main(object.data()) == 5U);
 
   trace.parsed_values = {0x12345U, 0x6789U};
   trace.parsed_index = 0;
   check(apply_fixed_command_pair(object.data()) == 1U);
-  check(trace.fixed_448524 ==
+  check(trace.fixed_snapshot_slot_2 ==
         std::vector<std::array<std::uint32_t, 2>>{{0x2345U, 0x89U}});
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
@@ -854,12 +854,12 @@ int main() {
 
   trace.parsed_values = {5U, 0x1234U};
   trace.parsed_index = 0;
-  check(apply_action_record_byte_4135de(object.data()) == 1U);
-  check(trace.action_bytes_418c50 ==
+  check(apply_action_record_byte_main(object.data()) == 1U);
+  check(trace.action_bytes_snapshot ==
         std::vector<std::array<std::uint32_t, 2>>{{5U, 0x34U}});
   trace.parsed_values = {0x8000U};
   trace.parsed_index = 0;
-  check(apply_action_record_byte_4135de(object.data()) == 5U);
+  check(apply_action_record_byte_main(object.data()) == 5U);
 
   std::array<std::uint8_t, 8> message{{'A', 'B', 0, 0, 0, 0, 0, 0}};
   const std::array<std::uint8_t, 8> line_marker{{'A', 0x01, 0x0a, 0x26, 'B', 0, 0, 0}};

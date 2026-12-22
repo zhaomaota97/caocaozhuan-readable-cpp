@@ -28,9 +28,9 @@ WindowInitializationDependencies&
 window_initialization_dependencies() noexcept;
 void reset_window_initialization_dependencies() noexcept;
 
-void* fixed_action_color_storage_4b6cd8() noexcept;
-void* fixed_action_color_storage_4b6a78() noexcept;
-void* fixed_action_color_storage_4b74f0() noexcept;
+void* fixed_action_color_storage_initialize_fixed_window_images_slot_1() noexcept;
+void* fixed_action_color_storage_initialize_fixed_window_images_slot_2() noexcept;
+void* fixed_action_color_storage_initialize_fixed_window_images_slot_3() noexcept;
 
 // Native function 0x00476894. Initialize common controls, construct the fixed
 // session window, enable menu state zero on success, and return -1 on failure.

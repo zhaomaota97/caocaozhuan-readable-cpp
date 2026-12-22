@@ -44,7 +44,7 @@ const std::uint8_t* const_pointer_field(
 
 std::uint8_t map_rgb(const std::uint8_t* palette,
                      std::uint8_t color) noexcept {
-  const auto* const lookup = palette_blend_state().lookup_4b1b28.data();
+  const auto* const lookup = palette_blend_state().lookup_blend_indexed_bitmap.data();
   const auto offset = static_cast<std::size_t>(color) * 3U;
   const auto index = static_cast<std::uint32_t>(palette[offset]) * 0x100U +
                      static_cast<std::uint32_t>(palette[offset + 1U]) * 0x10U +
@@ -92,7 +92,7 @@ void blend_layered_bitmaps(
   const auto& state = palette_blend_state();
   const auto* const mask_palette = optional_palette != nullptr
                                        ? optional_palette
-                                       : state.palette_497770.data();
+                                       : state.palette_run.data();
 
   for (std::uint32_t index = 0; index < pixel_count; ++index) {
     const auto mask_index = static_cast<std::size_t>(mask[index]);
@@ -133,7 +133,7 @@ void blend_layered_bitmaps(
     for (std::size_t channel = 0; channel < 3U; ++channel) {
       const auto mixed =
           (static_cast<std::uint32_t>(
-               state.palette_497770[source_offset + channel]) *
+               state.palette_run[source_offset + channel]) *
                blended_weight +
            static_cast<std::uint32_t>(mask_palette[palette_offset + channel]) *
                source_blend) >> 8U;
@@ -143,7 +143,7 @@ void blend_layered_bitmaps(
     const auto lookup_index = static_cast<std::uint32_t>(rgb[0]) * 0x100U +
                               static_cast<std::uint32_t>(rgb[1]) * 0x10U +
                               rgb[2];
-    destination[index] = state.lookup_4b1b28[lookup_index & 0xfffU];
+    destination[index] = state.lookup_blend_indexed_bitmap[lookup_index & 0xfffU];
   }
 }
 

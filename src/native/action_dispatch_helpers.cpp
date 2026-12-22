@@ -18,7 +18,7 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 
 const std::uint8_t* __cdecl default_unit_coordinates(
     const void* record) noexcept {
-  return reinterpret_cast<const std::uint8_t*>(pointer_offset_403360(record));
+  return reinterpret_cast<const std::uint8_t*>(pointer_offset_default_coordinates(record));
 }
 
 std::uint32_t __cdecl default_first_range(std::uint32_t value) noexcept {
@@ -44,7 +44,7 @@ void __fastcall default_clear_record_bits(
 std::uint32_t __fastcall default_record_action_index(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 const ActionDispatchHelperDependencies kDefaultDependencies = {

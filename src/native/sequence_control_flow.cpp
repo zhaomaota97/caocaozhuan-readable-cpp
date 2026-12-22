@@ -21,24 +21,24 @@ std::uint32_t __cdecl default_refresh_transition() noexcept {
 constexpr SequenceControlFlowDependencies kDefaultDependencies = {
     &reload_sequence_entries,
     &read_sequence_state,
-    &field_u32_410950,
-    &field_u16_418e50,
-    &field_u16_418e70,
+    &field_u32_reload_sequence_entries_slot_1,
+    &field_u16_select_status_objects,
+    &field_u16_maintain_status_records,
     &default_refresh_transition,
     &increment_byte,
     [](void* object) noexcept {
       dispatch_vtable_noargs_at(object, 0U);
     },
-    &forward_417966,
-    &forward_417980,
+    &forward_run_slot_1,
+    &forward_run_slot_2,
 };
 
 SequenceControlFlowDependencies dependencies = kDefaultDependencies;
 
 void run_transition_side_effects(void* object) noexcept {
   auto& access = sequence_control_flow_dependencies();
-  access.increment_418e30(global_state());
-  (void)access.refresh_transition_417ed2();
+  access.increment_sequence_control_flow_dependencies(global_state());
+  (void)access.refresh_transition_sequence_control_flow_dependencies();
   access.virtual_reset_0(object);
   (void)access.begin_frame(object, nullptr);
   (void)access.commit_frame(object, nullptr);
@@ -48,12 +48,12 @@ std::uint32_t process_sequence_state(void* object) noexcept {
   std::uint32_t state = 0;
   auto& access = sequence_control_flow_dependencies();
   if (access.reload(object, nullptr) != 0U) {
-    state = access.read_41084e(object, nullptr, 1U, 0);
+    state = access.read_process_sequence_state(object, nullptr, 1U, 0);
     if (state == 4U) run_transition_side_effects(object);
   }
 
-  if (access.state_410950(object) == 0U) {
-    state = access.read_41084e(object, nullptr, 1U, 0);
+  if (access.state_sequence_control_flow_dependencies(object) == 0U) {
+    state = access.read_process_sequence_state(object, nullptr, 1U, 0);
     if (state == 4U) run_transition_side_effects(object);
   }
   return state;
@@ -81,11 +81,11 @@ std::uint32_t __fastcall process_sequence_status(
   bool found = false;
   for (std::uint16_t index = 0; index < 0x80U; ++index) {
     const auto* const record = status_record_object(index);
-    const auto marker = access.marker_418e50(record);
+    const auto marker = access.marker_sequence_control_flow_dependencies(record);
     if ((marker & 0x8000U) == 0U) continue;
-    if (access.record_state_418e70(record) == 2U ||
-        access.record_state_418e70(record) == 1U ||
-        access.record_state_418e70(record) == 0U) {
+    if (access.record_state_process_sequence_status(record) == 2U ||
+        access.record_state_process_sequence_status(record) == 1U ||
+        access.record_state_process_sequence_status(record) == 0U) {
       found = true;
     }
   }

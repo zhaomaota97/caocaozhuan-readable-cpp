@@ -46,11 +46,11 @@ void __fastcall default_destroy_temporary(
 }
 
 std::uint32_t __cdecl default_width() noexcept {
-  return window_module_metrics().value_486828;
+  return window_module_metrics().value_window_module_metrics_slot_1;
 }
 
 std::uint32_t __cdecl default_height() noexcept {
-  return window_module_metrics().value_48682c;
+  return window_module_metrics().value_window_module_metrics_slot_2;
 }
 
 std::uintptr_t __cdecl default_game_window() noexcept {
@@ -225,14 +225,14 @@ void __fastcall update_weather_selection(
     const auto palette = hooks.lookup_palette(
         native_pointer<void>(kEffectContainer), 0U, 0U, 4U);
     const auto weather = hooks.weather_index(receiver, nullptr);
-    hooks.load_scene_4014f8(
+    hooks.load_scene_weather_selection_update_dependencies(
         native_pointer<void>(kEffectScene), nullptr,
         native_pointer<const char>(kEffectPath), weather + 0x34U,
         palette, kEffectOutputLimit);
 
     std::array<std::int32_t, 2> center = {
-        signed_half(hooks.read_width_486828()),
-        signed_half(hooks.read_height_48682c()),
+        signed_half(hooks.read_width_weather_selection_update_dependencies()),
+        signed_half(hooks.read_height_weather_selection_update_dependencies()),
     };
     hooks.add_records(
         native_pointer<void>(kEffectScene), nullptr, 1U,

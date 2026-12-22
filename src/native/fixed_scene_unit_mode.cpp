@@ -18,14 +18,14 @@ void* fixed_scene_pointer() noexcept {
 
 std::uint32_t __fastcall default_query_unit_identity(
     void*, void*, std::uint32_t identity) noexcept {
-  return query_word_bit_44f7d0(
+  return query_word_bit_default_query_unit_identity(
       fixed_scene_state().data(),
       static_cast<std::uint16_t>(identity));
 }
 
 std::uint32_t __fastcall default_query_secondary_identity(
     void*, void*, std::uint32_t identity) noexcept {
-  return query_word_bit_44f860(
+  return query_word_bit_default_query_secondary_identity(
       fixed_scene_state().data(),
       static_cast<std::uint16_t>(identity));
 }
@@ -80,7 +80,7 @@ std::uint32_t __fastcall evaluate_fixed_scene_unit_mode(
     const auto* record = differential_unit_record(index);
     const auto type = configuration_byte_0c(record);
     if (type == 3U || type == 4U) {
-      const auto identity = field_u32_45f670(record);
+      const auto identity = field_u32_add_available_actions(record);
       if (hooks.query_unit_identity(
               fixed_scene_pointer(), nullptr, identity) != 0U) {
         hooks.set_mode_five(fixed_scene_pointer(), nullptr, 1U);
@@ -109,7 +109,7 @@ std::uint32_t __fastcall evaluate_fixed_scene_secondary_mode(
     const auto* record = differential_unit_record(index);
     const auto type = configuration_byte_0c(record);
     if (type == 3U || type == 4U) {
-      const auto identity = field_u32_45f670(record);
+      const auto identity = field_u32_add_available_actions(record);
       if (hooks.query_secondary_identity(
               fixed_scene_pointer(), nullptr, identity) != 0U) {
         hooks.set_mode_six(fixed_scene_pointer(), nullptr, 1U);
@@ -119,7 +119,7 @@ std::uint32_t __fastcall evaluate_fixed_scene_secondary_mode(
     if (index == 0x23U) break;
   }
 
-  if (field_u32_45f670(differential_unit_record(0U)) == 0U) {
+  if (field_u32_add_available_actions(differential_unit_record(0U)) == 0U) {
     std::uint8_t friendly_count = 0;
     for (std::uint8_t index = 0U;; ++index) {
       const auto type = configuration_byte_0c(

@@ -152,8 +152,8 @@ inline std::string run(const Vector& vector) {
 
   auto& state = caocao::native::palette_blend_state();
   caocao::native::reset_palette_blend_state();
-  fill_palette(state.palette_497770.data(), vector.palette_seed);
-  fill_lookup(state.lookup_4b1b28.data(), vector.lookup_seed);
+  fill_palette(state.palette_run.data(), vector.palette_seed);
+  fill_lookup(state.lookup_blend_indexed_bitmap.data(), vector.lookup_seed);
 
   caocao::native::blend_indexed_bitmap(
       vector.width, vector.height, mask.data(), source.data(), destination.data(),
@@ -162,8 +162,8 @@ inline std::string run(const Vector& vector) {
       vector.factor);
 
   return "name=" + vector.name + " destination=" + hex_bytes(destination) +
-         " palette=" + hex32(crc32(state.palette_497770.data(), 0x300U)) +
-         " lookup=" + hex32(crc32(state.lookup_4b1b28.data(), 0x1000U));
+         " palette=" + hex32(crc32(state.palette_run.data(), 0x300U)) +
+         " lookup=" + hex32(crc32(state.lookup_blend_indexed_bitmap.data(), 0x1000U));
 }
 
 }  // namespace palette_blend_test_support

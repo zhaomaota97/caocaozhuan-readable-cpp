@@ -16,10 +16,10 @@ constexpr std::size_t kPrimaryOffset = 0x00U;
 constexpr std::size_t kSecondaryOffset = 0xa0U;
 
 constexpr SceneResourceTableDependencies kDefaultDependencies = {
-    &forward_41921f,
-    &forward_419167,
+    &forward_run_slot_5,
+    &forward_default_read_file,
     &swap_startup_heap_retry_flag,
-    &allocate_heap_block_480fe0,
+    &allocate_heap_block_default_allocate,
 };
 SceneResourceTableDependencies dependencies = kDefaultDependencies;
 

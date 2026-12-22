@@ -21,16 +21,16 @@ using MicroRegisterEntry = std::uint32_t(__cdecl*)(
     void* destructor) noexcept;
 
 struct MicroWrapperDependencies {
-  MicroMethodEntry call_25fe0;
-  MicroMethod2Entry call_40fe1f;
-  MicroMethod2Entry call_40ff90;
-  MicroMethod1Entry call_45badb;
+  MicroMethodEntry call_micro_wrapper_dependencies_slot_1;
+  MicroMethod2Entry call_micro_wrapper_dependencies_slot_2;
+  MicroMethod2Entry call_micro_wrapper_dependencies_slot_3;
+  MicroMethod1Entry call_micro_wrapper_dependencies_slot_4;
   MicroEndDialogEntry end_dialog;
   MicroRegisterEntry register_entry;
-  MicroMethod2Entry call_4745b1;
-  MicroUnwindEntry local_unwind_480f32;
-  MicroMethod1Entry call_45bab4;
-  MicroMethodEntry call_744d4;
+  MicroMethod2Entry call_micro_wrapper_dependencies_slot_5;
+  MicroUnwindEntry local_unwind_micro_wrapper_dependencies;
+  MicroMethod1Entry call_micro_wrapper_dependencies_slot_6;
+  MicroMethodEntry call_micro_wrapper_dependencies_slot_7;
   MicroNoArgEntry terminate_cd_audio;
 };
 
@@ -42,16 +42,16 @@ std::uint32_t __fastcall call_25fe0_and_return_one(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00417966. Forward receiver, 8 and string 0x004865F0.
-std::uint32_t __fastcall forward_417966(
+std::uint32_t __fastcall forward_run_slot_1(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x00417980. Forward receiver, 8 and string 0x004865F0.
-std::uint32_t __fastcall forward_417980(
+std::uint32_t __fastcall forward_run_slot_2(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0045BCD0. Load receiver + 4 and forward it as the one
 // stack argument to 0x0045BADB.
-std::uint32_t __fastcall forward_45bcd0(
+std::uint32_t __fastcall forward_run_slot_3(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x004758B0. Read receiver + 4 and end the dialog with two.
@@ -64,15 +64,15 @@ std::uint32_t __cdecl register_fixed_object() noexcept;
 
 // Native function 0x004745FE. Forward receiver and one stack argument, with
 // trailing flag one, to 0x004745B1 and clean four stack bytes.
-std::uint32_t __fastcall forward_4745fe(
+std::uint32_t __fastcall forward_default_forward_audio(
     void* receiver, void* unused_edx, std::uint32_t argument) noexcept;
 
 // Native function 0x00482CC5. Forward fields +0x18 and +0x1C from the supplied
 // frame descriptor to the local-unwind routine.
-std::uint32_t __cdecl local_unwind_482cc5(void* descriptor) noexcept;
+std::uint32_t __cdecl local_unwind_run(void* descriptor) noexcept;
 
 // Native function 0x0045BCEA. Forward receiver + 0x24 and 0xFF to 0x0045BAB4.
-std::uint32_t __fastcall forward_45bcea(
+std::uint32_t __fastcall forward_run_slot_4(
     void* receiver, void* unused_edx) noexcept;
 
 // Native function 0x0047443F. Run 0x004744D4 with the receiver, terminate CD

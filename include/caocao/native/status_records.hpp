@@ -52,7 +52,7 @@ using StatusRecordStreamNext = std::uintptr_t (__cdecl*)(
     const std::uint8_t*) noexcept;
 
 struct StatusRecordDependencies {
-  StatusRecordRenderEntry render_status_map_428b05;
+  StatusRecordRenderEntry render_status_map_status_record_dependencies;
   StatusRecordRandomEntry random_modulo;
   StatusRecordFootprintValidator validate_map_footprint;
   StatusRecordSourceEntry source_record;
@@ -67,7 +67,7 @@ struct StatusRecordDependencies {
   StatusRecordFallbackCreateEntry create_with_fallback;
   StatusRecordResourceResetEntry reset_resource;
   StatusRecordResourceOpenEntry open_resource;
-  StatusRecordResourceDecodeEntry decode_resource_41fc89;
+  StatusRecordResourceDecodeEntry decode_resource_initialize_status_record_slot;
   StatusRecordResourceCloseEntry close_resource;
   StatusRecordResourceCloseEntry destroy_resource;
   StatusRecordBlockCopyEntry copy_map_block;
@@ -80,7 +80,7 @@ StatusRecordDependencies& status_record_dependencies() noexcept;
 void reset_status_record_dependencies() noexcept;
 
 std::uint16_t lookup_status_record(std::int16_t identifier) noexcept;
-void* status_record_coordinates_4289f8(
+void* status_record_coordinates_default_status_coordinates(
     const void* identifier) noexcept;
 std::uint32_t classify_status_record(
     const void* identifier) noexcept;

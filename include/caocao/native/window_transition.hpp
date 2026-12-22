@@ -151,21 +151,21 @@ struct WindowTransitionDependencies {
   WindowTransitionMethodEntry begin_visible;
   WindowTransitionMethodEntry end_visible;
   WindowTransitionSurfaceInitializeEntry initialize_surface;
-  WindowTransitionSurfaceRefreshEntry refresh_surface_40a51c;
+  WindowTransitionSurfaceRefreshEntry refresh_surface_window_transition_dependencies;
   WindowTransitionGetClientRectEntry get_client_rect;
   WindowTransitionSendMessageEntry send_message;
   WindowTransitionShowWindowEntry show_window;
   WindowTransitionSetWindowPosEntry set_window_pos;
   WindowTransitionSwapHeapRetryEntry swap_heap_retry;
-  WindowTransitionAllocateEntry allocate_heap_block_480fe0;
-  WindowTransitionFreeEntry free_heap_block_481020;
+  WindowTransitionAllocateEntry allocate_heap_block_default_allocate;
+  WindowTransitionFreeEntry free_heap_block_default_free_heap_block;
   WindowTransitionSelectSurfaceEntry select_surface;
-  WindowTransitionCaptureSurfaceEntry capture_surface_47e251;
+  WindowTransitionCaptureSurfaceEntry capture_surface_action_form_animation_dependencies;
   WindowTransitionInitializeSurfacePayloadEntry initialize_surface_payload;
   WindowTransitionResizeSurfaceEntry resize_surface;
-  WindowTransitionSurfaceU32Entry surface_height_409c11;
-  WindowTransitionSurfaceU32Entry surface_width_409bf2;
-  WindowTransitionSurfaceDestroyEntry destroy_surface_409caa;
+  WindowTransitionSurfaceU32Entry surface_height_materialize_surface_bits;
+  WindowTransitionSurfaceU32Entry surface_width_stretch_surface_dibits;
+  WindowTransitionSurfaceDestroyEntry destroy_surface_default_destroy_surface_slot_1;
   WindowTransitionImageListMeasureEntry image_list_height;
   WindowTransitionImageListMeasureEntry image_list_width;
   WindowTransitionImageListRenderEntry render_image_list;
@@ -282,9 +282,9 @@ void* __fastcall create_action_window(
 // Native functions 0x00475D21 and 0x00476063. Construct the fixed window
 // module used by the title and session screens while preserving window reuse,
 // toolbar creation, child-window order and the initial module fields.
-void* __fastcall construct_session_window_475d21(
+void* __fastcall construct_session_window_window_runtime_dependencies(
     void* object, void* unused_edx, void* parent) noexcept;
-void* __fastcall construct_title_window_476063(
+void* __fastcall construct_title_window_window_runtime_dependencies(
     void* object, void* unused_edx, void* parent) noexcept;
 
 // Native function 0x00472403. Center the selected image-list icon horizontally

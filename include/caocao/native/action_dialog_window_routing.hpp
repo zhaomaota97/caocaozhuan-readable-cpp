@@ -20,11 +20,11 @@ using ActionDialogRoutingEndEntry = std::int32_t (__stdcall*)(
     void* dialog, std::int32_t result) noexcept;
 
 struct ActionDialogWindowRoutingDependencies {
-  ActionDialogRoutingInitializerEntry initialize_46b931;
+  ActionDialogRoutingInitializerEntry initialize_action_dialog_window_routing_dependencies;
   ActionDialogRoutingChildEntry dispatch_primary;
   ActionDialogRoutingChildEntry dispatch_secondary;
-  ActionDialogRoutingStoreEntry store_472a30;
-  ActionDialogRoutingToggleEntry toggle_46b9dc;
+  ActionDialogRoutingStoreEntry store_action_dialog_constructor_dependencies_slot_1;
+  ActionDialogRoutingToggleEntry toggle_route_action_dialog_window_message;
   ActionDialogRoutingSendEntry send_message;
   ActionDialogRoutingEndEntry end_dialog;
 };

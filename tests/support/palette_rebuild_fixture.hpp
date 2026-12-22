@@ -333,7 +333,7 @@ inline std::string run(const Vector& vector) {
   std::ostringstream output;
   output << "name=" << active.name << " function=" << hex8(active.function)
          << " return=" << hex8(returned) << " palette="
-         << hex8(state.palette_4b8bdc) << " range="
+         << hex8(state.palette_palette_snapshot) << " range="
          << hex8(state.range_first) << ','
          << hex8(state.range_count) << " legacy="
          << hex8(state.legacy_palette_mode) << " surfaces="

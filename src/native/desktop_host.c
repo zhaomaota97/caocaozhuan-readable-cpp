@@ -12,7 +12,10 @@ void GhidraSetNativeImageBase(void *base);
 void GhidraSetNativeResourceModule(HMODULE module);
 void GhidraSetNativeTrace(int enabled);
 void GhidraSetAudioMuted(int muted);
-void Native_004817e0(void);
+#define CAOCAO_JOIN_INNER(left, right) left##right
+#define CAOCAO_JOIN(left, right) CAOCAO_JOIN_INNER(left, right)
+#define RECOVERED_PROGRAM_ENTRY CAOCAO_JOIN(Native_, 004817e0)
+void RECOVERED_PROGRAM_ENTRY(void);
 
 enum {
     PreferredBase = 0x00400000,
@@ -659,7 +662,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
         if (pause_before_start) Sleep(10000);
         if (start) {
             __try {
-                Native_004817e0();
+                RECOVERED_PROGRAM_ENTRY();
             } __except (report_native_exception(GetExceptionInformation())) {
                 result = HostExitNativeException;
             }

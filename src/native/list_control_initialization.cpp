@@ -43,7 +43,7 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
 }
 
 void __fastcall default_store(void* object, void*, std::uint32_t value) noexcept {
-  store_u32_4730f0(object, value);
+  store_u32_open_dialog(object, value);
 }
 
 void __fastcall default_draw_dialog(
@@ -106,7 +106,7 @@ void default_format(const void* ignored, const std::uint8_t* format,
 }
 
 void* default_list_window() noexcept {
-  return list_control_window_4b601c();
+  return list_control_window_default_list_window();
 }
 
 void* default_main_window() noexcept {

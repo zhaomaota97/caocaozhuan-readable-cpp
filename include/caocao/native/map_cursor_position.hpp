@@ -24,7 +24,7 @@ using MapCursorPositionResolveEntry = void(__fastcall*)(
 
 struct MapCursorPositionDependencies {
   MapCursorPositionInitializeEntry initialize_pair;
-  MapCursorPositionExitEntry register_exit_481100;
+  MapCursorPositionExitEntry register_exit_map_cursor_position_dependencies;
   MapCursorPositionClientRectangleEntry get_client_rectangle;
   MapCursorPositionActiveWindowEntry get_active_window;
   MapCursorPositionEqualEntry equal_coordinates;

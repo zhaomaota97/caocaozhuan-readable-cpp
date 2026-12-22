@@ -14,8 +14,8 @@ using namespace caocao::native;
 enum class Operation {
   array,
   table,
-  fixed_425ba0,
-  fixed_41efaf,
+  fixed_operation_slot_1,
+  fixed_operation_slot_2,
 };
 
 struct Vector {
@@ -77,11 +77,11 @@ std::string execute(const Vector& vector) {
     case Operation::table:
       result = destroy_cursor_table(state.object);
       break;
-    case Operation::fixed_425ba0:
-      result = destroy_fixed_surface_cursors_425ba0();
+    case Operation::fixed_operation_slot_1:
+      result = destroy_fixed_surface_cursors_execute_slot_1();
       break;
-    case Operation::fixed_41efaf:
-      result = destroy_fixed_surface_cursors_41efaf();
+    case Operation::fixed_operation_slot_2:
+      result = destroy_fixed_surface_cursors_execute_slot_2();
       break;
   }
 
@@ -103,11 +103,11 @@ std::array<std::uint32_t, 24> cursors(std::uint32_t start,
 const std::array<Vector, 6> kVectors = {{
     {"array", Operation::array, 1, cursors(0x1000, 4)},
     {"table", Operation::table, 0x13572468U, cursors(0x2000, 8)},
-    {"fixed-425ba0", Operation::fixed_425ba0, 0, cursors(0x3000, 12)},
-    {"fixed-41efaf", Operation::fixed_41efaf, 0xFFFFFFFFU,
+    {"fixed-425ba0", Operation::fixed_operation_slot_1, 0, cursors(0x3000, 12)},
+    {"fixed-41efaf", Operation::fixed_operation_slot_2, 0xFFFFFFFFU,
      cursors(0x4000, 16)},
     {"array-zero", Operation::array, 0, {}},
-    {"fixed-425ba0-max", Operation::fixed_425ba0, 0x89ABCDEFU,
+    {"fixed-425ba0-max", Operation::fixed_operation_slot_1, 0x89ABCDEFU,
      cursors(0xFFFFFF00U, 1)},
 }};
 

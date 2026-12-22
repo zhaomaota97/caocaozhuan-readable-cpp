@@ -82,7 +82,7 @@ inline std::string run(const Vector& vector) {
   current.results.clear();
   caocao::native::runtime_termination_dependencies() = {&abort_entry};
   for (std::uint32_t index = 0; index < vector.calls; ++index) {
-    (void)caocao::native::abort_via_482770_48286e();
+    (void)caocao::native::abort_via_main();
   }
   caocao::native::reset_runtime_termination_dependencies();
 

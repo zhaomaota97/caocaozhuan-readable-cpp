@@ -25,7 +25,7 @@ constexpr std::uint32_t kPrimaryControl = 1U;
 DirectSoundState dialog_sound_state{};
 
 void __cdecl set_two_tick_deadline(std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(
+  set_timing_deadline_default_set_deadline(
       timing_deadline_object(), nullptr, amount);
 }
 
@@ -45,7 +45,7 @@ int __stdcall end_dialog(void* window, std::int32_t result) noexcept {
 std::uint32_t __cdecl finalize_dialog_message(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
-  return ignored_return_4758a0(object, message, wparam, lparam);
+  return ignored_return_finalize_dialog_message(object, message, wparam, lparam);
 }
 
 constexpr DialogControlDependencies kDefaultDependencies = {

@@ -65,7 +65,7 @@ std::uint32_t __fastcall wait_for_scene_thread(void* object, void*) noexcept {
 std::uint32_t __fastcall restore_scene_header(
     void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
-  const auto count = forward_419184(
+  const auto count = forward_default_read_at(
       bytes + 8U, nullptr, 0U,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           bytes + 0x1cU)), 0x14U);

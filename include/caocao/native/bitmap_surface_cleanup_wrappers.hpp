@@ -33,7 +33,7 @@ void __fastcall cleanup_bitmap_surface(
 
 // Native functions 0x0047126D and 0x0047127C. Clean the two fixed native
 // surfaces at 0x004B6598 and 0x004B6058 respectively.
-void __cdecl cleanup_fixed_surface_47126d() noexcept;
-void __cdecl cleanup_fixed_surface_47127c() noexcept;
+void __cdecl cleanup_fixed_surface_main_slot_1() noexcept;
+void __cdecl cleanup_fixed_surface_main_slot_2() noexcept;
 
 }  // namespace caocao::native

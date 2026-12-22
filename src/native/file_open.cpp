@@ -108,7 +108,7 @@ bool try_path_until_not_invalid(FileCreateEntry create_file, void*& handle,
 
 }  // namespace
 
-char* __cdecl append_zero_string_4811a0(
+char* __cdecl append_zero_string_build_game_path(
     char* destination, const char* source) noexcept {
   char* const result = destination;
   while (*destination != '\0') ++destination;
@@ -129,9 +129,9 @@ char* __cdecl build_game_path(
     (void)copy_c_string(
         reinterpret_cast<std::uint8_t*>(path),
         reinterpret_cast<const std::uint8_t*>(prefix));
-    (void)append_zero_string_4811a0(path, kPathSeparator);
+    (void)append_zero_string_build_game_path(path, kPathSeparator);
   }
-  (void)append_zero_string_4811a0(path, filename);
+  (void)append_zero_string_build_game_path(path, filename);
   return path;
 }
 

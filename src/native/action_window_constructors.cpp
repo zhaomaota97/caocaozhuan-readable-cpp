@@ -41,17 +41,17 @@ void __fastcall destroy_window_module_entry(void* object) noexcept {
 
 void* __fastcall construct_text_layout_pair(
     void* object, void*) noexcept {
-  (void)initialize_vtable_40e3a0(object);
+  (void)initialize_vtable_construct_text_layout_pair(object);
   (void)initialize_text_object(offset_pointer(object, 0x0cU));
-  (void)initialize_layout_object_475750(offset_pointer(object, 0x18U));
-  (void)initialize_layout_object_475770(offset_pointer(object, 0x68U));
+  (void)initialize_layout_object_construct_text_layout_pair_slot_1(offset_pointer(object, 0x18U));
+  (void)initialize_layout_object_construct_text_layout_pair_slot_2(offset_pointer(object, 0x68U));
   store_u32(object, 0x00U, kTextLayoutPairVtable475620);
   return object;
 }
 
 void* __fastcall construct_nested_window_module_table(
     void* object, void*) noexcept {
-  (void)initialize_vtable_40e3a0(object);
+  (void)initialize_vtable_construct_text_layout_pair(object);
   (void)construct_window_module_table(
       offset_pointer(object, 0x0cU), nullptr);
   store_u32(object, 0x00U, kNestedWindowModuleTableVtable475700);
@@ -60,7 +60,7 @@ void* __fastcall construct_nested_window_module_table(
 
 void* __fastcall construct_window_module_table(
     void* object, void*) noexcept {
-  (void)initialize_vtable_40e3a0(object);
+  (void)initialize_vtable_construct_text_layout_pair(object);
   construct_object_range_forward(
       offset_pointer(object, 0x1cU), 0x34U, 0x32,
       &construct_window_module_entry,
@@ -80,7 +80,7 @@ void __fastcall dispatch_window_action(
 
 void* __fastcall initialize_window_module(
     void* object, void*) noexcept {
-  (void)initialize_vtable_40e3a0(object);
+  (void)initialize_vtable_construct_text_layout_pair(object);
   (void)initialize_window_image_object(offset_pointer(object, 0x20U));
   store_u32(object, 0x00U, kWindowModuleVtable);
   return object;

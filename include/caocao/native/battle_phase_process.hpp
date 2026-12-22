@@ -33,11 +33,11 @@ struct BattlePhaseProcessDependencies {
   BattlePhaseUpdateWindowEntry update_window;
   BattlePhaseSequenceEntry process_sequence;
   BattlePhaseNoArgEntry pump_message;
-  BattlePhaseRecordByteEntry record_state_418c90;
+  BattlePhaseRecordByteEntry record_state_battle_phase_process_dependencies;
   BattlePhaseRecordU32Entry action_index;
   BattlePhaseActionPredicateEntry action_configuration_clear;
-  BattlePhaseActionByteEntry action_byte_44f9c0;
-  BattlePhaseSaturatingEntry saturating_sum_47fab5;
+  BattlePhaseActionByteEntry action_byte_battle_phase_process_dependencies;
+  BattlePhaseSaturatingEntry saturating_sum_action_commit_dependencies;
   BattlePhaseActionStoreEntry store_action_byte;
   BattlePhaseNoArgEntry reset_session_window;
   BattlePhaseNoArgEntry reset_game_window;

@@ -49,12 +49,12 @@ using ActionDialogAffordabilityPostEntry = std::int32_t (__stdcall*)(
 
 struct ActionDialogAffordabilityDependencies {
   ActionDialogAffordabilityConditionEntry condition;
-  ActionDialogAffordabilityFieldEntry current_40e1d0;
+  ActionDialogAffordabilityFieldEntry current_validate_action_record;
   ActionDialogAffordabilityByteEntry band;
-  ActionDialogAffordabilityIdentityEntry identity_45f710;
+  ActionDialogAffordabilityIdentityEntry identity_apply_action_dialog_affordability;
   ActionDialogAffordabilityReceiverEntry begin_capture;
   ActionDialogAffordabilityHalfEntry class_index;
-  ActionDialogAffordabilityFieldEntry field_41a170;
+  ActionDialogAffordabilityFieldEntry field_resize_help_dialog_slot_1;
   ActionDialogAffordabilityDisplayEntry display;
   ActionDialogAffordabilityReceiverEntry begin_update;
   ActionDialogAffordabilityDeleteEntry delete_by_value;
@@ -62,8 +62,8 @@ struct ActionDialogAffordabilityDependencies {
   ActionDialogAffordabilityReceiverEntry end_update;
   ActionDialogAffordabilityAddEntry add_current;
   ActionDialogAffordabilitySetIntEntry set_dialog_int;
-  ActionDialogAffordabilityIconEntry action_icon_40d51b;
-  ActionDialogAffordabilityAdjustEntry adjust_40da45;
+  ActionDialogAffordabilityIconEntry action_icon_action_dialog_affordability_dependencies;
+  ActionDialogAffordabilityAdjustEntry adjust_action_dialog_affordability_dependencies;
   ActionDialogAffordabilityAddEntry register_command;
   ActionDialogAffordabilityPostEntry post_message;
   ActionDialogAffordabilityReceiverEntry release_capture;

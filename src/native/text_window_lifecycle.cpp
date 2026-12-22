@@ -28,7 +28,7 @@ std::uint32_t __fastcall destroy_member_adapter(void* receiver, void*) noexcept 
 
 std::uint32_t __fastcall destroy_base_adapter(
     void* receiver, void* edx) noexcept {
-  return destroy_40df90(receiver, edx);
+  return destroy_destroy_lambda_members(receiver, edx);
 }
 
 constexpr TextWindowLifecycleDependencies kDefaultDependencies = {
@@ -60,7 +60,7 @@ void reset_text_window_lifecycle_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* __fastcall construct_text_window_40dec0(
+void* __fastcall construct_text_window_default_construct_text_window(
     void* receiver, void*) noexcept {
   auto& current = text_window_lifecycle_dependencies();
   (void)current.construct_base(receiver, nullptr);
@@ -75,7 +75,7 @@ std::uint32_t __fastcall destroy_text_window(
   auto& current = text_window_lifecycle_dependencies();
   (void)current.destroy_member(
       offset_pointer(receiver, 0x2CU), nullptr);
-  return current.destroy_base_40df90(receiver, nullptr);
+  return current.destroy_base_text_dialog_dispatch_dependencies(receiver, nullptr);
 }
 
 }  // namespace caocao::native

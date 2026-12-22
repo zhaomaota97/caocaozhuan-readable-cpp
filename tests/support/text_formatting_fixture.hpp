@@ -187,7 +187,7 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0040E56BU:
-      result = format_text_40e56b(format.data(), arguments.data());
+      result = format_text_draw_formatted_text(format.data(), arguments.data());
       break;
     case 0x0040FAA0U:
       draw_formatted_text(

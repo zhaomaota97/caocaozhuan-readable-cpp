@@ -341,26 +341,26 @@ inline Result run(const Vector& vector) {
 
   seed_differential_unit_records(0U);
   set_differential_global_value(0x004B422CU, vector.map_width);
-  set_global_byte_4b4230(vector.global_flags);
-  set_global_byte_4b2c28(vector.fallback);
+  set_global_byte_run(vector.global_flags);
+  set_global_byte_default_store_selected(vector.fallback);
   set_map_selection_unit_index(0xEEU);
 
   reset_unit_action_selection_dependencies();
   auto& hooks = unit_action_selection_dependencies();
-  hooks.initialize_45f710 = &detail::initialize;
+  hooks.initialize_select_unit_action = &detail::initialize;
   hooks.unit_status = &detail::unit_status;
   hooks.global_flags = &detail::global_flags;
   hooks.default_result = &detail::fallback;
-  hooks.coordinate_403360 = &detail::coordinate;
+  hooks.coordinate_action_restore_unit_dependencies = &detail::coordinate;
   hooks.copy_coordinates = &detail::copy;
-  hooks.lookup_container_47fa40 = &detail::lookup;
-  hooks.fill_bytes_47fd13 = &detail::fill;
+  hooks.lookup_container_render_map_region = &detail::lookup;
+  hooks.fill_bytes_unit_action_selection_dependencies = &detail::fill;
   hooks.expand_range = &detail::expand;
   hooks.set_outline = &detail::outline;
   hooks.prepare_camera = &detail::prepare;
-  hooks.refresh_map_453b13 = &detail::refresh;
+  hooks.refresh_map_select_unit_action = &detail::refresh;
   hooks.run_title_action = &detail::run_title;
-  hooks.special_class_43f917 = &detail::special_class;
+  hooks.special_class_unit_action_selection_dependencies = &detail::special_class;
   hooks.class_record_byte = &detail::class_record_byte;
   hooks.select_interaction = &detail::select;
   hooks.pump_message = &detail::pump;
@@ -368,7 +368,7 @@ inline Result run(const Vector& vector) {
   hooks.play_sound = &detail::sound;
   hooks.identity_group = &detail::identity_group;
   hooks.wait_for_interaction_end = &detail::wait;
-  hooks.update_cursor_42b81b = &detail::cursor;
+  hooks.update_cursor_write_state_stream = &detail::cursor;
 
   std::array<std::uint8_t, 0x1B88> object{};
   object[0x61] = 0x5AU;
@@ -393,8 +393,8 @@ inline Result run(const Vector& vector) {
   }
 
   reset_unit_action_selection_dependencies();
-  set_global_byte_4b4230(0U);
-  set_global_byte_4b2c28(0U);
+  set_global_byte_run(0U);
+  set_global_byte_default_store_selected(0U);
   set_differential_global_value(0x004B422CU, 0U);
   set_map_selection_unit_index(0U);
   current.vector = nullptr;

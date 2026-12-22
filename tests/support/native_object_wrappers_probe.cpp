@@ -208,7 +208,7 @@ int main(int argc, char** argv) {
         result = initialize_layout(object, nullptr);
         result_text = result == object ? "self" : "other";
       } else if (vector.operation == 0x0047B340U) {
-        result_text = hex32(constant_pointer_47b340(object));
+        result_text = hex32(constant_pointer_main_slot_4(object));
       } else {
         result_text = "unknown";
       }

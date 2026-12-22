@@ -37,7 +37,7 @@ std::uint8_t default_scan(
 void default_store(
     void* object, std::uint32_t action, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
-  store_indexed_triplet_407d78(object, action, first, second, third);
+  store_indexed_triplet_default_store(object, action, first, second, third);
 }
 
 const std::uint8_t* __fastcall default_resolve(
@@ -109,7 +109,7 @@ std::uint32_t __fastcall remove_action_record(
                                            &fields)) > 199U) {
       return 0U;
     }
-    hooks.store_407d78(source, action, 0xFFU, 0U, 0U);
+    hooks.store_action_record_commit_dependencies(source, action, 0xFFU, 0U, 0U);
   }
   return 1U;
 }
@@ -119,10 +119,10 @@ void __fastcall submit_action_record(
   if (index < 0) return;
   auto& hooks = action_record_removal_dependencies();
   const auto* const record = hooks.resolve(receiver, nullptr, index);
-  if (hooks.validate_4684cc(receiver, nullptr, record) == 0U) return;
+  if (hooks.validate_action_record_removal_dependencies(receiver, nullptr, record) == 0U) return;
   auto* const controller = reinterpret_cast<void*>(read_pointer(
       static_cast<const std::uint8_t*>(receiver), 0x50));
-  (void)hooks.commit_468d7e(controller, nullptr, record);
+  (void)hooks.commit_commit_action_dialog_selection(controller, nullptr, record);
 }
 
 }  // namespace caocao::native

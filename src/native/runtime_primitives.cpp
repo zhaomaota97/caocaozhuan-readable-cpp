@@ -34,7 +34,7 @@ void reset_runtime_termination_dependencies() noexcept {
   termination_dependencies = kDefaultTerminationDependencies;
 }
 
-std::uint32_t __cdecl abort_via_482770_48286e() noexcept {
+std::uint32_t __cdecl abort_via_main() noexcept {
   return runtime_termination_dependencies().abort();
 }
 

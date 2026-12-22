@@ -16,9 +16,9 @@ using ActionDialogVisibilityShowEntry = std::int32_t(__stdcall*)(
 
 struct ActionDialogVisibilityDependencies {
   ActionDialogVisibilityVisibleEntry is_window_visible;
-  ActionDialogVisibilitySoundEntry sound_4746ad;
+  ActionDialogVisibilitySoundEntry sound_commit_action_dialog_action;
   ActionDialogVisibilitySetEnabledEntry set_enabled;
-  ActionDialogVisibilityFieldEntry field_472c90;
+  ActionDialogVisibilityFieldEntry field_window_at;
   ActionDialogVisibilityShowEntry show_window;
 };
 

@@ -35,7 +35,7 @@ std::uint32_t __fastcall default_unit_configuration(
 
 std::uint32_t __fastcall default_unit_identity(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 void __fastcall default_apply_direct(
@@ -153,7 +153,7 @@ std::uint32_t __cdecl dispatch_action_command(
 
   std::size_t fixed_global_size = 0;
   auto* const fixed_global =
-      differential_global_object_4b5df0(fixed_global_size);
+      differential_global_object_dispatch_action_command(fixed_global_size);
 
   if (type == 0U && target >= 0x400U && target <= 0x402U) {
     if (fixed_global != nullptr && fixed_global_size != 0U) {

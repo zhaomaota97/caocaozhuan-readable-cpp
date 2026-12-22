@@ -57,12 +57,12 @@ std::uint8_t __fastcall system_record_byte(
 
 std::uint8_t __fastcall system_field_15(
     const void* record, void*) noexcept {
-  return field_u8_41dd70(record);
+  return field_u8_default_item_value(record);
 }
 
 std::uint8_t __fastcall system_field_16(
     const void* record, void*) noexcept {
-  return field_u8_41ddb0(record);
+  return field_u8_default_entry_field_16(record);
 }
 
 std::int32_t __fastcall system_select_state(

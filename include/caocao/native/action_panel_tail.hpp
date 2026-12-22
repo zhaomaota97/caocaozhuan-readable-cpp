@@ -32,18 +32,18 @@ using ActionPanelTailRunEntry = void(__fastcall*)(
     std::uint8_t mode) noexcept;
 
 struct ActionPanelTailDependencies {
-  ActionPanelTailGlobalEntry read_global_492e04;
-  ActionPanelTailSetGlobalEntry write_global_492e04;
+  ActionPanelTailGlobalEntry read_global_action_panel_tail_dependencies;
+  ActionPanelTailSetGlobalEntry write_global_finish_action_panel;
   ActionPanelTailRecordDwordEntry class_id;
   ActionPanelTailMarkerEntry record_has_marker;
-  ActionPanelTailCoordinateEntry coordinates_403360;
+  ActionPanelTailCoordinateEntry coordinates_render_campaign_transition_second_page;
   ActionPanelTailCopyEntry copy_coordinates;
   ActionPanelTailVariantEntry variant;
   ActionPanelTailSelectedEntry store_selected;
-  ActionPanelTailRecordDwordEntry field_472c90;
+  ActionPanelTailRecordDwordEntry field_window_at;
   ActionPanelTailMaskEntry test_bits;
   ActionPanelTailRangeEntry expand_range;
-  ActionPanelTailSelectionEntry select_unit_435829;
+  ActionPanelTailSelectionEntry select_unit_render_action_panel;
   ActionPanelTailRunEntry run;
 };
 

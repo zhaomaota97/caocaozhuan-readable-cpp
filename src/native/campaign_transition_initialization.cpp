@@ -28,7 +28,7 @@ std::uint8_t __fastcall default_lookup(
 const std::uint8_t* __fastcall default_coordinates(
     const void* record, void*) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_403360(record));
+      pointer_offset_default_coordinates(record));
 }
 
 void* __fastcall default_copy_coordinates(
@@ -55,8 +55,8 @@ const CampaignTransitionInitializationDependencies kDefaultDependencies = {
     &default_query_resource,
     &default_record_byte,
     &campaign_transition_coordinate(),
-    &campaign_transition_object_4b2c0c(),
-    &campaign_transition_object_4b2c04(),
+    &campaign_transition_object_main_slot_1(),
+    &campaign_transition_object_main_slot_2(),
     &campaign_transition_record(),
     &campaign_transition_flag(),
     &campaign_transition_value(),
@@ -97,24 +97,24 @@ void __cdecl initialize_campaign_transition() noexcept {
   const auto action_index = hooks.find_unit(
       static_cast<const std::uint16_t*>(fixed_pointer(kActionIdentifier4a1b68)),
       nullptr);
-  *hooks.object_4b2c0c = unit_record_address(action_index);
+  *hooks.object_campaign_transition_first_page_dependencies = unit_record_address(action_index);
 
   const auto primary_index = hooks.find_unit(
       static_cast<const std::uint16_t*>(fixed_pointer(kPrimaryIdentifier4a2468)),
       nullptr);
-  *hooks.object_4b2c04 = unit_record_address(primary_index);
+  *hooks.object_render_campaign_transition_second_page = unit_record_address(primary_index);
 
   const auto* const record = reinterpret_cast<const void*>(
       static_cast<std::uintptr_t>(*hooks.record));
   (void)hooks.copy_coordinates(
-      hooks.coordinate_4b2c18, nullptr,
-      hooks.coordinates_403360(record, nullptr));
+      hooks.coordinate_render_campaign_transition_fourth_page, nullptr,
+      hooks.coordinates_render_campaign_transition_second_page(record, nullptr));
 
-  *hooks.flag_4b2c10 = 0U;
-  *hooks.flag_4b2c08 = 1U;
+  *hooks.flag_run_campaign_transition_followup = 0U;
+  *hooks.flag_initialize_campaign_transition = 1U;
   for (std::uint8_t identifier = 0U; identifier < 3U; ++identifier) {
     if (hooks.query_resource(identifier) != 0U) {
-      ++*hooks.flag_4b2c10;
+      ++*hooks.flag_run_campaign_transition_followup;
     }
   }
 
@@ -125,7 +125,7 @@ void __cdecl initialize_campaign_transition() noexcept {
     if (hooks.record_byte_18(scan_record, nullptr) != 0U &&
         hooks.query_resource(
             static_cast<std::uint32_t>(index) + 3U) == 0U) {
-      *hooks.flag_4b2c08 = 0U;
+      *hooks.flag_initialize_campaign_transition = 0U;
       return;
     }
   }

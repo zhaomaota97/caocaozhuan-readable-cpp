@@ -39,7 +39,7 @@ std::uint32_t read_row_value(
     const ActionGrowthAccumulatorDependencies& hooks) noexcept {
   const auto row = reinterpret_cast<const void*>(
       kClassRows + row_index * kClassRowStride);
-  std::uint32_t value = hooks.indexed_byte_4095a0(row, nullptr, index);
+  std::uint32_t value = hooks.indexed_byte_action_growth_accumulator_dependencies(row, nullptr, index);
   value &= 0xFFU;
   if (index < 5U) {
     value = (value +
@@ -80,13 +80,13 @@ std::int32_t __fastcall calculate_action_growth_4089cb_with_dependencies(
       const auto value = read_row_value(
           record, static_cast<std::uint32_t>(original_row - 1U), index, hooks);
       result += value * 15U;
-      remaining = hooks.saturating_subtract_47fa9e(remaining, 15U);
+      remaining = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(remaining, 15U);
     }
     if (remainder != 0U && remaining + 1U >= 15U) {
       const auto value = read_row_value(
           record, static_cast<std::uint32_t>(original_row - 1U), index, hooks);
       result += value * 15U;
-      remaining = hooks.saturating_subtract_47fa9e(remaining, 15U);
+      remaining = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(remaining, 15U);
     }
   }
 

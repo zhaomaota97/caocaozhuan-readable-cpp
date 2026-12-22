@@ -275,10 +275,10 @@ void run_case(const Vector& vector) {
   hooks.unpack_unit_status = &unpack_unit_status;
   hooks.read_field = &read_field;
   hooks.clear_field = &clear_field;
-  hooks.high_nibble_4268aa = &high_nibble;
+  hooks.high_nibble_status_world_transition_dependencies = &high_nibble;
   hooks.create_with_fallback = &create_with_fallback;
   hooks.switch_status_mode = &switch_mode;
-  hooks.render_status_map_4281b3 = &render_status;
+  hooks.render_status_map_finish_status_world_transition = &render_status;
   hooks.restore_palette = &restore_palette;
   hooks.render_action_text = &render_action_text;
   hooks.render_notice_text = &render_notice_text;

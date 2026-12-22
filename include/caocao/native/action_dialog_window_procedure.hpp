@@ -44,23 +44,23 @@ using ActionDialogWindowEndDialogEntry = std::intptr_t(__stdcall*)(
     void* window, std::intptr_t result) noexcept;
 
 struct ActionDialogWindowProcedureDependencies {
-  ActionDialogWindowReceiverEntry initialize_46aeb8;
+  ActionDialogWindowReceiverEntry initialize_action_dialog_window_procedure_dependencies;
   ActionDialogWindowDispatchEntry dispatch_window;
-  ActionDialogWindowAttachEntry prepare_44f960;
-  ActionDialogWindowStoreEntry store_44f960;
-  ActionDialogWindowReceiverEntry finish_469c60;
-  ActionDialogWindowCloseEntry close_46af6e;
+  ActionDialogWindowAttachEntry prepare_action_dialog_window_procedure_dependencies;
+  ActionDialogWindowStoreEntry store_toggle_status_ui;
+  ActionDialogWindowReceiverEntry finish_action_dialog_window_procedure_dependencies;
+  ActionDialogWindowCloseEntry close_action_dialog_window_procedure_dependencies;
   ActionDialogWindowMouseEntry begin_mouse;
-  ActionDialogWindowResetEntry reset_469e77;
+  ActionDialogWindowResetEntry reset_action_dialog_window_procedure;
   ActionDialogWindowPaintEntry paint;
   ActionDialogWindowSizingEntry sizing;
   ActionDialogWindowCommandEntry step;
-  ActionDialogWindowNotifyEntry notify_469ecb;
+  ActionDialogWindowNotifyEntry notify_action_dialog_window_procedure_dependencies;
   ActionDialogWindowMouseEntry update_mouse;
   ActionDialogWindowGetCaptureEntry get_capture;
   ActionDialogWindowReceiverEntry increment_release;
   ActionDialogWindowHitTestEntry hit_test;
-  ActionDialogWindowReceiverEntry decrement_46a75c;
+  ActionDialogWindowReceiverEntry decrement_action_dialog_window_procedure_dependencies;
   ActionDialogWindowColorEntry dispatch_color;
   ActionDialogWindowSelectionEntry dispatch_left_up;
   ActionDialogWindowSelectionEntry dispatch_right_up;

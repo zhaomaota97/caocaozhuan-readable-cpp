@@ -11,19 +11,19 @@ using CampaignFlowRestoreEntry = std::uint32_t (__fastcall*)(
     std::uint32_t mode) noexcept;
 
 struct CampaignTransitionFlowDependencies {
-  CampaignFlowNoArgEntry initialize_434f84;
-  CampaignFlowPredicateEntry prepare_433404;
+  CampaignFlowNoArgEntry initialize_campaign_transition_flow_dependencies;
+  CampaignFlowPredicateEntry prepare_campaign_transition_flow_dependencies;
   CampaignFlowNoArgEntry render_first_page;
-  CampaignFlowPredicateEntry query_4333d2;
+  CampaignFlowPredicateEntry query_render_campaign_transition_flow;
   CampaignFlowNoArgEntry render_second_page;
   CampaignFlowNoArgEntry render_third_page;
   CampaignFlowNoArgEntry render_fourth_page;
   CampaignFlowNoArgEntry finish_common;
-  CampaignFlowNoArgEntry conditional_4347ff;
-  CampaignFlowNoArgEntry conditional_434d33;
+  CampaignFlowNoArgEntry conditional_campaign_transition_flow_dependencies_slot_1;
+  CampaignFlowNoArgEntry conditional_campaign_transition_flow_dependencies_slot_2;
   CampaignFlowRestoreEntry restore;
-  std::uint8_t* flag_4b2c10;
-  std::uint32_t* value_4b2c08;
+  std::uint8_t* flag_run_campaign_transition_followup;
+  std::uint32_t* value_campaign_transition_flow_dependencies;
 };
 
 CampaignTransitionFlowDependencies&

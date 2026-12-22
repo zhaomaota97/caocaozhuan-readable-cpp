@@ -70,7 +70,7 @@ void __cdecl default_draw_text(
 
 void __fastcall default_set_deadline(
     void* object, void*, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(object, nullptr, amount);
+  set_timing_deadline_default_set_deadline(object, nullptr, amount);
 }
 
 void __fastcall default_clear_unit_action(
@@ -83,7 +83,7 @@ void __fastcall default_render_map(void* state, void* unused_edx) noexcept {
 }
 
 void __fastcall default_restore_camera(void* object, void*) noexcept {
-  set_byte_ff_451dab(object);
+  set_byte_ff_default_replace_camera_marker(object);
 }
 
 void __cdecl default_format_stage_title(
@@ -161,9 +161,9 @@ void __fastcall render_map_phase_transition(
   auto& hooks = dependencies;
   auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
-      static_cast<std::int32_t>(field_u32_455e44(camera)) / 0x30);
+      static_cast<std::int32_t>(field_u32_default_width(camera)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
-      static_cast<std::int32_t>(field_u32_455e6b(camera)) / 0x30);
+      static_cast<std::int32_t>(field_u32_default_height(camera)) / 0x30);
   const auto* const stage_text = enemy_phase == 0 ? kFriendlyStage : kEnemyStage;
 
   hooks.initialize_checkerboard(
@@ -172,14 +172,14 @@ void __fastcall render_map_phase_transition(
   const auto scroll_once = [&]() {
     if (enemy_phase != 0) {
       for (std::uint8_t index = columns; index != 0U; --index) {
-        hooks.pump_messages_47eac4();
+        hooks.pump_messages_render_campaign_transition();
         hooks.refresh_map_column(
             camera, nullptr, static_cast<std::uint8_t>(index - 1U), 0U,
             1U, rows);
       }
     } else {
       for (std::uint8_t index = 0U; index < columns; ++index) {
-        hooks.pump_messages_47eac4();
+        hooks.pump_messages_render_campaign_transition();
         hooks.refresh_map_column(camera, nullptr, index, 0U, 1U, rows);
       }
     }
@@ -200,8 +200,8 @@ void __fastcall render_map_phase_transition(
   hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, enemy_phase == 0 ? 0x24U : 0x35U, stage_text, 1U);
-  hooks.configure_surface_47d239(4U, 0x12U, 0U);
-  hooks.draw_text_41e9b4(
+  hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+  hooks.draw_text_render_campaign_transition(
       reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
       static_cast<std::int32_t>(width), stage_text, 1U, 0U, 0U);
   hooks.release_frame();
@@ -223,8 +223,8 @@ void __fastcall render_map_phase_transition(
     hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x18U, title, 1U);
-    hooks.configure_surface_47d239(4U, 0x12U, 0U);
-    hooks.draw_text_41e9b4(
+    hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+    hooks.draw_text_render_campaign_transition(
         reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
         static_cast<std::int32_t>(width), title, 1U, 0U, 0U);
     hooks.release_frame();

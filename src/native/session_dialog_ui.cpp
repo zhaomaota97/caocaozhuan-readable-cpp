@@ -247,7 +247,7 @@ void render_session_item(void* object, std::uint32_t item) noexcept {
   auto y = session_drawable_row(object, item);
   dependencies.configure_surface(0U, 0x1fU, 0U);
   const auto drawable =
-      find_indexed_byte_45d2bd(object, item);
+      find_indexed_byte_session_item_column(object, item);
   auto bitmap_address = container_extent_pointer(
       static_cast<std::uint8_t*>(object) + 0x4cU,
       static_cast<std::uint32_t>(drawable) * 0xe00U, 0U, 4U);

@@ -74,7 +74,7 @@ void store_u32(void* object, std::size_t offset,
 const std::uint8_t* lookup_resource(
     DialogSurfaceBlitDependencies& hooks,
     std::uint32_t offset) noexcept {
-  return reinterpret_cast<const std::uint8_t*>(hooks.lookup_container_47fa40(
+  return reinterpret_cast<const std::uint8_t*>(hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kImageContainer), nullptr, offset, 0U, 4U));
 }
 
@@ -105,7 +105,7 @@ void __fastcall draw_dialog_record_surface(
   auto& hooks = dialog_record_surface_dependencies();
   auto* const record = static_cast<std::uint8_t*>(receiver) +
       (record_side != 0U ? 0x30U : 4U);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
   hooks.retain_frame();
 
   const auto width = hooks.record_width(
@@ -117,7 +117,7 @@ void __fastcall draw_dialog_record_surface(
 
   if (shade_recursively != 0U) {
     const auto lookup = [&](std::uint32_t offset) {
-      return reinterpret_cast<std::uint8_t*>(hooks.lookup_container_47fa40(
+      return reinterpret_cast<std::uint8_t*>(hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kImageContainer), nullptr,
           offset, 0U, 4U));
     };
@@ -127,7 +127,7 @@ void __fastcall draw_dialog_record_surface(
         static_cast<std::int32_t>(load_u32(record, 0x14U)),
         0x40U, 0x50, captured);
     hooks.apply_grayscale(lookup(0x14000U), 0x40, 0x50);
-    hooks.draw_bitmap_47e09b(
+    hooks.draw_bitmap_draw_map_viewport_border(
         static_cast<std::int32_t>(load_u32(record, 0x10U)),
         static_cast<std::int32_t>(load_u32(record, 0x14U)),
         0x40U, 0x50, lookup(0x14000U));
@@ -141,10 +141,10 @@ void __fastcall draw_dialog_bitmap(
     std::uint32_t include_backdrop) noexcept {
   (void)unused_edx;
   auto& hooks = dialog_surface_blit_dependencies();
-  hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x12U, 0U);
 
   if (include_backdrop != 0U) {
-    hooks.draw_bitmap_47e09b(
+    hooks.draw_bitmap_draw_map_viewport_border(
         static_cast<std::int32_t>(load_u32(receiver, 0x78U)),
         static_cast<std::int32_t>(load_u32(receiver, 0x80U) - 0x10U),
         0x270U, 0x80, lookup_resource(hooks, 0x24000U));
@@ -162,7 +162,7 @@ void __fastcall draw_dialog_bitmap(
   const auto resource = static_cast<const std::uint8_t*>(bitmap)[0x0CU] == 1U
       ? 0x1C000U
       : 0x20000U;
-  hooks.draw_bitmap_47e09b(
+  hooks.draw_bitmap_draw_map_viewport_border(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), extent,
       static_cast<std::int32_t>(extent), lookup_resource(hooks, resource));
 }
@@ -189,8 +189,8 @@ void __fastcall blit_clamped_dialog_bitmap(
   hooks.copy_bytes(
       pixels, const_cast<std::uint8_t*>(lookup_resource(hooks, resource)),
       0x4000U);
-  hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
-  hooks.draw_bitmap_47e09b(
+  hooks.configure_surface_render_title_list_row(4U, 0x12U, 0U);
+  hooks.draw_bitmap_draw_map_viewport_border(
       static_cast<std::int32_t>(destination_x), y, width, height, pixels);
 }
 

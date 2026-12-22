@@ -28,7 +28,7 @@ std::uint8_t __fastcall default_item_condition(
 
 std::uint8_t __fastcall default_item_value(
     const void* record, void*) noexcept {
-  return field_u8_41dd70(record);
+  return field_u8_default_item_value(record);
 }
 
 std::uint32_t __fastcall default_limit_500(
@@ -79,7 +79,7 @@ std::uint32_t __fastcall action_display_delta(
   const auto* const action_record = hooks.select_action_record(object, nullptr);
   const auto* const item = item_record(item_index);
   const auto condition = hooks.item_condition(item, nullptr);
-  std::uint32_t value = hooks.item_value_41dd70(item, nullptr);
+  std::uint32_t value = hooks.item_value_action_display_delta_dependencies(item, nullptr);
 
   if (condition == 0x3fU) {
     if (value == 0xffU) {

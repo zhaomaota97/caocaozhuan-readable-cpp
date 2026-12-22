@@ -34,7 +34,7 @@ std::uint8_t __fastcall default_icon(
 std::uint8_t __fastcall default_state(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_43e320(record);
+  return field_u8_default_state(record);
 }
 
 std::uint32_t __fastcall default_lookup(
@@ -100,7 +100,7 @@ ActionAttackImagePreviewDependencies dependencies = kDefaultDependencies;
 std::uintptr_t lookup(
     ActionAttackImagePreviewDependencies& hooks,
     std::uint32_t offset) noexcept {
-  return static_cast<std::uintptr_t>(hooks.lookup_container_47fa40(
+  return static_cast<std::uintptr_t>(hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kImageContainer), offset, 0U, 4U));
 }
 
@@ -123,8 +123,8 @@ void __fastcall preview_action_attack_image(
       static_cast<std::uintptr_t>(load_u32(receiver, 0x0C)));
   const auto selector = static_cast<std::uint32_t>(
       static_cast<const std::uint8_t*>(receiver)[0]);
-  const auto icon = hooks.action_icon_43fc48(record, nullptr, selector);
-  const auto mode = hooks.state_43e320(record, nullptr);
+  const auto icon = hooks.action_icon_action_attack_image_preview_dependencies(record, nullptr, selector);
+  const auto mode = hooks.state_evaluate_unit_relative_direction(record, nullptr);
   const auto source = lookup(hooks, 0U);
 
   std::array<std::uint32_t, 65> resource{};
@@ -132,27 +132,27 @@ void __fastcall preview_action_attack_image(
   (void)hooks.open_resource(
       resource.data(), nullptr, hooks.unit_attack_path);
   const auto decoded = lookup(hooks, 0x6900U);
-  (void)hooks.decode_resource_41fc89(
+  (void)hooks.decode_resource_initialize_status_record_slot(
       resource.data(), nullptr, icon, reinterpret_cast<void*>(decoded));
   (void)hooks.close_resource(resource.data(), nullptr);
 
   switch (mode) {
     case 0:
-      hooks.copy_47fcfd(
+      hooks.copy_preview_action_special_image(
           reinterpret_cast<void*>(lookup(hooks, 0xA900U)),
           reinterpret_cast<const void*>(source), 0x4000U);
       break;
     case 1:
-      hooks.reverse_rows_41ee53(
+      hooks.reverse_rows_render_unit_image(
           0x40U, 0x100, lookup(hooks, 0xE900U), source);
       break;
     case 2:
-      hooks.copy_47fcfd(
+      hooks.copy_preview_action_special_image(
           reinterpret_cast<void*>(lookup(hooks, 0x6900U)),
           reinterpret_cast<const void*>(source), 0x4000U);
       break;
     case 3:
-      hooks.copy_47fcfd(
+      hooks.copy_preview_action_special_image(
           reinterpret_cast<void*>(lookup(hooks, 0xE900U)),
           reinterpret_cast<const void*>(source), 0x4000U);
       break;

@@ -38,18 +38,18 @@ void reset_startup_lifecycle_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl initialize_startup_scene_403179() noexcept {
+std::uint32_t __cdecl initialize_startup_scene_cdeclinitialize_startup_scene_and_register_exit() noexcept {
   return startup_lifecycle_wrapper_dependencies().initialize_scene(
       fixed_receiver(kSceneObjectAddress), nullptr);
 }
 
 std::uint32_t __cdecl
 initialize_startup_scene_and_register_exit() noexcept {
-  (void)initialize_startup_scene_403179();
-  return static_cast<std::uint32_t>(register_exit_callback_00403188());
+  (void)initialize_startup_scene_cdeclinitialize_startup_scene_and_register_exit();
+  return static_cast<std::uint32_t>(register_fixed_exit_callback_slot_01());
 }
 
-std::uint32_t __cdecl destroy_startup_scene_40319a() noexcept {
+std::uint32_t __cdecl destroy_startup_scene_run_slot_1() noexcept {
   return startup_lifecycle_wrapper_dependencies().destroy_scene(
       fixed_receiver(kSceneObjectAddress), nullptr);
 }
@@ -62,10 +62,10 @@ std::uint32_t __cdecl initialize_startup_registry() noexcept {
 std::uint32_t __cdecl
 initialize_startup_registry_and_register_exit() noexcept {
   (void)initialize_startup_registry();
-  return static_cast<std::uint32_t>(register_exit_callback_004031C7());
+  return static_cast<std::uint32_t>(register_fixed_exit_callback_slot_02());
 }
 
-std::uint32_t __cdecl destroy_startup_registry_4031d9() noexcept {
+std::uint32_t __cdecl destroy_startup_registry_run() noexcept {
   return startup_lifecycle_wrapper_dependencies().destroy_registry(
       fixed_receiver(kRegistryObjectAddress), nullptr);
 }

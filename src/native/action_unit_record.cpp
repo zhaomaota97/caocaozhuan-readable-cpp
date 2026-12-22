@@ -56,7 +56,7 @@ std::uint8_t __fastcall default_unit_state(
 
 std::uint32_t __fastcall default_unit_identity(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 const std::uint8_t* __fastcall default_unit_coordinates(

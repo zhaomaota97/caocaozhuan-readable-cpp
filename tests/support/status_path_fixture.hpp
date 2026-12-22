@@ -173,8 +173,8 @@ inline std::string run(const Vector& vector) {
   auto& dependencies = caocao::native::status_occupancy_dependencies();
   dependencies.read_x = &read_x;
   dependencies.read_y = &read_y;
-  dependencies.read_width_42acf0 = &read_width;
-  dependencies.read_height_42ad10 = &read_height;
+  dependencies.read_width_status_occupancy_dependencies = &read_width;
+  dependencies.read_height_status_occupancy_dependencies = &read_height;
   dependencies.allocate_bit = &allocate;
   dependencies.store_slot = &store_slot;
   dependencies.store_offset = &store_offset;

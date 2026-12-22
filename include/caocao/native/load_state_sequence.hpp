@@ -16,9 +16,9 @@ struct LoadStateSequenceDependencies {
   LoadStateModeEntry read_mode;
   LoadStateDialogEntry load_dialog;
   LoadStateMenuEntry enable_menu;
-  LoadStateFixedReceiverEntry clear_fixed_496f38_41a0c0;
+  LoadStateFixedReceiverEntry clear_fixed_fixed_receiver_wrapper_dependencies;
   LoadStateNoArgEntry release_and_fade;
-  LoadStateFixedReceiverEntry close_fixed_496f38_419fe2;
+  LoadStateFixedReceiverEntry close_fixed_load_state_sequence_dependencies;
   LoadStateFixedReceiverValueEntry store_fixed;
 };
 

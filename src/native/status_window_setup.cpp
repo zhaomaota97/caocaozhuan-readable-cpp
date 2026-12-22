@@ -83,7 +83,7 @@ std::uint32_t __fastcall default_detach_surface(
 }
 
 void __fastcall default_destroy_surface(void* surface, void*) noexcept {
-  destroy_surface_40b890(surface, nullptr);
+  destroy_surface_default_destroy_surface_slot_2(surface, nullptr);
 }
 
 void* __stdcall system_get_item(void* window, int identifier) noexcept {
@@ -154,7 +154,7 @@ StatusWindowDependencies dependencies = {
     &system_move_window,
     &system_show_window,
     &system_redraw_window,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &default_wait_for_timing,
     &default_rebuild_action_table,
     &system_end_dialog,
@@ -231,7 +231,7 @@ void reset_status_window_dependencies() noexcept {
   dependencies.move_window = get_move_window_entry();
   dependencies.show_window = &system_show_window;
   dependencies.redraw_window = &system_redraw_window;
-  dependencies.set_deadline = &set_timing_deadline_403340;
+  dependencies.set_deadline = &set_timing_deadline_default_set_deadline;
   dependencies.wait = &default_wait_for_timing;
   dependencies.rebuild_action_table = &default_rebuild_action_table;
   dependencies.end_dialog = &system_end_dialog;

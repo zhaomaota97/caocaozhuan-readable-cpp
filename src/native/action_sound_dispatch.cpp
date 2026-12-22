@@ -60,7 +60,7 @@ void __fastcall default_decrement(
 std::uint32_t __fastcall default_class(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 const ActionSoundDispatchDependencies kDefaultDependencies = {
@@ -109,14 +109,14 @@ std::uint32_t __fastcall dispatch_action_sound(
   (void)unused_edx;
   auto& hooks = action_sound_dispatch_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(state);
-  hooks.notify_41dbbc(state, nullptr, sound, unit);
+  hooks.notify_action_sound_dispatch_dependencies(state, nullptr, sound, unit);
 
   switch (bytes[1]) {
     case 0x3F:
-      hooks.attack_41ccdf(state, nullptr, mode);
+      hooks.attack_action_sound_dispatch_dependencies(state, nullptr, mode);
       break;
     case 0x40:
-      hooks.movement_41ce3d(state, nullptr);
+      hooks.movement_action_sound_dispatch_dependencies(state, nullptr);
       break;
     case 0x41:
     case 0x42:
@@ -144,13 +144,13 @@ std::uint32_t __fastcall dispatch_action_sound(
 
   if (load_u32(state, 0x1C) != 0U) {
     if (configuration_restart == 0) {
-      hooks.decrement_40d955(
+      hooks.decrement_action_sound_dispatch_dependencies(
           reinterpret_cast<std::uint8_t*>(kConfigurationState), nullptr,
           bytes[0]);
     }
-    hooks.toggle_479a01(hooks.class_reader(
+    hooks.toggle_dispatch_action_sound(hooks.class_reader(
         load_pointer(state, 0x08U), nullptr));
-    hooks.toggle_479a01(hooks.class_reader(
+    hooks.toggle_dispatch_action_sound(hooks.class_reader(
         load_pointer(state, 0x04U), nullptr));
   }
   return load_u32(state, 0x1C);

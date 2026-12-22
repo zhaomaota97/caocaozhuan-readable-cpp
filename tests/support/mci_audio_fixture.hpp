@@ -449,9 +449,9 @@ inline std::string run(const Vector& vector) {
       break;
     case 3: pause_current_mci_audio(); break;
     case 4: result = resume_current_mci_audio(); break;
-    case 5: result = initialize_avi_device_41f072(); break;
-    case 6: result = initialize_avi_device_41f05f(); break;
-    case 7: result = initialize_avi_device_41f7fe(); break;
+    case 5: result = initialize_avi_device_run_slot_1(); break;
+    case 6: result = initialize_avi_device_initialize_fixed_avi_device(); break;
+    case 7: result = initialize_avi_device_run_slot_2(); break;
     case 8: result = mci_playback_is_paused(); break;
     case 9:
       result = seek_and_play_avi(&player, vector.window);

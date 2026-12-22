@@ -99,7 +99,7 @@ std::int32_t __stdcall system_draw_icon(
 
 bool __fastcall system_global_predicate(const void*) noexcept {
   const auto snapshot = global_state_snapshot();
-  return first_u32_equals_one(&snapshot.value_492e20) != 0U;
+  return first_u32_equals_one(&snapshot.value_system_global_predicate) != 0U;
 }
 
 std::uint32_t __stdcall system_get_system_color(

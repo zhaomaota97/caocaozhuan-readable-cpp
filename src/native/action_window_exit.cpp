@@ -10,12 +10,12 @@
 namespace caocao::native {
 namespace {
 
-void __cdecl default_initialize_4785e5() noexcept {
+void __cdecl default_initialize_action_window_exit() noexcept {
   initialize_layout_global();
 }
 
 void __cdecl default_register_exit() noexcept {
-  (void)register_exit_callback_004785F4();
+  (void)register_fixed_exit_callback_slot_39();
 }
 
 void __fastcall default_destroy_windows(void* object) noexcept {
@@ -23,7 +23,7 @@ void __fastcall default_destroy_windows(void* object) noexcept {
 }
 
 constexpr ActionWindowLifecycleDependencies kDefaultDependencies = {
-    &default_initialize_4785e5,
+    &default_initialize_action_window_exit,
     &default_register_exit,
     &default_destroy_windows,
 };
@@ -32,7 +32,7 @@ ActionWindowLifecycleDependencies dependencies = kDefaultDependencies;
 
 void* fixed_action_window_object() noexcept {
   std::size_t byte_count = 0;
-  return differential_global_object_4b6c78(byte_count);
+  return differential_global_object_default_refresh_fixed_object(byte_count);
 }
 
 }  // namespace
@@ -48,11 +48,11 @@ void reset_action_window_lifecycle_dependencies() noexcept {
 
 void __cdecl initialize_action_window() noexcept {
   auto& hooks = action_window_lifecycle_dependencies();
-  hooks.initialize_4785e5();
-  hooks.register_exit_4785f4();
+  hooks.initialize_action_window_lifecycle_dependencies();
+  hooks.register_exit_action_window_lifecycle_dependencies();
 }
 
-void __cdecl destroy_action_window_478606() noexcept {
+void __cdecl destroy_action_window_main() noexcept {
   action_window_lifecycle_dependencies().destroy_windows(
       fixed_action_window_object());
 }

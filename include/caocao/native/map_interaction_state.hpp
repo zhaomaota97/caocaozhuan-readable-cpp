@@ -28,14 +28,14 @@ using MapInteractionWaitEntry = void(__cdecl*)() noexcept;
 
 struct MapInteractionStateDependencies {
   MapInteractionInitializeEntry initialize_pair;
-  MapInteractionCursorUpdateEntry update_cursor_454003;
+  MapInteractionCursorUpdateEntry update_cursor_select_map_interaction;
   MapInteractionCopyEntry copy_coordinates;
   MapInteractionClientRectangleEntry get_client_rectangle;
   MapInteractionPredicateEntry cursor_hit_test;
   MapInteractionStyleEntry update_cursor_style;
   MapInteractionActiveWindowEntry get_active_window;
-  MapInteractionQueryEntry interaction_code_42c56b;
-  MapInteractionDeadlineEntry set_timing_deadline_403340;
+  MapInteractionQueryEntry interaction_code_select_map_interaction;
+  MapInteractionDeadlineEntry set_timing_deadline_default_set_deadline;
   MapInteractionReceiverEntry refresh_map_state;
   MapInteractionMoveEntry move_map_camera;
   MapInteractionWaitEntry wait_for_timing;

@@ -28,13 +28,13 @@ using StateStreamClassReadEntry = std::uint8_t*(__fastcall*)(
     void* object, void* unused_edx, const std::uint8_t* input) noexcept;
 
 struct StateStreamPersistenceDependencies {
-  StateStreamCursorEntry update_cursor_42b81b;
-  StateStreamLookupEntry lookup_47fa40;
-  StateStreamFileEntry read_file_419184;
-  StateStreamFileEntry write_file_41929a;
+  StateStreamCursorEntry update_cursor_write_state_stream;
+  StateStreamLookupEntry lookup_draw_action_value_record;
+  StateStreamFileEntry read_file_state_stream_persistence_dependencies;
+  StateStreamFileEntry write_file_state_stream_persistence_dependencies;
   StateStreamRecordByteEntry record_byte;
   StateStreamTitleEntry title_text;
-  StateStreamCopyEntry copy_47fcfd;
+  StateStreamCopyEntry copy_preview_action_special_image;
   StateStreamStringCopyEntry string_copy;
   StateStreamUnitWriteEntry write_unit;
   StateStreamUnitReadEntry read_unit;

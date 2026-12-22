@@ -89,7 +89,7 @@ std::uint32_t __fastcall default_open_file(
 
 std::uint32_t __fastcall default_read_file(
     void* file, void*, void* output, std::uint32_t byte_count) noexcept {
-  return forward_419167(
+  return forward_default_read_file(
       file, nullptr, static_cast<std::uint32_t>(
                          reinterpret_cast<std::uintptr_t>(output)),
       byte_count);

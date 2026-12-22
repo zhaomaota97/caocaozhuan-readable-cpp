@@ -68,7 +68,7 @@ void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
 
 std::uint8_t query_low_byte(std::uintptr_t text) noexcept {
   return static_cast<std::uint8_t>(
-      campaign_transition_message_dependencies().query_42de12(
+      campaign_transition_message_dependencies().query_campaign_transition_followup_dependencies(
           reinterpret_cast<const void*>(text), 0));
 }
 
@@ -92,12 +92,12 @@ std::uint32_t __cdecl query_campaign_transition() noexcept {
 std::uint32_t __cdecl prepare_campaign_transition() noexcept {
   auto& hooks = campaign_transition_message_dependencies();
   restore(kText48c9c4, 0x9DU);
-  hooks.select_457428(
+  hooks.select_campaign_transition_first_page_dependencies(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr,
       0U, 0x9D, 0xFFU, 0U, 1U, 1U);
   restore(kText48c9dc, 0U);
 
-  if (*hooks.flag_4b2c10 == 0U) {
+  if (*hooks.flag_run_campaign_transition_followup == 0U) {
     restore(kText48ca10, 0x9DU);
     restore(kText48ca48, 0x9DU);
   } else {

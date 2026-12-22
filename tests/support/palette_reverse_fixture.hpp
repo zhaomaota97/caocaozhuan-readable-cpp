@@ -108,8 +108,8 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   auto& state = palette_blend_state();
   reset_palette_blend_state();
-  fill_palette(state.palette_497770.data(), vector.palette_seed);
-  fill_lookup(state.lookup_4b1b28.data(), vector.lookup_seed);
+  fill_palette(state.palette_run.data(), vector.palette_seed);
+  fill_lookup(state.lookup_blend_indexed_bitmap.data(), vector.lookup_seed);
 
   std::uint8_t result = 0;
   if (vector.function == 0x47fad0U) {
@@ -118,18 +118,18 @@ inline std::string run(const Vector& vector) {
     const std::uint8_t rgb[3] = {
         vector.first, vector.second, vector.third};
     result = nearest_palette_index(
-        rgb, state.palette_497770.data());
+        rgb, state.palette_run.data());
   } else if (vector.function == 0x42fcc6U) {
-    rebuild_reverse_palette(state.palette_497770.data());
+    rebuild_reverse_palette(state.palette_run.data());
   } else {
     throw std::runtime_error("unknown palette reverse function");
   }
 
   const auto lookup = vector.function == 0x42fcc6U
-                          ? hex_bytes(state.lookup_4b1b28.data(), 0x1000U)
-                          : hex32(crc32(state.lookup_4b1b28.data(), 0x1000U));
+                          ? hex_bytes(state.lookup_blend_indexed_bitmap.data(), 0x1000U)
+                          : hex32(crc32(state.lookup_blend_indexed_bitmap.data(), 0x1000U));
   return "name=" + vector.name + " return=" + hex32(result) +
-         " palette=" + hex32(crc32(state.palette_497770.data(), 0x300U)) +
+         " palette=" + hex32(crc32(state.palette_run.data(), 0x300U)) +
          " lookup=" + lookup;
 }
 

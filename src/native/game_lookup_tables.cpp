@@ -134,7 +134,7 @@ std::uint32_t __cdecl find_unit_index_by_field(
     std::uint32_t value) noexcept {
   for (std::uint32_t index = 0; index < 0x73U; ++index) {
     const auto* const record = differential_unit_record(index);
-    if (field_u32_45f670(record) == value) return index;
+    if (field_u32_add_available_actions(record) == value) return index;
   }
   return 0xffffU;
 }
@@ -169,7 +169,7 @@ std::uint32_t rebuild_action_identity_table(
       continue;
     }
 
-    dword_table[count] = field_u32_45f670(record);
+    dword_table[count] = field_u32_add_available_actions(record);
     ++count;
     for (std::uint32_t index = count - 1U;
          index > 0U &&

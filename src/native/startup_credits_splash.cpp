@@ -64,7 +64,7 @@ constexpr StartupCreditsSplashDependencies kDefaultDependencies = {
     &draw_splash_text,
     &release_render_frame,
     &restore_loaded_palette,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &wait_for_timing,
 };
 
@@ -74,7 +74,7 @@ void draw_background() noexcept {
   auto& hooks = startup_credits_splash_dependencies();
   const auto bitmap = hooks.container(
       kBitmapContainer4aab68, 0U, 0U, 4U);
-  hooks.draw_bitmap_47e09b(
+  hooks.draw_bitmap_draw_map_viewport_border(
       0, 0x28, 0x280U, 0x190, reinterpret_cast<const std::uint8_t*>(bitmap));
 }
 
@@ -82,8 +82,8 @@ void configure_and_draw(
     const std::int32_t* rectangle, std::int32_t half_width,
     std::int32_t height, const char* text) noexcept {
   auto& hooks = startup_credits_splash_dependencies();
-  hooks.configure_surface_47d239(4U, 0x12U, 0U);
-  hooks.draw_text_41e9b4(
+  hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+  hooks.draw_text_render_campaign_transition(
       rectangle, half_width, height, text, 0U, 1U, 0U);
 }
 

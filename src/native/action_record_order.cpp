@@ -53,9 +53,9 @@ void sort_action_record_order() noexcept {
     for (std::uint32_t index = 0U; index + 1U < kOrderCount; ++index) {
       const auto first_index = hooks.order[index];
       const auto second_index = hooks.order[index + 1U];
-      const auto first_rank = field_u8_4327a0(
+      const auto first_rank = field_u8_sort_action_record_order(
           hooks.records + first_index * kRecordStride);
-      const auto second_rank = field_u8_4327a0(
+      const auto second_rank = field_u8_sort_action_record_order(
           hooks.records + second_index * kRecordStride);
       if (first_rank < second_rank) {
         hooks.order[index] = second_index;

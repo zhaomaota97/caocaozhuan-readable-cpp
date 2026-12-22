@@ -43,7 +43,7 @@ struct TitleListRowRenderDependencies {
   TitleRowSurfaceByteEntry set_tail_color;
   TitleRowSelectSurfaceEntry select_surface;
   TitleRowFrameEntry retain_frame;
-  TitleRowConfigureSurfaceEntry configure_surface_47d1f1;
+  TitleRowConfigureSurfaceEntry configure_surface_render_title_list_row;
   TitleRowRectangleEntry draw_rectangle;
   TitleRowMoveTextEntry move_text;
   TitleRowFormattedTextEntry draw_formatted_text;
@@ -95,17 +95,17 @@ using TitleRowDelayEntry = void(__cdecl*)(std::int32_t amount) noexcept;
 
 struct TitleListRowPointerDependencies {
   TitleRowPollEntry poll_cursor;
-  TitleRowInteractionCodeEntry interaction_code_425c0d;
+  TitleRowInteractionCodeEntry interaction_code_run_title_string_dialog;
   TitleRowCursorFieldEntry cursor_x;
   TitleRowCursorFieldEntry cursor_y;
   TitleRowCursorShowEntry show_cursor;
   TitleRowSoundEntry play_sound;
   TitleRowFrameEntry retain_frame;
-  TitleRowOverlayEntry overlay_40e090;
+  TitleRowOverlayEntry overlay_process_title_row_interaction;
   TitleRowCaptureEntry capture_rectangle;
-  TitleRowConfigureSurfaceEntry configure_surface_47d1f1;
+  TitleRowConfigureSurfaceEntry configure_surface_render_title_list_row;
   TitleRowRectangleEntry draw_rectangle;
-  TitleRowBitmapEntry draw_bitmap_47e09b;
+  TitleRowBitmapEntry draw_bitmap_draw_map_viewport_border;
   TitleRowWaitEntry wait_for_interaction_end;
   TitleRowDelayEntry start_delay;
   TitleRowWaitEntry wait_for_delay;

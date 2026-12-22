@@ -36,7 +36,7 @@ std::uint32_t __cdecl default_eligibility(
 
 std::uint32_t __fastcall default_unit_action_index(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __fastcall default_combat_score(
@@ -50,7 +50,7 @@ std::uint32_t __fastcall default_combat_score(
 
 std::uint32_t __fastcall default_unit_capacity(
     const void* record, void*) noexcept {
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uint32_t __fastcall default_action_limit(
@@ -60,22 +60,22 @@ std::uint32_t __fastcall default_action_limit(
 
 std::uint8_t __fastcall default_source_target_index(
     const void* record, void*) noexcept {
-  return field_u8_41c310(record);
+  return field_u8_default_source_target_index(record);
 }
 
 std::uint8_t __fastcall default_field_18(
     const void* record, void*) noexcept {
-  return field_u8_41df90(record);
+  return field_u8_default_field_18(record);
 }
 
 std::uint8_t __fastcall default_field_19(
     const void* record, void*) noexcept {
-  return field_u8_41dfb0(record);
+  return field_u8_default_field_19(record);
 }
 
 std::uint8_t __fastcall default_field_1e(
     const void* record, void*) noexcept {
-  return field_u8_41e030(record);
+  return field_u8_default_field_1e(record);
 }
 
 constexpr ActionCandidateBonusDependencies kDefaultDependencies = {

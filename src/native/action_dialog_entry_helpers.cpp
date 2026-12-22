@@ -65,7 +65,7 @@ std::uint32_t __fastcall action_dialog_modified_entry_available(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
   auto& hooks = dependencies;
   const auto* const selected = static_cast<const std::uint8_t*>(
-      hooks.select_463f9c(receiver, unused_edx, index));
+      hooks.select_action_dialog_entry_dependencies(receiver, unused_edx, index));
   if (index < 0) return 0U;
   return hooks.condition(fixed_entry(selected), selected[2]) != 0xffffU
       ? 1U : 0U;
@@ -75,7 +75,7 @@ std::uint32_t __fastcall action_dialog_entry_available(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
   auto& hooks = dependencies;
   const auto* const selected = static_cast<const std::uint8_t*>(
-      hooks.select_463f9c(receiver, unused_edx, index));
+      hooks.select_action_dialog_entry_dependencies(receiver, unused_edx, index));
   if (index < 0) return 0U;
   return hooks.condition(fixed_entry(selected), 0U) != 0xffffU
       ? 1U : 0U;
@@ -93,7 +93,7 @@ void __fastcall register_action_dialog_command(
   slot[2] = 0U;
   slot[3] = 0U;
   store_u32(slot, 4U, 1U);
-  dependencies.dispatch_473080(
+  dependencies.dispatch_action_dialog_entry_dependencies(
       receiver, unused_edx,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(slot)));
 }

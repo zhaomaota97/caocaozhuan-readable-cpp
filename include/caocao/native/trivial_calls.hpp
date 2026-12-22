@@ -4,101 +4,101 @@
 
 namespace caocao::native {
 
-void empty_thiscall_40e240(const void* object, std::uint32_t argument) noexcept;
-void empty_thiscall_41799a(const void* object) noexcept;
-void empty_thiscall_42b510(const void* object) noexcept;
-void empty_thiscall_451a44(const void* object) noexcept;
-void empty_thiscall_46d42f(const void* object) noexcept;
-void empty_thiscall_47c29f(const void* object) noexcept;
-void empty_thiscall_47c5a9(const void* object) noexcept;
-void empty_cdecl_47f96b() noexcept;
-std::uint8_t empty_cdecl_40b913() noexcept;
-void empty_cdecl_4195a0() noexcept;
-void empty_cdecl_426806() noexcept;
-void empty_cdecl_42b0a0() noexcept;
-void empty_cdecl_42b07f() noexcept;
-void empty_cdecl_42b2c8() noexcept;
-void empty_cdecl_42b2e9() noexcept;
-void empty_cdecl_4327e0() noexcept;
-void empty_cdecl_42b4d0() noexcept;
-void empty_cdecl_42c45a() noexcept;
-void empty_cdecl_4327ea() noexcept;
-void empty_cdecl_4431a0() noexcept;
-void empty_cdecl_435aa8() noexcept;
-void empty_cdecl_4431aa() noexcept;
-void empty_cdecl_453ffe() noexcept;
-void empty_cdecl_45418a() noexcept;
-void empty_cdecl_4544ce() noexcept;
-void empty_cdecl_449ac0() noexcept;
-void empty_cdecl_44fa10() noexcept;
-void empty_cdecl_43334a() noexcept;
-void empty_cdecl_449ad9() noexcept;
-void empty_cdecl_43515a() noexcept;
-void empty_cdecl_435173() noexcept;
-void empty_cdecl_455fd0() noexcept;
-void empty_cdecl_455fda() noexcept;
-void empty_cdecl_45f880() noexcept;
-void empty_cdecl_45f8bf() noexcept;
-void empty_cdecl_47c50e() noexcept;
-void empty_cdecl_47c638() noexcept;
-void clear_global_492e20_40b118() noexcept;
-void clear_global_492e20_40b10e() noexcept;
-void clear_global_492e08_40b592() noexcept;
-void clear_global_4ae4bc_42b47f() noexcept;
+void empty_thiscall_invoke_slot_1(const void* object, std::uint32_t argument) noexcept;
+void empty_thiscall_invoke_slot_2(const void* object) noexcept;
+void empty_thiscall_trivial_object_destructor(const void* object) noexcept;
+void empty_thiscall_invoke_slot_3(const void* object) noexcept;
+void empty_thiscall_invoke_slot_4(const void* object) noexcept;
+void empty_thiscall_invoke_slot_5(const void* object) noexcept;
+void empty_thiscall_load_thread_file(const void* object) noexcept;
+void empty_cdecl_invoke_slot_1() noexcept;
+std::uint8_t empty_cdecl_invoke_slot_2() noexcept;
+void empty_cdecl_invoke_slot_3() noexcept;
+void empty_cdecl_invoke_slot_4() noexcept;
+void empty_cdecl_invoke_slot_5() noexcept;
+void empty_cdecl_invoke_default_step_slot_1() noexcept;
+void empty_cdecl_invoke_default_step_slot_2() noexcept;
+void empty_cdecl_invoke_slot_6() noexcept;
+void empty_cdecl_invoke_slot_7() noexcept;
+void empty_cdecl_destroy_default_selector() noexcept;
+void empty_cdecl_invoke_slot_8() noexcept;
+void empty_cdecl_invoke_slot_9() noexcept;
+void empty_cdecl_invoke_slot_10() noexcept;
+void empty_cdecl_invoke_slot_11() noexcept;
+void empty_cdecl_invoke_slot_12() noexcept;
+void empty_cdecl_invoke_slot_13() noexcept;
+void empty_cdecl_invoke_slot_14() noexcept;
+void empty_cdecl_invoke_slot_15() noexcept;
+void empty_cdecl_invoke_slot_16() noexcept;
+void empty_cdecl_invoke_slot_17() noexcept;
+void empty_cdecl_invoke_slot_18() noexcept;
+void empty_cdecl_invoke_slot_19() noexcept;
+void empty_cdecl_invoke_slot_20() noexcept;
+void empty_cdecl_invoke_slot_21() noexcept;
+void empty_cdecl_invoke_slot_22() noexcept;
+void empty_cdecl_invoke_slot_23() noexcept;
+void empty_cdecl_invoke_slot_24() noexcept;
+void empty_cdecl_invoke_slot_25() noexcept;
+void empty_cdecl_invoke_slot_26() noexcept;
+void empty_cdecl_invoke_slot_27() noexcept;
+void clear_global_invoke_slot_1() noexcept;
+void clear_global_invoke_slot_2() noexcept;
+void clear_global_invoke_default_step_slot_1() noexcept;
+void clear_global_invoke_default_step_slot_2() noexcept;
 std::uint16_t discard_word() noexcept;
-void call_cleanup_43334a_433340() noexcept;
-void call_cleanup_43515a_435150() noexcept;
-void call_cleanup_435173_435169() noexcept;
-void call_cleanup_449ad9_449acf() noexcept;
-void initialize_global_4b69b0_47439e() noexcept;
-void identity_global_497750_41c4d0() noexcept;
-void identity_global_497750_41c4da() noexcept;
-void* identity_41dd50(void* object) noexcept;
+void call_cleanup_invoke_slot_1() noexcept;
+void call_cleanup_invoke_slot_2() noexcept;
+void call_cleanup_invoke_slot_3() noexcept;
+void call_cleanup_invoke_slot_4() noexcept;
+void initialize_global_invoke_default_step() noexcept;
+void identity_global_invoke_slot_1() noexcept;
+void identity_global_invoke_slot_2() noexcept;
+void* identity_identity_global(void* object) noexcept;
 void* initialize_byte_10(void* object) noexcept;
-void initialize_global_4ae4a8_42b302() noexcept;
-void initialize_global_4ae4a8_42b2f8() noexcept;
-void initialize_global_4aab80_42b31b() noexcept;
-void initialize_global_4aab80_42b311() noexcept;
-void initialize_global_4aeb38_42b334() noexcept;
-void initialize_global_4aeb38_42b32a() noexcept;
-void initialize_global_4aab68_42b34d() noexcept;
-void initialize_global_4aab68_42b343() noexcept;
-void initialize_global_4af4a8_42b366() noexcept;
-void initialize_global_4af4a8_42b35c() noexcept;
-void initialize_global_4ae4c8_42b37f() noexcept;
-void initialize_global_4ae4c8_42b375() noexcept;
-void initialize_global_4af490_42b398() noexcept;
-void initialize_global_4af490_42b38e() noexcept;
-void initialize_global_4aeb50_42b3b1() noexcept;
-void initialize_global_4aeb50_42b3a7() noexcept;
-void initialize_global_4af478_42b3ca() noexcept;
-void initialize_global_4af478_42b3c0() noexcept;
-void initialize_global_4a1110_42b3e3() noexcept;
-void initialize_global_4a1110_42b3d9() noexcept;
+void initialize_global_invoke_slot_1() noexcept;
+void initialize_global_invoke_slot_2() noexcept;
+void initialize_global_invoke_slot_3() noexcept;
+void initialize_global_invoke_slot_4() noexcept;
+void initialize_global_invoke_slot_5() noexcept;
+void initialize_global_invoke_slot_6() noexcept;
+void initialize_global_invoke_slot_7() noexcept;
+void initialize_global_invoke_slot_8() noexcept;
+void initialize_global_invoke_slot_9() noexcept;
+void initialize_global_invoke_slot_10() noexcept;
+void initialize_global_invoke_slot_11() noexcept;
+void initialize_global_invoke_slot_12() noexcept;
+void initialize_global_invoke_slot_13() noexcept;
+void initialize_global_invoke_slot_14() noexcept;
+void initialize_global_invoke_slot_15() noexcept;
+void initialize_global_invoke_slot_16() noexcept;
+void initialize_global_invoke_slot_17() noexcept;
+void initialize_global_invoke_slot_18() noexcept;
+void initialize_global_invoke_slot_19() noexcept;
+void initialize_global_invoke_slot_20() noexcept;
 
-std::uint32_t constant_40e3d0(const void* object) noexcept;
-std::uint32_t constant_410598(const void* object) noexcept;
-std::uint32_t constant_4108e9(const void* object,
+std::uint32_t constant_invoke_slot_1(const void* object) noexcept;
+std::uint32_t constant_invoke_slot_2(const void* object) noexcept;
+std::uint32_t constant_invoke_slot_3(const void* object,
                               std::uint32_t argument) noexcept;
-std::uint32_t constant_4108fb(const void* object) noexcept;
-std::uint32_t constant_413ef1() noexcept;
-std::uint32_t constant_4143a4() noexcept;
+std::uint32_t constant_invoke_slot_4(const void* object) noexcept;
+std::uint32_t constant_invoke_slot_5() noexcept;
+std::uint32_t constant_invoke_slot_6() noexcept;
 std::uint32_t select_zero_action_and_return_seven() noexcept;
 std::uint32_t clear_flag_in_mode_three_and_return_one() noexcept;
-std::uint32_t constant_41947e() noexcept;
-std::uint8_t constant_41c3b0() noexcept;
-std::uint32_t ignored_return_4758a0(const void* object, std::uint32_t argument0,
+std::uint32_t constant_invoke_slot_7() noexcept;
+std::uint8_t constant_invoke_slot_8() noexcept;
+std::uint32_t ignored_return_finalize_dialog_message(const void* object, std::uint32_t argument0,
                                     std::uint32_t argument1,
                                     std::uint32_t argument2) noexcept;
-std::uint32_t constant_4805c9() noexcept;
-std::uint32_t constant_480612() noexcept;
-std::uint32_t constant_48061d() noexcept;
-std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
+std::uint32_t constant_invoke_slot_9() noexcept;
+std::uint32_t constant_block_slice_offset() noexcept;
+std::uint32_t constant_invoke_slot_10() noexcept;
+std::uint32_t ignored_return_block_slice_offset(std::uint32_t argument0,
                                      std::uint32_t argument1) noexcept;
 
 // Native function 0x0040B890. Forward the fixed ECX receiver to the bitmap
 // surface destructor 0x00409CAA without changing its stack or result contract.
-void __fastcall destroy_surface_40b890(void* surface, void*) noexcept;
+void __fastcall destroy_surface_default_destroy_surface_slot_2(void* surface, void*) noexcept;
 
 // Native function 0x004096F2. Detach offset 0x10 before destroying the
 // surface, then return the detached 32-bit value.
@@ -174,15 +174,15 @@ void __fastcall clear_low_four_bits(void* object, void*) noexcept;
 
 // Native function 0x00472D40. Construct text-layout state and apply the
 // 0x00487140 vtable plus two fixed fields.
-void* __fastcall initialize_text_layout_472d40(void* object, void*) noexcept;
+void* __fastcall initialize_text_layout_construct_nested_text_layout_slot_1(void* object, void*) noexcept;
 
 // Native function 0x00472D80. Construct text-layout state and apply the
 // 0x00487198 vtable plus two fixed fields.
-void* __fastcall initialize_text_layout_472d80(void* object, void*) noexcept;
+void* __fastcall initialize_text_layout_construct_nested_text_layout_slot_2(void* object, void*) noexcept;
 
 // Native function 0x0047B3C0. Construct the native base object, install vtable
 // 0x004876F0 and clear fields 0x0C and 0x10.
-void* __fastcall initialize_native_object_47b3c0(void* object, void*) noexcept;
+void* __fastcall initialize_native_object_initialize_surface_composite(void* object, void*) noexcept;
 
 // Native function 0x00472E90. Construct the root and +0x0C text composite,
 // clear field 0x38 and install vtable 0x00487220.
@@ -225,6 +225,6 @@ void __fastcall store_nested_u32(
 // Native function 0x00472FF0. Initialize the receiver as a 0x26-entry render
 // block with zero first, second and third arguments; preserve the returned
 // receiver pointer from 0x004613F3.
-void* __fastcall initialize_render_block_472ff0(void* object, void*) noexcept;
+void* __fastcall initialize_render_block_construct_layout_render_composite(void* object, void*) noexcept;
 
 }  // namespace caocao::native

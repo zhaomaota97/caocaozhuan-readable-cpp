@@ -23,7 +23,7 @@ struct ActionRangeDependencies {
 ActionRangeDependencies& action_range_dependencies() noexcept;
 void reset_action_range_dependencies() noexcept;
 
-std::uint32_t __fastcall action_class_43b470(
+std::uint32_t __fastcall action_class_default_action_class(
     const void* unit_record, void* unused_edx) noexcept;
 std::uint32_t __fastcall range_branch(
     const void* unit_record, void* unused_edx) noexcept;

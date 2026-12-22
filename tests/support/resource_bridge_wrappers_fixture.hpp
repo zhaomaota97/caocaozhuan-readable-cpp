@@ -72,7 +72,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
   return vectors;
 }
 
-inline std::uint32_t __cdecl query_41a284(std::uint32_t identifier) noexcept {
+inline std::uint32_t __cdecl query_resource_bridge_dependencies(std::uint32_t identifier) noexcept {
   context().events += "query:identifier=" + hex32(identifier) +
       ":result=" + hex32(context().vector->query_result) + ";";
   return context().vector->query_result;
@@ -86,7 +86,7 @@ inline std::uint32_t __fastcall apply(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall construct_40b19e(
+inline std::uint32_t __fastcall construct_resource_bridge_dependencies_slot_1(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
@@ -97,7 +97,7 @@ inline std::uint32_t __fastcall construct_40b19e(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall construct_40b338(
+inline std::uint32_t __fastcall construct_resource_bridge_dependencies_slot_2(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
@@ -112,7 +112,7 @@ inline std::uint32_t __fastcall construct_40b338_adapter(
     void* receiver, void* unused_edx, const char* first,
     std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
-  return construct_40b338(
+  return construct_resource_bridge_dependencies_slot_2(
       receiver, unused_edx,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(first)),
       second, third, fourth, fifth);
@@ -154,9 +154,9 @@ inline std::int32_t __stdcall free_library_test(
 
 inline void install_dependencies() {
   caocao::native::resource_bridge_dependencies() = {
-      &query_41a284,
+      &query_resource_bridge_dependencies,
       &apply,
-      &construct_40b19e,
+      &construct_resource_bridge_dependencies_slot_1,
       &construct_40b338_adapter,
       &construct_40b153_test,
       &build_library_path_test,

@@ -22,18 +22,18 @@ using NativeObjectLookupEntry = std::uint32_t (__fastcall*)(
     std::uint32_t* output) noexcept;
 
 struct NativeObjectLifecycleDependencies {
-  NativeObjectAllocateEntry allocate_heap_block_480fe0;
-  NativeObjectFreeEntry free_heap_block_481020;
+  NativeObjectAllocateEntry allocate_heap_block_default_allocate;
+  NativeObjectFreeEntry free_heap_block_default_free_heap_block;
   NativeObjectUnlinkEntry unlink_window_tracker;
-  NativeObjectLayoutRangeDestroyEntry destroy_layout_range_4814e0;
+  NativeObjectLayoutRangeDestroyEntry destroy_layout_range_native_object_lifecycle_dependencies;
   NativeObjectHeapDestructorEntry destroy_heap_object;
   NativeObjectHeapDestructorEntry destroy_base_heap_object;
-  NativeObjectOneArgEntry destroy_owned_object_4624cf;
-  NativeObjectOneArgEntry destroy_owned_object_46250e;
+  NativeObjectOneArgEntry destroy_owned_object_native_object_lifecycle_dependencies_slot_1;
+  NativeObjectOneArgEntry destroy_owned_object_native_object_lifecycle_dependencies_slot_2;
   NativeObjectOneArgEntry destroy_base_object_helper;
   NativeObjectOneArgEntry destroy_base_object;
   NativeObjectOneArgEntry destroy_subobject;
-  NativeObjectOneArgEntry destroy_layout_object_463c83;
+  NativeObjectOneArgEntry destroy_layout_object_native_object_lifecycle_dependencies;
   NativeObjectOneArgEntry destroy_vtable_object;
   NativeObjectOneArgEntry destroy_windows_object;
   NativeObjectLookupEntry lookup_window_tracker;
@@ -61,11 +61,11 @@ void __fastcall install_window_tracker(
 
 // Native function 0x004624CF. Destroy the owned pointer stored at offset zero
 // through 0x004727C0, preserving the caller's pointer field.
-void __fastcall destroy_owned_object_4624cf(void* object) noexcept;
+void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_1(void* object) noexcept;
 
 // Native function 0x0046250E. The base-class ownership helper has the same
 // unlink/free semantics as 0x004624CF but is used by 0x004727F0.
-void __fastcall destroy_owned_object_46250e(void* object) noexcept;
+void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_2(void* object) noexcept;
 
 // Native function 0x00462696. Remove the first linked-list node whose key at
 // offset four matches, clear the detached node's next pointer, destroy it and
@@ -99,7 +99,7 @@ void __fastcall destroy_subobject(void* object) noexcept;
 
 // Native function 0x00463C83. Destroy the layout object's allocation at offset
 // 0x18, then its 0x40-offset subobject and finally its base object.
-void __fastcall destroy_layout_object_463c83(void* object) noexcept;
+void __fastcall destroy_layout_object_native_object_lifecycle_dependencies(void* object) noexcept;
 
 // Native function 0x00475830. Forward the object to 0x00463C83.
 void __fastcall destroy_vtable_object(void* object) noexcept;
@@ -108,11 +108,11 @@ void __fastcall destroy_vtable_object(void* object) noexcept;
 void __fastcall destroy_windows_object(void* object) noexcept;
 
 // Native function 0x00475730. Forward receiver +0x0C to 0x004757F0.
-void __fastcall destroy_layout_object_475730(void* object) noexcept;
+void __fastcall destroy_layout_object_invoke(void* object) noexcept;
 
 // Native function 0x004757F0. Destroy 0x32 strided elements at receiver +0x1C
 // with stride 0x34 and native destructor 0x00475880.
-void __fastcall destroy_layout_range_4757f0(void* object) noexcept;
+void __fastcall destroy_layout_range_destroy_layout_object(void* object) noexcept;
 
 // Native function 0x0040E120. Destroy the text subobject at 0x6A8, then the
 // windows-object chain at 0x14.

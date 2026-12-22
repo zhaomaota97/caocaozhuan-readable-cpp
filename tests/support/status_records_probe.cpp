@@ -66,7 +66,7 @@ void seed_record(std::uint16_t index, std::uint16_t identifier,
 std::uint32_t records_hash() {
   const auto snapshot = game_status_snapshot();
   std::uint32_t hash = 2166136261U;
-  for (const auto value : snapshot.objects_49cf68) {
+  for (const auto value : snapshot.objects_game_status_snapshot) {
     hash ^= value;
     hash *= 16777619U;
   }
@@ -116,7 +116,7 @@ std::string run_vector(const Vector& vector) {
       vector.function == 0x00428C1EU ? 0x1234U : vector.selected_word);
   set_differential_byte_table_byte(
       vector.table_encoded, 1U, vector.table_byte);
-  status_record_dependencies().render_status_map_428b05 =
+  status_record_dependencies().render_status_map_status_record_dependencies =
       &render_status_map;
   render_calls = 0U;
   const auto pre_hash = records_hash();
@@ -128,10 +128,10 @@ std::string run_vector(const Vector& vector) {
     result = lookup_status_record(
         static_cast<std::int16_t>(vector.identifier));
   } else if (vector.function == 0x004289F8U) {
-    const auto* pointer = status_record_coordinates_4289f8(identifier);
+    const auto* pointer = status_record_coordinates_default_status_coordinates(identifier);
     return_kind = pointer == nullptr
                       ? "null"
-                      : (pointer == status_record_coordinates_49ced8()
+                      : (pointer == status_record_coordinates_build_status_path()
                              ? "coordinates"
                              : "other");
   } else if (vector.function == 0x00428A69U) {

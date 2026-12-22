@@ -17,7 +17,7 @@ void check(const caocao::test_support::FlowVector& vector,
   require(result.arguments_are_valid);
   require(result.order == caocao::test_support::text(expected_order));
   require(static_cast<std::uint32_t>(result.result) == expected_result);
-  require(static_cast<std::uint32_t>(result.state.status_48b4c8) ==
+  require(static_cast<std::uint32_t>(result.state.status_run_start_dialog_flow) ==
           expected_status);
   require(result.state.end_marker == expected_end);
   require(result.dialog_count == expected_dialogs);

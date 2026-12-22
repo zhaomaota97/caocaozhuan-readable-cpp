@@ -27,15 +27,15 @@ using ActionSpecialCopyEntry = void(__cdecl*)(
     void* destination, const void* source, std::uint32_t size) noexcept;
 
 struct ActionSpecialImagePreviewDependencies {
-  ActionSpecialIconEntry action_icon_43fc48;
-  ActionSpecialStateEntry state_43e320;
-  ActionSpecialLookupEntry lookup_container_47fa40;
+  ActionSpecialIconEntry action_icon_action_attack_image_preview_dependencies;
+  ActionSpecialStateEntry state_evaluate_unit_relative_direction;
+  ActionSpecialLookupEntry lookup_container_render_map_region;
   ActionSpecialResourceConstructEntry construct_resource;
   ActionSpecialResourceOpenEntry open_resource;
-  ActionSpecialResourceDecodeEntry decode_resource_41fc89;
+  ActionSpecialResourceDecodeEntry decode_resource_initialize_status_record_slot;
   ActionSpecialResourceResultEntry close_resource;
-  ActionSpecialReverseEntry reverse_rows_41ee53;
-  ActionSpecialCopyEntry copy_47fcfd;
+  ActionSpecialReverseEntry reverse_rows_render_unit_image;
+  ActionSpecialCopyEntry copy_preview_action_special_image;
   ActionSpecialResourceResultEntry destroy_resource;
   const char* unit_special_path;
 };

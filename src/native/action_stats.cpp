@@ -32,17 +32,17 @@ ActionStatDependencies dependencies = kDefaultDependencies;
 
 std::uint8_t __cdecl default_condition_byte(
     const void* entry, void*) noexcept {
-  return field_u8_425ad0(entry);
+  return field_u8_default_unit_status(entry);
 }
 
 std::uint32_t __cdecl default_attack_stat(
     const void* unit_record, void*) noexcept {
-  return unit_stat_43f5e3(unit_record, nullptr);
+  return unit_stat_default_unit_stat_2(unit_record, nullptr);
 }
 
 std::uint32_t __cdecl default_quality_stat(
     const void* unit_record, void*) noexcept {
-  return unit_stat_43f67f(unit_record, nullptr);
+  return unit_stat_default_unit_stat_4(unit_record, nullptr);
 }
 
 std::uint32_t __cdecl default_score_500(
@@ -97,11 +97,11 @@ std::uint32_t adjusted_unit_stat(
       action_stat_dependencies().unit_action_record(action_index);
   std::uint32_t raw = 0;
   switch (class_code) {
-    case 0: raw = action_stat_407126(record, nullptr); break;
-    case 1: raw = action_stat_407157(record, nullptr); break;
-    case 2: raw = action_stat_407188(record, nullptr); break;
-    case 3: raw = action_stat_4071b9(record, nullptr); break;
-    default: raw = action_stat_4071ea(record, nullptr); break;
+    case 0: raw = action_stat_default_action_score_slot_1(record, nullptr); break;
+    case 1: raw = action_stat_default_action_score_slot_2(record, nullptr); break;
+    case 2: raw = action_stat_default_action_score_slot_3(record, nullptr); break;
+    case 3: raw = action_stat_default_action_score_slot_4(record, nullptr); break;
+    default: raw = action_stat_default_action_score_slot_5(record, nullptr); break;
   }
   const auto quality =
       static_cast<const std::uint8_t*>(unit_record)[quality_offset];
@@ -127,57 +127,57 @@ void reset_action_value_dependencies() noexcept {
   action_value_dependencies_state = kDefaultActionValueDependencies;
 }
 
-std::uint32_t __fastcall action_stat_407126(
+std::uint32_t __fastcall action_stat_default_action_score_slot_1(
     const void* record, void*) noexcept {
   return add_class_score(record, 0U, 0x15U, 400U);
 }
 
-std::uint32_t __fastcall action_stat_407157(
+std::uint32_t __fastcall action_stat_default_action_score_slot_2(
     const void* record, void*) noexcept {
   return add_class_score(record, 1U, 0x16U, 400U);
 }
 
-std::uint32_t __fastcall action_stat_407188(
+std::uint32_t __fastcall action_stat_default_action_score_slot_3(
     const void* record, void*) noexcept {
   return add_class_score(record, 2U, 0x17U, 400U);
 }
 
-std::uint32_t __fastcall action_stat_4071b9(
+std::uint32_t __fastcall action_stat_default_action_score_slot_4(
     const void* record, void*) noexcept {
   return add_class_score(record, 3U, 0x18U, 300U);
 }
 
-std::uint32_t __fastcall action_stat_4071ea(
+std::uint32_t __fastcall action_stat_default_action_score_slot_5(
     const void* record, void*) noexcept {
   return add_class_score(record, 4U, 0x19U, 300U);
 }
 
-std::uint32_t __fastcall unit_stat_43f4fe(
+std::uint32_t __fastcall unit_stat_default_unit_stat_slot_1(
     const void* unit_record, void*) noexcept {
   return adjusted_unit_stat(unit_record, 0U, 0x18U);
 }
 
-std::uint32_t __fastcall unit_stat_43f595(
+std::uint32_t __fastcall unit_stat_default_unit_stat_slot_2(
     const void* unit_record, void*) noexcept {
   return adjusted_unit_stat(unit_record, 1U, 0x19U);
 }
 
-std::uint32_t __fastcall unit_stat_43f5e3(
+std::uint32_t __fastcall unit_stat_default_unit_stat_2(
     const void* unit_record, void*) noexcept {
   return adjusted_unit_stat(unit_record, 2U, 0x1AU);
 }
 
-std::uint32_t __fastcall unit_stat_43f631(
+std::uint32_t __fastcall unit_stat_default_unit_stat_3(
     const void* unit_record, void*) noexcept {
   return adjusted_unit_stat(unit_record, 3U, 0x1BU);
 }
 
-std::uint32_t __fastcall unit_stat_43f67f(
+std::uint32_t __fastcall unit_stat_default_unit_stat_4(
     const void* unit_record, void*) noexcept {
   return adjusted_unit_stat(unit_record, 4U, 0x1CU);
 }
 
-std::uint32_t __fastcall action_value_43c548(
+std::uint32_t __fastcall action_value_action_panel_main_render_dependencies(
     void* unit_record, void*, std::uint8_t action_code,
     std::uint32_t unit_index, std::int32_t final_adjustment) noexcept {
   auto& hooks = action_value_dependencies();

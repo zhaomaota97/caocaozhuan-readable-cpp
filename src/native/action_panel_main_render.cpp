@@ -116,12 +116,12 @@ void __fastcall default_set_tail_color(
 
 std::uint32_t __fastcall default_camera_x(const void* camera,
                                           void*) noexcept {
-  return field_u32_451a4f(camera);
+  return field_u32_default_camera_x_slot_1(camera);
 }
 
 std::uint32_t __fastcall default_camera_y(const void* camera,
                                           void*) noexcept {
-  return field_u32_451a60(camera);
+  return field_u32_default_camera_y_slot_1(camera);
 }
 
 std::uint8_t __fastcall default_record_byte_2c(
@@ -141,12 +141,12 @@ std::uint8_t __fastcall default_item_condition(
 
 std::uint8_t __fastcall default_item_value(
     const void* item_record, void*) noexcept {
-  return field_u8_41dd70(item_record);
+  return field_u8_default_item_value(item_record);
 }
 
 std::uint8_t __fastcall default_receiver_unit(
     const void* receiver, void*) noexcept {
-  return field_u8_41c2b0(receiver);
+  return field_u8_default_unit_is_friendly(receiver);
 }
 
 std::uint32_t __fastcall default_receiver_state_is_zero(
@@ -156,7 +156,7 @@ std::uint32_t __fastcall default_receiver_state_is_zero(
 
 void __fastcall default_store_camera_state(
     void* camera, void*, std::uint32_t value) noexcept {
-  store_u32_453e81(camera, value);
+  store_u32_default_store_state(camera, value);
 }
 
 std::uint32_t __fastcall default_lookup_container(
@@ -178,7 +178,7 @@ const void* __cdecl default_unit_record(std::uint32_t unit_index) noexcept {
 
 void* __cdecl default_camera() noexcept {
   std::size_t byte_count = 0U;
-  return differential_global_object_4b4250(byte_count);
+  return differential_global_object_default_camera(byte_count);
 }
 
 void __fastcall default_configure_map_region(
@@ -195,17 +195,17 @@ const void* __cdecl default_terrain_text(std::uint32_t index) noexcept {
   return native_text(kTerrainTextTable + (index & 0xffU) * 4U);
 }
 
-std::uint32_t __cdecl default_predicate_449bac(
+std::uint32_t __cdecl default_predicate_action_panel_main_render_slot_1(
     std::uint32_t value) noexcept {
   return third_range_is_enabled(value);
 }
 
-std::uint32_t __cdecl default_predicate_449c55(
+std::uint32_t __cdecl default_predicate_action_panel_main_render_slot_2(
     std::uint32_t value) noexcept {
   return byte_in_27_2b(value);
 }
 
-std::uint32_t __cdecl default_predicate_449c7a(
+std::uint32_t __cdecl default_predicate_action_panel_main_render_slot_3(
     std::uint32_t value) noexcept {
   return byte_in_2c_2d(value);
 }
@@ -236,7 +236,7 @@ std::uint32_t __fastcall default_priority(
 std::uint32_t __fastcall default_action_score(
     const void* acting_record, void*, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept {
-  return action_score_43b73f(
+  return action_score_default_action_score(
       acting_record, nullptr, swapped, enemy_record, action);
 }
 
@@ -291,14 +291,14 @@ constexpr ActionPanelMainRenderDependencies kDefaultDependencies = {
     &draw_map_offset_bitmap,
     &default_combat_score,
     &default_relation_probability,
-    &default_predicate_449bac,
+    &default_predicate_action_panel_main_render_slot_1,
     &byte_equals_16,
-    &default_predicate_449c55,
-    &default_predicate_449c7a,
+    &default_predicate_action_panel_main_render_slot_2,
+    &default_predicate_action_panel_main_render_slot_3,
     &default_receiver_unit,
     &default_priority,
     &default_action_score,
-    &action_value_43c548,
+    &action_value_action_panel_main_render_dependencies,
     &default_item_condition,
     &default_display_delta,
     &default_item_value,
@@ -321,9 +321,9 @@ void draw_bitmap_icon(ActionPanelMainRenderDependencies& hooks,
                       std::uint32_t offset) noexcept {
   auto* const container = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(kTextureContainer));
-  const auto bitmap = hooks.lookup_container_47fa40(
+  const auto bitmap = hooks.lookup_container_render_map_region(
       container, nullptr, offset, 0U, 4U);
-  hooks.draw_bitmap_451913(
+  hooks.draw_bitmap_render_map_region(
       static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
       0x18U, 0x18,
       static_cast<const std::uint8_t*>(
@@ -358,7 +358,7 @@ void reset_action_panel_main_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_action_panel_4404bd(
+void __fastcall render_action_panel_default_render_slot_1(
     void* receiver, void*, std::uint8_t mode, std::uint8_t unit_index,
     std::uint8_t selected_index) noexcept {
   auto& hooks = action_panel_main_render_dependencies();
@@ -376,15 +376,15 @@ void __fastcall render_action_panel_4404bd(
 
   hooks.retain_frame();
   hooks.configure_map_region(camera, nullptr, x, y, 4U, 2U);
-  hooks.configure_surface_47d1f1(0U, 0x12U, 0x1fU);
+  hooks.configure_surface_render_title_list_row(0U, 0x12U, 0x1fU);
 
   const auto camera_x = wrapping_add(
-      hooks.camera_x_451a4f(camera, nullptr),
+      hooks.camera_x_action_panel_main_render_dependencies(camera, nullptr),
       static_cast<std::uint32_t>(x) * 0x30U);
   const auto base_x = static_cast<std::uint32_t>(
       native_divide_by_eight(camera_x) + 1);
   const auto base_y = wrapping_add(
-      hooks.camera_y_451a60(camera, nullptr),
+      hooks.camera_y_action_panel_main_render_dependencies(camera, nullptr),
       static_cast<std::uint32_t>(y) * 0x30U + 4U);
   const auto gauge_x = wrapping_add(base_x * 8U, 0x28U);
   const auto icon_x = wrapping_add(base_x * 8U, 8U);
@@ -392,7 +392,7 @@ void __fastcall render_action_panel_4404bd(
 
   hooks.move_text(
       &fixed_text_layout_cursor(), nullptr, base_x, text_y);
-  hooks.render_status_4403aa(receiver, nullptr, 1U);
+  hooks.render_status_action_panel_main_render_dependencies(receiver, nullptr, 1U);
   hooks.set_surface_state(
       &fixed_text_layout_cursor(), nullptr, 4U);
   hooks.set_shadow_enabled(
@@ -435,7 +435,7 @@ void __fastcall render_action_panel_4404bd(
           sent_value, wrapping_add(sent_value, 0U - display_value), 1U);
       break;
     case 2U: {
-      if (hooks.predicate_449bac(selected_index) == 0U) {
+      if (hooks.predicate_action_panel_main_render_dependencies_slot_1(selected_index) == 0U) {
         text_y = wrapping_add(text_y, 0x14U);
         hooks.render_single_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
@@ -452,25 +452,25 @@ void __fastcall render_action_panel_4404bd(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value, wrapping_add(sent_value, 0U - display_value), 2U);
       }
-      result_value = hooks.action_score_43b73f(
+      result_value = hooks.action_score_default_action_score(
           receiver, nullptr, 1, selected_unit, selected_index);
       break;
     }
     case 3U:
-      if (hooks.predicate_449c55(selected_index) == 0U) {
+      if (hooks.predicate_action_panel_main_render_dependencies_slot_3(selected_index) == 0U) {
         text_y = wrapping_add(text_y, 0x14U);
         hooks.render_single_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value);
       } else {
-        display_value = hooks.action_value_43c548(
+        display_value = hooks.action_value_action_panel_main_render_dependencies(
             receiver, nullptr, selected_index, unit_index, 1);
         text_y = wrapping_add(text_y, 0x14U);
         hooks.render_dual_gauge(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value, wrapping_add(sent_value, display_value), 3U);
       }
-      result_value = hooks.action_score_43b73f(
+      result_value = hooks.action_score_default_action_score(
           receiver, nullptr, 1, selected_unit, selected_index);
       break;
     case 4U: {
@@ -487,7 +487,7 @@ void __fastcall render_action_panel_4404bd(
             0U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
             sent_value, wrapping_add(sent_value, display_value), 4U);
       } else {
-        display_value = hooks.item_value_41dd70(
+        display_value = hooks.item_value_action_display_delta_dependencies(
             item_record, nullptr);
         text_y = wrapping_add(text_y, 0x14U);
         hooks.render_single_gauge(
@@ -511,7 +511,7 @@ void __fastcall render_action_panel_4404bd(
         1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
         spirit_value);
   } else if (mode == 2U) {
-    if (hooks.predicate_449c36(selected_index) == 0U) {
+    if (hooks.predicate_action_panel_main_render_dependencies_slot_2(selected_index) == 0U) {
       text_y = wrapping_add(text_y, 0x18U);
       hooks.render_single_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
@@ -529,13 +529,13 @@ void __fastcall render_action_panel_4404bd(
           spirit_value, wrapping_add(spirit_value, 0U - display_value), 2U);
     }
   } else if (mode == 3U) {
-    if (hooks.predicate_449c7a(selected_index) == 0U) {
+    if (hooks.predicate_action_panel_main_render_dependencies_slot_4(selected_index) == 0U) {
       text_y = wrapping_add(text_y, 0x18U);
       hooks.render_single_gauge(
           1U, gauge_x, static_cast<std::int32_t>(text_y), action_record,
           spirit_value);
     } else {
-      display_value = hooks.action_value_43c548(
+      display_value = hooks.action_value_action_panel_main_render_dependencies(
           receiver, nullptr, selected_index, unit_index, 1);
       text_y = wrapping_add(text_y, 0x18U);
       hooks.render_dual_gauge(

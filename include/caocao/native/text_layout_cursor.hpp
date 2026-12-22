@@ -82,8 +82,8 @@ using TextGlyphDrawEntry = void(__cdecl*)(
 struct TextGlyphRenderDependencies {
   GlyphBitmapBuildEntry build_single_byte;
   GlyphBitmapBuildEntry build_double_byte;
-  TextGlyphConfigureEntry configure_47d239;
-  TextGlyphDrawEntry draw_47e382;
+  TextGlyphConfigureEntry configure_render_text_glyph;
+  TextGlyphDrawEntry draw_render_text_glyph;
 };
 
 TextCharacterParserDependencies&
@@ -94,9 +94,9 @@ void reset_text_glyph_render_dependencies() noexcept;
 
 // Native function 0x0040EAB7. Initializes the native text-layout object while
 // preserving the fields not named by the original instruction sequence.
-void* initialize_text_layout_40eab7(void* object) noexcept;
-void initialize_fixed_text_layout_40e480() noexcept;
-void initialize_fixed_text_layout_40e48a() noexcept;
+void* initialize_text_layout_initialize_fixed_text_layout(void* object) noexcept;
+void initialize_fixed_text_layout_main_slot_1() noexcept;
+void initialize_fixed_text_layout_main_slot_2() noexcept;
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept;
 void set_differential_fixed_text_layout_value(
     std::uint32_t address, std::uint32_t value) noexcept;

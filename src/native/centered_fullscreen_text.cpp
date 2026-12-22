@@ -24,11 +24,11 @@ T* native_pointer(std::uint32_t address) noexcept {
 }
 
 std::uint32_t __cdecl default_read_width() noexcept {
-  return window_module_metrics().value_486908;
+  return window_module_metrics().value_window_module_metrics_slot_5;
 }
 
 std::uint32_t __cdecl default_read_height() noexcept {
-  return window_module_metrics().value_48690c;
+  return window_module_metrics().value_window_module_metrics_slot_6;
 }
 
 void __fastcall default_set_state(
@@ -120,7 +120,7 @@ void __cdecl render_centered_fullscreen_text(char* text) noexcept {
   hooks.draw_rectangle(
       0, 0, static_cast<std::int32_t>(width - 1U),
       static_cast<std::int32_t>(height - 1U), 2);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
 
   const auto half_length = hooks.string_length(text) >> 1U;
   const auto text_x = static_cast<std::uint32_t>(centered_x) - half_length;
@@ -129,7 +129,7 @@ void __cdecl render_centered_fullscreen_text(char* text) noexcept {
   hooks.move_text(layout, nullptr, text_x, 1U);
   hooks.set_color(layout, nullptr, 0x12U);
   hooks.set_tail_color(layout, nullptr, 0U);
-  hooks.draw_text_40faa0(
+  hooks.draw_text_draw_action_value_record(
       layout, reinterpret_cast<const std::uint8_t*>(text));
 
   hooks.release_frame();

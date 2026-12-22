@@ -37,49 +37,49 @@ void __fastcall default_stop_direct_sound(
 std::uint32_t __fastcall default_get_field_14(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_455e44(object);
+  return field_u32_default_width(object);
 }
 
 void __fastcall default_set_field_14(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_455ea3(object, value);
+  store_u32_default_set_field_14(object, value);
 }
 
 std::uint32_t __fastcall default_get_field_18(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_455e6b(object);
+  return field_u32_default_height(object);
 }
 
 void __fastcall default_set_field_18(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_455eca(object, value);
+  store_u32_default_set_field_18(object, value);
 }
 
 std::uint32_t __fastcall default_get_field_1c(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_455e92(object);
+  return field_u32_default_get_field_1c(object);
 }
 
 void __fastcall default_set_field_1c(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_455e55(object, value);
+  store_u32_handle_window_size_message_slot_1(object, value);
 }
 
 std::uint32_t __fastcall default_get_field_20(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_455eb9(object);
+  return field_u32_default_get_field_20(object);
 }
 
 void __fastcall default_set_field_20(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_455e7c(object, value);
+  store_u32_handle_window_size_message_slot_2(object, value);
 }
 
 std::int32_t __fastcall default_resume_direct_sound(

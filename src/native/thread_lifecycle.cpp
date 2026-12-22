@@ -169,8 +169,8 @@ std::uint32_t start_thread_after_exit(ThreadLifecycleHost& host,
   while (thread_is_running(host, object) == 0) {
     host.pump_messages();
   }
-  store_u32_47c567(object, argument0);
-  store_u32_47c593(object, argument1);
+  store_u32_start_thread_after_exit_slot_1(object, argument0);
+  store_u32_start_thread_after_exit_slot_2(object, argument1);
   create_thread_object(
       host, object,
       reinterpret_cast<ThreadStartRoutine>(
@@ -249,7 +249,7 @@ std::uint32_t load_thread_file(ThreadStartDataHost& host,
     return 0;
   }
   (void)close_thread_file(host, file);
-  empty_thiscall_47c5a9(global_object);
+  empty_thiscall_load_thread_file(global_object);
   (void)close_thread_file(host, file);
   return 1;
 }

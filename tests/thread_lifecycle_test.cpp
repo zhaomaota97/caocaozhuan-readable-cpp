@@ -272,12 +272,12 @@ int main() {
   store<std::uint32_t>(object, 0x18, 0x11223344U);
   store<std::uint32_t>(object, 0x1C, 0x55667788U);
   store<std::uint32_t>(object, 0x20, 0x99AABBCCU);
-  check(field_u32_47c534(object.data()) == 0x11223344U);
-  check(field_u32_47c545(object.data()) == 0x55667788U);
-  check(field_u32_47c556(object.data()) == 0x99AABBCCU);
-  store_u32_47c567(object.data(), 0xDEADBEEFU);
-  store_u32_47c57d(object.data(), 0xCAFEBABEU);
-  store_u32_47c593(object.data(), 0x01234567U);
+  check(field_u32_invoke_slot_6(object.data()) == 0x11223344U);
+  check(field_u32_invoke_slot_7(object.data()) == 0x55667788U);
+  check(field_u32_invoke_slot_8(object.data()) == 0x99AABBCCU);
+  store_u32_start_thread_after_exit_slot_1(object.data(), 0xDEADBEEFU);
+  store_u32_invoke_slot_2(object.data(), 0xCAFEBABEU);
+  store_u32_start_thread_after_exit_slot_2(object.data(), 0x01234567U);
   check(load<std::uint32_t>(object, 0x18) == 0xDEADBEEFU);
   check(load<std::uint32_t>(object, 0x1C) == 0xCAFEBABEU);
   check(load<std::uint32_t>(object, 0x20) == 0x01234567U);

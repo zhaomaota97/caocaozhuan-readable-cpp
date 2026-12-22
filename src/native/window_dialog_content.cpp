@@ -111,13 +111,13 @@ std::int32_t __stdcall system_get_text_extent(
 void* __fastcall default_initialize_image_holder(
     void* holder, void*, std::uint32_t image_list,
     std::uint32_t image_index) noexcept {
-  return initialize_u32_pair_40b73e(holder, image_list, image_index);
+  return initialize_u32_pair_initialize_window_image_object(holder, image_list, image_index);
 }
 
 bool __fastcall default_global_predicate(const void* state) noexcept {
   if (state == nullptr) {
     const auto snapshot = global_state_snapshot();
-    state = &snapshot.value_492e20;
+    state = &snapshot.value_system_global_predicate;
   }
   return first_u32_equals_one(state) != 0U;
 }
@@ -133,7 +133,7 @@ std::uint32_t __fastcall default_read_global(const void* state) noexcept {
   // function 0x0040B0B8. Keep a null-safe backing value until the owning menu
   // subsystem exposes its setter.
   static std::uint32_t global_text = 0;
-  return state == nullptr ? global_text : field_u32_45f670(state);
+  return state == nullptr ? global_text : field_u32_add_available_actions(state);
 }
 
 void* __cdecl system_copy_string(

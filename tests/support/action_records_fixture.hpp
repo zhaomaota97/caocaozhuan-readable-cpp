@@ -272,7 +272,7 @@ inline std::string run(const detail::Vector& vector) {
   } else if (vector.operation == "branch_class") {
     result = action_branch_class(vector.entry_index);
   } else if (vector.operation == "score") {
-    result = action_record_score_407c0e(
+    result = action_record_score_default_record_score(
         record.data(), nullptr, vector.class_code);
   } else if (vector.operation == "score_500") {
     result = action_score_limit_500(record.data(), nullptr);

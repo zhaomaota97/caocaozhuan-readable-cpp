@@ -52,7 +52,7 @@ std::uint8_t __fastcall default_relation_gate(
     const void* acting_record, void*, const void* target_record,
     std::uint8_t, std::uint8_t action) noexcept {
   return random_less_than(
-      action_score_43b73f(
+      action_score_default_action_score(
           acting_record, nullptr, 0, target_record, action));
 }
 
@@ -65,17 +65,17 @@ std::uint32_t __cdecl default_validate_target(
 
 std::uint8_t __fastcall default_unit_is_friendly(
     const void* unit_record, void*) noexcept {
-  return field_u8_41c2b0(unit_record);
+  return field_u8_default_unit_is_friendly(unit_record);
 }
 
 std::uint32_t __fastcall default_unit_stat_2(
     const void* unit_record, void*) noexcept {
-  return unit_stat_43f5e3(unit_record, nullptr);
+  return unit_stat_default_unit_stat_2(unit_record, nullptr);
 }
 
 std::uint32_t __fastcall default_unit_condition(
     const void* unit_record, void*) noexcept {
-  const auto index = field_u32_45f670(unit_record);
+  const auto index = field_u32_add_available_actions(unit_record);
   return record_byte_2c(
       static_cast<const std::uint8_t*>(action_record(index)));
 }
@@ -88,14 +88,14 @@ std::uint8_t __fastcall default_target_action_type(
 std::uint8_t __fastcall default_action_class(
     const void* unit_record, void*) noexcept {
   return static_cast<std::uint8_t>(
-      action_class_43b470(unit_record, nullptr));
+      action_class_default_action_class(unit_record, nullptr));
 }
 
 std::uint8_t __cdecl default_action_state(std::uint8_t action) noexcept {
   const auto* const state = address_pointer(
       kActionStateBase + static_cast<std::uint32_t>(action) *
                              kActionStateStride);
-  return field_u8_43e320(state);
+  return field_u8_default_state(state);
 }
 
 std::uint32_t __fastcall default_record_has_marker(
@@ -117,12 +117,12 @@ std::uint32_t __cdecl default_random_below(
 
 std::uint32_t __fastcall default_unit_field_10(
     const void* unit_record, void*) noexcept {
-  return field_u32_472c90(unit_record);
+  return field_u32_default_attack_value(unit_record);
 }
 
 std::uint32_t __fastcall default_unit_field_14(
     const void* unit_record, void*) noexcept {
-  return field_u32_472840(unit_record);
+  return field_u32_default_movement_value(unit_record);
 }
 
 constexpr ActionPriorityDependencies kDefaultDependencies = {
@@ -245,7 +245,7 @@ std::uint32_t __fastcall action_priority(
   }
 
   const auto* const acting_action_record =
-      action_record(field_u32_45f670(acting_record));
+      action_record(field_u32_add_available_actions(acting_record));
   if (hooks.action_state(action) == 0U &&
       hooks.record_has_marker(
           acting_action_record, nullptr, 0x2FU) != 0U) {

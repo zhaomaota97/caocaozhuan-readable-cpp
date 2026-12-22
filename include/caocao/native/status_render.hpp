@@ -32,11 +32,11 @@ using StatusTileSourceEntry = std::uint32_t (__cdecl*)(
 
 struct StatusRenderDependencies {
   StatusSelectSurfaceEntry select_surface;
-  StatusConfigureSurfaceEntry configure_surface_47d1f1;
-  StatusCopyWordPairEntry copy_word_pair_42b040;
-  StatusStoreWordPairEntry store_word_pair_42ae60;
+  StatusConfigureSurfaceEntry configure_surface_render_title_list_row;
+  StatusCopyWordPairEntry copy_word_pair_status_render_dependencies;
+  StatusStoreWordPairEntry store_word_pair_status_render_dependencies;
   StatusNestedRecordOffsetEntry nested_record_offset;
-  StatusDrawBitmapEntry draw_bitmap_47e09b;
+  StatusDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
   StatusClipFootprintEntry clip_footprint;
 };
 
@@ -103,7 +103,7 @@ void redraw_status_map_flags() noexcept;
 void render_status_map_frame() noexcept;
 
 // Native function 0x00428B05. Render the status map frame and return zero.
-std::uint32_t render_status_map_428b05() noexcept;
+std::uint32_t render_status_map_status_record_dependencies() noexcept;
 
 // Native function 0x00428B11. Render the status map frame, restore the
 // loaded palette, and return zero.

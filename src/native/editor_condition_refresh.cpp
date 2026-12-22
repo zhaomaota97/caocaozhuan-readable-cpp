@@ -18,7 +18,7 @@ std::uint32_t __cdecl default_mode_is_three() noexcept {
 
 void __fastcall default_store_state(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u8_40be20(object, value);
+  store_u8_default_store_condition_byte_01(object, value);
 }
 
 void __fastcall default_refresh_map(void* object, void*) noexcept {

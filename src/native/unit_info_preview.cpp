@@ -115,27 +115,27 @@ std::uint8_t __fastcall default_hit_area_index(
 
 std::uint8_t __fastcall default_effect_area_index(
     const void* record, void*) noexcept {
-  return field_u8_425b50(record);
+  return field_u8_default_branch(record);
 }
 
 std::uint8_t __fastcall default_movement_value(
     const void* record, void*) noexcept {
-  return field_u8_425ad0(record);
+  return field_u8_default_unit_status(record);
 }
 
 std::uint8_t __fastcall default_class_index(
     const void* record, void*) noexcept {
-  return field_u8_43e320(record);
+  return field_u8_default_state(record);
 }
 
 std::uint8_t __fastcall default_tracker_y(
     const void* record, void*) noexcept {
-  return field_u8_41c330(record);
+  return field_u8_default_action_mode(record);
 }
 
 std::uint32_t __fastcall default_image_list(
     const void* source, void*) noexcept {
-  return field_u32_45f670(source);
+  return field_u32_add_available_actions(source);
 }
 
 void __fastcall default_move_to(

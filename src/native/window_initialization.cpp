@@ -17,9 +17,9 @@
 namespace caocao::native {
 namespace {
 
-alignas(4) std::uint8_t action_color_4b6cd8[0x14]{};
-alignas(4) std::uint8_t action_color_4b6a78[0x14]{};
-alignas(4) std::uint8_t action_color_4b74f0[0x14]{};
+alignas(4) std::uint8_t action_color_fixed_action_color_storage_slot_1[0x14]{};
+alignas(4) std::uint8_t action_color_fixed_action_color_storage_slot_2[0x14]{};
+alignas(4) std::uint8_t action_color_fixed_action_color_storage_slot_3[0x14]{};
 
 void __stdcall default_init_common_controls() noexcept {
   ::InitCommonControls();
@@ -38,7 +38,7 @@ std::intptr_t __stdcall default_send_message(
 }
 
 bool __cdecl default_construct_session(void* parent) noexcept {
-  return construct_session_window_476203(parent);
+  return construct_session_window_default_construct_session(parent);
 }
 
 void __cdecl default_enable_game_menu(std::uint32_t value) noexcept {
@@ -77,16 +77,16 @@ void reset_window_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void* fixed_action_color_storage_4b6cd8() noexcept {
-  return action_color_4b6cd8;
+void* fixed_action_color_storage_initialize_fixed_window_images_slot_1() noexcept {
+  return action_color_fixed_action_color_storage_slot_1;
 }
 
-void* fixed_action_color_storage_4b6a78() noexcept {
-  return action_color_4b6a78;
+void* fixed_action_color_storage_initialize_fixed_window_images_slot_2() noexcept {
+  return action_color_fixed_action_color_storage_slot_2;
 }
 
-void* fixed_action_color_storage_4b74f0() noexcept {
-  return action_color_4b74f0;
+void* fixed_action_color_storage_initialize_fixed_window_images_slot_3() noexcept {
+  return action_color_fixed_action_color_storage_slot_3;
 }
 
 std::int32_t __cdecl initialize_session_window(
@@ -114,18 +114,18 @@ void __cdecl configure_window_control(
 void __cdecl initialize_fixed_window_images() noexcept {
   auto& hooks = window_initialization_dependencies();
   (void)hooks.initialize_window_image(
-      fixed_action_color_storage_4b6cd8(), nullptr);
+      fixed_action_color_storage_initialize_fixed_window_images_slot_1(), nullptr);
   (void)hooks.initialize_window_image(
-      fixed_action_color_storage_4b6a78(), nullptr);
+      fixed_action_color_storage_initialize_fixed_window_images_slot_2(), nullptr);
   (void)hooks.initialize_window_image(
-      fixed_action_color_storage_4b74f0(), nullptr);
+      fixed_action_color_storage_initialize_fixed_window_images_slot_3(), nullptr);
 }
 
 void __cdecl destroy_fixed_window_images() noexcept {
   auto& hooks = window_initialization_dependencies();
-  hooks.destroy_object(fixed_action_color_storage_4b74f0(), nullptr);
-  hooks.destroy_object(fixed_action_color_storage_4b6a78(), nullptr);
-  hooks.destroy_object(fixed_action_color_storage_4b6cd8(), nullptr);
+  hooks.destroy_object(fixed_action_color_storage_initialize_fixed_window_images_slot_3(), nullptr);
+  hooks.destroy_object(fixed_action_color_storage_initialize_fixed_window_images_slot_2(), nullptr);
+  hooks.destroy_object(fixed_action_color_storage_initialize_fixed_window_images_slot_1(), nullptr);
 }
 
 }  // namespace caocao::native

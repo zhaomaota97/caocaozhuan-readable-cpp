@@ -35,12 +35,12 @@ struct UnitEffectDependencies {
   UnitEffectRecordOffsetEntry record_coordinates;
   UnitEffectConfigureCameraEntry configure_camera;
   UnitEffectTileOriginEntry tile_origin;
-  UnitEffectAttributeEntry attack_41df90;
+  UnitEffectAttributeEntry attack_unit_effect_dependencies;
   UnitEffectAttributeEntry defense;
   UnitEffectAttributeEntry spirit;
   UnitEffectAttributeEntry burst;
   UnitEffectAttributeEntry morale;
-  UnitEffectAttributeEntry movement_425b30;
+  UnitEffectAttributeEntry movement_unit_effect_dependencies;
   UnitEffectLookupEntry lookup_container;
   UnitEffectResourceLoadEntry load_resource;
   UnitEffectAddRecordEntry add_record;

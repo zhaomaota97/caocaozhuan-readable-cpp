@@ -30,7 +30,7 @@ using ActionGaugeRenderFormattedEntry = void (__cdecl*)(
 struct ActionGaugeRenderDependencies {
   ActionGaugeRenderVoidEntry retain_frame;
   ActionGaugeRenderFillEntry fill_rectangle;
-  ActionGaugeRenderLookupEntry lookup_47fa40;
+  ActionGaugeRenderLookupEntry lookup_draw_action_value_record;
   ActionGaugeRenderPaletteEntry expand_palette;
   ActionGaugeRenderRectangleEntry draw_rectangle;
   ActionGaugeRenderVoidEntry release_frame;

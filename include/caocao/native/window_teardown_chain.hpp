@@ -16,8 +16,8 @@ struct WindowTeardownDependencies {
   WindowTeardownUnlinkEntry unlink_tracker;
   WindowTeardownShowEntry show_window;
   WindowTeardownSetParentEntry set_parent;
-  WindowTeardownGlobalEntry window_4b5ff8;
-  WindowTeardownGlobalEntry window_4b5ffc;
+  WindowTeardownGlobalEntry window_detach_window_pair_slot_1;
+  WindowTeardownGlobalEntry window_detach_window_pair_slot_2;
   WindowTeardownGlobalEntry main_window;
   WindowTeardownGlobalEntry tracker_map;
   WindowTeardownChainEntry teardown_chain;

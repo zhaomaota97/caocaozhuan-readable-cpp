@@ -14,10 +14,10 @@ using UnitRangeExpandEntry = std::uint8_t(__fastcall*)(
     std::uint32_t mode, std::uint8_t flags, std::uint8_t blocked) noexcept;
 
 struct UnitRangeCheckDependencies {
-  UnitRangeStatusEntry status_425ad0;
+  UnitRangeStatusEntry status_unit_range_check_dependencies;
   UnitRangeGlobalEntry global_flags;
   UnitRangeGlobalEntry default_result;
-  UnitRangeCoordinateEntry coordinates_403360;
+  UnitRangeCoordinateEntry coordinates_render_campaign_transition_second_page;
   UnitRangeExpandEntry expand_range;
 };
 

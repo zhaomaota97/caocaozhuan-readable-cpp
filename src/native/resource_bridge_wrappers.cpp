@@ -76,7 +76,7 @@ std::uint32_t construct_fixed(
     std::uint32_t receiver, std::uint32_t resource_name,
     std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
-  return resource_bridge_dependencies().construct_40b153(
+  return resource_bridge_dependencies().construct_resource_bridge_dependencies_slot_3(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(receiver)),
       nullptr, resource_name, first, second, third, 0x64U);
 }
@@ -94,7 +94,7 @@ void reset_resource_bridge_dependencies() noexcept {
 std::uint32_t __fastcall initialize_resource_state(
     void* receiver, void*) noexcept {
   const auto queried = static_cast<std::uint8_t>(
-      resource_bridge_dependencies().query_41a284(0x6BU));
+      resource_bridge_dependencies().query_resource_bridge_dependencies(0x6BU));
   if (load_i32(receiver) < 5) {
     return resource_bridge_dependencies().apply(
         receiver, nullptr, queried, 0U);
@@ -106,7 +106,7 @@ std::uint32_t __fastcall construct_resource_bridge(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
-  (void)resource_bridge_dependencies().construct_40b19e(
+  (void)resource_bridge_dependencies().construct_resource_bridge_dependencies_slot_1(
       receiver, nullptr, first, second, third, fourth, fifth);
   return pointer_value(receiver);
 }
@@ -115,7 +115,7 @@ std::uint32_t __fastcall construct_icon_bridge(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth,
     std::uint32_t fifth) noexcept {
-  (void)resource_bridge_dependencies().construct_40b338(
+  (void)resource_bridge_dependencies().construct_resource_bridge_dependencies_slot_2(
       receiver, nullptr,
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(first)),
       second, third, fourth, fifth);
@@ -130,7 +130,7 @@ std::uint32_t __fastcall construct_icon_resource(
   auto& hooks = resource_bridge_dependencies();
   const auto module = hooks.load_library(
       hooks.build_library_path(resource_name));
-  const auto constructed = hooks.construct_40b19e(
+  const auto constructed = hooks.construct_resource_bridge_dependencies_slot_1(
       receiver, nullptr, module, second, third, fourth, 100U);
   store_u32(receiver, constructed);
   (void)hooks.free_library(module);

@@ -16,8 +16,8 @@ const void* __cdecl default_unit_record(
 
 const ActionConditionRatioDependencies kDefaultDependencies = {
     &default_unit_record,
-    &unit_stat_43f631,
-    &unit_stat_43f67f,
+    &unit_stat_default_unit_stat_3,
+    &unit_stat_default_unit_stat_4,
     &record_has_marker,
 };
 
@@ -89,11 +89,11 @@ std::uint32_t __fastcall action_condition_marker_ratio(
 std::uint32_t __fastcall action_condition_ratio_405ce6_with_dependencies(
     const void* receiver, void*,
     ActionConditionRatioDependencies& hooks) noexcept {
-  const auto value = hooks.value_43f631(
+  const auto value = hooks.value_action_condition_ratio_405ce6_with_dependencies(
       pointer_at_receiver_0c(receiver), nullptr);
   const auto unit_record = hooks.unit_record(
       unit_index_from_receiver(receiver));
-  const auto unit_value = hooks.value_43f631(unit_record, nullptr);
+  const auto unit_value = hooks.value_action_condition_ratio_405ce6_with_dependencies(unit_record, nullptr);
   return ratio_bands(value, unit_value, value, unit_value * 3U);
 }
 
@@ -101,12 +101,12 @@ std::uint32_t __fastcall
 action_condition_marker_ratio_405d69_with_dependencies(
     const void* receiver, void*,
     ActionConditionRatioDependencies& hooks) noexcept {
-  const auto value = hooks.value_43f67f(
+  const auto value = hooks.value_fastcallaction_condition_marker_ratio_405d69_with_dependencies(
       pointer_at_receiver_0c(receiver), nullptr);
   const auto unit_record = hooks.unit_record(
       unit_index_from_receiver(receiver));
-  const auto unit_value = hooks.value_43f67f(unit_record, nullptr);
-  const auto marker = hooks.marker_407a09(
+  const auto unit_value = hooks.value_fastcallaction_condition_marker_ratio_405d69_with_dependencies(unit_record, nullptr);
+  const auto marker = hooks.marker_action_condition_ratio_dependencies(
       const_cast<void*>(pointer_at_receiver_08(receiver)), nullptr, 0x29);
   if (marker != 0U) return (marker & 0xFFFFFF00U) | 100U;
   return ratio_bands(value, unit_value, value, marker);

@@ -84,7 +84,7 @@ TextGlyphRenderDependencies glyph_dependencies = kDefaultGlyphDependencies;
 
 }  // namespace
 
-void* initialize_text_layout_40eab7(void* object) noexcept {
+void* initialize_text_layout_initialize_fixed_text_layout(void* object) noexcept {
   auto* bytes = static_cast<std::uint8_t*>(object);
   store_u32_le(bytes, 0x04, 0);
   store_u32_le(bytes, 0x08, 0);
@@ -103,12 +103,12 @@ void* initialize_text_layout_40eab7(void* object) noexcept {
   return object;
 }
 
-void initialize_fixed_text_layout_40e48a() noexcept {
-  (void)initialize_text_layout_40eab7(fixed_text_layout_state.data());
+void initialize_fixed_text_layout_main_slot_2() noexcept {
+  (void)initialize_text_layout_initialize_fixed_text_layout(fixed_text_layout_state.data());
 }
 
-void initialize_fixed_text_layout_40e480() noexcept {
-  initialize_fixed_text_layout_40e48a();
+void initialize_fixed_text_layout_main_slot_1() noexcept {
+  initialize_fixed_text_layout_main_slot_2();
 }
 
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept {
@@ -484,8 +484,8 @@ std::uint32_t __fastcall render_text_glyph(
   if (cursor.shadow_enabled != 0U) {
     std::array<std::uint8_t, 0x80> shadow{};
     dilate_text_glyph(glyph.data(), shadow.data(), glyph_width);
-    dependencies.configure_47d239(4U, cursor.shadow_index, 0U);
-    dependencies.draw_47e382(
+    dependencies.configure_render_text_glyph(4U, cursor.shadow_index, 0U);
+    dependencies.draw_render_text_glyph(
         x << 3U, y, glyph_width << 3U, 0x10U, shadow.data());
   }
 
@@ -511,25 +511,25 @@ std::uint32_t __fastcall render_text_glyph(
           }
         }
       }
-      dependencies.configure_47d239(0U, cursor.surface.color, 0U);
-      dependencies.draw_47e382(x << 3U, y, 0x20U, 0x20U, scaled.data());
+      dependencies.configure_render_text_glyph(0U, cursor.surface.color, 0U);
+      dependencies.draw_render_text_glyph(x << 3U, y, 0x20U, 0x20U, scaled.data());
     }
-    dependencies.configure_47d239(0U, cursor.surface.color, 0U);
-    dependencies.draw_47e382(
+    dependencies.configure_render_text_glyph(0U, cursor.surface.color, 0U);
+    dependencies.draw_render_text_glyph(
         x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
     if (render_mode == 0U) {
-      dependencies.configure_47d239(0U, cursor.surface.color, 0U);
-      dependencies.draw_47e382(
+      dependencies.configure_render_text_glyph(0U, cursor.surface.color, 0U);
+      dependencies.draw_render_text_glyph(
           x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
     }
   } else {
-    dependencies.configure_47d239(
+    dependencies.configure_render_text_glyph(
         0U, cursor.surface.color, cursor.surface.tail_color);
-    dependencies.draw_47e382(
+    dependencies.draw_render_text_glyph(
         x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
   }
 
-  dependencies.configure_47d239(
+  dependencies.configure_render_text_glyph(
       cursor.surface.surface_state, cursor.surface.color,
       cursor.surface.tail_color);
   return 0;

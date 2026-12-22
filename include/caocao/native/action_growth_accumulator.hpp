@@ -12,9 +12,9 @@ using ActionGrowthSubtractEntry = std::uint32_t(__cdecl*)(
     std::uint32_t value, std::uint32_t amount) noexcept;
 
 struct ActionGrowthAccumulatorDependencies {
-  ActionGrowthIndexedByteEntry indexed_byte_4095a0;
+  ActionGrowthIndexedByteEntry indexed_byte_action_growth_accumulator_dependencies;
   ActionGrowthTierEntry tier;
-  ActionGrowthSubtractEntry saturating_subtract_47fa9e;
+  ActionGrowthSubtractEntry saturating_subtract_calculate_action_growth_4089cb_with_dependencies;
 };
 
 ActionGrowthAccumulatorDependencies&

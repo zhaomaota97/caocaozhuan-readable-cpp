@@ -73,12 +73,12 @@ inline void append_method_event(const char* method, void* receiver) {
   context().events += ";";
 }
 
-inline std::uint32_t __cdecl call_33359() noexcept {
+inline std::uint32_t __cdecl call_small_passthrough_wrapper_dependencies_slot_1() noexcept {
   context().events += "call=00033359;";
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl call_7650f(void* argument) noexcept {
+inline std::uint32_t __cdecl call_small_passthrough_wrapper_dependencies_slot_2(void* argument) noexcept {
   context().events += "call=0007650f:argument=";
   context().events += hex32(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(argument)));
@@ -86,7 +86,7 @@ inline std::uint32_t __cdecl call_7650f(void* argument) noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl call_76612(void* argument) noexcept {
+inline std::uint32_t __cdecl call_small_passthrough_wrapper_dependencies_slot_3(void* argument) noexcept {
   context().events += "call=00076612:argument=";
   context().events += hex32(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(argument)));
@@ -94,7 +94,7 @@ inline std::uint32_t __cdecl call_76612(void* argument) noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl call_81670(std::uint32_t code,
+inline std::uint32_t __cdecl call_exit_dispatch(std::uint32_t code,
                                         std::uint32_t second,
                                         std::uint32_t third) noexcept {
   context().events += "call=00081670:code=" + hex32(code) +
@@ -102,48 +102,48 @@ inline std::uint32_t __cdecl call_81670(std::uint32_t code,
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall call_40e460(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall call_run_slot_1(void* receiver, void*) noexcept {
   append_method_event("0000e460", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall call_18b40(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall call_small_passthrough_wrapper_dependencies_slot_4(void* receiver, void*) noexcept {
   append_method_event("00018b40", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall call_75790(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall call_small_passthrough_wrapper_dependencies_slot_5(void* receiver, void*) noexcept {
   append_method_event("00075790", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall call_726a0(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall call_small_passthrough_wrapper_dependencies_slot_6(void* receiver, void*) noexcept {
   append_method_event("000726a0", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall call_7443f(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall call_small_passthrough_wrapper_dependencies_slot_7(void* receiver, void*) noexcept {
   append_method_event("0007443f", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall call_744d4(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall call_micro_wrapper_dependencies_slot_7(void* receiver, void*) noexcept {
   append_method_event("000744d4", receiver);
   return context().vector->callee_result;
 }
 
 inline void install_dependencies() {
   caocao::native::small_passthrough_wrapper_dependencies() = {
-      &call_33359,
-      &call_7650f,
-      &call_76612,
-      &call_81670,
-      &call_40e460,
-      &call_18b40,
-      &call_75790,
-      &call_726a0,
-      &call_7443f,
-      &call_744d4,
+      &call_small_passthrough_wrapper_dependencies_slot_1,
+      &call_small_passthrough_wrapper_dependencies_slot_2,
+      &call_small_passthrough_wrapper_dependencies_slot_3,
+      &call_exit_dispatch,
+      &call_run_slot_1,
+      &call_small_passthrough_wrapper_dependencies_slot_4,
+      &call_small_passthrough_wrapper_dependencies_slot_5,
+      &call_small_passthrough_wrapper_dependencies_slot_6,
+      &call_small_passthrough_wrapper_dependencies_slot_7,
+      &call_micro_wrapper_dependencies_slot_7,
   };
 }
 
@@ -159,20 +159,20 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0041590DU: result = call_33359_and_return_one(); break;
-    case 0x00476870U: result = invoke_fixed_4b7514_476870(); break;
-    case 0x00476882U: result = invoke_fixed_4b7518_476882(); break;
+    case 0x00476870U: result = invoke_fixed_default_compact_text(); break;
+    case 0x00476882U: result = invoke_fixed_default_wait(); break;
     case 0x00481630U:
-      result = exit_dispatch_481630(vector.receiver_or_argument);
+      result = exit_dispatch_run_slot_1(vector.receiver_or_argument);
       break;
     case 0x00481650U:
-      result = exit_dispatch_481650(vector.receiver_or_argument);
+      result = exit_dispatch_run_slot_2(vector.receiver_or_argument);
       break;
-    case 0x0040DF90U: result = destroy_40df90(receiver, nullptr); break;
-    case 0x00418A10U: result = destroy_418a10(receiver, nullptr); break;
-    case 0x00472660U: result = destroy_472660(receiver, nullptr); break;
-    case 0x00472680U: result = destroy_472680(receiver, nullptr); break;
-    case 0x004743CEU: result = initialize_4743ce(receiver, nullptr); break;
-    case 0x00474619U: result = destroy_474619(receiver, nullptr); break;
+    case 0x0040DF90U: result = destroy_destroy_lambda_members(receiver, nullptr); break;
+    case 0x00418A10U: result = destroy_run_slot_1(receiver, nullptr); break;
+    case 0x00472660U: result = destroy_run_slot_2(receiver, nullptr); break;
+    case 0x00472680U: result = destroy_run_slot_3(receiver, nullptr); break;
+    case 0x004743CEU: result = initialize_test_terminate_default_chain(receiver, nullptr); break;
+    case 0x00474619U: result = destroy_system_close_audio(receiver, nullptr); break;
     default:
       reset_small_passthrough_wrapper_dependencies();
       return {};

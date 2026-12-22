@@ -135,7 +135,7 @@ void __cdecl present_startup_logo() noexcept {
 
   holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
+  access.draw_bitmap_draw_map_viewport_border(0U, 0x28U, 0x280U, 400U, holder);
   while (access.read_logo_loop() > 0U) {
     access.wait_tick();
   }
@@ -165,7 +165,7 @@ void __cdecl present_scene_logo() noexcept {
 
   const auto draw_data = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.draw_bitmap_47e09b(0U, 0U, 0x280U, 0x1E0U, draw_data);
+  access.draw_bitmap_draw_map_viewport_border(0U, 0U, 0x280U, 0x1E0U, draw_data);
   access.wait_tick();
   access.flush_input();
   access.queue_scene(1U);
@@ -202,12 +202,12 @@ void __cdecl present_startup_title() noexcept {
 
   holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
+  access.draw_bitmap_draw_map_viewport_border(0U, 0x28U, 0x280U, 400U, holder);
   for (std::uint32_t index = 0; index < 3U; ++index) {
     if (access.query_icon(index) == 0U) continue;
     holder = access.query_holder(
         native_pointer(0x004AE4C8U), nullptr, index << 12U, 0U, 4U);
-    access.draw_bitmap_47e09b(
+    access.draw_bitmap_draw_map_viewport_border(
         0xBCU + index * 100U, 0x154U, 0x40U, 0x40U, holder);
   }
 
@@ -216,18 +216,18 @@ void __cdecl present_startup_title() noexcept {
   access.destruct_context(&context, nullptr);
 }
 
-std::uint32_t __cdecl initialize_startup_scene_42b95e() noexcept {
+std::uint32_t __cdecl initialize_startup_scene_run() noexcept {
   auto& access = startup_scene_dependencies();
 
   access.control_audio(0U);
   access.apply_global_mode(
       native_pointer(0x004AC63CU), nullptr, 0U);
-  access.size_window_47ec82(
+  access.size_window_startup_scene_dependencies(
       access.screen_first, access.screen_second - 0x28U, 1U);
   access.renderer_reset();
   access.initialize_renderer(
       native_pointer(0x004BCBC4U), nullptr);
-  access.initialize_scene_42c89c();
+  access.initialize_scene_startup_scene_dependencies();
   access.initialize_buffers();
   access.configure_sequence(0U, 2U);
   access.finish_frame();

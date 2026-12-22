@@ -266,7 +266,7 @@ std::intptr_t __stdcall action_panel_dialog_proc(
 // panel-open sound when the panel is hidden, refresh the panel for that action
 // record, redraw its three native child controls, restore it, and select the
 // primary drawing surface.
-void __cdecl refresh_action_panel_479728(std::uint32_t action_index) noexcept;
+void __cdecl refresh_action_panel_redraw_action_panel_with(std::uint32_t action_index) noexcept;
 
 // Native function 0x00479795. In mode three rebuild the split identity table
 // with selector one, then retry with selector zero when the identity is absent.

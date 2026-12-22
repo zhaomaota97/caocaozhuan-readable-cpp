@@ -41,7 +41,7 @@ constexpr DirectSoundDependencies kDefaultDependencies = {
     &default_play_sound,
     &default_get_current_directory,
     &default_wait,
-    &read_global_4b0770,
+    &read_global_pulse_status_mask,
 };
 
 DirectSoundDependencies dependencies = kDefaultDependencies;
@@ -96,7 +96,7 @@ void reset_direct_sound_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall stop_direct_sound_474652(DirectSoundState* state) noexcept {
+void __fastcall stop_direct_sound_play_direct_sound(DirectSoundState* state) noexcept {
   (void)direct_sound_dependencies().play_sound(nullptr, 0U);
   state->current_sound = -1;
   state->auxiliary = 0U;
@@ -109,8 +109,8 @@ void __fastcall play_sound_reset(
   (void)play_direct_sound(state, sound, mode, 0);
 }
 
-void __fastcall stop_direct_sound_47463f(DirectSoundState* state) noexcept {
-  stop_direct_sound_474652(state);
+void __fastcall stop_direct_sound_stop_direct_sound_adapter(DirectSoundState* state) noexcept {
+  stop_direct_sound_play_direct_sound(state);
 }
 
 void __fastcall play_direct_sound_forced(
@@ -164,18 +164,18 @@ std::int32_t __fastcall play_direct_sound(
       (void)hooks.play_sound(path.c_str(), kBaseFlags | kSndNoStop);
       return 1;
     }
-    stop_direct_sound_474652(state);
+    stop_direct_sound_play_direct_sound(state);
     state->current_sound = sound;
     return hooks.play_sound(path.c_str(), kBaseFlags);
   }
 
   if (mode == 0xffff) {
-    stop_direct_sound_474652(state);
+    stop_direct_sound_play_direct_sound(state);
     state->current_sound = sound;
     return hooks.play_sound(path.c_str(), kBaseFlags);
   }
 
-  stop_direct_sound_474652(state);
+  stop_direct_sound_play_direct_sound(state);
   if (mode == 0) {
     state->current_sound = sound;
     return hooks.play_sound(path.c_str(), kBaseFlags | kSndLoop);
@@ -197,10 +197,10 @@ void __fastcall play_direct_sound_selector(
     DirectSoundState* state, void*, std::int32_t sound,
     std::int32_t mode) noexcept {
   if (mode == 0) {
-    stop_direct_sound_474652(state);
+    stop_direct_sound_play_direct_sound(state);
     (void)start_looping_direct_sound(state, nullptr, sound);
   } else if (mode == 0xff) {
-    stop_direct_sound_474652(state);
+    stop_direct_sound_play_direct_sound(state);
   } else if (mode == 1) {
     play_sound_reset(state, sound, 1);
   } else {

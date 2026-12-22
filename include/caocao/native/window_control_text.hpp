@@ -63,7 +63,7 @@ struct WindowControlTextDependencies {
   ControlTextGetClientRectangleEntry get_client_rectangle;
   ControlTextGetWindowTextEntry get_window_text;
   ControlTextIsWindowEnabledEntry is_window_enabled;
-  ControlTextDraw471411Entry draw_471411;
+  ControlTextDraw471411Entry draw_window_control_text_dependencies;
 };
 
 WindowControlTextDependencies&

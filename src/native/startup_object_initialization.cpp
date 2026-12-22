@@ -50,7 +50,7 @@ void* initialize_large_scene(void* object) noexcept {
 
 void* initialize_registry_state(void* object) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
-  (void)clear_first_u32_403320(bytes + 0x08);
+  (void)clear_first_u32_default_init_holder(bytes + 0x08);
   (void)initialize_render_state(bytes + 0x1c);
   (void)initialize_palette_state(bytes + 0x30);
   store_u8(object, 0x58, 0);

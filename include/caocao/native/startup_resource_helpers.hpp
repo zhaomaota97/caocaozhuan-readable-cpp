@@ -25,7 +25,7 @@ using StartupActionEntry = void(__cdecl*)() noexcept;
 using StartupShutdownEntry = void(__cdecl*)(std::uint32_t mode) noexcept;
 
 struct StartupResourceDependencies {
-  StartupResourceAllocatorEntry allocate_47f975;
+  StartupResourceAllocatorEntry allocate_startup_resource_dependencies;
   StartupResourceFatalEntry fatal;
   StartupResourceLoadEntry load_logo;
   StartupMessageLoadEntry load_message;

@@ -86,7 +86,7 @@ void __cdecl reset_fixed_window_object() noexcept {
 
 void __cdecl reset_window_object_and_register_exit() noexcept {
   reset_fixed_window_object();
-  (void)register_exit_callback_0045F86E();
+  (void)register_fixed_exit_callback_slot_32();
 }
 
 }  // namespace caocao::native

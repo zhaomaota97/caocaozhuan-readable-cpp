@@ -67,15 +67,15 @@ std::int32_t __fastcall compare_action_state_values(
                         static_cast<std::uint32_t>(right));
     case 1:
       return static_cast<std::int32_t>(
-          static_cast<std::uint32_t>(field_u8_43e320(
+          static_cast<std::uint32_t>(field_u8_default_state(
               action_state_record(left))) -
-          static_cast<std::uint32_t>(field_u8_43e320(
+          static_cast<std::uint32_t>(field_u8_default_state(
               action_state_record(right))));
     case 2:
       return static_cast<std::int32_t>(
-          static_cast<std::uint32_t>(field_u8_425ad0(
+          static_cast<std::uint32_t>(field_u8_default_unit_status(
               action_state_record(left))) -
-          static_cast<std::uint32_t>(field_u8_425ad0(
+          static_cast<std::uint32_t>(field_u8_default_unit_status(
               action_state_record(right))));
     default:
       return 0;

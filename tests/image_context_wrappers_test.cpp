@@ -68,19 +68,19 @@ std::uintptr_t execute(const Vector& vector, std::string& events) {
       result = cleanup_palette_context();
       break;
     case Operation::list_0c:
-      result = destroy_image_list_00492e0c_40b5ff();
+      result = destroy_image_list_execute_slot_1();
       break;
     case Operation::list_10:
-      result = destroy_image_list_00492e10_40b64b();
+      result = destroy_image_list_execute_slot_2();
       break;
     case Operation::list_18:
-      result = destroy_image_list_00492e18_40b697();
+      result = destroy_image_list_execute_slot_3();
       break;
     case Operation::list_14:
-      result = destroy_image_list_00492e14_40b6e3();
+      result = destroy_image_list_execute_slot_4();
       break;
     case Operation::list_1c:
-      result = destroy_image_list_00492e1c_40b72f();
+      result = destroy_image_list_execute_slot_5();
       break;
   }
   events = state.events.str();

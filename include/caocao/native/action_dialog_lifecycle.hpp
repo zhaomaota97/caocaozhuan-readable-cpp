@@ -32,7 +32,7 @@ std::uint32_t __cdecl open_action_dialog() noexcept;
 
 // Native function 0x00479BBD. Prepare the secondary dialog only after the open
 // path returns nonzero, preserving the native boolean result.
-bool __cdecl initialize_action_dialog_479bbd() noexcept;
+bool __cdecl initialize_action_dialog_main() noexcept;
 
 // Native function 0x00479BD9. Hide the secondary action dialog, then run the
 // fixed session-close sequence through 0x0047645E.

@@ -16,19 +16,19 @@ struct CampaignTransitionFourthPageDependencies {
   CampaignSecondPageTileEntry clear_tile;
   CampaignSecondPageEventEntry event;
   CampaignSecondPageRestoreEntry restore;
-  CampaignSecondPageSelectionEntry select_457428;
+  CampaignSecondPageSelectionEntry select_campaign_transition_first_page_dependencies;
   CampaignSecondPageDeadlineEntry set_deadline;
-  void (__cdecl* wait_42c4e0)() noexcept;
-  CampaignSecondPageSoundEntry sound_47467a;
+  void (__cdecl* wait_animate_action_unit_frames)() noexcept;
+  CampaignSecondPageSoundEntry sound_render_campaign_transition_third_page;
   CampaignFourthPageHoverEntry hover;
   CampaignSecondPageMethodEntry refresh_state;
   CampaignSecondPageMethodEntry refresh_region;
-  CampaignSecondPageCoordinatesEntry coordinates_403360;
+  CampaignSecondPageCoordinatesEntry coordinates_render_campaign_transition_second_page;
   CampaignSecondPageCopyEntry copy_coordinates;
   CampaignSecondPageActionRestoreEntry action_restore;
-  CampaignSecondPageMethodEntry reset_44049e;
-  std::uint16_t* coordinate_4b2c18;
-  std::uint32_t* object_4b2c04;
+  CampaignSecondPageMethodEntry reset_campaign_transition_first_page;
+  std::uint16_t* coordinate_render_campaign_transition_fourth_page;
+  std::uint32_t* object_render_campaign_transition_second_page;
   std::uint32_t* record;
 };
 

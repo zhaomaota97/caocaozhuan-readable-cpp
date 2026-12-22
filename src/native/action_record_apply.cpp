@@ -47,7 +47,7 @@ void default_subtract(void* state, std::uint32_t amount) noexcept {
 }
 
 void* default_initialize_object(void* object) noexcept {
-  return initialize_vtable_472e50(object, nullptr);
+  return initialize_vtable_default_initialize_object(object, nullptr);
 }
 
 void default_destroy_object(void* object) noexcept {
@@ -65,7 +65,7 @@ void default_end_capture(void* object) noexcept {
 std::int32_t default_calculate(
     void* object, std::uintptr_t window, std::uint32_t action,
     std::uint8_t factor, std::uint32_t flag) noexcept {
-  return initialize_quantity_dialog_46dd57(
+  return initialize_quantity_dialog_default_calculate(
       object, nullptr, reinterpret_cast<void*>(window), action, factor, flag);
 }
 
@@ -149,7 +149,7 @@ std::uint32_t __fastcall apply_action_record(
   }
 
   std::array<std::uint32_t, 20> object{};
-  hooks.initialize_object_472e50(object.data());
+  hooks.initialize_object_action_dialog_quantity_apply_dependencies(object.data());
   auto* const bytes = reinterpret_cast<std::uint8_t*>(receiver);
   const auto dialog = static_cast<std::uintptr_t>(
       *reinterpret_cast<const std::uint32_t*>(bytes + 0x0C));
@@ -161,7 +161,7 @@ std::uint32_t __fastcall apply_action_record(
       object.data(), dialog, action, factor, 1U);
   hooks.end_capture(receiver);
   if (quantity < 1) {
-    hooks.destroy_object_472ef0(object.data());
+    hooks.destroy_object_apply_action_record(object.data());
     return 0U;
   }
 
@@ -174,13 +174,13 @@ std::uint32_t __fastcall apply_action_record(
   const std::uint32_t consumed =
       unit_cost * static_cast<std::uint32_t>(quantity);
   const std::uint32_t old_total = hooks.current_value(state);
-  hooks.subtract_40dc23(state, consumed);
+  hooks.subtract_action_record_apply_dependencies(state, consumed);
   const std::uint32_t new_total = hooks.current_value(state);
   hooks.set_total_475(dialog, new_total);
 
   for (std::int32_t index = 0;
-       index < hooks.count_41c3c0(receiver); ++index) {
-    const std::uint8_t* const selected = hooks.select_463f9c(receiver, index);
+       index < hooks.count_action_dialog_selection_commit_dependencies(receiver); ++index) {
+    const std::uint8_t* const selected = hooks.select_action_dialog_entry_dependencies(receiver, index);
     const std::uint32_t selected_cost = hooks.measure(
         action_table_entry(selected[0]));
     if (selected_cost <= old_total) {
@@ -193,7 +193,7 @@ std::uint32_t __fastcall apply_action_record(
   }
 
   hooks.redraw(receiver, record);
-  hooks.destroy_object_472ef0(object.data());
+  hooks.destroy_object_apply_action_record(object.data());
   return 1U;
 }
 

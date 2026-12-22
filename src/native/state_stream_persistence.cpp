@@ -55,7 +55,7 @@ std::uint32_t __fastcall default_read_file(
     void* file, void*, std::uint32_t offset, void* buffer,
     std::uint32_t bytes) noexcept {
   seek_file(file, nullptr, static_cast<std::int32_t>(offset), 0U);
-  return read_file_419102(file, nullptr, buffer, bytes);
+  return read_file_default_read_file(file, nullptr, buffer, bytes);
 }
 
 std::uint32_t __fastcall default_write_file(
@@ -120,7 +120,7 @@ StateStreamPersistenceDependencies dependencies = kDefaultDependencies;
 std::uint32_t lookup_offset(
     StateStreamPersistenceDependencies& access, std::uintptr_t container,
     std::uint32_t offset) noexcept {
-  return access.lookup_47fa40(
+  return access.lookup_draw_action_value_record(
       reinterpret_cast<void*>(container), nullptr, offset, 0U, 4U);
 }
 
@@ -138,7 +138,7 @@ void reset_state_stream_persistence_dependencies() noexcept {
 void __fastcall write_state_stream(
     void* object, void* unused_edx, void* file) noexcept {
   auto& access = state_stream_persistence_dependencies();
-  access.update_cursor_42b81b(0x0E);
+  access.update_cursor_write_state_stream(0x0E);
   auto* const buffer = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(lookup_offset(
           access, kUnitStreamContainer, 0U)));
@@ -159,21 +159,21 @@ void __fastcall write_state_stream(
   auto* const map = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(lookup_offset(
           access, kMapContainer, kMapBlockOffset)));
-  access.copy_47fcfd(map, cursor, kMapBlockSize);
+  access.copy_preview_action_special_image(map, cursor, kMapBlockSize);
   const auto bytes = static_cast<std::uint32_t>(
       kMapBlockSize + (cursor - buffer));
-  (void)access.write_file_41929a(file, nullptr, 0U, buffer, bytes);
-  access.update_cursor_42b81b(0);
+  (void)access.write_file_state_stream_persistence_dependencies(file, nullptr, 0U, buffer, bytes);
+  access.update_cursor_write_state_stream(0);
 }
 
 void __fastcall read_state_stream(
     void* object, void* unused_edx, void* file) noexcept {
   auto& access = state_stream_persistence_dependencies();
-  access.update_cursor_42b81b(0x0E);
+  access.update_cursor_write_state_stream(0x0E);
   auto* const buffer = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(lookup_offset(
           access, kUnitStreamContainer, 0U)));
-  (void)access.read_file_419184(file, nullptr, 0U, buffer, 0x5000U);
+  (void)access.read_file_state_stream_persistence_dependencies(file, nullptr, 0U, buffer, 0x5000U);
 
   auto* cursor = access.read_unit(object, unused_edx, buffer + 0x23);
   for (std::uint32_t index = 0; index < kClassRecordCount; ++index) {
@@ -184,8 +184,8 @@ void __fastcall read_state_stream(
   auto* const map = reinterpret_cast<std::uint8_t*>(
       static_cast<std::uintptr_t>(lookup_offset(
           access, kMapContainer, kMapBlockOffset)));
-  access.copy_47fcfd(cursor, map, kMapBlockSize);
-  access.update_cursor_42b81b(0);
+  access.copy_preview_action_special_image(cursor, map, kMapBlockSize);
+  access.update_cursor_write_state_stream(0);
 }
 
 }  // namespace caocao::native

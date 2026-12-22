@@ -60,11 +60,11 @@ std::int32_t wrapping_add(std::int32_t value, std::uint32_t amount) noexcept {
 }
 
 std::uint32_t __fastcall default_width(const void* object, void*) noexcept {
-  return field_u32_455e44(object);
+  return field_u32_default_width(object);
 }
 
 std::uint32_t __fastcall default_height(const void* object, void*) noexcept {
-  return field_u32_455e6b(object);
+  return field_u32_default_height(object);
 }
 
 void __fastcall default_initialize_checkerboard(
@@ -102,7 +102,7 @@ void __cdecl default_draw_text(
 
 void __fastcall default_set_deadline(
     void* object, void*, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(object, nullptr, amount);
+  set_timing_deadline_default_set_deadline(object, nullptr, amount);
 }
 
 std::int32_t __cdecl default_format_reward(
@@ -112,11 +112,11 @@ std::int32_t __cdecl default_format_reward(
 
 void __fastcall default_forward_timing(
     void* object, void*, std::uint32_t value) noexcept {
-  (void)forward_4745fe(object, nullptr, value);
+  (void)forward_default_forward_audio(object, nullptr, value);
 }
 
 void __fastcall default_replace_camera_marker(void* object, void*) noexcept {
-  set_byte_ff_451dab(object);
+  set_byte_ff_default_replace_camera_marker(object);
 }
 
 CampaignTransitionDependencies dependencies = {
@@ -136,7 +136,7 @@ CampaignTransitionDependencies dependencies = {
     &wait_for_timing,
     &default_format_reward,
     &default_replace_camera_marker,
-    &refresh_map_region_453b13,
+    &refresh_map_region_default_refresh_map,
     &render_item_card_overlay,
     &run_cursor_hold_iterations,
 };
@@ -166,7 +166,7 @@ void reset_campaign_transition_dependencies() noexcept {
       &wait_for_timing,
       &default_format_reward,
       &default_replace_camera_marker,
-      &refresh_map_region_453b13,
+      &refresh_map_region_default_refresh_map,
       &render_item_card_overlay,
       &run_cursor_hold_iterations,
   };
@@ -178,31 +178,31 @@ void __fastcall render_campaign_transition(
   auto& hooks = dependencies;
   auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
-      as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
+      as_i32(hooks.width_campaign_transition_dependencies(camera, nullptr)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
-      as_i32(hooks.height_455e6b(camera, nullptr)) / 0x30);
+      as_i32(hooks.height_campaign_transition_dependencies(camera, nullptr)) / 0x30);
   const auto* const title = alternate_path == 0
       ? kFullCampaignTitle : kBattleTitle;
 
   hooks.initialize_checkerboard(camera, nullptr, 0x1FU);
 
   for (std::uint8_t index = 0U; index < columns / 2U; ++index) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(camera, nullptr, index, 0U, 1U, rows);
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(camera, nullptr, index, 0U, 1U, rows);
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr,
         static_cast<std::uint8_t>(columns - static_cast<std::uint8_t>(index + 1U)),
         0U, 1U, rows);
   }
   if ((columns & 1U) != 0U) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr, static_cast<std::uint8_t>(columns / 2U), 0U, 1U,
         rows);
   }
 
-  (void)hooks.forward_4745fe(
+  (void)hooks.forward_default_forward_audio(
       native_pointer(kTimingObject), nullptr, 9U);
 
   const auto border_width = static_cast<std::uint32_t>(columns) * 0x30U;
@@ -218,8 +218,8 @@ void __fastcall render_campaign_transition(
   hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x15U, title, 1U);
-  hooks.configure_surface_47d239(4U, 0x12U, 0U);
-  hooks.draw_text_41e9b4(
+  hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+  hooks.draw_text_render_campaign_transition(
       reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
       width, title, 1U, 0U, 0U);
   hooks.release_frame();
@@ -240,8 +240,8 @@ void __fastcall render_campaign_transition(
     hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x25U, kUnificationMessage, 1U);
-    hooks.configure_surface_47d239(4U, 0x43U, 0U);
-    hooks.draw_text_41e9b4(
+    hooks.configure_surface_render_campaign_transition(4U, 0x43U, 0U);
+    hooks.draw_text_render_campaign_transition(
         reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
         width, kUnificationMessage, 1U, 0U, 0U);
     hooks.release_frame();
@@ -260,8 +260,8 @@ void __fastcall render_campaign_transition(
     hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x25U, reward_text.data(), 1U);
-    hooks.configure_surface_47d239(4U, 0x43U, 0U);
-    hooks.draw_text_41e9b4(
+    hooks.configure_surface_render_campaign_transition(4U, 0x43U, 0U);
+    hooks.draw_text_render_campaign_transition(
         reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
         width, reward_text.data(), 1U, 0U, 0U);
     hooks.release_frame();
@@ -275,36 +275,36 @@ void __fastcall render_campaign_transition(
 
   hooks.restore_camera(camera, nullptr);
   for (std::uint8_t row = rows; row != 0U; --row) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr, 0U, static_cast<std::uint8_t>(row - 1U), columns,
         1U);
   }
-  hooks.refresh_map_453b13(camera, nullptr);
+  hooks.refresh_map_select_unit_action(camera, nullptr);
 }
 
 void __fastcall render_battle_begin_overlay(void*, void*) noexcept {
   auto& hooks = dependencies;
   auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
-      as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
+      as_i32(hooks.width_campaign_transition_dependencies(camera, nullptr)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
-      as_i32(hooks.height_455e6b(camera, nullptr)) / 0x30);
+      as_i32(hooks.height_campaign_transition_dependencies(camera, nullptr)) / 0x30);
 
   hooks.initialize_checkerboard(camera, nullptr, 0x1FU);
 
   for (std::uint8_t index = 0U; index < columns / 2U; ++index) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(camera, nullptr, index, 0U, 1U, rows);
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(camera, nullptr, index, 0U, 1U, rows);
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr,
         static_cast<std::uint8_t>(columns - static_cast<std::uint8_t>(index + 1U)),
         0U, 1U, rows);
   }
   if ((columns & 1U) != 0U) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr, static_cast<std::uint8_t>(columns / 2U), 0U, 1U,
         rows);
   }
@@ -322,8 +322,8 @@ void __fastcall render_battle_begin_overlay(void*, void*) noexcept {
   hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x15U, kBattleBegin, 1U);
-  hooks.configure_surface_47d239(4U, 0x12U, 0U);
-  hooks.draw_text_41e9b4(
+  hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+  hooks.draw_text_render_campaign_transition(
       reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
       width, kBattleBegin, 1U, 0U, 0U);
   hooks.release_frame();
@@ -333,11 +333,11 @@ void __fastcall render_battle_begin_overlay(void*, void*) noexcept {
 
   hooks.restore_camera(camera, nullptr);
   for (std::uint8_t row = 0U; row < rows; ++row) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr, 0U, row, columns, 1U);
   }
-  hooks.refresh_map_453b13(camera, nullptr);
+  hooks.refresh_map_select_unit_action(camera, nullptr);
 }
 
 void __fastcall render_victory_condition_overlay(
@@ -345,14 +345,14 @@ void __fastcall render_victory_condition_overlay(
   auto& hooks = dependencies;
   auto* const camera = window_layout_object();
   const auto columns = static_cast<std::uint8_t>(
-      as_i32(hooks.width_455e44(camera, nullptr)) / 0x30);
+      as_i32(hooks.width_campaign_transition_dependencies(camera, nullptr)) / 0x30);
   const auto rows = static_cast<std::uint8_t>(
-      as_i32(hooks.height_455e6b(camera, nullptr)) / 0x30);
+      as_i32(hooks.height_campaign_transition_dependencies(camera, nullptr)) / 0x30);
 
   hooks.initialize_checkerboard(camera, nullptr, 0x1FU);
   for (std::uint8_t row = 0U; row < rows; ++row) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr, 0U, row, columns, 1U);
   }
 
@@ -378,8 +378,8 @@ void __fastcall render_victory_condition_overlay(
   hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x28U, kVictoryConditionTitle, 0U);
-  hooks.configure_surface_47d239(4U, 0x12U, 0U);
-  hooks.draw_text_41e9b4(
+  hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+  hooks.draw_text_render_campaign_transition(
       reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
       width, kVictoryConditionTitle, 0U, 0U, 0U);
   hooks.release_frame();
@@ -416,8 +416,8 @@ void __fastcall render_victory_condition_overlay(
     hooks.render_offset_text(
         rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
         width, 1U, 0x15U, line.data(), 0U);
-    hooks.configure_surface_47d239(4U, 0x12U, 0U);
-    hooks.draw_text_41e9b4(
+    hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+    hooks.draw_text_render_campaign_transition(
         reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
         width, line.data(), 0U, 0U, 0U);
     hooks.release_frame();
@@ -441,8 +441,8 @@ void __fastcall render_victory_condition_overlay(
   hooks.render_offset_text(
       rectangle.left, rectangle.top, rectangle.right, rectangle.bottom,
       width, 1U, 0x18U, turn_limit.data(), 0U);
-  hooks.configure_surface_47d239(4U, 0x12U, 0U);
-  hooks.draw_text_41e9b4(
+  hooks.configure_surface_render_campaign_transition(4U, 0x12U, 0U);
+  hooks.draw_text_render_campaign_transition(
       reinterpret_cast<const std::int32_t*>(&rectangle), width / 2,
       width, turn_limit.data(), 0U, 0U, 0U);
   hooks.release_frame();
@@ -453,11 +453,11 @@ void __fastcall render_victory_condition_overlay(
 
   hooks.restore_camera(camera, nullptr);
   for (std::uint8_t row = 0U; row < rows; ++row) {
-    hooks.pump_messages_47eac4();
-    hooks.refresh_map_region_453b48(
+    hooks.pump_messages_render_campaign_transition();
+    hooks.refresh_map_region_render_campaign_transition(
         camera, nullptr, 0U, row, columns, 1U);
   }
-  hooks.refresh_map_453b13(camera, nullptr);
+  hooks.refresh_map_select_unit_action(camera, nullptr);
 }
 
 }  // namespace caocao::native

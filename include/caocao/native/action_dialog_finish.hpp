@@ -47,7 +47,7 @@ using ActionDialogFinishReleaseDcEntry = std::int32_t(__stdcall*)(
 
 struct ActionDialogFinishDependencies {
   ActionDialogFinishGetItemEntry get_dialog_item;
-  ActionDialogFinishAttachEntry attach_window_46280a;
+  ActionDialogFinishAttachEntry attach_window_action_dialog_finish_dependencies;
   ActionDialogFinishStateEntry action_state;
   ActionDialogFinishImageListEntry set_image_list;
   ActionDialogFinishGlobalEntry read_global_u32;

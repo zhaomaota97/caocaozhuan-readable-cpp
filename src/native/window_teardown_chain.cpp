@@ -33,12 +33,12 @@ void* __stdcall system_set_parent(void* window, void* parent) noexcept {
       static_cast<HWND>(window), static_cast<HWND>(parent)));
 }
 
-void* __stdcall system_window_4b5ff8() noexcept {
+void* __stdcall system_window_window_teardown_chain_slot_1() noexcept {
   return *reinterpret_cast<void* const*>(
       static_cast<std::uintptr_t>(0x004b5ff8U));
 }
 
-void* __stdcall system_window_4b5ffc() noexcept {
+void* __stdcall system_window_window_teardown_chain_slot_2() noexcept {
   return *reinterpret_cast<void* const*>(
       static_cast<std::uintptr_t>(0x004b5ffcU));
 }
@@ -62,8 +62,8 @@ constexpr WindowTeardownDependencies kDefaultDependencies{
     &system_unlink_tracker,
     &system_show_window,
     &system_set_parent,
-    &system_window_4b5ff8,
-    &system_window_4b5ffc,
+    &system_window_window_teardown_chain_slot_1,
+    &system_window_window_teardown_chain_slot_2,
     &system_main_window,
     &system_tracker_map,
     &system_teardown_chain,
@@ -109,14 +109,14 @@ void __fastcall destroy_window_chain(void* receiver) noexcept {
 
 void __fastcall detach_window_pair(void* receiver) noexcept {
   auto& hooks = dependencies;
-  const auto first_window = hooks.window_4b5ff8();
+  const auto first_window = hooks.window_detach_window_pair_slot_1();
   (void)hooks.show_window(first_window, 0);
-  const auto second_window = hooks.window_4b5ffc();
+  const auto second_window = hooks.window_detach_window_pair_slot_2();
   (void)hooks.show_window(second_window, 0);
   const auto main_window = hooks.main_window();
-  (void)hooks.set_parent(hooks.window_4b5ff8(), main_window);
+  (void)hooks.set_parent(hooks.window_detach_window_pair_slot_1(), main_window);
   const auto second_parent = hooks.main_window();
-  (void)hooks.set_parent(hooks.window_4b5ffc(), second_parent);
+  (void)hooks.set_parent(hooks.window_detach_window_pair_slot_2(), second_parent);
   hooks.teardown_chain(receiver, nullptr);
 }
 

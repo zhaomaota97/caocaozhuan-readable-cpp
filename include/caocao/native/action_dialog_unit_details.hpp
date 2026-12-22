@@ -37,13 +37,13 @@ using ActionDialogDetailsFormatDetailEntry = void(__cdecl*)(
     char* output, std::uint32_t unit, std::uint8_t field) noexcept;
 
 struct ActionDialogUnitDetailsDependencies {
-  ActionDialogDetailsLookupEntry lookup_4065f0;
+  ActionDialogDetailsLookupEntry lookup_commit_action_dialog_action_selection;
   ActionDialogDetailsByteEntry first;
   ActionDialogDetailsByteEntry second;
   ActionDialogDetailsGetItemEntry get_dialog_item;
   ActionDialogDetailsSetTextEntry set_window_text;
   ActionDialogDetailsFormatEntry format_window_text;
-  ActionDialogDetailsInitializeThreeEntry initialize_three_461448;
+  ActionDialogDetailsInitializeThreeEntry initialize_three_default_configure_block;
   ActionDialogDetailsRectangleEntry get_rectangle;
   ActionDialogDetailsInvalidateEntry invalidate_rectangle;
   ActionDialogDetailsUpdateEntry update_window;
@@ -51,7 +51,7 @@ struct ActionDialogUnitDetailsDependencies {
   ActionDialogDetailsShowEntry show_window;
   ActionDialogDetailsImageEntry set_window_image;
   ActionDialogDetailsConditionImageEntry condition_image;
-  ActionDialogDetailsIdentityEntry identity_45f710;
+  ActionDialogDetailsIdentityEntry identity_apply_action_dialog_affordability;
   ActionDialogDetailsFormatDetailEntry format_detail;
 };
 

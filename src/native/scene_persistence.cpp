@@ -40,7 +40,7 @@ char* default_current_directory_path(const char* path) noexcept {
 
 std::uint32_t default_read_file(
     void* handle, void* destination, std::uint32_t size) noexcept {
-  return forward_419167(
+  return forward_default_read_file(
       handle, nullptr,
       static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(destination)),
@@ -49,7 +49,7 @@ std::uint32_t default_read_file(
 
 std::uint32_t default_write_file(
     void* handle, const void* source, std::uint32_t size) noexcept {
-  return forward_41927d(
+  return forward_default_write_file(
       handle, nullptr,
       static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(source)),

@@ -136,13 +136,13 @@ std::string run_vector(const Vector& vector) {
           storage.data(), vector.stride, vector.count,
           &probe_constructor, &probe_destructor);
     } else if (vector.function == 0x004814E0U) {
-      destroy_object_range_reverse_4814e0(
+      destroy_object_range_reverse_default_destroy_action_objects(
           storage.data(), vector.stride, vector.count,
           &probe_destructor);
     } else {
       auto* end = storage.data() +
           static_cast<std::size_t>(vector.count) * vector.stride;
-      destroy_object_range_reverse_481590(
+      destroy_object_range_reverse_construct_object_range_forward(
           end, vector.stride, vector.count, &probe_destructor);
     }
     hash = fnv1a(storage.data(), storage.size());
@@ -159,7 +159,7 @@ std::string run_vector(const Vector& vector) {
     reset_fixed_exit_registration_entry();
     const auto snapshot = game_status_snapshot();
     main_hash = fnv1a(
-        snapshot.objects_49cf68.data(), snapshot.objects_49cf68.size());
+        snapshot.objects_game_status_snapshot.data(), snapshot.objects_game_status_snapshot.size());
     sentinel_hash = fnv1a(snapshot.sentinel_object.data(),
                           snapshot.sentinel_object.size());
   }

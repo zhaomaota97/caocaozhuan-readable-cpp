@@ -12,12 +12,12 @@ using ActionPanelRunReadyEntry = std::uint32_t(__fastcall*)(
     void* receiver, void* unused_edx) noexcept;
 
 struct ActionPanelRunDependencies {
-  ActionPanelRunInitializeEntry initialize_4061fc;
-  ActionPanelRunEntry update_405e03;
-  ActionPanelRunEntry render_405744;
+  ActionPanelRunInitializeEntry initialize_action_panel_run_dependencies;
+  ActionPanelRunEntry update_action_panel_run_dependencies;
+  ActionPanelRunEntry render_action_panel_run_dependencies;
   ActionPanelRunEntry secondary;
   ActionPanelRunReadyEntry ready;
-  ActionPanelRunEntry finish_405c6c;
+  ActionPanelRunEntry finish_action_panel_run_dependencies;
   ActionPanelRunEntry tail;
 };
 

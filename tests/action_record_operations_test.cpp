@@ -66,7 +66,7 @@ std::uint32_t __fastcall score_entry(
 std::uint8_t __fastcall record_score_entry(
     const void* record, void*) noexcept {
   active->events << "recordScore:";
-  return action_record_score_40727b(record, nullptr);
+  return action_record_score_default_stat_49f(record, nullptr);
 }
 
 std::uint32_t __cdecl sum_entry(
@@ -144,7 +144,7 @@ Result execute(const Vector& vector) {
       reinterpret_cast<const std::uint32_t*>(object.data());
   switch (vector.operation) {
     case Operation::score:
-      result.value = action_record_score_40727b(object.data(), nullptr);
+      result.value = action_record_score_default_stat_49f(object.data(), nullptr);
       break;
     case Operation::cap:
       action_record_apply_score_cap(

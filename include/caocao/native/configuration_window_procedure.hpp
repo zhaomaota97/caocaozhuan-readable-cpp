@@ -57,7 +57,7 @@ struct ConfigurationWindowDependencies {
   ConfigurationWindowParentEntry reparent;
   ConfigurationWindowRepaintEntry repaint;
   ConfigurationWindowApplyModeEntry apply_mode;
-  ConfigurationWindowBorderEntry draw_border_7128b;
+  ConfigurationWindowBorderEntry draw_border_configuration_window_dependencies;
   ConfigurationWindowBorderEntry draw_styled_border;
   ConfigurationWindowOwnerDrawEntry draw_owner_button;
   ConfigurationWindowListDrawEntry draw_list_item;

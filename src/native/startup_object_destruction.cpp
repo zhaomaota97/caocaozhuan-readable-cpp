@@ -44,14 +44,14 @@ void reset_startup_registry_destruction_dependencies() noexcept {
   registry_dependencies = kDefaultRegistryDependencies;
 }
 
-std::uint32_t __fastcall destroy_startup_scene_40133e(
+std::uint32_t __fastcall destroy_startup_scene_run_slot_2(
     void* object, void*) noexcept {
   auto& hooks = startup_scene_destruction_dependencies();
   (void)hooks.destroy_scene_members(object, nullptr);
   return hooks.release_win_module(nullptr, nullptr);
 }
 
-std::uint32_t __fastcall destroy_startup_registry_403650(
+std::uint32_t __fastcall destroy_startup_registry_startup_object_destruction(
     void* object, void*) noexcept {
   auto& hooks = startup_registry_destruction_dependencies();
   (void)hooks.clear_registry_members(object, nullptr, 1U);

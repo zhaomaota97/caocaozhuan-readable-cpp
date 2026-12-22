@@ -30,7 +30,7 @@ std::uint8_t __fastcall default_marker_value(
 
 std::uint8_t __fastcall default_class_table_byte(
     const void* class_record, void*) noexcept {
-  return field_u8_44f9a0(class_record);
+  return field_u8_default_class_table_byte(class_record);
 }
 
 constexpr ActionRecordVariantDependencies kDefaultDependencies = {

@@ -139,7 +139,7 @@ const std::uint8_t* __fastcall update_map_cursor_position(
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);
     (void)hooks.initialize_pair(position.data());
-    (void)hooks.register_exit_481100(kExitCallback45418a);
+    (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback45418a);
   }
 
   const auto mouse_x = load_u32(object, 0x1B70U);

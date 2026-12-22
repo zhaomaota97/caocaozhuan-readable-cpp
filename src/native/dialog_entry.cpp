@@ -129,34 +129,34 @@ std::intptr_t __fastcall open_dynamic_dialog(
       current_entry, object, resource, parent, 0x0046d0f8U);
 }
 
-std::intptr_t __fastcall open_dialog_46eafc(
+std::intptr_t __fastcall open_dialog_default_open_dialog_11a(
     void* object, void*, void* parent) noexcept {
   return open_dynamic_dialog(object, nullptr, 0x011aU, parent);
 }
 
-std::intptr_t __fastcall open_dialog_46eba9(
+std::intptr_t __fastcall open_dialog_default_open_dialog_f2(
     void* object, void*, void* parent) noexcept {
   return open_dynamic_dialog(object, nullptr, 0x00f2U, parent);
 }
 
-std::intptr_t __fastcall open_dialog_46ee76(void* object, void*) noexcept {
+std::intptr_t __fastcall open_dialog_main_slot_1(void* object, void*) noexcept {
   return open_dynamic_dialog(
       object, nullptr, 0x014fU, current_dialog_parent);
 }
 
-std::intptr_t __fastcall open_dialog_45bc05(void* object, void*) noexcept {
+std::intptr_t __fastcall open_dialog_main_slot_2(void* object, void*) noexcept {
   return open_dynamic_dialog(
       object, nullptr, 0x0117U, current_dialog_parent);
 }
 
-std::intptr_t __fastcall open_dialog_46d3d2(
+std::intptr_t __fastcall open_dialog_default_create(
     void* object, void*, void* parent, void* field_24) noexcept {
   store_pointer_field(object, 0x24U, field_24);
   return create_dynamic_dialog(
       object, nullptr, 0x0159U, parent);
 }
 
-std::intptr_t __fastcall open_dialog_46efdc(
+std::intptr_t __fastcall open_dialog_default_open(
     void* object, void*, std::uint32_t mode) noexcept {
   store_u32_field(object, 0x278U, mode);
   if (mode == 0U) {
@@ -168,7 +168,7 @@ std::intptr_t __fastcall open_dialog_46efdc(
       object, nullptr, 0x0152U, current_dialog_parent);
 }
 
-std::intptr_t __fastcall open_dialog_46f982(
+std::intptr_t __fastcall open_dialog_show_fixed_dialog(
     void* object, void*, void* parent, std::uint32_t field_10,
     std::uint32_t field_14, std::uint32_t resource,
     std::uint32_t field_0c) noexcept {
@@ -178,12 +178,12 @@ std::intptr_t __fastcall open_dialog_46f982(
   return open_dynamic_dialog(object, nullptr, resource, parent);
 }
 
-std::intptr_t __fastcall open_dialog_471080(void* object, void*) noexcept {
+std::intptr_t __fastcall open_dialog_main_slot_3(void* object, void*) noexcept {
   return open_dynamic_dialog(
       object, nullptr, 0x014dU, current_dialog_parent);
 }
 
-std::intptr_t __fastcall open_dialog_47008d(
+std::intptr_t __fastcall open_dialog_main_slot_4(
     void* object, void*, void* parent, std::uint32_t selector) noexcept {
   const auto low = selector & 0xffU;
   if (low < 0x44U) {
@@ -195,7 +195,7 @@ std::intptr_t __fastcall open_dialog_47008d(
   return static_cast<std::intptr_t>(static_cast<std::int32_t>(low));
 }
 
-std::intptr_t __fastcall open_dialog_4700c4(
+std::intptr_t __fastcall open_dialog_default_open_dialog(
     void* object, void*, void* parent, std::uint32_t index,
     std::uint32_t value_28, std::uint32_t value_29) noexcept {
   if (index < 0x68U) {
@@ -210,13 +210,13 @@ std::intptr_t __fastcall open_dialog_4700c4(
   return 0;
 }
 
-std::intptr_t __fastcall open_dialog_4701fb(
+std::intptr_t __fastcall open_dialog_system_open_item(
     void* object, void*, std::uint32_t field_0c, std::uint32_t field_10,
     void* parent) noexcept {
   store_u32_field(object, 0x0cU, field_0c);
   store_u32_field(object, 0x10U, field_10);
   store_u32_field(object, 0x14U, 0U);
-  store_u32_4730f0(object, 0U);
+  store_u32_open_dialog(object, 0U);
   const auto created = create_dynamic_dialog(
       object, nullptr, 0x014eU, parent);
   store_pointer_field(
@@ -253,7 +253,7 @@ std::intptr_t __fastcall open_alternative_dialog(
       0x0046ce1cU);
 }
 
-std::intptr_t __fastcall open_dialog_479f5f(
+std::intptr_t __fastcall open_dialog_default_open_dialog_panel(
     void* object, void*, void* instance, void* parent) noexcept {
   store_pointer_field(object, 0x50U, parent);
   return invoke_dialog_entry(
@@ -261,7 +261,7 @@ std::intptr_t __fastcall open_dialog_479f5f(
       0x0047ae9cU);
 }
 
-std::intptr_t __fastcall open_dialog_46b799(
+std::intptr_t __fastcall open_dialog_default_open_high_mode_dialog(
     void* object, void*, void* instance, void* parent) noexcept {
   store_pointer_field(object, 0x04U, parent);
   return invoke_dialog_entry(
@@ -269,7 +269,7 @@ std::intptr_t __fastcall open_dialog_46b799(
       0x0046cea9U);
 }
 
-std::intptr_t __fastcall open_dialog_46c030(
+std::intptr_t __fastcall open_dialog_default_open_primary_dialog(
     void* object, void*, void* instance, void* parent) noexcept {
   store_pointer_field(object, 0x04U, parent);
   return invoke_dialog_entry(

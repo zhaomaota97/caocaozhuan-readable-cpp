@@ -80,7 +80,7 @@ T read_value(const void* object, std::size_t offset) noexcept {
 }
 
 void __fastcall default_init_handle(void* handle, void*) noexcept {
-  (void)clear_first_u32_403320(handle);
+  (void)clear_first_u32_default_init_holder(handle);
 }
 
 int __cdecl default_format_dialog(
@@ -119,7 +119,7 @@ std::uint32_t __cdecl default_open_file(
 
 std::uint32_t __fastcall default_read_file(
     void* handle, void*, void* buffer, std::uint32_t bytes) noexcept {
-  return forward_419167(
+  return forward_default_read_file(
       handle, nullptr, static_cast<std::uint32_t>(
                            reinterpret_cast<std::uintptr_t>(buffer)),
       bytes);
@@ -184,17 +184,17 @@ std::uint32_t __cdecl default_editor_mode() noexcept {
 
 std::uint32_t __fastcall default_destroy_window_state(
     void* object, void*) noexcept {
-  return destroy_474619(object, nullptr);
+  return destroy_system_close_audio(object, nullptr);
 }
 
 std::uint8_t __fastcall default_read_mode_byte(
     const void* object, void*) noexcept {
-  return field_u8_41c2b0(object);
+  return field_u8_default_unit_is_friendly(object);
 }
 
 std::uint32_t __fastcall default_forward_window_mode(
     void* object, void*, std::uint32_t value) noexcept {
-  return forward_4745fe(object, nullptr, value);
+  return forward_default_forward_audio(object, nullptr, value);
 }
 
 char* __cdecl default_current_directory_path(const char* filename) noexcept {
@@ -229,12 +229,12 @@ std::uint32_t __fastcall default_read_action_state_value(
 
 std::uint8_t __fastcall default_read_editor_value(
     const void* object, void*) noexcept {
-  return field_u8_41c2d0(object);
+  return field_u8_default_read_editor_value(object);
 }
 
 std::uint8_t __fastcall default_read_regular_value(
     const void* object, void*) noexcept {
-  return field_u8_44f9a0(object);
+  return field_u8_default_class_table_byte(object);
 }
 
 std::uint8_t* __fastcall default_encode_unit_record(
@@ -270,7 +270,7 @@ void __fastcall default_write_state_stream(
 
 std::uint32_t __fastcall default_write_file(
     void* file, void*, const void* buffer, std::uint32_t bytes) noexcept {
-  return forward_41927d(
+  return forward_default_write_file(
       file, nullptr,
       static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(buffer)),
@@ -284,7 +284,7 @@ std::uint32_t __fastcall default_write_file_at(
 }
 
 void* __fastcall default_get_scene_title(void*, void*) noexcept {
-  return reinterpret_cast<void*>(pointer_offset_41c370(pointer(kSceneState492f90)));
+  return reinterpret_cast<void*>(pointer_offset_default_get_scene_title(pointer(kSceneState492f90)));
 }
 
 std::uint8_t* __cdecl default_data_buffer() noexcept {
@@ -360,8 +360,8 @@ void reset_text_dialog_save_load_state() noexcept {
   set_map_resource_selection(0U);
   set_scene_status_mode(0U);
   attract_transition_state() = 0U;
-  write_global_byte_4ac63c_40b900(0U);
-  write_global_byte_4ac63d(0U);
+  write_global_byte_set_startup_mode_slot_1(0U);
+  write_global_byte_set_startup_mode_slot_2(0U);
   set_menu_reset_values(0U, 0U, 0U);
 }
 
@@ -446,7 +446,7 @@ std::uint32_t __fastcall load_text_dialog_progress(
   hooks.format_stage_name(path.data(), index, 1);
   (void)hooks.load_scene(pointer(kSceneState492f90), nullptr, path.data());
   set_scene_status_mode(1U);
-  dialog_flow_state().status_48b4c8 = 1;
+  dialog_flow_state().status_run_start_dialog_flow = 1;
   attract_transition_state() |= 8U;
   set_state_flag(0U);
 

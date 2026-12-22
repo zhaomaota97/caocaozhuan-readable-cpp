@@ -71,13 +71,13 @@ void reset_dialog_message_forwarder_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_nested_dialog_46ea8e(
+void __fastcall initialize_nested_dialog_run_slot_1(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   initialize_nested_dialog(receiver);
 }
 
-void __fastcall initialize_nested_dialog_46eb6b(
+void __fastcall initialize_nested_dialog_run_slot_2(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   initialize_nested_dialog(receiver);

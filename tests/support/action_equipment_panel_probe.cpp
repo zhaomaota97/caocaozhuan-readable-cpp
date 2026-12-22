@@ -83,7 +83,7 @@ void* __stdcall get_item(void*, std::int32_t id) noexcept {
 
 void __cdecl refresh_fixed() noexcept {
   std::size_t byte_count = 0;
-  auto* const object = differential_global_object_4b6c78(byte_count);
+  auto* const object = differential_global_object_default_refresh_fixed_object(byte_count);
   (void)byte_count;
   refresh_action_equipment_object(object, nullptr);
 }
@@ -166,7 +166,7 @@ void seed(const Vector& vector) {
   }
 
   std::size_t object_size = 0;
-  auto* const object = differential_global_object_4b6c78(object_size);
+  auto* const object = differential_global_object_default_refresh_fixed_object(object_size);
   if (object_size != 0x60U) throw std::runtime_error("bad fixed object size");
   std::fill(object, object + object_size, 0U);
   object[0x14] = static_cast<std::uint8_t>(vector.object_count);

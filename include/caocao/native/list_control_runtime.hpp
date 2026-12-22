@@ -41,7 +41,7 @@ ListControlRuntimeDependencies& list_control_runtime_dependencies() noexcept;
 void reset_list_control_runtime_dependencies() noexcept;
 
 void set_list_control_window(void* window) noexcept;
-void* list_control_window_4b601c() noexcept;
+void* list_control_window_default_list_window() noexcept;
 void set_list_control_main_window(void* window) noexcept;
 void* list_control_main_window() noexcept;
 void* list_control_tracker() noexcept;

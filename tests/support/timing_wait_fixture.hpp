@@ -98,15 +98,15 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x42c4bbU) {
     result = elapsed_timing_ticks();
   } else if (vector.operation == 0x42c45fU) {
-    set_timing_deadline_42c45f(&object_deadline, nullptr, vector.amount);
+    set_timing_deadline_timing_wait(&object_deadline, nullptr, vector.amount);
   } else if (vector.operation == 0x403340U) {
-    set_timing_deadline_403340(&object_deadline, nullptr, vector.amount);
+    set_timing_deadline_default_set_deadline(&object_deadline, nullptr, vector.amount);
   } else if (vector.operation == 0x42c479U) {
     result = remaining_timing_ticks(&object_deadline, nullptr);
   } else if (vector.operation == 0x42f7f0U) {
     result = wait_timing_ready(&object_deadline, nullptr) ? 1U : 0U;
   } else if (vector.operation == 0x42c4e0U) {
-    set_timing_deadline_4b1b18(vector.deadline);
+    set_timing_deadline_start_global_timing_delay(vector.deadline);
     wait_for_timing();
     object_deadline = timing_deadline();
   } else {

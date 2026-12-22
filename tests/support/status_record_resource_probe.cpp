@@ -162,7 +162,7 @@ std::string run_vector(const Vector& vector) {
   if (vector.function == 0x00426C6AU) {
     status_record_dependencies().reset_resource = &reset_callback;
     status_record_dependencies().open_resource = &open_callback;
-    status_record_dependencies().decode_resource_41fc89 = &decode_callback;
+    status_record_dependencies().decode_resource_initialize_status_record_slot = &decode_callback;
     status_record_dependencies().close_resource = &close_callback;
     status_record_dependencies().destroy_resource = &destroy_callback;
     status_record_dependencies().container_extent =

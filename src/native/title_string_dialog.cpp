@@ -32,7 +32,7 @@ alignas(8) std::array<std::uint8_t, 0x134> title_list{};
 alignas(8) std::array<std::uint8_t, 0x18> title_scrollbar{};
 alignas(8) std::array<std::uint8_t, 0x40> cursor_tracker{};
 alignas(8) std::array<std::uint8_t, 4> resource_container{};
-alignas(8) std::array<std::uint8_t, 0x5000> overlay_4af490{};
+alignas(8) std::array<std::uint8_t, 0x5000> overlay_default_overlay{};
 
 void* native_pointer(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
@@ -70,7 +70,7 @@ void __cdecl default_draw_formatted_text(
 }
 
 std::uint8_t* __fastcall default_overlay(void*, void*) noexcept {
-  return overlay_4af490.data();
+  return overlay_default_overlay.data();
 }
 
 std::uint32_t __fastcall default_lookup_resource(
@@ -81,7 +81,7 @@ std::uint32_t __fastcall default_lookup_resource(
 }
 
 void __fastcall destroy_scrollbar(void* object, void*) noexcept {
-  empty_thiscall_42b510(object);
+  empty_thiscall_trivial_object_destructor(object);
 }
 
 void __fastcall destroy_title_list(void* object, void*) noexcept {
@@ -101,11 +101,11 @@ std::uint32_t __fastcall interaction_code(void* tracker, void*) noexcept {
 }
 
 std::uint32_t __cdecl cursor_x(const void* tracker) noexcept {
-  return field_u32_425c26(tracker);
+  return field_u32_default_x(tracker);
 }
 
 std::uint32_t __cdecl cursor_y(const void* tracker) noexcept {
-  return field_u32_425c37(tracker);
+  return field_u32_default_y(tracker);
 }
 
 constexpr TitleStringDialogDependencies kDefaultDependencies = {
@@ -118,7 +118,7 @@ constexpr TitleStringDialogDependencies kDefaultDependencies = {
     &default_lookup_resource,
     &capture_surface_bitmap,
     &initialize_title_string_list,
-    &initialize_six_fields_42f810,
+    &initialize_six_fields_title_string_dialog_dependencies,
     &refresh_window_thumb,
     &redraw_window_frame,
     &draw_title_list_rows,
@@ -203,7 +203,7 @@ std::uint8_t __cdecl run_title_string_dialog(
   }
 
   auto& list = title_list;
-  hooks.initialize_list_42f890(
+  hooks.initialize_list_title_string_dialog_dependencies(
       list.data(), nullptr, strings, fixed_data, text_width, visible_rows);
 
   std::uint32_t dialog_height =
@@ -220,7 +220,7 @@ std::uint8_t __cdecl run_title_string_dialog(
   if (y < 0x30U) y = 0x30U;
 
   (void)hooks.editor_mode();
-  hooks.update_cursor_42b81b(0);
+  hooks.update_cursor_write_state_stream(0);
 
   const std::uint32_t dialog_width =
       (static_cast<std::uint32_t>(text_width) * 8U + 0x10U) / 0x30U + 1U;
@@ -251,7 +251,7 @@ std::uint8_t __cdecl run_title_string_dialog(
       x + static_cast<std::uint32_t>(text_width) * 8U + 0x10U;
 
   auto& scrollbar = title_scrollbar;
-  hooks.initialize_six_fields_42f810(
+  hooks.initialize_six_fields_title_string_dialog_dependencies(
       scrollbar.data(), scrollbar_x >> 3U, y + text_origin_y,
       static_cast<std::uint32_t>(visible_rows) * row_height, visible_rows,
       total_rows);
@@ -299,8 +299,8 @@ std::uint8_t __cdecl run_title_string_dialog(
   while (running) {
     hooks.pump_message();
     if (!scroll_mode) {
-      hooks.update_cursor_42b81b(0);
-      if (hooks.interaction_code_425c0d(
+      hooks.update_cursor_write_state_stream(0);
+      if (hooks.interaction_code_run_title_string_dialog(
               cursor_tracker.data(), nullptr) == 1U) {
         result = hooks.process_rows(list.data(), nullptr);
         if (result != 0xFFU) break;
@@ -337,9 +337,9 @@ std::uint8_t __cdecl run_title_string_dialog(
             scroll_redraw = false;
           } else {
             hooks.select_surface(0);
-            const auto bitmap = hooks.overlay_40e090(
+            const auto bitmap = hooks.overlay_process_title_row_interaction(
                 native_pointer(0x004AF490U), nullptr);
-            hooks.draw_bitmap_47e09b(
+            hooks.draw_bitmap_draw_map_viewport_border(
                 signed_bits(x + 8U),
                 signed_bits(y + text_origin_y +
                             previous_hover * row_height),
@@ -348,7 +348,7 @@ std::uint8_t __cdecl run_title_string_dialog(
           }
         }
         if (result != 0xFFFEU) {
-          const auto bitmap = hooks.overlay_40e090(
+          const auto bitmap = hooks.overlay_process_title_row_interaction(
               native_pointer(0x004AF490U), nullptr);
           hooks.capture_bitmap(
               signed_bits(x + 8U),
@@ -366,7 +366,7 @@ std::uint8_t __cdecl run_title_string_dialog(
         previous_hover = result;
       }
 
-      if (hooks.interaction_code_425c0d(
+      if (hooks.interaction_code_run_title_string_dialog(
               cursor_tracker.data(), nullptr) == 1U) {
         scroll_redraw = false;
         if (scrollbar_active) {
@@ -398,7 +398,7 @@ std::uint8_t __cdecl run_title_string_dialog(
           hooks.retain_frame();
           const auto bitmap = hooks.lookup_resource(
               resource_container.data(), nullptr, 0U, 0U, 4U);
-          hooks.draw_bitmap_47e09b(
+          hooks.draw_bitmap_draw_map_viewport_border(
               signed_bits(x + 8U), signed_bits(y + text_origin_y),
               static_cast<std::uint32_t>(text_width) * 8U,
               static_cast<std::int32_t>(
@@ -434,7 +434,7 @@ std::uint8_t __cdecl run_title_string_dialog(
       }
     }
 
-    if (hooks.interaction_code_425c0d(
+    if (hooks.interaction_code_run_title_string_dialog(
             cursor_tracker.data(), nullptr) == 2U &&
         (flags_byte & 1U) == 0U) {
       result = 0xFFFEU;

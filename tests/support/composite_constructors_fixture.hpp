@@ -135,7 +135,7 @@ inline std::string run(const Vector& vector) {
   void* returned = nullptr;
   switch (vector.operation) {
     case 0x00472960U:
-      returned = caocao::native::construct_text_window_472960(
+      returned = caocao::native::construct_text_window_run(
           object.data(), nullptr);
       break;
     case 0x00472A50U:
@@ -180,7 +180,7 @@ inline std::string run(const Vector& vector) {
       break;
     }
     case 0x0045F6B0U:
-      returned = caocao::native::initialize_text_composite_5f6b0(object.data());
+      returned = caocao::native::initialize_text_composite_run(object.data());
       break;
     case 0x0045F720U: {
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
@@ -235,13 +235,13 @@ inline std::string run(const Vector& vector) {
       auto& lifecycle = caocao::native::native_object_lifecycle_dependencies();
       auto& draw = caocao::native::draw_state_wrapper_dependencies();
       const auto previous_cleanup = draw.cleanup;
-      const auto previous_free = lifecycle.free_heap_block_481020;
+      const auto previous_free = lifecycle.free_heap_block_default_free_heap_block;
       draw.cleanup = &trace_cleanup;
-      lifecycle.free_heap_block_481020 = &trace_free;
+      lifecycle.free_heap_block_default_free_heap_block = &trace_free;
       returned = caocao::native::destroy_draw_state(
           object.data(), nullptr, vector.flags);
       draw.cleanup = previous_cleanup;
-      lifecycle.free_heap_block_481020 = previous_free;
+      lifecycle.free_heap_block_default_free_heap_block = previous_free;
       break;
     }
     case 0x004728C0U:
@@ -253,12 +253,12 @@ inline std::string run(const Vector& vector) {
       auto& passthrough =
           caocao::native::small_passthrough_wrapper_dependencies();
       const auto previous_subobject = lifecycle.destroy_subobject;
-      const auto previous_base = passthrough.call_40e460;
+      const auto previous_base = passthrough.call_run_slot_1;
       lifecycle.destroy_subobject = &trace_subobject;
-      passthrough.call_40e460 = &trace_base;
+      passthrough.call_run_slot_1 = &trace_base;
       caocao::native::destroy_window_base(object.data(), nullptr);
       lifecycle.destroy_subobject = previous_subobject;
-      passthrough.call_40e460 = previous_base;
+      passthrough.call_run_slot_1 = previous_base;
       break;
     }
     default:

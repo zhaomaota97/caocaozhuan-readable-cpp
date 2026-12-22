@@ -274,7 +274,7 @@ std::string run_vector(const Vector& vector) {
 
   const auto pre_snapshot = game_status_snapshot();
   const auto pre_hash = hash_bytes(
-      pre_snapshot.objects_49cf68.data(), pre_snapshot.objects_49cf68.size());
+      pre_snapshot.objects_game_status_snapshot.data(), pre_snapshot.objects_game_status_snapshot.size());
   std::uint32_t result = 0U;
   std::string return_value;
   std::uint16_t x = vector.x;
@@ -313,7 +313,7 @@ std::string run_vector(const Vector& vector) {
   output << ' ' << "return=" << return_value;
   append_hex("pre", pre_hash);
   append_hex("records", hash_bytes(
-      snapshot.objects_49cf68.data(), snapshot.objects_49cf68.size()));
+      snapshot.objects_game_status_snapshot.data(), snapshot.objects_game_status_snapshot.size()));
   append_hex("state", hash_bytes(
       snapshot.state_bytes.data(), snapshot.state_bytes.size()));
   append_hex("age", hash_bytes(

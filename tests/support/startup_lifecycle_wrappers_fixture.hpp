@@ -117,10 +117,10 @@ inline std::string run(const Vector& vector) {
       result = initialize_startup_scene_and_register_exit();
       break;
     case 0x00403179U:
-      result = initialize_startup_scene_403179();
+      result = initialize_startup_scene_cdeclinitialize_startup_scene_and_register_exit();
       break;
     case 0x0040319AU:
-      result = destroy_startup_scene_40319a();
+      result = destroy_startup_scene_run_slot_1();
       break;
     case 0x004031A9U:
       result = initialize_startup_registry_and_register_exit();
@@ -129,7 +129,7 @@ inline std::string run(const Vector& vector) {
       result = initialize_startup_registry();
       break;
     case 0x004031D9U:
-      result = destroy_startup_registry_4031d9();
+      result = destroy_startup_registry_run();
       break;
     default:
       reset_startup_lifecycle_wrapper_dependencies();

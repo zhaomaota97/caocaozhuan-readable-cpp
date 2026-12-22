@@ -54,7 +54,7 @@ void clear_menu_check_marks(
     MenuHandleEntry menu, std::uint32_t count) noexcept;
 void update_checked_game_menu_state(
     std::uint32_t parameter) noexcept;
-void update_selected_game_menu_state_426ba3() noexcept;
-void update_selected_game_menu_state_42979e() noexcept;
+void update_selected_game_menu_state_menu_state_slot_1() noexcept;
+void update_selected_game_menu_state_menu_state_slot_2() noexcept;
 
 }  // namespace caocao::native

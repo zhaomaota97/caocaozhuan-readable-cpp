@@ -41,7 +41,7 @@ constexpr ActionStatusTextDependencies kDefaultDependencies = {
 ActionStatusTextDependencies dependencies = kDefaultDependencies;
 
 void append(char* output, const char* text) noexcept {
-  (void)append_zero_string_47fca0(output, text);
+  (void)append_zero_string_append(output, text);
 }
 
 void append_stat(char* output, const char* label,
@@ -98,11 +98,11 @@ void __cdecl set_action_status_text(
     append(text, kSpace);
   }
 
-  append_stat(text, kAttack, field_u8_41df90(record));
-  append_stat(text, kSpirit, field_u8_41dfd0(record));
-  append_stat(text, kDefense, field_u8_41dfb0(record));
-  append_stat(text, kBurst, field_u8_41dff0(record));
-  append_stat(text, kMorale, field_u8_41e010(record));
+  append_stat(text, kAttack, field_u8_default_field_18(record));
+  append_stat(text, kSpirit, field_u8_default_byte_1a(record));
+  append_stat(text, kDefense, field_u8_default_field_19(record));
+  append_stat(text, kBurst, field_u8_default_byte_1b(record));
+  append_stat(text, kMorale, field_u8_default_byte_1c(record));
 
   if (output[0] == '\0') append(text, kNormal);
   if (byte_mask_is_set(record, 2U) != 0U) {

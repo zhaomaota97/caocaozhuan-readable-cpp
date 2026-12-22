@@ -40,7 +40,7 @@ int main() {
     return 1;
   }
   caocao::native::reset_action_panel_run_dependencies();
-  if (caocao::native::action_panel_run_dependencies().update_405e03 ==
+  if (caocao::native::action_panel_run_dependencies().update_action_panel_run_dependencies ==
       nullptr) {
     std::cerr << "default 0x00405E03 dependency is missing\n";
     return 1;

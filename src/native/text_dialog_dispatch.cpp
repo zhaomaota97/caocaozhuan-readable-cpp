@@ -48,7 +48,7 @@ std::uint32_t __cdecl default_confirm_fixed(
 }
 
 void* __fastcall default_construct_text(void* object, void*) noexcept {
-  return initialize_text_composite_472ed0(object);
+  return initialize_text_composite_default_construct_text(object);
 }
 
 void* __fastcall default_construct_composite(void* object, void*) noexcept {
@@ -57,7 +57,7 @@ void* __fastcall default_construct_composite(void* object, void*) noexcept {
 
 std::intptr_t __fastcall default_create_child(
     void* object, void*, void* parent, void* field_24) noexcept {
-  return open_dialog_46d3d2(object, nullptr, parent, field_24);
+  return open_dialog_default_create(object, nullptr, parent, field_24);
 }
 
 void __fastcall default_render_fragment(
@@ -68,7 +68,7 @@ void __fastcall default_render_fragment(
 std::int32_t __fastcall default_initialize_quantity(
     void* object, void*, std::uint32_t resource, void* parent,
     const std::uint8_t* text, std::uint32_t flag) noexcept {
-  return initialize_quantity_dialog_46dc1c(
+  return initialize_quantity_dialog_default_initialize(
       object, nullptr, resource, parent, text, flag);
 }
 
@@ -84,7 +84,7 @@ constexpr TextDialogDispatchDependencies kDefaultDependencies = {
     &default_render_fragment,
     &pump_list_control_messages,
     &destroy_list_control_window,
-    &destroy_40df90,
+    &destroy_destroy_lambda_members,
     &default_initialize_quantity,
     &destroy_lambda_members,
 };
@@ -147,9 +147,9 @@ std::uint32_t __cdecl dispatch_text_dialog(
     hooks.render_fragment(
         text_object.data(), nullptr,
         reinterpret_cast<const std::uint8_t*>(text));
-    (void)hooks.pump_46d4d7(text_object.data());
-    hooks.destroy_child_46d3f9(text_object.data());
-    (void)hooks.destroy_base_40df90(text_object.data(), nullptr);
+    (void)hooks.pump_quantity_dialog_initialization_dependencies(text_object.data());
+    hooks.destroy_child_text_dialog_dispatch_dependencies(text_object.data());
+    (void)hooks.destroy_base_text_dialog_dispatch_dependencies(text_object.data(), nullptr);
     return result;
   }
 

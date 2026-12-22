@@ -223,7 +223,7 @@ inline void __cdecl record_read_palette_triplet(
     output[2] = blue;
     return;
   }
-  const auto* palette = caocao::native::palette_blend_state().palette_497770.data();
+  const auto* palette = caocao::native::palette_blend_state().palette_run.data();
   const auto offset = static_cast<std::size_t>(first) * 3U;
   output[0] = palette[offset];
   output[1] = palette[offset + 1U];
@@ -722,7 +722,7 @@ inline std::string run(const Vector& vector) {
   current.retry_flag = vector.retry_previous;
   if (raw_initialization || palette_shading || surface_shading) {
     caocao::native::reset_palette_blend_state();
-    auto& palette = caocao::native::palette_blend_state().palette_497770;
+    auto& palette = caocao::native::palette_blend_state().palette_run;
     for (std::size_t index = 0; index < palette.size(); ++index) {
       palette[index] = static_cast<std::uint8_t>(
           (raw_initialization ? vector.source_seed : vector.output_seed) +
@@ -850,7 +850,7 @@ inline std::string run(const Vector& vector) {
   } else if (vector.operation == 0x40a4f0U) {
     release_surface_scratch(surface.data());
   } else if (vector.operation == 0x409caaU) {
-    destroy_surface_409caa(surface.data());
+    destroy_surface_default_destroy_surface_slot_1(surface.data());
   } else if (vector.operation == 0x4306aaU) {
     shade_palette_bitmap(
         source.data(), static_cast<std::int32_t>(vector.width),

@@ -26,7 +26,7 @@ using ActionPanelScoreUpdateScoreBarEntry = std::uint32_t(__fastcall*)(
 using ActionPanelScoreUpdateGlobalEntry = std::uint32_t(__cdecl*)() noexcept;
 
 struct ActionPanelScoreUpdateDependencies {
-  ActionPanelScoreUpdateFillEntry fill_47fd13;
+  ActionPanelScoreUpdateFillEntry fill_initialize_action_panel;
   ActionPanelScoreUpdateUnitRecordEntry unit_record;
   ActionPanelScoreUpdateFieldEntry class_id;
   ActionPanelScoreUpdateMarkerEntry record_has_marker;
@@ -35,10 +35,10 @@ struct ActionPanelScoreUpdateDependencies {
   ActionPanelScoreUpdateFieldEntry movement_value;
   ActionPanelScoreUpdateRatioEntry marker_ratio;
   ActionPanelScoreUpdateRandomEntry random_less_than;
-  ActionPanelScoreUpdateScoreBarEntry score_bar_40379b;
-  ActionPanelScoreUpdateScoreBarEntry score_bar_40397d;
-  ActionPanelScoreUpdateScoreBarEntry score_bar_403a85;
-  ActionPanelScoreUpdateGlobalEntry read_global_492e04;
+  ActionPanelScoreUpdateScoreBarEntry score_bar_update_action_panel_slot_1;
+  ActionPanelScoreUpdateScoreBarEntry score_bar_update_action_panel_slot_2;
+  ActionPanelScoreUpdateScoreBarEntry score_bar_action_panel_score_update_dependencies;
+  ActionPanelScoreUpdateGlobalEntry read_global_action_panel_tail_dependencies;
 };
 
 ActionPanelScoreUpdateDependencies&
@@ -49,7 +49,7 @@ void reset_action_panel_score_update_dependencies() noexcept;
 // then score every candidate through combat score, the index-zero random
 // multiplier, the ':' and '<' markers, the attack/movement caps, and the three
 // panel score bars while preserving the native field-read order.
-void __fastcall update_action_panel_405e03(
+void __fastcall update_action_panel_default_update(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

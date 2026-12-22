@@ -15,7 +15,7 @@ using StartupTransitionWaitEntry = std::uint32_t (__fastcall*)(
 using StartupNoticePumpEntry = void (__cdecl*)() noexcept;
 
 struct StartupNoticeControlDependencies {
-  StartupNoticeCopyEntry copy_47fc7d;
+  StartupNoticeCopyEntry copy_action_delta_format_dependencies;
   StartupNoticeTextEntry show_action_text;
   StartupNoticeTextEntry show_notice_text;
   StartupNoticeDispatchEntry dispatch_title_action;

@@ -15,11 +15,11 @@ using MapCameraMotionAnimateEntry = void(__fastcall*)(
     void*, void*, std::uint32_t, std::uint32_t) noexcept;
 
 struct MapCameraOriginMotionDependencies {
-  MapCameraMotionPrepareEntry prepare_45461c;
+  MapCameraMotionPrepareEntry prepare_map_camera_origin_motion_dependencies;
   MapCameraMotionMoveEntry move;
-  MapCameraMotionRefreshEntry refresh_453b48;
-  MapCameraMotionWaitEntry wait_476882;
-  MapCameraMotionAnimateEntry animate_454cef;
+  MapCameraMotionRefreshEntry refresh_campaign_transition_tile_dependencies;
+  MapCameraMotionWaitEntry wait_map_camera_origin_motion_dependencies;
+  MapCameraMotionAnimateEntry animate_map_camera_origin_motion_dependencies;
 };
 
 MapCameraOriginMotionDependencies&

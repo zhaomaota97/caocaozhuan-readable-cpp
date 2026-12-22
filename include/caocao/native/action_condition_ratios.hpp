@@ -13,9 +13,9 @@ using ActionRatioMarkerEntry = std::uint32_t(__fastcall*)(
 
 struct ActionConditionRatioDependencies {
   ActionRatioUnitRecordEntry unit_record;
-  ActionRatioValueEntry value_43f631;
-  ActionRatioValueEntry value_43f67f;
-  ActionRatioMarkerEntry marker_407a09;
+  ActionRatioValueEntry value_action_condition_ratio_405ce6_with_dependencies;
+  ActionRatioValueEntry value_fastcallaction_condition_marker_ratio_405d69_with_dependencies;
+  ActionRatioMarkerEntry marker_action_condition_ratio_dependencies;
 };
 
 ActionConditionRatioDependencies&

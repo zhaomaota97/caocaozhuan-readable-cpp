@@ -29,7 +29,7 @@ void* byte_offset(void* object, std::size_t offset) noexcept {
 }
 
 void __fastcall system_destroy_surface(void* object, void* unused) noexcept {
-  destroy_surface_40b890(object, unused);
+  destroy_surface_default_destroy_surface_slot_2(object, unused);
 }
 
 void __fastcall system_destroy_base(void* object, void*) noexcept {
@@ -76,10 +76,10 @@ void __cdecl system_destroy_medium() noexcept {
 constexpr NativeObjectFixedDependencies kDefaultFixedDependencies = {
     &system_initialize_surface,
     &system_destroy_surface,
-    &register_exit_callback_00475907,
+    &register_fixed_exit_callback_slot_36,
     &system_initialize_medium,
     &system_destroy_medium,
-    &register_exit_callback_00475946,
+    &register_fixed_exit_callback_slot_37,
 };
 
 NativeObjectFixedDependencies fixed_dependencies = kDefaultFixedDependencies;
@@ -114,7 +114,7 @@ void reset_native_object_fixed_dependencies() noexcept {
 
 void* __fastcall initialize_surface_composite(
     void* object, void*) noexcept {
-  (void)initialize_native_object_47b3c0(object, nullptr);
+  (void)initialize_native_object_initialize_surface_composite(object, nullptr);
   (void)initialize_surface_holder(byte_offset(object, 0x18), nullptr);
   (void)initialize_surface_holder(byte_offset(object, 0x4C), nullptr);
   (void)initialize_surface_holder(byte_offset(object, 0x80), nullptr);
@@ -138,7 +138,7 @@ void __fastcall destroy_surface_composite(
 
 void* __fastcall initialize_medium_surface_composite(
     void* object, void*) noexcept {
-  (void)initialize_native_object_47b3c0(object, nullptr);
+  (void)initialize_native_object_initialize_surface_composite(object, nullptr);
   (void)initialize_surface_holder(byte_offset(object, 0x18), nullptr);
   (void)initialize_surface_holder(byte_offset(object, 0x4C), nullptr);
   (void)initialize_surface_holder(byte_offset(object, 0x80), nullptr);
@@ -193,7 +193,7 @@ void __cdecl run_fixed_medium_lifecycle() noexcept {
 
 void* __fastcall initialize_surface_holder(
     void* object, void*) noexcept {
-  (void)initialize_native_object_462765(object);
+  (void)initialize_native_object_initialize_text_object(object);
   (void)initialize_seven_dwords(byte_offset(object, 0x18));
   store_u32(object, 0x00, kSurfaceHolderVtable);
   store_u32(object, 0x0C, 0);
@@ -203,7 +203,7 @@ void* __fastcall initialize_surface_holder(
 
 void* __fastcall initialize_small_surface_holder(
     void* object, void*) noexcept {
-  (void)initialize_native_object_462765(object);
+  (void)initialize_native_object_initialize_text_object(object);
   (void)initialize_seven_dwords(byte_offset(object, 0x10));
   store_u32(object, 0x00, kSmallSurfaceHolderVtable);
   store_u32(object, 0x0C, 0);

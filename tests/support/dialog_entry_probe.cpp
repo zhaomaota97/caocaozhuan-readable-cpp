@@ -126,51 +126,51 @@ void run_vector(const Vector& vector) {
     result = caocao::native::open_alternative_dialog(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x00479f5fU) {
-    result = caocao::native::open_dialog_479f5f(
+    result = caocao::native::open_dialog_default_open_dialog_panel(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x0046b799U) {
-    result = caocao::native::open_dialog_46b799(
+    result = caocao::native::open_dialog_default_open_high_mode_dialog(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x0046c030U) {
-    result = caocao::native::open_dialog_46c030(
+    result = caocao::native::open_dialog_default_open_primary_dialog(
         object.data(), nullptr, instance, parent);
   } else if (vector.function == 0x0046d098U) {
     result = caocao::native::open_dynamic_dialog(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource),
         parent);
   } else if (vector.function == 0x0046eafcU) {
-    result = caocao::native::open_dialog_46eafc(
+    result = caocao::native::open_dialog_default_open_dialog_11a(
         object.data(), nullptr, parent);
   } else if (vector.function == 0x0046eba9U) {
-    result = caocao::native::open_dialog_46eba9(
+    result = caocao::native::open_dialog_default_open_dialog_f2(
         object.data(), nullptr, parent);
   } else if (vector.function == 0x0046ee76U) {
-    result = caocao::native::open_dialog_46ee76(object.data(), nullptr);
+    result = caocao::native::open_dialog_main_slot_1(object.data(), nullptr);
   } else if (vector.function == 0x0045bc05U) {
-    result = caocao::native::open_dialog_45bc05(object.data(), nullptr);
+    result = caocao::native::open_dialog_main_slot_2(object.data(), nullptr);
   } else if (vector.function == 0x0046d3d2U) {
-    result = caocao::native::open_dialog_46d3d2(
+    result = caocao::native::open_dialog_default_create(
         object.data(), nullptr, parent,
         reinterpret_cast<void*>(vector.resource));
   } else if (vector.function == 0x0046efdcU) {
-    result = caocao::native::open_dialog_46efdc(
+    result = caocao::native::open_dialog_default_open(
         object.data(), nullptr, static_cast<std::uint32_t>(vector.resource));
   } else if (vector.function == 0x0046f982U) {
-    result = caocao::native::open_dialog_46f982(
+    result = caocao::native::open_dialog_show_fixed_dialog(
         object.data(), nullptr, parent, 0x10203040U, 0x50607080U,
         static_cast<std::uint32_t>(vector.resource), 0x90a0b0c0U);
   } else if (vector.function == 0x00471080U) {
-    result = caocao::native::open_dialog_471080(object.data(), nullptr);
+    result = caocao::native::open_dialog_main_slot_3(object.data(), nullptr);
   } else if (vector.function == 0x0047008dU) {
-    result = caocao::native::open_dialog_47008d(
+    result = caocao::native::open_dialog_main_slot_4(
         object.data(), nullptr, parent,
         static_cast<std::uint32_t>(vector.resource));
   } else if (vector.function == 0x004700c4U) {
-    result = caocao::native::open_dialog_4700c4(
+    result = caocao::native::open_dialog_default_open_dialog(
         object.data(), nullptr, parent,
         static_cast<std::uint32_t>(vector.resource), 0xaaU, 0xbbU);
   } else if (vector.function == 0x004701fbU) {
-    result = caocao::native::open_dialog_4701fb(
+    result = caocao::native::open_dialog_system_open_item(
         object.data(), nullptr, 0x10203040U, 0x50607080U, parent);
   } else if (vector.function == 0x0046d0c8U) {
     result = caocao::native::create_dynamic_dialog(

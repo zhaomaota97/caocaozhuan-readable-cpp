@@ -77,7 +77,7 @@ inline std::uint32_t pointer_value(const void* pointer) {
       reinterpret_cast<std::uintptr_t>(pointer));
 }
 
-inline std::uint32_t __fastcall allocate_47f975(
+inline std::uint32_t __fastcall allocate_startup_resource_dependencies(
     void* receiver, void*, std::uint32_t size,
     std::uint32_t mode) noexcept {
   auto& current = context();
@@ -146,7 +146,7 @@ inline void __cdecl shutdown(std::uint32_t mode) noexcept {
 
 inline void install_dependencies() {
   caocao::native::startup_resource_dependencies() = {
-      &allocate_47f975,
+      &allocate_startup_resource_dependencies,
       &fatal,
       &load_logo,
       &load_message,

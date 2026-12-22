@@ -55,23 +55,23 @@ constexpr std::uintptr_t kSecondExtraValueFormat = 0x0048E2A0U;
 std::uint32_t __fastcall default_class(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uintptr_t __fastcall default_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
-std::uint8_t __fastcall default_value_4065f0(
+std::uint8_t __fastcall default_value_action_value_record_draw_slot_1(
     const void* record, void* unused_edx, std::uint32_t index) noexcept {
   (void)unused_edx;
   return record_triple_2e(
       static_cast<const std::uint8_t*>(record), index);
 }
 
-std::uint8_t __fastcall default_value_409680(
+std::uint8_t __fastcall default_value_action_value_record_draw_slot_2(
     const void* record, void* unused_edx, std::uint32_t index) noexcept {
   (void)unused_edx;
   return record_triple_30(
@@ -115,25 +115,25 @@ const void* __cdecl default_class_text(std::uint32_t index) noexcept {
 std::uint32_t __fastcall default_camera_x(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451a4f(object);
+  return field_u32_default_camera_x_slot_1(object);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451a60(object);
+  return field_u32_default_camera_y_slot_1(object);
 }
 
 std::uint32_t __fastcall default_attack_value(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(object);
+  return field_u32_default_attack_value(object);
 }
 
 std::uint32_t __fastcall default_movement_value(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472840(object);
+  return field_u32_default_movement_value(object);
 }
 
 void __fastcall default_set_text_state(
@@ -189,13 +189,13 @@ void __cdecl default_draw_text(
 void __fastcall default_deadline(
     void* timing, void* unused_edx, std::uint32_t amount) noexcept {
   (void)unused_edx;
-  set_timing_deadline_403340(timing, nullptr, amount);
+  set_timing_deadline_default_set_deadline(timing, nullptr, amount);
 }
 
 void __fastcall default_store_map(
     void* map, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_453e81(map, value);
+  store_u32_default_store_state(map, value);
 }
 
 std::uint32_t __fastcall default_lookup(
@@ -224,8 +224,8 @@ const ActionValueRecordDrawDependencies kDefaultDependencies = {
     &default_class,
     &default_coordinates,
     &clamp_map_selection,
-    &default_value_4065f0,
-    &default_value_409680,
+    &default_value_action_value_record_draw_slot_1,
+    &default_value_action_value_record_draw_slot_2,
     &default_byte_2d,
     &default_byte_2c,
     &default_name,
@@ -294,7 +294,7 @@ void __cdecl draw_action_value_record(
   auto* const action = action_record(hooks.record_class(
       unit, nullptr));
   const auto packed = *reinterpret_cast<const std::uint16_t*>(
-      hooks.coordinates_403360(unit, nullptr));
+      hooks.coordinates_render_campaign_transition_second_page(unit, nullptr));
   std::uint16_t clamped = 0U;
   (void)hooks.clamp_coordinates(
       &clamped, packed, 4U, 3U, mode);
@@ -302,8 +302,8 @@ void __cdecl draw_action_value_record(
 
   auto* const map = reinterpret_cast<void*>(kMapState);
   auto* const text = reinterpret_cast<void*>(kTextState);
-  const auto camera_x = hooks.camera_x_451a4f(map, nullptr);
-  const auto camera_y = hooks.camera_y_451a60(map, nullptr);
+  const auto camera_x = hooks.camera_x_action_panel_main_render_dependencies(map, nullptr);
+  const auto camera_y = hooks.camera_y_action_panel_main_render_dependencies(map, nullptr);
   const auto pixel_x = static_cast<std::int32_t>(
       camera_x + static_cast<std::uint32_t>(cells[0]) * 0x30U);
   const auto pixel_y = static_cast<std::int32_t>(
@@ -312,9 +312,9 @@ void __cdecl draw_action_value_record(
   auto y = pixel_y;
 
   const bool first_present =
-      (hooks.value_4065f0(action, nullptr, 0U) & 0xFFU) != 0xFFU;
+      (hooks.value_draw_action_value_record_slot_1(action, nullptr, 0U) & 0xFFU) != 0xFFU;
   const bool second_present =
-      (hooks.value_4065f0(action, nullptr, 1U) & 0xFFU) != 0xFFU;
+      (hooks.value_draw_action_value_record_slot_1(action, nullptr, 1U) & 0xFFU) != 0xFFU;
   bool first_clear = false;
   bool second_clear = false;
 
@@ -334,15 +334,15 @@ void __cdecl draw_action_value_record(
     first_clear = true;
     first_extra = 0U;
   } else {
-    const auto probe = hooks.value_409680(action, nullptr, 0U) & 0xFFU;
+    const auto probe = hooks.value_draw_action_value_record_slot_2(action, nullptr, 0U) & 0xFFU;
     if (probe == 0xFFU) {
       first_clear = true;
       first_extra = 0U;
     } else {
-      const auto value = hooks.value_409680(action, nullptr, 0U) & 0xFFU;
+      const auto value = hooks.value_draw_action_value_record_slot_2(action, nullptr, 0U) & 0xFFU;
       if (first_extra + value > 100U) {
         const auto limit_value =
-            hooks.value_409680(action, nullptr, 0U) & 0xFFU;
+            hooks.value_draw_action_value_record_slot_2(action, nullptr, 0U) & 0xFFU;
         first_extra = 100U - limit_value;
       }
     }
@@ -352,15 +352,15 @@ void __cdecl draw_action_value_record(
     second_clear = true;
     second_extra = 0U;
   } else {
-    const auto probe = hooks.value_409680(action, nullptr, 1U) & 0xFFU;
+    const auto probe = hooks.value_draw_action_value_record_slot_2(action, nullptr, 1U) & 0xFFU;
     if (probe == 0xFFU) {
       second_clear = true;
       second_extra = 0U;
     } else {
-      const auto value = hooks.value_409680(action, nullptr, 1U) & 0xFFU;
+      const auto value = hooks.value_draw_action_value_record_slot_2(action, nullptr, 1U) & 0xFFU;
       if (second_extra + value > 100U) {
         const auto limit_value =
-            hooks.value_409680(action, nullptr, 1U) & 0xFFU;
+            hooks.value_draw_action_value_record_slot_2(action, nullptr, 1U) & 0xFFU;
         second_extra = 100U - limit_value;
       }
     }
@@ -380,7 +380,7 @@ void __cdecl draw_action_value_record(
   hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x),
       static_cast<std::uint32_t>(y));
-  hooks.draw_text_40faa0(
+  hooks.draw_text_draw_action_value_record(
       text, text_format(kNameFormat),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           hooks.action_name(unit, nullptr))));
@@ -390,20 +390,20 @@ void __cdecl draw_action_value_record(
   hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x + 9),
       static_cast<std::uint32_t>(y));
-  hooks.draw_text_40faa0(
+  hooks.draw_text_draw_action_value_record(
       text, text_format(kActionFormat),
       hooks.record_byte_2c(action, nullptr));
   hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x + 0x0E),
       static_cast<std::uint32_t>(y));
-  const auto class_index = hooks.action_class_41df70(unit, nullptr);
-  hooks.draw_text_40faa0(
+  const auto class_index = hooks.action_class_action_unit_card_draw_dependencies(unit, nullptr);
+  hooks.draw_text_draw_action_value_record(
       text, text_format(kClassFormat),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           hooks.class_text(class_index))));
 
   const auto icon = [&](std::uint32_t offset, std::int32_t offset_y) {
-    const auto bitmap = hooks.lookup_47fa40(
+    const auto bitmap = hooks.lookup_draw_action_value_record(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, offset, 0U, 4U);
     hooks.draw_map_bitmap(
         x * 8 + 8, y + offset_y, 0x18U, 0x18,
@@ -414,7 +414,7 @@ void __cdecl draw_action_value_record(
   icon(0x3C0U, 0x38);
   icon(0x600U, 0x50);
   if (first_present) {
-    const auto bitmap = hooks.lookup_47fa40(
+    const auto bitmap = hooks.lookup_draw_action_value_record(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, 0x1A9C0U, 0U, 4U);
     hooks.draw_map_bitmap(
         x * 8 + 0x10, y + 0x70, 0x10U, 0x10,
@@ -422,7 +422,7 @@ void __cdecl draw_action_value_record(
             static_cast<std::uintptr_t>(bitmap)), 4U);
   }
   if (second_present) {
-    const auto bitmap = hooks.lookup_47fa40(
+    const auto bitmap = hooks.lookup_draw_action_value_record(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, 0x1AAC0U, 0U, 4U);
     hooks.draw_map_bitmap(
         x * 8 + 0x68, y + 0x70, 0x10U, 0x10,
@@ -430,7 +430,7 @@ void __cdecl draw_action_value_record(
             static_cast<std::uintptr_t>(bitmap)), 4U);
   }
 
-  const auto base_bitmap = hooks.lookup_47fa40(
+  const auto base_bitmap = hooks.lookup_draw_action_value_record(
       reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
   hooks.capture_bitmap(
       x * 8 + 0x28, y + 0x20, 0x98U, 0x68,
@@ -453,11 +453,11 @@ void __cdecl draw_action_value_record(
         text, nullptr, static_cast<std::uint32_t>(x + 5),
         static_cast<std::uint32_t>(y + 0x70));
     if (first_clear) {
-      hooks.draw_text_40faa0(text, text_format(kFirstClearFormat));
+      hooks.draw_text_draw_action_value_record(text, text_format(kFirstClearFormat));
     } else {
-      hooks.draw_text_40faa0(
+      hooks.draw_text_draw_action_value_record(
           text, text_format(kFirstValueFormat),
-          hooks.value_409680(action, nullptr, 0U) & 0xFFU);
+          hooks.value_draw_action_value_record_slot_2(action, nullptr, 0U) & 0xFFU);
     }
   }
   if (second_present) {
@@ -465,11 +465,11 @@ void __cdecl draw_action_value_record(
         text, nullptr, static_cast<std::uint32_t>(x + 0x10),
         static_cast<std::uint32_t>(y + 0x70));
     if (second_clear) {
-      hooks.draw_text_40faa0(text, text_format(kSecondClearFormat));
+      hooks.draw_text_draw_action_value_record(text, text_format(kSecondClearFormat));
     } else {
-      hooks.draw_text_40faa0(
+      hooks.draw_text_draw_action_value_record(
           text, text_format(kSecondValueFormat),
-          hooks.value_409680(action, nullptr, 1U) & 0xFFU);
+          hooks.value_draw_action_value_record_slot_2(action, nullptr, 1U) & 0xFFU);
     }
   }
   hooks.release_frame();
@@ -481,11 +481,11 @@ void __cdecl draw_action_value_record(
     for (std::int32_t frame = 4; frame >= 0; --frame) {
       hooks.set_deadline(
           reinterpret_cast<void*>(kTimingState), nullptr, 1U);
-      hooks.wait_42c4e0();
+      hooks.wait_animate_action_unit_frames();
       hooks.retain_frame();
-      const auto bitmap = hooks.lookup_47fa40(
+      const auto bitmap = hooks.lookup_draw_action_value_record(
           reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
-      hooks.draw_bitmap_47e09b(
+      hooks.draw_bitmap_draw_map_viewport_border(
           x * 8 + 0x28, y + 0x20, 0x98U, 0x48,
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(bitmap)));
@@ -510,7 +510,7 @@ void __cdecl draw_action_value_record(
     }
     hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 4U);
-    hooks.wait_42c4e0();
+    hooks.wait_animate_action_unit_frames();
   }
 
   hooks.set_shadow_enabled(text, nullptr, 0U);
@@ -521,11 +521,11 @@ void __cdecl draw_action_value_record(
     for (std::int32_t frame = 3; frame >= 0; --frame) {
       hooks.set_deadline(
           reinterpret_cast<void*>(kTimingState), nullptr, 1U);
-      hooks.wait_42c4e0();
+      hooks.wait_animate_action_unit_frames();
       hooks.retain_frame();
-      const auto bitmap = hooks.lookup_47fa40(
+      const auto bitmap = hooks.lookup_draw_action_value_record(
           reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
-      hooks.draw_bitmap_47e09b(
+      hooks.draw_bitmap_draw_map_viewport_border(
           x * 8 + 0x28, y + 0x68, 0x98U, 0x20,
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(bitmap) + 0x2AC0U));
@@ -535,13 +535,13 @@ void __cdecl draw_action_value_record(
             text, nullptr, static_cast<std::uint32_t>(x + 5),
             static_cast<std::uint32_t>(y + 0x70));
         if (first_clear) {
-          hooks.draw_text_40faa0(
+          hooks.draw_text_draw_action_value_record(
               text, text_format(kFirstExtraClearFormat));
         } else {
-          hooks.draw_text_40faa0(
+          hooks.draw_text_draw_action_value_record(
               text, text_format(kFirstExtraValueFormat),
               static_cast<std::uint32_t>(
-                  hooks.value_409680(action, nullptr, 0U) & 0xFFU) +
+                  hooks.value_draw_action_value_record_slot_2(action, nullptr, 0U) & 0xFFU) +
                   first_extra - first_extra_step * tick);
         }
       }
@@ -550,13 +550,13 @@ void __cdecl draw_action_value_record(
             text, nullptr, static_cast<std::uint32_t>(x + 0x10),
             static_cast<std::uint32_t>(y + 0x70));
         if (second_clear) {
-          hooks.draw_text_40faa0(
+          hooks.draw_text_draw_action_value_record(
               text, text_format(kSecondExtraClearFormat));
         } else {
-          hooks.draw_text_40faa0(
+          hooks.draw_text_draw_action_value_record(
               text, text_format(kSecondExtraValueFormat),
               static_cast<std::uint32_t>(
-                  hooks.value_409680(action, nullptr, 1U) & 0xFFU) +
+                  hooks.value_draw_action_value_record_slot_2(action, nullptr, 1U) & 0xFFU) +
                   second_extra - second_extra_step * tick);
         }
       }
@@ -568,9 +568,9 @@ void __cdecl draw_action_value_record(
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr,
       delayed == 0 ? 4U : 8U);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
   hooks.prepare_map(map, nullptr);
-  hooks.refresh_map_453e32(map, nullptr);
+  hooks.refresh_map_action_unit_card_draw_dependencies(map, nullptr);
 }
 
 }  // namespace caocao::native

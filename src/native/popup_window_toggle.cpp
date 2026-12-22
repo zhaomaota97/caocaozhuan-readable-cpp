@@ -15,7 +15,7 @@ constexpr std::uintptr_t kStatusObject4b3d08 = 0x004B3D08U;
 
 void* __cdecl default_read_window() noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      auxiliary_window_snapshot().popup_window_4b5fd8));
+      auxiliary_window_snapshot().popup_window_auxiliary_window_snapshot));
 }
 
 void __fastcall default_render_map(void* object, void*) noexcept {

@@ -26,11 +26,11 @@ using MapRegionConfigureLineEntry = void(__cdecl*)(
 
 struct MapRegionConfigureDependencies {
   MapRegionConfigureFrameEntry retain_frame;
-  MapRegionConfigureSurfaceEntry configure_surface_47d1f1;
-  MapRegionConfigureLookupEntry lookup_container_47fa40;
+  MapRegionConfigureSurfaceEntry configure_surface_render_title_list_row;
+  MapRegionConfigureLookupEntry lookup_container_render_map_region;
   MapRegionConfigureCaptureEntry capture_bitmap;
   MapRegionConfigureTintEntry tint_image;
-  MapRegionConfigureBitmapEntry draw_bitmap_47e09b;
+  MapRegionConfigureBitmapEntry draw_bitmap_draw_map_viewport_border;
   MapRegionConfigureLineEntry draw_line;
   MapRegionConfigureFrameEntry release_frame;
 };

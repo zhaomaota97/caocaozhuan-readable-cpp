@@ -257,8 +257,8 @@ inline void seed_memory(const Vector& vector) {
   std::memset(current.memory.data(), 0, kObjectSize);
   auto& state = caocao::native::palette_blend_state();
   caocao::native::reset_palette_blend_state();
-  fill_palette(state.palette_497770.data(), vector.palette_seed);
-  fill_lookup(state.lookup_4b1b28.data(), vector.lookup_seed);
+  fill_palette(state.palette_run.data(), vector.palette_seed);
+  fill_lookup(state.lookup_blend_indexed_bitmap.data(), vector.lookup_seed);
   fill_palette(current.memory.data() + kPaletteOffset,
                static_cast<std::uint8_t>(vector.palette_seed ^ 0x5aU));
   auto* const mask = current.memory.data() + kMaskOffset;

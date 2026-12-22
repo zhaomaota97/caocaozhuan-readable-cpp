@@ -33,11 +33,11 @@ std::int32_t signed_value(std::uint32_t value) noexcept {
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return global_state_snapshot().value_4b422c;
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t __cdecl default_map_height() noexcept {
-  return global_state_snapshot().value_4b422d;
+  return global_state_snapshot().value_default_map_height;
 }
 
 constexpr MapCameraStateInitializationDependencies kDefaultDependencies = {

@@ -71,7 +71,7 @@ void reset_session_image_initialization_dependencies() noexcept;
 
 std::int8_t __cdecl action_icon_code(
     std::uint32_t action_index) noexcept;
-std::uint8_t __fastcall unit_action_icon_406947(
+std::uint8_t __fastcall unit_action_icon_default_action_icon(
     const void* unit, void*) noexcept;
 std::uint8_t __fastcall record_action_icon(
     const std::uint32_t* record, void*, std::uint32_t ignored) noexcept;

@@ -20,14 +20,14 @@ using MapHelperSurfaceBitmapEntry = void(__cdecl*)(
     std::int32_t height, const std::uint8_t* bitmap) noexcept;
 
 struct MapMarkerDependencies {
-  MapHelperConfigureEntry configure_surface_47d1f1;
-  MapHelperSurfaceBitmapEntry draw_bitmap_47e09b;
+  MapHelperConfigureEntry configure_surface_render_title_list_row;
+  MapHelperSurfaceBitmapEntry draw_bitmap_draw_map_viewport_border;
 };
 
 struct MapOverlayDependencies {
-  MapHelperLookupEntry lookup_container_47fa40;
+  MapHelperLookupEntry lookup_container_render_map_region;
   MapHelperModeEntry condition_mode;
-  MapHelperBitmapEntry draw_bitmap_451913;
+  MapHelperBitmapEntry draw_bitmap_render_map_region;
 };
 
 MapMarkerDependencies& map_marker_dependencies() noexcept;

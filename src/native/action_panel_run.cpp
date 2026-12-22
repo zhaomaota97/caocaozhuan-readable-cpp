@@ -31,12 +31,12 @@ void __fastcall default_finish(void* receiver, void* unused_edx) noexcept {
 }
 
 void __fastcall default_render(void* receiver, void* unused_edx) noexcept {
-  render_action_panel_405744(receiver, unused_edx);
+  render_action_panel_default_render_slot_2(receiver, unused_edx);
 }
 
 void __fastcall default_update(
     void* receiver, void* unused_edx) noexcept {
-  update_action_panel_405e03(receiver, unused_edx);
+  update_action_panel_default_update(receiver, unused_edx);
 }
 
 void __fastcall default_secondary(
@@ -76,17 +76,17 @@ void __fastcall run_action_panel(
   (void)unused_edx;
   auto& hooks = action_panel_run_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
-  hooks.initialize_4061fc(
+  hooks.initialize_action_panel_run_dependencies(
       receiver, nullptr, acting_unit, target_unit);
   bytes[0x608U] = 0U;
   while (bytes[0x608U] < 2U) {
-    hooks.update_405e03(receiver, nullptr);
-    hooks.render_405744(receiver, nullptr);
+    hooks.update_action_panel_run_dependencies(receiver, nullptr);
+    hooks.render_action_panel_run_dependencies(receiver, nullptr);
     hooks.secondary(receiver, nullptr);
     if (hooks.ready(receiver, nullptr) == 0U) break;
     ++bytes[0x608U];
   }
-  hooks.finish_405c6c(receiver, nullptr);
+  hooks.finish_action_panel_run_dependencies(receiver, nullptr);
   hooks.tail(receiver, nullptr);
 }
 

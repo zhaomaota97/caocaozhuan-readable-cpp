@@ -72,7 +72,7 @@ std::uint32_t __fastcall load_event_scene(
       name.data(), (request & 0xFFU) % 100U);
   const auto palette = hooks.lookup_palette(
       fixed_pointer<void>(kPaletteContainer), 0U, 0U, 4U);
-  return hooks.load_scene_402f7f(
+  return hooks.load_scene_event_scene_helper_dependencies(
       fixed_pointer<void>(kEventScene), nullptr, name.data(), palette,
       0x44C00U);
 }

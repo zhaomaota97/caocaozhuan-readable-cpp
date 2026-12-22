@@ -27,7 +27,7 @@ int main() {
 
   auto& state = palette_blend_state();
   reset_palette_blend_state();
-  state.lookup_4b1b28 = lookup;
+  state.lookup_blend_indexed_bitmap = lookup;
   const std::array<std::uint8_t, 3> mask{1U, 0U, 1U};
   const std::array<std::uint8_t, 3> source{0x20U, 0x30U, 0x40U};
   std::array<std::uint8_t, 3> destination{0xa1U, 0xa2U, 0xa3U};

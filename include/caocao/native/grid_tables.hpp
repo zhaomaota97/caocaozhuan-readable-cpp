@@ -19,19 +19,19 @@ using MapGridStorageSnapshot =
 struct MapGridStateSnapshot {
   MapGridSnapshot flags;
   MapGridStorageSnapshot storage;
-  std::uint16_t value_498050;
-  std::uint16_t value_498054;
-  std::uint16_t value_49cef0;
-  std::uint16_t value_49ceb0;
-  std::uint16_t value_49ceb2;
-  std::uint16_t value_49ceb4;
-  std::uint16_t value_49ceb6;
-  std::uint16_t value_49ceb8;
-  std::uint16_t value_49ceba;
-  std::size_t pointer_word_offset_49cea0;
-  std::size_t pointer_word_offset_49cea4;
-  std::size_t pointer_word_offset_49cea8;
-  std::size_t pointer_word_offset_49ceac;
+  std::uint16_t value_map_grid_state_snapshot_slot_3;
+  std::uint16_t value_map_grid_state_snapshot_slot_4;
+  std::uint16_t value_map_grid_state_snapshot_slot_5;
+  std::uint16_t value_map_grid_state_snapshot_slot_6;
+  std::uint16_t value_map_grid_state_snapshot_slot_7;
+  std::uint16_t value_map_grid_state_snapshot_slot_1;
+  std::uint16_t value_map_grid_state_snapshot_slot_2;
+  std::uint16_t value_map_grid_state_snapshot_slot_8;
+  std::uint16_t value_map_grid_state_snapshot_slot_9;
+  std::size_t pointer_word_offset_map_grid_state_snapshot_slot_1;
+  std::size_t pointer_word_offset_map_grid_state_snapshot_slot_2;
+  std::size_t pointer_word_offset_map_grid_state_snapshot_slot_3;
+  std::size_t pointer_word_offset_map_grid_state_snapshot_slot_4;
 };
 using GridDimensionEntry = std::uint8_t(__cdecl*)() noexcept;
 using GridCellEntry = std::uint8_t*(__cdecl*)(
@@ -52,7 +52,7 @@ void __cdecl mark_map_cell(
     std::uint8_t x, std::uint8_t y) noexcept;
 
 // Native function 0x004276F3. The native code loads the current
-// DAT_0049CEA4 pointer and writes 80 sequential words every 200 words.
+// native_data_grid_tables pointer and writes 80 sequential words every 200 words.
 void initialize_map_grid() noexcept;
 
 // Native function 0x004297CA. Clear the 0x1F40-byte tile-flag table and three

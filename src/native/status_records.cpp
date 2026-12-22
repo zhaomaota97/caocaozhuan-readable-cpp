@@ -87,7 +87,7 @@ void __cdecl default_copy_map_block(
 }
 
 const StatusRecordDependencies kDefaultDependencies = {
-    &render_status_map_428b05,
+    &render_status_map_status_record_dependencies,
     &random_modulo,
     &validate_map_footprint,
     &status_source_object,
@@ -128,36 +128,36 @@ std::uint16_t lookup_status_record(
   const auto expected = static_cast<std::uint16_t>(identifier);
   for (std::uint16_t index = 0; index < kRecordCount; ++index) {
     const auto* record = status_record_object(index);
-    if ((field_u16_418e50(record) & 0x8000U) != 0U &&
-        field_u16_42ac90(record) == expected) {
+    if ((field_u16_select_status_objects(record) & 0x8000U) != 0U &&
+        field_u16_lookup_status_record(record) == expected) {
       return index;
     }
   }
   return kMissingRecord;
 }
 
-void* status_record_coordinates_4289f8(
+void* status_record_coordinates_default_status_coordinates(
     const void* identifier) noexcept {
   const auto index = lookup_status_record(
-      static_cast<std::int16_t>(field_u16_42a910(identifier)));
+      static_cast<std::int16_t>(field_u16_compare_session_mode0(identifier)));
   if (index == kMissingRecord) return nullptr;
 
   const auto* record = status_record_object(index);
   std::uint16_t x = 0U;
   std::uint16_t y = 0U;
-  copy_word_pair_42ae90(record, &x, &y);
+  copy_word_pair_status_record_coordinates(record, &x, &y);
   set_status_record_coordinates(x, y);
 
-  return status_record_coordinates_49ced8();
+  return status_record_coordinates_build_status_path();
 }
 
 std::uint32_t classify_status_record(
     const void* identifier) noexcept {
   const auto index = lookup_status_record(
-      static_cast<std::int16_t>(field_u16_42a910(identifier)));
+      static_cast<std::int16_t>(field_u16_compare_session_mode0(identifier)));
   if (index == kMissingRecord) return 0xffU;
 
-  const auto state = field_u16_42af70(
+  const auto state = field_u16_default_read_word_slot_2(
       status_record_object(index));
   if (state <= 1U) return 1U;
   if (state <= 3U) return 3U;
@@ -169,7 +169,7 @@ std::uint32_t clear_status_record(
   const auto index = lookup_status_record(identifier);
   if (index >= kRecordCount) return 0xffffU;
 
-  clear_word_42abf0(status_record_object(index));
+  clear_word_reset_game_status_objects(status_record_object(index));
   if (static_cast<std::uint16_t>(identifier) == 0x1000U) {
     set_selected_status_record_word(0xffffU);
   }
@@ -178,7 +178,7 @@ std::uint32_t clear_status_record(
 
 void assign_status_record_template(
     void* record, std::uint32_t encoded_index) noexcept {
-  store_u32(record, 0x34U, byte_table_426871(encoded_index));
+  store_u32(record, 0x34U, byte_table_status_record_constructor(encoded_index));
   store_u16(record, 0x2aU,
             static_cast<std::uint16_t>(
                 byte_table_byte(encoded_index, 1U)));
@@ -254,8 +254,8 @@ std::uint32_t process_status_stream(void* record) noexcept {
 void __cdecl maintain_status_records() noexcept {
   auto* record = static_cast<std::uint8_t*>(status_record_object(0U));
   for (std::uint16_t index = 0U; index < 0x80U; ++index) {
-    if ((field_u16_418e50(record) & 0x8000U) != 0U) {
-      if (field_u16_418e70(record) == 2U) {
+    if ((field_u16_select_status_objects(record) & 0x8000U) != 0U) {
+      if (field_u16_maintain_status_records(record) == 2U) {
         if ((process_status_stream(record) & 0xffffU) == 0xffffU) {
           retire_status_record(record);
         }
@@ -274,17 +274,17 @@ std::uint32_t configure_status_record(
   if (index >= kRecordCount) return 0xffffffffU;
 
   auto* record = status_record_object(index);
-  store_u16_42acb0(record, 0U);
+  store_u16_configure_status_record_slot_1(record, 0U);
   if (first_value != -1) {
-    store_u16_42af30(record, static_cast<std::uint16_t>(first_value));
+    store_u16_configure_status_record_slot_2(record, static_cast<std::uint16_t>(first_value));
     assign_status_record_template(
         record, static_cast<std::uint16_t>(first_value));
   }
   if (second_value != -1) {
-    store_u16_42af50(record,
+    store_u16_reset_game_status_objects(record,
                      static_cast<std::uint16_t>(second_value));
   }
-  dependencies.render_status_map_428b05();
+  dependencies.render_status_map_status_record_dependencies();
   return 0U;
 }
 
@@ -304,32 +304,32 @@ std::uint32_t initialize_status_record(
     }
   }
 
-  store_u16_42ac30(record, 0U);
-  store_u16_42af50(record, field_2e);
-  store_u16_42ac10(record, 0U);
-  store_u16_42acb0(record, 0U);
-  store_u16_40e180(record, 0U);
-  store_u16_42ac50(record, 0U);
-  store_u16_42ad90(record, field_04);
-  store_u16_42adb0(record, field_06);
-  store_u16_42aa40(record, field_08);
-  store_u16_42acd0(record, field_0a);
-  store_u16_42aa60(record, field_0c);
-  store_u16_42ad30(record, field_0e);
-  store_word_pair_42ae60(record, 0xffffU, 0xffffU);
-  store_word_pair_42aec0(record, 0xffffU, 0xffffU);
-  store_u16_42af90(record, 4U);
-  store_u16_42aef0(record, 0xffffU);
+  store_u16_initialize_status_record_slot_4(record, 0U);
+  store_u16_reset_game_status_objects(record, field_2e);
+  store_u16_initialize_status_record_slot_3(record, 0U);
+  store_u16_configure_status_record_slot_1(record, 0U);
+  store_u16_initialize_status_record_slot_2(record, 0U);
+  store_u16_default_store_slot_2(record, 0U);
+  store_u16_default_store_slot_3(record, field_04);
+  store_u16_default_store_slot_4(record, field_06);
+  store_u16_default_store_slot_1(record, field_08);
+  store_u16_default_store_slot_6(record, field_0a);
+  store_u16_default_store_slot_5(record, field_0c);
+  store_u16_initialize_status_record_slot_5(record, field_0e);
+  store_word_pair_status_render_dependencies(record, 0xffffU, 0xffffU);
+  store_word_pair_initialize_status_record(record, 0xffffU, 0xffffU);
+  store_u16_initialize_status_record_slot_1(record, 4U);
+  store_u16_default_store_slot(record, 0xffffU);
   set_word_bits_28(record, record_flags, record_flags);
-  store_u16_42af30(record, template_index);
+  store_u16_configure_status_record_slot_2(record, template_index);
   assign_status_record_template(record, template_index);
   return static_cast<std::uint16_t>(status_record_index(record));
 }
 
 void __cdecl retire_status_record(void* record) noexcept {
-  store_u16_42af90(record, 4U);
-  clear_global_bit(field_u16_42afb0(record));
-  store_u16_42aef0(record, 0xffffU);
+  store_u16_initialize_status_record_slot_1(record, 4U);
+  clear_global_bit(field_u16_retire_status_record(record));
+  store_u16_default_store_slot(record, 0xffffU);
 }
 
 void choose_free_record_position(
@@ -347,9 +347,9 @@ void choose_free_record_position(
     std::uint16_t index = 0U;
     for (; index < kRecordCount; ++index) {
       const auto* record = status_record_object(index);
-      if ((field_u16_418e50(record) & 0x8000U) != 0U &&
-          *x == field_u16_42aa20(record) &&
-          *y == field_u16_42add0(record)) {
+      if ((field_u16_select_status_objects(record) & 0x8000U) != 0U &&
+          *x == field_u16_sort_status_objects_slot_1(record) &&
+          *y == field_u16_sort_status_objects_slot_3(record)) {
         break;
       }
     }
@@ -371,7 +371,7 @@ void release_status_source(std::uint16_t identifier) noexcept {
         dependencies.source_record(identifier));
     return;
   }
-  (void)pointer_offset_42aad0(
+  (void)pointer_offset_release_status_source(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U)));
 }
 
@@ -391,9 +391,9 @@ void initialize_status_record_slot(
 
   (void)dependencies.open_resource(
       resource.data(), nullptr, kMapObjectResource);
-  (void)dependencies.decode_resource_41fc89(
+  (void)dependencies.decode_resource_initialize_status_record_slot(
       resource.data(), nullptr, encoded_index, secondary);
-  (void)dependencies.decode_resource_41fc89(
+  (void)dependencies.decode_resource_initialize_status_record_slot(
       resource.data(), nullptr,
       static_cast<std::int32_t>(encoded_index) + 1, base);
 
@@ -414,12 +414,12 @@ void* create_status_record(
   void* record = nullptr;
   for (; record_index < kRecordCount; ++record_index) {
     record = status_record_object(record_index);
-    if ((field_u16_418e50(record) & 0x8000U) == 0U) break;
+    if ((field_u16_select_status_objects(record) & 0x8000U) == 0U) break;
   }
   if (record_index == kRecordCount) return status_record_end();
 
-  store_u16_42ac70(record, identifier);
-  clear_word_42abf0(record);
+  store_u16_create_status_record(record, identifier);
+  clear_word_reset_game_status_objects(record);
   set_word_bits_28(record, 0x8000U, 0x8000U);
 
   std::uint16_t slot = find_state_slot(type);
@@ -447,10 +447,10 @@ std::uint32_t create_status_record_with_fallback(
 
   const auto* source = static_cast<const std::uint8_t*>(
       dependencies.source_record(identifier));
-  if (high_nibble_42a930(source) != 0x1000U) return 0xffffffffU;
+  if (high_nibble_create_status_record_with_fallback(source) != 0x1000U) return 0xffffffffU;
 
   auto* record = dependencies.create_record(
-      field_u16_42a910(source), field_u8_42a950(source));
+      field_u16_compare_session_mode0(source), field_u8_create_status_record_with_fallback(source));
   if (record == status_record_end()) return 0x80U;
 
   if (dependencies.validate_map_footprint(
@@ -504,7 +504,7 @@ std::uint32_t status_record_is_not_four(
     std::int16_t identifier) noexcept {
   const auto index = lookup_status_record(identifier);
   if (index >= kRecordCount) return 0xffffU;
-  return field_u16_418e70(status_record_object(index)) == 4U
+  return field_u16_maintain_status_records(status_record_object(index)) == 4U
       ? 0U : 1U;
 }
 
@@ -519,7 +519,7 @@ std::uint32_t selected_status_record_is_active() noexcept {
   if (selected == 0xffffU) return 0U;
   (void)finish_status_record_selection();
   if (selected >= kRecordCount) return 0U;
-  return (field_u16_418e50(status_record_object(selected)) & 0x8000U)
+  return (field_u16_select_status_objects(status_record_object(selected)) & 0x8000U)
       != 0U ? 1U : 0U;
 }
 

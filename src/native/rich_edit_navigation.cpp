@@ -67,7 +67,7 @@ void __cdecl system_draw_frame(
 
 std::uint32_t __cdecl system_alternate_mode() noexcept {
   const auto state = global_state_snapshot();
-  return first_u32_equals_one(&state.value_492e20);
+  return first_u32_equals_one(&state.value_system_global_predicate);
 }
 
 std::uint32_t __stdcall system_get_system_color(

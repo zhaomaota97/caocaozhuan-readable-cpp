@@ -43,13 +43,13 @@ std::uintptr_t __fastcall default_initialize(void* object) noexcept {
 
 std::uint8_t __fastcall default_unit_status(
     const void* record, void*) noexcept {
-  return field_u8_425ad0(record);
+  return field_u8_default_unit_status(record);
 }
 
 const std::uint8_t* __fastcall default_coordinate(
     const void* record, void*) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_403360(record));
+      pointer_offset_default_coordinates(record));
 }
 
 std::uint8_t* __fastcall default_copy_coordinates(
@@ -92,7 +92,7 @@ void __fastcall default_prepare_camera(void* object, void*) noexcept {
 }
 
 void __fastcall default_refresh_map(void* object, void*) noexcept {
-  refresh_map_region_453b13(object, nullptr);
+  refresh_map_region_default_refresh_map(object, nullptr);
 }
 
 std::uint32_t __cdecl default_run_title_action(
@@ -108,7 +108,7 @@ std::uint8_t __fastcall default_special_class(
 
 std::uint8_t __fastcall default_class_record_byte(
     const void* record, void*) noexcept {
-  return field_u8_425b50(record);
+  return field_u8_default_branch(record);
 }
 
 const std::uint8_t* __fastcall default_select_interaction(
@@ -147,8 +147,8 @@ void __cdecl default_wait_for_interaction_end() noexcept {
 constexpr UnitActionSelectionDependencies kDefaultDependencies = {
     &default_initialize,
     &default_unit_status,
-    &global_byte_4b4230,
-    &global_byte_4b2c28,
+    &global_byte_default_global_flags,
+    &global_byte_default_result,
     &default_coordinate,
     &default_copy_coordinates,
     &default_lookup_container,
@@ -186,8 +186,8 @@ std::uint8_t* marker_cell(
     std::uint8_t x, std::uint8_t y) noexcept {
   const auto offset = kMarkerBaseOffset + static_cast<std::uint32_t>(x) +
       static_cast<std::uint32_t>(y) *
-          static_cast<std::uint32_t>(global_state_snapshot().value_4b422c);
-  return hooks.lookup_container_47fa40(
+          static_cast<std::uint32_t>(global_state_snapshot().value_default_map_width);
+  return hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004AEB38U)),
       nullptr, offset, 0U, 4U);
 }
@@ -216,8 +216,8 @@ std::uint8_t __fastcall select_unit_action(
   std::array<std::uint8_t, 2> selection_coordinate{};
   std::array<std::uint8_t, 2> range_coordinate{};
 
-  (void)hooks.initialize_45f710(selection_coordinate.data());
-  (void)hooks.initialize_45f710(range_coordinate.data());
+  (void)hooks.initialize_select_unit_action(selection_coordinate.data());
+  (void)hooks.initialize_select_unit_action(range_coordinate.data());
 
   const void* const unit = differential_unit_record(unit_index);
   if (hooks.unit_status(unit, nullptr) != 7U &&
@@ -231,10 +231,10 @@ std::uint8_t __fastcall select_unit_action(
 
   (void)hooks.copy_coordinates(
       range_coordinate.data(), nullptr,
-      hooks.coordinate_403360(unit, nullptr));
+      hooks.coordinate_action_restore_unit_dependencies(unit, nullptr));
 
   auto* const marker = marker_cell(hooks, 0U, 0U);
-  hooks.fill_bytes_47fd13(marker, kMarkerByteCount, 0xFFU);
+  hooks.fill_bytes_unit_action_selection_dependencies(marker, kMarkerByteCount, 0xFFU);
 
   result = hooks.expand_range(
       unit, nullptr, range_coordinate.data(), range_mode,
@@ -248,7 +248,7 @@ std::uint8_t __fastcall select_unit_action(
         group_mode ? 1U : 0U);
   }
 
-  hooks.refresh_map_453b13(object, nullptr);
+  hooks.refresh_map_select_unit_action(object, nullptr);
   set_map_selection_unit_index(unit_index);
 
   if (result == 0xFFU) {
@@ -260,7 +260,7 @@ std::uint8_t __fastcall select_unit_action(
   auto* const object_bytes = static_cast<std::uint8_t*>(object);
   if (interaction_mode == 1U) {
     object_bytes[kActionByteOffset] =
-        hooks.special_class_43f917(unit, nullptr);
+        hooks.special_class_unit_action_selection_dependencies(unit, nullptr);
   } else if (interaction_mode == 2U || interaction_mode == 3U) {
     std::size_t table_bytes = 0U;
     auto* const class_table =
@@ -319,7 +319,7 @@ std::uint8_t __fastcall select_unit_action(
   hooks.set_outline(
       window_layout_object(), nullptr, packed, 0xFFU, 0U);
   hooks.prepare_camera(object, nullptr);
-  hooks.refresh_map_453b13(object, nullptr);
+  hooks.refresh_map_select_unit_action(object, nullptr);
 
   if (result == 0xFFU) {
     hooks.play_sound(
@@ -331,7 +331,7 @@ std::uint8_t __fastcall select_unit_action(
   const std::uint32_t zero = 0U;
   std::memcpy(
       object_bytes + kInteractionDwordOffset, &zero, sizeof(zero));
-  hooks.update_cursor_42b81b(0);
+  hooks.update_cursor_write_state_stream(0);
   return result;
 }
 

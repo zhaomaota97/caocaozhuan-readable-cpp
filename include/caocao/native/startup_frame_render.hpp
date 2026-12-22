@@ -22,11 +22,11 @@ using StartupFrameDecodeResourceEntry = void(__cdecl*)(
 
 struct StartupFrameRenderDependencies {
   StartupFrameSelectSurfaceEntry select_surface;
-  StartupFrameDrawBitmapEntry draw_bitmap_47e09b;
+  StartupFrameDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
   StartupFrameSetSurfaceModeEntry set_surface_mode;
   StartupFrameCaptureBitmapEntry capture_bitmap;
   StartupFrameConfigureSurfaceEntry configure_primary_surface;
-  StartupFrameDecodeResourceEntry decode_resource_41e6e2;
+  StartupFrameDecodeResourceEntry decode_resource_startup_frame_render_dependencies;
 };
 
 StartupFrameRenderDependencies& startup_frame_render_dependencies() noexcept;

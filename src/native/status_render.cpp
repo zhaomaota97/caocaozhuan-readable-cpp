@@ -18,8 +18,8 @@ namespace {
 const StatusRenderDependencies kDefaultDependencies = {
     &select_surface_draw_base,
     &configure_selected_primary_surface,
-    &copy_word_pair_42b040,
-    &store_word_pair_42ae60,
+    &copy_word_pair_status_render_dependencies,
+    &store_word_pair_status_render_dependencies,
     &nested_record_offset,
     &draw_surface_bitmap,
     &clip_and_mark_viewport,
@@ -112,8 +112,8 @@ void reset_status_map_return_dependencies() noexcept {
 void draw_status_object(
     void* object, std::uint16_t x, std::uint16_t y) noexcept {
   const auto raised_y = static_cast<std::uint16_t>(y - 0x40U);
-  dependencies.copy_word_pair_42b040(object);
-  dependencies.store_word_pair_42ae60(object, x, raised_y);
+  dependencies.copy_word_pair_status_render_dependencies(object);
+  dependencies.store_word_pair_status_render_dependencies(object, x, raised_y);
 
   std::int32_t draw_x = static_cast<std::int32_t>(x);
   if ((x & 0x8000U) != 0U) {
@@ -122,7 +122,7 @@ void draw_status_object(
   }
 
   const auto bitmap_address = dependencies.nested_record_offset(object);
-  dependencies.draw_bitmap_47e09b(
+  dependencies.draw_bitmap_draw_map_viewport_border(
       draw_x, static_cast<std::int32_t>(raised_y), 0x30U, 0x40,
       reinterpret_cast<const std::uint8_t*>(
           static_cast<std::uintptr_t>(bitmap_address)));
@@ -132,7 +132,7 @@ void draw_status_object(
 
 void draw_status_objects() noexcept {
   dependencies.select_surface(0);
-  dependencies.configure_surface_47d1f1(4U, 0U, 0U);
+  dependencies.configure_surface_render_title_list_row(4U, 0U, 0U);
 
   const auto count = selected_status_object_count();
   for (std::uint16_t index = 0;
@@ -140,15 +140,15 @@ void draw_status_objects() noexcept {
        static_cast<std::int32_t>(count);
        ++index) {
     void* const object = selected_status_object(index);
-    auto x = static_cast<std::uint16_t>(field_u16_42aa20(object));
-    auto y = static_cast<std::uint16_t>(field_u16_42add0(object));
+    auto x = static_cast<std::uint16_t>(field_u16_sort_status_objects_slot_1(object));
+    auto y = static_cast<std::uint16_t>(field_u16_sort_status_objects_slot_3(object));
     transform_map_coordinates(
-        &x, &y, static_cast<std::uint32_t>(field_u16_42adf0(object)));
+        &x, &y, static_cast<std::uint32_t>(field_u16_sort_status_objects_slot_4(object)));
     y = static_cast<std::uint16_t>(y + 0x28U);
     draw_status_object(object, x, y);
   }
 
-  dependencies.configure_surface_47d1f1(0U, 0U, 0U);
+  dependencies.configure_surface_render_title_list_row(0U, 0U, 0U);
 }
 
 void draw_status_map_layer() noexcept {
@@ -166,7 +166,7 @@ void draw_status_map_layer() noexcept {
   std::size_t row_word_offset = 0;
 
   dependencies.select_surface(0);
-  dependencies.configure_surface_47d1f1(0U, 0U, 0U);
+  dependencies.configure_surface_render_title_list_row(0U, 0U, 0U);
   for (std::uint16_t row = 0;
        static_cast<std::int32_t>(row) < 0x32; ++row) {
     for (std::uint16_t column = 0;
@@ -179,7 +179,7 @@ void draw_status_map_layer() noexcept {
                 row_word_offset + column);
         const auto bitmap = map_dependencies.tile_source(
             static_cast<std::uint32_t>(tile) << 6U);
-        dependencies.draw_bitmap_47e09b(
+        dependencies.draw_bitmap_draw_map_viewport_border(
             draw_x, draw_y, 8U, 8,
             reinterpret_cast<const std::uint8_t*>(
                 static_cast<std::uintptr_t>(bitmap)));
@@ -188,7 +188,7 @@ void draw_status_map_layer() noexcept {
     }
     draw_x = draw_origin_x;
     draw_y = static_cast<std::uint16_t>(draw_y + 8U);
-    // The original advances the map pointer by DAT_0049CEB0 only after
+    // The original advances the map pointer by native_data_draw_status_map_layer only after
     // consuming one complete 80-word row; it does not also add the row width.
     row_word_offset += row_advance;
   }
@@ -209,7 +209,7 @@ void render_status_map_frame() noexcept {
   frame_dependencies.release_render_frame();
 }
 
-std::uint32_t render_status_map_428b05() noexcept {
+std::uint32_t render_status_map_status_record_dependencies() noexcept {
   return_dependencies.render_status_map_frame();
   return 0U;
 }

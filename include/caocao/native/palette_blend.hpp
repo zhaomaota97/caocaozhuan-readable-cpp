@@ -7,9 +7,9 @@ namespace caocao::native {
 
 struct PaletteBlendState {
   // Runtime palette loaded into the native fixed block at 0x00497770.
-  std::array<std::uint8_t, 0x300> palette_497770{};
+  std::array<std::uint8_t, 0x300> palette_run{};
   // Reverse RGB-to-palette lookup generated into 0x004B1B28.
-  std::array<std::uint8_t, 0x1000> lookup_4b1b28{};
+  std::array<std::uint8_t, 0x1000> lookup_blend_indexed_bitmap{};
 };
 
 PaletteBlendState& palette_blend_state() noexcept;

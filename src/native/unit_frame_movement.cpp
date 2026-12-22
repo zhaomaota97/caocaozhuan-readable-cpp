@@ -104,7 +104,7 @@ void __cdecl default_release() noexcept {
 
 void __fastcall default_deadline(
     void* timing, void* unused_edx, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(timing, unused_edx, amount);
+  set_timing_deadline_default_set_deadline(timing, unused_edx, amount);
 }
 
 void __cdecl default_wait() noexcept {
@@ -233,7 +233,7 @@ void __fastcall animate_unit_frame(
                       static_cast<std::size_t>(low_index) * 0x0cU;
 
   if (prepare != 0U) {
-    hooks.capture_432e7d(object, nullptr, low_index);
+    hooks.capture_unit_frame_animation_dependencies(object, nullptr, low_index);
     const auto record_pixels = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         hooks.table_930(low_index), 0U, 4U);
@@ -270,14 +270,14 @@ void __fastcall animate_unit_frame(
         const auto current_scratch = hooks.container(
             reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
             0x20800U, 0U, 4U);
-        hooks.draw_47e09b(
+        hooks.draw_animate_unit_frame(
             load_u32(entry, 4U), load_u32(entry, 8U), 0x40U, 0x50U,
             reinterpret_cast<const void*>(
                 static_cast<std::uintptr_t>(current_scratch)));
-        hooks.release_41e5f6();
-        hooks.deadline_403340(
+        hooks.release_animate_unit_frame();
+        hooks.deadline_unit_frame_animation_dependencies(
             reinterpret_cast<void*>(kTimingState), nullptr, 1U);
-        hooks.wait_42c4e0();
+        hooks.wait_animate_action_unit_frames();
       }
     }
   }
@@ -286,11 +286,11 @@ void __fastcall animate_unit_frame(
   const auto final_pixels = hooks.container(
       reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
       hooks.table_930(low_index), 0U, 4U);
-  hooks.draw_47e09b(
+  hooks.draw_animate_unit_frame(
       load_u32(entry, 4U), load_u32(entry, 8U), 0x40U, 0x50U,
       reinterpret_cast<const void*>(
           static_cast<std::uintptr_t>(final_pixels)));
-  hooks.release_41e5f6();
+  hooks.release_animate_unit_frame();
 }
 
 void __fastcall move_unit_frame(
@@ -344,7 +344,7 @@ void __fastcall move_unit_frame(
     }
 
     hooks.retain();
-    hooks.draw_432e21(object, nullptr, index);
+    hooks.draw_unit_frame_movement_dependencies(object, nullptr, index);
     if (static_cast<std::int32_t>(load_u32(entry, 4U)) != target_x) {
       store_u32(entry, 4U,
                 load_u32(entry, 4U) +
@@ -355,17 +355,17 @@ void __fastcall move_unit_frame(
                 load_u32(entry, 8U) +
                     static_cast<std::uint32_t>(y_step));
     }
-    hooks.capture_432e7d(object, nullptr, index);
-    hooks.animate_432ed9(object, nullptr, index, 0U, 1U);
-    hooks.release_41e5f6();
+    hooks.capture_unit_frame_animation_dependencies(object, nullptr, index);
+    hooks.animate_show_unit_frame(object, nullptr, index, 0U, 1U);
+    hooks.release_animate_unit_frame();
 
     if (static_cast<std::int32_t>(load_u32(entry, 4U)) == target_x &&
         static_cast<std::int32_t>(load_u32(entry, 8U)) == destination_y) {
       return;
     }
-    hooks.deadline_403340(
+    hooks.deadline_unit_frame_animation_dependencies(
         reinterpret_cast<void*>(kTimingState), nullptr, 1U);
-    hooks.wait_42c4e0();
+    hooks.wait_animate_action_unit_frames();
   }
 }
 
@@ -400,19 +400,19 @@ void __fastcall hide_unit_frame(
     const auto current_scratch = hooks.container(
         reinterpret_cast<void*>(kUnitFrameContainer), nullptr,
         0x20800U, 0U, 4U);
-    hooks.draw_47e09b(
+    hooks.draw_animate_unit_frame(
         load_u32(entry, 4U), load_u32(entry, 8U), 0x40U, 0x50U,
         reinterpret_cast<const void*>(
             static_cast<std::uintptr_t>(current_scratch)));
-    hooks.release_41e5f6();
-    hooks.deadline_403340(
+    hooks.release_animate_unit_frame();
+    hooks.deadline_unit_frame_animation_dependencies(
         reinterpret_cast<void*>(kTimingState), nullptr, 1U);
-    hooks.wait_42c4e0();
+    hooks.wait_animate_action_unit_frames();
   }
 
   hooks.retain();
-  hooks.draw_432e21(object, nullptr, index);
-  hooks.release_41e5f6();
+  hooks.draw_unit_frame_movement_dependencies(object, nullptr, index);
+  hooks.release_animate_unit_frame();
   store_u32(entry, 0U, 0xffffU);
   store_u32(entry, 4U, 0U);
   store_u32(entry, 8U, 0U);
@@ -432,11 +432,11 @@ void __fastcall show_unit_frame(
   store_u32(entry, 8U, static_cast<std::uint32_t>(y) + 0x28U);
 
   std::uint8_t colors[3] = {};
-  hooks.palette_47e9f1(0x3a, 1, colors);
+  hooks.palette_unit_frame_presence_dependencies(0x3a, 1, colors);
   if (colors[0] == 0U && colors[1] == 0U && colors[2] == 0U) {
-    hooks.animate_432ed9(object, nullptr, index, 1U, 0U);
+    hooks.animate_show_unit_frame(object, nullptr, index, 1U, 0U);
   } else {
-    hooks.animate_432ed9(object, nullptr, index, 1U, 1U);
+    hooks.animate_show_unit_frame(object, nullptr, index, 1U, 1U);
   }
 }
 

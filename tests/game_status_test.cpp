@@ -36,9 +36,9 @@ int main() {
   state = game_status_snapshot();
   for (std::size_t index = 0; index < 0x80; ++index) {
     const auto offset = index * 0x40;
-    check(state.objects_49cf68[offset + 0x10], 0U);
-    check(state.objects_49cf68[offset + 0x28], 0U);
-    check(state.objects_49cf68[offset + 0x2e], 0U);
+    check(state.objects_game_status_snapshot[offset + 0x10], 0U);
+    check(state.objects_game_status_snapshot[offset + 0x28], 0U);
+    check(state.objects_game_status_snapshot[offset + 0x2e], 0U);
   }
 
   seed_differential_game_status_state(0x00426bd5U, 0U);
@@ -46,9 +46,9 @@ int main() {
   state = game_status_snapshot();
   for (std::size_t index = 0; index < 0x80; ++index) {
     const auto offset = index * 0x40;
-    check(state.objects_49cf68[offset + 0x10], 0U);
-    check(state.objects_49cf68[offset + 0x28], 0U);
-    check(state.objects_49cf68[offset + 0x2e], 0U);
+    check(state.objects_game_status_snapshot[offset + 0x10], 0U);
+    check(state.objects_game_status_snapshot[offset + 0x28], 0U);
+    check(state.objects_game_status_snapshot[offset + 0x2e], 0U);
   }
 
   seed_differential_game_status_state(0x00426c32U, 0U);
@@ -104,10 +104,10 @@ int main() {
   check(state.selected_object_offsets[1], 0x0040U);
   check(state.selected_object_offsets[2], 0x0000U);
   check(state.selected_object_offsets[3], 0x0080U);
-  check(read_word(state.objects_49cf68.data() + 0x00U + 0x26U), 0x0022U);
-  check(read_word(state.objects_49cf68.data() + 0x40U + 0x26U), 0x0008U);
-  check(read_word(state.objects_49cf68.data() + 0x80U + 0x26U), 0x005bU);
-  check(read_word(state.objects_49cf68.data() + 0xc0U + 0x26U), 0x0111U);
+  check(read_word(state.objects_game_status_snapshot.data() + 0x00U + 0x26U), 0x0022U);
+  check(read_word(state.objects_game_status_snapshot.data() + 0x40U + 0x26U), 0x0008U);
+  check(read_word(state.objects_game_status_snapshot.data() + 0x80U + 0x26U), 0x005bU);
+  check(read_word(state.objects_game_status_snapshot.data() + 0xc0U + 0x26U), 0x0111U);
 
   const auto* selected_zero =
       static_cast<const std::uint8_t*>(selected_status_object(0U));
@@ -121,10 +121,10 @@ int main() {
 
   set_differential_global_value(0x00498070U, 0x00000003U);
   check(allocate_first_clear_bit(), 2U);
-  check(global_state_snapshot().value_498070, 0x00000007U);
+  check(global_state_snapshot().value_global_state_snapshot_slot_27, 0x00000007U);
   set_differential_global_value(0x00498070U, 0xffffffffU);
   check(allocate_first_clear_bit(), 0xffffU);
-  check(global_state_snapshot().value_498070, 0xffffffffU);
+  check(global_state_snapshot().value_global_state_snapshot_slot_27, 0xffffffffU);
 
   seed_differential_status_word_table();
   reduce_status_word_table();

@@ -47,12 +47,12 @@ const void* small_record_pointer(std::uint8_t index) noexcept {
 
 std::uint32_t __fastcall default_object_field_00(
     const void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 std::uint32_t __fastcall default_object_field_10(
     const void* object, void*) noexcept {
-  return field_u32_472c90(object);
+  return field_u32_default_attack_value(object);
 }
 
 std::uint8_t __fastcall default_direction_entry(
@@ -77,12 +77,12 @@ std::uint8_t __fastcall default_entry_byte_14(
 
 std::uint8_t __fastcall default_entry_byte_15(
     const void* object, void*) noexcept {
-  return field_u8_41dd70(object);
+  return field_u8_default_item_value(object);
 }
 
 std::uint8_t __fastcall default_entry_byte_16(
     const void* object, void*) noexcept {
-  return field_u8_41ddb0(object);
+  return field_u8_default_entry_field_16(object);
 }
 
 std::uint8_t __fastcall default_early_state(

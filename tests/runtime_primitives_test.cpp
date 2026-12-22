@@ -79,9 +79,9 @@ int main() {
   runtime_termination_dependencies() = {&abort_entry};
   abort_result = 0x12345678U;
   abort_calls = 0;
-  if (check(abort_via_482770_48286e() == 0x12345678U) != 0) return 11;
+  if (check(abort_via_main() == 0x12345678U) != 0) return 11;
   abort_result = 0x89ABCDEFU;
-  if (check(abort_via_482770_48286e() == 0x89ABCDEFU) != 0) return 12;
+  if (check(abort_via_main() == 0x89ABCDEFU) != 0) return 12;
   if (check(abort_calls == 2U) != 0) return 13;
   reset_runtime_termination_dependencies();
 

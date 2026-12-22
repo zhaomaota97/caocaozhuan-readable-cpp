@@ -32,7 +32,7 @@ std::int32_t __fastcall state_value_minus_18(
 void __fastcall initialize_action_record(void* record) noexcept;
 std::uint32_t unit_condition_value(
     const std::uint8_t* entry, std::uint32_t modifier) noexcept;
-std::uint8_t unit_action_icon_40d51b(
+std::uint8_t unit_action_icon_main(
     std::uint8_t* record, const std::uint8_t* entry_table,
     std::uint32_t index) noexcept;
 std::uint8_t adjust_record_key_or_condition(

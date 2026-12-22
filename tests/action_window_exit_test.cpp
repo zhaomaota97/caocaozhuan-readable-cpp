@@ -23,13 +23,13 @@ void check(bool condition) {
 
 int main() {
   auto& hooks = action_window_lifecycle_dependencies();
-  hooks.initialize_4785e5 = &initialize;
-  hooks.register_exit_4785f4 = &register_exit;
+  hooks.initialize_action_window_lifecycle_dependencies = &initialize;
+  hooks.register_exit_action_window_lifecycle_dependencies = &register_exit;
   hooks.destroy_windows = &destroy;
   initialize_action_window();
   check(events == "ir");
   events.clear();
-  destroy_action_window_478606();
+  destroy_action_window_main();
   check(events == "d");
   reset_action_window_lifecycle_dependencies();
   std::cout << "O\n";

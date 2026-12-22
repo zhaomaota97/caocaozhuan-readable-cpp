@@ -72,17 +72,17 @@ void __fastcall commit_action_dialog_action_selection(
 
   auto& hooks = dependencies;
   void* const controller = load_pointer(receiver, kControllerOffset);
-  const std::uint32_t lookup = hooks.lookup_4065f0(
+  const std::uint32_t lookup = hooks.lookup_commit_action_dialog_action_selection(
       controller, nullptr, selection);
   if ((lookup & 0xffU) == 0xffU) return;
 
-  const std::uint32_t value_30 = hooks.read_409680(
+  const std::uint32_t value_30 = hooks.read_action_dialog_action_selection_dependencies_slot_2(
       controller, nullptr, selection);
-  const std::uint32_t value_2f = hooks.read_4095e0(
+  const std::uint32_t value_2f = hooks.read_action_dialog_action_selection_dependencies_slot_1(
       controller, nullptr, selection);
-  const std::uint32_t committed_lookup = hooks.lookup_4065f0(
+  const std::uint32_t committed_lookup = hooks.lookup_commit_action_dialog_action_selection(
       controller, nullptr, selection);
-  hooks.commit_40bef7(
+  hooks.commit_action_dialog_action_selection_dependencies(
       load_pointer(receiver, kWindowOffset), committed_lookup & 0xffU,
       value_2f & 0xffU, value_30 & 0xffU);
 }

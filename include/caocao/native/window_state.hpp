@@ -56,7 +56,7 @@ using CursorPositionEntry = NativeWindowPoint*(__cdecl*)(
 
 struct AuxiliaryWindowSnapshot {
   std::uintptr_t auxiliary_window;
-  std::uintptr_t popup_window_4b5fd8;
+  std::uintptr_t popup_window_auxiliary_window_snapshot;
   std::uintptr_t secondary_window;
 };
 
@@ -130,7 +130,7 @@ void __cdecl reparent_child_window(void* parent) noexcept;
 // Native function 0x0047257E. Invalidate and update the supplied window. When
 // it is the game window, also invalidate and update fixed windows 0x004B6014,
 // 0x004B6018 and 0x004B5FDC in that exact order, including null handles.
-void repaint_window_47257e(void* window) noexcept;
+void repaint_window_default_refresh_window(void* window) noexcept;
 
 void hide_auxiliary_windows() noexcept;
 NativeWindowPoint* cursor_position(

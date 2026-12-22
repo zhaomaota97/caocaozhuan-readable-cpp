@@ -25,15 +25,15 @@ struct StartupTransitionDependencies {
   StartupTransitionByteEntry read_first_byte;
   StartupTransitionValueEntry initialize_menu;
   StartupTransitionHolderEntry query_holder;
-  StartupTransitionBindEntry decode_resource_40bc1a;
+  StartupTransitionBindEntry decode_resource_startup_transition_dependencies;
   StartupTransitionValueEntry select_surface;
   StartupTransitionNoArgEntry reset_window_layout;
   StartupTransitionNoArgEntry retain_frame;
-  StartupTransitionNoArgEntry refresh_surface_41e68f;
+  StartupTransitionNoArgEntry refresh_surface_save_prompt_sequence_dependencies;
   StartupTransitionTwoValueEntry load_palette;
   StartupTransitionValueEntry set_surface_mode;
   StartupTransitionNoArgEntry wait_tick;
-  StartupTransitionBitmapEntry draw_bitmap_47e09b;
+  StartupTransitionBitmapEntry draw_bitmap_draw_map_viewport_border;
   StartupTransitionNoArgEntry wait_transition;
 };
 

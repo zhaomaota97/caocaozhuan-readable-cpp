@@ -146,20 +146,20 @@ inline std::string run(const Vector& vector) {
   trace.clear();
 
   WindowLayoutSnapshot state{};
-  put_word(state.rectangle_4b4250, 0x00, vector.present ? 1U : 0U);
-  put_word(state.rectangle_4b4250, 0x04,
+  put_word(state.rectangle_run, 0x00, vector.present ? 1U : 0U);
+  put_word(state.rectangle_run, 0x04,
            static_cast<std::uint32_t>(vector.origin_x));
-  put_word(state.rectangle_4b4250, 0x08,
+  put_word(state.rectangle_run, 0x08,
            static_cast<std::uint32_t>(vector.origin_y));
-  put_word(state.rectangle_4b4250, 0x34,
+  put_word(state.rectangle_run, 0x34,
            static_cast<std::uint32_t>(vector.limit_x));
-  put_word(state.rectangle_4b4250, 0x38,
+  put_word(state.rectangle_run, 0x38,
            static_cast<std::uint32_t>(vector.limit_y));
-  put_word(state.rectangle_4b4250, 0x40,
+  put_word(state.rectangle_run, 0x40,
            static_cast<std::uint32_t>(vector.top_trim));
-  put_word(state.rectangle_4b4250, 0x50, vector.state_flag);
+  put_word(state.rectangle_run, 0x50, vector.state_flag);
   state.game_window = 0x40000000U;
-  state.size_window_4b6a8c = vector.active_window;
+  state.size_window_window_layout_snapshot = vector.active_window;
   set_window_layout_state(state);
 
   map_camera_size_dependencies() = {
@@ -170,7 +170,7 @@ inline std::string run(const Vector& vector) {
       vector.wparam, vector.lparam);
   reset_map_camera_size_dependencies();
 
-  const auto actual = window_layout_snapshot().rectangle_4b4250;
+  const auto actual = window_layout_snapshot().rectangle_run;
   std::ostringstream output;
   output << "name=" << vector.name << " events=" << trace
          << " fields=" << hex32(get_word(actual, 0x00)) << ':'

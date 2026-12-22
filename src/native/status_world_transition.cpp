@@ -24,7 +24,7 @@ constexpr std::uintptr_t kStatusRecordSourceContainer = 0x004AF490U;
 constexpr std::uintptr_t kStatusSceneState = 0x004B0770U;
 
 std::uint8_t __fastcall default_read_scene_byte(void*, void*) noexcept {
-  return field_u8_418e10(global_state());
+  return field_u8_refresh_sequence_record(global_state());
 }
 
 std::uint32_t __cdecl default_container_extent(
@@ -46,29 +46,29 @@ void __fastcall default_unpack_unit_status(
 std::uint16_t __fastcall default_read_field(
     void* object, void*, std::uint32_t offset) noexcept {
   switch (offset) {
-    case 0x00: return field_u16_42a990(object);
-    case 0x04: return field_u16_42aa20(object);
-    case 0x06: return field_u16_42add0(object);
-    case 0x08: return field_u16_42adf0(object);
-    case 0x0A: return field_u16_42acf0(object);
-    case 0x0C: return field_u16_42ad10(object);
-    case 0x0E: return field_u16_42afd0(object);
-    case 0x28: return field_u16_418e50(object);
-    case 0x2C: return field_u16_42aff0(object);
-    case 0x2E: return field_u16_42af70(object);
-    case 0x3A: return field_u16_42ac90(object);
+    case 0x00: return field_u16_default_read_word_slot_1(object);
+    case 0x04: return field_u16_sort_status_objects_slot_1(object);
+    case 0x06: return field_u16_sort_status_objects_slot_3(object);
+    case 0x08: return field_u16_sort_status_objects_slot_4(object);
+    case 0x0A: return field_u16_default_read_width(object);
+    case 0x0C: return field_u16_default_read_height(object);
+    case 0x0E: return field_u16_default_read_field_slot_1(object);
+    case 0x28: return field_u16_select_status_objects(object);
+    case 0x2C: return field_u16_default_read_field_slot_2(object);
+    case 0x2E: return field_u16_default_read_word_slot_2(object);
+    case 0x3A: return field_u16_lookup_status_record(object);
     default: return 0;
   }
 }
 
 void __fastcall default_clear_field(
     void* object, void*, std::uint32_t offset) noexcept {
-  if (offset == 0x28U) clear_word_42abf0(object);
+  if (offset == 0x28U) clear_word_reset_game_status_objects(object);
 }
 
 std::uint32_t __cdecl default_high_nibble(
     std::uint32_t encoded_value) noexcept {
-  return high_nibble_4268aa(encoded_value);
+  return high_nibble_status_world_transition_dependencies(encoded_value);
 }
 
 std::uint32_t __cdecl default_create_with_fallback(
@@ -179,7 +179,7 @@ void __cdecl finish_status_world_transition() noexcept {
       access.clear_field(record, nullptr, 0x28U);
       if ((marker & 0x8000U) != 0U) {
         const auto identifier = access.read_field(record, nullptr, 0x3AU);
-        if ((access.high_nibble_4268aa(identifier) & 0xFFFFU) == 0x1000U) {
+        if ((access.high_nibble_status_world_transition_dependencies(identifier) & 0xFFFFU) == 0x1000U) {
           (void)access.read_field(record, nullptr, 0x00U);
           const auto field_2c = access.read_field(record, nullptr, 0x2CU);
           const auto field_2e = access.read_field(record, nullptr, 0x2EU);
@@ -200,7 +200,7 @@ void __cdecl finish_status_world_transition() noexcept {
 
     access.switch_status_mode(1U);
     set_scene_status_mode(0U);
-    access.render_status_map_4281b3();
+    access.render_status_map_finish_status_world_transition();
     access.restore_palette();
     access.render_action_text(action_text_buffer().data());
     access.render_notice_text(notice_text_buffer().data());
@@ -211,7 +211,7 @@ void __cdecl finish_status_world_transition() noexcept {
         fixed_zero_state().data(), nullptr, 0);
   } else {
     access.switch_status_mode(0U);
-    access.render_status_map_4281b3();
+    access.render_status_map_finish_status_world_transition();
   }
 }
 

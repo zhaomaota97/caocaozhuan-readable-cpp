@@ -282,7 +282,7 @@ inline std::string run(const Vector& vector) {
   deps.reparent = &reparent;
   deps.repaint = &repaint;
   deps.apply_mode = &apply_mode;
-  deps.draw_border_7128b = &draw_border;
+  deps.draw_border_configuration_window_dependencies = &draw_border;
   deps.draw_styled_border = &draw_styled;
   deps.draw_owner_button = &draw_owner;
   deps.draw_list_item = &draw_list;

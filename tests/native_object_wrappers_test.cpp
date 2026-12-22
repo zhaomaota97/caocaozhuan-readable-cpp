@@ -204,7 +204,7 @@ int main() {
   check(load(composite, 0x40) == 0x00486F78U);
   check(load(composite, 0x4C) == 0);
   check(load(composite, 0x50) == 0x35353535U);
-  check(constant_pointer_47b340(composite) == 0x00486950U);
+  check(constant_pointer_main_slot_4(composite) == 0x00486950U);
 
   current_object = nullptr;
   reset_native_object_fixed_dependencies();

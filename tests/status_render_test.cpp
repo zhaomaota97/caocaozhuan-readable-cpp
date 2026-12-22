@@ -324,7 +324,7 @@ int main() {
       &render_map_frame,
       &restore_palette,
   };
-  check(render_status_map_428b05() == 0U);
+  check(render_status_map_status_record_dependencies() == 0U);
   check_trace("render-frame;");
   reset_trace();
   check(render_status_map_and_restore_palette() == 0U);

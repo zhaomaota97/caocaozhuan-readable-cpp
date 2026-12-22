@@ -54,7 +54,7 @@ bool test_destroy_default() noexcept {
   std::memcpy(holder.data() + 4, &device, sizeof(device));
   std::memcpy(holder.data() + 0x0C, &track, sizeof(track));
 
-  const auto result = destroy_474619(holder.data(), nullptr);
+  const auto result = destroy_system_close_audio(holder.data(), nullptr);
   std::uint32_t cleared = 1;
   std::memcpy(&cleared, holder.data() + 0x0C, sizeof(cleared));
   return result == stop_result && stop_calls == 1U && terminate_calls == 0U &&
@@ -70,7 +70,7 @@ bool test_terminate_default_chain() noexcept {
   std::memcpy(holder.data() + 4, &device, sizeof(device));
   std::memcpy(holder.data() + 0x0C, &track, sizeof(track));
 
-  const auto result = initialize_4743ce(holder.data(), nullptr);
+  const auto result = initialize_test_terminate_default_chain(holder.data(), nullptr);
   std::uint32_t cleared = 1;
   std::memcpy(&cleared, holder.data() + 0x0C, sizeof(cleared));
   return result == terminate_result && stop_calls == 1U &&
@@ -87,7 +87,7 @@ bool test_fixed_dependency_default_chain() noexcept {
   std::memcpy(holder.data() + 4, &device, sizeof(device));
   std::memcpy(holder.data() + 0x0C, &track, sizeof(track));
   const auto initialize = fixed_receiver_wrapper_dependencies()
-                              .initialize_4b69b8_4743ce;
+                              .initialize_fixed_receiver_wrapper_dependencies_slot_4;
   const auto result = initialize(holder.data(), nullptr);
   std::uint32_t cleared = 1;
   std::memcpy(&cleared, holder.data() + 0x0C, sizeof(cleared));

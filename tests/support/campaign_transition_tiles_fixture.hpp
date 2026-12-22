@@ -114,7 +114,7 @@ inline std::string run(const Vector& vector) {
   auto& hooks = caocao::native::campaign_transition_tile_dependencies();
   hooks.relative_coordinates = &relative;
   hooks.container = &container;
-  hooks.refresh_453b48 = &refresh;
+  hooks.refresh_campaign_transition_tile_dependencies = &refresh;
   hooks.map_width = &width;
   context().vector = &vector;
   context().buffer = &buffer;

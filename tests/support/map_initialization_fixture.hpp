@@ -136,7 +136,7 @@ inline std::string run(const Vector& vector) {
   current.vector = &vector;
   current.trace.clear();
   std::size_t camera_bytes = 0;
-  auto* const camera = caocao::native::differential_global_object_4b4250(
+  auto* const camera = caocao::native::differential_global_object_default_camera(
       camera_bytes);
   std::fill(camera, camera + camera_bytes, 0U);
   store(camera, 0x34, vector.camera_width);

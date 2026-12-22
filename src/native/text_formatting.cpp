@@ -98,7 +98,7 @@ std::uint32_t& formatted_text_output_mode() noexcept {
   return text_output_mode;
 }
 
-std::uint32_t __cdecl format_text_40e56b(
+std::uint32_t __cdecl format_text_draw_formatted_text(
     const std::uint8_t* format, std::uint32_t* arguments) noexcept {
   FormatState state{};
   auto* input = format;
@@ -210,7 +210,7 @@ void __cdecl draw_formatted_text(
   (void)helpers.begin();
   va_list arguments;
   va_start(arguments, format);
-  (void)format_text_40e56b(
+  (void)format_text_draw_formatted_text(
       format, reinterpret_cast<std::uint32_t*>(arguments));
   va_end(arguments);
   (void)helpers.end();

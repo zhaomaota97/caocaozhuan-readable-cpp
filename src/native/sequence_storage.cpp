@@ -28,11 +28,11 @@ std::uint32_t __cdecl default_swap_retry_flag(
 }
 
 std::uint32_t __cdecl default_allocate_block(std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 void __cdecl default_free_block(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 SequenceStorageDependencies dependencies = {

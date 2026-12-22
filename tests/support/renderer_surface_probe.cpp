@@ -121,7 +121,7 @@ std::uint32_t __stdcall mock_get_palette_entries(
   return count;
 }
 
-std::uint32_t __stdcall set_dib_color_table(
+std::uint32_t __stdcall mock_set_dib_color_table(
     void* device_context, std::uint32_t first, std::uint32_t count,
     void* colors) noexcept {
   const auto* bytes = static_cast<const std::uint8_t*>(colors);
@@ -261,7 +261,7 @@ int main(int argc, char** argv) {
   const auto old_bitblt = get_bitblt_entry();
   const auto old_get_object = get_get_object_entry();
   set_get_palette_entries_entry(&mock_get_palette_entries);
-  set_set_dib_color_table_entry(&set_dib_color_table);
+  set_set_dib_color_table_entry(&mock_set_dib_color_table);
   set_get_device_context_entry(&mock_get_device_context);
   set_release_device_context_entry(&mock_release_device_context);
   set_select_palette_entry(&mock_select_palette);

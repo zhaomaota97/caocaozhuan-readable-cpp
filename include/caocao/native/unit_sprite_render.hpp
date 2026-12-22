@@ -55,37 +55,37 @@ using UnitSpriteCompositeEntry = void(__cdecl*)(
 struct UnitSpriteSelectionDependencies {
   UnitSpriteMaskEntry block_mask;
   UnitSpriteFieldEntry field_predicate;
-  UnitSpriteClassEntry unit_class_43e515;
+  UnitSpriteClassEntry unit_class_unit_sprite_selection_dependencies;
   UnitSpriteModeEntry condition_mode;
   UnitSpriteMaskEntry record_mask;
-  UnitSpriteLookupEntry lookup_container_47fa40;
+  UnitSpriteLookupEntry lookup_container_render_map_region;
 };
 
 struct UnitImageRenderDependencies {
   UnitSpriteRecordPointerEntry record_coordinates;
   UnitSpriteByteFromPointerEntry action_code;
-  UnitSpriteRecordByteEntry class_byte_43e320;
+  UnitSpriteRecordByteEntry class_byte_render_unit_image;
   UnitSpriteModeEntry condition_mode;
-  UnitSpriteLookupEntry lookup_container_47fa40;
-  UnitSpriteCopyEntry copy_47fcfd;
+  UnitSpriteLookupEntry lookup_container_render_map_region;
+  UnitSpriteCopyEntry copy_preview_action_special_image;
   UnitSpriteMaskedCopyEntry masked_copy;
-  UnitSpriteReverseEntry reverse_rows_41ee53;
-  UnitSpriteBitmapEntry draw_bitmap_451913;
+  UnitSpriteReverseEntry reverse_rows_render_unit_image;
+  UnitSpriteBitmapEntry draw_bitmap_render_map_region;
 };
 
 struct MapUnitDrawDependencies {
   UnitSpriteSelectEntry select_sprite;
   UnitSpriteRecordEntry unit_record;
-  UnitSpriteCopyEntry copy_47fcfd;
+  UnitSpriteCopyEntry copy_preview_action_special_image;
   UnitSpriteMaskEntry block_mask;
-  UnitSpriteFieldEntry field_472c90;
-  UnitSpriteTintEntry tint_430480;
+  UnitSpriteFieldEntry field_window_at;
+  UnitSpriteTintEntry tint_map_unit_draw_dependencies;
   UnitSpriteRecordMaskEntry record_mask;
   UnitSpriteModeEntry condition_mode;
-  UnitSpriteAdjustEntry adjust_43053e;
+  UnitSpriteAdjustEntry adjust_action_unit_frame_animation_dependencies;
   UnitSpriteCompositeEntry render_image;
-  UnitSpriteLookupEntry lookup_container_47fa40;
-  UnitSpriteBitmapEntry draw_bitmap_451913;
+  UnitSpriteLookupEntry lookup_container_render_map_region;
+  UnitSpriteBitmapEntry draw_bitmap_render_map_region;
 };
 
 UnitSpriteSelectionDependencies& unit_sprite_selection_dependencies() noexcept;

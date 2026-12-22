@@ -52,7 +52,7 @@ std::uint32_t initialize_allocation_layout(
     void* object, const void* allocation) noexcept {
   if (load_u32(object, kCursorOffset) != 0U) return 0U;
 
-  (void)move_bytes_4807f0(object, allocation, kDescriptorSize);
+  (void)move_bytes_notice_record_text_dependencies(object, allocation, kDescriptorSize);
   store_u32(object, kCursorOffset, static_cast<std::uint32_t>(kDescriptorSize));
   std::uint32_t next = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(allocation) + kDescriptorSize);

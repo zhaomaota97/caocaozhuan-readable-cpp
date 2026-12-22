@@ -712,7 +712,7 @@ std::string run(const Vector& vector) {
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(
             vector.values[0])));
   } else if (vector.function == 0x0046364fU) {
-    caocao::native::destroy_action_window_46364f(object.data(), nullptr);
+    caocao::native::destroy_action_window_window_runtime_dependencies(object.data(), nullptr);
   } else if (vector.function == 0x00463691U) {
     result = caocao::native::route_action_window_message(
         object.data(), nullptr, vector.item_index, vector.values[0],

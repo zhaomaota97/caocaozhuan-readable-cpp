@@ -80,7 +80,7 @@ void __cdecl default_activate_window(void* window) noexcept {
 }
 
 void __cdecl default_refresh_window(void* window) noexcept {
-  repaint_window_47257e(window);
+  repaint_window_default_refresh_window(window);
 }
 
 void __cdecl default_draw_control_135(

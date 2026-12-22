@@ -45,12 +45,12 @@ struct StartupWindowTextDependencies {
   StartupWindowTextPaletteLookupEntry lookup_palette;
   StartupWindowTextPaletteEntry expand_palette;
   StartupWindowTextRectangleEntry draw_rectangle;
-  StartupWindowTextConfigureEntry configure_surface_47d1f1;
+  StartupWindowTextConfigureEntry configure_surface_render_title_list_row;
   StartupWindowTextByteEntry set_surface_state;
   StartupWindowTextMoveEntry move_text;
   StartupWindowTextByteEntry set_color;
   StartupWindowTextByteEntry set_tail_color;
-  StartupWindowTextDrawEntry draw_text_40faa0;
+  StartupWindowTextDrawEntry draw_text_draw_action_value_record;
   StartupWindowTextVoidEntry release_frame;
   StartupWindowTextRefreshEntry refresh_window;
 };

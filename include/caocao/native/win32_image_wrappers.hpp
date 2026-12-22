@@ -252,14 +252,14 @@ std::uint32_t __fastcall allocate_memory_holder(
     void* holder, void* unused_edx, std::uintptr_t size,
     std::uint8_t flags) noexcept;
 void __fastcall release_memory_holder(void* holder) noexcept;
-std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept;
+std::uintptr_t __fastcall destroy_image_list_default_destroy_image_list(void* holder) noexcept;
 // The native routines are thiscall members. A free-function __fastcall
 // preserves ECX as the object pointer; EDX has no native meaning and is
 // deliberately accepted as an unused parameter for ABI fidelity.
 void __fastcall image_list_get_icon(
     void* holder, void* unused_edx, std::int32_t index,
     std::uint32_t flags) noexcept;
-void __fastcall delete_palette_object_40b518(void* holder) noexcept;
+void __fastcall delete_palette_object_default_delete_palette_slot_1(void* holder) noexcept;
 void __fastcall image_list_draw(
     void* holder, void* unused_edx, void* device_context,
     std::int32_t x, std::int32_t y) noexcept;
@@ -269,7 +269,7 @@ void __fastcall image_list_size(
     void* holder, void* unused_edx, std::int32_t* width,
     std::int32_t* height) noexcept;
 void* __fastcall image_list_icon(void* holder) noexcept;
-void __fastcall delete_palette_object_40b8e0(void* holder) noexcept;
+void __fastcall delete_palette_object_default_delete_palette_slot_2(void* holder) noexcept;
 std::int32_t __cdecl is_readable(
     const void* pointer, std::uintptr_t size) noexcept;
 std::int32_t __cdecl is_writable(

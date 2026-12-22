@@ -180,15 +180,15 @@ inline std::string run(const Vector& vector) {
   detail::events.clear();
   detail::prepare();
   auto& hooks = native_object_lifecycle_dependencies();
-  hooks.allocate_heap_block_480fe0 = &detail::allocate;
+  hooks.allocate_heap_block_default_allocate = &detail::allocate;
   const auto previous_set_window_long = get_set_window_long_entry();
   set_set_window_long_entry(&detail::set_window_long);
 
   std::uint32_t result = 0;
   if (vector.operation == 0x0040B8C0U) {
-    result = detail::word(clear_first_u32_40b8c0(detail::map.data()));
+    result = detail::word(clear_first_u32_default_initialize_receiver_map(detail::map.data()));
   } else if (vector.operation == 0x004624A4U) {
-    result = detail::word(initialize_three_4624a4(
+    result = detail::word(initialize_three_register_window_tracker(
         detail::head.data(), vector.window, vector.holder));
   } else if (vector.operation == 0x0046254DU) {
     result = register_window_tracker(

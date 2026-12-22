@@ -368,7 +368,7 @@ inline void* __stdcall record_create_compatible_dc(
       context().vector->compatible_dc));
 }
 
-inline std::uint32_t __fastcall record_object_field_472840(
+inline std::uint32_t __fastcall record_object_field_run(
     void* object, void*) noexcept {
   context().trace += "field472840=" + hex32(method_offset(object)) + ';';
   return context().vector->object_field;
@@ -809,16 +809,16 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     vector.auxiliary_window = optional_unsigned(64, 0U);
     vector.repaint_window_6014 = optional_unsigned(65, 0U);
     vector.repaint_window_6018 = optional_unsigned(66, 0U);
-    vector.module_metrics.value_486828 = optional_unsigned(67, 0U);
-    vector.module_metrics.value_48682c = optional_unsigned(68, 0U);
-    vector.module_metrics.value_486900 = optional_unsigned(69, 0U);
-    vector.module_metrics.value_486904 = optional_unsigned(70, 0U);
-    vector.module_metrics.value_486908 = optional_unsigned(71, 0U);
-    vector.module_metrics.value_48690c = optional_unsigned(72, 0U);
-    vector.module_metrics.value_486910 = optional_unsigned(73, 0U);
-    vector.module_metrics.value_486914 = optional_unsigned(74, 0U);
-    vector.module_metrics.value_486918 = optional_unsigned(75, 0U);
-    vector.module_metrics.value_48691c = optional_unsigned(76, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_1 = optional_unsigned(67, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_2 = optional_unsigned(68, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_3 = optional_unsigned(69, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_4 = optional_unsigned(70, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_5 = optional_unsigned(71, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_6 = optional_unsigned(72, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_7 = optional_unsigned(73, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_8 = optional_unsigned(74, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_9 = optional_unsigned(75, 0U);
+    vector.module_metrics.value_window_module_metrics_slot_10 = optional_unsigned(76, 0U);
     vector.load_surface_result = optional_unsigned(77, 1U);
     vectors.push_back(vector);
   }
@@ -843,9 +843,9 @@ inline void run_window_module_operation(
         object, nullptr, parent, vector.child_field,
         vector.child_x, vector.child_y, vector.selector);
   } else if (vector.operation == 0x475d21U) {
-    result = construct_session_window_475d21(object, nullptr, parent);
+    result = construct_session_window_window_runtime_dependencies(object, nullptr, parent);
   } else {
-    result = construct_title_window_476063(object, nullptr, parent);
+    result = construct_title_window_window_runtime_dependencies(object, nullptr, parent);
   }
 }
 
@@ -896,8 +896,8 @@ inline std::string run(const Vector& vector) {
   current.trace.clear();
   set_program_instance_handle(vector.program_instance);
   set_auxiliary_window_handle(vector.auxiliary_window);
-  set_repaint_window_handle_4b6014(vector.repaint_window_6014);
-  set_repaint_window_handle_4b6018(vector.repaint_window_6018);
+  set_repaint_window_handle_run_slot_1(vector.repaint_window_6014);
+  set_repaint_window_handle_run_slot_2(vector.repaint_window_6018);
   set_window_module_metrics(vector.module_metrics);
   reset_window_transition_dependencies();
   window_transition_dependencies() = {
@@ -934,7 +934,7 @@ inline std::string run(const Vector& vector) {
       &record_image_list_width,
       &record_image_list_render,
       &record_create_compatible_dc,
-      &record_object_field_472840,
+      &record_object_field_run,
       &record_select_object,
       &record_bit_blt,
       &record_delete_compatible_dc,

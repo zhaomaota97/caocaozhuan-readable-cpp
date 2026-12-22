@@ -34,11 +34,11 @@ std::uint8_t default_record_byte(const void* record) noexcept {
 }
 
 const ActionConditionWeightDependencies kDefaultDependencies = {
-    &field_u8_425ab0,
+    &field_u8_default_action_state,
     &default_action_byte,
     &action_condition_class,
     &default_record_byte,
-    &field_u32_45f670,
+    &field_u32_add_available_actions,
     &action_score_with_floor,
 };
 
@@ -63,12 +63,12 @@ std::uint32_t __fastcall action_condition_weight(
     const std::uint8_t* object, void*) noexcept {
   auto& hooks = action_condition_weight_dependencies();
   const auto action_type = object[0];
-  const auto unit_class = hooks.class_byte_425ab0(fixed_pointer(
+  const auto unit_class = hooks.class_byte_action_condition_weight_dependencies(fixed_pointer(
       static_cast<std::uint32_t>(kClassRecords) + action_type * 0x46U));
   if (load_u32(object + 0x4A8U) == 0U) return 0U;
 
   const auto action_record = fixed_pointer(load_pointer_value(object));
-  const auto entry_index = hooks.action_byte_4065f0(action_record);
+  const auto entry_index = hooks.action_byte_action_condition_weight_dependencies(action_record);
   const auto condition = hooks.condition_class(entry_index);
   if ((condition & 0xFFU) != 2U) return 0U;
 
@@ -89,7 +89,7 @@ std::uint32_t __fastcall action_condition_weight(
     weight = 3U;
   }
   const auto score = static_cast<std::uint32_t>(
-      hooks.action_score_4072bd(action_record, const_cast<std::uint8_t*>(object)));
+      hooks.action_score_action_condition_weight_dependencies(action_record, const_cast<std::uint8_t*>(object)));
   return ((score & 0xFFU) * weight) / 10U;
 }
 

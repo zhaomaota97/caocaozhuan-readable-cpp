@@ -46,7 +46,7 @@ std::uint8_t __fastcall default_icon(
 std::uint8_t __fastcall default_state(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_43e320(record);
+  return field_u8_default_state(record);
 }
 
 std::uint32_t __fastcall default_lookup(
@@ -112,7 +112,7 @@ ActionSpecialImagePreviewDependencies dependencies = kDefaultDependencies;
 std::uintptr_t lookup(
     ActionSpecialImagePreviewDependencies& hooks,
     std::uint32_t offset) noexcept {
-  return static_cast<std::uintptr_t>(hooks.lookup_container_47fa40(
+  return static_cast<std::uintptr_t>(hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kImageContainer), offset, 0U, 4U));
 }
 
@@ -140,15 +140,15 @@ void __fastcall preview_action_special_image(
   const auto selector = static_cast<std::uint32_t>(load_u8(receiver, 1));
   const auto* const record = reinterpret_cast<const void*>(
       kUnitRecords + selector * kUnitRecordStride);
-  const auto icon = hooks.action_icon_43fc48(record, nullptr, selector);
-  const auto mode = hooks.state_43e320(record, nullptr);
+  const auto icon = hooks.action_icon_action_attack_image_preview_dependencies(record, nullptr, selector);
+  const auto mode = hooks.state_evaluate_unit_relative_direction(record, nullptr);
   const auto source = lookup(hooks, 0x4000U);
 
   std::array<std::uint32_t, 65> resource{};
   (void)hooks.construct_resource(resource.data(), nullptr);
   (void)hooks.open_resource(
       resource.data(), nullptr, hooks.unit_special_path);
-  (void)hooks.decode_resource_41fc89(
+  (void)hooks.decode_resource_initialize_status_record_slot(
       resource.data(), nullptr, icon,
       reinterpret_cast<void*>(lookup(hooks, 0x6900U)));
   (void)hooks.close_resource(resource.data(), nullptr);
@@ -158,24 +158,24 @@ void __fastcall preview_action_special_image(
       load_u32(receiver, 0x254U + selected * 4U) == 0U) {
     switch (mode) {
       case 0:
-        hooks.copy_47fcfd(
+        hooks.copy_preview_action_special_image(
             reinterpret_cast<void*>(lookup(hooks, 0x7200U)),
             reinterpret_cast<const void*>(source), 0x900U);
         set_offsets(receiver, 0U, 8U);
         break;
       case 1:
-        hooks.reverse_rows_41ee53(
+        hooks.reverse_rows_render_unit_image(
             0x30U, 0x30, lookup(hooks, 0x7B00U), source);
         set_offsets(receiver, 0xFFFFFFF8U, 0U);
         break;
       case 2:
-        hooks.copy_47fcfd(
+        hooks.copy_preview_action_special_image(
             reinterpret_cast<void*>(lookup(hooks, 0x6900U)),
             reinterpret_cast<const void*>(source), 0x900U);
         set_offsets(receiver, 0U, 0xFFFFFFF8U);
         break;
       case 3:
-        hooks.copy_47fcfd(
+        hooks.copy_preview_action_special_image(
             reinterpret_cast<void*>(lookup(hooks, 0x7B00U)),
             reinterpret_cast<const void*>(source), 0x900U);
         set_offsets(receiver, 8U, 0U);
@@ -186,7 +186,7 @@ void __fastcall preview_action_special_image(
   } else {
     const auto displacement =
         (load_u32(receiver, 0x604U) != 0U ? 8U : 4U);
-    hooks.copy_47fcfd(
+    hooks.copy_preview_action_special_image(
         reinterpret_cast<void*>(lookup(hooks, 0x8400U)),
         reinterpret_cast<const void*>(source), 0x900U);
     switch (mode) {

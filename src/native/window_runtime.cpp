@@ -37,12 +37,12 @@ void __fastcall default_activate_window_content(
 
 void* __fastcall default_construct_title_window(
     void* object, void*, void* parent) noexcept {
-  return construct_title_window_476063(object, nullptr, parent);
+  return construct_title_window_window_runtime_dependencies(object, nullptr, parent);
 }
 
 void* __fastcall default_construct_session_window(
     void* object, void*, void* parent) noexcept {
-  return construct_session_window_475d21(object, nullptr, parent);
+  return construct_session_window_window_runtime_dependencies(object, nullptr, parent);
 }
 
 std::int32_t __stdcall default_show_window(
@@ -61,7 +61,7 @@ std::intptr_t __stdcall default_send_message(
 }
 
 void __fastcall default_destroy_action_window(void* object, void*) noexcept {
-  destroy_action_window_46364f(object, nullptr);
+  destroy_action_window_window_runtime_dependencies(object, nullptr);
 }
 
 WindowRuntimeDependencies dependencies{
@@ -149,17 +149,17 @@ void __fastcall update_title_window_content(
   (void)hooks.lock_window_update(nullptr);
 }
 
-bool __cdecl construct_title_window_4761d9(void* parent) noexcept {
+bool __cdecl construct_title_window_reset_title_window(void* parent) noexcept {
   auto& hooks = window_runtime_dependencies();
-  void* const window = hooks.construct_title_window_476063(
+  void* const window = hooks.construct_title_window_window_runtime_dependencies(
       title_object(), nullptr, parent);
   publish_constructed_window(window);
   return window != nullptr;
 }
 
-bool __cdecl construct_session_window_476203(void* parent) noexcept {
+bool __cdecl construct_session_window_default_construct_session(void* parent) noexcept {
   auto& hooks = window_runtime_dependencies();
-  void* const window = hooks.construct_session_window_475d21(
+  void* const window = hooks.construct_session_window_window_runtime_dependencies(
       session_object(), nullptr, parent);
   publish_constructed_window(window);
   return window != nullptr;
@@ -169,7 +169,7 @@ void __cdecl reset_title_window() noexcept {
   auto& hooks = window_runtime_dependencies();
   (void)hooks.show_window(active_window(), 0);
   (void)hooks.destroy_window(active_window());
-  (void)construct_title_window_4761d9(
+  (void)construct_title_window_reset_title_window(
       reinterpret_cast<void*>(game_window_handle()));
   (void)hooks.send_message(active_window(), 5U, 0U, 0);
   (void)hooks.show_window(active_window(), 5);
@@ -179,8 +179,8 @@ void __cdecl reset_title_window() noexcept {
 void __cdecl reset_session_window() noexcept {
   auto& hooks = window_runtime_dependencies();
   (void)hooks.show_window(active_window(), 0);
-  hooks.destroy_action_window_46364f(title_object(), nullptr);
-  (void)construct_session_window_476203(
+  hooks.destroy_action_window_window_runtime_dependencies(title_object(), nullptr);
+  (void)construct_session_window_default_construct_session(
       reinterpret_cast<void*>(game_window_handle()));
   (void)hooks.send_message(active_window(), 5U, 0U, 0);
   (void)hooks.show_window(active_window(), 5);

@@ -269,7 +269,7 @@ inline std::int32_t __stdcall record_text_extent(
 inline void* __fastcall record_image_holder(
     void* holder, void*, std::uint32_t image_list,
     std::uint32_t image_index) noexcept {
-  return caocao::native::initialize_u32_pair_40b73e(
+  return caocao::native::initialize_u32_pair_initialize_window_image_object(
       holder, image_list, image_index);
 }
 

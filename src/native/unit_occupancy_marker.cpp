@@ -66,7 +66,7 @@ void __cdecl write_unit_occupancy_marker(
                              nullptr, 0U, 0U, 4U));
   const auto cell = static_cast<std::uint32_t>(coordinate[0]) +
       static_cast<std::uint32_t>(coordinate[1]) *
-          static_cast<std::uint32_t>(global_state_snapshot().value_4b422c);
+          static_cast<std::uint32_t>(global_state_snapshot().value_default_map_width);
   layer[kOccupancyBase + cell] = marker;
 }
 

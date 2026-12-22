@@ -24,11 +24,11 @@ using ResourceBridgeFreeEntry = std::int32_t(__stdcall*)(
     std::uint32_t module) noexcept;
 
 struct ResourceBridgeDependencies {
-  ResourceBridgeQueryEntry query_41a284;
+  ResourceBridgeQueryEntry query_resource_bridge_dependencies;
   ResourceBridgeApplyEntry apply;
-  ResourceBridgeConstructorEntry construct_40b19e;
-  ResourceBridgeIconConstructorEntry construct_40b338;
-  ResourceBridgeConstructorEntry construct_40b153;
+  ResourceBridgeConstructorEntry construct_resource_bridge_dependencies_slot_1;
+  ResourceBridgeIconConstructorEntry construct_resource_bridge_dependencies_slot_2;
+  ResourceBridgeConstructorEntry construct_resource_bridge_dependencies_slot_3;
   ResourceBridgePathEntry build_library_path;
   ResourceBridgeLoadEntry load_library;
   ResourceBridgeFreeEntry free_library;

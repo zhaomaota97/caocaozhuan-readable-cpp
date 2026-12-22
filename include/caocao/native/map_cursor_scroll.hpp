@@ -19,11 +19,11 @@ struct MapCursorScrollDependencies {
   MapCursorValueEntry select_cursor;
   MapCursorStoreEntry store_state;
   MapCursorValueEntry start_delay;
-  MapCursorQueryEntry interaction_code_42c56b;
+  MapCursorQueryEntry interaction_code_select_map_interaction;
   MapCursorTimingEntry timing_ready;
   MapCursorRefreshEntry refresh_cursor;
   MapCursorIncrementEntry increment_record_05;
-  MapCursorRefreshEntry refresh_map_453b13;
+  MapCursorRefreshEntry refresh_map_select_unit_action;
 };
 
 MapCursorScrollDependencies& map_cursor_scroll_dependencies() noexcept;

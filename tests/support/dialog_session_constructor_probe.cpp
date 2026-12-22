@@ -160,7 +160,7 @@ std::string unit_action_snapshot(const UnitActionCase& action_case) {
     action_icon_records[action_index * 0x48U + 0x2bU] =
         action_case.action_byte;
   }
-  const auto result = caocao::native::unit_action_icon_406947(
+  const auto result = caocao::native::unit_action_icon_default_action_icon(
       unit.data(), nullptr);
   std::ostringstream output;
   output << "name=unit-action-" << std::hex << std::setfill('0')
@@ -322,7 +322,7 @@ std::uint16_t __fastcall image_unit_word(
 
 std::uint8_t __fastcall image_unit_icon(
     const void* unit, void*) noexcept {
-  return caocao::native::unit_action_icon_406947(unit, nullptr);
+  return caocao::native::unit_action_icon_default_action_icon(unit, nullptr);
 }
 
 void __cdecl image_fill(
@@ -531,7 +531,7 @@ int main(int argc, char** argv) {
   std::array<std::uint8_t, 0x40> block{};
   block.fill(0xa5U);
   void* const render_result =
-      caocao::native::initialize_render_block_4613f3(
+      caocao::native::initialize_render_block_default_initialize_block(
           block.data(), nullptr, 0x11223344U, 0x55667788U,
           0x99aabbccU, 0x26U);
   std::cout << "name=render-block result="

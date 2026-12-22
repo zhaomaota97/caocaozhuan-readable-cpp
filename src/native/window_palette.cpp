@@ -23,7 +23,7 @@ constexpr std::uint32_t kLogPaletteSize = 0x404U;
 std::uint32_t __cdecl default_prepare_palette(void* holder) noexcept;
 
 void __cdecl default_delete_palette(void* holder) noexcept {
-  delete_palette_object_40b518(holder);
+  delete_palette_object_default_delete_palette_slot_1(holder);
 }
 
 std::uint32_t __cdecl default_swap_heap_retry(
@@ -32,11 +32,11 @@ std::uint32_t __cdecl default_swap_heap_retry(
 }
 
 std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 void __cdecl default_free(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 std::int32_t __cdecl default_display_depth(void* device_context) noexcept {
@@ -117,7 +117,7 @@ std::uint32_t __cdecl prepare_palette(void* holder) noexcept {
         entry[3] = 2U;
       }
     } else {
-      const auto& source = palette_blend_state().palette_497770;
+      const auto& source = palette_blend_state().palette_run;
       for (std::uint32_t index = 0; index < 0x100U; ++index) {
         auto* const entry = log_palette + 4U + index * 4U;
         const std::size_t source_offset =

@@ -21,7 +21,7 @@ void __fastcall destroy_lambda(void* object, void*) noexcept {
 }
 
 void __fastcall destroy_lambda_members(void* object, void*) noexcept {
-  (void)destroy_40df90(field_address(object, 0xcU), nullptr);
+  (void)destroy_destroy_lambda_members(field_address(object, 0xcU), nullptr);
 }
 
 void __fastcall destroy_atl_window_module(void* object, void*) noexcept {

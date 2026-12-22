@@ -31,8 +31,8 @@ std::uint8_t default_record_byte(const void* record) noexcept {
 
 const ActionSelectionWeightDependencies kDefaultDependencies = {
     &default_record_byte,
-    &field_u32_45f670,
-    &field_u8_425ab0,
+    &field_u32_add_available_actions,
+    &field_u8_default_action_state,
     &byte_is_zero,
     &action_score_with_floor,
 };
@@ -71,7 +71,7 @@ std::uint32_t __fastcall action_selection_weight(
   const auto first_identity = hooks.unit_identity(selected_unit);
   const auto selected = static_cast<std::uint32_t>(
       hooks.record_byte(selected_action_record(first_identity)));
-  const auto unit_class = hooks.class_byte_425ab0(fixed_pointer(
+  const auto unit_class = hooks.class_byte_action_condition_weight_dependencies(fixed_pointer(
       kClassRecords + static_cast<std::uint32_t>(object[0]) * 0x46U));
   if (hooks.unit_predicate(selected_unit) == 0U) return 0U;
 
@@ -83,7 +83,7 @@ std::uint32_t __fastcall action_selection_weight(
 
   const auto second_identity = hooks.unit_identity(selected_unit);
   const auto score = static_cast<std::uint32_t>(
-      hooks.score_4072bd(selected_action_record(second_identity), nullptr));
+      hooks.score_action_selection_weight_dependencies(selected_action_record(second_identity), nullptr));
   return ((score & 0xFFU) * weight) / 10U;
 }
 

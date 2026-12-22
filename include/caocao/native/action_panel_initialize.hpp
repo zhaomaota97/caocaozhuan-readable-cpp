@@ -25,15 +25,15 @@ using ActionPanelInitStoreEntry = void(__fastcall*)(
     void* object, void* unused_edx, std::uint32_t value) noexcept;
 
 struct ActionPanelInitializeDependencies {
-  ActionPanelInitFieldEntry unit_class_45f670;
-  ActionPanelInitCoordinateEntry coordinates_403360;
+  ActionPanelInitFieldEntry unit_class_action_panel_initialize_dependencies;
+  ActionPanelInitCoordinateEntry coordinates_render_campaign_transition_second_page;
   ActionPanelInitCopyEntry copy_coordinates;
-  ActionPanelInitSpecialEntry special_class_407818;
-  ActionPanelInitFillEntry fill_47fd13;
+  ActionPanelInitSpecialEntry special_class_action_panel_initialize_dependencies;
+  ActionPanelInitFillEntry fill_initialize_action_panel;
   ActionPanelInitExpandEntry expand_candidates;
   ActionPanelInitPredicateEntry state_zero;
   ActionPanelInitPredicateEntry class_below_23;
-  ActionPanelInitStoreEntry store_44f960;
+  ActionPanelInitStoreEntry store_toggle_status_ui;
 };
 
 ActionPanelInitializeDependencies&

@@ -29,13 +29,13 @@ std::uint8_t* __fastcall default_copy_coordinates(
 std::uint32_t __fastcall default_unit_class(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 std::uintptr_t __fastcall default_coordinates(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(object);
+  return pointer_offset_default_coordinates(object);
 }
 
 void __cdecl default_fill(
@@ -60,7 +60,7 @@ std::uint32_t __fastcall default_class_below_23(
 void __fastcall default_store(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_44f960(object, value);
+  store_u32_default_store_slot_1(object, value);
 }
 
 const ActionPanelInitializeDependencies kDefaultDependencies = {
@@ -69,7 +69,7 @@ const ActionPanelInitializeDependencies kDefaultDependencies = {
     &default_copy_coordinates,
     &action_record_special_class,
     &default_fill,
-    &action_expand_candidates_43652e,
+    &action_expand_candidates_default_expand_neighbors,
     &default_state_zero,
     &default_class_below_23,
     &default_store,
@@ -127,7 +127,7 @@ void __fastcall initialize_action_panel(
   store_u32(receiver, 0x0C, static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(acting_record)));
 
-  const auto class_id = hooks.unit_class_45f670(acting_record, nullptr);
+  const auto class_id = hooks.unit_class_action_panel_initialize_dependencies(acting_record, nullptr);
   store_u32(receiver, 0x04, class_id);
   const auto* const action_record = reinterpret_cast<const void*>(
       kActionRecords + class_id * kActionRecordStride);
@@ -137,12 +137,12 @@ void __fastcall initialize_action_panel(
   (void)hooks.copy_coordinates(
       bytes + 0x425U, nullptr,
       reinterpret_cast<const std::uint8_t*>(
-          hooks.coordinates_403360(target_record, nullptr)));
-  bytes[0x424U] = hooks.special_class_407818(action_record, nullptr);
+          hooks.coordinates_render_campaign_transition_second_page(target_record, nullptr)));
+  bytes[0x424U] = hooks.special_class_action_panel_initialize_dependencies(action_record, nullptr);
 
-  hooks.fill_47fd13(bytes + 0x10U, 0x74U, 0xFFU);
-  hooks.fill_47fd13(bytes + 0x84U, 0x74U, 0U);
-  hooks.fill_47fd13(bytes + 0x254U, 0x74U, 0U);
+  hooks.fill_initialize_action_panel(bytes + 0x10U, 0x74U, 0xFFU);
+  hooks.fill_initialize_action_panel(bytes + 0x84U, 0x74U, 0U);
+  hooks.fill_initialize_action_panel(bytes + 0x254U, 0x74U, 0U);
   bytes[0x10U] = target_unit;
 
   (void)hooks.expand_candidates(
@@ -150,7 +150,7 @@ void __fastcall initialize_action_panel(
       0U, 0xFFU, 0xFFU);
   store_u32(receiver, 0x428U, 0U);
   store_u32(receiver, 0x42CU, 0U);
-  hooks.fill_47fd13(bytes + 0x430U, 0x74U, 0U);
+  hooks.fill_initialize_action_panel(bytes + 0x430U, 0x74U, 0U);
 
   store_u32(receiver, 0x600U,
             hooks.state_zero(acting_record, nullptr));
@@ -158,7 +158,7 @@ void __fastcall initialize_action_panel(
   store_u32(receiver, 0x60CU, 0U);
   store_u32(receiver, 0x610U, 0U);
   if (hooks.class_below_23(acting_record, nullptr) != 0U) {
-    hooks.store_44f960(
+    hooks.store_toggle_status_ui(
         reinterpret_cast<void*>(kActionState), nullptr, class_id);
   }
 }

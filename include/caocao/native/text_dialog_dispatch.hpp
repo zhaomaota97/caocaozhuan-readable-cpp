@@ -42,9 +42,9 @@ struct TextDialogDispatchDependencies {
   TextDialogConstructorEntry construct_composite;
   TextDialogCreateChildEntry create_child;
   TextDialogRenderFragmentEntry render_fragment;
-  TextDialogPumpEntry pump_46d4d7;
-  TextDialogDestroyChildEntry destroy_child_46d3f9;
-  TextDialogDestroyBaseEntry destroy_base_40df90;
+  TextDialogPumpEntry pump_quantity_dialog_initialization_dependencies;
+  TextDialogDestroyChildEntry destroy_child_text_dialog_dispatch_dependencies;
+  TextDialogDestroyBaseEntry destroy_base_text_dialog_dispatch_dependencies;
   TextDialogInitializeQuantityEntry initialize_quantity;
   TextDialogDestroyMembersEntry destroy_members;
 };

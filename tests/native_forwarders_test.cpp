@@ -16,8 +16,8 @@ enum class Operation {
   classify,
   selected_copy,
   bounded_copy,
-  initialize_473010,
-  initialize_4730b0,
+  initialize_action_dialog_container_dependencies_slot_1,
+  initialize_action_dialog_constructor_dependencies_slot_1,
 };
 
 struct Vector {
@@ -123,16 +123,16 @@ std::uint32_t execute(const Vector& vector, std::string& events) {
       result = returned == state.storage ? 1U : 0U;
       break;
     }
-    case Operation::initialize_473010:
-    case Operation::initialize_4730b0: {
+    case Operation::initialize_action_dialog_container_dependencies_slot_1:
+    case Operation::initialize_action_dialog_constructor_dependencies_slot_1: {
       state.storage[0] = 0xA5;
       state.storage[1] = 0xA5;
       state.storage[2] = 0xA5;
       state.storage[3] = 0xA5;
       auto* const returned =
-          vector.operation == Operation::initialize_473010
-              ? initialize_game_object_473010(state.storage)
-              : initialize_game_object_4730b0(state.storage);
+          vector.operation == Operation::initialize_action_dialog_container_dependencies_slot_1
+              ? initialize_game_object_initialize_slot_1(state.storage)
+              : initialize_game_object_initialize_slot_2(state.storage);
       const auto words = reinterpret_cast<const std::uint32_t*>(state.storage);
       state.events << "vtable:" << hex8(words[0]) << ':'
                    << "tail:" << hex8(words[1]) << ':';
@@ -162,8 +162,8 @@ constexpr std::array<Vector, 17> kVectors = {{
     {"bounded-1ff", Operation::bounded_copy, 0, 0x1FF, 0, 0, 0, 0},
     {"bounded-200", Operation::bounded_copy, 0, 0x200, 0, 0, 0, 0},
     {"bounded-max", Operation::bounded_copy, 0, 0xFFFFFFFFU, 0, 0, 0, 0},
-    {"initialize-473010", Operation::initialize_473010, 0, 0, 0, 0, 0, 0},
-    {"initialize-4730b0", Operation::initialize_4730b0, 0, 0, 0, 0, 0, 0},
+    {"initialize-473010", Operation::initialize_action_dialog_container_dependencies_slot_1, 0, 0, 0, 0, 0, 0},
+    {"initialize-4730b0", Operation::initialize_action_dialog_constructor_dependencies_slot_1, 0, 0, 0, 0, 0, 0},
     {"audio-zero-secondary", Operation::audio, 0xCAFEBABE, 0, 0, 0, 0, 7},
 }};
 

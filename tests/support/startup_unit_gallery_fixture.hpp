@@ -128,7 +128,7 @@ inline std::string run(const Vector& vector) {
   dependencies.release_frame = &release;
   dependencies.fill_rectangle = &fill;
   dependencies.configure_primary = &configure;
-  dependencies.decode_resource_41e6e2 = &decode;
+  dependencies.decode_resource_startup_frame_render_dependencies = &decode;
   dependencies.draw_fixed_image = &draw;
   dependencies.move_text = &move;
   dependencies.set_shadow = &set_shadow;

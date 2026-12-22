@@ -63,7 +63,7 @@ void __fastcall default_attach_window(
 
 std::uint32_t __fastcall default_action_state(
     void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 void __fastcall default_set_image_list(
@@ -209,7 +209,7 @@ void __fastcall finish_action_dialog(
     auto* const holder = bytes + kDetailOffset + index * kDetailStride;
     const auto item = hooks.get_dialog_item(
         dialog, kDetailControls[index]);
-    hooks.attach_window_46280a(
+    hooks.attach_window_action_dialog_finish_dependencies(
         holder, nullptr,
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(item)));
     hooks.set_image_list(

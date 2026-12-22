@@ -10,7 +10,7 @@ using StatusWordTable = std::array<std::uint16_t, 4000>;
 struct GameStatusSnapshot {
   std::array<std::uint8_t, 15> state_bytes;
   std::array<std::uint8_t, 15> age_bytes;
-  std::array<std::uint8_t, 0x2000> objects_49cf68;
+  std::array<std::uint8_t, 0x2000> objects_game_status_snapshot;
   std::array<std::uint8_t, 0x40> sentinel_object;
   std::array<std::uint16_t, 0x80> selected_object_offsets;
   std::uint16_t selected_word;
@@ -37,7 +37,7 @@ void* status_record_end() noexcept;
 std::uint32_t status_record_index(const void* record) noexcept;
 void set_status_record_coordinates(
     std::uint16_t x, std::uint16_t y) noexcept;
-std::uint32_t* status_record_coordinates_49ced8() noexcept;
+std::uint32_t* status_record_coordinates_build_status_path() noexcept;
 void set_selected_status_record_word(
     std::uint16_t value) noexcept;
 std::uint16_t status_record_cursor() noexcept;

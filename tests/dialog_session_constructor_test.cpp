@@ -99,7 +99,7 @@ void test_constructor() {
 void test_render_block() {
   std::array<std::uint8_t, 0x30> block{};
   block.fill(0xa5U);
-  void* const result = caocao::native::initialize_render_block_4613f3(
+  void* const result = caocao::native::initialize_render_block_default_initialize_block(
       block.data(), nullptr, 0x11223344U, 0x55667788U,
       0x99aabbccU, 0x26U);
   require(result == block.data());

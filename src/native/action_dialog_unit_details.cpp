@@ -83,7 +83,7 @@ void __cdecl default_format_window_text(
 void __fastcall default_initialize_three(
     void* object, void*, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
-  (void)initialize_three_461448(object, first, second, third);
+  (void)initialize_three_default_configure_block(object, first, second, third);
 }
 
 std::int32_t __cdecl default_get_rectangle(
@@ -119,7 +119,7 @@ void __fastcall default_set_window_image(
 
 std::uint8_t __fastcall default_condition_image(
     const void* condition, void*) noexcept {
-  return field_u8_472c70(condition);
+  return field_u8_default_color_field(condition);
 }
 
 std::uintptr_t __fastcall default_identity(
@@ -193,7 +193,7 @@ void __fastcall update_action_dialog_unit_details(
   const auto action_byte = static_cast<std::uint8_t>(action);
   const auto action_value = static_cast<std::uint32_t>(action_byte);
   void* const controller = load_pointer(receiver, kControllerOffset);
-  const auto lookup = hooks.lookup_4065f0(
+  const auto lookup = hooks.lookup_commit_action_dialog_action_selection(
       controller, nullptr, action_value);
   void* const dialog = load_pointer(receiver, kDialogOffset);
   std::uint8_t first = 1;
@@ -212,7 +212,7 @@ void __fastcall update_action_dialog_unit_details(
       hooks.set_window_text(
           hooks.get_dialog_item(dialog, kImageTextControl[action_value]),
           text(kTextProgress));
-      hooks.initialize_three_461448(
+      hooks.initialize_three_default_configure_block(
           byte_pointer(receiver, kFirstProgressOffset + action_value * 0x20U),
           nullptr, second, 100U, 0U);
       NativeClientRectangle rectangle{};
@@ -265,7 +265,7 @@ void __fastcall update_action_dialog_unit_details(
   hooks.format_window_text(
       hooks.get_dialog_item(dialog, kCommonFormatControl[action_value]),
       text(kCommonFormat[action_value]),
-      hooks.identity_45f710(condition, nullptr));
+      hooks.identity_apply_action_dialog_affordability(condition, nullptr));
   char detail[32]{};
   hooks.format_detail(detail, lookup, first);
   hooks.set_window_text(

@@ -123,11 +123,11 @@ inline std::string run(const Vector& vector) {
   hooks.select_cursor = &select_cursor;
   hooks.store_state = &store_state;
   hooks.start_delay = &start_delay;
-  hooks.interaction_code_42c56b = &interaction_code;
+  hooks.interaction_code_select_map_interaction = &interaction_code;
   hooks.timing_ready = &timing_ready;
   hooks.refresh_cursor = &refresh_cursor;
   hooks.increment_record_05 = &increment_record;
-  hooks.refresh_map_453b13 = &refresh_map;
+  hooks.refresh_map_select_unit_action = &refresh_map;
   scroll_map_cursor(object.data(), nullptr);
 
   reset_map_cursor_scroll_dependencies();

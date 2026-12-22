@@ -10,22 +10,22 @@ using ActionDialogConstructorStoreEntry = void(__fastcall*)(
     void* subobject, void* unused_edx, std::uint32_t value) noexcept;
 
 struct ActionDialogConstructorDependencies {
-  ActionDialogConstructorInitializeEntry initialize_4730b0;
-  ActionDialogConstructorInitializeEntry initialize_4730d0;
-  ActionDialogConstructorStoreEntry store_472a30;
-  ActionDialogConstructorStoreEntry store_472fd0;
+  ActionDialogConstructorInitializeEntry initialize_action_dialog_constructor_dependencies_slot_1;
+  ActionDialogConstructorInitializeEntry initialize_action_dialog_constructor_dependencies_slot_2;
+  ActionDialogConstructorStoreEntry store_action_dialog_constructor_dependencies_slot_1;
+  ActionDialogConstructorStoreEntry store_action_dialog_constructor_dependencies_slot_2;
 };
 
 using ActionDialogContainerInitializeEntry = void*(__fastcall*)(
     void* subobject, void* unused_edx) noexcept;
 
 struct ActionDialogContainerDependencies {
-  ActionDialogContainerInitializeEntry initialize_473010;
-  ActionDialogContainerInitializeEntry initialize_473060;
-  ActionDialogContainerInitializeEntry initialize_472f50;
-  ActionDialogContainerInitializeEntry initialize_40e290;
-  ActionDialogConstructorStoreEntry store_472a30;
-  ActionDialogConstructorStoreEntry store_472fd0;
+  ActionDialogContainerInitializeEntry initialize_action_dialog_container_dependencies_slot_1;
+  ActionDialogContainerInitializeEntry initialize_action_dialog_container_dependencies_slot_2;
+  ActionDialogContainerInitializeEntry initialize_action_dialog_container_dependencies_slot_3;
+  ActionDialogContainerInitializeEntry initialize_action_dialog_container_dependencies_slot_4;
+  ActionDialogConstructorStoreEntry store_action_dialog_constructor_dependencies_slot_1;
+  ActionDialogConstructorStoreEntry store_action_dialog_constructor_dependencies_slot_2;
 };
 
 ActionDialogConstructorDependencies&

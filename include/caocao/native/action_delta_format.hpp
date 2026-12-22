@@ -10,7 +10,7 @@ using ActionDeltaFormatEntry = std::int32_t(__cdecl*)(
     char* output, const char* format, std::int32_t difference) noexcept;
 
 struct ActionDeltaFormatDependencies {
-  ActionDeltaCopyEntry copy_47fc7d;
+  ActionDeltaCopyEntry copy_action_delta_format_dependencies;
   ActionDeltaFormatEntry format;
 };
 

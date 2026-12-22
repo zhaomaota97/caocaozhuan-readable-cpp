@@ -16,7 +16,7 @@ void copy_strided_rows(std::uint32_t row_size, std::int32_t row_count,
   auto* source_bytes = static_cast<const std::uint8_t*>(source);
   auto* destination_bytes = static_cast<std::uint8_t*>(destination);
   do {
-    move_bytes_4807f0(destination_bytes, source_bytes, row_size);
+    move_bytes_notice_record_text_dependencies(destination_bytes, source_bytes, row_size);
     destination_bytes += destination_stride;
     source_bytes += source_stride;
   } while (--row_count != 0);

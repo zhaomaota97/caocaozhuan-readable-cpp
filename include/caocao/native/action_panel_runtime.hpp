@@ -213,7 +213,7 @@ void __fastcall attach_action_window_child(
 
 // Native function 0x0046364F. Destroy the child window at offset 0x08, ignore
 // the DestroyWindow result, then clear the dialog and control handles.
-void __fastcall destroy_action_window_46364f(void* object, void*) noexcept;
+void __fastcall destroy_action_window_window_runtime_dependencies(void* object, void*) noexcept;
 
 // Native function 0x00463691. Handle action-window sizing, click-record
 // probing and command repaint before falling back to vtable offset 0x04.

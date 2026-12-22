@@ -14,10 +14,10 @@ using ActionRecordAvailabilityCurrentEntry =
     std::uint32_t (*)(const void* state) noexcept;
 
 struct ActionRecordAvailabilityDependencies {
-  ActionRecordAvailabilitySelectEntry select_463f9c;
-  ActionRecordAvailabilityPredicateEntry predicate_467146;
+  ActionRecordAvailabilitySelectEntry select_action_dialog_entry_dependencies;
+  ActionRecordAvailabilityPredicateEntry predicate_action_record_availability_dependencies;
   ActionRecordAvailabilityMeasureEntry measure;
-  ActionRecordAvailabilityCurrentEntry current_40e1d0;
+  ActionRecordAvailabilityCurrentEntry current_validate_action_record;
 };
 
 ActionRecordAvailabilityDependencies&

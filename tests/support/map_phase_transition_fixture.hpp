@@ -161,7 +161,7 @@ inline void __fastcall render_map(void*, void*) noexcept {
 }
 
 inline void __fastcall restore_camera(void* camera, void*) noexcept {
-  caocao::native::set_byte_ff_451dab(camera);
+  caocao::native::set_byte_ff_default_replace_camera_marker(camera);
   context().trace += "camera=ff;";
 }
 
@@ -240,10 +240,10 @@ inline std::string run(const Vector& vector) {
   current.trace.clear();
 
   auto layout = caocao::native::window_layout_snapshot();
-  layout.rectangle_4b4250.fill(0U);
-  std::memcpy(layout.rectangle_4b4250.data() + 0x14, &vector.camera_x,
+  layout.rectangle_run.fill(0U);
+  std::memcpy(layout.rectangle_run.data() + 0x14, &vector.camera_x,
               sizeof(vector.camera_x));
-  std::memcpy(layout.rectangle_4b4250.data() + 0x18, &vector.camera_y,
+  std::memcpy(layout.rectangle_run.data() + 0x18, &vector.camera_y,
               sizeof(vector.camera_y));
   caocao::native::set_window_layout_state(layout);
   caocao::native::set_game_window_handle(0x60000000U);
@@ -263,7 +263,7 @@ inline std::string run(const Vector& vector) {
       vector.preserve_units);
   caocao::native::reset_map_phase_transition_dependencies();
 
-  const auto camera = caocao::native::window_layout_snapshot().rectangle_4b4250;
+  const auto camera = caocao::native::window_layout_snapshot().rectangle_run;
   const auto* const camera_object = static_cast<const std::uint8_t*>(
       caocao::native::window_layout_object());
   std::size_t unit_count = 0U;

@@ -122,15 +122,15 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   switch (vector.operation) {
     case 0x0040E310U:
-      result = draw_state_7128b_40e310(
+      result = draw_state_run_slot_1(
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x0040E340U:
-      result = draw_state_7158b_40e340(
+      result = draw_state_default_draw_state(
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x0040E370U:
-      result = draw_state_71981_40e370(
+      result = draw_state_run_slot_2(
           receiver, nullptr, vector.argument0, vector.argument1);
       break;
     case 0x0040D910U:

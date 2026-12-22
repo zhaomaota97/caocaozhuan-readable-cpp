@@ -93,12 +93,12 @@ void __cdecl default_draw_line(
 
 std::uint32_t __fastcall default_forward_audio(
     void* receiver, void*, std::uint32_t track) noexcept {
-  return forward_4745fe(receiver, nullptr, track);
+  return forward_default_forward_audio(receiver, nullptr, track);
 }
 
 void __fastcall default_set_deadline(
     void* timing, void*, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(timing, nullptr, amount);
+  set_timing_deadline_default_set_deadline(timing, nullptr, amount);
 }
 
 void __cdecl default_wait_for_deadline() noexcept {

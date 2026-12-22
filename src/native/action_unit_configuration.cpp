@@ -27,18 +27,18 @@ void __fastcall default_clear_bits(
 
 std::uint32_t __fastcall default_configure_position(
     void* record, void*, std::uint32_t x, std::uint32_t y) noexcept {
-  return small_forwarder_variant_dependencies().call_44268c(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_10(
       record, nullptr, x, y);
 }
 
 std::uint8_t __fastcall default_read_byte(
     const void* record, void*) noexcept {
-  return field_u8_41c2b0(record);
+  return field_u8_default_unit_is_friendly(record);
 }
 
 void __fastcall default_store_byte(
     void* record, void*, std::uint32_t value) noexcept {
-  store_u8_443140(record, value);
+  store_u8_default_store_unit_class(record, value);
 }
 
 void __fastcall default_set_bits(
@@ -53,11 +53,11 @@ void __fastcall default_reset_state(
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return global_state_snapshot().value_4b422c;
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t __cdecl default_map_height() noexcept {
-  return global_state_snapshot().value_4b422d;
+  return global_state_snapshot().value_default_map_height;
 }
 
 constexpr ActionUnitConfigurationDependencies kDefaultDependencies = {

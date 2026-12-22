@@ -152,7 +152,7 @@ inline std::uint8_t value_at(std::uint32_t index) noexcept {
   return value;
 }
 
-inline std::uint8_t __fastcall value_4065f0(
+inline std::uint8_t __fastcall value_draw_action_value_record_slot_1(
     const void*, void*, std::uint32_t index) noexcept {
   const auto& vector = *context().vector;
   const auto value = index == 0U ? vector.first_present : vector.second_present;
@@ -160,7 +160,7 @@ inline std::uint8_t __fastcall value_4065f0(
   return value;
 }
 
-inline std::uint8_t __fastcall value_409680(
+inline std::uint8_t __fastcall value_draw_action_value_record_slot_2(
     const void*, void*, std::uint32_t index) noexcept {
   return value_at(index);
 }
@@ -356,8 +356,8 @@ inline std::string run_vector(const Vector& vector) {
       &record_class,
       &coordinates,
       &clamp_coordinates,
-      &value_4065f0,
-      &value_409680,
+      &value_draw_action_value_record_slot_1,
+      &value_draw_action_value_record_slot_2,
       &action_byte_2d,
       &action_byte_2c,
       &action_name,

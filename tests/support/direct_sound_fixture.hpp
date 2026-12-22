@@ -130,7 +130,7 @@ inline std::string run(const Vector& vector) {
   DirectSoundState state{vector.object_sound, vector.object_auxiliary};
   std::string result = "void";
   if (vector.operation == 0U) {
-    stop_direct_sound_474652(&state);
+    stop_direct_sound_play_direct_sound(&state);
   } else if (vector.operation == 1U) {
     play_sound_reset(&state, vector.sound, vector.mode);
   } else if (vector.operation == 2U) {
@@ -138,7 +138,7 @@ inline std::string run(const Vector& vector) {
         play_direct_sound(
             &state, vector.sound, vector.mode, vector.force)));
   } else if (vector.operation == 3U) {
-    stop_direct_sound_47463f(&state);
+    stop_direct_sound_stop_direct_sound_adapter(&state);
   } else if (vector.operation == 4U) {
     play_direct_sound_forced(&state, nullptr, vector.sound);
   } else if (vector.operation == 5U) {

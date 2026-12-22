@@ -169,12 +169,12 @@ std::string run_vector(const Vector& vector) {
   events.clear();
   active_menu_state = vector.menu_state;
   active_menu_count = vector.menu_count;
-  write_global_byte_4ac63c_40b900(vector.global_mode);
+  write_global_byte_set_startup_mode_slot_1(vector.global_mode);
   set_game_window_handle(kGameWindow);
   set_program_instance_handle(kProgramInstance);
   auto layout = window_layout_snapshot();
   layout.game_window = static_cast<std::uint32_t>(kGameWindow);
-  layout.size_window_4b6a8c = static_cast<std::uint32_t>(kSizeWindow);
+  layout.size_window_window_layout_snapshot = static_cast<std::uint32_t>(kSizeWindow);
   set_window_layout_state(layout);
 
   auto& state = fixed_zero_state();
@@ -204,11 +204,11 @@ std::string run_vector(const Vector& vector) {
   } else if (vector.function == 0x00426BA3U) {
     write_global_word(
         static_cast<std::uint16_t>(vector.parameter));
-    update_selected_game_menu_state_426ba3();
+    update_selected_game_menu_state_menu_state_slot_1();
   } else if (vector.function == 0x0042979EU) {
     write_global_word(
         static_cast<std::uint16_t>(vector.parameter));
-    update_selected_game_menu_state_42979e();
+    update_selected_game_menu_state_menu_state_slot_2();
   } else {
     return "unsupported";
   }

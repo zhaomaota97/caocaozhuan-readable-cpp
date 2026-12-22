@@ -18,56 +18,56 @@ int main() {
   auto& messages = campaign_transition_message_dependencies();
   auto& flow = campaign_transition_flow_dependencies();
 
-  if (initialization.coordinate_4b2c18 !=
+  if (initialization.coordinate_render_campaign_transition_fourth_page !=
           &campaign_transition_coordinate() ||
-      initialization.object_4b2c0c !=
-          &campaign_transition_object_4b2c0c() ||
-      initialization.object_4b2c04 !=
-          &campaign_transition_object_4b2c04() ||
+      initialization.object_campaign_transition_first_page_dependencies !=
+          &campaign_transition_object_main_slot_1() ||
+      initialization.object_render_campaign_transition_second_page !=
+          &campaign_transition_object_main_slot_2() ||
       initialization.record !=
           &campaign_transition_record() ||
-      initialization.flag_4b2c10 !=
+      initialization.flag_run_campaign_transition_followup !=
           &campaign_transition_flag() ||
-      initialization.flag_4b2c08 !=
+      initialization.flag_initialize_campaign_transition !=
           &campaign_transition_value()) {
     return 10;
   }
 
-  if (first.coordinate_4b2c18 !=
+  if (first.coordinate_render_campaign_transition_fourth_page !=
           &campaign_transition_coordinate() ||
-      first.object_4b2c0c != &campaign_transition_object_4b2c0c() ||
-      second.coordinate_4b2c18 !=
+      first.object_campaign_transition_first_page_dependencies != &campaign_transition_object_main_slot_1() ||
+      second.coordinate_render_campaign_transition_fourth_page !=
           &campaign_transition_coordinate() ||
-      second.object_4b2c04 != &campaign_transition_object_4b2c04() ||
+      second.object_render_campaign_transition_second_page != &campaign_transition_object_main_slot_2() ||
       second.record != &campaign_transition_record() ||
-      third.coordinate_4b2c18 !=
+      third.coordinate_render_campaign_transition_fourth_page !=
           &campaign_transition_coordinate() ||
-      third.object_4b2c0c != &campaign_transition_object_4b2c0c() ||
+      third.object_campaign_transition_first_page_dependencies != &campaign_transition_object_main_slot_1() ||
       third.record != &campaign_transition_record() ||
-      fourth.coordinate_4b2c18 !=
+      fourth.coordinate_render_campaign_transition_fourth_page !=
           &campaign_transition_coordinate() ||
-      fourth.object_4b2c04 != &campaign_transition_object_4b2c04() ||
+      fourth.object_render_campaign_transition_second_page != &campaign_transition_object_main_slot_2() ||
       fourth.record != &campaign_transition_record()) {
     return 11;
   }
 
-  if (messages.flag_4b2c10 != &campaign_transition_flag() ||
-      flow.flag_4b2c10 != &campaign_transition_flag() ||
-      flow.value_4b2c08 != &campaign_transition_value()) {
+  if (messages.flag_run_campaign_transition_followup != &campaign_transition_flag() ||
+      flow.flag_run_campaign_transition_followup != &campaign_transition_flag() ||
+      flow.value_campaign_transition_flow_dependencies != &campaign_transition_value()) {
     return 12;
   }
 
   campaign_transition_flag() = 0xA5U;
   campaign_transition_value() = 0x10203040U;
-  if (*messages.flag_4b2c10 != 0xA5U || *flow.flag_4b2c10 != 0xA5U ||
-      *flow.value_4b2c08 != 0x10203040U) {
+  if (*messages.flag_run_campaign_transition_followup != 0xA5U || *flow.flag_run_campaign_transition_followup != 0xA5U ||
+      *flow.value_campaign_transition_flow_dependencies != 0x10203040U) {
     return 13;
   }
 
   reset_campaign_transition_state();
   if (campaign_transition_coordinate() != 0U ||
-      campaign_transition_object_4b2c0c() != 0U ||
-      campaign_transition_object_4b2c04() != 0U ||
+      campaign_transition_object_main_slot_1() != 0U ||
+      campaign_transition_object_main_slot_2() != 0U ||
       campaign_transition_record() != 0U ||
       campaign_transition_flag() != 0U ||
       campaign_transition_value() != 0U) {

@@ -63,25 +63,25 @@ void __fastcall system_clear_state_bits(
 void __fastcall system_store_choice(
     void* receiver, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u8_41c2f0(receiver, value);
+  store_u8_system_store_choice(receiver, value);
 }
 
 void __fastcall system_store_type(
     void* receiver, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u8_443140(receiver, value);
+  store_u8_default_store_unit_class(receiver, value);
 }
 
 std::uint16_t __fastcall system_read_word(
     const void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u16_42a910(receiver);
+  return field_u16_compare_session_mode0(receiver);
 }
 
 std::uint8_t __fastcall system_read_choice(
     const void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41c2b0(receiver);
+  return field_u8_default_unit_is_friendly(receiver);
 }
 
 std::uint8_t __fastcall system_read_resource_mode(
@@ -94,18 +94,18 @@ std::uint8_t __fastcall system_read_resource_mode(
 std::uint32_t __fastcall system_stop_sound(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
-  stop_direct_sound_474652(static_cast<DirectSoundState*>(receiver));
+  stop_direct_sound_play_direct_sound(static_cast<DirectSoundState*>(receiver));
   return 0U;
 }
 
 std::uint32_t __fastcall system_close_audio(
     void* receiver, void* unused_edx) noexcept {
-  return destroy_474619(receiver, unused_edx);
+  return destroy_system_close_audio(receiver, unused_edx);
 }
 
 std::uint32_t __fastcall system_forward_sound(
     void* receiver, void* unused_edx, std::uint32_t value) noexcept {
-  return forward_4745fe(receiver, unused_edx, value);
+  return forward_default_forward_audio(receiver, unused_edx, value);
 }
 
 std::uint32_t __fastcall system_apply_resource_mode(
@@ -230,12 +230,12 @@ void __cdecl apply_configuration_window_selection_41b92d_with_dependencies(
     }
   }
 
-  const auto initial_state = hooks.read_word_42a910(state, nullptr);
+  const auto initial_state = hooks.read_word_apply_configuration_window_selection_41b92d_with_dependencies(state, nullptr);
   if ((initial_state & 0x1000U) == 0U) {
     (void)hooks.stop_sound(
         address_pointer(kDirectSoundStateAddress), nullptr);
   }
-  const auto audio_state = hooks.read_word_42a910(state, nullptr);
+  const auto audio_state = hooks.read_word_apply_configuration_window_selection_41b92d_with_dependencies(state, nullptr);
   if ((audio_state & 0x2000U) == 0U) {
     (void)hooks.close_audio(
         address_pointer(kAudioBridgeStateAddress), nullptr);

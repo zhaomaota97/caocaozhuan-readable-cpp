@@ -69,11 +69,11 @@ std::uint32_t __cdecl default_swap_heap_retry(
 
 void* __cdecl default_allocate(std::uint32_t size) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      allocate_heap_block_480fe0(size)));
+      allocate_heap_block_default_allocate(size)));
 }
 
 void __cdecl default_free(void* block) noexcept {
-  free_heap_block_481020(static_cast<std::uint32_t>(
+  free_heap_block_default_free_heap_block(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(block)));
 }
 
@@ -105,7 +105,7 @@ std::int32_t __stdcall default_text_out(
 void __cdecl default_reverse_rows(
     std::uint8_t* bytes, std::uint32_t width,
     std::uint32_t rows) noexcept {
-  reverse_rows_41ed5c(bytes, width, rows);
+  reverse_rows_default_reverse_vertical(bytes, width, rows);
 }
 
 void __cdecl default_draw_masked(

@@ -114,7 +114,7 @@ struct WindowItemLayoutDependencies {
   WindowLayoutRenderStyledEntry render_styled_text;
   WindowLayoutActivationEntry set_activation;
   WindowLayoutReadStateEntry read_state;
-  WindowLayoutNotifyEntry notify_40bef7;
+  WindowLayoutNotifyEntry notify_window_item_layout_dependencies;
   WindowLayoutDispatchBaseEntry dispatch_base;
   WindowLayoutGetCaptureEntry get_capture;
   WindowLayoutSetCaptureEntry set_capture;

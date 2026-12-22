@@ -21,13 +21,13 @@ std::uint8_t __fastcall default_record_state(
 std::uint32_t __fastcall default_camera_x(
     const void* camera, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451a93(camera);
+  return field_u32_default_camera_x_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* camera, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451aa4(camera);
+  return field_u32_default_camera_y_slot_2(camera);
 }
 
 void __fastcall default_render(

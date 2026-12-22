@@ -161,11 +161,11 @@ int main() {
 
   const auto region = snapshot_startup_heap(kStatic).region_begin;
   std::cout << "limit-result="
-            << allocate_heap_block_482890(0xffffffe1U) << '\n';
+            << allocate_heap_block_main(0xffffffe1U) << '\n';
 
   std::array<std::uint32_t, 256> blocks{};
   for (std::size_t index = 0; index < blocks.size(); ++index) {
-    blocks[index] = allocate_heap_block_482890(480);
+    blocks[index] = allocate_heap_block_main(480);
     if (blocks[index] == 0) {
       std::cout << "allocation-failed=" << index << '\n';
       return 1;
@@ -179,27 +179,27 @@ int main() {
     }
   }
   for (std::size_t index = blocks.size(); index != 0; --index) {
-    free_heap_block_482940(blocks[index - 1]);
+    free_heap_block_main(blocks[index - 1]);
   }
   std::cout << "reclaim-count=" << startup_heap_reclaim_count()
             << '\n';
   print_snapshot("allocated", snapshot_startup_heap(kStatic));
 
-  const auto reused = allocate_heap_block_482890(0);
+  const auto reused = allocate_heap_block_main(0);
   std::cout << "zero-block="
             << (reused == 0 ? 0 : reused - region) << '\n';
-  free_heap_block_482940(reused);
+  free_heap_block_main(reused);
   std::cout << "zero-reclaim-count="
             << startup_heap_reclaim_count() << '\n';
 
-  const auto extra = allocate_heap_block_482890(480);
+  const auto extra = allocate_heap_block_main(480);
   const auto extra_metadata =
       snapshot_startup_heap(startup_heap_current_metadata());
   std::cout << "post-reclaim-block="
             << (extra == 0 ? 0 : extra - extra_metadata.region_begin)
             << '\n';
   print_snapshot("post-reclaim", extra_metadata);
-  free_heap_block_482940(extra);
+  free_heap_block_main(extra);
 
   const auto null_resized = reallocate_heap_block(0, 37);
   fill_block(null_resized, 37);
@@ -209,10 +209,10 @@ int main() {
   std::cout << "realloc-zero-result="
             << reallocate_heap_block(null_resized, 0) << '\n';
 
-  const auto grow_original = allocate_heap_block_482890(16);
-  const auto grow_neighbor = allocate_heap_block_482890(480);
+  const auto grow_original = allocate_heap_block_main(16);
+  const auto grow_neighbor = allocate_heap_block_main(480);
   fill_block(grow_original, 16);
-  free_heap_block_482940(grow_neighbor);
+  free_heap_block_main(grow_neighbor);
   const auto grown = reallocate_heap_block(grow_original, 480);
   std::cout << "realloc-grow-same=" << (grown == grow_original) << '\n';
   std::cout << "realloc-grow-size=" << heap_block_size(grown)
@@ -225,7 +225,7 @@ int main() {
             << '\n';
   std::cout << "realloc-shrink-hash=" << block_hash(shrunk, 16) << '\n';
 
-  const auto same_size = allocate_heap_block_482890(480);
+  const auto same_size = allocate_heap_block_main(480);
   fill_block(same_size, 16);
   const auto same_resized = reallocate_heap_block(same_size, 470);
   std::cout << "realloc-same-moved=" << (same_resized != same_size)
@@ -234,44 +234,44 @@ int main() {
             << '\n';
   std::cout << "realloc-same-hash=" << block_hash(same_resized, 16)
             << '\n';
-  free_heap_block_482940(same_resized);
+  free_heap_block_main(same_resized);
 
-  const auto blocked = allocate_heap_block_482890(32);
-  const auto blocker = allocate_heap_block_482890(32);
+  const auto blocked = allocate_heap_block_main(32);
+  const auto blocker = allocate_heap_block_main(32);
   fill_block(blocked, 32);
   const auto moved = reallocate_heap_block(blocked, 480);
   std::cout << "realloc-moved-different=" << (moved != blocked) << '\n';
   std::cout << "realloc-moved-size=" << heap_block_size(moved)
             << '\n';
   std::cout << "realloc-moved-hash=" << block_hash(moved, 32) << '\n';
-  free_heap_block_482940(blocker);
-  free_heap_block_482940(moved);
-  free_heap_block_482940(shrunk);
+  free_heap_block_main(blocker);
+  free_heap_block_main(moved);
+  free_heap_block_main(shrunk);
 
-  const auto external = allocate_heap_block_482890(481);
+  const auto external = allocate_heap_block_main(481);
   fill_block(external, 481);
   const auto external_resized = reallocate_heap_block(external, 700);
   std::cout << "realloc-external-size="
             << heap_block_size(external_resized) << '\n';
   std::cout << "realloc-external-hash="
             << block_hash(external_resized, 481) << '\n';
-  free_heap_block_482940(external_resized);
+  free_heap_block_main(external_resized);
 
-  const auto wrapper_block = allocate_heap_block_480fe0(33);
+  const auto wrapper_block = allocate_heap_block_default_allocate(33);
   fill_block(wrapper_block, 33);
   std::cout << "wrapper-block-nonzero="
             << (wrapper_block != 0) << '\n';
   std::cout << "wrapper-size=" << heap_block_size(wrapper_block)
             << '\n';
   std::cout << "wrapper-hash=" << block_hash(wrapper_block, 33) << '\n';
-  free_heap_block_481020(wrapper_block);
+  free_heap_block_default_free_heap_block(wrapper_block);
 
   const auto previous_callback = exchange_global(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           &retry_callback)));
   retry_calls = 0;
   set_startup_heap_retry_flag(1);
-  const auto retry_result = allocate_heap_block_482890(0xffffffe0U);
+  const auto retry_result = allocate_heap_block_main(0xffffffe0U);
   set_startup_heap_retry_flag(0);
   std::cout << "retry-result=" << retry_result << '\n';
   std::cout << "retry-calls=" << retry_calls << '\n';

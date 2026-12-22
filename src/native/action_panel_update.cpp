@@ -34,7 +34,7 @@ const void* __cdecl default_unit_record(
 std::uint32_t __fastcall default_class_id(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __fastcall default_marker(
@@ -56,13 +56,13 @@ std::uint32_t __fastcall default_combat_score(
 std::uint32_t __fastcall default_attack_value(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uint32_t __fastcall default_movement_value(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472840(record);
+  return field_u32_default_movement_value(record);
 }
 
 std::uint32_t __cdecl default_global_gate() noexcept {
@@ -82,9 +82,9 @@ const ActionPanelScoreUpdateDependencies kDefaultDependencies = {
     &default_movement_value,
     &action_condition_marker_ratio,
     &random_less_than,
-    &action_panel_score_bar_40379b,
-    &action_panel_score_bar_40397d,
-    &action_panel_score_bar_403a85,
+    &action_panel_score_bar_action_score_bars_slot_1,
+    &action_panel_score_bar_action_score_bars_slot_2,
+    &action_panel_score_bar_action_score_bars_slot_3,
     &default_global_gate,
 };
 
@@ -128,13 +128,13 @@ void reset_action_panel_score_update_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_action_panel_405e03(
+void __fastcall update_action_panel_default_update(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_panel_score_update_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
-  hooks.fill_47fd13(bytes + 0x84U, kCandidateLaneSize, 0);
-  hooks.fill_47fd13(bytes + 0x254U, kCandidateLaneSize, 0);
+  hooks.fill_initialize_action_panel(bytes + 0x84U, kCandidateLaneSize, 0);
+  hooks.fill_initialize_action_panel(bytes + 0x254U, kCandidateLaneSize, 0);
 
   for (std::uint8_t index = 0U;; ++index) {
     const auto candidate = bytes[0x10U + index];
@@ -145,7 +145,7 @@ void __fastcall update_action_panel_405e03(
     const auto class_id = hooks.class_id(selected_record, nullptr);
     auto* const selected_action_record = action_record(class_id);
     const auto probability_enabled = 1;
-    const auto reduce_score = hooks.read_global_492e04() != 0U ? 1 : 0;
+    const auto reduce_score = hooks.read_global_action_panel_tail_dependencies() != 0U ? 1 : 0;
     auto attack = hooks.combat_score(
         load_pointer(receiver, 0x0CU), nullptr, selected_action_record,
         probability_enabled, reduce_score);
@@ -206,17 +206,17 @@ void __fastcall update_action_panel_405e03(
                 attack);
     }
 
-    auto first_bar = hooks.score_bar_40379b(receiver, nullptr, index);
+    auto first_bar = hooks.score_bar_update_action_panel_slot_1(receiver, nullptr, index);
     if (load_u32(receiver, 0x428U) < first_bar) {
-      first_bar = hooks.score_bar_40379b(receiver, nullptr, index);
+      first_bar = hooks.score_bar_update_action_panel_slot_1(receiver, nullptr, index);
     } else {
       first_bar = load_u32(receiver, 0x428U);
     }
     store_u32(receiver, 0x428U, first_bar);
 
-    auto second_bar = hooks.score_bar_40397d(receiver, nullptr, index);
+    auto second_bar = hooks.score_bar_update_action_panel_slot_2(receiver, nullptr, index);
     if (load_u32(receiver, 0x42CU) < second_bar) {
-      second_bar = hooks.score_bar_40397d(receiver, nullptr, index);
+      second_bar = hooks.score_bar_update_action_panel_slot_2(receiver, nullptr, index);
     } else {
       second_bar = load_u32(receiver, 0x42CU);
     }
@@ -224,7 +224,7 @@ void __fastcall update_action_panel_405e03(
 
     store_u32(
         receiver, 0x430U + static_cast<std::size_t>(index) * 4U,
-        hooks.score_bar_403a85(receiver, nullptr, index));
+        hooks.score_bar_action_panel_score_update_dependencies(receiver, nullptr, index));
   }
 }
 

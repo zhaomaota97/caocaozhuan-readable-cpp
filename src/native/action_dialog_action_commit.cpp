@@ -107,18 +107,18 @@ void __fastcall commit_action_dialog_action(
   if (action_value >= 3U) return;
 
   void* const controller = load_pointer(receiver, kControllerOffset);
-  if (hooks.lookup_4065f0(controller, nullptr, action_value) == 0xFFU) {
+  if (hooks.lookup_commit_action_dialog_action_selection(controller, nullptr, action_value) == 0xFFU) {
     return;
   }
-  if (hooks.count_40d6e0() >= kRecordLimit) {
-    hooks.sound_4746ad(0);
+  if (hooks.count_action_dialog_action_commit_dependencies() >= kRecordLimit) {
+    hooks.sound_commit_action_dialog_action(0);
   }
   if (hooks.remove(receiver, nullptr, action_value) == 0U) return;
 
-  hooks.sound_4746ad(1);
-  hooks.notify_46942a(receiver, nullptr, action_value);
+  hooks.sound_commit_action_dialog_action(1);
+  hooks.notify_action_dialog_action_commit_dependencies(receiver, nullptr, action_value);
   hooks.overview(receiver, nullptr);
-  hooks.toggle_479a01(hooks.word(controller, nullptr));
+  hooks.toggle_dispatch_action_sound(hooks.word(controller, nullptr));
   hooks.layout(load_pointer(receiver, kSecondaryOffset), nullptr);
 }
 

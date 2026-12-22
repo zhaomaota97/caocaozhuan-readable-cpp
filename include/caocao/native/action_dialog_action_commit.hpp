@@ -22,14 +22,14 @@ using ActionDialogCommitLayoutEntry = void(__fastcall*)(
     void* secondary, void* unused_edx) noexcept;
 
 struct ActionDialogActionCommitDependencies {
-  ActionDialogCommitLookupEntry lookup_4065f0;
-  ActionDialogCommitCountEntry count_40d6e0;
-  ActionDialogCommitSoundEntry sound_4746ad;
+  ActionDialogCommitLookupEntry lookup_commit_action_dialog_action_selection;
+  ActionDialogCommitCountEntry count_action_dialog_action_commit_dependencies;
+  ActionDialogCommitSoundEntry sound_commit_action_dialog_action;
   ActionDialogCommitRemoveEntry remove;
-  ActionDialogCommitNotifyEntry notify_46942a;
+  ActionDialogCommitNotifyEntry notify_action_dialog_action_commit_dependencies;
   ActionDialogCommitOverviewEntry overview;
   ActionDialogCommitWordEntry word;
-  ActionDialogCommitToggleEntry toggle_479a01;
+  ActionDialogCommitToggleEntry toggle_dispatch_action_sound;
   ActionDialogCommitLayoutEntry layout;
 };
 

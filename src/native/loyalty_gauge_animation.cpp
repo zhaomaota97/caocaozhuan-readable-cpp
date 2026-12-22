@@ -27,7 +27,7 @@ void __cdecl default_render(std::uint8_t value) noexcept {
 
 void __fastcall default_wait(
     void* timing, void* unused_edx, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(timing, unused_edx, amount);
+  set_timing_deadline_default_set_deadline(timing, unused_edx, amount);
 }
 
 void __fastcall default_window(
@@ -67,7 +67,7 @@ void __fastcall animate_loyalty_gauge(
   auto* const gauge = static_cast<std::uint8_t*>(object) + kGaugeOffset;
 
   if (static_cast<std::uint32_t>(*gauge) + delta > kMaximum) {
-    delta = hooks.saturating_subtract_47fad0(kMaximum, *gauge);
+    delta = hooks.saturating_subtract_loyalty_gauge_animation_dependencies(kMaximum, *gauge);
   }
 
   const auto step = static_cast<std::uint8_t>(delta / kStepCount);
@@ -75,19 +75,19 @@ void __fastcall animate_loyalty_gauge(
     const auto value = static_cast<std::uint8_t>(
         static_cast<std::uint32_t>(*gauge) + index * step);
     hooks.render_bar(value);
-    hooks.wait_403340(timing_deadline_object(), nullptr, 3U);
+    hooks.wait_animate_loyalty_gauge(timing_deadline_object(), nullptr, 3U);
     hooks.render_window(
         reinterpret_cast<void*>(kActionWindow), nullptr, 0,
         static_cast<std::int32_t>((index + 1U) & 1U));
-    hooks.pump_messages_42c4e0();
+    hooks.pump_messages_animate_loyalty_gauge();
   }
 
   *gauge = static_cast<std::uint8_t>(*gauge + delta);
   hooks.render_bar(*gauge);
   hooks.render_window(
       reinterpret_cast<void*>(kActionWindow), nullptr, 0, 0);
-  hooks.wait_403340(timing_deadline_object(), nullptr, 1U);
-  hooks.pump_messages_42c4e0();
+  hooks.wait_animate_loyalty_gauge(timing_deadline_object(), nullptr, 1U);
+  hooks.pump_messages_animate_loyalty_gauge();
 }
 
 void __fastcall animate_loyalty_gauge_decrease(
@@ -101,19 +101,19 @@ void __fastcall animate_loyalty_gauge_decrease(
   for (std::uint8_t index = 0; index < kStepCount; ++index) {
     const auto value = static_cast<std::uint8_t>(*gauge - index * step);
     hooks.render_bar(value);
-    hooks.wait_403340(timing_deadline_object(), nullptr, 3U);
+    hooks.wait_animate_loyalty_gauge(timing_deadline_object(), nullptr, 3U);
     hooks.render_window(
         reinterpret_cast<void*>(kActionWindow), nullptr, 1,
         static_cast<std::int32_t>((index + 1U) & 1U));
-    hooks.pump_messages_42c4e0();
+    hooks.pump_messages_animate_loyalty_gauge();
   }
 
   *gauge = static_cast<std::uint8_t>(*gauge - delta);
   hooks.render_bar(*gauge);
   hooks.render_window(
       reinterpret_cast<void*>(kActionWindow), nullptr, 1, 0);
-  hooks.wait_403340(timing_deadline_object(), nullptr, 1U);
-  hooks.pump_messages_42c4e0();
+  hooks.wait_animate_loyalty_gauge(timing_deadline_object(), nullptr, 1U);
+  hooks.pump_messages_animate_loyalty_gauge();
 }
 
 }  // namespace caocao::native

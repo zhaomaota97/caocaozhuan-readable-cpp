@@ -48,7 +48,7 @@ std::int32_t __stdcall system_set_window_position(
 
 std::uint32_t __cdecl system_query_resource(
     std::uint32_t identifier) noexcept {
-  return resource_bridge_dependencies().query_41a284(identifier);
+  return resource_bridge_dependencies().query_resource_bridge_dependencies(identifier);
 }
 
 NativeLayoutSize* __fastcall system_measure_item(
@@ -70,12 +70,12 @@ void __fastcall system_install_window_tracker(
 
 std::uint32_t __fastcall system_read_record_byte(
     void* record, void*) noexcept {
-  return field_u8_472c70(record);
+  return field_u8_default_color_field(record);
 }
 
 std::uint32_t __fastcall system_read_global_u32(
     void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 void __fastcall system_move_window_image(
@@ -90,7 +90,7 @@ void __fastcall unimplemented_populate_panel(
 
 void __fastcall system_draw_item_state(
     void* receiver, void*, void* device_context, void* window) noexcept {
-  (void)draw_state_7158b_40e340(
+  (void)draw_state_default_draw_state(
       receiver, nullptr,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           device_context)),
@@ -100,7 +100,7 @@ void __fastcall system_draw_item_state(
 void* __fastcall system_initialize_render_block(
     void* block, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t count) noexcept {
-  return initialize_render_block_4613f3(
+  return initialize_render_block_default_initialize_block(
       block, nullptr, first, second, third, count);
 }
 
@@ -114,7 +114,7 @@ void __fastcall system_set_activation(
 }
 
 std::uint32_t __fastcall system_read_state(void* receiver, void*) noexcept {
-  return field_u32_472840(receiver);
+  return field_u32_default_movement_value(receiver);
 }
 
 void __cdecl unimplemented_notify(
@@ -177,7 +177,7 @@ std::uint32_t __fastcall system_record_visible(void* record, void*) noexcept {
 std::intptr_t __fastcall system_open_item(
     void* slot, void*, std::uint32_t ordinal, std::uint32_t item_index,
     void* parent) noexcept {
-  return open_dialog_4701fb(slot, nullptr, ordinal, item_index, parent);
+  return open_dialog_system_open_item(slot, nullptr, ordinal, item_index, parent);
 }
 
 std::int32_t __stdcall system_set_scroll_position(
@@ -518,7 +518,7 @@ std::uint32_t __fastcall dispatch_item_mouse_message(
       if (dependencies.get_capture() == window) {
         if (dependencies.read_state(receiver, nullptr) != 0U) {
           dependencies.set_activation(receiver, 0);
-          dependencies.notify_40bef7(
+          dependencies.notify_window_item_layout_dependencies(
               window, static_cast<std::uint32_t>(
                           read_i32(receiver, 0x10U)),
               1U, 0U);

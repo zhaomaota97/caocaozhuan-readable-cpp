@@ -158,7 +158,7 @@ inline std::string run(const Vector& vector) {
   current.draws.clear();
 
   write_global_word(0xBEEFU);
-  write_global_byte_4ac63c_40b900(vector.mode);
+  write_global_byte_set_startup_mode_slot_1(vector.mode);
   set_timing_tick_entry(&record_tick);
   set_timing_pump_entry(&record_pump);
   reset_dialog_text_dependencies();
@@ -171,7 +171,7 @@ inline std::string run(const Vector& vector) {
     result = set_dialog_action_word(
         static_cast<std::uint16_t>(vector.x));
   } else if (vector.operation == 0x42c8b0U) {
-    initialize_fixed_text_layout_40e48a();
+    initialize_fixed_text_layout_main_slot_2();
     const auto text = vector.text.empty()
         ? std::vector<std::uint8_t>{0U} : vector.text;
     result = static_cast<std::uint32_t>(render_dialog_text(

@@ -146,7 +146,7 @@ inline std::string run(const Vector& vector) {
     }
     case 0x004827DEU:
       events += "entry:abort-wrapper;";
-      result = caocao::native::abort_via_483e80_4827de();
+      result = caocao::native::abort_via_run();
       break;
     default:
       events += "invalid;";

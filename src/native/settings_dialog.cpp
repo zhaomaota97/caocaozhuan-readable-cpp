@@ -93,7 +93,7 @@ void __cdecl default_draw_styled_border(
 
 void __fastcall default_refresh_panel(
     void* action_record, void* unused_edx, void* window) noexcept {
-  refresh_action_panel_478688(action_record, unused_edx, window);
+  refresh_action_panel_default_refresh_panel(action_record, unused_edx, window);
 }
 
 void __cdecl default_redraw_controls(void* window) noexcept {
@@ -105,7 +105,7 @@ void __cdecl default_reparent_child(void* window) noexcept {
 }
 
 void __cdecl default_repaint_window(void* window) noexcept {
-  repaint_window_47257e(window);
+  repaint_window_default_refresh_window(window);
 }
 
 std::uint32_t __cdecl default_unsigned_subtract(
@@ -159,13 +159,13 @@ std::uint8_t __cdecl default_test_unit_bits(
 std::uint32_t __fastcall default_unit_field_10(
     const void* unit_record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(unit_record);
+  return field_u32_default_attack_value(unit_record);
 }
 
 std::uint32_t __fastcall default_unit_field_14(
     const void* unit_record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472840(unit_record);
+  return field_u32_default_movement_value(unit_record);
 }
 
 std::int32_t __stdcall default_get_control_id(void* control) noexcept {
@@ -176,7 +176,7 @@ void* __fastcall default_initialize_block(
     void* block, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third,
     std::uint32_t count) noexcept {
-  return initialize_render_block_4613f3(
+  return initialize_render_block_default_initialize_block(
       block, unused_edx, first, second, third, count);
 }
 
@@ -189,7 +189,7 @@ std::int32_t __stdcall default_get_client_rectangle(
 std::uint32_t __cdecl default_configure_block(
     void* block, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
-  return initialize_three_461448(block, first, second, third);
+  return initialize_three_default_configure_block(block, first, second, third);
 }
 
 void __fastcall default_render_text(
@@ -351,8 +351,8 @@ std::uint32_t __stdcall dispatch_settings_dialog(
           reinterpret_cast<void*>(lparam), 1, nullptr);
       break;
     case 0x0002U:
-      (void)hooks.show_window(state.popup_window_4b5fd0, 0);
-      (void)hooks.set_parent(state.popup_window_4b5fd0, nullptr);
+      (void)hooks.show_window(state.popup_window_dispatch_settings_dialog, 0);
+      (void)hooks.set_parent(state.popup_window_dispatch_settings_dialog, nullptr);
       break;
     case 0x0110U:
       hooks.initialize_settings(
@@ -401,7 +401,7 @@ std::uint32_t __stdcall dispatch_settings_dialog(
       if (wparam == 0xF120U) {
         (void)hooks.send_message(
             state.popup_message_window, 6U, 1U, 0);
-        (void)hooks.send_message(state.main_window_4b6a68, 6U, 1U, 0);
+        (void)hooks.send_message(state.main_window_settings_dialog_state, 6U, 1U, 0);
       }
       break;
     case 0x030FU:

@@ -54,12 +54,12 @@ std::uint32_t __fastcall destroy_cursor_table(void* object) noexcept {
   return cursor_lifecycle_dependencies().destroy_cursor_table(object);
 }
 
-std::uint32_t __cdecl destroy_fixed_surface_cursors_425ba0() noexcept {
+std::uint32_t __cdecl destroy_fixed_surface_cursors_execute_slot_1() noexcept {
   return destroy_cursor_table(
       reinterpret_cast<void*>(kSurfaceCursorHolder));
 }
 
-std::uint32_t __cdecl destroy_fixed_surface_cursors_41efaf() noexcept {
+std::uint32_t __cdecl destroy_fixed_surface_cursors_execute_slot_2() noexcept {
   return destroy_cursor_table(
       reinterpret_cast<void*>(kPrimarySurfaceCursorHolder));
 }

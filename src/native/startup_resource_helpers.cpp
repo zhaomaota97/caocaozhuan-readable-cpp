@@ -68,7 +68,7 @@ void allocate_or_fail(
     std::uint32_t receiver, std::uint32_t size,
     std::uint32_t message) noexcept {
   auto& access = startup_resource_dependencies();
-  if (access.allocate_47f975(
+  if (access.allocate_startup_resource_dependencies(
           native_pointer(receiver), nullptr, size, 1U) == 0U) {
     access.fatal(native_text(message));
   }

@@ -17,7 +17,7 @@ namespace {
 std::int32_t __fastcall default_initialize(
     void* receiver, void*, std::uint32_t command, void* window,
     const std::uint16_t* text, std::uint32_t flag) noexcept {
-  return initialize_quantity_dialog_46dc1c(
+  return initialize_quantity_dialog_default_initialize(
       receiver, nullptr, command, window,
       reinterpret_cast<const std::uint8_t*>(text), flag);
 }
@@ -27,12 +27,12 @@ std::uint32_t __cdecl default_class_half(const void* state) noexcept {
 }
 
 std::uint32_t __cdecl default_field(const void* entry) noexcept {
-  return field_u32_41a170(entry);
+  return field_u32_default_field(entry);
 }
 
 void* __fastcall default_create(
     void* receiver, void*, void* parent, void* field_24) noexcept {
-  return reinterpret_cast<void*>(open_dialog_46d3d2(
+  return reinterpret_cast<void*>(open_dialog_default_create(
       receiver, nullptr, parent, field_24));
 }
 
@@ -104,7 +104,7 @@ void reset_quantity_dialog_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::int32_t __fastcall initialize_quantity_dialog_46dc1c(
+std::int32_t __fastcall initialize_quantity_dialog_default_initialize(
     void* object, void* unused_edx, std::uint32_t resource, void* parent,
     const std::uint8_t* text, std::uint32_t flag) noexcept {
   auto& hooks = dependencies;
@@ -113,24 +113,24 @@ std::int32_t __fastcall initialize_quantity_dialog_46dc1c(
   const auto class_value = hooks.class_half(
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(0x004B0770U)));
   const auto table_offset = (class_value & 0xFFU) * 0x28U;
-  const auto field = hooks.field_41a170(
+  const auto field = hooks.field_resize_help_dialog_slot_1(
       reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
           0x004AEB68U + table_offset)));
   auto* const child_window = hooks.create(
       child, nullptr, parent,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(field)));
-  if (text != nullptr) hooks.render_text_46d43a(text);
-  const auto result = hooks.open_46d098(
+  if (text != nullptr) hooks.render_text_quantity_dialog_initialization_dependencies(text);
+  const auto result = hooks.open_quantity_dialog_initialization_dependencies(
       object, unused_edx, resource, child_window);
   if (load_u32(object, 0x38U) != 0U) {
-    hooks.pump_46d4d7(child);
+    hooks.pump_quantity_dialog_initialization_dependencies(child);
     store_u32(object, 0x38U, 0U);
   }
-  hooks.destroy_46d3f9(child);
+  hooks.destroy_quantity_dialog_initialization_dependencies(child);
   return result;
 }
 
-std::int32_t __fastcall initialize_quantity_dialog_46dd57(
+std::int32_t __fastcall initialize_quantity_dialog_default_calculate(
     void* object, void* unused_edx, void* window, std::uint32_t action,
     std::uint32_t factor, std::uint32_t flag) noexcept {
   const auto factor_byte = static_cast<std::uint8_t>(factor & 0xFFU);
@@ -145,7 +145,7 @@ std::int32_t __fastcall initialize_quantity_dialog_46dd57(
     store_u8(object, 0x4CU, static_cast<std::uint8_t>(
         load_u8(object, 0x4CU) + 1U));
   }
-  return dependencies.initialize_46dc1c(
+  return dependencies.initialize_quantity_dialog_initialization_dependencies(
       object, unused_edx, 0x140U, window, nullptr, flag);
 }
 

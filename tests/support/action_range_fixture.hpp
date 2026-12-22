@@ -187,7 +187,7 @@ inline std::string run(const detail::Vector& vector) {
   local_record[3] = static_cast<std::uint8_t>(vector.action_index >> 24);
   const auto* const record = detail::unit_record(vector.target);
   if (vector.operation == "class") {
-    result = action_class_43b470(local_record.data(), nullptr);
+    result = action_class_default_action_class(local_record.data(), nullptr);
   } else if (vector.operation == "branch") {
     result = range_branch(local_record.data(), nullptr);
   } else if (vector.operation == "range") {

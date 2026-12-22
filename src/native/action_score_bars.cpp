@@ -43,7 +43,7 @@ std::uint8_t __fastcall default_record_byte_2c(
 
 std::uint32_t __fastcall default_unit_entry_index(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 const void* __cdecl default_action_entry(
@@ -138,21 +138,21 @@ void reset_action_score_bar_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_panel_score_bar_40379b(
+std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_1(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept {
   return action_panel_score_bar_40379b_with_dependencies(
       receiver, unused_edx, unit_index, dependencies);
 }
 
-std::uint32_t __fastcall action_panel_score_bar_40397d(
+std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_2(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept {
   return action_panel_score_bar_40397d_with_dependencies(
       receiver, unused_edx, unit_index, dependencies);
 }
 
-std::uint32_t __fastcall action_panel_score_bar_403a85(
+std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_3(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept {
   return action_panel_score_bar_403a85_with_dependencies(
@@ -176,7 +176,7 @@ std::uint32_t __fastcall action_panel_score_bar_40379b_with_dependencies(
 
   const auto indexed = unit_index & 0xFFU;
   const auto projected = load_u32(receiver, indexed * 4U + 0x84U);
-  const auto current_field = field_u32_472c90(selected_unit);
+  const auto current_field = field_u32_default_attack_value(selected_unit);
 
   std::uint32_t factor = 0U;
   if (projected < current_field) {

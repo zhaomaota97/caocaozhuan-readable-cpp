@@ -97,12 +97,12 @@ void __fastcall apply_action_command(
   }
 
   switch (command) {
-    case 0: store_u8_45b850(record, value); break;
-    case 1: store_u8_45b870(record, value); break;
-    case 2: store_u8_45b890(record, value); break;
-    case 3: store_u8_45b8b0(record, value); break;
-    case 4: store_u8_45b8d0(record, value); break;
-    case 5: store_u8_45b8f0(record, value); break;
+    case 0: store_u8_apply_action_command_slot_1(record, value); break;
+    case 1: store_u8_apply_action_command_slot_2(record, value); break;
+    case 2: store_u8_apply_action_command_slot_3(record, value); break;
+    case 3: store_u8_apply_action_command_slot_4(record, value); break;
+    case 4: store_u8_apply_action_command_slot_5(record, value); break;
+    case 5: store_u8_apply_action_command_slot_6(record, value); break;
     case 6:
       if ((value & 0x80U) == 0U) {
         set_record_bits_1e(record, value);
@@ -111,14 +111,14 @@ void __fastcall apply_action_command(
       }
       break;
     case 7: {
-      const auto current = field_u32_472c90(record);
+      const auto current = field_u32_default_attack_value(record);
       const auto limit = limited_axis_score(current, value);
       action_record_apply_score_cap_500(
           reinterpret_cast<std::uint32_t*>(record), nullptr, limit);
       break;
     }
     case 8: {
-      const auto current = field_u32_472840(record);
+      const auto current = field_u32_default_movement_value(record);
       const auto limit = limited_axis_score(current, value);
       action_record_apply_score_cap(
           reinterpret_cast<std::uint32_t*>(record), nullptr, limit);
@@ -128,7 +128,7 @@ void __fastcall apply_action_command(
   }
 
   hooks.refresh(record, nullptr);
-  hooks.post_update(field_u32_45f670(record));
+  hooks.post_update(field_u32_add_available_actions(record));
 }
 
 void __fastcall scan_action_command_area(
@@ -161,7 +161,7 @@ void __fastcall scan_action_command_area(
           }
           if (matched) {
             hooks.apply(
-                receiver, nullptr, field_u32_45f670(record), command,
+                receiver, nullptr, field_u32_add_available_actions(record), command,
                 value, 1);
           }
         }

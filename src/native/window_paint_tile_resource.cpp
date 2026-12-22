@@ -73,7 +73,7 @@ std::int32_t __cdecl default_shade_palette(
 }
 
 void __cdecl default_destroy_surface(void* surface) noexcept {
-  destroy_surface_409caa(surface);
+  destroy_surface_default_destroy_surface_slot_1(surface);
 }
 
 void __cdecl default_read_palette(

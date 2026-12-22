@@ -106,7 +106,7 @@ std::string run(const Vector& vector) {
 
   caocao::native::set_differential_global_value(0x00498070U, vector.mask);
   caocao::native::maintain_status_records();
-  const auto mask = caocao::native::global_state_snapshot().value_498070;
+  const auto mask = caocao::native::global_state_snapshot().value_global_state_snapshot_slot_27;
   std::ostringstream output;
   output << "name=" << vector.name
          << " records=" << hex32(fnv1a(bytes, kRecordCount * kRecordBytes))

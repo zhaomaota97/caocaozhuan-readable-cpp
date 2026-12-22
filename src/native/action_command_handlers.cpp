@@ -37,7 +37,7 @@ void __fastcall default_store_condition_byte_04(
 
 void __fastcall default_store_condition_byte_01(
     void*, void*, std::uint32_t value) noexcept {
-  store_u8_40be20(fixed_condition_state(), value);
+  store_u8_default_store_condition_byte_01(fixed_condition_state(), value);
 }
 
 void __fastcall default_store_condition_byte_11(
@@ -51,7 +51,7 @@ void __cdecl default_wait_delay(std::uint32_t amount) noexcept {
 
 void default_store_indexed_dword(
     void* object, std::uint32_t index, std::uint32_t value) noexcept {
-  store_indexed_u32_4184d1(object, index, value);
+  store_indexed_u32_default_store_indexed_dword(object, index, value);
 }
 
 void __cdecl default_reset_status_objects() noexcept {
@@ -121,14 +121,14 @@ std::uint32_t __cdecl default_target_rectangle_matches(
       nullptr, selector, first_x, first_y, second_x, second_y);
 }
 
-void __cdecl default_call_fixed_4b3d08_44c658() noexcept {
+void __cdecl default_call_fixed_action_command_handlers_slot_1() noexcept {
   using RawEntry = void(__fastcall*)(void*, void*);
   reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044C658U))(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
       nullptr);
 }
 
-void __cdecl default_call_fixed_4b3d08_44c74d() noexcept {
+void __cdecl default_call_fixed_action_command_handlers_slot_2() noexcept {
   using RawEntry = void(__fastcall*)(void*, void*);
   reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044C74DU))(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
@@ -156,7 +156,7 @@ void __cdecl default_set_scenario_mode(std::uint32_t value) noexcept {
       static_cast<std::uintptr_t>(0x0042F754U))(value);
 }
 
-void __cdecl default_release_fixed_4b2b98_433070(
+void __cdecl default_release_fixed_action_command_handlers_slot_1(
     std::uint32_t value) noexcept {
   using RawEntry = void(__fastcall*)(void*, void*, std::uint32_t);
   reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00433070U))(
@@ -164,7 +164,7 @@ void __cdecl default_release_fixed_4b2b98_433070(
       nullptr, value);
 }
 
-void __cdecl default_release_fixed_4b3c80_4490da(
+void __cdecl default_release_fixed_action_command_handlers_slot_2(
     std::uint32_t value) noexcept {
   draw_pause_record_transition(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
@@ -291,13 +291,13 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_transform_notice_text,
     &default_transform_dialog_text,
     &default_target_rectangle_matches,
-    &default_call_fixed_4b3d08_44c658,
-    &default_call_fixed_4b3d08_44c74d,
+    &default_call_fixed_action_command_handlers_slot_1,
+    &default_call_fixed_action_command_handlers_slot_2,
     &default_clear_fixed,
     &default_apply_fixed_4b3d08_text,
     &default_set_scenario_mode,
-    &default_release_fixed_4b2b98_433070,
-    &default_release_fixed_4b3c80_4490da,
+    &default_release_fixed_action_command_handlers_slot_1,
+    &default_release_fixed_action_command_handlers_slot_2,
     &default_finalize_fixed,
     &default_restore_fixed,
     &default_copy_text_to_fixed,
@@ -332,7 +332,7 @@ std::uint32_t __cdecl sequence_command_mode_byte_match(
   const auto value = hooks.parse(packed_command, nullptr, 0x48U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
   if (hooks.mode_is_three() == 0U) return 0U;
-  return field_u8_41c330(fixed_condition_state()) ==
+  return field_u8_default_action_mode(fixed_condition_state()) ==
                  static_cast<std::uint8_t>(value)
              ? 1U
              : 0U;
@@ -417,7 +417,7 @@ std::uint32_t __cdecl compare_sequence_indexed_value(
   auto& hooks = action_command_handler_dependencies();
   const auto expected = hooks.parse(packed_command, nullptr, 2U);
   if (static_cast<std::uint16_t>(expected) == 0x8000U) return 5U;
-  if ((field_u16_42a910(global_state()) & 0x20U) == 0U) return 0U;
+  if ((field_u16_compare_session_mode0(global_state()) & 0x20U) == 0U) return 0U;
 
   std::uint32_t value = 0;
   copy_indexed_table_value(
@@ -506,7 +506,7 @@ std::uint32_t __cdecl compare_sequence_command_dword(
   auto& hooks = action_command_handler_dependencies();
   const auto value = hooks.parse(packed_command, nullptr, 4U);
   if (value == 0x80000000U) return 5U;
-  return value == field_u32_418504(packed_command) ? 1U : 0U;
+  return value == field_u32_compare_sequence_command_dword(packed_command) ? 1U : 0U;
 }
 
 std::uint32_t __cdecl validate_sequence_text_operand(
@@ -522,7 +522,7 @@ std::uint32_t __cdecl store_sequence_command_predicate(
   if (index == 0x80000000U) return 5U;
   const auto value = hooks.parse(packed_command, nullptr, 0x27U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
-  store_indexed_u32_4184d1(
+  store_indexed_u32_default_store_indexed_dword(
       packed_command, index, static_cast<std::uint16_t>(value) != 0U ? 1U : 0U);
   return 1U;
 }
@@ -541,7 +541,7 @@ std::uint32_t __cdecl store_sequence_command_dword(
   auto& hooks = action_command_handler_dependencies();
   const auto value = hooks.parse(packed_command, nullptr, 0x36U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
-  store_u32_418518(packed_command, static_cast<std::uint16_t>(value));
+  store_u32_store_sequence_command_dword(packed_command, static_cast<std::uint16_t>(value));
   return 1U;
 }
 
@@ -658,7 +658,7 @@ std::uint32_t __cdecl compare_unit_configuration_byte(
 std::uint32_t __cdecl call_fixed_state_and_compare_five(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
-  hooks.call_fixed_4b3d08_44c658();
+  hooks.call_fixed_action_command_handler_dependencies_slot_1();
   std::uint32_t value = 0;
   copy_indexed_table_value(
       packed_command, nullptr, 5U, &value, sizeof(value));
@@ -668,7 +668,7 @@ std::uint32_t __cdecl call_fixed_state_and_compare_five(
 std::uint32_t __cdecl call_fixed_state_and_compare_six(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
-  hooks.call_fixed_4b3d08_44c74d();
+  hooks.call_fixed_action_command_handler_dependencies_slot_2();
   std::uint32_t value = 0;
   copy_indexed_table_value(
       packed_command, nullptr, 6U, &value, sizeof(value));
@@ -699,12 +699,12 @@ std::uint32_t __cdecl apply_fixed_state_text_in_mode_three(
   return 1U;
 }
 
-std::uint32_t __cdecl set_scenario_mode_4121ed(
+std::uint32_t __cdecl set_scenario_mode_main(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
   const auto value = hooks.parse(packed_command, nullptr, 0x1bU);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
-  hooks.set_scenario_mode_42f754(
+  hooks.set_scenario_mode_action_command_handler_dependencies(
       static_cast<std::uint16_t>(value));
   return 1U;
 }
@@ -716,7 +716,7 @@ std::uint32_t __cdecl release_indexed_fixed_entries(
   const auto index = static_cast<std::uint16_t>(value);
   if (index == 0x8000U) return 5U;
   if (index >= 0x200U) return 0U;
-  hooks.release_fixed_4b2b98_433070(index);
+  hooks.release_fixed_action_command_handler_dependencies_slot_1(index);
   return 1U;
 }
 
@@ -725,13 +725,13 @@ std::uint32_t __cdecl release_fixed_entry(
   auto& hooks = action_command_handler_dependencies();
   const auto value = hooks.parse(packed_command, nullptr, 0x26U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
-  hooks.release_fixed_4b3c80_4490da(
+  hooks.release_fixed_action_command_handler_dependencies_slot_2(
       static_cast<std::uint16_t>(value));
   return 1U;
 }
 
 std::uint32_t __cdecl finalize_fixed_command_state() noexcept {
-  action_command_handler_dependencies().finalize_fixed_4b3c80_4498e0();
+  action_command_handler_dependencies().finalize_fixed_action_command_handler_dependencies();
   return 1U;
 }
 
@@ -749,14 +749,14 @@ std::uint32_t __cdecl cleanup_inactive_units_in_mode_three() noexcept {
 }
 
 std::uint32_t __cdecl clear_fixed_command_state() noexcept {
-  action_command_handler_dependencies().clear_fixed_4b3d08_44bac2();
+  action_command_handler_dependencies().clear_fixed_action_command_handler_dependencies();
   return 1U;
 }
 
 std::uint32_t __cdecl render_status_in_mode_two() noexcept {
   auto& hooks = action_command_handler_dependencies();
-  if (read_global_byte_4ac63c() == 2U) {
-    hooks.render_status_428b11();
+  if (read_global_byte_render_status_in_mode_two() == 2U) {
+    hooks.render_status_action_command_handler_dependencies();
   } else {
     hooks.fade_palette();
   }
@@ -789,14 +789,14 @@ std::uint32_t __cdecl apply_runtime_mode_value(
   return 1U;
 }
 
-std::uint32_t __cdecl select_fixed_direct_sound_4157b4(
+std::uint32_t __cdecl select_fixed_direct_sound_main(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
   const auto first = hooks.parse(packed_command, nullptr, 0x1eU);
   if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
   const auto second = hooks.parse(packed_command, nullptr, 4U);
   if (second == 0x80000000U) return 5U;
-  hooks.select_fixed_direct_sound_474a07(
+  hooks.select_fixed_direct_sound_action_command_handler_dependencies(
       static_cast<std::uint16_t>(first), second);
   return 1U;
 }
@@ -834,14 +834,14 @@ std::uint32_t __cdecl request_dialog_pause_actions(
   return 1U;
 }
 
-std::uint32_t __cdecl apply_action_record_byte_4135de(
+std::uint32_t __cdecl apply_action_record_byte_main(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
   const auto index = hooks.parse(packed_command, nullptr, 2U);
   if (static_cast<std::uint16_t>(index) == 0x8000U) return 5U;
   const auto value = hooks.parse(packed_command, nullptr, 0x13U);
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
-  hooks.apply_action_record_byte_418c50(
+  hooks.apply_action_record_byte_action_command_handler_dependencies(
       static_cast<std::uint16_t>(index),
       static_cast<std::uint8_t>(value));
   return 1U;

@@ -36,7 +36,7 @@ void __cdecl default_write_global(std::uint32_t value) noexcept {
 std::uint32_t __fastcall default_class_id(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __fastcall default_marker(
@@ -48,7 +48,7 @@ std::uint32_t __fastcall default_marker(
 std::uintptr_t __fastcall default_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint8_t* __fastcall default_copy(
@@ -66,13 +66,13 @@ std::uint8_t __fastcall default_variant(
 }
 
 void __cdecl default_store_selected(std::uint8_t value) noexcept {
-  set_global_byte_4b2c28(value);
+  set_global_byte_default_store_selected(value);
 }
 
 std::uint32_t __fastcall default_field(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uint8_t __fastcall default_test_bits(
@@ -144,9 +144,9 @@ void __fastcall finish_action_panel(
       kUnitRecords + static_cast<std::uint32_t>(bytes[1]) *
           kUnitRecordStride);
 
-  const auto gate = hooks.read_global_492e04();
+  const auto gate = hooks.read_global_action_panel_tail_dependencies();
   if (gate > 1U) {
-    hooks.write_global_492e04(0U);
+    hooks.write_global_finish_action_panel(0U);
     return;
   }
   if (gate != 0U) {
@@ -156,7 +156,7 @@ void __fastcall finish_action_panel(
         kActionRecords + action_class * kActionRecordStride);
     if (hooks.record_has_marker(
             action_record, nullptr, 0x28) == 0U) {
-      hooks.write_global_492e04(0U);
+      hooks.write_global_finish_action_panel(0U);
       return;
     }
   }
@@ -165,11 +165,11 @@ void __fastcall finish_action_panel(
   (void)hooks.copy_coordinates(
       bytes + 0x425U, nullptr,
       reinterpret_cast<const std::uint8_t*>(
-          hooks.coordinates_403360(selected_record, nullptr)));
+          hooks.coordinates_render_campaign_transition_second_page(selected_record, nullptr)));
   const auto variant = hooks.variant(selected_record, nullptr);
   hooks.store_selected(bytes[0]);
 
-  if (hooks.field_472c90(selected_record, nullptr) == 0U) {
+  if (hooks.field_window_at(selected_record, nullptr) == 0U) {
     valid = false;
   } else if (hooks.test_bits(selected_record, nullptr, 8U) != 0U) {
     valid = false;
@@ -187,8 +187,8 @@ void __fastcall finish_action_panel(
   }
 
   if (valid) {
-    hooks.write_global_492e04(gate + 1U);
-    hooks.select_unit_435829(bytes[1], bytes[0]);
+    hooks.write_global_finish_action_panel(gate + 1U);
+    hooks.select_unit_render_action_panel(bytes[1], bytes[0]);
     hooks.run(receiver, nullptr, bytes[1], bytes[0]);
   }
 }

@@ -682,7 +682,7 @@ int main() {
 
   reset_trace();
   trace.visible = 0;
-  refresh_action_panel_479728(3U);
+  refresh_action_panel_redraw_action_panel_with(3U);
   expect(trace.sounds == 1U);
   expect(trace.refreshed == std::vector<std::uint32_t>{3U});
   expect(trace.redraws == 1U);
@@ -690,7 +690,7 @@ int main() {
   expect(trace.surfaces == std::vector<std::uint32_t>{0U});
 
   reset_trace();
-  refresh_action_panel_479728(0x200U);
+  refresh_action_panel_redraw_action_panel_with(0x200U);
   expect(trace.refreshed.empty());
   expect(trace.show_commands.empty());
 

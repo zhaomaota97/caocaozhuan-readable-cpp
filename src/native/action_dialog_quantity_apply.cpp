@@ -52,7 +52,7 @@ void __fastcall default_binding_write(
 }
 
 void* __fastcall default_initialize_object(void* object, void*) noexcept {
-  return initialize_vtable_472e50(object, nullptr);
+  return initialize_vtable_default_initialize_object(object, nullptr);
 }
 
 void __fastcall default_destroy_object(void* object, void*) noexcept {
@@ -70,7 +70,7 @@ void __fastcall default_end_capture(void* object, void*) noexcept {
 std::int32_t __fastcall default_calculate(
     void* object, void*, void* window, std::uint32_t action,
     std::uint8_t factor, std::uint32_t flag) noexcept {
-  return initialize_quantity_dialog_46dd57(
+  return initialize_quantity_dialog_default_calculate(
       object, nullptr, window, action, factor, flag);
 }
 
@@ -169,12 +169,12 @@ void __fastcall apply_action_dialog_quantity(
   const auto action = selected[0];
   const auto cost = hooks.condition(
       action_entry(action), unused_edx, 0U);
-  (void)hooks.current_40e1d0(state, unused_edx);
+  (void)hooks.current_validate_action_record(state, unused_edx);
   const auto initial_binding = hooks.binding_read(
       state, unused_edx, action);
 
   std::array<std::uint32_t, 20> dialog_object{};
-  (void)hooks.initialize_object_472e50(dialog_object.data(), unused_edx);
+  (void)hooks.initialize_object_action_dialog_quantity_apply_dependencies(dialog_object.data(), unused_edx);
   hooks.begin_capture(receiver, unused_edx);
   const auto quantity = hooks.calculate(
       dialog_object.data(), unused_edx, load_window(receiver), action,
@@ -202,10 +202,10 @@ void __fastcall apply_action_dialog_quantity(
         cost * static_cast<std::uint32_t>(quantity));
     (void)hooks.set_dialog_int(
         load_window(receiver), 0x475,
-        hooks.current_40e1d0(state, unused_edx), 0);
+        hooks.current_validate_action_record(state, unused_edx), 0);
   }
 
-  hooks.destroy_object_472ef0(dialog_object.data(), unused_edx);
+  hooks.destroy_object_apply_action_record(dialog_object.data(), unused_edx);
 }
 
 }  // namespace caocao::native

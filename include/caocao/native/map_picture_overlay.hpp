@@ -27,9 +27,9 @@ struct MapPictureOverlayDependencies {
   MapPictureOverlayPumpEntry pump_message;
   MapPictureOverlaySelectSurfaceEntry select_surface;
   MapPictureOverlaySetModeEntry set_surface_mode;
-  MapPictureOverlayConfigureEntry configure_surface_47d1f1;
-  MapPictureOverlayLookupEntry lookup_container_47fa40;
-  MapPictureOverlayDrawBitmapEntry draw_bitmap_47e09b;
+  MapPictureOverlayConfigureEntry configure_surface_render_title_list_row;
+  MapPictureOverlayLookupEntry lookup_container_render_map_region;
+  MapPictureOverlayDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
 };
 
 MapPictureOverlayDependencies& map_picture_overlay_dependencies() noexcept;

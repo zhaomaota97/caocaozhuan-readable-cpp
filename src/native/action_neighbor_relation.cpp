@@ -15,7 +15,7 @@ constexpr std::uint8_t kEmpty = 0xFFU;
 
 std::uint32_t __fastcall default_action_index(
     const void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 const void* __cdecl default_action_record(std::uint32_t index) noexcept {

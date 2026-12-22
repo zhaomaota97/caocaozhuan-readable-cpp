@@ -57,7 +57,7 @@ std::uint16_t __cdecl classify(
 
 std::string run(const Vector& vector) {
   auto& dependencies = caocao::native::status_occupancy_dependencies();
-  dependencies.read_word_42af70 = &read_state;
+  dependencies.read_word_status_occupancy_dependencies = &read_state;
   dependencies.classify_direction = &classify;
   trace.clear();
   first_state = vector.first_state;

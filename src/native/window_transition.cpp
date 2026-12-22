@@ -100,11 +100,11 @@ std::uint32_t __cdecl default_swap_heap_retry(
 void* __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      allocate_heap_block_480fe0(size)));
+      allocate_heap_block_default_allocate(size)));
 }
 
 void __cdecl default_free_heap_block(void* block) noexcept {
-  free_heap_block_481020(static_cast<std::uint32_t>(
+  free_heap_block_default_free_heap_block(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(block)));
 }
 
@@ -142,7 +142,7 @@ std::uint32_t __cdecl default_surface_width(
 }
 
 void __cdecl default_destroy_surface(void* surface) noexcept {
-  destroy_surface_409caa(surface);
+  destroy_surface_default_destroy_surface_slot_1(surface);
 }
 
 std::int32_t __fastcall default_image_list_height(
@@ -168,7 +168,7 @@ void* __stdcall default_create_compatible_dc(void* device_context) noexcept {
 
 std::uint32_t __fastcall default_object_field(
     void* object, void*) noexcept {
-  return field_u32_472840(object);
+  return field_u32_default_movement_value(object);
 }
 
 void* __stdcall default_select_object(
@@ -534,7 +534,7 @@ void begin_visible_window(void* object) noexcept {
   const auto byte_count = width * height;
 
   const auto previous_retry = dependencies.swap_heap_retry(0U);
-  void* const bits = dependencies.allocate_heap_block_480fe0(byte_count);
+  void* const bits = dependencies.allocate_heap_block_default_allocate(byte_count);
   (void)dependencies.swap_heap_retry(previous_retry);
   if (bits == nullptr) return;
 
@@ -542,7 +542,7 @@ void begin_visible_window(void* object) noexcept {
   void* const surface = subobject(object, 0x18U);
   dependencies.select_surface(
       std::bit_cast<std::int32_t>(load_u32(subobject(object, 0x10U))));
-  dependencies.capture_surface_47e251(
+  dependencies.capture_surface_action_form_animation_dependencies(
       0, 0, width, std::bit_cast<std::int32_t>(height),
       static_cast<std::uint8_t*>(bits));
   (void)dependencies.initialize_surface_payload(
@@ -557,7 +557,7 @@ void begin_visible_window(void* object) noexcept {
   (void)dependencies.show_window(
       load_pointer(subobject(object, 0x0cU)), 0);
   dependencies.select_surface(0);
-  dependencies.free_heap_block_481020(bits);
+  dependencies.free_heap_block_default_free_heap_block(bits);
 }
 
 void end_visible_window(void* object) noexcept {
@@ -568,13 +568,13 @@ void end_visible_window(void* object) noexcept {
     (void)dependencies.send_message(window, 0x172U, 0U, 0U);
 
     void* const surface = subobject(object, 0x18U);
-    const auto height = dependencies.surface_height_409c11(surface) + 2U;
-    const auto width = dependencies.surface_width_409bf2(surface) + 2U;
+    const auto height = dependencies.surface_height_materialize_surface_bits(surface) + 2U;
+    const auto width = dependencies.surface_width_stretch_surface_dibits(surface) + 2U;
     (void)dependencies.set_window_pos(
         window, nullptr, 0, 0, std::bit_cast<std::int32_t>(width),
         std::bit_cast<std::int32_t>(height), 0x26U);
   }
-  dependencies.destroy_surface_409caa(subobject(object, 0x18U));
+  dependencies.destroy_surface_default_destroy_surface_slot_1(subobject(object, 0x18U));
 }
 
 void retain_window_activation(void* object) noexcept {
@@ -621,7 +621,7 @@ void release_window_surface(void* object) noexcept {
   store_u32(subobject(object, 0x0cU), remaining);
   void* const window = object_window(object);
   if (remaining == 0U && dependencies.is_window(window) != 0) {
-    (void)dependencies.refresh_surface_40a51c(subobject(object, 0x10U));
+    (void)dependencies.refresh_surface_window_transition_dependencies(subobject(object, 0x10U));
     (void)dependencies.invalidate_rect(window, nullptr, 0);
     (void)dependencies.update_window(window);
     return;
@@ -732,9 +732,9 @@ void* __fastcall create_action_window(
       program_instance_handle());
   (void)dependencies.load_surface_resource(
       subobject(object, 0x10U), nullptr, instance, bitmap_id);
-  const auto height = dependencies.surface_height_409c11(
+  const auto height = dependencies.surface_height_materialize_surface_bits(
       subobject(object, 0x10U));
-  const auto width = dependencies.surface_width_409bf2(
+  const auto width = dependencies.surface_width_stretch_surface_dibits(
       subobject(object, 0x10U));
   void* const created = dependencies.create_window_ex(
       0U, reinterpret_cast<const void*>(0x0048e6bcU),
@@ -749,7 +749,7 @@ void* __fastcall create_action_window(
 
   dependencies.attach_toolbar(object, nullptr, created);
   if (load_u32(subobject(object, 0x0cU)) == 0U) {
-    (void)dependencies.refresh_surface_40a51c(subobject(object, 0x10U));
+    (void)dependencies.refresh_surface_window_transition_dependencies(subobject(object, 0x10U));
   } else {
     void* const device_context = dependencies.get_device_context(created);
     (void)dependencies.initialize_surface(
@@ -760,7 +760,7 @@ void* __fastcall create_action_window(
   return created;
 }
 
-void* __fastcall construct_session_window_475d21(
+void* __fastcall construct_session_window_window_runtime_dependencies(
     void* object, void*, void* parent) noexcept {
   if (dependencies.is_window(object_window(object)) != 0) {
     return object_window(object);
@@ -776,14 +776,14 @@ void* __fastcall construct_session_window_475d21(
     const auto metrics = window_module_metrics();
     (void)dependencies.create_text_window(
         subobject(object, 0x18U), nullptr, toolbar,
-        reinterpret_cast<void*>(repaint_window_handle_4b6014()), 0x12U,
-        0x10e, 2, std::bit_cast<std::int32_t>(metrics.value_486908),
-        std::bit_cast<std::int32_t>(metrics.value_48690c), 0);
+        reinterpret_cast<void*>(repaint_window_handle_construct_session_window_slot_1()), 0x12U,
+        0x10e, 2, std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_5),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_6), 0);
     (void)dependencies.create_text_window(
         subobject(object, 0x4cU), nullptr, toolbar,
-        reinterpret_cast<void*>(repaint_window_handle_4b6018()), 0x13U,
-        0x1bf, 2, std::bit_cast<std::int32_t>(metrics.value_486918),
-        std::bit_cast<std::int32_t>(metrics.value_48691c), 0);
+        reinterpret_cast<void*>(repaint_window_handle_construct_session_window_slot_2()), 0x13U,
+        0x1bf, 2, std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_9),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_10), 0);
     (void)dependencies.create_text_window(
         subobject(object, 0x80U), nullptr, toolbar,
         reinterpret_cast<void*>(auxiliary_window_handle()), 4U,
@@ -799,7 +799,7 @@ void* __fastcall construct_session_window_475d21(
   return object_window(object);
 }
 
-void* __fastcall construct_title_window_476063(
+void* __fastcall construct_title_window_window_runtime_dependencies(
     void* object, void*, void* parent) noexcept {
   if (dependencies.is_window(object_window(object)) != 0) {
     return object_window(object);
@@ -813,26 +813,26 @@ void* __fastcall construct_title_window_476063(
       0, 0x14U);
   void* const toolbar = object_window(object);
   if (toolbar != nullptr) {
-    store_u32_46367b(object, 0x38U);
+    store_u32_construct_title_window(object, 0x38U);
     const auto metrics = window_module_metrics();
     (void)dependencies.create_text_window(
         subobject(object, 0x18U), nullptr, toolbar,
         reinterpret_cast<void*>(auxiliary_window_handle()), 4U,
-        0x196, 1, std::bit_cast<std::int32_t>(metrics.value_486828),
-        std::bit_cast<std::int32_t>(metrics.value_48682c), 0);
+        0x196, 1, std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_1),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_2), 0);
     (void)dependencies.create_text_window(
         subobject(object, 0x4cU), nullptr, toolbar,
-        reinterpret_cast<void*>(repaint_window_handle_4b6014()), 0x12U,
-        std::bit_cast<std::int32_t>(metrics.value_486900),
-        std::bit_cast<std::int32_t>(metrics.value_486904),
-        std::bit_cast<std::int32_t>(metrics.value_486908),
-        std::bit_cast<std::int32_t>(metrics.value_48690c), 0);
+        reinterpret_cast<void*>(repaint_window_handle_construct_session_window_slot_1()), 0x12U,
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_3),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_4),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_5),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_6), 0);
     (void)dependencies.create_text_window(
         subobject(object, 0x80U), nullptr, toolbar,
-        reinterpret_cast<void*>(repaint_window_handle_4b6018()), 0x13U,
-        std::bit_cast<std::int32_t>(metrics.value_486910),
-        std::bit_cast<std::int32_t>(metrics.value_486914), 0x80,
-        std::bit_cast<std::int32_t>(metrics.value_48691c), 0);
+        reinterpret_cast<void*>(repaint_window_handle_construct_session_window_slot_2()), 0x13U,
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_7),
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_8), 0x80,
+        std::bit_cast<std::int32_t>(metrics.value_window_module_metrics_slot_10), 0);
   }
   return object_window(object);
 }
@@ -954,8 +954,8 @@ void render_window_image(void* object, std::int32_t mode) noexcept {
             dependencies.object_field(surface, nullptr))));
     for (const std::uint32_t operation : {0x00550009U, 0x008800C6U,
                                           0x00550009U}) {
-      const auto height = dependencies.surface_height_409c11(surface);
-      const auto width = dependencies.surface_width_409bf2(surface);
+      const auto height = dependencies.surface_height_materialize_surface_bits(surface);
+      const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
       (void)dependencies.bit_blt(
           device_context, 0, 0, std::bit_cast<std::int32_t>(width),
           std::bit_cast<std::int32_t>(height), compatible, 0, 0, operation);
@@ -997,9 +997,9 @@ void __fastcall activate_window_content(
     if (dependencies.send_message(window, 0x173U, 0, 0) == 0) return;
 
     (void)dependencies.send_message(window, 0x172U, 0, 0);
-    const auto height = dependencies.surface_height_409c11(
+    const auto height = dependencies.surface_height_materialize_surface_bits(
         subobject(object, 0x18U));
-    const auto width = dependencies.surface_width_409bf2(
+    const auto width = dependencies.surface_width_stretch_surface_dibits(
         subobject(object, 0x18U));
     (void)dependencies.set_window_pos(
         window, nullptr, 0, 0,
@@ -1030,14 +1030,14 @@ void __fastcall refresh_window_surface(
   const auto height = static_cast<std::uint32_t>(
       client[3] - client[1]);
   const auto previous_retry = dependencies.swap_heap_retry(0);
-  void* const capture = dependencies.allocate_heap_block_480fe0(
+  void* const capture = dependencies.allocate_heap_block_default_allocate(
       width * height);
   (void)dependencies.swap_heap_retry(previous_retry);
   if (capture == nullptr) return;
 
   dependencies.select_surface(static_cast<std::int32_t>(
       load_u32(subobject(object, 0x10U))));
-  dependencies.capture_surface_47e251(
+  dependencies.capture_surface_action_form_animation_dependencies(
       0, 0, width, static_cast<std::int32_t>(height),
       static_cast<std::uint8_t*>(capture));
   void* const surface = subobject(object, 0x18U);
@@ -1053,7 +1053,7 @@ void __fastcall refresh_window_surface(
   (void)dependencies.show_window(
       load_pointer(subobject(object, 0x0cU)), 0);
   dependencies.select_surface(0);
-  dependencies.free_heap_block_481020(capture);
+  dependencies.free_heap_block_default_free_heap_block(capture);
 }
 
 void __fastcall set_window_content_visible(

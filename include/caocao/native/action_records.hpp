@@ -63,7 +63,7 @@ std::uint32_t __cdecl action_condition_class(
 std::uint32_t __cdecl action_branch_class(
     std::uint32_t entry_index) noexcept;
 
-std::uint32_t __fastcall action_record_score_407c0e(
+std::uint32_t __fastcall action_record_score_default_record_score(
     const void* record, void* unused_edx, std::uint32_t class_code) noexcept;
 
 // Native function 0x004072BD. Read class-eight action score and apply the

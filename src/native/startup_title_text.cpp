@@ -12,7 +12,7 @@
 namespace caocao::native {
 namespace {
 
-std::array<char, kTitleTextBufferSize> title_buffer_4b1a18{};
+std::array<char, kTitleTextBufferSize> title_buffer_title_text_buffer{};
 
 const char* native_text(std::uint32_t value) noexcept {
   return reinterpret_cast<const char*>(
@@ -61,7 +61,7 @@ void reset_title_string_list_dependencies() noexcept {
 }
 
 char* title_text_buffer() noexcept {
-  return title_buffer_4b1a18.data();
+  return title_buffer_title_text_buffer.data();
 }
 
 void __cdecl format_fullwidth_decimal(
@@ -98,7 +98,7 @@ void __cdecl format_title_text(
 
         if (*format == 's') {
           *output = '\0';
-          append_zero_string_47fca0(output, native_text(*values));
+          append_zero_string_append(output, native_text(*values));
           const auto length = static_cast<std::uint8_t>(
               string_length(native_text(*values)));
           output += length;

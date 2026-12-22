@@ -29,11 +29,11 @@ void __fastcall default_close_status(void* object, void*) noexcept {
 
 void __fastcall default_store_condition(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u8_40be20(object, value);
+  store_u8_default_store_condition_byte_01(object, value);
 }
 
 constexpr LoadStateSequenceDependencies kDefaultDependencies = {
-    &empty_cdecl_40b913,
+    &empty_cdecl_invoke_slot_2,
     &load_state_dialog,
     &default_enable_menu,
     &default_clear_status,
@@ -63,10 +63,10 @@ std::uint32_t __cdecl finish_load_state() noexcept {
   access.enable_menu(0U);
   switch (mode) {
     case 2U:
-      access.clear_fixed_496f38_41a0c0(
+      access.clear_fixed_fixed_receiver_wrapper_dependencies(
           reinterpret_cast<void*>(kStatusObject496f38), nullptr);
       access.release_and_fade();
-      access.close_fixed_496f38_419fe2(
+      access.close_fixed_load_state_sequence_dependencies(
           reinterpret_cast<void*>(kStatusObject496f38), nullptr);
       break;
     case 3U:

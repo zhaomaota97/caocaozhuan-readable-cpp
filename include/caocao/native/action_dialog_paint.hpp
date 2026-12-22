@@ -131,7 +131,7 @@ void* action_dialog_paint_selected_resource() noexcept;
 // Native function 0x0046A1A3. Draw one owner-draw action list item, including
 // cursor-owned hover selection, disabled colors, tiled background fallback,
 // the record label and condition separator, and the class image text.
-std::uint32_t __fastcall paint_action_dialog_item_46a1a3(
+std::uint32_t __fastcall paint_action_dialog_item_default_paint(
     void* receiver, void* unused_edx, void* draw_item) noexcept;
 
 }  // namespace caocao::native

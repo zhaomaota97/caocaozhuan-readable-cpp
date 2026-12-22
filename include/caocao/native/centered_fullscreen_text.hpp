@@ -41,13 +41,13 @@ struct CenteredFullscreenTextDependencies {
   CenteredTextLookupEntry lookup_palette;
   CenteredTextPaletteEntry expand_palette;
   CenteredTextRectangleEntry draw_rectangle;
-  CenteredTextConfigureEntry configure_surface_47d1f1;
+  CenteredTextConfigureEntry configure_surface_render_title_list_row;
   CenteredTextLengthEntry string_length;
   CenteredTextSetEntry set_surface_state;
   CenteredTextMoveEntry move_text;
   CenteredTextSetEntry set_color;
   CenteredTextSetEntry set_tail_color;
-  CenteredTextDrawEntry draw_text_40faa0;
+  CenteredTextDrawEntry draw_text_draw_action_value_record;
   CenteredTextVoidEntry release_frame;
 };
 

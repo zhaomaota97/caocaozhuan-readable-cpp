@@ -22,7 +22,7 @@ void __cdecl default_select_cursor(std::int32_t value) noexcept {
 void __fastcall default_store_state(
     void* object, void* unused_edx, std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_453e81(object, value);
+  store_u32_default_store_state(object, value);
 }
 
 void __cdecl default_start_delay(std::int32_t value) noexcept {
@@ -49,7 +49,7 @@ void __fastcall default_increment_record(std::uint8_t* record) noexcept {
 
 void __fastcall default_refresh_map(
     void* object, void* unused_edx) noexcept {
-  refresh_map_region_453b13(object, unused_edx);
+  refresh_map_region_default_refresh_map(object, unused_edx);
 }
 
 constexpr MapCursorScrollDependencies kDefaultDependencies = {
@@ -84,7 +84,7 @@ void __fastcall scroll_map_cursor(
   hooks.start_delay(4);
 
   for (;;) {
-    if (hooks.interaction_code_42c56b() != 0U) break;
+    if (hooks.interaction_code_select_map_interaction() != 0U) break;
     if (hooks.timing_ready(
             reinterpret_cast<const void*>(kScrollDeadline), nullptr) == 0U) {
       continue;
@@ -95,7 +95,7 @@ void __fastcall scroll_map_cursor(
     hooks.refresh_cursor(object, nullptr);
     hooks.increment_record_05(
         reinterpret_cast<std::uint8_t*>(kCursorRecord));
-    hooks.refresh_map_453b13(object, unused_edx);
+    hooks.refresh_map_select_unit_action(object, unused_edx);
     hooks.start_delay(4);
   }
 

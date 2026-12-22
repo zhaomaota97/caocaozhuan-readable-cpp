@@ -4,7 +4,7 @@
 
 namespace caocao::native {
 
-void destroy_object_range_reverse_481590(
+void destroy_object_range_reverse_construct_object_range_forward(
     void* end, std::uint32_t stride, std::int32_t count,
     ObjectDestructor destroy) noexcept {
   auto* current = static_cast<std::uint8_t*>(end);
@@ -27,13 +27,13 @@ void construct_object_range_forward(
       ++constructed;
     }
   } catch (...) {
-    destroy_object_range_reverse_481590(
+    destroy_object_range_reverse_construct_object_range_forward(
         current, stride, constructed, destroy);
     throw;
   }
 }
 
-void destroy_object_range_reverse_4814e0(
+void destroy_object_range_reverse_default_destroy_action_objects(
     void* base, std::uint32_t stride, std::int32_t count,
     ObjectDestructor destroy) {
   auto* current = static_cast<std::uint8_t*>(base);
@@ -48,7 +48,7 @@ void destroy_object_range_reverse_4814e0(
       destroy(current);
     }
   } catch (...) {
-    destroy_object_range_reverse_481590(
+    destroy_object_range_reverse_construct_object_range_forward(
         current, stride, remaining, destroy);
     throw;
   }

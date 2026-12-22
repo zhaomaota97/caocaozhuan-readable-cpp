@@ -24,7 +24,7 @@ using WindowObjectResetDistanceEntry = void (__fastcall*)(void*, void*) noexcept
 struct WindowObjectStateDependencies {
   WindowObjectShowEntry show_window;
   WindowObjectGlobalEntry global_object;
-  std::uintptr_t main_window_4b5ff0;
+  std::uintptr_t main_window_window_object_state_dependencies;
 };
 
 struct WindowObjectControlDependencies {

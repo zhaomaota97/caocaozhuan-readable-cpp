@@ -104,19 +104,19 @@ int main() {
     expect_equal(reset.storage[offset],
                  static_cast<std::uint8_t>(offset * 29U + 11U));
   }
-  expect_equal(reset.value_498050, 0U);
-  expect_equal(reset.value_498054, 0U);
-  expect_equal(reset.value_49cef0, 0U);
-  expect_equal(reset.value_49ceb0, 200U);
-  expect_equal(reset.value_49ceb2, 120U);
-  expect_equal(reset.value_49ceb4, 60U);
-  expect_equal(reset.value_49ceb6, 25U);
-  expect_equal(reset.value_49ceb8, 50U);
-  expect_equal(reset.value_49ceba, 1U);
-  expect_equal(reset.pointer_word_offset_49cea0, 0x4E28U);
-  expect_equal(reset.pointer_word_offset_49cea4, 0x61ECU);
-  expect_equal(reset.pointer_word_offset_49cea8, 0x61ECU);
-  expect_equal(reset.pointer_word_offset_49ceac, 0x61ECU);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_3, 0U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_4, 0U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_5, 0U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_6, 200U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_7, 120U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_1, 60U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_2, 25U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_8, 50U);
+  expect_equal(reset.value_map_grid_state_snapshot_slot_9, 1U);
+  expect_equal(reset.pointer_word_offset_map_grid_state_snapshot_slot_1, 0x4E28U);
+  expect_equal(reset.pointer_word_offset_map_grid_state_snapshot_slot_2, 0x61ECU);
+  expect_equal(reset.pointer_word_offset_map_grid_state_snapshot_slot_3, 0x61ECU);
+  expect_equal(reset.pointer_word_offset_map_grid_state_snapshot_slot_4, 0x61ECU);
 
   return 0;
 }

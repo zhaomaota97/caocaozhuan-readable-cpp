@@ -35,7 +35,7 @@ std::uint8_t* __cdecl default_block_buffer() noexcept {
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return global_state_snapshot().value_4b422c;
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint32_t __fastcall default_unit_stat(
@@ -50,7 +50,7 @@ std::uint8_t __cdecl default_tile_occupant(
 
 std::uintptr_t __fastcall default_unit_coordinates(
     const void* record, void*) noexcept {
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint32_t __cdecl default_coordinates_equal(

@@ -57,26 +57,26 @@ struct FakeRuntime {
   std::vector<std::string> dialog_calls;
   std::uint32_t rectangle_result = 0;
   std::vector<std::array<std::uint32_t, 5>> rectangle_calls;
-  std::size_t call_44c658 = 0;
-  std::size_t call_44c74d = 0;
-  std::size_t clear_44bac2 = 0;
-  std::size_t finalize_4498e0 = 0;
-  std::size_t restore_448ff5 = 0;
+  std::size_t call_main_slot_1 = 0;
+  std::size_t call_main_slot_2 = 0;
+  std::size_t clear_fake_runtime = 0;
+  std::size_t finalize_fake_runtime = 0;
+  std::size_t restore_fake_runtime = 0;
   std::vector<std::uint32_t> scenario_modes;
   std::vector<std::uint32_t> indexed_releases;
   std::vector<std::uint32_t> fixed_releases;
   std::vector<std::string> fixed_applied_texts;
   std::vector<std::string> fixed_copied_texts;
-  std::size_t cleanup_44cc03 = 0;
-  std::size_t render_428b11 = 0;
-  std::size_t fade_41e405 = 0;
-  std::vector<std::array<std::uint32_t, 2>> fixed_45503f;
-  std::vector<std::array<std::uint32_t, 2>> window_41a1b0;
-  std::vector<std::uint32_t> runtime_modes_42b7c6;
-  std::vector<std::array<std::uint32_t, 2>> sound_474a07;
-  std::vector<std::array<std::uint32_t, 2>> fixed_448524;
+  std::size_t cleanup_main = 0;
+  std::size_t render_main = 0;
+  std::size_t fade_main = 0;
+  std::vector<std::array<std::uint32_t, 2>> fixed_snapshot_slot_1;
+  std::vector<std::array<std::uint32_t, 2>> window_snapshot;
+  std::vector<std::uint32_t> runtime_modes_main;
+  std::vector<std::array<std::uint32_t, 2>> sound_snapshot;
+  std::vector<std::array<std::uint32_t, 2>> fixed_snapshot_slot_2;
   std::vector<std::array<std::uint32_t, 2>> pause_pairs;
-  std::vector<std::array<std::uint32_t, 2>> action_bytes_418c50;
+  std::vector<std::array<std::uint32_t, 2>> action_bytes_snapshot;
   std::uint8_t mode = 0;
 };
 
@@ -180,11 +180,11 @@ std::uint32_t __cdecl rectangle_match(
   return fake.rectangle_result;
 }
 
-void __cdecl call_44c658() noexcept { ++fake.call_44c658; }
-void __cdecl call_44c74d() noexcept { ++fake.call_44c74d; }
-void __cdecl clear_44bac2() noexcept { ++fake.clear_44bac2; }
-void __cdecl finalize_4498e0() noexcept { ++fake.finalize_4498e0; }
-void __cdecl restore_448ff5() noexcept { ++fake.restore_448ff5; }
+void __cdecl call_main_slot_1() noexcept { ++fake.call_main_slot_1; }
+void __cdecl call_main_slot_2() noexcept { ++fake.call_main_slot_2; }
+void __cdecl clear_fake_runtime() noexcept { ++fake.clear_fake_runtime; }
+void __cdecl finalize_fake_runtime() noexcept { ++fake.finalize_fake_runtime; }
+void __cdecl restore_fake_runtime() noexcept { ++fake.restore_fake_runtime; }
 
 void __cdecl scenario_mode(std::uint32_t value) noexcept {
   fake.scenario_modes.push_back(value);
@@ -208,28 +208,28 @@ std::uint8_t* __cdecl fixed_copy_text(const std::uint8_t* source) noexcept {
   return const_cast<std::uint8_t*>(source);
 }
 
-void __cdecl cleanup_44cc03() noexcept { ++fake.cleanup_44cc03; }
-void __cdecl render_428b11() noexcept { ++fake.render_428b11; }
-void __cdecl fade_41e405() noexcept { ++fake.fade_41e405; }
+void __cdecl cleanup_main() noexcept { ++fake.cleanup_main; }
+void __cdecl render_main() noexcept { ++fake.render_main; }
+void __cdecl fade_main() noexcept { ++fake.fade_main; }
 
-void __cdecl fixed_45503f(std::uint32_t first, std::uint32_t second) noexcept {
-  fake.fixed_45503f.push_back({first, second});
+void __cdecl fixed_snapshot_slot_1(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.fixed_snapshot_slot_1.push_back({first, second});
 }
 
-void __cdecl window_41a1b0(std::uint32_t first, std::uint32_t second) noexcept {
-  fake.window_41a1b0.push_back({first, second});
+void __cdecl window_snapshot(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.window_snapshot.push_back({first, second});
 }
 
-void __cdecl runtime_mode_42b7c6(std::uint32_t value) noexcept {
-  fake.runtime_modes_42b7c6.push_back(value);
+void __cdecl runtime_mode_install_handler_probe_dependencies(std::uint32_t value) noexcept {
+  fake.runtime_modes_main.push_back(value);
 }
 
-void __cdecl sound_474a07(std::uint32_t first, std::uint32_t second) noexcept {
-  fake.sound_474a07.push_back({first, second});
+void __cdecl sound_snapshot(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.sound_snapshot.push_back({first, second});
 }
 
-void __cdecl fixed_448524(std::uint32_t first, std::uint32_t second) noexcept {
-  fake.fixed_448524.push_back({first, second});
+void __cdecl fixed_snapshot_slot_2(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.fixed_snapshot_slot_2.push_back({first, second});
 }
 
 void __cdecl pause_pair(
@@ -237,8 +237,8 @@ void __cdecl pause_pair(
   fake.pause_pairs.push_back({first, second});
 }
 
-void __cdecl action_418c50(std::uint32_t first, std::uint32_t second) noexcept {
-  fake.action_bytes_418c50.push_back({first, second});
+void __cdecl action_install_handler_probe_dependencies(std::uint32_t first, std::uint32_t second) noexcept {
+  fake.action_bytes_snapshot.push_back({first, second});
 }
 
 void install_handler_probe_dependencies() {
@@ -253,26 +253,26 @@ void install_handler_probe_dependencies() {
   hooks.transform_notice_text = &notice_text;
   hooks.transform_dialog_text = &dialog_text;
   hooks.target_rectangle_matches = &rectangle_match;
-  hooks.call_fixed_4b3d08_44c658 = &call_44c658;
-  hooks.call_fixed_4b3d08_44c74d = &call_44c74d;
-  hooks.clear_fixed_4b3d08_44bac2 = &clear_44bac2;
+  hooks.call_fixed_action_command_handler_dependencies_slot_1 = &call_main_slot_1;
+  hooks.call_fixed_action_command_handler_dependencies_slot_2 = &call_main_slot_2;
+  hooks.clear_fixed_action_command_handler_dependencies = &clear_fake_runtime;
   hooks.apply_fixed_4b3d08_text = &fixed_apply_text;
-  hooks.set_scenario_mode_42f754 = &scenario_mode;
-  hooks.release_fixed_4b2b98_433070 = &indexed_release;
-  hooks.release_fixed_4b3c80_4490da = &fixed_release;
-  hooks.finalize_fixed_4b3c80_4498e0 = &finalize_4498e0;
-  hooks.restore_fixed = &restore_448ff5;
+  hooks.set_scenario_mode_action_command_handler_dependencies = &scenario_mode;
+  hooks.release_fixed_action_command_handler_dependencies_slot_1 = &indexed_release;
+  hooks.release_fixed_action_command_handler_dependencies_slot_2 = &fixed_release;
+  hooks.finalize_fixed_action_command_handler_dependencies = &finalize_fake_runtime;
+  hooks.restore_fixed = &restore_fake_runtime;
   hooks.copy_text_to_fixed = &fixed_copy_text;
-  hooks.cleanup_inactive_units = &cleanup_44cc03;
-  hooks.render_status_428b11 = &render_428b11;
-  hooks.fade_palette = &fade_41e405;
-  hooks.configure_fixed = &fixed_45503f;
-  hooks.apply_fixed_window_value = &window_41a1b0;
-  hooks.select_runtime_mode = &runtime_mode_42b7c6;
-  hooks.select_fixed_direct_sound_474a07 = &sound_474a07;
-  hooks.apply_fixed_4b3c80_pair = &fixed_448524;
+  hooks.cleanup_inactive_units = &cleanup_main;
+  hooks.render_status_action_command_handler_dependencies = &render_main;
+  hooks.fade_palette = &fade_main;
+  hooks.configure_fixed = &fixed_snapshot_slot_1;
+  hooks.apply_fixed_window_value = &window_snapshot;
+  hooks.select_runtime_mode = &runtime_mode_install_handler_probe_dependencies;
+  hooks.select_fixed_direct_sound_action_command_handler_dependencies = &sound_snapshot;
+  hooks.apply_fixed_4b3c80_pair = &fixed_snapshot_slot_2;
   hooks.build_pause_pair = &pause_pair;
-  hooks.apply_action_record_byte_418c50 = &action_418c50;
+  hooks.apply_action_record_byte_action_command_handler_dependencies = &action_install_handler_probe_dependencies;
 }
 
 std::uint32_t __cdecl selected_command(void*) noexcept {
@@ -513,7 +513,7 @@ void clear_attribute_records() {
   }
   caocao::native::seed_differential_unit_records(0);
   std::size_t identity_size = 0;
-  auto* const identity = caocao::native::differential_global_object_4b5df0(
+  auto* const identity = caocao::native::differential_global_object_dispatch_action_command(
       identity_size);
   std::memset(identity, 0, identity_size);
 }
@@ -560,7 +560,7 @@ void setup_attribute_vector(const Vector& vector,
   if (vector.setup == 8 || vector.setup == 9) {
     std::size_t identity_size = 0;
     auto* const identity =
-        caocao::native::differential_global_object_4b5df0(identity_size);
+        caocao::native::differential_global_object_dispatch_action_command(identity_size);
     store_u32(identity, 0x00, vector.setup == 8 ? 5U : 6U);
     auto* const action = caocao::native::differential_action_record(5U);
     store_u32(action, 0x1c, 10);
@@ -710,8 +710,8 @@ void setup_command_handler_vector(
   caocao::native::fixed_condition_state()[0x10] =
       static_cast<std::uint8_t>(vector.dde_present >> 8U);
   caocao::native::write_global_word(0);
-  caocao::native::store_u32_4184eb(object.data(), vector.second_result);
-  caocao::native::store_indexed_u32_4184d1(object.data(), 0, vector.second_result);
+  caocao::native::store_u32_main_slot_1(object.data(), vector.second_result);
+  caocao::native::store_indexed_u32_default_store_indexed_dword(object.data(), 0, vector.second_result);
   install_handler_probe_dependencies();
 }
 
@@ -852,7 +852,7 @@ void setup_condition_handler_vector(
   store_u32(object.data(), 0x0c, address(command));
   caocao::native::write_global_word(0);
   caocao::native::set_differential_global_value(0x004ac63cU, 0);
-  caocao::native::store_u32_4184eb(
+  caocao::native::store_u32_main_slot_1(
       caocao::native::global_state(), 0);
   std::memset(caocao::native::global_state(), 0, 0x30);
   store_u32(caocao::native::global_state(), 0x0c,
@@ -864,7 +864,7 @@ void setup_condition_handler_vector(
   if (vector.address == 0x004119E7U) {
     store_u32(command, 0x00, static_cast<std::uint16_t>(vector.setup));
     store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
-    caocao::native::write_global_4b0770(
+    caocao::native::write_global_set_status_flag_write_and_restore(
         static_cast<std::uint16_t>(vector.dde_present));
     store_u32(storage.data(), 0x00, 0);
     store_u32(storage.data(), 0x04, address(storage.data() + 0x100));
@@ -1016,14 +1016,14 @@ std::string snapshot(const Vector& vector) {
       returned = caocao::native::call_fixed_state_and_compare_six(
           object.data());
     } else if (vector.address == 0x004121EDU) {
-      returned = caocao::native::set_scenario_mode_4121ed(object.data());
+      returned = caocao::native::set_scenario_mode_main(object.data());
     } else if (vector.address == 0x004135DEU) {
-      returned = caocao::native::apply_action_record_byte_4135de(
+      returned = caocao::native::apply_action_record_byte_main(
           object.data());
     } else if (vector.address == 0x00414257U) {
       returned = caocao::native::configure_fixed_pair(object.data());
     } else if (vector.address == 0x004157B4U) {
-      returned = caocao::native::select_fixed_direct_sound_4157b4(
+      returned = caocao::native::select_fixed_direct_sound_main(
           object.data());
     } else if (vector.address == 0x004158AFU) {
       returned = caocao::native::apply_runtime_mode_value(
@@ -1178,9 +1178,9 @@ std::string snapshot(const Vector& vector) {
     }
   }
   output << "]R=" << fake.resets;
-  output << ";stateCalls=" << fake.call_44c658 << ':' << fake.call_44c74d
-         << ':' << fake.clear_44bac2 << ':' << fake.finalize_4498e0
-         << ':' << fake.restore_448ff5;
+  output << ";stateCalls=" << fake.call_main_slot_1 << ':' << fake.call_main_slot_2
+         << ':' << fake.clear_fake_runtime << ':' << fake.finalize_fake_runtime
+         << ':' << fake.restore_fake_runtime;
   output << ";modes=[";
   for (std::size_t index = 0; index < fake.scenario_modes.size(); ++index) {
     if (index != 0) output << ',';
@@ -1207,42 +1207,42 @@ std::string snapshot(const Vector& vector) {
     output << hex_bytes(fake.fixed_copied_texts[index]);
   }
   output << ']';
-  output << ";extraCalls=" << fake.cleanup_44cc03 << ':'
-         << fake.render_428b11 << ':' << fake.fade_41e405;
+  output << ";extraCalls=" << fake.cleanup_main << ':'
+         << fake.render_main << ':' << fake.fade_main;
   output << ";fixedPair=[";
-  for (std::size_t index = 0; index < fake.fixed_45503f.size(); ++index) {
+  for (std::size_t index = 0; index < fake.fixed_snapshot_slot_1.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(fake.fixed_45503f[index][0]) << ':'
-           << hex8(fake.fixed_45503f[index][1]);
+    output << hex8(fake.fixed_snapshot_slot_1[index][0]) << ':'
+           << hex8(fake.fixed_snapshot_slot_1[index][1]);
   }
   output << "];windowPair=[";
-  for (std::size_t index = 0; index < fake.window_41a1b0.size(); ++index) {
+  for (std::size_t index = 0; index < fake.window_snapshot.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(fake.window_41a1b0[index][0]) << ':'
-           << hex8(fake.window_41a1b0[index][1]);
+    output << hex8(fake.window_snapshot[index][0]) << ':'
+           << hex8(fake.window_snapshot[index][1]);
   }
   output << "];runtimeModes=[";
-  for (std::size_t index = 0; index < fake.runtime_modes_42b7c6.size(); ++index) {
+  for (std::size_t index = 0; index < fake.runtime_modes_main.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(fake.runtime_modes_42b7c6[index]);
+    output << hex8(fake.runtime_modes_main[index]);
   }
   output << "];soundPair=[";
-  for (std::size_t index = 0; index < fake.sound_474a07.size(); ++index) {
+  for (std::size_t index = 0; index < fake.sound_snapshot.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(fake.sound_474a07[index][0]) << ':'
-           << hex8(fake.sound_474a07[index][1]);
+    output << hex8(fake.sound_snapshot[index][0]) << ':'
+           << hex8(fake.sound_snapshot[index][1]);
   }
   output << "];commandPair=[";
-  for (std::size_t index = 0; index < fake.fixed_448524.size(); ++index) {
+  for (std::size_t index = 0; index < fake.fixed_snapshot_slot_2.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(fake.fixed_448524[index][0]) << ':'
-           << hex8(fake.fixed_448524[index][1]);
+    output << hex8(fake.fixed_snapshot_slot_2[index][0]) << ':'
+           << hex8(fake.fixed_snapshot_slot_2[index][1]);
   }
   output << "];actionByte=[";
-  for (std::size_t index = 0; index < fake.action_bytes_418c50.size(); ++index) {
+  for (std::size_t index = 0; index < fake.action_bytes_snapshot.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(fake.action_bytes_418c50[index][0]) << ':'
-           << hex8(fake.action_bytes_418c50[index][1]);
+    output << hex8(fake.action_bytes_snapshot[index][0]) << ':'
+           << hex8(fake.action_bytes_snapshot[index][1]);
   }
   output << ']';
   output << ';' << 'p' << 'a' << 'u' << 's' << 'e' << 'P' << 'a'

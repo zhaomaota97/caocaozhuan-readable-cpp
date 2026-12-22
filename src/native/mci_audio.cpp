@@ -167,7 +167,7 @@ AviMotionQueryEntry get_avi_motion_query_entry() noexcept {
 std::uint32_t mci_playback_state() noexcept {
   if (global_497ae0_is_not_ffff() == 0U) return 1U;
 
-  const auto device = global_state_snapshot().value_497ae0;
+  const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   MciStatusParameters parameters;
   parameters.item = 4U;
   get_mci_send_command_entry()(
@@ -181,7 +181,7 @@ std::uint32_t mci_playback_state() noexcept {
 
 void pause_mci_playback() noexcept {
   if (global_497ae0_is_not_ffff() == 0U) return;
-  const auto device = global_state_snapshot().value_497ae0;
+  const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   std::uint32_t parameters;
   get_mci_send_command_entry()(
       device, kMciPause, 0U, &parameters);
@@ -190,7 +190,7 @@ void pause_mci_playback() noexcept {
 std::uint32_t play_mci_with_notification(
     std::uint32_t window) noexcept {
   std::uint32_t notification = window & 0xffffU;
-  const auto device = global_state_snapshot().value_497ae0;
+  const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   get_mci_send_command_entry()(
       device, kMciPlay, 1U, &notification);
   if (global_497ae0_is_not_ffff() != 0U) return 1U;
@@ -206,15 +206,15 @@ std::uint32_t resume_current_mci_audio() noexcept {
       static_cast<std::uint32_t>(game_window_handle()));
 }
 
-std::uint32_t initialize_avi_device_41f05f() noexcept {
-  return initialize_avi_device_41f072();
+std::uint32_t initialize_avi_device_initialize_fixed_avi_device() noexcept {
+  return initialize_avi_device_run_slot_1();
 }
 
 void initialize_fixed_avi_device() noexcept {
-  (void)initialize_avi_device_41f05f();
+  (void)initialize_avi_device_initialize_fixed_avi_device();
 }
 
-std::uint32_t initialize_avi_device_41f072() noexcept {
+std::uint32_t initialize_avi_device_run_slot_1() noexcept {
   MciOpenParameters parameters{};
   parameters.device_type = "avivideo";
   const auto result = get_mci_send_command_entry()(
@@ -373,8 +373,8 @@ void play_avi_fixed_callback(
       wait_for_change, keep_open, 1U, 0U);
 }
 
-std::uint32_t initialize_avi_device_41f7fe() noexcept {
-  return initialize_avi_device_41f072();
+std::uint32_t initialize_avi_device_run_slot_2() noexcept {
+  return initialize_avi_device_run_slot_1();
 }
 
 std::uint32_t mci_playback_is_paused() noexcept {
@@ -383,7 +383,7 @@ std::uint32_t mci_playback_is_paused() noexcept {
   MciStatusParameters parameters;
   parameters.item = 4U;
   get_mci_send_command_entry()(
-      global_state_snapshot().value_497ae0, kMciStatus, 0x100U,
+      global_state_snapshot().value_global_state_snapshot_slot_9, kMciStatus, 0x100U,
       &parameters);
   return parameters.return_value == 0x211U ? 1U : 0U;
 }
@@ -397,7 +397,7 @@ std::uint32_t seek_and_play_avi(
   play_parameters[0] = window & 0xffffU;
   play_parameters[2] = 0U;
   play_parameters[1] = 0U;
-  const auto device = global_state_snapshot().value_497ae0;
+  const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   auto send = get_mci_send_command_entry();
   send(device, kMciSeek, 0x100U, nullptr);
   send(device, kMciPlay, 1U, play_parameters);
@@ -413,7 +413,7 @@ std::uint32_t close_avi_player(
       reinterpret_cast<void*>(avi_hook_handle()));
   std::uint32_t parameters;
   get_mci_send_command_entry()(
-      global_state_snapshot().value_497ae0, 0x0804U, 0U, &parameters);
+      global_state_snapshot().value_global_state_snapshot_slot_9, 0x0804U, 0U, &parameters);
   words[5] = 0U;
   words[4] = 0U;
   get_invalidate_rect_entry()(window, nullptr, 1);
@@ -429,7 +429,7 @@ void center_avi_overlay(void* player, void* window) noexcept {
   get_get_client_rectangle_entry()(window, &client);
   MciVideoRectangleParameters video;
   get_mci_send_command_entry()(
-      global_state_snapshot().value_497ae0, 0x0843U, 0x20000U, &video);
+      global_state_snapshot().value_global_state_snapshot_slot_9, 0x0843U, 0x20000U, &video);
 
   auto* object = reinterpret_cast<std::int32_t*>(player);
   object[0] = client.right / 2 - video.right / 2;

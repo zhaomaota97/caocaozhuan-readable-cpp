@@ -28,7 +28,7 @@ std::uint32_t __cdecl unavailable_message(const char*, std::uint32_t) noexcept {
 
 std::uint32_t __fastcall stop_direct_sound_adapter(
     void* receiver, void*) noexcept {
-  stop_direct_sound_47463f(static_cast<DirectSoundState*>(receiver));
+  stop_direct_sound_stop_direct_sound_adapter(static_cast<DirectSoundState*>(receiver));
   return 0;
 }
 
@@ -222,7 +222,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &unavailable_method,
     &unavailable_method,
     &unavailable_method,
-    &initialize_4743ce,
+    &initialize_test_terminate_default_chain,
     &stop_direct_sound_adapter,
     &destroy_native_subobject_adapter,
     &destroy_game_runtime,
@@ -251,7 +251,7 @@ constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
     &close_fixed_dialogs_adapter,
     &restore_window_layout_adapter,
     &hide_child_windows_adapter,
-    &destroy_474619,
+    &destroy_system_close_audio,
     &terminate_cd_audio,
     &stop_fixed_sound_adapter,
     &close_fixed_video_adapter,
@@ -284,48 +284,48 @@ void reset_fixed_receiver_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __cdecl initialize_fixed_492f90_4109bf() noexcept {
-  return fixed_receiver_wrapper_dependencies().initialize_492f90_418a30(
+std::uint32_t __cdecl initialize_fixed_run_slot_1() noexcept {
+  return fixed_receiver_wrapper_dependencies().initialize_fixed_receiver_wrapper_dependencies_slot_1(
       fixed_receiver(0x00492F90U), nullptr);
 }
 
-std::uint32_t __cdecl destroy_fixed_492f90_4109e0() noexcept {
-  return fixed_receiver_wrapper_dependencies().destroy_492f90_418a10(
+std::uint32_t __cdecl destroy_fixed_run_slot_1() noexcept {
+  return fixed_receiver_wrapper_dependencies().destroy_fixed_receiver_wrapper_dependencies_slot_1(
       fixed_receiver(0x00492F90U), nullptr);
 }
 
-std::uint32_t __cdecl initialize_fixed_4b3d08_449a9f() noexcept {
-  return fixed_receiver_wrapper_dependencies().initialize_4b3d08_44f8a0(
+std::uint32_t __cdecl initialize_fixed_run_slot_2() noexcept {
+  return fixed_receiver_wrapper_dependencies().initialize_fixed_receiver_wrapper_dependencies_slot_2(
       fixed_receiver(0x004B3D08U), nullptr);
 }
 
-std::uint32_t __cdecl destroy_fixed_4b3d08_449c9f() noexcept {
-  return fixed_receiver_wrapper_dependencies().destroy_4b3d08_44a2fc(
+std::uint32_t __cdecl destroy_fixed_run_slot_2() noexcept {
+  return fixed_receiver_wrapper_dependencies().destroy_fixed_receiver_wrapper_dependencies_slot_2(
       fixed_receiver(0x004B3D08U), nullptr);
 }
 
-std::uint32_t __cdecl initialize_fixed_4b5e98_45e66a() noexcept {
-  return fixed_receiver_wrapper_dependencies().initialize_4b5e98_45f6b0(
+std::uint32_t __cdecl initialize_fixed_run_slot_3() noexcept {
+  return fixed_receiver_wrapper_dependencies().initialize_fixed_receiver_wrapper_dependencies_slot_3(
       fixed_receiver(0x004B5E98U), nullptr);
 }
 
-std::uint32_t __cdecl destroy_fixed_4b5e98_45e68b() noexcept {
-  return fixed_receiver_wrapper_dependencies().destroy_4b5e98_45f720(
+std::uint32_t __cdecl destroy_fixed_run_slot_3() noexcept {
+  return fixed_receiver_wrapper_dependencies().destroy_fixed_receiver_wrapper_dependencies_slot_3(
       fixed_receiver(0x004B5E98U), nullptr);
 }
 
-std::uint32_t __cdecl initialize_fixed_4b69b8_474380() noexcept {
-  return fixed_receiver_wrapper_dependencies().initialize_4b69b8_4743ce(
+std::uint32_t __cdecl initialize_fixed_run_slot_4() noexcept {
+  return fixed_receiver_wrapper_dependencies().initialize_fixed_receiver_wrapper_dependencies_slot_4(
       fixed_receiver(0x004B69B8U), nullptr);
 }
 
-std::uint32_t __cdecl destroy_fixed_4b69b0_4743bf() noexcept {
-  return fixed_receiver_wrapper_dependencies().destroy_4b69b0_47463f(
+std::uint32_t __cdecl destroy_fixed_run_slot_4() noexcept {
+  return fixed_receiver_wrapper_dependencies().destroy_fixed_receiver_wrapper_dependencies_slot_4(
       fixed_receiver(0x004B69B0U), nullptr);
 }
 
-std::uint32_t __cdecl destroy_fixed_4b6cc8_479155() noexcept {
-  return fixed_receiver_wrapper_dependencies().destroy_4b6cc8_40e1f0(
+std::uint32_t __cdecl destroy_fixed_run_slot_5() noexcept {
+  return fixed_receiver_wrapper_dependencies().destroy_fixed_receiver_wrapper_dependencies_slot_5(
       fixed_receiver(0x004B6CC8U), nullptr);
 }
 
@@ -335,29 +335,29 @@ std::uint32_t __cdecl invoke_fixed_one() noexcept {
 
 std::uint32_t __cdecl release_final_memory_holders() noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
-  auto result = hooks.release_4ae4a8_47f9b6(
+  auto result = hooks.release_fixed_receiver_wrapper_dependencies_slot_8(
       fixed_receiver(0x004AE4A8U), nullptr);
-  result = hooks.release_4aab80_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_9(
       fixed_receiver(0x004AAB80U), nullptr);
-  return hooks.release_4aeb38_47f9b6(
+  return hooks.release_fixed_receiver_wrapper_dependencies_slot_10(
       fixed_receiver(0x004AEB38U), nullptr);
 }
 
 std::uint32_t __cdecl release_memory_holders() noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
-  auto result = hooks.release_4af478_47f9b6(
+  auto result = hooks.release_fixed_receiver_wrapper_dependencies_slot_1(
       fixed_receiver(0x004AF478U), nullptr);
-  result = hooks.release_4a1110_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_2(
       fixed_receiver(0x004A1110U), nullptr);
-  result = hooks.release_4aab68_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_3(
       fixed_receiver(0x004AAB68U), nullptr);
-  result = hooks.release_4af4a8_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_4(
       fixed_receiver(0x004AF4A8U), nullptr);
-  result = hooks.release_4ae4c8_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_5(
       fixed_receiver(0x004AE4C8U), nullptr);
-  result = hooks.release_4af490_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_6(
       fixed_receiver(0x004AF490U), nullptr);
-  result = hooks.release_4aeb50_47f9b6(
+  result = hooks.release_fixed_receiver_wrapper_dependencies_slot_7(
       fixed_receiver(0x004AEB50U), nullptr);
   return release_final_memory_holders();
 }
@@ -371,7 +371,7 @@ std::uint32_t __cdecl release_renderer_state(
       message_value);
   result = hooks.finish_palette_and_input();
   result = release_memory_holders();
-  result = hooks.finalize_fixed_4bcbc4_480538(
+  result = hooks.finalize_fixed_fixed_receiver_wrapper_dependencies(
       fixed_receiver(0x004BCBC4U), nullptr, 0U, 1U);
   result = hooks.release_renderer_surfaces();
   return hooks.exit_process(0U);
@@ -382,12 +382,12 @@ std::uint32_t __cdecl destroy_game_runtime(
   auto& hooks = fixed_receiver_wrapper_dependencies();
   const auto window = static_cast<std::uint32_t>(game_window_handle());
 
-  auto result = hooks.update_4b6a98_475e67(
+  auto result = hooks.update_fixed_receiver_wrapper_dependencies_slot_1(
       fixed_receiver(0x004B6A98U), nullptr, 0U);
-  result = hooks.update_4b6bc0_476176(
+  result = hooks.update_fixed_receiver_wrapper_dependencies_slot_2(
       fixed_receiver(0x004B6BC0U), nullptr, 0U);
   result = hooks.update_menu(0U);
-  result = hooks.clear_fixed_496f38_41a0c0(
+  result = hooks.clear_fixed_fixed_receiver_wrapper_dependencies(
       fixed_receiver(0x00496F38U), nullptr);
   result = hooks.finish_window_palette();
   result = hooks.query_mode_three();
@@ -398,7 +398,7 @@ std::uint32_t __cdecl destroy_game_runtime(
       fixed_receiver(0x00496F38U), nullptr);
   result = hooks.restore_window_layout();
   result = hooks.hide_child_windows();
-  result = hooks.close_fixed_4b69b8_474619(
+  result = hooks.close_fixed_fixed_receiver_wrapper_dependencies(
       fixed_receiver(0x004B69B8U), nullptr);
   result = hooks.close_cd_fixed(
       fixed_receiver(0x004B69B8U), nullptr);
@@ -421,16 +421,16 @@ std::uint32_t __cdecl select_startup_scene(
     std::uint32_t mode) noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
 
-  auto result = hooks.compact_fixed_476870();
-  result = hooks.compact_fixed_476882();
+  auto result = hooks.compact_fixed_fixed_receiver_wrapper_dependencies_slot_1();
+  result = hooks.compact_fixed_fixed_receiver_wrapper_dependencies_slot_2();
   result = hooks.stop_fixed_sound(
       fixed_receiver(0x004B69B0U), nullptr);
-  result = hooks.close_fixed_4b69b8_474619(
+  result = hooks.close_fixed_fixed_receiver_wrapper_dependencies(
       fixed_receiver(0x004B69B8U), nullptr);
   result = hooks.pump_mouse();
   result = hooks.finish_palette_and_input();
   result = hooks.configure_fixed_mci(2U, 0U, 0U, 0U, 0U);
-  result = hooks.initialize_scene_431290(mode & 0xFFU);
+  result = hooks.initialize_scene_fixed_receiver_wrapper_dependencies(mode & 0xFFU);
   return hooks.destroy_runtime(0U);
 }
 

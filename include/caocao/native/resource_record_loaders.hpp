@@ -9,7 +9,7 @@ using ResourceRecordCopyEntry = std::uint32_t(__fastcall*)(
     void* destination, std::uint32_t byte_count) noexcept;
 
 struct ResourceRecordLoaderDependencies {
-  ResourceRecordCopyEntry copy_419184;
+  ResourceRecordCopyEntry copy_resource_record_loader_dependencies;
 };
 
 ResourceRecordLoaderDependencies&

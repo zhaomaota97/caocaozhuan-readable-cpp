@@ -36,7 +36,7 @@ using TitleSceneAudioConfigEntry = void(__cdecl*)(
     std::uint32_t fourth, std::uint32_t fifth) noexcept;
 
 struct StartupTitleSceneDependencies {
-  TitleSceneTextEntry format_text_42f190;
+  TitleSceneTextEntry format_text_startup_title_scene_dependencies;
   TitleSceneNoArgEntry pump_mouse;
   TitleSceneNoArgEntry drain_renderer_input;
   TitleSceneMenuLoadEntry load_menu;
@@ -51,8 +51,8 @@ struct TitleSceneExitDependencies {
   TitleSceneMethodEntry close_fixed_menu;
   TitleSceneMethodEntry stop_sound;
   TitleSceneNoArgEntry drain_renderer_input;
-  TitleSceneMethodValueEntry configure_text_40ed36;
-  TitleSceneMethodValueEntry configure_text_40ec84;
+  TitleSceneMethodValueEntry configure_text_title_scene_exit_dependencies_slot_1;
+  TitleSceneMethodValueEntry configure_text_title_scene_exit_dependencies_slot_2;
   TitleSceneNoArgEntry finish_scene;
   TitleSceneAudioConfigEntry configure_audio;
   TitleSceneNoArgEntry initialize_text;
@@ -61,9 +61,9 @@ struct TitleSceneExitDependencies {
 struct TitleSceneDrawDependencies {
   TitleSceneStringLengthEntry measure_text;
   TitleScenePredicateEntry editor_mode;
-  TitleSceneSizeEntry window_width_455e44;
-  TitleSceneSizeEntry window_height_455e6b;
-  TitleSceneCursorUpdateEntry update_cursor_42b81b;
+  TitleSceneSizeEntry window_width_title_scene_draw_dependencies;
+  TitleSceneSizeEntry window_height_title_scene_draw_dependencies;
+  TitleSceneCursorUpdateEntry update_cursor_write_state_stream;
   TitleSceneNoArgEntry drain_input;
   TitleSceneMethodEntry show_cursor;
   TitleSceneNoArgEntry post_left_click;
@@ -76,7 +76,7 @@ struct TitleSceneDrawDependencies {
   TitleSceneMoveTextEntry move_text;
   TitleSceneProcessTextEntry process_text;
   TitleSceneNoArgEntry release_frame;
-  TitleSceneObjectByteEntry action_byte_41c330;
+  TitleSceneObjectByteEntry action_byte_title_scene_draw_dependencies;
   TitleSceneDelayEntry delay;
   TitleSceneMethodEntry pop_window;
   TitleSceneNoArgEntry wait_cursor;

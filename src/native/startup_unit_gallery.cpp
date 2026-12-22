@@ -124,7 +124,7 @@ void __cdecl draw_startup_unit_gallery(
       for (std::uint16_t x = 0x30;
            static_cast<std::uint32_t>(x) + 0x70U < 0x280U;
            x = static_cast<std::uint16_t>(x + 0x70U)) {
-        current.decode_resource_41e6e2(frame_index, image);
+        current.decode_resource_startup_frame_render_dependencies(frame_index, image);
         current.draw_fixed_image(x, y, image);
         current.move_text(
             static_cast<std::int32_t>(x) / 8,

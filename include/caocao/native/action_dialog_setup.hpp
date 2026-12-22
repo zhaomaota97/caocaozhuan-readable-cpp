@@ -30,7 +30,7 @@ using ActionDialogSetupActionRecordsEntry = std::int32_t(__fastcall*)(
 struct ActionDialogSetupDependencies {
   ActionDialogSetupSendMessageEntry send_message;
   ActionDialogSetupSetFocusEntry set_focus;
-  ActionDialogSetupListEntry initialize_list_463cfb;
+  ActionDialogSetupListEntry initialize_list_action_dialog_setup_dependencies;
   ActionDialogSetupMenuEntry reset_menu;
   ActionDialogSetupRecordsEntry fill_records;
   ActionDialogSetupCurrentEntry set_current;

@@ -84,7 +84,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
   auto& state = current_state;
   const auto& dependencies = current_dependencies;
 
-  state.status_48b4c8 = 0xff;
+  state.status_run_start_dialog_flow = 0xff;
   state.container_result = dependencies.container_extent(
       reinterpret_cast<void*>(kContainerObject4aab68), nullptr, 0, 0, 4);
   dependencies.fill_bytes(
@@ -105,7 +105,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
 
     switch (state.selected_option) {
       case 0:
-        state.status_48b4c8 = 0;
+        state.status_run_start_dialog_flow = 0;
         break;
       case 1:
         dependencies.choose_new_game();
@@ -118,7 +118,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
       default:
         break;
     }
-    if (state.status_48b4c8 != 0xff) break;
+    if (state.status_run_start_dialog_flow != 0xff) break;
   }
 
   if (dependencies.check_selection() == 0) {
@@ -129,7 +129,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
 
   dependencies.reset_status();
   state.end_marker = 0xffff;
-  return state.status_48b4c8;
+  return state.status_run_start_dialog_flow;
 }
 
 }  // namespace caocao::native

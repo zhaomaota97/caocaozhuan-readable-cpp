@@ -41,7 +41,7 @@ constexpr SceneLoadDependencies kDefaultLoadDependencies = {
     &restore_scene_header,
     &destroy_scene_object_table,
     &swap_startup_heap_retry_flag,
-    &allocate_heap_block_480fe0,
+    &allocate_heap_block_default_allocate,
     &default_populate_resources,
 };
 SceneLoadDependencies load_dependencies = kDefaultLoadDependencies;

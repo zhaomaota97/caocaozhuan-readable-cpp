@@ -38,23 +38,23 @@ using CampaignItemCardEntry = void(__fastcall*)(
 using CampaignDelayEntry = void(__cdecl*)(std::int32_t amount) noexcept;
 
 struct CampaignTransitionDependencies {
-  CampaignFieldEntry width_455e44;
-  CampaignFieldEntry height_455e6b;
+  CampaignFieldEntry width_campaign_transition_dependencies;
+  CampaignFieldEntry height_campaign_transition_dependencies;
   CampaignMethodValueEntry initialize_checkerboard;
-  CampaignNoArgEntry pump_messages_47eac4;
-  CampaignScrollEntry refresh_map_region_453b48;
-  CampaignMethodValueEntry forward_4745fe;
+  CampaignNoArgEntry pump_messages_render_campaign_transition;
+  CampaignScrollEntry refresh_map_region_render_campaign_transition;
+  CampaignMethodValueEntry forward_default_forward_audio;
   CampaignClientRectEntry get_client_rectangle;
   CampaignNoArgEntry retain_frame;
   CampaignOffsetTextEntry render_offset_text;
-  CampaignConfigureSurfaceEntry configure_surface_47d239;
-  CampaignDrawTextEntry draw_text_41e9b4;
+  CampaignConfigureSurfaceEntry configure_surface_render_campaign_transition;
+  CampaignDrawTextEntry draw_text_render_campaign_transition;
   CampaignNoArgEntry release_frame;
   CampaignMethodValueEntry set_deadline;
   CampaignNoArgEntry wait_for_deadline;
   CampaignFormatEntry format_reward;
   CampaignMethodEntry restore_camera;
-  CampaignMethodEntry refresh_map_453b13;
+  CampaignMethodEntry refresh_map_select_unit_action;
   CampaignItemCardEntry render_item_card;
   CampaignDelayEntry delay;
 };

@@ -45,11 +45,11 @@ void __cdecl post_native_left_click() noexcept {
 }
 
 std::uint32_t __fastcall read_window_width(void* object, void*) noexcept {
-  return field_u32_455e44(object);
+  return field_u32_default_width(object);
 }
 
 std::uint32_t __fastcall read_window_height(void* object, void*) noexcept {
-  return field_u32_455e6b(object);
+  return field_u32_default_height(object);
 }
 
 void __fastcall configure_text_state(
@@ -92,7 +92,7 @@ void __fastcall pop_title_window(void* object, void*) noexcept {
 }
 
 std::uint8_t __fastcall read_title_action_byte(void* object, void*) noexcept {
-  return field_u8_41c330(object);
+  return field_u8_default_action_mode(object);
 }
 
 constexpr TitleSceneDrawDependencies kDefaultDrawDependencies = {
@@ -200,7 +200,7 @@ std::uint32_t __cdecl execute_title_menu_action(
   auto& access = startup_title_scene_dependencies();
   auto result = 1U;
 
-  access.format_text_42f190(format_arguments);
+  access.format_text_startup_title_scene_dependencies(format_arguments);
   access.pump_mouse();
   access.drain_renderer_input();
 
@@ -228,10 +228,10 @@ void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
 
   if (access.editor_mode()) {
     center_x = static_cast<std::uint32_t>(
-        static_cast<std::int32_t>(access.window_width_455e44(
+        static_cast<std::int32_t>(access.window_width_title_scene_draw_dependencies(
             native_pointer(0x004B4250U), nullptr)) / 2);
     center_y = static_cast<std::uint32_t>(
-        static_cast<std::int32_t>(access.window_height_455e6b(
+        static_cast<std::int32_t>(access.window_height_title_scene_draw_dependencies(
             native_pointer(0x004B4250U), nullptr)) / 2 - 0x30);
   }
 
@@ -256,7 +256,7 @@ void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
   const std::uint32_t text_x = x + left;
   const std::uint32_t text_y = center_y + 0x10U;
 
-  access.update_cursor_42b81b(0);
+  access.update_cursor_write_state_stream(0);
   access.drain_input();
   access.show_cursor(native_pointer(0x00497FB0U), nullptr);
   access.post_left_click();
@@ -276,7 +276,7 @@ void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
   (void)access.process_text(
       native_pointer(0x00492F38U), text);
   access.release_frame();
-  const auto action = access.action_byte_41c330(
+  const auto action = access.action_byte_title_scene_draw_dependencies(
       native_pointer(0x004B0770U), nullptr);
   access.delay(
       static_cast<std::int32_t>((action + 1U) * 10U));
@@ -293,8 +293,8 @@ void __cdecl exit_title_scene(std::uint32_t mode) noexcept {
   access.close_fixed_menu(native_pointer(0x004B69B8U), nullptr);
   access.stop_sound(native_pointer(0x004B69B0U), nullptr);
   access.drain_renderer_input();
-  access.configure_text_40ed36(native_pointer(0x00492F38U), nullptr, 4U);
-  access.configure_text_40ec84(native_pointer(0x00492F38U), nullptr, 0x12U);
+  access.configure_text_title_scene_exit_dependencies_slot_1(native_pointer(0x00492F38U), nullptr, 4U);
+  access.configure_text_title_scene_exit_dependencies_slot_2(native_pointer(0x00492F38U), nullptr, 0x12U);
   access.finish_scene();
 
   if (mode == 1U) {

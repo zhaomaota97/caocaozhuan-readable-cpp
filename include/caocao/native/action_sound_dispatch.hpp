@@ -20,16 +20,16 @@ using ActionSoundToggleEntry = void(__cdecl*)(
     std::uint32_t action_index) noexcept;
 
 struct ActionSoundDispatchDependencies {
-  ActionSoundNotifyEntry notify_41dbbc;
-  ActionSoundAttackEntry attack_41ccdf;
-  ActionSoundStateEntry movement_41ce3d;
+  ActionSoundNotifyEntry notify_action_sound_dispatch_dependencies;
+  ActionSoundAttackEntry attack_action_sound_dispatch_dependencies;
+  ActionSoundStateEntry movement_action_sound_dispatch_dependencies;
   ActionSoundStateEntry property;
   ActionSoundStateEntry class_change;
   ActionSoundStateEntry slot;
   ActionSoundStateEntry item;
-  ActionSoundBindingEntry decrement_40d955;
+  ActionSoundBindingEntry decrement_action_sound_dispatch_dependencies;
   ActionSoundClassEntry class_reader;
-  ActionSoundToggleEntry toggle_479a01;
+  ActionSoundToggleEntry toggle_dispatch_action_sound;
 };
 
 ActionSoundDispatchDependencies&

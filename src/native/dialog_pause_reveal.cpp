@@ -77,7 +77,7 @@ constexpr DialogPauseRevealDependencies kDefaultDependencies = {
     &copy_bytes,
     &add_tint_palette_bitmap,
     &default_blit_bitmap,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &wait_for_timing,
     &default_dispatch_action,
     &default_finish_transition,

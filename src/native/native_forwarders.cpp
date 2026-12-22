@@ -35,7 +35,7 @@ std::uint8_t* __fastcall default_copy_nondigits(void* object, void*) noexcept {
 
 void* __fastcall default_initialize_text_layout(
     void* object, void*) noexcept {
-  return initialize_text_layout_object_473030(object);
+  return initialize_text_layout_object_default_initialize_text_layout(object);
 }
 
 constexpr NativeForwarderDependencies kDefaultDependencies = {
@@ -86,13 +86,13 @@ std::uint8_t* __cdecl copy_record_nondigits_below_512(
       action_record(index), nullptr);
 }
 
-void* __fastcall initialize_game_object_473010(void* object) noexcept {
+void* __fastcall initialize_game_object_initialize_slot_1(void* object) noexcept {
   native_forwarder_dependencies().initialize_text_layout(object, nullptr);
   *reinterpret_cast<volatile std::uint32_t*>(object) = kGameObjectVtable473010;
   return object;
 }
 
-void* __fastcall initialize_game_object_4730b0(void* object) noexcept {
+void* __fastcall initialize_game_object_initialize_slot_2(void* object) noexcept {
   native_forwarder_dependencies().initialize_text_layout(object, nullptr);
   *reinterpret_cast<volatile std::uint32_t*>(object) = kGameObjectVtable4730b0;
   return object;

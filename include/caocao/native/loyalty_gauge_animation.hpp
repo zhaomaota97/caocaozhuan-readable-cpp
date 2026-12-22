@@ -15,11 +15,11 @@ using LoyaltyGaugeWindowEntry = void(__fastcall*)(
 using LoyaltyGaugePumpEntry = void(__cdecl*)() noexcept;
 
 struct LoyaltyGaugeAnimationDependencies {
-  LoyaltyGaugeSubtractEntry saturating_subtract_47fad0;
+  LoyaltyGaugeSubtractEntry saturating_subtract_loyalty_gauge_animation_dependencies;
   LoyaltyGaugeRenderEntry render_bar;
-  LoyaltyGaugeWaitEntry wait_403340;
+  LoyaltyGaugeWaitEntry wait_animate_loyalty_gauge;
   LoyaltyGaugeWindowEntry render_window;
-  LoyaltyGaugePumpEntry pump_messages_42c4e0;
+  LoyaltyGaugePumpEntry pump_messages_animate_loyalty_gauge;
 };
 
 LoyaltyGaugeAnimationDependencies& loyalty_gauge_animation_dependencies() noexcept;

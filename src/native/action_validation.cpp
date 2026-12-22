@@ -36,17 +36,17 @@ uintptr_t pointer_value(const void* pointer) noexcept {
 
 std::uint8_t __fastcall default_unit_state(
     const void* object, void*) noexcept {
-  return field_u8_425ad0(object);
+  return field_u8_default_unit_status(object);
 }
 
 std::uint32_t __fastcall default_unit_action_index(
     const void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 std::uintptr_t __fastcall default_target_small_record(
     const void* object, void*) noexcept {
-  return pointer_offset_403360(object);
+  return pointer_offset_default_coordinates(object);
 }
 
 std::uint8_t default_target_action_code(const void* record) noexcept {
@@ -81,14 +81,14 @@ std::uint32_t default_target_range(
   return action_target_range(action, target);
 }
 
-std::uint32_t __fastcall default_unit_field_072c90(
+std::uint32_t __fastcall default_unit_field_action_validation_slot_1(
     const void* object, void*) noexcept {
-  return field_u32_472c90(object);
+  return field_u32_default_attack_value(object);
 }
 
-std::uint32_t __fastcall default_unit_field_072840(
+std::uint32_t __fastcall default_unit_field_action_validation_slot_2(
     const void* object, void*) noexcept {
-  return field_u32_472840(object);
+  return field_u32_default_movement_value(object);
 }
 
 std::uint32_t __fastcall default_projected_field_5(
@@ -116,7 +116,7 @@ std::uint32_t __fastcall default_target_record_mask(
 
 std::uint8_t __fastcall default_target_byte_1e(
     const void* object, void*) noexcept {
-  return field_u8_41e030(object);
+  return field_u8_default_field_1e(object);
 }
 
 std::uint32_t __fastcall default_target_byte_05_is_zero(
@@ -135,8 +135,8 @@ constexpr ActionValidationDependencies kDefaultDependencies = {
     &default_selection_key_group,
     &default_message,
     &default_target_range,
-    &default_unit_field_072c90,
-    &default_unit_field_072840,
+    &default_unit_field_action_validation_slot_1,
+    &default_unit_field_action_validation_slot_2,
     &default_projected_field_5,
     &default_projected_field_6,
     &default_target_record_mask,
@@ -235,7 +235,7 @@ std::uint32_t __cdecl validate_action_target(
     case 0x14:
       if (allow_state_checks) {
         const auto unit_value =
-            hooks.unit_field_072c90(acting_record, nullptr);
+            hooks.unit_field_action_validation_dependencies_slot_1(acting_record, nullptr);
         const auto projected_value =
             hooks.projected_field_5(action_record, nullptr);
         if (unit_value == projected_value) result = 0;
@@ -244,7 +244,7 @@ std::uint32_t __cdecl validate_action_target(
     case 0x16:
       if (allow_state_checks) {
         const auto unit_value =
-            hooks.unit_field_072840(acting_record, nullptr);
+            hooks.unit_field_action_validation_dependencies_slot_2(acting_record, nullptr);
         const auto projected_value =
             hooks.projected_field_6(action_record, nullptr);
         if (unit_value == projected_value) result = 0;
@@ -297,7 +297,7 @@ std::uint32_t __cdecl validate_action_target(
     case 0x2B: {
       if (allow_state_checks) {
         const auto target_value =
-            hooks.unit_field_072c90(target_record, nullptr);
+            hooks.unit_field_action_validation_dependencies_slot_1(target_record, nullptr);
         const auto target_index =
             hooks.unit_action_index(target_record, nullptr);
         const auto* const target_action_record = address_pointer(
@@ -313,7 +313,7 @@ std::uint32_t __cdecl validate_action_target(
     case 0x2D: {
       if (allow_state_checks) {
         const auto target_value =
-            hooks.unit_field_072840(target_record, nullptr);
+            hooks.unit_field_action_validation_dependencies_slot_2(target_record, nullptr);
         const auto target_index =
             hooks.unit_action_index(target_record, nullptr);
         const auto* const target_action_record = address_pointer(

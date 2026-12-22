@@ -42,7 +42,7 @@ std::int32_t __stdcall system_delete_object_entry(void* object) noexcept {
 
 void __fastcall system_destroy_surface_entry(
     void* surface, void* unused) noexcept {
-  destroy_surface_40b890(surface, unused);
+  destroy_surface_default_destroy_surface_slot_2(surface, unused);
 }
 
 constexpr BitmapSurfaceCleanupDependencies kDefaultDependencies = {
@@ -83,11 +83,11 @@ void __fastcall cleanup_bitmap_surface(
   hooks.destroy_surface(surface, nullptr);
 }
 
-void __cdecl cleanup_fixed_surface_47126d() noexcept {
+void __cdecl cleanup_fixed_surface_main_slot_1() noexcept {
   cleanup_bitmap_surface(fixed_surface(kFirstFixedSurface), nullptr);
 }
 
-void __cdecl cleanup_fixed_surface_47127c() noexcept {
+void __cdecl cleanup_fixed_surface_main_slot_2() noexcept {
   cleanup_bitmap_surface(fixed_surface(kSecondFixedSurface), nullptr);
 }
 

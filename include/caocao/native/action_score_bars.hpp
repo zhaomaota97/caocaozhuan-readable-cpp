@@ -45,21 +45,21 @@ void reset_action_score_bar_dependencies() noexcept;
 // the selected unit's current field and record bytes, the projected slot score
 // at receiver+0x84, the special-record word, and the floored action score at
 // receiver+8. The final multiplication is unsigned before division by ten.
-std::uint32_t __fastcall action_panel_score_bar_40379b(
+std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_1(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept;
 
 // Native function 0x0040397D. Compute the condition-gated second action-panel
 // score bar. A nonzero condition class suppresses the score; otherwise the
 // native 1/2/3 branch value is applied to the floored receiver score.
-std::uint32_t __fastcall action_panel_score_bar_40397d(
+std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_2(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept;
 
 // Native function 0x00403A85. Compute the receiver-flag-gated third
 // action-panel score bar. Its nonzero native branch value is 3 or 4 and its
 // result also uses the floored score at receiver+8.
-std::uint32_t __fastcall action_panel_score_bar_403a85(
+std::uint32_t __fastcall action_panel_score_bar_action_score_bars_slot_3(
     const void* receiver, void* unused_edx,
     std::uint32_t unit_index) noexcept;
 

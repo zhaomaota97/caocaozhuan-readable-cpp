@@ -134,7 +134,7 @@ inline std::string run_append(const Vector& vector) {
       prefix.size() + vector.filename.size() + 1);
   std::copy(prefix.begin(), prefix.end(), destination.begin());
   destination[prefix.size()] = '\0';
-  char* const result = caocao::native::append_zero_string_4811a0(
+  char* const result = caocao::native::append_zero_string_build_game_path(
       destination.data(), vector.filename.c_str());
   return "kind=strcat name=" + vector.name + " result=" + destination.data() +
       " returned=" + (result == destination.data() ? std::string("dest")

@@ -21,7 +21,7 @@ using EventScenePresentDependency = void (__fastcall*)(
 struct EventSceneHelperDependencies {
   EventSceneFormatEntry format_mcall_name;
   EventScenePaletteEntry lookup_palette;
-  EventSceneLoadEntry load_scene_402f7f;
+  EventSceneLoadEntry load_scene_event_scene_helper_dependencies;
   EventSceneLoadDependency load_event_scene;
   EventScenePresentDependency present_event_scene;
 };

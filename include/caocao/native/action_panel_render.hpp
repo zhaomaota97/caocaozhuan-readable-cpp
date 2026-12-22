@@ -30,17 +30,17 @@ using ActionPanelRenderRestoreEntry = void(__cdecl*)(
 
 struct ActionPanelRenderDependencies {
   ActionPanelRenderEntry attack_preview;
-  ActionPanelRenderRecordStateEntry record_state_43e320;
-  ActionPanelRenderSelectionEntry select_unit_435829;
+  ActionPanelRenderRecordStateEntry record_state_action_panel_render_dependencies;
+  ActionPanelRenderSelectionEntry select_unit_render_action_panel;
   ActionPanelRenderSpecialEntry special_preview;
   ActionPanelRenderStoreEntry store_record_byte;
-  ActionPanelRenderCoordinateEntry coordinates_403360;
+  ActionPanelRenderCoordinateEntry coordinates_render_campaign_transition_second_page;
   ActionPanelRenderFollowEntry follow_unit;
   ActionPanelRenderRandomEntry random;
-  ActionPanelRenderFormatEntry format_text_40c02f;
-  ActionPanelRenderRefreshEntry refresh_map_43fcc9;
+  ActionPanelRenderFormatEntry format_text_action_panel_render_dependencies;
+  ActionPanelRenderRefreshEntry refresh_map_action_panel_render_dependencies;
   ActionPanelRenderRestoreEntry restore_unit;
-  ActionPanelRenderEntry finish_4044e9;
+  ActionPanelRenderEntry finish_action_panel_render_dependencies;
 };
 
 ActionPanelRenderDependencies& action_panel_render_dependencies() noexcept;
@@ -50,7 +50,7 @@ void reset_action_panel_render_dependencies() noexcept;
 // the selected unit state into its record, follow the target coordinates, then
 // conditionally format and display a restoration message before closing the
 // action panel render.
-void __fastcall render_action_panel_405744(
+void __fastcall render_action_panel_default_render_slot_2(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

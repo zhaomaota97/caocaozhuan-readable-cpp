@@ -19,8 +19,8 @@ using TextAppendEntry = std::uint32_t(__cdecl*)(
     void* receiver, const std::uint8_t* text) noexcept;
 
 struct TileTextHelperDependencies {
-  TileConfigureEntry configure_47d239;
-  TileDrawEntry draw_47e382;
+  TileConfigureEntry configure_render_text_glyph;
+  TileDrawEntry draw_render_text_glyph;
   TextByteWalkEntry walk_byte;
   TextBeginEntry begin;
   TextAppendEntry append;

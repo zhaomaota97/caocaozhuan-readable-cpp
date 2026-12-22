@@ -89,7 +89,7 @@ void __fastcall default_increment_record(std::uint8_t* record) noexcept {
 }
 
 void __fastcall default_refresh_map_region(void* object, void*) noexcept {
-  refresh_map_region_453b13(object, nullptr);
+  refresh_map_region_default_refresh_map(object, nullptr);
 }
 
 void __cdecl default_start_delay(std::int32_t amount) noexcept {
@@ -115,7 +115,7 @@ void __fastcall default_reset_panel(void* record, void*) noexcept {
 void __fastcall default_render_panel(
     void* record, void*, std::uint8_t mode, std::uint8_t unit_index,
     std::uint8_t selected_index) noexcept {
-  render_action_panel_4404bd(
+  render_action_panel_default_render_slot_1(
       record, nullptr, mode, unit_index, selected_index);
 }
 
@@ -131,7 +131,7 @@ std::int32_t __stdcall default_is_window_visible(void* window) noexcept {
 
 std::uint32_t __fastcall default_action_identity(
     const void* record) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 void __cdecl default_select_action_identity(
@@ -229,13 +229,13 @@ const std::uint8_t* __fastcall select_map_interaction(
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);
     (void)hooks.initialize_pair(coordinate.data());
-    (void)hooks.register_exit_481100(kExitCallback4544ce);
+    (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback4544ce);
   }
 
   std::uint8_t previous_occupant = 0xFFU;
   hooks.refresh_map_state(object, nullptr);
   hooks.refresh_cursor(object, nullptr);
-  const auto* const current = hooks.update_cursor_454003(object);
+  const auto* const current = hooks.update_cursor_select_map_interaction(object);
   (void)hooks.copy_coordinates(
       coordinate.data(), nullptr, current);
   const auto occupant = hooks.occupant(coordinate.data());
@@ -247,8 +247,8 @@ const std::uint8_t* __fastcall select_map_interaction(
 
   std::uint32_t loop_active = 1U;
   for (;;) {
-    if (hooks.interaction_code_42c56b() == 1U &&
-        hooks.interaction_code_42c56b() == 1U && edge_state == 0U &&
+    if (hooks.interaction_code_select_map_interaction() == 1U &&
+        hooks.interaction_code_select_map_interaction() == 1U && edge_state == 0U &&
         coordinate[0] != 0xFFU) {
       break;
     }
@@ -260,11 +260,11 @@ const std::uint8_t* __fastcall select_map_interaction(
             reinterpret_cast<const void*>(kTiming4b1b18), nullptr) != 0U) {
       hooks.increment_record_05(
           reinterpret_cast<std::uint8_t*>(kIncrementRecord4b3d08));
-      hooks.refresh_map_region_453b13(object, nullptr);
+      hooks.refresh_map_region_default_refresh_map(object, nullptr);
       hooks.start_delay(4);
     }
 
-    const auto* const next = hooks.update_cursor_454003(object);
+    const auto* const next = hooks.update_cursor_select_map_interaction(object);
     (void)hooks.copy_coordinates(
         coordinate.data(), nullptr, next);
     const auto next_occupant = hooks.occupant(coordinate.data());
@@ -278,8 +278,8 @@ const std::uint8_t* __fastcall select_map_interaction(
               kMapCellBase + static_cast<std::uint32_t>(coordinate[0]) +
               static_cast<std::uint32_t>(coordinate[1]) *
                   static_cast<std::uint32_t>(
-                      global_state_snapshot().value_4b422c);
-          const auto cell_address = hooks.lookup_container_47fa40(
+                      global_state_snapshot().value_default_map_width);
+          const auto cell_address = hooks.lookup_container_render_map_region(
               reinterpret_cast<void*>(kMapContainer4aeb38), nullptr,
               cell_offset, 0U, 4U);
           const auto* const cell =
@@ -317,7 +317,7 @@ const std::uint8_t* __fastcall select_map_interaction(
       }
     }
 
-    if (hooks.interaction_code_42c56b() == 2U) {
+    if (hooks.interaction_code_select_map_interaction() == 2U) {
       loop_active = 0U;
       break;
     }

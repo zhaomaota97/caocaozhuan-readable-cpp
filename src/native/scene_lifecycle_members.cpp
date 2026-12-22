@@ -30,7 +30,7 @@ void store_u8(void* object, std::size_t offset, std::uint8_t value) noexcept {
   static_cast<std::uint8_t*>(object)[offset] = value;
 }
 
-SceneTrackedFreeEntry free_entry = &free_heap_block_481020;
+SceneTrackedFreeEntry free_entry = &free_heap_block_default_free_heap_block;
 
 }  // namespace
 
@@ -39,7 +39,7 @@ SceneTrackedFreeEntry& scene_tracked_free_entry() noexcept {
 }
 
 void reset_scene_tracked_free_entry() noexcept {
-  free_entry = &free_heap_block_481020;
+  free_entry = &free_heap_block_default_free_heap_block;
 }
 
 std::uint32_t __fastcall clear_scene_arrays(

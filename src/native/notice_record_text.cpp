@@ -12,7 +12,7 @@ namespace {
 
 constexpr NoticeRecordTextDependencies kDefaultDependencies = {
     &load_resource_records_fa,
-    &move_bytes_4807f0,
+    &move_bytes_notice_record_text_dependencies,
 };
 
 NoticeRecordTextDependencies dependencies = kDefaultDependencies;
@@ -34,8 +34,8 @@ void __fastcall set_notice_text_from_record(
 
   auto& hooks = notice_record_text_dependencies();
   std::array<std::uint8_t, 0xD0> record{};
-  hooks.load_record_40bfa4(record.data(), record_index);
-  (void)hooks.move_bytes_4807f0(
+  hooks.load_record_notice_record_text_dependencies(record.data(), record_index);
+  (void)hooks.move_bytes_notice_record_text_dependencies(
       notice_text_buffer().data(), record.data(), 0x16U);
 }
 

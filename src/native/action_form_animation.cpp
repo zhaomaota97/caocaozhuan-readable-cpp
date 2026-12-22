@@ -60,7 +60,7 @@ std::uint32_t __fastcall default_destroy_resource(void* resource) noexcept {
 
 std::uint32_t __fastcall default_refresh_map(
     void* object, void*) noexcept {
-  return forward_442ae4(object, nullptr);
+  return forward_default_refresh_map(object, nullptr);
 }
 
 void __fastcall default_refresh_action_map(
@@ -131,7 +131,7 @@ constexpr ActionFormAnimationDependencies kDefaultDependencies = {
     &default_reset_resource,
     &default_refresh_map,
     &default_refresh_action_map,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &wait_for_timing,
     &default_refresh_forwarded_map,
     &default_open_resource,
@@ -157,16 +157,16 @@ ActionFormAnimationDependencies dependencies = kDefaultDependencies;
 void run_fade_pair(
     ActionFormAnimationDependencies& hooks, void* receiver,
     std::uint32_t delay) noexcept {
-  (void)hooks.refresh_map_442ae4(receiver, nullptr);
+  (void)hooks.refresh_map_reset_action_state(receiver, nullptr);
   hooks.refresh_action_map(receiver, nullptr);
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, delay);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
   (void)hooks.refresh_forwarded_map(receiver, nullptr);
   hooks.refresh_action_map(receiver, nullptr);
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, delay);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
 }
 
 void render_animation_image(
@@ -180,7 +180,7 @@ void render_animation_image(
 void wait_one_frame(ActionFormAnimationDependencies& hooks) noexcept {
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, 1U);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
 }
 
 }  // namespace
@@ -216,7 +216,7 @@ void __fastcall animate_action_form(
           packed_coordinate);
 
   const auto unit_class = static_cast<std::uint32_t>(bytes[4]);
-  const auto action_icon = hooks.action_icon_43fc48(
+  const auto action_icon = hooks.action_icon_action_attack_image_preview_dependencies(
       receiver, nullptr, unit_class);
   std::array<std::uint32_t, 0x41> resource{};
   hooks.reset_resource(resource.data(), nullptr);
@@ -233,10 +233,10 @@ void __fastcall animate_action_form(
   } else if (mode == 1U) {
     (void)hooks.open_resource(
         resource.data(), nullptr, kUnitSpecialResource);
-    auto animation_pixels = hooks.lookup_container_47fa40(
+    auto animation_pixels = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kAnimationContainer), nullptr,
         0x6900U, 0U, 4U);
-    (void)hooks.decode_resource_41fc89(
+    (void)hooks.decode_resource_initialize_status_record_slot(
         resource.data(), nullptr, action_icon,
         container_pixels(animation_pixels));
     (void)hooks.close_resource(resource.data());
@@ -247,7 +247,7 @@ void __fastcall animate_action_form(
     hooks.draw_tile(
         static_cast<std::int32_t>(relative_x),
         static_cast<std::int32_t>(relative_y));
-    const auto sprite_pixels = hooks.lookup_container_47fa40(
+    const auto sprite_pixels = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kSpriteContainer), nullptr,
         unit_class * 0x6300U + 0x3600U, 0U, 4U);
     render_animation_image(
@@ -255,7 +255,7 @@ void __fastcall animate_action_form(
     hooks.release_frame();
     hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 4U);
-    hooks.wait_42c4e0();
+    hooks.wait_animate_action_unit_frames();
 
     hooks.play_sound(
         reinterpret_cast<void*>(kSoundState), nullptr, 0x11, 1);
@@ -264,7 +264,7 @@ void __fastcall animate_action_form(
       hooks.draw_tile(
           static_cast<std::int32_t>(relative_x),
           static_cast<std::int32_t>(relative_y));
-      const auto pixels = hooks.lookup_container_47fa40(
+      const auto pixels = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x6900U, 0U, 4U);
       const auto height = static_cast<std::uint32_t>(
@@ -275,13 +275,13 @@ void __fastcall animate_action_form(
       wait_one_frame(hooks);
     }
   } else if (mode == 2U) {
-    const auto source = hooks.lookup_container_47fa40(
+    const auto source = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kAnimationContainer), nullptr,
         0x6900U, 0U, 4U);
-    const auto preserved = hooks.lookup_container_47fa40(
+    const auto preserved = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kSpriteContainer), nullptr,
         unit_class * 0x6300U + 0x5100U, 0U, 4U);
-    hooks.copy_47fcfd(
+    hooks.copy_preview_action_special_image(
         container_pixels(source),
         container_pixels(preserved), 0x900U);
     hooks.set_object_bits(receiver, nullptr, 0x20U);
@@ -303,13 +303,13 @@ void __fastcall animate_action_form(
       hooks.draw_tile(
           static_cast<std::int32_t>(relative_x),
           static_cast<std::int32_t>(relative_y));
-      const auto tint_pixels = hooks.lookup_container_47fa40(
+      const auto tint_pixels = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x6900U, 0U, 4U);
       hooks.add_tint(
           container_pixels(tint_pixels), 0x30, 0x30,
           static_cast<std::uint8_t>(index / 2U + 1U));
-      const auto render_pixels = hooks.lookup_container_47fa40(
+      const auto render_pixels = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x6900U, 0U, 4U);
       render_animation_image(
@@ -323,25 +323,25 @@ void __fastcall animate_action_form(
       hooks.draw_tile(
           static_cast<std::int32_t>(relative_x),
           static_cast<std::int32_t>(relative_y));
-      const auto captured = hooks.lookup_container_47fa40(
+      const auto captured = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0U, 0U, 4U);
-      hooks.capture_surface_47e251(
+      hooks.capture_surface_action_form_animation_dependencies(
           x, y, 0x30U, 0x30, container_pixels(captured));
-      const auto destination = hooks.lookup_container_47fa40(
+      const auto destination = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x900U, 0U, 4U);
-      const auto captured_source = hooks.lookup_container_47fa40(
+      const auto captured_source = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0U, 0U, 4U);
-      const auto source_pixels = hooks.lookup_container_47fa40(
+      const auto source_pixels = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x6900U, 0U, 4U);
       hooks.blend(
           0x30, 0x30, container_pixels(source_pixels),
           container_pixels(captured_source), container_pixels(destination),
           index, 1, nullptr, 0U);
-      const auto result = hooks.lookup_container_47fa40(
+      const auto result = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kAnimationContainer), nullptr,
           0x900U, 0U, 4U);
       render_animation_image(

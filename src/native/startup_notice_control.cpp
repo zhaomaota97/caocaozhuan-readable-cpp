@@ -68,14 +68,14 @@ std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept {
 
 void __cdecl route_action_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
-  (void)access.copy_47fc7d(action_text.data(), text);
+  (void)access.copy_action_delta_format_dependencies(action_text.data(), text);
   access.show_action_text(action_text.data());
   (void)access.dispatch_title_action(2U);
 }
 
 void __cdecl route_notice_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
-  (void)access.copy_47fc7d(notice_text.data(), text);
+  (void)access.copy_action_delta_format_dependencies(notice_text.data(), text);
   access.show_notice_text(notice_text.data());
   (void)access.dispatch_title_action(2U);
 }
@@ -97,12 +97,12 @@ void __fastcall poll_fixed_scene_count(
   (void)unused_edx;
   auto& access = startup_notice_control_dependencies();
   auto& state = fixed_scene_state();
-  const auto count = static_cast<std::int32_t>(field_u32_410990(state.data()));
+  const auto count = static_cast<std::int32_t>(field_u32_poll_fixed_scene_count_slot_1(state.data()));
   for (std::int32_t index = 0; index < count; ++index) {
     (void)access.wait_transition_event(
         native_pointer(0x00492F90U), nullptr, 0U);
     access.pump_message();
-    if (field_u32_44f7b0(state.data()) == 0U) {
+    if (field_u32_poll_fixed_scene_count_slot_2(state.data()) == 0U) {
       break;
     }
   }

@@ -93,14 +93,14 @@ inline std::string argument_offset(std::uint32_t value) {
   return hex32(value);
 }
 
-inline std::uint32_t __fastcall call_4191af(
+inline std::uint32_t __fastcall call_forward_slot_2(
     void*, void*, std::uint32_t first, std::uint32_t second) noexcept {
   auto& current = context();
   current.trace += "seek=" + argument_offset(first) + "," + hex32(second) + ";";
   return current.vector->first_result;
 }
 
-inline std::uint32_t __fastcall call_419102(
+inline std::uint32_t __fastcall call_forward_slot_1(
     void*, void*, std::uint32_t first, std::uint32_t second) noexcept {
   auto& current = context();
   current.trace += "read=" + argument_offset(first) + "," + hex32(second) + ";";
@@ -132,12 +132,12 @@ inline std::string run(const Vector& vector) {
   }
 
   auto& dependencies = caocao::native::small_forwarder_variant_dependencies();
-  dependencies.call_4191af = &call_4191af;
-  dependencies.call_419102 = &call_419102;
+  dependencies.call_forward_slot_2 = &call_forward_slot_2;
+  dependencies.call_forward_slot_1 = &call_forward_slot_1;
 
   std::uint32_t result = 0;
   if (vector.operation == 0x00419184U) {
-    result = caocao::native::forward_419184(
+    result = caocao::native::forward_default_read_at(
         object.data(), nullptr, vector.duration,
         vector.first_result, vector.second_result);
   } else if (vector.operation == 0x00402805U) {

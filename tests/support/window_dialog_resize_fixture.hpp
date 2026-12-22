@@ -350,9 +350,9 @@ inline std::uintptr_t argument_value(const Argument& argument) {
 inline void install_dependencies() {
   auto& hooks = window_dialog_resize_dependencies();
   hooks.create_dialog = &detail::create_dialog;
-  hooks.field_41a170 = &detail::field41;
-  hooks.field_473140 = &detail::field473140;
-  hooks.field_472840 = &detail::field472840;
+  hooks.field_resize_help_dialog_slot_1 = &detail::field41;
+  hooks.field_resize_help_dialog_slot_2 = &detail::field473140;
+  hooks.field_resize_help_dialog_slot_3 = &detail::field472840;
   hooks.get_dialog_base_units = &detail::base_units;
   hooks.get_dialog_item = &detail::dialog_item;
   hooks.set_window_position = &detail::set_window_position;

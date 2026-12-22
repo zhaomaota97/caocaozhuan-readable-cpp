@@ -110,7 +110,7 @@ std::uint32_t invoke(const Vector& vector) {
   switch (vector.operation) {
     case 0x00479B59U: return open_action_dialog();
     case 0x00479BBDU:
-      return initialize_action_dialog_479bbd() ? 1U : 0U;
+      return initialize_action_dialog_main() ? 1U : 0U;
     case 0x00479BD9U:
       close_action_dialog();
       return 0;
@@ -152,7 +152,7 @@ int main(int argc, char** argv) {
       std::cout << "name=" << vector.name << " result=" << hex32(result)
                 << " selected="
                 << hex32(selected_action_list_index())
-                << " popup=" << hex32(windows.popup_window_4b5fd8)
+                << " popup=" << hex32(windows.popup_window_auxiliary_window_snapshot)
                 << " auxiliary=" << hex32(windows.auxiliary_window)
                 << " secondary=" << hex32(windows.secondary_window)
                 << " menu=" << hex32(menu[0]) << hex32(menu[1])

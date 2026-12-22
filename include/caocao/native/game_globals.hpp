@@ -9,49 +9,49 @@ namespace caocao::native {
 struct NativeWindowRectangle;
 
 struct GlobalStateSnapshot {
-  std::uint32_t value_4bc014;
-  std::uint32_t value_4bcb88;
-  std::uint32_t value_48ecd4;
-  std::uint32_t value_4bcc48;
-  std::uint32_t value_4abf98;
-  std::uint32_t value_4abf9c;
-  std::uint32_t value_4af4bc;
-  std::uint16_t value_498074;
-  std::uint32_t value_4ae4c0;
-  std::uint16_t value_497ae0;
-  std::uint32_t value_492e20;
-  std::uint32_t value_492e08;
-  std::uint32_t value_4ae4bc;
-  std::uint32_t value_4b69b0;
-  std::uint32_t value_4b69b4;
-  std::uint16_t value_4b0770;
-  std::uint16_t value_4b0772;
-  std::uint8_t value_4ae4b8;
-  std::uint8_t value_4aab90;
-  std::uint8_t value_4aab94;
-  std::uint8_t value_4aeb48;
-  std::uint8_t value_4aab78;
-  std::uint8_t value_4af4b8;
-  std::uint8_t value_4ae4d8;
-  std::uint8_t value_4af4a0;
-  std::uint8_t value_4aeb60;
-  std::uint8_t value_4af488;
-  std::uint8_t value_4a1120;
-  std::uint32_t value_498070;
-  std::uint8_t value_4b422c;
-  std::uint8_t value_4b422d;
-  std::uint8_t value_4ac63c;
-  std::uint8_t value_4bcc3c;
-  std::uint32_t value_4bccd0;
-  std::uint32_t value_4bd004;
-  std::uint32_t value_4b93b4;
-  std::uint32_t value_4bc030;
-  std::uint32_t value_4bc028;
-  std::uint32_t value_4bc02c;
-  std::uint16_t value_49ceb4;
-  std::uint16_t value_49ceb6;
-  std::uint32_t value_48baec;
-  std::uint32_t value_497738;
+  std::uint32_t value_global_state_snapshot_slot_1;
+  std::uint32_t value_global_state_snapshot_slot_2;
+  std::uint32_t value_global_state_snapshot_slot_3;
+  std::uint32_t value_global_state_snapshot_slot_4;
+  std::uint32_t value_global_state_snapshot_slot_5;
+  std::uint32_t value_global_state_snapshot_slot_6;
+  std::uint32_t value_global_state_snapshot_slot_7;
+  std::uint16_t value_main_slot_1;
+  std::uint32_t value_global_state_snapshot_slot_8;
+  std::uint16_t value_global_state_snapshot_slot_9;
+  std::uint32_t value_system_global_predicate;
+  std::uint32_t value_global_state_snapshot_slot_10;
+  std::uint32_t value_global_state_snapshot_slot_11;
+  std::uint32_t value_global_state_snapshot_slot_12;
+  std::uint32_t value_global_state_snapshot_slot_13;
+  std::uint16_t value_global_state_snapshot_slot_14;
+  std::uint16_t value_global_state_snapshot_slot_15;
+  std::uint8_t value_global_state_snapshot_slot_16;
+  std::uint8_t value_global_state_snapshot_slot_17;
+  std::uint8_t value_global_state_snapshot_slot_18;
+  std::uint8_t value_global_state_snapshot_slot_19;
+  std::uint8_t value_global_state_snapshot_slot_20;
+  std::uint8_t value_global_state_snapshot_slot_21;
+  std::uint8_t value_global_state_snapshot_slot_22;
+  std::uint8_t value_global_state_snapshot_slot_23;
+  std::uint8_t value_global_state_snapshot_slot_24;
+  std::uint8_t value_global_state_snapshot_slot_25;
+  std::uint8_t value_global_state_snapshot_slot_26;
+  std::uint32_t value_global_state_snapshot_slot_27;
+  std::uint8_t value_default_map_width;
+  std::uint8_t value_default_map_height;
+  std::uint8_t value_global_state_snapshot_slot_28;
+  std::uint8_t value_global_state_snapshot_slot_29;
+  std::uint32_t value_global_state_snapshot_slot_30;
+  std::uint32_t value_main_slot_2;
+  std::uint32_t value_global_state_snapshot_slot_31;
+  std::uint32_t value_global_state_snapshot_slot_32;
+  std::uint32_t value_global_state_snapshot_slot_33;
+  std::uint32_t value_global_state_snapshot_slot_34;
+  std::uint16_t value_map_grid_state_snapshot_slot_1;
+  std::uint16_t value_map_grid_state_snapshot_slot_2;
+  std::uint32_t value_global_state_snapshot_slot_35;
+  std::uint32_t value_global_state_snapshot_slot_36;
   std::array<std::uint8_t, 0x79> fixed_six_stride_state;
   std::array<std::uint8_t, 0x4A> fixed_text_layout_state;
 };
@@ -60,8 +60,8 @@ using TriangleTable = std::array<std::int16_t, 10000>;
 
 struct RendererGlobalSnapshot {
   std::uint32_t current_surface_index;
-  std::uint32_t surface_width_4b9220;
-  std::uint32_t surface_height_4b9ae0;
+  std::uint32_t surface_width_renderer_global_snapshot;
+  std::uint32_t surface_height_renderer_global_snapshot;
   std::uint32_t surface_mode;
   std::uint32_t surface_mask;
   std::uint32_t primary_surface_state;
@@ -97,8 +97,8 @@ struct SurfaceUpdateSnapshot {
   std::uint32_t copy_disabled;
   std::uint32_t legacy_palette_mode;
   std::uint32_t source_surface;
-  std::uint32_t window_4bbe80;
-  std::uint32_t palette_4b8bdc;
+  std::uint32_t window_surface_update_snapshot;
+  std::uint32_t palette_palette_snapshot;
   std::int32_t rectangle_x;
   std::int32_t rectangle_y;
   std::int32_t rectangle_width;
@@ -107,7 +107,7 @@ struct SurfaceUpdateSnapshot {
 };
 
 struct PaletteSnapshot {
-  std::uint32_t palette_4b8bdc;
+  std::uint32_t palette_palette_snapshot;
   std::uint32_t range_first;
   std::uint32_t range_count;
   std::uint32_t legacy_palette_mode;
@@ -122,8 +122,8 @@ struct SurfaceInitializationSnapshot {
   std::uint32_t selected_index;
   std::uint32_t surface_count;
   std::uint32_t draw_base;
-  std::uint32_t state_4ba3b8;
-  std::uint32_t state_4ba210;
+  std::uint32_t state_surface_initialization_snapshot_slot_1;
+  std::uint32_t state_surface_initialization_snapshot_slot_2;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> widths;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> heights;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> modes;
@@ -138,7 +138,7 @@ struct SurfaceInitializationSnapshot {
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_y;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_width;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> dirty_height;
-  std::array<std::uint32_t, kSurfaceSnapshotCapacity> objects_4b7750;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> objects_surface_initialization_snapshot;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> surfaces;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> windows;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> offsets_x;
@@ -161,7 +161,7 @@ struct SurfaceInitializationSnapshot {
   std::uint32_t main_selected_1;
   std::uint32_t main_object_0;
   std::uint32_t main_object_1;
-  std::uint32_t palette_4b8bdc;
+  std::uint32_t palette_palette_snapshot;
   std::uint32_t input_queue_count;
   std::uint32_t input_queue_write;
   std::uint32_t input_queue_read;
@@ -178,9 +178,9 @@ struct RendererSetupSnapshot {
   std::uint32_t main_selected_1;
   std::uint32_t main_object_0;
   std::uint32_t main_object_1;
-  std::uint32_t palette_4b8bdc;
+  std::uint32_t palette_palette_snapshot;
   std::uint32_t legacy_palette_mode;
-  std::array<std::uint32_t, kSurfaceSnapshotCapacity> objects_4b7750;
+  std::array<std::uint32_t, kSurfaceSnapshotCapacity> objects_surface_initialization_snapshot;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> retained;
   std::array<std::uint32_t, kSurfaceSnapshotCapacity> surfaces;
   std::array<std::uint8_t, 0x38> pre_renderer_state;
@@ -241,12 +241,12 @@ struct WindowLayoutRectangle {
 };
 
 struct WindowLayoutSnapshot {
-  std::array<std::uint8_t, 0x54> rectangle_4b4250;
-  std::uint32_t width_48e858;
-  std::uint32_t height_48e85c;
+  std::array<std::uint8_t, 0x54> rectangle_run;
+  std::uint32_t width_window_layout_snapshot;
+  std::uint32_t height_window_layout_snapshot;
   std::uint32_t game_window;
-  std::uint32_t size_window_4b6a8c;
-  WindowLayoutRectangle rectangle_4b7548;
+  std::uint32_t size_window_window_layout_snapshot;
+  WindowLayoutRectangle rectangle_set_window_layout_state;
 };
 
 void set_system_parameters_info_entry(SystemParametersInfoEntry entry) noexcept;
@@ -307,13 +307,13 @@ std::uintptr_t avi_hook_handle() noexcept;
 void set_avi_overlay_window(std::uintptr_t window) noexcept;
 std::uintptr_t avi_overlay_window() noexcept;
 
-std::uint32_t write_global_4bc014(std::uint32_t value) noexcept;
-void set_window_callback_4bc010(std::uintptr_t callback) noexcept;
-std::uintptr_t window_callback_4bc010() noexcept;
-void set_window_callback_4bc014(std::uintptr_t callback) noexcept;
-std::uintptr_t window_callback_4bc014() noexcept;
-std::uint32_t clear_global_4bcb88() noexcept;
-std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept;
+std::uint32_t write_global_main_slot_1(std::uint32_t value) noexcept;
+void set_window_callback_run_slot_1(std::uintptr_t callback) noexcept;
+std::uintptr_t window_callback_game_globals_slot_1() noexcept;
+void set_window_callback_run_slot_2(std::uintptr_t callback) noexcept;
+std::uintptr_t window_callback_game_globals_slot_2() noexcept;
+std::uint32_t clear_global_main() noexcept;
+std::uint32_t write_global_main_slot_2(std::uint32_t value) noexcept;
 std::uint32_t exchange_global(std::uint32_t value) noexcept;
 std::uint32_t retry_heap_allocation(std::uint32_t size) noexcept;
 std::uint32_t next_random() noexcept;
@@ -325,28 +325,28 @@ void set_selected_status_object_count(std::uint16_t count) noexcept;
 void set_status_action_mask(std::uint32_t mask) noexcept;
 std::uint8_t scene_status_mode() noexcept;
 void set_scene_status_mode(std::uint8_t value) noexcept;
-void clear_global_4abf9c_43327a() noexcept;
-void clear_global_492e20() noexcept;
-void clear_global_492e08() noexcept;
-void clear_global_4ae4bc() noexcept;
+void clear_global_initialize_eight_records() noexcept;
+void clear_global_game_globals_slot_1() noexcept;
+void clear_global_game_globals_slot_2() noexcept;
+void clear_global_game_globals_slot_3() noexcept;
 std::uint32_t* fixed_owned_handle() noexcept;
-std::uint16_t read_global_4b0770() noexcept;
-void write_global_4b0770(std::uint16_t value) noexcept;
+std::uint16_t read_global_pulse_status_mask() noexcept;
+void write_global_set_status_flag_write_and_restore(std::uint16_t value) noexcept;
 std::uint8_t* global_state() noexcept;
 std::uint16_t read_global_word() noexcept;
 void write_global_word(std::uint16_t value) noexcept;
 void initialize_global_pair() noexcept;
 std::uint32_t* fixed_global_sound_state() noexcept;
-void clear_global_byte_4ae4b8_42b302() noexcept;
-void clear_global_byte_4aab90_42b31b() noexcept;
-void clear_global_byte_4aeb48_42b334() noexcept;
-void clear_global_byte_4aab78_42b34d() noexcept;
-void clear_global_byte_4af4b8_42b366() noexcept;
-void clear_global_byte_4ae4d8_42b37f() noexcept;
-void clear_global_byte_4af4a0_42b398() noexcept;
-void clear_global_byte_4aeb60_42b3b1() noexcept;
-void clear_global_byte_4af488_42b3ca() noexcept;
-void clear_global_byte_4a1120_42b3e3() noexcept;
+void clear_global_byte_initialize_global_slot_1() noexcept;
+void clear_global_byte_initialize_global_slot_2() noexcept;
+void clear_global_byte_initialize_global_slot_3() noexcept;
+void clear_global_byte_initialize_global_slot_4() noexcept;
+void clear_global_byte_initialize_global_slot_5() noexcept;
+void clear_global_byte_initialize_global_slot_6() noexcept;
+void clear_global_byte_initialize_global_slot_7() noexcept;
+void clear_global_byte_initialize_global_slot_8() noexcept;
+void clear_global_byte_initialize_global_slot_9() noexcept;
+void clear_global_byte_initialize_global_slot_10() noexcept;
 std::uint32_t consume_global() noexcept;
 void set_main_window_start_state(std::uint32_t value) noexcept;
 std::uint32_t match_one_and_global_word(
@@ -359,10 +359,10 @@ std::uint32_t play_mci_with_notification(
     std::uint32_t window) noexcept;
 void pause_current_mci_audio() noexcept;
 std::uint32_t resume_current_mci_audio() noexcept;
-std::uint32_t initialize_avi_device_41f05f() noexcept;
+std::uint32_t initialize_avi_device_initialize_fixed_avi_device() noexcept;
 void initialize_fixed_avi_device() noexcept;
-std::uint32_t initialize_avi_device_41f072() noexcept;
-std::uint32_t initialize_avi_device_41f7fe() noexcept;
+std::uint32_t initialize_avi_device_run_slot_1() noexcept;
+std::uint32_t initialize_avi_device_run_slot_2() noexcept;
 std::uint32_t mci_playback_is_paused() noexcept;
 std::uint32_t seek_and_play_avi(
     void* player, std::uint32_t window) noexcept;
@@ -374,10 +374,10 @@ std::uint32_t initialize_avi_player(
     void* player, void* window, const char* path) noexcept;
 void clear_global_bit(std::uint32_t bit) noexcept;
 std::uint16_t allocate_first_clear_bit() noexcept;
-void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept;
-std::uint8_t read_global_byte_4ac63c() noexcept;
-void write_global_byte_4ac63d(std::uint8_t value) noexcept;
-std::uint8_t read_global_byte_4ac63d() noexcept;
+void write_global_byte_set_startup_mode_slot_1(std::uint8_t value) noexcept;
+std::uint8_t read_global_byte_render_status_in_mode_two() noexcept;
+void write_global_byte_set_startup_mode_slot_2(std::uint8_t value) noexcept;
+std::uint8_t read_global_byte_default_read_selector() noexcept;
 bool global_byte_4ac63c_equals_3() noexcept;
 std::uint8_t global_palette_stretch_enabled() noexcept;
 std::int32_t resolve_code_page(std::int32_t requested) noexcept;
@@ -489,7 +489,7 @@ WindowGeometrySnapshot window_geometry_snapshot() noexcept;
 void release_surface(std::uint32_t surface_index) noexcept;
 void destroy_renderer_surfaces() noexcept;
 void terminate_renderer(std::uint32_t exit_code) noexcept;
-std::uintptr_t window_proc_47ef5f(
+std::uintptr_t window_proc_game_window_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 RendererSetupSnapshot renderer_setup_snapshot() noexcept;
@@ -506,16 +506,16 @@ std::uint8_t text_conversion_byte(std::size_t index) noexcept;
 std::uint8_t text_case_mapping_byte(std::size_t index) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
-std::uint8_t global_byte_4b2c28() noexcept;
-void set_global_byte_4b2c28(std::uint8_t value) noexcept;
-std::uint8_t global_byte_4b4230() noexcept;
-void set_global_byte_4b4230(std::uint8_t value) noexcept;
+std::uint8_t global_byte_default_result() noexcept;
+void set_global_byte_default_store_selected(std::uint8_t value) noexcept;
+std::uint8_t global_byte_default_global_flags() noexcept;
+void set_global_byte_run(std::uint8_t value) noexcept;
 void set_map_view_origin(std::uint16_t x,
                                        std::uint16_t y) noexcept;
 std::array<std::uint32_t, 3> menu_reset_values() noexcept;
 void set_menu_reset_values(
-    std::uint32_t value_48bae0, std::uint32_t value_48bae4,
-    std::uint32_t value_48bae8) noexcept;
+    std::uint32_t value_set_menu_reset_values_slot_1, std::uint32_t value_set_menu_reset_values_slot_2,
+    std::uint32_t value_set_menu_reset_values_slot_3) noexcept;
 std::uint8_t* differential_unit_record(
     std::uint32_t index) noexcept;
 std::uint8_t* differential_action_record(
@@ -523,11 +523,11 @@ std::uint8_t* differential_action_record(
 const std::uint8_t* differential_unit_records(
     std::size_t& byte_count) noexcept;
 void seed_differential_unit_records(std::uint8_t value) noexcept;
-std::uint8_t* differential_global_object_4b4250(
+std::uint8_t* differential_global_object_default_camera(
     std::size_t& byte_count) noexcept;
-std::uint8_t* differential_global_object_4b6c78(
+std::uint8_t* differential_global_object_default_refresh_fixed_object(
     std::size_t& byte_count) noexcept;
-std::uint8_t* differential_global_object_4b5df0(
+std::uint8_t* differential_global_object_dispatch_action_command(
     std::size_t& byte_count) noexcept;
 void initialize_triangle_table() noexcept;
 const TriangleTable& triangle_table_snapshot() noexcept;

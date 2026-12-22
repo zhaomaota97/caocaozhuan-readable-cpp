@@ -26,27 +26,27 @@ std::uint32_t __fastcall default_branch_from_unit(
 }
 
 std::uint8_t __fastcall default_byte_18(const void* object, void*) noexcept {
-  return field_u8_41df90(object);
+  return field_u8_default_field_18(object);
 }
 
 std::uint8_t __fastcall default_byte_19(const void* object, void*) noexcept {
-  return field_u8_41dfb0(object);
+  return field_u8_default_field_19(object);
 }
 
 std::uint8_t __fastcall default_byte_1a(const void* object, void*) noexcept {
-  return field_u8_41dfd0(object);
+  return field_u8_default_byte_1a(object);
 }
 
 std::uint8_t __fastcall default_byte_1b(const void* object, void*) noexcept {
-  return field_u8_41dff0(object);
+  return field_u8_default_byte_1b(object);
 }
 
 std::uint8_t __fastcall default_byte_1c(const void* object, void*) noexcept {
-  return field_u8_41e010(object);
+  return field_u8_default_byte_1c(object);
 }
 
 std::uint8_t __fastcall default_byte_1d(const void* object, void*) noexcept {
-  return field_u8_425b30(object);
+  return field_u8_default_byte_1d(object);
 }
 
 constexpr ActionRangeDependencies kDefaultDependencies = {
@@ -77,7 +77,7 @@ void reset_action_range_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall action_class_43b470(
+std::uint32_t __fastcall action_class_default_action_class(
     const void* record, void*) noexcept {
   auto& hooks = action_range_dependencies();
   const auto* const bytes = static_cast<const std::uint8_t*>(record);

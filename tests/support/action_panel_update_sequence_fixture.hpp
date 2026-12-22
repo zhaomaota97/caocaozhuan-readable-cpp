@@ -245,7 +245,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   reset_action_panel_update_dependencies();
   action_panel_update_dependencies() = dependencies();
-  update_action_panel_441488(
+  update_action_panel_run(
       receiver.data(), nullptr, static_cast<std::uint8_t>(vector.mode),
       static_cast<std::uint8_t>(vector.unit_index),
       static_cast<std::uint8_t>(vector.selected_index));

@@ -67,7 +67,7 @@ void __cdecl render_alignment_progress_bar(
   hooks.select_surface(4);
   hooks.retain_frame();
   hooks.set_surface_mode(7U);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
 
   draw_palette_segment(hooks, value < 0x10U ? 0x40U : 0U);
   hooks.draw_rectangle(
@@ -76,7 +76,7 @@ void __cdecl render_alignment_progress_bar(
   draw_palette_segment(hooks, value < 0x55U ? 0xC0U : 0x40U);
   hooks.draw_rectangle(
       static_cast<std::int32_t>(width), 0, 199, 7, 2);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
 
   hooks.release_frame();
   hooks.select_surface(0);

@@ -29,7 +29,7 @@ void reset_direct_sound_dependencies() noexcept;
 
 // Native function 0x00474652. Stop the current sound and reset the fixed
 // two-dword sound state.
-void __fastcall stop_direct_sound_474652(DirectSoundState* state) noexcept;
+void __fastcall stop_direct_sound_play_direct_sound(DirectSoundState* state) noexcept;
 
 // Native function 0x0047467A. A nonzero restart flag maps to mode 0xFFFF;
 // zero maps to conditional mode one.
@@ -37,7 +37,7 @@ void __fastcall play_sound_reset(
     DirectSoundState* state, std::int32_t sound, std::int32_t restart) noexcept;
 
 // Native function 0x0047463F. Tail-forward to the stop/reset routine.
-void __fastcall stop_direct_sound_47463f(DirectSoundState* state) noexcept;
+void __fastcall stop_direct_sound_stop_direct_sound_adapter(DirectSoundState* state) noexcept;
 
 // Native function 0x004746AD. Play once with mode one and force enabled.
 void __fastcall play_direct_sound_forced(

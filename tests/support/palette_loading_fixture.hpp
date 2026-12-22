@@ -181,14 +181,14 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   auto& state = palette_blend_state();
   reset_palette_blend_state();
-  fill_bytes(state.palette_497770.data(), state.palette_497770.size(),
+  fill_bytes(state.palette_run.data(), state.palette_run.size(),
              vector.palette_seed, 7U, 3U);
-  fill_bytes(state.lookup_4b1b28.data(), state.lookup_4b1b28.size(),
+  fill_bytes(state.lookup_blend_indexed_bitmap.data(), state.lookup_blend_indexed_bitmap.size(),
              vector.palette_seed, 37U, 11U);
 
   auto& current = context();
   current.vector = &vector;
-  current.palette = state.palette_497770.data();
+  current.palette = state.palette_run.data();
   current.trace.clear();
   reset_palette_load_dependencies();
   palette_load_dependencies() = {
@@ -212,9 +212,9 @@ inline std::string run(const Vector& vector) {
   }
   return "name=" + vector.name + " trace=" + current.trace +
          " palette=" + hex32(crc32(
-             state.palette_497770.data(), state.palette_497770.size())) +
+             state.palette_run.data(), state.palette_run.size())) +
          " lookup=" + hex32(crc32(
-             state.lookup_4b1b28.data(), state.lookup_4b1b28.size()));
+             state.lookup_blend_indexed_bitmap.data(), state.lookup_blend_indexed_bitmap.size()));
 }
 
 }  // namespace palette_loading_test_support

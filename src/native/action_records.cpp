@@ -60,7 +60,7 @@ std::uint8_t __fastcall default_record_byte_2c(
 
 std::uint32_t __fastcall default_unit_field_00(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint8_t __fastcall default_entry_byte_11(
@@ -95,12 +95,12 @@ std::uint32_t __fastcall default_early_state_flag(
 
 std::uint8_t __fastcall default_entry_field_15(
     const void* entry, void*) noexcept {
-  return field_u8_41dd70(entry);
+  return field_u8_default_item_value(entry);
 }
 
 std::uint8_t __fastcall default_entry_field_16(
     const void* entry, void*) noexcept {
-  return field_u8_41ddb0(entry);
+  return field_u8_default_entry_field_16(entry);
 }
 
 constexpr ActionRecordDependencies kDefaultDependencies = {
@@ -114,7 +114,7 @@ constexpr ActionRecordDependencies kDefaultDependencies = {
     &default_early_state_flag,
     &default_entry_field_15,
     &default_entry_field_16,
-    &action_record_score_407c0e,
+    &action_record_score_default_record_score,
     &action_condition_class,
     &action_branch_class,
 };
@@ -161,7 +161,7 @@ void construct_unit_records() noexcept {
 }
 
 void destroy_unit_records() noexcept {
-  destroy_object_range_reverse_4814e0(
+  destroy_object_range_reverse_default_destroy_action_objects(
       differential_unit_record(0U), kUnitRecordStride,
       static_cast<std::int32_t>(kUnitRecordCount),
       &destroy_unit_record);
@@ -169,12 +169,12 @@ void destroy_unit_records() noexcept {
 
 void initialize_unit_records() noexcept {
   construct_unit_records();
-  register_exit_callback_0043E4AC();
+  register_fixed_exit_callback_slot_28();
 }
 
 std::uint32_t __cdecl unit_class_code(
     std::uint32_t unit_index) noexcept {
-  const auto value = field_u8_43e320(unit_record(unit_index));
+  const auto value = field_u8_default_state(unit_record(unit_index));
   switch (value) {
     case 0U: return 1U;
     case 1U:
@@ -217,7 +217,7 @@ std::uint32_t __cdecl action_branch_class(
   }
 }
 
-std::uint32_t __fastcall action_record_score_407c0e(
+std::uint32_t __fastcall action_record_score_default_record_score(
     const void* record, void*, std::uint32_t class_code) noexcept {
   auto& hooks = action_record_dependencies();
   std::uint8_t total = 0;

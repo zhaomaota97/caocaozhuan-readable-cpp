@@ -31,12 +31,12 @@ constexpr std::array<std::int32_t, 4> kModeControlIdentifiers = {
 
 std::uint32_t __fastcall default_read_viewport_width(
     void*, void*) noexcept {
-  return field_u32_455e44(window_layout_object());
+  return field_u32_default_width(window_layout_object());
 }
 
 std::uint32_t __fastcall default_read_viewport_height(
     void*, void*) noexcept {
-  return field_u32_455e6b(window_layout_object());
+  return field_u32_default_height(window_layout_object());
 }
 
 std::int32_t __stdcall default_get_window_rectangle(
@@ -193,7 +193,7 @@ void __fastcall bind_settings_window_controls(
     void* receiver, void*, void* dialog_handle) noexcept {
   auto* const embedded =
       static_cast<std::uint8_t*>(receiver) + kEmbeddedOffset;
-  store_u32_45f650(
+  store_u32_default_store_slot_4(
       embedded, static_cast<std::uint32_t>(
                     reinterpret_cast<std::uintptr_t>(dialog_handle)));
   position_settings_window(embedded, nullptr);
@@ -206,7 +206,7 @@ void __fastcall bind_settings_window_controls(
                 sizeof(enabled));
     auto& hooks = mode_dependencies;
     void* const dialog = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-        field_u32_45f670(embedded)));
+        field_u32_add_available_actions(embedded)));
     void* const control = hooks.get_dialog_item(
         dialog, kModeControlIdentifiers[index]);
     (void)hooks.enable_window(
@@ -225,14 +225,14 @@ void __fastcall position_embedded_settings_dialog(
   }
 
   const auto* const camera = window_layout_object();
-  const auto camera_x = field_u32_451a4f(camera);
-  const auto viewport_x = field_u32_451a93(camera);
+  const auto camera_x = field_u32_default_camera_x_slot_1(camera);
+  const auto viewport_x = field_u32_default_camera_x_slot_2(camera);
   const auto tile_x = static_cast<std::uint32_t>(x & 0xFFU) * 0x30U;
   const auto destination_x = camera_x + tile_x - viewport_x;
   std::memcpy(bytes + 8U, &destination_x, sizeof(destination_x));
 
-  const auto camera_y = field_u32_451a60(camera);
-  const auto viewport_y = field_u32_451aa4(camera);
+  const auto camera_y = field_u32_default_camera_y_slot_1(camera);
+  const auto viewport_y = field_u32_default_camera_y_slot_2(camera);
   const auto tile_y = static_cast<std::uint32_t>(y & 0xFFU) * 0x30U;
   const auto destination_y = camera_y + tile_y - viewport_y;
   std::memcpy(bytes + 12U, &destination_y, sizeof(destination_y));
@@ -248,8 +248,8 @@ void __fastcall reset_settings_mode_controls(
   std::memcpy(bytes + 0x40U, &zero, sizeof(zero));
 
   auto* const embedded = bytes + kEmbeddedOffset;
-  store_u32_45f650(embedded, 0);
-  store_u8_45ba9e(embedded, 0xFFU);
+  store_u32_default_store_slot_4(embedded, 0);
+  store_u8_reset_settings_mode_controls(embedded, 0xFFU);
   position_embedded_settings_dialog(embedded, nullptr, x, y);
 }
 

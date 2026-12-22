@@ -11,7 +11,7 @@ namespace {
 std::uint32_t __fastcall default_identity(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint8_t __fastcall default_class(

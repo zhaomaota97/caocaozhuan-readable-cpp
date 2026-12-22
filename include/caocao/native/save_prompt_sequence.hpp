@@ -11,7 +11,7 @@ using SavePromptTitleEntry = std::uint32_t (__cdecl*)(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept;
 
 struct SavePromptSequenceDependencies {
-  SavePromptNoArgEntry refresh_surface_41e68f;
+  SavePromptNoArgEntry refresh_surface_save_prompt_sequence_dependencies;
   SavePromptNoArgEntry refresh_palette;
   SavePromptStoreEntry store_mode;
   SavePromptTitleEntry run_title_action;

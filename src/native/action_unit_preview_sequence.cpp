@@ -55,31 +55,31 @@ std::uint8_t* __fastcall default_copy_coordinates(
 std::uintptr_t __fastcall default_record_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint32_t __fastcall default_camera_x(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451a93(object);
+  return field_u32_default_camera_x_slot_2(object);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451aa4(object);
+  return field_u32_default_camera_y_slot_2(object);
 }
 
 std::uint32_t __fastcall default_action_value(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(object);
+  return field_u32_default_attack_value(object);
 }
 
 std::uint32_t __fastcall default_unit_class(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 void __fastcall default_play_sound(
@@ -110,7 +110,7 @@ const ActionUnitPreviewSequenceDependencies kDefaultDependencies = {
     &default_copy_coordinates,
     &default_camera_x,
     &default_camera_y,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &wait_for_timing,
     &retain_render_frame,
     &draw_action_form_tile,
@@ -146,13 +146,13 @@ void run_preview(
     std::uint32_t pixel_x, std::uint32_t pixel_y) noexcept {
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, 4U);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
   hooks.retain_frame();
   hooks.draw_tile(
       static_cast<std::int32_t>(cell_x),
       static_cast<std::int32_t>(cell_y));
 
-  if (hooks.action_value_472c90(unit_record(selector), nullptr) == 0U) {
+  if (hooks.action_value_animate_action_unit_frames(unit_record(selector), nullptr) == 0U) {
     hooks.draw_map_unit(
         static_cast<std::int32_t>(pixel_x),
         static_cast<std::int32_t>(pixel_y), selector);
@@ -161,13 +161,13 @@ void run_preview(
         static_cast<std::int32_t>(pixel_x),
         static_cast<std::int32_t>(pixel_y), 0x30U, 0x30U, selector,
         reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(
-            hooks.lookup_container_47fa40(
+            hooks.lookup_container_render_map_region(
                 reinterpret_cast<void*>(kImageContainer), nullptr,
                 0x4000U, 0U, 4U))));
     hooks.release_frame();
     hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 2U);
-    hooks.wait_42c4e0();
+    hooks.wait_animate_action_unit_frames();
     hooks.retain_frame();
 
     const auto slot84 = load_u32(
@@ -200,21 +200,21 @@ void run_availability(
     std::uint32_t cell_x, std::uint32_t cell_y,
     std::uint32_t pixel_x, std::uint32_t pixel_y,
     std::uint32_t slot84) noexcept {
-  const auto available = hooks.saturating_subtract_47fa9e(
-      hooks.action_value_472c90(unit_record(selector), nullptr), slot84);
-  const auto class_id = hooks.unit_class_45f670(
+  const auto available = hooks.saturating_subtract_calculate_action_growth_4089cb_with_dependencies(
+      hooks.action_value_animate_action_unit_frames(unit_record(selector), nullptr), slot84);
+  const auto class_id = hooks.unit_class_action_panel_initialize_dependencies(
       unit_record(selector), nullptr);
-  const auto score = hooks.action_score_40721b(
+  const auto score = hooks.action_score_action_unit_frame_animation_dependencies(
       reinterpret_cast<const void*>(
           kActionScores + class_id * kActionScoreStride),
       nullptr);
   if (available < score / 5U) {
-    hooks.set_bits_442718(unit_record_mutable(selector), nullptr, 0x20U);
+    hooks.set_bits_action_restore_unit_dependencies(unit_record_mutable(selector), nullptr, 0x20U);
   }
 
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimingState), nullptr, 4U);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
   hooks.retain_frame();
   hooks.draw_tile(
       static_cast<std::int32_t>(cell_x),
@@ -255,10 +255,10 @@ void __fastcall update_action_unit_preview(
         reinterpret_cast<const std::uint8_t*>(coordinates));
 
     const auto camera_x = static_cast<std::int32_t>(
-        hooks.camera_x_451a93(
+        hooks.camera_x_animate_action_unit_frames(
             reinterpret_cast<const void*>(kCameraState), nullptr));
     const auto camera_y = static_cast<std::int32_t>(
-        hooks.camera_y_451aa4(
+        hooks.camera_y_animate_action_unit_frames(
             reinterpret_cast<const void*>(kCameraState), nullptr));
     const auto cell_x = static_cast<std::int32_t>(
         static_cast<std::uint32_t>(load_u8(receiver, 0x425U))) -

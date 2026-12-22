@@ -104,7 +104,7 @@ void* game_window() noexcept {
 void* size_window() noexcept {
   return reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(
-          window_layout_snapshot().size_window_4b6a8c));
+          window_layout_snapshot().size_window_window_layout_snapshot));
 }
 
 void send_command(std::uint32_t command, std::uint32_t parameter) noexcept {
@@ -230,13 +230,13 @@ void update_checked_game_menu_state(
   }
 }
 
-void update_selected_game_menu_state_426ba3() noexcept {
+void update_selected_game_menu_state_menu_state_slot_1() noexcept {
   update_checked_game_menu_state(
       discard_word());
 }
 
-void update_selected_game_menu_state_42979e() noexcept {
-  update_selected_game_menu_state_426ba3();
+void update_selected_game_menu_state_menu_state_slot_2() noexcept {
+  update_selected_game_menu_state_menu_state_slot_1();
 }
 
 }  // namespace caocao::native

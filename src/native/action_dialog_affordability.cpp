@@ -70,7 +70,7 @@ std::uint32_t __fastcall default_class_index(
 
 std::uint32_t __fastcall default_field(
     const void* object, void*) noexcept {
-  return field_u32_41a170(object);
+  return field_u32_default_field(object);
 }
 
 std::uint32_t __cdecl default_display(
@@ -113,7 +113,7 @@ std::int32_t __stdcall default_set_dialog_int(
 
 std::uint8_t __fastcall default_action_icon(
     void* object, void*, std::uint32_t index) noexcept {
-  return unit_action_icon_40d51b(
+  return unit_action_icon_main(
       static_cast<std::uint8_t*>(object),
       reinterpret_cast<const std::uint8_t*>(kUnitEntryTable4a1140), index);
 }
@@ -231,11 +231,11 @@ void __fastcall apply_action_dialog_affordability(
       static_cast<std::uint32_t>(selected[2]);
   const auto value = hooks.condition(
       entry, unused_edx, modifier);
-  (void)hooks.current_40e1d0(action_state(), unused_edx);
+  (void)hooks.current_validate_action_record(action_state(), unused_edx);
 
   char text[128]{};
   const auto band = hooks.band(entry, unused_edx);
-  const auto identity = hooks.identity_45f710(entry, unused_edx);
+  const auto identity = hooks.identity_apply_action_dialog_affordability(entry, unused_edx);
   if (band == 2U) {
     hooks.format_primary(text, identity, value);
   } else {
@@ -245,7 +245,7 @@ void __fastcall apply_action_dialog_affordability(
   hooks.begin_capture(receiver, unused_edx);
   const auto primary_index = hooks.class_index(
       action_state(), unused_edx);
-  const auto primary_object = hooks.field_41a170(
+  const auto primary_object = hooks.field_resize_help_dialog_slot_1(
       secondary_record(primary_index), unused_edx);
   const auto dialog = load_value<void*>(receiver, kDialogOffset);
   const auto displayed = hooks.display(
@@ -260,26 +260,26 @@ void __fastcall apply_action_dialog_affordability(
     hooks.add_current(action_state(), unused_edx, value);
     (void)hooks.set_dialog_int(
         dialog, kCurrentValueControl,
-        hooks.current_40e1d0(action_state(), unused_edx), 0);
+        hooks.current_validate_action_record(action_state(), unused_edx), 0);
 
     const auto slot = selected[1];
     if (slot < kMaximumActionSlots) {
-      const auto icon = hooks.action_icon_40d51b(
+      const auto icon = hooks.action_icon_action_dialog_affordability_dependencies(
           action_state(), unused_edx, slot);
       if (icon != 0xFFU) {
-        const auto target_identity = hooks.identity_45f710(
+        const auto target_identity = hooks.identity_apply_action_dialog_affordability(
             unit_entry(icon), unused_edx);
-        const auto source_identity = hooks.identity_45f710(
+        const auto source_identity = hooks.identity_apply_action_dialog_affordability(
             entry, unused_edx);
         hooks.format_conversion(
             text, selected[2], source_identity, target_identity);
         const auto secondary_index = hooks.class_index(
             action_state(), unused_edx);
-        const auto secondary_object = hooks.field_41a170(
+        const auto secondary_object = hooks.field_resize_help_dialog_slot_1(
             secondary_record(secondary_index), unused_edx);
         (void)hooks.display(
             dialog, secondary_object, text, kSecondaryDisplayMode);
-        if (hooks.adjust_40da45(action_state(), unused_edx, icon) == 1U) {
+        if (hooks.adjust_action_dialog_affordability_dependencies(action_state(), unused_edx, icon) == 1U) {
           hooks.register_command(
               load_value<void*>(receiver, kCommandReceiverOffset),
               unused_edx, icon);

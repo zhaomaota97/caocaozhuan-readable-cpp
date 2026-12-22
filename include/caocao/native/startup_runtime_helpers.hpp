@@ -45,6 +45,6 @@ std::uint32_t __cdecl dispatch_exception_or_abort(
 
 // Native function 0x004827DE. Tail-forward to 0x00483E80 and preserve the EAX
 // result if the native termination path is replaced by a returning test hook.
-std::uint32_t __cdecl abort_via_483e80_4827de() noexcept;
+std::uint32_t __cdecl abort_via_run() noexcept;
 
 }  // namespace caocao::native

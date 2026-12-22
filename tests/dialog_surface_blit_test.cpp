@@ -8,8 +8,8 @@ int main() {
     (void)dialog_surface_blit_test_support::run(vector);
   }
   const auto& hooks = caocao::native::dialog_surface_blit_dependencies();
-  return hooks.configure_surface_47d1f1 != nullptr &&
-      hooks.lookup_container_47fa40 != nullptr &&
-      hooks.draw_bitmap_47e09b != nullptr &&
+  return hooks.configure_surface_render_title_list_row != nullptr &&
+      hooks.lookup_container_render_map_region != nullptr &&
+      hooks.draw_bitmap_draw_map_viewport_border != nullptr &&
       hooks.copy_bytes != nullptr ? 0 : 2;
 }

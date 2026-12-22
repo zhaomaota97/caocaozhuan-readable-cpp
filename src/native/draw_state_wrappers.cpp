@@ -58,24 +58,24 @@ void reset_draw_state_wrapper_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint32_t __fastcall draw_state_7128b_40e310(
+std::uint32_t __fastcall draw_state_run_slot_1(
     void*, void*, std::uint32_t device_context,
     std::uint32_t window) noexcept {
-  return draw_state_wrapper_dependencies().draw_7128b(
+  return draw_state_wrapper_dependencies().draw_draw_state_wrapper_dependencies_slot_1(
       device_context, window, 1U, 0U);
 }
 
-std::uint32_t __fastcall draw_state_7158b_40e340(
+std::uint32_t __fastcall draw_state_default_draw_state(
     void*, void*, std::uint32_t device_context,
     std::uint32_t window) noexcept {
-  return draw_state_wrapper_dependencies().draw_7158b(
+  return draw_state_wrapper_dependencies().draw_draw_state_wrapper_dependencies_slot_2(
       device_context, window, 1U, 0U);
 }
 
-std::uint32_t __fastcall draw_state_71981_40e370(
+std::uint32_t __fastcall draw_state_run_slot_2(
     void*, void*, std::uint32_t device_context,
     std::uint32_t window) noexcept {
-  return draw_state_wrapper_dependencies().draw_71981(
+  return draw_state_wrapper_dependencies().draw_draw_state_wrapper_dependencies_slot_3(
       device_context, window, 1U, 0U, 0U);
 }
 

@@ -115,16 +115,16 @@ void __fastcall draw_map_picture_overlay(
     hooks.pump_message();
     hooks.select_surface(4);
     hooks.set_surface_mode(7U);
-    hooks.configure_surface_47d1f1(0U, 0x1FU, 0U);
+    hooks.configure_surface_render_title_list_row(0U, 0x1FU, 0U);
 
     auto* const bytes = static_cast<std::uint8_t*>(object);
     const auto frame = static_cast<std::uint32_t>(bytes[0x18]);
     const auto offset = frame * kMinimapFrameStride + kMinimapFrameOffset;
     auto* const bitmap = reinterpret_cast<const std::uint8_t*>(
-        static_cast<std::uintptr_t>(hooks.lookup_container_47fa40(
+        static_cast<std::uintptr_t>(hooks.lookup_container_render_map_region(
             reinterpret_cast<void*>(kTextureContainer4aeb50), nullptr,
             offset, 0U, 4U)));
-    hooks.draw_bitmap_47e09b(0, 0, kMinimapFrameWidth,
+    hooks.draw_bitmap_draw_map_viewport_border(0, 0, kMinimapFrameWidth,
                              kMinimapFrameHeight, bitmap);
     hooks.select_surface(0);
     bytes[0x18] = static_cast<std::uint8_t>((frame + 1U) & 3U);

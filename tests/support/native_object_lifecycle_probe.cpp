@@ -101,31 +101,31 @@ std::uint32_t __stdcall unlink_map(
   event("u=" + tag(address(value)) + ':' + hex32(key));
   return active->target_key == key || active->target_key == 0x99999999U;
 }
-void __fastcall owned_4624cf(void* value) noexcept {
+void __fastcall owned_main_slot_1(void* value) noexcept {
   event("c=" + tag(address(value)));
 }
-void __fastcall owned_46250e(void* value) noexcept {
+void __fastcall owned_main_slot_2(void* value) noexcept {
   event("C=" + tag(address(value)));
 }
-void __fastcall helper_4628be(void* value) noexcept {
+void __fastcall helper_main(void* value) noexcept {
   event("b=" + tag(address(value)));
 }
-void __fastcall base_46279f(void* value) noexcept {
+void __fastcall base_main(void* value) noexcept {
   event("p=" + tag(address(value)));
 }
-void __fastcall subobject_40e1f0(void* value) noexcept {
+void __fastcall subobject_main(void* value) noexcept {
   event("s=" + tag(address(value)));
 }
-void __fastcall layout_463c83(void* value) noexcept {
+void __fastcall layout_main(void* value) noexcept {
   event("l=" + tag(address(value)));
 }
-void __fastcall vtable_475830(void* value) noexcept {
+void __fastcall vtable_main(void* value) noexcept {
   event("v=" + tag(address(value)));
 }
-void __fastcall windows_475790(void* value) noexcept {
+void __fastcall windows_main(void* value) noexcept {
   event("w=" + tag(address(value)));
 }
-void __stdcall layout_range_4814e0(
+void __stdcall layout_range_main(
     void* base, std::uint32_t stride, std::int32_t count,
     std::uint32_t destructor_address) noexcept {
   event("r=" + tag(address(base)) + ':' + hex32(stride) + ':' +
@@ -171,8 +171,8 @@ std::vector<Vector> load_vectors(const char* path) {
 
 std::uint32_t invoke(const Vector& vector) {
   switch (vector.operation) {
-    case 0x004624CFU: destroy_owned_object_4624cf(object); return 0;
-    case 0x0046250EU: destroy_owned_object_46250e(object); return 0;
+    case 0x004624CFU: destroy_owned_object_native_object_lifecycle_dependencies_slot_1(object); return 0;
+    case 0x0046250EU: destroy_owned_object_native_object_lifecycle_dependencies_slot_2(object); return 0;
     case 0x00462696U:
       return unlink_window_tracker(map, vector.target_key);
     case 0x004628BEU: destroy_base_object_helper(object); return 0;
@@ -182,11 +182,11 @@ std::uint32_t invoke(const Vector& vector) {
     case 0x004727F0U:
       return destroy_base_heap_object(object, vector.flags) == object;
     case 0x0040E1F0U: destroy_subobject(object); return 0;
-    case 0x00463C83U: destroy_layout_object_463c83(object); return 0;
+    case 0x00463C83U: destroy_layout_object_native_object_lifecycle_dependencies(object); return 0;
     case 0x00475830U: destroy_vtable_object(object); return 0;
     case 0x00475790U: destroy_windows_object(object); return 0;
-    case 0x00475730U: destroy_layout_object_475730(object); return 0;
-    case 0x004757F0U: destroy_layout_range_4757f0(object); return 0;
+    case 0x00475730U: destroy_layout_object_invoke(object); return 0;
+    case 0x004757F0U: destroy_layout_range_destroy_layout_object(object); return 0;
     case 0x0040E120U: destroy_text_window_object(object); return 0;
     case 0x004756A0U: destroy_text_composite_object(object); return 0;
     default: return 0xffffffffU;
@@ -199,19 +199,19 @@ int main(int argc, char** argv) {
   if (argc < 2 || argc > 3) return 2;
   try {
     auto& hooks = native_object_lifecycle_dependencies();
-    hooks.free_heap_block_481020 = &free_block;
+    hooks.free_heap_block_default_free_heap_block = &free_block;
     hooks.unlink_window_tracker = &unlink_map;
-    hooks.destroy_layout_range_4814e0 = &layout_range_4814e0;
+    hooks.destroy_layout_range_native_object_lifecycle_dependencies = &layout_range_main;
     hooks.destroy_heap_object = &heap_destroy;
     hooks.destroy_base_heap_object = &base_heap_destroy;
-    hooks.destroy_owned_object_4624cf = &owned_4624cf;
-    hooks.destroy_owned_object_46250e = &owned_46250e;
-    hooks.destroy_base_object_helper = &helper_4628be;
-    hooks.destroy_base_object = &base_46279f;
-    hooks.destroy_subobject = &subobject_40e1f0;
-    hooks.destroy_layout_object_463c83 = &layout_463c83;
-    hooks.destroy_vtable_object = &vtable_475830;
-    hooks.destroy_windows_object = &windows_475790;
+    hooks.destroy_owned_object_native_object_lifecycle_dependencies_slot_1 = &owned_main_slot_1;
+    hooks.destroy_owned_object_native_object_lifecycle_dependencies_slot_2 = &owned_main_slot_2;
+    hooks.destroy_base_object_helper = &helper_main;
+    hooks.destroy_base_object = &base_main;
+    hooks.destroy_subobject = &subobject_main;
+    hooks.destroy_layout_object_native_object_lifecycle_dependencies = &layout_main;
+    hooks.destroy_vtable_object = &vtable_main;
+    hooks.destroy_windows_object = &windows_main;
     set_set_window_long_entry(&set_window_long);
 
     for (const auto& vector : load_vectors(argv[1])) {

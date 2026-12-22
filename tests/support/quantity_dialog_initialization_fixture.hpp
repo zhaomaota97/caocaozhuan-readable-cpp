@@ -109,7 +109,7 @@ inline Output run(const Vector& vector) {
   state.object_base = buffer.data();
   using namespace caocao::native;
   quantity_dialog_initialization_dependencies() = {&initialize};
-  const auto result = initialize_quantity_dialog_46dd57(
+  const auto result = initialize_quantity_dialog_default_calculate(
       buffer.data(), nullptr,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)),
       vector.action, vector.factor, vector.flag);

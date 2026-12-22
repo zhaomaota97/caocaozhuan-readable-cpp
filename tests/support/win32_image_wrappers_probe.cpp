@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
       std::array<std::uintptr_t, 2> holder = {
           arguments[0], arguments[1]};
       if (address == 0x0040b17fU) {
-        result = caocao::native::destroy_image_list_40b17f(holder.data());
+        result = caocao::native::destroy_image_list_default_destroy_image_list(holder.data());
         if (call_count == 0U) result = 0xFFFFFFFFU;
       } else {
         result = reinterpret_cast<std::uintptr_t>(
@@ -295,9 +295,9 @@ int main(int argc, char** argv) {
     } else if (address == 0x0040b518U || address == 0x0040b8e0U) {
       std::array<std::uintptr_t, 1> holder = {arguments[0]};
       if (address == 0x0040b518U) {
-        caocao::native::delete_palette_object_40b518(holder.data());
+        caocao::native::delete_palette_object_default_delete_palette_slot_1(holder.data());
       } else {
-        caocao::native::delete_palette_object_40b8e0(holder.data());
+        caocao::native::delete_palette_object_default_delete_palette_slot_2(holder.data());
       }
       captured[1] = holder[0];
       result = 0U;

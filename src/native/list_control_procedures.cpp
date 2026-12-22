@@ -60,12 +60,12 @@ __declspec(naked) std::uint32_t __stdcall call_thiscall_u32x4_return_raw(
 
 std::uint32_t __fastcall default_table_byte(
     void* object, void*, std::uint32_t index) noexcept {
-  return indexed_byte_443070(object, index);
+  return indexed_byte_default_indexed_class_byte(object, index);
 }
 
 std::uint32_t __fastcall default_table_value(
     void* object, void*, std::uint32_t index) noexcept {
-  return indexed_byte_443090(object, index);
+  return indexed_byte_unit_chance_stat(object, index);
 }
 
 std::int32_t __fastcall default_query_vtable_54(
@@ -95,14 +95,14 @@ int default_format_literal(void* output, const char* format) noexcept {
   return ::wsprintfA(static_cast<LPSTR>(output), format);
 }
 
-void __fastcall default_store_45f650(
+void __fastcall default_store_reset_list_control_procedure_dependencies_slot_2(
     void* object, void*, std::uintptr_t value) noexcept {
-  store_u32_45f650(object, static_cast<std::uint32_t>(value));
+  store_u32_default_store_slot_4(object, static_cast<std::uint32_t>(value));
 }
 
-void __fastcall default_store_472a30(
+void __fastcall default_store_reset_list_control_procedure_dependencies_slot_1(
     void* object, void*, std::uintptr_t value) noexcept {
-  store_u32_472a30(object, static_cast<std::uint32_t>(value));
+  store_u32_default_store_slot_2(object, static_cast<std::uint32_t>(value));
 }
 
 template <std::uintptr_t kAddress>
@@ -138,8 +138,8 @@ ListControlProcedureDependencies current_dependencies = {
     &default_query_vtable_54,
     &default_format_number,
     &default_format_literal,
-    &default_store_45f650,
-    &default_store_472a30,
+    &default_store_reset_list_control_procedure_dependencies_slot_2,
+    &default_store_reset_list_control_procedure_dependencies_slot_1,
     &default_dispatch<0x0046AA02U>,
     &default_route,
     &default_dispatch<0x0046C065U>,
@@ -216,8 +216,8 @@ void reset_list_control_procedure_dependencies() noexcept {
       &default_query_vtable_54,
       &default_format_number,
       &default_format_literal,
-      &default_store_45f650,
-      &default_store_472a30,
+      &default_store_reset_list_control_procedure_dependencies_slot_2,
+      &default_store_reset_list_control_procedure_dependencies_slot_1,
       &default_dispatch<0x0046AA02U>,
       &default_route,
       &default_dispatch<0x0046C065U>,
@@ -284,43 +284,43 @@ std::uint32_t __fastcall format_list_control_value(
 }
 #endif
 
-std::uint32_t __stdcall list_control_window_46ce1c(
+std::uint32_t __stdcall list_control_window_run_slot_1(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = list_control_procedure_dependencies();
   auto& state = list_control_procedure_state();
   return dispatch_window_message(
-      state.receiver_4b68d8, hooks.store_45f650, hooks.dispatch_46aa02,
+      state.receiver_list_control_procedure_state_slot_1, hooks.store_list_control_window, hooks.dispatch_list_control_procedure_dependencies_slot_1,
       window, message, wparam, lparam);
 }
 
-std::uint32_t __stdcall list_control_window_46cea9(
+std::uint32_t __stdcall list_control_window_run_slot_2(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = list_control_procedure_dependencies();
   auto& state = list_control_procedure_state();
   return dispatch_window_message(
-      state.receiver_4b68dc, hooks.store_45f650, hooks.dispatch_46b7ce,
+      state.receiver_list_control_procedure_state_slot_2, hooks.store_list_control_window, hooks.dispatch_list_control_procedure_dependencies_slot_2,
       window, message, wparam, lparam);
 }
 
-std::uint32_t __stdcall list_control_window_46cf36(
+std::uint32_t __stdcall list_control_window_run_slot_3(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = list_control_procedure_dependencies();
   auto& state = list_control_procedure_state();
   return dispatch_window_message(
-      state.receiver_4b68e0, hooks.store_45f650, hooks.dispatch_46c065,
+      state.receiver_list_control_procedure_state_slot_3, hooks.store_list_control_window, hooks.dispatch_list_control_procedure_dependencies_slot_3,
       window, message, wparam, lparam);
 }
 
-std::uint32_t __stdcall list_control_window_46d00b(
+std::uint32_t __stdcall list_control_window_run_slot_4(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept {
   auto& hooks = list_control_procedure_dependencies();
   auto& state = list_control_procedure_state();
   return dispatch_window_message(
-      state.receiver_4b68e4, hooks.store_472a30, hooks.dispatch_4680e7,
+      state.receiver_list_control_procedure_state_slot_4, hooks.store_action_dialog_constructor_dependencies_slot_1, hooks.dispatch_list_control_procedure_dependencies_slot_4,
       window, message, wparam, lparam);
 }
 

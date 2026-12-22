@@ -45,13 +45,13 @@ using MapPhaseFormatEntry = void(__cdecl*)(
 
 struct MapPhaseTransitionDependencies {
   MapPhaseMethodValueEntry initialize_checkerboard;
-  MapPhaseNoArgEntry pump_messages_47eac4;
+  MapPhaseNoArgEntry pump_messages_render_campaign_transition;
   MapPhaseScrollEntry refresh_map_column;
   MapPhaseClientRectEntry get_client_rectangle;
   MapPhaseNoArgEntry retain_frame;
   MapPhaseOffsetTextEntry render_offset_text;
-  MapPhaseConfigureSurfaceEntry configure_surface_47d239;
-  MapPhaseDrawTextEntry draw_text_41e9b4;
+  MapPhaseConfigureSurfaceEntry configure_surface_render_campaign_transition;
+  MapPhaseDrawTextEntry draw_text_render_campaign_transition;
   MapPhaseNoArgEntry release_frame;
   MapPhaseDeadlineEntry set_deadline;
   MapPhaseNoArgEntry wait_for_deadline;

@@ -28,7 +28,7 @@ void* __fastcall default_construct_layout(void* object, void* edx) noexcept {
 
 void* __fastcall default_construct_composite(void* object, void* edx) noexcept {
   (void)edx;
-  return initialize_text_composite_43e340(object);
+  return initialize_text_composite_default_construct_composite(object);
 }
 
 void __fastcall default_set_text(
@@ -38,12 +38,12 @@ void __fastcall default_set_text(
 
 std::int32_t __fastcall default_open_dialog_11a(
     void* object, void* edx, void* parent) noexcept {
-  return narrow_dialog_result(open_dialog_46eafc(object, edx, parent));
+  return narrow_dialog_result(open_dialog_default_open_dialog_11a(object, edx, parent));
 }
 
 std::int32_t __fastcall default_open_dialog_f2(
     void* object, void* edx, void* parent) noexcept {
-  return narrow_dialog_result(open_dialog_46eba9(object, edx, parent));
+  return narrow_dialog_result(open_dialog_default_open_dialog_f2(object, edx, parent));
 }
 
 void __fastcall default_destroy_layout(void* object, void* edx) noexcept {

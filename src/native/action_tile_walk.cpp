@@ -37,11 +37,11 @@ const void* unit_record(std::uint8_t unit) noexcept {
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return global_state_snapshot().value_4b422c;
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t __cdecl default_map_height() noexcept {
-  return global_state_snapshot().value_4b422d;
+  return global_state_snapshot().value_default_map_height;
 }
 
 std::uintptr_t default_range_cell(
@@ -85,7 +85,7 @@ bool __cdecl default_unit_is_first_group(const void* record) noexcept {
 }
 
 std::uint32_t __cdecl default_unit_value(const void* record) noexcept {
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uintptr_t __cdecl default_append_candidate(

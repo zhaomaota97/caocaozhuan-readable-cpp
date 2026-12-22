@@ -12,9 +12,9 @@ using ActionDialogRefreshWindowEntry = void(__fastcall*)(
     void* receiver, void* unused_edx) noexcept;
 
 struct ActionDialogRecordRefreshDependencies {
-  ActionDialogRefreshFieldEntry field_472f30;
-  ActionDialogRefreshPredicateEntry predicate_407907;
-  ActionDialogRefreshWindowEntry refresh_46403f;
+  ActionDialogRefreshFieldEntry field_action_dialog_record_refresh_dependencies;
+  ActionDialogRefreshPredicateEntry predicate_action_dialog_record_refresh_dependencies;
+  ActionDialogRefreshWindowEntry refresh_action_dialog_record_refresh_dependencies;
 };
 
 ActionDialogRecordRefreshDependencies&

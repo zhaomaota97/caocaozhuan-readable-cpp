@@ -61,13 +61,13 @@ std::uintptr_t __fastcall default_lookup(
 std::uint32_t __fastcall default_record_field(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(object);
+  return field_u32_default_attack_value(object);
 }
 
 std::uintptr_t __fastcall default_record_coordinates(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(object);
+  return pointer_offset_default_coordinates(object);
 }
 
 constexpr UnitSpriteSelectionDependencies kDefaultSelectionDependencies = {
@@ -82,7 +82,7 @@ constexpr UnitSpriteSelectionDependencies kDefaultSelectionDependencies = {
 constexpr UnitImageRenderDependencies kDefaultImageDependencies = {
     &default_record_coordinates,
     &action_code_at_tile,
-    &field_u8_43e320,
+    &field_u8_default_state,
     &default_mode,
     &default_lookup,
     &copy_bytes,
@@ -123,10 +123,10 @@ void draw_status_icon(
   const auto odd = (mode & 1U) != 0U;
   const auto draw = [&](std::uint32_t texture_offset,
                         std::int32_t offset_x) {
-    const auto bitmap = hooks.lookup_container_47fa40(
+    const auto bitmap = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kTextureContainer), nullptr,
         texture_offset, 0U, 4U);
-    hooks.draw_bitmap_451913(
+    hooks.draw_bitmap_render_map_region(
         x + offset_x, y, 0x10U, 0x10,
         reinterpret_cast<const std::uint8_t*>(bitmap), 4U);
   };
@@ -190,7 +190,7 @@ std::uintptr_t __cdecl select_unit_sprite(
   const auto predicate = hooks.field_predicate(record, nullptr) != 0U;
   std::uint32_t sprite_class = 9U;
   if (!predicate) {
-    const auto unit_class = hooks.unit_class_43e515(unit_index);
+    const auto unit_class = hooks.unit_class_unit_sprite_selection_dependencies(unit_index);
     sprite_class = has_24 ? unit_class + 6U : unit_class << 1U;
   }
   if (!has_24) {
@@ -201,7 +201,7 @@ std::uintptr_t __cdecl select_unit_sprite(
     }
   }
   const auto offset = unit_index * 0x6300U + sprite_class * 0x900U;
-  return hooks.lookup_container_47fa40(
+  return hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kSpriteContainer), nullptr,
       offset, 0U, 4U);
 }
@@ -213,7 +213,7 @@ void __cdecl render_unit_image(
   auto& hooks = image_dependencies;
   alignas(4) std::array<std::uint8_t, 0x1000> foreground{};
   alignas(4) std::array<std::uint8_t, 0x1000> overlay{};
-  hooks.copy_47fcfd(pixels, foreground.data(), width * height);
+  hooks.copy_preview_action_special_image(pixels, foreground.data(), width * height);
 
   auto* const record = differential_unit_record(unit_index & 0xffU);
   const auto coordinates = hooks.record_coordinates(record, nullptr);
@@ -240,7 +240,7 @@ void __cdecl render_unit_image(
       break;
   }
   if (terrain_offset != 0U) {
-    const auto texture = hooks.lookup_container_47fa40(
+    const auto texture = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kTextureContainer), nullptr,
         terrain_offset, 0U, 4U);
     hooks.masked_copy(
@@ -250,7 +250,7 @@ void __cdecl render_unit_image(
   }
 
   if (action == 13U) {
-    const auto unit_class = hooks.class_byte_43e320(record);
+    const auto unit_class = hooks.class_byte_render_unit_image(record);
     const auto parity = static_cast<std::uint32_t>(
         hooks.condition_mode() & 1U) * width * height;
     std::uint32_t offset = 0U;
@@ -270,27 +270,27 @@ void __cdecl render_unit_image(
       default:
         break;
     }
-    const auto source = hooks.lookup_container_47fa40(
+    const auto source = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kTextureContainer), nullptr,
         offset, 0U, 4U);
     if (unit_class == 1U) {
-      hooks.reverse_rows_41ee53(
+      hooks.reverse_rows_render_unit_image(
           static_cast<std::uint16_t>(width), static_cast<std::int32_t>(height),
           source, reinterpret_cast<std::uintptr_t>(overlay.data()));
     } else {
-      hooks.copy_47fcfd(reinterpret_cast<const void*>(source),
+      hooks.copy_preview_action_special_image(reinterpret_cast<const void*>(source),
                         overlay.data(), width * height);
     }
     hooks.masked_copy(
         foreground.data(), overlay.data(), width, height, 0U);
   }
 
-  hooks.draw_bitmap_451913(
+  hooks.draw_bitmap_render_map_region(
       x, y, width, static_cast<std::int32_t>(height),
       foreground.data(), 4U);
 
   if (action == 13U) {
-    const auto unit_class = hooks.class_byte_43e320(record);
+    const auto unit_class = hooks.class_byte_render_unit_image(record);
     const auto parity = static_cast<std::uint32_t>(
         hooks.condition_mode() & 1U) * 0x900U;
     std::uint32_t offset = 0U;
@@ -301,18 +301,18 @@ void __cdecl render_unit_image(
       case 3: offset = 0xe5c0U + parity; break;
       default: break;
     }
-    const auto source = hooks.lookup_container_47fa40(
+    const auto source = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kTextureContainer), nullptr,
         offset, 0U, 4U);
     if (unit_class == 1U) {
-      hooks.reverse_rows_41ee53(
+      hooks.reverse_rows_render_unit_image(
           0x30U, 0x30, source,
           reinterpret_cast<std::uintptr_t>(foreground.data()));
     } else {
-      hooks.copy_47fcfd(reinterpret_cast<const void*>(source),
+      hooks.copy_preview_action_special_image(reinterpret_cast<const void*>(source),
                         foreground.data(), 0x900U);
     }
-    hooks.draw_bitmap_451913(
+    hooks.draw_bitmap_render_map_region(
         static_cast<std::int32_t>(x + ((width - 0x30U) >> 1U)),
         static_cast<std::int32_t>(y + ((height - 0x30U) >> 1U)),
         0x30U, 0x30, foreground.data(), 4U);
@@ -326,17 +326,17 @@ void __cdecl draw_map_unit(
   auto* const record = hooks.unit_record(unit_index & 0xffU);
   const auto source = static_cast<std::uintptr_t>(
       hooks.select_sprite(unit_index));
-  hooks.copy_47fcfd(reinterpret_cast<const void*>(source),
+  hooks.copy_preview_action_special_image(reinterpret_cast<const void*>(source),
                     pixels.data(), 0x900U);
 
   if (hooks.block_mask(record, nullptr, 2U) != 0U &&
       hooks.block_mask(record, nullptr, 4U) != 0U &&
-      hooks.field_472c90(record, nullptr) != 0U) {
-    hooks.tint_430480(pixels.data(), 0x30, 0x30, 4U);
+      hooks.field_window_at(record, nullptr) != 0U) {
+    hooks.tint_map_unit_draw_dependencies(pixels.data(), 0x30, 0x30, 4U);
   }
   if (hooks.record_mask(record, nullptr, 0x10U) != 0U &&
       (hooks.condition_mode() & 3U) > 1U) {
-    hooks.adjust_43053e(pixels.data(), 0x30, 0x30, 4U, 8U, 4U);
+    hooks.adjust_action_unit_frame_animation_dependencies(pixels.data(), 0x30, 0x30, 4U, 8U, 4U);
   }
 
   hooks.render_image(x, y, 0x30U, 0x30, unit_index, pixels.data());

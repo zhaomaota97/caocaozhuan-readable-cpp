@@ -216,7 +216,7 @@ std::uint16_t record_word(std::uint16_t index, std::size_t offset) {
   const auto snapshot = game_status_snapshot();
   std::uint16_t value = 0U;
   std::memcpy(&value,
-              snapshot.objects_49cf68.data() +
+              snapshot.objects_game_status_snapshot.data() +
                   static_cast<std::size_t>(index) * 0x40U + offset,
               sizeof(value));
   return value;
@@ -226,7 +226,7 @@ std::uint32_t record_u32(std::uint16_t index, std::size_t offset) {
   const auto snapshot = game_status_snapshot();
   std::uint32_t value = 0U;
   std::memcpy(&value,
-              snapshot.objects_49cf68.data() +
+              snapshot.objects_game_status_snapshot.data() +
                   static_cast<std::size_t>(index) * 0x40U + offset,
               sizeof(value));
   return value;
@@ -243,8 +243,8 @@ int main() {
 
   const std::uint16_t identifier[2] = {0x1000U, 0U};
   auto* coordinates = static_cast<std::uint32_t*>(
-      status_record_coordinates_4289f8(identifier));
-  check(coordinates == status_record_coordinates_49ced8());
+      status_record_coordinates_default_status_coordinates(identifier));
+  check(coordinates == status_record_coordinates_build_status_path());
   check(coordinates[0] == 0x0012U && coordinates[1] == 0x0034U);
   check(classify_status_record(identifier) == 3U);
 
@@ -259,7 +259,7 @@ int main() {
   set_word(0x0049cf68U + 7U * 0x40U + 0x2cU, 0xbbbbU);
   set_word(0x0049cf68U + 7U * 0x40U + 0x2eU, 0xccccU);
   set_differential_byte_table_byte(0x1000U, 1U, 0x5aU);
-  status_record_dependencies().render_status_map_428b05 =
+  status_record_dependencies().render_status_map_status_record_dependencies =
       &render_status_map;
   render_calls = 0U;
   check(configure_status_record(0x1001, 0x1000, 9) == 0U);
@@ -276,7 +276,7 @@ int main() {
   check(render_calls == 0U);
 
   const std::uint16_t missing[2] = {0x7777U, 0U};
-  check(status_record_coordinates_4289f8(missing) == nullptr);
+  check(status_record_coordinates_default_status_coordinates(missing) == nullptr);
   check(classify_status_record(missing) == 0xffU);
   check(clear_status_record(0x7777) == 0xffffU);
 
@@ -483,7 +483,7 @@ int main() {
       &scripted_resource_reset;
   status_record_dependencies().open_resource =
       &scripted_resource_open;
-  status_record_dependencies().decode_resource_41fc89 =
+  status_record_dependencies().decode_resource_initialize_status_record_slot =
       &scripted_resource_decode;
   status_record_dependencies().close_resource =
       &scripted_resource_close;

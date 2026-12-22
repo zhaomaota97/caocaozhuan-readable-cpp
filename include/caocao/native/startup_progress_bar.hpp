@@ -30,7 +30,7 @@ struct StartupProgressBarDependencies {
   StartupProgressSurfaceEntry select_surface;
   StartupProgressVoidEntry retain_frame;
   StartupProgressModeEntry set_surface_mode;
-  StartupProgressConfigureEntry configure_surface_47d1f1;
+  StartupProgressConfigureEntry configure_surface_render_title_list_row;
   StartupProgressPaletteLookupEntry lookup_palette;
   StartupProgressPaletteEntry expand_palette;
   StartupProgressRectangleEntry draw_rectangle;

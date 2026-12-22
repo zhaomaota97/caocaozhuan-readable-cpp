@@ -59,7 +59,7 @@ int main() {
 
   events.clear();
   set_secondary_window_handle(0x61000000U);
-  check(initialize_action_dialog_479bbd());
+  check(initialize_action_dialog_main());
   check(events == "isp");
 
   events.clear();

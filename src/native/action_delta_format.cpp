@@ -44,7 +44,7 @@ char* __fastcall format_action_delta(
     std::int32_t difference) noexcept {
   auto& hooks = action_delta_format_dependencies();
   if (difference == 0) {
-    return hooks.copy_47fc7d(output, kEmpty);
+    return hooks.copy_action_delta_format_dependencies(output, kEmpty);
   }
   if (difference > 0) {
     hooks.format(output, kPositiveFormat, difference);

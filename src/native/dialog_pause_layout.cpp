@@ -106,11 +106,11 @@ std::uint32_t __fastcall default_unit_mask(
 }
 
 std::uint32_t __fastcall default_width(const void* layout, void*) noexcept {
-  return field_u32_455e44(layout);
+  return field_u32_default_width(layout);
 }
 
 std::uint32_t __fastcall default_height(const void* layout, void*) noexcept {
-  return field_u32_455e6b(layout);
+  return field_u32_default_height(layout);
 }
 
 std::uint8_t __cdecl default_action_record_is_clear(
@@ -157,12 +157,12 @@ void __cdecl default_cursor_hold(std::uint32_t iterations) noexcept {
 }
 
 void __fastcall default_refresh_map(void* layout, void*) noexcept {
-  refresh_map_region_453b13(layout, nullptr);
+  refresh_map_region_default_refresh_map(layout, nullptr);
 }
 
 std::uint32_t __fastcall default_forward_audio(
     void* receiver, void*, std::uint32_t track) noexcept {
-  return forward_4745fe(receiver, nullptr, track);
+  return forward_default_forward_audio(receiver, nullptr, track);
 }
 
 std::uint32_t __fastcall default_record_state(
@@ -276,8 +276,8 @@ std::uint32_t __fastcall initialize_dialog_pause_layout(
   store_value(receiver, 0x34U, second_unit_address);
 
   const auto* const layout = window_layout_object();
-  const auto signed_width = as_signed(hooks.width_455e44(layout, nullptr));
-  const auto signed_height = as_signed(hooks.height_455e6b(layout, nullptr));
+  const auto signed_width = as_signed(hooks.width_campaign_transition_dependencies(layout, nullptr));
+  const auto signed_height = as_signed(hooks.height_campaign_transition_dependencies(layout, nullptr));
   const auto cell_columns = static_cast<std::uint8_t>(
       truncating_signed_divide(signed_width, 0x30U));
   const auto cell_rows = static_cast<std::uint8_t>(

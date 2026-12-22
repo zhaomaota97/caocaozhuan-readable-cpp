@@ -420,7 +420,7 @@ inline Output run(const Vector& vector) {
   action_dialog_paint_dependencies() = dependencies();
   set_action_dialog_paint_initialization_flags(
       static_cast<std::uint8_t>(vector.flags));
-  const auto result = paint_action_dialog_item_46a1a3(
+  const auto result = paint_action_dialog_item_default_paint(
       state.receiver, nullptr, &item);
   const auto output = Output{state.events, result};
   reset_action_dialog_paint_dependencies();

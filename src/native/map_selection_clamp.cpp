@@ -12,27 +12,27 @@ constexpr std::uintptr_t kWindowLayout4b4250 = 0x004B4250U;
 
 std::uint32_t __fastcall default_camera_x(
     const void* camera, void*) noexcept {
-  return field_u32_451a93(camera);
+  return field_u32_default_camera_x_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* camera, void*) noexcept {
-  return field_u32_451aa4(camera);
+  return field_u32_default_camera_y_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_extent_x(
     const void* camera, void*) noexcept {
-  return field_u32_455e44(camera);
+  return field_u32_default_width(camera);
 }
 
 std::uint32_t __fastcall default_extent_y(
     const void* camera, void*) noexcept {
-  return field_u32_455e6b(camera);
+  return field_u32_default_height(camera);
 }
 
 std::uint8_t* __fastcall default_record_coordinates(
     void* record, void*) noexcept {
-  return reinterpret_cast<std::uint8_t*>(pointer_offset_403360(record));
+  return reinterpret_cast<std::uint8_t*>(pointer_offset_default_coordinates(record));
 }
 
 constexpr MapSelectionClampDependencies kDefaultDependencies = {
@@ -74,8 +74,8 @@ std::uint16_t* __cdecl clamp_map_selection(
     std::uint8_t selected_record) noexcept {
   auto& access = map_selection_clamp_dependencies();
   const auto* const camera = reinterpret_cast<const void*>(kWindowLayout4b4250);
-  const auto camera_x = byte(access.camera_x_451a93(camera, nullptr) / 0x30U);
-  const auto camera_y = byte(access.camera_y_451aa4(camera, nullptr) / 0x30U);
+  const auto camera_x = byte(access.camera_x_animate_action_unit_frames(camera, nullptr) / 0x30U);
+  const auto camera_y = byte(access.camera_y_animate_action_unit_frames(camera, nullptr) / 0x30U);
   const auto extent_x_tiles =
       byte(access.extent_x(camera, nullptr) / 0x60U);
   const auto extent_y_tiles =
@@ -100,9 +100,9 @@ std::uint16_t* __cdecl clamp_map_selection(
     const auto coordinates = access.record_coordinates(
         differential_unit_record(selected_record), nullptr);
     const auto selected_camera_x = byte(
-        access.camera_x_451a93(camera, nullptr) / 0x30U);
+        access.camera_x_animate_action_unit_frames(camera, nullptr) / 0x30U);
     const auto selected_camera_y = byte(
-        access.camera_y_451aa4(camera, nullptr) / 0x30U);
+        access.camera_y_animate_action_unit_frames(camera, nullptr) / 0x30U);
     const auto selected_x = subtract_byte(coordinates[0], selected_camera_x);
     const auto selected_y = subtract_byte(coordinates[1], selected_camera_y);
     const auto adjusted_x = add_byte(

@@ -62,7 +62,7 @@ void __fastcall default_set_text_color(
 
 std::uint8_t __fastcall default_action_mode(
     const void* state, void*) noexcept {
-  return field_u8_41c330(state);
+  return field_u8_default_action_mode(state);
 }
 
 constexpr DialogPauseTextPanelDependencies kDefaultDependencies = {

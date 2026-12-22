@@ -21,19 +21,19 @@ std::intptr_t __fastcall system_create_dialog(
   return create_dynamic_dialog(object, nullptr, resource, parent);
 }
 
-std::uint32_t __fastcall system_field_41a170(
+std::uint32_t __fastcall system_field_window_dialog_resize_slot_1(
     const void* object, void*) noexcept {
-  return field_u32_41a170(object);
+  return field_u32_default_field(object);
 }
 
-std::uint32_t __fastcall system_field_473140(
+std::uint32_t __fastcall system_field_window_dialog_resize_slot_2(
     const void* object, void*) noexcept {
-  return field_u32_473140(object);
+  return field_u32_system_field(object);
 }
 
-std::uint32_t __fastcall system_field_472840(
+std::uint32_t __fastcall system_field_window_dialog_resize_slot_3(
     const void* object, void*) noexcept {
-  return field_u32_472840(object);
+  return field_u32_default_movement_value(object);
 }
 
 std::uint32_t __stdcall system_dialog_base_units() noexcept {
@@ -110,9 +110,9 @@ void* __stdcall system_main_game_window() noexcept {
 
 const WindowDialogResizeDependencies kDefaultDependencies{
     &system_create_dialog,
-    &system_field_41a170,
-    &system_field_473140,
-    &system_field_472840,
+    &system_field_window_dialog_resize_slot_1,
+    &system_field_window_dialog_resize_slot_2,
+    &system_field_window_dialog_resize_slot_3,
     &system_dialog_base_units,
     &system_dialog_item,
     &system_set_window_position,
@@ -169,13 +169,13 @@ void __fastcall resize_help_dialog(void* receiver, void*) noexcept {
   (void)hooks.create_dialog(dialog_object, nullptr, 0x15bU, parent);
 
   auto* created_dialog = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.field_41a170(dialog_object, nullptr)));
+      hooks.field_resize_help_dialog_slot_1(dialog_object, nullptr)));
   (void)hooks.set_window_position(
       created_dialog, nullptr, 0, 0, 0, 0, 5U);
 
   NativeLayoutRectangle dialog_rectangle{};
   created_dialog = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.field_41a170(dialog_object, nullptr)));
+      hooks.field_resize_help_dialog_slot_1(dialog_object, nullptr)));
   (void)hooks.get_window_rectangle(created_dialog, &dialog_rectangle);
   NativeLayoutRectangle client_rectangle{};
   (void)hooks.get_client_rectangle(parent, &client_rectangle);
@@ -215,14 +215,14 @@ void __fastcall resize_help_dialog(void* receiver, void*) noexcept {
   (void)hooks.set_window_position(
       parent, nullptr, 0, 0, parent_width, parent_height, 6U);
   hooks.center_window(parent, hooks.main_game_window());
-  const auto field_473140 = hooks.field_473140(dialog_object, nullptr);
-  const auto field_472840 = hooks.field_472840(dialog_object, nullptr);
+  const auto field_resize_help_dialog_slot_2 = hooks.field_resize_help_dialog_slot_2(dialog_object, nullptr);
+  const auto field_resize_help_dialog_slot_3 = hooks.field_resize_help_dialog_slot_3(dialog_object, nullptr);
   hooks.format_window_text(
       hooks.get_dialog_item(parent, 0x59d),
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(0x00486ec8U)),
-      field_472840, field_473140);
+      field_resize_help_dialog_slot_3, field_resize_help_dialog_slot_2);
   created_dialog = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.field_41a170(dialog_object, nullptr)));
+      hooks.field_resize_help_dialog_slot_1(dialog_object, nullptr)));
   (void)hooks.show_window(created_dialog, 5);
 }
 

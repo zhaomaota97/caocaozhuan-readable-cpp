@@ -228,13 +228,13 @@ int main() {
 
   std::array<std::uintptr_t, 2> image_list_holder = {0U, 0x12345678U};
   callback_calls = 0;
-  const auto empty_result = destroy_image_list_40b17f(image_list_holder.data());
+  const auto empty_result = destroy_image_list_default_destroy_image_list(image_list_holder.data());
   if (empty_result != reinterpret_cast<std::uintptr_t>(image_list_holder.data()) ||
       callback_calls != 0U) return 11;
 
   image_list_holder[0] = 0x99999999U;
   callback_result = 1U;
-  const auto destroy_result = destroy_image_list_40b17f(
+  const auto destroy_result = destroy_image_list_default_destroy_image_list(
       image_list_holder.data());
   if (destroy_result != 1U || callback_calls != 1U ||
       arguments[0] != 0x99999999U) return 12;
@@ -281,13 +281,13 @@ int main() {
 
   std::array<std::uintptr_t, 1> palette_holder = {0x77778888U};
   callback_result = 0x24681357U;
-  delete_palette_object_40b518(palette_holder.data());
+  delete_palette_object_default_delete_palette_slot_1(palette_holder.data());
   if (palette_holder[0] != 0U || arguments[0] != 0x77778888U) return 20;
   palette_holder[0] = 0x9999AAAAU;
-  delete_palette_object_40b8e0(palette_holder.data());
+  delete_palette_object_default_delete_palette_slot_2(palette_holder.data());
   if (palette_holder[0] != 0U || arguments[0] != 0x9999AAAAU) return 21;
   const auto calls_before_empty = callback_calls;
-  delete_palette_object_40b518(palette_holder.data());
+  delete_palette_object_default_delete_palette_slot_1(palette_holder.data());
   if (callback_calls != calls_before_empty) return 22;
 
   const auto calls_before_pointer_checks = callback_calls;

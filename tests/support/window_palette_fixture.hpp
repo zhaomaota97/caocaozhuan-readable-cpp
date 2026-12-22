@@ -189,7 +189,7 @@ inline void initialize_palette() {
   auto& state = caocao::native::palette_blend_state();
   for (std::size_t index = 0; index < 0x100U; ++index) {
     for (std::size_t channel = 0; channel < 3U; ++channel) {
-      state.palette_497770[index * 3U + channel] =
+      state.palette_run[index * 3U + channel] =
           static_cast<std::uint8_t>(index + channel * 0x55U);
     }
   }

@@ -81,33 +81,33 @@ struct MapCameraBorderDependencies {
   MapCameraVisibleEntry is_window_visible;
   MapCameraFrameEntry retain_frame;
   MapCameraFrameEntry release_frame;
-  MapCameraConfigureEntry configure_surface_47d1f1;
-  MapCameraLookupEntry lookup_container_47fa40;
+  MapCameraConfigureEntry configure_surface_render_title_list_row;
+  MapCameraLookupEntry lookup_container_render_map_region;
   MapCameraCaptureEntry capture_bitmap;
   MapCameraDrawRectangleEntry draw_rectangle;
-  MapCameraDrawBitmapEntry draw_bitmap_47e09b;
+  MapCameraDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
 };
 
 struct MapCameraViewportDependencies {
   MapCameraSelectSurfaceEntry select_surface;
   MapCameraSetModeEntry set_surface_mode;
-  MapCameraBorderEntry draw_border_4611fa;
+  MapCameraBorderEntry draw_border_refresh_map_viewport;
 };
 
 struct MapCameraReachableAreaDependencies {
   MapCameraSelectSurfaceEntry select_surface;
   MapCameraSetModeEntry set_surface_mode;
-  MapCameraConfigureEntry configure_surface_47d1f1;
+  MapCameraConfigureEntry configure_surface_render_title_list_row;
   MapCameraDrawRectangleEntry draw_rectangle;
 };
 
 struct MapCameraInitializationDependencies {
   MapCameraSelectSurfaceEntry select_surface;
   MapCameraSetModeEntry set_surface_mode;
-  MapCameraConfigureEntry configure_surface_47d1f1;
+  MapCameraConfigureEntry configure_surface_render_title_list_row;
   MapCameraFrameEntry retain_frame;
-  MapCameraContainerEntry lookup_container_40e090;
-  MapCameraDrawBitmapEntry draw_bitmap_47e09b;
+  MapCameraContainerEntry lookup_container_map_camera_initialization_dependencies;
+  MapCameraDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
   MapCameraRefreshEntry draw_reachable;
   MapCameraRefreshEntry refresh_viewport;
   MapCameraFrameEntry release_frame;
@@ -115,7 +115,7 @@ struct MapCameraInitializationDependencies {
 };
 
 struct MapCameraCursorDependencies {
-  MapCameraSubtractEntry subtract_47fad0;
+  MapCameraSubtractEntry subtract_resolve_map_cursor;
   MapCameraSubregionEntry refresh_subregion;
 };
 
@@ -155,7 +155,7 @@ void reset_map_camera_drag_finish_dependencies() noexcept;
 // Native function 0x00453B13. Refresh the complete map region from the signed
 // pixel origin stored at object offsets 0x14 and 0x18, truncating each divided
 // grid dimension toward zero before narrowing it to the native byte arguments.
-void __fastcall refresh_map_region_453b13(void* object, void* unused_edx) noexcept;
+void __fastcall refresh_map_region_default_refresh_map(void* object, void* unused_edx) noexcept;
 
 // Native function 0x00453B48. Refresh a byte-sized map region beginning at the
 // supplied grid origin through the shared 0x0045218F renderer.

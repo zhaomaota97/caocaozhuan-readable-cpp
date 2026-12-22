@@ -148,7 +148,7 @@ inline void __cdecl finish_frame() noexcept {
   log_call("finish-frame", {});
 }
 
-inline void __cdecl draw_bitmap_47e09b(
+inline void __cdecl draw_bitmap_draw_map_viewport_border(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t data) noexcept {
   log_call("draw-bitmap", {x, y, width, height, data});
@@ -210,7 +210,7 @@ inline void __fastcall apply_global_mode(
   log_call("apply-global-mode", {pointer_value(receiver), value});
 }
 
-inline void __cdecl size_window_47ec82(
+inline void __cdecl size_window_startup_scene_dependencies(
     std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
   log_call("size-window", {first, second, third});
@@ -220,7 +220,7 @@ inline void __fastcall initialize_renderer(void*, void*) noexcept {
   log_call("initialize-renderer", {});
 }
 
-inline void __cdecl initialize_scene_42c89c() noexcept {
+inline void __cdecl initialize_scene_startup_scene_dependencies() noexcept {
   log_call("initialize-scene", {});
 }
 
@@ -286,7 +286,7 @@ inline void install_dependencies() {
       &present_frame,
       &select_surface,
       &finish_frame,
-      &draw_bitmap_47e09b,
+      &draw_bitmap_draw_map_viewport_border,
       &wait_tick,
       &flush_input,
       &queue_scene,
@@ -298,9 +298,9 @@ inline void install_dependencies() {
       &destruct_context,
       &control_audio,
       &apply_global_mode,
-      &size_window_47ec82,
+      &size_window_startup_scene_dependencies,
       &initialize_renderer,
-      &initialize_scene_42c89c,
+      &initialize_scene_startup_scene_dependencies,
       &initialize_buffers,
       &initialize_status,
       &reset_message_state,
@@ -341,7 +341,7 @@ inline std::string run(const Vector& vector) {
       current.events += "return=void;";
       break;
     case 0x0042B95EU:
-      current.events += "return=" + hex32(initialize_startup_scene_42b95e()) + ";";
+      current.events += "return=" + hex32(initialize_startup_scene_run()) + ";";
       break;
     default:
       reset_startup_scene_dependencies();

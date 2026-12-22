@@ -35,10 +35,10 @@ using ActionDeltaSelectionDisplayEntry = std::uint32_t(__fastcall*)(
 struct ActionDeltaDisplayDependencies {
   ActionDeltaDisplayTripleEntry triple_first;
   ActionDeltaDisplayTripleEntry triple_second;
-  ActionDeltaDisplayValidationEntry validate_407907;
+  ActionDeltaDisplayValidationEntry validate_action_dialog_selection_commit_dependencies;
   ActionDeltaDisplayBandEntry band;
   ActionDeltaDisplayByteEntry byte_2c;
-  ActionDeltaDisplayValueEntry value_461e1b;
+  ActionDeltaDisplayValueEntry value_class_difference;
   ActionDeltaDisplayStatEntry stat_495;
   ActionDeltaDisplayStatEntry stat_496;
   ActionDeltaDisplayStatEntry stat_49b;

@@ -105,7 +105,7 @@ std::uint16_t __fastcall default_unit_word(
 
 std::uint8_t __fastcall default_unit_icon(
     const void* unit, void*) noexcept {
-  return unit_action_icon_406947(unit, nullptr);
+  return unit_action_icon_default_action_icon(unit, nullptr);
 }
 
 void __cdecl default_fill_image(
@@ -231,7 +231,7 @@ std::int8_t __cdecl action_icon_code(
   return result;
 }
 
-std::uint8_t __fastcall unit_action_icon_406947(
+std::uint8_t __fastcall unit_action_icon_default_action_icon(
     const void* unit, void*) noexcept {
   constexpr std::array<std::uint8_t, 53> fallback_icons = {
       0x05U, 0x05U, 0x05U, 0x00U, 0x01U, 0x02U,
@@ -257,7 +257,7 @@ std::uint8_t __fastcall record_action_icon(
     const std::uint32_t* record, void*, std::uint32_t) noexcept {
   const auto selected = static_cast<const std::uint8_t*>(
       current_dependencies.select_action_record(record[0]));
-  const auto icon = unit_action_icon_406947(selected, nullptr);
+  const auto icon = unit_action_icon_default_action_icon(selected, nullptr);
   if (icon >= 0x22U) return static_cast<std::uint8_t>(icon + 0x44U);
 
   const auto adjustment =

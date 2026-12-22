@@ -170,7 +170,7 @@ void clear_attribute_records() {
   caocao::native::seed_differential_unit_records(0);
   caocao::native::set_differential_global_value(0x004ac63cU, 3);
   std::size_t identity_size = 0;
-  auto* const identity = caocao::native::differential_global_object_4b5df0(
+  auto* const identity = caocao::native::differential_global_object_dispatch_action_command(
       identity_size);
   std::memset(identity, 0, identity_size);
 }

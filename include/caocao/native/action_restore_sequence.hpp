@@ -30,21 +30,21 @@ using ActionRestoreDisplayEntry = std::uint32_t(__cdecl*)(
     std::uint32_t mode) noexcept;
 
 struct ActionRestoreSequenceDependencies {
-  ActionRestoreLoadEntry load_record_40c00d;
+  ActionRestoreLoadEntry load_record_action_restore_sequence_dependencies;
   ActionRestoreEntry restore;
 };
 
 struct ActionRestoreUnitDependencies {
   ActionRestoreRecordDwordEntry action_index;
-  ActionRestoreRecordByteEntry state_418c90;
-  ActionRestoreCoordinateEntry coordinate_403360;
+  ActionRestoreRecordByteEntry state_action_restore_unit_dependencies;
+  ActionRestoreCoordinateEntry coordinate_action_restore_unit_dependencies;
   ActionRestoreOriginEntry set_map_origin;
   ActionRestoreMaskEntry mask;
   ActionRestoreBitsEntry clear_bits;
-  ActionRestoreRefreshEntry refresh_map_453b13;
-  ActionRestoreWaitEntry wait_42c557;
+  ActionRestoreRefreshEntry refresh_map_select_unit_action;
+  ActionRestoreWaitEntry wait_apply_restored_unit_action;
   ActionRestoreDisplayEntry display_text;
-  ActionRestoreBitsEntry set_bits_442718;
+  ActionRestoreBitsEntry set_bits_action_restore_unit_dependencies;
   ActionRestoreRefreshEntry refresh_action_map;
 };
 

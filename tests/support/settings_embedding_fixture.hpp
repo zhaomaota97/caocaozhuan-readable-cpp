@@ -48,13 +48,13 @@ inline std::uint32_t fnv1a(const std::uint8_t* bytes,
 
 inline std::string run(const Vector& vector) {
   caocao::native::WindowLayoutSnapshot camera{};
-  std::memcpy(camera.rectangle_4b4250.data() + 0x04U, &vector.viewport_x,
+  std::memcpy(camera.rectangle_run.data() + 0x04U, &vector.viewport_x,
               sizeof(vector.viewport_x));
-  std::memcpy(camera.rectangle_4b4250.data() + 0x08U, &vector.viewport_y,
+  std::memcpy(camera.rectangle_run.data() + 0x08U, &vector.viewport_y,
               sizeof(vector.viewport_y));
-  std::memcpy(camera.rectangle_4b4250.data() + 0x3cU, &vector.camera_left,
+  std::memcpy(camera.rectangle_run.data() + 0x3cU, &vector.camera_left,
               sizeof(vector.camera_left));
-  std::memcpy(camera.rectangle_4b4250.data() + 0x40U, &vector.camera_top,
+  std::memcpy(camera.rectangle_run.data() + 0x40U, &vector.camera_top,
               sizeof(vector.camera_top));
   caocao::native::set_window_layout_state(camera);
 

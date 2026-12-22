@@ -11,13 +11,13 @@ namespace {
 
 void* __fastcall default_construct_text_window(
     void* receiver, void*) noexcept {
-  return construct_text_window_40dec0(receiver, nullptr);
+  return construct_text_window_default_construct_text_window(receiver, nullptr);
 }
 
 std::intptr_t __fastcall default_open_dialog(
     void* receiver, void*, void* parent, std::uint32_t index,
     std::uint32_t value_28, std::uint32_t value_29) noexcept {
-  return open_dialog_4700c4(
+  return open_dialog_default_open_dialog(
       receiver, nullptr, parent, index, value_28, value_29);
 }
 

@@ -75,18 +75,18 @@ void __fastcall configure_map_region(
   const auto pixel_width = (width & 0xffU) * kTileExtent;
   const auto pixel_height = (height & 0xffU) * kTileExtent;
   const auto pixel_x = add_u32(
-      field_u32_451a4f(camera), (x & 0xffU) * kTileExtent);
+      field_u32_default_camera_x_slot_1(camera), (x & 0xffU) * kTileExtent);
   const auto pixel_y = add_u32(
-      field_u32_451a60(camera), (y & 0xffU) * kTileExtent);
+      field_u32_default_camera_y_slot_1(camera), (y & 0xffU) * kTileExtent);
 
   hooks.retain_frame();
-  hooks.configure_surface_47d1f1(4U, 0x1fU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1fU, 0U);
 
   void* const container = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(kTileTextureContainer));
   auto* const capture_buffer = static_cast<std::uint8_t*>(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-          hooks.lookup_container_47fa40(
+          hooks.lookup_container_render_map_region(
               container, kTileTextureOffset, 0U, 4U))));
   hooks.capture_bitmap(
       narrow_i32(pixel_x), narrow_i32(pixel_y), pixel_width,
@@ -94,7 +94,7 @@ void __fastcall configure_map_region(
 
   auto* const tinted_buffer = static_cast<std::uint8_t*>(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-          hooks.lookup_container_47fa40(
+          hooks.lookup_container_render_map_region(
               container, kTileTextureOffset, 0U, 4U))));
   hooks.tint_image(
       tinted_buffer, narrow_i32(pixel_width),
@@ -102,16 +102,16 @@ void __fastcall configure_map_region(
 
   auto* const draw_buffer = static_cast<const std::uint8_t*>(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-          hooks.lookup_container_47fa40(
+          hooks.lookup_container_render_map_region(
               container, kTileTextureOffset, 0U, 4U))));
-  hooks.draw_bitmap_47e09b(
+  hooks.draw_bitmap_draw_map_viewport_border(
       narrow_i32(pixel_x), narrow_i32(pixel_y), pixel_width,
       narrow_i32(pixel_height), draw_buffer);
 
   const auto right = add_u32(pixel_x, pixel_width - 1U);
   const auto bottom = add_u32(pixel_y, pixel_height - 1U);
   for (std::uint32_t pass = 0; pass < 3U; ++pass) {
-    hooks.configure_surface_47d1f1(4U, 0x1dU + pass, 0U);
+    hooks.configure_surface_render_title_list_row(4U, 0x1dU + pass, 0U);
 
     const auto inner_bottom = add_u32(pixel_y, pixel_height + pass - 3U);
     hooks.draw_line(
@@ -124,7 +124,7 @@ void __fastcall configure_map_region(
         narrow_i32(inner_right), narrow_i32(bottom), 0xffffU);
 
     if (pass == 0U) {
-      hooks.configure_surface_47d1f1(4U, 0x18U, 0U);
+      hooks.configure_surface_render_title_list_row(4U, 0x18U, 0U);
       hooks.draw_line(
           narrow_i32(pixel_x), narrow_i32(pixel_y),
           narrow_i32(right), narrow_i32(pixel_y), 0xffffU);

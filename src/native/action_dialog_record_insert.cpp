@@ -21,7 +21,7 @@ constexpr std::uintptr_t kUnitRecordBase = 0x004AEB68U;
 constexpr std::uint32_t kUnitRecordStride = 0x28U;
 constexpr std::uintptr_t kNoticeText = 0x0048E708U;
 
-std::uint32_t __fastcall current_41c3c0(void* receiver, void*) noexcept {
+std::uint32_t __fastcall current_action_dialog_record_insert_dependencies(void* receiver, void*) noexcept {
   using Entry = std::uint32_t(__fastcall*)(void*, void*);
   return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041C3C0U))(
       receiver, nullptr);
@@ -53,7 +53,7 @@ std::uint32_t __fastcall default_state_half(
 
 std::uint32_t __fastcall default_record_identity(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __cdecl default_dispatch_dialog(
@@ -64,7 +64,7 @@ std::uint32_t __cdecl default_dispatch_dialog(
 
 constexpr ActionDialogRecordInsertDependencies kDefaultDependencies = {
     &locate_action_record_slot,
-    &current_41c3c0,
+    &current_action_dialog_record_insert_dependencies,
     &submit,
 };
 
@@ -157,7 +157,7 @@ std::uint8_t __fastcall insert_action_dialog_record(
 
   auto current = load_value<std::uint32_t>(receiver, kCurrentOffset);
   if (current == 0xffffffffU) {
-    current = hooks.current_41c3c0(receiver, nullptr);
+    current = hooks.current_action_dialog_record_insert_dependencies(receiver, nullptr);
     store_value<std::uint32_t>(receiver, kCurrentOffset, current);
   }
   hooks.submit(

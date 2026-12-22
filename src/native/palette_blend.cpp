@@ -79,7 +79,7 @@ void rebuild_reverse_palette(const std::uint8_t* palette) noexcept {
             static_cast<std::uint8_t>(green),
             static_cast<std::uint8_t>(blue)};
         const auto lookup_index = red * 0x100U + green * 0x10U + blue;
-        state.lookup_4b1b28[lookup_index] =
+        state.lookup_blend_indexed_bitmap[lookup_index] =
             nearest_palette_index(rgb.data(), palette);
       }
     }
@@ -94,14 +94,14 @@ void blend_indexed_bitmap(
   const auto count = static_cast<std::uint32_t>(width) *
                      static_cast<std::uint32_t>(height);
   const auto* const mask_palette =
-      optional_palette != nullptr ? optional_palette : state.palette_497770.data();
+      optional_palette != nullptr ? optional_palette : state.palette_run.data();
 
   if (blend_amount == 0U) {
     for (std::uint32_t index = 0; index < count; ++index) {
       destination[index] = mask[index] == 0U
                                ? source[index]
                                : map_rgb(mask_palette, mask[index],
-                                         state.lookup_4b1b28);
+                                         state.lookup_blend_indexed_bitmap);
     }
     return;
   }
@@ -139,7 +139,7 @@ void blend_indexed_bitmap(
                        static_cast<std::uint32_t>(factor))) >> 4U;
     if (blended_weight == 0U) {
       destination[index] =
-          map_rgb(mask_palette, mask[index], state.lookup_4b1b28);
+          map_rgb(mask_palette, mask[index], state.lookup_blend_indexed_bitmap);
       continue;
     }
 
@@ -150,7 +150,7 @@ void blend_indexed_bitmap(
     const auto source_offset = static_cast<std::size_t>(source[index]) * 3U;
     for (std::size_t channel = 0; channel < rgb.size(); ++channel) {
       const auto mixed =
-          (static_cast<std::uint32_t>(state.palette_497770[
+          (static_cast<std::uint32_t>(state.palette_run[
                source_offset + channel]) * blended_weight +
            static_cast<std::uint32_t>(mask_palette[mask_offset + channel]) *
                source_weight) >> 8U;
@@ -163,7 +163,7 @@ void blend_indexed_bitmap(
     const auto lookup_index =
         static_cast<std::uint32_t>(rgb[0]) * 0x100U +
         static_cast<std::uint32_t>(rgb[1]) * 0x10U + rgb[2];
-    destination[index] = state.lookup_4b1b28[lookup_index & 0xfffU];
+    destination[index] = state.lookup_blend_indexed_bitmap[lookup_index & 0xfffU];
   }
 }
 

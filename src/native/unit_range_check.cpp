@@ -17,21 +17,21 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 std::uint8_t __fastcall default_status(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_425ad0(record);
+  return field_u8_default_unit_status(record);
 }
 
 std::uint8_t default_global_flags() noexcept {
-  return global_byte_4b4230();
+  return global_byte_default_global_flags();
 }
 
 std::uint8_t default_result() noexcept {
-  return global_byte_4b2c28();
+  return global_byte_default_result();
 }
 
 const std::uint8_t* __fastcall default_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return reinterpret_cast<const std::uint8_t*>(pointer_offset_403360(record));
+  return reinterpret_cast<const std::uint8_t*>(pointer_offset_default_coordinates(record));
 }
 
 std::uint8_t __fastcall default_expand(
@@ -72,10 +72,10 @@ std::uint8_t __cdecl validate_unit_range_destination(
     std::uint8_t flags) noexcept {
   const auto* const record = reinterpret_cast<const void*>(
       kUnitRecords + (unit_index & 0xFFU) * kUnitRecordStride);
-  const auto status = dependencies.status_425ad0(record, nullptr) & 0xFFU;
+  const auto status = dependencies.status_unit_range_check_dependencies(record, nullptr) & 0xFFU;
   if (status == 7U ||
       (dependencies.global_flags() & 0x04U) != 0U) {
-    const auto* const source = dependencies.coordinates_403360(
+    const auto* const source = dependencies.coordinates_render_campaign_transition_second_page(
         record, nullptr);
     const auto packed = load_u16(source);
     std::array<std::uint8_t, 2> coordinates = {

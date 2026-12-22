@@ -74,7 +74,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
   return vectors;
 }
 
-inline std::uint32_t __fastcall copy_419184(
+inline std::uint32_t __fastcall copy_resource_record_loader_dependencies(
     void* receiver, void*, std::uint32_t offset,
     void* destination, std::uint32_t byte_count) noexcept {
   context().events = "copy:object=" + hex32(static_cast<std::uint32_t>(
@@ -87,7 +87,7 @@ inline std::uint32_t __fastcall copy_419184(
 
 inline void install_dependencies() {
   caocao::native::resource_record_loader_dependencies() = {
-      &copy_419184,
+      &copy_resource_record_loader_dependencies,
   };
 }
 

@@ -27,13 +27,13 @@ DialogTextDependencies dependencies = {
 };
 
 void wait_one_text_tick() noexcept {
-  set_timing_deadline_403340(
+  set_timing_deadline_default_set_deadline(
       timing_deadline_object(), nullptr, 1U);
   wait_for_timing();
 }
 
 void wait_six_text_ticks() noexcept {
-  set_timing_deadline_403340(
+  set_timing_deadline_default_set_deadline(
       timing_deadline_object(), nullptr, 6U);
   wait_for_timing();
 }
@@ -55,7 +55,7 @@ void reset_dialog_text_dependencies() noexcept {
 std::uint32_t __cdecl set_dialog_action_word(
     std::uint16_t action) noexcept {
   write_global_word(action);
-  if (read_global_byte_4ac63c() == 2U) {
+  if (read_global_byte_render_status_in_mode_two() == 2U) {
     dialog_text_dependencies().mode_action();
   }
   return 0U;

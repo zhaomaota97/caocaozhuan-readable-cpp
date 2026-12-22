@@ -286,12 +286,12 @@ inline std::string run(const Vector& vector) {
          << " sel1=" << hex8(state.main_selected_1)
          << " obj0=" << hex8(state.main_object_0)
          << " obj1=" << hex8(state.main_object_1)
-         << " palette=" << hex8(state.palette_4b8bdc)
+         << " palette=" << hex8(state.palette_palette_snapshot)
          << " legacy=" << hex8(state.legacy_palette_mode);
   output << " objects=";
-  for (std::size_t index = 0; index < state.objects_4b7750.size(); ++index) {
+  for (std::size_t index = 0; index < state.objects_surface_initialization_snapshot.size(); ++index) {
     if (index != 0) output << ',';
-    output << hex8(state.objects_4b7750[index]);
+    output << hex8(state.objects_surface_initialization_snapshot[index]);
   }
   output << " retained=";
   for (std::size_t index = 0; index < state.retained.size(); ++index) {

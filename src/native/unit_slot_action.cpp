@@ -32,7 +32,7 @@ std::uint8_t __fastcall default_select_unit(
 std::uint32_t __fastcall default_action_record_index(
     const void* unit_record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(unit_record);
+  return field_u32_add_available_actions(unit_record);
 }
 
 void __fastcall default_render_effect(
@@ -51,7 +51,7 @@ std::uint8_t __fastcall default_action_record_state(
 std::uint8_t __fastcall default_item_value(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dd70(record);
+  return field_u8_default_item_value(record);
 }
 
 void __fastcall default_apply_attack_limit(

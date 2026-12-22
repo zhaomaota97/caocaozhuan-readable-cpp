@@ -120,7 +120,7 @@ void prepare(std::uint8_t selector, std::uint16_t* container) {
   hooks.construct_holder = &construct_holder;
   hooks.open_resource = &open_resource;
   hooks.probe_container = &probe_container;
-  hooks.decode_resource_41fc89 = &decode_resource;
+  hooks.decode_resource_initialize_status_record_slot = &decode_resource;
   hooks.close_holder = &close_holder;
   hooks.query_container = &query_container;
   hooks.refresh_display = &refresh_display;

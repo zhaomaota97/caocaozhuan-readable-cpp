@@ -12,8 +12,8 @@ using ActionSoundResultBitsEntry = void(__fastcall*)(
     void* object, void* unused_edx, std::uint32_t bits) noexcept;
 
 struct ActionSoundResultDependencies {
-  ActionSoundResultDispatchEntry dispatch_41dc43;
-  ActionSoundResultBitsEntry set_bits_442718;
+  ActionSoundResultDispatchEntry dispatch_action_sound_result_dependencies;
+  ActionSoundResultBitsEntry set_bits_action_restore_unit_dependencies;
 };
 
 ActionSoundResultDependencies&

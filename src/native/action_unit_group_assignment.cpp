@@ -39,7 +39,7 @@ std::uint8_t __fastcall default_read_roster_group(
 
 void __fastcall default_write_roster_group(
     void* record, void*, std::uint32_t value) noexcept {
-  store_u8_40dfb0(record, value);
+  store_u8_default_store_state(record, value);
 }
 
 std::uint8_t __fastcall default_configuration(
@@ -63,7 +63,7 @@ void __fastcall default_reset_unit(
 
 std::uint32_t __fastcall default_refresh_source_form(
     void* record, void*) noexcept {
-  return forward_442ae4(record, nullptr);
+  return forward_default_refresh_map(record, nullptr);
 }
 
 void* __fastcall default_copy_unit_record(
@@ -74,7 +74,7 @@ void* __fastcall default_copy_unit_record(
 
 std::uint8_t __fastcall default_read_unit_byte(
     const void* record, void*) noexcept {
-  return field_u8_41c2b0(record);
+  return field_u8_default_unit_is_friendly(record);
 }
 
 void __cdecl default_initialize_unit_record(
@@ -84,7 +84,7 @@ void __cdecl default_initialize_unit_record(
 
 void __fastcall default_store_unit_byte(
     void* record, void*, std::uint32_t value) noexcept {
-  store_u8_443120(record, value);
+  store_u8_default_store_record_byte_0c(record, value);
 }
 
 std::uint32_t __cdecl default_available_state() noexcept {

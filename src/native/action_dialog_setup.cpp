@@ -28,7 +28,7 @@ void* __stdcall system_set_focus(void* window) noexcept {
   return ::SetFocus(static_cast<HWND>(window));
 }
 
-void __fastcall initialize_list_463cfb(
+void __fastcall initialize_list_action_dialog_setup_dependencies(
     void* receiver, void*, std::uint32_t count,
     const void* values) noexcept {
   using Entry = void(__fastcall*)(void*, void*, std::uint32_t, const void*);
@@ -84,7 +84,7 @@ std::int32_t __fastcall populate_action_records(
 constexpr ActionDialogSetupDependencies kDefaultDependencies = {
     &system_send_message,
     &system_set_focus,
-    &initialize_list_463cfb,
+    &initialize_list_action_dialog_setup_dependencies,
     &reset_menu,
     &fill_records,
     &set_current,
@@ -129,7 +129,7 @@ void __fastcall reset_action_dialog_records(
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   if (bytes[kModeOffset] == 0U) {
     constexpr std::array<std::uint32_t, 6> kActionOrder = {0, 3, 1, 2, 5, 9};
-    hooks.initialize_list_463cfb(
+    hooks.initialize_list_action_dialog_setup_dependencies(
         receiver, nullptr, 6, kActionOrder.data());
     hooks.reset_menu(receiver, nullptr);
   } else {
@@ -149,7 +149,7 @@ void __fastcall reset_action_dialog_commands(
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   if (bytes[kModeOffset] == 0U) {
     constexpr std::array<std::uint32_t, 5> kActionOrder = {0, 4, 5, 11, 9};
-    hooks.initialize_list_463cfb(
+    hooks.initialize_list_action_dialog_setup_dependencies(
         receiver, nullptr, 5, kActionOrder.data());
     hooks.reset_menu(receiver, nullptr);
   } else {
@@ -170,7 +170,7 @@ void __fastcall finish_action_dialog_setup(
         0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 5, 0, 0, 0, 8, 0,
         0, 0, 6,
     };
-    hooks.initialize_list_463cfb(
+    hooks.initialize_list_action_dialog_setup_dependencies(
         receiver, nullptr, 6, kActionOrder.data());
     hooks.reset_menu(receiver, nullptr);
   } else {
@@ -192,7 +192,7 @@ void __fastcall initialize_action_dialog_record_order(
     constexpr std::array<std::uint32_t, 7> kActionOrder = {
         0, 3, 8, 5, 11, 7, 6,
     };
-    hooks.initialize_list_463cfb(
+    hooks.initialize_list_action_dialog_setup_dependencies(
         receiver, nullptr, 7, kActionOrder.data());
     hooks.reset_menu(receiver, nullptr);
   } else {

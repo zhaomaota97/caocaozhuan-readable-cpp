@@ -82,7 +82,7 @@ std::string run_vector(const Vector& vector) {
   const auto entries_hash = fnv1a(
       snapshot.entries.data(), snapshot.entries.size());
   const auto default_hash = fnv1a(
-      snapshot.object_4a1100.data(), snapshot.object_4a1100.size());
+      snapshot.object_selector_lifecycle_snapshot.data(), snapshot.object_selector_lifecycle_snapshot.size());
 
   return std::string("case=") + vector.name +
          " result=" + hex32(0) +

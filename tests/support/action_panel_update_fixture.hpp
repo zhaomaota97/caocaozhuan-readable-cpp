@@ -285,7 +285,7 @@ inline std::string run(const Vector& vector) {
       &attack_value, &movement_value, &ratio, &random,
       &bar1, &bar2, &bar3, &global_gate,
   };
-  caocao::native::update_action_panel_405e03(
+  caocao::native::update_action_panel_default_update(
       current.receiver.data(), nullptr);
   caocao::native::reset_action_panel_score_update_dependencies();
 

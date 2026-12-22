@@ -20,12 +20,12 @@ struct WindowRuntimeDependencies {
   WindowRuntimeLockEntry lock_window_update;
   WindowRuntimeMethodIntEntry render_window_image;
   WindowRuntimeMethodIntEntry activate_window_content;
-  WindowRuntimeConstructorEntry construct_title_window_476063;
-  WindowRuntimeConstructorEntry construct_session_window_475d21;
+  WindowRuntimeConstructorEntry construct_title_window_window_runtime_dependencies;
+  WindowRuntimeConstructorEntry construct_session_window_window_runtime_dependencies;
   WindowRuntimeShowEntry show_window;
   WindowRuntimeDestroyEntry destroy_window;
   WindowRuntimeSendMessageEntry send_message;
-  WindowRuntimeMethodEntry destroy_action_window_46364f;
+  WindowRuntimeMethodEntry destroy_action_window_window_runtime_dependencies;
   WindowRuntimeMenuEntry enable_game_menu;
 };
 
@@ -45,8 +45,8 @@ void __fastcall update_title_window_content(
 // Native functions 0x004761D9 and 0x00476203. Construct the fixed title or
 // session window, publish its handle to 0x004B6A8C and return whether creation
 // produced a non-null window.
-bool __cdecl construct_title_window_4761d9(void* parent) noexcept;
-bool __cdecl construct_session_window_476203(void* parent) noexcept;
+bool __cdecl construct_title_window_reset_title_window(void* parent) noexcept;
+bool __cdecl construct_session_window_default_construct_session(void* parent) noexcept;
 
 // Native functions 0x0047645E and 0x004764B8. Hide the active fixed window,
 // destroy or reset the previous fixed object, reconstruct the title or session

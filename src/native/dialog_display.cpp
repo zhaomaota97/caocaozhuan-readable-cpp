@@ -47,32 +47,32 @@ const std::uint8_t* __cdecl default_lookup_record(
 
 std::uint32_t __fastcall default_camera_width(
     const void* object, void*) noexcept {
-  return field_u32_455e44(object);
+  return field_u32_default_width(object);
 }
 
 std::uint32_t __fastcall default_camera_height(
     const void* object, void*) noexcept {
-  return field_u32_455e6b(object);
+  return field_u32_default_height(object);
 }
 
 std::uint32_t __fastcall default_camera_origin_x(
     const void* object, void*) noexcept {
-  return field_u32_451a93(object);
+  return field_u32_default_camera_x_slot_2(object);
 }
 
 std::uint32_t __fastcall default_camera_origin_y(
     const void* object, void*) noexcept {
-  return field_u32_451aa4(object);
+  return field_u32_default_camera_y_slot_2(object);
 }
 
 std::uint32_t __fastcall default_viewport_x(
     const void* object, void*) noexcept {
-  return field_u32_451a4f(object);
+  return field_u32_default_camera_x_slot_1(object);
 }
 
 std::uint32_t __fastcall default_viewport_y(
     const void* object, void*) noexcept {
-  return field_u32_451a60(object);
+  return field_u32_default_camera_y_slot_1(object);
 }
 
 std::uint8_t __fastcall default_unit_index(
@@ -88,13 +88,13 @@ std::uint8_t __fastcall default_record_state(
 const std::uint8_t* __fastcall default_record_coordinates(
     const void* record, void*) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_403360(record));
+      pointer_offset_default_coordinates(record));
 }
 
 const std::uint32_t* __cdecl default_status_coordinates(
     const void* identifier) noexcept {
   return static_cast<const std::uint32_t*>(
-      status_record_coordinates_4289f8(identifier));
+      status_record_coordinates_default_status_coordinates(identifier));
 }
 
 std::uint32_t __cdecl default_status_class(
@@ -116,11 +116,11 @@ bool __fastcall default_fixed_state_is_zero(
 
 std::uint8_t __fastcall default_action_mode(
     const void* object, void*) noexcept {
-  return field_u8_41c330(object);
+  return field_u8_default_action_mode(object);
 }
 
 std::uint16_t __cdecl default_action_flags(const void* object) noexcept {
-  return field_u16_42a910(object);
+  return field_u16_compare_session_mode0(object);
 }
 
 void __cdecl default_retain_frame() noexcept {
@@ -205,7 +205,7 @@ void __cdecl default_copy_bytes(
 void __cdecl default_reverse_vertical(
     std::uint8_t* pixels, std::uint32_t width,
     std::uint32_t height) noexcept {
-  reverse_rows_41ed5c(pixels, width, height);
+  reverse_rows_default_reverse_vertical(pixels, width, height);
 }
 
 void __cdecl default_reverse_rows(
@@ -354,19 +354,19 @@ void copy_or_transform_dialog_icon(
   auto& hooks = dependencies;
   auto* const container = reinterpret_cast<void*>(kResourceContainer);
   if (orientation == 0U) {
-    const auto* source = hooks.lookup_container_47fa40(
+    const auto* source = hooks.lookup_container_render_map_region(
         container, nullptr, 0x197C0U, 0U, 4U);
     hooks.copy_bytes(source, buffer, 0x100U);
     hooks.reverse_vertical(buffer, 0x10U, 0x10U);
   } else if (orientation == 1U) {
-    const auto* source = hooks.lookup_container_47fa40(
+    const auto* source = hooks.lookup_container_render_map_region(
         container, nullptr, 0x196C0U, 0U, 4U);
-    hooks.reverse_rows_41ee53(
+    hooks.reverse_rows_render_unit_image(
         0x10U, 0x10, reinterpret_cast<std::uintptr_t>(source),
         reinterpret_cast<std::uintptr_t>(buffer));
   } else {
     const auto offset = orientation == 2U ? 0x197C0U : 0x196C0U;
-    const auto* source = hooks.lookup_container_47fa40(
+    const auto* source = hooks.lookup_container_render_map_region(
         container, nullptr, offset, 0U, 4U);
     hooks.copy_bytes(source, buffer, 0x100U);
   }
@@ -440,15 +440,15 @@ std::uint32_t display_dialog_text_42d5f1_normal(
   } else {
     const auto portrait_index = hooks.status_class(action_record);
     if (portrait_index != 0xFFU) {
-      hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+      hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
       const auto draw_x = portrait_x +
           (portrait_index == 3U ? -0x10 : 0x28);
       restore_portrait_x = draw_x;
       const auto draw_y = portrait_height - 0x10;
-      hooks.capture_47e251(
+      hooks.capture_dialog_display_dependencies(
           draw_x, draw_y, 0x18U, 0x18,
           reinterpret_cast<std::uint8_t *>(kTextCursor));
-      const auto* const sheet = hooks.lookup_container_47fa40(
+      const auto* const sheet = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kResourceContainer), nullptr,
           0x840U, 0U, 4U);
       hooks.blit(
@@ -460,7 +460,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
         reinterpret_cast<void*>(kDialogWindow), nullptr,
         static_cast<std::uint32_t>(window_x),
         static_cast<std::uint32_t>(window_y), 0x1B0U, 0x60U, 0U);
-    hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+    hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
     hooks.cached_name(
         window_x + static_cast<std::int32_t>(
             (0U - state.record_flip) & 0xFFFFFEA0U) +
@@ -486,8 +486,8 @@ std::uint32_t display_dialog_text_42d5f1_normal(
             (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
             0x20,
         window_y + 0x1A, 0x120, 0x40, 0, 0x12U);
-    hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
-    const auto* const corner = hooks.lookup_container_47fa40(
+    hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
+    const auto* const corner = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kResourceContainer), nullptr,
         ((0U - static_cast<std::uint32_t>(state.record_flip)) &
          0xFFFFFF00U) +
@@ -498,7 +498,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
             (-static_cast<std::int32_t>(state.record_flip)) &
             0xFFFFFF00) + 0x150,
         window_y + 0x3C, 0x10U, 0x10, corner);
-    const auto* const left = hooks.lookup_container_47fa40(
+    const auto* const left = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kResourceContainer), nullptr,
         0x19AC0U, 0U, 4U);
     hooks.blit(
@@ -506,7 +506,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
             (-static_cast<std::int32_t>(state.record_flip)) & 0x50) +
             0x10,
         window_y + 0x1A, 0x10U, 0x40, left);
-    const auto* const right = hooks.lookup_container_47fa40(
+    const auto* const right = hooks.lookup_container_render_map_region(
         reinterpret_cast<void*>(kResourceContainer), nullptr,
         0x19EC0U, 0U, 4U);
     hooks.blit(
@@ -557,7 +557,7 @@ std::uint32_t display_dialog_text_42d5f1_normal(
                 (-static_cast<std::int32_t>(state.record_flip)) &
                 0x50) + 0x20
           : window_x + 0x18;
-      const auto consumed = hooks.render_text_42c8b0(
+      const auto consumed = hooks.render_text_dialog_display_dependencies(
           static_cast<std::uint32_t>(floor_divide_by_eight(text_x)),
           window_y + line_y, cursor, interactive ? 1 : 0);
       cursor += consumed;
@@ -619,7 +619,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
           kUnitRecordTable + static_cast<std::uintptr_t>(unit_index) *
               kUnitRecordStride);
   if (unit_index != 0xFFU && unit_record != nullptr &&
-      hooks.record_state_418c90(unit_record, nullptr) == 2U) {
+      hooks.record_state_battle_phase_process_dependencies(unit_record, nullptr) == 2U) {
     positioned = true;
     std::uint16_t packed = 0U;
     std::memcpy(&packed, hooks.record_coordinates(
@@ -709,13 +709,13 @@ std::uint32_t display_map_dialog_42cb6d_impl(
   if (action_index == 0U) state.special_flip = 1U;
 
   std::array<std::uint8_t, 0x100> saved_corner{};
-  hooks.capture_47e251(
+  hooks.capture_dialog_display_dependencies(
       image_x, image_y, 0x10U, 0x10, saved_corner.data());
   hooks.draw_dialog(
       reinterpret_cast<void*>(kDialogWindow), nullptr,
       static_cast<std::uint32_t>(window_x),
       static_cast<std::uint32_t>(window_y), 0x1B0U, 0x60U, 0U);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
   if (positioned) {
     std::array<std::uint8_t, 0x100> arrow{};
     copy_or_transform_dialog_icon(orientation, arrow.data());
@@ -745,8 +745,8 @@ std::uint32_t display_map_dialog_42cb6d_impl(
           (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x20,
       window_y + 0x1A, 0x120, 0x40, 0, 0x12U);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
-  const auto* const corner = hooks.lookup_container_47fa40(
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
+  const auto* const corner = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kResourceContainer), nullptr,
       ((0U - static_cast<std::uint32_t>(state.special_flip)) &
        0xFFFFFF00U) +
@@ -757,7 +757,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
           (-static_cast<std::int32_t>(state.special_flip)) &
           0xFFFFFF00) + 0x150,
       window_y + 0x3C, 0x10U, 0x10, corner);
-  const auto* const left = hooks.lookup_container_47fa40(
+  const auto* const left = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kResourceContainer), nullptr,
       0x19AC0U, 0U, 4U);
   hooks.blit(
@@ -765,7 +765,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
           (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x10,
       window_y + 0x1A, 0x10U, 0x40, left);
-  const auto* const right = hooks.lookup_container_47fa40(
+  const auto* const right = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kResourceContainer), nullptr,
       0x19EC0U, 0U, 4U);
   hooks.blit(
@@ -801,7 +801,7 @@ std::uint32_t display_map_dialog_42cb6d_impl(
       const auto line_x = window_x + static_cast<std::int32_t>(
           (-static_cast<std::int32_t>(state.special_flip)) & 0x50) +
           0x20;
-      const auto consumed = hooks.render_text_42c8b0(
+      const auto consumed = hooks.render_text_dialog_display_dependencies(
           static_cast<std::uint32_t>(floor_divide_by_eight(line_x)),
           window_y + line_y, cursor, interactive ? 1 : 0);
       cursor += consumed;

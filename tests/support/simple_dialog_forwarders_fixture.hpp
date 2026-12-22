@@ -92,7 +92,7 @@ inline std::uint32_t normalized_dispatch_first(std::uint32_t packed) {
              ? context().vector->byte0 : packed;
 }
 
-inline void __fastcall reset_4404bd(
+inline void __fastcall reset_simple_dialog_forwarders(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
   context().events += "reset:object=" + hex32(normalized_receiver(receiver)) +
@@ -100,7 +100,7 @@ inline void __fastcall reset_4404bd(
       ":third=" + hex32(third) + ";";
 }
 
-inline void __fastcall update_45ba9e(
+inline void __fastcall update_simple_dialog_forwarder_dependencies(
     void* receiver, void*, std::uint32_t value) noexcept {
   context().events += "update:object=" + hex32(normalized_receiver(receiver)) +
       ":value=" + hex32(value) + ";";
@@ -112,7 +112,7 @@ inline int __stdcall end_dialog(void* window, int result) noexcept {
   return 1;
 }
 
-inline void __fastcall dispatch_442b03(
+inline void __fastcall dispatch_simple_dialog_forwarder_dependencies_slot_1(
     void* receiver, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t fourth) noexcept {
   context().events += "dispatch:object=" + hex32(normalized_receiver(receiver)) +
@@ -121,7 +121,7 @@ inline void __fastcall dispatch_442b03(
       ":third=" + hex32(third) + ":fourth=" + hex32(fourth) + ";";
 }
 
-inline void __fastcall dispatch_426241(
+inline void __fastcall dispatch_simple_dialog_forwarder_dependencies_slot_2(
     void* receiver, void*, std::uint32_t window,
     const std::uint32_t* values) noexcept {
   context().events += "window-pair:object=" +
@@ -130,8 +130,8 @@ inline void __fastcall dispatch_426241(
 }
 
 inline caocao::native::SimpleDialogForwarderDependencies test_dependencies() {
-  return {&reset_4404bd, &update_45ba9e, &end_dialog, &dispatch_442b03,
-          &dispatch_426241};
+  return {&reset_simple_dialog_forwarders, &update_simple_dialog_forwarder_dependencies, &end_dialog, &dispatch_simple_dialog_forwarder_dependencies_slot_1,
+          &dispatch_simple_dialog_forwarder_dependencies_slot_2};
 }
 
 inline std::string run(const Vector& vector) {

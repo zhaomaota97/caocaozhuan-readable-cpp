@@ -115,7 +115,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   std::uint32_t result = 0;
   if (vector.operation == 0x0040DEC0U) {
-    (void)construct_text_window_40dec0(receiver, nullptr);
+    (void)construct_text_window_default_construct_text_window(receiver, nullptr);
     result = vector.receiver;
   } else {
     result = destroy_text_window(receiver, nullptr);

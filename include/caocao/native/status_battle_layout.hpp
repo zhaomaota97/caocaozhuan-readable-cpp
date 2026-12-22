@@ -27,7 +27,7 @@ using StatusBattleReadWordEntry = std::uint16_t(__fastcall*)(
     void*, void*) noexcept;
 
 struct StatusBattleLayoutDependencies {
-  StatusBattleFillEntry fill_bytes_426a3c;
+  StatusBattleFillEntry fill_bytes_status_battle_layout_dependencies;
   StatusBattleRandomReadEntry read_map_word;
   StatusBattleMapValueEntry map_tile_value;
   StatusBattleCreateRecordEntry create_record;
@@ -35,13 +35,13 @@ struct StatusBattleLayoutDependencies {
   StatusBattleInitializeRecordEntry initialize_record;
   StatusBattleTransformEntry transform_coordinates;
   StatusBattleSetBitsEntry set_word_bits;
-  StatusBattleStoreWordEntry store_42ac50;
-  StatusBattleStoreWordEntry store_42ad90;
-  StatusBattleStoreWordEntry store_42adb0;
-  StatusBattleStoreWordEntry store_42aa40;
-  StatusBattleStoreWordEntry store_42acd0;
-  StatusBattleStoreWordEntry store_42aa60;
-  StatusBattleReadWordEntry read_word_42a990;
+  StatusBattleStoreWordEntry store_status_battle_layout_dependencies_slot_1;
+  StatusBattleStoreWordEntry store_status_battle_layout_dependencies_slot_2;
+  StatusBattleStoreWordEntry store_status_battle_layout_dependencies_slot_3;
+  StatusBattleStoreWordEntry store_status_battle_layout_dependencies_slot_4;
+  StatusBattleStoreWordEntry store_status_battle_layout_dependencies_slot_5;
+  StatusBattleStoreWordEntry store_status_battle_layout_dependencies_slot_6;
+  StatusBattleReadWordEntry read_word_status_battle_layout_dependencies;
 };
 
 StatusBattleLayoutDependencies& status_battle_layout_dependencies() noexcept;

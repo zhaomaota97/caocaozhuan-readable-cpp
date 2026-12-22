@@ -35,7 +35,7 @@ struct ActionPanelTextRenderDependencies {
   ActionPanelTextLengthEntry string_length;
   ActionPanelTextMoveEntry move_text;
   ActionPanelTextSetterEntry set_color;
-  ActionPanelTextDrawEntry draw_text_40faa0;
+  ActionPanelTextDrawEntry draw_text_draw_action_value_record;
   ActionPanelTextDrawValueEntry draw_value;
 };
 

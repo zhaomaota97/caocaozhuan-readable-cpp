@@ -74,47 +74,47 @@ inline void append_method_event(const char* method, void* receiver) {
   events += ";";
 }
 
-inline std::uint32_t __fastcall initialize_492f90(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall initialize_install_dependencies_slot_1(void* receiver, void*) noexcept {
   append_method_event("00418a30", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall destroy_492f90(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall destroy_install_dependencies_slot_1(void* receiver, void*) noexcept {
   append_method_event("00418a10", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall initialize_4b3d08(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall initialize_install_dependencies_slot_2(void* receiver, void*) noexcept {
   append_method_event("0044f8a0", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall destroy_4b3d08(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall destroy_install_dependencies_slot_2(void* receiver, void*) noexcept {
   append_method_event("0044a2fc", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall initialize_4b5e98(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall initialize_install_dependencies_slot_3(void* receiver, void*) noexcept {
   append_method_event("0045f6b0", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall destroy_4b5e98(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall destroy_install_dependencies_slot_3(void* receiver, void*) noexcept {
   append_method_event("0045f720", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall initialize_4b69b8(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall initialize_install_dependencies_slot_4(void* receiver, void*) noexcept {
   append_method_event("004743ce", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall destroy_4b69b0(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall destroy_install_dependencies_slot_4(void* receiver, void*) noexcept {
   append_method_event("0047463f", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall destroy_4b6cc8(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall destroy_install_dependencies_slot_5(void* receiver, void*) noexcept {
   append_method_event("0040e1f0", receiver);
   return context().vector->callee_result;
 }
@@ -149,7 +149,7 @@ inline std::uint32_t __cdecl release_renderer_surfaces() noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall finalize_fixed_4bcbc4(
+inline std::uint32_t __fastcall finalize_fixed_install_dependencies(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   context().events += "method=00480538:object=" + hex32(
@@ -174,12 +174,12 @@ inline std::uint32_t __fastcall update_fixed(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall update_4b6a98(
+inline std::uint32_t __fastcall update_install_dependencies_slot_1(
     void* receiver, void*, std::uint32_t value) noexcept {
   return update_fixed("00475e67", receiver, value);
 }
 
-inline std::uint32_t __fastcall update_4b6bc0(
+inline std::uint32_t __fastcall update_install_dependencies_slot_2(
     void* receiver, void*, std::uint32_t value) noexcept {
   return update_fixed("00476176", receiver, value);
 }
@@ -189,7 +189,7 @@ inline std::uint32_t __cdecl update_menu(std::uint32_t value) noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall clear_fixed_496f38(
+inline std::uint32_t __fastcall clear_fixed_install_dependencies(
     void* receiver, void*) noexcept {
   append_method_event("0041a0c0", receiver);
   return context().vector->callee_result;
@@ -226,13 +226,13 @@ inline std::uint32_t __cdecl hide_child_windows() noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall close_fixed_4b69b8(
+inline std::uint32_t __fastcall close_fixed_install_dependencies(
     void* receiver, void*) noexcept {
   append_method_event("00474619", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall close_cd_fixed_4b69b8(
+inline std::uint32_t __fastcall close_cd_fixed_install_dependencies(
     void* receiver, void*) noexcept {
   append_method_event("0047443f", receiver);
   return context().vector->callee_result;
@@ -275,12 +275,12 @@ inline std::uint32_t __cdecl exit_game(std::uint32_t value) noexcept {
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl compact_fixed_476870() noexcept {
+inline std::uint32_t __cdecl compact_fixed_fixed_receiver_wrapper_dependencies_slot_1() noexcept {
   context().events += "call=00476870;";
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl compact_fixed_476882() noexcept {
+inline std::uint32_t __cdecl compact_fixed_fixed_receiver_wrapper_dependencies_slot_2() noexcept {
   context().events += "call=00476882;";
   return context().vector->callee_result;
 }
@@ -299,7 +299,7 @@ inline std::uint32_t __cdecl configure_fixed_mci(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl initialize_scene_431290(
+inline std::uint32_t __cdecl initialize_scene_fixed_receiver_wrapper_dependencies(
     std::uint32_t value) noexcept {
   context().events += "call=00431290:argument=" + hex32(value) + ";";
   return context().vector->callee_result;
@@ -313,15 +313,15 @@ inline std::uint32_t __cdecl destroy_runtime(
 
 inline void install_dependencies() {
   caocao::native::fixed_receiver_wrapper_dependencies() = {
-      &initialize_492f90,
-      &destroy_492f90,
-      &initialize_4b3d08,
-      &destroy_4b3d08,
-      &initialize_4b5e98,
-      &destroy_4b5e98,
-      &initialize_4b69b8,
-      &destroy_4b69b0,
-      &destroy_4b6cc8,
+      &initialize_install_dependencies_slot_1,
+      &destroy_install_dependencies_slot_1,
+      &initialize_install_dependencies_slot_2,
+      &destroy_install_dependencies_slot_2,
+      &initialize_install_dependencies_slot_3,
+      &destroy_install_dependencies_slot_3,
+      &initialize_install_dependencies_slot_4,
+      &destroy_install_dependencies_slot_4,
+      &destroy_install_dependencies_slot_5,
       &invoke,
       &release_memory_holder,
       &release_memory_holder,
@@ -336,31 +336,31 @@ inline void install_dependencies() {
       &show_message,
       &finish_palette_and_input,
       &release_renderer_surfaces,
-      &finalize_fixed_4bcbc4,
+      &finalize_fixed_install_dependencies,
       &exit_process,
-      &update_4b6a98,
-      &update_4b6bc0,
+      &update_install_dependencies_slot_1,
+      &update_install_dependencies_slot_2,
       &update_menu,
-      &clear_fixed_496f38,
+      &clear_fixed_install_dependencies,
       &finish_window_palette,
       &query_mode_three,
       &restore_normal_window,
       &close_fixed_dialogs,
       &restore_window_layout,
       &hide_child_windows,
-      &close_fixed_4b69b8,
-      &close_cd_fixed_4b69b8,
+      &close_fixed_install_dependencies,
+      &close_cd_fixed_install_dependencies,
       &stop_fixed_sound,
       &close_fixed_video,
       &restore_logo,
       &kill_timer,
       &destroy_window,
       &exit_game,
-      &compact_fixed_476870,
-      &compact_fixed_476882,
+      &compact_fixed_fixed_receiver_wrapper_dependencies_slot_1,
+      &compact_fixed_fixed_receiver_wrapper_dependencies_slot_2,
       &pump_mouse,
       &configure_fixed_mci,
-      &initialize_scene_431290,
+      &initialize_scene_fixed_receiver_wrapper_dependencies,
       &destroy_runtime,
   };
 }
@@ -374,15 +374,15 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   std::uint32_t result = 0;
   switch (vector.operation) {
-    case 0x004109BFU: result = initialize_fixed_492f90_4109bf(); break;
-    case 0x004109E0U: result = destroy_fixed_492f90_4109e0(); break;
-    case 0x00449A9FU: result = initialize_fixed_4b3d08_449a9f(); break;
-    case 0x00449C9FU: result = destroy_fixed_4b3d08_449c9f(); break;
-    case 0x0045E66AU: result = initialize_fixed_4b5e98_45e66a(); break;
-    case 0x0045E68BU: result = destroy_fixed_4b5e98_45e68b(); break;
-    case 0x00474380U: result = initialize_fixed_4b69b8_474380(); break;
-    case 0x004743BFU: result = destroy_fixed_4b69b0_4743bf(); break;
-    case 0x00479155U: result = destroy_fixed_4b6cc8_479155(); break;
+    case 0x004109BFU: result = initialize_fixed_run_slot_1(); break;
+    case 0x004109E0U: result = destroy_fixed_run_slot_1(); break;
+    case 0x00449A9FU: result = initialize_fixed_run_slot_2(); break;
+    case 0x00449C9FU: result = destroy_fixed_run_slot_2(); break;
+    case 0x0045E66AU: result = initialize_fixed_run_slot_3(); break;
+    case 0x0045E68BU: result = destroy_fixed_run_slot_3(); break;
+    case 0x00474380U: result = initialize_fixed_run_slot_4(); break;
+    case 0x004743BFU: result = destroy_fixed_run_slot_4(); break;
+    case 0x00479155U: result = destroy_fixed_run_slot_5(); break;
     case 0x0042B7B7U: result = invoke_fixed_one(); break;
     case 0x0042B5CDU: result = release_final_memory_holders(); break;
     case 0x0042B57DU: result = release_memory_holders(); break;

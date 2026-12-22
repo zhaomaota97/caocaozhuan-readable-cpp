@@ -28,30 +28,30 @@ void __fastcall default_set_fixed_origin(
     std::uint32_t y) noexcept {
   (void)unused_edx;
   const auto origin_x = low_byte(
-      signed_value(field_u32_455e44(camera)) / 0x30);
+      signed_value(field_u32_default_width(camera)) / 0x30);
   const auto origin_y = low_byte(
-      signed_value(field_u32_455e6b(camera)) / 0x30);
+      signed_value(field_u32_default_height(camera)) / 0x30);
 
   auto target_x = byte_saturating_subtract(
       x, static_cast<std::uint8_t>(origin_x / 2U));
   auto target_y = byte_saturating_subtract(
       y, static_cast<std::uint8_t>(origin_y / 2U));
   const auto dimensions = global_state_snapshot();
-  if (static_cast<std::uint32_t>(dimensions.value_4b422c) <
+  if (static_cast<std::uint32_t>(dimensions.value_default_map_width) <
       static_cast<std::uint32_t>(target_x) + origin_x) {
     target_x = static_cast<std::uint8_t>(
-        dimensions.value_4b422c - origin_x);
+        dimensions.value_default_map_width - origin_x);
   }
-  if (static_cast<std::uint32_t>(dimensions.value_4b422d) <
+  if (static_cast<std::uint32_t>(dimensions.value_default_map_height) <
       static_cast<std::uint32_t>(target_y) + origin_y) {
     target_y = static_cast<std::uint8_t>(
-        dimensions.value_4b422d - origin_y);
+        dimensions.value_default_map_height - origin_y);
   }
 
   auto current_x = low_byte(
-      signed_value(field_u32_451a93(camera)) / 0x30);
+      signed_value(field_u32_default_camera_x_slot_2(camera)) / 0x30);
   auto current_y = low_byte(
-      signed_value(field_u32_451aa4(camera)) / 0x30);
+      signed_value(field_u32_default_camera_y_slot_2(camera)) / 0x30);
   const auto old_selected_x =
       static_cast<const std::uint8_t*>(camera)[0x54];
   const auto old_selected_y =
@@ -79,7 +79,7 @@ void __fastcall default_set_fixed_origin(
         camera, nullptr, refresh_x, refresh_y, refresh_width,
         refresh_height);
   }
-  (void)invoke_fixed_4b7518_476882();
+  (void)invoke_fixed_default_wait();
 
   while (current_x != target_x || current_y != target_y) {
     const auto delta_x = static_cast<std::uint8_t>(
@@ -102,12 +102,12 @@ void __fastcall default_set_fixed_origin(
 
 std::uint32_t __fastcall default_read_camera_x(
     const void* camera, void*) noexcept {
-  return field_u32_451a93(camera);
+  return field_u32_default_camera_x_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_read_camera_y(
     const void* camera, void*) noexcept {
-  return field_u32_451aa4(camera);
+  return field_u32_default_camera_y_slot_2(camera);
 }
 
 void __fastcall default_initialize_checkerboard(
@@ -124,7 +124,7 @@ void __fastcall default_render_region(
 
 void __fastcall default_set_deadline(
     void* timing, void* unused_edx, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(timing, unused_edx, amount);
+  set_timing_deadline_default_set_deadline(timing, unused_edx, amount);
 }
 
 void __cdecl default_wait() noexcept {
@@ -133,7 +133,7 @@ void __cdecl default_wait() noexcept {
 
 void __fastcall default_clear_checkerboard(
     void* camera, void*) noexcept {
-  set_byte_ff_451cd8(camera);
+  set_byte_ff_default_clear_checkerboard(camera);
 }
 
 constexpr MapRegionCenterDependencies kDefaultDependencies = {
@@ -194,14 +194,14 @@ void __cdecl center_fixed_map_region(
   if (flag == 0U && force == 0U) return;
 
   const auto dimensions = global_state_snapshot();
-  x1 = clamp_coordinate(x1, dimensions.value_4b422c);
-  y1 = clamp_coordinate(y1, dimensions.value_4b422d);
-  x2 = clamp_coordinate(x2, dimensions.value_4b422c);
-  y2 = clamp_coordinate(y2, dimensions.value_4b422d);
+  x1 = clamp_coordinate(x1, dimensions.value_default_map_width);
+  y1 = clamp_coordinate(y1, dimensions.value_default_map_height);
+  x2 = clamp_coordinate(x2, dimensions.value_default_map_width);
+  y2 = clamp_coordinate(y2, dimensions.value_default_map_height);
   if (x1 > x2 || y1 > y2) return;
 
   std::size_t camera_size = 0U;
-  auto* const camera = differential_global_object_4b4250(camera_size);
+  auto* const camera = differential_global_object_default_camera(camera_size);
   if (camera == nullptr || camera_size == 0U) return;
   auto& hooks = dependencies;
   hooks.set_fixed_origin(

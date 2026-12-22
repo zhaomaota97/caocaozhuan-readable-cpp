@@ -15,7 +15,7 @@ void reset_runtime_termination_dependencies() noexcept;
 
 // Native function 0x0048286E. Call 0x00482770 and preserve its complete EAX
 // result unchanged through the native call/return thunk.
-std::uint32_t __cdecl abort_via_482770_48286e() noexcept;
+std::uint32_t __cdecl abort_via_main() noexcept;
 
 std::uint32_t native_strlen(const char* text) noexcept;
 

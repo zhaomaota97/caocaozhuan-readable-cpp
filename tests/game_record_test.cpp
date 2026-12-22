@@ -261,7 +261,7 @@ int main() {
     record[0x19] = 5;
     record[0x1A] = 3;
     record[0x1B] = 0xAA;
-    check(caocao::native::unit_action_icon_40d51b(
+    check(caocao::native::unit_action_icon_main(
               record.data(), entry_table.data(), 2) == expected_icons[code]);
     check(record[0x19] == 0xFF);
     check(record[0x1A] == 0xFF);
@@ -272,17 +272,17 @@ int main() {
   entry_table[5U * 0x19U + 0x12] = 4;
   record[0x19] = 5;
   record[0x1A] = 2;
-  check(caocao::native::unit_action_icon_40d51b(
+  check(caocao::native::unit_action_icon_main(
             record.data(), entry_table.data(), 2) == 0xFF);
   record[0x19] = 5;
   record[0x1A] = 3;
   entry_table[5U * 0x19U + 0x11] = 0x0D;
-  check(caocao::native::unit_action_icon_40d51b(
+  check(caocao::native::unit_action_icon_main(
             record.data(), entry_table.data(), 2) == 0xFF);
   entry_table[5U * 0x19U + 0x11] = 0x12;
   record[0x19] = 5;
   record[0x1A] = 3;
-  check(caocao::native::unit_action_icon_40d51b(
+  check(caocao::native::unit_action_icon_main(
             record.data(), entry_table.data(), 2) == 0xFF);
 
   entry_table.fill(0);

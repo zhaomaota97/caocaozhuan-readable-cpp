@@ -35,7 +35,7 @@ std::uint8_t* format_radix(std::uint32_t value, std::uint8_t* output,
   return output + 1;
 }
 
-std::uint8_t* format_signed_radix_47fbc3(std::uint32_t value,
+std::uint8_t* format_signed_radix_main(std::uint32_t value,
                                         std::uint8_t* output,
                                         std::uint32_t radix) noexcept {
   auto* result = output;
@@ -47,13 +47,13 @@ std::uint8_t* format_signed_radix_47fbc3(std::uint32_t value,
   return result;
 }
 
-std::uint8_t* format_signed_radix_4758d0(std::uint32_t value,
+std::uint8_t* format_signed_radix_refresh_action_panel(std::uint32_t value,
                                          std::uint8_t* output,
                                          std::uint32_t radix) noexcept {
-  return format_signed_radix_47fbc3(value, output, radix);
+  return format_signed_radix_main(value, output, radix);
 }
 
-char* append_zero_string_47fca0(char* output, const char* source) noexcept {
+char* append_zero_string_append(char* output, const char* source) noexcept {
   const auto length = string_length(output);
   string_copy(output + length, source);
   return output;

@@ -22,11 +22,11 @@ using ActionDialogInitSendEntry = std::intptr_t(__stdcall*)(
 
 struct ActionDialogInitializationDependencies {
   ActionDialogInitCenterEntry center;
-  ActionDialogInitQueryEntry query_40e1d0;
+  ActionDialogInitQueryEntry query_action_dialog_initialization_dependencies;
   ActionDialogInitSetIntEntry set_dialog_item_int;
   ActionDialogInitGetItemEntry get_dialog_item;
-  ActionDialogInitAttachEntry attach_46280a;
-  ActionDialogInitConfigureEntry configure_472281;
+  ActionDialogInitAttachEntry attach_action_dialog_initialization_dependencies;
+  ActionDialogInitConfigureEntry configure_action_dialog_initialization_dependencies;
   ActionDialogInitSendEntry send_message;
 };
 
@@ -38,7 +38,7 @@ void reset_action_dialog_initialization_dependencies() noexcept;
 // fixed gameplay setting to control 0x475, attach control 0x56D to subobject
 // +0x27C, configure its column header from controls 0x5B1 and 0x3EB, then send
 // 0x130C to the attached list.
-void __fastcall initialize_action_dialog_46aeb8(
+void __fastcall initialize_action_dialog_default_initialize(
     void* receiver, void* unused_edx) noexcept;
 
 }  // namespace caocao::native

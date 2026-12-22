@@ -23,13 +23,13 @@ std::int32_t __stdcall default_get_control_id(void* control) noexcept {
 
 std::uint32_t __fastcall default_read_image_list(
     const void* source, void*) noexcept {
-  return field_u32_45f670(source);
+  return field_u32_add_available_actions(source);
 }
 
 void* __fastcall default_initialize_holder(
     void* holder, void*, std::uint32_t image_list,
     std::uint32_t image_index) noexcept {
-  return initialize_u32_pair_40b73e(holder, image_list, image_index);
+  return initialize_u32_pair_initialize_window_image_object(holder, image_list, image_index);
 }
 
 void __cdecl default_draw(

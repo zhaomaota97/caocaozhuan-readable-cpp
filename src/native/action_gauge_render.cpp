@@ -109,7 +109,7 @@ void __fastcall default_move_text(
   move_text_to(*static_cast<TextLayoutCursor*>(surface), x, y);
 }
 
-void configure_text_450ed5(ActionGaugeRenderDependencies& hooks) noexcept {
+void configure_text_render_dual_action_gauge(ActionGaugeRenderDependencies& hooks) noexcept {
   auto* const surface = fixed_surface();
   hooks.set_surface_state(surface, nullptr, 4U);
   hooks.set_shadow_enabled(surface, nullptr, 1U);
@@ -118,7 +118,7 @@ void configure_text_450ed5(ActionGaugeRenderDependencies& hooks) noexcept {
   hooks.set_color(surface, nullptr, 0x12U);
 }
 
-void configure_text_45119f(ActionGaugeRenderDependencies& hooks) noexcept {
+void configure_text_render_action_gauge(ActionGaugeRenderDependencies& hooks) noexcept {
   auto* const surface = fixed_surface();
   hooks.set_surface_state(surface, nullptr, 4U);
   hooks.set_shadow_enabled(surface, nullptr, 1U);
@@ -129,7 +129,7 @@ void configure_text_45119f(ActionGaugeRenderDependencies& hooks) noexcept {
 
 void draw_palette_segment(ActionGaugeRenderDependencies& hooks,
                           std::uint32_t offset) noexcept {
-  const auto palette = hooks.lookup_47fa40(
+  const auto palette = hooks.lookup_draw_action_value_record(
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(kTextureContainer)),
       offset, 0U, 4U);
@@ -212,7 +212,7 @@ void __cdecl render_dual_action_gauge(
   }
   hooks.release_frame();
 
-  configure_text_450ed5(hooks);
+  configure_text_render_dual_action_gauge(hooks);
   if (mode == 0U || mode == 1U) {
     draw_gauge_label(hooks, mode, x, y, record, first_value);
   }
@@ -240,7 +240,7 @@ void __cdecl render_action_gauge(
   }
   hooks.release_frame();
 
-  configure_text_45119f(hooks);
+  configure_text_render_action_gauge(hooks);
   auto* const surface = fixed_surface();
   if (mode == 0U || mode == 1U) {
     draw_gauge_label(hooks, mode, x, y, record, value);

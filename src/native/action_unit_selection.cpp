@@ -16,13 +16,13 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 std::uint8_t __fastcall default_state(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_43e320(record);
+  return field_u8_default_state(record);
 }
 
 std::uintptr_t __fastcall default_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 void __fastcall default_store_direction(
@@ -62,7 +62,7 @@ std::uint8_t coordinate_byte(
     const void* record, std::size_t offset,
     UnitDirectionDependencies& hooks) noexcept {
   const auto* const bytes = reinterpret_cast<const std::uint8_t*>(
-      hooks.coordinates_403360(record, nullptr));
+      hooks.coordinates_render_campaign_transition_second_page(record, nullptr));
   return bytes[offset];
 }
 
@@ -109,13 +109,13 @@ std::uint8_t __cdecl evaluate_unit_relative_direction(
     std::int32_t store_second) noexcept {
   auto& hooks = unit_direction_dependencies();
   if (first_unit == second_unit) {
-    return hooks.state_43e320(unit_record(first_unit), nullptr);
+    return hooks.state_evaluate_unit_relative_direction(unit_record(first_unit), nullptr);
   }
   if (first_unit == 0xFFU) {
-    return hooks.state_43e320(unit_record(second_unit), nullptr);
+    return hooks.state_evaluate_unit_relative_direction(unit_record(second_unit), nullptr);
   }
   if (second_unit == 0xFFU) {
-    return hooks.state_43e320(unit_record(first_unit), nullptr);
+    return hooks.state_evaluate_unit_relative_direction(unit_record(first_unit), nullptr);
   }
 
   const auto first_x = coordinate_byte(unit_record(first_unit), 0U, hooks);

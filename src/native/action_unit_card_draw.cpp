@@ -54,13 +54,13 @@ std::uint32_t __fastcall default_zero(
 std::uint32_t __fastcall default_class(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uintptr_t __fastcall default_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint8_t __fastcall default_state(
@@ -72,25 +72,25 @@ std::uint8_t __fastcall default_state(
 std::uint32_t __fastcall default_camera_x(
     const void* camera, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451a4f(camera);
+  return field_u32_default_camera_x_slot_1(camera);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* camera, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_451a60(camera);
+  return field_u32_default_camera_y_slot_1(camera);
 }
 
 std::uint32_t __fastcall default_attack_value(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uint32_t __fastcall default_movement_value(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472840(record);
+  return field_u32_default_movement_value(record);
 }
 
 void __fastcall default_text_state(
@@ -176,13 +176,13 @@ void __cdecl default_text(
 void __fastcall default_deadline(
     void* timer, void* unused_edx, std::uint32_t amount) noexcept {
   (void)unused_edx;
-  set_timing_deadline_403340(timer, nullptr, amount);
+  set_timing_deadline_default_set_deadline(timer, nullptr, amount);
 }
 
 void __fastcall default_store(void* map, void* unused_edx,
                               std::uint32_t value) noexcept {
   (void)unused_edx;
-  store_u32_453e81(map, value);
+  store_u32_default_store_state(map, value);
 }
 
 std::uint32_t __fastcall default_lookup(
@@ -301,7 +301,7 @@ void __cdecl draw_action_unit_card(
 
   auto* const action = action_record(hooks.class_id(unit, nullptr));
   const auto packed = *reinterpret_cast<const std::uint16_t*>(
-      hooks.coordinates_403360(unit, nullptr));
+      hooks.coordinates_render_campaign_transition_second_page(unit, nullptr));
   const auto second_blank =
       hooks.record_byte_5_is_zero(unit, nullptr);
   std::uint16_t clamped = 0U;
@@ -314,11 +314,11 @@ void __cdecl draw_action_unit_card(
   auto* const map = reinterpret_cast<void*>(kMapState);
   auto* const text = reinterpret_cast<void*>(kTextState);
   const auto pixel_x =
-      hooks.camera_x_451a4f(map, nullptr) +
+      hooks.camera_x_action_panel_main_render_dependencies(map, nullptr) +
       static_cast<std::uint32_t>(cells[0]) * 0x30U;
   const auto x = native_floor_divide_by_eight(pixel_x) + 1;
   auto y = static_cast<std::int32_t>(
-      hooks.camera_y_451a60(map, nullptr) +
+      hooks.camera_y_action_panel_main_render_dependencies(map, nullptr) +
       static_cast<std::uint32_t>(cells[1]) * 0x30U);
 
   hooks.retain_frame();
@@ -329,7 +329,7 @@ void __cdecl draw_action_unit_card(
       map, nullptr, reinterpret_cast<const std::uint8_t*>(&packed));
 
   const auto shadow_index = shadow_for_state(
-      hooks.record_state_43fc1a(unit, nullptr));
+      hooks.record_state_action_unit_card_draw_dependencies(unit, nullptr));
   hooks.set_text_state(text, nullptr, 4U);
   hooks.set_shadow_enabled(text, nullptr, 1U);
   hooks.set_tail_color(text, nullptr, 0U);
@@ -340,7 +340,7 @@ void __cdecl draw_action_unit_card(
   hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x),
       static_cast<std::uint32_t>(y));
-  hooks.draw_text_40faa0(
+  hooks.draw_text_draw_action_value_record(
       text, text_format(kNameFormat),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           hooks.action_name(unit, nullptr))));
@@ -350,21 +350,21 @@ void __cdecl draw_action_unit_card(
   hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x + 9),
       static_cast<std::uint32_t>(y));
-  hooks.draw_text_40faa0(
+  hooks.draw_text_draw_action_value_record(
       text, text_format(kActionFormat),
       hooks.action_byte_2c(action, nullptr));
 
   hooks.move_text(
       text, nullptr, static_cast<std::uint32_t>(x + 0x0E),
       static_cast<std::uint32_t>(y));
-  const auto class_index = hooks.action_class_41df70(unit, nullptr);
-  hooks.draw_text_40faa0(
+  const auto class_index = hooks.action_class_action_unit_card_draw_dependencies(unit, nullptr);
+  hooks.draw_text_draw_action_value_record(
       text, text_format(kClassFormat),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           hooks.class_text(class_index))));
 
   const auto icon = [&](std::uint32_t offset, std::int32_t y_offset) {
-    const auto bitmap = hooks.lookup_47fa40(
+    const auto bitmap = hooks.lookup_draw_action_value_record(
         reinterpret_cast<void*>(kBitmapContainer), nullptr, offset, 0U, 4U);
     hooks.draw_map_bitmap(
         x * 8 + 8, y + y_offset, 0x18U, 0x18,
@@ -374,7 +374,7 @@ void __cdecl draw_action_unit_card(
   icon(0x180U, 0x20);
   icon(0x3C0U, 0x38);
 
-  const auto base_bitmap = hooks.lookup_47fa40(
+  const auto base_bitmap = hooks.lookup_draw_action_value_record(
       reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
   hooks.capture_bitmap(
       x * 8 + 0x28, y + 0x20, 0x98U, 0x30,
@@ -394,11 +394,11 @@ void __cdecl draw_action_unit_card(
     for (std::int32_t frame = 4; frame >= 0; --frame) {
       hooks.set_deadline(
           reinterpret_cast<void*>(kTimerState), nullptr, 1U);
-      hooks.wait_42c4e0();
+      hooks.wait_animate_action_unit_frames();
       hooks.retain_frame();
-      const auto bitmap = hooks.lookup_47fa40(
+      const auto bitmap = hooks.lookup_draw_action_value_record(
           reinterpret_cast<void*>(kImageContainer), nullptr, 0x6900U, 0U, 4U);
-      hooks.draw_bitmap_47e09b(
+      hooks.draw_bitmap_draw_map_viewport_border(
           x * 8 + 0x28, y + 0x20, 0x98U, 0x30,
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(bitmap)));
@@ -421,9 +421,9 @@ void __cdecl draw_action_unit_card(
   hooks.set_deadline(
       reinterpret_cast<void*>(kTimerState), nullptr,
       delayed == 0 ? 4U : 8U);
-  hooks.wait_42c4e0();
+  hooks.wait_animate_action_unit_frames();
   hooks.prepare_map(map, nullptr);
-  hooks.refresh_map_453e32(map, nullptr);
+  hooks.refresh_map_action_unit_card_draw_dependencies(map, nullptr);
 }
 
 }  // namespace caocao::native

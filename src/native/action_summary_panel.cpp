@@ -55,7 +55,7 @@ std::uint8_t __fastcall default_find_unit(
 
 std::uint8_t __fastcall default_action_score(
     const void* action_record, void*) noexcept {
-  return action_record_score_40727b(action_record, nullptr);
+  return action_record_score_default_stat_49f(action_record, nullptr);
 }
 
 const void* __cdecl default_unit_record(std::uint32_t unit_index) noexcept {
@@ -64,7 +64,7 @@ const void* __cdecl default_unit_record(std::uint32_t unit_index) noexcept {
 
 std::uint8_t __fastcall default_unit_team(
     const void* unit_record, void*) noexcept {
-  return field_u8_425b30(unit_record);
+  return field_u8_default_byte_1d(unit_record);
 }
 
 std::uint32_t __cdecl default_summary_mode() noexcept {

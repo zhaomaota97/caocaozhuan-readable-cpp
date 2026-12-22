@@ -52,19 +52,19 @@ void print_words(const std::uint8_t* bytes, std::size_t word_count) {
 
 void print_state(const caocao::native::MapGridStateSnapshot& state) {
   const std::array<std::uint16_t, 13> words{
-      state.value_498050,
-      state.value_498054,
-      state.value_49cef0,
-      state.value_49ceb0,
-      state.value_49ceb2,
-      state.value_49ceb4,
-      state.value_49ceb6,
-      state.value_49ceb8,
-      state.value_49ceba,
-      static_cast<std::uint16_t>(state.pointer_word_offset_49cea0),
-      static_cast<std::uint16_t>(state.pointer_word_offset_49cea4),
-      static_cast<std::uint16_t>(state.pointer_word_offset_49cea8),
-      static_cast<std::uint16_t>(state.pointer_word_offset_49ceac)};
+      state.value_map_grid_state_snapshot_slot_3,
+      state.value_map_grid_state_snapshot_slot_4,
+      state.value_map_grid_state_snapshot_slot_5,
+      state.value_map_grid_state_snapshot_slot_6,
+      state.value_map_grid_state_snapshot_slot_7,
+      state.value_map_grid_state_snapshot_slot_1,
+      state.value_map_grid_state_snapshot_slot_2,
+      state.value_map_grid_state_snapshot_slot_8,
+      state.value_map_grid_state_snapshot_slot_9,
+      static_cast<std::uint16_t>(state.pointer_word_offset_map_grid_state_snapshot_slot_1),
+      static_cast<std::uint16_t>(state.pointer_word_offset_map_grid_state_snapshot_slot_2),
+      static_cast<std::uint16_t>(state.pointer_word_offset_map_grid_state_snapshot_slot_3),
+      static_cast<std::uint16_t>(state.pointer_word_offset_map_grid_state_snapshot_slot_4)};
   for (const auto word : words) {
     std::cout << std::hex << std::nouppercase << std::setfill('0')
               << std::setw(4) << word;

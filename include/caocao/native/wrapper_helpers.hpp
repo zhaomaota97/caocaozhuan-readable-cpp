@@ -7,24 +7,24 @@
 namespace caocao::native {
 
 struct WrapperGlobalSnapshot {
-  std::array<std::uint8_t, 0x04> state_4ac538;
-  std::array<std::uint8_t, 0x04> state_4ac640;
+  std::array<std::uint8_t, 0x04> state_wrapper_global_snapshot_slot_1;
+  std::array<std::uint8_t, 0x04> state_wrapper_global_snapshot_slot_2;
   std::array<std::uint8_t, 0x24> window_state;
   std::array<std::uint8_t, 0x0c> field_state;
   std::array<std::uint8_t, 0x11> zero_state;
   std::array<std::uint8_t, 0x18> string_state;
-  std::array<std::uint8_t, 0x40> surface_state_497aa0;
-  std::array<std::uint8_t, 0x40> surface_state_497fb0;
-  std::array<std::uint8_t, 0x12> state_4b3d08;
+  std::array<std::uint8_t, 0x40> surface_state_main;
+  std::array<std::uint8_t, 0x40> surface_state_wrapper_global_snapshot;
+  std::array<std::uint8_t, 0x12> state_seed_differential_wrapper_global_state;
 };
 
 void* clear_six_stride_and_return(void* object) noexcept;
-void clear_fixed_six_stride_473160() noexcept;
-void* clear_fixed_six_stride_47316a() noexcept;
-void fixed_identity_4927f0_4036e0() noexcept;
-void fixed_identity_4927f0_4036ea() noexcept;
-void fixed_identity_497af8_41feb0() noexcept;
-void fixed_identity_497af8_41feba() noexcept;
+void clear_fixed_six_stride_main_slot_1() noexcept;
+void* clear_fixed_six_stride_main_slot_2() noexcept;
+void fixed_identity_main_slot_1() noexcept;
+void fixed_identity_main_slot_2() noexcept;
+void fixed_identity_main_slot_3() noexcept;
+void fixed_identity_main_slot_4() noexcept;
 std::array<std::uint8_t, 0x79> fixed_six_stride_state_snapshot() noexcept;
 std::array<std::uint8_t, 0x18>& fixed_string_state() noexcept;
 std::array<std::uint8_t, 0x11>& fixed_zero_state() noexcept;
@@ -36,20 +36,20 @@ void* identity_offset_four_and_return(void* object) noexcept;
 void* identity_offset_2cb_and_return(void* object) noexcept;
 void* identity_offset_425_and_return(void* object) noexcept;
 void* set_word_ffff_and_clear_byte(void* object) noexcept;
-std::uint32_t query_word_bit_44f860(
+std::uint32_t query_word_bit_default_query_secondary_identity(
     const void* object, std::uint32_t value) noexcept;
-std::uint32_t query_word_bit_44f7d0(
+std::uint32_t query_word_bit_default_query_unit_identity(
     const void* object, std::uint32_t value) noexcept;
 std::uint32_t small_record_entry(std::uint32_t index) noexcept;
-void clear_fixed_u32_4ac538_42b401() noexcept;
-void clear_fixed_u32_4ac640_42b440() noexcept;
+void clear_fixed_u32_invoke_default_step_slot_1() noexcept;
+void clear_fixed_u32_invoke_default_step_slot_2() noexcept;
 void __cdecl decode_fixed_unit_resource(
     std::uint32_t index, std::uint8_t* output) noexcept;
 void __cdecl decode_fixed_ui_resource(
     std::uint32_t index, std::uint8_t* output) noexcept;
-void destroy_fixed_handle_4ac538_42b422() noexcept;
-void destroy_fixed_handle_4ac640_42b461() noexcept;
-void destroy_fixed_handle_4ae4bc_42b4a0() noexcept;
+void destroy_fixed_handle_invoke_slot_1() noexcept;
+void destroy_fixed_handle_invoke_slot_2() noexcept;
+void destroy_fixed_handle_invoke_slot_3() noexcept;
 void initialize_fixed_window() noexcept;
 void initialize_fixed_fields() noexcept;
 void exchange_u32(void* object, std::uint32_t value) noexcept;
@@ -68,8 +68,8 @@ void invoke_startup_callback_range(
     const StartupCallback481720* end) noexcept;
 struct StartupCallbackTable481600 {
   StartupCallback481720 optional{};
-  std::array<StartupCallback481720, 72> initializers_48b000{};
-  std::array<StartupCallback481720, 3> initializers_48b120{};
+  std::array<StartupCallback481720, 72> initializers_invoke_startup_initializers_slot_1{};
+  std::array<StartupCallback481720, 3> initializers_invoke_startup_initializers_slot_2{};
 };
 void invoke_startup_initializers(
     StartupCallbackTable481600& state) noexcept;
@@ -114,13 +114,13 @@ std::uint32_t dispatch_vtable_20_u32(
 std::uint32_t forward_window_message(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
-std::uint32_t forward_nested_message_46ea3d(
+std::uint32_t forward_nested_message_main_slot_1(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
-std::uint32_t forward_nested_message_46eb1a(
+std::uint32_t forward_nested_message_main_slot_2(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
-std::uint32_t forward_nested_message_46ee94(
+std::uint32_t forward_nested_message_main_slot_3(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
 std::int32_t compare_via_context(
@@ -137,8 +137,8 @@ void seed_differential_wrapper_global_state(
 WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept;
 void initialize_fixed_zero_state() noexcept;
 void initialize_fixed_string_state() noexcept;
-void initialize_fixed_surface_497aa0_41ef8e() noexcept;
-void initialize_fixed_surface_497fb0_425b7f() noexcept;
+void initialize_fixed_surface_invoke_default_step_slot_1() noexcept;
+void initialize_fixed_surface_invoke_default_step_slot_2() noexcept;
 void* identity_object(void* object) noexcept;
 void match_fixed_string_state(std::uint32_t first,
                                      std::uint32_t second) noexcept;

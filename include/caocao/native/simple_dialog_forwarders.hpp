@@ -19,11 +19,11 @@ using SimpleWindowPairCallee = void(__fastcall*)(
     const std::uint32_t* values) noexcept;
 
 struct SimpleDialogForwarderDependencies {
-  SimpleResetCallee reset_4404bd;
-  SimpleByteCallee update_45ba9e;
+  SimpleResetCallee reset_simple_dialog_forwarders;
+  SimpleByteCallee update_simple_dialog_forwarder_dependencies;
   SimpleEndDialog end_dialog;
-  SimpleBytePairCallee dispatch_442b03;
-  SimpleWindowPairCallee dispatch_426241;
+  SimpleBytePairCallee dispatch_simple_dialog_forwarder_dependencies_slot_1;
+  SimpleWindowPairCallee dispatch_simple_dialog_forwarder_dependencies_slot_2;
 };
 
 SimpleDialogForwarderDependencies&

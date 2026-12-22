@@ -431,7 +431,7 @@ std::string run_vector(const Vector& vector) {
     const auto active = 0x60001000U + vector.variant * 4U;
     set_game_window_handle(
         vector.variant == 8 ? 0x60002000U : active);
-    write_global_byte_4ac63c_40b900(
+    write_global_byte_set_startup_mode_slot_1(
         vector.variant == 3 || vector.variant == 4 ? 3 : 0);
 
     auto tracker = cursor_tracker_snapshot();
@@ -465,12 +465,12 @@ std::string run_vector(const Vector& vector) {
              vector.function == 0x0042C540U ||
              vector.function == 0x0042C5C6U ||
              vector.function == 0x0042C615U) {
-    set_timing_deadline_4b1b18(0xabcdef01U);
+    set_timing_deadline_start_global_timing_delay(0xabcdef01U);
     const auto active = 0x60001000U + vector.variant * 4U;
     set_game_window_handle(active);
     set_popup_window_handle(0x61000000U);
     set_secondary_window_handle(0x62000000U);
-    write_global_byte_4ac63c_40b900(
+    write_global_byte_set_startup_mode_slot_1(
         vector.function == 0x0042C646U && vector.variant == 4 ? 3 : 0);
     auto tracker = cursor_tracker_snapshot();
     std::uint32_t x = 0x40U;

@@ -32,7 +32,7 @@ struct DialogFlowDependencies {
 };
 
 struct DialogFlowState {
-  std::int32_t status_48b4c8 = 0;
+  std::int32_t status_run_start_dialog_flow = 0;
   std::uint32_t selected_option = 0;
   std::uint32_t save_marker = 0;
   std::uint32_t end_marker = 0;

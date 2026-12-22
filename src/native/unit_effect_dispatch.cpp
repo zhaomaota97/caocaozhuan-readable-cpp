@@ -43,43 +43,43 @@ const std::uint8_t* __fastcall default_record_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
   return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_403360(record));
+      pointer_offset_default_coordinates(record));
 }
 
 std::uint8_t __fastcall default_attack(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41df90(record);
+  return field_u8_default_field_18(record);
 }
 
 std::uint8_t __fastcall default_defense(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dfb0(record);
+  return field_u8_default_field_19(record);
 }
 
 std::uint8_t __fastcall default_spirit(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dfd0(record);
+  return field_u8_default_byte_1a(record);
 }
 
 std::uint8_t __fastcall default_burst(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dff0(record);
+  return field_u8_default_byte_1b(record);
 }
 
 std::uint8_t __fastcall default_morale(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41e010(record);
+  return field_u8_default_byte_1c(record);
 }
 
 std::uint8_t __fastcall default_movement(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_425b30(record);
+  return field_u8_default_byte_1d(record);
 }
 
 void __cdecl default_configure_camera(
@@ -172,19 +172,19 @@ const std::uint8_t* __fastcall default_scene_record_offset(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
   return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_403360(record));
+      pointer_offset_default_coordinates(record));
 }
 
 std::int32_t __fastcall default_screen_width(
     const void* camera, void* unused_edx) noexcept {
   (void)unused_edx;
-  return static_cast<std::int32_t>(field_u32_455e44(camera));
+  return static_cast<std::int32_t>(field_u32_default_width(camera));
 }
 
 std::int32_t __fastcall default_screen_height(
     const void* camera, void* unused_edx) noexcept {
   (void)unused_edx;
-  return static_cast<std::int32_t>(field_u32_455e6b(camera));
+  return static_cast<std::int32_t>(field_u32_default_height(camera));
 }
 
 std::uint8_t __fastcall default_add_records(
@@ -225,7 +225,7 @@ void __cdecl default_destroy_scene(void* scene) noexcept {
 std::uint32_t __fastcall default_action_index(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 void __cdecl default_toggle_action(std::uint32_t action) noexcept {
@@ -261,7 +261,7 @@ std::uint8_t select_effect(
   std::uint8_t attribute = 0U;
   switch (comparison_mode) {
     case 0:
-      attribute = unit_is_ff ? 0U : hooks.attack_41df90(record, nullptr);
+      attribute = unit_is_ff ? 0U : hooks.attack_unit_effect_dependencies(record, nullptr);
       if (comparison_value < attribute) return 0x27U;
       if (attribute < comparison_value) return 0x22U;
       return 0xffU;
@@ -286,7 +286,7 @@ std::uint8_t select_effect(
       if (attribute < comparison_value) return 0x25U;
       return 0xffU;
     case 5:
-      attribute = unit_is_ff ? 0U : hooks.movement_425b30(record, nullptr);
+      attribute = unit_is_ff ? 0U : hooks.movement_unit_effect_dependencies(record, nullptr);
       if (comparison_value < attribute) return 0x2fU;
       if (attribute < comparison_value) return 0x2eU;
       return 0xffU;

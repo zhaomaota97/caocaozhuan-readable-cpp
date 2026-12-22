@@ -34,10 +34,10 @@ struct StatusWorldTransitionDependencies {
   StatusWorldUnpackEntry unpack_unit_status;
   StatusWorldFieldReadEntry read_field;
   StatusWorldFieldClearEntry clear_field;
-  StatusWorldNibbleEntry high_nibble_4268aa;
+  StatusWorldNibbleEntry high_nibble_status_world_transition_dependencies;
   StatusWorldCreateEntry create_with_fallback;
   StatusWorldModeSwitchEntry switch_status_mode;
-  StatusWorldNoArgEntry render_status_map_4281b3;
+  StatusWorldNoArgEntry render_status_map_finish_status_world_transition;
   StatusWorldNoArgEntry restore_palette;
   StatusWorldTextEntry render_action_text;
   StatusWorldTextEntry render_notice_text;

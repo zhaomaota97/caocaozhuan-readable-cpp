@@ -105,7 +105,7 @@ void __cdecl default_select_tab(std::int32_t tab) noexcept {
 
 void __fastcall default_refresh_panel(
     void* action_record, void* unused_edx, void* window) noexcept {
-  refresh_action_panel_478688(action_record, unused_edx, window);
+  refresh_action_panel_default_refresh_panel(action_record, unused_edx, window);
 }
 
 SettingsWindowInitializationState current_state = {

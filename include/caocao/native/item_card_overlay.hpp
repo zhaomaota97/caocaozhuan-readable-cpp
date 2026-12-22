@@ -75,20 +75,20 @@ using ItemCardGrayscaleEntry = void (__cdecl*)(
 struct ItemCardOverlayDependencies {
   ItemCardResourceEntry construct_resource;
   ItemCardDestroyEntry destroy_resource;
-  ItemCardMethodEntry refresh_map_453b13;
+  ItemCardMethodEntry refresh_map_select_unit_action;
   ItemCardNoArgEntry retain_frame;
   ItemCardOffsetTextEntry offset_text;
   ItemCardConfigureEntry configure_secondary_surface;
-  ItemCardDrawTextEntry draw_text_41e9b4;
+  ItemCardDrawTextEntry draw_text_render_campaign_transition;
   ItemCardNoArgEntry release_frame;
   ItemCardValueEntry set_deadline;
-  ItemCardNoArgEntry wait_42c4e0;
-  ItemCardLookupEntry lookup_container_47fa40;
-  ItemCardDrawBitmapEntry draw_bitmap_47e09b;
+  ItemCardNoArgEntry wait_animate_action_unit_frames;
+  ItemCardLookupEntry lookup_container_render_map_region;
+  ItemCardDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
   ItemCardConfigureEntry configure_primary_surface;
   ItemCardDrawLineEntry draw_line;
   ItemCardOpenResourceEntry open_resource;
-  ItemCardDecodeResourceEntry decode_resource_41fc89;
+  ItemCardDecodeResourceEntry decode_resource_initialize_status_record_slot;
   ItemCardCloseResourceEntry close_resource;
   ItemCardMaskedBitmapEntry draw_offset_bitmap;
   ItemCardTextSetterEntry set_text_state;
@@ -113,11 +113,11 @@ using ItemCardFieldEntry = std::uint32_t (__fastcall*)(const void*, void*) noexc
 
 struct ItemCardOffsetBitmapDependencies {
   ItemCardFieldEntry mode;
-  ItemCardFieldEntry width_455e44;
-  ItemCardFieldEntry height_455e6b;
+  ItemCardFieldEntry width_campaign_transition_dependencies;
+  ItemCardFieldEntry height_campaign_transition_dependencies;
   ItemCardClipEntry set_clip;
-  ItemCardConfigureEntry configure_surface_47d1f1;
-  ItemCardDrawBitmapEntry draw_bitmap_47e09b;
+  ItemCardConfigureEntry configure_surface_render_title_list_row;
+  ItemCardDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
 };
 
 ItemCardOverlayDependencies& item_card_overlay_dependencies() noexcept;

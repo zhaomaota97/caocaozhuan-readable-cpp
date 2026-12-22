@@ -255,10 +255,10 @@ inline std::string run(const Vector& vector) {
   state[0x509] = 0x5bU;
 
   auto layout = caocao::native::window_layout_snapshot();
-  layout.rectangle_4b4250.fill(0U);
-  store(layout.rectangle_4b4250.data(), 0x14, vector.camera_x);
-  store(layout.rectangle_4b4250.data(), 0x34, vector.camera_width);
-  store(layout.rectangle_4b4250.data(), 0x38, vector.camera_height);
+  layout.rectangle_run.fill(0U);
+  store(layout.rectangle_run.data(), 0x14, vector.camera_x);
+  store(layout.rectangle_run.data(), 0x34, vector.camera_width);
+  store(layout.rectangle_run.data(), 0x38, vector.camera_height);
   caocao::native::set_window_layout_state(layout);
   caocao::native::set_game_window_handle(vector.game_window);
   caocao::native::set_popup_window_handle(vector.popup_window);

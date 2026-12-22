@@ -42,13 +42,13 @@ struct WeatherSelectionUpdateDependencies {
   WeatherSelectionInitializeEntry initialize_temporary;
   WeatherSelectionRandomEntry random_modulo;
   WeatherSelectionLookupEntry weather_index;
-  WeatherSelectionMetricEntry read_width_486828;
-  WeatherSelectionMetricEntry read_height_48682c;
+  WeatherSelectionMetricEntry read_width_weather_selection_update_dependencies;
+  WeatherSelectionMetricEntry read_height_weather_selection_update_dependencies;
   WeatherSelectionWindowEntry game_window;
   WeatherSelectionKillTimerEntry kill_timer;
   WeatherSelectionSetTimerEntry set_timer;
   WeatherSelectionPaletteEntry lookup_palette;
-  WeatherSelectionLoadSceneEntry load_scene_4014f8;
+  WeatherSelectionLoadSceneEntry load_scene_weather_selection_update_dependencies;
   WeatherSelectionAddRecordsEntry add_records;
   WeatherSelectionSurfaceEntry select_surface;
   WeatherSelectionPresentEntry present_scene;

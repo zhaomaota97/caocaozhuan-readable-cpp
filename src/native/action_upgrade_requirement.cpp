@@ -34,7 +34,7 @@ std::uint8_t __fastcall default_item_condition(
 
 std::uint32_t __fastcall default_action_record_index(
     const void* unit, void*) noexcept {
-  return field_u32_45f670(unit);
+  return field_u32_add_available_actions(unit);
 }
 
 std::uint8_t __fastcall default_action_level(
@@ -54,7 +54,7 @@ std::uint8_t __fastcall default_test_unit_bits(
 
 std::uint8_t __fastcall default_state_byte(
     const void* object, void*) noexcept {
-  return field_u8_41e030(object);
+  return field_u8_default_field_1e(object);
 }
 
 std::uint32_t __cdecl default_dispatch_error(

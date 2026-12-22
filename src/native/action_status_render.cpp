@@ -95,7 +95,7 @@ void __fastcall render_action_status_text(
   auto& hooks = action_status_render_dependencies();
   std::uint8_t color = 0x12U;
   std::uint8_t shadow = 0x1fU;
-  const auto state = hooks.state_43fc1a(object, nullptr);
+  const auto state = hooks.state_action_status_render_dependencies(object, nullptr);
 
   switch (state) {
     case 0U:

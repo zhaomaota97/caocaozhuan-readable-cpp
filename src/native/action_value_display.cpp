@@ -184,14 +184,14 @@ void __fastcall increment_action_value_406e17_with_dependencies(
   auto* const bytes = static_cast<std::uint8_t*>(record);
   if (field < 5U) {
     const auto offset = 0x15U + field;
-    bytes[offset] = static_cast<std::uint8_t>(hooks.saturating_sum_47fa89(
+    bytes[offset] = static_cast<std::uint8_t>(hooks.saturating_sum_action_value_display_dependencies(
         bytes[offset], static_cast<std::uint32_t>(amount), 0xFFU));
   } else if (field == 5U) {
     write_u32(record, 0x1C,
-              hooks.saturating_sum_47fa89(read_u32(record, 0x1C),
+              hooks.saturating_sum_action_value_display_dependencies(read_u32(record, 0x1C),
                   static_cast<std::uint32_t>(amount), 500U));
   } else if (field == 6U) {
-    bytes[0x20] = static_cast<std::uint8_t>(hooks.saturating_sum_47fa89(
+    bytes[0x20] = static_cast<std::uint8_t>(hooks.saturating_sum_action_value_display_dependencies(
         bytes[0x20], static_cast<std::uint32_t>(amount), 250U));
   }
 }
@@ -217,7 +217,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
   for (std::uint8_t lane = 0; lane < 7U; ++lane) {
     const std::uint32_t row = static_cast<std::uint32_t>(bytes[0x2B]) * 0x1BU;
     const std::uintptr_t row_address = 0x004ABFA0U + row;
-    std::uint32_t value = hooks.indexed_byte_4095a0(
+    std::uint32_t value = hooks.indexed_byte_action_growth_accumulator_dependencies(
         reinterpret_cast<const void*>(row_address), nullptr, lane);
     value &= 0xFFU;
     if (lane < 5U) {
@@ -225,7 +225,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
     }
     if (value != 0U) {
       for (std::uint32_t iteration = 0; iteration < amount; ++iteration) {
-        hooks.increment_406e17(record, nullptr, lane,
+        hooks.increment_action_value_display_dependencies(record, nullptr, lane,
                                static_cast<std::int32_t>(value));
       }
     }
@@ -240,7 +240,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
           reinterpret_cast<void*>(kProgressEventRecord), nullptr,
           selected, 0x0BU, 0U, 0U);
     }
-    hooks.sound_47467a(
+    hooks.sound_render_campaign_transition_third_page(
         reinterpret_cast<void*>(kDirectSoundState), 0x0B, 1);
     (void)hooks.title_action_four(
         2U, reinterpret_cast<const void*>(kProgressText),
@@ -249,7 +249,7 @@ std::uint8_t __fastcall add_action_progress_4073b8_with_dependencies(
     for (std::uint32_t index = 0; index < 0x44U; ++index) {
       auto* const item = reinterpret_cast<void*>(
           kItemTable + index * kItemStride);
-      const auto value = hooks.indexed_byte_409580(
+      const auto value = hooks.indexed_byte_action_value_display_dependencies(
           item, nullptr, bytes[0x2B]);
       if (value == bytes[0x2C]) {
         (void)hooks.title_action_three(
@@ -306,27 +306,27 @@ void __fastcall set_action_secondary_digit_4082d6_with_dependencies(
           static_cast<std::uint32_t>(index) * 0x19U), nullptr);
   const std::uint8_t limit = static_cast<std::uint8_t>(
       (active != 0U ? 6U : 0U) + 3U);
-  std::uint8_t lane = hooks.triple_4095e0(record, nullptr, mode_byte);
+  std::uint8_t lane = hooks.triple_action_value_display_dependencies_slot_1(record, nullptr, mode_byte);
   std::uint32_t total = static_cast<std::uint32_t>(
-      hooks.triple_409680(record, nullptr, mode_byte)) +
+      hooks.triple_action_value_display_dependencies_slot_2(record, nullptr, mode_byte)) +
       static_cast<std::uint32_t>(value);
 
   while (total >= 100U && lane < limit) {
     lane = static_cast<std::uint8_t>(
         static_cast<std::uint8_t>(
             static_cast<std::int8_t>(lane) + 1));
-    hooks.store_triple_409620(record, nullptr, mode_byte, lane);
+    hooks.store_triple_action_value_display_dependencies(record, nullptr, mode_byte, lane);
     const auto panel = static_cast<std::uint32_t>(
         hooks.record_word(record, nullptr));
-    hooks.render_4083ef(panel, mode_byte);
+    hooks.render_action_value_display_dependencies(panel, mode_byte);
     total -= 100U;
   }
   if (lane < limit) {
-    hooks.store_triple_409650(
+    hooks.store_triple_set_action_secondary_digit_4082d6_with_dependencies(
         record, nullptr, mode_byte,
         static_cast<std::uint8_t>(total));
   } else {
-    hooks.store_triple_409650(record, nullptr, mode_byte, 0xFFU);
+    hooks.store_triple_set_action_secondary_digit_4082d6_with_dependencies(record, nullptr, mode_byte, 0xFFU);
   }
 }
 
@@ -341,7 +341,7 @@ void __fastcall refresh_action_value_display_405c6c_with_dependencies(
     const ActionValueDisplayDependencies& hooks) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   const auto child = *reinterpret_cast<void**>(bytes + 8U);
-  hooks.draw_450984(
+  hooks.draw_action_panel_secondary_dependencies(
       bytes[0], bytes[1], 0U, 0U,
       read_u32(receiver, 0x428), read_u32(receiver, 0x42C), 0U, 1U);
   const auto digit = static_cast<std::uint32_t>(

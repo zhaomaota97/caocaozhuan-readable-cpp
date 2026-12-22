@@ -179,7 +179,7 @@ inline std::string run(const Vector& vector) {
       &restore,
       &finish,
   };
-  caocao::native::render_action_panel_405744(
+  caocao::native::render_action_panel_default_render_slot_2(
       current.receiver.data(), nullptr);
   caocao::native::reset_action_panel_render_dependencies();
 

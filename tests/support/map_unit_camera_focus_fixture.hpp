@@ -151,7 +151,7 @@ inline std::string run(const Vector& vector) {
   reset_map_unit_camera_focus_dependencies();
   auto& hooks = map_unit_camera_focus_dependencies();
   hooks.initialize_pair = &initialize;
-  hooks.record_state_418c90 = &record_state;
+  hooks.record_state_battle_phase_process_dependencies = &record_state;
   hooks.release_frame = &release_frame;
   hooks.record_coordinates = &record_coordinates;
   hooks.copy_coordinates = &copy_coordinates;

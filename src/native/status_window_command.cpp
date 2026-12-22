@@ -95,12 +95,12 @@ void* __cdecl default_action_table_entry(std::uint8_t selector) noexcept {
 
 std::uint32_t __cdecl default_action_field_zero(
     const void* record) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __cdecl default_action_field_four(
     const void* record) noexcept {
-  return field_u32_41a170(record);
+  return field_u32_default_field(record);
 }
 
 std::uint8_t* __cdecl default_resolve_action_identity(

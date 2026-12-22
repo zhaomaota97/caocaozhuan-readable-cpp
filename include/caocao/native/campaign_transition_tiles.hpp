@@ -16,7 +16,7 @@ using CampaignTileRefreshEntry = void(__fastcall*)(
 struct CampaignTransitionTileDependencies {
   CampaignTileConvertEntry relative_coordinates;
   CampaignTileContainerEntry container;
-  CampaignTileRefreshEntry refresh_453b48;
+  CampaignTileRefreshEntry refresh_campaign_transition_tile_dependencies;
   std::uint8_t* map_width;
 };
 

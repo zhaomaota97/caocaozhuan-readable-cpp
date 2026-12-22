@@ -35,21 +35,21 @@ void* object_pointer(ObjectTableDescriptor table) noexcept {
   return storage.data() + (table.native_base - kObjectTableStorageBase);
 }
 
-void* __fastcall construct_42b4b0(void* object) noexcept {
+void* __fastcall construct_initialize_actions(void* object) noexcept {
   record_event(0x0042B4B0U, object);
   return set_word_ffff_and_clear_byte(object);
 }
 
-void __fastcall empty_destructor_42b510(void* object) noexcept {
+void __fastcall empty_destructor_initialize_with_clear(void* object) noexcept {
   record_event(0x0042B510U, object);
 }
 
-void __fastcall empty_destructor_42b4d0(void* object) noexcept {
+void __fastcall empty_destructor_initialize_actions(void* object) noexcept {
   record_event(0x0042B4D0U, object);
-  empty_destructor_42b510(object);
+  empty_destructor_initialize_with_clear(object);
 }
 
-void* __fastcall construct_42b4f0(void* object) noexcept {
+void* __fastcall construct_initialize_with_clear(void* object) noexcept {
   record_event(0x0042B4F0U, object);
   return clear_byte(object);
 }
@@ -69,22 +69,22 @@ void initialize_table(ObjectTableDescriptor table,
 
 void destroy_table(ObjectTableDescriptor table,
                    ObjectDestructor destructor) noexcept {
-  destroy_object_range_reverse_4814e0(
+  destroy_object_range_reverse_default_destroy_action_objects(
       object_pointer(table), table.stride, table.count, destructor);
 }
 
 void initialize_actions() {
-  initialize_table(tables[0], &construct_42b4b0, &empty_destructor_42b4d0);
+  initialize_table(tables[0], &construct_initialize_actions, &empty_destructor_initialize_actions);
 }
 
 void initialize_with_clear(std::size_t index) {
   initialize_table(
-      tables[index], &construct_42b4f0, &empty_destructor_42b510);
+      tables[index], &construct_initialize_with_clear, &empty_destructor_initialize_with_clear);
 }
 
 void initialize_with_identity(std::size_t index) {
   initialize_table(
-      tables[index], &identity_construct, &empty_destructor_42b510);
+      tables[index], &identity_construct, &empty_destructor_initialize_with_clear);
 }
 
 }  // namespace
@@ -119,12 +119,12 @@ std::uint32_t object_table_storage_hash() noexcept {
 void initialize_action_records() noexcept { initialize_actions(); }
 
 void destroy_action_records() noexcept {
-  destroy_table(tables[0], &empty_destructor_42b4d0);
+  destroy_table(tables[0], &empty_destructor_initialize_actions);
 }
 
 void initialize_and_register_action_records() noexcept {
   initialize_action_records();
-  (void)register_exit_callback_0042B0DE();
+  (void)register_fixed_exit_callback_slot_18();
 }
 
 void initialize_condition_entries() noexcept {
@@ -132,12 +132,12 @@ void initialize_condition_entries() noexcept {
 }
 
 void destroy_condition_entries() noexcept {
-  destroy_table(tables[1], &empty_destructor_42b510);
+  destroy_table(tables[1], &empty_destructor_initialize_with_clear);
 }
 
 void initialize_and_register_condition_entries() noexcept {
   initialize_condition_entries();
-  (void)register_exit_callback_0042B137();
+  (void)register_fixed_exit_callback_slot_19();
 }
 
 void initialize_action_states() noexcept {
@@ -145,12 +145,12 @@ void initialize_action_states() noexcept {
 }
 
 void destroy_action_states() noexcept {
-  destroy_table(tables[2], &empty_destructor_42b510);
+  destroy_table(tables[2], &empty_destructor_initialize_with_clear);
 }
 
 void initialize_and_register_action_states() noexcept {
   initialize_action_states();
-  (void)register_exit_callback_0042B18D();
+  (void)register_fixed_exit_callback_slot_20();
 }
 
 void initialize_class_entries() noexcept {
@@ -158,12 +158,12 @@ void initialize_class_entries() noexcept {
 }
 
 void destroy_class_entries() noexcept {
-  destroy_table(tables[3], &empty_destructor_42b510);
+  destroy_table(tables[3], &empty_destructor_initialize_with_clear);
 }
 
 void initialize_and_register_class_entries() noexcept {
   initialize_class_entries();
-  (void)register_exit_callback_0042B1E3();
+  (void)register_fixed_exit_callback_slot_21();
 }
 
 void initialize_class_actions() noexcept {
@@ -171,12 +171,12 @@ void initialize_class_actions() noexcept {
 }
 
 void destroy_class_actions() noexcept {
-  destroy_table(tables[4], &empty_destructor_42b510);
+  destroy_table(tables[4], &empty_destructor_initialize_with_clear);
 }
 
 void initialize_and_register_class_actions() noexcept {
   initialize_class_actions();
-  (void)register_exit_callback_0042B239();
+  (void)register_fixed_exit_callback_slot_22();
 }
 
 void initialize_secondary_class_entries() noexcept {
@@ -184,12 +184,12 @@ void initialize_secondary_class_entries() noexcept {
 }
 
 void destroy_secondary_class_entries() noexcept {
-  destroy_table(tables[5], &empty_destructor_42b510);
+  destroy_table(tables[5], &empty_destructor_initialize_with_clear);
 }
 
 void initialize_and_register_secondary_class_entries() noexcept {
   initialize_secondary_class_entries();
-  (void)register_exit_callback_0042B28F();
+  (void)register_fixed_exit_callback_slot_23();
 }
 
 const std::array<ObjectTableLifecycle, 6>&

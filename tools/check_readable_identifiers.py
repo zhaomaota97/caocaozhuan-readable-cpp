@@ -10,7 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "readable_identifier_baseline.txt"
 SOURCE_ROOTS = (ROOT / "include", ROOT / "src")
-SOURCE_SUFFIXES = {".hpp", ".cpp"}
+SOURCE_SUFFIXES = {".h", ".hpp", ".c", ".cc", ".cpp", ".cxx"}
 ADDRESSED_IDENTIFIER = re.compile(
     r"\b(?:[A-Za-z_][A-Za-z0-9_]*)"
     r"(?:_[0-9A-Fa-f]{5,8})+\b"

@@ -92,7 +92,7 @@ void __fastcall position_dialog_over_parent(
   const auto nested = static_cast<std::uintptr_t>(load_pointer(
       receiver, kNestedOffset));
   const auto child = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      field_u32_41a170(reinterpret_cast<const void*>(nested))));
+      field_u32_default_field(reinterpret_cast<const void*>(nested))));
   DialogWindowRect child_rectangle{};
   (void)hooks.get_window_rect(child, &child_rectangle);
   if (y < child_rectangle.bottom) y = child_rectangle.bottom;

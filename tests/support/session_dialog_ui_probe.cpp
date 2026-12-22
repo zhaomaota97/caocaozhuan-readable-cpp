@@ -202,7 +202,7 @@ void __cdecl end_render() noexcept { append_event("z"); }
 void __cdecl select_surface(std::uint32_t surface) noexcept {
   append_event("t" + hex32(surface));
 }
-void render_session_item(void*, std::uint32_t index) noexcept {
+void mock_render_session_item(void*, std::uint32_t index) noexcept {
   append_event("i" + hex32(index));
 }
 void refresh_session_unit(void*, std::uint32_t index) noexcept {
@@ -445,7 +445,7 @@ int main(int argc, char** argv) {
   dependencies.begin_render = &begin_render;
   dependencies.end_render = &end_render;
   dependencies.select_surface = &select_surface;
-  dependencies.render_session_item = &render_session_item;
+  dependencies.render_session_item = &mock_render_session_item;
   dependencies.refresh_session_unit = &refresh_session_unit;
   dependencies.configure_surface = &configure_surface;
   dependencies.draw_bitmap = &draw_bitmap;

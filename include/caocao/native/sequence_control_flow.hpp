@@ -17,12 +17,12 @@ using SequenceControlVirtualEntry = void (*)(void* object) noexcept;
 
 struct SequenceControlFlowDependencies {
   SequenceControlMethodEntry reload;
-  SequenceControlReadEntry read_41084e;
-  SequenceControlStateEntry state_410950;
-  SequenceControlWordReadEntry marker_418e50;
-  SequenceControlWordReadEntry record_state_418e70;
-  SequenceControlTransitionEntry refresh_transition_417ed2;
-  SequenceControlIncrementEntry increment_418e30;
+  SequenceControlReadEntry read_process_sequence_state;
+  SequenceControlStateEntry state_sequence_control_flow_dependencies;
+  SequenceControlWordReadEntry marker_sequence_control_flow_dependencies;
+  SequenceControlWordReadEntry record_state_process_sequence_status;
+  SequenceControlTransitionEntry refresh_transition_sequence_control_flow_dependencies;
+  SequenceControlIncrementEntry increment_sequence_control_flow_dependencies;
   SequenceControlVirtualEntry virtual_reset_0;
   SequenceControlMethodEntry begin_frame;
   SequenceControlMethodEntry commit_frame;

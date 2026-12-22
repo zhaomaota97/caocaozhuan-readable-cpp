@@ -32,15 +32,15 @@ using ActionDialogSelectionCommitVirtualArgumentEntry = void(__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t value) noexcept;
 
 struct ActionDialogSelectionCommitDependencies {
-  ActionDialogSelectionCommitSelectEntry select_463f9c;
-  ActionDialogSelectionCommitFieldEntry field_472f30;
-  ActionDialogSelectionCommitValidateEntry validate_407907;
-  ActionDialogSelectionCommitFillEntry fill_40d4f3;
-  ActionDialogSelectionCommitSoundEntry sound_47467a;
+  ActionDialogSelectionCommitSelectEntry select_action_dialog_entry_dependencies;
+  ActionDialogSelectionCommitFieldEntry field_action_dialog_record_refresh_dependencies;
+  ActionDialogSelectionCommitValidateEntry validate_action_dialog_selection_commit_dependencies;
+  ActionDialogSelectionCommitFillEntry fill_action_dialog_selection_commit_dependencies;
+  ActionDialogSelectionCommitSoundEntry sound_render_campaign_transition_third_page;
   ActionDialogSelectionCommitReceiverEntry begin_update;
   ActionDialogSelectionCommitSendEntry send_message;
-  ActionDialogSelectionCommitCountEntry count_41c3c0;
-  ActionDialogSelectionCommitRecordEntry commit_468d7e;
+  ActionDialogSelectionCommitCountEntry count_action_dialog_selection_commit_dependencies;
+  ActionDialogSelectionCommitRecordEntry commit_commit_action_dialog_selection;
   ActionDialogSelectionCommitDeleteEntry delete_entry;
   ActionDialogSelectionCommitReceiverEntry end_update;
   ActionDialogSelectionCommitReceiverEntry layout;

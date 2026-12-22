@@ -17,12 +17,12 @@ void __fastcall default_poll(void* tracker, void* unused_edx) noexcept {
 
 std::uint32_t __fastcall default_x(
     const void* tracker, void*) noexcept {
-  return field_u32_425c26(tracker);
+  return field_u32_default_x(tracker);
 }
 
 std::uint32_t __fastcall default_y(
     const void* tracker, void*) noexcept {
-  return field_u32_425c37(tracker);
+  return field_u32_default_y(tracker);
 }
 
 constexpr CursorFieldRefreshDependencies kDefaultDependencies = {

@@ -112,11 +112,11 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
 
   auto& hooks = caocao::native::loyalty_gauge_animation_dependencies();
-  hooks.saturating_subtract_47fad0 = &subtract;
+  hooks.saturating_subtract_loyalty_gauge_animation_dependencies = &subtract;
   hooks.render_bar = &render;
-  hooks.wait_403340 = &wait;
+  hooks.wait_animate_loyalty_gauge = &wait;
   hooks.render_window = &window;
-  hooks.pump_messages_42c4e0 = &pump;
+  hooks.pump_messages_animate_loyalty_gauge = &pump;
 
   if (vector.operation == "increase") {
     caocao::native::animate_loyalty_gauge(

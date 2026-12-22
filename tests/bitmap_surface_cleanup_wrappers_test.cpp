@@ -101,11 +101,11 @@ int main() {
   global_device_context = 0x61000000U;
   surface_object = 0x62000000U;
   events.clear();
-  cleanup_fixed_surface_47126d();
+  cleanup_fixed_surface_main_slot_1();
   check(events == "d61000000/o62000000/x004b6598/");
 
   events.clear();
-  cleanup_fixed_surface_47127c();
+  cleanup_fixed_surface_main_slot_2();
   check(events == "d61000000/o62000000/x004b6058/");
 
   reset_bitmap_surface_cleanup_dependencies();

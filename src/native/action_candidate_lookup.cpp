@@ -31,7 +31,7 @@ std::uint8_t* __fastcall default_copy_coordinate(
 
 std::uint8_t __fastcall default_indexed_class_byte(
     const void* class_row, void*, std::uint32_t index) noexcept {
-  return indexed_byte_443070(class_row, index);
+  return indexed_byte_default_indexed_class_byte(class_row, index);
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {

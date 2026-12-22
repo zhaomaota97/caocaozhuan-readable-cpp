@@ -154,64 +154,64 @@ std::uint32_t __fastcall end_dialog_zero(
           load_u32(field_address(receiver, 4U)))), 0U);
 }
 
-std::uint32_t __fastcall forward_419167(
+std::uint32_t __fastcall forward_default_read_file(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  return small_forwarder_variant_dependencies().call_419102(
+  return small_forwarder_variant_dependencies().call_forward_slot_1(
       receiver, nullptr, first, second);
 }
 
-std::uint32_t __fastcall forward_419184(
+std::uint32_t __fastcall forward_default_read_at(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
-  (void)hooks.call_4191af(receiver, nullptr, first, 0U);
-  return hooks.call_419102(receiver, nullptr, second, third);
+  (void)hooks.call_forward_slot_2(receiver, nullptr, first, 0U);
+  return hooks.call_forward_slot_1(receiver, nullptr, second, third);
 }
 
-std::uint32_t __fastcall forward_41921f(
+std::uint32_t __fastcall forward_run_slot_5(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  return small_forwarder_variant_dependencies().call_4191af(
+  return small_forwarder_variant_dependencies().call_forward_slot_2(
       receiver, nullptr, first, second);
 }
 
-std::uint32_t __fastcall forward_41927d(
+std::uint32_t __fastcall forward_default_write_file(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  return small_forwarder_variant_dependencies().call_41923c(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_1(
       receiver, nullptr, first, second);
 }
 
-std::uint32_t __fastcall forward_45b910(
+std::uint32_t __fastcall forward_run_slot_6(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
   const std::array<std::uint32_t, 3> arguments{first, second, third};
-  return small_forwarder_variant_dependencies().call_410077(
+  return small_forwarder_variant_dependencies().call_forward_slot_3(
       receiver, nullptr, 3U, arguments.data(), 0x0CU);
 }
 
-std::uint32_t __fastcall forward_418174(
+std::uint32_t __fastcall forward_run_slot_7(
     void* receiver, void*) noexcept {
-  return small_forwarder_variant_dependencies().call_4100a1(
+  return small_forwarder_variant_dependencies().call_forward_slot_4(
              receiver, nullptr) == 0U
       ? 0U
       : 1U;
 }
 
-void __fastcall forward_418545(
+void __fastcall forward_run_slot_8(
     void* receiver, void*, std::uint32_t first) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   const std::array<std::uint32_t, 1> arguments{first};
-  (void)hooks.call_410077(
+  (void)hooks.call_forward_slot_3(
       receiver, nullptr, 0U, arguments.data(), sizeof(first));
-  (void)hooks.call_4100a1(receiver, nullptr);
+  (void)hooks.call_forward_slot_4(receiver, nullptr);
 }
 
 std::uint32_t __fastcall remove_file(
     void* receiver, void*, const char* path) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
-  (void)hooks.call_4192c5(receiver, nullptr);
+  (void)hooks.call_small_forwarder_variant_dependencies_slot_2(receiver, nullptr);
   return hooks.delete_file(path);
 }
 
@@ -223,7 +223,7 @@ std::uint32_t __fastcall file_size(
   return size == 0xffffffffU ? 0U : size;
 }
 
-std::uint32_t __fastcall read_file_419102(
+std::uint32_t __fastcall read_file_default_read_file(
     void* receiver, void*, void* buffer, std::uint32_t bytes) noexcept {
   const auto handle = load_u32(receiver);
   if (handle == 0U) return 0U;
@@ -249,7 +249,7 @@ void __fastcall seek_file(
       handle, distance, nullptr, normalized);
 }
 
-std::uint32_t __fastcall write_file_41923c(
+std::uint32_t __fastcall write_file_write_file_at(
     void* receiver, void*, const void* buffer, std::uint32_t bytes) noexcept {
   std::uint32_t bytes_written = 0U;
   const auto handle = load_u32(receiver);
@@ -265,52 +265,52 @@ std::uint32_t __fastcall write_file_at(
     void* receiver, void*, std::int32_t distance,
     const void* buffer, std::uint32_t bytes) noexcept {
   seek_file(receiver, nullptr, distance, 0U);
-  return write_file_41923c(receiver, nullptr, buffer, bytes);
+  return write_file_write_file_at(receiver, nullptr, buffer, bytes);
 }
 
-std::uint32_t __cdecl forward_40bed8(
+std::uint32_t __cdecl forward_run_slot_9(
     std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
-  return small_forwarder_variant_dependencies().call_40bef7(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_3(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(
           fixed_forwarder_global())),
       first, second, third);
 }
 
-std::uint32_t __fastcall forward_45418f(
+std::uint32_t __fastcall forward_run_slot_10(
     void* receiver, void*) noexcept {
-  return small_forwarder_variant_dependencies().call_4541a9(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_4(
       receiver, nullptr, 0U, 0xFFU);
 }
 
-std::uint32_t __fastcall forward_442ae4(
+std::uint32_t __fastcall forward_default_refresh_map(
     void* receiver, void*) noexcept {
-  return small_forwarder_variant_dependencies().call_435900(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_5(
       field_address(receiver, 6U), 0xFFU);
 }
 
-void* __fastcall initialize_vtable_472e50(
+void* __fastcall initialize_vtable_default_initialize_object(
     void* receiver, void*) noexcept {
   return initialize_vtable(
       receiver,
-      small_forwarder_variant_dependencies().call_472e90,
+      small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_6,
       0x004871F0U);
 }
 
-void* __fastcall initialize_vtable_4730d0(
+void* __fastcall initialize_vtable_initialize(
     void* receiver, void*) noexcept {
   return initialize_vtable(
       receiver,
-      small_forwarder_variant_dependencies().call_472f50,
+      small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_7,
       0x00487400U);
 }
 
 std::uint32_t __cdecl open_fixed_dialog() noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
-  (void)hooks.call_45bc05(
+  (void)hooks.call_small_forwarder_variant_dependencies_slot_8(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5E98U)),
       nullptr);
-  return hooks.call_41c2b0(
+  return hooks.call_small_forwarder_variant_dependencies_slot_9(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5EBCU)),
       nullptr);
 }
@@ -321,7 +321,7 @@ std::uint32_t __fastcall forward_packed_pair(
       reinterpret_cast<std::uintptr_t>(receiver));
   const auto input_value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(input));
-  return small_forwarder_variant_dependencies().call_44268c(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_10(
       receiver, nullptr,
       (input_value & 0xFFFFFF00U) | input[0],
       (receiver_value & 0xFFFFFF00U) | input[1]);
@@ -332,7 +332,7 @@ std::uint32_t __fastcall forward_receiver_pair(
   const auto* const bytes = static_cast<const std::uint8_t*>(receiver);
   const auto receiver_value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(receiver));
-  return small_forwarder_variant_dependencies().call_47631d(
+  return small_forwarder_variant_dependencies().call_small_forwarder_variant_dependencies_slot_11(
       static_cast<std::uint32_t>(bytes[2]) + 1U,
       (receiver_value & 0xFFFFFF00U) | bytes[3]);
 }
@@ -343,18 +343,18 @@ std::uint32_t __fastcall refresh_forwarded_record(
   const auto value = static_cast<const std::uint8_t*>(receiver)[4];
   const auto receiver_value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(receiver));
-  (void)hooks.call_435900(
+  (void)hooks.call_small_forwarder_variant_dependencies_slot_5(
       field_address(receiver, 6U),
       (receiver_value & 0xFFFFFF00U) | value);
-  return hooks.call_43fcc9(receiver, nullptr);
+  return hooks.call_small_forwarder_variant_dependencies_slot_12(receiver, nullptr);
 }
 
 std::uint32_t __fastcall refresh_startup_state(
     void* receiver, void*) noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
-  (void)hooks.call_43327a(receiver, nullptr);
-  (void)hooks.refresh_40bc37();
-  (void)hooks.wait_40bba8();
+  (void)hooks.call_small_forwarder_variant_dependencies_slot_13(receiver, nullptr);
+  (void)hooks.refresh_small_forwarder_variant_dependencies();
+  (void)hooks.wait_small_forwarder_variant_dependencies();
   return attract_transition_state();
 }
 
@@ -362,10 +362,10 @@ std::uint32_t __cdecl load_fixed_text_pairs() noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
   auto* const receiver = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(0x004B5DF0U));
-  (void)hooks.call_45965d(
+  (void)hooks.call_load_fixed_text_pairs(
       receiver, nullptr,
       static_cast<std::uint32_t>(0x0048CC24U), 0U);
-  return hooks.call_45965d(
+  return hooks.call_load_fixed_text_pairs(
       receiver, nullptr,
       static_cast<std::uint32_t>(0x0048CC50U), 0x9DU);
 }

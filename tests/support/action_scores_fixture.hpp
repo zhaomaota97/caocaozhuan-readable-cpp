@@ -272,7 +272,7 @@ inline std::string run(const detail::Vector& vector) {
     state.target_index = static_cast<std::uint8_t>(vector.enemy_index);
   }
 
-  const auto result = action_score_43b73f(
+  const auto result = action_score_default_action_score(
       acting.data(), nullptr, static_cast<std::int32_t>(vector.swapped),
       enemy.data(), static_cast<std::uint8_t>(vector.action));
   std::ostringstream output;

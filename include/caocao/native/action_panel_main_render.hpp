@@ -100,11 +100,11 @@ struct ActionPanelMainRenderDependencies {
   ActionPanelMainClampEntry clamp_selection;
   ActionPanelMainRetainEntry retain_frame;
   ActionPanelMainMapRegionEntry configure_map_region;
-  ActionPanelMainSurfaceEntry configure_surface_47d1f1;
-  ActionPanelMainCameraFieldEntry camera_x_451a4f;
-  ActionPanelMainCameraFieldEntry camera_y_451a60;
+  ActionPanelMainSurfaceEntry configure_surface_render_title_list_row;
+  ActionPanelMainCameraFieldEntry camera_x_action_panel_main_render_dependencies;
+  ActionPanelMainCameraFieldEntry camera_y_action_panel_main_render_dependencies;
   ActionPanelMainMoveEntry move_text;
-  ActionPanelMainStatusEntry render_status_4403aa;
+  ActionPanelMainStatusEntry render_status_action_panel_main_render_dependencies;
   ActionPanelMainSetterEntry set_surface_state;
   ActionPanelMainSetterEntry set_shadow_enabled;
   ActionPanelMainSetterEntry set_color;
@@ -115,21 +115,21 @@ struct ActionPanelMainRenderDependencies {
   ActionPanelMainByteEntry record_byte_2c;
   ActionPanelMainGaugeEntry render_dual_gauge;
   ActionPanelMainSingleGaugeEntry render_single_gauge;
-  ActionPanelMainLookupEntry lookup_container_47fa40;
-  ActionPanelMainBitmapEntry draw_bitmap_451913;
+  ActionPanelMainLookupEntry lookup_container_render_map_region;
+  ActionPanelMainBitmapEntry draw_bitmap_render_map_region;
   ActionPanelMainCombatScoreEntry combat_score;
   ActionPanelMainRelationEntry relation_probability;
-  ActionPanelMainPredicateEntry predicate_449bac;
-  ActionPanelMainPredicateEntry predicate_449c36;
-  ActionPanelMainPredicateEntry predicate_449c55;
-  ActionPanelMainPredicateEntry predicate_449c7a;
+  ActionPanelMainPredicateEntry predicate_action_panel_main_render_dependencies_slot_1;
+  ActionPanelMainPredicateEntry predicate_action_panel_main_render_dependencies_slot_2;
+  ActionPanelMainPredicateEntry predicate_action_panel_main_render_dependencies_slot_3;
+  ActionPanelMainPredicateEntry predicate_action_panel_main_render_dependencies_slot_4;
   ActionPanelMainByteEntry receiver_unit;
   ActionPanelMainPriorityEntry action_priority;
-  ActionPanelMainActionScoreEntry action_score_43b73f;
-  ActionPanelMainActionValueEntry action_value_43c548;
+  ActionPanelMainActionScoreEntry action_score_default_action_score;
+  ActionPanelMainActionValueEntry action_value_action_panel_main_render_dependencies;
   ActionPanelMainByteEntry item_condition;
   ActionPanelMainDisplayDeltaEntry display_delta;
-  ActionPanelMainByteEntry item_value_41dd70;
+  ActionPanelMainByteEntry item_value_action_display_delta_dependencies;
   ActionPanelMainAvailabilityEntry upgrade_availability;
   ActionPanelMainCoordinateEntry action_code;
   ActionPanelMainReceiverPredicateEntry receiver_state_is_zero;
@@ -151,7 +151,7 @@ void reset_action_panel_main_render_dependencies() noexcept;
 // render the mode-specific pair of gauges and icons, render mode-zero terrain
 // and chance text or the secondary combat/action text, then clear the native
 // camera highlight state and release the outer frame.
-void __fastcall render_action_panel_4404bd(
+void __fastcall render_action_panel_default_render_slot_1(
     void* receiver, void* unused_edx, std::uint8_t mode,
     std::uint8_t unit_index, std::uint8_t selected_index) noexcept;
 

@@ -69,7 +69,7 @@ void* action_dialog_runtime_stat_image_list_holder() noexcept;
 
 // Native function 0x004663F9. Repaint the item-0x564 panel through mode 9
 // only when the supplied window is that dialog item, then return zero.
-std::uint32_t __fastcall paint_action_dialog_item_4663f9(
+std::uint32_t __fastcall paint_action_dialog_item_default_paint_item(
     void* object, void*, void* device_context, void* window) noexcept;
 
 // Native function 0x004659F9. A nonnegative action is available when its

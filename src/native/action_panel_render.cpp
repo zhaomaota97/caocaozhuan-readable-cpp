@@ -26,13 +26,13 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 std::uint8_t __fastcall default_record_state(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_43e320(record);
+  return field_u8_default_state(record);
 }
 
 std::uintptr_t __fastcall default_coordinates(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 void __fastcall default_store_state(
@@ -89,7 +89,7 @@ void reset_action_panel_render_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall render_action_panel_405744(
+void __fastcall render_action_panel_default_render_slot_2(
     void* receiver, void* unused_edx) noexcept {
   (void)unused_edx;
   auto& hooks = action_panel_render_dependencies();
@@ -100,15 +100,15 @@ void __fastcall render_action_panel_405744(
   auto* const selected_record = reinterpret_cast<std::uint8_t*>(
       kUnitRecords + static_cast<std::uint32_t>(bytes[1]) *
           kUnitRecordStride);
-  const auto state = hooks.record_state_43e320(selected_record, nullptr);
-  hooks.select_unit_435829(bytes[1], bytes[0]);
+  const auto state = hooks.record_state_action_panel_render_dependencies(selected_record, nullptr);
+  hooks.select_unit_render_action_panel(bytes[1], bytes[0]);
   hooks.special_preview(receiver, nullptr, 0U);
   hooks.store_record_byte(selected_record, nullptr, state);
-  hooks.select_unit_435829(bytes[1], 0xFFU);
+  hooks.select_unit_render_action_panel(bytes[1], 0xFFU);
 
   const auto target_record = reinterpret_cast<const void*>(
       load_u32(receiver, 0x0CU));
-  const auto coordinate_pointer = hooks.coordinates_403360(
+  const auto coordinate_pointer = hooks.coordinates_render_campaign_transition_second_page(
       target_record, nullptr);
   const auto* const coordinates = reinterpret_cast<const std::uint8_t*>(
       coordinate_pointer);
@@ -120,11 +120,11 @@ void __fastcall render_action_panel_405744(
       hooks.random(0x19U) != 0U) {
     const auto unit = load_u32(receiver, 0x04U);
     std::array<std::uint8_t, 0xCC> text{};
-    hooks.format_text_40c02f(text.data(), unit);
-    hooks.refresh_map_43fcc9(target_record, nullptr);
+    hooks.format_text_action_panel_render_dependencies(text.data(), unit);
+    hooks.refresh_map_action_panel_render_dependencies(target_record, nullptr);
     hooks.restore_unit(text.data(), unit);
   }
-  hooks.finish_4044e9(receiver, nullptr);
+  hooks.finish_action_panel_render_dependencies(receiver, nullptr);
 }
 
 }  // namespace caocao::native

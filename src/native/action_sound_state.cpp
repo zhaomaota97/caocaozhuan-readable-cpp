@@ -25,7 +25,7 @@ std::uint8_t __fastcall default_definition_code(
 std::uint32_t __fastcall default_class(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 const ActionSoundStateDependencies kDefaultDependencies = {

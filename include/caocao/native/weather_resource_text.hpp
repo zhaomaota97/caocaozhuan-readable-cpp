@@ -24,7 +24,7 @@ struct WeatherResourceTextDependencies {
   WeatherResourceOpenEntry open_resource;
   WeatherResourcePaletteEntry lookup_palette;
   WeatherResourceIndexEntry weather_index;
-  WeatherResourceDecodeEntry decode_resource_41fc89;
+  WeatherResourceDecodeEntry decode_resource_initialize_status_record_slot;
   WeatherResourceCloseEntry close_resource;
   WeatherResourceCloseEntry destroy_resource;
 };

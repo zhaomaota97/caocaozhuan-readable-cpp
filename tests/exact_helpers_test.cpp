@@ -26,15 +26,15 @@ void expect_byte(const std::array<std::uint8_t, 128>& object, std::size_t offset
 int main() {
   using namespace caocao::native;
 
-  expect_equal(byte_table_426871(0), 0x0048B920U);
-  expect_equal(byte_table_426871(0x10000), 0x0048B920U);
-  expect_equal(byte_table_426871(0xffff), 0x0048B920U + 9U * 0xffffU);
+  expect_equal(byte_table_status_record_constructor(0), 0x0048B920U);
+  expect_equal(byte_table_status_record_constructor(0x10000), 0x0048B920U);
+  expect_equal(byte_table_status_record_constructor(0xffff), 0x0048B920U + 9U * 0xffffU);
 
   expect_equal(record_index(0x0049CF68U), 0);
   expect_equal(record_index(0x0049CFA8U), 1);
   expect_equal(record_index(0x0049CF28U), 0xffffffffU);
 
-  expect_equal(high_nibble_4268aa(0x12345678U), 0x5000U);
+  expect_equal(high_nibble_status_world_transition_dependencies(0x12345678U), 0x5000U);
   expect_equal(low_twelve_bits(0x12345678U), 0x0678U);
   expect_equal(record_address(0xffff), 0x0049CF68U + 0x003FFFC0U);
 
@@ -47,17 +47,17 @@ int main() {
   expect_equal(classify_byte(128), 27);
   expect_equal(classify_byte(255), 27);
   expect_equal(classify_byte(256), 0);
-  expect_equal(constant_u16_4284bc(), 1);
+  expect_equal(constant_u16_main_slot_1(), 1);
   const std::uint8_t object[] = {0xa5};
   expect_equal(first_byte(object), 0xa5);
-  expect_equal(constant_pointer_40e230(nullptr), 0x00486988U);
-  expect_equal(constant_pointer_40e2b0(nullptr), 0x00486978U);
-  expect_equal(constant_pointer_40e450(nullptr), 0x00486a98U);
-  expect_equal(constant_u16_42a4e7(nullptr), 0);
+  expect_equal(constant_pointer_main_slot_1(nullptr), 0x00486988U);
+  expect_equal(constant_pointer_main_slot_2(nullptr), 0x00486978U);
+  expect_equal(constant_pointer_main_slot_3(nullptr), 0x00486a98U);
+  expect_equal(constant_u16_main_slot_2(nullptr), 0);
   std::uint8_t pair[16]{};
   pair[0] = 0xff;
   pair[4] = 0xff;
-  void* returned = initialize_u32_pair_47fa78(pair, 0x11223344U);
+  void* returned = initialize_u32_pair_main_slot_1(pair, 0x11223344U);
   if (returned != pair) std::abort();
   std::uint32_t first = 0;
   std::uint32_t second = 0;
@@ -92,11 +92,11 @@ int main() {
   container[0x10] = 0U;
   expect_equal(container_extent_pointer(
                    container.data(), 0x10U, 0, 0), 0U);
-  expect_equal(constant_4112df(), 6);
+  expect_equal(constant_main(), 6);
   expect_equal(static_cast<std::uint32_t>(pointer_self(pair)),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(pair)));
-  expect_equal(static_cast<std::uint32_t>(pointer_offset_42aad0(pair)),
+  expect_equal(static_cast<std::uint32_t>(pointer_offset_release_status_source(pair)),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(pair) + 4));
 
@@ -153,11 +153,11 @@ int main() {
 
   std::array<std::uint8_t, 128> stores{};
   stores.fill(0xcc);
-  store_u32_455d93(stores.data(), 0x11223344U);
-  store_u32_455fb4(stores.data(), 0xa1b2c30fU);
-  store_u8_41df10(stores.data(), 0xa1b2c30bU);
-  store_u8_41df50(stores.data(), 0xa1b2c30aU);
-  store_u16_42af90(stores.data(), 0xa1b2c3d4U);
+  store_u32_constrain_window_layout_slot_1(stores.data(), 0x11223344U);
+  store_u32_constrain_window_layout_slot_7(stores.data(), 0xa1b2c30fU);
+  store_u8_main_slot_1(stores.data(), 0xa1b2c30bU);
+  store_u8_main_slot_2(stores.data(), 0xa1b2c30aU);
+  store_u16_initialize_status_record_slot_1(stores.data(), 0xa1b2c3d4U);
   store_u8_zero(stores.data());
   expect_byte(stores, 0x00, 0x44);
   expect_byte(stores, 0x03, 0x11);
@@ -173,25 +173,25 @@ int main() {
   expect_byte(stores, 0x78, 0x00);
   expect_byte(stores, 0x79, 0xcc);
 
-  expect_equal(write_global_4bc014(0x11111111U), 0x11111111U);
-  expect_equal(clear_global_4bcb88(), 0);
-  expect_equal(write_global_48ecd4(0x22222222U), 0x22222222U);
+  expect_equal(write_global_main_slot_1(0x11111111U), 0x11111111U);
+  expect_equal(clear_global_main(), 0);
+  expect_equal(write_global_main_slot_2(0x22222222U), 0x22222222U);
   expect_equal(exchange_global(0x33333333U), 0);
   expect_equal(exchange_global(0x44444444U), 0x33333333U);
-  expect_equal(write_global_48ecd4(0), 0);
+  expect_equal(write_global_main_slot_2(0), 0);
   expect_equal(next_random(), 0);
-  expect_equal(global_state_snapshot().value_48ecd4, 0x00003039U);
-  expect_equal(write_global_48ecd4(0x22222222U), 0x22222222U);
+  expect_equal(global_state_snapshot().value_global_state_snapshot_slot_3, 0x00003039U);
+  expect_equal(write_global_main_slot_2(0x22222222U), 0x22222222U);
   const auto globals = global_state_snapshot();
-  expect_equal(globals.value_4bc014, 0x11111111U);
-  expect_equal(globals.value_4bcb88, 0);
-  expect_equal(globals.value_48ecd4, 0x22222222U);
-  expect_equal(globals.value_4bcc48, 0x44444444U);
-  expect_equal(globals.value_4abf98, 0x4abf98U);
-  expect_equal(globals.value_4af4bc, 0x4af4bcU);
-  expect_equal(globals.value_498074, 0x8074U);
-  expect_equal(globals.value_4ae4c0, 1);
-  expect_equal(globals.value_497ae0, 0);
+  expect_equal(globals.value_global_state_snapshot_slot_1, 0x11111111U);
+  expect_equal(globals.value_global_state_snapshot_slot_2, 0);
+  expect_equal(globals.value_global_state_snapshot_slot_3, 0x22222222U);
+  expect_equal(globals.value_global_state_snapshot_slot_4, 0x44444444U);
+  expect_equal(globals.value_global_state_snapshot_slot_5, 0x4abf98U);
+  expect_equal(globals.value_global_state_snapshot_slot_7, 0x4af4bcU);
+  expect_equal(globals.value_main_slot_1, 0x8074U);
+  expect_equal(globals.value_global_state_snapshot_slot_8, 1);
+  expect_equal(globals.value_global_state_snapshot_slot_9, 0);
   expect_equal(consume_global(), 1);
   expect_equal(consume_global(), 0);
   set_differential_global_value(0x00497ae0U, 0xffffU);
@@ -214,9 +214,9 @@ int main() {
   set_differential_global_value(0x00497ae0U, 0);
   expect_equal(global_497ae0_is_not_ffff(), 1);
   clear_initialization_globals();
-  expect_equal(global_state_snapshot().value_4abf98, 0);
-  expect_equal(global_state_snapshot().value_4af4bc, 0);
-  expect_equal(global_state_snapshot().value_498074, 0);
+  expect_equal(global_state_snapshot().value_global_state_snapshot_slot_5, 0);
+  expect_equal(global_state_snapshot().value_global_state_snapshot_slot_7, 0);
+  expect_equal(global_state_snapshot().value_main_slot_1, 0);
 
   set_differential_global_value(0x004bd044U, 70);
   set_differential_global_value(0x004b9220U + 70U * 4U, 0x11223344U);
@@ -265,13 +265,13 @@ int main() {
   expect_equal(renderer_state.text_lead_byte_3, 0);
 
   expect_equal(resolve_code_page(437), 437);
-  expect_equal(global_state_snapshot().value_4bd004, 0);
+  expect_equal(global_state_snapshot().value_main_slot_2, 0);
   set_differential_global_value(0x004bccd0U, 936);
   expect_equal(resolve_code_page(-4), 936);
-  expect_equal(global_state_snapshot().value_4bccd0, 936);
-  expect_equal(global_state_snapshot().value_4bd004, 1);
+  expect_equal(global_state_snapshot().value_global_state_snapshot_slot_30, 936);
+  expect_equal(global_state_snapshot().value_main_slot_2, 1);
   expect_equal(resolve_code_page(-5), 0xfffffffbU);
-  expect_equal(global_state_snapshot().value_4bd004, 0);
+  expect_equal(global_state_snapshot().value_main_slot_2, 0);
 
   expect_equal(initialize_code_page(936), 0U);
   auto text_state = renderer_global_state_snapshot();
@@ -295,6 +295,6 @@ int main() {
   expect_equal(initialize_code_page(9999), 0xffffffffU);
   text_state = renderer_global_state_snapshot();
   expect_equal(text_state.text_codepage, 936U);
-  expect_equal(global_state_snapshot().value_4bd004, 0U);
+  expect_equal(global_state_snapshot().value_main_slot_2, 0U);
   return 0;
 }

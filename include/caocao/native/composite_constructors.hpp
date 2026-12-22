@@ -7,7 +7,7 @@ namespace caocao::native {
 // Native function 0x00472960. Construct the text-window base, construct the
 // window-image object at +0x2028, install vtable 0x00486FE8 and return the
 // receiver.
-void* __fastcall construct_text_window_472960(
+void* __fastcall construct_text_window_run(
     void* object, void* unused_edx) noexcept;
 
 // Native function 0x00472A50. Construct the text composite, construct the

@@ -28,21 +28,21 @@ using DialogSurfaceGrayscaleEntry = void(__cdecl*)(
     std::int32_t height) noexcept;
 
 struct DialogSurfaceBlitDependencies {
-  DialogSurfaceConfigureEntry configure_surface_47d1f1;
-  DialogSurfaceLookupEntry lookup_container_47fa40;
-  DialogSurfaceDrawEntry draw_bitmap_47e09b;
+  DialogSurfaceConfigureEntry configure_surface_render_title_list_row;
+  DialogSurfaceLookupEntry lookup_container_render_map_region;
+  DialogSurfaceDrawEntry draw_bitmap_draw_map_viewport_border;
   DialogSurfaceCopyEntry copy_bytes;
 };
 
 struct DialogRecordSurfaceDependencies {
-  DialogSurfaceConfigureEntry configure_surface_47d1f1;
+  DialogSurfaceConfigureEntry configure_surface_render_title_list_row;
   DialogSurfaceNoArgEntry retain_frame;
   DialogSurfaceRecordWidthEntry record_width;
   DialogSurfaceCachedImageEntry draw_cached_record_image;
-  DialogSurfaceLookupEntry lookup_container_47fa40;
+  DialogSurfaceLookupEntry lookup_container_render_map_region;
   DialogSurfaceCaptureEntry capture_bitmap;
   DialogSurfaceGrayscaleEntry apply_grayscale;
-  DialogSurfaceDrawEntry draw_bitmap_47e09b;
+  DialogSurfaceDrawEntry draw_bitmap_draw_map_viewport_border;
   DialogSurfaceNoArgEntry release_frame;
 };
 

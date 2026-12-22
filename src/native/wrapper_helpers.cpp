@@ -15,15 +15,15 @@ namespace caocao::native {
 namespace {
 
 std::array<std::uint8_t, 0x79> fixed_six_stride_state{};
-std::array<std::uint8_t, 0x04> state_4ac538{};
-std::array<std::uint8_t, 0x04> state_4ac640{};
+std::array<std::uint8_t, 0x04> state_wrapper_global_snapshot_slot_1{};
+std::array<std::uint8_t, 0x04> state_wrapper_global_snapshot_slot_2{};
 std::array<std::uint8_t, 0x24> window_state{};
 std::array<std::uint8_t, 0x0c> field_state{};
 std::array<std::uint8_t, 0x11> zero_state{};
 std::array<std::uint8_t, 0x18> string_state{};
-std::array<std::uint8_t, 0x40> surface_state_497aa0{};
-std::array<std::uint8_t, 0x40> surface_state_497fb0{};
-std::array<std::uint8_t, 0x12> state_4b3d08{};
+std::array<std::uint8_t, 0x40> surface_state_main{};
+std::array<std::uint8_t, 0x40> surface_state_wrapper_global_snapshot{};
+std::array<std::uint8_t, 0x12> state_seed_differential_wrapper_global_state{};
 Callback480580 callback = nullptr;
 
 template <std::size_t Size>
@@ -136,31 +136,31 @@ void* clear_six_stride_and_return(void* object) noexcept {
   return object;
 }
 
-void* clear_fixed_six_stride_47316a() noexcept {
+void* clear_fixed_six_stride_main_slot_2() noexcept {
   return clear_six_stride_and_return(
       fixed_six_stride_state.data());
 }
 
-void clear_fixed_six_stride_473160() noexcept {
-  (void)clear_fixed_six_stride_47316a();
+void clear_fixed_six_stride_main_slot_1() noexcept {
+  (void)clear_fixed_six_stride_main_slot_2();
 }
 
-void fixed_identity_4927f0_4036ea() noexcept {
-  static std::array<std::uint8_t, 0x426> object_4927f0{};
-  (void)identity_offset_425_and_return(object_4927f0.data());
+void fixed_identity_main_slot_2() noexcept {
+  static std::array<std::uint8_t, 0x426> object_fixed_identity_slot_1{};
+  (void)identity_offset_425_and_return(object_fixed_identity_slot_1.data());
 }
 
-void fixed_identity_4927f0_4036e0() noexcept {
-  fixed_identity_4927f0_4036ea();
+void fixed_identity_main_slot_1() noexcept {
+  fixed_identity_main_slot_2();
 }
 
-void fixed_identity_497af8_41feba() noexcept {
-  static std::array<std::uint8_t, 0x2cc> object_497af8{};
-  (void)identity_offset_2cb_and_return(object_497af8.data());
+void fixed_identity_main_slot_4() noexcept {
+  static std::array<std::uint8_t, 0x2cc> object_fixed_identity_slot_2{};
+  (void)identity_offset_2cb_and_return(object_fixed_identity_slot_2.data());
 }
 
-void fixed_identity_497af8_41feb0() noexcept {
-  fixed_identity_497af8_41feba();
+void fixed_identity_main_slot_3() noexcept {
+  fixed_identity_main_slot_4();
 }
 
 std::array<std::uint8_t, 0x79> fixed_six_stride_state_snapshot() noexcept {
@@ -192,7 +192,7 @@ void* identity_and_return(void* object) noexcept {
 }
 
 void* clear_first_u32_and_return(void* object) noexcept {
-  return clear_first_u32_403320(object);
+  return clear_first_u32_default_init_holder(object);
 }
 
 void* identity_offset_four_and_return(void* object) noexcept {
@@ -219,13 +219,13 @@ void* set_word_ffff_and_clear_byte(void* object) noexcept {
   return object;
 }
 
-std::uint32_t query_word_bit_44f860(
+std::uint32_t query_word_bit_default_query_secondary_identity(
     const void* object, std::uint32_t value) noexcept {
   return word_bit_and_value(
       static_cast<const std::uint8_t*>(object) + 0x3d08U, value);
 }
 
-std::uint32_t query_word_bit_44f7d0(
+std::uint32_t query_word_bit_default_query_unit_identity(
     const void* object, std::uint32_t value) noexcept {
   return word_bit_and_value(
       static_cast<const std::uint8_t*>(object) + 0x3d04U, value);
@@ -236,39 +236,39 @@ std::uint32_t small_record_entry(
   return index < 0x68U ? 0x004a1140U + index * 0x19U : 0U;
 }
 
-void clear_fixed_u32_4ac538_42b401() noexcept {
-  (void)clear_first_u32_and_return(state_4ac538.data());
+void clear_fixed_u32_invoke_default_step_slot_1() noexcept {
+  (void)clear_first_u32_and_return(state_wrapper_global_snapshot_slot_1.data());
 }
 
-void clear_fixed_u32_4ac640_42b440() noexcept {
-  (void)clear_first_u32_and_return(state_4ac640.data());
+void clear_fixed_u32_invoke_default_step_slot_2() noexcept {
+  (void)clear_first_u32_and_return(state_wrapper_global_snapshot_slot_2.data());
 }
 
 void __cdecl decode_fixed_unit_resource(
     std::uint32_t index, std::uint8_t* output) noexcept {
   if (index < 0x73U) {
     (void)decompress_lzss_resource(
-        state_4ac640.data(), static_cast<std::int32_t>(index), output);
+        state_wrapper_global_snapshot_slot_2.data(), static_cast<std::int32_t>(index), output);
   }
 }
 
 void __cdecl decode_fixed_ui_resource(
     std::uint32_t index, std::uint8_t* output) noexcept {
   (void)decompress_lzss_resource(
-      state_4ac538.data(), static_cast<std::int32_t>(index), output);
+      state_wrapper_global_snapshot_slot_1.data(), static_cast<std::int32_t>(index), output);
 }
 
-void destroy_fixed_handle_4ac538_42b422() noexcept {
+void destroy_fixed_handle_invoke_slot_1() noexcept {
   (void)destroy_action_record(
-      reinterpret_cast<std::uint32_t*>(state_4ac538.data()));
+      reinterpret_cast<std::uint32_t*>(state_wrapper_global_snapshot_slot_1.data()));
 }
 
-void destroy_fixed_handle_4ac640_42b461() noexcept {
+void destroy_fixed_handle_invoke_slot_2() noexcept {
   (void)destroy_action_record(
-      reinterpret_cast<std::uint32_t*>(state_4ac640.data()));
+      reinterpret_cast<std::uint32_t*>(state_wrapper_global_snapshot_slot_2.data()));
 }
 
-void destroy_fixed_handle_4ae4bc_42b4a0() noexcept {
+void destroy_fixed_handle_invoke_slot_3() noexcept {
   (void)release_owned_handle(fixed_owned_handle());
 }
 
@@ -327,11 +327,11 @@ void invoke_startup_initializers(
     StartupCallbackTable481600& state) noexcept {
   if (state.optional != nullptr) state.optional();
   invoke_startup_callback_range(
-      state.initializers_48b120.data(),
-      state.initializers_48b120.data() + state.initializers_48b120.size());
+      state.initializers_invoke_startup_initializers_slot_2.data(),
+      state.initializers_invoke_startup_initializers_slot_2.data() + state.initializers_invoke_startup_initializers_slot_2.size());
   invoke_startup_callback_range(
-      state.initializers_48b000.data(),
-      state.initializers_48b000.data() + state.initializers_48b000.size());
+      state.initializers_invoke_startup_initializers_slot_1.data(),
+      state.initializers_invoke_startup_initializers_slot_1.data() + state.initializers_invoke_startup_initializers_slot_1.size());
 }
 
 std::int32_t compare_case_insensitive(
@@ -668,19 +668,19 @@ std::uint32_t forward_nested_message(
 
 }  // namespace
 
-std::uint32_t forward_nested_message_46ea3d(
+std::uint32_t forward_nested_message_main_slot_1(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   return forward_nested_message(object, 0x24U, message, wparam, lparam);
 }
 
-std::uint32_t forward_nested_message_46eb1a(
+std::uint32_t forward_nested_message_main_slot_2(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   return forward_nested_message(object, 0x24U, message, wparam, lparam);
 }
 
-std::uint32_t forward_nested_message_46ee94(
+std::uint32_t forward_nested_message_main_slot_3(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
   return forward_nested_message(object, 0x0cU, message, wparam, lparam);
@@ -814,17 +814,17 @@ void seed_differential_wrapper_global_state(
     std::uint32_t function_address) noexcept {
   switch (function_address) {
     case 0x0042b401U:
-    case 0x0042b422U: seed_pattern(state_4ac538); break;
+    case 0x0042b422U: seed_pattern(state_wrapper_global_snapshot_slot_1); break;
     case 0x0042b440U:
-    case 0x0042b461U: seed_pattern(state_4ac640); break;
+    case 0x0042b461U: seed_pattern(state_wrapper_global_snapshot_slot_2); break;
     case 0x0047435fU: seed_pattern(window_state); break;
     case 0x0045f89eU: seed_pattern(field_state); break;
     case 0x0041957fU: seed_pattern(zero_state); break;
     case 0x0041ef4fU:
     case 0x0041f838U: seed_pattern(string_state); break;
-    case 0x0041ef8eU: seed_pattern(surface_state_497aa0); break;
-    case 0x00425b7fU: seed_pattern(surface_state_497fb0); break;
-    case 0x00449cd2U: seed_pattern(state_4b3d08); break;
+    case 0x0041ef8eU: seed_pattern(surface_state_main); break;
+    case 0x00425b7fU: seed_pattern(surface_state_wrapper_global_snapshot); break;
+    case 0x00449cd2U: seed_pattern(state_seed_differential_wrapper_global_state); break;
     case 0x00414ec4U:
     case 0x00414f03U:
     case 0x00455ffdU:
@@ -832,16 +832,16 @@ void seed_differential_wrapper_global_state(
     case 0x00415890U:
     case 0x00415ad7U:
     case 0x00415b0fU:
-    case 0x00415c67U: seed_pattern(state_4b3d08); break;
+    case 0x00415c67U: seed_pattern(state_seed_differential_wrapper_global_state); break;
     case 0x00480580U: callback = nullptr; break;
     default: break;
   }
 }
 
 WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept {
-  return {state_4ac538, state_4ac640, window_state,
+  return {state_wrapper_global_snapshot_slot_1, state_wrapper_global_snapshot_slot_2, window_state,
           field_state, zero_state, string_state,
-          surface_state_497aa0, surface_state_497fb0, state_4b3d08};
+          surface_state_main, surface_state_wrapper_global_snapshot, state_seed_differential_wrapper_global_state};
 }
 
 void initialize_fixed_zero_state() noexcept {
@@ -852,12 +852,12 @@ void initialize_fixed_string_state() noexcept {
   (void)clear_u32_pair(string_state.data());
 }
 
-void initialize_fixed_surface_497aa0_41ef8e() noexcept {
-  (void)initialize_surface_state(surface_state_497aa0.data());
+void initialize_fixed_surface_invoke_default_step_slot_1() noexcept {
+  (void)initialize_surface_state(surface_state_main.data());
 }
 
-void initialize_fixed_surface_497fb0_425b7f() noexcept {
-  (void)initialize_surface_state(surface_state_497fb0.data());
+void initialize_fixed_surface_invoke_default_step_slot_2() noexcept {
+  (void)initialize_surface_state(surface_state_wrapper_global_snapshot.data());
 }
 
 void* identity_object(void* object) noexcept {
@@ -872,22 +872,22 @@ void match_fixed_string_state(
 
 void conditionally_store_seven() noexcept {
   if (global_byte_4ac63c_equals_3()) {
-    store_u8_40be20(state_4b3d08.data(), 7U);
+    store_u8_default_store_condition_byte_01(state_seed_differential_wrapper_global_state.data(), 7U);
   }
 }
 
 std::uint8_t* fixed_condition_state() noexcept {
-  return state_4b3d08.data();
+  return state_seed_differential_wrapper_global_state.data();
 }
 
 void set_differential_fixed_condition_value(
     std::uint32_t address, std::uint32_t value) noexcept {
   constexpr std::uint32_t base = 0x004b3d08U;
   if (address < base ||
-      address - base > state_4b3d08.size() - sizeof(value)) {
+      address - base > state_seed_differential_wrapper_global_state.size() - sizeof(value)) {
     return;
   }
-  std::memcpy(state_4b3d08.data() + (address - base), &value, sizeof(value));
+  std::memcpy(state_seed_differential_wrapper_global_state.data() + (address - base), &value, sizeof(value));
 }
 
 }  // namespace caocao::native

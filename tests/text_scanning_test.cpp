@@ -59,12 +59,12 @@ int main() {
                      expected_number.data()) == 0);
 
   std::array<std::uint8_t, 16> signed_format{};
-  expect(format_signed_radix_47fbc3(
+  expect(format_signed_radix_main(
              0xffffffffU, signed_format.data(), 10) == signed_format.data());
   const std::array<char, 3> expected_signed_negative{'-', '1', 0};
   expect(std::strcmp(reinterpret_cast<const char*>(signed_format.data()),
                      expected_signed_negative.data()) == 0);
-  expect(format_signed_radix_47fbc3(
+  expect(format_signed_radix_main(
              0xffffffffU, signed_format.data(), 16) == signed_format.data());
   const std::array<char, 9> expected_signed_hex{
       'f', 'f', 'f', 'f', 'f', 'f', 'f', 'f', 0};
@@ -72,7 +72,7 @@ int main() {
                      expected_signed_hex.data()) == 0);
 
   std::array<std::uint8_t, 16> forwarding_format{};
-  expect(format_signed_radix_4758d0(
+  expect(format_signed_radix_refresh_action_panel(
              0xffffffffU, forwarding_format.data(), 10) ==
          forwarding_format.data());
   expect(std::strcmp(reinterpret_cast<const char*>(forwarding_format.data()),
@@ -80,7 +80,7 @@ int main() {
 
   std::array<char, 32> appended{'a', 'b', 0};
   const std::array<char, 3> append_source{'c', 'd', 0};
-  expect(append_zero_string_47fca0(appended.data(), append_source.data()) ==
+  expect(append_zero_string_append(appended.data(), append_source.data()) ==
          appended.data());
   const std::array<char, 5> expected_appended{'a', 'b', 'c', 'd', 0};
   expect(std::strcmp(appended.data(), expected_appended.data()) == 0);

@@ -34,9 +34,9 @@ std::uint32_t __cdecl default_read_metric(
   const auto metrics = window_module_metrics();
   const auto address =
       reinterpret_cast<std::uintptr_t>(metric);
-  if (address == kActionWidthMetric) return metrics.value_486908;
-  if (address == kNoticeWidthMetric) return metrics.value_486918;
-  if (address == kCommonHeightMetric) return metrics.value_48690c;
+  if (address == kActionWidthMetric) return metrics.value_window_module_metrics_slot_5;
+  if (address == kNoticeWidthMetric) return metrics.value_window_module_metrics_slot_9;
+  if (address == kCommonHeightMetric) return metrics.value_window_module_metrics_slot_6;
   return 0U;
 }
 
@@ -121,13 +121,13 @@ void render_window_text(
   hooks.draw_rectangle(
       0, 0, static_cast<std::int32_t>(right - 1U),
       static_cast<std::int32_t>(height - 1U), 2);
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
 
   hooks.set_surface_state(4U);
   hooks.move_text(centered_x, 1U);
   hooks.set_color(0x12U);
   hooks.set_tail_color(0U);
-  hooks.draw_text_40faa0(
+  hooks.draw_text_draw_action_value_record(
       native_pointer<const void>(kTextLayout),
       reinterpret_cast<const std::uint8_t*>(text));
 

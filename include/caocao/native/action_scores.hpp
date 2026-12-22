@@ -54,7 +54,7 @@ void reset_action_score_dependencies() noexcept;
 
 // Native function 0x0043B73F. Compute the action priority from unit stats,
 // action validation, record markers and the exact native action-class switch.
-std::uint32_t __fastcall action_score_43b73f(
+std::uint32_t __fastcall action_score_default_action_score(
     const void* acting_record, void* unused_edx, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept;
 

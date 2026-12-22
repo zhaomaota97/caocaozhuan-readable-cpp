@@ -28,12 +28,12 @@ const void* address_pointer(std::uint32_t address) noexcept {
 
 std::uint8_t __fastcall default_unit_is_friendly(
     const void* unit_record, void*) noexcept {
-  return field_u8_41c2b0(unit_record);
+  return field_u8_default_unit_is_friendly(unit_record);
 }
 
 std::uint32_t __fastcall default_unit_action_index(
     const void* unit_record, void*) noexcept {
-  return field_u32_45f670(unit_record);
+  return field_u32_add_available_actions(unit_record);
 }
 
 std::uint8_t __fastcall default_unit_mask(
@@ -44,12 +44,12 @@ std::uint8_t __fastcall default_unit_mask(
 
 std::uint32_t __fastcall default_unit_stat_2(
     const void* unit_record, void*) noexcept {
-  return unit_stat_43f5e3(unit_record, nullptr);
+  return unit_stat_default_unit_stat_2(unit_record, nullptr);
 }
 
 std::uint32_t __fastcall default_unit_stat_4(
     const void* unit_record, void*) noexcept {
-  return unit_stat_43f67f(unit_record, nullptr);
+  return unit_stat_default_unit_stat_4(unit_record, nullptr);
 }
 
 std::uint32_t __cdecl default_validate_target(
@@ -63,7 +63,7 @@ std::uint8_t __cdecl default_action_state(std::uint8_t action) noexcept {
   const auto* const state = address_pointer(
       kActionStateBase + static_cast<std::uint32_t>(action) *
                              kActionStateStride);
-  return field_u8_43e320(state);
+  return field_u8_default_state(state);
 }
 
 std::uint32_t __fastcall default_record_has_marker(
@@ -81,12 +81,12 @@ std::uint8_t __fastcall default_record_marker_value(
 std::uint8_t __fastcall default_action_class(
     const void* unit_record, void*) noexcept {
   return static_cast<std::uint8_t>(
-      action_class_43b470(unit_record, nullptr));
+      action_class_default_action_class(unit_record, nullptr));
 }
 
 std::uint8_t __fastcall default_special_unit_flag(
     const void* unit_record, void*) noexcept {
-  return field_u8_41e030(unit_record);
+  return field_u8_default_field_1e(unit_record);
 }
 
 std::uint16_t __cdecl default_global_word() noexcept {
@@ -97,7 +97,7 @@ std::uint16_t __cdecl default_global_word() noexcept {
 
 std::uint32_t __fastcall default_unit_stat_3(
     const void* unit_record, void*) noexcept {
-  return unit_stat_43f631(unit_record, nullptr);
+  return unit_stat_default_unit_stat_3(unit_record, nullptr);
 }
 
 std::uint8_t __cdecl default_random_less_than(
@@ -120,7 +120,7 @@ constexpr ActionScoreDependencies kDefaultDependencies = {
     &default_global_word,
     &default_unit_stat_3,
     &source_class_gate,
-    &action_score_43b73f,
+    &action_score_default_action_score,
     &default_random_less_than,
 };
 
@@ -234,7 +234,7 @@ std::uint32_t __fastcall action_probability(
   return hooks.random_less_than(probability);
 }
 
-std::uint32_t __fastcall action_score_43b73f(
+std::uint32_t __fastcall action_score_default_action_score(
     const void* acting_record, void*, std::int32_t swapped,
     const void* enemy_record, std::uint8_t action) noexcept {
   auto& hooks = action_score_dependencies();

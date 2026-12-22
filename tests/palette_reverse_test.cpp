@@ -46,8 +46,8 @@ int main() {
   auto& state = palette_blend_state();
   reset_palette_blend_state();
   rebuild_reverse_palette(palette.data());
-  if (state.lookup_4b1b28[0xf00U] != 0xf5U) return 16;
-  if (state.lookup_4b1b28[0x0f0U] != 0xf4U) return 17;
+  if (state.lookup_blend_indexed_bitmap[0xf00U] != 0xf5U) return 16;
+  if (state.lookup_blend_indexed_bitmap[0x0f0U] != 0xf4U) return 17;
 
   try {
     const auto vectors = palette_reverse_test_support::load_vectors(

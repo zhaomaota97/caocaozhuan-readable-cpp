@@ -22,7 +22,7 @@ void* resource_name_pointer() noexcept {
 }
 
 void* __fastcall default_init_holder(void* holder) noexcept {
-  return clear_first_u32_403320(holder);
+  return clear_first_u32_default_init_holder(holder);
 }
 
 std::uint32_t __fastcall default_open_existing(
@@ -52,7 +52,7 @@ std::uint32_t __fastcall default_write_at(
 std::uint32_t __fastcall default_read_at(
     void* holder, void*, std::int32_t offset, void* buffer,
     std::uint32_t bytes) noexcept {
-  return forward_419184(
+  return forward_default_read_at(
       holder, nullptr, static_cast<std::uint32_t>(offset),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(buffer)),
       bytes);

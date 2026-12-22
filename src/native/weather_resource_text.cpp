@@ -87,7 +87,7 @@ void __fastcall load_weather_resource(void* receiver) noexcept {
   const auto palette = hooks.lookup_palette(
       native_pointer<void>(kTextureContainer), 0x1C7E0U, 0U, 4U);
   const auto index = hooks.weather_index(receiver, nullptr);
-  hooks.decode_resource_41fc89(
+  hooks.decode_resource_initialize_status_record_slot(
       resource.data(), nullptr, static_cast<std::int32_t>(index),
       native_pointer<std::uint8_t>(palette));
   (void)hooks.close_resource(resource.data(), nullptr);

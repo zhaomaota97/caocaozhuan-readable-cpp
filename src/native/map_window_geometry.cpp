@@ -185,18 +185,18 @@ void __fastcall initialize_map_window(void* state, void*) noexcept {
 
   NativeWindowPoint point{};
   auto* const camera = window_layout_object();
-  point.x = signed_value(field_u32_455e44(camera));
+  point.x = signed_value(field_u32_default_width(camera));
   point.y = 0;
   const auto game_window = reinterpret_cast<void*>(
       game_window_handle());
   (void)hooks.client_to_screen(game_window, &point);
 
   NativeWindowRectangle window_rectangle{};
-  window_rectangle.right = map_window_extent(field_u32_455f7c(camera));
-  window_rectangle.bottom = map_window_extent(field_u32_455fa3(camera));
+  window_rectangle.right = map_window_extent(field_u32_initialize_map_render(camera));
+  window_rectangle.bottom = map_window_extent(field_u32_initialize_map_window(camera));
 
   const auto popup_window = reinterpret_cast<void*>(
-      auxiliary_window_snapshot().popup_window_4b5fd8);
+      auxiliary_window_snapshot().popup_window_auxiliary_window_snapshot);
   const auto style = hooks.get_window_long(popup_window, -0x10);
   (void)hooks.adjust_window_rect(&window_rectangle, style, 0);
 
@@ -227,7 +227,7 @@ void __fastcall initialize_map_window(void* state, void*) noexcept {
   (void)hooks.get_client_rectangle(popup_window, &client_rectangle);
   const auto client_height = wrapping_add(
       wrapping_subtract(client_rectangle.bottom, client_rectangle.top), 1);
-  const auto map_height = signed_value(field_u32_455fa3(camera));
+  const auto map_height = signed_value(field_u32_initialize_map_window(camera));
   if (client_height < map_height / 8) {
     auto* const device_context = hooks.get_device_context(popup_window);
     std::array<std::uint8_t, 0x38> text_metrics{};

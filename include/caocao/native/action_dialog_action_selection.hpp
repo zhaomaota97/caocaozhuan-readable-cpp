@@ -13,10 +13,10 @@ using ActionDialogSelectionCommitEntry = void(__cdecl*)(
     std::uint32_t value_30) noexcept;
 
 struct ActionDialogActionSelectionDependencies {
-  ActionDialogSelectionLookupEntry lookup_4065f0;
-  ActionDialogSelectionStateEntry read_4095e0;
-  ActionDialogSelectionStateEntry read_409680;
-  ActionDialogSelectionCommitEntry commit_40bef7;
+  ActionDialogSelectionLookupEntry lookup_commit_action_dialog_action_selection;
+  ActionDialogSelectionStateEntry read_action_dialog_action_selection_dependencies_slot_1;
+  ActionDialogSelectionStateEntry read_action_dialog_action_selection_dependencies_slot_2;
+  ActionDialogSelectionCommitEntry commit_action_dialog_action_selection_dependencies;
 };
 
 ActionDialogActionSelectionDependencies&

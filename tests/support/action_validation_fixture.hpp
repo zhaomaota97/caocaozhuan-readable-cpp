@@ -33,12 +33,12 @@ struct Vector {
   std::uint32_t group_1 = 0;
   std::uint32_t group_2 = 0;
   std::uint32_t group_3 = 0;
-  std::uint32_t unit_072c90 = 0;
+  std::uint32_t unit_vector_slot_1 = 0;
   std::uint32_t record_5 = 0;
-  std::uint32_t unit_072840 = 0;
+  std::uint32_t unit_vector_slot_2 = 0;
   std::uint32_t record_6 = 0;
-  std::uint32_t target_072c90 = 0;
-  std::uint32_t target_072840 = 0;
+  std::uint32_t target_vector_slot_1 = 0;
+  std::uint32_t target_vector_slot_2 = 0;
   std::uint32_t target_range = 0;
   std::uint32_t target_record_bits = 0;
   std::uint32_t target_byte_1e = 0;
@@ -102,12 +102,12 @@ inline std::vector<Vector> load_vectors(const char* path) {
     vector.group_1 = parse_number(fields[9]);
     vector.group_2 = parse_number(fields[10]);
     vector.group_3 = parse_number(fields[11]);
-    vector.unit_072c90 = parse_number(fields[12]);
+    vector.unit_vector_slot_1 = parse_number(fields[12]);
     vector.record_5 = parse_number(fields[13]);
-    vector.unit_072840 = parse_number(fields[14]);
+    vector.unit_vector_slot_2 = parse_number(fields[14]);
     vector.record_6 = parse_number(fields[15]);
-    vector.target_072c90 = parse_number(fields[16]);
-    vector.target_072840 = parse_number(fields[17]);
+    vector.target_vector_slot_1 = parse_number(fields[16]);
+    vector.target_vector_slot_2 = parse_number(fields[17]);
     vector.target_range = parse_number(fields[18]);
     vector.target_record_bits = parse_number(fields[19]);
     vector.target_byte_1e = parse_number(fields[20]);
@@ -223,22 +223,22 @@ inline std::uint32_t hook_target_range(
   return result;
 }
 
-inline std::uint32_t __fastcall hook_unit_072c90(
+inline std::uint32_t __fastcall hook_unit_install_dependencies_slot_1(
     const void* pointer, void*) noexcept {
   const auto index = unit_index(pointer);
   const auto result = is_target(index) != 0U
-                          ? active->vector->target_072c90
-                          : active->vector->unit_072c90;
+                          ? active->vector->target_vector_slot_1
+                          : active->vector->unit_vector_slot_1;
   event("field072c90:" + hex8(index) + ':' + hex8(result));
   return result;
 }
 
-inline std::uint32_t __fastcall hook_unit_072840(
+inline std::uint32_t __fastcall hook_unit_install_dependencies_slot_2(
     const void* pointer, void*) noexcept {
   const auto index = unit_index(pointer);
   const auto result = is_target(index) != 0U
-                          ? active->vector->target_072840
-                          : active->vector->unit_072840;
+                          ? active->vector->target_vector_slot_2
+                          : active->vector->unit_vector_slot_2;
   event("field072840:" + hex8(index) + ':' + hex8(result));
   return result;
 }
@@ -298,8 +298,8 @@ inline void install_dependencies() {
   hooks.selection_key_group = &hook_group_3;
   hooks.message = &hook_message;
   hooks.target_range = &hook_target_range;
-  hooks.unit_field_072c90 = &hook_unit_072c90;
-  hooks.unit_field_072840 = &hook_unit_072840;
+  hooks.unit_field_action_validation_dependencies_slot_1 = &hook_unit_install_dependencies_slot_1;
+  hooks.unit_field_action_validation_dependencies_slot_2 = &hook_unit_install_dependencies_slot_2;
   hooks.projected_field_5 = &hook_projected_5;
   hooks.projected_field_6 = &hook_projected_6;
   hooks.target_record_mask = &hook_record_mask;

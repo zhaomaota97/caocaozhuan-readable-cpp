@@ -33,7 +33,7 @@ void reset_resource_record_loader_dependencies() noexcept {
 
 void __cdecl load_resource_record(
     void* destination, std::uint32_t record_index) noexcept {
-  (void)resource_record_loader_dependencies().copy_419184(
+  (void)resource_record_loader_dependencies().copy_resource_record_loader_dependencies(
       fixed_resource_object(), nullptr, record_index * 200U,
       destination, 200U);
   static_cast<std::uint8_t*>(destination)[200] = 0;

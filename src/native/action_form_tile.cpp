@@ -15,12 +15,12 @@ constexpr std::uintptr_t kTileContainer = 0x004AE4A8U;
 
 std::uint32_t __fastcall default_camera_x(
     const void* camera, void*) noexcept {
-  return field_u32_451a93(camera);
+  return field_u32_default_camera_x_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* camera, void*) noexcept {
-  return field_u32_451aa4(camera);
+  return field_u32_default_camera_y_slot_2(camera);
 }
 
 std::uintptr_t __fastcall default_lookup_container(
@@ -69,9 +69,9 @@ void __cdecl draw_action_form_tile_with_dependencies(
     ActionFormTileDependencies& hooks) noexcept {
   const auto* const camera = reinterpret_cast<const void*>(kCamera);
   const auto camera_cell_x = signed_origin_cell(
-      hooks.camera_x_451a93(camera, nullptr));
+      hooks.camera_x_animate_action_unit_frames(camera, nullptr));
   const auto camera_cell_y = signed_origin_cell(
-      hooks.camera_y_451aa4(camera, nullptr));
+      hooks.camera_y_animate_action_unit_frames(camera, nullptr));
   const auto cell_x = static_cast<std::uint32_t>(x) + camera_cell_x;
   const auto cell_y = static_cast<std::uint32_t>(y) + camera_cell_y;
   const auto index = (cell_y * static_cast<std::uint32_t>(map_width) +
@@ -83,10 +83,10 @@ void __cdecl draw_action_form_tile_with_dependencies(
 
   hooks.retain_frame();
   const auto pixels = reinterpret_cast<const std::uint8_t*>(
-      hooks.lookup_container_47fa40(
+      hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kTileContainer), nullptr,
           index, 0U, 4U));
-  hooks.draw_bitmap_451913(
+  hooks.draw_bitmap_render_map_region(
       draw_x, draw_y, 0x30U, 0x30U, pixels, 0U);
   hooks.release_frame();
 }
@@ -94,7 +94,7 @@ void __cdecl draw_action_form_tile_with_dependencies(
 void __cdecl draw_action_form_tile(
     std::int32_t x, std::int32_t y) noexcept {
   draw_action_form_tile_with_dependencies(
-      x, y, global_state_snapshot().value_4b422c, dependencies);
+      x, y, global_state_snapshot().value_default_map_width, dependencies);
 }
 
 }  // namespace caocao::native

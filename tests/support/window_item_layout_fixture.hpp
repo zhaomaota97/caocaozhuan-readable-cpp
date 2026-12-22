@@ -275,7 +275,7 @@ inline std::int32_t __stdcall move_window(
 inline NativeLayoutSize* __fastcall measure_item(
     void* receiver, void*, NativeLayoutSize* size) noexcept {
   events += "measure;";
-  return measure_item(receiver, nullptr, size);
+  return caocao::native::measure_item(receiver, nullptr, size);
 }
 
 inline void* __stdcall get_dialog_item(
@@ -358,7 +358,7 @@ inline std::uint32_t __fastcall read_state(void*, void*) noexcept {
   return value;
 }
 
-inline void __cdecl notify_40bef7(
+inline void __cdecl notify_window_item_layout_dependencies(
     void* window, std::uint32_t field, std::uint8_t first,
     std::uint8_t second) noexcept {
   events += "notify=" + hex32(pointer_word(window)) + ':' + hex32(field) +
@@ -557,7 +557,7 @@ inline std::string run(const Vector& vector) {
   hooks.render_styled_text = &detail::render_styled_text;
   hooks.set_activation = &detail::set_activation;
   hooks.read_state = &detail::read_state;
-  hooks.notify_40bef7 = &detail::notify_40bef7;
+  hooks.notify_window_item_layout_dependencies = &detail::notify_window_item_layout_dependencies;
   hooks.dispatch_base = &detail::dispatch_base;
   hooks.get_capture = &detail::get_capture;
   hooks.set_capture = &detail::set_capture;

@@ -8,7 +8,7 @@ using SequenceStorageFreeEntry = void(__cdecl*)(std::uint32_t) noexcept;
 using SequenceStorageTailEntry = void(__fastcall*)(void*, void*) noexcept;
 
 struct SequenceStorageLifecycleDependencies {
-  SequenceStorageFreeEntry free_heap_block_481020;
+  SequenceStorageFreeEntry free_heap_block_default_free_heap_block;
   SequenceStorageTailEntry destroy_tail;
 };
 

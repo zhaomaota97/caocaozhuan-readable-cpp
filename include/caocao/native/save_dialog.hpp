@@ -13,9 +13,9 @@ using SaveDialogDestroyEntry = void (__fastcall*)(void* object) noexcept;
 
 struct SaveDialogDependencies {
   SaveDialogPredicateEntry busy;
-  SaveDialogConstructEntry construct_41c260;
-  SaveDialogOpenEntry open_46efdc;
-  SaveDialogDestroyEntry destroy_41c290;
+  SaveDialogConstructEntry construct_save_dialog_dependencies;
+  SaveDialogOpenEntry open_save_dialog_dependencies;
+  SaveDialogDestroyEntry destroy_save_dialog_dependencies;
 };
 
 SaveDialogDependencies& save_dialog_dependencies() noexcept;

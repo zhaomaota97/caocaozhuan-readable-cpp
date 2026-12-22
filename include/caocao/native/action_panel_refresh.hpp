@@ -91,7 +91,7 @@ void reset_action_panel_refresh_dependencies() noexcept;
 // updates controls 0x3EB/0x3EA/0x3F7/0x3F8/0x3F9/0x5A3, renders the action
 // image into surface 4, refreshes the five nested panels, and finally shows or
 // hides controls 0x52B/0x432 based on the record's 12-bit identity.
-void __fastcall refresh_action_panel_478688(
+void __fastcall refresh_action_panel_default_refresh_panel(
     void* action_record, void* unused_edx, void* dialog) noexcept;
 
 }  // namespace caocao::native

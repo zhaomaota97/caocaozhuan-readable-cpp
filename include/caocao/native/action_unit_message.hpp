@@ -12,9 +12,9 @@ using ActionUnitMessageRecordEntry = void(__cdecl*)(
     void* destination, std::uint32_t record_index) noexcept;
 
 struct ActionUnitMessageDependencies {
-  ActionUnitMessageClassEntry class_byte_40dfd0;
+  ActionUnitMessageClassEntry class_byte_action_unit_message_dependencies;
   ActionUnitMessageRandomEntry random_modulo;
-  ActionUnitMessageRecordEntry load_record_40bf56;
+  ActionUnitMessageRecordEntry load_record_action_unit_message_dependencies;
 };
 
 ActionUnitMessageDependencies& action_unit_message_dependencies() noexcept;

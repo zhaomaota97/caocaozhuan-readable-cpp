@@ -59,12 +59,12 @@ std::uint32_t __cdecl system_query_state_mask(
 
 std::uint8_t __fastcall system_read_choice(
     const void* state, void*) noexcept {
-  return field_u8_41c330(state);
+  return field_u8_default_action_mode(state);
 }
 
 std::uint8_t __fastcall system_read_type(
     const void* state, void*) noexcept {
-  return field_u8_41c310(state);
+  return field_u8_default_source_target_index(state);
 }
 
 std::uint8_t __fastcall system_read_resource_mode(
@@ -105,7 +105,7 @@ void __cdecl system_reparent(void* parent) noexcept {
 }
 
 void __cdecl system_repaint(void* window, std::uintptr_t) noexcept {
-  repaint_window_47257e(window);
+  repaint_window_default_refresh_window(window);
 }
 
 std::uint8_t __fastcall system_apply_mode(
@@ -147,7 +147,7 @@ constexpr ConfigurationWindowDependencies kDefaultDependencies = {
     &draw_window_styled_border_default,
     &draw_window_owner_draw_default,
     &draw_window_list_item_default,
-    &constant_41c3b0,
+    &constant_invoke_slot_8,
     &system_item_descriptor,
     &system_store_selection,
 };
@@ -250,7 +250,7 @@ std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
     }
     case 0x0136U: {
       const auto previous = apply_requested_mode(parent, hooks);
-      hooks.draw_border_7128b(
+      hooks.draw_border_configuration_window_dependencies(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr);
       restore_mode(previous, hooks);
@@ -327,7 +327,7 @@ std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
           1, nullptr);
       return 1;
     case 0x0136U:
-      hooks.draw_border_7128b(
+      hooks.draw_border_configuration_window_dependencies(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr);
       return 1;

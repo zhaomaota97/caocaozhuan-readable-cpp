@@ -8,6 +8,6 @@ int main() {
   for (const auto& vector : vectors) (void)run(vector);
   caocao::native::reset_action_sound_result_dependencies();
   const auto& dependencies = caocao::native::action_sound_result_dependencies();
-  return dependencies.dispatch_41dc43 != nullptr &&
-      dependencies.set_bits_442718 != nullptr ? 0 : 1;
+  return dependencies.dispatch_action_sound_result_dependencies != nullptr &&
+      dependencies.set_bits_action_restore_unit_dependencies != nullptr ? 0 : 1;
 }

@@ -28,7 +28,7 @@ struct MapResourceLoadDependencies {
   MapResourceHolderEntry construct_holder;
   MapResourceOpenEntry open_resource;
   MapResourceProbeEntry probe_container;
-  MapResourceDecodeEntry decode_resource_41fc89;
+  MapResourceDecodeEntry decode_resource_initialize_status_record_slot;
   MapResourceCloseEntry close_holder;
   MapResourceContainerEntry query_container;
   MapResourceNoArgEntry refresh_display;

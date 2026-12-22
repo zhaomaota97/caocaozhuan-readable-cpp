@@ -16,7 +16,7 @@ constexpr std::size_t kHighModeDialogBytes = 0x784U;
 
 std::intptr_t __fastcall default_open_primary_dialog(
     void* object, void* unused_edx, void* instance, void* parent) noexcept {
-  return open_dialog_46c030(object, unused_edx, instance, parent);
+  return open_dialog_default_open_primary_dialog(object, unused_edx, instance, parent);
 }
 
 std::intptr_t __fastcall default_open_low_mode_dialog(
@@ -27,7 +27,7 @@ std::intptr_t __fastcall default_open_low_mode_dialog(
 
 std::intptr_t __fastcall default_open_high_mode_dialog(
     void* object, void* unused_edx, void* instance, void* parent) noexcept {
-  return open_dialog_46b799(object, unused_edx, instance, parent);
+  return open_dialog_default_open_high_mode_dialog(object, unused_edx, instance, parent);
 }
 
 const DialogSequenceLauncherDependencies kDefaultDependencies = {

@@ -30,15 +30,15 @@ std::int32_t wrapping_signed_add(
 
 std::uint32_t __fastcall default_surface_field(
     const void* object, void*) noexcept {
-  return field_u32_40be40(object);
+  return field_u32_default_surface_field(object);
 }
 
 void __cdecl default_compact_text() noexcept {
-  (void)invoke_fixed_4b7514_476870();
+  (void)invoke_fixed_default_compact_text();
 }
 
 void __cdecl default_compact_notice() noexcept {
-  (void)invoke_fixed_4b7518_476882();
+  (void)invoke_fixed_default_wait();
 }
 
 void __fastcall default_set_surface_state(
@@ -93,7 +93,7 @@ void __cdecl default_restore_palette() noexcept {
 
 void __fastcall default_set_deadline(
     void*, void*, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(
+  set_timing_deadline_default_set_deadline(
       timing_deadline_object(), nullptr, amount);
 }
 
@@ -151,7 +151,7 @@ void draw_splash_phase(
       rectangle[0], rectangle[1], rectangle[2], rectangle[3], 0x40, 1U,
       0x15U, text, 1U);
   access.set_color(nullptr, nullptr, 0x12U);
-  access.draw_text_41e9b4(
+  access.draw_text_render_campaign_transition(
       rectangle, 0x20, 0x40, text, 1U, 0U, 0U);
   access.restore_palette();
   access.set_deadline(
@@ -189,9 +189,9 @@ void __cdecl render_offset_text(
       wrapping_signed_add(bottom, offset),
   };
   auto& access = offset_text_render_dependencies();
-  access.configure_surface_47d239(
+  access.configure_surface_render_campaign_transition(
       4U, surface_mode & 0xFFU, 0U);
-  access.draw_text_41e9b4(
+  access.draw_text_render_campaign_transition(
       rectangle, width / 2, width, text, text_flag, 0U, 0U);
 }
 

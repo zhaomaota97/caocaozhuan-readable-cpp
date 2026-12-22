@@ -173,16 +173,16 @@ void __fastcall commit_action_dialog_selection(
   if (index < 0) return;
   auto& hooks = dependencies;
   auto* const selected = static_cast<std::uint8_t*>(
-      hooks.select_463f9c(receiver, unused_edx, index));
+      hooks.select_action_dialog_entry_dependencies(receiver, unused_edx, index));
   const auto action = selected[0];
   auto* const controller = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       load_field<std::uint32_t>(receiver, kControllerOffset)));
   const auto* const source = reinterpret_cast<const void*>(
       static_cast<std::uintptr_t>(
-          hooks.field_472f30(controller, nullptr)));
-  if (hooks.validate_407907(source, nullptr, action) == 0U) return;
+          hooks.field_action_dialog_record_refresh_dependencies(controller, nullptr)));
+  if (hooks.validate_action_dialog_selection_commit_dependencies(source, nullptr, action) == 0U) return;
 
-  hooks.fill_40d4f3(reinterpret_cast<void*>(kConditionState), nullptr,
+  hooks.fill_action_dialog_selection_commit_dependencies(reinterpret_cast<void*>(kConditionState), nullptr,
                     selected[1]);
   store_field<std::uint32_t>(receiver, kSelectedIndexOffset,
                              static_cast<std::uint32_t>(index));
@@ -193,26 +193,26 @@ void __fastcall commit_action_dialog_selection(
   selected[2] = 0U;
   selected[3] = 0U;
 
-  hooks.sound_47467a(reinterpret_cast<void*>(kSoundState), nullptr, 9, 1);
+  hooks.sound_render_campaign_transition_third_page(reinterpret_cast<void*>(kSoundState), nullptr, 9, 1);
   hooks.begin_update(receiver, nullptr);
   const auto primary_count = static_cast<std::int32_t>(static_cast<
       std::uint32_t>(hooks.send_message(
           load_field<void*>(receiver, kDialogWindowOffset), kCountMessage, 0, 0)));
   const auto secondary_count = static_cast<std::int32_t>(static_cast<
-      std::uint32_t>(hooks.count_41c3c0(receiver, nullptr)));
+      std::uint32_t>(hooks.count_action_dialog_selection_commit_dependencies(receiver, nullptr)));
   const auto deletion_value = load<std::uint32_t>(selected);
   if (primary_count < secondary_count) {
     auto* const current_controller = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(
             load_field<std::uint32_t>(receiver, kControllerOffset)));
-    (void)hooks.commit_468d7e(current_controller, nullptr, record);
+    (void)hooks.commit_commit_action_dialog_selection(current_controller, nullptr, record);
     (void)hooks.delete_entry(receiver, nullptr, deletion_value);
   } else {
     (void)hooks.delete_entry(receiver, nullptr, deletion_value);
     auto* const current_controller = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(
             load_field<std::uint32_t>(receiver, kControllerOffset)));
-    (void)hooks.commit_468d7e(current_controller, nullptr, record);
+    (void)hooks.commit_commit_action_dialog_selection(current_controller, nullptr, record);
   }
   hooks.end_update(receiver, nullptr);
   hooks.layout(receiver, nullptr);

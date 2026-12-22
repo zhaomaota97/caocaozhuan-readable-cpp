@@ -17,12 +17,12 @@ namespace {
 
 std::uint8_t __fastcall default_read_second_byte(
     const void*, void*) noexcept {
-  return read_global_byte_4ac63d();
+  return read_global_byte_default_read_selector();
 }
 
 std::uint8_t __fastcall default_read_first_byte(
     const void*, void*) noexcept {
-  return read_global_byte_4ac63c();
+  return read_global_byte_render_status_in_mode_two();
 }
 
 void __cdecl default_initialize_menu(std::uint32_t value) noexcept {
@@ -119,8 +119,8 @@ void reset_startup_transition_dependencies() noexcept {
 void __cdecl set_startup_mode(
     std::uint32_t first, std::uint32_t second) noexcept {
   auto& access = startup_transition_dependencies();
-  write_global_byte_4ac63c_40b900(static_cast<std::uint8_t>(first));
-  write_global_byte_4ac63d(
+  write_global_byte_set_startup_mode_slot_1(static_cast<std::uint8_t>(first));
+  write_global_byte_set_startup_mode_slot_2(
       access.read_first_byte(
           reinterpret_cast<const void*>(0x004AC63CU), nullptr) == 3U
           ? static_cast<std::uint8_t>(0xFFU)
@@ -143,7 +143,7 @@ void __cdecl refresh_startup_display() noexcept {
         reinterpret_cast<void*>(0x004AAB80U), nullptr,
         0x0003E800U, 0U, 4U);
     if (cache[1] != resource_byte) {
-      access.decode_resource_40bc1a(
+      access.decode_resource_startup_transition_dependencies(
           reinterpret_cast<void*>(0x004AC640U), nullptr,
           resource_byte, bitmap);
       cache[1] = resource_byte;
@@ -157,7 +157,7 @@ void __cdecl refresh_startup_display() noexcept {
     if (cache[2] != resource_byte) {
       cache[2] = resource_byte;
       set_menu_reset_values(cache[0], cache[1], cache[2]);
-      access.decode_resource_40bc1a(
+      access.decode_resource_startup_transition_dependencies(
           reinterpret_cast<void*>(0x004AC640U), nullptr,
           resource_byte, bitmap);
     }
@@ -168,7 +168,7 @@ void __cdecl refresh_startup_display() noexcept {
     if (cache[0] != resource_byte) {
       cache[0] = resource_byte;
       set_menu_reset_values(cache[0], cache[1], cache[2]);
-      access.decode_resource_40bc1a(
+      access.decode_resource_startup_transition_dependencies(
           reinterpret_cast<void*>(0x004AC640U), nullptr,
           resource_byte, bitmap);
     }
@@ -177,10 +177,10 @@ void __cdecl refresh_startup_display() noexcept {
   access.select_surface(0U);
   access.reset_window_layout();
   access.retain_frame();
-  access.refresh_surface_41e68f();
+  access.refresh_surface_save_prompt_sequence_dependencies();
   access.load_palette(resource_byte, 0U);
   access.set_surface_mode(7U);
-  access.draw_bitmap_47e09b(
+  access.draw_bitmap_draw_map_viewport_border(
       0U, 0x28U, 0x280U, 400U, bitmap);
   access.wait_tick();
   access.initialize_menu(0U);

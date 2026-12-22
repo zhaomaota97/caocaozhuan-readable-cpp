@@ -22,11 +22,11 @@ struct StartupHeapSnapshot {
 
 std::uint32_t initialize_startup_heap() noexcept;
 std::uint32_t initialize_private_heap() noexcept;
-std::uint32_t allocate_heap_block_482890(std::uint32_t size) noexcept;
-std::uint32_t allocate_heap_block_4828b0(
+std::uint32_t allocate_heap_block_main(std::uint32_t size) noexcept;
+std::uint32_t allocate_heap_block_startup_heap_slot_1(
     std::uint32_t size, std::uint32_t retry) noexcept;
-std::uint32_t allocate_heap_block_480fe0(std::uint32_t size) noexcept;
-std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept;
+std::uint32_t allocate_heap_block_default_allocate(std::uint32_t size) noexcept;
+std::uint32_t allocate_heap_block_startup_heap_slot_2(std::uint32_t size) noexcept;
 std::uint32_t initialize_heap_vector() noexcept;
 std::uint32_t append_heap_vector(std::uint32_t value) noexcept;
 std::int32_t append_heap_vector_boolean(
@@ -44,8 +44,8 @@ std::uint32_t locate_block_header(
 void release_page_block(
     std::uint32_t metadata, std::uint32_t page,
     std::uint32_t block_header) noexcept;
-void free_heap_block_482940(std::uint32_t block) noexcept;
-void free_heap_block_481020(std::uint32_t block) noexcept;
+void free_heap_block_main(std::uint32_t block) noexcept;
+void free_heap_block_default_free_heap_block(std::uint32_t block) noexcept;
 void release_heap_region(std::uint32_t metadata) noexcept;
 void reclaim_committed_pages(std::uint32_t limit) noexcept;
 std::uint32_t reallocate_page_block(

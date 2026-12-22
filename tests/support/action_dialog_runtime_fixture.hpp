@@ -418,7 +418,7 @@ inline std::string run(const Vector& vector) {
 
   std::string result;
   if (vector.operation == 0x4663f9U) {
-    const auto value = caocao::native::paint_action_dialog_item_4663f9(
+    const auto value = caocao::native::paint_action_dialog_item_default_paint_item(
         object.data(), nullptr,
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.hdc)),
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.window)));

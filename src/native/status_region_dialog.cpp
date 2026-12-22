@@ -15,7 +15,7 @@
 namespace caocao::native {
 namespace {
 
-std::array<char, 0xFA> title_buffer_496ca0{};
+std::array<char, 0xFA> title_buffer_default_title_text{};
 
 constexpr std::array<char, 13> kFallbackTitle = {
     static_cast<char>(0xCF), static_cast<char>(0xD6),
@@ -35,7 +35,7 @@ void __cdecl default_set_status_ui(std::uint32_t enabled) noexcept {
 }
 
 char* __cdecl default_title_text() noexcept {
-  return title_buffer_496ca0.data();
+  return title_buffer_default_title_text.data();
 }
 
 std::uint32_t __cdecl default_string_length(const char* text) noexcept {

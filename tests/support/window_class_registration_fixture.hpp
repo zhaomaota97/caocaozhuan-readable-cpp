@@ -61,23 +61,23 @@ inline std::uint32_t pointer32(const void* value) {
 
 inline std::uint32_t window_procedure_address(std::uintptr_t procedure) {
   using namespace caocao::native;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_45f201)) return 0x0045F201;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_45f427)) return 0x0045F427;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_46032b)) return 0x0046032B;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460376)) return 0x00460376;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4603c1)) return 0x004603C1;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460511)) return 0x00460511;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_46055c)) return 0x0046055C;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4605a7)) return 0x004605A7;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4605f2)) return 0x004605F2;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_46063d)) return 0x0046063D;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460688)) return 0x00460688;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4606d3)) return 0x004606D3;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_46071e)) return 0x0046071E;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460769)) return 0x00460769;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4607b4)) return 0x004607B4;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_460295)) return 0x00460295;
-  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_4602e0)) return 0x004602E0;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_window_procedure_address_slot_1)) return 0x0045F201;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_window_procedure_address_slot_2)) return 0x0045F427;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_3)) return 0x0046032B;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_4)) return 0x00460376;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_window_procedure_address_slot_3)) return 0x004603C1;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_5)) return 0x00460511;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_6)) return 0x0046055C;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_7)) return 0x004605A7;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_8)) return 0x004605F2;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_9)) return 0x0046063D;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_10)) return 0x00460688;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_11)) return 0x004606D3;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_12)) return 0x0046071E;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_13)) return 0x00460769;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_14)) return 0x004607B4;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_1)) return 0x00460295;
+  if (procedure == reinterpret_cast<std::uintptr_t>(&window_proc_invoke_slot_2)) return 0x004602E0;
   return 0xDEADBEEF;
 }
 

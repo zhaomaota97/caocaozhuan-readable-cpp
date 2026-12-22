@@ -69,7 +69,7 @@ std::uint32_t __fastcall default_count(
 
 std::uint32_t __fastcall default_secondary_identity(
     const void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 std::int32_t __fastcall default_item_count(
@@ -95,7 +95,7 @@ std::uint32_t __fastcall default_class_index(
 
 std::uint32_t __fastcall default_field(
     const void* object, void*) noexcept {
-  return field_u32_41a170(object);
+  return field_u32_default_field(object);
 }
 
 void __fastcall default_subtract(
@@ -208,21 +208,21 @@ std::uint32_t __fastcall validate_action_record(
 
   auto& hooks = dependencies;
   auto* const state = action_state();
-  hooks.sound_465392();
+  hooks.sound_action_dialog_mode_dependencies();
   const auto* const selected_entry = action_entry(record[0]);
   const auto selected_measure = hooks.measure(selected_entry, nullptr);
-  (void)hooks.current_40e1d0(state, nullptr);
+  (void)hooks.current_validate_action_record(state, nullptr);
   const auto selection_band = hooks.band(selected_entry, nullptr);
 
   void* const nested = load_value<void*>(receiver, kControllerOffset);
   void* const controller = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       hooks.controller_20(nested, nullptr)));
-  const auto lookup = hooks.lookup_4065f0(
+  const auto lookup = hooks.lookup_commit_action_dialog_action_selection(
       controller, nullptr, static_cast<std::uint32_t>(selection_band));
   void* const dialog = load_value<void*>(receiver, kDialogWindowOffset);
 
   if (lookup != 0xFFU &&
-      hooks.count_40d6e0(state, nullptr) >= kRecordLimit) {
+      hooks.count_action_dialog_action_commit_dependencies(state, nullptr) >= kRecordLimit) {
     const auto secondary_index = hooks.class_index(state, nullptr);
     const auto display_object = hooks.secondary_identity(
         secondary_entry(secondary_index), nullptr);
@@ -235,24 +235,24 @@ std::uint32_t __fastcall validate_action_record(
 
   const auto measure = hooks.measure(selected_entry, nullptr);
   char text[128]{};
-  hooks.format(text, hooks.identity_45f710(selected_entry, nullptr), measure);
+  hooks.format(text, hooks.identity_apply_action_dialog_affordability(selected_entry, nullptr), measure);
   const auto secondary_index = hooks.class_index(state, nullptr);
   const auto display_object =
-      hooks.field_41a170(secondary_entry(secondary_index), nullptr);
+      hooks.field_resize_help_dialog_slot_1(secondary_entry(secondary_index), nullptr);
   if (hooks.display(dialog, display_object, text, 1) == 0U) {
     hooks.release_capture(receiver, nullptr);
     return 0U;
   }
 
-  const auto old_total = hooks.current_40e1d0(state, nullptr);
-  hooks.subtract_40dc23(state, nullptr, selected_measure);
-  const auto new_total = hooks.current_40e1d0(state, nullptr);
+  const auto old_total = hooks.current_validate_action_record(state, nullptr);
+  hooks.subtract_action_record_apply_dependencies(state, nullptr, selected_measure);
+  const auto new_total = hooks.current_validate_action_record(state, nullptr);
   (void)hooks.set_dialog_int(dialog, kTotalControl, new_total, 0);
 
   for (std::int32_t index = 0;
-       index < hooks.count_41c3c0(receiver, nullptr); ++index) {
+       index < hooks.count_action_dialog_selection_commit_dependencies(receiver, nullptr); ++index) {
     const auto* const selected = reinterpret_cast<const std::uint8_t*>(
-        static_cast<std::uintptr_t>(hooks.select_463f9c(
+        static_cast<std::uintptr_t>(hooks.select_action_dialog_entry_dependencies(
             receiver, nullptr, index)));
     const auto* const entry = action_entry(selected[0]);
     if (hooks.measure(entry, nullptr) <= old_total &&

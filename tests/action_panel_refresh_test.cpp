@@ -187,7 +187,7 @@ void seed(std::uint32_t selected, std::uint16_t identity,
   record[9] = 'm';
   record[0x2B] = class_index;
   record[0x2C] = 0xFEU;
-  refresh_action_panel_478688(record.data(), nullptr,
+  refresh_action_panel_default_refresh_panel(record.data(), nullptr,
                               reinterpret_cast<void*>(0x00600000U));
 }
 

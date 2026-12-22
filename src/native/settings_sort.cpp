@@ -68,13 +68,13 @@ std::uint8_t __fastcall default_record_byte_2d(
 std::uint32_t __fastcall default_unit_field_10(
     const void* unit_record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472c90(unit_record);
+  return field_u32_default_attack_value(unit_record);
 }
 
 std::uint32_t __fastcall default_unit_field_14(
     const void* unit_record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_472840(unit_record);
+  return field_u32_default_movement_value(unit_record);
 }
 
 const void* __fastcall default_unit_record(
@@ -95,52 +95,52 @@ std::uint32_t __fastcall default_score_1(
 
 std::uint32_t __fastcall default_score_2(
     const void* record, void* unused_edx) noexcept {
-  return action_stat_407126(record, unused_edx);
+  return action_stat_default_action_score_slot_1(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_3(
     const void* record, void* unused_edx) noexcept {
-  return action_stat_407188(record, unused_edx);
+  return action_stat_default_action_score_slot_3(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_4(
     const void* record, void* unused_edx) noexcept {
-  return action_stat_407157(record, unused_edx);
+  return action_stat_default_action_score_slot_2(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_5(
     const void* record, void* unused_edx) noexcept {
-  return action_stat_4071b9(record, unused_edx);
+  return action_stat_default_action_score_slot_4(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_score_6(
     const void* record, void* unused_edx) noexcept {
-  return action_stat_4071ea(record, unused_edx);
+  return action_stat_default_action_score_slot_5(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_unit_stat_0(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_43f4fe(record, unused_edx);
+  return unit_stat_default_unit_stat_slot_1(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_unit_stat_1(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_43f5e3(record, unused_edx);
+  return unit_stat_default_unit_stat_2(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_unit_stat_2(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_43f595(record, unused_edx);
+  return unit_stat_default_unit_stat_slot_2(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_unit_stat_3(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_43f631(record, unused_edx);
+  return unit_stat_default_unit_stat_3(record, unused_edx);
 }
 
 std::uint32_t __fastcall default_unit_stat_4(
     const void* record, void* unused_edx) noexcept {
-  return unit_stat_43f67f(record, unused_edx);
+  return unit_stat_default_unit_stat_4(record, unused_edx);
 }
 
 const SettingsSortDependencies kDefaultDependencies = {

@@ -33,7 +33,7 @@ std::uint32_t __cdecl native_terminate() noexcept {
 
 std::uint32_t __cdecl read_fixed_global_u32(
     const void* address) noexcept {
-  return field_u32_45f670(address);
+  return field_u32_add_available_actions(address);
 }
 
 constexpr StartupRuntimeHelperDependencies kDefaultDependencies = {
@@ -86,7 +86,7 @@ std::uint32_t __cdecl dispatch_exception_or_abort(
   return 0U;
 }
 
-std::uint32_t __cdecl abort_via_483e80_4827de() noexcept {
+std::uint32_t __cdecl abort_via_run() noexcept {
   return startup_runtime_helper_dependencies().terminate();
 }
 

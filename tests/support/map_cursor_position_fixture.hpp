@@ -186,7 +186,7 @@ inline Result run(const Vector& vector) {
   reset_map_cursor_position_dependencies();
   auto& hooks = map_cursor_position_dependencies();
   hooks.initialize_pair = &initialize;
-  hooks.register_exit_481100 = &register_exit;
+  hooks.register_exit_map_cursor_position_dependencies = &register_exit;
   hooks.get_client_rectangle = &client_rectangle;
   hooks.get_active_window = &active_window;
   hooks.equal_coordinates = &equal;

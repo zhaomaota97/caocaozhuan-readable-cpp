@@ -26,7 +26,7 @@ using MapUnitFocusPanelEntry = void(__fastcall*)(
 
 struct MapUnitCameraFocusDependencies {
   MapUnitFocusInitializeEntry initialize_pair;
-  MapUnitFocusStateEntry record_state_418c90;
+  MapUnitFocusStateEntry record_state_battle_phase_process_dependencies;
   MapUnitFocusWaitEntry release_frame;
   MapUnitFocusCoordinateEntry record_coordinates;
   MapUnitFocusCopyEntry copy_coordinates;

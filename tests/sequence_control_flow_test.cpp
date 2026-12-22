@@ -35,7 +35,7 @@ std::uint32_t __fastcall reload(void*, void*) noexcept {
   return fake.reload_result;
 }
 
-std::uint32_t __fastcall read_41084e(
+std::uint32_t __fastcall read_process_sequence_state(
     void*, void*, std::uint32_t terminal_scan,
     std::int32_t entry_index) noexcept {
   check(terminal_scan == 1U && entry_index == 0, 10);
@@ -44,12 +44,12 @@ std::uint32_t __fastcall read_41084e(
   return fake.read_results[fake.read_index++];
 }
 
-std::uint32_t state_410950(const void*) noexcept {
+std::uint32_t state_sequence_control_flow_dependencies(const void*) noexcept {
   fake.trace.push_back(4);
   return fake.state_result;
 }
 
-std::uint16_t marker_418e50(const void* object) noexcept {
+std::uint16_t marker_sequence_control_flow_dependencies(const void* object) noexcept {
   ++fake.marker_calls;
   const auto index = static_cast<std::int32_t>(
       (static_cast<const std::uint8_t*>(object) -
@@ -59,17 +59,17 @@ std::uint16_t marker_418e50(const void* object) noexcept {
   return index == fake.marked_index ? fake.marker_result : 0U;
 }
 
-std::uint16_t record_state_418e70(const void*) noexcept {
+std::uint16_t record_state_process_sequence_status(const void*) noexcept {
   ++fake.record_state_calls;
   return fake.record_state;
 }
 
-std::uint32_t __cdecl refresh_417ed2() noexcept {
+std::uint32_t __cdecl refresh_install() noexcept {
   fake.trace.push_back(5);
   return 0;
 }
 
-void increment_418e30(void* object) noexcept {
+void increment_sequence_control_flow_dependencies(void* object) noexcept {
   fake.trace.push_back(6);
   auto* const byte = static_cast<std::uint8_t*>(object) + 7U;
   *byte = static_cast<std::uint8_t>(*byte + 1U);
@@ -79,12 +79,12 @@ void virtual_reset_0(void*) noexcept {
   fake.trace.push_back(7);
 }
 
-std::uint32_t __fastcall begin_417966(void*, void*) noexcept {
+std::uint32_t __fastcall begin_install(void*, void*) noexcept {
   fake.trace.push_back(8);
   return 0;
 }
 
-std::uint32_t __fastcall commit_417980(void*, void*) noexcept {
+std::uint32_t __fastcall commit_install(void*, void*) noexcept {
   fake.trace.push_back(9);
   return 0;
 }
@@ -96,15 +96,15 @@ void install(std::uint32_t reload_result,
   fake.trace.clear();
   caocao::native::sequence_control_flow_dependencies() = {
       &reload,
-      &read_41084e,
-      &state_410950,
-      &marker_418e50,
-      &record_state_418e70,
-      &refresh_417ed2,
-      &increment_418e30,
+      &read_process_sequence_state,
+      &state_sequence_control_flow_dependencies,
+      &marker_sequence_control_flow_dependencies,
+      &record_state_process_sequence_status,
+      &refresh_install,
+      &increment_sequence_control_flow_dependencies,
       &virtual_reset_0,
-      &begin_417966,
-      &commit_417980,
+      &begin_install,
+      &commit_install,
   };
   auto* const global = caocao::native::global_state();
   std::fill(global, global + 0x10U, std::uint8_t{0});

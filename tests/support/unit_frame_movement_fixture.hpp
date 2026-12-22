@@ -245,27 +245,27 @@ inline void install_animation_dependencies() {
   auto& hooks = caocao::native::unit_frame_animation_dependencies();
   hooks.table_930 = &table_930;
   hooks.table_950 = &table_950;
-  hooks.capture_432e7d = &capture_animation;
+  hooks.capture_unit_frame_animation_dependencies = &capture_animation;
   hooks.container = &lookup;
   hooks.record_width = &record_width;
   hooks.decode = &decode;
   hooks.retain = &retain;
   hooks.blend = &blend;
-  hooks.draw_47e09b = &draw;
-  hooks.release_41e5f6 = &release;
-  hooks.deadline_403340 = &deadline;
-  hooks.wait_42c4e0 = &wait;
+  hooks.draw_animate_unit_frame = &draw;
+  hooks.release_animate_unit_frame = &release;
+  hooks.deadline_unit_frame_animation_dependencies = &deadline;
+  hooks.wait_animate_action_unit_frames = &wait;
 }
 
 inline void install_movement_dependencies() {
   auto& hooks = caocao::native::unit_frame_movement_dependencies();
-  hooks.draw_432e21 = &draw_indexed;
-  hooks.capture_432e7d = &capture_indexed;
-  hooks.animate_432ed9 = &animate_indexed;
+  hooks.draw_unit_frame_movement_dependencies = &draw_indexed;
+  hooks.capture_unit_frame_animation_dependencies = &capture_indexed;
+  hooks.animate_show_unit_frame = &animate_indexed;
   hooks.retain = &retain;
-  hooks.release_41e5f6 = &release;
-  hooks.deadline_403340 = &deadline;
-  hooks.wait_42c4e0 = &wait;
+  hooks.release_animate_unit_frame = &release;
+  hooks.deadline_unit_frame_animation_dependencies = &deadline;
+  hooks.wait_animate_action_unit_frames = &wait;
 }
 
 inline void install_presence_dependencies() {
@@ -274,14 +274,14 @@ inline void install_presence_dependencies() {
   hooks.table_950 = &table_950;
   hooks.container = &lookup;
   hooks.blend = &blend;
-  hooks.draw_47e09b = &draw;
-  hooks.draw_432e21 = &draw_indexed;
-  hooks.animate_432ed9 = &animate_indexed;
+  hooks.draw_animate_unit_frame = &draw;
+  hooks.draw_unit_frame_movement_dependencies = &draw_indexed;
+  hooks.animate_show_unit_frame = &animate_indexed;
   hooks.retain = &retain;
-  hooks.release_41e5f6 = &release;
-  hooks.deadline_403340 = &deadline;
-  hooks.wait_42c4e0 = &wait;
-  hooks.palette_47e9f1 = &palette;
+  hooks.release_animate_unit_frame = &release;
+  hooks.deadline_unit_frame_animation_dependencies = &deadline;
+  hooks.wait_animate_action_unit_frames = &wait;
+  hooks.palette_unit_frame_presence_dependencies = &palette;
 }
 
 inline std::string encode(const Workspace& workspace) {

@@ -130,7 +130,7 @@ void run_case(const Vector& vector) {
 
   const auto globals = global_state_snapshot();
   const auto status = game_status_snapshot();
-  std::cout << "case=" << vector.name << " mask=" << hex(globals.value_498070, 8)
+  std::cout << "case=" << vector.name << " mask=" << hex(globals.value_global_state_snapshot_slot_27, 8)
             << " selected=" << hex(status.selected_word, 4)
             << " mode=" << hex(status.status_mode, 4)
             << " trace=" << runtime.trace << '\n';

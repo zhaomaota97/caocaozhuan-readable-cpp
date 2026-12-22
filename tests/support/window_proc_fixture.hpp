@@ -223,8 +223,8 @@ inline std::string run(const Vector& vector) {
       : (vector["message"] == 6U
              ? reinterpret_cast<std::uintptr_t>(&detail::app_callback_bool)
              : reinterpret_cast<std::uintptr_t>(&detail::app_callback_none));
-  set_window_callback_4bc010(callback);
-  set_window_callback_4bc014(callback);
+  set_window_callback_run_slot_1(callback);
+  set_window_callback_run_slot_2(callback);
   set_word(0x004bc02cU, vector["block_copy"]);
   set_word(0x004bc028U, vector["surface_count"]);
   set_word(0x004b8bdcU, vector["palette"]);
@@ -248,7 +248,7 @@ inline std::string run(const Vector& vector) {
 
   std::uintptr_t result = 0;
   if (vector["operation"] == 0U) {
-    result = window_proc_47ef5f(
+    result = window_proc_game_window_proc(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector["window"])),
         vector["message"], vector["wparam"],
         static_cast<std::intptr_t>(std::bit_cast<std::int32_t>(
@@ -262,16 +262,16 @@ inline std::string run(const Vector& vector) {
   std::ostringstream output;
   output << "name=" << vector.name << " result="
          << hex8(static_cast<std::uint32_t>(result)) << " events="
-         << detail::events << " callback=" << (globals.value_4bc014 != 0U)
-         << " block_copy=" << hex8(globals.value_4bc02c) << ':'
-         << hex8(globals.value_4bc030) << " active="
-         << hex8(globals.value_4bc030) << " input_state="
+         << detail::events << " callback=" << (globals.value_global_state_snapshot_slot_1 != 0U)
+         << " block_copy=" << hex8(globals.value_global_state_snapshot_slot_34) << ':'
+         << hex8(globals.value_global_state_snapshot_slot_32) << " active="
+         << hex8(globals.value_global_state_snapshot_slot_32) << " input_state="
          << hex8(renderer_input_state()) << " input_count="
          << hex8(input.count) << " input_read=" << hex8(input.read_index);
   for (std::size_t index = 0; index < input.values.size(); ++index) {
     output << " i" << index << '=' << hex8(input.values[index]);
   }
-  output << " exit=" << hex8(globals.value_4b93b4);
+  output << " exit=" << hex8(globals.value_global_state_snapshot_slot_31);
   return output.str();
 }
 

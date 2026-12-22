@@ -60,26 +60,26 @@ struct ActionCommandHandlerDependencies {
   ActionCommandTextTransformEntry transform_notice_text;
   ActionCommandTextTransformEntry transform_dialog_text;
   ActionCommandTargetRectangleEntry target_rectangle_matches;
-  ActionCommandSequenceCallEntry call_fixed_4b3d08_44c658;
-  ActionCommandSequenceCallEntry call_fixed_4b3d08_44c74d;
-  ActionCommandSequenceCallEntry clear_fixed_4b3d08_44bac2;
+  ActionCommandSequenceCallEntry call_fixed_action_command_handler_dependencies_slot_1;
+  ActionCommandSequenceCallEntry call_fixed_action_command_handler_dependencies_slot_2;
+  ActionCommandSequenceCallEntry clear_fixed_action_command_handler_dependencies;
   ActionCommandSequenceTextCallEntry apply_fixed_4b3d08_text;
-  ActionCommandSequenceWordCallEntry set_scenario_mode_42f754;
-  ActionCommandSequenceWordCallEntry release_fixed_4b2b98_433070;
-  ActionCommandSequenceWordCallEntry release_fixed_4b3c80_4490da;
-  ActionCommandSequenceCallEntry finalize_fixed_4b3c80_4498e0;
+  ActionCommandSequenceWordCallEntry set_scenario_mode_action_command_handler_dependencies;
+  ActionCommandSequenceWordCallEntry release_fixed_action_command_handler_dependencies_slot_1;
+  ActionCommandSequenceWordCallEntry release_fixed_action_command_handler_dependencies_slot_2;
+  ActionCommandSequenceCallEntry finalize_fixed_action_command_handler_dependencies;
   ActionCommandSequenceCallEntry restore_fixed;
   ActionCommandFixedSequenceTextEntry copy_text_to_fixed;
   ActionCommandSequenceCallEntry cleanup_inactive_units;
-  ActionCommandSequenceCallEntry render_status_428b11;
+  ActionCommandSequenceCallEntry render_status_action_command_handler_dependencies;
   ActionCommandSequenceCallEntry fade_palette;
   ActionCommandSequenceTwoWordCallEntry configure_fixed;
   ActionCommandSequenceTwoWordCallEntry apply_fixed_window_value;
   ActionCommandSequenceWordCallEntry select_runtime_mode;
-  ActionCommandSequenceTwoWordCallEntry select_fixed_direct_sound_474a07;
+  ActionCommandSequenceTwoWordCallEntry select_fixed_direct_sound_action_command_handler_dependencies;
   ActionCommandSequenceTwoWordCallEntry apply_fixed_4b3c80_pair;
   ActionCommandSequenceTwoWordCallEntry build_pause_pair;
-  ActionCommandSequenceTwoWordCallEntry apply_action_record_byte_418c50;
+  ActionCommandSequenceTwoWordCallEntry apply_action_record_byte_action_command_handler_dependencies;
 };
 
 ActionCommandHandlerDependencies&
@@ -129,7 +129,7 @@ std::uint32_t __cdecl apply_fixed_state_text_in_mode_three(
     void* packed_command) noexcept;
 
 // Native function 0x004121ED.
-std::uint32_t __cdecl set_scenario_mode_4121ed(
+std::uint32_t __cdecl set_scenario_mode_main(
     void* packed_command) noexcept;
 
 // Native function 0x004172BB.
@@ -157,7 +157,7 @@ std::uint32_t __cdecl configure_fixed_pair(
     void* packed_command) noexcept;
 std::uint32_t __cdecl apply_runtime_mode_value(
     void* packed_command) noexcept;
-std::uint32_t __cdecl select_fixed_direct_sound_4157b4(
+std::uint32_t __cdecl select_fixed_direct_sound_main(
     void* packed_command) noexcept;
 std::uint32_t __cdecl apply_fixed_command_pair(
     void* packed_command) noexcept;
@@ -168,7 +168,7 @@ std::uint32_t __cdecl apply_fixed_command_pair(
 std::uint32_t __cdecl request_dialog_pause_actions(
     void* packed_command) noexcept;
 
-std::uint32_t __cdecl apply_action_record_byte_4135de(
+std::uint32_t __cdecl apply_action_record_byte_main(
     void* packed_command) noexcept;
 
 // Native function 0x00411748.

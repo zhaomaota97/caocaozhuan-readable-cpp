@@ -69,7 +69,7 @@ void __cdecl system_draw_image(
 
 bool __fastcall system_global_predicate(const void*) noexcept {
   const auto snapshot = global_state_snapshot();
-  return first_u32_equals_one(&snapshot.value_492e20) != 0U;
+  return first_u32_equals_one(&snapshot.value_system_global_predicate) != 0U;
 }
 
 std::int32_t __cdecl system_draw_caption(

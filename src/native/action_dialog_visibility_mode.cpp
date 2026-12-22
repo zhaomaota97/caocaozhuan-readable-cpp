@@ -47,9 +47,9 @@ void __fastcall set_enabled(
   set_action_dialog_enabled(receiver, unused_edx, enabled);
 }
 
-std::uint32_t __fastcall field_472c90(
+std::uint32_t __fastcall field_window_at(
     const void* subobject, void*) noexcept {
-  return field_u32_472c90(subobject);
+  return field_u32_default_attack_value(subobject);
 }
 
 std::int32_t __stdcall system_show_window(
@@ -61,7 +61,7 @@ constexpr ActionDialogVisibilityDependencies kDefaultDependencies = {
     &system_is_window_visible,
     &play_visibility_sound,
     &set_enabled,
-    &field_472c90,
+    &field_window_at,
     &system_show_window,
 };
 
@@ -71,7 +71,7 @@ void* window_at(void* receiver, std::size_t offset) noexcept {
   auto& hooks = dependencies;
   const auto* const subobject = static_cast<std::uint8_t*>(receiver) + offset;
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.field_472c90(subobject, nullptr)));
+      hooks.field_window_at(subobject, nullptr)));
 }
 
 }  // namespace
@@ -93,7 +93,7 @@ void __fastcall set_action_dialog_visibility_mode(
   const auto owner = reinterpret_cast<void*>(
       load_pointer(receiver, kOwnerOffset));
   if (bytes[kModeOffset] != next && hooks.is_window_visible(owner) != 0) {
-    hooks.sound_4746ad();
+    hooks.sound_commit_action_dialog_action();
   }
 
   if (next == 0U) {

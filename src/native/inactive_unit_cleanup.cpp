@@ -38,7 +38,7 @@ void __cdecl cleanup_inactive_units() noexcept {
   for (std::uint8_t index = 0U; index < 0x73U; ++index) {
     auto* const record = differential_unit_record(index);
     if (record == nullptr || configuration_byte_0c(record) != 2U ||
-        field_u32_472c90(record) != 0U) {
+        field_u32_default_attack_value(record) != 0U) {
       continue;
     }
     hooks.reset_inactive_unit(record, nullptr, 0U, 0U);

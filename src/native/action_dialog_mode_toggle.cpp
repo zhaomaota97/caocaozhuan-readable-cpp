@@ -31,9 +31,9 @@ std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
   return ::IsWindowVisible(static_cast<HWND>(window));
 }
 
-std::uint32_t __fastcall field_472c90(
+std::uint32_t __fastcall field_window_at(
     const void* subobject, void*) noexcept {
-  return field_u32_472c90(subobject);
+  return field_u32_default_attack_value(subobject);
 }
 
 std::int32_t __stdcall system_show_window(
@@ -44,7 +44,7 @@ std::int32_t __stdcall system_show_window(
 constexpr ActionDialogModeDependencies kDefaultDependencies = {
     &system_is_window_visible,
     &play_mode_sound,
-    &field_472c90,
+    &field_window_at,
     &system_show_window,
 };
 
@@ -54,7 +54,7 @@ void* window_at(void* receiver, std::size_t offset) noexcept {
   auto& hooks = dependencies;
   const auto* const subobject = static_cast<std::uint8_t*>(receiver) + offset;
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.field_472c90(subobject, nullptr)));
+      hooks.field_window_at(subobject, nullptr)));
 }
 
 }  // namespace
@@ -74,7 +74,7 @@ void __fastcall toggle_action_dialog_mode(
   const auto next = static_cast<std::uint8_t>(mode);
   const auto owner = *reinterpret_cast<void**>(bytes);
   if (bytes[kModeOffset] != next && hooks.is_window_visible(owner) != 0) {
-    hooks.sound_465392();
+    hooks.sound_action_dialog_mode_dependencies();
   }
   if (next == 0U) {
     hooks.show_window(window_at(receiver, kSecondarySubobjectOffset),

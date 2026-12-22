@@ -21,7 +21,7 @@ const void* address_pointer(std::uint32_t address) noexcept {
 
 std::uint8_t __fastcall default_initial_branch_flag(
     const void* object, void*) noexcept {
-  return field_u8_425b50(object);
+  return field_u8_default_branch(object);
 }
 
 std::uint32_t __fastcall default_projected_field(

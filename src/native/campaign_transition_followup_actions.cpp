@@ -104,7 +104,7 @@ void __fastcall default_sound(void* state, void*, std::int32_t sound,
 
 void __fastcall default_deadline(void* object, void*,
     std::int32_t amount) noexcept {
-  set_timing_deadline_403340(
+  set_timing_deadline_default_set_deadline(
       object, nullptr, static_cast<std::uint32_t>(amount));
 }
 
@@ -151,7 +151,7 @@ const CampaignTransitionFollowupDependencies kDefaultDependencies = {
     &default_state_band,
     &default_insert,
     &campaign_transition_flag(),
-    &campaign_transition_object_4b2c0c(),
+    &campaign_transition_object_main_slot_1(),
 };
 
 CampaignTransitionFollowupDependencies dependencies = kDefaultDependencies;
@@ -169,25 +169,25 @@ void show_event(std::uint32_t value) noexcept {
 }
 
 void select(std::uint8_t state) noexcept {
-  dependencies.selection_457428(
+  dependencies.selection_campaign_transition_followup_dependencies(
       reinterpret_cast<void*>(kTransitionReceiver4b5df0), nullptr, 0x9DU,
       0xFFFF, state, 0U, 1U, 1U);
 }
 
 std::uint8_t query(std::uintptr_t text) noexcept {
-  return static_cast<std::uint8_t>(dependencies.query_42de12(
+  return static_cast<std::uint8_t>(dependencies.query_campaign_transition_followup_dependencies(
       reinterpret_cast<const void*>(text), 0));
 }
 
 void play_sound(std::int32_t sound) noexcept {
-  dependencies.sound_47467a(
+  dependencies.sound_render_campaign_transition_third_page(
       reinterpret_cast<void*>(kSoundState4b69b0), nullptr, sound, 1);
 }
 
 void wait_ticks(std::int32_t ticks) noexcept {
   dependencies.set_deadline(
       reinterpret_cast<void*>(kTimingState4b1b18), nullptr, ticks);
-  dependencies.wait_42c4e0();
+  dependencies.wait_animate_action_unit_frames();
 }
 
 void grow_action(std::uint8_t amount) noexcept {
@@ -197,7 +197,7 @@ void grow_action(std::uint8_t amount) noexcept {
 
 void apply_score_limits() noexcept {
   auto* const object = reinterpret_cast<std::uint32_t*>(
-      static_cast<std::uintptr_t>(*dependencies.object_4b2c0c));
+      static_cast<std::uintptr_t>(*dependencies.object_campaign_transition_first_page_dependencies));
   const auto* const record = reinterpret_cast<const void*>(kActionRecord4a1b68);
   dependencies.apply_limit_500(
       object, nullptr, dependencies.score_limit_500(record, nullptr));
@@ -308,7 +308,7 @@ std::uint8_t __fastcall insert_campaign_transition_request(
     std::uint8_t selection_x, std::uint8_t selection_y) noexcept {
   alignas(16) std::array<std::uint8_t, kDialogStorageSize> dialog_storage;
   auto& hooks = request_dependencies;
-  (void)hooks.initialize_object_40e0b0(dialog_storage.data());
+  (void)hooks.initialize_object_campaign_transition_request_dependencies(dialog_storage.data());
 
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   std::uint8_t index = 0U;
@@ -338,16 +338,16 @@ std::uint8_t __fastcall insert_campaign_transition_request(
     ++index;
   }
 
-  hooks.destroy_object_40e120(dialog_storage.data());
+  hooks.destroy_object_campaign_transition_request_dependencies(dialog_storage.data());
   return index;
 }
 
 void __cdecl run_campaign_transition_followup() noexcept {
-  switch (*dependencies.flag_4b2c10) {
+  switch (*dependencies.flag_run_campaign_transition_followup) {
     case 1U: run_first_branch(); break;
     case 2U: run_second_branch(); break;
     default:
-      if (*dependencies.flag_4b2c10 > 2U) run_third_branch();
+      if (*dependencies.flag_run_campaign_transition_followup > 2U) run_third_branch();
       break;
   }
   restore(0x0048DD40U);

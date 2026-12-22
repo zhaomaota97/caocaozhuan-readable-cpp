@@ -58,70 +58,70 @@ std::uint8_t __fastcall default_find_unit(
 
 std::uint32_t __fastcall default_action_value0(
     const void* object, void* unused_edx) noexcept {
-  return action_stat_407126(object, unused_edx);
+  return action_stat_default_action_score_slot_1(object, unused_edx);
 }
 std::uint32_t __fastcall default_action_value1(
     const void* object, void* unused_edx) noexcept {
-  return action_stat_407188(object, unused_edx);
+  return action_stat_default_action_score_slot_3(object, unused_edx);
 }
 std::uint32_t __fastcall default_action_value2(
     const void* object, void* unused_edx) noexcept {
-  return action_stat_407157(object, unused_edx);
+  return action_stat_default_action_score_slot_2(object, unused_edx);
 }
 std::uint32_t __fastcall default_action_value3(
     const void* object, void* unused_edx) noexcept {
-  return action_stat_4071b9(object, unused_edx);
+  return action_stat_default_action_score_slot_4(object, unused_edx);
 }
 std::uint32_t __fastcall default_action_value4(
     const void* object, void* unused_edx) noexcept {
-  return action_stat_4071ea(object, unused_edx);
+  return action_stat_default_action_score_slot_5(object, unused_edx);
 }
 
 std::uint8_t __fastcall default_unit_field0(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41df90(object);
+  return field_u8_default_field_18(object);
 }
 std::uint8_t __fastcall default_unit_field1(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dfd0(object);
+  return field_u8_default_byte_1a(object);
 }
 std::uint8_t __fastcall default_unit_field2(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dfb0(object);
+  return field_u8_default_field_19(object);
 }
 std::uint8_t __fastcall default_unit_field3(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41dff0(object);
+  return field_u8_default_byte_1b(object);
 }
 std::uint8_t __fastcall default_unit_field4(
     const void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_41e010(object);
+  return field_u8_default_byte_1c(object);
 }
 
 std::uint32_t __fastcall default_unit_value0(
     const void* object, void* unused_edx) noexcept {
-  return unit_stat_43f4fe(object, unused_edx);
+  return unit_stat_default_unit_stat_slot_1(object, unused_edx);
 }
 std::uint32_t __fastcall default_unit_value1(
     const void* object, void* unused_edx) noexcept {
-  return unit_stat_43f5e3(object, unused_edx);
+  return unit_stat_default_unit_stat_2(object, unused_edx);
 }
 std::uint32_t __fastcall default_unit_value2(
     const void* object, void* unused_edx) noexcept {
-  return unit_stat_43f595(object, unused_edx);
+  return unit_stat_default_unit_stat_slot_2(object, unused_edx);
 }
 std::uint32_t __fastcall default_unit_value3(
     const void* object, void* unused_edx) noexcept {
-  return unit_stat_43f631(object, unused_edx);
+  return unit_stat_default_unit_stat_3(object, unused_edx);
 }
 std::uint32_t __fastcall default_unit_value4(
     const void* object, void* unused_edx) noexcept {
-  return unit_stat_43f67f(object, unused_edx);
+  return unit_stat_default_unit_stat_4(object, unused_edx);
 }
 
 std::int32_t __stdcall default_get_control_id(void* window) noexcept {
@@ -138,14 +138,14 @@ void* __fastcall default_initialize_block(
     void* block, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third,
     std::uint32_t count) noexcept {
-  return initialize_render_block_4613f3(
+  return initialize_render_block_default_initialize_block(
       block, unused_edx, first, second, third, count);
 }
 
 std::uint32_t __cdecl default_configure_block(
     void* block, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
-  return initialize_three_461448(block, first, second, third);
+  return initialize_three_default_configure_block(block, first, second, third);
 }
 
 void __fastcall default_render_text(

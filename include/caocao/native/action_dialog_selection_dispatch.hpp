@@ -13,9 +13,9 @@ using ActionDialogSelectionApplyEntry = void(__fastcall*)(
     void* receiver, void* unused_edx, const std::uint8_t* selected) noexcept;
 
 struct ActionDialogSelectionDependencies {
-  ActionDialogSelectionSelectEntry select_463f9c;
+  ActionDialogSelectionSelectEntry select_action_dialog_entry_dependencies;
   ActionDialogSelectionGateEntry gate_vtable_20;
-  ActionDialogSelectionSoundEntry sound_465392;
+  ActionDialogSelectionSoundEntry sound_action_dialog_mode_dependencies;
   ActionDialogSelectionApplyEntry apply_affordability;
   ActionDialogSelectionApplyEntry apply_quantity;
 };

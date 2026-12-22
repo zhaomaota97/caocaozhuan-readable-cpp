@@ -187,14 +187,14 @@ inline Result run(const Vector& vector) {
   reset_map_interaction_state_dependencies();
   auto& hooks = map_interaction_state_dependencies();
   hooks.initialize_pair = &initialize;
-  hooks.update_cursor_454003 = &update_cursor;
+  hooks.update_cursor_select_map_interaction = &update_cursor;
   hooks.copy_coordinates = &copy_coordinates;
   hooks.get_client_rectangle = &get_client_rectangle;
   hooks.cursor_hit_test = &cursor_hit_test;
   hooks.update_cursor_style = &update_cursor_style;
   hooks.get_active_window = &get_active_window;
-  hooks.interaction_code_42c56b = &interaction_code;
-  hooks.set_timing_deadline_403340 = &set_deadline;
+  hooks.interaction_code_select_map_interaction = &interaction_code;
+  hooks.set_timing_deadline_default_set_deadline = &set_deadline;
   hooks.refresh_map_state = &refresh_state;
   hooks.move_map_camera = &move_camera;
   hooks.wait_for_timing = &wait_timing;

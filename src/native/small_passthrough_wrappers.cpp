@@ -81,61 +81,61 @@ void reset_small_passthrough_wrapper_dependencies() noexcept {
 }
 
 std::uint32_t __cdecl call_33359_and_return_one() noexcept {
-  (void)small_passthrough_wrapper_dependencies().call_33359();
+  (void)small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_1();
   return 1U;
 }
 
-std::uint32_t __cdecl invoke_fixed_4b7514_476870() noexcept {
-  return small_passthrough_wrapper_dependencies().call_7650f(
+std::uint32_t __cdecl invoke_fixed_default_compact_text() noexcept {
+  return small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_2(
       fixed_argument(0x004B7514U));
 }
 
-std::uint32_t __cdecl invoke_fixed_4b7518_476882() noexcept {
-  return small_passthrough_wrapper_dependencies().call_76612(
+std::uint32_t __cdecl invoke_fixed_default_wait() noexcept {
+  return small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_3(
       fixed_argument(0x004B7518U));
 }
 
-std::uint32_t __cdecl exit_dispatch_481630(std::uint32_t code) noexcept {
-  return small_passthrough_wrapper_dependencies().call_81670(code, 0U, 0U);
+std::uint32_t __cdecl exit_dispatch_run_slot_1(std::uint32_t code) noexcept {
+  return small_passthrough_wrapper_dependencies().call_exit_dispatch(code, 0U, 0U);
 }
 
-std::uint32_t __cdecl exit_dispatch_481650(std::uint32_t code) noexcept {
-  return small_passthrough_wrapper_dependencies().call_81670(code, 1U, 0U);
+std::uint32_t __cdecl exit_dispatch_run_slot_2(std::uint32_t code) noexcept {
+  return small_passthrough_wrapper_dependencies().call_exit_dispatch(code, 1U, 0U);
 }
 
-std::uint32_t __fastcall destroy_40df90(
+std::uint32_t __fastcall destroy_destroy_lambda_members(
     void* receiver, void* unused_edx) noexcept {
-  return small_passthrough_wrapper_dependencies().call_40e460(
+  return small_passthrough_wrapper_dependencies().call_run_slot_1(
       receiver, unused_edx);
 }
 
-std::uint32_t __fastcall destroy_418a10(
+std::uint32_t __fastcall destroy_run_slot_1(
     void* receiver, void* unused_edx) noexcept {
-  return small_passthrough_wrapper_dependencies().call_18b40(
+  return small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_4(
       receiver, unused_edx);
 }
 
-std::uint32_t __fastcall destroy_472660(
+std::uint32_t __fastcall destroy_run_slot_2(
     void* receiver, void* unused_edx) noexcept {
-  return small_passthrough_wrapper_dependencies().call_75790(
+  return small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_5(
       receiver, unused_edx);
 }
 
-std::uint32_t __fastcall destroy_472680(
+std::uint32_t __fastcall destroy_run_slot_3(
     void* receiver, void* unused_edx) noexcept {
-  return small_passthrough_wrapper_dependencies().call_726a0(
+  return small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_6(
       receiver, unused_edx);
 }
 
-std::uint32_t __fastcall initialize_4743ce(
+std::uint32_t __fastcall initialize_test_terminate_default_chain(
     void* receiver, void* unused_edx) noexcept {
-  return small_passthrough_wrapper_dependencies().call_7443f(
+  return small_passthrough_wrapper_dependencies().call_small_passthrough_wrapper_dependencies_slot_7(
       receiver, unused_edx);
 }
 
-std::uint32_t __fastcall destroy_474619(
+std::uint32_t __fastcall destroy_system_close_audio(
     void* receiver, void* unused_edx) noexcept {
-  return small_passthrough_wrapper_dependencies().call_744d4(
+  return small_passthrough_wrapper_dependencies().call_micro_wrapper_dependencies_slot_7(
       receiver, unused_edx);
 }
 

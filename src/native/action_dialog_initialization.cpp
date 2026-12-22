@@ -35,7 +35,7 @@ void __cdecl center(void* window, void* anchor) noexcept {
   center_action_window(window, anchor);
 }
 
-std::uint32_t __fastcall query_40e1d0(
+std::uint32_t __fastcall query_action_dialog_initialization_dependencies(
     const void* object, void*) noexcept {
   return read_available_action_value(object);
 }
@@ -52,14 +52,14 @@ void* __stdcall system_get_dialog_item(
   return ::GetDlgItem(static_cast<HWND>(dialog), identifier);
 }
 
-void __fastcall attach_46280a(
+void __fastcall attach_action_dialog_initialization_dependencies(
     void* subobject, void* unused_edx, void* window) noexcept {
   install_window_tracker(
       subobject, unused_edx, static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(window)));
 }
 
-void __cdecl configure_472281(
+void __cdecl configure_action_dialog_initialization_dependencies(
     void* window, const void* table, const void** handles) noexcept {
   layout_window_columns(
       window, static_cast<const char* const*>(table),
@@ -74,11 +74,11 @@ std::intptr_t __stdcall system_send_message(
 
 constexpr ActionDialogInitializationDependencies kDefaultDependencies = {
     &center,
-    &query_40e1d0,
+    &query_action_dialog_initialization_dependencies,
     &system_set_dialog_item_int,
     &system_get_dialog_item,
-    &attach_46280a,
-    &configure_472281,
+    &attach_action_dialog_initialization_dependencies,
+    &configure_action_dialog_initialization_dependencies,
     &system_send_message,
 };
 
@@ -95,7 +95,7 @@ void reset_action_dialog_initialization_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall initialize_action_dialog_46aeb8(void* receiver, void*) noexcept {
+void __fastcall initialize_action_dialog_default_initialize(void* receiver, void*) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   auto* const owner = reinterpret_cast<void*>(
@@ -103,17 +103,17 @@ void __fastcall initialize_action_dialog_46aeb8(void* receiver, void*) noexcept 
   auto* const anchor = reinterpret_cast<void*>(
       load_pointer(receiver, kAnchorOffset));
   hooks.center(owner, anchor);
-  const auto value = hooks.query_40e1d0(
+  const auto value = hooks.query_action_dialog_initialization_dependencies(
       reinterpret_cast<const void*>(kFixedStateAddress), nullptr);
   (void)hooks.set_dialog_item_int(owner, 0x475, value, 0);
   void* const list_control = hooks.get_dialog_item(owner, 0x56d);
-  hooks.attach_46280a(
+  hooks.attach_action_dialog_initialization_dependencies(
       bytes + kListSubobjectOffset, nullptr, list_control);
   std::array<const void*, 2> handles = {
       hooks.get_dialog_item(owner, 0x5b1),
       hooks.get_dialog_item(owner, 0x3eb),
   };
-  hooks.configure_472281(
+  hooks.configure_action_dialog_initialization_dependencies(
       list_control, reinterpret_cast<const void*>(kConfigurationTable),
       handles.data());
   (void)hooks.send_message(list_control, 0x130cU, 0, 0);

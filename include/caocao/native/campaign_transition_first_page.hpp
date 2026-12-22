@@ -29,14 +29,14 @@ struct CampaignTransitionFirstPageDependencies {
   CampaignFirstPageRestoreEntry restore;
   CampaignFirstPageTileEntry mark_tile;
   CampaignFirstPageTileEntry clear_tile;
-  CampaignFirstPageSelectionEntry select_457428;
+  CampaignFirstPageSelectionEntry select_campaign_transition_first_page_dependencies;
   CampaignFirstPageDeadlineEntry set_deadline;
-  void (__cdecl* wait_42c4e0)() noexcept;
-  CampaignFirstPageMethodEntry reset_44049e;
+  void (__cdecl* wait_animate_action_unit_frames)() noexcept;
+  CampaignFirstPageMethodEntry reset_campaign_transition_first_page;
   CampaignFirstPageEventEntry event;
-  CampaignFirstPageMethodEntry refresh_map_453e32;
-  std::uint16_t* coordinate_4b2c18;
-  std::uint32_t* object_4b2c0c;
+  CampaignFirstPageMethodEntry refresh_map_action_unit_card_draw_dependencies;
+  std::uint16_t* coordinate_render_campaign_transition_fourth_page;
+  std::uint32_t* object_campaign_transition_first_page_dependencies;
 };
 
 CampaignTransitionFirstPageDependencies&

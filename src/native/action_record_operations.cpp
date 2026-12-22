@@ -24,7 +24,7 @@ std::uint8_t __fastcall default_record_class_byte(
 
 std::uint32_t __fastcall default_record_score(
     const void* record, void*, std::uint32_t class_code) noexcept {
-  return action_record_score_407c0e(record, nullptr, class_code);
+  return action_record_score_default_record_score(record, nullptr, class_code);
 }
 
 std::uint32_t __fastcall default_score_limit(
@@ -53,7 +53,7 @@ constexpr ActionRecordOperationDependencies kDefaultDependencies = {
     &saturating_byte_sum,
     &default_record_score,
     &default_score_limit,
-    &action_record_score_40727b,
+    &action_record_score_default_stat_49f,
     &default_test_mask,
     &default_saturating_subtract,
     &default_score_limit_500,
@@ -72,7 +72,7 @@ void reset_action_record_operation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-std::uint8_t __fastcall action_record_score_40727b(
+std::uint8_t __fastcall action_record_score_default_stat_49f(
     const void* record, void*) noexcept {
   auto& hooks = action_record_operation_dependencies();
   const auto class_byte = hooks.record_class_byte(record, nullptr);

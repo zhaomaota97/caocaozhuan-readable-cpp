@@ -119,9 +119,9 @@ inline std::string run(const Vector& vector) {
   auto& hooks = caocao::native::campaign_transition_message_dependencies();
   std::uint8_t flag = vector.flag;
   hooks.restore = &restore;
-  hooks.query_42de12 = &query;
-  hooks.select_457428 = &selection;
-  hooks.flag_4b2c10 = &flag;
+  hooks.query_campaign_transition_followup_dependencies = &query;
+  hooks.select_campaign_transition_first_page_dependencies = &selection;
+  hooks.flag_run_campaign_transition_followup = &flag;
   context().vector = &vector;
   context().trace.clear();
 

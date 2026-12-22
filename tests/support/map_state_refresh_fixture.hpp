@@ -113,7 +113,7 @@ inline std::string run(const Vector& vector) {
   map_camera_region_dependencies() = {
       &render_region, &retain_frame, &release_frame};
   if (vector.operation == 0U) {
-    refresh_map_region_453b13(object.data(), nullptr);
+    refresh_map_region_default_refresh_map(object.data(), nullptr);
   } else if (vector.operation == 1U) {
     refresh_map_subregion(
         object.data(), nullptr, vector.x, vector.y, vector.width,

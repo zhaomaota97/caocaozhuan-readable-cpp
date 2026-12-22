@@ -27,7 +27,7 @@ void __cdecl default_save_state() noexcept {
 constexpr SavePromptSequenceDependencies kDefaultDependencies = {
     &refresh_selected_surface,
     &refresh_loaded_palette,
-    &store_u8_40be00,
+    &store_u8_invoke_slot_7,
     &default_title_action,
     &default_save_state,
     &fade_palette_to_black,
@@ -48,7 +48,7 @@ void reset_save_prompt_sequence_dependencies() noexcept {
 
 void __cdecl prompt_and_save_state() noexcept {
   auto& access = save_prompt_sequence_dependencies();
-  access.refresh_surface_41e68f();
+  access.refresh_surface_save_prompt_sequence_dependencies();
   access.refresh_palette();
   access.store_mode(
       reinterpret_cast<void*>(kSavePromptMode4ac63c), 4U);

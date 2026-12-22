@@ -164,25 +164,25 @@ inline std::string run(const detail::Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == "action_0") {
-    result = action_stat_407126(record.data(), nullptr);
+    result = action_stat_default_action_score_slot_1(record.data(), nullptr);
   } else if (vector.operation == "action_1") {
-    result = action_stat_407157(record.data(), nullptr);
+    result = action_stat_default_action_score_slot_2(record.data(), nullptr);
   } else if (vector.operation == "action_2") {
-    result = action_stat_407188(record.data(), nullptr);
+    result = action_stat_default_action_score_slot_3(record.data(), nullptr);
   } else if (vector.operation == "action_3") {
-    result = action_stat_4071b9(record.data(), nullptr);
+    result = action_stat_default_action_score_slot_4(record.data(), nullptr);
   } else if (vector.operation == "action_4") {
-    result = action_stat_4071ea(record.data(), nullptr);
+    result = action_stat_default_action_score_slot_5(record.data(), nullptr);
   } else if (vector.operation == "unit_0") {
-    result = unit_stat_43f4fe(unit.data(), nullptr);
+    result = unit_stat_default_unit_stat_slot_1(unit.data(), nullptr);
   } else if (vector.operation == "unit_1") {
-    result = unit_stat_43f595(unit.data(), nullptr);
+    result = unit_stat_default_unit_stat_slot_2(unit.data(), nullptr);
   } else if (vector.operation == "unit_2") {
-    result = unit_stat_43f5e3(unit.data(), nullptr);
+    result = unit_stat_default_unit_stat_2(unit.data(), nullptr);
   } else if (vector.operation == "unit_3") {
-    result = unit_stat_43f631(unit.data(), nullptr);
+    result = unit_stat_default_unit_stat_3(unit.data(), nullptr);
   } else if (vector.operation == "unit_4") {
-    result = unit_stat_43f67f(unit.data(), nullptr);
+    result = unit_stat_default_unit_stat_4(unit.data(), nullptr);
   } else {
     throw std::runtime_error("unknown action-stat operation");
   }

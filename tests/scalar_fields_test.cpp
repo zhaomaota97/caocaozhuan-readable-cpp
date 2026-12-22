@@ -91,7 +91,7 @@ int main() {
 
   object.fill(0xcc);
   put_u32(object, 0x64, 0xa1b2c3d4U);
-  expect_equal(field_u32_451c19(object.data()), 0xa1b2c3d4U);
+  expect_equal(field_u32_main_slot_1(object.data()), 0xa1b2c3d4U);
   initialize_primary_checkerboard(object.data(), 0x123456a5U);
   expect_byte(object, 0x6c, 0xa5);
   expect_byte(object, 0x6f, 0xa5);
@@ -111,12 +111,12 @@ int main() {
   expect_byte(object, 0x96f, 0x5a);
   expect_byte(object, 0x970, 0x00);
 
-  if (clear_first_u32_403320(object.data()) != object.data()) std::abort();
+  if (clear_first_u32_default_init_holder(object.data()) != object.data()) std::abort();
   expect_byte(object, 0x00, 0x00);
   expect_byte(object, 0x03, 0x00);
   expect_byte(object, 0x04, 0xcc);
 
-  store_u16_42aa40(object.data(), 0xa1b2c3d4U);
+  store_u16_default_store_slot_1(object.data(), 0xa1b2c3d4U);
   expect_byte(object, 0x08, 0xd4);
   expect_byte(object, 0x09, 0xc3);
   expect_byte(object, 0x0a, 0xcc);
@@ -165,29 +165,29 @@ int main() {
 
   object[0x00] = 0x34;
   object[0x01] = 0x12;
-  write_global_4b0770(0x0800U);
+  write_global_set_status_flag_write_and_restore(0x0800U);
   enable_global_triplet_bits(object.data(), 0xa1b20500U);
-  expect_equal(read_global_4b0770(), 0x1734U);
+  expect_equal(read_global_pulse_status_mask(), 0x1734U);
   disable_global_triplet_bits(object.data(), 0x11220300U);
-  expect_equal(read_global_4b0770(), 0x1034U);
+  expect_equal(read_global_pulse_status_mask(), 0x1034U);
 
-  store_indexed_u32_4184d1(object.data(), 3, 0x11223344U);
+  store_indexed_u32_default_store_indexed_dword(object.data(), 3, 0x11223344U);
   std::uint32_t value = 0;
   std::memcpy(&value, object.data() + 0x44, sizeof(value));
   expect_equal(value, 0x11223344U);
 
-  store_u32_4184eb(object.data(), 0x55667788U);
-  expect_equal(field_u32_418504(object.data()), 0x55667788U);
-  store_u32_418518(object.data(), 0x99aabbccU);
-  expect_equal(field_u32_418531(object.data()), 0x99aabbccU);
+  store_u32_main_slot_1(object.data(), 0x55667788U);
+  expect_equal(field_u32_compare_sequence_command_dword(object.data()), 0x55667788U);
+  store_u32_store_sequence_command_dword(object.data(), 0x99aabbccU);
+  expect_equal(field_u32_main_slot_2(object.data()), 0x99aabbccU);
   put_u32(object, 0x520, 0x76543210U);
-  expect_equal(field_u32_44f920(object.data()), 0x76543210U);
-  store_u8_451ea0(object.data(), 0xa1b2c3e9U);
-  expect_equal(field_u8_451eb9(object.data()), 0xe9U);
-  store_u32_455d6a(object.data(), 0x13579bdfU);
+  expect_equal(field_u32_default_read(object.data()), 0x76543210U);
+  store_u8_main_slot_3(object.data(), 0xa1b2c3e9U);
+  expect_equal(field_u8_main(object.data()), 0xe9U);
+  store_u32_main_slot_2(object.data(), 0x13579bdfU);
   expect_byte(object, 0x1b78, 0xdf);
   expect_byte(object, 0x1b7b, 0x13);
-  store_u16_42af50(object.data(), 0xa1b2d4c3U);
+  store_u16_reset_game_status_objects(object.data(), 0xa1b2d4c3U);
   expect_byte(object, 0x2e, 0xc3);
   expect_byte(object, 0x2f, 0xd4);
   put_u32(object, 0x24, 7);
@@ -200,13 +200,13 @@ int main() {
   increment_byte(object.data());
   expect_byte(object, 0x07, 0x00);
   object[0x08] = 0x5a;
-  expect_equal(indexed_byte_472c30(object.data(), 0), 0x5aU);
-  store_indexed_u32_45f810(object.data(), 3, 0x2468ace0U);
+  expect_equal(indexed_byte_main(object.data(), 0), 0x5aU);
+  store_indexed_u32_main(object.data(), 3, 0x2468ace0U);
   std::memcpy(&value, object.data() + 0x98, sizeof(value));
   expect_equal(value, 0x2468ace0U);
 
   put_u32(object, 0x00, 0xa1b2d000U);
-  expect_equal(high_nibble_42a930(object.data()), 0xd000U);
+  expect_equal(high_nibble_create_status_record_with_fallback(object.data()), 0xd000U);
   expect_equal(nonnegative(0x80000000U), 0);
   expect_equal(nonnegative(0), 1);
   expect_equal(nonnegative(0x7fffffffU), 1);
@@ -221,7 +221,7 @@ int main() {
 
   put_u32(object, 0x00, 0xffffffffU);
   put_u32(object, 0x04, 0xffffffffU);
-  if (initialize_u32_pair_474ac0(object.data()) != object.data()) std::abort();
+  if (initialize_u32_pair_main_slot_2(object.data()) != object.data()) std::abort();
   expect_byte(object, 0x00, 0xff);
   expect_byte(object, 0x03, 0xff);
   expect_byte(object, 0x04, 0x00);
@@ -250,10 +250,10 @@ int main() {
   std::memcpy(&value, object.data() + 0x68, sizeof(value));
   expect_equal(value, 1U);
   expect_byte(object, 0x6c, 0xcc);
-  expect_equal(global_state_snapshot().value_4abf9c, 0U);
+  expect_equal(global_state_snapshot().value_global_state_snapshot_slot_6, 0U);
 
   object.fill(0xcc);
-  if (initialize_u32_pair_40b73e(object.data(), 0x11223344U,
+  if (initialize_u32_pair_initialize_window_image_object(object.data(), 0x11223344U,
                                  0xa1b2c3d4U) != object.data()) {
     std::abort();
   }
@@ -272,7 +272,7 @@ int main() {
   expect_equal(word_mask_nonzero(object.data(), nullptr, 0x0800U), 0U);
 
   object.fill(0xcc);
-  expect_equal(initialize_fields_41023c(object.data()), 1U);
+  expect_equal(initialize_fields_main(object.data()), 1U);
   expect_byte(object, 0x04, 0x00);
   expect_byte(object, 0x07, 0x00);
   expect_byte(object, 0x08, 0x00);
@@ -286,7 +286,7 @@ int main() {
   expect_byte(object, 0x18, 0xcc);
 
   object.fill(0xcc);
-  if (initialize_fields_410910(object.data()) != object.data()) std::abort();
+  if (initialize_fields_initialize_control_window(object.data()) != object.data()) std::abort();
   expect_byte(object, 0x00, 0xff);
   expect_byte(object, 0x07, 0xff);
   expect_byte(object, 0x08, 0x00);
@@ -299,7 +299,7 @@ int main() {
   expect_byte(object, 0x14, 0xcc);
 
   object.fill(0xcc);
-  expect_equal(initialize_three_461448(object.data(), 0x11111111U,
+  expect_equal(initialize_three_default_configure_block(object.data(), 0x11111111U,
                                        0x22222222U, 0x33333333U),
                0x22222222U);
   std::memcpy(&value, object.data() + 0x00, sizeof(value));
@@ -310,7 +310,7 @@ int main() {
   expect_equal(value, 0x33333333U);
 
   object.fill(0xcc);
-  if (initialize_three_4624a4(object.data(), 0x44444444U, 0x55555555U) !=
+  if (initialize_three_register_window_tracker(object.data(), 0x44444444U, 0x55555555U) !=
       object.data()) {
     std::abort();
   }
@@ -404,14 +404,14 @@ int main() {
   }
 
   object.fill(0xcc);
-  store_word_pair_426759(object.data(), 0xa1b2c3d4U, 0x10203040U);
+  store_word_pair_main(object.data(), 0xa1b2c3d4U, 0x10203040U);
   expect_byte(object, 0x38, 0xd4);
   expect_byte(object, 0x3b, 0xa1);
   expect_byte(object, 0x3c, 0x40);
   expect_byte(object, 0x3f, 0x10);
 
   object.fill(0xcc);
-  store_word_pair_42ae60(object.data(), 0xa1b2c3d4U, 0xd4c3b2a1U);
+  store_word_pair_status_render_dependencies(object.data(), 0xa1b2c3d4U, 0xd4c3b2a1U);
   expect_byte(object, 0x1d, 0xcc);
   expect_byte(object, 0x1e, 0xd4);
   expect_byte(object, 0x1f, 0xc3);
@@ -420,10 +420,10 @@ int main() {
   expect_byte(object, 0x22, 0xcc);
 
   std::array<std::uint16_t, 2> words{};
-  copy_word_pair_42ae90(object.data(), &words[0], &words[1]);
+  copy_word_pair_status_record_coordinates(object.data(), &words[0], &words[1]);
   expect_equal(words[0], 0xc3d4U);
   expect_equal(words[1], 0xb2a1U);
-  store_word_pair_42aec0(object.data(), 0x11223344U, 0x55667788U);
+  store_word_pair_initialize_status_record(object.data(), 0x11223344U, 0x55667788U);
   expect_byte(object, 0x22, 0x44);
   expect_byte(object, 0x23, 0x33);
   expect_byte(object, 0x24, 0x88);
@@ -432,7 +432,7 @@ int main() {
   object[0x1f] = 0x12;
   object[0x20] = 0x78;
   object[0x21] = 0x56;
-  copy_word_pair_42b040(object.data());
+  copy_word_pair_status_render_dependencies(object.data());
   expect_byte(object, 0x22, 0x34);
   expect_byte(object, 0x23, 0x12);
   expect_byte(object, 0x24, 0x78);
@@ -447,13 +447,13 @@ int main() {
   object[0x05] = 1;
   expect_equal(byte_is_zero(object.data()), 0);
   object[0x16] = 0;
-  expect_equal(byte_nonzero_474330(object.data()), 0);
+  expect_equal(byte_nonzero_default_title_row_state(object.data()), 0);
   object[0x16] = 0xff;
-  expect_equal(byte_nonzero_474330(object.data()), 1);
+  expect_equal(byte_nonzero_default_title_row_state(object.data()), 1);
   object[0x78] = 0;
-  expect_equal(byte_nonzero_41c390(object.data()), 0);
+  expect_equal(byte_nonzero_default_busy(object.data()), 0);
   object[0x78] = 0x80;
-  expect_equal(byte_nonzero_41c390(object.data()), 1);
+  expect_equal(byte_nonzero_default_busy(object.data()), 1);
 
   expect_equal(word_divide_by_8(0xffffU), 0x1fffU);
   expect_equal(word_divide_by_8(0xfff8U), 0x1fffU);
@@ -518,7 +518,7 @@ int main() {
   expect_equal(copied_text[0], 0x61);
   expect_equal(copied_text[3], 0);
 
-  expect_equal(static_cast<std::uint32_t>(pointer_offset_461c70(object.data())),
+  expect_equal(static_cast<std::uint32_t>(pointer_offset_default_map_dimensions(object.data())),
                static_cast<std::uint32_t>(
                    reinterpret_cast<std::uintptr_t>(object.data()) + 0x508));
 
@@ -566,11 +566,11 @@ int main() {
   }
 
   object.fill(0xcc);
-  store_indexed_triplet_407d78(object.data(), 0x101U, 0x11U, 0x22U, 0x33U);
+  store_indexed_triplet_default_store(object.data(), 0x101U, 0x11U, 0x22U, 0x33U);
   expect_byte(object, 0x31, 0x11);
   expect_byte(object, 0x32, 0x22);
   expect_byte(object, 0x33, 0x33);
-  store_indexed_triplet_40d4a7(object.data(), 0x102U, 0x44U, 0x55U, 0x66U);
+  store_indexed_triplet_fill_indexed_triplet_ff(object.data(), 0x102U, 0x44U, 0x55U, 0x66U);
   expect_byte(object, 0x19, 0x44);
   expect_byte(object, 0x1a, 0x55);
   expect_byte(object, 0x1b, 0x66);
@@ -588,10 +588,10 @@ int main() {
   object[0x28] = 0x28;
   object[0x29] = 0x29;
   object[0x2a] = 0x2a;
-  expect_equal(find_indexed_byte_45d2bd(object.data(), 0x17), 1);
-  expect_equal(find_indexed_byte_45d2bd(object.data(), 0x20), 0xff);
-  expect_equal(find_indexed_byte_45d305(object.data(), 0x2a), 2);
-  expect_equal(find_indexed_byte_45d305(object.data(), 0x30), 0xff);
+  expect_equal(find_indexed_byte_session_item_column(object.data(), 0x17), 1);
+  expect_equal(find_indexed_byte_session_item_column(object.data(), 0x20), 0xff);
+  expect_equal(find_indexed_byte_main(object.data(), 0x2a), 2);
+  expect_equal(find_indexed_byte_main(object.data(), 0x30), 0xff);
 
   object.fill(0xcc);
   if (initialize_window_state(object.data()) != object.data()) {
@@ -609,7 +609,7 @@ int main() {
   expect_byte(object, 0x24, 0xcc);
 
   object.fill(0xcc);
-  initialize_rectangle_42fab0(object.data(), 0x20000001U, 0x11223344U,
+  initialize_rectangle_initialize_title_row(object.data(), 0x20000001U, 0x11223344U,
                               0x40000002U, 0x55667788U, 0x99aabbccU,
                               0xddeeU, 0xff00U);
   expect_byte(object, 0x00, 0x08);
@@ -753,11 +753,11 @@ int main() {
   object.fill(0x00);
   put_u32(object, 0x108, 16);
   object[0x28 + 9] = 0x5a;
-  expect_equal(grid_byte_45c614(object.data(), 0x32, 0x40), 0x5a);
-  expect_equal(grid_byte_45c614(object.data(), 0x190, 0), 0xff);
-  expect_equal(grid_byte_45c614(object.data(), 0, 0x80), 0xff);
+  expect_equal(grid_byte_main_slot_1(object.data(), 0x32, 0x40), 0x5a);
+  expect_equal(grid_byte_main_slot_1(object.data(), 0x190, 0), 0xff);
+  expect_equal(grid_byte_main_slot_1(object.data(), 0, 0x80), 0xff);
   put_u32(object, 0x108, 9);
-  expect_equal(grid_byte_45c614(object.data(), 0x32, 0x40), 0xff);
+  expect_equal(grid_byte_main_slot_1(object.data(), 0x32, 0x40), 0xff);
 
   std::array<char, 24> appended{'a', 'b', 'c', '\0'};
   append_decimal(appended.data(), 0);
@@ -809,7 +809,7 @@ int main() {
   expect_equal(exported[4], 0x0304);
 
   std::array<std::uint8_t, 12> rows{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
-  reverse_rows_41ed5c(rows.data(), 4, 3);
+  reverse_rows_default_reverse_vertical(rows.data(), 4, 3);
   expect_equal(rows[0], 8);
   expect_equal(rows[3], 11);
   expect_equal(rows[4], 4);
@@ -853,11 +853,11 @@ int main() {
   object.fill(0x00);
   put_u32(object, 0x04, 28);
   object[0x0a + 8] = 0x77;
-  expect_equal(grid_byte_45c57a(object.data(), 8 + 0x38, 8 + 0x48), 0x77);
-  expect_equal(grid_byte_45c57a(object.data(), 8 + 7 * 0x38, 8), 0xff);
-  expect_equal(grid_byte_45c57a(object.data(), 8, 8 + 4 * 0x48), 0xff);
+  expect_equal(grid_byte_main_slot_2(object.data(), 8 + 0x38, 8 + 0x48), 0x77);
+  expect_equal(grid_byte_main_slot_2(object.data(), 8 + 7 * 0x38, 8), 0xff);
+  expect_equal(grid_byte_main_slot_2(object.data(), 8, 8 + 4 * 0x48), 0xff);
   put_u32(object, 0x04, 8);
-  expect_equal(grid_byte_45c57a(object.data(), 8 + 0x38, 8 + 0x48), 0xff);
+  expect_equal(grid_byte_main_slot_2(object.data(), 8 + 0x38, 8 + 0x48), 0xff);
 
   object[0x11] = 0x11;
   if (!nested_state_band_is_not_three(object.data()) ||

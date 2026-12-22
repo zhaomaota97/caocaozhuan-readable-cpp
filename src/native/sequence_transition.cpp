@@ -60,13 +60,13 @@ std::uint32_t default_swap_allocator_retry(std::uint32_t value) noexcept {
 }
 
 std::uint32_t default_allocate(std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 std::uint32_t default_read_file(
     void* handle, std::uint32_t offset, void* buffer,
     std::uint32_t size) noexcept {
-  return forward_419184(
+  return forward_default_read_at(
       handle, nullptr, offset,
       static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(buffer)),
@@ -89,7 +89,7 @@ std::uint32_t default_release_handle(void* handle) noexcept {
 }
 
 void default_free_block(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 void default_show_error(
@@ -150,13 +150,13 @@ std::uint32_t __cdecl refresh_sequence_record() noexcept {
   std::array<std::uint32_t, 1> handle{0U};
 
   const auto first_byte =
-      field_u8_418e10(global_state());
+      field_u8_refresh_sequence_record(global_state());
   const auto second_byte =
-      field_u8_418e10(global_state());
+      field_u8_refresh_sequence_record(global_state());
   update_names(first_byte / 0x14U,
                (second_byte % 0x14U) / 2U);
   const auto selector =
-      field_u8_418e10(global_state());
+      field_u8_refresh_sequence_record(global_state());
   const char* const name = (selector & 1U) == 0U
                                ? even_name.data()
                                : odd_name.data();

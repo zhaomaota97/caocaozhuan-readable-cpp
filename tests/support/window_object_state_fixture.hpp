@@ -248,24 +248,24 @@ inline std::string run(const Vector& vector) {
           vector.packed_point);
       break;
     case 0x00461c70U: {
-      const auto pointer = caocao::native::pointer_offset_461c70(
+      const auto pointer = caocao::native::pointer_offset_default_map_dimensions(
           current.condition.data());
       pointer_result = "global+00000508";
       (void)pointer;
       break;
     }
     case 0x00461c90U: {
-      const auto pointer = caocao::native::pointer_offset_461c90(
+      const auto pointer = caocao::native::pointer_offset_reset_window_object_distance(
           current.condition.data());
       pointer_result = "global+0000050c";
       (void)pointer;
       break;
     }
     case 0x00455f7cU:
-      result = caocao::native::field_u32_455f7c(current.object.data());
+      result = caocao::native::field_u32_initialize_map_render(current.object.data());
       break;
     case 0x00455fa3U:
-      result = caocao::native::field_u32_455fa3(current.object.data());
+      result = caocao::native::field_u32_initialize_map_window(current.object.data());
       break;
     default:
       throw std::runtime_error("unknown window object state operation");

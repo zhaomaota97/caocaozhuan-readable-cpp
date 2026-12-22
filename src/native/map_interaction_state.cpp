@@ -91,7 +91,7 @@ std::uint32_t __cdecl default_interaction_code() noexcept {
 
 void __fastcall default_set_timing_deadline(
     void* timing, void* unused_edx, std::uint32_t amount) noexcept {
-  set_timing_deadline_403340(timing, unused_edx, amount);
+  set_timing_deadline_default_set_deadline(timing, unused_edx, amount);
 }
 
 void __fastcall default_refresh_map_state(
@@ -142,7 +142,7 @@ std::int32_t __fastcall update_map_interaction_state(
   auto& hooks = map_interaction_state_dependencies();
   std::array<std::uint8_t, 2> cursor{};
   (void)hooks.initialize_pair(cursor.data());
-  const auto* const updated = hooks.update_cursor_454003(object);
+  const auto* const updated = hooks.update_cursor_select_map_interaction(object);
   (void)hooks.copy_coordinates(
       cursor.data(), unused_edx, updated);
 
@@ -173,9 +173,9 @@ std::int32_t __fastcall update_map_interaction_state(
 
   const auto map = global_state_snapshot();
   const auto map_pixel_width =
-      static_cast<std::int32_t>(map.value_4b422c) * 0x30;
+      static_cast<std::int32_t>(map.value_default_map_width) * 0x30;
   const auto map_pixel_height =
-      static_cast<std::int32_t>(map.value_4b422d) * 0x30;
+      static_cast<std::int32_t>(map.value_default_map_height) * 0x30;
 
   std::uint8_t horizontal = 0;
   std::uint8_t vertical = 0;
@@ -227,12 +227,12 @@ std::int32_t __fastcall update_map_interaction_state(
 
   auto camera_x = load_i32(object, 0x04U) / 0x30;
   auto camera_y = load_i32(object, 0x08U) / 0x30;
-  const auto step = hooks.interaction_code_42c56b() == 1U ? 8 : 1;
+  const auto step = hooks.interaction_code_select_map_interaction() == 1U ? 8 : 1;
   if (edge_state != 0) {
     if (horizontal == 2) {
       camera_x = wrapping_add(camera_x, step);
       const auto limit = wrapping_subtract(
-          static_cast<std::int32_t>(map.value_4b422c),
+          static_cast<std::int32_t>(map.value_default_map_width),
           viewport_width / 0x30);
       if (camera_x > limit) camera_x = limit;
     } else if (horizontal == 6) {
@@ -243,7 +243,7 @@ std::int32_t __fastcall update_map_interaction_state(
     if (vertical == 8) {
       camera_y = wrapping_add(camera_y, step);
       const auto limit = wrapping_subtract(
-          static_cast<std::int32_t>(map.value_4b422d),
+          static_cast<std::int32_t>(map.value_default_map_height),
           viewport_height / 0x30);
       if (camera_y > limit) camera_y = limit;
     } else if (vertical == 4) {
@@ -251,7 +251,7 @@ std::int32_t __fastcall update_map_interaction_state(
       if (camera_y < 0) camera_y = 0;
     }
 
-    hooks.set_timing_deadline_403340(
+    hooks.set_timing_deadline_default_set_deadline(
         timing_deadline_object(), nullptr, 2U);
     hooks.refresh_map_state(object, unused_edx);
     hooks.move_map_camera(object, unused_edx, camera_x, camera_y, 0U);

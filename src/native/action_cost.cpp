@@ -15,12 +15,12 @@ constexpr std::uint8_t kUnavailable = 0xFFU;
 
 std::uint32_t __fastcall default_action_class(
     const void* object, void*) noexcept {
-  return action_class_43b470(object, nullptr);
+  return action_class_default_action_class(object, nullptr);
 }
 
 std::uint8_t __fastcall default_class_byte(
     const void* class_row, void*, std::uint32_t index) noexcept {
-  return indexed_byte_443070(class_row, index);
+  return indexed_byte_default_indexed_class_byte(class_row, index);
 }
 
 std::uint32_t __fastcall default_marker_present(

@@ -99,14 +99,14 @@ void __cdecl initialize_title_row(
     void* row, std::int32_t x, std::int32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t text, std::uint8_t action,
     std::uint8_t flags) noexcept {
-  initialize_rectangle_42fab0(
+  initialize_rectangle_initialize_title_row(
       row, static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y),
       width, height, text, action, flags);
 }
 
 std::uint8_t __fastcall default_title_row_state(
     const void* row, void*) noexcept {
-  return static_cast<std::uint8_t>(byte_nonzero_474330(row));
+  return static_cast<std::uint8_t>(byte_nonzero_default_title_row_state(row));
 }
 
 constexpr TitleListRowRenderDependencies kDefaultDependencies = {
@@ -142,8 +142,8 @@ constexpr TitleListRowStateDependencies kDefaultStateDependencies = {
 constexpr TitleListRowPointerDependencies kDefaultPointerDependencies = {
     &poll_title_tracker,
     &title_tracker_interaction,
-    &field_u32_425c26,
-    &field_u32_425c37,
+    &field_u32_default_x,
+    &field_u32_default_y,
     &show_tracker_cursor,
     &play_title_row_sound,
     &retain_render_frame,
@@ -236,27 +236,27 @@ void __fastcall render_title_list_row(
   hooks.select_surface(0);
   hooks.retain_frame();
 
-  hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x12U, 0U);
   hooks.draw_rectangle(
       signed_value(row.x), signed_value(row.y),
       signed_value(add_u32(row.x, row.width)),
       signed_value(add_u32(row.y, 0x13U)), 0);
 
-  hooks.configure_surface_47d1f1(0U, 0x18U, 0U);
+  hooks.configure_surface_render_title_list_row(0U, 0x18U, 0U);
   hooks.draw_rectangle(
       signed_value(add_u32(row.x, 2U)),
       signed_value(add_u32(row.y, 2U)),
       signed_value(add_u32(row.x, row.width)),
       signed_value(add_u32(row.y, 0x13U)), 0);
 
-  hooks.configure_surface_47d1f1(4U, 0x15U, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x15U, 0U);
   hooks.draw_rectangle(
       signed_value(add_u32(row.x, 2U)),
       signed_value(add_u32(row.y, 2U)),
       signed_value(add_u32(add_u32(row.x, row.width), 0xFFFFFFFEU)),
       signed_value(add_u32(row.y, 0x11U)), 0);
 
-  hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
   hooks.move_text(
       add_u32(row.x >> 3U, 1U), add_u32(row.y, 2U));
 
@@ -342,39 +342,39 @@ std::uint8_t __fastcall process_title_row_interaction(
            y < signed_value(add_u32(row.y, row.height));
   };
 
-  if (hooks.interaction_code_425c0d(tracker, nullptr) == 1U &&
+  if (hooks.interaction_code_run_title_string_dialog(tracker, nullptr) == 1U &&
       (row.flags & 0x40U) == 0U &&
       ((row.flags & 0x80U) != 0U || inside())) {
     hooks.show_cursor(tracker);
     hooks.play_sound(0, 1);
     hooks.retain_frame();
 
-    auto* bitmap = hooks.overlay_40e090();
+    auto* bitmap = hooks.overlay_process_title_row_interaction();
     hooks.capture_rectangle(
         signed_value(add_u32(row.x, 8U)),
         signed_value(add_u32(row.y, 2U)), row.width - 0x10U, 0x10, bitmap);
 
-    hooks.configure_surface_47d1f1(4U, 0x18U, 0U);
+    hooks.configure_surface_render_title_list_row(4U, 0x18U, 0U);
     hooks.draw_rectangle(
         signed_value(row.x), signed_value(row.y),
         signed_value(add_u32(row.x, row.width)),
         signed_value(add_u32(row.y, 0x13U)), 0);
-    hooks.configure_surface_47d1f1(0U, 0x12U, 0U);
+    hooks.configure_surface_render_title_list_row(0U, 0x12U, 0U);
     hooks.draw_rectangle(
         signed_value(add_u32(row.x, 2U)),
         signed_value(add_u32(row.y, 2U)),
         signed_value(add_u32(row.x, row.width)),
         signed_value(add_u32(row.y, 0x13U)), 0);
-    hooks.configure_surface_47d1f1(4U, 0x15U, 0U);
+    hooks.configure_surface_render_title_list_row(4U, 0x15U, 0U);
     hooks.draw_rectangle(
         signed_value(add_u32(row.x, 2U)),
         signed_value(add_u32(row.y, 2U)),
         signed_value(add_u32(add_u32(row.x, row.width), 0xFFFFFFFEU)),
         signed_value(add_u32(row.y, 0x11U)), 0);
-    hooks.configure_surface_47d1f1(4U, 0x1FU, 0U);
+    hooks.configure_surface_render_title_list_row(4U, 0x1FU, 0U);
 
-    bitmap = hooks.overlay_40e090();
-    hooks.draw_bitmap_47e09b(
+    bitmap = hooks.overlay_process_title_row_interaction();
+    hooks.draw_bitmap_draw_map_viewport_border(
         signed_value(add_u32(row.x, 8U)),
         signed_value(add_u32(row.y, 2U)), row.width - 0x10U, 0x10, bitmap);
     hooks.release_frame();

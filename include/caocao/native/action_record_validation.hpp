@@ -38,20 +38,20 @@ using ActionRecordValidationReleaseEntry =
     void (__fastcall*)(void* receiver, void* unused_edx) noexcept;
 
 struct ActionRecordValidationDependencies {
-  ActionRecordValidationSoundEntry sound_465392;
+  ActionRecordValidationSoundEntry sound_action_dialog_mode_dependencies;
   ActionRecordValidationMeasureEntry measure;
-  ActionRecordValidationFieldEntry current_40e1d0;
+  ActionRecordValidationFieldEntry current_validate_action_record;
   ActionRecordValidationBandEntry band;
   ActionRecordValidationFieldEntry controller_20;
-  ActionRecordValidationLookupEntry lookup_4065f0;
-  ActionRecordValidationFieldEntry count_40d6e0;
+  ActionRecordValidationLookupEntry lookup_commit_action_dialog_action_selection;
+  ActionRecordValidationFieldEntry count_action_dialog_action_commit_dependencies;
   ActionRecordValidationFieldEntry secondary_identity;
-  ActionRecordValidationCountEntry count_41c3c0;
-  ActionRecordValidationSelectEntry select_463f9c;
-  ActionRecordValidationIdentityEntry identity_45f710;
+  ActionRecordValidationCountEntry count_action_dialog_selection_commit_dependencies;
+  ActionRecordValidationSelectEntry select_action_dialog_entry_dependencies;
+  ActionRecordValidationIdentityEntry identity_apply_action_dialog_affordability;
   ActionRecordValidationFieldEntry class_index;
-  ActionRecordValidationFieldEntry field_41a170;
-  ActionRecordValidationSubtractEntry subtract_40dc23;
+  ActionRecordValidationFieldEntry field_resize_help_dialog_slot_1;
+  ActionRecordValidationSubtractEntry subtract_action_record_apply_dependencies;
   ActionRecordValidationDisplayEntry display;
   ActionRecordValidationFormatEntry format;
   ActionRecordValidationSetIntEntry set_dialog_int;

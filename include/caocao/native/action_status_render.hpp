@@ -16,7 +16,7 @@ using ActionStatusRenderFormattedTextEntry = void (__cdecl*)(
     const void* ignored, const std::uint8_t* format, ...) noexcept;
 
 struct ActionStatusRenderDependencies {
-  ActionStatusRenderStateEntry state_43fc1a;
+  ActionStatusRenderStateEntry state_action_status_render_dependencies;
   ActionStatusRenderMaskEntry mask;
   ActionStatusRenderTextSetterEntry set_surface_state;
   ActionStatusRenderTextSetterEntry set_shadow_enabled;

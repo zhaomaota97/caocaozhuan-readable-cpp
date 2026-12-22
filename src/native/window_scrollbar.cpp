@@ -46,11 +46,11 @@ std::uint32_t __fastcall default_clamped_progress(
 }
 
 std::uint32_t __cdecl default_cursor_x(void* tracker) noexcept {
-  return field_u32_425c26(tracker);
+  return field_u32_default_x(tracker);
 }
 
 std::uint32_t __cdecl default_cursor_y(void* tracker) noexcept {
-  return field_u32_425c37(tracker);
+  return field_u32_default_y(tracker);
 }
 
 WindowScrollbarDependencies dependencies = {

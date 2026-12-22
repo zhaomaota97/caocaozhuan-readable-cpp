@@ -71,7 +71,7 @@ void __fastcall default_install_tracker(
 
 std::uint32_t __fastcall default_read_image_source(
     const void* source) noexcept {
-  return field_u32_45f670(source);
+  return field_u32_add_available_actions(source);
 }
 
 void __fastcall default_set_image_list(

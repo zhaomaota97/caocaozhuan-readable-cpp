@@ -36,7 +36,7 @@ void reset_action_record_operation_dependencies() noexcept;
 
 // Native function 0x0040727B. Add the class-table first byte to action-record
 // score class 7, saturating at 0xFF.
-std::uint8_t __fastcall action_record_score_40727b(
+std::uint8_t __fastcall action_record_score_default_stat_49f(
     const void* record, void* unused_edx) noexcept;
 
 // Native function 0x0043F6CD. Store the smaller of the class-five score limit

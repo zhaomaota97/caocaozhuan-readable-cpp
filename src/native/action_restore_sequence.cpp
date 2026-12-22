@@ -31,12 +31,12 @@ std::uint8_t __fastcall default_record_state(
 
 std::uint32_t __fastcall default_record_action_index(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uintptr_t __fastcall default_record_coordinate(
     const void* record, void*) noexcept {
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint32_t __fastcall default_record_mask(
@@ -56,7 +56,7 @@ void __fastcall default_set_record_bits(
 
 void __fastcall default_refresh_restored_map(
     const void* object, void*) noexcept {
-  refresh_map_region_453b13(
+  refresh_map_region_default_refresh_map(
       const_cast<void*>(object), nullptr);
 }
 
@@ -128,7 +128,7 @@ void __cdecl restore_disabled_action(
   if (action_index >= kRecordLimit) return;
 
   auto& hooks = action_restore_sequence_dependencies();
-  hooks.load_record_40c00d(record.data(), action_index);
+  hooks.load_record_action_restore_sequence_dependencies(record.data(), action_index);
   (void)hooks.restore(
       reinterpret_cast<void*>(kFixedReceiver), nullptr,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
@@ -148,10 +148,10 @@ void __cdecl apply_restored_unit_action(
       break;
     }
   }
-  if (found == nullptr || hooks.state_418c90(found, nullptr) != 2U) return;
+  if (found == nullptr || hooks.state_action_restore_unit_dependencies(found, nullptr) != 2U) return;
 
   const auto coordinate_pointer = reinterpret_cast<const void*>(
-      hooks.coordinate_403360(found, nullptr));
+      hooks.coordinate_action_restore_unit_dependencies(found, nullptr));
   std::uint16_t packed_coordinate = 0U;
   std::memcpy(&packed_coordinate, coordinate_pointer,
               sizeof(packed_coordinate));
@@ -163,16 +163,16 @@ void __cdecl apply_restored_unit_action(
   if (hooks.mask(found, nullptr, 2U) != 0U &&
       hooks.mask(found, nullptr, 4U) != 0U) {
     hooks.clear_bits(found, nullptr, 6U);
-    hooks.refresh_map_453b13(
+    hooks.refresh_map_select_unit_action(
         reinterpret_cast<void*>(kMapReceiver), nullptr);
-    hooks.wait_42c557();
+    hooks.wait_apply_restored_unit_action();
     (void)hooks.display_text(text, action_index, 0U);
-    hooks.set_bits_442718(found, nullptr, 6U);
+    hooks.set_bits_action_restore_unit_dependencies(found, nullptr, 6U);
     hooks.refresh_action_map(found, nullptr);
     return;
   }
 
-  hooks.wait_42c557();
+  hooks.wait_apply_restored_unit_action();
   (void)hooks.display_text(text, action_index, 0U);
 }
 

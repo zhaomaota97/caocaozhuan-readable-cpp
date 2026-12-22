@@ -95,7 +95,7 @@ std::uint32_t __cdecl open_action_dialog() noexcept {
   return 1U;
 }
 
-bool __cdecl initialize_action_dialog_479bbd() noexcept {
+bool __cdecl initialize_action_dialog_main() noexcept {
   if (open_action_dialog() == 0U) return false;
   action_dialog_lifecycle_dependencies().prepare_dialog();
   return true;
@@ -111,7 +111,7 @@ void __cdecl hide_action_dialog() noexcept {
   auto& hooks = action_dialog_lifecycle_dependencies();
   const auto windows = auxiliary_window_snapshot();
   (void)hooks.show_window(reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(windows.popup_window_4b5fd8)), 0);
+      static_cast<std::uintptr_t>(windows.popup_window_auxiliary_window_snapshot)), 0);
   (void)hooks.show_window(reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(windows.auxiliary_window)), 0);
   (void)hooks.show_window(reinterpret_cast<void*>(

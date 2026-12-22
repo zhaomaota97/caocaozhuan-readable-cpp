@@ -162,7 +162,7 @@ std::uint32_t __cdecl default_resolve_image(
 
 void __fastcall default_destroy_surface(
     void* surface, void* unused_edx) noexcept {
-  destroy_surface_40b890(surface, unused_edx);
+  destroy_surface_default_destroy_surface_slot_2(surface, unused_edx);
 }
 
 StyledTextDependencies current_dependencies = {

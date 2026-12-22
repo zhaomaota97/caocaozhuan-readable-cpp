@@ -305,18 +305,18 @@ inline std::string run(const Vector& vector) {
 
   WindowLayoutSnapshot state{};
   for (std::size_t index = 0; index < 15; ++index) {
-    std::memcpy(state.rectangle_4b4250.data() + index * 4,
+    std::memcpy(state.rectangle_run.data() + index * 4,
                 &vector.values[index + 1], 4);
   }
   const auto layout_15 = vector["layout_15"];
   const auto layout_16 = vector["layout_16"];
-  std::memcpy(state.rectangle_4b4250.data() + 15 * 4, &layout_15, 4);
-  std::memcpy(state.rectangle_4b4250.data() + 16 * 4, &layout_16, 4);
-  state.width_48e858 = vector["width_limit"];
-  state.height_48e85c = vector["height_limit"];
+  std::memcpy(state.rectangle_run.data() + 15 * 4, &layout_15, 4);
+  std::memcpy(state.rectangle_run.data() + 16 * 4, &layout_16, 4);
+  state.width_window_layout_snapshot = vector["width_limit"];
+  state.height_window_layout_snapshot = vector["height_limit"];
   state.game_window = vector["game_window"];
-  state.size_window_4b6a8c = vector["size_window"];
-  state.rectangle_4b7548 = {
+  state.size_window_window_layout_snapshot = vector["size_window"];
+  state.rectangle_set_window_layout_state = {
       static_cast<std::int32_t>(vector["window_rect_left"]),
       static_cast<std::int32_t>(vector["window_rect_top"]),
       static_cast<std::int32_t>(vector["window_rect_right"]),
@@ -371,11 +371,11 @@ inline std::string run(const Vector& vector) {
   const auto renderer = renderer_global_state_snapshot();
   std::ostringstream output;
   output << "name=" << vector.name << " rect="
-         << rect_text(layout.rectangle_4b4250) << " events="
-         << detail::events << " limits=" << hex8(layout.width_48e858) << ':'
-         << hex8(layout.height_48e85c) << " handles="
+         << rect_text(layout.rectangle_run) << " events="
+         << detail::events << " limits=" << hex8(layout.width_window_layout_snapshot) << ':'
+         << hex8(layout.height_window_layout_snapshot) << " handles="
          << hex8(layout.game_window) << ':'
-         << hex8(layout.size_window_4b6a8c) << " clip="
+         << hex8(layout.size_window_window_layout_snapshot) << " clip="
          << hex8(renderer.clip_left) << ':'
          << hex8(renderer.clip_top) << ':'
          << hex8(renderer.clip_right) << ':'
@@ -385,10 +385,10 @@ inline std::string run(const Vector& vector) {
     output << hex8(static_cast<std::uint32_t>(detail::query_rectangle[index]));
   }
   output << " windowrect="
-         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.left)) << ':'
-         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.top)) << ':'
-         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.right)) << ':'
-         << hex8(static_cast<std::uint32_t>(layout.rectangle_4b7548.bottom))
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_set_window_layout_state.left)) << ':'
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_set_window_layout_state.top)) << ':'
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_set_window_layout_state.right)) << ':'
+         << hex8(static_cast<std::uint32_t>(layout.rectangle_set_window_layout_state.bottom))
          << " placement=";
   for (std::size_t index = 0; index < detail::placement.size(); ++index) {
     if (index != 0) output << ':';

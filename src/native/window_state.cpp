@@ -15,10 +15,10 @@ namespace caocao::native {
 namespace {
 
 std::uintptr_t auxiliary_window = 0;
-std::uintptr_t popup_window_4b5fd8 = 0;
+std::uintptr_t popup_window_auxiliary_window_snapshot = 0;
 std::uintptr_t secondary_window = 0;
-std::uintptr_t repaint_window_4b6014 = 0;
-std::uintptr_t repaint_window_4b6018 = 0;
+std::uintptr_t repaint_window_set_repaint_window_handle_slot_1 = 0;
+std::uintptr_t repaint_window_set_repaint_window_handle_slot_2 = 0;
 std::uintptr_t game_window = 0;
 std::uintptr_t active_window = 0;
 std::uint32_t program_exit_state_4b6a6c_storage = 0;
@@ -322,27 +322,27 @@ void set_window_module_metrics(const WindowModuleMetrics& metrics) noexcept {
 }
 
 void set_popup_window_handle(std::uintptr_t handle) noexcept {
-  popup_window_4b5fd8 = handle;
+  popup_window_auxiliary_window_snapshot = handle;
 }
 
 void set_secondary_window_handle(std::uintptr_t handle) noexcept {
   secondary_window = handle;
 }
 
-void set_repaint_window_handle_4b6014(std::uintptr_t handle) noexcept {
-  repaint_window_4b6014 = handle;
+void set_repaint_window_handle_run_slot_1(std::uintptr_t handle) noexcept {
+  repaint_window_set_repaint_window_handle_slot_1 = handle;
 }
 
-std::uintptr_t repaint_window_handle_4b6014() noexcept {
-  return repaint_window_4b6014;
+std::uintptr_t repaint_window_handle_construct_session_window_slot_1() noexcept {
+  return repaint_window_set_repaint_window_handle_slot_1;
 }
 
-void set_repaint_window_handle_4b6018(std::uintptr_t handle) noexcept {
-  repaint_window_4b6018 = handle;
+void set_repaint_window_handle_run_slot_2(std::uintptr_t handle) noexcept {
+  repaint_window_set_repaint_window_handle_slot_2 = handle;
 }
 
-std::uintptr_t repaint_window_handle_4b6018() noexcept {
-  return repaint_window_4b6018;
+std::uintptr_t repaint_window_handle_construct_session_window_slot_2() noexcept {
+  return repaint_window_set_repaint_window_handle_slot_2;
 }
 
 void set_game_window_handle(std::uintptr_t handle) noexcept {
@@ -386,7 +386,7 @@ std::uintptr_t child_window_handle() noexcept {
 }
 
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {
-  return {auxiliary_window, popup_window_4b5fd8,
+  return {auxiliary_window, popup_window_auxiliary_window_snapshot,
           secondary_window};
 }
 
@@ -411,16 +411,16 @@ void __cdecl reparent_child_window(void* parent) noexcept {
   hooks.select_surface(0);
 }
 
-void repaint_window_47257e(void* window) noexcept {
+void repaint_window_default_refresh_window(void* window) noexcept {
   (void)invalidate_rect_entry(window, nullptr, 1);
   (void)repaint_window_entry(window);
   if (window != reinterpret_cast<void*>(game_window)) return;
 
-  auto* const first = reinterpret_cast<void*>(repaint_window_4b6014);
+  auto* const first = reinterpret_cast<void*>(repaint_window_set_repaint_window_handle_slot_1);
   (void)invalidate_rect_entry(first, nullptr, 1);
   (void)repaint_window_entry(first);
 
-  auto* const second = reinterpret_cast<void*>(repaint_window_4b6018);
+  auto* const second = reinterpret_cast<void*>(repaint_window_set_repaint_window_handle_slot_2);
   (void)invalidate_rect_entry(second, nullptr, 1);
   (void)repaint_window_entry(second);
 
@@ -436,8 +436,8 @@ void hide_auxiliary_windows() noexcept {
         reinterpret_cast<void*>(auxiliary_window), 0);
   }
   if (is_window_visible_entry(
-          reinterpret_cast<void*>(popup_window_4b5fd8)) != 0) {
-    send_message_entry(reinterpret_cast<void*>(popup_window_4b5fd8),
+          reinterpret_cast<void*>(popup_window_auxiliary_window_snapshot)) != 0) {
+    send_message_entry(reinterpret_cast<void*>(popup_window_auxiliary_window_snapshot),
                        0x111U, 0x9cbdU, 0);
   }
   if (is_window_visible_entry(
@@ -482,7 +482,7 @@ std::int32_t cursor_inside_game_windows() noexcept {
   if (!point_inside_window(point, rectangle)) return 0;
 
   std::int32_t result = 0;
-  auto* popup = reinterpret_cast<void*>(popup_window_4b5fd8);
+  auto* popup = reinterpret_cast<void*>(popup_window_auxiliary_window_snapshot);
   if (is_window_visible_entry(popup) != 0) {
     get_window_rectangle_entry(popup, &rectangle);
     if (point_inside_window(point, rectangle)) result = 1;

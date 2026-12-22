@@ -9,7 +9,7 @@ int main() {
   caocao::native::reset_action_unit_message_dependencies();
   const auto& dependencies =
       caocao::native::action_unit_message_dependencies();
-  return dependencies.class_byte_40dfd0 != nullptr &&
+  return dependencies.class_byte_action_unit_message_dependencies != nullptr &&
       dependencies.random_modulo != nullptr &&
-      dependencies.load_record_40bf56 != nullptr ? 0 : 1;
+      dependencies.load_record_action_unit_message_dependencies != nullptr ? 0 : 1;
 }

@@ -45,23 +45,23 @@ struct ActionUnitPreviewSequenceDependencies {
   ActionUnitPreviewAdvanceEntry preview_special;
   ActionUnitPreviewCoordinateEntry record_coordinates;
   ActionUnitPreviewCopyEntry copy_coordinates;
-  ActionUnitPreviewFieldEntry camera_x_451a93;
-  ActionUnitPreviewFieldEntry camera_y_451aa4;
+  ActionUnitPreviewFieldEntry camera_x_animate_action_unit_frames;
+  ActionUnitPreviewFieldEntry camera_y_animate_action_unit_frames;
   ActionUnitPreviewDeadlineEntry set_deadline;
-  ActionUnitPreviewWaitEntry wait_42c4e0;
+  ActionUnitPreviewWaitEntry wait_animate_action_unit_frames;
   ActionUnitPreviewFrameEntry retain_frame;
   ActionUnitPreviewTileEntry draw_tile;
-  ActionUnitPreviewFieldEntry action_value_472c90;
+  ActionUnitPreviewFieldEntry action_value_animate_action_unit_frames;
   ActionUnitPreviewMapUnitEntry draw_map_unit;
-  ActionUnitPreviewLookupEntry lookup_container_47fa40;
+  ActionUnitPreviewLookupEntry lookup_container_render_map_region;
   ActionUnitPreviewImageEntry render_image;
   ActionUnitPreviewFrameEntry release_frame;
   ActionUnitPreviewLabelEntry draw_label;
   ActionUnitPreviewSoundEntry play_sound;
-  ActionUnitPreviewFieldEntry unit_class_45f670;
-  ActionUnitPreviewSubtractEntry saturating_subtract_47fa9e;
-  ActionUnitPreviewScoreEntry action_score_40721b;
-  ActionUnitPreviewBitsEntry set_bits_442718;
+  ActionUnitPreviewFieldEntry unit_class_action_panel_initialize_dependencies;
+  ActionUnitPreviewSubtractEntry saturating_subtract_calculate_action_growth_4089cb_with_dependencies;
+  ActionUnitPreviewScoreEntry action_score_action_unit_frame_animation_dependencies;
+  ActionUnitPreviewBitsEntry set_bits_action_restore_unit_dependencies;
 };
 
 ActionUnitPreviewSequenceDependencies&

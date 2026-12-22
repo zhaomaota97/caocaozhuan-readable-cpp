@@ -44,7 +44,7 @@ void reset_file_find_dependencies() noexcept;
 
 // Native function 0x004811A0: append a zero-terminated byte string to another
 // zero-terminated byte string and return the original destination pointer.
-char* __cdecl append_zero_string_4811a0(
+char* __cdecl append_zero_string_build_game_path(
     char* destination, const char* source) noexcept;
 
 // Native function 0x00418E90: build a path in fixed global buffer 0x496E28.

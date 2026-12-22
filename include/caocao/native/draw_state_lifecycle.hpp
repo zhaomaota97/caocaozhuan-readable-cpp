@@ -13,9 +13,9 @@ using DrawStateLifecycleMethodEntry = std::uint32_t(__fastcall*)(
 
 struct DrawStateLifecycleDependencies {
   DrawStateEnableWindowEntry enable_window;
-  DrawStateDestroyChildEntry destroy_child_473110;
+  DrawStateDestroyChildEntry destroy_child_draw_state_lifecycle_dependencies;
   DrawStateLifecycleMethodEntry unregister_base;
-  DrawStateLifecycleMethodEntry destroy_base_46279f;
+  DrawStateLifecycleMethodEntry destroy_base_draw_state_lifecycle_dependencies;
 };
 
 DrawStateLifecycleDependencies&

@@ -8,7 +8,7 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t deadline_4b1b18 = 0;
+std::uint32_t deadline_timing_deadline = 0;
 std::uint32_t epoch = 0;
 
 std::uint32_t __cdecl default_timing_tick() noexcept {
@@ -35,15 +35,15 @@ void store_deadline(void* timing, std::uint32_t value) noexcept {
 }  // namespace
 
 std::uint32_t timing_deadline() noexcept {
-  return deadline_4b1b18;
+  return deadline_timing_deadline;
 }
 
-void set_timing_deadline_4b1b18(std::uint32_t value) noexcept {
-  deadline_4b1b18 = value;
+void set_timing_deadline_start_global_timing_delay(std::uint32_t value) noexcept {
+  deadline_timing_deadline = value;
 }
 
 void* timing_deadline_object() noexcept {
-  return &deadline_4b1b18;
+  return &deadline_timing_deadline;
 }
 
 std::uint32_t timing_epoch() noexcept {
@@ -83,14 +83,14 @@ std::uint32_t elapsed_timing_ticks() noexcept {
   return timing_tick_entry() - epoch;
 }
 
-void __fastcall set_timing_deadline_42c45f(
+void __fastcall set_timing_deadline_timing_wait(
     void* timing, void*, std::uint32_t amount) noexcept {
   store_deadline(timing, timing_tick_entry() + amount);
 }
 
-void __fastcall set_timing_deadline_403340(
+void __fastcall set_timing_deadline_default_set_deadline(
     void* timing, void*, std::uint32_t amount) noexcept {
-  set_timing_deadline_42c45f(timing, nullptr, amount);
+  set_timing_deadline_timing_wait(timing, nullptr, amount);
 }
 
 std::uint32_t __fastcall remaining_timing_ticks(
@@ -111,7 +111,7 @@ bool __fastcall wait_timing_ready(
 }
 
 void wait_for_timing() noexcept {
-  while (!wait_timing_ready(&deadline_4b1b18, nullptr)) {
+  while (!wait_timing_ready(&deadline_timing_deadline, nullptr)) {
     timing_pump_entry();
   }
 }

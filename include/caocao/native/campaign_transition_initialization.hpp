@@ -19,16 +19,16 @@ using CampaignInitializationCopyEntry = void* (__fastcall*)(
 
 struct CampaignTransitionInitializationDependencies {
   CampaignInitializationLookupEntry find_unit;
-  CampaignInitializationCoordinatesEntry coordinates_403360;
+  CampaignInitializationCoordinatesEntry coordinates_render_campaign_transition_second_page;
   CampaignInitializationCopyEntry copy_coordinates;
   CampaignInitializationQueryEntry query_resource;
   CampaignInitializationRecordByteEntry record_byte_18;
-  std::uint16_t* coordinate_4b2c18;
-  std::uint32_t* object_4b2c0c;
-  std::uint32_t* object_4b2c04;
+  std::uint16_t* coordinate_render_campaign_transition_fourth_page;
+  std::uint32_t* object_campaign_transition_first_page_dependencies;
+  std::uint32_t* object_render_campaign_transition_second_page;
   std::uint32_t* record;
-  std::uint8_t* flag_4b2c10;
-  std::uint32_t* flag_4b2c08;
+  std::uint8_t* flag_run_campaign_transition_followup;
+  std::uint32_t* flag_initialize_campaign_transition;
 };
 
 CampaignTransitionInitializationDependencies&

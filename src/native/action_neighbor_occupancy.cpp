@@ -18,7 +18,7 @@ constexpr std::uint8_t kEmpty = 0xFFU;
 std::uint8_t* __fastcall default_class_position(
     const void* class_record, void*) noexcept {
   return reinterpret_cast<std::uint8_t*>(
-      pointer_offset_403360(class_record));
+      pointer_offset_default_coordinates(class_record));
 }
 
 std::uint8_t* __cdecl default_copy_pair(

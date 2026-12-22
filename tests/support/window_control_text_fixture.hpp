@@ -231,7 +231,7 @@ inline std::int32_t __stdcall is_window_enabled(void* window) noexcept {
   return context().vector->enabled;
 }
 
-inline std::int32_t __cdecl draw_471411(
+inline std::int32_t __cdecl draw_window_control_text_dependencies(
     void* device_context, const char* text, std::int32_t count,
     std::uint32_t format, std::uint32_t text_color,
     caocao::native::NativeControlRectangle* rectangle, void* parameters,
@@ -309,7 +309,7 @@ inline void install_hooks() noexcept {
   hooks.get_client_rectangle = &get_client_rectangle;
   hooks.get_window_text = &get_window_text;
   hooks.is_window_enabled = &is_window_enabled;
-  hooks.draw_471411 = &draw_471411;
+  hooks.draw_window_control_text_dependencies = &draw_window_control_text_dependencies;
 }
 
 inline std::string run(Vector vector) {

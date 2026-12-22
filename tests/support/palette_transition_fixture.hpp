@@ -139,7 +139,7 @@ inline std::string run(const Vector& vector) {
   using namespace caocao::native;
   auto& state = palette_blend_state();
   reset_palette_blend_state();
-  fill_bytes(state.palette_497770.data(), state.palette_497770.size(),
+  fill_bytes(state.palette_run.data(), state.palette_run.size(),
              vector.palette_seed, 7U, 3U);
 
   auto& current = context();
@@ -174,7 +174,7 @@ inline std::string run(const Vector& vector) {
 
   return "name=" + vector.name + " trace=" + current.trace +
          " palette=" + hex32(crc32(
-             state.palette_497770.data(), state.palette_497770.size()));
+             state.palette_run.data(), state.palette_run.size()));
 }
 
 }  // namespace palette_transition_test_support

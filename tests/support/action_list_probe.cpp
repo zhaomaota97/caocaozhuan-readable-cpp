@@ -233,7 +233,7 @@ std::string run(const Vector& vector) {
       caocao::native::send_action_panel_command();
       break;
     case 0x00479728U:
-      caocao::native::refresh_action_panel_479728(vector.argument0);
+      caocao::native::refresh_action_panel_redraw_action_panel_with(vector.argument0);
       break;
     case 0x00479795U:
       caocao::native::select_action_identity(vector.argument0);

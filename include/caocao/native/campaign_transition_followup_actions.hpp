@@ -47,8 +47,8 @@ using CampaignTransitionDetailEntry = void(__fastcall*)(void* dialog,
     std::uint32_t selection_y) noexcept;
 
 struct CampaignTransitionRequestDependencies {
-  CampaignTransitionObjectInitEntry initialize_object_40e0b0;
-  CampaignTransitionObjectDestroyEntry destroy_object_40e120;
+  CampaignTransitionObjectInitEntry initialize_object_campaign_transition_request_dependencies;
+  CampaignTransitionObjectDestroyEntry destroy_object_campaign_transition_request_dependencies;
   CampaignFollowupTitleActionEntry title_action;
   CampaignTransitionDetailEntry initialize_detail;
 };
@@ -56,11 +56,11 @@ struct CampaignTransitionRequestDependencies {
 struct CampaignTransitionFollowupDependencies {
   CampaignFollowupRestoreEntry restore;
   CampaignFollowupEventEntry event;
-  CampaignFollowupSelectionEntry selection_457428;
-  CampaignFollowupQueryEntry query_42de12;
-  CampaignFollowupSoundEntry sound_47467a;
+  CampaignFollowupSelectionEntry selection_campaign_transition_followup_dependencies;
+  CampaignFollowupQueryEntry query_campaign_transition_followup_dependencies;
+  CampaignFollowupSoundEntry sound_render_campaign_transition_third_page;
   CampaignFollowupDeadlineEntry set_deadline;
-  CampaignFollowupWaitEntry wait_42c4e0;
+  CampaignFollowupWaitEntry wait_animate_action_unit_frames;
   CampaignFollowupActionGrowthEntry grow_action;
   CampaignFollowupScoreLimitEntry score_limit_500;
   CampaignFollowupScoreLimitEntry score_limit_250;
@@ -71,8 +71,8 @@ struct CampaignTransitionFollowupDependencies {
   CampaignFollowupRecordByteEntry record_byte_18;
   CampaignFollowupStateBandEntry state_band;
   CampaignFollowupInsertEntry insert;
-  std::uint8_t* flag_4b2c10;
-  std::uint32_t* object_4b2c0c;
+  std::uint8_t* flag_run_campaign_transition_followup;
+  std::uint32_t* object_campaign_transition_first_page_dependencies;
 };
 
 CampaignTransitionFollowupDependencies&

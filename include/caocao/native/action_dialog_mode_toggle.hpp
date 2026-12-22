@@ -14,8 +14,8 @@ using ActionDialogModeShowEntry = std::int32_t(__stdcall*)(
 
 struct ActionDialogModeDependencies {
   ActionDialogModeVisibleEntry is_window_visible;
-  ActionDialogModeSoundEntry sound_465392;
-  ActionDialogModeFieldEntry field_472c90;
+  ActionDialogModeSoundEntry sound_action_dialog_mode_dependencies;
+  ActionDialogModeFieldEntry field_window_at;
   ActionDialogModeShowEntry show_window;
 };
 

@@ -9,8 +9,8 @@ using ActionWindowLifecycleDestroyEntry =
     void (__fastcall*)(void* object) noexcept;
 
 struct ActionWindowLifecycleDependencies {
-  ActionWindowLifecycleNoArgEntry initialize_4785e5;
-  ActionWindowLifecycleNoArgEntry register_exit_4785f4;
+  ActionWindowLifecycleNoArgEntry initialize_action_window_lifecycle_dependencies;
+  ActionWindowLifecycleNoArgEntry register_exit_action_window_lifecycle_dependencies;
   ActionWindowLifecycleDestroyEntry destroy_windows;
 };
 
@@ -24,6 +24,6 @@ void __cdecl initialize_action_window() noexcept;
 
 // Native function 0x00478606. Destroy the fixed 0x004B6C78 action-window
 // object through the restored windows-object destructor chain.
-void __cdecl destroy_action_window_478606() noexcept;
+void __cdecl destroy_action_window_main() noexcept;
 
 }  // namespace caocao::native

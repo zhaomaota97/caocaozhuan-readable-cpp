@@ -29,10 +29,10 @@ using StartupCreditsDeadlineEntry = void (__fastcall*)(
 struct StartupCreditsSplashDependencies {
   StartupCreditsNoArgEntry retain_frame;
   StartupCreditsContainerEntry container;
-  StartupCreditsDrawBitmapEntry draw_bitmap_47e09b;
+  StartupCreditsDrawBitmapEntry draw_bitmap_draw_map_viewport_border;
   StartupCreditsOffsetTextEntry render_offset_text;
-  StartupCreditsConfigureSurfaceEntry configure_surface_47d239;
-  StartupCreditsDrawTextEntry draw_text_41e9b4;
+  StartupCreditsConfigureSurfaceEntry configure_surface_render_campaign_transition;
+  StartupCreditsDrawTextEntry draw_text_render_campaign_transition;
   StartupCreditsNoArgEntry release_frame;
   StartupCreditsNoArgEntry restore_palette;
   StartupCreditsDeadlineEntry set_deadline;

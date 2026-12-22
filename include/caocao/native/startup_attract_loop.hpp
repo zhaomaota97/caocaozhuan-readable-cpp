@@ -61,7 +61,7 @@ struct TitlePrepareDependencies {
   AttractLoopMethodEntry finalize_context;
   AttractLoopValueEntry select_surface;
   AttractLoopNoArgEntry present_frame;
-  StartupSceneBitmapEntry draw_bitmap_47e09b;
+  StartupSceneBitmapEntry draw_bitmap_draw_map_viewport_border;
   AttractLoopFlagEntry read_logo_loop;
   AttractLoopNoArgEntry wait_tick;
   AttractLoopNoArgEntry flush_input;

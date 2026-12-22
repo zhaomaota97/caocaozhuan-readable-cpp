@@ -28,14 +28,14 @@ using MapRegionUnitEntry = void(__cdecl*)(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept;
 
 struct MapRegionRenderDependencies {
-  MapRegionLookupEntry lookup_container_47fa40;
+  MapRegionLookupEntry lookup_container_render_map_region;
   MapRegionWidthEntry map_width;
   MapRegionPumpEntry retain_frame;
   MapRegionPumpEntry pump_message;
   MapRegionOccupyEntry occupied;
-  MapRegionBitmapEntry draw_bitmap_451913;
+  MapRegionBitmapEntry draw_bitmap_render_map_region;
   MapRegionMarkerEntry draw_marker;
-  MapRegionSelectionEntry selection_451ecd;
+  MapRegionSelectionEntry selection_map_region_render_dependencies;
   MapRegionOverlayEntry draw_overlay;
   MapRegionUnitEntry draw_unit;
   MapRegionPumpEntry release_frame;

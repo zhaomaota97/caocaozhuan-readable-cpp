@@ -246,32 +246,32 @@ void store_word(
         hex(normalized, 4));
 }
 
-void __fastcall store_42ac50(
+void __fastcall store_status_battle_layout_dependencies_slot_1(
     void* object, void*, std::uint32_t value) noexcept {
   store_word("2ac50", object, 0x02U, value);
 }
-void __fastcall store_42ad90(
+void __fastcall store_status_battle_layout_dependencies_slot_2(
     void* object, void*, std::uint32_t value) noexcept {
   store_word("2ad90", object, 0x04U, value);
 }
-void __fastcall store_42adb0(
+void __fastcall store_status_battle_layout_dependencies_slot_3(
     void* object, void*, std::uint32_t value) noexcept {
   store_word("2adb0", object, 0x06U, value);
 }
-void __fastcall store_42aa40(
+void __fastcall store_status_battle_layout_dependencies_slot_4(
     void* object, void*, std::uint32_t value) noexcept {
   store_word("2aa40", object, 0x08U, value);
 }
-void __fastcall store_42acd0(
+void __fastcall store_status_battle_layout_dependencies_slot_5(
     void* object, void*, std::uint32_t value) noexcept {
   store_word("2acd0", object, 0x0AU, value);
 }
-void __fastcall store_42aa60(
+void __fastcall store_status_battle_layout_dependencies_slot_6(
     void* object, void*, std::uint32_t value) noexcept {
   store_word("2aa60", object, 0x0CU, value);
 }
 
-std::uint16_t __fastcall read_word_42a990(
+std::uint16_t __fastcall read_word_status_battle_layout_dependencies(
     void* object, void*) noexcept {
   const auto value = read_word(object, 0U);
   event("read:" + pointer_label(object) + ":" + hex(value, 4));
@@ -292,7 +292,7 @@ void run_case(const Vector& vector) {
 
   reset_status_battle_layout_dependencies();
   auto& hooks = status_battle_layout_dependencies();
-  hooks.fill_bytes_426a3c = &fill_bytes;
+  hooks.fill_bytes_status_battle_layout_dependencies = &fill_bytes;
   hooks.read_map_word = &read_map_word;
   hooks.map_tile_value = &map_tile_value;
   hooks.create_record = &create_record;
@@ -300,13 +300,13 @@ void run_case(const Vector& vector) {
   hooks.initialize_record = &initialize_record;
   hooks.transform_coordinates = &transform_coordinates;
   hooks.set_word_bits = &set_word_bits;
-  hooks.store_42ac50 = &store_42ac50;
-  hooks.store_42ad90 = &store_42ad90;
-  hooks.store_42adb0 = &store_42adb0;
-  hooks.store_42aa40 = &store_42aa40;
-  hooks.store_42acd0 = &store_42acd0;
-  hooks.store_42aa60 = &store_42aa60;
-  hooks.read_word_42a990 = &read_word_42a990;
+  hooks.store_status_battle_layout_dependencies_slot_1 = &store_status_battle_layout_dependencies_slot_1;
+  hooks.store_status_battle_layout_dependencies_slot_2 = &store_status_battle_layout_dependencies_slot_2;
+  hooks.store_status_battle_layout_dependencies_slot_3 = &store_status_battle_layout_dependencies_slot_3;
+  hooks.store_status_battle_layout_dependencies_slot_4 = &store_status_battle_layout_dependencies_slot_4;
+  hooks.store_status_battle_layout_dependencies_slot_5 = &store_status_battle_layout_dependencies_slot_5;
+  hooks.store_status_battle_layout_dependencies_slot_6 = &store_status_battle_layout_dependencies_slot_6;
+  hooks.read_word_status_battle_layout_dependencies = &read_word_status_battle_layout_dependencies;
 
   switch_status_mode(vector.mode);
 

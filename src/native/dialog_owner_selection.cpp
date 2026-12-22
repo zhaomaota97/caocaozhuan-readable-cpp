@@ -68,11 +68,11 @@ void __fastcall default_attach_window(
 
 std::uint32_t __fastcall default_node_window(
     const void* node, void*) noexcept {
-  return field_u32_472c90(node);
+  return field_u32_default_attack_value(node);
 }
 
 std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 void* __cdecl default_construct_node(void* object) noexcept {
@@ -140,9 +140,9 @@ int __stdcall enumerate_dialog_owner_window(
 
   auto* const cursor = pointer(load_u32(cursor_parameter, 0U));
   if (window == pointer(load_u32(cursor, kWindowOffset))) return 1;
-  hooks.attach_window_46e70c(cursor, nullptr, window);
+  hooks.attach_window_select_dialog_owner(cursor, nullptr, window);
 
-  const auto allocated = hooks.allocate_480fe0(kOwnerNodeSize);
+  const auto allocated = hooks.allocate_dialog_owner_selection_dependencies(kOwnerNodeSize);
   auto* const child = allocated == 0U ? nullptr : hooks.construct_node(
       pointer(allocated));
   store_u32(cursor, kChildOffset, pointer_value(child));
@@ -166,12 +166,12 @@ void __fastcall select_dialog_owner(
       owner = hooks.find_owner(
           static_cast<std::int32_t>(pointer_value(window)));
     } while (owner != nullptr);
-    hooks.attach_window_46e70c(receiver, nullptr, window);
+    hooks.attach_window_select_dialog_owner(receiver, nullptr, window);
     return;
   }
 
   if (hooks.probe_tracked(window) != 0U) {
-    hooks.attach_window_46e70c(receiver, nullptr, window);
+    hooks.attach_window_select_dialog_owner(receiver, nullptr, window);
     return;
   }
 
@@ -184,7 +184,7 @@ void __fastcall select_dialog_owner(
   while (hooks.get_parent(top_level) != nullptr) {
     top_level = hooks.get_parent(top_level);
   }
-  hooks.attach_window_46e70c(cursor, nullptr, top_level);
+  hooks.attach_window_select_dialog_owner(cursor, nullptr, top_level);
 }
 
 }  // namespace caocao::native

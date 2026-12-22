@@ -46,7 +46,7 @@ void __cdecl default_play_panel_open_sound() noexcept {
 
 void __cdecl default_refresh_panel(
     std::uint32_t action_index, void* panel) noexcept {
-  refresh_action_panel_478688(
+  refresh_action_panel_default_refresh_panel(
       differential_action_record(action_index), nullptr, panel);
 }
 
@@ -153,11 +153,11 @@ std::int32_t __stdcall default_get_device_caps(
 
 std::uint32_t __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 void __cdecl default_free_heap_block(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 std::uint32_t __fastcall default_layout_width(
@@ -303,7 +303,7 @@ void* __fastcall default_construct_dialog_panel(void* object, void*) noexcept {
 
 std::intptr_t __fastcall default_open_dialog_panel(
     void* object, void*, void* instance, void* parent) noexcept {
-  return open_dialog_479f5f(object, nullptr, instance, parent);
+  return open_dialog_default_open_dialog_panel(object, nullptr, instance, parent);
 }
 
 void __fastcall default_destroy_dialog_panel(void* object) noexcept {
@@ -348,7 +348,7 @@ void* secondary_panel() noexcept {
 }
 
 void redraw_action_panel_with(std::uint32_t action_index) noexcept {
-  refresh_action_panel_479728(action_index);
+  refresh_action_panel_redraw_action_panel_with(action_index);
 }
 
 }  // namespace
@@ -835,7 +835,7 @@ std::intptr_t __stdcall action_panel_dialog_proc(
   return 0;
 }
 
-void __cdecl refresh_action_panel_479728(
+void __cdecl refresh_action_panel_redraw_action_panel_with(
     std::uint32_t action_index) noexcept {
   if (action_index >= 0x200U) return;
 
@@ -950,7 +950,7 @@ void __cdecl replace_action_list_with_identity(
     std::uint32_t identity) noexcept {
   seed_single_action_identity_table(identity);
   selected_action_index = 0U;
-  refresh_action_panel_479728(identity);
+  refresh_action_panel_redraw_action_panel_with(identity);
 }
 
 void __cdecl ensure_action_index_selected(
@@ -962,7 +962,7 @@ void __cdecl ensure_action_index_selected(
   if (selected_action_index == 0xffffU) {
     replace_action_list_with_identity(action_index);
   } else {
-    refresh_action_panel_479728(action_identity_table_word_at_index(
+    refresh_action_panel_redraw_action_panel_with(action_identity_table_word_at_index(
         selected_action_index));
   }
 }

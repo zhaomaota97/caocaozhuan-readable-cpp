@@ -32,9 +32,9 @@ using WindowDialogMainWindowEntry = void* (__stdcall*)() noexcept;
 
 struct WindowDialogResizeDependencies {
   WindowDialogCreateEntry create_dialog;
-  WindowDialogFieldEntry field_41a170;
-  WindowDialogFieldEntry field_473140;
-  WindowDialogFieldEntry field_472840;
+  WindowDialogFieldEntry field_resize_help_dialog_slot_1;
+  WindowDialogFieldEntry field_resize_help_dialog_slot_2;
+  WindowDialogFieldEntry field_resize_help_dialog_slot_3;
   WindowDialogBaseUnitsEntry get_dialog_base_units;
   WindowDialogItemEntry get_dialog_item;
   WindowLayoutSetPositionEntry set_window_position;

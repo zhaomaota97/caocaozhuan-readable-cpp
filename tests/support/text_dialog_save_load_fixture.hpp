@@ -200,8 +200,8 @@ inline std::uint8_t* __fastcall decode_action_state(
 inline std::uint8_t* __fastcall decode_config(
     void* config, void*, std::uint8_t* source) noexcept {
   event("decode-config");
-  caocao::native::write_global_byte_4ac63c_40b900(source[0]);
-  caocao::native::write_global_byte_4ac63d(source[1]);
+  caocao::native::write_global_byte_set_startup_mode_slot_1(source[0]);
+  caocao::native::write_global_byte_set_startup_mode_slot_2(source[1]);
   return source + 2U;
 }
 
@@ -325,12 +325,12 @@ inline std::string run(const Vector& vector) {
          << ":action-count=" << fixed(ctx.action_count)
          << ":scene=" << fixed(scene_status_mode())
          << ":dialog-status=" << fixed(static_cast<std::uint32_t>(
-                dialog_flow_state().status_48b4c8))
+                dialog_flow_state().status_run_start_dialog_flow))
          << ":transition=" << fixed(attract_transition_state())
          << ":flag=" << fixed(state_flag())
          << ":map=" << fixed(map_resource_selection())
-         << ":config=" << fixed(read_global_byte_4ac63c())
-         << ',' << fixed(read_global_byte_4ac63d())
+         << ":config=" << fixed(read_global_byte_render_status_in_mode_two())
+         << ',' << fixed(read_global_byte_default_read_selector())
          << ":menu=" << fixed(menu[0]) << ',' << fixed(menu[1]) << ','
          << fixed(menu[2]) << ":data=" << fixed(fnv1a(ctx.data.data(), 0x5000));
   return output.str();

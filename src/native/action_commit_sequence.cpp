@@ -38,7 +38,7 @@ std::uint32_t __fastcall default_state_zero(
 
 std::uint32_t __fastcall default_action_index(
     const void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 void __fastcall default_play_sound(
@@ -50,7 +50,7 @@ void __fastcall default_play_sound(
 
 std::uint32_t __fastcall default_refresh_map(
     void* object, void*) noexcept {
-  return forward_442ae4(object, nullptr);
+  return forward_default_refresh_map(object, nullptr);
 }
 
 std::uint32_t __fastcall default_refresh_action_map(
@@ -66,7 +66,7 @@ std::uint8_t __cdecl default_action_record_is_clear(
 
 std::uint8_t __fastcall default_record_byte_29(
     const void* record, void*) noexcept {
-  return field_u8_4327c0(record);
+  return field_u8_default_record_byte_29(record);
 }
 
 std::uint32_t __cdecl default_saturating_sum(
@@ -77,12 +77,12 @@ std::uint32_t __cdecl default_saturating_sum(
 
 void __fastcall default_store_record_byte_29(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u8_443100(object, value);
+  store_u8_default_store_record_byte_29(object, value);
 }
 
 void __fastcall default_store_record_byte_0c(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u8_443120(object, value);
+  store_u8_default_store_record_byte_0c(object, value);
 }
 
 void __fastcall default_initialize_map(void* object, void*) noexcept {
@@ -100,17 +100,17 @@ void __fastcall default_refresh_action_image(
 
 std::uint8_t __fastcall default_unit_class(
     const void* unit, void*) noexcept {
-  return field_u8_41c310(unit);
+  return field_u8_default_source_target_index(unit);
 }
 
 std::uint8_t __fastcall default_unit_status(
     const void* unit, void*) noexcept {
-  return field_u8_425ad0(unit);
+  return field_u8_default_unit_status(unit);
 }
 
 void __fastcall default_store_unit_class(
     void* unit, void*, std::uint32_t value) noexcept {
-  store_u8_443140(unit, value);
+  store_u8_default_store_unit_class(unit, value);
 }
 
 void __fastcall default_store_unit_status(
@@ -169,7 +169,7 @@ void __fastcall reset_action_state(
   if (first != 0U) {
     hooks.align_map(map, nullptr, selected_class, 0U);
     hooks.set_action_form(receiver, nullptr, 1U);
-    hooks.refresh_map_442ae4(receiver, nullptr);
+    hooks.refresh_map_reset_action_state(receiver, nullptr);
     hooks.refresh_action_map(receiver, nullptr);
   } else {
     if (hooks.field_20(receiver, nullptr) != 0U &&
@@ -188,7 +188,7 @@ void __fastcall reset_action_state(
       hooks.set_action_form(receiver, nullptr, 2U);
     }
 
-    hooks.refresh_map_442ae4(receiver, nullptr);
+    hooks.refresh_map_reset_action_state(receiver, nullptr);
     hooks.refresh_action_map(receiver, nullptr);
     if (hooks.action_record_is_clear(action_index) != 0U) {
       auto* const action_record = reinterpret_cast<void*>(
@@ -196,7 +196,7 @@ void __fastcall reset_action_state(
           static_cast<std::uintptr_t>(action_index) * kActionRecordStride);
       const auto current = hooks.record_byte_29(
           action_record, nullptr);
-      const auto updated = hooks.saturating_sum_47fab5(
+      const auto updated = hooks.saturating_sum_action_commit_dependencies(
           current, 1U, 0xFFU);
       hooks.store_record_byte_29(
           action_record, nullptr, updated);
@@ -205,7 +205,7 @@ void __fastcall reset_action_state(
 
   hooks.store_record_byte_0c(receiver, nullptr, 3U);
   bytes[0x1EU] = 0U;
-  hooks.initialize_map_44a888(
+  hooks.initialize_map_action_commit_dependencies(
       reinterpret_cast<void*>(kRecordState), nullptr);
   hooks.toggle_action(
       hooks.action_index(receiver, nullptr));
@@ -215,7 +215,7 @@ void __fastcall reset_action_state(
     auto* const unit = reinterpret_cast<void*>(
         kUnitRecords +
         static_cast<std::uint32_t>(index) * kUnitRecordStride);
-    if (hooks.unit_class_41c310(unit, nullptr) != selected_class) continue;
+    if (hooks.unit_class_action_commit_dependencies(unit, nullptr) != selected_class) continue;
 
     const auto status = hooks.unit_status(unit, nullptr);
     const bool matches = status == 0U ||

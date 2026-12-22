@@ -357,22 +357,22 @@ std::uint32_t invoke(const Vector& vector,
     case 0x47C521:
       return thread_is_running_wrapper(host, target);
     case 0x47C534:
-      return field_u32_47c534(target);
+      return field_u32_invoke_slot_6(target);
     case 0x47C545:
-      return field_u32_47c545(target);
+      return field_u32_invoke_slot_7(target);
     case 0x47C556:
-      return field_u32_47c556(target);
+      return field_u32_invoke_slot_8(target);
     case 0x47C567:
-      store_u32_47c567(target, vector.argument0);
+      store_u32_start_thread_after_exit_slot_1(target, vector.argument0);
       return 0;
     case 0x47C57D:
-      store_u32_47c57d(target, vector.argument0);
+      store_u32_invoke_slot_2(target, vector.argument0);
       return 0;
     case 0x47C593:
-      store_u32_47c593(target, vector.argument0);
+      store_u32_start_thread_after_exit_slot_2(target, vector.argument0);
       return 0;
     case 0x47C5A9:
-      empty_thiscall_47c5a9(target);
+      empty_thiscall_load_thread_file(target);
       return 0;
     case 0x47C5B4:
       return start_thread_after_exit(

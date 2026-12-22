@@ -67,39 +67,39 @@ void __fastcall default_set_word_bits(
   set_word_bits_zero(object, value, mask);
 }
 
-void __fastcall default_store_42ac50(
+void __fastcall default_store_status_battle_layout_slot_1(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42ac50(object, value);
+  store_u16_default_store_slot_2(object, value);
 }
 
-void __fastcall default_store_42ad90(
+void __fastcall default_store_status_battle_layout_slot_2(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42ad90(object, value);
+  store_u16_default_store_slot_3(object, value);
 }
 
-void __fastcall default_store_42adb0(
+void __fastcall default_store_status_battle_layout_slot_3(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42adb0(object, value);
+  store_u16_default_store_slot_4(object, value);
 }
 
-void __fastcall default_store_42aa40(
+void __fastcall default_store_status_battle_layout_slot_4(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42aa40(object, value);
+  store_u16_default_store_slot_1(object, value);
 }
 
-void __fastcall default_store_42acd0(
+void __fastcall default_store_status_battle_layout_slot_5(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42acd0(object, value);
+  store_u16_default_store_slot_6(object, value);
 }
 
-void __fastcall default_store_42aa60(
+void __fastcall default_store_status_battle_layout_slot_6(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u16_42aa60(object, value);
+  store_u16_default_store_slot_5(object, value);
 }
 
-std::uint16_t __fastcall default_read_word_42a990(
+std::uint16_t __fastcall default_read_word_status_battle_layout(
     void* object, void*) noexcept {
-  return field_u16_42a990(object);
+  return field_u16_default_read_word_slot_1(object);
 }
 
 constexpr StatusBattleLayoutDependencies kDefaultDependencies = {
@@ -111,13 +111,13 @@ constexpr StatusBattleLayoutDependencies kDefaultDependencies = {
     &default_initialize_record,
     &default_transform_coordinates,
     &default_set_word_bits,
-    &default_store_42ac50,
-    &default_store_42ad90,
-    &default_store_42adb0,
-    &default_store_42aa40,
-    &default_store_42acd0,
-    &default_store_42aa60,
-    &default_read_word_42a990,
+    &default_store_status_battle_layout_slot_1,
+    &default_store_status_battle_layout_slot_2,
+    &default_store_status_battle_layout_slot_3,
+    &default_store_status_battle_layout_slot_4,
+    &default_store_status_battle_layout_slot_5,
+    &default_store_status_battle_layout_slot_6,
+    &default_read_word_status_battle_layout,
 };
 
 StatusBattleLayoutDependencies dependencies = kDefaultDependencies;
@@ -136,14 +136,14 @@ void reset_status_battle_layout_dependencies() noexcept {
 void __cdecl switch_status_mode(std::uint16_t mode) noexcept {
   auto& access = status_battle_layout_dependencies();
   auto* const table = selector_entries();
-  access.fill_bytes_426a3c(table, static_cast<std::uint32_t>(kTableBytes), 0U);
+  access.fill_bytes_status_battle_layout_dependencies(table, static_cast<std::uint32_t>(kTableBytes), 0U);
 
   for (std::uint16_t layer = 0U;; ++layer) {
     if (layer >= access.read_map_word(6U)) {
       std::uint16_t remaining = 0U;
       auto* entry = table;
       while (remaining < 4U &&
-             (access.read_word_42a990(entry, nullptr) & 0x8000U) == 0U) {
+             (access.read_word_status_battle_layout_dependencies(entry, nullptr) & 0x8000U) == 0U) {
         ++remaining;
         entry += kEntryStride;
       }
@@ -182,19 +182,19 @@ void __cdecl switch_status_mode(std::uint16_t mode) noexcept {
             static_cast<std::size_t>(table_index) * kEntryStride;
         access.set_word_bits(
             entry, nullptr, 0x8000U, 0x8000U);
-        access.store_42ac50(entry, nullptr, column);
-        access.store_42ad90(entry, nullptr, row);
+        access.store_status_battle_layout_dependencies_slot_1(entry, nullptr, column);
+        access.store_status_battle_layout_dependencies_slot_2(entry, nullptr, row);
 
         auto x = static_cast<std::uint16_t>(column + 4U);
         auto y = static_cast<std::uint16_t>(row + 4U);
         access.transform_coordinates(
             &x, &y, static_cast<std::uint16_t>(layer + 9U));
         y = static_cast<std::uint16_t>(y + 0x28U);
-        access.store_42adb0(
+        access.store_status_battle_layout_dependencies_slot_3(
             entry, nullptr, static_cast<std::uint16_t>(x - 0x18U));
-        access.store_42aa40(entry, nullptr, y);
-        access.store_42acd0(entry, nullptr, 0x50U);
-        access.store_42aa60(entry, nullptr, 0x48U);
+        access.store_status_battle_layout_dependencies_slot_4(entry, nullptr, y);
+        access.store_status_battle_layout_dependencies_slot_5(entry, nullptr, 0x50U);
+        access.store_status_battle_layout_dependencies_slot_6(entry, nullptr, 0x48U);
       }
     }
   }

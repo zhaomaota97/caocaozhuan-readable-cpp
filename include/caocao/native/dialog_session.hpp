@@ -100,7 +100,7 @@ void reset_dialog_session_order_dependencies() noexcept;
 DialogSessionOrderState& dialog_session_order_state() noexcept;
 void reset_dialog_session_order_state() noexcept;
 
-void* __fastcall initialize_render_block_4613f3(
+void* __fastcall initialize_render_block_default_initialize_block(
     void* block, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third,
     std::uint32_t count) noexcept;

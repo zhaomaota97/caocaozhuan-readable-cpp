@@ -117,7 +117,7 @@ inline std::string run(const Vector& vector) {
   detail::events.clear();
   reset_map_camera_cursor_dependencies();
   auto& hooks = map_camera_cursor_dependencies();
-  hooks.subtract_47fad0 = &detail::subtract;
+  hooks.subtract_resolve_map_cursor = &detail::subtract;
   hooks.refresh_subregion = &detail::refresh;
 
   std::array<std::uint8_t, 0x62> object{};

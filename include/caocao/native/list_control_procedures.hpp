@@ -20,10 +20,10 @@ using ListControlProcedureDispatchEntry = std::uint32_t(__fastcall*)(
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept;
 
 struct ListControlProcedureState {
-  void* receiver_4b68d8;
-  void* receiver_4b68dc;
-  void* receiver_4b68e0;
-  void* receiver_4b68e4;
+  void* receiver_list_control_procedure_state_slot_1;
+  void* receiver_list_control_procedure_state_slot_2;
+  void* receiver_list_control_procedure_state_slot_3;
+  void* receiver_list_control_procedure_state_slot_4;
 };
 
 struct ListControlProcedureDependencies {
@@ -32,12 +32,12 @@ struct ListControlProcedureDependencies {
   ListControlVtable54Entry query_vtable_54;
   ListControlFormatNumberEntry format_number;
   ListControlFormatLiteralEntry format_literal;
-  ListControlStoreEntry store_45f650;
-  ListControlStoreEntry store_472a30;
-  ListControlProcedureDispatchEntry dispatch_46aa02;
-  ListControlProcedureDispatchEntry dispatch_46b7ce;
-  ListControlProcedureDispatchEntry dispatch_46c065;
-  ListControlProcedureDispatchEntry dispatch_4680e7;
+  ListControlStoreEntry store_list_control_window;
+  ListControlStoreEntry store_action_dialog_constructor_dependencies_slot_1;
+  ListControlProcedureDispatchEntry dispatch_list_control_procedure_dependencies_slot_1;
+  ListControlProcedureDispatchEntry dispatch_list_control_procedure_dependencies_slot_2;
+  ListControlProcedureDispatchEntry dispatch_list_control_procedure_dependencies_slot_3;
+  ListControlProcedureDispatchEntry dispatch_list_control_procedure_dependencies_slot_4;
 };
 
 ListControlProcedureState& list_control_procedure_state() noexcept;
@@ -68,25 +68,25 @@ std::uint32_t __cdecl format_list_control_value_with_registers(
 
 // Native function 0x0046CE1C. Bind global receiver 0x004B68D8 at
 // WM_INITDIALOG and forward through 0x0046AA02.
-std::uint32_t __stdcall list_control_window_46ce1c(
+std::uint32_t __stdcall list_control_window_run_slot_1(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
 // Native function 0x0046CEA9. Bind global receiver 0x004B68DC at
 // WM_INITDIALOG and forward through 0x0046B7CE.
-std::uint32_t __stdcall list_control_window_46cea9(
+std::uint32_t __stdcall list_control_window_run_slot_2(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
 // Native function 0x0046CF36. Bind global receiver 0x004B68E0 at
 // WM_INITDIALOG and forward through 0x0046C065.
-std::uint32_t __stdcall list_control_window_46cf36(
+std::uint32_t __stdcall list_control_window_run_slot_3(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
 // Native function 0x0046D00B. Bind global receiver 0x004B68E4 at
 // WM_INITDIALOG and forward through 0x004680E7.
-std::uint32_t __stdcall list_control_window_46d00b(
+std::uint32_t __stdcall list_control_window_run_slot_4(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 

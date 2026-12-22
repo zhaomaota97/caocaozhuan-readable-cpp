@@ -19,7 +19,7 @@ constexpr char kUnsignedFormat48e270[] = {'%', 'u', '\0'};
 
 std::uint8_t* __fastcall default_record_coordinates(
     void* record, void*) noexcept {
-  return reinterpret_cast<std::uint8_t*>(pointer_offset_403360(record));
+  return reinterpret_cast<std::uint8_t*>(pointer_offset_default_coordinates(record));
 }
 
 std::uint32_t __cdecl default_string_length(const char* text) noexcept {
@@ -28,22 +28,22 @@ std::uint32_t __cdecl default_string_length(const char* text) noexcept {
 
 std::uint32_t __fastcall default_camera_x(
     const void* camera, void*) noexcept {
-  return field_u32_451a93(camera);
+  return field_u32_default_camera_x_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_camera_y(
     const void* camera, void*) noexcept {
-  return field_u32_451aa4(camera);
+  return field_u32_default_camera_y_slot_2(camera);
 }
 
 std::uint32_t __fastcall default_extent_x(
     const void* camera, void*) noexcept {
-  return field_u32_455e44(camera);
+  return field_u32_default_width(camera);
 }
 
 std::uint32_t __fastcall default_extent_y(
     const void* camera, void*) noexcept {
-  return field_u32_455e6b(camera);
+  return field_u32_default_height(camera);
 }
 
 void __cdecl default_set_surface_state(
@@ -140,10 +140,10 @@ void __cdecl draw_unit_coordinate_label(
   const auto* const camera = reinterpret_cast<const void*>(kWindowLayout4b4250);
   const auto pixel_x = static_cast<std::int32_t>(subtract_pixels(
       static_cast<std::uint32_t>(packed_x) * 0x30U,
-      access.camera_x_451a93(camera, nullptr)));
+      access.camera_x_animate_action_unit_frames(camera, nullptr)));
   const auto pixel_y = static_cast<std::int32_t>(subtract_pixels(
       static_cast<std::uint32_t>(packed_y) * 0x30U,
-      access.camera_y_451aa4(camera, nullptr)));
+      access.camera_y_animate_action_unit_frames(camera, nullptr)));
 
   access.format_fullwidth(buffer.data(), value);
   if (pixel_x < 0 ||

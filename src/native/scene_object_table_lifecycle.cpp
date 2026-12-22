@@ -14,7 +14,7 @@ constexpr std::size_t kSecondTableOffset = 0xa0U;
 constexpr std::size_t kTableBytes = 0x140U;
 
 void __cdecl release_scene_object_adapter(void* object) noexcept {
-  free_heap_block_481020(static_cast<std::uint32_t>(
+  free_heap_block_default_free_heap_block(static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(object)));
 }
 

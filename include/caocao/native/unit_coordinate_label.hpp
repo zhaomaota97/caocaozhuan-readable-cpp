@@ -25,8 +25,8 @@ using UnitCoordinateDrawEntry = void (__cdecl*)(
 struct UnitCoordinateLabelDependencies {
   UnitCoordinateRecordEntry record_coordinates;
   UnitCoordinateStringLengthEntry string_length;
-  UnitCoordinateCameraEntry camera_x_451a93;
-  UnitCoordinateCameraEntry camera_y_451aa4;
+  UnitCoordinateCameraEntry camera_x_animate_action_unit_frames;
+  UnitCoordinateCameraEntry camera_y_animate_action_unit_frames;
   UnitCoordinateCameraEntry extent_x;
   UnitCoordinateCameraEntry extent_y;
   UnitCoordinateFullwidthEntry format_fullwidth;

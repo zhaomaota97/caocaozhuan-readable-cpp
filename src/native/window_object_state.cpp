@@ -46,7 +46,7 @@ std::uint8_t* __fastcall default_global_object(
   }
   if (address == kGeometryObjectAddress) {
     std::size_t byte_count = 0;
-    return differential_global_object_4b4250(byte_count);
+    return differential_global_object_default_camera(byte_count);
   }
   return nullptr;
 }
@@ -170,7 +170,7 @@ void __fastcall hide_main_window_if_unmarked(
   if (load_value<std::uint32_t>(object, 0x08) != 0U) return;
   auto& hooks = window_object_state_dependencies();
   (void)hooks.show_window(
-      reinterpret_cast<void*>(hooks.main_window_4b5ff0), 0);
+      reinterpret_cast<void*>(hooks.main_window_window_object_state_dependencies), 0);
   store_value<std::uint32_t>(object, 0x08, 1U);
 }
 
@@ -184,7 +184,7 @@ void __fastcall reset_window_object_distance(
   auto& hooks = window_object_state_dependencies();
   const auto read_condition_word = [&hooks](std::size_t offset) {
     const auto* condition = hooks.global_object(kConditionObjectAddress);
-    const auto base = pointer_offset_461c90(condition);
+    const auto base = pointer_offset_reset_window_object_distance(condition);
     return load_value<std::uint32_t>(
         reinterpret_cast<const void*>(base), offset);
   };
@@ -205,7 +205,7 @@ void __fastcall reset_window_object_distance(
   store_value<std::uint32_t>(object, 0x4c, height);
 
   const auto* packed = hooks.global_object(kConditionObjectAddress);
-  const auto packed_base = pointer_offset_461c70(packed);
+  const auto packed_base = pointer_offset_default_map_dimensions(packed);
   const auto at_508 = load_value<std::uint8_t>(
       reinterpret_cast<const void*>(packed_base), 0);
   const auto at_509 = load_value<std::uint8_t>(
@@ -214,8 +214,8 @@ void __fastcall reset_window_object_distance(
   store_value<std::uint32_t>(object, 0x1c, at_509);
 
   const auto* geometry = hooks.global_object(kGeometryObjectAddress);
-  const auto columns = field_u32_455f7c(geometry);
-  const auto rows = field_u32_455fa3(geometry);
+  const auto columns = field_u32_initialize_map_render(geometry);
+  const auto rows = field_u32_initialize_map_window(geometry);
   store_value<std::uint32_t>(
       object, 0x20,
       load_value<std::uint32_t>(object, 0x18) - 1U +

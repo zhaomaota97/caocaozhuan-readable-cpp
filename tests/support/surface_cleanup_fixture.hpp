@@ -211,14 +211,14 @@ inline std::string run(const Vector& vector_value) {
          << hex8(state.surface_count);
   write_words(output, "surfaces", state.surfaces);
   write_words(output, "retained", state.retained_objects);
-  write_words(output, "objects", state.objects_4b7750);
+  write_words(output, "objects", state.objects_surface_initialization_snapshot);
   output << " main=" << hex8(state.main_device_context) << ','
          << hex8(state.main_map_mode) << ','
          << hex8(state.main_selected_0) << ','
          << hex8(state.main_selected_1) << ','
          << hex8(state.main_object_0) << ','
          << hex8(state.main_object_1) << " palette="
-         << hex8(state.palette_4b8bdc) << " events=";
+         << hex8(state.palette_palette_snapshot) << " events=";
   if (events.empty()) {
     output << "none";
   } else {

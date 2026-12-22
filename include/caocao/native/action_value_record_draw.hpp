@@ -58,17 +58,17 @@ using ActionValueRecordMapDrawEntry = void(__cdecl*)(
 
 struct ActionValueRecordDrawDependencies {
   ActionValueRecordDwordEntry record_class;
-  ActionValueRecordCoordinatesEntry coordinates_403360;
+  ActionValueRecordCoordinatesEntry coordinates_render_campaign_transition_second_page;
   ActionValueRecordClampEntry clamp_coordinates;
-  ActionValueRecordTripleEntry value_4065f0;
-  ActionValueRecordTripleEntry value_409680;
+  ActionValueRecordTripleEntry value_draw_action_value_record_slot_1;
+  ActionValueRecordTripleEntry value_draw_action_value_record_slot_2;
   ActionValueRecordByteEntry record_byte_2d;
   ActionValueRecordByteEntry record_byte_2c;
   ActionValueRecordNameEntry action_name;
-  ActionValueRecordByteEntry action_class_41df70;
+  ActionValueRecordByteEntry action_class_action_unit_card_draw_dependencies;
   ActionValueRecordClassTextEntry class_text;
-  ActionValueRecordDwordEntry camera_x_451a4f;
-  ActionValueRecordDwordEntry camera_y_451a60;
+  ActionValueRecordDwordEntry camera_x_action_panel_main_render_dependencies;
+  ActionValueRecordDwordEntry camera_y_action_panel_main_render_dependencies;
   ActionValueRecordDwordEntry attack_value;
   ActionValueRecordDwordEntry movement_value;
   ActionValueRecordSetterEntry set_text_state;
@@ -76,20 +76,20 @@ struct ActionValueRecordDrawDependencies {
   ActionValueRecordSetterEntry set_color;
   ActionValueRecordSetterEntry set_shadow_index;
   ActionValueRecordMoveEntry move_text;
-  ActionValueRecordTextEntry draw_text_40faa0;
+  ActionValueRecordTextEntry draw_text_draw_action_value_record;
   ActionValueRecordFrameEntry retain_frame;
   ActionValueRecordFrameEntry release_frame;
   ActionValueRecordDeadlineEntry set_deadline;
-  ActionValueRecordVoidEntry wait_42c4e0;
+  ActionValueRecordVoidEntry wait_animate_action_unit_frames;
   ActionValueRecordMapRegionEntry configure_map_region;
   ActionValueRecordSetterEntry store_map_state;
   ActionValueRecordCursorEntry resolve_map_cursor;
   ActionValueRecordMapEntry prepare_map;
-  ActionValueRecordMapEntry refresh_map_453e32;
+  ActionValueRecordMapEntry refresh_map_action_unit_card_draw_dependencies;
   ActionValueRecordGaugeEntry render_gauge;
-  ActionValueRecordLookupEntry lookup_47fa40;
+  ActionValueRecordLookupEntry lookup_draw_action_value_record;
   ActionValueRecordCaptureEntry capture_bitmap;
-  ActionValueRecordDrawEntry draw_bitmap_47e09b;
+  ActionValueRecordDrawEntry draw_bitmap_draw_map_viewport_border;
   ActionValueRecordMapDrawEntry draw_map_bitmap;
 };
 

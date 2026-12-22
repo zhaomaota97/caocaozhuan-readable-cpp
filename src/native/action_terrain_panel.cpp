@@ -129,7 +129,7 @@ std::uint8_t __fastcall default_first_byte(
 
 std::uint8_t __fastcall default_hit_shape(
     const void* record, void*) noexcept {
-  return field_u8_44f9a0(record);
+  return field_u8_default_class_table_byte(record);
 }
 
 std::uint16_t __fastcall default_identify_unit(
@@ -139,7 +139,7 @@ std::uint16_t __fastcall default_identify_unit(
 
 std::uint8_t __fastcall default_action_icon(
     const void* record, void*) noexcept {
-  return unit_action_icon_406947(record, nullptr);
+  return unit_action_icon_default_action_icon(record, nullptr);
 }
 
 std::uint8_t __fastcall default_find_unit(

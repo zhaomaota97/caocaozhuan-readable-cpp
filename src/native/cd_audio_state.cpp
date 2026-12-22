@@ -127,7 +127,7 @@ void __fastcall system_set_status_byte(
 }
 
 std::uint16_t __fastcall system_status_word(void* state) noexcept {
-  return field_u16_42a910(state);
+  return field_u16_compare_session_mode0(state);
 }
 
 CdAudioStateDependencies dependencies = {

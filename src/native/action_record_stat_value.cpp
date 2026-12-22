@@ -26,7 +26,7 @@ std::uint32_t __fastcall default_band_below_two(
 
 std::uint8_t __fastcall default_value_15(
     const void* entry, void*) noexcept {
-  return field_u8_41dd70(entry);
+  return field_u8_default_item_value(entry);
 }
 
 std::uint8_t __fastcall default_scaled_value(
@@ -42,7 +42,7 @@ std::uint32_t __fastcall default_early_flag(
 
 std::uint8_t __fastcall default_value_16(
     const void* entry, void*) noexcept {
-  return field_u8_41ddb0(entry);
+  return field_u8_default_entry_field_16(entry);
 }
 
 constexpr ActionRecordStatValueDependencies kDefaultDependencies = {

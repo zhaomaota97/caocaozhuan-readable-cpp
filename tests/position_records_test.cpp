@@ -45,7 +45,7 @@ void reset_scripts() {
   random_count = 0U;
   validation_count = 0U;
   validation_arguments_match = true;
-  status_record_dependencies().render_status_map_428b05 =
+  status_record_dependencies().render_status_map_status_record_dependencies =
       &render_status_map;
   status_record_dependencies().random_modulo = &scripted_random;
   status_record_dependencies().validate_map_footprint =

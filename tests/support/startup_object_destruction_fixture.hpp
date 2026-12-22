@@ -107,9 +107,9 @@ inline std::string run(const Vector& vector) {
 
   std::uint32_t result = 0;
   if (vector.operation == 0x0040133EU) {
-    result = destroy_startup_scene_40133e(context_object(), nullptr);
+    result = destroy_startup_scene_run_slot_2(context_object(), nullptr);
   } else if (vector.operation == 0x00403650U) {
-    result = destroy_startup_registry_403650(context_object(), nullptr);
+    result = destroy_startup_registry_startup_object_destruction(context_object(), nullptr);
   }
 
   reset_startup_scene_destruction_dependencies();

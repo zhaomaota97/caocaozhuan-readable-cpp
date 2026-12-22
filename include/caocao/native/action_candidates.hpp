@@ -46,12 +46,12 @@ struct ActionCandidateDependencies {
 ActionCandidateDependencies& action_candidate_dependencies() noexcept;
 void reset_action_candidate_dependencies() noexcept;
 
-std::uint8_t* __fastcall action_expand_candidates_43652e(
+std::uint8_t* __fastcall action_expand_candidates_default_expand_neighbors(
     const void* object, void* unused_edx, std::uint32_t unit,
     std::uint8_t flag, std::uint8_t* output, std::uint8_t mode,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept;
 
-std::uint8_t* __fastcall action_expand_candidates_435d06(
+std::uint8_t* __fastcall action_expand_candidates_default_expand_from_position(
     const void* object, void* unused_edx, std::uint16_t position,
     std::uint8_t shape, std::uint8_t* output, std::uint8_t filter,
     std::uint8_t first_limit, std::uint8_t second_limit) noexcept;

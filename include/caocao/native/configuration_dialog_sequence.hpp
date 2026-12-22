@@ -10,9 +10,9 @@ using ConfigurationOpenEntry = std::intptr_t (__fastcall*)(
 using ConfigurationDestroyEntry = void (__fastcall*)(void* object, void*);
 
 struct ConfigurationDialogSequenceDependencies {
-  ConfigurationConstructEntry construct_472cb0;
-  ConfigurationOpenEntry open_4680b2;
-  ConfigurationDestroyEntry destroy_472de0;
+  ConfigurationConstructEntry construct_configuration_dialog_sequence_dependencies;
+  ConfigurationOpenEntry open_configuration_dialog_sequence_dependencies;
+  ConfigurationDestroyEntry destroy_configuration_dialog_sequence_dependencies;
 };
 
 ConfigurationDialogSequenceDependencies&

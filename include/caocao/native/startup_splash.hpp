@@ -28,8 +28,8 @@ using SplashRenderOffsetEntry = void(__cdecl*)(
     std::uint32_t text_flag) noexcept;
 
 struct OffsetTextRenderDependencies {
-  SplashConfigureSurfaceEntry configure_surface_47d239;
-  SplashDrawTextEntry draw_text_41e9b4;
+  SplashConfigureSurfaceEntry configure_surface_render_campaign_transition;
+  SplashDrawTextEntry draw_text_render_campaign_transition;
 };
 
 OffsetTextRenderDependencies& offset_text_render_dependencies() noexcept;
@@ -46,7 +46,7 @@ struct StartupSplashDependencies {
   SplashClientRectEntry get_client_rect;
   SplashNoArgEntry refresh_rectangle;
   SplashRenderOffsetEntry render_offset;
-  SplashDrawTextEntry draw_text_41e9b4;
+  SplashDrawTextEntry draw_text_render_campaign_transition;
   SplashNoArgEntry restore_palette;
   SplashDeadlineEntry set_deadline;
   SplashDelayEntry delay;

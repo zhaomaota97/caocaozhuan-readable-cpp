@@ -193,14 +193,14 @@ class FlowHarness {
   static void __cdecl choose_new_game() noexcept {
     auto& self = active();
     self.event('h');
-    caocao::native::dialog_flow_state().status_48b4c8 =
+    caocao::native::dialog_flow_state().status_run_start_dialog_flow =
         static_cast<std::int32_t>(self.vector_.action_status);
   }
 
   static void __cdecl open_kankyou() noexcept {
     auto& self = active();
     self.event('k');
-    caocao::native::dialog_flow_state().status_48b4c8 =
+    caocao::native::dialog_flow_state().status_run_start_dialog_flow =
         static_cast<std::int32_t>(self.vector_.action_status);
   }
 
@@ -266,7 +266,7 @@ inline std::string format_flow_result(
   output += text({' ', 'd', 'i', 'a', 'l', 'o', 'g', 's', '='});
   output += std::to_string(result.dialog_count);
   output += text({' ', 's', 't', 'a', 't', 'u', 's', '='});
-  output += hex8(static_cast<std::uint32_t>(result.state.status_48b4c8));
+  output += hex8(static_cast<std::uint32_t>(result.state.status_run_start_dialog_flow));
   output += text({' ', 's', 'e', 'l', 'e', 'c', 't', 'e', 'd', '='});
   output += hex8(result.state.selected_option);
   output += text({' ', 'e', 'n', 'd', '='});

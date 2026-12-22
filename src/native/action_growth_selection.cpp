@@ -29,7 +29,7 @@ bool __fastcall default_active(const void* condition_record) noexcept {
 void default_store(
     void* action_record, std::uint32_t lane, std::uint32_t index,
     std::uint32_t value, std::uint32_t completion_flags) noexcept {
-  store_indexed_triplet_407d78(
+  store_indexed_triplet_default_store(
       action_record, lane, index, value, completion_flags);
 }
 

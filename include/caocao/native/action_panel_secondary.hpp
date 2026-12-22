@@ -38,10 +38,10 @@ using ActionPanelSecondarySoundEntry = std::uint32_t(__fastcall*)(
 
 struct ActionPanelSecondaryDependencies {
   ActionPanelSecondaryMarkerEntry record_has_marker;
-  ActionPanelSecondaryBitsEntry set_bits_4066c0;
+  ActionPanelSecondaryBitsEntry set_bits_update_action_panel_secondary;
   ActionPanelSecondaryByteEntry record_byte_2b;
   ActionPanelSecondaryRandomEntry random_less_than;
-  ActionPanelSecondaryDrawEntry draw_450984;
+  ActionPanelSecondaryDrawEntry draw_action_panel_secondary_dependencies;
   ActionPanelSecondaryFieldEntry attack_value;
   ActionPanelSecondaryLimitEntry apply_attack_limit;
   ActionPanelSecondaryFieldEntry movement_value;

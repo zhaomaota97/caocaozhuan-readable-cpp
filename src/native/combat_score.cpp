@@ -47,17 +47,17 @@ std::uint32_t __fastcall default_unit_chance(
 
 std::uint32_t __fastcall default_unit_class(
     const void* record, void*) noexcept {
-  return action_class_43b470(record, nullptr);
+  return action_class_default_action_class(record, nullptr);
 }
 
 std::uint32_t __fastcall default_unit_attack(
     const void* record, void*) noexcept {
-  return unit_stat_43f4fe(record, nullptr);
+  return unit_stat_default_unit_stat_slot_1(record, nullptr);
 }
 
 std::uint32_t __fastcall default_unit_defense(
     const void* record, void*) noexcept {
-  return unit_stat_43f595(record, nullptr);
+  return unit_stat_default_unit_stat_slot_2(record, nullptr);
 }
 
 std::uint32_t __fastcall default_source_record_byte(
@@ -87,12 +87,12 @@ std::uint8_t __fastcall default_marker_value(
 
 std::uint32_t __fastcall default_unit_action_index(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uint32_t __fastcall default_unit_capacity(
     const void* record, void*) noexcept {
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uint32_t __cdecl default_random_below(std::uint32_t limit) noexcept {

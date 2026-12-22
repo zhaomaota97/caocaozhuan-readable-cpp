@@ -38,10 +38,10 @@ void __fastcall mark_action_sound_result(
     void* object, void* unused_edx, std::uint8_t sound) noexcept {
   (void)unused_edx;
   auto& hooks = action_sound_result_dependencies();
-  const auto result = hooks.dispatch_41dc43(
+  const auto result = hooks.dispatch_action_sound_result_dependencies(
       reinterpret_cast<void*>(kActionSoundState), nullptr, sound,
       static_cast<std::uint8_t*>(object)[4], 1, 0);
-  if (result != 0U) hooks.set_bits_442718(object, nullptr, 6U);
+  if (result != 0U) hooks.set_bits_action_restore_unit_dependencies(object, nullptr, 6U);
 }
 
 }  // namespace caocao::native

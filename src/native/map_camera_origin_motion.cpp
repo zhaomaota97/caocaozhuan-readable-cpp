@@ -49,7 +49,7 @@ void __fastcall default_refresh(
 }
 
 std::uint32_t __cdecl default_wait() noexcept {
-  return invoke_fixed_4b7518_476882();
+  return invoke_fixed_default_wait();
 }
 
 void __fastcall default_animate(
@@ -115,21 +115,21 @@ void __fastcall prepare_map_origin_motion(
 
   auto& hooks = map_camera_origin_motion_dependencies();
   if (x != 0xFFU && y != 0xFFU) {
-    hooks.refresh_453b48(object, nullptr, x, y, extent, extent);
+    hooks.refresh_campaign_transition_tile_dependencies(object, nullptr, x, y, extent, extent);
   }
-  (void)hooks.wait_476882();
+  (void)hooks.wait_map_camera_origin_motion_dependencies();
 }
 
 void __fastcall animate_map_origin(
     void* object, void* unused_edx, std::uint32_t target_x,
     std::uint32_t target_y) noexcept {
   (void)unused_edx;
-  auto x = pixel_origin_byte(field_u32_455da8(object));
-  auto y = pixel_origin_byte(field_u32_455dcf(object));
+  auto x = pixel_origin_byte(field_u32_handle_window_size_message_slot_1(object));
+  auto y = pixel_origin_byte(field_u32_handle_window_size_message_slot_2(object));
   const auto requested_x = static_cast<std::uint8_t>(target_x);
   const auto requested_y = static_cast<std::uint8_t>(target_y);
   auto& hooks = map_camera_origin_motion_dependencies();
-  hooks.prepare_45461c(object, nullptr);
+  hooks.prepare_map_camera_origin_motion_dependencies(object, nullptr);
 
   while (x != requested_x || y != requested_y) {
     const auto x_step = step_size(movement_step(x, requested_x));
@@ -150,7 +150,7 @@ void __fastcall recenter_map_origin(
   const auto target_x = static_cast<std::uint32_t>(
       signed_value(load_u32(object, 0x48U)) /
       static_cast<std::int32_t>(kCellPixels));
-  map_camera_origin_motion_dependencies().animate_454cef(
+  map_camera_origin_motion_dependencies().animate_map_camera_origin_motion_dependencies(
       object, unused_edx, target_x, target_y);
 }
 

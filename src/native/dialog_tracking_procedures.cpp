@@ -19,11 +19,11 @@ constexpr std::uintptr_t kCharBoldProcedure = 0x004746ADU;
 
 void* default_allocate_receiver_map(std::uint32_t size) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      allocate_heap_block_480fe0(size)));
+      allocate_heap_block_default_allocate(size)));
 }
 
 void* __fastcall default_initialize_receiver_map(void* allocation) noexcept {
-  return clear_first_u32_40b8c0(allocation);
+  return clear_first_u32_default_initialize_receiver_map(allocation);
 }
 
 std::uint32_t __fastcall default_register_receiver(
@@ -42,7 +42,7 @@ void __cdecl default_reparent(void* parent) noexcept {
 
 void __cdecl default_repaint(
     void* window, std::uintptr_t) noexcept {
-  repaint_window_47257e(window);
+  repaint_window_default_refresh_window(window);
 }
 
 #if defined(_M_IX86)

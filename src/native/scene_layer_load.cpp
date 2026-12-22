@@ -20,8 +20,8 @@ std::uint32_t __fastcall default_advance(
 }
 
 constexpr SceneLayerLoadDependencies kDefaultDependencies = {
-    &forward_41921f,
-    &forward_419167,
+    &forward_run_slot_5,
+    &forward_default_read_file,
     &default_advance,
 };
 SceneLayerLoadDependencies dependencies = kDefaultDependencies;

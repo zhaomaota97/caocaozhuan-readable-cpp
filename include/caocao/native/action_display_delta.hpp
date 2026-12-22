@@ -14,7 +14,7 @@ using ActionDisplayLimitEntry = std::uint32_t (__fastcall*)(
 struct ActionDisplayDeltaDependencies {
   ActionDisplayRecordEntry select_action_record;
   ActionDisplayByteEntry item_condition;
-  ActionDisplayByteEntry item_value_41dd70;
+  ActionDisplayByteEntry item_value_action_display_delta_dependencies;
   ActionDisplayLimitEntry limit_500;
   ActionDisplayLimitEntry limit_250;
 };

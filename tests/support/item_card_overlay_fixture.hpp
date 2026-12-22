@@ -278,11 +278,11 @@ inline std::vector<Vector> load_vectors(const char* path) {
 
 inline void set_camera(const Vector& vector) {
   auto layout = caocao::native::window_layout_snapshot();
-  layout.rectangle_4b4250.fill(0U);
-  std::memcpy(layout.rectangle_4b4250.data(), &vector.camera_mode, 4U);
-  std::memcpy(layout.rectangle_4b4250.data() + 0x14,
+  layout.rectangle_run.fill(0U);
+  std::memcpy(layout.rectangle_run.data(), &vector.camera_mode, 4U);
+  std::memcpy(layout.rectangle_run.data() + 0x14,
               &vector.camera_width, 4U);
-  std::memcpy(layout.rectangle_4b4250.data() + 0x18,
+  std::memcpy(layout.rectangle_run.data() + 0x18,
               &vector.camera_height, 4U);
   caocao::native::set_window_layout_state(layout);
 }
@@ -325,7 +325,7 @@ inline std::string run_offset(const Vector& vector) {
   set_camera(vector);
   const auto defaults = caocao::native::item_card_offset_bitmap_dependencies();
   caocao::native::item_card_offset_bitmap_dependencies() = {
-      defaults.mode, defaults.width_455e44, defaults.height_455e6b,
+      defaults.mode, defaults.width_campaign_transition_dependencies, defaults.height_campaign_transition_dependencies,
       &set_clip, &configure_primary, &draw_bitmap};
   caocao::native::draw_map_offset_bitmap(
       vector.icon_x, vector.icon_y, vector.icon_width, vector.icon_height,

@@ -32,16 +32,16 @@ using UnitFrameAnimationWaitEntry = void (__cdecl*)() noexcept;
 struct UnitFrameAnimationDependencies {
   UnitFrameAnimationTableEntry table_930;
   UnitFrameAnimationTableEntry table_950;
-  UnitFrameAnimationCaptureEntry capture_432e7d;
+  UnitFrameAnimationCaptureEntry capture_unit_frame_animation_dependencies;
   UnitFrameAnimationContainerEntry container;
   UnitFrameAnimationRecordWidthEntry record_width;
   UnitFrameAnimationDecodeEntry decode;
   UnitFrameAnimationFrameEntry retain;
   UnitFrameAnimationBlendEntry blend;
-  UnitFrameAnimationDrawEntry draw_47e09b;
-  UnitFrameAnimationFrameEntry release_41e5f6;
-  UnitFrameAnimationDeadlineEntry deadline_403340;
-  UnitFrameAnimationWaitEntry wait_42c4e0;
+  UnitFrameAnimationDrawEntry draw_animate_unit_frame;
+  UnitFrameAnimationFrameEntry release_animate_unit_frame;
+  UnitFrameAnimationDeadlineEntry deadline_unit_frame_animation_dependencies;
+  UnitFrameAnimationWaitEntry wait_animate_action_unit_frames;
 };
 
 using UnitFrameMoveDrawEntry = void (__fastcall*)(
@@ -51,13 +51,13 @@ using UnitFrameMoveAnimateEntry = void (__fastcall*)(
     std::uint32_t prepare, std::uint32_t animate) noexcept;
 
 struct UnitFrameMovementDependencies {
-  UnitFrameMoveDrawEntry draw_432e21;
-  UnitFrameMoveDrawEntry capture_432e7d;
-  UnitFrameMoveAnimateEntry animate_432ed9;
+  UnitFrameMoveDrawEntry draw_unit_frame_movement_dependencies;
+  UnitFrameMoveDrawEntry capture_unit_frame_animation_dependencies;
+  UnitFrameMoveAnimateEntry animate_show_unit_frame;
   UnitFrameAnimationFrameEntry retain;
-  UnitFrameAnimationFrameEntry release_41e5f6;
-  UnitFrameAnimationDeadlineEntry deadline_403340;
-  UnitFrameAnimationWaitEntry wait_42c4e0;
+  UnitFrameAnimationFrameEntry release_animate_unit_frame;
+  UnitFrameAnimationDeadlineEntry deadline_unit_frame_animation_dependencies;
+  UnitFrameAnimationWaitEntry wait_animate_action_unit_frames;
 };
 
 using UnitFramePresencePaletteEntry = void (__cdecl*)(
@@ -69,14 +69,14 @@ struct UnitFramePresenceDependencies {
   UnitFrameAnimationTableEntry table_950;
   UnitFrameAnimationContainerEntry container;
   UnitFrameAnimationBlendEntry blend;
-  UnitFrameAnimationDrawEntry draw_47e09b;
-  UnitFrameMoveDrawEntry draw_432e21;
-  UnitFrameMoveAnimateEntry animate_432ed9;
+  UnitFrameAnimationDrawEntry draw_animate_unit_frame;
+  UnitFrameMoveDrawEntry draw_unit_frame_movement_dependencies;
+  UnitFrameMoveAnimateEntry animate_show_unit_frame;
   UnitFrameAnimationFrameEntry retain;
-  UnitFrameAnimationFrameEntry release_41e5f6;
-  UnitFrameAnimationDeadlineEntry deadline_403340;
-  UnitFrameAnimationWaitEntry wait_42c4e0;
-  UnitFramePresencePaletteEntry palette_47e9f1;
+  UnitFrameAnimationFrameEntry release_animate_unit_frame;
+  UnitFrameAnimationDeadlineEntry deadline_unit_frame_animation_dependencies;
+  UnitFrameAnimationWaitEntry wait_animate_action_unit_frames;
+  UnitFramePresencePaletteEntry palette_unit_frame_presence_dependencies;
 };
 
 UnitFrameAnimationDependencies& unit_frame_animation_dependencies() noexcept;

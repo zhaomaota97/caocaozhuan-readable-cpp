@@ -103,18 +103,18 @@ void load_palette_resource(
   auto& state = palette_blend_state();
   (void)dependencies.decode_resource(
       resource.data(), nullptr, static_cast<std::int32_t>(index & 0xffffU),
-      state.palette_497770.data());
+      state.palette_run.data());
   (void)dependencies.close_resource(handle);
 
-  for (auto& component : state.palette_497770) component >>= 4U;
-  dependencies.rebuild_reverse(state.palette_497770.data());
+  for (auto& component : state.palette_run) component >>= 4U;
+  dependencies.rebuild_reverse(state.palette_run.data());
   (void)dependencies.close_resource(handle);
 }
 
 void animate_loaded_palette() noexcept {
   dependencies.set_surface_mode(7U);
   dependencies.animate_palette(
-      10, 0xecU, palette_blend_state().palette_497770.data() + 0x1eU);
+      10, 0xecU, palette_blend_state().palette_run.data() + 0x1eU);
 }
 
 void refresh_loaded_palette() noexcept {

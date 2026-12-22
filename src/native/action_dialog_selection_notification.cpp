@@ -211,7 +211,7 @@ void update_selected_action(
   if (state_result == -1 || selected == current) return;
 
   if (window_was_provided) {
-    hooks.sound_4746ad(
+    hooks.sound_commit_action_dialog_action(
         reinterpret_cast<void*>(kFixedSoundState), nullptr, 0);
   }
   store_pointer(receiver, kSelectedRecordOffset, selected);
@@ -226,11 +226,11 @@ void update_selected_action(
 
   hooks.select_surface(0x10);
   hooks.set_surface_mode(7U);
-  hooks.configure_surface_47d1f1(4U, 0x12U, 0U);
+  hooks.configure_surface_render_title_list_row(4U, 0x12U, 0U);
   const auto bitmap = reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(hooks.probe(
           reinterpret_cast<void*>(kOverviewContainer), nullptr)));
-  hooks.draw_bitmap_47e09b(
+  hooks.draw_bitmap_draw_map_viewport_border(
       0, 0, hooks.surface_width(), static_cast<std::int32_t>(
           hooks.surface_height()), bitmap);
   hooks.select_surface(0);
@@ -265,7 +265,7 @@ void __fastcall notify_action_dialog_selection(
 
   switch (static_cast<std::uint16_t>(code)) {
     case 7:
-      hooks.sound_4746ad(
+      hooks.sound_commit_action_dialog_action(
           reinterpret_cast<void*>(kFixedSoundState), nullptr, 0);
       break;
     case 9:
@@ -273,7 +273,7 @@ void __fastcall notify_action_dialog_selection(
       break;
     case 10:
       if (hooks.get_focus() == list) {
-        hooks.sound_4746ad(
+        hooks.sound_commit_action_dialog_action(
             reinterpret_cast<void*>(kFixedSoundState), nullptr, 1);
       }
       break;

@@ -36,7 +36,7 @@ std::uint32_t __fastcall default_action_reach(
 }
 
 std::uint32_t __fastcall default_read_limit_field(void* object, void*) noexcept {
-  return field_u32_472840(object);
+  return field_u32_default_movement_value(object);
 }
 
 void __fastcall default_process_draw_item(void*, void*, void*) noexcept {}
@@ -58,7 +58,7 @@ std::uint32_t __stdcall default_set_text_color(
 
 void* __fastcall default_get_image_list(void* holder, void*) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      field_u32_45f670(holder)));
+      field_u32_add_available_actions(holder)));
 }
 
 void __fastcall default_refresh_columns(void*, void*) noexcept {}
@@ -97,7 +97,7 @@ std::uint8_t __fastcall default_marker_value(
 
 std::uint32_t __fastcall default_read_unit_index(
     void* object, void*) noexcept {
-  return field_u32_45f670(object);
+  return field_u32_add_available_actions(object);
 }
 
 constexpr ActionDialogRuntimeDependencies kDefaultDependencies = {
@@ -192,7 +192,7 @@ void* action_dialog_runtime_stat_image_list_holder() noexcept {
   return stat_image_list_holder.data();
 }
 
-std::uint32_t __fastcall paint_action_dialog_item_4663f9(
+std::uint32_t __fastcall paint_action_dialog_item_default_paint_item(
     void* object, void*, void* device_context, void* window) noexcept {
   auto& hooks = dependencies;
   void* const item = hooks.get_item(load_pointer(object, 0x0cU), 0x564);

@@ -46,22 +46,22 @@ using MapSelectionSelectEntry = void(__cdecl*)(std::uint32_t identity) noexcept;
 
 struct MapSelectionInteractionDependencies {
   MapSelectionInitializeEntry initialize_pair;
-  MapSelectionExitEntry register_exit_481100;
+  MapSelectionExitEntry register_exit_map_cursor_position_dependencies;
   MapSelectionSendMessageEntry send_message;
   MapSelectionReceiverEntry refresh_map_state;
   MapSelectionReceiverEntry refresh_cursor;
-  MapSelectionCursorUpdateEntry update_cursor_454003;
+  MapSelectionCursorUpdateEntry update_cursor_select_map_interaction;
   MapSelectionCopyEntry copy_coordinates;
   MapSelectionOccupantEntry occupant;
-  MapSelectionQueryEntry interaction_code_42c56b;
+  MapSelectionQueryEntry interaction_code_select_map_interaction;
   MapSelectionNoArgEntry pump_message;
   MapSelectionMapStateEntry map_interaction_state;
   MapSelectionTimingEntry timing_ready;
   MapSelectionIncrementEntry increment_record_05;
-  MapSelectionReceiverEntry refresh_map_region_453b13;
+  MapSelectionReceiverEntry refresh_map_region_default_refresh_map;
   MapSelectionDelayEntry start_delay;
   MapSelectionUnitByteEntry unit_configuration;
-  MapSelectionContainerEntry lookup_container_47fa40;
+  MapSelectionContainerEntry lookup_container_render_map_region;
   MapSelectionReceiverEntry reset_panel;
   MapSelectionPanelEntry render_panel;
   MapSelectionPredicateEntry unit_flag;

@@ -26,7 +26,7 @@ std::uint32_t __cdecl default_compare_pair(
 
 std::uint32_t __fastcall default_state(
     const void* object, void*) noexcept {
-  return field_u8_425ad0(object);
+  return field_u8_default_unit_status(object);
 }
 
 std::uint8_t* __fastcall default_copy_pair(

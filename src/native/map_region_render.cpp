@@ -50,7 +50,7 @@ std::uintptr_t advance(std::uintptr_t address,
       static_cast<std::uint32_t>(offset));
 }
 
-std::uintptr_t __fastcall default_lookup_container_47fa40(
+std::uintptr_t __fastcall default_lookup_container_map_camera_slot_1(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
   return static_cast<std::uintptr_t>(container_extent_pointer(
@@ -58,7 +58,7 @@ std::uintptr_t __fastcall default_lookup_container_47fa40(
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return global_state_snapshot().value_4b422c;
+  return global_state_snapshot().value_default_map_width;
 }
 
 void __cdecl default_retain_frame() noexcept {
@@ -107,7 +107,7 @@ void __cdecl default_draw_unit(
 }
 
 constexpr MapRegionRenderDependencies kDefaultDependencies = {
-    &default_lookup_container_47fa40,
+    &default_lookup_container_map_camera_slot_1,
     &default_map_width,
     &default_retain_frame,
     &default_pump_message,
@@ -151,19 +151,19 @@ void __fastcall render_map_region(
       static_cast<std::uint32_t>(base_row) *
           static_cast<std::uint32_t>(map_width);
 
-  auto map_bitmap = hooks.lookup_container_47fa40(
+  auto map_bitmap = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapBitmapContainer), unused_edx,
       0U, 0U, 4U) + static_cast<std::uintptr_t>(cell_index) * 0x900U;
-  auto occupied_layer = hooks.lookup_container_47fa40(
+  auto occupied_layer = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapLayerContainer), unused_edx,
       0U, 0U, 4U) + 0xc80U + cell_index;
-  auto marker_layer = hooks.lookup_container_47fa40(
+  auto marker_layer = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapLayerContainer), unused_edx,
       0U, 0U, 4U) + 0x12c0U + cell_index;
-  auto overlay_layer = hooks.lookup_container_47fa40(
+  auto overlay_layer = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapLayerContainer), unused_edx,
       0U, 0U, 4U) + 0x1f40U + cell_index;
-  auto fixed_marker = hooks.lookup_container_47fa40(
+  auto fixed_marker = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapMarkerContainer), unused_edx,
       0U, 0U, 4U) + cell_index;
 
@@ -186,7 +186,7 @@ void __fastcall render_map_region(
               object, unused_edx, local_x, local_y) == 0U) {
         if (load_u32(object, 0x64U) == 0U &&
             load_u32(object, 0x68U) == 0U) {
-          hooks.draw_bitmap_451913(
+          hooks.draw_bitmap_render_map_region(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +
@@ -204,7 +204,7 @@ void __fastcall render_map_region(
                 static_cast<std::uint8_t>('('));
           }
         } else {
-          hooks.draw_bitmap_451913(
+          hooks.draw_bitmap_render_map_region(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +
@@ -223,10 +223,10 @@ void __fastcall render_map_region(
           }
           if (load_u8(object, 0x1b85U) != 0xffU &&
               byte_at(fixed_marker) != 0U) {
-            const auto bitmap = hooks.lookup_container_47fa40(
+            const auto bitmap = hooks.lookup_container_render_map_region(
                 reinterpret_cast<void*>(kTextureContainer), unused_edx,
                 0xcc0U, 0U, 4U);
-            hooks.draw_bitmap_451913(
+            hooks.draw_bitmap_render_map_region(
                 signed_value(static_cast<std::uint32_t>(local_x) +
                              load_u32(object, 0x3cU)),
                 signed_value(static_cast<std::uint32_t>(local_y) +
@@ -245,7 +245,7 @@ void __fastcall render_map_region(
               byte_at(overlay_layer));
         }
         if (load_u8(object, 0x6cU) != 0xffU) {
-          hooks.draw_bitmap_451913(
+          hooks.draw_bitmap_render_map_region(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +
@@ -253,17 +253,17 @@ void __fastcall render_map_region(
               0x30U, 0x30,
               static_cast<const std::uint8_t*>(object) + 0x6fU, 4U);
         }
-        if (hooks.selection_451ecd(
+        if (hooks.selection_map_region_render_dependencies(
                 object, unused_edx, static_cast<std::uint32_t>(local_x),
                 static_cast<std::uint32_t>(local_y)) != 0U) {
           const auto selected = static_cast<std::uint32_t>(local_x / 0x30) ==
                   load_u8(object, 0x54U) &&
               static_cast<std::uint32_t>(local_y / 0x30) ==
                   load_u8(object, 0x55U);
-          const auto bitmap = hooks.lookup_container_47fa40(
+          const auto bitmap = hooks.lookup_container_render_map_region(
               reinterpret_cast<void*>(kTextureContainer), unused_edx,
               selected ? 0x1ec0U : 0x15c0U, 0U, 4U);
-          hooks.draw_bitmap_451913(
+          hooks.draw_bitmap_render_map_region(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +
@@ -281,7 +281,7 @@ void __fastcall render_map_region(
                            load_u32(object, 0x40U)), unit_index);
         }
         if (load_u8(object, 0x6dU) != 0xffU) {
-          hooks.draw_bitmap_451913(
+          hooks.draw_bitmap_render_map_region(
               signed_value(static_cast<std::uint32_t>(local_x) +
                            load_u32(object, 0x3cU)),
               signed_value(static_cast<std::uint32_t>(local_y) +

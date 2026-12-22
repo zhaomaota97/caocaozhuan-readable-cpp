@@ -146,7 +146,7 @@ inline std::string run(const Vector& vector) {
   state.events.clear();
   using namespace caocao::native;
   action_dialog_initialization_dependencies() = dependencies();
-  initialize_action_dialog_46aeb8(object.data(), nullptr);
+  initialize_action_dialog_default_initialize(object.data(), nullptr);
   reset_action_dialog_initialization_dependencies();
   return state.events;
 }

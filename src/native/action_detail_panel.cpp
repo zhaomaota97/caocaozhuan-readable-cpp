@@ -128,7 +128,7 @@ void __fastcall default_format_unit_text(
 
 std::uint8_t __fastcall default_color_field(
     const void* entry, void*) noexcept {
-  return field_u8_472c70(entry);
+  return field_u8_default_color_field(entry);
 }
 
 void __fastcall default_set_color(

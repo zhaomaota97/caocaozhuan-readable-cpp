@@ -74,7 +74,7 @@ std::uint32_t __cdecl default_class_16(std::uint32_t value) noexcept {
 
 std::uint8_t __fastcall default_class_state(
     const void* record, void*) noexcept {
-  return field_u8_43e320(record);
+  return field_u8_default_state(record);
 }
 
 std::uint8_t __fastcall default_item_condition(
@@ -143,7 +143,7 @@ void set_color(ActionPanelTextRenderDependencies& hooks,
 
 void draw_text(ActionPanelTextRenderDependencies& hooks,
                std::uint32_t text) noexcept {
-  hooks.draw_text_40faa0(fixed_surface(), native_text(text));
+  hooks.draw_text_draw_action_value_record(fixed_surface(), native_text(text));
 }
 
 void draw_value(ActionPanelTextRenderDependencies& hooks,
@@ -153,7 +153,7 @@ void draw_value(ActionPanelTextRenderDependencies& hooks,
 
 void draw_variable_text(ActionPanelTextRenderDependencies& hooks,
                         const std::uint8_t* text) noexcept {
-  hooks.draw_text_40faa0(fixed_surface(), text);
+  hooks.draw_text_draw_action_value_record(fixed_surface(), text);
 }
 
 void draw_variable_value(ActionPanelTextRenderDependencies& hooks,

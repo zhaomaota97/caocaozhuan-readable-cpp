@@ -235,7 +235,7 @@ void reset_action_panel_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall refresh_action_panel_478688(
+void __fastcall refresh_action_panel_default_refresh_panel(
     void* action_record, void*, void* dialog) noexcept {
   auto& hooks = action_panel_refresh_dependencies();
   const auto selected = selected_action_list_index();
@@ -276,7 +276,7 @@ void __fastcall refresh_action_panel_478688(
   std::array<char, 100> level_text{};
   (void)hooks.set_window_text(
       control(hooks, dialog, 0x3F9),
-      reinterpret_cast<const char*>(format_signed_radix_4758d0(
+      reinterpret_cast<const char*>(format_signed_radix_refresh_action_panel(
           static_cast<const std::uint8_t*>(action_record)[0x2C],
           reinterpret_cast<std::uint8_t*>(level_text.data()), 10U)));
 

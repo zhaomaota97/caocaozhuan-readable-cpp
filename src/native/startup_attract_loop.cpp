@@ -232,7 +232,7 @@ std::uint32_t __cdecl prepare_startup_title() noexcept {
 
   holder = access.query_holder(
       native_pointer(0x004AAB68U), nullptr, 0U, 0U, 4U);
-  access.draw_bitmap_47e09b(0U, 0x28U, 0x280U, 400U, holder);
+  access.draw_bitmap_draw_map_viewport_border(0U, 0x28U, 0x280U, 400U, holder);
   while (access.read_logo_loop() > 0U) {
     access.wait_tick();
   }

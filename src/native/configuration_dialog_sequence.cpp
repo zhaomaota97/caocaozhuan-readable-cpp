@@ -45,9 +45,9 @@ void __cdecl run_configuration_dialog(
     void* instance, void* parent) noexcept {
   auto& access = configuration_dialog_sequence_dependencies();
   std::array<std::uint8_t, 0xEA4> object;
-  access.construct_472cb0(object.data(), nullptr);
-  (void)access.open_4680b2(object.data(), nullptr, instance, parent);
-  access.destroy_472de0(object.data(), nullptr);
+  access.construct_configuration_dialog_sequence_dependencies(object.data(), nullptr);
+  (void)access.open_configuration_dialog_sequence_dependencies(object.data(), nullptr, instance, parent);
+  access.destroy_configuration_dialog_sequence_dependencies(object.data(), nullptr);
 }
 
 }  // namespace caocao::native

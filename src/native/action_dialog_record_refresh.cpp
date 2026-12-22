@@ -13,30 +13,30 @@ constexpr std::size_t kRecordCount = 200U;
 constexpr std::size_t kRecordStride = 8U;
 constexpr std::size_t kValueOffset = 4U;
 
-std::uint32_t __fastcall field_472f30(
+std::uint32_t __fastcall field_action_dialog_record_refresh_dependencies(
     const void* holder, void*) noexcept {
   using Entry = std::uint32_t(__fastcall*)(const void*, void*);
   return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00472F30U))(
       holder, nullptr);
 }
 
-std::uint32_t __fastcall predicate_407907(
+std::uint32_t __fastcall predicate_action_dialog_record_refresh_dependencies(
     void* controller, void*, std::uint32_t action) noexcept {
   using Entry = std::uint32_t(__fastcall*)(void*, void*, std::uint32_t);
   return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00407907U))(
       controller, nullptr, action);
 }
 
-void __fastcall refresh_46403f(void* receiver, void*) noexcept {
+void __fastcall refresh_action_dialog_record_refresh_dependencies(void* receiver, void*) noexcept {
   using Entry = void(__fastcall*)(void*, void*);
   reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046403FU))(
       receiver, nullptr);
 }
 
 constexpr ActionDialogRecordRefreshDependencies kDefaultDependencies = {
-    &field_472f30,
-    &predicate_407907,
-    &refresh_46403f,
+    &field_action_dialog_record_refresh_dependencies,
+    &predicate_action_dialog_record_refresh_dependencies,
+    &refresh_action_dialog_record_refresh_dependencies,
 };
 
 ActionDialogRecordRefreshDependencies dependencies = kDefaultDependencies;
@@ -75,7 +75,7 @@ void __fastcall refresh_action_dialog_records(
   auto& hooks = dependencies;
   const auto holder = load_value<const void*>(receiver, kHolderOffset);
   auto* const controller = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      hooks.field_472f30(holder, nullptr)));
+      hooks.field_action_dialog_record_refresh_dependencies(holder, nullptr)));
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   for (std::int32_t index = 0; index < static_cast<std::int32_t>(kRecordCount);
        ++index) {
@@ -85,10 +85,10 @@ void __fastcall refresh_action_dialog_records(
     if (action != 0xffU) {
       store_value<std::uint32_t>(
           receiver, offset + kValueOffset,
-          hooks.predicate_407907(controller, nullptr, action));
+          hooks.predicate_action_dialog_record_refresh_dependencies(controller, nullptr, action));
     }
   }
-  hooks.refresh_46403f(receiver, nullptr);
+  hooks.refresh_action_dialog_record_refresh_dependencies(receiver, nullptr);
 }
 
 }  // namespace caocao::native

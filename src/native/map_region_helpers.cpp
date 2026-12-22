@@ -14,7 +14,7 @@ namespace {
 
 constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
 
-std::uintptr_t __fastcall default_lookup_container_47fa40(
+std::uintptr_t __fastcall default_lookup_container_map_camera_slot_1(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
   return static_cast<std::uintptr_t>(container_extent_pointer(
@@ -50,7 +50,7 @@ constexpr MapMarkerDependencies kDefaultMarkerDependencies = {
     &default_draw_surface_bitmap};
 
 constexpr MapOverlayDependencies kDefaultOverlayDependencies = {
-    &default_lookup_container_47fa40,
+    &default_lookup_container_map_camera_slot_1,
     &default_condition_mode,
     &default_draw_bitmap};
 
@@ -91,8 +91,8 @@ void __fastcall draw_map_marker(
     }
   }
   auto& hooks = map_marker_dependencies();
-  hooks.configure_surface_47d1f1(4U, 0x1fU, 0U);
-  hooks.draw_bitmap_47e09b(
+  hooks.configure_surface_render_title_list_row(4U, 0x1fU, 0U);
+  hooks.draw_bitmap_draw_map_viewport_border(
       x, y, 0x30U, 0x30, bytes + 0x126fU);
 }
 
@@ -145,10 +145,10 @@ void __cdecl draw_map_overlay(
     default:
       return;
   }
-  const auto bitmap = hooks.lookup_container_47fa40(
+  const auto bitmap = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kTextureContainer), nullptr,
       offset, 0U, 4U);
-  hooks.draw_bitmap_451913(
+  hooks.draw_bitmap_render_map_region(
       x, y, 0x30U, 0x30,
       reinterpret_cast<const std::uint8_t*>(bitmap), 4U);
 }

@@ -18,8 +18,8 @@ std::uint8_t __cdecl default_tile_action_code(
 }
 
 const ActionChanceDependencies kDefaultDependencies = {
-    &action_class_43b470,
-    &pointer_offset_403360,
+    &action_class_default_action_class,
+    &pointer_offset_default_coordinates,
     &default_tile_action_code,
     reinterpret_cast<const std::uint8_t*>(kClassTableBase),
 };
@@ -51,7 +51,7 @@ std::uint32_t __fastcall unit_chance_stat(
   const auto* const row =
       hooks.class_table + static_cast<std::uint32_t>(table_class) *
                               kClassTableStride;
-  const auto value = indexed_byte_443090(row, action_code);
+  const auto value = indexed_byte_unit_chance_stat(row, action_code);
   return value == 0xFFU ? 0U : value;
 }
 

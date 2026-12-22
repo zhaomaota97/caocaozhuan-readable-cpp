@@ -18,7 +18,7 @@ constexpr std::size_t kSequenceRecordStride = 0x40U;
 constexpr std::size_t kSequenceRecordCount = 0x73U;
 
 void __cdecl default_free(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 void __fastcall default_destroy_tail(void* object, void*) noexcept {
@@ -83,10 +83,10 @@ void __fastcall destroy_sequence_storage(
                     static_cast<std::uintptr_t>(pointer_array) +
                     index * sizeof(std::uint32_t)),
                 sizeof(pointer));
-    hooks.free_heap_block_481020(pointer);
+    hooks.free_heap_block_default_free_heap_block(pointer);
   }
-  hooks.free_heap_block_481020(pointer_array);
-  hooks.free_heap_block_481020(load_u32(object, 0x20U));
+  hooks.free_heap_block_default_free_heap_block(pointer_array);
+  hooks.free_heap_block_default_free_heap_block(load_u32(object, 0x20U));
   hooks.destroy_tail(
       static_cast<std::uint8_t*>(object) + 0x04U, nullptr);
 }

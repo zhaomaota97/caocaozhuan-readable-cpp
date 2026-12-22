@@ -230,7 +230,7 @@ inline std::string run(const Vector& vector) {
     }
     write_words(output, "widths", state.widths);
     write_words(output, "heights", state.heights);
-    write_words(output, "objects", state.objects_4b7750);
+    write_words(output, "objects", state.objects_surface_initialization_snapshot);
     write_words(output, "retained", state.retained_objects);
     write_words(output, "orientations", state.vertical_orientations);
     write_words(output, "deltas", state.height_deltas);
@@ -261,8 +261,8 @@ inline std::string run(const Vector& vector) {
   write_words(output, "widths", state.widths);
   write_words(output, "heights", state.heights);
   write_words(output, "surfaces", state.surfaces);
-  write_words(output, "objects", state.objects_4b7750);
-  output << " palette=" << hex8(state.palette_4b8bdc)
+  write_words(output, "objects", state.objects_surface_initialization_snapshot);
+  output << " palette=" << hex8(state.palette_palette_snapshot)
          << " draw=" << hex8(state.draw_base);
   output << " events=" << detail::events;
   return output.str();

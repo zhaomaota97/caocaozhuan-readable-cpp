@@ -51,13 +51,13 @@ void __cdecl configure_surface(std::uint32_t state, std::uint32_t color,
 }
 
 void __cdecl copy_pair(void* object) noexcept {
-  caocao::native::copy_word_pair_42b040(object);
+  caocao::native::copy_word_pair_status_render_dependencies(object);
   trace += "copy;";
 }
 
 void __cdecl store_pair(void* object, std::uint32_t first,
                         std::uint32_t second) noexcept {
-  caocao::native::store_word_pair_42ae60(object, first, second);
+  caocao::native::store_word_pair_status_render_dependencies(object, first, second);
   trace += "pair=";
   append_hex(trace, first & 0xffffU);
   trace.push_back(',');

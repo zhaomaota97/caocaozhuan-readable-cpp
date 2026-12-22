@@ -132,13 +132,13 @@ inline int __cdecl format_literal(
   return 0;
 }
 
-inline void __fastcall store_45f650(
+inline void __fastcall store_list_control_window(
     void* object, void*, std::uintptr_t stored) noexcept {
   context().events += "bind=45f650:object=" + hex32(value(object)) +
       ":value=" + hex32(static_cast<std::uint32_t>(stored)) + ";";
 }
 
-inline void __fastcall store_472a30(
+inline void __fastcall store_action_dialog_constructor_dependencies_slot_1(
     void* object, void*, std::uintptr_t stored) noexcept {
   context().events += "bind=472a30:object=" + hex32(value(object)) +
       ":value=" + hex32(static_cast<std::uint32_t>(stored)) + ";";
@@ -164,8 +164,8 @@ inline caocao::native::ListControlProcedureDependencies test_dependencies() {
       &query_vtable,
       &format_number,
       &format_literal,
-      &store_45f650,
-      &store_472a30,
+      &store_list_control_window,
+      &store_action_dialog_constructor_dependencies_slot_1,
       &dispatch<0x0046AA02U>,
       &dispatch<0x0046B7CEU>,
       &dispatch<0x0046C065U>,
@@ -184,10 +184,10 @@ inline std::string run(const Vector& vector) {
   reset_list_control_procedure_dependencies();
   list_control_procedure_dependencies() = test_dependencies();
   auto& state = list_control_procedure_state();
-  state.receiver_4b68d8 = pointer(vector.global);
-  state.receiver_4b68dc = pointer(vector.global);
-  state.receiver_4b68e0 = pointer(vector.global);
-  state.receiver_4b68e4 = pointer(vector.global);
+  state.receiver_list_control_procedure_state_slot_1 = pointer(vector.global);
+  state.receiver_list_control_procedure_state_slot_2 = pointer(vector.global);
+  state.receiver_list_control_procedure_state_slot_3 = pointer(vector.global);
+  state.receiver_list_control_procedure_state_slot_4 = pointer(vector.global);
 
   std::array<std::uint8_t, 0x80> object{};
   current.object_base = object.data();
@@ -203,22 +203,22 @@ inline std::string run(const Vector& vector) {
           vector.wparam, vector.value0, value(object.data()));
       break;
     case 0x0046CE1CU:
-      result = list_control_window_46ce1c(
+      result = list_control_window_run_slot_1(
           pointer(vector.hwnd), vector.message, vector.wparam,
           vector.lparam);
       break;
     case 0x0046CEA9U:
-      result = list_control_window_46cea9(
+      result = list_control_window_run_slot_2(
           pointer(vector.hwnd), vector.message, vector.wparam,
           vector.lparam);
       break;
     case 0x0046CF36U:
-      result = list_control_window_46cf36(
+      result = list_control_window_run_slot_3(
           pointer(vector.hwnd), vector.message, vector.wparam,
           vector.lparam);
       break;
     case 0x0046D00BU:
-      result = list_control_window_46d00b(
+      result = list_control_window_run_slot_4(
           pointer(vector.hwnd), vector.message, vector.wparam,
           vector.lparam);
       break;
@@ -230,10 +230,10 @@ inline std::string run(const Vector& vector) {
 
   void* receiver = nullptr;
   switch (vector.operation) {
-    case 0x0046CE1CU: receiver = state.receiver_4b68d8; break;
-    case 0x0046CEA9U: receiver = state.receiver_4b68dc; break;
-    case 0x0046CF36U: receiver = state.receiver_4b68e0; break;
-    case 0x0046D00BU: receiver = state.receiver_4b68e4; break;
+    case 0x0046CE1CU: receiver = state.receiver_list_control_procedure_state_slot_1; break;
+    case 0x0046CEA9U: receiver = state.receiver_list_control_procedure_state_slot_2; break;
+    case 0x0046CF36U: receiver = state.receiver_list_control_procedure_state_slot_3; break;
+    case 0x0046D00BU: receiver = state.receiver_list_control_procedure_state_slot_4; break;
     default: break;
   }
   const auto final_global = receiver != nullptr ? value(receiver) : 0U;

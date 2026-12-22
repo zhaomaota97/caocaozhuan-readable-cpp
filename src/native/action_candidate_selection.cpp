@@ -54,12 +54,12 @@ const void* action_state(std::uint8_t action) noexcept {
 
 std::uint32_t __fastcall default_unit_action_index(
     const void* record, void*) noexcept {
-  return field_u32_45f670(record);
+  return field_u32_add_available_actions(record);
 }
 
 std::uintptr_t __fastcall default_unit_coordinates(
     const void* record, void*) noexcept {
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint8_t __cdecl default_tile_at_coordinates(
@@ -74,7 +74,7 @@ std::uint8_t __fastcall default_action_field_0c(
 
 std::uint8_t __fastcall default_action_field_0d(
     const void* object, void*) noexcept {
-  return field_u8_425b50(object);
+  return field_u8_default_branch(object);
 }
 
 std::uint8_t __cdecl default_initial_branch(
@@ -84,7 +84,7 @@ std::uint8_t __cdecl default_initial_branch(
 
 std::uint32_t __fastcall default_unit_capacity(
     const void* record, void*) noexcept {
-  return field_u32_472c90(record);
+  return field_u32_default_attack_value(record);
 }
 
 std::uint32_t __fastcall default_action_limit_500(
@@ -118,7 +118,7 @@ std::uint32_t __fastcall default_action_priority(
 
 std::uint32_t __fastcall default_unit_value_14(
     const void* record, void*) noexcept {
-  return field_u32_472840(record);
+  return field_u32_default_movement_value(record);
 }
 
 std::uint32_t __fastcall default_action_limit_250(
@@ -142,7 +142,7 @@ std::int32_t __cdecl default_candidate_bonus(
 
 std::uint32_t __fastcall default_action_class(
     const void* record, void*) noexcept {
-  return action_class_43b470(record, nullptr);
+  return action_class_default_action_class(record, nullptr);
 }
 
 std::uint8_t __fastcall default_is_affordable(
@@ -158,7 +158,7 @@ std::uint32_t __fastcall default_class_from_state(
 std::uint32_t __fastcall default_action_score(
     const void* source_record, void*, std::int32_t swapped,
     const void* target_record, std::uint8_t action) noexcept {
-  return action_score_43b73f(
+  return action_score_default_action_score(
       source_record, nullptr, swapped, target_record, action);
 }
 
@@ -175,12 +175,12 @@ std::uint32_t __fastcall default_has_marker(
 
 std::uint8_t __fastcall default_action_field_0e(
     const void* object, void*) noexcept {
-  return field_u8_425ad0(object);
+  return field_u8_default_unit_status(object);
 }
 
 std::uint8_t __fastcall default_unit_field_1e(
     const void* record, void*) noexcept {
-  return field_u8_41e030(record);
+  return field_u8_default_field_1e(record);
 }
 
 std::uint32_t __cdecl default_random_below(

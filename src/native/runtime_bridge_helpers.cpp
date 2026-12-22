@@ -29,7 +29,7 @@ std::uint32_t __fastcall native_forward_overview(
 
 constexpr RuntimeBridgeHelperDependencies kDefaultDependencies = {
     &native_render_scene,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &wait_for_timing,
     &native_forward_overview,
 };
@@ -61,7 +61,7 @@ void __fastcall present_scene_event(
       fixed_pointer<void>(kEventScene), nullptr, center_x, center_y);
   hooks.set_deadline(
       fixed_pointer<void>(kTimingObject), nullptr, 4U);
-  hooks.pump_42c4e0();
+  hooks.pump_runtime_bridge_helper_dependencies();
 }
 
 std::uint32_t __fastcall send_overview_message(

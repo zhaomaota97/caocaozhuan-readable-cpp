@@ -294,7 +294,7 @@ void* action_dialog_paint_selected_resource() noexcept {
   return selected_resource();
 }
 
-std::uint32_t __fastcall paint_action_dialog_item_46a1a3(
+std::uint32_t __fastcall paint_action_dialog_item_default_paint(
     void* receiver, void*, void* draw_item_pointer) noexcept {
   auto& hooks = dependencies;
   if ((initialization_flags & 1U) == 0U) {

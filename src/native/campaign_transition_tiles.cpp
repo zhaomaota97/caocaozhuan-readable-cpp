@@ -59,7 +59,7 @@ void write_marker(std::uint32_t packed_coordinates,
       static_cast<std::uint32_t>(y) *
           static_cast<std::uint32_t>(*hooks.map_width));
   *tile = marker;
-  hooks.refresh_453b48(
+  hooks.refresh_campaign_transition_tile_dependencies(
       reinterpret_cast<void*>(kMapReceiver4b4250), nullptr,
       static_cast<std::uint8_t>(relative),
       static_cast<std::uint8_t>(relative >> 8U), 1U, 1U);

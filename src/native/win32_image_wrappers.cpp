@@ -979,12 +979,12 @@ void __fastcall release_memory_holder(void* holder) noexcept {
     (void)global_unlock_entry(memory);
     (void)global_free_entry(memory);
   } else if (fields[0x10] == 2) {
-    empty_cdecl_47f96b();
+    empty_cdecl_invoke_slot_1();
   }
   fields[0x10] = 0;
 }
 
-std::uintptr_t __fastcall destroy_image_list_40b17f(void* holder) noexcept {
+std::uintptr_t __fastcall destroy_image_list_default_destroy_image_list(void* holder) noexcept {
   void* image_list = *static_cast<void**>(holder);
   if (image_list == nullptr) {
     return reinterpret_cast<std::uintptr_t>(holder);
@@ -997,7 +997,7 @@ void __fastcall image_list_get_icon(
   image_list_get_icon_entry(*static_cast<void**>(holder), index, flags);
 }
 
-void __fastcall delete_palette_object_40b518(void* holder) noexcept {
+void __fastcall delete_palette_object_default_delete_palette_slot_1(void* holder) noexcept {
   auto& object = *static_cast<void**>(holder);
   if (object != nullptr) {
     delete_object_entry(object);
@@ -1051,8 +1051,8 @@ void* __fastcall image_list_icon(void* holder) noexcept {
   return image_list_get_icon_entry(image_list, index, 0U);
 }
 
-void __fastcall delete_palette_object_40b8e0(void* holder) noexcept {
-  delete_palette_object_40b518(holder);
+void __fastcall delete_palette_object_default_delete_palette_slot_2(void* holder) noexcept {
+  delete_palette_object_default_delete_palette_slot_1(holder);
 }
 
 std::int32_t __cdecl is_readable(

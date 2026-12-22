@@ -68,7 +68,7 @@ void* __fastcall default_initialize_render_block(
     void* block, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third,
     std::uint32_t count) noexcept {
-  return initialize_render_block_4613f3(
+  return initialize_render_block_default_initialize_block(
       block, unused_edx, first, second, third, count);
 }
 
@@ -88,7 +88,7 @@ void __fastcall default_clear_images(void* object) noexcept {
 }
 
 void __cdecl default_free_block(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 void __cdecl pending_sort_bytes(
@@ -118,7 +118,7 @@ int __stdcall default_message_box(void* parent, const char* text,
 
 std::uint8_t __fastcall default_read_indexed_byte(
     const void* object, void*, std::uint32_t index) noexcept {
-  return indexed_byte_45f790(object, index);
+  return indexed_byte_default_read_indexed_byte(object, index);
 }
 
 std::uint32_t __fastcall default_resolve_indexed_value(
@@ -128,7 +128,7 @@ std::uint32_t __fastcall default_resolve_indexed_value(
 
 DialogSessionDependencies current_dependencies = {
     &exchange_global,
-    &allocate_heap_block_480fe0,
+    &allocate_heap_block_default_allocate,
     &construct_game_session,
     &default_initialize,
     &default_read_indexed_byte,
@@ -158,18 +158,18 @@ DialogSessionDestroyDependencies current_destroy_dependencies = {
 
 DialogSessionOrderDependencies current_order_dependencies = {
     &pending_sort_bytes,
-    &action_stat_407126,
-    &action_stat_407188,
-    &action_stat_407157,
+    &action_stat_default_action_score_slot_1,
+    &action_stat_default_action_score_slot_3,
+    &action_stat_default_action_score_slot_2,
 };
 DialogSessionOrderState current_order_state;
 
 }  // namespace
 
-void* __fastcall initialize_render_block_4613f3(
+void* __fastcall initialize_render_block_default_initialize_block(
     void* block, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third, std::uint32_t count) noexcept {
-  (void)initialize_three_461448(block, first, second, third);
+  (void)initialize_three_default_configure_block(block, first, second, third);
   auto* const fields = static_cast<std::uint8_t*>(block);
   std::memcpy(fields + 0x0c, &count, sizeof(count));
   constexpr std::uint32_t constant_10 = 0x80U;
@@ -275,9 +275,9 @@ std::uint32_t __fastcall action_rank(
 int __cdecl compare_session_mode0(
     std::uint32_t left, std::uint32_t right,
     std::uint32_t context) noexcept {
-  const auto left_value = field_u16_42a910(
+  const auto left_value = field_u16_compare_session_mode0(
       session_context_record(context, left));
-  const auto right_value = field_u16_42a910(
+  const auto right_value = field_u16_compare_session_mode0(
       session_context_record(context, right));
   return signed_dword(static_cast<std::uint32_t>(left_value) - right_value);
 }
@@ -379,7 +379,7 @@ DialogSessionDependencies& dialog_session_dependencies() noexcept {
 void reset_dialog_session_dependencies() noexcept {
   current_dependencies = {
       &exchange_global,
-      &allocate_heap_block_480fe0,
+      &allocate_heap_block_default_allocate,
       &construct_game_session,
       &default_initialize,
       &default_read_indexed_byte,
@@ -434,9 +434,9 @@ DialogSessionOrderDependencies& dialog_session_order_dependencies() noexcept {
 void reset_dialog_session_order_dependencies() noexcept {
   current_order_dependencies = {
       &pending_sort_bytes,
-      &action_stat_407126,
-      &action_stat_407188,
-      &action_stat_407157,
+      &action_stat_default_action_score_slot_1,
+      &action_stat_default_action_score_slot_3,
+      &action_stat_default_action_score_slot_2,
   };
 }
 

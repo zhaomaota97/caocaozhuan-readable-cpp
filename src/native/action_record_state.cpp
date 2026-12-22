@@ -35,7 +35,7 @@ std::uint8_t __fastcall default_record_state(
 
 void __fastcall default_store_state(
     void* record, void*, std::uint32_t value) noexcept {
-  store_u8_40dfb0(record, value);
+  store_u8_default_store_state(record, value);
 }
 
 void* selected_action_record(const std::uint32_t* unit_record) noexcept {

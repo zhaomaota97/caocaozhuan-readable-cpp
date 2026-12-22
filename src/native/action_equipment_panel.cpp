@@ -45,7 +45,7 @@ void* __stdcall default_get_dlg_item(
 void __cdecl default_refresh_fixed_object() noexcept {
   std::size_t byte_count = 0;
   refresh_action_equipment_object(
-      differential_global_object_4b6c78(byte_count), nullptr);
+      differential_global_object_default_refresh_fixed_object(byte_count), nullptr);
 }
 
 void __fastcall default_initialize_list(

@@ -38,7 +38,7 @@ std::uint32_t __cdecl default_swap_retry(std::uint32_t value) noexcept {
 }
 
 std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 const StartupAllocationRegistrationDependencies kDefaultDependencies{

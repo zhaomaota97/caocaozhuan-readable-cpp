@@ -53,29 +53,29 @@ using ActionValueDrawEntry = void(__cdecl*)(
     std::uint32_t second, std::int32_t delayed) noexcept;
 
 struct ActionValueDisplayDependencies {
-  ActionValueSaturatingSumEntry saturating_sum_47fa89;
+  ActionValueSaturatingSumEntry saturating_sum_action_value_display_dependencies;
   ActionValueRecordWordEntry record_word;
-  ActionValueIndexedByteEntry indexed_byte_4095a0;
+  ActionValueIndexedByteEntry indexed_byte_action_growth_accumulator_dependencies;
   ActionValueTierEntry tier;
-  ActionValueIncrementEntry increment_406e17;
+  ActionValueIncrementEntry increment_action_value_display_dependencies;
   ActionValueAddProgressEntry add_progress;
   ActionValueModeEntry mode_three;
   ActionValueProgressEventEntry progress_event;
-  ActionValueSoundEntry sound_47467a;
+  ActionValueSoundEntry sound_render_campaign_transition_third_page;
   ActionValueTitleFourEntry title_action_four;
   ActionValueTitleThreeEntry title_action_three;
-  ActionValueIndexedByteEntry indexed_byte_409580;
+  ActionValueIndexedByteEntry indexed_byte_action_value_display_dependencies;
   ActionValueSelfEntry self;
-  ActionValueTripleEntry triple_4095e0;
-  ActionValueTripleEntry triple_409680;
-  ActionValueTripleStoreEntry store_triple_409620;
-  ActionValueTripleStoreEntry store_triple_409650;
+  ActionValueTripleEntry triple_action_value_display_dependencies_slot_1;
+  ActionValueTripleEntry triple_action_value_display_dependencies_slot_2;
+  ActionValueTripleStoreEntry store_triple_action_value_display_dependencies;
+  ActionValueTripleStoreEntry store_triple_set_action_secondary_digit_4082d6_with_dependencies;
   ActionValueTripleEntry indexed_byte_2e;
   ActionValueRecordByteEntry record_byte_2d;
   ActionValueActiveEntry active;
   ActionValueActionEntry action;
-  ActionValueRenderEntry render_4083ef;
-  ActionValueDrawEntry draw_450984;
+  ActionValueRenderEntry render_action_value_display_dependencies;
+  ActionValueDrawEntry draw_action_panel_secondary_dependencies;
 };
 
 ActionValueDisplayDependencies& action_value_display_dependencies() noexcept;

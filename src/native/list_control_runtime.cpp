@@ -24,7 +24,7 @@ constexpr std::uint32_t kActionTableBase = 0x004AE4E0U;
 constexpr std::uint32_t kActionTableStride = 0x3CU;
 
 void* list_window = nullptr;
-void* main_window_4b6a68 = nullptr;
+void* main_window_settings_dialog_state = nullptr;
 void* tracker = nullptr;
 void* image_list = nullptr;
 std::int32_t image_list_count = 0;
@@ -32,14 +32,14 @@ std::int32_t image_list_count = 0;
 std::uint32_t __fastcall default_draw_state(
     void* receiver, void* unused_edx, std::uint32_t device_context,
     std::uint32_t window) noexcept {
-  return draw_state_7158b_40e340(
+  return draw_state_default_draw_state(
       receiver, unused_edx, device_context, window);
 }
 
 std::uint32_t __fastcall default_paint_item(
     void* object, void* unused_edx, void* device_context,
     void* window) noexcept {
-  return paint_action_dialog_item_4663f9(
+  return paint_action_dialog_item_default_paint_item(
       object, unused_edx, device_context, window);
 }
 
@@ -84,7 +84,7 @@ void __fastcall default_reset_action_panel(void* object) noexcept {
 constexpr ListControlRuntimeDependencies kDefaultDependencies = {
     &default_draw_state,
     &default_paint_item,
-    &indexed_byte_443070,
+    &indexed_byte_default_indexed_class_byte,
     &default_lookup,
     &system_show_window,
     &system_set_parent,
@@ -134,16 +134,16 @@ void set_list_control_window(void* window) noexcept {
   list_window = window;
 }
 
-void* list_control_window_4b601c() noexcept {
+void* list_control_window_default_list_window() noexcept {
   return list_window;
 }
 
 void set_list_control_main_window(void* window) noexcept {
-  main_window_4b6a68 = window;
+  main_window_settings_dialog_state = window;
 }
 
 void* list_control_main_window() noexcept {
-  return main_window_4b6a68;
+  return main_window_settings_dialog_state;
 }
 
 void* list_control_tracker() noexcept {
@@ -193,7 +193,7 @@ std::uint32_t list_control_lookup(std::uint32_t key) noexcept {
 void __fastcall hide_reparent_list_control(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
   (void)hooks.show_window(list_window, 0);
-  (void)hooks.set_parent(list_window, main_window_4b6a68);
+  (void)hooks.set_parent(list_window, main_window_settings_dialog_state);
   hooks.destroy_window_chain(receiver);
 }
 

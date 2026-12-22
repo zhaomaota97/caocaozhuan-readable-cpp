@@ -278,8 +278,8 @@ inline std::string run(const Vector& vector_value) {
   output << "name=" << active.name << " index="
          << hex8(state.selected_index) << " count="
          << hex8(state.surface_count) << " draw=" << draw_base
-         << " state=" << hex8(state.state_4ba3b8) << ','
-         << hex8(state.state_4ba210);
+         << " state=" << hex8(state.state_surface_initialization_snapshot_slot_1) << ','
+         << hex8(state.state_surface_initialization_snapshot_slot_2);
   write_words(output, "widths", state.widths);
   write_words(output, "heights", state.heights);
   write_words(output, "modes", state.modes);
@@ -294,7 +294,7 @@ inline std::string run(const Vector& vector_value) {
   write_words(output, "dirty_y", state.dirty_y);
   write_words(output, "dirty_w", state.dirty_width);
   write_words(output, "dirty_h", state.dirty_height);
-  write_words(output, "objects", state.objects_4b7750);
+  write_words(output, "objects", state.objects_surface_initialization_snapshot);
   write_words(output, "surfaces", state.surfaces);
   write_words(output, "windows", state.windows);
   write_words(output, "offset_x", state.offsets_x);

@@ -55,7 +55,7 @@ const std::array<std::uint8_t, 0x100> kSelectorTable48b8d0 = {
 
 std::uint8_t __fastcall default_read_selector(
     const void*, void*) noexcept {
-  return read_global_byte_4ac63d();
+  return read_global_byte_default_read_selector();
 }
 
 void* __fastcall default_construct_holder(void* holder, void*) noexcept {
@@ -166,7 +166,7 @@ void __cdecl load_map_resource() noexcept {
               nullptr)));
   const auto index = static_cast<std::uint32_t>(
       static_cast<std::uint16_t>(mapped - 0x0028U));
-  access.decode_resource_41fc89(
+  access.decode_resource_initialize_status_record_slot(
       holder.data(), nullptr, index, output);
   access.close_holder(holder.data());
 

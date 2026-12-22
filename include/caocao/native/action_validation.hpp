@@ -36,8 +36,8 @@ struct ActionValidationDependencies {
   ActionGroupEntry selection_key_group;
   ActionMessageEntry message;
   ActionTargetRangeEntry target_range;
-  ActionUnitWordEntry unit_field_072c90;
-  ActionUnitWordEntry unit_field_072840;
+  ActionUnitWordEntry unit_field_action_validation_dependencies_slot_1;
+  ActionUnitWordEntry unit_field_action_validation_dependencies_slot_2;
   ActionUnitWordEntry projected_field_5;
   ActionUnitWordEntry projected_field_6;
   ActionMaskedByteEntry target_record_mask;

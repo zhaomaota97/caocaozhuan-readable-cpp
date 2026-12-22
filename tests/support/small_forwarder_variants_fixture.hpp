@@ -145,7 +145,7 @@ inline std::uint32_t __stdcall end_dialog(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_419102(
+inline std::uint32_t __fastcall method_install_dependencies_slot_1(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   append_method_event("00419102", receiver,
@@ -153,7 +153,7 @@ inline std::uint32_t __fastcall method_419102(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_4191af(
+inline std::uint32_t __fastcall method_install_dependencies_slot_2(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   append_method_event("004191af", receiver,
@@ -161,7 +161,7 @@ inline std::uint32_t __fastcall method_4191af(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_41923c(
+inline std::uint32_t __fastcall method_install_dependencies_slot_3(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   append_method_event("0041923c", receiver,
@@ -169,7 +169,7 @@ inline std::uint32_t __fastcall method_41923c(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_410077(
+inline std::uint32_t __fastcall method_install_dependencies_slot_4(
     void* receiver, void*, std::uint32_t mode,
     const std::uint32_t* arguments, std::uint32_t byte_count) noexcept {
   const auto argument0 = byte_count >= 4U ? arguments[0] : 0U;
@@ -184,19 +184,19 @@ inline std::uint32_t __fastcall method_410077(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_4100a1(
+inline std::uint32_t __fastcall method_install_dependencies_slot_5(
     void* receiver, void*) noexcept {
   append_method_event("004100a1", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall control_reload_4100a1(
+inline std::uint32_t __fastcall control_reload_install_dependencies(
     void*, void*) noexcept {
   context().events += "control=reload;";
   return context().vector->argument0 & 0xffU;
 }
 
-inline std::uint32_t __fastcall control_read_41084e(
+inline std::uint32_t __fastcall control_read_install_dependencies(
     void*, void*, std::uint32_t terminal_scan,
     std::int32_t entry_index) noexcept {
   context().events += "control=read:terminal=" + hex32(terminal_scan) +
@@ -206,17 +206,17 @@ inline std::uint32_t __fastcall control_read_41084e(
   return (context().vector->argument1 >> shift) & 0xffU;
 }
 
-inline std::uint32_t control_state_410950(const void*) noexcept {
+inline std::uint32_t control_state_install_dependencies(const void*) noexcept {
   context().events += "control=state;";
   return (context().vector->argument0 >> 8U) & 0xffU;
 }
 
-inline std::uint16_t control_marker_418e50(const void* object) noexcept {
+inline std::uint16_t control_marker_install_dependencies(const void* object) noexcept {
   ++context().scan_marker_calls;
   return load_u16(object, 0x28U);
 }
 
-inline std::uint16_t control_record_state_418e70(
+inline std::uint16_t control_record_state_install_dependencies(
     const void* object) noexcept {
   ++context().scan_state_calls;
   const auto value = load_u16(object, 0x30U);
@@ -226,12 +226,12 @@ inline std::uint16_t control_record_state_418e70(
   return value;
 }
 
-inline std::uint32_t __cdecl control_refresh_417ed2() noexcept {
+inline std::uint32_t __cdecl control_refresh_install_dependencies() noexcept {
   context().events += "control=refresh;";
   return 0;
 }
 
-inline void control_increment_418e30(void* object) noexcept {
+inline void control_increment_install_dependencies(void* object) noexcept {
   context().events += "control=increment;";
   auto* const byte = static_cast<std::uint8_t*>(object) + 7U;
   *byte = static_cast<std::uint8_t>(*byte + 1U);
@@ -241,12 +241,12 @@ inline void control_virtual_0(void*) noexcept {
   context().events += "control=virtual;";
 }
 
-inline std::uint32_t __fastcall control_begin_417966(void*, void*) noexcept {
+inline std::uint32_t __fastcall control_begin_install_dependencies(void*, void*) noexcept {
   context().events += "control=begin;";
   return 0;
 }
 
-inline std::uint32_t __fastcall control_commit_417980(void*, void*) noexcept {
+inline std::uint32_t __fastcall control_commit_install_dependencies(void*, void*) noexcept {
   context().events += "control=commit;";
   return 0;
 }
@@ -493,7 +493,7 @@ inline void transition_show_error(
           : "error=read:path=" + std::string(filename));
 }
 
-inline std::uint32_t __fastcall method_4180c1(
+inline std::uint32_t __fastcall method_install_dependencies_slot_6(
     void* receiver, void*, std::uint32_t argument) noexcept {
   const auto object =
       receiver == caocao::native::fixed_scene_state().data()
@@ -523,7 +523,7 @@ inline void* __cdecl pass_through_candidate_order(
   return records;
 }
 
-inline void __cdecl sequence_storage_free_481020(
+inline void __cdecl sequence_storage_free_install_dependencies(
     std::uint32_t block) noexcept {
   if (context().vector->operation == 0x00417ED2U) {
     transition_event("free");
@@ -535,7 +535,7 @@ inline void __cdecl sequence_storage_free_481020(
   context().events += "free-heap:value=" + label + ";";
 }
 
-inline void __fastcall sequence_storage_tail_42b510(
+inline void __fastcall sequence_storage_tail_install_dependencies(
     void* object, void*) noexcept {
   const auto offset = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(object) -
@@ -543,7 +543,7 @@ inline void __fastcall sequence_storage_tail_42b510(
   context().events += "tail-42b510:offset=" + hex32(offset) + ";";
 }
 
-inline std::uint32_t __fastcall method_4192c5(
+inline std::uint32_t __fastcall method_install_dependencies_slot_7(
     void* receiver, void*) noexcept {
   append_method_event("004192c5", receiver);
   return context().vector->callee_result;
@@ -591,7 +591,7 @@ inline std::uint32_t __stdcall write_file(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl call_40bef7(
+inline std::uint32_t __cdecl call_small_forwarder_variant_dependencies_slot_3(
     void* object, std::uint32_t first,
     std::uint32_t second, std::uint32_t third) noexcept {
   context().events += "call=0040bef7:object=" +
@@ -602,7 +602,7 @@ inline std::uint32_t __cdecl call_40bef7(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_4541a9(
+inline std::uint32_t __fastcall method_install_dependencies_slot_8(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   append_method_event("004541a9", receiver,
@@ -610,7 +610,7 @@ inline std::uint32_t __fastcall method_4541a9(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl call_435900(
+inline std::uint32_t __cdecl call_small_forwarder_variant_dependencies_slot_5(
     void* object, std::uint32_t second) noexcept {
   const auto raw = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(object));
@@ -633,17 +633,17 @@ inline std::uint32_t __cdecl call_435900(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_45bc05(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall method_install_dependencies_slot_9(void* receiver, void*) noexcept {
   append_method_event("0045bc05", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_41c2b0(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall method_install_dependencies_slot_10(void* receiver, void*) noexcept {
   append_method_event("0041c2b0", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_44268c(
+inline std::uint32_t __fastcall method_install_dependencies_slot_11(
     void* receiver, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
   const auto packed_receiver = static_cast<std::uint32_t>(
@@ -665,7 +665,7 @@ inline std::uint32_t __fastcall method_44268c(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl call_47631d(
+inline std::uint32_t __cdecl call_small_forwarder_variant_dependencies_slot_11(
     std::uint32_t first, std::uint32_t second) noexcept {
   const auto object_base = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(context().object_base));
@@ -678,27 +678,27 @@ inline std::uint32_t __cdecl call_47631d(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_43fcc9(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall method_install_dependencies_slot_12(void* receiver, void*) noexcept {
   append_method_event("0043fcc9", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_43327a(void* receiver, void*) noexcept {
+inline std::uint32_t __fastcall method_install_dependencies_slot_13(void* receiver, void*) noexcept {
   append_method_event("0043327a", receiver);
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl refresh_40bc37() noexcept {
+inline std::uint32_t __cdecl refresh_small_forwarder_variant_dependencies() noexcept {
   context().events += "call=0040bc37;";
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __cdecl wait_40bba8() noexcept {
+inline std::uint32_t __cdecl wait_small_forwarder_variant_dependencies() noexcept {
   context().events += "call=0040bba8;";
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_45965d(
+inline std::uint32_t __fastcall method_install_dependencies_slot_14(
     void* receiver, void*, std::uint32_t argument,
     std::uint32_t mode) noexcept {
   append_method_event("0045965d", receiver,
@@ -706,12 +706,12 @@ inline std::uint32_t __fastcall method_45965d(
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_472e90(void*, void*) noexcept {
+inline std::uint32_t __fastcall method_install_dependencies_slot_15(void*, void*) noexcept {
   context().events += "method=00472e90;";
   return context().vector->callee_result;
 }
 
-inline std::uint32_t __fastcall method_472f50(void*, void*) noexcept {
+inline std::uint32_t __fastcall method_install_dependencies_slot_16(void*, void*) noexcept {
   context().events += "method=00472f50;";
   return context().vector->callee_result;
 }
@@ -719,51 +719,51 @@ inline std::uint32_t __fastcall method_472f50(void*, void*) noexcept {
 inline void install_dependencies() {
   caocao::native::small_forwarder_variant_dependencies() = {
       &end_dialog,
-      &method_419102,
-      &method_4191af,
-      &method_41923c,
-      &method_410077,
-      &method_4100a1,
-      &method_4192c5,
+      &method_install_dependencies_slot_1,
+      &method_install_dependencies_slot_2,
+      &method_install_dependencies_slot_3,
+      &method_install_dependencies_slot_4,
+      &method_install_dependencies_slot_5,
+      &method_install_dependencies_slot_7,
       &delete_file,
       &get_file_size,
       &read_file,
       &set_file_pointer,
       &write_file,
-      &call_40bef7,
-      &method_4541a9,
-      &call_435900,
-      &method_472e90,
-      &method_472f50,
-      &method_45bc05,
-      &method_41c2b0,
-      &method_44268c,
-      &call_47631d,
-      &method_43fcc9,
-      &method_43327a,
-      &refresh_40bc37,
-      &wait_40bba8,
-      &method_45965d,
+      &call_small_forwarder_variant_dependencies_slot_3,
+      &method_install_dependencies_slot_8,
+      &call_small_forwarder_variant_dependencies_slot_5,
+      &method_install_dependencies_slot_15,
+      &method_install_dependencies_slot_16,
+      &method_install_dependencies_slot_9,
+      &method_install_dependencies_slot_10,
+      &method_install_dependencies_slot_11,
+      &call_small_forwarder_variant_dependencies_slot_11,
+      &method_install_dependencies_slot_12,
+      &method_install_dependencies_slot_13,
+      &refresh_small_forwarder_variant_dependencies,
+      &wait_small_forwarder_variant_dependencies,
+      &method_install_dependencies_slot_14,
   };
   caocao::native::status_flag_helper_dependencies() = {
-      &method_410077,
-      &method_4180c1,
+      &method_install_dependencies_slot_4,
+      &method_install_dependencies_slot_6,
   };
   caocao::native::sequence_storage_lifecycle_dependencies() = {
-      &sequence_storage_free_481020,
-      &sequence_storage_tail_42b510,
+      &sequence_storage_free_install_dependencies,
+      &sequence_storage_tail_install_dependencies,
   };
   caocao::native::sequence_control_flow_dependencies() = {
-      &control_reload_4100a1,
-      &control_read_41084e,
-      &control_state_410950,
-      &control_marker_418e50,
-      &control_record_state_418e70,
-      &control_refresh_417ed2,
-      &control_increment_418e30,
+      &control_reload_install_dependencies,
+      &control_read_install_dependencies,
+      &control_state_install_dependencies,
+      &control_marker_install_dependencies,
+      &control_record_state_install_dependencies,
+      &control_refresh_install_dependencies,
+      &control_increment_install_dependencies,
       &control_virtual_0,
-      &control_begin_417966,
-      &control_commit_417980,
+      &control_begin_install_dependencies,
+      &control_commit_install_dependencies,
   };
   caocao::native::sequence_transition_dependencies() = {
       &transition_open_file,
@@ -805,16 +805,16 @@ inline std::string run(const Vector& vector) {
       vector.operation == 0x004181DDU ||
       vector.operation == 0x00418238U;
   if (has_status_state) {
-    caocao::native::write_global_4b0770(
+    caocao::native::write_global_set_status_flag_write_and_restore(
         static_cast<std::uint16_t>(vector.memory_value));
   }
   if (vector.operation == 0x004180C1U) {
-    caocao::native::write_global_4b0770(0U);
+    caocao::native::write_global_set_status_flag_write_and_restore(0U);
     caocao::native::global_state()[7] =
         static_cast<std::uint8_t>(vector.argument0 >> 16U);
   }
   if (vector.operation == 0x004182A4U) {
-    caocao::native::write_global_4b0770(0U);
+    caocao::native::write_global_set_status_flag_write_and_restore(0U);
     caocao::native::global_state()[7] =
         static_cast<std::uint8_t>(vector.argument0 >> 16U);
     for (std::uint16_t record_index = 0; record_index < 0x80U;
@@ -847,7 +847,7 @@ inline std::string run(const Vector& vector) {
     }
   }
   if (vector.operation == 0x00417ED2U) {
-    caocao::native::write_global_4b0770(0U);
+    caocao::native::write_global_set_status_flag_write_and_restore(0U);
     caocao::native::global_state()[7] =
         static_cast<std::uint8_t>(vector.receiver);
     caocao::native::sequence_transition_even_name() = {
@@ -871,23 +871,23 @@ inline std::string run(const Vector& vector) {
       result = end_dialog_zero(&dialog_object, nullptr);
       break;
     case 0x00419167U:
-      result = forward_419167(receiver, nullptr,
+      result = forward_default_read_file(receiver, nullptr,
                               vector.argument0, vector.argument1);
       break;
     case 0x0041921FU:
-      result = forward_41921f(receiver, nullptr,
+      result = forward_run_slot_5(receiver, nullptr,
                               vector.argument0, vector.argument1);
       break;
     case 0x0041927DU:
-      result = forward_41927d(receiver, nullptr,
+      result = forward_default_write_file(receiver, nullptr,
                               vector.argument0, vector.argument1);
       break;
     case 0x0045B910U:
-      result = forward_45b910(receiver, nullptr, vector.argument0,
+      result = forward_run_slot_6(receiver, nullptr, vector.argument0,
                               vector.argument1, vector.argument2);
       break;
     case 0x00418174U:
-      result = forward_418174(receiver, nullptr);
+      result = forward_run_slot_7(receiver, nullptr);
       break;
     case 0x00418194U:
       result = clear_status_flag_and_write(receiver, nullptr);
@@ -1095,7 +1095,7 @@ inline std::string run(const Vector& vector) {
       break;
     }
     case 0x00418545U:
-      forward_418545(receiver, nullptr, vector.argument0);
+      forward_run_slot_8(receiver, nullptr, vector.argument0);
       break;
     case 0x00419301U: {
       const auto path = "delete-" + hex32(vector.argument0) + ".tmp";
@@ -1110,7 +1110,7 @@ inline std::string run(const Vector& vector) {
     case 0x00419102U: {
       std::uint32_t handle = vector.memory_value;
       std::array<std::uint8_t, 32> buffer{};
-      result = read_file_419102(
+      result = read_file_default_read_file(
           &handle, nullptr, buffer.data(), vector.argument1);
       break;
     }
@@ -1124,7 +1124,7 @@ inline std::string run(const Vector& vector) {
     case 0x0041923CU: {
       std::uint32_t handle = vector.memory_value;
       std::array<std::uint8_t, 32> buffer{};
-      result = write_file_41923c(
+      result = write_file_write_file_at(
           &handle, nullptr, buffer.data(), vector.argument0);
       break;
     }
@@ -1137,14 +1137,14 @@ inline std::string run(const Vector& vector) {
       break;
     }
     case 0x0040BED8U:
-      result = forward_40bed8(vector.argument0, vector.argument1,
+      result = forward_run_slot_9(vector.argument0, vector.argument1,
                               vector.argument2);
       break;
     case 0x0045418FU:
-      result = forward_45418f(receiver, nullptr);
+      result = forward_run_slot_10(receiver, nullptr);
       break;
     case 0x00442AE4U:
-      result = forward_442ae4(receiver, nullptr);
+      result = forward_default_refresh_map(receiver, nullptr);
       break;
     case 0x0045E69AU:
       result = open_fixed_dialog();
@@ -1190,13 +1190,13 @@ inline std::string run(const Vector& vector) {
       result = load_fixed_text_pairs();
       break;
     case 0x00472E50U: {
-      const auto returned = initialize_vtable_472e50(&vtable_object, nullptr);
+      const auto returned = initialize_vtable_default_initialize_object(&vtable_object, nullptr);
       result = returned == &vtable_object ? 1U : 0U;
       extra = " store=004871f0 memory=" + hex32(vtable_object);
       break;
     }
     case 0x004730D0U: {
-      const auto returned = initialize_vtable_4730d0(&vtable_object, nullptr);
+      const auto returned = initialize_vtable_initialize(&vtable_object, nullptr);
       result = returned == &vtable_object ? 1U : 0U;
       extra = " store=00487400 memory=" + hex32(vtable_object);
       break;
@@ -1207,18 +1207,18 @@ inline std::string run(const Vector& vector) {
       caocao::native::reset_sequence_storage_lifecycle_dependencies();
       caocao::native::reset_sequence_candidate_selection_dependencies();
       caocao::native::fixed_forwarder_global() = 0;
-      caocao::native::write_global_4b0770(0U);
+      caocao::native::write_global_set_status_flag_write_and_restore(0U);
       return {};
   }
 
   if (has_status_state) {
-    extra += " state=" + hex32(caocao::native::read_global_4b0770());
+    extra += " state=" + hex32(caocao::native::read_global_pulse_status_mask());
   }
   if (vector.operation == 0x004180C1U) {
-    extra += " state=" + hex32(caocao::native::read_global_4b0770());
+    extra += " state=" + hex32(caocao::native::read_global_pulse_status_mask());
   }
   if (vector.operation == 0x004182A4U) {
-    extra += " state=" + hex32(caocao::native::read_global_4b0770());
+    extra += " state=" + hex32(caocao::native::read_global_pulse_status_mask());
     extra += " scan=" + hex32(static_cast<std::uint32_t>(
         current.scan_marker_calls)) + "/" +
         hex32(static_cast<std::uint32_t>(current.scan_state_calls)) + "/" +
@@ -1246,7 +1246,7 @@ inline std::string run(const Vector& vector) {
   scene_persistence_base = nullptr;
   caocao::native::reset_sequence_candidate_selection_dependencies();
   caocao::native::fixed_forwarder_global() = 0;
-  caocao::native::write_global_4b0770(0U);
+  caocao::native::write_global_set_status_flag_write_and_restore(0U);
   caocao::native::attract_transition_state() = 0U;
   return "name=" + vector.name + " result=" + hex32(result) + extra +
          " events=" + current.events;

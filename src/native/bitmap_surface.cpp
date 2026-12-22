@@ -235,11 +235,11 @@ std::uint32_t __cdecl default_swap_heap_retry(
 
 std::uint32_t __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 void __cdecl default_free_heap_block(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 void __cdecl default_allocation_error(const char*) noexcept {
@@ -389,7 +389,7 @@ void shade_palette_bitmap(std::uint8_t* pixels,
     std::uint8_t green, std::uint8_t red, std::uint8_t transparent,
     std::int32_t mode) noexcept {
   auto& state = palette_blend_state();
-  const auto* palette = state.palette_497770.data();
+  const auto* palette = state.palette_run.data();
   const std::array<std::uint8_t, 3> target{red, blue, green};
   const std::uint32_t count = static_cast<std::uint32_t>(width) *
                               static_cast<std::uint32_t>(height);
@@ -426,14 +426,14 @@ void shade_palette_bitmap(std::uint8_t* pixels,
     const std::uint32_t lookup_index =
         static_cast<std::uint32_t>(channels[0]) * 0x100U +
         static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
-    pixels[index] = state.lookup_4b1b28[lookup_index & 0xfffU];
+    pixels[index] = state.lookup_blend_indexed_bitmap[lookup_index & 0xfffU];
   }
 }
 
 void grayscale_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height) noexcept {
   auto& state = palette_blend_state();
-  const auto* palette = state.palette_497770.data();
+  const auto* palette = state.palette_run.data();
   const std::uint32_t count = static_cast<std::uint32_t>(width) *
                               static_cast<std::uint32_t>(height);
   for (std::uint32_t index = 0; index < count; ++index) {
@@ -446,7 +446,7 @@ void grayscale_palette_bitmap(std::uint8_t* pixels,
     const std::uint32_t average = static_cast<std::uint32_t>(sum) / 3U;
     const std::uint32_t lookup_index =
         average + average * 0x10U + average * 0x100U;
-    pixels[index] = state.lookup_4b1b28[lookup_index];
+    pixels[index] = state.lookup_blend_indexed_bitmap[lookup_index];
   }
 }
 
@@ -469,9 +469,9 @@ std::uint8_t average_palette_indexes(
   for (std::size_t channel = 0; channel < channels.size(); ++channel) {
     const auto value =
         (static_cast<std::uint32_t>(
-             state.palette_497770[static_cast<std::size_t>(left) * 3U +
+             state.palette_run[static_cast<std::size_t>(left) * 3U +
                                   channel]) +
-         state.palette_497770[static_cast<std::size_t>(right) * 3U +
+         state.palette_run[static_cast<std::size_t>(right) * 3U +
                              channel]) /
         2U;
     channels[channel] = static_cast<std::uint8_t>(
@@ -480,7 +480,7 @@ std::uint8_t average_palette_indexes(
   const std::uint32_t lookup_index =
       static_cast<std::uint32_t>(channels[0]) * 0x100U +
       static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
-  return state.lookup_4b1b28[lookup_index];
+  return state.lookup_blend_indexed_bitmap[lookup_index];
 }
 
 void magnify_blend_palette_bitmap(const std::uint8_t* pixels,
@@ -562,7 +562,7 @@ void magnify_blend_palette_bitmap(const std::uint8_t* pixels,
 void add_tint_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t tint) noexcept {
   auto& state = palette_blend_state();
-  const auto* palette = state.palette_497770.data();
+  const auto* palette = state.palette_run.data();
   const std::uint32_t count = static_cast<std::uint32_t>(width) *
                               static_cast<std::uint32_t>(height);
   for (std::uint32_t index = 0; index < count; ++index) {
@@ -577,7 +577,7 @@ void add_tint_palette_bitmap(std::uint8_t* pixels,
     const std::uint32_t lookup_index =
         static_cast<std::uint32_t>(channels[0]) * 0x100U +
         static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
-    pixels[index] = state.lookup_4b1b28[lookup_index];
+    pixels[index] = state.lookup_blend_indexed_bitmap[lookup_index];
   }
 }
 
@@ -585,7 +585,7 @@ void adjust_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t blue,
     std::uint8_t green, std::uint8_t red) noexcept {
   auto& state = palette_blend_state();
-  const auto* palette = state.palette_497770.data();
+  const auto* palette = state.palette_run.data();
   const std::array<std::uint8_t, 3> setting{red, blue, green};
   const std::uint32_t count = static_cast<std::uint32_t>(width) *
                               static_cast<std::uint32_t>(height);
@@ -610,7 +610,7 @@ void adjust_palette_bitmap(std::uint8_t* pixels,
     const std::uint32_t lookup_index =
         static_cast<std::uint32_t>(channels[0]) * 0x100U +
         static_cast<std::uint32_t>(channels[1]) * 0x10U + channels[2];
-    pixels[index] = state.lookup_4b1b28[lookup_index];
+    pixels[index] = state.lookup_blend_indexed_bitmap[lookup_index];
   }
 }
 
@@ -624,7 +624,7 @@ std::int32_t __fastcall shade_surface_palette(
   auto green = static_cast<std::uint8_t>(color >> 8U);
   auto red = static_cast<std::uint8_t>(color >> 16U);
   if ((color & 0x01000000U) == 0x01000000U) {
-    auto& palette = palette_blend_state().palette_497770;
+    auto& palette = palette_blend_state().palette_run;
     const std::size_t offset = static_cast<std::size_t>(color & 0xffU) * 3U;
     red = static_cast<std::uint8_t>(palette[offset] << 4U);
     green = static_cast<std::uint8_t>(palette[offset + 1U] << 4U);
@@ -713,7 +713,7 @@ std::int32_t create_surface_palette(
     const auto allocation_size =
         static_cast<std::uint32_t>(entry_count) * 4U + 4U;
     const auto allocation =
-        dependencies.allocate_heap_block_480fe0(allocation_size);
+        dependencies.allocate_heap_block_default_allocate(allocation_size);
     (void)dependencies.swap_heap_retry(previous_retry);
     if (allocation == 0U) return 0;
 
@@ -736,7 +736,7 @@ std::int32_t create_surface_palette(
 
     void* const handle = dependencies.create_palette(palette);
     store_pointer(byte_offset(surface, 0x0cU), handle);
-    dependencies.free_heap_block_481020(allocation);
+    dependencies.free_heap_block_default_free_heap_block(allocation);
     return handle != nullptr ? 1 : 0;
   }
 
@@ -779,19 +779,19 @@ std::int32_t stretch_surface_dibits(
   }
   if (destination_width < 0) {
     destination_width = static_cast<std::int32_t>(
-        dependencies.surface_width_409bf2(surface));
+        dependencies.surface_width_stretch_surface_dibits(surface));
   }
   if (destination_height < 0) {
     destination_height = static_cast<std::int32_t>(
-        dependencies.surface_height_409c11(surface));
+        dependencies.surface_height_materialize_surface_bits(surface));
   }
 
   (void)select_surface_palette(surface, device_context);
   (void)dependencies.set_stretch_blt_mode(device_context, 3);
   const auto source_height = static_cast<std::int32_t>(
-      dependencies.surface_height_409c11(surface));
+      dependencies.surface_height_materialize_surface_bits(surface));
   const auto source_width = static_cast<std::int32_t>(
-      dependencies.surface_width_409bf2(surface));
+      dependencies.surface_width_stretch_surface_dibits(surface));
   (void)dependencies.stretch_dib_bits(device_context, destination_x,
       destination_y, destination_width, destination_height, 0, 0,
       source_width, source_height, load_pointer(surface_bytes + kBitsOffset),
@@ -809,11 +809,11 @@ std::int32_t stretch_surface_bitmap(
   }
   if (destination_width < 0) {
     destination_width = static_cast<std::int32_t>(
-        dependencies.surface_width_409bf2(surface));
+        dependencies.surface_width_stretch_surface_dibits(surface));
   }
   if (destination_height < 0) {
     destination_height = static_cast<std::int32_t>(
-        dependencies.surface_height_409c11(surface));
+        dependencies.surface_height_materialize_surface_bits(surface));
   }
 
   void* const compatible_dc = dependencies.create_compatible_dc(device_context);
@@ -821,9 +821,9 @@ std::int32_t stretch_surface_bitmap(
       load_pointer(static_cast<const std::uint8_t*>(surface) + 0x10U));
   (void)dependencies.set_stretch_blt_mode(device_context, 3);
   const auto source_height = static_cast<std::int32_t>(
-      dependencies.surface_height_409c11(surface));
+      dependencies.surface_height_materialize_surface_bits(surface));
   const auto source_width = static_cast<std::int32_t>(
-      dependencies.surface_width_409bf2(surface));
+      dependencies.surface_width_stretch_surface_dibits(surface));
   (void)dependencies.stretch_blt(device_context, destination_x, destination_y,
       destination_width, destination_height, compatible_dc, 0, 0, source_width,
       source_height, 0x00cc0020U);
@@ -851,7 +851,7 @@ std::int32_t render_surface(
 
 bool load_bitmap_resource(
     void* surface, void* module, std::uint32_t resource_id) noexcept {
-  destroy_surface_409caa(surface);
+  destroy_surface_default_destroy_surface_slot_1(surface);
   const auto* const name = reinterpret_cast<const char*>(
       static_cast<std::uintptr_t>(resource_id & 0xffffU));
   const auto* const type = reinterpret_cast<const char*>(
@@ -894,7 +894,7 @@ void* initialize_surface_bitmap(
 
 void release_surface_scratch(void* surface) noexcept {
   const auto scratch = load_u32(byte_offset(surface, kScratchBitsOffset));
-  dependencies.free_heap_block_481020(scratch);
+  dependencies.free_heap_block_default_free_heap_block(scratch);
   store_u32(byte_offset(surface, kScratchBitsOffset), 0U);
 }
 
@@ -904,7 +904,7 @@ void* materialize_surface_bits(void* surface) noexcept {
   void* const source = load_pointer(byte_offset(surface, kBitsOffset));
   if (bitmap_info == nullptr || source == nullptr) return nullptr;
 
-  const auto height = dependencies.surface_height_409c11(surface);
+  const auto height = dependencies.surface_height_materialize_surface_bits(surface);
   if (height == 0U) return nullptr;
 
   dependencies.release_surface_scratch(surface);
@@ -912,7 +912,7 @@ void* materialize_surface_bits(void* surface) noexcept {
   const auto allocation_size =
       dependencies.surface_allocation_size(surface);
   const auto allocation =
-      dependencies.allocate_heap_block_480fe0(allocation_size);
+      dependencies.allocate_heap_block_default_allocate(allocation_size);
   store_u32(byte_offset(surface, kScratchBitsOffset), allocation);
   (void)dependencies.swap_heap_retry(previous_retry);
 
@@ -923,10 +923,10 @@ void* materialize_surface_bits(void* surface) noexcept {
 
   const auto copy_size =
       dependencies.surface_allocation_size(surface);
-  const auto copy_height = dependencies.surface_height_409c11(surface);
+  const auto copy_height = dependencies.surface_height_materialize_surface_bits(surface);
   const auto source_stride = copy_size / copy_height;
   const auto source_stride_signed = std::bit_cast<std::int32_t>(source_stride);
-  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
   const auto bits_per_pixel = static_cast<std::uint32_t>(
       load_u16(static_cast<const std::uint8_t*>(bitmap_info) + 0x0eU));
   const auto row_bits = std::bit_cast<std::int32_t>(
@@ -936,11 +936,11 @@ void* materialize_surface_bits(void* surface) noexcept {
       static_cast<std::uintptr_t>(allocation));
   const auto* const source_bytes = static_cast<const std::uint8_t*>(source);
   for (std::int32_t y = 0;; ++y) {
-    const auto loop_height = dependencies.surface_height_409c11(surface);
+    const auto loop_height = dependencies.surface_height_materialize_surface_bits(surface);
     if (y >= std::bit_cast<std::int32_t>(loop_height)) break;
     for (std::int32_t x = 0; x < source_stride_signed; ++x) {
       const auto element_height =
-          dependencies.surface_height_409c11(surface);
+          dependencies.surface_height_materialize_surface_bits(surface);
       const auto source_row = element_height -
                               static_cast<std::uint32_t>(y) - 1U;
       const auto source_index = static_cast<std::uint32_t>(x) +
@@ -954,11 +954,11 @@ void* materialize_surface_bits(void* surface) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(allocation));
 }
 
-void destroy_surface_409caa(void* surface) noexcept {
+void destroy_surface_default_destroy_surface_slot_1(void* surface) noexcept {
   if (load_u32(byte_offset(surface, 0x18U)) != 0U) {
-    dependencies.free_heap_block_481020(
+    dependencies.free_heap_block_default_free_heap_block(
         load_u32(byte_offset(surface, 0x04U)));
-    dependencies.free_heap_block_481020(
+    dependencies.free_heap_block_default_free_heap_block(
         load_u32(byte_offset(surface, 0x00U)));
   }
   store_u32(byte_offset(surface, 0x18U), 0U);
@@ -979,8 +979,8 @@ void destroy_surface_409caa(void* surface) noexcept {
 void* populate_surface_bits(
     void* surface, const void* source) noexcept {
   const auto bitmap_info = load_u32(byte_offset(surface, 0x00U));
-  const auto width = dependencies.surface_width_409bf2(surface);
-  const auto height = dependencies.surface_height_409c11(surface);
+  const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
+  const auto height = dependencies.surface_height_materialize_surface_bits(surface);
 
   const auto sign_mask = static_cast<std::uint32_t>(
       std::bit_cast<std::int32_t>(width) >> 31);
@@ -990,7 +990,7 @@ void* populate_surface_bits(
   const auto padding = remainder == 0U ? 0U : 4U - remainder;
 
   if (load_u32(byte_offset(surface, 0x04U)) != 0U) {
-    dependencies.free_heap_block_481020(
+    dependencies.free_heap_block_default_free_heap_block(
         load_u32(byte_offset(surface, 0x04U)));
   }
 
@@ -998,7 +998,7 @@ void* populate_surface_bits(
   const auto allocation_size = load_u32(
       byte_offset(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
                       bitmap_info)), 0x14U));
-  const auto allocation = dependencies.allocate_heap_block_480fe0(
+  const auto allocation = dependencies.allocate_heap_block_default_allocate(
       allocation_size);
   store_u32(byte_offset(surface, 0x04U), allocation);
   (void)dependencies.swap_heap_retry(previous_retry);
@@ -1009,7 +1009,7 @@ void* populate_surface_bits(
   auto* source_bytes = static_cast<const std::uint8_t*>(source);
   const auto height_signed = std::bit_cast<std::int32_t>(height);
   for (std::int32_t row = 0; row < height_signed; ++row) {
-    (void)move_bytes_4807f0(destination, source_bytes, width);
+    (void)move_bytes_notice_record_text_dependencies(destination, source_bytes, width);
     source_bytes += width;
     destination += width + padding;
   }
@@ -1044,10 +1044,10 @@ std::int32_t resize_raw_surface(
 std::int32_t initialize_raw_surface(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept {
-  destroy_surface_409caa(surface);
+  destroy_surface_default_destroy_surface_slot_1(surface);
 
   const auto previous_retry = dependencies.swap_heap_retry(0U);
-  const auto header_allocation = dependencies.allocate_heap_block_480fe0(
+  const auto header_allocation = dependencies.allocate_heap_block_default_allocate(
       0x428U);
   store_u32(byte_offset(surface, 0x00U), header_allocation);
   (void)dependencies.swap_heap_retry(previous_retry);
@@ -1074,7 +1074,7 @@ std::int32_t initialize_raw_surface(
     store_u32(header + 0x24U, 0U);
 
     auto* palette_destination = header + 0x28U;
-    const auto& palette = palette_blend_state().palette_497770;
+    const auto& palette = palette_blend_state().palette_run;
     for (std::size_t index = 0; index < 0x100U; ++index) {
       const auto* const source_color = palette.data() + index * 3U;
       palette_destination[0] = static_cast<std::uint8_t>(source_color[0] << 4U);
@@ -1090,8 +1090,8 @@ std::int32_t initialize_raw_surface(
   }
 
   dependencies.allocation_error(nullptr);
-  dependencies.free_heap_block_481020(load_u32(byte_offset(surface, 0x00U)));
-  dependencies.free_heap_block_481020(load_u32(byte_offset(surface, 0x04U)));
+  dependencies.free_heap_block_default_free_heap_block(load_u32(byte_offset(surface, 0x00U)));
+  dependencies.free_heap_block_default_free_heap_block(load_u32(byte_offset(surface, 0x04U)));
   store_u32(byte_offset(surface, 0x00U), 0U);
   store_u32(byte_offset(surface, 0x04U), 0U);
   return 0;
@@ -1100,8 +1100,8 @@ std::int32_t initialize_raw_surface(
 std::int32_t render_surface_image_list(
     void* surface, void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept {
-  const auto height = dependencies.surface_height_409c11(surface);
-  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto height = dependencies.surface_height_materialize_surface_bits(surface);
+  const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
   void* const list = dependencies.create_image_list(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       0xffU, 1, 1);
@@ -1136,8 +1136,8 @@ std::int32_t render_surface_image_list_ex(
     std::int32_t destination_y, std::uint32_t foreground_color,
     std::uint32_t background_color, std::uint32_t draw_flags,
     std::uint8_t mask_flag) noexcept {
-  const auto height = dependencies.surface_height_409c11(surface);
-  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto height = dependencies.surface_height_materialize_surface_bits(surface);
+  const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
   void* const list = dependencies.create_image_list(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       0xffU, 1, 1);
@@ -1177,8 +1177,8 @@ std::int32_t initialize_surface_mask(
     return 0;
   }
 
-  const auto width = dependencies.surface_width_409bf2(surface);
-  const auto height = dependencies.surface_height_409c11(surface);
+  const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
+  const auto height = dependencies.surface_height_materialize_surface_bits(surface);
   if (height == 0U) return 0;
 
   const auto width_signed = std::bit_cast<std::int32_t>(width);
@@ -1191,7 +1191,7 @@ std::int32_t initialize_surface_mask(
 
   const auto previous_retry = dependencies.swap_heap_retry(0U);
   const auto output_size = std::bit_cast<std::uint32_t>(output_stride) * height;
-  const auto allocation = dependencies.allocate_heap_block_480fe0(output_size);
+  const auto allocation = dependencies.allocate_heap_block_default_allocate(output_size);
   (void)dependencies.swap_heap_retry(previous_retry);
   if (allocation == 0U) {
     dependencies.allocation_error(nullptr);
@@ -1226,7 +1226,7 @@ std::int32_t initialize_surface_mask(
         width_signed, height_signed, 1U, 1U, mask_bits);
     store_u32(byte_offset(surface, 0x14U),
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(bitmap)));
-    dependencies.free_heap_block_481020(allocation);
+    dependencies.free_heap_block_default_free_heap_block(allocation);
   }
 
   dependencies.release_surface_scratch(surface);
@@ -1263,8 +1263,8 @@ void* rebuild_surface_bitmap(void* surface) noexcept {
   const auto bits_per_pixel = static_cast<std::uint32_t>(
       load_u16(header + 0x0eU));
   void* const bits = dependencies.prepare_surface_bits(surface, 1U);
-  const auto height = dependencies.surface_height_409c11(surface);
-  const auto width = dependencies.surface_width_409bf2(surface);
+  const auto height = dependencies.surface_height_materialize_surface_bits(surface);
+  const auto width = dependencies.surface_width_stretch_surface_dibits(surface);
   void* const bitmap = dependencies.create_bitmap(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       planes, bits_per_pixel, bits);

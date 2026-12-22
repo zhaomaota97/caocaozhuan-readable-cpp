@@ -19,8 +19,8 @@ constexpr std::uint32_t kStopSentinel = 0xFFU;
 constexpr SequenceStatusDependencies kDefaultDependencies = {
     &select_packed_value,
     &set_configuration_byte_04,
-    &forward_4745fe,
-    &destroy_474619,
+    &forward_default_forward_audio,
+    &destroy_system_close_audio,
 };
 
 SequenceStatusDependencies dependencies = kDefaultDependencies;

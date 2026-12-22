@@ -32,7 +32,7 @@ std::uint32_t __cdecl default_validate_target(
 
 std::uint8_t __fastcall default_action_state(
     const void* object, void*) noexcept {
-  return field_u8_425ab0(object);
+  return field_u8_default_action_state(object);
 }
 
 std::uint8_t __fastcall default_unit_is_friendly(

@@ -41,22 +41,22 @@ using ActionPanelUpdateModeEntry = std::uint8_t(__cdecl*)(
 
 struct ActionPanelUpdateDependencies {
   ActionPanelUpdateConfigureEntry configure_map;
-  ActionPanelUpdateCursorEntry update_cursor_4544d3;
+  ActionPanelUpdateCursorEntry update_cursor_action_panel_update_dependencies;
   ActionPanelUpdateMaskEntry mask;
   ActionPanelUpdateReceiverEntry reset_panel;
-  ActionPanelUpdateStoreEntry store_4350f0;
+  ActionPanelUpdateStoreEntry store_update_action_panel;
   ActionPanelUpdateVariantEntry variant;
   ActionPanelUpdateDisplayEntry display_action;
   ActionPanelUpdateMapEntry refresh_state;
   ActionPanelUpdateAlignEntry align_map;
-  ActionPanelUpdateUnitEntry select_unit_453a40;
-  ActionPanelUpdateRenderEntry render_4404bd;
-  ActionPanelUpdateIncrementEntry increment_406730;
+  ActionPanelUpdateUnitEntry select_unit_action_panel_update_dependencies;
+  ActionPanelUpdateRenderEntry render_action_panel_update_dependencies;
+  ActionPanelUpdateIncrementEntry increment_action_panel_update_dependencies;
   ActionPanelUpdateMapEntry refresh_region;
   ActionPanelUpdateCursorCodeEntry cursor_code;
   ActionPanelUpdateDelayEntry delay;
-  ActionPanelUpdateMapEntry close_45461c;
-  ActionPanelUpdateItemEntry item_value_418c90;
+  ActionPanelUpdateMapEntry close_action_panel_update_dependencies;
+  ActionPanelUpdateItemEntry item_value_action_panel_update_dependencies;
   ActionPanelUpdateModeEntry selected_mode;
 };
 
@@ -67,7 +67,7 @@ void reset_action_panel_update_dependencies() noexcept;
 // map preview for two update ticks, preserving the distinct mode-zero,
 // mode-one and mode-two display/render branches and the early cursor break,
 // then erase the preview and restore the resident map.
-void __fastcall update_action_panel_441488(
+void __fastcall update_action_panel_run(
     void* receiver, void* unused_edx, std::uint8_t mode,
     std::uint8_t unit_index, std::uint8_t selected_index) noexcept;
 

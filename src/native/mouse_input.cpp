@@ -334,7 +334,7 @@ void __cdecl update_game_window_cursor(
 
   const auto set_cursor = [](std::int32_t index) {
     auto current = cursor_tracker_snapshot();
-    configure_4262a2(current.bytes.data(),
+    configure_update_game_window_cursor(current.bytes.data(),
                      static_cast<std::uint32_t>(game_window_handle()),
                      static_cast<std::uint32_t>(index));
     set_cursor_tracker_state(current);
@@ -374,7 +374,7 @@ void __cdecl drain_renderer_messages_after_delay() noexcept {
 void __cdecl start_global_timing_delay(
     std::int32_t amount) noexcept {
   const auto scaled = static_cast<std::uint32_t>(amount) << 1U;
-  set_timing_deadline_4b1b18(get_timing_tick_entry()() + scaled);
+  set_timing_deadline_start_global_timing_delay(get_timing_tick_entry()() + scaled);
 }
 
 std::uint32_t __cdecl cursor_interaction_code() noexcept {
@@ -399,7 +399,7 @@ namespace {
 
 void set_global_cursor(std::int32_t index) noexcept {
   auto tracker = cursor_tracker_snapshot();
-  configure_4262a2(tracker.bytes.data(),
+  configure_update_game_window_cursor(tracker.bytes.data(),
                    static_cast<std::uint32_t>(game_window_handle()),
                    static_cast<std::uint32_t>(index));
   set_cursor_tracker_state(tracker);

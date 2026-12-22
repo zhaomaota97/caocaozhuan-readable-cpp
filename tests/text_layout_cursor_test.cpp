@@ -8,9 +8,9 @@
 
 using caocao::native::advance_text_line;
 using caocao::native::fixed_text_layout_state_snapshot;
-using caocao::native::initialize_text_layout_40eab7;
-using caocao::native::initialize_fixed_text_layout_40e480;
-using caocao::native::initialize_fixed_text_layout_40e48a;
+using caocao::native::initialize_text_layout_initialize_fixed_text_layout;
+using caocao::native::initialize_fixed_text_layout_main_slot_1;
+using caocao::native::initialize_fixed_text_layout_main_slot_2;
 using caocao::native::move_text_line_start_x;
 using caocao::native::move_text_to;
 using caocao::native::move_text_x;
@@ -53,7 +53,7 @@ int main() {
   {
     std::array<std::uint8_t, 0x60> object{};
     object.fill(0xCC);
-    check(initialize_text_layout_40eab7(object.data()) == object.data());
+    check(initialize_text_layout_initialize_fixed_text_layout(object.data()) == object.data());
     check(object[0x04] == 0 && object[0x08] == 0 &&
           object[0x0C] == 0 && object[0x14] == 0);
     check(object[0x10] == 0x9F && object[0x18] == 0xD8 &&
@@ -70,8 +70,8 @@ int main() {
   {
     set_differential_fixed_text_layout_value(
         0x00492f5eU, 0x11223344U);
-    initialize_fixed_text_layout_40e480();
-    initialize_fixed_text_layout_40e48a();
+    initialize_fixed_text_layout_main_slot_1();
+    initialize_fixed_text_layout_main_slot_2();
     const auto state = fixed_text_layout_state_snapshot();
     check(state[0x26] == 0x44 && state[0x27] == 0x33 &&
           state[0x28] == 0x22 && state[0x29] == 0x11);

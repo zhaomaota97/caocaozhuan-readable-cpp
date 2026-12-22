@@ -221,7 +221,7 @@ void __fastcall default_destroy_action_object(
 void __cdecl default_destroy_action_objects(
     void* base, std::uint32_t stride, std::int32_t count,
     ActionPanelRuntimeObjectDestroyEntry destroy) noexcept {
-  destroy_object_range_reverse_4814e0(
+  destroy_object_range_reverse_default_destroy_action_objects(
       base, stride, count,
       reinterpret_cast<ObjectDestructor>(destroy));
 }
@@ -310,7 +310,7 @@ std::int32_t __stdcall default_destroy_window(void* window) noexcept {
 void __cdecl default_repaint_action_window(
     void* window, std::uint32_t context) noexcept {
   (void)context;
-  repaint_window_47257e(window);
+  repaint_window_default_refresh_window(window);
 }
 
 void __fastcall default_play_action_direct_sound(
@@ -575,7 +575,7 @@ void __fastcall attach_action_window_child(
   dependencies.attach_child(object, nullptr, child);
 }
 
-void __fastcall destroy_action_window_46364f(void* object, void*) noexcept {
+void __fastcall destroy_action_window_window_runtime_dependencies(void* object, void*) noexcept {
   (void)dependencies.destroy_window(field_pointer(object, 0x08U));
   write_field<std::uint32_t>(object, kDialogWindowOffset, 0U);
   write_field<std::uint32_t>(object, kControlWindowOffset, 0U);

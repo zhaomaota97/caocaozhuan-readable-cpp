@@ -31,14 +31,14 @@ using DialogOwnerSelectionConstructEntry = void* (__cdecl*)(void* object) noexce
 struct DialogOwnerSelectionDependencies {
   DialogOwnerSelectionFindEntry find_owner;
   DialogOwnerSelectionProbeEntry probe_tracked;
-  DialogOwnerSelectionAttachEntry attach_window_46e70c;
+  DialogOwnerSelectionAttachEntry attach_window_select_dialog_owner;
   DialogOwnerSelectionNodeWindowEntry node_window;
   DialogOwnerSelectionGetParentEntry get_parent;
   DialogOwnerSelectionGetWindowLongEntry get_window_long;
   IsWindowVisibleEntry is_window_visible;
   GetWindowThreadProcessIdEntry get_thread_process_id;
   DialogOwnerSelectionEnumerateEntry enumerate_thread_windows;
-  DialogOwnerSelectionAllocateEntry allocate_480fe0;
+  DialogOwnerSelectionAllocateEntry allocate_dialog_owner_selection_dependencies;
   DialogOwnerSelectionConstructEntry construct_node;
 };
 

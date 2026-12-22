@@ -18,9 +18,9 @@ using ActionSelectionScoreEntry = std::uint8_t (__fastcall*)(
 struct ActionSelectionWeightDependencies {
   ActionSelectionRecordByteEntry record_byte;
   ActionSelectionIdentityEntry unit_identity;
-  ActionSelectionClassEntry class_byte_425ab0;
+  ActionSelectionClassEntry class_byte_action_condition_weight_dependencies;
   ActionSelectionPredicateEntry unit_predicate;
-  ActionSelectionScoreEntry score_4072bd;
+  ActionSelectionScoreEntry score_action_selection_weight_dependencies;
 };
 
 ActionSelectionWeightDependencies&

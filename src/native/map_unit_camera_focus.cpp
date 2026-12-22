@@ -32,7 +32,7 @@ void __cdecl default_release_frame() noexcept {
 std::uintptr_t __fastcall default_record_coordinates(
     void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return pointer_offset_403360(record);
+  return pointer_offset_default_coordinates(record);
 }
 
 std::uint8_t* __fastcall default_copy_coordinates(
@@ -95,7 +95,7 @@ void __fastcall focus_map_on_unit(
   (void)hooks.initialize_pair(position.data());
 
   auto* const record = differential_unit_record(unit_index & 0xFFU);
-  if (hooks.record_state_418c90(record, nullptr) != 2U) return;
+  if (hooks.record_state_battle_phase_process_dependencies(record, nullptr) != 2U) return;
 
   while (render_frame_lock_count() > 0U) {
     hooks.release_frame();

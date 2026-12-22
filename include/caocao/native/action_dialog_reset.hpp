@@ -21,8 +21,8 @@ struct ActionDialogResetDependencies {
   ActionDialogResetGlobalEntry load_game_window;
   ActionDialogResetShowEntry show_window;
   ActionDialogResetSurfaceEntry select_surface;
-  ActionDialogResetRefreshEntry refresh_surface_47d340;
-  ActionDialogResetConfigureEntry configure_surface_47d1f1;
+  ActionDialogResetRefreshEntry refresh_surface_action_dialog_reset_dependencies;
+  ActionDialogResetConfigureEntry configure_surface_render_title_list_row;
   ActionDialogResetParentEntry set_parent;
 };
 

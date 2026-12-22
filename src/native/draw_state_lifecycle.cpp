@@ -82,7 +82,7 @@ std::uint32_t __fastcall cleanup_draw_state(
     void* object, void*) noexcept {
   store_u32(object, 0x004865E0U);
   (void)destroy_child_draw_state(object, nullptr);
-  return draw_state_lifecycle_dependencies().destroy_base_46279f(
+  return draw_state_lifecycle_dependencies().destroy_base_draw_state_lifecycle_dependencies(
       object, nullptr);
 }
 
@@ -93,7 +93,7 @@ std::uint32_t __fastcall destroy_child_draw_state(
     auto* child = integer_pointer(child_value);
     (void)destroy_child_draw_state(child, nullptr);
     if (load_u32(field_address(object, 0x0CU)) != 0U) {
-      (void)draw_state_lifecycle_dependencies().destroy_child_473110(
+      (void)draw_state_lifecycle_dependencies().destroy_child_draw_state_lifecycle_dependencies(
           child, nullptr, 1U);
     }
     store_u32(field_address(object, 0x0CU), 0U);

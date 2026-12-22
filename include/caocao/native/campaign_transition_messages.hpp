@@ -16,9 +16,9 @@ using CampaignTransitionSelectionEntry = void(__fastcall*)(
 
 struct CampaignTransitionMessageDependencies {
   CampaignTransitionRestoreEntry restore;
-  CampaignTransitionQueryEntry query_42de12;
-  CampaignTransitionSelectionEntry select_457428;
-  std::uint8_t* flag_4b2c10;
+  CampaignTransitionQueryEntry query_campaign_transition_followup_dependencies;
+  CampaignTransitionSelectionEntry select_campaign_transition_first_page_dependencies;
+  std::uint8_t* flag_run_campaign_transition_followup;
 };
 
 CampaignTransitionMessageDependencies&

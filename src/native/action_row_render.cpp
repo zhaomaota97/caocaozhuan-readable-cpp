@@ -75,8 +75,8 @@ std::uint16_t __fastcall default_record_identity(
 
 std::uint32_t __fastcall default_unit_value(
     const void* unit_record, void*, std::uint32_t field) noexcept {
-  return field == 4U ? field_u32_472c90(unit_record)
-                     : field_u32_472840(unit_record);
+  return field == 4U ? field_u32_default_attack_value(unit_record)
+                     : field_u32_default_movement_value(unit_record);
 }
 
 std::uint32_t __fastcall default_action_score(
@@ -84,33 +84,33 @@ std::uint32_t __fastcall default_action_score(
   switch (column) {
     case 4: return action_score_limit_500(action_record, nullptr);
     case 5: return action_score_limit_250(action_record, nullptr);
-    case 6: return action_stat_407126(action_record, nullptr);
-    case 7: return action_stat_407188(action_record, nullptr);
-    case 8: return action_stat_407157(action_record, nullptr);
-    case 9: return action_stat_4071b9(action_record, nullptr);
-    default: return action_stat_4071ea(action_record, nullptr);
+    case 6: return action_stat_default_action_score_slot_1(action_record, nullptr);
+    case 7: return action_stat_default_action_score_slot_3(action_record, nullptr);
+    case 8: return action_stat_default_action_score_slot_2(action_record, nullptr);
+    case 9: return action_stat_default_action_score_slot_4(action_record, nullptr);
+    default: return action_stat_default_action_score_slot_5(action_record, nullptr);
   }
 }
 
 std::uint8_t __fastcall default_unit_attribute(
     const void* unit_record, void*, std::uint32_t column) noexcept {
   switch (column) {
-    case 6: return field_u8_41df90(unit_record);
-    case 7: return field_u8_41dfd0(unit_record);
-    case 8: return field_u8_41dfb0(unit_record);
-    case 9: return field_u8_41dff0(unit_record);
-    default: return field_u8_41e010(unit_record);
+    case 6: return field_u8_default_field_18(unit_record);
+    case 7: return field_u8_default_byte_1a(unit_record);
+    case 8: return field_u8_default_field_19(unit_record);
+    case 9: return field_u8_default_byte_1b(unit_record);
+    default: return field_u8_default_byte_1c(unit_record);
   }
 }
 
 std::uint32_t __fastcall default_unit_stat(
     const void* unit_record, void*, std::uint32_t column) noexcept {
   switch (column) {
-    case 6: return unit_stat_43f4fe(unit_record, nullptr);
-    case 7: return unit_stat_43f5e3(unit_record, nullptr);
-    case 8: return unit_stat_43f595(unit_record, nullptr);
-    case 9: return unit_stat_43f631(unit_record, nullptr);
-    default: return unit_stat_43f67f(unit_record, nullptr);
+    case 6: return unit_stat_default_unit_stat_slot_1(unit_record, nullptr);
+    case 7: return unit_stat_default_unit_stat_2(unit_record, nullptr);
+    case 8: return unit_stat_default_unit_stat_slot_2(unit_record, nullptr);
+    case 9: return unit_stat_default_unit_stat_3(unit_record, nullptr);
+    default: return unit_stat_default_unit_stat_4(unit_record, nullptr);
   }
 }
 

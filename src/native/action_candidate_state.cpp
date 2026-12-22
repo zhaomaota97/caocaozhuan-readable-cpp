@@ -22,7 +22,7 @@ std::uint8_t* default_resolve_record(
 }
 
 constexpr ActionCandidateStateDependencies kDefaultDependencies = {
-    &store_indexed_u32_4184d1,
+    &store_indexed_u32_default_store_indexed_dword,
     &default_reset_status_objects,
     &default_resolve_record,
 };

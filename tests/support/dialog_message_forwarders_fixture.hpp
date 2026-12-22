@@ -204,10 +204,10 @@ inline std::string run(const Vector& vector) {
   std::uint32_t result = 0;
   switch (vector.operation) {
     case 0x0046EA8EU:
-      initialize_nested_dialog_46ea8e(receiver, nullptr);
+      initialize_nested_dialog_run_slot_1(receiver, nullptr);
       break;
     case 0x0046EB6BU:
-      initialize_nested_dialog_46eb6b(receiver, nullptr);
+      initialize_nested_dialog_run_slot_2(receiver, nullptr);
       break;
     case 0x0046F2E7U:
       result = forward_dialog_message(

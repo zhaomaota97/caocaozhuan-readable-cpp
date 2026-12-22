@@ -56,7 +56,7 @@ std::uint8_t __cdecl default_find_unit_by_action(
     const auto* const record = static_cast<const std::uint8_t*>(
         address_pointer(kUnitRecordBase +
                         static_cast<std::uint32_t>(unit) * kUnitRecordStride));
-    if (record[0x0C] != 0U && field_u32_45f670(record) == wanted) {
+    if (record[0x0C] != 0U && field_u32_add_available_actions(record) == wanted) {
       return unit;
     }
   }
@@ -70,12 +70,12 @@ std::uint8_t __fastcall default_unit_configuration(
 
 std::uint32_t __fastcall default_unit_value(
     const void* unit_record, void*) noexcept {
-  return field_u32_472c90(unit_record);
+  return field_u32_default_attack_value(unit_record);
 }
 
 std::uint32_t __fastcall default_unit_identity(
     const void* unit_record, void*) noexcept {
-  return field_u32_45f670(unit_record);
+  return field_u32_add_available_actions(unit_record);
 }
 
 std::uint8_t __fastcall default_unit_class_below_23(
@@ -96,13 +96,13 @@ std::uint8_t __fastcall default_unit_record_variant(
 
 std::uint32_t __fastcall default_unit_action_class(
     const void* unit_record, void*) noexcept {
-  return action_class_43b470(unit_record, nullptr);
+  return action_class_default_action_class(unit_record, nullptr);
 }
 
 void __cdecl default_map_dimensions(std::uint8_t* output) noexcept {
   const auto dimensions = global_state_snapshot();
-  output[0] = dimensions.value_4b422c;
-  output[1] = dimensions.value_4b422d;
+  output[0] = dimensions.value_default_map_width;
+  output[1] = dimensions.value_default_map_height;
 }
 
 const std::uint8_t* __cdecl default_neighbor(
@@ -178,7 +178,7 @@ std::uint8_t __fastcall find_unit_index_by_action_identity(
   for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
     const auto* const record = differential_unit_record(unit);
     if (record != nullptr && record[0x0C] != 0U &&
-        field_u32_45f670(record) == static_cast<std::uint32_t>(wanted)) {
+        field_u32_add_available_actions(record) == static_cast<std::uint32_t>(wanted)) {
       return unit;
     }
   }
@@ -189,7 +189,7 @@ std::uint8_t* __cdecl find_configured_unit_by_identity(
     std::uint32_t identity) noexcept {
   for (std::uint8_t unit = 0; unit < 0x73U; ++unit) {
     auto* const record = differential_unit_record(unit);
-    if (record != nullptr && field_u32_45f670(record) == identity &&
+    if (record != nullptr && field_u32_add_available_actions(record) == identity &&
         record[0x0C] != 0U) {
       return record;
     }
@@ -205,7 +205,7 @@ std::uint32_t __fastcall validate_unit_identity_in_first_field(
                     static_cast<std::uintptr_t>(~0U))) {
     return 0xFFFFU;
   }
-  if (configuration_byte_0c(record) != 2U || field_u32_472c90(record) == 0U) {
+  if (configuration_byte_0c(record) != 2U || field_u32_default_attack_value(record) == 0U) {
     return 0xFFFFU;
   }
   return identity;
@@ -220,7 +220,7 @@ std::uint32_t __fastcall validate_unit_identity_in_second_field(
                     static_cast<std::uintptr_t>(~0U))) {
     return 0xFFFFU;
   }
-  if (configuration_byte_0c(record) != 2U || field_u32_472c90(record) == 0U) {
+  if (configuration_byte_0c(record) != 2U || field_u32_default_attack_value(record) == 0U) {
     return 0xFFFFU;
   }
   return identity;

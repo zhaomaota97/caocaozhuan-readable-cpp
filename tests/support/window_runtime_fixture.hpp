@@ -72,13 +72,13 @@ inline std::string object_label(void* object) {
                    caocao::native::fixed_medium_surface_storage())) {
     return "004B6BC0";
   }
-  if (object == caocao::native::fixed_action_color_storage_4b6cd8()) {
+  if (object == caocao::native::fixed_action_color_storage_initialize_fixed_window_images_slot_1()) {
     return "004B6CD8";
   }
-  if (object == caocao::native::fixed_action_color_storage_4b6a78()) {
+  if (object == caocao::native::fixed_action_color_storage_initialize_fixed_window_images_slot_2()) {
     return "004B6A78";
   }
-  if (object == caocao::native::fixed_action_color_storage_4b74f0()) {
+  if (object == caocao::native::fixed_action_color_storage_initialize_fixed_window_images_slot_3()) {
     return "004B74F0";
   }
   return hex32(static_cast<std::uint32_t>(value));
@@ -186,7 +186,7 @@ inline void __fastcall destroy_window_image(void* object, void*) noexcept {
 }
 
 inline bool __cdecl initialize_session_construct(void* parent) noexcept {
-  return caocao::native::construct_session_window_476203(parent);
+  return caocao::native::construct_session_window_default_construct_session(parent);
 }
 
 inline void install_dependencies() {
@@ -260,12 +260,12 @@ inline std::string run(const Vector& vector) {
           object, nullptr, static_cast<std::int32_t>(vector.first));
       break;
     case 0x004761D9U:
-      result = construct_title_window_4761d9(
+      result = construct_title_window_reset_title_window(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.first))) ?
           1U : 0U;
       break;
     case 0x00476203U:
-      result = construct_session_window_476203(
+      result = construct_session_window_default_construct_session(
           reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.first))) ?
           1U : 0U;
       break;

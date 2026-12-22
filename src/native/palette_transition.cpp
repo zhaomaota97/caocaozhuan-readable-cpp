@@ -46,7 +46,7 @@ void __cdecl default_animate_palette(
 }
 
 void __cdecl default_set_deadline(std::uint32_t amount) noexcept {
-  set_timing_deadline_4b1b18(get_timing_tick_entry()() + amount);
+  set_timing_deadline_start_global_timing_delay(get_timing_tick_entry()() + amount);
 }
 
 void __cdecl default_wait_for_deadline() noexcept {
@@ -75,7 +75,7 @@ PaletteTransitionDependencies dependencies{
 std::array<std::uint8_t, 0x300> build_scaled_palette(
     std::uint8_t level) noexcept {
   std::array<std::uint8_t, 0x300> scaled{};
-  const auto& palette = palette_blend_state().palette_497770;
+  const auto& palette = palette_blend_state().palette_run;
   for (std::size_t index = kFirstPaletteIndex;
        index < static_cast<std::size_t>(
                    kFirstPaletteIndex + kPaletteIndexCount);
@@ -157,7 +157,7 @@ void restore_loaded_palette() noexcept {
 
   dependencies.animate_palette(
       kFirstPaletteIndex, kPaletteIndexCount,
-      palette_blend_state().palette_497770.data() +
+      palette_blend_state().palette_run.data() +
           static_cast<std::size_t>(kFirstPaletteIndex) * 3U);
   dependencies.set_deadline(3U);
   dependencies.wait_for_deadline();

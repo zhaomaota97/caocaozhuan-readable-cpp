@@ -98,12 +98,12 @@ struct BitmapSurfaceDependencies {
   BitmapSurfaceMethodEntry release_surface_scratch;
   BitmapSurfaceRebuildEntry materialize_surface_bits;
   BitmapSurfaceU32MethodEntry nested_word_is_positive;
-  BitmapSurfaceU32MethodEntry surface_height_409c11;
-  BitmapSurfaceU32MethodEntry surface_width_409bf2;
+  BitmapSurfaceU32MethodEntry surface_height_materialize_surface_bits;
+  BitmapSurfaceU32MethodEntry surface_width_stretch_surface_dibits;
   BitmapSurfaceU32MethodEntry surface_allocation_size;
   BitmapSurfaceSwapU32Entry swap_heap_retry;
-  BitmapSurfaceAllocateEntry allocate_heap_block_480fe0;
-  BitmapSurfaceFreeEntry free_heap_block_481020;
+  BitmapSurfaceAllocateEntry allocate_heap_block_default_allocate;
+  BitmapSurfaceFreeEntry free_heap_block_default_free_heap_block;
   BitmapSurfaceAllocationErrorEntry allocation_error;
   BitmapSurfaceRebuildEntry refresh_surface_bitmap_40a51c_method;
   BitmapSurfaceMaskEntry initialize_surface_mask;
@@ -216,7 +216,7 @@ void* materialize_surface_bits(void* surface) noexcept;
 // Native function 0x00409CAA. Release both owner fields only when the native
 // initialization marker is nonzero, clear every owned field, release scratch,
 // then delete the three GDI handles in object order.
-void destroy_surface_409caa(void* surface) noexcept;
+void destroy_surface_default_destroy_surface_slot_1(void* surface) noexcept;
 
 // Native function 0x0040A79D. Compare the object's 72 cached three-byte
 // resource descriptors with entries 0xAE through 0xF5 and stop at the first

@@ -11,8 +11,8 @@ using NoticeRecordMoveEntry = void* (__cdecl*)(
     std::uint32_t byte_count) noexcept;
 
 struct NoticeRecordTextDependencies {
-  NoticeRecordLoadEntry load_record_40bfa4;
-  NoticeRecordMoveEntry move_bytes_4807f0;
+  NoticeRecordLoadEntry load_record_notice_record_text_dependencies;
+  NoticeRecordMoveEntry move_bytes_notice_record_text_dependencies;
 };
 
 NoticeRecordTextDependencies& notice_record_text_dependencies() noexcept;

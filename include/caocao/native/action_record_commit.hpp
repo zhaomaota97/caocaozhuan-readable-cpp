@@ -21,13 +21,13 @@ using ActionRecordCommitToggleEntry =
     void (*)(std::uint32_t value) noexcept;
 
 struct ActionRecordCommitDependencies {
-  ActionRecordCommitValidateEntry validate_407907;
+  ActionRecordCommitValidateEntry validate_action_dialog_selection_commit_dependencies;
   ActionRecordCommitBandEntry band;
   ActionRecordCommitRemoveEntry remove;
-  ActionRecordCommitStoreEntry store_407d78;
-  ActionRecordCommitNotifyEntry notify_46942a;
+  ActionRecordCommitStoreEntry store_action_record_commit_dependencies;
+  ActionRecordCommitNotifyEntry notify_action_dialog_action_commit_dependencies;
   ActionRecordCommitWordEntry record_word;
-  ActionRecordCommitToggleEntry toggle_479a01;
+  ActionRecordCommitToggleEntry toggle_dispatch_action_sound;
 };
 
 ActionRecordCommitDependencies&

@@ -134,7 +134,7 @@ inline std::string run(const detail::Vector& vector) {
   state.output.fill(0xCCU);
   detail::active = &state;
   detail::install_dependencies();
-  auto* const result = action_expand_candidates_43652e(
+  auto* const result = action_expand_candidates_default_expand_neighbors(
       nullptr, nullptr, vector.unit,
       static_cast<std::uint8_t>(vector.flag), state.output.data(),
       static_cast<std::uint8_t>(vector.mode),

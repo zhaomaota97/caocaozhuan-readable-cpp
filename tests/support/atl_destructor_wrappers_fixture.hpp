@@ -73,12 +73,12 @@ inline std::uint32_t offset_of(const void* pointer) {
   return static_cast<std::uint32_t>(numeric - base);
 }
 
-inline std::uint32_t __fastcall call_40e460(void* object, void*) noexcept {
+inline std::uint32_t __fastcall call_run_slot_1(void* object, void*) noexcept {
   context().trace += "small=" + hex32(offset_of(object)) + ";";
   return 0;
 }
 
-inline void __fastcall call_46279f(void* object) noexcept {
+inline void __fastcall call_run_slot_2(void* object) noexcept {
   context().trace += "base=" + hex32(offset_of(object)) + ";";
 }
 
@@ -104,10 +104,10 @@ inline std::string run(const Vector& vector) {
     object.fill(static_cast<std::uint8_t>(parse_hex(vector.seed)));
   }
 
-  caocao::native::small_passthrough_wrapper_dependencies().call_40e460 =
-      &call_40e460;
+  caocao::native::small_passthrough_wrapper_dependencies().call_run_slot_1 =
+      &call_run_slot_1;
   caocao::native::native_object_lifecycle_dependencies().
-      destroy_base_object = &call_46279f;
+      destroy_base_object = &call_run_slot_2;
   if (vector.operation == 0x00472EF0U) {
     caocao::native::destroy_lambda(object.data(), nullptr);
   } else if (vector.operation == 0x00472F10U) {

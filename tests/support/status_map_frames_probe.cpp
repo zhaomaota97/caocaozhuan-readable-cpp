@@ -115,7 +115,7 @@ int main(int argc, char** argv) {
     } else if (vector.function == 0x004281B3U) {
       render_status_map_frame();
     } else if (vector.function == 0x00428B05U) {
-      result = render_status_map_428b05();
+      result = render_status_map_status_record_dependencies();
     } else if (vector.function == 0x00428B11U) {
       result = render_status_map_and_restore_palette();
     } else {

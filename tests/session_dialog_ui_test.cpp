@@ -100,7 +100,7 @@ void __cdecl end_render() noexcept { events += "z;"; }
 void __cdecl select_surface(std::uint32_t surface) noexcept {
   events += "t" + std::to_string(surface) + ';';
 }
-void render_session_item(void*, std::uint32_t index) noexcept {
+void mock_render_session_item(void*, std::uint32_t index) noexcept {
   events += "i" + std::to_string(index) + ';';
 }
 void refresh_session_unit(void*, std::uint32_t index) noexcept {
@@ -218,7 +218,7 @@ int main() {
   deps.begin_render = &begin_render;
   deps.end_render = &end_render;
   deps.select_surface = &select_surface;
-  deps.render_session_item = &render_session_item;
+  deps.render_session_item = &mock_render_session_item;
   deps.refresh_session_unit = &refresh_session_unit;
   deps.configure_surface = &configure_surface;
   deps.draw_bitmap = &draw_bitmap;

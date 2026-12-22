@@ -88,8 +88,8 @@ Function native_entry(std::uintptr_t address) noexcept {
   return reinterpret_cast<Function>(address);
 }
 
-void __fastcall default_initialize_46aeb8(void* receiver, void*) noexcept {
-  initialize_action_dialog_46aeb8(receiver, nullptr);
+void __fastcall default_initialize_action_dialog_window_procedure(void* receiver, void*) noexcept {
+  initialize_action_dialog_default_initialize(receiver, nullptr);
 }
 
 void __fastcall default_close(void* receiver, void*, std::uint8_t mode) noexcept {
@@ -97,13 +97,13 @@ void __fastcall default_close(void* receiver, void*, std::uint8_t mode) noexcept
 }
 
 void __fastcall default_prepare(void* subobject, void*, void* value) noexcept {
-  store_u32_44f960(
+  store_u32_default_store_slot_1(
       subobject,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(value)));
 }
 
-void __fastcall default_store_44f960(void* subobject, void*, std::uint32_t value) noexcept {
-  store_u32_44f960(subobject, value);
+void __fastcall default_store_action_dialog_window_procedure(void* subobject, void*, std::uint32_t value) noexcept {
+  store_u32_default_store_slot_1(subobject, value);
 }
 
 void __fastcall default_finish(void* subobject, void*) noexcept {
@@ -117,13 +117,13 @@ std::uint32_t __fastcall default_begin_mouse(
       subobject, nullptr, argument, low_parameter);
 }
 
-void __cdecl default_reset_469e77() noexcept {
+void __cdecl default_reset_action_dialog_window_procedure() noexcept {
   reset_action_dialog_overlay();
 }
 
 std::uint32_t __fastcall default_paint(
     void* subobject, void*, std::uint32_t lparam) noexcept {
-  return paint_action_dialog_item_46a1a3(
+  return paint_action_dialog_item_default_paint(
       subobject, nullptr, reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(lparam)));
 }
@@ -184,14 +184,14 @@ std::intptr_t __stdcall system_end_dialog(void* window, std::intptr_t result) no
 }
 
 constexpr ActionDialogWindowProcedureDependencies kDefaultDependencies = {
-    &default_initialize_46aeb8,
+    &default_initialize_action_dialog_window_procedure,
     &default_dispatch_window,
     &default_prepare,
-    &default_store_44f960,
+    &default_store_action_dialog_window_procedure,
     &default_finish,
     &default_close,
     &default_begin_mouse,
-    &default_reset_469e77,
+    &default_reset_action_dialog_window_procedure,
     &default_paint,
     &default_sizing,
     &default_step,
@@ -230,13 +230,13 @@ std::uint32_t __fastcall action_dialog_window_procedure(
   void* const action = offset_pointer(receiver, kActionOffset);
 
   if (message == 0x110U) {
-    hooks.initialize_46aeb8(receiver, nullptr);
+    hooks.initialize_action_dialog_window_procedure_dependencies(receiver, nullptr);
     (void)hooks.dispatch_window(back, nullptr, window, 0x110U, wparam, 0x3EBU);
     (void)hooks.dispatch_window(front, nullptr, window, 0x110U, wparam, 0x5B1U);
-    hooks.prepare_44f960(
+    hooks.prepare_action_dialog_window_procedure_dependencies(
         action, nullptr, load_value<void*>(receiver, 0));
-    hooks.finish_469c60(action, nullptr);
-    hooks.close_46af6e(receiver, nullptr, 0U);
+    hooks.finish_action_dialog_window_procedure_dependencies(action, nullptr);
+    hooks.close_action_dialog_window_procedure_dependencies(receiver, nullptr, 0U);
     return 0U;
   }
 
@@ -252,8 +252,8 @@ std::uint32_t __fastcall action_dialog_window_procedure(
       return hooks.begin_mouse(
           action, nullptr, wparam, lparam & 0xffffU, lparam >> 16U);
     case 0x02U:
-      hooks.reset_469e77();
-      hooks.store_44f960(action, nullptr, 0U);
+      hooks.reset_action_dialog_window_procedure();
+      hooks.store_toggle_status_ui(action, nullptr, 0U);
       break;
     case 0x4EU:
       if (load_value<std::uint32_t>(
@@ -264,7 +264,7 @@ std::uint32_t __fastcall action_dialog_window_procedure(
                 reinterpret_cast<const void*>(static_cast<std::uintptr_t>(lparam)),
                 0U),
             0x130BU, 0U, 0);
-        hooks.close_46af6e(
+        hooks.close_action_dialog_window_procedure_dependencies(
             receiver, nullptr, static_cast<std::uint8_t>(result));
       }
       break;
@@ -281,7 +281,7 @@ std::uint32_t __fastcall action_dialog_window_procedure(
       } else if (command == 0x404U) {
         hooks.step(action, nullptr, 1);
       } else if (command == 0x44AU) {
-        hooks.notify_469ecb(
+        hooks.notify_action_dialog_window_procedure_dependencies(
             action, nullptr, (wparam >> 16U) & 0xffffU,
             reinterpret_cast<void*>(static_cast<std::uintptr_t>(lparam)));
       }
@@ -303,7 +303,7 @@ std::uint32_t __fastcall action_dialog_window_procedure(
         } else {
           hooks.dispatch_right_up(action, nullptr, selection);
         }
-        hooks.decrement_46a75c(action, nullptr);
+        hooks.decrement_action_dialog_window_procedure_dependencies(action, nullptr);
       }
       break;
     default:

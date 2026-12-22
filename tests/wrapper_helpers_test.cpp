@@ -41,10 +41,10 @@ void expect_byte(const std::array<std::uint8_t, 0x4000>& object,
   }
 }
 
-std::uint32_t callback_count_480580 = 0;
-std::uint32_t callback_count_403380 = 0;
-std::uint32_t callback_count_481720 = 0;
-std::uint32_t callback_count_481600 = 0;
+std::uint32_t callback_count_main_slot_1 = 0;
+std::uint32_t callback_count_main_slot_2 = 0;
+std::uint32_t callback_count_main_slot_3 = 0;
+std::uint32_t callback_count_main_slot_4 = 0;
 std::uint32_t decrement_callback_count = 0;
 std::uint32_t decrement_callback_field = 0;
 std::uint32_t store_callback_argument = 0;
@@ -67,11 +67,11 @@ std::uint32_t direct_word_argument = 0;
 std::uint32_t direct_wordx2_first = 0;
 std::uint32_t direct_wordx2_second = 0;
 
-void callback_480580() noexcept { ++callback_count_480580; }
-void callback_403380() noexcept { ++callback_count_403380; }
-void callback_481720() noexcept { ++callback_count_481720; }
-void callback_481600() noexcept { ++callback_count_481600; }
-std::uint8_t fold_ascii_481750(std::uint8_t value) noexcept {
+void callback_main_slot_1() noexcept { ++callback_count_main_slot_1; }
+void callback_main_slot_2() noexcept { ++callback_count_main_slot_2; }
+void callback_invoke_slot_2() noexcept { ++callback_count_main_slot_3; }
+void callback_main_slot_3() noexcept { ++callback_count_main_slot_4; }
+std::uint8_t fold_ascii_main(std::uint8_t value) noexcept {
   return static_cast<std::uint8_t>(
       value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
 }
@@ -332,13 +332,13 @@ int main() {
   expect_byte(object, 0x79, 0xcc);
 
   set_differential_fixed_six_stride_value(0x004b6930U, 0x11223344U);
-  clear_fixed_six_stride_473160();
+  clear_fixed_six_stride_main_slot_1();
   for (const std::uint8_t byte : fixed_six_stride_state_snapshot()) {
     if (byte != 0) std::abort();
   }
 
   set_differential_fixed_six_stride_value(0x004b6990U, 0x55667788U);
-  (void)clear_fixed_six_stride_47316a();
+  (void)clear_fixed_six_stride_main_slot_2();
   for (const std::uint8_t byte : fixed_six_stride_state_snapshot()) {
     if (byte != 0) std::abort();
   }
@@ -377,10 +377,10 @@ int main() {
   expect_byte(object, 0x425, 0xcc);
 
   object.fill(0xcc);
-  fixed_identity_4927f0_4036e0();
-  fixed_identity_4927f0_4036ea();
-  fixed_identity_497af8_41feb0();
-  fixed_identity_497af8_41feba();
+  fixed_identity_main_slot_1();
+  fixed_identity_main_slot_2();
+  fixed_identity_main_slot_3();
+  fixed_identity_main_slot_4();
   expect_byte(object, 0, 0xcc);
   expect_byte(object, 0x3fff, 0xcc);
 
@@ -395,8 +395,8 @@ int main() {
   expect_byte(object, 9, 0xcc);
 
   object.fill(0xcc);
-  expect_equal(query_word_bit_44f860(object.data(), 0x1234), 0U);
-  expect_equal(query_word_bit_44f7d0(object.data(), 0x5678), 0U);
+  expect_equal(query_word_bit_default_query_secondary_identity(object.data(), 0x1234), 0U);
+  expect_equal(query_word_bit_default_query_unit_identity(object.data(), 0x5678), 0U);
   expect_byte(object, 0x3d04, 0xcc);
   expect_byte(object, 0x3d08, 0xcc);
 
@@ -406,14 +406,14 @@ int main() {
   expect_equal(small_record_entry(0x167), 0);
 
   seed_differential_wrapper_global_state(0x0042b401U);
-  clear_fixed_u32_4ac538_42b401();
+  clear_fixed_u32_invoke_default_step_slot_1();
   auto globals = wrapper_global_state_snapshot();
-  for (const std::uint8_t byte : globals.state_4ac538) expect_equal(byte, 0);
+  for (const std::uint8_t byte : globals.state_wrapper_global_snapshot_slot_1) expect_equal(byte, 0);
 
   seed_differential_wrapper_global_state(0x0042b440U);
-  clear_fixed_u32_4ac640_42b440();
+  clear_fixed_u32_invoke_default_step_slot_2();
   globals = wrapper_global_state_snapshot();
-  for (const std::uint8_t byte : globals.state_4ac640) expect_equal(byte, 0);
+  for (const std::uint8_t byte : globals.state_wrapper_global_snapshot_slot_2) expect_equal(byte, 0);
 
   seed_differential_wrapper_global_state(0x0047435fU);
   initialize_fixed_window();
@@ -554,9 +554,9 @@ int main() {
   using NestedForward = std::uint32_t (*)(
       void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
   const std::array<std::pair<std::size_t, NestedForward>, 3> nested_forwards = {{
-      {0x24U, &forward_nested_message_46ea3d},
-      {0x24U, &forward_nested_message_46eb1a},
-      {0x0cU, &forward_nested_message_46ee94},
+      {0x24U, &forward_nested_message_main_slot_1},
+      {0x24U, &forward_nested_message_main_slot_2},
+      {0x0cU, &forward_nested_message_main_slot_3},
   }};
   for (const auto& [nested_offset, forward] : nested_forwards) {
     object.fill(0);
@@ -661,51 +661,51 @@ int main() {
   expect_equal(store_callback_argument, 0x11223344U);
   expect_equal(store_callback_field, 0xffffffffU);
 
-  callback_count_480580 = 0;
+  callback_count_main_slot_1 = 0;
   set_callback(nullptr);
   expect_equal(optional_callback(), 1);
-  expect_equal(callback_count_480580, 0);
-  set_callback(&callback_480580);
+  expect_equal(callback_count_main_slot_1, 0);
+  set_callback(&callback_main_slot_1);
   expect_equal(optional_callback(), 1);
-  expect_equal(callback_count_480580, 1);
+  expect_equal(callback_count_main_slot_1, 1);
   set_callback(nullptr);
 
-  callback_count_403380 = 0;
+  callback_count_main_slot_2 = 0;
   repeat_callback(0x11223344U, 0x55667788U, 0,
-                         &callback_403380);
-  expect_equal(callback_count_403380, 0);
+                         &callback_main_slot_2);
+  expect_equal(callback_count_main_slot_2, 0);
   repeat_callback(0x11223344U, 0x55667788U, 3,
-                         &callback_403380);
-  expect_equal(callback_count_403380, 3);
+                         &callback_main_slot_2);
+  expect_equal(callback_count_main_slot_2, 3);
 
   const std::array<StartupCallback481720, 4> startup_callbacks = {
-      &callback_481720, nullptr, &callback_481720, &callback_481720};
-  callback_count_481720 = 0;
+      &callback_invoke_slot_2, nullptr, &callback_invoke_slot_2, &callback_invoke_slot_2};
+  callback_count_main_slot_3 = 0;
   invoke_startup_callback_range(
       startup_callbacks.data(), startup_callbacks.data());
-  expect_equal(callback_count_481720, 0);
-  callback_count_481720 = 0;
+  expect_equal(callback_count_main_slot_3, 0);
+  callback_count_main_slot_3 = 0;
   invoke_startup_callback_range(
       startup_callbacks.data(), startup_callbacks.data() + 2);
-  expect_equal(callback_count_481720, 1);
-  callback_count_481720 = 0;
+  expect_equal(callback_count_main_slot_3, 1);
+  callback_count_main_slot_3 = 0;
   invoke_startup_callback_range(
       startup_callbacks.data(), startup_callbacks.data() + 4);
-  expect_equal(callback_count_481720, 3);
+  expect_equal(callback_count_main_slot_3, 3);
 
   StartupCallbackTable481600 startup_state;
-  startup_state.optional = &callback_481600;
-  startup_state.initializers_48b000[0] = &callback_481600;
-  startup_state.initializers_48b000[2] = &callback_481600;
-  startup_state.initializers_48b000[71] = &callback_481600;
-  startup_state.initializers_48b120[0] = &callback_481600;
-  startup_state.initializers_48b120[2] = &callback_481600;
+  startup_state.optional = &callback_main_slot_3;
+  startup_state.initializers_invoke_startup_initializers_slot_1[0] = &callback_main_slot_3;
+  startup_state.initializers_invoke_startup_initializers_slot_1[2] = &callback_main_slot_3;
+  startup_state.initializers_invoke_startup_initializers_slot_1[71] = &callback_main_slot_3;
+  startup_state.initializers_invoke_startup_initializers_slot_2[0] = &callback_main_slot_3;
+  startup_state.initializers_invoke_startup_initializers_slot_2[2] = &callback_main_slot_3;
   invoke_startup_initializers(startup_state);
-  expect_equal(callback_count_481600, 6);
+  expect_equal(callback_count_main_slot_4, 6);
   startup_state.optional = nullptr;
-  callback_count_481600 = 0;
+  callback_count_main_slot_4 = 0;
   invoke_startup_initializers(startup_state);
-  expect_equal(callback_count_481600, 5);
+  expect_equal(callback_count_main_slot_4, 5);
 
   const std::array<std::uint8_t, 16> left = {'A', 'b', 'C', 0,
                                               'a', 'b', 'c', 0,
@@ -725,7 +725,7 @@ int main() {
                1U);
   expect_equal(static_cast<std::uint32_t>(
                    compare_case_insensitive(
-                       left.data(), left.data() + 4, &fold_ascii_481750)),
+                       left.data(), left.data() + 4, &fold_ascii_main)),
                0U);
 
   seed_differential_wrapper_global_state(0x0041957fU);
@@ -757,22 +757,22 @@ int main() {
                load_u32(unmatched_globals.string_state, 0x14));
 
   seed_differential_wrapper_global_state(0x0041ef8eU);
-  initialize_fixed_surface_497aa0_41ef8e();
+  initialize_fixed_surface_invoke_default_step_slot_1();
   globals = wrapper_global_state_snapshot();
-  expect_equal(load_u32(globals.surface_state_497aa0, 0x10), 0x140U);
-  expect_equal(load_u32(globals.surface_state_497aa0, 0x14), 0xf0U);
-  expect_equal(load_u32(globals.surface_state_497aa0, 0x18), 0x140U);
-  expect_equal(load_u32(globals.surface_state_497aa0, 0x1c), 0xf0U);
-  expect_equal(load_u32(globals.surface_state_497aa0, 0x20), 0);
-  expect_equal(load_u32(globals.surface_state_497aa0, 0x3c), 0);
-  expect_equal(globals.surface_state_497aa0[0x07],
+  expect_equal(load_u32(globals.surface_state_main, 0x10), 0x140U);
+  expect_equal(load_u32(globals.surface_state_main, 0x14), 0xf0U);
+  expect_equal(load_u32(globals.surface_state_main, 0x18), 0x140U);
+  expect_equal(load_u32(globals.surface_state_main, 0x1c), 0xf0U);
+  expect_equal(load_u32(globals.surface_state_main, 0x20), 0);
+  expect_equal(load_u32(globals.surface_state_main, 0x3c), 0);
+  expect_equal(globals.surface_state_main[0x07],
                static_cast<std::uint8_t>(7U * 13U + 0x41U));
 
   seed_differential_wrapper_global_state(0x00425b7fU);
-  initialize_fixed_surface_497fb0_425b7f();
+  initialize_fixed_surface_invoke_default_step_slot_2();
   globals = wrapper_global_state_snapshot();
-  expect_equal(load_u32(globals.surface_state_497fb0, 0x18), 0x140U);
-  expect_equal(load_u32(globals.surface_state_497fb0, 0x1c), 0xf0U);
+  expect_equal(load_u32(globals.surface_state_wrapper_global_snapshot, 0x18), 0x140U);
+  expect_equal(load_u32(globals.surface_state_wrapper_global_snapshot, 0x1c), 0xf0U);
 
   object.fill(0xcc);
   if (identity_object(object.data()) != object.data()) std::abort();
@@ -783,13 +783,13 @@ int main() {
   set_differential_global_value(0x004ac63cU, 3U);
   conditionally_store_seven();
   globals = wrapper_global_state_snapshot();
-  expect_equal(globals.state_4b3d08[0],
+  expect_equal(globals.state_seed_differential_wrapper_global_state[0],
                static_cast<std::uint8_t>(0x41U));
-  expect_equal(globals.state_4b3d08[1], 7U);
+  expect_equal(globals.state_seed_differential_wrapper_global_state[1], 7U);
   seed_differential_wrapper_global_state(0x00449cd2U);
   set_differential_global_value(0x004ac63cU, 2U);
   conditionally_store_seven();
   globals = wrapper_global_state_snapshot();
-  expect_equal(globals.state_4b3d08[1], 0x4eU);
+  expect_equal(globals.state_seed_differential_wrapper_global_state[1], 0x4eU);
   return 0;
 }

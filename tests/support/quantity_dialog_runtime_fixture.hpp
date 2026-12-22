@@ -168,7 +168,7 @@ inline Output run(const Vector& vector) {
   quantity_dialog_initialization_dependencies() = {
       nullptr, &class_half, &field, &create, &render, &open, &pump, &destroy,
   };
-  const auto result = initialize_quantity_dialog_46dc1c(
+  const auto result = initialize_quantity_dialog_default_initialize(
       buffer.data(), nullptr, vector.resource,
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.parent)),
       reinterpret_cast<const std::uint8_t*>(

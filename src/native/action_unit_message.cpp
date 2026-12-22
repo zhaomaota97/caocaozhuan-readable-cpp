@@ -25,7 +25,7 @@ constexpr std::array<std::uint32_t, 21> kDirectUnitIds = {
 std::uint8_t __fastcall default_class_byte(
     const void* record, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u8_40dfd0(record);
+  return field_u8_default_class_byte(record);
 }
 
 const ActionUnitMessageDependencies kDefaultDependencies = {
@@ -58,12 +58,12 @@ void __cdecl format_action_unit_message(
     const auto record = reinterpret_cast<const void*>(
         kActionRecords + unit * kActionRecordStride);
     record_index = static_cast<std::uint32_t>(
-        hooks.class_byte_40dfd0(record, nullptr)) * 3U +
+        hooks.class_byte_action_unit_message_dependencies(record, nullptr)) * 3U +
         hooks.random_modulo(3U) + kRandomRecordOffset;
   }
 
   std::array<std::uint8_t, 204> record{};
-  hooks.load_record_40bf56(
+  hooks.load_record_action_unit_message_dependencies(
       record.data(), record_index + kDirectRecordOffset);
 
   std::size_t output_index = 0U;

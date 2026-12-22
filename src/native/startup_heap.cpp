@@ -532,7 +532,7 @@ std::uint32_t allocate_small_block(std::uint32_t units) noexcept {
   return page_address + 0x100U;
 }
 
-std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept {
+std::uint32_t allocate_heap_block_startup_heap_slot_2(std::uint32_t size) noexcept {
   const auto aligned = (size + 0x0fU) & 0xfffffff0U;
   if (aligned <= kSmallBlockLimit) {
     const auto block = allocate_small_block(aligned >> 4U);
@@ -543,9 +543,9 @@ std::uint32_t allocate_heap_block_482900(std::uint32_t size) noexcept {
 
 std::uint32_t reallocate_heap_block(
     std::uint32_t block, std::uint32_t size) noexcept {
-  if (block == 0) return allocate_heap_block_482890(size);
+  if (block == 0) return allocate_heap_block_main(size);
   if (size == 0) {
-    free_heap_block_482940(block);
+    free_heap_block_main(block);
     return 0;
   }
 
@@ -616,12 +616,12 @@ std::uint32_t heap_block_size(std::uint32_t block) noexcept {
       private_heap, 0, native_pointer(block)));
 }
 
-std::uint32_t allocate_heap_block_4828b0(
+std::uint32_t allocate_heap_block_startup_heap_slot_1(
     std::uint32_t size, std::uint32_t retry) noexcept {
   if (size > 0xffffffe0U) return 0;
   if (size == 0) size = 1;
   while (true) {
-    const auto block = allocate_heap_block_482900(size);
+    const auto block = allocate_heap_block_startup_heap_slot_2(size);
     if (block != 0) return block;
     if (retry == 0 ||
         retry_heap_allocation(size) == 0) {
@@ -630,20 +630,20 @@ std::uint32_t allocate_heap_block_4828b0(
   }
 }
 
-std::uint32_t allocate_heap_block_482890(std::uint32_t size) noexcept {
-  return allocate_heap_block_4828b0(size, retry_flag);
+std::uint32_t allocate_heap_block_main(std::uint32_t size) noexcept {
+  return allocate_heap_block_startup_heap_slot_1(size, retry_flag);
 }
 
-std::uint32_t allocate_heap_block_480fe0(std::uint32_t size) noexcept {
-  return allocate_heap_block_4828b0(size, 1);
+std::uint32_t allocate_heap_block_default_allocate(std::uint32_t size) noexcept {
+  return allocate_heap_block_startup_heap_slot_1(size, 1);
 }
 
-void free_heap_block_481020(std::uint32_t block) noexcept {
-  free_heap_block_482940(block);
+void free_heap_block_default_free_heap_block(std::uint32_t block) noexcept {
+  free_heap_block_main(block);
 }
 
 std::uint32_t initialize_heap_vector() noexcept {
-  const auto block = allocate_heap_block_482890(0x80U);
+  const auto block = allocate_heap_block_main(0x80U);
   heap_vector_begin = block;
   if (block == 0) std::abort();
   store_u32(native_pointer(block), 0, 0);
@@ -720,7 +720,7 @@ void release_page_block(
   }
 }
 
-void free_heap_block_482940(std::uint32_t block) noexcept {
+void free_heap_block_main(std::uint32_t block) noexcept {
   if (block == 0) return;
   std::uint32_t metadata = 0;
   std::uint32_t page = 0;

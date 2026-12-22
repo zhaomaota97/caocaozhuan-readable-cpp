@@ -16,7 +16,7 @@ using RuntimeBridgeOverviewEntry = std::uint32_t (__fastcall*)(
 struct RuntimeBridgeHelperDependencies {
   RuntimeBridgeSceneRenderEntry render_scene;
   RuntimeBridgeDeadlineEntry set_deadline;
-  RuntimeBridgePumpEntry pump_42c4e0;
+  RuntimeBridgePumpEntry pump_runtime_bridge_helper_dependencies;
   RuntimeBridgeOverviewEntry forward_overview;
 };
 

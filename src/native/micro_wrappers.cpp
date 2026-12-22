@@ -99,25 +99,25 @@ void reset_micro_wrapper_dependencies() noexcept {
 
 std::uint32_t __fastcall call_25fe0_and_return_one(
     void* receiver, void*) noexcept {
-  (void)micro_wrapper_dependencies().call_25fe0(receiver, nullptr);
+  (void)micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_1(receiver, nullptr);
   return 1U;
 }
 
-std::uint32_t __fastcall forward_417966(
+std::uint32_t __fastcall forward_run_slot_1(
     void* receiver, void*) noexcept {
-  return micro_wrapper_dependencies().call_40fe1f(
+  return micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_2(
       receiver, nullptr, 8U, 0x004865F0U);
 }
 
-std::uint32_t __fastcall forward_417980(
+std::uint32_t __fastcall forward_run_slot_2(
     void* receiver, void*) noexcept {
-  return micro_wrapper_dependencies().call_40ff90(
+  return micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_3(
       receiver, nullptr, 8U, 0x004865F0U);
 }
 
-std::uint32_t __fastcall forward_45bcd0(
+std::uint32_t __fastcall forward_run_slot_3(
     void* receiver, void*) noexcept {
-  return micro_wrapper_dependencies().call_45badb(
+  return micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_4(
       receiver, nullptr, load_u32(field_address(receiver, 4U)));
 }
 
@@ -133,27 +133,27 @@ std::uint32_t __cdecl register_fixed_object() noexcept {
       integer_pointer(0x0040ACBCU));
 }
 
-std::uint32_t __fastcall forward_4745fe(
+std::uint32_t __fastcall forward_default_forward_audio(
     void* receiver, void*, std::uint32_t argument) noexcept {
-  return micro_wrapper_dependencies().call_4745b1(
+  return micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_5(
       receiver, nullptr, argument, 1U);
 }
 
-std::uint32_t __cdecl local_unwind_482cc5(void* descriptor) noexcept {
+std::uint32_t __cdecl local_unwind_run(void* descriptor) noexcept {
   const auto first = load_u32(field_address(descriptor, 0x18U));
   const auto second = load_u32(field_address(descriptor, 0x1CU));
-  return micro_wrapper_dependencies().local_unwind_480f32(first, second);
+  return micro_wrapper_dependencies().local_unwind_micro_wrapper_dependencies(first, second);
 }
 
-std::uint32_t __fastcall forward_45bcea(
+std::uint32_t __fastcall forward_run_slot_4(
     void* receiver, void*) noexcept {
-  return micro_wrapper_dependencies().call_45bab4(
+  return micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_6(
       field_address(receiver, 0x24U), nullptr, 0xFFU);
 }
 
 std::uint32_t __fastcall terminate_cd_audio(
     void* receiver, void*) noexcept {
-  (void)micro_wrapper_dependencies().call_744d4(receiver, nullptr);
+  (void)micro_wrapper_dependencies().call_micro_wrapper_dependencies_slot_7(receiver, nullptr);
   return micro_wrapper_dependencies().terminate_cd_audio();
 }
 

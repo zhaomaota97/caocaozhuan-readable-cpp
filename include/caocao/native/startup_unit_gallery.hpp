@@ -29,7 +29,7 @@ struct StartupUnitGalleryDependencies {
   StartupGalleryVoidEntry release_frame;
   StartupGalleryFillEntry fill_rectangle;
   StartupGalleryConfigureEntry configure_primary;
-  StartupGalleryDecodeEntry decode_resource_41e6e2;
+  StartupGalleryDecodeEntry decode_resource_startup_frame_render_dependencies;
   StartupGalleryDrawEntry draw_fixed_image;
   StartupGalleryMoveEntry move_text;
   StartupGalleryValueEntry set_shadow;

@@ -76,7 +76,7 @@ std::uint32_t __cdecl default_value(
 
 std::uint32_t __fastcall default_stat_49f(
     const void* source, void*) noexcept {
-  return action_record_score_40727b(source, nullptr);
+  return action_record_score_default_stat_49f(source, nullptr);
 }
 
 void* __stdcall default_get_dialog_item(
@@ -93,11 +93,11 @@ constexpr ActionDeltaDisplayDependencies kDefaultDependencies = {
     &default_value,
     &action_score_limit_500,
     &action_score_limit_250,
-    &action_stat_407126,
-    &action_stat_407188,
-    &action_stat_407157,
-    &action_stat_4071b9,
-    &action_stat_4071ea,
+    &action_stat_default_action_score_slot_1,
+    &action_stat_default_action_score_slot_3,
+    &action_stat_default_action_score_slot_2,
+    &action_stat_default_action_score_slot_4,
+    &action_stat_default_action_score_slot_5,
     &default_stat_49f,
     &format_action_delta,
     &default_get_dialog_item,
@@ -137,9 +137,9 @@ std::int32_t class_difference(
     std::uint8_t current_unit, std::int32_t candidate,
     std::uint8_t candidate_unit, std::uint32_t class_code) noexcept {
   const auto current_value =
-      hooks.value_461e1b(current, current_unit, class_code);
+      hooks.value_class_difference(current, current_unit, class_code);
   const auto candidate_value =
-      hooks.value_461e1b(candidate, candidate_unit, class_code);
+      hooks.value_class_difference(candidate, candidate_unit, class_code);
   return difference(current_value, candidate_value);
 }
 
@@ -201,7 +201,7 @@ std::uint32_t __fastcall display_action_record_delta(
     } else {
       candidate_action = 0xFFU;
     }
-  } else if (hooks.validate_407907(source, record[0]) == 0U) {
+  } else if (hooks.validate_action_dialog_selection_commit_dependencies(source, record[0]) == 0U) {
     candidate_action = 0xFFU;
     current_action = 0xFFU;
   } else {

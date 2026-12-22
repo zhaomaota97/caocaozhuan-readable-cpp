@@ -77,60 +77,60 @@ std::int32_t __stdcall system_message_box(
   return ::MessageBoxA(static_cast<HWND>(window), text, caption, type);
 }
 
-std::uintptr_t global_4bc010 = 0;
-std::uintptr_t global_4bc014 = 0;
-std::uint32_t global_4bcb88 = 0;
+std::uintptr_t global_set_window_callback = 0;
+std::uintptr_t global_window_proc_slot_1 = 0;
+std::uint32_t global_clear_global_slot_1 = 0;
 std::uint32_t avi_completion_flag_497a90_value = 0;
 std::uint32_t avi_continue_flag_497a94_value = 0;
 std::uintptr_t avi_hook_handle_497a98_value = 0;
 std::uintptr_t avi_overlay_window_497a9c_value = 0;
-std::uint32_t global_48ecd4 = 0;
-std::uint32_t global_4bcc48 = 0;
-std::uint32_t global_4abf98 = 0x4abf98U;
-std::uint32_t global_4abf9c = 0;
-std::uint32_t global_4af4bc = 0x4af4bcU;
-std::uint16_t global_498074 = 0x8074U;
-std::uint32_t global_4ae4c0 = 1U;
-std::uint16_t global_497ae0 = 0U;
-std::uint32_t global_492e20 = 0x00492e20U;
-std::uint32_t global_492e08 = 0x00492e08U;
-std::uint32_t global_4ae4bc = 0x004ae4bcU;
+std::uint32_t global_next_random = 0;
+std::uint32_t global_exchange_global = 0;
+std::uint32_t global_clear_initialization_globals_slot_1 = 0x4abf98U;
+std::uint32_t global_set_differential_global_value_slot_1 = 0;
+std::uint32_t global_clear_initialization_globals_slot_2 = 0x4af4bcU;
+std::uint16_t global_clear_initialization_globals_slot_3 = 0x8074U;
+std::uint32_t global_consume_global = 1U;
+std::uint16_t global_set_avi_mci_device = 0U;
+std::uint32_t global_clear_global_slot_2 = 0x00492e20U;
+std::uint32_t global_clear_global_slot_3 = 0x00492e08U;
+std::uint32_t global_clear_global_slot_4 = 0x004ae4bcU;
 alignas(8) std::array<std::uint32_t, 2> fixed_sound_state{
     0x004b69b0U, 0x000069b4U};
 alignas(4) std::array<std::uint8_t, 0x30> global_state_4b0770_bytes{
     0, 0, 0x72, 0x07, 0};
-std::uint8_t global_4ae4b8 = 0x5aU;
-std::uint8_t global_4aab90 = 0x5aU;
-std::uint8_t global_4aab94 = 0U;
-std::uint8_t global_4aeb48 = 0x5aU;
-std::uint8_t global_4aab78 = 0x5aU;
-std::uint8_t global_4af4b8 = 0x5aU;
-std::uint8_t global_4ae4d8 = 0x5aU;
-std::uint8_t global_4af4a0 = 0x5aU;
-std::uint8_t global_4aeb60 = 0x5aU;
-std::uint8_t global_4af488 = 0x5aU;
-std::uint8_t global_4a1120 = 0x5aU;
-std::uint32_t global_498070 = 0;
+std::uint8_t global_global_state_snapshot_slot_1 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_2 = 0x5aU;
+std::uint8_t global_scene_status_mode = 0U;
+std::uint8_t global_global_state_snapshot_slot_3 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_4 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_5 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_6 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_7 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_8 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_9 = 0x5aU;
+std::uint8_t global_global_state_snapshot_slot_10 = 0x5aU;
+std::uint32_t global_allocate_first_clear_bit = 0;
 namespace { TriangleTable global_triangle_table{}; }
-std::uint8_t global_4b422c = 0;
-std::uint8_t global_4b422d = 0;
-std::uint8_t global_4b2c28 = 0;
-std::uint8_t global_4b4230 = 0;
-std::uint8_t global_4ac63c = 0;
-std::uint8_t global_4ac63d = 0;
-std::uint8_t global_4bcc3c = 0;
-std::uint32_t global_4bccc0 = 0;
-std::uint32_t global_4bccd0 = 0;
-std::uint32_t global_4bd004 = 0;
-std::uint32_t global_4bd044 = 0;
-std::uint32_t global_4bc018 = 0;
-std::uint32_t global_4bc028 = 0;
-std::uint32_t global_4bc02c = 0;
-std::uint32_t global_4bc030 = 0;
-std::uint16_t global_49ceb4 = 0;
-std::uint16_t global_49ceb6 = 0;
-std::uint32_t global_48baec = 0;
-std::uint32_t global_497738 = 0;
+std::uint8_t global_coordinate_within_global_limits = 0;
+std::uint8_t global_set_differential_global_value_slot_2 = 0;
+std::uint8_t global_set_differential_global_value_slot_3 = 0;
+std::uint8_t global_set_differential_global_value_slot_4 = 0;
+std::uint8_t global_write_global_byte_slot_1 = 0;
+std::uint8_t global_write_global_byte_slot_2 = 0;
+std::uint8_t global_global_palette_stretch_enabled = 0;
+std::uint32_t global_rebuild_text_conversion_tables = 0;
+std::uint32_t global_map_multibyte_case = 0;
+std::uint32_t global_resolve_code_page = 0;
+std::uint32_t global_resize_game_window = 0;
+std::uint32_t global_update_surface_frame_counter = 0;
+std::uint32_t global_register_renderer_surface = 0;
+std::uint32_t global_window_proc_slot_2 = 0;
+std::uint32_t global_terminate_renderer = 0;
+std::uint16_t global_set_differential_global_value_slot_5 = 0;
+std::uint16_t global_set_differential_global_value_slot_6 = 0;
+std::uint32_t global_set_differential_global_value_slot_7 = 0;
+std::uint32_t global_set_differential_global_value_slot_8 = 0;
 std::array<std::uint32_t, 3> menu_reset_values_storage{};
 
 constexpr std::uint32_t kUnitRecordBase4b2c50 = 0x004b2c50U;
@@ -146,11 +146,11 @@ constexpr std::size_t kGlobalObjectSize4b4250 = 0x1b90U;
 constexpr std::size_t kGlobalObjectSize4b6c78 = 0x60U;
 constexpr std::size_t kGlobalObjectSize4b5df0 = 0x08U;
 alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b4250>
-    global_object_4b4250{};
+    global_object_differential_global_object_slot_1{};
 alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b6c78>
-    global_object_4b6c78{};
+    global_object_differential_global_object_slot_2{};
 alignas(4) std::array<std::uint8_t, kGlobalObjectSize4b5df0>
-    global_object_4b5df0{0xff, 0xff, 0xff, 0xff,
+    global_object_differential_global_object_slot_3{0xff, 0xff, 0xff, 0xff,
                          0xff, 0xff, 0xff, 0xff};
 
 std::int32_t __stdcall system_parameters_info(
@@ -255,15 +255,15 @@ std::array<std::uint8_t, kTextConversionBlockSize> text_conversion_block{};
 constexpr std::uint32_t kTextCaseMappingBase = 0x004bcef0U;
 std::array<std::uint8_t, 0x100> text_case_mapping{};
 
-std::uint32_t global_4bcff0 = 0;
-std::uint32_t global_4bd884 = 0;
-std::uint32_t global_4bcff4 = 0;
-std::uint32_t global_4bcff8 = 0;
-std::uint32_t global_4bcffc = 0;
-std::uint32_t global_4bd000 = 0;
-std::uint32_t global_4bd018 = 0;
-std::uint32_t global_4bd020 = 0;
-std::uint32_t global_4bd760 = 0;
+std::uint32_t global_initialize_code_page_slot_1 = 0;
+std::uint32_t global_initialize_code_page_slot_2 = 0;
+std::uint32_t global_initialize_code_page_slot_3 = 0;
+std::uint32_t global_initialize_code_page_slot_4 = 0;
+std::uint32_t global_initialize_code_page_slot_5 = 0;
+std::uint32_t global_initialize_code_page_slot_6 = 0;
+std::uint32_t global_ensure_text_conversion_api_modes_slot_1 = 0;
+std::uint32_t global_ensure_text_conversion_api_modes_slot_2 = 0;
+std::uint32_t global_fill_surface_pattern_rectangle = 0;
 
 struct BuiltInCodePage {
   std::uint32_t code_page;
@@ -479,21 +479,21 @@ void mask_code_page_lead_ranges(std::array<char, 0x100>& values,
 void ensure_text_conversion_api_modes() noexcept {
   WCHAR wide_probe[1] = {};
   CHAR narrow_probe[1] = {};
-  if (global_4bd020 == 0) {
+  if (global_ensure_text_conversion_api_modes_slot_2 == 0) {
     WORD character_type = 0;
     if (::GetStringTypeW(CT_CTYPE1, wide_probe, 1, &character_type) != 0) {
-      global_4bd020 = 1;
+      global_ensure_text_conversion_api_modes_slot_2 = 1;
     } else if (::GetStringTypeA(0, CT_CTYPE1, ", 1,
                                &character_type) != 0) {
-      global_4bd020 = 2;
+      global_ensure_text_conversion_api_modes_slot_2 = 2;
     }
   }
-  if (global_4bd018 == 0) {
+  if (global_ensure_text_conversion_api_modes_slot_1 == 0) {
     if (::LCMapStringW(0, LCMAP_LOWERCASE, L\0, 1, nullptr, 0) != 0) {
-      global_4bd018 = 1;
+      global_ensure_text_conversion_api_modes_slot_1 = 1;
     } else if (::LCMapStringA(0, LCMAP_LOWERCASE, ", 1,
                              nullptr, 0) != 0) {
-      global_4bd018 = 2;
+      global_ensure_text_conversion_api_modes_slot_1 = 2;
     }
   }
 }
@@ -501,23 +501,23 @@ void ensure_text_conversion_api_modes() noexcept {
 void ensure_text_conversion_api_modes() noexcept {
   WCHAR wide_probe[1] = {};
   CHAR narrow_probe[1] = {};
-  if (global_4bd020 == 0) {
+  if (global_ensure_text_conversion_api_modes_slot_2 == 0) {
     WORD character_type = 0;
     if (::GetStringTypeW(CT_CTYPE1, wide_probe, 1,
                          &character_type) != 0) {
-      global_4bd020 = 1;
+      global_ensure_text_conversion_api_modes_slot_2 = 1;
     } else if (::GetStringTypeA(0, CT_CTYPE1, narrow_probe, 1,
                                &character_type) != 0) {
-      global_4bd020 = 2;
+      global_ensure_text_conversion_api_modes_slot_2 = 2;
     }
   }
-  if (global_4bd018 == 0) {
+  if (global_ensure_text_conversion_api_modes_slot_1 == 0) {
     if (::LCMapStringW(0, LCMAP_LOWERCASE, wide_probe, 1,
                        nullptr, 0) != 0) {
-      global_4bd018 = 1;
+      global_ensure_text_conversion_api_modes_slot_1 = 1;
     } else if (::LCMapStringA(0, LCMAP_LOWERCASE, narrow_probe, 1,
                              nullptr, 0) != 0) {
-      global_4bd018 = 2;
+      global_ensure_text_conversion_api_modes_slot_1 = 2;
     }
   }
 }
@@ -528,7 +528,7 @@ void map_multibyte_case(
     std::array<std::uint8_t, 0x100>& destination) noexcept {
   destination.fill(0);
   if (source_length == 0 || source_length > source.size()) return;
-  if (global_4bd018 == 2) {
+  if (global_ensure_text_conversion_api_modes_slot_1 == 2) {
     std::array<char, 0x100> mapped{};
     const int count = ::LCMapStringA(
         locale, flags, source.data(), static_cast<int>(source_length),
@@ -539,9 +539,9 @@ void map_multibyte_case(
     }
     return;
   }
-  if (global_4bd018 != 1) return;
+  if (global_ensure_text_conversion_api_modes_slot_1 != 1) return;
 
-  if (code_page == 0) code_page = global_4bccd0;
+  if (code_page == 0) code_page = global_map_multibyte_case;
 
   const int wide_count = ::MultiByteToWideChar(
       code_page, 1, source.data(), static_cast<int>(source_length), nullptr,
@@ -672,11 +672,11 @@ MessageBoxEntry get_message_box_entry() noexcept {
 }
 
 void set_avi_mci_device(std::uint16_t device) noexcept {
-  global_497ae0 = device;
+  global_set_avi_mci_device = device;
 }
 
 std::uint16_t avi_mci_device() noexcept {
-  return global_497ae0;
+  return global_set_avi_mci_device;
 }
 
 void set_avi_completion_flag(std::uint32_t value) noexcept {
@@ -799,54 +799,54 @@ SelectSurfaceDrawBaseEntry get_select_surface_draw_base_entry() noexcept {
   return select_surface_draw_base_entry;
 }
 
-std::uint32_t write_global_4bc014(std::uint32_t value) noexcept {
-  global_4bc014 = static_cast<std::uintptr_t>(value);
+std::uint32_t write_global_main_slot_1(std::uint32_t value) noexcept {
+  global_window_proc_slot_1 = static_cast<std::uintptr_t>(value);
   return value;
 }
 
-void set_window_callback_4bc010(std::uintptr_t callback) noexcept {
-  global_4bc010 = callback;
+void set_window_callback_run_slot_1(std::uintptr_t callback) noexcept {
+  global_set_window_callback = callback;
 }
 
-std::uintptr_t window_callback_4bc010() noexcept {
-  return global_4bc010;
+std::uintptr_t window_callback_game_globals_slot_1() noexcept {
+  return global_set_window_callback;
 }
 
-void set_window_callback_4bc014(std::uintptr_t callback) noexcept {
-  global_4bc014 = callback;
+void set_window_callback_run_slot_2(std::uintptr_t callback) noexcept {
+  global_window_proc_slot_1 = callback;
 }
 
-std::uintptr_t window_callback_4bc014() noexcept {
-  return global_4bc014;
+std::uintptr_t window_callback_game_globals_slot_2() noexcept {
+  return global_window_proc_slot_1;
 }
 
-std::uint32_t clear_global_4bcb88() noexcept {
-  global_4bcb88 = 0;
+std::uint32_t clear_global_main() noexcept {
+  global_clear_global_slot_1 = 0;
   return 0;
 }
 
-std::uint32_t write_global_48ecd4(std::uint32_t value) noexcept {
-  global_48ecd4 = value;
+std::uint32_t write_global_main_slot_2(std::uint32_t value) noexcept {
+  global_next_random = value;
   return value;
 }
 
 std::uint32_t exchange_global(std::uint32_t value) noexcept {
-  const std::uint32_t previous = global_4bcc48;
-  global_4bcc48 = value;
+  const std::uint32_t previous = global_exchange_global;
+  global_exchange_global = value;
   return previous;
 }
 
 std::uint32_t retry_heap_allocation(std::uint32_t size) noexcept {
-  if (global_4bcc48 == 0) return 0;
+  if (global_exchange_global == 0) return 0;
   using Callback = int(__cdecl*)(std::uint32_t);
   const auto callback = reinterpret_cast<Callback>(
-      static_cast<std::uintptr_t>(global_4bcc48));
+      static_cast<std::uintptr_t>(global_exchange_global));
   return callback(size) != 0 ? 1U : 0U;
 }
 
 std::uint32_t next_random() noexcept {
-  global_48ecd4 = global_48ecd4 * 0x41c64e6dU + 0x3039U;
-  return (global_48ecd4 & 0x7fff0000U) >> 16U;
+  global_next_random = global_next_random * 0x41c64e6dU + 0x3039U;
+  return (global_next_random & 0x7fff0000U) >> 16U;
 }
 
 std::uint32_t random_modulo(std::uint32_t limit) noexcept {
@@ -859,56 +859,56 @@ std::uint8_t random_less_than(std::uint32_t threshold) noexcept {
 }
 
 void clear_initialization_globals() noexcept {
-  global_4abf98 = 0;
-  global_4af4bc = 0;
-  global_498074 = 0;
+  global_clear_initialization_globals_slot_1 = 0;
+  global_clear_initialization_globals_slot_2 = 0;
+  global_clear_initialization_globals_slot_3 = 0;
 }
 
 std::uint16_t selected_status_object_count() noexcept {
-  return global_498074;
+  return global_clear_initialization_globals_slot_3;
 }
 
 void set_selected_status_object_count(std::uint16_t count) noexcept {
-  global_498074 = count;
+  global_clear_initialization_globals_slot_3 = count;
 }
 
 void set_status_action_mask(std::uint32_t mask) noexcept {
-  global_498070 = mask;
+  global_allocate_first_clear_bit = mask;
 }
 
 std::uint8_t scene_status_mode() noexcept {
-  return global_4aab94;
+  return global_scene_status_mode;
 }
 
 void set_scene_status_mode(std::uint8_t value) noexcept {
-  global_4aab94 = value;
+  global_scene_status_mode = value;
 }
 
-void clear_global_4abf9c_43327a() noexcept { global_4abf9c = 0; }
+void clear_global_initialize_eight_records() noexcept { global_set_differential_global_value_slot_1 = 0; }
 
-void clear_global_492e20() noexcept {
-  global_492e20 = 0;
+void clear_global_game_globals_slot_1() noexcept {
+  global_clear_global_slot_2 = 0;
 }
 
-void clear_global_492e08() noexcept {
-  global_492e08 = 0;
+void clear_global_game_globals_slot_2() noexcept {
+  global_clear_global_slot_3 = 0;
 }
 
-void clear_global_4ae4bc() noexcept {
-  global_4ae4bc = 0;
+void clear_global_game_globals_slot_3() noexcept {
+  global_clear_global_slot_4 = 0;
 }
 
 std::uint32_t* fixed_owned_handle() noexcept {
-  return &global_4ae4bc;
+  return &global_clear_global_slot_4;
 }
 
-std::uint16_t read_global_4b0770() noexcept {
+std::uint16_t read_global_pulse_status_mask() noexcept {
   std::uint16_t value = 0;
   std::memcpy(&value, global_state_4b0770_bytes.data(), sizeof(value));
   return value;
 }
 
-void write_global_4b0770(std::uint16_t value) noexcept {
+void write_global_set_status_flag_write_and_restore(std::uint16_t value) noexcept {
   std::memcpy(global_state_4b0770_bytes.data(), &value, sizeof(value));
 }
 
@@ -937,31 +937,31 @@ std::uint32_t* fixed_global_sound_state() noexcept {
   return fixed_sound_state.data();
 }
 
-void clear_global_byte_4ae4b8_42b302() noexcept { global_4ae4b8 = 0; }
-void clear_global_byte_4aab90_42b31b() noexcept { global_4aab90 = 0; }
-void clear_global_byte_4aeb48_42b334() noexcept { global_4aeb48 = 0; }
-void clear_global_byte_4aab78_42b34d() noexcept { global_4aab78 = 0; }
-void clear_global_byte_4af4b8_42b366() noexcept { global_4af4b8 = 0; }
-void clear_global_byte_4ae4d8_42b37f() noexcept { global_4ae4d8 = 0; }
-void clear_global_byte_4af4a0_42b398() noexcept { global_4af4a0 = 0; }
-void clear_global_byte_4aeb60_42b3b1() noexcept { global_4aeb60 = 0; }
-void clear_global_byte_4af488_42b3ca() noexcept { global_4af488 = 0; }
-void clear_global_byte_4a1120_42b3e3() noexcept { global_4a1120 = 0; }
+void clear_global_byte_initialize_global_slot_1() noexcept { global_global_state_snapshot_slot_1 = 0; }
+void clear_global_byte_initialize_global_slot_2() noexcept { global_global_state_snapshot_slot_2 = 0; }
+void clear_global_byte_initialize_global_slot_3() noexcept { global_global_state_snapshot_slot_3 = 0; }
+void clear_global_byte_initialize_global_slot_4() noexcept { global_global_state_snapshot_slot_4 = 0; }
+void clear_global_byte_initialize_global_slot_5() noexcept { global_global_state_snapshot_slot_5 = 0; }
+void clear_global_byte_initialize_global_slot_6() noexcept { global_global_state_snapshot_slot_6 = 0; }
+void clear_global_byte_initialize_global_slot_7() noexcept { global_global_state_snapshot_slot_7 = 0; }
+void clear_global_byte_initialize_global_slot_8() noexcept { global_global_state_snapshot_slot_8 = 0; }
+void clear_global_byte_initialize_global_slot_9() noexcept { global_global_state_snapshot_slot_9 = 0; }
+void clear_global_byte_initialize_global_slot_10() noexcept { global_global_state_snapshot_slot_10 = 0; }
 
 std::uint32_t consume_global() noexcept {
-  const bool was_set = global_4ae4c0 != 0;
-  global_4ae4c0 = 0;
+  const bool was_set = global_consume_global != 0;
+  global_consume_global = 0;
   return was_set ? 1U : 0U;
 }
 
 void set_main_window_start_state(std::uint32_t value) noexcept {
-  global_4ae4c0 = value;
+  global_consume_global = value;
 }
 
 std::uint32_t match_one_and_global_word(
     void* object, std::uint32_t expected_one,
     std::uint32_t expected_word) noexcept {
-  if (expected_word != global_497ae0 || expected_one != 1U) return 0U;
+  if (expected_word != global_set_avi_mci_device || expected_one != 1U) return 0U;
   auto* const field = static_cast<std::uint8_t*>(object) + 0x14;
   field[0] = 0;
   field[1] = 0;
@@ -971,25 +971,25 @@ std::uint32_t match_one_and_global_word(
 }
 
 std::uint32_t global_497ae0_is_not_ffff() noexcept {
-  return global_497ae0 != 0xffffU ? 1U : 0U;
+  return global_set_avi_mci_device != 0xffffU ? 1U : 0U;
 }
 
 void clear_global_bit(std::uint32_t bit) noexcept {
   const auto word = static_cast<std::uint16_t>(bit);
   if (word < 0x20U) {
-    global_498070 &= ~(1U << (word & 0x1fU));
+    global_allocate_first_clear_bit &= ~(1U << (word & 0x1fU));
   }
 }
 
 std::uint16_t allocate_first_clear_bit() noexcept {
   std::uint32_t bit = 1U;
   std::uint32_t index = 0;
-  while (index < 32U && (global_498070 & bit) != 0U) {
+  while (index < 32U && (global_allocate_first_clear_bit & bit) != 0U) {
     ++index;
     bit <<= 1U;
   }
   if (index == 32U) return 0xffffU;
-  global_498070 |= bit;
+  global_allocate_first_clear_bit |= bit;
   return static_cast<std::uint16_t>(index);
 }
 
@@ -1028,39 +1028,39 @@ void set_triangle_table_value(std::size_t index,
   }
 }
 
-void write_global_byte_4ac63c_40b900(std::uint8_t value) noexcept {
-  global_4ac63c = value;
+void write_global_byte_set_startup_mode_slot_1(std::uint8_t value) noexcept {
+  global_write_global_byte_slot_1 = value;
 }
 
-std::uint8_t read_global_byte_4ac63c() noexcept {
-  return global_4ac63c;
+std::uint8_t read_global_byte_render_status_in_mode_two() noexcept {
+  return global_write_global_byte_slot_1;
 }
 
-void write_global_byte_4ac63d(std::uint8_t value) noexcept {
-  global_4ac63d = value;
+void write_global_byte_set_startup_mode_slot_2(std::uint8_t value) noexcept {
+  global_write_global_byte_slot_2 = value;
 }
 
-std::uint8_t read_global_byte_4ac63d() noexcept {
-  return global_4ac63d;
+std::uint8_t read_global_byte_default_read_selector() noexcept {
+  return global_write_global_byte_slot_2;
 }
 
 std::uint8_t global_palette_stretch_enabled() noexcept {
-  return global_4bcc3c;
+  return global_global_palette_stretch_enabled;
 }
 
 std::int32_t resolve_code_page(std::int32_t requested) noexcept {
-  global_4bd004 = 0;
+  global_resolve_code_page = 0;
   if (requested == -2) {
-    global_4bd004 = 1;
+    global_resolve_code_page = 1;
     return static_cast<std::int32_t>(::GetOEMCP());
   }
   if (requested == -3) {
-    global_4bd004 = 1;
+    global_resolve_code_page = 1;
     return static_cast<std::int32_t>(::GetACP());
   }
   if (requested == -4) {
-    global_4bd004 = 1;
-    return static_cast<std::int32_t>(global_4bccd0);
+    global_resolve_code_page = 1;
+    return static_cast<std::int32_t>(global_map_multibyte_case);
   }
   return requested;
 }
@@ -1069,7 +1069,7 @@ std::uint32_t initialize_code_page(
     std::int32_t requested) noexcept {
   const std::uint32_t code_page = static_cast<std::uint32_t>(
       resolve_code_page(requested));
-  if (code_page == global_4bcff0) return 0;
+  if (code_page == global_initialize_code_page_slot_1) return 0;
   if (code_page == 0) {
     clear_text_conversion_state();
     rebuild_text_conversion_tables();
@@ -1095,32 +1095,32 @@ std::uint32_t initialize_code_page(
         }
       }
     }
-    global_4bd884 = 1;
-    global_4bcff0 = code_page;
-    global_4bcff4 =
+    global_initialize_code_page_slot_2 = 1;
+    global_initialize_code_page_slot_1 = code_page;
+    global_initialize_code_page_slot_3 =
         map_code_page_to_windows_codepage(code_page);
-    global_4bcff8 = built_in->field_4;
-    global_4bcffc = built_in->field_8;
-    global_4bd000 = built_in->field_12;
+    global_initialize_code_page_slot_4 = built_in->field_4;
+    global_initialize_code_page_slot_5 = built_in->field_8;
+    global_initialize_code_page_slot_6 = built_in->field_12;
     rebuild_text_conversion_tables();
     return 0;
   }
 
   CPINFO code_page_info{};
   if (::GetCPInfo(code_page, &code_page_info) == 0) {
-    if (global_4bd004 == 0) return 0xffffffffU;
+    if (global_resolve_code_page == 0) return 0xffffffffU;
     clear_text_conversion_state();
     rebuild_text_conversion_tables();
     return 0;
   }
 
   clear_text_conversion_state();
-  global_4bcff4 = 0;
+  global_initialize_code_page_slot_3 = 0;
   if (code_page_info.MaxCharSize < 2) {
-    global_4bd884 = 0;
-    global_4bcff0 = code_page;
+    global_initialize_code_page_slot_2 = 0;
+    global_initialize_code_page_slot_1 = code_page;
   } else {
-    global_4bcff0 = code_page;
+    global_initialize_code_page_slot_1 = code_page;
     for (std::size_t index = 0;
          index + 1 < sizeof(code_page_info.LeadByte) &&
          code_page_info.LeadByte[index] != 0;
@@ -1135,13 +1135,13 @@ std::uint32_t initialize_code_page(
     for (std::uint32_t value = 1; value < 0xffU; ++value) {
       text_conversion_block[value + 1U] |= 8U;
     }
-    global_4bcff4 =
+    global_initialize_code_page_slot_3 =
         map_code_page_to_windows_codepage(code_page);
-    global_4bd884 = 1;
+    global_initialize_code_page_slot_2 = 1;
   }
-  global_4bcff8 = 0;
-  global_4bcffc = 0;
-  global_4bd000 = 0;
+  global_initialize_code_page_slot_4 = 0;
+  global_initialize_code_page_slot_5 = 0;
+  global_initialize_code_page_slot_6 = 0;
   rebuild_text_conversion_tables();
   return 0;
 }
@@ -1152,7 +1152,7 @@ void initialize_default_code_page() noexcept {
 
 void rebuild_text_conversion_tables() noexcept {
   CPINFO code_page_info{};
-  if (::GetCPInfo(global_4bcff0, &code_page_info) == 0) {
+  if (::GetCPInfo(global_initialize_code_page_slot_1, &code_page_info) == 0) {
     for (std::uint32_t value = 0; value < 0x100U; ++value) {
       if (value >= 0x41U && value <= 0x5aU) {
         text_conversion_block[value + 1U] |= 0x10U;
@@ -1177,18 +1177,18 @@ void rebuild_text_conversion_tables() noexcept {
 
   std::array<WORD, 0x100> character_types{};
   std::size_t character_count = 0;
-  if (global_4bd020 == 2) {
-    const LCID locale = global_4bcff4 == 0 ? global_4bccc0
-                                           : global_4bcff4;
+  if (global_ensure_text_conversion_api_modes_slot_2 == 2) {
+    const LCID locale = global_initialize_code_page_slot_3 == 0 ? global_rebuild_text_conversion_tables
+                                           : global_initialize_code_page_slot_3;
     if (::GetStringTypeA(locale, CT_CTYPE1, source.data(),
                          static_cast<int>(source.size()),
                          character_types.data()) != 0) {
       character_count = source.size();
     }
-  } else if (global_4bd020 == 1) {
-    const UINT conversion_code_page = global_4bcff0 == 0
-        ? global_4bccd0
-        : global_4bcff0;
+  } else if (global_ensure_text_conversion_api_modes_slot_2 == 1) {
+    const UINT conversion_code_page = global_initialize_code_page_slot_1 == 0
+        ? global_map_multibyte_case
+        : global_initialize_code_page_slot_1;
     const int wide_count = ::MultiByteToWideChar(
         conversion_code_page, 1, source.data(),
         static_cast<int>(source.size()),
@@ -1208,12 +1208,12 @@ void rebuild_text_conversion_tables() noexcept {
 
   std::array<std::uint8_t, 0x100> lowercase{};
   std::array<std::uint8_t, 0x100> uppercase{};
-  const LCID locale = static_cast<LCID>(global_4bcff4);
+  const LCID locale = static_cast<LCID>(global_initialize_code_page_slot_3);
   map_multibyte_case(
-      global_4bcff0, locale, LCMAP_LOWERCASE, source, source.size(),
+      global_initialize_code_page_slot_1, locale, LCMAP_LOWERCASE, source, source.size(),
       lowercase);
   map_multibyte_case(
-      global_4bcff0, locale, LCMAP_UPPERCASE, source, source.size(),
+      global_initialize_code_page_slot_1, locale, LCMAP_UPPERCASE, source, source.size(),
       uppercase);
 
   for (std::size_t value = 0; value < source.size(); ++value) {
@@ -1232,25 +1232,25 @@ void rebuild_text_conversion_tables() noexcept {
 }
 
 bool global_byte_4ac63c_equals_3() noexcept {
-  return global_4ac63c == 3;
+  return global_write_global_byte_slot_1 == 3;
 }
 
 std::uint32_t coordinate_within_global_limits(
     const std::uint8_t* coordinate) noexcept {
-  return coordinate[0] < global_4b422c && coordinate[1] < global_4b422d
+  return coordinate[0] < global_coordinate_within_global_limits && coordinate[1] < global_set_differential_global_value_slot_2
              ? 1U
              : 0U;
 }
 
 void read_selected_surface_dimensions(
     std::uint32_t* width, std::uint32_t* height) noexcept {
-  const std::uint32_t width_index = global_4bd044;
+  const std::uint32_t width_index = global_resize_game_window;
   *width = read_renderer_u32(
       advance_address(0x004b9220U, width_index));
 
   // The native function reloads the index before reading the second parallel
   // array. Keep both loads instead of assuming the global cannot change.
-  const std::uint32_t height_index = global_4bd044;
+  const std::uint32_t height_index = global_resize_game_window;
   *height = read_renderer_u32(
       advance_address(0x004b9ae0U, height_index));
 }
@@ -1258,23 +1258,23 @@ void read_selected_surface_dimensions(
 std::uint32_t register_renderer_surface(
     void* window, std::int32_t width, std::int32_t height,
     std::uint32_t flags) noexcept {
-  const std::uint32_t index = global_4bc028;
-  global_4bd044 = index;
+  const std::uint32_t index = global_register_renderer_surface;
+  global_resize_game_window = index;
   write_renderer_u32(advance_address(0x004b9220U, index), 0xffffffffU);
   write_surface_window(
       advance_address(0x004bbe80U, index),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
   resize_selected_surface_entry(width, height);
   resize_game_window_entry(width, height, flags != 0U ? 1U : 0x8000U);
-  const std::uint32_t result = global_4bc028;
-  ++global_4bc028;
+  const std::uint32_t result = global_register_renderer_surface;
+  ++global_register_renderer_surface;
   return result;
 }
 
 std::uint32_t rebuild_renderer_surfaces() noexcept {
   if (read_renderer_u32(0x004b9948U) != 0U) return 0U;
 
-  const std::uint32_t count = global_4bc028;
+  const std::uint32_t count = global_register_renderer_surface;
   if (std::bit_cast<std::int32_t>(count) > 0) {
     for (std::uint32_t index = 0; index < count; ++index) {
       const std::uint32_t width = read_renderer_u32(
@@ -1376,7 +1376,7 @@ std::uint32_t rebuild_renderer_surfaces() noexcept {
   std::uint32_t platform = 0;
   std::memcpy(&platform, version.data() + 16U, sizeof(platform));
   write_renderer_u32(0x004b7db0U, platform == 1U ? 1U : 0U);
-  global_4bd044 = 0U;
+  global_resize_game_window = 0U;
   return 0U;
 }
 
@@ -1385,7 +1385,7 @@ std::uint32_t resize_selected_surface(
   // The native function samples the selected index once, then uses that saved
   // index for both dimension writes. It reloads the global only after a
   // successful rebuild before restoring the selected draw base.
-  const std::uint32_t saved_index = global_4bd044;
+  const std::uint32_t saved_index = global_resize_game_window;
   const std::uint32_t width_address =
       advance_address(0x004b9220U, saved_index);
   const std::uint32_t old_width = read_renderer_u32(width_address);
@@ -1399,7 +1399,7 @@ std::uint32_t resize_selected_surface(
   if (rebuild_renderer_surfaces_entry == nullptr) return 0U;
   if (rebuild_renderer_surfaces_entry() != 0U) return 0U;
 
-  const std::uint32_t selected_index = global_4bd044;
+  const std::uint32_t selected_index = global_resize_game_window;
   if (selected_index != 0U) {
     select_surface_draw_base(
         std::bit_cast<std::int32_t>(selected_index));
@@ -1453,7 +1453,7 @@ void* create_renderer_surface(
 }
 
 void set_selected_surface_mode(std::uint32_t value) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   write_renderer_u32(advance_address(0x004b88b8U, index), value);
 
   const std::int32_t signed_value = std::bit_cast<std::int32_t>(value);
@@ -1469,7 +1469,7 @@ void set_selected_surface_mode(std::uint32_t value) noexcept {
 void configure_selected_primary_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   write_renderer_u32(advance_address(0x004ba3e0U, index), state);
   if (std::bit_cast<std::int32_t>(
           read_renderer_u32(advance_address(0x004b88b8U, index))) <= 3) {
@@ -1483,7 +1483,7 @@ void configure_selected_primary_surface(
 void configure_selected_secondary_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   write_renderer_u32(advance_address(0x004b75c0U, index), state);
   if (std::bit_cast<std::int32_t>(
           read_renderer_u32(advance_address(0x004b88b8U, index))) <= 3) {
@@ -1497,7 +1497,7 @@ void configure_selected_secondary_surface(
 void calculate_selected_surface_clip(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t x_offset = read_renderer_u32(
       0x004b8598U + index * 2U * sizeof(std::uint32_t));
   const std::uint32_t y_offset = read_renderer_u32(
@@ -1532,7 +1532,7 @@ void calculate_selected_surface_clip(
 
 std::uint32_t selected_surface_pixel_address(
     std::uint32_t offset, std::uint32_t y) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   if (std::bit_cast<std::int32_t>(
           read_renderer_u32(advance_address(0x004b8a48U, index))) >= 0) {
     y = read_renderer_u32(advance_address(0x004b9ae0U, index)) - y + 15U;
@@ -1543,7 +1543,7 @@ std::uint32_t selected_surface_pixel_address(
 }
 
 void plot_surface_pixel(std::int32_t x, std::int32_t y) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const auto offset_x = read_renderer_u32(
       advance_address(0x004b8598U, index * 2U));
   const auto offset_y = read_renderer_u32(
@@ -1597,7 +1597,7 @@ void plot_surface_pixel(std::int32_t x, std::int32_t y) noexcept {
 
 void draw_surface_horizontal_line(
     std::int32_t x, std::int32_t y, std::int32_t end_x) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
       selected_surface_pixel_address(
           std::bit_cast<std::uint32_t>(x),
@@ -1637,7 +1637,7 @@ void draw_surface_horizontal_line(
 
 void draw_surface_vertical_line(
     std::int32_t x, std::int32_t y, std::int32_t end_y) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
       selected_surface_pixel_address(
           std::bit_cast<std::uint32_t>(x),
@@ -1703,7 +1703,7 @@ bool intersect_surface_rectangle(
 
 void plot_surface_pattern_pixel(
     std::int32_t x, std::int32_t y, std::uint8_t pattern) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const auto clip_left = std::bit_cast<std::int32_t>(read_clip_u32(
       advance_address(0x004bd120U, index * 4U)));
   const auto clip_top = std::bit_cast<std::int32_t>(read_clip_u32(
@@ -1832,7 +1832,7 @@ void draw_surface_clipped_line(
     return add(value, 1);
   };
 
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + offset));
@@ -1916,7 +1916,7 @@ void fill_surface_solid_rectangle(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t clip_offset = index * 16U;
   const std::array<std::int32_t, 4> clip = {
       std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
@@ -2000,7 +2000,7 @@ void draw_surface_rectangle(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t offset = global_4bd044 * 8U;
+  const std::uint32_t offset = global_resize_game_window * 8U;
   const auto offset_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + offset));
   const auto offset_y = std::bit_cast<std::int32_t>(
@@ -2038,7 +2038,7 @@ void draw_surface_bitmap(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t surface_offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + surface_offset));
@@ -2134,7 +2134,7 @@ void capture_surface_bitmap(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t surface_offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + surface_offset));
@@ -2212,7 +2212,7 @@ void draw_surface_masked_bitmap(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t surface_offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + surface_offset));
@@ -2345,7 +2345,7 @@ void draw_surface_masked_bitmap(
 void update_animated_palette(
     std::int32_t first, std::uint32_t count,
     const std::uint8_t* source) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   if (read_renderer_u32(advance_address(0x004b88b8U, index)) != 7U) {
     first = std::bit_cast<std::int32_t>(
         static_cast<std::uint32_t>(first) + 0x10U);
@@ -2397,7 +2397,7 @@ void update_animated_palette(
     select_palette(device_context, palette, 0);
     realize_palette(device_context);
   } else {
-    const auto surface_count = std::bit_cast<std::int32_t>(global_4bc028);
+    const auto surface_count = std::bit_cast<std::int32_t>(global_register_renderer_surface);
     for (std::int32_t surface = 0; surface < surface_count; ++surface) {
       const auto device_context_value = read_renderer_u32(
           advance_address(0x004b9948U,
@@ -2432,7 +2432,7 @@ void update_animated_palette(
 void read_palette_rgb(
     std::int32_t first, std::int32_t count,
     std::uint8_t* output) noexcept {
-  const auto index = global_4bd044;
+  const auto index = global_resize_game_window;
   if (read_renderer_u32(advance_address(0x004b88b8U, index)) != 7U) {
     first = std::bit_cast<std::int32_t>(
         static_cast<std::uint32_t>(first) + 0x10U);
@@ -2459,7 +2459,7 @@ void read_palette_rgb(
 
 void fill_surface_pattern_rectangle(
     const std::array<std::int32_t, 4>& rectangle) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t clip_offset = index * 16U;
   const std::array<std::int32_t, 4> clip = {
       std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
@@ -2497,7 +2497,7 @@ void fill_surface_pattern_rectangle(
   const auto stride = std::bit_cast<std::int32_t>(read_renderer_u32(
       advance_address(0x004ba570U, index)));
   const auto row_advance = subtract(stride, width);
-  const auto pattern_period = global_4bd760;
+  const auto pattern_period = global_fill_surface_pattern_rectangle;
 
   for (std::int32_t y = top; y <= bottom; ++y) {
     const std::uint32_t pattern_row = pattern_period == 0U
@@ -2543,7 +2543,7 @@ void draw_surface_rectangle_outline(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t clip_offset = index * 16U;
   const std::array<std::int32_t, 4> clip = {
       std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
@@ -2589,7 +2589,7 @@ void draw_surface_rectangle_outline(
 void blend_surface_rectangle(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {
-  if (global_4bc02c != 0 || width == 0 || height == 0) return;
+  if (global_window_proc_slot_2 != 0 || width == 0 || height == 0) return;
 
   const std::uint32_t index = static_cast<std::uint32_t>(surface_index);
   const std::uint32_t source_address =
@@ -2750,9 +2750,9 @@ void rebuild_surface_palette(
   }
 
   if (read_renderer_u32(0x004b7db0U) != 0 &&
-      std::bit_cast<std::int32_t>(global_4bc028) > 0) {
+      std::bit_cast<std::int32_t>(global_register_renderer_surface) > 0) {
     for (std::int32_t index = 0; index <
-             std::bit_cast<std::int32_t>(global_4bc028); ++index) {
+             std::bit_cast<std::int32_t>(global_register_renderer_surface); ++index) {
       const std::uint32_t source_value = read_renderer_u32(
           0x004b9948U + static_cast<std::uint32_t>(index) *
                             sizeof(std::uint32_t));
@@ -2763,7 +2763,7 @@ void rebuild_surface_palette(
   }
 
   const std::uint32_t window_value = read_surface_window(
-      0x004bbe80U + global_4bd044 * sizeof(std::uint32_t));
+      0x004bbe80U + global_resize_game_window * sizeof(std::uint32_t));
   void* window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(window_value));
   void* device_context = get_device_context(window);
@@ -2842,7 +2842,7 @@ void initialize_surface_palette() noexcept {
 }
 
 void refresh_surface_rectangle() noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t width =
       read_renderer_u32(advance_address(0x004b9220U, index));
   const std::uint32_t height =
@@ -2884,7 +2884,7 @@ void resize_game_window(
   write_renderer_u32(0x004ba220U, std::bit_cast<std::uint32_t>(height));
   write_renderer_u32(0x004b75b8U, std::bit_cast<std::uint32_t>(width));
   write_renderer_u32(0x004b9e08U, flags);
-  if (global_4bc02c != 0U) return;
+  if (global_window_proc_slot_2 != 0U) return;
 
   Rect32 work_area{};
   std::int32_t screen_width = 0;
@@ -2898,16 +2898,16 @@ void resize_game_window(
   }
 
   const auto surface_width = std::bit_cast<std::int32_t>(
-      read_renderer_u32(advance_address(0x004b9220U, global_4bd044)));
+      read_renderer_u32(advance_address(0x004b9220U, global_resize_game_window)));
   const auto surface_height = std::bit_cast<std::int32_t>(
-      read_renderer_u32(advance_address(0x004b9ae0U, global_4bd044)));
+      read_renderer_u32(advance_address(0x004b9ae0U, global_resize_game_window)));
   std::int32_t target_width = width;
   std::int32_t target_height = height;
   if (surface_width < target_width) target_width = surface_width;
   if (surface_height < target_height) target_height = surface_height;
 
   const auto window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      read_surface_window(advance_address(0x004bbe80U, global_4bd044))));
+      read_surface_window(advance_address(0x004bbe80U, global_resize_game_window))));
   std::int32_t previous_client_width = -1;
   std::int32_t previous_client_height = -1;
   Rect32 rectangle{};
@@ -2983,8 +2983,8 @@ void release_surface(std::uint32_t surface_index) noexcept {
 
 void destroy_renderer_surfaces() noexcept {
   if (read_renderer_u32(0x004b9948U) != 0U) {
-    if (std::bit_cast<std::int32_t>(global_4bc028) > 0) {
-      for (std::uint32_t index = 0; index < global_4bc028; ++index) {
+    if (std::bit_cast<std::int32_t>(global_register_renderer_surface) > 0) {
+      for (std::uint32_t index = 0; index < global_register_renderer_surface; ++index) {
         release_surface(index);
         write_renderer_u32(advance_address(0x004b9948U, index), 0U);
       }
@@ -3012,25 +3012,25 @@ void destroy_renderer_surfaces() noexcept {
 }
 
 void terminate_renderer(std::uint32_t exit_code) noexcept {
-  if (global_4bc030 != 0) return;
-  global_4bc014 = 0;
-  global_4bc030 = 1;
+  if (global_terminate_renderer != 0) return;
+  global_window_proc_slot_1 = 0;
+  global_terminate_renderer = 1;
   write_renderer_u32(0x004b93b4U, exit_code);
   destroy_window(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       read_surface_window(0x004bbe80U))));
   exit_process(exit_code);
 }
 
-std::uintptr_t window_proc_47ef5f(
+std::uintptr_t window_proc_game_window_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  const auto callback = global_4bc014;
+  const auto callback = global_window_proc_slot_1;
   if (message < 6U) {
     if (message == 5U) {
       if (wparam == 1U) {
-        global_4bc02c = 1;
-      } else if (wparam == 0U && global_4bc02c != 0U) {
-        global_4bc02c = 0;
+        global_window_proc_slot_2 = 1;
+      } else if (wparam == 0U && global_window_proc_slot_2 != 0U) {
+        global_window_proc_slot_2 = 0;
         resize_game_window(
             std::bit_cast<std::int32_t>(read_renderer_u32(0x004b75b8U)),
             std::bit_cast<std::int32_t>(read_renderer_u32(0x004ba220U)),
@@ -3057,7 +3057,7 @@ std::uintptr_t window_proc_47ef5f(
         realize_palette(paint_dc);
       }
       std::uint32_t index = 0;
-      const auto surface_count = global_4bc028;
+      const auto surface_count = global_register_renderer_surface;
       if (std::bit_cast<std::int32_t>(surface_count) > 0) {
         do {
           const auto surface_window = reinterpret_cast<void*>(
@@ -3077,7 +3077,7 @@ std::uintptr_t window_proc_47ef5f(
       return 0;
     }
     if (message == 6U) {
-      const auto activate_callback = global_4bc010;
+      const auto activate_callback = global_set_window_callback;
       if (activate_callback != 0U) {
         reinterpret_cast<void(__cdecl*)(std::int32_t)>(
             static_cast<std::uintptr_t>(activate_callback))(wparam != 0U ? 1 : 0);
@@ -3090,16 +3090,16 @@ std::uintptr_t window_proc_47ef5f(
   }
 
   if (message < 0x15U) {
-    global_4bc014 = callback;
+    global_window_proc_slot_1 = callback;
     if (message != 0x14U) {
       if (message != 0x10U) {
         return def_window_proc(window, message, wparam, lparam);
       }
-      if (global_4bc014 != 0U) {
-        global_4bc014 = 0;
+      if (global_window_proc_slot_1 != 0U) {
+        global_window_proc_slot_1 = 0;
         reinterpret_cast<void(__cdecl*)()>(
             static_cast<std::uintptr_t>(callback))();
-        global_4bc014 = callback;
+        global_window_proc_slot_1 = callback;
       }
     }
     return 0;
@@ -3135,7 +3135,7 @@ std::uintptr_t window_proc_47ef5f(
              (message == 0x311U && wparam !=
                   reinterpret_cast<std::uintptr_t>(window))) {
     const auto legacy = read_renderer_u32(0x004b7db0U);
-    const auto surface_count = global_4bc028;
+    const auto surface_count = global_register_renderer_surface;
     if (legacy != 0U && std::bit_cast<std::int32_t>(surface_count) > 0) {
       std::uint32_t surface = 0;
       do {
@@ -3169,8 +3169,8 @@ std::uintptr_t window_proc_47ef5f(
 }
 
 void initialize_renderer_surfaces() noexcept {
-  const std::uint32_t original_index = global_4bd044;
-  const std::uint32_t count = global_4bc028;
+  const std::uint32_t original_index = global_resize_game_window;
+  const std::uint32_t count = global_register_renderer_surface;
   const std::uint32_t fill_count = count & 0x3fffffffU;
   if (std::bit_cast<std::int32_t>(count) > 0) {
     for (std::uint32_t index = 0; index < fill_count; ++index) {
@@ -3215,7 +3215,7 @@ void initialize_renderer_surfaces() noexcept {
 
   if (std::bit_cast<std::int32_t>(count) > 0) {
     for (std::uint32_t index = 0;
-         index < global_4bc028; ++index) {
+         index < global_register_renderer_surface; ++index) {
       select_surface_draw_base(
           std::bit_cast<std::int32_t>(index));
       refresh_surface_rectangle();
@@ -3232,15 +3232,15 @@ void initialize_renderer_surfaces() noexcept {
 bool update_surface_frame_counter(
     std::int32_t operation) noexcept {
   const auto read_counter = []() noexcept {
-    return std::bit_cast<std::int32_t>(global_4bc018);
+    return std::bit_cast<std::int32_t>(global_update_surface_frame_counter);
   };
   if (operation == 1) {
     if (read_counter() <= 0) return false;
-    global_4bc018 =
+    global_update_surface_frame_counter =
         static_cast<std::uint32_t>(read_counter() - 1);
-    if (global_4bc018 != 0U) return true;
+    if (global_update_surface_frame_counter != 0U) return true;
 
-    const auto index = global_4bd044;
+    const auto index = global_resize_game_window;
     const auto word_offset =
         index * static_cast<std::uint32_t>(sizeof(std::uint32_t));
     blend_surface_rectangle(
@@ -3262,7 +3262,7 @@ bool update_surface_frame_counter(
     write_renderer_u32(0x004b7dc8U + word_offset, surface_width);
     write_renderer_u32(0x004b7f58U + word_offset, surface_height);
   } else {
-    global_4bc018 = static_cast<std::uint32_t>(read_counter() + 1);
+    global_update_surface_frame_counter = static_cast<std::uint32_t>(read_counter() + 1);
   }
   return read_counter() > 0;
 }
@@ -3286,13 +3286,13 @@ void add_surface_dirty_rectangle(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height) noexcept {
   if (width == 0 || height == 0) return;
-  if (global_4bc018 == 0) {
+  if (global_update_surface_frame_counter == 0) {
     blend_surface_rectangle(
-        static_cast<std::int32_t>(global_4bd044), x, y, width, height);
+        static_cast<std::int32_t>(global_resize_game_window), x, y, width, height);
     return;
   }
 
-  const std::uint32_t offset = global_4bd044 * sizeof(std::uint32_t);
+  const std::uint32_t offset = global_resize_game_window * sizeof(std::uint32_t);
   const std::uint32_t width_address = 0x004b7a90U + offset;
   const std::uint32_t x_address = 0x004b7dc8U + offset;
   std::int32_t current_width =
@@ -3348,8 +3348,8 @@ void add_surface_dirty_rectangle(
 }
 
 void select_surface_draw_base(std::int32_t surface_index) noexcept {
-  if (surface_index >= std::bit_cast<std::int32_t>(global_4bc028)) return;
-  global_4bd044 = static_cast<std::uint32_t>(surface_index);
+  if (surface_index >= std::bit_cast<std::int32_t>(global_register_renderer_surface)) return;
+  global_resize_game_window = static_cast<std::uint32_t>(surface_index);
   const std::uint32_t object_value = read_renderer_u32(
       0x004b7750U + static_cast<std::uint32_t>(surface_index) *
                         sizeof(std::uint32_t));
@@ -3367,12 +3367,12 @@ void refresh_selected_surface() noexcept {
 }
 
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t offset = index * sizeof(std::uint32_t);
   return {
       index,
-      global_4bc018,
-      global_4bc02c,
+      global_update_surface_frame_counter,
+      global_window_proc_slot_2,
       read_renderer_u32(0x004b7db0U),
       read_renderer_u32(0x004b9948U + offset),
       read_surface_window(0x004bbe80U + offset),
@@ -3386,11 +3386,11 @@ SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
 
 SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
   SurfaceInitializationSnapshot snapshot{};
-  snapshot.selected_index = global_4bd044;
-  snapshot.surface_count = global_4bc028;
+  snapshot.selected_index = global_resize_game_window;
+  snapshot.surface_count = global_register_renderer_surface;
   snapshot.draw_base = read_renderer_u32(0x004ba21cU);
-  snapshot.state_4ba3b8 = renderer_input_state();
-  snapshot.state_4ba210 = read_renderer_u32(0x004ba210U);
+  snapshot.state_surface_initialization_snapshot_slot_1 = renderer_input_state();
+  snapshot.state_surface_initialization_snapshot_slot_2 = read_renderer_u32(0x004ba210U);
   for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
     const auto word = static_cast<std::uint32_t>(index);
     snapshot.widths[index] =
@@ -3421,7 +3421,7 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
         read_renderer_u32(advance_address(0x004b7a90U, word));
     snapshot.dirty_height[index] =
         read_renderer_u32(advance_address(0x004b7c20U, word));
-    snapshot.objects_4b7750[index] =
+    snapshot.objects_surface_initialization_snapshot[index] =
         read_renderer_u32(advance_address(0x004b7750U, word));
     snapshot.surfaces[index] =
         read_renderer_u32(advance_address(0x004b9948U, word));
@@ -3462,7 +3462,7 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
   snapshot.main_selected_1 = read_renderer_u32(0x004b7a88U);
   snapshot.main_object_0 = read_renderer_u32(0x004b9e00U);
   snapshot.main_object_1 = read_renderer_u32(0x004b9e04U);
-  snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
+  snapshot.palette_palette_snapshot = read_renderer_u32(0x004b8bdcU);
   const auto input_queue = input_queue_state_snapshot();
   snapshot.input_queue_count = input_queue.count;
   snapshot.input_queue_write = input_queue.write_index;
@@ -3473,8 +3473,8 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
 
 RendererSetupSnapshot renderer_setup_snapshot() noexcept {
   RendererSetupSnapshot snapshot{};
-  snapshot.selected_index = global_4bd044;
-  snapshot.surface_count = global_4bc028;
+  snapshot.selected_index = global_resize_game_window;
+  snapshot.surface_count = global_register_renderer_surface;
   snapshot.draw_base = read_renderer_u32(0x004ba21cU);
   snapshot.main_device_context = read_renderer_u32(0x004b78e0U);
   snapshot.main_map_mode = read_renderer_u32(0x004ba3bcU);
@@ -3482,11 +3482,11 @@ RendererSetupSnapshot renderer_setup_snapshot() noexcept {
   snapshot.main_selected_1 = read_renderer_u32(0x004b7a88U);
   snapshot.main_object_0 = read_renderer_u32(0x004b9e00U);
   snapshot.main_object_1 = read_renderer_u32(0x004b9e04U);
-  snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
+  snapshot.palette_palette_snapshot = read_renderer_u32(0x004b8bdcU);
   snapshot.legacy_palette_mode = read_renderer_u32(0x004b7db0U);
   for (std::size_t index = 0; index < kSurfaceSnapshotCapacity; ++index) {
     const auto word = static_cast<std::uint32_t>(index);
-    snapshot.objects_4b7750[index] =
+    snapshot.objects_surface_initialization_snapshot[index] =
         read_renderer_u32(advance_address(0x004b7750U, word));
     snapshot.retained[index] =
         read_renderer_u32(advance_address(0x004b78f8U, word));
@@ -3502,12 +3502,12 @@ RendererSetupSnapshot renderer_setup_snapshot() noexcept {
 
 PaletteSnapshot palette_snapshot() noexcept {
   PaletteSnapshot snapshot{};
-  snapshot.palette_4b8bdc = read_renderer_u32(0x004b8bdcU);
+  snapshot.palette_palette_snapshot = read_renderer_u32(0x004b8bdcU);
   snapshot.range_first = read_renderer_u32(0x004b8bd8U);
   snapshot.range_count = read_renderer_u32(0x004b9ad8U);
   snapshot.legacy_palette_mode =
       read_renderer_u32(0x004b7db0U);
-  snapshot.surface_count = global_4bc028;
+  snapshot.surface_count = global_register_renderer_surface;
   for (std::size_t index = 0; index < snapshot.palette_block.size();
        ++index) {
     snapshot.palette_block[index] = read_renderer_u8(
@@ -3522,8 +3522,8 @@ void expand_draw_palette(
     std::uint32_t ignored, std::int32_t count,
     const std::uint8_t* source) noexcept {
   (void)ignored;
-  global_4bd760 = std::bit_cast<std::uint32_t>(count);
-  if (read_renderer_u32(advance_address(0x004b88b8U, global_4bd044)) != 7U) {
+  global_fill_surface_pattern_rectangle = std::bit_cast<std::uint32_t>(count);
+  if (read_renderer_u32(advance_address(0x004b88b8U, global_resize_game_window)) != 7U) {
     std::uint32_t remaining =
         static_cast<std::uint32_t>(count) << 2U;
     std::size_t source_offset = 0;
@@ -3542,13 +3542,13 @@ void expand_draw_palette(
   const std::uint32_t byte_count =
       static_cast<std::uint32_t>(count) << 3U;
   if (byte_count != 0) {
-    move_bytes_4807f0(draw_palette_block.data(), source, byte_count);
+    move_bytes_notice_record_text_dependencies(draw_palette_block.data(), source, byte_count);
   }
   copy_draw_palette_to_text_metrics();
 }
 
 void expand_palette_bitmask(std::uint32_t bits) noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   const std::uint32_t mode =
       read_renderer_u32(advance_address(0x004ba3e0U, index));
   const std::uint32_t primary =
@@ -3572,17 +3572,17 @@ void expand_palette_bitmask(std::uint32_t bits) noexcept {
 void reset_differential_draw_palette_state() noexcept {
   draw_palette_block.fill(0);
   copy_draw_palette_to_text_metrics();
-  global_4bd760 = 0;
+  global_fill_surface_pattern_rectangle = 0;
 }
 
 void clear_text_conversion_state() noexcept {
   text_conversion_block.fill(0);
-  global_4bcff0 = 0;
-  global_4bd884 = 0;
-  global_4bcff4 = 0;
-  global_4bcff8 = 0;
-  global_4bcffc = 0;
-  global_4bd000 = 0;
+  global_initialize_code_page_slot_1 = 0;
+  global_initialize_code_page_slot_2 = 0;
+  global_initialize_code_page_slot_3 = 0;
+  global_initialize_code_page_slot_4 = 0;
+  global_initialize_code_page_slot_5 = 0;
+  global_initialize_code_page_slot_6 = 0;
 }
 
 std::uint8_t text_conversion_byte(std::size_t index) noexcept {
@@ -3635,19 +3635,19 @@ void set_differential_global_value(std::uint32_t address,
     return;
   }
   if (address == 0x0048baecU) {
-    global_48baec = value;
+    global_set_differential_global_value_slot_7 = value;
     return;
   }
   if (address == 0x00497738U) {
-    global_497738 = value;
+    global_set_differential_global_value_slot_8 = value;
     return;
   }
   if (address == 0x0049ceb4U) {
-    global_49ceb4 = static_cast<std::uint16_t>(value);
+    global_set_differential_global_value_slot_5 = static_cast<std::uint16_t>(value);
     return;
   }
   if (address == 0x0049ceb6U) {
-    global_49ceb6 = static_cast<std::uint16_t>(value);
+    global_set_differential_global_value_slot_6 = static_cast<std::uint16_t>(value);
     return;
   }
   if (address == 0x004b68c8U) {
@@ -3659,7 +3659,7 @@ void set_differential_global_value(std::uint32_t address,
     return;
   }
   if (address == 0x00498074U) {
-    global_498074 = static_cast<std::uint16_t>(value);
+    global_clear_initialization_globals_slot_3 = static_cast<std::uint16_t>(value);
     return;
   }
   if ((address >= 0x00498060U && address < 0x0049806fU) ||
@@ -3733,44 +3733,44 @@ void set_differential_global_value(std::uint32_t address,
     return;
   }
   switch (address) {
-    case 0x0048ecd4U: global_48ecd4 = value; break;
-    case 0x004abf9cU: global_4abf9c = value; break;
-    case 0x004ae4c0U: global_4ae4c0 = value; break;
-    case 0x00497ae0U: global_497ae0 = static_cast<std::uint16_t>(value); break;
-    case 0x00498070U: global_498070 = value; break;
+    case 0x0048ecd4U: global_next_random = value; break;
+    case 0x004abf9cU: global_set_differential_global_value_slot_1 = value; break;
+    case 0x004ae4c0U: global_consume_global = value; break;
+    case 0x00497ae0U: global_set_avi_mci_device = static_cast<std::uint16_t>(value); break;
+    case 0x00498070U: global_allocate_first_clear_bit = value; break;
     case 0x004b0770U:
-      write_global_4b0770(static_cast<std::uint16_t>(value));
+      write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(value));
       break;
     case 0x004b0772U:
       write_global_word(static_cast<std::uint16_t>(value));
       break;
     case 0x004b422cU:
-      global_4b422c = static_cast<std::uint8_t>(value);
-      global_4b422d = static_cast<std::uint8_t>(value >> 8U);
+      global_coordinate_within_global_limits = static_cast<std::uint8_t>(value);
+      global_set_differential_global_value_slot_2 = static_cast<std::uint8_t>(value >> 8U);
       break;
-    case 0x004b422dU: global_4b422d = static_cast<std::uint8_t>(value); break;
-    case 0x004b2c28U: global_4b2c28 = static_cast<std::uint8_t>(value); break;
-    case 0x004b4230U: global_4b4230 = static_cast<std::uint8_t>(value); break;
-    case 0x004ac63cU: global_4ac63c = static_cast<std::uint8_t>(value); break;
-    case 0x004bcc3cU: global_4bcc3c = static_cast<std::uint8_t>(value); break;
-    case 0x004bccd0U: global_4bccd0 = value; break;
-    case 0x004bd004U: global_4bd004 = value; break;
-    case 0x004bd044U: global_4bd044 = value; break;
+    case 0x004b422dU: global_set_differential_global_value_slot_2 = static_cast<std::uint8_t>(value); break;
+    case 0x004b2c28U: global_set_differential_global_value_slot_3 = static_cast<std::uint8_t>(value); break;
+    case 0x004b4230U: global_set_differential_global_value_slot_4 = static_cast<std::uint8_t>(value); break;
+    case 0x004ac63cU: global_write_global_byte_slot_1 = static_cast<std::uint8_t>(value); break;
+    case 0x004bcc3cU: global_global_palette_stretch_enabled = static_cast<std::uint8_t>(value); break;
+    case 0x004bccd0U: global_map_multibyte_case = value; break;
+    case 0x004bd004U: global_resolve_code_page = value; break;
+    case 0x004bd044U: global_resize_game_window = value; break;
     case 0x004b3d10U: set_flag_word(value); break;
-    case 0x004bc010U: global_4bc010 = static_cast<std::uintptr_t>(value); break;
-    case 0x004bc014U: global_4bc014 = static_cast<std::uintptr_t>(value); break;
-    case 0x004bc018U: global_4bc018 = value; break;
-    case 0x004bc028U: global_4bc028 = value; break;
-    case 0x004bc02cU: global_4bc02c = value; break;
-    case 0x004bc030U: global_4bc030 = value; break;
-    case 0x004bcff0U: global_4bcff0 = value; break;
-    case 0x004bd884U: global_4bd884 = value; break;
-    case 0x004bcff4U: global_4bcff4 = value; break;
-    case 0x004bcff8U: global_4bcff8 = value; break;
-    case 0x004bcffcU: global_4bcffc = value; break;
-    case 0x004bd000U: global_4bd000 = value; break;
-    case 0x004bd018U: global_4bd018 = value; break;
-    case 0x004bd020U: global_4bd020 = value; break;
+    case 0x004bc010U: global_set_window_callback = static_cast<std::uintptr_t>(value); break;
+    case 0x004bc014U: global_window_proc_slot_1 = static_cast<std::uintptr_t>(value); break;
+    case 0x004bc018U: global_update_surface_frame_counter = value; break;
+    case 0x004bc028U: global_register_renderer_surface = value; break;
+    case 0x004bc02cU: global_window_proc_slot_2 = value; break;
+    case 0x004bc030U: global_terminate_renderer = value; break;
+    case 0x004bcff0U: global_initialize_code_page_slot_1 = value; break;
+    case 0x004bd884U: global_initialize_code_page_slot_2 = value; break;
+    case 0x004bcff4U: global_initialize_code_page_slot_3 = value; break;
+    case 0x004bcff8U: global_initialize_code_page_slot_4 = value; break;
+    case 0x004bcffcU: global_initialize_code_page_slot_5 = value; break;
+    case 0x004bd000U: global_initialize_code_page_slot_6 = value; break;
+    case 0x004bd018U: global_ensure_text_conversion_api_modes_slot_1 = value; break;
+    case 0x004bd020U: global_ensure_text_conversion_api_modes_slot_2 = value; break;
     case 0x004bc01cU:
     case 0x004bc020U:
     case 0x004bc024U:
@@ -3780,26 +3780,26 @@ void set_differential_global_value(std::uint32_t address,
   }
 }
 
-std::uint8_t global_byte_4b2c28() noexcept {
-  return global_4b2c28;
+std::uint8_t global_byte_default_result() noexcept {
+  return global_set_differential_global_value_slot_3;
 }
 
-void set_global_byte_4b2c28(std::uint8_t value) noexcept {
-  global_4b2c28 = value;
+void set_global_byte_default_store_selected(std::uint8_t value) noexcept {
+  global_set_differential_global_value_slot_3 = value;
 }
 
-std::uint8_t global_byte_4b4230() noexcept {
-  return global_4b4230;
+std::uint8_t global_byte_default_global_flags() noexcept {
+  return global_set_differential_global_value_slot_4;
 }
 
-void set_global_byte_4b4230(std::uint8_t value) noexcept {
-  global_4b4230 = value;
+void set_global_byte_run(std::uint8_t value) noexcept {
+  global_set_differential_global_value_slot_4 = value;
 }
 
 void set_map_view_origin(std::uint16_t x,
                                        std::uint16_t y) noexcept {
-  global_49ceb4 = x;
-  global_49ceb6 = y;
+  global_set_differential_global_value_slot_5 = x;
+  global_set_differential_global_value_slot_6 = y;
 }
 
 std::array<std::uint32_t, 3> menu_reset_values() noexcept {
@@ -3807,10 +3807,10 @@ std::array<std::uint32_t, 3> menu_reset_values() noexcept {
 }
 
 void set_menu_reset_values(
-    std::uint32_t value_48bae0, std::uint32_t value_48bae4,
-    std::uint32_t value_48bae8) noexcept {
+    std::uint32_t value_set_menu_reset_values_slot_1, std::uint32_t value_set_menu_reset_values_slot_2,
+    std::uint32_t value_set_menu_reset_values_slot_3) noexcept {
   menu_reset_values_storage = {
-      value_48bae0, value_48bae4, value_48bae8};
+      value_set_menu_reset_values_slot_1, value_set_menu_reset_values_slot_2, value_set_menu_reset_values_slot_3};
 }
 
 std::uint8_t* differential_unit_record(
@@ -3848,59 +3848,59 @@ void seed_differential_unit_records(std::uint8_t value) noexcept {
   boundary_unit_record.fill(value);
 }
 
-std::uint8_t* differential_global_object_4b4250(
+std::uint8_t* differential_global_object_default_camera(
     std::size_t& byte_count) noexcept {
-  byte_count = global_object_4b4250.size();
-  return global_object_4b4250.data();
+  byte_count = global_object_differential_global_object_slot_1.size();
+  return global_object_differential_global_object_slot_1.data();
 }
 
-std::uint8_t* differential_global_object_4b6c78(
+std::uint8_t* differential_global_object_default_refresh_fixed_object(
     std::size_t& byte_count) noexcept {
-  byte_count = global_object_4b6c78.size();
-  return global_object_4b6c78.data();
+  byte_count = global_object_differential_global_object_slot_2.size();
+  return global_object_differential_global_object_slot_2.data();
 }
 
-std::uint8_t* differential_global_object_4b5df0(
+std::uint8_t* differential_global_object_dispatch_action_command(
     std::size_t& byte_count) noexcept {
-  byte_count = global_object_4b5df0.size();
-  return global_object_4b5df0.data();
+  byte_count = global_object_differential_global_object_slot_3.size();
+  return global_object_differential_global_object_slot_3.data();
 }
 
 GlobalStateSnapshot global_state_snapshot() noexcept {
-  return {static_cast<std::uint32_t>(global_4bc014), global_4bcb88, global_48ecd4, global_4bcc48,
-          global_4abf98, global_4abf9c, global_4af4bc, global_498074, global_4ae4c0,
-          global_497ae0, global_492e20, global_492e08, global_4ae4bc,
+  return {static_cast<std::uint32_t>(global_window_proc_slot_1), global_clear_global_slot_1, global_next_random, global_exchange_global,
+          global_clear_initialization_globals_slot_1, global_set_differential_global_value_slot_1, global_clear_initialization_globals_slot_2, global_clear_initialization_globals_slot_3, global_consume_global,
+          global_set_avi_mci_device, global_clear_global_slot_2, global_clear_global_slot_3, global_clear_global_slot_4,
           fixed_sound_state[0], fixed_sound_state[1],
-          read_global_4b0770(),
+          read_global_pulse_status_mask(),
           read_global_word(),
-          global_4ae4b8, global_4aab90, global_4aab94, global_4aeb48, global_4aab78,
-          global_4af4b8, global_4ae4d8, global_4af4a0, global_4aeb60,
-          global_4af488, global_4a1120, global_498070, global_4b422c,
-          global_4b422d, global_4ac63c, global_4bcc3c,
-          global_4bccd0, global_4bd004,
-          read_renderer_u32(0x004b93b4U), global_4bc030,
-          global_4bc028, global_4bc02c,
-          global_49ceb4, global_49ceb6,
-          global_48baec,
-          global_497738,
+          global_global_state_snapshot_slot_1, global_global_state_snapshot_slot_2, global_scene_status_mode, global_global_state_snapshot_slot_3, global_global_state_snapshot_slot_4,
+          global_global_state_snapshot_slot_5, global_global_state_snapshot_slot_6, global_global_state_snapshot_slot_7, global_global_state_snapshot_slot_8,
+          global_global_state_snapshot_slot_9, global_global_state_snapshot_slot_10, global_allocate_first_clear_bit, global_coordinate_within_global_limits,
+          global_set_differential_global_value_slot_2, global_write_global_byte_slot_1, global_global_palette_stretch_enabled,
+          global_map_multibyte_case, global_resolve_code_page,
+          read_renderer_u32(0x004b93b4U), global_terminate_renderer,
+          global_register_renderer_surface, global_window_proc_slot_2,
+          global_set_differential_global_value_slot_5, global_set_differential_global_value_slot_6,
+          global_set_differential_global_value_slot_7,
+          global_set_differential_global_value_slot_8,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }
 
 std::uint32_t map_resource_selection() noexcept {
-  return global_48baec;
+  return global_set_differential_global_value_slot_7;
 }
 
 void set_map_resource_selection(std::uint32_t value) noexcept {
-  global_48baec = value;
+  global_set_differential_global_value_slot_7 = value;
 }
 
 std::uint32_t state_flag() noexcept {
-  return global_497738;
+  return global_set_differential_global_value_slot_8;
 }
 
 void set_state_flag(std::uint32_t value) noexcept {
-  global_497738 = value;
+  global_set_differential_global_value_slot_8 = value;
 }
 
 std::uint32_t flag_word() noexcept {
@@ -3916,7 +3916,7 @@ void set_flag_word(std::uint32_t value) noexcept {
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
-  const std::uint32_t index = global_4bd044;
+  const std::uint32_t index = global_resize_game_window;
   return {index,
           read_renderer_u32(advance_address(0x004b9220U, index)),
           read_renderer_u32(advance_address(0x004b9ae0U, index)),
@@ -3935,17 +3935,17 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           read_renderer_u32(advance_address(0x004b8a48U, index)),
           read_renderer_u32(0x004ba21cU),
           draw_palette_block,
-          global_4bd760,
+          global_fill_surface_pattern_rectangle,
           text_conversion_block,
-          global_4bcff0,
-          global_4bd884,
-          global_4bcff4,
-          global_4bcff8,
-          global_4bcffc,
-          global_4bd000,
+          global_initialize_code_page_slot_1,
+          global_initialize_code_page_slot_2,
+          global_initialize_code_page_slot_3,
+          global_initialize_code_page_slot_4,
+          global_initialize_code_page_slot_5,
+          global_initialize_code_page_slot_6,
           text_case_mapping,
-          global_4bd018,
-          global_4bd020,
+          global_ensure_text_conversion_api_modes_slot_1,
+          global_ensure_text_conversion_api_modes_slot_2,
           palette_bitmask_snapshot()};
 }
 

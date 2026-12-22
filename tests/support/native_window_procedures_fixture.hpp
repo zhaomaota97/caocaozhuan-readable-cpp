@@ -91,33 +91,33 @@ inline std::uintptr_t invoke(const Vector& vector) {
   const auto wparam = static_cast<std::uintptr_t>(vector.wparam);
   const auto lparam = static_cast<std::intptr_t>(vector.lparam);
   switch (vector.operation) {
-    case 0x00460295U: return caocao::native::window_proc_460295(
+    case 0x00460295U: return caocao::native::window_proc_invoke_slot_1(
         window, vector.message, wparam, lparam);
-    case 0x004602e0U: return caocao::native::window_proc_4602e0(
+    case 0x004602e0U: return caocao::native::window_proc_invoke_slot_2(
         window, vector.message, wparam, lparam);
-    case 0x0046032bU: return caocao::native::window_proc_46032b(
+    case 0x0046032bU: return caocao::native::window_proc_invoke_slot_3(
         window, vector.message, wparam, lparam);
-    case 0x00460376U: return caocao::native::window_proc_460376(
+    case 0x00460376U: return caocao::native::window_proc_invoke_slot_4(
         window, vector.message, wparam, lparam);
-    case 0x00460511U: return caocao::native::window_proc_460511(
+    case 0x00460511U: return caocao::native::window_proc_invoke_slot_5(
         window, vector.message, wparam, lparam);
-    case 0x0046055cU: return caocao::native::window_proc_46055c(
+    case 0x0046055cU: return caocao::native::window_proc_invoke_slot_6(
         window, vector.message, wparam, lparam);
-    case 0x004605a7U: return caocao::native::window_proc_4605a7(
+    case 0x004605a7U: return caocao::native::window_proc_invoke_slot_7(
         window, vector.message, wparam, lparam);
-    case 0x004605f2U: return caocao::native::window_proc_4605f2(
+    case 0x004605f2U: return caocao::native::window_proc_invoke_slot_8(
         window, vector.message, wparam, lparam);
-    case 0x0046063dU: return caocao::native::window_proc_46063d(
+    case 0x0046063dU: return caocao::native::window_proc_invoke_slot_9(
         window, vector.message, wparam, lparam);
-    case 0x00460688U: return caocao::native::window_proc_460688(
+    case 0x00460688U: return caocao::native::window_proc_invoke_slot_10(
         window, vector.message, wparam, lparam);
-    case 0x004606d3U: return caocao::native::window_proc_4606d3(
+    case 0x004606d3U: return caocao::native::window_proc_invoke_slot_11(
         window, vector.message, wparam, lparam);
-    case 0x0046071eU: return caocao::native::window_proc_46071e(
+    case 0x0046071eU: return caocao::native::window_proc_invoke_slot_12(
         window, vector.message, wparam, lparam);
-    case 0x00460769U: return caocao::native::window_proc_460769(
+    case 0x00460769U: return caocao::native::window_proc_invoke_slot_13(
         window, vector.message, wparam, lparam);
-    case 0x004607b4U: return caocao::native::window_proc_4607b4(
+    case 0x004607b4U: return caocao::native::window_proc_invoke_slot_14(
         window, vector.message, wparam, lparam);
     default: throw std::runtime_error("unknown window procedure operation");
   }

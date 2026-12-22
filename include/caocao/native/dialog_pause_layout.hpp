@@ -13,8 +13,8 @@ using DialogPauseLayoutMaskEntry = std::uint32_t(__fastcall*)(
     std::uint32_t mask) noexcept;
 
 struct DialogPauseLayoutDependencies {
-  DialogPauseLayoutDimensionEntry width_455e44;
-  DialogPauseLayoutDimensionEntry height_455e6b;
+  DialogPauseLayoutDimensionEntry width_campaign_transition_dependencies;
+  DialogPauseLayoutDimensionEntry height_campaign_transition_dependencies;
   DialogPauseLayoutFindUnitEntry find_unit_index;
   DialogPauseLayoutMaskEntry byte_mask_is_set;
 };

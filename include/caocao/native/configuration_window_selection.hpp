@@ -37,7 +37,7 @@ struct ConfigurationWindowSelectionDependencies {
   ConfigurationSetStateBitsEntry clear_state_bits;
   ConfigurationStoreByteEntry store_choice;
   ConfigurationStoreByteEntry store_type;
-  ConfigurationReadWordEntry read_word_42a910;
+  ConfigurationReadWordEntry read_word_apply_configuration_window_selection_41b92d_with_dependencies;
   ConfigurationMethodEntry stop_sound;
   ConfigurationMethodEntry close_audio;
   ConfigurationReadByteEntry read_byte;

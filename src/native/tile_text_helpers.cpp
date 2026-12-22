@@ -59,9 +59,9 @@ std::uint32_t __cdecl configure_and_draw_tile(
     std::uint32_t height_blocks, std::uint32_t mode,
     std::uint32_t bitmap) noexcept {
   auto& current = tile_text_helper_dependencies();
-  (void)current.configure_47d239(
+  (void)current.configure_render_text_glyph(
       (mode & 0xFF00U) >> 8U, mode & 0xFFU, 0U);
-  return current.draw_47e382(
+  return current.draw_render_text_glyph(
       x << 3U, y, width_blocks << 3U, height_blocks, bitmap);
 }
 

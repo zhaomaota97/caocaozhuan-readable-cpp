@@ -28,7 +28,7 @@ std::uint8_t* __fastcall copy_selected_record_nondigits(
     const std::uint32_t* selector) noexcept;
 std::uint8_t* __cdecl copy_record_nondigits_below_512(
     std::uint32_t index) noexcept;
-void* __fastcall initialize_game_object_473010(void* object) noexcept;
-void* __fastcall initialize_game_object_4730b0(void* object) noexcept;
+void* __fastcall initialize_game_object_initialize_slot_1(void* object) noexcept;
+void* __fastcall initialize_game_object_initialize_slot_2(void* object) noexcept;
 
 }  // namespace caocao::native

@@ -22,7 +22,7 @@ int main() {
   }
 
   std::array<unsigned char, 8> overlap{1, 2, 3, 4, 5, 6, 7, 8};
-  expect(move_bytes_4819e0(overlap.data() + 2, overlap.data(), 5) ==
+  expect(move_bytes_copy_bytes(overlap.data() + 2, overlap.data(), 5) ==
          overlap.data() + 2);
   const std::array<unsigned char, 8> forward{1, 2, 1, 2, 3, 4, 5, 8};
   for (std::size_t index = 0; index < overlap.size(); ++index) {
@@ -30,7 +30,7 @@ int main() {
   }
 
   overlap = {1, 2, 3, 4, 5, 6, 7, 8};
-  expect(move_bytes_4819e0(overlap.data(), overlap.data() + 2, 5) ==
+  expect(move_bytes_copy_bytes(overlap.data(), overlap.data() + 2, 5) ==
          overlap.data());
   const std::array<unsigned char, 8> backward{3, 4, 5, 6, 7, 6, 7, 8};
   for (std::size_t index = 0; index < overlap.size(); ++index) {
@@ -38,7 +38,7 @@ int main() {
   }
 
   overlap = {1, 2, 3, 4, 5, 6, 7, 8};
-  expect(move_bytes_4807f0(overlap.data(), overlap.data() + 2, 5) ==
+  expect(move_bytes_notice_record_text_dependencies(overlap.data(), overlap.data() + 2, 5) ==
          overlap.data());
   for (std::size_t index = 0; index < overlap.size(); ++index) {
     expect(overlap[index] == backward[index]);

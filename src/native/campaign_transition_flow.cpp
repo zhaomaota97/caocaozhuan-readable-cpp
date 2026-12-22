@@ -37,10 +37,10 @@ void __cdecl default_fourth_page() noexcept {
 void __cdecl default_finish_common() noexcept {
   (void)load_fixed_text_pairs();
 }
-void __cdecl default_conditional_4347ff() noexcept {
+void __cdecl default_conditional_campaign_transition_flow_slot_1() noexcept {
   run_campaign_transition_followup();
 }
-void __cdecl default_conditional_434d33() noexcept {
+void __cdecl default_conditional_campaign_transition_flow_slot_2() noexcept {
   run_campaign_transition_unit_table();
 }
 
@@ -60,8 +60,8 @@ const CampaignTransitionFlowDependencies kDefaultDependencies = {
     &default_third_page,
     &default_fourth_page,
     &default_finish_common,
-    &default_conditional_4347ff,
-    &default_conditional_434d33,
+    &default_conditional_campaign_transition_flow_slot_1,
+    &default_conditional_campaign_transition_flow_slot_2,
     &default_restore,
     &campaign_transition_flag(),
     &campaign_transition_value(),
@@ -84,15 +84,15 @@ void reset_campaign_transition_flow_dependencies() noexcept {
 
 void __cdecl render_campaign_transition_flow() noexcept {
   auto& hooks = campaign_transition_flow_dependencies();
-  hooks.initialize_434f84();
+  hooks.initialize_campaign_transition_flow_dependencies();
 
-  if (hooks.prepare_433404() != 0U) {
+  if (hooks.prepare_campaign_transition_flow_dependencies() != 0U) {
     hooks.render_first_page();
-    if (hooks.query_4333d2() != 0U) {
+    if (hooks.query_render_campaign_transition_flow() != 0U) {
       hooks.render_second_page();
-      if (hooks.query_4333d2() != 0U) {
+      if (hooks.query_render_campaign_transition_flow() != 0U) {
         hooks.render_third_page();
-        if (hooks.query_4333d2() != 0U) {
+        if (hooks.query_render_campaign_transition_flow() != 0U) {
           hooks.render_fourth_page();
         }
       }
@@ -100,11 +100,11 @@ void __cdecl render_campaign_transition_flow() noexcept {
     hooks.finish_common();
   }
 
-  if (*hooks.flag_4b2c10 != 0U) {
-    hooks.conditional_4347ff();
+  if (*hooks.flag_run_campaign_transition_followup != 0U) {
+    hooks.conditional_campaign_transition_flow_dependencies_slot_1();
   }
-  if (*hooks.value_4b2c08 != 0U) {
-    hooks.conditional_434d33();
+  if (*hooks.value_campaign_transition_flow_dependencies != 0U) {
+    hooks.conditional_campaign_transition_flow_dependencies_slot_2();
   }
 
   (void)hooks.restore(

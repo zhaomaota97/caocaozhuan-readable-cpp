@@ -15,7 +15,7 @@ std::uintptr_t __stdcall default_window_proc(
 std::uintptr_t __cdecl game_window_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  return window_proc_47ef5f(window, message, wparam, lparam);
+  return window_proc_game_window_proc(window, message, wparam, lparam);
 }
 
 NativeWindowProcedureDependencies dependencies = {
@@ -58,23 +58,23 @@ void reset_native_window_procedure_dependencies() noexcept {
         window, message, wparam, lparam);                            \
   }
 
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_460295, 0x460295U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_4602e0, 0x4602e0U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_45f201, 0x45f201U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_45f427, 0x45f427U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_46032b, 0x46032bU)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_460376, 0x460376U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_4603c1, 0x4603c1U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_460511, 0x460511U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_46055c, 0x46055cU)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_4605a7, 0x4605a7U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_4605f2, 0x4605f2U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_46063d, 0x46063dU)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_460688, 0x460688U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_4606d3, 0x4606d3U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_46071e, 0x46071eU)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_460769, 0x460769U)
-CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_4607b4, 0x4607b4U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_1, 0x460295U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_2, 0x4602e0U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_window_procedure_address_slot_1, 0x45f201U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_window_procedure_address_slot_2, 0x45f427U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_3, 0x46032bU)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_4, 0x460376U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_window_procedure_address_slot_3, 0x4603c1U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_5, 0x460511U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_6, 0x46055cU)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_7, 0x4605a7U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_8, 0x4605f2U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_9, 0x46063dU)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_10, 0x460688U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_11, 0x4606d3U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_12, 0x46071eU)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_13, 0x460769U)
+CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE(window_proc_invoke_slot_14, 0x4607b4U)
 
 #undef CAOCAO_DEFINE_NATIVE_WINDOW_PROCEDURE
 

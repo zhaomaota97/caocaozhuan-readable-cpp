@@ -19,56 +19,56 @@ constexpr std::size_t kContainerLayoutOffset = 0xe0U;
 constexpr std::size_t kContainerActionOffset = 0x1b0U;
 constexpr std::size_t kContainerTextOffset = 0x27cU;
 
-void* __fastcall initialize_4730b0(void* subobject, void*) noexcept {
-  return initialize_game_object_4730b0(subobject);
+void* __fastcall initialize_action_dialog_constructor_dependencies_slot_1(void* subobject, void*) noexcept {
+  return initialize_game_object_initialize_slot_2(subobject);
 }
 
-void* __fastcall initialize_4730d0(void* subobject, void*) noexcept {
-  return initialize_vtable_4730d0(subobject, nullptr);
+void* __fastcall initialize_action_dialog_constructor_dependencies_slot_2(void* subobject, void*) noexcept {
+  return initialize_vtable_initialize(subobject, nullptr);
 }
 
-void __fastcall store_472a30(
+void __fastcall store_action_dialog_constructor_dependencies_slot_1(
     void* subobject, void*, std::uint32_t value) noexcept {
-  store_u32_472a30(subobject, value);
+  store_u32_default_store_slot_2(subobject, value);
 }
 
-void* __fastcall initialize_473010(void* subobject, void*) noexcept {
-  return initialize_game_object_473010(subobject);
+void* __fastcall initialize_action_dialog_container_dependencies_slot_1(void* subobject, void*) noexcept {
+  return initialize_game_object_initialize_slot_1(subobject);
 }
 
-void* __fastcall initialize_473060(void* subobject, void*) noexcept {
-  return initialize_text_layout_object_473060(subobject);
+void* __fastcall initialize_action_dialog_container_dependencies_slot_2(void* subobject, void*) noexcept {
+  return initialize_text_layout_object_initialize(subobject);
 }
 
-void* __fastcall initialize_472f50(void* subobject, void*) noexcept {
+void* __fastcall initialize_action_dialog_container_dependencies_slot_3(void* subobject, void*) noexcept {
   return construct_render_table(subobject, nullptr);
 }
 
-void* __fastcall initialize_40e290(void* subobject, void*) noexcept {
+void* __fastcall initialize_action_dialog_container_dependencies_slot_4(void* subobject, void*) noexcept {
   return initialize_text_object(subobject);
 }
 
-void __fastcall store_472fd0(
+void __fastcall store_action_dialog_constructor_dependencies_slot_2(
     void* subobject, void*, std::uint32_t value) noexcept {
-  store_u32_472fd0(subobject, value);
+  store_u32_store(subobject, value);
 }
 
 constexpr ActionDialogConstructorDependencies kDefaultDependencies = {
-    &initialize_4730b0,
-    &initialize_4730d0,
-    &store_472a30,
-    &store_472fd0,
+    &initialize_action_dialog_constructor_dependencies_slot_1,
+    &initialize_action_dialog_constructor_dependencies_slot_2,
+    &store_action_dialog_constructor_dependencies_slot_1,
+    &store_action_dialog_constructor_dependencies_slot_2,
 };
 
 ActionDialogConstructorDependencies dependencies = kDefaultDependencies;
 
 constexpr ActionDialogContainerDependencies kDefaultContainerDependencies = {
-    &initialize_473010,
-    &initialize_473060,
-    &initialize_472f50,
-    &initialize_40e290,
-    &store_472a30,
-    &store_472fd0,
+    &initialize_action_dialog_container_dependencies_slot_1,
+    &initialize_action_dialog_container_dependencies_slot_2,
+    &initialize_action_dialog_container_dependencies_slot_3,
+    &initialize_action_dialog_container_dependencies_slot_4,
+    &store_action_dialog_constructor_dependencies_slot_1,
+    &store_action_dialog_constructor_dependencies_slot_2,
 };
 
 ActionDialogContainerDependencies container_dependencies =
@@ -111,11 +111,11 @@ void* __fastcall construct_action_dialog(void* receiver, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(receiver);
   auto* const primary = bytes + kPrimarySubobjectOffset;
   auto* const secondary = bytes + kSecondarySubobjectOffset;
-  (void)hooks.initialize_4730b0(primary, nullptr);
-  (void)hooks.initialize_4730d0(secondary, nullptr);
+  (void)hooks.initialize_action_dialog_constructor_dependencies_slot_1(primary, nullptr);
+  (void)hooks.initialize_action_dialog_constructor_dependencies_slot_2(secondary, nullptr);
   store_value<std::uint32_t>(receiver, 0, 0);
-  hooks.store_472a30(primary, nullptr, pointer_value(secondary));
-  hooks.store_472fd0(secondary, nullptr, pointer_value(primary));
+  hooks.store_action_dialog_constructor_dependencies_slot_1(primary, nullptr, pointer_value(secondary));
+  hooks.store_action_dialog_constructor_dependencies_slot_2(secondary, nullptr, pointer_value(primary));
   return receiver;
 }
 
@@ -127,14 +127,14 @@ void* __fastcall construct_action_dialog_container(
   auto* const layout = bytes + kContainerLayoutOffset;
   auto* const action = bytes + kContainerActionOffset;
   auto* const text = bytes + kContainerTextOffset;
-  (void)hooks.initialize_473010(window, nullptr);
-  (void)hooks.initialize_473060(layout, nullptr);
-  (void)hooks.initialize_472f50(action, nullptr);
-  (void)hooks.initialize_40e290(text, nullptr);
+  (void)hooks.initialize_action_dialog_container_dependencies_slot_1(window, nullptr);
+  (void)hooks.initialize_action_dialog_container_dependencies_slot_2(layout, nullptr);
+  (void)hooks.initialize_action_dialog_container_dependencies_slot_3(action, nullptr);
+  (void)hooks.initialize_action_dialog_container_dependencies_slot_4(text, nullptr);
   store_value<std::uint32_t>(receiver, 0, 0);
   store_value<std::uint8_t>(receiver, 8, 0);
-  hooks.store_472a30(window, nullptr, pointer_value(action));
-  hooks.store_472fd0(action, nullptr, pointer_value(window));
+  hooks.store_action_dialog_constructor_dependencies_slot_1(window, nullptr, pointer_value(action));
+  hooks.store_action_dialog_constructor_dependencies_slot_2(action, nullptr, pointer_value(window));
   return receiver;
 }
 

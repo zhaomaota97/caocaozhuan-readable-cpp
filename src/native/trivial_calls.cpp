@@ -31,172 +31,172 @@ void store_u32_field(void* object, std::size_t offset,
 }
 
 void __fastcall empty_object_destructor(void* object) noexcept {
-  empty_thiscall_42b510(object);
+  empty_thiscall_trivial_object_destructor(object);
 }
 
 }  // namespace
 
-void empty_thiscall_40e240(const void* object, std::uint32_t argument) noexcept {
+void empty_thiscall_invoke_slot_1(const void* object, std::uint32_t argument) noexcept {
   (void)object;
   (void)argument;
 }
 
-void empty_thiscall_41799a(const void* object) noexcept { (void)object; }
-void empty_thiscall_42b510(const void* object) noexcept { (void)object; }
-void empty_thiscall_451a44(const void* object) noexcept { (void)object; }
-void empty_thiscall_46d42f(const void* object) noexcept { (void)object; }
-void empty_thiscall_47c29f(const void* object) noexcept { (void)object; }
-void empty_thiscall_47c5a9(const void* object) noexcept { (void)object; }
-void empty_cdecl_47f96b() noexcept {}
-std::uint8_t empty_cdecl_40b913() noexcept {
-  return read_global_byte_4ac63c();
+void empty_thiscall_invoke_slot_2(const void* object) noexcept { (void)object; }
+void empty_thiscall_trivial_object_destructor(const void* object) noexcept { (void)object; }
+void empty_thiscall_invoke_slot_3(const void* object) noexcept { (void)object; }
+void empty_thiscall_invoke_slot_4(const void* object) noexcept { (void)object; }
+void empty_thiscall_invoke_slot_5(const void* object) noexcept { (void)object; }
+void empty_thiscall_load_thread_file(const void* object) noexcept { (void)object; }
+void empty_cdecl_invoke_slot_1() noexcept {}
+std::uint8_t empty_cdecl_invoke_slot_2() noexcept {
+  return read_global_byte_render_status_in_mode_two();
 }
 // The following native cleanup entries load a fixed object into ECX and call
 // an empty thiscall. There are no arguments, return values or state changes.
-void empty_cdecl_4195a0() noexcept {}
-void empty_cdecl_426806() noexcept {}
-void empty_cdecl_42b0a0() noexcept {}
-void empty_cdecl_42b07f() noexcept {}
-void empty_cdecl_42b2c8() noexcept {}
-void empty_cdecl_42b2e9() noexcept {}
-void empty_cdecl_4327e0() noexcept { empty_cdecl_4327ea(); }
-void empty_cdecl_42b4d0() noexcept {}
-void empty_cdecl_42c45a() noexcept {}
-void empty_cdecl_4327ea() noexcept {}
-void empty_cdecl_4431a0() noexcept { empty_cdecl_4431aa(); }
-void empty_cdecl_435aa8() noexcept {}
-void empty_cdecl_4431aa() noexcept {}
-void empty_cdecl_453ffe() noexcept {}
-void empty_cdecl_45418a() noexcept {}
-void empty_cdecl_4544ce() noexcept {}
-void empty_cdecl_449ac0() noexcept {}
-void empty_cdecl_44fa10() noexcept {}
-void empty_cdecl_43334a() noexcept {}
-void empty_cdecl_449ad9() noexcept {}
-void empty_cdecl_43515a() noexcept {}
-void empty_cdecl_435173() noexcept {}
-void empty_cdecl_455fd0() noexcept { empty_cdecl_455fda(); }
-void empty_cdecl_455fda() noexcept {}
-void empty_cdecl_45f880() noexcept {}
-void empty_cdecl_45f8bf() noexcept {}
-void empty_cdecl_47c50e() noexcept {}
-void empty_cdecl_47c638() noexcept {}
-void clear_global_492e20_40b118() noexcept { clear_global_492e20(); }
-void clear_global_492e20_40b10e() noexcept { clear_global_492e20_40b118(); }
-void clear_global_492e08_40b592() noexcept { clear_global_492e08(); }
-void clear_global_4ae4bc_42b47f() noexcept { clear_global_4ae4bc(); }
+void empty_cdecl_invoke_slot_3() noexcept {}
+void empty_cdecl_invoke_slot_4() noexcept {}
+void empty_cdecl_invoke_slot_5() noexcept {}
+void empty_cdecl_invoke_default_step_slot_1() noexcept {}
+void empty_cdecl_invoke_default_step_slot_2() noexcept {}
+void empty_cdecl_invoke_slot_6() noexcept {}
+void empty_cdecl_invoke_slot_7() noexcept { empty_cdecl_invoke_slot_9(); }
+void empty_cdecl_destroy_default_selector() noexcept {}
+void empty_cdecl_invoke_slot_8() noexcept {}
+void empty_cdecl_invoke_slot_9() noexcept {}
+void empty_cdecl_invoke_slot_10() noexcept { empty_cdecl_invoke_slot_12(); }
+void empty_cdecl_invoke_slot_11() noexcept {}
+void empty_cdecl_invoke_slot_12() noexcept {}
+void empty_cdecl_invoke_slot_13() noexcept {}
+void empty_cdecl_invoke_slot_14() noexcept {}
+void empty_cdecl_invoke_slot_15() noexcept {}
+void empty_cdecl_invoke_slot_16() noexcept {}
+void empty_cdecl_invoke_slot_17() noexcept {}
+void empty_cdecl_invoke_slot_18() noexcept {}
+void empty_cdecl_invoke_slot_19() noexcept {}
+void empty_cdecl_invoke_slot_20() noexcept {}
+void empty_cdecl_invoke_slot_21() noexcept {}
+void empty_cdecl_invoke_slot_22() noexcept { empty_cdecl_invoke_slot_23(); }
+void empty_cdecl_invoke_slot_23() noexcept {}
+void empty_cdecl_invoke_slot_24() noexcept {}
+void empty_cdecl_invoke_slot_25() noexcept {}
+void empty_cdecl_invoke_slot_26() noexcept {}
+void empty_cdecl_invoke_slot_27() noexcept {}
+void clear_global_invoke_slot_1() noexcept { clear_global_game_globals_slot_1(); }
+void clear_global_invoke_slot_2() noexcept { clear_global_invoke_slot_1(); }
+void clear_global_invoke_default_step_slot_1() noexcept { clear_global_game_globals_slot_2(); }
+void clear_global_invoke_default_step_slot_2() noexcept { clear_global_game_globals_slot_3(); }
 std::uint16_t discard_word() noexcept {
   return read_global_word();
 }
-void call_cleanup_43334a_433340() noexcept { empty_cdecl_43334a(); }
-void call_cleanup_43515a_435150() noexcept { empty_cdecl_43515a(); }
-void call_cleanup_435173_435169() noexcept { empty_cdecl_435173(); }
-void call_cleanup_449ad9_449acf() noexcept { empty_cdecl_449ad9(); }
-void initialize_global_4b69b0_47439e() noexcept {
+void call_cleanup_invoke_slot_1() noexcept { empty_cdecl_invoke_slot_18(); }
+void call_cleanup_invoke_slot_2() noexcept { empty_cdecl_invoke_slot_20(); }
+void call_cleanup_invoke_slot_3() noexcept { empty_cdecl_invoke_slot_21(); }
+void call_cleanup_invoke_slot_4() noexcept { empty_cdecl_invoke_slot_19(); }
+void initialize_global_invoke_default_step() noexcept {
   initialize_global_pair();
 }
 
-void identity_global_497750_41c4d0() noexcept {
-  identity_global_497750_41c4da();
+void identity_global_invoke_slot_1() noexcept {
+  identity_global_invoke_slot_2();
 }
 
-void identity_global_497750_41c4da() noexcept {
-  static std::uint8_t object_497750 = 0;
-  (void)identity_41dd50(&object_497750);
+void identity_global_invoke_slot_2() noexcept {
+  static std::uint8_t object_identity_global = 0;
+  (void)identity_identity_global(&object_identity_global);
 }
 
-void* identity_41dd50(void* object) noexcept { return object; }
+void* identity_identity_global(void* object) noexcept { return object; }
 
 void* initialize_byte_10(void* object) noexcept {
   static_cast<std::uint8_t*>(object)[0x10] = 0;
   return object;
 }
 
-void initialize_global_4ae4a8_42b302() noexcept {
-  clear_global_byte_4ae4b8_42b302();
+void initialize_global_invoke_slot_1() noexcept {
+  clear_global_byte_initialize_global_slot_1();
 }
-void initialize_global_4ae4a8_42b2f8() noexcept {
-  initialize_global_4ae4a8_42b302();
+void initialize_global_invoke_slot_2() noexcept {
+  initialize_global_invoke_slot_1();
 }
-void initialize_global_4aab80_42b31b() noexcept {
-  clear_global_byte_4aab90_42b31b();
+void initialize_global_invoke_slot_3() noexcept {
+  clear_global_byte_initialize_global_slot_2();
 }
-void initialize_global_4aab80_42b311() noexcept {
-  initialize_global_4aab80_42b31b();
+void initialize_global_invoke_slot_4() noexcept {
+  initialize_global_invoke_slot_3();
 }
-void initialize_global_4aeb38_42b334() noexcept {
-  clear_global_byte_4aeb48_42b334();
+void initialize_global_invoke_slot_5() noexcept {
+  clear_global_byte_initialize_global_slot_3();
 }
-void initialize_global_4aeb38_42b32a() noexcept {
-  initialize_global_4aeb38_42b334();
+void initialize_global_invoke_slot_6() noexcept {
+  initialize_global_invoke_slot_5();
 }
-void initialize_global_4aab68_42b34d() noexcept {
-  clear_global_byte_4aab78_42b34d();
+void initialize_global_invoke_slot_7() noexcept {
+  clear_global_byte_initialize_global_slot_4();
 }
-void initialize_global_4aab68_42b343() noexcept {
-  initialize_global_4aab68_42b34d();
+void initialize_global_invoke_slot_8() noexcept {
+  initialize_global_invoke_slot_7();
 }
-void initialize_global_4af4a8_42b366() noexcept {
-  clear_global_byte_4af4b8_42b366();
+void initialize_global_invoke_slot_9() noexcept {
+  clear_global_byte_initialize_global_slot_5();
 }
-void initialize_global_4af4a8_42b35c() noexcept {
-  initialize_global_4af4a8_42b366();
+void initialize_global_invoke_slot_10() noexcept {
+  initialize_global_invoke_slot_9();
 }
-void initialize_global_4ae4c8_42b37f() noexcept {
-  clear_global_byte_4ae4d8_42b37f();
+void initialize_global_invoke_slot_11() noexcept {
+  clear_global_byte_initialize_global_slot_6();
 }
-void initialize_global_4ae4c8_42b375() noexcept {
-  initialize_global_4ae4c8_42b37f();
+void initialize_global_invoke_slot_12() noexcept {
+  initialize_global_invoke_slot_11();
 }
-void initialize_global_4af490_42b398() noexcept {
-  clear_global_byte_4af4a0_42b398();
+void initialize_global_invoke_slot_13() noexcept {
+  clear_global_byte_initialize_global_slot_7();
 }
-void initialize_global_4af490_42b38e() noexcept {
-  initialize_global_4af490_42b398();
+void initialize_global_invoke_slot_14() noexcept {
+  initialize_global_invoke_slot_13();
 }
-void initialize_global_4aeb50_42b3b1() noexcept {
-  clear_global_byte_4aeb60_42b3b1();
+void initialize_global_invoke_slot_15() noexcept {
+  clear_global_byte_initialize_global_slot_8();
 }
-void initialize_global_4aeb50_42b3a7() noexcept {
-  initialize_global_4aeb50_42b3b1();
+void initialize_global_invoke_slot_16() noexcept {
+  initialize_global_invoke_slot_15();
 }
-void initialize_global_4af478_42b3ca() noexcept {
-  clear_global_byte_4af488_42b3ca();
+void initialize_global_invoke_slot_17() noexcept {
+  clear_global_byte_initialize_global_slot_9();
 }
-void initialize_global_4af478_42b3c0() noexcept {
-  initialize_global_4af478_42b3ca();
+void initialize_global_invoke_slot_18() noexcept {
+  initialize_global_invoke_slot_17();
 }
-void initialize_global_4a1110_42b3e3() noexcept {
-  clear_global_byte_4a1120_42b3e3();
+void initialize_global_invoke_slot_19() noexcept {
+  clear_global_byte_initialize_global_slot_10();
 }
-void initialize_global_4a1110_42b3d9() noexcept {
-  initialize_global_4a1110_42b3e3();
+void initialize_global_invoke_slot_20() noexcept {
+  initialize_global_invoke_slot_19();
 }
 
-std::uint32_t constant_40e3d0(const void* object) noexcept {
+std::uint32_t constant_invoke_slot_1(const void* object) noexcept {
   (void)object;
   return 1;
 }
 
-std::uint32_t constant_410598(const void* object) noexcept {
+std::uint32_t constant_invoke_slot_2(const void* object) noexcept {
   (void)object;
   return 5;
 }
 
-std::uint32_t constant_4108e9(const void* object,
+std::uint32_t constant_invoke_slot_3(const void* object,
                               std::uint32_t argument) noexcept {
   (void)object;
   (void)argument;
   return 1;
 }
 
-std::uint32_t constant_4108fb(const void* object) noexcept {
+std::uint32_t constant_invoke_slot_4(const void* object) noexcept {
   (void)object;
   return 1;
 }
 
-std::uint32_t constant_413ef1() noexcept { return 2; }
-std::uint32_t constant_4143a4() noexcept { return 8; }
+std::uint32_t constant_invoke_slot_5() noexcept { return 2; }
+std::uint32_t constant_invoke_slot_6() noexcept { return 8; }
 std::uint32_t select_zero_action_and_return_seven() noexcept {
   (void)set_dialog_action_word(0);
   return 7;
@@ -207,10 +207,10 @@ std::uint32_t clear_flag_in_mode_three_and_return_one() noexcept {
   }
   return 1U;
 }
-std::uint32_t constant_41947e() noexcept { return 1; }
-std::uint8_t constant_41c3b0() noexcept { return 5; }
+std::uint32_t constant_invoke_slot_7() noexcept { return 1; }
+std::uint8_t constant_invoke_slot_8() noexcept { return 5; }
 
-std::uint32_t ignored_return_4758a0(const void* object,
+std::uint32_t ignored_return_finalize_dialog_message(const void* object,
                                     std::uint32_t argument0,
                                     std::uint32_t argument1,
                                     std::uint32_t argument2) noexcept {
@@ -221,26 +221,26 @@ std::uint32_t ignored_return_4758a0(const void* object,
   return 0;
 }
 
-std::uint32_t constant_4805c9() noexcept { return 1; }
-std::uint32_t constant_480612() noexcept { return 0; }
-std::uint32_t constant_48061d() noexcept { return 0; }
+std::uint32_t constant_invoke_slot_9() noexcept { return 1; }
+std::uint32_t constant_block_slice_offset() noexcept { return 0; }
+std::uint32_t constant_invoke_slot_10() noexcept { return 0; }
 
-std::uint32_t ignored_return_47f96c(std::uint32_t argument0,
+std::uint32_t ignored_return_block_slice_offset(std::uint32_t argument0,
                                     std::uint32_t argument1) noexcept {
   (void)argument0;
   (void)argument1;
   return 0;
 }
 
-void __fastcall destroy_surface_40b890(void* surface, void*) noexcept {
-  destroy_surface_409caa(surface);
+void __fastcall destroy_surface_default_destroy_surface_slot_2(void* surface, void*) noexcept {
+  destroy_surface_default_destroy_surface_slot_1(surface);
 }
 
 std::uint32_t __fastcall detach_and_destroy_surface(
     void* surface, void*) noexcept {
   const auto detached = load_u32_field(surface, 0x10U);
   store_u32_field(surface, 0x10U, 0U);
-  destroy_surface_409caa(surface);
+  destroy_surface_default_destroy_surface_slot_1(surface);
   return detached;
 }
 
@@ -339,13 +339,13 @@ void __fastcall discard_packed_word(
 }
 
 void __fastcall destroy_nested_records(void* object, void*) noexcept {
-  destroy_object_range_reverse_4814e0(
+  destroy_object_range_reverse_default_destroy_action_objects(
       static_cast<std::uint8_t*>(object) + 0x08U, 0x18U, 0x0c,
       &empty_object_destructor);
 }
 
 void __fastcall initialize_zero_rectangle(void* object, void*) noexcept {
-  (void)initialize_rectangle_42fa70(object, 0U, 0U, 0U, 0U, 0U, 0U, 0U);
+  (void)initialize_rectangle_initialize_zero_rectangle(object, 0U, 0U, 0U, 0U, 0U, 0U, 0U);
 }
 
 void* __fastcall identity_nested_objects(void* object, void*) noexcept {
@@ -358,7 +358,7 @@ void* __fastcall identity_nested_objects(void* object, void*) noexcept {
 }
 
 void* __fastcall initialize_layout(void* object, void*) noexcept {
-  (void)initialize_layout_object_472b40(object);
+  (void)initialize_layout_object_construct_layout_render_composite(object);
   store_u32_field(object, 0U, 0x00487678U);
   return object;
 }
@@ -375,24 +375,24 @@ void __fastcall clear_low_four_bits(void* object, void*) noexcept {
   }
 }
 
-void* __fastcall initialize_text_layout_472d40(void* object, void*) noexcept {
-  (void)initialize_text_layout_object_40e250(object);
+void* __fastcall initialize_text_layout_construct_nested_text_layout_slot_1(void* object, void*) noexcept {
+  (void)initialize_text_layout_object_initialize_text_layout(object);
   store_u32_field(object, 0x00U, 0x00487140U);
   store_u32_field(object, 0x2cU, 0x01000015U);
   store_u32_field(object, 0x34U, 0U);
   return object;
 }
 
-void* __fastcall initialize_text_layout_472d80(void* object, void*) noexcept {
-  (void)initialize_text_layout_object_40e250(object);
+void* __fastcall initialize_text_layout_construct_nested_text_layout_slot_2(void* object, void*) noexcept {
+  (void)initialize_text_layout_object_initialize_text_layout(object);
   store_u32_field(object, 0x00U, 0x00487198U);
   store_u32_field(object, 0x2cU, 0x01000015U);
   store_u32_field(object, 0x34U, 0U);
   return object;
 }
 
-void* __fastcall initialize_native_object_47b3c0(void* object, void*) noexcept {
-  (void)initialize_native_object_462765(object);
+void* __fastcall initialize_native_object_initialize_surface_composite(void* object, void*) noexcept {
+  (void)initialize_native_object_initialize_text_object(object);
   store_u32_field(object, 0x00U, 0x004876f0U);
   store_u32_field(object, 0x0cU, 0U);
   store_u32_field(object, 0x10U, 0U);
@@ -400,8 +400,8 @@ void* __fastcall initialize_native_object_47b3c0(void* object, void*) noexcept {
 }
 
 void* __fastcall initialize_composite(void* object, void*) noexcept {
-  (void)initialize_vtable_40e3a0(object);
-  (void)initialize_text_composite_472ed0(
+  (void)initialize_vtable_construct_text_layout_pair(object);
+  (void)initialize_text_composite_default_construct_text(
       static_cast<std::uint8_t*>(object) + 0x0cU);
   store_u32_field(object, 0x38U, 0U);
   store_u32_field(object, 0x00U, 0x00487220U);
@@ -418,12 +418,12 @@ void* __fastcall initialize_native_layout(void* object, void*) noexcept {
 
 void __fastcall store_indexed(
     void* object, void*, std::uint8_t index) noexcept {
-  store_indexed_triplet_407d78(object, index, 0xffU, 0xffU, 0xffU);
+  store_indexed_triplet_default_store(object, index, 0xffU, 0xffU, 0xffU);
 }
 
 void initialize_nested_global() noexcept {
   std::size_t byte_count = 0;
-  auto* const object = differential_global_object_4b4250(byte_count);
+  auto* const object = differential_global_object_default_camera(byte_count);
   if (object != nullptr) {
     (void)identity_nested_objects(object, nullptr);
   }
@@ -431,7 +431,7 @@ void initialize_nested_global() noexcept {
 
 void initialize_layout_global() noexcept {
   std::size_t byte_count = 0;
-  auto* const object = differential_global_object_4b6c78(byte_count);
+  auto* const object = differential_global_object_default_refresh_fixed_object(byte_count);
   if (object != nullptr) {
     (void)initialize_layout(object, nullptr);
   }
@@ -445,7 +445,7 @@ void __fastcall copy_indexed_table_value(
   const auto source = static_cast<std::uintptr_t>(load_u32_field(
       reinterpret_cast<const void*>(table + index * sizeof(std::uint32_t)),
       0U));
-  (void)move_bytes_4807f0(destination, reinterpret_cast<const void*>(source),
+  (void)move_bytes_notice_record_text_dependencies(destination, reinterpret_cast<const void*>(source),
                           count);
 }
 
@@ -457,16 +457,16 @@ void __fastcall copy_to_indexed_table_value(
   const auto destination = static_cast<std::uintptr_t>(load_u32_field(
       reinterpret_cast<const void*>(table + index * sizeof(std::uint32_t)),
       0U));
-  (void)move_bytes_4807f0(reinterpret_cast<void*>(destination), source, count);
+  (void)move_bytes_notice_record_text_dependencies(reinterpret_cast<void*>(destination), source, count);
 }
 
 void __fastcall store_nested_u32(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u32_472a30(static_cast<std::uint8_t*>(object) + 0x24U, value);
+  store_u32_default_store_slot_2(static_cast<std::uint8_t*>(object) + 0x24U, value);
 }
 
-void* __fastcall initialize_render_block_472ff0(void* object, void*) noexcept {
-  return initialize_render_block_4613f3(
+void* __fastcall initialize_render_block_construct_layout_render_composite(void* object, void*) noexcept {
+  return initialize_render_block_default_initialize_block(
       object, nullptr, 0U, 0U, 0U, 0x26U);
 }
 

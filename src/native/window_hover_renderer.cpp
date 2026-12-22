@@ -39,14 +39,14 @@ void* __fastcall default_initialize_block(
     void* block, void* unused_edx, std::uint32_t first,
     std::uint32_t second, std::uint32_t third,
     std::uint32_t count) noexcept {
-  return initialize_render_block_4613f3(
+  return initialize_render_block_default_initialize_block(
       block, unused_edx, first, second, third, count);
 }
 
 std::uint32_t __fastcall default_initialize_fields(
     void* block, void*, std::uint32_t first, std::uint32_t second,
     std::uint32_t third) noexcept {
-  return initialize_three_461448(block, first, second, third);
+  return initialize_three_default_configure_block(block, first, second, third);
 }
 
 std::int32_t __stdcall system_get_client_rectangle(

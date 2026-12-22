@@ -60,7 +60,7 @@ void store_pointer(void* object, std::size_t offset,
 }
 
 void __cdecl default_free_block(std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 std::uint32_t __fastcall default_virtual_8(void* object, void*) noexcept {
@@ -139,8 +139,8 @@ std::uint32_t __fastcall reload_sequence_entries(
     return 1U;
   }
 
-  if (field_u32_410950(object) == 0U) return 0U;
-  if (field_u32_410970(object) != 0U) return 0U;
+  if (field_u32_reload_sequence_entries_slot_1(object) == 0U) return 0U;
+  if (field_u32_reload_sequence_entries_slot_2(object) != 0U) return 0U;
 
   reset_nested_u32_cursor(object, nullptr);
   const auto count = static_cast<std::uint32_t>(
@@ -148,7 +148,7 @@ std::uint32_t __fastcall reload_sequence_entries(
   store_u32(object, 0x24U, count);
 
   std::array<std::uint32_t, 5> result{};
-  (void)initialize_fields_410910(result.data());
+  (void)initialize_fields_initialize_control_window(result.data());
   for (std::uint32_t index = 0; index < count; ++index) {
     read_sequence_words(object, nullptr,
                                static_cast<std::int32_t>(index));
@@ -401,7 +401,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute(
   if (global_byte_4ac63c_equals_3() && index >= 0x400U &&
       index <= 0x402U) {
     std::size_t global_size = 0;
-    auto* const identity_holder = differential_global_object_4b5df0(
+    auto* const identity_holder = differential_global_object_dispatch_action_command(
         global_size);
     if (identity_holder != nullptr && global_size >= sizeof(std::uint32_t)) {
       index = static_cast<std::uint16_t>(
@@ -425,7 +425,7 @@ std::uint32_t __cdecl compare_sequence_unit_attribute(
     if (unit == 0xffU) return 0U;
     const auto* const record = differential_unit_record(unit);
     if (record == nullptr) return 0U;
-    value = field_u32_472c90(record);
+    value = field_u32_default_attack_value(record);
   }
 
   if (comparison == 0U) return value >= right ? 1U : 0U;

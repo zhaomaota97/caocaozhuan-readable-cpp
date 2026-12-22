@@ -12,10 +12,10 @@ using StatusUiStoreEntry = void (__fastcall*)(void* object, void*,
                                               std::uint32_t value);
 
 struct StatusUiToggleDependencies {
-  StatusUiReadEntry read_44f920;
+  StatusUiReadEntry read_toggle_status_ui;
   StatusUiBorderEntry set_border;
   StatusUiMenuEntry set_menu;
-  StatusUiStoreEntry store_44f960;
+  StatusUiStoreEntry store_toggle_status_ui;
 };
 
 StatusUiToggleDependencies& status_ui_toggle_dependencies() noexcept;

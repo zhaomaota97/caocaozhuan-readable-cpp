@@ -16,13 +16,13 @@ constexpr std::uintptr_t kImageListContext1c = 0x00492E1CU;
 
 std::uintptr_t __fastcall default_delete_palette(
     void* holder, void*) noexcept {
-  delete_palette_object_40b8e0(holder);
+  delete_palette_object_default_delete_palette_slot_2(holder);
   return reinterpret_cast<std::uintptr_t>(holder);
 }
 
 std::uintptr_t __fastcall default_destroy_image_list(
     void* holder, void*) noexcept {
-  return destroy_image_list_40b17f(holder);
+  return destroy_image_list_default_destroy_image_list(holder);
 }
 
 constexpr ImageContextWrapperDependencies kDefaultDependencies = {
@@ -52,27 +52,27 @@ std::uintptr_t __cdecl cleanup_palette_context() noexcept {
       fixed_context(kPaletteContext), nullptr);
 }
 
-std::uintptr_t __cdecl destroy_image_list_00492e0c_40b5ff() noexcept {
+std::uintptr_t __cdecl destroy_image_list_execute_slot_1() noexcept {
   return image_context_wrapper_dependencies().destroy_image_list(
       fixed_context(kImageListContext0c), nullptr);
 }
 
-std::uintptr_t __cdecl destroy_image_list_00492e10_40b64b() noexcept {
+std::uintptr_t __cdecl destroy_image_list_execute_slot_2() noexcept {
   return image_context_wrapper_dependencies().destroy_image_list(
       fixed_context(kImageListContext10), nullptr);
 }
 
-std::uintptr_t __cdecl destroy_image_list_00492e18_40b697() noexcept {
+std::uintptr_t __cdecl destroy_image_list_execute_slot_3() noexcept {
   return image_context_wrapper_dependencies().destroy_image_list(
       fixed_context(kImageListContext18), nullptr);
 }
 
-std::uintptr_t __cdecl destroy_image_list_00492e14_40b6e3() noexcept {
+std::uintptr_t __cdecl destroy_image_list_execute_slot_4() noexcept {
   return image_context_wrapper_dependencies().destroy_image_list(
       fixed_context(kImageListContext14), nullptr);
 }
 
-std::uintptr_t __cdecl destroy_image_list_00492e1c_40b72f() noexcept {
+std::uintptr_t __cdecl destroy_image_list_execute_slot_5() noexcept {
   return image_context_wrapper_dependencies().destroy_image_list(
       fixed_context(kImageListContext1c), nullptr);
 }

@@ -54,7 +54,7 @@ constexpr SceneCompositionRenderDependencies kDefaultDependencies = {
     &state_allows_action,
     &restart_unit_sound,
     &release_render_frame,
-    &set_timing_deadline_403340,
+    &set_timing_deadline_default_set_deadline,
     &draw_surface_bitmap,
     &reset_scene_lifecycle,
     &raise_cpp_exception,

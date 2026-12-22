@@ -45,7 +45,7 @@ void __fastcall default_reset(void* receiver, void*) noexcept {
 
 void __fastcall default_store(
     void* object, void*, std::uint32_t value) noexcept {
-  store_u32_4350f0(object, value);
+  store_u32_default_store_slot_3(object, value);
 }
 
 std::uint8_t __fastcall default_variant(
@@ -83,7 +83,7 @@ void __fastcall unavailable_select(
 void __fastcall default_render(
     void* unit_record, void*, std::uint8_t mode, std::uint8_t unit_index,
     std::uint8_t selected_index) noexcept {
-  render_action_panel_4404bd(
+  render_action_panel_default_render_slot_1(
       unit_record, nullptr, mode, unit_index, selected_index);
 }
 
@@ -92,7 +92,7 @@ void __fastcall default_increment(std::uint8_t* record, void*) noexcept {
 }
 
 void __fastcall default_refresh_region(void* map, void*) noexcept {
-  refresh_map_region_453b13(map, nullptr);
+  refresh_map_region_default_refresh_map(map, nullptr);
 }
 
 std::uint32_t __cdecl default_cursor_code() noexcept {
@@ -157,7 +157,7 @@ void reset_action_panel_update_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __fastcall update_action_panel_441488(
+void __fastcall update_action_panel_run(
     void* receiver, void*, std::uint8_t mode, std::uint8_t unit_index,
     std::uint8_t selected_index) noexcept {
   auto& hooks = action_panel_update_dependencies();
@@ -167,7 +167,7 @@ void __fastcall update_action_panel_441488(
 
   hooks.configure_map(
       map, nullptr, coordinate[0], coordinate[1]);
-  hooks.update_cursor_4544d3(map, nullptr, coordinate);
+  hooks.update_cursor_action_panel_update_dependencies(map, nullptr, coordinate);
 
   if (hooks.mask(receiver, nullptr, 4U) == 0U) {
     hooks.reset_panel(receiver, nullptr);
@@ -176,7 +176,7 @@ void __fastcall update_action_panel_441488(
   for (std::uint32_t iteration = 0; iteration < 2U; ++iteration) {
     if (mode == 0U) {
       if (iteration > 0U) {
-        hooks.store_4350f0(map, nullptr, 1U);
+        hooks.store_update_action_panel(map, nullptr, 1U);
         const auto first = hooks.variant(
             static_cast<const std::uint32_t*>(receiver), nullptr);
         if (first != 0xFFU) {
@@ -199,11 +199,11 @@ void __fastcall update_action_panel_441488(
       } else {
         hooks.refresh_state(map, nullptr);
         hooks.align_map(map, nullptr, unit_index, 0U);
-        hooks.select_unit_453a40(map, nullptr, unit_index);
+        hooks.select_unit_action_panel_update_dependencies(map, nullptr, unit_index);
         auto* const unit_record = reinterpret_cast<void*>(
             kUnitRecords + static_cast<std::uint32_t>(unit_index) *
                                kUnitStride);
-        hooks.render_4404bd(
+        hooks.render_action_panel_update_dependencies(
             unit_record, nullptr, 1U, bytes[4], 0xFFU);
       }
     } else if (mode == 2U) {
@@ -211,36 +211,36 @@ void __fastcall update_action_panel_441488(
           kItemRecords + static_cast<std::uint32_t>(selected_index) *
                              kItemStride);
       if (iteration < 1U) {
-        const auto first = hooks.item_value_418c90(item_record, nullptr);
+        const auto first = hooks.item_value_action_panel_update_dependencies(item_record, nullptr);
         if (first != 0xFFU) {
-          const auto second = hooks.item_value_418c90(item_record, nullptr);
+          const auto second = hooks.item_value_action_panel_update_dependencies(item_record, nullptr);
           hooks.display_action(
               map, nullptr, coordinate_word(coordinate), second, 0U);
         }
       } else {
         hooks.refresh_state(map, nullptr);
         hooks.align_map(map, nullptr, unit_index, 0U);
-        hooks.select_unit_453a40(map, nullptr, unit_index);
+        hooks.select_unit_action_panel_update_dependencies(map, nullptr, unit_index);
         auto* const unit_record = reinterpret_cast<void*>(
             kUnitRecords + static_cast<std::uint32_t>(unit_index) *
                                kUnitStride);
-        hooks.render_4404bd(
+        hooks.render_action_panel_update_dependencies(
             unit_record, nullptr,
             hooks.selected_mode(selected_index), bytes[4],
             selected_index);
       }
     }
 
-    hooks.increment_406730(
+    hooks.increment_action_panel_update_dependencies(
         reinterpret_cast<std::uint8_t*>(kIncrementRecord), nullptr);
     hooks.refresh_region(map, nullptr);
     if (hooks.cursor_code() != 0U) break;
     hooks.delay(4);
   }
 
-  hooks.close_45461c(map, nullptr);
+  hooks.close_action_panel_update_dependencies(map, nullptr);
   hooks.refresh_state(map, nullptr);
-  hooks.store_4350f0(map, nullptr, 0U);
+  hooks.store_update_action_panel(map, nullptr, 0U);
   hooks.display_action(
       map, nullptr, coordinate_word(coordinate), 0xFFU, 0U);
   hooks.refresh_region(map, nullptr);

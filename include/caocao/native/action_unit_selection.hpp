@@ -18,8 +18,8 @@ using UnitSelectionRefreshEntry = void(__fastcall*)(
     void* record, void* unused_edx, std::uint32_t state) noexcept;
 
 struct UnitDirectionDependencies {
-  UnitDirectionStateEntry state_43e320;
-  UnitDirectionCoordinateEntry coordinates_403360;
+  UnitDirectionStateEntry state_evaluate_unit_relative_direction;
+  UnitDirectionCoordinateEntry coordinates_render_campaign_transition_second_page;
   UnitDirectionStoreEntry store_direction;
 };
 

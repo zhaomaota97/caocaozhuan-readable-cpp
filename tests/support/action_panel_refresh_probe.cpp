@@ -259,7 +259,7 @@ void seed(const Vector& vector) {
   }
   record[0x2B] = static_cast<std::uint8_t>(vector.class_index);
   record[0x2C] = static_cast<std::uint8_t>(vector.level);
-  refresh_action_panel_478688(
+  refresh_action_panel_default_refresh_panel(
       record.data(), nullptr, reinterpret_cast<void*>(0x00600000U));
 }
 

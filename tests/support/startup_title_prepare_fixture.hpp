@@ -172,7 +172,7 @@ inline void __cdecl present_frame() noexcept {
   log_call("present-frame", {});
 }
 
-inline void __cdecl draw_bitmap_47e09b(
+inline void __cdecl draw_bitmap_draw_map_viewport_border(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t data) noexcept {
   log_call("draw-bitmap", {x, y, width, height, data});
@@ -233,7 +233,7 @@ inline void install_dependencies() {
       &finalize_context,
       &select_surface,
       &present_frame,
-      &draw_bitmap_47e09b,
+      &draw_bitmap_draw_map_viewport_border,
       &read_logo_loop,
       &wait_tick,
       &flush_input,

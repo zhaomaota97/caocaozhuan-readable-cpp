@@ -12,9 +12,9 @@ using ActionDialogDispatchEntry = void(__fastcall*)(void* receiver,
     void* unused_edx, std::uint32_t action_record) noexcept;
 
 struct ActionDialogEntryDependencies {
-  ActionDialogSelectEntry select_463f9c;
+  ActionDialogSelectEntry select_action_dialog_entry_dependencies;
   ActionDialogConditionEntry condition;
-  ActionDialogDispatchEntry dispatch_473080;
+  ActionDialogDispatchEntry dispatch_action_dialog_entry_dependencies;
 };
 
 ActionDialogEntryDependencies& action_dialog_entry_dependencies() noexcept;

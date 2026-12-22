@@ -209,13 +209,13 @@ inline void prepare_state(const Vector& vector) {
   current = &vector;
   trace.clear();
   WindowLayoutSnapshot camera{};
-  put_word(camera.rectangle_4b4250, 0x04,
+  put_word(camera.rectangle_run, 0x04,
            static_cast<std::uint32_t>(vector.camera_origin_x));
-  put_word(camera.rectangle_4b4250, 0x08,
+  put_word(camera.rectangle_run, 0x08,
            static_cast<std::uint32_t>(vector.camera_origin_y));
-  put_word(camera.rectangle_4b4250, 0x14,
+  put_word(camera.rectangle_run, 0x14,
            static_cast<std::uint32_t>(vector.camera_extent_x));
-  put_word(camera.rectangle_4b4250, 0x18,
+  put_word(camera.rectangle_run, 0x18,
            static_cast<std::uint32_t>(vector.camera_extent_y));
   set_window_layout_state(camera);
   map_camera_border_dependencies() = {

@@ -18,12 +18,12 @@ using ActionValueConfigureEntry = void(__cdecl*)(
     void* window, const void* table, const void** handles) noexcept;
 
 struct ActionDialogValueInitializationDependencies {
-  ActionValueAttachEntry attach_4623a6;
-  ActionValueQueryEntry query_40e1d0;
+  ActionValueAttachEntry attach_action_dialog_value_initialization_dependencies;
+  ActionValueQueryEntry query_action_dialog_initialization_dependencies;
   ActionValueSetIntEntry set_dialog_item_int;
   ActionValueGetItemEntry get_dialog_item;
   ActionValueAttachSubobjectEntry attach_subobject;
-  ActionValueConfigureEntry configure_472281;
+  ActionValueConfigureEntry configure_action_dialog_initialization_dependencies;
 };
 
 ActionDialogValueInitializationDependencies&

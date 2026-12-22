@@ -39,12 +39,12 @@ void* pointer(std::uint32_t value) noexcept {
 
 void __cdecl default_free_heap_block(
     std::uint32_t block) noexcept {
-  free_heap_block_481020(block);
+  free_heap_block_default_free_heap_block(block);
 }
 
 std::uint32_t __cdecl default_allocate_heap_block(
     std::uint32_t size) noexcept {
-  return allocate_heap_block_480fe0(size);
+  return allocate_heap_block_default_allocate(size);
 }
 
 void* __fastcall default_destroy_heap_object(
@@ -65,7 +65,7 @@ std::uint32_t __stdcall default_unlink_window_tracker(
 void __stdcall default_destroy_layout_range(
     void* base, std::uint32_t stride, std::int32_t count,
     std::uint32_t) noexcept {
-  destroy_object_range_reverse_4814e0(
+  destroy_object_range_reverse_default_destroy_action_objects(
       base, stride, count,
       reinterpret_cast<ObjectDestructor>(&destroy_atl_window_module));
 }
@@ -83,12 +83,12 @@ constexpr NativeObjectLifecycleDependencies kDefaultDependencies = {
     &default_destroy_layout_range,
     &default_destroy_heap_object,
     &default_destroy_base_heap_object,
-    &destroy_owned_object_4624cf,
-    &destroy_owned_object_46250e,
+    &destroy_owned_object_native_object_lifecycle_dependencies_slot_1,
+    &destroy_owned_object_native_object_lifecycle_dependencies_slot_2,
     &destroy_base_object_helper,
     &destroy_base_object,
     &destroy_subobject,
-    &destroy_layout_object_463c83,
+    &destroy_layout_object_native_object_lifecycle_dependencies,
     &destroy_vtable_object,
     &destroy_windows_object,
     &default_lookup_window_tracker,
@@ -121,12 +121,12 @@ std::uint32_t __fastcall register_window_tracker(
   auto& hooks = native_object_lifecycle_dependencies();
   auto head = load_u32(map, 0);
   if (head == 0) {
-    const auto allocation = hooks.allocate_heap_block_480fe0(0x0cU);
+    const auto allocation = hooks.allocate_heap_block_default_allocate(0x0cU);
     const auto node = allocation == 0
                           ? 0U
                           : static_cast<std::uint32_t>(
                                 reinterpret_cast<std::uintptr_t>(
-                                    initialize_three_4624a4(
+                                    initialize_three_register_window_tracker(
                                         pointer(allocation), window,
                                         static_cast<std::uint32_t>(
                                             reinterpret_cast<std::uintptr_t>(
@@ -139,12 +139,12 @@ std::uint32_t __fastcall register_window_tracker(
     if (load_u32(pointer(head), 4) == window) return 0;
     const auto next = load_u32(pointer(head), 0);
     if (next == 0) {
-      const auto allocation = hooks.allocate_heap_block_480fe0(0x0cU);
+      const auto allocation = hooks.allocate_heap_block_default_allocate(0x0cU);
       const auto node = allocation == 0
                             ? 0U
                             : static_cast<std::uint32_t>(
                                   reinterpret_cast<std::uintptr_t>(
-                                      initialize_three_4624a4(
+                                      initialize_three_register_window_tracker(
                                           pointer(allocation), window,
                                           static_cast<std::uint32_t>(
                                               reinterpret_cast<std::uintptr_t>(
@@ -160,12 +160,12 @@ void __fastcall install_window_tracker(
     void* holder, void*, std::uint32_t window) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   if (window_tracker_map == 0) {
-    const auto allocation = hooks.allocate_heap_block_480fe0(4U);
+    const auto allocation = hooks.allocate_heap_block_default_allocate(4U);
     const auto map = allocation == 0
                          ? 0U
                          : static_cast<std::uint32_t>(
                                reinterpret_cast<std::uintptr_t>(
-                                   clear_first_u32_40b8c0(
+                                   clear_first_u32_default_initialize_receiver_map(
                                        pointer(allocation))));
     window_tracker_map = map;
   }
@@ -179,7 +179,7 @@ void __fastcall install_window_tracker(
       pointer(window_tracker_map), nullptr, window, holder);
 }
 
-void __fastcall destroy_owned_object_4624cf(void* object) noexcept {
+void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_1(void* object) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   const auto owned = load_u32(object, 0);
   if (owned != 0) {
@@ -187,7 +187,7 @@ void __fastcall destroy_owned_object_4624cf(void* object) noexcept {
   }
 }
 
-void __fastcall destroy_owned_object_46250e(void* object) noexcept {
+void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_2(void* object) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   const auto owned = load_u32(object, 0);
   if (owned != 0) {
@@ -250,9 +250,9 @@ void __fastcall destroy_base_object(void* object) noexcept {
 void* __fastcall destroy_heap_object(
     void* object, std::uint32_t flags) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
-  hooks.destroy_owned_object_4624cf(object);
+  hooks.destroy_owned_object_native_object_lifecycle_dependencies_slot_1(object);
   if ((flags & 1U) != 0) {
-    hooks.free_heap_block_481020(static_cast<std::uint32_t>(
+    hooks.free_heap_block_default_free_heap_block(static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(object)));
   }
   return object;
@@ -261,9 +261,9 @@ void* __fastcall destroy_heap_object(
 void* __fastcall destroy_base_heap_object(
     void* object, std::uint32_t flags) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
-  hooks.destroy_owned_object_46250e(object);
+  hooks.destroy_owned_object_native_object_lifecycle_dependencies_slot_2(object);
   if ((flags & 1U) != 0) {
-    hooks.free_heap_block_481020(static_cast<std::uint32_t>(
+    hooks.free_heap_block_default_free_heap_block(static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(object)));
   }
   return object;
@@ -273,12 +273,12 @@ void __fastcall destroy_subobject(void* object) noexcept {
   native_object_lifecycle_dependencies().destroy_base_object(object);
 }
 
-void __fastcall destroy_layout_object_463c83(void* object) noexcept {
+void __fastcall destroy_layout_object_native_object_lifecycle_dependencies(void* object) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
   store_u32(object, 0, kLayoutVtable);
   const auto allocation = load_u32(object, 0x18);
   if (allocation != 0) {
-    hooks.free_heap_block_481020(allocation);
+    hooks.free_heap_block_default_free_heap_block(allocation);
   }
   hooks.destroy_subobject(
       static_cast<std::uint8_t*>(object) + 0x40);
@@ -286,19 +286,19 @@ void __fastcall destroy_layout_object_463c83(void* object) noexcept {
 }
 
 void __fastcall destroy_vtable_object(void* object) noexcept {
-  native_object_lifecycle_dependencies().destroy_layout_object_463c83(object);
+  native_object_lifecycle_dependencies().destroy_layout_object_native_object_lifecycle_dependencies(object);
 }
 
 void __fastcall destroy_windows_object(void* object) noexcept {
   native_object_lifecycle_dependencies().destroy_vtable_object(object);
 }
 
-void __fastcall destroy_layout_object_475730(void* object) noexcept {
-  destroy_layout_range_4757f0(static_cast<std::uint8_t*>(object) + 0x0C);
+void __fastcall destroy_layout_object_invoke(void* object) noexcept {
+  destroy_layout_range_destroy_layout_object(static_cast<std::uint8_t*>(object) + 0x0C);
 }
 
-void __fastcall destroy_layout_range_4757f0(void* object) noexcept {
-  native_object_lifecycle_dependencies().destroy_layout_range_4814e0(
+void __fastcall destroy_layout_range_destroy_layout_object(void* object) noexcept {
+  native_object_lifecycle_dependencies().destroy_layout_range_native_object_lifecycle_dependencies(
       static_cast<std::uint8_t*>(object) + 0x1CU, 0x34U, 0x32,
       0x00475880U);
 }
