@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred twenty-nine of 2,968 behaviour-bearing native functions
+Two thousand two hundred thirty of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 739 untranslated functions; no function is marked draft or
+inventory is 738 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -136,6 +136,12 @@ ten native snapshots. It preserves signed index and count comparisons, selected
 record mutation, the copied commit record, conditional commit/remove order,
 window-update bracketing and the final virtual-slot handoff. The native image
 references this function from vtable slot `0x004873D4`.
+
+The list-control grade formatter `0x0046CC75` is differential-verified with ten
+native snapshots. It preserves the signed six-band mapping from virtual result
+to `--`, triangle, circle, double circle, star and cross labels with their fixed
+attribute ids. The native image references this entry from vtable slot
+`0x004874E0`.
 
 The selection visuals `0x0046BDAC` and `0x0046BE3B` are differential-verified
 with nine native snapshots. They preserve the exact old/new control redraw order,

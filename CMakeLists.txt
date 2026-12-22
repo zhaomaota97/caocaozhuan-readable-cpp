@@ -192,6 +192,7 @@ add_library(caocao_core
   src/native/small_forwarder_variants.cpp
   src/native/list_control_runtime.cpp
   src/native/list_control_procedures.cpp
+  src/native/list_control_grade.cpp
   src/native/dialog_tracking_procedures.cpp
   src/native/simple_dialog_forwarders.cpp
   src/native/dialog_message_forwarders.cpp
@@ -3185,6 +3186,19 @@ if(BUILD_TESTING)
   target_compile_definitions(list_control_procedures_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME list_control_procedures COMMAND list_control_procedures_test)
+
+  add_executable(list_control_grade_probe
+    tests/support/list_control_grade_probe.cpp)
+  target_link_libraries(list_control_grade_probe PRIVATE caocao_core)
+  target_include_directories(list_control_grade_probe PRIVATE tests/support)
+
+  add_executable(list_control_grade_test
+    tests/list_control_grade_test.cpp)
+  target_link_libraries(list_control_grade_test PRIVATE caocao_core)
+  target_include_directories(list_control_grade_test PRIVATE tests/support)
+  target_compile_definitions(list_control_grade_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME list_control_grade COMMAND list_control_grade_test)
 
   add_executable(list_control_procedures_probe
     tests/support/list_control_procedures_probe.cpp)

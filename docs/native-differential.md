@@ -7680,3 +7680,22 @@ python tools/run_action_dialog_selection_commit_differential.py `
 
 All ten snapshots match with output SHA-256
 `fa7e133c2fcc97d9c3c39573a97faf63a1dd61a311738d2801e2732baf46f0fd`.
+
+The list-control grade formatter `0x0046CC75` is differential-verified with ten
+native snapshots. The suite replaces virtual slot `+0x54` and the `wsprintfA`
+import, then compares the signed band selection, exact fixed literal address,
+attribute id and complete output buffer. It covers every boundary plus a
+negative value, signed maximum and a nonzero high byte above the cross cutoff.
+The native image stores this entry in vtable slot `0x004874E0`.
+
+```powershell
+python tools/run_list_control_grade_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\list_control_grade_probe.exe `
+  --vectors tests\vectors\list_control_grade.tsv `
+  --output verification\list-control-grade.json
+```
+
+All ten snapshots match with output SHA-256
+`29b5b1dd9548b0db9e61d5efeb33b89bd506624e532e2cd9069d6dbeb7559faf`.
