@@ -349,6 +349,7 @@ add_library(caocao_core
   src/native/dialog_entry.cpp
   src/native/dialog_flow.cpp
   src/native/dialog_session.cpp
+  src/native/session_dialog_paint.cpp
   src/native/dialog_stack.cpp
   src/native/dialog_support.cpp
   src/native/dialog_text.cpp
@@ -6644,6 +6645,11 @@ if(BUILD_TESTING)
   target_include_directories(dialog_flow_test PRIVATE tests)
   target_link_libraries(dialog_flow_test PRIVATE caocao_core)
   add_test(NAME dialog_flow COMMAND dialog_flow_test)
+
+  add_executable(session_dialog_paint_test
+    tests/session_dialog_paint_test.cpp)
+  target_link_libraries(session_dialog_paint_test PRIVATE caocao_core)
+  add_test(NAME session_dialog_paint COMMAND session_dialog_paint_test)
 
   add_executable(dialog_session_test tests/dialog_session_test.cpp)
   target_include_directories(dialog_session_test PRIVATE tests)
