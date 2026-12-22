@@ -6540,3 +6540,23 @@ python tools/run_action_record_delta_display_differential.py `
 
 All twelve snapshots match with output SHA-256
 `b55e631e270e6cff960c1068f50aec04c0c7eac772b2422d886a12fa2ef95e8b`.
+
+The action attack image preview `0x00403B8F` is differential-verified with six
+native snapshots. The suite replaces the icon selector, record-mode reader,
+container lookup, resource lifecycle, row reversal and byte-copy dependencies.
+It covers all four destination modes, the no-operation default paths, selector
+and icon bytes at zero, `0x80`, `0xA5`, `0xFE` and `0xFF`, the exact
+`UNIT_ATK.E5` path, container offsets `0`, `0x6900`, `0xA900` and `0xE900`, the
+`0x4000` byte copies, the `0x40` by `0x100` reversal direction, resource-close
+before image dispatch and destruction after dispatch.
+
+```powershell
+python tools/run_action_attack_image_preview_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_attack_image_preview_probe.exe `
+  --output verification/action-attack-image-preview.json
+```
+
+All six snapshots match with output SHA-256
+`035f15619e56374c6c2c3b99371e61098dead9b018a1ad8c90d5893dded53164`.

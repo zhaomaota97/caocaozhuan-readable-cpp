@@ -1,0 +1,7 @@
+name	selector	mode	icon
+mode0	00	00	05
+mode1	01	01	22
+mode2	fe	02	23
+mode3	ff	03	ff
+default4	80	04	a5
+defaultff	7f	ff	00
