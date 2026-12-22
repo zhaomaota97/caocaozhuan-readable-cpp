@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00415D92` | Read selector `0x04`; return `5` for the dword sentinel `0x80000000`; otherwise load five selector-`0x38` words into preferred table `0x004B09F0`, five selector-`0x39` words into excluded table `0x004B0A04`, run `0x0041856A` and return `1` | `load_sequence_candidate_tables` | `differential-verified` |
 | `0x00416FD8` | Read command selector `0x4A`; return `5` for low word `0x8000`, otherwise preserve the high nibble of fixed byte `0x004B0781`, merge the command word, clear bit `0x10` in the preserved value when the low command byte is `0xFF`, store through `0x00418D40` and return `1` | `update_scene_control_flags` | `differential-verified` |
 | `0x0044268C` | Pack the two coordinate bytes, call target availability with the unchanged receiver and packed pair, then write X to receiver `+9`, Y to `+10` and `0xFF` to `+8` when availability is nonzero or both bytes are inside globals `0x004B422C/0x004B422D` | `place_unit_coordinate_if_available` | `differential-verified` |
 | `0x00460BCB` | Select surface `9`, configure mode `7`, retain a frame, move the fixed `0x00492F38` text cursor to `1/2`, set primary/tail colors `0x1F/0x12`, format the supplied byte string, compute `text_length*8+0x10` with 32-bit wrapping, fill the fixed frame in mode `1` with color `0x3A`, release the frame and restore surface `0` | `draw_popup_text_body` | `differential-verified` |

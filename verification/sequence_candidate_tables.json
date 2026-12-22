@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "sequence-candidate-tables",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "161c8d82f0a6868e1907875891e20efeeb385ebbc5a1eedcef4fdac494fa38c8",
+  "vectorCount": 4,
+  "snapshotCount": 4,
+  "outputSha256": "d5defecbfb9ae20f65d1c2cef28832fdbb405412a034d8a6a68d13130cdf91ef",
+  "functions": [
+    "0x00415D92"
+  ]
+}

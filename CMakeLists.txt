@@ -80,6 +80,7 @@ add_library(caocao_core
   src/native/popup_text_body.cpp
   src/native/unit_coordinate_placement.cpp
   src/native/scene_control_flags.cpp
+  src/native/sequence_candidate_tables.cpp
   src/native/action_condition_ratios.cpp
   src/native/action_growth_accumulator.cpp
   src/native/action_growth_row.cpp
@@ -2440,6 +2441,21 @@ if(BUILD_TESTING)
     tests/support/scene_control_flags_probe.cpp)
   target_link_libraries(scene_control_flags_probe PRIVATE caocao_core)
   target_include_directories(scene_control_flags_probe PRIVATE tests/support)
+
+  add_executable(sequence_candidate_tables_test
+    tests/sequence_candidate_tables_test.cpp)
+  target_link_libraries(sequence_candidate_tables_test PRIVATE caocao_core)
+  target_include_directories(sequence_candidate_tables_test
+    PRIVATE tests/support)
+  add_test(NAME sequence_candidate_tables
+    COMMAND sequence_candidate_tables_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/sequence_candidate_tables.tsv)
+
+  add_executable(sequence_candidate_tables_probe
+    tests/support/sequence_candidate_tables_probe.cpp)
+  target_link_libraries(sequence_candidate_tables_probe PRIVATE caocao_core)
+  target_include_directories(sequence_candidate_tables_probe
+    PRIVATE tests/support)
 
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)

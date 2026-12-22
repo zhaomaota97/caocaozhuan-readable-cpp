@@ -8649,6 +8649,24 @@ python tools\run_scene_control_flags_differential.py `
 All eight snapshots match with output SHA-256
 `8af6202c4d317eebca5dfc98bca11d1c5a80be39e507326bfc4b104700d7a6d5`.
 
+The sequence candidate table loader `0x00415D92` is differential-verified with
+four native snapshots. The worker keeps the shipped loop and table arithmetic,
+replacing only the packed selector reader and candidate collector with traced
+boundaries. Coverage includes a zero gate, a nonzero gate, the exact
+`0x80000000` early-return sentinel, and isolated sentinel-looking table words
+that must be stored unchanged.
+
+```powershell
+python tools\run_sequence_candidate_tables_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\sequence_candidate_tables_probe.exe `
+  --output verification\sequence_candidate_tables.json
+```
+
+All four snapshots match with output SHA-256
+`d5defecbfb9ae20f65d1c2cef28832fdbb405412a034d8a6a68d13130cdf91ef`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
