@@ -8233,6 +8233,26 @@ python tools\run_action_unit_region_commit_differential.py `
 All nine snapshots match with output SHA-256
 `e626289801ffd5be5e4ff2df9c30da38f56b36b85e2247b0ef4040de061c1669`.
 
+The action-unit group assignment `0x0045A46E` is differential-verified with
+eleven native snapshots. The suite replaces roster access, unit lookup, all
+record byte readers and writers, record copying and initialization, availability
+resolution, mode selection and both refresh gates. Vectors cover equal, missing
+and configuration-three paths, empty low/high pools, copy paths in both pools,
+source-record reuse, both availability-derived modes, and group-zero status.
+WinMM and Koeicda imports are muted before native execution.
+
+```powershell
+python tools\run_action_unit_group_assignment_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_group_assignment_probe.exe `
+  --vectors tests\vectors\action_unit_group_assignment.tsv `
+  --output verification\action-unit-group-assignment.json
+```
+
+All eleven snapshots match with output SHA-256
+`8cf069e51f63a6cbd49365bac443785a693e3459d470bcada3c84c060bd381b9`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
