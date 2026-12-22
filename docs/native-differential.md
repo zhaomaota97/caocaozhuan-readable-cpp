@@ -8513,6 +8513,26 @@ python tools\run_dialog_pause_transition_differential.py `
 All three snapshots match with output SHA-256
 `2b434251557507b7b094da2c242385ea571a873070b08a8747a5408a07444347`.
 
+The pause reveal `0x00449480` is differential-verified with four native
+snapshots. The worker keeps the shipped routine in place and replaces the
+container lookup, palette magnification, surface configuration, byte copy,
+tint, clamped blit, timing, icon-action dispatch and final transition
+boundaries. Coverage includes the inactive early return, front and back records,
+action zero and maximum action `0x0F`, all sixteen tint levels from `0x10`
+through `1`, the five-tick tail wait, `0xFF` icon-index wrapping, a negative
+record X coordinate and a wrapped bitmap Y coordinate.
+
+```powershell
+python tools\run_dialog_pause_reveal_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\dialog_pause_reveal_probe.exe `
+  --output verification\dialog_pause_reveal.json
+```
+
+All four snapshots match with output SHA-256
+`196247389f9aab635197f9dfb3ae88fb318bf23dd766308870053d2e66308f1f`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
