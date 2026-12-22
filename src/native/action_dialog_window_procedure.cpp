@@ -1,5 +1,7 @@
 #include <caocao/native/action_dialog_window_procedure.hpp>
 
+#include <caocao/native/action_dialog_visibility_mode.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -75,8 +77,7 @@ void __fastcall default_initialize_46aeb8(void* receiver, void*) noexcept {
 }
 
 void __fastcall default_close_46af6e(void* receiver, void*, std::uint8_t mode) noexcept {
-  native_entry<void(__fastcall*)(void*, void*, std::uint8_t)>(0x0046AF6EU)(
-      receiver, nullptr, mode);
+  set_action_dialog_visibility_mode_46af6e(receiver, nullptr, mode);
 }
 
 void __fastcall default_prepare_44f960(void* subobject, void*, void* value) noexcept {

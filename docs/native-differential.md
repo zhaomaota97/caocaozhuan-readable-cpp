@@ -7415,3 +7415,22 @@ python tools/run_action_dialog_window_procedure_differential.py `
 
 All twenty-five snapshots match with output SHA-256
 `158f5065289153d911c4b48bba3522f00f45762d45dd5de884d611478058ff67`.
+
+The action-dialog visibility mode `0x0046AF6E` is differential-verified with
+nine native snapshots. The suite replaces visibility, forced sound, enabled
+state, field access and window-show boundaries. It covers unchanged and changed
+modes, visible and hidden owners, both operational modes, other modes, wrapped
+high bytes and negative values. Native disassembly confirms the enabled-state
+update precedes each pair of child-window operations and the mode byte is stored
+even for unsupported values.
+
+```powershell
+python tools/run_action_dialog_visibility_mode_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_visibility_mode_probe.exe `
+  --output verification/action-dialog-visibility-mode.json
+```
+
+All nine snapshots match with output SHA-256
+`7bf6fe809c346b3b62c26a6aeaa9d69fbcf2060165d9e272be30252ee9f55d18`.
