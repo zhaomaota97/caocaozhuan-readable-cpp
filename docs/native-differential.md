@@ -9176,3 +9176,13 @@ python tools\run_action_candidate_filter_differential.py `
 
 All fourteen snapshots match with output SHA-256
 `c1d750fe56e805f9d512979bc2a179605af89d0e4643c54a4eea2b58784042e3`.
+
+The sequence effect command and clear-command bodies are differential-verified
+with seventeen native snapshots. The harness replaces only their child
+operations, so the original functions still select both receiver slots, mask
+the action byte, reset first where required, and issue child calls in native
+order. Coverage includes zero and nonzero sides, high side bits, all five normal
+modes, all three clear modes, invalid actions `5` and `0xFF`, full-width values,
+and the clear-mode-two path that deliberately omits the reset. All snapshots
+match with output SHA-256
+`17e556fb5ea3ea6bce82602df2607f7b7e7d6ba92a5fd87189d65ddeba4e4fd7`.

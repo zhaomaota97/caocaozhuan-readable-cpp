@@ -2701,6 +2701,21 @@ if(BUILD_TESTING)
   target_include_directories(sequence_effect_command_probe
     PRIVATE tests/support)
 
+  add_executable(sequence_effect_mutation_test
+    tests/sequence_effect_mutation_test.cpp)
+  target_link_libraries(sequence_effect_mutation_test PRIVATE caocao_core)
+  target_include_directories(sequence_effect_mutation_test
+    PRIVATE tests/support)
+  add_test(NAME sequence_effect_mutation
+    COMMAND sequence_effect_mutation_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/sequence_effect_mutation.tsv)
+
+  add_executable(sequence_effect_mutation_probe
+    tests/support/sequence_effect_mutation_probe.cpp)
+  target_link_libraries(sequence_effect_mutation_probe PRIVATE caocao_core)
+  target_include_directories(sequence_effect_mutation_probe
+    PRIVATE tests/support)
+
   add_executable(positioned_sequence_text_test
     tests/positioned_sequence_text_test.cpp)
   target_link_libraries(positioned_sequence_text_test PRIVATE caocao_core)

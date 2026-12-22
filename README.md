@@ -75,9 +75,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred sixty-five of 2,968 behaviour-bearing native
+Two thousand three hundred sixty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 603 untranslated functions; no function is marked
+The remaining inventory is 601 untranslated functions; no function is marked
 draft or blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -3418,3 +3418,13 @@ request, and all three cleanup calls without branching on helper results.
 Open failure, a zero destination, a retry after close failure, and total close
 failure are covered. Output SHA-256 is
 `d1ddec974efdc142649193d357139bdb3063cf93dd67fcd8288b5bd21dcd30fb`.
+
+The sequence effect dispatchers now delegate to readable target-selection and
+mode-dispatch functions instead of raw callbacks. The pair is
+differential-verified with seventeen native snapshots. The harness replaces
+only the child operations, leaving both original functions to select their own
+receiver slots, reset conditionally, mask the action byte, and perform the
+ordered child calls. Coverage includes both sides, high `side` bits, every valid
+action, invalid actions `5` and `0xFF`, full-width values and the clear-mode-two
+path that must not reset first. Output SHA-256 is
+`17e556fb5ea3ea6bce82602df2607f7b7e7d6ba92a5fd87189d65ddeba4e4fd7`.

@@ -8,6 +8,70 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kEffectReceiver = 0x004B3C80U;
+constexpr std::uintptr_t kResetEffectTargets = 0x00445C81U;
+constexpr std::uintptr_t kCommandModeZero = 0x0044620BU;
+constexpr std::uintptr_t kCommandModeOne = 0x0044620BU;
+constexpr std::uintptr_t kCommandModeTwo = 0x00446613U;
+constexpr std::uintptr_t kCommandModeThree = 0x004469EBU;
+constexpr std::uintptr_t kCommandModeFour = 0x00446DB6U;
+constexpr std::uintptr_t kClearModeZero = 0x0044711FU;
+constexpr std::uintptr_t kClearModeOne = 0x004475BEU;
+constexpr std::uintptr_t kClearModeTwo = 0x00448004U;
+
+void __fastcall default_reset_effect_target(
+    void* receiver, void*, void* target) noexcept {
+  using RawEntry = void(__thiscall*)(void*, void*);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(kResetEffectTargets))(receiver, target);
+}
+
+void __fastcall default_command_mode_zero(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__thiscall*)(
+      void*, void*, void*, std::uint32_t, std::uint32_t);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(kCommandModeZero))(
+      receiver, first, second, value, 0U);
+}
+
+void __fastcall default_command_mode_one(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__thiscall*)(
+      void*, void*, void*, std::uint32_t, std::uint32_t);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(kCommandModeOne))(
+      receiver, first, second, value, 1U);
+}
+
+template <std::uintptr_t Address>
+void __fastcall default_command_value_mode(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__thiscall*)(
+      void*, void*, void*, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(Address))(
+      receiver, first, second, value);
+}
+
+template <std::uintptr_t Address>
+void __fastcall default_clear_value_mode(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  using RawEntry = void(__thiscall*)(
+      void*, void*, void*, std::uint32_t);
+  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(Address))(
+      receiver, first, second, value);
+}
+
+void __fastcall default_clear_pair_mode(
+    void* receiver, void*, void* first, void* second) noexcept {
+  using RawEntry = void(__thiscall*)(void*, void*, void*);
+  reinterpret_cast<RawEntry>(
+      static_cast<std::uintptr_t>(kClearModeTwo))(
+      receiver, first, second);
+}
 
 std::uint32_t __fastcall default_read_selector(
     void* command_stream, void* unused_edx,
@@ -19,21 +83,15 @@ std::uint32_t __fastcall default_read_selector(
 void __fastcall default_apply_command(
     void* receiver, void*, std::uint32_t side,
     std::uint32_t action, std::uint32_t value) noexcept {
-  using RawEntry = void(__thiscall*)(void*, int, std::uint8_t, int);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00448394U))(
-      receiver, static_cast<int>(side), static_cast<std::uint8_t>(action),
-      static_cast<int>(value));
+  apply_sequence_effect_command(
+      receiver, nullptr, side, static_cast<std::uint8_t>(action), value);
 }
 
 void __fastcall default_apply_clear_command(
     void* receiver, void*, std::uint32_t side,
     std::uint32_t action, std::uint32_t value) noexcept {
-  using RawEntry = void(__thiscall*)(void*, int, char, int);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0044847BU))(
-      receiver, static_cast<int>(side), static_cast<char>(action),
-      static_cast<int>(value));
+  apply_sequence_effect_clear_command(
+      receiver, nullptr, side, static_cast<std::uint8_t>(action), value);
 }
 
 constexpr SequenceEffectCommandDependencies kDefaultDependencies = {
@@ -43,6 +101,35 @@ constexpr SequenceEffectCommandDependencies kDefaultDependencies = {
 };
 
 SequenceEffectCommandDependencies dependencies = kDefaultDependencies;
+
+constexpr SequenceEffectMutationDependencies kDefaultMutationDependencies = {
+    &default_reset_effect_target,
+    &default_command_mode_zero,
+    &default_command_mode_one,
+    &default_command_value_mode<kCommandModeTwo>,
+    &default_command_value_mode<kCommandModeThree>,
+    &default_command_value_mode<kCommandModeFour>,
+    &default_clear_value_mode<kClearModeZero>,
+    &default_clear_value_mode<kClearModeOne>,
+    &default_clear_pair_mode,
+};
+
+SequenceEffectMutationDependencies mutation_dependencies =
+    kDefaultMutationDependencies;
+
+struct EffectTargets {
+  void* first;
+  void* second;
+};
+
+EffectTargets effect_targets(void* receiver, std::uint32_t side) noexcept {
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  void* const base = bytes + 4;
+  void* const opposite = bytes + 4 + 0x2CU;
+  return side != 0U
+      ? EffectTargets{opposite, base}
+      : EffectTargets{base, opposite};
+}
 
 template <typename Apply>
 std::uint32_t dispatch_effect_command(
@@ -75,6 +162,72 @@ sequence_effect_command_dependencies() noexcept {
 
 void reset_sequence_effect_command_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+SequenceEffectMutationDependencies&
+sequence_effect_mutation_dependencies() noexcept {
+  return mutation_dependencies;
+}
+
+void reset_sequence_effect_mutation_dependencies() noexcept {
+  mutation_dependencies = kDefaultMutationDependencies;
+}
+
+void __fastcall apply_sequence_effect_command(
+    void* receiver, void*, std::uint32_t side,
+    std::uint8_t action, std::uint32_t value) noexcept {
+  const auto targets = effect_targets(receiver, side);
+  auto& hooks = sequence_effect_mutation_dependencies();
+  hooks.reset_target(receiver, nullptr, targets.first);
+  switch (action) {
+    case 0U:
+      hooks.command_mode_zero(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    case 1U:
+      hooks.command_mode_one(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    case 2U:
+      hooks.command_mode_two(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    case 3U:
+      hooks.command_mode_three(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    case 4U:
+      hooks.command_mode_four(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    default:
+      break;
+  }
+}
+
+void __fastcall apply_sequence_effect_clear_command(
+    void* receiver, void*, std::uint32_t side,
+    std::uint8_t action, std::uint32_t value) noexcept {
+  const auto targets = effect_targets(receiver, side);
+  auto& hooks = sequence_effect_mutation_dependencies();
+  switch (action) {
+    case 0U:
+      hooks.reset_target(receiver, nullptr, targets.first);
+      hooks.clear_mode_zero(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    case 1U:
+      hooks.reset_target(receiver, nullptr, targets.first);
+      hooks.clear_mode_one(
+          receiver, nullptr, targets.first, targets.second, value);
+      break;
+    case 2U:
+      hooks.clear_mode_two(
+          receiver, nullptr, targets.first, targets.second);
+      break;
+    default:
+      break;
+  }
 }
 
 std::uint32_t __cdecl dispatch_sequence_effect_command(
