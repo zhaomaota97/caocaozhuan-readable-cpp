@@ -408,6 +408,9 @@ inline std::string run(const Vector& vector) {
   } else if (vector.function == "44EEA") {
     caocao::native::animate_detailed_unit_special_attack_sequence(
         receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "445943") {
+    caocao::native::animate_mixed_unit_icon_sequence(
+        receiver.data(), nullptr, header.data(), overlay.data());
   } else {
     caocao::native::dispatch_dialog_icon_action(
         dispatch_state.data(), nullptr, vector.side, vector.action);

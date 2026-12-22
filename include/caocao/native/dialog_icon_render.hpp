@@ -196,6 +196,12 @@ void __fastcall animate_detailed_unit_special_attack_sequence(
     void* receiver, void* unused_edx, void* state_record,
     const void* overlay_bitmap) noexcept;
 
+// Native function 0x00445943. Build four alternating unit-icon frames, play
+// both moving groups, reverse two more source frames, then play the final pair.
+void __fastcall animate_mixed_unit_icon_sequence(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
 // Native function 0x00448524. Select the front or back state record from the
 // caller's side argument, swap the overlay object to the other slot, and invoke
 // the action entry selected by the low byte of the action argument.

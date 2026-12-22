@@ -8418,8 +8418,8 @@ python tools\run_dialog_surface_blit_differential.py `
 All sixteen snapshots match with output SHA-256
 `124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
 
-The dialog-icon dispatcher `0x00448524`, eight renderers and seven adjacent
-action branches are differential-verified with thirty-nine native
+The dialog-icon dispatcher `0x00448524`, eight renderers and eight adjacent
+action branches are differential-verified with forty-one native
 snapshots. The worker leaves native routines at their shipped addresses and
 replaces the image lookup, buffer clear, palette magnification, sound,
 frame-counter, action-image refresh, action-class and action-sound, timing,
@@ -8431,7 +8431,9 @@ bases `0x2400/0x4800/0x5100`, `UNIT_SPC.E5` and `UNIT_ATK.E5`, the `0x6300`
 unit stride, exact 48-to-96 and 64-to-128 pixel magnification, four-frame
 `0x1000/0x4000` strides, repeated attack passes with two-tick waits, CD track
 `0x15`, 16-bit row reversal, the detailed 17-frame alternation and all
-`9/9`, `8/4`, and `20/18` motion passes with waits `2/4/8/0x14/0x28`, sounds
+`9/9`, `8/4`, and `20/18` motion passes with waits `2/4/8/0x14/0x28`, the
+mixed sequence's CD track `0x14`, four `0x900`-stride unit frames, six
+alternating six-frame display groups, and native `4/8/10` waits, sounds
 `6/7/8` with restart `1`, ordered frame retention and release, and the
 96/128-square caller-buffer blits. WinMM and
 Koeicda imports are muted before native execution.
@@ -8445,8 +8447,8 @@ python tools\run_dialog_icon_render_differential.py `
   --output verification\dialog-icon-render.json
 ```
 
-All thirty-nine snapshots match with output SHA-256
-`da190bfbf3d5a83fc499a0b0c62015b8d21467a5e4528e861f281b94eb58a286`.
+All forty-one snapshots match with output SHA-256
+`4cf6924d9f3f19469646c8a4e2579150979cbd369e1c780fd3cf7ee2c768dd71`.
 
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as

@@ -146,14 +146,6 @@ void __fastcall forward_reversed_special_icon(
       receiver, unused_edx, state_record, overlay_bitmap);
 }
 
-void __fastcall forward_combined_unit_attack_sequence(
-    void* receiver, void* unused_edx, void* state_record,
-    const void* overlay_bitmap) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00445943U))(
-      receiver, unused_edx, state_record, overlay_bitmap);
-}
-
 constexpr DialogIconActionDependencies kDefaultActionDependencies = {
     &default_lookup_container,
     &default_magnify_bitmap,
@@ -193,7 +185,7 @@ constexpr DialogIconActionDependencies kDefaultActionDependencies = {
         &animate_alternating_dialog_icon,
         &draw_empty_dialog_icon,
         &animate_detailed_unit_special_attack_sequence,
-        &forward_combined_unit_attack_sequence,
+        &animate_mixed_unit_icon_sequence,
     }},
 };
 
@@ -852,6 +844,72 @@ void __fastcall animate_detailed_unit_special_attack_sequence(
   }
   wait_ticks(hooks, 0x28U);
   (void)hooks.destroy_resource(resource.data(), nullptr);
+}
+
+void __fastcall animate_mixed_unit_icon_sequence(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept {
+  (void)unused_edx;
+  auto& hooks = dialog_icon_action_dependencies();
+  (void)hooks.select_track(
+      reinterpret_cast<void*>(kCdAudioBridgeState), nullptr, 0x14U);
+
+  auto* const image_buffer = lookup_image(hooks, 0U);
+  const auto unit_icon = static_cast<std::uint8_t>(
+      static_cast<const std::uint8_t*>(state_record)[0x0DU]);
+  auto* const unit_images = lookup_unit_icon(
+      hooks, static_cast<std::uint32_t>(unit_icon) * 0x6300U);
+  for (std::uint32_t frame = 0U; frame < 4U; ++frame) {
+    hooks.magnify_bitmap(
+        unit_images + frame * kSourceFrameOffset,
+        image_buffer + frame * kSecondIconBufferOffset,
+        kSourceIconExtent, kSourceIconExtent);
+  }
+  wait_ticks(hooks, 0x14U);
+
+  auto draw_six_icon_frames = [&](const std::uint8_t* frame_set) {
+    for (std::uint32_t frame = 0U; frame < 6U; ++frame) {
+      draw_action_icon_buffer(
+          hooks, receiver, state_record, overlay_bitmap,
+          frame_set + (frame & 1U) * kSecondIconBufferOffset);
+      wait_ticks(hooks, frame == 0U || frame > 2U ? 4U : 8U);
+    }
+  };
+
+  auto* frames = image_buffer;
+  for (std::uint32_t group = 0U; group < 4U; ++group) {
+    draw_six_icon_frames(frames);
+    frames = group & 1U ? image_buffer
+                        : image_buffer + 0x8000U;
+    wait_ticks(hooks, 0x0AU);
+  }
+
+  auto* const reversed = lookup_image(hooks, 0x43800U);
+  for (std::uint32_t frame = 0U; frame < 4U; ++frame) {
+    if (frame < 2U) {
+      hooks.magnify_bitmap(
+          unit_images + (frame + 4U) * kSourceFrameOffset,
+          frames + frame * kSecondIconBufferOffset,
+          kSourceIconExtent, kSourceIconExtent);
+      continue;
+    }
+    hooks.reverse_rows(
+        static_cast<std::uint16_t>(kSourceIconExtent),
+        static_cast<std::int32_t>(kSourceIconExtent),
+        reinterpret_cast<std::uintptr_t>(
+            unit_images + (frame + 2U) * kSourceFrameOffset),
+        reinterpret_cast<std::uintptr_t>(reversed));
+    hooks.magnify_bitmap(
+        reversed, frames + frame * kSecondIconBufferOffset,
+        kSourceIconExtent, kSourceIconExtent);
+  }
+
+  for (std::uint32_t group = 0U; group < 2U; ++group) {
+    draw_six_icon_frames(frames);
+    frames = group & 1U ? image_buffer
+                        : image_buffer + 0x8000U;
+    wait_ticks(hooks, 0x0AU);
+  }
 }
 
 void __fastcall dispatch_dialog_icon_action(

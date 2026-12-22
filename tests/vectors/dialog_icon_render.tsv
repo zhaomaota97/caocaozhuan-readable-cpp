@@ -32,6 +32,8 @@ repeated-attack-sequence	446D1	00000140	00000028	04	00	00	01	0C
 repeated-attack-sequence-unreversed	446D1	00000150	FFFFFFF8	07	00	00	02	0E
 detailed-special-attack-sequence	44EEA	00000160	00000030	03	00	00	01	09
 detailed-special-attack-sequence-wrapped	44EEA	80000170	FFFFFFF0	06	00	00	02	0B
+mixed-unit-icon-sequence	445943	00000160	00000030	03	00	00	01	09
+mixed-unit-icon-sequence-wrapped	445943	80000170	FFFFFFF0	06	00	00	02	0B
 dispatch-front-unit-icon	448524	00000120	00000030	01	00	00	01	07
 dispatch-back-guarded-icon	448524	00000120	00000030	01	01	05	01	07
 dispatch-back-eleven-icon	448524	00000120	00000030	01	01	0B	02	07
