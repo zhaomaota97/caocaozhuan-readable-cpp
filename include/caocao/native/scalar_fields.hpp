@@ -183,7 +183,7 @@ std::uint8_t field_u8_451eb9(const void* object) noexcept;
 
 std::uint32_t product_fields_4036c0(const void* object) noexcept;
 std::uint32_t record_divisor_40be7d(std::uint32_t record_address) noexcept;
-std::uint32_t byte_times_100_40e070(const void* object) noexcept;
+std::uint32_t measure_action_cost(const void* object) noexcept;
 std::uint8_t byte_from_object_pointer_40fd82(const void* object,
                                              std::uint32_t index) noexcept;
 std::uint8_t* copy_three_40e030(const void* object, std::uint8_t* output,

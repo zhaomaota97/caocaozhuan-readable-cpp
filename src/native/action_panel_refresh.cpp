@@ -174,7 +174,7 @@ void __fastcall default_refresh_terrain(
 
 std::uint32_t __fastcall default_global_level(
     const void* object, void*) noexcept {
-  return field_u32_40e1d0(object);
+  return read_available_action_value(object);
 }
 
 std::uint8_t __fastcall default_find_unit(

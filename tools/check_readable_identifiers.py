@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Ratchet C++ source names away from native image addresses."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import re
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE = ROOT / "tools" / "readable_identifier_baseline.txt"
+SOURCE_ROOTS = (ROOT / "include", ROOT / "src")
+SOURCE_SUFFIXES = {".hpp", ".cpp"}
+ADDRESSED_IDENTIFIER = re.compile(
+    r"\b(?:[A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:_[0-9A-Fa-f]{5,8})+\b"
+)
+
+
+def current_identifiers() -> set[str]:
+    result: set[str] = set()
+    for root in SOURCE_ROOTS:
+        for path in root.rglob("*"):
+            if not path.is_file() or path.suffix not in SOURCE_SUFFIXES:
+                continue
+            result.update(ADDRESSED_IDENTIFIER.findall(
+                path.read_text(encoding="utf-8")))
+    return result
+
+
+def load_baseline() -> set[str]:
+    if not BASELINE.exists():
+        return set()
+    return {
+        line.strip() for line in BASELINE.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write-baseline", action="store_true")
+    args = parser.parse_args()
+
+    current = current_identifiers()
+    if args.write_baseline:
+        BASELINE.write_text(
+            "# Temporary inventory of address-suffixed C++ identifiers.\n"
+            "# Remove entries only by renaming the source identifier.\n"
+            + "\n".join(sorted(current)) + "\n",
+            encoding="utf-8",
+        )
+        print(f"wrote {len(current)} legacy identifiers to {BASELINE.name}")
+        return 0
+
+    baseline = load_baseline()
+    introduced = sorted(current - baseline)
+    removed = sorted(baseline - current)
+    if introduced:
+        for name in introduced:
+            print(f"new address-suffixed identifier: {name}")
+        print("Use a behavioural name; the address belongs in the ledger.")
+    if removed:
+        for name in removed:
+            print(f"renamed or removed identifier still in baseline: {name}")
+        print("After verifying the rename, regenerate the shrinking baseline.")
+    if introduced or removed:
+        return 1
+    print(f"PASS: {len(current)} legacy identifiers remain; no new debt added")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

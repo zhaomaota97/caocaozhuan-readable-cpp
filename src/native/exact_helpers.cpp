@@ -709,7 +709,7 @@ std::uint32_t field_u32_451a60(const void* object) noexcept {
 std::uint8_t field_u8_40dfd0(const void* object) noexcept {
   return load_u8(object, 0x26);
 }
-std::uint32_t field_u32_40e1d0(const void* object) noexcept {
+std::uint32_t read_available_action_value(const void* object) noexcept {
   return load_u32(object, 0x0c);
 }
 std::uint32_t field_u32_40fe0e(const void* object) noexcept {
@@ -929,7 +929,7 @@ std::uint8_t field_u8_472c70(const void* object) noexcept {
 std::uint32_t field_u32_472c90(const void* object) noexcept {
   return load_u32(object, 0x10);
 }
-std::uint32_t field_u32_472f30(const void* object) noexcept {
+std::uint32_t read_object_controller_field(const void* object) noexcept {
   return load_u32(object, 0x20);
 }
 std::uint32_t field_u32_473140(const void* object) noexcept {

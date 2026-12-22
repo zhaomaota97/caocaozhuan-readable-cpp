@@ -87,7 +87,7 @@ std::uint32_t __fastcall default_condition_value(
 
 std::uint32_t __fastcall default_scaled_byte(
     const std::uint8_t* entry, void*) noexcept {
-  return byte_times_100_40e070(entry);
+  return measure_action_cost(entry);
 }
 
 std::uintptr_t __fastcall default_identity(

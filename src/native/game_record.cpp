@@ -553,7 +553,7 @@ bool action_record_configuration_is_clear_41a190(
   return configuration_byte_2a(record) == 0U;
 }
 
-std::uint32_t evaluate_condition_action_407907(
+std::uint32_t evaluate_action_condition_value(
     const void* owner, std::uint8_t condition_index) noexcept {
   if (condition_index == 0xFFU) return 1U;
   constexpr std::uint32_t condition_base = 0x004A1140U;

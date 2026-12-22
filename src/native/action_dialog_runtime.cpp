@@ -48,7 +48,7 @@ std::uint32_t __fastcall default_availability(
 
 std::uint32_t __fastcall default_lookup_identity(
     void* object, void*, std::int32_t action_index) noexcept {
-  return query_action_identity_463f9c(object, nullptr, action_index);
+  return lookup_action_record(object, nullptr, action_index);
 }
 
 std::uint32_t __stdcall default_set_text_color(

@@ -41,7 +41,7 @@ std::uint32_t __cdecl condition_value(
 }
 
 std::uint32_t __cdecl scaled_byte(const std::uint8_t* entry) noexcept {
-  return byte_times_100_40e070(entry);
+  return measure_action_cost(entry);
 }
 
 std::uintptr_t __fastcall entry_identity(const std::uint8_t* entry) noexcept {

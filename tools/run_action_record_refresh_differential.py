@@ -1,31 +1,48 @@
 #!/usr/bin/env python3
+"""Differentially verify native functions 0x0046871C and 0x00468877."""
+from __future__ import annotations
+
 import argparse
-import csv
 import hashlib
 import json
+from pathlib import Path
 import subprocess
 import threading
-from pathlib import Path
 
 import frida
 
+
 ROOT = Path(__file__).resolve().parents[1]
+REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "action_record_refresh.tsv"
 NATIVE_SOURCE = ROOT / "tools" / "action_record_refresh_native.js"
-REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
 
 
-def load_vectors(path):
+def load_vectors(path: Path):
     result = []
-    with Path(path).open(newline="", encoding="utf-8") as stream:
-        for row in csv.DictReader(stream, delimiter=chr(9)):
-            result.append({
-                "name": row["name"],
-                "index": int(row["index"], 16),
-                "record": int(row["record"], 16),
-            })
-    if not result:
-        raise ValueError("action record refresh vector file is empty")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    headers = lines[0].split("\t") if lines else []
+    for line in lines[1:]:
+        if not line:
+            continue
+        values = line.split("\t")
+        if len(values) != len(headers):
+            raise ValueError(f"malformed vector row: {line!r}")
+        row = dict(zip(headers, values))
+        slots = row["slots"]
+        if len(slots) != 32:
+            raise ValueError(f"invalid action-slot payload: {slots!r}")
+        result.append({
+            "name": row["name"],
+            "function": int(row["function"], 16),
+            "index": int(row["index"], 16),
+            "slots": [int(slots[index:index + 2], 16)
+                      for index in range(0, 32, 2)],
+            "evaluateBias": int(row["evaluate_bias"], 16),
+            "predicateResult": int(row["predicate_result"], 16),
+            "measure": int(row["measure"], 16),
+            "currentValue": int(row["current_value"], 16),
+        })
     return result
 
 
@@ -70,8 +87,7 @@ def run_native(vectors, executable, working_directory):
         script.on("message", on_message)
         script.load()
         if not finished.wait(30):
-            raise RuntimeError(
-                "action record refresh worker produced no snapshot")
+            raise RuntimeError("action record refresh worker produced no snapshot")
         if errors:
             raise RuntimeError(errors[0])
         return payloads[0]["rows"]
@@ -92,7 +108,6 @@ def main():
     parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-
     executable = args.exe.resolve()
     cwd = (args.working_directory or executable.parent).resolve()
     probe = args.cxx_probe.resolve()
@@ -101,7 +116,6 @@ def main():
     digest = hashlib.sha256(executable.read_bytes()).hexdigest()
     if digest != load_reference_digest():
         raise ValueError("Ekd5.exe digest does not match the reference manifest")
-
     native_rows = run_native(vectors, executable, cwd)
     completed = subprocess.run(
         [str(probe), str(vectors_path)], check=True,
@@ -114,15 +128,14 @@ def main():
                     (offset for offset, (left, right) in
                      enumerate(zip(actual, expected)) if left != right),
                     min(len(actual), len(expected)))
-                start = max(0, mismatch - 120)
+                start = max(0, mismatch - 160)
                 print(f"mismatch at row {index}, character {mismatch}")
-                print("C++:    " + actual[start:mismatch + 240])
-                print("native: " + expected[start:mismatch + 240])
+                print("C++:    " + actual[start:mismatch + 320])
+                print("native: " + expected[start:mismatch + 320])
                 break
         if len(cxx_rows) != len(native_rows):
             print(f"row count mismatch: C++={len(cxx_rows)} native={len(native_rows)}")
         return 1
-
     output_digest = hashlib.sha256(
         (chr(10).join(cxx_rows) + chr(10)).encode("utf-8")).hexdigest()
     if args.output:
@@ -135,7 +148,7 @@ def main():
             "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
             "vectorCount": len(vectors),
             "outputSha256": output_digest,
-            "functions": ["0x00468BD1"],
+            "functions": ["0x0046871C", "0x00468877"],
         }, indent=2) + chr(10), encoding="utf-8")
     print(f"PASS: {len(vectors)} action record refresh snapshots match")
     print(f"output sha256: {output_digest}")

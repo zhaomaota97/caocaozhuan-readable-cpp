@@ -35,7 +35,7 @@ constexpr std::uintptr_t kColumnLabels = 0x00486c78U;
 std::uint32_t __fastcall read_field(
     void* object, void* unused_edx) noexcept {
   (void)unused_edx;
-  return field_u32_40e1d0(object);
+  return read_available_action_value(object);
 }
 
 std::int32_t __stdcall set_dlg_item_int(

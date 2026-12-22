@@ -528,6 +528,9 @@ if(BUILD_TESTING)
     add_test(NAME native_imports
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_imports_test.py)
+    add_test(NAME readable_identifiers
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_readable_identifiers.py)
   endif()
 
   add_executable(window_placement_test tests/window_placement_test.cpp)
@@ -1495,20 +1498,6 @@ if(BUILD_TESTING)
   target_link_libraries(action_selection_weight_probe PRIVATE caocao_core)
   target_include_directories(action_selection_weight_probe PRIVATE tests/support)
 
-  add_executable(action_record_refresh_test
-    tests/action_record_refresh_test.cpp)
-  target_link_libraries(action_record_refresh_test PRIVATE caocao_core)
-  target_include_directories(action_record_refresh_test PRIVATE tests)
-  target_compile_definitions(action_record_refresh_test PRIVATE
-    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-  add_test(NAME action_record_refresh
-    COMMAND action_record_refresh_test)
-
-  add_executable(action_record_refresh_probe
-    tests/support/action_record_refresh_probe.cpp)
-  target_link_libraries(action_record_refresh_probe PRIVATE caocao_core)
-  target_include_directories(action_record_refresh_probe PRIVATE tests/support)
-
   add_executable(action_record_apply_test
     tests/action_record_apply_test.cpp)
   target_link_libraries(action_record_apply_test PRIVATE caocao_core)
@@ -1564,6 +1553,20 @@ if(BUILD_TESTING)
     tests/support/action_record_validation_probe.cpp)
   target_link_libraries(action_record_validation_probe PRIVATE caocao_core)
   target_include_directories(action_record_validation_probe PRIVATE tests/support)
+
+  add_executable(action_record_refresh_test
+    tests/action_record_refresh_test.cpp)
+  target_link_libraries(action_record_refresh_test PRIVATE caocao_core)
+  target_include_directories(action_record_refresh_test PRIVATE tests)
+  target_compile_definitions(action_record_refresh_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_refresh
+    COMMAND action_record_refresh_test)
+
+  add_executable(action_record_refresh_probe
+    tests/support/action_record_refresh_probe.cpp)
+  target_link_libraries(action_record_refresh_probe PRIVATE caocao_core)
+  target_include_directories(action_record_refresh_probe PRIVATE tests/support)
 
   add_executable(action_record_commit_test
     tests/action_record_commit_test.cpp)

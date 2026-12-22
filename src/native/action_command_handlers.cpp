@@ -394,7 +394,7 @@ std::uint32_t __cdecl compare_sequence_global_value_4118d4(
   const auto selector = static_cast<std::uint16_t>(source);
   const auto* const state = global_state_4b0770();
   if (selector == 0U) {
-    value = field_u32_40e1d0(state);
+    value = read_available_action_value(state);
   } else if (selector == 1U) {
     value = unsigned_byte_half_40d28f(state);
   } else if (selector == 2U) {

@@ -28,7 +28,7 @@ std::int32_t __fastcall compare_action_state_values_4653a9(
 // Native function 0x00467146. A nonnegative action is selectable unless its
 // lookup record has a zero dword at +0x04 while the condition record selected
 // by its first byte is in native band three.
-std::uint32_t __fastcall action_record_is_selectable_467146(
+std::uint32_t __fastcall action_record_is_selectable(
     void* object, void*, std::int32_t action_index) noexcept;
 
 }  // namespace caocao::native

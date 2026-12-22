@@ -38,12 +38,12 @@ constexpr std::uint8_t kRecordLimit = 200U;
 
 std::uint32_t __fastcall default_measure(
     const void* entry, void*) noexcept {
-  return byte_times_100_40e070(entry);
+  return measure_action_cost(entry);
 }
 
 std::uint32_t __fastcall default_current(
     const void* state, void*) noexcept {
-  return field_u32_40e1d0(state);
+  return read_available_action_value(state);
 }
 
 std::uint8_t __fastcall default_band(
@@ -53,7 +53,7 @@ std::uint8_t __fastcall default_band(
 
 std::uint32_t __fastcall default_controller_field(
     const void* object, void*) noexcept {
-  return field_u32_472f30(object);
+  return read_object_controller_field(object);
 }
 
 std::uint8_t __fastcall default_lookup(
@@ -80,7 +80,7 @@ std::int32_t __fastcall default_item_count(
 
 std::uint32_t __fastcall default_select(
     void* receiver, void*, std::int32_t index) noexcept {
-  return query_action_identity_463f9c(receiver, nullptr, index);
+  return lookup_action_record(receiver, nullptr, index);
 }
 
 std::uintptr_t __fastcall default_identity(

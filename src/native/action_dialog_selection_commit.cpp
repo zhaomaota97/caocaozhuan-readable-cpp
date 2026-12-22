@@ -31,17 +31,17 @@ constexpr std::uint32_t kCountMessage = 0x1028U;
 void* __fastcall default_select(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      query_action_identity_463f9c(receiver, unused_edx, index)));
+      lookup_action_record(receiver, unused_edx, index)));
 }
 
 std::uint32_t __fastcall default_field(
     const void* object, void*) noexcept {
-  return field_u32_472f30(object);
+  return read_object_controller_field(object);
 }
 
 std::uint32_t __fastcall default_validate(
     const void* source, void*, std::uint32_t action) noexcept {
-  return evaluate_condition_action_407907(
+  return evaluate_action_condition_value(
       source, static_cast<std::uint8_t>(action));
 }
 

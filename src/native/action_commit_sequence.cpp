@@ -28,7 +28,7 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 
 std::uint32_t __fastcall default_field_20(
     const void* object, void*) noexcept {
-  return field_u32_472f30(object);
+  return read_object_controller_field(object);
 }
 
 std::uint32_t __fastcall default_state_zero(

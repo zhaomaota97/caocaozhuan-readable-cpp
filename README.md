@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred fifty-four of 2,968 behaviour-bearing native functions
+Two thousand two hundred fifty-six of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 714 untranslated functions; no function is marked draft or
+inventory is 712 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -145,6 +145,19 @@ execution corrected two pseudocode traps: the controller lookup uses the
 `0x0040C6EA` state band rather than the action byte, and the full-table notice
 uses the secondary record's `0x0045F670` field. Output SHA-256 is
 `bfe1462159c67e5e1c7017a76e8a9d5f5c77644103d96db73ac5b22924d3fdbb`.
+
+The action-record condition refresh `0x0046871C` and affordability query
+`0x00468877` are differential-verified with fifteen native snapshots. The
+coverage includes every slot available and unavailable, alternating and
+duplicate action values, controller and notification identity, negative and
+maximum row indices, selection rejection, and the less/equal/greater cost
+boundaries. The adjacent selected-record refresh `0x00468BD1` remains covered;
+its readable API is now `refresh_selected_action_record`, while this batch uses
+`refresh_action_record_condition_values` and `action_record_is_affordable`.
+New public C++ identifiers no longer embed native addresses; the address-to-name
+mapping lives in the translation ledgers. Existing address-suffixed names are a
+ratcheted debt inventory: `python tools/check_readable_identifiers.py` rejects
+new additions and reports stale baseline entries after a rename.
 
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random

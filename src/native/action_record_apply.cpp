@@ -23,11 +23,11 @@ constexpr std::uintptr_t kActionDefinitionTable = 0x004A1140U;
 constexpr std::uintptr_t kSharedActionState = 0x004B0770U;
 
 std::uint32_t default_measure(const void* table_entry) noexcept {
-  return byte_times_100_40e070(table_entry);
+  return measure_action_cost(table_entry);
 }
 
 std::uint32_t default_current_value(const void* state) noexcept {
-  return field_u32_40e1d0(state);
+  return read_available_action_value(state);
 }
 
 std::uint8_t default_binding_read(
@@ -76,7 +76,7 @@ std::int32_t default_count(void* object) noexcept {
 const std::uint8_t* default_select(
     void* object, std::int32_t index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(query_action_identity_463f9c(
+      static_cast<std::uintptr_t>(lookup_action_record(
           object, nullptr, index)));
 }
 

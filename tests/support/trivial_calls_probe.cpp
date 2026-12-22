@@ -1,4 +1,4 @@
-﻿#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <algorithm>
 #include <array>
@@ -1194,7 +1194,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00451A4F: return {address, kU32, field_u32_451a4f(self)};
     case 0x00451A60: return {address, kU32, field_u32_451a60(self)};
     case 0x0040DFD0: return {address, kU8, field_u8_40dfd0(self)};
-    case 0x0040E1D0: return {address, kU32, field_u32_40e1d0(self)};
+    case 0x0040E1D0: return {address, kU32, read_available_action_value(self)};
     case 0x0040FE0E: return {address, kU32, field_u32_40fe0e(self)};
     case 0x00418E10: return {address, kU8, field_u8_418e10(self)};
     case 0x00419320: return {address, kU32, field_u32_419320(self)};
@@ -1477,7 +1477,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00451EB9: return {address, kU8, field_u8_451eb9(self)};
     case 0x004036C0: return {address, kU32, product_fields_4036c0(self)};
     case 0x0040BE7D: return {address, kU32, record_divisor_40be7d(vector.argument0)};
-    case 0x0040E070: return {address, kU32, byte_times_100_40e070(self)};
+    case 0x0040E070: return {address, kU32, measure_action_cost(self)};
     case 0x00418E30: increment_byte_418e30(self); return {address, kVoid, 0};
     case 0x0042A970: return {address, kPtrOffset, pointer_delta(
         reinterpret_cast<std::uintptr_t>(clear_word_42a970(self)), self)};
@@ -1528,7 +1528,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
     case 0x00472840: return {address, kU32, field_u32_472840(self)};
     case 0x00472C70: return {address, kU8, field_u8_472c70(self)};
     case 0x00472C90: return {address, kU32, field_u32_472c90(self)};
-    case 0x00472F30: return {address, kU32, field_u32_472f30(self)};
+    case 0x00472F30: return {address, kU32, read_object_controller_field(self)};
     case 0x00473140: return {address, kU32, field_u32_473140(self)};
     case 0x0047C534: return {address, kU32, field_u32_47c534(self)};
     case 0x0047C545: return {address, kU32, field_u32_47c545(self)};
@@ -1731,7 +1731,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
               static_cast<std::uint16_t>(vector.argument0))};
     }
     case 0x00407907: return {address, kU32,
-        evaluate_condition_action_407907(
+        evaluate_action_condition_value(
             self, static_cast<std::uint8_t>(vector.argument0))};
     case 0x0040BE60: {
       const auto entry = record_table_entry_40be60(vector.argument0);

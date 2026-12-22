@@ -231,7 +231,7 @@ ActionListInitializationDependencies initialization_dependencies =
     kDefaultInitializationDependencies;
 
 constexpr ActionListSelectionDependencies kDefaultSelectionDependencies = {
-    &query_action_identity_463f9c,
+    &lookup_action_record,
     &select_action_identity_479795,
     &default_find_unit,
     &default_unbound_unit_status_begin,
@@ -427,7 +427,7 @@ void __cdecl send_action_panel_command_47993a() noexcept {
       secondary_panel_4b7508(), 0x111U, 1U, 0);
 }
 
-std::uint32_t __fastcall query_action_identity_463f9c(
+std::uint32_t __fastcall lookup_action_record(
     void* object, void*, std::int32_t action_index) noexcept {
   struct Request {
     std::uint32_t command;

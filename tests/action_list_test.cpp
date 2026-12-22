@@ -383,7 +383,7 @@ int main() {
   constexpr std::uintptr_t identity_window = 0x00620000U;
   std::memcpy(identity_object + 0x10, &identity_window,
               sizeof(identity_window));
-  expect(query_action_identity_463f9c(
+  expect(lookup_action_record(
              identity_object, nullptr, 0x10203040) == 0x02146638U);
   expect(trace.command_count == 1U);
   expect(trace.command[0] == identity_window);

@@ -782,7 +782,7 @@ std::uint32_t record_divisor_40be7d(std::uint32_t record_address) noexcept {
   return static_cast<std::uint32_t>(difference / 0x48);
 }
 
-std::uint32_t byte_times_100_40e070(const void* object) noexcept {
+std::uint32_t measure_action_cost(const void* object) noexcept {
   return static_cast<std::uint32_t>(load_u8(object, 0x12)) * 100U;
 }
 

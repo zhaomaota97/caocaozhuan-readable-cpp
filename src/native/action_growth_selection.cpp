@@ -18,7 +18,7 @@ std::uint8_t __fastcall default_condition_band(
 
 std::uint32_t default_predicate(
     const void* action_record, std::uint8_t condition_index) noexcept {
-  return evaluate_condition_action_407907(
+  return evaluate_action_condition_value(
       action_record, condition_index);
 }
 

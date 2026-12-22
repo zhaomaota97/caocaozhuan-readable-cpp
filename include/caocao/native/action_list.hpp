@@ -209,7 +209,7 @@ void __fastcall initialize_action_panel_content_47a3cc(void* object, void*) noex
 // index through RichEdit message 0x1005. The request block begins with three
 // initialized dwords; the native function returns the ninth dword at offset
 // 0x20 after the control has filled the response fields.
-std::uint32_t __fastcall query_action_identity_463f9c(
+std::uint32_t __fastcall lookup_action_record(
     void* object, void*, std::int32_t action_index) noexcept;
 
 // Native function 0x00463CFB. Free the existing dword array at object offset

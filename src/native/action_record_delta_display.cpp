@@ -54,7 +54,7 @@ std::uint8_t __fastcall default_triple_second(
 
 std::uint32_t __cdecl default_validate(
     const void* source, std::uint8_t action) noexcept {
-  return evaluate_condition_action_407907(source, action);
+  return evaluate_action_condition_value(source, action);
 }
 
 std::uint32_t __fastcall default_band(

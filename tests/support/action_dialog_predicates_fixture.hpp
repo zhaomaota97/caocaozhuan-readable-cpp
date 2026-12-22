@@ -144,7 +144,7 @@ inline std::string run(const Vector& vector) {
         caocao::native::compare_action_state_values_4653a9(
             nullptr, nullptr, vector.left, vector.right, vector.mode));
   } else if (vector.operation == 0x467146U) {
-    result = caocao::native::action_record_is_selectable_467146(
+    result = caocao::native::action_record_is_selectable(
         nullptr, nullptr, vector.action_index);
   } else {
     throw std::runtime_error("unknown predicate operation");

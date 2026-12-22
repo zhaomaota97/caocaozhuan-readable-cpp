@@ -98,7 +98,7 @@ std::string run(const Vector& vector) {
     alignas(4) std::array<std::uint8_t, 0x20> object{};
     const auto window = static_cast<std::uintptr_t>(vector.object_window);
     std::memcpy(object.data() + 0x10U, &window, sizeof(window));
-    const auto result = caocao::native::query_action_identity_463f9c(
+    const auto result = caocao::native::lookup_action_record(
         object.data(), nullptr, static_cast<std::int32_t>(vector.identity));
     std::string output = std::string{"name="} + vector.name;
     output += std::string{" result="} + hex8(result);

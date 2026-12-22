@@ -36,7 +36,7 @@ std::uint32_t __fastcall default_condition(
 }
 
 std::uint32_t __fastcall default_current(const void* state, void*) noexcept {
-  return field_u32_40e1d0(state);
+  return read_available_action_value(state);
 }
 
 std::uint8_t __fastcall default_binding_read(

@@ -16,7 +16,7 @@ constexpr std::uintptr_t kActionDefinitionTable = 0x004A1140U;
 
 std::uint32_t default_validate(
     const void* source, std::uint8_t action) noexcept {
-  return evaluate_condition_action_407907(source, action);
+  return evaluate_action_condition_value(source, action);
 }
 
 std::uint8_t default_band(const void* table_entry) noexcept {

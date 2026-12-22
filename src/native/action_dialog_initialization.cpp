@@ -37,7 +37,7 @@ void __cdecl center_4623a6(void* window, void* anchor) noexcept {
 
 std::uint32_t __fastcall query_40e1d0(
     const void* object, void*) noexcept {
-  return field_u32_40e1d0(object);
+  return read_available_action_value(object);
 }
 
 std::int32_t __stdcall system_set_dialog_item_int(

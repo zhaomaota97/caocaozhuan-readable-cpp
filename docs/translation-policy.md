@@ -9,6 +9,20 @@
   mutation order and observable side effects.
 - Visual similarity is not verification.
 
+## Readable naming
+
+- Public C++ functions, types, fields and parameters describe game behaviour.
+- Addresses identify recovered functions only in `translations/ledger.tsv`,
+  `docs/function-ledger.md`, native trace harnesses and verification evidence.
+- An address is never part of a public C++ identifier. For example,
+  `refresh_action_record_condition_values` is correct;
+  `refresh_action_record_values_46871c` is not.
+- Historical address-suffixed identifiers are implementation debt. They are
+  renamed whenever a touched subsystem is repaired, and no new instance may be
+  introduced.
+- When a name is ambiguous, derive it from the verified inputs, state changes and
+  output. Do not invent a name from a superficial Ghidra label.
+
 ## Translation states
 
 - `untranslated`: no readable implementation exists.

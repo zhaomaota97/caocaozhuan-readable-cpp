@@ -198,7 +198,7 @@ std::int32_t __fastcall resize_action_panel_4643df(
 
 // Native function 0x0046403F. Send zero-argument message 0x102A to the action
 // control.
-void __fastcall notify_action_panel_46403f(void* object, void*) noexcept;
+void __fastcall notify_action_panel_changed(void* object, void*) noexcept;
 
 // Native function 0x00463ECD. Walk the child-window style chain to its top
 // level, then allow the panel only when capture depth is zero and the exact

@@ -25,7 +25,7 @@ const std::uint8_t* __fastcall default_lookup_record(
     void* object, void*, std::int32_t action_index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(
-          query_action_identity_463f9c(object, nullptr, action_index)));
+          lookup_action_record(object, nullptr, action_index)));
 }
 
 std::uint8_t default_nested_state_is_not_three(
@@ -82,7 +82,7 @@ std::int32_t __fastcall compare_action_state_values_4653a9(
   }
 }
 
-std::uint32_t __fastcall action_record_is_selectable_467146(
+std::uint32_t __fastcall action_record_is_selectable(
     void* object, void*, std::int32_t action_index) noexcept {
   if (action_index < 0) return 0U;
   auto& hooks = dependencies;

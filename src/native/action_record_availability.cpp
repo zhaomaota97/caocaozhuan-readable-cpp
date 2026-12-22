@@ -16,19 +16,19 @@ constexpr std::uintptr_t kSharedActionState = 0x004B0770U;
 const std::uint8_t* default_select(void* object, std::int32_t index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(
-          query_action_identity_463f9c(object, nullptr, index)));
+          lookup_action_record(object, nullptr, index)));
 }
 
 std::uint32_t default_predicate(void* object, std::int32_t index) noexcept {
-  return action_record_is_selectable_467146(object, nullptr, index);
+  return action_record_is_selectable(object, nullptr, index);
 }
 
 std::uint32_t default_measure(const void* entry) noexcept {
-  return byte_times_100_40e070(entry);
+  return measure_action_cost(entry);
 }
 
 std::uint32_t default_current(const void* state) noexcept {
-  return field_u32_40e1d0(state);
+  return read_available_action_value(state);
 }
 
 constexpr ActionRecordAvailabilityDependencies kDefaultDependencies = {

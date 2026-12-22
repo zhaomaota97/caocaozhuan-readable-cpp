@@ -44,7 +44,7 @@ const std::uint8_t* __fastcall default_resolve(
     void* receiver, void*, std::int32_t index) noexcept {
   return reinterpret_cast<const std::uint8_t*>(
       static_cast<std::uintptr_t>(
-          query_action_identity_463f9c(receiver, nullptr, index)));
+          lookup_action_record(receiver, nullptr, index)));
 }
 
 std::uint32_t __fastcall default_validate(

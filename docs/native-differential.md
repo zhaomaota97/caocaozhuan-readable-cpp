@@ -7970,3 +7970,30 @@ corrected two pseudocode traps: `0x004065F0` receives the `0x0040C6EA` band, not
 the action byte, and the full-table notice uses the `0x0045F670` secondary
 record field instead of `0x0041A170`. All sixteen snapshots match with output
 SHA-256 `bfe1462159c67e5e1c7017a76e8a9d5f5c77644103d96db73ac5b22924d3fdbb`.
+
+The action-record condition refresh `0x0046871C` and affordability query
+`0x00468877` are differential-verified with fifteen native snapshots. The suite
+covers all-unavailable and fully populated slot tables, alternating available
+slots, duplicate and high action bytes, controller identity, notification
+ordering, negative and maximum indices, rejected selections, equal/less/greater
+affordability boundaries, action zero, and a maximum action index. Native
+execution confirms that unavailable slots retain their previous cached values,
+the controller comes from receiver `+0x50`, the affordability comparison is
+unsigned, and the selection predicate is consulted before either cost lookup.
+
+```powershell
+python tools\run_action_record_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_record_refresh_probe.exe `
+  --vectors tests\vectors\action_record_refresh.tsv `
+  --output verification\action-record-refresh.json
+```
+
+All fifteen snapshots match with output SHA-256
+`c2e000e1c8b418731aa0d7dbb88267cf81ba40405e7737a6c853f373578c4840`.
+
+Public reconstruction APIs use behavioural names. Native addresses remain in
+this ledger and in native harnesses for traceability; an implementation such as
+`refresh_action_record_condition_values` must not expose its original address in
+the C++ identifier.
