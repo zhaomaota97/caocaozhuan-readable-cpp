@@ -1,4 +1,5 @@
 #include <caocao/native/session_dialog_ui.hpp>
+#include <caocao/native/session_status_panel.hpp>
 
 #include <algorithm>
 #include <array>
@@ -29,6 +30,7 @@ struct Vector {
 };
 
 std::array<std::uint8_t, 0x20> rectangles{};
+std::array<caocao::native::SessionStatusRectangle, 2> status_rectangles{};
 std::string events;
 constexpr std::uintptr_t kDialogItem = 0x11110000U;
 const std::string kInitializeGraphics = std::string(
@@ -36,6 +38,8 @@ const std::string kInitializeGraphics = std::string(
      'g', 'r', 'a', 'p', 'h', 'i', 'c', 's'});
 void* captured_window = nullptr;
 const std::uint8_t* captured_local_bitmap = nullptr;
+std::uint32_t status_allocation_index = 0;
+std::array<std::uint32_t, 2> status_allocations{};
 
 std::uint32_t parse_u32(const std::string& text) {
   std::size_t used = 0;
@@ -208,6 +212,9 @@ void __cdecl select_surface(std::uint32_t surface) noexcept {
 void mock_render_session_item(void*, std::uint32_t index) noexcept {
   append_event("i" + hex32(index));
 }
+void __cdecl select_status_surface(std::int32_t surface) noexcept {
+  select_surface(static_cast<std::uint32_t>(surface));
+}
 void refresh_session_unit(void*, std::uint32_t index) noexcept {
   append_event("u" + hex32(index));
 }
@@ -221,11 +228,15 @@ void __cdecl configure_surface(std::uint32_t state, std::uint32_t color,
 void __cdecl draw_bitmap(std::int32_t x, std::int32_t y, std::uint32_t width,
                          std::int32_t height,
                          const std::uint8_t* bitmap) noexcept {
+  const auto bitmap_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(bitmap));
   const std::string address =
       bitmap == captured_local_bitmap
           ? "L"
-          : hex32(static_cast<std::uint32_t>(
-                reinterpret_cast<std::uintptr_t>(bitmap)));
+          : (bitmap_address == status_allocations[0]
+                 ? "S0"
+                 : (bitmap_address == status_allocations[1]
+                        ? "S1" : hex32(bitmap_address)));
   append_event("d" + std::to_string(x) + ":" + std::to_string(y) + ":" +
                hex32(width) + ":" + std::to_string(height) + ":" + address);
 }
@@ -299,6 +310,36 @@ void __cdecl draw_unit_name(const char* name) noexcept {
   append_event("Q" + bytes_hex(name));
 }
 
+std::uint32_t __fastcall resolve_status_bitmap(
+    void*, void*, std::uint32_t offset, std::uint32_t first,
+    std::uint32_t count) noexcept {
+  append_event("R" + hex32(offset) + ":" + hex32(first) + ":" +
+               hex32(count));
+  return 0x50000000U;
+}
+
+std::uint32_t __cdecl allocate_status_buffer(std::uint32_t size) noexcept {
+  const auto index = status_allocation_index++ & 1U;
+  const auto address = 0x40000000U + index * 0x800U;
+  status_allocations[index] = address;
+  append_event("A" + std::to_string(index) + ":" + hex32(size));
+  return address;
+}
+
+void __cdecl free_status_buffer(std::uint32_t address) noexcept {
+  const auto index = address == status_allocations[0] ? 0U : 1U;
+  append_event("F" + std::to_string(index));
+}
+
+std::uint32_t __cdecl swap_status_heap_retry(std::uint32_t value) noexcept {
+  append_event("H" + hex32(value));
+  return 0x17U;
+}
+
+void __cdecl draw_status_text(const void*, const char* text) noexcept {
+  append_event("Q" + bytes_hex(text));
+}
+
 void put_u32(std::array<std::uint8_t, 0x120>& object, std::size_t offset,
              std::uint32_t value) {
   std::memcpy(object.data() + offset, &value, sizeof(value));
@@ -344,6 +385,8 @@ std::string run_vector(const Vector& vector) {
   events.clear();
   captured_local_bitmap = nullptr;
   put_rectangles(vector);
+  status_rectangles[0] = {vector.rectangle0[0], vector.rectangle0[1]};
+  status_rectangles[1] = {vector.rectangle1[0], vector.rectangle1[1]};
   auto object = make_object(vector);
   std::array<std::uint8_t, 8> unit_record{};
   std::array<void*, 8> unit_records{};
@@ -406,6 +449,11 @@ std::string run_vector(const Vector& vector) {
     put_u32(object, 0x80, 0x40000000U);
     object[0x84] = 1U;
   }
+  if (vector.operation == "paint-status-panel") {
+    object[0x104] = static_cast<std::uint8_t>(vector.field_108);
+    put_u32(object, 0x74, 0x60000000U);
+    status_allocation_index = 0;
+  }
   captured_window = reinterpret_cast<void*>(vector.field_10c);
   session_dialog_ui_dependencies().hover_window =
       reinterpret_cast<void*>(vector.window);
@@ -445,6 +493,8 @@ std::string run_vector(const Vector& vector) {
     draw_session_unit_with_overlay(object.data(), vector.argument);
   } else if (vector.operation == "render-session-item") {
     render_session_item(object.data(), vector.argument);
+  } else if (vector.operation == "paint-status-panel") {
+    paint_session_status_panel(object.data());
   } else {
     throw std::runtime_error("unknown operation");
   }
@@ -496,6 +546,26 @@ int main(int argc, char** argv) {
   dependencies.draw_level = &draw_level;
   dependencies.draw_unit_name = &draw_unit_name;
   dependencies.point_rectangles = rectangles.data();
+
+  auto& status = caocao::native::session_status_panel_dependencies();
+  caocao::native::reset_session_status_panel_dependencies();
+  status.select_surface = &select_status_surface;
+  status.begin_render = &begin_render;
+  status.end_render = &end_render;
+  status.resolve_bitmap = &resolve_status_bitmap;
+  status.draw_bitmap = &draw_bitmap;
+  status.capture_bitmap = &capture_bitmap;
+  status.swap_heap_retry = &swap_status_heap_retry;
+  status.allocate = &allocate_status_buffer;
+  status.free = &free_status_buffer;
+  status.configure_primary_surface = &configure_surface;
+  status.set_text_surface_state = &set_text_surface_state;
+  status.set_text_shadow_enabled = &set_text_shadow_enabled;
+  status.set_text_color = &set_text_color;
+  status.set_text_tail_color = &set_text_tail_color;
+  status.move_text = &move_text;
+  status.draw_text = &draw_status_text;
+  status.rectangles = status_rectangles.data();
 
   for (const auto& vector : load_vectors(argv[1])) {
     std::cout << run_vector(vector) << '\n';

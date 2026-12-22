@@ -408,6 +408,7 @@ add_library(caocao_core
   src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
   src/native/session_dialog_ui.cpp
+  src/native/session_status_panel.cpp
   src/native/session_initialization.cpp
   src/native/status_records.cpp
   src/native/status_render.cpp
@@ -6671,6 +6672,11 @@ if(BUILD_TESTING)
   add_executable(session_dialog_ui_test tests/session_dialog_ui_test.cpp)
   target_link_libraries(session_dialog_ui_test PRIVATE caocao_core)
   add_test(NAME session_dialog_ui COMMAND session_dialog_ui_test)
+
+  add_executable(session_status_panel_test
+    tests/session_status_panel_test.cpp)
+  target_link_libraries(session_status_panel_test PRIVATE caocao_core)
+  add_test(NAME session_status_panel COMMAND session_status_panel_test)
 
   add_executable(session_dialog_ui_probe
     tests/support/session_dialog_ui_probe.cpp)

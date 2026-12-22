@@ -49,3 +49,6 @@ render-session-item-invalid	render-session-item	0xff	0x44556677	0x00000000	0x000
 render-session-item-normal	render-session-item	0	0x44556677	0x00000000	0x00000004	0	0	0	0	10	10	20	20	30	30
 render-session-item-shaded	render-session-item	7	0x44556677	0x00000002	0x00000004	0	0	0	0	10	10	20	20	30	30
 render-session-item-shaded-later	render-session-item	7	0x44556677	0x00000001	0x0000000a	0	0	0	0	10	10	20	20	30	30
+paint-status-panel-no-hover	paint-status-panel	0	0x55667788	0x000000ff	0x00000001	0	0	300	244	388	260	300	244	0x00486ac8	0x00486ae0
+paint-status-panel-hover-first	paint-status-panel	0	0x55667788	0x00000000	0x00000001	0	0	300	244	388	260	300	244	0x00486ac8	0x00486ae0
+paint-status-panel-hover-second	paint-status-panel	0	0x55667788	0x00000001	0x00000001	0	0	300	244	388	260	300	244	0x00486ac8	0x00486ae0

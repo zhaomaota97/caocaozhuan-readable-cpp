@@ -9260,3 +9260,12 @@ python tools\run_icon_image_list_differential.py `
 
 All twelve snapshots match with output SHA-256
 `25538356d0b2ebe259795133df9e1e24cd4c92541d053a5b5c1d1c31e5c10d18`.
+
+The session status-panel pair `draw_session_status_row` and
+`paint_session_status_panel` is differential-verified together with the
+surrounding session dialog UI suite. The harness traces allocation and release
+order, heap-retry exchange, panel and row extents, the two surface-seven panel
+resolves, every capture and blit, text state and colour changes, formatted
+caption output, and both hover paths. All fifty-three session dialog UI
+snapshots match with output SHA-256
+`8cb4bd3663c1b4659512bcf0c25edc3eeeeefcf2ba921478dd6d242dc886420d`.

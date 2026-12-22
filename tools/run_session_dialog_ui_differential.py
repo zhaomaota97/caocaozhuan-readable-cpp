@@ -30,6 +30,7 @@ let events = '';
 let hoverWindow = 0;
 let capturedWindow = 0;
 let capturedLocalBitmap = 0;
+let currentOperation = '';
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -145,9 +146,12 @@ function configureSurface(state, color, tailColor) {
 }
 
 function drawBitmap(x, y, width, height, bitmap) {
+  const address = pointer32(bitmap);
+  const label = address === capturedLocalBitmap ? 'L' :
+      (address === statusAllocations[0] ? 'S0' :
+       (address === statusAllocations[1] ? 'S1' : hex32(address)));
   append('d' + x + ':' + y + ':' + hex32(width) + ':' + height +
-         ':' + (pointer32(bitmap) === capturedLocalBitmap
-                    ? 'L' : hex32(pointer32(bitmap))));
+         ':' + label);
 }
 
 function captureBitmap(x, y, width, height, bitmap) {
@@ -181,6 +185,39 @@ function setTextShadowEnabled(value) { append('E' + hex32(value)); }
 function setTextShadowIndex(value) { append('I' + hex32(value)); }
 function setTextColor(value) { append('C' + hex32(value)); }
 function setTextTailColor(value) { append('L' + hex32(value)); }
+
+let statusAllocationIndex = 0;
+const statusAllocations = [];
+const statusBuffers = [];
+function resolveStatusBitmap(holder, offset, first, count) {
+  if (currentOperation === 'paint-status-panel') {
+    append('R' + hex32(offset) + ':' + hex32(first) + ':' + hex32(count));
+  }
+  return ptr('0x50000000');
+}
+function allocateStatusBuffer(size) {
+  const index = statusAllocationIndex++ & 1;
+  const block = Memory.alloc(size);
+  statusBuffers[index] = block;
+  keepAlive.push(block);
+  statusAllocations[index] = pointer32(block);
+  if (currentOperation === 'paint-status-panel') {
+    append('A' + index + ':' + hex32(size));
+  }
+  return pointer32(block);
+}
+function freeStatusBuffer(block) {
+  const value = pointer32(block);
+  if (currentOperation === 'paint-status-panel') {
+    append('F' + (value === statusAllocations[0] ? 0 : 1));
+  }
+}
+function swapStatusHeapRetry(value) {
+  if (currentOperation === 'paint-status-panel') {
+    append('H' + hex32(value));
+  }
+  return 0x17;
+}
 
 const levelFormat = moduleBase.add(0x8e458);
 function drawFormattedText(ignored, first, value) {
@@ -289,6 +326,15 @@ const setTextTailColorReplacement = new NativeCallback(
     setTextTailColor, 'void', ['uint'], 'mscdecl');
 const drawFormattedTextReplacement = new NativeCallback(
     drawFormattedText, 'void', ['pointer', 'pointer', 'uint'], 'mscdecl');
+const resolveStatusBitmapReplacement = new NativeCallback(
+    resolveStatusBitmap, 'pointer', ['pointer', 'uint', 'uint', 'uint'],
+    'thiscall');
+const allocateStatusBufferReplacement = new NativeCallback(
+    allocateStatusBuffer, 'uint', ['uint'], 'mscdecl');
+const freeStatusBufferReplacement = new NativeCallback(
+    freeStatusBuffer, 'void', ['uint'], 'mscdecl');
+const swapStatusHeapRetryReplacement = new NativeCallback(
+    swapStatusHeapRetry, 'uint', ['uint'], 'mscdecl');
 keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement,
                activateUnitReplacement, beginRenderReplacement,
                endRenderReplacement, selectSurfaceReplacement,
@@ -299,8 +345,12 @@ keepAlive.push(refreshHoverReplacement, notifyHoverOwnerReplacement,
                moveTextReplacement,
                setTextSurfaceStateReplacement, setTextShadowEnabledReplacement,
                setTextShadowIndexReplacement, setTextColorReplacement,
-               setTextTailColorReplacement, drawFormattedTextReplacement);
-Interceptor.replace(moduleBase.add(0x5E3F9), refreshHoverReplacement);
+               setTextTailColorReplacement, drawFormattedTextReplacement,
+               resolveStatusBitmapReplacement,
+               allocateStatusBufferReplacement, freeStatusBufferReplacement,
+               swapStatusHeapRetryReplacement);
+const statusPanelTarget = moduleBase.add(0x5E3F9);
+Interceptor.replace(statusPanelTarget, refreshHoverReplacement);
 Interceptor.replace(moduleBase.add(0x746AD), notifyHoverOwnerReplacement);
 Interceptor.replace(moduleBase.add(0x79795), activateUnitReplacement);
 Interceptor.replace(moduleBase.add(0x1E5DB), beginRenderReplacement);
@@ -322,6 +372,10 @@ Interceptor.replace(moduleBase.add(0xECF4), setTextShadowIndexReplacement);
 Interceptor.replace(moduleBase.add(0xEC84), setTextColorReplacement);
 Interceptor.replace(moduleBase.add(0xECBC), setTextTailColorReplacement);
 Interceptor.replace(moduleBase.add(0xFAA0), drawFormattedTextReplacement);
+const resolveStatusBitmapTarget = moduleBase.add(0x7FA40);
+const allocateStatusBufferTarget = moduleBase.add(0x80FE0);
+const freeStatusBufferTarget = moduleBase.add(0x81020);
+const swapStatusHeapRetryTarget = moduleBase.add(0x80FF0);
 
 function makeThiscallWrapper(address, argc, calleeCleanup) {
   const trampoline = Memory.alloc(64);
@@ -363,8 +417,10 @@ const refreshUnits = makeThiscallWrapper(0x45CE20, 0, 0);
 const drawUnit = makeThiscallWrapper(0x45CCA0, 1, 4);
 const drawUnitOverlay = makeThiscallWrapper(0x45CD34, 1, 4);
 const renderSessionItemCall = makeThiscallWrapper(0x45CE6D, 1, 4);
+const paintStatusPanel = makeThiscallWrapper(0x45E3F9, 0, 0);
 
 function runVector(vector) {
+  currentOperation = vector.operation;
   object.writeByteArray(Array(0x120).fill(0xA5));
   object.add(0x88).writeU32(vector.window);
   object.add(0x108).writeU32(vector.field_108);
@@ -431,6 +487,11 @@ function runVector(vector) {
     object.add(0x48).writeU32(1);
     object.add(vector.argument + 0x28).writeU8(vector.field_108);
   }
+  if (vector.operation === 'paint-status-panel') {
+    object.add(0x74).writeU32(0x60000000);
+    object.add(0x104).writeU8(vector.field_108);
+    statusAllocationIndex = 0;
+  }
   rectangleBase.writeS32(vector.rect0_left);
   rectangleBase.add(4).writeS32(vector.rect0_top);
   rectangleBase.add(8).writeS32(vector.rect0_right);
@@ -486,6 +547,27 @@ function runVector(vector) {
     } finally {
       Interceptor.replace(renderSessionItemTarget,
                           renderSessionItemReplacement);
+    }
+  } else if (vector.operation === 'paint-status-panel') {
+    Interceptor.revert(statusPanelTarget);
+    Interceptor.flush();
+    Interceptor.replace(resolveStatusBitmapTarget,
+                        resolveStatusBitmapReplacement);
+    Interceptor.replace(allocateStatusBufferTarget,
+                        allocateStatusBufferReplacement);
+    Interceptor.replace(freeStatusBufferTarget, freeStatusBufferReplacement);
+    Interceptor.replace(swapStatusHeapRetryTarget,
+                        swapStatusHeapRetryReplacement);
+    Interceptor.flush();
+    try {
+      paintStatusPanel(object);
+    } finally {
+      Interceptor.replace(statusPanelTarget, refreshHoverReplacement);
+      Interceptor.revert(resolveStatusBitmapTarget);
+      Interceptor.revert(allocateStatusBufferTarget);
+      Interceptor.revert(freeStatusBufferTarget);
+      Interceptor.revert(swapStatusHeapRetryTarget);
+      Interceptor.flush();
     }
   } else {
     throw new Error('unknown operation: ' + vector.operation);
@@ -673,6 +755,7 @@ def main():
             '0x0045DFA6', '0x0045E002', '0x0045D7AF',
             '0x0045D217', '0x0045CE20', '0x0045CCA0',
             '0x0045CD34', '0x0045CE6D', '0x0045DAF5', '0x0043030E',
+            '0x0045E158', '0x0045E3F9',
         ],
     }, indent=2) + '\n', encoding='utf-8')
   print(f'PASS: {len(cxx_rows)} session dialog UI snapshots match')
