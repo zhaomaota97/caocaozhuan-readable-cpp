@@ -3146,6 +3146,22 @@ if(BUILD_TESTING)
   add_test(NAME action_dialog_command_fill
     COMMAND action_dialog_command_fill_test)
 
+  add_executable(action_dialog_record_fill_probe
+    tests/support/action_dialog_record_fill_probe.cpp)
+  target_link_libraries(action_dialog_record_fill_probe PRIVATE caocao_core)
+  target_include_directories(action_dialog_record_fill_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_record_fill_test
+    tests/action_dialog_record_fill_test.cpp)
+  target_link_libraries(action_dialog_record_fill_test PRIVATE caocao_core)
+  target_include_directories(action_dialog_record_fill_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_record_fill_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_record_fill
+    COMMAND action_dialog_record_fill_test)
+
   add_executable(action_dialog_role_reset_probe
     tests/support/action_dialog_role_reset_probe.cpp)
   target_link_libraries(action_dialog_role_reset_probe PRIVATE caocao_core)

@@ -358,6 +358,14 @@ native snapshots. It preserves the distinct five-entry order ending in `9`, the
 command region at `+0x50`, the zero write to `+0x1C`, the nonzero-mode `0x1009`
 rebuild path and the final layout order.
 
+The action-dialog record builders `fill_action_dialog_records` and
+`populate_current_class_action_records` are differential-verified with ten
+native snapshots. They preserve the 200-entry general table and 16-entry
+current-class table, optional predicate evaluation, `0xFF` exclusion,
+condition-band filtering, notification and insertion order, and wrapped dword
+return counts. The native differential covers pre-filled records as well as
+every fill/filter branch.
+
 The action-dialog window router `route_action_dialog_window_message` is differential-verified with ten
 native snapshots and is now the default target of list-control window
 `list_control_window_46cea9`. It preserves ignored initialization dispatch results, the exact

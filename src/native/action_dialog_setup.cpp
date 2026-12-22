@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 
 #include <array>
@@ -22,6 +23,8 @@ constexpr std::size_t kCurrentOffset = 0x54U;
 constexpr std::size_t kRecordOffset = 0x58U;
 constexpr std::uint32_t kRebuildMessage = 0x1009U;
 constexpr std::uintptr_t kCommandBindingTable = 0x004B0770U;
+constexpr std::uintptr_t kConditionTable = 0x004A1140U;
+constexpr std::uintptr_t kCurrentClassTable = 0x004AEB68U;
 
 std::intptr_t __stdcall system_send_message(
     void* window, std::uint32_t message, std::uint32_t wparam,
@@ -50,9 +53,7 @@ void __fastcall reset_menu(void* receiver, void*) noexcept {
 std::int32_t __fastcall fill_records(
     void* receiver, void*, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept {
-  using Entry = std::int32_t(__fastcall*)(
-      void*, void*, void*, std::uint32_t, const void*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046677DU))(
+  return fill_action_dialog_records(
       receiver, nullptr, records, filter, predicate, fill_values);
 }
 
@@ -78,9 +79,7 @@ void __fastcall fill_commands(
 std::int32_t __fastcall populate_action_records(
     void* receiver, void*, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept {
-  using Entry = std::int32_t(__fastcall*)(
-      void*, void*, void*, std::uint32_t, const void*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00466B2DU))(
+  return populate_current_class_action_records(
       receiver, nullptr, records, filter, predicate, fill_values);
 }
 
@@ -126,6 +125,57 @@ constexpr ActionDialogCommandFillDependencies
 ActionDialogCommandFillDependencies command_fill_dependencies =
     kDefaultCommandFillDependencies;
 
+std::uint8_t __fastcall default_read_action_name(
+    void* table, void*, std::uint32_t index) noexcept {
+  return indexed_byte_invoke_slot_1(table, index);
+}
+
+std::uint8_t __fastcall default_read_action_kind(
+    void* table, void*, std::uint32_t index) noexcept {
+  return indexed_byte_invoke_slot_2(table, index);
+}
+
+std::uint8_t __fastcall default_read_action_extra(
+    void* table, void*, std::uint32_t index) noexcept {
+  return indexed_byte_invoke_slot_3(table, index);
+}
+
+std::uint8_t __fastcall default_read_action_index(
+    void* table, void*, std::uint32_t index) noexcept {
+  return indexed_byte_main(table, index);
+}
+
+std::uint32_t __fastcall default_read_class_index(
+    const void* game_record, void*) noexcept {
+  return unsigned_byte_half(game_record);
+}
+
+std::uint32_t __fastcall default_evaluate_action_condition(
+    void* owner, void*, std::uint8_t action) noexcept {
+  return evaluate_action_condition_value(owner, action);
+}
+
+std::uint8_t __fastcall default_read_condition_band(
+    const void* condition, void*) noexcept {
+  return nested_state_band(condition);
+}
+
+constexpr ActionDialogRecordFillDependencies
+    kDefaultRecordFillDependencies = {
+        &default_read_action_name,
+        &default_read_action_kind,
+        &default_read_action_extra,
+        &default_read_action_index,
+        &default_read_class_index,
+        &default_evaluate_action_condition,
+        &default_read_condition_band,
+        &default_notify_command_window,
+        &default_insert_command_record,
+};
+
+ActionDialogRecordFillDependencies record_fill_dependencies =
+    kDefaultRecordFillDependencies;
+
 template <typename T>
 T load_value(const void* object, std::size_t offset) noexcept {
   T value{};
@@ -161,6 +211,15 @@ action_dialog_command_fill_dependencies() noexcept {
 
 void reset_action_dialog_command_fill_dependencies() noexcept {
   command_fill_dependencies = kDefaultCommandFillDependencies;
+}
+
+ActionDialogRecordFillDependencies&
+action_dialog_record_fill_dependencies() noexcept {
+  return record_fill_dependencies;
+}
+
+void reset_action_dialog_record_fill_dependencies() noexcept {
+  record_fill_dependencies = kDefaultRecordFillDependencies;
 }
 
 void __fastcall reset_action_dialog_records(
@@ -271,6 +330,99 @@ std::int32_t __fastcall fill_action_command_records(
     (void)hooks.insert_record(receiver, nullptr, action, record);
     ++inserted;
   }
+  return inserted;
+}
+
+std::int32_t __fastcall fill_action_dialog_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept {
+  auto& hooks = action_dialog_record_fill_dependencies();
+  auto* const bytes = static_cast<std::uint8_t*>(records);
+  auto* const action_table =
+      reinterpret_cast<void*>(kCommandBindingTable);
+  std::int32_t inserted = 0;
+
+  if (fill_values != 0) {
+    for (std::uint32_t index = 0; index < 200U; ++index) {
+      auto* const record = bytes + index * 8U;
+      record[0] = hooks.read_action_name(action_table, nullptr, index);
+      record[1] = static_cast<std::uint8_t>(index);
+      record[2] = hooks.read_action_kind(action_table, nullptr, index);
+      record[3] = hooks.read_action_extra(action_table, nullptr, index);
+      const auto value = predicate == nullptr
+                             ? 1U
+                             : hooks.evaluate_condition(
+                                   const_cast<void*>(predicate), nullptr,
+                                   record[0]);
+      store_value<std::uint32_t>(record, 4U, value);
+    }
+  }
+
+  const auto requested_class = static_cast<std::uint8_t>(filter);
+  for (std::uint32_t index = 0; index < 200U; ++index) {
+    auto* const record = bytes + index * 8U;
+    if (record[0] == 0xFFU) continue;
+    const auto condition = reinterpret_cast<const void*>(
+        kConditionTable + static_cast<std::uintptr_t>(record[0]) * 0x19U);
+    const auto condition_class = hooks.condition_band(condition, nullptr);
+    if (condition_class != requested_class && requested_class != 0xFFU) {
+      continue;
+    }
+
+    const auto action = static_cast<std::uint32_t>(
+        hooks.notify_window(receiver, nullptr));
+    (void)hooks.insert_record(receiver, nullptr, action, record);
+    ++inserted;
+  }
+  (void)unused_edx;
+  return inserted;
+}
+
+std::int32_t __fastcall populate_current_class_action_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept {
+  auto& hooks = action_dialog_record_fill_dependencies();
+  auto* const bytes = static_cast<std::uint8_t*>(records);
+  auto* const game_record =
+      reinterpret_cast<void*>(kCommandBindingTable);
+  const auto class_index = hooks.read_class_index(game_record, nullptr) & 0xFFU;
+  auto* const class_table = reinterpret_cast<void*>(
+      kCurrentClassTable + static_cast<std::uintptr_t>(class_index) * 0x28U);
+  std::int32_t inserted = 0;
+
+  if (fill_values != 0) {
+    for (std::uint32_t index = 0; index < 16U; ++index) {
+      auto* const record = bytes + index * 8U;
+      record[0] = hooks.read_action_index(class_table, nullptr, index);
+      record[1] = static_cast<std::uint8_t>(index);
+      record[2] = 1U;
+      record[3] = 0U;
+      const auto value = predicate == nullptr
+                             ? 1U
+                             : hooks.evaluate_condition(
+                                   const_cast<void*>(predicate), nullptr,
+                                   record[0]);
+      store_value<std::uint32_t>(record, 4U, value);
+    }
+  }
+
+  const auto requested_class = static_cast<std::uint8_t>(filter);
+  for (std::uint32_t index = 0; index < 16U; ++index) {
+    auto* const record = bytes + index * 8U;
+    if (record[0] == 0xFFU) continue;
+    const auto condition = reinterpret_cast<const void*>(
+        kConditionTable + static_cast<std::uintptr_t>(record[0]) * 0x19U);
+    const auto condition_class = hooks.condition_band(condition, nullptr);
+    if (condition_class != requested_class && requested_class != 0xFFU) {
+      continue;
+    }
+
+    const auto action = static_cast<std::uint32_t>(
+        hooks.notify_window(receiver, nullptr));
+    (void)hooks.insert_record(receiver, nullptr, action, record);
+    ++inserted;
+  }
+  (void)unused_edx;
   return inserted;
 }
 

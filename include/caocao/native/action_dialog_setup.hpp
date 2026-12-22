@@ -33,6 +33,14 @@ using ActionDialogCommandNotifyEntry = std::intptr_t(__fastcall*)(
 using ActionDialogCommandInsertEntry = bool(__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t action_index,
     const void* action_record) noexcept;
+using ActionDialogRecordByteEntry = std::uint8_t(__fastcall*)(
+    void* table, void* unused_edx, std::uint32_t index) noexcept;
+using ActionDialogRecordConditionEntry = std::uint32_t(__fastcall*)(
+    void* owner, void* unused_edx, std::uint8_t action) noexcept;
+using ActionDialogRecordConditionBandEntry = std::uint8_t(__fastcall*)(
+    const void* condition, void* unused_edx) noexcept;
+using ActionDialogRecordClassIndexEntry = std::uint32_t(__fastcall*)(
+    const void* game_record, void* unused_edx) noexcept;
 
 struct ActionDialogCommandFillDependencies {
   ActionDialogCommandBindingEntry read_binding;
@@ -40,9 +48,25 @@ struct ActionDialogCommandFillDependencies {
   ActionDialogCommandInsertEntry insert_record;
 };
 
+struct ActionDialogRecordFillDependencies {
+  ActionDialogRecordByteEntry read_action_name;
+  ActionDialogRecordByteEntry read_action_kind;
+  ActionDialogRecordByteEntry read_action_extra;
+  ActionDialogRecordByteEntry read_action_index;
+  ActionDialogRecordClassIndexEntry read_class_index;
+  ActionDialogRecordConditionEntry evaluate_condition;
+  ActionDialogRecordConditionBandEntry condition_band;
+  ActionDialogCommandNotifyEntry notify_window;
+  ActionDialogCommandInsertEntry insert_record;
+};
+
 ActionDialogCommandFillDependencies&
 action_dialog_command_fill_dependencies() noexcept;
 void reset_action_dialog_command_fill_dependencies() noexcept;
+
+ActionDialogRecordFillDependencies&
+action_dialog_record_fill_dependencies() noexcept;
+void reset_action_dialog_record_fill_dependencies() noexcept;
 
 struct ActionDialogSetupDependencies {
   ActionDialogSetupSendMessageEntry send_message;
@@ -90,5 +114,19 @@ void __fastcall initialize_action_dialog_record_order(
 // table is nonzero. Return the number of inserted commands.
 std::int32_t __fastcall fill_action_command_records(
     void* receiver, void* unused_edx, void* records) noexcept;
+
+// Fill 200 eight-byte general action records from the fixed game-record table
+// when requested, evaluate their availability, then insert every matching
+// record and return the inserted count.
+std::int32_t __fastcall fill_action_dialog_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept;
+
+// Fill 16 eight-byte action records from the fixed current-class table when
+// requested, evaluate their availability, then insert every matching record
+// and return the inserted count.
+std::int32_t __fastcall populate_current_class_action_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept;
 
 }  // namespace caocao::native

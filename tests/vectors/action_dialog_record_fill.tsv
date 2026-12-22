@@ -1,0 +1,11 @@
+case function fill filter predicate class_index notify_start band_bias expected
+general-preserve-all 0046677D 0 FF 0 00 50000000 00 result=000000ab records=f8d4996a reads=00000000 class_reads=00000000 evaluations=00000000 bands=000000ab events=3e8c94fc
+general-fill-all-null 0046677D 1 FF 0 00 50000000 00 result=000000ab records=28491dde reads=00000258 class_reads=00000000 evaluations=00000000 bands=000000ab events=3e8c94fc
+general-fill-match 0046677D 1 03 1 00 60000000 01 result=00000001 records=067e5d20 reads=00000258 class_reads=00000000 evaluations=000000c8 bands=000000ab events=647a8695
+general-fill-wrap 0046677D 1 00 1 00 FFFFFFFE 02 result=00000000 records=69cfc7c6 reads=00000258 class_reads=00000000 evaluations=000000c8 bands=000000ab events=811c9dc5
+general-exclude-ff 0046677D 1 FF 1 00 71000000 00 result=000000ab records=b61d4e9d reads=00000258 class_reads=00000000 evaluations=000000c8 bands=000000ab events=4180097e
+class-preserve-all 00466B2D 0 FF 0 02 52000000 00 result=0000000d records=14fda3a9 reads=00000000 class_reads=00000001 evaluations=00000000 bands=0000000d events=bbda2101
+class-fill-all-null 00466B2D 1 FF 0 02 52000000 00 result=0000000d records=f23cc1f5 reads=00000010 class_reads=00000001 evaluations=00000000 bands=0000000d events=bbda2101
+class-fill-match 00466B2D 1 04 1 A5 61000000 03 result=00000000 records=0b626834 reads=00000010 class_reads=00000001 evaluations=00000010 bands=0000000d events=811c9dc5
+class-fill-wrap 00466B2D 1 00 1 FF FFFFFFFD 04 result=00000000 records=a373cfb4 reads=00000010 class_reads=00000001 evaluations=00000010 bands=0000000d events=811c9dc5
+class-exclude-ff 00466B2D 1 FF 1 7E 72000000 00 result=0000000d records=f85ad57f reads=00000010 class_reads=00000001 evaluations=00000010 bands=0000000d events=ef9b8315
