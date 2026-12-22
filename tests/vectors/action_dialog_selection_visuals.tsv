@@ -1,0 +1,10 @@
+name	operation	old_state	next_state	control_id
+state-unchanged	state	00000001	00000001	0000056f
+state-inactive-to-zero	state	00000003	00000000	0000056f
+state-zero-to-two	state	00000000	00000002	00000572
+state-one-to-inactive	state	00000001	00000004	00000575
+state-wrapped-high	state	00000001	00000100	0000056f
+draw-default	draw	00000003	00000000	0000056f
+draw-match	draw	00000000	00000000	0000056f
+draw-mismatch	draw	00000002	00000000	00000570
+draw-wrapped-high	draw	00000100	00000000	0000056f

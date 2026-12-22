@@ -7011,3 +7011,22 @@ python tools/run_action_dialog_selection_dispatch_differential.py `
 
 All eight snapshots match with output SHA-256
 `9eae0bb6e5efd10882293be489e09104151b3fe7d3cac68ec0b8f2b63fd0ae31`.
+
+The action-dialog selection visuals `0x0046BDAC` and `0x0046BE3B` are
+differential-verified with nine native snapshots. The suite replaces the
+`GetDlgItem`, `RedrawWindow`, `GetSysColor` and `GetDlgCtrlID` imports plus the
+styled-control, detail and delta-record boundaries. It compares the complete
+ordered redraw and paint traces. Vectors cover unchanged state, active-to-active,
+active-to-inactive, inactive-to-active, high-byte wrapping to a byte state,
+matching and mismatching control ids, and both system-colour paths.
+
+```powershell
+python tools/run_action_dialog_selection_visuals_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_selection_visuals_probe.exe `
+  --output verification/action-dialog-selection-visuals.json
+```
+
+All nine snapshots match with output SHA-256
+`f10d223f561e045bf0be37134eb18b729f369f892bb5d3b2b6599b3d74fba52c`.
