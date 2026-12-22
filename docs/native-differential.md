@@ -6560,3 +6560,23 @@ python tools/run_action_attack_image_preview_differential.py `
 
 All six snapshots match with output SHA-256
 `035f15619e56374c6c2c3b99371e61098dead9b018a1ad8c90d5893dded53164`.
+
+The action special image preview `0x00403D85` is differential-verified with
+eleven native snapshots. The suite replaces the icon selector, mode reader,
+container lookup, resource lifecycle, row reversal and byte-copy dependencies.
+It covers fixed `0x24`-byte unit-record selection, receiver byte one,
+`UNIT_SPC.E5`, every normal and highlighted direction mode, indexed `+0x84` and
+`+0x254` slot gates, selected indices through `0xFF`, highlighted displacement
+4 versus 8, out-of-range modes, the `0x900` byte image operations and final
+`+0x60C`/`+0x610` offsets.
+
+```powershell
+python tools/run_action_special_image_preview_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_special_image_preview_probe.exe `
+  --output verification/action-special-image-preview.json
+```
+
+All eleven snapshots match with output SHA-256
+`1752a2fd68841f964adb158fa4acbfc5c0066ed3e9c0f68303722a160fcc7c2d`.

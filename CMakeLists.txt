@@ -115,6 +115,7 @@ add_library(caocao_core
   src/native/action_delta_format.cpp
   src/native/action_record_delta_display.cpp
   src/native/action_attack_image_preview.cpp
+  src/native/action_special_image_preview.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1549,6 +1550,20 @@ if(BUILD_TESTING)
     tests/support/action_attack_image_preview_probe.cpp)
   target_link_libraries(action_attack_image_preview_probe PRIVATE caocao_core)
   target_include_directories(action_attack_image_preview_probe PRIVATE tests/support)
+
+  add_executable(action_special_image_preview_test
+    tests/action_special_image_preview_test.cpp)
+  target_link_libraries(action_special_image_preview_test PRIVATE caocao_core)
+  target_include_directories(action_special_image_preview_test PRIVATE tests)
+  target_compile_definitions(action_special_image_preview_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_special_image_preview
+    COMMAND action_special_image_preview_test)
+
+  add_executable(action_special_image_preview_probe
+    tests/support/action_special_image_preview_probe.cpp)
+  target_link_libraries(action_special_image_preview_probe PRIVATE caocao_core)
+  target_include_directories(action_special_image_preview_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)
