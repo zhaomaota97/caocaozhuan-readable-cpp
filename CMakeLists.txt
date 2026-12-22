@@ -106,6 +106,7 @@ add_library(caocao_core
   src/native/action_dispatch_helpers.cpp
   src/native/action_condition_weight.cpp
   src/native/action_selection_weight.cpp
+  src/native/action_record_refresh.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1416,6 +1417,20 @@ if(BUILD_TESTING)
     tests/support/action_selection_weight_probe.cpp)
   target_link_libraries(action_selection_weight_probe PRIVATE caocao_core)
   target_include_directories(action_selection_weight_probe PRIVATE tests/support)
+
+  add_executable(action_record_refresh_test
+    tests/action_record_refresh_test.cpp)
+  target_link_libraries(action_record_refresh_test PRIVATE caocao_core)
+  target_include_directories(action_record_refresh_test PRIVATE tests)
+  target_compile_definitions(action_record_refresh_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_refresh
+    COMMAND action_record_refresh_test)
+
+  add_executable(action_record_refresh_probe
+    tests/support/action_record_refresh_probe.cpp)
+  target_link_libraries(action_record_refresh_probe PRIVATE caocao_core)
+  target_include_directories(action_record_refresh_probe PRIVATE tests/support)
 
   add_executable(startup_progress_bar_test
     tests/startup_progress_bar_test.cpp)

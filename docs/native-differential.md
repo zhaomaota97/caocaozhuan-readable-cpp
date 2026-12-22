@@ -6388,3 +6388,21 @@ python tools/run_runtime_adjustor_thunk_differential.py `
 
 All eight snapshots match with output SHA-256
 `34e9c89adbb029f773d07ccaeae011283e2e13178edb77d9455c113746d0f9db`.
+
+The action-record refresh `0x00468BD1` is differential-verified with eight
+native snapshots. The spawned original and C++ reconstruction replace the same
+three thiscall dependencies and compare their complete ordered call traces. The
+suite covers minimum and negative-one indices with no calls, zero, one, normal,
+upper and maximum positive indices, high-bit record pointers, and preservation
+of the selected pointer through the apply call.
+
+```powershell
+python tools/run_action_record_refresh_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_refresh_probe.exe `
+  --output verification/action-record-refresh.json
+```
+
+All eight snapshots match with output SHA-256
+`b1f09cc9d7fec68f0ba53be95e2642f551aa1c1dc6ef6b3cf9c8f39226e2207d`.
