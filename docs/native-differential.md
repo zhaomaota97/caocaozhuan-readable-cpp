@@ -8312,6 +8312,27 @@ python tools\run_scene_transition_update_differential.py `
 All eleven snapshots match with output SHA-256
 `276e536a37c911c175f3b1c6413924853f5685b518e432e056e2f15a9c7d9458`.
 
+The dialog sequence pair `0x00461CB0` and `0x00461D18` is
+differential-verified with eight native snapshots. The suite replaces each
+mode-specific constructor, dialog entry and destructor while leaving both
+launcher functions at their shipped addresses. It compares temporary-object
+identity, the global instance and game parent, resources `0x148`, `0x147` and
+`0x149`, construction/open/destruction order, full-dword mode dispatch, and the
+no-op paths for mode two, negative and high-bit values. WinMM and Koeicda
+imports are muted before native execution.
+
+```powershell
+python tools\run_dialog_sequence_launchers_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\dialog_sequence_launchers_probe.exe `
+  --vectors tests\vectors\dialog_sequence_launchers.tsv `
+  --output verification\dialog-sequence-launchers.json
+```
+
+All eight snapshots match with output SHA-256
+`767ced54fcf4eaf6706de8e87189e656745e7d5dcb411f41940f1aa9e00d00f0`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

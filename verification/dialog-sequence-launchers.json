@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-sequence-launchers",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a35ecc03580eb8a0cc354c74a6313b7cb118082a1f5509e94b16dc7f91dea672",
+  "vectorCount": 8,
+  "outputSha256": "767ced54fcf4eaf6706de8e87189e656745e7d5dcb411f41940f1aa9e00d00f0",
+  "functions": [
+    "0x00461CB0",
+    "0x00461D18"
+  ]
+}

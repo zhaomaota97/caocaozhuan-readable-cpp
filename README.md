@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred ninety of 2,968 behaviour-bearing native
+Two thousand two hundred ninety-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 678 untranslated functions; no function is marked draft or
+The remaining inventory is 676 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -98,6 +98,14 @@ native snapshots. It preserves the sentinel-word short circuit, complete-state
 read-only mode-zero path, mode-one write path, ignored other modes, and the
 always-zero return. Output SHA-256 is
 `276e536a37c911c175f3b1c6413924853f5685b518e432e056e2f15a9c7d9458`.
+
+The dialog sequence pair `0x00461CB0` and `0x00461D18` is differential-verified
+with eight native snapshots. It restores the primary `0x778`-byte temporary
+dialog, the mode-zero `0x288`-byte resource-`0x147` path, the mode-one
+`0x784`-byte resource-`0x149` path, exact full-dword mode dispatch, the global
+instance and game parent, and construction/open/destruction ordering. Output
+SHA-256 is
+`767ced54fcf4eaf6706de8e87189e656745e7d5dcb411f41940f1aa9e00d00f0`.
 
 The action-unit notification and record-copy pair `0x0045B5FE` and `0x0045B700`
 is differential-verified with seven native snapshots. The suite checks the
