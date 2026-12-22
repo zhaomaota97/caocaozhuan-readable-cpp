@@ -7813,3 +7813,33 @@ python tools\run_quantity_dialog_input_differential.py `
 
 All twenty-eight snapshots match with output SHA-256
 `9d15dff1c31f321a76df639863b173c1983ca9f4ca52277fb7affe0ee312e1b0`.
+
+The progress-load dialog `0x0041AD06` is differential-verified with nine native
+snapshots. The suite replaces the progress prompt formatter, fixed confirmation
+and error dialogs, stage-name formatter, file open/read/cleanup boundaries,
+status reset, save-source lookup, byte/string copies, action/config/status/action
+record decoders, cursor update, scene load, editor predicate, ordinary window
+state transition, action-text render, current-directory fallback, editor stream
+read and the fixed `0x496F60` data buffer. Every row compares the full ordered
+event stream, return value, record counts, scene/dialog/transition fields,
+`0x00497738`, map resource state, configuration bytes, the three menu values and
+an FNV-1a digest of the first `0x5000` data bytes.
+
+The vectors cover signed slot rejection at `-1` and `10`, prompt cancellation,
+initial open failure, empty and invalid headers, the ordinary success tail, the
+editor success tail and the editor current-directory fallback. Native execution
+proved that `0x0047FCFD` receives the loaded `0x496F60` buffer as its source and
+the save-source container as its destination. The earlier draft had that copy
+reversed.
+
+```powershell
+python tools/run_text_dialog_save_load_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\text_dialog_save_load_probe.exe `
+  --vectors tests\vectors\text_dialog_save_load.tsv `
+  --output verification\text-dialog-save-load.json
+```
+
+All nine snapshots match with output SHA-256
+`3b0bb8f70cde4b7c5965f690728075fc35d89f8ad6464ebe8917b4ebf426716a`.

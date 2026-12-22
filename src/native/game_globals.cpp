@@ -130,6 +130,7 @@ std::uint32_t global_4bc030 = 0;
 std::uint16_t global_49ceb4 = 0;
 std::uint16_t global_49ceb6 = 0;
 std::uint32_t global_48baec = 0;
+std::uint32_t global_497738 = 0;
 std::array<std::uint32_t, 3> menu_reset_values_storage_48bae0{};
 
 constexpr std::uint32_t kUnitRecordBase4b2c50 = 0x004b2c50U;
@@ -3633,6 +3634,10 @@ void set_differential_global_value(std::uint32_t address,
     global_48baec = value;
     return;
   }
+  if (address == 0x00497738U) {
+    global_497738 = value;
+    return;
+  }
   if (address == 0x0049ceb4U) {
     global_49ceb4 = static_cast<std::uint16_t>(value);
     return;
@@ -3873,6 +3878,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_4bc028, global_4bc02c,
           global_49ceb4, global_49ceb6,
           global_48baec,
+          global_497738,
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }
@@ -3883,6 +3889,14 @@ std::uint32_t map_resource_selection_48baec() noexcept {
 
 void set_map_resource_selection_48baec(std::uint32_t value) noexcept {
   global_48baec = value;
+}
+
+std::uint32_t state_flag_497738() noexcept {
+  return global_497738;
+}
+
+void set_state_flag_497738(std::uint32_t value) noexcept {
+  global_497738 = value;
 }
 
 std::uint32_t flag_word_4b3d10() noexcept {

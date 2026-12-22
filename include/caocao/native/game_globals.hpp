@@ -51,6 +51,7 @@ struct GlobalStateSnapshot {
   std::uint16_t value_49ceb4;
   std::uint16_t value_49ceb6;
   std::uint32_t value_48baec;
+  std::uint32_t value_497738;
   std::array<std::uint8_t, 0x79> fixed_six_stride_state_4b6930;
   std::array<std::uint8_t, 0x4A> fixed_text_layout_state_492f38;
 };
@@ -535,6 +536,8 @@ void set_triangle_table_value_498080(std::size_t index,
 GlobalStateSnapshot global_state_snapshot() noexcept;
 std::uint32_t map_resource_selection_48baec() noexcept;
 void set_map_resource_selection_48baec(std::uint32_t value) noexcept;
+std::uint32_t state_flag_497738() noexcept;
+void set_state_flag_497738(std::uint32_t value) noexcept;
 std::uint32_t flag_word_4b3d10() noexcept;
 void set_flag_word_4b3d10(std::uint32_t value) noexcept;
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;

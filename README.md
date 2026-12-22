@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred forty-four of 2,968 behaviour-bearing native functions
+Two thousand two hundred forty-five of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 724 untranslated functions; no function is marked draft or
+inventory is 723 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -77,6 +77,15 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The progress-load path `0x0041AD06` is differential-verified with nine native
+snapshots. It preserves signed slot rejection, prompt confirmation, the distinct
+`0x4192C5` and `0x418F49` cleanup paths, header validation, status reset,
+`0x56DC`-byte state reload, `0x80` status and `0x200` action loops, scene and
+global-state updates, and both editor and ordinary-mode tails. Native execution
+also corrected the `0x47FCFD` direction: the loaded `0x496F60` buffer is copied
+into the save-source container. Output SHA-256 is
+`3b0bb8f70cde4b7c5965f690728075fc35d89f8ad6464ebe8917b4ebf426716a`.
 
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random
