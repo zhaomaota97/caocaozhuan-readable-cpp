@@ -8490,6 +8490,29 @@ python tools\run_sequence_runtime_differential.py `
 All eight snapshots match with output SHA-256
 `d321160d7685ea3bedd262be916288b323ca8029a5ce61f79dd74c3ad5d96f9f`.
 
+The complete dialog-pause transition `0x004486F4` is differential-verified
+with three native snapshots. The shipped routine remains at its original
+address while the temporary-resource lifecycle, frame retention, background,
+surface configuration, line, audio, timing, record, panel, centered-label,
+resource-load, container-lookup, decode, bitmap and capture boundaries are
+replaced. Coverage includes normal, negative and 32-bit-wrapped rectangles,
+all 40 outline passes and colors, the two native captures, the secondary strip
+at `y-0x10`, the exact `0x14/0x14/0x4B` waits, both panel states, the final
+global-byte copy and complete resource teardown ordering. Native execution
+corrected the strip from a bitmap draw to the original `0x0047E251` surface
+capture and exposed the final-pass inner-outline color boundary.
+
+```powershell
+python tools\run_dialog_pause_transition_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\dialog_pause_transition_probe.exe `
+  --output verification\dialog_pause_transition.json
+```
+
+All three snapshots match with output SHA-256
+`2b434251557507b7b094da2c242385ea571a873070b08a8747a5408a07444347`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

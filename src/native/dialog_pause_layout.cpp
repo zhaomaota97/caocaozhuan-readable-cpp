@@ -1,5 +1,6 @@
 #include <caocao/native/dialog_pause_layout.hpp>
 
+#include <caocao/native/dialog_pause_transition.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_image_refresh.hpp>
 #include <caocao/native/action_unit_card_draw.hpp>
@@ -129,9 +130,7 @@ std::uint32_t __fastcall default_initialize_layout(
 }
 
 void __fastcall default_run_pause_transition(void* receiver, void*) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004486F4U))(
-      receiver, nullptr);
+  run_dialog_pause_transition(receiver, nullptr);
 }
 
 void __fastcall default_refresh_pause_image(

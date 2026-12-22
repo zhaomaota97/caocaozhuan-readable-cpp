@@ -1,0 +1,4 @@
+case	left	right	top	bottom	secondary_left	secondary_top	state
+standard	00000068	000002d8	00000070	000001f0	00000020	00000020	07
+negative-coordinates	fffffff0	00000100	fffffffc	00000180	fffffff8	fffffff0	ab
+wrapped-edges	7ffffff0	80000020	7ffffff4	80000018	80000000	7fffffff	cd
