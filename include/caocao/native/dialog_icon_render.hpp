@@ -50,6 +50,8 @@ using DialogIconResourceResultEntry = std::uint32_t(__fastcall*)(
 using DialogIconReverseRowsEntry = void(__cdecl*)(
     std::uint16_t width, std::int32_t rows, std::uintptr_t source,
     std::uintptr_t destination) noexcept;
+using DialogIconTrackSelectEntry = std::uint32_t(__fastcall*)(
+    void* bridge_state, void* unused_edx, std::uint32_t track) noexcept;
 
 struct DialogIconRenderDependencies {
   DialogIconLookupEntry lookup_container;
@@ -82,6 +84,7 @@ struct DialogIconActionDependencies {
   DialogIconResourceResultEntry close_resource;
   DialogIconResourceResultEntry destroy_resource;
   DialogIconReverseRowsEntry reverse_rows;
+  DialogIconTrackSelectEntry select_track;
   const char* unit_special_path;
   const char* unit_attack_path;
   std::array<DialogIconActionEntry, 16> dispatch;
@@ -184,6 +187,12 @@ void __fastcall animate_unit_attack_frames(
 // play the attack sound and draw the complete four-frame sequence twice, with a
 // two-tick wait after every frame.
 void __fastcall animate_repeated_unit_attack_sequence(
+    void* receiver, void* unused_edx, void* state_record,
+    const void* overlay_bitmap) noexcept;
+
+// Native function 0x00444EEA. Play the complete special-move sequence, request
+// CD track 0x15, then reload UNIT_ATK.E5 and play the large attack sequence.
+void __fastcall animate_detailed_unit_special_attack_sequence(
     void* receiver, void* unused_edx, void* state_record,
     const void* overlay_bitmap) noexcept;
 

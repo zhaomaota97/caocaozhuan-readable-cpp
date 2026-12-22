@@ -152,7 +152,8 @@ def main():
                           "0x00448524", "0x00444CCF", "0x00444BBF",
                           "0x00444DAD", "0x00444939", "0x00444A7C",
                           "0x00443DFF", "0x00443F51", "0x004440F1",
-                          "0x004442EA", "0x00444496", "0x004446D1"],
+                          "0x004442EA", "0x00444496", "0x004446D1",
+                          "0x00444EEA"],
         }, indent=2) + "\n", encoding="utf-8")
     print(f"PASS: {len(vectors)} dialog-icon snapshots match")
     print("output sha256: " + output_digest)

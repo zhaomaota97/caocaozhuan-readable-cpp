@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred thirteen of 2,968 behaviour-bearing native
+Two thousand three hundred fourteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 655 untranslated functions; no function is marked draft or
+The remaining inventory is 654 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -88,8 +88,8 @@ separate pixel and bitmap-header objects rather than one combined bitmap.
 WinMM and Koeicda imports are muted before native execution. Output SHA-256 is
 `124f2ed5e16b0979fac5676ee4381a848be80bb3f66f8a90ff97cc366bc6a481`.
 
-Eight dialog-icon renderers, six adjacent state/action animations, and the
-sixteen-way dispatcher at `0x00448524` are differential-verified with thirty-seven
+Eight dialog-icon renderers, seven adjacent state/action animations, and the
+sixteen-way dispatcher at `0x00448524` are differential-verified with thirty-nine
 native snapshots. The suite covers front/back state exchange,
 low-byte action selection and invalid actions, alternating frames, both
 eight-pixel direction rules, larger `0x18`-pixel steps, linked action-class
@@ -98,9 +98,13 @@ bases `0x2400/0x4800/0x5100`, `UNIT_SPC.E5` and `UNIT_ATK.E5`, 48-to-96 and
 64-to-128 pixel magnification, four-frame `0x1000/0x4000` strides, two complete
 attack passes with two-tick frame waits, sounds
 `6/7/8` with restart `1`, frame retain/release ordering, and the matching
-`0x60`/`0x80` blits. WinMM and Koeicda imports are muted before native execution. Output
+`0x60`/`0x80` blits. The detailed special-attack sequence additionally verifies
+CD track `0x15`, 16-bit row reversal, the 17-frame alternation, nine-step
+left/right motion, eight-step/right plus four-step-left unit motion, and the
+20-step-left plus 18-step-right `0x80` attack passes with waits
+`2/4/8/0x14/0x28`. WinMM and Koeicda imports are muted before native execution. Output
 SHA-256 is
-`f11f2f8eb8407fd7f225c15712f6fbe860775c4b004c25616a3c7f7143b4bd1e`.
+`da190bfbf3d5a83fc499a0b0c62015b8d21467a5e4528e861f281b94eb58a286`.
 
 The text-dialog chain `0x004664CB`, `0x0043DD2B` and `0x0043DCDC` is
 differential-verified with nine native snapshots. The suite covers the 0x98-byte

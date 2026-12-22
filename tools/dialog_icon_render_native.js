@@ -108,11 +108,11 @@ const clear = new NativeCallback((destination, value, bytes) => {
 }, "pointer", ["pointer", "int32", "uint"], "mscdecl");
 
 const magnify = new NativeCallback((source, output, width, height) => {
-  event("magnify:source=" + (inRegion(source, sourceAddress, 0x2000) ?
+  event("magnify:source=" + (inRegion(source, sourceAddress, 0x100000) ?
                               "unit" :
-                              inRegion(source, iconAddress, 0x8000) ?
+                              inRegion(source, iconAddress, 0x60000) ?
                                 "image" : "bad") +
-        ":output=" + (inRegion(output, iconAddress, 0x8000) ?
+        ":output=" + (inRegion(output, iconAddress, 0x60000) ?
                         "image" : "bad") +
         ":width=" + hex32(width) + ":height=" + hex32(height));
 }, "void", ["pointer", "pointer", "uint", "uint"], "mscdecl");
@@ -171,7 +171,7 @@ const openResource = new NativeCallback((_resource, path) => {
 
 const decodeResource = new NativeCallback((_resource, index, output) => {
   event("decode-resource:index=" + hex32(index) + ":output=" +
-        (inRegion(output, iconAddress, 0x8000) ? "image" : "bad"));
+        (inRegion(output, iconAddress, 0x60000) ? "image" : "bad"));
   return 1;
 }, "uint", ["pointer", "int32", "pointer"], "mscdecl");
 
@@ -187,11 +187,18 @@ const destroyResource = new NativeCallback(() => {
 
 const reverseRows = new NativeCallback((width, rows, source, destination) => {
   event("reverse-rows:width=" + hex32(width) + ":rows=" + hex32(rows) +
-        ":source=" + (inRegion(source, iconAddress, 0x8000) ?
+        ":source=" + (inRegion(source, iconAddress, 0x60000) ?
                         "image" : "bad") +
-        ":destination=" + (inRegion(destination, iconAddress, 0x8000) ?
+        ":destination=" + (inRegion(destination, iconAddress, 0x60000) ?
                              "image" : "bad"));
 }, "void", ["uint16", "int32", "pointer", "pointer"], "mscdecl");
+
+const selectTrack = new NativeCallback((state, track) => {
+  event("select-track:state=" +
+        (address32(state) === 0x004b69b8 ? "bridge" : "bad") +
+        ":track=" + hex32(track));
+  return 0;
+}, "uint", ["pointer", "uint"], "mscdecl");
 
 const configure = new NativeCallback((surface, color, mode) => {
   event("configure:" + hex32(surface) + ":" + hex32(color) + ":" +
@@ -209,7 +216,8 @@ const copy = new NativeCallback((source, destination, bytes) => {
 keepAlive.push(lookup, clear, magnify, sound, retain, release, configure,
                surfaceDraw, copy, refresh, deadline, wait, actionClass,
                actionSound, linkedRecordIcon, resetResource, openResource,
-               decodeResource, closeResource, destroyResource, reverseRows);
+               decodeResource, closeResource, destroyResource, reverseRows,
+               selectTrack);
 install(0x47fa40, lookup, 3);
 Interceptor.replace(address(0x480b30), clear);
 Interceptor.replace(address(0x430a76), magnify);
@@ -228,6 +236,7 @@ install(0x41fc89, decodeResource, 2);
 install(0x4192c5, closeResource, 0);
 install(0x4032d0, destroyResource, 0);
 Interceptor.replace(address(0x41ee53), reverseRows);
+install(0x4745fe, selectTrack, 1);
 Interceptor.replace(address(0x47d1f1), configure);
 Interceptor.replace(address(0x47e09b), surfaceDraw);
 Interceptor.replace(address(0x47fcfd), copy);
@@ -306,8 +315,8 @@ function snapshot(vector) {
   dispatchState.add(4).writeU32(0x11000000);
   dispatchState.add(0x0d).writeU8(vector.unit);
   dispatchState.add(0x0e).writeU8(vector.direction);
-  iconAddress = Memory.alloc(0x4000);
-  iconAddress.writeByteArray(new Array(0x4000).fill(0xa5));
+  iconAddress = Memory.alloc(0x60000);
+  iconAddress.writeByteArray(new Array(0x60000).fill(0xa5));
   sourceAddress = ptr("0x10004000");
   linkedRecordAddress = ptr("0x11000000");
   currentActionClass = vector.action_class;
@@ -351,6 +360,9 @@ function snapshot(vector) {
                              address32(overlay));
   } else if (vector.function === "446D1") {
     callThiscallTwoArguments(0x004446d1, receiver, address32(header),
+                             address32(overlay));
+  } else if (vector.function === "44EEA") {
+    callThiscallTwoArguments(0x00444eea, receiver, address32(header),
                              address32(overlay));
   } else {
     installDispatchHooks();

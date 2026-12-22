@@ -2,6 +2,7 @@
 
 | Native address | Behaviour | C++ implementation | State |
 | --- | --- | --- | --- |
+| `0x00444EEA` | Resolve the linked record icon and decode `UNIT_SPC.E5`; select CD track `0x15`; magnify four `0x30` special frames including one 16-bit row reversal and the extra `0x2400` frame; play 17 alternating frames, nine left and nine right motion frames with their transition holds, three unit frames with eight right and four left steps, then decode `UNIT_ATK.E5` and play 20 left and 18 right `0x80` frames with exact waits `2/4/8/0x14/0x28` before destroying the resource | `animate_detailed_unit_special_attack_sequence` | `differential-verified` |
 | `0x004446D1` | Decode and magnify four `UNIT_ATK.E5` frames with conditional `0x40`-square reversal, play sound `7` with restart `1`, draw the complete sequence twice, wait two ticks after each `0x80` frame, then destroy the resource | `animate_repeated_unit_attack_sequence` | `differential-verified` |
 | `0x00443DFF` | Resolve the linked record icon, open and decode `UNIT_SPC.E5` into `0x37800`, magnify source `0x39C00` from `0x30` to `0x60`, play sound `8` with restart `1`, draw, then destroy the resource | `draw_loaded_unit_special_icon` | `differential-verified` |
 | `0x00443F51` | Resolve the linked record icon, decode `UNIT_SPC.E5` into `0x37800`, reverse source `0x38A00` into `0x43800` when byte `0x0E` is one, magnify and draw the `0x30` source, then close and destroy the resource | `draw_reversed_loaded_unit_special_icon` | `differential-verified` |

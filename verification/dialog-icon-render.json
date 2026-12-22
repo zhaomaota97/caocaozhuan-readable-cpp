@@ -3,9 +3,9 @@
   "suite": "dialog-icon-render",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "b1a1e71135fa5d616f4b864a8d609aa78ae6e5e272dfc30acd6bd5c98c9806fd",
-  "vectorCount": 37,
-  "outputSha256": "f11f2f8eb8407fd7f225c15712f6fbe860775c4b004c25616a3c7f7143b4bd1e",
+  "cxxProbeSha256": "5f6a3e086ec61514a7afb50d26d3e6bc10c51d47a1f3a574be55d7544ae99171",
+  "vectorCount": 39,
+  "outputSha256": "da190bfbf3d5a83fc499a0b0c62015b8d21467a5e4528e861f281b94eb58a286",
   "functions": [
     "0x00443CE6",
     "0x00443D8D",
@@ -21,6 +21,7 @@
     "0x004440F1",
     "0x004442EA",
     "0x00444496",
-    "0x004446D1"
+    "0x004446D1",
+    "0x00444EEA"
   ]
 }

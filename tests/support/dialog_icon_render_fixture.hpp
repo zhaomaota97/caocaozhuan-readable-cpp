@@ -85,13 +85,13 @@ inline std::string container_name(void* container) {
 inline bool in_source_region(const void* pointer) {
   const auto relative = reinterpret_cast<std::uintptr_t>(pointer) -
       reinterpret_cast<std::uintptr_t>(source_address);
-  return relative < 0x2000U;
+  return relative < 0x100000U;
 }
 
 inline bool in_image_region(const void* pointer) {
   const auto relative = reinterpret_cast<std::uintptr_t>(pointer) -
       reinterpret_cast<std::uintptr_t>(icon_address);
-  return relative < 0x8000U;
+  return relative < 0x60000U;
 }
 
 inline std::uintptr_t __fastcall lookup(
@@ -220,6 +220,15 @@ inline void __cdecl reverse_rows(
         << ';';
 }
 
+inline std::uint32_t __fastcall select_track(
+    void* bridge_state, void*, std::uint32_t track) noexcept {
+  trace << "select-track:state="
+        << (reinterpret_cast<std::uintptr_t>(bridge_state) == 0x004B69B8U
+                ? "bridge" : "bad")
+        << ":track=" << hex32(track) << ';';
+  return 0U;
+}
+
 inline void __cdecl configure(
     std::uint32_t surface, std::uint32_t color,
     std::uint32_t mode) noexcept {
@@ -296,7 +305,7 @@ inline caocao::native::DialogIconActionDependencies action_dependencies() {
           &set_deadline, &wait_for_deadline, &action_class, &action_sound,
           &linked_record_icon, &reset_resource, &open_resource,
           &decode_resource, &close_resource, &destroy_resource,
-          &reverse_rows, "UNIT_SPC.E5", "UNIT_ATK.E5",
+          &reverse_rows, &select_track, "UNIT_SPC.E5", "UNIT_ATK.E5",
           {{&dispatch_entry_0, &dispatch_entry_1, &dispatch_entry_2,
             &dispatch_entry_3, &dispatch_entry_4, &dispatch_entry_5,
             &dispatch_entry_6, &dispatch_entry_7, &dispatch_entry_8,
@@ -343,7 +352,7 @@ inline std::string run(const Vector& vector) {
   dispatch_state[0x0DU] = vector.unit;
   dispatch_state[0x0EU] = vector.direction;
 
-  detail::icon_address = detail::virtual_pointer(0x10000000U);
+  detail::icon_address = detail::virtual_pointer(0x20000000U);
   detail::source_address = detail::virtual_pointer(0x10004000U);
   detail::linked_record_address = detail::virtual_pointer(0x11000000U);
   detail::current_action_class = vector.action_class;
@@ -395,6 +404,9 @@ inline std::string run(const Vector& vector) {
         receiver.data(), nullptr, header.data(), overlay.data());
   } else if (vector.function == "446D1") {
     caocao::native::animate_repeated_unit_attack_sequence(
+        receiver.data(), nullptr, header.data(), overlay.data());
+  } else if (vector.function == "44EEA") {
+    caocao::native::animate_detailed_unit_special_attack_sequence(
         receiver.data(), nullptr, header.data(), overlay.data());
   } else {
     caocao::native::dispatch_dialog_icon_action(
