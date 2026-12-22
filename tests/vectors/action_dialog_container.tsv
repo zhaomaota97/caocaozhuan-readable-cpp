@@ -1,0 +1,5 @@
+name	seed
+zero	00000000
+pattern	01020304
+high	7f80fffe
+wrap	ffffff80

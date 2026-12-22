@@ -2441,6 +2441,22 @@ if(BUILD_TESTING)
   add_test(NAME action_dialog_constructor
     COMMAND action_dialog_constructor_test)
 
+  add_executable(action_dialog_container_probe
+    tests/support/action_dialog_container_probe.cpp)
+  target_link_libraries(action_dialog_container_probe PRIVATE caocao_core)
+  target_include_directories(action_dialog_container_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_container_test
+    tests/action_dialog_container_test.cpp)
+  target_link_libraries(action_dialog_container_test PRIVATE caocao_core)
+  target_include_directories(action_dialog_container_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_container_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_container
+    COMMAND action_dialog_container_test)
+
   add_executable(action_dialog_record_insert_probe
     tests/support/action_dialog_record_insert_probe.cpp)
   target_link_libraries(action_dialog_record_insert_probe PRIVATE caocao_core)

@@ -7372,3 +7372,20 @@ python tools/run_action_dialog_action_selection_differential.py `
 
 All twelve snapshots match with output SHA-256
 `e69e2b4388303b887a0d2b7e6c57e13b0478d133572e5fdfefc8a5191ad2d2e0`.
+
+The action-dialog container constructor `0x0046A917` is differential-verified
+with four native snapshots. The suite replaces four subobject constructors and
+the two cross-link stores. It verifies initialization order, both zero writes,
+the bidirectional `+0xC`/`+0x1B0` links at offsets `+0x50` and `+0x24`, and the
+returned receiver.
+
+```powershell
+python tools/run_action_dialog_container_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_container_probe.exe `
+  --output verification/action-dialog-container.json
+```
+
+All four snapshots match with output SHA-256
+`bc0fb20801bfb88bea3a06026f25b1e573dd969c0b81ba968224e697f2a16a04`.
