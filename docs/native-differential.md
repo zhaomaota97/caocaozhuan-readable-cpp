@@ -8533,6 +8533,26 @@ python tools\run_dialog_pause_reveal_differential.py `
 All four snapshots match with output SHA-256
 `196247389f9aab635197f9dfb3ae88fb318bf23dd766308870053d2e66308f1f`.
 
+The pause text panel `0x004431AF` is differential-verified with six native
+snapshots. The worker keeps the original routine at its shipped address and
+replaces the pause/container lookup, bitmap draw, surface configuration, frame
+retention, rectangle, `SendMessageA`, text surface/color, dialog render,
+cursor-tracker, delay and global action-mode boundaries. Coverage includes both
+empty-strip branches, front and back records, one and two text rows, single and
+double-byte glyph advancement, mode-selected delays `5/12/20`, and suppression
+of the delay for modes outside `0/1/2`.
+
+```powershell
+python tools\run_dialog_pause_text_panel_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\dialog_pause_text_panel_probe.exe `
+  --output verification\dialog_pause_text_panel.json
+```
+
+All six snapshots match with output SHA-256
+`48c7c44aafc27bc5e169bf4993fab52f770ffd833637a60c2580f69146bdec49`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

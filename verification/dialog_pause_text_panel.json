@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "dialog-pause-text-panel",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "424212176961645522b0cce3db760ab22b8be5c5ac0b1bda6b91f7969c920ed0",
+  "vectorCount": 6,
+  "snapshotCount": 6,
+  "outputSha256": "48c7c44aafc27bc5e169bf4993fab52f770ffd833637a60c2580f69146bdec49",
+  "functions": [
+    "0x004431AF"
+  ]
+}

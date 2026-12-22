@@ -74,6 +74,7 @@ add_library(caocao_core
   src/native/dialog_pause_layout.cpp
   src/native/dialog_pause_transition.cpp
   src/native/dialog_pause_reveal.cpp
+  src/native/dialog_pause_text_panel.cpp
   src/native/action_condition_ratios.cpp
   src/native/action_growth_accumulator.cpp
   src/native/action_growth_row.cpp
@@ -2352,6 +2353,19 @@ if(BUILD_TESTING)
     tests/support/dialog_pause_reveal_probe.cpp)
   target_link_libraries(dialog_pause_reveal_probe PRIVATE caocao_core)
   target_include_directories(dialog_pause_reveal_probe PRIVATE tests/support)
+
+  add_executable(dialog_pause_text_panel_test
+    tests/dialog_pause_text_panel_test.cpp)
+  target_link_libraries(dialog_pause_text_panel_test PRIVATE caocao_core)
+  target_include_directories(dialog_pause_text_panel_test PRIVATE tests/support)
+  add_test(NAME dialog_pause_text_panel
+    COMMAND dialog_pause_text_panel_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/dialog_pause_text_panel.tsv)
+
+  add_executable(dialog_pause_text_panel_probe
+    tests/support/dialog_pause_text_panel_probe.cpp)
+  target_link_libraries(dialog_pause_text_panel_probe PRIVATE caocao_core)
+  target_include_directories(dialog_pause_text_panel_probe PRIVATE tests/support)
 
   add_executable(campaign_transition_overlay_test
     tests/campaign_transition_overlay_test.cpp)
