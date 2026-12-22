@@ -6775,3 +6775,21 @@ python tools/run_action_unit_message_differential.py `
 
 All eight snapshots match with output SHA-256
 `3a4af0061e77bfaabbac865bcfdac7cbb7782aba6e2ae07089d0469391c20183`.
+
+The action-unit label dispatcher `0x00462174` is differential-verified with six
+native snapshots. The suite executes the shipped function and replaces only the
+already-verified definition predicate and item-label formatter, comparing the
+complete ordered calls and resulting text. It covers active and inactive
+definitions, the exact `0xFF` bypass, a wide positive index that is not truncated,
+and signed negative indices other than `-1`.
+
+```powershell
+python tools/run_action_unit_label_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_unit_label_probe.exe `
+  --output verification/action-unit-label.json
+```
+
+All six snapshots match with output SHA-256
+`bebd155ad0c33c1ec89f5f8449daa24f6d77eb306b0aafd8c0399972ebed54be`.

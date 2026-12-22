@@ -1,0 +1,7 @@
+name	unit	active
+active-zero	00	01
+inactive-one	01	00
+sentinel	ff	01
+wide-active	0106	01
+negative-active	fffffffe	01
+negative-inactive	fffffffd	00
