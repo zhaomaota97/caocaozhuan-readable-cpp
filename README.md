@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred sixty-five of 2,968 behaviour-bearing native functions
+Two thousand two hundred sixty-eight of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 703 untranslated functions; no function is marked draft or
+inventory is 700 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -84,6 +84,13 @@ owner draw and the four mode controls to image-list indices `0/1/2/3`, preservin
 the exact `GetDlgCtrlID`, fixed image-list source and shared mode-one draw call
 order. Output SHA-256 is
 `4f2666d316fb0f2820529d87190e1f930583563af64341b53d310c154a0a2b6a`.
+
+The action-unit configuration group `0x0045A6BF`, `0x0045A751` and `0x0045A7B7`
+is differential-verified with thirteen native snapshots. The suite covers the
+map-boundary rejection paths, low-byte coordinate truncation, both unit lookup
+failures, byte `+4` to `+8` copying, and the exact set/reset/clear ordering of
+the state-reset path. Output SHA-256 is
+`c97927406bd1257b7e876174aa8089f8ef5edb3030b3be30d6407a09e08a58ed`.
 
 The progress-load path `0x0041AD06` is differential-verified with nine native
 snapshots. It preserves signed slot rejection, prompt confirmation, the distinct

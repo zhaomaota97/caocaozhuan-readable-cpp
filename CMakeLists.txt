@@ -289,6 +289,7 @@ add_library(caocao_core
   src/native/unit_info_preview.cpp
   src/native/action_summary_panel.cpp
   src/native/action_search.cpp
+  src/native/action_unit_configuration.cpp
   src/native/action_status_text.cpp
   src/native/action_row_render.cpp
   src/native/action_text_render.cpp
@@ -5214,6 +5215,22 @@ if(BUILD_TESTING)
     tests/support/settings_mode_button_draw_probe.cpp)
   target_link_libraries(settings_mode_button_draw_probe PRIVATE caocao_core)
   target_include_directories(settings_mode_button_draw_probe
+    PRIVATE tests/support)
+
+  add_executable(action_unit_configuration_test
+    tests/action_unit_configuration_test.cpp)
+  target_link_libraries(action_unit_configuration_test PRIVATE caocao_core)
+  target_include_directories(action_unit_configuration_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_unit_configuration_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_unit_configuration
+    COMMAND action_unit_configuration_test)
+
+  add_executable(action_unit_configuration_probe
+    tests/support/action_unit_configuration_probe.cpp)
+  target_link_libraries(action_unit_configuration_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_configuration_probe
     PRIVATE tests/support)
 
   add_executable(settings_window_position_test

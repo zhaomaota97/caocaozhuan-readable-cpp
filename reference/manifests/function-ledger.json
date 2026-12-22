@@ -27006,8 +27006,8 @@
         "bytes": 146,
         "calleeCount": 3,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_unit_configuration.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045a6bf"
       },
       {
@@ -27015,8 +27015,8 @@
         "bytes": 102,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_unit_configuration.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045a751"
       },
       {
@@ -27024,8 +27024,8 @@
         "bytes": 88,
         "calleeCount": 4,
         "decompileStatus": "complete",
-        "desktopSource": null,
-        "desktopState": "untranslated",
+        "desktopSource": "src/native/action_unit_configuration.cpp",
+        "desktopState": "differential-verified",
         "name": "FUN_0045a7b7"
       },
       {

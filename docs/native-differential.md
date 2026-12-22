@@ -8153,6 +8153,27 @@ python tools\run_settings_mode_button_draw_differential.py `
 All five snapshots match with output SHA-256
 `4f2666d316fb0f2820529d87190e1f930583563af64341b53d310c154a0a2b6a`.
 
+The action-unit configuration group `0x0045A6BF`, `0x0045A751` and `0x0045A7B7`
+is differential-verified with thirteen native snapshots. The suite replaces
+unit lookup, byte-bit updates, position configuration, byte read/store and the
+state-reset sequence, then compares every call, argument and return value.
+Vectors cover missing identities, coordinate values at and beyond both map
+dimensions, unvalidated high coordinate bytes, and the exact
+set-before-reset/clear-after-reset ordering. WinMM and Koeicda imports are muted
+before native execution.
+
+```powershell
+python tools\run_action_unit_configuration_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_configuration_probe.exe `
+  --vectors tests\vectors\action_unit_configuration.tsv `
+  --output verification\action-unit-configuration.json
+```
+
+All thirteen snapshots match with output SHA-256
+`c97927406bd1257b7e876174aa8089f8ef5edb3030b3be30d6407a09e08a58ed`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
