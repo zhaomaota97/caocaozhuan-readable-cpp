@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-resource-grid",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f8a08c4b3308d90509dff081befcbdfd64df53177a88e96ebed9169e0301a208",
+  "vectorCount": 7,
+  "outputSha256": "fd90d47cd738fe49d85d03b09b76510e83695f76ac83333e2de5e0a5a4cb171e",
+  "functions": [
+    "0x0041AA4D"
+  ]
+}
