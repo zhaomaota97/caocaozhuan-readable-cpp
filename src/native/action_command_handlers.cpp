@@ -113,11 +113,7 @@ void __cdecl default_transform_dialog_text(const char* text) noexcept {
 std::uint32_t __cdecl default_target_rectangle_matches(
     std::uint32_t selector, std::uint8_t first_x, std::uint8_t first_y,
     std::uint8_t second_x, std::uint8_t second_y) noexcept {
-  using RawEntry = std::uint8_t(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint8_t, std::uint8_t,
-      std::uint8_t, std::uint8_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0045B4A5U))(
+  return action_target_rectangle_matches_45b4a5(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5DF0U)),
       nullptr, selector, first_x, first_y, second_x, second_y);
 }

@@ -4572,6 +4572,13 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_search COMMAND action_search_test)
 
+  add_executable(action_target_rectangle_probe
+    tests/support/action_target_rectangle_probe.cpp)
+  target_link_libraries(action_target_rectangle_probe PRIVATE caocao_core)
+  add_test(NAME action_target_rectangle
+    COMMAND action_target_rectangle_probe
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_target_rectangle.tsv")
+
   add_executable(action_command_handlers_test
     tests/action_command_handlers_test.cpp)
   target_link_libraries(action_command_handlers_test PRIVATE caocao_core)

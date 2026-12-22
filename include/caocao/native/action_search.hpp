@@ -11,6 +11,8 @@ using ActionSearchUnitByteEntry = std::uint8_t(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
 using ActionSearchUnitValueEntry = std::uint32_t(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
+using ActionSearchUnitClassBelowEntry = std::uint8_t(__fastcall*)(
+    const void* unit_record, void* unused_edx) noexcept;
 using ActionSearchPositionEntry = const std::uint8_t*(__fastcall*)(
     const void* unit_record, void* unused_edx) noexcept;
 using ActionSearchNeighborEntry = const std::uint8_t*(__cdecl*)(
@@ -32,6 +34,8 @@ struct ActionSearchDependencies {
   ActionSearchFindUnitEntry find_unit_by_action;
   ActionSearchUnitByteEntry unit_configuration;
   ActionSearchUnitValueEntry unit_value;
+  ActionSearchUnitValueEntry unit_identity_45f670;
+  ActionSearchUnitClassBelowEntry unit_class_below_23;
   ActionSearchPositionEntry unit_position;
   ActionSearchNeighborEntry neighbor;
   ActionSearchOccupantEntry occupant;
@@ -76,6 +80,14 @@ std::uint8_t action_reachability_45b2a8(
 // built-in selectors 0x400..0x402 or against a unit action identifier.
 std::uint8_t action_target_match_45b371(
     std::uint32_t selector, std::uint8_t x, std::uint8_t y) noexcept;
+
+// Native function 0x0045B4A5. Scan an inclusive byte-coordinate rectangle
+// with X varying fastest and return one at the first configured, nonzero unit
+// matching selectors 0x400..0x402 or an exact action identity.
+std::uint32_t __fastcall action_target_rectangle_matches_45b4a5(
+    void* receiver, void* unused_edx, std::uint32_t selector,
+    std::uint8_t x_begin, std::uint8_t y_begin,
+    std::uint8_t x_end, std::uint8_t y_end) noexcept;
 
 // Native function 0x0045AFCA. Find whether two action users can reach one
 // another around their eight adjacent positions, or whether a high selector

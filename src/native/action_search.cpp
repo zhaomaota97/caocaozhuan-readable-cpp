@@ -75,6 +75,17 @@ std::uint32_t __fastcall default_unit_value(
   return field_u32_472c90(unit_record);
 }
 
+std::uint32_t __fastcall default_unit_identity(
+    const void* unit_record, void*) noexcept {
+  return field_u32_45f670(unit_record);
+}
+
+std::uint8_t __fastcall default_unit_class_below_23(
+    const void* unit_record, void*) noexcept {
+  return record_byte_04_is_below_23(
+      static_cast<const std::uint8_t*>(unit_record)) ? 1U : 0U;
+}
+
 const std::uint8_t* __fastcall default_unit_position(
     const void* unit_record, void*) noexcept {
   return static_cast<const std::uint8_t*>(unit_record) + 6;
@@ -119,6 +130,8 @@ constexpr ActionSearchDependencies kDefaultDependencies = {
     &default_find_unit_by_action,
     &default_unit_configuration,
     &default_unit_value,
+    &default_unit_identity,
+    &default_unit_class_below_23,
     &default_unit_position,
     &default_neighbor,
     &default_occupant,
@@ -246,12 +259,48 @@ std::uint8_t action_target_match_45b371(
   }
   if (selector == 0x400U) return 1U;
   if (selector == 0x401U) {
-    return static_cast<const std::uint8_t*>(record)[0x04] < 0x23U ? 1U : 0U;
+    return hooks.unit_class_below_23(record, nullptr);
   }
   if (selector == 0x402U) {
-    return static_cast<const std::uint8_t*>(record)[0x04] < 0x23U ? 0U : 1U;
+    return hooks.unit_class_below_23(record, nullptr) == 0U ? 1U : 0U;
   }
-  return field_u32_45f670(record) == selector ? 1U : 0U;
+  return hooks.unit_identity_45f670(record, nullptr) == selector ? 1U : 0U;
+}
+
+std::uint32_t __fastcall action_target_rectangle_matches_45b4a5(
+    void*, void*, std::uint32_t selector, std::uint8_t x_begin,
+    std::uint8_t y_begin, std::uint8_t x_end,
+    std::uint8_t y_end) noexcept {
+  auto& hooks = action_search_dependencies();
+  if (hooks.global_enabled() == 0U || selector == 0xFFFFU) return 0U;
+
+  for (std::uint8_t y = y_begin; y <= y_end; ++y) {
+    for (std::uint8_t x = x_begin; x <= x_end; ++x) {
+      const std::uint8_t coordinates[2] = {x, y};
+      const auto occupant = hooks.occupant(coordinates);
+      if (occupant == 0xFFU) continue;
+
+      const auto* const record = unit_record(occupant);
+      if (hooks.unit_configuration(record, nullptr) != 2U ||
+          hooks.unit_value(record, nullptr) == 0U) {
+        continue;
+      }
+      if (selector == 0x400U) return 1U;
+      if (selector == 0x401U &&
+          hooks.unit_class_below_23(record, nullptr) != 0U) {
+        return 1U;
+      }
+      if (selector == 0x402U &&
+          hooks.unit_class_below_23(record, nullptr) == 0U) {
+        return 1U;
+      }
+      if (selector != 0x401U && selector != 0x402U &&
+          hooks.unit_identity_45f670(record, nullptr) == selector) {
+        return 1U;
+      }
+    }
+  }
+  return 0U;
 }
 
 std::uint32_t action_search_45afca(
