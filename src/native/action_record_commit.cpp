@@ -1,5 +1,6 @@
 #include <caocao/native/action_record_commit.hpp>
 
+#include <caocao/native/action_dialog_unit_details.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_record_removal.hpp>
 #include <caocao/native/game_record.hpp>
@@ -34,9 +35,7 @@ void default_store(
 }
 
 void default_notify(void* receiver, std::uint32_t band) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046942AU))(
-      receiver, nullptr, band);
+  update_action_dialog_unit_details_46942a(receiver, nullptr, band);
 }
 
 std::uint32_t default_word(const void* source) noexcept {

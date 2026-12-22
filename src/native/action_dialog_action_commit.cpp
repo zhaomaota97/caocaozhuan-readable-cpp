@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_action_commit.hpp>
 
+#include <caocao/native/action_dialog_unit_details.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_record_removal.hpp>
 #include <caocao/native/direct_sound.hpp>
@@ -44,9 +45,7 @@ std::uint32_t __fastcall default_remove(
 
 void __fastcall default_notify(
     void* receiver, void*, std::uint32_t action) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046942AU))(
-      receiver, nullptr, action);
+  update_action_dialog_unit_details_46942a(receiver, nullptr, action);
 }
 
 void __fastcall default_overview(void* receiver, void*) noexcept {

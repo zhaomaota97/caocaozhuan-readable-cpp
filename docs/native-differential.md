@@ -7205,3 +7205,31 @@ python tools/run_action_dialog_action_commit_differential.py `
 
 All nine snapshots match with output SHA-256
 `99fa22f795cf884e84ac94183c6187b5738f44a517131cf152b038fa108eb16a`.
+
+The action-dialog unit detail refresh `0x0046942A` is differential-verified with
+six native snapshots. The suite replaces controller lookup and both slot-state
+getters, `GetDlgItem`, `SetWindowTextA`, text formatter `0x00461DDC`, progress
+initializer `0x00461448`, rectangle query `0x00461B6A`, `InvalidateRect`,
+`UpdateWindow`, unit-label formatter `0x00462174`, `ShowWindow`, image setter
+`0x004633CF`, condition image `0x00472C70`, condition identity `0x0045F710` and
+detail formatter `0x00462005`. It compares both present and absent slot branches,
+all control IDs and text addresses, progress targets, rectangle erase ordering,
+label and detail text, image object offsets, condition pointers, common format
+selection and a receiver state digest.
+
+The native trace corrected two Ghidra omissions: both slots always update the
+common image object at `+0x90/+0xA4`, and the absent-slot common formatter passes
+the fixed `0x00486CFC` argument while the present branch passes the condition
+record identity. It also confirms that only the low byte of the detail-state
+argument is consumed.
+
+```powershell
+python tools/run_action_dialog_unit_details_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_unit_details_probe.exe `
+  --output verification/action-dialog-unit-details.json
+```
+
+All six snapshots match with output SHA-256
+`9c70e18debdbaa7889e67d665f750295a03390bf2c7bf5fe1da7451ea51d1e16`.
