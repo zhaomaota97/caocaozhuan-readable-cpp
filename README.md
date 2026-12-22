@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred thirty-two of 2,968 behaviour-bearing native functions
+Two thousand two hundred thirty-three of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 736 untranslated functions; no function is marked draft or
+inventory is 735 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -153,6 +153,15 @@ The quantity-dialog runtime `0x0046DC1C` is differential-verified with ten nativ
 snapshots. It preserves class lookup, child creation, optional fragment render,
 modal result capture, conditional message pumping and unconditional child
 destruction in the original order.
+
+The list-control message pump `0x0046D4D7` is differential-verified with thirteen
+native snapshots. It preserves the 300 ms timer, cursor-table selection, drag
+transitions, `WM_SETCURSOR` close markers, message translation/dispatch gates,
+session teardown and `KillTimer` EAX result. The native dispatch table also proved
+that mouse movement and button-down messages jump directly back to the loop;
+Ghidra's pseudocode incorrectly showed those paths falling through to forwarding.
+Quantity-dialog runtime now calls this readable pump instead of the bare native
+address.
 
 The selection visuals `0x0046BDAC` and `0x0046BE3B` are differential-verified
 with nine native snapshots. They preserve the exact old/new control redraw order,

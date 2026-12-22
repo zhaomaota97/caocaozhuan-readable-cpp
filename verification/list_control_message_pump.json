@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "list-control-message-pump",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "1d81057c967277ad737f9942c2efee6ba6e4f824b0df676c1cc3356ac517a776",
+  "vectorCount": 13,
+  "outputSha256": "efab52aef1bf4e1a30a272cf5f819b82b33714e7c2a963422902798c039072f7",
+  "functions": [
+    "0x0046D4D7"
+  ]
+}

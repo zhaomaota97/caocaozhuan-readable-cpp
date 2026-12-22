@@ -194,6 +194,7 @@ add_library(caocao_core
   src/native/list_control_runtime.cpp
   src/native/list_control_procedures.cpp
   src/native/list_control_grade.cpp
+  src/native/list_control_message_pump.cpp
   src/native/dialog_tracking_procedures.cpp
   src/native/simple_dialog_forwarders.cpp
   src/native/dialog_message_forwarders.cpp
@@ -3227,6 +3228,20 @@ if(BUILD_TESTING)
   target_compile_definitions(quantity_dialog_runtime_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME quantity_dialog_runtime COMMAND quantity_dialog_runtime_test)
+
+  add_executable(list_control_message_pump_probe
+    tests/support/list_control_message_pump_probe.cpp)
+  target_link_libraries(list_control_message_pump_probe PRIVATE caocao_core)
+  target_include_directories(list_control_message_pump_probe PRIVATE tests/support)
+
+  add_executable(list_control_message_pump_test
+    tests/list_control_message_pump_test.cpp)
+  target_link_libraries(list_control_message_pump_test PRIVATE caocao_core)
+  target_include_directories(list_control_message_pump_test PRIVATE tests/support)
+  target_compile_definitions(list_control_message_pump_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME list_control_message_pump
+    COMMAND list_control_message_pump_test)
 
   add_executable(list_control_procedures_probe
     tests/support/list_control_procedures_probe.cpp)

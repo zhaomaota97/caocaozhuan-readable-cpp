@@ -3,6 +3,7 @@
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/dialog_fragment_render.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/list_control_message_pump.hpp>
 #include <caocao/native/list_control_runtime.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -46,8 +47,7 @@ std::int32_t __fastcall default_open(
 }
 
 void __fastcall default_pump(void* object) noexcept {
-  using Entry = void(__fastcall*)(void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046D4D7U))(object);
+  (void)pump_list_control_messages_46d4d7(object);
 }
 
 void __fastcall default_destroy(void* object) noexcept {

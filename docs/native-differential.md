@@ -7739,3 +7739,30 @@ python tools/run_quantity_dialog_runtime_differential.py `
 
 All ten snapshots match with output SHA-256
 `dbff6d7fb34aa73c3ffdff9f5cb40209741275c0b1d4208a29ebab0f17ac431d`.
+
+The list-control message pump `0x0046D4D7` is differential-verified with
+thirteen native snapshots. The suite replaces `SetTimer`, `SetCursor`,
+`GetMessageA`, `KillTimer`, `TranslateMessage` and `DispatchMessageA`, supplies
+deterministic cursor-table entries and compares every callback in order, the
+complete `0x48`-byte receiver, `+0x28` session state and the final EAX value.
+It covers close, focus loss, mouse movement with each button mask, both button
+downs and ups, `WM_SETCURSOR` ordinary and closing paths, same-window
+`WM_SYSCOMMAND` toggling and a negative `GetMessageA` result.
+
+Native execution exposed a Ghidra control-flow error: mouse movement and both
+button-down handlers jump directly back to the pump loop after changing the
+cursor, while the pseudocode showed them falling through to
+`TranslateMessage`/`DispatchMessageA`. The readable implementation follows the
+recovered jump table and assembler branches.
+
+```powershell
+python tools/run_list_control_message_pump_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\list_control_message_pump_probe.exe `
+  --vectors tests\vectors\list_control_message_pump.tsv `
+  --output verification\list_control_message_pump.json
+```
+
+All thirteen snapshots match with output SHA-256
+`efab52aef1bf4e1a30a272cf5f819b82b33714e7c2a963422902798c039072f7`.
