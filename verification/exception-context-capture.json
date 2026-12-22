@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "exception-context-capture",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "db73717e0360a49bc276defa6f4e427cb499dbed00637ad721c0e1eda4ffaacf",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "465967451857b18dc298ac54ddd184a1b260b17b979fd3ad5f16429d442c9451",
+  "functions": [
+    "0x00480FBD",
+    "0x00480FC6"
+  ]
+}

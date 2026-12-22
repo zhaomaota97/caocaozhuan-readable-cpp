@@ -1013,6 +1013,8 @@ address	state	source	behaviour
 0x00484ED0	differential-verified	src/native/import_thunks.cpp	Tail-dispatch RtlUnwind with all four stdcall arguments
 0x00482430	differential-verified	src/native/runtime_primitives.cpp	Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot
 0x00480F9A	differential-verified	src/native/runtime_primitives.cpp	Determine whether the current exception registration continues the 0x480F10 chain with matching saved state
+0x00480FBD	differential-verified	src/native/exception_context_capture.cpp	Store the selected ECX value, current EAX accumulator and caller EBP frame into the native exception-context block while preserving EBX and ECX and consuming one ignored stack argument
+0x00480FC6	differential-verified	src/native/exception_context_capture.cpp	Load the selected dword from caller-frame offset eight, store it with the current EAX accumulator and EBP frame into the native exception-context block while preserving EBX and ECX and consuming one ignored stack argument
 0x0047EB97	differential-verified	src/native/game_time.cpp	Call GetTickCount and return the unsigned quotient after division by 50
 0x0047F402	differential-verified	src/native/win32_image_wrappers.cpp	Forward the four SetDIBColorTable arguments and return the native result
 0x0047F3CC	differential-verified	src/native/win32_image_wrappers.cpp	Forward the first three CreateDIBSection arguments, pad usage and section with zero and return the bitmap handle

@@ -1,0 +1,9 @@
+case	variant	selected	accumulator	frame_value	preservation
+selected-zero	selected	00000000	00000000	00000000	00000000
+selected-typical	selected	11223344	89ABCDEF	00410000	A5B6C7D8
+selected-extremes	selected	FFFFFFFF	7FFFFFFF	FFFFFFF0	12345678
+selected-sign-byte	selected	80000001	DEADBEEF	0000FFFC	87654321
+frame-zero	caller-frame	11111111	00000000	00000000	00000000
+frame-typical	caller-frame	22222222	89ABCDEF	55667788	A5B6C7D8
+frame-extremes	caller-frame	33333333	FFFFFFFF	FFFFFFFF	12345678
+frame-word-boundary	caller-frame	44444444	80000001	7FFFFFFF	87654321

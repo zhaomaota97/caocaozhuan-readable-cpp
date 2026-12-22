@@ -9215,3 +9215,23 @@ records, one and multiple matches, indices `0x72` and `0x73`, exact clear masks,
 action-index forwarding, score-cap publication, untouched neighboring bits,
 and map refresh order. Output SHA-256 is
 `a57d9a01dadf0ee7a78834c97339ddfeee0c2761432544a0ed9253a0113c7ddf`.
+
+The exception-context capture pair
+`capture_exception_context_from_selected_register` and
+`capture_exception_context_from_caller_frame` is differential-verified with
+eight native snapshots. A dedicated x86 call stub seeds EAX, EBX, ECX and EBP,
+supplies the ignored stack argument consumed by `ret 4`, and executes the
+shipped routines directly. Coverage includes zero and extreme values, signed
+word boundaries, both selected-value sources, full EBX/ECX/EAX/EBP preservation,
+and exact writes to the accumulator, selected-value and frame-pointer slots.
+
+```powershell
+python tools\run_exception_context_capture_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\exception_context_capture_probe.exe `
+  --output verification\exception-context-capture.json
+```
+
+All eight snapshots match with output SHA-256
+`465967451857b18dc298ac54ddd184a1b260b17b979fd3ad5f16429d442c9451`.

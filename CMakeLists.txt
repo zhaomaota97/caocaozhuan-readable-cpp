@@ -85,6 +85,7 @@ add_library(caocao_core
   src/native/unit_occupancy_marker.cpp
   src/native/unit_map_position.cpp
   src/native/popup_text_body.cpp
+  src/native/exception_context_capture.cpp
   src/native/unit_coordinate_placement.cpp
   src/native/scene_control_flags.cpp
   src/native/sequence_candidate_tables.cpp
@@ -2474,6 +2475,21 @@ if(BUILD_TESTING)
     tests/support/unit_coordinate_placement_probe.cpp)
   target_link_libraries(unit_coordinate_placement_probe PRIVATE caocao_core)
   target_include_directories(unit_coordinate_placement_probe
+    PRIVATE tests/support)
+
+  add_executable(exception_context_capture_test
+    tests/exception_context_capture_test.cpp)
+  target_link_libraries(exception_context_capture_test PRIVATE caocao_core)
+  target_include_directories(exception_context_capture_test
+    PRIVATE tests/support)
+  add_test(NAME exception_context_capture
+    COMMAND exception_context_capture_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_context_capture.tsv)
+
+  add_executable(exception_context_capture_probe
+    tests/support/exception_context_capture_probe.cpp)
+  target_link_libraries(exception_context_capture_probe PRIVATE caocao_core)
+  target_include_directories(exception_context_capture_probe
     PRIVATE tests/support)
 
   add_executable(scene_control_flags_test
