@@ -2,12 +2,14 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 
+#include <array>
 #include <cstddef>
 #include <cstring>
 
@@ -21,6 +23,11 @@ constexpr std::uint32_t kHorizontalInset = 0x40U;
 constexpr std::uint32_t kRightMargin = 0x10U;
 constexpr std::uint32_t kVerticalInset = 0x30U;
 constexpr std::uint32_t kPositionFlags = 0x0DU;
+constexpr std::size_t kEmbeddedOffset = 0x24U;
+constexpr std::size_t kFirstChoiceOffset = 0x34U;
+constexpr std::size_t kFourthChoiceOffset = 0x40U;
+constexpr std::array<std::int32_t, 4> kModeControlIdentifiers = {
+    0x507, 0x508, 0x509, 0x50B};
 
 std::uint32_t __fastcall default_read_viewport_width(
     void*, void*) noexcept {
@@ -56,6 +63,17 @@ std::int32_t __stdcall default_set_window_position(
       width, height, flags);
 }
 
+void* __stdcall default_get_dialog_item(
+    void* dialog, std::int32_t identifier) noexcept {
+  return static_cast<void*>(
+      ::GetDlgItem(static_cast<HWND>(dialog), identifier));
+}
+
+std::int32_t __stdcall default_enable_window(
+    void* window, std::int32_t enabled) noexcept {
+  return ::EnableWindow(static_cast<HWND>(window), enabled);
+}
+
 constexpr SettingsWindowPositionDependencies kDefaultDependencies = {
     &default_read_viewport_width,
     &default_read_viewport_height,
@@ -66,6 +84,14 @@ constexpr SettingsWindowPositionDependencies kDefaultDependencies = {
 };
 
 SettingsWindowPositionDependencies dependencies = kDefaultDependencies;
+
+constexpr SettingsModeSelectionDependencies kDefaultModeDependencies = {
+    &default_get_dialog_item,
+    &default_enable_window,
+};
+
+SettingsModeSelectionDependencies mode_dependencies =
+    kDefaultModeDependencies;
 
 std::uintptr_t load_pointer(const void* object, std::size_t offset) noexcept {
   std::uintptr_t value = 0;
@@ -106,6 +132,15 @@ settings_window_position_dependencies() noexcept {
 
 void reset_settings_window_position_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+SettingsModeSelectionDependencies&
+settings_mode_selection_dependencies() noexcept {
+  return mode_dependencies;
+}
+
+void reset_settings_mode_selection_dependencies() noexcept {
+  mode_dependencies = kDefaultModeDependencies;
 }
 
 void __fastcall position_settings_window(void* receiver, void*) noexcept {
@@ -152,6 +187,31 @@ void __fastcall position_settings_window(void* receiver, void*) noexcept {
   (void)hooks.client_to_screen(parent, &point);
   (void)hooks.set_window_position(
       window, nullptr, point.x, point.y, 0, 0, kPositionFlags);
+}
+
+void __fastcall bind_settings_window_controls(
+    void* receiver, void*, void* dialog_handle) noexcept {
+  auto* const embedded =
+      static_cast<std::uint8_t*>(receiver) + kEmbeddedOffset;
+  store_u32_45f650(
+      embedded, static_cast<std::uint32_t>(
+                    reinterpret_cast<std::uintptr_t>(dialog_handle)));
+  position_settings_window(embedded, nullptr);
+
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  std::uint32_t enabled = 1;
+  std::memcpy(bytes + kFourthChoiceOffset, &enabled, sizeof(enabled));
+  for (std::size_t index = 0; index < kModeControlIdentifiers.size(); ++index) {
+    std::memcpy(&enabled, bytes + kFirstChoiceOffset + index * 4U,
+                sizeof(enabled));
+    auto& hooks = mode_dependencies;
+    void* const dialog = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        field_u32_45f670(embedded)));
+    void* const control = hooks.get_dialog_item(
+        dialog, kModeControlIdentifiers[index]);
+    (void)hooks.enable_window(
+        control, static_cast<std::int32_t>(enabled));
+  }
 }
 
 }  // namespace caocao::native

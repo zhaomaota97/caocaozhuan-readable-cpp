@@ -8095,6 +8095,26 @@ python tools\run_settings_window_position_differential.py `
 All nine snapshots match with output SHA-256
 `63902d36c684b7c3d6ac4a457b3757b21a44dd9be6f3466740af039c07a50027`.
 
+The settings-window control binder `0x0045BADB` is differential-verified with six
+native snapshots. It binds the supplied dialog handle into the embedded object,
+runs the verified positioner, forces the fourth choice enabled, then resolves and
+updates all four mode controls in native order. Vectors cover independent enable
+bits, all-disabled and all-enabled states, bottom clamping and the horizontal
+boundary. The suite compares every Win32 call, the complete receiver buffer and
+the nested positioner calls; WinMM and Koeicda imports are muted.
+
+```powershell
+python tools\run_settings_mode_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\settings_mode_selection_probe.exe `
+  --vectors tests\vectors\settings_mode_selection.tsv `
+  --output verification\settings-mode-selection.json
+```
+
+All six snapshots match with output SHA-256
+`c5790d0e3b3cd6974c36e3dd05154be3290e01b871d4161c315ec2cf230e7bce`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

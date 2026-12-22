@@ -38,9 +38,22 @@ struct SettingsWindowPositionDependencies {
   SettingsWindowPlacementEntry set_window_position;
 };
 
+using SettingsModeControlEntry = void* (__stdcall*)(
+    void* dialog, std::int32_t identifier) noexcept;
+using SettingsModeEnableEntry = std::int32_t (__stdcall*)(
+    void* window, std::int32_t enabled) noexcept;
+
+struct SettingsModeSelectionDependencies {
+  SettingsModeControlEntry get_dialog_item;
+  SettingsModeEnableEntry enable_window;
+};
+
 SettingsWindowPositionDependencies&
 settings_window_position_dependencies() noexcept;
 void reset_settings_window_position_dependencies() noexcept;
+SettingsModeSelectionDependencies&
+settings_mode_selection_dependencies() noexcept;
+void reset_settings_mode_selection_dependencies() noexcept;
 
 // Native function 0x0045B9BB. Position the dialog from receiver fields +8/+0C
 // with the native horizontal half-screen rule and the vertical 0x30 inset,
@@ -48,5 +61,11 @@ void reset_settings_window_position_dependencies() noexcept;
 // move without resizing or changing Z-order.
 void __fastcall position_settings_window(
     void* receiver, void* unused_edx) noexcept;
+
+// Native function 0x0045BADB. Bind the supplied dialog handle to the embedded
+// object at receiver +0x24, reposition it, force the fourth mode choice enabled,
+// then apply receiver +0x34/+0x38/+0x3C/+0x40 to controls 0x507/0x508/0x509/50B.
+void __fastcall bind_settings_window_controls(
+    void* receiver, void* unused_edx, void* dialog) noexcept;
 
 }  // namespace caocao::native
