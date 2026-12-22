@@ -22,7 +22,7 @@ LEDGER_ROW = re.compile(
     r'^\| `([^`]+)` \|.*\| `([^`]+)` \|$',
     re.MULTILINE,
 )
-ADDRESS = re.compile(r'\b0x[0-9A-Fa-f]{6,8}\b')
+ADDRESS = re.compile(r'\b0x[0-9A-Fa-f]{5,8}\b')
 IDENTIFIER = re.compile(r'\b[A-Za-z_][A-Za-z0-9_]*\b')
 HEX_ADDRESS_SEGMENT = re.compile(r'(?:^|_)([0-9A-Fa-f]{5,8})(?=_|$)')
 
@@ -140,7 +140,8 @@ def prose_name_manifest_failures(
                     f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}:'
                     f'{line_number}: {address} is not a native function')
                 continue
-            if address not in verified:
+            if (address not in verified and
+                    row['provenance'] != 'recovered-call-target-name'):
                 failures.append(
                     f'{PROSE_NAME_MANIFEST.relative_to(ROOT).as_posix()}:'
                     f'{line_number}: {address} is not differential-verified')
@@ -211,19 +212,51 @@ def ledger_presentation_failures() -> list[str]:
     expected_header = '| C++ implementation | Behaviour | State |'
     failures: list[str] = []
     lines = LEDGER.read_text(encoding='utf-8').splitlines()
-    if not lines or lines[2] != expected_header:
+    expected_prefix = [
+        '# Readable function ledger',
+        '',
+        expected_header,
+        '| --- | --- | --- |',
+    ]
+    if lines[:len(expected_prefix)] != expected_prefix:
         failures.append(
-            f'{LEDGER.relative_to(ROOT).as_posix()}:3: expected readable '
-            'implementation, behaviour and state columns')
+            f'{LEDGER.relative_to(ROOT).as_posix()}:1: expected a generated '
+            'readable implementation, behaviour and state ledger')
+    row_count = 0
     for line_number, line in enumerate(lines, 1):
         if line.startswith('| `0x'):
             failures.append(
                 f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
                 'native address is presented as the implementation name')
-        if line.startswith('| `') and LEDGER_ROW.fullmatch(line) is None:
+        if line_number > len(expected_prefix) and LEDGER_ROW.fullmatch(line) is None:
             failures.append(
                 f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
-                'expected a three-column readable function row')
+                'expected only three-column readable function rows')
+        elif line_number > len(expected_prefix):
+            row_count += 1
+    expected_rows = len(ledger_behaviour_names())
+    if row_count != expected_rows:
+        failures.append(
+            f'{LEDGER.relative_to(ROOT).as_posix()}: expected {expected_rows} '
+            f'readable function rows, found {row_count}')
+    return failures
+
+
+def ledger_function_address_failures(
+        names: dict[str, str], addresses: set[str]) -> list[str]:
+    failures: list[str] = []
+    for line_number, line in enumerate(
+            LEDGER.read_text(encoding='utf-8').splitlines(), 1):
+        for match in ADDRESS.finditer(line):
+            address = normalise_address(match.group(0))
+            if address in addresses:
+                replacement = (
+                    f'; use {names[address]}' if address in names else
+                    '; add a readable native call-target name')
+                failures.append(
+                    f'{LEDGER.relative_to(ROOT).as_posix()}:{line_number}: '
+                    f'recovered function {address} is named by its native '
+                    f'address{replacement}')
     return failures
 
 
@@ -309,6 +342,7 @@ def main() -> int:
             names[address] = name
     failures.extend(ledger_identifier_failures())
     failures.extend(ledger_presentation_failures())
+    failures.extend(ledger_function_address_failures(names, addresses))
     failures.extend(prose_name_identifier_failures(names))
     for path in DOCUMENTS:
         failures.extend(

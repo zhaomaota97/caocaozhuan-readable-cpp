@@ -1194,3 +1194,4 @@ address	name
 0X00484440	allocate_page_block
 0X004845C0	reallocate_page_block
 0X00484ED0	rtl_unwind
+0X00484EE0	cleanup_component_from_exception_frame

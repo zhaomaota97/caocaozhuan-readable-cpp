@@ -86,6 +86,7 @@ add_library(caocao_core
   src/native/unit_map_position.cpp
   src/native/popup_text_body.cpp
   src/native/exception_context_capture.cpp
+  src/native/exception_unwind_actions.cpp
   src/native/unit_coordinate_placement.cpp
   src/native/scene_control_flags.cpp
   src/native/sequence_candidate_tables.cpp
@@ -586,6 +587,22 @@ if(BUILD_TESTING)
     add_test(NAME readable_documentation
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_readable_documentation.py)
+    add_test(NAME readable_function_ledger
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_readable_function_ledger.py
+        --check)
+    add_test(NAME exception_unwind_actions
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_exception_unwind_actions.py
+        --check)
+    add_test(NAME exception_unwind_vectors
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_exception_unwind_vectors.py
+        --check)
+    add_test(NAME exception_unwind_evidence
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/record_exception_unwind_actions.py
+        --check)
   endif()
 
   add_executable(window_placement_test tests/window_placement_test.cpp)
@@ -2490,6 +2507,21 @@ if(BUILD_TESTING)
     tests/support/exception_context_capture_probe.cpp)
   target_link_libraries(exception_context_capture_probe PRIVATE caocao_core)
   target_include_directories(exception_context_capture_probe
+    PRIVATE tests/support)
+
+  add_executable(exception_unwind_actions_test
+    tests/exception_unwind_actions_test.cpp)
+  target_link_libraries(exception_unwind_actions_test PRIVATE caocao_core)
+  target_include_directories(exception_unwind_actions_test
+    PRIVATE tests/support)
+  add_test(NAME exception_unwind_actions_execute
+    COMMAND exception_unwind_actions_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_unwind_actions.tsv)
+
+  add_executable(exception_unwind_actions_probe
+    tests/support/exception_unwind_actions_probe.cpp)
+  target_link_libraries(exception_unwind_actions_probe PRIVATE caocao_core)
+  target_include_directories(exception_unwind_actions_probe
     PRIVATE tests/support)
 
   add_executable(scene_control_flags_test

@@ -79,11 +79,25 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand three hundred seventy-one of 2,968 behaviour-bearing native
+Two thousand five hundred thirty-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 597 untranslated functions; no function is marked
-draft or blocked. The inventory separately excludes 296 DLL entries classified as
-resource or CRT support. The record suite compares return values, returned
+The remaining inventory is 429 untranslated functions: 210 in the main module,
+108 in `AutoDLL.dll` and 111 in `Koeicda.dll`; no function is marked draft or
+blocked. The inventory separately excludes 296 DLL entries classified as
+resource or CRT support.
+
+The complete caller-frame exception-cleanup family is now recovered through one
+readable implementation backed by generated evidence. All 168 native funclets
+pass 337 targeted snapshots covering frame-slot addresses, stored pointers,
+pointer adjustments with 32-bit wrap, the conditional null-adjustment branch,
+heap values, all 33 cleanup targets, call ordering and returned accumulator
+values. Output SHA-256 is
+`b9b20d031a549a7b899228a105bf35bb5a5dfd126f02f7f5dabafa808c71fc4b`.
+The public function ledger is generated from readable names and contains no
+address-named implementation rows; raw addresses remain only in the evidence
+manifests.
+
+The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
 suite checks
 thiscall/cdecl stack behavior, argument widths, return width and the complete
