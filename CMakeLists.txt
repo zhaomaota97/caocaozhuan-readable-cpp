@@ -289,6 +289,7 @@ add_library(caocao_core
   src/native/unit_info_preview.cpp
   src/native/action_summary_panel.cpp
   src/native/action_search.cpp
+  src/native/action_unit_record.cpp
   src/native/action_unit_configuration.cpp
   src/native/action_unit_group_assignment.cpp
   src/native/action_unit_region_commit.cpp
@@ -4582,6 +4583,12 @@ if(BUILD_TESTING)
   add_executable(action_search_leaf_probe
     tests/support/action_search_leaf_probe.cpp)
   target_link_libraries(action_search_leaf_probe PRIVATE caocao_core)
+  add_executable(action_unit_record_probe
+    tests/support/action_unit_record_probe.cpp)
+  target_link_libraries(action_unit_record_probe PRIVATE caocao_core)
+  add_test(NAME action_unit_record
+    COMMAND action_unit_record_probe
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_unit_record.tsv")
   add_test(NAME action_search_leaf
     COMMAND action_search_leaf_probe
       "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_search_leaf.tsv")

@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred seventy-five of 2,968 behaviour-bearing native
+Two thousand two hundred seventy-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 693 untranslated functions; no function is marked draft or
+The remaining inventory is 691 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -77,6 +77,14 @@ thiscall/cdecl stack behavior, argument widths, return width and the complete
 post-call object buffer across 2,488 vectors. The floating-window placement used
 by native function `0x46F9BA` has deterministic boundary tests but still
 requires native differential verification.
+
+The action-unit notification and record-copy pair `0x0045B5FE` and `0x0045B700`
+is differential-verified with seven native snapshots. The suite checks the
+suppression and unit-state gates, low-byte unit-index truncation, the exact
+identity/X/Y queue arguments and drain order, destination-based status
+selection, action-record indexing, every copied record field, and source/
+destination aliasing. Output SHA-256 is
+`b1edecf50f0d65278e59535df015cf4b00bae9b96b4dfdb82e971dd64ee49b18`.
 
 The settings mode-button painter `0x0045BD05` is differential-verified with five
 native snapshots. It routes the dialog default control to the parameterless
