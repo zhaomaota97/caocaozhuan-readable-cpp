@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred ninety-five of 2,968 behaviour-bearing native functions
+Two thousand one hundred ninety-six of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 773 untranslated functions; no function is marked draft or
+inventory is 772 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -111,6 +111,11 @@ with nine native snapshots. They preserve the exact old/new control redraw order
 fixed ids `0x56F`/`0x572`/`0x575`, byte-state wrapping, system colour fallbacks,
 selected colour overrides, the zeroed action-delta record and style-before-detail
 paint order.
+
+The mode toggle `0x0046B9DC` is differential-verified with eight native
+snapshots. It preserves the conditional visible-owner sound, mode-zero and
+mode-one window order, the two subobject field indirections, high-byte mode
+wrapping and forced direct-sound boundary `0x004746AD`.
 
 The startup runtime helpers `0x004805A0`, `0x004806BD`, `0x00482230` and
 `0x004827DE` are differential-verified with thirteen native snapshots. The

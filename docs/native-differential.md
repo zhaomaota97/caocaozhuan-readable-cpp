@@ -7030,3 +7030,23 @@ python tools/run_action_dialog_selection_visuals_differential.py `
 
 All nine snapshots match with output SHA-256
 `f10d223f561e045bf0be37134eb18b729f369f892bb5d3b2b6599b3d74fba52c`.
+
+The action-dialog mode toggle `0x0046B9DC` is differential-verified with eight
+native snapshots. The suite replaces `IsWindowVisible`, `ShowWindow`, fixed
+subobject field accessor `0x00472C90` and forced sound `0x004746AD`, then
+compares the complete ordering of visibility checks, sound, field reads, window
+show commands and final byte state. Vectors cover changed and unchanged modes,
+visible and hidden owners, modes zero and one, high-byte wrapping and other
+mode values. The native trace also corrected the recovered sound boundary from
+the Ghidra symbolic call to the actual direct-sound function `0x004746AD`.
+
+```powershell
+python tools/run_action_dialog_mode_toggle_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_mode_toggle_probe.exe `
+  --output verification/action-dialog-mode-toggle.json
+```
+
+All eight snapshots match with output SHA-256
+`770c7f54f40bc3180dee89f7e540bc29f2b92ed952cf2d0afb95281d6023df20`.
