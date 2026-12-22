@@ -31,4 +31,10 @@ void reset_loyalty_gauge_animation_dependencies() noexcept;
 void __fastcall animate_loyalty_gauge_40d2a9(
     void* object, void* unused_edx, std::uint8_t delta) noexcept;
 
+// Native function 0x0040D3AE. Apply the decreasing form of the same five-step
+// animation, saturating the delta at the current byte instead of at 100 and
+// rendering the second action-window selector.
+void __fastcall animate_loyalty_gauge_decrease_40d3ae(
+    void* object, void* unused_edx, std::uint8_t delta) noexcept;
+
 }  // namespace caocao::native

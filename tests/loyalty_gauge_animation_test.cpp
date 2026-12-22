@@ -22,7 +22,7 @@ int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const auto vectors =
       loyalty_gauge_animation_test_support::load_vectors(argv[1]);
-  if (vectors.size() != 14U) return 1;
+  if (vectors.size() != 28U) return 1;
   std::ostringstream snapshots;
   for (const auto& vector : vectors) {
     const auto output = loyalty_gauge_animation_test_support::run(vector);
@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
     snapshots << output << '\n';
   }
   const auto text = snapshots.str();
-  if (text.size() != 6454U || fnv1a(text) != 0x27513A8AA404D39DULL) {
+  if (text.size() != 12912U || fnv1a(text) != 0x229B9608056BD2A8ULL) {
     std::cerr << text.size() << ' ' << std::hex << fnv1a(text) << std::dec
               << '\n' << text;
     return 1;

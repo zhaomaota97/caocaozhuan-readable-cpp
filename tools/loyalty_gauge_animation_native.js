@@ -98,7 +98,9 @@ Interceptor.flush();
 
 const animate = new NativeFunction(
     address(0x40d2a9), "void", ["pointer", "uint8"], "thiscall");
-keepAlive.push(animate);
+const animateDecrease = new NativeFunction(
+    address(0x40d3ae), "void", ["pointer", "uint8"], "thiscall");
+keepAlive.push(animate, animateDecrease);
 
 function run(vector) {
   current = vector;
@@ -106,7 +108,13 @@ function run(vector) {
   object = Memory.alloc(0x20);
   object.writeByteArray(Array(0x20).fill(0xa5));
   object.add(0x12).writeU8(vector.current & 0xff);
-  animate(object, vector.delta & 0xff);
+  if (vector.operation === "increase") {
+    animate(object, vector.delta & 0xff);
+  } else if (vector.operation === "decrease") {
+    animateDecrease(object, vector.delta & 0xff);
+  } else {
+    throw new Error("unknown loyalty gauge operation: " + vector.operation);
+  }
   return "name=" + vector.name + " current=" +
       hex8(object.add(0x12).readU8()) + " events=" + events;
 }

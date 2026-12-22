@@ -21,6 +21,7 @@ def load_vectors(path):
         for row in csv.DictReader(stream, delimiter="\t"):
             result.append({
                 "name": row["name"],
+                "operation": row["operation"],
                 "current": int(row["current"], 16),
                 "delta": int(row["delta"], 16),
                 "expected": int(row["expected"], 16),
@@ -127,7 +128,7 @@ def main():
             "cxxProbeSha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
             "vectorCount": len(vectors),
             "outputSha256": output_digest,
-            "functions": ["0x0040D2A9"],
+            "functions": ["0x0040D2A9", "0x0040D3AE"],
         }, indent=2) + chr(10), encoding="utf-8")
     print(f"PASS: {len(vectors)} loyalty gauge snapshots match")
     print(f"output sha256: {output_digest}")

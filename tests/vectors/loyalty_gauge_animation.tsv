@@ -1,15 +1,29 @@
-name	current	delta	expected
-zero	00	00	00
-ten	00	0a	0a
-odd-ten	07	0a	11
-exact-max	63	01	64
-clamp-one	63	02	64
-max-zero	64	00	64
-max-one	64	01	64
-over-max-zero	c8	00	c8
-max-delta	00	ff	64
-mid-max-delta	1e	ff	64
-sub-step	0a	03	0d
-exact-step	0a	05	0f
-over-by-one	63	64	64
-byte-max	ff	ff	ff
+name	operation	current	delta	expected
+zero	increase	00	00	00
+ten	increase	00	0a	0a
+odd-ten	increase	07	0a	11
+exact-max	increase	63	01	64
+clamp-one	increase	63	02	64
+max-zero	increase	64	00	64
+max-one	increase	64	01	64
+over-max-zero	increase	c8	00	c8
+max-delta	increase	00	ff	64
+mid-max-delta	increase	1e	ff	64
+sub-step	increase	0a	03	0d
+exact-step	increase	0a	05	0f
+over-by-one	increase	63	64	64
+byte-max	increase	ff	ff	ff
+decrease-zero	decrease	00	00	00
+decrease-ten	decrease	0a	0a	00
+decrease-odd-ten	decrease	11	0a	07
+decrease-exact	decrease	05	05	00
+decrease-clamp	decrease	03	05	00
+decrease-at-zero	decrease	00	01	00
+decrease-over-max	decrease	01	ff	00
+decrease-over-hundred	decrease	c8	01	c7
+decrease-max-delta	decrease	64	ff	00
+decrease-mid-max	decrease	64	46	1e
+decrease-sub-step	decrease	0a	03	07
+decrease-exact-step	decrease	0a	05	05
+decrease-equal-max	decrease	ff	ff	00
+decrease-byte-max	decrease	ff	01	fe

@@ -90,4 +90,30 @@ void __fastcall animate_loyalty_gauge_40d2a9(
   hooks.pump_messages_42c4e0();
 }
 
+void __fastcall animate_loyalty_gauge_decrease_40d3ae(
+    void* object, void*, std::uint8_t delta) noexcept {
+  auto& hooks = loyalty_gauge_animation_dependencies();
+  auto* const gauge = static_cast<std::uint8_t*>(object) + kGaugeOffset;
+
+  if (*gauge < delta) delta = *gauge;
+
+  const auto step = static_cast<std::uint8_t>(delta / kStepCount);
+  for (std::uint8_t index = 0; index < kStepCount; ++index) {
+    const auto value = static_cast<std::uint8_t>(*gauge - index * step);
+    hooks.render_bar_476715(value);
+    hooks.wait_403340(timing_deadline_object_4b1b18(), nullptr, 3U);
+    hooks.render_window_476029(
+        reinterpret_cast<void*>(kActionWindow), nullptr, 1,
+        static_cast<std::int32_t>((index + 1U) & 1U));
+    hooks.pump_messages_42c4e0();
+  }
+
+  *gauge = static_cast<std::uint8_t>(*gauge - delta);
+  hooks.render_bar_476715(*gauge);
+  hooks.render_window_476029(
+      reinterpret_cast<void*>(kActionWindow), nullptr, 1, 0);
+  hooks.wait_403340(timing_deadline_object_4b1b18(), nullptr, 1U);
+  hooks.pump_messages_42c4e0();
+}
+
 }  // namespace caocao::native

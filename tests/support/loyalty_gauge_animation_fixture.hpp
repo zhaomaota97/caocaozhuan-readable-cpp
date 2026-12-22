@@ -15,6 +15,7 @@ namespace loyalty_gauge_animation_test_support {
 
 struct Vector {
   std::string name;
+  std::string operation;
   std::uint8_t current;
   std::uint8_t delta;
   std::uint8_t expected;
@@ -37,7 +38,7 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
   std::vector<Vector> result;
   while (std::getline(stream, line)) {
     if (line.empty()) continue;
-    std::array<std::string, 4> fields{};
+    std::array<std::string, 5> fields{};
     std::size_t start = 0;
     for (auto& field : fields) {
       const auto end = line.find('\t', start);
@@ -46,9 +47,10 @@ inline std::vector<Vector> load_vectors(const std::string& path) {
     }
     result.push_back({
         fields[0],
-        static_cast<std::uint8_t>(parse32(fields[1])),
+        fields[1],
         static_cast<std::uint8_t>(parse32(fields[2])),
         static_cast<std::uint8_t>(parse32(fields[3])),
+        static_cast<std::uint8_t>(parse32(fields[4])),
     });
   }
   return result;
@@ -116,8 +118,15 @@ inline std::string run(const Vector& vector) {
   hooks.render_window_476029 = &window;
   hooks.pump_messages_42c4e0 = &pump;
 
-  caocao::native::animate_loyalty_gauge_40d2a9(
-      current.object.data(), nullptr, vector.delta);
+  if (vector.operation == "increase") {
+    caocao::native::animate_loyalty_gauge_40d2a9(
+        current.object.data(), nullptr, vector.delta);
+  } else if (vector.operation == "decrease") {
+    caocao::native::animate_loyalty_gauge_decrease_40d3ae(
+        current.object.data(), nullptr, vector.delta);
+  } else {
+    current.events = "unknown-operation;";
+  }
   caocao::native::reset_loyalty_gauge_animation_dependencies();
 
   return "name=" + vector.name + " current=" +

@@ -3,10 +3,11 @@
   "suite": "loyalty-gauge-animation",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "b8d459f8ec299e8cda105c32be7f7f1d53ec4b918ace0b5758406dc1f1b6cd16",
-  "vectorCount": 14,
-  "outputSha256": "0398bb74a9e6a2fadf952e56f31fab2ac4f8475c3136bfa8dab240815ed3c2dc",
+  "cxxProbeSha256": "5a4ee9bdc2ef119d8692499964a4336c5f54d6a01accb549fee421617f5df535",
+  "vectorCount": 28,
+  "outputSha256": "de6c2faaf64ade15c33dda7cc12360ba8444059311d7190c6a821c91af67e01b",
   "functions": [
-    "0x0040D2A9"
+    "0x0040D2A9",
+    "0x0040D3AE"
   ]
 }
