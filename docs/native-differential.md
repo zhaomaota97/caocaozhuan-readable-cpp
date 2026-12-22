@@ -7147,3 +7147,21 @@ python tools/run_action_dialog_list_finalize_differential.py `
 
 All four snapshots match with output SHA-256
 `be09cfd0bc3ecb3ff938f84ff50760abc7036c84494c958d20d1fa65572bb8e4`.
+
+The action-dialog constructor `0x0046BFA5` is differential-verified with four
+native snapshots. The suite replaces both subobject initializers `0x004730B0`
+and `0x004730D0` plus both cross-link stores `0x00472A30` and `0x00472FD0`. It
+compares construction and store order, relative subobject offsets, receiver
+zeroing, both bidirectional links, the returned receiver and a complete
+seven-page state digest after normalizing the two process-relative pointers.
+
+```powershell
+python tools/run_action_dialog_constructor_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_constructor_probe.exe `
+  --output verification/action-dialog-constructor.json
+```
+
+All four snapshots match with output SHA-256
+`06564c32b288297f992f9f36de7409692d5b045d8c0c0dfda0b1f6f573589cad`.
