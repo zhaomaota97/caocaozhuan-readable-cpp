@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred sixty-six of 2,968 behaviour-bearing native functions
+Two thousand one hundred sixty-seven of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 802 untranslated functions; no function is marked draft or
+inventory is 801 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -179,6 +179,13 @@ eleven native snapshots. It preserves fixed-stride unit lookup,
 `UNIT_SPC.E5` decoding, normal versus highlighted slot selection, all four
 direction modes, the `0x30` by `0x30` reversal, fixed +/-8 offsets, 4/8-pixel
 highlighted displacement, and resource destruction on every path.
+
+The action-unit preview sequence `0x00404186` is differential-verified with
+eight native snapshots. It preserves one-based list iteration and restoration,
+special-image and coordinate refresh, signed camera cell versus wrapped pixel
+origins, operation `0x11`'s timed unit/image/label/sound branches, operation
+`0x19`'s saturating availability threshold and `0x20` status bit, and the
+cell-coordinate tile versus pixel-coordinate unit render arguments.
 
 The compiler adjustor thunk `0x00480BD0` is differential-verified with eight
 native snapshots. The naked reconstruction preserves the two pops, stack-dword

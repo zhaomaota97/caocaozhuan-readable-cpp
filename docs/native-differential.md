@@ -6580,3 +6580,26 @@ python tools/run_action_special_image_preview_differential.py `
 
 All eleven snapshots match with output SHA-256
 `1752a2fd68841f964adb158fa4acbfc5c0066ed3e9c0f68303722a160fcc7c2d`.
+
+The action-unit preview sequence `0x00404186` is differential-verified with
+eight native snapshots. The suite replaces the special-image refresh, record
+coordinate getter, two-byte copy, signed camera readers, timing/frame pair,
+tile and unit renderers, image lookup and renderer, coordinate label, sound,
+unit class, saturating subtraction, score and byte-bit dependencies. It covers
+the unsupported-operation scan, multi-entry list iteration and restored first
+byte, zero-versus-nonzero unit-image branches, all local/item/default sound
+paths, flag-selected sound pairs, positive and negative signed camera division,
+cell-coordinate tile versus pixel-coordinate unit calls, the four- and
+two-tick render windows, availability below versus equal to `score/5`, and
+unsigned subtraction saturation.
+
+```powershell
+python tools/run_action_unit_preview_sequence_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_unit_preview_sequence_probe.exe `
+  --output verification/action-unit-preview-sequence.json
+```
+
+All eight snapshots match with output SHA-256
+`906e11cf9f76f613991420537e2c7ea381bbeac7ffea4539beb7d2bbe66de3c5`.

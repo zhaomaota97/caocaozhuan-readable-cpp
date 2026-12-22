@@ -1,0 +1,9 @@
+name	operation	flag604	ids	camera_x	camera_y	coord1	mode1	slot84_1	slot254_1	score1	class1	coord2	mode2	slot84_2	slot254_2	score2	class2
+invalid-multi	00	00	000102ff	00000030	0000002f	0304	11	0	0	0	0	7f80	22	0	0	0	0
+preview-zero	11	00	0001ff	00000030	00000060	0506	0	0	0	0	0	0000	00	0	0	0	0
+preview-local-label	11	01	0001ff	0000002f	ffffffff	0506	2	123	0	0	0	0000	00	0	0	0	0
+preview-item-label	11	00	0001ff	ffffffd0	00000001	0506	3	0	456	0	0	0000	00	0	0	0	0
+preview-default-sound-flag	11	01	0001ff	00000000	00000000	0506	1	0	0	0	0	0000	00	0	0	0	0
+availability-below	19	00	0001ff	00000030	00000060	0506	64	14	0	1f4	3	0000	00	0	0	0	0
+availability-equal	19	00	0001ff	00000030	00000060	0506	64	14	0	190	3	0000	00	0	0	0	0
+availability-saturates	19	00	0001ff	00000030	00000060	0506	14	64	0	1f4	3	0000	00	0	0	0	0
