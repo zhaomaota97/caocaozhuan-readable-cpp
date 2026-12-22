@@ -7355,6 +7355,26 @@ python tools/run_action_dialog_mouse_differential.py `
 All fourteen snapshots match with output SHA-256
 `ff0c4ece1e992cb2d06aac433b1f39ee44edc70cdef458c29a0b2905edaf507a`.
 
+The action-dialog-paint suite verifies `0x0046A1A3` with sixteen snapshots.
+Native execution keeps the shipped item painter in place while replacing only
+its resource initialization, global-mode, exit-registration, list, cursor,
+window, palette, tiling, brush, text and record boundaries. The vectors cover
+one-time initialization and reuse, light and dark modes, hover before and after
+the enabled gate, disabled items, window mismatch, tile failure fallback, list
+height and record failure, positive and negative rectangles, qualified class
+colors and item-window rejection. The trace compares event order, transformed
+cursor coordinates, every rectangle, both tile resources, colors, pens, text
+parameters and the region lifetime. Output SHA-256 is
+`35c9e239f905acbb60fca8a848358729e3ab2c20ae556502c49ee33216be9630`.
+
+```powershell
+python tools\\run_action_dialog_paint_differential.py `
+  --exe C:\\Users\\40902\\Desktop\\caocaozhuan-remake\\Ekd5.exe `
+  --working-directory C:\\Users\\40902\\Desktop\\caocaozhuan-remake `
+  --cxx-probe build-win32\\Release\\action_dialog_paint_probe.exe `
+  --output verification\\action-dialog-paint.json
+```
+
 The action-dialog selection commit `0x0046A89E` is differential-verified with
 twelve native snapshots. The suite replaces controller lookup,
 `0x004095E0/0x00409680` state reads and the row-dialog commit. It covers all

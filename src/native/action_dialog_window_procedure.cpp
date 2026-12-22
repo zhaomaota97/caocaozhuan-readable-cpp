@@ -4,6 +4,7 @@
 #include <caocao/native/action_dialog_hit_test.hpp>
 #include <caocao/native/action_dialog_mouse.hpp>
 #include <caocao/native/action_dialog_navigation.hpp>
+#include <caocao/native/action_dialog_paint.hpp>
 #include <caocao/native/action_dialog_reset.hpp>
 #include <caocao/native/action_dialog_selection_notification.hpp>
 #include <caocao/native/action_dialog_sizing.hpp>
@@ -121,8 +122,9 @@ void __cdecl default_reset_469e77() noexcept {
 
 std::uint32_t __fastcall default_paint_46a1a3(
     void* subobject, void*, std::uint32_t lparam) noexcept {
-  return native_entry<std::uint32_t(__fastcall*)(
-      void*, void*, std::uint32_t)>(0x0046A1A3U)(subobject, nullptr, lparam);
+  return paint_action_dialog_item_46a1a3(
+      subobject, nullptr, reinterpret_cast<void*>(
+          static_cast<std::uintptr_t>(lparam)));
 }
 
 std::uint32_t __fastcall default_sizing_46a118(
