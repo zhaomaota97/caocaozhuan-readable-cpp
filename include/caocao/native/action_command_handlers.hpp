@@ -78,6 +78,7 @@ struct ActionCommandHandlerDependencies {
   ActionCommandSequenceWordCallEntry select_runtime_mode_42b7c6;
   ActionCommandSequenceTwoWordCallEntry select_fixed_direct_sound_474a07;
   ActionCommandSequenceTwoWordCallEntry apply_fixed_4b3c80_pair_448524;
+  ActionCommandSequenceTwoWordCallEntry build_pause_pair;
   ActionCommandSequenceTwoWordCallEntry apply_action_record_byte_418c50;
 };
 
@@ -160,6 +161,13 @@ std::uint32_t __cdecl select_fixed_direct_sound_4157b4(
     void* packed_command) noexcept;
 std::uint32_t __cdecl apply_fixed_command_pair_4177b6(
     void* packed_command) noexcept;
+
+// Native function 0x00417535. Parse two selector-2 words, reject either
+// 0x8000 sentinel, require both values below 0x200 and distinct, then request
+// the fixed 0x004B3C80 dialog pause pair.
+std::uint32_t __cdecl request_dialog_pause_actions(
+    void* packed_command) noexcept;
+
 std::uint32_t __cdecl apply_action_record_byte_4135de(
     void* packed_command) noexcept;
 

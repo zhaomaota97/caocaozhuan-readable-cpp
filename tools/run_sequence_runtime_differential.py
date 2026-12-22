@@ -206,6 +206,7 @@ function runVector() {
     runtimeModes: [],
     soundPairs: [],
     commandPairs: [],
+    pausePairs: [],
     actionBytes: [],
   };
 
@@ -337,6 +338,9 @@ function runVector() {
   const command448524Callback = new NativeCallback((self, first, second) => {
     state.commandPairs.push([first & 0xFFFF, second & 0xFF]);
   }, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
+  const pausePair44999FCallback = new NativeCallback((self, first, second) => {
+    state.pausePairs.push([first & 0xFFFF, second & 0xFFFF]);
+  }, 'void', ['pointer', 'uint32', 'uint32'], 'thiscall');
   const action418C50Callback = new NativeCallback((self, value) => {
     const recordOffset = self.sub(moduleBase).toUInt32() - 0xA1B68;
     state.actionBytes.push([recordOffset / 0x48, value & 0xFF]);
@@ -365,7 +369,7 @@ function runVector() {
                  render428B11, fade41E405, fixed45503FCallback,
                  window41A1B0Callback, runtime42B7C6Callback,
                  sound474A07Callback, command448524Callback,
-                 action418C50Callback);
+                 pausePair44999FCallback, action418C50Callback);
 
   Interceptor.replace(moduleBase.add(0x81020), freeCallback);
   Interceptor.replace(moduleBase.add(0x7C74E), ddeCallback);
@@ -451,6 +455,9 @@ function runVector() {
   }
   if (vector.address === 0x4177B6) {
     Interceptor.replace(moduleBase.add(0x48524), command448524Callback);
+  }
+  if (vector.address === 0x417535) {
+    Interceptor.replace(moduleBase.add(0x4999F), pausePair44999FCallback);
   }
   if (vector.address === 0x4135DE) {
     Interceptor.replace(moduleBase.add(0x18C50), action418C50Callback);
@@ -649,6 +656,7 @@ function runVector() {
              vector.address === 0x4157B4 ||
              vector.address === 0x4158AF ||
              vector.address === 0x4172BB ||
+             vector.address === 0x417535 ||
              vector.address === 0x4176BC ||
              vector.address === 0x4177B6 ||
              vector.address === 0x413BD1 ||
@@ -730,6 +738,11 @@ function runVector() {
       record.add(0x42).writeU16(vector.setup & 0xFFFF);
       record.add(0x44).writeU16(0x4C);
       record.add(0x46).writeU16(vector.version & 0xFFFF);
+    } else if (vector.address === 0x417535) {
+      record.add(0x40).writeU16(2);
+      record.add(0x42).writeU16(vector.version & 0xFFFF);
+      record.add(0x44).writeU16(2);
+      record.add(0x46).writeU16(vector.mode & 0xFFFF);
     } else if (vector.address === 0x411D63 ||
                vector.address === 0x411D8E ||
                vector.address === 0x4121ED ||
@@ -925,6 +938,8 @@ function runVector() {
       pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
   handlerText += ';actionByte=[' + state.actionBytes.map(
       pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
+  handlerText += ';pausePair=[' + state.pausePairs.map(
+      pair => hex8(pair[0]) + ':' + hex8(pair[1])).join(',') + ']';
   return vector.caseName + '\t' + hex8(vector.address) + '\t' +
       hex8(returned) + '\treturn=' + hex8(returned) +
       ';flag=' + hex8(object.add(0x34).readU32()) +
@@ -1095,7 +1110,8 @@ def main():
             '0x004134C9', '0x00413567', '0x004135DE', '0x00413652',
             '0x00413BD1', '0x00413C0E', '0x00413EBD', '0x00414257',
             '0x00415771', '0x004157B4', '0x004158AF', '0x00416C97',
-            '0x004172BB', '0x004175E8', '0x004176A8', '0x004176BC',
+            '0x004172BB', '0x00417535', '0x004175E8', '0x004176A8',
+            '0x004176BC',
             '0x004177B6',
             '0x00413A05', '0x00413A5A', '0x00413AB4', '0x00413B07',
             '0x00415CBF',

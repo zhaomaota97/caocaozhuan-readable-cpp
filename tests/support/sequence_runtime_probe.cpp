@@ -75,6 +75,7 @@ struct FakeRuntime {
   std::vector<std::uint32_t> runtime_modes_42b7c6;
   std::vector<std::array<std::uint32_t, 2>> sound_474a07;
   std::vector<std::array<std::uint32_t, 2>> fixed_448524;
+  std::vector<std::array<std::uint32_t, 2>> pause_pairs;
   std::vector<std::array<std::uint32_t, 2>> action_bytes_418c50;
   std::uint8_t mode = 0;
 };
@@ -231,6 +232,11 @@ void __cdecl fixed_448524(std::uint32_t first, std::uint32_t second) noexcept {
   fake.fixed_448524.push_back({first, second});
 }
 
+void __cdecl pause_pair(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  fake.pause_pairs.push_back({first, second});
+}
+
 void __cdecl action_418c50(std::uint32_t first, std::uint32_t second) noexcept {
   fake.action_bytes_418c50.push_back({first, second});
 }
@@ -265,6 +271,7 @@ void install_handler_probe_dependencies() {
   hooks.select_runtime_mode_42b7c6 = &runtime_mode_42b7c6;
   hooks.select_fixed_direct_sound_474a07 = &sound_474a07;
   hooks.apply_fixed_4b3c80_pair_448524 = &fixed_448524;
+  hooks.build_pause_pair = &pause_pair;
   hooks.apply_action_record_byte_418c50 = &action_418c50;
 }
 
@@ -780,6 +787,13 @@ void setup_action_handler_vector(
     store_u16(command, 0x04, 0x4c);
     store_u16(command, 0x06,
               static_cast<std::uint16_t>(vector.version));
+  } else if (vector.address == 0x00417535U) {
+    store_u16(command, 0x00, 2);
+    store_u16(command, 0x02,
+              static_cast<std::uint16_t>(vector.version));
+    store_u16(command, 0x04, 2);
+    store_u16(command, 0x06,
+              static_cast<std::uint16_t>(vector.mode));
   } else if (vector.address == 0x00411748U) {
     store_u16(command, 0x00, 0x26);
     store_u16(command, 0x02, static_cast<std::uint16_t>(vector.version));
@@ -972,6 +986,7 @@ std::string snapshot(const Vector& vector) {
              vector.address == 0x004157B4U ||
              vector.address == 0x004158AFU ||
              vector.address == 0x004172BBU ||
+             vector.address == 0x00417535U ||
              vector.address == 0x004177B6U ||
              vector.address == 0x004176BCU ||
              vector.address == 0x00413BD1U ||
@@ -1015,6 +1030,9 @@ std::string snapshot(const Vector& vector) {
           object.data());
     } else if (vector.address == 0x004172BBU) {
       returned = caocao::native::release_indexed_fixed_entries_4172bb(
+          object.data());
+    } else if (vector.address == 0x00417535U) {
+      returned = caocao::native::request_dialog_pause_actions(
           object.data());
     } else if (vector.address == 0x004177B6U) {
       returned = caocao::native::apply_fixed_command_pair_4177b6(
@@ -1225,6 +1243,14 @@ std::string snapshot(const Vector& vector) {
     if (index != 0) output << ',';
     output << hex8(fake.action_bytes_418c50[index][0]) << ':'
            << hex8(fake.action_bytes_418c50[index][1]);
+  }
+  output << ']';
+  output << ';' << 'p' << 'a' << 'u' << 's' << 'e' << 'P' << 'a'
+         << 'i' << 'r' << '=' << '[';
+  for (std::size_t index = 0; index < fake.pause_pairs.size(); ++index) {
+    if (index != 0) output << ',';
+    output << hex8(fake.pause_pairs[index][0]) << ':'
+           << hex8(fake.pause_pairs[index][1]);
   }
   output << ']';
   return output.str();

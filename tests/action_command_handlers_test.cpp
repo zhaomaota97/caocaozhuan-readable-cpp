@@ -61,6 +61,7 @@ struct Trace {
   std::vector<std::uint32_t> runtime_modes_42b7c6;
   std::vector<std::array<std::uint32_t, 2>> sound_474a07;
   std::vector<std::array<std::uint32_t, 2>> fixed_448524;
+  std::vector<std::array<std::uint32_t, 2>> pause_pairs;
   std::vector<std::array<std::uint32_t, 2>> action_bytes_418c50;
 };
 
@@ -209,6 +210,11 @@ void __cdecl fixed_448524_entry(
   trace.fixed_448524.push_back({first, second});
 }
 
+void __cdecl pause_pair_entry(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  trace.pause_pairs.push_back({first, second});
+}
+
 void __cdecl action_418c50_entry(
     std::uint32_t first, std::uint32_t second) noexcept {
   trace.action_bytes_418c50.push_back({first, second});
@@ -251,6 +257,7 @@ void install_trace() {
   hooks.select_runtime_mode_42b7c6 = &runtime_mode_42b7c6_entry;
   hooks.select_fixed_direct_sound_474a07 = &sound_474a07_entry;
   hooks.apply_fixed_4b3c80_pair_448524 = &fixed_448524_entry;
+  hooks.build_pause_pair = &pause_pair_entry;
   hooks.apply_action_record_byte_418c50 = &action_418c50_entry;
 }
 
@@ -478,7 +485,12 @@ int main() {
   reset_action_command_handler_dependencies();
 
   const auto check = [](bool condition) {
-    if (!condition) std::exit(2);
+    static std::size_t index = 0;
+    ++index;
+    if (!condition) {
+      std::cerr << index << '\n';
+      std::exit(2);
+    }
   };
   install_trace();
   std::memset(global_state_4b0770(), 0, 0x30);
@@ -814,6 +826,31 @@ int main() {
   trace.parsed_values = {0x18000U};
   trace.parsed_index = 0;
   check(apply_fixed_command_pair_4177b6(object.data()) == 5U);
+
+  trace.parsed_values = {0x12340001U, 0x56780002U};
+  trace.parsed_index = 0;
+  check(request_dialog_pause_actions(object.data()) == 1U);
+  check(trace.parse_selector == 2U);
+  check(trace.pause_pairs ==
+        std::vector<std::array<std::uint32_t, 2>>{{1U, 2U}});
+  trace.parsed_values = {0x12348000U, 2U};
+  trace.parsed_index = 0;
+  check(request_dialog_pause_actions(object.data()) == 5U);
+  check(trace.pause_pairs.size() == 1U);
+  trace.parsed_values = {1U, 0x56788000U};
+  trace.parsed_index = 0;
+  check(request_dialog_pause_actions(object.data()) == 5U);
+  check(trace.pause_pairs.size() == 1U);
+  trace.parsed_values = {0x200U, 2U};
+  trace.parsed_index = 0;
+  check(request_dialog_pause_actions(object.data()) == 0U);
+  trace.parsed_values = {1U, 0x201U};
+  trace.parsed_index = 0;
+  check(request_dialog_pause_actions(object.data()) == 0U);
+  trace.parsed_values = {0x12340007U, 0x56780007U};
+  trace.parsed_index = 0;
+  check(request_dialog_pause_actions(object.data()) == 0U);
+  check(trace.pause_pairs.size() == 1U);
 
   trace.parsed_values = {5U, 0x1234U};
   trace.parsed_index = 0;

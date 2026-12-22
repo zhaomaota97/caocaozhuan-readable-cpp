@@ -1,0 +1,9 @@
+case	address	setup	version	mode	dde_present	first_result	second_result
+request_dialog_pause_actions_normal	0x00417535	2	0x0001	0x0002	0	0	0
+request_dialog_pause_actions_first_sentinel	0x00417535	2	0x8000	0x0002	0	0	0
+request_dialog_pause_actions_second_sentinel	0x00417535	2	0x0001	0x8000	0	0	0
+request_dialog_pause_actions_first_boundary	0x00417535	2	0x01FF	0x01FE	0	0	0
+request_dialog_pause_actions_second_boundary	0x00417535	2	0x0001	0x01FF	0	0	0
+request_dialog_pause_actions_first_too_large	0x00417535	2	0x0200	0x0002	0	0	0
+request_dialog_pause_actions_second_too_large	0x00417535	2	0x0001	0x0201	0	0	0
+request_dialog_pause_actions_equal	0x00417535	2	0x0007	0x0007	0	0	0

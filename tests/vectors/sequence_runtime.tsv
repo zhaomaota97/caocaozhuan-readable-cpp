@@ -333,6 +333,14 @@ select_fixed_direct_sound_second_sentinel	0x004157B4	0x2345	0x80000000	0	0	0	0
 apply_fixed_command_pair_normal	0x004177B6	0x2345	0x6789	0	0	0	0
 apply_fixed_command_pair_first_sentinel	0x004177B6	0x8000	0x6789	0	0	0	0
 apply_fixed_command_pair_second_sentinel	0x004177B6	0x2345	0x8000	0	0	0	0
+request_dialog_pause_actions_normal	0x00417535	2	0x0001	0x0002	0	0	0
+request_dialog_pause_actions_first_sentinel	0x00417535	2	0x8000	0x0002	0	0	0
+request_dialog_pause_actions_second_sentinel	0x00417535	2	0x0001	0x8000	0	0	0
+request_dialog_pause_actions_first_boundary	0x00417535	2	0x01FF	0x01FE	0	0	0
+request_dialog_pause_actions_second_boundary	0x00417535	2	0x0001	0x01FF	0	0	0
+request_dialog_pause_actions_first_too_large	0x00417535	2	0x0200	0x0002	0	0	0
+request_dialog_pause_actions_second_too_large	0x00417535	2	0x0001	0x0201	0	0	0
+request_dialog_pause_actions_equal	0x00417535	2	0x0007	0x0007	0	0	0
 apply_action_record_byte_normal	0x004135DE	5	0x1234	0	0	0	0
 apply_action_record_byte_index_sentinel	0x004135DE	0x8000	0x1234	0	0	0	0
 apply_action_record_byte_value_sentinel	0x004135DE	5	0x8000	0	0	0	0

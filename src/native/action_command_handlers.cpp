@@ -256,6 +256,13 @@ void __cdecl default_apply_fixed_4b3c80_pair_448524(
       nullptr, first, second);
 }
 
+void __cdecl default_build_pause_pair(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  build_dialog_pause_pair(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
+      nullptr, first, second);
+}
+
 void __cdecl default_apply_action_record_byte_418c50(
     std::uint32_t index, std::uint32_t value) noexcept {
   using RawEntry = void(__fastcall*)(
@@ -302,6 +309,7 @@ constexpr ActionCommandHandlerDependencies kDefaultDependencies = {
     &default_select_runtime_mode_42b7c6,
     &default_select_fixed_direct_sound_474a07,
     &default_apply_fixed_4b3c80_pair_448524,
+    &default_build_pause_pair,
     &default_apply_action_record_byte_418c50,
 };
 
@@ -803,6 +811,26 @@ std::uint32_t __cdecl apply_fixed_command_pair_4177b6(
   hooks.apply_fixed_4b3c80_pair_448524(
       static_cast<std::uint16_t>(first),
       static_cast<std::uint8_t>(second));
+  return 1U;
+}
+
+std::uint32_t __cdecl request_dialog_pause_actions(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto first = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
+
+  const auto second = hooks.parse(packed_command, nullptr, 2U);
+  if (static_cast<std::uint16_t>(second) == 0x8000U) return 5U;
+
+  const auto first_word = static_cast<std::uint16_t>(first);
+  const auto second_word = static_cast<std::uint16_t>(second);
+  if (first_word >= 0x200U || second_word >= 0x200U ||
+      first_word == second_word) {
+    return 0U;
+  }
+
+  hooks.build_pause_pair(first_word, second_word);
   return 1U;
 }
 

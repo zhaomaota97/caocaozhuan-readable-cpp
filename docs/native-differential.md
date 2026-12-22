@@ -8469,6 +8469,27 @@ python tools\run_dialog_icon_render_differential.py `
 All forty-one snapshots match with output SHA-256
 `4cf6924d9f3f19469646c8a4e2579150979cbd369e1c780fd3cf7ee2c768dd71`.
 
+The dialog-pause command `0x00417535` is differential-verified with eight
+native snapshots. The shipped command body remains in place while the fixed
+pair builder `0x0044999F` is intercepted. Coverage includes both low-word
+`0x8000` sentinels, the `0x1FF` accepted and `0x200` rejected boundaries, an
+oversized second operand, equal operands, exact parse ordering and pair
+arguments. The focused C++ test additionally verifies that differing high
+dwords do not affect the native low-word comparison.
+
+```powershell
+python tools\run_sequence_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\sequence_runtime_probe.exe `
+  --vectors tests\vectors\sequence_runtime_417535.tsv `
+  --suite sequence-runtime-417535 `
+  --output verification\sequence-runtime-417535.json
+```
+
+All eight snapshots match with output SHA-256
+`d321160d7685ea3bedd262be916288b323ca8029a5ce61f79dd74c3ad5d96f9f`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
