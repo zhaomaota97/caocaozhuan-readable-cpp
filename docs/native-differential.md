@@ -6500,3 +6500,20 @@ python tools/run_action_record_stat_value_differential.py `
 
 All eighteen snapshots match with output SHA-256
 `b1deb3993a8f0ea578742078c45ee0c71d07be2bf1fcf977ba825f9f8b75a515`.
+
+The signed action-panel difference formatter `0x004693CD` is
+differential-verified with eleven native snapshots. It proves the empty-string
+copy branch and the exact `+%d`/`%d` format strings over zero, positive and
+negative values, byte boundaries and both 32-bit integer limits, and verifies
+that the original returns the caller's buffer pointer unchanged.
+
+```powershell
+python tools/run_action_delta_format_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_delta_format_probe.exe `
+  --output verification/action-delta-format.json
+```
+
+All eleven snapshots match with output SHA-256
+`197c6412846867894e96d3b6296d0f1b8d14ee869275035c311f11f6d705298b`.

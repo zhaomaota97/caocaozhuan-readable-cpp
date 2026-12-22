@@ -1,0 +1,12 @@
+name	difference
+zero	00000000
+positive-one	00000001
+negative-one	ffffffff
+minimum	80000000
+maximum	7fffffff
+positive-two	00000002
+negative-two	fffffffe
+positive-127	0000007f
+negative-128	ffffff80
+positive-1000	000003e8
+negative-1000	fffffc18
