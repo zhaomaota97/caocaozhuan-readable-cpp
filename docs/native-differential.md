@@ -7183,3 +7183,25 @@ python tools/run_action_dialog_record_insert_differential.py `
 
 All six snapshots match with output SHA-256
 `9ac036f53922f5c074a5c7b2e5020b4c5d4698e35ab7d92e20e4069ee9be61dd`.
+
+The action-dialog action commit `0x0046BEFB` is differential-verified with nine
+native snapshots. The suite replaces controller lookup `0x004065F0`, record
+count `0x0040D6E0`, both fixed-state sound dispatches `0x004746AD`, removal
+`0x00468CDC`, action notification `0x0046942A`, overview dispatch `0x004698AF`,
+word masking `0x00409500`, toggle `0x00479A01` and list layout `0x004640CD`.
+It compares the low-byte action gate, lookup rejection, the strict 199/200
+record boundary, sound-before-removal ordering, removal failure, both
+receiver-relative object dereferences and the complete successful-update call
+order. The machine code also establishes that the two Ghidra
+`CRichEditView::OnUpdateCharBold` labels are fixed-state direct-sound calls.
+
+```powershell
+python tools/run_action_dialog_action_commit_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_action_commit_probe.exe `
+  --output verification/action-dialog-action-commit.json
+```
+
+All nine snapshots match with output SHA-256
+`99fa22f795cf884e84ac94183c6187b5738f44a517131cf152b038fa108eb16a`.

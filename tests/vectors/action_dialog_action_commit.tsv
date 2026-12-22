@@ -1,0 +1,10 @@
+name	action	lookup	count	remove	word
+action-three	00000003	00	00	01	00000abc
+negative-action	ffffffff	00	00	01	00000abc
+high-byte-masked	12345602	fe	c8	01	00000abc
+lookup-ff	00000001	ff	00	01	00000abc
+limit-199	00000000	00	c7	01	00000abc
+success-limit-200	00000001	00	c8	01	00000abc
+remove-failure	00000000	00	c8	00	00000abc
+count-255	00000002	00	ff	01	00000def
+lookup-high-byte	00000000	fe	00	01	00000abc
