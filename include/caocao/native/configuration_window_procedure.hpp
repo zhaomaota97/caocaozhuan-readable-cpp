@@ -38,6 +38,8 @@ using ConfigurationWindowUpdateEntry = std::int32_t (__stdcall*)(
 using ConfigurationWindowCountEntry = std::uint8_t (__cdecl*)() noexcept;
 using ConfigurationWindowDescriptorEntry = std::intptr_t (__cdecl*)(
     std::uint32_t selector) noexcept;
+using ConfigurationWindowSelectionStoreEntry = void (__cdecl*)(
+    std::uint32_t selection) noexcept;
 
 struct ConfigurationWindowDependencies {
   ConfigurationWindowGetItemEntry get_item;
@@ -61,6 +63,7 @@ struct ConfigurationWindowDependencies {
   ConfigurationWindowListDrawEntry draw_list_item_71fde;
   ConfigurationWindowCountEntry item_count_41c3b0;
   ConfigurationWindowDescriptorEntry item_descriptor_40af14;
+  ConfigurationWindowSelectionStoreEntry store_selection_49773c;
 };
 
 ConfigurationWindowDependencies&
@@ -81,12 +84,24 @@ std::intptr_t __stdcall configuration_window_procedure_41badd(
 void __cdecl initialize_configuration_window_controls_41bdb1(
     void* parent) noexcept;
 
+// Native function 0x0041C069. Dispatch the selection dialog's fixed
+// initialization, command, draw/color and IME messages. Commands 0x403,
+// 0x404, 0x422 and 0x423 end the dialog and store selections 0 through 3;
+// only the 0x423 command returns one. The draw and IME paths return one.
+std::intptr_t __stdcall selection_window_procedure_41c069(
+    void* parent, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept;
+
 std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam,
     const ConfigurationWindowDependencies& dependencies) noexcept;
 void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
     void* parent,
+    const ConfigurationWindowDependencies& dependencies) noexcept;
+std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
+    void* parent, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam,
     const ConfigurationWindowDependencies& dependencies) noexcept;
 
 }  // namespace caocao::native

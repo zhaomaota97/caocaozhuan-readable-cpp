@@ -24,6 +24,7 @@ namespace {
 
 constexpr std::uint32_t kConfigurationStateAddress = 0x004B0770U;
 constexpr std::uint32_t kResourceModeStateAddress = 0x00492E20U;
+constexpr std::uint32_t kSelectionStateAddress = 0x0049773CU;
 
 struct StateMaskItem {
   std::int32_t identifier;
@@ -121,6 +122,11 @@ std::intptr_t __cdecl system_item_descriptor(
       initialization_block_pointer_offset_40af14(selector));
 }
 
+void __cdecl system_store_selection(std::uint32_t selection) noexcept {
+  *reinterpret_cast<volatile std::uint32_t*>(
+      static_cast<std::uintptr_t>(kSelectionStateAddress)) = selection;
+}
+
 constexpr ConfigurationWindowDependencies kDefaultDependencies = {
     &system_get_item,
     &system_send_message,
@@ -143,6 +149,7 @@ constexpr ConfigurationWindowDependencies kDefaultDependencies = {
     &draw_window_list_item_default_471fde,
     &constant_41c3b0,
     &system_item_descriptor,
+    &system_store_selection,
 };
 
 ConfigurationWindowDependencies dependencies = kDefaultDependencies;
@@ -192,6 +199,13 @@ void __cdecl initialize_configuration_window_controls_41bdb1(
     void* parent) noexcept {
   initialize_configuration_window_controls_41bdb1_with_dependencies(
       parent, dependencies);
+}
+
+std::intptr_t __stdcall selection_window_procedure_41c069(
+    void* parent, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  return selection_window_procedure_41c069_with_dependencies(
+      parent, message, wparam, lparam, dependencies);
 }
 
 std::intptr_t __stdcall configuration_window_procedure_41badd_with_dependencies(
@@ -294,6 +308,66 @@ void __cdecl initialize_configuration_window_controls_41bdb1_with_dependencies(
   const auto mode = hooks.read_resource_mode_40b8b0(
       state_pointer(kResourceModeStateAddress), nullptr);
   (void)hooks.send_message(mode_item, 0x014EU, mode, 0);
+}
+
+std::intptr_t __stdcall selection_window_procedure_41c069_with_dependencies(
+    void* parent, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam,
+    const ConfigurationWindowDependencies& hooks) noexcept {
+  switch (message) {
+    case 0x0110U:
+      return 1;
+    case 0x002BU:
+      hooks.draw_list_item_71fde(
+          reinterpret_cast<void*>(lparam), 1, nullptr);
+      return 1;
+    case 0x0138U:
+      hooks.draw_styled_border_7158b(
+          reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
+          1, nullptr);
+      return 1;
+    case 0x0136U:
+      hooks.draw_border_7128b(
+          reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
+          1, nullptr);
+      return 1;
+    case 0x0135U:
+      hooks.draw_owner_button_71981(
+          reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
+          1, nullptr, nullptr);
+      return 1;
+    case 0x0111U: {
+      const auto identifier = static_cast<std::uint32_t>(wparam & 0xffffU);
+      switch (identifier) {
+        case 0x0403U:
+          (void)hooks.end_dialog(parent, 1);
+          hooks.store_selection_49773c(0U);
+          return 0;
+        case 0x0404U:
+          (void)hooks.end_dialog(parent, 1);
+          hooks.store_selection_49773c(1U);
+          return 0;
+        case 0x0422U:
+          (void)hooks.end_dialog(parent, 1);
+          hooks.store_selection_49773c(2U);
+          return 0;
+        case 0x0423U:
+          (void)hooks.end_dialog(parent, 1);
+          hooks.store_selection_49773c(3U);
+          return 1;
+        default:
+          return 0;
+      }
+    }
+    case 0x030FU:
+      hooks.reparent_47252b(parent);
+      return 1;
+    case 0x0311U:
+      hooks.repaint_47257e(parent, wparam);
+      return 1;
+    default:
+      return 0;
+  }
 }
 
 }  // namespace caocao::native

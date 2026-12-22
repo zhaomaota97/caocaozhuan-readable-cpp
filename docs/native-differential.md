@@ -7937,3 +7937,12 @@ python tools\run_configuration_window_procedure_differential.py `
 
 All twelve snapshots match with output SHA-256
 `51944a8ac75699b0e59312198a7004b3ecd298d5c5ad997d1cf6ea982601e268`.
+
+The selection-dialog procedure `0x0041C069` extends this suite with twelve more
+native snapshots. It verifies initialization, owner draw, all three
+`WM_CTLCOLOR*` paths, both IME messages, the four command identifiers and an
+unknown message. Every command is matched only through the low 16 bits of
+`wParam`, ends the dialog before writing global `0x0049773C`, and only command
+`0x423` returns one. The updated suite has twenty-four snapshots and output
+SHA-256
+`db777717893ce5d9428dc1a07f22f3385df7a25fdf0a8046445e44815fc8dc9a`.

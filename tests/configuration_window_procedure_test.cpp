@@ -15,7 +15,7 @@ int main() {
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR
       "/tests/vectors/configuration_window_procedure.tsv");
-  if (vectors.size() != 12U) return 1;
+  if (vectors.size() != 24U) return 1;
 
   const auto initialize = run(vectors[0]);
   if (!contains(initialize,
@@ -87,5 +87,42 @@ int main() {
                 "repaint:window=00001777:ignored=0000002a;"
                 "output=00000000")) return 30;
   if (run(vectors[11]) != "output=00000000") return 31;
+
+  if (run(vectors[12]) !=
+      "output=00000001;selection=f0f0f0f0") return 40;
+  if (run(vectors[13]) !=
+      "draw-list:item=00002000:mode=00000001:point=00000000;"
+      "output=00000001;selection=f0f0f0f0") return 41;
+  if (run(vectors[14]) !=
+      "draw-styled:dc=00003001:window=00003002:mode=00000001:"
+      "rectangle=00000000;output=00000001;selection=f0f0f0f0") return 42;
+  if (run(vectors[15]) !=
+      "draw-border:dc=00003003:window=00003004:mode=00000001:"
+      "rectangle=00000000;output=00000001;selection=f0f0f0f0") return 43;
+  if (run(vectors[16]) !=
+      "draw-owner:dc=00003005:window=00003006:mode=00000001:"
+      "parameters=00000000:rectangle=00000000;"
+      "output=00000001;selection=f0f0f0f0") return 44;
+  if (run(vectors[17]) !=
+      "reparent:parent=00001777;output=00000001;"
+      "selection=f0f0f0f0") return 45;
+  if (run(vectors[18]) !=
+      "repaint:window=00001777:ignored=0000002a;"
+      "output=00000001;selection=f0f0f0f0") return 46;
+  if (run(vectors[19]) !=
+      "end-dialog:result=00000001;output=00000000;"
+      "selection=00000000") return 47;
+  if (run(vectors[20]) !=
+      "end-dialog:result=00000001;output=00000000;"
+      "selection=00000001") return 48;
+  if (run(vectors[21]) !=
+      "end-dialog:result=00000001;output=00000000;"
+      "selection=00000002") return 49;
+  if (run(vectors[22]) !=
+      "end-dialog:result=00000001;output=00000001;"
+      "selection=00000003") return 50;
+  if (run(vectors[23]) !=
+      "end-dialog:result=00000001;output=00000000;"
+      "selection=00000000") return 51;
   return 0;
 }

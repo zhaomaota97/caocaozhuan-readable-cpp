@@ -217,7 +217,10 @@ const procedure = new NativeFunction(
     'stdcall');
 const initialize = new NativeFunction(
     address(0x41bdb1), 'void', ['pointer'], 'mscdecl');
-keepAlive.push(procedure, initialize);
+const selectionProcedure = new NativeFunction(
+    address(0x41c069), 'int', ['pointer', 'uint', 'uint', 'pointer'],
+    'stdcall');
+keepAlive.push(procedure, initialize, selectionProcedure);
 
 function snapshot(vector) {
   current = vector;
@@ -229,6 +232,12 @@ function snapshot(vector) {
                        ptr(vector.lparam >>> 0)) & 0xffffffff;
   } else if (vector.function === 0x41bdb1) {
     initialize(parent);
+  } else if (vector.function === 0x41c069) {
+    address(0x49773c).writeU32(0xf0f0f0f0);
+    output = selectionProcedure(parent, vector.message, vector.wparam,
+                                ptr(vector.lparam >>> 0)) & 0xffffffff;
+    return events + 'output=' + hex32(output) + ';selection=' +
+           hex32(address(0x49773c).readU32());
   } else {
     return 'unsupported-function';
   }

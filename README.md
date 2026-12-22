@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred fifty-one of 2,968 behaviour-bearing native functions
+Two thousand two hundred fifty-two of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 717 untranslated functions; no function is marked draft or
+inventory is 716 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -118,6 +118,14 @@ initialization, button and combo notifications, owner draw, the three
 caught reversed edit/button color branches and the required item-count requery
 on every list-loop condition. Output SHA-256 is
 `51944a8ac75699b0e59312198a7004b3ecd298d5c5ad997d1cf6ea982601e268`.
+
+The adjacent selection-dialog procedure `0x0041C069` is also
+differential-verified. Its twelve native snapshots cover initialization, owner
+draw, all three color paths, both IME messages, the four selection commands and
+an unknown message. The suite proves low-16-bit command matching, dialog closure
+before the global selection store, and the distinctive return value of command
+`0x423`. The combined twenty-four-snapshot output SHA-256 is
+`db777717893ce5d9428dc1a07f22f3385df7a25fdf0a8046445e44815fc8dc9a`.
 
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random

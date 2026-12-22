@@ -144,7 +144,7 @@ def main():
             'cxxProbeSha256': sha256(probe),
             'vectorCount': len(vectors),
             'outputSha256': output_digest,
-            'functions': ['0x0041BADD', '0x0041BDB1'],
+            'functions': ['0x0041BADD', '0x0041BDB1', '0x0041C069'],
         }, indent=2) + '\n', encoding='utf-8')
     print('PASS: ' + str(len(vectors)) +
           ' configuration-window snapshots match')

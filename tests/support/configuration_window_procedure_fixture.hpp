@@ -30,6 +30,7 @@ struct Context {
   const Vector* vector{nullptr};
   const caocao::native::ConfigurationWindowDependencies* hooks{nullptr};
   std::string events;
+  std::uint32_t selection{0};
 };
 
 inline Context& context() {
@@ -149,6 +150,10 @@ inline void __cdecl set_session_end(
         ":state=" + fixed(static_cast<std::uint32_t>(ending != 0)));
 }
 
+inline void __cdecl store_selection(std::uint32_t selection) noexcept {
+  context().selection = selection;
+}
+
 inline void __cdecl apply_selection(void* parent) noexcept {
   event("apply-selection:parent=" + fixed(pointer_value(parent)));
 }
@@ -259,6 +264,7 @@ inline std::string run(const Vector& vector) {
   auto& ctx = context();
   ctx.vector = &vector;
   ctx.events.clear();
+  ctx.selection = 0xF0F0F0F0U;
   reset_configuration_window_dependencies();
   auto& deps = configuration_window_dependencies();
   deps.get_item = &get_item;
@@ -282,6 +288,7 @@ inline std::string run(const Vector& vector) {
   deps.draw_list_item_71fde = &draw_list;
   deps.item_count_41c3b0 = &item_count;
   deps.item_descriptor_40af14 = &item_descriptor;
+  deps.store_selection_49773c = &store_selection;
   ctx.hooks = &deps;
 
   const auto parent = item_pointer(0x777U);
@@ -292,6 +299,10 @@ inline std::string run(const Vector& vector) {
         static_cast<std::intptr_t>(vector.lparam)));
   } else if (vector.function == 0x0041BDB1) {
     run_initialize(parent, deps);
+  } else if (vector.function == 0x0041C069) {
+    output = static_cast<std::uint32_t>(selection_window_procedure_41c069(
+        parent, vector.message, vector.wparam,
+        static_cast<std::intptr_t>(vector.lparam)));
   } else {
     reset_configuration_window_dependencies();
     ctx.hooks = nullptr;
@@ -299,7 +310,11 @@ inline std::string run(const Vector& vector) {
   }
   reset_configuration_window_dependencies();
   ctx.hooks = nullptr;
-  return ctx.events + "output=" + fixed(output);
+  auto result = ctx.events + "output=" + fixed(output);
+  if (vector.function == 0x0041C069) {
+    result += ";selection=" + fixed(ctx.selection);
+  }
+  return result;
 }
 
 }  // namespace configuration_window_procedure_test_support
