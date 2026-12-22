@@ -6713,3 +6713,25 @@ python tools/run_action_panel_secondary_differential.py `
 
 All twelve snapshots match with output SHA-256
 `2f9728f217a577d970b308409dd1b1488506ec0bd1c3235afdda4368aa7adc4a`.
+
+The action-panel score updater `0x00405E03` is differential-verified with
+fifteen native snapshots. The suite replaces the two lane fills, class and
+marker probes, combat score, attack and movement readers, condition ratio,
+random predicate, three score bars and the fixed gate. It covers an empty list,
+random misses and hits, `'9'`, `':'` at zero and nonzero byte `+0x608`, signed
+negative truncation, `'<'` movement transfers including the zero-movement
+fallback, attack caps below, equal to and above the score, and one-, two- and
+three-candidate maximum propagation. The final state compares all three attack,
+movement and score lanes, byte one, dword `+0x604`, both maximum dwords and the
+bytes immediately after both cleared lanes.
+
+```powershell
+python tools/run_action_panel_update_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_panel_update_probe.exe `
+  --output verification/action-panel-update.json
+```
+
+All fifteen snapshots match with output SHA-256
+`efd0e886cf4c2fcf222e8974fdef2811b4984b4e53f13556618c6f5309ff6208`.
