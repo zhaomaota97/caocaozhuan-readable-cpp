@@ -6427,3 +6427,21 @@ python tools/run_action_record_apply_differential.py `
 
 All twenty snapshots match with output SHA-256
 `1112151fdc986543ad6e4b3e1a5c12e52be723611716e8020992321bcc20d9e9`.
+
+The action-record availability check `0x00468C09` is differential-verified with
+fourteen native snapshots. The suite replaces the record selector, selectability
+predicate, cost reader and shared-state reader, then compares the ordered trace
+and result for negative and maximum indices, predicate zero and high-bit truth,
+equal and unequal affordability, zero costs and totals, high action bytes,
+maximum 32-bit values and high-word indices.
+
+```powershell
+python tools/run_action_record_availability_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_record_availability_probe.exe `
+  --output verification/action-record-availability.json
+```
+
+All fourteen snapshots match with output SHA-256
+`381615656fa15a198c30e23fdaddbff4f67deaa4ca105d1b5be1db213448e9c9`.
