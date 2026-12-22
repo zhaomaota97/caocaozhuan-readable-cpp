@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand one hundred seventy-eight of 2,968 behaviour-bearing native functions
+Two thousand one hundred eighty of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 790 untranslated functions; no function is marked draft or
+inventory is 788 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -239,6 +239,13 @@ The action-unit label dispatcher `0x00462174` is differential-verified with six
 native snapshots. It preserves the active-definition predicate, the `0xFF`
 bypass, full signed index forwarding and the original empty `wsprintfA`
 fallback for inactive or missing definitions.
+
+The action-sound dispatcher `0x0041DC43` is differential-verified with twelve
+native snapshots. It preserves the initialization call, all six action-family
+branches, the optional configuration-binding decrement, and both ordered action
+class refreshes. The result marker `0x0043DDA8` is verified with five snapshots
+for its fixed sound state, object unit byte, mode one/restart zero arguments and
+conditional bit-6 update.
 
 The compiler adjustor thunk `0x00480BD0` is differential-verified with eight
 native snapshots. The naked reconstruction preserves the two pops, stack-dword

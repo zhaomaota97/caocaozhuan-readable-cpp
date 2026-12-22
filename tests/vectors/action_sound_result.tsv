@@ -1,0 +1,6 @@
+name	sound	unit	result	initial_bits
+success	57	02	00000001	00
+success-existing-bits	58	03	ffffffff	11
+success-existing-six	59	04	00000002	06
+failure	5a	05	00000000	20
+failure-high	5b	ff	80000000	ff

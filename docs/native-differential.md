@@ -6793,3 +6793,37 @@ python tools/run_action_unit_label_differential.py `
 
 All six snapshots match with output SHA-256
 `bebd155ad0c33c1ec89f5f8449daa24f6d77eb306b0aafd8c0399972ebed54be`.
+
+The action-sound dispatcher `0x0041DC43` is differential-verified with twelve
+native snapshots. The suite executes the shipped thiscall entry and replaces its
+initializer, seven family handlers, configuration decrement, class lookup and
+action toggle. It covers every dispatch branch, an unknown code, zero and
+nonzero result dwords, skipped and performed configuration decrements, both
+class refreshes in native order and a negative mode value.
+
+```powershell
+python tools/run_action_sound_dispatch_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_sound_dispatch_probe.exe `
+  --output verification/action-sound-dispatch.json
+```
+
+All twelve snapshots match with output SHA-256
+`3288018694be1719dc9cdf327870bb20f2ffb7946fe0ea6ee3af99bd22fb3829`.
+
+The action-sound result marker `0x0043DDA8` is differential-verified with five
+native snapshots. It verifies the fixed state address, sound and object-unit
+forwarding, mode one/restart zero arguments, zero and full-width success results,
+and the conditional marker-6 merge on clean, preset and saturated object bytes.
+
+```powershell
+python tools/run_action_sound_result_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_sound_result_probe.exe `
+  --output verification/action-sound-result.json
+```
+
+All five snapshots match with output SHA-256
+`4cb9e2dcb9bfdf6517650c2e017b72c516845272368ae57c9221256d6871dc81`.

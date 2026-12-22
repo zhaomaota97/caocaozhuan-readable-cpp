@@ -1,6 +1,7 @@
 #include <caocao/native/action_panel_secondary.hpp>
 
 #include <caocao/native/action_record_operations.hpp>
+#include <caocao/native/action_sound_dispatch.hpp>
 #include <caocao/native/action_value_display.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -97,7 +98,7 @@ const ActionPanelSecondaryDependencies kDefaultDependencies = {
     &default_secondary_digit,
     &default_state_zero,
     &default_binding,
-    nullptr,
+    &dispatch_action_sound_41dc43,
     &default_clear_bits,
 };
 

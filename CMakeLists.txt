@@ -127,6 +127,8 @@ add_library(caocao_core
   src/native/action_unit_selection.cpp
   src/native/action_unit_message.cpp
   src/native/action_unit_label.cpp
+  src/native/action_sound_dispatch.cpp
+  src/native/action_sound_result.cpp
   src/native/startup_scene_sequences.cpp
   src/native/startup_attract_loop.cpp
   src/native/startup_frame_render.cpp
@@ -1703,6 +1705,32 @@ if(BUILD_TESTING)
   target_compile_definitions(action_unit_label_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_unit_label COMMAND action_unit_label_test)
+
+  add_executable(action_sound_dispatch_probe
+    tests/support/action_sound_dispatch_probe.cpp)
+  target_link_libraries(action_sound_dispatch_probe PRIVATE caocao_core)
+  target_include_directories(action_sound_dispatch_probe PRIVATE tests/support)
+
+  add_executable(action_sound_dispatch_test
+    tests/action_sound_dispatch_test.cpp)
+  target_link_libraries(action_sound_dispatch_test PRIVATE caocao_core)
+  target_include_directories(action_sound_dispatch_test PRIVATE tests)
+  target_compile_definitions(action_sound_dispatch_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_sound_dispatch COMMAND action_sound_dispatch_test)
+
+  add_executable(action_sound_result_probe
+    tests/support/action_sound_result_probe.cpp)
+  target_link_libraries(action_sound_result_probe PRIVATE caocao_core)
+  target_include_directories(action_sound_result_probe PRIVATE tests/support)
+
+  add_executable(action_sound_result_test
+    tests/action_sound_result_test.cpp)
+  target_link_libraries(action_sound_result_test PRIVATE caocao_core)
+  target_include_directories(action_sound_result_test PRIVATE tests)
+  target_compile_definitions(action_sound_result_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_sound_result COMMAND action_sound_result_test)
 
   add_executable(action_panel_tail_probe
     tests/support/action_panel_tail_probe.cpp)
