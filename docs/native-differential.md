@@ -8858,6 +8858,25 @@ python tools\run_action_status_selection_differential.py `
 All fifteen snapshots match with output SHA-256
 `8ca142367d0550afdd021088312b5c5bbb332fcb9c2ef053434c951107ec9f0f`.
 
+The action status placement command `0x00413EFB` is differential-verified with
+twelve native snapshots. Native execution keeps the shipped selector order,
+dual sentinel gates, side normalization, mode gate and both placement
+dispatches, replacing only the selector, mode and destination boundaries.
+Coverage includes both placement calls, mode rejection, an unknown kind, both
+string sentinels, all three low-word selector sentinels, `0xFFFF` side
+normalization, full high words and low-byte coordinate truncation.
+
+```powershell
+python tools\run_action_status_placement_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_status_placement_probe.exe `
+  --output verification\action_status_placement.json
+```
+
+All twelve snapshots match with output SHA-256
+`3fb309ee903deae9b56d3a9cadb5d8a16a9e108b4b07268c8818ac239c533428`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

@@ -87,6 +87,7 @@ add_library(caocao_core
   src/native/action_unit_identity_update.cpp
   src/native/action_status_dispatch.cpp
   src/native/action_status_selection.cpp
+  src/native/action_status_placement.cpp
   src/native/sequence_text_panel_dispatch.cpp
   src/native/unit_frame_command_dispatch.cpp
   src/native/startup_action_text.cpp
@@ -2565,6 +2566,21 @@ if(BUILD_TESTING)
     tests/support/action_status_selection_probe.cpp)
   target_link_libraries(action_status_selection_probe PRIVATE caocao_core)
   target_include_directories(action_status_selection_probe
+    PRIVATE tests/support)
+
+  add_executable(action_status_placement_test
+    tests/action_status_placement_test.cpp)
+  target_link_libraries(action_status_placement_test PRIVATE caocao_core)
+  target_include_directories(action_status_placement_test
+    PRIVATE tests/support)
+  add_test(NAME action_status_placement
+    COMMAND action_status_placement_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/action_status_placement.tsv)
+
+  add_executable(action_status_placement_probe
+    tests/support/action_status_placement_probe.cpp)
+  target_link_libraries(action_status_placement_probe PRIVATE caocao_core)
+  target_include_directories(action_status_placement_probe
     PRIVATE tests/support)
 
   add_executable(sequence_text_panel_dispatch_test
