@@ -80,52 +80,52 @@ FixedReceiverWrapperDependencies&
 fixed_receiver_wrapper_dependencies() noexcept;
 void reset_fixed_receiver_wrapper_dependencies() noexcept;
 
-// Native function 0x004109BF. Initialize 0x00492F90 through 0x00418A30.
+// Initialize 0x00492F90 through 0x00418A30.
 std::uint32_t __cdecl initialize_fixed_run_slot_1() noexcept;
 
-// Native function 0x004109E0. Destroy 0x00492F90 through 0x00418A10.
+// Destroy 0x00492F90 through 0x00418A10.
 std::uint32_t __cdecl destroy_fixed_run_slot_1() noexcept;
 
-// Native function 0x00449A9F. Initialize 0x004B3D08 through 0x0044F8A0.
+// Initialize 0x004B3D08 through 0x0044F8A0.
 std::uint32_t __cdecl initialize_fixed_run_slot_2() noexcept;
 
-// Native function 0x00449C9F. Destroy 0x004B3D08 through 0x0044A2FC.
+// Destroy 0x004B3D08 through 0x0044A2FC.
 std::uint32_t __cdecl destroy_fixed_run_slot_2() noexcept;
 
-// Native function 0x0045E66A. Initialize 0x004B5E98 through 0x0045F6B0.
+// Initialize 0x004B5E98 through 0x0045F6B0.
 std::uint32_t __cdecl initialize_fixed_run_slot_3() noexcept;
 
-// Native function 0x0045E68B. Destroy 0x004B5E98 through 0x0045F720.
+// Destroy 0x004B5E98 through 0x0045F720.
 std::uint32_t __cdecl destroy_fixed_run_slot_3() noexcept;
 
-// Native function 0x00474380. Initialize 0x004B69B8 through 0x004743CE.
+// Initialize 0x004B69B8 through 0x004743CE.
 std::uint32_t __cdecl initialize_fixed_run_slot_4() noexcept;
 
-// Native function 0x004743BF. Destroy 0x004B69B0 through 0x0047463F.
+// Destroy 0x004B69B0 through 0x0047463F.
 std::uint32_t __cdecl destroy_fixed_run_slot_4() noexcept;
 
-// Native function 0x00479155. Destroy 0x004B6CC8 through 0x0040E1F0.
+// Destroy 0x004B6CC8 through 0x0040E1F0.
 std::uint32_t __cdecl destroy_fixed_run_slot_5() noexcept;
 
-// Native function 0x0042B7B7. Invoke 0x0042B5F0 with the fixed argument one.
+// Invoke 0x0042B5F0 with the fixed argument one.
 std::uint32_t __cdecl invoke_fixed_one() noexcept;
 
-// Native function 0x0042B5CD. Release the final three fixed memory holders.
+// Release the final three fixed memory holders.
 std::uint32_t __cdecl release_final_memory_holders() noexcept;
 
-// Native function 0x0042B57D. Release seven fixed holders and then 0x0042B5CD.
+// Release seven fixed holders and then 0x0042B5CD.
 std::uint32_t __cdecl release_memory_holders() noexcept;
 
-// Native function 0x0042B540. Tear down the renderer and its fixed holders.
+// Tear down the renderer and its fixed holders.
 std::uint32_t __cdecl release_renderer_state(
     std::uint32_t message_value) noexcept;
 
-// Native function 0x0042B5F0. Tear down the game runtime and preserve the mode
+// Tear down the game runtime and preserve the mode
 // argument's full-dword branch semantics.
 std::uint32_t __cdecl destroy_game_runtime(
     std::uint32_t mode) noexcept;
 
-// Native function 0x0042B7C6. Select the startup scene mode and tear down the
+// Select the startup scene mode and tear down the
 // runtime after the fixed input, sound and rendering sequences.
 std::uint32_t __cdecl select_startup_scene(
     std::uint32_t mode) noexcept;

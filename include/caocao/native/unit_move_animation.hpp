@@ -17,7 +17,7 @@ struct UnitMoveAnimationDependencies {
 UnitMoveAnimationDependencies& unit_move_animation_dependencies() noexcept;
 void reset_unit_move_animation_dependencies() noexcept;
 
-// Native function 0x004573C1. Select the animated movement path for special
+// Select the animated movement path for special
 // identities 0xA2..0xA9 or unit classes 0x31/0x32; all other units move directly.
 std::uint32_t __cdecl requires_animated_unit_move(
     const void* unit_record) noexcept;

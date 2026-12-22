@@ -38,7 +38,7 @@ struct MapCursorPositionDependencies {
 MapCursorPositionDependencies& map_cursor_position_dependencies() noexcept;
 void reset_map_cursor_position_dependencies() noexcept;
 
-// Native function 0x00454003. Convert the current client cursor to a signed,
+// Convert the current client cursor to a signed,
 // byte-narrowed map cell, reject positions outside the map or active game
 // window, apply the +0x54 forced-invalid-x rule, and only when the two-byte
 // cursor pair changes run the native invalidation, camera preparation, copy,

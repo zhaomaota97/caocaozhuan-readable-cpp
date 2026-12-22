@@ -26,27 +26,26 @@ WindowStartupForwarderDependencies&
 window_startup_forwarder_dependencies() noexcept;
 void reset_window_startup_forwarder_dependencies() noexcept;
 
-// Native function 0x00403147. Read the unit byte at +0x2C, add 100, and
+// Read the unit byte at +0x2C, add 100, and
 // restart the fixed sound state.
 void __fastcall restart_unit_sound(void* unit) noexcept;
 
-// Native functions 0x0044F840 and 0x0044F880. Forward one stack dword into
-// indexed fields five and six respectively.
+// Forward one stack dword into indexed fields five and six respectively.
 void __fastcall copy_indexed_mode5(
     void* object, void* unused_edx, std::uint32_t value) noexcept;
 void __fastcall copy_indexed_mode6(
     void* object, void* unused_edx, std::uint32_t value) noexcept;
 
-// Native function 0x004519E6. Forward five arguments to the verified surface
+// Forward five arguments to the verified surface
 // capture routine.
 void __cdecl capture_surface_forward(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* bitmap) noexcept;
 
-// Native function 0x0045F85F. Reset the fixed 0x004B5F80 window object.
+// Reset the fixed 0x004B5F80 window object.
 void __cdecl reset_fixed_window_object() noexcept;
 
-// Native function 0x0045F850. Reset the fixed window object and then register
+// Reset the fixed window object and then register
 // the fixed exit callback 0x0045F880.
 void __cdecl reset_window_object_and_register_exit() noexcept;
 

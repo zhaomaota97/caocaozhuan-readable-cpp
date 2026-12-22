@@ -44,7 +44,7 @@ struct MapRegionRenderDependencies {
 MapRegionRenderDependencies& map_region_render_dependencies() noexcept;
 void reset_map_region_render_dependencies() noexcept;
 
-// Native function 0x0045218F. Render a byte-sized grid region from the five
+// Render a byte-sized grid region from the five
 // fixed map containers, preserving the native per-cell message pumps, signed
 // camera-relative origin, occupied-cell suppression, selection and marker
 // overlays, unit lookup and row-stride advancement.

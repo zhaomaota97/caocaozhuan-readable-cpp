@@ -17,7 +17,7 @@ UnitDetailDialogDependencies& unit_detail_dialog_dependencies() noexcept;
 void reset_unit_detail_dialog_dependencies() noexcept;
 std::uint8_t* unit_detail_entry_table() noexcept;
 
-// Native function 0x0046F034. Store the low class index, conditionally store the
+// Store the low class index, conditionally store the
 // two optional selection bytes when the class state band is below two, initialize
 // the count and mode fields, then open dialog resource 0x149 under the game window.
 void __fastcall initialize_unit_detail_dialog(

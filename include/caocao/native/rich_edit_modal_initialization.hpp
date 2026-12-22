@@ -54,7 +54,7 @@ RichEditModalInitializationDependencies&
 rich_edit_modal_initialization_dependencies() noexcept;
 void reset_rich_edit_modal_initialization_dependencies() noexcept;
 
-// Native function 0x0046F161. Populate integer control 0x475 from fixed state
+// Populate integer control 0x475 from fixed state
 // +0x0C, attach control 0x56E to the tracker at receiver +0x6A8, lay out
 // controls 0x5B1/0x3EB, disable and hide the former list while showing the
 // latter, initialize the embedded editor at receiver +0x14, insert receiver

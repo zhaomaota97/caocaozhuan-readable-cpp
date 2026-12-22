@@ -27,7 +27,7 @@ struct ActionResourceGridDependencies {
 ActionResourceGridDependencies& action_resource_grid_dependencies() noexcept;
 void reset_action_resource_grid_dependencies() noexcept;
 
-// Native function 0x0041AA4D. Copy the row rectangle, invoke virtual slot
+// Copy the row rectangle, invoke virtual slot
 // +0x18 once, then render every item announced by the unsigned byte at object
 // +0x14. Item status is read through message 0x1019 and selects draw flags
 // 0x8024/0x8026/0x8025 for low bits 0/1/2. Message 0x101D supplies each item

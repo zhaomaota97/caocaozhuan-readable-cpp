@@ -40,7 +40,7 @@ MapUnitCameraFocusDependencies&
 map_unit_camera_focus_dependencies() noexcept;
 void reset_map_unit_camera_focus_dependencies() noexcept;
 
-// Native function 0x00455298. For a unit record whose configuration byte is
+// For a unit record whose configuration byte is
 // two, wait until the global render-frame lock count reaches zero, copy the
 // record's native coordinate pair, prepare and center the map origin, resolve
 // the occupied cursor cell, then reset the unit panel through 0x0044049E.

@@ -37,7 +37,7 @@ ActionDialogActionCommitDependencies&
 action_dialog_action_commit_dependencies() noexcept;
 void reset_action_dialog_action_commit_dependencies() noexcept;
 
-// Native function 0x0046BEFB. For the low action byte below three, require a
+// For the low action byte below three, require a
 // non-0xFF controller lookup. At the 200-record limit play sound zero, remove
 // the selected action, and on success play sound one before updating the
 // overview, toggling the controller word's low 12 bits and relaying out the

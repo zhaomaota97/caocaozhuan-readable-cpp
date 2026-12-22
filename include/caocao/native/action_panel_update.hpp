@@ -45,7 +45,7 @@ ActionPanelScoreUpdateDependencies&
 action_panel_score_update_dependencies() noexcept;
 void reset_action_panel_score_update_dependencies() noexcept;
 
-// Native function 0x00405E03. Clear the attack and movement candidate lanes,
+// Clear the attack and movement candidate lanes,
 // then score every candidate through combat score, the index-zero random
 // multiplier, the ':' and '<' markers, the attack/movement caps, and the three
 // panel score bars while preserving the native field-read order.

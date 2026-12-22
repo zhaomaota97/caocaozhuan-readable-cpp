@@ -24,13 +24,13 @@ ActionDialogSelectionDependencies&
 action_dialog_selection_dependencies() noexcept;
 void reset_action_dialog_selection_dependencies() noexcept;
 
-// Native function 0x0046B3DA. Always resolve the selected record and query the
+// Always resolve the selected record and query the
 // receiver virtual slot at vtable + 0x20. Only a nonzero gate plays the native
 // sound and forwards that exact selected record to the affordability path.
 void __fastcall dispatch_action_dialog_selection(
     void* receiver, void* unused_edx, std::int32_t index) noexcept;
 
-// Native function 0x0046B671. Resolve the selected record and query the same
+// Resolve the selected record and query the same
 // virtual gate. Only a nonzero gate plays the native sound and forwards that
 // exact record to the quantity path.
 void __fastcall dispatch_action_dialog_quantity(

@@ -56,7 +56,7 @@ struct WindowScrollLayoutDependencies {
 WindowScrollLayoutDependencies& window_scroll_layout_dependencies() noexcept;
 void reset_window_scroll_layout_dependencies() noexcept;
 
-// Native function 0x00470B00. Recompute columns and visible pages from the
+// Recompute columns and visible pages from the
 // packed 16-bit dimensions, retain a proportional scroll position, reposition
 // all fifty item slots while window updates are locked, and publish the native
 // scroll-info record.
@@ -64,13 +64,13 @@ void __fastcall layout_scroll_items(
     void* receiver, void* unused_edx, std::int32_t width,
     std::int32_t height) noexcept;
 
-// Native function 0x00470C62. Clamp a requested scroll position, scroll the
+// Clamp a requested scroll position, scroll the
 // item client rectangle with the native signed arithmetic, invalidate the
 // partial and following rows at the end boundary, and update the scroll bar.
 void __fastcall scroll_items_to(
     void* receiver, void* unused_edx, std::int32_t position) noexcept;
 
-// Native function 0x00470DF3. Translate native scroll-bar actions zero through
+// Translate native scroll-bar actions zero through
 // seven into a target position, using the signed low 16 bits for action five,
 // then dispatch to 0x00470C62.
 void __fastcall dispatch_scroll_action(

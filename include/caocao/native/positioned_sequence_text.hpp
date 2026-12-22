@@ -23,7 +23,7 @@ PositionedSequenceTextDependencies&
 positioned_sequence_text_dependencies() noexcept;
 void reset_positioned_sequence_text_dependencies() noexcept;
 
-// Native function 0x00417315. Read selector-5 text, rejecting sentinel
+// Read selector-5 text, rejecting sentinel
 // 0x80000000, then read three selector-0x26 words and reject every low-word
 // 0x8000. Normalize each 0xFFFF word to zero, copy through 0x004179A5 into a
 // 0x404-byte buffer and draw fixed receiver 0x004B2B98 through 0x004327EF.

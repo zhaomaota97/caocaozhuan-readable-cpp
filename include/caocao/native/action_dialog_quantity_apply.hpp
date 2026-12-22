@@ -53,7 +53,7 @@ ActionDialogQuantityApplyDependencies&
 action_dialog_quantity_apply_dependencies() noexcept;
 void reset_action_dialog_quantity_apply_dependencies() noexcept;
 
-// Native function 0x0046B479. Show the quantity dialog for the selected action,
+// Show the quantity dialog for the selected action,
 // then subtract the accepted amount from its binding, apply the wrapped
 // condition-value cost, update control 0x475 and either redraw the selected row
 // or remove and relayout it when it became exhausted.

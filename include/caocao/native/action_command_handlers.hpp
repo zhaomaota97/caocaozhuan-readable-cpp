@@ -86,73 +86,59 @@ ActionCommandHandlerDependencies&
 action_command_handler_dependencies() noexcept;
 void reset_action_command_handler_dependencies() noexcept;
 
-// Native function 0x004116EE.
 std::uint32_t __cdecl sequence_command_mode_byte_match(
     void* packed_command) noexcept;
 
-// Native function 0x004117A1.
 std::uint32_t __cdecl sequence_command_index_predicate_pairs(
     void* packed_command) noexcept;
 
-// Native function 0x004118D4.
 std::uint32_t __cdecl compare_sequence_global_value(
     void* packed_command) noexcept;
 
-// Native function 0x004119E7.
 std::uint32_t __cdecl compare_sequence_indexed_value(
     void* packed_command) noexcept;
 
-// Native function 0x00411A54.
 std::uint32_t __cdecl sequence_action_search(
     void* packed_command) noexcept;
 
-// Native function 0x00411B50.
 std::uint32_t __cdecl sequence_action_target_match(
     void* packed_command) noexcept;
 
-// Native function 0x00411C36.
 std::uint32_t __cdecl sequence_action_rectangle_match(
     void* packed_command) noexcept;
 
-// Native functions 0x00411D63 and 0x00411D8E.
+// Compare two fixed-state values and return five or six respectively.
 std::uint32_t __cdecl call_fixed_state_and_compare_five(
     void* packed_command) noexcept;
 std::uint32_t __cdecl call_fixed_state_and_compare_six(
     void* packed_command) noexcept;
 
-// Native function 0x00413BD1.
 std::uint32_t __cdecl copy_sequence_text_to_fixed(
     void* packed_command) noexcept;
 
-// Native function 0x00413C0E.
 std::uint32_t __cdecl apply_fixed_state_text_in_mode_three(
     void* packed_command) noexcept;
 
-// Native function 0x004121ED.
 std::uint32_t __cdecl set_scenario_mode_main(
     void* packed_command) noexcept;
 
-// Native function 0x004172BB.
 std::uint32_t __cdecl release_indexed_fixed_entries(
     void* packed_command) noexcept;
 
-// Native function 0x004176BC.
 std::uint32_t __cdecl release_fixed_entry(
     void* packed_command) noexcept;
 
-// Native functions 0x004175E8 and 0x004176A8.
+// Finalize or restore the fixed command state.
 std::uint32_t __cdecl finalize_fixed_command_state() noexcept;
 std::uint32_t __cdecl restore_fixed_command_state() noexcept;
 
-// Native functions 0x00415771 and 0x00416C97.
+// Clean inactive units or clear the fixed command state in mode three.
 std::uint32_t __cdecl cleanup_inactive_units_in_mode_three() noexcept;
 std::uint32_t __cdecl clear_fixed_command_state() noexcept;
 
-// Native function 0x00413EBD.
 std::uint32_t __cdecl render_status_in_mode_two() noexcept;
 
-// Native functions 0x00414257, 0x004158AF, 0x004157B4,
-// 0x004177B6 and 0x004135DE.
+// Configure the fixed pair and apply the runtime mode value.
 std::uint32_t __cdecl configure_fixed_pair(
     void* packed_command) noexcept;
 std::uint32_t __cdecl apply_runtime_mode_value(
@@ -162,7 +148,7 @@ std::uint32_t __cdecl select_fixed_direct_sound_main(
 std::uint32_t __cdecl apply_fixed_command_pair(
     void* packed_command) noexcept;
 
-// Native function 0x00417535. Parse two selector-2 words, reject either
+// Parse two selector-2 words, reject either
 // 0x8000 sentinel, require both values below 0x200 and distinct, then request
 // the fixed 0x004B3C80 dialog pause pair.
 std::uint32_t __cdecl request_dialog_pause_actions(
@@ -171,30 +157,24 @@ std::uint32_t __cdecl request_dialog_pause_actions(
 std::uint32_t __cdecl apply_action_record_byte_main(
     void* packed_command) noexcept;
 
-// Native function 0x00411748.
 std::uint32_t __cdecl compare_sequence_runtime_word(
     void* packed_command) noexcept;
 
-// Native function 0x00411FA5.
 std::uint32_t __cdecl compare_sequence_command_dword(
     void* packed_command) noexcept;
 
-// Native function 0x00411FDC.
 std::uint32_t __cdecl validate_sequence_text_operand(
     void* packed_command) noexcept;
 
-// Native function 0x004142B2.
 std::uint32_t __cdecl store_sequence_command_predicate(
     void* packed_command) noexcept;
-// Native function 0x0041431E.
 std::uint32_t __cdecl apply_sequence_dialog_word(
     void* packed_command) noexcept;
 
-// Native function 0x00414361.
 std::uint32_t __cdecl store_sequence_command_dword(
     void* packed_command) noexcept;
 
-// Native functions 0x00413A05, 0x00413A5A, 0x00413AB4 and 0x00413B07.
+// Present plain, wrapped, notice or dialog sequence text.
 std::uint32_t __cdecl present_sequence_text(
     void* packed_command) noexcept;
 std::uint32_t __cdecl present_sequence_wrapped_text(
@@ -204,46 +184,36 @@ std::uint32_t __cdecl present_sequence_notice_text(
 std::uint32_t __cdecl present_sequence_dialog_text(
     void* packed_command) noexcept;
 
-// Native function 0x004134C9.
 std::uint32_t __cdecl configure_status_position(
     void* packed_command) noexcept;
 
-// Native function 0x00413567.
 std::uint32_t __cdecl configure_status_position_without_y(
     void* packed_command) noexcept;
 
-// Native function 0x00413652.
 std::uint32_t __cdecl reset_status_objects_command() noexcept;
 
-// Native function 0x00415CBF.
 std::uint32_t __cdecl compare_unit_configuration_byte(
     void* packed_command) noexcept;
 
-// Native function 0x00414EC4.
 std::uint32_t __cdecl parse_condition_byte_04(
     void* packed_command) noexcept;
 
-// Native function 0x00414F03.
 std::uint32_t __cdecl parse_condition_byte_11(
     void* packed_command) noexcept;
 
-// Native function 0x00455FFD.
 std::uint32_t __cdecl store_mode_gated_condition_byte(
     std::uint8_t value) noexcept;
 
-// Native functions 0x00415795 and 0x00415890.
+// Store condition bytes two and three.
 std::uint32_t __cdecl store_condition_byte_two() noexcept;
 std::uint32_t __cdecl store_condition_byte_three() noexcept;
 
-// Native function 0x00415AD7.
 std::uint32_t __cdecl clear_indexed_command_dwords(
     void* object) noexcept;
 
-// Native function 0x00415B0F.
 std::uint32_t __cdecl parse_delay_dword(
     void* packed_command) noexcept;
 
-// Native function 0x00415C67.
 std::uint32_t __cdecl parse_status_reset_word(
     void* packed_command) noexcept;
 

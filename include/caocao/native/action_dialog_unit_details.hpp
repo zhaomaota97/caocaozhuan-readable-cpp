@@ -59,7 +59,7 @@ ActionDialogUnitDetailsDependencies&
 action_dialog_unit_details_dependencies() noexcept;
 void reset_action_dialog_unit_details_dependencies() noexcept;
 
-// Native function 0x0046942A. Refresh the two action slots from the controller
+// Refresh the two action slots from the controller
 // lookup, including their text, progress subobject, image rectangle, visibility
 // and generated unit label. The common section updates the slot image, formats
 // the unit identity, and writes the generated detail label.

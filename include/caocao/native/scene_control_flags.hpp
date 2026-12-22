@@ -14,7 +14,7 @@ struct SceneControlFlagDependencies {
 SceneControlFlagDependencies& scene_control_flag_dependencies() noexcept;
 void reset_scene_control_flag_dependencies() noexcept;
 
-// Native function 0x00416FD8. Read command selector 0x4A, return five for the
+// Read command selector 0x4A, return five for the
 // low-word sentinel 0x8000, otherwise merge its low word into byte 0x11 of the
 // fixed scene-control state while preserving the high nibble. A low byte of
 // 0xFF clears bit 0x10 in the preserved nibble. Successful merges return one.

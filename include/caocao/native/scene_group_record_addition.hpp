@@ -25,7 +25,7 @@ struct SceneGroupRecordAdditionDependencies {
   SceneGroupAddRecordsEntry add_records;
 };
 
-// Native function 0x00401C88. Convert up to the low-eight-bit requested count
+// Convert up to the low-eight-bit requested count
 // of scene object IDs into tile-origin screen positions, offset each pair by
 // 0x18, retain only positions inside the original signed screen bounds, and
 // append them through the verified scene-record routine. A 0xFF ID terminates
@@ -34,7 +34,7 @@ std::uint8_t add_scene_group_records(
     void* scene, std::uint32_t requested, const std::uint8_t* ids,
     const SceneGroupRecordAdditionDependencies& dependencies) noexcept;
 
-// Native function 0x00401E3C. Forward one stack byte to 0x00401C88 and return
+// Forward one stack byte to 0x00401C88 and return
 // the low byte left in EAX by the append operation.
 std::uint8_t add_single_scene_group_record(
     void* scene, std::uint32_t id,

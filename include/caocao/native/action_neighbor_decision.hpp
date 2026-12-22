@@ -28,7 +28,7 @@ ActionNeighborDecisionDependencies&
 action_neighbor_decision_dependencies() noexcept;
 void reset_action_neighbor_decision_dependencies() noexcept;
 
-// Native function 0x00440252. A non-0xFF target at receiver +8 forwards only
+// A non-0xFF target at receiver +8 forwards only
 // the low bytes of receiver +4 and +8 to 0x004402FC while preserving the
 // receiver's high address bytes in both packed arguments. A target of 0xFF
 // compares receiver +9/+A with receiver +6/+7; any nonzero comparison result

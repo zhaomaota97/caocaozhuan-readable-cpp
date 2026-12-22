@@ -88,7 +88,7 @@ struct ActionFormAnimationDependencies {
 ActionFormAnimationDependencies& action_form_animation_dependencies() noexcept;
 void reset_action_form_animation_dependencies() noexcept;
 
-// Native function 0x004419B6. Resolve the action record's absolute and
+// Resolve the action record's absolute and
 // camera-relative tile origin, then run the native two-frame, twelve-frame
 // shrink, or thirty-two-frame tint/blend animation before destroying the local
 // resource holder.

@@ -56,7 +56,7 @@ struct StartupSplashDependencies {
 StartupSplashDependencies& startup_splash_dependencies() noexcept;
 void reset_startup_splash_dependencies() noexcept;
 
-// Native function 0x0041ECF8. Offset all four rectangle edges, configure the
+// Offset all four rectangle edges, configure the
 // four-pixel secondary surface border and render the half-width text block.
 void __cdecl render_offset_text(
     std::int32_t left, std::int32_t top, std::int32_t right,
@@ -64,7 +64,7 @@ void __cdecl render_offset_text(
     std::uint32_t surface_mode, const char* text,
     std::uint32_t text_flag) noexcept;
 
-// Native function 0x0040B940. Show one of five fixed startup splash title
+// Show one of five fixed startup splash title
 // images, followed by the supplied title, through two shadow and delay phases.
 void __cdecl show_startup_splash(
     std::uint32_t selector, const char* text) noexcept;

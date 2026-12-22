@@ -25,7 +25,7 @@ void reset_action_tile_sound_dependencies() noexcept;
 ActionPointerSoundDependencies& action_pointer_sound_dependencies() noexcept;
 void reset_action_pointer_sound_dependencies() noexcept;
 
-// Native function 0x0043F38B. Select the direct-sound identifier for an
+// Select the direct-sound identifier for an
 // action at a packed tile coordinate. Selector values are compared after a
 // byte mask; the coordinate pair 0xFFFF/0xFFFF maps directly to action code
 // 0x1E, otherwise 0x00435991 supplies the code. Action codes 2, 7, 9, 10 and
@@ -33,7 +33,7 @@ void reset_action_pointer_sound_dependencies() noexcept;
 void __cdecl play_action_tile_sound(
     std::uint32_t selector, std::uint32_t packed_coordinates) noexcept;
 
-// Native function 0x0043F4D3. Build the cursor tile pair 0xFFFF/0xFFFF and
+// Build the cursor tile pair 0xFFFF/0xFFFF and
 // dispatch the supplied selector through the action-tile sound selector.
 void __cdecl play_action_sound(std::uint32_t selector) noexcept;
 

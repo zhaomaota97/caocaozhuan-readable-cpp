@@ -93,7 +93,7 @@ struct StyledTextDependencies {
 StyledTextDependencies& styled_text_dependencies() noexcept;
 void reset_styled_text_dependencies() noexcept;
 
-// Native function 0x0046146F. Fill the supplied rectangle, draw up to two
+// Fill the supplied rectangle, draw up to two
 // eight-by-eight texture strips, and paint the same text through three clipped
 // colour bands using the native nine-point GB2312 font and caller draw flags.
 // Modes one through nine select the shipped colour and texture presets; other

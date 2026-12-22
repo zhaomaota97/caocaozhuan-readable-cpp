@@ -34,13 +34,13 @@ struct ScenePersistenceDependencies {
 ScenePersistenceDependencies& scene_persistence_dependencies() noexcept;
 void reset_scene_persistence_dependencies() noexcept;
 
-// Native function 0x00417A54. Read the native scene record directly into the
+// Read the native scene record directly into the
 // supplied object with the exact 0x73 eight-field records, tail block, 0x800
 // dwords and five-field trailer order, then return the trailer importer result.
 std::uint32_t __fastcall load_scene_persistence(
     void* object, void*, const char* path) noexcept;
 
-// Native function 0x00417C84. Write that same object to the supplied existing
+// Write that same object to the supplied existing
 // file, falling back through the current-directory path and 0x004190BB creation
 // helper when the write-only open fails, and return the trailer write result.
 std::uint32_t __fastcall save_scene_persistence(

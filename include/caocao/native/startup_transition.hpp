@@ -40,17 +40,17 @@ struct StartupTransitionDependencies {
 StartupTransitionDependencies& startup_transition_dependencies() noexcept;
 void reset_startup_transition_dependencies() noexcept;
 
-// Native function 0x0040BBD0. Store the low byte of the first argument in the
+// Store the low byte of the first argument in the
 // fixed 0x004AC63C object, force the second byte to 0xFF in editor mode, and
 // signal transition bit two.
 void __cdecl set_startup_mode(
     std::uint32_t first, std::uint32_t second) noexcept;
 
-// Native function 0x0040BC37. Query and refresh the startup display resource,
+// Query and refresh the startup display resource,
 // palette, bitmap and frame using the fixed menu cache and mode bytes.
 void __cdecl refresh_startup_display() noexcept;
 
-// Native function 0x0040BDD7. Clear the fixed transition state, refresh the
+// Clear the fixed transition state, refresh the
 // startup display, wait for a transition event and return that complete state.
 std::uint32_t __cdecl reset_and_wait_startup_display() noexcept;
 

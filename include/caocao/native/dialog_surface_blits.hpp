@@ -54,7 +54,7 @@ DialogRecordSurfaceDependencies&
 dialog_record_surface_dependencies() noexcept;
 void reset_dialog_record_surface_dependencies() noexcept;
 
-// Native function 0x00443A0D. Select the front or back `0x2C`-byte dialog
+// Select the front or back `0x2C`-byte dialog
 // record, configure the primary surface and retain a frame, draw its cached
 // image at the record position, then optionally capture a `0x40`-by-`0x50`
 // region, grayscale it recursively and redraw it before releasing the frame.
@@ -62,14 +62,14 @@ void __fastcall draw_dialog_record_surface(
     void* receiver, void* unused_edx, std::uint32_t record_side,
     std::uint32_t shade_recursively) noexcept;
 
-// Native function 0x00443AED. Configure the shared color-0x12 surface, draw the
+// Configure the shared color-0x12 surface, draw the
 // optional fixed backdrop from buffer 0x24000, then overlay the supplied bitmap
 // header and pixel buffer at the receiver-relative native position.
 void __fastcall draw_dialog_bitmap(
     void* receiver, void* unused_edx, const void* bitmap,
     std::uint32_t include_backdrop) noexcept;
 
-// Native function 0x00443C1D. Clamp the horizontal destination against the
+// Clamp the horizontal destination against the
 // unsigned receiver bounds, publish the requested width in the bitmap header,
 // copy exactly 0x4000 bytes into the selected resource buffer, configure the
 // shared surface, and draw the caller-owned bitmap.

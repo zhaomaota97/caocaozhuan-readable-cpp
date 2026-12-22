@@ -95,13 +95,13 @@ void reset_unit_image_render_dependencies() noexcept;
 MapUnitDrawDependencies& map_unit_draw_dependencies() noexcept;
 void reset_map_unit_draw_dependencies() noexcept;
 
-// Native function 0x0043E572. Select the decoded 48-by-48 sprite block from
+// Select the decoded 48-by-48 sprite block from
 // fixed container 0x004AAB80 using unit index, state masks, action predicate,
 // unit class and condition-mode bits.
 std::uintptr_t __cdecl select_unit_sprite(
     std::uint32_t unit_index) noexcept;
 
-// Native function 0x0045137C. Copy the supplied unit pixels, apply terrain
+// Copy the supplied unit pixels, apply terrain
 // masks for actions 1, 2, 7, 9 and 10, compose class-dependent action-13
 // overlays, draw the result, then draw the centered action-13 status icon.
 void __cdecl render_unit_image(
@@ -109,7 +109,7 @@ void __cdecl render_unit_image(
     std::uint32_t height, std::uint32_t unit_index,
     const std::uint8_t* pixels) noexcept;
 
-// Native function 0x0043EB1F. Decode and shade one unit sprite, delegate its
+// Decode and shade one unit sprite, delegate its
 // class-specific terrain composition, then draw the native status-icon branch
 // selected by record byte 0x1E and the condition-mode parity.
 void __cdecl draw_map_unit(

@@ -13,7 +13,7 @@ std::array<std::uint32_t, 0x100>& sequence_candidate_indices() noexcept;
 // storage used by every other recovered action-record consumer.
 std::uint8_t* sequence_action_records() noexcept;
 
-// Native function 0x0041885A. Read the candidate count, collect offset 0x2C
+// Read the candidate count, collect offset 0x2C
 // from each indexed record, sort descending, discard one quarter from each end,
 // and return the unsigned mean of the remaining bytes.
 std::uint32_t __fastcall calculate_trimmed_participant_stat(

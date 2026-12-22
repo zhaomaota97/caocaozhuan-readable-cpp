@@ -47,7 +47,7 @@ struct BattlePhaseProcessDependencies {
 BattlePhaseProcessDependencies& battle_phase_process_dependencies() noexcept;
 void reset_battle_phase_process_dependencies() noexcept;
 
-// Native function 0x0044EBFD. Hide and refresh the title/menu/window state,
+// Hide and refresh the title/menu/window state,
 // then when receiver byte +1 is 2, wait for sequence state 2 or 4, scan the 35
 // player unit records, and for eligible state-2 records saturate action byte
 // +0 from 1 and store it at action byte +0x28. The tail always resets session

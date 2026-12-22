@@ -31,7 +31,7 @@ void* window_paint_compatible_dc() noexcept;
 void set_window_paint_selector_state(std::uint32_t value) noexcept;
 std::uint32_t window_paint_selector_state() noexcept;
 
-// Native function 0x0040AD27. Reuse or create the fixed compatible DC, prepare
+// Reuse or create the fixed compatible DC, prepare
 // the selected 0x30-aligned tile resource, then tile the requested rectangle
 // with alpha-free SRCCOPY blits while preserving negative modulo semantics.
 std::uint32_t __cdecl draw_tiled_background(

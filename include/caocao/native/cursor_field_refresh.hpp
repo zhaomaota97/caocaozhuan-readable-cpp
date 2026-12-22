@@ -19,7 +19,7 @@ CursorFieldRefreshDependencies&
 cursor_field_refresh_dependencies() noexcept;
 void reset_cursor_field_refresh_dependencies() noexcept;
 
-// Native function 0x00453EA8. Poll fixed tracker 0x00497FB0, read its dword
+// Poll fixed tracker 0x00497FB0, read its dword
 // +0x18, store it at receiver +0x1B70, read dword +0x1C, then store it at
 // receiver +0x1B74.
 void __fastcall refresh_cursor_fields(

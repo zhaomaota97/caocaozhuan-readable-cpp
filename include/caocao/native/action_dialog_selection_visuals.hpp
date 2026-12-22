@@ -37,13 +37,13 @@ ActionDialogSelectionVisualDependencies&
 action_dialog_selection_visual_dependencies() noexcept;
 void reset_action_dialog_selection_visual_dependencies() noexcept;
 
-// Native function 0x0046BE3B. Redraw the old and new active controls with the
+// Redraw the old and new active controls with the
 // native selection identifiers when their byte state is below three, store the
 // wrapped byte state, then clear the selected action record through 0x00468EBE.
 void __fastcall update_action_dialog_selection(
     void* receiver, void* unused_edx, std::uint32_t state) noexcept;
 
-// Native function 0x0046BDAC. Choose system colours 15/8 for the default
+// Choose system colours 15/8 for the default
 // control, override to 13/14 when its id matches the active selection table,
 // then draw the styled control and the selection-specific detail surface.
 void __fastcall draw_action_dialog_selection(

@@ -39,7 +39,7 @@ struct ActionPriorityDependencies {
 ActionPriorityDependencies& action_priority_dependencies() noexcept;
 void reset_action_priority_dependencies() noexcept;
 
-// Native function 0x0043BFAA. Compute the complete stochastic action priority
+// Compute the complete stochastic action priority
 // from action eligibility, relation gating, unit stat comparison, action
 // multipliers, record markers, random jitter and the target action-point cap.
 std::uint32_t __fastcall action_priority(

@@ -32,14 +32,14 @@ SequenceControlFlowDependencies&
 sequence_control_flow_dependencies() noexcept;
 void reset_sequence_control_flow_dependencies() noexcept;
 
-// Native function 0x004180C1. Reopen the sequence, advance it through the
+// Reopen the sequence, advance it through the
 // native state reader, and when the reader reports state four, increment the
 // transition byte and run the transition refresh, virtual reset and the two
 // frame callbacks in their original order.
 std::uint32_t __fastcall process_sequence_control(
     void* object, void* unused_edx) noexcept;
 
-// Native function 0x004182A4. Scan all 128 fixed 0x40-byte status records for
+// Scan all 128 fixed 0x40-byte status records for
 // a marked record in state zero, one or two. If found, return six without
 // running the sequence state machine; otherwise use the same processing and
 // last-result contract as 0x004180C1.

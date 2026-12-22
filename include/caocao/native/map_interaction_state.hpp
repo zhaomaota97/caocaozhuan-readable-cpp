@@ -45,7 +45,7 @@ MapInteractionStateDependencies&
 map_interaction_state_dependencies() noexcept;
 void reset_map_interaction_state_dependencies() noexcept;
 
-// Native function 0x00454709. Detect the four native viewport edge bands,
+// Detect the four native viewport edge bands,
 // combine simultaneous directions, publish the cursor and global edge state,
 // advance the map camera by one or eight cells according to the interaction
 // code, and wait two timing ticks after a real edge scroll.

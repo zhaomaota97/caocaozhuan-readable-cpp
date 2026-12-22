@@ -20,7 +20,7 @@ struct ActionCostDependencies {
 ActionCostDependencies& action_cost_dependencies() noexcept;
 void reset_action_cost_dependencies() noexcept;
 
-// Native function 0x0043F7CF. Select a movement-cost byte from the acting
+// Select a movement-cost byte from the acting
 // unit's class row, clamp unavailable classes to 0xFF and replace any defined
 // cost with one when the selected action record carries marker 0x22.
 std::uint8_t __fastcall action_movement_cost(

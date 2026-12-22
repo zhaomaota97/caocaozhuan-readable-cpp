@@ -27,7 +27,7 @@ ActionRecordStatValueDependencies&
 action_record_stat_value_dependencies() noexcept;
 void reset_action_record_stat_value_dependencies() noexcept;
 
-// Native function 0x00461E1B. Calculate one class-specific condition value for
+// Calculate one class-specific condition value for
 // an action record. The class and branch checks compare only their low bytes;
 // all returned and accumulated values remain 32-bit.
 std::uint32_t __cdecl action_record_stat_value(

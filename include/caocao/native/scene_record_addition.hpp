@@ -6,7 +6,7 @@
 
 namespace caocao::native {
 
-// Native function 0x004019A4. Add up to the requested number of X/Y records
+// Add up to the requested number of X/Y records
 // from the supplied adjacent dword pairs, first reusing the remaining byte
 // capacity and then registering separate allocations when that capacity is
 // exhausted.

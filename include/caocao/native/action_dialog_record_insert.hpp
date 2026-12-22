@@ -45,7 +45,7 @@ ActionDialogSlotLocateDependencies&
 action_dialog_slot_locate_dependencies() noexcept;
 void reset_action_dialog_slot_locate_dependencies() noexcept;
 
-// Native function 0x00468448. When the fixed action-request table has fewer
+// When the fixed action-request table has fewer
 // than 200 active entries, insert the source bytes zero/two/three and return
 // their slot index. A full table selects unit record 0x4AEB68 +
 // (state_half & 0xFF) * 0x28, opens the fixed 0x48E708 notice through its
@@ -53,7 +53,7 @@ void reset_action_dialog_slot_locate_dependencies() noexcept;
 std::uint8_t __fastcall locate_action_record_slot(
     void* receiver, void* unused_edx, const std::uint8_t* source) noexcept;
 
-// Native function 0x0046BA91. Locate an action-slot index, and when it is below
+// Locate an action-slot index, and when it is below
 // 200 write the four-byte candidate record with index/state fields and submit
 // it with the receiver's current value. A current value of -1 is initialized
 // through 0x0041C3C0 first. Every submitted path restores current to -1 and

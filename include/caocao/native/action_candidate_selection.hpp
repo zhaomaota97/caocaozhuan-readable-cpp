@@ -78,7 +78,7 @@ ActionCandidateSelectionDependencies&
 action_candidate_selection_dependencies() noexcept;
 void reset_action_candidate_selection_dependencies() noexcept;
 
-// Native function 0x004395AE. Select an action score from the acting unit,
+// Select an action score from the acting unit,
 // candidate unit and action-state tables. The final two native stack arguments
 // are ignored by the original routine but remain in the signature because the
 // callee cleans all four external arguments.

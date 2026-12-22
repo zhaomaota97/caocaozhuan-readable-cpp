@@ -45,7 +45,7 @@ struct DialogOwnerSelectionDependencies {
 DialogOwnerSelectionDependencies& dialog_owner_selection_dependencies() noexcept;
 void reset_dialog_owner_selection_dependencies() noexcept;
 
-// Native function 0x0046E5FF. Enumerate visible toplevel-style windows for the
+// Enumerate visible toplevel-style windows for the
 // dialog owner: require WS_POPUP (sign bit of GetWindowLongA(-16)), visibility,
 // no existing owner and a zero tracked-window probe; skip the cursor node's
 // current window; attach the window; allocate and initialize a 24-byte child
@@ -54,7 +54,7 @@ void reset_dialog_owner_selection_dependencies() noexcept;
 int __stdcall enumerate_dialog_owner_window(
     void* window, void* cursor_parameter) noexcept;
 
-// Native function 0x0046E523. For a nonzero selection value store it at +0x10.
+// For a nonzero selection value store it at +0x10.
 // If the supplied window already belongs to an owner chain, walk owner windows
 // to the final terminal window and attach it. Otherwise attach directly when
 // the tracked-window probe reports one; else enumerate the window thread and

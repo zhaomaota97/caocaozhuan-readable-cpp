@@ -14,7 +14,7 @@ struct StartupAllocationRegistrationDependencies {
   StartupAllocationAllocateEntry allocate;
 };
 
-// Native function 0x00401386. Register a private-heap allocation in the scene
+// Register a private-heap allocation in the scene
 // table at +0xDFC while temporarily disabling retry, then increment the byte
 // count at +0x319 only when the stored allocation is non-null.
 std::uint32_t register_scene_allocation(

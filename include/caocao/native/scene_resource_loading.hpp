@@ -38,7 +38,7 @@ struct SceneResourceLoadDependencies {
   SceneResourceDestroyRecordEntry destroy_record;
 };
 
-// Native function 0x004014F8. Destroy existing scene members, preserve the
+// Destroy existing scene members, preserve the
 // supplied output/limit fields, decode the selected resource into the output,
 // update the native allocation counters with 32-bit wrapping semantics and
 // always destroy the temporary resource record on both success and failure.

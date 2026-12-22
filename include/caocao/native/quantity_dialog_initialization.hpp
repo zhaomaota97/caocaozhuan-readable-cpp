@@ -37,7 +37,7 @@ QuantityDialogInitializationDependencies&
 quantity_dialog_initialization_dependencies() noexcept;
 void reset_quantity_dialog_initialization_dependencies() noexcept;
 
-// Native function 0x0046DD57. Store the action, visibility flag and caller
+// Store the action, visibility flag and caller
 // flag, choose the first decimal multiplier strictly above the low factor byte,
 // then initialize the fixed quantity dialog. The native tail call's EAX value
 // is the effective function result even though Ghidra labels this function void.
@@ -45,7 +45,7 @@ std::int32_t __fastcall initialize_quantity_dialog_default_calculate(
     void* object, void* unused_edx, void* window, std::uint32_t action,
     std::uint32_t factor, std::uint32_t flag) noexcept;
 
-// Native function 0x0046DC1C. Store the flag, select the fixed class record,
+// Store the flag, select the fixed class record,
 // create the child dialog, render optional text, open the modal resource,
 // conditionally pump the child message loop, and destroy the child while
 // preserving the modal return value despite Ghidra labeling this function void.

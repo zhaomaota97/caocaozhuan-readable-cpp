@@ -52,7 +52,7 @@ struct ActionRecordApplyDependencies {
 ActionRecordApplyDependencies& action_record_apply_dependencies() noexcept;
 void reset_action_record_apply_dependencies() noexcept;
 
-// Native function 0x004688EB. Resolve the total cost for an action record,
+// Resolve the total cost for an action record,
 // calculate the affordable quantity, subtract that quantity from the shared
 // state, reject action rows that no longer fit, and redraw the selected row.
 // The function is thiscall with one stack argument and returns one on success.

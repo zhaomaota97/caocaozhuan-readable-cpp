@@ -21,7 +21,7 @@ CursorInitializationDependencies&
 cursor_initialization_dependencies() noexcept;
 void reset_cursor_initialization_dependencies() noexcept;
 
-// Native function 0x00425FE0. Initialize the game-window, zero, extent and
+// Initialize the game-window, zero, extent and
 // 320-by-240 point fields, convert that point to screen coordinates, move the
 // pointer there and install the first handle from the fixed cursor table. The
 // function returns the complete SetCursor result.

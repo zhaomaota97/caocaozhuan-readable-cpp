@@ -22,17 +22,17 @@ struct DialogOwnerChainDependencies {
 DialogOwnerChainDependencies& dialog_owner_chain_dependencies() noexcept;
 void reset_dialog_owner_chain_dependencies() noexcept;
 
-// Native function 0x00462904. Resolve a window through the global tracker map
+// Resolve a window through the global tracker map
 // at 0x004B68CC and force a zero result when the key is absent.
 std::uint32_t __cdecl resolve_tracked_dialog(
     std::int32_t window) noexcept;
 
-// Native function 0x0046E7E6. Resolve the tracked object and call virtual slot
+// Resolve the tracked object and call virtual slot
 // three through its first vtable word. Keep the object only when that call
 // returns the exact recovered 0x00486A98 owner-class string pointer.
 void* __cdecl find_dialog_owner(std::int32_t window) noexcept;
 
-// Native function 0x0047774E. Walk through 0x40000000-tagged parent windows,
+// Walk through 0x40000000-tagged parent windows,
 // then return one only when 0x0046E7E6 finds no dialog owner for the terminal
 // window. A non-null owner produces zero.
 std::uint32_t __cdecl is_not_dialog_owner(void* window) noexcept;

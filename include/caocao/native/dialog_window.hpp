@@ -38,20 +38,20 @@ struct DialogWindowDependencies {
 DialogWindowDependencies& dialog_window_dependencies() noexcept;
 void reset_dialog_window_dependencies() noexcept;
 
-// Native function 0x0047349C. Record a padded dialog-layer descriptor, sum
+// Record a padded dialog-layer descriptor, sum
 // all layer areas, advance the six-slot count and emit the prepared bitmap.
 void __fastcall prepare_dialog_window(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept;
 
-// Native function 0x00473202. Lay out 0x30-by-0x30 background tiles, select
+// Lay out 0x30-by-0x30 background tiles, select
 // the mode-specific border path and restore the renderer frame state.
 void __fastcall draw_dialog_window_background(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height, std::uint32_t style,
     std::uint32_t mode) noexcept;
 
-// Native function 0x00473623. Pop the current dialog layer and draw its stored
+// Pop the current dialog layer and draw its stored
 // geometry against the area of the remaining lower layers.
 void __fastcall draw_dialog_window_top_layer(
     void* object, void*) noexcept;

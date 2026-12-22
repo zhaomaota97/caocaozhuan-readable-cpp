@@ -55,13 +55,13 @@ ActionRestoreUnitDependencies&
 action_restore_unit_dependencies() noexcept;
 void reset_action_restore_unit_dependencies() noexcept;
 
-// Native function 0x0044197B. For action indices below 0x1A, load unit-space
+// For action indices below 0x1A, load unit-space
 // record 0x28A + index into the 0xCC-byte native stack buffer and forward that
 // buffer plus the index to the fixed receiver 0x004B5DF0 through 0x0045965D.
 void __cdecl restore_disabled_action(
     std::uint32_t action_index) noexcept;
 
-// Native function 0x0045965D. Find the first of the 0x73 unit records whose
+// Find the first of the 0x73 unit records whose
 // identity equals the requested action, and when its state is two, center the
 // map on its coordinate. Records carrying both mask bits two and four clear
 // bit six around the text display and refresh the action map afterwards.

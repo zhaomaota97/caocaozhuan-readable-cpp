@@ -19,7 +19,7 @@ struct DialogStackDependencies {
 DialogStackDependencies& dialog_stack_dependencies() noexcept;
 void reset_dialog_stack_dependencies() noexcept;
 
-// Native function 0x0040BEF7. Construct a 0x40-byte text-window receiver on the
+// Construct a 0x40-byte text-window receiver on the
 // stack, open resource 0xA7 through the native row-dialog entry, then destroy
 // the receiver unconditionally.
 void __cdecl open_row_dialog(

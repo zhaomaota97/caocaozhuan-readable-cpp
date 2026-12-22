@@ -17,7 +17,7 @@ SequenceCommandDispatchDependencies&
 sequence_command_dispatch_dependencies() noexcept;
 void reset_sequence_command_dispatch_dependencies() noexcept;
 
-// Native function 0x004109EF. Consume one packed command word, handle the two
+// Consume one packed command word, handle the two
 // fixed results and the out-of-range default, otherwise dispatch the complete
 // 0x02..0x6B range through the recovered command handler table.
 std::uint32_t __cdecl dispatch_sequence_command(

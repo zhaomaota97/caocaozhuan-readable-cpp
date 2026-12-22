@@ -40,7 +40,7 @@ ActionPanelInitializeDependencies&
 action_panel_initialize_dependencies() noexcept;
 void reset_action_panel_initialize_dependencies() noexcept;
 
-// Native function 0x004061FC. Initialize the action-panel receiver from the
+// Initialize the action-panel receiver from the
 // acting unit and target byte, copy the target coordinates, derive the class
 // and action record, fill the four 0x74-byte candidate arrays, seed the list
 // head with the target, expand the target's candidate list, initialize the

@@ -4,7 +4,7 @@
 
 namespace caocao::native {
 
-// Native function 0x00406F54. Select by the low argument byte, then store the
+// Select by the low argument byte, then store the
 // unsigned-clamped value in one fixed receiver field: selectors 0 through 4
 // target bytes +0x15 through +0x19 with limit 0xFF, selector 5 targets dword
 // +0x1C with limit 500, and selector 6 targets byte +0x20 with limit 250.

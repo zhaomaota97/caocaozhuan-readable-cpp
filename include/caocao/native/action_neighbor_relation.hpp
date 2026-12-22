@@ -32,7 +32,7 @@ ActionNeighborRelationDependencies&
 action_neighbor_relation_dependencies() noexcept;
 void reset_action_neighbor_relation_dependencies() noexcept;
 
-// Native function 0x00437D59. Return one when a cardinal neighbor contains an
+// Return one when a cardinal neighbor contains an
 // occupant from the opposite group, unless the selected action record already
 // carries marker 0x21.
 std::uint32_t __fastcall action_has_adjacent_opponent(

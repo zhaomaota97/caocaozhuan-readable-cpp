@@ -25,14 +25,14 @@ struct BitmapSurfaceCleanupDependencies {
 BitmapSurfaceCleanupDependencies& bitmap_surface_cleanup_dependencies() noexcept;
 void reset_bitmap_surface_cleanup_dependencies() noexcept;
 
-// Native function 0x0040ACBC. Delete the global device context when present,
+// Delete the global device context when present,
 // delete surface field 0x20 when present, then run the verified surface
 // destructor 0x0040B890 on the same receiver.
 void __fastcall cleanup_bitmap_surface(
     void* surface, void* unused) noexcept;
 
-// Native functions 0x0047126D and 0x0047127C. Clean the two fixed native
-// surfaces at 0x004B6598 and 0x004B6058 respectively.
+// Clean the two fixed native surfaces at 0x004B6598 and 0x004B6058
+// respectively.
 void __cdecl cleanup_fixed_surface_main_slot_1() noexcept;
 void __cdecl cleanup_fixed_surface_main_slot_2() noexcept;
 

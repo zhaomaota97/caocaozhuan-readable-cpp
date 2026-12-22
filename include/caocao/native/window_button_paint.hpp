@@ -78,7 +78,7 @@ WindowButtonPaintDependencies&
 window_button_paint_dependencies() noexcept;
 void reset_window_button_paint_dependencies() noexcept;
 
-// Native function 0x004719B4. Render every native button style, including
+// Render every native button style, including
 // push, stateful check/radio, group box, image icon and clipping branches, with
 // the exact button-state, fallback-fill, caption, focus-sound and clip order.
 void __cdecl draw_window_button(

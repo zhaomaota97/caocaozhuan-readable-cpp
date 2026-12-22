@@ -21,7 +21,7 @@ struct ActionChanceDependencies {
 ActionChanceDependencies& action_chance_dependencies() noexcept;
 void reset_action_chance_dependencies() noexcept;
 
-// Native function 0x0043F84D. Reads the class once as a gate, then again for
+// Reads the class once as a gate, then again for
 // table selection, and maps the selected table byte 0xFF to zero.
 std::uint32_t __fastcall unit_chance_stat(
     const void* unit_record, void* unused_edx) noexcept;

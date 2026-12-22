@@ -40,12 +40,12 @@ struct ActionRecordDependencies {
 ActionRecordDependencies& action_record_dependencies() noexcept;
 void reset_action_record_dependencies() noexcept;
 
-// Native function 0x0043E3F0. The shipped function returns the selected
+// The shipped function returns the selected
 // record byte in AL while the upper 24 EAX bits retain the low pointer bits.
 std::uint32_t __fastcall selected_action_record_byte(
     const std::int32_t* selection) noexcept;
 
-// Native function 0x0043E4D6. A match returns its index in AL and preserves
+// A match returns its index in AL and preserves
 // the matched 32-bit field in the upper 24 EAX bits; no match returns 0xFF.
 std::uint32_t __cdecl unit_index_by_field(
     std::uint32_t value) noexcept;
@@ -66,7 +66,7 @@ std::uint32_t __cdecl action_branch_class(
 std::uint32_t __fastcall action_record_score_default_record_score(
     const void* record, void* unused_edx, std::uint32_t class_code) noexcept;
 
-// Native function 0x004072BD. Read class-eight action score and apply the
+// Read class-eight action score and apply the
 // native minimum of ten, returning only the low byte.
 std::uint8_t __fastcall action_score_with_floor(
     const void* record, void* unused_edx) noexcept;

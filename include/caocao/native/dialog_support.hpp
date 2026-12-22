@@ -35,27 +35,27 @@ struct DialogSupportDependencies {
 DialogSupportDependencies& dialog_support_dependencies() noexcept;
 void reset_dialog_support_dependencies() noexcept;
 
-// Native function 0x0041E6A3. Configure the selected primary surface and draw
+// Configure the selected primary surface and draw
 // an inclusive rectangle whose right and bottom coordinates are reduced by one.
 void __cdecl fill_dialog_rectangle(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height, std::int32_t mode,
     std::uint32_t color) noexcept;
 
-// Native function 0x0041EE53. Reverse each row independently, with the native
+// Reverse each row independently, with the native
 // 16-bit loop counter and 16-bit source row width.
 void __cdecl reverse_dialog_rows(
     std::uint16_t width, std::int32_t rows,
     std::uintptr_t source, std::uintptr_t destination) noexcept;
 
-// Native function 0x004735BB. Prepare the fixed dialog-window object, then draw
+// Prepare the fixed dialog-window object, then draw
 // its background using the supplied geometry and style.
 void __fastcall draw_dialog_window(
     void* object, void*, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height,
     std::uint32_t style) noexcept;
 
-// Native function 0x004075A7. Select the native width used for a unit name
+// Select the native width used for a unit name
 // from the record identifier, its condition flags and the current action word.
 std::int32_t __fastcall dialog_record_width(
     const void* record, void*) noexcept;

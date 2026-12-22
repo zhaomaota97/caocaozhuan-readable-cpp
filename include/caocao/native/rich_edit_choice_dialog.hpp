@@ -21,7 +21,7 @@ struct EmbeddedChoiceDialogDependencies {
 EmbeddedChoiceDialogDependencies& embedded_choice_dialog_dependencies() noexcept;
 void reset_embedded_choice_dialog_dependencies() noexcept;
 
-// Native function 0x0046F0AC. Offer the complete message to the editor at
+// Offer the complete message to the editor at
 // receiver +0x14. A nonzero editor result returns one. Otherwise notification
 // 0x2B draws its item with default mode one, notification 0x405 inserts the
 // receiver's three selection bytes when the signed result is below 200 and then

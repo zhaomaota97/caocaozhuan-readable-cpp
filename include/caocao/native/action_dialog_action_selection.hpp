@@ -23,7 +23,7 @@ ActionDialogActionSelectionDependencies&
 action_dialog_action_selection_dependencies() noexcept;
 void reset_action_dialog_action_selection_dependencies() noexcept;
 
-// Native function 0x0046A89E. Accept only a low-byte selection below three,
+// Accept only a low-byte selection below three,
 // reject a controller lookup whose low byte is 0xFF, then read the controller's
 // 0x2F/0x30 triple-stride states, repeat the lookup and open the row dialog.
 // The lookup result is read again rather than reusing the first result.

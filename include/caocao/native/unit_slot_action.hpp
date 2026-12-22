@@ -43,7 +43,7 @@ struct UnitSlotActionDependencies {
 UnitSlotActionDependencies& unit_slot_action_dependencies() noexcept;
 void reset_unit_slot_action_dependencies() noexcept;
 
-// Native function 0x0041D3D9. Select a unit for the action-menu slot, resolve
+// Select a unit for the action-menu slot, resolve
 // its unit and action records, combine the action and item state digits, then
 // apply the class-five and class-six score limits to the selected unit.
 void __fastcall prepare_unit_slot_action(

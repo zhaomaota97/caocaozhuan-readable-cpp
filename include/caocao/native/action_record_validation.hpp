@@ -64,7 +64,7 @@ ActionRecordValidationDependencies&
 action_record_validation_dependencies() noexcept;
 void reset_action_record_validation_dependencies() noexcept;
 
-// Native function 0x004684CC. Require a nonzero dword at record +0x04, then
+// Require a nonzero dword at record +0x04, then
 // play the fixed click sound, measure the selected action, and test whether its
 // controller lookup is missing or the shared allocation table is full. A full
 // table opens the fixed failure text in mode zero. Otherwise the routine asks

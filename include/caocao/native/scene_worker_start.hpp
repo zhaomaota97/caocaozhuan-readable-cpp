@@ -26,7 +26,7 @@ struct SceneLoadDependencies {
 SceneLoadDependencies& scene_load_dependencies() noexcept;
 void reset_scene_load_dependencies() noexcept;
 
-// Native function 0x004026BA. Restore the scene header, initialize the
+// Restore the scene header, initialize the
 // cumulative row counter and replace the 0x140-byte scene object table with a
 // freshly initialized allocation. The restored heap-retry flag and table are
 // retained only when resource population succeeds.
@@ -51,7 +51,7 @@ struct SceneWorkerDependencies {
 SceneWorkerDependencies& scene_worker_dependencies() noexcept;
 void reset_scene_worker_dependencies() noexcept;
 
-// Native function 0x00402574. The fixed CreateThread entry point: on success
+// The fixed CreateThread entry point: on success
 // it stores scene state 2, otherwise it resets the scene without waiting, then
 // exits the worker with the scene's first dword as its exit code.
 std::uint32_t __stdcall scene_worker_entry(void* object) noexcept;

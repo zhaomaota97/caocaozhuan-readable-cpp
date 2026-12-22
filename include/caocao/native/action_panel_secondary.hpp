@@ -58,7 +58,7 @@ ActionPanelSecondaryDependencies&
 action_panel_secondary_dependencies() noexcept;
 void reset_action_panel_secondary_dependencies() noexcept;
 
-// Native function 0x00405889. Walk the receiver's candidate-unit byte list,
+// Walk the receiver's candidate-unit byte list,
 // apply the six marker/state action masks, render every row, cap its attack and
 // movement values against the selected unit record, populate the matching
 // action-record value lane, optionally dispatch sound 0x57 for eligible target

@@ -24,13 +24,13 @@ struct RichEditModeDependencies {
 RichEditModeDependencies& rich_edit_mode_dependencies() noexcept;
 void reset_rich_edit_mode_dependencies() noexcept;
 
-// Native function 0x0046EDBA. Hide one embedded rich-edit window and show the
+// Hide one embedded rich-edit window and show the
 // other, refreshing the bold command state when the window being hidden was
 // visible. Mode zero targets +0x68 first; mode one targets +0x18 first.
 void __fastcall switch_rich_edit_mode(
     void* receiver, void* unused_edx, std::uint32_t mode) noexcept;
 
-// Native function 0x0046EBC7. Offer messages to the nested editors at +0x18 and
+// Offer messages to the nested editors at +0x18 and
 // +0x68, handle the exact 0xFFFFFDD9 notification, then fall through to the
 // outer virtual message method.
 std::uint32_t __fastcall handle_rich_edit_message(

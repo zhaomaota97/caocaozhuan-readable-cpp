@@ -22,7 +22,7 @@ struct ActionDisplayDeltaDependencies {
 ActionDisplayDeltaDependencies& action_display_delta_dependencies() noexcept;
 void reset_action_display_delta_dependencies() noexcept;
 
-// Native function 0x0043C42E. Resolve item entry 0x004A1140 + index * 0x19,
+// Resolve item entry 0x004A1140 + index * 0x19,
 // read its condition byte at +0x11 and value at +0x15, then clamp the value to
 // the size left below the object's attack or spirit maximum. Conditions 0x3F
 // and 0x40 use the 500 and 250 action limits respectively; all other item

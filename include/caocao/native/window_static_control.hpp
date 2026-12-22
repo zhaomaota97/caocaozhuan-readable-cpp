@@ -98,7 +98,7 @@ WindowStaticControlDependencies&
 window_static_control_dependencies() noexcept;
 void reset_window_static_control_dependencies() noexcept;
 
-// Native function 0x004715BA. Dispatch BUTTON controls directly to the
+// Dispatch BUTTON controls directly to the
 // owner-draw button renderer and STATIC controls through the exact style,
 // icon, background, caption and clipping branches before clearing the region.
 void __cdecl draw_window_styled_control(

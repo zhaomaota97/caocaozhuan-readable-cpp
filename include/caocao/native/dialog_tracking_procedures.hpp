@@ -42,7 +42,7 @@ DialogTrackingProcedureDependencies&
 dialog_tracking_procedure_dependencies() noexcept;
 void reset_dialog_tracking_procedure_dependencies() noexcept;
 
-// Native function 0x0046D0F8. Lazily allocate and initialize tracker
+// Lazily allocate and initialize tracker
 // 0x004B68E8 on WM_INITDIALOG, register the dialog window with the holder in
 // LPARAM, store the window at holder +4, then look up the receiver and forward
 // the message through 0x0046D22E.
@@ -50,7 +50,7 @@ std::uint32_t __stdcall dialog_tracking_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
-// Native function 0x0046D22E. Dispatch the exact MFC message subset through
+// Dispatch the exact MFC message subset through
 // receiver vtable slots 0x00, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C and 0x20,
 // including the two reparent paths and the 0x0047257E repaint path.
 std::uint32_t __fastcall dialog_tracking_message(

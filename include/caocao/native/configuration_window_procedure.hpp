@@ -70,7 +70,7 @@ ConfigurationWindowDependencies&
 configuration_window_dependencies() noexcept;
 void reset_configuration_window_dependencies() noexcept;
 
-// Native function 0x0041BADD. Dispatch the configuration dialog's fixed
+// Dispatch the configuration dialog's fixed
 // WM_INITDIALOG, WM_COMMAND, WM_DRAWITEM, WM_CTLCOLOR*, and IME messages. The
 // three CTLCOLOR paths temporarily apply the selected resource mode while
 // drawing and restore the previous mode afterward. Only WM_INITDIALOG returns
@@ -79,12 +79,12 @@ std::intptr_t __stdcall configuration_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 
-// Native function 0x0041BDB1. Synchronize the five state-mask checks, three
+// Synchronize the five state-mask checks, three
 // choice buttons, three type buttons, mode list contents and selected mode.
 void __cdecl initialize_configuration_window_controls(
     void* parent) noexcept;
 
-// Native function 0x0041C069. Dispatch the selection dialog's fixed
+// Dispatch the selection dialog's fixed
 // initialization, command, draw/color and IME messages. Commands 0x403,
 // 0x404, 0x422 and 0x423 end the dialog and store selections 0 through 3;
 // only the 0x423 command returns one. The draw and IME paths return one.

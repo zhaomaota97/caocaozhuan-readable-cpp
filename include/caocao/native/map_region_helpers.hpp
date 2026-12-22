@@ -35,13 +35,13 @@ void reset_map_marker_dependencies() noexcept;
 MapOverlayDependencies& map_overlay_dependencies() noexcept;
 void reset_map_overlay_dependencies() noexcept;
 
-// Native function 0x00451DBD. Rebuild the fixed checkerboard buffer whenever
+// Rebuild the fixed checkerboard buffer whenever
 // the marker color changes, then draw it over one 48-by-48 cell.
 void __fastcall draw_map_marker(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t marker) noexcept;
 
-// Native function 0x00451ECD. Return whether a cell belongs to the fixed
+// Return whether a cell belongs to the fixed
 // cursor shape selected by receiver byte 0x61. Modes one and three combine
 // orthogonal arms with a filled center, mode two is a full square, and every
 // other mode selects one cell.
@@ -49,7 +49,7 @@ std::uint32_t __fastcall select_map_cursor(
     void* object, void* unused_edx, std::uint32_t x,
     std::uint32_t y) noexcept;
 
-// Native function 0x00452744. Dispatch overlay bytes zero through three to the
+// Dispatch overlay bytes zero through three to the
 // native texture-table offsets and draw the selected 48-by-48 bitmap.
 void __cdecl draw_map_overlay(
     std::int32_t x, std::int32_t y, std::uint8_t overlay) noexcept;

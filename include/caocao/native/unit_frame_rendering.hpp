@@ -26,13 +26,13 @@ struct UnitFrameRenderingDependencies {
 UnitFrameRenderingDependencies& unit_frame_rendering_dependencies() noexcept;
 void reset_unit_frame_rendering_dependencies() noexcept;
 
-// Native function 0x00432E21. Resolve the low-byte index through fixed table
+// Resolve the low-byte index through fixed table
 // 0x0048C950, draw the 0x40-by-0x50 bitmap pointer and y field from the
 // receiver's stride-0x0C entry at +4/+8 through 0x0047FA40 and 0x0047E09B.
 void __fastcall draw_unit_frame(
     void* object, void* unused_edx, std::uint32_t index) noexcept;
 
-// Native function 0x00432E7D. Perform the matching fixed-resource lookup,
+// Perform the matching fixed-resource lookup,
 // then capture the 0x40-by-0x50 rectangle through 0x0047E251.
 void __fastcall capture_unit_frame(
     void* object, void* unused_edx, std::uint32_t index) noexcept;

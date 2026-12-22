@@ -45,7 +45,7 @@ StartupUnitGalleryDependencies&
 startup_unit_gallery_dependencies() noexcept;
 void reset_startup_unit_gallery_dependencies() noexcept;
 
-// Native function 0x0041E6F9. Draw the 0xE4-entry unit icon gallery in a
+// Draw the 0xE4-entry unit icon gallery in a
 // 6-by-4 grid, formatting entries 0..7 with 0x0048B6C0 and later entries with
 // 0x0048B6C8 and index-minus-seven. The original forwards an uninitialized
 // [ebp-0x10] value to SetCursor; saved_cursor represents that undefined slot so

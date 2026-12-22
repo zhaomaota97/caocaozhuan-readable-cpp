@@ -31,7 +31,7 @@ UnitPropertyActionDependencies&
 unit_property_action_dependencies() noexcept;
 void reset_unit_property_action_dependencies() noexcept;
 
-// Native function 0x0041CF61. Select the property target through the native
+// Select the property target through the native
 // map loop, resolve its unit and action records, reject unavailable upgrades,
 // render the property effect, and clear the configuration bits associated
 // with the selected property command.

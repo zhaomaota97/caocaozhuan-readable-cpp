@@ -33,14 +33,14 @@ ActionRecordRemovalDependencies&
 action_record_removal_dependencies() noexcept;
 void reset_action_record_removal_dependencies() noexcept;
 
-// Native function 0x00468CDC. Remove an action when its first indexed byte is
+// Remove an action when its first indexed byte is
 // not 0xFF and the controller's vtable+0x58 scan returns at most 199. The scan
 // receives a four-byte stack block whose first, third and fourth bytes are the
 // three indexed getters; the second byte retains the original stack contents.
 std::uint32_t __fastcall remove_action_record(
     void* receiver, void*, std::uint32_t action) noexcept;
 
-// Native function 0x00468834. Reject negative indices immediately; otherwise
+// Reject negative indices immediately; otherwise
 // resolve the selected action record, run the 0x004684CC validation, and only
 // after success load the receiver's +0x50 controller and submit the record
 // through 0x00468D7E.

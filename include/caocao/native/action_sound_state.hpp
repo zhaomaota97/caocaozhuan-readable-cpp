@@ -17,7 +17,7 @@ struct ActionSoundStateDependencies {
 ActionSoundStateDependencies& action_sound_state_dependencies() noexcept;
 void reset_action_sound_state_dependencies() noexcept;
 
-// Native function 0x0041DBBC. Bind the sound definition, selected unit and its
+// Bind the sound definition, selected unit and its
 // action class into the action-sound state object and initialize its control
 // fields.
 void __fastcall initialize_action_sound_state(

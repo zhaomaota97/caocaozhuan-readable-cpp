@@ -55,7 +55,7 @@ ActionUnitGroupAssignmentDependencies&
 action_unit_group_assignment_dependencies() noexcept;
 void reset_action_unit_group_assignment_dependencies() noexcept;
 
-// Native function 0x0045A46E. Synchronize the selected roster group, handling
+// Synchronize the selected roster group, handling
 // missing and special records before selecting the identity-group-specific free
 // record pool. Existing identity-group records are reused only for source group
 // zero, while low/high pools scan indexes 0..0x22 and 0x23..0x72 respectively.

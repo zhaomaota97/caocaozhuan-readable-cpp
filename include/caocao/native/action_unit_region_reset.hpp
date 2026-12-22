@@ -35,7 +35,7 @@ ActionUnitRegionResetDependencies&
 action_unit_region_reset_dependencies() noexcept;
 void reset_action_unit_region_reset_dependencies() noexcept;
 
-// Native function 0x0045A80F. Clamp both inclusive region end points to the
+// Clamp both inclusive region end points to the
 // byte map bounds, scan rows and then columns, and reset every configured unit
 // whose state passes the selected 0..6 filter through 0x0045A7B7.
 void __fastcall reset_action_units_in_region(

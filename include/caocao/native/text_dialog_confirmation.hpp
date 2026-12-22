@@ -25,7 +25,7 @@ TextDialogConfirmationDependencies&
 text_dialog_confirmation_dependencies() noexcept;
 void reset_text_dialog_confirmation_dependencies() noexcept;
 
-// Native function 0x0041AC86. Require virtual slot +0x20 to accept the value,
+// Require virtual slot +0x20 to accept the value,
 // play the fixed click sound, and dispatch through 0x0041AD06 or 0x0041B16A
 // according to whether the signed dword at object +0x26C is zero. Only a
 // nonzero confirmation result ends the dialog at object +0x0C with that value.

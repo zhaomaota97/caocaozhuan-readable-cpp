@@ -33,7 +33,7 @@ WindowClientRectangleDependencies&
 window_client_rectangle_dependencies() noexcept;
 void reset_window_client_rectangle_dependencies() noexcept;
 
-// Native function 0x00461B6A. Resolve the child client rectangle into the
+// Resolve the child client rectangle into the
 // immediate parent's client coordinates. The return value is the low 32-bit
 // product of the four Win32 success results, with the native signed multiply
 // wrapping and fixed ClientToScreen/ScreenToClient/GetClientRect order.

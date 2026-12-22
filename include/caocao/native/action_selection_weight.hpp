@@ -27,7 +27,7 @@ ActionSelectionWeightDependencies&
 action_selection_weight_dependencies() noexcept;
 void reset_action_selection_weight_dependencies() noexcept;
 
-// Native function 0x004213A3. Read acting and selected record bytes, classify
+// Read acting and selected record bytes, classify
 // the acting action through 0x00425AB0, and require 0x0043FF54 on the selected
 // unit record. Only class zero with a nonzero dword slot at object+0x84 uses a
 // weight: selected greater than acting yields three, otherwise four. All other

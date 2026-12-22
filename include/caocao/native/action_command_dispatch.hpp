@@ -36,7 +36,7 @@ ActionCommandDispatchDependencies&
 action_command_dispatch_dependencies() noexcept;
 void reset_action_command_dispatch_dependencies() noexcept;
 
-// Native function 0x004150E7. Parse the packed command record in its fixed
+// Parse the packed command record in its fixed
 // selector order, resolve the direct or area target, and dispatch commands
 // 0..8. Parsing is sequential, so every failed selector leaves the captured
 // command cursor immediately after the rejected word.

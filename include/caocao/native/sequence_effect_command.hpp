@@ -20,14 +20,14 @@ SequenceEffectCommandDependencies&
 sequence_effect_command_dependencies() noexcept;
 void reset_sequence_effect_command_dependencies() noexcept;
 
-// Native function 0x00417826. Read side selector 0x26, action selector 0x4D
+// Read side selector 0x26, action selector 0x4D
 // and value selector 0x26, rejecting every low-word 0x8000 with five, then
 // dispatch fixed receiver 0x004B3C80 with both low words and the action low
 // byte through 0x00448394.
 std::uint32_t __cdecl dispatch_sequence_effect_command(
     void* command_stream) noexcept;
 
-// Native function 0x004178C6. Read side selector 0x26, action selector 0x4E
+// Read side selector 0x26, action selector 0x4E
 // and value selector 0x26, rejecting every low-word 0x8000 with five, then
 // dispatch fixed receiver 0x004B3C80 with both low words and the action low
 // byte through 0x0044847B.

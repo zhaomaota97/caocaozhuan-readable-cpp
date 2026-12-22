@@ -72,7 +72,7 @@ ActionDialogWindowProcedureDependencies&
 action_dialog_window_procedure_dependencies() noexcept;
 void reset_action_dialog_window_procedure_dependencies() noexcept;
 
-// Native function 0x0046AA02. Window procedure for the complete action dialog.
+// Window procedure for the complete action dialog.
 // Preserve the two child-window dispatch gates, initialization/destruction
 // sequence, exact message cases, capture ownership checks and native returns.
 std::uint32_t __fastcall action_dialog_window_procedure(

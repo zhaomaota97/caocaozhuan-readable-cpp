@@ -21,7 +21,7 @@ struct StatusUiToggleDependencies {
 StatusUiToggleDependencies& status_ui_toggle_dependencies() noexcept;
 void reset_status_ui_toggle_dependencies() noexcept;
 
-// Native function 0x00449DE6. Propagate the status configuration value to the
+// Propagate the status configuration value to the
 // window border, command menu and fixed +0x04 state, or clear all three when
 // the caller's enable flag is zero. The nonzero path performs three fresh
 // reads in native order.

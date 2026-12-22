@@ -126,7 +126,7 @@ ItemCardOffsetBitmapDependencies&
 item_card_offset_bitmap_dependencies() noexcept;
 void reset_item_card_offset_bitmap_dependencies() noexcept;
 
-// Native function 0x00451913. Select the native 0x38 or 0x28 top inset from
+// Select the native 0x38 or 0x28 top inset from
 // camera mode zero/nonzero, clip to the camera extent, draw the state-flagged
 // bitmap, then restore primary-surface state zero.
 void __cdecl draw_map_offset_bitmap(
@@ -134,7 +134,7 @@ void __cdecl draw_map_offset_bitmap(
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept;
 
-// Native function 0x0044B046. Draw the fixed GBK stage banner, then up to
+// Draw the fixed GBK stage banner, then up to
 // three native item cards whose slots are selected by three bytes and where
 // 0xFF means absent. The rectangle is mutated with the original signed
 // wrapping arithmetic and restored dependencies are released in native order.
@@ -142,19 +142,19 @@ void __fastcall render_item_card_overlay(
     void* unused_ecx, void*, ItemCardRectangle* rectangle,
     std::int32_t width, const std::uint8_t* slot_ids) noexcept;
 
-// Native function 0x00443653. Derive the centered 0xF0-by-0x60 pause label
+// Derive the centered 0xF0-by-0x60 pause label
 // rectangle with unsigned midpoint arithmetic, draw its three shadowed passes,
 // configure the fixed secondary surface, and draw the label.
 void __fastcall draw_centered_pause_text(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x00448FF5. Restore the 0x270-by-0x180 pause backdrop,
+// Restore the 0x270-by-0x180 pause backdrop,
 // redraw both dialog records, draw the centered pause label, redraw the dialog
 // records, and preserve the native 0x14/0x14/10 tick waits.
 void __fastcall restore_pause_screen(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x004490DA. Draw the selected dialog record with its
+// Draw the selected dialog record with its
 // recursive grayscale pass and the shared pause backdrop, then update the
 // signed pause rows, restore the saved pixels and compute the native comparison
 // width from the two compact record values.

@@ -43,11 +43,11 @@ StartupCreditsSplashDependencies&
 startup_credits_splash_dependencies() noexcept;
 void reset_startup_credits_splash_dependencies() noexcept;
 
-// Native function 0x00432385. Draw the fixed logo title, fade back in and
+// Draw the fixed logo title, fade back in and
 // render the centered production-group title through three shadow offsets.
 void __cdecl render_startup_title() noexcept;
 
-// Native function 0x00432546. Draw the simplified-Chinese edition label, wait
+// Draw the simplified-Chinese edition label, wait
 // twenty ticks, then draw the two centered company-name lines and wait eighty.
 void __cdecl render_startup_credits() noexcept;
 

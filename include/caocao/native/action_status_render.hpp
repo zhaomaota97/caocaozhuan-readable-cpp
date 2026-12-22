@@ -29,7 +29,7 @@ struct ActionStatusRenderDependencies {
 ActionStatusRenderDependencies& action_status_render_dependencies() noexcept;
 void reset_action_status_render_dependencies() noexcept;
 
-// Native function 0x004403AA. Select a color and shadow from the selected
+// Select a color and shadow from the selected
 // unit-action record's normalized state byte at +0x05, optionally brighten
 // state zero when the highlighted argument is nonzero and record byte +0x0D
 // has bit two set, draw the action record name through the fixed text surface

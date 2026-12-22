@@ -31,7 +31,7 @@ DialogFragmentRenderDependencies&
 dialog_fragment_render_dependencies() noexcept;
 void reset_dialog_fragment_render_dependencies() noexcept;
 
-// Native function 0x0046D43A. Select surface 0x14, retain a frame, fill the
+// Select surface 0x14, retain a frame, fill the
 // fixed background at (0x71, 0x1B) with width `windowWidth - 0x94` and height
 // 0x40, then render fragments at x 0x0E from y 0x1F through y below 0x5B with
 // row pitch 0x14. Release the frame and restore surface zero afterward.

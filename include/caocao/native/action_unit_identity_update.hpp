@@ -23,7 +23,7 @@ ActionUnitIdentityUpdateDependencies&
 action_unit_identity_update_dependencies() noexcept;
 void reset_action_unit_identity_update_dependencies() noexcept;
 
-// Native function 0x00413C56. Read selector 2 and selector 0x27, rejecting
+// Read selector 2 and selector 0x27, rejecting
 // either low-word 0x8000 sentinel with five. Outside mode three return one.
 // Otherwise resolve the action-record index through 0x00477ADC. If the result
 // is not 0xFF, store selector-0x27-is-nonzero as a dword at unit-record field

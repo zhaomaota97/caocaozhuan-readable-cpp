@@ -35,7 +35,7 @@ ActionUnitSelectionCommitDependencies&
 action_unit_selection_commit_dependencies() noexcept;
 void reset_action_unit_selection_commit_dependencies() noexcept;
 
-// Native function 0x00459D8B. Resolve one unit and selector, require the action
+// Resolve one unit and selector, require the action
 // record to be clear, then store the selector's table byte at record +0x0E.
 // Selectors 3/5 copy another unit's configuration; selectors 4/6 apply a byte
 // coordinate pair. Every accepted selector returns one.

@@ -24,7 +24,7 @@ ActionRecordAvailabilityDependencies&
 action_record_availability_dependencies() noexcept;
 void reset_action_record_availability_dependencies() noexcept;
 
-// Native function 0x00468C09. A nonnegative action index is available only
+// A nonnegative action index is available only
 // when 0x00467146 accepts it and its byte-indexed cost is not above the shared
 // state value. The comparisons are unsigned and negative indices make no calls.
 std::uint32_t __fastcall action_record_is_available(

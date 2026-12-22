@@ -17,7 +17,7 @@ struct ActionGrowthRowDependencies {
 ActionGrowthRowDependencies& action_growth_row_dependencies() noexcept;
 void reset_action_growth_row_dependencies() noexcept;
 
-// Native function 0x00407FE7. Select the first unlocked class-row slot in the
+// Select the first unlocked class-row slot in the
 // low or middle band and write the progress-derived three-byte growth lane.
 // The optional decrement rewrites the group and tier before the row scan.
 void __fastcall prepare_action_growth_row(

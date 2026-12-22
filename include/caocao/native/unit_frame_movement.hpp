@@ -86,14 +86,14 @@ void reset_unit_frame_movement_dependencies() noexcept;
 UnitFramePresenceDependencies& unit_frame_presence_dependencies() noexcept;
 void reset_unit_frame_presence_dependencies() noexcept;
 
-// Native function 0x00432ED9. Capture and decode the indexed 0x40-by-0x50
+// Capture and decode the indexed 0x40-by-0x50
 // frame, optionally blend fifteen descending mask frames into the scratch
 // buffer, then restore the base frame through the verified rendering helpers.
 void __fastcall animate_unit_frame(
     void* object, void* unused_edx, std::uint32_t index,
     std::uint32_t prepare, std::uint32_t animate) noexcept;
 
-// Native function 0x00432AF4. Find the first of eight stride-0x0C entries with
+// Find the first of eight stride-0x0C entries with
 // the requested identity, move its signed +4/+8 coordinates toward the target
 // with the native quarter-distance velocity, and run the draw, capture, frame
 // restore, deadline and message-pump sequence after every coordinate step.
@@ -101,13 +101,13 @@ void __fastcall move_unit_frame(
     void* object, void* unused_edx, std::uint32_t identity,
     std::int32_t target_x, std::int32_t target_y) noexcept;
 
-// Native function 0x00433070. Fade a found stride-0x0C entry through ascending
+// Fade a found stride-0x0C entry through ascending
 // blend frames zero through fifteen, restore its base frame, and release the
 // slot back to identity 0xFFFF.
 void __fastcall hide_unit_frame(
     void* object, void* unused_edx, std::uint32_t identity) noexcept;
 
-// Native function 0x004331BE. Claim the 0xFFFF slot, write identity and
+// Claim the 0xFFFF slot, write identity and
 // coordinates, sample palette entry 0x3A, then prepare and optionally animate
 // the frame according to whether that palette entry is exactly black.
 void __fastcall show_unit_frame(

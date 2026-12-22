@@ -65,14 +65,14 @@ ActionDeltaSelectionDependencies&
 action_delta_selection_dependencies() noexcept;
 void reset_action_delta_selection_dependencies() noexcept;
 
-// Native function 0x00468EBE. Resolve the current and candidate action/unit
+// Resolve the current and candidate action/unit
 // pair, calculate all eight class differences, synchronize the nine numeric
 // fields, then format and synchronize the eight explanation fields.
 std::uint32_t __fastcall display_action_record_delta(
     void* receiver, void* unused_edx,
     const std::uint8_t* record) noexcept;
 
-// Native function 0x004683EF. A negative index displays the fixed
+// A negative index displays the fixed
 // FF/00/00/01/00/00/00/00 record; otherwise resolve the selected record and
 // display its deltas through the receiver's +0x50 controller.
 void __fastcall display_selected_action_record_delta(

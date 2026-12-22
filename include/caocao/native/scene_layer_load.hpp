@@ -22,7 +22,7 @@ struct SceneLayerLoadDependencies {
 SceneLayerLoadDependencies& scene_layer_load_dependencies() noexcept;
 void reset_scene_layer_load_dependencies() noexcept;
 
-// Native function 0x00402A2E. Select one row block modulo the row count, read
+// Select one row block modulo the row count, read
 // its 0x14-byte header, then load the primary, optional second-layer and
 // optional 0x300-byte terrain payload from either the resident table or a newly
 // advanced scene allocation, storing the selected row byte at +0x58.

@@ -46,7 +46,7 @@ struct ActionPanelRenderDependencies {
 ActionPanelRenderDependencies& action_panel_render_dependencies() noexcept;
 void reset_action_panel_render_dependencies() noexcept;
 
-// Native function 0x00405744. Refresh the attack and special previews, copy
+// Refresh the attack and special previews, copy
 // the selected unit state into its record, follow the target coordinates, then
 // conditionally format and display a restoration message before closing the
 // action panel render.

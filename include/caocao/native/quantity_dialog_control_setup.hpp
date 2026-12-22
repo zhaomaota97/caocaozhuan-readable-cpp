@@ -46,7 +46,7 @@ QuantityDialogControlSetupDependencies&
 quantity_dialog_control_setup_dependencies() noexcept;
 void reset_quantity_dialog_control_setup_dependencies() noexcept;
 
-// Native function 0x0046DFA0. Reset fixed combo control 0x59E from factor
+// Reset fixed combo control 0x59E from factor
 // byte +0x41, focus and select the quantity edit control 0x59D, validate its
 // value through 0x0046E1AC, and publish the mode-dependent price/action text.
 // In mode +0x3C != 0, the fixed action binding at byte +0x44 is queried; a

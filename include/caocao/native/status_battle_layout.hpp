@@ -47,7 +47,7 @@ struct StatusBattleLayoutDependencies {
 StatusBattleLayoutDependencies& status_battle_layout_dependencies() noexcept;
 void reset_status_battle_layout_dependencies() noexcept;
 
-// Native function 0x0042739B. Clear and rebuild the eight 14-byte selector
+// Clear and rebuild the eight 14-byte selector
 // entries, scan the native map containers in layer/row/column order, create
 // units for mode one, and assign F100..F800 tile candidates to their slot.
 void __cdecl switch_status_mode(std::uint16_t mode) noexcept;

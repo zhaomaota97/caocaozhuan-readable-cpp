@@ -34,7 +34,7 @@ ActionDialogInitializationDependencies&
 action_dialog_initialization_dependencies() noexcept;
 void reset_action_dialog_initialization_dependencies() noexcept;
 
-// Native function 0x0046AEB8. Center the owner over its anchor, publish the
+// Center the owner over its anchor, publish the
 // fixed gameplay setting to control 0x475, attach control 0x56D to subobject
 // +0x27C, configure its column header from controls 0x5B1 and 0x3EB, then send
 // 0x130C to the attached list.

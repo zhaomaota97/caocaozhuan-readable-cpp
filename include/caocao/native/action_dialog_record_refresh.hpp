@@ -21,7 +21,7 @@ ActionDialogRecordRefreshDependencies&
 action_dialog_record_refresh_dependencies() noexcept;
 void reset_action_dialog_record_refresh_dependencies() noexcept;
 
-// Native function 0x0046BB6F. Resolve the controller through holder field
+// Resolve the controller through holder field
 // +0x20, refresh the dword after every non-0xFF record action among the 200
 // eight-byte records at +0x58, then notify the fixed action window.
 void __fastcall refresh_action_dialog_records(

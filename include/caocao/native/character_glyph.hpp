@@ -50,7 +50,7 @@ GetDIBitsEntry get_get_di_bits_entry() noexcept;
 void set_draw_text_ex_entry(DrawTextExEntry entry) noexcept;
 DrawTextExEntry get_draw_text_ex_entry() noexcept;
 
-// Native function 0x0047130C. Set transparent background mode, preserve the
+// Set transparent background mode, preserve the
 // current text color, draw an optional one-pixel shadow by offsetting all four
 // rectangle edges, then draw the foreground and restore the original color.
 void draw_native_text(

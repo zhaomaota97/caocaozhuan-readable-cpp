@@ -20,6 +20,9 @@
 - Historical address-suffixed identifiers are implementation debt. They are
   renamed whenever a touched subsystem is repaired, and no new instance may be
   introduced.
+- Source comments describe behaviour. They do not label declarations with
+  `Native function 0x...`; the exact address remains in the translation ledger
+  and native differential harness.
 - When a name is ambiguous, derive it from the verified inputs, state changes and
   output. Do not invent a name from a superficial Ghidra label.
 

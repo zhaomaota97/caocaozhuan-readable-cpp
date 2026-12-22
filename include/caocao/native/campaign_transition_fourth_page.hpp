@@ -36,7 +36,7 @@ CampaignTransitionFourthPageDependencies&
 campaign_transition_fourth_page_dependencies() noexcept;
 void reset_campaign_transition_fourth_page_dependencies() noexcept;
 
-// Native function 0x0043419F. Render the final transition explanation, move
+// Render the final transition explanation, move
 // the marker down and right, inspect the hovered unit, restore the fixed action
 // target, move the marker back, reset the action object and finish all text,
 // selection and event operations in native order.

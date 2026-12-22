@@ -38,7 +38,7 @@ struct ActionUnitPanelDependencies {
 ActionUnitPanelDependencies& action_unit_panel_dependencies() noexcept;
 void reset_action_unit_panel_dependencies() noexcept;
 
-// Native function 0x004783C1. Refresh the selected action unit's five
+// Refresh the selected action unit's five
 // selector values, low-12-bit status name and availability counts. Control
 // 0x5A6 gates the entire panel; status values below 0xAE load a fixed
 // 0x00C8-byte status string, while zero-0x2A action records expose the native

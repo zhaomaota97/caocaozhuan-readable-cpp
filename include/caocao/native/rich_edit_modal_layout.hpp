@@ -98,7 +98,7 @@ struct RichEditModalLayoutDependencies {
 RichEditModalLayoutDependencies& rich_edit_modal_layout_dependencies() noexcept;
 void reset_rich_edit_modal_layout_dependencies() noexcept;
 
-// Native function 0x0046F335. Measure every newline-delimited line with the
+// Measure every newline-delimited line with the
 // original 9-point Song font, resize the 0x534 text control and dialog around
 // the measured extent, refresh text and style, discover up to three BUTTON
 // siblings, sort them by screen-left, distribute them across the remaining

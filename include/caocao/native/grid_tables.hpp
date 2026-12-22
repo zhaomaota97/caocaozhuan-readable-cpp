@@ -46,60 +46,60 @@ struct GridCellDependencies {
 GridCellDependencies& grid_cell_dependencies() noexcept;
 void reset_grid_cell_dependencies() noexcept;
 
-// Native function 0x00453840. Bounds-check a byte coordinate against the map
+// Bounds-check a byte coordinate against the map
 // dimensions and set its byte in the 0x004AF4A8 map container to one.
 void __cdecl mark_map_cell(
     std::uint8_t x, std::uint8_t y) noexcept;
 
-// Native function 0x004276F3. The native code loads the current
+// The native code loads the current
 // native_data_grid_tables pointer and writes 80 sequential words every 200 words.
 void initialize_map_grid() noexcept;
 
-// Native function 0x004297CA. Clear the 0x1F40-byte tile-flag table and three
+// Clear the 0x1F40-byte tile-flag table and three
 // fixed draw fields, clear 20,000 words from the map container's 0x9C50-byte
 // extent, then establish the native 80x50 grid at column 60, row 25 and publish
 // all four pointer aliases used by the renderer.
 void reset_map_grid_state() noexcept;
 
-// Native function 0x00427789. All five arguments are consumed as low words.
+// All five arguments are consumed as low words.
 // The hard-coded native destination is the word array at 0x0049F1C0.
 void or_map_grid_rectangle(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height, std::uint32_t value) noexcept;
 
-// Native functions 0x00426BB6 and 0x004270D3. Map-container offsets are bytes
-// until the final tile lookup, which scales the computed tile index by two.
+// Map-container offsets are bytes until the final tile lookup, which scales the
+// computed tile index by two.
 std::uint16_t read_map_container_word(
     std::uint32_t byte_offset) noexcept;
 std::uint16_t map_tile_value(
     std::uint32_t x, std::uint32_t y, std::uint32_t layer) noexcept;
 
-// Native function 0x004271C7. Exhaustively probe a three-dimensional tile
+// Exhaustively probe a three-dimensional tile
 // rectangle and return 0xFFFF when any tile has high byte 0xF0.
 std::uint16_t probe_map_rectangle(
     std::uint32_t argument0, std::uint32_t argument1,
     std::uint32_t argument2, std::uint32_t argument3,
     std::uint32_t argument4, std::uint32_t argument5) noexcept;
 
-// Native function 0x004281C7. Apply the direction offset to an anchor and
+// Apply the direction offset to an anchor and
 // validate the full native footprint against the map-container dimensions.
 std::uint32_t place_map_footprint(
     std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
     std::uint32_t height, std::uint32_t direction) noexcept;
 
-// Native function 0x0042830A. Place and bounds-check a footprint, then reject
+// Place and bounds-check a footprint, then reject
 // it when any layer-zero tile in the rectangle has high byte 0xF0.
 std::uint16_t validate_map_footprint(
     std::uint16_t* x, std::uint16_t* y, std::uint32_t width,
     std::uint32_t height, std::uint32_t direction) noexcept;
 
-// Native function 0x0042789D. Clip a pixel rectangle to the 640x400 viewport,
+// Clip a pixel rectangle to the 640x400 viewport,
 // round its edges to tile boundaries, and OR flag 2 into the covered word grid.
 std::uint16_t clip_and_mark_viewport(
     std::uint32_t x, std::uint32_t y, std::uint32_t width,
     std::uint32_t height) noexcept;
 
-// Native function 0x004272C5. Convert a mutable map-coordinate word pair
+// Convert a mutable map-coordinate word pair
 // with the fixed 8-pixel tile geometry and native camera offsets.
 void transform_map_coordinates(
     std::uint16_t* argument0, std::uint16_t* argument1,

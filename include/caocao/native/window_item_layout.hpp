@@ -136,43 +136,43 @@ struct WindowItemLayoutDependencies {
 WindowItemLayoutDependencies& window_item_layout_dependencies() noexcept;
 void reset_window_item_layout_dependencies() noexcept;
 
-// Native function 0x004703F5. Store the native item origin and move the item
+// Store the native item origin and move the item
 // window without resizing or changing its Z-order.
 void __fastcall move_item(
     void* receiver, void* unused_edx, std::int32_t x,
     std::int32_t y) noexcept;
 
-// Native function 0x00470431. Return zero dimensions for an invalid window;
+// Return zero dimensions for an invalid window;
 // otherwise subtract the signed window rectangle edges and write the wrapped
 // 32-bit width and height to the caller buffer.
 NativeLayoutSize* __fastcall measure_item(
     void* receiver, void* unused_edx, NativeLayoutSize* size) noexcept;
 
-// Native function 0x00470664. Query resource receiver[0x10] + 3 and return
+// Query resource receiver[0x10] + 3 and return
 // only the zero-extended low byte of the native result.
 std::uint8_t __fastcall item_visible(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0047024B. Store the stack value at receiver +0x14 only
+// Store the stack value at receiver +0x14 only
 // when the item-visible query returns a nonzero byte.
 void __fastcall set_item_activation(
     void* receiver, std::int32_t value) noexcept;
 
-// Native function 0x004708F1. Subtract the non-client window border from the
+// Subtract the non-client window border from the
 // target rectangle, use signed native quotient/remainder arithmetic against
 // the measured item size, and align one of the eight supported edges.
 std::int32_t __fastcall align_item_rectangle(
     void* receiver, void* unused_edx, std::int32_t mode,
     NativeLayoutRectangle* target) noexcept;
 
-// Native function 0x00470103. Resolve dialog item 0x415, install it as the
+// Resolve dialog item 0x415, install it as the
 // tracked window for receiver +0x2C, select the 0x19-byte record at receiver
 // +0x24, move image-list slot 0x00492E14 to the record byte at +0x13 and then
 // populate the product panel with the parent, full index and two byte fields.
 void __fastcall refresh_item_product_panel(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0047018C. Draw the item state, resolve dialog item 0x565
+// Draw the item state, resolve dialog item 0x565
 // and, only when the supplied window is that item, initialize a 0x20-byte
 // render block with receiver byte 0x29 and constants 100/100/0x26, query the
 // window client rectangle and render mode five over it.
@@ -180,20 +180,20 @@ void __fastcall paint_item_state(
     void* receiver, void* unused_edx, void* device_context,
     void* window) noexcept;
 
-// Native function 0x00470493. Refresh the selected item's two labels and image
+// Refresh the selected item's two labels and image
 // according to item visibility while preserving native formatting and call
 // order.
 void __fastcall refresh_item_details(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0047026D. Apply the item mouse-capture state machine for
+// Apply the item mouse-capture state machine for
 // messages 0x0200, 0x0201, 0x0202, 0x0204, 0x0205 and 0x0215, then dispatch
 // every message through virtual slot [receiver vtable + 4] in native order.
 std::uint32_t __fastcall dispatch_item_mouse_message(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
 
-// Native function 0x0047072D. Rebuild all 0x68 item rows, count created and
+// Rebuild all 0x68 item rows, count created and
 // visible rows, then size and center the item dialog from the measured first
 // row using native wrapping arithmetic.
 void __fastcall rebuild_item_list(

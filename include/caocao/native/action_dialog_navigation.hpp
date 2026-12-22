@@ -22,7 +22,7 @@ ActionDialogNavigationDependencies&
 action_dialog_navigation_dependencies() noexcept;
 void reset_action_dialog_navigation_dependencies() noexcept;
 
-// Native function 0x00469ADC. Move list control 0x44A from its first visible
+// Move list control 0x44A from its first visible
 // item by the supplied signed delta, clamp below zero and at the list count,
 // send LVM_SETITEMSTATE when changed, then notify 0x00469ECB with code 9.
 void __fastcall scroll_action_dialog_selection(

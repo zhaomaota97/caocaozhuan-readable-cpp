@@ -36,7 +36,7 @@ ActionUnitRegionCommitDependencies&
 action_unit_region_commit_dependencies() noexcept;
 void reset_action_unit_region_commit_dependencies() noexcept;
 
-// Native function 0x00459E79. Clamp an inclusive map region, scan rows and then
+// Clamp an inclusive map region, scan rows and then
 // columns, filter configured units by state selectors 0..6, and submit every
 // match through 0x00459D8B with the selection payload and unchanged arguments.
 void __fastcall commit_action_units_in_region(

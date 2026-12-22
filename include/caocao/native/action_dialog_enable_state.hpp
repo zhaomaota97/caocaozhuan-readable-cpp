@@ -30,7 +30,7 @@ ActionDialogEnableStateDependencies&
 action_dialog_enable_state_dependencies() noexcept;
 void reset_action_dialog_enable_state_dependencies() noexcept;
 
-// Native function 0x004698DD. Apply the enabled argument to the fixed 50-control
+// Apply the enabled argument to the fixed 50-control
 // table. Disabled state hides fixed window 004B600C and disables controls 403 and
 // 404. Enabled state shows that window, refreshes both rectangles, queries
 // list-view counts through messages 147/146 and enables the navigation controls

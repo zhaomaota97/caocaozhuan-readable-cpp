@@ -24,13 +24,13 @@ SequenceTextPanelDependencies&
 sequence_text_panel_dependencies() noexcept;
 void reset_sequence_text_panel_dependencies() noexcept;
 
-// Native function 0x004175FC. Read side selector 0x26, string selector 5 and
+// Read side selector 0x26, string selector 5 and
 // action selector 0x4C; on success copy the line-marked text and reveal the
 // fixed dialog-pause receiver with the low-word side and low-byte action.
 std::uint32_t __cdecl reveal_selected_sequence_text(
     void* command_stream) noexcept;
 
-// Native function 0x00417701. Read side selector 0x26, string selector 5 and
+// Read side selector 0x26, string selector 5 and
 // mode selector 0x26; on success copy the line-marked text and draw the fixed
 // dialog-pause receiver with the two low words.
 std::uint32_t __cdecl draw_selected_sequence_text(

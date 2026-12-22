@@ -29,18 +29,18 @@ struct ActionDialogMouseDependencies {
 ActionDialogMouseDependencies& action_dialog_mouse_dependencies() noexcept;
 void reset_action_dialog_mouse_dependencies() noexcept;
 
-// Native function 0x0046A77F. Resolve receiver +4 to its top-level window and
+// Resolve receiver +4 to its top-level window and
 // return one only when receiver +0x2C is clear and 0x0046E7E6 finds no owner.
 std::uint32_t __fastcall can_begin_action_dialog_mouse(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0046A7E8. The assembly masks the final argument to a word
+// The assembly masks the final argument to a word
 // and then compares it with 0xFFFFFFFF, so the native gate is always taken.
 std::uint32_t __fastcall begin_action_dialog_mouse(
     void* receiver, void* unused_edx, std::uint32_t argument,
     std::uint32_t parameter) noexcept;
 
-// Native function 0x0046A852. While capture belongs to receiver +4, refresh the
+// While capture belongs to receiver +4, refresh the
 // hovered control and release capture after a no-hit result.
 std::uint32_t __fastcall update_action_dialog_mouse(
     void* receiver, void* unused_edx, std::uint32_t argument,

@@ -24,13 +24,13 @@ struct SceneLayerPresentationDependencies {
   SceneBitmapEntry capture_bitmap;
 };
 
-// Native function 0x0040205E. Stop the fixed sound object, then restart it at
+// Stop the fixed sound object, then restart it at
 // volume scene[0x10] + 0x64 with restart flag one.
 void __fastcall update_scene_sound(
     const void* scene,
     const SceneLayerPresentationDependencies& dependencies) noexcept;
 
-// Native function 0x0040208B. Select surface state zero, decide whether all
+// Select surface state zero, decide whether all
 // scene records move with the selected descriptor, draw or capture records in
 // descending index order, apply descriptor-relative positions when moving,
 // and frame the operation exactly once. The return value is the native move-all
@@ -39,7 +39,7 @@ std::uint32_t present_scene_layer(
     void* scene, std::uint32_t layer, std::uint32_t capture_only,
     const SceneLayerPresentationDependencies& dependencies) noexcept;
 
-// Native function 0x00402221. Capture one scene record using its translated
+// Capture one scene record using its translated
 // top-left position, the scene dimensions and its allocated pixel pointer.
 void capture_scene_record(
     const void* scene, std::uint32_t index,

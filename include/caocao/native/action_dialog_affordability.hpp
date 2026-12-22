@@ -76,7 +76,7 @@ ActionDialogAffordabilityDependencies&
 action_dialog_affordability_dependencies() noexcept;
 void reset_action_dialog_affordability_dependencies() noexcept;
 
-// Native function 0x0046B043. Apply one selected action triplet to the fixed
+// Apply one selected action triplet to the fixed
 // action state: derive and append its affordability text, update the selected
 // counts, remove the matching list item, register the mapped action command,
 // clear the source triple and notify the list through message 0x405.

@@ -22,7 +22,7 @@ struct SceneThreadStartDependencies {
 SceneThreadStartDependencies& scene_thread_start_dependencies() noexcept;
 void reset_scene_thread_start_dependencies() noexcept;
 
-// Native function 0x00402F7F. Reset the scene object, store the two supplied
+// Reset the scene object, store the two supplied
 // state values, open the requested file through +8 and start the fixed
 // 0x00402574 worker at elevated priority when creation succeeds.
 std::uint32_t __fastcall start_scene_file_thread(

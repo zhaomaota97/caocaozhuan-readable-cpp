@@ -204,54 +204,54 @@ void reset_window_transition_dependencies() noexcept;
 // Readable backing storage for the native fixed window object at 0x004B6A98.
 void* transition_window_object() noexcept;
 
-// Native function 0x00462BDE. Query the client rectangle, allocate exactly
+// Query the client rectangle, allocate exactly
 // width * height bytes with the retry flag suspended, capture that client area
 // into the object's bitmap surface, attach the created bitmap to the window and
 // hide the companion visibility window before restoring renderer state.
 void begin_visible_window(void* object) noexcept;
 
-// Native function 0x00462CF4. Ask the window whether it may become visible. On
+// Ask the window whether it may become visible. On
 // a nonzero result show the companion window, clear the attached bitmap and
 // resize the window to the surface dimensions plus the native two-pixel border.
 // The surface teardown is unconditional.
 void end_visible_window(void* object) noexcept;
 
-// Native function 0x00462D7C. Initialize the window once when it and its
+// Initialize the window once when it and its
 // visibility window are valid and the native activation counter is zero, then
 // increment that counter with 32-bit wraparound.
 void retain_window_activation(void* object) noexcept;
 
-// Native function 0x00462DC9. Decrement the activation counter, deactivate on
+// Decrement the activation counter, deactivate on
 // an exact zero-to-zero transition when the window is valid, and clamp only a
 // negative result back to zero.
 void release_window_activation(void* object) noexcept;
 
-// Native function 0x0046308D. Initialize the bitmap surface once when the
+// Initialize the bitmap surface once when the
 // window is valid and its counter is zero, refresh the window, then increment.
 void retain_window_surface(void* object) noexcept;
 
-// Native function 0x00463111. Decrement the surface counter and, on an exact
+// Decrement the surface counter and, on an exact
 // zero-to-zero transition when the window is valid, rebuild the bitmap surface
 // and refresh the window. Only a negative result is clamped back to zero.
 void release_window_surface(void* object) noexcept;
 
-// Native function 0x0046337D. Store an optional image list and, when present,
+// Store an optional image list and, when present,
 // resize the object window to its queried icon width and height plus two.
 void set_window_image_list(
     void* object, void*, std::uint32_t image_list) noexcept;
 
-// Native function 0x004633CF. Store the image object and, when an image list is
+// Store the image object and, when an image list is
 // attached and the window visible, invalidate and update the complete window.
 void set_window_image(
     void* object, void*, std::uint32_t image) noexcept;
 
-// Native function 0x0046341D. Apply the image-list/window geometry selector and
+// Apply the image-list/window geometry selector and
 // then the image selector in the native call order.
 void move_window_image(
     void* object, void*, std::uint32_t image_list,
     std::uint32_t image) noexcept;
 
-// Native function 0x0046359E. Return the existing window unchanged when
+// Return the existing window unchanged when
 // IsWindow succeeds. Otherwise pass all thirteen arguments to CreateToolbarEx,
 // attach a successfully created toolbar, and initialize the three toolbar
 // fields even when creation fails.
@@ -263,7 +263,7 @@ void* create_toolbar(
     std::int32_t bitmap_width, std::int32_t bitmap_height,
     std::uint32_t structure_size) noexcept;
 
-// Native function 0x00462A32. Create the fixed child-window class, attach it,
+// Create the fixed child-window class, attach it,
 // and when the companion is valid reparent and size it before activating the
 // selected content.
 void* __fastcall create_text_window(
@@ -272,22 +272,22 @@ void* __fastcall create_text_window(
     std::int32_t width, std::int32_t height,
     std::int32_t selector) noexcept;
 
-// Native function 0x00462F79. Load the fixed bitmap resource, create the
+// Load the fixed bitmap resource, create the
 // fixed action-window class at its surface dimensions, attach it, initialize
 // the nested surface through the empty or window-DC branch, and set visibility.
 void* __fastcall create_action_window(
     void* object, void* unused_edx, void* parent, std::uint32_t bitmap_id,
     std::int32_t x, std::int32_t y, std::int32_t visible) noexcept;
 
-// Native functions 0x00475D21 and 0x00476063. Construct the fixed window
-// module used by the title and session screens while preserving window reuse,
-// toolbar creation, child-window order and the initial module fields.
+// Construct the fixed window module used by the title and session screens
+// while preserving window reuse, toolbar creation, child-window order and the
+// initial module fields.
 void* __fastcall construct_session_window_window_runtime_dependencies(
     void* object, void* unused_edx, void* parent) noexcept;
 void* __fastcall construct_title_window_window_runtime_dependencies(
     void* object, void* unused_edx, void* parent) noexcept;
 
-// Native function 0x00472403. Center the selected image-list icon horizontally
+// Center the selected image-list icon horizontally
 // in a rectangle and vertically between its top and bottom edges. Draw the
 // enabled image through 0x0040B75F, or render a disabled icon through DrawStateA
 // and destroy it afterwards. Flag bit one mirrors the image at the left edge;
@@ -297,7 +297,7 @@ void __cdecl draw_window_image(
     void* device_context, void* holder, const std::int32_t* rectangle,
     std::int32_t enabled, std::uint32_t flags) noexcept;
 
-// Native function 0x00463442. Invalidate on WM_SETREDRAW, paint the enabled
+// Invalidate on WM_SETREDRAW, paint the enabled
 // image list or disabled icon through DrawStateA on WM_PAINT, and clear the
 // client area with the system face color on WM_ERASEBKGND when the native
 // background helper reports false. Other messages use vtable +0x04.
@@ -305,46 +305,45 @@ std::uint32_t handle_toolbar_window_message(
     void* object, std::int32_t message, void* device_context,
     std::uint32_t parameter) noexcept;
 
-// Native function 0x0046337D's sibling drawing selector 0x00463183. Draw the
-// attached surface directly for selector zero, or perform the native
+// Draw the attached surface directly for selector zero, or perform the native
 // compatible-DC blend sequence for every nonzero selector.
 void render_window_image(void* object, std::int32_t mode) noexcept;
 
-// Native function 0x004632B1. Handle paint message 0x0F through the attached
+// Handle paint message 0x0F through the attached
 // surface, otherwise forward all three arguments to virtual method +0x04.
 std::uint32_t handle_window_message(
     void* object, std::int32_t message, void* device_context,
     std::uint32_t parameter) noexcept;
 
-// Native function 0x00462B2C. Selector zero hides the companion window and
+// Selector zero hides the companion window and
 // conditionally restores the captured item bitmap and shrinks the window to
 // its surface dimensions plus two. Nonzero selectors show an empty companion
 // or begin the captured visibility transition.
 void __fastcall activate_window_content(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
-// Native function 0x00462E1A. When the activation count is positive, capture
+// When the activation count is positive, capture
 // the complete client rectangle into the nested surface, repaint it into the
 // companion window and hide that companion before restoring renderer state.
 void __fastcall refresh_window_surface(
     void* object, void* unused_edx) noexcept;
 
-// Native function 0x00475E67. Lock the top-level window, switch the three
+// Lock the top-level window, switch the three
 // text-group objects and two action-panel objects to the requested selector,
 // unlock paint and store the selector at +0x10C.
 void __fastcall set_window_content_visible(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
-// Native function 0x00475FC7. When the top-level window is valid, refresh the
+// When the top-level window is valid, refresh the
 // text group selected by an exact selector of zero, one or two.
 void __fastcall refresh_selected_window_surface(
     void* object, void* unused_edx, std::int32_t selector) noexcept;
 
-// Native function 0x00475EFA. Invoke three 0x00462D7C releases followed by
+// Invoke three 0x00462D7C releases followed by
 // two 0x0046308D releases on fixed subobjects of the supplied window object.
 void release_transition_object(void* object) noexcept;
 
-// Native function 0x00475F45. Lock the object window, invoke three 0x00462DC9
+// Lock the object window, invoke three 0x00462DC9
 // operations, unlock, then invoke two 0x00463111 operations. Each lock is
 // guarded by a separate IsWindow call against the same object handle.
 void flush_transition_object(void* object) noexcept;

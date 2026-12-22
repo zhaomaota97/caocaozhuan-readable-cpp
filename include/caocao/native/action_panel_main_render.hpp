@@ -146,7 +146,7 @@ ActionPanelMainRenderDependencies&
 action_panel_main_render_dependencies() noexcept;
 void reset_action_panel_main_render_dependencies() noexcept;
 
-// Native function 0x004404BD. Render the complete selected-action panel:
+// Render the complete selected-action panel:
 // clamp and tint the selected map region, draw the action status and class,
 // render the mode-specific pair of gauges and icons, render mode-zero terrain
 // and chance text or the secondary combat/action text, then clear the native

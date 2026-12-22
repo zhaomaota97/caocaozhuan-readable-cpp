@@ -43,7 +43,7 @@ ActionPanelTextRenderDependencies&
 action_panel_text_render_dependencies() noexcept;
 void reset_action_panel_text_render_dependencies() noexcept;
 
-// Native function 0x00440E89. Render the mode-specific secondary text of the
+// Render the mode-specific secondary text of the
 // selected action panel. Coordinates are advanced exactly as in the native
 // stack local, including the different mode-two advances for named and generic
 // action classes. Mode four renders weather-specific damage or validity text.

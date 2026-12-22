@@ -80,7 +80,7 @@ struct MapUnitHoverDependencies {
 MapUnitHoverDependencies& map_unit_hover_dependencies() noexcept;
 void reset_map_unit_hover_dependencies() noexcept;
 
-// Native function 0x0045576D. Convert the camera-relative hover position to a
+// Convert the camera-relative hover position to a
 // map cell, render the hover cell and unit panel, draw the four status icons,
 // then optionally enter the native edge-scroll interaction. The alternate
 // format path selected by the unit action code is preserved exactly.

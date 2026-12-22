@@ -55,13 +55,13 @@ WindowHoverState& window_hover_renderer_state() noexcept;
 void reset_window_hover_renderer_dependencies() noexcept;
 void reset_window_hover_renderer_state() noexcept;
 
-// Native function 0x00477697. Read the two record colours, resolve the target
+// Read the two record colours, resolve the target
 // control id, initialize a 0x26-entry render block, measure the control client
 // rectangle, install the matching colour at +0/+4/+8 and render mode five.
 void __cdecl render_hover_record(
     void* device_context, void* window, void* record) noexcept;
 
-// Native function 0x004775C6. Resolve control ids 0x56F/0x572/0x575, draw the
+// Resolve control ids 0x56F/0x572/0x575, draw the
 // selected item with system colours when its byte index matches, otherwise draw
 // the default border and render the selected record through 0x00477697.
 void __cdecl render_window_hover(

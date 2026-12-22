@@ -95,7 +95,7 @@ ActionUnitFrameAnimationDependencies&
 action_unit_frame_animation_dependencies() noexcept;
 void reset_action_unit_frame_animation_dependencies() noexcept;
 
-// Native function 0x004044E9. Run the fixed twenty-seven-frame combat/action
+// Run the fixed twenty-seven-frame combat/action
 // sequence: capture both 64-pixel sprites, dispatch the nine native frame
 // branches, expand six deferred death frames, render target overlays and
 // labels, then wait one timing unit and pump the message loop for every frame.

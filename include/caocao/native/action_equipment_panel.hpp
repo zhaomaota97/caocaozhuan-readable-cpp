@@ -61,14 +61,14 @@ std::uint32_t __fastcall action_equipment_slot_byte(
 std::uint8_t* differential_action_equipment_table(
     std::size_t& byte_count) noexcept;
 
-// Native function 0x004658C0. Initialize or notify the fixed equipment-list
+// Initialize or notify the fixed equipment-list
 // object, then filter all 68 equipment slots through the selected action
 // record's class byte and level. Matching slots are appended to row zero,
 // followed by a layout refresh and the native row-zero selection call.
 void __fastcall refresh_action_equipment_object(
     void* object, void* unused_edx) noexcept;
 
-// Native function 0x00478615. Refresh control 0x521's fixed 0x004B6C78
+// Refresh control 0x521's fixed 0x004B6C78
 // equipment object only when that child window exists.
 void __cdecl refresh_action_equipment_panel(void* dialog) noexcept;
 

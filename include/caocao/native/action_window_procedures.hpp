@@ -42,17 +42,17 @@ action_window_procedure_dependencies() noexcept;
 void reset_action_window_procedure_state() noexcept;
 void reset_action_window_procedure_dependencies() noexcept;
 
-// Native function 0x004782E6. Terrain-panel dialog procedure.
+// Terrain-panel dialog procedure.
 std::uint32_t __stdcall refresh_action_terrain_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
-// Native function 0x00478553. Unit-panel dialog procedure.
+// Unit-panel dialog procedure.
 std::uint32_t __stdcall refresh_action_unit_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
-// Native function 0x00478641. Action-panel child dialog procedure.
+// Action-panel child dialog procedure.
 std::uint32_t __stdcall dispatch_action_panel_dialog(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;

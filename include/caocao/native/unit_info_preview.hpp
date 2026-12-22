@@ -106,25 +106,25 @@ struct UnitInfoPreviewDependencies {
 UnitInfoPreviewDependencies& unit_info_preview_dependencies() noexcept;
 void reset_unit_info_preview_dependencies() noexcept;
 
-// Native function 0x0046FA85. Refresh the selected 0x46-byte unit record in
+// Refresh the selected 0x46-byte unit record in
 // the editor panel, attach control 0x526, update the tracker and fixed text
 // controls, then refresh both area previews and their geometry in native order.
 void __fastcall refresh_unit_info_preview(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0046FC40. Decode HITAREA_E5 with the selected hit-area
+// Decode HITAREA_E5 with the selected hit-area
 // index, map 0xFF to 0x10, hide and repaint the first preview on surface 0x0B,
 // then destroy the temporary resource object and restore surface zero.
 void __fastcall refresh_hit_area_preview(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0046FD6F. Decode EFFAREA_E5 with the selected effect-area
+// Decode EFFAREA_E5 with the selected effect-area
 // index, map 0xFF to one, hide and repaint the second preview on surface 0x0C,
 // then destroy the temporary resource object and restore surface zero.
 void __fastcall refresh_effect_area_preview(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0046FE96. Center controls 0x527 and 0x528 over their
+// Center controls 0x527 and 0x528 over their
 // parent client rectangles using signed 32-bit wrapping arithmetic, reparent
 // and move both companion windows, then show them in the native order.
 void __fastcall layout_unit_info_previews(

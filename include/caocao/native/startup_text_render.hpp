@@ -80,7 +80,7 @@ struct StartupTextRenderDependencies {
 StartupTextRenderDependencies& startup_text_render_dependencies() noexcept;
 void reset_startup_text_render_dependencies() noexcept;
 
-// Native function 0x0041E9B4. Create a one-bit GDI text surface with the fixed
+// Create a one-bit GDI text surface with the fixed
 // GB2312 font, reverse its DIB rows and draw it at the native top-left or
 // centered position selected by the last two arguments.
 void __cdecl draw_splash_text(

@@ -14,7 +14,7 @@ struct ActionStatusTextDependencies {
 ActionStatusTextDependencies& action_status_text_dependencies() noexcept;
 void reset_action_status_text_dependencies() noexcept;
 
-// Native function 0x00478A0F. Build the selected unit's status line from the
+// Build the selected unit's status line from the
 // native GBK literals. Disabled status bits are emitted in mask order 8, 2,
 // 0x10 and 4. The five stat bytes at +0x18, +0x1A, +0x19, +0x1B and +0x1C are
 // then emitted as decrease for values below three and increase for values

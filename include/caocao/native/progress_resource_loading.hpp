@@ -24,7 +24,7 @@ ProgressResourceLoadingDependencies&
 progress_resource_loading_dependencies() noexcept;
 void reset_progress_resource_loading_dependencies() noexcept;
 
-// Native function 0x0041B51E. Open the supplied LZSS resource, decode one
+// Open the supplied LZSS resource, decode one
 // indexed entry into the optional output buffer, close the resource handle and
 // destroy its holder. A failed open destroys the holder without closing it; a
 // successful open always closes before destruction and reports whether the

@@ -23,7 +23,7 @@ SavePromptSequenceDependencies&
 save_prompt_sequence_dependencies() noexcept;
 void reset_save_prompt_sequence_dependencies() noexcept;
 
-// Native function 0x0044ED5B. Refresh the selected surface and animated
+// Refresh the selected surface and animated
 // palette, store mode byte 4 at fixed receiver 0x004AC63C, run the native
 // title-mode save prompt with the fixed 0x0048E210 text, and enter the save
 // path only when that prompt returns nonzero. Palette initialization always

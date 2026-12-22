@@ -63,7 +63,7 @@ CampaignTransitionDependencies&
 campaign_transition_dependencies() noexcept;
 void reset_campaign_transition_dependencies() noexcept;
 
-// Native function 0x0044B5A8. Animate the campaign-end checkerboard from both
+// Animate the campaign-end checkerboard from both
 // edges toward the center, select the full-campaign or single-battle labels,
 // render the 48/64-pixel title and result panels, format the full-campaign
 // reward and optional item cards, then reveal the map from bottom to top.
@@ -71,13 +71,13 @@ void __fastcall render_campaign_transition(
     void* receiver, void* unused_edx, std::uint32_t reward,
     const std::uint8_t* slots, std::int32_t alternate_path) noexcept;
 
-// Native function 0x0044BAC2. Animate the checkerboard inward around the fixed
+// Animate the checkerboard inward around the fixed
 // GBK "battle begins" label, wait twenty ticks, then restore the camera and
 // reveal the map one row at a time from top to bottom.
 void __fastcall render_battle_begin_overlay(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0044BD27. Fill the checkerboard from top to bottom, draw
+// Fill the checkerboard from top to bottom, draw
 // the fixed "victory conditions" heading, wrap the supplied condition text at
 // thirty bytes per line, append the native turn-limit line, then restore the
 // camera and reveal the map from top to bottom.

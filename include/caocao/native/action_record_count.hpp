@@ -20,7 +20,7 @@ struct ActionRecordCountDependencies {
 ActionRecordCountDependencies& action_record_count_dependencies() noexcept;
 void reset_action_record_count_dependencies() noexcept;
 
-// Native function 0x00467676. Resolve the selected condition record's state
+// Resolve the selected condition record's state
 // band, visit exactly 0xAE configured action records, and count low-byte
 // matches against the complete 32-bit selection argument.
 std::uint8_t __cdecl count_action_records(

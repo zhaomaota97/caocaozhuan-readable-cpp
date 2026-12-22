@@ -35,7 +35,7 @@ struct CandidateLookupDependencies {
 CandidateLookupDependencies& candidate_lookup_dependencies() noexcept;
 void reset_candidate_lookup_dependencies() noexcept;
 
-// Native function 0x0043F040. Search the target tile, four expanding cardinal
+// Search the target tile, four expanding cardinal
 // chains and finally the full map for the nearest empty tile whose action code
 // has a defined byte in the selected class row. Equal-distance ties retain the
 // first candidate in the native row-major order.

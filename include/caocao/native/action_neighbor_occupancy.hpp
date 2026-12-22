@@ -24,7 +24,7 @@ ActionNeighborOccupancyDependencies&
 action_neighbor_occupancy_dependencies() noexcept;
 void reset_action_neighbor_occupancy_dependencies() noexcept;
 
-// Native function 0x004402FC. Starting from the two-byte position at class
+// Starting from the two-byte position at class
 // record +6, scan directions 0 through 3. A target byte of 0xFF returns zero
 // without scanning; otherwise return one for the first valid neighbor whose
 // occupant equals the target low byte.

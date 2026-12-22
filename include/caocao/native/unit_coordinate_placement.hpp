@@ -15,7 +15,7 @@ UnitCoordinatePlacementDependencies&
 unit_coordinate_placement_dependencies() noexcept;
 void reset_unit_coordinate_placement_dependencies() noexcept;
 
-// Native function 0x0044268C. Query target availability with the packed byte
+// Query target availability with the packed byte
 // coordinate. Write X to receiver +9, Y to +10 and 0xFF to +8 when the target is
 // available or the coordinate lies inside the map bounds. Availability runs on
 // every call, including out-of-bounds coordinates.

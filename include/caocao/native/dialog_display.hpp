@@ -136,7 +136,7 @@ void reset_dialog_display_dependencies() noexcept;
 DialogDisplayGlobalState& dialog_display_global_state() noexcept;
 void reset_dialog_display_global_state() noexcept;
 
-// Native function 0x0042CB6D. Display a map-positioned unit dialog, choosing
+// Display a map-positioned unit dialog, choosing
 // the native four-way arrow and clamped rectangle from the unit coordinate and
 // camera origin. The routine leaves the selected portrait backing store intact
 // around the completed text loop.
@@ -144,7 +144,7 @@ std::uint32_t __cdecl display_map_dialog(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t flags) noexcept;
 
-// Native function 0x0042D5F1. Display a normal narrator or unit dialog. When
+// Display a normal narrator or unit dialog. When
 // global mode 3 is active and the action index is below 0x200, delegate to the
 // map-positioned 0x0042CB6D path; otherwise run the width-dependent dialog
 // layout and paginate the text in four or three-line groups.

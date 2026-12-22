@@ -22,7 +22,7 @@ struct SceneResourceTableDependencies {
 SceneResourceTableDependencies& scene_resource_table_dependencies() noexcept;
 void reset_scene_resource_table_dependencies() noexcept;
 
-// Native function 0x004028A6. Seek past the fixed scene header, then allocate
+// Seek past the fixed scene header, then allocate
 // and exactly read width-times-height bytes into each counted primary table
 // slot followed by each counted secondary slot, stopping on a state change,
 // allocation failure or short read.

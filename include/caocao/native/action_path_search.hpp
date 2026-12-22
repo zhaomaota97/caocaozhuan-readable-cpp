@@ -47,7 +47,7 @@ struct ActionPathSearchDependencies {
 ActionPathSearchDependencies& action_path_search_dependencies() noexcept;
 void reset_action_path_search_dependencies() noexcept;
 
-// Native function 0x00437E2E. Greedily build a cardinal path from the second
+// Greedily build a cardinal path from the second
 // coordinate toward the first coordinate, spending the caller-supplied byte
 // budget. The returned bytes are native direction codes, reversed after the
 // search so that callers can execute the path from the starting tile.

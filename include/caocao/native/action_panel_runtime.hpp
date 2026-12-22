@@ -156,154 +156,154 @@ struct ActionPanelRuntimeDependencies {
 ActionPanelRuntimeDependencies& action_panel_runtime_dependencies() noexcept;
 void reset_action_panel_runtime_dependencies() noexcept;
 
-// Native function 0x00463FDA. Find a list-view item whose item data equals the
+// Find a list-view item whose item data equals the
 // supplied value and return the control's index or 0xFFFFFFFF.
 std::uint32_t __fastcall find_action_item_by_value(
     void* object, void*, std::uint32_t value) noexcept;
 
-// Native function 0x00464060. Find an item by value, redraw that single item
+// Find an item by value, redraw that single item
 // through message 0x1015 and call UpdateWindow; report whether it was found.
 bool __fastcall redraw_action_item_by_value(
     void* object, void*, std::uint32_t value) noexcept;
 
-// Native function 0x00463DFA. Find an item by value, bracket deletion and the
+// Find an item by value, bracket deletion and the
 // zero-argument 0x102A notification with the native window-update scope, and
 // report whether the item existed.
 bool __fastcall delete_action_item_by_value(
     void* object, void*, std::uint32_t value) noexcept;
 
-// Native function 0x004644A6. Resolve the current cursor through the action
+// Resolve the current cursor through the action
 // control, reject points above the laid-out rectangle, and send the remaining
 // client position through message 0x1012. The native success path returns an
 // uninitialized stack local; only its 0xFFFFFFFF failure paths are stable.
 std::uint32_t __fastcall handle_action_panel_cursor(
     void* object, void*) noexcept;
 
-// Native function 0x00464535. Re-query the control result before each item
+// Re-query the control result before each item
 // probe, stop only when message 0x102C returns exactly two, query the count once
 // more and return -1 when the final WPARAM equals that count.
 std::uint32_t __fastcall find_action_panel_selected_item(
     void* object, void*) noexcept;
 
-// Native function 0x00464599. Select the action row's text and row colors from
+// Select the action row's text and row colors from
 // the exact 0x102C state and vtable +0x20 result, then draw the row.
 void __fastcall draw_action_panel_item(
     void* object, void*, void* item) noexcept;
 
-// Native function 0x004643DF. Hide the horizontal scroll bar, calculate the
+// Hide the horizontal scroll bar, calculate the
 // positive-row or full-page vertical delta from the action and client heights,
 // then grow or shrink the control window by that delta.
 std::int32_t __fastcall resize_action_panel(
     void* object, void*, std::int32_t rows) noexcept;
 
-// Native function 0x0046403F. Send zero-argument message 0x102A to the action
+// Send zero-argument message 0x102A to the action
 // control.
 void __fastcall notify_action_panel_changed(void* object, void*) noexcept;
 
-// Native function 0x00463ECD. Walk the child-window style chain to its top
+// Walk the child-window style chain to its top
 // level, then allow the panel only when capture depth is zero and the exact
 // native dialog-owner lookup finds no registered owner.
 std::uint32_t __fastcall action_panel_available(
     void* object, void*) noexcept;
 
-// Native function 0x00463636. Forward a child window to the verified native
+// Forward a child window to the verified native
 // attach routine with the receiver as the secondary object.
 void __fastcall attach_action_window_child(
     void* object, void*, void* child) noexcept;
 
-// Native function 0x0046364F. Destroy the child window at offset 0x08, ignore
+// Destroy the child window at offset 0x08, ignore
 // the DestroyWindow result, then clear the dialog and control handles.
 void __fastcall destroy_action_window_window_runtime_dependencies(void* object, void*) noexcept;
 
-// Native function 0x00463691. Handle action-window sizing, click-record
+// Handle action-window sizing, click-record
 // probing and command repaint before falling back to vtable offset 0x04.
 std::uint32_t __fastcall route_action_window_message(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
 
-// Native function 0x0046305A. Hide the child window for a zero selector and
+// Hide the child window for a zero selector and
 // show it with SW_SHOW for every nonzero selector, observing the full dword.
 void __fastcall set_action_window_visible(
     void* object, void*, std::int32_t visible) noexcept;
 
-// Native function 0x00463E67. Increment the unsigned capture-depth counter and
+// Increment the unsigned capture-depth counter and
 // release mouse capture only when the action control currently owns it.
 void __fastcall begin_action_panel_capture(void* object, void*) noexcept;
 
-// Native function 0x00463F36. Increment the window-update counter and lock
+// Increment the window-update counter and lock
 // painting on the first nesting level using the dialog window at offset 0x0C.
 void __fastcall begin_action_panel_update(void* object, void*) noexcept;
 
-// Native function 0x00463F67. Decrement the window-update counter, clamp every
+// Decrement the window-update counter, clamp every
 // non-positive result to zero and unlock painting when the count reaches zero.
 void __fastcall end_action_panel_update(void* object, void*) noexcept;
 
-// Native function 0x00464FEF. Clear the dialog and control handles, byte 0x14,
+// Clear the dialog and control handles, byte 0x14,
 // the item array and capture-related state, releasing the array first when set.
 void __fastcall reset_action_panel_state(void* object, void*) noexcept;
 
-// Native function 0x00464E1F. Toggle the selected item, publish the item object
+// Toggle the selected item, publish the item object
 // through message 0x1030, then store the item or -1 as the previous selection.
 void __fastcall update_action_panel_item(
     void* object, void*, std::int32_t item_index) noexcept;
 
-// Native function 0x00464F8E. If the panel is available and has an item, send
+// If the panel is available and has an item, send
 // the draw request and forward the terminal selection value 0xFFFFFFFF.
 void __fastcall select_action_panel_current_item(
     void* object, void*) noexcept;
 
-// Native function 0x00465225. Validate a captured action control and redraw its
+// Validate a captured action control and redraw its
 // current item when the native query result is not the selected state.
 std::uint32_t __fastcall validate_action_panel_capture(
     void* object, void*) noexcept;
 
-// Native function 0x00464E90. Route an action-control pointer event through
+// Route an action-control pointer event through
 // availability, item selection, redraw and capture setup. Preserve the
 // native ineffective 16-bit key guard and 0x205 terminal area cleanup path.
 std::uint32_t __fastcall handle_action_panel_pointer(
     void* object, void*, void* pointer_window, std::uint32_t key_flags,
     std::uint16_t area_code) noexcept;
 
-// Native function 0x004652B9. Walk the dialog to its top-level window, handle
+// Walk the dialog to its top-level window, handle
 // active-panel down/activate messages around a capture-depth guard, and forward
 // every other message to the top-level window.
 void __fastcall relay_action_panel_pointer(
     void* object, void*, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 
-// Native function 0x00465053. Dispatch the action panel's resize, close,
+// Dispatch the action panel's resize, close,
 // keyboard, command, pointer and activation messages through their native
 // virtual methods, with exact fallback and focus behavior.
 std::uint32_t __fastcall dispatch_action_panel_input(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
 
-// Native function 0x004651F7. Apply the shared palette to the supplied DC and
+// Apply the shared palette to the supplied DC and
 // then run the native action-panel drawing pass, returning one unconditionally.
 std::uint32_t __fastcall paint_action_panel(
     void* object, void*, void* device_context) noexcept;
 
-// Native function 0x00464994. Destroy the four fixed 0x10C-byte action-panel
+// Destroy the four fixed 0x10C-byte action-panel
 // objects at 0x004B6168 through the verified range-destruction primitive.
 void __cdecl destroy_fixed_action_panel_objects() noexcept;
 
-// Native function 0x00464A44. Find the child at the control origin and attach
+// Find the child at the control origin and attach
 // it to the embedded selection object only when it is non-null and not the
 // control window itself.
 void __fastcall attach_action_child_at_origin(void* object, void*) noexcept;
 
-// Native function 0x0046400E. Send 0x1004 to the control and, only when that
+// Send 0x1004 to the control and, only when that
 // result is non-zero, query the control count with message 0x1027.
 std::intptr_t __fastcall query_action_panel_item_count(
     void* object, void*) noexcept;
 
-// Native function 0x00464239. Query the control rectangle, apply the special
+// Query the control rectangle, apply the special
 // fixed-height or suppressed-layout branches, and update the cached height only
 // when message 0x100E returns non-zero.
 std::intptr_t __fastcall layout_action_panel_rectangle(
     void* object, void*, void* rectangle) noexcept;
 
-// Native function 0x004649AF. Query the client and row rectangles, derive the
+// Query the client and row rectangles, derive the
 // first and exclusive ending row from the control count, select each row color
 // by the native absolute-parity rule and draw every visible row.
 void __fastcall draw_action_panel_rows(

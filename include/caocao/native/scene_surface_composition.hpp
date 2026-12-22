@@ -50,7 +50,7 @@ SceneSurfaceCompositionDependencies&
 scene_surface_composition_dependencies() noexcept;
 void reset_scene_surface_composition_dependencies() noexcept;
 
-// Native function 0x004300C8. Blend one indexed source through a mask and an
+// Blend one indexed source through a mask and an
 // optional second mask, using the native fixed palette and reverse lookup.
 void blend_layered_bitmaps(
     std::int32_t width, std::int32_t height,
@@ -59,7 +59,7 @@ void blend_layered_bitmaps(
     const std::uint8_t* optional_palette,
     std::uint8_t factor) noexcept;
 
-// Native function 0x00430369. Compose the two optional layers into the
+// Compose the two optional layers into the
 // destination buffer, configure surface state zero and draw the result.
 void draw_layered_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
@@ -69,7 +69,7 @@ void draw_layered_bitmap(
     const std::uint8_t* optional_palette,
     std::uint8_t factor) noexcept;
 
-// Native function 0x00402CB5. Center the requested camera rectangle, retain
+// Center the requested camera rectangle, retain
 // the prior capture only when it moved, allocate the composite destination on
 // demand, and dispatch to the no-layer, shaded or two-layer native renderer.
 void __fastcall render_scene_surface(

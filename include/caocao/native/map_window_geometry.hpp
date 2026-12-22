@@ -65,7 +65,7 @@ struct MapWindowGeometryDependencies {
 MapWindowGeometryDependencies& map_window_geometry_dependencies() noexcept;
 void reset_map_window_geometry_dependencies() noexcept;
 
-// Native function 0x0044A971. Size and position fixed popup window 0x004B5FD8
+// Size and position fixed popup window 0x004B5FD8
 // from the camera origin and signed map dimensions, clamp it to the work area,
 // apply one text-metric height correction when the client is shorter than one
 // eighth of the map height, then decode the state's low-byte SMLMAP.E5 index

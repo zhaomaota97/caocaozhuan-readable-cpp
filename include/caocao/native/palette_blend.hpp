@@ -15,16 +15,16 @@ struct PaletteBlendState {
 PaletteBlendState& palette_blend_state() noexcept;
 void reset_palette_blend_state() noexcept;
 
-// Native function 0x0042FB10. Finds the closest palette entry in the native
+// Finds the closest palette entry in the native
 // inclusive 10..245 search band, requiring the same dominant source channel.
 std::uint8_t nearest_palette_index(
     const std::uint8_t* rgb, const std::uint8_t* palette) noexcept;
 
-// Native function 0x0042FCC6. Rebuilds the complete 16x16x16 reverse lookup
+// Rebuilds the complete 16x16x16 reverse lookup
 // table at 0x004B1B28 for every RGB nibble triplet.
 void rebuild_reverse_palette(const std::uint8_t* palette) noexcept;
 
-// Native function 0x0042FD5A. The optional palette affects mask-index
+// The optional palette affects mask-index
 // translation; blended source colours always use the fixed 0x00497770 table,
 // exactly as the original function does.
 void blend_indexed_bitmap(

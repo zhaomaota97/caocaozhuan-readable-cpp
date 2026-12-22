@@ -55,7 +55,7 @@ settings_window_initialization_dependencies() noexcept;
 void reset_settings_window_initialization_state() noexcept;
 void reset_settings_window_initialization_dependencies() noexcept;
 
-// Native function 0x00478F7B. Lazily create the fixed text object and exit
+// Lazily create the fixed text object and exit
 // callback, attach its window tracker to control 0x405, create all five
 // settings pages from the native resource/procedure tables, select the global
 // page, synchronize the tab control on fixed dialog 0x004B6A90 and refresh the

@@ -67,7 +67,7 @@ void reset_settings_summary_window_state() noexcept;
 void reset_settings_summary_window_dependencies() noexcept;
 void reset_settings_summary_button_dependencies() noexcept;
 
-// Native function 0x00476ADF. Summary dialog procedure restricted to stdcall
+// Summary dialog procedure restricted to stdcall
 // `ret 16` dispatch: WM_PAINT refreshes the selected action record, WM_CTLCOLOR
 // draws the default border, and WM_CTLCOLORSTATIC draws the styled border then
 // the selected control's summary-button field.
@@ -75,7 +75,7 @@ std::uint32_t __stdcall dispatch_settings_summary_window(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
-// Native function 0x00476B85. Resolve all five summary fields for the selected
+// Resolve all five summary fields for the selected
 // unit, match controls 0x566 through 0x56A, apply the native status mode and
 // value swap rules, then initialize and render the exact 0x26-byte block.
 void __cdecl render_settings_summary_button(

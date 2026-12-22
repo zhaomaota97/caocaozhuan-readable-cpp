@@ -18,14 +18,14 @@ ActionDialogPredicateDependencies&
 action_dialog_predicate_dependencies() noexcept;
 void reset_action_dialog_predicate_dependencies() noexcept;
 
-// Native function 0x004653A9. Compare two signed 32-bit values directly in
+// Compare two signed 32-bit values directly in
 // mode zero, or compare the zero-extended byte fields at offsets 0x0F and
 // 0x0E of two 0x46-byte action-state records in modes one and two.
 std::int32_t __fastcall compare_action_state_values(
     void* object, void*, std::int32_t left, std::int32_t right,
     std::int32_t mode) noexcept;
 
-// Native function 0x00467146. A nonnegative action is selectable unless its
+// A nonnegative action is selectable unless its
 // lookup record has a zero dword at +0x04 while the condition record selected
 // by its first byte is in native band three.
 std::uint32_t __fastcall action_record_is_selectable(

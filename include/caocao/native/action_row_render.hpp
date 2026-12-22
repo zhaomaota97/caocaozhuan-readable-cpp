@@ -64,7 +64,7 @@ struct ActionRowRenderDependencies {
 ActionRowRenderDependencies& action_row_render_dependencies() noexcept;
 void reset_action_row_render_dependencies() noexcept;
 
-// Native function 0x0047A64F. Generate and draw all configured action-list
+// Generate and draw all configured action-list
 // columns for one native 0x2C-byte row. The function preserves the native
 // rectangle advancement, selected-row coloring, missing-unit branches,
 // per-column formatting and DC text-color save/restore order.

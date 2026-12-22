@@ -25,7 +25,7 @@ FixedSceneUnitModeDependencies&
 fixed_scene_unit_mode_dependencies() noexcept;
 void reset_fixed_scene_unit_mode_dependencies() noexcept;
 
-// Native function 0x0044C658. Unless receiver byte +1 is nonzero, scan unit
+// Unless receiver byte +1 is nonzero, scan unit
 // records 0x23 through 0x73 inclusive for configuration type 3 or 4. For each
 // candidate, query fixed scene identity word 0x00492F90+0x3D04 through
 // 0x0044F7D0 using the untouched 32-bit unit identity. A hit stores one through
@@ -33,7 +33,7 @@ void reset_fixed_scene_unit_mode_dependencies() noexcept;
 std::uint32_t __fastcall evaluate_fixed_scene_unit_mode(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0044C74D. Unless receiver byte +1 is nonzero, scan records
+// Unless receiver byte +1 is nonzero, scan records
 // 0..0x23 inclusive for type 3/4 and query fixed scene word 0x00492F90+0x3D08;
 // a hit stores one through 0x0044F880. With no hit, a zero record-zero identity
 // stores one only when records 0..0x0F contain no type 1/2 unit. A nonzero

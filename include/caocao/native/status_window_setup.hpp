@@ -85,35 +85,35 @@ struct StatusWindowDependencies {
 StatusWindowDependencies& status_window_dependencies() noexcept;
 void reset_status_window_dependencies() noexcept;
 
-// Native function 0x00419EED. Drain one native message range from the fixed
+// Drain one native message range from the fixed
 // parent window with PM_REMOVE, continuing while PeekMessageA returns nonzero.
 void __cdecl drain_status_window_messages(
     std::uint32_t first, std::uint32_t last) noexcept;
 
-// Native function 0x00419EC4. Drain message ranges 0x200..0x209 and
+// Drain message ranges 0x200..0x209 and
 // 0x100..0x108 in that order.
 void __cdecl drain_status_window_message_classes() noexcept;
 
-// Native function 0x00419F22. Place one of four 50x50 status windows at the
+// Place one of four 50x50 status windows at the
 // native x/y offsets around the supplied anchor. Selectors above three do
 // nothing.
 void __cdecl place_status_window(
     void* object, std::uint32_t unused0, std::uint32_t unused1,
     std::int32_t x, std::int32_t y, std::uint32_t selector) noexcept;
 
-// Native function 0x00419D22. Arm the four status handles, create missing
+// Arm the four status handles, create missing
 // dialogs, drain their pending message classes, place/show/redraw all four,
 // optionally wait after each child, rebuild the action table and clear the
 // object's low status bits.
 void __fastcall initialize_status_windows(
     void* object, void* unused_edx, std::int32_t wait_after_each) noexcept;
 
-// Native function 0x00419FE2. End all four status dialogs in slot order with
+// End all four status dialogs in slot order with
 // result zero, clearing each handle only after the corresponding EndDialog call.
 void __fastcall close_status_dialogs(
     void* object, void* unused_edx) noexcept;
 
-// Native function 0x004196CC. Build a temporary bitmap surface, load the
+// Build a temporary bitmap surface, load the
 // requested resource through the program instance, rebuild its bitmap, detach
 // the resulting GDI handle, destroy the temporary surface and return the
 // detached handle.

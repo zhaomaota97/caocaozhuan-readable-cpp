@@ -42,20 +42,20 @@ struct ActionDialogSetupDependencies {
 ActionDialogSetupDependencies& action_dialog_setup_dependencies() noexcept;
 void reset_action_dialog_setup_dependencies() noexcept;
 
-// Native function 0x0046B32A. For mode byte zero initialize the six-entry
+// For mode byte zero initialize the six-entry
 // action order 0/3/1/2/5/9 and reset the action menu; otherwise ask the action
 // window to rebuild role 0x1009. Fill all records at +0x54, clear the current
 // role, lay out the list and focus the action window.
 void __fastcall reset_action_dialog_records(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0046B5E0. For mode byte zero initialize the five-entry
+// For mode byte zero initialize the five-entry
 // action order 0/4/5/11/9 and reset the action menu; otherwise request the
 // 0x1009 rebuild. Fill command records at +0x50, clear +0x1C, then lay out.
 void __fastcall reset_action_dialog_commands(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0046BBE0. For mode byte zero initialize the six-entry
+// For mode byte zero initialize the six-entry
 // action order 0/3/1/2/5/8 with terminal value 6 and reset the action menu;
 // otherwise ask the action window to rebuild role 0x1009. Fill all action
 // records with filter 0xFF, clear the current role, and lay out the list.

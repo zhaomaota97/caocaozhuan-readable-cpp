@@ -92,7 +92,7 @@ void reset_text_character_parser_dependencies() noexcept;
 TextGlyphRenderDependencies& text_glyph_render_dependencies() noexcept;
 void reset_text_glyph_render_dependencies() noexcept;
 
-// Native function 0x0040EAB7. Initializes the native text-layout object while
+// Initializes the native text-layout object while
 // preserving the fields not named by the original instruction sequence.
 void* initialize_text_layout_initialize_fixed_text_layout(void* object) noexcept;
 void initialize_fixed_text_layout_main_slot_1() noexcept;
@@ -103,8 +103,8 @@ void set_differential_fixed_text_layout_value(
 // Mutable view of the complete fixed native text-layout object at 0x00492F38.
 TextLayoutCursor& fixed_text_layout_cursor() noexcept;
 
-// Native functions 0x0040EC84, 0x0040ECBC and 0x0040ED36. Each stores one
-// byte and then reconfigures the selected secondary surface with all three.
+// Each stores one byte and then reconfigures the selected secondary surface
+// with all three values.
 void set_text_surface_color(
     TextSurfaceColorState& state, std::uint8_t color) noexcept;
 void set_text_surface_tail_color(
@@ -112,72 +112,68 @@ void set_text_surface_tail_color(
 void set_text_surface_state(
     TextSurfaceColorState& state, std::uint8_t surface_state) noexcept;
 
-// Native functions 0x0040E499 and 0x0040E501. The signed helper uses native
+// The signed helper uses native
 // signed division, including its non-obvious output for negative values.
 std::uint32_t write_signed_decimal_digits(
     std::uint8_t** cursor, std::int32_t value) noexcept;
 std::uint32_t write_unsigned_decimal_digits(
     std::uint8_t** cursor, std::uint32_t value) noexcept;
 
-// Native function 0x0040EB54. The original subtracts an unsigned inclusive
+// The original subtracts an unsigned inclusive
 // width until the coordinate is smaller than that width, then adds the left
 // bound with 32-bit wraparound.
 void move_text_x(TextLayoutCursor& cursor, std::uint32_t x) noexcept;
 
-// Native function 0x0040EB97. Both the addition and comparison are unsigned.
+// Both the addition and comparison are unsigned.
 void move_text_y(TextLayoutCursor& cursor, std::uint32_t y) noexcept;
 
-// Native function 0x0040EBD7. X is committed before Y.
+// X is committed before Y.
 void move_text_to(TextLayoutCursor& cursor, std::uint32_t x,
                   std::uint32_t y) noexcept;
 
-// Native function 0x0040EBFC. Applies the horizontal wrapping rule to the
+// Applies the horizontal wrapping rule to the
 // saved start-of-line coordinate instead of the current coordinate.
 void move_text_line_start_x(TextLayoutCursor& cursor,
                             std::uint32_t x) noexcept;
 
-// Native function 0x0040EC3F. Commits the line-start X and advances Y by the
+// Commits the line-start X and advances Y by the
 // unsigned byte at +0x24 only when the result does not exceed the bottom.
 void advance_text_line(TextLayoutCursor& cursor) noexcept;
 
-// Native function 0x0040ECF4.
 void set_text_shadow_index(TextLayoutCursor& cursor,
                            std::uint32_t index) noexcept;
 
-// Native function 0x0040ED0A.
 void set_text_shadow_enabled(TextLayoutCursor& cursor,
                              std::uint32_t enabled) noexcept;
 
-// Native function 0x0040ED20.
 void set_text_render_mode(TextLayoutCursor& cursor,
                           std::uint32_t mode) noexcept;
 
-// Native function 0x0040ED6D. Values above 0x3C8 are ignored; accepted values
+// Values above 0x3C8 are ignored; accepted values
 // are truncated to the native one-byte field.
 void set_text_line_height(TextLayoutCursor& cursor,
                           std::uint32_t height) noexcept;
 
-// Native function 0x0040ED8C. Values above 0x9F are ignored.
+// Values above 0x9F are ignored.
 void set_text_right_limit(TextLayoutCursor& cursor,
                           std::uint32_t right) noexcept;
 
-// Native function 0x0040EDAB.
 void reset_text_right_limit(TextLayoutCursor& cursor) noexcept;
 
-// Native function 0x0040EDC0. Parse one byte through the command state at
+// Parse one byte through the command state at
 // +0x3C and the two-byte character accumulator at +0x25. The second native
 // stack argument is the render mode copied from +0x38 at function entry.
 std::uint32_t process_text_character(
     TextLayoutCursor& cursor, std::uint8_t character,
     std::uint32_t render_mode) noexcept;
 
-// Native function 0x0040F279. Copy a packed glyph and dilate it in both axes
+// Copy a packed glyph and dilate it in both axes
 // with the native word/byte passes used to build the shadow bitmap.
 void dilate_text_glyph(
     const void* source, void* destination,
     std::uint32_t glyph_width) noexcept;
 
-// Native function 0x0040F548. Build or copy the selected glyph, optionally
+// Build or copy the selected glyph, optionally
 // dilate and draw its shadow, then perform the native primary and tail-color
 // passes. The return value is always zero.
 std::uint32_t __fastcall render_text_glyph(

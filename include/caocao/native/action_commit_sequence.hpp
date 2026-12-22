@@ -60,7 +60,7 @@ struct ActionCommitDependencies {
 ActionCommitDependencies& action_commit_dependencies() noexcept;
 void reset_action_commit_dependencies() noexcept;
 
-// Native function 0x00441744. Commit or clear the selected action-panel form,
+// Commit or clear the selected action-panel form,
 // update the unit/map image state, restore the resident map, and scan all 0x73
 // units in ascending order for records matching the selected class whose status
 // is zero or whose second status read is four.

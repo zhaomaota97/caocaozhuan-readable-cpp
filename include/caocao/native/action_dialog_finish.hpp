@@ -68,7 +68,7 @@ struct ActionDialogFinishDependencies {
 ActionDialogFinishDependencies& action_dialog_finish_dependencies() noexcept;
 void reset_action_dialog_finish_dependencies() noexcept;
 
-// Native function 0x00469C60. Attach the three action-detail windows, place
+// Attach the three action-detail windows, place
 // and show the fixed overlay, rebuild the 0xAE-record list, notify selection
 // code nine, then install the native icon-derived list row height.
 void __fastcall finish_action_dialog(

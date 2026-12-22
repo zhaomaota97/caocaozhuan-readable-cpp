@@ -68,7 +68,7 @@ ActionUnitPreviewSequenceDependencies&
 action_unit_preview_sequence_dependencies() noexcept;
 void reset_action_unit_preview_sequence_dependencies() noexcept;
 
-// Native function 0x00404186. Iterate the byte list at receiver+0x10, refresh
+// Iterate the byte list at receiver+0x10, refresh
 // each selected unit's special image and camera-relative tile, then perform the
 // operation-specific render: action preview 0x11 with timed labels and sound,
 // action availability 0x19 with the native score threshold flag, or no render

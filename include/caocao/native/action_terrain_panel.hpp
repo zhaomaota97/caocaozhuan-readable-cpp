@@ -115,7 +115,7 @@ struct ActionTerrainPanelDependencies {
 ActionTerrainPanelDependencies& action_terrain_panel_dependencies() noexcept;
 void reset_action_terrain_panel_dependencies() noexcept;
 
-// Native function 0x00477B62. Gate on control 0x5A6, then refresh the class
+// Gate on control 0x5A6, then refresh the class
 // identity, equipment compatibility and five ranged ratings, movement value,
 // class description and unit-action bitmap. The bitmap selector preserves the
 // native mode-three state branch, decodes UNIT_MOV.E5 or uses the tinted unit

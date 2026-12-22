@@ -78,34 +78,34 @@ void reset_status_map_frame_dependencies() noexcept;
 StatusMapReturnDependencies& status_map_return_dependencies() noexcept;
 void reset_status_map_return_dependencies() noexcept;
 
-// Native function 0x0042A2C4. Mirror the object's source coordinate pair,
+// Mirror the object's source coordinate pair,
 // update its rendered footprint, select the nested bitmap record, draw a
 // 48x64 sprite at y-64, and mark the clipped footprint in the viewport grid.
 void draw_status_object(
     void* object, std::uint16_t x, std::uint16_t y) noexcept;
 
-// Native function 0x00427A94. Walk the selected status objects in native
+// Walk the selected status objects in native
 // order, convert their map coordinates, raise each sprite by 40 pixels, and
 // render it through 0x0042A2C4 while the selected surface is configured.
 void draw_status_objects() noexcept;
 
-// Native function 0x00427FF2. Rebuild and sort the status object list, draw
+// Rebuild and sort the status object list, draw
 // the 50x80 map-tile flag layer at eight-pixel spacing, render the selected
 // status objects over it, and restore the 0,0x28,0x280,0x1B8 clip rectangle.
 void draw_status_map_layer() noexcept;
 
-// Native function 0x00428160. Reduce the status word table, overwrite all
+// Reduce the status word table, overwrite all
 // 4000 map flags with 9, then redraw the status map layer.
 void redraw_status_map_flags() noexcept;
 
-// Native function 0x004281B3. Retain the render frame, redraw the map flags,
+// Retain the render frame, redraw the map flags,
 // then release the render frame.
 void render_status_map_frame() noexcept;
 
-// Native function 0x00428B05. Render the status map frame and return zero.
+// Render the status map frame and return zero.
 std::uint32_t render_status_map_status_record_dependencies() noexcept;
 
-// Native function 0x00428B11. Render the status map frame, restore the
+// Render the status map frame, restore the
 // loaded palette, and return zero.
 std::uint32_t render_status_map_and_restore_palette() noexcept;
 

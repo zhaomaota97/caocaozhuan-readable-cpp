@@ -25,7 +25,7 @@ ActionTargetAvailabilityDependencies&
 action_target_availability_dependencies() noexcept;
 void reset_action_target_availability_dependencies() noexcept;
 
-// Native function 0x004401A8. Read the map byte at 0xC80 plus the row-major
+// Read the map byte at 0xC80 plus the row-major
 // coordinate offset. A non-0xFF map byte requires class-record byte one; a map
 // byte of 0xFF bypasses that check. Then read the action code at the coordinate
 // and return one exactly when its movement cost low byte is not 0xFF.

@@ -29,20 +29,20 @@ struct MapMarkerEntryDependencies {
 MapMarkerEntryDependencies& map_marker_entry_dependencies() noexcept;
 void reset_map_marker_entry_dependencies() noexcept;
 
-// Native function 0x00452898. Mark the original map-outline pattern selected
+// Mark the original map-outline pattern selected
 // by object byte +0x1B85, optionally including the center byte coordinate.
 void __fastcall mark_map_outline(
     const MapOutlineState* state, void* unused_edx,
     std::uint32_t include_center) noexcept;
 
-// Native function 0x004539DC. Store the selector, copy the low coordinate
+// Store the selector, copy the low coordinate
 // pair, clear the 0x640-byte marker buffer and apply the outline unless the
 // selector is 0xFF.
 void __fastcall set_map_outline(
     MapOutlineState* state, void* unused_edx, std::uint32_t packed_position,
     std::uint32_t pattern, std::uint32_t include_center) noexcept;
 
-// Native function 0x00453A40. Clear the marker buffer and mark a unit's current
+// Clear the marker buffer and mark a unit's current
 // byte coordinate with selector zero, or publish the disabled-selector value
 // 0xFF for unit byte 0xFF.
 void __fastcall mark_unit_outline(

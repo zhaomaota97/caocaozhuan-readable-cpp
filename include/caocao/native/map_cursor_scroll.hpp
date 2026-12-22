@@ -29,7 +29,7 @@ struct MapCursorScrollDependencies {
 MapCursorScrollDependencies& map_cursor_scroll_dependencies() noexcept;
 void reset_map_cursor_scroll_dependencies() noexcept;
 
-// Native function 0x00455CB2. Select cursor ten and mark the map active, then
+// Select cursor ten and mark the map active, then
 // poll four-tick delays until interaction ends. Each ready deadline toggles
 // cursors ten/eleven, refreshes the cursor and map, advances the fixed record
 // byte modulo eight, and starts another delay. Finish by clearing map activity

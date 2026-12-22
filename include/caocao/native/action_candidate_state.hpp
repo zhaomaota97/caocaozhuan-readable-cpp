@@ -20,7 +20,7 @@ ActionCandidateStateDependencies&
 action_candidate_state_dependencies() noexcept;
 void reset_action_candidate_state_dependencies() noexcept;
 
-// Native function 0x00412230. Clear 0x100 indexed command dwords on the
+// Clear 0x100 indexed command dwords on the
 // supplied object, reset the status objects, mark all 0x73 nested records at
 // fixed state 0x00492F90 with identity 0xFFFF and field +8 clear, then copy the
 // fixed 0x0048B350 candidate indices into their matching records until the

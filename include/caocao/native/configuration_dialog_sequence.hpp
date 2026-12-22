@@ -19,7 +19,7 @@ ConfigurationDialogSequenceDependencies&
 configuration_dialog_sequence_dependencies() noexcept;
 void reset_configuration_dialog_sequence_dependencies() noexcept;
 
-// Native function 0x0046838C. Construct the 0xEA4-byte nested text-layout
+// Construct the 0xEA4-byte nested text-layout
 // object on the stack, open the configuration dialog with the caller's
 // instance/parent arguments and destroy the object after the modal returns.
 void __cdecl run_configuration_dialog(

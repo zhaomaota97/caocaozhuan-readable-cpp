@@ -122,12 +122,12 @@ AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;
 
-// Native function 0x0047252B. Reparent the fixed child window 0x004B6020 to
+// Reparent the fixed child window 0x004B6020 to
 // the caller window, select surface 0x15 and mode 7, plot pixel (0,0), restore
 // the child to the game window and select surface zero.
 void __cdecl reparent_child_window(void* parent) noexcept;
 
-// Native function 0x0047257E. Invalidate and update the supplied window. When
+// Invalidate and update the supplied window. When
 // it is the game window, also invalidate and update fixed windows 0x004B6014,
 // 0x004B6018 and 0x004B5FDC in that exact order, including null handles.
 void repaint_window_default_refresh_window(void* window) noexcept;

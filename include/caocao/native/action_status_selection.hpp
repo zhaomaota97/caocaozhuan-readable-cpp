@@ -18,7 +18,7 @@ ActionStatusSelectionDependencies&
 action_status_selection_dependencies() noexcept;
 void reset_action_status_selection_dependencies() noexcept;
 
-// Native function 0x00413D13. Read selectors 0x2D, 0x0C, 0x1A, 0x1C and
+// Read selectors 0x2D, 0x0C, 0x1A, 0x1C and
 // 0x15, rejecting any low-word 0x8000 with five. For selector-0x2D low words
 // zero through three, apply the matching byte selector through 0x0040BBD0;
 // selectors zero through two replace a 0xFFFF source with zero, while case

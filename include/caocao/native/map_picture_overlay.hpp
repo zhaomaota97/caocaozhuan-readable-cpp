@@ -35,14 +35,14 @@ struct MapPictureOverlayDependencies {
 MapPictureOverlayDependencies& map_picture_overlay_dependencies() noexcept;
 void reset_map_picture_overlay_dependencies() noexcept;
 
-// Native function 0x0044A2FC. While the enabled dword at +0x14 is nonzero,
+// While the enabled dword at +0x14 is nonzero,
 // pump one message, select surface four in mode seven, draw the next one of the
 // four 0xD8 by 0x32 minimap frames from texture container 0x004AEB50, restore
 // surface zero and advance the wrapping two-bit frame byte at +0x18.
 void __fastcall draw_map_picture_overlay(
     void* object, void* unused_edx) noexcept;
 
-// Native function 0x0044A3F6. Enable the minimap picture overlay, reset its
+// Enable the minimap picture overlay, reset its
 // frame byte and hide fixed auxiliary window 0x004B5FDC.
 void __fastcall enable_map_picture_overlay(
     void* object, void* unused_edx) noexcept;

@@ -64,7 +64,7 @@ struct MapPhaseTransitionDependencies {
 MapPhaseTransitionDependencies& map_phase_transition_dependencies() noexcept;
 void reset_map_phase_transition_dependencies() noexcept;
 
-// Native function 0x0044AC28. Render the friendly/enemy stage transition from
+// Render the friendly/enemy stage transition from
 // the camera grid origin, scroll the map in the caller-selected direction, draw
 // the stage label and, on the friendly path, the round label, clear unit action
 // mask six unless suppressed, rebuild the map, restore the camera and replay

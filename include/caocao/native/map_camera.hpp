@@ -152,34 +152,34 @@ MapCameraDragFinishDependencies&
 map_camera_drag_finish_dependencies() noexcept;
 void reset_map_camera_drag_finish_dependencies() noexcept;
 
-// Native function 0x00453B13. Refresh the complete map region from the signed
+// Refresh the complete map region from the signed
 // pixel origin stored at object offsets 0x14 and 0x18, truncating each divided
 // grid dimension toward zero before narrowing it to the native byte arguments.
 void __fastcall refresh_map_region_default_refresh_map(void* object, void* unused_edx) noexcept;
 
-// Native function 0x00453B48. Refresh a byte-sized map region beginning at the
+// Refresh a byte-sized map region beginning at the
 // supplied grid origin through the shared 0x0045218F renderer.
 void __fastcall refresh_map_subregion(
     void* object, void* unused_edx, std::uint8_t x, std::uint8_t y,
     std::uint8_t width, std::uint8_t height) noexcept;
 
-// Native function 0x004544D3. Convert a two-byte viewport cell request into
+// Convert a two-byte viewport cell request into
 // camera-relative grid coordinates, reject coordinates outside the viewport,
 // store the accepted tile at object bytes +0x54/+0x55, then refresh a 1x1, 3x3
 // or 5x5 neighbourhood selected by byte +0x61 with saturating inset subtraction.
 void __fastcall resolve_map_cursor(
     void* object, void* unused_edx, const std::uint8_t* position) noexcept;
 
-// Native function 0x00453E32. When the state flag at offset 0x50 is nonzero,
+// When the state flag at offset 0x50 is nonzero,
 // clear it and refresh the four byte-sized map extents at offsets 0x44..0x47
 // between the matching render-frame retain/release pair.
 void __fastcall refresh_map_state(void* object, void* unused_edx) noexcept;
 
-// Native function 0x0044A6DB. Erase the previous viewport border, recompute the
+// Erase the previous viewport border, recompute the
 // visible six-by-six cell rectangle from the current map origin, and redraw it.
 void __fastcall refresh_map_viewport(void* state, void* unused_edx) noexcept;
 
-// Native function 0x0044A436. Select surface three in mode seven, scan all
+// Select surface three in mode seven, scan all
 // 0x73 unit records, and draw the reachable-area rectangle for every configured
 // unit. Group zero uses color 0x2A, group one uses 0xAD, and every other
 // reachable group uses 0xAC. Group zero units carrying both mask bits two and
@@ -187,7 +187,7 @@ void __fastcall refresh_map_viewport(void* state, void* unused_edx) noexcept;
 void __fastcall draw_map_reachable_area(
     void* state, void* unused_edx) noexcept;
 
-// Native function 0x0044A88A. Read the signed map width and height, select
+// Read the signed map width and height, select
 // surface three in mode seven, draw the complete map bitmap from the fixed
 // container, render reachable-area rectangles, clear the saved-viewport flag,
 // refresh the viewport, release the frame, restore surface zero and activate
@@ -195,26 +195,26 @@ void __fastcall draw_map_reachable_area(
 void __fastcall initialize_map_render(
     void* state, void* unused_edx) noexcept;
 
-// Native function 0x004611FA. Capture or restore the four one-pixel edges of a
+// Capture or restore the four one-pixel edges of a
 // map viewport rectangle, then draw mode-one rectangle edges on the visible path.
 void __cdecl draw_map_viewport_border(
     std::int32_t left, std::int32_t top, std::int32_t right,
     std::int32_t bottom, std::int32_t restore) noexcept;
 
-// Native function 0x00461157. Finish an active map drag by preparing camera
+// Finish an active map drag by preparing camera
 // motion, applying its rectangle as pane borders, deriving both six-pixel
 // origins from the packed map dimensions, resetting the object, releasing
 // capture and restoring surface zero. Inactive drags only restore surface zero.
 void __fastcall finish_map_drag(void* object, void* unused_edx) noexcept;
 
-// Native function 0x00454B7E. Clamp and move the map camera by whole cells when
+// Clamp and move the map camera by whole cells when
 // the byte mode is one, retaining the exact signed divide, wrap and byte-narrow
 // behavior, then refresh the map or visible viewport only when required.
 void __fastcall move_map_camera(
     void* object, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept;
 
-// Native function 0x0047BF83. Forward message five to the sizing window and,
+// Forward message five to the sizing window and,
 // when the map object is present, refresh its state, apply the native 16-bit
 // width/height clamping path, move the camera and repaint the supplied window.
 void __cdecl handle_window_size_message(

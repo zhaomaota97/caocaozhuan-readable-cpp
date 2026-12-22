@@ -119,21 +119,21 @@ void reset_settings_dialog_dependencies() noexcept;
 void reset_settings_mode_command_dependencies() noexcept;
 void reset_settings_stat_dependencies() noexcept;
 
-// Native function 0x0045BC23. Map command notifications 0x507/0x508/0x509/
+// Map command notifications 0x507/0x508/0x509/
 // 0x50B to display modes 1/2/3/4 on the receiver's +0x24 child, then forward
 // the original message to virtual slot +4 and preserve its complete EAX result.
 std::uint32_t __fastcall dispatch_settings_mode_command(
     void* receiver, void* unused_edx, std::uint32_t message,
     std::uintptr_t wparam, std::uintptr_t lparam) noexcept;
 
-// Native function 0x00479164. Secondary settings dialog procedure with the
+// Secondary settings dialog procedure with the
 // shipped stdcall `ret 16` boundary. Every handled and unhandled path returns
 // zero.
 std::uint32_t __stdcall dispatch_settings_dialog(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::uintptr_t lparam) noexcept;
 
-// Native function 0x004794A2. Render one of controls 0x560, 0x564 or 0x565
+// Render one of controls 0x560, 0x564 or 0x565
 // from the selected action record, switching action and unit values according
 // to the unit's bits 0x10 and 0x04.
 void __cdecl render_settings_stat_button(

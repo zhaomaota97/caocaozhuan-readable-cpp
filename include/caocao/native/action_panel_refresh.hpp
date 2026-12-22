@@ -85,7 +85,7 @@ struct ActionPanelRefreshDependencies {
 ActionPanelRefreshDependencies& action_panel_refresh_dependencies() noexcept;
 void reset_action_panel_refresh_dependencies() noexcept;
 
-// Native function 0x00478688. Refresh the action panel for one 0x48-byte
+// Refresh the action panel for one 0x48-byte
 // action record. The routine enables controls 0x403/0x404 from the selected
 // action-list slot, resolves the acting unit through the record identity,
 // updates controls 0x3EB/0x3EA/0x3F7/0x3F8/0x3F9/0x5A3, renders the action

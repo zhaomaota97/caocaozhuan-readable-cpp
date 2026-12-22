@@ -15,7 +15,7 @@ struct ActionGaugeDependencies {
 ActionGaugeDependencies& action_gauge_dependencies() noexcept;
 void reset_action_gauge_dependencies() noexcept;
 
-// Native function 0x0045111C. Divide the requested gauge value by the
+// Divide the requested gauge value by the
 // action-record limit selected by mode zero or one, or by the fixed limit 100
 // for every other mode. Mode two maps low-byte 0xFF to 100 before division.
 // Both the percentage multiplication and its shift use native 32-bit unsigned

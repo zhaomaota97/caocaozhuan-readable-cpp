@@ -44,7 +44,7 @@ ActionSpecialImagePreviewDependencies&
 action_special_image_preview_dependencies() noexcept;
 void reset_action_special_image_preview_dependencies() noexcept;
 
-// Native function 0x00403D85. Decode the selected UNIT_SPC.E5 icon and choose
+// Decode the selected UNIT_SPC.E5 icon and choose
 // the normal or highlighted 0x900-byte image together with its X/Y offset.
 void __fastcall preview_action_special_image(
     void* receiver, void* unused_edx, std::uint32_t selected_index) noexcept;

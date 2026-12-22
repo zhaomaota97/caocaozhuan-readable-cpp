@@ -51,7 +51,7 @@ struct ActionDetailPanelDependencies {
 ActionDetailPanelDependencies& action_detail_panel_dependencies() noexcept;
 void reset_action_detail_panel_dependencies() noexcept;
 
-// Native function 0x00476EAB. Refresh the weapon, armor and auxiliary detail
+// Refresh the weapon, armor and auxiliary detail
 // rows from bytes 0x2E.. of the action record. Control 0x56F is both the
 // presence gate and the first row; therefore its absence suppresses the whole
 // refresh. Each present row receives the native entry name, optional byte

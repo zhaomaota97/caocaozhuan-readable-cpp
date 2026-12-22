@@ -29,7 +29,7 @@ dialog_purchase_message_dependencies() noexcept;
 void reset_dialog_purchase_message_dependencies() noexcept;
 std::uint8_t* dialog_market_entry_table() noexcept;
 
-// Native function 0x0046DDE0. Select the 0x19-byte entry at fixed table
+// Select the 0x19-byte entry at fixed table
 // 0x004A1140 plus receiver +0x44, derive an amount from either the condition
 // value or byte +0x12 times 100, multiply by receiver byte +0x40, and format
 // the zero/nonzero-mode purchase message with quantity, entry and amount.

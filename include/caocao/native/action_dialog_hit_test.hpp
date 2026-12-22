@@ -47,7 +47,7 @@ struct ActionDialogHitTestDependencies {
 ActionDialogHitTestDependencies& action_dialog_hit_test_dependencies() noexcept;
 void reset_action_dialog_hit_test_dependencies() noexcept;
 
-// Native function 0x00469B7E. Resolve the cursor's top-level parent window,
+// Resolve the cursor's top-level parent window,
 // require control 0x590 to be enabled and the top-level window to be the dialog,
 // then return 0/1/2 for controls 0x590/0x591/0x592 or 3 when no control hits.
 std::uint8_t __fastcall hit_test_action_dialog_controls(

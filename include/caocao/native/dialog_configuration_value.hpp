@@ -20,7 +20,7 @@ DialogConfigurationValueDependencies&
 dialog_configuration_value_dependencies() noexcept;
 void reset_dialog_configuration_value_dependencies() noexcept;
 
-// Native function 0x00417068. Read selector 0x34 and selector 4. Reject the
+// Read selector 0x34 and selector 4. Reject the
 // selector-0x34 low-word sentinel and selector-4 dword sentinel with five.
 // Outside mode three, for selector 0xFFFF or 2, return zero. For selector zero,
 // require the byte value to exceed fixed byte 0x004B3D0A + 1 before storing it

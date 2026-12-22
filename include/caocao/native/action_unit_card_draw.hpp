@@ -108,7 +108,7 @@ ActionUnitCardDrawDependencies&
 action_unit_card_draw_dependencies() noexcept;
 void reset_action_unit_card_draw_dependencies() noexcept;
 
-// Native function 0x00450984. Route byte-five-special records through the
+// Route byte-five-special records through the
 // verified 0x00450036 card, otherwise draw the compact name/action/class card,
 // two gauges and their five-frame quarter-step attack/movement animation.
 void __cdecl draw_action_unit_card(

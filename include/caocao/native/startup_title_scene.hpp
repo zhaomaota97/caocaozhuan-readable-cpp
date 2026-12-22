@@ -91,17 +91,17 @@ void reset_title_scene_draw_dependencies() noexcept;
 
 std::uint32_t& title_scene_available() noexcept;
 
-// Native function 0x0042F699. Format the title string, quiesce mouse input and
+// Format the title string, quiesce mouse input and
 // dispatch one of the three native menu update modes before posting a click.
 std::uint32_t __cdecl execute_title_menu_action(
     std::uint32_t mode, const std::uint32_t* format_arguments) noexcept;
 
-// Native function 0x0042F433. Lay out the native two-byte title string into
+// Lay out the native two-byte title string into
 // one or more 0x30-pixel rows, install the dialog window and text state, draw
 // the string, wait for the title interaction and pop the dialog layer.
 void __cdecl draw_title_menu(std::uint8_t* text) noexcept;
 
-// Native function 0x0042F754. Tear down and reconfigure the visual/audio state
+// Tear down and reconfigure the visual/audio state
 // when the fixed title-scene availability flag is nonzero.
 void __cdecl exit_title_scene(std::uint32_t mode) noexcept;
 

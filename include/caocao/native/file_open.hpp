@@ -42,12 +42,12 @@ struct FileFindDependencies {
 FileFindDependencies& file_find_dependencies() noexcept;
 void reset_file_find_dependencies() noexcept;
 
-// Native function 0x004811A0: append a zero-terminated byte string to another
+// append a zero-terminated byte string to another
 // zero-terminated byte string and return the original destination pointer.
 char* __cdecl append_zero_string_build_game_path(
     char* destination, const char* source) noexcept;
 
-// Native function 0x00418E90: build a path in fixed global buffer 0x496E28.
+// build a path in fixed global buffer 0x496E28.
 // A non-null prefix is copied first and followed by the fixed backslash at
 // 0x48B3FC; the filename is always appended. The buffer is not cleared when
 // the prefix is null, matching the native global persistence.
@@ -62,12 +62,12 @@ struct CurrentDirectoryPathDependencies {
 CurrentDirectoryPathDependencies& current_directory_path_dependencies() noexcept;
 void reset_current_directory_path_dependencies() noexcept;
 
-// Native function 0x00418ED4: query up to 0x104 current-directory bytes, ignore
+// query up to 0x104 current-directory bytes, ignore
 // the query result, and join the unmodified stack buffer with the filename.
 char* __cdecl build_current_directory_path(
     const char* filename) noexcept;
 
-// Native function 0x00418F06: copy the fixed relative-directory string . and
+// copy the fixed relative-directory string . and
 // join it with the filename through 0x00418E90.
 char* __cdecl build_relative_path(const char* filename) noexcept;
 
@@ -83,13 +83,13 @@ void reset_file_open_dependencies() noexcept;
 char* game_path_buffer() noexcept;
 void reset_file_path_state() noexcept;
 
-// Native function 0x00419330. Query an existing file through FindFirstFileA.
+// Query an existing file through FindFirstFileA.
 // A high size dword returns zero immediately without closing the find handle;
 // otherwise every nonzero returned handle, including INVALID_HANDLE_VALUE, is
 // passed to FindClose and the low size dword is returned.
 std::uint32_t __cdecl query_file_size(const char* path) noexcept;
 
-// Native function 0x00418F5C. The object address is the handle holder in ECX;
+// The object address is the handle holder in ECX;
 // its first dword is the opened handle. Modes 0/3/4/default request GENERIC_READ, 1/5
 // request GENERIC_WRITE, and 2/6 request read-write access. A new file uses
 // OPEN_EXISTING, share-read, flags 0x80 and no template. Each path receives

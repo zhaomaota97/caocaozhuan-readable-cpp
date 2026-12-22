@@ -63,7 +63,7 @@ struct ActionPanelUpdateDependencies {
 ActionPanelUpdateDependencies& action_panel_update_dependencies() noexcept;
 void reset_action_panel_update_dependencies() noexcept;
 
-// Native function 0x00441488. Configure and animate the selected action-panel
+// Configure and animate the selected action-panel
 // map preview for two update ticks, preserving the distinct mode-zero,
 // mode-one and mode-two display/render branches and the early cursor break,
 // then erase the preview and restore the resident map.

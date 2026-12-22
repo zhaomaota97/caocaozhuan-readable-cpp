@@ -52,7 +52,7 @@ struct TextDialogDispatchDependencies {
 TextDialogDispatchDependencies& text_dialog_dispatch_dependencies() noexcept;
 void reset_text_dialog_dispatch_dependencies() noexcept;
 
-// Native function 0x0046D9A4. Choose the ordinary fixed text dialog unless
+// Choose the ordinary fixed text dialog unless
 // both editor-mode and fixed-state predicates are zero. Ordinary mode zero
 // opens resource 0x0153 and returns zero; modes one and two open resource
 // 0x0154 with alternate text and return its normalized boolean result.

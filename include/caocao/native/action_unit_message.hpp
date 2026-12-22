@@ -20,7 +20,7 @@ struct ActionUnitMessageDependencies {
 ActionUnitMessageDependencies& action_unit_message_dependencies() noexcept;
 void reset_action_unit_message_dependencies() noexcept;
 
-// Native function 0x0040C02F. Select a fixed direct unit-message record or a
+// Select a fixed direct unit-message record or a
 // class/random record, then copy the record to the caller while translating the
 // literal two-byte sequence backslash+n into a newline.
 void __cdecl format_action_unit_message(

@@ -27,7 +27,7 @@ ActionUpgradeRequirementDependencies&
 action_upgrade_requirement_dependencies() noexcept;
 void reset_action_upgrade_requirement_dependencies() noexcept;
 
-// Native function 0x0041C4E9. Resolve the item entry condition and selected
+// Resolve the item entry condition and selected
 // unit action record, then return one only when the native upgrade requirement
 // is satisfied. A nonzero suppress_errors argument skips the native state-bit
 // checks for conditions 0x41..0x45 and suppresses all error-title dispatches.

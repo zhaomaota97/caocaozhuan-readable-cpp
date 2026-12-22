@@ -128,18 +128,18 @@ void set_differential_status_base_record(
 void clear_differential_status_base_records() noexcept;
 const StatusBaseRecordState& status_base_record_snapshot() noexcept;
 
-// Native function 0x0042A4B0. Resolve the encoded 9-byte table entry, store
+// Resolve the encoded 9-byte table entry, store
 // its native address at record +0x34 and zero-extend entry byte 1 to +0x2A.
 void assign_status_record_template(
     void* record, std::uint32_t encoded_index) noexcept;
 
-// Native function 0x0042A4F5. Advance the record's byte stream, refresh its
+// Advance the record's byte stream, refresh its
 // template byte and commit the direction and translated coordinates when the
 // footprint is clear.
 bool __fastcall advance_status_record(
     void* record, void* unused_edx, std::uint16_t direction) noexcept;
 
-// Native function 0x0042A361. Consume one command byte from the fixed command
+// Consume one command byte from the fixed command
 // container, applying either a movement step or a direction store.
 std::uint32_t process_status_stream(void* record) noexcept;
 void __cdecl maintain_status_records() noexcept;

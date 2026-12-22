@@ -77,18 +77,18 @@ struct StartupSceneDependencies {
 StartupSceneDependencies& startup_scene_dependencies() noexcept;
 void reset_startup_scene_dependencies() noexcept;
 
-// Native function 0x0042B6B2. Present the six-frame LOGO.E5 startup image,
+// Present the six-frame LOGO.E5 startup image,
 // wait for the native loop byte 0x00497A70 to clear, then queue scene three.
 void __cdecl present_startup_logo() noexcept;
 
-// Native function 0x0042BC5F. Present LOGO.E5 resource 12 for scene one.
+// Present LOGO.E5 resource 12 for scene one.
 void __cdecl present_scene_logo() noexcept;
 
-// Native function 0x0042BD60. Present the title surface and up to three
+// Present the title surface and up to three
 // icon-query-dependent slots at x = 0xBC + index * 0x64.
 void __cdecl present_startup_title() noexcept;
 
-// Native function 0x0042B95E. Execute the fixed startup scene sequence and
+// Execute the fixed startup scene sequence and
 // return one after queueing the title path.
 std::uint32_t __cdecl initialize_startup_scene_run() noexcept;
 

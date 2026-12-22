@@ -41,7 +41,7 @@ struct StartupProgressBarDependencies {
 StartupProgressBarDependencies& startup_progress_bar_dependencies() noexcept;
 void reset_startup_progress_bar_dependencies() noexcept;
 
-// Native function 0x00476715. Render the two-segment alignment/progress bar
+// Render the two-segment alignment/progress bar
 // from the low input byte, including its 0x10 and 0x55 palette thresholds,
 // 0..510 width mapping, 200-pixel right edge and final selector-two refresh.
 void __cdecl render_alignment_progress_bar(

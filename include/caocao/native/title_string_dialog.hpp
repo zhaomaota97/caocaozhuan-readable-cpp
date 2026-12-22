@@ -112,7 +112,7 @@ struct TitleStringDialogDependencies {
 TitleStringDialogDependencies& title_string_dialog_dependencies() noexcept;
 void reset_title_string_dialog_dependencies() noexcept;
 
-// Native function 0x0042E4B9. Lay out and run the fixed twelve-row title
+// Lay out and run the fixed twelve-row title
 // selection dialog, including its optional scrollbar and hover feedback.
 // The return byte is the selected absolute row on success and 0xFF on cancel.
 std::uint8_t __cdecl run_title_string_dialog(

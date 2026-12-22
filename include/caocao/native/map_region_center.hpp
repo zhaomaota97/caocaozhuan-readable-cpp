@@ -32,7 +32,7 @@ struct MapRegionCenterDependencies {
 MapRegionCenterDependencies& map_region_center_dependencies() noexcept;
 void reset_map_region_center_dependencies() noexcept;
 
-// Native function 0x0045A0CE. Center the fixed map region, clamp all four byte
+// Center the fixed map region, clamp all four byte
 // coordinates to the map dimensions, reject inverted regions, convert the
 // centered origin to row/column coordinates with signed division by 0x30, then
 // perform three checkerboard/region refresh pairs with two ten-tick waits each.

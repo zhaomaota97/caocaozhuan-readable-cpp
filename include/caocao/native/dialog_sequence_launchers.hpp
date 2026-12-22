@@ -25,12 +25,12 @@ DialogSequenceLauncherDependencies&
 dialog_sequence_launcher_dependencies() noexcept;
 void reset_dialog_sequence_launcher_dependencies() noexcept;
 
-// Native function 0x00461CB0. Construct a temporary primary action dialog,
+// Construct a temporary primary action dialog,
 // open it against the current game window and destroy it even though the open
 // result is discarded.
 void __cdecl show_primary_dialog_sequence() noexcept;
 
-// Native function 0x00461D18. Mode zero uses the lower mode-dialog layout and
+// Mode zero uses the lower mode-dialog layout and
 // resource; mode one uses the taller layout and resource. Every other mode is
 // ignored without constructing an object.
 void __cdecl show_mode_dialog_sequence(std::int32_t mode) noexcept;

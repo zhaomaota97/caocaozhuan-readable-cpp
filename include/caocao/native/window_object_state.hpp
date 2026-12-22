@@ -48,29 +48,29 @@ WindowObjectControlDependencies&
 window_object_control_dependencies() noexcept;
 void reset_window_object_control_dependencies() noexcept;
 
-// Native function 0x00460B9E. Hide the fixed main window and mark the object
+// Hide the fixed main window and mark the object
 // only when its dword at +0x08 is still zero.
 void __fastcall hide_main_window_if_unmarked(void* object, void*) noexcept;
 
-// Native function 0x00460D59. Reset the object's transient coordinates and
+// Reset the object's transient coordinates and
 // reload both native rectangles, map byte dimensions and six-pixel extents.
 void __fastcall reset_window_object_distance(void* object, void*) noexcept;
 
-// Native function 0x00461C20. Mark the object's dword at +0x04, reset its
+// Mark the object's dword at +0x04, reset its
 // distance fields and return the original object.
 void* __fastcall initialize_window_object_distance(
     void* object, void*) noexcept;
 
-// Native function 0x00460C6C. Select surface nine, fill the fixed frame with
+// Select surface nine, fill the fixed frame with
 // color 0x12 in mode zero, then restore surface zero.
 void __fastcall draw_window_object_frame(void* object, void*) noexcept;
 
-// Native function 0x00460CB1. Reset the object and enter capture only when the
+// Reset the object and enter capture only when the
 // packed low/high point is inside the signed inclusive native rectangle.
 void __fastcall capture_window_object_at_point(
     void* object, void*, void* window, std::uint32_t packed_point) noexcept;
 
-// Native function 0x00460EC2. While capture is active, translate the packed
+// While capture is active, translate the packed
 // point into clamped minimap border movement and release capture outside the
 // canonical rectangle when the captured window matches.
 void __fastcall drag_window_object(

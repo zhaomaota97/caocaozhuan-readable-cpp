@@ -29,14 +29,14 @@ struct EventSceneHelperDependencies {
 EventSceneHelperDependencies& event_scene_helper_dependencies() noexcept;
 void reset_event_scene_helper_dependencies() noexcept;
 
-// Native function 0x004217FF. Copy the fixed eleven-byte MCALL00.E5 template,
+// Copy the fixed eleven-byte MCALL00.E5 template,
 // format the request's low byte modulo 100 through MCALL%02u.E5, resolve the
 // fixed four-entry palette, and load fixed event scene 0x00492788 with the
 // pre-pushed 0x44C00 limit. Return the complete EAX result from 0x00402F7F.
 std::uint32_t __fastcall load_event_scene(
     void* receiver, void* unused_edx, std::uint32_t request) noexcept;
 
-// Native function 0x004218A9. Pass the third argument's effective byte to the
+// Pass the third argument's effective byte to the
 // event-scene loader and, only when its complete EAX result is nonzero, present
 // the scene with the first two arguments as signed centre coordinates.
 void __fastcall conditional_event_scene(

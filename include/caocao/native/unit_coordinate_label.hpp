@@ -45,7 +45,7 @@ UnitCoordinateLabelDependencies&
 unit_coordinate_label_dependencies() noexcept;
 void reset_unit_coordinate_label_dependencies() noexcept;
 
-// Native function 0x0044FAF1. Read the low byte of the unit index, obtain the
+// Read the low byte of the unit index, obtain the
 // packed coordinate pair from record byte +6, and draw its unsigned value in
 // the native full-width digit encoding when the pixel coordinate is inside the
 // map viewport. The viewport comparison happens before the native +0x38 text

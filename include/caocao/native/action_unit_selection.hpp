@@ -33,7 +33,7 @@ void reset_unit_direction_dependencies() noexcept;
 UnitSelectionDependencies& unit_selection_dependencies() noexcept;
 void reset_unit_selection_dependencies() noexcept;
 
-// Native function 0x004351DA. Return the selected record's facing byte for
+// Return the selected record's facing byte for
 // equal/sentinel unit pairs, otherwise compare both packed coordinates and
 // choose one of the eight native direction values while optionally writing the
 // paired direction bytes back to the two unit records.
@@ -42,7 +42,7 @@ std::uint8_t __cdecl evaluate_unit_relative_direction(
     std::int32_t diagonal_offset, std::int32_t store_first,
     std::int32_t store_second) noexcept;
 
-// Native function 0x00435829. Evaluate a unit against the selected mode with
+// Evaluate a unit against the selected mode with
 // the fixed relative-orientation arguments, then refresh that unit's image to
 // state one only when the result is exactly one and to state zero otherwise.
 void __cdecl select_unit_action_image(

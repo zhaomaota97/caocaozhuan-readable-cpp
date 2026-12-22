@@ -50,7 +50,7 @@ struct ActionPanelTailDependencies {
 ActionPanelTailDependencies& action_panel_tail_dependencies() noexcept;
 void reset_action_panel_tail_dependencies() noexcept;
 
-// Native function 0x0040639A. Gate panel completion on fixed action state,
+// Gate panel completion on fixed action state,
 // validate the selected action/target/range, publish the selected byte, then
 // re-enter the action panel for the selected unit and mode.
 void __fastcall finish_action_panel(

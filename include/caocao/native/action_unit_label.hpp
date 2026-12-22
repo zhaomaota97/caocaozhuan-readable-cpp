@@ -17,7 +17,7 @@ struct ActionUnitLabelDependencies {
 ActionUnitLabelDependencies& action_unit_label_dependencies() noexcept;
 void reset_action_unit_label_dependencies() noexcept;
 
-// Native function 0x00462174. Format the active unit label or clear the caller
+// Format the active unit label or clear the caller
 // buffer through the native empty wsprintfA fallback.
 void __cdecl format_action_unit_label(
     char* output, std::int32_t unit) noexcept;

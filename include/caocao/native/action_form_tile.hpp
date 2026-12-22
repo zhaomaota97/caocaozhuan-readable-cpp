@@ -27,7 +27,7 @@ struct ActionFormTileDependencies {
 ActionFormTileDependencies& action_form_tile_dependencies() noexcept;
 void reset_action_form_tile_dependencies() noexcept;
 
-// Native function 0x004036F9. Resolve the map cell from the signed camera
+// Resolve the map cell from the signed camera
 // origins, truncating each origin division toward zero, then draw that cell's
 // 0x30-by-0x30 decoded bitmap at the native screen offset through the frame
 // retention pair.

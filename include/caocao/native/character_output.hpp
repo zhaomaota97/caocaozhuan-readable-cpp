@@ -25,7 +25,7 @@ std::uint32_t write_string_field(CharacterSink sink, const char* text,
 std::int32_t format_message(CharacterSink sink, const char* format,
                                    const std::uint32_t* arguments) noexcept;
 
-// Native function 0x00480422. Format 32-bit C ABI arguments into the supplied
+// Format 32-bit C ABI arguments into the supplied
 // byte buffer through the native 0x00480138 formatter, leave the internal write
 // cursor after the produced bytes and terminate the result with a zero byte.
 void format_into_buffer(

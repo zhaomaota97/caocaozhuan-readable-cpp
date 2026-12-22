@@ -128,7 +128,7 @@ void set_action_dialog_paint_initialization_flags(std::uint8_t flags) noexcept;
 void* action_dialog_paint_normal_resource() noexcept;
 void* action_dialog_paint_selected_resource() noexcept;
 
-// Native function 0x0046A1A3. Draw one owner-draw action list item, including
+// Draw one owner-draw action list item, including
 // cursor-owned hover selection, disabled colors, tiled background fallback,
 // the record label and condition separator, and the class image text.
 std::uint32_t __fastcall paint_action_dialog_item_default_paint(

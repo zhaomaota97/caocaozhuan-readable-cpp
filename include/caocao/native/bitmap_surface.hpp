@@ -130,30 +130,30 @@ struct BitmapSurfaceDependencies {
 BitmapSurfaceDependencies& bitmap_surface_dependencies() noexcept;
 void reset_bitmap_surface_dependencies() noexcept;
 
-// Native function 0x004096A0. Query the 12th device capability, creating and
+// Query the 12th device capability, creating and
 // deleting a DISPLAY DC only when the caller supplied no device context.
 std::int32_t display_bit_depth(void* device_context) noexcept;
 
-// Native function 0x00409EEC. Return the default palette entry count for the
+// Return the default palette entry count for the
 // four native DIB depths or the header's explicit color count, preserving the
 // high 16 bits of the native surface pointer when the low word is substituted.
 std::uint32_t surface_palette_entry_count(
     const void* surface) noexcept;
 
-// Native function 0x00409D6E. Create a halftone palette when the surface has
+// Create a halftone palette when the surface has
 // no explicit palette entries, otherwise allocate a LOGPALETTE descriptor with
 // the heap retry flag temporarily cleared, convert the native BGRX entries,
 // create the palette, free the descriptor and store the resulting handle.
 std::int32_t create_surface_palette(
     void* surface, void* device_context) noexcept;
 
-// Native function 0x00409F80. For an eight-bit-or-lower device, create a
+// For an eight-bit-or-lower device, create a
 // missing surface palette, select it into the DC without forcing background
 // realization, and return the native RealizePalette count.
 std::uint32_t select_surface_palette(
     void* surface, void* device_context) noexcept;
 
-// Native function 0x00409FE8. Resolve negative destination dimensions from the
+// Resolve negative destination dimensions from the
 // surface geometry, select its palette, set native mode 3 and stretch the DIB
 // from source origin zero with the fixed 0x00CC0020 raster operation.
 std::int32_t stretch_surface_dibits(
@@ -161,7 +161,7 @@ std::int32_t stretch_surface_dibits(
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept;
 
-// Native function 0x0040A095. Repair a missing bitmap, resolve negative
+// Repair a missing bitmap, resolve negative
 // destination dimensions, then stretch the compatible-DC bitmap into the
 // destination with mode 3 and the fixed 0x00CC0020 raster operation.
 std::int32_t stretch_surface_bitmap(
@@ -169,7 +169,7 @@ std::int32_t stretch_surface_bitmap(
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept;
 
-// Native function 0x0040A154. Reject a missing surface header, compare the
+// Reject a missing surface header, compare the
 // full display depth with the header's 16-bit depth, and dispatch to the bitmap
 // or DIB stretch path.
 std::int32_t render_surface(
@@ -177,7 +177,7 @@ std::int32_t render_surface(
     std::int32_t destination_y, std::int32_t destination_width,
     std::int32_t destination_height) noexcept;
 
-// Native function 0x0040A28B. Create a one-image list at the surface geometry,
+// Create a one-image list at the surface geometry,
 // repair a missing bitmap or mask, add both handles, draw item zero with the
 // native colors and flags, destroy the list, and return success.
 std::int32_t render_surface_image_list_ex(
@@ -186,21 +186,20 @@ std::int32_t render_surface_image_list_ex(
     std::uint32_t background_color, std::uint32_t draw_flags,
     std::uint8_t mask_flag) noexcept;
 
-// Native function 0x0040971D. Destroy the prior surface, load resource type 2
+// Destroy the prior surface, load resource type 2
 // from the low 16 bits of the requested identifier, store the locked bytes at
 // offsets 0 and 4, then advance the bit pointer by the fixed header and palette
 // size selected by the loaded bitmap format.
 bool load_bitmap_resource(
     void* surface, void* module, std::uint32_t resource_id) noexcept;
 
-// Native function 0x00409B08. Delete any old native bitmap, create a DIB from
+// Delete any old native bitmap, create a DIB from
 // the object's bitmap-info-header and bits, store it at offset 0x10 and return
 // that handle. Null metadata or bits return null without changing the object.
 void* initialize_surface_bitmap(
     void* surface, void* device_context) noexcept;
 
-// Native functions 0x00409B6D and its 0x0040A4A2/0x0040A4F0 helpers. The
-// rebuild deletes the current bitmap, materializes a scratch copy when the
+// The rebuild deletes the current bitmap, materializes a scratch copy when the
 // DIB height is positive, creates a native bitmap with the recovered row order,
 // releases the scratch copy and returns the stored handle.
 void* rebuild_surface_bitmap(void* surface) noexcept;
@@ -208,23 +207,23 @@ void* prepare_surface_bits(
     void* surface, std::uint32_t selector) noexcept;
 void release_surface_scratch(void* surface) noexcept;
 
-// Native function 0x0040A363. Allocate the recovered DIB scratch size with
+// Allocate the recovered DIB scratch size with
 // heap retry suspended, restore the previous retry flag and copy source rows in
 // reverse order to the native output stride.
 void* materialize_surface_bits(void* surface) noexcept;
 
-// Native function 0x00409CAA. Release both owner fields only when the native
+// Release both owner fields only when the native
 // initialization marker is nonzero, clear every owned field, release scratch,
 // then delete the three GDI handles in object order.
 void destroy_surface_default_destroy_surface_slot_1(void* surface) noexcept;
 
-// Native function 0x0040A79D. Compare the object's 72 cached three-byte
+// Compare the object's 72 cached three-byte
 // resource descriptors with entries 0xAE through 0xF5 and stop at the first
 // differing descriptor. Return one for a difference and zero when all match.
 std::int32_t __fastcall surface_resource_triplets_differ(
     const void* object) noexcept;
 
-// Native function 0x004306AA. Recolour an indexed bitmap through the fixed
+// Recolour an indexed bitmap through the fixed
 // palette and 16x16x16 reverse lookup, clamping each blended channel to a
 // four-bit value and honouring the transparent palette index and mode.
 void shade_palette_bitmap(std::uint8_t* pixels,
@@ -232,42 +231,42 @@ void shade_palette_bitmap(std::uint8_t* pixels,
     std::uint8_t green, std::uint8_t red, std::uint8_t transparent,
     std::int32_t mode) noexcept;
 
-// Native function 0x0043087A. Replace each nonzero palette index with the
+// Replace each nonzero palette index with the
 // reverse-palette entry for its byte-wrapped average RGB component.
 void grayscale_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height) noexcept;
 
-// Native function 0x00430948. Fill one parity of a row-major indexed bitmap,
+// Fill one parity of a row-major indexed bitmap,
 // preserving zero source pixels when requested unless the clear mode is active.
 void checkerboard_fill_bitmap(std::uint8_t* pixels,
     std::uint32_t width, std::uint32_t height, std::int32_t clear,
     std::uint8_t fill) noexcept;
 
-// Native function 0x00430A76. Magnify every source palette index into a 2x2
+// Magnify every source palette index into a 2x2
 // block, fuse neighbouring edges, then fill the exposed corners of transparent
 // source cells from their occupied diagonal neighbours.
 void magnify_blend_palette_bitmap(const std::uint8_t* pixels,
     std::uint8_t* output, std::uint32_t width,
     std::uint32_t height) noexcept;
 
-// Native function 0x004303C0. Add a common tint to every RGB palette channel,
+// Add a common tint to every RGB palette channel,
 // saturating each component at the native four-bit limit.
 void add_tint_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t tint) noexcept;
 
-// Native function 0x0043053E. Apply asymmetric per-channel exposure to each
+// Apply asymmetric per-channel exposure to each
 // nonzero palette index, subtracting below eight and adding from eight upward.
 void adjust_palette_bitmap(std::uint8_t* pixels,
     std::int32_t width, std::int32_t height, std::uint8_t blue,
     std::uint8_t green, std::uint8_t red) noexcept;
 
-// Native function 0x0040AA39. Normalize the requested colour, then either
+// Normalize the requested colour, then either
 // proportionally scale every palette entry of an initialized surface or use the
 // low-depth bitmap shader when palette entry 0x12 exceeds 0x0E.
 std::int32_t __fastcall shade_surface_palette(
     void* surface, std::uint32_t color, std::int32_t mode) noexcept;
 
-// Native function 0x0040A1C2. Create a one-image list at the surface width and
+// Create a one-image list at the surface width and
 // height, repair a missing bitmap or mask through the native initialization
 // methods, then add, draw and destroy the image list without leaking on the
 // successful path.
@@ -275,31 +274,31 @@ std::int32_t render_surface_image_list(void* surface,
     void* device_context, std::int32_t x, std::int32_t y,
     std::uint32_t mask_flag, std::uint32_t draw_flags) noexcept;
 
-// Native function 0x0040A58A. Build an eight-bit transparency mask by packing
+// Build an eight-bit transparency mask by packing
 // source-pixel matches from low to high bits and from the first to the last
 // source row, then create and store the one-bit bitmap.
 std::int32_t initialize_surface_mask(
     void* surface, std::uint32_t mask_value) noexcept;
 
-// Native function 0x0040A51C. Rebuild the native bitmap in a temporary DISPLAY
+// Rebuild the native bitmap in a temporary DISPLAY
 // DC and choose the creation path from the current color depth, then return the
 // handle stored at object offset 0x10.
 void* refresh_surface_bitmap(void* surface) noexcept;
 
-// Native function 0x004099F5. Release the current surface bits, allocate the
+// Release the current surface bits, allocate the
 // native bitmap-info allocation size with heap retry suspended, and copy each
 // source row using the native signed four-byte row padding rule.
 void* populate_surface_bits(
     void* surface, const void* source) noexcept;
 
-// Native function 0x0040995F. Update an initialized eight-bit surface's DIB
+// Update an initialized eight-bit surface's DIB
 // width, inverted height and data size, then repopulate it from the source.
 // Clear those three geometry fields when the bitmap allocation still fails.
 std::int32_t resize_raw_surface(
     void* surface, const void* source, std::uint32_t width,
     std::uint32_t height) noexcept;
 
-// Native function 0x0040979D. Destroy the existing surface, allocate the fixed
+// Destroy the existing surface, allocate the fixed
 // 0x428-byte eight-bit bitmap-info block with retry suspended, initialize its
 // header and 256-entry palette, then copy the source rows through 0x004099F5.
 std::int32_t initialize_raw_surface(

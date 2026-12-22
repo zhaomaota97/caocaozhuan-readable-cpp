@@ -64,7 +64,7 @@ ActionDetailWindowState& action_detail_window_state() noexcept;
 void reset_action_detail_window_dependencies() noexcept;
 void reset_action_detail_window_state() noexcept;
 
-// Native function 0x00477794. Window procedure for the action-detail dialog.
+// Window procedure for the action-detail dialog.
 // It dispatches initialization, static/button painting, capture hover tracking
 // and the guarded click paths while preserving the native global hover lock.
 std::int32_t __cdecl action_detail_window_procedure(

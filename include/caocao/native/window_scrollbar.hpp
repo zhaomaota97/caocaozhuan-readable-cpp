@@ -45,17 +45,17 @@ struct WindowScrollbarDependencies {
 WindowScrollbarDependencies& window_scrollbar_dependencies() noexcept;
 void reset_window_scrollbar_dependencies() noexcept;
 
-// Native function 0x00425BC2. Pump one message and refresh the shared cursor
+// Pump one message and refresh the shared cursor
 // tracker from the active game window.
 void __fastcall poll_scrollbar_cursor(
     void* tracker, void*) noexcept;
 
-// Native function 0x00425C0D. Return the current interaction code for the
+// Return the current interaction code for the
 // shared cursor tracker and active game window.
 std::uint32_t __fastcall scrollbar_interaction_state(
     void* tracker, void*) noexcept;
 
-// Native function 0x0047371D. Track click, drag, page and arrow movement for
+// Track click, drag, page and arrow movement for
 // the fixed scrollbar object and refresh its thumb position.
 std::uint32_t __fastcall update_scrollbar_pointer(
     void* object, void*) noexcept;

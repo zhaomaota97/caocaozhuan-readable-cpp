@@ -22,7 +22,7 @@ MapCameraAlignmentDependencies&
 map_camera_alignment_dependencies() noexcept;
 void reset_map_camera_alignment_dependencies() noexcept;
 
-// Native function 0x00454F10. Convert the signed pixel origin to byte cells,
+// Convert the signed pixel origin to byte cells,
 // expand or contract the current cell origin until the selected unit's packed
 // coordinate lies inside the viewport, then either set that cell origin or
 // center the unit through 0x0045503F. The mode is tested as a full dword.
@@ -30,14 +30,14 @@ void __fastcall align_camera_to_unit(
     void* object, void* unused_edx, std::uint32_t unit_index,
     std::uint32_t mode) noexcept;
 
-// Native function 0x0045503F. Center the requested packed coordinate using the
+// Center the requested packed coordinate using the
 // low byte of the signed pixel extent divided by 0x30, then clamp the resulting
 // byte origin with the native fixed map width and height.
 void __fastcall set_map_origin(
     void* object, void* unused_edx, std::uint8_t x,
     std::uint8_t y) noexcept;
 
-// Native function 0x00455123. Convert the signed viewport pixel extents to
+// Convert the signed viewport pixel extents to
 // byte cell counts, center the requested pixel position with zero saturation,
 // clamp the resulting origin against the fixed map dimensions, then walk each
 // axis until the selected record's signed packed coordinate is inside the

@@ -72,24 +72,24 @@ struct ItemDetailLabelDependencies {
 ItemLabelDependencies& item_label_dependencies() noexcept;
 void reset_item_label_dependencies() noexcept;
 
-// Native function 0x00461EF3. Render the native item label into a caller
+// Render the native item label into a caller
 // buffer, including the missing-item, zero-quantity and two formatted quantity
 // branches.
 void __cdecl format_item_label(
     char* output, std::int32_t item_index) noexcept;
 
-// Native function 0x004621BB. Select the early/late quantity byte, apply the
+// Select the early/late quantity byte, apply the
 // category-specific text or numeric format, and return the selected quantity.
 std::uint32_t __cdecl format_item_quantity(
     std::int32_t item_index, char* output) noexcept;
 
-// Native function 0x00462005. Format an item detail using the condition
+// Format an item detail using the condition
 // category prefixes and state-scaled byte count, with the missing-item and
 // generic item-label fallbacks.
 void __cdecl format_item_detail_label(
     char* output, std::int32_t item_index, std::uint8_t state) noexcept;
 
-// Native function 0x004620FF. Format the item effect label, selecting either
+// Format the item effect label, selecting either
 // the category-specific quantity formatter or a state-scaled byte count.
 void __cdecl format_item_effect_label(
     char* output, std::int32_t item_index, std::uint8_t state) noexcept;

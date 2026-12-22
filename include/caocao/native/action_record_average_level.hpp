@@ -18,7 +18,7 @@ ActionRecordAverageLevelDependencies&
 action_record_average_level_dependencies() noexcept;
 void reset_action_record_average_level_dependencies() noexcept;
 
-// Native function 0x0040C14F. Scan all 26 action records, append the level byte
+// Scan all 26 action records, append the level byte
 // of every record whose configuration predicate is clear, descending bubble
 // sort that collected array, add at most the first 15 entries to the sort
 // scratch value without clearing it first, and return one for an empty set or

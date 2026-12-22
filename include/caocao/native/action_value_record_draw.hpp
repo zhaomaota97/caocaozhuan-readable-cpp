@@ -97,7 +97,7 @@ ActionValueRecordDrawDependencies&
 action_value_record_draw_dependencies() noexcept;
 void reset_action_value_record_draw_dependencies() noexcept;
 
-// Native function 0x00450036. Render the complete multi-row unit value card,
+// Render the complete multi-row unit value card,
 // including class/name text, attack or movement gauges, optional secondary
 // values and the three native animation phases.
 void __cdecl draw_action_value_record(

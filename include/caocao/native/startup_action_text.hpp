@@ -27,7 +27,7 @@ struct StartupActionDependencies {
 StartupActionDependencies& startup_action_dependencies() noexcept;
 void reset_startup_action_dependencies() noexcept;
 
-// Native function 0x00413B3D. Parse selector 4, copy selector-5 text, derive
+// Parse selector 4, copy selector-5 text, derive
 // the zero-saturating side minus one, store it at fixed state byte 0x06 and
 // show the selected startup splash with the copied text.
 std::uint32_t __cdecl show_selected_startup_action_text(

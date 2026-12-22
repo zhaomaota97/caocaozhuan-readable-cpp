@@ -45,7 +45,7 @@ ListControlMessagePumpDependencies&
 list_control_message_pump_dependencies() noexcept;
 void reset_list_control_message_pump_dependencies() noexcept;
 
-// Native function 0x0046D4D7. Run the list-control child message pump,
+// Run the list-control child message pump,
 // maintaining the native drag/session cursor state and the exact 300 ms timer,
 // message classification, cursor selection, translation and teardown order.
 // The native epilogue leaves the final KillTimer result in EAX.

@@ -81,34 +81,34 @@ struct ActionValueDisplayDependencies {
 ActionValueDisplayDependencies& action_value_display_dependencies() noexcept;
 void reset_action_value_display_dependencies() noexcept;
 
-// Native function 0x00406E17. Add a signed amount to one of the six
+// Add a signed amount to one of the six
 // record-backed statistic fields and clamp it with the field-specific native
 // limits 0xFF, 500 and 250.
 void __fastcall increment_action_value(
     void* record, void* unused_edx, std::uint8_t field,
     std::int32_t amount) noexcept;
 
-// Native function 0x004073B8. Grow seven statistic lanes from the selected
+// Grow seven statistic lanes from the selected
 // unit table row, cap the displayed total at 50, and optionally rebuild the
 // item rows and issue the fixed progress/event/sound sequence.
 std::uint8_t __fastcall add_action_progress(
     void* record, void* unused_edx, std::uint8_t amount,
     std::int32_t rebuild) noexcept;
 
-// Native function 0x00408950. Store a capped digit byte and refresh the
+// Store a capped digit byte and refresh the
 // selected record word through 0x00479A01.
 void __fastcall set_action_digit(
     void* record, void* unused_edx, std::uint32_t value,
     std::int32_t refresh) noexcept;
 
-// Native function 0x004082D6. Carry hundred-valued units into consecutive
+// Carry hundred-valued units into consecutive
 // triples, saturate the final triple or digit at the native lane limit, and
 // invoke the fixed render callback for every carry step.
 void __fastcall set_action_secondary_digit(
     void* record, void* unused_edx, std::uint32_t mode,
     std::int32_t value) noexcept;
 
-// Native function 0x00405C6C. Refresh the primary action-value draw and its
+// Refresh the primary action-value draw and its
 // two digit lanes from the receiver fields at +0x428 and +0x42C.
 void __fastcall refresh_action_value_display(
     void* receiver, void* unused_edx) noexcept;

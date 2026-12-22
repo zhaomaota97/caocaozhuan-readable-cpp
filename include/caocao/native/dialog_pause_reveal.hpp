@@ -49,7 +49,7 @@ DialogPauseRevealDependencies&
 dialog_pause_reveal_dependencies() noexcept;
 void reset_dialog_pause_reveal_dependencies() noexcept;
 
-// Native function 0x00449480. When the pause receiver is active, select the
+// When the pause receiver is active, select the
 // front or back record and its byte-0x0D icon slice, magnify the icon, tint and
 // blit sixteen shrinking shades into the record, optionally dispatch the
 // selected pause action, and finish the transition.

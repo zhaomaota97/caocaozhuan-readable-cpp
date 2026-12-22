@@ -83,7 +83,7 @@ CampaignTransitionRequestDependencies&
 campaign_transition_request_dependencies() noexcept;
 void reset_campaign_transition_request_dependencies() noexcept;
 
-// Native function 0x0040D79C. Scan at most 200 three-byte request slots at
+// Scan at most 200 three-byte request slots at
 // receiver + 0x13. Insert the three bytes at the first 0xFF slot and return its
 // index; when no slot is free, present the overflow title and unit-detail dialog
 // using the original class and selection bytes. A 0xFF primary selector bypasses
@@ -92,13 +92,13 @@ std::uint8_t __fastcall insert_campaign_transition_request(
     void* receiver, void* unused_edx, std::uint8_t class_index,
     std::uint8_t selection_x, std::uint8_t selection_y) noexcept;
 
-// Native function 0x004347FF. Select one of three transition resource cases,
+// Select one of three transition resource cases,
 // run the matching text/event sequence, query the chosen action, and either
 // grow the action record while applying both score caps or report the branch
 // failure before restoring the common final text.
 void __cdecl run_campaign_transition_followup() noexcept;
 
-// Native function 0x00434D33. Present the unit-table explanation and, after a
+// Present the unit-table explanation and, after a
 // successful query, insert every active record into the fixed draw table using
 // its nested state band before restoring the common completion text.
 void __cdecl run_campaign_transition_unit_table() noexcept;

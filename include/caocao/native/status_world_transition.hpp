@@ -48,7 +48,7 @@ struct StatusWorldTransitionDependencies {
 StatusWorldTransitionDependencies& status_world_transition_dependencies() noexcept;
 void reset_status_world_transition_dependencies() noexcept;
 
-// Native function 0x0042A054. Clear the status sentinel word, unpack 128
+// Clear the status sentinel word, unpack 128
 // native unit-status records when the scene mode is one, rebuild active type
 // 0x1000 records, switch to battle status, restore the palette and windows, or
 // take the native inactive-mode reset path.

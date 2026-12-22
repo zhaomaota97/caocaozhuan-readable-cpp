@@ -68,7 +68,7 @@ DialogPauseTransitionDependencies&
 dialog_pause_transition_dependencies() noexcept;
 void reset_dialog_pause_transition_dependencies() noexcept;
 
-// Native function 0x004486F4. Render the dialog-pause transition: two border
+// Render the dialog-pause transition: two border
 // passes, background/front card and panel sequence, centered pause label,
 // decoded LOGO.E5 backdrop, final unshaded card pair and lower capture strip.
 void __fastcall run_dialog_pause_transition(

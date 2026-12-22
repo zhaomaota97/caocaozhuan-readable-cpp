@@ -66,7 +66,7 @@ void reset_status_window_command_dependencies() noexcept;
 // +0x18 and +0x1C respectively.
 void* status_window_receiver() noexcept;
 
-// Native function 0x0041973C. Handle command 0x0000056B for status window slots
+// Handle command 0x0000056B for status window slots
 // zero through three, preserving the native status gate, menu/frame sequence,
 // pending-item dialogs, candidate-selection path and final menu restore.
 void __cdecl status_window_draw_content(

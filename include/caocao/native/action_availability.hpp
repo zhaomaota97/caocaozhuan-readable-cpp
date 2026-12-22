@@ -62,43 +62,43 @@ ActionAvailabilityPredicateDependencies&
 action_availability_predicate_dependencies() noexcept;
 void reset_action_availability_predicate_dependencies() noexcept;
 
-// Native function 0x004400A2. Call the action-class reader and return one
+// Call the action-class reader and return one
 // only when its low result byte is 2 or 4.
 std::uint32_t __fastcall action_class_is_two_or_four(
     const void* object, void* unused_edx) noexcept;
 
-// Native function 0x0043FF6E. Call the action-class reader and return one
+// Call the action-class reader and return one
 // only for low result bytes 0, 3, 4, 11, 13, 17 or 20.
 std::uint32_t __fastcall action_class_is_in_physical_set(
     const void* object, void* unused_edx) noexcept;
 
-// Native function 0x004400E1. Call the action-class reader and return one
+// Call the action-class reader and return one
 // only for low result bytes 0, 1, 7, 9, 10, 14, 15 or 18.
 std::uint32_t __fastcall action_class_is_in_default_set(
     const void* object, void* unused_edx) noexcept;
 
-// Native function 0x0044015A. The incoming stack word is not forwarded. Compare
+// The incoming stack word is not forwarded. Compare
 // receiver +0x10 with the unsigned quotient of the selected action record's
 // score by five. A value below the quotient bypasses the second call and
 // returns one; otherwise return zero exactly when mask 0x20 is clear.
 std::uint32_t __fastcall action_field_meets_fifth(
     const void* object, void* unused_edx, std::uint32_t argument) noexcept;
 
-// Native function 0x0043C738. Convert the unit's selected action record into
+// Convert the unit's selected action record into
 // its branch-specific availability value. Marker 0x14 makes the nonzero branch
 // return 100; the zero branch caps selector-four values above 50 at 10 and
 // otherwise returns the native saturating 60-minus-value difference.
 std::uint8_t __fastcall action_availability_value(
     const void* unit_record, void*, std::uint32_t branch) noexcept;
 
-// Native function 0x0043C7D6. Add the available action commands to the unit
+// Add the available action commands to the unit
 // action mask. Configuration type 2 is required. A present special action
 // short-circuits evaluation with command 0x9e; the remaining command branches
 // are gated by unit mask bits 2, 4, 8 and 0x10 and the native probability check.
 void __fastcall add_available_actions(
     const void* unit_record, void* unused_edx) noexcept;
 
-// Native function 0x0043C975. Advance the six action-slot bytes at unit
+// Advance the six action-slot bytes at unit
 // offsets 0x18..0x1D. Slots below two advance to the next state; state four is
 // reset through the low-availability command roll, state two through the
 // high-availability roll, and states five and above decrement.

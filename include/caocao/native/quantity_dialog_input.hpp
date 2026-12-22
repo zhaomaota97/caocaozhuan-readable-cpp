@@ -47,7 +47,7 @@ QuantityDialogValueUpdateDependencies&
 quantity_dialog_value_update_dependencies() noexcept;
 void reset_quantity_dialog_value_update_dependencies() noexcept;
 
-// Native function 0x0046E1AC. Divide the requested value by the runtime decimal
+// Divide the requested value by the runtime decimal
 // multiplier, reject a zero/failed or non-positive result to the cleared state,
 // otherwise reduce it below the factor byte, publish the low quantity byte,
 // update the edit control and purchase/sale message, and enable the accept
@@ -75,7 +75,7 @@ QuantityDialogWindowMessageDependencies&
 quantity_dialog_window_message_dependencies() noexcept;
 void reset_quantity_dialog_window_message_dependencies() noexcept;
 
-// Native function 0x0046DE9C. Handle WM_NOTIFY caret hiding, the 0x59D edit
+// Handle WM_NOTIFY caret hiding, the 0x59D edit
 // control's 0x300 command notification and WM_VSCROLL by reading the dialog
 // integer and updating the quantity, then dispatch every message through
 // virtual slot +4 and preserve that slot's EAX result.

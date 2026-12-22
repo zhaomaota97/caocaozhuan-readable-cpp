@@ -83,7 +83,7 @@ ListControlInitializationDependencies&
 list_control_initialization_dependencies() noexcept;
 void reset_list_control_initialization_dependencies() noexcept;
 
-// Native function 0x0046D749. Draw the fixed list-control background and
+// Draw the fixed list-control background and
 // contents, recreate the selected record header bitmaps, reparent and size the
 // fixed list window, then position the receiver window against screen point
 // (0x10, 0x38). The returned value is the final SetWindowPos result in EAX.

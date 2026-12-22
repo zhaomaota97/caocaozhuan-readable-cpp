@@ -70,7 +70,7 @@ ActionDialogSelectionNotificationDependencies&
 action_dialog_selection_notification_dependencies() noexcept;
 void reset_action_dialog_selection_notification_dependencies() noexcept;
 
-// Native function 0x00469ECB. Handle action-dialog codes 7, 9 and 10. Code 7
+// Handle action-dialog codes 7, 9 and 10. Code 7
 // plays sound 0; code 10 plays sound 1 only when the resolved owner has focus;
 // code 9 updates navigation state, selection, overview artwork, three detail
 // slots and the secondary object's virtual slot 0x54.

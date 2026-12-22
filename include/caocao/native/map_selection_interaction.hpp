@@ -74,7 +74,7 @@ MapSelectionInteractionDependencies&
 map_selection_interaction_dependencies() noexcept;
 void reset_map_selection_interaction_dependencies() noexcept;
 
-// Native function 0x004541A9. Initialize the selection cursor's independent
+// Initialize the selection cursor's independent
 // static pair, refresh the map and cursor, then pump the modal grid-selection
 // loop. A changed occupied cell of unit kind two shows, resets, or retains the
 // native action panel according to the caller mode and selected-unit identity.

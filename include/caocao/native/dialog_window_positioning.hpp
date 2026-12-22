@@ -26,7 +26,7 @@ DialogWindowPositioningDependencies&
 dialog_window_positioning_dependencies() noexcept;
 void reset_dialog_window_positioning_dependencies() noexcept;
 
-// Native function 0x0046DB60. Center the receiver window horizontally over the
+// Center the receiver window horizontally over the
 // fixed parent and vertically over its midpoint, clamped below the nested child
 // window's bottom edge, then move without changing size or Z-order.
 void __fastcall position_dialog_over_parent(

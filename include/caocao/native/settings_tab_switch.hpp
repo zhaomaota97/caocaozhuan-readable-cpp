@@ -29,7 +29,7 @@ SettingsTabSwitchDependencies& settings_tab_switch_dependencies() noexcept;
 void reset_settings_tab_switch_state() noexcept;
 void reset_settings_tab_switch_dependencies() noexcept;
 
-// Native function 0x004790DA. Hide the previous settings page, play the tab
+// Hide the previous settings page, play the tab
 // change sound only when that page was visible and differs from the request,
 // normalize -1 to page zero, show the requested page with command five and
 // publish the selected index through global 0x0048E9A8.

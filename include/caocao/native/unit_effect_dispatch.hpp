@@ -53,7 +53,7 @@ struct UnitEffectDependencies {
 UnitEffectDependencies& unit_effect_dependencies() noexcept;
 void reset_unit_effect_dependencies() noexcept;
 
-// Native function 0x0043E69F. Configure the fixed camera from the selected
+// Configure the fixed camera from the selected
 // unit tile, select an effect code by comparing attribute modes zero through
 // five or state bits in mode six, load the low-byte code from MEFF.E5, append
 // the unit once, present and destroy that temporary scene, then toggle the

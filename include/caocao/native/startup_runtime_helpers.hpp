@@ -24,12 +24,12 @@ struct StartupRuntimeHelperDependencies {
 StartupRuntimeHelperDependencies& startup_runtime_helper_dependencies() noexcept;
 void reset_startup_runtime_helper_dependencies() noexcept;
 
-// Native function 0x004805A0. Query exactly 0x100 current-directory bytes,
+// Query exactly 0x100 current-directory bytes,
 // ignore the Win32 result, lowercase the first byte with OR 0x20 and subtract
 // 0x60 without sign extension. The native caller therefore receives A=1..Z=26.
 std::uint32_t __cdecl current_drive_from_directory() noexcept;
 
-// Native function 0x004806BD. When native global dword 0x0048ECF4 is nonzero,
+// When native global dword 0x0048ECF4 is nonzero,
 // forward the five drawing arguments to 0x0047E382 in unchanged order. The
 // stdcall entry always releases the five stack arguments, including the gated
 // path where no draw occurs.
@@ -37,13 +37,13 @@ void __stdcall guarded_masked_draw(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* mask) noexcept;
 
-// Native function 0x00482230. Dereference the supplied exception pointer once,
+// Dereference the supplied exception pointer once,
 // inspect the first dword of the resulting record, call 0x00482770 only for
 // native C++ exception code 0xE06D7363, then return zero in every case.
 std::uint32_t __cdecl dispatch_exception_or_abort(
     const void* const* exception_pointer) noexcept;
 
-// Native function 0x004827DE. Tail-forward to 0x00483E80 and preserve the EAX
+// Tail-forward to 0x00483E80 and preserve the EAX
 // result if the native termination path is replaced by a returning test hook.
 std::uint32_t __cdecl abort_via_run() noexcept;
 

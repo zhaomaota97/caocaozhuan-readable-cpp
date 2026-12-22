@@ -49,7 +49,7 @@ DialogPauseTextPanelDependencies&
 dialog_pause_text_panel_dependencies() noexcept;
 void reset_dialog_pause_text_panel_dependencies() noexcept;
 
-// Native function 0x004431AF. Restore the selected pause strip or draw its
+// Restore the selected pause strip or draw its
 // icon frame and up to three 0x14-spaced text rows per interaction page,
 // polling the fixed cursor tracker and applying the native mode delays.
 void __fastcall draw_dialog_pause_text_panel(

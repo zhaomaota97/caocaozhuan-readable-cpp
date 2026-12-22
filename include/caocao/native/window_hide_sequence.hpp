@@ -21,7 +21,7 @@ struct FixedWindowHideDependencies {
 FixedWindowHideDependencies& fixed_window_hide_dependencies() noexcept;
 void reset_fixed_window_hide_dependencies() noexcept;
 
-// Native function 0x004607FF. Visit all 0x15 handles beginning at fixed dword
+// Visit all 0x15 handles beginning at fixed dword
 // table 0x004B5FD0. Index two receives WM_COMMAND 0x111 with WPARAM 0x9CBD;
 // every other window is hidden with ShowWindow(...,0). Finally select surface
 // zero. Return values are intentionally ignored by the native caller.

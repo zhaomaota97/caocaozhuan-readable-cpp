@@ -78,7 +78,7 @@ void reset_dialog_pause_finalize_dependencies() noexcept;
 DialogPauseBuildDependencies& dialog_pause_build_dependencies() noexcept;
 void reset_dialog_pause_build_dependencies() noexcept;
 
-// Native function 0x004495F8. Resolve both action and unit records, derive
+// Resolve both action and unit records, derive
 // the pause/dialog rectangles from the signed 0x30-cell layout dimensions,
 // retain the native byte narrowing and truncating signed halving, and return
 // zero before any unit-dependent fields are initialized when either lookup is
@@ -86,14 +86,14 @@ void reset_dialog_pause_build_dependencies() noexcept;
 std::uint32_t __fastcall initialize_dialog_pause_layout(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x004498E0. Clear the two action images, release the pause
+// Clear the two action images, release the pause
 // state, run the 30-iteration cursor hold, refresh the visible map, select the
 // receiver's CD track, and conditionally refresh the second action card and
 // digit when its record byte five is zero.
 void __fastcall finalize_dialog_pause_layout(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x0044999F. Select the action-pair order from the two
+// Select the action-pair order from the two
 // configuration predicates and the first unit's class, run the layout
 // initializer, and only publish the transition and image states when that
 // initialization succeeds.

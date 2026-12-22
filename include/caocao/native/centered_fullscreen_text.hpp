@@ -55,13 +55,13 @@ CenteredFullscreenTextDependencies&
 centered_fullscreen_text_dependencies() noexcept;
 void reset_centered_fullscreen_text_dependencies() noexcept;
 
-// Native function 0x0047622D. Center the supplied text at vertical coordinate
+// Center the supplied text at vertical coordinate
 // one, paint the full measured client surface, then restore surface selector
 // zero. The text offset preserves the native signed width arithmetic and
 // unsigned logical half-length subtraction.
 void __cdecl render_centered_fullscreen_text(char* text) noexcept;
 
-// Native function 0x00449EA4. Retain one outer render frame around the fixed
+// Retain one outer render frame around the fixed
 // 0x004B0758 notice text, invoke 0x0047622D, then release the outer frame.
 // The original thiscall receiver is accepted but does not affect behaviour.
 void __fastcall render_fixed_centered_fullscreen_text(

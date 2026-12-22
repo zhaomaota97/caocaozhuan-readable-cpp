@@ -28,13 +28,13 @@ struct NativeMouseHookInfo {
 StartupUiCallbackDependencies& startup_ui_callback_dependencies() noexcept;
 void reset_startup_ui_callback_dependencies() noexcept;
 
-// Native function 0x0041EEC0. Scan all 0x200 fixed 0x48-byte action records,
+// Scan all 0x200 fixed 0x48-byte action records,
 // comparing the caller text against the record string at offset eight, and
 // return the first zero-comparison index or 0xFFFF.
 std::uint32_t __cdecl find_action_record_by_name(
     const std::uint8_t* text) noexcept;
 
-// Native function 0x0041EFBE. Handle the AVI overlay mouse hook, issue the
+// Handle the AVI overlay mouse hook, issue the
 // native MCI window command when continuation is disabled, set the completion
 // flag for a left click on the recorded overlay value when continuation is
 // enabled, and always forward the original arguments to CallNextHookEx.

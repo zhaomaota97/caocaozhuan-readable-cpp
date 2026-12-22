@@ -41,7 +41,7 @@ struct PopupTextBodyDependencies {
 PopupTextBodyDependencies& popup_text_body_dependencies() noexcept;
 void reset_popup_text_body_dependencies() noexcept;
 
-// Native function 0x00460BCB. Draw the popup body on surface nine, retain the
+// Draw the popup body on surface nine, retain the
 // render frame, place and color the fixed text cursor, format the supplied
 // byte string, draw the mode-one separator band, then restore surface zero.
 // The returned width is text_length*8+0x10 with native 32-bit wrapping.

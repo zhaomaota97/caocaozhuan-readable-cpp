@@ -45,7 +45,7 @@ DialogDragDependencies& dialog_drag_dependencies() noexcept;
 DialogDragState& dialog_drag_state() noexcept;
 void reset_dialog_drag_dependencies() noexcept;
 
-// Native function 0x0046E81F. Handle captured mouse movement, the secondary
+// Handle captured mouse movement, the secondary
 // system-command notification, drag-start capture/cursor setup and drag-end
 // cursor restoration. Every path returns zero.
 std::uint32_t __fastcall handle_dialog_drag_message(

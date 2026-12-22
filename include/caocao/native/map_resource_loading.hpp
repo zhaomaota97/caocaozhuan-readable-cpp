@@ -46,7 +46,7 @@ void reset_map_resource_load_dependencies() noexcept;
 const std::array<std::uint8_t, 0x100>&
 map_resource_selector_table() noexcept;
 
-// Native function 0x00428857. Map the startup selector through 0x48B8D0,
+// Map the startup selector through 0x48B8D0,
 // substitute 0x28 for 0xFF, load PMAP.E5 into the 0x4AEB38 container, publish
 // the selected low word at the container base, refresh the display and
 // initialize the 80x50 grid.

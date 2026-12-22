@@ -17,7 +17,7 @@ struct ActionDeltaFormatDependencies {
 ActionDeltaFormatDependencies& action_delta_format_dependencies() noexcept;
 void reset_action_delta_format_dependencies() noexcept;
 
-// Native function 0x004693CD. Format a signed panel difference as empty text,
+// Format a signed panel difference as empty text,
 // `+%d` for positive values or `%d` for negative values and return the caller's
 // buffer. The native this pointer is preserved but is not used by the format.
 char* __fastcall format_action_delta(

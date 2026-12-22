@@ -33,7 +33,7 @@ WeatherResourceTextDependencies&
 weather_resource_text_dependencies() noexcept;
 void reset_weather_resource_text_dependencies() noexcept;
 
-// Native function 0x00449EF0. Construct the stack resource at WEATHER.E5,
+// Construct the stack resource at WEATHER.E5,
 // look up palette block 0x1C7E0, decode the receiver's native six-column
 // weather entry, close the file, then destroy the temporary resource in the
 // original order. Close and destroy return values do not alter the sequence.

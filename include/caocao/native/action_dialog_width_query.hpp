@@ -16,7 +16,7 @@ ActionDialogWidthQueryDependencies&
 action_dialog_width_query_dependencies() noexcept;
 void reset_action_dialog_width_query_dependencies() noexcept;
 
-// Native function 0x0046C4B9. Query the action dialog's measured text width
+// Query the action dialog's measured text width
 // and apply the fixed 51/54-pixel clamps, or query the alternate text and add
 // ten pixels when mode is nonzero. The native result arithmetic wraps at 32 bits.
 std::int32_t __fastcall query_action_dialog_width(

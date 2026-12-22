@@ -21,7 +21,7 @@ ActionGrowthAccumulatorDependencies&
 action_growth_accumulator_dependencies() noexcept;
 void reset_action_growth_accumulator_dependencies() noexcept;
 
-// Native function 0x004089CB. Accumulate the current training row plus the
+// Accumulate the current training row plus the
 // already completed row segments selected by the record class remainder.
 std::int32_t __fastcall calculate_action_growth(
     const void* record, void* unused_edx, std::uint32_t index) noexcept;

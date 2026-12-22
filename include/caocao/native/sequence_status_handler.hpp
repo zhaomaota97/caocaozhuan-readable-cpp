@@ -23,7 +23,7 @@ struct SequenceStatusDependencies {
 SequenceStatusDependencies& sequence_status_dependencies() noexcept;
 void reset_sequence_status_dependencies() noexcept;
 
-// Native function 0x0041581C, sequence command 0x24. Select packed value 9;
+// Sequence command 0x24. Select packed value 9;
 // the low-word sentinel 0x8000 returns 5. A low word of 0xFF publishes that
 // byte to the fixed status record and destroys the fixed CD-audio holder.
 // Every other low word selects that unsigned 16-bit value plus two on the

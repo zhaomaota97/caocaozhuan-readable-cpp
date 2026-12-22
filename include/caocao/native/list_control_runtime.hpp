@@ -49,30 +49,30 @@ void set_list_control_tracker(void* tracker) noexcept;
 void set_list_control_image_list(void* image_list) noexcept;
 std::int32_t& list_control_image_list_count() noexcept;
 
-// Native function 0x0046EACC. Paint the receiver and its +0x24 subobject with
+// Paint the receiver and its +0x24 subobject with
 // the same device context and window, preserving the second call's EAX result.
 std::uint32_t __fastcall paint_list_control(
     void* receiver, void* unused_edx, void* device_context, void* window) noexcept;
 
-// Native function 0x0046CD5E. Select the fixed 0x3C-byte action row by the low
+// Select the fixed 0x3C-byte action row by the low
 // byte of the first argument and return one indexed byte from its +0x1E table.
 std::uint32_t __fastcall list_control_table_byte(
     void* unused_receiver, void* unused_edx, std::uint32_t row,
     std::uint32_t column) noexcept;
 
-// Native function 0x0046D1D5. Look up a key through the configured global
+// Look up a key through the configured global
 // tracker and return zero when it is absent or the lookup fails.
 std::uint32_t list_control_lookup(std::uint32_t key) noexcept;
 
-// Native function 0x0046D96F. Hide the fixed list window, reparent it to the
+// Hide the fixed list window, reparent it to the
 // main game window, then run the verified window-chain teardown on the receiver.
 void __fastcall hide_reparent_list_control(void* receiver) noexcept;
 
-// Native function 0x0046D3F9. Clear receiver +0x28, reactivate the parent of
+// Clear receiver +0x28, reactivate the parent of
 // receiver +4, then destroy that window.
 void __fastcall destroy_list_control_window(void* receiver) noexcept;
 
-// Native function 0x0046CBC9. Release one image-list reference, destroy the
+// Release one image-list reference, destroy the
 // fixed image list when the count reaches zero, then reset the action panel.
 void __fastcall release_list_control_image_list(void* receiver) noexcept;
 

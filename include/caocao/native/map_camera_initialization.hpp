@@ -16,7 +16,7 @@ MapCameraStateInitializationDependencies&
 map_camera_state_initialization_dependencies() noexcept;
 void reset_map_camera_state_initialization_dependencies() noexcept;
 
-// Native function 0x00451AB5. Initialize the fixed 0x1B86-byte map-camera
+// Initialize the fixed 0x1B86-byte map-camera
 // object, derive pixel extents from the byte map dimensions, and preserve the
 // native signed minima for the visible origin fields.
 void __fastcall initialize_map_camera(

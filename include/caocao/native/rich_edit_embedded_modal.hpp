@@ -42,7 +42,7 @@ struct EmbeddedModalDependencies {
 EmbeddedModalDependencies& embedded_modal_dependencies() noexcept;
 void reset_embedded_modal_dependencies() noexcept;
 
-// Native function 0x0046EEE5. Initialize embedded editor control 0x5CF,
+// Initialize embedded editor control 0x5CF,
 // resize its action panel to ten rows, move control 2 down by the returned
 // delta, extend the outer window by the same delta, and center it over the
 // fixed game-window handle at 0x004B6A68.

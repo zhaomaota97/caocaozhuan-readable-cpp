@@ -18,7 +18,7 @@ struct ListControlGradeDependencies {
 ListControlGradeDependencies& list_control_grade_dependencies() noexcept;
 void reset_list_control_grade_dependencies() noexcept;
 
-// Native function 0x0046CC75. Query virtual slot +0x54 with the two low-byte
+// Query virtual slot +0x54 with the two low-byte
 // arguments and map the signed result to the fixed empty, triangle, circle,
 // double-circle, star or cross label and attribute id.
 std::uint32_t __fastcall format_list_control_grade(

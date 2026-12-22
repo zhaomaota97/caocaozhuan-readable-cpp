@@ -52,13 +52,13 @@ DialogPauseSelectionDependencies&
 dialog_pause_selection_dependencies() noexcept;
 void reset_dialog_pause_selection_dependencies() noexcept;
 
-// Native function 0x00443534. Center the fixed 0x40-square VS marker in the
+// Center the fixed 0x40-square VS marker in the
 // receiver's rectangle with unsigned half-extents, draw its three shadow
 // passes and selected strip, then draw the marker on the configured surface.
 void __fastcall draw_dialog_pause_position_marker(
     void* receiver, void* unused_edx) noexcept;
 
-// Native function 0x00443773. Draw a pause side record at its state-zero
+// Draw a pause side record at its state-zero
 // rectangle, or position and draw the selected action status at state time.
 void __fastcall draw_dialog_pause_selection(
     void* receiver, void* unused_edx, std::uint32_t side,

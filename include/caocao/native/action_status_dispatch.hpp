@@ -24,7 +24,7 @@ ActionStatusDispatchDependencies&
 action_status_dispatch_dependencies() noexcept;
 void reset_action_status_dispatch_dependencies() noexcept;
 
-// Native function 0x00413911. Read two selector-2 words and one selector-5
+// Read two selector-2 words and one selector-5
 // text pointer, returning five for either low-word 0x8000 sentinel or the
 // 0x80000000 source sentinel. Outside mode three, or for a second word of
 // 0xFFFF, return one without touching text. Otherwise copy through 0x004179A5

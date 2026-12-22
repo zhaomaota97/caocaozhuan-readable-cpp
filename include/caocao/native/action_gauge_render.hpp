@@ -48,7 +48,7 @@ struct ActionGaugeRenderDependencies {
 ActionGaugeRenderDependencies& action_gauge_render_dependencies() noexcept;
 void reset_action_gauge_render_dependencies() noexcept;
 
-// Native function 0x00450ED5. Render the two-layer horizontal action gauge,
+// Render the two-layer horizontal action gauge,
 // swap the two layer values for modes three and four, select the four native
 // palette offsets, overlay the two proportional fills and then draw the
 // mode-zero/mode-one numeric label on the fixed text surface.
@@ -57,7 +57,7 @@ void __cdecl render_dual_action_gauge(
     const void* record, std::uint32_t first_value,
     std::uint32_t second_value, std::uint32_t label_mode) noexcept;
 
-// Native function 0x0045119F. Render the single-layer action gauge using the
+// Render the single-layer action gauge using the
 // fixed mode palette table, overlay its proportional fill, then draw the mode
 // zero, one or two label. Mode two renders MAX for low-byte 0xFF.
 void __cdecl render_action_gauge(

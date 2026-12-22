@@ -28,7 +28,7 @@ struct StatusRegionDialogDependencies {
 StatusRegionDialogDependencies& status_region_dialog_dependencies() noexcept;
 void reset_status_region_dialog_dependencies() noexcept;
 
-// Native function 0x00449CEC. In non-editor modes below stage byte 0x3A, hide
+// In non-editor modes below stage byte 0x3A, hide
 // the status UI, read the fixed title buffer, substitute the native fallback
 // when it is empty or at least 0xFA bytes long, open the fixed status dialog,
 // release every outstanding render frame, center the fixed map region and

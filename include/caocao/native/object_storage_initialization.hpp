@@ -20,7 +20,7 @@ ObjectStorageInitializationDependencies&
 object_storage_initialization_dependencies() noexcept;
 void reset_object_storage_initialization_dependencies() noexcept;
 
-// Native function 0x0044F8A0. Repeatedly invoke the fixed identity callback
+// Repeatedly invoke the fixed identity callback
 // 250 times from receiver +0x19 with a five-byte stride, invoke identity at
 // receiver +0x508, write zero to receiver +0x520 and +0x14, then return the
 // original receiver.

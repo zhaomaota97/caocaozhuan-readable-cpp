@@ -36,7 +36,7 @@ ActionSoundDispatchDependencies&
 action_sound_dispatch_dependencies() noexcept;
 void reset_action_sound_dispatch_dependencies() noexcept;
 
-// Native function 0x0041DC43. Initialize the state object, dispatch the action
+// Initialize the state object, dispatch the action
 // family selected by byte one, then conditionally decrement the configuration
 // binding and refresh both bound unit action classes.
 std::uint32_t __fastcall dispatch_action_sound(

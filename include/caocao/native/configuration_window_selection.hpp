@@ -55,12 +55,12 @@ ConfigurationWindowSelectionDependencies&
 configuration_window_selection_dependencies() noexcept;
 void reset_configuration_window_selection_dependencies() noexcept;
 
-// Native function 0x0041B8EF. Resolve a dialog item, query WM_QUERYENDSESSION,
+// Resolve a dialog item, query WM_QUERYENDSESSION,
 // then set or clear the supplied state bits at fixed receiver 0x004B0770.
 void __cdecl toggle_configuration_state_from_item(
     void* parent, std::int32_t identifier, std::uint16_t mask) noexcept;
 
-// Native function 0x0041B92D. Apply the five state-mask items, first matching
+// Apply the five state-mask items, first matching
 // choice and type buttons, audio-state updates, resource-mode synchronization
 // and conditional repaint of the secondary window in native order.
 void __cdecl apply_configuration_window_selection(

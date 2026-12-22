@@ -25,7 +25,7 @@ ActionStatusPlacementDependencies&
 action_status_placement_dependencies() noexcept;
 void reset_action_status_placement_dependencies() noexcept;
 
-// Native function 0x00413EFB. Read two selector-4 dwords, selector 0x10 and
+// Read two selector-4 dwords, selector 0x10 and
 // two selector-0x26 words, rejecting both string sentinels and every low-word
 // 0x8000. Replace each 0xFFFF side with zero. In mode three, selector-0x10 low
 // word zero invokes 0x00456140 with kind 0x1A and both sides, while low word

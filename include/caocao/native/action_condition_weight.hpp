@@ -30,7 +30,7 @@ ActionConditionWeightDependencies&
 action_condition_weight_dependencies() noexcept;
 void reset_action_condition_weight_dependencies() noexcept;
 
-// Native function 0x0042128B. Gate on object dword 0x4A8, classify the action
+// Gate on object dword 0x4A8, classify the action
 // byte at the pointer stored in object+4, and require condition class two. For
 // class bytes zero and one, compare the acting and selected-unit byte 0x2C
 // values: equality yields weight three, acting greater yields two, and a lower

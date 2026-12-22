@@ -52,7 +52,7 @@ ActionDialogSelectionCommitDependencies&
 action_dialog_selection_commit_dependencies() noexcept;
 void reset_action_dialog_selection_commit_dependencies() noexcept;
 
-// Native function 0x0046BC8D. Resolve the selected action record, validate its
+// Resolve the selected action record, validate its
 // action against the controller source, clear the fixed condition triplet,
 // remove the selected list value and commit the copied record in the order
 // selected by the signed 0x1028/0x1004 counts, then notify virtual slots +0x10

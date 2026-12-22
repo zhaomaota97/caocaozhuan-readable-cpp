@@ -50,13 +50,13 @@ struct ActionImageRefreshDependencies {
 ActionImageRefreshDependencies& action_image_refresh_dependencies() noexcept;
 void reset_action_image_refresh_dependencies() noexcept;
 
-// Native function 0x0043FD34. If requested state differs from unit flag bit
+// If requested state differs from unit flag bit
 // eight, reverse the 48x96 and 48x48 atlas regions into the fixed scratch
 // surface, copy their 0x1200/0x900 byte images, then set or clear the flag.
 void __fastcall refresh_action_image(
     void* object, void* unused_edx, std::uint32_t requested_state) noexcept;
 
-// Native function 0x0043FE2C. Resolve the selected UNIT_MOV.E5 icon, decode it
+// Resolve the selected UNIT_MOV.E5 icon, decode it
 // into the fixed movement container, copy the unit-class image, preserve and
 // clear flag bit eight, delegate to the image refresh, then destroy the resource.
 void __fastcall prepare_action_movement_image(

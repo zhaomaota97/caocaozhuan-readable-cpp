@@ -46,14 +46,14 @@ StateStreamPersistenceDependencies&
 state_stream_persistence_dependencies() noexcept;
 void reset_state_stream_persistence_dependencies() noexcept;
 
-// Native function 0x0044F5BE. Save the unit record, 0x73 class records and the
+// Save the unit record, 0x73 class records and the
 // fixed 0x640-byte map block into the 0x5000-byte stream container, writing the
 // complete 0x1703-byte payload at file offset zero while bracketing the work
 // with cursor mode 0x0E and zero.
 void __fastcall write_state_stream(
     void* object, void* unused_edx, void* file) noexcept;
 
-// Native function 0x0044F6E6. Read the 0x5000-byte stream container at file
+// Read the 0x5000-byte stream container at file
 // offset zero, decode the unit and 0x73 class records, and rebuild the
 // 0x640-byte map block while bracketing the work with cursor mode 0x0E and zero.
 void __fastcall read_state_stream(

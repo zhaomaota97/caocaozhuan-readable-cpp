@@ -26,7 +26,7 @@ struct SceneRecordPresentationDependencies {
   SceneCombinedBitmapEntry draw_combined_bitmap;
 };
 
-// Native function 0x0040227F. Render one translated scene record from the
+// Render one translated scene record from the
 // selected layer descriptor, choosing the layered, blended or plain two-pass
 // path while preserving all byte masks and pointer-table indexes.
 void render_scene_record(

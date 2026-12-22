@@ -67,7 +67,7 @@ UnitActionSelectionDependencies&
 unit_action_selection_dependencies() noexcept;
 void reset_unit_action_selection_dependencies() noexcept;
 
-// Native function 0x0045533D. Validate the selected unit and global override,
+// Validate the selected unit and global override,
 // expand and outline its native action range, choose the mode-specific action
 // byte at object +0x61, then run the modal map-selection loop. Invalid cells,
 // invalid target records and caller-dependent identity-group mismatches keep

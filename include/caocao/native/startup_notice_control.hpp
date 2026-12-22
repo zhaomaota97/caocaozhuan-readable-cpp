@@ -37,20 +37,20 @@ std::array<char, 0x16>& notice_text_buffer() noexcept;
 // recovered field use its dedicated accessor at the call site.
 std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept;
 
-// Native function 0x0040BB48. Copy an action line into the fixed 0x004A1128
+// Copy an action line into the fixed 0x004A1128
 // buffer, show it through 0x0047650F and dispatch title action mode two.
 void __cdecl route_action_text(const char* text) noexcept;
 
-// Native function 0x0040BB78. Copy a notice line into the fixed 0x004B0758
+// Copy a notice line into the fixed 0x004B0758
 // buffer, show it through 0x00476612 and dispatch title action mode two.
 void __cdecl route_notice_text(const char* text) noexcept;
 
-// Native function 0x0040BBA8. Wait until the fixed transition flags contain
+// Wait until the fixed transition flags contain
 // one of 0x6E and service the fixed scene at 0x00492F90 on every iteration
 // whose complete state is not exactly two.
 void __cdecl wait_for_startup_transition() noexcept;
 
-// Native function 0x0044C601. Snapshot the signed iteration count from fixed
+// Snapshot the signed iteration count from fixed
 // scene field +0x24, then per iteration service 0x004180C1 with one pushed zero,
 // pump window messages, and stop as soon as fixed scene field +0x08 is zero.
 void __fastcall poll_fixed_scene_count(void* receiver,

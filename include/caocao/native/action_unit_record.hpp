@@ -44,13 +44,13 @@ struct ActionUnitRecordDependencies {
 ActionUnitRecordDependencies& action_unit_record_dependencies() noexcept;
 void reset_action_unit_record_dependencies() noexcept;
 
-// Native function 0x0045B5FE. For a configured, available unit whose action
+// For a configured, available unit whose action
 // suppression gate is clear, queue the unit identity and packed map position,
 // then service the notification queue. The unit index is truncated to one byte.
 void __fastcall queue_unit_action_notification(
     void* receiver, void* unused_edx, std::uint32_t unit_index) noexcept;
 
-// Native function 0x0045B700. Copy a 0x24-byte action-unit record in native
+// Copy a 0x24-byte action-unit record in native
 // store order. The status at +0x0E is selected after the first ten fields are
 // copied, using the destination's own +4 class predicate and leading action
 // identity. Return the destination pointer.

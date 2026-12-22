@@ -31,7 +31,7 @@ SettingsModeButtonDependencies& settings_mode_button_dependencies() noexcept;
 void reset_settings_mode_button_state() noexcept;
 void reset_settings_mode_button_dependencies() noexcept;
 
-// Native function 0x0045BD05. Owner-draw the settings mode controls: control
+// Owner-draw the settings mode controls: control
 // 0x507/0x508/0x509/0x50B draws image-list entry 0/1/2/3, while the dialog
 // default control 2 draws with no custom parameters.
 void __fastcall draw_settings_mode_button(

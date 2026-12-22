@@ -79,11 +79,11 @@ void reset_title_prepare_dependencies() noexcept;
 // Native fixed-global attract transition state at 0x004ABF9C.
 std::uint32_t& attract_transition_state() noexcept;
 
-// Native function 0x0042BF8A. Run the attract/title loop until the native
+// Run the attract/title loop until the native
 // dialog, activation and input state selects an exit path.
 void __cdecl run_startup_attract_loop() noexcept;
 
-// Native function 0x0042C0A2. Tear down the current menu/audio state, present
+// Tear down the current menu/audio state, present
 // LOGO resource 7, wait out the native loop flag, run title scene one and return
 // the preserved scene result.
 std::uint32_t __cdecl prepare_startup_title() noexcept;

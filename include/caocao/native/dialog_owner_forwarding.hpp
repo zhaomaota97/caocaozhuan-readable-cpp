@@ -24,7 +24,7 @@ DialogOwnerForwardingDependencies&
 dialog_owner_forwarding_dependencies() noexcept;
 void reset_dialog_owner_forwarding_dependencies() noexcept;
 
-// Native function 0x0046E3C8. Forward system-command notifications, special
+// Forward system-command notifications, special
 // child messages, owner/editor activation, and otherwise dispatch virtual slot
 // +0x04 with the complete message arguments.
 std::uint32_t __fastcall handle_dialog_owner_message(

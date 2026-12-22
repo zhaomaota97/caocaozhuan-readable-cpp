@@ -34,7 +34,7 @@ ConfigurationBlockAccessDependencies&
 configuration_block_access_dependencies() noexcept;
 void reset_configuration_block_access_dependencies() noexcept;
 
-// Native function 0x0041A1B0. Open SVCMN.E5S read-write. If it already exists,
+// Open SVCMN.E5S read-write. If it already exists,
 // build the current-directory path, create it through 0x004190BB, zero the
 // complete 0x6C-byte block, replace the byte selected by the low eight bits of
 // the first argument, and write the whole block at offset zero. If opening the
@@ -43,7 +43,7 @@ void reset_configuration_block_access_dependencies() noexcept;
 void __cdecl write_configuration_block(
     std::uint32_t selector, std::uint8_t value) noexcept;
 
-// Native function 0x0041A284. Open SVCMN.E5S read-write. If it already exists,
+// Open SVCMN.E5S read-write. If it already exists,
 // build the current-directory path, create it through 0x004190BB, zero the
 // complete 0x6C-byte block, and write the whole block at offset zero. Read one
 // byte from the offset selected by the low eight bits of the argument, close

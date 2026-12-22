@@ -38,21 +38,21 @@ ActionUnitConfigurationDependencies&
 action_unit_configuration_dependencies() noexcept;
 void reset_action_unit_configuration_dependencies() noexcept;
 
-// Native function 0x0045A6BF. Resolve one configured unit, validate the low
+// Resolve one configured unit, validate the low
 // bytes of both coordinates against the map dimensions, clear mask 0x80 and
 // then apply the supplied position through 0x0044268C.
 std::uint32_t __fastcall configure_action_unit_position(
     void* receiver, void* unused_edx, std::uint32_t identity,
     std::uint32_t x, std::uint32_t y) noexcept;
 
-// Native function 0x0045A751. Resolve both configured units, clear mask 0x80
+// Resolve both configured units, clear mask 0x80
 // on the first, read byte +4 from the second and store that byte at +8 on the
 // first.
 std::uint32_t __fastcall copy_action_unit_configuration(
     void* receiver, void* unused_edx, std::uint32_t first_identity,
     std::uint32_t second_identity) noexcept;
 
-// Native function 0x0045A7B7. Resolve one configured unit, set mask 0x80,
+// Resolve one configured unit, set mask 0x80,
 // run the state-reset sequence with both stack arguments, then clear mask 0x80.
 std::uint32_t __fastcall reset_action_unit_state(
     void* receiver, void* unused_edx, std::uint32_t identity,

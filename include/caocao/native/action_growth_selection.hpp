@@ -37,7 +37,7 @@ ActionGrowthSelectionDependencies&
 action_growth_selection_dependencies() noexcept;
 void reset_action_growth_selection_dependencies() noexcept;
 
-// Native function 0x00407DEC. Select one of the three growth lanes through the
+// Select one of the three growth lanes through the
 // corresponding condition table offset, derive or clamp the requested value,
 // store the three-byte lane result, then publish the completed condition index
 // when both the selected action record and condition record permit it.

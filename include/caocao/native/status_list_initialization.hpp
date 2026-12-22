@@ -63,7 +63,7 @@ StatusListInitializationDependencies&
 status_list_initialization_dependencies() noexcept;
 void reset_status_list_initialization_dependencies() noexcept;
 
-// Native function 0x0041A518. Replace the three-entry column layout, measure
+// Replace the three-entry column layout, measure
 // the fixed No.99 and Lv.99 columns, initialize ten save-slot rows from
 // SV00D.E5S plus each row's E5S counterpart, publish all ten rows, install the
 // image list, and submit one value-zero message result per row.

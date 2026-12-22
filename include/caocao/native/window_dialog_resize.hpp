@@ -57,7 +57,7 @@ void reset_window_dialog_resize_dependencies() noexcept;
 void __cdecl format_window_text(
     void* window, const char* format, ...) noexcept;
 
-// Native function 0x00470E93. Create resource 0x15B, resize and reposition the
+// Create resource 0x15B, resize and reposition the
 // two dialog controls from the native client rectangles and dialog base units,
 // resize the parent by the recovered deltas, center it, refresh the two object
 // fields, set the fixed control text and show the created dialog.

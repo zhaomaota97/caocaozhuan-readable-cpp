@@ -13,7 +13,7 @@ struct RuntimeTerminationDependencies {
 RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept;
 void reset_runtime_termination_dependencies() noexcept;
 
-// Native function 0x0048286E. Call 0x00482770 and preserve its complete EAX
+// Call 0x00482770 and preserve its complete EAX
 // result unchanged through the native call/return thunk.
 std::uint32_t __cdecl abort_via_main() noexcept;
 
@@ -36,7 +36,7 @@ std::uint32_t is_cpp_exception_record(
 
 std::uint32_t detect_abnormal_termination() noexcept;
 
-// Native function 0x00480BD0. Pop the native return address and first stack
+// Pop the native return address and first stack
 // argument, load that argument into ECX, replace the remaining stack dword
 // with the return address, and tail-jump to the target address supplied as the
 // second argument. This is the compiler-generated adjustor thunk, not a normal

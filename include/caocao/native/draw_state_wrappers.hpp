@@ -28,30 +28,30 @@ struct DrawStateWrapperDependencies {
 DrawStateWrapperDependencies& draw_state_wrapper_dependencies() noexcept;
 void reset_draw_state_wrapper_dependencies() noexcept;
 
-// Native function 0x0040E310. Forward two stack arguments to 0x0047128B
+// Forward two stack arguments to 0x0047128B
 // followed by mode one and a null pointer, preserving the callee result.
 std::uint32_t __fastcall draw_state_run_slot_1(
     void* receiver, void* unused_edx, std::uint32_t device_context,
     std::uint32_t window) noexcept;
 
-// Native function 0x0040E340. Forward two stack arguments to 0x0047158B
+// Forward two stack arguments to 0x0047158B
 // followed by mode one and a null pointer, preserving the callee result.
 std::uint32_t __fastcall draw_state_default_draw_state(
     void* receiver, void* unused_edx, std::uint32_t device_context,
     std::uint32_t window) noexcept;
 
-// Native function 0x0040E370. Forward two stack arguments to 0x00471981
+// Forward two stack arguments to 0x00471981
 // followed by mode one and two null pointers, preserving the callee result.
 std::uint32_t __fastcall draw_state_run_slot_2(
     void* receiver, void* unused_edx, std::uint32_t device_context,
     std::uint32_t window) noexcept;
 
-// Native function 0x0040D910. Split the packed argument into three low bytes
+// Split the packed argument into three low bytes
 // and forward them to 0x0040D79C with the original thiscall receiver.
 std::uint32_t __fastcall insert_triplet(
     void* receiver, void* unused_edx, std::uint32_t packed) noexcept;
 
-// Native function 0x0040E460. Forward receiver + 0x0C to 0x0046E377 and
+// Forward receiver + 0x0C to 0x0046E377 and
 // preserve the callee result.
 std::uint32_t __fastcall cleanup_subobject(
     void* receiver, void* unused_edx) noexcept;

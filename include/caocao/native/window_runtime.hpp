@@ -32,25 +32,24 @@ struct WindowRuntimeDependencies {
 WindowRuntimeDependencies& window_runtime_dependencies() noexcept;
 void reset_window_runtime_dependencies() noexcept;
 
-// Native function 0x00476029. Render action module +0xB4 for selector zero and
+// Render action module +0xB4 for selector zero and
 // +0xE0 for every nonzero selector using the supplied render mode.
 void __fastcall render_action_window(
     void* object, void*, std::int32_t selector, std::int32_t mode) noexcept;
 
-// Native function 0x00476176. When the object's toolbar window is valid, lock
+// When the object's toolbar window is valid, lock
 // updates while activating its three content modules in order, then unlock.
 void __fastcall update_title_window_content(
     void* object, void*, std::int32_t selector) noexcept;
 
-// Native functions 0x004761D9 and 0x00476203. Construct the fixed title or
-// session window, publish its handle to 0x004B6A8C and return whether creation
-// produced a non-null window.
+// Construct the fixed title or session window, publish its handle to
+// 0x004B6A8C and return whether creation produced a non-null window.
 bool __cdecl construct_title_window_reset_title_window(void* parent) noexcept;
 bool __cdecl construct_session_window_default_construct_session(void* parent) noexcept;
 
-// Native functions 0x0047645E and 0x004764B8. Hide the active fixed window,
-// destroy or reset the previous fixed object, reconstruct the title or session
-// window, send it command message five, show it with SW_SHOW, and reset menu 0.
+// Hide the active fixed window, destroy or reset the previous fixed object,
+// reconstruct the title or session window, send it command message five, show
+// it with SW_SHOW, and reset menu 0.
 void __cdecl reset_title_window() noexcept;
 void __cdecl reset_session_window() noexcept;
 

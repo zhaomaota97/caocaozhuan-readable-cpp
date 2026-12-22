@@ -40,21 +40,21 @@ struct StartupResourceDependencies {
 StartupResourceDependencies& startup_resource_dependencies() noexcept;
 void reset_startup_resource_dependencies() noexcept;
 
-// Native functions 0x0042BAC8 and 0x0042BBC0. Allocate the ten fixed startup
-// buffers in their original order. A zero allocator result enters the fixed
-// fatal-message path but does not change the remaining allocation order.
+// Allocate the ten fixed startup buffers in their original order. A zero
+// allocator result enters the fixed fatal-message path but does not change the
+// remaining allocation order.
 void __cdecl initialize_primary_startup_buffers() noexcept;
 void __cdecl initialize_secondary_startup_buffers() noexcept;
 
-// Native function 0x0042BC2B. Bind the fixed MMAP, FACE and IMSG resources.
+// Bind the fixed MMAP, FACE and IMSG resources.
 void __cdecl bind_startup_resources() noexcept;
 
-// Native functions 0x0042BF1E and 0x0042BF54. Configure the two startup audio
-// branches unless status bit 0x0200 at object 0x004B0770 is set.
+// Configure the two startup audio branches unless status bit 0x0200 at object
+// 0x004B0770 is set.
 void __cdecl configure_startup_audio() noexcept;
 void __cdecl configure_attract_audio() noexcept;
 
-// Native function 0x0042B941. Run the startup scene, conditionally enter its
+// Run the startup scene, conditionally enter its
 // attract loop, then tear down the runtime with mode one.
 void __cdecl dispatch_startup_scene() noexcept;
 

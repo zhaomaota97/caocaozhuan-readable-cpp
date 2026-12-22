@@ -45,18 +45,18 @@ struct SceneRenderLoopDependencies {
   SceneRenderLoopRaiseEntry raise_cpp_exception;
 };
 
-// Native function 0x00402016. Exception-arm cleanup: destroy all scene members
+// Exception-arm cleanup: destroy all scene members
 // and then raise the native non-continuable C++ exception with metadata (0, 0).
 void __cdecl scene_render_exception_cleanup(
     void* scene, const SceneRenderLoopDependencies& dependencies) noexcept;
 
-// Native function 0x0040202D. Finally-arm cleanup. When enabled is nonzero,
+// Finally-arm cleanup. When enabled is nonzero,
 // pump one timing wait and present layer zero with capture_only cleared.
 void __cdecl finalize_scene_render_loop(
     void* scene, std::uint32_t enabled,
     const SceneRenderLoopDependencies& dependencies) noexcept;
 
-// Native function 0x00401E5C. Run the ordered scene-frame loop: sort and mark
+// Run the ordered scene-frame loop: sort and mark
 // collisions, release the pending left-button-up message, then for every byte
 // layer retain a frame, present it, refresh an optional character overlay, and
 // capture/render every counted record. The cursor interaction result only

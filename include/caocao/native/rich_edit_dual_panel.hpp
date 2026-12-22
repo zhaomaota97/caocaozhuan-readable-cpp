@@ -30,7 +30,7 @@ struct DualPanelDependencies {
 DualPanelDependencies& dual_panel_dependencies() noexcept;
 void reset_dual_panel_dependencies() noexcept;
 
-// Native function 0x0046EC96. Center the dialog, bind editor controls 0x402 and
+// Center the dialog, bind editor controls 0x402 and
 // 0x403 through their WM_INITDIALOG messages, attach control 0x405 to the
 // receiver tracker at +0x0C, send two formatted list entries followed by
 // message 0x130C, then switch the rich-edit mode to low byte zero.

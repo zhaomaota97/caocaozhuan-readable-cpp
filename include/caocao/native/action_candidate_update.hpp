@@ -21,7 +21,7 @@ ActionCandidateUpdateDependencies&
 action_candidate_update_dependencies() noexcept;
 void reset_action_candidate_update_dependencies() noexcept;
 
-// Native function 0x00415E31. Read record identity, byte +4 and byte +5 with
+// Read record identity, byte +4 and byte +5 with
 // selector 4, then kind and candidate state with selectors 0x2B and 0x26.
 // Reject each distinct sentinel with five. For a record whose identity is not
 // 0xFFFF and whose low flag bits are clear, store the two low selector bytes and

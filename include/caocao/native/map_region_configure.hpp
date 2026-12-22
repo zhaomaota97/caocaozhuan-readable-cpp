@@ -39,7 +39,7 @@ MapRegionConfigureDependencies&
 map_region_configure_dependencies() noexcept;
 void reset_map_region_configure_dependencies() noexcept;
 
-// Native function 0x00453C17. Store the four byte-sized map-region fields,
+// Store the four byte-sized map-region fields,
 // capture and tint the corresponding 48-pixel cell rectangle from the fixed
 // texture container, redraw it, then add the three inner and outer border
 // passes in their native color order.

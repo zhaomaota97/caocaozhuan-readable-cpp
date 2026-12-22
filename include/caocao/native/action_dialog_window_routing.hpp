@@ -33,7 +33,7 @@ ActionDialogWindowRoutingDependencies&
 action_dialog_window_routing_dependencies() noexcept;
 void reset_action_dialog_window_routing_dependencies() noexcept;
 
-// Native function 0x0046B7CE. Handle initialization by linking the two primary
+// Handle initialization by linking the two primary
 // subobjects and selecting mode zero, otherwise dispatch both child message
 // procedures in order. Handle the device-change notification only for marker
 // 0xFFFFFDD9 and close on WM_COMMAND id 2 using the low word of wParam.

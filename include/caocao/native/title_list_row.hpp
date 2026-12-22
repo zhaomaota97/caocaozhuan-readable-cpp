@@ -128,27 +128,27 @@ TitleListRowPointerDependencies&
 title_list_row_pointer_dependencies() noexcept;
 void reset_title_list_row_pointer_dependencies() noexcept;
 
-// Native function 0x00473C61. Configure and draw one title-list row, then
+// Configure and draw one title-list row, then
 // center and render its text when the row's low flag bits are 0 or 1.
 void __fastcall render_title_list_row(void* row, void*) noexcept;
 
-// Native function 0x004740E5. Initialize and render every row in the title
+// Initialize and render every row in the title
 // list, using either a fixed row origin or a caller-supplied stride.
 void __fastcall draw_title_list_rows(
     void* list, void*, std::int32_t x, std::int32_t y,
     std::uint32_t row_step, std::uint8_t fixed_origin) noexcept;
 
-// Native function 0x004741DF. Pass rows to the interaction handler until one
+// Pass rows to the interaction handler until one
 // returns a value other than 0xFF.
 std::uint8_t __fastcall process_title_list_rows(
     void* list, void*) noexcept;
 
-// Native function 0x00474237. Return one when any row has non-zero state byte
+// Return one when any row has non-zero state byte
 // 0x16, otherwise zero.
 std::uint32_t __fastcall title_list_has_row_state(
     void* list, void*) noexcept;
 
-// Native function 0x00473E33. Handle hover and press feedback for one title
+// Handle hover and press feedback for one title
 // row, preserving the captured background, delay and leave-state transition.
 std::uint8_t __fastcall process_title_row_interaction(
     void* row, void*) noexcept;
