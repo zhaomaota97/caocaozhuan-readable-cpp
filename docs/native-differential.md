@@ -7331,3 +7331,26 @@ python tools/run_action_dialog_hit_test_differential.py `
 
 All thirteen snapshots match with output SHA-256
 `8503a10fda913d9a4c31692cb95995e3ba79ed7e547e44549ee5e29c3cbf9d5a`.
+
+The action-dialog mouse gate, begin and move handlers `0x0046A77F`,
+`0x0046A7E8` and `0x0046A852` are differential-verified with fourteen native
+snapshots. The suite replaces the extended-style and parent chain, dialog-owner
+lookup, control hit test, virtual selection dispatch and capture operations. It
+covers owner and local-state rejection, parent traversal, all hit results,
+capture ownership and release ordering.
+
+Native disassembly exposes an always-taken condition in `0x0046A7E8`: the final
+argument is masked to 16 bits and then compared with the full 32-bit `-1`.
+The readable path preserves this machine-code behavior rather than correcting
+the apparent source-level mistake.
+
+```powershell
+python tools/run_action_dialog_mouse_differential.py `
+  --exe C:/Users/40902/Desktop/caocaozhuan-remake/Ekd5.exe `
+  --working-directory C:/Users/40902/Desktop/caocaozhuan-remake `
+  --cxx-probe build-win32/Release/action_dialog_mouse_probe.exe `
+  --output verification/action-dialog-mouse.json
+```
+
+All fourteen snapshots match with output SHA-256
+`ff0c4ece1e992cb2d06aac433b1f39ee44edc70cdef458c29a0b2905edaf507a`.

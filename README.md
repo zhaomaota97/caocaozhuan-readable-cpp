@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred ten of 2,968 behaviour-bearing native functions
+Two thousand two hundred thirteen of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 758 untranslated functions; no function is marked draft or
+inventory is 755 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -2887,3 +2887,12 @@ no hit, null and secondary window pointers, inclusive left/top and exclusive
 right/bottom rectangle boundaries, and negative screen coordinates. Output
 SHA-256 is
 `8503a10fda913d9a4c31692cb95995e3ba79ed7e547e44549ee5e29c3cbf9d5a`.
+
+The action-dialog mouse gate, begin and move handlers `0x0046A77F`,
+`0x0046A7E8` and `0x0046A852` are differential-verified with fourteen native
+snapshots. The suite covers owner and local-state rejection, parent traversal,
+all hit results, capture ownership, virtual selection dispatch and release.
+The machine code masks the begin parameter to 16 bits but compares it with the
+full 32-bit `-1`; the readable path preserves that always-taken native branch.
+Output SHA-256 is
+`ff0c4ece1e992cb2d06aac433b1f39ee44edc70cdef458c29a0b2905edaf507a`.

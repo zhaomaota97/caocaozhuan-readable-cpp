@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-dialog-mouse",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d237e601197ad3b3fc24035c2e65546acc03a5254278f212624dbad1c05f64cb",
+  "vectorCount": 14,
+  "outputSha256": "ff0c4ece1e992cb2d06aac433b1f39ee44edc70cdef458c29a0b2905edaf507a",
+  "procedures": [
+    "0x0046A77F",
+    "0x0046A7E8",
+    "0x0046A852"
+  ]
+}
