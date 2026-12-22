@@ -8895,6 +8895,25 @@ python tools\run_sequence_effect_command_differential.py `
 All ten snapshots match with output SHA-256
 `fd42984f1c4f063acd3685232f2bed9e35ea0fcda184f6a9299cf9f476928bed`.
 
+The positioned sequence text command `0x00417315` is differential-verified with
+eleven native snapshots. Native execution keeps the source sentinel, three side
+selectors, `0xFFFF` normalization, shipped line-marker copy and fixed receiver
+draw, replacing only the selector, copy and draw boundaries. Coverage includes
+normal positioning, every side sentinel and `0xFFFF` replacement, all three
+`0xFFFF` values together, the source sentinel, control-byte copying, high-byte
+text and the `0x0A 0x26` terminator.
+
+```powershell
+python tools\run_positioned_sequence_text_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\positioned_sequence_text_probe.exe `
+  --output verification\positioned_sequence_text.json
+```
+
+All eleven snapshots match with output SHA-256
+`b7ea3347ea475b69a228179265a0ee62f35bb7f2144c0f2c4af4b6227b50d45d`.
+
 Public reconstruction APIs use behavioural names. Native addresses remain in
 this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in

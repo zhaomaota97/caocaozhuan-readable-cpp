@@ -89,6 +89,7 @@ add_library(caocao_core
   src/native/action_status_selection.cpp
   src/native/action_status_placement.cpp
   src/native/sequence_effect_command.cpp
+  src/native/positioned_sequence_text.cpp
   src/native/sequence_text_panel_dispatch.cpp
   src/native/unit_frame_command_dispatch.cpp
   src/native/startup_action_text.cpp
@@ -2597,6 +2598,21 @@ if(BUILD_TESTING)
     tests/support/sequence_effect_command_probe.cpp)
   target_link_libraries(sequence_effect_command_probe PRIVATE caocao_core)
   target_include_directories(sequence_effect_command_probe
+    PRIVATE tests/support)
+
+  add_executable(positioned_sequence_text_test
+    tests/positioned_sequence_text_test.cpp)
+  target_link_libraries(positioned_sequence_text_test PRIVATE caocao_core)
+  target_include_directories(positioned_sequence_text_test
+    PRIVATE tests/support)
+  add_test(NAME positioned_sequence_text
+    COMMAND positioned_sequence_text_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/positioned_sequence_text.tsv)
+
+  add_executable(positioned_sequence_text_probe
+    tests/support/positioned_sequence_text_probe.cpp)
+  target_link_libraries(positioned_sequence_text_probe PRIVATE caocao_core)
+  target_include_directories(positioned_sequence_text_probe
     PRIVATE tests/support)
 
   add_executable(sequence_text_panel_dispatch_test
