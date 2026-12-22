@@ -3,6 +3,7 @@
 #include <caocao/native/item_card_overlay.hpp>
 
 #include <caocao/native/action_search.hpp>
+#include <caocao/native/dialog_pause_layout.hpp>
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -171,8 +172,7 @@ void __cdecl default_release_fixed_4b3c80_4490da(
 }
 
 void __cdecl default_finalize_fixed_4b3c80_4498e0() noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004498E0U))(
+  finalize_dialog_pause_layout(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
       nullptr);
 }
