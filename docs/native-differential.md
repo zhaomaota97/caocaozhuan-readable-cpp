@@ -7956,3 +7956,17 @@ validation, arbitrary nonzero validation, a null resolved record, and exact
 receiver `+0x50` loading. Negative indices produce no calls. The updated suite
 also retains all `0x00468CDC` vectors and matches with output SHA-256
 `37867409cd96607fd9c82298aeadefc3042786a992262ece793c4edfe2ed31bb`.
+
+The action-record validation path `0x004684CC` is differential-verified with
+sixteen native snapshots. The suite replaces the sound, measurement, state
+queries, controller field, allocation lookup and count, item enumeration,
+confirmation dialog, text formatter, integer control update, list selection,
+redraw and capture release. It compares the complete ordered call stream and
+return value across the zero record gate, missing controller entry, exact
+200-record limit, 199-record continuation, cancellation, successful
+confirmation, negative item counts, high action bytes, zero and wrapped display
+results, and both affordability comparison boundaries. Native execution
+corrected two pseudocode traps: `0x004065F0` receives the `0x0040C6EA` band, not
+the action byte, and the full-table notice uses the `0x0045F670` secondary
+record field instead of `0x0041A170`. All sixteen snapshots match with output
+SHA-256 `bfe1462159c67e5e1c7017a76e8a9d5f5c77644103d96db73ac5b22924d3fdbb`.

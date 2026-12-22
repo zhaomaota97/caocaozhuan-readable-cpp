@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_record_commit.hpp>
+#include <caocao/native/action_record_validation.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -47,10 +48,8 @@ const std::uint8_t* __fastcall default_resolve(
 }
 
 std::uint32_t __fastcall default_validate(
-    void*, void*, const std::uint8_t*) noexcept {
-  // 0x004684CC is not yet reconstructed. Its caller is still independently
-  // differential-tested through this dependency seam.
-  return 0U;
+    void* receiver, void*, const std::uint8_t* record) noexcept {
+  return validate_action_record_4684cc(receiver, nullptr, record);
 }
 
 std::uint32_t __fastcall default_commit(

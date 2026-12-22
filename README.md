@@ -66,9 +66,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand two hundred fifty-two of 2,968 behaviour-bearing native functions
+Two thousand two hundred fifty-four of 2,968 behaviour-bearing native functions
 have passed differential snapshots against the shipped executable. The remaining
-inventory is 716 untranslated functions; no function is marked draft or
+inventory is 714 untranslated functions; no function is marked draft or
 blocked. The inventory separately excludes 296 DLL entries classified as
 resource or CRT support. The record suite compares return values, returned
 object offsets and the complete 15,632-byte record buffer. The scalar-call
@@ -134,6 +134,17 @@ through `0x004684CC`, and only after a nonzero validation result loads receiver
 `+0x50` and submits the exact controller and record through `0x00468D7E`.
 Output SHA-256 is
 `37867409cd96607fd9c82298aeadefc3042786a992262ece793c4edfe2ed31bb`.
+
+The action-record validation path `0x004684CC` is differential-verified with
+sixteen native snapshots. Its suite covers the record gate, missing controller
+entries, the 200-record allocation boundary, fixed failure presentation,
+confirmation cancellation and success, unsigned total updates, every
+affordable-to-unaffordable row crossing, negative item counts, high action
+bytes and independent `0x0045F670` and `0x0041A170` record fields. Native
+execution corrected two pseudocode traps: the controller lookup uses the
+`0x0040C6EA` state band rather than the action byte, and the full-table notice
+uses the secondary record's `0x0045F670` field. Output SHA-256 is
+`bfe1462159c67e5e1c7017a76e8a9d5f5c77644103d96db73ac5b22924d3fdbb`.
 
 The weather-selection updater `0x00449F91` is differential-verified with twelve
 native snapshots. It preserves the byte-wide request gate, one-step random

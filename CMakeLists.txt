@@ -155,6 +155,7 @@ add_library(caocao_core
   src/native/action_record_apply.cpp
   src/native/action_record_availability.cpp
   src/native/action_record_removal.cpp
+  src/native/action_record_validation.cpp
   src/native/action_record_commit.cpp
   src/native/action_record_stat_value.cpp
   src/native/action_delta_format.cpp
@@ -1549,6 +1550,20 @@ if(BUILD_TESTING)
     tests/support/action_record_removal_probe.cpp)
   target_link_libraries(action_record_removal_probe PRIVATE caocao_core)
   target_include_directories(action_record_removal_probe PRIVATE tests/support)
+
+  add_executable(action_record_validation_test
+    tests/action_record_validation_test.cpp)
+  target_link_libraries(action_record_validation_test PRIVATE caocao_core)
+  target_include_directories(action_record_validation_test PRIVATE tests)
+  target_compile_definitions(action_record_validation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_record_validation
+    COMMAND action_record_validation_test)
+
+  add_executable(action_record_validation_probe
+    tests/support/action_record_validation_probe.cpp)
+  target_link_libraries(action_record_validation_probe PRIVATE caocao_core)
+  target_include_directories(action_record_validation_probe PRIVATE tests/support)
 
   add_executable(action_record_commit_test
     tests/action_record_commit_test.cpp)
