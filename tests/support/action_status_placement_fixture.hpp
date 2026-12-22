@@ -85,7 +85,7 @@ inline bool __cdecl mode_is_three() noexcept {
   return context().vector->mode;
 }
 
-inline void __cdecl apply_combined(
+inline void __stdcall apply_combined(
     std::uint32_t first, std::uint32_t second, std::uint32_t kind,
     std::uint32_t flag, std::uint32_t fifth,
     std::uint32_t sixth) noexcept {
@@ -95,7 +95,7 @@ inline void __cdecl apply_combined(
       hex32(sixth & 0xFFFFU) + ';';
 }
 
-inline void __cdecl apply_single(
+inline void __stdcall apply_single(
     std::uint32_t first, std::uint32_t second, std::uint32_t flag,
     std::uint32_t fifth) noexcept {
   context().trace += "single=" + hex32(first & 0xFFU) + ':' +

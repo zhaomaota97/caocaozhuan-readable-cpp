@@ -19,11 +19,11 @@ bool __cdecl default_mode_is_three() noexcept {
   return configuration_byte_is_three();
 }
 
-void __cdecl default_apply_combined(
+void __stdcall default_apply_combined(
     std::uint32_t first, std::uint32_t second, std::uint32_t kind,
     std::uint32_t flag, std::uint32_t fifth,
     std::uint32_t sixth) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint8_t, std::uint8_t, std::uint8_t,
+  using RawEntry = void(__stdcall*)(std::uint8_t, std::uint8_t, std::uint8_t,
                                   std::uint8_t, std::int32_t,
                                   std::int32_t);
   reinterpret_cast<RawEntry>(
@@ -33,10 +33,10 @@ void __cdecl default_apply_combined(
       static_cast<std::int32_t>(fifth), static_cast<std::int32_t>(sixth));
 }
 
-void __cdecl default_apply_single(
+void __stdcall default_apply_single(
     std::uint32_t first, std::uint32_t second, std::uint32_t flag,
     std::uint32_t fifth) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint8_t, std::uint8_t, std::uint8_t,
+  using RawEntry = void(__stdcall*)(std::uint8_t, std::uint8_t, std::uint8_t,
                                   std::uint8_t);
   reinterpret_cast<RawEntry>(
       static_cast<std::uintptr_t>(0x004567C1U))(

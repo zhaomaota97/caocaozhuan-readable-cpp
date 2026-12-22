@@ -7,10 +7,10 @@ namespace caocao::native {
 using ActionStatusPlacementSelectorEntry = std::uint32_t (__fastcall*)(
     void* command_stream, void* unused_edx, std::uint32_t selector) noexcept;
 using ActionStatusPlacementModeEntry = bool (__cdecl*)() noexcept;
-using ActionStatusPlacementCombinedEntry = void (__cdecl*)(
+using ActionStatusPlacementCombinedEntry = void (__stdcall*)(
     std::uint32_t first, std::uint32_t second, std::uint32_t kind,
     std::uint32_t flag, std::uint32_t fifth, std::uint32_t sixth) noexcept;
-using ActionStatusPlacementSingleEntry = void (__cdecl*)(
+using ActionStatusPlacementSingleEntry = void (__stdcall*)(
     std::uint32_t first, std::uint32_t second, std::uint32_t flag,
     std::uint32_t fifth) noexcept;
 
