@@ -373,6 +373,7 @@ add_library(caocao_core
   src/native/import_thunks.cpp
   src/native/campaign_transition_overlay.cpp
   src/native/startup_credits_splash.cpp
+  src/native/startup_logo.cpp
   src/native/campaign_transition_flow.cpp
   src/native/campaign_transition_first_page.cpp
   src/native/campaign_transition_second_page.cpp
@@ -3016,6 +3017,12 @@ if(BUILD_TESTING)
   target_include_directories(startup_credits_splash_test PRIVATE tests)
   add_test(NAME startup_credits_splash
     COMMAND startup_credits_splash_test)
+
+  add_executable(startup_logo_test
+    tests/startup_logo_test.cpp)
+  target_link_libraries(startup_logo_test PRIVATE caocao_core)
+  add_test(NAME startup_logo
+    COMMAND startup_logo_test)
 
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)

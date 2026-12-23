@@ -6,18 +6,16 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kMapWidth = 0x004B422CU;
-constexpr std::uintptr_t kMapHeight = 0x004B422DU;
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
 constexpr std::uint32_t kMapHeaderSize = 0x640U;
 constexpr std::uint32_t kOccupantTableOffset = 0xC80U;
 
 std::uint8_t default_width() noexcept {
-  return *reinterpret_cast<const std::uint8_t*>(kMapWidth);
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t default_height() noexcept {
-  return *reinterpret_cast<const std::uint8_t*>(kMapHeight);
+  return global_state_snapshot().value_default_map_height;
 }
 
 std::uintptr_t default_map_base() noexcept {

@@ -12,11 +12,6 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kUnitRecordBase = 0x004B2C50U;
-constexpr std::uint32_t kUnitRecordStride = 0x24U;
-constexpr std::uintptr_t kMapWidth = 0x004B422CU;
-constexpr std::uintptr_t kMapHeight = 0x004B422DU;
-
 std::uint8_t neighbor_init = 0;
 std::uint8_t neighbor_scratch[2] = {};
 
@@ -288,18 +283,16 @@ std::uint32_t default_within_bounds(
 }
 
 std::uint8_t default_map_width() noexcept {
-  return *reinterpret_cast<const std::uint8_t*>(kMapWidth);
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t default_map_height() noexcept {
-  return *reinterpret_cast<const std::uint8_t*>(kMapHeight);
+  return global_state_snapshot().value_default_map_height;
 }
 
 const std::uint8_t* default_unit_coordinates(std::uint32_t unit) noexcept {
-  const auto* const record = reinterpret_cast<const std::uint8_t*>(
-      static_cast<std::uintptr_t>(
-          kUnitRecordBase +
-          (unit & 0xFFU) * kUnitRecordStride));
+  const auto* const record = differential_unit_record(unit & 0xFFU);
+  if (record == nullptr) return nullptr;
   return reinterpret_cast<const std::uint8_t*>(
       pointer_offset_default_coordinates(record));
 }
@@ -418,10 +411,8 @@ std::uint8_t* __fastcall action_add_direction_candidate(
   const auto occupant = hooks.tile_occupant(coordinates);
   if (occupant == 0xFFU) return output;
 
-  const auto* const target = reinterpret_cast<const void*>(
-      static_cast<std::uintptr_t>(
-          kUnitRecordBase +
-          static_cast<std::uint32_t>(occupant) * kUnitRecordStride));
+  const auto* const target = differential_unit_record(occupant);
+  if (target == nullptr) return output;
   const auto normalized_filter = filter & 0xFFU;
   if (normalized_filter == 0U) {
     const auto same_group =
@@ -453,10 +444,8 @@ std::uint8_t* __fastcall action_expand_candidates_default_expand_from_position(
 
   const auto should_emit = [&](std::uint8_t unit) noexcept {
     if (unit == 0xFFU) return false;
-    const auto* const target = reinterpret_cast<const void*>(
-        static_cast<std::uintptr_t>(
-            kUnitRecordBase +
-            static_cast<std::uint32_t>(unit) * kUnitRecordStride));
+    const auto* const target = differential_unit_record(unit);
+    if (target == nullptr) return false;
     if (filter == 0U) {
       const auto target_group = hooks.record_is_first_group(target);
       const auto object_group = hooks.record_is_first_group(object);

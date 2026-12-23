@@ -1,17 +1,48 @@
 #include <caocao/native/resource_record_loaders.hpp>
 
+#include <caocao/native/object_table_lifecycles.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+#include <cstring>
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_copy(
-    void*, void*, std::uint32_t, void*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_read_resource_record(
+    void* receiver, void*, std::uint32_t offset,
+    void* destination, std::uint32_t byte_count) noexcept {
+  auto& storage = object_table_storage();
+  const auto native_address = reinterpret_cast<std::uintptr_t>(receiver);
+  const auto storage_address =
+      reinterpret_cast<std::uintptr_t>(storage.data());
+  if (native_address >= storage_address &&
+      native_address < storage_address + storage.size()) {
+    receiver = storage.data() + (native_address - storage_address);
+  }
+  if (receiver == nullptr) return 0U;
+
+  std::uintptr_t handle_value = 0U;
+  std::memcpy(&handle_value, receiver, sizeof(handle_value));
+  const auto handle = reinterpret_cast<HANDLE>(handle_value);
+  if (handle == nullptr || handle == INVALID_HANDLE_VALUE) return 0U;
+
+  (void)::SetFilePointer(handle, static_cast<LONG>(offset), nullptr, FILE_BEGIN);
+  DWORD bytes_read = 0U;
+  for (std::uint32_t retry = 0U; retry <= 6U; ++retry) {
+    if (::ReadFile(handle, destination, byte_count, &bytes_read, nullptr)) {
+      return bytes_read;
+    }
+  }
+  return 0U;
 }
 
 constexpr ResourceRecordLoaderDependencies kDefaultDependencies = {
-    &unavailable_copy,
+    &default_read_resource_record,
 };
 
 ResourceRecordLoaderDependencies dependencies = kDefaultDependencies;

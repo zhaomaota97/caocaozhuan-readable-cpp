@@ -6,6 +6,7 @@
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_unit_selection.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
@@ -66,11 +67,11 @@ void __fastcall default_refresh_action_map(void* unit, void*) noexcept {
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return *reinterpret_cast<const volatile std::uint8_t*>(0x004B422CU);
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t __cdecl default_map_height() noexcept {
-  return *reinterpret_cast<const volatile std::uint8_t*>(0x004B422DU);
+  return global_state_snapshot().value_default_map_height;
 }
 
 void __fastcall default_complete_unit_update(void* unit, void*) noexcept {

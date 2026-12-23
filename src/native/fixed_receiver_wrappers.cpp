@@ -12,6 +12,7 @@
 #include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
 #include <caocao/native/status_window_setup.hpp>
+#include <caocao/native/startup_logo.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 #include <caocao/native/window_hide_sequence.hpp>
@@ -236,9 +237,8 @@ std::uint32_t __cdecl configure_mci_audio(
 
 std::uint32_t __cdecl initialize_scene_layout(
     std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00431290U))(value);
+  initialize_startup_logo_layout(static_cast<std::uint8_t>(value));
+  return 0U;
 }
 
 constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {

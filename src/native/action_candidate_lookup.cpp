@@ -1,6 +1,7 @@
 #include <caocao/native/action_candidate_lookup.hpp>
 
 #include <caocao/native/action_candidates.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
@@ -35,11 +36,11 @@ std::uint8_t __fastcall default_indexed_class_byte(
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
-  return *reinterpret_cast<const volatile std::uint8_t*>(0x004B422CU);
+  return global_state_snapshot().value_default_map_width;
 }
 
 std::uint8_t __cdecl default_map_height() noexcept {
-  return *reinterpret_cast<const volatile std::uint8_t*>(0x004B422DU);
+  return global_state_snapshot().value_default_map_height;
 }
 
 constexpr CandidateLookupDependencies kDefaultDependencies = {
