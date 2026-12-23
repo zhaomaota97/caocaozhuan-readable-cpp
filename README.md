@@ -163,6 +163,13 @@ missing-entry, cursor-boundary and confirmation-enable paths. Native execution
 corrected the text-state order in the action-record draw and the polarities of
 the two inside/outside hit-test calls.
 
+The ButaiSlct input window procedure is native-differential verified with
+sixteen snapshots covering command passthrough, null and present sessions,
+capture-owned hover tracking, hit-and-apply movement, left-button entry,
+capture-owned release, normal prepare/repeated-read/toggle, absent selection,
+right-button finalization, capture-change release, other messages and the full
+32-bit message range.
+
 The session dialog layout initializer is native-differential verified with five
 snapshots. It covers normal and clipped heights, zero and non-zero item counts,
 selected and unselected tile colour ranges, resource-open failure and both
@@ -4003,4 +4010,17 @@ python tools\run_session_dialog_selection_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\session_dialog_selection_probe.exe `
   --output verification\session-dialog-selection.json
+```
+
+The ButaiSlct input window procedure `0x0045F201` passes sixteen native
+snapshots with exact branch order, repeated selected-index reads, capture
+ownership behavior and complete return values. Output SHA-256 is
+`9e5cc85c0819c4e7ff992a7411fd0f9f5c1a664136ab5240fde11cfc51444385`.
+
+```powershell
+python tools\run_session_input_message_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_input_message_probe.exe `
+  --output verification\session-input-message.json
 ```

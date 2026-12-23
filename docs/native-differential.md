@@ -11324,3 +11324,28 @@ python tools\run_session_dialog_selection_differential.py `
   --output verification\session-dialog-selection.json
 ```
 
+The ButaiSlct input window procedure `dispatch_session_input_message`
+(`0x0045F201`) is native-differential verified with sixteen snapshots. The
+worker calls the shipped stdcall procedure directly, replaces its command and
+default procedures, capture query, hover entry/tracking/release, hit test,
+selection apply/toggle, preparation, repeated index reads, right-button
+finalization and fixed session global with ordered recording edges.
+
+Coverage includes the immediate WM_COMMAND return, absent and present sessions,
+capture-owned and unowned mouse movement, left-button down, capture-owned and
+ordinary left-button up, the absent-index early branch, the deliberately
+repeated selected-index read, right-button finalization, unconditional capture
+change release with point -1,-1, other messages and a maximum-width message.
+Every snapshot compares the complete pre-patterned `0x120`-byte session object,
+the exact callback receiver and arguments, and the complete 32-bit return value.
+All sixteen snapshots match with output SHA-256
+`9e5cc85c0819c4e7ff992a7411fd0f9f5c1a664136ab5240fde11cfc51444385`.
+
+```powershell
+python tools\run_session_input_message_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_input_message_probe.exe `
+  --output verification\session-input-message.json
+```
+
