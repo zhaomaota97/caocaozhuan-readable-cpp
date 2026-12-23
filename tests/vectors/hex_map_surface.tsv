@@ -1,0 +1,6 @@
+case	state_byte	allocator_null
+zero_state	00	0
+mid_state	7F	0
+full_state	FF	0
+null_buffer	42	1
+

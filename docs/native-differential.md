@@ -9830,3 +9830,22 @@ python tools\run_field_action_dispatch_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\field_action_dispatch_probe.exe `
   --output verification\field-action-dispatch.json
 ```
+
+The hex-map surface initializer `initialize_hex_map_surface` (`0x0044C188`)
+is differential-verified with four native snapshots. The harness replaces the
+map rebuild, fixed-object allocator, byte filler and final refresh, checking
+the exact receiver forwarding, allocation arguments 8000/zero/four, and the
+`0x640`-byte fill with value `0xFF`.
+
+Coverage includes three distinct receiver bytes, successful allocations and a
+null allocation path that must still call the filler before refreshing. All
+snapshots match with output SHA-256
+`c6d0022d857b72819ec931fa6de7cf5473455d49294353acc88f861e27f4902a`.
+
+```powershell
+python tools\run_hex_map_surface_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\hex_map_surface_probe.exe `
+  --output verification\hex-map-surface.json
+```

@@ -584,6 +584,7 @@ address	name
 0X0044B5A8	render_campaign_transition
 0X0044BAC2	render_battle_begin_overlay
 0X0044BD27	render_victory_condition_overlay
+0X0044C188	initialize_hex_map_surface
 0X0044C36B	wait_map_resource_thread
 0X0044C38B	select_configured_unit_name
 0X0044C601	poll_fixed_scene_count
