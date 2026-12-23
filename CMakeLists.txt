@@ -17,6 +17,7 @@ add_library(caocao_core
   src/native/unit_record_commands.cpp
   src/native/unit_record_effect.cpp
   src/native/action_dialog_commands.cpp
+  src/native/action_dialog_command_finish.cpp
   src/native/action_dialog_predicates.cpp
   src/native/action_dialog_runtime.cpp
   src/native/action_dialog_entry_helpers.cpp
@@ -3425,6 +3426,12 @@ if(BUILD_TESTING)
     tests/support/status_record_word_accessors_probe.cpp)
   target_link_libraries(status_record_word_accessors_probe PRIVATE caocao_core)
   target_include_directories(status_record_word_accessors_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_command_finish_probe
+    tests/support/action_dialog_command_finish_probe.cpp)
+  target_link_libraries(action_dialog_command_finish_probe PRIVATE caocao_core)
+  target_include_directories(action_dialog_command_finish_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe

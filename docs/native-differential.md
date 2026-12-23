@@ -10270,3 +10270,26 @@ python tools\run_status_record_word_accessors_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\status_record_word_accessors_probe.exe `
   --output verification\status-record-word-accessors.json
 ```
+
+The three command-oriented action-dialog finalizers (`0x00467E57`,
+`0x00468028` and `0x00468B3E`) and the role-editor visibility switch
+(`0x004682D6`) are differential-verified with twelve native snapshots. The
+harness replaces menu initialization, menu reset, command population,
+current-command dispatch, action-panel layout, line layout, visibility queries,
+window lookup, window show/hide and direct sound. It compares the complete call
+trace and an FNV-1a digest of the receiver state.
+
+Coverage includes low-byte mode dispatch with preserved high bytes, initial and
+rebuild branches, the distinct +0x54 and +0x50 record buffers, the +0x1C clear,
+the five-command current-class population path, unchanged and changed visibility
+modes, hidden and visible owner windows, argument high-byte masking, both child
+window orders and the no-operation mode. All snapshots match with output SHA-256
+`34c27185df320e7a8f0e51d19e7b5b9823f981c05e3225ecfab8f73538c9cf19`.
+
+```powershell
+python tools\run_action_dialog_command_finish_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_dialog_command_finish_probe.exe `
+  --output verification\action-dialog-command-finish.json
+```
