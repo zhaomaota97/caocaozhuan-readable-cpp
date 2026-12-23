@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-four of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 304 functions: 85 in the main module, 108 in
+The remaining inventory is 303 functions: 84 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4103,4 +4103,24 @@ python tools\run_battle_phase_state_machine_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\battle_phase_state_machine_probe.exe `
   --output verification\battle-phase-state-machine.json
+```
+
+The available-unit selector `rotate_available_unit_selection` passes ten native
+snapshots across no candidates, first and last records, filtered traversals,
+trigger advancement and wraparound. The worker executes the shipped no-argument
+function, records every short-circuited record predicate and both map calls, and
+mutes every WINMM and KOEICDA import. Every snapshot compares the return value,
+round-trigger byte, all ordered predicate visits, the title-action mode and the
+selected unit index.
+
+The native trace corrected the empty-candidate call site: it supplies mode zero
+only, with no fixed second pointer argument. Output SHA-256 is
+`f33c9aa7df8fabc44914794e98381c8c2946698c68126c8e8ea88848a4dee4ed`.
+
+```powershell
+python tools\run_battle_unit_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_unit_selection_probe.exe `
+  --output verification\battle-unit-selection.json
 ```

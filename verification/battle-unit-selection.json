@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "battle-unit-selection",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "50d157ee29e94440450c2b6a131876dbce31dd36dc5979a2e0adb65b25b5549d",
+  "vectorCount": 10,
+  "outputSha256": "f33c9aa7df8fabc44914794e98381c8c2946698c68126c8e8ea88848a4dee4ed",
+  "functions": [
+    "0x0044E706"
+  ]
+}

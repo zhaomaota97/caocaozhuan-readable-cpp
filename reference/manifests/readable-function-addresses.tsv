@@ -618,6 +618,7 @@ address	name
 0X0044C658	evaluate_fixed_scene_unit_mode
 0X0044C74D	evaluate_fixed_scene_secondary_mode
 0X0044CC03	cleanup_inactive_units
+0X0044E706	rotate_available_unit_selection
 0X0044EBFD	process_battle_phase
 0X0044ED5B	prompt_and_save_state
 0X0044ED93	execute_battle_phase_cycle

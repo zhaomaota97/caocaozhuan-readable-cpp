@@ -1,0 +1,11 @@
+name	mask_two_failures	mask_four_failures	configuration_two	status_seven	primary_available	bits_eight_failures	round_trigger	selected_candidate
+no-candidates	0	0	0	0	0	0	55	ff
+single-first	0	0	1	1	1	0	00	00
+single-last	0	0	400000000	400000000	400000000	0	ff	22
+three-trigger-one	0	0	400000003	400000003	400000003	0	00	01
+full-trigger-16	0	0	7ffffffff	7ffffffff	7ffffffff	0	16	17
+wrap-after-two	0	0	420	420	420	0	01	05
+mask-two-short-circuit	2	0	03	03	03	0	00	01
+mask-four-short-circuit	0	4	07	07	07	0	01	02
+configuration-filter	0	0	5	ffffffff	ffffffff	0	00	02
+late-filter	0	0	80	80	80	0	00	07

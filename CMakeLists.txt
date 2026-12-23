@@ -300,6 +300,7 @@ add_library(caocao_core
   src/native/unit_detail_dialog_population.cpp
   src/native/session_lifecycle_cleanup.cpp
   src/native/battle_phase_state_machine.cpp
+  src/native/battle_unit_selection.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3427,6 +3428,21 @@ if(BUILD_TESTING)
     tests/support/battle_phase_state_machine_probe.cpp)
   target_link_libraries(battle_phase_state_machine_probe PRIVATE caocao_core)
   target_include_directories(battle_phase_state_machine_probe
+    PRIVATE tests/support)
+
+  add_executable(battle_unit_selection_test
+    tests/battle_unit_selection_test.cpp)
+  target_link_libraries(battle_unit_selection_test PRIVATE caocao_core)
+  target_include_directories(battle_unit_selection_test PRIVATE tests)
+  target_compile_definitions(battle_unit_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME battle_unit_selection
+    COMMAND battle_unit_selection_test)
+
+  add_executable(battle_unit_selection_probe
+    tests/support/battle_unit_selection_probe.cpp)
+  target_link_libraries(battle_unit_selection_probe PRIVATE caocao_core)
+  target_include_directories(battle_unit_selection_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test

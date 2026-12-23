@@ -11468,3 +11468,23 @@ python tools\run_battle_phase_state_machine_differential.py `
   --output verification\battle-phase-state-machine.json
 ```
 
+The available-unit selector `rotate_available_unit_selection`
+(`0x0044E706`) passes ten native snapshots. The worker executes the shipped
+no-argument function and replaces all record predicates, the round trigger,
+title action, map refresh and unit focus with ordered recording callbacks.
+Coverage includes no candidates, first and last records, every short-circuit
+filter, a non-zero starting trigger, byte wrap and a 35-record traversal.
+Every snapshot compares the result, selected candidate, trigger byte and the
+complete ordered callback trace. Native execution corrected the no-candidate
+path to supply title action mode zero without an extra pointer argument. Output
+SHA-256 is
+`f33c9aa7df8fabc44914794e98381c8c2946698c68126c8e8ea88848a4dee4ed`.
+
+```powershell
+python tools\run_battle_unit_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_unit_selection_probe.exe `
+  --output verification\battle-unit-selection.json
+```
+
