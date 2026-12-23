@@ -101,6 +101,7 @@ add_library(caocao_core
   src/native/action_unit_facing_update.cpp
   src/native/action_status_selection.cpp
   src/native/action_status_placement.cpp
+  src/native/status_marker.cpp
   src/native/sequence_effect_command.cpp
   src/native/positioned_sequence_text.cpp
   src/native/sequence_text_panel_dispatch.cpp
@@ -2787,6 +2788,11 @@ if(BUILD_TESTING)
   target_link_libraries(action_status_placement_probe PRIVATE caocao_core)
   target_include_directories(action_status_placement_probe
     PRIVATE tests/support)
+
+  add_executable(status_marker_test
+    tests/status_marker_test.cpp)
+  target_link_libraries(status_marker_test PRIVATE caocao_core)
+  add_test(NAME status_marker COMMAND status_marker_test)
 
   add_executable(sequence_effect_command_test
     tests/sequence_effect_command_test.cpp)

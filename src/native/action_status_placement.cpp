@@ -1,6 +1,7 @@
 #include <caocao/native/action_status_placement.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/status_marker.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
@@ -23,11 +24,7 @@ void __stdcall default_apply_combined(
     std::uint32_t first, std::uint32_t second, std::uint32_t kind,
     std::uint32_t flag, std::uint32_t fifth,
     std::uint32_t sixth) noexcept {
-  using RawEntry = void(__stdcall*)(std::uint8_t, std::uint8_t, std::uint8_t,
-                                  std::uint8_t, std::int32_t,
-                                  std::int32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00456140U))(
+  place_status_marker(
       static_cast<std::uint8_t>(first), static_cast<std::uint8_t>(second),
       static_cast<std::uint8_t>(kind), static_cast<std::uint8_t>(flag),
       static_cast<std::int32_t>(fifth), static_cast<std::int32_t>(sixth));
@@ -36,12 +33,9 @@ void __stdcall default_apply_combined(
 void __stdcall default_apply_single(
     std::uint32_t first, std::uint32_t second, std::uint32_t flag,
     std::uint32_t fifth) noexcept {
-  using RawEntry = void(__stdcall*)(std::uint8_t, std::uint8_t, std::uint8_t,
-                                  std::uint8_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x004567C1U))(
+  remove_status_marker(
       static_cast<std::uint8_t>(first), static_cast<std::uint8_t>(second),
-      static_cast<std::uint8_t>(flag), static_cast<std::uint8_t>(fifth));
+      static_cast<std::uint8_t>(flag), static_cast<std::int32_t>(fifth));
 }
 
 constexpr ActionStatusPlacementDependencies kDefaultDependencies = {
