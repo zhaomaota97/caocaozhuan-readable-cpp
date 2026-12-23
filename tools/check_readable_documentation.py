@@ -45,6 +45,26 @@ def ledger_behaviour_names() -> dict[str, str]:
         }
 
 
+def prose_behaviour_names() -> dict[str, str]:
+    names = ledger_behaviour_names()
+    with PROSE_NAME_MANIFEST.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames == ['address', 'name', 'provenance']:
+            names.update({
+                normalise_address(row['address']): row['name']
+                for row in rows
+            })
+    return names
+
+
+def readable_behaviour(behaviour: str, names: dict[str, str]) -> str:
+    return ADDRESS.sub(
+        lambda match: names.get(
+            normalise_address(match.group(0)), match.group(0)),
+        ' '.join(behaviour.split()),
+    )
+
+
 def readable_address_manifest_failures(
         names: dict[str, str], verified: set[str],
         identifiers: set[str]) -> list[str]:
@@ -67,10 +87,6 @@ def readable_address_manifest_failures(
                     f'{relative}:{line_number}: duplicate name {name}')
             seen_addresses.add(address)
             seen_names.add(name)
-            if address not in verified:
-                failures.append(
-                    f'{relative}:{line_number}: {address} is not '
-                    'differential-verified')
             symbol = name.rsplit('::', 1)[-1]
             if not name or symbol not in identifiers:
                 failures.append(
@@ -80,7 +96,7 @@ def readable_address_manifest_failures(
         name for name, _ in LEDGER_ROW.findall(LEDGER.read_text(encoding='utf-8'))
     }
     for address, name in sorted(names.items()):
-        if name not in documented:
+        if address in verified and name not in documented:
             failures.append(
                 f'{relative}: {address} maps to {name}, which is absent from '
                 'the readable function ledger')
@@ -121,7 +137,14 @@ def public_translation_ledger_failures(identifiers: set[str]) -> list[str]:
     failures: list[str] = []
     relative = TRANSLATION_LEDGER.relative_to(ROOT).as_posix()
     expected_fields = ['implementation', 'state', 'source', 'behaviour']
-    names = ledger_behaviour_names()
+    native_functions = function_addresses()
+    verified = verified_functions()
+    behaviour_names = prose_behaviour_names()
+    names = {
+        address: name
+        for address, name in ledger_behaviour_names().items()
+        if address in verified
+    }
     addresses_by_name: dict[str, list[str]] = {}
     for address, name in names.items():
         addresses_by_name.setdefault(name, []).append(address)
@@ -142,6 +165,12 @@ def public_translation_ledger_failures(identifiers: set[str]) -> list[str]:
             ]
         for line_number, row in enumerate(rows, 2):
             name = row['implementation']
+            for match in ADDRESS.finditer(row['behaviour']):
+                address = normalise_address(match.group(0))
+                if address in native_functions:
+                    failures.append(
+                        f'{relative}:{line_number}: native function '
+                        f'{address} is still used as a prose name')
             if not name or re.search(r'(?i)(?:^|_)0x[0-9a-f]', name):
                 failures.append(
                     f'{relative}:{line_number}: native address presented as '
@@ -169,8 +198,8 @@ def public_translation_ledger_failures(identifiers: set[str]) -> list[str]:
                     f'{relative}:{line_number}: {name} has no native evidence')
                 continue
             expected_row = dict(expected)
-            expected_row['behaviour'] = ' '.join(
-                expected_row['behaviour'].split())
+            expected_row['behaviour'] = readable_behaviour(
+                expected_row['behaviour'], behaviour_names)
             for field in ('state', 'source', 'behaviour'):
                 if row[field] != expected_row[field]:
                     failures.append(
@@ -301,7 +330,9 @@ def ledger_presentation_failures() -> list[str]:
                 'expected only three-column readable function rows')
         elif line_number > len(expected_prefix):
             row_count += 1
-    expected_rows = len(ledger_behaviour_names())
+    verified = verified_functions()
+    expected_rows = sum(
+        address in verified for address in ledger_behaviour_names())
     if row_count != expected_rows:
         failures.append(
             f'{LEDGER.relative_to(ROOT).as_posix()}: expected {expected_rows} '

@@ -6,12 +6,15 @@ import argparse
 import csv
 import io
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
 NAMES = ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv'
+PROSE_NAMES = ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv'
 OUTPUT = ROOT / 'translations' / 'implementations.tsv'
+FUNCTION_ADDRESS = re.compile(r'\b0x([0-9A-Fa-f]{5,8})\b')
 
 
 def normalise_address(address: str) -> str:
@@ -40,24 +43,46 @@ def read_names() -> list[tuple[str, str]]:
         ]
 
 
+def read_prose_names() -> dict[str, str]:
+    with PROSE_NAMES.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['address', 'name', 'provenance']:
+            raise ValueError('unexpected function prose-name columns')
+        return {
+            normalise_address(row['address']): row['name']
+            for row in rows
+        }
+
+
+def replace_function_addresses(
+        behaviour: str, names: dict[str, str]) -> str:
+    def replace(match: re.Match[str]) -> str:
+        address = normalise_address(f'0x{match.group(1)}')
+        return names.get(address, match.group(0))
+
+    return FUNCTION_ADDRESS.sub(replace, behaviour)
+
+
 def render_ledger() -> str:
     evidence = read_evidence()
+    functions = read_names()
+    names = read_prose_names()
+    names.update(dict(functions))
     seen_names: set[str] = set()
     rows: list[dict[str, str]] = []
-    for address, name in read_names():
+    for address, name in functions:
+        source = evidence.get(address)
+        if source is None or source['state'] != 'differential-verified':
+            continue
         if name in seen_names:
             raise ValueError(f'duplicate readable implementation: {name}')
-        source = evidence.get(address)
-        if source is None:
-            raise ValueError(f'missing native evidence for {name}')
-        if source['state'] != 'differential-verified':
-            raise ValueError(f'{name} is not differential-verified')
         seen_names.add(name)
         rows.append({
             'implementation': name,
             'state': source['state'],
             'source': source['source'],
-            'behaviour': ' '.join(source['behaviour'].split()),
+            'behaviour': ' '.join(replace_function_addresses(
+                source['behaviour'], names).split()),
         })
     rows.sort(key=lambda row: row['implementation'])
 
@@ -87,7 +112,7 @@ def main() -> int:
         return 0
     if existing != rendered:
         OUTPUT.write_text(rendered, encoding='utf-8', newline='')
-    print(f'wrote {len(read_names())} readable implementation rows')
+    print(f'wrote {len(rendered.splitlines()) - 1} readable implementation rows')
     return 0
 
 

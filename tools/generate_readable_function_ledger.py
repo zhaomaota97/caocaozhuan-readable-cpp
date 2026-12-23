@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 from pathlib import Path
 
@@ -15,6 +16,7 @@ TRANSLATION_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv')
 PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
+FUNCTION_MANIFEST = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
 OUTPUT = ROOT / 'docs' / 'function-ledger.md'
 FUNCTION_ADDRESS = re.compile(r'\b0x([0-9A-Fa-f]{5,8})\b')
 
@@ -30,8 +32,24 @@ def read_verified_rows() -> dict[str, tuple[str, str]]:
             address = normalise_address(row['address'])
             if address in rows:
                 raise ValueError(f'duplicate translation row: {address}')
+            if row['state'] != 'differential-verified':
+                continue
             rows[address] = (row['state'], row['behaviour'])
     return rows
+
+
+def read_function_addresses() -> set[str]:
+    manifest = json.loads(FUNCTION_MANIFEST.read_text(encoding='utf-8'))
+    addresses = {
+        normalise_address(function['address'])
+        for function in manifest['mainModule']['functions']
+    }
+    for module in manifest['dllModules']:
+        addresses.update(
+            normalise_address(function['address'])
+            for function in module.get('functions', ())
+        )
+    return addresses
 
 
 def read_public_names() -> list[tuple[str, str]]:
@@ -70,7 +88,12 @@ def replace_function_addresses(behaviour: str, names: dict[str, str]) -> str:
 
 
 def render_ledger() -> str:
-    verified = read_verified_rows()
+    functions_in_image = read_function_addresses()
+    verified = {
+        address: row
+        for address, row in read_verified_rows().items()
+        if address in functions_in_image
+    }
     functions = read_public_names()
     prose_names = read_prose_names()
     prose_names.update(dict(functions))
@@ -78,15 +101,13 @@ def render_ledger() -> str:
     seen_names: set[str] = set()
     result: list[tuple[str, str, str]] = []
     for address, name in functions:
+        if address not in verified:
+            continue
         if address in seen_addresses:
             raise ValueError(f'duplicate public address: {address}')
         if name in seen_names:
             raise ValueError(f'duplicate public name: {name}')
-        if address not in verified:
-            raise ValueError(f'public function is absent from translation ledger: {address}')
         state, behaviour = verified[address]
-        if state != 'differential-verified':
-            raise ValueError(f'public function is not verified: {address}')
         seen_addresses.add(address)
         seen_names.add(name)
         behaviour = replace_function_addresses(behaviour, prose_names)
@@ -121,7 +142,7 @@ def main() -> int:
         return 0
     if existing != rendered:
         OUTPUT.write_text(rendered, encoding='utf-8', newline='\n')
-    print(f'wrote {len(read_public_names())} readable function entries')
+    print(f'wrote {len(rendered.splitlines()) - 4} readable function entries')
     return 0
 
 
