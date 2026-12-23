@@ -1280,3 +1280,4 @@ address	name
 0X0040AF77	select_logo_resource_mode
 0X00416129	dispatch_packed_transition_event
 0X00481330	compare_native_strings
+0X0045E063	release_session_hover_selection

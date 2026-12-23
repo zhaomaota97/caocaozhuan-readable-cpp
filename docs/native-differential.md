@@ -10399,3 +10399,21 @@ python tools\run_native_string_compare_differential.py `
   --cxx-probe build-win32\Release\native_string_compare_probe.exe `
   --output verification\native-string-compare.json
 ```
+
+The session hover-release handler `release_session_hover_selection`
+(`0x0045E063`) is differential-verified with twelve native snapshots. The
+harness replaces capture acquisition/release, region resolution, ordering,
+item rendering and status painting, then compares the returned byte, object
+hover state, both ordering globals and the complete callback order. Native
+execution exposed that the second order-table entry aliases the build-order
+global, so a region-one increment changes both values. All snapshots match
+with output SHA-256
+`22178f7703c237e4cbe97a4c833dd1cb40265152045b81006995265fef39d225`.
+
+```powershell
+python tools\run_session_hover_release_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_hover_release_probe.exe `
+  --output verification\session-hover-release.json
+```

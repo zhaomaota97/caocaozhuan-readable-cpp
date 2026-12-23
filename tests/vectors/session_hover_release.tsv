@@ -1,0 +1,13 @@
+name	captured	region	active	build	initial_hover	mode0	mode1	mode2	mode3	expected
+not-captured-visible	0	00000000	00000001	00000007	00000000	00000002	00000003	00000004	00000005	name=not-captured-visible result=255 hover=255 active=00000001 build=00000007 events=paint=1;
+not-captured-hidden	0	00000000	00000003	00000007	00000002	00000002	00000003	00000004	00000005	name=not-captured-hidden result=255 hover=2 active=00000003 build=00000007 events=
+captured-zero	1	00000000	00000001	00000007	00000002	00000002	00000003	00000004	00000005	name=captured-zero result=0 hover=255 active=00000002 build=00000007 events=hover=00000000;release;refresh=1;render=1;paint=1;
+captured-one-no-wrap	1	00000001	00000001	00000007	00000002	00000002	00000003	00000004	00000005	name=captured-one-no-wrap result=1 hover=255 active=00000007 build=00000007 events=hover=00000001;release;refresh=1;render=1;paint=1;
+captured-one-increment	1	00000001	00000002	00000007	00000003	00000002	00000003	00000004	00000005	name=captured-one-increment result=1 hover=255 active=00000003 build=00000003 events=hover=00000001;release;refresh=1;render=1;paint=1;
+captured-one-wrap	1	00000001	00000005	00000000	00000004	00000002	00000003	00000004	00000005	name=captured-one-wrap result=1 hover=255 active=00000002 build=00000002 events=hover=00000001;release;refresh=1;render=1;paint=1;
+captured-one-six	1	00000001	00000006	00000009	00000002	00000006	00000007	00000008	00000009	name=captured-one-six result=1 hover=255 active=00000009 build=00000009 events=hover=00000001;release;refresh=1;render=1;paint=1;
+captured-one-zero	1	00000001	00000000	00000009	00000002	00000006	00000007	00000008	00000009	name=captured-one-zero result=1 hover=255 active=00000009 build=00000009 events=hover=00000001;release;refresh=1;render=1;paint=1;
+captured-ff-visible	1	000000FF	00000003	00000007	00000000	00000002	00000003	00000004	00000005	name=captured-ff-visible result=255 hover=255 active=00000003 build=00000007 events=hover=000000ff;release;paint=1;
+captured-ff-hidden	1	000000FF	00000003	00000007	00000002	00000002	00000003	00000004	00000005	name=captured-ff-hidden result=255 hover=2 active=00000003 build=00000007 events=hover=000000ff;release;
+captured-two-visible	1	00000002	00000004	00000007	00000001	00000002	00000003	00000004	00000005	name=captured-two-visible result=2 hover=255 active=00000004 build=00000007 events=hover=00000002;release;paint=1;
+captured-high-byte	1	00000081	00000004	00000007	00000001	000000AA	000000BB	000000CC	000000DD	name=captured-high-byte result=129 hover=255 active=00000004 build=00000007 events=hover=00000081;release;paint=1;

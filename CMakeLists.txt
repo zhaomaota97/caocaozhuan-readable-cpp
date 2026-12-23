@@ -160,6 +160,7 @@ add_library(caocao_core
   src/native/unit_move_animation.cpp
   src/native/campaign_transition_messages.cpp
   src/native/dialog_session_command_state.cpp
+  src/native/session_hover_release.cpp
   src/native/campaign_transition_tiles.cpp
   src/native/save_prompt_sequence.cpp
   src/native/save_dialog.cpp
@@ -5332,6 +5333,17 @@ if(BUILD_TESTING)
   add_executable(native_string_compare_probe
     tests/support/native_string_compare_probe.cpp)
   target_link_libraries(native_string_compare_probe PRIVATE caocao_core)
+
+  add_executable(session_hover_release_test
+    tests/session_hover_release_test.cpp)
+  target_link_libraries(session_hover_release_test PRIVATE caocao_core)
+  target_compile_definitions(session_hover_release_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME session_hover_release COMMAND session_hover_release_test)
+
+  add_executable(session_hover_release_probe
+    tests/support/session_hover_release_probe.cpp)
+  target_link_libraries(session_hover_release_probe PRIVATE caocao_core)
 
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)
