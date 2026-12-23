@@ -1,0 +1,10 @@
+case	shutdown_mode	message
+normal-mode	00000000	00000000
+shutdown-mode	00000001	00000000
+mode-two	00000002	0000001C
+all-ones-mode	FFFFFFFF	00000001
+byte-boundary	00000000	000000FF
+low-character	00000001	00000020
+ascii-character	00000000	00000041
+high-bit	00000001	80000000
+all-ones-message	00000000	FFFFFFFF

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "system-message-exit",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f8e585f0a3ff28410dbbd268adad962048bf2927727d06719e58f51da8667feb",
+  "vectorCount": 9,
+  "snapshotCount": 9,
+  "outputSha256": "5d5a083d629c1f78d66da99f4979032d696cf4545e95fdf3fe945574a85f2658",
+  "functions": [
+    "0x004819B0"
+  ]
+}

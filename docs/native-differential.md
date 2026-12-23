@@ -10088,3 +10088,19 @@ python tools\run_runtime_message_exit_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\runtime_message_exit_probe.exe `
   --output verification\runtime-message-exit.json
 ```
+
+The system-exit variant `terminate_with_system_message` (`0x004819B0`) is
+differential-verified with the same nine snapshots. This harness redirects the
+native `ExitProcess` import slot to a stdcall recorder and confirms the shared
+shutdown and message-hook order before the fixed `0xFF` system exit code.
+
+All snapshots match with output SHA-256
+`5d5a083d629c1f78d66da99f4979032d696cf4545e95fdf3fe945574a85f2658`.
+
+```powershell
+python tools\run_system_message_exit_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\system_message_exit_probe.exe `
+  --output verification\system-message-exit.json
+```

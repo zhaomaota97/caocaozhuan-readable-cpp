@@ -2,6 +2,11 @@
 
 #include <cstdlib>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
@@ -15,6 +20,10 @@ void __cdecl default_exit_process(std::uint32_t code) noexcept {
   std::_Exit(static_cast<int>(code));
 }
 
+void __stdcall default_system_exit_process(std::uint32_t code) noexcept {
+  ::ExitProcess(code);
+}
+
 const RuntimeMessageExitDependencies kDefaultDependencies = {
     &shutdown_mode_storage,
     &default_shutdown,
@@ -23,6 +32,16 @@ const RuntimeMessageExitDependencies kDefaultDependencies = {
 };
 
 RuntimeMessageExitDependencies dependencies = kDefaultDependencies;
+
+const RuntimeSystemMessageExitDependencies kDefaultSystemDependencies = {
+    &shutdown_mode_storage,
+    &default_shutdown,
+    &default_report_message,
+    &default_system_exit_process,
+};
+
+RuntimeSystemMessageExitDependencies system_dependencies =
+    kDefaultSystemDependencies;
 
 }  // namespace
 
@@ -34,9 +53,26 @@ void reset_runtime_message_exit_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+RuntimeSystemMessageExitDependencies&
+runtime_system_message_exit_dependencies() noexcept {
+  return system_dependencies;
+}
+
+void reset_runtime_system_message_exit_dependencies() noexcept {
+  system_dependencies = kDefaultSystemDependencies;
+}
+
 void __cdecl terminate_with_runtime_message(
     std::uint32_t message) noexcept {
   auto& hooks = runtime_message_exit_dependencies();
+  if (*hooks.shutdown_mode == 1U) hooks.shutdown();
+  hooks.report_message(message);
+  hooks.exit_process(0xFFU);
+}
+
+void __cdecl terminate_with_system_message(
+    std::uint32_t message) noexcept {
+  auto& hooks = runtime_system_message_exit_dependencies();
   if (*hooks.shutdown_mode == 1U) hooks.shutdown();
   hooks.report_message(message);
   hooks.exit_process(0xFFU);

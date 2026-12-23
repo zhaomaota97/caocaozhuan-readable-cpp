@@ -3372,6 +3372,11 @@ if(BUILD_TESTING)
   target_link_libraries(runtime_message_exit_probe PRIVATE caocao_core)
   target_include_directories(runtime_message_exit_probe PRIVATE tests/support)
 
+  add_executable(system_message_exit_probe
+    tests/support/system_message_exit_probe.cpp)
+  target_link_libraries(system_message_exit_probe PRIVATE caocao_core)
+  target_include_directories(system_message_exit_probe PRIVATE tests/support)
+
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)
   target_link_libraries(startup_credits_splash_probe PRIVATE caocao_core)

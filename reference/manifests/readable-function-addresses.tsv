@@ -1219,6 +1219,7 @@ address	name
 0X00481750	compare_case_insensitive
 0X004819E0	move_bytes_copy_bytes
 0X00481980	terminate_with_runtime_message
+0X004819B0	terminate_with_system_message
 0X00482230	dispatch_exception_or_abort
 0X00482430	is_cpp_exception_record
 0X00482770	abort_main_runtime
