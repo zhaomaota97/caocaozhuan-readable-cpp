@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-eight of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 300 functions: 81 in the main module, 108 in
+The remaining inventory is 299 functions: 80 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -107,6 +107,22 @@ python tools\run_display_format_state_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\display_format_state_probe.exe `
   --output verification\display-format-state.json
+```
+
+The character-glyph renderer `draw_character_glyph` is now
+differential-verified with 102 native snapshots. Coverage includes every row of
+the original 0x0048ECF8 ASCII bitmap table, both double-byte lead boundaries,
+both paired-byte stretch modes, signed coordinates, the in/out width behavior
+for unsupported bytes and the three secondary-surface globals in assembly
+order. Every rendered bitmap byte matches. Output SHA-256 is
+`d1c4b0dfa6661c7472e6a13472c62a01fbb7f380cc06879b822fc3c1478293e0`.
+
+```powershell
+python tools\run_draw_character_glyph_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\draw_character_glyph_probe.exe `
+  --output verification\draw-character-glyph.json
 ```
 
 The display-capability initializer `initialize_display_capabilities` is now

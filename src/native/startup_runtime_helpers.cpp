@@ -1,5 +1,6 @@
 #include <caocao/native/startup_runtime_helpers.hpp>
 
+#include <caocao/native/character_glyph.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/runtime_primitives.hpp>
@@ -32,6 +33,10 @@ std::uint32_t __cdecl native_terminate() noexcept {
 
 std::uint32_t __cdecl read_fixed_global_u32(
     const void* address) noexcept {
+  if (reinterpret_cast<std::uintptr_t>(address) ==
+      kMaskedDrawEnableAddress) {
+    return character_glyph_masked_draw_enabled();
+  }
   return field_u32_add_available_actions(address);
 }
 

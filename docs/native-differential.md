@@ -11545,3 +11545,22 @@ python tools\run_display_capability_state_differential.py `
   --output verification\display-capability-state.json
 ```
 
+The character-glyph renderer `draw_character_glyph` (`0x004806E4`) passes
+102 native snapshots. The worker mutes all WINMM and KOEICDA imports,
+executes the original thiscall entry through an ABI-preserving stub, and
+redirects glyph dispatch, secondary-surface configuration and guarded drawing
+to ordered recording callbacks. Coverage includes every printable ASCII row,
+the 0x80 and 0xFE lead-byte boundaries, both paired-byte stretch modes, signed
+coordinates, unsupported low bytes, an 0xFF high byte and the original
+full-width glyph buffer. Every rendered byte, surface argument, width and event
+order matches. Output SHA-256 is
+`d1c4b0dfa6661c7472e6a13472c62a01fbb7f380cc06879b822fc3c1478293e0`.
+
+```powershell
+python tools\run_draw_character_glyph_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\draw_character_glyph_probe.exe `
+  --output verification\draw-character-glyph.json
+```
+

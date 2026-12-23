@@ -32,6 +32,26 @@ using DrawTextExEntry = std::int32_t(__stdcall*)(
     void* device_context, const char* text, std::int32_t count,
     NativeTextRectangle* rectangle, std::uint32_t flags,
     void* parameters) noexcept;
+using CharacterGlyphDispatchEntry = void(__cdecl*)(
+    std::uint32_t character, void* output) noexcept;
+using CharacterGlyphConfigureEntry = void(__cdecl*)(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept;
+using CharacterGlyphMaskedDrawEntry = void(__stdcall*)(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept;
+
+struct CharacterGlyphDrawDependencies {
+  CharacterGlyphDispatchEntry dispatch_double_byte;
+  CharacterGlyphConfigureEntry configure_surface;
+  CharacterGlyphMaskedDrawEntry draw_masked;
+};
+
+struct CharacterGlyphSurfaceParameters {
+  std::uint32_t state;
+  std::uint32_t color;
+  std::uint32_t tail_color;
+};
 
 void set_build_glyph_bitmap_entry(BuildGlyphBitmapEntry entry) noexcept;
 BuildGlyphBitmapEntry get_build_glyph_bitmap_entry() noexcept;
@@ -49,6 +69,14 @@ void set_get_di_bits_entry(GetDIBitsEntry entry) noexcept;
 GetDIBitsEntry get_get_di_bits_entry() noexcept;
 void set_draw_text_ex_entry(DrawTextExEntry entry) noexcept;
 DrawTextExEntry get_draw_text_ex_entry() noexcept;
+CharacterGlyphDrawDependencies& character_glyph_draw_dependencies() noexcept;
+void reset_character_glyph_draw_dependencies() noexcept;
+CharacterGlyphSurfaceParameters character_glyph_surface_parameters() noexcept;
+void set_character_glyph_surface_parameters(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept;
+std::uint32_t character_glyph_masked_draw_enabled() noexcept;
+void set_character_glyph_masked_draw_enabled(std::uint32_t enabled) noexcept;
 
 // Set transparent background mode, preserve the
 // current text color, draw an optional one-pixel shadow by offsetting all four
@@ -65,5 +93,13 @@ void build_double_byte_glyph(
     std::uint32_t character, void* output) noexcept;
 void build_single_byte_glyph(
     std::uint32_t character, void* output) noexcept;
+
+// Select the original fixed-width ASCII glyph or build and expand a double-byte
+// glyph, configure the secondary drawing surface from the three native globals
+// at 0x0048ECE8/0x0048ECEC/0x0048ECF0, then issue the masked 16-pixel-high draw.
+// The third stack argument doubles as the native in/out width.
+void __fastcall draw_character_glyph(
+    void* receiver, void* unused_edx, std::int32_t x, std::int32_t y,
+    std::uint32_t character) noexcept;
 
 }  // namespace caocao::native

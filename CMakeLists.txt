@@ -876,6 +876,20 @@ if(BUILD_TESTING)
     tests/support/character_glyph_probe.cpp)
   target_link_libraries(character_glyph_probe PRIVATE caocao_core)
 
+  add_executable(draw_character_glyph_test
+    tests/draw_character_glyph_test.cpp)
+  target_link_libraries(draw_character_glyph_test PRIVATE caocao_core)
+  target_include_directories(draw_character_glyph_test PRIVATE tests)
+  target_compile_definitions(draw_character_glyph_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME draw_character_glyph
+    COMMAND draw_character_glyph_test)
+
+  add_executable(draw_character_glyph_probe
+    tests/support/draw_character_glyph_probe.cpp)
+  target_link_libraries(draw_character_glyph_probe PRIVATE caocao_core)
+  target_include_directories(draw_character_glyph_probe PRIVATE tests)
+
   add_executable(glyph_bitmap_test tests/glyph_bitmap_test.cpp)
   target_link_libraries(glyph_bitmap_test PRIVATE caocao_core)
   target_compile_definitions(glyph_bitmap_test PRIVATE

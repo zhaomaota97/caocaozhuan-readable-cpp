@@ -1,6 +1,9 @@
 #include <caocao/native/character_glyph.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/pixel_operations.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_runtime_helpers.hpp>
 
 #include <algorithm>
 #include <array>
@@ -15,6 +18,35 @@
 namespace caocao::native {
 
 namespace {
+
+constexpr std::array<std::uint8_t, 0x600> fixed_ascii_glyphs{
+#include "fixed_ascii_glyphs.inc"
+};
+
+CharacterGlyphSurfaceParameters character_glyph_surface_state{
+    0U, 0U, 0U};
+std::uint32_t character_glyph_masked_draw_state = 0U;
+
+void __cdecl default_configure_character_glyph_surface(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  configure_selected_secondary_surface(state, color, tail_color);
+}
+
+void __stdcall default_draw_character_glyph_mask(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept {
+  guarded_masked_draw(x, y, width, height, bitmap);
+}
+
+constexpr CharacterGlyphDrawDependencies kDefaultCharacterGlyphDependencies{
+    &dispatch_double_byte_glyph,
+    &default_configure_character_glyph_surface,
+    &default_draw_character_glyph_mask,
+};
+
+CharacterGlyphDrawDependencies character_glyph_dependencies =
+    kDefaultCharacterGlyphDependencies;
 
 std::int32_t __stdcall system_pat_blt(
     void* device_context, std::int32_t x, std::int32_t y,
@@ -75,6 +107,33 @@ DrawTextExEntry draw_text_ex_entry = &system_draw_text_ex;
 
 BuildGlyphBitmapEntry build_glyph_bitmap_entry =
     &build_double_byte_glyph;
+
+CharacterGlyphDrawDependencies& character_glyph_draw_dependencies() noexcept {
+  return character_glyph_dependencies;
+}
+
+void reset_character_glyph_draw_dependencies() noexcept {
+  character_glyph_dependencies = kDefaultCharacterGlyphDependencies;
+}
+
+CharacterGlyphSurfaceParameters character_glyph_surface_parameters() noexcept {
+  return character_glyph_surface_state;
+}
+
+void set_character_glyph_surface_parameters(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  character_glyph_surface_state = {state, color, tail_color};
+}
+
+std::uint32_t character_glyph_masked_draw_enabled() noexcept {
+  return character_glyph_masked_draw_state;
+}
+
+void set_character_glyph_masked_draw_enabled(
+    std::uint32_t enabled) noexcept {
+  character_glyph_masked_draw_state = enabled;
+}
 
 void set_build_glyph_bitmap_entry(BuildGlyphBitmapEntry entry) noexcept {
   build_glyph_bitmap_entry = entry;
@@ -270,6 +329,34 @@ void build_single_byte_glyph(
       destination[index] = bitmap_data[0x3cU - index * 4U];
     }
   }
+}
+
+void __fastcall draw_character_glyph(
+    void* receiver, void* unused_edx, std::int32_t x, std::int32_t y,
+    std::uint32_t character) noexcept {
+  (void)receiver;
+  (void)unused_edx;
+  auto& dependencies = character_glyph_draw_dependencies();
+  std::array<std::uint8_t, 0x20> glyph;
+  std::uint32_t width = character;
+
+  if (extended_ascii_range(character >> 8U) != 0U) {
+    dependencies.dispatch_double_byte(character, glyph.data());
+    stretch_palette_bytes(glyph.data(), 0);
+    width = 0x10U;
+  } else {
+    const std::uint32_t low_byte = character & 0xffU;
+    if (low_byte >= 0x20U && low_byte <= 0x7fU) {
+      const auto offset = (character - 0x20U) * 0x10U;
+      std::memcpy(glyph.data(), fixed_ascii_glyphs.data() + offset, 0x10U);
+      width = 8U;
+    }
+  }
+
+  const auto surface = character_glyph_surface_parameters();
+  dependencies.configure_surface(
+      surface.state, surface.color, surface.tail_color);
+  dependencies.draw_masked(x, y, width, 0x10, glyph.data());
 }
 
 }  // namespace caocao::native
