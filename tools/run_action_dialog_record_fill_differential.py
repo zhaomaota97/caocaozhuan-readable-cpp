@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "action_dialog_record_fill.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
-PROCEDURES = (0x0046677D, 0x00466B2D)
+PROCEDURES = (0x0046677D, 0x004668E1, 0x00466B2D)
 
 FRIDA_SOURCE = r"""
 const vectors = __VECTORS__;
@@ -81,6 +81,9 @@ function actionByte(index) {
   if (current.function === 0x0046677d) {
     return index % 7 === 3 ? 0xff : (index + 1) & 0x7f;
   }
+  if (current.function === 0x004668e1) {
+    return index % 9 === 4 ? 0xff : (index * 7 + 3) & 0x5f;
+  }
   return index % 5 === 2 ? 0xff : (index * 2 + 1) & 0x7f;
 }
 
@@ -122,7 +125,8 @@ const notifyHook = new NativeCallback(() => {
   return result;
 }, "uint", ["pointer"], "thiscall");
 const insertHook = new NativeCallback((_receiver, action, record) => {
-  const index = record.sub(current.records).toUInt32() / 8;
+  const stride = current.function === 0x004668e1 ? 12 : 8;
+  const index = record.sub(current.records).toUInt32() / stride;
   events += "insert:" + hex32(index) + ":" + hex32(action) + ";";
   return 1;
 }, "uint", ["pointer", "uint", "pointer"], "thiscall");
@@ -147,6 +151,9 @@ const generalFill = new NativeFunction(
 const classFill = new NativeFunction(
     address(0x466b2d), "int",
     ["pointer", "pointer", "uint", "pointer", "int"], "thiscall");
+const selectionFill = new NativeFunction(
+    address(0x4668e1), "int",
+    ["pointer", "pointer", "uint", "pointer", "int"], "thiscall");
 const receiver = Memory.alloc(0x40);
 const rows = [];
 
@@ -158,14 +165,16 @@ for (const vector of vectors) {
   bands = 0;
   notifyCount = 0;
   events = "";
-  const storage = Memory.alloc(0xa00);
-  storage.writeByteArray(new Uint8Array(0xa00).fill(0xcc));
+  const storage = Memory.alloc(0x1000);
+  storage.writeByteArray(new Uint8Array(0x1000).fill(0xcc));
   current.records = storage;
   const general = vector.function === 0x0046677d;
+  const selection = vector.function === 0x004668e1;
   if (vector.fill_values === 0) {
-    const count = general ? 200 : 16;
+    const count = vector.function === 0x00466b2d ? 16 : 200;
+    const stride = selection ? 12 : 8;
     for (let index = 0; index < count; index += 1) {
-      const record = storage.add(index * 8);
+      const record = storage.add(index * stride);
       record.writeU8(actionByte(index));
       record.add(1).writeU8(index & 0xff);
       record.add(2).writeU8((index + 0x20) & 0xff);
@@ -174,13 +183,19 @@ for (const vector of vectors) {
       record.add(5).writeU8(0xa1);
       record.add(6).writeU8(0xa2);
       record.add(7).writeU8(0xa3);
+      if (stride === 12) {
+        record.add(8).writeU8(0xa4);
+        record.add(9).writeU8(0xa5);
+        record.add(10).writeU8(0xa6);
+        record.add(11).writeU8(0xa7);
+      }
     }
   }
   const predicate = vector.predicate_present ? Memory.alloc(4) : ptr(0);
-  const invoke = general ? generalFill : classFill;
+  const invoke = general ? generalFill : selection ? selectionFill : classFill;
   const result = invoke(receiver, storage, vector.filter, predicate,
                         vector.fill_values) >>> 0;
-  const byteCount = general ? 0xa00 : 0x80;
+  const byteCount = general ? 0xa00 : selection ? 0x960 : 0x80;
   const hash = fnv1a(new Uint8Array(storage.readByteArray(byteCount)));
   rows.push("name=" + vector.name + " result=" + hex32(result) +
       " records=" + hex32(hash) + " reads=" + hex32(reads) +

@@ -375,6 +375,51 @@ std::int32_t __fastcall fill_action_dialog_records(
   return inserted;
 }
 
+std::int32_t __fastcall fill_action_dialog_selection_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept {
+  auto& hooks = action_dialog_record_fill_dependencies();
+  auto* const bytes = static_cast<std::uint8_t*>(records);
+  auto* const action_table = reinterpret_cast<void*>(kCommandBindingTable);
+  std::int32_t inserted = 0;
+
+  if (fill_values != 0) {
+    for (std::uint32_t index = 0; index < 200U; ++index) {
+      auto* const record = bytes + index * 12U;
+      record[0] = hooks.read_action_name(action_table, nullptr, index);
+      record[1] = static_cast<std::uint8_t>(index);
+      record[2] = hooks.read_action_kind(action_table, nullptr, index);
+      record[3] = hooks.read_action_extra(action_table, nullptr, index);
+      const auto value = predicate == nullptr
+                             ? 1U
+                             : hooks.evaluate_condition(
+                                   const_cast<void*>(predicate), nullptr,
+                                   record[0]);
+      store_value<std::uint32_t>(record, 4U, value);
+      store_value<std::uint32_t>(record, 8U, 0xffffffffU);
+    }
+  }
+
+  const auto requested_class = static_cast<std::uint8_t>(filter);
+  for (std::uint32_t index = 0; index < 200U; ++index) {
+    auto* const record = bytes + index * 12U;
+    if (record[0] == 0xFFU) continue;
+    const auto condition = reinterpret_cast<const void*>(
+        kConditionTable + static_cast<std::uintptr_t>(record[0]) * 0x19U);
+    const auto condition_class = hooks.condition_band(condition, nullptr);
+    if (condition_class != requested_class && requested_class != 0xFFU) {
+      continue;
+    }
+
+    const auto action = static_cast<std::uint32_t>(
+        hooks.notify_window(receiver, nullptr));
+    (void)hooks.insert_record(receiver, nullptr, action, record);
+    ++inserted;
+  }
+  (void)unused_edx;
+  return inserted;
+}
+
 std::int32_t __fastcall populate_current_class_action_records(
     void* receiver, void* unused_edx, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept {

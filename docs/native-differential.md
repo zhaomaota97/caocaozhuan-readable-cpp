@@ -8994,12 +8994,14 @@ this ledger and in native harnesses for traceability; an implementation such as
 `refresh_action_record_condition_values` must not expose its original address in
 the C++ identifier.
 
-The action-dialog record builders `0x0046677D` and `0x00466B2D` are
-differential-verified with ten native snapshots. The suite replaces the fixed
-record accessors, predicate evaluator, condition-band reader, window
-notification and record insertion boundaries while leaving both native control
-flows intact. It compares ten complete record-buffer digests, dependency call
-counts, notification/insertion event digests and wrapped return counts.
+The action-dialog record builders `0x0046677D`, `0x004668E1` and `0x00466B2D`
+are differential-verified with fifteen native snapshots. The suite replaces the
+fixed record accessors, predicate evaluator, condition-band reader, window
+notification and record insertion boundaries while leaving all three native
+control flows intact. It covers the 200 eight-byte general records, 200
+twelve-byte selection records with their trailing -1 marker and 16 eight-byte
+current-class records. It compares complete record-buffer digests, dependency
+call counts, notification/insertion event digests and wrapped return counts.
 
 ```powershell
 python tools/run_action_dialog_record_fill_differential.py `
@@ -9009,8 +9011,8 @@ python tools/run_action_dialog_record_fill_differential.py `
   --output verification\action-dialog-record-fill.json
 ```
 
-All ten snapshots match with output SHA-256
-`d163600df46516e29fdea7cbc4649a512a514d626d935277b8da8226821946ea`.
+All fifteen snapshots match with output SHA-256
+`69492c75543b5b68fa3b17ad1e2b712a1c44111d8ad62b4a1da2ec24ab5e2544`.
 
 The action-dialog list window procedure `0x0046C065` is differential-verified
 with twenty native snapshots. The suite replaces the primary and list dispatch

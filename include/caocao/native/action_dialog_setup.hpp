@@ -122,6 +122,13 @@ std::int32_t __fastcall fill_action_dialog_records(
     void* receiver, void* unused_edx, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept;
 
+// Fill 200 twelve-byte selection records from the fixed game-record table
+// when requested, preserve the native invalid-selection marker, evaluate each
+// availability value, then insert every matching record and return the count.
+std::int32_t __fastcall fill_action_dialog_selection_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept;
+
 // Fill 16 eight-byte action records from the fixed current-class table when
 // requested, evaluate their availability, then insert every matching record
 // and return the inserted count.

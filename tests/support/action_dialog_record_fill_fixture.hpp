@@ -96,11 +96,15 @@ inline std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t count) {
 }
 
 inline std::uint8_t action_byte(std::uint32_t index) noexcept {
-  const bool general = context().vector->function == 0x0046677DU;
-  if (general) {
+  if (context().vector->function == 0x0046677DU) {
     return index % 7U == 3U
                ? 0xFFU
                : static_cast<std::uint8_t>((index + 1U) & 0x7FU);
+  }
+  if (context().vector->function == 0x004668E1U) {
+    return index % 9U == 4U
+               ? 0xFFU
+               : static_cast<std::uint8_t>((index * 7U + 3U) & 0x5FU);
   }
   return index % 5U == 2U
              ? 0xFFU
@@ -162,16 +166,20 @@ inline std::intptr_t __fastcall notify_window(void*, void*) noexcept {
 inline bool __fastcall insert_record(
     void*, void*, std::uint32_t action,
     const void* record) noexcept {
+  const auto stride =
+      context().vector->function == 0x004668E1U ? 12U : 8U;
   const auto index = static_cast<std::uint32_t>(
       (reinterpret_cast<std::uintptr_t>(record) -
-       reinterpret_cast<std::uintptr_t>(context().records)) / 8U);
+       reinterpret_cast<std::uintptr_t>(context().records)) / stride);
   context().events += "insert:" + hex32(index) + ':' + hex32(action) + ';';
   return true;
 }
 
 inline std::string run(const Vector& vector) {
-  alignas(8) std::array<std::uint8_t, 0xA00> storage;
+  alignas(8) std::array<std::uint8_t, 0x1000> storage;
+  alignas(8) std::array<std::uint8_t, 0x40> receiver;
   storage.fill(0xCCU);
+  receiver.fill(0xCDU);
   auto& current = context();
   current.vector = &vector;
   current.records = storage.data();
@@ -183,9 +191,10 @@ inline std::string run(const Vector& vector) {
   current.events.clear();
 
   if (vector.fill_values == 0U) {
-    const auto count = vector.function == 0x0046677DU ? 200U : 16U;
+    const auto count = vector.function == 0x00466B2DU ? 16U : 200U;
+    const auto stride = vector.function == 0x004668E1U ? 12U : 8U;
     for (std::uint32_t index = 0; index < count; ++index) {
-      auto* const record = storage.data() + index * 8U;
+      auto* const record = storage.data() + index * stride;
       record[0] = action_byte(index);
       record[1] = static_cast<std::uint8_t>(index);
       record[2] = static_cast<std::uint8_t>(index + 0x20U);
@@ -194,6 +203,12 @@ inline std::string run(const Vector& vector) {
       record[5] = 0xA1U;
       record[6] = 0xA2U;
       record[7] = 0xA3U;
+      if (stride == 12U) {
+        record[8] = 0xA4U;
+        record[9] = 0xA5U;
+        record[10] = 0xA6U;
+        record[11] = 0xA7U;
+      }
     }
   }
 
@@ -209,24 +224,28 @@ inline std::string run(const Vector& vector) {
       &insert_record,
   };
   std::uint32_t predicate = 0x13572468U;
-  const auto result = vector.function == 0x0046677DU
-                          ? caocao::native::fill_action_dialog_records(
-                                storage.data() + 0x800U, nullptr,
-                                storage.data(), vector.filter,
-                                vector.predicate_present != 0U
-                                    ? &predicate
-                                    : nullptr,
-                                static_cast<std::int32_t>(vector.fill_values))
-                          : caocao::native::populate_current_class_action_records(
-                                storage.data() + 0x800U, nullptr,
-                                storage.data(), vector.filter,
-                                vector.predicate_present != 0U
-                                    ? &predicate
-                                    : nullptr,
-                                static_cast<std::int32_t>(vector.fill_values));
+  std::int32_t result = 0;
+  if (vector.function == 0x0046677DU) {
+    result = caocao::native::fill_action_dialog_records(
+        receiver.data(), nullptr, storage.data(), vector.filter,
+        vector.predicate_present != 0U ? &predicate : nullptr,
+        static_cast<std::int32_t>(vector.fill_values));
+  } else if (vector.function == 0x004668E1U) {
+    result = caocao::native::fill_action_dialog_selection_records(
+        receiver.data(), nullptr, storage.data(), vector.filter,
+        vector.predicate_present != 0U ? &predicate : nullptr,
+        static_cast<std::int32_t>(vector.fill_values));
+  } else {
+    result = caocao::native::populate_current_class_action_records(
+        receiver.data(), nullptr, storage.data(), vector.filter,
+        vector.predicate_present != 0U ? &predicate : nullptr,
+        static_cast<std::int32_t>(vector.fill_values));
+  }
   caocao::native::reset_action_dialog_record_fill_dependencies();
 
-  const auto bytes = vector.function == 0x0046677DU ? 0xA00U : 0x80U;
+  const auto bytes = vector.function == 0x0046677DU
+                         ? 0xA00U
+                         : vector.function == 0x004668E1U ? 0x960U : 0x80U;
   return "name=" + vector.name + " result=" + hex32(result) +
          " records=" + hex32(fnv1a(storage.data(), bytes)) +
          " reads=" + hex32(current.reads) +

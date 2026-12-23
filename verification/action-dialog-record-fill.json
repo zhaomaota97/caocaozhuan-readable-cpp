@@ -3,11 +3,12 @@
   "suite": "action-dialog-record-fill",
   "nativeImage": "Ekd5.exe",
   "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-  "cxxProbeSha256": "038c88854e651defa895783e6185f4a765aa9ba226f84471f6cab868402cfd65",
-  "vectorCount": 10,
-  "outputSha256": "d163600df46516e29fdea7cbc4649a512a514d626d935277b8da8226821946ea",
+  "cxxProbeSha256": "c163e2db2a719ac2db6d97754fe6703504fa1efa7abfd4f20272049a6299b3a6",
+  "vectorCount": 15,
+  "outputSha256": "69492c75543b5b68fa3b17ad1e2b712a1c44111d8ad62b4a1da2ec24ab5e2544",
   "functions": [
     "0x0046677D",
+    "0x004668E1",
     "0x00466B2D"
   ]
 }
