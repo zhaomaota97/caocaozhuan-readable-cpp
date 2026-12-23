@@ -69,6 +69,7 @@
 | `age_game_status_slots` | Reset the selected status-slot age and increment every other active unsaturated age | `differential-verified` |
 | `align_camera_to_unit` | Read the selected unit record's packed coordinate, derive the current origin and viewport extent bytes using signed truncating division by 0x30, move each byte origin until the signed coordinate lies inside the viewport, return when both bytes are unchanged, and otherwise call `animate_map_origin` with the adjusted origin for a zero dword mode or `set_map_origin` with the original coordinate for every nonzero mode | `differential-verified` |
 | `align_item_rectangle` | Subtract the window-versus-client border dimensions from the caller rectangle, measure the item at receiver offset 0x1C, apply signed native quotient and remainder semantics with the quotient-zero correction, then align modes one through eight in assembly order and return one or return zero without mutation for unsupported modes or a zero item dimension | `differential-verified` |
+| `all_bits` | Return 0xFFFFFFFF from a standalone entry point | `differential-verified` |
 | `allocate_heap_block_default_allocate` | Allocate through the private heap with retry enabled | `differential-verified` |
 | `allocate_heap_block_main` | Allocate a private-heap block using the global retry flag | `differential-verified` |
 | `allocate_heap_block_startup_heap_slot_1` | Retry failed private-heap allocation through the optional callback | `differential-verified` |
@@ -224,6 +225,11 @@
 | `confirm_fixed_dialog` | Initialize the fixed dialog receiver, substitute text address 0x0048E848 for a null second field, open resource 0x0154 through DialogBoxParamA, and return true exactly when the result is 6 | `differential-verified` |
 | `confirm_native_message` | Use the same 128-byte variadic formatting path, show the fixed 0x2035 confirmation dialog and return true exactly when MessageBoxA yields 4 | `differential-verified` |
 | `confirm_quantity_dialog` | In zero mode set a two-tick deadline, wait and play sound 10 with restart 1, then always end the receiver dialog with the quantity byte at +0x40 and discard the result | `differential-verified` |
+| `constant_block_slice_offset` | Return the 32-bit constant 0 from a standalone function | `differential-verified` |
+| `constant_invoke_slot_10` | Return the 32-bit constant 0 from a standalone function | `differential-verified` |
+| `constant_invoke_slot_8` | Return unsigned byte 5 from AL while preserving the upper EAX bits | `differential-verified` |
+| `constant_invoke_slot_9` | Return the 32-bit constant 1 from a standalone function | `differential-verified` |
+| `constant_u16_main_slot_1` | Return unsigned 16-bit constant 1 through AX | `differential-verified` |
 | `constrain_window_layout` | Snap the native surface origin to the 0x30-pixel grid with signed truncating division and write the recovered 15-entry layout object | `differential-verified` |
 | `construct_action_dialog` | Construct primary subobject +8 through `initialize_game_object_initialize_slot_2` and secondary subobject +0x6A0 through `initialize_vtable_initialize`, clear receiver dword zero, cross-link primary+0x50 to secondary through `store_u32_default_store_slot_2` and secondary+0x24 to primary through `store_u32_store`, then return the receiver | `differential-verified` |
 | `construct_action_dialog_container` | Construct subobjects receiver+0xC through `initialize_game_object_initialize_slot_1`, +0xE0 through `initialize_text_layout_object_initialize`, +0x1B0 through `construct_render_table` and +0x27C through `initialize_text_object` in that order, clear dword zero and byte +8, store +0x1B0 at +0xC+0x50 through `store_u32_default_store_slot_2`, then store +0xC at +0x1B0+0x24 through `store_u32_store` and return the receiver | `differential-verified` |
@@ -453,6 +459,15 @@
 | `draw_window_list_item_default` | Read system color 15 and forward the owner-draw item, mode and point to `draw_window_list_item` while discarding the callee result | `differential-verified` |
 | `draw_window_tint` | Draw the three nested decorated window bands selected by the low mode byte | `differential-verified` |
 | `elapsed_timing_ticks` | Return the unsigned number of native 50-tick units elapsed since the recorded epoch with 32-bit wraparound | `differential-verified` |
+| `empty_cdecl_invoke_slot_1` | Standalone ret instruction with no observable result | `differential-verified` |
+| `empty_cdecl_invoke_slot_11` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_12` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_13` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_14` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_15` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_23` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_8` | No-op standalone function that returns void | `differential-verified` |
+| `empty_cdecl_invoke_slot_9` | No-op standalone function that returns void | `differential-verified` |
 | `empty_thiscall_load_thread_file` | No-op thiscall that returns void | `differential-verified` |
 | `enable_game_menu` | Update the fixed command window, top-level menu, submenu entries and checked state in native order before drawing and repainting the game window | `differential-verified` |
 | `enable_map_picture_overlay` | Set the enabled dword to one, reset the minimap frame byte to zero and hide fixed auxiliary window 0x004B5FDC | `differential-verified` |
@@ -562,6 +577,7 @@
 | `hide_tracker_cursor` | Hide the system cursor and clear the tracker visibility field only when it is currently nonzero | `differential-verified` |
 | `hide_unit_frame` | Find the first matching identity among eight stride-0x0C entries, blend ascending mask frames zero through fifteen into the 0x20800 scratch entry at the stored coordinates, restore the base indexed frame, and clear the slot to 0xFFFF with zero coordinates | `differential-verified` |
 | `hit_test_action_dialog_controls` | Read the cursor, strip extended child styles through GetWindowLongA(-16) and GetParent, require control 590 to be enabled and the resolved top-level window to equal receiver+4, then test controls 590/591/592 in order through GetWindowRect and PtInRect and return 0/1/2 or 3 | `differential-verified` |
+| `ignored_return_block_slice_offset` | Return zero and consume two cdecl arguments | `differential-verified` |
 | `image_list_draw` | Draw the holder's indexed image-list icon at the supplied device coordinates with flags zero | `differential-verified` |
 | `image_list_get_icon` | Request an image-list icon using the supplied index and flags and discard the returned handle | `differential-verified` |
 | `image_list_height` | Query an image list's icon size and return its height, or zero when the query fails | `differential-verified` |
