@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "suite": "window-resource-setup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8214a1adc6f5f68ac1090af7ec06758e7f3f380770ccda1524fa100a2f6171a6",
+  "vectorCount": 41,
+  "outputSha256": "e8f176f33417be7256f098e3ea48d5154237f0e404d893b541e4142249436596",
+  "functions": [
+    "0x0045F8CE"
+  ],
+  "importHooks": [
+    "CreateWindowExA",
+    "ClientToScreen"
+  ],
+  "internalHooks": [
+    "0x0047CA88",
+    "0x0047CAE3"
+  ]
+}

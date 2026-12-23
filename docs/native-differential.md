@@ -10872,3 +10872,29 @@ python tools\run_main_window_creation_differential.py `
   --output verification\main-window-creation.json
 ```
 
+The child-window resource initializer `initialize_window_resources`
+(`0x0045F8CE`) is differential-verified with forty-one native snapshots. The
+worker invokes the shipped `__cdecl` entry directly, replaces all seventeen
+class-registration entries, and hooks `CreateWindowExA`, `ClientToScreen`, the
+renderer-surface registration and draw-surface selection. WINMM and KOEICDA
+imports remain muted while the original executable is running. Three success
+vectors cover positive, negative and high-bit offsets together with `INT_MIN`
+and maximum-height geometry; seventeen vectors fail each class registration in
+turn and twenty-one vectors fail each child creation in turn.
+
+Each snapshot compares the exact registration order, failure short circuit,
+all twenty-one class names, the fixed GB2312 SmallMap title bytes, the unique
+SmallMap style, every parent/menu/instance/parameter and wrapped coordinate,
+each fixed surface width and height, each retained global handle, and the
+presence or absence of the final surface-zero selection. All forty-one
+snapshots match with output SHA-256
+`e8f176f33417be7256f098e3ea48d5154237f0e404d893b541e4142249436596`.
+
+```powershell
+python tools\run_window_resource_setup_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\window_resource_setup_probe.exe `
+  --output verification\window-resource-setup.json
+```
+

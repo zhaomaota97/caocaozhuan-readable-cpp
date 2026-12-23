@@ -86,13 +86,23 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred thirty-nine of 2,968 behaviour-bearing native
+Two thousand six hundred forty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 329 functions: 110 in the main module, 108 in
+The remaining inventory is 328 functions: 109 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The child-window resource initializer `initialize_window_resources` is now
+differential-verified with forty-one native snapshots. Every one of the
+seventeen class-registration failures and twenty-one child-creation failures is
+checked at its exact short-circuit point, together with signed client offsets,
+32-bit coordinate wrapping, `INT_MIN` and high-bit maximum sizes, all class
+names and titles, all fixed styles and geometries, every renderer-surface call,
+all twenty-one global handles, and both final draw-surface selections. All
+forty-one snapshots match with output SHA-256
+`e8f176f33417be7256f098e3ea48d5154237f0e404d893b541e4142249436596`.
 
 The application-window constructor `create_main_window` is now
 differential-verified with fourteen native snapshots. The suite covers existing

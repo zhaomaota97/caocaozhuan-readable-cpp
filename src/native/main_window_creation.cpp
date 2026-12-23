@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/window_initialization.hpp>
+#include <caocao/native/window_resource_setup.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -112,10 +113,6 @@ std::uintptr_t __stdcall system_set_timer(
       reinterpret_cast<TIMERPROC>(procedure));
 }
 
-std::uint32_t __cdecl unavailable_resource_setup(void*) noexcept {
-  return 0;
-}
-
 ApplicationWindowState state = {nullptr, nullptr, 640, 480};
 
 constexpr MainWindowCreationDependencies kDefaultDependencies = {
@@ -140,7 +137,7 @@ constexpr MainWindowCreationDependencies kDefaultDependencies = {
     &select_surface_draw_base,
     &resize_game_window,
     &load_cursor_resources,
-    &unavailable_resource_setup,
+    &initialize_window_resources,
     &initialize_session_window,
     &system_set_timer,
 };

@@ -387,6 +387,7 @@ address	state	source	behaviour
 0x0044FA10	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0045F880	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0045F8BF	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
+0x0045F8CE	differential-verified	src/native/window_resource_setup.cpp	Register the seventeen child-window classes in their fixed call order and stop at the first zero result. For each of twenty-one fixed layouts convert its client point through the main window, create the recorded class under the main window with style 0x54000000, default geometry and instance, storing every handle; use the SmallMap title and style 0x80C80000 only at index two. A null child selects draw surface zero and returns zero. Every successful child registers its fixed width and height as surface flags zero; after the final child select surface zero and return one
 0x0047C50E	differential-verified	src/native/trivial_calls.cpp	Loaded fixed object into ECX and called a verified-empty thiscall
 0x0047C638	differential-verified	src/native/trivial_calls.cpp	Call the adjacent verified fixed-object cleanup wrapper
 0x0047439E	differential-verified	src/native/trivial_calls.cpp	Initialize fixed global pair 0x4B69B0 to -1 and zero and discard the object return
