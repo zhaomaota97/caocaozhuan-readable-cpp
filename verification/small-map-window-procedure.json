@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "small-map-window-procedure",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d4e0ca4089757f87f1c47fab233ecdcf3c31eb2cd88684cd919545e64044085e",
+  "vectorCount": 15,
+  "snapshotCount": 15,
+  "outputSha256": "bd1c20fa19486d48e324cce87c38277e76c340a3a68440333f4ccc06c787ba32",
+  "functions": [
+    "0x004603C1"
+  ]
+}

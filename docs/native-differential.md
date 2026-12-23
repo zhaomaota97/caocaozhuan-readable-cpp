@@ -10452,3 +10452,23 @@ python tools\run_packed_effect_event_differential.py `
   --cxx-probe build-win32\Debug\packed_effect_event_probe.exe `
   --output verification\packed-effect-event.json
 ```
+
+The SmallMap window router `route_small_map_window_message`
+(`0x004603C1`) is differential-verified with fifteen native snapshots. The
+suite checks close and destroy hiding, the conditional command hiding path,
+minimap drag movement and capture, right-button drag completion, timer repaint,
+and complete default-procedure return-value forwarding. Native execution
+corrected two ABI details: both drag entry points are thiscall functions with
+two stack arguments and `ret 8`, and mouse movement tests the SmallMap object
+marker rather than the global map-drag state. The button-down path alone checks
+both the active drag state and the object marker. All snapshots match with
+output SHA-256
+`bd1c20fa19486d48e324cce87c38277e76c340a3a68440333f4ccc06c787ba32`.
+
+```powershell
+python tools\run_small_map_window_procedure_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\small_map_window_procedure_probe.exe `
+  --output verification\small-map-window-procedure.json
+```

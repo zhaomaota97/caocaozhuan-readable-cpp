@@ -1,0 +1,16 @@
+name	message	wparam	lparam	marker	drag_active	default_result	expected
+default	00000000	11111111	22222222	00000001	00000001	AABBCCDD	name=default result=aabbccdd events=default=1:00000000:11111111:22222222;
+destroy	00000002	11111111	22222222	00000001	00000001	AABBCCDD	name=destroy result=00000000 events=show=1:00000000;
+close	00000010	11111111	22222222	00000001	00000001	AABBCCDD	name=close result=00000000 events=show=1:00000000;
+mousemove-no-left	00000200	00000000	12345678	00000001	00000001	AABBCCDD	name=mousemove-no-left result=aabbccdd events=default=1:00000200:00000000:12345678;
+mousemove-inactive	00000200	00000001	12345678	00000000	80000001	AABBCCDD	name=mousemove-inactive result=aabbccdd events=marker=1:00000000;default=1:00000200:00000001:12345678;
+mousemove-drag	00000200	00000001	12345678	00000001	80000001	AABBCCDD	name=mousemove-drag result=aabbccdd events=marker=1:00000001;drag=1:1:12345678;default=1:00000200:00000001:12345678;
+lbutton-inactive	00000201	00000001	12345678	00000001	00000000	AABBCCDD	name=lbutton-inactive result=aabbccdd events=active=1:00000000;default=1:00000201:00000001:12345678;
+lbutton-no-marker	00000201	00000001	12345678	00000000	00000001	AABBCCDD	name=lbutton-no-marker result=aabbccdd events=active=1:00000001;marker=1:00000000;default=1:00000201:00000001:12345678;
+lbutton-capture	00000201	00000001	89ABCDEF	80000001	12345678	AABBCCDD	name=lbutton-capture result=aabbccdd events=active=1:12345678;marker=1:80000001;capture=1:1:89abcdef;default=1:00000201:00000001:89abcdef;
+rbutton-finish	00000202	00000001	12345678	00000001	00000001	AABBCCDD	name=rbutton-finish result=aabbccdd events=finish=1;default=1:00000202:00000001:12345678;
+timer	00000311	12345678	22222222	00000001	00000001	AABBCCDD	name=timer result=aabbccdd events=repaint=1:12345678;default=1:00000311:12345678:22222222;
+command-normal	00000111	00000009	22222222	00000001	00000001	AABBCCDD	name=command-normal result=aabbccdd events=default=1:00000111:00000009:22222222;
+command-hide	00000111	00009CBD	22222222	00000001	00000001	AABBCCDD	name=command-hide result=aabbccdd events=show=1:00000000;default=1:00000111:00009cbd:22222222;
+default-high-result	0000007F	FEDCBA98	76543210	00000001	00000001	81234567	name=default-high-result result=81234567 events=default=1:0000007f:fedcba98:76543210;
+minimum	00000003	00000000	00000000	00000001	00000001	00000000	name=minimum result=00000000 events=default=1:00000003:00000000:00000000;
