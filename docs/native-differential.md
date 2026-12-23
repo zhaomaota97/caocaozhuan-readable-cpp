@@ -10674,3 +10674,25 @@ python tools\run_action_parameter_edit_differential.py `
   --output verification\action-parameter-edit.json
 ```
 
+The action-unit reset command dispatcher
+`dispatch_action_unit_reset_command` (`0x0041311C`) is differential-verified
+with twenty-one native snapshots. The suite checks selector order `0x2C`, `2`,
+four selector-four reads and `3`; every word and dword sentinel; the
+non-mode-three status clear with its `0x1000` bias; mode-three single reset
+below, inside and above the synthetic identity range; valid and invalid resolved
+identities; rectangle resets with high selector noise, zero coordinates and the
+`0xFFFF` state fallback; fixed receiver identity; every helper argument and
+ignored helper return; both return statuses; and the unchanged 80-byte command.
+Native execution confirmed that the coordinate and state push sites leave
+unrelated high register bits, while `0x0045A80F` consumes those arguments as
+bytes. All snapshots match with output SHA-256
+`845e8df9d11ecc17c9a853aabad67b88f9d7e43ca4076c4ec9956245dbee4ea0`.
+
+```powershell
+python tools\run_action_unit_reset_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_unit_reset_command_probe.exe `
+  --output verification\action-unit-reset-command.json
+```
+
