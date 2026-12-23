@@ -184,6 +184,7 @@ address	name
 0X00414D15	dispatch_action_unit_condition_command
 0X00414EC4	parse_condition_byte_04
 0X00414F03	parse_condition_byte_11
+0X00414F42	dispatch_action_unit_map_entry_command
 0X004150E7	dispatch_action_command
 0X00415795	store_condition_byte_two
 0X0041581C	select_sequence_status

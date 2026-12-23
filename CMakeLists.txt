@@ -412,6 +412,7 @@ add_library(caocao_core
   src/native/action_unit_placement_command.cpp
   src/native/action_unit_progress_command.cpp
   src/native/action_unit_condition_command.cpp
+  src/native/action_unit_map_entry_command.cpp
   src/native/game_globals.cpp
   src/native/grid_tables.cpp
   src/native/game_lookup_tables.cpp
@@ -4019,6 +4020,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_unit_condition_command
     COMMAND action_unit_condition_command_test)
+
+  add_executable(action_unit_map_entry_command_probe
+    tests/support/action_unit_map_entry_command_probe.cpp)
+  target_link_libraries(action_unit_map_entry_command_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_unit_map_entry_command_probe
+    PRIVATE tests/support)
+
+  add_executable(action_unit_map_entry_command_test
+    tests/action_unit_map_entry_command_test.cpp)
+  target_link_libraries(action_unit_map_entry_command_test
+    PRIVATE caocao_core)
+  target_include_directories(action_unit_map_entry_command_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_unit_map_entry_command_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_unit_map_entry_command
+    COMMAND action_unit_map_entry_command_test)
 
   add_executable(action_dialog_command_fill_probe
     tests/support/action_dialog_command_fill_probe.cpp)

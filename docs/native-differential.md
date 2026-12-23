@@ -10768,3 +10768,30 @@ python tools\run_action_unit_condition_command_differential.py `
   --output verification\action-unit-condition-command.json
 ```
 
+The action-unit map-entry command dispatcher
+`dispatch_action_unit_map_entry_command` (`0x00414F42`) is
+differential-verified with twenty-one native snapshots. The suite checks the
+selector order `0x40`, `2`, `4`; both word sentinels and the complete dword
+sentinel with high-byte noise; `0xFFFF` mode normalization; the separate
+full-width mode-three predicate and its zero, low-byte and high-only results;
+mode-zero identity placement through the fixed holder and three stack
+arguments; modes one and two; configuration indices zero, fourteen, fifteen
+and `0xFFFFFFFF`; the type-one gate; the fixed map-entry base and fixed sound,
+camera, map and timing receivers; the exact configuration stride and record
+offset; byte-truncated coordinates; the bit-three image mask; and the complete
+placement, sound, origin, map refresh, map initialization, deadline and timing
+pump order. Native assembly uses partial `AL`/`CL`/`DL` stores before three
+byte-consuming camera arguments, leaving unrelated high register bits; the
+trace intentionally compares those low argument bytes while retaining every
+semantic byte and every other complete argument. All snapshots match with
+output SHA-256
+`0b2ec2d9b57c6b4c664d6c96435bdce7a2c561f8271de353414cd3b1a117a9da`.
+
+```powershell
+python tools\run_action_unit_map_entry_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_unit_map_entry_command_probe.exe `
+  --output verification\action-unit-map-entry-command.json
+```
+
