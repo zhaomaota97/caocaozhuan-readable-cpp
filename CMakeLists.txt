@@ -3354,6 +3354,22 @@ if(BUILD_TESTING)
   target_link_libraries(status_marker_test PRIVATE caocao_core)
   add_test(NAME status_marker COMMAND status_marker_test)
 
+  add_executable(status_marker_command_probe
+    tests/support/status_marker_command_probe.cpp)
+  target_link_libraries(status_marker_command_probe PRIVATE caocao_core)
+  target_include_directories(status_marker_command_probe
+    PRIVATE tests/support)
+
+  add_executable(status_marker_command_test
+    tests/status_marker_command_test.cpp)
+  target_link_libraries(status_marker_command_test PRIVATE caocao_core)
+  target_include_directories(status_marker_command_test
+    PRIVATE tests/support)
+  target_compile_definitions(status_marker_command_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_marker_command
+    COMMAND status_marker_command_test)
+
   add_executable(campaign_transition_event_test
     tests/campaign_transition_event_test.cpp)
   target_link_libraries(campaign_transition_event_test PRIVATE caocao_core)

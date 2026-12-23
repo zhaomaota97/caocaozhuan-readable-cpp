@@ -11437,7 +11437,7 @@ gate expansions, byte-coordinate 0xFF, asset 0xFE, and repeated writes to one
 cell. Every snapshot compares coordinate count, record order, nine-slot copy
 destinations, loader order, and FNV-1a digests of both resulting map buffers.
 Output SHA-256 is
-`6466fa1045cf6518ee0cae0e5f5ac0fc17bfa54903e5b37047ea251e049ce6d0`.
+`7887498df46a71d2216caf78fc00f391e79800806f584216e42caae06682b7f2`.
 
 ```powershell
 python tools\run_special_terrain_assembly_differential.py `
@@ -11445,6 +11445,29 @@ python tools\run_special_terrain_assembly_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\special_terrain_assembly_probe.exe `
   --output verification\special-terrain-assembly.json
+```
+
+The status-marker command suite verifies `0x00456140` and `0x004567C1` across
+33 native snapshots. It covers low-layer placement and removal, flags, GATE.E5
+nine-cell decoding, adjacent `0x11` marker timing, coordinate wrapping,
+record replacement, all 250 records including the final slot, misses, repeated
+records, and the exact clear/open/decode/close/copy/refresh/wait/destroy order.
+The native trace corrected two translation errors: ownership is closed at
+`0x004192C5` before the tile copy, while the decompressor is destroyed only
+after the refresh and optional wait; and the copy wrapper's first argument is
+the source, not the destination. The resulting report also includes eight
+end-to-end terrain-edit command snapshots. Those snapshots start at
+`0x004166EB`, use its real packed selector decoder and real marker commands,
+compare all map layers, records, effect tiles and ordered side effects, and
+verify that all 32 command bytes are consumed. Output SHA-256 is
+`fc7520c38dda1361af756bab57b04441308e50365775b0ee6b8b04661f7a90d4`.
+
+```powershell
+python tools\run_status_marker_commands_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_marker_command_probe.exe `
+  --output verification\status-marker-commands.json
 ```
 
 The battle-phase state machine `run_battle_phase_state_machine`

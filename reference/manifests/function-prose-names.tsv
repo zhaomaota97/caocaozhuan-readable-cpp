@@ -261,8 +261,6 @@ address	name	provenance
 0X0044F960	store_u32_default_store_slot_1	differential-probe-handler
 0X0044FA1F	camera_relative_tile	differential-probe-handler
 0X00453840	mark_map_cell	differential-probe-handler
-0X00456140	default_apply_combined	recovered-call-target-name
-0X004567C1	default_apply_single	recovered-call-target-name
 0X0045BA9E	store_u8_reset_settings_mode_controls	differential-probe-handler
 0X0045F650	store_u32_default_store_slot_4	differential-probe-handler
 0X0045F710	pointer_self	differential-probe-handler

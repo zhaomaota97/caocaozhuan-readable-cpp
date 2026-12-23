@@ -81,8 +81,14 @@ std::uint32_t __cdecl decompress_resource(
   return 1U;
 }
 
-std::uint32_t __fastcall destroy_resource(
+std::uint32_t __fastcall close_resource(
     std::uint32_t*) noexcept {
+  fixture.trace += "close;";
+  return 1U;
+}
+
+std::uint32_t __fastcall destroy_resource(
+    std::uint32_t*, void*) noexcept {
   fixture.trace += "destroy;";
   return 1U;
 }
@@ -125,6 +131,7 @@ void install() noexcept {
       &clear_resource,
       &open_resource,
       &decompress_resource,
+      &close_resource,
       &destroy_resource,
       &play_sound,
       &set_deadline,

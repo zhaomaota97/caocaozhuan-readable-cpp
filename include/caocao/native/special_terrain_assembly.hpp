@@ -24,7 +24,7 @@ using TerrainLoaderFinishEntry = std::uint32_t (__fastcall*)(
 using TerrainLoaderDestroyEntry = void (__fastcall*)(
     void* loader, void* unused_edx) noexcept;
 using TerrainCopyEntry = void (__cdecl*)(
-    void* destination, const void* source, std::uint32_t length) noexcept;
+    const void* source, void* destination, std::uint32_t length) noexcept;
 
 struct SpecialTerrainAssemblyDependencies {
   TerrainRecordsEntry records;

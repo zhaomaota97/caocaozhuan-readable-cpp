@@ -49,8 +49,10 @@ using StatusMarkerOpenResourceEntry = bool (__cdecl*)(
     void* resource, const char* path) noexcept;
 using StatusMarkerDecompressEntry = std::uint32_t (__cdecl*)(
     void* resource, std::int32_t index, std::uint8_t* output) noexcept;
-using StatusMarkerDestroyResourceEntry = std::uint32_t (__fastcall*)(
+using StatusMarkerCloseResourceEntry = std::uint32_t (__fastcall*)(
     std::uint32_t* resource) noexcept;
+using StatusMarkerDestroyResourceEntry = std::uint32_t (__fastcall*)(
+    std::uint32_t* resource, void* unused_edx) noexcept;
 using StatusMarkerInputWordEntry = std::uint16_t (__cdecl*)() noexcept;
 
 struct StatusMarkerDependencies {
@@ -64,6 +66,7 @@ struct StatusMarkerDependencies {
   StatusMarkerClearResourceEntry clear_resource;
   StatusMarkerOpenResourceEntry open_resource;
   StatusMarkerDecompressEntry decompress_resource;
+  StatusMarkerCloseResourceEntry close_resource;
   StatusMarkerDestroyResourceEntry destroy_resource;
   StatusMarkerSoundEntry play_sound;
   StatusMarkerDeadlineEntry set_deadline;

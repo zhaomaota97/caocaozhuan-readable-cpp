@@ -103,10 +103,10 @@ inline void __fastcall destroy_loader(void*, void*) noexcept {
   event("destroy");
 }
 inline void __cdecl copy(
-    void* destination, const void* source, std::uint32_t length) noexcept {
+    const void* source, void* destination, std::uint32_t length) noexcept {
   static constexpr char digits[] = "0123456789abcdef";
   const auto slot = static_cast<std::uint32_t>(
-      static_cast<std::uint8_t*>(destination) - fixture.image.data());
+      static_cast<const std::uint8_t*>(source) - fixture.image.data());
   event(std::string("copy=") + digits[(slot >> 12U) & 0xfU] +
         digits[(slot >> 8U) & 0xfU] +
         digits[(slot >> 4U) & 0xfU] + digits[slot & 0xfU]);
@@ -157,9 +157,11 @@ inline std::string run(const Vector& vector) {
   caocao::native::reset_special_terrain_assembly_dependencies();
   const auto map_hash = fnv1a(fixture.map.data(), fixture.map.size());
   const auto image_hash = fnv1a(fixture.image.data(), fixture.image.size());
+  const auto tile_hash = fnv1a(fixture.tiles.data(), fixture.tiles.size());
   return "name=" + vector.name + " trace=" + fixture.trace +
       " coordinates=" + std::to_string(fixture.coordinate_count) +
-      " map=" + hex32(map_hash) + " image=" + hex32(image_hash);
+      " map=" + hex32(map_hash) + " image=" + hex32(image_hash) +
+      " tiles=" + hex32(tile_hash);
 }
 
 inline std::uint32_t parse_hex(const std::string& text) {

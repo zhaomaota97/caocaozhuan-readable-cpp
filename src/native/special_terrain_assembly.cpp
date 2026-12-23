@@ -51,7 +51,7 @@ std::uint32_t __fastcall unavailable_finish(void*, void*) noexcept {
   return 0U;
 }
 void __fastcall unavailable_destroy(void*, void*) noexcept {}
-void __cdecl unavailable_copy(void*, const void*, std::uint32_t) noexcept {}
+void __cdecl unavailable_copy(const void*, void*, std::uint32_t) noexcept {}
 
 constexpr SpecialTerrainAssemblyDependencies kDefaultDependencies = {
     &unavailable_records,
@@ -125,9 +125,11 @@ void __cdecl assemble_special_terrain_records() noexcept {
             const auto tile_offset =
                 static_cast<std::uint32_t>(
                     (source_y * map_width + source_x) * kTileBytes);
-            const auto* const source = hooks.resolve_buffer(
+            auto* const source = hooks.resolve_buffer(
                 reinterpret_cast<void*>(kMapTileContainer), nullptr,
                 tile_offset, 0U, 4U);
+            // The recovered copy wrapper passes its first argument through
+            // as the source and its second as the destination.
             hooks.copy(destination, source, kTileBytes);
           }
           destination += kTileBytes;

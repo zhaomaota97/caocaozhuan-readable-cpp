@@ -121,8 +121,8 @@ const destroyLoader = new NativeCallback((_loader) => {
   event('destroy');
 }, 'void', ['pointer'], 'mscdecl');
 
-const copyBytes = new NativeCallback((destination, source, length) => {
-  const slot = (u32(destination) - u32(imageBuffer)) >>> 0;
+const copyBytes = new NativeCallback((source, destination, length) => {
+  const slot = (u32(source) - u32(imageBuffer)) >>> 0;
   event('copy=' + slot.toString(16).padStart(4, '0'));
   destination.writeByteArray(source.readByteArray(u32(length)));
 }, 'void', ['pointer', 'pointer', 'uint'], 'mscdecl');
@@ -186,7 +186,8 @@ function snapshot(vector) {
   assemble();
   return 'name=' + vector.name + ' trace=' + events + ' coordinates=' +
       coordinateCount + ' map=' + wordHex(fnv1a(mapBuffer, 0x10000)) +
-      ' image=' + wordHex(fnv1a(imageBuffer, 0x5100));
+      ' image=' + wordHex(fnv1a(imageBuffer, 0x5100)) +
+      ' tiles=' + wordHex(fnv1a(tileBuffer, 0x900 * 16));
 }
 
 try {

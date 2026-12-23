@@ -1,5 +1,6 @@
 #include <caocao/native/action_terrain_edit_command.hpp>
 
+#include <caocao/native/status_marker.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
@@ -18,12 +19,27 @@ std::uint32_t __fastcall default_select_value(
 }
 
 void __fastcall default_add_terrain(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
+    void*, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t marker, std::uint32_t flag,
+    std::uint32_t set_origin, std::uint32_t skip_effect_side_effects) noexcept {
+  place_status_marker(
+      static_cast<std::uint8_t>(first),
+      static_cast<std::uint8_t>(second),
+      static_cast<std::uint8_t>(marker),
+      static_cast<std::uint8_t>(flag),
+      static_cast<std::int32_t>(set_origin),
+      static_cast<std::int32_t>(skip_effect_side_effects));
+}
 
 void __fastcall default_remove_terrain(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {}
+    void*, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t flag, std::uint32_t set_origin) noexcept {
+  remove_status_marker(
+      static_cast<std::uint8_t>(first),
+      static_cast<std::uint8_t>(second),
+      static_cast<std::uint8_t>(flag),
+      static_cast<std::int32_t>(set_origin));
+}
 
 constexpr ActionTerrainEditCommandDependencies kDefaultDependencies = {
     &default_select_value,

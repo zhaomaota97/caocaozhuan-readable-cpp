@@ -81,7 +81,7 @@ void __cdecl default_set_deadline(std::uint32_t amount) noexcept {
 }
 
 std::uint32_t __fastcall default_destroy_resource(
-    std::uint32_t* resource) noexcept {
+    std::uint32_t* resource, void*) noexcept {
   return destroy_action_record(resource);
 }
 
@@ -97,6 +97,7 @@ StatusMarkerDependencies make_default_dependencies() noexcept {
       &clear_first_u32_and_return,
       &read_lzss_resource,
       &decompress_lzss_resource,
+      &close_owned_handle,
       &default_destroy_resource,
       &default_play_sound,
       &default_set_deadline,
@@ -159,10 +160,10 @@ void load_effect_tiles(
   (void)hooks.open_resource(hooks.resource, kGateResource);
   (void)hooks.decompress_resource(
       hooks.resource, index, view.effect_tiles);
-  (void)hooks.destroy_resource(
+  (void)hooks.close_resource(
       static_cast<std::uint32_t*>(hooks.resource));
 
-  auto* destination = view.effect_tiles;
+  auto* source = view.effect_tiles;
   for (std::int32_t dy = -1; dy <= 1; ++dy) {
     for (std::int32_t dx = -1; dx <= 1; ++dx) {
       const auto candidate_x = static_cast<std::int32_t>(x) + dx;
@@ -172,11 +173,13 @@ void load_effect_tiles(
             (static_cast<std::size_t>(candidate_y) * view.width +
              static_cast<std::size_t>(candidate_x)) *
             kStatusEffectTileBytes;
-        move_bytes_copy_bytes(
-            destination, view.terrain_cells + index_at,
+        // The native wrapper takes the nine-tile effect buffer as source and
+        // writes into the selected terrain block at its second argument.
+        copy_bytes(
+            source, view.terrain_cells + index_at,
             kStatusEffectTileBytes);
       }
-      destination += kStatusEffectTileBytes;
+      source += kStatusEffectTileBytes;
     }
   }
 }
@@ -287,6 +290,8 @@ void __stdcall place_status_marker(
   if (skip_effect_side_effects == 0) {
     optional_effect_wait(0x32U, marker, adjacent);
   }
+  (void)hooks.destroy_resource(
+      static_cast<std::uint32_t*>(hooks.resource), nullptr);
 }
 
 void __stdcall remove_status_marker(
@@ -336,6 +341,10 @@ void __stdcall remove_status_marker(
   view.object_cells[object_index] = view.records[record_index].original;
   auto& record = view.records[record_index];
   record = {kEmpty, kEmpty, kEmpty, kEmpty, kEmpty};
+  if (flag >= 4U) {
+    (void)hooks.destroy_resource(
+        static_cast<std::uint32_t*>(hooks.resource), nullptr);
+  }
 }
 
 }  // namespace caocao::native

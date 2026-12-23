@@ -1,0 +1,34 @@
+name	operation	x	y	marker	flag	set_origin	skip_side_effects	pulse	camera_x	camera_y	setup	width	height	expected
+place_low_origin_bounds	0	2	1	099	0	1	0	0000	0000	0000	0	5	4	state=f746e545 parts=748d02c0:3dea125a:6a34543e:b9fee455:31a425c5:3cc211c5
+place_low_without_origin	0	1	1	099	0	0	0	0000	0030	0060	0	5	4	state=48cdb7e6 parts=f167643c:e5a31f36:7ae1e7f5:b9fee455:31a425c5:3cc211c5
+place_flag_one	0	1	2	077	1	0	0	0000	0000	0000	0	5	4	state=0891d9df parts=abef6ac4:09b88010:2c574651:98b62362:31a425c5:3cc211c5
+place_flag_two	0	1	2	077	2	0	0	0000	0000	0000	0	5	4	state=ad476a82 parts=2bd4622f:827d18b7:2c574651:776d626f:31a425c5:3cc211c5
+place_flag_three	0	3	3	066	3	1	0	0000	0000	0000	0	6	5	state=b32baeb2 parts=8cddf363:2603a14c:1f72a8db:f3d804a4:18d7e9c5:3cc211c5
+place_overwrite_existing	0	2	1	055	0	0	0	0000	0000	0000	1	5	4	state=84d5ccc4 parts=cf374471:350f3516:6a34543e:b9fee455:31a425c5:3cc211c5
+place_full_table	0	2	1	055	0	0	0	0000	0000	0000	5	5	4	state=88222948 parts=811c9dc5:ba7bec5d:d3380481:b9fee455:31a425c5:3cc211c5
+place_effect_c	0	2	1	00c	4	1	0	0000	0000	0000	0	5	4	state=5a4ec7b8 parts=5d28a501:044f6ba8:0e2f70dc:b9fee455:d4ceb0c5:5d54f2c5
+place_effect_f	0	2	1	00f	4	0	0	0000	0000	0000	0	5	4	state=77eb3570 parts=e590dcef:84883753:32a24b69:b9fee455:d4ceb0c5:5d54f2c5
+place_effect_isolated_pulse	0	2	1	011	4	1	0	1000	0000	0000	0	5	4	state=d259d00c parts=cb371013:833bff7d:804f887f:b9fee455:d4ceb0c5:5d54f2c5
+place_effect_adjacent_east_pulse	0	2	1	011	4	1	0	1000	0000	0000	3	5	4	state=e76d0e98 parts=87885a96:833bff7d:a6be6cba:b9fee455:d4ceb0c5:5d54f2c5
+place_effect_adjacent_south_pulse	0	2	1	011	4	1	0	1000	0000	0000	4	5	4	state=b11fb878 parts=87885a96:833bff7d:0492745a:b9fee455:d4ceb0c5:5d54f2c5
+place_effect_skipped_side_effects	0	2	1	011	4	1	1	1000	0000	0000	0	5	4	state=6fa445e7 parts=b7b15440:833bff7d:804f887f:b9fee455:d4ceb0c5:5d54f2c5
+place_effect_corner	0	0	0	00f	6	1	0	0000	0000	0000	0	5	4	state=496c583a parts=2cf14300:6990724d:2f134e5a:b9fee455:c15db1c5:8adbe2c5
+place_camera_byte_wrap	0	2	1	00f	4	0	0	0000	0030	0060	0	5	4	state=f1220890 parts=d65b55cf:84883753:32a24b69:b9fee455:d4ceb0c5:5d54f2c5
+place_capacity_record_end	0	4	2	055	7	1	0	0000	0000	0000	7	6	5	state=544e7069 parts=7829c57f:c84e5152:7d48750b:57b2477d:796c7cc5:2d32fac5
+remove_low	1	2	1	000	2	1	0	0000	0000	0000	1	5	4	state=ff592221 parts=ce2b149a:30f31843:d52c3934:cf3f8988:31a425c5:3cc211c5
+remove_low_no_origin	1	2	1	000	3	0	0	0000	0030	0060	1	5	4	state=d88b5642 parts=d6a33f21:30f31843:d52c3934:cf3f8988:31a425c5:3cc211c5
+remove_effect_isolated	1	2	1	011	4	1	0	1000	0000	0000	1	5	4	state=3f5d744e parts=e9388250:30f31843:d52c3934:b9fee455:97ab5bc5:68d19dc5
+remove_effect_adjacent_east	1	2	1	011	4	1	0	1000	0000	0000	3	5	4	state=f00d5f93 parts=811c9dc5:30f31843:d89c8bd4:b9fee455:31a425c5:3cc211c5
+remove_effect_skipped_side_effects	1	2	1	011	5	0	0	0000	0000	0000	1	5	4	state=50d54289 parts=7278208b:30f31843:d52c3934:b9fee455:3ce753c5:bf0d95c5
+remove_effect_corner	1	0	0	00c	8	1	0	0000	0000	0000	1	5	4	state=a81f7241 parts=cb4f65fe:30f31843:fb65bd9d:b9fee455:3b1d1dc5:643a95c5
+remove_second_match	1	3	2	044	6	1	0	0000	0000	0000	6	6	5	state=80cd7221 parts=e21d67f8:da7c65ed:82c32def:57b2477d:067aa3c5:eb1d21c5
+remove_miss	1	4	3	000	4	1	0	1000	0000	0000	0	5	4	state=0cfa0316 parts=811c9dc5:30f31843:d3380481:b9fee455:31a425c5:3cc211c5
+remove_capacity_record_end	1	4	2	000	7	1	0	0000	0000	0000	7	6	5	state=4d8c2164 parts=2f0d9d9a:30f31843:26c43042:57b2477d:d93a53c5:8384d1c5
+action_add_flag_zero	2	3	4	55	0	0	1	0000	0000	0000	0	A	8	state=600bd7e3 parts=a7ef808f:7915c1f0:d3b2636e:c1b82605:323abdc5:3cc211c5 result=00000001 command=85a3110b consumed=00000020 cursor=00000020
+action_add_flag_one	2	5	2	55	1	0	1	0000	0000	0000	0	A	8	state=7b02ae03 parts=9e94aceb:e52269be:41294b17:7f1b9aca:323abdc5:3cc211c5 result=00000001 command=887f71b2 consumed=00000020 cursor=00000020
+action_add_side_effects	2	2	3	55	2	1	0	0000	0000	0000	0	A	8	state=80bc2850 parts=618dea00:e050e4a6:cc42ad7e:89439387:323abdc5:3cc211c5 result=00000001 command=1382b867 consumed=00000020 cursor=00000020
+action_add_effect_adjacent	2	2	3	21	5	1	1	0000	0000	0000	3	A	8	state=b0dfc331 parts=8d99fde4:c9d65f23:4e36f3d4:c1b82605:8e8480c5:46102ac5 result=00000001 command=81fc1fd5 consumed=00000020 cursor=00000020
+action_add_effect_pulse	2	2	3	11	5	1	0	1000	0000	0000	0	A	8	state=35c9cc78 parts=8dd920ad:f692d453:9c34f534:c1b82605:8e8480c5:46102ac5 result=00000001 command=750b25dc consumed=00000020 cursor=00000020
+action_remove_low	3	3	4	00	1	0	0	0000	0000	0000	1	A	8	state=2514d343 parts=a7ef808f:30f31843:e5d06114:6584d1b8:323abdc5:3cc211c5 result=00000001 command=4f05a3af consumed=00000020 cursor=00000020
+action_remove_low_origin	3	3	4	00	1	1	0	0000	0000	0000	1	A	8	state=ba99375e parts=f86bbf62:30f31843:e5d06114:6584d1b8:323abdc5:3cc211c5 result=00000001 command=479fe776 consumed=00000020 cursor=00000020
+action_remove_effect	3	3	4	00	5	1	0	0000	0000	0000	1	A	8	state=2e1d3ccf parts=2bff9ed6:30f31843:e5d06114:c1b82605:4abdebc5:bf0d95c5 result=00000001 command=e013c1d2 consumed=00000020 cursor=00000020

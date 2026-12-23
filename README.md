@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred seventy-six of 2,968 behaviour-bearing native
+Two thousand six hundred seventy-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 292 functions: 73 in the main module, 108 in
+The remaining inventory is 290 functions: 71 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4233,7 +4233,7 @@ expansion, byte-coordinate 0xFF, asset 0xFE, and repeated writes to one cell.
 Native and C++ snapshots match on all 250 coordinate calls, loader order,
 record order, nine-slot copy destinations, and both resulting map-buffer
 digests. Output SHA-256 is
-`6466fa1045cf6518ee0cae0e5f5ac0fc17bfa54903e5b37047ea251e049ce6d0`.
+`7887498df46a71d2216caf78fc00f391e79800806f584216e42caae06682b7f2`.
 
 ```powershell
 python tools\run_special_terrain_assembly_differential.py `
@@ -4241,6 +4241,24 @@ python tools\run_special_terrain_assembly_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\special_terrain_assembly_probe.exe `
   --output verification\special-terrain-assembly.json
+```
+
+The status-marker commands `place_status_marker` and `remove_status_marker`
+pass 33 native snapshots. The suite verifies low-layer markers, GATE.E5
+nine-cell effects, adjacent-marker timing, coordinate wrapping, the complete
+250-record table, record replacement and misses, and exact resource
+close/destroy ordering. Eight additional snapshots execute the real terrain-edit
+command from `dispatch_action_terrain_edit_command` into the real marker
+commands, compare the complete map, record, marker and effect state, and prove
+that exactly 32 packed command bytes are consumed. Output SHA-256 is
+`fc7520c38dda1361af756bab57b04441308e50365775b0ee6b8b04661f7a90d4`.
+
+```powershell
+python tools\run_status_marker_commands_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_marker_command_probe.exe `
+  --output verification\status-marker-commands.json
 ```
 
 The battle-phase state machine `run_battle_phase_state_machine` passes ten
