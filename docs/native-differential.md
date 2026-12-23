@@ -10472,3 +10472,20 @@ python tools\run_small_map_window_procedure_differential.py `
   --cxx-probe build-win32\Debug\small_map_window_procedure_probe.exe `
   --output verification\small-map-window-procedure.json
 ```
+
+The native command-line tokenizer `tokenize_native_command_line`
+(`0x00483160`) is differential-verified with twenty-seven snapshots. The suite
+compares argument and character counts, every argv offset or null entry, and
+the complete output buffer across empty input, ordinary and quoted arguments,
+embedded and doubled quotes, backslash runs, unmatched quotes, whitespace,
+tab separators, omitted argv or output buffers, and double-byte characters.
+All snapshots match with output SHA-256
+`99420d82b84e90ff9cf2c6994aadcc6c22a47fac13fef01cb75ca495a69c4436`.
+
+```powershell
+python tools\run_command_line_tokenizer_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\command_line_tokenizer_probe.exe `
+  --output verification\command-line-tokenizer.json
+```

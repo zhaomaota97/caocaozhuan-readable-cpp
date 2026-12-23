@@ -36,6 +36,7 @@ add_library(caocao_core
   src/native/packed_map_region_event.cpp
   src/native/packed_effect_event.cpp
   src/native/small_map_window_procedure.cpp
+  src/native/command_line_tokenizer.cpp
   src/native/configuration_window_procedure.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
@@ -5381,6 +5382,17 @@ if(BUILD_TESTING)
   add_executable(small_map_window_procedure_probe
     tests/support/small_map_window_procedure_probe.cpp)
   target_link_libraries(small_map_window_procedure_probe PRIVATE caocao_core)
+
+  add_executable(command_line_tokenizer_test
+    tests/command_line_tokenizer_test.cpp)
+  target_link_libraries(command_line_tokenizer_test PRIVATE caocao_core)
+  target_compile_definitions(command_line_tokenizer_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME command_line_tokenizer COMMAND command_line_tokenizer_test)
+
+  add_executable(command_line_tokenizer_probe
+    tests/support/command_line_tokenizer_probe.cpp)
+  target_link_libraries(command_line_tokenizer_probe PRIVATE caocao_core)
 
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)

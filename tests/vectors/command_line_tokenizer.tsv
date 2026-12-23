@@ -1,0 +1,28 @@
+name	command_hex	argv_enabled	output_enabled	expected
+empty		1	1	name=empty argc=2 chars=1 argv=0,null buffer=00
+empty-no-output		1	0	name=empty-no-output argc=2 chars=1 argv=null,null buffer=null
+plain	666f6f	1	1	name=plain argc=2 chars=4 argv=0,null buffer=666f6f00
+two-tokens	666f6f20626172	1	1	name=two-tokens argc=3 chars=8 argv=0,4,null buffer=666f6f0062617200
+leading-whitespace	2020666f6f09626172	1	1	name=leading-whitespace argc=4 chars=9 argv=0,1,5,null buffer=00666f6f0062617200
+quoted-space	22666f6f2062617222	1	1	name=quoted-space argc=2 chars=8 argv=0,null buffer=666f6f2062617200
+quoted-path	22433a5c50726f6772616d2046696c65735c6122	1	1	name=quoted-path argc=2 chars=19 argv=0,null buffer=433a5c50726f6772616d2046696c65735c6100
+escaped-quote	615c2262	1	1	name=escaped-quote argc=2 chars=5 argv=0,null buffer=615c226200
+paired-quote	226122226222	1	1	name=paired-quote argc=3 chars=4 argv=0,2,null buffer=61006200
+backslashes-before-closing-quote	22615c5c6222	1	1	name=backslashes-before-closing-quote argc=2 chars=5 argv=0,null buffer=615c5c6200
+unmatched-quote	22616263	1	1	name=unmatched-quote argc=2 chars=4 argv=0,null buffer=61626300
+empty-quoted	2222	1	1	name=empty-quoted argc=2 chars=1 argv=0,null buffer=00
+whitespace-only	202020	1	1	name=whitespace-only argc=2 chars=1 argv=0,null buffer=00
+argv-disabled	666f6f20626172	0	1	name=argv-disabled argc=3 chars=8 argv=null buffer=666f6f0062617200
+output-disabled	666f6f20626172	1	0	name=output-disabled argc=3 chars=8 argv=null,null,null buffer=null
+all-optional-disabled	666f6f20626172	0	0	name=all-optional-disabled argc=3 chars=8 argv=null buffer=null
+dbcs-plain	81408140	1	1	name=dbcs-plain argc=2 chars=5 argv=0,null buffer=8140814000
+dbcs-quoted	228140814022	1	1	name=dbcs-quoted argc=2 chars=5 argv=0,null buffer=8140814000
+tab-separated	666f6f09626172	1	1	name=tab-separated argc=3 chars=8 argv=0,4,null buffer=666f6f0062617200
+backslash-run	615c5c5c2262	1	1	name=backslash-run argc=2 chars=7 argv=0,null buffer=615c5c5c226200
+embedded-quotes	22612262226322	1	1	name=embedded-quotes argc=3 chars=5 argv=0,2,null buffer=6100626300
+dbcs-second	666f6f208140626172	1	1	name=dbcs-second argc=3 chars=10 argv=0,4,null buffer=666f6f00814062617200
+dbcs-before-space	81402062	1	1	name=dbcs-before-space argc=3 chars=5 argv=0,3,null buffer=8140006200
+quoted-then-token	22666f6f20626172222062617a	1	1	name=quoted-then-token argc=3 chars=12 argv=0,8,null buffer=666f6f206261720062617a00
+multiple-whitespace	666f6f20202009626172	1	1	name=multiple-whitespace argc=3 chars=8 argv=0,4,null buffer=666f6f0062617200
+backslash-even-before-quote	615c5c2262	1	1	name=backslash-even-before-quote argc=2 chars=6 argv=0,null buffer=615c5c226200
+quoted-escaped-quote	22615c226222	1	1	name=quoted-escaped-quote argc=3 chars=5 argv=0,3,null buffer=615c006200
