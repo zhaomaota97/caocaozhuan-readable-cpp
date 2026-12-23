@@ -146,7 +146,8 @@ inline std::string run(const Vector& vector) {
   };
   caocao::native::rebuild_action_scope(
       fixture.unit.data(),
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.marker)));
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.marker)),
+      0xFFU);
   caocao::native::reset_action_scope_rebuild_dependencies();
   event("selected=" + std::to_string(state.selected_coordinate[0]) + ',' +
         std::to_string(state.selected_coordinate[1]));

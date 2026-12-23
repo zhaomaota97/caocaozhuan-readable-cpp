@@ -48,10 +48,12 @@ void reset_action_scope_rebuild_dependencies() noexcept;
 
 // Clear both action-map tables, let the opposite-group configured units seed
 // their range shapes, apply the action selection's tile accumulator, then
-// reset every selected-action field in native order. The second argument is
-// the caller's EDX value, forwarded unchanged to the action-record variant
-// lookup; it is not a stack selection parameter.
+// reset every selected-action field in native order. The recovered entry
+// consumes one caller-owned stack word. Recovered callers pass 0xFF, but the
+// implementation never reads the value; the callee removes it with `ret 4`.
+// EDX remains an independent register and is forwarded only to dependency
+// probes that verify undefined-register independence.
 void __fastcall rebuild_action_scope(
-    void* unit, void* variant_marker) noexcept;
+    void* unit, void* unused_edx, std::uint32_t ignored_stack_word) noexcept;
 
 }  // namespace caocao::native

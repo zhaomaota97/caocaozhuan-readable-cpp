@@ -158,7 +158,8 @@ void inactive_selection_case() {
   reset_state();
   configure_opposite_unit();
   rebuild_action_scope(
-      unit.data(), reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x102U)));
+      unit.data(), reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x102U)),
+      0xFFU);
 
   check(seen_variant_marker == 0x102U);
   check(clears.size() == 2U);
@@ -184,7 +185,7 @@ void active_selection_case() {
   configure_opposite_unit();
   affordable_result = 1U;
   unit[0x0E] = 5U;
-  rebuild_action_scope(unit.data(), nullptr);
+  rebuild_action_scope(unit.data(), nullptr, 0xFFU);
 
   check(accumulations.size() == 2U);
   check(accumulations[0].linear_index == 1U && accumulations[0].delta == 0x32U);
@@ -197,7 +198,7 @@ void blocking_status_case() {
   configure_opposite_unit();
   affordable_result = 1U;
   unit[0x0E] = 2U;
-  rebuild_action_scope(unit.data(), nullptr);
+  rebuild_action_scope(unit.data(), nullptr, 0xFFU);
   check(accumulations.empty());
   check(selection.action_scope_flag == 0U);
 
@@ -205,14 +206,14 @@ void blocking_status_case() {
   configure_opposite_unit();
   affordable_result = 1U;
   unit[0x0E] = 4U;
-  rebuild_action_scope(unit.data(), nullptr);
+  rebuild_action_scope(unit.data(), nullptr, 0xFFU);
   check(accumulations.empty());
   check(selection.action_scope_flag == 0U);
 }
 
 void no_opposite_configured_unit_case() {
   reset_state();
-  rebuild_action_scope(unit.data(), nullptr);
+  rebuild_action_scope(unit.data(), nullptr, 0xFFU);
   check(expansions.empty());
   check(clears.size() == 2U);
 }

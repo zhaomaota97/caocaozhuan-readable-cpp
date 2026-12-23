@@ -25,7 +25,10 @@ struct FieldActionDependencies {
 FieldActionDependencies& field_action_dependencies() noexcept;
 void reset_field_action_dependencies() noexcept;
 
+// The native entry is a this-call: the state pointer arrives in ECX and the
+// selected action is the sole stack argument, which the callee removes.
 void __fastcall start_field_action(
-    FieldActionState* state, std::uint8_t action) noexcept;
+    FieldActionState* state, void* unused_edx,
+    std::uint8_t action) noexcept;
 
 }  // namespace caocao::native

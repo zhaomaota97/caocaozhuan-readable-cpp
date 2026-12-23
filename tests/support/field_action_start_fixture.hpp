@@ -99,7 +99,8 @@ inline std::string run(const Vector& vector) {
   hooks.begin_transition = &begin_transition;
   hooks.set_object_bits = &set_object_bits;
   hooks.refresh_global_events = &refresh_global_events;
-  start_field_action(&state, static_cast<std::uint8_t>(vector.action));
+  start_field_action(
+      &state, nullptr, static_cast<std::uint8_t>(vector.action));
   current.trace += "state:" + hex32(state.reserved[0]) + ":" +
       hex32(state.source_mode) + ";";
   reset_field_action_dependencies();

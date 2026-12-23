@@ -40,7 +40,7 @@ void reset_field_action_dependencies() noexcept {
 }
 
 void __fastcall start_field_action(
-    FieldActionState* state, std::uint8_t action) noexcept {
+    FieldActionState* state, void*, std::uint8_t action) noexcept {
   auto& hooks = field_action_dependencies();
   if (!hooks.begin_transition(
           reinterpret_cast<void*>(0x00497AF8U), nullptr,
