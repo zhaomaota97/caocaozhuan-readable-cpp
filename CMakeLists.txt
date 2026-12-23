@@ -305,6 +305,7 @@ add_library(caocao_core
   src/native/action_move_commit.cpp
   src/native/action_route_restore.cpp
   src/native/action_scope_rebuild.cpp
+  src/native/action_dispatch_initialization.cpp
   src/native/action_unit_tile_advance.cpp
   src/native/action_records.cpp
   src/native/action_scores.cpp
@@ -1293,6 +1294,19 @@ if(BUILD_TESTING)
     tests/support/action_scope_rebuild_probe.cpp)
   target_link_libraries(action_scope_rebuild_probe PRIVATE caocao_core)
   target_include_directories(action_scope_rebuild_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dispatch_initialization_test
+    tests/action_dispatch_initialization_test.cpp)
+  target_link_libraries(action_dispatch_initialization_test PRIVATE caocao_core)
+  target_include_directories(action_dispatch_initialization_test PRIVATE tests)
+  add_test(NAME action_dispatch_initialization
+    COMMAND action_dispatch_initialization_test)
+
+  add_executable(action_dispatch_initialization_probe
+    tests/support/action_dispatch_initialization_probe.cpp)
+  target_link_libraries(action_dispatch_initialization_probe PRIVATE caocao_core)
+  target_include_directories(action_dispatch_initialization_probe
     PRIVATE tests/support)
 
   add_executable(action_area_fill_test

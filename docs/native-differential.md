@@ -9467,3 +9467,23 @@ python tools\run_sequence_effect_playback_differential.py `
   --cxx-probe build-win32\Release\sequence_effect_playback_probe.exe `
   --output verification\sequence-effect-playback.json
 ```
+
+The action-dispatch initialization routine
+`initialize_action_dispatch_state` (`0x004251E1`) is differential-verified with
+four native snapshots. The harness executes the shipped thiscall routine after
+seeding one fixed unit record and one action-type record, then compares the
+unit and action-record bindings, status/class gate, result and two auxiliary
+dwords, all four cleared buffers, and the dispatch-link global. Coverage
+includes acted and zero actions, zero and nonzero class selectors, status 7
+and status 6, and the maximum byte unit index. Native execution corrected the
+recovery from an all-of gate to the original status-seven **or**
+zero-selector gate. All snapshots match with output SHA-256
+`f85b5c121ac49777b19932620b1c178165e11fe6e58fe0529b6a9ceb221166e7`.
+
+```powershell
+python tools\run_action_dispatch_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dispatch_initialization_probe.exe `
+  --output verification\native-action-dispatch-initialization.json
+```

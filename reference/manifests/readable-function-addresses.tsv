@@ -291,6 +291,7 @@ address	name
 0X00421879	present_scene_event
 0X004218A9	conditional_event_scene
 0X00425349	filter_action_candidates
+0X004251E1	initialize_action_dispatch_state
 0X00425BC2	poll_scrollbar_cursor
 0X00425BE0	dispatch_main_window_pair
 0X00425C0D	scrollbar_interaction_state
