@@ -1,0 +1,13 @@
+name identity x y kind resolved type match_index nested_flags extended origin_low origin_high relative class action_value expected
+identity_0200 200 12 34 0 1 3 0 AABBCCDD 0 00000000 00000000 0000 00 12345678 result=ffffffff events=811c9dc5 record=f15d1a8c nested=f8ca9021 image=8e2fb1c5 toggled=ffffffff
+lookup_missing 0123 02 03 1 0 3 0 AABBCCDD 0 00000000 00000000 0000 00 12345678 result=ffffffff events=545c77b2 record=a9c27efd nested=f8ca9021 image=8e2fb1c5 toggled=ffffffff
+type_two 0124 04 05 0 1 2 0 AABBCCDD 0 00000000 00000000 0000 00 12345678 result=00000001 events=22f7a7c8 record=8e7d6499 nested=f8ca9021 image=8e2fb1c5 toggled=12345678
+nested_miss 0125 04 05 0 1 3 73 AABBCCDD 0 00000000 00000000 0000 00 12345678 result=ffffffff events=91182cb7 record=8e7d6499 nested=a1c90813 image=8e2fb1c5 toggled=ffffffff
+direct_kind_zero 0001 04 05 0 1 3 00 FFFFFFFF 0 00000000 00000000 0000 31 22223333 result=00000001 events=2a48833c record=d2a9fcbc nested=f22a5df4 image=8e2fb1c5 toggled=22223333
+direct_kind_one 0002 06 07 1 1 3 72 0000007F 0 00000000 00000000 0000 32 33334444 result=00000001 events=450a354f record=7ffcd047 nested=e2f24ec8 image=8e2fb1c5 toggled=33334444
+direct_kind_two 0003 08 09 2 1 3 05 0000007C 0 00000000 00000000 0000 33 44445555 result=00000001 events=fead4ef6 record=98257486 nested=eda41336 image=8e2fb1c5 toggled=44445555
+direct_kind_three 0004 0A 0B 3 1 3 06 00000084 0 00000000 00000000 0000 34 55556666 result=00000001 events=411ba437 record=0363d959 nested=ebb25919 image=8e2fb1c5 toggled=55556666
+direct_kind_high 0005 0C 0D 5 1 3 07 000000FF 0 00000000 00000000 0000 35 66667777 result=00000001 events=9fe07ebc record=202a60c8 nested=2922906f image=8e2fb1c5 toggled=66667777
+extended_kind_zero 0007 0A 0B 0 1 3 05 12345678 1 12345678 9ABCDEF0 A1B2 33 13572468 result=00000001 events=4e351358 record=d0e7b78e nested=aa8bc2da image=b45a4dc5 toggled=13572468
+extended_kind_two 0008 0E 0F 2 1 3 00 0000007F 1 FFFFFFF0 01020304 CCDD 0B 24681357 result=00000001 events=9911d69e record=68260b2e nested=9fec4002 image=b45a4dc5 toggled=24681357
+resolved_identity_1ff 01FF 10 11 1 1 1 00 AABBCCDD 0 00000000 00000000 0000 00 77778888 result=00000001 events=b68d83a1 record=aa1fb709 nested=f8ca9021 image=8e2fb1c5 toggled=77778888

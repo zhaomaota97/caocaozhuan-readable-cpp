@@ -11727,3 +11727,26 @@ python tools\run_action_three_slot_update_command_differential.py `
   --output verification\action-three-slot-update-command.json
 ```
 
+The selected-action commit `commit_action_candidate` (`0x004591A1`) passes 12
+native snapshots. The quiet worker calls the shipped stdcall routine while
+redirecting identity resolution, configuration reads, nested lookup, kind
+mapping, animation selection, action initialization, sound, camera, map,
+sprite, image-container, copy, frame, timing and action-toggle dependencies to
+ordered callbacks. Coverage includes the identity boundary, missing records,
+non-type-three records, complete nested-match misses, all five kind mappings,
+both direct and twelve-slice animation paths, high packed coordinates, action
+value forwarding and final state. Native execution corrected two source-level
+assumptions: `0x0045F670` receives its record in `ECX`, and the camera-relative
+tile helper consumes only the packed coordinate word rather than inheriting
+camera pixel bits. The three focused C++ tests also prove that the candidate
+selection command reaches the real commit implementation. Output SHA-256 is
+`3c452c6f73762df857ad9e7e31b7a2be44bd2544f0a10e50336a8444bf8c1575`.
+
+```powershell
+python tools\run_action_candidate_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_commit_probe.exe `
+  --output verification\action-candidate-commit.json
+```
+

@@ -1369,3 +1369,4 @@ address	name
 0X004299BD	refresh_scene_status_selection
 0X00429D71	refresh_status_record_under_cursor
 0X00484AD0	show_owner_relative_message_box
+0X004591A1	commit_action_candidate

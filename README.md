@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred seventy-eight of 2,968 behaviour-bearing native
+Two thousand six hundred seventy-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 290 functions: 71 in the main module, 108 in
+The remaining inventory is 289 functions: 70 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4259,6 +4259,24 @@ python tools\run_status_marker_commands_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\status_marker_command_probe.exe `
   --output verification\status-marker-commands.json
+```
+
+The selected-action commit `commit_action_candidate` passes 12 native snapshots
+covering every identity, configuration-type, nested-match and action-kind
+branch, plus both direct initialization and the complete twelve-slice extended
+animation path. The worker and C++ snapshot compare the ordered dependency
+trace, updated record and nested flags, image buffer and final action toggle.
+The differential corrected the native `ECX` record convention for
+`field_u32_add_available_actions` and the low-word camera-relative coordinate
+input. Output SHA-256
+is `3c452c6f73762df857ad9e7e31b7a2be44bd2544f0a10e50336a8444bf8c1575`.
+
+```powershell
+python tools\run_action_candidate_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_commit_probe.exe `
+  --output verification\action-candidate-commit.json
 ```
 
 The battle-phase state machine `run_battle_phase_state_machine` passes ten

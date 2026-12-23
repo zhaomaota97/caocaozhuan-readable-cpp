@@ -1,5 +1,6 @@
 #include <caocao/native/action_candidate_choice_command.hpp>
 
+#include <caocao/native/action_candidate_commit.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -43,9 +44,9 @@ const std::uint32_t* __fastcall default_nested_value(
 }
 
 std::int32_t __fastcall default_commit_candidate(
-    void*, void*, std::uint32_t, std::uint8_t, std::uint8_t,
-    std::uint8_t) noexcept {
-  return 0;
+    void*, void*, std::uint32_t candidate, std::uint8_t second,
+    std::uint8_t third, std::uint8_t payload) noexcept {
+  return commit_action_candidate(candidate, second, third, payload);
 }
 
 constexpr ActionCandidateChoiceCommandDependencies kDefaultDependencies = {
