@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred seventy-one of 2,968 behaviour-bearing native
+Two thousand six hundred seventy-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 297 functions: 78 in the main module, 108 in
+The remaining inventory is 296 functions: 77 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -158,6 +158,22 @@ python tools\run_status_record_cursor_selection_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\status_record_cursor_selection_probe.exe `
   --output verification\status-record-cursor-selection.json
+```
+
+The active-owner message box wrapper `show_owner_relative_message_box` is now
+differential-verified with ten native snapshots and two invocations per vector.
+Coverage includes lazy loading and caching, failed library and MessageBoxA
+resolution, either owner procedure missing, zero active and popup handles,
+preloaded procedure caches, high-bit handles and the full signed MessageBox
+result. Output SHA-256 is
+`e614c965aeeef03d1000a01e0ee49561f28ccba790df3e9e35e0c669f1e44f68`.
+
+```powershell
+python tools\run_owner_message_box_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\owner_message_box_probe.exe `
+  --output verification\owner-message-box.json
 ```
 
 The display-capability initializer `initialize_display_capabilities` is now

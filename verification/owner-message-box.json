@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "owner-message-box",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8e146b8ee4c36220a0e166deee12ee85f7e3dcfa72b5167081a65dcd92306304",
+  "vectorCount": 10,
+  "snapshotCount": 10,
+  "outputSha256": "e614c965aeeef03d1000a01e0ee49561f28ccba790df3e9e35e0c669f1e44f68",
+  "functions": [
+    "0x00484AD0"
+  ]
+}

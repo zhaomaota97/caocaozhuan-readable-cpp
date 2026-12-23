@@ -1362,3 +1362,4 @@ address	name
 0X00480580	optional_callback
 0X004299BD	refresh_scene_status_selection
 0X00429D71	refresh_status_record_under_cursor
+0X00484AD0	show_owner_relative_message_box

@@ -306,6 +306,7 @@ add_library(caocao_core
   src/native/display_capability_state.cpp
   src/native/scene_status_selection_update.cpp
   src/native/status_record_cursor_selection.cpp
+  src/native/owner_message_box.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3539,6 +3540,19 @@ if(BUILD_TESTING)
     PRIVATE caocao_core)
   target_include_directories(status_record_cursor_selection_probe
     PRIVATE tests/support)
+
+  add_executable(owner_message_box_test
+    tests/owner_message_box_test.cpp)
+  target_link_libraries(owner_message_box_test PRIVATE caocao_core)
+  target_include_directories(owner_message_box_test PRIVATE tests)
+  target_compile_definitions(owner_message_box_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME owner_message_box COMMAND owner_message_box_test)
+
+  add_executable(owner_message_box_probe
+    tests/support/owner_message_box_probe.cpp)
+  target_link_libraries(owner_message_box_probe PRIVATE caocao_core)
+  target_include_directories(owner_message_box_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

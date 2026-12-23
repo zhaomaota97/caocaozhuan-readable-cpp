@@ -11609,3 +11609,22 @@ python tools\run_status_record_cursor_selection_differential.py `
   --output verification\status-record-cursor-selection.json
 ```
 
+The active-owner MessageBox wrapper `show_owner_relative_message_box`
+(`0x00484AD0`) passes ten native snapshots, with the function invoked twice per
+vector. The worker patches only LoadLibraryA and GetProcAddress in the import
+table, redirects the resolved MessageBoxA/GetActiveWindow/GetLastActivePopup
+addresses to recording callbacks, seeds the three native cache globals and
+mutes WINMM/KOEICDA. Coverage includes successful lazy resolution and reuse,
+failed library and MessageBoxA resolution, missing active or popup procedures,
+zero active/popup handles, preloaded caches, high handles and a negative signed
+MessageBox result. Output SHA-256 is
+`e614c965aeeef03d1000a01e0ee49561f28ccba790df3e9e35e0c669f1e44f68`.
+
+```powershell
+python tools\run_owner_message_box_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\owner_message_box_probe.exe `
+  --output verification\owner-message-box.json
+```
+
