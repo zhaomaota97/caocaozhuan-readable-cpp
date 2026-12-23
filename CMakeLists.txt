@@ -340,6 +340,7 @@ add_library(caocao_core
   src/native/action_unit_region_reset.cpp
   src/native/action_unit_selection_commit.cpp
   src/native/action_status_text.cpp
+  src/native/action_row_paint.cpp
   src/native/action_row_render.cpp
   src/native/action_text_render.cpp
   src/native/action_stats.cpp
@@ -735,6 +736,14 @@ if(BUILD_TESTING)
   add_executable(action_row_render_test tests/action_row_render_test.cpp)
   target_link_libraries(action_row_render_test PRIVATE caocao_core)
   add_test(NAME action_row_render COMMAND action_row_render_test)
+
+  add_executable(action_row_paint_test tests/action_row_paint_test.cpp)
+  target_link_libraries(action_row_paint_test PRIVATE caocao_core)
+  add_test(NAME action_row_paint COMMAND action_row_paint_test)
+
+  add_executable(action_row_paint_probe
+    tests/support/action_row_paint_probe.cpp)
+  target_link_libraries(action_row_paint_probe PRIVATE caocao_core)
 
   add_executable(action_panel_message_test
     tests/action_panel_message_test.cpp)

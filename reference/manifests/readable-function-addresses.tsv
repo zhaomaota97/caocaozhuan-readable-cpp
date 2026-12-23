@@ -729,6 +729,7 @@ address	name
 0X004644A6	handle_action_panel_cursor
 0X00464535	find_action_panel_selected_item
 0X00464599	draw_action_panel_item
+0X004646AF	paint_action_row_background
 0X00464994	destroy_fixed_action_panel_objects
 0X004649AF	draw_action_panel_rows
 0X00464A44	attach_action_child_at_origin

@@ -9287,3 +9287,28 @@ includes zero dimensions, both sides of the 48-pixel grid boundary, larger map
 extents, signed wraparound and the fixed 40-pixel height inset. All call and
 surface orders match with output SHA-256
 `016c0a0f359421f433c5c228862b2c76815e03c32a0267819f9220a638d5f2a0`.
+
+The action-row background painter `paint_action_row_background` is
+differential-verified with ten native snapshots. The harness replaces the
+four resource initializers, cleanup registration, rectangle and item-count
+queries, tiled-background primitive, window-coordinate imports, GDI brushes,
+pens, selection, line operations and column-width message while the shipped
+function still owns every branch, ordering and stack-local mutation. Coverage
+includes ordinary rows that intentionally skip tiling, extra rows translated
+through one and two child-owner levels, all four fixed resources, equal
+first/second colour precedence, zero through three columns, selected-grey and
+ordinary separator pens, tiled success and solid-fallback paths, negative
+coordinates, a wrapping 32-bit row-height subtraction and delta
+multiplication, and a wrapping column-width addition. Native execution
+corrected the recovery by proving that tiling and fallback fill are restricted
+to rows at or beyond the item count; existing laid-out rows draw only the
+separator lines. All snapshots match with output SHA-256
+`c1555dc5165d855d2a30965f90098f7477c055442f22cfb5973d0ab7fa54bd3e`.
+
+```powershell
+python tools\run_action_row_paint_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_row_paint_probe.exe `
+  --output verification\native-action-row-paint.json
+```

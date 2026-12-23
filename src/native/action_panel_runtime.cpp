@@ -1,5 +1,6 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
+#include <caocao/native/action_row_paint.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
@@ -258,10 +259,9 @@ void __fastcall default_end_suppressed_layout(
 void __fastcall default_draw_action_row(
     void* object, void*, void* device_context, std::uint32_t row_index,
     std::uint32_t row_color) noexcept {
-  using Entry = void (__fastcall*)(void*, void*, void*, std::uint32_t,
-                                  std::uint32_t) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004646AFU))(
-      object, nullptr, device_context, row_index, row_color);
+  paint_action_row_background(
+      object, device_context, static_cast<std::int32_t>(row_index),
+      row_color);
 }
 
 std::uint32_t __stdcall default_set_text_color(

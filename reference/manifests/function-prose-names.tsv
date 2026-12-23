@@ -272,7 +272,6 @@ address	name	provenance
 0X00463CFB	assign_action_layout_array	native-behaviour-evidence
 0X00463D83	insert_action_request	native-behaviour-evidence
 0X004640CD	relayout_action_panel	native-behaviour-evidence
-0X004646AF	render_action_row	recovered-call-target-name
 0X004663F9	paint_action_dialog_item_default_paint_item	native-behaviour-evidence
 0X00467146	action_record_is_selectable	native-behaviour-evidence
 0X004676EF	refresh_action_dialog_image_list	native-behaviour-evidence
