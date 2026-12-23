@@ -9287,6 +9287,34 @@ python tools\run_unit_class_change_action_differential.py `
   --output verification\native-unit-class-change-action.json
 ```
 
+The item action preparation routine `prepare_unit_item_action` is
+differential-verified with eight native snapshots. The harness executes the
+shipped function and replaces its dependency boundaries, allowing the complete
+control flow to be observed without opening real game resources. Coverage
+includes cancellation, unavailable actions, normal execution, the 500/250 caps,
+class-byte shift wrap, the first and last conditional-table rows and resource
+open failure. The snapshots compare unit and action records, class lookup order,
+requirement reads, render progress, two sixteen-frame animation passes, tint
+sequences, movement preparation, map refresh and every cleanup boundary.
+
+Disassembly corrected two implementation-level mistakes that a compile-only
+check would miss. The first row reads a unit-action class through the unit's
+action index rather than reading the unit record directly, and the native
+sixteen-frame loops each perform one deadline-and-pump operation rather than a
+separate wait followed by a pump. The shared object load helper also had its
+copy direction reversed, which silently zeroed object bytes while reading them.
+
+```powershell
+python tools\run_unit_item_action_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\unit_item_action_probe.exe `
+  --output verification\unit-item-action.json
+```
+
+All eight snapshots match with output SHA-256
+`61d6893d2c2af4b37be3cd5978b9a164617fc652e0825b9eedf5af6614d36e03`.
+
 The icon image-list constructor `construct_icon_image_list` is
 differential-verified with twelve native snapshots. The harness drives the
 shipped thiscall routine directly and replaces only the bitmap loader, mask

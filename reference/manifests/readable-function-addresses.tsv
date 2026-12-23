@@ -248,6 +248,7 @@ address	name
 0X0041CCDF	resolve_action_unit_attack
 0X0041CE3D	resolve_action_unit_movement
 0X0041D080	prepare_unit_class_change_action
+0X0041D4DB	prepare_unit_item_action
 0X0041DBBC	initialize_action_sound_state
 0X0041DC43	dispatch_action_sound
 0X0041DF70	action_record_class
