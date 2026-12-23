@@ -1,0 +1,10 @@
+case	saved_mode	state_seed	state_byte	initialized_state_byte	state_second	state_third	dismissed_initial	drain_pattern	status_word	viewport_initial	fixed_window	final_state_byte
+zero-one-drain	00000000	11	00	00	22	33	01	00000001	0000	11223344	004B5FD8	07
+zero-queue-empty	00000000	21	00	00	44	55	00	00000000	0000	22334455	004B5FD9	08
+initialized-nonzero	00000000	31	00	05	66	77	01	00000003	0000	33445566	004B5FDA	09
+resume-mode	00000001	41	00	00	88	99	00	00000001	0000	44556677	004B5FDB	0A
+status-high-camera	00000000	51	00	00	AA	BB	01	00000000	8000	DEADBEEF	004B5FDC	0B
+status-low-no-camera	00000000	61	00	00	CC	DD	00	00000000	7FFF	DEADBEEF	004B5FDD	0C
+status-full-mask	FFFFFFFF	71	00	00	EE	FF	01	00000000	FFFF	01020304	004B5FDE	0D
+three-drains	00000000	81	00	00	12	34	00	00000007	4000	05060708	004B5FDF	0E
+return-after-final	00000000	91	00	00	56	78	01	00000001	0001	090A0B0C	004B5FE0	FE

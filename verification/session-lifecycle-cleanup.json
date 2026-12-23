@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "session-lifecycle-cleanup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6bf770915766c5a39e1d681a2ee93666e93887c28d314dcaa243a1acf577411d",
+  "vectorCount": 9,
+  "outputSha256": "dcaa8d31bb6f5903336ef853018c7d7509ab6759d83be78b5f1ac56a2b2da725",
+  "functions": [
+    "0x0044F053"
+  ]
+}

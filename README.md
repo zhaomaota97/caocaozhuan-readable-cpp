@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-two of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 306 functions: 87 in the main module, 108 in
+The remaining inventory is 305 functions: 86 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3340,6 +3340,14 @@ and unavailable-cost branches, all class and formatter output controls, and the
 collapsed 38-row skill mapping that enables the 27 mapped controls once each.
 Output SHA-256 is
 `b86f843de13c204e48a5da71848205655d0e28773b5613069ad83a2c6a0a4f74`.
+
+The session lifecycle cleanup `run_session_lifecycle_cleanup` is
+differential-verified with nine native snapshots. It preserves the saved-mode
+branch, the post-initialization queue-loop gate, the exact fixed scene and title
+receivers, the ordered weather/overlay/notice teardown chain, the status-bit
+camera branch and the final saved-mode handoff. The suite also verifies that the
+returned state byte is read after the final lifecycle step. Output SHA-256 is
+`dcaa8d31bb6f5903336ef853018c7d7509ab6759d83be78b5f1ac56a2b2da725`.
 
 The dialog drag handler `handle_dialog_drag_message` is differential-verified with eight native
 snapshots. It covers capture-gated movement, signed packed coordinates,

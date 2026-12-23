@@ -5087,6 +5087,26 @@ python tools\run_unit_detail_dialog_population_differential.py `
 All twelve snapshots match with output SHA-256
 `b86f843de13c204e48a5da71848205655d0e28773b5613069ad83a2c6a0a4f74`.
 
+The session lifecycle cleanup `0x0044F053` is verified with nine native
+snapshots. The runner replaces every internal call edge reached by the procedure
+and the `ShowWindow` import, while preserving the original direct global reads
+and writes for the saved mode, dismissed flag and fixed window. It compares the
+resume/reset branch, the queue gate after initialization, two- and three-entry
+drain sequences, exact fixed scene and title receivers, the weather, overlay,
+receiver-pair, notice and title activation order, status bit `0x8000`, viewport
+clearing and the state byte read after the final cleanup callback:
+
+```powershell
+python tools\run_session_lifecycle_cleanup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\session_lifecycle_cleanup_probe.exe `
+  --output verification\session-lifecycle-cleanup.json
+```
+
+All nine snapshots match with output SHA-256
+`dcaa8d31bb6f5903336ef853018c7d7509ab6759d83be78b5f1ac56a2b2da725`.
+
 The rich-edit message dispatcher `0x0046EBC7` and mode switch `0x0046EDBA` are
 verified with eleven native snapshots. The runner supplies the two inline editor
 objects at receiver `+0x18` and `+0x68`, replaces their virtual slot `+0x24`

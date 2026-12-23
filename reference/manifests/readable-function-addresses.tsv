@@ -621,6 +621,7 @@ address	name
 0X0044EBFD	process_battle_phase
 0X0044ED5B	prompt_and_save_state
 0X0044ED93	execute_battle_phase_cycle
+0X0044F053	run_session_lifecycle_cleanup
 0X0044F153	write_unit_state
 0X0044F384	read_unit_state
 0X0044F5BE	write_state_stream
