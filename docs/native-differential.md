@@ -9487,3 +9487,24 @@ python tools\run_action_dispatch_initialization_differential.py `
   --cxx-probe build-win32\Release\action_dispatch_initialization_probe.exe `
   --output verification\native-action-dispatch-initialization.json
 ```
+
+The action effect sequence `play_action_effect_sequence` (`0x00421CE5`) is
+differential-verified with four native snapshots. The harness executes the
+shipped routine while replacing only the container-extent, resource-load,
+single-record-add, render-loop and scene-destroy boundaries. Coverage includes
+all eight fixed effect classes, a failed append, duplicate classes, an early
+0xFF receiver terminator, the exact MEFF.E5 scene indices, the 0x74 scan limit,
+the once-per-nonempty-group presentation gate and unconditional cleanup.
+Native execution confirmed that the resource index enters the callee as a
+byte value; its undefined upper register bits are not part of the routine's
+contract and are therefore modelled by a `uint8_t` parameter. All snapshots
+match with output SHA-256
+`be8a14b5eb06aedffb6ae080547a64fff432f3fae498656c0888cc261f562037`.
+
+```powershell
+python tools\run_action_effect_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_effect_sequence_probe.exe `
+  --output verification\native-action-effect-sequence.json
+```

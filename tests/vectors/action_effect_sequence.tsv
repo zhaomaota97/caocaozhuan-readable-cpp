@@ -1,0 +1,5 @@
+name	ids	effects	fail_id
+all-groups	01,02,03,04,05,06,07,08	40,71,72,74,70,6f,af,80	ff
+failed-class	01,02,03,04,05,06,07,08	40,71,72,74,70,6f,af,80	07
+duplicate-class	09,0a,0b,0c	40,40,71,71	ff
+early-termination	11,12,ff,13	80,af,40,71	ff
