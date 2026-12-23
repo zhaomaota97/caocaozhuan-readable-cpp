@@ -109,6 +109,7 @@ add_library(caocao_core
   src/native/action_region_reset_command.cpp
   src/native/unit_action_record_initialization.cpp
   src/native/unit_action_growth.cpp
+  src/native/unit_position_marker.cpp
   src/native/action_unit_commit_command.cpp
   src/native/action_text_command_dispatch.cpp
   src/native/action_status_dispatch.cpp
@@ -3128,6 +3129,19 @@ if(BUILD_TESTING)
     tests/support/unit_action_growth_probe.cpp)
   target_link_libraries(unit_action_growth_probe PRIVATE caocao_core)
   target_include_directories(unit_action_growth_probe PRIVATE tests/support)
+
+  add_executable(unit_position_marker_test
+    tests/unit_position_marker_test.cpp)
+  target_link_libraries(unit_position_marker_test PRIVATE caocao_core)
+  target_include_directories(unit_position_marker_test PRIVATE tests/support)
+  target_compile_definitions(unit_position_marker_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_position_marker COMMAND unit_position_marker_test)
+
+  add_executable(unit_position_marker_probe
+    tests/support/unit_position_marker_probe.cpp)
+  target_link_libraries(unit_position_marker_probe PRIVATE caocao_core)
+  target_include_directories(unit_position_marker_probe PRIVATE tests/support)
 
   add_executable(action_unit_commit_command_test
     tests/action_unit_commit_command_test.cpp)

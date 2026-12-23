@@ -530,8 +530,8 @@ address	name
 0X00442613	initialize_unit_record
 0X0044268C	place_unit_coordinate_if_available
 0X004429F9	apply_action_growth_request
-0X00442ABB	refresh_forwarded_record
-0X00442AE4	forward_default_refresh_map
+0X00442ABB	refresh_unit_position_marker
+0X00442AE4	clear_unit_position_marker
 0X00442B03	apply_unit_map_position
 0X00442BF6	write_class_state
 0X00442E26	read_class_state

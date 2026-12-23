@@ -3919,3 +3919,26 @@ python tools\run_unit_action_growth_differential.py `
   --cxx-probe build-win32\Release\unit_action_growth_probe.exe `
   --output verification\unit-action-growth.json
 ```
+
+The unit position-marker pair `refresh_unit_position_marker` and
+`clear_unit_position_marker` is differential-verified with twelve
+native snapshots. The worker calls both shipped thiscall functions directly,
+replaces the cdecl occupancy writer and thiscall action-map refresh with ordered
+recording callbacks, and mutes every WINMM and KOEICDA import. Coverage includes
+the first and last valid unit indices, absent-unit boundaries, the `0xFF`
+sentinel, high input noise, low-byte unit and coordinate truncation, and the
+deliberately different side-effect sequence of refresh versus clear.
+
+Every snapshot compares the complete pre-patterned `0x80`-byte record, both
+coordinate bytes, the complete unit-index argument after native byte semantics,
+both receiver kinds, and the exact writer-then-refresh order. All twelve
+snapshots match with output SHA-256
+`78ebdfe8afdfe1bebbc791683e9b3fc04b306d261bad36916513bb63c5ddbea1`.
+
+```powershell
+python tools\run_unit_position_marker_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\unit_position_marker_probe.exe `
+  --output verification\unit-position-marker.json
+```

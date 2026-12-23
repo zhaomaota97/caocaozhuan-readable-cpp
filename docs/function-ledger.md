@@ -196,6 +196,7 @@
 | `clear_status_record` | Clear the resolved record's active word, additionally clear the selected status word for identifier 0x1000, and return 0 or the 0xFFFF miss sentinel | `differential-verified` |
 | `clear_text_conversion_state` | Clear the 257-byte text conversion block and six code-page state fields | `differential-verified` |
 | `clear_u32` | Clear the 32-bit field at object offset 0x14 | `differential-verified` |
+| `clear_unit_position_marker` | Forward the byte coordinate pointer at receiver +6 and the 0xFF absence sentinel to write_unit_occupancy_marker through the cdecl occupancy edge, then return without refreshing the action map | `differential-verified` |
 | `close_action_dialog` | Hide the secondary action dialog then invoke the fixed session-close sequence `reset_title_window` | `differential-verified` |
 | `close_avi_player` | Unhook the AVI window hook, close MCI playback, clear both player flags, invalidate and update the client window when active | `differential-verified` |
 | `close_fixed_avi_player` | Close the fixed AVI player, rebuild the surface palette and preserve the close result | `differential-verified` |
@@ -565,7 +566,6 @@
 | `format_signed_radix_main` | Format a signed value with a decimal sign before formatting | `differential-verified` |
 | `format_window_text` | Format the cdecl variable arguments with wvsprintfA into an uninitialized 256-byte native stack buffer, ignore the formatter result, pass the buffer to SetWindowTextA and ignore that result | `differential-verified` |
 | `forward_default_read_at` | Seek the receiver with the first argument and mode zero through `seek_file`, then read through `read_file_default_read_file` with the remaining arguments and preserve the read return value | `differential-verified` |
-| `forward_default_refresh_map` | Forward receiver +6 and 0xFF to `write_unit_occupancy_marker` | `differential-verified` |
 | `forward_dialog_message` | On WM_COMMAND end the dialog at receiver +4 with the low wparam word, then always forward the complete message arguments through virtual slot +4 and return its complete result | `differential-verified` |
 | `free_heap_block_default_free_heap_block` | Free a private heap block through the native one-argument wrapper | `differential-verified` |
 | `free_heap_block_main` | Return a managed page block or release an external private-heap block | `differential-verified` |
@@ -941,7 +941,6 @@
 | `refresh_cursor_fields` | Poll fixed cursor tracker 0x00497FB0, read dword +0x18 and store it at receiver +0x1B70, then read dword +0x1C and store it at receiver +0x1B74 in that order | `differential-verified` |
 | `refresh_editor_condition` | Test the global mode predicate for any nonzero complete result, then store value 6 at fixed receiver 0x004B3D08 and refresh fixed receiver 0x004B4250 in that order, or perform no calls for zero | `differential-verified` |
 | `refresh_effect_area_preview` | Create the temporary 0x104-byte resource object, read record byte +0x0D and replace 0xFF with one, open EFFAREA.E5 and decode that index into receiver +0x1024, close the file handle, hide fixed window 0x004B5FFC, select surface 0x0C in mode seven with zero configuration, draw the fixed effect-area dimensions, restore surface zero and destroy the resource object | `differential-verified` |
-| `refresh_forwarded_record` | Forward receiver +6 and receiver byte +4 with the receiver's original high register bytes to `write_unit_occupancy_marker`, then return `refresh_action_map` called with the original receiver | `differential-verified` |
 | `refresh_hit_area_preview` | Create the temporary 0x104-byte resource object, read record byte +0x0C and replace 0xFF with 0x10, open HITAREA.E5 and decode that index into receiver +0x24, close the file handle, hide fixed window 0x004B5FF8, select surface 0x0B in mode seven with zero configuration, draw the fixed hit-area dimensions, restore surface zero and destroy the resource object | `differential-verified` |
 | `refresh_loaded_palette` | Forward the loaded-palette animation refresh entry | `differential-verified` |
 | `refresh_map_region_default_refresh_map` | Refresh the complete map region from signed pixel origins at offsets 0x14 and 0x18, passing the full truncating signed division results to `render_map_region` | `differential-verified` |
@@ -959,6 +958,7 @@
 | `refresh_surface_bitmap` | Create a temporary DISPLAY DC, choose the rebuild path by full-width depth comparison, delete the DC and return the stored bitmap handle | `differential-verified` |
 | `refresh_surface_rectangle` | Fill the selected surface and merge its full width/height rectangle into the dirty extent | `differential-verified` |
 | `refresh_unit_info_preview` | Refresh fixed control 0x523 and the selected 0x46-byte record name at 0x522, attach control 0x526 to the tracker at receiver +0x2028, move that tracker to the fixed image-list value and record byte +0x10, write the class-name pointer from 0x0048BD40 and movement byte +0x0E, format record +0x96 into control 0x525, then invoke the hit-area refresh, effect-area refresh, preview layout and surface-zero selection in native order | `differential-verified` |
+| `refresh_unit_position_marker` | Read the byte unit index at receiver +4 and pass it with the byte coordinate pointer at receiver +6 to the cdecl occupancy writer, then call the thiscall action-map refresh with the original receiver in that order, preserving byte truncation and both dependency receivers | `differential-verified` |
 | `refresh_window_surface` | For a positive count, capture the client rectangle into retry-suspended heap storage, resize surface 0x18 through `resize_raw_surface`, initialize and publish the surface through message 0x172, hide companion 0x0C, restore surface selection and release the capture buffer | `differential-verified` |
 | `refresh_window_thumb` | Redraw a changed progress thumb from the native progress position before repainting the zero band | `differential-verified` |
 | `register_action_dialog_command` | Subtract 0x57 from the low command byte, fill the corresponding stride-eight action slot at receiver plus 0x50, and dispatch its pointer through `dispatch_window_action` | `differential-verified` |
