@@ -3,6 +3,7 @@
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_sound_state.hpp>
 #include <caocao/native/action_unit_attack_sequence.hpp>
+#include <caocao/native/action_unit_movement_sequence.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 
@@ -20,9 +21,7 @@ void __fastcall default_attack(
 }
 
 void __fastcall default_movement(void* state, void* unused_edx) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041CE3DU))(
-      state, unused_edx);
+  resolve_action_unit_movement(state, unused_edx);
 }
 
 void __fastcall default_property(void* state, void* unused_edx) noexcept {

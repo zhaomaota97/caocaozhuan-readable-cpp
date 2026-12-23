@@ -9208,6 +9208,28 @@ python tools\run_action_unit_attack_sequence_differential.py `
 All seven snapshots match with output SHA-256
 `4aefa37f51cb734fde6f2d1bff4601da81bddfa8b1da55e9b2a45e226b454868`.
 
+The action-unit movement resolver `resolve_action_unit_movement` is
+differential-verified with six native snapshots against `Ekd5.exe`. The harness
+replaces every exercised child operation while the original function still
+selects the range-four movement action, publishes the unit record, gates
+availability, copies coordinates and updates the movement cap. Coverage
+includes the `0xFF` selection sentinel, unavailable upgrades, success, zero
+delta, a full-width high delta and a wrapping movement total. Native execution
+corrected a recovery error: the resolver uses only the low byte returned by
+the display-delta operation for the card and movement cap, while preserving
+the full-width current movement value.
+
+```powershell
+python tools\run_action_unit_movement_sequence_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\action_unit_movement_sequence_probe.exe `
+  --output verification\native-action-unit-movement-sequence.json
+```
+
+All six snapshots match with output SHA-256
+`85057dfca25d7379d5456b352729574554c9438196b9bdfd7b05054dce9eebb5`.
+
 The configured unit-action refresh `refresh_configured_unit_actions_and_map`
 is differential-verified with six native snapshots. The harness replaces the
 eight dependency entries while the original function still scans all 115 unit
