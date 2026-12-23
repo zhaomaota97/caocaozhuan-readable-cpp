@@ -1285,3 +1285,4 @@ address	name
 0X00415F65	dispatch_packed_effect_event
 0X004603C1	route_small_map_window_message
 0X00483160	tokenize_native_command_line
+0X00412DD6	apply_packed_configuration_override

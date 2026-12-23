@@ -10489,3 +10489,19 @@ python tools\run_command_line_tokenizer_differential.py `
   --cxx-probe build-win32\Debug\command_line_tokenizer_probe.exe `
   --output verification\command-line-tokenizer.json
 ```
+
+The packed configuration override `apply_packed_configuration_override`
+(`0x00412DD6`) is differential-verified with sixteen native snapshots. The
+suite compares all six ordered selector reads, early sentinel returns, high-word
+truncation, selector range limits, `0xFFFF` normalization, the identifier scan
+from record `0x0F` through `0x72`, the exact configuration base and match index,
+and all five record writes. All snapshots match with output SHA-256
+`41673fc82c5d85444e940c2d4d991f4a38f333dd65022a8c9c23f1f145b1de75`.
+
+```powershell
+python tools\run_packed_configuration_override_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\packed_configuration_override_probe.exe `
+  --output verification\packed-configuration-override.json
+```
