@@ -83,6 +83,20 @@ std::int32_t __fastcall populate_action_records(
       receiver, nullptr, records, filter, predicate, fill_values);
 }
 
+std::int32_t __fastcall fill_selection_records(
+    void* receiver, void*, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept {
+  return fill_action_dialog_selection_records(
+      receiver, nullptr, records, filter, predicate, fill_values);
+}
+
+std::int32_t __fastcall fill_class_selection_records(
+    void* receiver, void*, void* records, std::uint32_t filter,
+    const void* predicate) noexcept {
+  return fill_action_class_selection_records(
+      receiver, nullptr, records, filter, predicate);
+}
+
 constexpr ActionDialogSetupDependencies kDefaultDependencies = {
     &system_send_message,
     &system_set_focus,
@@ -93,6 +107,8 @@ constexpr ActionDialogSetupDependencies kDefaultDependencies = {
     &fill_commands,
     &layout,
     &populate_action_records,
+    &fill_selection_records,
+    &fill_class_selection_records,
 };
 
 ActionDialogSetupDependencies dependencies = kDefaultDependencies;
@@ -344,6 +360,39 @@ void __fastcall initialize_action_dialog_record_order(
   (void)hooks.populate_action_records(
       receiver, nullptr, bytes + kCurrentOffset, 0xffU, nullptr, 1);
   hooks.set_current(receiver, nullptr, 0, 0);
+  hooks.layout(receiver, nullptr);
+}
+
+void __fastcall initialize_class_action_dialog_records(
+    void* receiver, void*) noexcept {
+  auto& hooks = dependencies;
+  auto* const bytes = static_cast<std::uint8_t*>(receiver);
+  if (bytes[kModeOffset] == 0U) {
+    constexpr std::array<std::uint32_t, 7> kActionOrder = {
+        0, 12, 3, 5, 1, 2, 10,
+    };
+    hooks.initialize_list_action_dialog_setup_dependencies(
+        receiver, nullptr, 7, kActionOrder.data());
+    hooks.reset_menu(receiver, nullptr);
+  } else {
+    hooks.send_message(
+        load_value<void*>(receiver, kWindowOffset), kRebuildMessage, 0, 0);
+  }
+  (void)hooks.fill_selection_records(
+      receiver, nullptr, bytes + 0x50U, 0xffU, nullptr, 1);
+  hooks.set_current(receiver, nullptr, 0, 0);
+  std::int32_t inserted = 0;
+  std::uint8_t filter = 0;
+  while (filter < 3U) {
+    const auto output_index =
+        static_cast<std::uint32_t>(inserted) + 200U;
+    const auto offset = output_index * 12U;
+    inserted = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(inserted) +
+        static_cast<std::uint32_t>(hooks.fill_class_selection_records(
+            receiver, nullptr, bytes + 0x50U + offset, filter, nullptr)));
+    ++filter;
+  }
   hooks.layout(receiver, nullptr);
 }
 

@@ -26,6 +26,12 @@ using ActionDialogSetupLayoutEntry = void(__fastcall*)(
 using ActionDialogSetupActionRecordsEntry = std::int32_t(__fastcall*)(
     void* receiver, void* unused_edx, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept;
+using ActionDialogSetupSelectionRecordsEntry = std::int32_t(__fastcall*)(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept;
+using ActionDialogSetupClassRecordsEntry = std::int32_t(__fastcall*)(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate) noexcept;
 using ActionDialogCommandBindingEntry = std::uint8_t(__fastcall*)(
     void* record_table, void* unused_edx, std::uint32_t command) noexcept;
 using ActionDialogCommandNotifyEntry = std::intptr_t(__fastcall*)(
@@ -96,6 +102,8 @@ struct ActionDialogSetupDependencies {
   ActionDialogSetupCommandListEntry fill_commands;
   ActionDialogSetupLayoutEntry layout;
   ActionDialogSetupActionRecordsEntry populate_action_records;
+  ActionDialogSetupSelectionRecordsEntry fill_selection_records;
+  ActionDialogSetupClassRecordsEntry fill_class_selection_records;
 };
 
 ActionDialogSetupDependencies& action_dialog_setup_dependencies() noexcept;
@@ -125,6 +133,13 @@ void __fastcall finish_action_dialog_setup(
 // when mode is zero, otherwise request the 0x1009 rebuild. Populate the action
 // records at +0x54, clear the current role, and lay out the list.
 void __fastcall initialize_action_dialog_record_order(
+    void* receiver, void* unused_edx) noexcept;
+
+// For mode zero install the seven-entry class-selection order and reset the
+// action menu; otherwise request a rebuild. Fill 200 general selection records,
+// clear the current role, append three filter-specific record groups using the
+// shared 32-bit insertion count, then relayout the panel.
+void __fastcall initialize_class_action_dialog_records(
     void* receiver, void* unused_edx) noexcept;
 
 // Initialize all 0x11 eight-byte command records, preserving their command

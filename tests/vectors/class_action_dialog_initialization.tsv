@@ -1,0 +1,9 @@
+name window mode high selection_result class_base class_step expected
+mode-zero-positive 11223344 00 A5A50000 00000003 00000001 00000003 events=0094a1e2 state=0cb526cf
+mode-one-ignored-selection 22334455 01 00000000 FFFFFFFF 00000000 00000000 events=e7f79bf1 state=26e382f4
+mode-ff-ignored-selection 33445566 FF 12345600 7FFFFFFF 00000001 00000001 events=8dc2ab06 state=080d7c46
+class-results-wrap 44556677 02 00000000 00000000 FFFFFFFE 00000001 events=d3049ad9 state=861a54eb
+class-results-zero 55667777 03 AABBCC00 FFFFFFFE 00000000 00000000 events=f3976d7b state=e365c1f4
+class-results-wide-step 66778899 04 00000000 00000001 80000000 40000000 events=ccfabfd1 state=c4a37611
+class-results-max-first 778899AA 05 FFFFFFFF 00000005 FFFFFFFF FFFFFFFF events=33530417 state=2889a1ff
+class-results-small 8899AABB 7F 99887700 00000004 00000002 00000002 events=c2205a2c state=62e30dec

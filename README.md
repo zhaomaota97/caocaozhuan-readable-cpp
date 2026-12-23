@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred twenty-seven of 2,968 behaviour-bearing native
+Two thousand six hundred twenty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 341 functions: 122 in the main module, 108 in
+The remaining inventory is 340 functions: 121 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3668,4 +3668,23 @@ python tools\run_action_dialog_class_selection_fill_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Debug\action_dialog_class_selection_fill_probe.exe `
   --output verification\action-dialog-class-selection-fill.json
+```
+
+The class-action dialog initializer `initialize_class_action_dialog_records`
+is differential-verified with eight native snapshots. It checks the
+seven-entry action order and menu reset for mode zero, the `0x1009` rebuild
+request for every nonzero mode, the 200-record general fill, current-role
+clear, and three cumulative class-record insertions. The suite compares all
+callback arguments, complete callback results, output offsets and the full
+4096-byte receiver after execution. Native execution confirmed that the call
+sites retain unrelated high register bytes when pushing the count and filter,
+while the receiving routines consume only their low bytes. Output SHA-256 is
+`969cb3efa7530da2e958fbff4d2181e29dce3c05db52efa15b99d49b18c95b57`.
+
+```powershell
+python tools\run_class_action_dialog_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\class_action_dialog_initialization_probe.exe `
+  --output verification\class-action-dialog-initialization.json
 ```

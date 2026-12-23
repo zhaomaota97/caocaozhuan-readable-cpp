@@ -151,10 +151,42 @@ inline std::int32_t __fastcall fill_action_records(
   return 0x5678;
 }
 
+inline std::int32_t __fastcall fill_selection_records(
+    void* receiver, void*, void* records, std::uint32_t filter,
+    const void* predicate, std::int32_t fill_values) noexcept {
+  const auto record_offset = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(records) -
+      reinterpret_cast<std::uintptr_t>(context().receiver));
+  context().events += "selection=" + hex32(record_offset) + ':' +
+      hex32(filter) + ':' + hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(predicate))) + ':' +
+      hex32(static_cast<std::uint32_t>(fill_values)) + ";selection-receiver=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(receiver) -
+          reinterpret_cast<std::uintptr_t>(context().receiver))) + ';';
+  return 0x6789;
+}
+
+inline std::int32_t __fastcall fill_class_selection_records(
+    void* receiver, void*, void* records, std::uint32_t filter,
+    const void* predicate) noexcept {
+  const auto record_offset = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(records) -
+      reinterpret_cast<std::uintptr_t>(context().receiver));
+  context().events += "classes=" + hex32(record_offset) + ':' +
+      hex32(filter) + ':' + hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(predicate))) + ";classes-receiver=" +
+      hex32(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(receiver) -
+          reinterpret_cast<std::uintptr_t>(context().receiver))) + ';';
+  return 0x789a;
+}
+
 inline caocao::native::ActionDialogSetupDependencies dependencies() {
   return {&send_message, &set_focus, &initialize_list, &reset_menu,
           &fill_records, &set_current, &fill_commands, &layout,
-          &fill_action_records};
+          &fill_action_records, &fill_selection_records,
+          &fill_class_selection_records};
 }
 
 inline std::uint32_t fnv1a(const std::uint8_t* bytes, std::size_t count) {

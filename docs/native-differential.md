@@ -10584,3 +10584,25 @@ python tools\run_action_dialog_class_selection_fill_differential.py `
   --output verification\action-dialog-class-selection-fill.json
 ```
 
+The class-action dialog initializer `initialize_class_action_dialog_records`
+(`0x00467F2E`) is differential-verified with eight native snapshots. The suite
+compares the mode-zero seven-entry order and menu reset, the nonzero-mode
+`0x1009` message, all arguments and ignored returns of the general 200-record
+fill and current-role clear, all three cumulative class-filter offsets, full
+32-bit class insertion results and receiver state, and the final relayout. It
+covers zero, one and `0xFF` modes, null and dense receiver fields, wrapping
+selection and class results, maximum record results and low 16-bit receiver
+noise. Native execution exposed that both count and filter call sites push
+partial `AL` writes without clearing EAX; the callees consume only the low
+byte, so the C++ path retains that width-sensitive contract. All snapshots
+match with output SHA-256
+`969cb3efa7530da2e958fbff4d2181e29dce3c05db52efa15b99d49b18c95b57`.
+
+```powershell
+python tools\run_class_action_dialog_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\class_action_dialog_initialization_probe.exe `
+  --output verification\class-action-dialog-initialization.json
+```
+

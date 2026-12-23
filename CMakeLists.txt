@@ -3877,6 +3877,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_setup COMMAND action_dialog_setup_test)
 
+  add_executable(class_action_dialog_initialization_probe
+    tests/support/class_action_dialog_initialization_probe.cpp)
+  target_link_libraries(class_action_dialog_initialization_probe
+    PRIVATE caocao_core)
+  target_include_directories(class_action_dialog_initialization_probe
+    PRIVATE tests/support)
+
+  add_executable(class_action_dialog_initialization_test
+    tests/class_action_dialog_initialization_test.cpp)
+  target_link_libraries(class_action_dialog_initialization_test
+    PRIVATE caocao_core)
+  target_include_directories(class_action_dialog_initialization_test
+    PRIVATE tests/support)
+  target_compile_definitions(class_action_dialog_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME class_action_dialog_initialization
+    COMMAND class_action_dialog_initialization_test)
+
   add_executable(action_dialog_command_fill_probe
     tests/support/action_dialog_command_fill_probe.cpp)
   target_link_libraries(action_dialog_command_fill_probe PRIVATE caocao_core)
