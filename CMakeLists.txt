@@ -5285,6 +5285,18 @@ if(BUILD_TESTING)
     tests/support/action_growth_selection_probe.cpp)
   target_link_libraries(action_growth_selection_probe PRIVATE caocao_core)
 
+  add_executable(action_growth_request_test
+    tests/action_growth_request_test.cpp)
+  target_link_libraries(action_growth_request_test PRIVATE caocao_core)
+  target_compile_definitions(action_growth_request_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_growth_request
+    COMMAND action_growth_request_test)
+
+  add_executable(action_growth_request_probe
+    tests/support/action_growth_request_probe.cpp)
+  target_link_libraries(action_growth_request_probe PRIVATE caocao_core)
+
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)
   target_compile_definitions(action_growth_row_test PRIVATE

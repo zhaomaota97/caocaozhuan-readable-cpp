@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred twelve of 2,968 behaviour-bearing native
+Two thousand six hundred thirteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 356 functions: 137 in the main module, 108 in
+The remaining inventory is 355 functions: 136 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3602,3 +3602,14 @@ Native execution corrected the vertical-before-horizontal extent reads, the
 0x120-by-0x40 panel capture, and the second pixel-container lookup before each
 row transform. Output SHA-256 is
 `2d8c0e5084a34de0bcc5eb2a67b0ee8d5e4649d617d77cccfd678b3fc77890d6`.
+
+The action-growth request dispatcher `apply_action_growth_request` is
+differential-verified with seventeen native snapshots. It preserves the exact
+unsigned index and low-byte selector gates, configuration and action-index
+preconditions, fixed 0x48-byte record resolution, separate row-preparation,
+three-byte clearing and value-selection branches, and the final selected-action
+refresh with the complete 32-bit index. Native execution confirmed that the
+selector reaches each child as a byte-valued semantic argument while the
+dispatcher itself preserves the distinct index boundaries and call order.
+Output SHA-256 is
+`061102f85eb1cc4fc79e699419e964be2dd55288074b80409198e0e9852524d1`.

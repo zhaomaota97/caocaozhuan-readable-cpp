@@ -3,6 +3,9 @@
 #include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/action_growth_row.hpp>
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
 
@@ -11,6 +14,8 @@ namespace {
 
 constexpr std::uint32_t kConditionRecordBase = 0x004A1140U;
 constexpr std::uint32_t kConditionRecordStride = 0x19U;
+constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
+constexpr std::uint32_t kActionRecordStride = 0x48U;
 
 std::uint8_t __fastcall default_condition_band(
     const void* condition_record) noexcept {
@@ -54,6 +59,25 @@ void default_apply_fixed_value(
   write_configuration_block(index, static_cast<std::uint8_t>(value));
 }
 
+std::uint8_t __fastcall default_request_configuration(
+    const void* object) noexcept {
+  return configuration_byte_0c(static_cast<const std::uint8_t*>(object));
+}
+
+void __fastcall default_request_prepare(
+    void* action_record, void* unused_edx, std::uint8_t selector,
+    std::int32_t decrement) noexcept {
+  prepare_action_growth_row(
+      action_record, unused_edx, selector, decrement);
+}
+
+void __fastcall default_request_select(
+    void* action_record, void* unused_edx, std::uint8_t selector,
+    std::int32_t index, std::uint8_t requested) noexcept {
+  select_action_growth(
+      action_record, unused_edx, selector, index, requested);
+}
+
 constexpr ActionGrowthSelectionDependencies kDefaultDependencies = {
     &default_condition_band,
     &default_predicate,
@@ -67,9 +91,24 @@ constexpr ActionGrowthSelectionDependencies kDefaultDependencies = {
 
 ActionGrowthSelectionDependencies dependencies = kDefaultDependencies;
 
+constexpr ActionGrowthRequestDependencies kDefaultRequestDependencies = {
+    &default_request_configuration,
+    &default_request_prepare,
+    &store_indexed,
+    &default_request_select,
+    &toggle_action_selection,
+};
+
+ActionGrowthRequestDependencies request_dependencies =
+    kDefaultRequestDependencies;
+
 const void* condition_record_address(std::uint32_t index) noexcept {
   const auto address = kConditionRecordBase + index * kConditionRecordStride;
   return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
+}
+
+std::uint32_t action_record_address(std::uint32_t action_index) noexcept {
+  return kActionRecordBase + action_index * kActionRecordStride;
 }
 
 }  // namespace
@@ -81,6 +120,15 @@ action_growth_selection_dependencies() noexcept {
 
 void reset_action_growth_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+ActionGrowthRequestDependencies&
+action_growth_request_dependencies() noexcept {
+  return request_dependencies;
+}
+
+void reset_action_growth_request_dependencies() noexcept {
+  request_dependencies = kDefaultRequestDependencies;
 }
 
 void __fastcall select_action_growth(
@@ -144,6 +192,43 @@ void __fastcall select_action_growth_with_hooks(
       hooks.record_byte_18(condition) != 0U) {
     hooks.apply_fixed_value(effective_index + 3U, 1U);
   }
+}
+
+std::uint32_t __fastcall apply_action_growth_request(
+    void* controller, void* unused_edx, std::uint32_t selector,
+    std::uint32_t index, std::uint32_t requested) noexcept {
+  return apply_action_growth_request_with_hooks(
+      controller, unused_edx, selector, index, requested,
+      request_dependencies);
+}
+
+std::uint32_t __fastcall apply_action_growth_request_with_hooks(
+    void* controller, void*, std::uint32_t selector, std::uint32_t index,
+    std::uint32_t requested,
+    const ActionGrowthRequestDependencies& hooks) noexcept {
+  if (index == 0xFFU || index >= 0x68U) return 0U;
+
+  const auto selector_byte = static_cast<std::uint8_t>(selector);
+  if (selector_byte > 2U) return 0U;
+  if (hooks.configuration(controller) == 0U) return 0U;
+
+  const auto action_index =
+      *static_cast<const std::uint32_t*>(controller);
+  if (action_index == 0xFFFFU) return 0U;
+
+  auto* const action_record = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(action_record_address(action_index)));
+  if (index == 0U) {
+    hooks.prepare_row(action_record, nullptr, selector_byte, 0);
+  } else if (index == 1U) {
+    hooks.fill_row(action_record, nullptr, selector_byte);
+  } else {
+    hooks.select_value(action_record, nullptr, selector_byte,
+                       static_cast<std::int32_t>(index),
+                       static_cast<std::uint8_t>(requested));
+  }
+  hooks.toggle_selection(action_index);
+  return 1U;
 }
 
 }  // namespace caocao::native

@@ -10313,3 +10313,27 @@ python tools\run_current_class_command_fill_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\current_class_command_fill_probe.exe `
   --output verification\current-class-command-fill.json
 ```
+
+The action-growth request dispatcher `apply_action_growth_request`
+(`0x004429F9`) is differential-verified with seventeen native snapshots. The
+harness replaces the configuration-byte reader, row preparation, three-byte
+lane fill, growth selection and selected-action refresh. It compares the
+32-bit return value, complete child-call trace, fixed action-record address,
+controller preservation and every accepted or rejected branch.
+
+Coverage includes all three lanes, selector high-bit masking, indices `0x00`,
+`0x01`, `0x02`, `0x67`, `0x68`, `0xFF` and a wide rejected value, selector
+values three and `0x103`, zero and nonzero configuration bytes, action index
+`0xFFFF`, and a high action index that must reach the refresh without
+truncation. Native execution confirmed that the low selector byte is the child
+argument's semantic value while child ABI padding may contain register residue.
+All snapshots match with output SHA-256
+`061102f85eb1cc4fc79e699419e964be2dd55288074b80409198e0e9852524d1`.
+
+```powershell
+python tools\run_action_growth_request_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_growth_request_probe.exe `
+  --output verification\action-growth-request.json
+```
