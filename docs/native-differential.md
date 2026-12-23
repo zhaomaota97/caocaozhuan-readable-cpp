@@ -10361,3 +10361,26 @@ python tools\run_logo_resource_mode_differential.py `
   --cxx-probe build-win32\Debug\logo_resource_mode_probe.exe `
   --output verification\logo-resource-mode.json
 ```
+
+The packed unit-transition event dispatcher
+`dispatch_packed_transition_event` (`0x00416129`) is differential-verified with
+twelve native snapshots. The harness replaces the packed selector reader and
+the fixed-receiver event routine, then compares every selector request, the
+return value and the complete event-call arguments.
+
+Coverage includes each low-word `0x8000` rejection point, the selector-`0x46`
+`0xFFFF` shortcut after all four reads, normal and zero fields, values that are
+not sentinels, `0xFFFF` flag normalization, high-word truncation and the
+equality-to-one flag conversion. Native execution exposed a non-obvious ABI
+detail: the event-code stack argument replaces only the low byte of the fourth
+selector word still in EAX, so a finish word of `0xFFFF` produces `0xFF01`.
+All snapshots match with output SHA-256
+`58bac0ad690ed22596df9d613a6873c602e8d36d32b5dfdf68a8571b635f1999`.
+
+```powershell
+python tools\run_packed_transition_event_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\packed_transition_event_probe.exe `
+  --output verification\packed-transition-event.json
+```

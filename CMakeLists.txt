@@ -32,6 +32,7 @@ add_library(caocao_core
   src/native/progress_resource_loading.cpp
   src/native/configuration_block_access.cpp
   src/native/logo_resource_mode.cpp
+  src/native/packed_transition_event.cpp
   src/native/configuration_window_procedure.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
@@ -5308,6 +5309,18 @@ if(BUILD_TESTING)
   add_executable(logo_resource_mode_probe
     tests/support/logo_resource_mode_probe.cpp)
   target_link_libraries(logo_resource_mode_probe PRIVATE caocao_core)
+
+  add_executable(packed_transition_event_test
+    tests/packed_transition_event_test.cpp)
+  target_link_libraries(packed_transition_event_test PRIVATE caocao_core)
+  target_compile_definitions(packed_transition_event_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME packed_transition_event
+    COMMAND packed_transition_event_test)
+
+  add_executable(packed_transition_event_probe
+    tests/support/packed_transition_event_probe.cpp)
+  target_link_libraries(packed_transition_event_probe PRIVATE caocao_core)
 
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)

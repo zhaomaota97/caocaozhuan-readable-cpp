@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred fourteen of 2,968 behaviour-bearing native
+Two thousand six hundred fifteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 354 functions: 135 in the main module, 108 in
+The remaining inventory is 353 functions: 134 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3621,3 +3621,10 @@ the four reload modes, fixed LOGO.E5 holder lifecycle and block decode, ignored
 read failure, null block forwarding, configuration selector `0x6B`, and the
 original low-byte return. Output SHA-256 is
 `42a4b697d234d87069c0f98579a6175316f73ccb7fbff09341e8b4af835fcab7`.
+
+The packed unit-transition event dispatcher
+`dispatch_packed_transition_event` is differential-verified with twelve native
+snapshots. It preserves ordered selector reads, low-word sentinels, the
+configuration-word `0xFFFF` shortcut and flag normalization, plus the native
+EAX-byte residue that becomes part of the event-code argument. Output SHA-256
+is `58bac0ad690ed22596df9d613a6873c602e8d36d32b5dfdf68a8571b635f1999`.
