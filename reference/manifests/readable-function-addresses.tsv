@@ -1234,6 +1234,7 @@ address	name
 0X00482F90	font_attribute_test
 0X00483790	clear_text_conversion_state
 0X00483BC0	initialize_startup_heap
+0X00483C00	publish_runtime_exit_notices
 0X00483E20	is_readable
 0X00483E40	is_writable
 0X00483E60	is_executable

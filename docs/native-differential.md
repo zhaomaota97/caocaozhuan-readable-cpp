@@ -10104,3 +10104,21 @@ python tools\run_system_message_exit_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\system_message_exit_probe.exe `
   --output verification\system-message-exit.json
 ```
+
+The runtime-exit notice gate `publish_runtime_exit_notices` (`0x00483C00`) is
+differential-verified with nine native snapshots. The harness records both
+native notice values and the optional callback count, and checks that the exit
+and diagnostic mode globals remain unchanged.
+
+Coverage includes exit modes zero, one, two and all ones; diagnostic modes
+zero, one, two and all ones; both enabled; and enabled exits with and without a
+registered callback. All snapshots match with output SHA-256
+`5641ca96d212d275d52254cb6afc0502cb6515ac46685477f1662853a4c99c90`.
+
+```powershell
+python tools\run_runtime_exit_notice_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\runtime_exit_notice_probe.exe `
+  --output verification\runtime-exit-notice.json
+```

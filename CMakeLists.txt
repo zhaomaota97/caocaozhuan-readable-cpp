@@ -314,6 +314,7 @@ add_library(caocao_core
   src/native/ranged_record_lookup.cpp
   src/native/local_unwind.cpp
   src/native/runtime_message_exit.cpp
+  src/native/runtime_exit_notice.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3376,6 +3377,11 @@ if(BUILD_TESTING)
     tests/support/system_message_exit_probe.cpp)
   target_link_libraries(system_message_exit_probe PRIVATE caocao_core)
   target_include_directories(system_message_exit_probe PRIVATE tests/support)
+
+  add_executable(runtime_exit_notice_probe
+    tests/support/runtime_exit_notice_probe.cpp)
+  target_link_libraries(runtime_exit_notice_probe PRIVATE caocao_core)
+  target_include_directories(runtime_exit_notice_probe PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)

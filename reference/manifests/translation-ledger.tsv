@@ -1011,6 +1011,7 @@ address	state	source	behaviour
 0x0047E9F1	differential-verified	src/native/game_globals.cpp	Read RGB palette bytes as BGR triples with native mode-selected palette offset and shift width
 0x0047EBA5	differential-verified	src/native/game_globals.cpp	Increment or decrement the deferred surface-update counter and flush and reset the dirty rectangle on the final decrement
 0x00483BC0	differential-verified	src/native/startup_heap.cpp	Create the private heap and tear it down when private-heap initialization fails
+0x00483C00	differential-verified	src/native/runtime_exit_notice.cpp	Continue only when the exit mode is one or when exit mode is zero and the diagnostic mode is one, report notice 0xFC, call the optional callback slot exactly once when non-null, then report notice 0xFF
 0x00483EA0	differential-verified	src/native/startup_heap.cpp	Initialize or append a four-MiB private heap region and its descriptor and page tables
 0x00481000	differential-verified	src/native/game_globals.cpp	Dispatch the optional heap allocation retry callback and normalize its result to one or zero
 0x00482890	differential-verified	src/native/startup_heap.cpp	Allocate a private-heap block using the global retry flag
