@@ -51,6 +51,7 @@ add_library(caocao_core
   src/native/action_dialog_header_initialization.cpp
   src/native/action_dialog_record_refresh.cpp
   src/native/action_dialog_setup.cpp
+  src/native/selected_action_dialog.cpp
   src/native/action_dialog_width_query.cpp
   src/native/action_dialog_list_finalize.cpp
   src/native/action_dialog_list_window.cpp
@@ -3907,6 +3908,21 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_dialog_record_fill
     COMMAND action_dialog_record_fill_test)
+
+  add_executable(selected_action_dialog_probe
+    tests/support/selected_action_dialog_probe.cpp)
+  target_link_libraries(selected_action_dialog_probe PRIVATE caocao_core)
+  target_include_directories(selected_action_dialog_probe
+    PRIVATE tests/support)
+
+  add_executable(selected_action_dialog_test
+    tests/selected_action_dialog_test.cpp)
+  target_link_libraries(selected_action_dialog_test PRIVATE caocao_core)
+  target_include_directories(selected_action_dialog_test
+    PRIVATE tests/support)
+  target_compile_definitions(selected_action_dialog_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME selected_action_dialog COMMAND selected_action_dialog_test)
 
   add_executable(action_dialog_role_reset_probe
     tests/support/action_dialog_role_reset_probe.cpp)

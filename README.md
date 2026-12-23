@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred twenty-five of 2,968 behaviour-bearing native
+Two thousand six hundred twenty-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 343 functions: 124 in the main module, 108 in
+The remaining inventory is 342 functions: 123 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3639,3 +3639,13 @@ two Ghidra ambiguities: the optional-byte sentinels are full low words rather
 than low bytes, and the two presence words are derived from selector-two values
 rather than the selector-`0x32` results. Output SHA-256 is
 `7a8881f5b26ce79d2f4494e61d973a13bd0aa4eab0a01b441baeb6dfa2b6e13c`.
+
+The selected-action dialog opener `open_selected_action_dialog` (`0x00465839`)
+is differential-verified with nine native snapshots. It rejects negative
+selections before any child call; otherwise it constructs the native temporary
+window object, queries the selected action through receiver window `+0x10`,
+passes the complete result and receiver window `+0x0C` to the resource-`0x11D`
+opening routine, and destroys the temporary object. Coverage includes both
+negative forms, zero and maximum signed selections, boundary action bytes and a
+null parent. Output SHA-256 is
+`0dc2a33d49e9d6db1e11513c502c056bed30e250163911ceeff2bda65c703ea1`.

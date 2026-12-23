@@ -788,6 +788,7 @@
 | `open_dialog_default_open_primary_dialog` | Store the parent at object offset 0x04 and open dialog resource 0x148 with procedure `list_control_window_run_slot_3`, this as LPARAM and the native return value | `differential-verified` |
 | `open_dynamic_dialog` | Open the low-16-bit dialog resource with the global application instance, supplied parent, procedure `dialog_tracking_window`, this as LPARAM and preserve the native DialogBoxParamA return value | `differential-verified` |
 | `open_kankyou_dialog` | Open the fixed KANKYOU template through DialogBoxParamA with the global instance and parent, procedure `configuration_window_procedure`, null LPARAM and preserve the native return value | `differential-verified` |
+| `open_selected_action_dialog` | Reject negative selections before any child call; otherwise construct the native 0x2048-byte temporary window object, query the selected action through the receiver action window, pass the complete query result and receiver window +0x0C to the resource-0x11D opening routine, and destroy the temporary object after opening | `differential-verified` |
 | `or_pixels` | OR source pixels into a strided destination | `differential-verified` |
 | `order_session` | Select the native comparator for modes zero through five, reject every other mode, and sort the byte array at object offset 0x0A using the count at 0x04 and context at 0x00 | `differential-verified` |
 | `pack_nibbles` | Pack low nibbles into bytes and emit the high-nibble tail | `differential-verified` |

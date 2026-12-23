@@ -1,0 +1,10 @@
+name	selection	action	window	expected_events
+negative-1	ffffffff	12345678	00001111	
+negative-sign-bit	80000000	00000001	00001111	
+zero-selection	00000000	00000000	00001111	construct=1;lookup=1:00000000:00000000;open=1:1:00001111:00000000;destroy=1;
+ordinary-selection	00000005	12345678	00001111	construct=1;lookup=1:00000005:12345678;open=1:1:00001111:12345678;destroy=1;
+largest-selection	7fffffff	abcdef01	22223333	construct=1;lookup=1:7fffffff:abcdef01;open=1:1:22223333:abcdef01;destroy=1;
+value-43	00000001	0000002b	44556677	construct=1;lookup=1:00000001:0000002b;open=1:1:44556677:0000002b;destroy=1;
+value-44	00000001	0000002c	44556677	construct=1;lookup=1:00000001:0000002c;open=1:1:44556677:0000002c;destroy=1;
+value-45	00000001	0000002d	44556677	construct=1;lookup=1:00000001:0000002d;open=1:1:44556677:0000002d;destroy=1;
+null-window	00000001	ffffffff	00000000	construct=1;lookup=1:00000001:ffffffff;open=1:1:00000000:ffffffff;destroy=1;

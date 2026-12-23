@@ -10543,3 +10543,21 @@ python tools\run_campaign_configuration_differential.py `
   --output verification\campaign-configuration.json
 ```
 
+The selected-action dialog opener `open_selected_action_dialog`
+(`0x00465839`) is differential-verified with nine native snapshots. It checks
+both signed-negative forms before any constructor call, then verifies the native
+0x2048-byte temporary-object lifecycle, full selection value, receiver action
+window, receiver parent field, complete action value, the resource-`0x11D`
+opening call and destructor order. The vectors include zero and maximum signed
+selections, action values on both sides of the resource selector boundary and a
+null parent. All snapshots match with output SHA-256
+`0dc2a33d49e9d6db1e11513c502c056bed30e250163911ceeff2bda65c703ea1`.
+
+```powershell
+python tools\run_selected_action_dialog_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\selected_action_dialog_probe.exe `
+  --output verification\selected-action-dialog.json
+```
+
