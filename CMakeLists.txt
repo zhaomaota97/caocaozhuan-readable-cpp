@@ -143,6 +143,7 @@ add_library(caocao_core
   src/native/action_target_availability.cpp
   src/native/action_neighbor_occupancy.cpp
   src/native/action_neighbor_decision.cpp
+  src/native/select_and_run_neighbor_action.cpp
   src/native/bounded_parameters.cpp
   src/native/editor_condition_refresh.cpp
   src/native/cursor_field_refresh.cpp
@@ -4778,6 +4779,18 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_panel_update_sequence
     COMMAND action_panel_update_sequence_test)
+
+  add_executable(select_and_run_neighbor_action_test
+    tests/select_and_run_neighbor_action_test.cpp)
+  target_link_libraries(select_and_run_neighbor_action_test PRIVATE caocao_core)
+  add_test(NAME select_and_run_neighbor_action
+    COMMAND select_and_run_neighbor_action_test)
+
+  add_executable(select_and_run_neighbor_action_probe
+    tests/support/select_and_run_neighbor_action_probe.cpp)
+  target_link_libraries(select_and_run_neighbor_action_probe PRIVATE caocao_core)
+  target_include_directories(select_and_run_neighbor_action_probe
+    PRIVATE tests/support)
 
   add_executable(action_commit_sequence_test
     tests/action_commit_sequence_test.cpp)

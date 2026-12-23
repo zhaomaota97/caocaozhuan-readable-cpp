@@ -1,0 +1,9 @@
+name	mask_80	state	first_candidate	second_candidate	condition_result	mask_02	target_field_10	marker_result	condition_index	action_index	acting_unit
+high_mask	01	00	05	ff	01	00	00000001	00	00	12	21
+blocked_state	00	04	05	ff	01	00	00000001	00	00	12	21
+condition_rejected	00	00	05	ff	00	00	00000001	00	00	12	21
+target_has_value	00	00	05	ff	07	00	00000001	00	00	12	21
+marker_missing	00	00	05	ff	07	00	00000000	00	00	12	21
+second_refresh_empty	00	00	05	ff	07	00	00000000	01	00	12	21
+second_target	00	00	05	09	07	00	00000000	01	00	12	21
+bit_two_rejected	00	00	05	ff	07	01	00000001	00	00	12	21

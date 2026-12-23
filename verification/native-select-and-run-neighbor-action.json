@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "select-and-run-neighbor-action",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4f9bdbf5c19013e921bb5ed8aa49840a33a76dd9133c0621634cfcde0e2b6324",
+  "vectorCount": 8,
+  "outputSha256": "ec172acc840dab4fe0be9391f4dab3008b6421e40777afe432b2813f57bae86b",
+  "functions": [
+    "0x0043AAFB"
+  ]
+}
