@@ -447,6 +447,7 @@ add_library(caocao_core
   src/native/map_camera.cpp
   src/native/map_region_center.cpp
   src/native/map_resource_loading.cpp
+  src/native/map_configuration_command.cpp
   src/native/item_card_overlay.cpp
   src/native/item_card_text_metric.cpp
   src/native/map_phase_transition.cpp
@@ -7505,6 +7506,21 @@ if(BUILD_TESTING)
     tests/map_resource_loading_test.cpp)
   target_link_libraries(map_resource_loading_test PRIVATE caocao_core)
   add_test(NAME map_resource_loading COMMAND map_resource_loading_test)
+
+  add_executable(map_configuration_command_test
+    tests/map_configuration_command_test.cpp)
+  target_link_libraries(map_configuration_command_test PRIVATE caocao_core)
+  target_include_directories(map_configuration_command_test PRIVATE tests)
+  target_compile_definitions(map_configuration_command_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME map_configuration_command
+    COMMAND map_configuration_command_test)
+
+  add_executable(map_configuration_command_probe
+    tests/support/map_configuration_command_probe.cpp)
+  target_link_libraries(map_configuration_command_probe PRIVATE caocao_core)
+  target_include_directories(map_configuration_command_probe PRIVATE
+    tests/support)
 
   add_executable(map_queries_test tests/map_queries_test.cpp)
   target_link_libraries(map_queries_test PRIVATE caocao_core)

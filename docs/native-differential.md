@@ -11075,3 +11075,24 @@ python tools\run_exit_dispatch_differential.py `
   --output verification\exit-dispatch.json
 ```
 
+The map-configuration command `configure_map_from_selector_stream`
+(`0x00413010`) is differential-verified with ten native snapshots. The worker
+calls the shipped function directly, replaces all four helper edges with
+ordered recording callbacks, verifies the fixed receiver, and mutes every
+WINMM and KOEICDA import. Coverage includes all five selector reads, the exact
+short-circuit point for each word and dword sentinel, sentinel-adjacent values,
+high-bit noise, low-word and low-byte truncation, complete-dword versus low-word
+comparison, both configuration branches, ignored helper results, and the
+ordered creation or identity-placement side effects.
+
+All ten snapshots match with output SHA-256
+`171d01d5a45c4de77b543a5254c05950d50646dd4583d7d07cf0c4564765cd03`.
+
+```powershell
+python tools\run_map_configuration_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_configuration_command_probe.exe `
+  --output verification\map-configuration-command.json
+```
+

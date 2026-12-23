@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred forty-seven of 2,968 behaviour-bearing native
+Two thousand six hundred forty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 321 functions: 102 in the main module, 108 in
+The remaining inventory is 320 functions: 101 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3816,4 +3816,21 @@ python tools\run_exit_dispatch_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\exit_dispatch_probe.exe `
   --output verification\exit-dispatch.json
+```
+
+The map-configuration command `configure_map_from_selector_stream` is
+differential-verified with ten native snapshots. It checks all five selector
+reads in order, the three word sentinels and two complete-dword sentinels,
+sentinel-adjacent values, low-word and low-byte truncation, both configuration
+branches, ignored helper returns, the fixed action identity, the zero field in
+the typed status record, and the complete ordered side-effect trace. All ten
+snapshots match with output SHA-256
+`171d01d5a45c4de77b543a5254c05950d50646dd4583d7d07cf0c4564765cd03`.
+
+```powershell
+python tools\run_map_configuration_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\map_configuration_command_probe.exe `
+  --output verification\map-configuration-command.json
 ```
