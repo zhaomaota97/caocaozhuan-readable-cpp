@@ -313,6 +313,7 @@ add_library(caocao_core
   src/native/exception_frame_handler.cpp
   src/native/ranged_record_lookup.cpp
   src/native/local_unwind.cpp
+  src/native/runtime_message_exit.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3365,6 +3366,11 @@ if(BUILD_TESTING)
   add_executable(local_unwind_probe tests/support/local_unwind_probe.cpp)
   target_link_libraries(local_unwind_probe PRIVATE caocao_core)
   target_include_directories(local_unwind_probe PRIVATE tests/support)
+
+  add_executable(runtime_message_exit_probe
+    tests/support/runtime_message_exit_probe.cpp)
+  target_link_libraries(runtime_message_exit_probe PRIVATE caocao_core)
+  target_include_directories(runtime_message_exit_probe PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)

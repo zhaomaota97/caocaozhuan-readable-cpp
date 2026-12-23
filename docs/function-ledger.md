@@ -1173,6 +1173,7 @@
 | `terminate_renderer` | On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process | `differential-verified` |
 | `terminate_scene_lifecycle` | Exchange the first state dword to three and then run the full scene reset path with thread waiting enabled | `differential-verified` |
 | `terminate_thread_object` | Terminate and clear a stored thread handle and running state when present | `differential-verified` |
+| `terminate_with_runtime_message` | When the shutdown mode equals one invoke the shutdown hook, forward the argument unchanged to the runtime-message hook, then call the cdecl process-exit dependency with 0xFF | `differential-verified` |
 | `thread_file_entry` | Map the native file-load worker result to zero on success and minus one on failure | `differential-verified` |
 | `thread_is_running` | Report the native worker as running only while its exit code remains 0x103, or as stopped when the handle is absent | `differential-verified` |
 | `thread_is_running_wrapper` | Forward the thread-running query through the native wrapper | `differential-verified` |

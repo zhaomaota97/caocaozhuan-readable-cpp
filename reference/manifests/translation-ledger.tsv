@@ -908,6 +908,7 @@ address	state	source	behaviour
 0x0047FDFF	differential-verified	src/native/text_scanning.cpp	Consume a recognized numeric suffix
 0x0047FCFD	differential-verified	src/native/memory_copy.cpp	Copy bytes through the native move helper argument order
 0x004819E0	differential-verified	src/native/memory_copy.cpp	Move overlapping bytes and return the destination pointer
+0x00481980	differential-verified	src/native/runtime_message_exit.cpp	When the shutdown mode equals one invoke the shutdown hook, forward the argument unchanged to the runtime-message hook, then call the cdecl process-exit dependency with 0xFF
 0x0047F5F9	differential-verified	src/native/image_memory.cpp	Fill an image with zero or 0x10 according to mode 7
 0x0047F61D	differential-verified	src/native/image_memory.cpp	Fill a fixed number of strided rows with one byte
 0x0047F649	differential-verified	src/native/image_memory.cpp	Copy strided rows using native destination-then-source order

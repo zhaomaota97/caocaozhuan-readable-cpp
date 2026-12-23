@@ -10069,3 +10069,22 @@ python tools\run_local_unwind_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\local_unwind_probe.exe `
   --output verification\local-unwind.json
 ```
+
+The runtime-message termination entry `terminate_with_runtime_message`
+(`0x00481980`) is differential-verified with nine native snapshots. The
+harness replaces the shutdown and message-report entries, redirects the native
+cdecl process-exit slot to a recording callback, and checks the recorded call
+count, message argument, fixed exit code and unchanged shutdown mode.
+
+Coverage includes shutdown modes zero, one, two and all ones; message values
+from zero through the byte boundary, ASCII and high-bit values, and the
+all-ones dword. All snapshots match with output SHA-256
+`5d5a083d629c1f78d66da99f4979032d696cf4545e95fdf3fe945574a85f2658`.
+
+```powershell
+python tools\run_runtime_message_exit_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\runtime_message_exit_probe.exe `
+  --output verification\runtime-message-exit.json
+```

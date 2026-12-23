@@ -1170,6 +1170,7 @@ target_neighbor_decision	differential-verified	src/native/action_neighbor_decisi
 terminate_renderer	differential-verified	src/native/game_globals.cpp	On the first termination request clear the window callback, mark shutdown started, store the exit code, destroy the main window and exit the process
 terminate_scene_lifecycle	differential-verified	src/native/scene_lifecycle_reset.cpp	Exchange the first state dword to three and then run the full scene reset path with thread waiting enabled
 terminate_thread_object	differential-verified	src/native/thread_lifecycle.cpp	Terminate and clear a stored thread handle and running state when present
+terminate_with_runtime_message	differential-verified	src/native/runtime_message_exit.cpp	When the shutdown mode equals one invoke the shutdown hook, forward the argument unchanged to the runtime-message hook, then call the cdecl process-exit dependency with 0xFF
 thread_file_entry	differential-verified	src/native/thread_lifecycle.cpp	Map the native file-load worker result to zero on success and minus one on failure
 thread_is_running	differential-verified	src/native/thread_lifecycle.cpp	Report the native worker as running only while its exit code remains 0x103, or as stopped when the handle is absent
 thread_is_running_wrapper	differential-verified	src/native/thread_lifecycle.cpp	Forward the thread-running query through the native wrapper
