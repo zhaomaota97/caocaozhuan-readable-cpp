@@ -11295,3 +11295,32 @@ python tools\run_session_dialog_message_differential.py `
   --output verification\session-dialog-message.json
 ```
 
+The session-dialog selection pair `apply_session_dialog_selection`
+(`0x0045CAE9`) and `toggle_session_dialog_selection` (`0x0045D85D`) is
+native-differential verified with twenty snapshots. The worker executes both
+shipped methods directly, mutes every WINMM and KOEICDA import, replaces the
+drawing, sound, indexed-selection, hit-test, cursor, rectangle and dialog-control
+edges with ordered recording callbacks, and handles the toggle method's
+internal call back into the apply method without recursion.
+
+Coverage includes replacing, retaining and clearing the current item; the 0xFF
+sentinel and high-bit argument truncation; out-of-range action records; add,
+full-list, remove-first, remove-last and missing-entry toggle paths; the early
+return after a missing array entry; native inside/outside cursor branches; the
+two-thirds confirmation gate; and control-one enablement. Every snapshot
+compares the selected byte, selected count, sixteen-byte selection array and
+complete callback order. Native execution corrected two C++ assumptions: the
+shipped apply routine moves the record text before applying its five text-state
+settings, and the toggle routine calls hit-test `0x0045C57A` inside the dialog
+rectangle while calling `0x0045C614` outside it. All twenty snapshots match with
+output SHA-256
+`f924275bd6154431acbf858cc748cd41dbf943c7cf152d05e6f9888e336372e1`.
+
+```powershell
+python tools\run_session_dialog_selection_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_dialog_selection_probe.exe `
+  --output verification\session-dialog-selection.json
+```
+

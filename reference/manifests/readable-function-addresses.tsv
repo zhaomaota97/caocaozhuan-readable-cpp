@@ -689,6 +689,7 @@ address	name
 0X0045C085	set_session_selection
 0X0045C119	initialize_session_images
 0X0045C528	attach_session_dialog_window
+0X0045CAE9	apply_session_dialog_selection
 0X0045CCA0	draw_session_unit
 0X0045CD34	draw_session_unit_with_overlay
 0X0045CE20	refresh_session_units
@@ -703,6 +704,7 @@ address	name
 0X0045D5A2	invalidate_session_detail_controls
 0X0045D7AF	finalize_session_selection
 0X0045D7F4	clear_list_state
+0X0045D85D	toggle_session_dialog_selection
 0X0045DAA5	update_session_status_text
 0X0045DCEE	compare_session_mode0
 0X0045DD32	compare_session_mode1

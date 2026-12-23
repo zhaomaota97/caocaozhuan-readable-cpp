@@ -148,12 +148,20 @@ the eight block offsets; the implementation and probe now preserve those exact
 operations and their order.
 
 The session dialog message router is also native-differential verified with
-thirteen snapshots. Coverage includes initialization, owner draw, list draw,
+fourteen snapshots. Coverage includes initialization, owner draw, list draw,
 confirmation, cancellation, repaint, reparent and all mapped colour messages.
 Native execution corrected the dialog colour branch and showed that the
 confirmation path has exactly one timing pump followed by the sound reset; the
 prior C++ contained an additional cursor-wait call that does not exist in the
 shipped routine.
+
+The session-dialog selection pair is native-differential verified with twenty
+snapshots. It executes the shipped apply and toggle routines directly and
+compares the selected byte, selected count, complete sixteen-byte selection
+array and exact callback order across sentinel, range, full-list, removal,
+missing-entry, cursor-boundary and confirmation-enable paths. Native execution
+corrected the text-state order in the action-record draw and the polarities of
+the two inside/outside hit-test calls.
 
 The session dialog layout initializer is native-differential verified with five
 snapshots. It covers normal and clipped heights, zero and non-zero item counts,
@@ -3981,4 +3989,18 @@ python tools\run_session_dialog_message_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\session_dialog_message_probe.exe `
   --output verification\session-dialog-message.json
+```
+
+The session-dialog selection pair is native-differential verified with twenty
+snapshots. The complete selected byte, selected count, sixteen-byte selection
+array and callback trace match the shipped `0x0045CAE9` and `0x0045D85D`
+routines. Output SHA-256 is
+`f924275bd6154431acbf858cc748cd41dbf943c7cf152d05e6f9888e336372e1`.
+
+```powershell
+python tools\run_session_dialog_selection_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_dialog_selection_probe.exe `
+  --output verification\session-dialog-selection.json
 ```
