@@ -9767,3 +9767,27 @@ python tools\run_startup_logo_layout_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\startup_logo_layout_probe.exe `
   --output verification\startup-logo-layout.json
 ```
+
+The action-transition initializer `initialize_action_transition_state`
+(`0x00423CC0`) is differential-verified with three native snapshots. The
+harness executes the shipped routine while replacing transition refresh,
+action validation, visual preparation, unit-sequence preparation and the two
+score calculators. It compares the complete ordered trace and the resulting
+destination, previous-destination, previous-duration, delay-score,
+selection-score and completion-flag fields.
+
+Coverage includes an accepted transition with distinct inputs, a rejected
+transition that must leave the duration and scores untouched, and all-zero
+accepted values. Native execution confirmed that the source record is copied
+first into both the destination and previous-destination bytes and that this
+copied destination, not the caller's prior destination input, is what the
+validator receives. All snapshots match with output SHA-256
+`801cbbeba0516797d91245d14ab99d03108647e11b5e0b87c898fe7883e096cf`.
+
+```powershell
+python tools\run_action_transition_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_transition_initialization_probe.exe `
+  --output verification\action-transition-initialization.json
+```

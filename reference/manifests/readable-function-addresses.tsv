@@ -382,6 +382,7 @@ address	name
 0X0042B272	initialize_secondary_class_entries
 0X0042B2A1	destroy_secondary_class_entries
 0X0042B422	destroy_fixed_handle_invoke_slot_1
+0X00423CC0	initialize_action_transition_state
 0X0042B461	destroy_fixed_handle_invoke_slot_2
 0X0042B4A0	destroy_fixed_handle_invoke_slot_3
 0X0042B6B2	present_startup_logo
