@@ -11800,3 +11800,26 @@ python tools\run_packed_scene_effect_differential.py `
   --output verification\packed-scene-effect.json
 ```
 
+The action visual preparation `prepare_action_visual_state` (`0x004214BF`)
+passes twelve native snapshots. The quiet worker executes the shipped fastcall
+routine while redirecting attack preparation, selected-record coordinates,
+camera dimensions and origin, tile-origin resolution, event presentation,
+effect-sequence playback, image-output lookup, MEFF resource loading,
+related-record append, scene presentation and destruction, frame retention,
+record refresh and timing to ordered recording callbacks. Coverage includes
+the direct action `0x40`, an invalid source record, action `0x26` sequence
+dispatch, a sentinel class, short and full class tables, both centered actions,
+signed tile coordinates, equivalent action overrides, an even camera width,
+and empty or long relation lists. Every callback order and the final coordinate,
+presentation, effect-offset and effect-class state match the original
+executable. The focused C++ test passes all twelve snapshots. Output SHA-256 is
+`cc2fad4f2a861b7f83d2ffbc4879aed2dda1cd9923c375adc0b9985526295075`.
+
+```powershell
+python tools\run_action_visual_preparation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_visual_preparation_probe.exe `
+  --output verification\action-visual-preparation.json
+```
+

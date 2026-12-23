@@ -1,4 +1,5 @@
 address	name
+0X004214BF	prepare_action_visual_state
 0X0041405B	dispatch_packed_scene_effect
 0X00401000	initialize_allocation_layout
 0X00401386	register_scene_allocation

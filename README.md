@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-one of 2,968 behaviour-bearing native
+Two thousand six hundred eighty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 287 functions: 68 in the main module, 108 in
+The remaining inventory is 286 functions: 67 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4358,4 +4358,24 @@ python tools\run_item_use_commit_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\item_use_commit_probe.exe `
   --output verification\item-use-commit.json
+```
+
+The action visual preparation `prepare_action_visual_state` passes twelve
+native snapshots. The worker executes the shipped fastcall routine while
+redirecting attack preparation, record coordinates, camera dimensions and
+origin, tile-origin lookup, event presentation, action sequence, image lookup,
+MEFF resource loading, related-record append, scene presentation and destruction,
+frame retention, record refresh and timing to ordered callbacks. Coverage
+includes direct, invalid-source, effect-sequence, short, centered, signed tile,
+class-mapped, empty-relation and timing-clamp paths. Every callback order and
+the final coordinate, presentation, effect-offset and effect-class state match
+the original executable. Output SHA-256 is
+`cc2fad4f2a861b7f83d2ffbc4879aed2dda1cd9923c375adc0b9985526295075`.
+
+```powershell
+python tools\run_action_visual_preparation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_visual_preparation_probe.exe `
+  --output verification\action-visual-preparation.json
 ```

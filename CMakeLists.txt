@@ -440,6 +440,7 @@ add_library(caocao_core
   src/native/action_candidate_commit.cpp
   src/native/item_use_commit.cpp
   src/native/packed_scene_effect.cpp
+  src/native/action_visual_preparation.cpp
   src/native/action_terrain_edit_command.cpp
   src/native/action_unit_blink_command.cpp
   src/native/action_three_slot_update_command.cpp
@@ -4550,6 +4551,20 @@ if(BUILD_TESTING)
   target_compile_definitions(packed_scene_effect_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME packed_scene_effect COMMAND packed_scene_effect_test)
+
+  add_executable(action_visual_preparation_probe
+    tests/support/action_visual_preparation_probe.cpp)
+  target_link_libraries(action_visual_preparation_probe PRIVATE caocao_core)
+  target_include_directories(action_visual_preparation_probe PRIVATE tests/support)
+
+  add_executable(action_visual_preparation_test
+    tests/action_visual_preparation_test.cpp)
+  target_link_libraries(action_visual_preparation_test PRIVATE caocao_core)
+  target_include_directories(action_visual_preparation_test PRIVATE tests/support)
+  target_compile_definitions(action_visual_preparation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_visual_preparation
+    COMMAND action_visual_preparation_test)
 
   add_executable(action_terrain_edit_command_probe
     tests/support/action_terrain_edit_command_probe.cpp)
