@@ -1,0 +1,7 @@
+name	configuration	selected_x	selected_y	route_mask	route	neighbors
+wrong_configuration	01	08	09	00	-	-
+no_selection	02	ff	09	00	-	-
+selection_matches_unit	02	01	01	00	-	-
+missing_route	02	08	09	00	-	-
+direct_route	02	04	01	00	01,01,01	02,01,03,01,04,01
+scrolling_route	02	02	02	01	01,02	02,01,02,02

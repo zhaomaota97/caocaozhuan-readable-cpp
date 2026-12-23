@@ -108,7 +108,7 @@ void __fastcall commit_selected_action_route(void* unit, void*) noexcept {
   }
 
   auto* const route = hooks.search_path(
-      unit, nullptr, selection.selected_coordinate.data(), coordinate,
+      unit, nullptr, coordinate, selection.selected_coordinate.data(),
       kNoRoute, 0U);
   if (route[0] == kNoRoute) return;
 

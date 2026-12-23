@@ -1271,6 +1271,12 @@ if(BUILD_TESTING)
   add_test(NAME action_move_commit
     COMMAND action_move_commit_test)
 
+  add_executable(action_move_commit_probe
+    tests/support/action_move_commit_probe.cpp)
+  target_link_libraries(action_move_commit_probe PRIVATE caocao_core)
+  target_include_directories(action_move_commit_probe
+    PRIVATE tests/support)
+
   add_executable(action_unit_tile_advance_test
     tests/action_unit_tile_advance_test.cpp)
   target_link_libraries(action_unit_tile_advance_test PRIVATE caocao_core)
