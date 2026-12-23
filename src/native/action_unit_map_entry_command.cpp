@@ -1,6 +1,7 @@
 #include <caocao/native/action_unit_map_entry_command.hpp>
 
 #include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/action_unit_identity_placement.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -43,11 +44,10 @@ std::uint32_t __cdecl default_configuration_is_three() noexcept {
 }
 
 std::int32_t __fastcall default_place_selected_identity(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  // The fixed unit-holder placement routine remains an independent recovery
-  // unit; this dispatcher's native differential replaces it with a trace hook.
-  return 0;
+    void* receiver, void* unused_edx, std::uint32_t identity,
+    std::uint32_t first, std::uint32_t second) noexcept {
+  return place_action_unit_identity(
+      receiver, unused_edx, identity, first, second);
 }
 
 std::uint8_t __fastcall default_configuration_type(

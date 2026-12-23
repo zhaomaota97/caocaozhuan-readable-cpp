@@ -10795,3 +10795,31 @@ python tools\run_action_unit_map_entry_command_differential.py `
   --output verification\action-unit-map-entry-command.json
 ```
 
+The identity-placement path `place_action_unit_identity`
+(`0x004570EE`) is differential-verified with fourteen native snapshots. The
+suite covers unresolved identities, configuration types zero and two, an
+exhaustive 115-entry map miss, first and last matching entries, the bit-three
+image mask, byte coordinate wrapping, and ignored stack arguments. It verifies
+the fixed unit and map bases, fixture-resident record and return pointers, the
+fixed sound, camera, image-container, map and timing receivers, and the direct
+and extended call orders. The extended snapshots cover the pre-move camera
+center, frame retention, map position, two-byte coordinate copy, independent
+64-bit tile origin and 16-bit camera-relative tile, unit-image selection, sound
+`0x2A`, all twelve four-pixel slices from four through forty-eight, the extra
+first-frame release, each one-tick wait, and the final map initialization and
+four-tick wait. The `0x900` image buffer is reset per vector and hashed after
+execution, so copy order, slice widths, destinations and final image contents
+are part of every snapshot. The two stack pushes before the no-argument image
+selector are cleanup debris consumed by the following call; the differential
+does not misrepresent them as selector parameters. All fourteen snapshots match
+with output SHA-256
+`d9f7f1d6ca113837ee8522d91e32a8b9b7ddb63b631528198579e362d0e20e0f`.
+
+```powershell
+python tools\run_action_unit_identity_placement_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_unit_identity_placement_probe.exe `
+  --output verification\action-unit-identity-placement.json
+```
+

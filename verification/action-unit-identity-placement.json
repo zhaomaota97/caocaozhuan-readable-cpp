@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-unit-identity-placement",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f32d3486453eda6cb03127419eaad2a01b02196c2ea848f83d19df93fc12c9d4",
+  "vectorCount": 14,
+  "outputSha256": "d9f7f1d6ca113837ee8522d91e32a8b9b7ddb63b631528198579e362d0e20e0f",
+  "functions": [
+    "0x004570EE"
+  ],
+  "hookFunctions": [
+    "0x00456079",
+    "0x00418C90",
+    "0x00418DD0",
+    "0x004573C1",
+    "0x00442B03",
+    "0x00403360",
+    "0x004065A0",
+    "0x0045503F",
+    "0x0047467A",
+    "0x0043FCC9",
+    "0x0044FA7E",
+    "0x0044FA1F",
+    "0x0041C2B0",
+    "0x0043E572",
+    "0x0040E090",
+    "0x0047FD13",
+    "0x0047FA40",
+    "0x0047FCFD",
+    "0x0041E5DB",
+    "0x004036F9",
+    "0x0045137C",
+    "0x0041E5F6",
+    "0x00403340",
+    "0x0042C4E0",
+    "0x0044A88A"
+  ]
+}
