@@ -1,0 +1,4 @@
+case	window
+normal_window	11111111
+null_window	00000000
+high_bit_window	ffffffff

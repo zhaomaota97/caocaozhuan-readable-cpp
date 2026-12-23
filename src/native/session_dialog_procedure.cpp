@@ -97,12 +97,11 @@ void set_detail_text(
 }
 
 void invalidate_control_rectangle(
+    const SessionDetailInvalidationDependencies& hooks,
     HWND dialog, HWND control) noexcept {
   NativeClientRectangle rectangle{};
-  if (control != nullptr) {
-    (void)get_client_rectangle_in_parent(control, &rectangle);
-  }
-  ::InvalidateRect(
+  (void)hooks.get_client_rectangle(control, &rectangle);
+  (void)hooks.invalidate_rectangle(
       dialog, reinterpret_cast<const RECT*>(&rectangle), FALSE);
 }
 
@@ -123,7 +122,47 @@ void draw_resource_surface(
       0, 0, static_cast<std::uint32_t>(width), height, output);
 }
 
+void* __stdcall default_get_dialog_item(
+    void* window, int control) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(window), control);
+}
+
+int __stdcall default_get_client_rectangle(
+    void* control, void* rectangle) noexcept {
+  return get_client_rectangle_in_parent(
+      static_cast<HWND>(control),
+      static_cast<NativeClientRectangle*>(rectangle));
+}
+
+int __stdcall default_invalidate_rectangle(
+    void* window, const void* rectangle, int erase) noexcept {
+  return ::InvalidateRect(
+      static_cast<HWND>(window), static_cast<const RECT*>(rectangle), erase);
+}
+
+int __stdcall default_update_dialog_window(void* window) noexcept {
+  return ::UpdateWindow(static_cast<HWND>(window));
+}
+
+SessionDetailInvalidationDependencies kDefaultInvalidationDependencies = {
+    &default_get_dialog_item,
+    &default_get_client_rectangle,
+    &default_invalidate_rectangle,
+    &default_update_dialog_window};
+
+SessionDetailInvalidationDependencies invalidate_dependencies =
+    kDefaultInvalidationDependencies;
+
 }  // namespace
+
+SessionDetailInvalidationDependencies&
+session_detail_invalidation_dependencies() noexcept {
+  return invalidate_dependencies;
+}
+
+void reset_session_detail_invalidation_dependencies() noexcept {
+  invalidate_dependencies = kDefaultInvalidationDependencies;
+}
 
 void __fastcall refresh_session_unit_details(
     void* object, void*) noexcept {
@@ -235,15 +274,17 @@ void __fastcall invalidate_session_detail_controls(
     void* object, void*) noexcept {
   const auto window = reinterpret_cast<HWND>(static_cast<std::uintptr_t>(
       load_u32(object, kWindowOffset)));
-  if (window == nullptr) return;
+  auto& hooks = session_detail_invalidation_dependencies();
 
   constexpr std::array<int, 8> kDetailControls = {
       0x560, 0x564, 0x565, 0x566,
       0x567, 0x568, 0x569, 0x56A};
   for (const auto control : kDetailControls) {
-    invalidate_control_rectangle(window, ::GetDlgItem(window, control));
+    invalidate_control_rectangle(
+        hooks, window,
+        static_cast<HWND>(hooks.get_dialog_item(window, control)));
   }
-  ::UpdateWindow(window);
+  (void)hooks.update_dialog_window(window);
 }
 
 void __cdecl initialize_session_dialog_layout(void* window) noexcept {

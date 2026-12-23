@@ -656,6 +656,7 @@
 | `insert_campaign_transition_request` | Scan 200 three-byte request slots at receiver plus 0x13, insert the request at the first 0xFF slot or open the overflow title and unit-detail dialog using the original class and selection bytes, then destroy the temporary text-window object and return the byte slot index | `differential-verified` |
 | `install_window_tracker` | Lazily allocate and clear the global tracker map, store the window and previous WNDPROC in the holder, install fixed procedure `route_tracked_window_message`, then register the window/holder pair | `differential-verified` |
 | `intersect_surface_rectangle` | Intersect two signed native rectangles and accept the result only when the merged center remains inside both inputs | `differential-verified` |
+| `invalidate_session_detail_controls` | Query detail controls 0x560 and 0x564 through 0x56A in native order, obtain every parent-relative client rectangle even for a null dialog handle, invalidate each rectangle without erase, then update the dialog window | `differential-verified` |
 | `invoke_startup_callback_range` | Invoke each non-null function pointer in the unsigned half-open callback range | `differential-verified` |
 | `invoke_startup_initializers` | Invoke the optional startup callback followed by the native initializer tables | `differential-verified` |
 | `is_cpp_exception_record` | Match the native MSVC C++ exception code, parameter count, magic and zero type-information slot | `differential-verified` |

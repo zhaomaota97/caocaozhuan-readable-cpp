@@ -4,6 +4,23 @@
 
 namespace caocao::native {
 
+struct SessionDetailInvalidationDependencies {
+  using GetDialogItem = void* (__stdcall*)(void*, int);
+  using GetClientRectangle = int (__stdcall*)(void*, void*);
+  using InvalidateRectangle = int (__stdcall*)(void*, const void*, int);
+  using UpdateDialogWindow = int (__stdcall*)(void*);
+
+  GetDialogItem get_dialog_item;
+  GetClientRectangle get_client_rectangle;
+  InvalidateRectangle invalidate_rectangle;
+  UpdateDialogWindow update_dialog_window;
+};
+
+SessionDetailInvalidationDependencies&
+session_detail_invalidation_dependencies() noexcept;
+
+void reset_session_detail_invalidation_dependencies() noexcept;
+
 // Refresh the selected unit's portrait and numeric detail controls from the
 // native session object. This is the readable implementation of the native
 // detail-refresh routine called during session-dialog initialization.

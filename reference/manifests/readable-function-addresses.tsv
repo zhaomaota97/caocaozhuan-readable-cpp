@@ -666,6 +666,7 @@ address	name
 0X0045D37A	session_item_row
 0X0045D3A2	session_drawable_column
 0X0045D3CC	session_drawable_row
+0X0045D5A2	invalidate_session_detail_controls
 0X0045D7AF	finalize_session_selection
 0X0045D7F4	clear_list_state
 0X0045DAA5	update_session_status_text
