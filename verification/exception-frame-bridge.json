@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "exception-frame-bridge",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b357eb04ea522243955805a7e6feac0b3065a91587899e7c247250f30e56c77f",
+  "vectorCount": 9,
+  "snapshotCount": 9,
+  "outputSha256": "6b733f299b03a60f3f2e1689e2810ed8a4cad871b18473e4c640c0febc8cf63a",
+  "functions": [
+    "0x00480CE0"
+  ]
+}

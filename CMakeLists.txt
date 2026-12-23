@@ -306,6 +306,7 @@ add_library(caocao_core
   src/native/hex_map_surface.cpp
   src/native/viewport_coordinate.cpp
   src/native/global_unwind.cpp
+  src/native/exception_frame_bridge.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3305,6 +3306,12 @@ if(BUILD_TESTING)
     tests/support/global_unwind_probe.cpp)
   target_link_libraries(global_unwind_probe PRIVATE caocao_core)
   target_include_directories(global_unwind_probe
+    PRIVATE tests/support)
+
+  add_executable(exception_frame_bridge_probe
+    tests/support/exception_frame_bridge_probe.cpp)
+  target_link_libraries(exception_frame_bridge_probe PRIVATE caocao_core)
+  target_include_directories(exception_frame_bridge_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe

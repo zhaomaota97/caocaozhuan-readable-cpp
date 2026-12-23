@@ -9917,3 +9917,25 @@ python tools\run_global_unwind_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\global_unwind_probe.exe `
   --output verification\global-unwind.json
 ```
+
+The exception-frame handler bridge `exception_frame_handler_bridge`
+(`0x00480CE0`) is differential-verified with nine native snapshots. The
+harness replaces dispatcher entry `0x00481D20`, materializes the three frame
+fields used by the wrapper, and records all eight cdecl arguments in order. It
+checks the exception-record and frame identities, the separate target pointer
+loaded from `frame + 0x0C`, caller context, both fixed zero words, dispatcher
+data from `frame + 0x08`, the object pointer from `frame + 0x10`, and the frame
+itself without invoking a real exception dispatch.
+
+Coverage includes all-zero input, distinct pointer values, all-ones wraparound,
+low addresses, a high-bit caller context, and vectors that isolate each frame
+field. All snapshots match with output SHA-256
+`6b733f299b03a60f3f2e1689e2810ed8a4cad871b18473e4c640c0febc8cf63a`.
+
+```powershell
+python tools\run_exception_frame_bridge_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\exception_frame_bridge_probe.exe `
+  --output verification\exception-frame-bridge.json
+```
