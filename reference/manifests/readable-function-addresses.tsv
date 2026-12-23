@@ -1231,3 +1231,4 @@ address	name
 0X00420EFB	calculate_action_effect_score
 0X0045C697	refresh_session_unit_details
 0X0045E87D	session_dialog_procedure
+0X0045EA9F	initialize_session_dialog_layout

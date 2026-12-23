@@ -9616,3 +9616,28 @@ python tools\run_session_dialog_dispatch_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\session_dialog_dispatch_probe.exe `
   --output verification\session-dialog-dispatch.json
 ```
+
+The session dialog layout initializer `initialize_session_dialog_layout`
+(`0x0045EA9F`) is differential-verified with five native snapshots. The harness
+executes the shipped routine while replacing the fixed session windows, sizes
+and object slot, all seven Win32 imports, the parent-rectangle helper, the
+surface operations, resource lifetime functions, pixel-container lookup,
+decompression and bitmap drawing. It records the complete call order and every
+argument, including all repeated control and container lookups. Coverage spans
+normal and negative-height layouts, zero items, all-selected and mixed-selected
+tile ranges, a failed resource open and both `SetParent` failure messages.
+Native execution restored the second list rectangle read, the secondary-control
+rectangle read, three separate tertiary-parent reads, a second container lookup
+before each of the two panel draws, the `0x04/0x1F/0` item-surface configuration
+and the exact `0x0C` position flags. It also proved that the extra surface
+selection present in the earlier C++ does not exist in the shipped function.
+All snapshots match with output SHA-256
+`83ea7d281b95f6f2cbee6ec766d80341170bb9cb7125edcdc56fea9081980685`.
+
+```powershell
+python tools\run_session_dialog_layout_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\session_dialog_layout_initialization_probe.exe `
+  --output verification\session-dialog-layout-initialization.json
+```

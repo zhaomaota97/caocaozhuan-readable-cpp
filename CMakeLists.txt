@@ -2584,6 +2584,23 @@ if(BUILD_TESTING)
   target_include_directories(session_dialog_dispatch_probe
     PRIVATE tests/support)
 
+  add_executable(session_dialog_layout_initialization_test
+    tests/session_dialog_layout_initialization_test.cpp)
+  target_link_libraries(session_dialog_layout_initialization_test
+    PRIVATE caocao_core)
+  target_include_directories(session_dialog_layout_initialization_test
+    PRIVATE tests/support)
+  add_test(NAME session_dialog_layout_initialization
+    COMMAND session_dialog_layout_initialization_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/session_dialog_layout_initialization.tsv)
+
+  add_executable(session_dialog_layout_initialization_probe
+    tests/support/session_dialog_layout_initialization_probe.cpp)
+  target_link_libraries(session_dialog_layout_initialization_probe
+    PRIVATE caocao_core)
+  target_include_directories(session_dialog_layout_initialization_probe
+    PRIVATE tests/support)
+
   add_executable(pause_transition_test
     tests/pause_transition_test.cpp)
   target_link_libraries(pause_transition_test PRIVATE caocao_core)

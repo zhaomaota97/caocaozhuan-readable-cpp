@@ -622,6 +622,7 @@
 | `initialize_secondary_class_entries` | Construct 0x3A 0x28-byte records at 0x004AEB68 through identity constructor `pointer_self` | `differential-verified` |
 | `initialize_selector_entries` | Invoke the native forward range constructor with literal arguments 0xE and 0x8 and the fixed first-word clearing constructor | `differential-verified` |
 | `initialize_selector_entries_and_register_exit` | Initialize the selector entry storage and register the fixed reverse-destruction callback `destroy_selector_entries` | `differential-verified` |
+| `initialize_session_dialog_layout` | Hide the primary session child, re-read the list and parent geometry, center and move the three fixed controls, render U_SELECT indices 3 and 4 with a second container lookup before each draw, configure the item surface, decode the three unit bases and draw selected and unselected session tiles, close and release the resource, then bind and show the primary, secondary and tertiary child windows in native order | `differential-verified` |
 | `initialize_session_images` | Load and tint session movement images and initialize ordering, markers and the unit-word table | `differential-verified` |
 | `initialize_six_fields_title_string_dialog_dependencies` | Forward five arguments to the six-field initializer and return the object | `differential-verified` |
 | `initialize_small_surface_holder` | Initialize the base object, clear seven dwords at offset 0x10, install vtable 0x004876E0 and clear offset 0x0C | `differential-verified` |

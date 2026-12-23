@@ -118,6 +118,65 @@ using SessionDialogSoundEntry = void (__cdecl*)(
 using SessionDialogEndEntry = int (__stdcall*)(void* dialog, std::intptr_t result) noexcept;
 using SessionDialogResultEntry = std::uint32_t (__cdecl*)() noexcept;
 
+using SessionDialogLayoutFixedPointerEntry = void* (__cdecl*)(
+    std::uintptr_t address) noexcept;
+using SessionDialogLayoutFixedAddressEntry = void* (__cdecl*)(
+    std::uintptr_t address) noexcept;
+using SessionDialogLayoutFixedU32Entry = std::uint32_t (__cdecl*)(
+    std::uintptr_t address) noexcept;
+using SessionDialogLayoutShowWindowEntry = int (__stdcall*)(void*, int) noexcept;
+using SessionDialogLayoutClientRectangleEntry = int (__stdcall*)(void*, void*) noexcept;
+using SessionDialogLayoutDialogItemEntry = void* (__stdcall*)(void*, int) noexcept;
+using SessionDialogLayoutParentRectangleEntry = std::int32_t (__cdecl*)(
+    void*, void*) noexcept;
+using SessionDialogLayoutMoveWindowEntry = int (__stdcall*)(
+    void*, int, int, int, int, int) noexcept;
+using SessionDialogLayoutSetParentEntry = void* (__stdcall*)(void*, void*) noexcept;
+using SessionDialogLayoutMessageBoxEntry = int (__stdcall*)(
+    void*, const char*, const char*, std::uint32_t) noexcept;
+using SessionDialogLayoutSetWindowPosEntry = int (__stdcall*)(
+    void*, void*, int, int, int, int, std::uint32_t) noexcept;
+using SessionDialogLayoutSurfaceEntry = void (__cdecl*)(std::int32_t) noexcept;
+using SessionDialogLayoutSurfaceModeEntry = void (__cdecl*)(std::uint32_t) noexcept;
+using SessionDialogLayoutSurfaceConfigureEntry = void (__cdecl*)(
+    std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
+using SessionDialogLayoutResourceInitializeEntry = void* (__cdecl*)(void*) noexcept;
+using SessionDialogLayoutResourceOpenEntry = bool (__cdecl*)(
+    void*, const char*) noexcept;
+using SessionDialogLayoutContainerEntry = std::uint32_t (__cdecl*)(
+    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
+using SessionDialogLayoutResourceDecodeEntry = std::uint32_t (__cdecl*)(
+    void*, std::int32_t, std::uint8_t*) noexcept;
+using SessionDialogLayoutDrawEntry = void (__cdecl*)(
+    std::int32_t, std::int32_t, std::uint32_t, std::int32_t,
+    const std::uint8_t*) noexcept;
+using SessionDialogLayoutResourceCloseEntry = std::uint32_t (__fastcall*)(
+    void*) noexcept;
+
+struct SessionDialogLayoutDependencies {
+  SessionDialogLayoutFixedPointerEntry get_fixed_pointer;
+  SessionDialogLayoutFixedAddressEntry get_fixed_address;
+  SessionDialogLayoutFixedU32Entry get_fixed_u32;
+  SessionDialogLayoutShowWindowEntry show_window;
+  SessionDialogLayoutClientRectangleEntry get_client_rectangle;
+  SessionDialogLayoutDialogItemEntry get_dialog_item;
+  SessionDialogLayoutParentRectangleEntry get_parent_rectangle;
+  SessionDialogLayoutMoveWindowEntry move_window;
+  SessionDialogLayoutSetParentEntry set_parent;
+  SessionDialogLayoutMessageBoxEntry message_box;
+  SessionDialogLayoutSetWindowPosEntry set_window_position;
+  SessionDialogLayoutSurfaceEntry select_surface;
+  SessionDialogLayoutSurfaceModeEntry set_surface_mode;
+  SessionDialogLayoutSurfaceConfigureEntry configure_surface;
+  SessionDialogLayoutResourceInitializeEntry initialize_resource;
+  SessionDialogLayoutResourceOpenEntry open_resource;
+  SessionDialogLayoutContainerEntry get_container_extent;
+  SessionDialogLayoutResourceDecodeEntry decode_resource;
+  SessionDialogLayoutDrawEntry draw_bitmap;
+  SessionDialogLayoutResourceCloseEntry close_resource;
+  SessionDialogLayoutResourceCloseEntry release_resource;
+};
+
 struct SessionDialogDispatchDependencies {
   SessionDialogGetter get_session_object;
   SessionDialogGetter get_game_window;
@@ -147,6 +206,10 @@ struct SessionDialogDispatchDependencies {
   SessionDialogDetailBackgroundEntry paint_detail_background;
   SessionDialogObjectEntry repaint_window;
 };
+
+SessionDialogLayoutDependencies& session_dialog_layout_dependencies() noexcept;
+
+void reset_session_dialog_layout_dependencies() noexcept;
 
 SessionUnitDetailRefreshDependencies&
 session_unit_detail_refresh_dependencies() noexcept;
