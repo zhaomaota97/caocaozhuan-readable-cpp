@@ -2,6 +2,10 @@
 
 #include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/rich_edit_navigation.hpp>
+#include <caocao/native/window_dialog_content.hpp>
+#include <caocao/native/window_paint_forwarders.hpp>
+#include <caocao/native/window_palette.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -53,30 +57,25 @@ void __fastcall default_set_control_window(
 }
 
 void __cdecl default_install_palette(void* device_context) noexcept {
-  invoke_thiscall_u32x2_at(
-      static_cast<std::uintptr_t>(0x0040B540U),
+  select_holder_palette(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00492E08U)),
-      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-          device_context)),
-      1U);
+      device_context, 1);
 }
 
 std::uint32_t __cdecl default_paint_unmatched_row(
     void* rectangle, std::uint32_t mode, void* clip) noexcept {
-  using Entry = std::uint32_t (__cdecl*)(void*, std::uint32_t, void*) noexcept;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00471FDEU))(
-      rectangle, mode, clip);
+  draw_window_list_item_default(
+      rectangle, static_cast<std::int32_t>(mode),
+      static_cast<std::int32_t*>(clip));
+  return 0U;
 }
 
 void __fastcall default_format_action_selection(void* object, void*) noexcept {
-  using Entry = void (__fastcall*)(void*, void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004639D7U))(
-      object, nullptr);
+  format_rich_edit_lines(object);
 }
 
 void __cdecl default_activate_window(void* window) noexcept {
-  using Entry = void (__cdecl*)(void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047252BU))(window);
+  reparent_child_window(window);
 }
 
 void __cdecl default_refresh_window(void* window) noexcept {
@@ -95,10 +94,9 @@ void __cdecl default_draw_control_135(
 void __cdecl default_draw_control_136(
     void* device_context, void* rectangle, std::uint32_t mode,
     void* clip) noexcept {
-  using Entry = void (__cdecl*)(
-      void*, void*, std::uint32_t, void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047128BU))(
-      device_context, rectangle, mode, clip);
+  draw_window_border_default(
+      device_context, rectangle, static_cast<std::int32_t>(mode),
+      static_cast<std::int32_t*>(clip));
 }
 
 void __cdecl default_draw_control_138(

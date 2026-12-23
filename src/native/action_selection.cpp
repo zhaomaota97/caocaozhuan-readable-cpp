@@ -1,5 +1,6 @@
 #include <caocao/native/action_selection.hpp>
 
+#include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -12,9 +13,6 @@ constexpr std::uint32_t kActionStateStride = 0x46U;
 constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 
-using RawProjectedField = std::uint32_t(__fastcall*)(
-    const void*, void*) noexcept;
-
 const void* address_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
 }
@@ -26,8 +24,7 @@ std::uint8_t __fastcall default_initial_branch_flag(
 
 std::uint32_t __fastcall default_projected_field(
     const void* object, void*) noexcept {
-  return reinterpret_cast<RawProjectedField>(
-      static_cast<std::uintptr_t>(0x0040721BU))(object, nullptr);
+  return action_score_limit_500(object, nullptr);
 }
 
 std::uint8_t __fastcall default_action_class_byte(

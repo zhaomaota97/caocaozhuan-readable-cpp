@@ -3,6 +3,7 @@
 #include <caocao/native/action_candidates.hpp>
 #include <caocao/native/action_record_variant.hpp>
 #include <caocao/native/action_range.hpp>
+#include <caocao/native/action_tile_walk.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -21,10 +22,6 @@ constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 constexpr std::uint32_t kActionRangeList = 0x004AC748U;
-using RawExpandActionRanges = std::uint32_t(__fastcall*)(
-    const void*, void*, const std::uint8_t*, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept;
-
 const void* address_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
 }
@@ -119,9 +116,10 @@ std::uint32_t __fastcall default_expand_reachable_ranges(
     const void* unit_record, void*, const std::uint8_t* position,
     std::uint32_t marker, std::uint32_t first_flag,
     std::uint32_t second_flag) noexcept {
-  return reinterpret_cast<RawExpandActionRanges>(
-      static_cast<std::uintptr_t>(0x00436586U))(
-          unit_record, nullptr, position, marker, first_flag, second_flag);
+  return action_expand_range_shape(
+      unit_record, nullptr, position, marker,
+      static_cast<std::uint8_t>(first_flag),
+      static_cast<std::uint8_t>(second_flag));
 }
 
 const std::uint8_t* __cdecl default_candidate_list() noexcept {

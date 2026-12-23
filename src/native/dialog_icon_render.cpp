@@ -133,16 +133,14 @@ DialogIconRenderDependencies dependencies = kDefaultDependencies;
 void __fastcall forward_guarded_special_icon(
     void* receiver, void* unused_edx, void* state_record,
     const void* overlay_bitmap) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00443DFFU))(
+  draw_loaded_unit_special_icon(
       receiver, unused_edx, state_record, overlay_bitmap);
 }
 
 void __fastcall forward_reversed_special_icon(
     void* receiver, void* unused_edx, void* state_record,
     const void* overlay_bitmap) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, void*, const void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00443F51U))(
+  draw_reversed_loaded_unit_special_icon(
       receiver, unused_edx, state_record, overlay_bitmap);
 }
 

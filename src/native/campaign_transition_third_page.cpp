@@ -14,6 +14,7 @@
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_outline.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/settings_window_position.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/timing_wait.hpp>
@@ -153,10 +154,7 @@ void __fastcall default_initialize_map(
 
 void __fastcall default_initialize_dialog(
     void* dialog, void*, std::uint32_t x, std::uint32_t y) noexcept {
-  using Entry = void (__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0045BBA0U))(
-      dialog, nullptr, x, y);
+  reset_settings_mode_controls(dialog, nullptr, x, y);
 }
 
 void __fastcall default_store_dialog_38(

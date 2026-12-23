@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_window_routing.hpp>
 
+#include <caocao/native/action_dialog_value_initialization.hpp>
 #include <caocao/native/action_dialog_mode_toggle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -26,9 +27,7 @@ constexpr std::uint32_t kModeQueryMessage = 0x130BU;
 constexpr std::int32_t kDeviceMarker = static_cast<std::int32_t>(0xFFFFFDD9U);
 
 void __fastcall default_initialize(void* receiver, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046B931U))(
-      receiver, nullptr);
+  initialize_action_dialog_values(receiver, nullptr);
 }
 
 std::int32_t __fastcall dispatch_vtable_24(

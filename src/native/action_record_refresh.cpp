@@ -1,10 +1,12 @@
 #include <caocao/native/action_record_refresh.hpp>
 
 #include <caocao/native/action_dialog_predicates.hpp>
+#include <caocao/native/action_record_apply.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/rich_edit_message_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
@@ -15,9 +17,8 @@ namespace caocao::native {
 namespace {
 
 void __fastcall default_reset_selection_state(void* receiver, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00465392U))(
-      receiver, nullptr);
+  (void)receiver;
+  update_fixed_rich_edit_bold();
 }
 
 void* __fastcall default_resolve_selected_record(
@@ -29,9 +30,8 @@ void* __fastcall default_resolve_selected_record(
 
 void __fastcall default_apply_selected_record(
     void* receiver, void*, void* record) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004688EBU))(
-      receiver, nullptr, record);
+  (void)apply_action_record(
+      receiver, nullptr, static_cast<const std::uint8_t*>(record));
 }
 
 constexpr ActionRecordSelectionRefreshDependencies

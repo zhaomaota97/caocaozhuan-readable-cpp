@@ -3,6 +3,7 @@
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_paint_forwarders.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #ifndef NOMINMAX
@@ -59,10 +60,9 @@ void __fastcall system_play_forced_sound(
 void __cdecl system_draw_frame(
     void* device_context, void* window, void* rectangle,
     std::uint32_t flags, void* clip) noexcept {
-  using Entry = void (__cdecl*)(void*, void*, void*, std::uint32_t,
-                                void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047109EU))(
-      device_context, window, rectangle, flags, clip);
+  draw_window_background_default(
+      device_context, window, static_cast<const std::int32_t*>(rectangle),
+      static_cast<std::int32_t>(flags), static_cast<std::int32_t*>(clip));
 }
 
 std::uint32_t __cdecl system_alternate_mode() noexcept {

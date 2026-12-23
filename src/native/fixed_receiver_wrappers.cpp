@@ -2,18 +2,26 @@
 
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/menu_state.hpp>
 #include <caocao/native/micro_wrappers.hpp>
+#include <caocao/native/mouse_input.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/palette_transition.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
+#include <caocao/native/startup_scene_sequences.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/window_hide_sequence.hpp>
 #include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
+#include <caocao/native/window_transition.hpp>
 
 #include <cstdint>
 #include <windows.h>
 
 namespace caocao::native {
+void __fastcall release_memory_holder(void* holder) noexcept;
+
 namespace {
 
 void run_renderer_finalize_no_op() noexcept {
@@ -79,9 +87,8 @@ std::uint32_t __fastcall destroy_native_subobject_adapter(
 
 std::uint32_t __fastcall release_fixed_memory_adapter(
     void* receiver, void*) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0047F9B6U))(receiver, nullptr);
+  release_memory_holder(receiver);
+  return 0U;
 }
 
 std::uint32_t __cdecl show_native_message_adapter(
@@ -93,15 +100,13 @@ std::uint32_t __cdecl show_native_message_adapter(
 }
 
 std::uint32_t __cdecl finish_palette_and_input_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041E68FU))();
+  refresh_selected_surface();
+  return 0U;
 }
 
 std::uint32_t __cdecl release_renderer_surfaces_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0047D107U))();
+  destroy_renderer_surfaces();
+  return 0U;
 }
 
 std::uint32_t __fastcall finalize_dialog_state(
@@ -111,16 +116,14 @@ std::uint32_t __fastcall finalize_dialog_state(
 }
 
 std::uint32_t __cdecl exit_process_adapter(std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0047F304U))(value);
+  terminate_renderer(value);
+  return 0U;
 }
 
 std::uint32_t __fastcall update_primary_settings(
     void* receiver, void*, std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__thiscall*)(void*, std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00475E67U))(receiver, value);
+  set_window_content_visible(receiver, nullptr, value);
+  return 0U;
 }
 
 std::uint32_t __fastcall dispatch_title_window_content_update(
@@ -131,9 +134,8 @@ std::uint32_t __fastcall dispatch_title_window_content_update(
 }
 
 std::uint32_t __cdecl update_menu_adapter(std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x004759BCU))(value);
+  enable_game_menu(value);
+  return 0U;
 }
 
 std::uint32_t __fastcall clear_status_window(
@@ -144,15 +146,12 @@ std::uint32_t __fastcall clear_status_window(
 }
 
 std::uint32_t __cdecl finish_window_palette_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041E5C2U))();
+  release_and_fade_loaded_palette();
+  return 0U;
 }
 
 std::uint32_t __cdecl query_mode_three_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0040B922U))();
+  return configuration_byte_is_three() ? 1U : 0U;
 }
 
 std::uint32_t __cdecl restore_normal_window_adapter() noexcept {
@@ -168,15 +167,13 @@ std::uint32_t __fastcall close_fixed_dialogs_adapter(
 }
 
 std::uint32_t __cdecl restore_window_layout_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0047B4F7U))();
+  reset_window_layout();
+  return 0U;
 }
 
 std::uint32_t __cdecl hide_child_windows_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x004607FFU))();
+  hide_fixed_window_sequence();
+  return 0U;
 }
 
 std::uint32_t __fastcall stop_fixed_sound_adapter(
@@ -187,15 +184,13 @@ std::uint32_t __fastcall stop_fixed_sound_adapter(
 }
 
 std::uint32_t __cdecl close_fixed_video_adapter(std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041F80DU))(value);
+  return close_fixed_avi_player(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(value)));
 }
 
 std::uint32_t __cdecl restore_logo_adapter() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042B6B2U))();
+  present_startup_logo();
+  return 0U;
 }
 
 std::uint32_t __stdcall kill_timer_adapter(
@@ -228,9 +223,8 @@ std::uint32_t __cdecl compact_secondary_audio() noexcept {
 }
 
 std::uint32_t __cdecl pump_mouse_messages() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042C600U))();
+  wait_for_cursor_interaction_end();
+  return 0U;
 }
 
 std::uint32_t __cdecl configure_mci_audio(

@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/runtime_bridge_helpers.hpp>
+#include <caocao/native/scene_thread_start.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -30,10 +31,9 @@ std::int32_t __cdecl system_format_mcall(
 std::uint32_t __fastcall native_load_scene(
     void* scene, void* unused_edx, const char* path,
     std::uint32_t palette, std::uint32_t limit) noexcept {
-  using Entry = std::uint32_t (__fastcall*)(
-      void*, void*, const char*, std::uint32_t, std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00402F7FU))(
-      scene, unused_edx, path, palette, limit);
+  return start_scene_file_thread(
+      scene, unused_edx, reinterpret_cast<const std::uint32_t*>(path),
+      palette, limit);
 }
 
 constexpr EventSceneHelperDependencies kDefaultDependencies = {

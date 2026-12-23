@@ -1,5 +1,8 @@
 #include <caocao/native/action_dialog_value_initialization.hpp>
 
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/window_dialog_content.hpp>
 #include <caocao/native/exact_helpers.hpp>
 
 #include <array>
@@ -21,9 +24,7 @@ constexpr std::uintptr_t kFixedStateAddress = 0x004B0770U;
 constexpr std::uintptr_t kConfigurationTable = 0x00486C78U;
 
 void __cdecl attach_action_dialog_value_initialization_dependencies(void* first, void* second) noexcept {
-  using Entry = void(__cdecl*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004623A6U))(
-      first, second);
+  center_action_window(first, second);
 }
 
 std::uint32_t __fastcall query_action_dialog_initialization_dependencies(const void* object, void*) noexcept {
@@ -44,16 +45,16 @@ void* __stdcall system_get_dialog_item(
 
 void __fastcall attach_subobject(
     void* subobject, void*, void* window) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046280AU))(
-      subobject, nullptr, window);
+  install_window_tracker(
+      subobject, nullptr, static_cast<std::uint32_t>(
+                              reinterpret_cast<std::uintptr_t>(window)));
 }
 
 void __cdecl configure_action_dialog_initialization_dependencies(
     void* window, const void* table, const void** handles) noexcept {
-  using Entry = void(__cdecl*)(void*, const void*, const void**);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00472281U))(
-      window, table, handles);
+  layout_window_columns(
+      window, static_cast<const char* const*>(table),
+      static_cast<const void* const*>(handles));
 }
 
 constexpr ActionDialogValueInitializationDependencies kDefaultDependencies = {

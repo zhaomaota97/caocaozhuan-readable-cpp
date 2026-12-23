@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/startup_notice_control.hpp>
 
 #include <array>
 #include <cstdint>
@@ -79,8 +80,7 @@ void __fastcall default_queue_notification(
 }
 
 void __fastcall default_drain_notifications(void* receiver, void*) noexcept {
-  reinterpret_cast<RawDrain>(
-      static_cast<std::uintptr_t>(0x0044C601U))(receiver, nullptr);
+  poll_fixed_scene_count(receiver, nullptr);
 }
 
 std::uint8_t __fastcall default_record_is_below_23(

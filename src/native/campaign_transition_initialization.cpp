@@ -3,6 +3,7 @@
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
+#include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
@@ -38,9 +39,7 @@ void* __fastcall default_copy_coordinates(
 
 std::uint32_t __cdecl default_query_resource(
     std::uint32_t identifier) noexcept {
-  using Entry = std::uint32_t (__cdecl*)(std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041A284U))(
-      identifier);
+  return read_configuration_block(identifier);
 }
 
 std::uint8_t __fastcall default_record_byte(

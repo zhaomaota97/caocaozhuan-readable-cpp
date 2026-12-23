@@ -1,5 +1,7 @@
 #include <caocao/native/action_dialog_record_refresh.hpp>
 
+#include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/game_record.hpp>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -22,15 +24,12 @@ std::uint32_t __fastcall field_action_dialog_record_refresh_dependencies(
 
 std::uint32_t __fastcall predicate_action_dialog_record_refresh_dependencies(
     void* controller, void*, std::uint32_t action) noexcept {
-  using Entry = std::uint32_t(__fastcall*)(void*, void*, std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00407907U))(
-      controller, nullptr, action);
+  return evaluate_action_condition_value(
+      controller, static_cast<std::uint8_t>(action));
 }
 
 void __fastcall refresh_action_dialog_record_refresh_dependencies(void* receiver, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046403FU))(
-      receiver, nullptr);
+  notify_action_panel_changed(receiver, nullptr);
 }
 
 constexpr ActionDialogRecordRefreshDependencies kDefaultDependencies = {

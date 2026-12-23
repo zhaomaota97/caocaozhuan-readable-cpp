@@ -1,6 +1,7 @@
 #include <caocao/native/status_window_command.hpp>
 
 #include <caocao/native/dialog_display.hpp>
+#include <caocao/native/dialog_sequence_launchers.hpp>
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -115,9 +116,7 @@ std::uint32_t __cdecl default_display_dialog(
 }
 
 void __cdecl default_run_sell_dialog(std::uint32_t mode) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint32_t) noexcept;
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00461d18U))(mode);
+  show_mode_dialog_sequence(static_cast<std::int32_t>(mode));
 }
 
 void __cdecl default_run_buy_dialog(std::uint32_t mode) noexcept {
@@ -125,9 +124,7 @@ void __cdecl default_run_buy_dialog(std::uint32_t mode) noexcept {
 }
 
 void __cdecl default_run_warehouse_dialog() noexcept {
-  using RawEntry = void(__cdecl*)() noexcept;
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00461cb0U))();
+  show_primary_dialog_sequence();
 }
 
 bool __fastcall default_collect_candidates(void* object, void*) noexcept {

@@ -12,6 +12,7 @@
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/unit_sprite_render.hpp>
 #include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -183,9 +184,7 @@ std::uint32_t __fastcall default_destroy_resource(
 
 void* __cdecl default_movement_overlay(
     std::uint32_t unit_index) noexcept {
-  using Entry = void* (__cdecl*)(std::uint32_t) noexcept;
-  return reinterpret_cast<Entry>(
-      static_cast<std::uintptr_t>(0x0043E572U))(unit_index);
+  return reinterpret_cast<void*>(select_unit_sprite(unit_index));
 }
 
 std::uint32_t __fastcall default_container(

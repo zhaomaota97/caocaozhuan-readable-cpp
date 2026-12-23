@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_lifecycle.hpp>
 
+#include <caocao/native/window_hide_sequence.hpp>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -50,9 +51,7 @@ constexpr ActionDialogLifecycleDependencies kDefaultDependencies = {
 ActionDialogLifecycleDependencies dependencies = kDefaultDependencies;
 
 void __cdecl default_prepare_dialog() noexcept {
-  using PrepareEntry = void (__cdecl*)() noexcept;
-  reinterpret_cast<PrepareEntry>(
-      static_cast<std::uintptr_t>(0x004607FFU))();
+  hide_fixed_window_sequence();
 }
 
 void __cdecl default_close_session() noexcept {

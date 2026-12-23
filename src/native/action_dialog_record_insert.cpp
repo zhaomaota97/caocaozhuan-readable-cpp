@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_record_insert.hpp>
 
+#include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/campaign_transition_followup_actions.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -22,9 +23,7 @@ constexpr std::uint32_t kUnitRecordStride = 0x28U;
 constexpr std::uintptr_t kNoticeText = 0x0048E708U;
 
 std::uint32_t __fastcall current_action_dialog_record_insert_dependencies(void* receiver, void*) noexcept {
-  using Entry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041C3C0U))(
-      receiver, nullptr);
+  return static_cast<std::uint32_t>(notify_window_control_1004(receiver));
 }
 
 void __fastcall submit(

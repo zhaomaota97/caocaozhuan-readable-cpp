@@ -2,6 +2,7 @@
 
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/dialog_icon_render.hpp>
+#include <caocao/native/dialog_pause_text_panel.hpp>
 #include <caocao/native/dialog_surface_blits.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -64,10 +65,7 @@ void __fastcall default_dispatch_action(
 void __fastcall default_finish_transition(
     void* receiver, void* unused_edx, std::uint32_t side,
     const std::uint16_t* text, std::uint32_t first) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, const std::uint16_t*, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x004431AFU))(
-      receiver, unused_edx, side, text, first);
+  draw_dialog_pause_text_panel(receiver, unused_edx, side, text, first);
 }
 
 constexpr DialogPauseRevealDependencies kDefaultDependencies = {

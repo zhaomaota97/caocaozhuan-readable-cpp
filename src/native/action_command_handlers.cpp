@@ -3,17 +3,27 @@
 #include <caocao/native/item_card_overlay.hpp>
 
 #include <caocao/native/action_search.hpp>
+#include <caocao/native/campaign_transition_overlay.hpp>
+#include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/dialog_pause_layout.hpp>
 #include <caocao/native/dialog_text.hpp>
+#include <caocao/native/dialog_icon_render.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/fixed_scene_unit_mode.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/inactive_unit_cleanup.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/palette_transition.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/status_render.hpp>
 #include <caocao/native/status_records.hpp>
 #include <caocao/native/text_scanning.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/unit_frame_movement.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
@@ -102,15 +112,11 @@ std::uint32_t __cdecl default_display_text(
 }
 
 void __cdecl default_transform_notice_text(const char* text) noexcept {
-  using RawEntry = void(__cdecl*)(const char*);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0040BB78U))(text);
+  route_notice_text(text);
 }
 
 void __cdecl default_transform_dialog_text(const char* text) noexcept {
-  using RawEntry = void(__cdecl*)(const char*);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0040BB48U))(text);
+  route_action_text(text);
 }
 
 std::uint32_t __cdecl default_target_rectangle_matches(
@@ -122,30 +128,26 @@ std::uint32_t __cdecl default_target_rectangle_matches(
 }
 
 void __cdecl default_call_fixed_action_command_handlers_slot_1() noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044C658U))(
+  (void)evaluate_fixed_scene_unit_mode(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
       nullptr);
 }
 
 void __cdecl default_call_fixed_action_command_handlers_slot_2() noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044C74DU))(
+  (void)evaluate_fixed_scene_secondary_mode(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
       nullptr);
 }
 
 void __cdecl default_clear_fixed() noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044BAC2U))(
+  render_battle_begin_overlay(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
       nullptr);
 }
 
 void __cdecl default_apply_status_text(
     const char* text) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, const char*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0044BD27U))(
+  render_victory_condition_overlay(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
       nullptr, text);
 }
@@ -158,8 +160,7 @@ void __cdecl default_set_scenario_mode(std::uint32_t value) noexcept {
 
 void __cdecl default_release_fixed_action_command_handlers_slot_1(
     std::uint32_t value) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00433070U))(
+  hide_unit_frame(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B2B98U)),
       nullptr, value);
 }
@@ -196,39 +197,28 @@ std::uint8_t* __cdecl default_copy_text_to_fixed(
 }
 
 void __cdecl default_cleanup_inactive_units() noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0044CC03U))(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3D08U)),
-      nullptr);
+  cleanup_inactive_units();
 }
 
 void __cdecl default_render_status() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  (void)reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00428B11U))();
+  (void)render_status_map_and_restore_palette();
 }
 
 void __cdecl default_fade_palette() noexcept {
-  using RawEntry = void(__cdecl*)();
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041E405U))();
+  restore_loaded_palette();
 }
 
 void __cdecl default_configure_fixed(
     std::uint32_t first, std::uint32_t second) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0045503FU))(
+  set_map_origin(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B4250U)),
-      nullptr, first, second);
+      nullptr, static_cast<std::uint8_t>(first),
+      static_cast<std::uint8_t>(second));
 }
 
 void __cdecl default_apply_fixed_window_value(
     std::uint32_t first, std::uint32_t second) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0041A1B0U))(
-      first, second);
+  write_configuration_block(first, static_cast<std::uint8_t>(second));
 }
 
 void __cdecl default_select_runtime_mode(
@@ -249,9 +239,7 @@ void __cdecl default_select_fixed_direct_sound(
 
 void __cdecl default_apply_status_pair(
     std::uint32_t first, std::uint32_t second) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00448524U))(
+  dispatch_dialog_icon_action(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B3C80U)),
       nullptr, first, second);
 }

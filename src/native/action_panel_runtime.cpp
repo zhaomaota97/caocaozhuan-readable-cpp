@@ -1,10 +1,13 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
 #include <caocao/native/action_row_paint.hpp>
+#include <caocao/native/bitmap_surface_cleanup_wrappers.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
+#include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_control_helpers.hpp>
+#include <caocao/native/window_palette.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -51,8 +54,8 @@ void* field_pointer(const void* object, std::size_t offset) noexcept {
 }
 
 void __cdecl default_free_block(void* block) noexcept {
-  using Entry = void (__cdecl*)(void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00481020U))(block);
+  free_heap_block_default_free_heap_block(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(block)));
 }
 
 std::intptr_t __stdcall default_send_message(
@@ -190,9 +193,7 @@ std::uint32_t default_secondary_10(
 
 void __fastcall default_apply_palette(
     void* palette_state, void*, void* device_context, int background) noexcept {
-  using Entry = void (__fastcall*)(void*, void*, void*, int) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040B540U))(
-      palette_state, nullptr, device_context, background);
+  select_holder_palette(palette_state, device_context, background);
 }
 
 void __fastcall default_draw_panel(
@@ -214,9 +215,7 @@ void __fastcall default_attach_child(
 
 void __fastcall default_destroy_action_object(
     void* object, void*) noexcept {
-  using Entry = void (__fastcall*)(void*, void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040ACBCU))(
-      object, nullptr);
+  cleanup_bitmap_surface(object, nullptr);
 }
 
 void __cdecl default_destroy_action_objects(
@@ -251,9 +250,7 @@ void __fastcall default_begin_suppressed_layout(
 
 void __fastcall default_end_suppressed_layout(
     void* object, void*, std::uint32_t argument) noexcept {
-  using Entry = void (__fastcall*)(void*, void*, std::uint32_t) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463DFAU))(
-      object, nullptr, argument);
+  (void)delete_action_item_by_value(object, nullptr, argument);
 }
 
 void __fastcall default_draw_action_row(

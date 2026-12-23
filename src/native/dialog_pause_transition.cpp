@@ -1,5 +1,6 @@
 #include <caocao/native/dialog_pause_transition.hpp>
 
+#include <caocao/native/dialog_pause_selection_panel.hpp>
 #include <caocao/native/dialog_surface_blits.hpp>
 #include <caocao/native/dialog_window.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -114,16 +115,11 @@ void __fastcall default_draw_record(
 void __fastcall default_draw_panel(
     void* receiver, void*, std::uint32_t side,
     std::uint32_t state) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*, std::uint32_t,
-                                     std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00443773U))(
-      receiver, nullptr, side, state);
+  draw_dialog_pause_selection(receiver, nullptr, side, state);
 }
 
 void __fastcall default_draw_centered_label(void* receiver, void*) noexcept {
-  using RawEntry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00443534U))(
-      receiver, nullptr);
+  draw_dialog_pause_position_marker(receiver, nullptr);
 }
 
 bool __fastcall default_load_resource(

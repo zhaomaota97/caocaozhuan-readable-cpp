@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_list_finalize.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/action_dialog_finish.hpp>
 
 #include <cstddef>
@@ -57,9 +58,7 @@ void __fastcall finish_secondary(void* subobject, void*) noexcept {
 }
 
 void __cdecl attach_windows(void* first, void* second) noexcept {
-  using Entry = void(__cdecl*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004623A6U))(
-      first, second);
+  center_action_window(first, second);
 }
 
 constexpr ActionDialogListFinalizeDependencies kDefaultDependencies = {

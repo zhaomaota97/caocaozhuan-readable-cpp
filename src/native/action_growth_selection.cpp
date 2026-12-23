@@ -1,5 +1,6 @@
 #include <caocao/native/action_growth_selection.hpp>
 
+#include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -50,9 +51,7 @@ std::uint8_t __fastcall default_record_byte_18(
 
 void default_apply_fixed_value(
     std::uint32_t index, std::uint32_t value) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041A1B0U))(index, value);
+  write_configuration_block(index, static_cast<std::uint8_t>(value));
 }
 
 constexpr ActionGrowthSelectionDependencies kDefaultDependencies = {

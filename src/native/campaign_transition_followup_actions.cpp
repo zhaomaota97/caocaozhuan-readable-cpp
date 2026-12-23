@@ -3,6 +3,7 @@
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/action_value_display.hpp>
 #include <caocao/native/action_unit_facing_update.hpp>
 #include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
@@ -105,10 +106,7 @@ void __fastcall default_deadline(void* object, void*,
 
 std::uint8_t __fastcall default_grow_action(void* record, void*,
     std::uint8_t amount, std::int32_t rebuild) noexcept {
-  using Entry = std::uint8_t(__fastcall*)(void*, void*, std::uint8_t,
-      std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004073B8U))(
-      record, nullptr, amount, rebuild);
+  return add_action_progress(record, nullptr, amount, rebuild);
 }
 
 std::uint8_t __fastcall default_record_byte(const void* record,

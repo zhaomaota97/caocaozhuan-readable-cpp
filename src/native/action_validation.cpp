@@ -1,6 +1,7 @@
 #include <caocao/native/action_validation.hpp>
 
 #include <caocao/native/action_range.hpp>
+#include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -21,8 +22,6 @@ constexpr char kInvalidFriendlyTarget[] =
     "\xB2\xBB\xC4\xDC\xB6\xD4\xCE\xD2\xB7\xBD\xB2\xBF\xB6\xD3\xCA\xB9"
     "\xD3\xC3\xA1\xA3";
 
-using RawProjectedField = std::uint32_t(__fastcall*)(
-    const void*, void*) noexcept;
 using RawMessage = std::uint32_t(__cdecl*)(
     std::int32_t, const char*) noexcept;
 
@@ -93,14 +92,12 @@ std::uint32_t __fastcall default_unit_field_action_validation_slot_2(
 
 std::uint32_t __fastcall default_projected_field_5(
     const void* object, void*) noexcept {
-  return reinterpret_cast<RawProjectedField>(
-      static_cast<std::uintptr_t>(0x0040721BU))(object, nullptr);
+  return action_score_limit_500(object, nullptr);
 }
 
 std::uint32_t __fastcall default_projected_field_6(
     const void* object, void*) noexcept {
-  return reinterpret_cast<RawProjectedField>(
-      static_cast<std::uintptr_t>(0x0040724AU))(object, nullptr);
+  return action_score_limit_250(object, nullptr);
 }
 
 std::uint32_t __fastcall default_target_mask_is_set(

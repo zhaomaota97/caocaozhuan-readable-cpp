@@ -1,5 +1,6 @@
 #include <caocao/native/inactive_unit_cleanup.hpp>
 
+#include <caocao/native/action_commit_sequence.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -10,10 +11,7 @@ namespace {
 void __fastcall default_reset_inactive_unit(
     void* unit_record, void*, std::uint32_t first,
     std::uint32_t second) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00441744U))(
-      unit_record, nullptr, first, second);
+  reset_action_state(unit_record, nullptr, first, second);
 }
 
 constexpr InactiveUnitCleanupDependencies kDefaultDependencies = {

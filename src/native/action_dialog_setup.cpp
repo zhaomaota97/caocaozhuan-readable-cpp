@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_setup.hpp>
 
+#include <caocao/native/wrapper_helpers.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -60,9 +61,8 @@ std::int32_t __fastcall fill_records(
 void __fastcall set_current(
     void* receiver, void*, std::int32_t value,
     std::int32_t condition) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::int32_t, std::int32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00464D2BU))(
-      receiver, nullptr, value, condition);
+  store_and_dispatch(receiver, static_cast<std::uint32_t>(value),
+                     static_cast<std::uint32_t>(condition));
 }
 
 void __fastcall layout(void* receiver, void*) noexcept {
