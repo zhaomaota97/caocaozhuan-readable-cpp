@@ -11,7 +11,9 @@ namespace caocao::native {
 // and diagnostics compare the complete fixed region.
 struct ActionRangeSelectionState {
   std::array<std::uint8_t, 2> selected_coordinate;
-  std::uint8_t reserved_02[6];
+  std::uint8_t reserved_02[2];
+  std::uint8_t action_scope_flag;
+  std::uint8_t reserved_05[3];
   std::uint8_t matched_candidate;
   std::uint8_t reserved_09[3];
   std::uint8_t aggregate_candidate;
@@ -27,6 +29,7 @@ struct ActionRangeSelectionState {
   std::uint8_t max_score;
 };
 
+static_assert(offsetof(ActionRangeSelectionState, action_scope_flag) == 0x04);
 static_assert(offsetof(ActionRangeSelectionState, matched_candidate) == 0x08);
 static_assert(offsetof(ActionRangeSelectionState, aggregate_candidate) == 0x0C);
 static_assert(offsetof(ActionRangeSelectionState, extension_candidate) == 0x10);
