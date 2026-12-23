@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "hex-map-resource",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4eabd54671e455a95f4a4e3372cc5004fc2eb0cb7e264b7fcee751ddc945408d",
+  "vectorCount": 11,
+  "snapshotCount": 11,
+  "outputSha256": "562c47e337dc642751a95629a60e67ea9cb1cc737531ff8991a0a5dcbea3b908",
+  "functions": [
+    "0x0044C1CB"
+  ]
+}

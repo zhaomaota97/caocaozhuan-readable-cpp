@@ -9849,3 +9849,30 @@ python tools\run_hex_map_surface_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\hex_map_surface_probe.exe `
   --output verification\hex-map-surface.json
 ```
+
+The hex-map resource initializer `initialize_hex_map_resource`
+(`0x0044C1CB`) is differential-verified with eleven native snapshots. The
+harness replaces the resource holder constructor and destructor, `HEXZMAP.E5`
+open, fixed-image lookup, indexed decode, owned-handle close, fixed-container
+lookup and byte copy. It compares the complete ordered trace, the object passed
+to every resource operation, the decoded entry index and output image, all four
+container lookup arguments, the copied payload checksum, and the two resulting
+map dimension bytes.
+
+Coverage includes zero and one-cell products, full-byte dimensions, remainder
+truncation at several boundaries, a 12-cell copy, and both 255-byte edge cases
+that produce an 85-by-85 product of 7225 bytes. Native execution confirmed two
+details that are easy to misread from the decompiler: the destination and
+source container queries keep their final argument at four and do not forward
+the copy size, while the copy call receives the retained size as a separate
+third argument after source and destination. All snapshots match with output
+SHA-256
+`562c47e337dc642751a95629a60e67ea9cb1cc737531ff8991a0a5dcbea3b908`.
+
+```powershell
+python tools\run_hex_map_resource_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\hex_map_resource_probe.exe `
+  --output verification\hex-map-resource.json
+```

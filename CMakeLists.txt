@@ -302,6 +302,7 @@ add_library(caocao_core
   src/native/action_transition_initialization.cpp
   src/native/field_action_start.cpp
   src/native/field_action_dispatch.cpp
+  src/native/hex_map_resource.cpp
   src/native/hex_map_surface.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
@@ -3284,6 +3285,12 @@ if(BUILD_TESTING)
     tests/support/hex_map_surface_probe.cpp)
   target_link_libraries(hex_map_surface_probe PRIVATE caocao_core)
   target_include_directories(hex_map_surface_probe
+    PRIVATE tests/support)
+
+  add_executable(hex_map_resource_probe
+    tests/support/hex_map_resource_probe.cpp)
+  target_link_libraries(hex_map_resource_probe PRIVATE caocao_core)
+  target_include_directories(hex_map_resource_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
