@@ -861,6 +861,7 @@ address	state	source	behaviour
 0x0045C614	differential-verified	src/native/scalar_fields.cpp	Read a byte from the fixed 8x2 coordinate grid or return 0xFF
 0x0042F090	differential-verified	src/native/scalar_fields.cpp	Append an unsigned decimal value to a C string within the native eight-digit boundary
 0x0042E42B	differential-verified	src/native/scalar_fields.cpp	Transform a two-dimensional palette byte buffer using the native selector mask
+0x0042DE12	differential-verified	src/native/dialog_action_query.cpp	Render the three-line action-query modal, compose its fifteen-frame portrait palette fade, capture and transform each text row, and return the clicked row through the native cursor interaction loop
 0x0042E4B9	differential-verified	src/native/title_string_dialog.cpp	Lay out and run the twelve-row title selection list with optional scrollbar, hover restoration and native selection/cancel returns
 0x00410506	differential-verified	src/native/scalar_fields.cpp	Import five signed 16-bit fields into the native object layout
 0x00410470	differential-verified	src/native/scalar_fields.cpp	Export five unsigned 16-bit fields from the native object layout

@@ -7,6 +7,7 @@
 #include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/direct_sound.hpp>
+#include <caocao/native/dialog_action_query.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -86,9 +87,8 @@ void __fastcall default_selection(void* receiver, void*, std::uint32_t action,
 
 std::uint32_t __cdecl default_query(const void* text,
     std::int32_t mode) noexcept {
-  using Entry = std::uint32_t(__cdecl*)(const void*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0042DE12U))(
-      text, mode);
+  return query_dialog_action(
+      static_cast<const std::uint16_t*>(text), mode);
 }
 
 void __fastcall default_sound(void* state, void*, std::int32_t sound,

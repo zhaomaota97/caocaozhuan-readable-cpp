@@ -408,6 +408,7 @@ address	name
 0X0042C858	set_dialog_action_word
 0X0042C89C	drain_renderer_messages_after_delay
 0X0042C8B0	render_dialog_text
+0X0042DE12	query_dialog_action
 0X0042F7F0	wait_timing_ready
 0X0042F810	initialize_six_fields_title_string_dialog_dependencies
 0X0042FA70	initialize_rectangle_initialize_zero_rectangle

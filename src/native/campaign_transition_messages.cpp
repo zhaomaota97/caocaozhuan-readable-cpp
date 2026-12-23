@@ -3,6 +3,7 @@
 #include <caocao/native/action_restore_sequence.hpp>
 #include <caocao/native/action_unit_facing_update.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
+#include <caocao/native/dialog_action_query.hpp>
 
 #include <cstdint>
 
@@ -33,10 +34,8 @@ std::uint32_t __fastcall default_restore(
 
 std::uint32_t __cdecl default_query(
     const void* text, std::int32_t mode) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(
-      const void*, std::int32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042DE12U))(text, mode);
+  return query_dialog_action(
+      static_cast<const std::uint16_t*>(text), mode);
 }
 
 void __fastcall default_selection(

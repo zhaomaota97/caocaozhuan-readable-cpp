@@ -377,6 +377,7 @@ add_library(caocao_core
   src/native/campaign_transition_fourth_page.cpp
   src/native/campaign_transition_initialization.cpp
   src/native/campaign_transition_followup_actions.cpp
+    src/native/dialog_action_query.cpp
   src/native/campaign_transition_event.cpp
   src/native/campaign_transition_action_restore.cpp
   src/native/campaign_transition_state.cpp
@@ -2820,6 +2821,12 @@ if(BUILD_TESTING)
   target_link_libraries(campaign_transition_action_restore_probe PRIVATE caocao_core)
   target_include_directories(campaign_transition_action_restore_probe
     PRIVATE tests/support)
+
+  add_executable(dialog_action_query_test
+    tests/dialog_action_query_test.cpp)
+  target_link_libraries(dialog_action_query_test PRIVATE caocao_core)
+  add_test(NAME dialog_action_query
+    COMMAND dialog_action_query_test)
 
   add_executable(sequence_effect_command_test
     tests/sequence_effect_command_test.cpp)
