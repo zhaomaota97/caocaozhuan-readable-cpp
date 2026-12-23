@@ -9259,6 +9259,34 @@ python tools\run_exception_context_capture_differential.py `
 All eight snapshots match with output SHA-256
 `465967451857b18dc298ac54ddd184a1b260b17b979fd3ad5f16429d442c9451`.
 
+The class-change action preparation routine
+`prepare_unit_class_change_action` is differential-verified with ten native
+snapshots. The harness executes the shipped function and replaces only the
+dependency boundaries needed to expose unit selection, availability, record
+reads, selector access, stores, rendering, saturation and direction state.
+The real item and action-index readers remain installed so their incidental
+register effects are preserved. Coverage includes cancellation, failed
+availability, all five command selectors, an unknown command, action
+saturation, selector caps and the discarded direction read.
+
+Native disassembly corrected two Ghidra-level register assumptions. The `cdq`
+instruction before target selection destroys the caller's `EDX`, so the class
+argument is exactly the zero-extended object byte rather than a caller-EDX
+high-bit composite. The selected-unit and range arguments retain the object
+pointer's upper 24 bits, while the availability unit argument retains the unit
+record pointer's upper bits because the shipped action-index reader leaves
+`ECX` unchanged. The probe now compares these pointer-high relationships in
+addition to all low-byte values. All ten snapshots match with output SHA-256
+`24e8920c7e550c597a1c5a91f40bcba2c45d21d3b05b7c6bc292ec4dc6c315fc`.
+
+```powershell
+python tools\run_unit_class_change_action_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\unit_class_change_action_probe.exe `
+  --output verification\native-unit-class-change-action.json
+```
+
 The icon image-list constructor `construct_icon_image_list` is
 differential-verified with twelve native snapshots. The harness drives the
 shipped thiscall routine directly and replaces only the bitmap loader, mask

@@ -219,6 +219,7 @@ add_library(caocao_core
   src/native/action_sound_dispatch.cpp
   src/native/action_unit_attack_sequence.cpp
   src/native/action_unit_movement_sequence.cpp
+  src/native/unit_class_change_action.cpp
   src/native/action_sound_result.cpp
   src/native/action_option_dialogs.cpp
   src/native/dialog_sequence_launchers.cpp
@@ -6535,6 +6536,10 @@ if(BUILD_TESTING)
   add_executable(unit_slot_action_probe
     tests/support/unit_slot_action_probe.cpp)
   target_link_libraries(unit_slot_action_probe PRIVATE caocao_core)
+
+  add_executable(unit_class_change_action_probe
+    tests/support/unit_class_change_action_probe.cpp)
+  target_link_libraries(unit_class_change_action_probe PRIVATE caocao_core)
 
   add_executable(status_window_command_probe
     tests/support/status_window_command_probe.cpp)
