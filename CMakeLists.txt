@@ -1208,6 +1208,10 @@ if(BUILD_TESTING)
   add_test(NAME action_range_recovered
     COMMAND action_range_recovered_test)
 
+  add_executable(action_range_propagation_probe
+    tests/support/action_range_propagation_probe.cpp)
+  target_link_libraries(action_range_propagation_probe PRIVATE caocao_core)
+
   add_executable(action_tile_bonus_probe
     tests/support/action_tile_bonus_probe.cpp)
   target_link_libraries(action_tile_bonus_probe PRIVATE caocao_core)

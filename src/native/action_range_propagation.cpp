@@ -229,7 +229,7 @@ std::uint8_t __fastcall propagate_action_range(
   if ((flags & 4U) != 0U) {
     hooks.state->max_score = 0U;
     hooks.state->matched_candidate = kEmpty;
-    hooks.state->selected_coordinate = {kEmpty, kEmpty};
+    hooks.state->selected_coordinate[0] = kEmpty;
     hooks.state->chosen_action = kEmpty;
     prepare_candidate_actions(hooks, object);
     if (!can_leave_zone) {
@@ -267,7 +267,7 @@ std::uint8_t __fastcall propagate_action_range(
             static_cast<std::uint8_t>(y)};
         const bool reaches_start =
             start[0] == coordinates[0] && start[1] == coordinates[1];
-        if (reaches_start && adjacency_mode != 0 &&
+        if (!reaches_start && adjacency_mode != 0 &&
             hooks.adjacent_opponent(
                 object, nullptr, coordinates) != 0U) {
           continue;
