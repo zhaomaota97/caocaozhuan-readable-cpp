@@ -354,6 +354,7 @@ add_library(caocao_core
   src/native/runtime_message_exit.cpp
   src/native/runtime_exit_notice.cpp
   src/native/scene_state_dispatch.cpp
+  src/native/run_startup_interaction_loop.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
   src/native/scene_resource_selection.cpp
@@ -3835,6 +3836,21 @@ if(BUILD_TESTING)
     tests/support/complete_action_unit_update_probe.cpp)
   target_link_libraries(complete_action_unit_update_probe PRIVATE caocao_core)
   target_include_directories(complete_action_unit_update_probe
+    PRIVATE tests/support)
+
+  add_executable(run_startup_interaction_loop_test
+    tests/run_startup_interaction_loop_test.cpp)
+  target_link_libraries(run_startup_interaction_loop_test PRIVATE caocao_core)
+  target_include_directories(run_startup_interaction_loop_test
+    PRIVATE tests/support)
+  add_test(NAME run_startup_interaction_loop
+    COMMAND run_startup_interaction_loop_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/run_startup_interaction_loop.tsv)
+
+  add_executable(run_startup_interaction_loop_probe
+    tests/support/run_startup_interaction_loop_probe.cpp)
+  target_link_libraries(run_startup_interaction_loop_probe PRIVATE caocao_core)
+  target_include_directories(run_startup_interaction_loop_probe
     PRIVATE tests/support)
 
   add_executable(field_action_dispatch_probe

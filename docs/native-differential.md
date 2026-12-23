@@ -11845,3 +11845,27 @@ python tools\run_complete_action_unit_update_differential.py `
   --output verification\complete-action-unit-update.json
 ```
 
+The startup interaction loop `run_startup_interaction_loop` (`0x0042C223`)
+passes fourteen native snapshots. The quiet worker executes the shipped
+function while redirecting overlay clearing, cursor selection, configuration
+and session reads, menu and content operations, compact text, loyalty progress,
+notice waiting, all five mode handlers, timing and random seeding, session
+cleanup, condition storage, window layout, fixed-scene servicing and startup
+transition waiting to ordered recording callbacks. Coverage includes every
+configuration mode, an unknown mode, zero and nonzero session content, the
+mode-two low-word mask, repeated editor cleanup action one, actions three,
+four and five, cleanup fallthroughs, fixed-scene servicing, multiple outer
+passes and both terminating and repeating result masks. Every callback order,
+the complete 32-bit result, the attract state and the startup wait byte match
+the original executable. The focused C++ test passes all fourteen snapshots.
+Output SHA-256 is
+`f09244ac014be0d1386498ac1daf78248944b068191dce4a5ceeba661978e326`.
+
+```powershell
+python tools\run_startup_interaction_loop_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\run_startup_interaction_loop_probe.exe `
+  --output verification\run-startup-interaction-loop.json
+```
+

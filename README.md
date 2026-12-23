@@ -86,13 +86,22 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-three of 2,968 behaviour-bearing native
+Two thousand six hundred eighty-four of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 285 functions: 66 in the main module, 108 in
+The remaining inventory is 284 functions: 65 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The startup interaction loop `run_startup_interaction_loop` passes fourteen
+native snapshots. Coverage includes every configuration mode, the unknown-mode
+fallthrough, compact-text and loyalty refresh with zero and nonzero session
+content, mode dispatch masking, repeated editor retries, every editor cleanup
+result, fixed-scene servicing and the terminating `0x6C` mask. Every ordered
+callback and final transition byte matches the original executable. Output
+SHA-256 is
+`f09244ac014be0d1386498ac1daf78248944b068191dce4a5ceeba661978e326`.
 
 The complete action unit update `complete_action_unit_update` passes twelve
 native snapshots. The worker executes the shipped fastcall routine
