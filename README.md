@@ -86,10 +86,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred eighty-two of 2,968 behaviour-bearing native
+Two thousand five hundred eighty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 386 functions: 167 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`, including two C++ drafts; no translated
+The remaining inventory is 385 functions: 166 in the main module, 108 in
+`AutoDLL.dll` and 111 in `Koeicda.dll`, including one C++ draft; no translated
 path remains without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
@@ -106,6 +106,13 @@ The final startup frame is native-differential verified with eight snapshots.
 Native execution corrected all three author-title rectangle boundaries while
 preserving the conditional LOGO decode, icon overlay, two palette transitions,
 four waits and resource-holder destruction order.
+
+The startup LOGO portrait page is native-differential verified with eight
+snapshots. Native execution corrected the configuration branch polarity,
+per-scroll-frame background acquisition, three independent blend-container
+reads, source-first pixel-copy order, the second non-special title extraction and
+the battle-result caption. The page, statistics fields, special record-order
+handling and page-specific hold now match the shipped call trace.
 
 The session unit-detail refresh is now native-differential
 verified across six snapshots. The trace covers both early-return gates, the

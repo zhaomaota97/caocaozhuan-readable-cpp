@@ -123,6 +123,25 @@ std::uint32_t __fastcall default_container(
       resident_pointer(receiver), offset, first_index, count);
 }
 
+std::int32_t __fastcall default_record_width(
+    const void* record, void* unused) noexcept {
+  return dialog_record_width(record, unused);
+}
+
+bool __cdecl default_record_configuration_is_clear(
+    std::uint32_t index) noexcept {
+  return action_record_configuration_is_clear(index);
+}
+
+std::uint8_t* __cdecl default_copy_nondigits(void* record) noexcept {
+  return copy_nondigits(record);
+}
+
+void* __cdecl default_copy_pixels(
+    const void* source, void* destination, std::uint32_t count) noexcept {
+  return move_bytes_copy_bytes(destination, source, count);
+}
+
 std::uint32_t __fastcall default_close_owned(
     std::uint32_t* handle) noexcept {
   return close_owned_handle(handle);
@@ -164,6 +183,37 @@ void __cdecl default_configure_secondary(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
   configure_selected_secondary_surface(state, color, tail_color);
+}
+
+void __cdecl default_set_text_state(std::uint32_t value) noexcept {
+  auto& cursor = fixed_text_layout_cursor();
+  set_text_surface_state(
+      cursor.surface, static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_set_text_shadow(std::uint32_t value) noexcept {
+  set_text_shadow_enabled(fixed_text_layout_cursor(), value);
+}
+
+void __cdecl default_set_text_color(std::uint32_t value) noexcept {
+  auto& cursor = fixed_text_layout_cursor();
+  set_text_surface_color(
+      cursor.surface, static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_set_text_shadow_color(std::uint32_t value) noexcept {
+  set_text_shadow_index(fixed_text_layout_cursor(), value);
+}
+
+void __cdecl default_set_text_tail_color(std::uint32_t value) noexcept {
+  auto& cursor = fixed_text_layout_cursor();
+  set_text_surface_tail_color(
+      cursor.surface, static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_move_text(
+    std::uint32_t x, std::uint32_t y) noexcept {
+  move_text_to(fixed_text_layout_cursor(), x, y);
 }
 
 void __cdecl default_draw_bitmap(
@@ -232,13 +282,18 @@ void __cdecl default_run_cursor_hold(std::uint32_t amount) noexcept {
 }
 
 constexpr StartupLogoDependencies kDefaultDependencies = {
-    &load_resource_record, &default_container, &default_open_resource,
-    &default_decode_resource, &default_close_owned, &default_release_owned,
-    &default_select_surface, &refresh_selected_surface,
-    &default_configure_primary, &default_configure_secondary,
+    &load_resource_record, &default_record_width,
+    &default_record_configuration_is_clear, &default_copy_nondigits,
+    &default_container, &default_open_resource, &default_decode_resource,
+    &default_close_owned, &default_release_owned, &default_select_surface,
+    &refresh_selected_surface, &default_configure_primary,
+    &default_configure_secondary, &default_set_text_state,
+    &default_set_text_shadow, &default_set_text_color,
+    &default_set_text_shadow_color, &default_set_text_tail_color,
+    &default_move_text,
     &default_draw_bitmap, &default_capture_bitmap, &string_length,
     &default_draw_oriented_text, &default_draw_formatted, &fill_u32,
-    &grayscale_palette_bitmap, &move_bytes_copy_bytes,
+    &grayscale_palette_bitmap, &default_copy_pixels,
     &blend_indexed_bitmap, &default_class_name, &retain_render_frame,
     &release_render_frame, &set_timing_deadline_default_set_deadline,
     &wait_for_timing, &animate_loaded_palette, &restore_loaded_palette,
@@ -298,21 +353,20 @@ void draw_formatted_pair(
 void set_text_layout(std::uint32_t state, std::uint32_t shadow,
                      std::uint32_t color, std::uint32_t shadow_index,
                      std::uint32_t tail_color) noexcept {
-  auto& cursor = fixed_text_layout_cursor();
-  set_text_surface_state(cursor.surface, static_cast<std::uint8_t>(state));
-  set_text_shadow_enabled(cursor, shadow);
-  set_text_surface_color(cursor.surface, static_cast<std::uint8_t>(color));
-  set_text_shadow_index(cursor, shadow_index);
-  set_text_surface_tail_color(
-      cursor.surface, static_cast<std::uint8_t>(tail_color));
+  auto& hooks = startup_logo_dependencies();
+  hooks.set_text_state(state);
+  hooks.set_text_shadow(shadow);
+  hooks.set_text_color(color);
+  hooks.set_text_shadow_color(shadow_index);
+  hooks.set_text_tail_color(tail_color);
 }
 constexpr std::array<std::uint8_t, 7> kProductionTitle = {
     0xD7, 0xDC, 0xD6, 0xC6, 0xD7, 0xF7, 0x00};
 constexpr std::array<char, 14> kAuthorName = {
     'E', 'I', 'J', 'I', ' ', 'F', 'U', 'K', 'U', 'Z', 'A', 'W', 'A', 0};
 constexpr char kSpecialPortraitTitle[] = "????";
-constexpr std::array<std::uint8_t, 5> kBattleResult = {
-    0xD7, 0xEE, 0xD6, 0xD5, 0x00};
+constexpr std::array<std::uint8_t, 9> kBattleResult = {
+    0xD7, 0xEE, 0xD6, 0xD5, 0xD5, 0xBD, 0xBC, 0xA8, 0x00};
 constexpr std::array<std::uint8_t, 17> kBattleTotalsPlaceholder = {
     0xB3, 0xF6, 0xD5, 0xF3, 0xB4, 0xCE, 0xCA, 0xFD, 0x20,
     0x2D, 0x2D, 0x20, 0x20, 0xB3, 0xB7, 0xCD, 0x00};
@@ -410,11 +464,13 @@ std::int32_t draw_ordinary_logo_line(
   return add_signed(y, 0x40);
 }
 
-void scroll_logo_portrait(
-    std::uint32_t background, std::uint8_t* portrait) noexcept {
+void scroll_logo_portrait(std::uint8_t* portrait) noexcept {
   auto& hooks = startup_logo_dependencies();
   for (std::int32_t y = -0x48; y <= 0x10; y += 8) {
     hooks.retain_frame();
+    const auto background = hooks.container(
+        reinterpret_cast<void*>(kImageContainer), nullptr,
+        0x4100U, 0U, 4U);
     hooks.draw_bitmap(
         0, 0x50, 0xD0U, 0x50,
         reinterpret_cast<const std::uint8_t*>(
@@ -443,17 +499,29 @@ void blend_logo_portrait(
 
   for (std::uint32_t frame = 0U; frame < 0x10U; ++frame) {
     hooks.retain_frame();
-    const auto scratch = hooks.container(
+    const auto source = hooks.container(
         reinterpret_cast<void*>(kImageContainer), nullptr,
         0x16580U, 0U, 4U);
-    auto* const scratch_pixels = reinterpret_cast<std::uint8_t*>(
-        static_cast<std::uintptr_t>(scratch));
-    hooks.copy_pixels(scratch_pixels, portrait, 0x1400U);
+    hooks.copy_pixels(
+        portrait,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(source)),
+        0x1400U);
+    const auto blend_output = hooks.container(
+        reinterpret_cast<void*>(kImageContainer), nullptr,
+        0x16580U, 0U, 4U);
+    auto* const blend_pixels = reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(blend_output));
     hooks.blend_pixels(
-        0x40, 0x50, portrait, backup, scratch_pixels,
+        0x40, 0x50, portrait, backup, blend_pixels,
         static_cast<std::uint8_t>(frame), 0, nullptr, 0U);
     hooks.draw_bitmap(0x10, 0x50, 0x40U, 0x50, backup);
-    hooks.draw_bitmap(0x10, 0x50, 0x40U, 0x50, scratch_pixels);
+    const auto draw_source = hooks.container(
+        reinterpret_cast<void*>(kImageContainer), nullptr,
+        0x16580U, 0U, 4U);
+    hooks.draw_bitmap(
+        0x10, 0x50, 0x40U, 0x50,
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(draw_source)));
     hooks.release_frame();
     hooks.set_deadline(
         reinterpret_cast<void*>(0x004B1B18U), nullptr, 1U);
@@ -468,10 +536,13 @@ void draw_logo_portrait_text(
   set_text_layout(4U, 0U, 0x12U, 0x2AU, 0U);
   const char* title = special
       ? kSpecialPortraitTitle : reinterpret_cast<const char*>(
-            copy_nondigits(record));
+            hooks.copy_nondigits(record));
   const auto title_length = hooks.string_length(title);
   const auto title_x = ((8U - title_length) >> 1U) + 2U;
-  move_text_to(fixed_text_layout_cursor(), title_x, 0xB0U);
+  hooks.move_text(title_x, 0xB0U);
+  if (!special) {
+    title = reinterpret_cast<const char*>(hooks.copy_nondigits(record));
+  }
   draw_formatted_string(
       reinterpret_cast<const std::uint8_t*>(kStringFormat), title);
   hooks.set_deadline(
@@ -480,13 +551,13 @@ void draw_logo_portrait_text(
   hooks.retain_frame();
 
   std::int32_t y = 0xD8;
-  move_text_to(fixed_text_layout_cursor(), 2U, static_cast<std::uint32_t>(y));
-  set_text_shadow_enabled(fixed_text_layout_cursor(), 1U);
-  set_text_shadow_index(fixed_text_layout_cursor(), 0x3AU);
+  hooks.move_text(2U, static_cast<std::uint32_t>(y));
+  hooks.set_text_shadow(1U);
+  hooks.set_text_shadow_color(0x3AU);
   draw_formatted_zero(kBattleResult.data());
   y = add_signed(y, 0x20);
-  move_text_to(fixed_text_layout_cursor(), 2U, static_cast<std::uint32_t>(y));
-  set_text_shadow_enabled(fixed_text_layout_cursor(), 0U);
+  hooks.move_text(2U, static_cast<std::uint32_t>(y));
+  hooks.set_text_shadow(0U);
   if (special) {
     draw_formatted_zero(kBattleTotalsPlaceholder.data());
   } else {
@@ -495,12 +566,12 @@ void draw_logo_portrait_text(
   }
 
   y = add_signed(y, 0x28);
-  move_text_to(fixed_text_layout_cursor(), 2U, static_cast<std::uint32_t>(y));
-  set_text_shadow_enabled(fixed_text_layout_cursor(), 1U);
+  hooks.move_text(2U, static_cast<std::uint32_t>(y));
+  hooks.set_text_shadow(1U);
   draw_formatted_zero(kFinalLevelTitle.data());
   y = add_signed(y, 0x20);
-  move_text_to(fixed_text_layout_cursor(), 2U, static_cast<std::uint32_t>(y));
-  set_text_shadow_enabled(fixed_text_layout_cursor(), 0U);
+  hooks.move_text(2U, static_cast<std::uint32_t>(y));
+  hooks.set_text_shadow(0U);
   if (special) {
     draw_formatted_zero(reinterpret_cast<const std::uint8_t*>(
         kFinalLevelPlaceholder));
@@ -510,12 +581,12 @@ void draw_logo_portrait_text(
   }
 
   y = add_signed(y, 0x28);
-  move_text_to(fixed_text_layout_cursor(), 2U, static_cast<std::uint32_t>(y));
-  set_text_shadow_enabled(fixed_text_layout_cursor(), 1U);
+  hooks.move_text(2U, static_cast<std::uint32_t>(y));
+  hooks.set_text_shadow(1U);
   draw_formatted_zero(kFinalClassTitle.data());
   y = add_signed(y, 0x20);
-  move_text_to(fixed_text_layout_cursor(), 2U, static_cast<std::uint32_t>(y));
-  set_text_shadow_enabled(fixed_text_layout_cursor(), 0U);
+  hooks.move_text(2U, static_cast<std::uint32_t>(y));
+  hooks.set_text_shadow(0U);
   draw_formatted_string(
       reinterpret_cast<const std::uint8_t*>(kStringFormat),
       special ? kSpecialPortraitTitle : hooks.class_name(record[0x2B]));
@@ -594,10 +665,10 @@ void __cdecl render_startup_logo_page(std::uint32_t page) noexcept {
           static_cast<std::uintptr_t>(capture)));
   (void)hooks.decode_resource(
       reinterpret_cast<void*>(kAvatarResource), nullptr,
-      dialog_record_width(record, nullptr), portrait);
+      hooks.record_width(record, nullptr), portrait);
 
   bool special = false;
-  if (action_record_configuration_is_clear(page_order)) {
+  if (!hooks.action_record_configuration_is_clear(page_order)) {
     if (page_order == 3U) {
       hooks.fill_pixels(portrait, 0x1400U, 0x1FU);
       special = true;
@@ -606,10 +677,7 @@ void __cdecl render_startup_logo_page(std::uint32_t page) noexcept {
     }
   }
 
-  const auto background = hooks.container(
-      reinterpret_cast<void*>(kImageContainer), nullptr,
-      0x4100U, 0U, 4U);
-  scroll_logo_portrait(background, portrait);
+  scroll_logo_portrait(portrait);
   draw_logo_portrait_text(record, special, page);
   blend_logo_portrait(portrait, backup);
 }

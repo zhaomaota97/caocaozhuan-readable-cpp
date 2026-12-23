@@ -13,6 +13,11 @@ using StartupLogoDeadlineEntry = void(__fastcall*)(
     void*, void*, std::uint32_t) noexcept;
 using StartupLogoRecordLoadEntry = void(__cdecl*)(
     void*, std::uint32_t) noexcept;
+using StartupLogoRecordWidthEntry = std::int32_t(__fastcall*)(
+    const void*, void*) noexcept;
+using StartupLogoRecordConfigurationEntry = bool(__cdecl*)(
+    std::uint32_t) noexcept;
+using StartupLogoCStringEntry = std::uint8_t*(__cdecl*)(void*) noexcept;
 using StartupLogoContainerEntry = std::uint32_t(__fastcall*)(
     void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
 using StartupLogoResourceOpenEntry = bool(__fastcall*)(
@@ -29,6 +34,9 @@ using StartupLogoCaptureBitmapEntry = void(__cdecl*)(
     std::uint8_t*) noexcept;
 using StartupLogoConfigureSurfaceEntry = void(__cdecl*)(
     std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
+using StartupLogoTextLayoutValueEntry = void(__cdecl*)(std::uint32_t) noexcept;
+using StartupLogoTextLayoutPositionEntry = void(__cdecl*)(
+    std::uint32_t, std::uint32_t) noexcept;
 using StartupLogoTextLengthEntry = std::uint32_t(__cdecl*)(
     const char*) noexcept;
 using StartupLogoTextDrawEntry = void(__cdecl*)(
@@ -41,7 +49,7 @@ using StartupLogoFillPixelsEntry = void(__cdecl*)(
 using StartupLogoGrayPixelsEntry = void(__cdecl*)(
     std::uint8_t*, std::int32_t, std::int32_t) noexcept;
 using StartupLogoCopyPixelsEntry = void*(__cdecl*)(
-    void*, const void*, std::uint32_t) noexcept;
+    const void*, void*, std::uint32_t) noexcept;
 using StartupLogoBlendPixelsEntry = void(__cdecl*)(
     std::int32_t, std::int32_t, const std::uint8_t*,
     const std::uint8_t*, std::uint8_t*, std::uint8_t, std::int32_t,
@@ -57,6 +65,9 @@ using StartupLogoStopSoundEntry = void(__fastcall*)(
 
 struct StartupLogoDependencies {
   StartupLogoRecordLoadEntry load_record;
+  StartupLogoRecordWidthEntry record_width;
+  StartupLogoRecordConfigurationEntry action_record_configuration_is_clear;
+  StartupLogoCStringEntry copy_nondigits;
   StartupLogoContainerEntry container;
   StartupLogoResourceOpenEntry open_resource;
   StartupLogoResourceDecodeEntry decode_resource;
@@ -66,6 +77,12 @@ struct StartupLogoDependencies {
   StartupLogoNoArgEntry refresh_surface;
   StartupLogoConfigureSurfaceEntry configure_primary;
   StartupLogoConfigureSurfaceEntry configure_secondary;
+  StartupLogoTextLayoutValueEntry set_text_state;
+  StartupLogoTextLayoutValueEntry set_text_shadow;
+  StartupLogoTextLayoutValueEntry set_text_color;
+  StartupLogoTextLayoutValueEntry set_text_shadow_color;
+  StartupLogoTextLayoutValueEntry set_text_tail_color;
+  StartupLogoTextLayoutPositionEntry move_text;
   StartupLogoDrawBitmapEntry draw_bitmap;
   StartupLogoCaptureBitmapEntry capture_bitmap;
   StartupLogoTextLengthEntry string_length;

@@ -9714,3 +9714,31 @@ python tools\run_startup_logo_frame_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\startup_logo_frame_probe.exe `
   --output verification\startup-logo-frame.json
 ```
+
+The startup LOGO portrait page `render_startup_logo_page` (`0x00431E13`) is
+differential-verified with eight native snapshots. The harness executes the
+shipped routine with controlled action records and sorted order, while replacing
+the configuration probe, record width, non-digit title extraction, image and
+avatar resource access, bitmap capture and drawing, grayscale/fill, text-layout,
+formatted text, pixel copy, palette blend, frame and timing boundaries. Container
+lookups return a distinct address on every call so repeated native acquisitions
+cannot be hidden by a stable container address.
+
+Coverage includes an ordinary page, grayscale and non-grayscale configuration
+states, the special record-order-three page, a zero width, wrapped high title
+lengths, page `0x19`, rejected page `0x1A`, page `0xFF`, a long title carrying
+digits, high byte statistics and class selection. Native execution corrected the
+configuration branch polarity, restored the per-scroll-frame background lookup,
+split the blend loop into the three independent container reads present in the
+machine code, fixed the source-first pixel-copy argument order, restored the
+second non-special title extraction, and replaced the draft battle-result text
+with the native `战果点数` string. All snapshots match with output SHA-256
+`9fdf6d555fa2949238dd0b9468a4b0f7525854e7654e1100362dc806a6cbcec2`.
+
+```powershell
+python tools\run_startup_logo_page_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\startup_logo_page_probe.exe `
+  --output verification\startup-logo-page.json
+```

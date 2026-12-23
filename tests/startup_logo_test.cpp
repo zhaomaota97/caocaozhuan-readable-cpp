@@ -141,7 +141,7 @@ void __cdecl fill_pixels(
 void __cdecl gray_pixels(std::uint8_t*, std::int32_t, std::int32_t) noexcept {}
 
 void* __cdecl copy_pixels(
-    void* destination, const void*, std::uint32_t) noexcept {
+    const void*, void* destination, std::uint32_t) noexcept {
   return destination;
 }
 
@@ -204,17 +204,42 @@ int main() {
   object_table_storage().fill(0U);
   dialog_support_dependencies().action_record_byte_11 = &action_record_flags;
   dialog_support_dependencies().action_record_byte_06 = &action_record_mode;
-  startup_logo_dependencies() = {
-      &load_record, &container, &open_resource, &decode_resource,
-      &close_handle, &close_handle, &select_surface, &refresh_surface,
-      &configure_surface, &configure_surface, &draw_bitmap, &capture_bitmap,
-      &string_length, &draw_text, &draw_formatted, &fill_pixels,
-      &gray_pixels, &copy_pixels, &blend_pixels, &class_name, &retain_frame,
-      &release_frame, &set_deadline, &wait_for_deadline, &animate_palette,
-      &restore_palette, &release_and_fade_palette, &sort_records,
-      &load_palette, &render_title, &render_credits, &stop_cd,
-      &select_track, &stop_sound, &cursor_hold,
-  };
+  auto& dependencies = startup_logo_dependencies();
+  dependencies.load_record = &load_record;
+  dependencies.container = &container;
+  dependencies.open_resource = &open_resource;
+  dependencies.decode_resource = &decode_resource;
+  dependencies.close_owned_handle = &close_handle;
+  dependencies.release_owned_handle = &close_handle;
+  dependencies.select_surface = &select_surface;
+  dependencies.refresh_surface = &refresh_surface;
+  dependencies.configure_primary = &configure_surface;
+  dependencies.configure_secondary = &configure_surface;
+  dependencies.draw_bitmap = &draw_bitmap;
+  dependencies.capture_bitmap = &capture_bitmap;
+  dependencies.string_length = &string_length;
+  dependencies.draw_oriented_text = &draw_text;
+  dependencies.draw_formatted = &draw_formatted;
+  dependencies.fill_pixels = &fill_pixels;
+  dependencies.gray_pixels = &gray_pixels;
+  dependencies.copy_pixels = &copy_pixels;
+  dependencies.blend_pixels = &blend_pixels;
+  dependencies.class_name = &class_name;
+  dependencies.retain_frame = &retain_frame;
+  dependencies.release_frame = &release_frame;
+  dependencies.set_deadline = &set_deadline;
+  dependencies.wait_for_deadline = &wait_for_deadline;
+  dependencies.animate_palette = &animate_palette;
+  dependencies.restore_palette = &restore_palette;
+  dependencies.release_and_fade_palette = &release_and_fade_palette;
+  dependencies.sort_action_records = &sort_records;
+  dependencies.load_palette = &load_palette;
+  dependencies.render_title = &render_title;
+  dependencies.render_credits = &render_credits;
+  dependencies.stop_cd_audio = &stop_cd;
+  dependencies.select_cd_track = &select_track;
+  dependencies.stop_sound = &stop_sound;
+  dependencies.run_cursor_hold = &cursor_hold;
 
   __try {
     initialize_startup_logo_layout(0U);
