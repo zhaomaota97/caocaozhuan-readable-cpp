@@ -11,7 +11,6 @@
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/lzss.hpp>
-#include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/scene_resource_loading.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -312,6 +311,125 @@ std::uint32_t __fastcall default_refresh_read_height(
   return load_fixed_u32(kThirdHeightSlot);
 }
 
+void* __cdecl default_dispatch_get_session_object() noexcept {
+  return fixed_pointer(kSessionObjectSlot);
+}
+
+void* __cdecl default_dispatch_get_game_window() noexcept {
+  return fixed_pointer(kGameWindowSlot);
+}
+
+void* __cdecl default_dispatch_get_timing_state() noexcept {
+  return reinterpret_cast<void*>(kTimingState);
+}
+
+void* __cdecl default_dispatch_get_direct_sound_state() noexcept {
+  return reinterpret_cast<void*>(kDirectSoundState);
+}
+
+void __cdecl default_dispatch_attach_window(void* object, void* window) noexcept {
+  attach_session_dialog_window(object, window);
+}
+
+void __cdecl default_dispatch_initialize_graphics(void* object) noexcept {
+  initialize_session_dialog_graphics(object);
+}
+
+void __cdecl default_dispatch_render_items(void* object) noexcept {
+  render_session_items(object);
+}
+
+void __cdecl default_dispatch_refresh_units(void* object) noexcept {
+  refresh_session_units(object);
+}
+
+void __cdecl default_dispatch_paint_status(void* object) noexcept {
+  paint_session_status_panel(object);
+}
+
+void __cdecl default_dispatch_refresh_details(void* object) noexcept {
+  refresh_session_unit_details(object, nullptr);
+}
+
+void __cdecl default_dispatch_center_window(void* window, void* anchor) noexcept {
+  center_action_window(window, anchor);
+}
+
+void __cdecl default_dispatch_draw_list_item(
+    void* item, std::int32_t mode, std::int32_t* point) noexcept {
+  draw_window_list_item_default(item, mode, point);
+}
+
+void __cdecl default_dispatch_draw_owner_item(
+    void* device_context, void* window, std::int32_t mode, void* parameters,
+    std::int32_t* rectangle) noexcept {
+  draw_window_owner_draw_default(
+      device_context, window, mode, parameters, rectangle);
+}
+
+void __cdecl default_dispatch_set_deadline(
+    void* timing, void* unused, std::uint32_t amount) noexcept {
+  set_timing_deadline_default_set_deadline(timing, unused, amount);
+}
+
+void __cdecl default_dispatch_wait_for_timing(void*) noexcept {
+  wait_for_timing();
+}
+
+void __cdecl default_dispatch_play_sound(
+    void* state, std::uint32_t sound, std::uint32_t restart) noexcept {
+  play_sound_reset(
+      static_cast<DirectSoundState*>(state), static_cast<std::int32_t>(sound),
+      static_cast<std::int32_t>(restart));
+}
+
+void __cdecl default_dispatch_restore_surfaces(void*) noexcept {
+  restore_session_dialog_surfaces();
+}
+
+int __stdcall default_dispatch_end_dialog(
+    void* dialog, std::intptr_t result) noexcept {
+  return ::EndDialog(static_cast<HWND>(dialog), result);
+}
+
+void __cdecl default_dispatch_set_selection(
+    void* object, std::uint32_t selection) noexcept {
+  set_session_selection(object, static_cast<std::uint8_t>(selection));
+}
+
+void __cdecl default_dispatch_clear_list(void* object) noexcept {
+  clear_list_state(object);
+}
+
+std::uint32_t __cdecl default_dispatch_rebuild_action_table() noexcept {
+  return rebuild_action_table();
+}
+
+void __cdecl default_dispatch_reparent_child(void* window) noexcept {
+  reparent_child_window(window);
+}
+
+void __cdecl default_dispatch_draw_border(
+    void* device_context, void* window, std::int32_t mode,
+    std::int32_t* rectangle) noexcept {
+  draw_window_border_default(device_context, window, mode, rectangle);
+}
+
+void __cdecl default_dispatch_draw_styled_border(
+    void* device_context, void* window, std::int32_t mode,
+    std::int32_t* rectangle) noexcept {
+  draw_window_styled_border_default(device_context, window, mode, rectangle);
+}
+
+void __cdecl default_dispatch_paint_detail_background(
+    void* object, void* device_context, void* control) noexcept {
+  paint_session_detail_background(object, nullptr, device_context, control);
+}
+
+void __cdecl default_dispatch_repaint_window(void* window) noexcept {
+  repaint_window_default_refresh_window(window);
+}
+
 SessionUnitDetailRefreshDependencies kDefaultRefreshDependencies = {
     &default_refresh_container_extent,
     &default_refresh_record_width,
@@ -352,6 +470,38 @@ SessionUnitDetailRefreshDependencies kDefaultRefreshDependencies = {
 SessionUnitDetailRefreshDependencies refresh_dependencies =
     kDefaultRefreshDependencies;
 
+SessionDialogDispatchDependencies kDefaultDispatchDependencies = {
+    &default_dispatch_get_session_object,
+    &default_dispatch_get_game_window,
+    &default_dispatch_get_timing_state,
+    &default_dispatch_get_direct_sound_state,
+    &initialize_session_dialog_layout,
+    &default_dispatch_attach_window,
+    &default_dispatch_initialize_graphics,
+    &default_dispatch_render_items,
+    &default_dispatch_refresh_units,
+    &default_dispatch_paint_status,
+    &default_dispatch_refresh_details,
+    &default_dispatch_center_window,
+    &default_dispatch_draw_list_item,
+    &default_dispatch_draw_owner_item,
+    &default_dispatch_set_deadline,
+    &default_dispatch_wait_for_timing,
+    &default_dispatch_play_sound,
+    &default_dispatch_restore_surfaces,
+    &default_dispatch_end_dialog,
+    &default_dispatch_set_selection,
+    &default_dispatch_clear_list,
+    &default_dispatch_rebuild_action_table,
+    &default_dispatch_reparent_child,
+    &default_dispatch_draw_border,
+    &default_dispatch_draw_styled_border,
+    &default_dispatch_paint_detail_background,
+    &default_dispatch_repaint_window};
+
+SessionDialogDispatchDependencies dispatch_dependencies =
+    kDefaultDispatchDependencies;
+
 }  // namespace
 
 SessionDetailInvalidationDependencies&
@@ -370,6 +520,15 @@ session_unit_detail_refresh_dependencies() noexcept {
 
 void reset_session_unit_detail_refresh_dependencies() noexcept {
   refresh_dependencies = kDefaultRefreshDependencies;
+}
+
+SessionDialogDispatchDependencies&
+session_dialog_dispatch_dependencies() noexcept {
+  return dispatch_dependencies;
+}
+
+void reset_session_dialog_dispatch_dependencies() noexcept {
+  dispatch_dependencies = kDefaultDispatchDependencies;
 }
 
 void __fastcall refresh_session_unit_details(
@@ -626,27 +785,25 @@ void __cdecl initialize_session_dialog_layout(void* window) noexcept {
 std::intptr_t __stdcall session_dialog_procedure(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  const auto dialog = static_cast<HWND>(window);
-  auto* const session = fixed_pointer(kSessionObjectSlot);
+  auto& hooks = session_dialog_dispatch_dependencies();
 
   if (message == WM_INITDIALOG) {
-    initialize_session_dialog_layout(window);
-    attach_session_dialog_window(session, window);
-    initialize_session_dialog_graphics(session);
-    render_session_items(session);
-    refresh_session_units(session);
-    paint_session_status_panel(session);
-    refresh_session_unit_details(session, nullptr);
-    center_action_window(window, fixed_pointer(kGameWindowSlot));
+    hooks.initialize_layout(window);
+    hooks.attach_window(hooks.get_session_object(), window);
+    hooks.initialize_graphics(hooks.get_session_object());
+    hooks.render_items(hooks.get_session_object());
+    hooks.refresh_units(hooks.get_session_object());
+    hooks.paint_status(hooks.get_session_object());
+    hooks.refresh_details(hooks.get_session_object());
+    hooks.center_window(window, hooks.get_game_window());
     return 0;
   }
   if (message == 0x2BU) {
-    draw_window_list_item_default(
-        reinterpret_cast<void*>(lparam), 1, nullptr);
+    hooks.draw_list_item(reinterpret_cast<void*>(lparam), 1, nullptr);
     return 0;
   }
   if (message == 0x135U) {
-    draw_window_owner_draw_default(
+    hooks.draw_owner_item(
         reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
         1, nullptr, nullptr);
     return 0;
@@ -654,52 +811,42 @@ std::intptr_t __stdcall session_dialog_procedure(
   if (message == WM_COMMAND) {
     const auto command = static_cast<unsigned>(wparam) & 0xFFFFU;
     if (command == 1U) {
-      set_timing_deadline_default_set_deadline(
-          reinterpret_cast<void*>(kTimingState), nullptr, 2U);
-      wait_for_timing();
-      wait_for_cursor_interaction_end();
-      play_sound_reset(
-          reinterpret_cast<DirectSoundState*>(
-              static_cast<std::uintptr_t>(kDirectSoundState)),
-          5, 1);
-      restore_session_dialog_surfaces();
-      ::EndDialog(dialog, 0);
+      hooks.set_deadline(hooks.get_timing_state(), nullptr, 2U);
+      hooks.wait_for_timing(nullptr);
+      hooks.play_sound(hooks.get_direct_sound_state(), 5U, 1U);
+      hooks.restore_surfaces(nullptr);
+      (void)hooks.end_dialog(window, 0);
     } else if (command == 2U) {
-      set_session_selection(session, 0xFFU);
-      clear_list_state(session);
-      restore_session_dialog_surfaces();
-      (void)rebuild_action_table();
-      ::EndDialog(dialog, 0);
+      const auto session = hooks.get_session_object();
+      hooks.set_selection(session, 0xFFU);
+      hooks.clear_list(session);
+      hooks.restore_surfaces(nullptr);
+      (void)hooks.rebuild_action_table();
+      (void)hooks.end_dialog(window, 0);
     }
     return 0;
   }
   if (message == 0x30FU) {
-    reparent_child_window(window);
+    hooks.reparent_child(window);
     return 0;
   }
-  if (message == WM_CTLCOLOREDIT) {
-    draw_window_border_default(
-        reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
-        1, nullptr);
-    return 0;
-  }
-  if (message == WM_CTLCOLORBTN) {
-    draw_window_border_default(
+  if (message == 0x136U) {
+    hooks.draw_border(
         reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
         1, nullptr);
     return 0;
   }
   if (message == WM_CTLCOLORSTATIC) {
-    draw_window_styled_border_default(
+    hooks.draw_styled_border(
         reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
         1, nullptr);
-    paint_session_detail_background(
-        session, nullptr, reinterpret_cast<void*>(wparam),
+    hooks.paint_detail_background(
+        hooks.get_session_object(), reinterpret_cast<void*>(wparam),
         reinterpret_cast<void*>(lparam));
     return 0;
   }
   if (message == 0x311U) {
-    repaint_window_default_refresh_window(window);
+    hooks.repaint_window(window);
   }
   return 0;
 }

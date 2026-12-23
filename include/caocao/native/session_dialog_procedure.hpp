@@ -96,10 +96,67 @@ struct SessionUnitDetailRefreshDependencies {
   SessionRefreshScoreEntry read_height;
 };
 
+using SessionDialogGetter = void* (__cdecl*)() noexcept;
+using SessionDialogObjectEntry = void (__cdecl*)(void* object) noexcept;
+using SessionDialogPairEntry = void (__cdecl*)(void* first, void* second) noexcept;
+using SessionDialogSelectionEntry = void (__cdecl*)(
+    void* object, std::uint32_t selection) noexcept;
+using SessionDialogListItemEntry = void (__cdecl*)(
+    void* item, std::int32_t mode, std::int32_t* point) noexcept;
+using SessionDialogOwnerDrawEntry = void (__cdecl*)(
+    void* device_context, void* window, std::int32_t mode, void* parameters,
+    std::int32_t* rectangle) noexcept;
+using SessionDialogBorderEntry = void (__cdecl*)(
+    void* device_context, void* window, std::int32_t mode,
+    std::int32_t* rectangle) noexcept;
+using SessionDialogDetailBackgroundEntry = void (__cdecl*)(
+    void* object, void* device_context, void* control) noexcept;
+using SessionDialogDeadlineEntry = void (__cdecl*)(
+    void* timing, void* unused, std::uint32_t amount) noexcept;
+using SessionDialogSoundEntry = void (__cdecl*)(
+    void* state, std::uint32_t sound, std::uint32_t restart) noexcept;
+using SessionDialogEndEntry = int (__stdcall*)(void* dialog, std::intptr_t result) noexcept;
+using SessionDialogResultEntry = std::uint32_t (__cdecl*)() noexcept;
+
+struct SessionDialogDispatchDependencies {
+  SessionDialogGetter get_session_object;
+  SessionDialogGetter get_game_window;
+  SessionDialogGetter get_timing_state;
+  SessionDialogGetter get_direct_sound_state;
+  SessionDialogObjectEntry initialize_layout;
+  SessionDialogPairEntry attach_window;
+  SessionDialogObjectEntry initialize_graphics;
+  SessionDialogObjectEntry render_items;
+  SessionDialogObjectEntry refresh_units;
+  SessionDialogObjectEntry paint_status;
+  SessionDialogObjectEntry refresh_details;
+  SessionDialogPairEntry center_window;
+  SessionDialogListItemEntry draw_list_item;
+  SessionDialogOwnerDrawEntry draw_owner_item;
+  SessionDialogDeadlineEntry set_deadline;
+  SessionDialogObjectEntry wait_for_timing;
+  SessionDialogSoundEntry play_sound;
+  SessionDialogObjectEntry restore_surfaces;
+  SessionDialogEndEntry end_dialog;
+  SessionDialogSelectionEntry set_selection;
+  SessionDialogObjectEntry clear_list;
+  SessionDialogResultEntry rebuild_action_table;
+  SessionDialogObjectEntry reparent_child;
+  SessionDialogBorderEntry draw_border;
+  SessionDialogBorderEntry draw_styled_border;
+  SessionDialogDetailBackgroundEntry paint_detail_background;
+  SessionDialogObjectEntry repaint_window;
+};
+
 SessionUnitDetailRefreshDependencies&
 session_unit_detail_refresh_dependencies() noexcept;
 
 void reset_session_unit_detail_refresh_dependencies() noexcept;
+
+SessionDialogDispatchDependencies&
+session_dialog_dispatch_dependencies() noexcept;
+
+void reset_session_dialog_dispatch_dependencies() noexcept;
 
 SessionDetailInvalidationDependencies&
 session_detail_invalidation_dependencies() noexcept;

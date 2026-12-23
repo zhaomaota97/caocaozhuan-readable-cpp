@@ -1059,6 +1059,7 @@
 | `send_session_next_command` | Send command two through the native WM_COMMAND message target with explicit zero loop and notification fields | `differential-verified` |
 | `send_session_previous_command` | Send command one through the native WM_COMMAND message target with explicit zero loop and notification fields | `differential-verified` |
 | `serialize_action_record` | Encode selected and score words, bytes +2/+2A, +15..+19, +21..+25, +20, +2B..+2D, three +2E/+2F/+30 triples and +27..+29 into exactly 32 bytes and return one past the final byte | `differential-verified` |
+| `session_dialog_procedure` | Dispatch the native unit-session dialog messages in the recovered branch order: on WM_INITDIALOG run layout, attach, graphics, item rendering, unit refresh, status paint, detail refresh and centering; route the list, owner-draw, repaint, reparent and the three fixed colour messages; handle confirmation through the two-tick deadline, timing pump, sound reset, surface restore and EndDialog, and cancellation through selection FF, list clear, surface restore, action-table rebuild and EndDialog | `differential-verified` |
 | `session_drawable_column` | Map a drawable-table index to its seven-column grid X coordinate | `differential-verified` |
 | `session_drawable_row` | Map a drawable-table index to its seven-column grid Y coordinate | `differential-verified` |
 | `session_hover_region` | Test the supplied point against the two fixed native hover rectangles in order and return the region index or 0xFF | `differential-verified` |

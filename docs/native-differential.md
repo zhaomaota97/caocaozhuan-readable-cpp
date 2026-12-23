@@ -9595,3 +9595,24 @@ python tools\run_session_unit_detail_refresh_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\session_unit_detail_refresh_probe.exe `
   --output verification\session-unit-detail-refresh.json
 ```
+
+The unit-session dialog procedure `session_dialog_procedure`
+(`0x0045E87D`) is differential-verified with thirteen native snapshots. The
+harness executes the shipped dialog procedure while replacing every called
+session routine, timing/sound boundary, drawing boundary, dialog teardown and
+the fixed session/game globals. It records each pointer and argument in native
+order across initialization, list draw, owner draw, confirmation, cancellation,
+reparenting, ordinary and styled colour handling, reflected-colour repaint, an
+unrelated command and unknown messages. Native execution corrected the colour
+dispatch to message `0x136`, removed a non-native cursor wait from confirmation,
+and confirmed the two distinct teardown sequences. All snapshots match with
+output SHA-256
+`5c84adfff4ad010f4fd83d280651251fe6c9eac10f6716c24f5d58cee038c7cd`.
+
+```powershell
+python tools\run_session_dialog_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\session_dialog_dispatch_probe.exe `
+  --output verification\session-dialog-dispatch.json
+```
