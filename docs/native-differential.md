@@ -9899,3 +9899,21 @@ python tools\run_viewport_coordinate_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\viewport_coordinate_probe.exe `
   --output verification\viewport-coordinate.json
 ```
+
+The global unwind wrapper `global_unwind` (`0x00480EF0`) is
+differential-verified with four native snapshots. The harness replaces the
+recovered `RtlUnwind` entry, checks the caller frame is forwarded unchanged,
+and verifies the fixed continuation plus both null arguments without invoking
+a real stack unwind.
+
+Coverage includes the null frame, low and aligned frame values, and the
+all-ones pointer value. All snapshots match with output SHA-256
+`5b79a003209d6981cb3228a2bf415c909977cfedd7eca85428b1685d6d8ca076`.
+
+```powershell
+python tools\run_global_unwind_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\global_unwind_probe.exe `
+  --output verification\global-unwind.json
+```

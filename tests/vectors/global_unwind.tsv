@@ -1,0 +1,5 @@
+case	frame
+null-frame	00000000
+low-frame	00000001
+aligned-frame	00401000
+top-frame	FFFFFFFF

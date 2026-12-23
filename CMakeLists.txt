@@ -305,6 +305,7 @@ add_library(caocao_core
   src/native/hex_map_resource.cpp
   src/native/hex_map_surface.cpp
   src/native/viewport_coordinate.cpp
+  src/native/global_unwind.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3298,6 +3299,12 @@ if(BUILD_TESTING)
     tests/support/viewport_coordinate_probe.cpp)
   target_link_libraries(viewport_coordinate_probe PRIVATE caocao_core)
   target_include_directories(viewport_coordinate_probe
+    PRIVATE tests/support)
+
+  add_executable(global_unwind_probe
+    tests/support/global_unwind_probe.cpp)
+  target_link_libraries(global_unwind_probe PRIVATE caocao_core)
+  target_include_directories(global_unwind_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe

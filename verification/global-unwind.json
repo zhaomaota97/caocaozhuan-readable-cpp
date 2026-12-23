@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "global-unwind",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6cf3f13ee5465519f71e1ce64333678bf21ae1040ebc9e88327e7ab2c4c8ddf3",
+  "vectorCount": 4,
+  "snapshotCount": 4,
+  "outputSha256": "5b79a003209d6981cb3228a2bf415c909977cfedd7eca85428b1685d6d8ca076",
+  "functions": [
+    "0x00480EF0"
+  ]
+}
