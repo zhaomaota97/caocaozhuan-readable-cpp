@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "logo-resource-mode",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "cf8f194d0b06dc4d6435eafdc99f52c69bfeae9d1c7dfbbba444230fec4451f7",
+  "vectorCount": 17,
+  "snapshotCount": 17,
+  "outputSha256": "42a4b697d234d87069c0f98579a6175316f73ccb7fbff09341e8b4af835fcab7",
+  "functions": [
+    "0x0040AF77"
+  ]
+}

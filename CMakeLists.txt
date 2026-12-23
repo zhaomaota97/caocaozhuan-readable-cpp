@@ -31,6 +31,7 @@ add_library(caocao_core
   src/native/text_dialog_save_load.cpp
   src/native/progress_resource_loading.cpp
   src/native/configuration_block_access.cpp
+  src/native/logo_resource_mode.cpp
   src/native/configuration_window_procedure.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
@@ -5296,6 +5297,17 @@ if(BUILD_TESTING)
   add_executable(action_growth_request_probe
     tests/support/action_growth_request_probe.cpp)
   target_link_libraries(action_growth_request_probe PRIVATE caocao_core)
+
+  add_executable(logo_resource_mode_test
+    tests/logo_resource_mode_test.cpp)
+  target_link_libraries(logo_resource_mode_test PRIVATE caocao_core)
+  target_compile_definitions(logo_resource_mode_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME logo_resource_mode COMMAND logo_resource_mode_test)
+
+  add_executable(logo_resource_mode_probe
+    tests/support/logo_resource_mode_probe.cpp)
+  target_link_libraries(logo_resource_mode_probe PRIVATE caocao_core)
 
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)

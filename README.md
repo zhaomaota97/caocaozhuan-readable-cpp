@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred thirteen of 2,968 behaviour-bearing native
+Two thousand six hundred fourteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 355 functions: 136 in the main module, 108 in
+The remaining inventory is 354 functions: 135 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3613,3 +3613,11 @@ selector reaches each child as a byte-valued semantic argument while the
 dispatcher itself preserves the distinct index boundaries and call order.
 Output SHA-256 is
 `061102f85eb1cc4fc79e699419e964be2dd55288074b80409198e0e9852524d1`.
+
+The startup logo resource mode selector `select_logo_resource_mode` is
+differential-verified with seventeen native snapshots. It preserves the complete
+dword comparison against the requested low byte, store-before-threshold order,
+the four reload modes, fixed LOGO.E5 holder lifecycle and block decode, ignored
+read failure, null block forwarding, configuration selector `0x6B`, and the
+original low-byte return. Output SHA-256 is
+`42a4b697d234d87069c0f98579a6175316f73ccb7fbff09341e8b4af835fcab7`.

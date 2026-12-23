@@ -10337,3 +10337,27 @@ python tools\run_action_growth_request_differential.py `
   --cxx-probe build-win32\Debug\action_growth_request_probe.exe `
   --output verification\action-growth-request.json
 ```
+
+The startup logo mode selector `select_logo_resource_mode` (`0x0040AF77`) is
+differential-verified with seventeen native snapshots. The harness replaces the
+holder clear, LOGO.E5 read, block lookup, resource decode, close/destroy pair and
+configuration byte access. It compares the low-byte result, the complete
+12-byte receiver container and the exact child-call trace.
+
+Coverage includes an unchanged zero mode, a mismatching high dword, all four
+reload modes, the non-reloading four boundary, equal `0xFF`, a `0x104` request
+whose low byte matches, configuration equal/different/no-update paths, a failed
+resource read that must still continue, a zero block pointer that must still be
+decoded, request high-byte masking, an old-byte return with high receiver bytes,
+and a negative update flag. Native execution confirmed failed reads do not
+short-circuit, the null block is still passed to decode, and only AL belongs to
+the return contract. All snapshots match with output SHA-256
+`42a4b697d234d87069c0f98579a6175316f73ccb7fbff09341e8b4af835fcab7`.
+
+```powershell
+python tools\run_logo_resource_mode_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\logo_resource_mode_probe.exe `
+  --output verification\logo-resource-mode.json
+```
