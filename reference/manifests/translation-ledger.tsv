@@ -407,6 +407,7 @@ address	state	source	behaviour
 0x0041E010	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x1C
 0x0041E030	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x1E
 0x00423CC0	differential-verified	src/native/action_transition_initialization.cpp	Copy the source record into both the destination and previous-destination bytes, refresh the transition source, validate the action and copied destination through the action validator, and on acceptance copy the configured display duration to the previous-duration byte, prepare the visual state and unit sequence, store the computed delay and selection scores, and set the completion-and-cleared-flags word to one while leaving every unaccepted field and score untouched on rejection
+0x0043DC99	differential-verified	src/native/field_action_start.cpp	Pass the selected action byte and object source-mode byte to the fixed action-transition dispatcher and only when its result is nonzero set bit two in object byte zero through the object bit helper and refresh the fixed global action-event state with mode zero
 0x00425AB0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x0B
 0x00425AD0	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x0E
 0x00425B30	differential-verified	src/native/exact_helpers.cpp	Return the byte field at object offset 0x1D

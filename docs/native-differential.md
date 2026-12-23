@@ -9791,3 +9791,22 @@ python tools\run_action_transition_initialization_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\action_transition_initialization_probe.exe `
   --output verification\action-transition-initialization.json
 ```
+
+The field-action start path `start_field_action` (`0x0043DC99`) is
+differential-verified with three native snapshots. The harness executes the
+shipped routine while replacing the fixed transition dispatcher, object-bit
+setter and global-event refresh. It compares the ordered call trace, forwarded
+action and source-mode bytes, and the surviving object byte after each case.
+
+Coverage includes an accepted transition, a rejected transition and high byte
+values with a nonzero transition result. All snapshots match with output
+SHA-256
+`c50b0d0dda0df5dd1603e67f4343a756bca7724a5f387c9143d995d2e4d10eb9`.
+
+```powershell
+python tools\run_field_action_start_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\field_action_start_probe.exe `
+  --output verification\field-action-start.json
+```

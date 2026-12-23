@@ -300,6 +300,7 @@ add_library(caocao_core
   src/native/action_selection.cpp
   src/native/action_validation.cpp
   src/native/action_transition_initialization.cpp
+  src/native/field_action_start.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3263,6 +3264,12 @@ if(BUILD_TESTING)
   target_link_libraries(action_transition_initialization_probe
     PRIVATE caocao_core)
   target_include_directories(action_transition_initialization_probe
+    PRIVATE tests/support)
+
+  add_executable(field_action_start_probe
+    tests/support/field_action_start_probe.cpp)
+  target_link_libraries(field_action_start_probe PRIVATE caocao_core)
+  target_include_directories(field_action_start_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
