@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-logo-text",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "95187c973074e6fde72038aa8763f6fee65bd7e8311b4e0b94f1b9faf7a417e4",
+  "vectorCount": 14,
+  "snapshotCount": 14,
+  "outputSha256": "37ac918f0c2ebf2c1be6314b96bd3a3d70ef5b40323224207bb4eb8edbb2f220",
+  "functions": [
+    "0x00431504"
+  ]
+}

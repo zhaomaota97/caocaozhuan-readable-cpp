@@ -9668,3 +9668,28 @@ python tools\run_action_unit_tile_advance_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\action_unit_tile_advance_probe.exe `
   --output verification\action-unit-tile-advance.json
 ```
+
+The startup LOGO text renderer `render_startup_logo_text` (`0x00431504`) is
+differential-verified with fourteen native snapshots. The harness executes the
+shipped routine while replacing record loading, the bitmap container and draw,
+secondary-surface configuration, string length, oriented text drawing, frame
+retain and release. It compares the complete ordered trace and the final mutable
+cursor after each block.
+
+Coverage spans an empty block, one and multiple ordinary records, one and
+multiple prefixed records, comments, mixed ordinary/prefixed spacing, a nonzero
+initial cursor, high-byte text, a zero-length record, and `0x08000001` and
+`0x7FFFFFFF` text lengths that exercise 32-bit width wrapping. Native execution
+corrected two substantive discrepancies in the C++ draft: the rendering loop
+omitted the native `+800` record bias, and ordinary lines incorrectly accumulated
+an `0x10` gap after every prior ordinary line. All snapshots match with output
+SHA-256
+`37ac918f0c2ebf2c1be6314b96bd3a3d70ef5b40323224207bb4eb8edbb2f220`.
+
+```powershell
+python tools\run_startup_logo_text_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\startup_logo_text_probe.exe `
+  --output verification\startup-logo-text.json
+```

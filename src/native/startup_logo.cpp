@@ -383,9 +383,9 @@ std::int32_t draw_prefixed_logo_line(
 
 std::int32_t draw_ordinary_logo_line(
     std::uint8_t* record, std::int32_t y,
-    std::uint32_t ordinary, std::uint32_t prefixed) noexcept {
+    std::uint32_t prefixed) noexcept {
   auto& hooks = startup_logo_dependencies();
-  if (ordinary != 0U || prefixed != 0U) y = add_signed(y, 0x10);
+  if (prefixed != 0U) y = add_signed(y, 0x10);
   const auto length = hooks.string_length(
       reinterpret_cast<const char*>(record));
   const auto width = length * 0x20U;
@@ -547,7 +547,6 @@ void __cdecl render_startup_logo_text() noexcept {
   const auto scan = scan_logo_text_records();
   std::array<std::uint8_t, kTextRecordBytes + 1U> record{};
   std::int32_t y = scan.first_y;
-  std::uint32_t ordinary = 0U;
   std::uint32_t prefixed = 0U;
 
   hooks.retain_frame();
@@ -559,7 +558,7 @@ void __cdecl render_startup_logo_text() noexcept {
           static_cast<std::uintptr_t>(bitmap)));
 
   while (text_record_index < scan.end_index) {
-    hooks.load_record(record.data(), text_record_index);
+    hooks.load_record(record.data(), text_record_index + 800U);
     if (record[0] == 0x3BU) {
       ++text_record_index;
       break;
@@ -571,8 +570,7 @@ void __cdecl render_startup_logo_text() noexcept {
     if (record[0] == 0x25U) {
       y = draw_prefixed_logo_line(record.data(), y, prefixed);
     } else {
-      y = draw_ordinary_logo_line(record.data(), y, ordinary, prefixed);
-      ++ordinary;
+      y = draw_ordinary_logo_line(record.data(), y, prefixed);
     }
     ++text_record_index;
   }
