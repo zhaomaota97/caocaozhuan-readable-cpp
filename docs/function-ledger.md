@@ -605,7 +605,9 @@
 | `image_list_width` | Query an image list's icon size and return its width, or zero when the query fails | `differential-verified` |
 | `increment_action_value` | Add the signed amount to one of six record-backed statistic fields, or ignore a field above six, using native saturating limits 0xFF, 500 and 250 | `differential-verified` |
 | `increment_and_release_capture` | Increment object dword 0x2C with 32-bit wrapping and release capture only when held by the window at object offset 0x04 | `differential-verified` |
+| `indexed_byte_default_indexed_class_byte` | Return the byte at object plus the argument plus 0x1E | `differential-verified` |
 | `indexed_byte_invoke_slot_4` | Return a byte indexed by an 8-bit index at object offset 0x18 | `differential-verified` |
+| `indexed_byte_unit_chance_stat` | Return the byte at object plus the argument | `differential-verified` |
 | `initialization_block_pointer_offset` | Select one of five four-byte initialization descriptors by the low argument byte | `differential-verified` |
 | `initialize_action_candidate_state` | Clear 0x100 indexed command dwords, reset the status objects, mark all 0x73 nested records at fixed scene state 0x00492F90 with identity 0xFFFF and zero at +8, copy the fixed 0x0048B350 candidate indices into the matching records until terminator 0xFFFF, and return one | `differential-verified` |
 | `initialize_action_dialog_default_initialize` | Center owner window +0 over anchor +4, read dword +C of fixed state 004B0770 into control 475, get control 56D and attach it to subobject +27C, obtain controls 5B1 then 3EB, populate the 56D column header with fixed table 00486C60, and send message 130C with zero payload to 56D | `differential-verified` |
@@ -1163,6 +1165,7 @@
 | `set_action_secondary_digit` | For modes zero and one with a non-0xFF selector, derive active lane limit three or six, carry each hundred through the +0x2F triple with one render per step, and store the remainder or 0xFF at the limit | `differential-verified` |
 | `set_action_status_text` | Build the selected unit status line from native GBK status and stat literals, preserving mask order, neutral values, Normal fallback and action-complete suffix | `differential-verified` |
 | `set_action_window_visible` | Hide the child window with command zero for a zero selector and show it with command five for every nonzero 32-bit selector | `differential-verified` |
+| `set_byte_bits` | Set every byte bit requested by the low argument byte at object offset 0x0D | `differential-verified` |
 | `set_dialog_action_word` | Store the low 16-bit action value at 0x004B0772 and invoke the mode-two action callback while returning zero | `differential-verified` |
 | `set_dib_color_table` | Forward the four SetDIBColorTable arguments and return the native result | `differential-verified` |
 | `set_game_window_border` | Toggle the native bordered and thick-frame style bits, capture the non-iconic window rectangle, then restore the title and repaint | `differential-verified` |
@@ -1225,6 +1228,7 @@
 | `stop_cd_audio` | Call CDAudioStop with the device at holder offset four and parameter zero, clear the remembered track dword at +0x0C and preserve the imported function's full 32-bit result | `differential-verified` |
 | `store_and_dispatch` | Store the value or -1 according to the selector and dispatch the original value through vtable offset 0x3C | `differential-verified` |
 | `store_bounded_parameter` | Select by the low argument byte and perform an unsigned clamp before writing: bytes +0x15 through +0x19 to at most 0xFF, dword +0x1C to at most 500, byte +0x20 to at most 250, and no write for selectors above six | `differential-verified` |
+| `store_byte_if_at_most_seven` | Store the low argument byte at object offset 0x0E when it is at most seven | `differential-verified` |
 | `store_condition_byte_three` | Check mode three, conditionally store byte three at fixed-state offset 0x01 through `store_mode_gated_condition_byte`, and always return one | `differential-verified` |
 | `store_condition_byte_two` | Check mode three, conditionally store byte two at fixed-state offset 0x01 through `store_mode_gated_condition_byte`, and always return one | `differential-verified` |
 | `store_mode_gated_condition_byte` | In mode three, store the low byte at fixed-state offset 0x01 and return one; otherwise return 0xFFFFFFFF without side effects | `differential-verified` |
@@ -1232,6 +1236,11 @@
 | `store_u32_invoke_slot_2` | Store the argument at object offset 0x1C | `differential-verified` |
 | `store_u32_start_thread_after_exit_slot_1` | Store the argument at object offset 0x18 | `differential-verified` |
 | `store_u32_start_thread_after_exit_slot_2` | Store the argument at object offset 0x20 | `differential-verified` |
+| `store_u8_default_store_action` | Store the low byte of the argument at object offset 0x28 | `differential-verified` |
+| `store_u8_default_store_record_byte_0c` | Store the low byte of the argument at object offset 0x0C | `differential-verified` |
+| `store_u8_default_store_record_byte_29` | Store the low byte of the argument at object offset 0x29 | `differential-verified` |
+| `store_u8_default_store_unit_class` | Store the low byte of the argument at object offset 0x08 | `differential-verified` |
+| `store_u8_invoke_slot_11` | Store the low byte of the argument at object offset 0x27 | `differential-verified` |
 | `stretch_surface_bitmap` | Repair a missing bitmap, resolve negative destination dimensions, select the bitmap into a compatible DC, stretch it with mode 3 and raster operation 0x00CC0020 and delete the temporary DC | `differential-verified` |
 | `stretch_surface_dibits` | Reject missing metadata or bits, resolve negative destination dimensions from surface geometry, select the surface palette, set stretch mode 3 and stretch the zero-origin DIB with raster operation 0x00CC0020 | `differential-verified` |
 | `submit_action_record` | Reject negative signed action-record indices without invoking dependencies; for nonnegative indices resolve the record through 463F9C, validate it through 4684CC, and only on a nonzero validation result load the receiver plus 50 controller and submit that exact controller and record through 468D7E | `differential-verified` |

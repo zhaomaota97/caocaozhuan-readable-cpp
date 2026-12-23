@@ -602,7 +602,9 @@ image_list_size	differential-verified	src/native/win32_image_wrappers.cpp	Query 
 image_list_width	differential-verified	src/native/win32_image_wrappers.cpp	Query an image list's icon size and return its width, or zero when the query fails
 increment_action_value	differential-verified	src/native/action_value_display.cpp	Add the signed amount to one of six record-backed statistic fields, or ignore a field above six, using native saturating limits 0xFF, 500 and 250
 increment_and_release_capture	differential-verified	src/native/dialog_value_sync.cpp	Increment object dword 0x2C with 32-bit wrapping and release capture only when held by the window at object offset 0x04
+indexed_byte_default_indexed_class_byte	differential-verified	src/native/scalar_fields.cpp	Return the byte at object plus the argument plus 0x1E
 indexed_byte_invoke_slot_4	differential-verified	src/native/scalar_fields.cpp	Return a byte indexed by an 8-bit index at object offset 0x18
+indexed_byte_unit_chance_stat	differential-verified	src/native/scalar_fields.cpp	Return the byte at object plus the argument
 initialization_block_pointer_offset	differential-verified	src/native/game_lookup_tables.cpp	Select one of five four-byte initialization descriptors by the low argument byte
 initialize_action_candidate_state	differential-verified	src/native/action_candidate_state.cpp	Clear 0x100 indexed command dwords, reset the status objects, mark all 0x73 nested records at fixed scene state 0x00492F90 with identity 0xFFFF and zero at +8, copy the fixed 0x0048B350 candidate indices into the matching records until terminator 0xFFFF, and return one
 initialize_action_dialog_default_initialize	differential-verified	src/native/action_dialog_initialization.cpp	Center owner window +0 over anchor +4, read dword +C of fixed state 004B0770 into control 475, get control 56D and attach it to subobject +27C, obtain controls 5B1 then 3EB, populate the 56D column header with fixed table 00486C60, and send message 130C with zero payload to 56D
@@ -1160,6 +1162,7 @@ set_action_digit	differential-verified	src/native/action_value_display.cpp	Requi
 set_action_secondary_digit	differential-verified	src/native/action_value_display.cpp	For modes zero and one with a non-0xFF selector, derive active lane limit three or six, carry each hundred through the +0x2F triple with one render per step, and store the remainder or 0xFF at the limit
 set_action_status_text	differential-verified	src/native/action_status_text.cpp	Build the selected unit status line from native GBK status and stat literals, preserving mask order, neutral values, Normal fallback and action-complete suffix
 set_action_window_visible	differential-verified	src/native/action_panel_runtime.cpp	Hide the child window with command zero for a zero selector and show it with command five for every nonzero 32-bit selector
+set_byte_bits	differential-verified	src/native/scalar_fields.cpp	Set every byte bit requested by the low argument byte at object offset 0x0D
 set_dialog_action_word	differential-verified	src/native/dialog_text.cpp	Store the low 16-bit action value at 0x004B0772 and invoke the mode-two action callback while returning zero
 set_dib_color_table	differential-verified	src/native/win32_image_wrappers.cpp	Forward the four SetDIBColorTable arguments and return the native result
 set_game_window_border	differential-verified	src/native/window_layout.cpp	Toggle the native bordered and thick-frame style bits, capture the non-iconic window rectangle, then restore the title and repaint
@@ -1222,6 +1225,7 @@ status_source_object	differential-verified	src/native/status_records.cpp	Return 
 stop_cd_audio	differential-verified	src/native/cd_audio_state.cpp	Call CDAudioStop with the device at holder offset four and parameter zero, clear the remembered track dword at +0x0C and preserve the imported function's full 32-bit result
 store_and_dispatch	differential-verified	src/native/wrapper_helpers.cpp	Store the value or -1 according to the selector and dispatch the original value through vtable offset 0x3C
 store_bounded_parameter	differential-verified	src/native/bounded_parameters.cpp	Select by the low argument byte and perform an unsigned clamp before writing: bytes +0x15 through +0x19 to at most 0xFF, dword +0x1C to at most 500, byte +0x20 to at most 250, and no write for selectors above six
+store_byte_if_at_most_seven	differential-verified	src/native/scalar_fields.cpp	Store the low argument byte at object offset 0x0E when it is at most seven
 store_condition_byte_three	differential-verified	src/native/action_command_handlers.cpp	Check mode three, conditionally store byte three at fixed-state offset 0x01 through store_mode_gated_condition_byte, and always return one
 store_condition_byte_two	differential-verified	src/native/action_command_handlers.cpp	Check mode three, conditionally store byte two at fixed-state offset 0x01 through store_mode_gated_condition_byte, and always return one
 store_mode_gated_condition_byte	differential-verified	src/native/action_command_handlers.cpp	In mode three, store the low byte at fixed-state offset 0x01 and return one; otherwise return 0xFFFFFFFF without side effects
@@ -1229,6 +1233,11 @@ store_nested_u32	differential-verified	src/native/trivial_calls.cpp	Forward the 
 store_u32_invoke_slot_2	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x1C
 store_u32_start_thread_after_exit_slot_1	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x18
 store_u32_start_thread_after_exit_slot_2	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x20
+store_u8_default_store_action	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x28
+store_u8_default_store_record_byte_0c	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x0C
+store_u8_default_store_record_byte_29	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x29
+store_u8_default_store_unit_class	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x08
+store_u8_invoke_slot_11	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x27
 stretch_surface_bitmap	differential-verified	src/native/bitmap_surface.cpp	Repair a missing bitmap, resolve negative destination dimensions, select the bitmap into a compatible DC, stretch it with mode 3 and raster operation 0x00CC0020 and delete the temporary DC
 stretch_surface_dibits	differential-verified	src/native/bitmap_surface.cpp	Reject missing metadata or bits, resolve negative destination dimensions from surface geometry, select the surface palette, set stretch mode 3 and stretch the zero-origin DIB with raster operation 0x00CC0020
 submit_action_record	differential-verified	src/native/action_record_removal.cpp	Reject negative signed action-record indices without invoking dependencies; for nonnegative indices resolve the record through 463F9C, validate it through 4684CC, and only on a nonzero validation result load the receiver plus 50 controller and submit that exact controller and record through 468D7E

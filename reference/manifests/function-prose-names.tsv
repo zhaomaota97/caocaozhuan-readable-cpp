@@ -253,10 +253,7 @@ address	name	provenance
 0X0043F67F	unit_stat_default_unit_stat_4	native-behaviour-evidence
 0X0043FF54	byte_is_zero	differential-probe-handler
 0X0043FFED	range_branch	native-behaviour-evidence
-0X00443070	indexed_byte_default_indexed_class_byte	differential-probe-handler
-0X00443090	indexed_byte_unit_chance_stat	differential-probe-handler
 0X004430E0	copy_selected_record_nondigits	native-behaviour-evidence
-0X00443120	store_u8_default_store_record_byte_0c	differential-probe-handler
 0X00449ECA	forward_receiver_pair	differential-probe-handler
 0X0044F7D0	query_word_bit_default_query_unit_identity	differential-probe-handler
 0X0044F840	copy_indexed_mode5	differential-probe-handler
