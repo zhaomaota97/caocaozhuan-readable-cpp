@@ -1279,3 +1279,4 @@ address	name
 0X00472C50	indexed_byte_invoke_slot_4
 0X0040AF77	select_logo_resource_mode
 0X00416129	dispatch_packed_transition_event
+0X00481330	compare_native_strings

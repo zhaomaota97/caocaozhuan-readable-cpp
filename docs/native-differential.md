@@ -10384,3 +10384,18 @@ python tools\run_packed_transition_event_differential.py `
   --cxx-probe build-win32\Debug\packed_transition_event_probe.exe `
   --output verification\packed-transition-event.json
 ```
+
+The byte-string comparison routine `compare_native_strings` (`0x00481330`) is
+differential-verified with fifteen native snapshots. The vectors cover empty
+and equal strings, first-byte and later-byte differences in both directions,
+prefix termination, unsigned values above ASCII, embedded `0xFF`, and aligned
+and unaligned source addresses. All snapshots match with output SHA-256
+`88b7594df33d696459b19aa4cc3115d280cfd5d1e899679b4837587937814d2c`.
+
+```powershell
+python tools\run_native_string_compare_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\native_string_compare_probe.exe `
+  --output verification\native-string-compare.json
+```

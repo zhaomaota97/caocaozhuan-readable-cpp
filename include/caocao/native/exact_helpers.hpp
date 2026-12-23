@@ -19,6 +19,8 @@ void fill_u32(std::uint8_t* output, std::uint32_t count,
                      std::uint32_t value) noexcept;
 std::int32_t compare_zero_strings(const std::uint8_t* left,
                                          const std::uint8_t* right) noexcept;
+std::int32_t compare_native_strings(const std::uint8_t* left,
+                                    const std::uint8_t* right) noexcept;
 std::uint8_t first_range_is_enabled(std::uint32_t value) noexcept;
 std::uint8_t second_range_is_enabled(std::uint32_t value) noexcept;
 std::uint8_t third_range_is_enabled(std::uint32_t value) noexcept;

@@ -128,6 +128,17 @@ std::int32_t compare_zero_strings(const std::uint8_t* left,
   return *right == 0U ? 0 : 1;
 }
 
+std::int32_t compare_native_strings(const std::uint8_t* left,
+                                    const std::uint8_t* right) noexcept {
+  for (;;) {
+    const auto left_byte = *left++;
+    const auto right_byte = *right++;
+    if (left_byte < right_byte) return -1;
+    if (left_byte > right_byte) return 1;
+    if (left_byte == 0U) return 0;
+  }
+}
+
 std::uint8_t first_range_is_enabled(std::uint32_t value) noexcept {
   switch (static_cast<std::uint8_t>(value)) {
     case 0x00:

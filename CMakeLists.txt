@@ -5322,6 +5322,17 @@ if(BUILD_TESTING)
     tests/support/packed_transition_event_probe.cpp)
   target_link_libraries(packed_transition_event_probe PRIVATE caocao_core)
 
+  add_executable(native_string_compare_test
+    tests/native_string_compare_test.cpp)
+  target_link_libraries(native_string_compare_test PRIVATE caocao_core)
+  target_compile_definitions(native_string_compare_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME native_string_compare COMMAND native_string_compare_test)
+
+  add_executable(native_string_compare_probe
+    tests/support/native_string_compare_probe.cpp)
+  target_link_libraries(native_string_compare_probe PRIVATE caocao_core)
+
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)
   target_compile_definitions(action_growth_row_test PRIVATE
