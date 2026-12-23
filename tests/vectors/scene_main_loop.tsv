@@ -1,0 +1,9 @@
+case	input	initial_transition	query_result	update_result	update_write	update_at	frame_write	frame_at
+initial-transition	5A	00000006	11223344	89ABCDEF	00000006	0	-	0
+update-break	5A	00000000	11223344	FEDCBA98	0000006A	0	-	0
+frame-break	5A	00000000	11223344	00000001	-	0	0000FFFE	0
+second-pass-frame	5A	00000000	11223344	00000002	-	0	00000008	1
+second-pass-update	5A	00000000	11223344	12345678	0000806E	1	-	0
+ignored-bit-then-break	5A	00000000	11223344	00000003	-	0	00000004	1
+byte-boundary	FF	00000000	89ABCDEF	ABCDEF01	00000002	0	-	0
+query-high-word	00	00000000	FEDCBA98	76543210	-	0	0000406E	0

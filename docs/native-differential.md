@@ -10160,3 +10160,22 @@ python tools\run_scene_resource_refresh_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\scene_resource_refresh_probe.exe `
   --output verification\scene-resource-refresh.json
 ```
+
+The scene main loop `run_scene_main_loop` (`0x00429908`) is
+differential-verified with eight native snapshots. The harness replaces every
+scene, input, status, render and timing entry, records the complete call order,
+and checks the stored mode dword together with the transition dword.
+
+Coverage includes update-side and environment-side exits, two complete passes,
+values outside the `0x6E` exit mask, byte inputs zero and `0xFF`, high words in
+the update return, and preservation of the queried mode dword across the loop.
+All snapshots match with output SHA-256
+`7a829bc3e30a14001d0895c7f24f9b59bfd81a8e7fe9b8b6186450b97c801f3f`.
+
+```powershell
+python tools\run_scene_main_loop_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\scene_main_loop_probe.exe `
+  --output verification\scene-main-loop.json
+```

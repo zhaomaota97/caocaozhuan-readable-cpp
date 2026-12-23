@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-main-loop",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b135be3382dfb691cb9cda695eb767bfbfbfe31eac4f3b2848a34795fd70a012",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "7a829bc3e30a14001d0895c7f24f9b59bfd81a8e7fe9b8b6186450b97c801f3f",
+  "functions": [
+    "0x00429908"
+  ]
+}

@@ -317,6 +317,7 @@ add_library(caocao_core
   src/native/runtime_exit_notice.cpp
   src/native/scene_state_dispatch.cpp
   src/native/scene_resource_refresh.cpp
+  src/native/scene_main_loop.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3394,6 +3395,11 @@ if(BUILD_TESTING)
     tests/support/scene_resource_refresh_probe.cpp)
   target_link_libraries(scene_resource_refresh_probe PRIVATE caocao_core)
   target_include_directories(scene_resource_refresh_probe PRIVATE tests/support)
+
+  add_executable(scene_main_loop_probe
+    tests/support/scene_main_loop_probe.cpp)
+  target_link_libraries(scene_main_loop_probe PRIVATE caocao_core)
+  target_include_directories(scene_main_loop_probe PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)
