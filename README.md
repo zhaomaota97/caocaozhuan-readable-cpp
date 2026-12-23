@@ -86,11 +86,11 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred eighty-three of 2,968 behaviour-bearing native
+Two thousand six hundred twelve of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 385 functions: 166 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`, including one C++ draft; no translated
-path remains without native differential proof.
+The remaining inventory is 356 functions: 137 in the main module, 108 in
+`AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
+without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
 
