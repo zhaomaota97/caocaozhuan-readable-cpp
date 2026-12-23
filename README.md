@@ -86,12 +86,13 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred forty-two of 2,968 behaviour-bearing native
+Two thousand five hundred seventy-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 426 untranslated functions: 207 in the main module,
-108 in `AutoDLL.dll` and 111 in `Koeicda.dll`; no function is marked draft or
-blocked. The inventory separately excludes 296 DLL entries classified as
-resource or CRT support.
+The remaining inventory is 395 functions: 176 in the main module, 108 in
+`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and five
+translated paths still awaiting native differential proof.
+The inventory separately excludes 296 DLL entries classified as resource or
+CRT support.
 
 The complete caller-frame exception-cleanup family is now recovered through one
 readable implementation backed by generated evidence. All 168 native funclets
@@ -3525,3 +3526,14 @@ corrected the initial gate from a non-returning condition into an exact early
 return and confirmed that branch four still applies the terrain bonus and
 publishes selection state. Output SHA-256 is
 `9d84b984b68b01b25a1db0679cf0b96ddee3cba5c828f1e5f56af0f9d1d44911`.
+
+The range-candidate score `action_range_candidate_score` is
+differential-verified with twenty native snapshots. It preserves the candidate
+and group gates, combat/capacity and two-stage ratio bands, repeated native
+capacity and limit reads, cached-versus-refreshed action-index checks, mask and
+fixed-scene bonuses, class filtering, seeded candidate bonus, marked-tile
+decrement and the complete dependency call order. Native execution corrected
+candidate-then-object group ordering, the duplicate capacity/limit reads on the
+low-score branch, the second action-index read inside the bonus branch, and the
+block-container reacquisition after range expansion. Output SHA-256 is
+`4b1d90d14ee642f5f17c35c5e06e3b2f9bf9c176653df6330679501f2404cb6d`.

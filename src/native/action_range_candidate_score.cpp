@@ -186,7 +186,9 @@ std::uint32_t __fastcall action_range_candidate_score(
   std::uint32_t score = 0;
 
   if (candidate != kEmpty && candidate < 0x73U) {
-    if (hooks.group(candidate_record) != hooks.group(object)) {
+    const auto candidate_group = hooks.group(candidate_record);
+    const auto object_group = hooks.group(object);
+    if (candidate_group != object_group) {
       auto* const target = hooks.action_records +
           action_index * kActionRecordStride;
       const auto combat = hooks.combat_score(
@@ -197,7 +199,10 @@ std::uint32_t __fastcall action_range_candidate_score(
         const auto scaled_combat = combat * 10U;
         const auto limit = hooks.action_limit(target, nullptr);
         if (scaled_combat / limit == 0U) {
-          if ((capacity * 100U) / limit < 0x29U) {
+          const auto second_capacity =
+              hooks.unit_capacity(candidate_record, nullptr);
+          const auto second_limit = hooks.action_limit(target, nullptr);
+          if ((second_capacity * 100U) / second_limit < 0x29U) {
             score = 0x10U;
           } else if (hooks.branch(object, nullptr) == 1U) {
             score = 10U;
@@ -217,7 +222,10 @@ std::uint32_t __fastcall action_range_candidate_score(
     score += 8U;
   }
   if (score != 0U && action_index < 0xAEU) {
-    if (action_index == hooks.fixed_scene_word() || candidate == 0x23U) {
+    const auto current_action_index =
+        hooks.unit_action_index(candidate_record, nullptr);
+    if (current_action_index == hooks.fixed_scene_word() ||
+        candidate == 0x23U) {
       score += 8U;
     } else {
       score += 4U;
@@ -254,7 +262,8 @@ std::uint32_t __fastcall action_range_candidate_score(
     const auto x = packed_coordinate & 0xFFU;
     const auto y = (packed_coordinate >> 8U) & 0xFFU;
     const auto index = x + y * hooks.map_width();
-    if (block[index] == 1U && score > 1U) {
+    const auto* const resolved_block = hooks.block_buffer();
+    if (resolved_block[index] == 1U && score > 1U) {
       --score;
     }
   }
