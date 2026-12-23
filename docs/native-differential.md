@@ -10650,3 +10650,27 @@ python tools\run_formatted_option_selection_differential.py `
   --output verification\formatted-option-selection.json
 ```
 
+The selected-action parameter editor `apply_selected_action_parameter`
+(`0x00412006`) is differential-verified with twenty-eight native snapshots. The
+suite compares selector order `2`, `0x23`, `0x34`, `4`; all three word
+sentinels and the full dword sentinel; early-return traces; mode-three identity
+resolution at `0x3FF`, `0x400`, `0x402` and `0x403`; resolved and invalid
+identities; index boundaries `0x200`, `0x201` and `0xFFFF`; field boundaries
+six and seven; operations zero through three and `0xFFFF`; unsigned subtraction
+including zero clamping; selector high-bit noise; record-relative pointers at
+the exact `0x48` stride; store, increment and read arguments; selection refresh;
+and the complete unchanged 0x2040-byte command receiver. Native execution
+showed that several `AL`/`CL`/`DL` pushes retain prior register bits above the
+low byte; the receiving parameter helpers consume only that byte, so the
+snapshot normalizes those explicitly unused high bits while retaining every
+semantic bit. All snapshots match with output SHA-256
+`f8bd28be3c02215d86648f70947da7d18fcc20c4430c6718b5794cae136b573b`.
+
+```powershell
+python tools\run_action_parameter_edit_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_parameter_edit_probe.exe `
+  --output verification\action-parameter-edit.json
+```
+

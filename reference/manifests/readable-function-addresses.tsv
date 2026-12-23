@@ -167,6 +167,7 @@ address	name
 0X0040FCE2	consume_packed_word
 0X0040FD9B	read_packed_adjacent_bytes
 0X00411DB9	choose_formatted_option_from_three_lines
+0X00412006	apply_selected_action_parameter
 0X00412230	initialize_action_candidate_state
 0X00413911	dispatch_action_status_text
 0X00413B3D	show_selected_startup_action_text
