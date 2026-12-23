@@ -310,6 +310,7 @@ add_library(caocao_core
   src/native/exception_register_bridge.cpp
   src/native/exception_call_frame.cpp
   src/native/exception_unwind_restore.cpp
+  src/native/exception_frame_handler.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -535,6 +536,7 @@ if(MSVC)
   set_source_files_properties(
     src/native/exception_call_frame.cpp
     src/native/exception_unwind_restore.cpp
+    src/native/exception_frame_handler.cpp
     PROPERTIES COMPILE_OPTIONS "/EHs-c-")
 endif()
 if(WIN32)
@@ -3343,6 +3345,12 @@ if(BUILD_TESTING)
     tests/support/exception_unwind_restore_probe.cpp)
   target_link_libraries(exception_unwind_restore_probe PRIVATE caocao_core)
   target_include_directories(exception_unwind_restore_probe
+    PRIVATE tests/support)
+
+  add_executable(exception_frame_handler_probe
+    tests/support/exception_frame_handler_probe.cpp)
+  target_link_libraries(exception_frame_handler_probe PRIVATE caocao_core)
+  target_include_directories(exception_frame_handler_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe

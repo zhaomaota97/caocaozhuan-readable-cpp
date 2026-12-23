@@ -10002,3 +10002,26 @@ python tools\run_exception_unwind_restore_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\exception_unwind_restore_probe.exe `
   --output verification\exception-unwind-restore.json
 ```
+
+The exception-frame handler `handle_exception_frame` (`0x00480DE0`) is
+differential-verified with nine native snapshots. The harness replaces the
+native exception dispatcher and `RtlUnwind` entry, supplies a synthetic
+exception registration, and materializes the dispatcher-state and tail-jump
+frame fields. It verifies the early exceptional-flag return, all eight
+dispatcher arguments, conditional unwind, restored global exception-list
+head, continuation result, and the exact `EBX`, `ESP` and `EBP` values seen
+after the native tail jump.
+
+Coverage includes normal dispatch and unwind, dispatcher-suppressed unwind,
+high-bit pointer and context values, each exceptional mask bit, the complete
+`0x66` mask, and a non-masked flag byte. All snapshots match with output
+SHA-256
+`708f0a11fc52a0af845399df8bf31a286bf126e46eeb074a38113c6a54c86dd4`.
+
+```powershell
+python tools\run_exception_frame_handler_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\exception_frame_handler_probe.exe `
+  --output verification\exception-frame-handler.json
+```
