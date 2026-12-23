@@ -219,12 +219,12 @@ void __fastcall refresh_session_unit_details(
   const auto attack = action_score_limit_500(unit, nullptr);
   set_detail_integer(window, 0x3FE, attack);
   (void)initialize_three_default_configure_block(
-      bytes + 0x45U, attack, 0U, 500U);
+      bytes + 0x45U, action_score_limit_500(unit, nullptr), 0U, 500U);
 
   const auto defense = action_score_limit_250(unit, nullptr);
   set_detail_integer(window, 0x3F3, defense);
   (void)initialize_three_default_configure_block(
-      bytes + 0x4DU, defense, 0U, 250U);
+      bytes + 0x4DU, action_score_limit_250(unit, nullptr), 0U, 250U);
 
   const auto level = record_byte_2d(unit);
   if (level == 0xffU) {
@@ -234,35 +234,40 @@ void __fastcall refresh_session_unit_details(
     (void)initialize_three_default_configure_block(
         bytes + 0x55U, 100U, 0U, 100U);
   } else {
-    set_detail_integer(window, 0x3F5, level);
+    set_detail_integer(window, 0x3F5, record_byte_2d(unit));
     (void)initialize_three_default_configure_block(
-        bytes + 0x55U, level, 0U, 100U);
+        bytes + 0x55U, record_byte_2d(unit), 0U, 100U);
   }
 
   const auto morale = unit_stat_default_unit_stat_slot_1(unit, nullptr);
   set_detail_integer(window, 0x3EE, morale);
   (void)initialize_three_default_configure_block(
-      bytes + 0x5DU, morale, 0U, 400U);
+      bytes + 0x5DU,
+      unit_stat_default_unit_stat_slot_1(unit, nullptr), 0U, 400U);
 
   const auto training = unit_stat_default_unit_stat_2(unit, nullptr);
   set_detail_integer(window, 0x3FF, training);
   (void)initialize_three_default_configure_block(
-      bytes + 0x65U, training, 0U, 400U);
+      bytes + 0x65U,
+      unit_stat_default_unit_stat_2(unit, nullptr), 0U, 400U);
 
   const auto unit_stat_2 = unit_stat_default_unit_stat_slot_2(unit, nullptr);
   set_detail_integer(window, 0x400, unit_stat_2);
   (void)initialize_three_default_configure_block(
-      bytes + 0x6DU, unit_stat_2, 0U, 400U);
+      bytes + 0x6DU,
+      unit_stat_default_unit_stat_slot_2(unit, nullptr), 0U, 400U);
 
   const auto unit_stat_3 = unit_stat_default_unit_stat_3(unit, nullptr);
   set_detail_integer(window, 0x3F4, unit_stat_3);
   (void)initialize_three_default_configure_block(
-      bytes + 0x75U, unit_stat_3, 0U, 400U);
+      bytes + 0x75U,
+      unit_stat_default_unit_stat_3(unit, nullptr), 0U, 400U);
 
   const auto unit_stat_4 = unit_stat_default_unit_stat_4(unit, nullptr);
   set_detail_integer(window, 0x3EF, unit_stat_4);
   (void)initialize_three_default_configure_block(
-      bytes + 0x7DU, unit_stat_4, 0U, 400U);
+      bytes + 0x7DU,
+      unit_stat_default_unit_stat_4(unit, nullptr), 0U, 400U);
 
   set_detail_integer(
       window, 0x3F0,
@@ -308,13 +313,14 @@ void __cdecl initialize_session_dialog_layout(void* window) noexcept {
       (primary_height + 4 + secondary_height);
 
   auto* const list_control = ::GetDlgItem(dialog, 0x56C);
-  NativeClientRectangle child_rectangle{};
-  (void)get_client_rectangle_in_parent(list_control, &child_rectangle);
-  remaining_height -= child_rectangle.top;
-  (void)get_client_rectangle_in_parent(list_control, &child_rectangle);
-  remaining_height -= child_rectangle.bottom - child_rectangle.top;
+  RECT list_client_rectangle{};
+  ::GetClientRect(list_control, &list_client_rectangle);
+  remaining_height -= list_client_rectangle.top;
+  ::GetClientRect(list_control, &list_client_rectangle);
+  remaining_height -= list_client_rectangle.bottom - list_client_rectangle.top;
   if (remaining_height < 0) remaining_height = 0;
 
+  NativeClientRectangle child_rectangle{};
   auto* const primary = ::GetDlgItem(dialog, 0x43F);
   (void)get_client_rectangle_in_parent(primary, &child_rectangle);
   const auto center_x = (child_rectangle.right + child_rectangle.left -

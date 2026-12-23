@@ -716,6 +716,7 @@
 | `mci_playback_is_paused` | Query MCI item 4 when a device is present and return one only for the paused status 0x211 | `differential-verified` |
 | `mci_playback_state` | Query MCI status for item 4 when a device is present and report stopped for status 0x20E or 0x211 | `differential-verified` |
 | `measure_item` | Initialize a two-dword result to zero, query IsWindow on receiver offset 0x04, conditionally read its window rectangle and wrap-subtract the right and bottom edges from the left and top edges, write both values to the caller buffer and return that buffer | `differential-verified` |
+| `measure_item_card_text_width` | Read the type at object+0x18[index], return zero above 0x0C, query the object+0x10 window with message 0x1011 and the type-specific fixed text, then add padding 0x17 for type zero, 0x0A for type two or 0x0C for all other supported types using 32-bit wrapping | `differential-verified` |
 | `move_bytes_copy_bytes` | Move overlapping bytes and return the destination pointer | `differential-verified` |
 | `move_bytes_notice_record_text_dependencies` | Move overlapping bytes and return the destination pointer | `differential-verified` |
 | `move_item` | Store the two signed native arguments at receiver offsets 0x18 and 0x1C, then call SetWindowPos with the receiver window, null insert-after handle, zero size, and flags five while ignoring the imported result | `differential-verified` |

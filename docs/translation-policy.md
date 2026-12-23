@@ -42,6 +42,9 @@
 
 - `untranslated`: no readable implementation exists.
 - `cxx-draft`: readable C++ exists but has not passed native differential tests.
+- `translated-pending-native-differential`: the recovered call graph and
+  platform effects are implemented, but that exact function still needs its
+  native differential proof.
 - `differential-verified`: C++ matches the native oracle for recorded inputs,
   outputs, memory effects and platform commands.
 - `blocked`: a binary, resource or runtime oracle is missing.

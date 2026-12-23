@@ -399,6 +399,7 @@ add_library(caocao_core
   src/native/map_region_center.cpp
   src/native/map_resource_loading.cpp
   src/native/item_card_overlay.cpp
+  src/native/item_card_text_metric.cpp
   src/native/map_phase_transition.cpp
   src/native/map_picture_overlay.cpp
   src/native/map_window_geometry.cpp
@@ -2529,6 +2530,29 @@ if(BUILD_TESTING)
     tests/support/item_card_overlay_probe.cpp)
   target_link_libraries(item_card_overlay_probe PRIVATE caocao_core)
   target_include_directories(item_card_overlay_probe PRIVATE tests/support)
+
+  add_executable(item_card_text_metric_test
+    tests/item_card_text_metric_test.cpp)
+  target_link_libraries(item_card_text_metric_test PRIVATE caocao_core)
+  target_include_directories(item_card_text_metric_test PRIVATE tests/support)
+  add_test(NAME item_card_text_metric
+    COMMAND item_card_text_metric_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/item_card_text_metric.tsv)
+
+  add_executable(item_card_text_metric_differential_test
+    tests/item_card_text_metric_differential_test.cpp)
+  target_link_libraries(item_card_text_metric_differential_test
+    PRIVATE caocao_core)
+  target_include_directories(item_card_text_metric_differential_test
+    PRIVATE tests/support)
+  add_test(NAME item_card_text_metric_differential
+    COMMAND item_card_text_metric_differential_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/item_card_text_metric.tsv)
+
+  add_executable(item_card_text_metric_probe
+    tests/support/item_card_text_metric_probe.cpp)
+  target_link_libraries(item_card_text_metric_probe PRIVATE caocao_core)
+  target_include_directories(item_card_text_metric_probe PRIVATE tests/support)
 
   add_executable(pause_transition_test
     tests/pause_transition_test.cpp)

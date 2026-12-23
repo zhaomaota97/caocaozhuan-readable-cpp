@@ -772,6 +772,7 @@ address	name
 0X0046677D	fill_action_dialog_records
 0X00466A73	fill_action_command_records
 0X00466B2D	populate_current_class_action_records
+0X00466EAF	measure_item_card_text_width
 0X00467676	count_action_records
 0X004680B2	open_configuration_dialog
 0X004680E7	handle_rich_edit_container_message

@@ -11,6 +11,7 @@ TRANSLATION_LEDGER = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
 VALID_STATES = {
     'untranslated',
     'cxx-draft',
+    'translated-pending-native-differential',
     'differential-verified',
     'blocked',
 }
@@ -92,10 +93,15 @@ def main():
         print('%s: %d' % (state, state_counts[state]))
     print('module breakdown:')
     for module, counts in module_counts.items():
-        translated = counts['differential-verified'] + counts['cxx-draft']
-        print('%s: total=%d translated=%d untranslated=%d excluded=%d' %
-              (module, sum(counts.values()), translated,
-               counts['untranslated'], counts['resource-or-crt']))
+        verified = counts['differential-verified']
+        translated = (verified + counts['cxx-draft'] +
+                      counts['translated-pending-native-differential'])
+        remaining = (counts['untranslated'] + counts['cxx-draft'] +
+                     counts['translated-pending-native-differential'] +
+                     counts['blocked'])
+        print('%s: total=%d verified=%d translated=%d remaining=%d excluded=%d' %
+              (module, sum(counts.values()), verified, translated,
+               remaining, counts['resource-or-crt']))
     if args.list_addresses:
         for address, row in sorted(translations.items()):
             print(address, row['state'], row['source'])

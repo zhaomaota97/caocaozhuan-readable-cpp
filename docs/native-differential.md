@@ -9551,3 +9551,21 @@ python tools\run_dialog_action_query_differential.py `
   --vectors tests\vectors\dialog_action_query.tsv `
   --output verification\dialog-action-query.json
 ```
+
+The item-card text metric `measure_item_card_text_width` is
+differential-verified with twelve native snapshots. The harness invokes the
+shipped routine after replacing its control text-length boundary and records
+the window, message, WPARAM, fixed type-specific text pointer and wrapping
+result. Coverage includes every supported type, the shared type-9 text,
+indexed type-table selection, unsupported values above `0x0C`, and a signed
+text length that wraps in the returned 32-bit value. All snapshots match with
+output SHA-256
+`244d60fd028d09214862924793bb78b997a9338e7fe40d9d42280d4b5440b5b7`.
+
+```powershell
+python tools\run_item_card_text_metric_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\item_card_text_metric_probe.exe `
+  --output verification\item-card-text-metric.json
+```

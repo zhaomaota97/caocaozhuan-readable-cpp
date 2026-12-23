@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "item-card-text-metric",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "1571e1c27e729a13f69c827e5c0c4d8449d88def5c3998b69537ad2649c5408e",
+  "vectorCount": 12,
+  "outputSha256": "244d60fd028d09214862924793bb78b997a9338e7fe40d9d42280d4b5440b5b7",
+  "functions": [
+    "0x00466EAF"
+  ]
+}
