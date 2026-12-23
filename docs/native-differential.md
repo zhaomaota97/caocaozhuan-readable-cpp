@@ -10203,3 +10203,26 @@ python tools\run_scene_resource_selection_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\scene_resource_selection_probe.exe `
   --output verification\scene-resource-selection.json
 ```
+
+The runtime status placement `place_status_record_at_runtime_location`
+(`0x00429159`) is differential-verified with fifteen native snapshots. The
+harness replaces the identifier and 0x40-byte record lookup, all five record-word
+readers, the placement routine, payload initialization and all four final record
+writes. It records the exact call and argument order together with complete EAX
+values.
+
+Coverage includes missing index, discarded lookup high word, the 0x7F/0x80
+boundary, state four versus three, path results zero/one and one with a nonzero
+high word, payload low-word failure and high-word success, selector threshold
+3/4, zero-extended 0x7FFF/0x8000/0xFFFF behavior, a forwarded null record,
+full-word versus word-width placement arguments, and distinct destination and
+record fields. All snapshots match with output SHA-256
+`19d058611343fc0da16431380eba2906d672d0b4e89592b9a0c662cc5ce82a2e`.
+
+```powershell
+python tools\run_status_record_runtime_placement_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\status_record_runtime_placement_probe.exe `
+  --output verification\status-record-runtime-placement.json
+```
