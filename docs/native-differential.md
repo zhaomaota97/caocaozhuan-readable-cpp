@@ -10433,3 +10433,22 @@ python tools\run_packed_map_region_event_differential.py `
   --cxx-probe build-win32\Release\packed_map_region_event_probe.exe `
   --output verification\packed-map-region-event.json
 ```
+
+The packed effect-event dispatcher `dispatch_packed_effect_event`
+(`0x00415F65`) is differential-verified with fifteen native snapshots. The
+suite checks all six ordered selector reads, every low-word `0x8000` rejection,
+word truncation, `0xFFFF` flag normalization, the unchanged `0xFFFF` target,
+the selector-`0x2B` low-byte direction, the fixed receiver and all six facing
+arguments. Native execution corrected the Ghidra interpretation: the
+instruction at `0x0041605D` tests an immediate address and is unconditionally
+true, so there is no configuration read or early return at that point. All
+snapshots match with output SHA-256
+`bdda47a8a150da9e9bc21087a55fe9be563f5bbf7a02b7fc71754798ef8d592b`.
+
+```powershell
+python tools\run_packed_effect_event_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\packed_effect_event_probe.exe `
+  --output verification\packed-effect-event.json
+```

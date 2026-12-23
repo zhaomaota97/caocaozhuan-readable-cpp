@@ -1282,3 +1282,4 @@ address	name
 0X00481330	compare_native_strings
 0X0045E063	release_session_hover_selection
 0X00416CBB	dispatch_packed_map_region_event
+0X00415F65	dispatch_packed_effect_event

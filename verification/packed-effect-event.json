@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "packed-effect-event",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "def07ee423e118b269346f5d483a618b58d7c61e3e5f38e172c07daaea5e6a02",
+  "vectorCount": 15,
+  "snapshotCount": 15,
+  "outputSha256": "bdda47a8a150da9e9bc21087a55fe9be563f5bbf7a02b7fc71754798ef8d592b",
+  "functions": [
+    "0x00415F65"
+  ]
+}
