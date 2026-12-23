@@ -1357,3 +1357,5 @@ address	name
 0X00484990	map_ansi_character_type
 0X00484690	map_ansi_string_case
 0X00480638	initialize_display_format_state
+0X0048044D	initialize_display_capabilities
+0X00480580	optional_callback

@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-seven of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 301 functions: 82 in the main module, 108 in
+The remaining inventory is 300 functions: 81 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -107,6 +107,22 @@ python tools\run_display_format_state_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\display_format_state_probe.exe `
   --output verification\display-format-state.json
+```
+
+The display-capability initializer `initialize_display_capabilities` is now
+differential-verified with ten native snapshots. Coverage includes both
+surface-rebuild outcomes, each support bit, exact and partial primary-mask
+results, zero and non-zero format candidates, duplicate candidates, byte
+truncation, both callback registrations and every fixed output dword. Output
+SHA-256 is
+`1c4aba208f7a1636c0dd714ecca50fcdb0272f6bbc1777f9cedf7b0076e47e35`.
+
+```powershell
+python tools\run_display_capability_state_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\display_capability_state_probe.exe `
+  --output verification\display-capability-state.json
 ```
 
 The child-window resource initializer `initialize_window_resources` is now

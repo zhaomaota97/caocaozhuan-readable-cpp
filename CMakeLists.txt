@@ -303,6 +303,7 @@ add_library(caocao_core
   src/native/battle_unit_selection.cpp
   src/native/side_unit_damage.cpp
   src/native/display_format_state.cpp
+  src/native/display_capability_state.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3475,6 +3476,21 @@ if(BUILD_TESTING)
     tests/support/display_format_state_probe.cpp)
   target_link_libraries(display_format_state_probe PRIVATE caocao_core)
   target_include_directories(display_format_state_probe
+    PRIVATE tests/support)
+
+  add_executable(display_capability_state_test
+    tests/display_capability_state_test.cpp)
+  target_link_libraries(display_capability_state_test PRIVATE caocao_core)
+  target_include_directories(display_capability_state_test PRIVATE tests)
+  target_compile_definitions(display_capability_state_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME display_capability_state
+    COMMAND display_capability_state_test)
+
+  add_executable(display_capability_state_probe
+    tests/support/display_capability_state_probe.cpp)
+  target_link_libraries(display_capability_state_probe PRIVATE caocao_core)
+  target_include_directories(display_capability_state_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test

@@ -11525,3 +11525,23 @@ python tools\run_display_format_state_differential.py `
   --output verification\display-format-state.json
 ```
 
+The display-capability initializer `initialize_display_capabilities`
+(`0x0048044D`) passes ten native snapshots. The worker invokes the shipped
+routine while redirecting each of its nine dependent call sites to ordered
+recording callbacks and mutes every WINMM and KOEICDA import. Coverage includes
+both surface-rebuild outcomes, all four support probes, exact and partial
+primary-mask returns, no zero format candidate, late and duplicate zero
+candidates, non-zero source selectors, 32-bit-to-byte format truncation, both
+callback registrations and all fixed output dwords. The format-result byte read
+when selector zero is used is seeded to a fixed pre-state in both traces.
+Output SHA-256 is
+`1c4aba208f7a1636c0dd714ecca50fcdb0272f6bbc1777f9cedf7b0076e47e35`.
+
+```powershell
+python tools\run_display_capability_state_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\display_capability_state_probe.exe `
+  --output verification\display-capability-state.json
+```
+
