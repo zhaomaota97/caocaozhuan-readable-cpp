@@ -296,3 +296,7 @@ address	name	provenance
 0X00475946	register_fixed_exit_callback_slot_37	native-behaviour-evidence
 0X0047AE9C	action_panel_dialog_proc	native-behaviour-evidence
 0X0047FAD0	byte_saturating_subtract	native-behaviour-evidence
+0X00475264	create_main_window	recovered-call-target-name
+0X0047EABA	write_global_main_slot_1	recovered-call-target-name
+0X0042B941	dispatch_startup_scene	recovered-call-target-name
+0X00425FA8	destroy_cursor_array	recovered-call-target-name

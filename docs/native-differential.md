@@ -10823,3 +10823,25 @@ python tools\run_action_unit_identity_placement_differential.py `
   --output verification\action-unit-identity-placement.json
 ```
 
+The application-runtime entry `run_game_application` (`0x004755B4`) is
+differential-verified with six native snapshots. The suite covers stable zero
+returns after failed main-window creation, high-bit instance and show-command
+values, nonzero creation results including `0x80000001`, and two pairs of
+unused third/fourth stack arguments. It checks the original `ret 0x10` ABI and
+the exact success order: fixed `0x00474BA7` exit-handler registration through
+`0x0047EABA`, startup scene through `0x0042B941`, then cursor cleanup through
+`0x00425FA8` with fixed thiscall receiver `0x00497FB0`. Disassembly shows that
+the success path reloads the never-initialized local at `EBP-0x14`; only the
+failure EAX is stable. The worker therefore canonicalizes the successful return
+while comparing every defined argument and side effect. All six snapshots match
+with output SHA-256
+`2efd1f1e4655da9ea9211be8f186b187563a853ee108933bc2be34cb62f555a5`.
+
+```powershell
+python tools\run_application_runtime_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\application_runtime_probe.exe `
+  --output verification\application-runtime.json
+```
+

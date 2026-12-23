@@ -1,0 +1,7 @@
+case	instance	show_command	command_line	startup_information	window_result	expected
+window-failure-zero	00000000	00000000	11111111	22222222	00000000	ret=0 events=window:instance=00000000:show=00000000:result=00000000;
+window-failure-high-bits	deadbeef	80000001	11111111	22222222	00000000	ret=0 events=window:instance=deadbeef:show=80000001:result=00000000;
+window-success-basic	12345000	00000000	aaaa0001	bbbb0002	00000001	ret=uninitialized events=window:instance=12345000:show=00000000:result=00000001;install-exit:handler=fixed:result=fixed;startup-scene;cursor-cleanup:receiver=00497fb0;
+window-success-high-bits	fff00000	ffffffff	13572468	24681357	80000001	ret=uninitialized events=window:instance=fff00000:show=ffffffff:result=80000001;install-exit:handler=fixed:result=fixed;startup-scene;cursor-cleanup:receiver=00497fb0;
+window-success-unused-arguments-1	00400000	00000001	00000000	ffffffff	00000002	ret=uninitialized events=window:instance=00400000:show=00000001:result=00000002;install-exit:handler=fixed:result=fixed;startup-scene;cursor-cleanup:receiver=00497fb0;
+window-success-unused-arguments-2	00400001	00000002	ffffffff	00000000	00000003	ret=uninitialized events=window:instance=00400001:show=00000002:result=00000003;install-exit:handler=fixed:result=fixed;startup-scene;cursor-cleanup:receiver=00497fb0;

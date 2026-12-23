@@ -196,6 +196,7 @@ add_library(caocao_core
   src/native/fixed_receiver_wrappers.cpp
   src/native/fixed_dialog.cpp
   src/native/native_message_dialog.cpp
+  src/native/application_runtime.cpp
   src/native/startup_resource_helpers.cpp
   src/native/startup_runtime_helpers.cpp
   src/native/runtime_bridge_helpers.cpp
@@ -1576,6 +1577,21 @@ if(BUILD_TESTING)
   add_executable(startup_resource_helpers_probe
     tests/support/startup_resource_helpers_probe.cpp)
   target_link_libraries(startup_resource_helpers_probe PRIVATE caocao_core)
+
+  add_executable(application_runtime_test
+    tests/application_runtime_test.cpp)
+  target_link_libraries(application_runtime_test PRIVATE caocao_core)
+  target_include_directories(application_runtime_test
+    PRIVATE tests/support)
+  target_compile_definitions(application_runtime_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME application_runtime COMMAND application_runtime_test)
+
+  add_executable(application_runtime_probe
+    tests/support/application_runtime_probe.cpp)
+  target_link_libraries(application_runtime_probe PRIVATE caocao_core)
+  target_include_directories(application_runtime_probe
+    PRIVATE tests/support)
 
   add_executable(startup_scene_sequences_test
     tests/startup_scene_sequences_test.cpp)

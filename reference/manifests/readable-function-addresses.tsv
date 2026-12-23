@@ -1319,3 +1319,4 @@ address	name
 0X004122F1	apply_campaign_configuration
 0X00465839	open_selected_action_dialog
 0X004570EE	place_action_unit_identity
+0X004755B4	run_game_application
