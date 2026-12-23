@@ -11685,3 +11685,22 @@ python tools\run_action_unit_blink_command_differential.py `
   --output verification\action-unit-blink-command.json
 ```
 
+The three-slot action command `dispatch_action_three_slot_update_command`
+(`0x00416319`) passes 20 native snapshots. The quiet worker executes the
+shipped command while redirecting the selector reader, mode predicate,
+configuration type and identity readers, and all three fixed record update
+operations to ordered recording callbacks. Coverage includes every selector
+sentinel, identity boundaries, all five word normalizations, high-word
+truncation, empty and populated updates, the native base/detail split controlled
+by normalized slot zero, configuration record indices zero and `0x72`, terminal
+scan misses, nonzero mode results and each update operation. Output SHA-256 is
+`8c0282a81bf9a8c73af8afdab006dffd740769c2e489c5e0bc331c9fd9f74352`.
+
+```powershell
+python tools\run_action_three_slot_update_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_three_slot_update_command_probe.exe `
+  --output verification\action-three-slot-update-command.json
+```
+

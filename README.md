@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred seventy-five of 2,968 behaviour-bearing native
+Two thousand six hundred seventy-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 293 functions: 74 in the main module, 108 in
+The remaining inventory is 292 functions: 73 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -222,6 +222,23 @@ python tools\run_action_unit_blink_command_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\action_unit_blink_command_probe.exe `
   --output verification\action-unit-blink-command.json
+```
+
+The three-slot action command `dispatch_action_three_slot_update_command` is
+differential-verified with 20 native snapshots. Coverage includes all six
+selector-order sentinels, identity `0x1FF`/`0x200` and `0xFFFF` boundaries, all
+five `0xFFFF` normalizations, high-word truncation, empty and populated updates,
+the slot-zero-controlled base/detail split, configuration scans at indices zero
+and `0x72`, final-index misses, nonzero mode values and all three fixed update
+receivers. Output SHA-256 is
+`8c0282a81bf9a8c73af8afdab006dffd740769c2e489c5e0bc331c9fd9f74352`.
+
+```powershell
+python tools\run_action_three_slot_update_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_three_slot_update_command_probe.exe `
+  --output verification\action-three-slot-update-command.json
 ```
 
 The display-capability initializer `initialize_display_capabilities` is now

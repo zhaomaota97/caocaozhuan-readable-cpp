@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-three-slot-update-command",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "6f2dc4e8ea9b7d957f3a2b7986e2d634567c18b265d7b37d9e4cff01c8b37cd3",
+  "vectorCount": 20,
+  "outputSha256": "8c0282a81bf9a8c73af8afdab006dffd740769c2e489c5e0bc331c9fd9f74352",
+  "functions": [
+    "0x00416319"
+  ]
+}
