@@ -10226,3 +10226,27 @@ python tools\run_status_record_runtime_placement_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\status_record_runtime_placement_probe.exe `
   --output verification\status-record-runtime-placement.json
 ```
+
+The action-range cost map `build_action_range_cost_map` (`0x00429266`) is
+differential-verified with fourteen native snapshots. The harness replaces the
+thiscall grid allocator, word fill, dimension query, neighbor callback and
+occupancy probe, then compares the exact call trace, the two published start
+words, the complete returned EAX and an FNV-1a digest over the entire
+20,000-word cost grid plus 10,000-word circular queue workspace.
+
+Coverage includes immediate and flag-disabled targets, target reached through a
+mutated neighbor, a neighbor result with a nonzero high word, empty expansion,
+occupancy rejection and increment, low-word occupancy cost with an ignored high
+word, the 0xFFFF low-word sentinel, duplicate neighbor suppression, four-cost
+priority insertion and queue drain order, row-boundary coordinates, target high
+words, word-width range arguments and a full occupancy-context dword. All
+snapshots match with output SHA-256
+`919c665ca7a10faa98c86c00c1e7b779032a4ed97199bf2d43a494aceb7a4b30`.
+
+```powershell
+python tools\run_action_range_cost_map_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\action_range_cost_map_probe.exe `
+  --output verification\action-range-cost-map.json
+```

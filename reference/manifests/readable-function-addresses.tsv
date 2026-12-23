@@ -1259,3 +1259,4 @@ address	name
 0X0045EA9F	initialize_session_dialog_layout
 0X00429B81	update_scene_resource_selection
 0X00429159	place_status_record_at_runtime_location
+0X00429266	build_action_range_cost_map
