@@ -2955,6 +2955,21 @@ if(BUILD_TESTING)
   add_test(NAME dialog_action_query
     COMMAND dialog_action_query_test)
 
+  add_executable(dialog_action_query_differential_test
+    tests/dialog_action_query_differential_test.cpp)
+  target_link_libraries(dialog_action_query_differential_test PRIVATE caocao_core)
+  target_include_directories(dialog_action_query_differential_test
+    PRIVATE tests/support)
+  target_compile_definitions(dialog_action_query_differential_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME dialog_action_query_differential
+    COMMAND dialog_action_query_differential_test)
+
+  add_executable(dialog_action_query_probe
+    tests/support/dialog_action_query_probe.cpp)
+  target_link_libraries(dialog_action_query_probe PRIVATE caocao_core)
+  target_include_directories(dialog_action_query_probe PRIVATE tests/support)
+
   add_executable(sequence_effect_command_test
     tests/sequence_effect_command_test.cpp)
   target_link_libraries(sequence_effect_command_test PRIVATE caocao_core)

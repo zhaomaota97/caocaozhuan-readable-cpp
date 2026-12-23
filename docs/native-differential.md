@@ -9529,3 +9529,25 @@ python tools\run_action_effect_score_differential.py `
   --cxx-probe build-win32\Release\action_effect_score_probe.exe `
   --output verification\native-action-effect-score.json
 ```
+
+The action-query modal `query_dialog_action` (`0x0042DE12`) is
+differential-verified with four native snapshots. The harness calls the shipped
+modal after replacing its map-extent, screen-surface, text-layout, container,
+portrait-resource, palette-blend, capture, cursor, timing and top-layer
+boundaries. It records every dependency call, all integer and pointer
+arguments, the first rejected cursor position, the accepted row draw and the
+combined return value. Coverage includes one to three rows, every selected-row
+position, a reduced small window and a high-coordinate window. Native execution
+corrected the extent accessor order, changed the 0x120-by-0x40 panel operation
+from a draw to a capture, and required a second pixel-container lookup before
+each row palette transform. All snapshots match with output SHA-256
+`2d8c0e5084a34de0bcc5eb2a67b0ee8d5e4649d617d77cccfd678b3fc77890d6`.
+
+```powershell
+python tools\run_dialog_action_query_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\dialog_action_query_probe.exe `
+  --vectors tests\vectors\dialog_action_query.tsv `
+  --output verification\dialog-action-query.json
+```

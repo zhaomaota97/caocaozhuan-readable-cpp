@@ -86,10 +86,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred seventy-four of 2,968 behaviour-bearing native
+Two thousand five hundred seventy-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 394 functions: 175 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and four
+The remaining inventory is 393 functions: 174 in the main module, 108 in
+`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and three
 translated paths still awaiting native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
@@ -3537,3 +3537,15 @@ candidate-then-object group ordering, the duplicate capacity/limit reads on the
 low-score branch, the second action-index read inside the bonus branch, and the
 block-container reacquisition after range expansion. Output SHA-256 is
 `4b1d90d14ee642f5f17c35c5e06e3b2f9bf9c176653df6330679501f2404cb6d`.
+
+The action-query modal `query_dialog_action` is differential-verified with four
+native snapshots. The harness executes the
+shipped modal while replacing its map-extent, surface, text, container,
+portrait, palette, cursor, timing and top-layer dependencies. Coverage includes
+one to three rows, alternate selected rows, small and high-coordinate windows,
+the fifteen-frame portrait fade, complete text capture/transform ordering, the
+first rejected hover position, the accepted row and final low-byte result.
+Native execution corrected the vertical-before-horizontal extent reads, the
+0x120-by-0x40 panel capture, and the second pixel-container lookup before each
+row transform. Output SHA-256 is
+`2d8c0e5084a34de0bcc5eb2a67b0ee8d5e4649d617d77cccfd678b3fc77890d6`.

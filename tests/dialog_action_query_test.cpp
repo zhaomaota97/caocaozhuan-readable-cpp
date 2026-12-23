@@ -14,6 +14,8 @@ bool expect(bool condition, int code) {
 }  // namespace
 
 int main() {
+  using caocao::native::dialog_action_query_row_y;
+  using caocao::native::dialog_action_query_text_column;
   using caocao::native::dialog_action_query_hit_test;
   constexpr std::uint32_t panel_x = 0x40;
   constexpr std::array<std::uint32_t, 3> rows{0x30, 0x44, 0x58};
@@ -53,6 +55,22 @@ int main() {
   }
   if (!expect(dialog_action_query_hit_test(
           panel_x, rows[0], panel_x, rows, 9) == 0, 9)) {
+    ok = false;
+  }
+  if (!expect(dialog_action_query_text_column(0x140U) == 0x1B, 10)) {
+    ok = false;
+  }
+  if (!expect(dialog_action_query_text_column(0U) == -13, 11)) {
+    ok = false;
+  }
+  if (!expect(dialog_action_query_text_column(0x80000000U) ==
+                  0x0FFFFFF3, 12)) {
+    ok = false;
+  }
+  if (!expect(dialog_action_query_row_y(0x100U, 0x1E) == 0x11D, 13)) {
+    ok = false;
+  }
+  if (!expect(dialog_action_query_row_y(0xFFFFFFFFU, 0x1E) == 0x1C, 14)) {
     ok = false;
   }
   return ok ? 0 : 1;
