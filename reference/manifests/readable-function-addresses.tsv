@@ -351,6 +351,7 @@ address	name
 0X004290FB	status_record_is_not_four
 0X004295A6	check_status_occupancy
 0X00429733	dispatch_scene_transition_update
+0X004298B6	dispatch_scene_state
 0X0042979E	update_selected_game_menu_state_menu_state_slot_2
 0X00429AF7	classify_status_pair_direction
 0X00429C95	maintain_status_records

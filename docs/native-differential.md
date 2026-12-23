@@ -10122,3 +10122,22 @@ python tools\run_runtime_exit_notice_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\runtime_exit_notice_probe.exe `
   --output verification\runtime-exit-notice.json
 ```
+
+The scene-state dispatcher `dispatch_scene_state` (`0x004298B6`) is
+differential-verified with nine native snapshots. The harness replaces the
+mode query, scene preparation, scene update and window APIs, then records call
+counts together with the complete returned EAX value.
+
+Coverage includes the alternate path with zero and nonzero high words, the
+primary path with bit three clear and set, all-ones update bits, high `ShowWindow`
+EAX values, and modes whose full dword differs from their low byte. All
+snapshots match with output SHA-256
+`412de4b29c585ff7fcb7f1ee66e7cb60db8c6d6c5cb8546ef2a671593e2099fd`.
+
+```powershell
+python tools\run_scene_state_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\scene_state_dispatch_probe.exe `
+  --output verification\scene-state-dispatch.json
+```
