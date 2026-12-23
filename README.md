@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred forty-eight of 2,968 behaviour-bearing native
+Two thousand six hundred forty-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 320 functions: 101 in the main module, 108 in
+The remaining inventory is 319 functions: 100 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3833,4 +3833,21 @@ python tools\run_map_configuration_command_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\map_configuration_command_probe.exe `
   --output verification\map-configuration-command.json
+```
+
+The action-text command dispatcher `dispatch_action_text_commands` is
+differential-verified with fourteen native snapshots. It checks the selector
+sentinel, untagged and multi-segment text, anchored fixed-identity commands,
+one- and two-digit numeric tags, parsed-byte record selection, class rejection,
+action-name success and failure, non-mode-three tag handling, control bytes,
+two-byte text, identity truncation, ordered helper calls, and the fixed action
+receiver. All fourteen snapshots match with output SHA-256
+`5b9eca87341fafcb5b5ea53ed8691ce10a836f7c24fb1fe8523076dce9d6d7a1`.
+
+```powershell
+python tools\run_action_text_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_text_command_probe.exe `
+  --output verification\action-text-command.json
 ```

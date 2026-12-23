@@ -11096,3 +11096,27 @@ python tools\run_map_configuration_command_differential.py `
   --output verification\map-configuration-command.json
 ```
 
+The action-text command dispatcher `dispatch_action_text_commands`
+(`0x00413661`) is differential-verified with fourteen native snapshots. The
+worker calls the shipped function directly, replaces its selector, mode,
+identity, parser, unit-record, action-name, text-copy, narration and restored-
+action edges with ordered callbacks, verifies the fixed receiver, and mutes
+every WINMM and KOEICDA import. Coverage includes the source sentinel,
+untagged and multiple line-marker segments, anchored identity commands, one-
+and two-digit tags, parsed-byte record addressing, class rejection, action-name
+success and failure, non-mode-three branches, control bytes and two-byte text.
+
+Every snapshot compares the exact return dword, selector kind, ordered mode and
+tag branches, copied tag and display bytes, low-word identity stores, record
+labels and class results, fixed receiver, narration flags and every helper
+argument. All fourteen snapshots match with output SHA-256
+`5b9eca87341fafcb5b5ea53ed8691ce10a836f7c24fb1fe8523076dce9d6d7a1`.
+
+```powershell
+python tools\run_action_text_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_text_command_probe.exe `
+  --output verification\action-text-command.json
+```
+

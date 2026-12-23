@@ -1303,6 +1303,7 @@ address	name
 0X00483160	tokenize_native_command_line
 0X00412DD6	apply_packed_configuration_override
 0X00413010	configure_map_from_selector_stream
+0X00413661	dispatch_action_text_commands
 0X00425452	sort_unit_order_by_position
 0X0042C45A	empty_cdecl_invoke_slot_8
 0X004327EA	empty_cdecl_invoke_slot_9
