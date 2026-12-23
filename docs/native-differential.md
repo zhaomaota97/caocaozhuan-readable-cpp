@@ -9960,3 +9960,24 @@ python tools\run_exception_register_bridge_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\exception_register_bridge_probe.exe `
   --output verification\exception-register-bridge.json
 ```
+
+The exception call-frame wrapper `call_frame_with_exception_handler`
+(`0x00480C80`) is differential-verified with six native snapshots. The harness
+replaces recovered `__CallSettingFrame@12` entry `0x00482720`, reads the active
+thread exception list from `FS:[0]`, and records the callback, frame object and
+call type together with all five registration dwords. It also verifies the
+state seed is incremented with 32-bit wraparound and that the previous
+exception-list link is restored after the call.
+
+Coverage includes all-zero input, distinct values, all-ones wraparound, low
+pointers, state `0xFF`, and call types zero, `0xFF`, `0x100` and all ones. All
+snapshots match with output SHA-256
+`ab4376c6ccf7249afe75fad3bb2633ec9671f6c3dad3cdb3ac7bfe6d67429721`.
+
+```powershell
+python tools\run_exception_call_frame_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\exception_call_frame_probe.exe `
+  --output verification\exception-call-frame.json
+```

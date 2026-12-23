@@ -308,6 +308,7 @@ add_library(caocao_core
   src/native/global_unwind.cpp
   src/native/exception_frame_bridge.cpp
   src/native/exception_register_bridge.cpp
+  src/native/exception_call_frame.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -527,8 +528,16 @@ add_library(caocao_core
 
 target_include_directories(caocao_core PUBLIC include)
 target_compile_features(caocao_core PUBLIC cxx_std_20)
+if(MSVC)
+  # This native frame primitive must be the active FS:[0] registration while
+  # it calls CallSettingFrame; a compiler-generated wrapper would add a frame.
+  set_source_files_properties(src/native/exception_call_frame.cpp PROPERTIES
+    COMPILE_OPTIONS "/EHs-c-")
+endif()
 if(WIN32)
-  target_link_libraries(caocao_core PUBLIC user32 gdi32 comctl32 winmm)
+  # _CallSettingFrame is the CRT primitive used by the original Win32 binary.
+  target_link_libraries(
+    caocao_core PUBLIC user32 gdi32 comctl32 winmm libvcruntime)
 endif()
 
 if(MSVC)
@@ -3319,6 +3328,12 @@ if(BUILD_TESTING)
     tests/support/exception_register_bridge_probe.cpp)
   target_link_libraries(exception_register_bridge_probe PRIVATE caocao_core)
   target_include_directories(exception_register_bridge_probe
+    PRIVATE tests/support)
+
+  add_executable(exception_call_frame_probe
+    tests/support/exception_call_frame_probe.cpp)
+  target_link_libraries(exception_call_frame_probe PRIVATE caocao_core)
+  target_include_directories(exception_call_frame_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
