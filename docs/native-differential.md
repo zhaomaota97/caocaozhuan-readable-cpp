@@ -10745,3 +10745,26 @@ python tools\run_action_unit_progress_command_differential.py `
   --output verification\action-unit-progress-command.json
 ```
 
+The action-unit condition command dispatcher
+`dispatch_action_unit_condition_command` (`0x00414D15`) is
+differential-verified with twenty-one native snapshots. The suite checks
+selector order `2`, `3`; both low-word `0x8000` sentinels; the first and second
+mode-three reads; synthetic identities `0x400`, `0x402`, an unresolved `0x403`
+and identities that resolve to `0x200` or `0xFFFF`; the `0x1FF` direct-record
+boundary and the `0x200` bypass that performs no record access or final
+selection refresh; selector-three byte truncation; all three condition copies,
+condition-byte forwarding, mixed success/failure clearing, and condition byte
+`0xFF`; missing unit `0xFF`, full-width unit indices, and exact
+prepare-then-map-refresh ordering for configuration record `0x004B2C50`; and
+the unchanged 80-byte command. All twenty-one snapshots match with output
+SHA-256
+`ba9af15f111df7c5df44a739c557a3d6f7058ed4798f27ce333a5c96381ae376`.
+
+```powershell
+python tools\run_action_unit_condition_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_unit_condition_command_probe.exe `
+  --output verification\action-unit-condition-command.json
+```
+
