@@ -378,6 +378,7 @@ add_library(caocao_core
   src/native/campaign_transition_initialization.cpp
   src/native/campaign_transition_followup_actions.cpp
   src/native/campaign_transition_event.cpp
+  src/native/campaign_transition_action_restore.cpp
   src/native/campaign_transition_state.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
@@ -2804,6 +2805,21 @@ if(BUILD_TESTING)
   add_executable(campaign_transition_event_probe
     tests/support/campaign_transition_event_probe.cpp)
   target_link_libraries(campaign_transition_event_probe PRIVATE caocao_core)
+
+  add_executable(campaign_transition_action_restore_test
+    tests/campaign_transition_action_restore_test.cpp)
+  target_link_libraries(campaign_transition_action_restore_test PRIVATE caocao_core)
+  target_include_directories(campaign_transition_action_restore_test PRIVATE tests)
+  target_compile_definitions(campaign_transition_action_restore_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_transition_action_restore
+    COMMAND campaign_transition_action_restore_test)
+
+  add_executable(campaign_transition_action_restore_probe
+    tests/support/campaign_transition_action_restore_probe.cpp)
+  target_link_libraries(campaign_transition_action_restore_probe PRIVATE caocao_core)
+  target_include_directories(campaign_transition_action_restore_probe
+    PRIVATE tests/support)
 
   add_executable(sequence_effect_command_test
     tests/sequence_effect_command_test.cpp)

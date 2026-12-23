@@ -1,0 +1,9 @@
+case	action	x	y	target	found	configuration	width	height	occupant	nearest_x	nearest_y	status	branch	byte04	coordinate06	coordinate07	saved_x	saved_y
+missing_unit	0200	04	03	ffff	00	02	20	20	ff	00	00	05	ff	09	06	07	01	02
+configuration_three	009d	04	03	0002	01	03	20	20	ff	00	00	05	ff	09	06	07	01	02
+x_out_of_bounds	009d	20	03	ffff	01	02	20	20	ff	00	00	05	ff	09	06	07	01	02
+y_out_of_bounds	009d	04	20	ffff	01	02	20	20	ff	00	00	05	ff	09	06	07	01	02
+empty_target_ffff	009d	04	03	ffff	01	02	20	20	ff	00	00	05	ff	09	06	07	01	02
+empty_target_zero	009d	04	03	0000	01	02	20	20	ff	00	00	05	ff	09	06	07	01	02
+occupied_nearest	009d	04	03	0003	01	02	20	20	07	06	05	05	ff	09	06	07	01	02
+status_out_of_range	009d	04	03	ffff	01	02	20	20	ff	00	00	09	f7	09	06	07	01	02

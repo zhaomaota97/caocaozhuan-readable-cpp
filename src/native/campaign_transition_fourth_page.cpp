@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_unit_facing_update.hpp>
+#include <caocao/native/campaign_transition_action_restore.hpp>
 #include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/campaign_transition_tiles.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
@@ -95,14 +96,10 @@ void* __fastcall default_copy_coordinates(
 }
 
 std::int32_t __fastcall default_action_restore(
-    void*, void*, std::uint32_t action, std::uint32_t x,
+    void* receiver, void*, std::uint32_t action, std::uint32_t x,
     std::uint32_t y, std::uint32_t target) noexcept {
-  using Entry = std::int32_t (__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-      std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00459487U))(
-      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
-      action, x, y, target);
+  return restore_campaign_transition_action_unit(
+      receiver, nullptr, action, x, y, target);
 }
 
 const CampaignTransitionFourthPageDependencies kDefaultDependencies = {
