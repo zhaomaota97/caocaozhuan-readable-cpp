@@ -3705,3 +3705,22 @@ python tools\run_application_event_dispatch_differential.py `
   --cxx-probe build-win32\Debug\application_event_dispatch_probe.exe `
   --output verification\application-event-dispatch.json
 ```
+
+The formatted three-line option chooser
+`choose_formatted_option_from_three_lines` is differential-verified with
+fifteen native snapshots. It checks both selector sentinels, `0xFFFF`
+normalization, empty and one-to-four-line descriptors, three-line truncation,
+newlines and control bytes, popup visibility preservation and restoration, the
+query relation word and selected text, low-byte result wrapping, and the final
+store at receiver `+0x2038`. Native assembly corrected the Ghidra signature:
+this entry is a one-stack-argument `cdecl` function whose caller removes the
+argument after return. Output SHA-256 is
+`34d03108e3d1d8aa7e104dfd4b381fa2661a84a72de84965c697a858ab4ec919`.
+
+```powershell
+python tools\run_formatted_option_selection_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\formatted_option_selection_probe.exe `
+  --output verification\formatted-option-selection.json
+```
