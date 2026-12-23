@@ -60,7 +60,7 @@ constexpr std::uintptr_t kDirectSoundState = 0x004B69B0U;
 constexpr char kSelectResource[] = {
     'U', '_', 'S', 'E', 'L', 'E', 'C', 'T', '.', 'E', '5', '\0'};
 constexpr std::size_t kWindowOffset = 0x88U;
-constexpr std::size_t kSelectedIndexOffset = 0x02U;
+constexpr std::size_t kSelectedIndexOffset = 0x08U;
 constexpr std::size_t kRecordTableOffset = 0x00U;
 
 std::uint8_t load_u8(const void* object, std::size_t offset) noexcept {
@@ -153,6 +153,205 @@ SessionDetailInvalidationDependencies kDefaultInvalidationDependencies = {
 SessionDetailInvalidationDependencies invalidate_dependencies =
     kDefaultInvalidationDependencies;
 
+std::uint32_t __cdecl default_refresh_container_extent(
+    void* object, std::uint32_t offset, std::uint32_t first_index,
+    std::uint32_t count) noexcept {
+  return container_extent_pointer(object, offset, first_index, count);
+}
+
+std::int32_t __fastcall default_refresh_record_width(
+    const void* record, void* unused_edx) noexcept {
+  return dialog_record_width(record, unused_edx);
+}
+
+std::uint32_t __cdecl default_refresh_decompress(
+    void* resource, std::int32_t index, std::uint8_t* output) noexcept {
+  return decompress_lzss_resource(resource, index, output);
+}
+
+void __cdecl default_refresh_surface(std::uint32_t surface) noexcept {
+  select_surface_draw_base(static_cast<std::int32_t>(surface));
+}
+
+void __cdecl default_refresh_mode(std::uint32_t mode) noexcept {
+  set_selected_surface_mode(mode);
+}
+
+void __cdecl default_refresh_configure(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  configure_selected_primary_surface(state, color, tail_color);
+}
+
+std::uint32_t __cdecl default_refresh_probe(void* object) noexcept {
+  return container_initial_probe(object);
+}
+
+void __cdecl default_refresh_draw(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept {
+  draw_surface_bitmap(x, y, width, height, bitmap);
+}
+
+std::uint8_t* __cdecl default_refresh_copy_nondigits(
+    void* record) noexcept {
+  return copy_nondigits(record);
+}
+
+int __stdcall default_refresh_set_text(
+    void* window, int control, const char* text) noexcept {
+  return ::SetDlgItemTextA(static_cast<HWND>(window), control, text);
+}
+
+int __stdcall default_refresh_set_integer(
+    void* window, int control, std::uint32_t value,
+    int signed_value) noexcept {
+  return ::SetDlgItemInt(
+      static_cast<HWND>(window), control, value, signed_value);
+}
+
+std::uint8_t __cdecl default_refresh_record_byte_2b(
+    const std::uint8_t* record) noexcept {
+  return record_byte_2b(record);
+}
+
+std::uint8_t __cdecl default_refresh_record_byte_2c(
+    const std::uint8_t* record) noexcept {
+  return record_byte_2c(record);
+}
+
+std::uint8_t __cdecl default_refresh_record_byte_2d(
+    const std::uint8_t* record) noexcept {
+  return record_byte_2d(record);
+}
+
+std::uint8_t __cdecl default_refresh_selector_0(
+    const void* record, std::uint32_t doubled) noexcept {
+  return query_doubled_selector_0(record, doubled);
+}
+
+std::uint8_t __cdecl default_refresh_selector_1(
+    const void* record, std::uint32_t doubled) noexcept {
+  return query_doubled_selector_1(record, doubled);
+}
+
+std::uint8_t __cdecl default_refresh_selector_2(
+    const void* record, std::uint32_t doubled) noexcept {
+  return query_doubled_selector_2(record, doubled);
+}
+
+std::uint8_t __cdecl default_refresh_selector_3(
+    const void* record, std::uint32_t doubled) noexcept {
+  return query_doubled_selector_3(record, doubled);
+}
+
+std::uint8_t __cdecl default_refresh_selector_4(
+    const void* record, std::uint32_t doubled) noexcept {
+  return query_doubled_selector_4(record, doubled);
+}
+
+std::uint32_t __fastcall default_refresh_score_500(
+    const void* record, void* unused_edx) noexcept {
+  return action_score_limit_500(record, unused_edx);
+}
+
+std::uint32_t __fastcall default_refresh_score_250(
+    const void* record, void* unused_edx) noexcept {
+  return action_score_limit_250(record, unused_edx);
+}
+
+std::uint32_t __cdecl default_refresh_initialize_block(
+    void* object, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  return initialize_three_default_configure_block(
+      object, first, second, third);
+}
+
+std::uint32_t __fastcall default_refresh_unit_stat_1(
+    const void* record, void* unused_edx) noexcept {
+  return unit_stat_default_unit_stat_slot_1(record, unused_edx);
+}
+
+std::uint32_t __fastcall default_refresh_unit_stat_2(
+    const void* record, void* unused_edx) noexcept {
+  return unit_stat_default_unit_stat_2(record, unused_edx);
+}
+
+std::uint32_t __fastcall default_refresh_unit_stat_3(
+    const void* record, void* unused_edx) noexcept {
+  return unit_stat_default_unit_stat_slot_2(record, unused_edx);
+}
+
+std::uint32_t __fastcall default_refresh_unit_stat_4(
+    const void* record, void* unused_edx) noexcept {
+  return unit_stat_default_unit_stat_3(record, unused_edx);
+}
+
+std::uint32_t __fastcall default_refresh_unit_stat_5(
+    const void* record, void* unused_edx) noexcept {
+  return unit_stat_default_unit_stat_4(record, unused_edx);
+}
+
+std::uint8_t __fastcall default_refresh_final_score(
+    const void* record, void* unused_edx) noexcept {
+  return action_record_score_default_stat_49f(record, unused_edx);
+}
+
+void __fastcall default_refresh_invalidate(
+    void* object, void* unused_edx) noexcept {
+  invalidate_session_detail_controls(object, unused_edx);
+}
+
+std::uint32_t __fastcall default_refresh_read_width(
+    const void*, void*) noexcept {
+  return load_fixed_u32(kThirdWidthSlot);
+}
+
+std::uint32_t __fastcall default_refresh_read_height(
+    const void*, void*) noexcept {
+  return load_fixed_u32(kThirdHeightSlot);
+}
+
+SessionUnitDetailRefreshDependencies kDefaultRefreshDependencies = {
+    &default_refresh_container_extent,
+    &default_refresh_record_width,
+    &default_refresh_decompress,
+    &default_refresh_surface,
+    &default_refresh_mode,
+    &default_refresh_configure,
+    &default_refresh_probe,
+    &default_refresh_draw,
+    &default_refresh_copy_nondigits,
+    &default_refresh_set_text,
+    &default_refresh_set_integer,
+    &default_refresh_record_byte_2b,
+    &default_refresh_record_byte_2c,
+    &default_refresh_record_byte_2d,
+    &default_refresh_selector_0,
+    &default_refresh_selector_1,
+    &default_refresh_selector_2,
+    &default_refresh_selector_3,
+    &default_refresh_selector_4,
+    &default_refresh_score_500,
+    &default_refresh_score_250,
+    &default_refresh_initialize_block,
+    &default_refresh_unit_stat_1,
+    &default_refresh_unit_stat_2,
+    &default_refresh_unit_stat_3,
+    &default_refresh_unit_stat_4,
+    &default_refresh_unit_stat_5,
+    &default_refresh_final_score,
+    &default_refresh_invalidate,
+    reinterpret_cast<void*>(kSessionPortraitHolder),
+    reinterpret_cast<void*>(kSessionUnitResource),
+    reinterpret_cast<const char* const*>(kClassNameTable),
+    reinterpret_cast<const char*>(kUnavailableLevelText),
+    &default_refresh_read_width,
+    &default_refresh_read_height};
+
+SessionUnitDetailRefreshDependencies refresh_dependencies =
+    kDefaultRefreshDependencies;
+
 }  // namespace
 
 SessionDetailInvalidationDependencies&
@@ -164,9 +363,19 @@ void reset_session_detail_invalidation_dependencies() noexcept {
   invalidate_dependencies = kDefaultInvalidationDependencies;
 }
 
+SessionUnitDetailRefreshDependencies&
+session_unit_detail_refresh_dependencies() noexcept {
+  return refresh_dependencies;
+}
+
+void reset_session_unit_detail_refresh_dependencies() noexcept {
+  refresh_dependencies = kDefaultRefreshDependencies;
+}
+
 void __fastcall refresh_session_unit_details(
     void* object, void*) noexcept {
   auto* const bytes = static_cast<std::uint8_t*>(object);
+  auto& hooks = session_unit_detail_refresh_dependencies();
   const auto window = reinterpret_cast<HWND>(static_cast<std::uintptr_t>(
       load_u32(object, kWindowOffset)));
   const auto selected = bytes[kSelectedIndexOffset];
@@ -179,100 +388,85 @@ void __fastcall refresh_session_unit_details(
           load_u32(records, static_cast<std::size_t>(selected) * 4U)));
 
   auto* const portrait = reinterpret_cast<std::uint8_t*>(
-      static_cast<std::uintptr_t>(container_extent_pointer(
-          native_pointer<void>(kSessionPortraitHolder), 0U, 0U, 4U)));
-  const auto portrait_size = dialog_record_width(unit, nullptr);
-  (void)decompress_lzss_resource(
-      native_pointer<void>(kSessionUnitResource), portrait_size, portrait);
+      static_cast<std::uintptr_t>(hooks.container_extent(
+          hooks.portrait_holder, 0U, 0U, 4U)));
+  const auto portrait_size = hooks.record_width(unit, nullptr);
+  (void)hooks.decompress(hooks.unit_resource, portrait_size, portrait);
 
-  select_surface_draw_base(0x10);
-  set_selected_surface_mode(7U);
-  configure_selected_primary_surface(4U, 0x12U, 0U);
-  draw_surface_bitmap(
-      0, 0,
-      *reinterpret_cast<const std::uint32_t*>(
-          static_cast<std::uintptr_t>(0x004868E8U)),
-      static_cast<std::int32_t>(*reinterpret_cast<const std::uint32_t*>(
-          static_cast<std::uintptr_t>(0x004868ECU))),
+  hooks.select_surface(0x10U);
+  hooks.set_surface_mode(7U);
+  hooks.configure_surface(4U, 0x12U, 0U);
+  hooks.draw_bitmap(
+      0, 0, hooks.read_width(nullptr, nullptr),
+      static_cast<std::int32_t>(hooks.read_height(nullptr, nullptr)),
       native_pointer<const std::uint8_t>(static_cast<std::uintptr_t>(
-          container_initial_probe(
-              native_pointer<void>(kSessionPortraitHolder)))));
-  select_surface_draw_base(0);
+          hooks.container_probe(hooks.portrait_holder))));
+  hooks.select_surface(0U);
 
-  set_detail_text(
+  (void)hooks.set_text(
       window, 0x473,
       reinterpret_cast<const char*>(
-          reinterpret_cast<std::uintptr_t>(copy_nondigits(
+          reinterpret_cast<std::uintptr_t>(hooks.copy_nondigits(
               const_cast<std::uint8_t*>(unit)))));
-  const auto class_index = record_byte_2b(unit);
-  set_detail_text(
-      window, 0x475,
-      native_pointer<const char*>(kClassNameTable)[class_index]);
+  const auto class_index = hooks.record_byte_2b(unit);
+  (void)hooks.set_text(window, 0x475, hooks.class_names[class_index]);
 
-  set_detail_integer(window, 0x3F9, record_byte_2c(unit));
-  set_detail_integer(window, 0x3FA, query_doubled_selector_0(unit, 1U));
-  set_detail_integer(window, 0x561, query_doubled_selector_2(unit, 1U));
-  set_detail_integer(window, 0x3F1, query_doubled_selector_1(unit, 1U));
-  set_detail_integer(window, 0x562, query_doubled_selector_3(unit, 1U));
-  set_detail_integer(window, 0x563, query_doubled_selector_4(unit, 1U));
+  (void)hooks.set_integer(window, 0x3F9, hooks.record_byte_2c(unit), 0);
+  (void)hooks.set_integer(window, 0x3FA, hooks.selector_0(unit, 1U), 0);
+  (void)hooks.set_integer(window, 0x561, hooks.selector_1(unit, 1U), 0);
+  (void)hooks.set_integer(window, 0x3F1, hooks.selector_2(unit, 1U), 0);
+  (void)hooks.set_integer(window, 0x562, hooks.selector_3(unit, 1U), 0);
+  (void)hooks.set_integer(window, 0x563, hooks.selector_4(unit, 1U), 0);
 
-  const auto attack = action_score_limit_500(unit, nullptr);
-  set_detail_integer(window, 0x3FE, attack);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x45U, action_score_limit_500(unit, nullptr), 0U, 500U);
+  (void)hooks.set_integer(
+      window, 0x3FE, hooks.score_500(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x114U, hooks.score_500(unit, nullptr), 0U, 500U);
 
-  const auto defense = action_score_limit_250(unit, nullptr);
-  set_detail_integer(window, 0x3F3, defense);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x4DU, action_score_limit_250(unit, nullptr), 0U, 250U);
+  (void)hooks.set_integer(
+      window, 0x3F3, hooks.score_250(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x134U, hooks.score_250(unit, nullptr), 0U, 250U);
 
-  const auto level = record_byte_2d(unit);
+  const auto level = hooks.record_byte_2d(unit);
   if (level == 0xffU) {
-    set_detail_text(
-        window, 0x3F5,
-        reinterpret_cast<const char*>(kUnavailableLevelText));
-    (void)initialize_three_default_configure_block(
-        bytes + 0x55U, 100U, 0U, 100U);
+    (void)hooks.set_text(window, 0x3F5, hooks.unavailable_level_text);
+    (void)hooks.initialize_block(bytes + 0x154U, 100U, 0U, 100U);
   } else {
-    set_detail_integer(window, 0x3F5, record_byte_2d(unit));
-    (void)initialize_three_default_configure_block(
-        bytes + 0x55U, record_byte_2d(unit), 0U, 100U);
+    (void)hooks.set_integer(
+        window, 0x3F5, hooks.record_byte_2d(unit), 0);
+    (void)hooks.initialize_block(
+        bytes + 0x154U, hooks.record_byte_2d(unit), 0U, 100U);
   }
 
-  const auto morale = unit_stat_default_unit_stat_slot_1(unit, nullptr);
-  set_detail_integer(window, 0x3EE, morale);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x5DU,
-      unit_stat_default_unit_stat_slot_1(unit, nullptr), 0U, 400U);
+  (void)hooks.set_integer(
+      window, 0x3EE, hooks.unit_stat_1(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x174U, hooks.unit_stat_1(unit, nullptr), 0U, 400U);
 
-  const auto training = unit_stat_default_unit_stat_2(unit, nullptr);
-  set_detail_integer(window, 0x3FF, training);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x65U,
-      unit_stat_default_unit_stat_2(unit, nullptr), 0U, 400U);
+  (void)hooks.set_integer(
+      window, 0x3FF, hooks.unit_stat_2(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x194U, hooks.unit_stat_2(unit, nullptr), 0U, 400U);
 
-  const auto unit_stat_2 = unit_stat_default_unit_stat_slot_2(unit, nullptr);
-  set_detail_integer(window, 0x400, unit_stat_2);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x6DU,
-      unit_stat_default_unit_stat_slot_2(unit, nullptr), 0U, 400U);
+  (void)hooks.set_integer(
+      window, 0x400, hooks.unit_stat_3(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x1B4U, hooks.unit_stat_3(unit, nullptr), 0U, 400U);
 
-  const auto unit_stat_3 = unit_stat_default_unit_stat_3(unit, nullptr);
-  set_detail_integer(window, 0x3F4, unit_stat_3);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x75U,
-      unit_stat_default_unit_stat_3(unit, nullptr), 0U, 400U);
+  (void)hooks.set_integer(
+      window, 0x3F4, hooks.unit_stat_4(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x1D4U, hooks.unit_stat_4(unit, nullptr), 0U, 400U);
 
-  const auto unit_stat_4 = unit_stat_default_unit_stat_4(unit, nullptr);
-  set_detail_integer(window, 0x3EF, unit_stat_4);
-  (void)initialize_three_default_configure_block(
-      bytes + 0x7DU,
-      unit_stat_default_unit_stat_4(unit, nullptr), 0U, 400U);
+  (void)hooks.set_integer(
+      window, 0x3EF, hooks.unit_stat_5(unit, nullptr), 0);
+  (void)hooks.initialize_block(
+      bytes + 0x1F4U, hooks.unit_stat_5(unit, nullptr), 0U, 400U);
 
-  set_detail_integer(
-      window, 0x3F0,
-      action_record_score_default_stat_49f(unit, nullptr));
-  invalidate_session_detail_controls(object, nullptr);
+  (void)hooks.set_integer(
+      window, 0x3F0, hooks.final_score(unit, nullptr), 0);
+  hooks.invalidate(object, nullptr);
 }
 
 void __fastcall invalidate_session_detail_controls(

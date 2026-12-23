@@ -1229,3 +1229,4 @@ address	name
 0X00484EE0	cleanup_component_from_exception_frame
 0X00421CE5	play_action_effect_sequence
 0X00420EFB	calculate_action_effect_score
+0X0045C697	refresh_session_unit_details

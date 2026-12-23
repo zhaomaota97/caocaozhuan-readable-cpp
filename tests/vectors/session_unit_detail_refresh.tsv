@@ -1,0 +1,7 @@
+case	window	selection	seed	level_0	level_1	level_2	class_index
+valid-normal	00123456	0003	0011	0000	002a	002b	0002
+valid-max-index	deadbeef	00fe	0045	00fe	0042	0043	000c
+skip-null-window	00000000	0003	0007	0000	0001	0002	0001
+skip-unselected	00123456	ff	0009	0000	0001	0002	0003
+level-unavailable	7fffffff	0000	007f	00ff	0011	0012	0000
+valid-max-values	ffffffff	0000	00ff	0000	00a5	00a6	000b

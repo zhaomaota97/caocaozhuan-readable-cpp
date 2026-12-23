@@ -86,13 +86,21 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred seventy-six of 2,968 behaviour-bearing native
+Two thousand five hundred seventy-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 392 functions: 173 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and three
+The remaining inventory is 391 functions: 172 in the main module, 108 in
+`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and two
 translated paths still awaiting native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The session unit-detail refresh is now native-differential
+verified across six snapshots. The trace covers both early-return gates, the
+full unit-resource path, every text and numeric control, repeated level and
+stat reads, all eight progress blocks and final invalidation. Native execution
+corrected the selected-record byte offset, two selector-to-control mappings and
+the eight block offsets; the implementation and probe now preserve those exact
+operations and their order.
 
 The complete caller-frame exception-cleanup family is now recovered through one
 readable implementation backed by generated evidence. All 168 native funclets

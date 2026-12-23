@@ -9569,3 +9569,29 @@ python tools\run_item_card_text_metric_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\item_card_text_metric_probe.exe `
   --output verification\item-card-text-metric.json
 ```
+
+The session unit-detail refresh `refresh_session_unit_details` (`0x0045C697`)
+is differential-verified with six native snapshots. The harness executes the
+shipped routine with a 256-entry record table, distinct unit records and
+replacements for resource placement, decompression, surface selection and
+drawing, record fields, selectors, portrait metrics, eight progress-block
+initializers, five unit statistics, the final score and control invalidation.
+Coverage includes null and non-null dialog handles, the unselected `0xFF`
+record byte, selected indices zero, three and `0xFE`, the unavailable-level
+text path, and maximum byte values. The trace records every repeated read and
+the complete platform-call order. Native execution corrected the selected
+record byte from offset two to offset eight, established that control `0x561`
+uses selector one before control `0x3F1` uses selector two, and showed that the
+eight progress blocks begin at object offsets `0x114`, `0x134`, `0x154`,
+`0x174`, `0x194`, `0x1B4`, `0x1D4` and `0x1F4`, not the Ghidra
+`int *` arithmetic values written as byte offsets. All snapshots match with
+output SHA-256
+`eda1d44bb8915d78691ecbe30424841972f293a3783daaa953ce5eba5fd5bbf2`.
+
+```powershell
+python tools\run_session_unit_detail_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\session_unit_detail_refresh_probe.exe `
+  --output verification\session-unit-detail-refresh.json
+```

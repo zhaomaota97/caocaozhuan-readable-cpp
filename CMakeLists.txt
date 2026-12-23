@@ -2554,6 +2554,21 @@ if(BUILD_TESTING)
   target_link_libraries(item_card_text_metric_probe PRIVATE caocao_core)
   target_include_directories(item_card_text_metric_probe PRIVATE tests/support)
 
+  add_executable(session_unit_detail_refresh_test
+    tests/session_unit_detail_refresh_test.cpp)
+  target_link_libraries(session_unit_detail_refresh_test PRIVATE caocao_core)
+  target_include_directories(session_unit_detail_refresh_test
+    PRIVATE tests/support)
+  add_test(NAME session_unit_detail_refresh
+    COMMAND session_unit_detail_refresh_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/session_unit_detail_refresh.tsv)
+
+  add_executable(session_unit_detail_refresh_probe
+    tests/support/session_unit_detail_refresh_probe.cpp)
+  target_link_libraries(session_unit_detail_refresh_probe PRIVATE caocao_core)
+  target_include_directories(session_unit_detail_refresh_probe
+    PRIVATE tests/support)
+
   add_executable(pause_transition_test
     tests/pause_transition_test.cpp)
   target_link_libraries(pause_transition_test PRIVATE caocao_core)
