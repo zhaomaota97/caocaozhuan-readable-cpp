@@ -11198,3 +11198,27 @@ python tools\run_unit_action_record_initialization_differential.py `
   --output verification\unit-action-record-initialization.json
 ```
 
+The unit action-growth update `update_unit_action_growth` (`0x00442890`) is
+differential-verified with twenty-seven native snapshots. The worker calls the
+shipped two-stack-argument thiscall directly, replaces its class-row, global
+mode, byte-store, growth calculation and signed increment edges with ordered
+recording callbacks, and mutes every WINMM and KOEICDA import. Coverage
+includes the unsigned `0xAD`/`0xAE` mode-override boundary, every configured
+mode case, both class-row limits, all growth-count thresholds, high input noise,
+low-byte truncation, signed and sentinel growth results, and wrapped action
+indices.
+
+Every snapshot compares the complete pre-patterned unit record and the exact
+helper order, fixed receivers, class-row store decision, all seven growth
+lanes, and every complete signed amount passed to the increment helper. All
+twenty-seven snapshots match with output SHA-256
+`3245bf937f3c0acf83a4b9c100225450a5eac2123387dea0b0fbfd42d1c2135c`.
+
+```powershell
+python tools\run_unit_action_growth_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\unit_action_growth_probe.exe `
+  --output verification\unit-action-growth.json
+```
+
