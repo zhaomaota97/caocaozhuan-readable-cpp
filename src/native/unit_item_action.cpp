@@ -10,6 +10,7 @@
 #include <caocao/native/action_upgrade_requirement.hpp>
 #include <caocao/native/action_value_display.hpp>
 #include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -126,11 +127,8 @@ void __fastcall default_transition(
     void* receiver, void*, std::uint32_t value,
     std::uint32_t action, std::uint32_t first,
     std::uint32_t second) noexcept {
-  using Entry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t,
-      std::uint32_t, std::uint32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0045778FU))(
-      receiver, nullptr, value, action, first, second);
+  (void)receiver;
+  play_campaign_transition_action_event(value, action, first, second);
 }
 
 bool __fastcall default_open_resource(

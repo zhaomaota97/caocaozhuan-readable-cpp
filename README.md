@@ -358,6 +358,15 @@ is `200`, while the dialog receives the original class and selection bytes. The
 verified implementation is now the default target of both campaign follow-up
 insertion and wrapper `insert_triplet`.
 
+The narrative unit-action dispatcher `play_campaign_transition_action_event` is
+differential-verified with nineteen native snapshots. The suite covers the unit
+lookup and state gate, signed camera-pixel division, map refresh, every event
+from zero through twelve, both attack frame delays, all four sprite-frame copy
+and row-reversal variants, combined movement/special playback, and the start and
+finish timing exceptions. Native execution corrected the sprite archive names,
+the attack and special vertical origins, the 0x1000-byte attack frame stride and
+the 0x1200-byte movement workspace destination.
+
 The dialog entry helpers `action_dialog_modified_entry_available`, `action_dialog_entry_available` and `register_action_dialog_command` are
 differential-verified with seventeen native snapshots. They preserve the signed
 selection gate, the byte modifier supplied by the selected three-byte entry,

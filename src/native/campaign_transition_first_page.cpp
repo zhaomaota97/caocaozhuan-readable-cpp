@@ -1,6 +1,7 @@
 #include <caocao/native/campaign_transition_first_page.hpp>
 
 #include <caocao/native/action_unit_facing_update.hpp>
+#include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/campaign_transition_tiles.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -53,12 +54,7 @@ void __fastcall default_select(
 void __fastcall default_event(
     void*, void*, std::uint32_t action, std::uint32_t value,
     std::uint32_t first, std::uint32_t second) noexcept {
-  using EventEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t,
-      std::uint32_t, std::uint32_t);
-  reinterpret_cast<EventEntry>(static_cast<std::uintptr_t>(0x0045778FU))(
-      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
-      action, value, first, second);
+  play_campaign_transition_action_event(action, value, first, second);
 }
 
 const CampaignTransitionFirstPageDependencies kDefaultDependencies = {

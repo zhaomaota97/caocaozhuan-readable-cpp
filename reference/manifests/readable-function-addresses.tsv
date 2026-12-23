@@ -623,6 +623,7 @@ address	name
 0X004560F0	validate_unit_identity_in_second_field
 0X004573C1	requires_animated_unit_move
 0X00457428	update_action_unit_facing
+0X0045778F	play_campaign_transition_action_event
 0X00459777	display_action_status_text
 0X00459D8B	commit_action_unit_selection
 0X00459E79	commit_action_units_in_region
