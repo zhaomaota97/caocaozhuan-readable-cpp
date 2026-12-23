@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-five of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 303 functions: 84 in the main module, 108 in
+The remaining inventory is 302 functions: 83 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4123,4 +4123,20 @@ python tools\run_battle_unit_selection_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\battle_unit_selection_probe.exe `
   --output verification\battle-unit-selection.json
+```
+
+The side damage settlement `apply_side_unit_damage_records` passes ten native
+snapshots across both side boundaries, empty and gapped ranges, score floors,
+health caps and zero-health unsigned wraparound. The worker executes the shipped
+fastcall routine and records every predicate, repeated health read, action
+identity, score lookup, coordinate copy, map origin, damage card, health cap and
+selection refresh while muting all WINMM and KOEICDA imports. Output SHA-256 is
+`f3f0d54a3519665d5452c6e96938fb393e53b2f0c8985b6c67dc14997d97c261`.
+
+```powershell
+python tools\run_side_unit_damage_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\side_unit_damage_probe.exe `
+  --output verification\side-unit-damage.json
 ```

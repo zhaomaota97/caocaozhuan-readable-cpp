@@ -1,0 +1,11 @@
+name	side	candidates	action_ids	scores	healths
+no-friendly-units	0			
+first-friendly-unit	0	00	05	0000000a	00000064
+last-friendly-unit	0	22	1234	000001f4	00000032
+first-enemy-unit	1	23	00	00000009	00000014
+last-enemy-unit	1	72	ffffffff	00000064	00000064
+ordered-friendly-units	0	02,05,21	01,02,03	00000013,00000014,00000015	00000064,00000001,00000002
+gapped-enemy-units	1	24,40,71	10,20,30	00000020,00000064,0000012c	00000100,00000064,00000032
+minimum-damage	0	01	07	00000000	00000005
+exact-ten-score	0	04	08	0000000a	0000000a
+zero-health-underflow	1	30	09	00000064	00000000

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "side-unit-damage",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3f4d19d3578082179c5a1c8118afc70558798bdf579d2a3fdeb108cd92859aaf",
+  "vectorCount": 10,
+  "outputSha256": "f3f0d54a3519665d5452c6e96938fb393e53b2f0c8985b6c67dc14997d97c261",
+  "functions": [
+    "0x0044DF61"
+  ]
+}

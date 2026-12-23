@@ -11488,3 +11488,21 @@ python tools\run_battle_unit_selection_differential.py `
   --output verification\battle-unit-selection.json
 ```
 
+The side damage settlement `apply_side_unit_damage_records`
+(`0x0044DF61`) passes ten native snapshots. Coverage includes both friendly and
+enemy scan boundaries, empty and gapped record ranges, the score-to-damage
+floor, repeated health reads at the cap boundary, and zero-health 32-bit
+wraparound. Every snapshot compares the complete ordered predicate, identity,
+score, health, coordinate, map-origin, card, cap and selection trace. Native
+execution also confirms that the byte-valued map coordinates discard stale high
+bits in their argument registers. Output SHA-256 is
+`f3f0d54a3519665d5452c6e96938fb393e53b2f0c8985b6c67dc14997d97c261`.
+
+```powershell
+python tools\run_side_unit_damage_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\side_unit_damage_probe.exe `
+  --output verification\side-unit-damage.json
+```
+

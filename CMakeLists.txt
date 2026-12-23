@@ -301,6 +301,7 @@ add_library(caocao_core
   src/native/session_lifecycle_cleanup.cpp
   src/native/battle_phase_state_machine.cpp
   src/native/battle_unit_selection.cpp
+  src/native/side_unit_damage.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3443,6 +3444,21 @@ if(BUILD_TESTING)
     tests/support/battle_unit_selection_probe.cpp)
   target_link_libraries(battle_unit_selection_probe PRIVATE caocao_core)
   target_include_directories(battle_unit_selection_probe
+    PRIVATE tests/support)
+
+  add_executable(side_unit_damage_test
+    tests/side_unit_damage_test.cpp)
+  target_link_libraries(side_unit_damage_test PRIVATE caocao_core)
+  target_include_directories(side_unit_damage_test PRIVATE tests)
+  target_compile_definitions(side_unit_damage_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME side_unit_damage
+    COMMAND side_unit_damage_test)
+
+  add_executable(side_unit_damage_probe
+    tests/support/side_unit_damage_probe.cpp)
+  target_link_libraries(side_unit_damage_probe PRIVATE caocao_core)
+  target_include_directories(side_unit_damage_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
