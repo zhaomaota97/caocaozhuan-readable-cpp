@@ -11665,3 +11665,23 @@ python tools\run_action_terrain_edit_command_differential.py `
   --output verification\action-terrain-edit-command.json
 ```
 
+The unit-blink action command `dispatch_action_unit_blink_command`
+(`0x00416E17`) passes 11 native snapshots. The quiet worker executes the
+shipped command while redirecting the selector reader, mode predicate, fixed
+record identity and type readers, record position, map focus/preparation,
+alternating unit selection and drawing, fixed timing wait and map finish to
+ordered recording callbacks. Coverage includes the selector sentinel and mode
+gate, `0xFFFF`, `0x1FF` and `0x200` identity boundaries, ignored high identity
+bits, exhaustive no-match and type-mismatch scans, record indices zero and
+`0x72`, packed coordinates, both fixed receivers and all six blink half-cycles.
+Output SHA-256 is
+`0dcd60c93a10aae77f7a4c512e6e69e39ec2d42eacbc6296b6da85c0f2ba3946`.
+
+```powershell
+python tools\run_action_unit_blink_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_unit_blink_command_probe.exe `
+  --output verification\action-unit-blink-command.json
+```
+

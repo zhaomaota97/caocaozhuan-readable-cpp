@@ -1,0 +1,12 @@
+name command_seed identity_result configuration_result match_index match_type coordinate expected
+selector-sentinel 11111111 12348000 00000000 00 02 0000 result=00000005 events=c08d80fc command=70a32045
+configuration-false 22222222 00000001 00000000 00 02 0000 result=00000000 events=d06732ad command=44e60dc5
+identity-ffff 33333333 ABCDffff 00000001 00 02 0000 result=00000000 events=d0697144 command=fede3c45
+identity-signed-end 44444444 ABCD8001 00000001 72 02 3412 result=00000000 events=d0697144 command=310759c5
+identity-1ff BBBBBBBB ABCD01FF 00000001 11 02 FEDC result=00000001 events=3806005d command=3946bf45
+identity-200 55555555 ABCD0200 00000001 00 02 0000 result=00000000 events=d0697144 command=4adf5845
+no-record 66666666 00000001 00000001 73 02 0000 result=00000000 events=86d35365 command=ce29bfc5
+type-mismatch 77777777 00000001 00000001 00 01 0000 result=00000000 events=317513f7 command=c34c6445
+match-index-zero 88888888 ABCD0007 00000001 00 02 3412 result=00000001 events=9e788e0b command=d55897c5
+match-index-last 99999999 ABCD0008 00000001 72 02 ABCD result=00000001 events=2ff2c3b1 command=299ded45
+high-word-ignored AAAAAAAA ABCD0007 00000001 22 02 FF00 result=00000001 events=b3a3511e command=e4c6d9c5

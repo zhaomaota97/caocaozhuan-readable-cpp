@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred seventy-four of 2,968 behaviour-bearing native
+Two thousand six hundred seventy-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 294 functions: 75 in the main module, 108 in
+The remaining inventory is 293 functions: 74 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -205,6 +205,23 @@ python tools\run_action_terrain_edit_command_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\action_terrain_edit_command_probe.exe `
   --output verification\action-terrain-edit-command.json
+```
+
+The unit-blink action command `dispatch_action_unit_blink_command` is
+differential-verified with 11 native snapshots. Coverage includes the selector
+sentinel and mode gate, `0xFFFF`, `0x1FF` and `0x200` identity boundaries, the
+zero-extended signed comparison, ignored high identity bits, exhaustive scan
+misses and type mismatches, record indices zero and `0x72`, packed coordinate
+bytes, the fixed map and timing receivers, and all six alternating draw/delay/
+tick cycles. Output SHA-256 is
+`0dcd60c93a10aae77f7a4c512e6e69e39ec2d42eacbc6296b6da85c0f2ba3946`.
+
+```powershell
+python tools\run_action_unit_blink_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_unit_blink_command_probe.exe `
+  --output verification\action-unit-blink-command.json
 ```
 
 The display-capability initializer `initialize_display_capabilities` is now
