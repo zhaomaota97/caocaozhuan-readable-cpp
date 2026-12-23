@@ -25,6 +25,9 @@ constexpr std::size_t kCurrentOffset = 0x54U;
 constexpr std::size_t kRecordOffset = 0x58U;
 constexpr std::uint32_t kRebuildMessage = 0x1009U;
 constexpr std::uintptr_t kCommandBindingTable = 0x004B0770U;
+constexpr std::uintptr_t kActionSourceTable = 0x004A1B68U;
+constexpr std::size_t kActionSourceStride = 0x48U;
+constexpr std::uint32_t kActionSourceCount = 0xAEU;
 constexpr std::uintptr_t kConditionTable = 0x004A1140U;
 constexpr std::uintptr_t kCurrentClassTable = 0x004AEB68U;
 
@@ -173,6 +176,39 @@ constexpr ActionDialogRecordFillDependencies
 ActionDialogRecordFillDependencies record_fill_dependencies =
     kDefaultRecordFillDependencies;
 
+bool __cdecl default_action_is_available(std::uint32_t index) noexcept {
+  return action_record_configuration_is_clear(index);
+}
+
+std::uint8_t __fastcall default_read_source_name(
+    void* record, void*, std::uint32_t filter) noexcept {
+  return record_triple_2e(static_cast<const std::uint8_t*>(record), filter);
+}
+
+std::uint8_t __fastcall default_read_source_kind(
+    void* record, void*, std::uint32_t filter) noexcept {
+  return record_triple_2f(static_cast<const std::uint8_t*>(record), filter);
+}
+
+std::uint8_t __fastcall default_read_source_extra(
+    void* record, void*, std::uint32_t filter) noexcept {
+  return record_triple_30(static_cast<const std::uint8_t*>(record), filter);
+}
+
+constexpr ActionDialogClassSelectionFillDependencies
+    kDefaultClassSelectionFillDependencies = {
+        &default_action_is_available,
+        &default_read_source_name,
+        &default_read_source_kind,
+        &default_read_source_extra,
+        &default_evaluate_action_condition,
+        &default_notify_command_window,
+        &default_insert_command_record,
+};
+
+ActionDialogClassSelectionFillDependencies class_selection_fill_dependencies =
+    kDefaultClassSelectionFillDependencies;
+
 template <typename T>
 T load_value(const void* object, std::size_t offset) noexcept {
   T value{};
@@ -217,6 +253,16 @@ action_dialog_record_fill_dependencies() noexcept {
 
 void reset_action_dialog_record_fill_dependencies() noexcept {
   record_fill_dependencies = kDefaultRecordFillDependencies;
+}
+
+ActionDialogClassSelectionFillDependencies&
+action_dialog_class_selection_fill_dependencies() noexcept {
+  return class_selection_fill_dependencies;
+}
+
+void reset_action_dialog_class_selection_fill_dependencies() noexcept {
+  class_selection_fill_dependencies =
+      kDefaultClassSelectionFillDependencies;
 }
 
 void __fastcall reset_action_dialog_records(
@@ -417,6 +463,47 @@ std::int32_t __fastcall fill_action_dialog_selection_records(
     ++inserted;
   }
   (void)unused_edx;
+  return inserted;
+}
+
+std::int32_t __fastcall fill_action_class_selection_records(
+    void* receiver, void*, void* records, std::uint32_t filter,
+    const void* predicate) noexcept {
+  auto& hooks = action_dialog_class_selection_fill_dependencies();
+  auto* const bytes = static_cast<std::uint8_t*>(records);
+  const auto requested_filter = filter & 0xffU;
+  std::int32_t inserted = 0;
+
+  for (std::uint32_t source = 0; source < kActionSourceCount; ++source) {
+    if (!hooks.is_available(source)) continue;
+
+    auto* const source_record = reinterpret_cast<void*>(
+        kActionSourceTable + static_cast<std::uintptr_t>(source) *
+                                 kActionSourceStride);
+    auto* const record = bytes + static_cast<std::uintptr_t>(inserted) * 12U;
+    record[0] = hooks.read_name(source_record, nullptr, requested_filter);
+    record[1] = static_cast<std::uint8_t>(inserted);
+    record[2] = hooks.read_kind(source_record, nullptr, requested_filter);
+    record[3] = hooks.read_extra(source_record, nullptr, requested_filter);
+    // The recovered binary uses the source index (not the compacted output
+    // index) for both the predicate byte and its dword result. Preserve that
+    // observable layout even when earlier 0xFF entries create a gap.
+    auto* const predicate_record =
+        bytes + static_cast<std::uintptr_t>(source) * 12U;
+    const auto value = predicate == nullptr
+                           ? 1U
+                           : hooks.evaluate_condition(
+                                 const_cast<void*>(predicate), nullptr,
+                                 predicate_record[0]);
+    store_value<std::uint32_t>(predicate_record, 4U, value);
+    store_value<std::uint32_t>(record, 8U, source);
+
+    if (record[0] == 0xFFU) continue;
+    const auto action = static_cast<std::uint32_t>(
+        hooks.notify_window(receiver, nullptr));
+    (void)hooks.insert_record(receiver, nullptr, action, record);
+    ++inserted;
+  }
   return inserted;
 }
 

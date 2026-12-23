@@ -10561,3 +10561,26 @@ python tools\run_selected_action_dialog_differential.py `
   --output verification\selected-action-dialog.json
 ```
 
+The class-selection record filler `fill_action_class_selection_records`
+(`0x00466D5D`) is differential-verified with sixteen native snapshots. The
+suite compares the return value, all 4096 output bytes, all 174 availability
+calls, source addresses, normalized low-byte filters, predicate reads and
+dwords, complete 32-bit notification values, insertion offsets and ignored
+insertion results. It covers an entirely unavailable table, every source
+available, noncontiguous and single-record availability, both source-table
+boundaries, high filter-bit noise, null predicates, zero and maximum predicate
+values, `0xFF` overwrite behavior, and wrapping notification arithmetic.
+Native execution corrected the transfer logic: when a compacted output index
+differs from its source index, the original predicate byte and result dword use
+the source index times twelve rather than the compacted output record. All
+snapshots match with output SHA-256
+`259c18d110c5e33e2936cb9e7dbc5ec5cc804585c026c2fdd81f1ff4703d7f91`.
+
+```powershell
+python tools\run_action_dialog_class_selection_fill_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_dialog_class_selection_fill_probe.exe `
+  --output verification\action-dialog-class-selection-fill.json
+```
+

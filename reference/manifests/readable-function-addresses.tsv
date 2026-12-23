@@ -797,6 +797,7 @@ address	name
 0X004668E1	fill_action_dialog_selection_records
 0X00466A73	fill_action_command_records
 0X00466B2D	populate_current_class_action_records
+0X00466D5D	fill_action_class_selection_records
 0X00466EAF	measure_item_card_text_width
 0X00467676	count_action_records
 0X004680B2	open_configuration_dialog
@@ -924,6 +925,7 @@ address	name
 0X0046FD6F	refresh_effect_area_preview
 0X0046FE96	layout_unit_info_previews
 0X00470036	detach_window_pair
+0X0047008D	open_dialog_main_slot_4
 0X0047024B	set_item_activation
 0X004703F5	move_item
 0X00470431	measure_item

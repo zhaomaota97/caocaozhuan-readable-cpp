@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred twenty-six of 2,968 behaviour-bearing native
+Two thousand six hundred twenty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 342 functions: 123 in the main module, 108 in
+The remaining inventory is 341 functions: 122 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3629,8 +3629,8 @@ configuration-word `0xFFFF` shortcut and flag normalization, plus the native
 EAX-byte residue that becomes part of the event-code argument. Output SHA-256
 is `58bac0ad690ed22596df9d613a6873c602e8d36d32b5dfdf68a8571b635f1999`.
 
-The campaign configuration publisher `apply_campaign_configuration`
-(`0x004122F1`) is differential-verified with twenty-four native snapshots. The
+The campaign configuration publisher `apply_campaign_configuration` is
+differential-verified with twenty-four native snapshots. The
 suite compares all ten ordered selector reads, every `0x8000` early return, the
 selector-four full-dword sentinel, high-word truncation, progression
 normalization and byte wrapping, both selector-two value markers, and the
@@ -3640,8 +3640,8 @@ than low bytes, and the two presence words are derived from selector-two values
 rather than the selector-`0x32` results. Output SHA-256 is
 `7a8881f5b26ce79d2f4494e61d973a13bd0aa4eab0a01b441baeb6dfa2b6e13c`.
 
-The selected-action dialog opener `open_selected_action_dialog` (`0x00465839`)
-is differential-verified with nine native snapshots. It rejects negative
+The selected-action dialog opener `open_selected_action_dialog` is
+differential-verified with nine native snapshots. It rejects negative
 selections before any child call; otherwise it constructs the native temporary
 window object, queries the selected action through receiver window `+0x10`,
 passes the complete result and receiver window `+0x0C` to the resource-`0x11D`
@@ -3649,3 +3649,23 @@ opening routine, and destroys the temporary object. Coverage includes both
 negative forms, zero and maximum signed selections, boundary action bytes and a
 null parent. Output SHA-256 is
 `0dc2a33d49e9d6db1e11513c502c056bed30e250163911ceeff2bda65c703ea1`.
+
+The class-selection record filler `fill_action_class_selection_records` is
+differential-verified with sixteen native snapshots. The
+suite checks all 174 source indices, unavailable-record compaction, the exact
+source stride and base, high filter-bit noise, null and non-null predicates,
+zero and maximum predicate values, `0xFF` exclusion and overwrite behavior,
+full-width notification values, ignored insert results, and both source-table
+boundaries. Native execution exposed that the original predicate byte and
+predicate dword use the source index times twelve, not the compacted output
+index; the C++ path now preserves that observable layout exactly. Output
+SHA-256 is
+`259c18d110c5e33e2936cb9e7dbc5ec5cc804585c026c2fdd81f1ff4703d7f91`.
+
+```powershell
+python tools\run_action_dialog_class_selection_fill_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_dialog_class_selection_fill_probe.exe `
+  --output verification\action-dialog-class-selection-fill.json
+```

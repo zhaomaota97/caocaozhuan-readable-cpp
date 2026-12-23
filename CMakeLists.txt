@@ -3909,6 +3909,24 @@ if(BUILD_TESTING)
   add_test(NAME action_dialog_record_fill
     COMMAND action_dialog_record_fill_test)
 
+  add_executable(action_dialog_class_selection_fill_probe
+    tests/support/action_dialog_class_selection_fill_probe.cpp)
+  target_link_libraries(action_dialog_class_selection_fill_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_class_selection_fill_probe
+    PRIVATE tests/support)
+
+  add_executable(action_dialog_class_selection_fill_test
+    tests/action_dialog_class_selection_fill_test.cpp)
+  target_link_libraries(action_dialog_class_selection_fill_test
+    PRIVATE caocao_core)
+  target_include_directories(action_dialog_class_selection_fill_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_dialog_class_selection_fill_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_dialog_class_selection_fill
+    COMMAND action_dialog_class_selection_fill_test)
+
   add_executable(selected_action_dialog_probe
     tests/support/selected_action_dialog_probe.cpp)
   target_link_libraries(selected_action_dialog_probe PRIVATE caocao_core)

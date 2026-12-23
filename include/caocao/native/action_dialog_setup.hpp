@@ -60,6 +60,20 @@ struct ActionDialogRecordFillDependencies {
   ActionDialogCommandInsertEntry insert_record;
 };
 
+using ActionDialogAvailabilityEntry = bool(__cdecl*)(std::uint32_t index) noexcept;
+using ActionDialogTripleByteEntry = std::uint8_t(__fastcall*)(
+    void* record, void* unused_edx, std::uint32_t filter) noexcept;
+
+struct ActionDialogClassSelectionFillDependencies {
+  ActionDialogAvailabilityEntry is_available;
+  ActionDialogTripleByteEntry read_name;
+  ActionDialogTripleByteEntry read_kind;
+  ActionDialogTripleByteEntry read_extra;
+  ActionDialogRecordConditionEntry evaluate_condition;
+  ActionDialogCommandNotifyEntry notify_window;
+  ActionDialogCommandInsertEntry insert_record;
+};
+
 ActionDialogCommandFillDependencies&
 action_dialog_command_fill_dependencies() noexcept;
 void reset_action_dialog_command_fill_dependencies() noexcept;
@@ -67,6 +81,10 @@ void reset_action_dialog_command_fill_dependencies() noexcept;
 ActionDialogRecordFillDependencies&
 action_dialog_record_fill_dependencies() noexcept;
 void reset_action_dialog_record_fill_dependencies() noexcept;
+
+ActionDialogClassSelectionFillDependencies&
+action_dialog_class_selection_fill_dependencies() noexcept;
+void reset_action_dialog_class_selection_fill_dependencies() noexcept;
 
 struct ActionDialogSetupDependencies {
   ActionDialogSetupSendMessageEntry send_message;
@@ -128,6 +146,15 @@ std::int32_t __fastcall fill_action_dialog_records(
 std::int32_t __fastcall fill_action_dialog_selection_records(
     void* receiver, void* unused_edx, void* records, std::uint32_t filter,
     const void* predicate, std::int32_t fill_values) noexcept;
+
+// Scan all 174 fixed 0x48-byte action records in ascending order. For every
+// available source record, fill one packed twelve-byte target at the current
+// output index, evaluate the optional predicate with the original source-slot
+// lookup, retain the source index at +8, and notify/insert every non-0xFF
+// action. Return the inserted count.
+std::int32_t __fastcall fill_action_class_selection_records(
+    void* receiver, void* unused_edx, void* records, std::uint32_t filter,
+    const void* predicate) noexcept;
 
 // Fill 16 eight-byte action records from the fixed current-class table when
 // requested, evaluate their availability, then insert every matching record
