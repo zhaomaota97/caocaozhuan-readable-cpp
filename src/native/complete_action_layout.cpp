@@ -23,7 +23,8 @@ void* __stdcall default_get_dlg_item(
 
 std::uint32_t __cdecl default_window_value(
     std::uint32_t native_address) noexcept {
-  return *reinterpret_cast<const volatile std::uint32_t*>(native_address);
+  return *reinterpret_cast<const volatile std::uint32_t*>(
+      static_cast<std::uintptr_t>(native_address));
 }
 
 void* __stdcall default_set_parent(void* child, void* parent) noexcept {

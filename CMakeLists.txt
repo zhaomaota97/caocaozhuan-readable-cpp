@@ -301,8 +301,10 @@ add_library(caocao_core
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
   src/native/action_range_scoring.cpp
+  src/native/action_move_commit.cpp
   src/native/action_route_restore.cpp
   src/native/action_scope_rebuild.cpp
+  src/native/action_unit_tile_advance.cpp
   src/native/action_records.cpp
   src/native/action_scores.cpp
   src/native/combat_score.cpp
@@ -1255,6 +1257,18 @@ if(BUILD_TESTING)
   target_link_libraries(action_route_restore_test PRIVATE caocao_core)
   add_test(NAME action_route_restore
     COMMAND action_route_restore_test)
+
+  add_executable(action_move_commit_test
+    tests/action_move_commit_test.cpp)
+  target_link_libraries(action_move_commit_test PRIVATE caocao_core)
+  add_test(NAME action_move_commit
+    COMMAND action_move_commit_test)
+
+  add_executable(action_unit_tile_advance_test
+    tests/action_unit_tile_advance_test.cpp)
+  target_link_libraries(action_unit_tile_advance_test PRIVATE caocao_core)
+  add_test(NAME action_unit_tile_advance
+    COMMAND action_unit_tile_advance_test)
 
   add_executable(action_scope_rebuild_test
     tests/action_scope_rebuild_test.cpp)

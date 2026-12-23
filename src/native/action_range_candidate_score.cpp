@@ -157,8 +157,10 @@ const ActionRangeCandidateScoreDependencies kDefaultDependencies = {
     &default_fill,
     &default_expand,
     &default_map_width,
-    reinterpret_cast<std::uint8_t*>(kActionRecordBase),
-    reinterpret_cast<std::uint8_t*>(0x004AF4C0U),
+    reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(kActionRecordBase)),
+    reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(0x004AF4C0U)),
 };
 
 ActionRangeCandidateScoreDependencies dependencies = kDefaultDependencies;

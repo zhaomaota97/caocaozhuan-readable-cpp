@@ -121,12 +121,14 @@ const char* __cdecl default_class_name(
 
 void* __cdecl default_window_handle(std::uint32_t native_address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      *reinterpret_cast<const volatile std::uint32_t*>(native_address)));
+      *reinterpret_cast<const volatile std::uint32_t*>(
+          static_cast<std::uintptr_t>(native_address))));
 }
 
 std::uint32_t __cdecl default_global_value(
     std::uint32_t native_address) noexcept {
-  return *reinterpret_cast<const volatile std::uint32_t*>(native_address);
+  return *reinterpret_cast<const volatile std::uint32_t*>(
+      static_cast<std::uintptr_t>(native_address));
 }
 
 const std::uint8_t* __cdecl default_container_probe() noexcept {

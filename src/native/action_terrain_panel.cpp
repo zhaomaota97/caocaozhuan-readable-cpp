@@ -216,19 +216,20 @@ void __cdecl default_draw_bitmap(
 
 std::uint32_t __cdecl default_global_value(
     std::uint32_t native_address) noexcept {
-  return *reinterpret_cast<const volatile std::uint32_t*>(native_address);
+  return *reinterpret_cast<const volatile std::uint32_t*>(
+      static_cast<std::uintptr_t>(native_address));
 }
 
 void* __cdecl default_unit_icon_window() noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       *reinterpret_cast<const volatile std::uint32_t*>(
-          kUnitIconWindowAddress)));
+          static_cast<std::uintptr_t>(kUnitIconWindowAddress))));
 }
 
 void* __cdecl default_hit_area_window() noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       *reinterpret_cast<const volatile std::uint32_t*>(
-          kHitAreaWindowAddress)));
+          static_cast<std::uintptr_t>(kHitAreaWindowAddress))));
 }
 
 void* __stdcall default_set_parent(void* child, void* parent) noexcept {
