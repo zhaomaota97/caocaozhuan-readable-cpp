@@ -11272,3 +11272,26 @@ python tools\run_battle_phase_cycle_differential.py `
   --output verification\battle-phase-cycle.json
 ```
 
+The session-dialog window dispatcher `dispatch_session_dialog_message`
+(`0x0045F427`) is differential-verified with fourteen native snapshots. The
+worker calls the shipped stdcall window procedure directly, replaces the
+imported DefWindowProcA, common default procedure and five dialog edges with
+ordered recording callbacks, and mutes every WINMM and KOEICDA import.
+Coverage includes WM_COMMAND passthrough, absent and present dialogs, packed
+mouse-coordinate extraction, all three handled mouse messages, the 0xFF selected
+index boundary, the deliberately repeated selected-index read, and messages
+outside the handled range.
+
+Every snapshot compares the complete pre-patterned `0x120`-byte dialog object,
+the exact callback receiver and argument order, and the complete 32-bit return
+value. All fourteen snapshots match with output SHA-256
+`461d3240980f36205d87b0f7a3eae7938ac59f18596930e0fcf370e4ac83285e`.
+
+```powershell
+python tools\run_session_dialog_message_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_dialog_message_probe.exe `
+  --output verification\session-dialog-message.json
+```
+

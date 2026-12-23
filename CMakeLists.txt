@@ -111,6 +111,7 @@ add_library(caocao_core
   src/native/unit_action_growth.cpp
   src/native/unit_position_marker.cpp
   src/native/battle_phase_cycle.cpp
+  src/native/session_dialog_message.cpp
   src/native/action_unit_commit_command.cpp
   src/native/action_text_command_dispatch.cpp
   src/native/action_status_dispatch.cpp
@@ -3156,6 +3157,19 @@ if(BUILD_TESTING)
     tests/support/battle_phase_cycle_probe.cpp)
   target_link_libraries(battle_phase_cycle_probe PRIVATE caocao_core)
   target_include_directories(battle_phase_cycle_probe PRIVATE tests/support)
+
+  add_executable(session_dialog_message_test
+    tests/session_dialog_message_test.cpp)
+  target_link_libraries(session_dialog_message_test PRIVATE caocao_core)
+  target_include_directories(session_dialog_message_test PRIVATE tests/support)
+  target_compile_definitions(session_dialog_message_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME session_dialog_message COMMAND session_dialog_message_test)
+
+  add_executable(session_dialog_message_probe
+    tests/support/session_dialog_message_probe.cpp)
+  target_link_libraries(session_dialog_message_probe PRIVATE caocao_core)
+  target_include_directories(session_dialog_message_probe PRIVATE tests/support)
 
   add_executable(action_unit_commit_command_test
     tests/action_unit_commit_command_test.cpp)

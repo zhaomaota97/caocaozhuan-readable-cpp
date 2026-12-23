@@ -3965,3 +3965,20 @@ python tools\run_battle_phase_cycle_differential.py `
   --cxx-probe build-win32\Release\battle_phase_cycle_probe.exe `
   --output verification\battle-phase-cycle.json
 ```
+
+The session-dialog window dispatcher `dispatch_session_dialog_message` is
+differential-verified with fourteen native snapshots. It preserves the direct
+WM_COMMAND return path, all three handled mouse messages, the session-dialog
+null check, packed coordinate extraction, the deliberately repeated selected
+index read, and the common default procedure fallback. Every snapshot compares
+the complete `0x120`-byte dialog object, callback order and return value; all
+fourteen match with output SHA-256
+`461d3240980f36205d87b0f7a3eae7938ac59f18596930e0fcf370e4ac83285e`.
+
+```powershell
+python tools\run_session_dialog_message_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\session_dialog_message_probe.exe `
+  --output verification\session-dialog-message.json
+```
