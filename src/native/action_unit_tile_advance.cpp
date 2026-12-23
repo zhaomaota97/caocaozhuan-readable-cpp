@@ -39,12 +39,9 @@ std::uint8_t cell_byte(std::uint32_t value) noexcept {
   return static_cast<std::uint8_t>(signed_value(value) / 0x30);
 }
 
-std::uint32_t __cdecl default_unit_pose(std::uint32_t unit_index) noexcept {
-  const auto state = field_u8_default_state(
-      differential_unit_record(unit_index & 0xFFU));
-  if (state == 0U) return 1U;
-  if (state == 1U || state == 3U) return 2U;
-  return 0U;
+std::uint32_t __cdecl default_unit_class_code(
+    std::uint32_t unit_index) noexcept {
+  return unit_class_code(unit_index);
 }
 
 std::uint32_t __fastcall default_camera_x(
@@ -97,13 +94,26 @@ std::uint32_t __fastcall default_container(
   return container_extent_pointer(object, offset, first_index, count);
 }
 
+std::uint32_t __fastcall default_surface(
+    void* object, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return container_initial_probe(object);
+}
+
 void __fastcall default_move_camera(
     void* camera, void* unused_edx, std::int32_t x, std::int32_t y,
     std::uint8_t mode) noexcept {
   move_map_camera(camera, unused_edx, x, y, mode);
 }
 
-void __cdecl default_draw_transition(
+void __cdecl default_render_unit(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t unit_index,
+    const std::uint8_t* pixels) noexcept {
+  render_unit_image(x, y, width, height, unit_index, pixels);
+}
+
+void __cdecl default_draw_bitmap(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, const std::uint8_t* bitmap,
     std::uint32_t surface_state) noexcept {
@@ -117,16 +127,18 @@ constexpr ActionUnitTileAdvanceDependencies kDefaultDependencies = {
     &default_viewport_height,
     &default_neighbor,
     &action_occupant_at_tile,
-    &default_unit_pose,
+    &default_unit_class_code,
     &default_refresh_image,
     &default_container,
+    &default_surface,
     &capture_surface_bitmap,
     &default_move_camera,
     &set_timing_deadline_default_set_deadline,
     &retain_render_frame,
     &draw_action_form_tile,
     &draw_map_unit,
-    &default_draw_transition,
+    &default_render_unit,
+    &default_draw_bitmap,
     &release_render_frame,
     &wait_for_timing,
     &default_map_width,
@@ -171,9 +183,9 @@ void __fastcall advance_action_unit_tile(
   const auto camera_bottom = static_cast<std::uint8_t>(
       camera_y + cell_byte(hooks.viewport_height(camera, nullptr)));
   const auto unit_offset_x = static_cast<std::uint8_t>(
-      bytes[6] - camera_x);
+      bytes[6] - cell_byte(hooks.camera_x(camera, nullptr)));
   const auto unit_offset_y = static_cast<std::uint8_t>(
-      bytes[7] - camera_y);
+      bytes[7] - cell_byte(hooks.camera_y(camera, nullptr)));
 
   auto first_x = unit_offset_x;
   auto first_y = unit_offset_y;
@@ -184,11 +196,12 @@ void __fastcall advance_action_unit_tile(
   const std::uint8_t destination[2] = {next[0], next[1]};
   const auto source_occupant = hooks.occupant(bytes + 6U);
   const auto destination_occupant = hooks.occupant(destination);
-  auto frame_offset = hooks.unit_pose(bytes[4]) * 0x1200U;
+  std::uint32_t frame_offset = 0U;
 
   switch (direction) {
     case 0:
       bytes[0x0F] = 0U;
+      frame_offset = hooks.unit_class_code(bytes[4]) * 0x1200U;
       if (static_cast<std::int32_t>(camera_y) <
               static_cast<std::int32_t>(bytes[7]) - 1 ||
           camera_y == 0U) {
@@ -202,6 +215,7 @@ void __fastcall advance_action_unit_tile(
       break;
     case 1:
       bytes[0x0F] = 1U;
+      frame_offset = hooks.unit_class_code(bytes[4]) * 0x1200U;
       hooks.refresh_image(unit, nullptr, 1U);
       if (static_cast<std::uint32_t>(bytes[6]) + 1U <
               camera_right ||
@@ -216,6 +230,7 @@ void __fastcall advance_action_unit_tile(
       break;
     case 2:
       bytes[0x0F] = 2U;
+      frame_offset = hooks.unit_class_code(bytes[4]) * 0x1200U;
       if (static_cast<std::uint32_t>(bytes[7]) + 1U <
               camera_bottom ||
           hooks.map_height() <= camera_bottom) {
@@ -229,6 +244,7 @@ void __fastcall advance_action_unit_tile(
       break;
     case 3:
       bytes[0x0F] = 3U;
+      frame_offset = hooks.unit_class_code(bytes[4]) * 0x1200U;
       hooks.refresh_image(unit, nullptr, 0U);
       if (static_cast<std::int32_t>(camera_x) <
               static_cast<std::int32_t>(bytes[6]) - 1 ||
@@ -253,32 +269,38 @@ void __fastcall advance_action_unit_tile(
           : kPhysicalSteps;
   const auto frame_step = frame_steps[hooks.frame_step_selector()];
 
-  const auto first_surface_x = surface_x(first_x);
-  const auto first_surface_y = surface_y(first_y);
   const auto second_surface_x = surface_x(second_x);
   const auto second_surface_y = surface_y(second_y);
   const auto sprite_base = hooks.container(
       reinterpret_cast<void*>(kTextureContainer), nullptr, 0U, 0U, 4U) +
       static_cast<std::uint32_t>(bytes[4]) * 0x6300U + frame_offset;
-  for (std::uint32_t frame = frame_step; frame < 0x31U;
-       frame = static_cast<std::uint8_t>(frame + frame_step)) {
+  const auto first_surface_x = surface_x(first_x);
+  const auto first_surface_y = surface_y(first_y);
+  auto* surface = reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(hooks.surface(
+          reinterpret_cast<void*>(kSurfaceContainer), nullptr)));
+
+  hooks.capture(
+      first_surface_x, first_surface_y, 0x30U, 0x30, surface);
+
+  for (std::uint32_t frame = frame_step; frame <= 0x30U;
+       frame += frame_step) {
     hooks.set_deadline(
         reinterpret_cast<void*>(kTimingObject), nullptr, 1U);
     hooks.retain_frame();
-    hooks.draw_tile(first_x, first_y);
+    hooks.draw_tile(second_x, second_y);
 
     if (source_occupant != 0xFFU && bytes[0x0F] != 0U) {
       hooks.draw_unit(
           second_surface_x, second_surface_y, source_occupant);
     }
 
-    auto* const surface = reinterpret_cast<std::uint8_t*>(
-        static_cast<std::uintptr_t>(hooks.container(
-            reinterpret_cast<void*>(kSurfaceContainer),
-            nullptr, 0U, 0U, 4U)));
-    hooks.capture(
-        first_surface_x, first_surface_y, 0x30U, 0x30, surface);
-    hooks.draw_transition(
+    surface = reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(hooks.surface(
+            reinterpret_cast<void*>(kSurfaceContainer), nullptr)));
+    hooks.draw_bitmap(
+        first_surface_x, first_surface_y, 0x30U, 0x30, surface, 0U);
+    hooks.render_unit(
         second_surface_x +
             (static_cast<std::int32_t>(first_x) -
              static_cast<std::int32_t>(second_x)) *
@@ -287,11 +309,10 @@ void __fastcall advance_action_unit_tile(
             (static_cast<std::int32_t>(first_y) -
              static_cast<std::int32_t>(second_y)) *
                 static_cast<std::int32_t>(frame),
-        0x30U, 0x30,
+        0x30U, 0x30U, bytes[4],
         reinterpret_cast<const std::uint8_t*>(
             static_cast<std::uintptr_t>(sprite_base) +
-            ((frame - 1U) / 0x18U) * 0x900U),
-        bytes[4]);
+            ((frame - 1U) / 0x18U) * 0x900U));
 
     if (destination_occupant != 0xFFU && bytes[0x0F] == 2U) {
       hooks.draw_unit(

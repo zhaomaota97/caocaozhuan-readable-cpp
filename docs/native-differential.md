@@ -9641,3 +9641,30 @@ python tools\run_session_dialog_layout_initialization_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\session_dialog_layout_initialization_probe.exe `
   --output verification\session-dialog-layout-initialization.json
 ```
+
+The action-unit tile transition `advance_action_unit_tile` (`0x0044201B`) is
+differential-verified with eleven native snapshots. The harness executes the
+shipped routine while replacing both camera field reads, viewport extents,
+neighbor and occupancy lookup, action-image refresh, texture and surface
+containers, capture, camera movement, timing, tile and unit drawing, sprite
+composition, frame selection, action class and tile sound. Coverage spans all
+four directions, local and camera-scrolling movement, source and destination
+occupants, and both frame-step tables.
+
+Native execution corrected four substantive discrepancies in the C++ draft:
+the camera origins are read twice and the second reads establish unit-relative
+cells; the destination cell is captured once before the frame loop rather than
+inside it; the captured destination bitmap is restored at the destination while
+the moving sprite interpolates from the source; and the frame selector was not
+being supplied by the native fixed state object. The source and destination
+occupant restoration order and the final packed-coordinate sound dispatch now
+match the shipped routine exactly. All snapshots match with output SHA-256
+`6b70de661a05a4b0910180f050dc306cc582a57410669c29cfd7f4fdde3542a5`.
+
+```powershell
+python tools\run_action_unit_tile_advance_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\action_unit_tile_advance_probe.exe `
+  --output verification\action-unit-tile-advance.json
+```

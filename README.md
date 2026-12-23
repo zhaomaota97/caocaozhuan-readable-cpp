@@ -86,10 +86,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand five hundred seventy-nine of 2,968 behaviour-bearing native
+Two thousand five hundred eighty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 389 functions: 170 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts; no translated
+The remaining inventory is 388 functions: 169 in the main module, 108 in
+`AutoDLL.dll` and 111 in `Koeicda.dll`, including four C++ drafts; no translated
 path remains without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
@@ -118,6 +118,14 @@ secondary-control rectangle reads, three separate reads of the tertiary parent
 handle, a second pixel-container lookup before each panel draw, the item surface
 configuration and the exact `0x0C` window-position flags; it also removed a
 surface selection that the shipped routine never performs.
+
+The action-unit tile transition is native-differential verified with eleven
+snapshots across all four directions, local and camera-scrolling moves, both
+occupancy-restore branches and both frame-step tables. Native execution showed
+that the shipped routine reads both camera origins again for the unit-relative
+cells, captures the destination cell once before the frame loop and restores
+that capture at the destination while interpolating from the source cell. The
+implementation now preserves that exact repeated-read and draw order.
 
 The complete caller-frame exception-cleanup family is now recovered through one
 readable implementation backed by generated evidence. All 168 native funclets

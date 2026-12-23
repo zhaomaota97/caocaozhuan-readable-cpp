@@ -1312,8 +1312,16 @@ if(BUILD_TESTING)
   add_executable(action_unit_tile_advance_test
     tests/action_unit_tile_advance_test.cpp)
   target_link_libraries(action_unit_tile_advance_test PRIVATE caocao_core)
+  target_include_directories(action_unit_tile_advance_test
+    PRIVATE tests/support)
   add_test(NAME action_unit_tile_advance
     COMMAND action_unit_tile_advance_test)
+
+  add_executable(action_unit_tile_advance_probe
+    tests/support/action_unit_tile_advance_probe.cpp)
+  target_link_libraries(action_unit_tile_advance_probe PRIVATE caocao_core)
+  target_include_directories(action_unit_tile_advance_probe
+    PRIVATE tests/support)
 
   add_executable(action_scope_rebuild_test
     tests/action_scope_rebuild_test.cpp)

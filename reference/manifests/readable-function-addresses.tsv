@@ -468,6 +468,7 @@ address	name
 0X004391DC	action_candidate_aggregate
 0X0043A4BF	action_tile_bonus
 0X0043A529	apply_action_range_tile_bonus
+0X0044201B	advance_action_unit_tile
 0X0043B4B0	action_probability
 0X0043B50D	relation_probability
 0X0043BC4B	combat_score
