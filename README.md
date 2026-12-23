@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred twenty-four of 2,968 behaviour-bearing native
+Two thousand six hundred twenty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 344 functions: 125 in the main module, 108 in
+The remaining inventory is 343 functions: 124 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3628,3 +3628,14 @@ snapshots. It preserves ordered selector reads, low-word sentinels, the
 configuration-word `0xFFFF` shortcut and flag normalization, plus the native
 EAX-byte residue that becomes part of the event-code argument. Output SHA-256
 is `58bac0ad690ed22596df9d613a6873c602e8d36d32b5dfdf68a8571b635f1999`.
+
+The campaign configuration publisher `apply_campaign_configuration`
+(`0x004122F1`) is differential-verified with twenty-four native snapshots. The
+suite compares all ten ordered selector reads, every `0x8000` early return, the
+selector-four full-dword sentinel, high-word truncation, progression
+normalization and byte wrapping, both selector-two value markers, and the
+`0xFFFF` normalization of the two optional bytes. Native execution corrected
+two Ghidra ambiguities: the optional-byte sentinels are full low words rather
+than low bytes, and the two presence words are derived from selector-two values
+rather than the selector-`0x32` results. Output SHA-256 is
+`7a8881f5b26ce79d2f4494e61d973a13bd0aa4eab0a01b441baeb6dfa2b6e13c`.

@@ -115,4 +115,35 @@ std::uint8_t* configuration_nested_record(std::uint8_t* record,
 void set_configuration_byte_3d0e(std::uint8_t* record,
                                  std::uint32_t value) noexcept;        // 418DF0
 
+using CampaignConfigurationSelectEntry = std::uint32_t(__fastcall*)(
+    void* object, void* unused_edx, std::uint32_t selector) noexcept;
+using CampaignConfigurationByteStoreEntry = void(__cdecl*)(
+    std::uint32_t address, std::uint32_t value) noexcept;
+using CampaignConfigurationWordStoreEntry = void(__cdecl*)(
+    std::uint32_t address, std::uint32_t value) noexcept;
+using CampaignConfigurationRecordStoreEntry = void(__fastcall*)(
+    void* object, void* unused_edx, std::uint32_t value) noexcept;
+
+struct CampaignConfigurationDependencies {
+  CampaignConfigurationSelectEntry select_packed_value;
+  CampaignConfigurationByteStoreEntry store_global_byte;
+  CampaignConfigurationWordStoreEntry store_global_word;
+  CampaignConfigurationRecordStoreEntry store_configuration_byte;
+};
+
+CampaignConfigurationDependencies&
+campaign_configuration_dependencies() noexcept;
+void reset_campaign_configuration_dependencies() noexcept;
+
+// Parse the ten campaign fields in native order. Any ordinary selector whose
+// low word is 0x8000, or selector four returning its full 0x80000000 sentinel,
+// returns five without changing global state. Successful parsing publishes the
+// presence/value words, configuration byte, wrapped progression byte and the
+// two optional support flags, then returns one.
+std::uint32_t __cdecl apply_campaign_configuration(
+    void* packed_command) noexcept;
+std::uint32_t __cdecl apply_campaign_configuration_with_hooks(
+    void* packed_command,
+    const CampaignConfigurationDependencies& hooks) noexcept;
+
 }  // namespace caocao::native

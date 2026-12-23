@@ -1304,3 +1304,4 @@ address	name
 0X0041C3B0	constant_invoke_slot_8
 0X004284BC	constant_u16_main_slot_1
 0X0047F96C	ignored_return_block_slice_offset
+0X004122F1	apply_campaign_configuration

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "suite": "campaign-configuration",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a0b9c94ce833cf7741d6573bd9ff0c7db51fcaf9cef0bde5297d40e501239cc1",
+  "vectorsSha256": "340eb8c8ca7f0350b9edba9e148d685f5dbd8509eb315a7674e4849938c537a5",
+  "rowCount": 24,
+  "outputSha256": "7a8881f5b26ce79d2f4494e61d973a13bd0aa4eab0a01b441baeb6dfa2b6e13c"
+}

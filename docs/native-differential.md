@@ -10524,3 +10524,22 @@ python tools\run_unit_order_sort_differential.py `
   --output verification\unit-order-sort.json
 ```
 
+The campaign configuration publisher `apply_campaign_configuration`
+(`0x004122F1`) is differential-verified with twenty-four native snapshots. The
+suite compares the ten-selector read order, all `0x8000` early-return prefixes,
+the complete selector-four sentinel, high-word noise, progression values around
+`0x32` and their byte-wrapped results, both selector-two value markers, and the
+optional-byte sentinels. Native execution corrected two Ghidra ambiguities: only
+the complete low words of selectors `0x47` and `0x22` trigger their default
+values, and the presence words consume the selector-two value words rather than
+the preceding selector-`0x32` results. All snapshots match with output SHA-256
+`7a8881f5b26ce79d2f4494e61d973a13bd0aa4eab0a01b441baeb6dfa2b6e13c`.
+
+```powershell
+python tools\run_campaign_configuration_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\campaign_configuration_probe.exe `
+  --output verification\campaign-configuration.json
+```
+

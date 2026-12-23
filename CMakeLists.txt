@@ -5408,6 +5408,17 @@ if(BUILD_TESTING)
     tests/support/packed_configuration_override_probe.cpp)
   target_link_libraries(packed_configuration_override_probe PRIVATE caocao_core)
 
+  add_executable(campaign_configuration_test
+    tests/campaign_configuration_test.cpp)
+  target_link_libraries(campaign_configuration_test PRIVATE caocao_core)
+  target_compile_definitions(campaign_configuration_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME campaign_configuration COMMAND campaign_configuration_test)
+
+  add_executable(campaign_configuration_probe
+    tests/support/campaign_configuration_probe.cpp)
+  target_link_libraries(campaign_configuration_probe PRIVATE caocao_core)
+
   add_executable(unit_order_sort_test tests/unit_order_sort_test.cpp)
   target_link_libraries(unit_order_sort_test PRIVATE caocao_core)
   target_compile_definitions(unit_order_sort_test PRIVATE

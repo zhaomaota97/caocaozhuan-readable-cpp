@@ -3,6 +3,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -10,6 +11,37 @@
 
 namespace caocao::native {
 namespace {
+
+void __cdecl native_store_global_byte(
+    std::uint32_t address, std::uint32_t value) noexcept {
+  *reinterpret_cast<std::uint8_t*>(
+      static_cast<std::uintptr_t>(address)) =
+      static_cast<std::uint8_t>(value);
+}
+
+void __cdecl native_store_global_word(
+    std::uint32_t address, std::uint32_t value) noexcept {
+  *reinterpret_cast<std::uint16_t*>(
+      static_cast<std::uintptr_t>(address)) =
+      static_cast<std::uint16_t>(value);
+}
+
+void __fastcall native_store_configuration_byte(
+    void* object, void*, std::uint32_t value) noexcept {
+  set_configuration_byte_3d0e(
+      static_cast<std::uint8_t*>(object), value);
+}
+
+constexpr CampaignConfigurationDependencies
+    kDefaultCampaignConfigurationDependencies = {
+        &select_packed_value,
+        &native_store_global_byte,
+        &native_store_global_word,
+        &native_store_configuration_byte,
+};
+
+CampaignConfigurationDependencies campaign_configuration_access =
+    kDefaultCampaignConfigurationDependencies;
 
 std::uint8_t& byte_at(std::uint8_t* record, std::int32_t offset) noexcept {
   return record[offset];
@@ -599,6 +631,96 @@ std::uint8_t* configuration_nested_record(std::uint8_t* record,
 void set_configuration_byte_3d0e(std::uint8_t* record,
                                  std::uint32_t value) noexcept {
   record[0x3D0E] = static_cast<std::uint8_t>(value);
+}
+
+CampaignConfigurationDependencies&
+campaign_configuration_dependencies() noexcept {
+  return campaign_configuration_access;
+}
+
+void reset_campaign_configuration_dependencies() noexcept {
+  campaign_configuration_access =
+      kDefaultCampaignConfigurationDependencies;
+}
+
+std::uint32_t __cdecl apply_campaign_configuration(
+    void* packed_command) noexcept {
+  return apply_campaign_configuration_with_hooks(
+      packed_command, campaign_configuration_access);
+}
+
+std::uint32_t __cdecl apply_campaign_configuration_with_hooks(
+    void* packed_command,
+    const CampaignConfigurationDependencies& hooks) noexcept {
+  const auto first = hooks.select_packed_value(
+      packed_command, nullptr, 0x26U);
+  if (static_cast<std::uint16_t>(first) == 0x8000U) return 5U;
+
+  const auto second = hooks.select_packed_value(
+      packed_command, nullptr, 0x26U);
+  if (static_cast<std::uint16_t>(second) == 0x8000U) return 5U;
+
+  const auto configuration = hooks.select_packed_value(
+      packed_command, nullptr, 4U);
+  if (configuration == 0x80000000U) return 5U;
+
+  auto progression = static_cast<std::uint16_t>(
+      hooks.select_packed_value(packed_command, nullptr, 0x3eU));
+  if (progression == 0x8000U) return 5U;
+
+  auto first_flag = static_cast<std::uint16_t>(
+      hooks.select_packed_value(packed_command, nullptr, 0x32U));
+  if (first_flag == 0x8000U) return 5U;
+
+  auto first_value = static_cast<std::uint16_t>(
+      hooks.select_packed_value(packed_command, nullptr, 2U));
+  if (first_value == 0x8000U) return 5U;
+
+  auto second_flag = static_cast<std::uint16_t>(
+      hooks.select_packed_value(packed_command, nullptr, 0x32U));
+  if (second_flag == 0x8000U) return 5U;
+
+  auto second_value = static_cast<std::uint16_t>(
+      hooks.select_packed_value(packed_command, nullptr, 2U));
+  if (second_value == 0x8000U) return 5U;
+
+  const auto support_value = hooks.select_packed_value(
+      packed_command, nullptr, 0x47U);
+  if (static_cast<std::uint16_t>(support_value) == 0x8000U) return 5U;
+
+  const auto alternate_value = hooks.select_packed_value(
+      packed_command, nullptr, 0x22U);
+  if (static_cast<std::uint16_t>(alternate_value) == 0x8000U) return 5U;
+
+  auto support = static_cast<std::uint8_t>(support_value);
+  auto alternate = static_cast<std::uint8_t>(alternate_value);
+  if (static_cast<std::uint16_t>(support_value) == 0xFFFFU) support = 0U;
+  if (static_cast<std::uint16_t>(alternate_value) == 0xFFFFU) alternate = 1U;
+  hooks.store_global_word(
+      0x00494FD0U,
+      static_cast<std::uint16_t>(first) != 0U ? 1U : 0U);
+  hooks.store_global_byte(
+      0x00496C9FU, static_cast<std::uint8_t>(second));
+  hooks.store_configuration_byte(
+      reinterpret_cast<void*>(0x00492F90U), nullptr,
+      static_cast<std::uint8_t>(configuration));
+
+  if (progression == 0xFFFFU) progression = 0U;
+  const auto progression_byte =
+      progression < 0x33U
+          ? static_cast<std::uint8_t>(progression)
+          : static_cast<std::uint8_t>(0x32U - progression);
+  hooks.store_global_byte(0x00496E23U, progression_byte);
+
+  hooks.store_global_word(
+      0x00496C94U, first_value != 0xFFFFU ? 1U : 0U);
+  hooks.store_global_word(0x00496C96U, first_value);
+  hooks.store_global_word(
+      0x00496C98U, second_value != 0xFFFFU ? 1U : 0U);
+  hooks.store_global_word(0x00496C9AU, second_value);
+  hooks.store_global_byte(0x00496E21U, support);
+  hooks.store_global_byte(0x00496E22U, alternate);
+  return 1U;
 }
 
 }  // namespace caocao::native
