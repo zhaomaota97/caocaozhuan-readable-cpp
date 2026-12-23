@@ -1,0 +1,8 @@
+case	target_frame	exception_flags
+zero-values	00000000	00000000
+flag-bit-zero	00000001	00000001
+flag-bit-one	00000004	00000002
+flag-bits-zero-one	00401000	00000003
+flags-66	80000000	00000066
+all-ones	FFFFFFFF	FFFFFFFF
+high-only	01020304	80000000

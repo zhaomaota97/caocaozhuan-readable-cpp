@@ -9981,3 +9981,24 @@ python tools\run_exception_call_frame_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\exception_call_frame_probe.exe `
   --output verification\exception-call-frame.json
 ```
+
+The exception unwind/restoration primitive `unwind_exception_frame`
+(`0x00480BE0`) is differential-verified with seven native snapshots. The
+harness replaces `RtlUnwind` entry `0x00484ED0` without performing a real
+unwind, records all four forwarded arguments, advances the simulated thread
+exception-list head to its next node, and then checks that the wrapper clears
+only exception-record bit one and restores the original registration node and
+its original successor.
+
+Coverage includes flags zero through three, the `0x66` exceptional mask, the
+all-ones flags value, and a high-bit-only mask. All snapshots match with output
+SHA-256
+`91ab854fad476997ef437cba6fb8b8bac1793cacc77864b88e649bf66487323f`.
+
+```powershell
+python tools\run_exception_unwind_restore_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\exception_unwind_restore_probe.exe `
+  --output verification\exception-unwind-restore.json
+```
