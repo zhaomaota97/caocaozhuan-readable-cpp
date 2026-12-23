@@ -1,0 +1,7 @@
+case	state	field_04	field_06	field_0a	field_0c	write_first	write_2c	write_state	pattern
+distinct-values	0030	0004	0006	000A	000C	1111	2222	3333	A5
+all-zero	0000	0000	0000	0000	0000	0000	0000	0000	5A
+all-ffff	FFFF	FFFF	FFFF	FFFF	FFFF	FFFF	FFFF	FFFF	00
+mixed-words	8001	7FFE	1234	ABCD	00FF	FF00	8000	0001	CC
+write-overlaps-field-source	0004	AAAA	BBBB	CCCC	DDDD	1234	5678	9ABC	33
+adjacent-byte-sentinel	0002	0003	0005	0007	000B	FFFE	7FFF	8000	E7

@@ -494,7 +494,7 @@ address	state	source	behaviour
 0x0042AFB0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x3C
 0x0042AFD0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x0E
 0x0042AFF0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x2C
-0x0042AF90	differential-verified	src/native/exact_helpers.cpp	Store the low 16 bits of the argument at object offset 0x30
+0x0042AF90	differential-verified	src/native/status_record_word_accessors.cpp	Store only the low 16 bits of the value at record offset 0x30 while preserving both adjacent bytes
 0x0041C370	differential-verified	src/native/exact_helpers.cpp	Return a pointer 0x3D10 bytes after the object
 0x0042C430	differential-verified	src/native/exact_helpers.cpp	Clear the byte field at object offset 0x78
 0x00451A93	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x04
@@ -511,14 +511,14 @@ address	state	source	behaviour
 0x0047C545	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x1C
 0x0047C556	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit field at object offset 0x20
 0x00418E50	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x28
-0x00418E70	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x30
+0x00418E70	differential-verified	src/native/status_record_word_accessors.cpp	Load AX from record offset 0x30 while preserving the upper 16 bits already present in the record pointer in EAX
 0x0042AA00	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x02
-0x0042AA20	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x04
+0x0042AA20	differential-verified	src/native/status_record_word_accessors.cpp	Load AX from record offset 0x04 while preserving the upper 16 bits already present in the record pointer in EAX
 0x0042AC90	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x3A
-0x0042ACF0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x0A
-0x0042AD10	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x0C
+0x0042ACF0	differential-verified	src/native/status_record_word_accessors.cpp	Load AX from record offset 0x0A while preserving the upper 16 bits already present in the record pointer in EAX
+0x0042AD10	differential-verified	src/native/status_record_word_accessors.cpp	Load AX from record offset 0x0C while preserving the upper 16 bits already present in the record pointer in EAX
 0x0042AD70	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x26
-0x0042ADD0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x06
+0x0042ADD0	differential-verified	src/native/status_record_word_accessors.cpp	Load AX from record offset 0x06 while preserving the upper 16 bits already present in the record pointer in EAX
 0x0042ADF0	differential-verified	src/native/exact_helpers.cpp	Return the 16-bit field at object offset 0x08
 0x0047FA78	differential-verified	src/native/exact_helpers.cpp	Store one 32-bit value at offsets 0x00 and 0x04 and return the object
 0x004112DF	differential-verified	src/native/exact_helpers.cpp	Return the 32-bit constant 6 from an unaligned standalone entry point
@@ -562,7 +562,7 @@ address	state	source	behaviour
 0x0040DFB0	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x2A
 0x0040DFF0	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x2B
 0x0040E010	differential-verified	src/native/scalar_fields.cpp	Store the low byte of the argument at object offset 0x2C
-0x0040E180	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x00
+0x0040E180	differential-verified	src/native/status_record_word_accessors.cpp	Store only the low 16 bits of the value at record offset 0x00 while preserving both adjacent bytes
 0x004184D1	differential-verified	src/native/scalar_fields.cpp	Store a 32-bit value at 0x38 plus four times the first argument
 0x004184EB	differential-verified	src/native/scalar_fields.cpp	Store the argument at object offset 0x2038
 0x00418504	differential-verified	src/native/scalar_fields.cpp	Return the 32-bit field at object offset 0x2038
@@ -623,7 +623,7 @@ address	state	source	behaviour
 0x0042AD50	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x26
 0x0042AEF0	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x3C
 0x0042AF10	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x3E
-0x0042AF30	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x2C
+0x0042AF30	differential-verified	src/native/status_record_word_accessors.cpp	Store only the low 16 bits of the value at record offset 0x2C while preserving both adjacent bytes
 0x0042AF50	differential-verified	src/native/scalar_fields.cpp	Store the low 16 bits of the argument at object offset 0x2E
 0x0044F920	differential-verified	src/native/scalar_fields.cpp	Return the 32-bit field at object offset 0x520
 0x00451EB9	differential-verified	src/native/scalar_fields.cpp	Return the byte field at object offset 0x1B6F

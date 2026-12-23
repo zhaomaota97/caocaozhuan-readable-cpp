@@ -10250,3 +10250,23 @@ python tools\run_action_range_cost_map_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\action_range_cost_map_probe.exe `
   --output verification\action-range-cost-map.json
 ```
+
+The status-record word accessors (`0x00418E70`, `0x0042AA20`, `0x0042ADD0`,
+`0x0042ACF0`, `0x0042AD10`, `0x0040E180`, `0x0042AF30` and `0x0042AF90`) are
+differential-verified with six native snapshots. The harness exercises all five
+word readers and all three word writers against records whose adjacent bytes,
+full EAX register state and `this` pointer high word are independently visible.
+
+Coverage includes pointer high-word preservation for every reader, ignored
+reader arguments, exact offset selection, word-width writes that leave every
+adjacent byte unchanged, and distinct state, coordinate and value words. All
+snapshots match with output SHA-256
+`3104f47e78bf7739413ab2ff6c13fe5ad302d8fcb20a46fb368b597893b15904`.
+
+```powershell
+python tools\run_status_record_word_accessors_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\status_record_word_accessors_probe.exe `
+  --output verification\status-record-word-accessors.json
+```

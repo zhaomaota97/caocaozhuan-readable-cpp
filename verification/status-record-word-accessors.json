@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "suite": "status-record-word-accessors",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "455bde2ce0f422832505a88159f14e6fb71dbb287b4e03099c6e94c0d824869f",
+  "vectorCount": 6,
+  "snapshotCount": 6,
+  "outputSha256": "3104f47e78bf7739413ab2ff6c13fe5ad302d8fcb20a46fb368b597893b15904",
+  "functions": [
+    "0x00418E70",
+    "0x0042AA20",
+    "0x0042ACF0",
+    "0x0042AD10",
+    "0x0042ADD0",
+    "0x0040E180",
+    "0x0042AF30",
+    "0x0042AF90"
+  ]
+}

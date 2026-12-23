@@ -842,6 +842,11 @@
 | `read_palette_rgb` | Read RGB palette bytes as BGR triples with native mode-selected palette offset and shift width | `differential-verified` |
 | `read_selected_surface_dimensions` | Read the selected surface width and height from two native renderer arrays | `differential-verified` |
 | `read_state_stream` | Read 0x5000 bytes at file offset zero, decode the unit and 0x73 class records, copy the 0x640-byte map block from the stream and bracket the work with cursor modes 0x0E and zero | `differential-verified` |
+| `read_status_record_field_04` | Load AX from record offset 0x04 while preserving the upper 16 bits already present in the record pointer in EAX | `differential-verified` |
+| `read_status_record_field_06` | Load AX from record offset 0x06 while preserving the upper 16 bits already present in the record pointer in EAX | `differential-verified` |
+| `read_status_record_field_0a` | Load AX from record offset 0x0A while preserving the upper 16 bits already present in the record pointer in EAX | `differential-verified` |
+| `read_status_record_field_0c` | Load AX from record offset 0x0C while preserving the upper 16 bits already present in the record pointer in EAX | `differential-verified` |
+| `read_status_record_state` | Load AX from record offset 0x30 while preserving the upper 16 bits already present in the record pointer in EAX | `differential-verified` |
 | `read_unit_state` | Decode the 16-byte header and 250 five-byte entries into the receiver while preserving all untouched fields, then return the first unread stream byte | `differential-verified` |
 | `reallocate_heap_block` | Reallocate a private-heap block through page, HeapReAlloc or HeapAlloc paths | `differential-verified` |
 | `reallocate_page_block` | Grow or shrink an allocated run within one page and adjust its descriptor | `differential-verified` |
@@ -1257,6 +1262,9 @@
 | `write_sign_prefix` | Emit an optional sign prefix and formatted leading digit | `differential-verified` |
 | `write_signed_decimal_digits` | Write signed decimal digits with native x86 division semantics and return the digit count | `differential-verified` |
 | `write_state_stream` | Encode the unit record, 0x73 class records and 0x640-byte map block into the 0x5000-byte stream container, write the 0x1703-byte payload at file offset zero and bracket the work with cursor modes 0x0E and zero | `differential-verified` |
+| `write_status_record_field_2c` | Store only the low 16 bits of the value at record offset 0x2C while preserving both adjacent bytes | `differential-verified` |
+| `write_status_record_first_word` | Store only the low 16 bits of the value at record offset 0x00 while preserving both adjacent bytes | `differential-verified` |
+| `write_status_record_state` | Store only the low 16 bits of the value at record offset 0x30 while preserving both adjacent bytes | `differential-verified` |
 | `write_string_field` | Format and truncate a string field with native width and alignment rules | `differential-verified` |
 | `write_unit_occupancy_marker` | Map unit indices above 0x72 to the absent slot, map an in-range unit whose configuration byte 0x0C is three to absent, resolve the fixed 0x004AEB38 layer, and write the resulting byte at 0xC80 plus x plus y times the global map width with native 32-bit multiplication and address wraparound | `differential-verified` |
 | `write_unit_state` | Encode the fixed receiver fields into 16 header bytes plus 250 five-byte entries, returning the first byte after the 0x4F2-byte stream | `differential-verified` |
