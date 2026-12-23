@@ -1,0 +1,8 @@
+case	block_mask	completion_mask	start_sets_completion	actions
+blocked	04	00	0	FF
+complete_before_read	00	02	0	FF
+sentinel_after_actions	00	00	0	03,7F,FF
+completion_after_action	00	00	1	03,FF
+irrelevant_block_bit	01	02	0	FF
+full_byte_masks	FF	03	0	FF
+

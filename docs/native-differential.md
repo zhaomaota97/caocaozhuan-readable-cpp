@@ -9810,3 +9810,23 @@ python tools\run_field_action_start_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\field_action_start_probe.exe `
   --output verification\field-action-start.json
 ```
+
+The field-action dispatcher `dispatch_field_actions` (`0x0043DC21`) is
+differential-verified with six native snapshots. The harness replaces the
+mask queries, action reader, field-action starter, direct-sound close and
+title-scene selector at their original call boundaries. It compares the full
+ordered trace and the surviving completion and block bytes.
+
+Coverage includes the blocked early return, completion before any read,
+multiple actions followed by the `0xFF` sentinel, completion becoming set
+after one action, an irrelevant block bit, and full-byte mask values. All
+snapshots match with output SHA-256
+`ce2bd2837a5c2cf7d6da0e6976b97364fbb018a3b05e2bb5e2926ab21ef6f4e2`.
+
+```powershell
+python tools\run_field_action_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\field_action_dispatch_probe.exe `
+  --output verification\field-action-dispatch.json
+```
