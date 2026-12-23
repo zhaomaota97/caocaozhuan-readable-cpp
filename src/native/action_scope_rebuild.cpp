@@ -27,8 +27,8 @@ std::uint8_t* action_table(std::uint32_t table) noexcept {
 }
 
 std::uint8_t __fastcall default_variant(
-    const std::uint32_t* unit, void*, std::uint32_t) noexcept {
-  return action_record_variant(unit, nullptr);
+    const std::uint32_t* unit, void* variant_marker) noexcept {
+  return action_record_variant(unit, variant_marker);
 }
 
 std::uint8_t __cdecl default_map_width() noexcept {
@@ -120,14 +120,14 @@ void reset_action_scope_rebuild_dependencies() noexcept {
 }
 
 void __fastcall rebuild_action_scope(
-    void* unit, void* unused_edx, std::uint32_t selection) noexcept {
+    void* unit, void* variant_marker) noexcept {
   auto& hooks = action_scope_rebuild_dependencies();
   auto& state = hooks.selection_state();
   const auto map_width = hooks.map_width();
   const auto map_height = hooks.map_height();
   const auto map_size = static_cast<std::uint32_t>(map_width) * map_height;
   const auto variant = hooks.variant(
-      static_cast<const std::uint32_t*>(unit), nullptr, selection);
+      static_cast<const std::uint32_t*>(unit), variant_marker);
 
   state.action_scope_flag = 0U;
   hooks.clear_table(0U, map_size, kEmpty);
@@ -141,7 +141,7 @@ void __fastcall rebuild_action_scope(
     const auto coordinate = reinterpret_cast<const std::uint8_t*>(
         pointer_offset_default_coordinates(record));
     (void)hooks.expand(
-        const_cast<std::uint8_t*>(record), unused_edx, coordinate,
+        const_cast<std::uint8_t*>(record), variant_marker, coordinate,
         variant, 0U, 0U);
   }
 

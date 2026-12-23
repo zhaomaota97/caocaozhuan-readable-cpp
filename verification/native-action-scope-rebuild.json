@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-scope-rebuild",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e1b9df858d29ddf2afd9473b3a8bf29937a0f5896e7bb8d705318cf244b996db",
+  "vectorCount": 4,
+  "outputSha256": "1e06b6ffbda93ddf821f8d9f94609f2e6600dae926886ba9b9ee6874ac3fcd54",
+  "functions": [
+    "0x0043A28A"
+  ]
+}

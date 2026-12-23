@@ -1289,6 +1289,12 @@ if(BUILD_TESTING)
   add_test(NAME action_scope_rebuild
     COMMAND action_scope_rebuild_test)
 
+  add_executable(action_scope_rebuild_probe
+    tests/support/action_scope_rebuild_probe.cpp)
+  target_link_libraries(action_scope_rebuild_probe PRIVATE caocao_core)
+  target_include_directories(action_scope_rebuild_probe
+    PRIVATE tests/support)
+
   add_executable(action_area_fill_test
     tests/action_area_fill_test.cpp)
   target_link_libraries(action_area_fill_test PRIVATE caocao_core)

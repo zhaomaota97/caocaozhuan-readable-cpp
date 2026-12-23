@@ -7,8 +7,7 @@
 namespace caocao::native {
 
 using ActionScopeVariantEntry = std::uint8_t(__fastcall*)(
-    const std::uint32_t* unit, void* unused_edx,
-    std::uint32_t selection) noexcept;
+    const std::uint32_t* unit, void* variant_marker) noexcept;
 using ActionScopeDimensionEntry = std::uint8_t(__cdecl*)() noexcept;
 using ActionScopeClearTableEntry = void(__cdecl*)(
     std::uint32_t table, std::uint32_t count, std::uint8_t value) noexcept;
@@ -49,8 +48,10 @@ void reset_action_scope_rebuild_dependencies() noexcept;
 
 // Clear both action-map tables, let the opposite-group configured units seed
 // their range shapes, apply the action selection's tile accumulator, then
-// reset every selected-action field in native order.
+// reset every selected-action field in native order. The second argument is
+// the caller's EDX value, forwarded unchanged to the action-record variant
+// lookup; it is not a stack selection parameter.
 void __fastcall rebuild_action_scope(
-    void* unit, void* unused_edx, std::uint32_t selection) noexcept;
+    void* unit, void* variant_marker) noexcept;
 
 }  // namespace caocao::native

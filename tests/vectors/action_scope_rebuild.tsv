@@ -1,0 +1,5 @@
+name	width	height	unit_group_byte	status	affordable	variant	marker
+inactive_selection	03	02	01	00	00	07	00000102
+active_selection	03	02	01	05	01	07	0000002a
+blocking_status_two	03	02	01	02	01	07	0000002a
+blocking_status_four	03	02	01	04	01	07	0000002a
