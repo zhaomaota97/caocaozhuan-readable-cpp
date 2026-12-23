@@ -28,6 +28,7 @@ struct SceneResourceRefreshDependencies {
 
 SceneResourceRefreshDependencies& scene_resource_refresh_dependencies() noexcept;
 void reset_scene_resource_refresh_dependencies() noexcept;
+void set_scene_resource_source_pointer(const void* source) noexcept;
 
 // Refresh the fixed scene resource from the cursor word. The missing word
 // unloads and selects menu mode zero immediately. Otherwise retain the frame,

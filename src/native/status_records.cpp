@@ -365,14 +365,13 @@ void* status_source_object(std::uint16_t identifier) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U));
 }
 
-void release_status_source(std::uint16_t identifier) noexcept {
+std::uint32_t release_status_source(std::uint16_t identifier) noexcept {
   if ((identifier & 0xf000U) == 0x1000U) {
-    (void)copy_nondigits(
-        dependencies.source_record(identifier));
-    return;
+    return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+        copy_nondigits(dependencies.source_record(identifier))));
   }
-  (void)pointer_offset_release_status_source(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U)));
+  return static_cast<std::uint32_t>(pointer_offset_release_status_source(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004a1100U))));
 }
 
 void initialize_status_record_slot(

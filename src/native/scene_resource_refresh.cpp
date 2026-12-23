@@ -48,6 +48,10 @@ void reset_scene_resource_refresh_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+void set_scene_resource_source_pointer(const void* source) noexcept {
+  source_pointer_storage = source;
+}
+
 void __cdecl refresh_scene_resource() noexcept {
   auto& hooks = scene_resource_refresh_dependencies();
   if (*hooks.resource_word == 0xffffU) {

@@ -305,6 +305,7 @@ add_library(caocao_core
   src/native/display_format_state.cpp
   src/native/display_capability_state.cpp
   src/native/scene_status_selection_update.cpp
+  src/native/status_record_cursor_selection.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3521,6 +3522,22 @@ if(BUILD_TESTING)
     tests/support/scene_status_selection_update_probe.cpp)
   target_link_libraries(scene_status_selection_update_probe PRIVATE caocao_core)
   target_include_directories(scene_status_selection_update_probe
+    PRIVATE tests/support)
+
+  add_executable(status_record_cursor_selection_test
+    tests/status_record_cursor_selection_test.cpp)
+  target_link_libraries(status_record_cursor_selection_test PRIVATE caocao_core)
+  target_include_directories(status_record_cursor_selection_test PRIVATE tests)
+  target_compile_definitions(status_record_cursor_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME status_record_cursor_selection
+    COMMAND status_record_cursor_selection_test)
+
+  add_executable(status_record_cursor_selection_probe
+    tests/support/status_record_cursor_selection_probe.cpp)
+  target_link_libraries(status_record_cursor_selection_probe
+    PRIVATE caocao_core)
+  target_include_directories(status_record_cursor_selection_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test

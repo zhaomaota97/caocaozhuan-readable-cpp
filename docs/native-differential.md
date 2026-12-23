@@ -11590,3 +11590,22 @@ python tools\run_scene_status_selection_update_differential.py `
   --output verification\scene-status-selection-update.json
 ```
 
+The cursor status selection `refresh_status_record_under_cursor`
+(`0x00429D71`) passes fourteen native snapshots. The quiet worker executes the
+shipped no-argument routine, redirects all external selection helpers to
+ordered callbacks, seeds the fixed count and inverse pointer table, records the
+three final globals and leaves WINMM/KOEICDA muted. Coverage includes both
+immediate exits, reverse scan order, class `0x3000`, the paired coordinate
+sentinel, a single-sentinel coordinate, signed negative coordinates with
+word-wrapped edges, inclusive right/bottom bounds, misses immediately outside
+each maximum, lookup failure and source/cursor publication. Output SHA-256 is
+`ebc4e5855597532dd1f51951eb4d73c2ec93252a3940c14e82da88407456d7ae`.
+
+```powershell
+python tools\run_status_record_cursor_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\status_record_cursor_selection_probe.exe `
+  --output verification\status-record-cursor-selection.json
+```
+
