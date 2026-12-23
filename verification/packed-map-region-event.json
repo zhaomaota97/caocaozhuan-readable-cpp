@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "packed-map-region-event",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "8ce242caded9234e142e110d68dd45f83bf3995c5c2fa6e118a2e6ab874d8e4a",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "35c5abae32992a599818450c3d23af95f79a80238d8bc2f571acd1422be9c99e",
+  "functions": [
+    "0x00416cbb"
+  ]
+}

@@ -10417,3 +10417,19 @@ python tools\run_session_hover_release_differential.py `
   --cxx-probe build-win32\Release\session_hover_release_probe.exe `
   --output verification\session-hover-release.json
 ```
+
+The packed map-region event dispatcher `dispatch_packed_map_region_event`
+(`0x00416CBB`) is differential-verified with eight native snapshots. The suite
+checks every selector rejection point, configuration gating, low-byte
+truncation, `0xFFFF` force normalization, the fixed receiver, four region
+globals and the inverted forced-flag predicate. All snapshots match with
+output SHA-256
+`35c5abae32992a599818450c3d23af95f79a80238d8bc2f571acd1422be9c99e`.
+
+```powershell
+python tools\run_packed_map_region_event_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\packed_map_region_event_probe.exe `
+  --output verification\packed-map-region-event.json
+```

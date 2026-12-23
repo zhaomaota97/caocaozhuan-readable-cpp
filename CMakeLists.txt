@@ -33,6 +33,7 @@ add_library(caocao_core
   src/native/configuration_block_access.cpp
   src/native/logo_resource_mode.cpp
   src/native/packed_transition_event.cpp
+  src/native/packed_map_region_event.cpp
   src/native/configuration_window_procedure.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
@@ -5344,6 +5345,17 @@ if(BUILD_TESTING)
   add_executable(session_hover_release_probe
     tests/support/session_hover_release_probe.cpp)
   target_link_libraries(session_hover_release_probe PRIVATE caocao_core)
+
+  add_executable(packed_map_region_event_test
+    tests/packed_map_region_event_test.cpp)
+  target_link_libraries(packed_map_region_event_test PRIVATE caocao_core)
+  target_compile_definitions(packed_map_region_event_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME packed_map_region_event COMMAND packed_map_region_event_test)
+
+  add_executable(packed_map_region_event_probe
+    tests/support/packed_map_region_event_probe.cpp)
+  target_link_libraries(packed_map_region_event_probe PRIVATE caocao_core)
 
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)
