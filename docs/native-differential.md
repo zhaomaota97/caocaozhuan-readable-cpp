@@ -10972,3 +10972,33 @@ python tools\run_ansi_character_type_differential.py `
   --output verification\ansi-character-type.json
 ```
 
+The cached ANSI string-case mapper `map_ansi_string_case` (`0x00484690`) is
+differential-verified with twenty-eight native snapshots. The worker invokes
+the shipped `__cdecl` entry directly, replaces both case-mapping APIs, both
+multibyte conversion APIs, the native buffer allocator, and its release
+routine, while muting every WINMM and KOEICDA import. Coverage includes first
+call wide and ANSI mode probing, both probes failing, cached ANSI and wide
+modes, unknown cached modes, explicit and default code pages, both conversion
+flag modes, first-NUL length bounding, zero-length input, all allocation and
+conversion failures, direct-map query and capacity branches, the mapped wide
+buffer path, zero and negative conversion results, and every release with an
+allocated or null buffer.
+
+Every snapshot compares the exact return dword, output bytes, API order,
+locale, flags, code page, input bytes, input and output capacities, query
+versus destination pointers, allocation sizes, wide text, conversion text,
+and both release calls. The recovered function now backs the verified narrow
+lowercase path and the verified text-conversion table rebuild. Their twenty
+lowercase snapshots, five case-insensitive comparison snapshots, and two
+table-rebuild snapshots still match. All twenty-eight direct mapper snapshots
+match with output SHA-256
+`eb1923069dce1fee3136072c4087fcc8aaf319736bf0097e538c8648c17007d3`.
+
+```powershell
+python tools\run_ansi_string_case_mapping_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\ansi_string_case_mapping_probe.exe `
+  --output verification\ansi-string-case-mapping.json
+```
+

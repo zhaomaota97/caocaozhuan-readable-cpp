@@ -1,11 +1,7 @@
 #include <caocao/native/character_case_mapping.hpp>
 
 #include <caocao/native/ansi_character_type.hpp>
-
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
+#include <caocao/native/ansi_string_case_mapping.hpp>
 
 #include <array>
 #include <cstdint>
@@ -29,11 +25,14 @@ std::uint32_t __cdecl classify_default_character(
 std::int32_t __cdecl map_default_case(
     void* locale, std::uint32_t map_flags, const char* input,
     std::uint32_t input_length, std::uint32_t* output,
-    std::uint32_t output_length, std::uint32_t, std::uint32_t) noexcept {
-  return ::LCMapStringA(
-      static_cast<LCID>(reinterpret_cast<std::uintptr_t>(locale)), map_flags,
-      input, static_cast<int>(input_length), reinterpret_cast<LPSTR>(output),
-      static_cast<int>(output_length));
+    std::uint32_t output_length, std::uint32_t code_page,
+    std::uint32_t conversion_flags) noexcept {
+  return map_ansi_string_case(
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(locale)),
+      map_flags, input, static_cast<std::int32_t>(input_length),
+      reinterpret_cast<char*>(output),
+      static_cast<std::int32_t>(output_length), code_page,
+      conversion_flags);
 }
 
 std::int32_t __cdecl lookup_default_character_type(

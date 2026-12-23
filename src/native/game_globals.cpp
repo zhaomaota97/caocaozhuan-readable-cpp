@@ -1,5 +1,6 @@
 #include <caocao/native/game_globals.hpp>
 
+#include <caocao/native/ansi_string_case_mapping.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
@@ -531,57 +532,11 @@ void map_multibyte_case(
     std::array<std::uint8_t, 0x100>& destination) noexcept {
   destination.fill(0);
   if (source_length == 0 || source_length > source.size()) return;
-  if (global_ensure_text_conversion_api_modes_slot_1 == 2) {
-    std::array<char, 0x100> mapped{};
-    const int count = ::LCMapStringA(
-        locale, flags, source.data(), static_cast<int>(source_length),
-        mapped.data(), static_cast<int>(mapped.size()));
-    if (count > 0) {
-      std::memcpy(destination.data(), mapped.data(),
-                  static_cast<std::size_t>(count));
-    }
-    return;
-  }
-  if (global_ensure_text_conversion_api_modes_slot_1 != 1) return;
-
-  if (code_page == 0) code_page = global_map_multibyte_case;
-
-  const int wide_count = ::MultiByteToWideChar(
-      code_page, 1, source.data(), static_cast<int>(source_length), nullptr,
-      0);
-  if (wide_count <= 0 || static_cast<std::size_t>(wide_count) > 0x100U) {
-    return;
-  }
-  std::array<wchar_t, 0x100> wide{};
-  if (::MultiByteToWideChar(code_page, 1, source.data(),
-                            static_cast<int>(source_length), wide.data(),
-                            wide_count) != wide_count) {
-    return;
-  }
-  const int mapped_count = ::LCMapStringW(
-      locale, flags, wide.data(), wide_count, nullptr, 0);
-  if (mapped_count <= 0 || static_cast<std::size_t>(mapped_count) > 0x100U) {
-    return;
-  }
-  std::array<wchar_t, 0x100> mapped{};
-  if (::LCMapStringW(locale, flags, wide.data(), wide_count, mapped.data(),
-                     mapped_count) != mapped_count) {
-    return;
-  }
-  const int output_count = ::WideCharToMultiByte(
-      code_page, 0x220, mapped.data(), mapped_count, nullptr, 0, nullptr,
-      nullptr);
-  if (output_count <= 0 || static_cast<std::size_t>(output_count) > 0x100U) {
-    return;
-  }
-  std::array<char, 0x100> output{};
-  if (::WideCharToMultiByte(code_page, 0x220, mapped.data(), mapped_count,
-                            output.data(), output_count, nullptr,
-                            nullptr) != output_count) {
-    return;
-  }
-  std::memcpy(destination.data(), output.data(),
-              static_cast<std::size_t>(output_count));
+  map_ansi_string_case(
+      static_cast<std::uint32_t>(locale), static_cast<std::uint32_t>(flags),
+      source.data(), static_cast<std::int32_t>(source_length),
+      reinterpret_cast<char*>(destination.data()), 0x100,
+      static_cast<std::uint32_t>(code_page), 0U);
 }
 
 std::uint32_t advance_address(std::uint32_t base,
@@ -3602,6 +3557,14 @@ std::uint32_t text_conversion_api_mode() noexcept {
 
 void set_text_conversion_api_mode(std::uint32_t value) noexcept {
   global_ensure_text_conversion_api_modes_slot_2 = value;
+}
+
+std::uint32_t text_case_api_mode() noexcept {
+  return global_ensure_text_conversion_api_modes_slot_1;
+}
+
+void set_text_case_api_mode(std::uint32_t value) noexcept {
+  global_ensure_text_conversion_api_modes_slot_1 = value;
 }
 
 std::uint32_t text_conversion_code_page() noexcept {
