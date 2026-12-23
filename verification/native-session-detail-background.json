@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "session-detail-background",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "b6860c1758edbadd2f1ea73f0912ba2c581ab31d56d60e0cef37b2eb03472173",
+  "vectorCount": 10,
+  "outputSha256": "acb6bd1ad681c49d81c33a3afe2c4460c4eefc154fa3f2090721c9d5c535deb8",
+  "procedures": [
+    "0x0045D42E"
+  ]
+}

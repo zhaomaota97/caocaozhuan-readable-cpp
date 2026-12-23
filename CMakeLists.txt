@@ -408,6 +408,8 @@ add_library(caocao_core
   src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
   src/native/session_dialog_ui.cpp
+  src/native/session_detail_background.cpp
+  src/native/session_dialog_surfaces.cpp
   src/native/session_status_panel.cpp
   src/native/session_initialization.cpp
   src/native/status_records.cpp
@@ -6678,9 +6680,27 @@ if(BUILD_TESTING)
   target_link_libraries(session_status_panel_test PRIVATE caocao_core)
   add_test(NAME session_status_panel COMMAND session_status_panel_test)
 
+  add_executable(session_detail_background_test
+    tests/session_detail_background_test.cpp)
+  target_link_libraries(session_detail_background_test PRIVATE caocao_core)
+  add_test(NAME session_detail_background COMMAND session_detail_background_test)
+
+  add_executable(session_dialog_surfaces_test
+    tests/session_dialog_surfaces_test.cpp)
+  target_link_libraries(session_dialog_surfaces_test PRIVATE caocao_core)
+  add_test(NAME session_dialog_surfaces COMMAND session_dialog_surfaces_test)
+
   add_executable(session_dialog_ui_probe
     tests/support/session_dialog_ui_probe.cpp)
   target_link_libraries(session_dialog_ui_probe PRIVATE caocao_core)
+
+  add_executable(session_detail_background_probe
+    tests/support/session_detail_background_probe.cpp)
+  target_link_libraries(session_detail_background_probe PRIVATE caocao_core)
+
+  add_executable(session_dialog_surfaces_probe
+    tests/support/session_dialog_surfaces_probe.cpp)
+  target_link_libraries(session_dialog_surfaces_probe PRIVATE caocao_core)
 
   add_executable(palette_blend_test tests/palette_blend_test.cpp)
   target_link_libraries(palette_blend_test PRIVATE caocao_core)

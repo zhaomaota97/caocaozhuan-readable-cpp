@@ -9269,3 +9269,21 @@ resolves, every capture and blit, text state and colour changes, formatted
 caption output, and both hover paths. All fifty-three session dialog UI
 snapshots match with output SHA-256
 `8cb4bd3663c1b4659512bcf0c25edc3eeeeefcf2ba921478dd6d242dc886420d`.
+
+The session detail background dispatcher `paint_session_detail_background` is
+differential-verified with ten native snapshots. The harness supplies the
+client rectangle and control identifier through the shipped imports and
+replaces only the common styled-text renderer. Coverage includes all eight
+supported controls, signed rectangle extremes, distinct device contexts, and
+two unsupported identifiers. Every render-block offset, caption, style mode and
+empty dispatch matches the native function with output SHA-256
+`acb6bd1ad681c49d81c33a3afe2c4460c4eefc154fa3f2090721c9d5c535deb8`.
+
+The session surface restoration sequence `restore_session_dialog_surfaces` is
+differential-verified with seven native snapshots. The harness replaces the
+three `ShowWindow`/`SetParent` imports and all six common surface dependencies
+while the original function still reads the three fixed globals. Coverage
+includes zero dimensions, both sides of the 48-pixel grid boundary, larger map
+extents, signed wraparound and the fixed 40-pixel height inset. All call and
+surface orders match with output SHA-256
+`016c0a0f359421f433c5c228862b2c76815e03c32a0267819f9220a638d5f2a0`.

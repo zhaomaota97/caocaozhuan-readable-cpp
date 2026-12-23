@@ -1,0 +1,8 @@
+name	width	height
+zero	00000000	00000000
+below-grid	0000002f	0000002f
+one-grid	00000030	00000030
+two-grid	0000005f	0000005f
+large	00001000	00002000
+positive-overflow	7ffffff8	7ffffff8
+negative	ffffffff	ffffffff

@@ -4,6 +4,8 @@ address	name
 0X004014F8	load_scene_resource
 0X0045E158	draw_session_status_row
 0X0045E3F9	paint_session_status_panel
+0X0045D42E	paint_session_detail_background
+0X0045F0E0	restore_session_dialog_surfaces
 0X004017AF	sort_scene_records
 0X004018BD	mark_scene_record_collisions
 0X004019A4	add_scene_records
