@@ -106,6 +106,7 @@ add_library(caocao_core
   src/native/action_candidate_update.cpp
   src/native/dialog_configuration_value.cpp
   src/native/action_unit_identity_update.cpp
+  src/native/action_region_reset_command.cpp
   src/native/action_unit_commit_command.cpp
   src/native/action_text_command_dispatch.cpp
   src/native/action_status_dispatch.cpp
@@ -3078,6 +3079,22 @@ if(BUILD_TESTING)
     tests/support/action_text_command_probe.cpp)
   target_link_libraries(action_text_command_probe PRIVATE caocao_core)
   target_include_directories(action_text_command_probe PRIVATE tests/support)
+
+  add_executable(action_region_reset_command_test
+    tests/action_region_reset_command_test.cpp)
+  target_link_libraries(action_region_reset_command_test PRIVATE caocao_core)
+  target_include_directories(action_region_reset_command_test PRIVATE
+    tests/support)
+  target_compile_definitions(action_region_reset_command_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_region_reset_command
+    COMMAND action_region_reset_command_test)
+
+  add_executable(action_region_reset_command_probe
+    tests/support/action_region_reset_command_probe.cpp)
+  target_link_libraries(action_region_reset_command_probe PRIVATE caocao_core)
+  target_include_directories(action_region_reset_command_probe PRIVATE
+    tests/support)
 
   add_executable(action_unit_commit_command_test
     tests/action_unit_commit_command_test.cpp)

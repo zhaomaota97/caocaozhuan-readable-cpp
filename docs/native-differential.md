@@ -11145,3 +11145,30 @@ python tools\run_action_unit_commit_command_differential.py `
   --output verification\action-unit-commit-command.json
 ```
 
+The action-region reset command `dispatch_action_region_reset_command`
+(`0x0041557B`) is differential-verified with thirty-one native snapshots. The
+worker calls the shipped function directly, replaces its selector, mode,
+identity-validation, single-unit reset and rectangular-reset edges with ordered
+recording callbacks, verifies the fixed `0x004B5DF0` receiver, and mutes every
+WINMM and KOEICDA import. Coverage includes all seven selector reads in native
+order, each short-circuiting word and dword sentinel, sentinel-adjacent values,
+high selector noise, `0xFFFF` side normalization, the separate configuration
+predicate, both synthetic identity boundaries, low-word truncation of a resolved
+identity, byte-coordinate truncation, the state `0xFFFF` to six fallback, and
+both reset forms.
+
+Every snapshot compares the exact return dword, the unchanged command buffer,
+selector receiver kind, configuration and identity branches, and every ordered
+reset call argument that native code consumes. Both helper return values are
+ignored by the shipped routine and are verified as such. All thirty-one
+snapshots match with output SHA-256
+`68568d17d2aa64f930c00861e12e6eb9558078629db5ecce61e3e938bbc4ea30`.
+
+```powershell
+python tools\run_action_region_reset_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_region_reset_command_probe.exe `
+  --output verification\action-region-reset-command.json
+```
+

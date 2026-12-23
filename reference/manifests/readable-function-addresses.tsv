@@ -1305,6 +1305,7 @@ address	name
 0X00413010	configure_map_from_selector_stream
 0X00413661	dispatch_action_text_commands
 0X004146D4	dispatch_action_unit_commit_command
+0X0041557B	dispatch_action_region_reset_command
 0X00425452	sort_unit_order_by_position
 0X0042C45A	empty_cdecl_invoke_slot_8
 0X004327EA	empty_cdecl_invoke_slot_9

@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred fifty of 2,968 behaviour-bearing native
+Two thousand six hundred fifty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 318 functions: 99 in the main module, 108 in
+The remaining inventory is 317 functions: 98 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3867,4 +3867,22 @@ python tools\run_action_unit_commit_command_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\action_unit_commit_command_probe.exe `
   --output verification\action-unit-commit-command.json
+```
+
+The action-region reset command `dispatch_action_region_reset_command` is
+differential-verified with thirty-one native snapshots. It checks the complete
+selector order, every word and dword sentinel, high-bit noise, selector-`0x26`
+normalization, the separate mode-three predicate, synthetic identity resolution,
+single-unit and rectangular reset paths, every byte-consuming coordinate,
+the `0xFFFF` state fallback, and the fixed `0x004B5DF0` receiver. Helper results
+that the native routine discards are explicitly checked by ordered call traces.
+All thirty-one snapshots match with output SHA-256
+`68568d17d2aa64f930c00861e12e6eb9558078629db5ecce61e3e938bbc4ea30`.
+
+```powershell
+python tools\run_action_region_reset_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_region_reset_command_probe.exe `
+  --output verification\action-region-reset-command.json
 ```
