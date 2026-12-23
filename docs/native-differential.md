@@ -9508,3 +9508,24 @@ python tools\run_action_effect_sequence_differential.py `
   --cxx-probe build-win32\Release\action_effect_sequence_probe.exe `
   --output verification\native-action-effect-sequence.json
 ```
+
+The action effect score `calculate_action_effect_score` (`0x00420EFB`) is
+differential-verified with sixteen native snapshots. The harness executes the
+shipped `thiscall` routine while replacing the class byte, two record-byte
+reads, unit identity, action-kind predicate, unit attack, action score, fixed
+state word and saturating subtraction boundaries. Coverage includes the zero
+gate, classes zero through three, both action-type class branches, ordinary and
+strong score schedules, lower and upper caps, both high-delta floors, the
+availability comparison, the special identity doubling rule, action `0x16`,
+the selector low byte and high gate dword. Native execution confirmed that the
+high-delta paths call the saturating subtraction a second time after the floor
+test even though the helper is pure. All snapshots match with output SHA-256
+`042bf028525624201efe70624e816b4321d8bbea2da2828bd68d1660f4c874b4`.
+
+```powershell
+python tools\run_action_effect_score_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_effect_score_probe.exe `
+  --output verification\native-action-effect-score.json
+```

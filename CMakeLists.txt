@@ -191,6 +191,7 @@ add_library(caocao_core
   src/native/event_scene_helpers.cpp
   src/native/action_dispatch_helpers.cpp
   src/native/action_condition_weight.cpp
+  src/native/action_effect_score.cpp
   src/native/action_selection_weight.cpp
   src/native/action_record_refresh.cpp
   src/native/action_record_apply.cpp
@@ -1685,6 +1686,19 @@ if(BUILD_TESTING)
     tests/support/action_condition_weight_probe.cpp)
   target_link_libraries(action_condition_weight_probe PRIVATE caocao_core)
   target_include_directories(action_condition_weight_probe PRIVATE tests/support)
+
+  add_executable(action_effect_score_test
+    tests/action_effect_score_test.cpp)
+  target_link_libraries(action_effect_score_test PRIVATE caocao_core)
+  target_include_directories(action_effect_score_test PRIVATE tests)
+  target_compile_definitions(action_effect_score_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_effect_score COMMAND action_effect_score_test)
+
+  add_executable(action_effect_score_probe
+    tests/support/action_effect_score_probe.cpp)
+  target_link_libraries(action_effect_score_probe PRIVATE caocao_core)
+  target_include_directories(action_effect_score_probe PRIVATE tests/support)
 
   add_executable(action_selection_weight_test
     tests/action_selection_weight_test.cpp)
