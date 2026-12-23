@@ -504,6 +504,10 @@ void reset_differential_draw_palette_state() noexcept;
 void clear_text_conversion_state() noexcept;
 std::uint8_t text_conversion_byte(std::size_t index) noexcept;
 std::uint8_t text_case_mapping_byte(std::size_t index) noexcept;
+std::uint32_t text_conversion_api_mode() noexcept;
+void set_text_conversion_api_mode(std::uint32_t value) noexcept;
+std::uint32_t text_conversion_code_page() noexcept;
+void set_text_conversion_code_page(std::uint32_t value) noexcept;
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept;
 std::uint8_t global_byte_default_result() noexcept;

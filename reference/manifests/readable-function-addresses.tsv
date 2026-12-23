@@ -1324,3 +1324,4 @@ address	name
 0X0045F8CE	initialize_window_resources
 0X00482CE0	lowercase_narrow_character
 0X004848F0	lookup_ansi_character_flags
+0X00484990	map_ansi_character_type

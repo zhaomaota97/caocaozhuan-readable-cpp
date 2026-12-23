@@ -200,6 +200,7 @@ add_library(caocao_core
   src/native/main_window_creation.cpp
   src/native/window_resource_setup.cpp
   src/native/character_case_mapping.cpp
+  src/native/ansi_character_type.cpp
   src/native/startup_resource_helpers.cpp
   src/native/startup_runtime_helpers.cpp
   src/native/runtime_bridge_helpers.cpp
@@ -1654,6 +1655,21 @@ if(BUILD_TESTING)
     tests/support/ansi_character_flags_probe.cpp)
   target_link_libraries(ansi_character_flags_probe PRIVATE caocao_core)
   target_include_directories(ansi_character_flags_probe
+    PRIVATE tests/support)
+
+  add_executable(ansi_character_type_test
+    tests/ansi_character_type_test.cpp)
+  target_link_libraries(ansi_character_type_test PRIVATE caocao_core)
+  target_include_directories(ansi_character_type_test
+    PRIVATE tests/support)
+  target_compile_definitions(ansi_character_type_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME ansi_character_type COMMAND ansi_character_type_test)
+
+  add_executable(ansi_character_type_probe
+    tests/support/ansi_character_type_probe.cpp)
+  target_link_libraries(ansi_character_type_probe PRIVATE caocao_core)
+  target_include_directories(ansi_character_type_probe
     PRIVATE tests/support)
 
   add_executable(startup_scene_sequences_test

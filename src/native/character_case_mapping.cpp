@@ -1,5 +1,7 @@
 #include <caocao/native/character_case_mapping.hpp>
 
+#include <caocao/native/ansi_character_type.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -7,12 +9,11 @@
 
 #include <array>
 #include <cstdint>
-#include <vector>
 
 namespace caocao::native {
 namespace {
 
-CharacterCaseMappingState state = {nullptr, 0, nullptr, 0};
+CharacterCaseMappingState state = {nullptr, 0, nullptr};
 
 std::uint16_t __cdecl lookup_default_flags(
     std::uint32_t index) noexcept {
@@ -40,44 +41,9 @@ std::int32_t __cdecl lookup_default_character_type(
     std::int32_t input_length, std::uint16_t* output,
     std::uint32_t code_page, void* locale,
     std::uint32_t conversion_flags) noexcept {
-  static std::uint32_t api_mode = 0U;
-  if (api_mode == 0U) {
-    const wchar_t wide_probe[1] = {};
-    const char narrow_probe[1] = {};
-    std::uint16_t probe_type = 0U;
-    if (::GetStringTypeW(1U, wide_probe, 1, &probe_type) != 0) {
-      api_mode = 1U;
-    } else if (::GetStringTypeA(
-                   0U, 1U, narrow_probe, 1, &probe_type) != 0) {
-      api_mode = 2U;
-    } else {
-      return 0;
-    }
-  }
-
-  if (api_mode == 2U) {
-    auto effective_locale = static_cast<LCID>(
-        reinterpret_cast<std::uintptr_t>(locale));
-    if (effective_locale == 0U) {
-      effective_locale = static_cast<LCID>(
-          reinterpret_cast<std::uintptr_t>(state.locale));
-    }
-    return ::GetStringTypeA(
-        effective_locale, character_type, input, input_length, output);
-  }
-
-  if (code_page == 0U) code_page = state.default_code_page;
-  const auto wide_length = ::MultiByteToWideChar(
-      code_page, conversion_flags != 0U ? 9U : 1U, input, input_length,
-      nullptr, 0);
-  if (wide_length <= 0) return 0;
-  std::vector<wchar_t> wide(static_cast<std::size_t>(wide_length));
-  if (::MultiByteToWideChar(code_page, 1U, input, input_length,
-                            wide.data(), wide_length) != wide_length) {
-    return 0;
-  }
-  return ::GetStringTypeW(
-      character_type, wide.data(), wide_length, output);
+  return map_ansi_character_type(
+      character_type, input, input_length, output, code_page, locale,
+      conversion_flags);
 }
 
 constexpr CharacterCaseMappingDependencies kDefaultDependencies = {
@@ -96,7 +62,7 @@ CharacterCaseMappingState& character_case_mapping_state() noexcept {
 }
 
 void reset_character_case_mapping_state() noexcept {
-  state = {nullptr, 0, nullptr, 0};
+  state = {nullptr, 0, nullptr};
 }
 
 CharacterCaseMappingDependencies&

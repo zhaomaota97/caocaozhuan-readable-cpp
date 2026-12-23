@@ -8,7 +8,6 @@ struct CharacterCaseMappingState {
   void* locale;
   std::int32_t code_page_version;
   const std::uint16_t* ansi_character_flags;
-  std::uint32_t default_code_page;
 };
 
 using AnsiCharacterFlagsLookup = std::uint16_t(__cdecl*)(std::uint32_t) noexcept;

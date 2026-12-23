@@ -10946,3 +10946,29 @@ python tools\run_ansi_character_flags_differential.py `
   --output verification\ansi-character-flags.json
 ```
 
+The ANSI character-type mapper `map_ansi_character_type` (`0x00484990`) is
+differential-verified with twenty native snapshots. The worker replaces the
+wide and ANSI classifier entries, the multibyte conversion entry, the native
+buffer allocator, and its release routine while keeping the shipped routine in
+control. Coverage includes first-call wide and ANSI mode probing, both probes
+failing, cached ANSI and wide modes, unknown cached modes, explicit and default
+locales and code pages, zero-length input, both conversion calls, allocation
+failure, final classifier failure, negative classifier results, and conversion
+flags with high bits set.
+
+Every snapshot compares the exact return value, output word, wide and ANSI
+classifier arguments, input encodings, conversion code page and flags, capacity
+and returned lengths, allocation size and count, wide text, and every release
+with a null or allocated buffer. The recovered dependency now replaces the
+earlier approximate default behind the verified ANSI flag lookup. All twenty
+character-type snapshots match with output SHA-256
+`8265383551330e2384b6a965ccc16c67bdfbfbd63982d89d9d1871fcda851a6c`.
+
+```powershell
+python tools\run_ansi_character_type_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\ansi_character_type_probe.exe `
+  --output verification\ansi-character-type.json
+```
+

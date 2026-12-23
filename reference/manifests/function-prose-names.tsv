@@ -302,3 +302,4 @@ address	name	provenance
 0X00425FA8	destroy_cursor_array	recovered-call-target-name
 0X00482CE0	lowercase_narrow_character	character-case-mapping-evidence
 0X004848F0	lookup_ansi_character_flags	native-behaviour-evidence
+0X00484990	map_ansi_character_type	native-behaviour-evidence

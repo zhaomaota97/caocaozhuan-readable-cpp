@@ -3596,6 +3596,22 @@ std::uint8_t text_case_mapping_byte(std::size_t index) noexcept {
   return index < text_case_mapping.size() ? text_case_mapping[index] : 0;
 }
 
+std::uint32_t text_conversion_api_mode() noexcept {
+  return global_ensure_text_conversion_api_modes_slot_2;
+}
+
+void set_text_conversion_api_mode(std::uint32_t value) noexcept {
+  global_ensure_text_conversion_api_modes_slot_2 = value;
+}
+
+std::uint32_t text_conversion_code_page() noexcept {
+  return global_map_multibyte_case;
+}
+
+void set_text_conversion_code_page(std::uint32_t value) noexcept {
+  global_map_multibyte_case = value;
+}
+
 void set_differential_global_value(std::uint32_t address,
                                    std::uint32_t value) noexcept {
   constexpr std::uint32_t action_record_base = 0x004a1b68U;
