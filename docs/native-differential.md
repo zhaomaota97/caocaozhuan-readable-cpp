@@ -11172,3 +11172,29 @@ python tools\run_action_region_reset_command_differential.py `
   --output verification\action-region-reset-command.json
 ```
 
+The unit action-record initializer `initialize_unit_action_record`
+(`0x0044274C`) is differential-verified with thirty-one native snapshots. The
+worker calls the shipped four-stack-argument thiscall directly, replaces all
+fourteen dependency edges with ordered recording callbacks, and mutes every
+WINMM and KOEICDA import. Coverage includes every packed mode and priority
+branch, all relevant coordinate-placement bits, high flag noise, byte
+truncation, normal odd and wrapped table indices, complete score dwords, the
+fixed initialization bytes, Boolean results that differ outside the consumed
+low byte, both configuration branches, and order-byte saturation at zero, the
+near-limit boundary and `0xFF`.
+
+Every snapshot compares the complete pre-patterned `0x80`-byte record and the
+exact helper order, receiver kinds, mode, priority, position flags, table
+pointer, injected scores and ordering arguments. The position helper return is
+never consulted by the shipped routine and is verified as such. All thirty-one
+snapshots match with output SHA-256
+`139fbf7ed5cefa5e05fac171c8448aff272b8262f8118848a1c6824de918dafb`.
+
+```powershell
+python tools\run_unit_action_record_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\unit_action_record_initialization_probe.exe `
+  --output verification\unit-action-record-initialization.json
+```
+

@@ -1309,6 +1309,7 @@ address	name
 0X00425452	sort_unit_order_by_position
 0X0042C45A	empty_cdecl_invoke_slot_8
 0X004327EA	empty_cdecl_invoke_slot_9
+0X0044274C	initialize_unit_action_record
 0X00435AA8	empty_cdecl_invoke_slot_11
 0X004431AA	empty_cdecl_invoke_slot_12
 0X00453FFE	empty_cdecl_invoke_slot_13

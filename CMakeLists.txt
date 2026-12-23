@@ -107,6 +107,7 @@ add_library(caocao_core
   src/native/dialog_configuration_value.cpp
   src/native/action_unit_identity_update.cpp
   src/native/action_region_reset_command.cpp
+  src/native/unit_action_record_initialization.cpp
   src/native/action_unit_commit_command.cpp
   src/native/action_text_command_dispatch.cpp
   src/native/action_status_dispatch.cpp
@@ -3094,6 +3095,24 @@ if(BUILD_TESTING)
     tests/support/action_region_reset_command_probe.cpp)
   target_link_libraries(action_region_reset_command_probe PRIVATE caocao_core)
   target_include_directories(action_region_reset_command_probe PRIVATE
+    tests/support)
+
+  add_executable(unit_action_record_initialization_test
+    tests/unit_action_record_initialization_test.cpp)
+  target_link_libraries(unit_action_record_initialization_test
+    PRIVATE caocao_core)
+  target_include_directories(unit_action_record_initialization_test PRIVATE
+    tests/support)
+  target_compile_definitions(unit_action_record_initialization_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_action_record_initialization
+    COMMAND unit_action_record_initialization_test)
+
+  add_executable(unit_action_record_initialization_probe
+    tests/support/unit_action_record_initialization_probe.cpp)
+  target_link_libraries(unit_action_record_initialization_probe
+    PRIVATE caocao_core)
+  target_include_directories(unit_action_record_initialization_probe PRIVATE
     tests/support)
 
   add_executable(action_unit_commit_command_test

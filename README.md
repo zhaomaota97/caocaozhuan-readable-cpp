@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred fifty-one of 2,968 behaviour-bearing native
+Two thousand six hundred fifty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 317 functions: 98 in the main module, 108 in
+The remaining inventory is 316 functions: 97 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3885,4 +3885,21 @@ python tools\run_action_region_reset_command_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\action_region_reset_command_probe.exe `
   --output verification\action-region-reset-command.json
+```
+
+The unit action-record initializer `initialize_unit_action_record` is
+differential-verified with thirty-one native snapshots. It checks the complete
+initialized record, every helper call and receiver, packed mode and priority
+selection, coordinate flag bits, byte truncation, wrapped fixed-table indices,
+both score stores, both configuration branches, the ignored position result,
+and order-byte saturation at its boundaries. All thirty-one snapshots match
+with output SHA-256
+`139fbf7ed5cefa5e05fac171c8448aff272b8262f8118848a1c6824de918dafb`.
+
+```powershell
+python tools\run_unit_action_record_initialization_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\unit_action_record_initialization_probe.exe `
+  --output verification\unit-action-record-initialization.json
 ```
