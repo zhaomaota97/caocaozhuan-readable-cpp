@@ -1,0 +1,10 @@
+case	current_index	stop_index
+sentinel-current	FFFFFFFF	00000000
+matching-stop	00000002	00000002
+tail-chain	00000003	00000000
+last-only	00000004	00000004
+middle-stop	00000000	00000003
+skip-first	00000001	00000000
+all-chain	00000000	FFFFFFFF
+full-chain	00000000	00000000
+late-chain	00000002	FFFFFFFF

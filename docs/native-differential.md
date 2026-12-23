@@ -10046,3 +10046,26 @@ python tools\run_ranged_record_lookup_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\ranged_record_lookup_probe.exe `
   --output verification\ranged-record-lookup.json
 ```
+
+The local-unwind chain walker `local_unwind2` (`0x00480F32`) is
+differential-verified with nine native snapshots. The harness exercises a
+six-entry registration table and records the cleanup call mask, capture and
+cleanup counts, final registration index, exception-list restoration and
+sequence violations. It verifies that the next index is published before the
+skip flag is read, that enabled entries notify the exception-context capture
+primitive with token `0x101` and the selected parameterless cleanup, and that
+the stop-index and sentinel exits do not invoke later cleanups.
+
+Coverage includes an already-sentinel index, a matching stop index, the final
+entry only, tail and middle ranges, skipping the first entry, and full-chain
+idioms from both zero and a nonzero starting index. All snapshots match with
+output SHA-256
+`e058f199c9a646915eee8fb54e7ed9a5e8a6e0cd1b69e4ccfae244e741c9d8cc`.
+
+```powershell
+python tools\run_local_unwind_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\local_unwind_probe.exe `
+  --output verification\local-unwind.json
+```

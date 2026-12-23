@@ -312,6 +312,7 @@ add_library(caocao_core
   src/native/exception_unwind_restore.cpp
   src/native/exception_frame_handler.cpp
   src/native/ranged_record_lookup.cpp
+  src/native/local_unwind.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -538,6 +539,7 @@ if(MSVC)
     src/native/exception_call_frame.cpp
     src/native/exception_unwind_restore.cpp
     src/native/exception_frame_handler.cpp
+    src/native/local_unwind.cpp
     PROPERTIES COMPILE_OPTIONS "/EHs-c-")
 endif()
 if(WIN32)
@@ -3359,6 +3361,10 @@ if(BUILD_TESTING)
   target_link_libraries(ranged_record_lookup_probe PRIVATE caocao_core)
   target_include_directories(ranged_record_lookup_probe
     PRIVATE tests/support)
+
+  add_executable(local_unwind_probe tests/support/local_unwind_probe.cpp)
+  target_link_libraries(local_unwind_probe PRIVATE caocao_core)
+  target_include_directories(local_unwind_probe PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)
