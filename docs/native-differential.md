@@ -11349,3 +11349,19 @@ python tools\run_session_input_message_differential.py `
   --output verification\session-input-message.json
 ```
 
+The campaign-transition action restore `0x00459487` passes eight native
+snapshots. The vectors cover a missing unit, type-three direct placement, both
+out-of-bounds axes, empty and zero targets, occupied-cell nearest placement,
+and an out-of-range saved status. Each snapshot compares the complete helper
+call sequence, return value and eleven affected unit bytes against the C++
+probe. Output SHA-256 is
+`63acf1c97709bace950f71ad7056eadf4af528b1262b37bee5fb3a708140c3ec`.
+
+```powershell
+python tools\run_campaign_transition_action_restore_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\campaign_transition_action_restore_probe.exe `
+  --output verification\campaign-transition-action-restore.json
+```
+

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "campaign-transition-action-restore",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "c2146927695c8e70f3c2c12797e5eaa1143142eac66c436e2185f1c638985caa",
+  "vectorCount": 8,
+  "outputSha256": "63acf1c97709bace950f71ad7056eadf4af528b1262b37bee5fb3a708140c3ec",
+  "functions": [
+    "0x00459487"
+  ]
+}

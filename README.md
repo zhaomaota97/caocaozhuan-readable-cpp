@@ -4024,3 +4024,10 @@ python tools\run_session_input_message_differential.py `
   --cxx-probe build-win32\Release\session_input_message_probe.exe `
   --output verification\session-input-message.json
 ```
+
+The campaign-transition action restore `restore_campaign_transition_action_unit`
+passes eight native snapshots covering missing units, type-three placement,
+both out-of-bounds axes, empty and zero targets, occupied-cell nearest
+placement, and an out-of-range saved status. Native and C++ traces match on
+every helper call, return value and affected unit byte. Output SHA-256 is
+`63acf1c97709bace950f71ad7056eadf4af528b1262b37bee5fb3a708140c3ec`.
