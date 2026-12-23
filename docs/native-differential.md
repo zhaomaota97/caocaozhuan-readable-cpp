@@ -10505,3 +10505,19 @@ python tools\run_packed_configuration_override_differential.py `
   --cxx-probe build-win32\Debug\packed_configuration_override_probe.exe `
   --output verification\packed-configuration-override.json
 ```
+
+The unit-order position sort `sort_unit_order_by_position` (`0x00425452`) is
+differential-verified with nine native snapshots. The suite checks two-unit and
+pre-sorted input, reversed Y and X orders, equal-coordinate stability, mixed
+ties, the untouched receiver `+0x0C` byte, and the sixteen-unit boundary. It
+compares the complete order bytes, auxiliary bytes, and both parallel dword
+arrays after every call. All snapshots match with output SHA-256
+`13609324f71bad77924a784f06490e104d675ce79ad3062c6ab152d94db5021f`.
+
+```powershell
+python tools\run_unit_order_sort_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\unit_order_sort_probe.exe `
+  --output verification\unit-order-sort.json
+```

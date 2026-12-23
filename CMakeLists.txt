@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/small_map_window_procedure.cpp
   src/native/command_line_tokenizer.cpp
   src/native/packed_configuration_override.cpp
+  src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
   src/native/dialog_owner_selection.cpp
   src/native/action_record_average_level.cpp
@@ -5406,6 +5407,15 @@ if(BUILD_TESTING)
   add_executable(packed_configuration_override_probe
     tests/support/packed_configuration_override_probe.cpp)
   target_link_libraries(packed_configuration_override_probe PRIVATE caocao_core)
+
+  add_executable(unit_order_sort_test tests/unit_order_sort_test.cpp)
+  target_link_libraries(unit_order_sort_test PRIVATE caocao_core)
+  target_compile_definitions(unit_order_sort_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_order_sort COMMAND unit_order_sort_test)
+
+  add_executable(unit_order_sort_probe tests/support/unit_order_sort_probe.cpp)
+  target_link_libraries(unit_order_sort_probe PRIVATE caocao_core)
 
   add_executable(action_growth_row_test tests/action_growth_row_test.cpp)
   target_link_libraries(action_growth_row_test PRIVATE caocao_core)
