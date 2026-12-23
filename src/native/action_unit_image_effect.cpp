@@ -11,6 +11,7 @@
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/palette_blend.hpp>
 #include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/scene_group_record_addition.hpp>
 #include <caocao/native/scene_lifecycle_members.hpp>
 #include <caocao/native/scene_resource_loading.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -167,10 +168,8 @@ std::uint32_t __cdecl default_load_resource(
 
 std::uint8_t __fastcall default_add_record(
     void* scene, void*, std::uint32_t unit_index) noexcept {
-  using Entry = std::uint8_t(__fastcall*)(void*, void*, std::uint32_t);
-  return reinterpret_cast<Entry>(
-      static_cast<std::uintptr_t>(0x00401E3CU))(
-          scene, nullptr, unit_index);
+  return add_single_scene_group_record(
+      scene, unit_index, scene_group_record_addition_dependencies());
 }
 
 void __fastcall default_present_scene(

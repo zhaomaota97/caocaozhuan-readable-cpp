@@ -1,6 +1,7 @@
 #include <caocao/native/action_dialog_setup.hpp>
 
 #include <caocao/native/wrapper_helpers.hpp>
+#include <caocao/native/action_dialog_runtime.hpp>
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -40,15 +41,13 @@ void* __stdcall system_set_focus(void* window) noexcept {
 void __fastcall initialize_list_action_dialog_setup_dependencies(
     void* receiver, void*, std::uint32_t count,
     const void* values) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t, const void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463CFBU))(
-      receiver, nullptr, count, values);
+  assign_action_layout_array(
+      receiver, nullptr, static_cast<std::uint8_t>(count),
+      static_cast<const std::uint32_t*>(values));
 }
 
 void __fastcall reset_menu(void* receiver, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004676EFU))(
-      receiver, nullptr);
+  refresh_action_dialog_image_list(receiver, nullptr);
 }
 
 std::int32_t __fastcall fill_records(
@@ -66,9 +65,7 @@ void __fastcall set_current(
 }
 
 void __fastcall layout(void* receiver, void*) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004640CDU))(
-      receiver, nullptr);
+  relayout_action_panel(receiver, nullptr);
 }
 
 void __fastcall fill_commands(

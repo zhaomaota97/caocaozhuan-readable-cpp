@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_dialog_affordability.hpp>
 #include <caocao/native/action_dialog_quantity_apply.hpp>
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/rich_edit_message_helpers.hpp>
 
 #include <cstdint>
@@ -11,9 +12,8 @@ namespace {
 
 void* __fastcall select_action_dialog_entry_dependencies(
     void* receiver, void*, std::int32_t index) noexcept {
-  using Entry = void*(__fastcall*)(void*, void*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463F9CU))(
-      receiver, nullptr, index);
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      lookup_action_record(receiver, nullptr, index)));
 }
 
 std::uint32_t __fastcall gate_vtable_20(

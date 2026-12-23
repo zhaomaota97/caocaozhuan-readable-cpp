@@ -1,5 +1,7 @@
 #include <caocao/native/runtime_bridge_helpers.hpp>
 
+#include <caocao/native/action_record_delta_display.hpp>
+#include <caocao/native/scene_composition_render.hpp>
 #include <caocao/native/timing_wait.hpp>
 
 #include <array>
@@ -14,17 +16,14 @@ constexpr std::uint32_t kTimingObject = 0x004B1B18U;
 void __fastcall native_render_scene(
     void* scene, void* unused_edx, std::int32_t center_x,
     std::int32_t center_y) noexcept {
-  using Entry = void (__fastcall*)(void*, void*, std::int32_t, std::int32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00403014U))(
-      scene, unused_edx, center_x, center_y);
+  render_scene_composition(
+      scene, unused_edx, center_x, center_y,
+      scene_composition_render_dependencies());
 }
 
 std::uint32_t __fastcall native_forward_overview(
     void* receiver, void* unused_edx, const std::uint8_t* message) noexcept {
-  using Entry = std::uint32_t (__fastcall*)(
-      void*, void*, const std::uint8_t*);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00468EBEU))(
-      receiver, unused_edx, message);
+  return display_action_record_delta(receiver, unused_edx, message);
 }
 
 constexpr RuntimeBridgeHelperDependencies kDefaultDependencies = {

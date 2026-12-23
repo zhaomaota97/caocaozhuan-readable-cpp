@@ -1,6 +1,7 @@
 #include <caocao/native/campaign_transition_first_page.hpp>
 
 #include <caocao/native/action_unit_facing_update.hpp>
+#include <caocao/native/action_restore_sequence.hpp>
 #include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/campaign_transition_tiles.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
@@ -35,12 +36,9 @@ std::uintptr_t __fastcall default_initialize_pair(
 
 std::uint32_t __fastcall default_restore(
     void*, void*, std::uintptr_t text, std::uint32_t mode) noexcept {
-  using RestoreEntry = std::uint32_t(__fastcall*)(
-      void*, void*, std::uintptr_t, std::uint32_t);
-  return reinterpret_cast<RestoreEntry>(
-      static_cast<std::uintptr_t>(0x0045965DU))(
-      reinterpret_cast<void*>(kTransitionReceiver), nullptr,
-      text, mode);
+  apply_restored_unit_action(
+      reinterpret_cast<const std::uint8_t*>(text), mode);
+  return 0U;
 }
 
 void __fastcall default_select(

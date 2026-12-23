@@ -1,6 +1,7 @@
 #include <caocao/native/action_dialog_record_refresh.hpp>
 
 #include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <array>
 #include <cstddef>
@@ -17,9 +18,7 @@ constexpr std::size_t kValueOffset = 4U;
 
 std::uint32_t __fastcall field_action_dialog_record_refresh_dependencies(
     const void* holder, void*) noexcept {
-  using Entry = std::uint32_t(__fastcall*)(const void*, void*);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00472F30U))(
-      holder, nullptr);
+  return read_object_controller_field(holder);
 }
 
 std::uint32_t __fastcall predicate_action_dialog_record_refresh_dependencies(

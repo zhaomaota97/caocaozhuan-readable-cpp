@@ -2,6 +2,8 @@
 
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_dialog_finish.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -22,9 +24,9 @@ constexpr std::int32_t kActionListControl = 0x5b1;
 
 void __fastcall attach_list(
     void* subobject, void*, void* parent) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00472880U))(
-      subobject, nullptr, parent);
+  store_u32_constrain_window_layout_slot_2(
+      subobject, static_cast<std::uint32_t>(
+                     reinterpret_cast<std::uintptr_t>(parent)));
 }
 
 void* __stdcall system_get_dialog_item(
@@ -34,9 +36,9 @@ void* __stdcall system_get_dialog_item(
 
 void __fastcall attach_item(
     void* subobject, void*, void* item) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004728A0U))(
-      subobject, nullptr, item);
+  store_u32_constrain_window_layout_slot_3(
+      subobject, static_cast<std::uint32_t>(
+                     reinterpret_cast<std::uintptr_t>(item)));
 }
 
 void __fastcall invoke_primary_update(void* this_field, void* object) noexcept {
@@ -48,9 +50,9 @@ void __fastcall invoke_primary_update(void* this_field, void* object) noexcept {
 
 void __fastcall prepare_secondary(
     void* subobject, void*, void* parent) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0044F960U))(
-      subobject, nullptr, parent);
+  store_u32_default_store_slot_1(
+      subobject, static_cast<std::uint32_t>(
+                     reinterpret_cast<std::uintptr_t>(parent)));
 }
 
 void __fastcall finish_secondary(void* subobject, void*) noexcept {

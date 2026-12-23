@@ -23,9 +23,8 @@ void __fastcall default_reset_selection_state(void* receiver, void*) noexcept {
 
 void* __fastcall default_resolve_selected_record(
     void* receiver, void*, std::int32_t index) noexcept {
-  using Entry = void*(__fastcall*)(void*, void*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463F9CU))(
-      receiver, nullptr, index);
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      lookup_action_record(receiver, nullptr, index)));
 }
 
 void __fastcall default_apply_selected_record(

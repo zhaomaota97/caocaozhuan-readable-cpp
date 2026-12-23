@@ -3,6 +3,7 @@
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_control_text.hpp>
 #include <caocao/native/window_paint_forwarders.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -79,12 +80,9 @@ std::uint32_t __cdecl system_draw_text(
     void* device_context, const char* text, std::int32_t count,
     std::uint32_t flags, std::uint32_t color, void* rectangle,
     void* parameters, std::int32_t shadow) noexcept {
-  using Entry = std::uint32_t (__cdecl*)(
-      void*, const char*, std::int32_t, std::uint32_t, std::uint32_t,
-      void*, void*, std::int32_t) noexcept;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00471411U))(
-      device_context, text, count, flags, color, rectangle, parameters,
-      shadow);
+  return static_cast<std::uint32_t>(draw_window_control_text(
+      device_context, text, count, flags, color,
+      static_cast<NativeControlRectangle*>(rectangle), parameters, shadow));
 }
 
 void* fixed_sound_state() noexcept {

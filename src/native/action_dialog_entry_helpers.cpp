@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_entry_helpers.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/action_window_constructors.hpp>
 #include <caocao/native/game_record.hpp>
 
@@ -17,9 +18,8 @@ constexpr std::size_t kActionSlotStride = 8U;
 
 void* __fastcall select_entry(
     void* receiver, void* unused_edx, std::int32_t index) noexcept {
-  using Entry = void*(__fastcall*)(void*, void*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463F9CU))(
-      receiver, unused_edx, index);
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      lookup_action_record(receiver, unused_edx, index)));
 }
 
 std::uint32_t __cdecl condition_value(

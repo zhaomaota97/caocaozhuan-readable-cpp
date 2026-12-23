@@ -1,6 +1,7 @@
 #include <caocao/native/action_restore_sequence.hpp>
 
 #include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/dialog_display.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
@@ -63,11 +64,7 @@ void __fastcall default_refresh_restored_map(
 std::uint32_t __cdecl default_display_unit_text(
     const std::uint8_t* text, std::uint32_t action_index,
     std::uint32_t mode) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(
-      const std::uint8_t*, std::uint32_t, std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042D5F1U))(
-      text, action_index, mode);
+  return display_dialog_text(text, action_index, mode);
 }
 
 std::uint32_t __fastcall default_restore(

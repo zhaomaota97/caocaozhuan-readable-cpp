@@ -5,6 +5,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_title_scene.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
 namespace caocao::native {
@@ -21,9 +22,6 @@ constexpr char kInvalidState[] =
 constexpr char kInvalidFriendlyTarget[] =
     "\xB2\xBB\xC4\xDC\xB6\xD4\xCE\xD2\xB7\xBD\xB2\xBF\xB6\xD3\xCA\xB9"
     "\xD3\xC3\xA1\xA3";
-
-using RawMessage = std::uint32_t(__cdecl*)(
-    std::int32_t, const char*) noexcept;
 
 const void* address_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
@@ -71,8 +69,9 @@ std::uint32_t default_selection_key_group(std::uint32_t value) noexcept {
 
 std::uint32_t default_message(
     std::int32_t level, const char* format) noexcept {
-  return reinterpret_cast<RawMessage>(
-      static_cast<std::uintptr_t>(0x0042F699U))(level, format);
+  return execute_title_menu_action(
+      static_cast<std::uint32_t>(level),
+      reinterpret_cast<const std::uint32_t*>(format));
 }
 
 std::uint32_t default_target_range(

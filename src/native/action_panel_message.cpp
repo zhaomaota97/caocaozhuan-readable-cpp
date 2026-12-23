@@ -85,10 +85,9 @@ void __cdecl default_refresh_window(void* window) noexcept {
 void __cdecl default_draw_control_135(
     void* device_context, void* rectangle, std::uint32_t mode,
     void* parameters, void* clip) noexcept {
-  using Entry = void (__cdecl*)(
-      void*, void*, std::uint32_t, void*, void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00471981U))(
-      device_context, rectangle, mode, parameters, clip);
+  draw_window_owner_draw_default(
+      device_context, rectangle, static_cast<std::int32_t>(mode), parameters,
+      static_cast<std::int32_t*>(clip));
 }
 
 void __cdecl default_draw_control_136(
@@ -102,10 +101,9 @@ void __cdecl default_draw_control_136(
 void __cdecl default_draw_control_138(
     void* device_context, void* rectangle, std::uint32_t mode,
     void* clip) noexcept {
-  using Entry = void (__cdecl*)(
-      void*, void*, std::uint32_t, void*) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047158BU))(
-      device_context, rectangle, mode, clip);
+  draw_window_styled_border_default(
+      device_context, rectangle, static_cast<std::int32_t>(mode),
+      static_cast<std::int32_t*>(clip));
 }
 
 void default_virtual_28(void* object) noexcept {

@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/startup_notice_control.hpp>
 
 #include <array>
@@ -17,11 +18,6 @@ constexpr std::uint32_t kActionRecordBase = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 constexpr std::uint32_t kActionGate = 0x004B3D08U;
 constexpr std::uint32_t kActionQueue = 0x00492F90U;
-
-using RawSuppressed = std::uint8_t (__fastcall*)(void*, void*) noexcept;
-using RawQueue = void (__fastcall*)(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept;
-using RawDrain = void (__fastcall*)(void*, void*) noexcept;
 
 void* address_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
@@ -45,9 +41,7 @@ const std::uint8_t* __cdecl default_unit_record(
 }
 
 std::uint8_t __fastcall default_suppressed(void*, void*) noexcept {
-  return reinterpret_cast<RawSuppressed>(
-      static_cast<std::uintptr_t>(0x0044F9A0U))(
-          address_pointer(kActionGate), nullptr);
+  return field_u8_default_class_table_byte(address_pointer(kActionGate));
 }
 
 std::uint8_t __fastcall default_unit_state(
@@ -74,9 +68,7 @@ std::uint8_t* __fastcall default_copy_coordinates(
 void __fastcall default_queue_notification(
     void* queue, void*, std::uint32_t identity, std::uint32_t x,
     std::uint32_t y) noexcept {
-  reinterpret_cast<RawQueue>(
-      static_cast<std::uintptr_t>(0x0045B910U))(
-          queue, nullptr, identity, x, y);
+  (void)forward_run_slot_6(queue, nullptr, identity, x, y);
 }
 
 void __fastcall default_drain_notifications(void* receiver, void*) noexcept {

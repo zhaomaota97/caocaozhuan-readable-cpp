@@ -8,6 +8,8 @@
 #include <caocao/native/action_unit_movement_sequence.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/unit_property_action.hpp>
+#include <caocao/native/unit_slot_action.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -27,9 +29,7 @@ void __fastcall default_movement(void* state, void* unused_edx) noexcept {
 }
 
 void __fastcall default_property(void* state, void* unused_edx) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041CF61U))(
-      state, unused_edx);
+  prepare_unit_property_action(state, unused_edx);
 }
 
 void __fastcall default_class_change(void* state, void* unused_edx) noexcept {
@@ -37,9 +37,7 @@ void __fastcall default_class_change(void* state, void* unused_edx) noexcept {
 }
 
 void __fastcall default_slot(void* state, void* unused_edx) noexcept {
-  using Entry = void(__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041D3D9U))(
-      state, unused_edx);
+  prepare_unit_slot_action(state, unused_edx);
 }
 
 void __fastcall default_item(void* state, void* unused_edx) noexcept {

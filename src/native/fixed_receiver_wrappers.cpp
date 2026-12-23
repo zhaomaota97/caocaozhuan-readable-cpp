@@ -1,5 +1,6 @@
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 
+#include <caocao/native/avi_playback.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/menu_state.hpp>
@@ -10,7 +11,9 @@
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
+#include <caocao/native/status_window_setup.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 #include <caocao/native/window_hide_sequence.hpp>
 #include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
@@ -140,9 +143,8 @@ std::uint32_t __cdecl update_menu_adapter(std::uint32_t value) noexcept {
 
 std::uint32_t __fastcall clear_status_window(
     void* receiver, void*) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041A0C0U))(receiver, nullptr);
+  set_low_four_bits(receiver, nullptr);
+  return 0U;
 }
 
 std::uint32_t __cdecl finish_window_palette_adapter() noexcept {
@@ -161,9 +163,8 @@ std::uint32_t __cdecl restore_normal_window_adapter() noexcept {
 
 std::uint32_t __fastcall close_fixed_dialogs_adapter(
     void* receiver, void*) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00419FE2U))(receiver, nullptr);
+  close_status_dialogs(receiver, nullptr);
+  return 0U;
 }
 
 std::uint32_t __cdecl restore_window_layout_adapter() noexcept {
@@ -178,9 +179,9 @@ std::uint32_t __cdecl hide_child_windows_adapter() noexcept {
 
 std::uint32_t __fastcall stop_fixed_sound_adapter(
     void* receiver, void*) noexcept {
-  using RawEntry = std::uint32_t(__fastcall*)(void*, void*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00474652U))(receiver, nullptr);
+  stop_direct_sound_play_direct_sound(
+      static_cast<DirectSoundState*>(receiver));
+  return 0U;
 }
 
 std::uint32_t __cdecl close_fixed_video_adapter(std::uint32_t value) noexcept {
@@ -205,21 +206,15 @@ std::uint32_t __stdcall destroy_window_adapter(void* window) noexcept {
 }
 
 std::uint32_t __cdecl exit_game_adapter(std::uint32_t value) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00481630U))(value);
+  return exit_dispatch_run_slot_1(value);
 }
 
 std::uint32_t __cdecl compact_primary_audio() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00476870U))();
+  return invoke_fixed_default_compact_text();
 }
 
 std::uint32_t __cdecl compact_secondary_audio() noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00476882U))();
+  return invoke_fixed_default_wait();
 }
 
 std::uint32_t __cdecl pump_mouse_messages() noexcept {
@@ -230,12 +225,13 @@ std::uint32_t __cdecl pump_mouse_messages() noexcept {
 std::uint32_t __cdecl configure_mci_audio(
     std::uint32_t first, std::uint32_t second, std::uint32_t third,
     std::uint32_t fourth, std::uint32_t fifth) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(
-      std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
-      std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0041F862U))(
-          first, second, third, fourth, fifth);
+  (void)play_avi(
+      fixed_string_state().data(),
+      reinterpret_cast<void*>(game_window_handle()),
+      static_cast<std::uint16_t>(first), static_cast<std::int32_t>(second),
+      static_cast<std::int32_t>(third), static_cast<std::int32_t>(fourth),
+      0U, fifth);
+  return 0U;
 }
 
 std::uint32_t __cdecl initialize_scene_layout(

@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
 #include <caocao/native/scene_group_record_addition.hpp>
 #include <caocao/native/scene_lifecycle_members.hpp>
 #include <caocao/native/scene_record_addition.hpp>
@@ -84,10 +85,9 @@ std::uint8_t __fastcall default_movement(
 
 void __cdecl default_configure_camera(
     std::uint32_t x, std::uint32_t y) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0045503FU))(
-      reinterpret_cast<void*>(kCamera), nullptr, x, y);
+  set_map_origin(
+      reinterpret_cast<void*>(kCamera), nullptr,
+      static_cast<std::uint8_t>(x), static_cast<std::uint8_t>(y));
 }
 
 std::uintptr_t __fastcall default_lookup(
@@ -202,6 +202,11 @@ constexpr SceneGroupRecordAdditionDependencies kGroupDependencies = {
     &default_screen_height,
     &default_add_records,
 };
+
+const SceneGroupRecordAdditionDependencies&
+scene_group_record_addition_dependencies() noexcept {
+  return kGroupDependencies;
+}
 
 std::uint8_t __cdecl default_add_record(
     void* scene, std::uint32_t unit_index) noexcept {

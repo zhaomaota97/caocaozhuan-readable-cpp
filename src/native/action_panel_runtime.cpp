@@ -1,7 +1,9 @@
 #include <caocao/native/action_panel_runtime.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/action_row_paint.hpp>
 #include <caocao/native/bitmap_surface_cleanup_wrappers.hpp>
+#include <caocao/native/dialog_owner_chain.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
@@ -242,10 +244,9 @@ std::int32_t __stdcall default_get_client_rect(
 
 void __fastcall default_begin_suppressed_layout(
     void* object, void*, std::uint32_t first, std::uint32_t second) noexcept {
-  using Entry = void (__fastcall*)(void*, void*, std::uint32_t,
-                                  std::uint32_t) noexcept;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463D83U))(
-      object, nullptr, first, second);
+  (void)insert_action_request(
+      object, nullptr, first,
+      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(second)));
 }
 
 void __fastcall default_end_suppressed_layout(
@@ -290,9 +291,8 @@ std::int32_t __stdcall default_lock_window_update(void* window) noexcept {
 }
 
 void* __cdecl default_find_dialog_owner(void* window) noexcept {
-  using Entry = void* (__cdecl*)(void*) noexcept;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046E7E6U))(
-      window);
+  return find_dialog_owner(static_cast<std::int32_t>(
+      reinterpret_cast<std::uintptr_t>(window)));
 }
 
 std::int32_t __stdcall default_show_window(

@@ -62,6 +62,11 @@ constexpr SceneCompositionRenderDependencies kDefaultDependencies = {
 
 }  // namespace
 
+const SceneCompositionRenderDependencies&
+scene_composition_render_dependencies() noexcept {
+  return kDefaultDependencies;
+}
+
 std::uintptr_t __cdecl scene_composition_exception_cleanup(
     void* object,
     const SceneCompositionRenderDependencies& dependencies) noexcept {

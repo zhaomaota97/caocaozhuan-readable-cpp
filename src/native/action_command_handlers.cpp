@@ -6,9 +6,12 @@
 #include <caocao/native/campaign_transition_overlay.hpp>
 #include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/dialog_pause_layout.hpp>
+#include <caocao/native/dialog_display.hpp>
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/dialog_icon_render.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/fixed_receiver_wrappers.hpp>
 #include <caocao/native/fixed_scene_unit_mode.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -19,6 +22,7 @@
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/startup_title_scene.hpp>
 #include <caocao/native/status_render.hpp>
 #include <caocao/native/status_records.hpp>
 #include <caocao/native/text_scanning.hpp>
@@ -96,19 +100,14 @@ std::uint8_t* __cdecl default_copy_text(
 
 std::uint32_t __cdecl default_runtime_text(
     std::uint32_t level, const char* text) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(std::int32_t, const char*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042F699U))(
-      static_cast<std::int32_t>(level), text);
+  return execute_title_menu_action(
+      level, reinterpret_cast<const std::uint32_t*>(text));
 }
 
 std::uint32_t __cdecl default_display_text(
     const std::uint8_t* text, std::uint32_t first,
     std::uint32_t second) noexcept {
-  using RawEntry = std::uint32_t(__cdecl*)(
-      const std::uint8_t*, std::uint32_t, std::uint32_t);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042D5F1U))(text, first, second);
+  return display_dialog_text(text, first, second);
 }
 
 void __cdecl default_transform_notice_text(const char* text) noexcept {
@@ -153,9 +152,7 @@ void __cdecl default_apply_status_text(
 }
 
 void __cdecl default_set_scenario_mode(std::uint32_t value) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0042F754U))(value);
+  exit_title_scene(value);
 }
 
 void __cdecl default_release_fixed_action_command_handlers_slot_1(
@@ -186,12 +183,8 @@ void __cdecl default_restore_fixed() noexcept {
 
 std::uint8_t* __cdecl default_copy_text_to_fixed(
     const std::uint8_t* source) noexcept {
-  using RawEntry = std::uint8_t*(__fastcall*)(
-      void*, void*, std::uint8_t*, const std::uint8_t*);
-  return reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x004179A5U))(
+  return copy_text_until_line_marker(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00492F90U)),
-      nullptr,
       reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(0x00496CA0U)),
       source);
 }
@@ -223,18 +216,16 @@ void __cdecl default_apply_fixed_window_value(
 
 void __cdecl default_select_runtime_mode(
     std::uint32_t value) noexcept {
-  using RawEntry = void(__cdecl*)(std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x0042B7C6U))(
-      value);
+  (void)select_startup_scene(value);
 }
 
 void __cdecl default_select_fixed_direct_sound(
     std::uint32_t first, std::uint32_t second) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00474A07U))(
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B69B0U)),
-      nullptr, first, second);
+  play_direct_sound_selector(
+      reinterpret_cast<DirectSoundState*>(
+          static_cast<std::uintptr_t>(0x004B69B0U)),
+      nullptr, static_cast<std::int32_t>(first),
+      static_cast<std::int32_t>(second));
 }
 
 void __cdecl default_apply_status_pair(
@@ -253,12 +244,9 @@ void __cdecl default_build_pause_pair(
 
 void __cdecl default_apply_action_record_byte(
     std::uint32_t index, std::uint32_t value) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t);
-  const auto record = static_cast<std::uintptr_t>(0x004A1B68U) +
-      static_cast<std::uint16_t>(index) * 0x48U;
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00418C50U))(
-      reinterpret_cast<void*>(record), nullptr, value);
+  auto* const record = differential_action_record(
+      static_cast<std::uint16_t>(index));
+  record[2] = static_cast<std::uint8_t>(value);
 }
 
 constexpr ActionCommandHandlerDependencies kDefaultDependencies = {

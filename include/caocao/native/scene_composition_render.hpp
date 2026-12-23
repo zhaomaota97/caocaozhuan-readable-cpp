@@ -40,6 +40,9 @@ struct SceneCompositionRenderDependencies {
   SceneCompositionRaiseEntry raise_exception;
 };
 
+const SceneCompositionRenderDependencies&
+scene_composition_render_dependencies() noexcept;
+
 // Wait for the scene worker, then either reset an
 // inactive scene or render every byte-counted layer in native order. Each layer
 // retains and releases the frame around the surface composition, timing wait,

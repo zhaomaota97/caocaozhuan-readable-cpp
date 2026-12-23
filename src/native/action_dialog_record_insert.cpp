@@ -1,5 +1,6 @@
 #include <caocao/native/action_dialog_record_insert.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/campaign_transition_followup_actions.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -28,9 +29,7 @@ std::uint32_t __fastcall current_action_dialog_record_insert_dependencies(void* 
 
 void __fastcall submit(
     void* receiver, void*, std::uint32_t current, void* record) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00463D83U))(
-      receiver, nullptr, current, record);
+  (void)insert_action_request(receiver, nullptr, current, record);
 }
 
 std::uint8_t __fastcall default_count_entries(

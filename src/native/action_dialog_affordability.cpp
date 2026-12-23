@@ -6,6 +6,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/text_dialog_dispatch.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstddef>
@@ -76,10 +77,8 @@ std::uint32_t __fastcall default_field(
 std::uint32_t __cdecl default_display(
     void* window, std::uint32_t object, const char* text,
     std::int32_t mode) noexcept {
-  using Entry = std::uint32_t (__cdecl*)(void*, std::uint32_t,
-                                          const char*, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0046D9A4U))(
-      window, object, text, mode);
+  return dispatch_text_dialog(
+      window, object, reinterpret_cast<const std::uint16_t*>(text), mode);
 }
 
 void __fastcall default_begin_update(void* object, void*) noexcept {

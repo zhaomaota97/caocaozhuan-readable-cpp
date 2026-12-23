@@ -1,6 +1,7 @@
 #include <caocao/native/action_data_loading.hpp>
 
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/progress_resource_loading.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -39,13 +40,10 @@ std::uint8_t* default_decode_unit(
 
 const void* default_load_resource(
     const void* resource_name, std::int32_t mode) noexcept {
-  using RawLoad = std::uint32_t(__cdecl*)(
-      const void*, std::int32_t, void*);
   const auto loaded_holder = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(kLoadedBufferAddress));
-  const auto result = reinterpret_cast<RawLoad>(
-      static_cast<std::uintptr_t>(0x0041B51EU))(
-          resource_name, mode, loaded_holder);
+  const auto result = load_progress_resource(
+      static_cast<const char*>(resource_name), mode, loaded_holder);
   if (result == 0U) return nullptr;
   return *reinterpret_cast<const void* const*>(loaded_holder);
 }

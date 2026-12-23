@@ -25,6 +25,9 @@ struct SceneGroupRecordAdditionDependencies {
   SceneGroupAddRecordsEntry add_records;
 };
 
+const SceneGroupRecordAdditionDependencies&
+scene_group_record_addition_dependencies() noexcept;
+
 // Convert up to the low-eight-bit requested count
 // of scene object IDs into tile-origin screen positions, offset each pair by
 // 0x18, retain only positions inside the original signed screen bounds, and
