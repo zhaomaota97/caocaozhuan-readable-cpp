@@ -11777,3 +11777,26 @@ python tools\run_item_use_commit_differential.py `
   --output verification\item-use-commit.json
 ```
 
+The packed scene effect dispatcher `dispatch_packed_scene_effect`
+(`0x0041405B`) passes 16 native snapshots. The quiet worker executes the shipped
+cdecl command while redirecting selector reads, optional map focusing, tile
+origin resolution, signed viewport extents, event presentation, MEFF palette and
+resource operations, scene reset and MCALL event loading to ordered recording
+callbacks. Coverage includes every selector sentinel, absent effect, high-word
+truncation, non-center and centered paths, negative and boundary coordinates,
+the event-scene and MCALL branches, and MEFF append results that render or skip
+rendering. Native execution corrected two source-level assumptions: event
+presentation takes two cdecl coordinates with the fixed scene selected inside
+the implementation, and both resource and MCALL effect indices truncate to the
+low byte before use. The focused C++ test passes all sixteen snapshots. Output
+SHA-256 is
+`28e5a44f4ae0a81c50d6703e312a4283b10df311ef02d92a55884068c100e781`.
+
+```powershell
+python tools\run_packed_scene_effect_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\packed_scene_effect_probe.exe `
+  --output verification\packed-scene-effect.json
+```
+

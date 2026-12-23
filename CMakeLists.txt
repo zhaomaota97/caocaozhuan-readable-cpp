@@ -439,6 +439,7 @@ add_library(caocao_core
   src/native/action_candidate_choice_command.cpp
   src/native/action_candidate_commit.cpp
   src/native/item_use_commit.cpp
+  src/native/packed_scene_effect.cpp
   src/native/action_terrain_edit_command.cpp
   src/native/action_unit_blink_command.cpp
   src/native/action_three_slot_update_command.cpp
@@ -4536,6 +4537,19 @@ if(BUILD_TESTING)
   target_compile_definitions(item_use_commit_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME item_use_commit COMMAND item_use_commit_test)
+
+  add_executable(packed_scene_effect_probe
+    tests/support/packed_scene_effect_probe.cpp)
+  target_link_libraries(packed_scene_effect_probe PRIVATE caocao_core)
+  target_include_directories(packed_scene_effect_probe PRIVATE tests/support)
+
+  add_executable(packed_scene_effect_test
+    tests/packed_scene_effect_test.cpp)
+  target_link_libraries(packed_scene_effect_test PRIVATE caocao_core)
+  target_include_directories(packed_scene_effect_test PRIVATE tests/support)
+  target_compile_definitions(packed_scene_effect_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME packed_scene_effect COMMAND packed_scene_effect_test)
 
   add_executable(action_terrain_edit_command_probe
     tests/support/action_terrain_edit_command_probe.cpp)

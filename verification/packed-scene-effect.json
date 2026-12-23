@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "packed-scene-effect",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "71976d4552588c913e8fc23ca31665b05d292f1096dfb1f2fd026800ca8f4b2c",
+  "vectorCount": 16,
+  "outputSha256": "28e5a44f4ae0a81c50d6703e312a4283b10df311ef02d92a55884068c100e781",
+  "functions": [
+    "0x0041405B"
+  ]
+}
