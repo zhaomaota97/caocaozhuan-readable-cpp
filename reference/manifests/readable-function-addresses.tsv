@@ -1356,3 +1356,4 @@ address	name
 0X004848F0	lookup_ansi_character_flags
 0X00484990	map_ansi_character_type
 0X00484690	map_ansi_string_case
+0X00480638	initialize_display_format_state

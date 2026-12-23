@@ -11506,3 +11506,22 @@ python tools\run_side_unit_damage_differential.py `
   --output verification\side-unit-damage.json
 ```
 
+The display-format initializer `initialize_display_format_state`
+(`0x00480638`) passes eight native snapshots. The worker executes the shipped
+no-argument routine, replaces surface initialization, selected-dimension
+resolution, pair initialization and surface-mode selection with ordered
+recording callbacks, and snapshots all thirteen fixed state addresses.
+Coverage includes standard and compact geometry, a non-zero pair value, maximum
+pair and dimension values, all-zero geometry, and width-only and height-only
+variants. Every snapshot compares the complete helper order and final state.
+Output SHA-256 is
+`001dd1514559b31769043a6588bad966750d40190d4a9efe8e8a66aa764f635c`.
+
+```powershell
+python tools\run_display_format_state_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\display_format_state_probe.exe `
+  --output verification\display-format-state.json
+```
+

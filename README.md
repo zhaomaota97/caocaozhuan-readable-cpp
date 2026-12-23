@@ -86,13 +86,28 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-six of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 302 functions: 83 in the main module, 108 in
+The remaining inventory is 301 functions: 82 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The display-format initializer `initialize_display_format_state` is now
+differential-verified with eight native snapshots. The suite covers standard,
+compact, non-zero-pair, maximum-pair, high, zero, wide-only and tall-only
+dimensions. Every snapshot compares the ordered surface, dimension, pair and
+mode events together with all thirteen fixed state addresses. Output SHA-256 is
+`001dd1514559b31769043a6588bad966750d40190d4a9efe8e8a66aa764f635c`.
+
+```powershell
+python tools\run_display_format_state_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\display_format_state_probe.exe `
+  --output verification\display-format-state.json
+```
 
 The child-window resource initializer `initialize_window_resources` is now
 differential-verified with forty-one native snapshots. Every one of the
