@@ -1,0 +1,10 @@
+case	variant	expanded	candidates	scores	packed
+expansion_fails	01	ff	-	-	abcd
+first_candidate_out_of_range	01	01	73,01	20,30	0102
+ascending_scores	01	01	01,02,03	10,20,30	0b0c
+descending_scores	01	01	01,02,03	30,20,10	0b0c
+tied_scores_keep_first	01	01	01,02	20,20	0b0c
+last_candidate_boundary	01	01	72	40	ff00
+all_zero_scores	02	01	01,02,72	00,00,00	3456
+high_score_wrap	03	01	05,06	ff,fe	ffff
+unsorted_maximum	04	01	09,04,07,02	01,80,7f,ff	0020

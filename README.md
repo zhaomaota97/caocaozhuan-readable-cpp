@@ -3502,3 +3502,15 @@ and then refreshes the map region and render in fixed receiver order. The
 vectors include empty and multiple matches, index `0x72`, exclusion of index
 `0x73`, and the complete map-call suffix. Output SHA-256 is
 `a57d9a01dadf0ee7a78834c97339ddfeee0c2761432544a0ed9253a0113c7ddf`.
+
+The action-range extension selector `action_range_extension_score` is
+differential-verified with nine native snapshots. It expands the supplied
+range shape, walks the shared candidate list through the inclusive `0x72`
+boundary, scores every candidate, and retains the first strictly greatest
+low-byte result together with that candidate index. The vectors cover an empty
+or failed expansion, an immediate out-of-range candidate, ascending and
+descending scores, ties, zero scores, high scores and an unsorted maximum.
+Native execution exposed that the score callback receives a partially
+undefined high word from the candidate cursor, while only the low 16-bit packed
+coordinate is semantically consumed. Output SHA-256 is
+`5af32e25db577f2b726acad8b25e4555ae2e3cee3251c2269548dde3eb1ddacc`.
