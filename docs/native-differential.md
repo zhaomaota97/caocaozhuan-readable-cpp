@@ -9693,3 +9693,24 @@ python tools\run_startup_logo_text_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\startup_logo_text_probe.exe `
   --output verification\startup-logo-text.json
 ```
+
+The final startup frame `render_startup_logo_frame` (`0x00431A3E`) is
+differential-verified with eight native snapshots. The harness executes the
+shipped routine while replacing resource loading and decode, image containers,
+bitmap and text drawing, surface configuration, string length, palette
+transitions, frame retain/release and timing. It compares the complete ordered
+trace for pages zero through three and high page bytes, including resource-open
+failure and wrapped title and author lengths.
+
+Native execution corrected the author shadow bottom from `0x110` to `0x111` and
+the outline rectangle from `(0x7F,0xD1,width+0x7F,0x111)` to
+`(0x7F,0xD0,width+0x7F,0x110)`. All snapshots match with output SHA-256
+`2c9d5d183d34993d71ef5f2bb3906fea5a247ddff697f7c243771098df51032d`.
+
+```powershell
+python tools\run_startup_logo_frame_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\startup_logo_frame_probe.exe `
+  --output verification\startup-logo-frame.json
+```

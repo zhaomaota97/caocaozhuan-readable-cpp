@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-logo-frame",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "650facdd9dff2b65ad0e73edf0190c3cec1bbb2709e04903a2db7c2c65e7f42a",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "2c9d5d183d34993d71ef5f2bb3906fea5a247ddff697f7c243771098df51032d",
+  "functions": [
+    "0x00431A3E"
+  ]
+}

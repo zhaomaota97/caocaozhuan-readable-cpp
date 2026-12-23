@@ -655,7 +655,7 @@ void __cdecl render_startup_logo_frame(std::uint8_t page) noexcept {
   const auto author_length = hooks.string_length(kAuthorName.data());
   const std::int32_t author_shadow[4] = {
       0x80, 0xD1, static_cast<std::int32_t>(author_length * 0x20U + 0x80U),
-      0x110};
+      0x111};
   const std::int32_t author[4] = {
       0x80, 0xD0, static_cast<std::int32_t>(author_length * 0x20U + 0x80U),
       0x110};
@@ -663,8 +663,8 @@ void __cdecl render_startup_logo_frame(std::uint8_t page) noexcept {
   hooks.draw_oriented_text(
       author_shadow, 0x20, 0x40, kAuthorName.data(), 0U, 1U, 0U);
   const std::int32_t author_outline[4] = {
-      0x7F, 0xD1, static_cast<std::int32_t>(author_length * 0x20U + 0x7FU),
-      0x111};
+      0x7F, 0xD0, static_cast<std::int32_t>(author_length * 0x20U + 0x7FU),
+      0x110};
   hooks.configure_secondary(4U, 0x15U, 0U);
   hooks.draw_oriented_text(
       author_outline, 0x20, 0x40, kAuthorName.data(), 0U, 1U, 0U);

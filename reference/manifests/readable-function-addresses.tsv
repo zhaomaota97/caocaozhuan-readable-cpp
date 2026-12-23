@@ -448,6 +448,7 @@ address	name
 0X00434D33	run_campaign_transition_unit_table
 0X00434F84	initialize_campaign_transition
 0X00431504	render_startup_logo_text
+0X00431A3E	render_startup_logo_frame
 0X004350C0	dispatch_byte_pair
 0X004351DA	evaluate_unit_relative_direction
 0X00435829	select_unit_action_image

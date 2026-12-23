@@ -3239,6 +3239,12 @@ if(BUILD_TESTING)
   target_include_directories(startup_logo_text_probe
     PRIVATE tests/support)
 
+  add_executable(startup_logo_frame_probe
+    tests/support/startup_logo_frame_probe.cpp)
+  target_link_libraries(startup_logo_frame_probe PRIVATE caocao_core)
+  target_include_directories(startup_logo_frame_probe
+    PRIVATE tests/support)
+
   add_executable(startup_credits_splash_probe
     tests/support/startup_credits_splash_probe.cpp)
   target_link_libraries(startup_credits_splash_probe PRIVATE caocao_core)
