@@ -1,7 +1,15 @@
 #include <caocao/native/unit_record_effect.hpp>
 
+#include <caocao/native/action_data_loading.hpp>
+#include <caocao/native/action_growth_row.hpp>
+#include <caocao/native/action_record_average_level.hpp>
+#include <caocao/native/action_value_display.hpp>
+#include <caocao/native/draw_state_wrappers.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/progress_resource_loading.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #include <array>
 #include <cstdint>
@@ -13,129 +21,105 @@ constexpr std::uint32_t kActionRecordLimit = 0x200U;
 constexpr std::uint32_t kProgressThreshold = 0x32U;
 
 bool __cdecl default_configuration_is_clear(std::uint32_t index) noexcept {
-  using Entry = bool(__cdecl*)(std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041A190U))(
-      index);
+  return action_record_configuration_is_clear(index);
 }
 
 void* __fastcall default_read_coordinate(
     void* action_record, void* unused_edx, std::uint8_t* output,
     std::uint32_t selector) noexcept {
-  using Entry = void*(__fastcall*)(
-      void*, void*, std::uint8_t*, std::uint32_t);
   (void)unused_edx;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040E030U))(
-      action_record, nullptr, output, selector);
+  const auto* const record = static_cast<const std::uint8_t*>(action_record);
+  const auto offset = static_cast<std::size_t>(selector & 0xFFU) * 3U + 0x2EU;
+  output[0] = record[offset];
+  output[1] = record[offset + 1U];
+  output[2] = record[offset + 2U];
+  return output;
 }
 
 void __fastcall default_clear_direction(
     void* action_record, void* unused_edx, std::uint32_t selector) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
   (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00407DC4U))(
-      action_record, nullptr, selector);
+  fill_indexed_triplet_ff(action_record, selector);
 }
 
 void __fastcall default_update_gauge(
     void* gauge_state, void* unused_edx,
     std::uint32_t packed_coordinate) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
-  (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040D910U))(
-      gauge_state, nullptr, packed_coordinate);
+  (void)insert_triplet(gauge_state, unused_edx, packed_coordinate);
 }
 
 void __fastcall default_set_configuration(
     void* action_record, void* unused_edx, std::uint32_t value) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
   (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040DFB0U))(
-      action_record, nullptr, value);
+  store_u8_default_store_state(action_record, value);
 }
 
 std::uint32_t __cdecl default_read_amount() noexcept {
-  using Entry = std::uint32_t(__cdecl*)();
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040C14FU))();
+  return average_action_record_level();
 }
 
 std::uint32_t __cdecl default_add_clamped(
     std::uint32_t value, std::uint32_t amount,
     std::uint32_t limit) noexcept {
-  using Entry = std::uint32_t(__cdecl*)(
-      std::uint32_t, std::uint32_t, std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047FA89U))(
-      value, amount, limit);
+  return signed_saturating_sum(value, amount, limit);
 }
 
 std::uint32_t __cdecl default_subtract_clamped(
     std::uint32_t value, std::uint32_t amount) noexcept {
-  using Entry = std::uint32_t(__cdecl*)(std::uint32_t, std::uint32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0047FA9EU))(
-      value, amount);
+  return unsigned_saturating_subtract(value, amount);
 }
 
 void* __fastcall default_select_image(
     void* image_context, void* unused_edx) noexcept {
-  using Entry = void*(__fastcall*)(void*, void*);
   (void)unused_edx;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040E090U))(
-      image_context, nullptr);
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      container_initial_probe(image_context)));
 }
 
 void __cdecl default_format_text(
     void* format, std::uint32_t zero, void* output) noexcept {
-  using Entry = void(__cdecl*)(void*, std::uint32_t, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041B51EU))(
-      format, zero, output);
+  (void)load_progress_resource(
+      static_cast<const char*>(format), static_cast<std::int32_t>(zero), output);
 }
 
 void __cdecl default_append_identifier(
     void* output, std::uint32_t index, std::uint32_t zero) noexcept {
-  using Entry = void(__cdecl*)(void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0041B606U))(
-      output, index, zero);
+  auto* const output_bytes = static_cast<std::uint8_t*>(output);
+  (void)decode_unit_record(
+      differential_action_record(index), static_cast<std::uint16_t>(index),
+      output_bytes + static_cast<std::size_t>(index) * 0x20U,
+      static_cast<std::int32_t>(zero));
 }
 
 std::uint8_t __fastcall default_read_class(
     void* action_record, void* unused_edx) noexcept {
-  using Entry = std::uint8_t(__fastcall*)(void*, void*);
   (void)unused_edx;
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00406610U))(
-      action_record, nullptr);
+  return record_byte_2b(static_cast<const std::uint8_t*>(action_record));
 }
 
 void __fastcall default_reset_status(
     void* action_record, void* unused_edx, std::uint32_t value) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
   (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040E010U))(
-      action_record, nullptr, value);
+  store_u8_invoke_slot_9(action_record, value);
 }
 
 void __fastcall default_store_amount(
     void* action_record, void* unused_edx, std::uint32_t value) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
-  (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x004073B8U))(
-      action_record, nullptr, value);
+  (void)add_action_progress(
+      action_record, unused_edx, static_cast<std::uint8_t>(value), 0);
 }
 
 void __fastcall default_store_class(
     void* action_record, void* unused_edx, std::uint32_t value) noexcept {
-  using Entry = void(__fastcall*)(void*, void*, std::uint32_t);
   (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0040DFF0U))(
-      action_record, nullptr, value);
+  store_u8_invoke_slot_8(action_record, value);
 }
 
 void __fastcall default_set_growth_availability(
     void* action_record, void* unused_edx, std::uint32_t selector,
     std::uint32_t enabled) noexcept {
-  using Entry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  (void)unused_edx;
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00407FE7U))(
-      action_record, nullptr, selector, enabled);
+  prepare_action_growth_row(
+      action_record, unused_edx, selector, static_cast<std::int32_t>(enabled));
 }
 
 constexpr UnitRecordEffectDependencies kDefaultDependencies = {

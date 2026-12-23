@@ -4868,6 +4868,10 @@ if(BUILD_TESTING)
     tests/support/action_data_loading_probe.cpp)
   target_link_libraries(action_data_loading_probe PRIVATE caocao_core)
 
+  add_executable(unit_record_effect_test tests/unit_record_effect_test.cpp)
+  target_link_libraries(unit_record_effect_test PRIVATE caocao_core)
+  add_test(NAME unit_record_effect COMMAND unit_record_effect_test)
+
   add_executable(action_value_display_test
     tests/action_value_display_test.cpp)
   target_link_libraries(action_value_display_test PRIVATE caocao_core)
