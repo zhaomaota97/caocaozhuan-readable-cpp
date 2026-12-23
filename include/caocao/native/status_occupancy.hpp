@@ -58,10 +58,9 @@ std::uint16_t __cdecl check_status_occupancy(
     std::uint16_t x, std::uint16_t y, std::uint16_t width,
     std::uint16_t height, std::uint32_t check_units) noexcept;
 
-// Compare two record coordinates; equal
-// coordinates read object +0x2E, while unequal coordinates invoke the native
-// direction classifier and intentionally discard its return value.
-void __cdecl classify_status_pair_direction(
+// Compare two record coordinates; equal coordinates return object word +0x2E,
+// while unequal coordinates return the native direction classifier's low word.
+std::uint16_t __cdecl classify_status_pair_direction(
     void* first, void* second) noexcept;
 
 // Consider the four directions relative to the

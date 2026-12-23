@@ -304,6 +304,7 @@ add_library(caocao_core
   src/native/side_unit_damage.cpp
   src/native/display_format_state.cpp
   src/native/display_capability_state.cpp
+  src/native/scene_status_selection_update.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3505,6 +3506,21 @@ if(BUILD_TESTING)
     tests/support/display_capability_state_probe.cpp)
   target_link_libraries(display_capability_state_probe PRIVATE caocao_core)
   target_include_directories(display_capability_state_probe
+    PRIVATE tests/support)
+
+  add_executable(scene_status_selection_update_test
+    tests/scene_status_selection_update_test.cpp)
+  target_link_libraries(scene_status_selection_update_test PRIVATE caocao_core)
+  target_include_directories(scene_status_selection_update_test PRIVATE tests)
+  target_compile_definitions(scene_status_selection_update_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_status_selection_update
+    COMMAND scene_status_selection_update_test)
+
+  add_executable(scene_status_selection_update_probe
+    tests/support/scene_status_selection_update_probe.cpp)
+  target_link_libraries(scene_status_selection_update_probe PRIVATE caocao_core)
+  target_include_directories(scene_status_selection_update_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test

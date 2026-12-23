@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-nine of 2,968 behaviour-bearing native
+Two thousand six hundred seventy of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 299 functions: 80 in the main module, 108 in
+The remaining inventory is 298 functions: 79 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -123,6 +123,23 @@ python tools\run_draw_character_glyph_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\draw_character_glyph_probe.exe `
   --output verification\draw-character-glyph.json
+```
+
+The scene status-selection update `refresh_scene_status_selection` is now
+differential-verified with nine native snapshots. The suite covers the complete
+query early return, unchanged and changed scene status, non-one and low-word-one
+resource results, consumed triggers, the 0x80 index boundary, zero-extended
+0xFFFF, a real selected record and the 0xFFFF record sentinel. Every snapshot
+compares the ordered status, record, pair, save/restore, render, window and
+transition events with all fixed status words. Output SHA-256 is
+`3e779e9fb06f67e9678a860e6db5b801800ee22c5879864e1d547ec8af0f65e2`.
+
+```powershell
+python tools\run_scene_status_selection_update_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_status_selection_update_probe.exe `
+  --output verification\scene-status-selection-update.json
 ```
 
 The display-capability initializer `initialize_display_capabilities` is now

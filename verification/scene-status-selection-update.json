@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-status-selection-update",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a18489650d9fc46c33f2c2fdc03b4142f2a638baeba85958f638b9d2250a5d49",
+  "vectorCount": 9,
+  "snapshotCount": 9,
+  "outputSha256": "3e779e9fb06f67e9678a860e6db5b801800ee22c5879864e1d547ec8af0f65e2",
+  "functions": [
+    "0x004299BD"
+  ]
+}

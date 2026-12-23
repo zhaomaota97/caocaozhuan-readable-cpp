@@ -1360,3 +1360,4 @@ address	name
 0X0048044D	initialize_display_capabilities
 0X004806E4	draw_character_glyph
 0X00480580	optional_callback
+0X004299BD	refresh_scene_status_selection

@@ -4548,7 +4548,10 @@ The status pair-direction path `0x00429AF7` executes through its shipped
 address with eight vectors. The runner replaces the `+0x2E` reader and endpoint
 classifier with trace callbacks, seeds both complete records, and compares the
 exact call path and argument words. Cases cover equal and unequal x/y pairs,
-high-bit coordinates, wrapped values and the equal-coordinate state-read branch:
+high-bit coordinates, wrapped values and the equal-coordinate state-read branch.
+The downstream scene-selection differential also confirms that callers observe
+the final dependent call's low AX word, so the readable implementation now
+returns that value instead of discarding it:
 
 ```powershell
 python tools\run_status_pair_direction_differential.py `
@@ -11562,5 +11565,28 @@ python tools\run_draw_character_glyph_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\draw_character_glyph_probe.exe `
   --output verification\draw-character-glyph.json
+```
+
+The scene status-selection update `refresh_scene_status_selection`
+(`0x004299BD`) passes nine native snapshots. The worker executes the shipped
+no-argument routine, replaces all thirteen dependent entries with ordered
+recording callbacks, seeds every fixed status/selection word, and mutes all
+WINMM and KOEICDA imports. Coverage includes zero and high-only query results,
+unchanged and changed scene status, resource results whose low word is not one
+and exactly one, consumed and clear triggers, an index exactly at 0x80, a
+zero-extended 0xFFFF index, a normal selected record and the 0xFFFF sentinel
+that substitutes record zero. Every snapshot compares the complete ordered
+trace together with the final status, predecessor, trigger, index, selected
+record and restored pair word. Native execution also confirms that the
+pair-classification routine's low return word is observable by this caller even
+though the routine was previously declared void. Output SHA-256 is
+`3e779e9fb06f67e9678a860e6db5b801800ee22c5879864e1d547ec8af0f65e2`.
+
+```powershell
+python tools\run_scene_status_selection_update_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_status_selection_update_probe.exe `
+  --output verification\scene-status-selection-update.json
 ```
 

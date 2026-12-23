@@ -265,7 +265,7 @@ std::uint16_t __cdecl check_status_occupancy(
   return 1U;
 }
 
-void __cdecl classify_status_pair_direction(
+std::uint16_t __cdecl classify_status_pair_direction(
     void* first, void* second) noexcept {
   auto& access = status_occupancy_dependencies();
   const auto first_x = field_u16_sort_status_objects_slot_1(first);
@@ -273,11 +273,9 @@ void __cdecl classify_status_pair_direction(
   const auto second_x = field_u16_sort_status_objects_slot_1(second);
   const auto second_y = field_u16_sort_status_objects_slot_3(second);
   if (first_x == second_x && first_y == second_y) {
-    (void)access.read_word_status_occupancy_dependencies(first, nullptr);
-    return;
+    return access.read_word_status_occupancy_dependencies(first, nullptr);
   }
-  (void)access.classify_direction(
-      first_x, first_y, second_x, second_y);
+  return access.classify_direction(first_x, first_y, second_x, second_y);
 }
 
 }  // namespace caocao::native
