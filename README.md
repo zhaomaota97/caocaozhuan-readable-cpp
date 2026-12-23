@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred forty-nine of 2,968 behaviour-bearing native
+Two thousand six hundred fifty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 319 functions: 100 in the main module, 108 in
+The remaining inventory is 318 functions: 99 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3850,4 +3850,21 @@ python tools\run_action_text_command_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\action_text_command_probe.exe `
   --output verification\action-text-command.json
+```
+
+The action-unit commit command `dispatch_action_unit_commit_command` is
+differential-verified with seventeen native snapshots. It checks every selector
+read and sentinel, `0xFFFF` mode normalization, non-mode-three early return, the
+low-byte selector and payload truncation consumed by the two commit helpers,
+the fixed receiver, single-unit and rectangular paths, and the corrected
+rectangle mapping: X start/Y start/X end/Y end from the first four selector-four
+values. All seventeen snapshots match with output SHA-256
+`c23d3c6cd98da3ebf20420c2f295495444f6ce8569e1027558394406cb330a21`.
+
+```powershell
+python tools\run_action_unit_commit_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_unit_commit_command_probe.exe `
+  --output verification\action-unit-commit-command.json
 ```

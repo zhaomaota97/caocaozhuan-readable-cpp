@@ -11120,3 +11120,28 @@ python tools\run_action_text_command_differential.py `
   --output verification\action-text-command.json
 ```
 
+The action-unit commit command `dispatch_action_unit_commit_command`
+(`0x004146D4`) is differential-verified with seventeen native snapshots. The
+worker calls the shipped function directly, replaces its selector, mode,
+single-unit commit and rectangular commit edges with ordered callbacks,
+verifies the fixed receiver, and mutes every WINMM and KOEICDA import.
+Coverage includes all eleven selector values in order, every word and dword
+sentinel, sentinel-adjacent values, high selector noise, `0xFFFF` normalization,
+non-mode-three return, both commit forms, the ignored single-commit return and
+all payload bytes.
+
+The assembly-established rectangle order is X start, Y start, X end and Y end
+from the first four selector-four dwords. Partial-register byte pushes contain
+non-contractual high register bits, so both snapshots compare the low byte that
+the commit helper consumes while retaining every meaningful argument. All
+seventeen snapshots match with output SHA-256
+`c23d3c6cd98da3ebf20420c2f295495444f6ce8569e1027558394406cb330a21`.
+
+```powershell
+python tools\run_action_unit_commit_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_unit_commit_command_probe.exe `
+  --output verification\action-unit-commit-command.json
+```
+
