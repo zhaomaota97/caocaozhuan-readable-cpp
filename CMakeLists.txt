@@ -419,6 +419,7 @@ add_library(caocao_core
   src/native/sequence_storage.cpp
   src/native/selector_lifecycle.cpp
   src/native/session_dialog_layout.cpp
+  src/native/session_dialog_procedure.cpp
   src/native/session_dialog_ui.cpp
   src/native/session_detail_background.cpp
   src/native/session_dialog_surfaces.cpp

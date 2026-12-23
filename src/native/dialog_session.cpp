@@ -13,6 +13,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_dialog_procedure.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -23,7 +24,6 @@ namespace {
 constexpr std::uintptr_t kObjectSlot = 0x004b5e84U;
 constexpr std::uintptr_t kValues = 0x004b5e08U;
 constexpr std::uintptr_t kSecondary = 0x004b5e44U;
-constexpr std::uintptr_t kDialogProcedure = 0x0045e87dU;
 constexpr std::uintptr_t kErrorCaption = 0x0048e488U;
 constexpr std::uintptr_t kErrorText = 0x0048e498U;
 constexpr std::size_t kValueCount = 0x1fU;
@@ -477,7 +477,7 @@ void* __cdecl run_game_session_dialog(
   if (dialog_entry != nullptr) {
     dialog_entry(dialog_instance(), reinterpret_cast<const char*>(0xecU),
                  dialog_parent(),
-                 reinterpret_cast<void*>(kDialogProcedure), 0);
+                 reinterpret_cast<void*>(&session_dialog_procedure), 0);
   }
 
   for (std::uint32_t index = 0; index < kCommandCount; ++index) {

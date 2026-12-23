@@ -2,6 +2,7 @@
 
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/dialog_session.hpp>
+#include <caocao/native/session_dialog_procedure.hpp>
 
 #include <algorithm>
 #include <array>
@@ -349,7 +350,8 @@ class DialogSessionHarness {
     self.dialog_resource_matches_ =
         reinterpret_cast<std::uintptr_t>(template_name) == 0xecU;
     self.dialog_procedure_matches_ =
-        reinterpret_cast<std::uintptr_t>(procedure) == 0x0045e87dU;
+        procedure == reinterpret_cast<void*>(
+                         &caocao::native::session_dialog_procedure);
     self.dialog_parameter_matches_ = parameter == 0;
     return 0x12345678;
   }
