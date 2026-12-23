@@ -10606,3 +10606,25 @@ python tools\run_class_action_dialog_initialization_differential.py `
   --output verification\class-action-dialog-initialization.json
 ```
 
+The application event dispatcher `dispatch_application_event`
+(`0x00474C59`) is differential-verified with twenty-two native snapshots. The
+suite compares all command IDs from `0x65` through `0x6E`, the two unknown-ID
+gap paths, the `0x14` no-op, values around and outside the two switch
+boundaries, the application close message, all child-call ordering and
+arguments, and every return value. It also compares the application instance
+and window globals plus the temporary-object identity across construction,
+resource opening and destruction for the `0x9C89`, `0x9CD3`, `0x9CD6` and
+`0x9CD7` paths. Native execution confirmed that resource-`0x14F` and
+resource-`0x14D` helpers retain their no-stack-argument `thiscall` contracts;
+the event window is not forwarded to either helper. All snapshots match with
+output SHA-256
+`aec752d9341f6cfcc907a6f0363e058a6ec578678a3d43e583e6f2e2b8734b44`.
+
+```powershell
+python tools\run_application_event_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\application_event_dispatch_probe.exe `
+  --output verification\application-event-dispatch.json
+```
+

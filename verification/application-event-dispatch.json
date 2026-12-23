@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "application-event-dispatch",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "f5c33639ec2e4ce67311df8bc0b0f29e3326fc844ca61e2d08c18a978783d5a9",
+  "vectorCount": 22,
+  "outputSha256": "aec752d9341f6cfcc907a6f0363e058a6ec578678a3d43e583e6f2e2b8734b44",
+  "functions": [
+    "0x00474C59"
+  ]
+}

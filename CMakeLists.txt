@@ -205,6 +205,7 @@ add_library(caocao_core
   src/native/action_effect_score.cpp
   src/native/action_selection_weight.cpp
   src/native/action_record_refresh.cpp
+  src/native/application_event_dispatch.cpp
   src/native/action_record_apply.cpp
   src/native/action_record_availability.cpp
   src/native/action_record_removal.cpp
@@ -3894,6 +3895,22 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME class_action_dialog_initialization
     COMMAND class_action_dialog_initialization_test)
+
+  add_executable(application_event_dispatch_probe
+    tests/support/application_event_dispatch_probe.cpp)
+  target_link_libraries(application_event_dispatch_probe PRIVATE caocao_core)
+  target_include_directories(application_event_dispatch_probe
+    PRIVATE tests/support)
+
+  add_executable(application_event_dispatch_test
+    tests/application_event_dispatch_test.cpp)
+  target_link_libraries(application_event_dispatch_test PRIVATE caocao_core)
+  target_include_directories(application_event_dispatch_test
+    PRIVATE tests/support)
+  target_compile_definitions(application_event_dispatch_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME application_event_dispatch
+    COMMAND application_event_dispatch_test)
 
   add_executable(action_dialog_command_fill_probe
     tests/support/action_dialog_command_fill_probe.cpp)

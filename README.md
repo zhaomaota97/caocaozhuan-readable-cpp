@@ -3688,3 +3688,20 @@ python tools\run_class_action_dialog_initialization_differential.py `
   --cxx-probe build-win32\Debug\class_action_dialog_initialization_probe.exe `
   --output verification\class-action-dialog-initialization.json
 ```
+
+The application event dispatcher `dispatch_application_event` is
+differential-verified with twenty-two native snapshots. It checks every native
+command ID, the two ignored unknown-ID paths around the compact switch, all
+child-call ordering and arguments, the application instance and window globals,
+zero and maximum input values, and the `0x9C89`, `0x9CD3`, `0x9CD6` and
+`0x9CD7` dialog paths. Temporary objects are checked by identity at construction,
+opening and destruction; every path returns zero. Output SHA-256 is
+`aec752d9341f6cfcc907a6f0363e058a6ec578678a3d43e583e6f2e2b8734b44`.
+
+```powershell
+python tools\run_application_event_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\application_event_dispatch_probe.exe `
+  --output verification\application-event-dispatch.json
+```

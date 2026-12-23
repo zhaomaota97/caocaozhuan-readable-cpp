@@ -999,6 +999,7 @@ address	name
 0X00474BA7	request_program_exit
 0X00474BD7	show_native_error_message
 0X00474C11	confirm_native_message
+0X00474C59	dispatch_application_event
 0X00475620	construct_text_layout_pair
 0X004756A0	destroy_text_composite_object
 0X00475700	construct_nested_window_module_table

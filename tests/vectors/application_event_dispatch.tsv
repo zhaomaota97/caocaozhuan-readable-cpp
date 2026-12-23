@@ -1,0 +1,23 @@
+name window unused message expected
+save 11223344 00000000 00000065 result=00000000 events=29340f09
+finish-load AABBCCDD DEADBEEF 00000066 result=00000000 events=e759a60b
+ignore-fourteen 12345678 00000000 00000014 result=00000000 events=811c9dc5
+ignore-between 12345678 00000000 00000067 result=00000000 events=811c9dc5
+close-application 01020304 50607080 00000068 result=00000000 events=6d3bf2f1
+open-action-panel 11111111 22222222 00000069 result=00000000 events=1bf247f1
+show-status 33333333 44444444 0000006A result=00000000 events=18cda2bc
+open-settings 55555555 66666666 0000006B result=00000000 events=f533f149
+toggle-popup 77777777 88888888 0000006C result=00000000 events=03531912
+refresh-editor 99999999 AAAAAAAA 0000006D result=00000000 events=4896a99d
+select-mode-seven BBBBBBBB CCCCCCCC 0000006E result=00000000 events=d395344c
+ignore-six-f 12345678 00000000 0000006F result=00000000 events=811c9dc5
+small-dialog-null 00000000 FFFFFFFF 00009C89 result=00000000 events=3b02e077
+ignore-9c88 13572468 24681357 00009C88 result=00000000 events=811c9dc5
+ignore-9c8a 13572468 24681357 00009C8A result=00000000 events=811c9dc5
+configuration-ffffffff FFFFFFFF 01020304 00009CD3 result=00000000 events=fadfa77b
+text-layout-dialog 89ABCDEF 0F1E2D3C 00009CD6 result=00000000 events=a0454f86
+nested-dialog 10203040 50607080 00009CD7 result=00000000 events=1d67aba2
+ignore-9cd2 13572468 24681357 00009CD2 result=00000000 events=811c9dc5
+ignore-9cd8 13572468 24681357 00009CD8 result=00000000 events=811c9dc5
+ignore-zero 13572468 24681357 00000000 result=00000000 events=811c9dc5
+ignore-max 89ABCDEF 76543210 FFFFFFFF result=00000000 events=811c9dc5
