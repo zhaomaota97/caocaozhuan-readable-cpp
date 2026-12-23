@@ -11022,3 +11022,29 @@ global retry gate. All snapshots match with output SHA-256
 The recovered default now backs the verified ANSI character-type allocation
 and release boundaries instead of the earlier C runtime approximation.
 
+The CRT signal dispatcher `dispatch_signal_handler` (`0x00484C60`) is
+differential-verified with twelve native snapshots. The worker calls the
+shipped function directly, seeds both the fixed handler slots and the complete
+ten-record secondary-key lookup table, and mutes every WINMM and KOEICDA
+import. Coverage includes out-of-range signals, the ignored-handler value one,
+fixed handlers for signals 2, 15, 21 and 22, registered handlers for signals 4,
+8 and 11, signal-8 context installation, active-signal suspension and
+restoration, and both the full and single-record SIGFPE clear ranges.
+
+Every snapshot compares the exact return dword, ordered handler arguments, all
+four fixed handler slots, the complete three-dword record table, the active
+signal, signal context, range cursor and count, and the registered lookup
+count. The native run also resolves the jump-table boundary that the Ghidra
+pseudocode obscured: signal 22 is a valid fixed-handler case, while signal 11
+uses the registered callback table. All twelve snapshots match with output
+SHA-256
+`2f7731c7a6d8036bb75d807b88e05b4550af51ffe5866dd22286b673a4ce120e`.
+
+```powershell
+python tools\run_signal_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\signal_dispatch_probe.exe `
+  --output verification\signal-dispatch.json
+```
+

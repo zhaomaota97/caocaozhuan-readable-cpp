@@ -253,6 +253,12 @@ RegisteredLookupSnapshot registered_lookup_snapshot() noexcept {
           registered_lookup.records};
 }
 
+RegisteredLookupRecord* registered_lookup_record(
+    std::uint32_t index) noexcept {
+  if (index >= registered_lookup.records.size()) return nullptr;
+  return &registered_lookup.records[index];
+}
+
 void set_differential_game_lookup_value(std::uint32_t address,
                                         std::uint32_t value) noexcept {
   if (address == kDwordTableOutOfImageWord) {

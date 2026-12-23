@@ -1,5 +1,7 @@
 #include <caocao/native/runtime_primitives.hpp>
 
+#include <caocao/native/signal_dispatch.hpp>
+
 #include <cstddef>
 #include <cstring>
 #include <intrin.h>
@@ -26,7 +28,7 @@ std::uint32_t __cdecl exit_aborted_process(std::uint32_t code) noexcept {
 
 constexpr CrtAbortDependencies kDefaultCrtAbortDependencies = {
     &ignore_runtime_abort_notification,
-    &ignore_runtime_abort_notification,
+    &dispatch_signal_handler,
     &exit_aborted_process,
 };
 

@@ -469,6 +469,7 @@ add_library(caocao_core
   src/native/render_frame_counter.cpp
   src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
+  src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
   src/native/unit_status_transfer.cpp
   src/native/scalar_fields.cpp
@@ -8136,6 +8137,18 @@ if(BUILD_TESTING)
     tests/support/runtime_termination_probe.cpp)
   target_link_libraries(runtime_termination_probe PRIVATE caocao_core)
   target_include_directories(runtime_termination_probe PRIVATE tests/support)
+
+  add_executable(signal_dispatch_test tests/signal_dispatch_test.cpp)
+  target_link_libraries(signal_dispatch_test PRIVATE caocao_core)
+  target_include_directories(signal_dispatch_test PRIVATE tests)
+  target_compile_definitions(signal_dispatch_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME signal_dispatch COMMAND signal_dispatch_test)
+
+  add_executable(signal_dispatch_probe
+    tests/support/signal_dispatch_probe.cpp)
+  target_link_libraries(signal_dispatch_probe PRIVATE caocao_core)
+  target_include_directories(signal_dispatch_probe PRIVATE tests/support)
 
   add_executable(unit_status_transfer_test
     tests/unit_status_transfer_test.cpp)

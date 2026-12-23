@@ -98,6 +98,8 @@ std::uint32_t initialization_block_pointer_offset(
 
 GameLookupTableSnapshot game_lookup_table_snapshot() noexcept;
 RegisteredLookupSnapshot registered_lookup_snapshot() noexcept;
+RegisteredLookupRecord* registered_lookup_record(
+    std::uint32_t index) noexcept;
 void set_differential_game_lookup_value(std::uint32_t address,
                                         std::uint32_t value) noexcept;
 void set_differential_registered_lookup_value(std::uint32_t address,

@@ -1267,6 +1267,7 @@ address	name
 0X00484440	allocate_page_block
 0X004845C0	reallocate_page_block
 0X00484E30	allocate_zeroed_block
+0X00484C60	dispatch_signal_handler
 0X00484ED0	rtl_unwind
 0X00484EE0	cleanup_component_from_exception_frame
 0X00421CE5	play_action_effect_sequence

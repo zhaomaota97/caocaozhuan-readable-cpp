@@ -3194,6 +3194,15 @@ checks callback presence, exact call order, the `0x0A`, `0x16` and status-3
 arguments and all returned 32-bit values. Output SHA-256 is
 `b01eede035a9853f9fb9a95d98cf3d3d5d220792a2a3d2aca140f71a5df43a3f`.
 
+The CRT signal dispatcher `dispatch_signal_handler` is differential-verified
+with twelve native snapshots. It checks every supported fixed and registered
+branch, handler value one, invalid signals, SIGFPE's temporary context and
+ascending record clear, active-signal save/restore order, all handler slots and
+the complete lookup table. This recovered the actual jump-table distinction
+that the pseudocode obscured: SIGSEGV uses the registered table while SIGABRT
+uses a fixed slot. Output SHA-256 is
+`2f7731c7a6d8036bb75d807b88e05b4550af51ffe5866dd22286b673a4ce120e`.
+
 The action-dialog command filler `fill_action_command_records` is
 differential-verified with four native snapshots. It compares all `0x11` binding
 queries, the complete `0x88`-byte command buffer, ordered notification and

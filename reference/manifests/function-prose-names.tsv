@@ -170,7 +170,6 @@ address	name	provenance
 0X0045B5FE	queue_unit_action_notification	native-function-comment@3d9c9b61^
 0X0045B700	copy_action_unit_record	native-function-comment@3d9c9b61^
 0X0045F670	field_u32_add_available_actions	differential-probe-handler
-0X0045F8CE	initialize_window_resources	differential-probe-handler
 0X0045FC90	register_small_map_class	differential-probe-handler
 0X0045FE3F	register_unit_select_class	differential-probe-handler
 0X0045FEA8	register_enemy_unit_select_class	differential-probe-handler
@@ -300,7 +299,3 @@ address	name	provenance
 0X0047EABA	write_global_main_slot_1	recovered-call-target-name
 0X0042B941	dispatch_startup_scene	recovered-call-target-name
 0X00425FA8	destroy_cursor_array	recovered-call-target-name
-0X00482CE0	lowercase_narrow_character	character-case-mapping-evidence
-0X004848F0	lookup_ansi_character_flags	native-behaviour-evidence
-0X00484990	map_ansi_character_type	native-behaviour-evidence
-0X00484690	map_ansi_string_case	native-behaviour-evidence
