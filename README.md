@@ -89,7 +89,7 @@ native differential coverage remain unfinished.
 Two thousand five hundred seventy-four of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
 The remaining inventory is 394 functions: 175 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and five
+`AutoDLL.dll` and 111 in `Koeicda.dll`, including five C++ drafts and four
 translated paths still awaiting native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
