@@ -437,6 +437,7 @@ add_library(caocao_core
   src/native/action_unit_reset_command.cpp
   src/native/action_unit_placement_command.cpp
   src/native/action_candidate_choice_command.cpp
+  src/native/action_terrain_edit_command.cpp
   src/native/action_unit_progress_command.cpp
   src/native/action_unit_condition_command.cpp
   src/native/action_unit_map_entry_command.cpp
@@ -4475,6 +4476,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_candidate_choice_command
     COMMAND action_candidate_choice_command_test)
+
+  add_executable(action_terrain_edit_command_probe
+    tests/support/action_terrain_edit_command_probe.cpp)
+  target_link_libraries(action_terrain_edit_command_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_terrain_edit_command_probe
+    PRIVATE tests/support)
+
+  add_executable(action_terrain_edit_command_test
+    tests/action_terrain_edit_command_test.cpp)
+  target_link_libraries(action_terrain_edit_command_test
+    PRIVATE caocao_core)
+  target_include_directories(action_terrain_edit_command_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_terrain_edit_command_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_terrain_edit_command
+    COMMAND action_terrain_edit_command_test)
 
   add_executable(action_unit_progress_command_probe
     tests/support/action_unit_progress_command_probe.cpp)

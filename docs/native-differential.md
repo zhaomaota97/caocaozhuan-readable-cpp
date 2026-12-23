@@ -11647,3 +11647,21 @@ python tools\run_action_candidate_choice_command_differential.py `
   --output verification\action-candidate-choice-command.json
 ```
 
+The terrain-edit action command `dispatch_action_terrain_edit_command`
+(`0x004166EB`) passes 16 native snapshots. The quiet worker executes the
+shipped command, redirects the selector reader and both thiscall terrain
+operations to ordered recording callbacks, and verifies the fixed receiver.
+Coverage includes both selector-`0x26` sentinels, every earlier short circuit,
+both `0xFFFF` normalizations, add/remove selection from only the low mode word,
+high mode bits, coordinate and terrain byte truncation, and both commit paths.
+Output SHA-256 is
+`8edd9792d0906afe8cd801a09924005d8c0d3afdf9eeb205d5037266cd7b9891`.
+
+```powershell
+python tools\run_action_terrain_edit_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_terrain_edit_command_probe.exe `
+  --output verification\action-terrain-edit-command.json
+```
+
