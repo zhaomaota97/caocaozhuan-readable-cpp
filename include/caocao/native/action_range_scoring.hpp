@@ -35,6 +35,12 @@ static_assert(offsetof(ActionRangeSelectionState, aggregate_action) == 0x20);
 static_assert(offsetof(ActionRangeSelectionState, chosen_action) == 0x24);
 static_assert(offsetof(ActionRangeSelectionState, max_score) == 0x2C);
 
+// The complete native action-selection region is shared by range propagation,
+// route restoration and the action panel. Keep one process-wide instance so
+// those recovered routines preserve the original mutation order.
+ActionRangeSelectionState& action_range_selection_state() noexcept;
+void reset_action_range_selection_state() noexcept;
+
 using ActionRangeVariantEntry = std::uint8_t(__fastcall*)(
     const std::uint32_t* object, void* unused_edx) noexcept;
 using ActionRangeExpandEntry = std::uint8_t(__fastcall*)(

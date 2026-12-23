@@ -121,6 +121,7 @@ std::uint8_t global_set_differential_global_value_slot_4 = 0;
 std::uint8_t global_write_global_byte_slot_1 = 0;
 std::uint8_t global_write_global_byte_slot_2 = 0;
 std::uint8_t global_global_palette_stretch_enabled = 0;
+std::uint8_t action_route_activity_state = 0;
 std::uint32_t global_rebuild_text_conversion_tables = 0;
 std::uint32_t global_map_multibyte_case = 0;
 std::uint32_t global_resolve_code_page = 0;
@@ -3903,6 +3904,14 @@ std::uint32_t state_flag() noexcept {
 
 void set_state_flag(std::uint32_t value) noexcept {
   global_set_differential_global_value_slot_8 = value;
+}
+
+std::uint8_t action_route_activity() noexcept {
+  return action_route_activity_state;
+}
+
+void set_action_route_activity(std::uint8_t value) noexcept {
+  action_route_activity_state = value;
 }
 
 std::uint32_t flag_word() noexcept {

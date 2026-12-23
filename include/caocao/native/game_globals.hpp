@@ -539,6 +539,8 @@ std::uint32_t map_resource_selection() noexcept;
 void set_map_resource_selection(std::uint32_t value) noexcept;
 std::uint32_t state_flag() noexcept;
 void set_state_flag(std::uint32_t value) noexcept;
+std::uint8_t action_route_activity() noexcept;
+void set_action_route_activity(std::uint8_t value) noexcept;
 std::uint32_t flag_word() noexcept;
 void set_flag_word(std::uint32_t value) noexcept;
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept;

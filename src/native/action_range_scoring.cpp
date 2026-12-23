@@ -16,7 +16,6 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSelectionState = 0x004B2C20U;
 constexpr std::uintptr_t kCandidateList = 0x004AC748U;
 constexpr std::uintptr_t kBlockContainer = 0x004AAB68U;
 constexpr std::uint32_t kBlockOffset = 0x0640U;
@@ -72,12 +71,14 @@ std::uint8_t __cdecl default_test_bits(
       static_cast<const std::uint8_t*>(object), mask);
 }
 
+ActionRangeSelectionState selection_state{};
+
 const ActionRangeExtensionDependencies kExtensionDefaults = {
     &default_variant,
     &default_expand,
     &default_candidates,
     &default_candidate_score,
-    reinterpret_cast<ActionRangeSelectionState*>(kSelectionState),
+    &action_range_selection_state(),
 };
 
 const ActionRangeBonusDependencies kBonusDefaults = {
@@ -91,7 +92,7 @@ const ActionRangeBonusDependencies kBonusDefaults = {
     &default_test_bits,
     &action_candidate_aggregate,
     &action_tile_bonus,
-    reinterpret_cast<ActionRangeSelectionState*>(kSelectionState),
+    &action_range_selection_state(),
 };
 
 ActionRangeExtensionDependencies extension_dependencies =
@@ -99,6 +100,14 @@ ActionRangeExtensionDependencies extension_dependencies =
 ActionRangeBonusDependencies bonus_dependencies = kBonusDefaults;
 
 }  // namespace
+
+ActionRangeSelectionState& action_range_selection_state() noexcept {
+  return selection_state;
+}
+
+void reset_action_range_selection_state() noexcept {
+  selection_state = {};
+}
 
 ActionRangeExtensionDependencies&
 action_range_extension_dependencies() noexcept {

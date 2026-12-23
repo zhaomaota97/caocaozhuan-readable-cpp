@@ -25,7 +25,6 @@ constexpr std::uint32_t kActionStateStride = 0x46U;
 constexpr std::uintptr_t kUnitRecordBase = 0x004B2C50U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uintptr_t kPrimaryActionList = 0x004AC7ACU;
-constexpr std::uintptr_t kSelectionState = 0x004B2C20U;
 constexpr std::uint8_t kEmpty = 0xFFU;
 
 std::uint8_t* map_storage(std::uint32_t offset) noexcept {
@@ -166,7 +165,7 @@ const ActionRangePropagationDependencies kDefaultDependencies = {
     &default_configuration_class,
     &default_adjacent_opponent,
     &apply_action_range_tile_bonus,
-    reinterpret_cast<ActionRangeSelectionState*>(kSelectionState),
+    &action_range_selection_state(),
 };
 
 ActionRangePropagationDependencies dependencies = kDefaultDependencies;
