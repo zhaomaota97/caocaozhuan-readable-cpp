@@ -11444,3 +11444,27 @@ python tools\run_special_terrain_assembly_differential.py `
   --output verification\special-terrain-assembly.json
 ```
 
+The battle-phase state machine `run_battle_phase_state_machine`
+(`0x0044EEC5`) passes ten native snapshots. The worker executes the shipped
+one-stack-argument thiscall routine, replaces every weather, phase, cleanup,
+title, action-menu and action-record edge with ordered recording callbacks,
+and mutes every WINMM and KOEICDA import. Coverage includes immediate processor
+entry, both limit branches, configured and zero-valued record scans,
+multi-iteration weather updates, phase-five cleanup on the first and later
+phase calls, and nonterminal phase results flowing into the tail processor.
+
+Every snapshot compares the returned byte, state bytes zero through three, the
+cleared dword at `+0x14`, the round-trigger byte, all 35 record reads, the reset
+order and the complete callback trace. The shipped code preserves the trigger
+byte on the limit branch and clears it only inside the iterative branch; the C++
+implementation follows that behavior. Output SHA-256 is
+`b262924e77718a224dd784896887bad6d4b88d62067766345f464eff527190bc`.
+
+```powershell
+python tools\run_battle_phase_state_machine_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_phase_state_machine_probe.exe `
+  --output verification\battle-phase-state-machine.json
+```
+

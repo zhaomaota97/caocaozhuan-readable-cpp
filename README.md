@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred sixty-three of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-four of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 305 functions: 86 in the main module, 108 in
+The remaining inventory is 304 functions: 85 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4078,4 +4078,29 @@ python tools\run_special_terrain_assembly_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\special_terrain_assembly_probe.exe `
   --output verification\special-terrain-assembly.json
+```
+
+The battle-phase state machine `run_battle_phase_state_machine` passes ten
+native snapshots. The worker calls the shipped
+one-stack-argument thiscall routine directly, replaces its thirteen callable
+dependencies with ordered recording callbacks, copies test records into the
+fixed 35-record table at `0x004B2C50`, and mutes every WINMM and KOEICDA import.
+Coverage includes immediate processor entry, both crossed count boundaries that
+take the title-action path, the empty-record scan and configuration-two
+fallback, multi-iteration weather processing, phase-five cleanup, a later
+cleanup pass, and nonterminal phase results flowing into the tail processor.
+
+Every snapshot compares the returned phase byte, state bytes zero through three,
+the cleared dword at `+0x14`, the round-trigger byte, all 35 record reads, reset
+order and the exact callback trace. Native execution corrected the limit branch:
+it does not clear `0x004B4238`; only the iterative path does. All ten snapshots
+match with output SHA-256
+`b262924e77718a224dd784896887bad6d4b88d62067766345f464eff527190bc`.
+
+```powershell
+python tools\run_battle_phase_state_machine_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_phase_state_machine_probe.exe `
+  --output verification\battle-phase-state-machine.json
 ```

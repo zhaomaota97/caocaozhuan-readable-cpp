@@ -1,0 +1,11 @@
+name	state_seed	state_byte	state_index	state_limit	caller_argument	phase_state	phase_set_call	zero_record_count	configuration_byte	tail_state	trigger_initial	record_value
+tail-only	11	02	00	00	00000001	00	00	00	01	09	55	11111111
+break-config-one	21	00	00	00	00000001	00	00	00	01	04	66	11111111
+break-config-two	31	00	00	00	00000001	00	00	00	02	05	77	11111111
+break-three-zero	41	00	00	00	00000001	00	00	03	02	06	88	11111111
+multi-step	51	00	00	03	00000009	00	00	00	02	07	99	11111111
+phase-five-first	61	00	00	03	00000005	05	01	00	02	08	aa	11111111
+phase-five-second	71	00	00	03	00000001	05	02	00	02	09	bb	11111111
+phase-seven	81	00	00	03	00000001	07	01	00	02	0a	cc	11111111
+limit-below-index	91	00	05	00	00000001	00	00	00	02	0b	dd	11111111
+phase-two-tail	a1	00	00	03	00000001	02	01	00	02	0c	ee	11111111
