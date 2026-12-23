@@ -1218,6 +1218,12 @@ if(BUILD_TESTING)
   target_include_directories(action_range_extension_probe PRIVATE
     tests/support)
 
+  add_executable(action_range_bonus_probe
+    tests/support/action_range_bonus_probe.cpp)
+  target_link_libraries(action_range_bonus_probe PRIVATE caocao_core)
+  target_include_directories(action_range_bonus_probe PRIVATE
+    tests/support)
+
   add_executable(action_tile_bonus_probe
     tests/support/action_tile_bonus_probe.cpp)
   target_link_libraries(action_tile_bonus_probe PRIVATE caocao_core)

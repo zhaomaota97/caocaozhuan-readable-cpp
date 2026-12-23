@@ -164,11 +164,14 @@ void __fastcall apply_action_range_tile_bonus(
   std::uint32_t aggregate_score = 0;
 
   const auto tile_code = hooks.tile_code(coordinates);
-  if (tile_code == kEmpty ||
+  if (tile_code != kEmpty &&
       hooks.equal(coordinates,
-                  static_cast<const std::uint8_t*>(object) + 6) != 0U) {
-    if (hooks.mask(object, nullptr, 0x80U) == 0U &&
-        hooks.branch(object, nullptr) != 4U) {
+                  static_cast<const std::uint8_t*>(object) + 6) == 0U) {
+    return;
+  }
+
+  if (hooks.mask(object, nullptr, 0x80U) == 0U) {
+    if (hooks.branch(object, nullptr) != 4U) {
       if (*cell != kEmpty ||
           hooks.equal(coordinates,
                       static_cast<const std::uint8_t*>(object) + 6) != 0U) {

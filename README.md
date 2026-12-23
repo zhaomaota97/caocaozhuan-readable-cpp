@@ -3514,3 +3514,14 @@ Native execution exposed that the score callback receives a partially
 undefined high word from the candidate cursor, while only the low 16-bit packed
 coordinate is semantically consumed. Output SHA-256 is
 `5af32e25db577f2b726acad8b25e4555ae2e3cee3251c2269548dde3eb1ddacc`.
+
+The traversed-tile range bonus `apply_action_range_tile_bonus` is
+differential-verified with eighteen native snapshots. It preserves the initial
+walkable-tile/start-coordinate gate, mask short circuit, branch-four composite
+skip, extension and aggregate ordering, the strict comparison that keeps the
+extension action on ties, terrain-bonus saturation, the special start-tile
+adjustment, boundary clearing, and strongest-tile publication. Native execution
+corrected the initial gate from a non-returning condition into an exact early
+return and confirmed that branch four still applies the terrain bonus and
+publishes selection state. Output SHA-256 is
+`9d84b984b68b01b25a1db0679cf0b96ddee3cba5c828f1e5f56af0f9d1d44911`.
