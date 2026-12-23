@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-route-restore",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3585c5cabcf2dc9ba9902b37f6e41bcba7ced65068aee14d8b760dd3000bd631",
+  "vectorCount": 5,
+  "outputSha256": "6900cda90c20ab753cbf9b4d488046ac447d0252c350bd9dec1781e9413203a7",
+  "functions": [
+    "0x0043A7C9"
+  ]
+}

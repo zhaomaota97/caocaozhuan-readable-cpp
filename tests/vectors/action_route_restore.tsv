@@ -1,0 +1,6 @@
+name	budget	results	target_five_x	target_five_y	target_nine_x	target_nine_y
+direct_reachable	09	05,ff	08	09	0a	0b
+no_reachable_unit	06	ff,ff	08	09	0a	0b
+path_primary_relation	0c	ff,05,01,ff	08	09	0a	0b
+path_fallback_relation	0c	ff,09,ff,01,ff	08	09	0a	0b
+no_compatible_unit	0c	ff,05,ff,ff	08	09	0a	0b

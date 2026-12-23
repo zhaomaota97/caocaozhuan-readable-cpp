@@ -1259,6 +1259,12 @@ if(BUILD_TESTING)
   add_test(NAME action_route_restore
     COMMAND action_route_restore_test)
 
+  add_executable(action_route_restore_probe
+    tests/support/action_route_restore_probe.cpp)
+  target_link_libraries(action_route_restore_probe PRIVATE caocao_core)
+  target_include_directories(action_route_restore_probe
+    PRIVATE tests/support)
+
   add_executable(action_move_commit_test
     tests/action_move_commit_test.cpp)
   target_link_libraries(action_move_commit_test PRIVATE caocao_core)
