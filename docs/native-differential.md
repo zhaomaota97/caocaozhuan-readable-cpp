@@ -118,8 +118,10 @@ python tools/run_trivial_calls_differential.py `
   --output verification\native-trivial-calls.json
 ```
 
-The current trivial-call suite passes all 2,334 snapshots with output SHA-256
-`c09246fc72ea80c920a0af65afec465d2a429b63c870a2a12674786a92e320e1`.
+The 2,334-row suite covers these helpers. After correcting the return width of
+`read_first_packed_word` (`0x00418C00`), an address-filtered native run passes
+its complete object/global snapshot with output SHA-256
+`ae20cf79a7aff7c4894f5726168d632b225fbb4f9271b773f7368b9973147d80`.
 
 The suite also verifies multi-field initialization through complete object
 snapshots and the native seeded PRNG through consecutive vectors. Consecutive
@@ -10694,5 +10696,32 @@ python tools\run_action_unit_reset_command_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Debug\action_unit_reset_command_probe.exe `
   --output verification\action-unit-reset-command.json
+```
+
+The action-unit placement command dispatcher
+`dispatch_action_unit_placement_command` (`0x004132D4`) is
+differential-verified with twenty native snapshots. The suite checks selector
+order `0x40`, `2`, three selector-four dwords and `0x2B`; every early word and
+dword sentinel; the `0xFFFF` mode normalization before configuration and
+business calls; both mode-three restore paths; type-two lookup below the
+fifteen-record boundary; configuration, nested and packed-record call order;
+byte versus word argument truncation; the `0x1000` status identity bias; the
+fixed status-record `0x32` result gate; the dialog action write; all three
+public return values; and the unchanged 80-byte command. The same pass corrected
+the previously underspecified dependency `read_first_packed_word`
+(`0x00418C00`): its native EAX result is the index-zero packed 16-bit word and
+is consumed by this dispatcher, so the old void translation was incorrect. A
+separate address-filtered native snapshot confirms that return-width correction.
+All twenty placement snapshots match with output SHA-256
+`d832857daf4bcc0de41bb50d7f150a027cf53585facc06f7e3d347acdb0d6d87`;
+the focused `0x00418C00` snapshot has output SHA-256
+`ae20cf79a7aff7c4894f5726168d632b225fbb4f9271b773f7368b9973147d80`.
+
+```powershell
+python tools\run_action_unit_placement_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_unit_placement_command_probe.exe `
+  --output verification\action-unit-placement-command.json
 ```
 

@@ -310,6 +310,7 @@ address	state	source	behaviour
 0x0041431E	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x2E and pass the resulting low word to the native dialog action setter before returning status one
 0x004142B2	differential-verified	src/native/action_command_handlers.cpp	Parse a selector-four index and selector-0x27 value, reject either native sentinel and store the predicate byte at the indexed receiver dword
 0x00414361	differential-verified	src/native/action_command_handlers.cpp	Parse selector 0x36 and store the resulting low word at receiver offset 0x203C before returning status one
+0x004132D4	differential-verified	src/native/action_unit_placement_command.cpp	Read selectors 0x40, 2, three selector-four dwords and 0x2B in native order and return five for every word 0x8000 or dword 0x80000000 sentinel; normalize selector-0x40 0xFFFF to zero; outside mode three call 0x00429159 with the low identity word OR 0x1000, selector-four destination words and the payload word, then return one only when fixed packed record 0x00492F90 reports 0x32 through 0x00418C00 and otherwise return two; in mode three restore low-word identity zero through 0x00459487 with byte-truncated selector-four coordinates; for mode one below fifteen resolve only configuration-type-two records at 0x004B2C50 stride 0x24 and read their first dword through 0x00492F90 plus 0x2044; return zero for every missing identity
 0x004134C9	differential-verified	src/native/action_command_handlers.cpp	Parse status identifier, X and Y words, reject their 0x8000 sentinels and configure the tagged 0x1000 status record with low-word coordinates
 0x00413567	differential-verified	src/native/action_command_handlers.cpp	Parse a status identifier and X word, reject 0x8000 sentinels and configure the tagged status record through the native -1 Y-coordinate fallback
 0x004143A4	differential-verified	src/native/trivial_calls.cpp	Return the 32-bit constant 8 from a cdecl function
@@ -1550,7 +1551,7 @@ address	state	source	behaviour
 0x0042B2A1	differential-verified	src/native/object_table_lifecycles.cpp	Destroy 0x3A 0x28-byte records at 0x004AEB68 in reverse order through 0x0042B510
 0x0040FD1A	differential-verified	src/native/trivial_calls.cpp	Consume two packed words and combine the first as low 16 bits and the second as high 16 bits
 0x0040FDDA	differential-verified	src/native/trivial_calls.cpp	Read adjacent-word indices 1 and 0 and combine them as high and low 16-bit halves
-0x00418C00	differential-verified	src/native/trivial_calls.cpp	Read and discard the adjacent byte pair at index zero
+0x00418C00	differential-verified	src/native/trivial_calls.cpp	Read and return the adjacent byte pair at index zero as a 16-bit value
 0x0042FA20	differential-verified	src/native/trivial_calls.cpp	Destroy twelve 0x18-byte nested records beginning at offset 0x08 in reverse order
 0x0042FA40	differential-verified	src/native/trivial_calls.cpp	Initialize the embedded rectangle with seven zero arguments
 0x00451A07	differential-verified	src/native/trivial_calls.cpp	Invoke the identity constructor at offsets 0x44, 0x46, 0x54 and 0x1B86 and return the object

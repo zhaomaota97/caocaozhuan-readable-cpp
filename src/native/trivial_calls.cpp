@@ -333,9 +333,9 @@ std::uint32_t __fastcall select_packed_value(
       consume_packed_word(object, nullptr));
 }
 
-void __fastcall discard_packed_word(
+std::uint16_t __fastcall read_first_packed_word(
     const void* object, void*) noexcept {
-  (void)read_packed_adjacent_bytes(object, nullptr, 0U);
+  return read_packed_adjacent_bytes(object, nullptr, 0U);
 }
 
 void __fastcall destroy_nested_records(void* object, void*) noexcept {

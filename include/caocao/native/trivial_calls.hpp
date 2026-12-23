@@ -146,8 +146,8 @@ std::uint32_t __fastcall read_two_packed_words(
 std::uint32_t __fastcall select_packed_value(
     void* object, void*, std::uint32_t selector) noexcept;
 
-// Read the index-zero byte pair and discard it.
-void __fastcall discard_packed_word(
+// Read and return the little-endian byte pair at index zero.
+std::uint16_t __fastcall read_first_packed_word(
     const void* object, void*) noexcept;
 
 // Destroy twelve 0x18-byte records beginning at

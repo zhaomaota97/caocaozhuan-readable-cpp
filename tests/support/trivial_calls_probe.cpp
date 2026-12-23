@@ -1694,8 +1694,7 @@ Row invoke(const Vector& vector, std::array<std::uint8_t, kObjectSize>& object,
       return {address, 10, result};
     }
     case 0x00418C00:
-      discard_packed_word(self, nullptr);
-      return {address, kVoid, 0};
+      return {address, kU16, read_first_packed_word(self, nullptr)};
     case 0x0041A190: return {address, kU32,
         action_record_configuration_is_clear(
             vector.argument0) ? 1U : 0U};

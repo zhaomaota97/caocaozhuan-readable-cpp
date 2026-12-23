@@ -170,6 +170,7 @@ address	name
 0X00412006	apply_selected_action_parameter
 0X00412230	initialize_action_candidate_state
 0X0041311C	dispatch_action_unit_reset_command
+0X004132D4	dispatch_action_unit_placement_command
 0X00413911	dispatch_action_status_text
 0X00413B3D	show_selected_startup_action_text
 0X00413C56	update_unit_identity_from_action
@@ -206,6 +207,7 @@ address	name
 0X004178C6	dispatch_sequence_effect_clear_command
 0X004183F7	select_packed_value
 0X00418AE0	initialize_control_window
+0X00418C00	read_first_packed_word
 0X00418E90	build_game_path
 0X00418ED4	build_current_directory_path
 0X00418F06	build_relative_path
