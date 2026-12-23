@@ -451,6 +451,7 @@ add_library(caocao_core
     src/native/dialog_action_query.cpp
   src/native/campaign_transition_event.cpp
   src/native/campaign_transition_action_restore.cpp
+  src/native/special_action_selection.cpp
   src/native/campaign_transition_state.cpp
   src/native/input_queue.cpp
   src/native/lzss.cpp
@@ -3347,6 +3348,21 @@ if(BUILD_TESTING)
     tests/support/campaign_transition_action_restore_probe.cpp)
   target_link_libraries(campaign_transition_action_restore_probe PRIVATE caocao_core)
   target_include_directories(campaign_transition_action_restore_probe
+    PRIVATE tests/support)
+
+  add_executable(special_action_selection_test
+    tests/special_action_selection_test.cpp)
+  target_link_libraries(special_action_selection_test PRIVATE caocao_core)
+  target_include_directories(special_action_selection_test PRIVATE tests)
+  target_compile_definitions(special_action_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME special_action_selection
+    COMMAND special_action_selection_test)
+
+  add_executable(special_action_selection_probe
+    tests/support/special_action_selection_probe.cpp)
+  target_link_libraries(special_action_selection_probe PRIVATE caocao_core)
+  target_include_directories(special_action_selection_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test

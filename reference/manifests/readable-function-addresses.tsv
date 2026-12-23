@@ -450,6 +450,7 @@ address	name
 0X00433070	hide_unit_frame
 0X004331BE	show_unit_frame
 0X00433359	render_campaign_transition_flow
+0X0043DADA	run_special_action_selection
 0X004333D2	query_campaign_transition
 0X00433404	prepare_campaign_transition
 0X0043353C	render_campaign_transition_first_page

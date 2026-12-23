@@ -1,0 +1,8 @@
+name	action	unit_index	coordinate_x	coordinate_y	mode1	mode2	selection1	available	marker	selection2
+range_missing	00000014	02	06	07	03	09	ff	00	00	05
+available	00000014	02	06	07	03	09	02	01	00	05
+marker_missing	00000014	02	06	07	03	09	02	00	00	05
+second_click_missing	00000014	02	06	07	03	09	02	00	01	ff
+second_click_selected	00000014	02	06	07	03	09	02	00	01	07
+high_action_wrap	ffffffff	fe	fd	fc	7f	80	01	00	01	00
+maximum_choice	12345678	00	b1	a2	ff	01	fe	00	01	ff

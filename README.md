@@ -4031,3 +4031,19 @@ both out-of-bounds axes, empty and zero targets, occupied-cell nearest
 placement, and an out-of-range saved status. Native and C++ traces match on
 every helper call, return value and affected unit byte. Output SHA-256 is
 `63acf1c97709bace950f71ad7056eadf4af528b1262b37bee5fb3a708140c3ec`.
+
+The special-action selection flow `run_special_action_selection` passes seven
+native snapshots covering the first range miss, an available target, a missing
+period marker, both second-click outcomes, a 32-bit action-index wrap, and the
+maximum byte selection. Native and C++ traces match on every helper call,
+byte-truncated argument, fixed record offset, final branch byte, mask update
+and map refresh. Output SHA-256 is
+`108ce5b2981edc8985033a7c673072116c86505341c2b2bac20b04349a09d63b`.
+
+```powershell
+python tools\run_special_action_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\special_action_selection_probe.exe `
+  --output verification\special-action-selection.json
+```

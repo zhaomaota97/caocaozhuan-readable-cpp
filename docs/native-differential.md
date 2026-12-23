@@ -11365,3 +11365,22 @@ python tools\run_campaign_transition_action_restore_differential.py `
   --output verification\campaign-transition-action-restore.json
 ```
 
+The special-action selection flow `run_special_action_selection`
+(`0x0043DADA`) passes seven native snapshots. The worker calls the shipped
+routine directly, replaces its twelve dependent routines with ordered recording
+callbacks, verifies fixed map/table/container receivers, and mutes every WINMM
+and KOEICDA import. Coverage includes the first range miss, an immediately
+available target, a missing period marker, both second-click outcomes, a
+32-bit action-index wrap, and the maximum byte selection. Every snapshot
+compares the full helper order, byte-truncated arguments, fixed record offsets,
+final branch byte and mask update. Output SHA-256 is
+`108ce5b2981edc8985033a7c673072116c86505341c2b2bac20b04349a09d63b`.
+
+```powershell
+python tools\run_special_action_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\special_action_selection_probe.exe `
+  --output verification\special-action-selection.json
+```
+
