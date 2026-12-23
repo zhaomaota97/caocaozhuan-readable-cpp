@@ -5066,6 +5066,27 @@ python tools\run_unit_detail_dialog_differential.py `
 All eight snapshots match with output SHA-256
 `332d63000ab03563a581fb68ca420a84c8dea3d2d46d630a15ce60b76fdf78ef`.
 
+The unit-detail population `fill_unit_detail_dialog` is verified with twelve
+native snapshots. The runner substitutes the resource record loader, the two
+nested-band calls, class and cost selectors, both label formatters, availability
+and skill-row selectors, the skill-row byte boundary, plus `SetDlgItemTextA`,
+`GetDlgItem`, `ShowWindow`, `SetDlgItemInt` and `EnableWindow`. It compares the
+full call order and arguments for hidden and visible quantity controls, the
+`0xFF` cost text branch, all level bands, availability match and wildcard paths,
+high-bit unit indices, quantity truncation and every distinct mapped skill
+control. The original classifier remains unmodified in the native run:
+
+```powershell
+python tools\run_unit_detail_dialog_population_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\unit_detail_dialog_population_probe.exe `
+  --output verification\unit-detail-dialog-population.json
+```
+
+All twelve snapshots match with output SHA-256
+`b86f843de13c204e48a5da71848205655d0e28773b5613069ad83a2c6a0a4f74`.
+
 The rich-edit message dispatcher `0x0046EBC7` and mode switch `0x0046EDBA` are
 verified with eleven native snapshots. The runner supplies the two inline editor
 objects at receiver `+0x18` and `+0x68`, replaces their virtual slot `+0x24`

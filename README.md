@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred fifty-three of 2,968 behaviour-bearing native
+Two thousand six hundred sixty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 315 functions: 96 in the main module, 108 in
+The remaining inventory is 306 functions: 87 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3333,6 +3333,14 @@ state-band split for optional selection bytes, fixed count and mode fields, and
 resource `0x149` dialog entry under the game-window parent. Output SHA-256 is
 `332d63000ab03563a581fb68ca420a84c8dea3d2d46d630a15ce60b76fdf78ef`.
 
+The unit-detail population `fill_unit_detail_dialog` is differential-verified
+with twelve native snapshots. It preserves the native four-stack-argument
+`ret 0x10` boundary, both independent nested-band queries, the `0xFF` quantity
+and unavailable-cost branches, all class and formatter output controls, and the
+collapsed 38-row skill mapping that enables the 27 mapped controls once each.
+Output SHA-256 is
+`b86f843de13c204e48a5da71848205655d0e28773b5613069ad83a2c6a0a4f74`.
+
 The dialog drag handler `handle_dialog_drag_message` is differential-verified with eight native
 snapshots. It covers capture-gated movement, signed packed coordinates,
 client-to-screen translation, origin-relative window placement, the secondary
@@ -4000,7 +4008,7 @@ python tools\run_session_dialog_message_differential.py `
 
 The session-dialog selection pair is native-differential verified with twenty
 snapshots. The complete selected byte, selected count, sixteen-byte selection
-array and callback trace match the shipped `0x0045CAE9` and `0x0045D85D`
+array and callback trace match the shipped `apply_session_dialog_selection` and `toggle_session_dialog_selection`
 routines. Output SHA-256 is
 `f924275bd6154431acbf858cc748cd41dbf943c7cf152d05e6f9888e336372e1`.
 
@@ -4012,7 +4020,7 @@ python tools\run_session_dialog_selection_differential.py `
   --output verification\session-dialog-selection.json
 ```
 
-The ButaiSlct input window procedure `0x0045F201` passes sixteen native
+The ButaiSlct input window procedure `dispatch_session_input_message` passes sixteen native
 snapshots with exact branch order, repeated selected-index reads, capture
 ownership behavior and complete return values. Output SHA-256 is
 `9e5cc85c0819c4e7ff992a7411fd0f9f5c1a664136ab5240fde11cfc51444385`.

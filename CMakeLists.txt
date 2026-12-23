@@ -297,6 +297,7 @@ add_library(caocao_core
   src/native/dialog_purchase_message.cpp
   src/native/dialog_window_positioning.cpp
   src/native/unit_detail_dialog.cpp
+  src/native/unit_detail_dialog_population.cpp
   src/native/rich_edit_dual_panel.cpp
   src/native/rich_edit_choice_dialog.cpp
   src/native/rich_edit_embedded_modal.cpp
@@ -3379,6 +3380,21 @@ if(BUILD_TESTING)
     tests/support/special_terrain_assembly_probe.cpp)
   target_link_libraries(special_terrain_assembly_probe PRIVATE caocao_core)
   target_include_directories(special_terrain_assembly_probe
+    PRIVATE tests/support)
+
+  add_executable(unit_detail_dialog_population_test
+    tests/unit_detail_dialog_population_test.cpp)
+  target_link_libraries(unit_detail_dialog_population_test PRIVATE caocao_core)
+  target_include_directories(unit_detail_dialog_population_test PRIVATE tests)
+  target_compile_definitions(unit_detail_dialog_population_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_detail_dialog_population
+    COMMAND unit_detail_dialog_population_test)
+
+  add_executable(unit_detail_dialog_population_probe
+    tests/support/unit_detail_dialog_population_probe.cpp)
+  target_link_libraries(unit_detail_dialog_population_probe PRIVATE caocao_core)
+  target_include_directories(unit_detail_dialog_population_probe
     PRIVATE tests/support)
 
   add_executable(dialog_action_query_test

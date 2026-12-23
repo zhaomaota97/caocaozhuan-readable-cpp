@@ -133,6 +133,7 @@ address	name
 0X0040C674	scaled_state_value
 0X0040C7A9	unit_condition_value
 0X0040C812	state_value_minus_18
+0X0040C843	fill_unit_detail_dialog
 0X0040CB81	initialize_action_record
 0X0040CC65	decode_serialized_unit_record
 0X0040CF6A	encode_serialized_unit_record
