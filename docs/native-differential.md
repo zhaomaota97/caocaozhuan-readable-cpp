@@ -10293,3 +10293,23 @@ python tools\run_action_dialog_command_finish_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\action_dialog_command_finish_probe.exe `
   --output verification\action-dialog-command-finish.json
 ```
+
+The current-class command population `populate_current_class_command_records`
+(`0x00466C87`) is differential-verified with six native snapshots. The harness
+replaces the class-index reader, indexed action-table byte reader, action-window
+notification and record submission, then compares the complete call trace,
+returned inserted count and an FNV-1a digest over all sixteen command records.
+
+Coverage includes sixteen valid actions, an empty table, alternating valid and
+0xFF entries, selected valid entries, zero and nonzero class indices, the class
+mask above 0xFF, and the native high-register garbage passed with a byte-only
+index into the table reader. All snapshots match with output SHA-256
+`25863173735b289b01382269255cb9098c1856446285e61a31a179391b4ceb7e`.
+
+```powershell
+python tools\run_current_class_command_fill_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\current_class_command_fill_probe.exe `
+  --output verification\current-class-command-fill.json
+```

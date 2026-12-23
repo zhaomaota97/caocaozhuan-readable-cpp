@@ -67,31 +67,7 @@ std::int32_t __fastcall fill_commands(
 
 std::int32_t __fastcall fill_current_class_commands(
     void* receiver, void*, void* records) noexcept {
-  auto* const bytes = static_cast<std::uint8_t*>(records);
-  auto* const game_record = reinterpret_cast<void*>(0x004b0770U);
-  auto* const current_class_table = reinterpret_cast<std::uint8_t*>(
-      0x004aeb68U);
-  const auto class_index = unsigned_byte_half(game_record);
-  auto* const row = current_class_table + class_index * 0x28U;
-  std::int32_t inserted = 0;
-
-  for (std::uint32_t index = 0; index < 16U; ++index) {
-    auto* const record = bytes + index * 8U;
-    const auto action_name =
-        indexed_byte_invoke_slot_4(row, index);
-    record[0] = action_name;
-    record[1] = static_cast<std::uint8_t>(index);
-    record[2] = 0U;
-    record[3] = 0U;
-    store_value<std::uint32_t>(record, 4U, 1U);
-    if (action_name == 0xffU) continue;
-
-    const auto action = static_cast<std::uint32_t>(
-        notify_window_control_1004(receiver));
-    (void)insert_action_request(receiver, nullptr, action, record);
-    ++inserted;
-  }
-  return inserted;
+  return populate_current_class_command_records(receiver, nullptr, records);
 }
 
 void __fastcall set_current(
@@ -152,6 +128,38 @@ constexpr ActionDialogCommandVisibilityDependencies
 ActionDialogCommandVisibilityDependencies command_visibility_dependencies =
     kDefaultCommandVisibilityDependencies;
 
+std::uint32_t __fastcall read_current_class_index(
+    const void* game_record, void*) noexcept {
+  return unsigned_byte_half(game_record);
+}
+
+std::uint8_t __fastcall read_current_class_action_name(
+    const void* row, void*, std::uint32_t index) noexcept {
+  return indexed_byte_invoke_slot_4(row, index);
+}
+
+std::uint32_t __fastcall notify_current_class_action_window(
+    void* receiver, void*) noexcept {
+  return static_cast<std::uint32_t>(
+      notify_window_control_1004(receiver));
+}
+
+bool __fastcall insert_current_class_action(
+    void* receiver, void*, std::uint32_t action,
+    const void* record) noexcept {
+  return insert_action_request(receiver, nullptr, action, record);
+}
+
+constexpr CurrentClassCommandDependencies kDefaultCurrentClassDependencies = {
+    &read_current_class_index,
+    &read_current_class_action_name,
+    &notify_current_class_action_window,
+    &insert_current_class_action,
+};
+
+CurrentClassCommandDependencies current_class_dependencies =
+    kDefaultCurrentClassDependencies;
+
 void initialize_or_rebuild(
     ActionDialogCommandFinishDependencies& hooks, void* receiver,
     std::uint32_t count, const std::uint32_t* values) noexcept {
@@ -183,6 +191,15 @@ action_dialog_command_visibility_dependencies() noexcept {
 
 void reset_action_dialog_command_visibility_dependencies() noexcept {
   command_visibility_dependencies = kDefaultCommandVisibilityDependencies;
+}
+
+CurrentClassCommandDependencies&
+current_class_command_dependencies() noexcept {
+  return current_class_dependencies;
+}
+
+void reset_current_class_command_dependencies() noexcept {
+  current_class_dependencies = kDefaultCurrentClassDependencies;
 }
 
 void __fastcall finish_action_dialog_with_three_commands(
@@ -220,6 +237,34 @@ void __fastcall finish_action_dialog_with_five_commands(
       receiver, nullptr, bytes + kCommandOffset);
   hooks.set_current(receiver, nullptr, 0, 0);
   hooks.layout(receiver, nullptr);
+}
+
+std::int32_t __fastcall populate_current_class_command_records(
+    void* receiver, void*, void* records) noexcept {
+  auto& hooks = current_class_dependencies;
+  auto* const bytes = static_cast<std::uint8_t*>(records);
+  auto* const game_record = reinterpret_cast<void*>(0x004b0770U);
+  auto* const current_class_table = reinterpret_cast<std::uint8_t*>(
+      0x004aeb68U);
+  const auto class_index = hooks.read_class_index(game_record, nullptr);
+  auto* const row = current_class_table + (class_index & 0xffU) * 0x28U;
+  std::int32_t inserted = 0;
+
+  for (std::uint32_t index = 0; index < 16U; ++index) {
+    auto* const record = bytes + index * 8U;
+    const auto action_name = hooks.read_action_name(row, nullptr, index);
+    record[0] = action_name;
+    record[1] = static_cast<std::uint8_t>(index);
+    record[2] = 0U;
+    record[3] = 0U;
+    store_value<std::uint32_t>(record, 4U, 1U);
+    if (action_name == 0xffU) continue;
+
+    const auto action = hooks.notify_window(receiver, nullptr);
+    (void)hooks.insert_record(receiver, nullptr, action, record);
+    ++inserted;
+  }
+  return inserted;
 }
 
 void __fastcall switch_action_dialog_visibility(

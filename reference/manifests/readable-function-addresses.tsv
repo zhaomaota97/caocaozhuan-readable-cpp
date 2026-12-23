@@ -1272,3 +1272,5 @@ address	name
 0X00468028	finish_action_dialog_with_four_commands
 0X004682D6	switch_action_dialog_visibility
 0X00468B3E	finish_action_dialog_with_five_commands
+0X00466C87	populate_current_class_command_records
+0X00472C50	indexed_byte_invoke_slot_4
