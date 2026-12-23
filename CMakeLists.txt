@@ -436,6 +436,7 @@ add_library(caocao_core
   src/native/action_parameter_edit.cpp
   src/native/action_unit_reset_command.cpp
   src/native/action_unit_placement_command.cpp
+  src/native/action_candidate_choice_command.cpp
   src/native/action_unit_progress_command.cpp
   src/native/action_unit_condition_command.cpp
   src/native/action_unit_map_entry_command.cpp
@@ -4456,6 +4457,24 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME action_unit_placement_command
     COMMAND action_unit_placement_command_test)
+
+  add_executable(action_candidate_choice_command_probe
+    tests/support/action_candidate_choice_command_probe.cpp)
+  target_link_libraries(action_candidate_choice_command_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_candidate_choice_command_probe
+    PRIVATE tests/support)
+
+  add_executable(action_candidate_choice_command_test
+    tests/action_candidate_choice_command_test.cpp)
+  target_link_libraries(action_candidate_choice_command_test
+    PRIVATE caocao_core)
+  target_include_directories(action_candidate_choice_command_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_candidate_choice_command_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_candidate_choice_command
+    COMMAND action_candidate_choice_command_test)
 
   add_executable(action_unit_progress_command_probe
     tests/support/action_unit_progress_command_probe.cpp)

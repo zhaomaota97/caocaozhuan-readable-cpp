@@ -192,6 +192,7 @@ address	name
 0X00415795	store_condition_byte_two
 0X0041581C	select_sequence_status
 0X00415890	store_condition_byte_three
+0X0041591C	dispatch_action_candidate_choice_command
 0X00415AD7	clear_indexed_command_dwords
 0X00415B0F	parse_delay_dword
 0X00415B45	load_sequence_candidate_preferences

@@ -11628,3 +11628,22 @@ python tools\run_owner_message_box_differential.py `
   --output verification\owner-message-box.json
 ```
 
+The candidate action command `dispatch_action_candidate_choice_command`
+(`0x0041591C`) passes 21 native snapshots. The worker calls the shipped
+command at its native entry, redirects the selector reader, mode query,
+configuration byte, nested-value resolver and final candidate commit to
+ordered recording callbacks, and mutes WINMM/KOEICDA. Coverage includes every
+early sentinel, mode and payload `0xFFFF` normalization, the mode-three gate,
+configuration type-three lookup, the index-fifteen boundary, mode-zero
+identity fallback, nested sentinel handling, unsupported modes and byte
+truncation of all commit fields. Output SHA-256 is
+`c05f0f8ef343c3b5254665365c734441d6a95065c8eeabbab359fb7196c5ebdb`.
+
+```powershell
+python tools\run_action_candidate_choice_command_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_candidate_choice_command_probe.exe `
+  --output verification\action-candidate-choice-command.json
+```
+
