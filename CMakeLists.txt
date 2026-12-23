@@ -438,6 +438,7 @@ add_library(caocao_core
   src/native/action_unit_placement_command.cpp
   src/native/action_candidate_choice_command.cpp
   src/native/action_candidate_commit.cpp
+  src/native/item_use_commit.cpp
   src/native/action_terrain_edit_command.cpp
   src/native/action_unit_blink_command.cpp
   src/native/action_three_slot_update_command.cpp
@@ -4522,6 +4523,19 @@ if(BUILD_TESTING)
     PRIVATE tests/support)
   add_test(NAME action_candidate_commit_command_integration
     COMMAND action_candidate_commit_command_integration_test)
+
+  add_executable(item_use_commit_probe
+    tests/support/item_use_commit_probe.cpp)
+  target_link_libraries(item_use_commit_probe PRIVATE caocao_core)
+  target_include_directories(item_use_commit_probe PRIVATE tests/support)
+
+  add_executable(item_use_commit_test
+    tests/item_use_commit_test.cpp)
+  target_link_libraries(item_use_commit_test PRIVATE caocao_core)
+  target_include_directories(item_use_commit_test PRIVATE tests/support)
+  target_compile_definitions(item_use_commit_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME item_use_commit COMMAND item_use_commit_test)
 
   add_executable(action_terrain_edit_command_probe
     tests/support/action_terrain_edit_command_probe.cpp)

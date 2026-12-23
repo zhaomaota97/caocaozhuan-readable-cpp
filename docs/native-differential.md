@@ -11750,3 +11750,30 @@ python tools\run_action_candidate_commit_differential.py `
   --output verification\action-candidate-commit.json
 ```
 
+The item-use commit `commit_item_use` (`0x0045991B`) passes 14 native snapshots.
+The quiet worker executes the shipped thiscall function while redirecting unit
+identity, configuration and availability reads, both high identity resolvers,
+the action event, unit-index lookup, coordinate and tile-origin helpers, surface
+capture, resource lifetime, decoding, sound, frame drawing, timing, title action,
+item classification, key/condition update, insertion and map refresh to ordered
+recording callbacks. Coverage includes display disabled, low-scan success and
+every miss predicate, high selectors `0x401` through `0x404`, selector boundaries
+`0x200` and `0x400`, optional secondary playback, class three, the inclusive
+three/nine caps, class two amount and flag overrides, item index zero and all
+eight overlay frames. Native execution corrected five source-level assumptions:
+the 0x104-byte resource holder is constructed and destroyed on every path, the
+action event uses four cdecl arguments, title mode two carries both the fixed
+caption and the small-record value, packed coordinates must be read after the
+record-coordinate helper writes the destination record, and the pass-through
+item-class helper must bind the stack-cleanup convention. The focused C++ test
+passes all fourteen snapshots. Output SHA-256 is
+`9107e638cc2a17042b5746ac7d6e73272193c69b0ac4b963a18c207de505ad85`.
+
+```powershell
+python tools\run_item_use_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\item_use_commit_probe.exe `
+  --output verification\item-use-commit.json
+```
+

@@ -1370,3 +1370,4 @@ address	name
 0X00429D71	refresh_status_record_under_cursor
 0X00484AD0	show_owner_relative_message_box
 0X004591A1	commit_action_candidate
+0X0045991B	commit_item_use

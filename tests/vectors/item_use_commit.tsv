@@ -1,0 +1,15 @@
+name	item	amount	show	target	scan_identity	scan_configuration	scan_available	scan_index	high_resolved	action_index	packed_coordinates	origin_low	origin_high	item_class	early_flag	secondary	expected
+insert_default	00000007	02	0	00000000	00000000	0	0	00	FFFFFFFF	00	0000	00000000	00000000	0	0	0	events=25bf72a8 captured=420b71c5 item=420b71c5 receiver=8724b165
+insert_cap_early	00000008	FF	0	00000000	00000000	0	0	00	FFFFFFFF	00	0000	00000000	00000000	0	1	0	events=bfae53b7 captured=420b71c5 item=420b71c5 receiver=8724b165
+conditional_add	00000009	04	0	00000000	00000000	0	0	00	FFFFFFFF	00	0000	00000000	00000000	3	0	0	events=9c6bbd95 captured=420b71c5 item=420b71c5 receiver=8724b165
+type_two_override	0000000A	04	0	00000000	00000000	0	0	00	FFFFFFFF	00	0000	00000000	00000000	2	0	0	events=da5acbee captured=420b71c5 item=420b71c5 receiver=8724b165
+secondary_no_display	0000000B	01	0	00000000	00000000	0	0	00	FFFFFFFF	00	0000	00000000	00000000	1	0	1	events=0b9f8b02 captured=420b71c5 item=420b71c5 receiver=8724b165
+low_lookup_miss	0000000C	02	1	00000144	00000145	2	1	03	FFFFFFFF	00	0000	00000000	00000000	0	0	0	events=1c2f50c6 captured=420b71c5 item=420b71c5 receiver=8724b165
+low_wrong_configuration	0000000D	02	1	00000146	00000146	1	1	05	FFFFFFFF	00	0000	00000000	00000000	0	0	0	events=464d2245 captured=420b71c5 item=420b71c5 receiver=8724b165
+low_unavailable	0000000E	02	1	00000147	00000147	2	0	06	FFFFFFFF	00	0000	00000000	00000000	0	0	0	events=c088448e captured=420b71c5 item=420b71c5 receiver=8724b165
+low_success_secondary	00000010	05	1	00000148	00000148	2	1	04	FFFFFFFF	02	1234	FFFFFFD0	00000038	1	0	1	events=200683ae captured=07b5c1c5 item=05582dc5 receiver=8724b165
+high_first_success	00000011	02	1	00000401	00000000	0	0	00	00000077	05	ABCD	00000060	00000090	0	0	0	events=ae013535 captured=ee9601c5 item=540dd9c5 receiver=8724b165
+high_403_success	00000012	04	1	00000403	00000000	0	0	00	00000080	06	1357	FFFFFFA1	00000067	2	1	0	events=e9f0253f captured=07b5c1c5 item=e35fbdc5 receiver=8724b165
+high_missing	00000013	02	1	00000402	00000000	0	0	00	0000FFFF	00	0000	00000000	00000000	0	0	0	events=e1e0c76c captured=420b71c5 item=420b71c5 receiver=8724b165
+high_outside	00000014	02	1	00000404	00000000	0	0	00	00000077	00	0000	00000000	00000000	0	0	0	events=5e2051b8 captured=420b71c5 item=420b71c5 receiver=8724b165
+boundary_no_low_scan	00000015	02	1	00000200	00000144	2	1	03	00000077	00	0000	00000000	00000000	0	0	0	events=01faa915 captured=420b71c5 item=420b71c5 receiver=8724b165

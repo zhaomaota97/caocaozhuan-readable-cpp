@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred seventy-nine of 2,968 behaviour-bearing native
+Two thousand six hundred eighty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 289 functions: 70 in the main module, 108 in
+The remaining inventory is 288 functions: 69 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4338,4 +4338,24 @@ python tools\run_side_unit_damage_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\side_unit_damage_probe.exe `
   --output verification\side-unit-damage.json
+```
+
+The item-use commit `commit_item_use` passes 14 native snapshots covering both
+display modes, all selector classes, low-record scan matches and misses, the two
+high identity fields, optional secondary playback, class-three condition
+updates, three- and nine-item caps, class-two overrides, the complete eight-frame
+`ITEM.E5` overlay and final action-map refresh. The quiet worker compares the
+ordered dependency trace, captured surface, decoded image and final receiver
+state. Native execution corrected the unconditional 0x104-byte resource-holder
+lifecycle, the four-argument cdecl action-event call, the three-argument title
+action, the coordinate read order and the stack-cleanup convention for the
+pass-through item-class helper. Output SHA-256 is
+`9107e638cc2a17042b5746ac7d6e73272193c69b0ac4b963a18c207de505ad85`.
+
+```powershell
+python tools\run_item_use_commit_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\item_use_commit_probe.exe `
+  --output verification\item-use-commit.json
 ```
