@@ -140,6 +140,7 @@ inline std::string run(const Vector& vector) {
       &lookup_flags,
       &classify_character,
       &map_case,
+      nullptr,
   };
   const auto result = caocao::native::lowercase_narrow_character(
       vector.character);

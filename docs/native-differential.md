@@ -10921,3 +10921,28 @@ python tools\run_character_case_mapping_differential.py `
   --output verification\character-case-mapping.json
 ```
 
+The ANSI character-flag lookup `lookup_ansi_character_flags` (`0x004848F0`)
+is differential-verified with twenty native snapshots. The worker calls the
+shipped function directly and replaces its native character-type dependency.
+Coverage includes the complete byte-table path, the wrapped unsigned range
+test, single-byte high-byte inputs, two-byte lead characters, zero and nonzero
+high dword bytes, the `0x8000` lead flag in isolation and combined with the low
+table byte, character-type failure, and selected or dropped mask bits.
+
+Every snapshot compares the exact return dword and the complete dependency
+call: character-type selector one, the emitted one- or two-byte input, its
+length, output pointer, code page zero, null locale, and conversion flag one.
+The mapping is connected to the verified narrow lowercase path, whose twenty
+snapshots and five case-insensitive comparison snapshots still match after
+integration. All twenty ANSI character-flag snapshots match with output
+SHA-256
+`d631a652f0f5bbcd4476e1133c88ede2cd14dc74653d1139c3a53c637c4c2819`.
+
+```powershell
+python tools\run_ansi_character_flags_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\ansi_character_flags_probe.exe `
+  --output verification\ansi-character-flags.json
+```
+

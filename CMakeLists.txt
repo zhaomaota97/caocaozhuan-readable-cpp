@@ -1641,6 +1641,21 @@ if(BUILD_TESTING)
   target_include_directories(character_case_mapping_probe
     PRIVATE tests/support)
 
+  add_executable(ansi_character_flags_test
+    tests/ansi_character_flags_test.cpp)
+  target_link_libraries(ansi_character_flags_test PRIVATE caocao_core)
+  target_include_directories(ansi_character_flags_test
+    PRIVATE tests/support)
+  target_compile_definitions(ansi_character_flags_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME ansi_character_flags COMMAND ansi_character_flags_test)
+
+  add_executable(ansi_character_flags_probe
+    tests/support/ansi_character_flags_probe.cpp)
+  target_link_libraries(ansi_character_flags_probe PRIVATE caocao_core)
+  target_include_directories(ansi_character_flags_probe
+    PRIVATE tests/support)
+
   add_executable(startup_scene_sequences_test
     tests/startup_scene_sequences_test.cpp)
   target_link_libraries(startup_scene_sequences_test PRIVATE caocao_core)
