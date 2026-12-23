@@ -110,6 +110,7 @@ add_library(caocao_core
   src/native/unit_action_record_initialization.cpp
   src/native/unit_action_growth.cpp
   src/native/unit_position_marker.cpp
+  src/native/battle_phase_cycle.cpp
   src/native/action_unit_commit_command.cpp
   src/native/action_text_command_dispatch.cpp
   src/native/action_status_dispatch.cpp
@@ -3142,6 +3143,19 @@ if(BUILD_TESTING)
     tests/support/unit_position_marker_probe.cpp)
   target_link_libraries(unit_position_marker_probe PRIVATE caocao_core)
   target_include_directories(unit_position_marker_probe PRIVATE tests/support)
+
+  add_executable(battle_phase_cycle_test
+    tests/battle_phase_cycle_test.cpp)
+  target_link_libraries(battle_phase_cycle_test PRIVATE caocao_core)
+  target_include_directories(battle_phase_cycle_test PRIVATE tests/support)
+  target_compile_definitions(battle_phase_cycle_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME battle_phase_cycle COMMAND battle_phase_cycle_test)
+
+  add_executable(battle_phase_cycle_probe
+    tests/support/battle_phase_cycle_probe.cpp)
+  target_link_libraries(battle_phase_cycle_probe PRIVATE caocao_core)
+  target_include_directories(battle_phase_cycle_probe PRIVATE tests/support)
 
   add_executable(action_unit_commit_command_test
     tests/action_unit_commit_command_test.cpp)

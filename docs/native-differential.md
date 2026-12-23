@@ -11247,3 +11247,28 @@ python tools\run_unit_position_marker_differential.py `
   --output verification\unit-position-marker.json
 ```
 
+The battle-phase cycle `execute_battle_phase_cycle` (`0x0044ED93`) is
+differential-verified with eleven native snapshots. The worker calls the shipped
+one-stack-argument thiscall function directly, replaces all ten transition,
+selection, status and round-body edges with ordered recording callbacks, and
+mutes every WINMM and KOEICDA import. Coverage includes zero and nonzero phase
+arguments, the full 32-bit argument test, stage byte `0xFF` producing argument
+256, terminated and active states, and both friendly and enemy paths.
+
+Every snapshot compares the complete pre-patterned `0x524`-byte battle state,
+the two status dword stores and the exact call sequence. For a zero phase
+argument the worker verifies the `0x10` byte store, scene polling, early return,
+35 action-availability calls followed by 35 matching advance calls, the prepare
+call and 35 finalization calls. Both paths verify status UI on/off around the
+round body and conditional completion. All eleven snapshots match with output
+SHA-256
+`1ca090539c940f06560375e82f7f2090f068ab16f897b32a29c90e6949b417e9`.
+
+```powershell
+python tools\run_battle_phase_cycle_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\battle_phase_cycle_probe.exe `
+  --output verification\battle-phase-cycle.json
+```
+
