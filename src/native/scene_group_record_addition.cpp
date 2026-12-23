@@ -1,5 +1,10 @@
 #include <caocao/native/scene_group_record_addition.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/scene_record_addition.hpp>
+#include <caocao/native/tile_lookup.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -30,7 +35,51 @@ std::int32_t as_i32(std::uint32_t value) noexcept {
   return result;
 }
 
+const std::uint8_t* __cdecl default_record_for_id(
+    std::uint8_t id) noexcept {
+  auto* const record = differential_unit_record(id);
+  if (record != nullptr) return record;
+  static std::array<std::uint8_t, 0x24> fallback{};
+  return fallback.data();
+}
+
+const std::uint8_t* __fastcall default_record_offset(
+    const void* record, void*) noexcept {
+  return reinterpret_cast<const std::uint8_t*>(
+      pointer_offset_default_coordinates(record));
+}
+
+std::int32_t __fastcall default_screen_width(
+    const void* camera, void*) noexcept {
+  return static_cast<std::int32_t>(field_u32_default_width(camera));
+}
+
+std::int32_t __fastcall default_screen_height(
+    const void* camera, void*) noexcept {
+  return static_cast<std::int32_t>(field_u32_default_height(camera));
+}
+
+std::uint8_t __fastcall default_add_records(
+    void* scene, void*, std::uint8_t count,
+    const std::int32_t* positions) noexcept {
+  return add_scene_records(scene, count, positions);
+}
+
+constexpr SceneGroupRecordAdditionDependencies kDefaultDependencies = {
+    &default_record_for_id,
+    &default_record_offset,
+    &tile_origin_pixels,
+    &default_screen_width,
+    &default_screen_height,
+    &default_add_records,
+};
+
 }  // namespace
+
+const SceneGroupRecordAdditionDependencies&
+scene_group_record_addition_dependencies() noexcept {
+  return kDefaultDependencies;
+}
 
 std::uint8_t add_scene_group_records(
     void* scene, std::uint32_t requested, const std::uint8_t* ids,

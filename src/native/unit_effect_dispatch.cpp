@@ -8,6 +8,7 @@
 #include <caocao/native/scene_group_record_addition.hpp>
 #include <caocao/native/scene_lifecycle_members.hpp>
 #include <caocao/native/scene_record_addition.hpp>
+#include <caocao/native/scene_render_loop.hpp>
 #include <caocao/native/scene_resource_loading.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/startup_allocation_layout.hpp>
@@ -163,64 +164,19 @@ std::uint32_t __cdecl default_load_resource(
       scene, path, index, output, limit, kResourceDependencies);
 }
 
-const std::uint8_t* __cdecl default_scene_record_for_id(
-    std::uint8_t id) noexcept {
-  return effect_probe_record(id);
-}
-
-const std::uint8_t* __fastcall default_scene_record_offset(
-    const void* record, void* unused_edx) noexcept {
-  (void)unused_edx;
-  return reinterpret_cast<const std::uint8_t*>(
-      pointer_offset_default_coordinates(record));
-}
-
-std::int32_t __fastcall default_screen_width(
-    const void* camera, void* unused_edx) noexcept {
-  (void)unused_edx;
-  return static_cast<std::int32_t>(field_u32_default_width(camera));
-}
-
-std::int32_t __fastcall default_screen_height(
-    const void* camera, void* unused_edx) noexcept {
-  (void)unused_edx;
-  return static_cast<std::int32_t>(field_u32_default_height(camera));
-}
-
-std::uint8_t __fastcall default_add_records(
-    void* scene, void* unused_edx, std::uint8_t count,
-    const std::int32_t* positions) noexcept {
-  (void)unused_edx;
-  return add_scene_records(scene, count, positions);
-}
-
-constexpr SceneGroupRecordAdditionDependencies kGroupDependencies = {
-    &default_scene_record_for_id,
-    &default_scene_record_offset,
-    &tile_origin_pixels,
-    &default_screen_width,
-    &default_screen_height,
-    &default_add_records,
-};
-
-const SceneGroupRecordAdditionDependencies&
-scene_group_record_addition_dependencies() noexcept {
-  return kGroupDependencies;
-}
-
 std::uint8_t __cdecl default_add_record(
     void* scene, std::uint32_t unit_index) noexcept {
   return add_single_scene_group_record(
-      scene, unit_index, kGroupDependencies);
+      scene, unit_index, scene_group_record_addition_dependencies());
 }
 
 void __cdecl default_present_scene(
     void* scene, std::uint32_t render_context,
     std::uint32_t finalize_presentation) noexcept {
-  using RawEntry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(0x00401E5CU))(
-      scene, nullptr, render_context, finalize_presentation);
+  present_scene_render_loop(
+      scene,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(render_context)),
+      finalize_presentation);
 }
 
 void __cdecl default_destroy_scene(void* scene) noexcept {

@@ -493,6 +493,7 @@ add_library(caocao_core
   src/native/scene_layer_load.cpp
   src/native/scene_surface_composition.cpp
   src/native/scene_composition_render.cpp
+  src/native/scene_character_overlay.cpp
   src/native/atl_destructor_wrappers.cpp
   src/native/action_window_constructors.cpp
   src/native/composite_constructors.cpp

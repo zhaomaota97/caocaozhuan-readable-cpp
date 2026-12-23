@@ -13,6 +13,7 @@
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scene_group_record_addition.hpp>
 #include <caocao/native/scene_lifecycle_members.hpp>
+#include <caocao/native/scene_render_loop.hpp>
 #include <caocao/native/scene_resource_loading.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/startup_allocation_layout.hpp>
@@ -175,11 +176,10 @@ std::uint8_t __fastcall default_add_record(
 void __fastcall default_present_scene(
     void* scene, void*, std::uint32_t render_context,
     std::uint32_t finalize_presentation) noexcept {
-  using Entry = void(__fastcall*)(
-      void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<Entry>(
-      static_cast<std::uintptr_t>(0x00401E5CU))(
-          scene, nullptr, render_context, finalize_presentation);
+  present_scene_render_loop(
+      scene,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(render_context)),
+      finalize_presentation);
 }
 
 void __fastcall default_destroy_scene(void* scene, void*) noexcept {

@@ -69,4 +69,10 @@ void __fastcall run_scene_render_loop(
     std::uint32_t finalize_presentation,
     const SceneRenderLoopDependencies& dependencies) noexcept;
 
+// Run the recovered scene-frame loop with the native default dependency set.
+// This is the readable replacement for direct calls to native entry 0x00401E5C.
+void __cdecl present_scene_render_loop(
+    void* scene, void* render_context,
+    std::uint32_t finalize_presentation) noexcept;
+
 }  // namespace caocao::native

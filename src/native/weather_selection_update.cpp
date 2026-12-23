@@ -6,6 +6,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/scene_lifecycle_members.hpp>
 #include <caocao/native/scene_record_addition.hpp>
+#include <caocao/native/scene_render_loop.hpp>
 #include <caocao/native/scene_resource_loading.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/startup_allocation_layout.hpp>
@@ -144,11 +145,8 @@ void __fastcall default_add_records(
 void __fastcall default_present_scene(
     void* scene, void*, void* render_context,
     std::uint32_t finalize_presentation) noexcept {
-  using RawEntry = void (__fastcall*)(
-      void*, void*, void*, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x00401E5CU))(
-      scene, nullptr, render_context, finalize_presentation);
+  present_scene_render_loop(
+      scene, render_context, finalize_presentation);
 }
 
 const WeatherSelectionUpdateDependencies kDefaultDependencies = {
