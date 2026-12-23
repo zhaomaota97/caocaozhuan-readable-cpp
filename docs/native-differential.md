@@ -9876,3 +9876,26 @@ python tools\run_hex_map_resource_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\hex_map_resource_probe.exe `
   --output verification\hex-map-resource.json
 ```
+
+The cached camera-relative viewport coordinate routine
+`camera_relative_viewport_coordinate` (`0x00453EE3`) is
+differential-verified with fourteen native snapshots. The harness replaces the
+identity forwarder, one-time exit registration, two-byte comparison and
+two-byte copy. It compares the ordered calls, the fixed cache and local buffers
+passed to each dependency, the returned cache pointer, the cached coordinate,
+and the surviving registration flags.
+
+Coverage includes the viewport origin, positive remainders, the last inside
+cell on the right, all four rejection edges, a cache hit that suppresses the
+copy, an already-set guard with an unrelated high bit, forced cache-byte reset,
+negative origins, and signed high-byte positions. All snapshots match with
+output SHA-256
+`7faec4893777679e6d2ba471414d88c31483e41046a2f087f4035490efa1b742`.
+
+```powershell
+python tools\run_viewport_coordinate_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\viewport_coordinate_probe.exe `
+  --output verification\viewport-coordinate.json
+```

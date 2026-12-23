@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "viewport-coordinate",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d4b03471e600080f45478615e224f9a0ed74e2dca29a408cd67b24ef0f6ec363",
+  "vectorCount": 14,
+  "snapshotCount": 14,
+  "outputSha256": "7faec4893777679e6d2ba471414d88c31483e41046a2f087f4035490efa1b742",
+  "functions": [
+    "0x00453EE3"
+  ]
+}

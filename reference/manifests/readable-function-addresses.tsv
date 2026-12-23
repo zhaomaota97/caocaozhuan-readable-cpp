@@ -586,6 +586,7 @@ address	name
 0X0044BD27	render_victory_condition_overlay
 0X0044C188	initialize_hex_map_surface
 0X0044C1CB	initialize_hex_map_resource
+0X00453EE3	camera_relative_viewport_coordinate
 0X0044C36B	wait_map_resource_thread
 0X0044C38B	select_configured_unit_name
 0X0044C601	poll_fixed_scene_count
