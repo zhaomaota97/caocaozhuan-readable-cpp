@@ -1257,3 +1257,4 @@ address	name
 0X0045C697	refresh_session_unit_details
 0X0045E87D	session_dialog_procedure
 0X0045EA9F	initialize_session_dialog_layout
+0X00429B81	update_scene_resource_selection

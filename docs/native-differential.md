@@ -10179,3 +10179,27 @@ python tools\run_scene_main_loop_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\scene_main_loop_probe.exe `
   --output verification\scene-main-loop.json
 ```
+
+The scene-resource selection update `update_scene_resource_selection`
+(`0x00429B81`) is differential-verified with eighteen native snapshots. The
+harness replaces the complete status query, menu update, 0x40-byte record lookup,
+thiscall record-field read, native field mask and action selector. It records
+the exact call order and argument values, the selection-flag write, the full
+returned EAX, and the mode/resource/selected-word globals.
+
+Coverage includes an exact-zero query, a low-zero query with a nonzero high
+word, changed/sentinel/already-selected mode-one resources, complete-dword mode
+comparisons, the low-word two and preserved-high-word menu update return, mode
+two's 0x7F/0x80 index boundary, the high resource bit, null and non-null record
+lookup, field 0x3A masking at 0xFE/0xFF, ignored record high words, the action
+selector's high return word, and mode-zero/mode-three query-high preservation.
+All snapshots match with output SHA-256
+`60cbf15bb720aee87b6e1cbf998ad888af84e0e0aa5d2431955fb1f27c9f8f0a`.
+
+```powershell
+python tools\run_scene_resource_selection_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\scene_resource_selection_probe.exe `
+  --output verification\scene-resource-selection.json
+```
