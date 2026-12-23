@@ -3,6 +3,7 @@
 #include <caocao/native/cd_audio_state.hpp>
 #include <caocao/native/composite_constructors.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
+#include <caocao/native/exit_dispatch.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -23,8 +24,10 @@ std::uint32_t __cdecl unavailable_pointer(void*) noexcept {
   return 0;
 }
 
-std::uint32_t __cdecl unavailable_exit(std::uint32_t, std::uint32_t,
-                                       std::uint32_t) noexcept {
+std::uint32_t __cdecl exit_process_dispatch_adapter(
+    std::uint32_t code, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  exit_process_dispatch(code, second, third);
   return 0;
 }
 
@@ -54,7 +57,7 @@ constexpr SmallPassthroughWrapperDependencies kDefaultDependencies = {
     &unavailable_no_arg,
     &unavailable_pointer,
     &unavailable_pointer,
-    &unavailable_exit,
+    &exit_process_dispatch_adapter,
     &cleanup_subobject,
     &unavailable_method,
     &destroy_windows_object_adapter,

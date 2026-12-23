@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred forty-five of 2,968 behaviour-bearing native
+Two thousand six hundred forty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 323 functions: 104 in the main module, 108 in
+The remaining inventory is 321 functions: 102 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -3796,4 +3796,24 @@ python tools\run_action_unit_reset_command_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Debug\action_unit_reset_command_probe.exe `
   --output verification\action-unit-reset-command.json
+```
+
+The CRT process-exit dispatcher `exit_process_dispatch` is
+differential-verified with nine native snapshots. It calls the shipped function
+directly and compares termination arguments, shutdown flags, reverse dynamic
+callback order, both fixed callback ranges, the exit request and every global
+afterward. The suite covers initialization, null callbacks, an empty range, a
+null dynamic storage base, and nonzero range starts. The assembly resolved the
+two vector globals that the pseudocode made ambiguous: `0x004BD890` is the
+nonzero storage base and `0x004BD88C` is the current end, and each non-null
+dynamic callback causes the storage base to be reloaded before the unsigned
+backward comparison continues. Output SHA-256 is
+`8a8173c98175db864bcb7a05ef606a1bee018ee8d4826064da2f57542952a255`.
+
+```powershell
+python tools\run_exit_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\exit_dispatch_probe.exe `
+  --output verification\exit-dispatch.json
 ```

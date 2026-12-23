@@ -11048,3 +11048,30 @@ python tools\run_signal_dispatch_differential.py `
   --output verification\signal-dispatch.json
 ```
 
+The CRT process-exit dispatcher `exit_process_dispatch` (`0x00481670`) is
+differential-verified with nine native snapshots. The worker calls the shipped
+function directly, replaces the Kernel32 termination and exit imports with
+recording callbacks, seeds the fixed callback ranges and dynamic callback
+storage, and mutes every WINMM and KOEICDA import. Coverage includes the
+initialized termination path, the ignored termination path, shutdown mode
+truncation, second-argument gating, reverse dynamic invocation, null callbacks,
+empty ranges, nonzero range starts, a null dynamic storage base, both fixed
+ranges, the final exit flag and the complete exit code.
+
+The assembly corrected two boundary details in the drafted C++ model. The
+nonzero test belongs to storage base `0x004BD890`, not current end
+`0x004BD88C`. After every non-null dynamic callback, the native loop reloads
+that base from the global before decrementing the cursor and repeating the
+unsigned comparison. Every snapshot compares ordered side effects, exit codes,
+shutdown flags, all dynamic and fixed callbacks, and all post-call state. All
+nine snapshots match with output SHA-256
+`8a8173c98175db864bcb7a05ef606a1bee018ee8d4826064da2f57542952a255`.
+
+```powershell
+python tools\run_exit_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\exit_dispatch_probe.exe `
+  --output verification\exit-dispatch.json
+```
+

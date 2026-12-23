@@ -1,11 +1,7 @@
 #include <caocao/native/signal_dispatch.hpp>
 
 #include <caocao/native/game_lookup_tables.hpp>
-
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
+#include <caocao/native/small_passthrough_wrappers.hpp>
 
 namespace caocao::native {
 namespace {
@@ -14,13 +10,8 @@ constexpr std::uint32_t kInvalidResult = 0xffffffffU;
 constexpr std::uint32_t kIgnoredHandler = 1U;
 constexpr std::uint32_t kSignalContext = 0x8cU;
 
-std::uint32_t __cdecl terminate_for_signal(std::uint32_t code) noexcept {
-  ::TerminateProcess(::GetCurrentProcess(), code);
-  return code;
-}
-
 constexpr SignalDispatchDependencies kDefaultDependencies = {
-    &terminate_for_signal,
+    &exit_dispatch_run_slot_2,
 };
 
 SignalDispatchState dispatch_state;
