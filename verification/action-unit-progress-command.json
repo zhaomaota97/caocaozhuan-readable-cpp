@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-unit-progress-command",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "923eb74f3fd66f7ed691eb851c871f60c03b9a767fd6925efe1307f117e015fb",
+  "vectorCount": 18,
+  "outputSha256": "edbc800ec2770c954964a9d32a3ba9a811b508561bea0fb98c5378bd3f2ca1e4",
+  "functions": [
+    "0x00414B62"
+  ]
+}

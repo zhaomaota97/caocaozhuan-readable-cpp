@@ -10725,3 +10725,23 @@ python tools\run_action_unit_placement_command_differential.py `
   --output verification\action-unit-placement-command.json
 ```
 
+The action-unit progress command dispatcher
+`dispatch_action_unit_progress_command` (`0x00414B62`) is
+differential-verified with eighteen native snapshots. The suite checks selector
+order `2`, `4`; both sentinels and their early-return traces; the separate
+mode-three reads before identity resolution, class lookup and post-growth
+publication; synthetic identities `0x400`, `0x402`, invalid resolution and
+`0x403`; unit-index values through `0xFE` and missing `0xFF`; full-width class
+versus action-X comparison; byte-truncated amounts; the exact growth call before
+coordinate publication; X then Y cap ordering; final selection refresh; and the
+unchanged 80-byte command. All eighteen snapshots match with output SHA-256
+`edbc800ec2770c954964a9d32a3ba9a811b508561bea0fb98c5378bd3f2ca1e4`.
+
+```powershell
+python tools\run_action_unit_progress_command_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\action_unit_progress_command_probe.exe `
+  --output verification\action-unit-progress-command.json
+```
+
