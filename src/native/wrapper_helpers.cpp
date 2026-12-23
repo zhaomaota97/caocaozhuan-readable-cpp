@@ -1,6 +1,7 @@
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/character_case_mapping.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/lzss.hpp>
@@ -337,10 +338,6 @@ void invoke_startup_initializers(
 std::int32_t compare_case_insensitive(
     const std::uint8_t* left, const std::uint8_t* right,
     CaseFold case_fold) noexcept {
-  const auto fold_ascii = [](std::uint8_t value) noexcept {
-    return static_cast<std::uint8_t>(
-        value >= 0x41U && value <= 0x5aU ? value + 0x20U : value);
-  };
   for (;;) {
     const auto left_value = *left++;
     const auto right_value = *right++;
@@ -348,10 +345,13 @@ std::int32_t compare_case_insensitive(
       if (right_value == 0U) return 0;
       continue;
     }
-    const auto folded_left =
-        case_fold == nullptr ? fold_ascii(left_value) : case_fold(left_value);
-    const auto folded_right =
-        case_fold == nullptr ? fold_ascii(right_value) : case_fold(right_value);
+    const auto fold = [case_fold](std::uint8_t value) noexcept {
+      return case_fold == nullptr
+          ? static_cast<std::uint8_t>(lowercase_narrow_character(value))
+          : case_fold(value);
+    };
+    const auto folded_left = fold(left_value);
+    const auto folded_right = fold(right_value);
     if (folded_left == folded_right) {
       if (folded_right == 0U) return 0;
       continue;

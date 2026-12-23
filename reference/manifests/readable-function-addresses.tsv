@@ -1322,3 +1322,4 @@ address	name
 0X004755B4	run_game_application
 0X00475264	create_main_window
 0X0045F8CE	initialize_window_resources
+0X00482CE0	lowercase_narrow_character

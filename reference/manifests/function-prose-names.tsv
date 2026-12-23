@@ -300,3 +300,4 @@ address	name	provenance
 0X0047EABA	write_global_main_slot_1	recovered-call-target-name
 0X0042B941	dispatch_startup_scene	recovered-call-target-name
 0X00425FA8	destroy_cursor_array	recovered-call-target-name
+0X00482CE0	lowercase_narrow_character	character-case-mapping-evidence

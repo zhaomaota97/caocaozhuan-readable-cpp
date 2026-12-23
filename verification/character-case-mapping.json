@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "suite": "character-case-mapping",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "99cdf09fa839cee0391d96a2335855916b39a70308bb0d89ac93219fba489d84",
+  "vectorCount": 20,
+  "outputSha256": "7deafe953a93a2d7f6320054b47db3beaa8f92d7c75b751b3ba3f9e0f6565dc6",
+  "functions": [
+    "0x00482CE0"
+  ],
+  "internalHooks": [
+    "0x00484690",
+    "0x004848F0"
+  ]
+}

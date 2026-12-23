@@ -199,6 +199,7 @@ add_library(caocao_core
   src/native/application_runtime.cpp
   src/native/main_window_creation.cpp
   src/native/window_resource_setup.cpp
+  src/native/character_case_mapping.cpp
   src/native/startup_resource_helpers.cpp
   src/native/startup_runtime_helpers.cpp
   src/native/runtime_bridge_helpers.cpp
@@ -1623,6 +1624,21 @@ if(BUILD_TESTING)
     tests/support/window_resource_setup_probe.cpp)
   target_link_libraries(window_resource_setup_probe PRIVATE caocao_core)
   target_include_directories(window_resource_setup_probe
+    PRIVATE tests/support)
+
+  add_executable(character_case_mapping_test
+    tests/character_case_mapping_test.cpp)
+  target_link_libraries(character_case_mapping_test PRIVATE caocao_core)
+  target_include_directories(character_case_mapping_test
+    PRIVATE tests/support)
+  target_compile_definitions(character_case_mapping_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME character_case_mapping COMMAND character_case_mapping_test)
+
+  add_executable(character_case_mapping_probe
+    tests/support/character_case_mapping_probe.cpp)
+  target_link_libraries(character_case_mapping_probe PRIVATE caocao_core)
+  target_include_directories(character_case_mapping_probe
     PRIVATE tests/support)
 
   add_executable(startup_scene_sequences_test

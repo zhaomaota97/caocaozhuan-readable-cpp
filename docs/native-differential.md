@@ -10898,3 +10898,26 @@ python tools\run_window_resource_setup_differential.py `
   --output verification\window-resource-setup.json
 ```
 
+The narrow-character lowercase mapping `lowercase_narrow_character`
+(`0x00482CE0`) is differential-verified with twenty native snapshots. The
+worker invokes the shipped `__cdecl` entry and replaces the locale flag lookup,
+higher-version character classifier, and case mapper with controlled native
+fixtures. Coverage includes the signed C-locale ASCII range, punctuation,
+high-bit and full-dword inputs, table and classifier alpha gates, zero and
+multi-byte map results, the `0x8000` lead-byte flag, one- and two-byte inputs,
+and signed code-page-version comparison. Every snapshot checks the exact return
+dword and every dependency call, including mapper flags, byte buffer, lengths,
+capacity, code page, and conversion flags. The mapping is also connected to the
+verified case-insensitive comparison path, whose five affected snapshots still
+match after integration. All twenty mapping snapshots match with output
+SHA-256
+`7deafe953a93a2d7f6320054b47db3beaa8f92d7c75b751b3ba3f9e0f6565dc6`.
+
+```powershell
+python tools\run_character_case_mapping_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\character_case_mapping_probe.exe `
+  --output verification\character-case-mapping.json
+```
+
