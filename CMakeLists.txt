@@ -15,6 +15,7 @@ add_library(caocao_core
   src/native/action_command_dispatch.cpp
   src/native/action_command_handlers.cpp
   src/native/unit_record_commands.cpp
+  src/native/unit_record_effect.cpp
   src/native/action_dialog_commands.cpp
   src/native/action_dialog_predicates.cpp
   src/native/action_dialog_runtime.cpp
@@ -2219,6 +2220,11 @@ if(BUILD_TESTING)
     tests/support/unit_record_commands_probe.cpp)
   target_link_libraries(unit_record_commands_probe PRIVATE caocao_core)
   target_include_directories(unit_record_commands_probe PRIVATE tests/support)
+
+  add_executable(unit_record_effect_probe
+    tests/support/unit_record_effect_probe.cpp)
+  target_link_libraries(unit_record_effect_probe PRIVATE caocao_core)
+  target_include_directories(unit_record_effect_probe PRIVATE tests/support)
 
   add_executable(dialog_session_command_state_test
     tests/dialog_session_command_state_test.cpp)

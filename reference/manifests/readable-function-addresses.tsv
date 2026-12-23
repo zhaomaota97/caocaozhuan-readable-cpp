@@ -126,6 +126,7 @@ address	name
 0X0040BC37	refresh_startup_display
 0X0040BDD7	reset_and_wait_startup_display
 0X0040C02F	format_action_unit_message
+0X0040C28C	apply_unit_record_effect
 0X0040C537	parse_record_header
 0X0040C674	scaled_state_value
 0X0040C7A9	unit_condition_value

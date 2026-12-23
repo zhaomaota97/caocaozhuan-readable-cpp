@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "unit-record-effect",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "d17a083648dfe2082c726a6ef56a28b13ee9b6ba496238878b295a504532846c",
+  "vectorCount": 18,
+  "outputSha256": "13977390f4fab2b8a734ed96db2f15d8fb6901b9a08caaa4e22f83259309109e",
+  "functions": [
+    "0x0040C28C"
+  ]
+}

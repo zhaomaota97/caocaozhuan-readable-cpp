@@ -5,6 +5,7 @@
 #include <caocao/native/loyalty_gauge_animation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/unit_record_effect.hpp>
 
 #include <cstdint>
 
@@ -30,10 +31,7 @@ bool __cdecl default_mode_is_current() noexcept {
 void __cdecl default_apply_effect(
     std::uint32_t first, std::int32_t second,
     std::uint32_t third) noexcept {
-  using RawEntry = void(__cdecl*)(
-      std::uint32_t, std::int32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(0x0040C28CU))(first, second, third);
+  apply_unit_record_effect(first, second, third);
 }
 
 void __fastcall default_store_clamped_value(

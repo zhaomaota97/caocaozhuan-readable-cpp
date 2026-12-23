@@ -9362,3 +9362,26 @@ python tools\run_action_row_paint_differential.py `
   --cxx-probe build-win32\Debug\action_row_paint_probe.exe `
   --output verification\native-action-row-paint.json
 ```
+
+The unit-record effect command `apply_unit_record_effect` is
+differential-verified with eighteen native snapshots. The harness executes the
+shipped function while replacing the coordinate accessor, direction reset,
+gauge update, progress reader, clamping helpers, image and text boundaries,
+record mutations and growth-availability calls. Coverage includes the invalid
+record boundary, both close sentinels, open and closed records, zero and
+nonzero operations, the one-value floor, the 15 and 30 progress bands, class
+38/39 boundaries and byte 0xFF, wrapped subtract arguments, the maximum valid
+record, and out-of-range records. Native execution proved that the coordinate
+accessor must return its destination in `EAX`; dropping that return value
+causes the original to read the subsequent gauge coordinates through a stale
+pointer even though the visible bytes appear correct. All snapshots match with
+output SHA-256
+`13977390f4fab2b8a734ed96db2f15d8fb6901b9a08caaa4e22f83259309109e`.
+
+```powershell
+python tools\run_unit_record_effect_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Debug\unit_record_effect_probe.exe `
+  --output verification\native-unit-record-effect.json
+```
