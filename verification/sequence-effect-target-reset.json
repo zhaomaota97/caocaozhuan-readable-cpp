@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "sequence-effect-target-reset",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "a53ebabdb063f17ccf5fcfc29d42fb9bfa5b5059c24bc4e54d9d8d727868fce2",
+  "vectorCount": 6,
+  "snapshotCount": 6,
+  "outputSha256": "5e0e6d01d53fd6cee5734b3e307913c85c483911a585918902031863f0435b80",
+  "functions": [
+    "0x00445C81"
+  ]
+}

@@ -9413,3 +9413,24 @@ python tools\run_unit_record_effect_differential.py `
   --cxx-probe build-win32\Debug\unit_record_effect_probe.exe `
   --output verification\native-unit-record-effect.json
 ```
+
+The sequence-effect target reset `reset_sequence_effect_target` is
+differential-verified with six native snapshots. The harness executes the
+shipped thiscall routine and replaces its icon resolver, resource-state
+initialization, `UNIT_ATK.E5` open/decode/close calls, four container extents,
+row reversal, frame magnification and final release. Coverage includes both
+facings, open success and failure, selector 0, 0x7F and 0xFF, icon 0 and 0xFF,
+and all four source/destination frame pairs. Native execution corrected the
+resource name from the decompiler-derived `UNIT_ATK_E5` spelling to the actual
+`UNIT_ATK.E5`, and confirmed that the icon selector is target byte 0x0D while
+the one-versus-three resource-handle cleanup is outside this routine. All
+snapshots match with output SHA-256
+`5e0e6d01d53fd6cee5734b3e307913c85c483911a585918902031863f0435b80`.
+
+```powershell
+python tools\run_sequence_effect_target_reset_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\sequence_effect_target_reset_probe.exe `
+  --output verification\sequence-effect-target-reset.json
+```

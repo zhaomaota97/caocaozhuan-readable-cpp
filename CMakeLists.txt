@@ -2818,6 +2818,21 @@ if(BUILD_TESTING)
   target_include_directories(sequence_effect_mutation_probe
     PRIVATE tests/support)
 
+  add_executable(sequence_effect_target_reset_test
+    tests/sequence_effect_target_reset_test.cpp)
+  target_link_libraries(sequence_effect_target_reset_test PRIVATE caocao_core)
+  target_include_directories(sequence_effect_target_reset_test
+    PRIVATE tests/support)
+  add_test(NAME sequence_effect_target_reset
+    COMMAND sequence_effect_target_reset_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/sequence_effect_target_reset.tsv)
+
+  add_executable(sequence_effect_target_reset_probe
+    tests/support/sequence_effect_target_reset_probe.cpp)
+  target_link_libraries(sequence_effect_target_reset_probe PRIVATE caocao_core)
+  target_include_directories(sequence_effect_target_reset_probe
+    PRIVATE tests/support)
+
   add_executable(action_unit_attack_sequence_test
     tests/action_unit_attack_sequence_test.cpp)
   target_link_libraries(action_unit_attack_sequence_test PRIVATE caocao_core)
