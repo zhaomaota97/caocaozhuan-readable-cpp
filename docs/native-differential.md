@@ -10845,3 +10845,30 @@ python tools\run_application_runtime_differential.py `
   --output verification\application-runtime.json
 ```
 
+The application-window constructor `create_main_window` (`0x00475264`) is
+differential-verified with fourteen native snapshots. The worker invokes the
+shipped `__stdcall` entry directly and replaces every external Win32 import and
+internal dependency boundary. It compares the existing-window restoration
+path, main/popup activation order, already-running error, screen DC release,
+eight-bit colour gate, optional class registration, exact `WNDCLASSA` fields,
+work-area rejection, 16-pixel rounding, minimum dimensions, `CreateWindowExA`
+arguments, raw and gridded work-area use, surface registration and selection,
+maximum-height clamping, cursor and resource failures, session-result polarity,
+the `500`-millisecond timer `999`, both fixed globals, and all return values.
+
+The fixture controls the registration argument independently from whether a
+window is found, so both the registration and bypass branches are exercised.
+Success and failure vectors cover null and valid device contexts, low and valid
+bit depth, different popup handles, small and normal work areas, both maximum
+size limits, and every downstream failure point. All fourteen snapshots match
+with output SHA-256
+`81a131e96044bedcece46e9c947492a42c5c5778835d7e54cbd67e1612ede90b`.
+
+```powershell
+python tools\run_main_window_creation_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Debug\main_window_creation_probe.exe `
+  --output verification\main-window-creation.json
+```
+

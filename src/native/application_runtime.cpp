@@ -3,17 +3,13 @@
 #include <caocao/native/cursor_lifecycle.hpp>
 #include <caocao/native/fixed_dialog.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/main_window_creation.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
 
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
-
-std::uint32_t __stdcall unavailable_create_main_window(
-    void*, std::uint32_t) noexcept {
-  return 0;
-}
 
 ApplicationExitHandler __cdecl write_exit_handler(
     ApplicationExitHandler handler) noexcept {
@@ -23,7 +19,7 @@ ApplicationExitHandler __cdecl write_exit_handler(
 }
 
 constexpr ApplicationRuntimeDependencies kDefaultDependencies = {
-    &unavailable_create_main_window,
+    &create_main_window,
     &write_exit_handler,
     &dispatch_startup_scene,
     &destroy_cursor_array,

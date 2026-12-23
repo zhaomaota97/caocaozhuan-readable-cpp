@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "suite": "main-window-creation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "df064da33ff6a944f3af670736118d3978d874976f7ad876e6625884b8e08841",
+  "vectorCount": 14,
+  "outputSha256": "81a131e96044bedcece46e9c947492a42c5c5778835d7e54cbd67e1612ede90b",
+  "functions": [
+    "0x00475264"
+  ],
+  "importHooks": [
+    "FindWindowA",
+    "IsIconic",
+    "SendMessageA",
+    "GetLastActivePopup",
+    "BringWindowToTop",
+    "GetDC",
+    "GetDeviceCaps",
+    "ReleaseDC",
+    "LoadIconA",
+    "RegisterClassA",
+    "CreateWindowExA",
+    "SystemParametersInfoA",
+    "SetTimer"
+  ],
+  "internalHooks": [
+    "0x00474BD7",
+    "0x0047EC2B",
+    "0x0047B410",
+    "0x0047CA88",
+    "0x0047B739",
+    "0x0047CAE3",
+    "0x0047EC82",
+    "0x00425C60",
+    "0x0045F8CE",
+    "0x00476894"
+  ]
+}

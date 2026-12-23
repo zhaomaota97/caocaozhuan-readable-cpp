@@ -197,6 +197,7 @@ add_library(caocao_core
   src/native/fixed_dialog.cpp
   src/native/native_message_dialog.cpp
   src/native/application_runtime.cpp
+  src/native/main_window_creation.cpp
   src/native/startup_resource_helpers.cpp
   src/native/startup_runtime_helpers.cpp
   src/native/runtime_bridge_helpers.cpp
@@ -1591,6 +1592,21 @@ if(BUILD_TESTING)
     tests/support/application_runtime_probe.cpp)
   target_link_libraries(application_runtime_probe PRIVATE caocao_core)
   target_include_directories(application_runtime_probe
+    PRIVATE tests/support)
+
+  add_executable(main_window_creation_test
+    tests/main_window_creation_test.cpp)
+  target_link_libraries(main_window_creation_test PRIVATE caocao_core)
+  target_include_directories(main_window_creation_test
+    PRIVATE tests/support)
+  target_compile_definitions(main_window_creation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME main_window_creation COMMAND main_window_creation_test)
+
+  add_executable(main_window_creation_probe
+    tests/support/main_window_creation_probe.cpp)
+  target_link_libraries(main_window_creation_probe PRIVATE caocao_core)
+  target_include_directories(main_window_creation_probe
     PRIVATE tests/support)
 
   add_executable(startup_scene_sequences_test
