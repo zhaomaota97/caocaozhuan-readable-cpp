@@ -541,6 +541,30 @@ std::uint32_t allocate_heap_block_startup_heap_slot_2(std::uint32_t size) noexce
   return native_address(HeapAlloc(private_heap, 0, aligned));
 }
 
+std::uint32_t allocate_zeroed_block(
+    std::int32_t element_size, std::int32_t element_count) noexcept {
+  auto bytes = static_cast<std::uint32_t>(element_size) *
+               static_cast<std::uint32_t>(element_count);
+  if (bytes < 0xffffffe1U) {
+    bytes = bytes == 0U ? 0x10U : (bytes + 0x0fU) & 0xfffffff0U;
+  }
+  while (true) {
+    std::uint32_t block = 0;
+    if (bytes < 0xffffffe1U) {
+      if (bytes <= kSmallBlockLimit) {
+        block = allocate_small_block(bytes >> 4U);
+        if (block != 0) std::memset(native_pointer(block), 0, bytes);
+      }
+      if (block == 0) {
+        block = native_address(
+            HeapAlloc(private_heap, HEAP_ZERO_MEMORY, bytes));
+      }
+    }
+    if (block != 0 || retry_flag == 0) return block;
+    if (retry_heap_allocation(bytes) == 0) return 0;
+  }
+}
+
 std::uint32_t reallocate_heap_block(
     std::uint32_t block, std::uint32_t size) noexcept {
   if (block == 0) return allocate_heap_block_main(size);

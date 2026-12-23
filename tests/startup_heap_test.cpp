@@ -59,6 +59,29 @@ int main() {
   const auto list = snapshot_startup_heap(0x0048f568U);
   require(list.next == second_metadata && list.previous == second_metadata,
           "sentinel must point at the newly appended descriptor");
+  require(allocate_zeroed_block(0, 0) != 0,
+          "zero element allocation must succeed");
+  const auto zero_block = allocate_zeroed_block(0, 0);
+  require(heap_block_size(zero_block) == 16U,
+          "zero elements must reserve the native sixteen-byte block");
+  const auto* zero_bytes = static_cast<const std::uint8_t*>(
+      reinterpret_cast<const void*>(
+          static_cast<std::uintptr_t>(zero_block)));
+  for (std::size_t index = 0; index < 16; ++index) {
+    require(zero_bytes[index] == 0, "small allocation must be cleared");
+  }
+  require(heap_block_size(allocate_zeroed_block(3, 7)) == 32U,
+          "non-multiple products must round upward");
+  require(heap_block_size(allocate_zeroed_block(17, 17)) == 304U,
+          "small products must remain in the page heap");
+  require(heap_block_size(allocate_zeroed_block(31, 16)) == 496U,
+          "products above the threshold must use HeapAlloc");
+  require(heap_block_size(allocate_zeroed_block(0x10000, 0x10000)) == 16U,
+          "wrapping zero products must use the empty block");
+  require(allocate_zeroed_block(-16, 1) == 0,
+          "oversized products must not reach either allocator");
+  require(allocate_zeroed_block(0x10001, 0x10000) != 0,
+          "nonzero products must preserve 32-bit multiplication");
   require(initialize_heap_vector() != 0,
           "vector initialization must allocate the native 128-byte buffer");
   const std::uint32_t vector_begin = startup_heap_vector_begin();

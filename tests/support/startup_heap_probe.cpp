@@ -266,11 +266,77 @@ int main() {
   std::cout << "wrapper-hash=" << block_hash(wrapper_block, 33) << '\n';
   free_heap_block_default_free_heap_block(wrapper_block);
 
+  struct ZeroCase {
+    const char* name;
+    std::int32_t element_size;
+    std::int32_t element_count;
+  };
+  const std::array<ZeroCase, 18> zero_cases{{
+      {"zero-product", 0, 0},
+      {"unit", 1, 1},
+      {"sixteen", 2, 8},
+      {"odd", 3, 7},
+      {"small-240", 15, 16},
+      {"small-256", 16, 16},
+      {"small-304", 17, 17},
+      {"small-boundary", 30, 16},
+      {"heap-496", 31, 16},
+      {"heap-512", 32, 16},
+      {"heap-10000", 100, 100},
+      {"wrapped-zero", 0x10000, 0x10000},
+      {"wrapped-nonzero", 0x10001, 0x10000},
+      {"negative-product", -1, -1},
+      {"oversized-ff0", -16, 1},
+      {"oversized-ffffffff", -1, 1},
+      {"oversized-fffffffe", 0x7fffffff, 2},
+      {"oversized-ffffffe0", -32, 1},
+  }};
+  std::array<std::uint32_t, zero_cases.size()> zero_blocks{};
+  for (std::size_t index = 0; index < zero_cases.size(); ++index) {
+    const auto& item = zero_cases[index];
+    const auto block = allocate_zeroed_block(
+        item.element_size, item.element_count);
+    zero_blocks[index] = block;
+    std::cout << "zeroed-" << item.name << '=';
+    if (block == 0) {
+      std::cout << "null\n";
+      continue;
+    }
+    auto bytes = static_cast<std::uint32_t>(item.element_size) *
+                 static_cast<std::uint32_t>(item.element_count);
+    if (bytes < 0xffffffe1U) {
+      bytes = bytes == 0U ? 0x10U : (bytes + 0xfU) & 0xfffffff0U;
+    }
+    std::uint32_t metadata = 0;
+    std::uint32_t page = 0;
+    const auto header = locate_block_header(block, &metadata, &page);
+    if (header != 0) {
+      std::cout << "page:" << block - page;
+    } else {
+      std::cout << "external";
+    }
+    std::cout << ",size=" << heap_block_size(block)
+              << ",hash=" << block_hash(block, bytes) << '\n';
+  }
+  for (const auto block : zero_blocks) {
+    if (block != 0) free_heap_block_main(block);
+  }
+  std::cout << "zeroed-reclaim-count="
+            << startup_heap_reclaim_count() << '\n';
+
   const auto previous_callback = exchange_global(
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           &retry_callback)));
   retry_calls = 0;
   set_startup_heap_retry_flag(1);
+  const auto zero_retry_result = allocate_zeroed_block(-16, 1);
+  std::cout << "zero-retry-result=" << zero_retry_result << '\n';
+  std::cout << "zero-retry-calls=" << retry_calls << '\n';
+  retry_calls = 0;
+  const auto zero_retry_once_result = allocate_zeroed_block(-31, 1);
+  std::cout << "zero-retry-once-result=" << zero_retry_once_result << '\n';
+  std::cout << "zero-retry-once-calls=" << retry_calls << '\n';
+  retry_calls = 0;
   const auto retry_result = allocate_heap_block_main(0xffffffe0U);
   set_startup_heap_retry_flag(0);
   std::cout << "retry-result=" << retry_result << '\n';

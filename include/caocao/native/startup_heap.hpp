@@ -27,6 +27,8 @@ std::uint32_t allocate_heap_block_startup_heap_slot_1(
     std::uint32_t size, std::uint32_t retry) noexcept;
 std::uint32_t allocate_heap_block_default_allocate(std::uint32_t size) noexcept;
 std::uint32_t allocate_heap_block_startup_heap_slot_2(std::uint32_t size) noexcept;
+std::uint32_t allocate_zeroed_block(
+    std::int32_t element_size, std::int32_t element_count) noexcept;
 std::uint32_t initialize_heap_vector() noexcept;
 std::uint32_t append_heap_vector(std::uint32_t value) noexcept;
 std::int32_t append_heap_vector_boolean(

@@ -11002,3 +11002,23 @@ python tools\run_ansi_string_case_mapping_differential.py `
   --output verification\ansi-string-case-mapping.json
 ```
 
+The zeroed element allocator `allocate_zeroed_block` (`0x00484E30`) is
+differential-verified in the startup-heap suite. The worker calls the shipped
+allocator directly after the original private heap is initialized and exercises
+eighteen allocation products: zero and unit products, every small-block class
+through the `0x1E0` boundary, HeapAlloc products above it, a 10,000-byte
+external block, zero and nonzero 32-bit multiplication wrap, and four products
+at or above `0xFFFFFFE1`. It also drives the native retry callback with a
+successful retry followed by failure and with immediate failure, proving the
+repeat order for oversized products.
+
+Each snapshot compares null versus allocated, page versus external placement,
+the page-relative payload offset, the reported block size, an FNV-1a hash over
+the complete aligned destination, the retry count, reclamation count, and the
+subsequent heap snapshot. Small blocks are explicitly cleared, external blocks
+use `HEAP_ZERO_MEMORY`, and oversized products reach no allocator before the
+global retry gate. All snapshots match with output SHA-256
+`f7f49379ab529254a0c07db2f58ac35bc93f02dbb5e560404463085de042b867`.
+The recovered default now backs the verified ANSI character-type allocation
+and release boundaries instead of the earlier C runtime approximation.
+

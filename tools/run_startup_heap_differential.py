@@ -14,6 +14,7 @@ REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 FRIDA_SOURCE = r'''
 const base = Process.getModuleByName('Ekd5.exe').base;
 const staticMetadata = 0x48f568;
+const keepAlive = [];
 let firstMetadata = 0;
 
 function address(value) {
@@ -23,6 +24,42 @@ function address(value) {
 function u32(value) {
   return address(value).readU32();
 }
+
+function muteNativeAudioImports() {
+  const noAudio = new NativeCallback(() => 0, 'int', [], 'mscdecl');
+  const noSound = new NativeCallback(
+      () => 0, 'int', ['pointer', 'uint'], 'stdcall');
+  const noMci = new NativeCallback(
+      () => 0, 'int', ['uint', 'uint', 'uint', 'uint'], 'stdcall');
+  keepAlive.push(noAudio, noSound, noMci);
+  const ntHeaders = base.add(base.add(0x3c).readU32()).add(4);
+  const importRva = ntHeaders.add(20).add(0x60 + 8).readU32();
+  if (importRva === 0) return;
+  for (let descriptor = base.add(importRva); ;
+       descriptor = descriptor.add(20)) {
+    const nameRva = descriptor.add(12).readU32();
+    if (nameRva === 0) break;
+    const dllName = base.add(nameRva).readUtf8String().toLowerCase();
+    if (dllName !== 'winmm.dll' && dllName !== 'koeicda.dll') continue;
+    const lookupRva = descriptor.readU32();
+    const firstThunkRva = descriptor.add(16).readU32();
+    const lookup = base.add(lookupRva !== 0 ? lookupRva : firstThunkRva);
+    const table = base.add(firstThunkRva);
+    for (let index = 0; ; index += 1) {
+      const thunk = lookup.add(index * 4).readU32();
+      if (thunk === 0) break;
+      let replacement = noAudio;
+      if (dllName === 'winmm.dll') {
+        const name = base.add((thunk & 0x7fffffff) + 2)
+            .readUtf8String();
+        replacement = name === 'sndPlaySoundA' ? noSound : noMci;
+      }
+      table.add(index * 4).writePointer(replacement);
+    }
+  }
+}
+
+muteNativeAudioImports();
 
 function classify(value, metadata) {
   if (value === staticMetadata) return 'static';
@@ -129,6 +166,11 @@ function allocationProbe() {
       address(0x480fe0), 'uint32', ['uint32'], 'mscdecl');
   const freeWrapper = new NativeFunction(
       address(0x481020), 'void', ['uint32'], 'mscdecl');
+  const allocateZeroed = new NativeFunction(
+      address(0x484e30), 'uint32', ['int', 'int'], 'mscdecl');
+  const locateBlock = new NativeFunction(
+      address(0x484140), 'uint32',
+      ['uint32', 'pointer', 'pointer'], 'mscdecl');
   const descriptor = address(staticMetadata);
   const region = descriptor.add(0x10).readU32();
   const blocks = [];
@@ -230,6 +272,42 @@ function allocationProbe() {
   result.wrapperHash = fnv(address(wrapperBlock), 33);
   freeWrapper(wrapperBlock);
 
+  const zeroCases = [
+    ['zero-product', 0, 0], ['unit', 1, 1], ['sixteen', 2, 8],
+    ['odd', 3, 7], ['small-240', 15, 16], ['small-256', 16, 16],
+    ['small-304', 17, 17], ['small-boundary', 30, 16],
+    ['heap-496', 31, 16], ['heap-512', 32, 16],
+    ['heap-10000', 100, 100], ['wrapped-zero', 0x10000, 0x10000],
+    ['wrapped-nonzero', 0x10001, 0x10000],
+    ['negative-product', -1, -1], ['oversized-ff0', -16, 1],
+    ['oversized-ffffffff', -1, 1],
+    ['oversized-fffffffe', 0x7fffffff, 2],
+    ['oversized-ffffffe0', -32, 1],
+  ];
+  result.zeroed = [];
+  const zeroBlocks = [];
+  const metadataBuffer = Memory.alloc(4);
+  const pageBuffer = Memory.alloc(4);
+  for (const [name, elementSize, elementCount] of zeroCases) {
+    const block = allocateZeroed(elementSize, elementCount);
+    if (block === 0) {
+      result.zeroed.push('zeroed-' + name + '=null');
+      continue;
+    }
+    zeroBlocks.push(block);
+    let bytes = Math.imul(elementSize, elementCount) >>> 0;
+    if (bytes < 0xffffffe1) {
+      bytes = bytes === 0 ? 0x10 : ((bytes + 0xf) & 0xfffffff0) >>> 0;
+    }
+    const header = locateBlock(block, metadataBuffer, pageBuffer);
+    const location = header === 0 ? 'external' :
+        'page:' + ((block - pageBuffer.readU32()) >>> 0);
+    result.zeroed.push('zeroed-' + name + '=' + location + ',size=' +
+        blockSize(block) + ',hash=' + fnv(address(block), bytes));
+  }
+  for (const block of zeroBlocks) freeBlock(block);
+  result.zeroed.push('zeroed-reclaim-count=' + u32(0x4bd010));
+
   const previousCallback = u32(0x4bcc48);
   const previousFlag = u32(0x4bd00c);
   const callback = new NativeCallback(function () {
@@ -238,6 +316,13 @@ function allocationProbe() {
   }, 'int', ['uint32'], 'mscdecl');
   address(0x4bcc48).writeU32(callback.toUInt32());
   address(0x4bd00c).writeU32(1);
+  retryCalls = 0;
+  result.zeroRetryResult = allocateZeroed(-16, 1);
+  result.zeroRetryCalls = retryCalls;
+  retryCalls = 0;
+  result.zeroRetryOnceResult = allocateZeroed(-31, 1);
+  result.zeroRetryOnceCalls = retryCalls;
+  retryCalls = 0;
   result.retryResult = allocate(0xffffffe0);
   result.retryCalls = retryCalls;
   address(0x4bcc48).writeU32(previousCallback);
@@ -371,6 +456,13 @@ def render_native(payload):
     lines.append(f'wrapper-block-nonzero={allocation["wrapperBlockNonzero"]}')
     lines.append(f'wrapper-size={allocation["wrapperSize"]}')
     lines.append(f'wrapper-hash={allocation["wrapperHash"]}')
+    lines.extend(allocation['zeroed'])
+    lines.append(f'zero-retry-result={allocation["zeroRetryResult"]}')
+    lines.append(f'zero-retry-calls={allocation["zeroRetryCalls"]}')
+    lines.append(
+        f'zero-retry-once-result={allocation["zeroRetryOnceResult"]}')
+    lines.append(
+        f'zero-retry-once-calls={allocation["zeroRetryOnceCalls"]}')
     lines.append(f'retry-result={allocation["retryResult"]}')
     lines.append(f'retry-calls={allocation["retryCalls"]}')
     lines.append(
@@ -485,6 +577,7 @@ def main():
                 '0x00484010', '0x00484070', '0x00484140',
                 '0x004841A0', '0x00484200', '0x00484440',
                 '0x004845C0', '0x00483BC0', '0x00483EA0',
+                '0x00484E30',
             ],
         }, indent=2) + '\n', encoding='utf-8')
     print('PASS: startup heap snapshots match')

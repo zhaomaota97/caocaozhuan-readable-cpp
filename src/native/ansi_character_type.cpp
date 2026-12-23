@@ -2,13 +2,12 @@
 
 #include <caocao/native/character_case_mapping.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/startup_heap.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
-
-#include <cstdlib>
 
 namespace caocao::native {
 namespace {
@@ -40,13 +39,13 @@ std::int32_t __stdcall multi_byte_to_wide(
 
 void* __cdecl allocate_buffer(
     std::int32_t element_size, std::int32_t element_count) noexcept {
-  return std::calloc(
-      static_cast<std::size_t>(element_count),
-      static_cast<std::size_t>(element_size));
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      allocate_zeroed_block(element_size, element_count)));
 }
 
 void __cdecl release_buffer(void* buffer) noexcept {
-  std::free(buffer);
+  free_heap_block_main(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(buffer)));
 }
 
 constexpr AnsiCharacterTypeDependencies kDefaultDependencies = {
