@@ -1,0 +1,13 @@
+case	resource_word	source_pointer	compared_word	query_result	retain_write	load_write	unload_write
+missing-resource	FFFF	004A2000	0000	00000001	-	-	-
+null-source	1234	00000000	0000	00000001	-	-	-
+selected-source	1234	004A2000	1234	00000001	-	-	-
+query-false	8001	004A2000	0001	00000000	-	-	-
+query-true	8001	004A2000	0001	00000001	-	-	-
+mask-high-bit	ABCD	004A2000	0000	00000000	-	-	-
+retain-rewrites-source	1111	004A2000	0000	00000001	ABCD	-	-
+retain-rewrites-missing	1111	004A2000	0000	00000001	FFFF	-	-
+load-rewrites-missing	1111	004A2000	0000	00000001	-	FFFF	-
+load-rewrites-other	1111	004A2000	0000	00000001	-	2222	-
+unload-rewrites-selected	1111	00000000	2222	00000001	-	-	2222
+unload-rewrites-missing	1111	00000000	0000	00000001	-	-	FFFF

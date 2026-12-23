@@ -356,6 +356,7 @@ address	name
 0X00429AF7	classify_status_pair_direction
 0X00429C95	maintain_status_records
 0X00429D44	retire_status_record
+0X00429F30	refresh_scene_resource
 0X00429FF6	reset_runtime_world
 0X0042A054	finish_status_world_transition
 0X0042A361	process_status_stream

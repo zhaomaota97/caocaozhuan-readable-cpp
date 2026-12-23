@@ -10141,3 +10141,22 @@ python tools\run_scene_state_dispatch_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\scene_state_dispatch_probe.exe `
   --output verification\scene-state-dispatch.json
 ```
+
+The scene-resource refresh `refresh_scene_resource` (`0x00429F30`) is
+differential-verified with twelve native snapshots. The harness replaces the
+frame retain/release entries, resource load and unload entries, status query and
+menu selection entry, then records the exact call order and argument widths.
+
+Coverage includes the missing-word early exit, null and non-null sources,
+selected-word suppression, zero and nonzero status results, the fifteen-bit
+mask, mutations performed by every resource entry, and re-reading the cursor
+word after each call. All snapshots match with output SHA-256
+`6dca9d4e8ace0e01087dbb0e4130effa7a83ccfee0ef6642faf12bec7170e796`.
+
+```powershell
+python tools\run_scene_resource_refresh_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\scene_resource_refresh_probe.exe `
+  --output verification\scene-resource-refresh.json
+```

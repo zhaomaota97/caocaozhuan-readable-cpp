@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-resource-refresh",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e35d5356d225f877e5e4245b37daec0de638e1210ecb6afdf211ac016e35971f",
+  "vectorCount": 12,
+  "snapshotCount": 12,
+  "outputSha256": "6dca9d4e8ace0e01087dbb0e4130effa7a83ccfee0ef6642faf12bec7170e796",
+  "functions": [
+    "0x00429F30"
+  ]
+}
