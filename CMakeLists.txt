@@ -367,6 +367,7 @@ add_library(caocao_core
   src/native/action_move_commit.cpp
   src/native/action_route_restore.cpp
   src/native/action_scope_rebuild.cpp
+  src/native/complete_action_unit_update.cpp
   src/native/action_dispatch_initialization.cpp
   src/native/action_effect_sequence.cpp
   src/native/action_unit_tile_advance.cpp
@@ -3818,6 +3819,22 @@ if(BUILD_TESTING)
     tests/support/field_action_start_probe.cpp)
   target_link_libraries(field_action_start_probe PRIVATE caocao_core)
   target_include_directories(field_action_start_probe
+    PRIVATE tests/support)
+
+  add_executable(complete_action_unit_update_test
+    tests/complete_action_unit_update_test.cpp)
+  target_link_libraries(complete_action_unit_update_test PRIVATE caocao_core)
+  target_include_directories(complete_action_unit_update_test
+    PRIVATE tests/support)
+  target_compile_definitions(complete_action_unit_update_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME complete_action_unit_update
+    COMMAND complete_action_unit_update_test)
+
+  add_executable(complete_action_unit_update_probe
+    tests/support/complete_action_unit_update_probe.cpp)
+  target_link_libraries(complete_action_unit_update_probe PRIVATE caocao_core)
+  target_include_directories(complete_action_unit_update_probe
     PRIVATE tests/support)
 
   add_executable(field_action_dispatch_probe

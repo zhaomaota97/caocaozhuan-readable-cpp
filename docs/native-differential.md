@@ -11823,3 +11823,25 @@ python tools\run_action_visual_preparation_differential.py `
   --output verification\action-visual-preparation.json
 ```
 
+The complete action unit update `complete_action_unit_update` (`0x0043AD1C`)
+passes twelve native snapshots. The quiet worker executes the shipped fastcall
+function while redirecting score selection, unit and mask reads, action-scope
+rebuild, friendly and alternate records, coordinate and boundary copies,
+route/fill/range/path operations, route restore, movement commit, neighbour
+decision and selection, action-panel launch, field-action start and fixed
+route/special globals to ordered recording callbacks. Coverage includes all
+three entry gates, direct and alternate routes, matching, nonmatching and
+scrolling probes, selected and absent targets, statuses zero through four, the
+above-four fallback and special action `0x39`. Every callback order and the
+final unit and global bytes match the original executable. The focused C++
+test passes all twelve snapshots. Output SHA-256 is
+`b18e31435db0e86e15ad42afcf130838b748a99e25c250c9a10bca2b7ea17751`.
+
+```powershell
+python tools\run_complete_action_unit_update_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\complete_action_unit_update_probe.exe `
+  --output verification\complete-action-unit-update.json
+```
+

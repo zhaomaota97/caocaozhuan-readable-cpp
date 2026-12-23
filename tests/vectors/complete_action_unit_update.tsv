@@ -1,0 +1,13 @@
+case	unit_flags	byte4	index8	unit_config	unit_status	mask1e	score	action_flag	selected_status	selected_config	unit_x	unit_y	saved_x	saved_y	identity	alt_config	range_returns	chosen	matched	boundary_x
+early_configuration	00	09	ff	01	00	00	20	00	00	02	06	07	09	0a	11223344	02	ff	ff	22	44
+early_blocked_bits	02	09	ff	02	00	00	20	00	00	02	06	07	09	0a	11223344	02	ff	ff	22	44
+early_status_mask	00	09	ff	02	00	08	20	00	00	02	06	07	09	0a	11223344	02	ff	ff	22	44
+special_hit	00	09	ff	02	00	00	20	01	00	02	06	07	09	0a	11223344	02	01	ff	22	44
+special_alternate_missing	00	90	ff	02	00	00	20	01	00	02	06	07	09	0a	11223344	01	ff	ff	22	44
+route0_matching_choice	00	09	03	02	00	00	20	00	00	02	06	07	09	0a	11223344	02	03	39	22	44
+route0_nonmatching_choice	00	09	03	02	00	00	20	00	00	04	06	07	09	0a	11223344	02	02:00	05	22	44
+route0_scrolling	80	09	03	02	00	00	20	00	00	00	06	07	09	0a	11223344	02	01	ff	22	44
+route1_restore	00	09	ff	02	01	00	20	00	00	02	06	07	09	0a	11223344	02	ff	ff	22	44
+route2_selected	00	09	ff	02	02	00	20	00	00	02	06	07	09	0a	11223344	02	ee	ff	22	44
+route3_terminal	00	09	ff	02	03	00	20	00	00	02	06	07	09	0a	11223344	02	ff	ff	22	44
+route_above_four	00	09	ff	02	05	00	20	00	00	02	06	07	09	0a	11223344	02	ff	ff	22	44

@@ -5,6 +5,7 @@
 #include <caocao/native/action_range.hpp>
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/action_unit_selection.hpp>
+#include <caocao/native/complete_action_unit_update.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
@@ -75,9 +76,7 @@ std::uint8_t __cdecl default_map_height() noexcept {
 }
 
 void __fastcall default_complete_unit_update(void* unit, void*) noexcept {
-  using Entry = void (__fastcall*)(void*, void*);
-  reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x0043AD1CU))(
-      unit, nullptr);
+  complete_action_unit_update(unit, nullptr);
 }
 
 constexpr CampaignTransitionActionRestoreDependencies kDefaultDependencies = {
