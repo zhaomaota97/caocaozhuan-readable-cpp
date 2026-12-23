@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "ranged-record-lookup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0fd2e01d0a3e68a39957ceae6d055abf5ee49ad9b070ecfee26f667a96b46f36",
+  "vectorCount": 9,
+  "snapshotCount": 9,
+  "outputSha256": "ce3eab3b2dd4f58efaa95fd6380cbc951352e3c647461eb5f5829375340d7825",
+  "functions": [
+    "0x00480E70"
+  ]
+}

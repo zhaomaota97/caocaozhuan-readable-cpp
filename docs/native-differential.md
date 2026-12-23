@@ -10025,3 +10025,24 @@ python tools\run_exception_frame_handler_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\exception_frame_handler_probe.exe `
   --output verification\exception-frame-handler.json
 ```
+
+The ranged-record lookup `find_ranged_record` (`0x00480E70`) is
+differential-verified with nine native snapshots. The harness uses 20-byte
+records with signed lower and upper bounds, materializes the native table
+header, replaces the CRT invalid-parameter entry, and records both output
+indices plus the returned record identity.
+
+Coverage includes negative remaining count, the last and middle records,
+multiple reverse boundaries, both excluded lower and included upper
+endpoints, a missing value, zero count, and the negative-index sentinel path
+that invokes the invalid-parameter hook twice. All snapshots match with output
+SHA-256
+`ce3eab3b2dd4f58efaa95fd6380cbc951352e3c647461eb5f5829375340d7825`.
+
+```powershell
+python tools\run_ranged_record_lookup_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\ranged_record_lookup_probe.exe `
+  --output verification\ranged-record-lookup.json
+```

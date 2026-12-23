@@ -311,6 +311,7 @@ add_library(caocao_core
   src/native/exception_call_frame.cpp
   src/native/exception_unwind_restore.cpp
   src/native/exception_frame_handler.cpp
+  src/native/ranged_record_lookup.cpp
   src/native/action_range.cpp
   src/native/action_range_candidate_score.cpp
   src/native/action_range_propagation.cpp
@@ -3351,6 +3352,12 @@ if(BUILD_TESTING)
     tests/support/exception_frame_handler_probe.cpp)
   target_link_libraries(exception_frame_handler_probe PRIVATE caocao_core)
   target_include_directories(exception_frame_handler_probe
+    PRIVATE tests/support)
+
+  add_executable(ranged_record_lookup_probe
+    tests/support/ranged_record_lookup_probe.cpp)
+  target_link_libraries(ranged_record_lookup_probe PRIVATE caocao_core)
+  target_include_directories(ranged_record_lookup_probe
     PRIVATE tests/support)
 
   add_executable(startup_credits_splash_probe
