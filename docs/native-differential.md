@@ -9434,3 +9434,36 @@ python tools\run_sequence_effect_target_reset_differential.py `
   --cxx-probe build-win32\Release\sequence_effect_target_reset_probe.exe `
   --output verification\sequence-effect-target-reset.json
 ```
+
+The sequence-effect target prelude, all five effect playback modes and all
+three clear-animation modes
+`prepare_sequence_effect_targets`, `apply_sequence_effect_explosion_mode`,
+`apply_sequence_effect_movement_mode_two`,
+`apply_sequence_effect_movement_mode_three` and
+`apply_sequence_effect_movement_mode_four`,
+`apply_sequence_effect_clear_mode_zero`,
+`apply_sequence_effect_clear_mode_one` and
+`apply_sequence_effect_clear_mode_two` are differential-verified with
+twenty-five native snapshots. The harness executes the shipped `thiscall`
+routines while replacing their frame, resource, sound, timing, container,
+image-refresh and drawing dependencies. Coverage includes both source facings,
+the zero and nonzero prelude and clear values, both action-class branches for
+each target side, modes zero and one of the explosion playback, the three
+movement-impact modes, the six-frame and eight-frame clear animations, the
+paired approached-frame animation, the facing-dependent vertical, lateral and
+horizontal displacement schedules, optional row reversal through the `0x43800`
+workspace, frame retain/release ordering, container lookup order and every
+resource-state release. Native execution confirmed that both target iterations
+resolve their class from the first linked action record, that mode one must
+allocate the `0x43800` container even when the reversal branch is not taken,
+and that both clear value modes allocate it before deciding whether to reverse.
+All snapshots match with output SHA-256
+`f2b8382176ceb1e13b8d7476b18285934c2b05c8d29bb782f0923a80a08d9eec`.
+
+```powershell
+python tools\run_sequence_effect_playback_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\sequence_effect_playback_probe.exe `
+  --output verification\sequence-effect-playback.json
+```

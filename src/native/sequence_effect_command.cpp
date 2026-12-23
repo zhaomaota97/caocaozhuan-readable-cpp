@@ -1,29 +1,33 @@
 #include <caocao/native/sequence_effect_command.hpp>
 
+#include <caocao/native/action_availability.hpp>
+#include <caocao/native/action_image_refresh.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/dialog_support.hpp>
+#include <caocao/native/dialog_surface_blits.hpp>
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/memory_copy.hpp>
+#include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/timing_wait.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kEffectReceiver = 0x004B3C80U;
-constexpr std::uintptr_t kCommandModeZero = 0x0044620BU;
-constexpr std::uintptr_t kCommandModeOne = 0x0044620BU;
-constexpr std::uintptr_t kCommandModeTwo = 0x00446613U;
-constexpr std::uintptr_t kCommandModeThree = 0x004469EBU;
-constexpr std::uintptr_t kCommandModeFour = 0x00446DB6U;
-constexpr std::uintptr_t kClearModeZero = 0x0044711FU;
-constexpr std::uintptr_t kClearModeOne = 0x004475BEU;
-constexpr std::uintptr_t kClearModeTwo = 0x00448004U;
 constexpr std::uintptr_t kEffectResourceContainer = 0x004AE4C8U;
+constexpr std::uintptr_t kUnitResourceContainer = 0x004AAB80U;
+constexpr std::uintptr_t kTimingState = 0x004B1B18U;
+constexpr std::uintptr_t kSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kAttackResourceName = 0x0048BBC0U;
+constexpr std::uintptr_t kSpecialResourceName = 0x0048BBD0U;
 
 void* __fastcall default_initialize_resource_state(
     void* state, void*) noexcept {
@@ -76,57 +80,87 @@ std::uint32_t __fastcall default_release_resource_state(
   return release_owned_handle(state);
 }
 
+void __fastcall default_prepare_effect_targets(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  prepare_sequence_effect_targets(
+      receiver, nullptr, first, second, value);
+}
+
+std::uint32_t __fastcall default_action_class(
+    const void* object, void*) noexcept {
+  return action_class_is_two_or_four(object, nullptr);
+}
+
+void __fastcall default_draw_bitmap(
+    void* receiver, void*, const void* bitmap,
+    std::uint32_t include_backdrop) noexcept {
+  draw_dialog_bitmap(
+      receiver, nullptr, bitmap, include_backdrop);
+}
+
+void __fastcall default_play_sound(
+    void* state, void*, std::int32_t sound,
+    std::int32_t restart) noexcept {
+  play_sound_reset(
+      static_cast<DirectSoundState*>(state), sound, restart);
+}
+
+void __cdecl default_copy_effect_bytes(
+    void* destination, const void* source,
+    std::uint32_t size) noexcept {
+  (void)move_bytes_copy_bytes(destination, source, size);
+}
+
+void __cdecl default_add_effect_tint(
+    std::uint8_t* pixels, std::int32_t width,
+    std::int32_t height, std::uint32_t tint) noexcept {
+  add_tint_palette_bitmap(
+      pixels, width, height, static_cast<std::uint8_t>(tint));
+}
+
+void __fastcall default_blit_effect_bitmap(
+    void* receiver, void*, std::int32_t x, std::int32_t y,
+    std::uint32_t width, std::int32_t height,
+    const std::uint8_t* pixels, void* bitmap) noexcept {
+  blit_clamped_dialog_bitmap(
+      receiver, nullptr, x, y, width, height, pixels, bitmap);
+}
+
+void __fastcall default_effect_deadline(
+    void* deadline, void*, std::uint32_t amount) noexcept {
+  set_timing_deadline_default_set_deadline(
+      deadline, nullptr, amount);
+}
+
 void __fastcall default_reset_effect_target(
     void* receiver, void*, void* target) noexcept {
   reset_sequence_effect_target(receiver, nullptr, target);
 }
 
+void __fastcall default_refresh_effect_image(
+    void* object, void*, std::uint32_t requested_state) noexcept {
+  refresh_action_image(object, nullptr, requested_state);
+}
+
 void __fastcall default_command_mode_zero(
     void* receiver, void*, void* first, void* second,
     std::uint32_t value) noexcept {
-  using RawEntry = void(__thiscall*)(
-      void*, void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(kCommandModeZero))(
-      receiver, first, second, value, 0U);
+  apply_sequence_effect_explosion_mode(
+      receiver, nullptr, first, second, value, 0U);
 }
 
 void __fastcall default_command_mode_one(
     void* receiver, void*, void* first, void* second,
     std::uint32_t value) noexcept {
-  using RawEntry = void(__thiscall*)(
-      void*, void*, void*, std::uint32_t, std::uint32_t);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(kCommandModeOne))(
-      receiver, first, second, value, 1U);
-}
-
-template <std::uintptr_t Address>
-void __fastcall default_command_value_mode(
-    void* receiver, void*, void* first, void* second,
-    std::uint32_t value) noexcept {
-  using RawEntry = void(__thiscall*)(
-      void*, void*, void*, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(Address))(
-      receiver, first, second, value);
-}
-
-template <std::uintptr_t Address>
-void __fastcall default_clear_value_mode(
-    void* receiver, void*, void* first, void* second,
-    std::uint32_t value) noexcept {
-  using RawEntry = void(__thiscall*)(
-      void*, void*, void*, std::uint32_t);
-  reinterpret_cast<RawEntry>(static_cast<std::uintptr_t>(Address))(
-      receiver, first, second, value);
+  apply_sequence_effect_explosion_mode(
+      receiver, nullptr, first, second, value, 1U);
 }
 
 void __fastcall default_clear_pair_mode(
     void* receiver, void*, void* first, void* second) noexcept {
-  using RawEntry = void(__thiscall*)(void*, void*, void*);
-  reinterpret_cast<RawEntry>(
-      static_cast<std::uintptr_t>(kClearModeTwo))(
-      receiver, first, second);
+  apply_sequence_effect_clear_mode_two(
+      receiver, nullptr, first, second);
 }
 
 std::uint32_t __fastcall default_read_selector(
@@ -162,11 +196,11 @@ constexpr SequenceEffectMutationDependencies kDefaultMutationDependencies = {
     &default_reset_effect_target,
     &default_command_mode_zero,
     &default_command_mode_one,
-    &default_command_value_mode<kCommandModeTwo>,
-    &default_command_value_mode<kCommandModeThree>,
-    &default_command_value_mode<kCommandModeFour>,
-    &default_clear_value_mode<kClearModeZero>,
-    &default_clear_value_mode<kClearModeOne>,
+    &apply_sequence_effect_movement_mode_two,
+    &apply_sequence_effect_movement_mode_three,
+    &apply_sequence_effect_movement_mode_four,
+    &apply_sequence_effect_clear_mode_zero,
+    &apply_sequence_effect_clear_mode_one,
     &default_clear_pair_mode,
 };
 
@@ -185,10 +219,41 @@ const SequenceEffectTargetResetDependencies
         reinterpret_cast<const char*>(kAttackResourceName),
 };
 
+const SequenceEffectPlaybackDependencies kDefaultPlaybackDependencies = {
+    &default_action_icon,
+    &default_initialize_resource_state,
+    &default_open_resource,
+    &default_container,
+    &default_decode_resource,
+    &default_close_resource,
+    &default_release_resource_state,
+    &default_reverse_rows,
+    &default_magnify,
+    &default_prepare_effect_targets,
+    &default_action_class,
+    &retain_render_frame,
+    &default_draw_bitmap,
+    &default_play_sound,
+    &default_copy_effect_bytes,
+    &default_add_effect_tint,
+    &default_blit_effect_bitmap,
+    &release_render_frame,
+    &default_effect_deadline,
+    &wait_for_timing,
+    &default_refresh_effect_image,
+    reinterpret_cast<void*>(kEffectResourceContainer),
+    reinterpret_cast<void*>(kUnitResourceContainer),
+    reinterpret_cast<const char*>(kSpecialResourceName),
+    reinterpret_cast<void*>(kTimingState),
+    reinterpret_cast<void*>(kSoundState),
+};
+
 SequenceEffectMutationDependencies mutation_dependencies =
     kDefaultMutationDependencies;
 SequenceEffectTargetResetDependencies target_reset_dependencies =
     kDefaultTargetResetDependencies;
+SequenceEffectPlaybackDependencies playback_dependencies =
+    kDefaultPlaybackDependencies;
 
 struct EffectTargets {
   void* first;
@@ -202,6 +267,46 @@ EffectTargets effect_targets(void* receiver, std::uint32_t side) noexcept {
   return side != 0U
       ? EffectTargets{opposite, base}
       : EffectTargets{base, opposite};
+}
+
+void* offset_pointer(const void* pointer, std::int32_t offset) noexcept {
+  return reinterpret_cast<void*>(
+      reinterpret_cast<std::uintptr_t>(pointer) +
+      static_cast<std::uint32_t>(offset));
+}
+
+std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
+  std::uint32_t value = 0U;
+  std::memcpy(
+      &value,
+      static_cast<const std::uint8_t*>(object) + offset,
+      sizeof(value));
+  return value;
+}
+
+std::uint8_t load_u8(const void* object, std::size_t offset) noexcept {
+  return static_cast<const std::uint8_t*>(object)[offset];
+}
+
+std::int32_t load_i32(const void* object, std::size_t offset) noexcept {
+  std::int32_t value = 0;
+  std::memcpy(
+      &value,
+      static_cast<const std::uint8_t*>(object) + offset,
+      sizeof(value));
+  return value;
+}
+
+void store_i32(void* object, std::size_t offset, std::int32_t value) noexcept {
+  std::memcpy(
+      static_cast<std::uint8_t*>(object) + offset,
+      &value, sizeof(value));
+}
+
+const void* pointed_record(const void* target) noexcept {
+  const auto address = load_u32(target, 4U);
+  return reinterpret_cast<const void*>(
+      static_cast<std::uintptr_t>(address));
 }
 
 template <typename Apply>
@@ -253,6 +358,1078 @@ sequence_effect_target_reset_dependencies() noexcept {
 
 void reset_sequence_effect_target_reset_dependencies() noexcept {
   target_reset_dependencies = kDefaultTargetResetDependencies;
+}
+
+SequenceEffectPlaybackDependencies&
+sequence_effect_playback_dependencies() noexcept {
+  return playback_dependencies;
+}
+
+void reset_sequence_effect_playback_dependencies() noexcept {
+  playback_dependencies = kDefaultPlaybackDependencies;
+}
+
+void __fastcall prepare_sequence_effect_targets(
+    void* receiver, void*, void* first,
+    void* second, std::uint32_t value) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  const auto first_y = load_i32(receiver, 0x80U);
+
+  for (std::uint32_t side = 0U; side < 2U; ++side) {
+    const auto class_result = hooks.action_class_is_two_or_four(
+        pointed_record(first), nullptr);
+
+    if (side == 0U) {
+      if (class_result == 0U) {
+        hooks.retain_frame();
+        hooks.draw_bitmap(receiver, nullptr, second, 1U);
+        const auto x = load_i32(first, 0x20U) - 0x10;
+        const auto y = first_y - 0x10;
+        if (value == 0U) {
+          hooks.blit_bitmap(
+              receiver, nullptr, x, y, 0x80U, 0x80,
+              reinterpret_cast<const std::uint8_t*>(
+                  static_cast<std::uintptr_t>(hooks.container(
+                      hooks.effect_container, nullptr, 0U, 0U, 4U))),
+              first);
+          hooks.release_frame();
+          hooks.set_deadline(hooks.deadline_object, nullptr, 2U);
+          hooks.wait();
+          continue;
+        }
+
+        hooks.play_sound(hooks.sound_state, nullptr, 0x21, 1);
+        for (std::uint32_t frame = 0U; frame < 12U; ++frame) {
+          hooks.copy_bytes(
+              reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                  hooks.container(
+                      hooks.effect_container, nullptr, 0U, 0U, 4U))),
+              reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
+                  hooks.container(
+                      hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+              0x4000U);
+          hooks.add_tint(
+              reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+                  hooks.container(
+                      hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+              0x80, 0x80, frame);
+          hooks.blit_bitmap(
+              receiver, nullptr, x, y, 0x80U, 0x80,
+              reinterpret_cast<const std::uint8_t*>(
+                  static_cast<std::uintptr_t>(hooks.container(
+                      hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+              first);
+          hooks.release_frame();
+          hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+          hooks.wait();
+        }
+      } else {
+        hooks.retain_frame();
+        hooks.draw_bitmap(receiver, nullptr, second, 1U);
+        hooks.blit_bitmap(
+            receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+            first_y - 0x10, 0x80U, 0x80,
+            reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(hooks.container(
+                    hooks.effect_container, nullptr, 0U, 0U, 4U))),
+            first);
+        hooks.release_frame();
+        hooks.play_sound(hooks.sound_state, nullptr, 0x25, 1);
+        hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+        hooks.wait();
+      }
+      continue;
+    }
+
+    if (class_result == 0U) {
+      hooks.retain_frame();
+      hooks.draw_bitmap(receiver, nullptr, second, 1U);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          first_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+      hooks.release_frame();
+      hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+      hooks.wait();
+      continue;
+    }
+
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, second, 1U);
+    if (value == 0U) {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          first_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+      hooks.release_frame();
+      hooks.set_deadline(hooks.deadline_object, nullptr, 8U);
+      hooks.wait();
+      continue;
+    }
+
+    hooks.play_sound(hooks.sound_state, nullptr, 0x21, 1);
+    for (std::uint32_t frame = 0U; frame < 12U; ++frame) {
+      hooks.copy_bytes(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+              hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          reinterpret_cast<const void*>(static_cast<std::uintptr_t>(
+              hooks.container(
+                  hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+          0x4000U);
+      hooks.add_tint(
+          reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+              hooks.container(
+                  hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+          0x80, 0x80, frame);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          first_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+          first);
+      hooks.release_frame();
+      hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+      hooks.wait();
+    }
+  }
+}
+
+void __fastcall apply_sequence_effect_explosion_mode(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value, std::uint8_t mode) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  const auto action_icon = hooks.action_icon(
+      reinterpret_cast<const std::uint32_t*>(pointed_record(second)),
+      nullptr, load_u8(second, 0x0DU));
+  const std::int32_t vertical_offset =
+      load_u8(first, 0x0EU) == 1U ? 0x20 : -0x20;
+
+  LzssInputState resource{};
+  (void)hooks.initialize_state(&resource, nullptr);
+  (void)hooks.open_resource(&resource, nullptr, hooks.resource_name);
+  (void)hooks.decode_resource(
+      &resource, static_cast<std::int32_t>(action_icon & 0xFFU),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+          hooks.container(
+              hooks.effect_container, nullptr, 0x37800U, 0U, 4U))));
+  (void)hooks.close_resource(reinterpret_cast<std::uint32_t*>(&resource));
+
+  const auto prepared_second = hooks.container(
+      hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+  if (mode == 0U) {
+    const auto source = hooks.container(
+        hooks.effect_container, nullptr, 0x39300U, 0U, 4U);
+    hooks.magnify(
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(source)),
+        reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(prepared_second)),
+        0x30U, 0x30U);
+  } else {
+    auto source = hooks.container(
+        hooks.effect_container, nullptr, 0x38A00U, 0U, 4U);
+    const auto reversed = hooks.container(
+        hooks.effect_container, nullptr, 0x43800U, 0U, 4U);
+    if (load_u8(first, 0x0EU) != 1U) {
+      hooks.reverse_rows(
+          0x30U, 0x30, static_cast<std::uintptr_t>(source),
+          static_cast<std::uintptr_t>(reversed));
+      source = reversed;
+    }
+    hooks.magnify(
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(source)),
+        reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(prepared_second)),
+        0x30U, 0x30U);
+  }
+
+  hooks.prepare_prelude(receiver, nullptr, first, second, value);
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 6U; ++frame) {
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (frame < 2U) {
+      std::uint32_t second_pixels = prepared_second;
+      if (mode == 0U) {
+        hooks.play_sound(hooks.sound_state, nullptr, 0x24, 1);
+        const auto source = hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        hooks.copy_bytes(
+            reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                hooks.container(
+                    hooks.effect_container, nullptr, 0x14000U, 0U, 4U))),
+            reinterpret_cast<const void*>(
+                static_cast<std::uintptr_t>(source)),
+            0x4000U);
+        hooks.add_tint(
+            reinterpret_cast<std::uint8_t*>(
+                static_cast<std::uintptr_t>(hooks.container(
+                    hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+            0x60, 0x60, 0x0CU);
+        second_pixels = hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      } else {
+        hooks.play_sound(hooks.sound_state, nullptr, 0x1F, 1);
+        second_pixels = hooks.container(
+            hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+      }
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(second, 0x20U) + vertical_offset,
+          receiver_y, 0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(second_pixels)),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(
+              hooks.container(
+                  hooks.effect_container, nullptr,
+                  (frame + 2U) * 0x4000U, 0U, 4U))),
+          first);
+    } else {
+      const auto second_pixels = hooks.container(
+          hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(second_pixels)),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(
+              hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))),
+          first);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  (void)hooks.release_state(
+      reinterpret_cast<std::uint32_t*>(&resource));
+}
+
+void __fastcall apply_sequence_effect_movement_mode_two(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  const auto action_icon = hooks.action_icon(
+      reinterpret_cast<const std::uint32_t*>(pointed_record(second)),
+      nullptr, load_u8(second, 0x0DU));
+  const auto vertical_offset = load_u8(first, 0x0EU) == 1U
+      ? 0x20 : -0x20;
+
+  LzssInputState resource{};
+  (void)hooks.initialize_state(&resource, nullptr);
+  (void)hooks.open_resource(&resource, nullptr, hooks.resource_name);
+  (void)hooks.decode_resource(
+      &resource, static_cast<std::int32_t>(action_icon & 0xFFU),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+          hooks.container(
+              hooks.effect_container, nullptr, 0x37800U, 0U, 4U))));
+  (void)hooks.close_resource(reinterpret_cast<std::uint32_t*>(&resource));
+
+  const auto prepared_second = hooks.container(
+      hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+  auto source = hooks.container(
+      hooks.effect_container, nullptr, 0x38A00U, 0U, 4U);
+  const auto reversed = hooks.container(
+      hooks.effect_container, nullptr, 0x43800U, 0U, 4U);
+  if (load_u8(first, 0x0EU) != 1U) {
+    hooks.reverse_rows(
+        0x30U, 0x30, static_cast<std::uintptr_t>(source),
+        static_cast<std::uintptr_t>(reversed));
+    source = reversed;
+  }
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(source)),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+          prepared_second)),
+      0x30U, 0x30U);
+
+  hooks.prepare_prelude(receiver, nullptr, first, second, value);
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 6U; ++frame) {
+    if (frame == 0U || frame > 2U) {
+      if (frame > 2U && frame < 5U) {
+        store_i32(second, 0x20U,
+                  load_i32(second, 0x20U) + vertical_offset / 2);
+      }
+    } else {
+      store_i32(second, 0x20U,
+                load_i32(second, 0x20U) + vertical_offset);
+    }
+
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (frame < 2U) {
+      hooks.play_sound(hooks.sound_state, nullptr, 0x1FU, 1);
+      const auto tinted = hooks.container(
+          hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      hooks.copy_bytes(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+              hooks.container(
+                  hooks.effect_container, nullptr, 0x14000U, 0U, 4U))),
+          reinterpret_cast<const void*>(static_cast<std::uintptr_t>(tinted)),
+          0x4000U);
+      (void)hooks.container(
+          hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      hooks.add_tint(
+          reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+              tinted)), 0x60, 0x60, 0x0CU);
+      (void)hooks.container(
+          hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(tinted)), second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr,
+                  (frame + 2U) * 0x4000U, 0U, 4U))), first);
+    } else {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x14000U, 0U, 4U))),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))), first);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  (void)hooks.release_state(
+      reinterpret_cast<std::uint32_t*>(&resource));
+}
+
+void __fastcall apply_sequence_effect_movement_mode_three(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  (void)hooks.action_icon(
+      reinterpret_cast<const std::uint32_t*>(pointed_record(second)),
+      nullptr, load_u8(second, 0x0DU));
+  const auto shift_first = load_u8(first, 0x0EU) == 1U
+      ? 0x28 : -0x28;
+  const auto shift_second = load_u8(first, 0x0EU) == 1U
+      ? 0x10 : -0x10;
+
+  LzssInputState resource{};
+  (void)hooks.initialize_state(&resource, nullptr);
+  const auto unit_offset = load_u8(second, 0x0DU) * 0x6300U;
+  const auto first_source = hooks.container(
+      hooks.unit_container, nullptr, unit_offset + 0x2400U, 0U, 4U);
+  const auto first_destination = hooks.container(
+      hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(first_source)),
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(first_destination)),
+      0x30U, 0x30U);
+  const auto second_source = hooks.container(
+      hooks.unit_container, nullptr, unit_offset + 0x2D00U, 0U, 4U);
+  const auto second_destination = hooks.container(
+      hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(second_source)),
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(second_destination)),
+      0x30U, 0x30U);
+
+  hooks.prepare_prelude(receiver, nullptr, first, second, value);
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 6U; ++frame) {
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (frame < 2U) {
+      hooks.play_sound(hooks.sound_state, nullptr, 7, 1);
+      store_i32(second, 0x20U,
+                load_i32(second, 0x20U) + shift_first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(second, 0x20U) + shift_second, receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x10000U, 0U, 4U))),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr,
+                  (frame + 2U) * 0x4000U, 0U, 4U))), first);
+    } else if (frame == 2U) {
+      store_i32(second, 0x20U,
+                load_i32(second, 0x20U) + shift_second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x10000U, 0U, 4U))),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))), first);
+    } else {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x14000U, 0U, 4U))),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))), first);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  (void)hooks.release_state(
+      reinterpret_cast<std::uint32_t*>(&resource));
+}
+
+void __fastcall apply_sequence_effect_movement_mode_four(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  (void)hooks.action_icon(
+      reinterpret_cast<const std::uint32_t*>(pointed_record(second)),
+      nullptr, load_u8(second, 0x0DU));
+  const auto final_shift = load_u8(first, 0x0EU) == 1U
+      ? -0xC0 : 0xC0;
+
+  LzssInputState resource{};
+  (void)hooks.initialize_state(&resource, nullptr);
+  const auto unit_offset = load_u8(second, 0x0DU) * 0x6300U + 0x4800U;
+  const auto first_source = hooks.container(
+      hooks.unit_container, nullptr, unit_offset, 0U, 4U);
+  const auto first_destination = hooks.container(
+      hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(first_source)),
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(first_destination)),
+      0x30U, 0x30U);
+  if (load_u8(first, 0x0EU) == 1U) {
+    static_cast<std::uint8_t*>(second)[0x0EU] = 1U;
+    hooks.refresh_image(
+        const_cast<void*>(pointed_record(second)), nullptr, 1U);
+  } else {
+    static_cast<std::uint8_t*>(second)[0x0EU] = 3U;
+    hooks.refresh_image(
+        const_cast<void*>(pointed_record(second)), nullptr, 0U);
+  }
+  const auto second_source = hooks.container(
+      hooks.unit_container, nullptr, unit_offset, 0U, 4U);
+  const auto second_destination = hooks.container(
+      hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(second_source)),
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(second_destination)),
+      0x30U, 0x30U);
+
+  hooks.prepare_prelude(receiver, nullptr, first, second, value);
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 6U; ++frame) {
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (frame < 2U) {
+      hooks.play_sound(hooks.sound_state, nullptr, 7, 1);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr,
+                  (frame + 2U) * 0x4000U, 0U, 4U))), first);
+    } else if (frame < 5U) {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))), first);
+    } else {
+      store_i32(second, 0x20U,
+                load_i32(second, 0x20U) + final_shift);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))), first);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x14000U, 0U, 4U))),
+          second);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  (void)hooks.release_state(
+      reinterpret_cast<std::uint32_t*>(&resource));
+}
+
+void __fastcall apply_sequence_effect_clear_mode_zero(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  const auto action_icon = hooks.action_icon(
+      reinterpret_cast<const std::uint32_t*>(pointed_record(second)),
+      nullptr, load_u8(second, 0x0DU));
+  const auto displacement = load_u8(first, 0x0EU) == 1U
+      ? 0x20 : -0x20;
+
+  LzssInputState resource{};
+  (void)hooks.initialize_state(&resource, nullptr);
+  (void)hooks.open_resource(&resource, nullptr, hooks.resource_name);
+  (void)hooks.decode_resource(
+      &resource, static_cast<std::int32_t>(action_icon & 0xFFU),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+          hooks.container(
+              hooks.effect_container, nullptr, 0x37800U, 0U, 4U))));
+  (void)hooks.close_resource(reinterpret_cast<std::uint32_t*>(&resource));
+
+  const auto prepared = hooks.container(
+      hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+  auto source = hooks.container(
+      hooks.effect_container, nullptr,
+      value == 0U ? 0x39300U : 0x38A00U, 0U, 4U);
+  if (value != 0U) {
+    const auto reversed = hooks.container(
+        hooks.effect_container, nullptr, 0x43800U, 0U, 4U);
+    if (load_u8(first, 0x0EU) != 1U) {
+      hooks.reverse_rows(
+          0x30U, 0x30, static_cast<std::uintptr_t>(source),
+          static_cast<std::uintptr_t>(reversed));
+      source = reversed;
+    }
+  }
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(source)),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(prepared)),
+      0x30U, 0x30U);
+  hooks.prepare_prelude(receiver, nullptr, first, second, 0U);
+
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 6U; ++frame) {
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (frame <= 1U) {
+      if (frame == 0U) {
+        store_i32(first, 0x20U, load_i32(first, 0x20U) + displacement);
+        store_i32(second, 0x20U, load_i32(second, 0x20U) + displacement);
+      }
+      hooks.play_sound(
+          hooks.sound_state, nullptr, value == 0U ? 0x24 : 0x1F, 1);
+      const auto impact = hooks.container(
+          hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      const auto tinted_destination = hooks.container(
+          hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+      hooks.copy_bytes(
+          reinterpret_cast<void*>(
+              static_cast<std::uintptr_t>(tinted_destination)),
+          reinterpret_cast<const void*>(
+              static_cast<std::uintptr_t>(impact)),
+          0x4000U);
+      (void)hooks.container(
+          hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      hooks.add_tint(
+          reinterpret_cast<std::uint8_t*>(
+              static_cast<std::uintptr_t>(impact)),
+          0x60, 0x60, 0x0CU);
+      (void)hooks.container(
+          hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(second, 0x20U) + displacement, receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(impact)), second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr,
+                  (frame + 2U) * 0x4000U, 0U, 4U))),
+          first);
+    } else {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x10000U, 0U, 4U))),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))),
+          first);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  (void)hooks.release_state(
+      reinterpret_cast<std::uint32_t*>(&resource));
+}
+
+void __fastcall apply_sequence_effect_clear_mode_one(
+    void* receiver, void*, void* first, void* second,
+    std::uint32_t value) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  const auto action_icon = hooks.action_icon(
+      reinterpret_cast<const std::uint32_t*>(pointed_record(second)),
+      nullptr, load_u8(second, 0x0DU));
+  const auto lateral_offset = load_u8(first, 0x0EU) == 1U
+      ? 0x20 : -0x20;
+  const auto displacement = load_u8(first, 0x0EU) == 1U
+      ? 0x40 : -0x40;
+
+  LzssInputState resource{};
+  (void)hooks.initialize_state(&resource, nullptr);
+  (void)hooks.open_resource(&resource, nullptr, hooks.resource_name);
+  (void)hooks.decode_resource(
+      &resource, static_cast<std::int32_t>(action_icon & 0xFFU),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+          hooks.container(
+              hooks.effect_container, nullptr, 0x37800U, 0U, 4U))));
+  (void)hooks.close_resource(reinterpret_cast<std::uint32_t*>(&resource));
+
+  const auto prepared = hooks.container(
+      hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+  auto source = hooks.container(
+      hooks.effect_container, nullptr,
+      value == 0U ? 0x39300U : 0x38A00U, 0U, 4U);
+  if (value != 0U) {
+    const auto reversed = hooks.container(
+        hooks.effect_container, nullptr, 0x43800U, 0U, 4U);
+    if (load_u8(first, 0x0EU) != 1U) {
+      hooks.reverse_rows(
+          0x30U, 0x30, static_cast<std::uintptr_t>(source),
+          static_cast<std::uintptr_t>(reversed));
+      source = reversed;
+    }
+  }
+  hooks.magnify(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(source)),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(prepared)),
+      0x30U, 0x30U);
+
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 8U; ++frame) {
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (frame == 0U) {
+      hooks.draw_bitmap(receiver, nullptr, second, 0U);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 + lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+      store_i32(first, 0x20U, load_i32(first, 0x20U) + displacement);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+    } else if (frame == 1U) {
+      hooks.draw_bitmap(receiver, nullptr, second, 0U);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement + lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 + lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+      store_i32(first, 0x20U, load_i32(first, 0x20U) + displacement);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+    } else if (frame == 2U) {
+      if (value == 0U) {
+        hooks.play_sound(hooks.sound_state, nullptr, 0x24, 1);
+        const auto impact = hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        const auto tinted_destination = hooks.container(
+            hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+        hooks.copy_bytes(
+            reinterpret_cast<void*>(
+                static_cast<std::uintptr_t>(tinted_destination)),
+            reinterpret_cast<const void*>(
+                static_cast<std::uintptr_t>(impact)),
+            0x4000U);
+        (void)hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        hooks.add_tint(
+            reinterpret_cast<std::uint8_t*>(
+                static_cast<std::uintptr_t>(impact)),
+            0x60, 0x60, 0x0CU);
+        (void)hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        hooks.blit_bitmap(
+            receiver, nullptr,
+            load_i32(second, 0x20U) + lateral_offset, receiver_y,
+            0x60U, 0x60,
+            reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(impact)), second);
+      } else {
+        hooks.play_sound(hooks.sound_state, nullptr, 0x1F, 1);
+        hooks.blit_bitmap(
+            receiver, nullptr,
+            load_i32(second, 0x20U) + lateral_offset, receiver_y,
+            0x60U, 0x60,
+            reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(hooks.container(
+                    hooks.effect_container, nullptr, 0x10000U, 0U, 4U))),
+            second);
+      }
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement * 2,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement * 2 +
+              lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement +
+              lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x4000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x8000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 + lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x8000U, 0U, 4U))),
+          first);
+      store_i32(first, 0x20U, load_i32(first, 0x20U) + displacement);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x8000U, 0U, 4U))),
+          first);
+    } else if (frame == 3U) {
+      if (value == 0U) {
+        const auto impact = hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        const auto tinted_destination = hooks.container(
+            hooks.effect_container, nullptr, 0x10000U, 0U, 4U);
+        hooks.copy_bytes(
+            reinterpret_cast<void*>(
+                static_cast<std::uintptr_t>(tinted_destination)),
+            reinterpret_cast<const void*>(
+                static_cast<std::uintptr_t>(impact)),
+            0x4000U);
+        (void)hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        hooks.add_tint(
+            reinterpret_cast<std::uint8_t*>(
+                static_cast<std::uintptr_t>(impact)),
+            0x60, 0x60, 0x0CU);
+        (void)hooks.container(
+            hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+        hooks.blit_bitmap(
+            receiver, nullptr,
+            load_i32(second, 0x20U) + lateral_offset, receiver_y,
+            0x60U, 0x60,
+            reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(impact)), second);
+      } else {
+        hooks.blit_bitmap(
+            receiver, nullptr,
+            load_i32(second, 0x20U) + lateral_offset, receiver_y,
+            0x60U, 0x60,
+            reinterpret_cast<const std::uint8_t*>(
+                static_cast<std::uintptr_t>(hooks.container(
+                    hooks.effect_container, nullptr, 0x10000U, 0U, 4U))),
+            second);
+      }
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x8000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr,
+          load_i32(first, 0x20U) - 0x10 - displacement +
+              lateral_offset,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x8000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))),
+          first);
+    } else {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x10000U, 0U, 4U))),
+          second);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U) - 0x10,
+          receiver_y - 0x10, 0x80U, 0x80,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0xC000U, 0U, 4U))),
+          first);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  (void)hooks.release_state(
+      reinterpret_cast<std::uint32_t*>(&resource));
+}
+
+void __fastcall apply_sequence_effect_clear_mode_two(
+    void* receiver, void*, void* first, void* second) noexcept {
+  auto& hooks = sequence_effect_playback_dependencies();
+  const auto front = load_u8(first, 0x0EU) == 1U;
+  const auto near_shift = front ? 0x18 : -0x18;
+  const auto far_shift = front ? 0x30 : -0x30;
+
+  const auto first_frames = hooks.container(
+      hooks.effect_container, nullptr, 0U, 0U, 4U);
+  const auto first_atlas = hooks.container(
+      hooks.unit_container, nullptr,
+      load_u8(first, 0x0DU) * 0x6300U + 0x2400U, 0U, 4U);
+  for (std::uint32_t frame = 0U; frame < 2U; ++frame) {
+    hooks.magnify(
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(
+                first_atlas + frame * 0x900U)),
+        reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(
+                first_frames + frame * 0x4000U)),
+        0x30U, 0x30U);
+  }
+  const auto first_source = hooks.container(
+      hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+  const auto first_tinted = hooks.container(
+      hooks.effect_container, nullptr, 0x4000U, 0U, 4U);
+  hooks.copy_bytes(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(first_tinted)),
+      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(first_source)),
+      0x4000U);
+  (void)hooks.container(
+      hooks.effect_container, nullptr, 0x14000U, 0U, 4U);
+  hooks.add_tint(
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(first_source)),
+      0x60, 0x60, 0x0CU);
+
+  const auto second_frames = hooks.container(
+      hooks.effect_container, nullptr, 0x8000U, 0U, 4U);
+  const auto second_atlas = hooks.container(
+      hooks.unit_container, nullptr,
+      load_u8(second, 0x0DU) * 0x6300U + 0x2400U, 0U, 4U);
+  for (std::uint32_t frame = 0U; frame < 2U; ++frame) {
+    hooks.magnify(
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(
+                second_atlas + frame * 0x900U)),
+        reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(
+                second_frames + frame * 0x4000U)),
+        0x30U, 0x30U);
+  }
+  const auto second_source = hooks.container(
+      hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+  const auto second_tinted = hooks.container(
+      hooks.effect_container, nullptr, 0xC000U, 0U, 4U);
+  hooks.copy_bytes(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(second_tinted)),
+      reinterpret_cast<const void*>(static_cast<std::uintptr_t>(second_source)),
+      0x4000U);
+  (void)hooks.container(
+      hooks.effect_container, nullptr, 0x18000U, 0U, 4U);
+  hooks.add_tint(
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(second_source)),
+      0x60, 0x60, 0x0CU);
+
+  const auto receiver_y = load_i32(receiver, 0x80U);
+  for (std::uint32_t frame = 0U; frame < 8U; ++frame) {
+    const auto shift = frame < 4U ? near_shift : far_shift;
+    store_i32(first, 0x20U, load_i32(first, 0x20U) + shift);
+    store_i32(second, 0x20U, load_i32(second, 0x20U) - shift);
+
+    hooks.retain_frame();
+    hooks.draw_bitmap(receiver, nullptr, nullptr, 1U);
+    if (load_i32(first, 0x20U) == load_i32(second, 0x20U)) {
+      hooks.play_sound(hooks.sound_state, nullptr, 0x1FU, 1);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x14000U, 0U, 4U))),
+          first);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr, 0x18000U, 0U, 4U))),
+          second);
+    } else {
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(first, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr,
+                  (frame % 2U) * 0x4000U, 0U, 4U))), first);
+      hooks.blit_bitmap(
+          receiver, nullptr, load_i32(second, 0x20U), receiver_y,
+          0x60U, 0x60,
+          reinterpret_cast<const std::uint8_t*>(
+              static_cast<std::uintptr_t>(hooks.container(
+                  hooks.effect_container, nullptr,
+                  0x8000U + (frame % 2U) * 0x4000U, 0U, 4U))), second);
+    }
+    hooks.release_frame();
+    hooks.set_deadline(hooks.deadline_object, nullptr, 1U);
+    hooks.wait();
+  }
+  hooks.set_deadline(hooks.deadline_object, nullptr, 0x14U);
+  hooks.wait();
 }
 
 void __fastcall reset_sequence_effect_target(
