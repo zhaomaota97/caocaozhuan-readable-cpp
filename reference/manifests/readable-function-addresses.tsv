@@ -461,8 +461,12 @@ address	name
 0X00437D59	action_has_adjacent_opponent
 0X00437E2E	action_search_path
 0X00438178	action_fill_block_area
+0X00438308	propagate_action_range
+0X00438965	action_range_extension_score
+0X00438A20	action_range_candidate_score
 0X004391DC	action_candidate_aggregate
 0X0043A4BF	action_tile_bonus
+0X0043A529	apply_action_range_tile_bonus
 0X0043B4B0	action_probability
 0X0043B50D	relation_probability
 0X0043BC4B	combat_score

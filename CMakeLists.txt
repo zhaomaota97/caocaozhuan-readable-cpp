@@ -298,6 +298,9 @@ add_library(caocao_core
   src/native/action_selection.cpp
   src/native/action_validation.cpp
   src/native/action_range.cpp
+  src/native/action_range_candidate_score.cpp
+  src/native/action_range_propagation.cpp
+  src/native/action_range_scoring.cpp
   src/native/action_records.cpp
   src/native/action_scores.cpp
   src/native/combat_score.cpp
@@ -1187,6 +1190,12 @@ if(BUILD_TESTING)
     CAOCAO_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\")
   add_test(NAME action_candidate_aggregate
     COMMAND action_candidate_aggregate_test)
+
+  add_executable(action_range_recovered_test
+    tests/action_range_recovered_test.cpp)
+  target_link_libraries(action_range_recovered_test PRIVATE caocao_core)
+  add_test(NAME action_range_recovered
+    COMMAND action_range_recovered_test)
 
   add_executable(action_tile_bonus_probe
     tests/support/action_tile_bonus_probe.cpp)

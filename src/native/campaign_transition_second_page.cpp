@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_record_variant.hpp>
+#include <caocao/native/action_range_propagation.hpp>
 #include <caocao/native/action_unit_facing_update.hpp>
 #include <caocao/native/campaign_transition_action_restore.hpp>
 #include <caocao/native/campaign_transition_event.hpp>
@@ -105,11 +106,10 @@ std::uint8_t __fastcall default_render(
     void* record, void*, const std::uint8_t* coordinates, std::uint32_t score,
     std::uint32_t first, std::uint32_t second, std::uint32_t third,
     std::int32_t variant) noexcept {
-  using Entry = std::uint8_t (__fastcall*)(
-      void*, void*, const std::uint8_t*, std::uint32_t, std::uint32_t,
-      std::uint32_t, std::uint32_t, std::int32_t);
-  return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(0x00438308U))(
-      record, nullptr, coordinates, score, first, second, third, variant);
+  return propagate_action_range(
+      record, nullptr, coordinates, score, first,
+      static_cast<std::uint8_t>(second), static_cast<std::uint8_t>(third),
+      variant);
 }
 
 void __fastcall default_store(
