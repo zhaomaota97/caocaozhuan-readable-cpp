@@ -7,6 +7,7 @@ namespace caocao::native {
 
 using StartupLogoNoArgEntry = void(__cdecl*)() noexcept;
 using StartupLogoValueEntry = void(__cdecl*)(std::uint32_t) noexcept;
+using StartupLogoByteValueEntry = void(__cdecl*)(std::uint8_t) noexcept;
 using StartupLogoTwoValueEntry = void(__cdecl*)(
     std::uint32_t, std::uint32_t) noexcept;
 using StartupLogoDeadlineEntry = void(__fastcall*)(
@@ -59,9 +60,10 @@ using StartupLogoClassNameEntry = const char*(__cdecl*)(
 using StartupLogoStopCdEntry = std::uint32_t(__fastcall*)(
     void*) noexcept;
 using StartupLogoSelectTrackEntry = void(__fastcall*)(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept;
+    void*, std::uint32_t) noexcept;
 using StartupLogoStopSoundEntry = void(__fastcall*)(
     void*) noexcept;
+using StartupLogoHolderEntry = void(__fastcall*)(void*) noexcept;
 
 struct StartupLogoDependencies {
   StartupLogoRecordLoadEntry load_record;
@@ -108,6 +110,13 @@ struct StartupLogoDependencies {
   StartupLogoSelectTrackEntry select_cd_track;
   StartupLogoStopSoundEntry stop_sound;
   StartupLogoValueEntry run_cursor_hold;
+  StartupLogoHolderEntry construct_resource_holder;
+  StartupLogoHolderEntry initialize_audio_holder;
+  StartupLogoHolderEntry destroy_audio_holder;
+  StartupLogoHolderEntry destroy_resource_holder;
+  StartupLogoNoArgEntry render_logo_text;
+  StartupLogoValueEntry render_logo_page;
+  StartupLogoByteValueEntry render_logo_frame;
 };
 
 StartupLogoDependencies& startup_logo_dependencies() noexcept;

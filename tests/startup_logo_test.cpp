@@ -183,8 +183,7 @@ std::uint32_t __fastcall stop_cd(void*) noexcept {
   return 0U;
 }
 
-void __fastcall select_track(
-    void*, void*, std::uint32_t track, std::uint32_t) noexcept {
+void __fastcall select_track(void*, std::uint32_t track) noexcept {
   if (track == 0x10U) add(Event::track_16);
 }
 

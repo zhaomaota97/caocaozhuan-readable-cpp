@@ -1,0 +1,7 @@
+case	page	open_ok
+page_zero	00	01
+page_two	02	01
+page_three	03	01
+page_high	80	01
+page_ff	FF	01
+open_failure	17	00

@@ -9742,3 +9742,28 @@ python tools\run_startup_logo_page_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\startup_logo_page_probe.exe `
   --output verification\startup-logo-page.json
 ```
+
+The complete startup LOGO sequence `initialize_startup_logo_layout`
+(`0x00431290`) is differential-verified with six native snapshots. The harness
+executes the shipped orchestration while replacing both holder lifetimes,
+audio and CD control, record sorting, palette loading, surface management,
+resource opening, decoding and release, image-container acquisition, every
+child startup renderer, timing waits, frame retention, cursor hold and bitmap
+drawing. It compares the complete ordered trace.
+
+Coverage includes pages zero, two, three, `0x80` and `0xFF`, plus a resource
+open failure. Native execution corrected two substantive discrepancies in the
+C++ draft: both LOGO decodes must reuse one resource-holder object constructed
+before the first open, and the native sequence acquires the `0x4AAB68` image
+container again after the final refresh rather than reusing the decoded
+address. It also confirmed the exact audio-holder and resource-holder
+construction and destruction order. All snapshots match with output SHA-256
+`392cfd6b840496f79cad90bc4bf806f185260ee0a2f3d91dd1d2cfb34bdce541`.
+
+```powershell
+python tools\run_startup_logo_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\RelWithDebInfo\startup_logo_layout_probe.exe `
+  --output verification\startup-logo-layout.json
+```

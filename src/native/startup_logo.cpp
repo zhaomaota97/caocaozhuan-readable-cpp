@@ -83,6 +83,7 @@ constexpr std::array<const char*, 53> kClassNames = {
 };
 
 using NativeResource = std::array<std::uint8_t, 0x110>;
+using NativeAudioHolder = std::array<std::uint8_t, 0x10>;
 
 std::uint32_t text_record_index = 0U;
 std::array<std::uint8_t, 0x20> cd_audio_holder_storage{};
@@ -267,14 +268,21 @@ std::uint32_t __fastcall default_stop_cd_audio(void* holder) noexcept {
 }
 
 void __fastcall default_select_cd_track(
-    void* holder, void*, std::uint32_t track,
-    std::uint32_t parameter) noexcept {
-  select_cd_track(cd_audio_holder(holder), nullptr, track, parameter);
+    void* holder, std::uint32_t track) noexcept {
+  select_cd_track(cd_audio_holder(holder), nullptr, track, 1U);
 }
 
 void __fastcall default_stop_sound(void*) noexcept {
   stop_direct_sound_play_direct_sound(
       reinterpret_cast<DirectSoundState*>(fixed_global_sound_state()));
+}
+
+void __fastcall default_initialize_holder(void* holder) noexcept {
+  *static_cast<std::uint32_t*>(holder) = 0U;
+}
+
+void __fastcall default_destroy_holder(void* holder) noexcept {
+  (void)release_owned_handle(static_cast<std::uint32_t*>(holder));
 }
 
 void __cdecl default_run_cursor_hold(std::uint32_t amount) noexcept {
@@ -301,7 +309,10 @@ constexpr StartupLogoDependencies kDefaultDependencies = {
     &default_load_palette, &render_startup_title,
     &render_startup_credits, &default_stop_cd_audio,
     &default_select_cd_track, &default_stop_sound,
-    &default_run_cursor_hold,
+    &default_run_cursor_hold, &default_initialize_holder,
+    &default_initialize_holder, &default_destroy_holder,
+    &default_destroy_holder, &render_startup_logo_text,
+    &render_startup_logo_page, &render_startup_logo_frame,
 };
 
 StartupLogoDependencies dependencies = kDefaultDependencies;
@@ -766,26 +777,29 @@ void __cdecl render_startup_logo_frame(std::uint8_t page) noexcept {
 
 void __cdecl initialize_startup_logo_layout(std::uint8_t page) noexcept {
   auto& hooks = startup_logo_dependencies();
+  NativeResource resource{};
+  NativeAudioHolder audio_holder{};
+
+  hooks.construct_resource_holder(resource.data());
+  hooks.initialize_audio_holder(audio_holder.data());
 
   hooks.stop_sound(fixed_global_sound_state());
   (void)hooks.stop_cd_audio(reinterpret_cast<void*>(kCdAudioHolder));
-  hooks.select_cd_track(
-      reinterpret_cast<void*>(kCdAudioHolder), nullptr, 0x10U, 0U);
+  hooks.select_cd_track(reinterpret_cast<void*>(kCdAudioHolder), 0x10U);
   hooks.sort_action_records();
   hooks.load_palette(0U, 2U);
   hooks.refresh_surface();
   hooks.animate_palette();
 
-  NativeResource logo{};
-  (void)hooks.open_resource(logo.data(), nullptr, kLogoResource);
+  (void)hooks.open_resource(resource.data(), nullptr, kLogoResource);
   const auto title_bitmap = hooks.container(
       reinterpret_cast<void*>(kBitmapContainer), nullptr, 0U, 0U, 4U);
   (void)hooks.decode_resource(
-      logo.data(), nullptr, 4,
+      resource.data(), nullptr, 4,
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(title_bitmap)));
   (void)hooks.close_owned_handle(
-      reinterpret_cast<std::uint32_t*>(logo.data()));
+      reinterpret_cast<std::uint32_t*>(resource.data()));
 
   hooks.select_surface(0U);
   hooks.configure_primary(4U, 0x1FU, 0U);
@@ -798,8 +812,8 @@ void __cdecl initialize_startup_logo_layout(std::uint8_t page) noexcept {
     hooks.set_deadline(
         reinterpret_cast<void*>(0x004B1B18U), nullptr, 10U);
     hooks.wait_for_deadline();
-    render_startup_logo_text();
-    render_startup_logo_page(index);
+    hooks.render_logo_text();
+    hooks.render_logo_page(index);
     if (index == 0x16U) {
       hooks.set_deadline(
           reinterpret_cast<void*>(0x004B1B18U), nullptr, 10U);
@@ -808,27 +822,28 @@ void __cdecl initialize_startup_logo_layout(std::uint8_t page) noexcept {
     }
   }
 
-  render_startup_logo_frame(page);
+  hooks.render_logo_frame(page);
 
   hooks.load_palette(1U, 2U);
-  NativeResource final_logo{};
-  (void)hooks.open_resource(final_logo.data(), nullptr, kLogoResource);
+  (void)hooks.open_resource(resource.data(), nullptr, kLogoResource);
   const auto final_bitmap = hooks.container(
       reinterpret_cast<void*>(kBitmapContainer), nullptr, 0U, 0U, 4U);
   (void)hooks.decode_resource(
-      final_logo.data(), nullptr, 6,
+      resource.data(), nullptr, 6,
       reinterpret_cast<void*>(
           static_cast<std::uintptr_t>(final_bitmap)));
   (void)hooks.close_owned_handle(
-      reinterpret_cast<std::uint32_t*>(final_logo.data()));
+      reinterpret_cast<std::uint32_t*>(resource.data()));
 
   hooks.retain_frame();
   hooks.select_surface(0U);
   hooks.refresh_surface();
+  const auto draw_bitmap = hooks.container(
+      reinterpret_cast<void*>(kBitmapContainer), nullptr, 0U, 0U, 4U);
   hooks.draw_bitmap(
       0, 0x28, 0x280U, 400,
       reinterpret_cast<const std::uint8_t*>(
-          static_cast<std::uintptr_t>(final_bitmap)));
+          static_cast<std::uintptr_t>(draw_bitmap)));
   hooks.release_frame();
   hooks.restore_palette();
   hooks.set_deadline(
@@ -836,6 +851,8 @@ void __cdecl initialize_startup_logo_layout(std::uint8_t page) noexcept {
   hooks.wait_for_deadline();
   hooks.run_cursor_hold(200U);
   (void)hooks.stop_cd_audio(reinterpret_cast<void*>(kCdAudioHolder));
+  hooks.destroy_audio_holder(audio_holder.data());
+  hooks.destroy_resource_holder(resource.data());
 }
 
 }  // namespace caocao::native
