@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "special-terrain-assembly",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "4ce1fe019a2b18119b1bcd3360f97d0c71dd331e41f198c6a7be1079614ca9fa",
+  "vectorCount": 7,
+  "outputSha256": "6466fa1045cf6518ee0cae0e5f5ac0fc17bfa54903e5b37047ea251e049ce6d0",
+  "functions": [
+    "0x00456DE6"
+  ]
+}

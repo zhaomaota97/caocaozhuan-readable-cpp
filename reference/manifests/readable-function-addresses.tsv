@@ -663,6 +663,7 @@ address	name
 0X00455CB2	scroll_map_cursor
 0X00455FFD	store_mode_gated_condition_byte
 0X004560F0	validate_unit_identity_in_second_field
+0X00456DE6	assemble_special_terrain_records
 0X004573C1	requires_animated_unit_move
 0X00457428	update_action_unit_facing
 0X0045778F	play_campaign_transition_action_event

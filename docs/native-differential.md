@@ -11384,3 +11384,22 @@ python tools\run_special_action_selection_differential.py `
   --output verification\special-action-selection.json
 ```
 
+The special-terrain assembler `assemble_special_terrain_records`
+(`0x00456DE6`) passes seven native snapshots. The worker executes the shipped
+250-record loop, replaces its coordinate, buffer, loader and copy dependencies,
+and verifies the GATE.E5 loader sequence and exact map/container receivers.
+Coverage includes an empty map, markers below four, edge and interior nine-cell
+gate expansions, byte-coordinate 0xFF, asset 0xFE, and repeated writes to one
+cell. Every snapshot compares coordinate count, record order, nine-slot copy
+destinations, loader order, and FNV-1a digests of both resulting map buffers.
+Output SHA-256 is
+`6466fa1045cf6518ee0cae0e5f5ac0fc17bfa54903e5b37047ea251e049ce6d0`.
+
+```powershell
+python tools\run_special_terrain_assembly_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\special_terrain_assembly_probe.exe `
+  --output verification\special-terrain-assembly.json
+```
+

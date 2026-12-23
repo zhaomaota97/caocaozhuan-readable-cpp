@@ -4047,3 +4047,19 @@ python tools\run_special_action_selection_differential.py `
   --cxx-probe build-win32\Release\special_action_selection_probe.exe `
   --output verification\special-action-selection.json
 ```
+
+The special-terrain assembler `assemble_special_terrain_records` passes seven
+native snapshots covering ordinary markers, edge and interior nine-cell gate
+expansion, byte-coordinate 0xFF, asset 0xFE, and repeated writes to one cell.
+Native and C++ snapshots match on all 250 coordinate calls, loader order,
+record order, nine-slot copy destinations, and both resulting map-buffer
+digests. Output SHA-256 is
+`6466fa1045cf6518ee0cae0e5f5ac0fc17bfa54903e5b37047ea251e049ce6d0`.
+
+```powershell
+python tools\run_special_terrain_assembly_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\special_terrain_assembly_probe.exe `
+  --output verification\special-terrain-assembly.json
+```
