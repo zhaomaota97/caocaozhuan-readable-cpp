@@ -9939,3 +9939,24 @@ python tools\run_exception_frame_bridge_differential.py `
   --cxx-probe build-win32\RelWithDebInfo\exception_frame_bridge_probe.exe `
   --output verification\exception-frame-bridge.json
 ```
+
+The register-based exception bridge `dispatch_register_exception_frame`
+(`0x00480C40`) is differential-verified with six native snapshots. The harness
+sets the incoming EAX value before entering the original cdecl function,
+replaces dispatcher entry `0x00481D20`, and records all eight forwarded
+arguments plus the returned EAX value. This checks that the four stack
+arguments, implicit incoming register, two null slots, zero state, and complete
+32-bit dispatcher result retain their native positions and widths.
+
+Coverage includes all-zero input, distinct values, all-ones wraparound, low
+pointers, a high-bit context, and a vector that isolates the incoming register.
+All snapshots match with output SHA-256
+`c4f80d3fefb6bea7685bf33b580ce14de783c98af0e43a041e9cd55ab4003f52`.
+
+```powershell
+python tools\run_exception_register_bridge_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\RelWithDebInfo\exception_register_bridge_probe.exe `
+  --output verification\exception-register-bridge.json
+```

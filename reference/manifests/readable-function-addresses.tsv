@@ -587,6 +587,7 @@ address	name
 0X0044C188	initialize_hex_map_surface
 0X0044C1CB	initialize_hex_map_resource
 0X00453EE3	camera_relative_viewport_coordinate
+0X00480C40	dispatch_register_exception_frame
 0X00480CE0	exception_frame_handler_bridge
 0X00480EF0	global_unwind
 0X0044C36B	wait_map_resource_thread
