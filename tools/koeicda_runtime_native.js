@@ -22,6 +22,8 @@ let localeResultOffset = 0;
 let heapSizeResult = 0;
 let localeInfoResult = 0;
 let localeInfoText = '';
+let stringTypeResult = 0;
+let stringTypeOutput = 0;
 let onexitMemorySize = 0;
 let reallocationIndex = 0;
 let cinitInitializerResults = [0, 0, 0];
@@ -243,6 +245,31 @@ const parseLong = new NativeCallback(text => {
   addEvent('parse-long:' + display);
   return negative ? (-value) | 0 : value;
 }, 'int', ['pointer'], 'mscdecl');
+const getStringType = new NativeCallback(
+    (infoType, source, sourceLength, characterTypes, argument18,
+     argument1C, reportErrors) => {
+  let bytes = '';
+  for (let index = 0; index < sourceLength; index += 1) {
+    bytes += hex32(source.add(index).readU8()).slice(6);
+  }
+  addEvent('string-type:' + hex32(infoType) + ':' + bytes + ':' +
+           hex32(sourceLength) + ':' + hex32(argument18) + ':' +
+           hex32(argument1C) + ':' + hex32(reportErrors));
+  if (!characterTypes.isNull()) characterTypes.writeU16(stringTypeOutput);
+  return stringTypeResult | 0;
+}, 'int',
+   ['uint32', 'pointer', 'int', 'pointer', 'uint32', 'uint32', 'int'],
+   'mscdecl');
+const getThreadDataForAtol = new NativeCallback(() => {
+  addEvent('tls-get:' + hex32(tlsIndex));
+  return currentBuffer.add(0x300);
+}, 'pointer', [], 'mscdecl');
+const updateLocaleForAtol = new NativeCallback(() => {
+  addEvent('lock:' + hex32(12));
+  addEvent('locale-update');
+  addEvent('unlock:' + hex32(12));
+  return currentBuffer.add(0x3a0);
+}, 'pointer', [], 'mscdecl');
 const memorySize = new NativeCallback(pointer => {
   addEvent('memory-size:' +
            hex32(pointer.sub(currentBuffer).toInt32()));
@@ -589,6 +616,10 @@ const releaseLocaleTime = new NativeFunction(
     base.add(0x491f), 'void', ['pointer'], 'mscdecl');
 const releaseLocaleInformation = new NativeFunction(
     base.add(0x28f7), 'void', ['pointer'], 'mscdecl');
+const classifyCharacter = new NativeFunction(
+    base.add(0x5c45), 'uint32', ['pointer', 'uint32', 'uint32'], 'mscdecl');
+const atolNative = new NativeFunction(
+    base.add(0x59b1), 'int', ['pointer'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -615,7 +646,9 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
                 allocateSmallBlockRegion, heapReallocate, virtualAllocate,
-                releaseLocaleTime, releaseLocaleInformation);
+                releaseLocaleTime, releaseLocaleInformation, classifyCharacter,
+                atolNative, getStringType, getThreadDataForAtol,
+                updateLocaleForAtol);
 
 try {
   const heap = base.add(0x8920);
@@ -875,6 +908,31 @@ try {
     if (mode === 12) category.writeU32(1);
   }
 
+  function configureCharacterLocale() {
+    const thread = currentBuffer.add(0x300);
+    const locale = currentBuffer.add(0x3a0);
+    const table = currentBuffer.add(0x100);
+    for (let offset = 0; offset < 0x8c; offset += 1) {
+      thread.add(offset).writeU8(0);
+    }
+    for (let offset = 0; offset < 0x50; offset += 1) {
+      locale.add(offset).writeU8(0);
+    }
+    for (let offset = 0; offset < 0x200; offset += 1) {
+      table.add(offset).writeU8(0);
+    }
+    table.add(0x20 * 2).writeU16(0x0008);
+    table.add(0x09 * 2).writeU16(0x0008);
+    table.add(0x41 * 2).writeU16(0x0102);
+    table.add(0xff * 2).writeU16(0x1234);
+    table.add(0x12 * 2).writeU16(0x8000);
+    locale.add(0x04).writeU32(0x00120004);
+    locale.add(0x14).writeU32(0x00000409);
+    locale.add(0x28).writeU32(1);
+    locale.add(0x48).writePointer(table);
+    thread.add(0x64).writePointer(locale);
+  }
+
   function runExtendedOperation(operation) {
     if (operation === 'deleteLocks') {
       Interceptor.revert(base.add(0x26ca));
@@ -1100,6 +1158,33 @@ try {
       configureLocaleInformation(parseInt(operation.slice(14), 16) >>> 0);
     } else if (operation === 'releaseLocaleInfo') {
       releaseLocaleInformation(currentBuffer.add(0x20));
+    } else if (operation.startsWith('setCharacterLocale:')) {
+      configureCharacterLocale();
+    } else if (operation.startsWith('stringTypeResult:')) {
+      const fields = operation.slice(17).split(':').map(
+          value => parseInt(value, 16) >>> 0);
+      stringTypeResult = fields[0] | 0;
+      stringTypeOutput = fields[1] & 0xffff;
+    } else if (operation.startsWith('classify:')) {
+      const fields = operation.slice(9).split(':').map(
+          value => parseInt(value, 16) >>> 0);
+      Interceptor.replace(base.add(0x4d88), getStringType);
+      try {
+        addReturn(hex32(classifyCharacter(currentBuffer.add(0x3a0),
+                                          fields[0], fields[1])));
+      } finally {
+        Interceptor.revert(base.add(0x4d88));
+      }
+    } else if (operation.startsWith('atol:')) {
+      const offset = parseInt(operation.slice(5), 16) >>> 0;
+      Interceptor.replace(base.add(0x15fe), getThreadDataForAtol);
+      Interceptor.replace(base.add(0x2a88), updateLocaleForAtol);
+      try {
+        addReturn(hex32(atolNative(currentBuffer.add(offset))));
+      } finally {
+        Interceptor.revert(base.add(0x2a88));
+        Interceptor.revert(base.add(0x15fe));
+      }
     } else if (operation.startsWith('freeActual:')) {
       const offset = parseInt(operation.slice(11), 16) >>> 0;
       Interceptor.revert(base.add(0x18d4));
@@ -1156,6 +1241,8 @@ try {
     heapSizeResult = 0;
     localeInfoResult = 0;
     localeInfoText = '';
+    stringTypeResult = 0;
+    stringTypeOutput = 0;
     onexitMemorySize = 0;
     reallocationIndex = 0;
     cinitInitializerResults = [0, 0, 0];

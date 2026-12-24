@@ -66,6 +66,12 @@ std::int32_t __cdecl default_parse_long(const char*) noexcept {
   return 0;
 }
 
+int __cdecl default_get_string_type(
+    std::uint32_t, const char*, int, std::uint16_t*, std::uint32_t,
+    std::uint32_t, int) noexcept {
+  return 0;
+}
+
 std::uint32_t __cdecl default_memory_size(const void*) noexcept {
   return 0;
 }
@@ -113,6 +119,7 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit_storage,
     {},
     {},
+    &default_get_string_type,
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -726,6 +733,73 @@ void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept {
   }
 
   dependencies.free(info);
+}
+
+// 0x10005C45 classifies characters from the locale's native word table. Codes
+// outside the byte range first consult the high byte of the lead-byte table
+// and then ask the string-type bridge to classify the one- or two-byte string.
+std::uint32_t __cdecl classify_locale_character(
+    const KoeicdaLocaleClassificationData* locale,
+    std::uint32_t character, std::uint32_t mask) noexcept {
+  std::uint16_t character_type = 0;
+  if (character + 1U <= 0x100U) {
+    character_type = locale->classification_table[character];
+  } else {
+    std::uint8_t source[3] = {};
+    const auto lead = (character >> 8) & 0xFFU;
+    const auto* table_bytes = reinterpret_cast<const std::uint8_t*>(
+        locale->classification_table);
+    const int length = (table_bytes[1 + lead * 2U] & 0x80U) != 0 ? 2 : 1;
+    source[0] = length == 2
+                    ? static_cast<std::uint8_t>(character >> 8)
+                    : static_cast<std::uint8_t>(character);
+    if (length == 2) {
+      source[1] = static_cast<std::uint8_t>(character);
+    }
+    if (!dependencies.get_string_type(
+            1, reinterpret_cast<const char*>(source), length,
+            &character_type, locale->argument_04, locale->argument_14, 1)) {
+      return 0;
+    }
+  }
+  return character_type & mask;
+}
+
+// 0x100059B1 refreshes the thread locale when it is not the process default,
+// skips leading whitespace through the locale classifier, accepts one sign and
+// accumulates decimal digits with native 32-bit wraparound.
+std::int32_t __cdecl koeicda_atol(const char* text) noexcept {
+  auto* locale = static_cast<KoeicdaLocaleClassificationData*>(
+      koeicda_crt_dependencies().get_thread_data()->locale_information);
+  if (locale != dependencies.locale_defaults.thread) {
+    locale = static_cast<KoeicdaLocaleClassificationData*>(
+        update_locale_information());
+  }
+
+  while (classify_locale_character(
+      locale, static_cast<std::uint8_t>(*text), 8U) != 0) {
+    ++text;
+  }
+
+  const std::uint8_t sign = static_cast<std::uint8_t>(*text);
+  const char* cursor = text + 1;
+  std::uint8_t digit = sign;
+  if (sign == '-' || sign == '+') {
+    digit = static_cast<std::uint8_t>(*cursor);
+    ++cursor;
+  }
+
+  std::uint32_t value = 0;
+  for (;;) {
+    if (digit < '0' || digit > '9') break;
+    value = static_cast<std::uint32_t>(digit - '0') + value * 10U;
+    digit = static_cast<std::uint8_t>(*cursor);
+    ++cursor;
+  }
+  if (sign == '-') value = 0U - value;
+  std::int32_t result;
+  std::memcpy(&result, &value, sizeof(result));
+  return result;
 }
 
 }  // namespace caocao::native

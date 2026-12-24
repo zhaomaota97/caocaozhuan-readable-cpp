@@ -80,3 +80,5 @@ Koeicda.dll	0X10001C4A	initialize_process_environment
 Koeicda.dll	0X10003330	allocate_small_block_region
 Koeicda.dll	0X1000491F	release_locale_time_data
 Koeicda.dll	0X100028F7	release_locale_information
+Koeicda.dll	0X10005C45	classify_locale_character
+Koeicda.dll	0X100059B1	koeicda_atol

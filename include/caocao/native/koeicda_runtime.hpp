@@ -99,7 +99,30 @@ struct KoeicdaLocaleDefaults {
   const void* monetary;
   const void* category;
   const void* time;
+  const void* thread;
 };
+
+struct KoeicdaLocaleClassificationData {
+  std::array<std::uint8_t, 4> reserved_00;
+  std::uint32_t argument_04;
+  std::array<std::uint8_t, 0x0C> reserved_08;
+  std::uint32_t argument_14;
+  std::array<std::uint8_t, 0x10> reserved_18;
+  std::uint32_t reference_count;
+  std::array<std::uint8_t, 0x1C> reserved_2C;
+  const std::uint16_t* classification_table;
+};
+
+static_assert(offsetof(KoeicdaLocaleClassificationData, argument_04) == 0x04);
+static_assert(offsetof(KoeicdaLocaleClassificationData, argument_14) == 0x14);
+static_assert(offsetof(KoeicdaLocaleClassificationData, reference_count) == 0x28);
+static_assert(offsetof(
+    KoeicdaLocaleClassificationData, classification_table) == 0x48);
+
+using KoeicdaStringTypeEntry = int(__cdecl*)(
+    std::uint32_t info_type, const char* source, int source_length,
+    std::uint16_t* character_types, std::uint32_t argument_18,
+    std::uint32_t argument_1C, int report_errors) noexcept;
 
 struct KoeicdaOnexitStorage {
   void* allocation;
@@ -149,6 +172,7 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaOnexitStorage* onexit_storage;
   KoeicdaProcessEnvironment process_environment;
   KoeicdaLocaleDefaults locale_defaults;
+  KoeicdaStringTypeEntry get_string_type;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -282,5 +306,16 @@ void __cdecl release_locale_time_data(void* data) noexcept;
 // preserving the process-wide default shared, numeric, monetary, category and
 // time objects. Reference markers suppress the corresponding nested release.
 void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept;
+
+// Native entry 0x10005C45: classify one narrow or multibyte character through
+// the locale's 16-bit class table, using GetStringTypeA only for characters
+// outside the single-byte range.
+std::uint32_t __cdecl classify_locale_character(
+    const KoeicdaLocaleClassificationData* locale,
+    std::uint32_t character, std::uint32_t mask) noexcept;
+
+// Native entry 0x100059B1: parse a base-ten long using the thread locale for
+// leading-whitespace classification and signed 32-bit wraparound arithmetic.
+std::int32_t __cdecl koeicda_atol(const char* text) noexcept;
 
 }  // namespace caocao::native

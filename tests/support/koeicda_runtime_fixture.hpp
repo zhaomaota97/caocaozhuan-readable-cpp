@@ -90,6 +90,8 @@ inline std::uint32_t locale_result_offset = 0;
 inline std::uint32_t heap_size_result = 0;
 inline std::int32_t locale_info_result = 0;
 inline std::array<char, 6> locale_info_text{};
+inline std::int32_t string_type_result = 0;
+inline std::uint16_t string_type_output = 0;
 inline std::uint32_t onexit_memory_size = 0;
 inline std::size_t reallocation_index = 0;
 inline caocao::native::KoeicdaOnexitStorage onexit_storage{};
@@ -526,6 +528,22 @@ inline std::int32_t __cdecl record_parse_long(const char* text) noexcept {
   return static_cast<std::int32_t>(std::atol(text));
 }
 
+inline int __cdecl record_get_string_type(
+    std::uint32_t info_type, const char* source, int source_length,
+    std::uint16_t* character_types, std::uint32_t argument_18,
+    std::uint32_t argument_1C, int report_errors) noexcept {
+  std::string bytes;
+  for (int index = 0; index < source_length; ++index) {
+    bytes += hex32(static_cast<std::uint8_t>(source[index])).substr(6);
+  }
+  add_event("string-type:" + hex32(info_type) + ':' + bytes + ':' +
+            hex32(static_cast<std::uint32_t>(source_length)) + ':' +
+            hex32(argument_18) + ':' + hex32(argument_1C) + ':' +
+            hex32(static_cast<std::uint32_t>(report_errors)));
+  if (character_types != nullptr) *character_types = string_type_output;
+  return string_type_result;
+}
+
 inline std::uint32_t __cdecl record_runtime_memory_size(
     const void* pointer) noexcept {
   const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
@@ -717,6 +735,35 @@ inline void configure_locale_information(std::uint32_t mode) {
   if (mode == 12) *category = 1;
 }
 
+inline void configure_character_locale(std::uint32_t mode) {
+  using namespace caocao::native;
+  const auto custom_locale = mode != 0;
+  auto* thread = reinterpret_cast<KoeicdaThreadData*>(buffer.data() + 0x300);
+  std::memset(thread, 0, sizeof(*thread));
+  auto* locale = reinterpret_cast<KoeicdaLocaleClassificationData*>(
+      buffer.data() + 0x3A0);
+  std::memset(locale, 0, sizeof(*locale));
+  auto* table = reinterpret_cast<std::uint16_t*>(buffer.data() + 0x100);
+  std::fill_n(table, 256, static_cast<std::uint16_t>(0));
+  table[' '] = 0x0008;
+  table['\t'] = 0x0008;
+  table['A'] = 0x0102;
+  table[0xFF] = 0x1234;
+  table[0x12] = 0x8000;
+  locale->argument_04 = 0x00120004;
+  locale->argument_14 = 0x00000409;
+  locale->reference_count = 1;
+  locale->classification_table = table;
+  thread->locale_information = locale;
+  locale_result_offset = 0x3A0;
+  auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  runtime.locale_defaults.thread = custom_locale
+                                       ? static_cast<const void*>(
+                                             buffer.data() + 0x3F8)
+                                       : static_cast<const void*>(locale);
+  runtime.get_string_type = &record_get_string_type;
+}
+
 inline bool handle_extended_operation(const std::string& operation) {
   using namespace caocao::native;
   if (operation == "deleteLocks") {
@@ -898,6 +945,22 @@ inline bool handle_extended_operation(const std::string& operation) {
   } else if (operation == "releaseLocaleInfo") {
     release_locale_information(reinterpret_cast<KoeicdaLocaleInfo*>(
         buffer.data() + 0x20));
+  } else if (operation.rfind("setCharacterLocale:", 0) == 0) {
+    configure_character_locale(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(19), nullptr, 16)));
+  } else if (operation.rfind("classify:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(9), 16, ':');
+    add_return(classify_locale_character(
+        reinterpret_cast<KoeicdaLocaleClassificationData*>(
+            buffer.data() + 0x3A0), fields[0], fields[1]));
+  } else if (operation.rfind("stringTypeResult:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(17), 16, ':');
+    string_type_result = static_cast<std::int32_t>(fields[0]);
+    string_type_output = static_cast<std::uint16_t>(fields[1]);
+  } else if (operation.rfind("atol:", 0) == 0) {
+    add_return(static_cast<std::uint32_t>(koeicda_atol(
+        reinterpret_cast<const char*>(buffer.data() + std::stoul(
+            operation.substr(5), nullptr, 16)))));
   } else if (operation.rfind("freeActual:", 0) == 0) {
     const auto offset = static_cast<std::uint32_t>(
         std::stoul(operation.substr(11), nullptr, 16));
@@ -1294,6 +1357,8 @@ inline std::string run(const RuntimeVector& vector) {
   detail::heap_size_result = 0;
   detail::locale_info_result = 0;
   detail::locale_info_text.fill('\0');
+  detail::string_type_result = 0;
+  detail::string_type_output = 0;
   detail::onexit_memory_size = 0;
   detail::reallocation_index = 0;
   detail::onexit_storage = {};
@@ -1453,7 +1518,9 @@ inline std::string run(const RuntimeVector& vector) {
       detail::buffer.data() + 0x438,
       detail::buffer.data() + 0x440,
       detail::buffer.data() + 0x448,
-      detail::buffer.data() + 0x450};
+      detail::buffer.data() + 0x450,
+      detail::buffer.data() + 0x3F8};
+  runtime.get_string_type = &detail::record_get_string_type;
   runtime.onexit_storage = &detail::onexit_storage;
 
   std::size_t start = 0;
