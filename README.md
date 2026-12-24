@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred nine of 2,968 behaviour-bearing native
+Two thousand seven hundred ten of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 259 functions: 40 in the main module, 108 in
+The remaining inventory is 258 functions: 39 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -102,6 +102,19 @@ transitions, text copying and show/update ordering.
 The production dependency reads the native frame-height global dynamically;
 its `.data` default is asserted as `0x14`, matching the recovered
 `0x0048687C` value instead of relying on a test-only substitution.
+
+The action target selection and move-confirmation routine
+`select_action_target_and_apply_movement` passes 21 native snapshots. Coverage
+includes all four immediate rejection modes, cancellation, one-step and
+multi-step routes, diagonal movement, same-side occupancy, global flag-eight
+dispatch and blocking, invalid-cell and blocked messages, and an invalid
+neighbor followed by a valid route step. Native execution corrected three ABI
+and branch details: mask 8 belongs to record byte `+0x1E` while mask 2 belongs
+to `+0x0D`; path search receives the source coordinate first and the selected
+destination second; and empty or empty-cell targets use the blocked-message
+address while occupied valid cells use the invalid-selection address. Output
+SHA-256 is
+`c0918780eb1fe4d2756bd08d40c6e54f152b6e3ad0d4c8761c72fcb45a008c67`.
 
 The positioned sequence text renderer `draw_positioned_sequence_text` now has
 eleven native snapshots that execute the shipped renderer itself rather than

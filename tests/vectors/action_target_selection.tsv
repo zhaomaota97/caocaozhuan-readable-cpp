@@ -1,0 +1,22 @@
+name	variant	adjusted	global	selected	targets	cells	occupants	path	source_class	source_flags	source_status	source_mask_1e	source_x	source_y
+mode-zero-empty	0a	03	00	ff00					24	00	10	00	05	05
+mode-zero-nonempty	0a	03	00	0102					24	00	10	00	05	05
+mode-one-empty	0a	03	00	ff00					02	80	10	00	05	05
+mode-one-nonempty	0a	03	00	0102					02	80	10	00	05	05
+mode-five-empty	0a	03	00	ff00					02	00	07	08	05	05
+mode-five-nonempty	0a	03	00	0102					02	00	07	08	05	05
+mode-six-empty	0a	03	00	ff00					02	02	07	00	05	05
+mode-six-nonempty	0a	03	00	0102					02	02	07	00	05	05
+global-four-mode-six	0a	03	04	ff00					24	02	10	00	05	05
+cancel-loop	ff	03	00	ff00		0504=ff			02	00	07	00	05	05
+confirm-one-step	0a	03	00	0504	0504=01	0504=00			02	00	07	00	05	05
+confirm-two-steps	0a	03	00	0503	0503=01	0503=00	0503=ff	0000	02	00	07	00	05	05
+confirm-diagonal	0a	03	00	0604	0604=01	0604=00	0604=ff	0100	02	00	07	00	05	05
+same-side-target	0a	03	00	0504	0504=00		0504=02		02	00	07	00	05	05
+flag-eight-dispatch	0a	03	08	0504	0504=00		0504=ff		02	00	07	00	05	05
+flag-eight-blocked-cancel	0a	03	08	0504,ff00	0504=00		0504=03		02	00	07	00	05	05
+invalid-empty	0a	03	00	0504,ff00	0504=00	0504=ff	0504=ff		02	00	07	00	05	05
+invalid-cell	0a	03	00	0504,ff00	0504=00	0504=ff	0504=03		02	00	07	00	05	05
+blocked-message	0a	03	00	0504,ff00	0504=00	0504=00	0504=03		02	00	07	00	05	05
+flag-eight-second-occupant	0a	03	08	0504,ff00	0504=00		0504=03		02	00	07	00	05	05
+movement-invalid-neighbor	0a	03	00	0100	0100=01	0100=00	0100=ff	0401	02	00	07	00	00	00

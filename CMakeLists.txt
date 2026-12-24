@@ -387,6 +387,7 @@ add_library(caocao_core
   src/native/action_transition_dispatch.cpp
   src/native/action_unit_outcome_delta.cpp
   src/native/action_adjacent_unit_effect.cpp
+  src/native/action_target_selection.cpp
   src/native/action_attack_effect_presentation.cpp
   src/native/opposing_action_candidate_values.cpp
   src/native/random_action_candidate_previews.cpp
@@ -1579,6 +1580,22 @@ if(BUILD_TESTING)
     tests/support/action_adjacent_unit_effect_probe.cpp)
   target_link_libraries(action_adjacent_unit_effect_probe PRIVATE caocao_core)
   target_include_directories(action_adjacent_unit_effect_probe
+    PRIVATE tests/support)
+
+  add_executable(action_target_selection_test
+    tests/action_target_selection_test.cpp)
+  target_link_libraries(action_target_selection_test PRIVATE caocao_core)
+  target_include_directories(action_target_selection_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_target_selection_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_target_selection
+    COMMAND action_target_selection_test)
+
+  add_executable(action_target_selection_probe
+    tests/support/action_target_selection_probe.cpp)
+  target_link_libraries(action_target_selection_probe PRIVATE caocao_core)
+  target_include_directories(action_target_selection_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test

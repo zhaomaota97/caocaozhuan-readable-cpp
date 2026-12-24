@@ -12340,3 +12340,25 @@ python tools\run_action_adjacent_unit_effect_differential.py `
   --output verification\action-adjacent-unit-effect.json
 ```
 
+The action target selection and move-confirmation routine `0x0043D538` passes
+21 native snapshots. The quiet worker executes the shipped routine while
+redirecting record-variant, class, global and mask predicates, adjusted range
+propagation, map mode and outline updates, selected-coordinate polling,
+candidate availability and occupancy, sounds and messages, global flag-eight
+dispatch, path search, position markers and unit advancement. Coverage includes
+all immediate rejection modes, cancellation, same-side and blocked targets,
+one-step, multi-step and diagonal motion, flag-eight empty and blocked targets,
+invalid cells and a rejected neighbor direction followed by a valid step.
+Native execution corrected the split record masks at byte `+0x1E` and byte
+`+0x0D`, the path-search target/start argument order, and the two diagnostic
+message branches. Output SHA-256 is
+`c0918780eb1fe4d2756bd08d40c6e54f152b6e3ad0d4c8761c72fcb45a008c67`.
+
+```powershell
+python tools\run_action_target_selection_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_target_selection_probe.exe `
+  --output verification\action-target-selection.json
+```
+
