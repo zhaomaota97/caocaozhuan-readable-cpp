@@ -384,6 +384,7 @@ add_library(caocao_core
   src/native/action_scope_rebuild.cpp
   src/native/complete_action_unit_update.cpp
   src/native/action_dispatch_initialization.cpp
+  src/native/randomized_action_candidate_presentation.cpp
   src/native/action_effect_sequence.cpp
   src/native/action_unit_tile_advance.cpp
   src/native/action_records.cpp
@@ -4026,6 +4027,23 @@ if(BUILD_TESTING)
   target_link_libraries(initialize_randomized_action_candidate_values_probe
     PRIVATE caocao_core)
   target_include_directories(initialize_randomized_action_candidate_values_probe
+    PRIVATE tests/support)
+
+  add_executable(randomized_action_candidate_presentation_test
+    tests/randomized_action_candidate_presentation_test.cpp)
+  target_link_libraries(randomized_action_candidate_presentation_test
+    PRIVATE caocao_core)
+  target_include_directories(randomized_action_candidate_presentation_test
+    PRIVATE tests/support)
+  add_test(NAME randomized_action_candidate_presentation
+    COMMAND randomized_action_candidate_presentation_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/randomized_action_candidate_presentation.tsv)
+
+  add_executable(randomized_action_candidate_presentation_probe
+    tests/support/randomized_action_candidate_presentation_probe.cpp)
+  target_link_libraries(randomized_action_candidate_presentation_probe
+    PRIVATE caocao_core)
+  target_include_directories(randomized_action_candidate_presentation_probe
     PRIVATE tests/support)
 
   add_executable(initialize_same_side_action_candidates_test

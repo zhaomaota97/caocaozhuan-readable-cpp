@@ -12202,3 +12202,19 @@ python tools\run_configuration_stream_loading_differential.py `
   --output verification\configuration-stream-loading.json
 ```
 
+The randomized action presentation passes 24 native snapshots.
+The quiet worker executes the shipped routine and redirects every direct callee,
+including candidate filtering, random class selection, score accumulation,
+condition-byte mutation, map refresh, class-specific direction/property/cap
+operations, timing, muted audio, coordinate retrieval, camera and cursor
+updates, tile-origin calculation and unit drawing. Coverage includes no
+candidates, every random class, multiple candidates, configuration and
+condition rejection, unsigned maximum comparisons, repeated score reads, mask
+branches zero through three, wrapping action negation, score-cap underflow and
+completion state. The differential exposed four corrections: the native
+condition-byte test is `& 3`, the effect callback receives the candidate index,
+the coordinate callback is invoked independently for copy, cursor and tile
+origin, and the hidden `EDX` candidate value is forwarded to the record score
+cap before its explicit limit. Output SHA-256 is
+`a4a36b7a1a6038d5e885d08a336ae3cca436fcf78a83ffa15ad66fdc2e24519e`.
+

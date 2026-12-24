@@ -4678,3 +4678,29 @@ python tools\run_configuration_stream_loading_differential.py `
   --cxx-probe build-win32\Release\configuration_stream_loading_probe.exe `
   --output verification\configuration-stream-loading.json
 ```
+
+The randomized action presentation `initialize_randomized_action_presentation`
+passes 24 native snapshots. The worker executes the shipped candidate
+presentation routine
+while redirecting record configuration and conditions, random selection, action
+value, effect and condition scoring, selection weights, visual preparation,
+unit ordering, condition-byte access, map refresh, direction and property
+updates, record score caps, timing, audio, coordinates, camera origin, cursor
+resolution, tile-origin lookup and unit drawing. Coverage includes no
+candidates, every random class, multiple candidates, ineligible and
+nonmatching records, unsigned score maxima, repeated score reads, all four
+condition-object mask branches, action-value negation, score-cap underflow and
+the final completion dword. Native execution corrected four production
+details: the condition byte uses `& 3`, the effect scorer receives the candidate
+index, record coordinates are queried separately for copy, cursor and tile
+origin, and the hidden `EDX` candidate value is forwarded to the record score
+cap before its explicit limit. Output SHA-256 is
+`a4a36b7a1a6038d5e885d08a336ae3cca436fcf78a83ffa15ad66fdc2e24519e`.
+
+```powershell
+python tools\run_randomized_action_candidate_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-native-port\desktop-native\build\recovered-runtime `
+  --cxx-probe build-win32\Release\randomized_action_candidate_presentation_probe.exe `
+  --output verification\randomized-action-candidate-presentation.json
+```
