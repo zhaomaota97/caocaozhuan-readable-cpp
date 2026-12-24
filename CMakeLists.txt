@@ -57,6 +57,7 @@ add_library(caocao_core
   src/native/koeicda_runtime_message.cpp
   src/native/koeicda_exception_filter.cpp
   src/native/koeicda_convert_code_page.cpp
+  src/native/koeicda_get_string_type_a.cpp
   src/native/koeicda_dll_main_crt_startup.cpp
   src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
@@ -4230,6 +4231,19 @@ if(BUILD_TESTING)
     tests/support/koeicda_convert_code_page_probe.cpp)
   target_link_libraries(koeicda_convert_code_page_probe PRIVATE caocao_core)
   target_include_directories(koeicda_convert_code_page_probe PRIVATE tests/support)
+
+  add_executable(koeicda_get_string_type_a_test
+    tests/koeicda_get_string_type_a_test.cpp)
+  target_link_libraries(koeicda_get_string_type_a_test PRIVATE caocao_core)
+  target_include_directories(koeicda_get_string_type_a_test PRIVATE tests/support)
+  add_test(NAME koeicda_get_string_type_a
+    COMMAND koeicda_get_string_type_a_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_get_string_type_a.tsv)
+
+  add_executable(koeicda_get_string_type_a_probe
+    tests/support/koeicda_get_string_type_a_probe.cpp)
+  target_link_libraries(koeicda_get_string_type_a_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_get_string_type_a_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

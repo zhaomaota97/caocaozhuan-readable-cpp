@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred fifty-four of 2,968 behaviour-bearing native
+Two thousand eight hundred fifty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 114 functions: 108 in `AutoDLL.dll` and 6 in
+The remaining inventory is 113 functions: 108 in `AutoDLL.dll` and 5 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -388,6 +388,24 @@ python tools\run_koeicda_convert_code_page_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_convert_code_page_probe.exe `
   --output reference\manifests\koeicda-convert-code-page-differential.json
+```
+
+The Koeicda ANSI string-classification wrapper `___crtGetStringTypeA` is
+differential-verified with fifteen native snapshots. Coverage includes wide and
+ANSI capability modes, unresolved and unknown cache states, empty-string probing,
+the native 0x78 fallback error, default locale and code-page substitution,
+caller character-type output, ANSI code-page conversion and cleanup, query and
+conversion failures, and the distinction between query flags and the fixed flag
+1 used by the second conversion. The runtime `get_string_type` default slot now
+delegates to this implementation. All snapshots match with output SHA-256
+`36acb244f475c2fdf94079e8a9e045dd382cb6b29a24516d2c9345750ce95f98`.
+
+```powershell
+python tools\run_koeicda_get_string_type_a_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_get_string_type_a_probe.exe `
+  --output reference\manifests\koeicda-get-string-type-a-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

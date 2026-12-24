@@ -3,6 +3,7 @@
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_exception_filter.hpp>
 #include <caocao/native/koeicda_runtime_message.hpp>
+#include <caocao/native/koeicda_get_string_type_a.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -160,9 +161,12 @@ int __cdecl default_map_string(
 }
 
 int __cdecl default_get_string_type(
-    std::uint32_t, const char*, int, std::uint16_t*, std::uint32_t,
-    std::uint32_t, int) noexcept {
-  return 0;
+    std::uint32_t info_type, const char* source, int source_length,
+    std::uint16_t* character_types, std::uint32_t code_page,
+    std::uint32_t locale, int report_errors) noexcept {
+  return get_koeicda_string_type_a(
+      info_type, source, source_length, character_types, code_page, locale,
+      report_errors);
 }
 
 std::uint32_t __cdecl default_memory_size(const void*) noexcept {
@@ -230,6 +234,7 @@ KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept {
 
 void reset_koeicda_runtime_dependencies() noexcept {
   default_sbcs_state = {};
+  reset_koeicda_get_string_type_dependencies();
   dependencies = kDefaultDependencies;
 }
 

@@ -1,0 +1,159 @@
+#include <caocao/native/koeicda_get_string_type_a.hpp>
+#include <caocao/native/koeicda_convert_code_page.hpp>
+#include <caocao/native/koeicda_runtime.hpp>
+
+#include <cstdlib>
+#include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <malloc.h>
+#include <windows.h>
+
+namespace caocao::native {
+namespace {
+
+std::uint32_t default_mode = 0U;
+std::uint32_t default_locale = 0U;
+std::uint32_t default_code_page = 0U;
+
+int __stdcall default_get_string_type_w(
+    std::uint32_t information_type, const wchar_t* source,
+    int source_length, std::uint16_t* character_types) noexcept {
+  return ::GetStringTypeW(
+      information_type, source, source_length, character_types);
+}
+
+int __stdcall default_get_string_type_a(
+    std::uint32_t locale, std::uint32_t information_type, const char* source,
+    int source_length, std::uint16_t* character_types) noexcept {
+  return ::GetStringTypeA(
+      static_cast<LCID>(locale), information_type, source, source_length,
+      character_types);
+}
+
+int __stdcall default_multi_byte_to_wide_char(
+    std::uint32_t code_page, std::uint32_t flags, const char* source,
+    int source_length, wchar_t* destination, int destination_length) noexcept {
+  return ::MultiByteToWideChar(
+      code_page, flags, source, source_length, destination,
+      destination_length);
+}
+
+std::uint32_t __stdcall default_get_last_error() noexcept {
+  return ::GetLastError();
+}
+
+std::int32_t __cdecl default_ansi_code_page(std::uint32_t locale) noexcept {
+  return koeicda_ansi_code_page(locale);
+}
+
+char* __cdecl default_convert_code_page(
+    std::uint32_t source_code_page, std::uint32_t destination_code_page,
+    const char* source, std::uint32_t* source_length, char* destination,
+    std::int32_t destination_capacity) noexcept {
+  return convert_koeicda_code_page(
+      source_code_page, destination_code_page, source, source_length,
+      destination, destination_capacity);
+}
+
+void* __cdecl default_calloc(
+    std::uint32_t count, std::uint32_t size) noexcept {
+  return std::calloc(count, size);
+}
+
+void __cdecl default_free(void* memory) noexcept {
+  std::free(memory);
+}
+
+const KoeicdaGetStringTypeDependencies kDefaultDependencies = {
+    &default_mode,
+    &default_locale,
+    &default_code_page,
+    &default_get_string_type_w,
+    &default_get_string_type_a,
+    &default_multi_byte_to_wide_char,
+    &default_get_last_error,
+    &default_ansi_code_page,
+    &default_convert_code_page,
+    &default_calloc,
+    &default_free,
+};
+
+KoeicdaGetStringTypeDependencies dependencies = kDefaultDependencies;
+
+}  // namespace
+
+KoeicdaGetStringTypeDependencies&
+koeicda_get_string_type_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_koeicda_get_string_type_dependencies() noexcept {
+  default_mode = 0U;
+  default_locale = 0U;
+  default_code_page = 0U;
+  dependencies = kDefaultDependencies;
+}
+
+int __cdecl get_koeicda_string_type_a(
+    std::uint32_t information_type, const char* source, int source_length,
+    std::uint16_t* character_types, std::uint32_t code_page,
+    std::uint32_t locale, int invalid_character_error) noexcept {
+  auto& hooks = dependencies;
+  if (*hooks.mode == 0U) {
+    std::uint16_t probe[2]{};
+    if (hooks.get_string_type_w(1U, L"", 1, probe) != 0) {
+      *hooks.mode = 1U;
+    } else if (hooks.get_last_error() == 0x78U) {
+      *hooks.mode = 2U;
+    }
+  }
+
+  if (*hooks.mode == 2U || *hooks.mode == 0U) {
+    const auto selected_locale = locale == 0U ? *hooks.default_locale : locale;
+    const auto selected_code_page =
+        code_page == 0U ? *hooks.default_code_page : code_page;
+    const auto ansi_code_page = hooks.ansi_code_page(selected_locale);
+    if (ansi_code_page == -1) return 0;
+
+    char* converted = nullptr;
+    const char* selected_source = source;
+    std::uint32_t converted_length = static_cast<std::uint32_t>(source_length);
+    if (static_cast<std::uint32_t>(ansi_code_page) != selected_code_page) {
+      converted = hooks.convert_code_page(
+          selected_code_page, static_cast<std::uint32_t>(ansi_code_page), source,
+          &converted_length, nullptr, 0);
+      if (converted == nullptr) return 0;
+      selected_source = converted;
+    }
+    const auto result = hooks.get_string_type_a(
+        selected_locale, information_type, selected_source,
+        static_cast<int>(converted_length), character_types);
+    if (converted != nullptr) hooks.free_memory(converted);
+    return result;
+  }
+
+  if (*hooks.mode != 1U) return 0;
+  const auto flags = invalid_character_error != 0 ? 9U : 1U;
+  const auto selected_code_page =
+      code_page == 0U ? *hooks.default_code_page : code_page;
+  const auto wide_length = hooks.multi_byte_to_wide_char(
+      selected_code_page, flags, source, source_length, nullptr, 0);
+  if (wide_length == 0) return 0;
+
+  const auto wide_bytes =
+      (static_cast<std::size_t>(wide_length) * 2U + 3U) & ~std::size_t{3U};
+  auto* const wide = static_cast<wchar_t*>(_alloca(wide_bytes));
+  std::memset(wide, 0, static_cast<std::size_t>(wide_length) * 2U);
+  if (hooks.multi_byte_to_wide_char(
+          selected_code_page, 1U, source, source_length, wide,
+          wide_length) == 0) {
+    return 0;
+  }
+  return hooks.get_string_type_w(
+      information_type, wide, wide_length, character_types);
+}
+
+}  // namespace caocao::native
