@@ -12258,3 +12258,23 @@ python tools\run_opposing_action_candidate_values_differential.py `
   --output verification\opposing-action-candidate-values.json
 ```
 
+The random candidate preview initializer `0x00424E9E` passes 8 native
+snapshots. The quiet worker executes the shipped routine with action selection,
+filtering, random sampling, record values, action records, priority and score
+helpers, attack presentation, coordinate conversion, scene presentation and
+both action-presentation preparers redirected. Coverage includes cancellation,
+the empty pool, accepted and unavailable candidates, tail replacement, the
+five-acceptance limit, all-unavailable input, and record 0x72 with unsigned
+maxima. Native execution corrected the empty-pool path to retain all five
+random-modulo-zero queries and the FF-record checks; unavailable candidates do
+not consume an acceptance attempt. Output SHA-256 is
+`b49335b7fa99796f8ff5ca35ce048526c654c026c8793d9f16901bdc3ff20dd0`.
+
+```powershell
+python tools\run_random_action_candidate_previews_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\random_action_candidate_previews_probe.exe `
+  --output verification\random-action-candidate-previews.json
+```
+

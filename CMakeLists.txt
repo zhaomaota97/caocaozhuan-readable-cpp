@@ -386,6 +386,7 @@ add_library(caocao_core
   src/native/action_dispatch_initialization.cpp
   src/native/action_attack_effect_presentation.cpp
   src/native/opposing_action_candidate_values.cpp
+  src/native/random_action_candidate_previews.cpp
   src/native/randomized_action_candidate_presentation.cpp
   src/native/action_effect_sequence.cpp
   src/native/action_unit_tile_advance.cpp
@@ -1509,6 +1510,24 @@ if(BUILD_TESTING)
   target_link_libraries(opposing_action_candidate_values_probe
     PRIVATE caocao_core)
   target_include_directories(opposing_action_candidate_values_probe
+    PRIVATE tests/support)
+
+  add_executable(random_action_candidate_previews_test
+    tests/random_action_candidate_previews_test.cpp)
+  target_link_libraries(random_action_candidate_previews_test
+    PRIVATE caocao_core)
+  target_include_directories(random_action_candidate_previews_test
+    PRIVATE tests/support)
+  target_compile_definitions(random_action_candidate_previews_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME random_action_candidate_previews
+    COMMAND random_action_candidate_previews_test)
+
+  add_executable(random_action_candidate_previews_probe
+    tests/support/random_action_candidate_previews_probe.cpp)
+  target_link_libraries(random_action_candidate_previews_probe
+    PRIVATE caocao_core)
+  target_include_directories(random_action_candidate_previews_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test
