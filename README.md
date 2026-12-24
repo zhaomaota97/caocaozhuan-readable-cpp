@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-nine of 2,968 behaviour-bearing native
+Two thousand six hundred ninety of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 279 functions: 60 in the main module, 108 in
+The remaining inventory is 278 functions: 59 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -142,6 +142,19 @@ fixed record pointer, final score, availability byte, maximum, weight and
 enabled dword matches the original executable. Output SHA-256 is
 `cd66d3560fb4ae86ab62f1d96f49fcc0e2d16b10c93edfa4e30a708de889f9e6`.
 
+The probabilistic action candidate initializer
+`initialize_probabilistic_action_candidate_values` passes 13 native snapshots.
+Coverage includes FF selection, validation rejection, an empty list, zero and
+nonzero stack parameters, all parameter bits set, mixed probability results,
+independent stored maxima, repeated effect and condition reads, equality,
+preserved larger maxima, high unsigned values, unchanged score dwords, and
+five consecutive candidates. Native execution corrected the two mode-parameter
+positions: byte `+0x2C9` is the range argument and the parameter-derived mode is
+the interaction argument to unit selection. Every ordered dependency call,
+argument, fixed record pointer, availability byte, maximum, weight and enabled
+dword matches the original executable. Output SHA-256 is
+`92f81beae766904ad9759154aaad7c8dd43eb0a4143f26f927a62ff28f5fbeeb`.
+
 ```powershell
 python tools\run_prepare_action_choice_presentation_differential.py `
   --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
@@ -164,6 +177,14 @@ python tools\run_initialize_action_candidate_values_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\initialize_action_candidate_values_probe.exe `
   --output verification\initialize-action-candidate-values.json
+```
+
+```powershell
+python tools\run_initialize_probabilistic_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_probabilistic_action_candidate_values_probe.exe `
+  --output verification\initialize-probabilistic-action-candidate-values.json
 ```
 
 The startup interaction loop `run_startup_interaction_loop` passes fourteen

@@ -11917,3 +11917,29 @@ python tools\run_initialize_action_slot_layout_differential.py `
   --output verification\initialize-action-slot-layout.json
 ```
 
+The probabilistic action candidate initializer
+`initialize_probabilistic_action_candidate_values` (`0x0042335B`) passes 13
+native snapshots. The quiet worker executes the original thiscall entry with
+its one stack dword while recording unit selection, validation, candidate
+filtering, action probability, effect and condition queries, selection weights,
+visual preparation and presentation preparation. Coverage includes FF
+selection, validation rejection, an empty candidate list, zero and nonzero
+parameters, all parameter bits, successful and failed probabilities, mixed
+candidate lists, stored maxima that are equal or already larger, repeated reads
+that replace a larger first result with the second result, unsigned high
+values, untouched score dwords and five consecutive candidates. Native output
+corrected the mode-parameter positions: byte `+0x2C9` is the range argument and
+the parameter-derived value is the interaction argument. Every callback order,
+argument, fixed record pointer, availability byte, maximum, weight and enabled
+dword matches the shipped executable. The focused C++ test passes all 13
+snapshots. Output SHA-256 is
+`92f81beae766904ad9759154aaad7c8dd43eb0a4143f26f927a62ff28f5fbeeb`.
+
+```powershell
+python tools\run_initialize_probabilistic_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_probabilistic_action_candidate_values_probe.exe `
+  --output verification\initialize-probabilistic-action-candidate-values.json
+```
+

@@ -1380,3 +1380,4 @@ address	name
 0X004224A8	prepare_action_choice_presentation
 0X00422F0D	apply_action_cost_preview
 0X0042313E	initialize_action_candidate_values
+0X0042335B	initialize_probabilistic_action_candidate_values
