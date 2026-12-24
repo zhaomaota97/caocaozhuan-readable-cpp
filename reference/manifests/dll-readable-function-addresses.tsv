@@ -186,3 +186,4 @@ AutoDLL.dll	0X1000197B	cleanup_autodll_thread_data
 AutoDLL.dll	0X100015E3	exit_autodll_process_through_runtime
 AutoDLL.dll	0X10001200	install_autodll_cbt_hook_and_worker
 AutoDLL.dll	0X10001250	run_autodll_process_notification
+AutoDLL.dll	0X100015B0	terminate_autodll_with_runtime_error

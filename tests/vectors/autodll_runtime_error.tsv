@@ -1,0 +1,5 @@
+name	shutdown_mode	diagnostic_mode	message
+shutdown-one	1	0	0x2a
+diagnostic-one	0	1	0xffffffff
+disabled	0	0	0x12345678
+other-mode	2	1	0
