@@ -230,4 +230,3 @@ inline std::string run(const AutoDllRuntimeHeapVector& vector) {
 }
 
 }  // namespace autodll_runtime_heap_test_support
-
