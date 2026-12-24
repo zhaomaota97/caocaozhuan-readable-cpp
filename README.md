@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-seven of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 121 functions: 108 in `AutoDLL.dll` and 13 in
+The remaining inventory is 120 functions: 108 in `AutoDLL.dll` and 12 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -265,6 +265,23 @@ python tools\run_koeicda_stack_overflow_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_stack_overflow_probe.exe `
   --output reference\manifests\koeicda-stack-overflow-differential.json
+```
+
+The Koeicda process-exit entry `_doexit` is differential-verified with seven
+native snapshots. The suite covers ordinary termination, empty and sparse
+reverse handler walks, skipped handlers, retained-lock return, already-started
+immediate termination and nonzero termination mode. It verifies lock eight,
+both terminator ranges, the final below-base handler cursor, shutdown state,
+exit status, retained mode and both lock-release branches. All snapshots match
+with output SHA-256
+`a87fdc00f13a81c4c97ae8cf6495da79c1f9e276019d86f06f75711884dfaf64`.
+
+```powershell
+python tools\run_koeicda_exit_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_exit_probe.exe `
+  --output reference\manifests\koeicda-exit-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

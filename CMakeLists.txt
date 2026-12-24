@@ -51,6 +51,7 @@ add_library(caocao_core
   src/native/koeicda_realloc.cpp
   src/native/koeicda_environment_strings.cpp
   src/native/koeicda_command_line.cpp
+  src/native/koeicda_exit.cpp
   src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
   src/native/koeicda_stack_overflow.cpp
@@ -4132,6 +4133,19 @@ if(BUILD_TESTING)
     tests/support/koeicda_stack_overflow_probe.cpp)
   target_link_libraries(koeicda_stack_overflow_probe PRIVATE caocao_core)
   target_include_directories(koeicda_stack_overflow_probe PRIVATE tests/support)
+
+  add_executable(koeicda_exit_test
+    tests/koeicda_exit_test.cpp)
+  target_link_libraries(koeicda_exit_test PRIVATE caocao_core)
+  target_include_directories(koeicda_exit_test PRIVATE tests/support)
+  add_test(NAME koeicda_exit
+    COMMAND koeicda_exit_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_exit.tsv)
+
+  add_executable(koeicda_exit_probe
+    tests/support/koeicda_exit_probe.cpp)
+  target_link_libraries(koeicda_exit_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_exit_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

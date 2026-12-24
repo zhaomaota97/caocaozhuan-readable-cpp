@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-exit",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "e114a9d37b42a5ac71d949cd079f15e0c1363f356c86ad141ab333cf58831b1d",
+  "vectorCount": 7,
+  "outputSha256": "a87fdc00f13a81c4c97ae8cf6495da79c1f9e276019d86f06f75711884dfaf64",
+  "functions": [
+    "0x100014E2"
+  ]
+}

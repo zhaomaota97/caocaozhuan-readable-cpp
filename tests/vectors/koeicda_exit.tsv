@@ -1,0 +1,8 @@
+name	termination_mode	skip_handlers	retain_lock	handler_mask	code
+normal-exit	0	0	0	f	0x2a
+no-handlers	0	0	0	0	0
+skip-handlers	0	1	0	a	0x7f
+retain-lock	0	0	1	5	0xffffffff
+already-terminating	1	0	0	9	0x12345678
+nonzero-mode	2	1	1	3	0x87654321
+sparse-handlers	0	0	0	5	1
