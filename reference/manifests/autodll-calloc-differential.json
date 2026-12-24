@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-calloc",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "31da77cf6b03861fef32e706de624312d4b4d8915fce56395d99fadfff06ff1e",
+  "vectorCount": 15,
+  "outputSha256": "d77bcb38f8048f2657a29981664446282fee3d29e61f04d6c112d206c5b09c29",
+  "functions": [
+    "0x10001B0A"
+  ]
+}

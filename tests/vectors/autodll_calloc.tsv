@@ -1,0 +1,16 @@
+name	startup_mode	heap	limit	count	size	special	heap_return	handler	prefill	expected
+heap_success_mode1	1	3000	0	4	10	miss	success	0	a5	heap_success_mode1 return=heap events=heap:00003000:00000008:00000040:heap; bytes=000000a5:000000a5:00000000:00000000
+zero_product	1	3000	0	0	10	miss	success	0	a5	zero_product return=heap events=heap:00003000:00000008:00000001:heap; bytes=000000a5:000000a5:00000000:000000a5
+wrapped_zero_product	1	3000	0	10000	10000	miss	success	0	a5	wrapped_zero_product return=heap events=heap:00003000:00000008:00000001:heap; bytes=000000a5:000000a5:00000000:000000a5
+special_success_mode3	3	3000	40	2	10	success	miss	0	a5	special_success_mode3 return=special events=enter:00000004;special:00000020:special;release:00000004;fill:special:00000000:00000020; bytes=00000000:00000000:000000a5:000000a5
+special_failure_heap_success	3	3000	40	1	10	miss	success	0	a5	special_failure_heap_success return=heap events=enter:00000004;special:00000010:null;release:00000004;heap:00003000:00000008:00000010:heap; bytes=000000a5:000000a5:00000000:00000000
+over_small_limit_round	3	3000	10	2	10	miss	success	0	a5	over_small_limit_round return=heap events=heap:00003000:00000008:00000020:heap; bytes=000000a5:000000a5:00000000:00000000
+round_fifteen	3	3000	0	1	f	miss	success	0	a5	round_fifteen return=heap events=heap:00003000:00000008:00000010:heap; bytes=000000a5:000000a5:00000000:00000000
+round_sixteen	3	3000	0	1	10	miss	success	0	a5	round_sixteen return=heap events=heap:00003000:00000008:00000010:heap; bytes=000000a5:000000a5:00000000:00000000
+maximum_request	1	3000	0	1	ffffffe0	miss	success	0	a5	maximum_request return=heap events=heap:00003000:00000008:ffffffe0:heap; bytes=000000a5:000000a5:00000000:00000000
+oversize_no_handler	1	3000	0	1	ffffffe1	miss	success	none	a5	oversize_no_handler return=null events= bytes=000000a5:000000a5:000000a5:000000a5
+heap_failure_no_handler	1	3000	0	2	10	miss	miss	none	a5	heap_failure_no_handler return=null events=heap:00003000:00000008:00000020:null; bytes=000000a5:000000a5:000000a5:000000a5
+handler_retry_heap_success	1	3000	0	2	10	miss	miss:success	1	a5	handler_retry_heap_success return=heap events=heap:00003000:00000008:00000020:null;handler:00000020:1;heap:00003000:00000008:00000020:heap; bytes=000000a5:000000a5:00000000:00000000
+handler_retry_special_success	3	3000	40	2	10	miss:success	miss	1	a5	handler_retry_special_success return=special events=enter:00000004;special:00000020:null;release:00000004;heap:00003000:00000008:00000020:null;handler:00000020:1;enter:00000004;special:00000020:special;release:00000004;fill:special:00000000:00000020; bytes=00000000:00000000:000000a5:000000a5
+maximum_request_mode3	3	3000	0	1	ffffffe0	miss	success	0	a5	maximum_request_mode3 return=heap events=heap:00003000:00000008:ffffffe0:heap; bytes=000000a5:000000a5:00000000:00000000
+multiply_partial_wrap	1	3000	0	ffffffff	2	miss	success	none	a5	multiply_partial_wrap return=null events= bytes=000000a5:000000a5:000000a5:000000a5

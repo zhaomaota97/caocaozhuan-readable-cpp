@@ -190,3 +190,4 @@ AutoDLL.dll	0X100015B0	terminate_autodll_with_runtime_error
 AutoDLL.dll	0X10002C48	update_autodll_locale_information
 AutoDLL.dll	0X1000163D	run_autodll_initializer_tables
 AutoDLL.dll	0X100017C3	get_or_create_autodll_thread_record
+AutoDLL.dll	0X10001B0A	allocate_autodll_zeroed_block
