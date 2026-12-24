@@ -366,6 +366,7 @@ add_library(caocao_core
   src/native/initialize_randomized_action_candidate_values.cpp
   src/native/initialize_same_side_action_candidates.cpp
   src/native/configuration_record_loading.cpp
+  src/native/configuration_stream_loading.cpp
   src/native/initialize_selected_action_display.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
@@ -8916,6 +8917,20 @@ if(BUILD_TESTING)
     tests/support/configuration_record_loading_probe.cpp)
   target_link_libraries(configuration_record_loading_probe PRIVATE caocao_core)
   target_include_directories(configuration_record_loading_probe
+    PRIVATE tests/support)
+
+  add_executable(configuration_stream_loading_test
+    tests/configuration_stream_loading_test.cpp)
+  target_link_libraries(configuration_stream_loading_test PRIVATE caocao_core)
+  target_include_directories(configuration_stream_loading_test
+    PRIVATE tests/support)
+  add_test(NAME configuration_stream_loading
+    COMMAND configuration_stream_loading_test)
+
+  add_executable(configuration_stream_loading_probe
+    tests/support/configuration_stream_loading_probe.cpp)
+  target_link_libraries(configuration_stream_loading_probe PRIVATE caocao_core)
+  target_include_directories(configuration_stream_loading_probe
     PRIVATE tests/support)
 
   add_executable(runtime_adjustor_thunk_probe

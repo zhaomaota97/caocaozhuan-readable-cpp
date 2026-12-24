@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred ninety-eight of 2,968 behaviour-bearing native
+Two thousand seven hundred of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 270 functions: 51 in the main module, 108 in
+The remaining inventory is 268 functions: 49 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4624,4 +4624,30 @@ python tools\run_configuration_record_loading_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\configuration_record_loading_probe.exe `
   --output verification\configuration-record-loading.json
+```
+
+The single-unit and three-unit stream configurators
+`configure_single_unit_from_stream` and `configure_unit_group_from_stream` pass
+36 native snapshots. Coverage includes every selector sentinel, full-dword
+selector four, invalid and `0xFFFF` identities, `0xFFFF` parameter and
+condition normalization, editor and normal presentation paths, bands zero
+through three, available and unavailable records, both class-average amount
+rules,
+inclusive clamps, skipped `0xFF` members, transition reward wrapping, ordered
+transition and item commits, and configuration-byte writeback. The original
+instruction stream corrected two details: the insertion path queries the
+early-value predicate a second time, and the constant-address test in the
+three-unit function does not invoke an editor predicate. Review of the native
+call sites also replaced the initial placeholder defaults with the reconstructed
+average-level, fixed-record, title-message and clamped-transition implementations,
+corrected the transition render state to `0x004B3D08`, and corrected request
+insertion to receiver `0x004B0770`. Output SHA-256 is
+`aa476bf9a7896d7cda4a3b9f2e11955c9c92517bd21c939bfc6421ea103b4977`.
+
+```powershell
+python tools\run_configuration_stream_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\configuration_stream_loading_probe.exe `
+  --output verification\configuration-stream-loading.json
 ```

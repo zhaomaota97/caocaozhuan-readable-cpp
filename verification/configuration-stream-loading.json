@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "configuration-stream-loading",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "9d6928b352cfaa30042b51102f61a54fd92f08b09df2ea8c1b77fc651645ae13",
+  "vectorCount": 36,
+  "snapshotCount": 36,
+  "outputSha256": "aa476bf9a7896d7cda4a3b9f2e11955c9c92517bd21c939bfc6421ea103b4977",
+  "functions": [
+    "0x004143C2",
+    "0x0041688B"
+  ]
+}

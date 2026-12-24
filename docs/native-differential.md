@@ -12133,3 +12133,24 @@ python tools\run_configuration_record_loading_differential.py `
 All 33 snapshots match with output SHA-256
 `3ff8cfd69046af593d954bf099918be1062634a957718cebfe7e232391d710ad`.
 
+The stream configuration pair `0x004143C2` and `0x0041688B` passes 36 native
+snapshots. The quiet worker redirects every direct selector read, average
+action-record-level query, availability and early-value predicate, state-band query, text and
+message path, item commit, request insertion, condition adjustment,
+configuration write, action-record read, transition render and transition
+request. Both implementations emit the same ordered event stream containing
+every argument and return value. Coverage includes all sentinel positions,
+invalid and `0xFFFF` identities, `0xFFFF` parameter normalization, editor and
+normal presentation, bands zero through three, available and unavailable
+records, 3/9 amount rules, inclusive clamps, skipped members, selector-four
+reward wrapping and ordered three-unit processing. Output SHA-256 is
+`aa476bf9a7896d7cda4a3b9f2e11955c9c92517bd21c939bfc6421ea103b4977`.
+
+```powershell
+python tools\run_configuration_stream_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\configuration_stream_loading_probe.exe `
+  --output verification\configuration-stream-loading.json
+```
+
