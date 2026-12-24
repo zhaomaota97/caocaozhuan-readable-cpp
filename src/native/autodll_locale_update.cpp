@@ -1,11 +1,14 @@
 #include <caocao/native/autodll_locale_update.hpp>
 
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_thread_locale.hpp>
 
 namespace caocao::native {
 namespace {
 
-std::uintptr_t __cdecl default_update_locked() noexcept { return 0; }
+std::uintptr_t __cdecl default_update_locked() noexcept {
+  return reinterpret_cast<std::uintptr_t>(restore_autodll_thread_locale());
+}
 
 const AutoDllLocaleUpdateDependencies kDefaultDependencies = {
     &acquire_autodll_lock,

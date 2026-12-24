@@ -1,0 +1,8 @@
+name	old_mode	old_count	old_nested	default_count	default_nested
+current-default	default	00000005	all	00000005	all
+null-locale	null	00000000	none	00000003	all
+owned-release	owned	00000001	all	00000003	all
+nested-null-release	owned	00000001	none	00000003	none
+owned-retained	owned	00000002	all	00000003	all
+static-retained	static	00000001	all	00000003	all
+zero-old-retained	owned	00000000	all	00000003	all
