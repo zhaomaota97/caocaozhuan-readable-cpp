@@ -7,6 +7,8 @@ const base = module.base;
 const leaveCriticalSectionSlot = base.add(0x709c);
 const deleteCriticalSectionSlot = base.add(0x7070);
 const rtlUnwindSlot = base.add(0x70bc);
+const closeHandleSlot = base.add(0xa188);
+const runtimeHandle = base.add(0x9068);
 const lockTableBase = base.add(0x91c0);
 const lockStorageBase = base.add(0xa2a0);
 const keepAlive = [];
@@ -73,14 +75,20 @@ const deleteCriticalSection = new NativeCallback(section => {
 const freeLockStorage = new NativeCallback(allocation => {
   addEvent('free:' + lockPointerText(allocation));
 }, 'void', ['pointer'], 'mscdecl');
+const closeHandle = new NativeCallback(handle => {
+  addEvent('close:' + hex32(handle));
+  return 1;
+}, 'uint32', ['uint32'], 'stdcall');
 const rtlUnwind = new NativeCallback((targetFrame, targetIp, record, value) => {
+  const ipText = targetIp.equals(base.add(0x4358))
+                     ? 'continuation' : hex32(offsetOf(targetIp));
   addEvent('rtl-unwind:' + hex32(offsetOf(targetFrame)) + ':' +
-           hex32(offsetOf(targetIp)) + ':' + hex32(offsetOf(record)) + ':' +
+           ipText + ':' + hex32(offsetOf(record)) + ':' +
            hex32(offsetOf(value)));
 }, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
 keepAlive.push(leaveCriticalSection, acquireCriticalSection,
                initializeCriticalSection, deleteCriticalSection,
-               freeLockStorage, rtlUnwind);
+               freeLockStorage, closeHandle, rtlUnwind);
 
 Interceptor.replace(base.add(0x2994), acquireCriticalSection);
 Interceptor.replace(base.add(0x3d20), initializeCriticalSection);
@@ -162,6 +170,16 @@ function callOperation(operation) {
             ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall')(
                 pointerAt(rtlFields[0]), pointerAt(rtlFields[1]),
                 pointerAt(rtlFields[2]), pointerAt(rtlFields[3])));
+  } else if (operation.startsWith('setHandle:')) {
+    runtimeHandle.writeU32(parseInt(operation.slice(10), 16) >>> 0);
+  } else if (operation === 'closeRuntimeHandle') {
+    callWithPatchedPointer(closeHandleSlot, closeHandle,
+        () => new NativeFunction(base.add(0x1793), 'void', [], 'mscdecl')());
+  } else if (operation.startsWith('localUnwind:')) {
+    callWithPatchedPointer(rtlUnwindSlot, rtlUnwind,
+        () => new NativeFunction(base.add(0x4340), 'void', ['pointer'],
+                                 'mscdecl')(
+            pointerAt(parseInt(operation.slice(12), 16) >>> 0)));
   } else {
     throw new Error('unknown AutoDLL lock operation: ' + operation);
   }
@@ -174,6 +192,7 @@ try {
     rtlFields = [0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff];
     initializationPattern = '';
     initializationIndex = 0;
+    runtimeHandle.writeU32(0xffffffff);
     const buffer = Memory.alloc(0x1000);
     currentBuffer = buffer;
     buffer.writeByteArray(new Uint8Array(0x1000).fill(0x5a));
@@ -187,7 +206,8 @@ try {
     }
     const row = vector.name + ' returns=' +
         (result === 0xffffffff ? '-' : hex32(result)) + ' events=' + events +
-        ' state=' + lockStateText();
+        ' state=' + lockStateText() + ' handle=' +
+        hex32(runtimeHandle.readU32());
     send({progress: vector.name + ':done'});
     return row;
   });

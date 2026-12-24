@@ -48,8 +48,11 @@ inline std::uint32_t rtl_target_frame = 0xFFFFFFFFU;
 inline std::uint32_t rtl_target_ip = 0xFFFFFFFFU;
 inline std::uint32_t rtl_exception_record = 0xFFFFFFFFU;
 inline std::uint32_t rtl_return_value = 0xFFFFFFFFU;
+inline std::uint32_t runtime_handle = 0xFFFFFFFFU;
 inline std::string initialization_pattern;
 inline std::size_t initialization_index = 0;
+
+inline void __cdecl local_unwind_continuation() noexcept {}
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -111,12 +114,22 @@ inline void __cdecl record_free_lock_storage(void* allocation) noexcept {
   add_event("free:" + lock_pointer_text(allocation));
 }
 
+inline std::uint32_t __stdcall record_close_handle(
+    std::uint32_t handle) noexcept {
+  add_event("close:" + hex32(handle));
+  return 1;
+}
+
 inline void __stdcall record_rtl_unwind(
     void* target_frame, void* target_ip, void* exception_record,
     void* return_value) noexcept {
+  const auto ip = target_ip ==
+                          caocao::native::autodll_lock_dependencies()
+                              .local_unwind_continuation
+                      ? std::string("continuation")
+                      : hex32(offset_of(target_ip));
   add_event("rtl-unwind:" + hex32(offset_of(target_frame)) + ':' +
-            hex32(offset_of(target_ip)) + ':' +
-            hex32(offset_of(exception_record)) + ':' +
+            ip + ':' + hex32(offset_of(exception_record)) + ':' +
             hex32(offset_of(return_value)));
 }
 
@@ -187,6 +200,14 @@ inline std::uint32_t call_operation(const std::string& operation) {
                        pointer_at(rtl_target_ip),
                        pointer_at(rtl_exception_record),
                        pointer_at(rtl_return_value));
+  } else if (operation.rfind("setHandle:", 0) == 0) {
+    runtime_handle = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(10), nullptr, 16));
+  } else if (operation == "closeRuntimeHandle") {
+    close_autodll_runtime_handle();
+  } else if (operation.rfind("localUnwind:", 0) == 0) {
+    unwind_autodll_local_frame(pointer_at(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(12), nullptr, 16))));
   } else if (operation.rfind("setRtl:", 0) == 0) {
     const auto values = operation.substr(7);
     std::array<std::uint32_t*, 4> fields = {
@@ -234,6 +255,7 @@ inline std::string run(const AutoDllLockVector& vector) {
   detail::rtl_target_ip = 0xFFFFFFFFU;
   detail::rtl_exception_record = 0xFFFFFFFFU;
   detail::rtl_return_value = 0xFFFFFFFFU;
+  detail::runtime_handle = 0xFFFFFFFFU;
   detail::initialization_pattern.clear();
   detail::initialization_index = 0;
   reset_autodll_lock_dependencies();
@@ -247,7 +269,11 @@ inline std::string run(const AutoDllLockVector& vector) {
   dependencies.delete_critical_section =
       &detail::record_delete_critical_section;
   dependencies.free_lock_storage = &detail::record_free_lock_storage;
+  dependencies.close_handle = &detail::record_close_handle;
   dependencies.rtl_unwind = &detail::record_rtl_unwind;
+  dependencies.runtime_handle = &detail::runtime_handle;
+  dependencies.local_unwind_continuation =
+      &detail::local_unwind_continuation;
 
   std::size_t start = 0;
   std::uint32_t result = 0xFFFFFFFFU;
@@ -264,7 +290,8 @@ inline std::string run(const AutoDllLockVector& vector) {
   output << vector.name << " returns="
          << (result == 0xFFFFFFFFU ? "-" : detail::hex32(result))
          << " events=" << detail::events
-         << " state=" << detail::lock_state_text();
+         << " state=" << detail::lock_state_text()
+         << " handle=" << detail::hex32(detail::runtime_handle);
   reset_autodll_lock_dependencies();
   return output.str();
 }

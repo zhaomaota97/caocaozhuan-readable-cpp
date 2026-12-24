@@ -29,6 +29,8 @@ using AutoDllInitializeCriticalSectionEntry = std::uint32_t(__cdecl*)(
 using AutoDllDeleteCriticalSectionEntry = void(__stdcall*)(
     void* section) noexcept;
 using AutoDllFreeLockStorageEntry = void(__cdecl*)(void* allocation) noexcept;
+using AutoDllCloseHandleEntry = std::uint32_t(__stdcall*)(
+    std::uint32_t handle) noexcept;
 using AutoDllRtlUnwindEntry = void(__stdcall*)(
     void* target_frame, void* target_ip, void* exception_record,
     void* return_value) noexcept;
@@ -40,11 +42,22 @@ struct AutoDllLockDependencies {
   AutoDllInitializeCriticalSectionEntry initialize_critical_section;
   AutoDllDeleteCriticalSectionEntry delete_critical_section;
   AutoDllFreeLockStorageEntry free_lock_storage;
+  AutoDllCloseHandleEntry close_handle;
   AutoDllRtlUnwindEntry rtl_unwind;
+  std::uint32_t* runtime_handle;
+  void* local_unwind_continuation;
 };
 
 AutoDllLockDependencies& autodll_lock_dependencies() noexcept;
 void reset_autodll_lock_dependencies() noexcept;
+
+// Native entry 0x10001793: close the cached runtime handle when valid, mark the
+// handle closed, then tail-call the complete two-pass lock-table teardown.
+void close_autodll_runtime_handle() noexcept;
+
+// Native entry 0x10004340: request a local unwind to the native continuation
+// address with null exception-record and return-value arguments.
+void unwind_autodll_local_frame(void* target_frame) noexcept;
 
 void __cdecl acquire_autodll_lock(std::uint32_t index) noexcept;
 void acquire_autodll_lock_8() noexcept;

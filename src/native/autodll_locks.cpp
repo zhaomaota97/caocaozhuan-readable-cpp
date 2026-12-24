@@ -4,6 +4,7 @@ namespace caocao::native {
 namespace {
 
 AutoDllLockState default_state{};
+std::uint32_t default_runtime_handle = 0xFFFFFFFFU;
 
 void __cdecl default_acquire_critical_section(std::uint32_t) noexcept {}
 
@@ -18,6 +19,12 @@ void __stdcall default_delete_critical_section(void*) noexcept {}
 
 void __cdecl default_free_lock_storage(void*) noexcept {}
 
+std::uint32_t __stdcall default_close_handle(std::uint32_t) noexcept {
+  return 1;
+}
+
+void __cdecl default_local_unwind_continuation() noexcept {}
+
 void __stdcall default_rtl_unwind(
     void*, void*, void*, void*) noexcept {}
 
@@ -28,7 +35,10 @@ const AutoDllLockDependencies kDefaultDependencies = {
     &default_initialize_critical_section,
     &default_delete_critical_section,
     &default_free_lock_storage,
+    &default_close_handle,
     &default_rtl_unwind,
+    &default_runtime_handle,
+    &default_local_unwind_continuation,
 };
 
 AutoDllLockDependencies dependencies = kDefaultDependencies;
@@ -42,6 +52,7 @@ AutoDllLockDependencies& autodll_lock_dependencies() noexcept {
 void reset_autodll_lock_dependencies() noexcept {
   default_state.entries.fill(AutoDllLockTableEntry{});
   for (auto& storage : default_state.section_storage) storage.fill(0);
+  default_runtime_handle = 0xFFFFFFFFU;
   dependencies = kDefaultDependencies;
 }
 
@@ -85,6 +96,20 @@ void destroy_autodll_lock_table() noexcept {
     if (entry.section == nullptr || entry.flags != 1) continue;
     dependencies.delete_critical_section(entry.section);
   }
+}
+
+void close_autodll_runtime_handle() noexcept {
+  const auto handle = *dependencies.runtime_handle;
+  if (handle != 0xFFFFFFFFU) {
+    dependencies.close_handle(handle);
+    *dependencies.runtime_handle = 0xFFFFFFFFU;
+  }
+  destroy_autodll_lock_table();
+}
+
+void unwind_autodll_local_frame(void* target_frame) noexcept {
+  dependencies.rtl_unwind(target_frame, dependencies.local_unwind_continuation,
+                           nullptr, nullptr);
 }
 
 void release_autodll_lock_8() noexcept {
