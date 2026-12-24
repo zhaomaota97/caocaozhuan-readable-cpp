@@ -1,6 +1,7 @@
 #include <caocao/native/exception_catch_search.hpp>
 
 #include <caocao/native/exception_catch_dispatch.hpp>
+#include <caocao/native/exception_translation.hpp>
 #include <caocao/native/runtime_primitives.hpp>
 #include <caocao/native/runtime_registered_termination.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -34,6 +35,12 @@ void __cdecl dispatch_catch_adapter(
                            handler, object, chain_entry, state, unwind_frame);
 }
 
+ExceptionCatchSearchTranslationEntry __cdecl
+translation_entry_provider_adapter() {
+  return reinterpret_cast<ExceptionCatchSearchTranslationEntry>(
+      exception_catch_translation_entry());
+}
+
 std::uint32_t __cdecl unavailable_translation(
     void*, void*, uintptr_t, uintptr_t, RangedRecordTable*, void*, void*) {
   return 0U;
@@ -49,6 +56,7 @@ const ExceptionCatchSearchDependencies kDefaultDependencies = {
     &dispatch_catch_adapter,
     &search_secondary_exception_catches,
     nullptr,
+    &translation_entry_provider_adapter,
     &unavailable_translation,
 };
 
@@ -225,7 +233,10 @@ void __cdecl search_secondary_exception_catches(
     uintptr_t unwind_data, RangedRecordTable* table, std::int32_t current,
     void* handler_state, void* unwind_frame) {
   auto& hooks = dependencies;
-  if (hooks.translation_entry != nullptr &&
+  const auto translation_entry = hooks.translation_entry != nullptr
+                                     ? hooks.translation_entry
+                                     : hooks.translation_entry_provider();
+  if (translation_entry != nullptr &&
       hooks.run_translation(exception_record, frame_object, context,
                             unwind_data, table, handler_state,
                             unwind_frame) != 0U) {

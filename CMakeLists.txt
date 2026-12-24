@@ -551,6 +551,7 @@ add_library(caocao_core
   src/native/exception_catch_dispatch.cpp
   src/native/exception_catch_search.cpp
   src/native/exception_dispatch_entry.cpp
+  src/native/exception_translation.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9479,6 +9480,21 @@ if(BUILD_TESTING)
     tests/support/exception_catch_search_probe.cpp)
   target_link_libraries(exception_catch_search_probe PRIVATE caocao_core)
   target_include_directories(exception_catch_search_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+
+  add_executable(exception_translation_test
+    tests/exception_translation_test.cpp)
+  target_link_libraries(exception_translation_test PRIVATE caocao_core)
+  target_include_directories(exception_translation_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+  add_test(NAME exception_translation
+    COMMAND exception_translation_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_translation.tsv")
+
+  add_executable(exception_translation_probe
+    tests/support/exception_translation_probe.cpp)
+  target_link_libraries(exception_translation_probe PRIVATE caocao_core)
+  target_include_directories(exception_translation_probe PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
 
   add_executable(destruct_cpp_exception_object_test

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <caocao/native/exception_handler_cleanup.hpp>
+#include <caocao/native/exception_translation.hpp>
 #include <caocao/native/ranged_record_lookup.hpp>
 
 #include <cstdint>
@@ -42,7 +43,7 @@ struct ExceptionCatchChainRecord {
 
 static_assert(sizeof(ExceptionCatchChainRecord) == 0x14);
 
-using ExceptionCatchTranslationEntry = std::uint32_t(__cdecl*)(
+using ExceptionCatchSearchTranslationEntry = std::uint32_t(__cdecl*)(
     void*, void*, uintptr_t, uintptr_t, RangedRecordTable*, void*, void*);
 
 struct ExceptionCatchSearchDependencies {
@@ -60,7 +61,8 @@ struct ExceptionCatchSearchDependencies {
   void (__cdecl* dispatch_secondary)(void*, void*, uintptr_t, uintptr_t,
                                      RangedRecordTable*, std::int32_t, void*,
                                      void*);
-  ExceptionCatchTranslationEntry translation_entry;
+  ExceptionCatchSearchTranslationEntry translation_entry;
+  ExceptionCatchSearchTranslationEntry (__cdecl* translation_entry_provider)();
   std::uint32_t (__cdecl* run_translation)(
       void*, void*, uintptr_t, uintptr_t, RangedRecordTable*, void*, void*);
 };

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "exception-translation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "cbda3b6d3e46e5f81de9a8aa6952b5e60085845034aa066e7b0f83e00788f11c",
+  "vectorCount": 3,
+  "unitOnlyVectors": 1,
+  "outputSha256": "f9c584aa650bf6f656215669a8d7ff012f8e255eb7a82f913379594036187ba0",
+  "functions": [
+    "0x00480D10"
+  ]
+}

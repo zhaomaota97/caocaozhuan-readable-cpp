@@ -1,0 +1,5 @@
+name	invoke_mode	exception_code	caller_context	table_marker	frame_marker	handler_marker	unwind_marker	callback_result
+normal-zero	normal	12345678	11111111	22222222	33333333	44444444	55555555	00000000
+normal-nonzero	normal	e06d7363	12345678	23456789	3456789a	456789ab	56789abc	ffffffff
+normal-other-code	normal	80000003	deadbeef	cafebabe	0badf00d	feedface	13579bdf	00000001
+translation-unwinds	failure	12345678	11111111	22222222	33333333	44444444	55555555	00000000
