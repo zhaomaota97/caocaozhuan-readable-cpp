@@ -86,13 +86,20 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred twenty of 2,968 behaviour-bearing native
+Two thousand seven hundred twenty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 248 functions: 29 in the main module, 108 in
+The remaining inventory is 247 functions: 28 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The active battle-round body `execute_active_battle_round` is
+differential-verified with twelve native snapshots. The quiet native worker
+covers both auto-save exits, all 35 friendly records, cursor and occupant
+changes, timing/message ordering, action gate and selection paths, the state
+five/six transitions, round action dialog, inactive-unit cleanup, spent-mask
+rescan and both status-UI restoration paths.
 
 The staged battle-unit builder `build_battle_unit_records` passes three native
 snapshots. The quiet worker executes the shipped resource probe, progress load,

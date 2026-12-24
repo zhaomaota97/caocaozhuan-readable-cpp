@@ -1,0 +1,13 @@
+name	state_flag	state_byte5	state_word	map_refresh	active_count	cursor_x	cursor_y	map_ui_byte	wait_ready	interaction	action_gate	window_visible	active_window	game_window	cursor_code	show_result	rotate_result	execute_result	consume_active	first_occupant	second_occupant	interrupt_after	expected
+early_return	01	00	00000000	00	01	12	34	00	00	00	00	00	00001111	00001111	00	00	00	00	00	ff	ff	00	name=early_return events=01ef9a58 state=3b441016
+no_active_autosave	00	00	00000000	00	00	12	34	00	00	00	00	00	00001111	00001111	00	00	00	00	00	ff	ff	00	name=no_active_autosave events=a2299b9c state=19728d3d
+active_tick	00	00	00000000	00	01	12	34	00	01	00	00	00	00001111	00001111	00	00	00	00	00	ff	ff	01	name=active_tick events=52369804 state=8e96eb7a
+full_hover	00	00	00000000	01	01	12	34	00	01	00	00	00	00001111	00001111	01	00	00	00	00	ff	ff	01	name=full_hover events=57a4b20e state=8e96eb7a
+interaction_blocked	00	00	00000000	00	01	12	34	00	01	00	01	00	00001111	00001111	01	00	00	00	00	ff	ff	01	name=interaction_blocked events=52369804 state=8e96eb7a
+select_existing	00	00	00000000	01	01	00	01	00	00	00	00	01	00001111	00001111	00	00	00	00	00	00	ff	01	name=select_existing events=2b5d04d6 state=8e96eb7a
+execute_consume	00	00	00000000	00	01	00	00	00	00	00	00	01	00001111	00001111	01	01	00	01	01	00	ff	00	name=execute_consume events=504c4d33 state=19728d3d
+dialog_mode_six	00	00	00000000	00	01	ff	ff	00	00	00	00	00	00001111	00001111	02	01	00	00	00	ff	ff	00	name=dialog_mode_six events=6b87ccad state=19728d3d
+rotate_then_dialog	00	00	00000000	00	01	ff	ff	07	00	00	00	00	00001111	00001111	02	01	01	00	00	ff	ff	00	name=rotate_then_dialog events=1dacc849 state=34ef72ac
+retain_invalid_state	00	00	00000001	01	01	ff	ff	00	00	00	00	00	00001111	00001111	00	00	00	00	00	ff	ff	01	name=retain_invalid_state events=c9bb75ad state=2c68360b
+right_select	00	00	00000000	00	01	00	00	00	00	00	00	00	00001111	00001111	02	00	00	00	00	00	00	01	name=right_select events=5077799a state=8e96eb7a
+wait_and_refresh	00	00	00000000	01	01	ff	ff	00	01	00	00	00	00001111	00001111	00	00	00	00	00	ff	ff	01	name=wait_and_refresh events=4b7799e8 state=8e96eb7a
