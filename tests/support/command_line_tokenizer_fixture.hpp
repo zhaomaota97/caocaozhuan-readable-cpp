@@ -60,7 +60,9 @@ inline std::string hex_byte(std::uint8_t value) {
   return stream.str();
 }
 
-inline std::string run(const Vector& vector) {
+using CommandLineEntry = void(__cdecl*)(char*, char**, char*, int*, int*);
+
+inline std::string run_with(const Vector& vector, CommandLineEntry entry) {
   std::vector<std::uint8_t> command = vector.command;
   command.push_back(0U);
   std::array<std::uint8_t, 2048> output;
@@ -70,7 +72,7 @@ inline std::string run(const Vector& vector) {
   int argument_count = -1;
   int character_count = -1;
 
-  caocao::native::tokenize_native_command_line(
+  entry(
       reinterpret_cast<char*>(command.data()),
       vector.argv_enabled ? argv.data() : nullptr,
       vector.output_enabled ? reinterpret_cast<char*>(output.data()) : nullptr,
@@ -101,6 +103,11 @@ inline std::string run(const Vector& vector) {
     }
   }
   return trace.str();
+}
+
+inline std::string run(const Vector& vector) {
+  return run_with(
+      vector, &caocao::native::tokenize_native_command_line);
 }
 
 }  // namespace command_line_tokenizer_test_support

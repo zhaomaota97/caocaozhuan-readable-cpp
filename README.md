@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-four of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 124 functions: 108 in `AutoDLL.dll` and 16 in
+The remaining inventory is 123 functions: 108 in `AutoDLL.dll` and 15 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -216,6 +216,23 @@ python tools\run_koeicda_environment_strings_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_environment_strings_probe.exe `
   --output reference\manifests\koeicda-environment-strings-differential.json
+```
+
+The Koeicda command-line parser is differential-verified with 27 native
+snapshots. Unlike the Main module's tokenizer, this CRT revision omits every
+quote encountered while scanning the first argument, including an escaped
+quote, and only applies backslash pairing after the first delimiter. The suite
+covers ordinary and quoted tokens, empty input, all optional outputs,
+whitespace, doubled and unmatched quotes, every backslash/quote parity,
+embedded quotes and DBCS pairs. All snapshots match with output SHA-256
+`cc8ea69751416909debce5a84aba4333a45f48355b9536c8519e879cf5cd2ffa`.
+
+```powershell
+python tools\run_koeicda_command_line_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_command_line_probe.exe `
+  --output reference\manifests\koeicda-command-line-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

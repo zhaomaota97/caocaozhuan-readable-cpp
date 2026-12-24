@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-command-line",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "4b774d1f7a36f9ba03562be6cc6f75f911415578c8db192af1c1376170bb6d4c",
+  "vectorCount": 27,
+  "outputSha256": "cc8ea69751416909debce5a84aba4333a45f48355b9536c8519e879cf5cd2ffa",
+  "functions": [
+    "0x10001D11"
+  ]
+}
