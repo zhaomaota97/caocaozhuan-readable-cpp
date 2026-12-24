@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-local-unwind",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "eef3cda56c2c5d1906c8fd4c21b0a80efe9b1ac4858ce861c307db3867309b21",
+  "vectorCount": 9,
+  "snapshotCount": 9,
+  "outputSha256": "e058f199c9a646915eee8fb54e7ed9a5e8a6e0cd1b69e4ccfae244e741c9d8cc",
+  "functions": [
+    "0x10004382"
+  ]
+}

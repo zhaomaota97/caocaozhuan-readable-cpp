@@ -55,6 +55,7 @@ add_library(caocao_core
   src/native/autodll_runtime_banner.cpp
   src/native/autodll_exception_context.cpp
   src/native/autodll_exception_registration.cpp
+  src/native/autodll_local_unwind.cpp
   src/native/autodll_stack_probe.cpp
   src/native/autodll_runtime_support.cpp
   src/native/autodll_runtime_queries.cpp
@@ -7397,6 +7398,13 @@ if(BUILD_TESTING)
   add_executable(autodll_runtime_banner_probe
     tests/support/autodll_runtime_banner_probe.cpp)
   target_link_libraries(autodll_runtime_banner_probe PRIVATE caocao_core)
+
+  add_executable(autodll_local_unwind_test
+    tests/autodll_local_unwind_test.cpp)
+  target_link_libraries(autodll_local_unwind_test PRIVATE caocao_core)
+  add_test(NAME autodll_local_unwind
+    COMMAND autodll_local_unwind_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/local_unwind.tsv)
 
   add_executable(autodll_runtime_diagnostics_test
     tests/autodll_runtime_diagnostics_test.cpp)
