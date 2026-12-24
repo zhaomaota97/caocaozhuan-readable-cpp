@@ -12239,3 +12239,22 @@ python tools\run_action_attack_effect_presentation_differential.py `
   --output verification\action-attack-effect-presentation.json
 ```
 
+The opposing-side initializer `0x0042423A` passes 8 native snapshots. The quiet
+worker redirects all configuration, side and condition queries, action-record
+lookup, priority, effect, condition and selection scoring, attack presentation
+and both presentation preparers. Coverage includes no candidates, retained
+maxima, multiple candidates, same-side and condition rejection, equal and
+maximum values, record 0x72 and five consecutive candidates. Native execution
+corrected the query order to candidate side then reference side, and confirmed
+that the empty branch clears byte `+0x2C8`. The later completion write is one
+aligned dword at `+0x4AC`. Output SHA-256 is
+`1d45afefd6dc603faca081c4523ad6a2ae018963c42147dfee8d5f81258ec3bf`.
+
+```powershell
+python tools\run_opposing_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\opposing_action_candidate_values_probe.exe `
+  --output verification\opposing-action-candidate-values.json
+```
+

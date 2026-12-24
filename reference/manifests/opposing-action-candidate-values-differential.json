@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "opposing-action-candidate-values",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "88851d244ec9150f7c68571faf0fc3891d134c864f729957ede6b0699c082f22",
+  "vectorCount": 8,
+  "outputSha256": "1d45afefd6dc603faca081c4523ad6a2ae018963c42147dfee8d5f81258ec3bf",
+  "functions": [
+    "0x0042423A"
+  ]
+}

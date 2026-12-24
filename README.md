@@ -4725,3 +4725,25 @@ python tools\run_action_attack_effect_presentation_differential.py `
   --cxx-probe build-win32\Release\action_attack_effect_presentation_probe.exe `
   --output verification\action-attack-effect-presentation.json
 ```
+
+The opposing-side candidate initializer `initialize_opposing_action_candidates`
+passes 8 native snapshots. It scans all 115 unit records, retaining configuration
+class two records whose side differs from the reference record and whose action
+condition succeeds. The worker redirects configuration, side and condition
+queries, full-dword action-record lookup, priority scoring, effect and condition
+maxima, selection weights, attack-effect presentation and both presentation
+preparers. Coverage includes the empty fallback, retained maxima, multiple
+candidates, same-side and condition rejection, equal unsigned maxima, wrapping
+priority maxima, record 0x72 and five consecutive candidates. Native execution
+established that the candidate side is queried before the reference side and
+that the empty branch clears byte `+0x2C8`, not the candidate-class lane.
+Output SHA-256 is
+`1d45afefd6dc603faca081c4523ad6a2ae018963c42147dfee8d5f81258ec3bf`.
+
+```powershell
+python tools\run_opposing_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\opposing_action_candidate_values_probe.exe `
+  --output verification\opposing-action-candidate-values.json
+```
