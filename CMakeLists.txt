@@ -52,6 +52,7 @@ add_library(caocao_core
   src/native/koeicda_environment_strings.cpp
   src/native/koeicda_command_line.cpp
   src/native/koeicda_exit.cpp
+  src/native/koeicda_crt_init.cpp
   src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
   src/native/koeicda_stack_overflow.cpp
@@ -4146,6 +4147,19 @@ if(BUILD_TESTING)
     tests/support/koeicda_exit_probe.cpp)
   target_link_libraries(koeicda_exit_probe PRIVATE caocao_core)
   target_include_directories(koeicda_exit_probe PRIVATE tests/support)
+
+  add_executable(koeicda_crt_init_test
+    tests/koeicda_crt_init_test.cpp)
+  target_link_libraries(koeicda_crt_init_test PRIVATE caocao_core)
+  target_include_directories(koeicda_crt_init_test PRIVATE tests/support)
+  add_test(NAME koeicda_crt_init
+    COMMAND koeicda_crt_init_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_crt_init.tsv)
+
+  add_executable(koeicda_crt_init_probe
+    tests/support/koeicda_crt_init_probe.cpp)
+  target_link_libraries(koeicda_crt_init_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_crt_init_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

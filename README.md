@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-eight of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 120 functions: 108 in `AutoDLL.dll` and 12 in
+The remaining inventory is 119 functions: 108 in `AutoDLL.dll` and 11 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -282,6 +282,24 @@ python tools\run_koeicda_exit_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_exit_probe.exe `
   --output reference\manifests\koeicda-exit-differential.json
+```
+
+The Koeicda process CRT initializer `__CRT_INIT@12` is differential-verified
+with eighteen native snapshots. The suite covers every DllMain reason,
+nonpositive and active process reference counts, shutdown suppression,
+version-query and heap/multithreading failures, I/O and every later
+initialization failure with the exact teardown prefix, both platform build
+encodings, unknown reasons and thread-record allocation, installation,
+initialization, field-writing and failure cleanup. All snapshots match with
+output SHA-256
+`218823192d76537a11076823e80051b0b815d86b56ceb66ca5e1361a9cb2dcb8`.
+
+```powershell
+python tools\run_koeicda_crt_init_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_crt_init_probe.exe `
+  --output reference\manifests\koeicda-crt-init-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

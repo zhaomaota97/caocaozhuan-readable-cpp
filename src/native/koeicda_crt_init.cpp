@@ -1,0 +1,215 @@
+#include <caocao/native/koeicda_crt_init.hpp>
+
+#include <caocao/native/environment_argument_table.hpp>
+#include <caocao/native/koeicda_command_line.hpp>
+#include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_environment_strings.hpp>
+#include <caocao/native/koeicda_exit.hpp>
+#include <caocao/native/koeicda_multithreading.hpp>
+#include <caocao/native/koeicda_runtime.hpp>
+
+#include <cstdlib>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kThreadDataSize = 0x8CU;
+
+std::uint32_t platform_id = 0U;
+std::uint32_t major_version = 0U;
+std::uint32_t minor_version = 0U;
+std::uint32_t build_number = 0U;
+std::uint32_t composed_version = 0U;
+char* command_line = nullptr;
+char* environment_strings = nullptr;
+std::int32_t startup_reference_count = 0;
+std::uint32_t shutdown_started = 0U;
+
+int __stdcall default_query_version(
+    KoeicdaVersionInfo* information) noexcept {
+#pragma warning(push)
+#pragma warning(disable : 4996)
+  return ::GetVersionExA(reinterpret_cast<LPOSVERSIONINFOA>(information));
+#pragma warning(pop)
+}
+
+char* __stdcall default_get_command_line() noexcept {
+  return ::GetCommandLineA();
+}
+
+std::uint32_t __stdcall default_get_current_thread_id() noexcept {
+  return ::GetCurrentThreadId();
+}
+
+int __stdcall default_set_thread_value(
+    std::uint32_t index, void* value) noexcept {
+  auto& multithreading = koeicda_multithreading_dependencies();
+  if (multithreading.fls_set_value != nullptr) {
+    return multithreading.fls_set_value(index, value);
+  }
+  return koeicda_crt_dependencies().tls_set(index, value);
+}
+
+void __cdecl default_cleanup_exit() noexcept {
+  perform_runtime_exit(0U, 0, 1);
+}
+
+void __cdecl default_release_current_thread_data() noexcept {
+  release_thread_data(nullptr);
+}
+
+int __cdecl default_initialize_environment() noexcept {
+  auto& runtime = koeicda_runtime_dependencies();
+  runtime.process_environment.strings = environment_strings;
+  const int result = initialize_process_environment();
+  environment_strings = runtime.process_environment.strings;
+  return result;
+}
+
+KoeicdaCrtInitState make_default_state() noexcept {
+  return {
+      &platform_id,
+      &major_version,
+      &minor_version,
+      &build_number,
+      &composed_version,
+      &command_line,
+      &environment_strings,
+      &startup_reference_count,
+      &shutdown_started,
+      nullptr,
+  };
+}
+
+KoeicdaCrtInitDependencies make_default_dependencies() noexcept {
+  KoeicdaCrtInitDependencies result = {
+      &default_query_version,
+      &initialize_runtime_heap,
+      &initialize_multithreading,
+      &initialize_runtime_checks,
+      &default_get_command_line,
+      &convert_koeicda_environment_strings,
+      []() noexcept { return 0; },
+      &initialize_koeicda_argument_vector,
+      &default_initialize_environment,
+      &run_c_initializers,
+      &terminate_io_streams,
+      &terminate_thread_local_state,
+      &terminate_runtime_heap,
+      &default_cleanup_exit,
+      &default_release_current_thread_data,
+      &koeicda_calloc,
+      &koeicda_free,
+      &initialize_thread_data,
+      &default_set_thread_value,
+      &default_get_current_thread_id,
+      make_default_state(),
+  };
+  result.state.thread_local_index = &koeicda_crt_dependencies().tls_index;
+  return result;
+}
+
+KoeicdaCrtInitDependencies dependencies = make_default_dependencies();
+
+int initialize_process(KoeicdaCrtInitDependencies& hooks) noexcept {
+  KoeicdaVersionInfo version{};
+  version.size = sizeof(version);
+  if (hooks.query_version(&version) == 0) return 0;
+
+  auto& state = hooks.state;
+  *state.platform_id = version.platform_id;
+  *state.major_version = version.major_version;
+  *state.minor_version = version.minor_version;
+  std::uint32_t encoded_build = version.build_number & 0x7FFFU;
+  if (version.platform_id != 2U) encoded_build |= 0x8000U;
+  *state.build_number = encoded_build;
+  *state.composed_version =
+      (version.major_version << 8) + version.minor_version;
+
+  if (hooks.initialize_heap(1) == 0) return 0;
+  if (hooks.initialize_multithreading() == 0) {
+    hooks.terminate_heap();
+    return 0;
+  }
+
+  hooks.initialize_runtime_checks();
+  *state.command_line = hooks.get_command_line();
+  *state.environment_strings = hooks.get_environment_strings();
+  if (hooks.initialize_io() < 0) {
+    hooks.terminate_multithreading();
+    hooks.terminate_heap();
+    return 0;
+  }
+  if (hooks.initialize_arguments() < 0 ||
+      hooks.initialize_environment() < 0 ||
+      hooks.initialize_c(0) != 0) {
+    hooks.terminate_io();
+    hooks.terminate_multithreading();
+    hooks.terminate_heap();
+    return 0;
+  }
+
+  ++*state.startup_reference_count;
+  return 1;
+}
+
+int terminate_process(KoeicdaCrtInitDependencies& hooks) noexcept {
+  auto& state = hooks.state;
+  if (*state.startup_reference_count <= 0) return 0;
+  --*state.startup_reference_count;
+  if (*state.shutdown_started == 0U) hooks.cleanup_exit();
+  hooks.terminate_io();
+  hooks.terminate_multithreading();
+  hooks.terminate_heap();
+  return 1;
+}
+
+int create_thread_record(KoeicdaCrtInitDependencies& hooks) noexcept {
+  auto& state = hooks.state;
+  auto* record = static_cast<KoeicdaThreadData*>(
+      hooks.allocate_thread_data(1U, kThreadDataSize));
+  if (record == nullptr) return 0;
+  if (hooks.set_thread_value(*state.thread_local_index, record) != 0) {
+    hooks.initialize_thread_data(record);
+    record->thread_handle = 0xFFFFFFFFU;
+    record->thread_id = hooks.get_current_thread_id();
+    return 1;
+  }
+  hooks.free_thread_data(record);
+  return 0;
+}
+
+}  // namespace
+
+KoeicdaCrtInitDependencies& koeicda_crt_init_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_koeicda_crt_init_dependencies() noexcept {
+  platform_id = 0U;
+  major_version = 0U;
+  minor_version = 0U;
+  build_number = 0U;
+  composed_version = 0U;
+  command_line = nullptr;
+  environment_strings = nullptr;
+  startup_reference_count = 0;
+  shutdown_started = 0U;
+  dependencies = make_default_dependencies();
+}
+
+int __stdcall initialize_crt_runtime(
+    void*, std::uint32_t reason, void*) noexcept {
+  if (reason == 1U) return initialize_process(dependencies);
+  if (reason == 0U) return terminate_process(dependencies);
+  if (reason == 2U) return create_thread_record(dependencies);
+  if (reason == 3U) dependencies.release_current_thread_data();
+  return 1;
+}
+
+}  // namespace caocao::native
