@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-exception-cleanup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3d3c3dfab686016fbd339d0e62d87bb15081362e86b2a80b2fe07be7ad79a919",
+  "vectorCount": 8,
+  "outputSha256": "e71d2cf6637b238a2281645a3763541507dd504c2f709adfa18e1e8792082106",
+  "functions": [
+    "0x004814B8",
+    "0x00481559"
+  ]
+}
