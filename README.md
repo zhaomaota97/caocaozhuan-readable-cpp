@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred twenty-one of 2,968 behaviour-bearing native
+Two thousand seven hundred twenty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 247 functions: 28 in the main module, 108 in
+The remaining inventory is 246 functions: 27 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -100,6 +100,14 @@ covers both auto-save exits, all 35 friendly records, cursor and occupant
 changes, timing/message ordering, action gate and selection paths, the state
 five/six transitions, round action dialog, inactive-unit cleanup, spent-mask
 rescan and both status-UI restoration paths.
+
+The battle-side scanner `execute_battle_side_round` is differential-verified
+with twelve native snapshots. It covers the friendly and enemy phases,
+phase-specific action setup and damage settlement, both unit ranges, selection
+state filtering, map-input blocking, action dispatch, cleanup, map refresh,
+interrupts and the nonzero dispatch request that reassigns the current side's
+action order and restarts its scan. Output SHA-256 is
+`a6e47105045cbce54ee5ef0a50406d296ad7471c026fc50639fb5169dba4439d`.
 
 The staged battle-unit builder `build_battle_unit_records` passes three native
 snapshots. The quiet worker executes the shipped resource probe, progress load,

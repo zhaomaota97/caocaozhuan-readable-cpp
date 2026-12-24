@@ -1,0 +1,13 @@
+name	state_flag	state_stage	map_flags	game_window	interrupt_after_pumps	reset_after_cleanup	phase0_index	phase0_action_state	phase0_status	phase0_mask4	phase0_mask2	phase1_index	phase1_action_state	phase1_status	phase1_mask4	phase1_mask2	complete_sets_candidate	expected
+early_return	01	05	00	11111111	00	00	ff	00	06	00	00	ff	00	06	00	00	00	
+empty_scan	00	05	00	11111111	00	00	ff	00	06	00	00	ff	00	06	00	00	00	
+phase0_selected	00	03	00	11223344	00	00	00	00	06	00	00	ff	00	06	00	00	01	
+phase1_selected	00	07	00	55667788	00	00	ff	00	06	00	00	23	00	06	00	00	01	
+blocked_map_input	00	03	04	11223344	00	00	00	00	06	00	00	ff	00	06	00	00	01	
+interrupt_before_phase	00	03	00	11111111	01	00	00	00	06	00	00	ff	00	06	00	00	00	
+interrupt_during_selection	00	03	00	11111111	05	00	00	00	06	00	00	ff	00	06	00	00	00	
+restart_after_dispatch	00	03	00	11223344	00	01	00	00	06	00	00	ff	00	06	00	00	01	
+status_seven_skipped	00	03	00	11111111	00	00	00	00	07	00	00	ff	00	06	00	00	01	
+unavailable_mask_skipped	00	03	00	11111111	00	00	00	00	06	04	00	ff	00	06	00	00	01	
+action_state_mismatch	00	03	00	11111111	00	00	00	05	06	00	00	ff	00	06	00	00	01	
+both_sides	00	09	00	24681357	00	00	00	00	06	00	00	23	00	06	00	00	01	

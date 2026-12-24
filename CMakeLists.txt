@@ -115,6 +115,7 @@ add_library(caocao_core
   src/native/unit_position_marker.cpp
   src/native/battle_phase_cycle.cpp
   src/native/active_battle_round.cpp
+  src/native/battle_side_round.cpp
   src/native/session_dialog_message.cpp
   src/native/session_dialog_selection.cpp
   src/native/session_input_message.cpp
@@ -3498,6 +3499,18 @@ if(BUILD_TESTING)
     tests/support/active_battle_round_probe.cpp)
   target_link_libraries(active_battle_round_probe PRIVATE caocao_core)
   target_include_directories(active_battle_round_probe PRIVATE tests/support)
+
+  add_executable(battle_side_round_test tests/battle_side_round_test.cpp)
+  target_link_libraries(battle_side_round_test PRIVATE caocao_core)
+  target_include_directories(battle_side_round_test PRIVATE tests/support)
+  target_compile_definitions(battle_side_round_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME battle_side_round COMMAND battle_side_round_test)
+
+  add_executable(battle_side_round_probe
+    tests/support/battle_side_round_probe.cpp)
+  target_link_libraries(battle_side_round_probe PRIVATE caocao_core)
+  target_include_directories(battle_side_round_probe PRIVATE tests/support)
 
   add_executable(session_dialog_message_test
     tests/session_dialog_message_test.cpp)
