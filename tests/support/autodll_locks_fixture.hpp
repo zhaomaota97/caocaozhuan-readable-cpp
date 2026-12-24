@@ -12,6 +12,11 @@
 #include <string>
 #include <vector>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 struct AutoDllLockVector {
   std::string name;
   std::string operations;
@@ -54,6 +59,10 @@ inline std::uint32_t allocation_cursor = 0x300;
 inline bool allocation_fails = false;
 inline std::string initialization_pattern;
 inline std::size_t initialization_index = 0;
+inline bool resolve_module_succeeds = true;
+inline bool resolve_proc_succeeds = true;
+inline std::uint32_t initialize_spin_result = 1;
+inline bool initialize_spin_raises_no_memory = false;
 
 inline void __cdecl local_unwind_continuation() noexcept {}
 
@@ -162,6 +171,45 @@ inline void __stdcall record_rtl_unwind(
             hex32(offset_of(return_value)));
 }
 
+inline std::uintptr_t __stdcall record_get_module_handle(
+    const char* name) noexcept {
+  add_event(std::string("module:") + name);
+  return resolve_module_succeeds ? 0x800U : 0U;
+}
+
+inline std::uint32_t __stdcall record_initialize_spin(
+    void* section, std::uint32_t spin_count) noexcept;
+
+inline std::uintptr_t __stdcall record_get_proc_address(
+    std::uintptr_t module, const char* name) noexcept {
+  add_event("proc:" + hex32(static_cast<std::uint32_t>(module)) + ':' + name);
+  return resolve_proc_succeeds
+             ? reinterpret_cast<std::uintptr_t>(&record_initialize_spin)
+             : 0U;
+}
+
+inline void __stdcall record_set_last_error(std::uint32_t error) noexcept {
+  last_error = error;
+  add_event("last-error:" + hex32(error));
+}
+
+inline std::uint32_t __stdcall record_initialize_critical_section_without_spin(
+    void* section, std::uint32_t spin_count) noexcept {
+  add_event("fallback:" + lock_pointer_text(section) + ':' +
+            hex32(spin_count));
+  return 2U;
+}
+
+inline std::uint32_t __stdcall record_initialize_spin(
+    void* section, std::uint32_t spin_count) noexcept {
+  add_event("spin:" + lock_pointer_text(section) + ':' +
+            hex32(spin_count));
+  if (initialize_spin_raises_no_memory) {
+    ::RaiseException(0xC0000017U, 0U, 0U, nullptr);
+  }
+  return initialize_spin_result;
+}
+
 inline std::uint32_t call_operation(const std::string& operation) {
   using namespace caocao::native;
   std::uint32_t result = 0xFFFFFFFFU;
@@ -177,6 +225,32 @@ inline std::uint32_t call_operation(const std::string& operation) {
         std::stoul(operation.substr(19), nullptr, 16)));
   } else if (operation.rfind("setAllocFail:", 0) == 0) {
     allocation_fails = operation.substr(13) != "0";
+  } else if (operation.rfind("setHeapType:", 0) == 0) {
+    autodll_lock_dependencies().state->heap_type =
+        static_cast<std::uint32_t>(std::stoul(operation.substr(12), nullptr,
+                                              16));
+  } else if (operation.rfind("setResolved:", 0) == 0) {
+    autodll_lock_dependencies().state->resolved_initialize_critical_section =
+        operation.substr(12) == "0"
+            ? 0U
+            : reinterpret_cast<std::uintptr_t>(&record_initialize_spin);
+  } else if (operation.rfind("setResolveModule:", 0) == 0) {
+    resolve_module_succeeds = operation.substr(17) != "0";
+  } else if (operation.rfind("setResolveProc:", 0) == 0) {
+    resolve_proc_succeeds = operation.substr(15) != "0";
+  } else if (operation.rfind("setInitSpinResult:", 0) == 0) {
+    initialize_spin_result = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(18), nullptr, 16));
+  } else if (operation.rfind("setInitSpinRaise:", 0) == 0) {
+    initialize_spin_raises_no_memory = operation.substr(17) != "0";
+  } else if (operation.rfind("callInitSpin:", 0) == 0) {
+    const auto separator = operation.find(':', 13);
+    const auto offset = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(13, separator - 13), nullptr, 16));
+    const auto spin = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(separator + 1), nullptr, 16));
+    result = initialize_autodll_critical_section_and_spin_count(
+        pointer_at(offset), spin);
   } else if (operation == "initLockTable") {
     initialization_pattern.clear();
     initialization_index = 0;
@@ -298,6 +372,10 @@ inline std::string run(const AutoDllLockVector& vector) {
   detail::allocation_fails = false;
   detail::initialization_pattern.clear();
   detail::initialization_index = 0;
+  detail::resolve_module_succeeds = true;
+  detail::resolve_proc_succeeds = true;
+  detail::initialize_spin_result = 1;
+  detail::initialize_spin_raises_no_memory = false;
   reset_autodll_lock_dependencies();
   auto& dependencies = autodll_lock_dependencies();
   dependencies.enter_critical_section =
@@ -320,6 +398,11 @@ inline std::string run(const AutoDllLockVector& vector) {
   dependencies.runtime_handle = &detail::runtime_handle;
   dependencies.local_unwind_continuation =
       &detail::local_unwind_continuation;
+  dependencies.get_module_handle = &detail::record_get_module_handle;
+  dependencies.get_proc_address = &detail::record_get_proc_address;
+  dependencies.set_last_error = &detail::record_set_last_error;
+  dependencies.initialize_critical_section_without_spin =
+      &detail::record_initialize_critical_section_without_spin;
 
   std::size_t start = 0;
   std::uint32_t result = 0xFFFFFFFFU;

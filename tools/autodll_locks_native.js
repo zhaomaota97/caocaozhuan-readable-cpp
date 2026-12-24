@@ -7,11 +7,16 @@ const base = module.base;
 const leaveCriticalSectionSlot = base.add(0x709c);
 const enterCriticalSectionSlot = base.add(0x70a0);
 const deleteCriticalSectionSlot = base.add(0x7070);
+const getProcAddressSlot = base.add(0x7030);
+const getModuleHandleSlot = base.add(0x7034);
+const setLastErrorSlot = base.add(0x7044);
 const rtlUnwindSlot = base.add(0x70bc);
 const closeHandleSlot = base.add(0xa188);
 const runtimeHandle = base.add(0x9068);
 const lockTableBase = base.add(0x91c0);
 const lockStorageBase = base.add(0xa2a0);
+const heapType = base.add(0xa138);
+const cachedInitializeSpin = base.add(0xa408);
 const keepAlive = [];
 let currentBuffer = null;
 let events = '';
@@ -22,6 +27,9 @@ let allocationCursor = 0x300;
 let allocationFails = false;
 let lastError = null;
 let traceReleaseCalls = false;
+let resolveModuleSucceeds = true;
+let resolveProcSucceeds = true;
+let initializeSpinResult = 1;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -109,11 +117,48 @@ const rtlUnwind = new NativeCallback((targetFrame, targetIp, record, value) => {
            ipText + ':' + hex32(offsetOf(record)) + ':' +
            hex32(offsetOf(value)));
 }, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
+const raiseExceptionAddress = Process.getModuleByName('kernel32.dll')
+    .getExportByName('RaiseException');
+const getModuleHandle = new NativeCallback(name => {
+  addEvent('module:' + name.readUtf8String());
+  return resolveModuleSucceeds ? currentBuffer.add(0x800) : ptr(0);
+}, 'pointer', ['pointer'], 'stdcall');
+const initializeSpin = new NativeCallback((section, spinCount) => {
+  addEvent('spin:' + lockPointerText(section) + ':' + hex32(spinCount));
+  return initializeSpinResult;
+}, 'uint32', ['pointer', 'uint32'], 'stdcall');
+const getProcAddress = new NativeCallback((module, name) => {
+  addEvent('proc:' + hex32(offsetOf(module)) + ':' + name.readUtf8String());
+  return resolveProcSucceeds ? initializeSpin : ptr(0);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const setLastError = new NativeCallback(error => {
+  lastError.writeU32(error);
+  addEvent('last-error:' + hex32(error));
+}, 'void', ['uint32'], 'stdcall');
+const initializeWithoutSpin = new NativeCallback((section, spinCount) => {
+  addEvent('fallback:' + lockPointerText(section) + ':' + hex32(spinCount));
+  return 2;
+}, 'uint32', ['pointer', 'uint32'], 'stdcall');
+const raiseSpinStub = Memory.alloc(64);
+Memory.protect(raiseSpinStub, 64, 'rwx');
+const raiseSpinCode = new Uint8Array(41);
+raiseSpinCode.set([0xff, 0x74, 0x24, 0x08, 0xff, 0x74, 0x24, 0x08,
+                   0xb8], 0);
+new DataView(raiseSpinCode.buffer).setUint32(
+    9, ptr(initializeSpin).toUInt32(), true);
+raiseSpinCode.set([0xff, 0xd0, 0xb8], 13);
+new DataView(raiseSpinCode.buffer).setUint32(
+    16, raiseExceptionAddress.toUInt32(), true);
+raiseSpinCode.set([0xff, 0xd0, 0x6a, 0x00, 0x6a, 0x00, 0x6a, 0x00,
+                   0x68, 0x17, 0x00, 0x00, 0xc0, 0xff, 0xd0,
+                   0x83, 0xc4, 0x10, 0xc2, 0x08, 0x00], 20);
+raiseSpinStub.writeByteArray(raiseSpinCode);
 keepAlive.push(leaveCriticalSection, enterCriticalSection,
                initializeCriticalSection, deleteCriticalSection,
                freeLockStorage, allocateLockStorage, getLastError,
                invalidParameter, unwindLockInitialization, closeHandle,
-               rtlUnwind);
+               rtlUnwind, getModuleHandle, getProcAddress, setLastError,
+               initializeSpin, initializeWithoutSpin);
 
 Interceptor.replace(base.add(0x3d20), initializeCriticalSection);
 Interceptor.replace(base.add(0x1a99), freeLockStorage);
@@ -121,6 +166,7 @@ Interceptor.replace(base.add(0x3e52), allocateLockStorage);
 Interceptor.replace(base.add(0x48b3), getLastError);
 Interceptor.replace(base.add(0x15b0), invalidParameter);
 Interceptor.replace(base.add(0x4382), unwindLockInitialization);
+Interceptor.replace(base.add(0x3d10), initializeWithoutSpin);
 Interceptor.attach(base.add(0x28df), {
   onEnter(args) {
     if (!traceReleaseCalls) return;
@@ -207,6 +253,36 @@ function callOperation(operation) {
     }
   } else if (operation.startsWith('setAllocFail:')) {
     allocationFails = operation.slice(13) !== '0';
+  } else if (operation.startsWith('setHeapType:')) {
+    heapType.writeU32(parseInt(operation.slice(12), 16) >>> 0);
+  } else if (operation.startsWith('setResolved:')) {
+    cachedInitializeSpin.writePointer(
+        operation.slice(12) === '0' ? ptr(0) : initializeSpin);
+  } else if (operation.startsWith('setResolveModule:')) {
+    resolveModuleSucceeds = operation.slice(17) !== '0';
+  } else if (operation.startsWith('setResolveProc:')) {
+    resolveProcSucceeds = operation.slice(15) !== '0';
+  } else if (operation.startsWith('setInitSpinResult:')) {
+    initializeSpinResult = parseInt(operation.slice(18), 16) >>> 0;
+  } else if (operation.startsWith('setInitSpinRaise:')) {
+    if (operation.slice(17) !== '0') {
+      cachedInitializeSpin.writePointer(raiseSpinStub);
+    }
+  } else if (operation.startsWith('callInitSpin:')) {
+    const fields = operation.slice(13).split(':');
+    const sectionOffset = parseInt(fields[0], 16) >>> 0;
+    const spinCount = parseInt(fields[1], 16) >>> 0;
+    Interceptor.revert(base.add(0x3d20));
+    try {
+      return callWithPatchedPointer(getModuleHandleSlot, getModuleHandle,
+          () => callWithPatchedPointer(getProcAddressSlot, getProcAddress,
+              () => callWithPatchedPointer(setLastErrorSlot, setLastError,
+                  () => new NativeFunction(base.add(0x3d20), 'uint32',
+                      ['pointer', 'uint32'], 'stdcall')(
+                          pointerAt(sectionOffset), spinCount))));
+    } finally {
+      Interceptor.replace(base.add(0x3d20), initializeCriticalSection);
+    }
   } else if (operation === 'initLockTable') {
     initializationPattern = '';
     initializationIndex = 0;
@@ -254,12 +330,17 @@ try {
     initializationIndex = 0;
     allocationCursor = 0x300;
     allocationFails = false;
+    resolveModuleSucceeds = true;
+    resolveProcSucceeds = true;
+    initializeSpinResult = 1;
     lastError = Memory.alloc(4);
     lastError.writeU32(0);
     runtimeHandle.writeU32(0xffffffff);
     const buffer = Memory.alloc(0x1000);
     currentBuffer = buffer;
     buffer.writeByteArray(new Uint8Array(0x1000).fill(0x5a));
+    heapType.writeU32(0);
+    cachedInitializeSpin.writePointer(ptr(0));
     for (let index = 0; index < 36; index += 1) {
       lockTableBase.add(index * 8).writePointer(ptr(0));
       lockTableBase.add(index * 8 + 4).writeU32(0);
@@ -288,4 +369,5 @@ try {
   Interceptor.revert(base.add(0x48b3));
   Interceptor.revert(base.add(0x15b0));
   Interceptor.revert(base.add(0x4382));
+  Interceptor.revert(base.add(0x3d10));
 }

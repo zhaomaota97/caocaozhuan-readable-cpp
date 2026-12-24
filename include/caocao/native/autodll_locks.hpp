@@ -18,6 +18,8 @@ struct AutoDllLockState {
   // from the lock-table base through its exclusive end.
   std::array<AutoDllLockTableEntry, 36> entries{};
   std::array<std::array<std::uint8_t, 0x18>, 36> section_storage{};
+  std::uint32_t heap_type = 0;
+  std::uintptr_t resolved_initialize_critical_section = 0;
 };
 
 using AutoDllEnterCriticalSectionEntry = void(__stdcall*)(
@@ -41,6 +43,15 @@ using AutoDllCloseHandleEntry = std::uint32_t(__stdcall*)(
 using AutoDllRtlUnwindEntry = void(__stdcall*)(
     void* target_frame, void* target_ip, void* exception_record,
     void* return_value) noexcept;
+using AutoDllGetModuleHandleEntry = std::uintptr_t(__stdcall*)(
+    const char* module_name) noexcept;
+using AutoDllGetProcAddressEntry = std::uintptr_t(__stdcall*)(
+    std::uintptr_t module, const char* procedure_name) noexcept;
+using AutoDllSetLastErrorEntry = void(__stdcall*)(
+    std::uint32_t error) noexcept;
+using AutoDllInitializeCriticalSectionAndSpinEntry =
+    std::uint32_t(__stdcall*)(void* section,
+                              std::uint32_t spin_count) noexcept;
 
 struct AutoDllLockDependencies {
   AutoDllLockState* state;
@@ -57,6 +68,11 @@ struct AutoDllLockDependencies {
   AutoDllRtlUnwindEntry rtl_unwind;
   std::uint32_t* runtime_handle;
   void* local_unwind_continuation;
+  AutoDllGetModuleHandleEntry get_module_handle;
+  AutoDllGetProcAddressEntry get_proc_address;
+  AutoDllSetLastErrorEntry set_last_error;
+  AutoDllInitializeCriticalSectionAndSpinEntry
+      initialize_critical_section_without_spin;
 };
 
 AutoDllLockDependencies& autodll_lock_dependencies() noexcept;
@@ -81,6 +97,14 @@ std::uint32_t __cdecl initialize_autodll_lock_slot(
 // Native entry 0x100028DF: invoke LeaveCriticalSection with the fixed-table
 // pointer selected by the caller-supplied index.
 void __cdecl release_autodll_lock(std::uint32_t index) noexcept;
+
+// Native entry 0x10003D20: resolve
+// InitializeCriticalSectionAndSpinCount once through AutoDLL's own cache and
+// heap-type policy, fall back to InitializeCriticalSection, and translate the
+// native out-of-memory structured exception into last-error value 8.
+std::uint32_t __stdcall
+initialize_autodll_critical_section_and_spin_count(
+    void* section, std::uint32_t spin_count) noexcept;
 
 std::uint32_t initialize_autodll_lock_table() noexcept;
 void destroy_autodll_lock_table() noexcept;

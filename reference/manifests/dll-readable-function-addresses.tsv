@@ -178,3 +178,4 @@ AutoDLL.dll	0X1000253C	seh_prolog_autodll
 AutoDLL.dll	0X10002577	seh_epilog_autodll
 AutoDLL.dll	0X10002808	display_autodll_runtime_banner
 AutoDLL.dll	0X10004382	local_unwind2_autodll
+AutoDLL.dll	0X10003D20	initialize_autodll_critical_section_and_spin_count

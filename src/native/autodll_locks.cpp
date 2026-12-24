@@ -2,6 +2,11 @@
 
 #include <cstdlib>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
@@ -50,6 +55,27 @@ void __cdecl default_local_unwind_continuation() noexcept {}
 void __stdcall default_rtl_unwind(
     void*, void*, void*, void*) noexcept {}
 
+std::uintptr_t __stdcall default_get_module_handle(
+    const char* module_name) noexcept {
+  return reinterpret_cast<std::uintptr_t>(::GetModuleHandleA(module_name));
+}
+
+std::uintptr_t __stdcall default_get_proc_address(
+    std::uintptr_t module, const char* procedure_name) noexcept {
+  return reinterpret_cast<std::uintptr_t>(::GetProcAddress(
+      reinterpret_cast<HMODULE>(module), procedure_name));
+}
+
+void __stdcall default_set_last_error(std::uint32_t error) noexcept {
+  ::SetLastError(error);
+}
+
+std::uint32_t __stdcall default_initialize_critical_section_without_spin(
+    void* section, std::uint32_t) noexcept {
+  ::InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+  return 1U;
+}
+
 const AutoDllLockDependencies kDefaultDependencies = {
     &default_state,
     &default_enter_critical_section,
@@ -65,6 +91,10 @@ const AutoDllLockDependencies kDefaultDependencies = {
     &default_rtl_unwind,
     &default_runtime_handle,
     &default_local_unwind_continuation,
+    &default_get_module_handle,
+    &default_get_proc_address,
+    &default_set_last_error,
+    &default_initialize_critical_section_without_spin,
 };
 
 AutoDllLockDependencies dependencies = kDefaultDependencies;
@@ -78,6 +108,8 @@ AutoDllLockDependencies& autodll_lock_dependencies() noexcept {
 void reset_autodll_lock_dependencies() noexcept {
   default_state.entries.fill(AutoDllLockTableEntry{});
   for (auto& storage : default_state.section_storage) storage.fill(0);
+  default_state.heap_type = 0;
+  default_state.resolved_initialize_critical_section = 0;
   default_runtime_handle = 0xFFFFFFFFU;
   dependencies = kDefaultDependencies;
 }
@@ -127,6 +159,41 @@ void acquire_autodll_lock_8() noexcept {
 void __cdecl release_autodll_lock(std::uint32_t index) noexcept {
   dependencies.leave_critical_section(
       dependencies.state->entries[index].section);
+}
+
+std::uint32_t __stdcall
+initialize_autodll_critical_section_and_spin_count(
+    void* section, std::uint32_t spin_count) noexcept {
+  constexpr char kKernel32DllName[] = "kernel32.dll";
+  constexpr char kInitializeName[] =
+      "InitializeCriticalSectionAndSpinCount";
+  constexpr std::uint32_t kNoMemory = 0xC0000017U;
+
+  auto& resolved =
+      dependencies.state->resolved_initialize_critical_section;
+  if (resolved == 0U) {
+    if (dependencies.state->heap_type != 1U) {
+      const auto module = dependencies.get_module_handle(kKernel32DllName);
+      if (module != 0U) {
+        resolved = dependencies.get_proc_address(module, kInitializeName);
+      }
+    }
+    if (resolved == 0U) {
+      resolved = reinterpret_cast<std::uintptr_t>(
+          dependencies.initialize_critical_section_without_spin);
+    }
+  }
+
+  const auto function =
+      reinterpret_cast<AutoDllInitializeCriticalSectionAndSpinEntry>(resolved);
+  __try {
+    return function(section, spin_count);
+  } __except (GetExceptionCode() == kNoMemory
+                  ? EXCEPTION_EXECUTE_HANDLER
+                  : EXCEPTION_CONTINUE_SEARCH) {
+    dependencies.set_last_error(8U);
+    return 0U;
+  }
 }
 
 std::uint32_t initialize_autodll_lock_table() noexcept {

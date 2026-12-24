@@ -7460,6 +7460,9 @@ if(BUILD_TESTING)
 
   add_executable(dll_module_host tests/support/dll_module_host.cpp)
 
+  add_executable(autodll_crt_init_exception_probe
+    tests/support/autodll_crt_init_exception_probe.cpp)
+
   add_executable(packed_configuration_override_test
     tests/packed_configuration_override_test.cpp)
   target_link_libraries(packed_configuration_override_test PRIVATE caocao_core)

@@ -21,7 +21,9 @@ FUNCTIONS = [
     '0x10002C7A', '0x1000313E', '0x10003E1D', '0x10004A24',
     '0x10004AD6', '0x100012A0', '0x1000609E',
     '0x10001793', '0x10004340', '0x100028F4', '0x10002994',
+    '0x10003D20',
 ]
+EXCEPTION_VECTOR = 'initialize_spin_no_memory'
 
 
 def load_vectors(path):
@@ -97,6 +99,7 @@ def main():
   parser.add_argument('--dll', type=Path, required=True)
   parser.add_argument('--host', type=Path, required=True)
   parser.add_argument('--cxx-probe', type=Path, required=True)
+  parser.add_argument('--native-exception-probe', type=Path)
   parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
   parser.add_argument('--only')
   parser.add_argument('--output', type=Path)
@@ -115,7 +118,25 @@ def main():
     if missing:
       raise ValueError('unknown vector names: %s' % ', '.join(sorted(missing)))
 
-  native_rows = run_native(vectors, args.host.resolve(), dll, args.trace)
+  frida_vectors = [vector for vector in vectors
+                   if vector['name'] != EXCEPTION_VECTOR]
+  exception_vectors = [vector for vector in vectors
+                       if vector['name'] == EXCEPTION_VECTOR]
+  native_by_name = {}
+  if frida_vectors:
+    for vector, row in zip(
+        frida_vectors,
+        run_native(frida_vectors, args.host.resolve(), dll, args.trace)):
+      native_by_name[vector['name']] = row
+  if exception_vectors:
+    if args.native_exception_probe is None:
+      raise ValueError('--native-exception-probe is required for %s' %
+                       EXCEPTION_VECTOR)
+    completed = subprocess.run(
+        [str(args.native_exception_probe.resolve()), str(dll)], check=True,
+        capture_output=True, text=True, encoding='utf-8')
+    native_by_name[EXCEPTION_VECTOR] = completed.stdout.strip()
+  native_rows = [native_by_name[vector['name']] for vector in vectors]
   with tempfile.TemporaryDirectory(prefix='autodll-locks-') as temp_dir:
     probe_vectors = args.vectors.resolve()
     if args.only:
@@ -155,6 +176,9 @@ def main():
       'nativeImageSha256': digest,
       'cxxProbeSha256': hashlib.sha256(
           args.cxx_probe.resolve().read_bytes()).hexdigest(),
+      'nativeExceptionProbeSha256': (
+          hashlib.sha256(args.native_exception_probe.resolve().read_bytes())
+          .hexdigest() if args.native_exception_probe is not None else None),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
       'functions': FUNCTIONS,
