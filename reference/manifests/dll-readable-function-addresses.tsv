@@ -214,3 +214,5 @@ AutoDLL.dll	0X100016A7	do_exit_autodll_runtime
 AutoDLL.dll	0X10002CDB	set_autodll_sbcs_upper_lower
 AutoDLL.dll	0X10002E67	install_autodll_multibyte_code_page
 AutoDLL.dll	0X10002FF7	set_autodll_multibyte_code_page
+AutoDLL.dll	0X10001E0F	initialize_autodll_process_environment
+AutoDLL.dll	0X100020E4	convert_autodll_environment_strings

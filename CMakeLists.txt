@@ -50,6 +50,7 @@ add_library(caocao_core
   src/native/koeicda_runtime.cpp
   src/native/autodll_locks.cpp
   src/native/autodll_crt_memory.cpp
+  src/native/autodll_environment.cpp
   src/native/autodll_code_page.cpp
   src/native/autodll_locale.cpp
   src/native/autodll_locale_cleanup.cpp
@@ -7409,6 +7410,36 @@ if(BUILD_TESTING)
   add_executable(autodll_code_page_probe
     tests/support/autodll_code_page_probe.cpp)
   target_link_libraries(autodll_code_page_probe PRIVATE caocao_core)
+
+  add_executable(autodll_process_environment_test
+    tests/autodll_process_environment_test.cpp)
+  target_link_libraries(autodll_process_environment_test PRIVATE caocao_core)
+  target_include_directories(autodll_process_environment_test PRIVATE
+    tests/support)
+  add_test(NAME autodll_process_environment
+    COMMAND autodll_process_environment_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_process_environment.tsv)
+
+  add_executable(autodll_process_environment_probe
+    tests/support/autodll_process_environment_probe.cpp)
+  target_link_libraries(autodll_process_environment_probe PRIVATE caocao_core)
+  target_include_directories(autodll_process_environment_probe PRIVATE
+    tests/support)
+
+  add_executable(autodll_environment_strings_test
+    tests/autodll_environment_strings_test.cpp)
+  target_link_libraries(autodll_environment_strings_test PRIVATE caocao_core)
+  target_include_directories(autodll_environment_strings_test PRIVATE
+    tests/support)
+  add_test(NAME autodll_environment_strings
+    COMMAND autodll_environment_strings_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_environment_strings.tsv)
+
+  add_executable(autodll_environment_strings_probe
+    tests/support/autodll_environment_strings_probe.cpp)
+  target_link_libraries(autodll_environment_strings_probe PRIVATE caocao_core)
+  target_include_directories(autodll_environment_strings_probe PRIVATE
+    tests/support)
 
   add_executable(autodll_locale_cleanup_test
     tests/autodll_locale_cleanup_test.cpp)

@@ -1,0 +1,9 @@
+name	char_initialized	initialize_return	block_hex	vector_available	string_failure	expected
+entries	1	0	413d3100423d320000	1	0	name=entries trace=alloc-vector:12;alloc-string:4;copy:A=1;alloc-string:4;copy:B=2;release-source; result=0 block=null vector=A=1,B=2 initialized=1
+initialize-once	0	0	503d390000	1	0	name=initialize-once trace=init;alloc-vector:8;alloc-string:4;copy:P=9;release-source; result=0 block=null vector=P=9 initialized=1
+null-block	1	0		1	0	name=null-block trace= result=-1 block=null vector= initialized=0
+vector-failure	1	0	413d310000	0	0	name=vector-failure trace=fail-vector:8; result=-1 block=retained vector= initialized=0
+first-string-failure	1	0	413d3100423d320000	1	1	name=first-string-failure trace=alloc-vector:12;fail-string:4;release-vector; result=-1 block=retained vector= initialized=0
+second-string-failure	1	0	413d3100423d320000	1	2	name=second-string-failure trace=alloc-vector:12;alloc-string:4;copy:A=1;fail-string:4;release-vector; result=-1 block=retained vector= initialized=0
+empty-block	1	0	00	1	0	name=empty-block trace=alloc-vector:4;release-source; result=0 block=null vector= initialized=1
+skip-assignment	1	0	413d31003d424f4f0000	1	0	name=skip-assignment trace=alloc-vector:8;alloc-string:4;copy:A=1;release-source; result=0 block=null vector=A=1 initialized=1

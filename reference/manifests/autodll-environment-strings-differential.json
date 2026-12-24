@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-environment-strings",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "91be525635399d995ace881ce42c46f806a13cbae5842a8074edad4d44971589",
+  "vectorCount": 11,
+  "outputSha256": "e12019655c33101c468fe613ccf61b15e5b9d02ee9e32e46bdb3a2a152c01bb6",
+  "functions": [
+    "0x100020E4"
+  ]
+}

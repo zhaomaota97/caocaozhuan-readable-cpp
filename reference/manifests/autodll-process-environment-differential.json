@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-process-environment",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "d12e14d7817cbaba55fc85e790bea3d442d54774d431a4a006eb600a8082b38d",
+  "vectorCount": 8,
+  "outputSha256": "7db8e00bd31370e12aa9f80074a9ee76d15465c321a38229f8b3f443a7e0ec5d",
+  "functions": [
+    "0x10001E0F"
+  ]
+}
