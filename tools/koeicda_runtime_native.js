@@ -1,0 +1,169 @@
+'use strict';
+
+const dllPath = __DLL_PATH__;
+const vectors = __VECTORS__;
+const module = Module.load(dllPath);
+const base = module.base;
+const keepAlive = [];
+let events = '';
+let returns = '';
+let allocationIndex = 0;
+let currentVector = null;
+
+function hex32(value) {
+  return (value >>> 0).toString(16).padStart(8, '0');
+}
+
+function addEvent(value) {
+  events += value + ';';
+}
+
+function addReturn(value) {
+  if (returns.length) returns += ',';
+  returns += value;
+}
+
+function stateHash(address, length) {
+  let hash = 2166136261;
+  for (let offset = 0; offset < length; offset += 1) {
+    hash = Math.imul(hash ^ address.add(offset).readU8(), 16777619);
+  }
+  return hex32(hash);
+}
+
+const unlock = new NativeCallback(number => {
+  addEvent('unlock:' + hex32(number));
+}, 'void', ['int'], 'mscdecl');
+const onexit = new NativeCallback(() => {
+  addEvent('onexit');
+  return currentVector.onexitNonnull ? base.add(0x1400) : ptr(0);
+}, 'pointer', ['pointer'], 'mscdecl');
+const newHandler = new NativeCallback(size => {
+  addEvent('newhandler:' + hex32(size));
+  return currentVector.newHandlerResult >>> 0;
+}, 'uint32', ['uint32'], 'mscdecl');
+const allocation = new NativeCallback(size => {
+  addEvent('allocate:' + hex32(size));
+  const index = allocationIndex++;
+  if (index >= currentVector.allocationResults.length) return ptr(0);
+  return ptr(currentVector.allocationResults[index]);
+}, 'pointer', ['uint32'], 'mscdecl');
+const cookieFailure = new NativeCallback(() => {
+  addEvent('cookie-failure');
+}, 'void', [], 'mscdecl');
+const unwind = new NativeCallback((frame, target, record, value) => {
+  addEvent('unwind:' + hex32(frame) + ':' + hex32(target) + ':' +
+           hex32(record) + ':' + hex32(value));
+}, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
+keepAlive.push(unlock, onexit, newHandler, allocation, cookieFailure, unwind);
+
+Interceptor.replace(base.add(0x271f), unlock);
+Interceptor.replace(base.add(0x28ad), onexit);
+Interceptor.replace(base.add(0x3beb), allocation);
+Interceptor.replace(base.add(0x46b4), cookieFailure);
+const unwindSlot = base.add(0x60ac);
+Memory.protect(unwindSlot, Process.pointerSize, 'rwx');
+unwindSlot.writePointer(unwind);
+
+const initializeRuntimeChecks = new NativeFunction(
+    base.add(0x2041), 'void', [], 'mscdecl');
+const selectHeapMode = new NativeFunction(
+    base.add(0x20c9), 'uint32', [], 'mscdecl');
+const resetSbcsState = new NativeFunction(
+    base.add(0x2af2), 'void', [], 'mscdecl');
+const releaseFileIoLockAlias = new NativeFunction(
+    base.add(0x28df), 'void', [], 'mscdecl');
+const releaseLock12Alias = new NativeFunction(
+    base.add(0x2aba), 'void', [], 'mscdecl');
+const releaseLock13Alias = new NativeFunction(
+    base.add(0x2f7e), 'void', [], 'mscdecl');
+const registerExitHandler = new NativeFunction(
+    base.add(0x28e5), 'int', ['pointer'], 'mscdecl');
+const callNewHandler = new NativeFunction(
+    base.add(0x3ac8), 'int', ['uint32'], 'mscdecl');
+const allocateWithNewHandler = new NativeFunction(
+    base.add(0x3c66), 'pointer', ['uint32', 'uint32'], 'mscdecl');
+const mallocWithRuntimeNewMode = new NativeFunction(
+    base.add(0x3c92), 'pointer', ['uint32'], 'mscdecl');
+const verifySecurityCookie = new NativeFunction(
+    base.add(0x46e5), 'void', ['uint32'], 'fastcall');
+const rtlUnwindThunk = new NativeFunction(
+    base.add(0x5ede), 'void',
+    ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
+keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
+               releaseFileIoLockAlias, releaseLock12Alias,
+               releaseLock13Alias, registerExitHandler, callNewHandler,
+               allocateWithNewHandler, mallocWithRuntimeNewMode,
+               verifySecurityCookie, rtlUnwindThunk);
+
+try {
+  const heap = base.add(0x8920);
+  const sbcs = base.add(0x8dcc);
+  const newHandlerSlot = base.add(0x8be8);
+  const newHandlerMode = base.add(0x8bec);
+  const expectedCookie = base.add(0x8550);
+
+  const rows = vectors.map(vector => {
+    currentVector = vector;
+    events = '';
+    returns = '';
+    allocationIndex = 0;
+
+    heap.writeU32(vector.heapType >>> 0);
+    heap.add(0xc).writeU32(vector.heapVersion >>> 0);
+    for (let offset = 0; offset < 0x130; offset += 1) {
+      sbcs.add(offset).writeU8(0xa5);
+    }
+    newHandlerSlot.writePointer(
+        vector.newHandlerPresent ? newHandler : ptr(0));
+    newHandlerMode.writeU32(vector.newHandlerMode >>> 0);
+    expectedCookie.writeU32(vector.expectedCookie >>> 0);
+
+    for (const operation of vector.operations.split(';')) {
+      if (!operation.length) continue;
+      if (operation === 'releaseFileAlias') {
+        releaseFileIoLockAlias();
+      } else if (operation === 'releaseLock12Alias') {
+        releaseLock12Alias();
+      } else if (operation === 'releaseLock13Alias') {
+        releaseLock13Alias();
+      } else if (operation === 'registerExit') {
+        addReturn(hex32(registerExitHandler(base.add(0x1400))));
+      } else if (operation.startsWith('callNewHandler:')) {
+        addReturn(hex32(callNewHandler(parseInt(operation.slice(15), 16))));
+      } else if (operation.startsWith('allocate:')) {
+        const fields = operation.slice(9).split(':');
+        addReturn(hex32(allocateWithNewHandler(
+            parseInt(fields[0], 16), parseInt(fields[1], 16))));
+      } else if (operation.startsWith('malloc:')) {
+        addReturn(hex32(mallocWithRuntimeNewMode(
+            parseInt(operation.slice(7), 16))));
+      } else if (operation.startsWith('cookie:')) {
+        verifySecurityCookie(parseInt(operation.slice(7), 16));
+      } else if (operation.startsWith('unwind:')) {
+        const values = operation.slice(7).split(':').map(
+            value => parseInt(value, 16));
+        rtlUnwindThunk(ptr(0x11111111), ptr(values[0]), ptr(values[1]),
+                       ptr(values[2]));
+      } else if (operation === 'heap') {
+        addReturn(hex32(selectHeapMode()));
+      } else if (operation === 'sbcs') {
+        resetSbcsState();
+      } else if (operation === 'rtc') {
+        initializeRuntimeChecks();
+      } else {
+        throw new Error('unknown operation: ' + operation);
+      }
+    }
+
+    return vector.name + ' returns=' +
+        (returns.length ? returns : '-') + ' events=' + events +
+        ' state=heap:' + hex32(heap.readU32()) + ':' +
+        hex32(heap.add(0xc).readU32()) + ',sbcs:' +
+        stateHash(sbcs, 0x130) +
+        ':';
+  });
+  send({done: true, rows});
+} catch (error) {
+  send({error: error.stack || String(error)});
+}

@@ -1,0 +1,156 @@
+#include <caocao/native/koeicda_runtime.hpp>
+
+#include <caocao/native/koeicda_crt.hpp>
+
+#include <algorithm>
+#include <cstdlib>
+#include <limits>
+
+namespace caocao::native {
+namespace {
+
+constexpr std::uint32_t kMaximumHeapRequest = 0xFFFFFFE0U;
+
+KoeicdaSbcsState default_sbcs_state{};
+
+KoeicdaExitHandler __cdecl default_onexit(KoeicdaExitHandler) noexcept {
+  return nullptr;
+}
+
+std::uint32_t __cdecl default_call_new_handler(
+    std::uint32_t) noexcept {
+  return 0;
+}
+
+void* __cdecl default_heap_allocate(std::uint32_t size) noexcept {
+  return std::malloc(size == 0 ? 1U : size);
+}
+
+void __cdecl default_report_cookie_failure() noexcept {
+  std::abort();
+}
+
+void __stdcall default_rtl_unwind(
+    void*, void*, void*, void*) noexcept {}
+
+const KoeicdaRuntimeDependencies kDefaultDependencies = {
+    &default_onexit,
+    &default_call_new_handler,
+    &default_heap_allocate,
+    &default_report_cookie_failure,
+    &default_rtl_unwind,
+    0,
+    0,
+    {0, {}, 0},
+    &default_sbcs_state,
+};
+
+KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
+
+}  // namespace
+
+KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_koeicda_runtime_dependencies() noexcept {
+  default_sbcs_state = {};
+  dependencies = kDefaultDependencies;
+}
+
+// 0x10002041 iterates an empty runtime-check descriptor range.
+void __cdecl initialize_runtime_checks() noexcept {}
+
+// 0x100020C9 selects the small-block heap only for heap type two when the
+// reported version is greater than four; every other case selects type three.
+std::uint32_t __cdecl select_heap_mode() noexcept {
+  return dependencies.heap_state.type == 2U &&
+                 dependencies.heap_state.version > 4U
+             ? 1U
+             : 3U;
+}
+
+// 0x10002AF2 clears selected fields inside 0x10008DCC..0x10008EFB.
+void __cdecl reset_sbcs_state() noexcept {
+  auto& state = *dependencies.sbcs_state;
+  constexpr std::size_t kBase = 0x10008DCCU;
+  constexpr std::size_t kTable = 0x10008DE0U - kBase;
+  constexpr std::size_t kTableSize = 0x101;
+  std::fill_n(state.bytes.begin() + kTable, kTableSize,
+              static_cast<std::uint8_t>(0));
+  auto clear_word = [&state](std::size_t address) {
+    const auto offset = address - kBase;
+    std::fill_n(state.bytes.begin() + offset, sizeof(std::uint32_t),
+                static_cast<std::uint8_t>(0));
+  };
+  clear_word(0x10008EE4U);
+  clear_word(0x10008DD4U);
+  clear_word(0x10008DCCU);
+  clear_word(0x10008EF0U);
+  clear_word(0x10008EF4U);
+  clear_word(0x10008EF8U);
+}
+
+// 0x100028DF is another entry onto the file-I/O unlock path.
+void __cdecl release_file_io_lock_alias() noexcept {
+  release_file_io_lock();
+}
+
+// 0x10002ABA releases CRT lock 12.
+void __cdecl release_crt_lock_12_alias() noexcept {
+  release_crt_lock_12();
+}
+
+// 0x10002F7E releases CRT lock 13.
+void __cdecl release_crt_lock_13_alias() noexcept {
+  release_crt_lock_13();
+}
+
+// 0x100028E5 maps a non-null onexit result to zero and null to minus one.
+int __cdecl register_exit_handler(KoeicdaExitHandler handler) noexcept {
+  return dependencies.onexit(handler) == nullptr ? -1 : 0;
+}
+
+// 0x10003AC8 invokes the registered new handler when present and returns one
+// only when that handler returns a nonzero result.
+int __cdecl call_new_handler(std::uint32_t size) noexcept {
+  if (dependencies.call_new_handler == nullptr) return 0;
+  return dependencies.call_new_handler(size) != 0 ? 1 : 0;
+}
+
+// 0x10003C66 retries allocation through the new handler while enabled.
+void* __cdecl allocate_with_new_handler(
+    std::uint32_t size, std::uint32_t enable_new_handler) noexcept {
+  if (size > kMaximumHeapRequest) return nullptr;
+  for (;;) {
+    void* allocation = dependencies.heap_allocate(size);
+    if (allocation != nullptr || enable_new_handler == 0) {
+      return allocation;
+    }
+    if (call_new_handler(size) == 0) return nullptr;
+  }
+}
+
+// 0x10003C92 supplies the DLL's global new-handler mode to 0x10003C66.
+void* __cdecl malloc_with_runtime_new_mode(std::uint32_t size) noexcept {
+  return allocate_with_new_handler(size, dependencies.new_handler_mode);
+}
+
+// 0x100046E5 compares the fastcall cookie with the process cookie and tail
+// transfers to the failure reporter only when they differ.
+void __fastcall verify_security_cookie(void* cookie) noexcept {
+  if (reinterpret_cast<std::uintptr_t>(cookie) !=
+      static_cast<std::uintptr_t>(dependencies.expected_cookie)) {
+    dependencies.report_cookie_failure();
+  }
+}
+
+// 0x10005EDE forwards all four stdcall arguments to RtlUnwind.
+void __stdcall rtl_unwind_thunk(
+    void* target_frame, void* target_ip, void* exception_record,
+    void* return_value) noexcept {
+  dependencies.rtl_unwind(
+      target_frame, target_ip, exception_record, return_value);
+}
+
+}  // namespace caocao::native

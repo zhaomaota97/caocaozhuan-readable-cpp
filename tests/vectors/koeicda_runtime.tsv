@@ -1,0 +1,13 @@
+name	operations	allocation_results	new_handler_result	new_handler_present	new_handler_mode	expected_cookie	onexit_nonnull	heap_type	heap_version	expected
+aliases	releaseFileAlias;releaseLock12Alias;releaseLock13Alias;rtc	-	0	0	0	0	0	0	0	aliases returns=- events=unlock:00000008;unlock:0000000c;unlock:0000000d; state=heap:00000000:00000000,sbcs:f2855db5:
+exit_handler_ok	registerExit	-	0	0	0	0	1	0	0	exit_handler_ok returns=00000000 events=onexit; state=heap:00000000:00000000,sbcs:f2855db5:
+exit_handler_failure	registerExit	-	0	0	0	0	0	0	0	exit_handler_failure returns=ffffffff events=onexit; state=heap:00000000:00000000,sbcs:f2855db5:
+new_handler_success	allocate:20:1;callNewHandler:20	0,55000001	1	1	0	0	0	0	0	new_handler_success returns=55000001,00000001 events=allocate:00000020;newhandler:00000020;allocate:00000020;newhandler:00000020; state=heap:00000000:00000000,sbcs:f2855db5:
+new_handler_failure	allocate:30:1	0	0	1	0	0	0	0	0	new_handler_failure returns=00000000 events=allocate:00000030;newhandler:00000030; state=heap:00000000:00000000,sbcs:f2855db5:
+malloc_retry	malloc:40	0,0,66000002	1	1	1	0	0	0	0	malloc_retry returns=66000002 events=allocate:00000040;newhandler:00000040;allocate:00000040;newhandler:00000040;allocate:00000040; state=heap:00000000:00000000,sbcs:f2855db5:
+oversized_allocation	allocate:ffffffe1:1	0	1	1	1	0	0	0	0	oversized_allocation returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
+cookie_valid	cookie:12345678	-	0	0	0	12345678	0	0	0	cookie_valid returns=- events= state=heap:00000000:00000000,sbcs:f2855db5:
+cookie_failure	cookie:11111111	-	0	0	0	12345678	0	0	0	cookie_failure returns=- events=cookie-failure; state=heap:00000000:00000000,sbcs:f2855db5:
+unwind_forwards	unwind:01020304:05060708:090a0b0c	-	0	0	0	0	0	0	0	unwind_forwards returns=- events=unwind:11111111:01020304:05060708:090a0b0c; state=heap:00000000:00000000,sbcs:f2855db5:
+heap_small_block	heap	-	0	0	0	0	0	2	5	heap_small_block returns=00000001 events= state=heap:00000002:00000005,sbcs:f2855db5:
+heap_reset	heap;sbcs	-	0	0	0	0	0	2	4	heap_reset returns=00000003 events= state=heap:00000002:00000004,sbcs:c26ec170:

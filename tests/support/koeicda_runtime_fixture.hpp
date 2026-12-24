@@ -1,0 +1,250 @@
+#pragma once
+
+#include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_runtime.hpp>
+
+#include <array>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+struct RuntimeVector {
+  std::string name;
+  std::string operations;
+  std::vector<std::uint32_t> allocation_results;
+  std::uint32_t new_handler_result;
+  std::uint32_t new_handler_present;
+  std::uint32_t new_handler_mode;
+  std::uint32_t expected_cookie;
+  std::uint32_t onexit_nonnull;
+  std::uint32_t heap_type;
+  std::uint32_t heap_version;
+  std::string expected;
+};
+
+namespace koeicda_runtime_test_support {
+
+inline std::vector<std::uint32_t> parse_words(
+    const std::string& text, int base = 16, char delimiter = ',') {
+  std::vector<std::uint32_t> values;
+  if (text.empty() || text == "-") return values;
+  std::size_t start = 0;
+  for (;;) {
+    const auto end = text.find(delimiter, start);
+    values.push_back(static_cast<std::uint32_t>(std::stoul(
+        text.substr(start, end == std::string::npos
+                               ? std::string::npos
+                               : end - start),
+        nullptr, base)));
+    if (end == std::string::npos) break;
+    start = end + 1;
+  }
+  return values;
+}
+
+inline std::vector<RuntimeVector> load_vectors(const std::string& path) {
+  std::ifstream stream(path);
+  if (!stream) throw std::runtime_error("cannot open runtime vectors");
+  std::vector<RuntimeVector> vectors;
+  std::string line;
+  std::getline(stream, line);
+  while (std::getline(stream, line)) {
+    if (line.empty()) continue;
+    std::array<std::string, 11> fields;
+    std::istringstream row(line);
+    for (auto& field : fields) {
+      if (!std::getline(row, field, '\t')) {
+        throw std::runtime_error("invalid runtime vector");
+      }
+    }
+    auto word = [](const std::string& value) {
+      return static_cast<std::uint32_t>(std::stoul(value, nullptr, 16));
+    };
+    vectors.push_back({
+        fields[0], fields[1], parse_words(fields[2]), word(fields[3]),
+        word(fields[4]), word(fields[5]), word(fields[6]), word(fields[7]),
+        word(fields[8]), word(fields[9]), fields[10]});
+  }
+  return vectors;
+}
+
+namespace detail {
+
+inline std::string events;
+inline std::string returns;
+inline const RuntimeVector* current = nullptr;
+inline std::size_t allocation_index = 0;
+
+inline std::string hex32(std::uint32_t value) {
+  std::ostringstream text;
+  text << std::hex << std::setfill('0') << std::setw(8) << value;
+  return text.str();
+}
+
+inline std::string pointer_text(void* pointer) {
+  return hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(pointer)));
+}
+
+inline void add_event(const std::string& event) {
+  events += event;
+  events += ';';
+}
+
+inline void add_return(std::uint32_t value) {
+  if (!returns.empty()) returns += ',';
+  returns += hex32(value);
+}
+
+inline void __cdecl record_unlock(int number) noexcept {
+  add_event("unlock:" + hex32(static_cast<std::uint32_t>(number)));
+}
+
+inline void __cdecl fake_exit_handler() noexcept {}
+
+inline caocao::native::KoeicdaExitHandler __cdecl record_onexit(
+    caocao::native::KoeicdaExitHandler) noexcept {
+  add_event("onexit");
+  return current->onexit_nonnull != 0
+             ? &fake_exit_handler
+             : nullptr;
+}
+
+inline std::uint32_t __cdecl record_new_handler(
+    std::uint32_t size) noexcept {
+  add_event("newhandler:" + hex32(size));
+  return current->new_handler_result;
+}
+
+inline void* __cdecl record_allocation(std::uint32_t size) noexcept {
+  add_event("allocate:" + hex32(size));
+  const auto index = allocation_index++;
+  if (index >= current->allocation_results.size()) return nullptr;
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(current->allocation_results[index]));
+}
+
+inline void __cdecl record_cookie_failure() noexcept {
+  add_event("cookie-failure");
+}
+
+inline void __stdcall record_unwind(
+    void* frame, void* target, void* record, void* value) noexcept {
+  add_event("unwind:" + pointer_text(frame) + ':' + pointer_text(target) +
+            ':' + pointer_text(record) + ':' + pointer_text(value));
+}
+
+inline std::uint32_t state_hash(
+    const caocao::native::KoeicdaSbcsState& state) {
+  std::uint32_t hash = 2166136261U;
+  for (const auto value : state.bytes) {
+    hash = (hash ^ value) * 16777619U;
+  }
+  return hash;
+}
+
+inline void call_operation(const std::string& operation) {
+  using namespace caocao::native;
+  if (operation == "releaseFileAlias") {
+    release_file_io_lock_alias();
+  } else if (operation == "releaseLock12Alias") {
+    release_crt_lock_12_alias();
+  } else if (operation == "releaseLock13Alias") {
+    release_crt_lock_13_alias();
+  } else if (operation == "registerExit") {
+    add_return(static_cast<std::uint32_t>(
+        register_exit_handler(&fake_exit_handler)));
+  } else if (operation.rfind("callNewHandler:", 0) == 0) {
+    const auto size = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(15), nullptr, 16));
+    add_return(static_cast<std::uint32_t>(call_new_handler(size)));
+  } else if (operation.rfind("allocate:", 0) == 0) {
+    const auto first = operation.find(':', 9);
+    const auto size = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(9, first - 9), nullptr, 16));
+    const auto enabled = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(first + 1), nullptr, 16));
+    add_return(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+        allocate_with_new_handler(size, enabled))));
+  } else if (operation.rfind("malloc:", 0) == 0) {
+    const auto size = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(7), nullptr, 16));
+    add_return(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+        malloc_with_runtime_new_mode(size))));
+  } else if (operation.rfind("cookie:", 0) == 0) {
+    const auto cookie = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        std::stoul(operation.substr(7), nullptr, 16)));
+    verify_security_cookie(cookie);
+  } else if (operation.rfind("unwind:", 0) == 0) {
+    const auto values = parse_words(operation.substr(7), 16, ':');
+    if (values.size() != 3) throw std::runtime_error("invalid unwind vector");
+    rtl_unwind_thunk(reinterpret_cast<void*>(0x11111111),
+                     reinterpret_cast<void*>(values[0]),
+                     reinterpret_cast<void*>(values[1]),
+                     reinterpret_cast<void*>(values[2]));
+  } else if (operation == "heap") {
+    add_return(select_heap_mode());
+  } else if (operation == "sbcs") {
+    reset_sbcs_state();
+  } else if (operation == "rtc") {
+    initialize_runtime_checks();
+  } else {
+    throw std::runtime_error("unknown runtime operation: " + operation);
+  }
+}
+
+}  // namespace detail
+
+inline std::string run(const RuntimeVector& vector) {
+  using namespace caocao::native;
+  detail::events.clear();
+  detail::returns.clear();
+  detail::allocation_index = 0;
+  detail::current = &vector;
+
+  KoeicdaSbcsState state{};
+  state.bytes.fill(0xA5);
+
+  reset_koeicda_crt_dependencies();
+  reset_koeicda_runtime_dependencies();
+  koeicda_crt_dependencies().unlock = &detail::record_unlock;
+  auto& runtime = koeicda_runtime_dependencies();
+  runtime.onexit = &detail::record_onexit;
+  runtime.call_new_handler = vector.new_handler_present != 0
+                                 ? &detail::record_new_handler
+                                 : nullptr;
+  runtime.heap_allocate = &detail::record_allocation;
+  runtime.report_cookie_failure = &detail::record_cookie_failure;
+  runtime.rtl_unwind = &detail::record_unwind;
+  runtime.new_handler_mode = vector.new_handler_mode;
+  runtime.expected_cookie = vector.expected_cookie;
+  runtime.heap_state = {vector.heap_type, {}, vector.heap_version};
+  runtime.sbcs_state = &state;
+
+  std::size_t start = 0;
+  while (start < vector.operations.size()) {
+    const auto end = vector.operations.find(';', start);
+    detail::call_operation(vector.operations.substr(
+        start, end == std::string::npos ? std::string::npos : end - start));
+    if (end == std::string::npos) break;
+    start = end + 1;
+  }
+
+  std::ostringstream output;
+  output << vector.name << " returns="
+         << (detail::returns.empty() ? "-" : detail::returns)
+         << " events=" << detail::events << " state=heap:"
+         << detail::hex32(runtime.heap_state.type) << ':'
+         << detail::hex32(runtime.heap_state.version) << ",sbcs:"
+         << detail::hex32(detail::state_hash(state)) << ':';
+  reset_koeicda_crt_dependencies();
+  reset_koeicda_runtime_dependencies();
+  detail::current = nullptr;
+  return output.str();
+}
+
+}  // namespace koeicda_runtime_test_support

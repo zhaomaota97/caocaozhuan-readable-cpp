@@ -1,0 +1,75 @@
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+namespace caocao::native {
+
+struct KoeicdaHeapState {
+  std::uint32_t type;
+  std::array<std::uint8_t, 8> reserved;
+  std::uint32_t version;
+};
+
+static_assert(offsetof(KoeicdaHeapState, type) == 0x0);
+static_assert(offsetof(KoeicdaHeapState, version) == 0xC);
+
+struct KoeicdaSbcsState {
+  // 0x10008DCC..0x10008EFB. The reset routine clears only selected fields,
+  // so the untouched bytes remain observable.
+  std::array<std::uint8_t, 0x130> bytes;
+};
+
+using KoeicdaExitHandler = void(__cdecl*)();
+using KoeicdaOnexitEntry = KoeicdaExitHandler(__cdecl*)(KoeicdaExitHandler);
+using KoeicdaNewHandlerEntry = std::uint32_t(__cdecl*)(std::uint32_t);
+using KoeicdaHeapAllocationEntry = void*(__cdecl*)(std::uint32_t);
+using KoeicdaCookieFailureEntry = void(__cdecl*)();
+using KoeicdaRtlUnwindEntry = void(__stdcall*)(
+    void*, void*, void*, void*);
+
+struct KoeicdaRuntimeDependencies {
+  KoeicdaOnexitEntry onexit;
+  KoeicdaNewHandlerEntry call_new_handler;
+  KoeicdaHeapAllocationEntry heap_allocate;
+  KoeicdaCookieFailureEntry report_cookie_failure;
+  KoeicdaRtlUnwindEntry rtl_unwind;
+  std::uint32_t new_handler_mode;
+  std::uint32_t expected_cookie;
+  KoeicdaHeapState heap_state;
+  KoeicdaSbcsState* sbcs_state;
+};
+
+KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
+void reset_koeicda_runtime_dependencies() noexcept;
+
+// Native entries 0x10002041, 0x100020C9 and 0x10002AF2.
+void __cdecl initialize_runtime_checks() noexcept;
+std::uint32_t __cdecl select_heap_mode() noexcept;
+void __cdecl reset_sbcs_state() noexcept;
+
+// Native entries 0x100028DF, 0x10002ABA and 0x10002F7E.
+void __cdecl release_file_io_lock_alias() noexcept;
+void __cdecl release_crt_lock_12_alias() noexcept;
+void __cdecl release_crt_lock_13_alias() noexcept;
+
+// Native entry 0x100028E5.
+int __cdecl register_exit_handler(KoeicdaExitHandler handler) noexcept;
+
+// Native entries 0x10003AC8, 0x10003C66 and 0x10003C92.
+int __cdecl call_new_handler(std::uint32_t size) noexcept;
+void* __cdecl allocate_with_new_handler(
+    std::uint32_t size, std::uint32_t enable_new_handler) noexcept;
+void* __cdecl malloc_with_runtime_new_mode(std::uint32_t size) noexcept;
+
+// Native entry 0x100046E5. A matching cookie returns without side effects;
+// a mismatch transfers control to the cookie-failure reporter.
+void __fastcall verify_security_cookie(void* cookie) noexcept;
+
+// Native entry 0x10005EDE: import thunk for RtlUnwind.
+void __stdcall rtl_unwind_thunk(
+    void* target_frame, void* target_ip, void* exception_record,
+    void* return_value) noexcept;
+
+}  // namespace caocao::native
