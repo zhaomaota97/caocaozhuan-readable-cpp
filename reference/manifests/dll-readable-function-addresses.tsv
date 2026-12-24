@@ -120,6 +120,7 @@ AutoDLL.dll	0X10001972	release_autodll_lock_12
 AutoDLL.dll	0X10001AEC	release_autodll_lock_4_variant_a
 AutoDLL.dll	0X10001BB4	release_autodll_lock_4_variant_b
 AutoDLL.dll	0X10001BC5	initialize_autodll_io_handles
+AutoDLL.dll	0X10001DC3	destroy_autodll_io_handles
 AutoDLL.dll	0X1000298B	release_autodll_lock_10
 AutoDLL.dll	0X10002A9F	release_autodll_lock_8_variant_b
 AutoDLL.dll	0X10002C7A	release_autodll_lock_12_variant_b

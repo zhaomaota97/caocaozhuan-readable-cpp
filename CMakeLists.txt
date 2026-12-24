@@ -7292,6 +7292,16 @@ if(BUILD_TESTING)
     tests/support/autodll_io_init_probe.cpp)
   target_link_libraries(autodll_io_init_probe PRIVATE caocao_core)
 
+  add_executable(autodll_io_cleanup_test tests/autodll_io_cleanup_test.cpp)
+  target_link_libraries(autodll_io_cleanup_test PRIVATE caocao_core)
+  target_compile_definitions(autodll_io_cleanup_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME autodll_io_cleanup COMMAND autodll_io_cleanup_test)
+
+  add_executable(autodll_io_cleanup_probe
+    tests/support/autodll_io_cleanup_probe.cpp)
+  target_link_libraries(autodll_io_cleanup_probe PRIVATE caocao_core)
+
   add_executable(runtime_error_report_test
     tests/runtime_error_report_test.cpp)
   target_link_libraries(runtime_error_report_test PRIVATE caocao_core)

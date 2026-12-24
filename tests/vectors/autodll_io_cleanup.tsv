@@ -1,0 +1,6 @@
+name	slots_hex	counters_hex	capacity	expected
+empty			0	empty trace= capacity=00000000 slots=none chunks=none
+single-empty-chunk	0:400		00000020	single-empty-chunk trace=free:00000400; capacity=00000020 slots=none chunks=0:bd36d7c5
+one-initialized-chunk	0:400	0:1,2:2	00000020	one-initialized-chunk trace=delete:0000040c;delete:00000454;free:00000400; capacity=00000020 slots=none chunks=0:e4349316
+multiple-sparse-chunks	0:400,2:880,3f:11f80	0:1,1f:ffffffff,40:1,7ff:3	00000080	multiple-sparse-chunks trace=delete:0000040c;delete:00000868;free:00000400;delete:0000088c;free:00000880;delete:000123e8;free:00011f80; capacity=00000080 slots=none chunks=0:a9fe6670,2:b8456914,63:502fbb66
+stale-capacity-zero	1:400	21:1	00000000	stale-capacity-zero trace=delete:00000430;free:00000400; capacity=00000000 slots=none chunks=1:7ab84464

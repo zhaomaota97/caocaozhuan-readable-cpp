@@ -1,5 +1,6 @@
 #include <caocao/native/autodll_io_init.hpp>
 
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 
@@ -36,6 +37,10 @@ std::int32_t __stdcall default_set_handle_count(
   return ::SetHandleCount(count);
 }
 
+void __stdcall default_delete_critical_section(void* section) noexcept {
+  ::DeleteCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+}
+
 const AutoDllIoInitializationDependencies kDefaultDependencies = {
     &default_state,
     &default_get_startup_information,
@@ -44,6 +49,8 @@ const AutoDllIoInitializationDependencies kDefaultDependencies = {
     &default_set_handle_count,
     &allocate_autodll_with_new_handler,
     &initialize_autodll_critical_section_and_spin_count,
+    &default_delete_critical_section,
+    &free_autodll_block,
 };
 
 AutoDllIoInitializationDependencies dependencies = kDefaultDependencies;
@@ -177,6 +184,25 @@ std::int32_t __cdecl initialize_autodll_io_handles() noexcept {
 
   (void)hooks.set_handle_count(state.capacity);
   return 0;
+}
+
+void __cdecl destroy_autodll_io_handles() noexcept {
+  auto& hooks = dependencies;
+  auto& state = *hooks.state;
+  for (auto& chunk_pointer : state.chunks) {
+    auto* chunk = handles_in_chunk(chunk_pointer);
+    if (chunk != nullptr) {
+      for (std::uint32_t index = 0; index < kAutoDllIoHandlesPerChunk;
+           ++index) {
+        if (chunk[index].critical_section_initialization_count == 0U) {
+          continue;
+        }
+        hooks.delete_critical_section(chunk[index].critical_section.data());
+      }
+      hooks.free_chunk(chunk);
+      chunk_pointer = nullptr;
+    }
+  }
 }
 
 }  // namespace caocao::native

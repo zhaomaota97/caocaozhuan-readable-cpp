@@ -50,6 +50,9 @@ using AutoDllSetHandleCountEntry = std::int32_t(__stdcall*)(
 using AutoDllAllocateIoChunkEntry = void*(__cdecl*)(std::uint32_t size) noexcept;
 using AutoDllInitializeIoCriticalSectionEntry = std::uint32_t(__stdcall*)(
     void* section, std::uint32_t spin_count) noexcept;
+using AutoDllDeleteIoCriticalSectionEntry = void(__stdcall*)(
+    void* section) noexcept;
+using AutoDllFreeIoChunkEntry = void(__cdecl*)(void* chunk) noexcept;
 
 struct AutoDllIoInitializationDependencies {
   AutoDllIoInitializationState* state;
@@ -59,6 +62,8 @@ struct AutoDllIoInitializationDependencies {
   AutoDllSetHandleCountEntry set_handle_count;
   AutoDllAllocateIoChunkEntry allocate_chunk;
   AutoDllInitializeIoCriticalSectionEntry initialize_critical_section;
+  AutoDllDeleteIoCriticalSectionEntry delete_critical_section;
+  AutoDllFreeIoChunkEntry free_chunk;
 };
 
 AutoDllIoInitializationDependencies&
@@ -77,5 +82,12 @@ void reset_autodll_io_initialization_dependencies() noexcept;
 // allocation or a critical-section initialization fails. A later chunk growth
 // failure leaves the already allocated capacity usable.
 std::int32_t __cdecl initialize_autodll_io_handles() noexcept;
+
+// Native entry 0x10001DC3: scan all 64 pointer-table slots rather than only the
+// active capacity. For every non-null chunk, delete the critical section of
+// each record whose initialization counter is nonzero, release the chunk
+// through AutoDLL's block-release path and clear the table slot. Capacity and
+// record contents outside the selected fields are left unchanged.
+void __cdecl destroy_autodll_io_handles() noexcept;
 
 }  // namespace caocao::native
