@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-lcmap-string-a",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "be012cd2f9eea615e3fba7ce7c976b08c7f53943dd11107d4ddf5d327ba4d974",
+  "vectorCount": 20,
+  "undefinedReturnVectors": [
+    "ansi-map-query-failure"
+  ],
+  "outputSha256": "7fe0ce683a5c4e4c44250cc3ab635ea505e464f828a744ad1599d6f41a12fd80",
+  "functions": [
+    "0x10004FD0"
+  ]
+}

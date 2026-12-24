@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred fifty-five of 2,968 behaviour-bearing native
+Two thousand eight hundred fifty-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 113 functions: 108 in `AutoDLL.dll` and 5 in
+The remaining inventory is 112 functions: 108 in `AutoDLL.dll` and 4 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -406,6 +406,27 @@ python tools\run_koeicda_get_string_type_a_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_get_string_type_a_probe.exe `
   --output reference\manifests\koeicda-get-string-type-a-differential.json
+```
+
+The Koeicda ANSI string-mapping wrapper `___crtLCMapStringA` is
+differential-verified with twenty native snapshots. Coverage includes wide and
+ANSI capability modes, direct ANSI pages, cross-code-page conversion,
+sort-key output and capacity rejection, embedded NUL truncation, default
+locale and code-page substitution, temporary-allocation and conversion
+failures, and native cleanup ordering. Native execution confirmed that the
+sort-key output failure returns the earlier queried count, while the ANSI
+map-query failure returns an uninitialized stack dword that changes between
+runs; that undefined field is explicitly excluded while every defined field is
+compared. The runtime `map_string` default slot now delegates to this
+implementation. All defined snapshots match with output SHA-256
+`7fe0ce683a5c4e4c44250cc3ab635ea505e464f828a744ad1599d6f41a12fd80`.
+
+```powershell
+python tools\run_koeicda_lcmap_string_a_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_lcmap_string_a_probe.exe `
+  --output reference\manifests\koeicda-lcmap-string-a-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

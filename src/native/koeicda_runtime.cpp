@@ -4,6 +4,7 @@
 #include <caocao/native/koeicda_exception_filter.hpp>
 #include <caocao/native/koeicda_runtime_message.hpp>
 #include <caocao/native/koeicda_get_string_type_a.hpp>
+#include <caocao/native/koeicda_lcmap_string_a.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -144,11 +145,11 @@ std::uint32_t __stdcall default_get_ansi_code_page() noexcept {
 int __cdecl default_map_string(
     std::uint32_t locale, std::uint32_t flags, const char* source,
     int source_length, char* destination, int destination_length,
-    std::uint32_t, std::uint32_t) noexcept {
+    std::uint32_t code_page, std::uint32_t invalid_character_error) noexcept {
 #if defined(_WIN32)
-  return ::LCMapStringA(
-      static_cast<LCID>(locale), flags, source, source_length, destination,
-      destination_length);
+  return map_koeicda_string_a(
+      locale, flags, source, source_length, destination, destination_length,
+      code_page, static_cast<int>(invalid_character_error));
 #else
   (void)locale;
   (void)flags;
@@ -156,6 +157,8 @@ int __cdecl default_map_string(
   (void)source_length;
   (void)destination;
   (void)destination_length;
+  (void)code_page;
+  (void)invalid_character_error;
   return 0;
 #endif
 }

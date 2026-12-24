@@ -58,6 +58,7 @@ add_library(caocao_core
   src/native/koeicda_exception_filter.cpp
   src/native/koeicda_convert_code_page.cpp
   src/native/koeicda_get_string_type_a.cpp
+  src/native/koeicda_lcmap_string_a.cpp
   src/native/koeicda_dll_main_crt_startup.cpp
   src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
@@ -4244,6 +4245,19 @@ if(BUILD_TESTING)
     tests/support/koeicda_get_string_type_a_probe.cpp)
   target_link_libraries(koeicda_get_string_type_a_probe PRIVATE caocao_core)
   target_include_directories(koeicda_get_string_type_a_probe PRIVATE tests/support)
+
+  add_executable(koeicda_lcmap_string_a_test
+    tests/koeicda_lcmap_string_a_test.cpp)
+  target_link_libraries(koeicda_lcmap_string_a_test PRIVATE caocao_core)
+  target_include_directories(koeicda_lcmap_string_a_test PRIVATE tests/support)
+  add_test(NAME koeicda_lcmap_string_a
+    COMMAND koeicda_lcmap_string_a_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_lcmap_string_a.tsv)
+
+  add_executable(koeicda_lcmap_string_a_probe
+    tests/support/koeicda_lcmap_string_a_probe.cpp)
+  target_link_libraries(koeicda_lcmap_string_a_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_lcmap_string_a_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)
