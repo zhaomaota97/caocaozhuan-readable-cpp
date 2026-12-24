@@ -166,7 +166,8 @@ AutoDLL.dll	0X10005B71	parse_autodll_locale_long
 AutoDLL.dll	0X10005BF9	get_autodll_ansi_code_page
 AutoDLL.dll	0X10005C3C	convert_autodll_code_page
 AutoDLL.dll	0X10005E05	classify_autodll_locale_character
-AutoDLL.dll	0X10001793	close_autodll_runtime_handle
+AutoDLL.dll	0X10001793	terminate_autodll_thread_state
+AutoDLL.dll	0X100019AA	initialize_autodll_thread_runtime
 AutoDLL.dll	0X10004340	unwind_autodll_local_frame
 AutoDLL.dll	0X100028F4	initialize_autodll_lock_slot
 AutoDLL.dll	0X10002994	acquire_autodll_lock

@@ -11,8 +11,8 @@ const getProcAddressSlot = base.add(0x7030);
 const getModuleHandleSlot = base.add(0x7034);
 const setLastErrorSlot = base.add(0x7044);
 const rtlUnwindSlot = base.add(0x70bc);
-const closeHandleSlot = base.add(0xa188);
-const runtimeHandle = base.add(0x9068);
+const freeFlsSlot = base.add(0xa188);
+const flsIndex = base.add(0x9068);
 const lockTableBase = base.add(0x91c0);
 const lockStorageBase = base.add(0xa2a0);
 const heapType = base.add(0xa138);
@@ -106,10 +106,9 @@ const invalidParameter = new NativeCallback(parameter => {
 const unwindLockInitialization = new NativeCallback((disposition, frame) => {
   addEvent('cleanup');
 }, 'void', ['int32', 'pointer'], 'mscdecl');
-const closeHandle = new NativeCallback(handle => {
-  addEvent('close:' + hex32(handle));
-  return 1;
-}, 'uint32', ['uint32'], 'stdcall');
+const freeFls = new NativeCallback(index => {
+  addEvent('fls-free:' + hex32(index));
+}, 'void', ['uint32'], 'stdcall');
 const rtlUnwind = new NativeCallback((targetFrame, targetIp, record, value) => {
   const ipText = targetIp.equals(base.add(0x4358))
                      ? 'continuation' : hex32(offsetOf(targetIp));
@@ -156,7 +155,7 @@ raiseSpinStub.writeByteArray(raiseSpinCode);
 keepAlive.push(leaveCriticalSection, enterCriticalSection,
                initializeCriticalSection, deleteCriticalSection,
                freeLockStorage, allocateLockStorage, getLastError,
-               invalidParameter, unwindLockInitialization, closeHandle,
+               invalidParameter, unwindLockInitialization, freeFls,
                rtlUnwind, getModuleHandle, getProcAddress, setLastError,
                initializeSpin, initializeWithoutSpin);
 
@@ -306,10 +305,10 @@ function callOperation(operation) {
             ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall')(
                 pointerAt(rtlFields[0]), pointerAt(rtlFields[1]),
                 pointerAt(rtlFields[2]), pointerAt(rtlFields[3])));
-  } else if (operation.startsWith('setHandle:')) {
-    runtimeHandle.writeU32(parseInt(operation.slice(10), 16) >>> 0);
-  } else if (operation === 'closeRuntimeHandle') {
-    callWithPatchedPointer(closeHandleSlot, closeHandle,
+  } else if (operation.startsWith('setFlsIndex:')) {
+    flsIndex.writeU32(parseInt(operation.slice(12), 16) >>> 0);
+  } else if (operation === 'terminateThreadState') {
+    callWithPatchedPointer(freeFlsSlot, freeFls,
         () => new NativeFunction(base.add(0x1793), 'void', [], 'mscdecl')());
   } else if (operation.startsWith('localUnwind:')) {
     callWithPatchedPointer(rtlUnwindSlot, rtlUnwind,
@@ -335,7 +334,7 @@ try {
     initializeSpinResult = 1;
     lastError = Memory.alloc(4);
     lastError.writeU32(0);
-    runtimeHandle.writeU32(0xffffffff);
+    flsIndex.writeU32(0xffffffff);
     const buffer = Memory.alloc(0x1000);
     currentBuffer = buffer;
     buffer.writeByteArray(new Uint8Array(0x1000).fill(0x5a));
@@ -351,8 +350,8 @@ try {
     }
     const row = vector.name + ' returns=' +
         (result === 0xffffffff ? '-' : hex32(result)) + ' events=' + events +
-        ' state=' + lockStateText() + ' handle=' +
-        hex32(runtimeHandle.readU32()) + ' errno=' +
+        ' state=' + lockStateText() + ' fls=' +
+        hex32(flsIndex.readU32()) + ' errno=' +
         hex32(lastError.readU32());
     send({progress: vector.name + ':done'});
     return row;

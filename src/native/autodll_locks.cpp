@@ -15,7 +15,7 @@ struct alignas(8) AutoDllLockStorage {
 };
 
 AutoDllLockState default_state{};
-std::uint32_t default_runtime_handle = 0xFFFFFFFFU;
+std::int32_t default_fls_index = -1;
 
 void __stdcall default_enter_critical_section(void*) noexcept {}
 
@@ -46,8 +46,8 @@ void __cdecl default_invalid_parameter(std::uint32_t) noexcept {}
 void __cdecl default_unwind_lock_initialization(
     std::int32_t, void*) noexcept {}
 
-std::uint32_t __stdcall default_close_handle(std::uint32_t) noexcept {
-  return 1;
+void __stdcall default_free_fls(std::uint32_t index) noexcept {
+  ::FlsFree(static_cast<DWORD>(index));
 }
 
 void __cdecl default_local_unwind_continuation() noexcept {}
@@ -87,9 +87,9 @@ const AutoDllLockDependencies kDefaultDependencies = {
     &default_get_last_error,
     &default_invalid_parameter,
     &default_unwind_lock_initialization,
-    &default_close_handle,
+    &default_free_fls,
     &default_rtl_unwind,
-    &default_runtime_handle,
+    &default_fls_index,
     &default_local_unwind_continuation,
     &default_get_module_handle,
     &default_get_proc_address,
@@ -110,7 +110,7 @@ void reset_autodll_lock_dependencies() noexcept {
   for (auto& storage : default_state.section_storage) storage.fill(0);
   default_state.heap_type = 0;
   default_state.resolved_initialize_critical_section = 0;
-  default_runtime_handle = 0xFFFFFFFFU;
+  default_fls_index = -1;
   dependencies = kDefaultDependencies;
 }
 
@@ -225,11 +225,11 @@ void destroy_autodll_lock_table() noexcept {
   }
 }
 
-void close_autodll_runtime_handle() noexcept {
-  const auto handle = *dependencies.runtime_handle;
-  if (handle != 0xFFFFFFFFU) {
-    dependencies.close_handle(handle);
-    *dependencies.runtime_handle = 0xFFFFFFFFU;
+void terminate_autodll_thread_state() noexcept {
+  const auto index = *dependencies.fls_index;
+  if (index != -1) {
+    dependencies.free_fls(static_cast<std::uint32_t>(index));
+    *dependencies.fls_index = -1;
   }
   destroy_autodll_lock_table();
 }

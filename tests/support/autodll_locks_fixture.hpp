@@ -53,7 +53,7 @@ inline std::uint32_t rtl_target_frame = 0xFFFFFFFFU;
 inline std::uint32_t rtl_target_ip = 0xFFFFFFFFU;
 inline std::uint32_t rtl_exception_record = 0xFFFFFFFFU;
 inline std::uint32_t rtl_return_value = 0xFFFFFFFFU;
-inline std::uint32_t runtime_handle = 0xFFFFFFFFU;
+inline std::int32_t fls_index = -1;
 inline std::uint32_t last_error = 0;
 inline std::uint32_t allocation_cursor = 0x300;
 inline bool allocation_fails = false;
@@ -152,10 +152,8 @@ inline void __cdecl record_unwind_lock_initialization(
   add_event("cleanup");
 }
 
-inline std::uint32_t __stdcall record_close_handle(
-    std::uint32_t handle) noexcept {
-  add_event("close:" + hex32(handle));
-  return 1;
+inline void __stdcall record_free_fls(std::uint32_t index) noexcept {
+  add_event("fls-free:" + hex32(index));
 }
 
 inline void __stdcall record_rtl_unwind(
@@ -311,11 +309,11 @@ inline std::uint32_t call_operation(const std::string& operation) {
                        pointer_at(rtl_target_ip),
                        pointer_at(rtl_exception_record),
                        pointer_at(rtl_return_value));
-  } else if (operation.rfind("setHandle:", 0) == 0) {
-    runtime_handle = static_cast<std::uint32_t>(std::stoul(
-        operation.substr(10), nullptr, 16));
-  } else if (operation == "closeRuntimeHandle") {
-    close_autodll_runtime_handle();
+  } else if (operation.rfind("setFlsIndex:", 0) == 0) {
+    fls_index = static_cast<std::int32_t>(std::stoul(
+        operation.substr(12), nullptr, 16));
+  } else if (operation == "terminateThreadState") {
+    terminate_autodll_thread_state();
   } else if (operation.rfind("localUnwind:", 0) == 0) {
     unwind_autodll_local_frame(pointer_at(static_cast<std::uint32_t>(
         std::stoul(operation.substr(12), nullptr, 16))));
@@ -366,7 +364,7 @@ inline std::string run(const AutoDllLockVector& vector) {
   detail::rtl_target_ip = 0xFFFFFFFFU;
   detail::rtl_exception_record = 0xFFFFFFFFU;
   detail::rtl_return_value = 0xFFFFFFFFU;
-  detail::runtime_handle = 0xFFFFFFFFU;
+  detail::fls_index = -1;
   detail::last_error = 0;
   detail::allocation_cursor = 0x300;
   detail::allocation_fails = false;
@@ -393,9 +391,9 @@ inline std::string run(const AutoDllLockVector& vector) {
   dependencies.invalid_parameter = &detail::record_invalid_parameter;
   dependencies.unwind_lock_initialization =
       &detail::record_unwind_lock_initialization;
-  dependencies.close_handle = &detail::record_close_handle;
+  dependencies.free_fls = &detail::record_free_fls;
   dependencies.rtl_unwind = &detail::record_rtl_unwind;
-  dependencies.runtime_handle = &detail::runtime_handle;
+  dependencies.fls_index = &detail::fls_index;
   dependencies.local_unwind_continuation =
       &detail::local_unwind_continuation;
   dependencies.get_module_handle = &detail::record_get_module_handle;
@@ -420,7 +418,8 @@ inline std::string run(const AutoDllLockVector& vector) {
          << (result == 0xFFFFFFFFU ? "-" : detail::hex32(result))
          << " events=" << detail::events
          << " state=" << detail::lock_state_text()
-         << " handle=" << detail::hex32(detail::runtime_handle)
+         << " fls=" << detail::hex32(
+                static_cast<std::uint32_t>(detail::fls_index))
          << " errno=" << detail::hex32(detail::last_error);
   reset_autodll_lock_dependencies();
   return output.str();

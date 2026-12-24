@@ -1,0 +1,8 @@
+name	lock_result	module	fls_get	preinstalled_fls	index_result	record	set_result	thread_id
+lock_table_failure	0	present	present	absent	00000001	present	success	12345678
+fls_success	1	present	present	absent	00000005	present	success	12345678
+fls_fallback	1	present	absent	absent	00000006	present	success	12345678
+module_missing_uses_existing_slots	1	absent	present	present	00000007	present	success	87654321
+index_failure	1	present	present	absent	FFFFFFFF	present	success	12345678
+record_failure	1	present	present	absent	00000009	absent	success	12345678
+set_failure	1	present	present	absent	0000000A	present	failure	12345678

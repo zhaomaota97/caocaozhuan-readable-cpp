@@ -3,10 +3,10 @@
   "suite": "autodll-lock-wrappers",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "c4735cfcea4d838af395db3810cdf48a94a91915bb846f4a7af338e289b7d3fb",
-  "nativeExceptionProbeSha256": "e5420ef9a24cce135e7df075eed8222369af7da471e56532a55ab06e9f011bea",
+  "cxxProbeSha256": "3eb5afa5f1ef990e3ef4f22bbbcb72b4f67d016aec7f732cd10b267dd4672cc8",
+  "nativeExceptionProbeSha256": "3cb75f6067b420ecf5a9e10ae083efd856dd424f43f52545a6ead4bff08e8471",
   "vectorCount": 40,
-  "outputSha256": "44c19af2253bc5b3668e1ad90ca8f04d41d102c29c2a7a5c8bfafd5e39bd2ed5",
+  "outputSha256": "0709387d51817dcec5717f67c97ddf2eca05b950fcdf755515ae1754dd876e7a",
   "functions": [
     "0x10001613",
     "0x10002841",

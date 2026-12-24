@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
   const auto result = initialize(section_buffer.data() + 0x400U, 0xFA0U);
   std::cout << "initialize_spin_no_memory returns=" << hex32(result)
             << " events=" << events
-            << " state=locks=none handle=ffffffff errno="
+      << " state=locks=none fls=ffffffff errno="
             << hex32(last_error) << '\n';
   return result == 0U && last_error == 8U ? 0 : 3;
 }

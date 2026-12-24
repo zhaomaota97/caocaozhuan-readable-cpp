@@ -33,13 +33,12 @@ using AutoDllDeleteCriticalSectionEntry = void(__stdcall*)(
 using AutoDllFreeLockStorageEntry = void(__cdecl*)(void* allocation) noexcept;
 using AutoDllAllocateLockStorageEntry = void*(__cdecl*)(
     std::uint32_t size) noexcept;
-using AutoDllGetLastErrorEntry = std::uint32_t*(__cdecl*)() noexcept;
+using AutoDllCrtLastErrorEntry = std::uint32_t*(__cdecl*)() noexcept;
 using AutoDllInvalidParameterEntry = void(__cdecl*)(
     std::uint32_t parameter) noexcept;
 using AutoDllUnwindLockInitializationEntry = void(__cdecl*)(
     std::int32_t disposition, void* frame) noexcept;
-using AutoDllCloseHandleEntry = std::uint32_t(__stdcall*)(
-    std::uint32_t handle) noexcept;
+using AutoDllFlsFreeEntry = void(__stdcall*)(std::uint32_t index) noexcept;
 using AutoDllRtlUnwindEntry = void(__stdcall*)(
     void* target_frame, void* target_ip, void* exception_record,
     void* return_value) noexcept;
@@ -61,12 +60,12 @@ struct AutoDllLockDependencies {
   AutoDllDeleteCriticalSectionEntry delete_critical_section;
   AutoDllFreeLockStorageEntry free_lock_storage;
   AutoDllAllocateLockStorageEntry allocate_lock_storage;
-  AutoDllGetLastErrorEntry get_last_error;
+  AutoDllCrtLastErrorEntry get_last_error;
   AutoDllInvalidParameterEntry invalid_parameter;
   AutoDllUnwindLockInitializationEntry unwind_lock_initialization;
-  AutoDllCloseHandleEntry close_handle;
+  AutoDllFlsFreeEntry free_fls;
   AutoDllRtlUnwindEntry rtl_unwind;
-  std::uint32_t* runtime_handle;
+  std::int32_t* fls_index;
   void* local_unwind_continuation;
   AutoDllGetModuleHandleEntry get_module_handle;
   AutoDllGetProcAddressEntry get_proc_address;
@@ -78,9 +77,9 @@ struct AutoDllLockDependencies {
 AutoDllLockDependencies& autodll_lock_dependencies() noexcept;
 void reset_autodll_lock_dependencies() noexcept;
 
-// Native entry 0x10001793: close the cached runtime handle when valid, mark the
-// handle closed, then tail-call the complete two-pass lock-table teardown.
-void close_autodll_runtime_handle() noexcept;
+// Native entry 0x10001793: release the cached FLS slot when valid, mark the
+// slot unavailable, then tail-call the complete two-pass lock-table teardown.
+void terminate_autodll_thread_state() noexcept;
 
 // Native entry 0x10004340: request a local unwind to the native continuation
 // address with null exception-record and return-value arguments.
