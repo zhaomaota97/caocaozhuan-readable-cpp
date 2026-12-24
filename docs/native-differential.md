@@ -11943,3 +11943,28 @@ python tools\run_initialize_probabilistic_action_candidate_values_differential.p
   --output verification\initialize-probabilistic-action-candidate-values.json
 ```
 
+The scored probabilistic initializer
+`initialize_scored_probabilistic_action_candidate_values` (`0x00423549`) passes
+13 native snapshots. The quiet worker records selection, validation, candidate
+filtering, probability, candidate unit action, action priority, effect and
+condition queries, selection weights, visual preparation and presentation
+preparation. Coverage includes FF selection, validation rejection, empty and
+five-entry candidate lists, zero and nonzero parameters, all parameter bits,
+successful and failed probabilities, mixed lists, independent action indices
+and scores, repeated reads whose second result is retained directly, equality,
+preserved larger maxima, high unsigned values and disabled chain endpoints.
+Native execution confirms that failed availability does not skip candidate
+scoring or maximum updates. Every callback order and argument, fixed record
+pointer, score, availability byte, maximum, weight and enabled dword matches
+the shipped executable. The focused C++ test passes all 13 snapshots. Output
+SHA-256 is
+`b31e424cc83a3d42cb794cdf0d498ee4dab07c4913ee7615c7664addbea02750`.
+
+```powershell
+python tools\run_initialize_scored_probabilistic_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_scored_probabilistic_action_candidate_values_probe.exe `
+  --output verification\initialize-scored-probabilistic-action-candidate-values.json
+```
+
