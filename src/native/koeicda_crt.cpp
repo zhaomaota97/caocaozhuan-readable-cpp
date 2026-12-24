@@ -90,6 +90,32 @@ int __stdcall default_tls_set(std::uint32_t, void*) noexcept {
   return 0;
 }
 
+void* __cdecl default_calloc_memory(
+    std::uint32_t count, std::uint32_t size) noexcept {
+  return std::calloc(count, size);
+}
+
+void* __cdecl default_allocate_memory(std::uint32_t size) noexcept {
+  return std::malloc(size);
+}
+
+std::uint32_t __stdcall default_get_last_error() noexcept {
+  return 0;
+}
+
+void __stdcall default_set_last_error(std::uint32_t) noexcept {}
+
+std::uint32_t __stdcall default_get_current_thread_id() noexcept {
+  return 0;
+}
+
+int __stdcall default_initialize_critical_section(
+    void*, std::uint32_t) noexcept {
+  return 1;
+}
+
+void __stdcall default_enter_critical_section(void*) noexcept {}
+
 void __cdecl default_free_memory(void* pointer) noexcept {
   std::free(pointer);
 }
@@ -150,6 +176,13 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_delete_thread_locks,
     &default_tls_get,
     &default_tls_set,
+    &default_calloc_memory,
+    &default_allocate_memory,
+    &default_get_last_error,
+    &default_set_last_error,
+    &default_get_current_thread_id,
+    &default_initialize_critical_section,
+    &default_enter_critical_section,
     &default_free_thread_data,
     &default_delete_critical_section,
     &default_free_memory,
@@ -251,7 +284,7 @@ void __cdecl release_crt_lock_10_alias() noexcept {
 // forwards it unchanged to LeaveCriticalSection.
 void __cdecl release_indexed_critical_section(int index) noexcept {
   dependencies.leave_critical_section(
-      dependencies.critical_sections[static_cast<std::size_t>(index) * 2U]);
+      dependencies.lock_table[static_cast<std::size_t>(index)].critical_section);
 }
 
 // 0x10001460 walks [begin,end) pointer by pointer, invoking only non-null
@@ -426,6 +459,90 @@ void __cdecl terminate_runtime_heap() noexcept {
         dependencies.heap_handle, 0, heap.allocation);
   }
   dependencies.destroy_heap(dependencies.heap_handle);
+}
+
+// 0x100015FE preserves GetLastError around TLS lookup, allocates a zeroed
+// 0x8C-byte thread record when absent and installs it through TlsSetValue.
+KoeicdaThreadData* __cdecl get_thread_data_record() noexcept {
+  const auto saved_error = dependencies.get_last_error();
+  auto* data = static_cast<KoeicdaThreadData*>(
+      dependencies.tls_get(dependencies.tls_index));
+  if (data == nullptr) {
+    data = static_cast<KoeicdaThreadData*>(
+        dependencies.calloc_memory(1, 0x8C));
+    if (data != nullptr && dependencies.tls_set(dependencies.tls_index, data)) {
+      data->initializer_address = kThreadInitializerAddress;
+      data->random_seed = kInitialRandomSeed;
+      data->thread_handle = 0xFFFFFFFFU;
+      data->thread_id = dependencies.get_current_thread_id();
+    } else {
+      terminate_with_runtime_error(0x10);
+    }
+  }
+  dependencies.set_last_error(saved_error);
+  return data;
+}
+
+// 0x10002681 creates critical sections only for lock-table entries whose
+// secondary word is one and clears a slot when creation fails.
+int __cdecl initialize_lock_table() noexcept {
+  auto* storage = dependencies.lock_storage.bytes.data();
+  for (std::size_t index = 0; index < dependencies.lock_table.size(); ++index) {
+    auto& slot = dependencies.lock_table[index];
+    if (slot.dynamically_allocated != 1) continue;
+    if (storage == dependencies.lock_storage.bytes.data() +
+                       dependencies.lock_storage.bytes.size()) {
+      slot.critical_section = nullptr;
+      return 0;
+    }
+    slot.critical_section = storage;
+    storage += KoeicdaCrtLockStorage::slot_size;
+    if (!dependencies.initialize_critical_section(
+            slot.critical_section, 4000)) {
+      slot.critical_section = nullptr;
+      return 0;
+    }
+  }
+  return 1;
+}
+
+// 0x10002734 allocates and initializes one missing lock while holding lock 10,
+// releasing a raced allocation and reporting ENOMEM on either failure path.
+int __cdecl initialize_lock_slot(int index) noexcept {
+  if (index < 0 || index >= static_cast<int>(dependencies.lock_table.size())) {
+    return 0;
+  }
+  auto& slot = dependencies.lock_table[static_cast<std::size_t>(index)];
+  if (slot.critical_section != nullptr) return 1;
+  void* memory = dependencies.allocate_memory(0x18);
+  if (memory == nullptr) {
+    *thread_error_number() = 12;
+    return 0;
+  }
+  dependencies.lock(10);
+  if (slot.critical_section == nullptr) {
+    if (!dependencies.initialize_critical_section(memory, 4000)) {
+      dependencies.free_memory(memory);
+      *thread_error_number() = 12;
+      dependencies.unlock(10);
+      return 0;
+    }
+    slot.critical_section = memory;
+  } else {
+    dependencies.free_memory(memory);
+  }
+  dependencies.unlock(10);
+  return 1;
+}
+
+// 0x100027D4 lazily creates the requested lock, raises runtime error 0x11 when
+// creation fails and otherwise enters the selected critical section.
+void __cdecl acquire_crt_lock(int index) noexcept {
+  auto& slot = dependencies.lock_table[static_cast<std::size_t>(index)];
+  if (slot.critical_section == nullptr && initialize_lock_slot(index) == 0) {
+    terminate_with_runtime_error(0x11);
+  }
+  dependencies.enter_critical_section(slot.critical_section);
 }
 
 }  // namespace caocao::native

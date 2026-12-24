@@ -7,12 +7,16 @@
 namespace caocao::native {
 
 struct KoeicdaThreadData {
-  std::array<std::uint32_t, 5> reserved_before_random_seed;
+  std::uint32_t thread_id;
+  std::uint32_t thread_handle;
+  std::array<std::uint32_t, 3> reserved_before_random_seed;
   std::uint32_t random_seed;
   std::array<std::uint8_t, 0x3c> reserved_before_initializer;
   std::uint32_t initializer_address;
 };
 
+static_assert(offsetof(KoeicdaThreadData, thread_id) == 0x00);
+static_assert(offsetof(KoeicdaThreadData, thread_handle) == 0x04);
 static_assert(offsetof(KoeicdaThreadData, random_seed) == 0x14);
 static_assert(offsetof(KoeicdaThreadData, initializer_address) == 0x54);
 static_assert(sizeof(KoeicdaThreadData) == 0x58);
@@ -40,6 +44,15 @@ using KoeicdaTlsFreeEntry = void(__cdecl*)(std::uint32_t index) noexcept;
 using KoeicdaTlsGetEntry = void*(__stdcall*)(std::uint32_t index) noexcept;
 using KoeicdaTlsSetEntry = int(__stdcall*)(
     std::uint32_t index, void* value) noexcept;
+using KoeicdaCallocEntry = void*(__cdecl*)(
+    std::uint32_t count, std::uint32_t size) noexcept;
+using KoeicdaMallocEntry = void*(__cdecl*)(std::uint32_t size) noexcept;
+using KoeicdaGetLastErrorEntry = std::uint32_t(__stdcall*)() noexcept;
+using KoeicdaSetLastErrorEntry = void(__stdcall*)(std::uint32_t error) noexcept;
+using KoeicdaGetCurrentThreadIdEntry = std::uint32_t(__stdcall*)() noexcept;
+using KoeicdaInitializeCriticalSectionEntry = int(__stdcall*)(
+    void* section, std::uint32_t spin_count) noexcept;
+using KoeicdaEnterCriticalSectionEntry = void(__stdcall*)(void* section) noexcept;
 using KoeicdaFreeEntry = void(__cdecl*)(void* pointer) noexcept;
 using KoeicdaFreeThreadDataEntry = void(__stdcall*)(void* pointer) noexcept;
 using KoeicdaHeapCreateEntry = void*(__stdcall*)(
@@ -59,6 +72,18 @@ struct KoeicdaSmallBlockHeapState {
   std::uint32_t region_size;
   void* current_group;
   std::uint32_t group_capacity;
+};
+
+struct KoeicdaCrtLockSlot {
+  void* critical_section;
+  std::uint32_t dynamically_allocated;
+};
+
+struct KoeicdaCrtLockStorage {
+  // 0x10008A88..0x10008D9F backs 33 static critical sections.
+  static constexpr std::size_t static_slot_count = 33;
+  static constexpr std::size_t slot_size = 0x18;
+  std::array<std::uint8_t, static_slot_count * slot_size> bytes;
 };
 
 struct KoeicdaCrtDependencies {
@@ -86,6 +111,13 @@ struct KoeicdaCrtDependencies {
   KoeicdaCrtTerminator delete_thread_locks;
   KoeicdaTlsGetEntry tls_get;
   KoeicdaTlsSetEntry tls_set;
+  KoeicdaCallocEntry calloc_memory;
+  KoeicdaMallocEntry allocate_memory;
+  KoeicdaGetLastErrorEntry get_last_error;
+  KoeicdaSetLastErrorEntry set_last_error;
+  KoeicdaGetCurrentThreadIdEntry get_current_thread_id;
+  KoeicdaInitializeCriticalSectionEntry initialize_critical_section;
+  KoeicdaEnterCriticalSectionEntry enter_critical_section;
   KoeicdaFreeThreadDataEntry free_thread_data;
   KoeicdaCriticalSectionEntry delete_critical_section;
   KoeicdaFreeEntry free_memory;
@@ -96,7 +128,8 @@ struct KoeicdaCrtDependencies {
   KoeicdaHeapFreeEntry free_heap;
   KoeicdaHeapSelectEntry select_heap_type;
   std::uint32_t heap_mode;
-  std::array<void*, 36> critical_sections;
+  std::array<KoeicdaCrtLockSlot, 36> lock_table;
+  KoeicdaCrtLockStorage lock_storage;
 };
 
 KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept;
@@ -178,5 +211,18 @@ int __cdecl initialize_runtime_heap(int reserve_flag) noexcept;
 // Native entry 0x10002134: release small-block regions and destroy the runtime
 // heap.
 void __cdecl terminate_runtime_heap() noexcept;
+
+// Native entry 0x100015FE: resolve or lazily allocate the current CRT thread
+// record while preserving the caller's last-error value.
+KoeicdaThreadData* __cdecl get_thread_data_record() noexcept;
+
+// Native entry 0x10002681: initialize every statically requested CRT lock.
+int __cdecl initialize_lock_table() noexcept;
+
+// Native entry 0x10002734: lazily initialize one CRT lock slot.
+int __cdecl initialize_lock_slot(int index) noexcept;
+
+// Native entry 0x100027D4: initialize a missing lock and enter it.
+void __cdecl acquire_crt_lock(int index) noexcept;
 
 }  // namespace caocao::native

@@ -4,7 +4,9 @@ import csv
 import hashlib
 import json
 import subprocess
+import tempfile
 import threading
+import sys
 from pathlib import Path
 
 import frida
@@ -25,6 +27,7 @@ FUNCTIONS = [
     '0x100013EB', '0x1000141E', '0x10002A88', '0x10002FA5',
     '0x10001927', '0x100019EF', '0x10001478', '0x100015CE',
     '0x100017B6', '0x10001BFE', '0x100020E3', '0x10002134',
+    '0x100015FE', '0x10002681', '0x10002734', '0x100027D4',
 ]
 
 
@@ -57,7 +60,7 @@ def reference_digest():
   raise RuntimeError('Koeicda.dll is absent from the reference manifest')
 
 
-def run_native_batch(vectors, host, dll, detour_onexit):
+def run_native_batch(vectors, host, dll, detour_onexit, trace=False):
   finished = threading.Event()
   payloads = []
   errors = []
@@ -75,6 +78,8 @@ def run_native_batch(vectors, host, dll, detour_onexit):
         finished.set()
       elif 'progress' in payload:
         progress.append(payload['progress'])
+        if trace:
+          print('NATIVE:', payload['progress'], file=sys.stderr, flush=True)
       elif payload.get('done'):
         payloads.append(payload)
         finished.set()
@@ -113,7 +118,7 @@ def run_native_batch(vectors, host, dll, detour_onexit):
       pass
 
 
-def run_native(vectors, host, dll):
+def run_native(vectors, host, dll, trace=False):
   rows_by_name = {}
   for detour_onexit in (True, False):
     batch = [vector for vector in vectors
@@ -121,7 +126,7 @@ def run_native(vectors, host, dll):
              detour_onexit]
     if not batch:
       continue
-    rows = run_native_batch(batch, host, dll, detour_onexit)
+    rows = run_native_batch(batch, host, dll, detour_onexit, trace)
     if len(rows) != len(batch):
       raise RuntimeError('Koeicda runtime differential row count mismatch')
     rows_by_name.update(zip((vector['name'] for vector in batch), rows))
@@ -134,7 +139,10 @@ def main():
   parser.add_argument('--host', type=Path, required=True)
   parser.add_argument('--cxx-probe', type=Path, required=True)
   parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+  parser.add_argument(
+      '--only', help='comma-separated vector names to execute')
   parser.add_argument('--output', type=Path)
+  parser.add_argument('--trace', action='store_true')
   args = parser.parse_args()
 
   dll = args.dll.resolve()
@@ -142,14 +150,36 @@ def main():
   probe = args.cxx_probe.resolve()
   vectors_path = args.vectors.resolve()
   vectors = load_vectors(vectors_path)
+  if args.only:
+    selected = set(args.only.split(','))
+    vectors = [vector for vector in vectors if vector['name'] in selected]
+    missing = selected - {vector['name'] for vector in vectors}
+    if missing:
+      raise ValueError('unknown vector names: %s' % ', '.join(sorted(missing)))
   digest = hashlib.sha256(dll.read_bytes()).hexdigest()
   if digest != reference_digest():
     raise ValueError('Koeicda.dll digest does not match the reference manifest')
 
-  native_rows = run_native(vectors, host, dll)
-  completed = subprocess.run(
-      [str(probe), str(vectors_path)], check=True, capture_output=True,
-      text=True, encoding='utf-8')
+  native_rows = run_native(vectors, host, dll, args.trace)
+  with tempfile.TemporaryDirectory(prefix='koeicda-runtime-') as temp_dir:
+    probe_vectors_path = vectors_path
+    if args.only:
+      probe_vectors_path = Path(temp_dir) / 'selected.tsv'
+      selected_names = {vector['name'] for vector in vectors}
+      with vectors_path.open(newline='', encoding='utf-8') as source:
+        reader = csv.DictReader(source, delimiter='\t')
+        with probe_vectors_path.open(
+            'w', newline='', encoding='utf-8') as target:
+          writer = csv.DictWriter(
+              target, fieldnames=reader.fieldnames, delimiter='\t',
+              lineterminator='\n')
+          writer.writeheader()
+          for row in reader:
+            if row['name'] in selected_names:
+              writer.writerow(row)
+    completed = subprocess.run(
+        [str(probe), str(probe_vectors_path)], check=True,
+        capture_output=True, text=True, encoding='utf-8')
   cxx_rows = completed.stdout.splitlines()
   if cxx_rows != native_rows:
     for vector, cxx, native in zip(vectors, cxx_rows, native_rows):

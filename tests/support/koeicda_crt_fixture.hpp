@@ -180,7 +180,7 @@ inline void call_operation(const std::string& operation) {
     if (fields.size() != 2 || fields[0] >= 18 || fields[1] >= 32) {
       throw std::runtime_error("invalid indexed-section vector");
     }
-    koeicda_crt_dependencies().critical_sections[fields[0] * 2] =
+    koeicda_crt_dependencies().lock_table[fields[0]].critical_section =
         critical_section_storage.data() + fields[1];
   } else if (operation.rfind("unlockIndexed:", 0) == 0) {
     release_indexed_critical_section(static_cast<int>(
@@ -210,7 +210,7 @@ inline std::string run(const Vector& vector) {
   hooks.exit = &detail::record_exit;
   hooks.get_thread_data = &detail::record_get_thread_data;
   hooks.leave_critical_section = &detail::record_leave_critical_section;
-  hooks.critical_sections.fill(nullptr);
+  hooks.lock_table.fill({});
 
   std::size_t start = 0;
   while (start < vector.operations.size()) {

@@ -4,6 +4,8 @@ const dllPath = __DLL_PATH__;
 const vectors = __VECTORS__;
 const module = Module.load(dllPath);
 const base = module.base;
+const lockTableBase = base.add(0x8190);
+const lockStorageBase = base.add(0x8a88);
 const keepAlive = [];
 const detourOnexit = __DETOUR_ONEXIT__;
 let events = '';
@@ -11,6 +13,7 @@ let returns = '';
 let allocationIndex = 0;
 let currentVector = null;
 let currentBuffer = null;
+let currentBufferSize = 0;
 let xcptResult = 0;
 let multibyteCodePageResult = 0;
 let runtimeModulePresent = 0;
@@ -25,6 +28,16 @@ let ioBlockPresent = 0;
 let ioMarkerPresent = 0;
 let heapCreatePresent = 0;
 let heapModeResult = 0;
+let ptdLastError = 0;
+let ptdThreadId = 0;
+let ptdCallocPresent = 0;
+let ptdTlsSetSuccess = 0;
+let threadRecordOffset = 0x100;
+let tlsRecordOffset = 0x20;
+let lockInitFailureIndex = 0xffffffff;
+let lockEntryStubInstalled = false;
+let unlockEntryStubInstalled = false;
+let lockAllocationMode = false;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -60,6 +73,14 @@ function stateHash(address, length) {
   return hex32(hash);
 }
 
+function lockSectionOffset(section) {
+  if (section.compare(lockStorageBase) >= 0 &&
+      section.compare(lockStorageBase.add(36 * 0x18)) < 0) {
+    return section.sub(lockStorageBase).toInt32();
+  }
+  return section.sub(currentBuffer).toInt32();
+}
+
 const unlock = new NativeCallback(number => {
   addEvent('unlock:' + hex32(number));
 }, 'void', ['int'], 'mscdecl');
@@ -79,10 +100,13 @@ const newHandler = new NativeCallback(size => {
   return currentVector.newHandlerResult >>> 0;
 }, 'uint32', ['uint32'], 'mscdecl');
 const allocation = new NativeCallback(size => {
-  addEvent('allocate:' + hex32(size));
+  addEvent((lockAllocationMode ? 'malloc-lock:' : 'allocate:') +
+           hex32(size));
   const index = allocationIndex++;
   if (index >= currentVector.allocationResults.length) return ptr(0);
-  return ptr(currentVector.allocationResults[index]);
+  const result = currentVector.allocationResults[index] >>> 0;
+  return lockAllocationMode && result < currentBufferSize
+      ? currentBuffer.add(result) : ptr(result);
 }, 'pointer', ['uint32'], 'mscdecl');
 const cookieFailure = new NativeCallback(() => {
   addEvent('cookie-failure');
@@ -162,12 +186,12 @@ const deleteThreadLocks = new NativeCallback(() => {
 }, 'void', [], 'mscdecl');
 const tlsGet = new NativeCallback(index => {
   addEvent('tls-get:' + hex32(index));
-  return tlsRecordPresent ? currentBuffer.add(0x20) : ptr(0);
+  return tlsRecordPresent ? currentBuffer.add(tlsRecordOffset) : ptr(0);
 }, 'pointer', ['uint32'], 'stdcall');
 const tlsSet = new NativeCallback((index, value) => {
   addEvent('tls-set:' + hex32(index) + ':' +
            (value.isNull() ? 'null' : hex32(value.sub(currentBuffer).toInt32())));
-  return value.isNull() ? 1 : 0;
+  return value.isNull() ? 1 : ptdTlsSetSuccess;
 }, 'int', ['uint32', 'pointer'], 'stdcall');
 const freeThreadData = new NativeCallback(pointer => {
   addEvent('free-thread:' +
@@ -181,6 +205,10 @@ const deleteCriticalSection = new NativeCallback(section => {
 const freeMemory = new NativeCallback(pointer => {
   addEvent('free-memory:' + hex32(pointer.sub(currentBuffer).toInt32()));
 }, 'void', ['pointer'], 'mscdecl');
+const freeLockMemory = new NativeCallback((heap, flags, pointer) => {
+  addEvent('free-memory:' + hex32(pointer.sub(currentBuffer).toInt32()));
+  return 1;
+}, 'int', ['pointer', 'uint32', 'pointer'], 'stdcall');
 const createHeap = new NativeCallback((exclusive, reserve, commit) => {
   addEvent('create-heap:' + hex32(exclusive) + ':' + hex32(reserve) + ':' +
            hex32(commit));
@@ -200,6 +228,31 @@ const freeHeap = new NativeCallback((heap, flags, pointer) => {
            hex32(pointer.sub(currentBuffer).toInt32()));
   return 1;
 }, 'int', ['pointer', 'uint32', 'pointer'], 'stdcall');
+const getLastError = new NativeCallback(() => {
+  addEvent('get-last-error');
+  return ptdLastError >>> 0;
+}, 'uint32', [], 'stdcall');
+const setLastError = new NativeCallback(error => {
+  addEvent('set-last-error:' + hex32(error));
+}, 'void', ['uint32'], 'stdcall');
+const callocHeapAllocate = new NativeCallback((heap, flags, size) => {
+  return ptdCallocPresent ? currentBuffer.add(0x280) : ptr(0);
+}, 'pointer', ['pointer', 'uint32', 'uint32'], 'stdcall');
+const allocateLockMemory = new NativeCallback(size => {
+  addEvent('malloc-lock:' + hex32(size));
+  const index = allocationIndex++;
+  if (index >= currentVector.allocationResults.length) return ptr(0);
+  const result = currentVector.allocationResults[index] >>> 0;
+  return result < 0x480 ? currentBuffer.add(result) : ptr(result);
+}, 'pointer', ['uint32'], 'mscdecl');
+const initializeCriticalSection = new NativeCallback((section, spinCount) => {
+  const offset = lockSectionOffset(section);
+  addEvent('init-section:' + hex32(offset) + ':' + hex32(spinCount));
+  return ((offset / 0x18) >>> 0) === lockInitFailureIndex ? 0 : 1;
+}, 'int', ['pointer', 'uint32'], 'stdcall');
+const enterCriticalSection = new NativeCallback(section => {
+  addEvent('enter-section:' + hex32(lockSectionOffset(section)));
+}, 'void', ['pointer'], 'stdcall');
 keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                cookieFailure, unwind, xcptFilter, setMultibyteCodePage,
                messageWrite, bannerCallback, crtExit, loadRuntimeModule,
@@ -207,11 +260,17 @@ keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                heapAllocate, localeUpdate, preinitializer, initializer0,
                initializer1, initializer2, finalizer0, finalizer1, tlsFree,
                deleteThreadLocks, tlsGet, tlsSet, freeThreadData,
-               deleteCriticalSection, freeMemory, createHeap, destroyHeap,
-               virtualFree, freeHeap);
+                deleteCriticalSection, freeMemory, freeLockMemory,
+                createHeap, destroyHeap,
+               virtualFree, freeHeap, getLastError, setLastError,
+                callocHeapAllocate,
+               allocateLockMemory,
+                initializeCriticalSection, enterCriticalSection);
 
 Interceptor.replace(base.add(0x271f), unlock);
 Interceptor.replace(base.add(0x27d4), lock);
+unlockEntryStubInstalled = true;
+lockEntryStubInstalled = true;
 Interceptor.replace(base.add(0x24d1), messageWrite);
 Interceptor.replace(base.add(0x2805), onexitLocked);
 if (detourOnexit) Interceptor.replace(base.add(0x28ad), onexit);
@@ -344,6 +403,14 @@ const initializeRuntimeHeap = new NativeFunction(
     base.add(0x20e3), 'int', ['int'], 'mscdecl');
 const terminateRuntimeHeap = new NativeFunction(
     base.add(0x2134), 'void', [], 'mscdecl');
+const getThreadDataRecord = new NativeFunction(
+    base.add(0x15fe), 'pointer', [], 'mscdecl');
+const initializeLockTable = new NativeFunction(
+    base.add(0x2681), 'int', [], 'mscdecl');
+const initializeLockSlot = new NativeFunction(
+    base.add(0x2734), 'int', ['int'], 'mscdecl');
+const acquireCrtLock = new NativeFunction(
+    base.add(0x27d4), 'void', ['int'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -359,7 +426,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                initializeSmallBlockHeap, releaseHeapAlias0, releaseHeapAlias1,
                runCInitializers, terminateThreadLocalState, releaseThreadData,
                terminateIoStreams, initializeRuntimeHeap,
-               terminateRuntimeHeap);
+               terminateRuntimeHeap, getThreadDataRecord,
+               initializeLockTable, initializeLockSlot, acquireCrtLock);
 
 try {
   const heap = base.add(0x8920);
@@ -400,6 +468,10 @@ try {
   const deleteSectionSlot = base.add(0x605c);
   const tlsGetSlot = base.add(0x8968);
   const tlsSetSlot = base.add(0x896c);
+  const getLastErrorSlot = base.add(0x6038);
+  const setLastErrorSlot = base.add(0x6034);
+  const currentThreadIdSlot = base.add(0x6010);
+  const enterCriticalSectionSlot = base.add(0x6090);
   tlsGetSlot.writePointer(tlsGet);
   tlsSetSlot.writePointer(tlsSet);
   const cinitPreinitializerSlot = base.add(0x9130);
@@ -418,6 +490,37 @@ try {
       return operation();
     } finally {
       slot.writePointer(original);
+    }
+  }
+
+  function installLockDependencyHooks() {
+    if (!lockEntryStubInstalled) {
+      Interceptor.replace(base.add(0x27d4), lock);
+      lockEntryStubInstalled = true;
+    }
+    if (!unlockEntryStubInstalled) {
+      Interceptor.replace(base.add(0x271f), unlock);
+      unlockEntryStubInstalled = true;
+    }
+  }
+
+  function removeLockDependencyHooks() {
+    if (lockEntryStubInstalled) {
+      Interceptor.revert(base.add(0x27d4));
+      lockEntryStubInstalled = false;
+    }
+    if (unlockEntryStubInstalled) {
+      Interceptor.revert(base.add(0x271f));
+      unlockEntryStubInstalled = false;
+    }
+  }
+
+  function callWithLockDependencyStubs(operation) {
+    installLockDependencyHooks();
+    try {
+      return operation();
+    } finally {
+      installLockDependencyHooks();
     }
   }
 
@@ -480,11 +583,23 @@ try {
     ioMarkerPresent = 0;
     heapCreatePresent = 0;
     heapModeResult = 0;
+    ptdLastError = 0;
+    ptdThreadId = 0;
+    ptdCallocPresent = 0;
+    ptdTlsSetSuccess = 0;
+    threadRecordOffset = 0x100;
+    tlsRecordOffset = 0x20;
+    lockInitFailureIndex = 0xffffffff;
 
     const buffer = Memory.alloc(0x480);
     currentBuffer = buffer;
+    currentBufferSize = 0x480;
+    lockAllocationMode = false;
     for (let offset = 0; offset < 0x480; offset += 1) {
       buffer.add(offset).writeU8((offset * 0x25 + 0x11) & 0xff);
+    }
+    for (let offset = 0; offset < 33 * 0x18; offset += 1) {
+      lockStorageBase.add(offset).writeU8(0);
     }
 
     heap.writeU32(vector.heapType >>> 0);
@@ -517,7 +632,10 @@ try {
     tlsIndexSlot.writeU32(tlsIndex);
     nativeHeapMode.writeU32(0);
     for (const slot of ioBlockSlots) slot.writePointer(ptr(0));
-
+    for (let index = 0; index < 36; index += 1) {
+      lockTableBase.add(index * 8).writePointer(ptr(0));
+      lockTableBase.add(index * 8 + 4).writeU32(0);
+    }
     for (const operation of vector.operations.split(';')) {
       if (!operation.length) continue;
       if (operation === 'releaseFileAlias') {
@@ -777,6 +895,99 @@ try {
             });
           });
         });
+      } else if (operation.startsWith("setPtd:")) {
+        const fields = operation.slice(7).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        ptdLastError = fields[0];
+        ptdThreadId = fields[1];
+        ptdCallocPresent = fields[2];
+        ptdTlsSetSuccess = fields[3];
+      } else if (operation === "getPtd") {
+        const currentThreadIdStub = Memory.alloc(6);
+        currentThreadIdStub.writeU8(0xb8);
+        currentThreadIdStub.add(1).writeU32(ptdThreadId >>> 0);
+        currentThreadIdStub.add(5).writeU8(0xc3);
+        Memory.protect(currentThreadIdStub, 6, 'rwx');
+        keepAlive.push(currentThreadIdStub);
+        const callocListener = Interceptor.attach(base.add(0x1945), {
+          onEnter(args) {
+            addEvent('calloc:' + hex32(args[0].toInt32()) + ':' +
+                     hex32(args[1].toInt32()));
+          },
+        });
+        try {
+          callWithPatchedPointer(getLastErrorSlot, getLastError, () => {
+            callWithPatchedPointer(setLastErrorSlot, setLastError, () => {
+              callWithPatchedPointer(currentThreadIdSlot,
+                  currentThreadIdStub, () => {
+                callWithPatchedPointer(heapAllocSlot, callocHeapAllocate, () => {
+                  addOptionalBufferResult(buffer, getThreadDataRecord());
+                });
+              });
+            });
+          });
+        } finally {
+          callocListener.detach();
+        }
+      } else if (operation === "ptdState") {
+        const record = buffer.add(0x280);
+        addEvent('ptd-state:' + hex32(record.readU32()) + ':' +
+                 hex32(record.add(4).readU32()) + ':' +
+                 hex32(record.add(0x14).readU32()) + ':' +
+                 hex32(record.add(0x54).readU32()));
+      } else if (operation.startsWith("setThreadRecord:")) {
+        threadRecordOffset = parseInt(operation.slice(16), 16) >>> 0;
+        tlsRecordOffset = threadRecordOffset;
+        tlsRecordPresent = 1;
+      } else if (operation === "threadError") {
+        addEvent('thread-error:' + hex32(
+            buffer.add(threadRecordOffset + 8).readU32()));
+      } else if (operation.startsWith("setLockFlag:")) {
+        const fields = operation.slice(12).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        lockTableBase.add(fields[0] * 8 + 4).writeU32(fields[1]);
+      } else if (operation.startsWith("setLockPointer:")) {
+        const fields = operation.slice(15).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        lockTableBase.add(fields[0] * 8).writePointer(
+            fields[1] ? lockStorageBase.add(fields[0] * 0x18) : ptr(0));
+      } else if (operation.startsWith("setLockInitFailure:")) {
+        lockInitFailureIndex = parseInt(operation.slice(19), 16) >>> 0;
+      } else if (operation === "initLocks") {
+        addReturn(hex32(callWithPatchedPointer(base.add(0x8bf0),
+            initializeCriticalSection, () => initializeLockTable())));
+      } else if (operation.startsWith("initLock:")) {
+        const index = parseInt(operation.slice(9), 16) | 0;
+        lockAllocationMode = true;
+        try {
+          addReturn(hex32(callWithLockDependencyStubs(() =>
+            callWithPatchedPointer(heapAllocSlot, allocateLockMemory, () =>
+              callWithPatchedPointer(heapFreeSlot, freeLockMemory, () =>
+                callWithPatchedPointer(base.add(0x8bf0),
+                    initializeCriticalSection, () =>
+                      initializeLockSlot(index)))))));
+        } finally {
+          lockAllocationMode = false;
+        }
+      } else if (operation.startsWith("acquireLock:")) {
+        const index = parseInt(operation.slice(12), 16) | 0;
+        removeLockDependencyHooks();
+        try {
+          callWithPatchedPointer(enterCriticalSectionSlot,
+              enterCriticalSection, () => {
+                acquireCrtLock(index);
+              });
+        } finally {
+          installLockDependencyHooks();
+        }
+      } else if (operation.startsWith("lockState:")) {
+        const index = parseInt(operation.slice(10), 16) >>> 0;
+        const slot = lockTableBase.add(index * 8);
+        const section = slot.readPointer();
+        addEvent('lock-state:' + hex32(index) + ':' +
+                 hex32(slot.add(4).readU32()) + ':' +
+                 (section.isNull() ? '00000000' :
+                  hex32(lockSectionOffset(section))));
       } else if (operation === "releaseHeapAlias0") {
         releaseHeapAlias0();
       } else if (operation === "releaseHeapAlias1") {

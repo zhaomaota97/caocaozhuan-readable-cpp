@@ -95,6 +95,12 @@ inline std::uint32_t io_block_present = 0;
 inline std::uint32_t io_marker_present = 0;
 inline std::uint32_t heap_create_present = 0;
 inline std::uint32_t heap_mode_result = 0;
+inline std::uint32_t ptd_last_error = 0;
+inline std::uint32_t ptd_thread_id = 0;
+inline std::uint32_t ptd_calloc_present = 0;
+inline std::uint32_t ptd_tls_set_success = 0;
+inline std::uint32_t thread_record_offset = 0x100;
+inline std::uint32_t lock_init_failure_index = 0xFFFFFFFFU;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -318,8 +324,11 @@ inline void* __stdcall record_tls_get(std::uint32_t index) noexcept {
 inline int __stdcall record_tls_set(
     std::uint32_t index, void* value) noexcept {
   add_event("tls-set:" + hex32(index) + ':' +
-            (value == nullptr ? std::string("null") : pointer_text(value)));
-  return value == nullptr ? 1 : 0;
+            (value == nullptr ? std::string("null") : hex32(
+                static_cast<std::uint32_t>(
+                    reinterpret_cast<std::uintptr_t>(value) -
+                    reinterpret_cast<std::uintptr_t>(buffer.data())))));
+  return value == nullptr ? 1 : static_cast<int>(ptd_tls_set_success);
 }
 
 inline void __stdcall record_free_thread_data(void* pointer) noexcept {
@@ -382,6 +391,66 @@ inline int __stdcall record_free_heap(
 inline std::uint32_t __cdecl record_select_heap_type() noexcept {
   add_event("select-heap");
   return heap_mode_result;
+}
+
+inline std::uint32_t __stdcall record_get_last_error() noexcept {
+  add_event("get-last-error");
+  return ptd_last_error;
+}
+
+inline void __stdcall record_set_last_error(std::uint32_t error) noexcept {
+  add_event("set-last-error:" + hex32(error));
+}
+
+inline std::uint32_t __stdcall record_current_thread_id() noexcept {
+  return ptd_thread_id;
+}
+
+inline void* __cdecl record_calloc_memory(
+    std::uint32_t count, std::uint32_t size) noexcept {
+  add_event("calloc:" + hex32(count) + ':' + hex32(size));
+  return ptd_calloc_present != 0 ? buffer.data() + 0x280 : nullptr;
+}
+
+inline void* __cdecl record_allocate_lock_memory(std::uint32_t size) noexcept {
+  add_event("malloc-lock:" + hex32(size));
+  const auto index = allocation_index++;
+  if (index >= current->allocation_results.size()) return nullptr;
+  const auto result = current->allocation_results[index];
+  return result < buffer.size()
+             ? buffer.data() + result
+             : reinterpret_cast<void*>(static_cast<std::uintptr_t>(result));
+}
+
+inline std::uint32_t lock_section_event_offset(void* section) noexcept {
+  const auto value = reinterpret_cast<std::uintptr_t>(section);
+  const auto storage = reinterpret_cast<std::uintptr_t>(
+      caocao::native::koeicda_crt_dependencies().lock_storage.bytes.data());
+  if (value >= storage && value < storage +
+      caocao::native::koeicda_crt_dependencies().lock_storage.bytes.size()) {
+    return static_cast<std::uint32_t>(value - storage);
+  }
+  return static_cast<std::uint32_t>(value -
+      reinterpret_cast<std::uintptr_t>(buffer.data()));
+}
+
+inline int __stdcall record_initialize_critical_section(
+    void* section, std::uint32_t spin_count) noexcept {
+  const auto offset = lock_section_event_offset(section);
+  add_event("init-section:" + hex32(offset) + ':' + hex32(spin_count));
+  const auto index = offset / 0x18;
+  return lock_init_failure_index == index ? 0 : 1;
+}
+
+inline void __stdcall record_enter_critical_section(void* section) noexcept {
+  add_event("enter-section:" + hex32(lock_section_event_offset(section)));
+}
+
+inline caocao::native::KoeicdaThreadData* __cdecl
+record_thread_record() noexcept {
+  add_event("tls-get:" + hex32(tls_index));
+  return reinterpret_cast<caocao::native::KoeicdaThreadData*>(
+      buffer.data() + thread_record_offset);
 }
 
 inline void call_operation(const std::string& operation) {
@@ -664,6 +733,59 @@ inline void call_operation(const std::string& operation) {
     }
   } else if (operation == "heapTerm") {
     terminate_runtime_heap();
+  } else if (operation.rfind("setPtd:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(7), 16, ':');
+    ptd_last_error = fields[0];
+    ptd_thread_id = fields[1];
+    ptd_calloc_present = fields[2];
+    ptd_tls_set_success = fields[3];
+  } else if (operation == "getPtd") {
+    add_buffer_result(get_thread_data_record());
+  } else if (operation == "ptdState") {
+    auto* record = reinterpret_cast<caocao::native::KoeicdaThreadData*>(
+        buffer.data() + 0x280);
+    add_event("ptd-state:" + hex32(record->thread_id) + ':' +
+              hex32(record->thread_handle) + ':' +
+              hex32(record->random_seed) + ':' +
+              hex32(record->initializer_address));
+  } else if (operation.rfind("setThreadRecord:", 0) == 0) {
+    thread_record_offset = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(16), nullptr, 16));
+  } else if (operation == "threadError") {
+    add_event("thread-error:" + hex32(
+        *reinterpret_cast<std::uint32_t*>(
+            buffer.data() + thread_record_offset + 8)));
+  } else if (operation.rfind("setLockFlag:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(12), 16, ':');
+    koeicda_crt_dependencies().lock_table[fields[0]]
+        .dynamically_allocated = fields[1];
+  } else if (operation.rfind("setLockPointer:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(15), 16, ':');
+    auto& crt = koeicda_crt_dependencies();
+    crt.lock_table[fields[0]].critical_section = fields[1] != 0
+        ? crt.lock_storage.bytes.data() + fields[0] * 0x18
+        : nullptr;
+  } else if (operation.rfind("setLockInitFailure:", 0) == 0) {
+    lock_init_failure_index = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(19), nullptr, 16));
+  } else if (operation == "initLocks") {
+    add_return(static_cast<std::uint32_t>(initialize_lock_table()));
+  } else if (operation.rfind("initLock:", 0) == 0) {
+    add_return(static_cast<std::uint32_t>(initialize_lock_slot(
+        static_cast<int>(std::stoul(operation.substr(9), nullptr, 16)))));
+  } else if (operation.rfind("acquireLock:", 0) == 0) {
+    acquire_crt_lock(static_cast<int>(std::stoul(
+        operation.substr(12), nullptr, 16)));
+  } else if (operation.rfind("lockState:", 0) == 0) {
+    const auto index = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(10), nullptr, 16));
+    auto& crt = koeicda_crt_dependencies();
+    auto* section = crt.lock_table[index].critical_section;
+    const auto offset = section == nullptr ? 0 :
+        lock_section_event_offset(section);
+    add_event("lock-state:" + hex32(index) + ':' +
+              hex32(crt.lock_table[index].dynamically_allocated) + ':' +
+              hex32(offset));
   } else {
     throw std::runtime_error("unknown runtime operation: " + operation);
   }
@@ -691,6 +813,12 @@ inline std::string run(const RuntimeVector& vector) {
   detail::io_marker_present = 0;
   detail::heap_create_present = 0;
   detail::heap_mode_result = 0;
+  detail::ptd_last_error = 0;
+  detail::ptd_thread_id = 0;
+  detail::ptd_calloc_present = 0;
+  detail::ptd_tls_set_success = 0;
+  detail::thread_record_offset = 0x100;
+  detail::lock_init_failure_index = 0xFFFFFFFFU;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -739,6 +867,14 @@ inline std::string run(const RuntimeVector& vector) {
   crt.delete_thread_locks = &detail::record_delete_thread_locks;
   crt.tls_get = &detail::record_tls_get;
   crt.tls_set = &detail::record_tls_set;
+  crt.calloc_memory = &detail::record_calloc_memory;
+  crt.allocate_memory = &detail::record_allocate_lock_memory;
+  crt.get_last_error = &detail::record_get_last_error;
+  crt.set_last_error = &detail::record_set_last_error;
+  crt.get_current_thread_id = &detail::record_current_thread_id;
+  crt.initialize_critical_section =
+      &detail::record_initialize_critical_section;
+  crt.enter_critical_section = &detail::record_enter_critical_section;
   crt.free_thread_data = &detail::record_free_thread_data;
   crt.delete_critical_section = &detail::record_delete_critical_section;
   crt.free_memory = &detail::record_free_memory;
@@ -748,6 +884,9 @@ inline std::string run(const RuntimeVector& vector) {
   crt.virtual_free = &detail::record_virtual_free;
   crt.free_heap = &detail::record_free_heap;
   crt.select_heap_type = &detail::record_select_heap_type;
+  crt.get_thread_data = &detail::record_thread_record;
+  crt.lock_table.fill(caocao::native::KoeicdaCrtLockSlot{});
+  crt.lock_storage.bytes.fill(0);
   auto& runtime = koeicda_runtime_dependencies();
   runtime.onexit = &detail::record_onexit;
   runtime.call_new_handler = vector.new_handler_present != 0
