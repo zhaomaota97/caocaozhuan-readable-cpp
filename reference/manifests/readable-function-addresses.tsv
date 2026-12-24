@@ -1409,3 +1409,4 @@ address	name
 0X004655E5	render_battle_status_row
 0X00465A40	refresh_battle_status_action_list
 0X00465FF9	layout_battle_status_window
+0X00474E57	route_game_main_window_message

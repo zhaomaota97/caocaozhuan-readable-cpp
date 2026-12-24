@@ -12487,3 +12487,26 @@ python tools\run_battle_status_action_list_differential.py `
   --output verification\battle-status-action-list.json
 ```
 
+The game main-window suite isolates `0x00474E57` with twenty-eight native
+message snapshots. It redirects the sizing handler, default window procedure,
+configuration predicate and record read, placement, AVI centering, audio and
+layout preservation, fixed-slot destruction, repaint, fixed mouse state,
+application-event dispatch, fixed string matching, window-style and visibility
+queries, child-window show and send operations, and the final game procedure.
+Coverage includes `WM_SIZE`, `WM_ERASEBKGND`, `WM_MOUSEACTIVATE`, min/max info,
+window positioning, hit testing, all twelve notification-text identifiers and
+an unmapped notification, command forwarding, all three system-command
+branches under both hidden-state values, mouse messages, timer refresh, fixed
+string matching and fixed-child forwarding. Native execution exposed that the
+mouse-state helper receives `lparam` coordinates and that `WM_USER+1` targets
+the fixed child handle rather than the main window. Output SHA-256 is
+`5a7911266306e735e0cba1e7bd8dcc0e205430285bb510e3f86cd97a55697314`.
+
+```powershell
+python tools\run_game_window_procedure_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\game_window_procedure_probe.exe `
+  --output verification\game-window-procedure.json
+```
+
