@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "startup-io-handles",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "1a20eeb3687ad4fb15b14bb33d0258fdf2b74090a36c04a788df220d9383a5bc",
+  "vectorCount": 4,
+  "outputSha256": "1273416fdb5725de48004c67739680472776c19a854f4f26d102272798ace00f",
+  "functions": [
+    "0x004839C0"
+  ]
+}
