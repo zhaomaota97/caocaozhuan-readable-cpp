@@ -395,6 +395,7 @@ add_library(caocao_core
   src/native/battle_status_window_layout.cpp
   src/native/battle_status_action_list.cpp
   src/native/game_window_procedure.cpp
+  src/native/unit_record_comparison.cpp
   src/native/action_attack_effect_presentation.cpp
   src/native/opposing_action_candidate_values.cpp
   src/native/random_action_candidate_previews.cpp
@@ -1714,6 +1715,22 @@ if(BUILD_TESTING)
     tests/support/game_window_procedure_probe.cpp)
   target_link_libraries(game_window_procedure_probe PRIVATE caocao_core)
   target_include_directories(game_window_procedure_probe
+    PRIVATE tests/support)
+
+  add_executable(unit_record_comparison_test
+    tests/unit_record_comparison_test.cpp)
+  target_link_libraries(unit_record_comparison_test PRIVATE caocao_core)
+  target_include_directories(unit_record_comparison_test
+    PRIVATE tests/support)
+  target_compile_definitions(unit_record_comparison_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME unit_record_comparison
+    COMMAND unit_record_comparison_test)
+
+  add_executable(unit_record_comparison_probe
+    tests/support/unit_record_comparison_probe.cpp)
+  target_link_libraries(unit_record_comparison_probe PRIVATE caocao_core)
+  target_include_directories(unit_record_comparison_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test

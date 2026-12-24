@@ -12510,3 +12510,25 @@ python tools\run_game_window_procedure_differential.py `
   --output verification\game-window-procedure.json
 ```
 
+The unit-record comparison suite isolates `0x004671A5` with twenty-nine native
+snapshots, redirects all twelve helper paths and compares the complete ordered
+helper trace as well as every return value. Coverage includes every mode
+from zero through twelve, an unknown mode, self-comparison, both class-band
+branches, both not-three branches, scaled and formatted quantities, mapped and
+counted class values, action-record counts, condition totals, early-state flags,
+and signed dword subtraction with 32-bit wraparound. Native execution confirms
+that modes one and two evaluate the second unit before subtracting the first;
+modes five, seven, ten and eleven use second-minus-first ordering; modes three,
+four, six and nine use first-minus-second; mode eight subtracts first dword four
+from second; and mode twelve subtracts second dword eight from first. Output
+SHA-256 is
+`eecf04c1e75e3c83ef8db6d2c5ab315c890524f0ab8d2ff3cd9fbba789cf44f6`.
+
+```powershell
+python tools\run_unit_record_comparison_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\unit_record_comparison_probe.exe `
+  --output verification\unit-record-comparison.json
+```
+

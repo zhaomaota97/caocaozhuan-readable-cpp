@@ -840,6 +840,7 @@ address	name
 0X00466D5D	fill_action_class_selection_records
 0X00467F2E	initialize_class_action_dialog_records
 0X00466EAF	measure_item_card_text_width
+0X004671A5	compare_unit_records
 0X00467676	count_action_records
 0X004680B2	open_configuration_dialog
 0X004680E7	handle_rich_edit_container_message
