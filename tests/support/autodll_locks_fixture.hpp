@@ -49,6 +49,9 @@ inline std::uint32_t rtl_target_ip = 0xFFFFFFFFU;
 inline std::uint32_t rtl_exception_record = 0xFFFFFFFFU;
 inline std::uint32_t rtl_return_value = 0xFFFFFFFFU;
 inline std::uint32_t runtime_handle = 0xFFFFFFFFU;
+inline std::uint32_t last_error = 0;
+inline std::uint32_t allocation_cursor = 0x300;
+inline bool allocation_fails = false;
 inline std::string initialization_pattern;
 inline std::size_t initialization_index = 0;
 
@@ -75,11 +78,6 @@ inline void add_event(const std::string& event) {
   events += event + ';';
 }
 
-inline void __cdecl record_acquire_critical_section(
-    std::uint32_t index) noexcept {
-  add_event("enter:" + hex32(index));
-}
-
 inline std::string lock_pointer_text(void* pointer) {
   if (pointer != nullptr) {
     const auto& storage = caocao::native::autodll_lock_dependencies()
@@ -91,6 +89,10 @@ inline std::string lock_pointer_text(void* pointer) {
     }
   }
   return hex32(offset_of(pointer));
+}
+
+inline void __stdcall record_enter_critical_section(void* section) noexcept {
+  add_event("enter:" + lock_pointer_text(section));
 }
 
 inline void __stdcall record_leave_critical_section(void* section) noexcept {
@@ -112,6 +114,33 @@ inline void __stdcall record_delete_critical_section(void* section) noexcept {
 
 inline void __cdecl record_free_lock_storage(void* allocation) noexcept {
   add_event("free:" + lock_pointer_text(allocation));
+}
+
+inline void* __cdecl record_allocate_lock_storage(
+    std::uint32_t size) noexcept {
+  if (allocation_fails) {
+    add_event("allocate:" + hex32(size) + ":ffffffff");
+    return nullptr;
+  }
+  void* allocation = buffer.data() + allocation_cursor;
+  add_event("allocate:" + hex32(size) + ':' + hex32(allocation_cursor));
+  allocation_cursor += 0x20;
+  return allocation;
+}
+
+inline std::uint32_t* __cdecl record_get_last_error() noexcept {
+  return &last_error;
+}
+
+inline void __cdecl record_invalid_parameter(std::uint32_t parameter) noexcept {
+  add_event("invalid:" + hex32(parameter));
+}
+
+inline void __cdecl record_unwind_lock_initialization(
+    std::int32_t disposition, void* frame) noexcept {
+  (void)disposition;
+  (void)frame;
+  add_event("cleanup");
 }
 
 inline std::uint32_t __stdcall record_close_handle(
@@ -140,6 +169,14 @@ inline std::uint32_t call_operation(const std::string& operation) {
     autodll_dummy_export();
   } else if (operation == "acquireLock8") {
     acquire_autodll_lock_8();
+  } else if (operation.rfind("acquireIndexed:", 0) == 0) {
+    acquire_autodll_lock(static_cast<std::uint32_t>(std::stoul(
+        operation.substr(15), nullptr, 16)));
+  } else if (operation.rfind("initializeLockSlot:", 0) == 0) {
+    result = initialize_autodll_lock_slot(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(19), nullptr, 16)));
+  } else if (operation.rfind("setAllocFail:", 0) == 0) {
+    allocation_fails = operation.substr(13) != "0";
   } else if (operation == "initLockTable") {
     initialization_pattern.clear();
     initialization_index = 0;
@@ -256,12 +293,15 @@ inline std::string run(const AutoDllLockVector& vector) {
   detail::rtl_exception_record = 0xFFFFFFFFU;
   detail::rtl_return_value = 0xFFFFFFFFU;
   detail::runtime_handle = 0xFFFFFFFFU;
+  detail::last_error = 0;
+  detail::allocation_cursor = 0x300;
+  detail::allocation_fails = false;
   detail::initialization_pattern.clear();
   detail::initialization_index = 0;
   reset_autodll_lock_dependencies();
   auto& dependencies = autodll_lock_dependencies();
-  dependencies.acquire_critical_section =
-      &detail::record_acquire_critical_section;
+  dependencies.enter_critical_section =
+      &detail::record_enter_critical_section;
   dependencies.leave_critical_section =
       &detail::record_leave_critical_section;
   dependencies.initialize_critical_section =
@@ -269,6 +309,12 @@ inline std::string run(const AutoDllLockVector& vector) {
   dependencies.delete_critical_section =
       &detail::record_delete_critical_section;
   dependencies.free_lock_storage = &detail::record_free_lock_storage;
+  dependencies.allocate_lock_storage =
+      &detail::record_allocate_lock_storage;
+  dependencies.get_last_error = &detail::record_get_last_error;
+  dependencies.invalid_parameter = &detail::record_invalid_parameter;
+  dependencies.unwind_lock_initialization =
+      &detail::record_unwind_lock_initialization;
   dependencies.close_handle = &detail::record_close_handle;
   dependencies.rtl_unwind = &detail::record_rtl_unwind;
   dependencies.runtime_handle = &detail::runtime_handle;
@@ -291,7 +337,8 @@ inline std::string run(const AutoDllLockVector& vector) {
          << (result == 0xFFFFFFFFU ? "-" : detail::hex32(result))
          << " events=" << detail::events
          << " state=" << detail::lock_state_text()
-         << " handle=" << detail::hex32(detail::runtime_handle);
+         << " handle=" << detail::hex32(detail::runtime_handle)
+         << " errno=" << detail::hex32(detail::last_error);
   reset_autodll_lock_dependencies();
   return output.str();
 }

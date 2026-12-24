@@ -1,12 +1,18 @@
 #include <caocao/native/autodll_locks.hpp>
 
+#include <cstdlib>
+
 namespace caocao::native {
 namespace {
+
+struct alignas(8) AutoDllLockStorage {
+  std::uint8_t bytes[0x18];
+};
 
 AutoDllLockState default_state{};
 std::uint32_t default_runtime_handle = 0xFFFFFFFFU;
 
-void __cdecl default_acquire_critical_section(std::uint32_t) noexcept {}
+void __stdcall default_enter_critical_section(void*) noexcept {}
 
 void __stdcall default_leave_critical_section(void*) noexcept {}
 
@@ -17,7 +23,23 @@ std::uint32_t __cdecl default_initialize_critical_section(
 
 void __stdcall default_delete_critical_section(void*) noexcept {}
 
-void __cdecl default_free_lock_storage(void*) noexcept {}
+void __cdecl default_free_lock_storage(void* allocation) noexcept {
+  std::free(allocation);
+}
+
+void* __cdecl default_allocate_lock_storage(std::uint32_t size) noexcept {
+  return std::malloc(size);
+}
+
+std::uint32_t* __cdecl default_get_last_error() noexcept {
+  static thread_local std::uint32_t value = 0;
+  return &value;
+}
+
+void __cdecl default_invalid_parameter(std::uint32_t) noexcept {}
+
+void __cdecl default_unwind_lock_initialization(
+    std::int32_t, void*) noexcept {}
 
 std::uint32_t __stdcall default_close_handle(std::uint32_t) noexcept {
   return 1;
@@ -30,11 +52,15 @@ void __stdcall default_rtl_unwind(
 
 const AutoDllLockDependencies kDefaultDependencies = {
     &default_state,
-    &default_acquire_critical_section,
+    &default_enter_critical_section,
     &default_leave_critical_section,
     &default_initialize_critical_section,
     &default_delete_critical_section,
     &default_free_lock_storage,
+    &default_allocate_lock_storage,
+    &default_get_last_error,
+    &default_invalid_parameter,
+    &default_unwind_lock_initialization,
     &default_close_handle,
     &default_rtl_unwind,
     &default_runtime_handle,
@@ -56,8 +82,42 @@ void reset_autodll_lock_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
+std::uint32_t __cdecl initialize_autodll_lock_slot(
+    std::uint32_t index) noexcept {
+  auto& state = *dependencies.state;
+  auto& entry = state.entries[index];
+  if (entry.section != nullptr) return 1;
+
+  auto* allocation = static_cast<AutoDllLockStorage*>(
+      dependencies.allocate_lock_storage(sizeof(AutoDllLockStorage)));
+  if (allocation == nullptr) {
+    *dependencies.get_last_error() = 12;
+    return 0;
+  }
+
+  acquire_autodll_lock(10);
+  std::uint32_t result = 1;
+  if (entry.section != nullptr) {
+    dependencies.free_lock_storage(allocation);
+  } else if (dependencies.initialize_critical_section(
+                 allocation->bytes, 0xFA0U) == 0) {
+    dependencies.free_lock_storage(allocation);
+    *dependencies.get_last_error() = 12;
+    dependencies.unwind_lock_initialization(-1, allocation);
+    return 0;
+  } else {
+    entry.section = allocation->bytes;
+  }
+  release_autodll_lock(10);
+  return result;
+}
+
 void __cdecl acquire_autodll_lock(std::uint32_t index) noexcept {
-  dependencies.acquire_critical_section(index);
+  auto& entry = dependencies.state->entries[index];
+  if (entry.section == nullptr && initialize_autodll_lock_slot(index) == 0) {
+    dependencies.invalid_parameter(17);
+  }
+  dependencies.enter_critical_section(entry.section);
 }
 
 void acquire_autodll_lock_8() noexcept {

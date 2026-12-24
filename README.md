@@ -86,24 +86,25 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand nine hundred four of 2,969 behaviour-bearing native
+Two thousand nine hundred six of 2,969 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-All 111 `Koeicda.dll` functions are verified. Forty-four `AutoDLL.dll` lock,
-memory, runtime and unwind functions are also verified. The remaining inventory is 65
+All 111 `Koeicda.dll` functions are verified. Forty-six `AutoDLL.dll` lock,
+memory, runtime and unwind functions are also verified. The remaining inventory is 63
 functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
 
-The first `AutoDLL.dll` suite contains twenty-six native snapshots covering
-the indexed lock acquisition and release paths, twelve fixed-slot release
-wrappers, runtime-handle closure, complete lock-table initialization and
-two-pass teardown, local-unwind forwarding, the exported dummy placeholder and
-the `RtlUnwind` import thunk. Native and
+The first `AutoDLL.dll` suite contains thirty-two native snapshots covering
+the indexed lock acquisition and release paths, dynamic lock-slot creation,
+twelve fixed-slot release wrappers, runtime-handle closure, complete lock-table
+initialization and two-pass teardown, local-unwind forwarding, the exported
+dummy placeholder and the `RtlUnwind` import thunk. Native and
 reconstructed execution agree on every emitted lock event, storage cursor,
-failure-pointer reset, runtime-handle transition, imported unwind arguments,
-lock-table flags and no-op state transition. Output SHA-256 is
-`05f654e6a667c2f4cd6ae589935df4d1dd53112f43a9a2e058317a99bb06dfc0`.
+failure-pointer reset, allocation and cleanup order, runtime-handle transition,
+imported unwind arguments, lock-table flags and no-op state transition. Output
+SHA-256 is
+`58cbdf9c63805e56c7581592faa96abf65b53d5c5771cef9c2d61d7a50f063e5`.
 
 The `AutoDLL.dll` CRT memory suite contains thirteen native snapshots covering
 byte filling, narrow-string copy and append, string length and overlapping

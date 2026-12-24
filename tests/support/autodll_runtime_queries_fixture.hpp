@@ -97,8 +97,14 @@ inline std::uint32_t __cdecl query_exception_status(
   return exception_status;
 }
 
-inline void __cdecl record_acquire_lock(std::uint32_t index) noexcept {
-  events += "acquire-" + hex32(index) + ';';
+inline void __stdcall record_enter_lock(void* section) noexcept {
+  const auto offset = section == nullptr
+                          ? 0xFFFFFFFFU
+                          : static_cast<std::uint32_t>(
+                                reinterpret_cast<std::uintptr_t>(section) -
+                                reinterpret_cast<std::uintptr_t>(
+                                    record_buffer.data()));
+  events += "acquire-" + hex32(offset) + ';';
 }
 
 inline void __stdcall record_leave_lock(void* section) noexcept {
@@ -183,7 +189,7 @@ inline std::string run(const AutoDllRuntimeQueryVector& vector) {
   reset_autodll_lock_dependencies();
   reset_autodll_runtime_query_dependencies();
   auto& lock_dependencies = autodll_lock_dependencies();
-  lock_dependencies.acquire_critical_section = &detail::record_acquire_lock;
+  lock_dependencies.enter_critical_section = &detail::record_enter_lock;
   lock_dependencies.leave_critical_section = &detail::record_leave_lock;
   lock_dependencies.state->entries[8].section = detail::record_buffer.data() + 8;
   auto& dependencies = autodll_runtime_query_dependencies();

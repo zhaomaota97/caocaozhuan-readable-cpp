@@ -5,6 +5,7 @@ const vectors = __VECTORS__;
 const module = Module.load(dllPath);
 const base = module.base;
 const leaveCriticalSectionSlot = base.add(0x709c);
+const enterCriticalSectionSlot = base.add(0x70a0);
 const deleteCriticalSectionSlot = base.add(0x7070);
 const rtlUnwindSlot = base.add(0x70bc);
 const closeHandleSlot = base.add(0xa188);
@@ -17,6 +18,10 @@ let events = '';
 let rtlFields = [0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff];
 let initializationPattern = '';
 let initializationIndex = 0;
+let allocationCursor = 0x300;
+let allocationFails = false;
+let lastError = null;
+let traceReleaseCalls = false;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -59,9 +64,9 @@ function callWithPatchedPointer(slot, replacement, operation) {
 const leaveCriticalSection = new NativeCallback(section => {
   addEvent('leave:' + lockPointerText(section));
 }, 'void', ['pointer'], 'stdcall');
-const acquireCriticalSection = new NativeCallback(index => {
-  addEvent('enter:' + hex32(index));
-}, 'void', ['uint32'], 'mscdecl');
+const enterCriticalSection = new NativeCallback(section => {
+  addEvent('enter:' + lockPointerText(section));
+}, 'void', ['pointer'], 'stdcall');
 const initializeCriticalSection = new NativeCallback((section, spinCount) => {
   const succeeds = initializationIndex < initializationPattern.length &&
                    initializationPattern[initializationIndex++] === '1';
@@ -75,6 +80,24 @@ const deleteCriticalSection = new NativeCallback(section => {
 const freeLockStorage = new NativeCallback(allocation => {
   addEvent('free:' + lockPointerText(allocation));
 }, 'void', ['pointer'], 'mscdecl');
+const allocateLockStorage = new NativeCallback(size => {
+  if (allocationFails) {
+    addEvent('allocate:' + hex32(size) + ':ffffffff');
+    return ptr(0);
+  }
+  const allocation = currentBuffer.add(allocationCursor);
+  addEvent('allocate:' + hex32(size) + ':' + hex32(allocationCursor));
+  allocationCursor += 0x20;
+  return allocation;
+}, 'pointer', ['uint32'], 'mscdecl');
+const getLastError = new NativeCallback(() => lastError, 'pointer', [],
+                                        'mscdecl');
+const invalidParameter = new NativeCallback(parameter => {
+  addEvent('invalid:' + hex32(parameter));
+}, 'void', ['uint32'], 'mscdecl');
+const unwindLockInitialization = new NativeCallback((disposition, frame) => {
+  addEvent('cleanup');
+}, 'void', ['int32', 'pointer'], 'mscdecl');
 const closeHandle = new NativeCallback(handle => {
   addEvent('close:' + hex32(handle));
   return 1;
@@ -86,16 +109,32 @@ const rtlUnwind = new NativeCallback((targetFrame, targetIp, record, value) => {
            ipText + ':' + hex32(offsetOf(record)) + ':' +
            hex32(offsetOf(value)));
 }, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
-keepAlive.push(leaveCriticalSection, acquireCriticalSection,
+keepAlive.push(leaveCriticalSection, enterCriticalSection,
                initializeCriticalSection, deleteCriticalSection,
-               freeLockStorage, closeHandle, rtlUnwind);
+               freeLockStorage, allocateLockStorage, getLastError,
+               invalidParameter, unwindLockInitialization, closeHandle,
+               rtlUnwind);
 
-Interceptor.replace(base.add(0x2994), acquireCriticalSection);
 Interceptor.replace(base.add(0x3d20), initializeCriticalSection);
 Interceptor.replace(base.add(0x1a99), freeLockStorage);
+Interceptor.replace(base.add(0x3e52), allocateLockStorage);
+Interceptor.replace(base.add(0x48b3), getLastError);
+Interceptor.replace(base.add(0x15b0), invalidParameter);
+Interceptor.replace(base.add(0x4382), unwindLockInitialization);
+Interceptor.attach(base.add(0x28df), {
+  onEnter(args) {
+    if (!traceReleaseCalls) return;
+    const index = args[0].toInt32() >>> 0;
+    const section = lockTableBase.add(index * 8).readPointer();
+    addEvent('leave:' + lockPointerText(section));
+  },
+});
 Memory.protect(deleteCriticalSectionSlot, Process.pointerSize, 'rwx');
 const originalDeleteCriticalSection = deleteCriticalSectionSlot.readPointer();
 deleteCriticalSectionSlot.writePointer(deleteCriticalSection);
+Memory.protect(enterCriticalSectionSlot, Process.pointerSize, 'rwx');
+const originalEnterCriticalSection = enterCriticalSectionSlot.readPointer();
+enterCriticalSectionSlot.writePointer(enterCriticalSection);
 
 const operations = {
   dummy: 0x12a0,
@@ -147,6 +186,27 @@ function callOperation(operation) {
                                  'mscdecl')(index));
   } else if (operation === 'acquireLock8') {
     new NativeFunction(base.add(0x1613), 'void', [], 'mscdecl')();
+  } else if (operation.startsWith('acquireIndexed:')) {
+    const index = parseInt(operation.slice(15), 16) >>> 0;
+    traceReleaseCalls = lockTableBase.add(index * 8).readPointer().isNull();
+    try {
+      new NativeFunction(base.add(0x2994), 'void', ['uint32'], 'mscdecl')(
+          index);
+    } finally {
+      traceReleaseCalls = false;
+    }
+  } else if (operation.startsWith('initializeLockSlot:')) {
+    const index = parseInt(operation.slice(19), 16) >>> 0;
+    traceReleaseCalls = true;
+    try {
+      return new NativeFunction(base.add(0x28f4), 'uint32', ['uint32'],
+                                'mscdecl')(
+          index);
+    } finally {
+      traceReleaseCalls = false;
+    }
+  } else if (operation.startsWith('setAllocFail:')) {
+    allocationFails = operation.slice(13) !== '0';
   } else if (operation === 'initLockTable') {
     initializationPattern = '';
     initializationIndex = 0;
@@ -192,6 +252,10 @@ try {
     rtlFields = [0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff];
     initializationPattern = '';
     initializationIndex = 0;
+    allocationCursor = 0x300;
+    allocationFails = false;
+    lastError = Memory.alloc(4);
+    lastError.writeU32(0);
     runtimeHandle.writeU32(0xffffffff);
     const buffer = Memory.alloc(0x1000);
     currentBuffer = buffer;
@@ -207,7 +271,8 @@ try {
     const row = vector.name + ' returns=' +
         (result === 0xffffffff ? '-' : hex32(result)) + ' events=' + events +
         ' state=' + lockStateText() + ' handle=' +
-        hex32(runtimeHandle.readU32());
+        hex32(runtimeHandle.readU32()) + ' errno=' +
+        hex32(lastError.readU32());
     send({progress: vector.name + ':done'});
     return row;
   });
@@ -216,7 +281,11 @@ try {
   send({error: error.stack || String(error)});
 } finally {
   deleteCriticalSectionSlot.writePointer(originalDeleteCriticalSection);
-  Interceptor.revert(base.add(0x2994));
+  enterCriticalSectionSlot.writePointer(originalEnterCriticalSection);
   Interceptor.revert(base.add(0x3d20));
   Interceptor.revert(base.add(0x1a99));
+  Interceptor.revert(base.add(0x3e52));
+  Interceptor.revert(base.add(0x48b3));
+  Interceptor.revert(base.add(0x15b0));
+  Interceptor.revert(base.add(0x4382));
 }

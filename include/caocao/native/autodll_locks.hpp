@@ -20,8 +20,8 @@ struct AutoDllLockState {
   std::array<std::array<std::uint8_t, 0x18>, 36> section_storage{};
 };
 
-using AutoDllAcquireCriticalSectionEntry = void(__cdecl*)(
-    std::uint32_t index) noexcept;
+using AutoDllEnterCriticalSectionEntry = void(__stdcall*)(
+    void* section) noexcept;
 using AutoDllLeaveCriticalSectionEntry = void(__stdcall*)(
     void* section) noexcept;
 using AutoDllInitializeCriticalSectionEntry = std::uint32_t(__cdecl*)(
@@ -29,6 +29,13 @@ using AutoDllInitializeCriticalSectionEntry = std::uint32_t(__cdecl*)(
 using AutoDllDeleteCriticalSectionEntry = void(__stdcall*)(
     void* section) noexcept;
 using AutoDllFreeLockStorageEntry = void(__cdecl*)(void* allocation) noexcept;
+using AutoDllAllocateLockStorageEntry = void*(__cdecl*)(
+    std::uint32_t size) noexcept;
+using AutoDllGetLastErrorEntry = std::uint32_t*(__cdecl*)() noexcept;
+using AutoDllInvalidParameterEntry = void(__cdecl*)(
+    std::uint32_t parameter) noexcept;
+using AutoDllUnwindLockInitializationEntry = void(__cdecl*)(
+    std::int32_t disposition, void* frame) noexcept;
 using AutoDllCloseHandleEntry = std::uint32_t(__stdcall*)(
     std::uint32_t handle) noexcept;
 using AutoDllRtlUnwindEntry = void(__stdcall*)(
@@ -37,11 +44,15 @@ using AutoDllRtlUnwindEntry = void(__stdcall*)(
 
 struct AutoDllLockDependencies {
   AutoDllLockState* state;
-  AutoDllAcquireCriticalSectionEntry acquire_critical_section;
+  AutoDllEnterCriticalSectionEntry enter_critical_section;
   AutoDllLeaveCriticalSectionEntry leave_critical_section;
   AutoDllInitializeCriticalSectionEntry initialize_critical_section;
   AutoDllDeleteCriticalSectionEntry delete_critical_section;
   AutoDllFreeLockStorageEntry free_lock_storage;
+  AutoDllAllocateLockStorageEntry allocate_lock_storage;
+  AutoDllGetLastErrorEntry get_last_error;
+  AutoDllInvalidParameterEntry invalid_parameter;
+  AutoDllUnwindLockInitializationEntry unwind_lock_initialization;
   AutoDllCloseHandleEntry close_handle;
   AutoDllRtlUnwindEntry rtl_unwind;
   std::uint32_t* runtime_handle;
@@ -61,6 +72,11 @@ void unwind_autodll_local_frame(void* target_frame) noexcept;
 
 void __cdecl acquire_autodll_lock(std::uint32_t index) noexcept;
 void acquire_autodll_lock_8() noexcept;
+
+// Native entry 0x100028F4: lazily allocate and initialize one dynamic lock
+// entry while holding fixed lock slot 10.
+std::uint32_t __cdecl initialize_autodll_lock_slot(
+    std::uint32_t index) noexcept;
 
 // Native entry 0x100028DF: invoke LeaveCriticalSection with the fixed-table
 // pointer selected by the caller-supplied index.
