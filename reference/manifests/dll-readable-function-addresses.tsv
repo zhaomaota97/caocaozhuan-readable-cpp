@@ -197,3 +197,8 @@ AutoDLL.dll	0X10001A99	free_autodll_block
 AutoDLL.dll	0X100022A8	initialize_autodll_runtime_heap
 AutoDLL.dll	0X100022F9	destroy_autodll_runtime_heap
 AutoDLL.dll	0X10004A69	autodll_memory_size
+AutoDLL.dll	0X100031D8	release_autodll_small_block
+AutoDLL.dll	0X100034F0	append_autodll_small_block_region
+AutoDLL.dll	0X100035A7	allocate_autodll_small_block_group
+AutoDLL.dll	0X100036AD	resize_autodll_small_block
+AutoDLL.dll	0X1000398C	allocate_autodll_small_block

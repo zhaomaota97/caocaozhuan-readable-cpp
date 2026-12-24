@@ -1,0 +1,17 @@
+name	operation	scenario	expected
+region_success	append	region_success	region_success returns=00000020 state=ffffffff:00000001:00000020:00000000:ffffffff:00000010:00000000 hash=7e65a293 events=hr:00001000:00000000:00000020:00000140;ha:00001000:00000008:000041c4;va:ffffffff:00100000:00002000:00000004;
+region_descriptor_failure	append	region_descriptor_failure	region_descriptor_failure returns=ffffffff state=ffffffff:00000000:00000020:00000000:ffffffff:00000010:00000000 hash=d1441dc5 events=hr:00001000:00000000:00000020:00000140;ha:00001000:00000008:000041c4;
+region_virtual_failure	append	region_virtual_failure	region_virtual_failure returns=ffffffff state=ffffffff:00000000:00000020:00000000:ffffffff:00000010:00000000 hash=ce977d45 events=hr:00001000:00000000:00000020:00000140;ha:00001000:00000008:000041c4;va:ffffffff:00100000:00002000:00000004;hf:00001000:00000000:00000080;
+group_first	group	group_first	group_first returns=00000000 state=ffffffff:00000001:00000020:00000000:ffffffff:00000010:00000000 hash=b6d38e0c events=va:00000600:00008000:00001000:00000004;
+group_committed	group	group_committed	group_committed returns=00000001 state=ffffffff:00000001:00000020:00000000:ffffffff:00000010:00000000 hash=956b3fe4 events=va:00008600:00008000:00001000:00000004;
+resize_grow_merge	resize	resize_grow_merge	resize_grow_merge returns=00000001 state=00000020:00000001:00000020:000003f8:00000020:00000010:00000000 hash=57c762eb events=
+resize_grow_exact	resize	resize_grow_exact	resize_grow_exact returns=00000001 state=00000020:00000001:00000020:000003f8:00000020:00000010:00000000 hash=40cf0170 events=
+resize_grow_fail	resize	resize_grow_fail	resize_grow_fail returns=00000000 state=00000020:00000001:00000020:000003f8:00000020:00000010:00000000 hash=e7c18f81 events=
+resize_shrink_plain	resize	resize_shrink_plain	resize_shrink_plain returns=00000001 state=00000020:00000001:00000020:000003f8:00000020:00000010:00000000 hash=f48296cc events=
+resize_shrink_merge	resize	resize_shrink_merge	resize_shrink_merge returns=00000001 state=00000020:00000001:00000020:000003f8:00000020:00000010:00000000 hash=a1d6fb19 events=
+alloc_split	allocate	alloc_split	alloc_split returns=00004754 state=ffffffff:00000001:00000020:000003f8:00000020:00000010:00000000 hash=9d133bc1 events=
+alloc_new_group	allocate	alloc_new_group	alloc_new_group returns=000054d0 state=ffffffff:00000001:00000020:000003f8:00000020:00000010:00000000 hash=ff1c4924 events=va:00004500:00008000:00001000:00000004;
+alloc_group_failure	allocate	alloc_group_failure	alloc_group_failure returns=ffffffff state=ffffffff:00000001:00000020:000003f8:00000020:00000010:00000000 hash=a87475b6 events=va:00004500:00008000:00001000:00000004;
+release_simple	release	release_simple	release_simple returns=ffffffff state=00000020:00000002:00000020:000003f8:00000020:00000010:00000000 hash=62a83c5d events=
+release_decommit	release	release_decommit	release_decommit returns=ffffffff state=00000020:00000002:00000020:000003f8:00000020:00000010:00000000 hash=f9978587 events=vf:00000600:00008000:00004000;
+release_region	release	release_region	release_region returns=ffffffff state=00000020:00000001:00000020:000003f8:00000020:00000010:00000000 hash=b3b8f7d2 events=vf:00000600:00008000:00004000;vf:00000600:00000000:00008000;hf:00001000:00000000:00000080;

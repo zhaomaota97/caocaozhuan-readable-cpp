@@ -44,17 +44,7 @@ std::uint32_t __stdcall default_heap_size(
 }
 
 void* __cdecl default_find_record(std::uint32_t address) noexcept {
-  auto& arena = *default_state.arena;
-  auto* allocation = static_cast<std::uint8_t*>(arena.allocation);
-  for (std::uint32_t index = 0; index < arena.region_count; ++index) {
-    auto* entry = allocation + index * 0x14U;
-    std::uint32_t region = 0;
-    std::memcpy(&region, entry + 0x0CU, sizeof(region));
-    if (address - region < 0x100000U) {
-      return entry;
-    }
-  }
-  return nullptr;
+  return find_autodll_small_block_region(address);
 }
 
 const AutoDllRuntimeHeapDependencies kDefaultDependencies = {
@@ -82,7 +72,11 @@ autodll_runtime_heap_dependencies() noexcept {
 
 void reset_autodll_runtime_heap_dependencies() noexcept {
   default_arena = {};
-  default_state = {nullptr, 0U, &default_arena};
+  default_state = {
+      nullptr,
+      0U,
+      autodll_record_arena_dependencies().state,
+  };
   dependencies = kDefaultDependencies;
 }
 
@@ -93,6 +87,7 @@ std::uint32_t __cdecl initialize_autodll_runtime_heap(
   state.heap = hooks.create_heap(heap_argument == 0U ? 1U : 0U, 0x1000U, 0U);
   if (state.heap == nullptr) return 0;
   state.heap_mode = hooks.select_heap_mode();
+  autodll_record_arena_dependencies().heap = state.heap;
   if (state.heap_mode == 3U &&
       hooks.initialize_small_block_heap(0x3F8U) == 0U) {
     hooks.destroy_heap(state.heap);

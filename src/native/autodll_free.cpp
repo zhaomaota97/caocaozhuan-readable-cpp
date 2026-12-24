@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_free.hpp>
 
+#include <caocao/native/autodll_record_arena.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -10,9 +12,13 @@ namespace {
 
 constexpr auto kSmallAllocationLock = 4U;
 
-AutoDllRuntimeRecord* __cdecl default_find_containing_record(
+void* __cdecl default_find_containing_record(
     std::uint32_t address) noexcept {
-  return find_autodll_containing_record(address);
+  return find_autodll_small_block_region(address);
+}
+
+void __cdecl default_free_special_block(void* owner, void* block) noexcept {
+  release_autodll_small_block(owner, block);
 }
 
 std::uint32_t __stdcall default_heap_free(
@@ -23,7 +29,7 @@ std::uint32_t __stdcall default_heap_free(
 AutoDllFreeDependencies dependencies = {
     &autodll_runtime_allocator_dependencies(),
     &default_find_containing_record,
-    nullptr,
+    &default_free_special_block,
     &default_heap_free,
 };
 
@@ -37,7 +43,7 @@ void reset_autodll_free_dependencies() noexcept {
   dependencies = {
       &autodll_runtime_allocator_dependencies(),
       &default_find_containing_record,
-      nullptr,
+      &default_free_special_block,
       &default_heap_free,
   };
 }

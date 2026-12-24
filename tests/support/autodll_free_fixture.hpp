@@ -47,7 +47,7 @@ inline std::vector<AutoDllFreeVector> load_vectors(const std::string& path) {
 namespace detail {
 
 inline std::array<std::uint8_t, 1> block_storage{};
-inline caocao::native::AutoDllRuntimeRecord owner_storage{};
+inline std::array<std::uint8_t, 0x20> owner_storage{};
 inline std::string events;
 inline bool owner_present = false;
 
@@ -65,7 +65,7 @@ inline void __cdecl release_lock(std::uint32_t index) noexcept {
   events += "release:" + hex32(index) + ';';
 }
 
-inline caocao::native::AutoDllRuntimeRecord* __cdecl find_containing_record(
+inline void* __cdecl find_containing_record(
     std::uint32_t address) noexcept {
   const auto block_address = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(block_storage.data()));
@@ -76,7 +76,7 @@ inline caocao::native::AutoDllRuntimeRecord* __cdecl find_containing_record(
 }
 
 inline void __cdecl free_special_block(
-    caocao::native::AutoDllRuntimeRecord* owner, void* block) noexcept {
+    void* owner, void* block) noexcept {
   events += "free-special:" +
             std::string(owner == &owner_storage ? "owner" : "other") + ':' +
             (block == block_storage.data() ? "block" : "other") + ';';

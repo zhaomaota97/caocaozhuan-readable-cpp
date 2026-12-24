@@ -1,13 +1,22 @@
 #include <caocao/native/autodll_runtime_allocator.hpp>
 
+#include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 
 namespace caocao::native {
 namespace {
 
 AutoDllRuntimeAllocatorState default_state{};
-AutoDllRuntimeAllocatorDependencies dependencies{&default_state, nullptr,
-                                                  nullptr, nullptr, nullptr};
+
+void* __cdecl default_special_allocate(std::uint32_t size) noexcept {
+  return allocate_autodll_small_block(size);
+}
+
+AutoDllRuntimeAllocatorDependencies make_default_dependencies() noexcept {
+  return {&default_state, nullptr, &default_special_allocate, nullptr, nullptr};
+}
+
+AutoDllRuntimeAllocatorDependencies dependencies = make_default_dependencies();
 
 }  // namespace
 
@@ -18,7 +27,7 @@ autodll_runtime_allocator_dependencies() noexcept {
 
 void reset_autodll_runtime_allocator_dependencies() noexcept {
   default_state = {};
-  dependencies = {&default_state, nullptr, nullptr, nullptr, nullptr};
+  dependencies = make_default_dependencies();
 }
 
 void* __cdecl allocate_autodll_runtime_block(std::uint32_t size) noexcept {

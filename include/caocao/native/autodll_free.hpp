@@ -1,16 +1,14 @@
 #pragma once
 
 #include <caocao/native/autodll_runtime_allocator.hpp>
-#include <caocao/native/autodll_runtime_queries.hpp>
-
 #include <cstdint>
 
 namespace caocao::native {
 
-using AutoDllContainingRecordEntry = AutoDllRuntimeRecord*(__cdecl*)(
+using AutoDllContainingRecordEntry = void*(__cdecl*)(
     std::uint32_t address) noexcept;
 using AutoDllFreeSpecialBlockEntry = void(__cdecl*)(
-    AutoDllRuntimeRecord* owner, void* block) noexcept;
+    void* owner, void* block) noexcept;
 using AutoDllHeapFreeEntry = std::uint32_t(__stdcall*)(
     void* heap, std::uint32_t flags, void* block) noexcept;
 
