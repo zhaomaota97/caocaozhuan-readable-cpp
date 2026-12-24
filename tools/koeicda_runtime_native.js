@@ -585,6 +585,8 @@ const initializeProcessEnvironment = new NativeFunction(
     base.add(0x1c4a), 'int', [], 'mscdecl');
 const allocateSmallBlockRegion = new NativeFunction(
     base.add(0x3330), 'pointer', [], 'mscdecl');
+const releaseLocaleTime = new NativeFunction(
+    base.add(0x491f), 'void', ['pointer'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -610,7 +612,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 koeicdaAnsiCodePage, releaseLocaleMonetary,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
-                allocateSmallBlockRegion, heapReallocate, virtualAllocate);
+                allocateSmallBlockRegion, heapReallocate, virtualAllocate,
+                releaseLocaleTime);
 
 try {
   const heap = base.add(0x8920);
@@ -1025,6 +1028,15 @@ try {
       }
     } else if (operation === 'environmentState') {
       addEnvironmentState();
+    } else if (operation === 'setLocaleTimeTable') {
+      for (let index = 0; index < 43; index += 1) {
+        currentBuffer.add(0x100 + index * 4).writePointer(
+            currentBuffer.add(0x200 + index * 4));
+      }
+    } else if (operation === 'releaseLocaleTime') {
+      releaseLocaleTime(currentBuffer.add(0x100));
+    } else if (operation === 'releaseLocaleTimeNull') {
+      releaseLocaleTime(ptr(0));
     } else if (operation.startsWith('freeActual:')) {
       const offset = parseInt(operation.slice(11), 16) >>> 0;
       Interceptor.revert(base.add(0x18d4));

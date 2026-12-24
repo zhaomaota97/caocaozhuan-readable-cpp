@@ -814,6 +814,16 @@ inline bool handle_extended_operation(const std::string& operation) {
     add_return(static_cast<std::uint32_t>(initialize_process_environment()));
   } else if (operation == "environmentState") {
     add_event(environment_state_text());
+  } else if (operation == "setLocaleTimeTable") {
+    for (std::uint32_t index = 0; index < 43; ++index) {
+      auto* pointer = buffer.data() + 0x200 + index * 4;
+      std::memcpy(buffer.data() + 0x100 + index * 4,
+                  &pointer, sizeof(pointer));
+    }
+  } else if (operation == "releaseLocaleTime") {
+    release_locale_time_data(buffer.data() + 0x100);
+  } else if (operation == "releaseLocaleTimeNull") {
+    release_locale_time_data(nullptr);
   } else if (operation.rfind("freeActual:", 0) == 0) {
     const auto offset = static_cast<std::uint32_t>(
         std::stoul(operation.substr(11), nullptr, 16));

@@ -236,4 +236,8 @@ std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept;
 // an equals sign.
 int __cdecl initialize_process_environment() noexcept;
 
+// Native entry 0x1000491F: release the forty-three locale time pointers in the
+// executable's fixed traversal order.
+void __cdecl release_locale_time_data(void* data) noexcept;
+
 }  // namespace caocao::native

@@ -666,4 +666,20 @@ int __cdecl initialize_process_environment() noexcept {
   }
 }
 
+// 0x1000491F releases 43 locale-time pointers in the original non-sequential
+// order, including null slots, and releases the containing record last.
+void __cdecl release_locale_time_data(void* data) noexcept {
+  if (data == nullptr) return;
+  constexpr std::array<std::uint32_t, 43> kOrder = {
+      1, 2, 3, 4, 5, 6, 0, 8, 9, 10, 11, 12, 13, 7, 14, 15, 16,
+      17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+      32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42};
+  auto* bytes = static_cast<std::uint8_t*>(data);
+  for (const auto index : kOrder) {
+    void* value = nullptr;
+    std::memcpy(&value, bytes + index * sizeof(void*), sizeof(value));
+    dependencies.free(value);
+  }
+}
+
 }  // namespace caocao::native
