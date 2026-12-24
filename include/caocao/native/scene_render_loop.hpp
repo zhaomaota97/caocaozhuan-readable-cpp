@@ -13,7 +13,8 @@ using SceneRenderLoopPresentEntry = std::uint32_t(__fastcall*)(
     void* scene, void* unused_edx, std::uint32_t layer,
     std::uint32_t capture_only);
 using SceneRenderLoopRefreshEntry = void(__fastcall*)(
-    void* context, void* unused_edx, std::int32_t character, void* frame);
+    void* context, void* unused_edx, std::int32_t character, void* frame,
+    std::int32_t frame_selector);
 using SceneRenderLoopIndexedEntry = void(__fastcall*)(
     void* scene, void* unused_edx, std::uint32_t index);
 using SceneRenderLoopRenderEntry = void(__fastcall*)(

@@ -2415,6 +2415,19 @@ if(BUILD_TESTING)
   target_link_libraries(action_special_image_preview_probe PRIVATE caocao_core)
   target_include_directories(action_special_image_preview_probe PRIVATE tests/support)
 
+  add_executable(scene_character_overlay_test
+    tests/scene_character_overlay_test.cpp)
+  target_link_libraries(scene_character_overlay_test PRIVATE caocao_core)
+  target_include_directories(scene_character_overlay_test PRIVATE tests/support)
+  target_compile_definitions(scene_character_overlay_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME scene_character_overlay COMMAND scene_character_overlay_test)
+
+  add_executable(scene_character_overlay_probe
+    tests/support/scene_character_overlay_probe.cpp)
+  target_link_libraries(scene_character_overlay_probe PRIVATE caocao_core)
+  target_include_directories(scene_character_overlay_probe PRIVATE tests/support)
+
   add_executable(action_unit_preview_sequence_test
     tests/action_unit_preview_sequence_test.cpp)
   target_link_libraries(action_unit_preview_sequence_test PRIVATE caocao_core)

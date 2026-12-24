@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "suite": "scene-character-overlay",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "vectorCount": 12,
+  "snapshots": [
+    {
+      "name": "early-return",
+      "row": "name=early-return frame=ece6c1c5 events=",
+      "eventHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "state0",
+      "row": "name=state0 frame=f056259a events=reset:resource;open:UNIT_SPC.E5;icon:00000000:00000008:00000005;decode:00000005:frame+00000000;state:00000000:00000000;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:00000008:frame+00000900;label:00000008:00000005:00000012:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "84b9ecd651fe739d13204cda02453708dad44761a441c1d0fce4656769872982"
+    },
+    {
+      "name": "state1",
+      "row": "name=state1 frame=de8e5199 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:00000009:00000006;decode:00000006:frame+00000000;state:00000000:00000001;reverse:00000030:00000030:frame+00001200:frame+00001b00;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:00000009:frame+00001b00;label:00000009:00000005:00000012:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "9275756b68d8dea89c7ac8153969fcf6aac9b420592e11c0706a5d8c23394d6a"
+    },
+    {
+      "name": "state2",
+      "row": "name=state2 frame=ccc67d98 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000a:00000007;decode:00000007:frame+00000000;state:00000000:00000002;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:0000000a:frame+00000000;label:0000000a:00000005:00000012:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "652029492bb3c023e70b99ff68684169a779e5513a067f53bc9f5a0c1e40a128"
+    },
+    {
+      "name": "state3",
+      "row": "name=state3 frame=bafea997 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000b:00000008;decode:00000008:frame+00000000;state:00000000:00000003;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:0000000b:frame+00001200;label:0000000b:00000005:00000012:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "5e211f16b3e07e40e050a0c23a51ccf88878501eef66cc8662ed39df633406e0"
+    },
+    {
+      "name": "state-unknown",
+      "row": "name=state-unknown frame=a936d596 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000c:00000009;decode:00000009:frame+00000000;state:00000000:00000007;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:0000000c:frame+00000001;label:0000000c:00000005:00000012:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "857b7db247c8eb115fbe6ab4e8796c1888997ee83c80583f99aee3ef1e1a1242"
+    },
+    {
+      "name": "selected-mask40",
+      "row": "name=selected-mask40 frame=976f0195 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000d:0000000a;decode:0000000a:frame+00000000;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:0000000d:frame+00001b00;label:0000000d:00000005:00000045:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "44800897bbeed290e5da4f03554f623f66498250cca53afbeee5d4e05a1a838a"
+    },
+    {
+      "name": "selected-mask80-neg",
+      "row": "name=selected-mask80-neg frame=85a72d94 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000e:0000000b;decode:0000000b:frame+00000000;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:0000000e:frame+00002400;label:0000000e:00000005:00000045:00000018;release-frame;close-resource;release-resource;",
+      "eventHash": "18877d4655ab85f3744f6704103c1fca90128a53185f65ae94eafe5e168de6e6"
+    },
+    {
+      "name": "selected-mismatch",
+      "row": "name=selected-mismatch frame=73df5993 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000f:0000000c;decode:0000000c:frame+00000000;close-resource;release-resource;",
+      "eventHash": "0c354b74375f9bb200c5765407d2a9bdda5e7921866b2379654f4dbf9c633064"
+    },
+    {
+      "name": "unsupported-flags",
+      "row": "name=unsupported-flags frame=62178592 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:00000010:0000000d;decode:0000000d:frame+00000000;close-resource;release-resource;",
+      "eventHash": "608c4dbc9e2e2e8ef4a85f205418810f77ea81488a4f0cd90b72f06a3d7bb055"
+    },
+    {
+      "name": "dual-mask",
+      "row": "name=dual-mask frame=d6e151cb events=reset:resource;open:UNIT_SPC.E5;icon:00000000:00000011:0000000e;decode:0000000e:frame+00000000;state:00000000:00000000;mask:00000000:00000002:00000001;mask:00000000:00000004:00000001;shade:frame+00000900:00000030:00000030:00000004;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:00000011:frame+00000900;release-frame;close-resource;release-resource;",
+      "eventHash": "a3b8d784cb942d484e35e1599eb13f6fea74ae3fc4021d654f32b41ea0109e46"
+    },
+    {
+      "name": "multi-branch",
+      "row": "name=multi-branch frame=3c067dd0 events=reset:resource;open:UNIT_SPC.E5;icon:00000000:0000000b:00000012;decode:00000012:frame+00000000;state:00000000:00000002;mask:00000000:00000002:00000000;prefix:00000000:00004020;origin:00004020:00004120:00008240;relative:00004020:000041d3;prefix:relative:000041d3;retain-frame;draw-tile:000000d3:00000041;render:00004120:00008240:00000030:00000030:0000000b:frame+00000000;release-frame;icon:00000001:0000000c:00000013;decode:00000013:frame+00000000;icon:00000002:0000000d:00000014;decode:00000014:frame+00000000;mask:00000002:00000002:00000001;mask:00000002:00000004:00000001;shade:frame+00002400:00000030:00000030:00000004;prefix:00000002:00004222;origin:00004222:00004322:00008644;relative:00004222:000043d1;prefix:relative:000043d1;retain-frame;draw-tile:000000d1:00000043;render:00004322:00008644:00000030:00000030:0000000d:frame+00002400;label:0000000d:00000005:00000012:00000018;release-frame;icon:00000003:0000000e:00000015;decode:00000015:frame+00000000;state:00000003:00000003;mask:00000003:00000002:00000000;prefix:00000003:00004323;origin:00004323:00004423:00008846;relative:00004323:000042d0;prefix:relative:000042d0;retain-frame;draw-tile:000000d0:00000042;render:00004423:00008846:00000030:00000030:0000000e:frame+00001200;release-frame;close-resource;release-resource;",
+      "eventHash": "ca91edc0677e22c926493b8318c6b385fb1a97022c7dad3c98d37b7fd36ad369"
+    }
+  ],
+  "outputSha256": "385b2eaa451b4ea4e484be8415d5475724449ee06cc6ec5c9402571bf9b43222"
+}

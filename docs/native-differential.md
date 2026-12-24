@@ -12654,3 +12654,27 @@ python tools\run_item_use_presentation_differential.py `
   --output verification\item-use-presentation.json
 ```
 
+The scene-character overlay suite isolates `0x00421F04` with twelve native
+snapshots while the spawned process remains suspended at its entry point. It
+redirects the UNIT_SPC.E5 open/decode/close/release sequence, linked-unit action
+icon and state/mask queries, the thiscall coordinate-prefix helper, tile-origin
+and camera-relative transforms, frame retain/release, tile and image rendering,
+signed coordinate labels, dual-mask shading and row reversal. Coverage includes
+the class guard, every defined and an unknown state, selected masks 0x40 and
+0x80, selected mismatch, unsupported flags, dual masks and a four-unit sequence
+mixing ordinary, skipped, alternate-selected and state-three paths. Native
+execution confirmed that the third stack selector argument is present in the
+call ABI but unread, that `0x43FC48` receives the linked-unit byte, that decoding
+always targets the frame base and its returned result initializes the slot, and
+that image rendering receives pointer-high bits in its fifth argument with the
+linked unit in the low byte. Output SHA-256 is
+`385b2eaa451b4ea4e484be8415d5475724449ee06cc6ec5c9402571bf9b43222`.
+
+```powershell
+python tools\run_scene_character_overlay_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\scene_character_overlay_probe.exe `
+  --output verification\scene-character-overlay.json
+```
+

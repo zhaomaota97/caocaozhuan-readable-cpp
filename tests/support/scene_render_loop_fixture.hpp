@@ -147,6 +147,8 @@ inline void build_scene(Buffer& buffer, const Vector& vector) {
   store_u32(buffer, 4, vector.deadline);
   store_u8(buffer, 0x10, 0x5a);
   store_u8(buffer, 0x2a4, static_cast<std::uint8_t>(vector.records));
+  store_u32(buffer, 0x294, 0x100);
+  store_u32(buffer, 0x29c, 0x10d);
   store_u32(buffer, kFrameTargetFieldOffset,
             vector.target == 0U
                 ? 0U
@@ -203,7 +205,12 @@ inline std::uint32_t __fastcall record_present(
 }
 
 inline void __fastcall record_refresh(
-    void* render_context, void*, std::int32_t character, void* frame) {
+    void* render_context, void*, std::int32_t character, void* frame,
+    std::int32_t frame_selector) {
+  if (frame_selector != 0x0d) {
+    context().trace += "selector-mismatch=" +
+        hex32(static_cast<std::uint32_t>(frame_selector)) + ";";
+  }
   context().trace += "refresh:context=" + hex32(pointer_offset(render_context)) +
       ":character=" + hex2(static_cast<std::uint32_t>(character)) +
       ":frame=" + hex32(pointer_offset(frame)) + ";";

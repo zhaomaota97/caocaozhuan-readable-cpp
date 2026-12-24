@@ -112,9 +112,10 @@ std::uint32_t __fastcall default_present_layer(
 }
 
 void __fastcall default_refresh_character(
-    void* context, void*, std::int32_t character, void* frame) noexcept {
+    void* context, void*, std::int32_t character, void* frame,
+    std::int32_t frame_selector) noexcept {
   render_scene_character_overlay(
-      context, nullptr, character, frame,
+      context, nullptr, character, frame, frame_selector,
       scene_character_overlay_dependencies());
 }
 
@@ -240,9 +241,11 @@ void __fastcall run_scene_render_loop(
                        static_cast<std::size_t>(layer) * sizeof(std::uint32_t));
         const auto character = static_cast<std::int32_t>(load_u8(descriptor, 0x10));
         if (character != 0) {
+          const auto frame_selector = static_cast<std::int32_t>(
+              load_u32(scene, 0x29CU) - load_u32(scene, 0x294U));
           dependencies.refresh_character(
               render_context, nullptr, character,
-              load_pointer(scene, kFrameTargetOffset));
+              load_pointer(scene, kFrameTargetOffset), frame_selector);
         }
       }
 

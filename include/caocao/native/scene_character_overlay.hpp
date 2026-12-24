@@ -14,7 +14,7 @@ using CharacterOverlayResourceDecode = std::uint32_t (__fastcall*)(
 using CharacterOverlayResourceResult = std::uint32_t (__fastcall*)(
     void* resource, void* unused_edx);
 using CharacterOverlayActionIcon = std::uint8_t (__fastcall*)(
-    const void* record, void* unused_edx);
+    const void* record, void* unused_edx, std::uint32_t selector);
 using CharacterOverlayRecordState = std::uint8_t (__fastcall*)(
     const void* record, void* unused_edx);
 using CharacterOverlayRecordMask = std::uint32_t (__fastcall*)(
@@ -22,8 +22,8 @@ using CharacterOverlayRecordMask = std::uint32_t (__fastcall*)(
 using CharacterOverlayShade = void (__cdecl*)(
     std::uint8_t* pixels, std::int32_t width, std::int32_t height,
     std::uint8_t amount);
-using CharacterOverlayCopyPrefix = std::uint8_t* (__cdecl*)(
-    std::uint8_t* destination, const std::uint8_t* source);
+using CharacterOverlayCopyPrefix = std::uint8_t* (__fastcall*)(
+    std::uint8_t* destination, void* unused_edx, const std::uint8_t* source);
 using CharacterOverlayTileOrigin = std::uint64_t (__cdecl*)(
     std::uint16_t coordinates);
 using CharacterOverlayRelativeTile = std::uint16_t* (__cdecl*)(
@@ -71,9 +71,13 @@ void reset_scene_character_overlay_dependencies() noexcept;
 // Only character class one is handled. The routine decodes UNIT_SPC.E5 for
 // each linked unit selected by object +0x0D, chooses the native 0x900-step
 // resource slot, shades dual-mask units, draws the terrain tile and unit image,
-// and renders the signed or positive coordinate offset from object +0x84.
+// and renders the signed or positive coordinate offset from object +0x84. The
+// frame selector is the native third stack argument, normally scene +0x29C
+// minus scene +0x294. The reconstructed function preserves that argument for
+// calling-convention fidelity, although native 0x00421F04 does not read it.
 void __fastcall render_scene_character_overlay(
     void* object, void* unused_edx, std::int32_t character, void* frame,
+    std::int32_t frame_selector,
     const SceneCharacterOverlayDependencies& dependencies) noexcept;
 
 }  // namespace caocao::native

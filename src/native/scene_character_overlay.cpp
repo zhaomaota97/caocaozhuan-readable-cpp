@@ -66,9 +66,9 @@ std::uint32_t __fastcall default_release_resource(
 }
 
 std::uint8_t __fastcall default_action_icon(
-    const void* record, void*) noexcept {
+    const void* record, void*, std::uint32_t selector) noexcept {
   return record_action_icon(
-      static_cast<const std::uint32_t*>(record), nullptr, 0U);
+      static_cast<const std::uint32_t*>(record), nullptr, selector);
 }
 
 std::uint8_t __fastcall default_record_state(
@@ -81,8 +81,8 @@ std::uint32_t __fastcall default_record_mask(
   return byte_mask_is_set(record, mask);
 }
 
-std::uint8_t* __cdecl default_copy_prefix(
-    std::uint8_t* destination, const std::uint8_t* source) noexcept {
+std::uint8_t* __fastcall default_copy_prefix(
+    std::uint8_t* destination, void*, const std::uint8_t* source) noexcept {
   return copy_record_prefix(destination, source);
 }
 
@@ -139,24 +139,25 @@ void reset_scene_character_overlay_dependencies() noexcept {
 
 void __fastcall render_scene_character_overlay(
     void* object, void* unused_edx, std::int32_t character, void* frame,
+    std::int32_t frame_selector,
     const SceneCharacterOverlayDependencies& hooks) noexcept {
   (void)unused_edx;
+  (void)frame_selector;
   if (character != 1) return;
 
   std::array<std::uint8_t, kResourceRecordSize> resource{};
   (void)hooks.reset_resource(resource.data(), nullptr);
   (void)hooks.open_resource(resource.data(), nullptr, kUnitSpecialResource);
 
-  std::size_t resource_slot = 0U;
   for (std::size_t index = 0U; index < kMaximumUnits; ++index) {
     const auto linked_unit = load_u8(object, kLinkTableOffset + index);
     if (linked_unit == 0xffU) break;
 
     auto* const record = differential_unit_record(linked_unit);
-    const auto icon = static_cast<std::int32_t>(hooks.action_icon(record, nullptr));
-    (void)hooks.decode_resource(
-        resource.data(), nullptr, icon,
-        static_cast<std::uint8_t*>(frame) + resource_slot);
+    const auto icon = static_cast<std::int32_t>(hooks.action_icon(
+        record, nullptr, static_cast<std::uint32_t>(linked_unit)));
+    auto resource_slot = static_cast<std::size_t>(hooks.decode_resource(
+        resource.data(), nullptr, icon, static_cast<std::uint8_t*>(frame)));
 
     const auto flags = load_u8(object, kUnitFlagsOffset + index);
     const auto selected = load_u8(object, kSelectedUnitOffset);
@@ -202,7 +203,7 @@ void __fastcall render_scene_character_overlay(
     std::uint16_t coordinates = 0U;
     (void)hooks.copy_prefix(
         reinterpret_cast<std::uint8_t*>(&coordinates),
-        static_cast<const std::uint8_t*>(record) + 6U);
+        nullptr, static_cast<const std::uint8_t*>(record) + 6U);
     const auto origin = hooks.tile_origin(coordinates);
     const auto x = static_cast<std::int32_t>(origin & 0xffffffffU);
     const auto y = static_cast<std::int32_t>(origin >> 32U);
@@ -210,6 +211,7 @@ void __fastcall render_scene_character_overlay(
     std::uint16_t relative_coordinates = 0U;
     (void)hooks.copy_prefix(
         reinterpret_cast<std::uint8_t*>(&coordinates),
+        nullptr,
         reinterpret_cast<const std::uint8_t*>(
             hooks.relative_tile(&relative_coordinates, coordinates)));
 
@@ -217,7 +219,9 @@ void __fastcall render_scene_character_overlay(
     hooks.draw_tile(
         static_cast<std::uint8_t>(coordinates),
         static_cast<std::uint8_t>(coordinates >> 8U));
-    hooks.render_image(x, y, 0x30U, 0x30U, linked_unit, pixels);
+    const auto image_unit = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(pixels) & 0xffffff00U) | linked_unit;
+    hooks.render_image(x, y, 0x30U, 0x30U, image_unit, pixels);
 
     const auto offset = load_i32(
         object, kCoordinateOffsetBase + index * sizeof(std::int32_t));
