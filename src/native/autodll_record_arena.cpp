@@ -4,7 +4,7 @@ namespace caocao::native {
 namespace {
 
 AutoDllRecordArenaState default_state{};
-AutoDllRecordArenaDependencies dependencies{&default_state, nullptr};
+AutoDllRecordArenaDependencies dependencies{&default_state, nullptr, nullptr};
 
 }  // namespace
 
@@ -15,19 +15,19 @@ autodll_record_arena_dependencies() noexcept {
 
 void reset_autodll_record_arena_dependencies() noexcept {
   default_state = {};
-  dependencies = {&default_state, nullptr};
+  dependencies = {&default_state, nullptr, nullptr};
 }
 
 std::uint32_t __cdecl initialize_autodll_record_arena(
     std::uint32_t allocation_limit) noexcept {
   auto& state = *dependencies.state;
-  state.records = dependencies.heap_allocate(state.heap, 0, 0x140);
-  if (state.records == nullptr) return 0;
-  state.field_0 = 0;
-  state.record_count = 0;
-  state.allocation_mirror = state.records;
-  state.allocation_limit = allocation_limit;
-  state.record_stride = 0x10;
+  state.allocation = dependencies.heap_allocate(dependencies.heap, 0, 0x140);
+  if (state.allocation == nullptr) return 0;
+  state.first_group = nullptr;
+  state.region_count = 0;
+  state.current_group = state.allocation;
+  state.region_size = allocation_limit;
+  state.group_capacity = 0x10;
   return 1;
 }
 

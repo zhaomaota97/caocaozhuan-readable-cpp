@@ -176,8 +176,8 @@ inline std::string run(const AutoDllRuntimeHeapVector& vector) {
   detail::events.clear();
   detail::active = &vector;
   detail::arena = {};
-  detail::arena.records = detail::storage.data() + detail::kDescriptorsOffset;
-  detail::arena.record_count = vector.region_count;
+  detail::arena.allocation = detail::storage.data() + detail::kDescriptorsOffset;
+  detail::arena.region_count = vector.region_count;
 
   auto& hooks = autodll_runtime_heap_dependencies();
   hooks.state->arena = &detail::arena;
@@ -199,7 +199,7 @@ inline std::string run(const AutoDllRuntimeHeapVector& vector) {
     hooks.state->heap_mode = vector.selected_mode;
     hooks.state->heap = detail::storage.data() + detail::kHeapOffset;
     const auto entries = parse_words(vector.entries);
-    auto* base = detail::arena.records;
+    auto* base = detail::arena.allocation;
     for (std::uint32_t index = 0; index < vector.region_count; ++index) {
       auto* record = static_cast<std::uint8_t*>(base) + 0xCU + index * 0x14U;
       void* region = detail::storage.data() + entries[index * 2U];
@@ -223,7 +223,7 @@ inline std::string run(const AutoDllRuntimeHeapVector& vector) {
          << " events=" << detail::events << " heap="
          << detail::hex32(detail::offset(hooks.state->heap)) << " mode="
          << detail::hex32(hooks.state->heap_mode) << " count="
-         << detail::hex32(detail::arena.record_count);
+         << detail::hex32(detail::arena.region_count);
   reset_autodll_runtime_heap_dependencies();
   detail::active = nullptr;
   return output.str();

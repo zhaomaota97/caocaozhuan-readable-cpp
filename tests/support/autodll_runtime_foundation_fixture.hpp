@@ -119,12 +119,12 @@ inline std::vector<std::string> fields(const std::string& operation) {
 }
 
 inline void reset_records(caocao::native::AutoDllRecordArenaState& state) {
-  state.field_0 = 0x11111111U;
-  state.record_count = 0x22222222U;
-  state.records = nullptr;
-  state.allocation_limit = 0x33333333U;
-  state.allocation_mirror = nullptr;
-  state.record_stride = 0x44444444U;
+  state.first_group = reinterpret_cast<void*>(std::uintptr_t{0x11111111});
+  state.region_count = 0x22222222U;
+  state.allocation = nullptr;
+  state.region_size = 0x33333333U;
+  state.current_group = nullptr;
+  state.group_capacity = 0x44444444U;
 }
 
 inline void configure_patterns(const std::string& special,
@@ -142,9 +142,11 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
   using namespace caocao::native;
   const auto parts = fields(operation);
   if (parts[0] == "recordArena") {
-    auto& state = *autodll_record_arena_dependencies().state;
+    auto& dependencies = autodll_record_arena_dependencies();
+    auto& state = *dependencies.state;
     reset_records(state);
-    state.heap = reinterpret_cast<void*>(std::uintptr_t{0x2000});
+    state.current_group_index = 0x55555555U;
+    dependencies.heap = reinterpret_cast<void*>(std::uintptr_t{0x2000});
     configure_patterns({}, parts[2] == "1" ? "1" : "0", {});
     record_allocation_succeeds = parts[2] == "1";
     result = initialize_autodll_record_arena(parse_hex(parts[1]));
@@ -218,15 +220,17 @@ inline std::string run(const AutoDllRuntimeFoundationVector& vector) {
   output << vector.name << ' ' << detail::hex32(result)
          << " events=" << detail::events << ' ';
   if (vector.operations.rfind("recordArena:", 0) == 0) {
-    output << "record=" << detail::hex32(record_state.field_0) << ':'
-           << detail::hex32(record_state.record_count) << ':'
+    output << "record=" << detail::hex32(static_cast<std::uint32_t>(
+                  reinterpret_cast<std::uintptr_t>(record_state.first_group))) << ':'
+           << detail::hex32(record_state.region_count) << ':'
            << detail::hex32(detail::pointer_offset(
-                  record_state.records, detail::record_storage.data()))
-           << ':' << detail::hex32(record_state.allocation_limit) << ':'
+                  record_state.allocation, detail::record_storage.data()))
+           << ':' << detail::hex32(record_state.region_size) << ':'
            << detail::hex32(detail::pointer_offset(
-                  record_state.allocation_mirror,
+                  record_state.current_group,
                   detail::record_storage.data()))
-           << ':' << detail::hex32(record_state.record_stride);
+           << ':' << detail::hex32(record_state.group_capacity) << ':'
+           << detail::hex32(record_state.current_group_index);
   } else {
     output << "allocator=" << detail::hex32(allocator_state.startup_mode) << ':'
            << detail::hex32(static_cast<std::uint32_t>(

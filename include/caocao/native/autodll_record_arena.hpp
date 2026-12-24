@@ -5,14 +5,13 @@
 namespace caocao::native {
 
 struct AutoDllRecordArenaState {
-  std::uint32_t field_0;
-  std::uint32_t record_count;
-  void* records;
-  std::uint32_t allocation_limit;
-  void* allocation_mirror;
-  std::uint32_t record_stride;
-  void* heap;
-  std::uint32_t current_record_index;
+  void* first_group;
+  std::uint32_t region_count;
+  void* allocation;
+  std::uint32_t region_size;
+  void* current_group;
+  std::uint32_t group_capacity;
+  std::uint32_t current_group_index;
 };
 
 using AutoDllHeapAllocateEntry = void*(__stdcall*)(
@@ -20,6 +19,7 @@ using AutoDllHeapAllocateEntry = void*(__stdcall*)(
 
 struct AutoDllRecordArenaDependencies {
   AutoDllRecordArenaState* state;
+  void* heap;
   AutoDllHeapAllocateEntry heap_allocate;
 };
 

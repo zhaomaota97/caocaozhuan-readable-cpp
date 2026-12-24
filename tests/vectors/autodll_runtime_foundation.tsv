@@ -1,6 +1,6 @@
 name	operations	expected
-record_arena_success	recordArena:1234:1	record_arena_success 00000001 events=heap:00002000:00000000:00000140:1; record=00000000:00000000:00000000:00001234:00000000:00000010
-record_arena_failure	recordArena:5678:0	record_arena_failure 00000000 events=heap:00002000:00000000:00000140:0; record=11111111:22222222:ffffffff:33333333:ffffffff:44444444
+record_arena_success	recordArena:1234:1	record_arena_success 00000001 events=heap:00002000:00000000:00000140:1; record=00000000:00000000:00000000:00001234:00000000:00000010:55555555
+record_arena_failure	recordArena:5678:0	record_arena_failure 00000000 events=heap:00002000:00000000:00000140:0; record=11111111:22222222:ffffffff:33333333:ffffffff:44444444:55555555
 runtime_special_success	allocRuntime:3:3000:10:10:1:0	runtime_special_success 00000000 events=enter:00000004;special:00000010:1;leave:00000004; allocator=00000003:00003000:00000010
 runtime_special_failure_falls_back	allocRuntime:3:3000:10:10:0:1	runtime_special_failure_falls_back 00000080 events=enter:00000004;special:00000010:0;leave:00000004;heap:00003000:00000000:00000010:1; allocator=00000003:00003000:00000010
 runtime_special_over_limit	allocRuntime:3:3000:10:11:1:1	runtime_special_over_limit 00000080 events=heap:00003000:00000000:00000020:1; allocator=00000003:00003000:00000010

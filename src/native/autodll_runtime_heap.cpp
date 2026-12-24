@@ -45,10 +45,13 @@ std::uint32_t __stdcall default_heap_size(
 
 void* __cdecl default_find_record(std::uint32_t address) noexcept {
   auto& arena = *default_state.arena;
-  auto* records = static_cast<AutoDllRuntimeRecord*>(arena.records);
-  for (std::uint32_t index = 0; index < arena.record_count; ++index) {
-    if (address - records[index].base_address < 0x100000U) {
-      return records + index;
+  auto* allocation = static_cast<std::uint8_t*>(arena.allocation);
+  for (std::uint32_t index = 0; index < arena.region_count; ++index) {
+    auto* entry = allocation + index * 0x14U;
+    std::uint32_t region = 0;
+    std::memcpy(&region, entry + 0x0CU, sizeof(region));
+    if (address - region < 0x100000U) {
+      return entry;
     }
   }
   return nullptr;
@@ -103,8 +106,8 @@ void __cdecl destroy_autodll_runtime_heap() noexcept {
   auto& state = *hooks.state;
   auto& arena = *state.arena;
   if (state.heap_mode == 3U) {
-    auto* allocation = static_cast<std::uint8_t*>(arena.records);
-    for (std::uint32_t index = 0; index < arena.record_count; ++index) {
+    auto* allocation = static_cast<std::uint8_t*>(arena.allocation);
+    for (std::uint32_t index = 0; index < arena.region_count; ++index) {
       auto* entry = allocation + 0x0CU + index * 0x14U;
       void* region = nullptr;
       void* region_allocation = nullptr;
@@ -115,7 +118,7 @@ void __cdecl destroy_autodll_runtime_heap() noexcept {
       hooks.virtual_free(region, 0U, 0x8000U);
       hooks.free_heap(state.heap, 0U, region_allocation);
     }
-    hooks.free_heap(state.heap, 0U, arena.records);
+    hooks.free_heap(state.heap, 0U, arena.allocation);
   }
   hooks.destroy_heap(state.heap);
 }

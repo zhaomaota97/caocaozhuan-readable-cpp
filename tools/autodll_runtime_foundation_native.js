@@ -90,6 +90,7 @@ function execute(operation) {
     writeDword(0xa5d4, 0x33333333);
     base.add(0xa5d8).writePointer(ptr(0));
     writeDword(0xa5dc, 0x44444444);
+    writeDword(0xa5e0, 0x55555555);
     writeDword(0xa820, 0x2000);
     configurePatterns('', parts[2] === '1' ? '1' : '0', '');
     heapReturnOffset = 0;
@@ -147,6 +148,7 @@ try {
         base.add(0xa5d4).readU32(),
         storageOffset(base.add(0xa5d8).readPointer()),
         base.add(0xa5dc).readU32(),
+        base.add(0xa5e0).readU32(),
       ].map(hex32).join(':');
     } else {
       state = 'allocator=' + [
