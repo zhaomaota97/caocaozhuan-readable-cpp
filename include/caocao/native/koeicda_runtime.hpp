@@ -33,6 +33,11 @@ using KoeicdaSetMultibyteCodePageEntry = int(__cdecl*)(int);
 using KoeicdaMessageWriteEntry = void(__cdecl*)(std::uint32_t);
 using KoeicdaBannerCallback = void(__cdecl*)();
 using KoeicdaLocalUnwindEntry = void(__cdecl*)(void*, void*) noexcept;
+using KoeicdaHeapSizeEntry = std::uint32_t(__stdcall*)(void*, std::uint32_t, const void*) noexcept;
+using KoeicdaRuntimeLockEntry = void(__cdecl*)(int) noexcept;
+using KoeicdaFreeMemoryEntry = void(__cdecl*)(void*) noexcept;
+using KoeicdaLocaleInfoEntry = int(__stdcall*)(std::uint32_t, std::uint32_t, char*, int) noexcept;
+using KoeicdaAsciiToLongEntry = std::int32_t(__cdecl*)(const char*) noexcept;
 
 struct KoeicdaSmallBlockState {
   std::uint32_t count;
@@ -43,6 +48,10 @@ struct KoeicdaExceptionContext {
   std::uint32_t eax_value;
   std::uint32_t stack_argument;
   void* frame;
+};
+
+struct KoeicdaLocaleNumericData {
+  std::array<const void*, 3> values;
 };
 
 struct KoeicdaRuntimeDependencies {
@@ -56,6 +65,12 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaMessageWriteEntry message_write;
   KoeicdaBannerCallback banner_callback;
   KoeicdaLocalUnwindEntry local_unwind;
+  KoeicdaHeapSizeEntry heap_size;
+  KoeicdaRuntimeLockEntry lock;
+  KoeicdaRuntimeLockEntry unlock;
+  KoeicdaFreeMemoryEntry free;
+  KoeicdaLocaleInfoEntry get_locale_info;
+  KoeicdaAsciiToLongEntry parse_long;
   std::uint32_t new_handler_mode;
   std::uint32_t expected_cookie;
   std::uint32_t multibyte_initialized;
@@ -65,6 +80,10 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaSbcsState* sbcs_state;
   KoeicdaSmallBlockState small_blocks;
   KoeicdaExceptionContext exception_context;
+  void* runtime_heap;
+  std::uint32_t runtime_heap_mode;
+  KoeicdaLocaleNumericData default_locale_numeric;
+  KoeicdaLocaleNumericData static_locale_numeric;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -162,5 +181,18 @@ int __cdecl koeicda_ascii_compare_case_insensitive(
     const char* first, const char* second) noexcept;
 int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
     const char* first, const char* second, std::uint32_t count) noexcept;
+
+// Native entry 0x100048A9: report a small-block allocation's stored size,
+// falling back to the runtime heap for other addresses and heap modes.
+std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept;
+
+// Native entry 0x10004AAF: release the three locale numeric pointers while
+// preserving the runtime-owned defaults.
+void __cdecl release_locale_numeric_data(
+    KoeicdaLocaleNumericData* data) noexcept;
+
+// Native entry 0x10005A39: read the locale's default paper size and parse it
+// as a decimal long, returning -1 when the locale query fails.
+std::int32_t __cdecl koeicda_ansi_code_page(std::uint32_t locale) noexcept;
 
 }  // namespace caocao::native

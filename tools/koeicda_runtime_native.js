@@ -19,6 +19,9 @@ let multibyteCodePageResult = 0;
 let runtimeModulePresent = 0;
 let runtimeProcedurePresent = 0;
 let localeResultOffset = 0;
+let heapSizeResult = 0;
+let localeInfoResult = 0;
+let localeInfoText = '';
 let cinitInitializerResults = [0, 0, 0];
 let cinitInitializerPresent = [0, 0, 0];
 let cinitFinalizerPresent = [0, 0];
@@ -167,6 +170,47 @@ const localeUpdate = new NativeCallback(() => {
   addEvent('locale-update');
   return currentBuffer.add(localeResultOffset);
 }, 'pointer', [], 'mscdecl');
+const getLocaleInfo = new NativeCallback((locale, type, destination, size) => {
+  addEvent('locale-info:' + hex32(locale) + ':' + hex32(type) + ':' +
+           hex32(size));
+  if (!destination.isNull() && size > 0) {
+    const bytes = [];
+    for (let index = 0; index < Math.min(size, localeInfoText.length);
+         index += 1) {
+      bytes.push(localeInfoText.charCodeAt(index));
+    }
+    while (bytes.length < size) bytes.push(0);
+    destination.writeByteArray(bytes);
+  }
+  return localeInfoResult | 0;
+}, 'int', ['uint32', 'uint32', 'pointer', 'int'], 'stdcall');
+const parseLong = new NativeCallback(text => {
+  let offset = 0;
+  const recordStart = 0;
+  while (offset < 6 && text.add(offset).readU8() !== 0 &&
+         text.add(offset).readU8() <= 0x20) {
+    offset += 1;
+  }
+  let negative = false;
+  if (offset < 6 && (text.add(offset).readU8() === 0x2d ||
+                     text.add(offset).readU8() === 0x2b)) {
+    negative = text.add(offset).readU8() === 0x2d;
+    offset += 1;
+  }
+  let value = 0;
+  while (offset < 6) {
+    const character = text.add(offset).readU8();
+    if (character < 0x30 || character > 0x39) break;
+    value = (Math.imul(value, 10) + character - 0x30) | 0;
+    offset += 1;
+  }
+  let display = '';
+  for (let index = recordStart; index < offset; index += 1) {
+    display += String.fromCharCode(text.add(index).readU8());
+  }
+  addEvent('parse-long:' + display);
+  return negative ? (-value) | 0 : value;
+}, 'int', ['pointer'], 'mscdecl');
 const preinitializer = new NativeCallback(mode => {
   addEvent('preinitializer:' + hex32(mode));
 }, 'void', ['int'], 'mscdecl');
@@ -214,6 +258,12 @@ const deleteCriticalSection = new NativeCallback(section => {
 const freeMemory = new NativeCallback(pointer => {
   addEvent('free-memory:' + hex32(lockSectionOffset(pointer)));
 }, 'void', ['pointer'], 'mscdecl');
+const heapSize = new NativeCallback((heap, flags, pointer) => {
+  addEvent('heap-size:' + (heap.isNull() ? 'null' : 'heap') + ':' +
+           hex32(flags) + ':' +
+           hex32(pointer.sub(currentBuffer).toInt32()));
+  return heapSizeResult >>> 0;
+}, 'uint32', ['pointer', 'uint32', 'pointer'], 'stdcall');
 const freeLockMemory = new NativeCallback((heap, flags, pointer) => {
   addEvent('free-memory:' + hex32(pointer.sub(currentBuffer).toInt32()));
   return 1;
@@ -465,6 +515,12 @@ const koeicdaCalloc = new NativeFunction(
     base.add(0x1945), 'pointer', ['uint32', 'uint32'], 'mscdecl');
 const koeicdaHeapAlloc = new NativeFunction(
     base.add(0x3beb), 'pointer', ['uint32'], 'mscdecl');
+const koeicdaMemorySize = new NativeFunction(
+    base.add(0x48a9), 'uint32', ['pointer'], 'mscdecl');
+const releaseLocaleNumeric = new NativeFunction(
+    base.add(0x4aaf), 'void', ['pointer'], 'mscdecl');
+const koeicdaAnsiCodePage = new NativeFunction(
+    base.add(0x5a39), 'int', ['uint32'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -485,7 +541,9 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 deleteCrtLocks, initializeCriticalSectionNoSpinNative,
                 initializeCriticalSectionAndSpinCount, allocateTlsIndex,
                 localUnwindFromFrame, asciiStricmp, asciiStrnicmp,
-                koeicdaFree, koeicdaCalloc, koeicdaHeapAlloc);
+                koeicdaFree, koeicdaCalloc, koeicdaHeapAlloc,
+                koeicdaMemorySize, releaseLocaleNumeric,
+                koeicdaAnsiCodePage);
 
 try {
   const heap = base.add(0x8920);
@@ -522,6 +580,8 @@ try {
   const processExitSlot = base.add(0x601c);
   const heapAllocSlot = base.add(0x604c);
   const heapFreeSlot = base.add(0x6048);
+  const heapSizeSlot = base.add(0x60bc);
+  const getLocaleInfoSlot = base.add(0x60c0);
   const heapDestroySlot = base.add(0x6078);
   const heapCreateSlot = base.add(0x607c);
   const virtualFreeSlot = base.add(0x6080);
@@ -707,6 +767,61 @@ try {
       smallHeapRegionSize.writeU32(parseInt(operation.slice(15), 16) >>> 0);
     } else if (operation.startsWith('setSbhAlloc:')) {
       smallBlockAllocResult = parseInt(operation.slice(12), 16) >>> 0;
+    } else if (operation.startsWith('setMsizeMode:')) {
+      nativeHeapMode.writeU32(parseInt(operation.slice(13), 16) >>> 0);
+    } else if (operation.startsWith('setMsizeResult:')) {
+      heapSizeResult = parseInt(operation.slice(15), 16) >>> 0;
+    } else if (operation.startsWith('smallAllocationSize:')) {
+      const fields = operation.slice(20).split(':').map(
+          value => parseInt(value, 16));
+      currentBuffer.add(fields[0] - 4).writeU32(fields[1] >>> 0);
+    } else if (operation.startsWith('msizeActual:')) {
+      const offset = parseInt(operation.slice(12), 16) >>> 0;
+      callWithPatchedPointer(heapSizeSlot, heapSize, () => {
+        addReturn(hex32(koeicdaMemorySize(currentBuffer.add(offset))));
+      });
+    } else if (operation.startsWith('localeInfo:')) {
+      const payload = operation.slice(11);
+      const separator = payload.indexOf(':');
+      localeInfoResult = parseInt(payload.slice(0, separator), 16) | 0;
+      localeInfoText = payload.slice(separator + 1);
+    } else if (operation.startsWith('ansiCp:')) {
+      Interceptor.replace(base.add(0x59b1), parseLong);
+      try {
+        callWithPatchedPointer(getLocaleInfoSlot, getLocaleInfo, () => {
+          addReturn(hex32(koeicdaAnsiCodePage(
+              parseInt(operation.slice(7), 16) >>> 0)));
+        });
+      } finally {
+        Interceptor.revert(base.add(0x59b1));
+      }
+    } else if (operation.startsWith('localeNumeric:')) {
+      const mode = parseInt(operation.slice(14), 16);
+      const data = currentBuffer.add(0x120);
+      if (mode !== 0) {
+        const group = base.add(0x87bc).readPointer();
+        const defaults = [
+          group.readPointer(),
+          group.add(4).readPointer(),
+          group.add(8).readPointer(),
+        ];
+        const statics = [
+          base.add(0x878c).readPointer(),
+          base.add(0x8790).readPointer(),
+          base.add(0x8794).readPointer(),
+        ];
+        for (let index = 0; index < 3; index += 1) {
+          const regular = currentBuffer.add(0x100 + index * 4);
+          const useStatic = mode === 3 || (mode === 4 && index === 1) ||
+                            (mode === 5 && index === 2);
+          const useDefault = mode === 2 || (mode === 4 && index === 0) ||
+                             (mode === 5 && index === 1);
+          data.add(index * 4).writePointer(
+              useDefault ? defaults[index] : useStatic ? statics[index]
+                                                       : regular);
+        }
+      }
+      releaseLocaleNumeric(mode === 0 ? ptr(0) : data);
     } else if (operation.startsWith('freeActual:')) {
       const offset = parseInt(operation.slice(11), 16) >>> 0;
       Interceptor.revert(base.add(0x18d4));
@@ -760,6 +875,9 @@ try {
     criticalProcedurePresent = 1;
     smallBlockAllocResult = 0xffffffff;
     localeResultOffset = 0;
+    heapSizeResult = 0;
+    localeInfoResult = 0;
+    localeInfoText = '';
     cinitInitializerResults = [0, 0, 0];
     cinitInitializerPresent = [0, 0, 0];
     cinitFinalizerPresent = [0, 0];

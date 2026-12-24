@@ -47,6 +47,24 @@ void __cdecl default_message_write(std::uint32_t) noexcept {}
 
 void __cdecl default_local_unwind(void*, void*) noexcept {}
 
+std::uint32_t __stdcall default_heap_size(
+    void*, std::uint32_t, const void*) noexcept {
+  return 0;
+}
+
+void __cdecl default_runtime_lock(int) noexcept {}
+
+void __cdecl default_free_memory(void*) noexcept {}
+
+int __stdcall default_get_locale_info(
+    std::uint32_t, std::uint32_t, char*, int) noexcept {
+  return 0;
+}
+
+std::int32_t __cdecl default_parse_long(const char*) noexcept {
+  return 0;
+}
+
 const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit,
     &default_call_new_handler,
@@ -58,6 +76,12 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_message_write,
     nullptr,
     &default_local_unwind,
+    &default_heap_size,
+    &default_runtime_lock,
+    &default_runtime_lock,
+    &default_free_memory,
+    &default_get_locale_info,
+    &default_parse_long,
     0,
     0,
     0,
@@ -67,6 +91,10 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_sbcs_state,
     {0, nullptr},
     {0, 0, nullptr},
+    nullptr,
+    0,
+    {{nullptr, nullptr, nullptr}},
+    {{nullptr, nullptr, nullptr}},
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -475,6 +503,52 @@ int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
     }
     if (--count == 0) return 0;
   }
+}
+
+// 0x100048A9 prefers the small-block allocation for heap mode three. The
+// descriptor hit reports the stored allocation length minus the nine-byte
+// native small-block header. Misses and other heap modes query HeapSize.
+std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
+  if (dependencies.runtime_heap_mode == 3U) {
+    dependencies.lock(4);
+    void* block = find_small_block_containing(
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(memory)));
+    if (block != nullptr) {
+      std::uint32_t stored_size = 0;
+      std::memcpy(&stored_size, static_cast<const std::uint8_t*>(memory) - 4,
+                  sizeof(stored_size));
+      dependencies.unlock(4);
+      return stored_size - 9U;
+    }
+    dependencies.unlock(4);
+  }
+  return dependencies.heap_size(dependencies.runtime_heap, 0, memory);
+}
+
+// 0x10004AAF releases each locale numeric pointer unless it aliases the
+// corresponding runtime-owned default.
+void __cdecl release_locale_numeric_data(
+    KoeicdaLocaleNumericData* data) noexcept {
+  if (data == nullptr) return;
+  for (std::size_t index = 0; index < data->values.size(); ++index) {
+    const void* value = data->values[index];
+    if (value != dependencies.default_locale_numeric.values[index] &&
+        value != dependencies.static_locale_numeric.values[index]) {
+      dependencies.free(const_cast<void*>(value));
+    }
+  }
+}
+
+// 0x10005A39 queries LOCALE_IDEFAULTPAPERSIZE into a six-byte stack buffer
+// and parses that decimal string. A failed query is reported as -1.
+std::int32_t __cdecl koeicda_ansi_code_page(std::uint32_t locale) noexcept {
+  char text[6];
+  char terminating_guard = 0;
+  if (dependencies.get_locale_info(locale, 0x1004U, text, 6) == 0) {
+    return -1;
+  }
+  (void)terminating_guard;
+  return dependencies.parse_long(text);
 }
 
 }  // namespace caocao::native

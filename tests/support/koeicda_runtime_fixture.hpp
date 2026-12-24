@@ -3,8 +3,10 @@
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
@@ -85,6 +87,9 @@ inline std::int32_t multibyte_code_page_result = 0;
 inline std::uint32_t runtime_module_present = 0;
 inline std::uint32_t runtime_procedure_present = 0;
 inline std::uint32_t locale_result_offset = 0;
+inline std::uint32_t heap_size_result = 0;
+inline std::int32_t locale_info_result = 0;
+inline std::array<char, 6> locale_info_text{};
 inline std::uint32_t cinit_preinitializer_present = 0;
 inline std::array<std::uint32_t, 3> cinit_results{};
 inline std::array<std::uint32_t, 3> cinit_present{};
@@ -402,6 +407,40 @@ inline int __stdcall record_free_heap(
   return 1;
 }
 
+inline std::uint32_t __stdcall record_heap_size(
+    void* heap, std::uint32_t flags, const void* pointer) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("heap-size:" + (heap == nullptr ? std::string("null")
+                                             : std::string("heap")) +
+            ':' + hex32(flags) + ':'
+            + hex32(static_cast<std::uint32_t>(offset)));
+  return heap_size_result;
+}
+
+inline int __stdcall record_get_locale_info(
+    std::uint32_t locale, std::uint32_t type, char* destination,
+    int size) noexcept {
+  add_event("locale-info:" + hex32(locale) + ':' + hex32(type) + ':' +
+            hex32(static_cast<std::uint32_t>(size)));
+  if (destination != nullptr && size > 0) {
+    std::memcpy(destination, locale_info_text.data(),
+                std::min<std::size_t>(
+                    locale_info_text.size(),
+                    static_cast<std::size_t>(size)));
+  }
+  return locale_info_result;
+}
+
+inline std::int32_t __cdecl record_parse_long(const char* text) noexcept {
+  std::string value;
+  for (std::size_t index = 0; index < 6 && text[index] != '\0'; ++index) {
+    value += text[index];
+  }
+  add_event("parse-long:" + value);
+  return static_cast<std::int32_t>(std::atol(text));
+}
+
 inline void __cdecl record_free_small_block(
     void* block, void* pointer) noexcept {
   const auto block_offset = static_cast<const std::uint8_t*>(block) -
@@ -570,6 +609,51 @@ inline bool handle_extended_operation(const std::string& operation) {
   } else if (operation.rfind("setSbhAlloc:", 0) == 0) {
     small_block_alloc_result = static_cast<std::uint32_t>(
         std::stoul(operation.substr(12), nullptr, 16));
+  } else if (operation.rfind("setMsizeMode:", 0) == 0) {
+    koeicda_runtime_dependencies().runtime_heap_mode =
+        static_cast<std::uint32_t>(
+            std::stoul(operation.substr(13), nullptr, 16));
+  } else if (operation.rfind("setMsizeResult:", 0) == 0) {
+    heap_size_result = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(15), nullptr, 16));
+  } else if (operation.rfind("smallAllocationSize:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(20), 16, ':');
+    const auto size = fields[1];
+    std::memcpy(buffer.data() + fields[0] - 4, &size, sizeof(size));
+  } else if (operation.rfind("msizeActual:", 0) == 0) {
+    add_return(koeicda_memory_size(buffer.data() + std::stoul(
+        operation.substr(12), nullptr, 16)));
+  } else if (operation.rfind("localeInfo:", 0) == 0) {
+    const auto first = operation.find(':', 11);
+    locale_info_result = static_cast<std::int32_t>(std::stoul(
+        operation.substr(11, first - 11), nullptr, 16));
+    locale_info_text.fill('\0');
+    const std::string text = operation.substr(first + 1);
+    std::memcpy(locale_info_text.data(), text.data(),
+                std::min(locale_info_text.size(), text.size()));
+  } else if (operation.rfind("ansiCp:", 0) == 0) {
+    add_return(static_cast<std::uint32_t>(koeicda_ansi_code_page(
+        static_cast<std::uint32_t>(
+            std::stoul(operation.substr(7), nullptr, 16)))));
+  } else if (operation.rfind("localeNumeric:", 0) == 0) {
+    const auto mode = std::stoul(operation.substr(14), nullptr, 16);
+    KoeicdaLocaleNumericData data{};
+    if (mode != 0) {
+      const auto& runtime = koeicda_runtime_dependencies();
+      for (std::size_t index = 0; index < data.values.size(); ++index) {
+        const void* regular = buffer.data() + 0x100 + index * 4;
+        const bool use_static = mode == 3 || (mode == 4 && index == 1) ||
+                                (mode == 5 && index == 2);
+        const bool use_default = mode == 2 || (mode == 4 && index == 0) ||
+                                 (mode == 5 && index == 1);
+        data.values[index] = use_default
+                                 ? runtime.default_locale_numeric.values[index]
+                                 : use_static
+                                       ? runtime.static_locale_numeric.values[index]
+                                       : regular;
+      }
+    }
+    release_locale_numeric_data(mode == 0 ? nullptr : &data);
   } else if (operation.rfind("freeActual:", 0) == 0) {
     const auto offset = static_cast<std::uint32_t>(
         std::stoul(operation.substr(11), nullptr, 16));
@@ -944,6 +1028,9 @@ inline std::string run(const RuntimeVector& vector) {
   detail::runtime_module_present = 0;
   detail::runtime_procedure_present = 0;
   detail::locale_result_offset = 0;
+  detail::heap_size_result = 0;
+  detail::locale_info_result = 0;
+  detail::locale_info_text.fill('\0');
   detail::cinit_preinitializer_present = 0;
   detail::cinit_results.fill(0);
   detail::cinit_present.fill(0);
@@ -1051,10 +1138,26 @@ inline std::string run(const RuntimeVector& vector) {
   runtime.message_write = &detail::record_message_write;
   runtime.banner_callback = nullptr;
   runtime.local_unwind = &detail::record_local_unwind;
+  runtime.heap_size = &detail::record_heap_size;
+  runtime.lock = &detail::record_lock;
+  runtime.unlock = &detail::record_unlock;
+  runtime.free = &detail::record_free_memory;
+  runtime.get_locale_info = &detail::record_get_locale_info;
+  runtime.parse_long = &detail::record_parse_long;
   runtime.new_handler_mode = vector.new_handler_mode;
   runtime.expected_cookie = vector.expected_cookie;
   runtime.heap_state = {vector.heap_type, {}, vector.heap_version};
   runtime.sbcs_state = &state;
+  runtime.runtime_heap = detail::buffer.data() + 0x340;
+  runtime.runtime_heap_mode = 0;
+  runtime.default_locale_numeric = {{
+      detail::buffer.data() + 0x200,
+      detail::buffer.data() + 0x204,
+      detail::buffer.data() + 0x208}};
+  runtime.static_locale_numeric = {{
+      detail::buffer.data() + 0x300,
+      detail::buffer.data() + 0x304,
+      detail::buffer.data() + 0x308}};
 
   std::size_t start = 0;
   while (start < vector.operations.size()) {

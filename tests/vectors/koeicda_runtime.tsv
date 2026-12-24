@@ -136,3 +136,18 @@ heap_alloc_small_fallback	setHeapMode:3;setSmallRegion:400;heapAllocActual:40	12
 heap_alloc_zero_mode_one	setHeapMode:1;heapAllocActual:0	120	0	0	0	0	0	0	0	heap_alloc_zero_mode_one returns=00000120 events=heap-alloc:00000000:00000001; state=heap:00000000:00000000,sbcs:f2855db5:
 heap_alloc_aligned_mode_two	setHeapMode:2;heapAllocActual:21	120	0	0	0	0	0	0	0	heap_alloc_aligned_mode_two returns=00000120 events=heap-alloc:00000000:00000030; state=heap:00000000:00000000,sbcs:f2855db5:
 heap_alloc_alignment_overflow	setHeapMode:2;heapAllocActual:ffffffff	120	0	0	0	0	0	0	0	heap_alloc_alignment_overflow returns=00000120 events=heap-alloc:00000000:00000000; state=heap:00000000:00000000,sbcs:f2855db5:
+msize_small_hit	smallBlocks:1;coverSmallBlock:0;smallAllocationSize:80:0000002a;setMsizeMode:3;msizeActual:80	-	0	0	0	0	0	0	0	msize_small_hit returns=00000021 events=lock:00000004;unlock:00000004; state=heap:00000000:00000000,sbcs:f2855db5:
+msize_small_wrap	smallBlocks:1;coverSmallBlock:0;smallAllocationSize:80:00000005;setMsizeMode:3;msizeActual:80	-	0	0	0	0	0	0	0	msize_small_wrap returns=fffffffc events=lock:00000004;unlock:00000004; state=heap:00000000:00000000,sbcs:f2855db5:
+msize_small_miss	smallBlocks:0;setMsizeMode:3;setMsizeResult:00000123;msizeActual:80	-	0	0	0	0	0	0	0	msize_small_miss returns=00000123 events=lock:00000004;unlock:00000004;heap-size:heap:00000000:00000080; state=heap:00000000:00000000,sbcs:f2855db5:
+msize_heap_mode2	setMsizeMode:2;setMsizeResult:00000456;msizeActual:80	-	0	0	0	0	0	0	0	msize_heap_mode2 returns=00000456 events=heap-size:heap:00000000:00000080; state=heap:00000000:00000000,sbcs:f2855db5:
+locale_numeric_null	localeNumeric:0	-	0	0	0	0	0	0	0	locale_numeric_null returns=- events= state=heap:00000000:00000000,sbcs:f2855db5:
+locale_numeric_regular	localeNumeric:1	-	0	0	0	0	0	0	0	locale_numeric_regular returns=- events=free-memory:00000100;free-memory:00000104;free-memory:00000108; state=heap:00000000:00000000,sbcs:f2855db5:
+locale_numeric_defaults	localeNumeric:2	-	0	0	0	0	0	0	0	locale_numeric_defaults returns=- events= state=heap:00000000:00000000,sbcs:f2855db5:
+locale_numeric_statics	localeNumeric:3	-	0	0	0	0	0	0	0	locale_numeric_statics returns=- events= state=heap:00000000:00000000,sbcs:f2855db5:
+locale_numeric_mixed_one	localeNumeric:4	-	0	0	0	0	0	0	0	locale_numeric_mixed_one returns=- events=free-memory:00000108; state=heap:00000000:00000000,sbcs:f2855db5:
+locale_numeric_mixed_two	localeNumeric:5	-	0	0	0	0	0	0	0	locale_numeric_mixed_two returns=- events=free-memory:00000100; state=heap:00000000:00000000,sbcs:f2855db5:
+ansi_cp_query_failure	localeInfo:0:00000;ansiCp:409	-	0	0	0	0	0	0	0	ansi_cp_query_failure returns=ffffffff events=locale-info:00000409:00001004:00000006; state=heap:00000000:00000000,sbcs:f2855db5:
+ansi_cp_positive	localeInfo:6:12345;ansiCp:409	-	0	0	0	0	0	0	0	ansi_cp_positive returns=00003039 events=locale-info:00000409:00001004:00000006;parse-long:12345; state=heap:00000000:00000000,sbcs:f2855db5:
+ansi_cp_negative	localeInfo:6:-1234;ansiCp:409	-	0	0	0	0	0	0	0	ansi_cp_negative returns=fffffb2e events=locale-info:00000409:00001004:00000006;parse-long:-1234; state=heap:00000000:00000000,sbcs:f2855db5:
+ansi_cp_leading_space	localeInfo:6: 42;ansiCp:409	-	0	0	0	0	0	0	0	ansi_cp_leading_space returns=0000002a events=locale-info:00000409:00001004:00000006;parse-long: 42; state=heap:00000000:00000000,sbcs:f2855db5:
+ansi_cp_zeroes	localeInfo:6:00000;ansiCp:409	-	0	0	0	0	0	0	0	ansi_cp_zeroes returns=00000000 events=locale-info:00000409:00001004:00000006;parse-long:00000; state=heap:00000000:00000000,sbcs:f2855db5:
