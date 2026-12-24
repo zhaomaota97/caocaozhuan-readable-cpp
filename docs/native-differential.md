@@ -12018,6 +12018,32 @@ python tools\run_initialize_randomized_action_candidate_values_differential.py `
   --output verification\initialize-randomized-action-candidate-values.json
 ```
 
+The same-side action candidate initializer
+`initialize_same_side_action_candidates` (`0x00424513`) passes 15 native
+snapshots. The quiet worker records configuration, side and condition
+filtering; candidate values and probabilities; effect, condition and selection
+weights; visual preparation; the class-five fastcall score cap; and action
+properties over every scanned unit record. Coverage includes empty, rejected,
+single, mixed and five-candidate lists, zero probability, strict maxima with
+repeated reads, equality, high unsigned and negative scores, availability
+clearing, indices zero and 0x72, wrapped cap limits, and final enabled-block
+clearing. Native execution corrected the condition and property action
+argument to the full dword composed from the object pointer's upper 24 bits and
+the low action byte, while candidate value uses the independently composed
+source byte. It also established that `0x0043F6CD` is fastcall with its
+candidate byte in EDX. Every callback order and argument, fixed unit pointer,
+score, class, maximum, weight and trailing clear matches the shipped
+executable. The focused C++ test passes all 15 snapshots. Output SHA-256 is
+`de1ce46f2c59bd51a62dec6035a3394114b20d4a4cc4e4de1a457ad005c5c11f`.
+
+```powershell
+python tools\run_initialize_same_side_action_candidates_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_same_side_action_candidates_probe.exe `
+  --output verification\initialize-same-side-action-candidates.json
+```
+
 The selected action display initializer
 `initialize_selected_action_display` (`0x00423B2F`) passes 8 native snapshots.
 The quiet worker records direction-table queries, current-direction reads,

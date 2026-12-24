@@ -364,6 +364,7 @@ add_library(caocao_core
   src/native/initialize_scored_probabilistic_action_candidate_values.cpp
   src/native/initialize_negative_action_candidate_values.cpp
   src/native/initialize_randomized_action_candidate_values.cpp
+  src/native/initialize_same_side_action_candidates.cpp
   src/native/initialize_selected_action_display.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
@@ -3995,6 +3996,23 @@ if(BUILD_TESTING)
   target_link_libraries(initialize_randomized_action_candidate_values_probe
     PRIVATE caocao_core)
   target_include_directories(initialize_randomized_action_candidate_values_probe
+    PRIVATE tests/support)
+
+  add_executable(initialize_same_side_action_candidates_test
+    tests/initialize_same_side_action_candidates_test.cpp)
+  target_link_libraries(initialize_same_side_action_candidates_test
+    PRIVATE caocao_core)
+  target_include_directories(initialize_same_side_action_candidates_test
+    PRIVATE tests/support)
+  add_test(NAME initialize_same_side_action_candidates
+    COMMAND initialize_same_side_action_candidates_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/initialize_same_side_action_candidates.tsv)
+
+  add_executable(initialize_same_side_action_candidates_probe
+    tests/support/initialize_same_side_action_candidates_probe.cpp)
+  target_link_libraries(initialize_same_side_action_candidates_probe
+    PRIVATE caocao_core)
+  target_include_directories(initialize_same_side_action_candidates_probe
     PRIVATE tests/support)
 
   add_executable(initialize_selected_action_display_test
