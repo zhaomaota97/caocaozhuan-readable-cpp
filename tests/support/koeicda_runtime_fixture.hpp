@@ -79,6 +79,8 @@ inline std::string returns;
 inline const RuntimeVector* current = nullptr;
 inline std::size_t allocation_index = 0;
 inline std::array<std::uint8_t, 64> buffer{};
+inline std::int32_t xcpt_filter_result = 0;
+inline std::int32_t multibyte_code_page_result = 0;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -145,6 +147,20 @@ inline void __stdcall record_unwind(
             ':' + pointer_text(record) + ':' + pointer_text(value));
 }
 
+inline int __cdecl record_xcpt_filter(
+    std::uint32_t exception_code, void* exception_pointers) noexcept {
+  const auto offset = static_cast<const std::uint8_t*>(exception_pointers) -
+                      buffer.data();
+  add_event("xcpt:" + hex32(exception_code) + ':' +
+            hex32(static_cast<std::uint32_t>(offset)));
+  return xcpt_filter_result;
+}
+
+inline int __cdecl record_multibyte_code_page(int code_page) noexcept {
+  add_event("mbc:" + hex32(static_cast<std::uint32_t>(code_page)));
+  return multibyte_code_page_result;
+}
+
 inline std::uint32_t state_hash(
     const caocao::native::KoeicdaSbcsState& state) {
   std::uint32_t hash = 2166136261U;
@@ -195,6 +211,28 @@ inline void call_operation(const std::string& operation) {
                      reinterpret_cast<void*>(values[0]),
                      reinterpret_cast<void*>(values[1]),
                      reinterpret_cast<void*>(values[2]));
+  } else if (operation.rfind("setXcptResult:", 0) == 0) {
+    xcpt_filter_result = static_cast<std::int32_t>(std::stoul(
+        operation.substr(15), nullptr, 16));
+  } else if (operation.rfind("setMbcResult:", 0) == 0) {
+    multibyte_code_page_result = static_cast<std::int32_t>(std::stoul(
+        operation.substr(14), nullptr, 16));
+  } else if (operation.rfind("setMbcState:", 0) == 0) {
+    koeicda_runtime_dependencies().multibyte_initialized =
+        static_cast<std::uint32_t>(std::stoul(
+            operation.substr(12), nullptr, 16));
+  } else if (operation.rfind("exception:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(10), 16, ':');
+    if (fields.size() != 2) {
+      throw std::runtime_error("invalid exception vector");
+    }
+    add_return(static_cast<std::uint32_t>(translate_cxx_exception(
+        fields[0], buffer.data() + fields[1])));
+  } else if (operation == "initMbc") {
+    add_return(initialize_multibyte_table());
+  } else if (operation == "mbcState") {
+    add_event("mbc-state:" + hex32(
+        koeicda_runtime_dependencies().multibyte_initialized));
   } else if (operation == "heap") {
     add_return(select_heap_mode());
   } else if (operation == "sbcs") {
@@ -266,6 +304,8 @@ inline std::string run(const RuntimeVector& vector) {
   detail::events.clear();
   detail::returns.clear();
   detail::allocation_index = 0;
+  detail::xcpt_filter_result = 0;
+  detail::multibyte_code_page_result = 0;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -286,6 +326,8 @@ inline std::string run(const RuntimeVector& vector) {
   runtime.heap_allocate = &detail::record_allocation;
   runtime.report_cookie_failure = &detail::record_cookie_failure;
   runtime.rtl_unwind = &detail::record_unwind;
+  runtime.xcpt_filter = &detail::record_xcpt_filter;
+  runtime.set_multibyte_code_page = &detail::record_multibyte_code_page;
   runtime.new_handler_mode = vector.new_handler_mode;
   runtime.expected_cookie = vector.expected_cookie;
   runtime.heap_state = {vector.heap_type, {}, vector.heap_version};

@@ -28,6 +28,8 @@ using KoeicdaHeapAllocationEntry = void*(__cdecl*)(std::uint32_t);
 using KoeicdaCookieFailureEntry = void(__cdecl*)();
 using KoeicdaRtlUnwindEntry = void(__stdcall*)(
     void*, void*, void*, void*);
+using KoeicdaXcptFilterEntry = int(__cdecl*)(std::uint32_t, void*);
+using KoeicdaSetMultibyteCodePageEntry = int(__cdecl*)(int);
 
 struct KoeicdaRuntimeDependencies {
   KoeicdaOnexitEntry onexit;
@@ -35,8 +37,11 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaHeapAllocationEntry heap_allocate;
   KoeicdaCookieFailureEntry report_cookie_failure;
   KoeicdaRtlUnwindEntry rtl_unwind;
+  KoeicdaXcptFilterEntry xcpt_filter;
+  KoeicdaSetMultibyteCodePageEntry set_multibyte_code_page;
   std::uint32_t new_handler_mode;
   std::uint32_t expected_cookie;
+  std::uint32_t multibyte_initialized;
   KoeicdaHeapState heap_state;
   KoeicdaSbcsState* sbcs_state;
 };
@@ -82,6 +87,11 @@ void* __cdecl koeicda_memory_copy(
     void* destination, const void* source, std::uint32_t count) noexcept;
 void* __cdecl koeicda_memory_move(
     void* destination, const void* source, std::uint32_t count) noexcept;
+
+// Native entries 0x10002361 and 0x10002F87.
+int __cdecl translate_cxx_exception(
+    std::uint32_t exception_code, void* exception_pointers) noexcept;
+std::uint32_t __cdecl initialize_multibyte_table() noexcept;
 
 // Native entry 0x10005EDE: import thunk for RtlUnwind.
 void __stdcall rtl_unwind_thunk(

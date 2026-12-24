@@ -9,6 +9,9 @@ let events = '';
 let returns = '';
 let allocationIndex = 0;
 let currentVector = null;
+let currentBuffer = null;
+let xcptResult = 0;
+let multibyteCodePageResult = 0;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -63,12 +66,24 @@ const unwind = new NativeCallback((frame, target, record, value) => {
   addEvent('unwind:' + hex32(frame) + ':' + hex32(target) + ':' +
            hex32(record) + ':' + hex32(value));
 }, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
-keepAlive.push(unlock, onexit, newHandler, allocation, cookieFailure, unwind);
+const xcptFilter = new NativeCallback((exceptionCode, exceptionPointers) => {
+  addEvent('xcpt:' + hex32(exceptionCode) + ':' +
+           hex32(exceptionPointers.sub(currentBuffer).toInt32()));
+  return xcptResult;
+}, 'int', ['uint32', 'pointer'], 'mscdecl');
+const setMultibyteCodePage = new NativeCallback(codePage => {
+  addEvent('mbc:' + hex32(codePage));
+  return multibyteCodePageResult;
+}, 'int', ['int'], 'mscdecl');
+keepAlive.push(unlock, onexit, newHandler, allocation, cookieFailure, unwind,
+               xcptFilter, setMultibyteCodePage);
 
 Interceptor.replace(base.add(0x271f), unlock);
 Interceptor.replace(base.add(0x28ad), onexit);
 Interceptor.replace(base.add(0x3beb), allocation);
 Interceptor.replace(base.add(0x46b4), cookieFailure);
+Interceptor.replace(base.add(0x21fd), xcptFilter);
+Interceptor.replace(base.add(0x2e37), setMultibyteCodePage);
 const unwindSlot = base.add(0x60ac);
 Memory.protect(unwindSlot, Process.pointerSize, 'rwx');
 unwindSlot.writePointer(unwind);
@@ -115,6 +130,10 @@ const memoryCopy = new NativeFunction(
     base.add(0x3e40), 'pointer', ['pointer', 'pointer', 'uint32'], 'mscdecl');
 const memoryMove = new NativeFunction(
     base.add(0x5390), 'pointer', ['pointer', 'pointer', 'uint32'], 'mscdecl');
+const translateCxxException = new NativeFunction(
+    base.add(0x2361), 'int', ['uint32', 'pointer'], 'mscdecl');
+const initializeMultibyteTable = new NativeFunction(
+    base.add(0x2f87), 'uint32', [], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -122,7 +141,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                allocateWithNewHandler, mallocWithRuntimeNewMode,
                verifySecurityCookie, rtlUnwindThunk, fillMemory, copyString,
                concatenateString, stringLength, copyStringBounded, memoryCopy,
-               memoryMove);
+               memoryMove, translateCxxException, initializeMultibyteTable);
 
 try {
   const heap = base.add(0x8920);
@@ -130,6 +149,7 @@ try {
   const newHandlerSlot = base.add(0x8be8);
   const newHandlerMode = base.add(0x8bec);
   const expectedCookie = base.add(0x8550);
+  const multibyteInitialized = base.add(0x912c);
 
   const rows = vectors.map(vector => {
     currentVector = vector;
@@ -137,8 +157,11 @@ try {
     events = '';
     returns = '';
     allocationIndex = 0;
+    xcptResult = 0;
+    multibyteCodePageResult = 0;
 
     const buffer = Memory.alloc(64);
+    currentBuffer = buffer;
     for (let offset = 0; offset < 64; offset += 1) {
       buffer.add(offset).writeU8((offset * 0x25 + 0x11) & 0xff);
     }
@@ -181,6 +204,22 @@ try {
             value => parseInt(value, 16));
         rtlUnwindThunk(ptr(0x11111111), ptr(values[0]), ptr(values[1]),
                        ptr(values[2]));
+      } else if (operation.startsWith('setXcptResult:')) {
+        xcptResult = parseInt(operation.slice(15), 16) | 0;
+      } else if (operation.startsWith('setMbcResult:')) {
+        multibyteCodePageResult = parseInt(operation.slice(14), 16) | 0;
+      } else if (operation.startsWith('setMbcState:')) {
+        multibyteInitialized.writeU32(
+            parseInt(operation.slice(12), 16) >>> 0);
+      } else if (operation.startsWith('exception:')) {
+        const fields = operation.slice(10).split(':').map(
+            value => parseInt(value, 16));
+        addReturn(hex32(translateCxxException(
+            fields[0] >>> 0, buffer.add(fields[1]))));
+      } else if (operation === 'initMbc') {
+        addReturn(hex32(initializeMultibyteTable()));
+      } else if (operation === 'mbcState') {
+        addEvent('mbc-state:' + hex32(multibyteInitialized.readU32()));
       } else if (operation === 'heap') {
         addReturn(hex32(selectHeapMode()));
       } else if (operation === 'sbcs') {

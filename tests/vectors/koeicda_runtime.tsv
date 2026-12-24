@@ -1,4 +1,10 @@
 name	operations	allocation_results	new_handler_result	new_handler_present	new_handler_mode	expected_cookie	onexit_nonnull	heap_type	heap_version	expected
+cxx_exception_other	setXcptResult:00000001;exception:12345678:04	-	0	0	0	0	0	0	0	cxx_exception_other returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
+cxx_exception_accept	setXcptResult:00000001;exception:e06d7363:04	-	0	0	0	0	0	0	0	cxx_exception_accept returns=00000001 events=xcpt:e06d7363:00000004; state=heap:00000000:00000000,sbcs:f2855db5:
+cxx_exception_reject	setXcptResult:00000007;exception:e06d7363:0c	-	0	0	0	0	0	0	0	cxx_exception_reject returns=00000007 events=xcpt:e06d7363:0000000c; state=heap:00000000:00000000,sbcs:f2855db5:
+multibyte_first	setMbcResult:ffffffff;setMbcState:00000000;initMbc;mbcState	-	0	0	0	0	0	0	0	multibyte_first returns=00000000 events=mbc:fffffffd;mbc-state:00000001; state=heap:00000000:00000000,sbcs:f2855db5:
+multibyte_repeat	setMbcResult:00000001;setMbcState:00000001;initMbc;mbcState	-	0	0	0	0	0	0	0	multibyte_repeat returns=00000000 events=mbc-state:00000001; state=heap:00000000:00000000,sbcs:f2855db5:
+multibyte_nonzero	setMbcState:00000002;initMbc;mbcState	-	0	0	0	0	0	0	0	multibyte_nonzero returns=00000000 events=mbc-state:00000002; state=heap:00000000:00000000,sbcs:f2855db5:
 aliases	releaseFileAlias;releaseLock12Alias;releaseLock13Alias;rtc	-	0	0	0	0	0	0	0	aliases returns=- events=unlock:00000008;unlock:0000000c;unlock:0000000d; state=heap:00000000:00000000,sbcs:f2855db5:
 exit_handler_ok	registerExit	-	0	0	0	0	1	0	0	exit_handler_ok returns=00000000 events=onexit; state=heap:00000000:00000000,sbcs:f2855db5:
 exit_handler_failure	registerExit	-	0	0	0	0	0	0	0	exit_handler_failure returns=ffffffff events=onexit; state=heap:00000000:00000000,sbcs:f2855db5:

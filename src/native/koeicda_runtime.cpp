@@ -34,12 +34,24 @@ void __cdecl default_report_cookie_failure() noexcept {
 void __stdcall default_rtl_unwind(
     void*, void*, void*, void*) noexcept {}
 
+int __cdecl default_xcpt_filter(
+    std::uint32_t, void*) noexcept {
+  return 0;
+}
+
+int __cdecl default_set_multibyte_code_page(int) noexcept {
+  return 0;
+}
+
 const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit,
     &default_call_new_handler,
     &default_heap_allocate,
     &default_report_cookie_failure,
     &default_rtl_unwind,
+    &default_xcpt_filter,
+    &default_set_multibyte_code_page,
+    0,
     0,
     0,
     {0, {}, 0},
@@ -225,6 +237,25 @@ void* __cdecl koeicda_memory_copy(
 void* __cdecl koeicda_memory_move(
     void* destination, const void* source, std::uint32_t count) noexcept {
   return std::memmove(destination, source, count);
+}
+
+// 0x10002361 translates only the native C++ exception code and otherwise
+// returns zero without consulting the exception filter.
+int __cdecl translate_cxx_exception(
+    std::uint32_t exception_code, void* exception_pointers) noexcept {
+  constexpr std::uint32_t kCppExceptionCode = 0xE06D7363U;
+  if (exception_code != kCppExceptionCode) return 0;
+  return dependencies.xcpt_filter(kCppExceptionCode, exception_pointers);
+}
+
+// 0x10002F87 selects the automatic multibyte code page once, records that the
+// initialization occurred and always returns zero.
+std::uint32_t __cdecl initialize_multibyte_table() noexcept {
+  if (dependencies.multibyte_initialized == 0) {
+    dependencies.set_multibyte_code_page(-3);
+    dependencies.multibyte_initialized = 1;
+  }
+  return 0;
 }
 
 // 0x10005EDE forwards all four stdcall arguments to RtlUnwind.
