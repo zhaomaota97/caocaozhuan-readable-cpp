@@ -67,6 +67,12 @@ using KoeicdaVirtualFreeEntry = int(__stdcall*)(
 using KoeicdaHeapFreeEntry = int(__stdcall*)(
     void* heap, std::uint32_t flags, void* pointer) noexcept;
 using KoeicdaHeapSelectEntry = std::uint32_t(__cdecl*)() noexcept;
+using KoeicdaSmallBlockFindEntry = void*(__cdecl*)(
+    std::uint32_t address) noexcept;
+using KoeicdaSmallBlockFreeEntry = void(__cdecl*)(
+    void* block, void* pointer) noexcept;
+using KoeicdaSmallBlockAllocateEntry = void*(__cdecl*)(
+    std::uint32_t size) noexcept;
 
 struct KoeicdaSmallBlockHeapState {
   void* first_group;
@@ -136,6 +142,9 @@ struct KoeicdaCrtDependencies {
   KoeicdaHeapFreeEntry free_heap;
   KoeicdaHeapSelectEntry select_heap_type;
   KoeicdaTlsAllocEntry tls_alloc;
+  KoeicdaSmallBlockFindEntry find_small_block;
+  KoeicdaSmallBlockFreeEntry free_small_block;
+  KoeicdaSmallBlockAllocateEntry allocate_small_block;
   std::uint32_t heap_mode;
   std::array<KoeicdaCrtLockSlot, 36> lock_table;
   KoeicdaCrtLockStorage lock_storage;
@@ -250,5 +259,10 @@ int __cdecl initialize_critical_section_and_spin_count(
 
 // Native entry 0x100015C5: allocate the process TLS index and return it.
 std::uint32_t __cdecl allocate_thread_local_storage_index() noexcept;
+
+// Native entries 0x100018D4, 0x10001945 and 0x10003BEB.
+void __cdecl koeicda_free(void* memory) noexcept;
+void* __cdecl koeicda_calloc(std::uint32_t count, std::uint32_t size) noexcept;
+void* __cdecl koeicda_heap_alloc(std::uint32_t size) noexcept;
 
 }  // namespace caocao::native

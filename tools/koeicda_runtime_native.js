@@ -37,6 +37,7 @@ let tlsRecordOffset = 0x20;
 let lockInitFailureIndex = 0xffffffff;
 let tlsAllocResult = 0xffffffff;
 let criticalProcedurePresent = 1;
+let smallBlockAllocResult = 0xffffffff;
 let lockEntryStubInstalled = false;
 let unlockEntryStubInstalled = false;
 let lockAllocationMode = false;
@@ -158,7 +159,9 @@ const heapAllocate = new NativeCallback((heap, flags, size) => {
   addEvent('heap-alloc:' + hex32(flags) + ':' + hex32(size));
   const index = allocationIndex++;
   if (index >= currentVector.allocationResults.length) return ptr(0);
-  return ptr(currentVector.allocationResults[index]);
+  const result = currentVector.allocationResults[index] >>> 0;
+  return result !== 0 && result < currentBufferSize
+      ? currentBuffer.add(result) : ptr(result);
 }, 'pointer', ['pointer', 'uint32', 'uint32'], 'stdcall');
 const localeUpdate = new NativeCallback(() => {
   addEvent('locale-update');
@@ -234,6 +237,15 @@ const freeHeap = new NativeCallback((heap, flags, pointer) => {
            hex32(pointer.sub(currentBuffer).toInt32()));
   return 1;
 }, 'int', ['pointer', 'uint32', 'pointer'], 'stdcall');
+const freeSmallBlock = new NativeCallback((block, pointer) => {
+  addEvent('sbh-free:' + hex32(block.sub(currentBuffer).toInt32()) + ':' +
+           hex32(pointer.sub(currentBuffer).toInt32()));
+}, 'void', ['pointer', 'pointer'], 'mscdecl');
+const allocateSmallBlock = new NativeCallback(size => {
+  addEvent('sbh-alloc:' + hex32(size));
+  return smallBlockAllocResult === 0xffffffff
+      ? ptr(0) : currentBuffer.add(smallBlockAllocResult);
+}, 'pointer', ['uint32'], 'mscdecl');
 const getLastError = new NativeCallback(() => {
   addEvent('get-last-error');
   return ptdLastError >>> 0;
@@ -280,6 +292,7 @@ keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                initializer1, initializer2, finalizer0, finalizer1, tlsFree,
                deleteThreadLocks, tlsGet, tlsSet, freeThreadData,
                 deleteCriticalSection, freeMemory, freeLockMemory,
+                freeSmallBlock, allocateSmallBlock,
                 createHeap, destroyHeap,
                virtualFree, freeHeap, getLastError, setLastError,
                 callocHeapAllocate,
@@ -446,6 +459,12 @@ const asciiStricmp = new NativeFunction(
     base.add(0x5880), 'int', ['pointer', 'pointer'], 'mscdecl');
 const asciiStrnicmp = new NativeFunction(
     base.add(0x5d00), 'int', ['pointer', 'pointer', 'uint32'], 'mscdecl');
+const koeicdaFree = new NativeFunction(
+    base.add(0x18d4), 'void', ['pointer'], 'mscdecl');
+const koeicdaCalloc = new NativeFunction(
+    base.add(0x1945), 'pointer', ['uint32', 'uint32'], 'mscdecl');
+const koeicdaHeapAlloc = new NativeFunction(
+    base.add(0x3beb), 'pointer', ['uint32'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -465,7 +484,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 initializeLockTable, initializeLockSlot, acquireCrtLock,
                 deleteCrtLocks, initializeCriticalSectionNoSpinNative,
                 initializeCriticalSectionAndSpinCount, allocateTlsIndex,
-                localUnwindFromFrame, asciiStricmp, asciiStrnicmp);
+                localUnwindFromFrame, asciiStricmp, asciiStrnicmp,
+                koeicdaFree, koeicdaCalloc, koeicdaHeapAlloc);
 
 try {
   const heap = base.add(0x8920);
@@ -531,6 +551,15 @@ try {
       return operation();
     } finally {
       slot.writePointer(original);
+    }
+  }
+
+  function callWithReplacedCode(address, replacement, operation) {
+    Interceptor.replace(address, replacement);
+    try {
+      return operation();
+    } finally {
+      Interceptor.revert(address);
     }
   }
 
@@ -672,6 +701,45 @@ try {
                   currentBuffer.add(fields[0]), fields[1])));
             });
       });
+    } else if (operation.startsWith('setHeapMode:')) {
+      nativeHeapMode.writeU32(parseInt(operation.slice(12), 16) >>> 0);
+    } else if (operation.startsWith('setSmallRegion:')) {
+      smallHeapRegionSize.writeU32(parseInt(operation.slice(15), 16) >>> 0);
+    } else if (operation.startsWith('setSbhAlloc:')) {
+      smallBlockAllocResult = parseInt(operation.slice(12), 16) >>> 0;
+    } else if (operation.startsWith('freeActual:')) {
+      const offset = parseInt(operation.slice(11), 16) >>> 0;
+      Interceptor.revert(base.add(0x18d4));
+      try {
+        callWithReplacedCode(base.add(0x3018), freeSmallBlock, () => {
+          callWithPatchedPointer(heapFreeSlot, freeHeap, () => {
+            koeicdaFree(offset === 0 ? ptr(0) : currentBuffer.add(offset));
+          });
+        });
+      } finally {
+        Interceptor.replace(base.add(0x18d4), freeMemory);
+      }
+    } else if (operation.startsWith('callocActual:')) {
+      const fields = operation.slice(13).split(':').map(
+          value => parseInt(value, 16));
+      callWithReplacedCode(base.add(0x37cc), allocateSmallBlock, () => {
+        callWithPatchedPointer(heapAllocSlot, heapAllocate, () => {
+          addOptionalBufferResult(currentBuffer,
+                                  koeicdaCalloc(fields[0], fields[1]));
+        });
+      });
+    } else if (operation.startsWith('heapAllocActual:')) {
+      Interceptor.revert(base.add(0x3beb));
+      try {
+        callWithReplacedCode(base.add(0x37cc), allocateSmallBlock, () => {
+          callWithPatchedPointer(heapAllocSlot, heapAllocate, () => {
+            addOptionalBufferResult(currentBuffer, koeicdaHeapAlloc(
+                parseInt(operation.slice(16), 16) >>> 0));
+          });
+        });
+      } finally {
+        Interceptor.replace(base.add(0x3beb), allocation);
+      }
     } else {
       return false;
     }
@@ -690,6 +758,7 @@ try {
     runtimeProcedurePresent = 0;
     tlsAllocResult = 0xffffffff;
     criticalProcedurePresent = 1;
+    smallBlockAllocResult = 0xffffffff;
     localeResultOffset = 0;
     cinitInitializerResults = [0, 0, 0];
     cinitInitializerPresent = [0, 0, 0];
@@ -811,6 +880,9 @@ try {
       } else if (operation.startsWith('smallBlocks:')) {
         smallBlockCount.writeU32(parseInt(operation.slice(12), 16) >>> 0);
         smallBlockBase.writePointer(buffer);
+      } else if (operation.startsWith('coverSmallBlock:')) {
+        const index = parseInt(operation.slice(16), 16) >>> 0;
+        buffer.add(index * 0x14 + 0x0c).writePointer(buffer);
       } else if (operation.startsWith('findBlock:')) {
         addOptionalBufferResult(buffer, findSmallBlock(
             parseInt(operation.slice(10), 16) >>> 0));

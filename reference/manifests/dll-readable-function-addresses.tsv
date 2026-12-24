@@ -46,6 +46,9 @@ Koeicda.dll	0X10004F50	koeicda_compare_string_bounded
 Koeicda.dll	0X10004BF0	koeicda_span_not_in_character_set
 Koeicda.dll	0X10004F90	koeicda_find_character_in_set
 Koeicda.dll	0X10003B60	initialize_critical_section_and_spin_count
+Koeicda.dll	0X100018D4	koeicda_free
+Koeicda.dll	0X10001945	koeicda_calloc
+Koeicda.dll	0X10003BEB	koeicda_heap_alloc
 Koeicda.dll	0X1000271F	release_indexed_critical_section
 Koeicda.dll	0X10001460	call_crt_terminators
 Koeicda.dll	0X10002AC3	code_page_to_locale_id

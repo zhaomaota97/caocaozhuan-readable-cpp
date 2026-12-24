@@ -165,6 +165,16 @@ std::uint32_t __stdcall default_tls_alloc() noexcept {
   return 0xFFFFFFFFU;
 }
 
+void* __cdecl default_find_small_block(std::uint32_t) noexcept {
+  return nullptr;
+}
+
+void __cdecl default_free_small_block(void*, void*) noexcept {}
+
+void* __cdecl default_allocate_small_block(std::uint32_t) noexcept {
+  return nullptr;
+}
+
 const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_lock,
     &default_unlock,
@@ -210,6 +220,9 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_free_heap,
     &default_select_heap_type,
     &default_tls_alloc,
+    &default_find_small_block,
+    &default_free_small_block,
+    &default_allocate_small_block,
     0,
     {},
 };
@@ -618,6 +631,77 @@ int __cdecl initialize_critical_section_and_spin_count(
 // 0x100015C5 returns the TlsAlloc result unchanged.
 std::uint32_t __cdecl allocate_thread_local_storage_index() noexcept {
   return dependencies.tls_alloc();
+}
+
+// 0x100018D4 attempts the small-block free path only for heap mode three.
+// A matching descriptor completes the operation; otherwise control releases
+// the heap lock and falls through to HeapFree.
+void __cdecl koeicda_free(void* memory) noexcept {
+  if (memory == nullptr) return;
+  if (dependencies.heap_mode == 3U) {
+    dependencies.lock(kHeapLock);
+    void* block = dependencies.find_small_block(
+        static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(memory)));
+    if (block != nullptr) {
+      dependencies.free_small_block(block, memory);
+    }
+    release_heap_lock_after_free();
+    if (block != nullptr) return;
+  }
+  dependencies.free_heap(dependencies.heap_handle, 0, memory);
+}
+
+// 0x10001945 zero-initializes a product using the small-block heap while it
+// fits, then retries HeapAlloc through the enabled CRT new handler. The native
+// 16-byte alignment applies to the HeapAlloc request but not the memset length.
+void* __cdecl koeicda_calloc(
+    std::uint32_t count, std::uint32_t size) noexcept {
+  const std::uint32_t requested = count * size;
+  std::uint32_t heap_size = requested == 0 ? 1U : requested;
+  for (;;) {
+    void* memory = nullptr;
+    if (heap_size < 0xFFFFFFE1U) {
+      bool used_small_block = false;
+      if (dependencies.heap_mode == 3U) {
+        heap_size = (heap_size + 0x0FU) & 0xFFFFFFF0U;
+        used_small_block = requested <= dependencies.small_block_heap.region_size;
+      }
+      if (used_small_block) {
+        dependencies.lock(kHeapLock);
+        memory = dependencies.allocate_small_block(requested);
+        release_heap_lock_after_calloc();
+        if (memory != nullptr) {
+          std::memset(memory, 0, requested);
+          return memory;
+        }
+      }
+      memory = dependencies.heap_allocate(
+          dependencies.heap_handle, 8, heap_size);
+    }
+    if (memory != nullptr) return memory;
+    if (koeicda_runtime_dependencies().new_handler_mode == 0 ||
+        call_new_handler(heap_size) == 0) {
+      return nullptr;
+    }
+  }
+}
+
+// 0x10003BEB prefers the small-block heap for requests within the configured
+// region threshold. Fallback HeapAlloc uses a one-byte minimum, aligns for
+// every heap mode except one and requests zero flags.
+void* __cdecl koeicda_heap_alloc(std::uint32_t size) noexcept {
+  if (dependencies.heap_mode == 3U &&
+      size <= dependencies.small_block_heap.region_size) {
+    dependencies.lock(kHeapLock);
+    void* memory = dependencies.allocate_small_block(size);
+    release_heap_lock_after_malloc();
+    if (memory != nullptr) return memory;
+  }
+  if (size == 0) size = 1;
+  if (dependencies.heap_mode != 1U) {
+    size = (size + 0x0FU) & 0xFFFFFFF0U;
+  }
+  return dependencies.heap_allocate(dependencies.heap_handle, 0, size);
 }
 
 }  // namespace caocao::native

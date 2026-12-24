@@ -103,6 +103,7 @@ inline std::uint32_t thread_record_offset = 0x100;
 inline std::uint32_t lock_init_failure_index = 0xFFFFFFFFU;
 inline std::uint32_t tls_alloc_result = 0xFFFFFFFFU;
 inline std::uint32_t critical_procedure_present = 1;
+inline std::uint32_t small_block_alloc_result = 0xFFFFFFFFU;
 
 inline std::uint32_t lock_section_event_offset(void* section) noexcept;
 
@@ -261,8 +262,11 @@ inline void* __cdecl record_heap_allocate(
             hex32(static_cast<std::uint32_t>(size)));
   const auto index = allocation_index++;
   if (index >= current->allocation_results.size()) return nullptr;
-  return reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(current->allocation_results[index]));
+  const auto result = current->allocation_results[index];
+  return result != 0 && result < buffer.size() ? buffer.data() + result
+                                               : reinterpret_cast<void*>(
+                                                     static_cast<std::uintptr_t>(
+                                                         result));
 }
 
 inline void* __cdecl record_locale_update() noexcept {
@@ -396,6 +400,22 @@ inline int __stdcall record_free_heap(
                                              : std::string("heap")) +
             ':' + hex32(static_cast<std::uint32_t>(offset)));
   return 1;
+}
+
+inline void __cdecl record_free_small_block(
+    void* block, void* pointer) noexcept {
+  const auto block_offset = static_cast<const std::uint8_t*>(block) -
+                            buffer.data();
+  const auto pointer_offset = static_cast<const std::uint8_t*>(pointer) -
+                              buffer.data();
+  add_event("sbh-free:" + hex32(static_cast<std::uint32_t>(block_offset)) +
+            ':' + hex32(static_cast<std::uint32_t>(pointer_offset)));
+}
+
+inline void* __cdecl record_allocate_small_block(std::uint32_t size) noexcept {
+  add_event("sbh-alloc:" + hex32(size));
+  return small_block_alloc_result == 0xFFFFFFFFU
+             ? nullptr : buffer.data() + small_block_alloc_result;
 }
 
 inline std::uint32_t __cdecl record_select_heap_type() noexcept {
@@ -540,6 +560,27 @@ inline bool handle_extended_operation(const std::string& operation) {
     add_return(static_cast<std::uint32_t>(
         initialize_critical_section_and_spin_count(
             buffer.data() + fields[0], fields[1])));
+  } else if (operation.rfind("setHeapMode:", 0) == 0) {
+    koeicda_crt_dependencies().heap_mode = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(12), nullptr, 16));
+  } else if (operation.rfind("setSmallRegion:", 0) == 0) {
+    koeicda_crt_dependencies().small_block_heap.region_size =
+        static_cast<std::uint32_t>(
+            std::stoul(operation.substr(15), nullptr, 16));
+  } else if (operation.rfind("setSbhAlloc:", 0) == 0) {
+    small_block_alloc_result = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(12), nullptr, 16));
+  } else if (operation.rfind("freeActual:", 0) == 0) {
+    const auto offset = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(11), nullptr, 16));
+    koeicda_free(offset == 0 ? nullptr : buffer.data() + offset);
+  } else if (operation.rfind("callocActual:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(13), 16, ':');
+    add_optional_buffer_result(koeicda_calloc(fields[0], fields[1]));
+  } else if (operation.rfind("heapAllocActual:", 0) == 0) {
+    add_optional_buffer_result(koeicda_heap_alloc(
+        static_cast<std::uint32_t>(
+            std::stoul(operation.substr(16), nullptr, 16))));
   } else {
     return false;
   }
@@ -601,6 +642,12 @@ inline void call_operation(const std::string& operation) {
     koeicda_runtime_dependencies().small_blocks = {
         static_cast<std::uint32_t>(std::stoul(
             operation.substr(12), nullptr, 16)), buffer.data()};
+  } else if (operation.rfind("coverSmallBlock:", 0) == 0) {
+    const auto index = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(16), nullptr, 16));
+    const auto base = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(buffer.data()));
+    std::memcpy(buffer.data() + index * 0x14 + 0x0C, &base, sizeof(base));
   } else if (operation.rfind("findBlock:", 0) == 0) {
     add_optional_buffer_result(find_small_block_containing(
         static_cast<std::uint32_t>(std::stoul(
@@ -915,6 +962,7 @@ inline std::string run(const RuntimeVector& vector) {
   detail::lock_init_failure_index = 0xFFFFFFFFU;
   detail::tls_alloc_result = 0xFFFFFFFFU;
   detail::critical_procedure_present = 1;
+  detail::small_block_alloc_result = 0xFFFFFFFFU;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -984,6 +1032,9 @@ inline std::string run(const RuntimeVector& vector) {
   crt.free_heap = &detail::record_free_heap;
   crt.select_heap_type = &detail::record_select_heap_type;
   crt.tls_alloc = &detail::record_tls_alloc;
+  crt.find_small_block = &find_small_block_containing;
+  crt.free_small_block = &detail::record_free_small_block;
+  crt.allocate_small_block = &detail::record_allocate_small_block;
   crt.get_thread_data = &detail::record_thread_record;
   crt.lock_table.fill(caocao::native::KoeicdaCrtLockSlot{});
   crt.lock_storage.bytes.fill(0);
