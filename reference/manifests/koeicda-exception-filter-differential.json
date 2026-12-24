@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-exception-filter",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "f7db49ecdd2cfed996002f31b59b10067203df0298257c05b9e40ddcfed0066a",
+  "vectorCount": 15,
+  "outputSha256": "1b1a9d8fee95a25099474053b2866791587749a4789187398bec43eaa7c869db",
+  "functions": [
+    "0x100021FD"
+  ]
+}

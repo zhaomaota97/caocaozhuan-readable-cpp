@@ -15,7 +15,9 @@ struct KoeicdaThreadData {
   std::uint32_t random_seed;
   std::array<std::uint8_t, 0x3c> reserved_before_initializer;
   std::uint32_t initializer_address;
-  std::array<std::uint8_t, 0x0C> reserved_before_locale;
+  std::uint32_t exception_context;
+  std::uint32_t floating_point_selector;
+  std::uint32_t reserved_before_locale;
   void* locale_information;
   std::array<std::uint8_t, 0x24> reserved_after_locale;
 };
@@ -24,6 +26,8 @@ static_assert(offsetof(KoeicdaThreadData, thread_id) == 0x00);
 static_assert(offsetof(KoeicdaThreadData, thread_handle) == 0x04);
 static_assert(offsetof(KoeicdaThreadData, random_seed) == 0x14);
 static_assert(offsetof(KoeicdaThreadData, initializer_address) == 0x54);
+static_assert(offsetof(KoeicdaThreadData, exception_context) == 0x58);
+static_assert(offsetof(KoeicdaThreadData, floating_point_selector) == 0x5C);
 static_assert(offsetof(KoeicdaThreadData, locale_information) == 0x64);
 static_assert(sizeof(KoeicdaThreadData) == 0x8C);
 

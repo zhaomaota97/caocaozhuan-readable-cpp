@@ -55,6 +55,7 @@ add_library(caocao_core
   src/native/koeicda_crt_init.cpp
   src/native/koeicda_io_init.cpp
   src/native/koeicda_runtime_message.cpp
+  src/native/koeicda_exception_filter.cpp
   src/native/koeicda_dll_main_crt_startup.cpp
   src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
@@ -4201,6 +4202,20 @@ if(BUILD_TESTING)
     tests/support/koeicda_runtime_message_probe.cpp)
   target_link_libraries(koeicda_runtime_message_probe PRIVATE caocao_core)
   target_include_directories(koeicda_runtime_message_probe PRIVATE tests/support)
+
+  add_executable(koeicda_exception_filter_test
+    tests/koeicda_exception_filter_test.cpp)
+  target_link_libraries(koeicda_exception_filter_test PRIVATE caocao_core)
+  target_include_directories(koeicda_exception_filter_test PRIVATE tests/support)
+  target_compile_definitions(koeicda_exception_filter_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME koeicda_exception_filter
+    COMMAND koeicda_exception_filter_test)
+
+  add_executable(koeicda_exception_filter_probe
+    tests/support/koeicda_exception_filter_probe.cpp)
+  target_link_libraries(koeicda_exception_filter_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_exception_filter_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

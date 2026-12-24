@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_exception_filter.hpp>
 #include <caocao/native/koeicda_runtime_message.hpp>
 
 #include <algorithm>
@@ -79,8 +80,9 @@ void __stdcall default_rtl_unwind(
     void*, void*, void*, void*) noexcept {}
 
 int __cdecl default_xcpt_filter(
-    std::uint32_t, void*) noexcept {
-  return 0;
+    std::uint32_t exception_code, void* exception_pointers) noexcept {
+  return filter_koeicda_structured_exception(
+      exception_code, exception_pointers);
 }
 
 int __cdecl default_set_multibyte_code_page(int) noexcept {

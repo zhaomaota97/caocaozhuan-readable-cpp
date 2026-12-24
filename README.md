@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred fifty-two of 2,968 behaviour-bearing native
+Two thousand eight hundred fifty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 116 functions: 108 in `AutoDLL.dll` and 8 in
+The remaining inventory is 115 functions: 108 in `AutoDLL.dll` and 7 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -353,6 +353,23 @@ python tools\run_koeicda_runtime_message_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_runtime_message_probe.exe `
   --output reference\manifests\koeicda-runtime-message-differential.json
+```
+
+The Koeicda structured-exception filter `__XcptFilter` is differential-verified
+with fifteen native snapshots. The suite covers registered and missing records,
+zero and sentinel payloads, ordinary callbacks, temporary exception-pointer
+publication, every floating-point selector mapping, configured payload clearing,
+restoration and the native unhandled-exception fallback. The runtime exception
+filter slot now delegates to this implementation. All snapshots match with output
+SHA-256
+`1b1a9d8fee95a25099474053b2866791587749a4789187398bec43eaa7c869db`.
+
+```powershell
+python tools\run_koeicda_exception_filter_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_exception_filter_probe.exe `
+  --output reference\manifests\koeicda-exception-filter-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is
