@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-process-notification",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "8328e0eb457d64847695969c75401ea4c7ffad16e2d2e3a97d8a61f91517baeb",
+  "vectorCount": 5,
+  "outputSha256": "14aa712f9acd5d8e9be0a25f2f13e0744b713774696db49ea75c9a7540da29ac",
+  "functions": [
+    "0x10001250"
+  ]
+}

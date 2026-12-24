@@ -1,0 +1,6 @@
+name	reason	instance	enabled	hook_handle
+attach	1	12345678	0	0
+detach-disabled	0	11111111	0	3333
+detach-enabled-no-hook	0	22222222	1	0
+detach-enabled-hook	0	33333333	1	4444
+other-reason	2	44444444	1	5555
