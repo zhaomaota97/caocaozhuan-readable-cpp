@@ -97,6 +97,7 @@ add_library(caocao_core
   src/native/unit_occupancy_marker.cpp
   src/native/unit_map_position.cpp
   src/native/popup_text_body.cpp
+  src/native/map_hover_popup.cpp
   src/native/exception_context_capture.cpp
   src/native/exception_unwind_actions.cpp
   src/native/unit_coordinate_placement.cpp
@@ -2969,6 +2970,18 @@ if(BUILD_TESTING)
   add_executable(popup_text_body_probe tests/support/popup_text_body_probe.cpp)
   target_link_libraries(popup_text_body_probe PRIVATE caocao_core)
   target_include_directories(popup_text_body_probe PRIVATE tests/support)
+
+  add_executable(map_hover_popup_test tests/map_hover_popup_test.cpp)
+  target_link_libraries(map_hover_popup_test PRIVATE caocao_core)
+  target_include_directories(map_hover_popup_test PRIVATE tests/support)
+  add_test(NAME map_hover_popup
+    COMMAND map_hover_popup_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/map_hover_popup.tsv)
+
+  add_executable(map_hover_popup_probe
+    tests/support/map_hover_popup_probe.cpp)
+  target_link_libraries(map_hover_popup_probe PRIVATE caocao_core)
+  target_include_directories(map_hover_popup_probe PRIVATE tests/support)
 
   add_executable(unit_coordinate_placement_test
     tests/unit_coordinate_placement_test.cpp)

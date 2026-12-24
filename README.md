@@ -86,13 +86,19 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred one of 2,968 behaviour-bearing native
+Two thousand seven hundred two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 267 functions: 48 in the main module, 108 in
+The remaining inventory is 266 functions: 47 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The map hover popup `update_map_hover_popup` passes seventeen native snapshots.
+Coverage verifies the complete positioning control flow: text and action-state
+rejection, client bounds, interaction cancellation, unchanged anchored text,
+body width, map-right and top-edge placement, fixed-window movement, marker
+transitions, text copying and show/update ordering.
 
 The positioned sequence text renderer `draw_positioned_sequence_text` now has
 eleven native snapshots that execute the shipped renderer itself rather than

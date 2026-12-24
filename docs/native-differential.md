@@ -8716,6 +8716,28 @@ python tools\run_popup_text_body_differential.py `
 All seven snapshots match with output SHA-256
 `d660ed87578737c85fa748e5b4c4a003995e6a86e77ab7f6565b1699235d8550`.
 
+The map hover popup `0x00460936` is differential-verified with seventeen
+native snapshots. The worker executes the shipped positioning routine while
+isolating its already verified record lookup, coordinate transform, action
+state, popup frame/body, interaction, text comparison, map-width, ShowWindow,
+MoveWindow and UpdateWindow boundaries. Coverage includes empty text, inactive
+action state, all four client or top/bottom rejection paths, interaction stop,
+unchanged anchor and text, changed text, ordinary movement, independent right
+and top clamping, combined clamping, inclusive client edges, both popup markers
+and 16-bit coordinate plus signed-width wrapping. Every call order, argument,
+object word and popup byte string matches the native routine.
+
+```powershell
+python tools\run_map_hover_popup_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\map_hover_popup_probe.exe `
+  --output verification\map-hover-popup.json
+```
+
+All seventeen snapshots match with output SHA-256
+`730aab12d2d388a20c58c2137219185d8be06b33da81e897dc5d3580f6508bc2`.
+
 The unit coordinate placement `0x0044268C` is differential-verified with seven
 native snapshots. Native execution retains the shipped packed-pair writer and
 replaces only target availability, while seeding the map width and height used

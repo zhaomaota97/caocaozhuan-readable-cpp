@@ -743,6 +743,7 @@ address	name
 0X004607FF	hide_fixed_window_sequence
 0X00460863	complete_action_layout
 0X00460BCB	draw_popup_text_body
+0X00460936	update_map_hover_popup
 0X00460EC2	drag_window_object
 0X004611FA	draw_map_viewport_border
 0X004613F3	initialize_render_block_default_initialize_block
