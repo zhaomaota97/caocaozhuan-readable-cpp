@@ -7,6 +7,10 @@
 #include <cstring>
 #include <limits>
 
+#if defined(_WIN32)
+#include <windows.h>
+#endif
+
 namespace caocao::native {
 namespace {
 
@@ -66,6 +70,36 @@ std::int32_t __cdecl default_parse_long(const char*) noexcept {
   return 0;
 }
 
+int __stdcall default_get_code_page_info(
+    std::uint32_t code_page, KoeicdaCodePageInfo* info) noexcept {
+#if defined(_WIN32)
+  return ::GetCPInfo(code_page, reinterpret_cast<CPINFO*>(info));
+#else
+  (void)code_page;
+  (void)info;
+  return 0;
+#endif
+}
+
+int __cdecl default_map_string(
+    std::uint32_t locale, std::uint32_t flags, const char* source,
+    int source_length, char* destination, int destination_length,
+    std::uint32_t, std::uint32_t) noexcept {
+#if defined(_WIN32)
+  return ::LCMapStringA(
+      static_cast<LCID>(locale), flags, source, source_length, destination,
+      destination_length);
+#else
+  (void)locale;
+  (void)flags;
+  (void)source;
+  (void)source_length;
+  (void)destination;
+  (void)destination_length;
+  return 0;
+#endif
+}
+
 int __cdecl default_get_string_type(
     std::uint32_t, const char*, int, std::uint16_t*, std::uint32_t,
     std::uint32_t, int) noexcept {
@@ -119,6 +153,8 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit_storage,
     {},
     {},
+    &default_get_code_page_info,
+    &default_map_string,
     &default_get_string_type,
 };
 
@@ -403,6 +439,75 @@ std::uint32_t __cdecl initialize_multibyte_table() noexcept {
     dependencies.multibyte_initialized = 1;
   }
   return 0;
+}
+
+// 0x10002B1B refreshes byte classification and upper/lower mappings from the
+// active code page. Lead-byte ranges become spaces before the case-mapping
+// queries, and classification bits 0x10/0x20 drive the resulting map entries.
+void __cdecl set_sbcs_upper_lower() noexcept {
+  auto& state = *dependencies.sbcs_state;
+  std::uint32_t code_page = 0;
+  std::memcpy(&code_page, state.bytes.data() + 0x118,
+              sizeof(code_page));
+  std::uint32_t locale = 0;
+  std::memcpy(&locale, state.bytes.data(), sizeof(locale));
+  auto* classification = state.bytes.data() + 0x15;
+  auto* mapped = state.upper_lower_map.data();
+
+  KoeicdaCodePageInfo info{};
+  if (dependencies.get_code_page_info(code_page, &info) == 1) {
+    std::array<char, 0x100> characters{};
+    for (std::size_t index = 0; index < characters.size(); ++index) {
+      characters[index] = static_cast<char>(index);
+    }
+    characters[0] = ' ';
+    for (std::size_t index = 0;
+         index + 1 < info.lead_byte.size() && info.lead_byte[index] != 0;
+         index += 2) {
+      const auto first = info.lead_byte[index];
+      const auto last = info.lead_byte[index + 1];
+      if (last == 0 || first > last) continue;
+      std::fill(characters.begin() + first,
+                characters.begin() + last + 1, ' ');
+    }
+
+    std::array<std::uint16_t, 0x100> character_types{};
+    std::array<char, 0x100> upper{};
+    std::array<char, 0x100> lower{};
+    dependencies.get_string_type(
+        1, characters.data(), 0x100, character_types.data(), code_page,
+        locale, 0);
+    dependencies.map_string(
+        locale, 0x100, characters.data(), 0x100, upper.data(), 0x100,
+        code_page, 0);
+    dependencies.map_string(
+        locale, 0x200, characters.data(), 0x100, lower.data(), 0x100,
+        code_page, 0);
+    for (std::size_t index = 0; index < characters.size(); ++index) {
+      if ((character_types[index] & 1U) != 0) {
+        classification[index] |= 0x10U;
+        mapped[index] = static_cast<std::uint8_t>(upper[index]);
+      } else if ((character_types[index] & 2U) != 0) {
+        classification[index] |= 0x20U;
+        mapped[index] = static_cast<std::uint8_t>(lower[index]);
+      } else {
+        mapped[index] = 0;
+      }
+    }
+    return;
+  }
+
+  for (std::size_t index = 0; index < 0x100; ++index) {
+    if (index >= 'A' && index <= 'Z') {
+      classification[index] |= 0x10U;
+      mapped[index] = static_cast<std::uint8_t>(index + 0x20U);
+    } else if (index >= 'a' && index <= 'z') {
+      classification[index] |= 0x20U;
+      mapped[index] = static_cast<std::uint8_t>(index - 0x20U);
+    } else {
+      mapped[index] = 0;
+    }
+  }
 }
 
 // 0x10002648 emits the two fatal-error messages and optional callback only

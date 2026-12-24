@@ -92,6 +92,7 @@ inline std::int32_t locale_info_result = 0;
 inline std::array<char, 6> locale_info_text{};
 inline std::int32_t string_type_result = 0;
 inline std::uint16_t string_type_output = 0;
+inline std::uint32_t sbcs_up_low_mode = 0;
 inline std::uint32_t onexit_memory_size = 0;
 inline std::size_t reallocation_index = 0;
 inline caocao::native::KoeicdaOnexitStorage onexit_storage{};
@@ -378,6 +379,20 @@ inline std::string environment_state_text() {
          ":strings=" + strings;
 }
 
+inline int __stdcall record_code_page_info(
+    std::uint32_t code_page,
+    caocao::native::KoeicdaCodePageInfo* info) noexcept;
+
+inline int __cdecl record_sbcs_string_type(
+    std::uint32_t info_type, const char* source, int source_length,
+    std::uint16_t* character_types, std::uint32_t code_page,
+    std::uint32_t locale, int report_errors) noexcept;
+
+inline int __cdecl record_sbcs_map_string(
+    std::uint32_t locale, std::uint32_t flags, const char* source,
+    int source_length, char* destination, int destination_length,
+    std::uint32_t code_page, std::uint32_t reserved) noexcept;
+
 inline std::uint32_t state_hash(
     const caocao::native::KoeicdaSbcsState& state) {
   std::uint32_t hash = 2166136261U;
@@ -385,6 +400,37 @@ inline std::uint32_t state_hash(
     hash = (hash ^ value) * 16777619U;
   }
   return hash;
+}
+
+inline void configure_sbcs_up_low(std::uint32_t mode) {
+  auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  auto& state = *runtime.sbcs_state;
+  state.bytes.fill(0);
+  state.upper_lower_map.fill(0);
+  const std::uint32_t locale = 0x00000411U;
+  const std::uint32_t code_page = 0x000003A4U;
+  std::memcpy(state.bytes.data(), &locale, sizeof(locale));
+  std::memcpy(state.bytes.data() + 0x118, &code_page, sizeof(code_page));
+  state.bytes[0x15 + 0x42] = 0x80;
+  sbcs_up_low_mode = mode;
+  runtime.get_code_page_info = &record_code_page_info;
+  runtime.map_string = &record_sbcs_map_string;
+  runtime.get_string_type = &record_sbcs_string_type;
+}
+
+inline std::string sbcs_up_low_state_text() {
+  const auto& state = *caocao::native::koeicda_runtime_dependencies()
+                           .sbcs_state;
+  std::uint32_t upper_hash = 2166136261U;
+  for (const auto value : state.upper_lower_map) {
+    upper_hash = (upper_hash ^ value) * 16777619U;
+  }
+  return "sbcs-up-low-state:" + hex32(state_hash(state)) + ':' +
+         hex32(upper_hash) + ':' +
+         hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 'A'])) + ':' +
+         hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 'a'])) + ':' +
+         hex32(static_cast<std::uint32_t>(state.upper_lower_map['A'])) + ':' +
+         hex32(static_cast<std::uint32_t>(state.upper_lower_map['a']));
 }
 
 inline void __cdecl record_preinitializer(int mode) noexcept {
@@ -544,6 +590,60 @@ inline int __cdecl record_get_string_type(
             hex32(static_cast<std::uint32_t>(report_errors)));
   if (character_types != nullptr) *character_types = string_type_output;
   return string_type_result;
+}
+
+inline int __stdcall record_code_page_info(
+    std::uint32_t code_page,
+    caocao::native::KoeicdaCodePageInfo* info) noexcept {
+  add_event("code-page-info:" + hex32(code_page) + ':' +
+            hex32(sbcs_up_low_mode));
+  if (sbcs_up_low_mode == 0) return 0;
+  std::memset(info, 0, sizeof(*info));
+  if (sbcs_up_low_mode == 1) {
+    info->maximum_character_size = 2;
+    info->lead_byte = {0x81, 0x84, 0x90, 0x90, 0, 0, 0, 0, 0, 0, 0, 0};
+  } else {
+    info->maximum_character_size = 1;
+  }
+  return 1;
+}
+
+inline int __cdecl record_sbcs_string_type(
+    std::uint32_t info_type, const char* source, int source_length,
+    std::uint16_t* character_types, std::uint32_t code_page,
+    std::uint32_t locale, int report_errors) noexcept {
+  add_event("sbcs-string-type:" + hex32(info_type) + ':' +
+            hex32(static_cast<std::uint32_t>(source_length)) + ':' +
+            hex32(code_page) + ':' + hex32(locale) + ':' +
+            hex32(static_cast<std::uint32_t>(report_errors)));
+  if (character_types != nullptr) {
+    for (int index = 0; index < source_length; ++index) {
+      const auto character = static_cast<std::uint8_t>(source[index]);
+      character_types[index] = character == 'A' ? 1U
+                               : character == 'a' ? 2U
+                                                  : 0U;
+    }
+  }
+  return 1;
+}
+
+inline int __cdecl record_sbcs_map_string(
+    std::uint32_t locale, std::uint32_t flags, const char* source,
+    int source_length, char* destination, int destination_length,
+    std::uint32_t code_page, std::uint32_t reserved) noexcept {
+  add_event("sbcs-map:" + hex32(locale) + ':' + hex32(flags) + ':' +
+            hex32(static_cast<std::uint32_t>(source_length)) + ':' +
+            hex32(static_cast<std::uint32_t>(destination_length)) + ':' +
+            hex32(code_page) + ':' + hex32(reserved));
+  if (destination != nullptr) {
+    for (int index = 0; index < destination_length; ++index) {
+      destination[index] = static_cast<char>(
+          static_cast<std::uint8_t>(index) +
+          static_cast<std::uint8_t>(flags == 0x100U ? 1U : 2U));
+    }
+  }
+  (void)source;
+  return destination_length;
 }
 
 inline std::uint32_t __cdecl record_runtime_memory_size(
@@ -1244,6 +1344,13 @@ inline void call_operation(const std::string& operation) {
   } else if (operation == "mbcState") {
     add_event("mbc-state:" + hex32(
         koeicda_runtime_dependencies().multibyte_initialized));
+  } else if (operation.rfind("setSbcsUpLow:", 0) == 0) {
+    configure_sbcs_up_low(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(13), nullptr, 16)));
+  } else if (operation == "setSbcsUpLow") {
+    set_sbcs_upper_lower();
+  } else if (operation == "sbcsUpLowState") {
+    add_event(sbcs_up_low_state_text());
   } else if (operation == "heap") {
     add_return(select_heap_mode());
   } else if (operation == "sbcs") {

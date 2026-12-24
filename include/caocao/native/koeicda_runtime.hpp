@@ -19,7 +19,17 @@ struct KoeicdaSbcsState {
   // 0x10008DCC..0x10008EFB. The reset routine clears only selected fields,
   // so the untouched bytes remain observable.
   std::array<std::uint8_t, 0x130> bytes;
+  // 0x10008F00..0x10008FFF. Case mapping is outside the first hashed block.
+  std::array<std::uint8_t, 0x100> upper_lower_map;
 };
+
+struct KoeicdaCodePageInfo {
+  std::uint32_t maximum_character_size;
+  std::array<std::uint8_t, 2> default_character;
+  std::array<std::uint8_t, 12> lead_byte;
+};
+
+static_assert(offsetof(KoeicdaCodePageInfo, lead_byte) == 0x06);
 
 using KoeicdaExitHandler = void(__cdecl*)();
 using KoeicdaOnexitEntry = KoeicdaExitHandler(__cdecl*)(KoeicdaExitHandler);
@@ -40,6 +50,11 @@ using KoeicdaLocaleInfoEntry = int(__stdcall*)(std::uint32_t, std::uint32_t, cha
 using KoeicdaAsciiToLongEntry = std::int32_t(__cdecl*)(const char*) noexcept;
 using KoeicdaMemorySizeEntry = std::uint32_t(__cdecl*)(const void*) noexcept;
 using KoeicdaReallocationEntry = void*(__cdecl*)(void*, std::uint32_t) noexcept;
+using KoeicdaCodePageInfoEntry = int(__stdcall*)(
+    std::uint32_t, KoeicdaCodePageInfo*) noexcept;
+using KoeicdaStringMapEntry = int(__cdecl*)(
+    std::uint32_t, std::uint32_t, const char*, int, char*, int,
+    std::uint32_t, std::uint32_t) noexcept;
 
 struct KoeicdaSmallBlockState {
   std::uint32_t count;
@@ -177,6 +192,8 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaOnexitStorage* onexit_storage;
   KoeicdaProcessEnvironment process_environment;
   KoeicdaLocaleDefaults locale_defaults;
+  KoeicdaCodePageInfoEntry get_code_page_info;
+  KoeicdaStringMapEntry map_string;
   KoeicdaStringTypeEntry get_string_type;
 };
 
@@ -318,6 +335,11 @@ void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept;
 // the native static fallback object. The time reference at +0x4C is distinct
 // from the owned time object at +0x50 and is updated through its +0xB4 marker.
 KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept;
+
+// Native entry 0x10002B1B: rebuild the SBCS character classification and case
+// mapping tables from the active code page, falling back to ASCII when
+// GetCPInfo fails.
+void __cdecl set_sbcs_upper_lower() noexcept;
 
 // Native entry 0x10005C45: classify one narrow or multibyte character through
 // the locale's 16-bit class table, using GetStringTypeA only for characters

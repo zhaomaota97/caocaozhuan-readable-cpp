@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred thirty of 2,968 behaviour-bearing native
+Two thousand eight hundred thirty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 138 functions: 108 in `AutoDLL.dll` and 30 in
+The remaining inventory is 137 functions: 108 in `AutoDLL.dll` and 29 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -114,8 +114,8 @@ The seven-slot monetary locale release at `0x10004B0E`, the locked exit-handler 
 append at `0x10003330`, the locale-time record release at `0x1000491F`, and the complete
 locale-information release at `0x100028F7` are differential-verified. The locale
 thread-locale reference update at `0x100029C7`, the locale
-character classifier at `0x10005C45` and locale-aware `_atol` at `0x100059B1` are also
-covered by native snapshots.
+character classifier at `0x10005C45`, the SBCS case-table rebuild at
+`0x10002B1B` and locale-aware `_atol` at `0x100059B1` are also covered by native snapshots.
 Native execution corrected the monetary pointer layout, which begins at allocation offset
 `0x0C`, and the exit-handler call convention, whose handler arrives in `EDI`. The environment
 suite proves first-use multibyte initialization, assignment filtering, stable source ordering,
@@ -130,9 +130,11 @@ and incrementing every reference level, release after the old root reaches zero,
 of the native static fallback object. The distinct `+0x4C` time-reference marker and `+0x50`
 owned time allocation are preserved separately.
 character vectors cover direct word-table classification, lead-byte multibyte conversion and
-bridge failure. The decimal parser vectors cover whitespace, signs, minimum signed value and
-unsigned wraparound. The expanded Koeicda runtime suite now matches 200 native snapshots. Output
-SHA-256 is `4cafeb58cce8888209b2d2428d271018aee18c10122b4f12cc4dac45181e95de`.
+bridge failure. The SBCS case-table vectors cover exact `GetCPInfo` success checking, ASCII and
+code-page case mappings, classification bits and lead-byte ranges rewritten as spaces before the
+classification bridge. The decimal parser vectors cover whitespace, signs, minimum signed value
+and unsigned wraparound. The expanded Koeicda runtime suite now matches 203 native snapshots.
+Output SHA-256 is `63fdc4db08e069593ab049e1298c8130da333ec2a64b7bc2c0bec7c10508bbba`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

@@ -27,6 +27,7 @@ let localeInfoResult = 0;
 let localeInfoText = '';
 let stringTypeResult = 0;
 let stringTypeOutput = 0;
+let sbcsUpLowMode = 0;
 let onexitMemorySize = 0;
 let reallocationIndex = 0;
 let cinitInitializerResults = [0, 0, 0];
@@ -263,6 +264,55 @@ const getStringType = new NativeCallback(
 }, 'int',
    ['uint32', 'pointer', 'int', 'pointer', 'uint32', 'uint32', 'int'],
    'mscdecl');
+const getCodePageInfo = new NativeCallback((codePage, info) => {
+  addEvent('code-page-info:' + hex32(codePage) + ':' +
+           hex32(sbcsUpLowMode));
+  if (sbcsUpLowMode === 0) return 0;
+  for (let offset = 0; offset < 0x14; offset += 1) {
+    info.add(offset).writeU8(0);
+  }
+  if (sbcsUpLowMode === 1) {
+    info.writeU32(2);
+    info.add(6).writeByteArray(
+        [0x81, 0x84, 0x90, 0x90, 0, 0, 0, 0, 0, 0, 0, 0]);
+  } else {
+    info.writeU32(1);
+  }
+  return 1;
+}, 'int', ['uint32', 'pointer'], 'stdcall');
+const getSbcsStringType = new NativeCallback(
+    (infoType, source, sourceLength, characterTypes, codePage, locale,
+     reportErrors) => {
+  addEvent('sbcs-string-type:' + hex32(infoType) + ':' +
+           hex32(sourceLength) + ':' + hex32(codePage) + ':' +
+           hex32(locale) + ':' + hex32(reportErrors));
+  if (!characterTypes.isNull()) {
+    for (let index = 0; index < sourceLength; index += 1) {
+      const character = source.add(index).readU8();
+      characterTypes.add(index * 2).writeU16(
+          character === 0x41 ? 1 : character === 0x61 ? 2 : 0);
+    }
+  }
+  return 1;
+}, 'int',
+   ['uint32', 'pointer', 'int', 'pointer', 'uint32', 'uint32', 'int'],
+   'mscdecl');
+const mapSbcsString = new NativeCallback(
+    (locale, flags, source, sourceLength, destination, destinationLength,
+     codePage, reserved) => {
+  addEvent('sbcs-map:' + hex32(locale) + ':' + hex32(flags) + ':' +
+           hex32(sourceLength) + ':' + hex32(destinationLength) + ':' +
+           hex32(codePage) + ':' + hex32(reserved));
+  if (!destination.isNull()) {
+    for (let index = 0; index < destinationLength; index += 1) {
+      destination.add(index).writeU8(
+          (index + (flags === 0x100 ? 1 : 2)) & 0xff);
+    }
+  }
+  return destinationLength | 0;
+}, 'int',
+   ['uint32', 'uint32', 'pointer', 'int', 'pointer', 'int', 'uint32',
+    'uint32'], 'mscdecl');
 const getThreadDataForAtol = new NativeCallback(() => {
   addEvent('tls-get:' + hex32(tlsIndex));
   return currentBuffer.add(0x300);
@@ -627,6 +677,8 @@ const updateLocaleLockedNative = new NativeFunction(
     base.add(0x29c7), 'pointer', [], 'mscdecl');
 const classifyCharacter = new NativeFunction(
     base.add(0x5c45), 'uint32', ['pointer', 'uint32', 'uint32'], 'mscdecl');
+const setSbcsUpLow = new NativeFunction(
+    base.add(0x2b1b), 'void', [], 'mscdecl');
 const atolNative = new NativeFunction(
     base.add(0x59b1), 'int', ['pointer'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
@@ -657,6 +709,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 allocateSmallBlockRegion, heapReallocate, virtualAllocate,
                 releaseLocaleTime, releaseLocaleInformation,
                 updateLocaleLockedNative, classifyCharacter,
+                getCodePageInfo, getSbcsStringType, mapSbcsString,
+                setSbcsUpLow,
                 atolNative, getStringType, getThreadDataForAtol,
                 getThreadDataForLocaleUpdate,
                 updateLocaleForAtol);
@@ -705,6 +759,7 @@ try {
   const virtualAllocSlot = base.add(0x60a0);
   const heapSizeSlot = base.add(0x60bc);
   const getLocaleInfoSlot = base.add(0x60c0);
+  const getCodePageInfoSlot = base.add(0x609c);
   const heapDestroySlot = base.add(0x6078);
   const heapCreateSlot = base.add(0x607c);
   const virtualFreeSlot = base.add(0x6080);
@@ -942,6 +997,43 @@ try {
     locale.add(0x28).writeU32(1);
     locale.add(0x48).writePointer(table);
     thread.add(0x64).writePointer(locale);
+  }
+
+  function configureSbcsUpLow(mode) {
+    for (let offset = 0; offset < 0x130; offset += 1) {
+      sbcs.add(offset).writeU8(0);
+    }
+    const upperLowerMap = sbcs.add(0x134);
+    for (let offset = 0; offset < 0x100; offset += 1) {
+      upperLowerMap.add(offset).writeU8(0);
+    }
+    sbcs.writeU32(0x00000411);
+    sbcs.add(0x118).writeU32(0x000003a4);
+    sbcs.add(0x15 + 0x42).writeU8(0x80);
+    sbcsUpLowMode = mode >>> 0;
+  }
+
+  function addSbcsUpLowState() {
+    const upperLowerMap = sbcs.add(0x134);
+    addEvent('sbcs-up-low-state:' + stateHash(sbcs, 0x130) + ':' +
+             stateHash(upperLowerMap, 0x100) + ':' +
+             hex32(sbcs.add(0x15 + 0x41).readU8()) + ':' +
+             hex32(sbcs.add(0x15 + 0x61).readU8()) + ':' +
+             hex32(upperLowerMap.add(0x41).readU8()) + ':' +
+             hex32(upperLowerMap.add(0x61).readU8()));
+  }
+
+  function runSbcsUpLow() {
+    Interceptor.replace(base.add(0x4d88), getSbcsStringType);
+    Interceptor.replace(base.add(0x4fd0), mapSbcsString);
+    try {
+      callWithPatchedPointer(getCodePageInfoSlot, getCodePageInfo, () => {
+        setSbcsUpLow();
+      });
+    } finally {
+      Interceptor.revert(base.add(0x4fd0));
+      Interceptor.revert(base.add(0x4d88));
+    }
   }
 
   function configureLocaleUpdate(mode) {
@@ -1293,6 +1385,12 @@ try {
           value => parseInt(value, 16) >>> 0);
       stringTypeResult = fields[0] | 0;
       stringTypeOutput = fields[1] & 0xffff;
+    } else if (operation.startsWith('setSbcsUpLow:')) {
+      configureSbcsUpLow(parseInt(operation.slice(13), 16) >>> 0);
+    } else if (operation === 'setSbcsUpLow') {
+      runSbcsUpLow();
+    } else if (operation === 'sbcsUpLowState') {
+      addSbcsUpLowState();
     } else if (operation.startsWith('classify:')) {
       const fields = operation.slice(9).split(':').map(
           value => parseInt(value, 16) >>> 0);
@@ -1371,6 +1469,7 @@ try {
     localeInfoText = '';
     stringTypeResult = 0;
     stringTypeOutput = 0;
+    sbcsUpLowMode = 0;
     onexitMemorySize = 0;
     reallocationIndex = 0;
     cinitInitializerResults = [0, 0, 0];
