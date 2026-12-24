@@ -544,6 +544,7 @@ add_library(caocao_core
   src/native/runtime_exception_resume.cpp
   src/native/runtime_exception_cleanup.cpp
   src/native/runtime_registered_termination.cpp
+  src/native/runtime_call_setting_frame.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9369,6 +9370,21 @@ if(BUILD_TESTING)
   add_executable(runtime_registered_termination_probe
     tests/support/runtime_registered_termination_probe.cpp)
   target_link_libraries(runtime_registered_termination_probe PRIVATE caocao_core)
+
+  add_executable(runtime_call_setting_frame_test
+    tests/runtime_call_setting_frame_test.cpp)
+  target_link_libraries(runtime_call_setting_frame_test PRIVATE caocao_core)
+  target_include_directories(runtime_call_setting_frame_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+  add_test(NAME runtime_call_setting_frame
+    COMMAND runtime_call_setting_frame_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/runtime_call_setting_frame.tsv")
+
+  add_executable(runtime_call_setting_frame_probe
+    tests/support/runtime_call_setting_frame_probe.cpp)
+  target_link_libraries(runtime_call_setting_frame_probe PRIVATE caocao_core)
+  target_include_directories(runtime_call_setting_frame_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
 
   add_executable(destruct_cpp_exception_object_test
     tests/destruct_cpp_exception_object_test.cpp)

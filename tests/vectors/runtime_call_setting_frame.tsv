@@ -1,0 +1,7 @@
+name	callback_value	call_type
+zero-language	00000000	00000000
+positive-language	11223344	00000103
+special-language	89abcdef	00000100
+negative-language	ffffffff	ffffffff
+sign-language	80000000	7fffffff
+small-language	00000001	00000001

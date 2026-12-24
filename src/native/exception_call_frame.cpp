@@ -1,13 +1,11 @@
 #include <caocao/native/exception_call_frame.hpp>
 
 #include <caocao/native/exception_frame_bridge.hpp>
+#include <caocao/native/runtime_call_setting_frame.hpp>
 
 #include <intrin.h>
 
 #include <cstdint>
-
-extern "C" std::uint32_t __stdcall _CallSettingFrame(
-    void* callback, void* frame_object, std::int32_t call_type) noexcept;
 
 namespace caocao::native {
 namespace {
@@ -23,7 +21,7 @@ struct ExceptionRegistration {
 static_assert(sizeof(ExceptionRegistration) == 0x14U,
               "native exception registration must contain five dwords");
 
-CallSettingFrameEntry setting_frame_entry = &_CallSettingFrame;
+CallSettingFrameEntry setting_frame_entry = &call_setting_frame_recovered;
 
 }  // namespace
 
@@ -32,7 +30,7 @@ CallSettingFrameEntry& call_setting_frame_dependencies() noexcept {
 }
 
 void reset_call_setting_frame_dependencies() noexcept {
-  setting_frame_entry = &_CallSettingFrame;
+  setting_frame_entry = &call_setting_frame_recovered;
 }
 
 #pragma warning(push)

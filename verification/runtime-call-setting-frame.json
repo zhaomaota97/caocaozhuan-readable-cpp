@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-call-setting-frame",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "ec10010934125c96809f9b38af833b139de6450bfc468dbec1e93ae2b1365726",
+  "vectorCount": 6,
+  "outputSha256": "8d57cedc72576a4fb10bf311e8b06e450739ed3795e9b6f1cf0efedb39e93924",
+  "functions": [
+    "0x00482720"
+  ]
+}
