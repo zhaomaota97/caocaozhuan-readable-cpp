@@ -1,0 +1,13 @@
+name	operations	expected
+reset_character	prepareReset;resetCharacter	reset_character ffffffff events= state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-a5a5a5a5
+initialize_first	setInitFlag:0;initializeCharacter	initialize_first 00000000 events=init-fffffffd; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000001
+initialize_already	setInitFlag:1;initializeCharacter	initialize_already 00000000 events= state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000001
+new_handler_absent	setNewHandler:0:0;callNewHandler:123	new_handler_absent 00000000 events= state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+new_handler_accept	setNewHandler:1:1;callNewHandler:123	new_handler_accept 00000001 events=new-00000123; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+new_handler_retry	setNewHandler:1:0;callNewHandler:456	new_handler_retry 00000000 events=new-00000456; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+allocate_block	setNewHandlerMode:0;setAllocationResult:80;allocate:123	allocate_block 00000080 events=alloc-00000123; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+allocate_null	setNewHandlerMode:0;setAllocationResult:FFFFFFFF;allocate:80	allocate_null ffffffff events=alloc-00000080; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+allocate_retry_accept	setNewHandler:1:1;setNewHandlerMode:1;setAllocationResults:FFFFFFFF:80;allocate:123	allocate_retry_accept 00000080 events=alloc-00000123;new-00000123;alloc-00000123; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+allocate_retry_reject	setNewHandler:1:0;setNewHandlerMode:1;setAllocationResult:FFFFFFFF;allocate:123	allocate_retry_reject ffffffff events=alloc-00000123;new-00000123; state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+allocate_oversize	setNewHandlerMode:1;setAllocationResults:80;allocate:FFFFFFE1	allocate_oversize ffffffff events= state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000
+thread_error_record	setThreadData:30;threadErrorRecord	thread_error_record 00000038 events= state=00000000-00000000-d5bd391f-00000000-00000000-00000000-00000000-00000000

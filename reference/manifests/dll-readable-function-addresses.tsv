@@ -133,3 +133,8 @@ AutoDLL.dll	0X10003E70	copy_autodll_string
 AutoDLL.dll	0X10003E80	concatenate_autodll_string
 AutoDLL.dll	0X10003F70	autodll_string_length
 AutoDLL.dll	0X10004000	move_autodll_memory
+AutoDLL.dll	0X10002CB2	reset_autodll_character_state
+AutoDLL.dll	0X10003147	initialize_autodll_character_state
+AutoDLL.dll	0X10003C88	call_autodll_new_handler
+AutoDLL.dll	0X10003E52	allocate_autodll_with_new_handler
+AutoDLL.dll	0X100048B3	autodll_thread_error_record

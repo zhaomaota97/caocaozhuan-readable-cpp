@@ -86,10 +86,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred eighty of 2,968 behaviour-bearing native
+Two thousand eight hundred eighty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-All 111 `Koeicda.dll` functions are verified. Twenty `AutoDLL.dll` lock,
-runtime and unwind functions are also verified. The remaining inventory is 88
+All 111 `Koeicda.dll` functions are verified. Twenty-five `AutoDLL.dll` lock,
+memory, runtime and unwind functions are also verified. The remaining inventory is 83
 functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -107,6 +107,16 @@ byte filling, narrow-string copy and append, string length and overlapping
 forward/backward memory moves. Every returned pointer and buffer byte matches
 the shipped image. Output SHA-256 is
 `4a64148607ff78a074da86a30daf3c001b4169aa7603f5297ec2668ce347ed29`.
+
+The `AutoDLL.dll` runtime-support suite contains twelve native snapshots. It
+covers exact character-state clearing without touching the independent runtime
+flag, one-time initialization through the runtime initializer, new-handler
+dispatch, maximum-size rejection, first-attempt allocation, runtime-mode retry,
+retry acceptance and rejection, and the per-thread error-record offset. Native
+execution corrected the allocator model: the requested size is passed to the
+underlying memory allocator while a separate runtime mode controls retry
+through the installed new handler. All snapshots match with output SHA-256
+`bba712008e365ce4ba303d8f9ae262b0f1b3bd961f520779495c72d254024b1c`.
 
 Thirteen `Koeicda.dll` CRT entry points are differential-verified with four
 native snapshots. The suite covers file-I/O locking, nested lock release,
