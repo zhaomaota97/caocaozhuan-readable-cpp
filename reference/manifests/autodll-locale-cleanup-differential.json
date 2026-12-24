@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-locale-cleanup",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "1691175b9b7f53c756522d6782e59564bb48f07f9cafdc1876b72a8616c44185",
+  "vectorCount": 7,
+  "outputSha256": "df0119479b90fb254b90a7d3865f000d1ebc965b5f2466c60682e311e57e2224",
+  "functions": [
+    "0x10004ADF",
+    "0x10004C6F",
+    "0x10004CCE"
+  ]
+}

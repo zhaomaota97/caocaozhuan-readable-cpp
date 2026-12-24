@@ -179,3 +179,6 @@ AutoDLL.dll	0X10002577	seh_epilog_autodll
 AutoDLL.dll	0X10002808	display_autodll_runtime_banner
 AutoDLL.dll	0X10004382	local_unwind2_autodll
 AutoDLL.dll	0X10003D20	initialize_autodll_critical_section_and_spin_count
+AutoDLL.dll	0X10004ADF	release_autodll_locale_time_data
+AutoDLL.dll	0X10004C6F	release_autodll_locale_numeric_data
+AutoDLL.dll	0X10004CCE	release_autodll_locale_monetary_data

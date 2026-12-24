@@ -1,0 +1,8 @@
+name	operations	expected
+numeric_unique	set:number:0:100;set:number:1:104;set:number:2:108;numeric	numeric_unique events=free:00000100;free:00000104;free:00000108;
+numeric_aliases	set:number:0:100;set:number:1:104;set:number:2:108;set:default_number:0:100;set:static_number:1:104;set:static_number:2:108;numeric	numeric_aliases events=
+numeric_null	number_null	numeric_null events=
+monetary_mixed	set:monetary:0:100;set:monetary:1:104;set:monetary:2:108;set:monetary:3:10C;set:monetary:4:110;set:monetary:5:114;set:monetary:6:118;set:default_monetary:0:100;set:default_monetary:3:10C;set:static_monetary:6:118;monetary	monetary_mixed events=free:00000104;free:00000108;free:00000110;free:00000114;
+monetary_null	monetary_null	monetary_null events=
+time_order	set:time:0:100;set:time:1:104;set:time:2:108;set:time:3:10C;set:time:4:110;set:time:5:114;set:time:6:118;set:time:7:11C;set:time:8:120;time	time_order events=free:00000104;free:00000108;free:0000010c;free:00000110;free:00000114;free:00000118;free:00000100;free:00000120;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:0000011c;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;free:ffffffff;
+time_null	time_null	time_null events=
