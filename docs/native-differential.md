@@ -11893,3 +11893,27 @@ python tools\run_initialize_action_visual_layout_differential.py `
   --output verification\initialize-action-visual-layout.json
 ```
 
+The action slot initializer `initialize_action_slot_layout` (`0x00423960`)
+passes twelve native snapshots. The quiet worker executes the shipped
+thiscall function while redirecting action selection, validation, candidate
+refresh, per-slot visual initialization, delay and selection score queries,
+candidate score storage, and visual and sequence preparation to ordered
+recording callbacks. Coverage includes selector return values with high bits
+set but only the low byte observed, FF selection rejection, validation
+rejection, an empty candidate list, unavailable and available visuals,
+larger-result queries followed by different second results, equal and preserved
+maxima, mixed slot lists, action FF record addressing and sentinel termination.
+The native receiver identity is checked without depending on process allocation
+addresses. Every callback order and all 116 slot bytes, availability bytes,
+score dwords and completion bytes match the original executable. The focused
+C++ test passes all twelve snapshots. Output SHA-256 is
+`80385ffba3f6b38d9d2b2fc79389f29710a8c61593d7ab5017a79477c83590d4`.
+
+```powershell
+python tools\run_initialize_action_slot_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_action_slot_layout_probe.exe `
+  --output verification\initialize-action-slot-layout.json
+```
+

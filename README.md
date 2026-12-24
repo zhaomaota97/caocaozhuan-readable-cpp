@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-five of 2,968 behaviour-bearing native
+Two thousand six hundred eighty-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 283 functions: 64 in the main module, 108 in
+The remaining inventory is 282 functions: 63 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -101,6 +101,16 @@ overflowed and equal clamp thresholds, header and status copies, and high
 panel and auxiliary state results. Every ordered callback and final object
 field matches the original executable. Output SHA-256 is
 `422178bbaee9bd8ed97b19f318112df009d93bf9b6e7023494a7b7d88d779696`.
+
+The action slot initializer `initialize_action_slot_layout` passes twelve
+native snapshots. Coverage includes selection result truncation to its low
+byte, the FF rejection path, validation rejection, an empty candidate list,
+available and unavailable candidate visuals, repeated score queries only when
+a larger result appears, equality and preserved maxima, mixed candidate lists,
+the high action record pointer and sentinel termination. Every ordered callback
+and all 116 slot bytes, availability bytes, score dwords and final completion
+flags match the original executable. Output SHA-256 is
+`80385ffba3f6b38d9d2b2fc79389f29710a8c61593d7ab5017a79477c83590d4`.
 
 The startup interaction loop `run_startup_interaction_loop` passes fourteen
 native snapshots. Coverage includes every configuration mode, the unknown-mode

@@ -1,0 +1,13 @@
+case	action	source	source_class	initial_c	initial_d	object8	action_resource	activation	validation	slots	visuals	delays	selections	scores	old_delay	old_selection	initial_visuals	completion
+selection-ff-rejected	39	02	03	55	99	00401000	aabbccdd	123456ff	1	ff	-	-	-	-	10	20	-	deadbeef
+selection-low-byte-only	39	03	81	56	08	00401004	01020304	abcdef07	0	01,ff	-	-	-	-	11	21	31,41	00000000
+empty-candidate-list	06	04	7f	57	09	00401008	89abcdef	06	1	ff	-	-	-	-	12	22	32,42	ffffffff
+unavailable-candidate-retains-maxima	01	7f	80	58	0a	0040100c	fedcba98	1	1	01,ff	0	5	4	abcdef01	9	8	33,44	ffffffff
+available-candidate-recomputes-greater	fe	80	ff	59	0b	00401010	76543210	1	1	05,ff	1	5,7	4,6	01020304	3	2	34,45	ffffffff
+equal-scores-do-not-recompute	05	81	00	5a	0c	00401014	00000001	1	1	00,ff	1	5	5	0badf00d	5	5	35,46	11111111
+mixed-candidates-update-each-maximum	39	82	01	5b	0d	00401018	ffffffff	1	1	00,02,fe,ff	0,1,1	1,2,5,6,6	3,4,2,5,6	10203040,50607080,90a0b0c0	0	0	36,47,58	22222222
+larger-existing-maxima-are-preserved	07	83	02	5c	0e	0040101c	80000000	1	1	01,02,03,ff	1,0,1	1,2,2	1,2,3	11111111,22222222,33333333	10	9	37,48,59	33333333
+equality-after-prior-maximum	08	84	03	5d	0f	00401020	7fffffff	1	1	04,05,ff	1,1	6,6	4,5	44444444,55555555	6	5	38,49	44444444
+high-action-record-pointer	ff	85	04	5e	10	ffffffff	40000000	1	1	fe,ff	0	ffffffff	00000001	99999999	fffffffe	00000000	39,4a	55555555
+single-qualified-unavailable-slot	3e	86	05	5f	11	00000000	00000002	1	1	07,ff	0	7	8	77777777	7	8	3a,4b	66666666
+longer-list-stops-at-sentinel	09	ff	06	60	12	12345678	cafebabe	1	1	10,11,12,13,14,15,ff	1,0,1,0,1,0	0,1,1,2,3,3,5	2,1,2,1,2,1,3	10000001,10000002,10000003,10000004,10000005,10000006	4	4	ff,ee,dd,cc,bb,aa	77777777
