@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-runtime-exit",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "69afbeafbbaadaf83fbec6fa2dd769e0b367d30303f14238f9640486aef5e440",
+  "vectorCount": 4,
+  "outputSha256": "8f7db8e42c95348ca52579b1bb944f28cb619858990a5e8714573661b5723eef",
+  "functions": [
+    "0x100015E3"
+  ]
+}

@@ -1,0 +1,5 @@
+name	code	module_found	procedure_found
+no-runtime-module	0x2a	0	0
+no-cor-exit	0xffffffff	1	0
+managed-exit	0x12345678	1	1
+zero-exit	0	1	1
