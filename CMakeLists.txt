@@ -7430,6 +7430,17 @@ if(BUILD_TESTING)
     tests/support/autodll_thread_record_probe.cpp)
   target_link_libraries(autodll_thread_record_probe PRIVATE caocao_core)
 
+  add_executable(autodll_thread_release_test
+    tests/autodll_thread_release_test.cpp)
+  target_link_libraries(autodll_thread_release_test PRIVATE caocao_core)
+  add_test(NAME autodll_thread_release
+    COMMAND autodll_thread_release_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_thread_release.tsv)
+
+  add_executable(autodll_thread_release_probe
+    tests/support/autodll_thread_release_probe.cpp)
+  target_link_libraries(autodll_thread_release_probe PRIVATE caocao_core)
+
   add_executable(autodll_thread_initialization_test
     tests/autodll_thread_initialization_test.cpp)
   target_link_libraries(autodll_thread_initialization_test PRIVATE caocao_core)
