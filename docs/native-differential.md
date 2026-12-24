@@ -12278,3 +12278,22 @@ python tools\run_random_action_candidate_previews_differential.py `
   --output verification\random-action-candidate-previews.json
 ```
 
+The action transition dispatcher `0x00425627` passes 55 native snapshots. The
+quiet worker executes the shipped function while redirecting state
+initialization, source status, record-action validation, event-scene load and
+termination, cost preview, every candidate initializer and every presentation
+initializer. Coverage includes validation rejection, class-table thresholds,
+class FF, the default branch, all action ranges and both candidate parameters.
+Native execution corrected the precondition ABI to
+`validate_record_action(action, source, status_byte == 7)`: the third argument
+controls diagnostics and there is no separate target argument. Output SHA-256
+is `fe81675303f5b7cec94201543f20dace5f08aeb0267ce403dd27a6dc49c8e62c`.
+
+```powershell
+python tools\run_action_transition_dispatch_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_transition_dispatch_probe.exe `
+  --output verification\action-transition-dispatch.json
+```
+

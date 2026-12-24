@@ -384,6 +384,7 @@ add_library(caocao_core
   src/native/action_scope_rebuild.cpp
   src/native/complete_action_unit_update.cpp
   src/native/action_dispatch_initialization.cpp
+  src/native/action_transition_dispatch.cpp
   src/native/action_attack_effect_presentation.cpp
   src/native/opposing_action_candidate_values.cpp
   src/native/random_action_candidate_previews.cpp
@@ -1528,6 +1529,22 @@ if(BUILD_TESTING)
   target_link_libraries(random_action_candidate_previews_probe
     PRIVATE caocao_core)
   target_include_directories(random_action_candidate_previews_probe
+    PRIVATE tests/support)
+
+  add_executable(action_transition_dispatch_test
+    tests/action_transition_dispatch_test.cpp)
+  target_link_libraries(action_transition_dispatch_test PRIVATE caocao_core)
+  target_include_directories(action_transition_dispatch_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_transition_dispatch_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_transition_dispatch
+    COMMAND action_transition_dispatch_test)
+
+  add_executable(action_transition_dispatch_probe
+    tests/support/action_transition_dispatch_probe.cpp)
+  target_link_libraries(action_transition_dispatch_probe PRIVATE caocao_core)
+  target_include_directories(action_transition_dispatch_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test
