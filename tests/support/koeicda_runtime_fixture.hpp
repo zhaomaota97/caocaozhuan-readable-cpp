@@ -81,6 +81,9 @@ inline std::size_t allocation_index = 0;
 inline std::array<std::uint8_t, 64> buffer{};
 inline std::int32_t xcpt_filter_result = 0;
 inline std::int32_t multibyte_code_page_result = 0;
+inline std::uint32_t runtime_module_present = 0;
+inline std::uint32_t runtime_procedure_present = 0;
+inline std::uint32_t locale_result_offset = 0;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -181,6 +184,71 @@ inline void __cdecl record_banner_callback() noexcept {
   add_event("banner-callback");
 }
 
+inline void __cdecl record_display_banner() noexcept {
+  const auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  if (runtime.banner_mode == 1 ||
+      (runtime.banner_mode == 0 && runtime.banner_secondary_mode == 1)) {
+    caocao::native::display_runtime_banner();
+  add_event("banner-entry");
+}
+
+  }
+
+inline void __cdecl record_crt_exit(
+    int code, int terminate_quickly, int retain_caller) noexcept {
+  add_event("crt-exit:" + hex32(static_cast<std::uint32_t>(code)) + ':' +
+            hex32(static_cast<std::uint32_t>(terminate_quickly)) + ':' +
+            hex32(static_cast<std::uint32_t>(retain_caller)));
+}
+
+inline void* __cdecl record_load_runtime_module(const char*) noexcept {
+  add_event("load-runtime");
+  return runtime_module_present != 0
+             ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12340000U))
+             : nullptr;
+}
+
+inline void* __cdecl record_resolve_runtime_procedure(
+    void*, const char*) noexcept {
+  add_event("resolve-runtime");
+  return runtime_procedure_present != 0
+             ? reinterpret_cast<void*>(&record_crt_exit)
+             : nullptr;
+}
+
+inline void __cdecl record_runtime_process_exit(int code) noexcept {
+  add_event("runtime-exit:" + hex32(static_cast<std::uint32_t>(code)));
+}
+
+inline void __cdecl record_process_exit(int code) noexcept {
+  add_event("process-exit:" + hex32(static_cast<std::uint32_t>(code)));
+}
+
+inline void* __cdecl record_heap_allocate(
+    void*, std::uint32_t flags, std::size_t size) noexcept {
+  add_event("heap-alloc:" + hex32(flags) + ':' +
+            hex32(static_cast<std::uint32_t>(size)));
+  const auto index = allocation_index++;
+  if (index >= current->allocation_results.size()) return nullptr;
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(current->allocation_results[index]));
+}
+
+inline void* __cdecl record_locale_update() noexcept {
+  add_event("locale-update");
+  return buffer.data() + locale_result_offset;
+}
+
+inline std::string small_heap_state_text(
+    const caocao::native::KoeicdaSmallBlockHeapState& heap) {
+  return "sbh:allocation=" + std::string(heap.allocation ? "1" : "0") +
+         ":first=" + (heap.first_group ? "1" : "0") +
+         ":second=" + (heap.second_group ? "1" : "0") +
+         ":current=" + (heap.current_group ? "1" : "0") +
+         ":size=" + hex32(heap.region_size) +
+         ":capacity=" + hex32(heap.group_capacity);
+}
+
 inline std::uint32_t state_hash(
     const caocao::native::KoeicdaSbcsState& state) {
   std::uint32_t hash = 2166136261U;
@@ -216,6 +284,30 @@ inline void call_operation(const std::string& operation) {
                                               : nullptr;
   } else if (operation == "banner") {
     display_runtime_banner();
+  } else if (operation.rfind("runtimeError:", 0) == 0) {
+    terminate_with_runtime_error(static_cast<int>(std::stoul(
+        operation.substr(13), nullptr, 16)));
+  } else if (operation.rfind("setProcessBranch:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(17), 16, ':');
+    if (fields.size() != 2) {
+      throw std::runtime_error("invalid process branch vector");
+    }
+    runtime_module_present = fields[0];
+    runtime_procedure_present = fields[1];
+  } else if (operation.rfind("processExit:", 0) == 0) {
+    exit_process_through_runtime(static_cast<int>(std::stoul(
+        operation.substr(12), nullptr, 16)));
+  } else if (operation.rfind("setLocaleResult:", 0) == 0) {
+    locale_result_offset = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(16), nullptr, 16));
+  } else if (operation == "updateLocale") {
+    add_optional_buffer_result(update_locale_information());
+  } else if (operation.rfind("sbhInit:", 0) == 0) {
+    add_return(initialize_small_block_heap(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(8), nullptr, 16))));
+  } else if (operation == "smallHeapState") {
+    add_event(small_heap_state_text(
+        koeicda_crt_dependencies().small_block_heap));
   } else if (operation.rfind("smallBlocks:", 0) == 0) {
     koeicda_runtime_dependencies().small_blocks = {
         static_cast<std::uint32_t>(std::stoul(
@@ -381,6 +473,9 @@ inline std::string run(const RuntimeVector& vector) {
   detail::allocation_index = 0;
   detail::xcpt_filter_result = 0;
   detail::multibyte_code_page_result = 0;
+  detail::runtime_module_present = 0;
+  detail::runtime_procedure_present = 0;
+  detail::locale_result_offset = 0;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -394,6 +489,21 @@ inline std::string run(const RuntimeVector& vector) {
   reset_koeicda_runtime_dependencies();
   koeicda_crt_dependencies().lock = &detail::record_lock;
   koeicda_crt_dependencies().unlock = &detail::record_unlock;
+  koeicda_crt_dependencies().message_write = &detail::record_message_write;
+  koeicda_crt_dependencies().display_banner = &detail::record_display_banner;
+  koeicda_crt_dependencies().exit = &detail::record_crt_exit;
+  koeicda_crt_dependencies().load_runtime_module =
+      &detail::record_load_runtime_module;
+  koeicda_crt_dependencies().resolve_runtime_procedure =
+      &detail::record_resolve_runtime_procedure;
+  koeicda_crt_dependencies().invoke_runtime_process_exit =
+      &detail::record_runtime_process_exit;
+  koeicda_crt_dependencies().exit_process = &detail::record_process_exit;
+  koeicda_crt_dependencies().heap_allocate = &detail::record_heap_allocate;
+  koeicda_crt_dependencies().heap_handle =
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345000U));
+  koeicda_crt_dependencies().update_locale_locked =
+      &detail::record_locale_update;
   auto& runtime = koeicda_runtime_dependencies();
   runtime.onexit = &detail::record_onexit;
   runtime.call_new_handler = vector.new_handler_present != 0

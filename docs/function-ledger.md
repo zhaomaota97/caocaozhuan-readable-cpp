@@ -1484,3 +1484,7 @@
 | `write_unit_state` | Encode the fixed receiver fields into 16 header bytes plus 250 five-byte entries, returning the first byte after the 0x4F2-byte stream | `differential-verified` |
 | `write_unsigned_decimal_digits` | Write unsigned decimal digits recursively and return the digit count | `differential-verified` |
 | `xor_pixels` | XOR source pixels using the native mode-7 mask rule | `differential-verified` |
+| `terminate_with_runtime_error` | Emit the runtime fatal-error banner for the native mode combinations, write the supplied diagnostic message and call the fixed quick-exit path with status 0xFF | `differential-verified` |
+| `exit_process_through_runtime` | Resolve mscoree.dll and its CorExitProcess export, pass the exit status through that callback when both are present, and always continue to the fixed process-exit dependency | `differential-verified` |
+| `update_locale_information` | Acquire locale lock 12, invoke the locked locale-update entry, release lock 12 and preserve the complete returned pointer | `differential-verified` |
+| `initialize_small_block_heap` | Allocate a 0x140-byte small-block heap descriptor from the supplied heap and initialize both group links, the current-group pointer, the requested region size and the 0x10 group capacity; leave all fields untouched and return zero when allocation fails | `differential-verified` |

@@ -53,3 +53,7 @@ Koeicda.dll	0X10002648	display_runtime_banner
 Koeicda.dll	0X10002FED	find_small_block_containing
 Koeicda.dll	0X100028AD	register_onexit_handler
 Koeicda.dll	0X10004256	capture_exception_context
+Koeicda.dll	0X100013EB	terminate_with_runtime_error
+Koeicda.dll	0X1000141E	exit_process_through_runtime
+Koeicda.dll	0X10002A88	update_locale_information
+Koeicda.dll	0X10002FA5	initialize_small_block_heap

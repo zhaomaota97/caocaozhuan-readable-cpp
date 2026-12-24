@@ -365,6 +365,10 @@ void __cdecl display_runtime_banner() noexcept {
   dependencies.message_write(0xFFU);
 }
 
+void write_runtime_message(std::uint32_t message) noexcept {
+  dependencies.message_write(message);
+}
+
 // 0x10002FED walks 0x14-byte small-block descriptors and returns the first
 // whose base lies no more than 0xFFFFF below the requested address.
 void* __cdecl find_small_block_containing(std::uint32_t address) noexcept {

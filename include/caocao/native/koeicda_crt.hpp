@@ -23,6 +23,24 @@ using KoeicdaCrtExitEntry = void(__cdecl*)(
 using KoeicdaCrtThreadDataEntry = KoeicdaThreadData*(__cdecl*)() noexcept;
 using KoeicdaCriticalSectionEntry = void(__stdcall*)(void* section) noexcept;
 using KoeicdaCrtTerminator = void(__cdecl*)() noexcept;
+using KoeicdaMessageEntry = void(__cdecl*)(std::uint32_t message) noexcept;
+using KoeicdaBannerEntry = void(__cdecl*)() noexcept;
+using KoeicdaProcessExitEntry = void(__cdecl*)(int code) noexcept;
+using KoeicdaRuntimeModuleEntry = void*(__cdecl*)(const char* name) noexcept;
+using KoeicdaRuntimeProcedureEntry = void*(__cdecl*)(
+    void* module, const char* name) noexcept;
+using KoeicdaHeapAllocateEntry = void*(__cdecl*)(
+    void* heap, std::uint32_t flags, std::size_t size) noexcept;
+using KoeicdaLocaleUpdateEntry = void*(__cdecl*)() noexcept;
+
+struct KoeicdaSmallBlockHeapState {
+  void* first_group;
+  void* second_group;
+  void* allocation;
+  std::uint32_t region_size;
+  void* current_group;
+  std::uint32_t group_capacity;
+};
 
 struct KoeicdaCrtDependencies {
   KoeicdaCrtLockEntry lock;
@@ -30,6 +48,16 @@ struct KoeicdaCrtDependencies {
   KoeicdaCrtExitEntry exit;
   KoeicdaCrtThreadDataEntry get_thread_data;
   KoeicdaCriticalSectionEntry leave_critical_section;
+  KoeicdaMessageEntry message_write;
+  KoeicdaBannerEntry display_banner;
+  KoeicdaRuntimeModuleEntry load_runtime_module;
+  KoeicdaRuntimeProcedureEntry resolve_runtime_procedure;
+  KoeicdaProcessExitEntry invoke_runtime_process_exit;
+  KoeicdaProcessExitEntry exit_process;
+  KoeicdaHeapAllocateEntry heap_allocate;
+  void* heap_handle;
+  KoeicdaLocaleUpdateEntry update_locale_locked;
+  KoeicdaSmallBlockHeapState small_block_heap;
   std::array<void*, 36> critical_sections;
 };
 
@@ -72,5 +100,22 @@ void __cdecl call_crt_terminators(
 
 // Native entry 0x10002AC3: map the four supported code pages to LCIDs.
 std::uint32_t __cdecl code_page_to_locale_id(std::uint32_t code_page) noexcept;
+
+// Native entry 0x100013EB: emit the optional fatal-error banner, write the
+// diagnostic message and terminate with the fixed status 0xFF.
+void __cdecl terminate_with_runtime_error(int message) noexcept;
+
+// Native entry 0x1000141E: optionally hand the exit status to the CLR before
+// terminating the process.
+void __cdecl exit_process_through_runtime(int code) noexcept;
+
+// Native entry 0x10002A88: hold localization lock 12 while updating the
+// thread locale information.
+void* __cdecl update_locale_information() noexcept;
+
+// Native entry 0x10002FA5: allocate and initialize the 0x140-byte small-block
+// heap descriptor.
+std::uint32_t __cdecl initialize_small_block_heap(
+    std::uint32_t region_size) noexcept;
 
 }  // namespace caocao::native

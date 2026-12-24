@@ -124,6 +124,9 @@ std::uint32_t __cdecl initialize_multibyte_table() noexcept;
 // banner mode selects it.
 void __cdecl display_runtime_banner() noexcept;
 
+// Internal native-message bridge corresponding to the DLL's message writer.
+void write_runtime_message(std::uint32_t message) noexcept;
+
 // Native entry 0x10002FED: locate the small-block descriptor containing the
 // supplied address within its one-megabyte range.
 void* __cdecl find_small_block_containing(std::uint32_t address) noexcept;

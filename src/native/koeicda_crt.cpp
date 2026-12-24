@@ -1,4 +1,5 @@
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_runtime.hpp>
 
 #include <array>
 #include <cstdlib>
@@ -42,12 +43,45 @@ KoeicdaThreadData* __cdecl default_get_thread_data() noexcept {
 
 void __stdcall default_leave_critical_section(void*) noexcept {}
 
+void* __cdecl default_load_runtime_module(const char*) noexcept {
+  return nullptr;
+}
+
+void* __cdecl default_resolve_runtime_procedure(void*, const char*) noexcept {
+  return nullptr;
+}
+
+void __cdecl default_invoke_runtime_process_exit(int) noexcept {}
+
+void __cdecl default_process_exit(int code) noexcept {
+  std::_Exit(code);
+}
+
+void* __cdecl default_heap_allocate(
+    void*, std::uint32_t, std::size_t size) noexcept {
+  return std::calloc(1, size);
+}
+
+void* __cdecl default_update_locale_locked() noexcept {
+  return nullptr;
+}
+
 const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_lock,
     &default_unlock,
     &default_exit,
     &default_get_thread_data,
     &default_leave_critical_section,
+    &write_runtime_message,
+    &display_runtime_banner,
+    &default_load_runtime_module,
+    &default_resolve_runtime_procedure,
+    &default_invoke_runtime_process_exit,
+    &default_process_exit,
+    &default_heap_allocate,
+    nullptr,
+    &default_update_locale_locked,
+    {},
     {},
 };
 
@@ -168,6 +202,55 @@ std::uint32_t __cdecl code_page_to_locale_id(std::uint32_t code_page) noexcept {
     default:
       return 0;
   }
+}
+
+// 0x100013EB emits the fatal-error banner for the same two mode combinations
+// as the banner helper, writes the diagnostic and exits through _exit(0xFF).
+void __cdecl terminate_with_runtime_error(int message) noexcept {
+  dependencies.display_banner();
+  dependencies.message_write(static_cast<std::uint32_t>(message));
+  exit_with_code(0xFF);
+}
+
+// 0x1000141E looks up mscoree.dll and CorExitProcess, forwards the status when
+// both are present, then always transfers to the process-exit dependency.
+void __cdecl exit_process_through_runtime(int code) noexcept {
+  auto* module = dependencies.load_runtime_module("mscoree.dll");
+  if (module != nullptr) {
+    const auto cor_exit_process = reinterpret_cast<KoeicdaProcessExitEntry>(
+        dependencies.resolve_runtime_procedure(module, "CorExitProcess"));
+    if (cor_exit_process != nullptr) {
+      dependencies.invoke_runtime_process_exit(code);
+    }
+  }
+  dependencies.exit_process(code);
+}
+
+// 0x10002A88 locks locale state 12 for the complete update and always releases
+// the lock while preserving the update result.
+void* __cdecl update_locale_information() noexcept {
+  dependencies.lock(kLock12);
+  auto* result = dependencies.update_locale_locked();
+  dependencies.unlock(kLock12);
+  return result;
+}
+
+// 0x10002FA5 allocates a 0x140-byte descriptor and initializes the fixed
+// small-block heap fields only when the allocation succeeds.
+std::uint32_t __cdecl initialize_small_block_heap(
+    std::uint32_t region_size) noexcept {
+  auto& heap = dependencies.small_block_heap;
+  heap.allocation = dependencies.heap_allocate(
+      dependencies.heap_handle, 0, 0x140);
+  if (heap.allocation == nullptr) {
+    return 0;
+  }
+  heap.first_group = nullptr;
+  heap.second_group = nullptr;
+  heap.current_group = heap.allocation;
+  heap.region_size = region_size;
+  heap.group_capacity = 0x10;
+  return 1;
 }
 
 }  // namespace caocao::native

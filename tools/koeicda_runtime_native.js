@@ -13,6 +13,9 @@ let currentVector = null;
 let currentBuffer = null;
 let xcptResult = 0;
 let multibyteCodePageResult = 0;
+let runtimeModulePresent = 0;
+let runtimeProcedurePresent = 0;
+let localeResultOffset = 0;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -94,9 +97,38 @@ const messageWrite = new NativeCallback(message => {
 const bannerCallback = new NativeCallback(() => {
   addEvent('banner-callback');
 }, 'void', [], 'mscdecl');
+const crtExit = new NativeCallback(code => {
+  addEvent('crt-exit:' + hex32(code) + ':00000001:00000000');
+}, 'void', ['int'], 'mscdecl');
+const loadRuntimeModule = new NativeCallback(() => {
+  addEvent('load-runtime');
+  return runtimeModulePresent ? ptr(0x12340000) : ptr(0);
+}, 'pointer', ['pointer'], 'stdcall');
+const resolveRuntimeProcedure = new NativeCallback(() => {
+  addEvent('resolve-runtime');
+  return runtimeProcedurePresent ? runtimeProcessExit : ptr(0);
+}, 'pointer', ['pointer', 'pointer'], 'stdcall');
+const runtimeProcessExit = new NativeCallback(code => {
+  addEvent('runtime-exit:' + hex32(code));
+}, 'void', ['int'], 'stdcall');
+const processExit = new NativeCallback(code => {
+  addEvent('process-exit:' + hex32(code));
+}, 'void', ['uint32'], 'stdcall');
+const heapAllocate = new NativeCallback((heap, flags, size) => {
+  addEvent('heap-alloc:' + hex32(flags) + ':' + hex32(size));
+  const index = allocationIndex++;
+  if (index >= currentVector.allocationResults.length) return ptr(0);
+  return ptr(currentVector.allocationResults[index]);
+}, 'pointer', ['pointer', 'uint32', 'uint32'], 'stdcall');
+const localeUpdate = new NativeCallback(() => {
+  addEvent('locale-update');
+  return currentBuffer.add(localeResultOffset);
+}, 'pointer', [], 'mscdecl');
 keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                cookieFailure, unwind, xcptFilter, setMultibyteCodePage,
-               messageWrite, bannerCallback);
+               messageWrite, bannerCallback, crtExit, loadRuntimeModule,
+               resolveRuntimeProcedure, runtimeProcessExit, processExit,
+               heapAllocate, localeUpdate);
 
 Interceptor.replace(base.add(0x271f), unlock);
 Interceptor.replace(base.add(0x27d4), lock);
@@ -107,6 +139,14 @@ Interceptor.replace(base.add(0x3beb), allocation);
 Interceptor.replace(base.add(0x46b4), cookieFailure);
 Interceptor.replace(base.add(0x21fd), xcptFilter);
 Interceptor.replace(base.add(0x2e37), setMultibyteCodePage);
+Interceptor.replace(base.add(0x29c7), localeUpdate);
+Interceptor.attach(base.add(0x2648), {
+  onLeave() {
+    if (currentVector && currentVector.operations.includes('runtimeError:')) {
+      addEvent('banner-entry');
+    }
+  },
+});
 const unwindSlot = base.add(0x60ac);
 Memory.protect(unwindSlot, Process.pointerSize, 'rwx');
 unwindSlot.writePointer(unwind);
@@ -171,6 +211,21 @@ const translateCxxException = new NativeFunction(
     base.add(0x2361), 'int', ['uint32', 'pointer'], 'mscdecl');
 const initializeMultibyteTable = new NativeFunction(
     base.add(0x2f87), 'uint32', [], 'mscdecl');
+const terminateWithRuntimeError = new NativeFunction(
+    base.add(0x13eb), 'void', ['int'], 'mscdecl');
+function makeReturningProcessExitStub() {
+  const functionCopy = Memory.alloc(0x30);
+  Memory.copy(functionCopy, base.add(0x141e), 0x2f);
+  Memory.protect(functionCopy, 0x30, 'rwx');
+  functionCopy.add(0x2f).writeU8(0xc3);
+  keepAlive.push(functionCopy);
+  return new NativeFunction(functionCopy, 'void', ['int'], 'mscdecl');
+}
+const exitProcessThroughRuntime = makeReturningProcessExitStub();
+const updateLocaleInformation = new NativeFunction(
+    base.add(0x2a88), 'pointer', [], 'mscdecl');
+const initializeSmallBlockHeap = new NativeFunction(
+    base.add(0x2fa5), 'uint32', ['uint32'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -181,7 +236,9 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                concatenateString, stringLength, copyStringBounded, memoryCopy,
                memoryMove, compareStringBounded, spanNotInCharacterSet,
                findCharacterInSet, translateCxxException,
-               initializeMultibyteTable);
+               initializeMultibyteTable, terminateWithRuntimeError,
+               exitProcessThroughRuntime, updateLocaleInformation,
+               initializeSmallBlockHeap);
 
 try {
   const heap = base.add(0x8920);
@@ -198,6 +255,39 @@ try {
   const exceptionContextEax = base.add(0x8544);
   const exceptionContextArgument = base.add(0x8548);
   const exceptionContextFrame = base.add(0x854c);
+  const nativeHeapHandle = base.add(0x9000);
+  const smallHeapFirst = base.add(0x8db0);
+  const smallHeapSecond = base.add(0x8db4);
+  const smallHeapAllocation = base.add(0x8db8);
+  const smallHeapRegionSize = base.add(0x8dbc);
+  const smallHeapCurrent = base.add(0x8dc0);
+  const smallHeapCapacity = base.add(0x8dc4);
+  const exitSlot = base.add(0x8034);
+  const getModuleHandleSlot = base.add(0x6024);
+  const getProcAddressSlot = base.add(0x6020);
+  const processExitSlot = base.add(0x601c);
+  const heapAllocSlot = base.add(0x604c);
+
+  function callWithPatchedPointer(slot, replacement, operation) {
+    Memory.protect(slot, Process.pointerSize, 'rwx');
+    const original = slot.readPointer();
+    slot.writePointer(replacement);
+    try {
+      return operation();
+    } finally {
+      slot.writePointer(original);
+    }
+  }
+
+  function addSmallHeapState() {
+    const allocation = smallHeapAllocation.readPointer();
+    addEvent('sbh:allocation=' + (allocation.isNull() ? '0' : '1') +
+             ':first=' + (smallHeapFirst.readPointer().isNull() ? '0' : '1') +
+             ':second=' + (smallHeapSecond.readPointer().isNull() ? '0' : '1') +
+             ':current=' + (smallHeapCurrent.readPointer().isNull() ? '0' : '1') +
+             ':size=' + hex32(smallHeapRegionSize.readU32()) +
+             ':capacity=' + hex32(smallHeapCapacity.readU32()));
+  }
 
   function makeCaptureContextStub(eaxValue, frame) {
     const functionCopy = Memory.alloc(24);
@@ -236,6 +326,9 @@ try {
     allocationIndex = 0;
     xcptResult = 0;
     multibyteCodePageResult = 0;
+    runtimeModulePresent = 0;
+    runtimeProcedurePresent = 0;
+    localeResultOffset = 0;
 
     const buffer = Memory.alloc(64);
     currentBuffer = buffer;
@@ -260,6 +353,13 @@ try {
     exceptionContextEax.writeU32(0);
     exceptionContextArgument.writeU32(0);
     exceptionContextFrame.writePointer(ptr(0));
+    nativeHeapHandle.writePointer(ptr(0x12345000));
+    smallHeapFirst.writePointer(ptr(0));
+    smallHeapSecond.writePointer(ptr(0));
+    smallHeapAllocation.writePointer(ptr(0));
+    smallHeapRegionSize.writeU32(0);
+    smallHeapCurrent.writePointer(ptr(0));
+    smallHeapCapacity.writeU32(0);
 
     for (const operation of vector.operations.split(';')) {
       if (!operation.length) continue;
@@ -284,6 +384,36 @@ try {
         bannerCallbackSlot.writePointer(fields[2] ? bannerCallback : ptr(0));
       } else if (operation === 'banner') {
         displayRuntimeBanner();
+      } else if (operation.startsWith('runtimeError:')) {
+        callWithPatchedPointer(exitSlot, crtExit, () => {
+          terminateWithRuntimeError(parseInt(operation.slice(13), 16) | 0);
+        });
+      } else if (operation.startsWith('setProcessBranch:')) {
+        const fields = operation.slice(17).split(':').map(
+            value => parseInt(value, 16));
+        runtimeModulePresent = fields[0];
+        runtimeProcedurePresent = fields[1];
+      } else if (operation.startsWith('processExit:')) {
+        callWithPatchedPointer(getModuleHandleSlot, loadRuntimeModule, () => {
+          callWithPatchedPointer(getProcAddressSlot,
+              resolveRuntimeProcedure, () => {
+                callWithPatchedPointer(processExitSlot, processExit, () => {
+                  exitProcessThroughRuntime(
+                      parseInt(operation.slice(12), 16) | 0);
+                });
+              });
+        });
+      } else if (operation.startsWith('setLocaleResult:')) {
+        localeResultOffset = parseInt(operation.slice(16), 16) >>> 0;
+      } else if (operation === 'updateLocale') {
+        addOptionalBufferResult(buffer, updateLocaleInformation());
+      } else if (operation.startsWith('sbhInit:')) {
+        callWithPatchedPointer(heapAllocSlot, heapAllocate, () => {
+          addReturn(hex32(initializeSmallBlockHeap(
+              parseInt(operation.slice(8), 16) >>> 0)));
+        });
+      } else if (operation === 'smallHeapState') {
+        addSmallHeapState();
       } else if (operation.startsWith('smallBlocks:')) {
         smallBlockCount.writeU32(parseInt(operation.slice(12), 16) >>> 0);
         smallBlockBase.writePointer(buffer);
