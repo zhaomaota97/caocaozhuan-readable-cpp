@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-thread-record",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "520242ba2f4d1b42d6f6a66f07041798c729e3b0a5e74afc85f8da8dc23548b0",
+  "vectorCount": 6,
+  "outputSha256": "a0d015623d7a5b1fc344772c8b4c71a75fe82417ac1686e63274d56cd91e75ba",
+  "functions": [
+    "0x100017C3"
+  ]
+}
