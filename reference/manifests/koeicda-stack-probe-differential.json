@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-stack-probe",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "afff614b81ca006ffab240f5828cab8d2f65efb8d35ae1a79b6409b7a642ab93",
+  "vectorCount": 8,
+  "outputSha256": "422241701e269d7454461110d513851cb87bb184cb404b6a76319df7c123583d",
+  "functions": [
+    "0x100021C0"
+  ]
+}

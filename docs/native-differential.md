@@ -10279,6 +10279,23 @@ python tools\run_koeicda_realloc_differential.py `
   --output reference/manifests/koeicda-realloc-differential.json
 ```
 
+The Koeicda stack-probe entry `run_koeicda_stack_probe` (`0x100021C0`) is
+differential-verified with eight native snapshots. The native worker calls the
+loaded module through an in-memory wrapper whose sole argument initializes
+`EAX`, then records the resulting `ESP` displacement. Coverage includes zero,
+one, the page-minus-one boundary, exact pages, one-byte and multi-page values,
+and an eight-page request. Both the short sub-page path and the guarded full-page
+descent match with output SHA-256
+`422241701e269d7454461110d513851cb87bb184cb404b6a76319df7c123583d`.
+
+```powershell
+python tools\run_koeicda_stack_probe_differential.py `
+  --dll C:/Users/40902/Desktop/caocaozhuan-remake/Koeicda.dll `
+  --host build-win32/Release/dll_module_host.exe `
+  --cxx-probe build-win32/Release/koeicda_stack_probe_probe.exe `
+  --output reference/manifests/koeicda-stack-probe-differential.json
+```
+
 The runtime-message termination entry `terminate_with_runtime_message`
 (`0x00481980`) is differential-verified with nine native snapshots. The
 harness replaces the shutdown and message-report entries, redirects the native

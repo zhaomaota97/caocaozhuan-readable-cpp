@@ -49,6 +49,7 @@ add_library(caocao_core
   src/native/koeicda_runtime.cpp
   src/native/koeicda_message_box.cpp
   src/native/koeicda_realloc.cpp
+  src/native/koeicda_stack_probe.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -4023,6 +4024,17 @@ if(BUILD_TESTING)
   add_test(NAME koeicda_realloc
     COMMAND koeicda_realloc_test
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_realloc.tsv)
+
+  add_executable(koeicda_stack_probe_test
+    tests/koeicda_stack_probe_test.cpp)
+  target_link_libraries(koeicda_stack_probe_test PRIVATE caocao_core)
+  add_test(NAME koeicda_stack_probe
+    COMMAND koeicda_stack_probe_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_stack_probe.tsv)
+
+  add_executable(koeicda_stack_probe_probe
+    tests/support/koeicda_stack_probe_probe.cpp)
+  target_link_libraries(koeicda_stack_probe_probe PRIVATE caocao_core)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

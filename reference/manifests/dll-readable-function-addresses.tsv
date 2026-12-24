@@ -22,6 +22,7 @@ Koeicda.dll	0X100046FC	reallocate_memory
 Koeicda.dll	0X10004864	release_heap_lock_after_reallocation
 Koeicda.dll	0X10004916	release_heap_lock_after_reallocation_commit
 Koeicda.dll	0X10002041	initialize_runtime_checks
+Koeicda.dll	0X100021C0	run_koeicda_stack_probe
 Koeicda.dll	0X100020C9	select_heap_mode
 Koeicda.dll	0X10002AF2	reset_sbcs_state
 Koeicda.dll	0X100028DF	release_file_io_lock_alias
