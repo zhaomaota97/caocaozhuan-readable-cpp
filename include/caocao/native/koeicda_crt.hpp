@@ -6,6 +6,8 @@
 
 namespace caocao::native {
 
+struct KoeicdaLocaleInfo;
+
 struct KoeicdaThreadData {
   std::uint32_t thread_id;
   std::uint32_t thread_handle;
@@ -45,7 +47,7 @@ using KoeicdaHeapReallocateEntry = void*(__cdecl*)(
 using KoeicdaVirtualAllocateEntry = void*(__cdecl*)(
     void* address, std::size_t size, std::uint32_t allocation_type,
     std::uint32_t protection) noexcept;
-using KoeicdaLocaleUpdateEntry = void*(__cdecl*)() noexcept;
+using KoeicdaLocaleUpdateEntry = KoeicdaLocaleInfo*(__cdecl*)() noexcept;
 using KoeicdaPreinitializerEntry = void(__cdecl*)(int mode) noexcept;
 using KoeicdaInitializerEntry = int(__cdecl*)() noexcept;
 using KoeicdaInitializerRegistrationEntry = void(__cdecl*)(
@@ -213,6 +215,10 @@ void __cdecl exit_process_through_runtime(int code) noexcept;
 // Native entry 0x10002A88: hold localization lock 12 while updating the
 // thread locale information.
 void* __cdecl update_locale_information() noexcept;
+
+// Native entry 0x100029C7: revise the current thread's locale references while
+// the caller already holds localization lock 12.
+KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept;
 
 // Native entry 0x10002FA5: allocate and initialize the 0x140-byte small-block
 // heap descriptor.

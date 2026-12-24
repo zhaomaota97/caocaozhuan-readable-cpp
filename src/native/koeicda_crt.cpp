@@ -80,10 +80,6 @@ void* __cdecl default_virtual_allocate(
   return std::calloc(1, size);
 }
 
-void* __cdecl default_update_locale_locked() noexcept {
-  return nullptr;
-}
-
 void __cdecl default_preinitializer(int) noexcept {}
 
 int __cdecl default_initializer() noexcept {
@@ -201,7 +197,7 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_heap_reallocate,
     &default_virtual_allocate,
     nullptr,
-    &default_update_locale_locked,
+    &update_locale_information_locked,
     {},
     &default_preinitializer,
     {&default_initializer, &default_initializer, &default_initializer},
@@ -387,6 +383,54 @@ void* __cdecl update_locale_information() noexcept {
   auto* result = dependencies.update_locale_locked();
   dependencies.unlock(kLock12);
   return result;
+}
+
+// 0x100029C7 swaps a non-default thread locale back to the process default.
+// Each level is decremented before the corresponding default level is
+// incremented. The +0x4C time reference and +0x50 owned time allocation are
+// deliberately separate; only the former is touched on this update path.
+KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept {
+  KoeicdaThreadData* thread = dependencies.get_thread_data();
+  auto* info = static_cast<KoeicdaLocaleInfo*>(thread->locale_information);
+  const auto& defaults = koeicda_runtime_dependencies().locale_defaults;
+  auto* default_info = static_cast<KoeicdaLocaleInfo*>(
+      const_cast<void*>(defaults.thread));
+  if (info == default_info) return info;
+
+  if (info != nullptr) {
+    --info->reference_count;
+    if (info->marker != nullptr) --*info->marker;
+    if (info->monetary != nullptr) {
+      --*reinterpret_cast<std::uint32_t*>(info->monetary);
+    }
+    if (info->numeric != nullptr) {
+      --*reinterpret_cast<std::uint32_t*>(info->numeric);
+    }
+    if (info->category != nullptr) {
+      --*reinterpret_cast<std::uint32_t*>(info->category);
+    }
+    --info->time_reference->reference_marker;
+  }
+
+  thread->locale_information = default_info;
+  ++default_info->reference_count;
+  if (default_info->marker != nullptr) ++*default_info->marker;
+  if (default_info->monetary != nullptr) {
+    ++*reinterpret_cast<std::uint32_t*>(default_info->monetary);
+  }
+  if (default_info->numeric != nullptr) {
+    ++*reinterpret_cast<std::uint32_t*>(default_info->numeric);
+  }
+  if (default_info->category != nullptr) {
+    ++*reinterpret_cast<std::uint32_t*>(default_info->category);
+  }
+  ++default_info->time_reference->reference_marker;
+
+  if (info != nullptr && info->reference_count == 0 &&
+      info != defaults.static_thread) {
+    release_locale_information(info);
+  }
+  return default_info;
 }
 
 // 0x10002FA5 allocates a 0x140-byte descriptor and initializes the fixed

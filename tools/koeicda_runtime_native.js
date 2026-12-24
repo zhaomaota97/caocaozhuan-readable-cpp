@@ -4,6 +4,9 @@ const dllPath = __DLL_PATH__;
 const vectors = __VECTORS__;
 const module = Module.load(dllPath);
 const base = module.base;
+const defaultLocaleSlot = base.add(0x830c);
+const originalDefaultLocale = defaultLocaleSlot.readPointer();
+let localeStaticBackup = null;
 const lockTableBase = base.add(0x8190);
 const lockStorageBase = base.add(0x8a88);
 const keepAlive = [];
@@ -263,6 +266,10 @@ const getStringType = new NativeCallback(
 const getThreadDataForAtol = new NativeCallback(() => {
   addEvent('tls-get:' + hex32(tlsIndex));
   return currentBuffer.add(0x300);
+}, 'pointer', [], 'mscdecl');
+const getThreadDataForLocaleUpdate = new NativeCallback(() => {
+  addEvent('tls-get:' + hex32(tlsIndex));
+  return currentBuffer.add(0x280);
 }, 'pointer', [], 'mscdecl');
 const updateLocaleForAtol = new NativeCallback(() => {
   addEvent('lock:' + hex32(12));
@@ -616,6 +623,8 @@ const releaseLocaleTime = new NativeFunction(
     base.add(0x491f), 'void', ['pointer'], 'mscdecl');
 const releaseLocaleInformation = new NativeFunction(
     base.add(0x28f7), 'void', ['pointer'], 'mscdecl');
+const updateLocaleLockedNative = new NativeFunction(
+    base.add(0x29c7), 'pointer', [], 'mscdecl');
 const classifyCharacter = new NativeFunction(
     base.add(0x5c45), 'uint32', ['pointer', 'uint32', 'uint32'], 'mscdecl');
 const atolNative = new NativeFunction(
@@ -646,8 +655,10 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
                 allocateSmallBlockRegion, heapReallocate, virtualAllocate,
-                releaseLocaleTime, releaseLocaleInformation, classifyCharacter,
+                releaseLocaleTime, releaseLocaleInformation,
+                updateLocaleLockedNative, classifyCharacter,
                 atolNative, getStringType, getThreadDataForAtol,
+                getThreadDataForLocaleUpdate,
                 updateLocaleForAtol);
 
 try {
@@ -933,6 +944,101 @@ try {
     thread.add(0x64).writePointer(locale);
   }
 
+  function configureLocaleUpdate(mode) {
+    const thread = currentBuffer.add(0x280);
+    const oldInfo = currentBuffer.add(0x100);
+    const defaultInfo = currentBuffer.add(0x160);
+    const staticInfo = currentBuffer.add(0x1c0);
+    for (let offset = 0; offset < 0x8c; offset += 1) {
+      thread.add(offset).writeU8(0);
+    }
+    for (const info of [oldInfo, defaultInfo, staticInfo]) {
+      for (let offset = 0; offset < 0x54; offset += 1) {
+        info.add(offset).writeU8(0);
+      }
+    }
+
+    const oldMarker = currentBuffer.add(0x220);
+    const oldMonetary = currentBuffer.add(0x224);
+    const oldNumeric = currentBuffer.add(0x228);
+    const oldCategory = currentBuffer.add(0x22c);
+    const oldTimeReference = currentBuffer.add(0x340);
+    const defaultMarker = currentBuffer.add(0x230);
+    const defaultMonetary = currentBuffer.add(0x234);
+    const defaultNumeric = currentBuffer.add(0x238);
+    const defaultCategory = currentBuffer.add(0x23c);
+    const defaultTimeReference = currentBuffer.add(0x3a0);
+
+    oldMarker.writeU32(5);
+    oldMonetary.writeU32(6);
+    oldNumeric.writeU32(7);
+    oldCategory.writeU32(8);
+    oldTimeReference.add(0xb4).writeU32(9);
+    oldInfo.writeU32(2);
+    oldInfo.add(0x2c).writePointer(oldMarker);
+    oldInfo.add(0x30).writePointer(oldNumeric);
+    oldInfo.add(0x34).writePointer(oldMonetary);
+    oldInfo.add(0x40).writePointer(oldCategory);
+    oldInfo.add(0x4c).writePointer(oldTimeReference);
+
+    defaultMarker.writeU32(10);
+    defaultMonetary.writeU32(11);
+    defaultNumeric.writeU32(12);
+    defaultCategory.writeU32(13);
+    defaultTimeReference.add(0xb4).writeU32(14);
+    defaultInfo.writeU32(3);
+    defaultInfo.add(0x2c).writePointer(defaultMarker);
+    defaultInfo.add(0x30).writePointer(defaultNumeric);
+    defaultInfo.add(0x34).writePointer(defaultMonetary);
+    defaultInfo.add(0x40).writePointer(defaultCategory);
+    defaultInfo.add(0x4c).writePointer(defaultTimeReference);
+
+    staticInfo.writeU32(4);
+    staticInfo.add(0x2c).writePointer(defaultMarker);
+    staticInfo.add(0x30).writePointer(defaultNumeric);
+    staticInfo.add(0x34).writePointer(defaultMonetary);
+    staticInfo.add(0x40).writePointer(defaultCategory);
+    staticInfo.add(0x4c).writePointer(defaultTimeReference);
+    thread.add(0x64).writePointer(oldInfo);
+    if (mode === 0) thread.add(0x64).writePointer(defaultInfo);
+    if (mode === 1) thread.add(0x64).writePointer(ptr(0));
+    if (mode === 3 || mode === 5) oldInfo.writeU32(1);
+    if (mode === 4) {
+      const nativeStaticInfo = base.add(0x82b8);
+      if (localeStaticBackup === null) {
+        localeStaticBackup = Memory.alloc(0x54);
+        localeStaticBackup.writeByteArray(
+            nativeStaticInfo.readByteArray(0x54));
+      }
+      for (let offset = 0; offset < 0x54; offset += 1) {
+        nativeStaticInfo.add(offset).writeU8(0);
+      }
+      nativeStaticInfo.writeU32(1);
+      nativeStaticInfo.add(0x2c).writePointer(defaultMarker);
+      nativeStaticInfo.add(0x30).writePointer(defaultNumeric);
+      nativeStaticInfo.add(0x34).writePointer(defaultMonetary);
+      nativeStaticInfo.add(0x40).writePointer(defaultCategory);
+      nativeStaticInfo.add(0x4c).writePointer(defaultTimeReference);
+      thread.add(0x64).writePointer(nativeStaticInfo);
+    }
+    base.add(0x830c).writePointer(defaultInfo);
+  }
+
+  function addLocaleUpdateState() {
+    const thread = currentBuffer.add(0x280);
+    const oldInfo = currentBuffer.add(0x100);
+    const defaultInfo = currentBuffer.add(0x160);
+    const localeOffset = thread.add(0x64).readPointer().sub(currentBuffer).toInt32();
+    addEvent('locale-update-state:' + hex32(localeOffset) + ':' +
+             hex32(oldInfo.readU32()) + ':' +
+             hex32(defaultInfo.readU32()) + ':' +
+             hex32(defaultInfo.add(0x2c).readPointer().readU32()) + ':' +
+             hex32(defaultInfo.add(0x34).readPointer().readU32()) + ':' +
+             hex32(defaultInfo.add(0x30).readPointer().readU32()) + ':' +
+             hex32(defaultInfo.add(0x40).readPointer().readU32()) + ':' +
+             hex32(defaultInfo.add(0x4c).readPointer().add(0xb4).readU32()));
+  }
+
   function runExtendedOperation(operation) {
     if (operation === 'deleteLocks') {
       Interceptor.revert(base.add(0x26ca));
@@ -1158,6 +1264,28 @@ try {
       configureLocaleInformation(parseInt(operation.slice(14), 16) >>> 0);
     } else if (operation === 'releaseLocaleInfo') {
       releaseLocaleInformation(currentBuffer.add(0x20));
+    } else if (operation.startsWith('setLocaleUpdate:')) {
+      configureLocaleUpdate(parseInt(operation.slice(16), 16) >>> 0);
+    } else if (operation === 'updateLocaleLocked') {
+      Interceptor.revert(base.add(0x29c7));
+      try {
+        Interceptor.revert(base.add(0x15fe));
+      } catch (_) {
+      }
+      Interceptor.replace(base.add(0x15fe), getThreadDataForLocaleUpdate);
+      try {
+        addOptionalBufferResult(currentBuffer, updateLocaleLockedNative());
+      } finally {
+        Interceptor.revert(base.add(0x15fe));
+        Interceptor.replace(base.add(0x29c7), localeUpdate);
+        defaultLocaleSlot.writePointer(originalDefaultLocale);
+        if (localeStaticBackup !== null) {
+          base.add(0x82b8).writeByteArray(
+              localeStaticBackup.readByteArray(0x54));
+        }
+      }
+    } else if (operation === 'localeUpdateState') {
+      addLocaleUpdateState();
     } else if (operation.startsWith('setCharacterLocale:')) {
       configureCharacterLocale();
     } else if (operation.startsWith('stringTypeResult:')) {

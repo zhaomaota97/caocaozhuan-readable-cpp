@@ -73,7 +73,8 @@ struct KoeicdaLocaleTimeData {
 static_assert(offsetof(KoeicdaLocaleTimeData, reference_marker) == 0xB4);
 
 struct KoeicdaLocaleInfo {
-  std::array<std::uint8_t, 0x2C> reserved_00;
+  std::uint32_t reference_count;
+  std::array<std::uint8_t, 0x28> reserved_04;
   std::uint32_t* marker;
   KoeicdaLocaleNumericData* numeric;
   KoeicdaLocaleMonetaryData* monetary;
@@ -81,16 +82,19 @@ struct KoeicdaLocaleInfo {
   void* shared;
   void* category;
   std::uintptr_t category_tail;
-  std::array<std::uint8_t, 8> reserved_48;
+  std::array<std::uint8_t, 4> reserved_48;
+  KoeicdaLocaleTimeData* time_reference;
   void* time;
 };
 
+static_assert(offsetof(KoeicdaLocaleInfo, reference_count) == 0x00);
 static_assert(offsetof(KoeicdaLocaleInfo, marker) == 0x2C);
 static_assert(offsetof(KoeicdaLocaleInfo, numeric) == 0x30);
 static_assert(offsetof(KoeicdaLocaleInfo, monetary) == 0x34);
 static_assert(offsetof(KoeicdaLocaleInfo, shared) == 0x3C);
 static_assert(offsetof(KoeicdaLocaleInfo, category) == 0x40);
 static_assert(offsetof(KoeicdaLocaleInfo, category_tail) == 0x44);
+static_assert(offsetof(KoeicdaLocaleInfo, time_reference) == 0x4C);
 static_assert(offsetof(KoeicdaLocaleInfo, time) == 0x50);
 
 struct KoeicdaLocaleDefaults {
@@ -100,6 +104,7 @@ struct KoeicdaLocaleDefaults {
   const void* category;
   const void* time;
   const void* thread;
+  const void* static_thread;
 };
 
 struct KoeicdaLocaleClassificationData {
@@ -306,6 +311,13 @@ void __cdecl release_locale_time_data(void* data) noexcept;
 // preserving the process-wide default shared, numeric, monetary, category and
 // time objects. Reference markers suppress the corresponding nested release.
 void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept;
+
+// Native entry 0x100029C7: drop a non-default thread locale's references,
+// install the process default and take matching references on its children.
+// The previous record is released when its root count reaches zero, except for
+// the native static fallback object. The time reference at +0x4C is distinct
+// from the owned time object at +0x50 and is updated through its +0xB4 marker.
+KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept;
 
 // Native entry 0x10005C45: classify one narrow or multibyte character through
 // the locale's 16-bit class table, using GetStringTypeA only for characters

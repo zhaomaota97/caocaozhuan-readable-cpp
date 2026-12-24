@@ -308,9 +308,11 @@ inline void* __cdecl record_virtual_allocate(
                    virtual_alloc_result));
 }
 
-inline void* __cdecl record_locale_update() noexcept {
+inline caocao::native::KoeicdaLocaleInfo* __cdecl
+record_locale_update() noexcept {
   add_event("locale-update");
-  return buffer.data() + locale_result_offset;
+  return reinterpret_cast<caocao::native::KoeicdaLocaleInfo*>(
+      buffer.data() + locale_result_offset);
 }
 
 inline std::string small_heap_state_text(
@@ -735,6 +737,113 @@ inline void configure_locale_information(std::uint32_t mode) {
   if (mode == 12) *category = 1;
 }
 
+inline void configure_locale_update(std::uint32_t mode) {
+  using namespace caocao::native;
+  auto* thread = reinterpret_cast<KoeicdaThreadData*>(buffer.data() + 0x280);
+  auto* old_info = reinterpret_cast<KoeicdaLocaleInfo*>(
+      buffer.data() + 0x100);
+  auto* default_info = reinterpret_cast<KoeicdaLocaleInfo*>(
+      buffer.data() + 0x160);
+  auto* static_info = reinterpret_cast<KoeicdaLocaleInfo*>(
+      buffer.data() + 0x1C0);
+  std::memset(thread, 0, sizeof(*thread));
+  std::memset(old_info, 0, sizeof(*old_info));
+  std::memset(default_info, 0, sizeof(*default_info));
+  std::memset(static_info, 0, sizeof(*static_info));
+
+  auto* old_marker = reinterpret_cast<std::uint32_t*>(buffer.data() + 0x220);
+  auto* old_monetary = reinterpret_cast<std::uint32_t*>(buffer.data() + 0x224);
+  auto* old_numeric = reinterpret_cast<std::uint32_t*>(buffer.data() + 0x228);
+  auto* old_category = reinterpret_cast<std::uint32_t*>(buffer.data() + 0x22C);
+  auto* old_time_reference = reinterpret_cast<KoeicdaLocaleTimeData*>(
+      buffer.data() + 0x340);
+  auto* default_marker = reinterpret_cast<std::uint32_t*>(
+      buffer.data() + 0x230);
+  auto* default_monetary = reinterpret_cast<std::uint32_t*>(
+      buffer.data() + 0x234);
+  auto* default_numeric = reinterpret_cast<std::uint32_t*>(
+      buffer.data() + 0x238);
+  auto* default_category = reinterpret_cast<std::uint32_t*>(
+      buffer.data() + 0x23C);
+  auto* default_time_reference = reinterpret_cast<KoeicdaLocaleTimeData*>(
+      buffer.data() + 0x3A0);
+
+  *old_marker = 5;
+  *old_monetary = 6;
+  *old_numeric = 7;
+  *old_category = 8;
+  old_time_reference->reference_marker = 9;
+  old_info->reference_count = 2;
+  old_info->marker = old_marker;
+  old_info->monetary = reinterpret_cast<KoeicdaLocaleMonetaryData*>(
+      old_monetary);
+  old_info->numeric = reinterpret_cast<KoeicdaLocaleNumericData*>(old_numeric);
+  old_info->category = old_category;
+  old_info->time_reference = old_time_reference;
+
+  *default_marker = 10;
+  *default_monetary = 11;
+  *default_numeric = 12;
+  *default_category = 13;
+  default_time_reference->reference_marker = 14;
+  default_info->reference_count = 3;
+  default_info->marker = default_marker;
+  default_info->monetary = reinterpret_cast<KoeicdaLocaleMonetaryData*>(
+      default_monetary);
+  default_info->numeric = reinterpret_cast<KoeicdaLocaleNumericData*>(
+      default_numeric);
+  default_info->category = default_category;
+  default_info->time_reference = default_time_reference;
+
+  static_info->reference_count = 4;
+  static_info->marker = default_marker;
+  static_info->monetary = reinterpret_cast<KoeicdaLocaleMonetaryData*>(
+      default_monetary);
+  static_info->numeric = reinterpret_cast<KoeicdaLocaleNumericData*>(
+      default_numeric);
+  static_info->category = default_category;
+  static_info->time_reference = default_time_reference;
+  thread->locale_information = old_info;
+  if (mode == 0) thread->locale_information = default_info;
+  if (mode == 1) thread->locale_information = nullptr;
+  if (mode == 3 || mode == 5) old_info->reference_count = 1;
+  if (mode == 3) {
+    old_info->shared = nullptr;
+    old_info->category = nullptr;
+    old_info->time = nullptr;
+  }
+  if (mode == 4) {
+    static_info->reference_count = 1;
+    thread->locale_information = static_info;
+  }
+  if (mode == 5) old_info->time_reference = old_time_reference;
+
+  auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  runtime.locale_defaults.thread = default_info;
+  runtime.locale_defaults.static_thread = static_info;
+  thread_record_offset = 0x280;
+}
+
+inline std::string locale_update_state_text() {
+  using namespace caocao::native;
+  auto* thread = reinterpret_cast<KoeicdaThreadData*>(buffer.data() + 0x280);
+  auto* old_info = reinterpret_cast<KoeicdaLocaleInfo*>(
+      buffer.data() + 0x100);
+  auto* default_info = reinterpret_cast<KoeicdaLocaleInfo*>(
+      buffer.data() + 0x160);
+  const auto offset = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(thread->locale_information) -
+      reinterpret_cast<std::uintptr_t>(buffer.data()));
+  return std::string("locale-update-state:") + hex32(offset) + ':' +
+         hex32(old_info->reference_count) + ':' +
+         hex32(default_info->reference_count) + ':' +
+         hex32(*default_info->marker) + ':' +
+         hex32(*reinterpret_cast<std::uint32_t*>(default_info->monetary)) + ':' +
+         hex32(*reinterpret_cast<std::uint32_t*>(default_info->numeric)) + ':' +
+         hex32(*reinterpret_cast<std::uint32_t*>(default_info->category)) + ':' +
+         hex32(default_info->time_reference->reference_marker);
+}
+
 inline void configure_character_locale(std::uint32_t mode) {
   using namespace caocao::native;
   const auto custom_locale = mode != 0;
@@ -945,6 +1054,13 @@ inline bool handle_extended_operation(const std::string& operation) {
   } else if (operation == "releaseLocaleInfo") {
     release_locale_information(reinterpret_cast<KoeicdaLocaleInfo*>(
         buffer.data() + 0x20));
+  } else if (operation.rfind("setLocaleUpdate:", 0) == 0) {
+    configure_locale_update(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(16), nullptr, 16)));
+  } else if (operation == "updateLocaleLocked") {
+    add_optional_buffer_result(update_locale_information_locked());
+  } else if (operation == "localeUpdateState") {
+    add_event(locale_update_state_text());
   } else if (operation.rfind("setCharacterLocale:", 0) == 0) {
     configure_character_locale(static_cast<std::uint32_t>(
         std::stoul(operation.substr(19), nullptr, 16)));
@@ -1519,7 +1635,8 @@ inline std::string run(const RuntimeVector& vector) {
       detail::buffer.data() + 0x440,
       detail::buffer.data() + 0x448,
       detail::buffer.data() + 0x450,
-      detail::buffer.data() + 0x3F8};
+      detail::buffer.data() + 0x3F8,
+      nullptr};
   runtime.get_string_type = &detail::record_get_string_type;
   runtime.onexit_storage = &detail::onexit_storage;
 
