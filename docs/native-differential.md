@@ -11869,3 +11869,27 @@ python tools\run_startup_interaction_loop_differential.py `
   --output verification\run-startup-interaction-loop.json
 ```
 
+The action visual initializer `initialize_action_visual_layout` (`0x00423D6C`)
+passes twelve native snapshots. The quiet worker executes the shipped fastcall
+function while redirecting activation, dimension, selected-unit, record-metric
+and object-metric queries, visual preparation, panel and auxiliary state
+computation and final layout to ordered recording callbacks. Coverage includes
+rejected activation, the dimension boundary and above it, zero and minimum
+wrapped heights, a first clamp followed by different repeated query results,
+overflowed and exactly equal thresholds, high side calculations and header
+preservation. Native execution corrected two source-level assumptions: the
+first three activation arguments are byte-truncated by the callee, and the
+dimension and object-metric receiver is the scalar value at object `+8` rather
+than a pointer to that value. Every callback order and final field matches the
+original executable. The focused C++ test passes all twelve snapshots. Output
+SHA-256 is
+`422178bbaee9bd8ed97b19f318112df009d93bf9b6e7023494a7b7d88d779696`.
+
+```powershell
+python tools\run_initialize_action_visual_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_action_visual_layout_probe.exe `
+  --output verification\initialize-action-visual-layout.json
+```
+

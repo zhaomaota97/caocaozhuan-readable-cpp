@@ -355,6 +355,7 @@ add_library(caocao_core
   src/native/runtime_exit_notice.cpp
   src/native/scene_state_dispatch.cpp
   src/native/run_startup_interaction_loop.cpp
+  src/native/initialize_action_visual_layout.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
   src/native/scene_resource_selection.cpp
@@ -3851,6 +3852,21 @@ if(BUILD_TESTING)
     tests/support/run_startup_interaction_loop_probe.cpp)
   target_link_libraries(run_startup_interaction_loop_probe PRIVATE caocao_core)
   target_include_directories(run_startup_interaction_loop_probe
+    PRIVATE tests/support)
+
+  add_executable(initialize_action_visual_layout_test
+    tests/initialize_action_visual_layout_test.cpp)
+  target_link_libraries(initialize_action_visual_layout_test PRIVATE caocao_core)
+  target_include_directories(initialize_action_visual_layout_test
+    PRIVATE tests/support)
+  add_test(NAME initialize_action_visual_layout
+    COMMAND initialize_action_visual_layout_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/initialize_action_visual_layout.tsv)
+
+  add_executable(initialize_action_visual_layout_probe
+    tests/support/initialize_action_visual_layout_probe.cpp)
+  target_link_libraries(initialize_action_visual_layout_probe PRIVATE caocao_core)
+  target_include_directories(initialize_action_visual_layout_probe
     PRIVATE tests/support)
 
   add_executable(field_action_dispatch_probe

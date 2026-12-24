@@ -1,0 +1,13 @@
+case	initial0	initial1	initialC	initialD	initial254	initial255	object8	selector4a8	activation	dimension1	dimension2	selection1	metric1	objectMetric1	selection2	metric2	objectMetric2	panelResult	stateResult
+activation-reject	10	20	30	40	50	60	00000007	11223344	0	-	-	-	-	-	-	-	-	-	-
+dimension-above-boundary	11	22	33	44	55	66	00000007	11223344	1	33	-	2	00000064	0	-	-	-	11111111	22222222
+dimension-boundary	12	23	34	45	56	67	00000007	22334455	1	32	20	2	00000064	0	-	-	-	33333333	44444444
+dimension-zero-wraps-height	13	24	35	46	57	68	00000007	33445566	1	32	0	2	0	0	-	-	-	55555555	66666666
+height-minimum-wrap-clamps	14	25	36	47	58	69	00000007	44556677	1	32	80000000	2	0	0	3	0	0	77777777	88888888
+clamp-repeats-queries	15	26	37	48	59	6a	00000007	55667788	1	32	40	2	0	00000064	3	ffffffff	0	99999999	aaaaaaaa
+overflow-threshold-clamps	16	27	38	49	5a	6b	00000007	66778899	1	32	0	2	ffffffff	0	3	1	0	bbbbbbbb	cccccccc
+large-dimension-clamps	17	28	39	4a	5b	6c	00000007	778899aa	1	33	-	2	20	0	3	30	0	dddddddd	eeeeeeee
+high-result-copy	18	29	3a	4b	5c	6d	00000009	8899aabb	1	32	20	2	40	0	-	-	-	12345678	9abcdef0
+exact-dimension-copy	19	2a	3b	4c	5d	6e	00000009	99aabbcc	1	50	50	2	00000064	0	-	-	-	0	ffffffff
+threshold-equals-no-clamp	1a	2b	3c	4d	5e	6f	00000009	aabbccdd	1	32	20	2	00000019	0	3	ffffffff	0	10101010	20202020
+header-byte-copy-reject	fe	77	88	99	01	02	00000000	ffffffff	0	-	-	-	-	-	-	-	-	-	-
