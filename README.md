@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-eight of 2,968 behaviour-bearing native
+Two thousand six hundred eighty-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 280 functions: 61 in the main module, 108 in
+The remaining inventory is 279 functions: 60 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -133,6 +133,15 @@ delta, cap value and final action toggle matches the original executable.
 Output SHA-256 is
 `949581afe0da514e4de76c8ccb007a4255c855ad42e1c9d314b99b191c393422`.
 
+The action candidate initializer `initialize_action_candidate_values` passes 12
+native snapshots. Coverage includes FF selection, validation rejection, an
+empty list, zero and nonzero candidate scores, independent maximum fields,
+effect and condition equality, repeated larger-result reads, high dword values,
+and five consecutive candidates. Every ordered dependency call, argument,
+fixed record pointer, final score, availability byte, maximum, weight and
+enabled dword matches the original executable. Output SHA-256 is
+`cd66d3560fb4ae86ab62f1d96f49fcc0e2d16b10c93edfa4e30a708de889f9e6`.
+
 ```powershell
 python tools\run_prepare_action_choice_presentation_differential.py `
   --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
@@ -147,6 +156,14 @@ python tools\run_apply_action_cost_preview_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\apply_action_cost_preview_probe.exe `
   --output verification\apply-action-cost-preview.json
+```
+
+```powershell
+python tools\run_initialize_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_action_candidate_values_probe.exe `
+  --output verification\initialize-action-candidate-values.json
 ```
 
 The startup interaction loop `run_startup_interaction_loop` passes fourteen
