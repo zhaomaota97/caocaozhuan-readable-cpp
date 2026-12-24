@@ -99,7 +99,11 @@ inline void check_registration_node() noexcept {
   auto& current = context();
 #if defined(_M_IX86)
   auto* const node = reinterpret_cast<std::uint32_t*>(__readfsdword(0));
-  if (node[1] != 0x00480F10U || node[2] != 0xFFFFFFFEU ||
+  const auto expected_scope = current.pending_cleanup == 5
+      ? 0xFFFFFFFFU : current.pending_cleanup >= 0
+      ? static_cast<std::uint32_t>(current.pending_cleanup + 1)
+      : 0xFFFFFFFEU;
+  if (node[1] != 0x00480F10U || node[2] != expected_scope ||
       node[3] != static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(current.registration))) {
     current.bad = true;
@@ -137,8 +141,8 @@ inline void record_cleanup(std::uint32_t id) noexcept {
   if (current.pending_cleanup != static_cast<std::int32_t>(id)) {
     current.bad = true;
   }
-  current.pending_cleanup = -1;
   check_registration_node();
+  current.pending_cleanup = -1;
 }
 
 template <std::uint32_t Id>

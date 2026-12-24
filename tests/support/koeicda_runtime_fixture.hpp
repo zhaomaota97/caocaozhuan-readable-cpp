@@ -2,6 +2,8 @@
 
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/exception_context_capture.hpp>
+#include <caocao/native/local_unwind.hpp>
 
 #include <algorithm>
 #include <array>
@@ -14,6 +16,8 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include <intrin.h>
 
 struct RuntimeVector {
   std::string name;
@@ -121,6 +125,12 @@ inline std::uint32_t critical_procedure_present = 1;
 inline std::uint32_t small_block_alloc_result = 0xFFFFFFFFU;
 inline std::uint32_t heap_realloc_result = 0;
 inline std::uint32_t virtual_alloc_result = 0;
+inline caocao::native::LocalUnwindRegistration* local_unwind_registration = nullptr;
+inline std::uint32_t local_unwind_cleanup_mask = 0;
+inline std::uint32_t local_unwind_capture_count = 0;
+inline std::uint32_t local_unwind_cleanup_count = 0;
+inline std::int32_t local_unwind_pending_cleanup = -1;
+inline std::uint32_t local_unwind_bad = 0;
 
 inline std::uint32_t lock_section_event_offset(void* section) noexcept;
 
@@ -211,6 +221,132 @@ inline void __cdecl record_local_unwind(void* target, void* value) noexcept {
                                : hex32(address);
   add_event("local-unwind:" + target_text + ':' +
             pointer_text(value));
+}
+
+template <std::uint32_t Id>
+inline void __cdecl record_koeicda_local_unwind_cleanup() noexcept;
+
+inline std::int32_t koeicda_local_unwind_cleanup_id(
+    std::uint32_t cleanup_entry) noexcept {
+  const std::array<std::uint32_t, 6> entries{{
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &record_koeicda_local_unwind_cleanup<0>)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &record_koeicda_local_unwind_cleanup<1>)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &record_koeicda_local_unwind_cleanup<2>)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &record_koeicda_local_unwind_cleanup<3>)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &record_koeicda_local_unwind_cleanup<4>)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &record_koeicda_local_unwind_cleanup<5>)),
+  }};
+  for (std::int32_t index = 0; index < 6; ++index) {
+    if (entries[static_cast<std::size_t>(index)] == cleanup_entry) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+inline void check_koeicda_local_unwind_registration() noexcept {
+#if defined(_M_IX86)
+  const auto list = __readfsdword(0);
+  if (list == 0U) {
+    local_unwind_bad |= 4U;
+    return;
+  }
+  const auto* const node = reinterpret_cast<const std::uint32_t*>(list);
+  if (node[1] != 0x100041A0U) local_unwind_bad |= 8U;
+  const auto expected_scope = local_unwind_pending_cleanup == 5
+      ? 0xFFFFFFFFU : local_unwind_pending_cleanup >= 0
+      ? static_cast<std::uint32_t>(local_unwind_pending_cleanup + 1)
+      : 0xFFFFFFFEU;
+  if (node[2] != expected_scope) local_unwind_bad |= 16U;
+  if (node[3] != static_cast<std::uint32_t>(
+                    reinterpret_cast<std::uintptr_t>(
+                        local_unwind_registration))) {
+    local_unwind_bad |= 32U;
+  }
+#else
+  local_unwind_bad |= 4U;
+#endif
+}
+
+inline void __cdecl record_koeicda_local_unwind_capture(
+    std::uint32_t cleanup_token, std::uint32_t cleanup_entry) noexcept {
+  ++local_unwind_capture_count;
+  local_unwind_pending_cleanup =
+      koeicda_local_unwind_cleanup_id(cleanup_entry);
+  if (cleanup_token != 0x101U || local_unwind_pending_cleanup < 0) {
+    local_unwind_bad |= 1U;
+  }
+  check_koeicda_local_unwind_registration();
+  std::uint32_t caller_frame[3]{0U, 0U, cleanup_token};
+  caocao::native::capture_exception_context_from_caller_frame(
+      caller_frame, cleanup_entry);
+  const auto capture =
+      caocao::native::exception_context_capture_snapshot();
+  if (capture.selected_value != cleanup_token ||
+      capture.accumulator != cleanup_entry ||
+      capture.frame_pointer != static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(caller_frame))) {
+    local_unwind_bad |= 2U;
+  }
+}
+
+template <std::uint32_t Id>
+inline void __cdecl record_koeicda_local_unwind_cleanup() noexcept {
+  ++local_unwind_cleanup_count;
+  local_unwind_cleanup_mask |= 1U << Id;
+  if (local_unwind_pending_cleanup != static_cast<std::int32_t>(Id)) {
+    local_unwind_bad |= 64U;
+  }
+  check_koeicda_local_unwind_registration();
+  local_unwind_pending_cleanup = -1;
+}
+
+inline void run_koeicda_local_unwind(
+    std::int32_t current_index, std::int32_t stop_index) noexcept {
+  std::array<caocao::native::LocalUnwindHandlerEntry, 6> handlers{{
+      {1, 0U, &record_koeicda_local_unwind_cleanup<0>},
+      {2, 1U, &record_koeicda_local_unwind_cleanup<1>},
+      {3, 0U, &record_koeicda_local_unwind_cleanup<2>},
+      {4, 0U, &record_koeicda_local_unwind_cleanup<3>},
+      {5, 0U, &record_koeicda_local_unwind_cleanup<4>},
+      {-1, 0U, &record_koeicda_local_unwind_cleanup<5>},
+  }};
+  caocao::native::LocalUnwindRegistration registration{
+      0U, 1U, handlers.data(), current_index};
+  local_unwind_registration = &registration;
+  local_unwind_cleanup_mask = 0;
+  local_unwind_capture_count = 0;
+  local_unwind_cleanup_count = 0;
+  local_unwind_pending_cleanup = -1;
+  local_unwind_bad = 0U;
+  caocao::native::reset_local_unwind_capture_dependencies();
+  caocao::native::local_unwind_capture_dependencies() =
+      &record_koeicda_local_unwind_capture;
+#if defined(_M_IX86)
+  const auto previous = __readfsdword(0);
+#else
+  const auto previous = 0UL;
+#endif
+  caocao::native::local_unwind2_koeicda(&registration, stop_index);
+  if (local_unwind_pending_cleanup != -1) local_unwind_bad |= 128U;
+#if defined(_M_IX86)
+  const bool restored = __readfsdword(0) == previous;
+#else
+  const bool restored = false;
+#endif
+  caocao::native::reset_local_unwind_capture_dependencies();
+  add_event("koeicda-local-unwind:" + hex32(local_unwind_cleanup_mask) +
+            ':' + hex32(local_unwind_capture_count) + ':' +
+            hex32(local_unwind_cleanup_count) + ':' +
+            hex32(static_cast<std::uint32_t>(registration.current_index)) +
+            ':' + (restored ? "1" : "0") + ':' +
+            hex32(local_unwind_bad));
 }
 
 inline int __cdecl record_xcpt_filter(
@@ -1468,6 +1604,14 @@ inline bool handle_extended_operation(const std::string& operation) {
   } else if (operation.rfind("localUnwind:", 0) == 0) {
     local_unwind_from_frame(buffer.data() + static_cast<std::uint32_t>(
         std::stoul(operation.substr(12), nullptr, 16)));
+  } else if (operation.rfind("koeicdaLocalUnwind:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(19), 16, ':');
+    if (fields.size() != 2) {
+      throw std::runtime_error("invalid Koeicda local-unwind vector");
+    }
+    run_koeicda_local_unwind(
+        static_cast<std::int32_t>(fields[0]),
+        static_cast<std::int32_t>(fields[1]));
   } else if (operation.rfind("setTlsAlloc:", 0) == 0) {
     tls_alloc_result = static_cast<std::uint32_t>(
         std::stoul(operation.substr(12), nullptr, 16));

@@ -62,6 +62,76 @@ let lockEntryStubInstalled = false;
 let unlockEntryStubInstalled = false;
 let lockAllocationMode = false;
 let runtimeAllocationMapMode = false;
+let koeicdaLocalUnwindCurrent = null;
+
+const koeicdaLocalUnwindCleanups = [];
+const exceptionListThunk = Memory.alloc(6);
+Memory.patchCode(exceptionListThunk, 6, cursor => {
+  cursor.writeByteArray([0x64, 0xa1, 0, 0, 0, 0, 0xc3]);
+});
+const getExceptionList = new NativeFunction(
+    exceptionListThunk, 'pointer', [], 'mscdecl');
+
+function koeicdaLocalUnwindCheckRegistration() {
+  const node = getExceptionList();
+  if (node.isNull()) {
+    koeicdaLocalUnwindCurrent.bad |= 4;
+    return;
+  }
+  if (node.add(4).readU32() !== 0x100041a0) {
+    koeicdaLocalUnwindCurrent.bad |= 8;
+  }
+  const pending = koeicdaLocalUnwindCurrent.pendingCleanupId;
+  const expectedScope = pending === 5 ? 0xffffffff :
+      pending >= 0 ? (pending + 1) >>> 0 : 0xfffffffe;
+  if (node.add(8).readU32() !== expectedScope) {
+    koeicdaLocalUnwindCurrent.bad |= 16;
+  }
+  if (!node.add(12).readPointer().equals(
+          koeicdaLocalUnwindCurrent.registration)) {
+    koeicdaLocalUnwindCurrent.bad |= 32;
+  }
+}
+
+function koeicdaLocalUnwindCleanupId(cleanupEntry) {
+  for (let id = 0; id < koeicdaLocalUnwindCleanups.length; id += 1) {
+    if (koeicdaLocalUnwindCleanups[id].equals(cleanupEntry)) return id;
+  }
+  return -1;
+}
+
+for (let id = 0; id < 6; id += 1) {
+  koeicdaLocalUnwindCleanups.push(new NativeCallback(() => {
+    koeicdaLocalUnwindCurrent.cleanupCount += 1;
+    koeicdaLocalUnwindCurrent.cleanupMask =
+        (koeicdaLocalUnwindCurrent.cleanupMask | (1 << id)) >>> 0;
+    if (koeicdaLocalUnwindCurrent.pendingCleanupId !== id) {
+      koeicdaLocalUnwindCurrent.bad |= 2;
+    }
+    koeicdaLocalUnwindCheckRegistration();
+    koeicdaLocalUnwindCurrent.pendingCleanupId = -1;
+  }, 'void', [], 'mscdecl'));
+}
+keepAlive.push(getExceptionList, ...koeicdaLocalUnwindCleanups);
+
+const captureExceptionContextCode =
+    new Uint8Array(base.add(0x4256).readByteArray(24));
+Interceptor.attach(base.add(0x4256), {
+  onEnter(args) {
+    if (!currentVector ||
+        !currentVector.operations.includes('koeicdaLocalUnwind:')) {
+      return;
+    }
+    const cleanupEntry = this.context.eax;
+    const cleanupId = koeicdaLocalUnwindCleanupId(cleanupEntry);
+    koeicdaLocalUnwindCurrent.captureCount += 1;
+    koeicdaLocalUnwindCurrent.pendingCleanupId = cleanupId;
+    if (cleanupId < 0 || args[0].toUInt32() !== 0x101) {
+      koeicdaLocalUnwindCurrent.bad |= 1;
+    }
+    koeicdaLocalUnwindCheckRegistration();
+  },
+});
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -1222,6 +1292,48 @@ try {
              hex32(word(header.add(0x80))));
   }
 
+  function runKoeicdaLocalUnwind(currentIndex, stopIndex) {
+    currentBuffer.writeByteArray(new Uint8Array(currentBufferSize));
+    const tableOffset = 0x1000;
+    const registrationOffset = 0x1100;
+    const table = currentBuffer.add(tableOffset);
+    for (let index = 0; index < 6; index += 1) {
+      const entry = table.add(index * 0x0c);
+      entry.add(0).writeS32(index === 5 ? -1 : index + 1);
+      entry.add(4).writeU32(index === 1 ? 1 : 0);
+      entry.add(8).writePointer(koeicdaLocalUnwindCleanups[index]);
+    }
+    const registration = currentBuffer.add(registrationOffset);
+    registration.add(0).writeU32(0);
+    registration.add(4).writeU32(1);
+    registration.add(8).writePointer(table);
+    registration.add(12).writeS32(currentIndex | 0);
+    const previous = getExceptionList();
+    koeicdaLocalUnwindCurrent = {
+      registration,
+      cleanupMask: 0,
+      captureCount: 0,
+      cleanupCount: 0,
+      pendingCleanupId: -1,
+      bad: false,
+    };
+    Interceptor.revert(base.add(0x41c2));
+    try {
+      const original = new NativeFunction(
+          base.add(0x41c2), 'void', ['pointer', 'int32'], 'mscdecl');
+      original(registration, stopIndex | 0);
+    } finally {
+      Interceptor.replace(base.add(0x41c2), localUnwind);
+    }
+    const state = koeicdaLocalUnwindCurrent;
+    if (state.pendingCleanupId !== -1) state.bad |= 8;
+    const restored = getExceptionList().equals(previous);
+    addEvent('koeicda-local-unwind:' + hex32(state.cleanupMask) + ':' +
+             hex32(state.captureCount) + ':' + hex32(state.cleanupCount) +
+             ':' + hex32(registration.add(12).readU32()) + ':' +
+             (restored ? '1' : '0') + ':' + hex32(state.bad));
+  }
+
   function environmentPointerText(pointer) {
     return pointer.isNull() ? 'null' :
         hex32(pointer.sub(currentBuffer).toInt32());
@@ -1251,7 +1363,7 @@ try {
 
   function makeCaptureContextStub(eaxValue, frame) {
     const functionCopy = Memory.alloc(24);
-    Memory.copy(functionCopy, base.add(0x4256), 24);
+    functionCopy.writeByteArray(captureExceptionContextCode);
     Memory.protect(functionCopy, 24, 'rwx');
     functionCopy.add(0x15).writeU8(0xc3);
     functionCopy.add(0x16).writeU8(0x90);
@@ -1573,6 +1685,13 @@ try {
     } else if (operation.startsWith('localUnwind:')) {
       localUnwindFromFrame(currentBuffer.add(
           parseInt(operation.slice(12), 16) >>> 0));
+    } else if (operation.startsWith('koeicdaLocalUnwind:')) {
+      const fields = operation.slice(19).split(':').map(
+          value => parseInt(value, 16) | 0);
+      if (fields.length !== 2) {
+        throw new Error('invalid Koeicda local-unwind vector');
+      }
+      runKoeicdaLocalUnwind(fields[0], fields[1]);
     } else if (operation.startsWith('setTlsAlloc:')) {
       tlsAllocResult = parseInt(operation.slice(12), 16) >>> 0;
     } else if (operation === 'tlsAlloc') {

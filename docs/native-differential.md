@@ -10200,12 +10200,33 @@ idioms from both zero and a nonzero starting index. All snapshots match with
 output SHA-256
 `e058f199c9a646915eee8fb54e7ed9a5e8a6e0cd1b69e4ccfae244e741c9d8cc`.
 
+The Koeicda twin `local_unwind2_koeicda` (`0x100041C2`) is differential-verified
+with five native snapshots. It preserves the build-specific temporary handler
+label `0x100041A0`, records the cleanup call mask, capture and cleanup counts,
+final registration index, exception-list restoration and sequence violations,
+and checks the temporary registration node during every capture and cleanup.
+The native assembly proves that the node's third word is not fixed at
+`0xFFFFFFFE`: each iteration first writes the selected handler's next index,
+including the final `0xFFFFFFFF`, before reading the skip flag. Coverage includes
+an already-sentinel start, an immediate matching stop, skipped-entry traversal,
+a middle stop, and a matching stop after one or more entries. All snapshots match
+with output SHA-256
+`e83ee9ab7f91c86c3cff6482d16862a06e45b41c76a385484df0c73d7b85c112`.
+
 ```powershell
 python tools\run_local_unwind_differential.py `
   --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\RelWithDebInfo\local_unwind_probe.exe `
   --output verification\local-unwind.json
+```
+
+```powershell
+python tools/run_koeicda_runtime_differential.py `
+  --dll C:/Users/40902/Desktop/sanguozhi/Koeicda.dll `
+  --host build-win32/Release/dll_module_host.exe `
+  --cxx-probe build-win32/Release/koeicda_runtime_probe.exe `
+  --only local_unwind_koeicda_sentinel,local_unwind_koeicda_full,local_unwind_koeicda_skip,local_unwind_koeicda_stop,local_unwind_koeicda_match
 ```
 
 The runtime-message termination entry `terminate_with_runtime_message`

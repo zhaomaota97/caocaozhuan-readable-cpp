@@ -28,11 +28,18 @@ LocalUnwindCaptureEntry& local_unwind_capture_dependencies() noexcept;
 void reset_local_unwind_capture_dependencies() noexcept;
 
 // Follow the native local-unwind handler chain until the sentinel or stop
-// index. Publish each next index before inspecting its skip flag, pass token
-// 0x101 and the cleanup entry to the exception-context capture primitive,
-// invoke the parameterless cleanup, and keep the native temporary exception
-// registration installed until the loop exits.
+// index. Publish each next index to the registration and the temporary
+// exception node before inspecting its skip flag, pass token 0x101 and the
+// cleanup entry to the exception-context capture primitive, invoke the
+// parameterless cleanup, and keep the native temporary exception registration
+// installed until the loop exits.
 void __cdecl local_unwind2(
+    LocalUnwindRegistration* registration, std::int32_t stop_index) noexcept;
+
+// The Koeicda build contains the same handler-chain walker with its own
+// temporary exception-registration label. Preserve that label while sharing
+// the recovered frame-walk and cleanup-capture behaviour.
+void __cdecl local_unwind2_koeicda(
     LocalUnwindRegistration* registration, std::int32_t stop_index) noexcept;
 
 }  // namespace caocao::native
