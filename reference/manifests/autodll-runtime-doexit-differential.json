@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-runtime-doexit",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "93cbed4a6648d4fbe350ae8ad4b79a4412cdf1ae3b0d588a4177b3105c2a864e",
+  "vectorCount": 6,
+  "outputSha256": "5ef2d4050cc328af23ad24c57df67ddae766b5e1ef8c9e9110c7f9dca93b473b",
+  "functions": [
+    "0x100016A7"
+  ]
+}
