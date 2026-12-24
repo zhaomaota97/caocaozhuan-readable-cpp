@@ -167,3 +167,8 @@ AutoDLL.dll	0X10001793	close_autodll_runtime_handle
 AutoDLL.dll	0X10004340	unwind_autodll_local_frame
 AutoDLL.dll	0X100028F4	initialize_autodll_lock_slot
 AutoDLL.dll	0X10002994	acquire_autodll_lock
+AutoDLL.dll	0X10002206	initialize_autodll_runtime_checks
+AutoDLL.dll	0X100023BD	filter_autodll_structured_exception
+AutoDLL.dll	0X10002691	write_autodll_runtime_message
+AutoDLL.dll	0X10004657	show_autodll_crt_message_box
+AutoDLL.dll	0X100058F3	handle_autodll_security_error
