@@ -1,0 +1,1787 @@
+{
+  "authority": "recovered-instruction-source",
+  "kind": "exact-dll-function-ranges",
+  "modules": {
+    "AutoDLL.dll": {
+      "authority": "recovered-instruction-source",
+      "bodyBytes": 23099,
+      "functionCount": 108,
+      "functions": [
+        {
+          "address": "0x10001000",
+          "bodyEndAddress": "0x10001128",
+          "bytes": 296,
+          "name": "fcn.10001000",
+          "sha256": "48bc42241adf6a0a01106981f2545a65e31e2787f3d5a980b4fcbd4b3e198681",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001200",
+          "bodyEndAddress": "0x1000124d",
+          "bytes": 77,
+          "name": "fcn.10001200",
+          "sha256": "5e05740c42a74db385dda7f1e7ae478b53b6c739e9b7c156286b74e861c3dacd",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001250",
+          "bodyEndAddress": "0x1000129f",
+          "bytes": 79,
+          "name": "fcn.10001250",
+          "sha256": "f3cb8d4a4f555dec62b5992b27f0d00ac86c832eecdcf41204cc3e1a8482fb33",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x100012a0",
+          "bodyEndAddress": "0x100012a1",
+          "bytes": 1,
+          "name": "sym.AutoDLL.dll_dummy",
+          "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100012b0",
+          "bodyEndAddress": "0x1000134b",
+          "bytes": 155,
+          "name": "sym.AutoDLL.dll_ASave",
+          "sha256": "d0f842f219d8638308ec4a6ca95cedc638f2b17d93d8f00328468457c5774465",
+          "terminalInstruction": "jmp eax"
+        },
+        {
+          "address": "0x1000134b",
+          "bodyEndAddress": "0x100014cc",
+          "bytes": 385,
+          "name": "fcn.1000134b",
+          "sha256": "f5358e791617f38d7521eb09d11216dd10e137d1286223b3b0cca1c3c4eca9d3",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x100014cc",
+          "bodyEndAddress": "0x100015b0",
+          "bytes": 228,
+          "name": "entry0",
+          "sha256": "d6f3c5be30ca9117c0c87fc8f2574cd8f7b2373ec0facb7aa55449989a9e96fc",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x100015b0",
+          "bodyEndAddress": "0x100015e3",
+          "bytes": 51,
+          "name": "fcn.100015b0",
+          "sha256": "4a2e750bb483ab6c704da948a3a0744b81b7aaead2bbf8d9eaf9b81ffde4e57c",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100015e3",
+          "bodyEndAddress": "0x10001612",
+          "bytes": 47,
+          "name": "fcn.100015e3",
+          "sha256": "5887b0dbecd4d4f374659367cdcfb1dba847c702daabb66a9c495a5fed8976c4",
+          "terminalInstruction": "call dword ptr [0x1000702c]"
+        },
+        {
+          "address": "0x10001613",
+          "bodyEndAddress": "0x1000161c",
+          "bytes": 9,
+          "name": "fcn.10001613",
+          "sha256": "db1bb7075a97bb87d32350c239da7c04d366cceccc0039fe2de0bb55e2735a60",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000161c",
+          "bodyEndAddress": "0x10001625",
+          "bytes": 9,
+          "name": "fcn.1000161c",
+          "sha256": "bab139fd3cdd51a122e350c03cee8404f3322000e555721f8111d5f700f399bf",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001625",
+          "bodyEndAddress": "0x1000163d",
+          "bytes": 24,
+          "name": "fcn.10001625",
+          "sha256": "0b6174d87ebf9fb95863f92b795ae070082647b69cbc6cab3ff13d0f8ac62001",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000163d",
+          "bodyEndAddress": "0x100016a7",
+          "bytes": 106,
+          "name": "fcn.1000163d",
+          "sha256": "db18cf8dc9b12a5d1c0ee7a954d08424450a9725566c240152de28477ff3ab4a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100016a7",
+          "bodyEndAddress": "0x1000176a",
+          "bytes": 195,
+          "name": "fcn.100016a7",
+          "sha256": "d4ee18e76163c7034ca4564c26e64a659feab6cff73920714494008fc7a88ebc",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000176a",
+          "bodyEndAddress": "0x1000177b",
+          "bytes": 17,
+          "name": "fcn.1000176a",
+          "sha256": "e28ba3e95e162dc43bd598b8f166a7ccf266f2652f516f67e7ca913b956ce573",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000177b",
+          "bodyEndAddress": "0x1000178a",
+          "bytes": 15,
+          "name": "fcn.1000177b",
+          "sha256": "a7fcb2a1401b4e3d2b3d2efccc982df14bdff95b80d39cd3ce5388c76f47a161",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001793",
+          "bodyEndAddress": "0x100028df",
+          "bytes": 4428,
+          "name": "fcn.10001793",
+          "sha256": "af736ebbba47406558814e59fa22a02e90c38a7bfd053624d2a60dc75b40a002",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100017b0",
+          "bodyEndAddress": "0x100017c3",
+          "bytes": 19,
+          "name": "fcn.100017b0",
+          "sha256": "f75e20238946fb2f9520d4e877e864591edbdb8c401d2096e6d77f72b2479fa5",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100017c3",
+          "bodyEndAddress": "0x10001834",
+          "bytes": 113,
+          "name": "fcn.100017c3",
+          "sha256": "e35492c9d714040502aacf2caf624c5664c04ac4e2a4b401535d8ea86fe3e4b0",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001834",
+          "bodyEndAddress": "0x10001961",
+          "bytes": 301,
+          "name": "fcn.10001834",
+          "sha256": "fb660c4d55f7c415a91066476eb39f6633b36c92d18a9c69e7d19cb5e65471a0",
+          "terminalInstruction": "ret 4"
+        },
+        {
+          "address": "0x10001966",
+          "bodyEndAddress": "0x1000196f",
+          "bytes": 9,
+          "name": "fcn.10001966",
+          "sha256": "b4cbac739dcee264aaf5f191fabc5f1cc5352cbaed586db665b85be3dca41223",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001972",
+          "bodyEndAddress": "0x1000197b",
+          "bytes": 9,
+          "name": "fcn.10001972",
+          "sha256": "06b0a99f13976ac2becf90527b7b18199e9b8b39065c197a20786f591f45ad7f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000197b",
+          "bodyEndAddress": "0x100019aa",
+          "bytes": 47,
+          "name": "fcn.1000197b",
+          "sha256": "39583ca9e3bdd91d006f8ce333cc144144f71c675b09cf6e072b83f69cac72be",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100019aa",
+          "bodyEndAddress": "0x10001a99",
+          "bytes": 239,
+          "name": "fcn.100019aa",
+          "sha256": "2ff09e89081be037193e9f985876a803ca6e347b4d4bf561b7a69cf469633b06",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001a99",
+          "bodyEndAddress": "0x10001b0a",
+          "bytes": 113,
+          "name": "fcn.10001a99",
+          "sha256": "a75031eb6eba548184b33f3c0ba86e26266f6398a1e22fa2b8de6f8809724ae1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001aec",
+          "bodyEndAddress": "0x10001af5",
+          "bytes": 9,
+          "name": "fcn.10001aec",
+          "sha256": "5d74f701c9e2c779c73f723f153dfdee88547b385014f045a51eddf15839b582",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001b0a",
+          "bodyEndAddress": "0x10001bc5",
+          "bytes": 187,
+          "name": "fcn.10001b0a",
+          "sha256": "22a16d8881f0a84062ba10352ef141c2285234928dc3a64dfeb5e79560e50daf",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001bb4",
+          "bodyEndAddress": "0x10001bbd",
+          "bytes": 9,
+          "name": "fcn.10001bb4",
+          "sha256": "30ed61628c91b9b13573b6e566b8ff58253c93e6308a8f6d9736582e5ef11221",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001bc5",
+          "bodyEndAddress": "0x10001dc3",
+          "bytes": 510,
+          "name": "fcn.10001bc5",
+          "sha256": "befb805cb0ae61a1ef3718cfa9ce59cfefac60d49b0bb32fa6233abfbabd41a7",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001dc3",
+          "bodyEndAddress": "0x10001e0f",
+          "bytes": 76,
+          "name": "fcn.10001dc3",
+          "sha256": "d5de5bb7a311cfeb5ea864f7fbddd65a9b89116e02e457700685bcda66e96ad3",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001e0f",
+          "bodyEndAddress": "0x10001ed6",
+          "bytes": 199,
+          "name": "fcn.10001e0f",
+          "sha256": "c1b44f8f0f6844559637bdec11966ba81854d509f7b8d564cb6eb6a09314cc3a",
+          "terminalInstruction": "jmp 0x1eba"
+        },
+        {
+          "address": "0x10001ed6",
+          "bodyEndAddress": "0x10002042",
+          "bytes": 364,
+          "name": "fcn.10001ed6",
+          "sha256": "155c00ee6e596d40d269e7052d711d6ce8e00b810cc24d43cc3755e15cd6652f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002042",
+          "bodyEndAddress": "0x100020e4",
+          "bytes": 162,
+          "name": "fcn.10002042",
+          "sha256": "a2c24ae2847fe36ab10383c8aee6c1ef21ddf4e209f59a864d152fa94e5a144c",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100020e4",
+          "bodyEndAddress": "0x10002206",
+          "bytes": 290,
+          "name": "fcn.100020e4",
+          "sha256": "38240e952bf1689166a871f049a8270080e707fd355e6b54af7745a695e73924",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002206",
+          "bodyEndAddress": "0x1000224a",
+          "bytes": 68,
+          "name": "fcn.10002206",
+          "sha256": "181925f39be7582c732245a847597750d52d5466c3eab589e2e0b03afbb52d08",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000228e",
+          "bodyEndAddress": "0x100022a8",
+          "bytes": 26,
+          "name": "fcn.1000228e",
+          "sha256": "d3c20f6abcffe84917cb46f7e2b25f7cf97312fd33515a10a141198e967887e8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100022a8",
+          "bodyEndAddress": "0x100022f9",
+          "bytes": 81,
+          "name": "fcn.100022a8",
+          "sha256": "8614bb7c1a1fee95208bf657d1b188e03de155a7f5d31daade37cd12179cad30",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100022f9",
+          "bodyEndAddress": "0x10002378",
+          "bytes": 127,
+          "name": "fcn.100022f9",
+          "sha256": "b41d062d4031203034ef538078a4a8eb1df83bbc30278a8b74afff2ff2dcb614",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002380",
+          "bodyEndAddress": "0x100023bd",
+          "bytes": 61,
+          "name": "fcn.10002380",
+          "sha256": "f36f56e85a3b8f0b9f0aaa3f1a49f9bda1143c728ff69d6c27517e4f359a69b8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100023bd",
+          "bodyEndAddress": "0x10002521",
+          "bytes": 356,
+          "name": "fcn.100023bd",
+          "sha256": "5551b25ce28eb7c687ae1bc3128e80256dd075fd7190a990c4d53f5e760421ef",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002521",
+          "bodyEndAddress": "0x1000253c",
+          "bytes": 27,
+          "name": "fcn.10002521",
+          "sha256": "65d331c6eb002a86fb9b4b3bd187b6228b14531c24481ca5a1518314ff536018",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000253c",
+          "bodyEndAddress": "0x10002577",
+          "bytes": 59,
+          "name": "fcn.1000253c",
+          "sha256": "bbb23d8cd4adbd1aff062e691cde0383320bc3e507c6037f6e51499dd6ff7ebc",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002577",
+          "bodyEndAddress": "0x10002588",
+          "bytes": 17,
+          "name": "fcn.10002577",
+          "sha256": "6e914ba12848b264526c84faf2e95ada281f321bd5b8e492879c17af034c76e2",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002691",
+          "bodyEndAddress": "0x10002808",
+          "bytes": 375,
+          "name": "fcn.10002691",
+          "sha256": "ac66a45cdd6a0a1a8649790934c0d4628cd5276f7eda3519ef324a46c9e57656",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002808",
+          "bodyEndAddress": "0x10002841",
+          "bytes": 57,
+          "name": "fcn.10002808",
+          "sha256": "5b70dea20948de8048cccddea18cdb52ed6717ee79647479230ad27d219ea912",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002841",
+          "bodyEndAddress": "0x1000288a",
+          "bytes": 73,
+          "name": "fcn.10002841",
+          "sha256": "4ee0dcf2b164b7796b3e7ee30846865f7333f98422037acf3f8feb314c4c0506",
+          "terminalInstruction": "jmp 0x287b"
+        },
+        {
+          "address": "0x100028df",
+          "bodyEndAddress": "0x100028f4",
+          "bytes": 21,
+          "name": "fcn.100028df",
+          "sha256": "021d07b1044b09d91ef6aa130031d09a44f67e1e4faff2f3f96725416ef5c04a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100028f4",
+          "bodyEndAddress": "0x1000298b",
+          "bytes": 151,
+          "name": "fcn.100028f4",
+          "sha256": "c95acc56bf3f7b86992bd1a55fa63c5e2120ac43f883e963328c3a9831f6fbb8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000298b",
+          "bodyEndAddress": "0x10002994",
+          "bytes": 9,
+          "name": "fcn.1000298b",
+          "sha256": "54cc509b39927bd6464b1e3122484ab5780cd24533701ccf08cfd1ad6574d293",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002994",
+          "bodyEndAddress": "0x100029c5",
+          "bytes": 49,
+          "name": "fcn.10002994",
+          "sha256": "3a982f5872cae7764f08fd69403c9f6f30513b817433418378551b3ac012b17d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100029c5",
+          "bodyEndAddress": "0x10002a45",
+          "bytes": 128,
+          "name": "fcn.100029c5",
+          "sha256": "e2b63a22add4d1f2dbe4d4c4f6a4eca196bd0685b76badcb1cfc43278ac407db",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002a6d",
+          "bodyEndAddress": "0x10002a9f",
+          "bytes": 50,
+          "name": "fcn.10002a6d",
+          "sha256": "72ca5d6b1d8b13d26071bb6bd4e41b4f5806af8d5ac3a87f15cbf1ef63560339",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002a9f",
+          "bodyEndAddress": "0x10002aa5",
+          "bytes": 6,
+          "name": "fcn.10002a9f",
+          "sha256": "ea04e9590c05f2727add047e50474871ed7cce5e5c1b354333cfbbb8ca17e971",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002aa5",
+          "bodyEndAddress": "0x10002ab7",
+          "bytes": 18,
+          "name": "fcn.10002aa5",
+          "sha256": "e26840bcbd3b97895ffd5e9c994a73e054e4531ede72f93c35364d9990295c01",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002ab7",
+          "bodyEndAddress": "0x10002b87",
+          "bytes": 208,
+          "name": "fcn.10002ab7",
+          "sha256": "bd5c01dfa2726ef624da2e2c379fa67583ea1d3683270c78a955c0c7ee63776a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002b87",
+          "bodyEndAddress": "0x10002c48",
+          "bytes": 193,
+          "name": "fcn.10002b87",
+          "sha256": "8793c9ffc1507f9ab4cbd6e28599ec95aa361844dcba73f4edf8080dd040a323",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002c48",
+          "bodyEndAddress": "0x10002c7a",
+          "bytes": 50,
+          "name": "fcn.10002c48",
+          "sha256": "108112658b86fd6ea6424c640fe9d05b827ed8fb1adf5f24f4e576d930438cb5",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002c7a",
+          "bodyEndAddress": "0x10002c83",
+          "bytes": 9,
+          "name": "fcn.10002c7a",
+          "sha256": "97ad007a2a69f9cb43aba33d58f3b9575afd96d35622476cb7790a727cf265a5",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002c83",
+          "bodyEndAddress": "0x10002cb2",
+          "bytes": 47,
+          "name": "fcn.10002c83",
+          "sha256": "8a6891dce88e24d6f23d94d75ba045499a565609712a78fa5d879460b0150794",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002cb2",
+          "bodyEndAddress": "0x10002cdb",
+          "bytes": 41,
+          "name": "fcn.10002cb2",
+          "sha256": "8ebe8d5e78ffd0b0aef91a2f7ace7db6428c8cd8e175d355af2cb147fc5b4457",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002cdb",
+          "bodyEndAddress": "0x10002e67",
+          "bytes": 396,
+          "name": "fcn.10002cdb",
+          "sha256": "376b63319129fa51174f8f7b01b981c41393ca7629ea1716817b2438087bb20d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002e67",
+          "bodyEndAddress": "0x10002ff7",
+          "bytes": 400,
+          "name": "fcn.10002e67",
+          "sha256": "402a03f55ce5806539f29d50ded54a6ffe7643ebcc096b529abb3ed1b8a27e9e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002ff7",
+          "bodyEndAddress": "0x1000313e",
+          "bytes": 327,
+          "name": "fcn.10002ff7",
+          "sha256": "c7d89b2633c6d209f1673f4d1e6d56610d8d056ff7b66ce5f73b0bd3eb368f28",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000313e",
+          "bodyEndAddress": "0x10003147",
+          "bytes": 9,
+          "name": "fcn.1000313e",
+          "sha256": "e578e62fa55014c543b09cece3c0498dc3e0478d5b91e916a448470fdacce63e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003147",
+          "bodyEndAddress": "0x10003165",
+          "bytes": 30,
+          "name": "fcn.10003147",
+          "sha256": "5172715d4190403f4a7853b16e930bcf4847b4bdb1a5ce262b2b22bce726d073",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003165",
+          "bodyEndAddress": "0x100031ad",
+          "bytes": 72,
+          "name": "fcn.10003165",
+          "sha256": "970b78f1657ddd5b7235b6a229a455c05a7e57da2eace772a47d510e2bb33153",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100031ad",
+          "bodyEndAddress": "0x100031d8",
+          "bytes": 43,
+          "name": "fcn.100031ad",
+          "sha256": "247579a57527968dbecb516ffab27d392d292c534780a54eff3f6f61f465fd9d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100031d8",
+          "bodyEndAddress": "0x100034f0",
+          "bytes": 792,
+          "name": "fcn.100031d8",
+          "sha256": "c1aed0910b950c266064423f27ba67c3b04e7a489439936ac83315c4f8494775",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100034f0",
+          "bodyEndAddress": "0x100035a7",
+          "bytes": 183,
+          "name": "fcn.100034f0",
+          "sha256": "07b5ccea0d8cf156ba3b7624f08aa39ccb9ec508ad5fe63c45514c156804b0c1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100035a7",
+          "bodyEndAddress": "0x100036ad",
+          "bytes": 262,
+          "name": "fcn.100035a7",
+          "sha256": "26577d3ee5bcc94505bf9bc92fc79d7aa35c2290b92732bcebeb6435d4cec3ee",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100036ad",
+          "bodyEndAddress": "0x1000398c",
+          "bytes": 735,
+          "name": "fcn.100036ad",
+          "sha256": "f775a7b3560dc490c5406a28a64291fc24faba19709cf24b2512df3f52008e6b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000398c",
+          "bodyEndAddress": "0x10003c88",
+          "bytes": 764,
+          "name": "fcn.1000398c",
+          "sha256": "87c8fb9adb66f6a256fea053600341f83ca32ceec731dba3927bc80d84f34fdb",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003c88",
+          "bodyEndAddress": "0x10003ca3",
+          "bytes": 27,
+          "name": "fcn.10003c88",
+          "sha256": "6d94b02ad4d9e44e18e215446fe190b029ffd6790ef45a22bfaa0ff4dbf89623",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003cb0",
+          "bodyEndAddress": "0x10003d10",
+          "bytes": 96,
+          "name": "fcn.10003cb0",
+          "sha256": "c3010ed152f76e82a56de41e447b89eba25ae1fdcdfcf2ded2e14b231c21d7f1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003d20",
+          "bodyEndAddress": "0x10003dab",
+          "bytes": 139,
+          "name": "fcn.10003d20",
+          "sha256": "065a89ef314440b08f9218f72e1772d87d9478ae9000e485462195612f257ea7",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003dab",
+          "bodyEndAddress": "0x10003e1a",
+          "bytes": 111,
+          "name": "fcn.10003dab",
+          "sha256": "83379b0be88117bf87ae31a4e81fdf3f7c3a89fdced921370711e6daae972f30",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003e1d",
+          "bodyEndAddress": "0x10003e26",
+          "bytes": 9,
+          "name": "fcn.10003e1d",
+          "sha256": "3e2dff035767c8dc34ae9643f7fd2cf96a423488f9eb0c1e1f3e8488dda19df8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003e26",
+          "bodyEndAddress": "0x10003e52",
+          "bytes": 44,
+          "name": "fcn.10003e26",
+          "sha256": "dbfba06e49d2ea8d7cef7776bbcc4691fb5d215a42606dbd6568592444c455ee",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003e52",
+          "bodyEndAddress": "0x10003e64",
+          "bytes": 18,
+          "name": "fcn.10003e52",
+          "sha256": "e0e27000fac8c7636500fd4992fdbc7db5124b90fdec0f4c6620da947ac8766f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003e70",
+          "bodyEndAddress": "0x10003f68",
+          "bytes": 248,
+          "name": "fcn.10003e70",
+          "sha256": "ea7abc5fc5be74f1c20ec9d7c72bf1f83e8472d958815b9f90ed644cae66605e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003e80",
+          "bodyEndAddress": "0x10003f68",
+          "bytes": 232,
+          "name": "fcn.10003e80",
+          "sha256": "0bbe819bf652ab9399ea485cc6b62dd0d29ccda96747d5df8c5733cb91868bde",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003f70",
+          "bodyEndAddress": "0x10003ffb",
+          "bytes": 139,
+          "name": "fcn.10003f70",
+          "sha256": "5044fc769fb26ae1772d18e3e1ef5ffc16757c910207278cab8d90af3557a7f0",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004000",
+          "bodyEndAddress": "0x1000433d",
+          "bytes": 829,
+          "name": "fcn.10004000",
+          "sha256": "6e2d948e20f89b8df85a04b503dc46042b73737e953e81549277cbc84b51374f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004340",
+          "bodyEndAddress": "0x10004360",
+          "bytes": 32,
+          "name": "fcn.10004340",
+          "sha256": "cd1db78df23819907d7edb09949bf8e1456052b68f4a73f060a640c25f10d242",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004382",
+          "bodyEndAddress": "0x100043ea",
+          "bytes": 104,
+          "name": "fcn.10004382",
+          "sha256": "f1e5ef3c895d608db6704372dd03892515a6e1132b532ec88f266b435f2202d8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004416",
+          "bodyEndAddress": "0x1000442e",
+          "bytes": 24,
+          "name": "fcn.10004416",
+          "sha256": "ebe916c3c8b10d5362d17a95c87e2b1188e322f75a0948cc634af01d6411e0b3",
+          "terminalInstruction": "ret 4"
+        },
+        {
+          "address": "0x1000442e",
+          "bodyEndAddress": "0x10004657",
+          "bytes": 553,
+          "name": "fcn.1000442e",
+          "sha256": "c5f0261fe18928bd5a8398e2320a9a1c3cf3228f0c7c3189db32a3bdaf4fbbcf",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004657",
+          "bodyEndAddress": "0x10004750",
+          "bytes": 249,
+          "name": "fcn.10004657",
+          "sha256": "652582a7868ff6d566cf81275d38536232af7d207216a233b6d40d9eda9dfb0e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004750",
+          "bodyEndAddress": "0x10004874",
+          "bytes": 292,
+          "name": "fcn.10004750",
+          "sha256": "22006e25651e484a1c6be63bde03c539bb04291083659ef03adadd480f32d18e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100048a5",
+          "bodyEndAddress": "0x100048b3",
+          "bytes": 14,
+          "name": "fcn.100048a5",
+          "sha256": "86851c0297a20efedf598827ed74f4271e77c7c02127e9d0e60007a244ee1b95",
+          "terminalInstruction": "jmp 0x4874"
+        },
+        {
+          "address": "0x100048b3",
+          "bodyEndAddress": "0x100048bc",
+          "bytes": 9,
+          "name": "fcn.100048b3",
+          "sha256": "f994cdb8c8767a2f006387ca56a79c3aee64851d9d578b97a03753c453b837e2",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100048bc",
+          "bodyEndAddress": "0x10004a69",
+          "bytes": 429,
+          "name": "fcn.100048bc",
+          "sha256": "e903c54c3c3a1bb7b046136e0770afbf646ca4bc251e86fc4d9a7d0b46f86335",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004a24",
+          "bodyEndAddress": "0x10004a2d",
+          "bytes": 9,
+          "name": "fcn.10004a24",
+          "sha256": "dad758f8a74a39d5fdc9739de4f6ef4d49ea2e04f8f956ef3372d511285fd471",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004a69",
+          "bodyEndAddress": "0x10004ad3",
+          "bytes": 106,
+          "name": "fcn.10004a69",
+          "sha256": "31480e94e2e1d11ca93b95f6d64054f8d4ca616bdf4ed1314df058b2c56d107a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004ad6",
+          "bodyEndAddress": "0x10004adf",
+          "bytes": 9,
+          "name": "fcn.10004ad6",
+          "sha256": "6d15bead094cd861a25187cd5ada42b828b7fc01bc4f501b08e3146f2cd13f8e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004adf",
+          "bodyEndAddress": "0x10004c6f",
+          "bytes": 400,
+          "name": "fcn.10004adf",
+          "sha256": "66669ec7e74c7989f3ac4eb2b50eab1f3bb237f3cdb1c2493141d2aa53484d55",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004c6f",
+          "bodyEndAddress": "0x10004cce",
+          "bytes": 95,
+          "name": "fcn.10004c6f",
+          "sha256": "681c1433f003c704cc8b410323b17783a351223c5f8a8b6424451efb875f9a5f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004cce",
+          "bodyEndAddress": "0x10004da7",
+          "bytes": 217,
+          "name": "fcn.10004cce",
+          "sha256": "07f84fdc69c258bde1e72d513eb9347ee2303ff02240d3fada2e269f9c234fa2",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004f48",
+          "bodyEndAddress": "0x10005102",
+          "bytes": 442,
+          "name": "fcn.10004f48",
+          "sha256": "ece78ca35cd6462ba230edabb3a7e08c671eac3d9ff703d8f1b1f0d21ff1c316",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005190",
+          "bodyEndAddress": "0x1000554c",
+          "bytes": 956,
+          "name": "fcn.10005190",
+          "sha256": "b49e29597d7a39b53fbab8c65be7412fc5759375a3041c1cb273c751286a2f8a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005550",
+          "bodyEndAddress": "0x1000588d",
+          "bytes": 829,
+          "name": "fcn.10005550",
+          "sha256": "45b30898fdd3f183d20b62cd21d66ce7d3c38302f0a318e46300773f054f2c0c",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100058f3",
+          "bodyEndAddress": "0x10005a3b",
+          "bytes": 328,
+          "name": "fcn.100058f3",
+          "sha256": "616556cac5d2bbbeac401f6559f2bc688146b57b7b8d09b3119905f27abcec42",
+          "terminalInstruction": "int3"
+        },
+        {
+          "address": "0x10005a8e",
+          "bodyEndAddress": "0x10005b71",
+          "bytes": 227,
+          "name": "fcn.10005a8e",
+          "sha256": "5299e62e73592faaa90adc8de29cc881bddf0c61bd7de0012b38060cec653212",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005b71",
+          "bodyEndAddress": "0x10005bf9",
+          "bytes": 136,
+          "name": "fcn.10005b71",
+          "sha256": "acfc5f7a488e06c899f31b7eff95b832cf62f0c1f9c686d4ab63c91ed3b08809",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005bf9",
+          "bodyEndAddress": "0x10005c3c",
+          "bytes": 67,
+          "name": "fcn.10005bf9",
+          "sha256": "bb2ae346d29e192cb8e997fb199061d0332be4412751c2af1fc742ec97df157d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005c3c",
+          "bodyEndAddress": "0x10005e05",
+          "bytes": 457,
+          "name": "fcn.10005c3c",
+          "sha256": "27bd584512725b526e33f47b9856017ee565395cc0baac3a4270eb19b2b6f1fe",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005e05",
+          "bodyEndAddress": "0x10005e7c",
+          "bytes": 119,
+          "name": "fcn.10005e05",
+          "sha256": "d15f9ced6c17823e3605197c1bdafe27ea642a7bfd765df5b4f0ec62b5e68c0d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000609e",
+          "bodyEndAddress": "0x100060a4",
+          "bytes": 6,
+          "name": "sub.KERNEL32.dll_RtlUnwind",
+          "sha256": "83c1292dde289c23f7f54aece5b05007be845466526783f56de8c7404b7a44fb",
+          "terminalInstruction": "jmp dword ptr [0x100070bc]"
+        }
+      ],
+      "inputs": {
+        "instructionSource": "reference/recovered/AutoDLL/text.asm",
+        "instructionSourceSha256": "6fb35d5941701c0df65c8b4f287c8865a4a4418f01a6abb2f6d08208814cbb10"
+      },
+      "kind": "exact-dll-function-ranges",
+      "module": "AutoDLL.dll",
+      "schemaVersion": 1
+    },
+    "Koeicda.dll": {
+      "authority": "recovered-instruction-source",
+      "bodyBytes": 22853,
+      "functionCount": 111,
+      "functions": [
+        {
+          "address": "0x10001000",
+          "bodyEndAddress": "0x10001008",
+          "bytes": 8,
+          "name": "fcn.10001000",
+          "sha256": "a6bd7b63e4c12708d7f7a7e7d4ba72c1eb5381f5e270fdd13f4a86ae356bac84",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x10001010",
+          "bodyEndAddress": "0x1000107c",
+          "bytes": 108,
+          "name": "fcn.10001010",
+          "sha256": "d1f644f865be55079b6c94832dd1ab40626589aecddc66d0cb66a4dcd9ec015c",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001080",
+          "bodyEndAddress": "0x100010ec",
+          "bytes": 108,
+          "name": "fcn.10001080",
+          "sha256": "754f43f7d4d28bafeac4211872c6add2e0347023ce0e2117740bb43e7ffdd03b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100010f0",
+          "bodyEndAddress": "0x1000110f",
+          "bytes": 31,
+          "name": "sym.KOEICDA.dll_CDAudioPause",
+          "sha256": "d334bb3ab695ba95bf1b74b5061c4a59362c23dcf8f8358bc1dbb0b6abc2cc1e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001110",
+          "bodyEndAddress": "0x10001132",
+          "bytes": 34,
+          "name": "sym.KOEICDA.dll_CDAudioPlayTrack",
+          "sha256": "4c29d1b5b4d6052bbc858f7a15344ff8943f9b95adbc8fbe8515578eff915f55",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001140",
+          "bodyEndAddress": "0x1000115f",
+          "bytes": 31,
+          "name": "sym.KOEICDA.dll_CDAudioResume",
+          "sha256": "aff24c872c65c9e1baa65d545c1108501fc99a24f61a4c9a22d28c33b779ae9b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001160",
+          "bodyEndAddress": "0x1000117f",
+          "bytes": 31,
+          "name": "sym.KOEICDA.dll_CDAudioStop",
+          "sha256": "5fe1ffdcc181bbf80ea824dba809c26b8db9db283f0d0e7856e9e3ce7d262527",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001180",
+          "bodyEndAddress": "0x10001186",
+          "bytes": 6,
+          "name": "sym.KOEICDA.dll_CDAudioClose",
+          "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001186",
+          "bodyEndAddress": "0x10001307",
+          "bytes": 385,
+          "name": "fcn.10001186",
+          "sha256": "62158a8a668613a09b4e217475395ec24c6da927bddab53081fe7921b890538b",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x10001307",
+          "bodyEndAddress": "0x100013eb",
+          "bytes": 228,
+          "name": "entry0",
+          "sha256": "8b4386ea724f5af44e385a671574f186d1f2c82294d1e229f23bd3394822d090",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x100013eb",
+          "bodyEndAddress": "0x1000141e",
+          "bytes": 51,
+          "name": "fcn.100013eb",
+          "sha256": "0f49e629528e180184931726f431a2a5c5901ffb5c4eb4191d720a79f3b5a23a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000141e",
+          "bodyEndAddress": "0x1000144d",
+          "bytes": 47,
+          "name": "fcn.1000141e",
+          "sha256": "3272a81beb8e861a7ed9aac0bdb73fa6e86ddb53218d7dbdb32b9b3ecb753663",
+          "terminalInstruction": "call dword ptr [0x1000601c]"
+        },
+        {
+          "address": "0x1000144e",
+          "bodyEndAddress": "0x10001457",
+          "bytes": 9,
+          "name": "fcn.1000144e",
+          "sha256": "27c560dc444d59d0754684f3b2b87a4277d240f811ea77abd23beda12eb80c0a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001457",
+          "bodyEndAddress": "0x10001460",
+          "bytes": 9,
+          "name": "fcn.10001457",
+          "sha256": "7818ec6f8cd7026a62555945cc7748f36d6d2337efcadabcafdf8c4ef11e435a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001460",
+          "bodyEndAddress": "0x10001478",
+          "bytes": 24,
+          "name": "fcn.10001460",
+          "sha256": "0b6174d87ebf9fb95863f92b795ae070082647b69cbc6cab3ff13d0f8ac62001",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001478",
+          "bodyEndAddress": "0x100014e2",
+          "bytes": 106,
+          "name": "fcn.10001478",
+          "sha256": "8919e769c3057d388303d5a22160f43ebfa07ba7fa7c69a35f9150a111319fc0",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100014e2",
+          "bodyEndAddress": "0x100015a5",
+          "bytes": 195,
+          "name": "fcn.100014e2",
+          "sha256": "17bfe34200301aff76d289211d070fef16e8991bdca642c179788274a8414f89",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100015a5",
+          "bodyEndAddress": "0x100015b6",
+          "bytes": 17,
+          "name": "fcn.100015a5",
+          "sha256": "e28ba3e95e162dc43bd598b8f166a7ccf266f2652f516f67e7ca913b956ce573",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100015b6",
+          "bodyEndAddress": "0x100015c5",
+          "bytes": 15,
+          "name": "fcn.100015b6",
+          "sha256": "a7fcb2a1401b4e3d2b3d2efccc982df14bdff95b80d39cd3ce5388c76f47a161",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100015ce",
+          "bodyEndAddress": "0x1000271f",
+          "bytes": 4433,
+          "name": "fcn.100015ce",
+          "sha256": "c13e84e33c284e223cc98669da85ccb7297674d88a377ec4b3e77a479a545dfc",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100015eb",
+          "bodyEndAddress": "0x100015fe",
+          "bytes": 19,
+          "name": "fcn.100015eb",
+          "sha256": "c4f56866f88a2d50d60f60b92b4a33adad8bd874dd50f95c79ebf9b1cb321d8f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100015fe",
+          "bodyEndAddress": "0x1000166f",
+          "bytes": 113,
+          "name": "fcn.100015fe",
+          "sha256": "a92028b6c2a732ebd8ae71233a5dc3086fa39fa7ffd495bb25aea520a647e3f3",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000166f",
+          "bodyEndAddress": "0x1000179c",
+          "bytes": 301,
+          "name": "fcn.1000166f",
+          "sha256": "0d7e7267dc5c40734ab97bdcbb3e42357503f1e01890aeaa438b98d44aa635df",
+          "terminalInstruction": "ret 4"
+        },
+        {
+          "address": "0x100017a1",
+          "bodyEndAddress": "0x100017aa",
+          "bytes": 9,
+          "name": "fcn.100017a1",
+          "sha256": "0d8fb759dcbc931a568a3a40746d686745751aebfc16db00014360efc344e940",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100017ad",
+          "bodyEndAddress": "0x100017b6",
+          "bytes": 9,
+          "name": "fcn.100017ad",
+          "sha256": "e32880554dfedd1f4f44aa221a047fccfec63413360a850d2c3971f61776aad8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100017b6",
+          "bodyEndAddress": "0x100017e5",
+          "bytes": 47,
+          "name": "fcn.100017b6",
+          "sha256": "e76c4783923704ae30ed18663d125b46c68e3d28b6e14d6e4ffb2dcbedb673d5",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100017e5",
+          "bodyEndAddress": "0x100018d4",
+          "bytes": 239,
+          "name": "fcn.100017e5",
+          "sha256": "c4b47c00ac0a262cbc545196d194db65189d998de98349b0d2f8befa95ea429b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100018d4",
+          "bodyEndAddress": "0x10001945",
+          "bytes": 113,
+          "name": "fcn.100018d4",
+          "sha256": "3372fa9171cb82d8091d31c0fb4f12e6709ac48f907303c2bd8c8e88c8adbaaf",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001927",
+          "bodyEndAddress": "0x10001930",
+          "bytes": 9,
+          "name": "fcn.10001927",
+          "sha256": "05f80db728ca83379bd22d7dd1551133335371a44926bf7671906c612c51a7cd",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001945",
+          "bodyEndAddress": "0x10001a00",
+          "bytes": 187,
+          "name": "fcn.10001945",
+          "sha256": "4b58dd441bff995c19518f1616176dbbc81c5e6eb10d1979f278f07487ba4c9a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100019ef",
+          "bodyEndAddress": "0x100019f8",
+          "bytes": 9,
+          "name": "fcn.100019ef",
+          "sha256": "c35625d76a6e1de410e85993fe36c952b7ba95bc01a27fac60ac03638e0273af",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001a00",
+          "bodyEndAddress": "0x10001bfe",
+          "bytes": 510,
+          "name": "fcn.10001a00",
+          "sha256": "2d9658ebd2e5f1cacdcbd5db9bf45536865d8c890dc5b5b7fd81e8e2e50698cf",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001bfe",
+          "bodyEndAddress": "0x10001c4a",
+          "bytes": 76,
+          "name": "fcn.10001bfe",
+          "sha256": "fe749b73c34ce018ab7ed1e0d40a018230ed678c471f3410f163109c1b9b85b8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001c4a",
+          "bodyEndAddress": "0x10001d11",
+          "bytes": 199,
+          "name": "fcn.10001c4a",
+          "sha256": "000699a7dda3144f6ddd6a39404a0bdec077a8a3b872c40fdda7e6e9e6cb2239",
+          "terminalInstruction": "jmp 0x1cf5"
+        },
+        {
+          "address": "0x10001d11",
+          "bodyEndAddress": "0x10001e7d",
+          "bytes": 364,
+          "name": "fcn.10001d11",
+          "sha256": "335a9121cc49614f97e2761ea95dc5f202caef7e5ad74d4ea10948d14070860f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001e7d",
+          "bodyEndAddress": "0x10001f1f",
+          "bytes": 162,
+          "name": "fcn.10001e7d",
+          "sha256": "241e855f526a37e1485fd2186e5b06fd3058c37e655efdc474db2b2cb37d0326",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001f1f",
+          "bodyEndAddress": "0x10002041",
+          "bytes": 290,
+          "name": "fcn.10001f1f",
+          "sha256": "ddefcb2afc283395ab73142accbe0e66ed139802cd7710a1eeb83e2b2c0c1ac8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002041",
+          "bodyEndAddress": "0x10002085",
+          "bytes": 68,
+          "name": "fcn.10002041",
+          "sha256": "00e08a6330512b3339e462e5ef1374e17b0a3be57fc3b5ab61f767e709bc81ea",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100020c9",
+          "bodyEndAddress": "0x100020e3",
+          "bytes": 26,
+          "name": "fcn.100020c9",
+          "sha256": "e820cd831c8f79e616798ba6cc7d312039aad0675d35fe9a6500e5daebb947fb",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100020e3",
+          "bodyEndAddress": "0x10002134",
+          "bytes": 81,
+          "name": "fcn.100020e3",
+          "sha256": "dcc6f47a566eec89638d36ff45db11198f9313e3e6bb7956ca585450a103db48",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002134",
+          "bodyEndAddress": "0x100021b3",
+          "bytes": 127,
+          "name": "fcn.10002134",
+          "sha256": "eee6bd43415150fe8d0257feba4d41b96af598cc79eefa3eba8713cef70e104c",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100021c0",
+          "bodyEndAddress": "0x100021fd",
+          "bytes": 61,
+          "name": "fcn.100021c0",
+          "sha256": "f36f56e85a3b8f0b9f0aaa3f1a49f9bda1143c728ff69d6c27517e4f359a69b8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100021fd",
+          "bodyEndAddress": "0x10002361",
+          "bytes": 356,
+          "name": "fcn.100021fd",
+          "sha256": "6ced66684c52c97405904de78aff14af120ffc3d37cc3b1674cb39926765367e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002361",
+          "bodyEndAddress": "0x1000237c",
+          "bytes": 27,
+          "name": "fcn.10002361",
+          "sha256": "65d331c6eb002a86fb9b4b3bd187b6228b14531c24481ca5a1518314ff536018",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000237c",
+          "bodyEndAddress": "0x100023b7",
+          "bytes": 59,
+          "name": "fcn.1000237c",
+          "sha256": "9a03125b29516cf07cdc65020e81f6e405f36a852b87f881e7488cdf784889d9",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100023b7",
+          "bodyEndAddress": "0x100023c8",
+          "bytes": 17,
+          "name": "fcn.100023b7",
+          "sha256": "6e914ba12848b264526c84faf2e95ada281f321bd5b8e492879c17af034c76e2",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100024d1",
+          "bodyEndAddress": "0x10002648",
+          "bytes": 375,
+          "name": "fcn.100024d1",
+          "sha256": "31c4d505c4f1821090be26028cdb2ea36140aced4ac8a07774c85511b0515b95",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002648",
+          "bodyEndAddress": "0x10002681",
+          "bytes": 57,
+          "name": "fcn.10002648",
+          "sha256": "94a6c8250595ef9c852dd9d5cc61ca1f03d47815a3dfed5ee876964825fde766",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002681",
+          "bodyEndAddress": "0x100026ca",
+          "bytes": 73,
+          "name": "fcn.10002681",
+          "sha256": "89586f85c674249cea65acabc95de16ae8b6bb379e64c95165ad7dabf6e8e35e",
+          "terminalInstruction": "jmp 0x26bb"
+        },
+        {
+          "address": "0x1000271f",
+          "bodyEndAddress": "0x10002734",
+          "bytes": 21,
+          "name": "fcn.1000271f",
+          "sha256": "dd258a1f9667a382c83ae9ce2c9b97ada8290b1fe3ffc0eabc1edd605135c495",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002734",
+          "bodyEndAddress": "0x100027cb",
+          "bytes": 151,
+          "name": "fcn.10002734",
+          "sha256": "f24e64fecc5246db4b81816d90a02e2ce61b52335369415c1f34a0194596322d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100027cb",
+          "bodyEndAddress": "0x100027d4",
+          "bytes": 9,
+          "name": "fcn.100027cb",
+          "sha256": "54cc509b39927bd6464b1e3122484ab5780cd24533701ccf08cfd1ad6574d293",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100027d4",
+          "bodyEndAddress": "0x10002805",
+          "bytes": 49,
+          "name": "fcn.100027d4",
+          "sha256": "dac3bd954f4c204c0e260b286d7ca19440eb3718a969db8c93ef07c35e7878e1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002805",
+          "bodyEndAddress": "0x10002885",
+          "bytes": 128,
+          "name": "fcn.10002805",
+          "sha256": "9a474536103fab377db32cb1e22651bdedba2e72c505e45e794e941d121014ea",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100028ad",
+          "bodyEndAddress": "0x100028df",
+          "bytes": 50,
+          "name": "fcn.100028ad",
+          "sha256": "139f1f59b36a7ce68cdb6aaa77ca4bf6d71443d79958d75caf70004fb7d45ebd",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100028df",
+          "bodyEndAddress": "0x100028e5",
+          "bytes": 6,
+          "name": "fcn.100028df",
+          "sha256": "335b301b49f9265f3ea8d04f35395e06986412bce918865c31510c569da5e9d2",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100028e5",
+          "bodyEndAddress": "0x100028f7",
+          "bytes": 18,
+          "name": "fcn.100028e5",
+          "sha256": "e26840bcbd3b97895ffd5e9c994a73e054e4531ede72f93c35364d9990295c01",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100028f7",
+          "bodyEndAddress": "0x100029c7",
+          "bytes": 208,
+          "name": "fcn.100028f7",
+          "sha256": "26bf43e23625d9caa14490f454ad98c7af22fdadf28ed0f2e62c18bce6ed0e3f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100029c7",
+          "bodyEndAddress": "0x10002a88",
+          "bytes": 193,
+          "name": "fcn.100029c7",
+          "sha256": "040c9c8a7e2789c82de4bb4075fcc908de2af5b1ed90feaa736e99be5ad9ac85",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002a88",
+          "bodyEndAddress": "0x10002aba",
+          "bytes": 50,
+          "name": "fcn.10002a88",
+          "sha256": "bb820ff32687d7667e4e76caf825d78611589ef2fd5f427d62b57f6f09ea4fc1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002aba",
+          "bodyEndAddress": "0x10002ac3",
+          "bytes": 9,
+          "name": "fcn.10002aba",
+          "sha256": "97ad007a2a69f9cb43aba33d58f3b9575afd96d35622476cb7790a727cf265a5",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002ac3",
+          "bodyEndAddress": "0x10002af2",
+          "bytes": 47,
+          "name": "fcn.10002ac3",
+          "sha256": "8a6891dce88e24d6f23d94d75ba045499a565609712a78fa5d879460b0150794",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002af2",
+          "bodyEndAddress": "0x10002b1b",
+          "bytes": 41,
+          "name": "fcn.10002af2",
+          "sha256": "6f0211df29b9b4438767857a120273644d483cd6c2a201511fa58141d7b81f5e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002b1b",
+          "bodyEndAddress": "0x10002ca7",
+          "bytes": 396,
+          "name": "fcn.10002b1b",
+          "sha256": "d95a8769d3f50ae5f9d52205ffc284ffba51db841e6127d234ebad474b5b69b1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002ca7",
+          "bodyEndAddress": "0x10002e37",
+          "bytes": 400,
+          "name": "fcn.10002ca7",
+          "sha256": "e02acbf25f4b30bd9f7062742f3253495ba42acc37fd6b609d354eca5dd8f9a5",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002e37",
+          "bodyEndAddress": "0x10002f7e",
+          "bytes": 327,
+          "name": "fcn.10002e37",
+          "sha256": "53b7c4583048c2c307a924c196fb2b7f52b3dedc31b32694382d435c326c0671",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002f7e",
+          "bodyEndAddress": "0x10002f87",
+          "bytes": 9,
+          "name": "fcn.10002f7e",
+          "sha256": "e578e62fa55014c543b09cece3c0498dc3e0478d5b91e916a448470fdacce63e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002f87",
+          "bodyEndAddress": "0x10002fa5",
+          "bytes": 30,
+          "name": "fcn.10002f87",
+          "sha256": "5bad16f9e473aad33b71cfacea75a62dd1a5dddc2f824261bbc9a003cdc41939",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002fa5",
+          "bodyEndAddress": "0x10002fed",
+          "bytes": 72,
+          "name": "fcn.10002fa5",
+          "sha256": "d936cdca926f547f69a1323a5c2a0a8a20d32244f25df47503b55fffe07c3794",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10002fed",
+          "bodyEndAddress": "0x10003018",
+          "bytes": 43,
+          "name": "fcn.10002fed",
+          "sha256": "4b33648b7bff1011a108b8cca4d56e8a72fde63231b9acfa75ff7dd55bb61deb",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003018",
+          "bodyEndAddress": "0x10003330",
+          "bytes": 792,
+          "name": "fcn.10003018",
+          "sha256": "6290e3ec6599010e11d1e05d01595fdc04b9baf70617ef9f3692ed8ffa31ba7b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003330",
+          "bodyEndAddress": "0x100033e7",
+          "bytes": 183,
+          "name": "fcn.10003330",
+          "sha256": "8e5f0bff13218a0fb3a18826846197a9d7bf2c530fda5e13bd4db6a9adda5883",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100033e7",
+          "bodyEndAddress": "0x100034ed",
+          "bytes": 262,
+          "name": "fcn.100033e7",
+          "sha256": "3e03f5dc46b6274f4dd6773aba815a6f4c6c2a79a4e05ba7928ad66744ae33fa",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100034ed",
+          "bodyEndAddress": "0x100037cc",
+          "bytes": 735,
+          "name": "fcn.100034ed",
+          "sha256": "f775a7b3560dc490c5406a28a64291fc24faba19709cf24b2512df3f52008e6b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100037cc",
+          "bodyEndAddress": "0x10003ac8",
+          "bytes": 764,
+          "name": "fcn.100037cc",
+          "sha256": "4bc8e88641f4a4609e0600799da6ad102d40f8583008bcb83300f31364bd46b9",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003ac8",
+          "bodyEndAddress": "0x10003ae3",
+          "bytes": 27,
+          "name": "fcn.10003ac8",
+          "sha256": "14d5354b9dcd5424f1fb5f87318e99f0da4ef4b171a39666c56c033582b3e66f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003af0",
+          "bodyEndAddress": "0x10003b50",
+          "bytes": 96,
+          "name": "fcn.10003af0",
+          "sha256": "c3010ed152f76e82a56de41e447b89eba25ae1fdcdfcf2ded2e14b231c21d7f1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003b60",
+          "bodyEndAddress": "0x10003beb",
+          "bytes": 139,
+          "name": "fcn.10003b60",
+          "sha256": "103346fac89cb8981ae02d0bfba1e636c58e89f776a61140b0fd628ed4347064",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003beb",
+          "bodyEndAddress": "0x10003c5a",
+          "bytes": 111,
+          "name": "fcn.10003beb",
+          "sha256": "6a58ec61f5a1aa622051f77a713c7882fd1a875b79ac5ce22c9a157835fe9b96",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003c5d",
+          "bodyEndAddress": "0x10003c66",
+          "bytes": 9,
+          "name": "fcn.10003c5d",
+          "sha256": "3e2dff035767c8dc34ae9643f7fd2cf96a423488f9eb0c1e1f3e8488dda19df8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003c66",
+          "bodyEndAddress": "0x10003c92",
+          "bytes": 44,
+          "name": "fcn.10003c66",
+          "sha256": "dbfba06e49d2ea8d7cef7776bbcc4691fb5d215a42606dbd6568592444c455ee",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003c92",
+          "bodyEndAddress": "0x10003ca4",
+          "bytes": 18,
+          "name": "fcn.10003c92",
+          "sha256": "d1fb920efd610610c9b96775a85914d81905be2689f80b07038ac6c522ad101e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003cb0",
+          "bodyEndAddress": "0x10003da8",
+          "bytes": 248,
+          "name": "fcn.10003cb0",
+          "sha256": "ea7abc5fc5be74f1c20ec9d7c72bf1f83e8472d958815b9f90ed644cae66605e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003cc0",
+          "bodyEndAddress": "0x10003da8",
+          "bytes": 232,
+          "name": "fcn.10003cc0",
+          "sha256": "0bbe819bf652ab9399ea485cc6b62dd0d29ccda96747d5df8c5733cb91868bde",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003db0",
+          "bodyEndAddress": "0x10003e3b",
+          "bytes": 139,
+          "name": "fcn.10003db0",
+          "sha256": "5044fc769fb26ae1772d18e3e1ef5ffc16757c910207278cab8d90af3557a7f0",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003e40",
+          "bodyEndAddress": "0x1000417d",
+          "bytes": 829,
+          "name": "fcn.10003e40",
+          "sha256": "aacdd16fb707753246b47ae8d29f8aed298cb02ca0e06744949a3ccc2bf97f85",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004180",
+          "bodyEndAddress": "0x100041a0",
+          "bytes": 32,
+          "name": "fcn.10004180",
+          "sha256": "3105cbefa947b68036a0a1392a90d6aefe77e762de203b097d169d790ae03a73",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100041c2",
+          "bodyEndAddress": "0x1000422a",
+          "bytes": 104,
+          "name": "fcn.100041c2",
+          "sha256": "c61b5d46b49d6b12590fcc257b1042935bc2c11509d48d44bd81eab35091a008",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004256",
+          "bodyEndAddress": "0x1000426e",
+          "bytes": 24,
+          "name": "fcn.10004256",
+          "sha256": "2cab4047416a7866435a7f47258571426c0a38792d3642ff5e42c8b4a0f31065",
+          "terminalInstruction": "ret 4"
+        },
+        {
+          "address": "0x1000426e",
+          "bodyEndAddress": "0x10004497",
+          "bytes": 553,
+          "name": "fcn.1000426e",
+          "sha256": "05cbf983cfa78526df4200d26ce111d57cfc6f9055911d23e84d80c16f1ae898",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004497",
+          "bodyEndAddress": "0x10004590",
+          "bytes": 249,
+          "name": "fcn.10004497",
+          "sha256": "9e6759948d2cdf676f536f418951bc98d85a58d0660ac8d1811a34707eaeac3a",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004590",
+          "bodyEndAddress": "0x100046b4",
+          "bytes": 292,
+          "name": "fcn.10004590",
+          "sha256": "22006e25651e484a1c6be63bde03c539bb04291083659ef03adadd480f32d18e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100046e5",
+          "bodyEndAddress": "0x100046f3",
+          "bytes": 14,
+          "name": "fcn.100046e5",
+          "sha256": "57a9a81ff33acbf24a15bf97de5fb88605ca01bdfa1073d04916ed45864d7ee3",
+          "terminalInstruction": "jmp 0x46b4"
+        },
+        {
+          "address": "0x100046f3",
+          "bodyEndAddress": "0x100046fc",
+          "bytes": 9,
+          "name": "fcn.100046f3",
+          "sha256": "ed55ffec718582f6e88cdfb285253eb44b16db720e2ce11ac30945d8c5458089",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100046fc",
+          "bodyEndAddress": "0x100048a9",
+          "bytes": 429,
+          "name": "fcn.100046fc",
+          "sha256": "72c1bc947dcbd69d6f8a3b65e52bc1bc86c7b1a9b661cfb0219b9163c4289ebb",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004864",
+          "bodyEndAddress": "0x1000486d",
+          "bytes": 9,
+          "name": "fcn.10004864",
+          "sha256": "dad758f8a74a39d5fdc9739de4f6ef4d49ea2e04f8f956ef3372d511285fd471",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100048a9",
+          "bodyEndAddress": "0x10004913",
+          "bytes": 106,
+          "name": "fcn.100048a9",
+          "sha256": "8e5ea85c1b7d222e92c4a5ceeda7d9a3806d0791ecaea09a94f49bf3879a5547",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004916",
+          "bodyEndAddress": "0x1000491f",
+          "bytes": 9,
+          "name": "fcn.10004916",
+          "sha256": "6d15bead094cd861a25187cd5ada42b828b7fc01bc4f501b08e3146f2cd13f8e",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000491f",
+          "bodyEndAddress": "0x10004aaf",
+          "bytes": 400,
+          "name": "fcn.1000491f",
+          "sha256": "0b1e316139fdd5ca497565362f28522ea71fd6e1bc7e33e9b9d9aa07c79f51dc",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004aaf",
+          "bodyEndAddress": "0x10004b0e",
+          "bytes": 95,
+          "name": "fcn.10004aaf",
+          "sha256": "db1b387b13058e42a4fd4085764ecfcc61111b7e66509af061d0370f18e155e7",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004b0e",
+          "bodyEndAddress": "0x10004be7",
+          "bytes": 217,
+          "name": "fcn.10004b0e",
+          "sha256": "638df138dee036a4e5cce27c942f6b2e67b3d0c9797bac5c17534e7dd977d02f",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004d88",
+          "bodyEndAddress": "0x10004f42",
+          "bytes": 442,
+          "name": "fcn.10004d88",
+          "sha256": "29e182b57e9004bc91976904794db3cd4f5727e3a1aef3046e74f7a6c6733dbd",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10004fd0",
+          "bodyEndAddress": "0x1000538c",
+          "bytes": 956,
+          "name": "fcn.10004fd0",
+          "sha256": "efd73e3040b5ce82f8ad696947f57fe2c245dbf2b938c28e409343b226f6c9c8",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005390",
+          "bodyEndAddress": "0x100056cd",
+          "bytes": 829,
+          "name": "fcn.10005390",
+          "sha256": "dd9a85b7487196b0b9bd01c46eba5f4e9396cefb01d94caa503018775aa158e6",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005733",
+          "bodyEndAddress": "0x1000587b",
+          "bytes": 328,
+          "name": "fcn.10005733",
+          "sha256": "4ef338e94cfce7bcccd8c49e2e4ea40addf3bc3af10e87acf7168dc74465ea65",
+          "terminalInstruction": "int3"
+        },
+        {
+          "address": "0x100058ce",
+          "bodyEndAddress": "0x100059b1",
+          "bytes": 227,
+          "name": "fcn.100058ce",
+          "sha256": "f99ed7a76323bae56b075d0eec4abbc9e47a6a60db17d3fe6ffde1f20876526d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x100059b1",
+          "bodyEndAddress": "0x10005a39",
+          "bytes": 136,
+          "name": "fcn.100059b1",
+          "sha256": "9ddb1f2f6ff7545951c9b7176d34ce940a37b1f73729bb16f8f4c9e95adeb0a1",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005a39",
+          "bodyEndAddress": "0x10005a7c",
+          "bytes": 67,
+          "name": "fcn.10005a39",
+          "sha256": "d7f7cae0f8d2880f34302f3a99dbd51f564bc9a353f7c09f8a018b9dba38929d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005a7c",
+          "bodyEndAddress": "0x10005c45",
+          "bytes": 457,
+          "name": "fcn.10005a7c",
+          "sha256": "92eba4ec5d7b9f59558a01383765ececd1ec3c6b1ccdad9e6864cc51e761199b",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005c45",
+          "bodyEndAddress": "0x10005cbc",
+          "bytes": 119,
+          "name": "fcn.10005c45",
+          "sha256": "d15f9ced6c17823e3605197c1bdafe27ea642a7bfd765df5b4f0ec62b5e68c0d",
+          "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10005ede",
+          "bodyEndAddress": "0x10005ee4",
+          "bytes": 6,
+          "name": "sub.KERNEL32.dll_RtlUnwind",
+          "sha256": "c34ca8f0bc5007fa16ab3891df4ce5ef20275efd389788ef9ef1e2c8a8c58ffc",
+          "terminalInstruction": "jmp dword ptr [0x100060ac]"
+        }
+      ],
+      "inputs": {
+        "instructionSource": "reference/recovered/Koeicda/text.asm",
+        "instructionSourceSha256": "ac34929d3af23db8c653b7e878c59445ddac6e382d0e0017254bc0a8d23fbdc3"
+      },
+      "kind": "exact-dll-function-ranges",
+      "module": "Koeicda.dll",
+      "schemaVersion": 1
+    }
+  },
+  "schemaVersion": 1
+}

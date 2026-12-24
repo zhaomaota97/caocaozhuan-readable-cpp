@@ -52,19 +52,9 @@
         "nativeBytes": 248
       },
       {
-        "address": "10003cc0",
-        "ghidraBytes": 232,
-        "nativeBytes": 101
-      },
-      {
         "address": "10003e40",
         "ghidraBytes": 672,
         "nativeBytes": 829
-      },
-      {
-        "address": "100046e5",
-        "ghidraBytes": 14,
-        "nativeBytes": 63
       },
       {
         "address": "100046fc",
@@ -113,7 +103,7 @@
       "10005880",
       "10005d00"
     ],
-    "exactBoundaryMatches": 93,
+    "exactBoundaryMatches": 95,
     "inventoryAddressesMissing": [],
     "nativeFunctions": 111,
     "pseudocodeFiles": 124
