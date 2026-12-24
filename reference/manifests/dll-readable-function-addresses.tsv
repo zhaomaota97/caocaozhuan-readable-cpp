@@ -106,3 +106,4 @@ Koeicda.dll	0X100058CE	reset_stack_overflow_guard
 Koeicda.dll	0X100014E2	perform_runtime_exit
 Koeicda.dll	0X10001186	initialize_crt_runtime
 Koeicda.dll	0X10001307	run_dll_main_crt_startup
+Koeicda.dll	0X10005A7C	convert_koeicda_code_page

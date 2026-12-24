@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-convert-code-page",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "ada1859159bf3d93f7e7dafffcb24a6ff94ff17c38e1b6fdd7dc82ab71588126",
+  "vectorCount": 18,
+  "outputSha256": "e836c11cac854329a38d74f670cd3c36675970f6854bcff811ccb233ddaaffa1",
+  "functions": [
+    "0x10005A7C"
+  ]
+}
