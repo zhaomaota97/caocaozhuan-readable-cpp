@@ -74,3 +74,5 @@ Koeicda.dll	0X100027D4	acquire_crt_lock
 Koeicda.dll	0X100048A9	koeicda_memory_size
 Koeicda.dll	0X10004AAF	release_locale_numeric_data
 Koeicda.dll	0X10005A39	koeicda_ansi_code_page
+Koeicda.dll	0X10004B0E	release_locale_monetary_data
+Koeicda.dll	0X10002805	append_onexit_handler

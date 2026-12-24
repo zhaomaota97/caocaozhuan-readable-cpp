@@ -90,6 +90,9 @@ inline std::uint32_t locale_result_offset = 0;
 inline std::uint32_t heap_size_result = 0;
 inline std::int32_t locale_info_result = 0;
 inline std::array<char, 6> locale_info_text{};
+inline std::uint32_t onexit_memory_size = 0;
+inline std::size_t reallocation_index = 0;
+inline caocao::native::KoeicdaOnexitStorage onexit_storage{};
 inline std::uint32_t cinit_preinitializer_present = 0;
 inline std::array<std::uint32_t, 3> cinit_results{};
 inline std::array<std::uint32_t, 3> cinit_present{};
@@ -441,6 +444,29 @@ inline std::int32_t __cdecl record_parse_long(const char* text) noexcept {
   return static_cast<std::int32_t>(std::atol(text));
 }
 
+inline std::uint32_t __cdecl record_runtime_memory_size(
+    const void* pointer) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("memory-size:" + hex32(static_cast<std::uint32_t>(offset)));
+  return onexit_memory_size;
+}
+
+inline void* __cdecl record_reallocation(
+    void* pointer, std::uint32_t size) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("realloc:" + hex32(static_cast<std::uint32_t>(offset)) + ':' +
+            hex32(size));
+  const auto index = reallocation_index++;
+  if (index >= current->allocation_results.size()) return nullptr;
+  const auto result = current->allocation_results[index];
+  if (result == 0) return nullptr;
+  return result < buffer.size()
+             ? buffer.data() + result
+             : reinterpret_cast<void*>(static_cast<std::uintptr_t>(result));
+}
+
 inline void __cdecl record_free_small_block(
     void* block, void* pointer) noexcept {
   const auto block_offset = static_cast<const std::uint8_t*>(block) -
@@ -654,6 +680,49 @@ inline bool handle_extended_operation(const std::string& operation) {
       }
     }
     release_locale_numeric_data(mode == 0 ? nullptr : &data);
+  } else if (operation.rfind("localeMonetary:", 0) == 0) {
+    const auto mode = std::stoul(operation.substr(15), nullptr, 16);
+    KoeicdaLocaleMonetaryData data{};
+    if (mode != 0) {
+      const auto& runtime = koeicda_runtime_dependencies();
+      for (std::size_t index = 0; index < data.values.size(); ++index) {
+        const void* regular = buffer.data() + 0x140 + index * 4;
+        const bool use_static = mode == 3 || (mode == 4 && index % 2 != 0);
+        const bool use_default = mode == 2 || (mode == 4 && index % 2 == 0);
+        data.values[index] = use_default
+                                 ? runtime.default_locale_monetary.values[index]
+                                 : use_static
+                                       ? runtime.static_locale_monetary.values[index]
+                                       : regular;
+      }
+    }
+    release_locale_monetary_data(mode == 0 ? nullptr : &data);
+  } else if (operation.rfind("setOnexitState:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(15), 16, ':');
+    onexit_storage = {buffer.data() + fields[0], buffer.data() + fields[1]};
+  } else if (operation.rfind("setMemorySize:", 0) == 0) {
+    onexit_memory_size = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(14), nullptr, 16));
+  } else if (operation.rfind("appendOnexit:", 0) == 0) {
+    add_return(append_onexit_handler(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(13), nullptr, 16))));
+  } else if (operation == "onexitState") {
+    const auto allocation = onexit_storage.allocation == nullptr ? 0xFFFFFFFFU
+        : static_cast<std::uint32_t>(
+              static_cast<std::uint8_t*>(onexit_storage.allocation) -
+              buffer.data());
+    const auto cursor = onexit_storage.cursor == nullptr ? 0xFFFFFFFFU
+        : static_cast<std::uint32_t>(
+              static_cast<std::uint8_t*>(onexit_storage.cursor) -
+              buffer.data());
+    std::uint32_t last = 0;
+    if (onexit_storage.cursor != nullptr &&
+        onexit_storage.cursor > onexit_storage.allocation) {
+      std::memcpy(&last, static_cast<std::uint8_t*>(onexit_storage.cursor) - 4,
+                  sizeof(last));
+    }
+    add_event("onexit-state:" + hex32(allocation) + ':' + hex32(cursor) +
+              ':' + hex32(last));
   } else if (operation.rfind("freeActual:", 0) == 0) {
     const auto offset = static_cast<std::uint32_t>(
         std::stoul(operation.substr(11), nullptr, 16));
@@ -1031,6 +1100,9 @@ inline std::string run(const RuntimeVector& vector) {
   detail::heap_size_result = 0;
   detail::locale_info_result = 0;
   detail::locale_info_text.fill('\0');
+  detail::onexit_memory_size = 0;
+  detail::reallocation_index = 0;
+  detail::onexit_storage = {};
   detail::cinit_preinitializer_present = 0;
   detail::cinit_results.fill(0);
   detail::cinit_present.fill(0);
@@ -1144,6 +1216,8 @@ inline std::string run(const RuntimeVector& vector) {
   runtime.free = &detail::record_free_memory;
   runtime.get_locale_info = &detail::record_get_locale_info;
   runtime.parse_long = &detail::record_parse_long;
+  runtime.memory_size = &detail::record_runtime_memory_size;
+  runtime.reallocate = &detail::record_reallocation;
   runtime.new_handler_mode = vector.new_handler_mode;
   runtime.expected_cookie = vector.expected_cookie;
   runtime.heap_state = {vector.heap_type, {}, vector.heap_version};
@@ -1158,6 +1232,23 @@ inline std::string run(const RuntimeVector& vector) {
       detail::buffer.data() + 0x300,
       detail::buffer.data() + 0x304,
       detail::buffer.data() + 0x308}};
+  runtime.default_locale_monetary = {{}, {
+      detail::buffer.data() + 0x200,
+      detail::buffer.data() + 0x204,
+      detail::buffer.data() + 0x208,
+      detail::buffer.data() + 0x20C,
+      detail::buffer.data() + 0x210,
+      detail::buffer.data() + 0x214,
+      detail::buffer.data() + 0x218}};
+  runtime.static_locale_monetary = {{}, {
+      detail::buffer.data() + 0x300,
+      detail::buffer.data() + 0x304,
+      detail::buffer.data() + 0x308,
+      detail::buffer.data() + 0x30C,
+      detail::buffer.data() + 0x310,
+      detail::buffer.data() + 0x314,
+      detail::buffer.data() + 0x318}};
+  runtime.onexit_storage = &detail::onexit_storage;
 
   std::size_t start = 0;
   while (start < vector.operations.size()) {

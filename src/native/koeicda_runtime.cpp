@@ -13,6 +13,7 @@ namespace {
 constexpr std::uint32_t kMaximumHeapRequest = 0xFFFFFFE0U;
 
 KoeicdaSbcsState default_sbcs_state{};
+KoeicdaOnexitStorage default_onexit_storage{};
 
 KoeicdaExitHandler __cdecl default_onexit(KoeicdaExitHandler) noexcept {
   return nullptr;
@@ -65,6 +66,14 @@ std::int32_t __cdecl default_parse_long(const char*) noexcept {
   return 0;
 }
 
+std::uint32_t __cdecl default_memory_size(const void*) noexcept {
+  return 0;
+}
+
+void* __cdecl default_reallocate(void* memory, std::uint32_t size) noexcept {
+  return std::realloc(memory, size);
+}
+
 const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit,
     &default_call_new_handler,
@@ -82,6 +91,8 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_free_memory,
     &default_get_locale_info,
     &default_parse_long,
+    &default_memory_size,
+    &default_reallocate,
     0,
     0,
     0,
@@ -95,6 +106,11 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     0,
     {{nullptr, nullptr, nullptr}},
     {{nullptr, nullptr, nullptr}},
+    {{nullptr, nullptr, nullptr},
+     {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr}},
+    {{nullptr, nullptr, nullptr},
+     {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr}},
+    &default_onexit_storage,
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -549,6 +565,55 @@ std::int32_t __cdecl koeicda_ansi_code_page(std::uint32_t locale) noexcept {
   }
   (void)terminating_guard;
   return dependencies.parse_long(text);
+}
+
+// 0x10004B0E releases the seven monetary locale pointers at allocation offsets
+// 0x0C through 0x24, preserving every group or static default alias.
+void __cdecl release_locale_monetary_data(
+    KoeicdaLocaleMonetaryData* data) noexcept {
+  if (data == nullptr) return;
+  for (std::size_t index = 0; index < data->values.size(); ++index) {
+    const void* value = data->values[index];
+    if (value != dependencies.default_locale_monetary.values[index] &&
+        value != dependencies.static_locale_monetary.values[index]) {
+      dependencies.free(const_cast<void*>(value));
+    }
+  }
+}
+
+// 0x10002805 appends the handler at the current cursor. Reallocation grows by
+// the smaller of the current heap size and 0x800 bytes, with a sixteen-byte
+// fallback; failure of both attempts returns zero without changing globals.
+std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept {
+  auto* storage = dependencies.onexit_storage;
+  if (storage == nullptr) return 0;
+  const auto allocation_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(storage->allocation));
+  const auto cursor_address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(storage->cursor));
+  const std::uint32_t size = dependencies.memory_size(storage->allocation);
+  const std::uint32_t required = cursor_address + 4U - allocation_address;
+  if (size < required) {
+    const std::uint32_t growth = size < 0x800U ? size : 0x800U;
+    void* replacement = dependencies.reallocate(
+        storage->allocation, size + growth);
+    if (replacement == nullptr) {
+      replacement = dependencies.reallocate(
+          storage->allocation, size + 0x10U);
+      if (replacement == nullptr) return 0;
+    }
+    const auto cursor_index = static_cast<std::int32_t>(
+        static_cast<std::uint32_t>(cursor_address - allocation_address)) >> 2;
+    storage->allocation = replacement;
+    storage->cursor = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(
+            static_cast<std::uint32_t>(
+                reinterpret_cast<std::uintptr_t>(replacement)) +
+            static_cast<std::uint32_t>(cursor_index) * 4U));
+  }
+  *static_cast<std::uint32_t*>(storage->cursor) = handler;
+  storage->cursor = static_cast<std::uint8_t*>(storage->cursor) + 4;
+  return handler;
 }
 
 }  // namespace caocao::native

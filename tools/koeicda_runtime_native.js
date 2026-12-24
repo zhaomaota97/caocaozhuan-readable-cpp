@@ -22,6 +22,8 @@ let localeResultOffset = 0;
 let heapSizeResult = 0;
 let localeInfoResult = 0;
 let localeInfoText = '';
+let onexitMemorySize = 0;
+let reallocationIndex = 0;
 let cinitInitializerResults = [0, 0, 0];
 let cinitInitializerPresent = [0, 0, 0];
 let cinitFinalizerPresent = [0, 0];
@@ -79,6 +81,12 @@ function stateHash(address, length) {
   return hex32(hash);
 }
 
+function canonicalModuleAddress(address) {
+  const offset = address.sub(base).toInt32();
+  return offset >= 0 && offset < module.size
+      ? hex32(0x10000000 + offset) : null;
+}
+
 function lockSectionOffset(section) {
   if (section.compare(lockStorageBase) >= 0 &&
       section.compare(lockStorageBase.add(36 * 0x18)) < 0) {
@@ -118,12 +126,13 @@ const cookieFailure = new NativeCallback(() => {
   addEvent('cookie-failure');
 }, 'void', [], 'mscdecl');
 const unwind = new NativeCallback((frame, target, record, value) => {
-  addEvent('unwind:' + hex32(frame) + ':' + hex32(target) + ':' +
+  addEvent('unwind:' + hex32(frame) + ':' +
+           (canonicalModuleAddress(target) || hex32(target)) + ':' +
            hex32(record) + ':' + hex32(value));
 }, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
 const localUnwind = new NativeCallback((target, value) => {
-  const targetText = target.compare(ptr(0x10000000)) < 0
-      ? 'stack' : hex32(target);
+  const targetText = canonicalModuleAddress(target) ||
+      (target.compare(ptr(0x10000000)) < 0 ? 'stack' : hex32(target));
   addEvent('local-unwind:' + targetText + ':' + hex32(value));
 }, 'void', ['pointer', 'pointer'], 'mscdecl');
 const xcptFilter = new NativeCallback((exceptionCode, exceptionPointers) => {
@@ -211,6 +220,20 @@ const parseLong = new NativeCallback(text => {
   addEvent('parse-long:' + display);
   return negative ? (-value) | 0 : value;
 }, 'int', ['pointer'], 'mscdecl');
+const memorySize = new NativeCallback(pointer => {
+  addEvent('memory-size:' +
+           hex32(pointer.sub(currentBuffer).toInt32()));
+  return onexitMemorySize >>> 0;
+}, 'uint32', ['pointer'], 'mscdecl');
+const reallocate = new NativeCallback((pointer, size) => {
+  addEvent('realloc:' + hex32(pointer.sub(currentBuffer).toInt32()) + ':' +
+           hex32(size));
+  const index = reallocationIndex++;
+  if (index >= currentVector.allocationResults.length) return ptr(0);
+  const result = currentVector.allocationResults[index] >>> 0;
+  return result !== 0 && result < currentBufferSize
+      ? currentBuffer.add(result) : ptr(result);
+}, 'pointer', ['pointer', 'uint32'], 'mscdecl');
 const preinitializer = new NativeCallback(mode => {
   addEvent('preinitializer:' + hex32(mode));
 }, 'void', ['int'], 'mscdecl');
@@ -521,6 +544,20 @@ const releaseLocaleNumeric = new NativeFunction(
     base.add(0x4aaf), 'void', ['pointer'], 'mscdecl');
 const koeicdaAnsiCodePage = new NativeFunction(
     base.add(0x5a39), 'int', ['uint32'], 'mscdecl');
+const releaseLocaleMonetary = new NativeFunction(
+    base.add(0x4b0e), 'void', ['pointer'], 'mscdecl');
+const appendOnexitThunk = Memory.alloc(16);
+appendOnexitThunk.writeByteArray([
+  0x57,                   // push edi
+  0x8b, 0x7c, 0x24, 0x08, // mov edi, [esp + 8]
+  0xb8, 0, 0, 0, 0,       // mov eax, 0x10002805
+  0xff, 0xd0,             // call eax
+  0x5f,                   // pop edi
+  0xc3,                   // ret
+]);
+appendOnexitThunk.add(6).writeU32(base.add(0x2805).toUInt32());
+const appendOnexit = new NativeFunction(
+    appendOnexitThunk, 'uint32', ['uint32'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -543,7 +580,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 localUnwindFromFrame, asciiStricmp, asciiStrnicmp,
                 koeicdaFree, koeicdaCalloc, koeicdaHeapAlloc,
                 koeicdaMemorySize, releaseLocaleNumeric,
-                koeicdaAnsiCodePage);
+                koeicdaAnsiCodePage, releaseLocaleMonetary,
+                appendOnexitThunk, appendOnexit);
 
 try {
   const heap = base.add(0x8920);
@@ -562,6 +600,8 @@ try {
   const exceptionContextFrame = base.add(0x854c);
   const nativeHeapHandle = base.add(0x9000);
   const nativeHeapMode = base.add(0x9004);
+  const onexitAllocation = base.add(0x9128);
+  const onexitCursor = base.add(0x9124);
   const ioBlockSlots = [];
   for (let offset = 0; offset < 0x100; offset += 4) {
     ioBlockSlots.push(base.add(0x9020 + offset));
@@ -822,6 +862,53 @@ try {
         }
       }
       releaseLocaleNumeric(mode === 0 ? ptr(0) : data);
+    } else if (operation.startsWith('localeMonetary:')) {
+      const mode = parseInt(operation.slice(15), 16);
+      const data = currentBuffer.add(0x160);
+      if (mode !== 0) {
+        const group = base.add(0x87bc).readPointer();
+        for (let index = 0; index < 7; index += 1) {
+          const regular = currentBuffer.add(0x140 + index * 4);
+          const useStatic = mode === 3 || (mode === 4 && index % 2 !== 0);
+          const useDefault = mode === 2 || (mode === 4 && index % 2 === 0);
+          data.add(0xc + index * 4).writePointer(
+              useDefault ? group.add(0xc + index * 4).readPointer()
+                         : useStatic
+                               ? base.add(0x8798 + index * 4).readPointer()
+                               : regular);
+        }
+      }
+      releaseLocaleMonetary(mode === 0 ? ptr(0) : data);
+    } else if (operation.startsWith('setOnexitState:')) {
+      const fields = operation.slice(15).split(':').map(
+          value => parseInt(value, 16));
+      onexitAllocation.writePointer(currentBuffer.add(fields[0]));
+      onexitCursor.writePointer(currentBuffer.add(fields[1]));
+    } else if (operation.startsWith('setMemorySize:')) {
+      onexitMemorySize = parseInt(operation.slice(14), 16) >>> 0;
+    } else if (operation.startsWith('appendOnexit:')) {
+      Interceptor.replace(base.add(0x48a9), memorySize);
+      Interceptor.replace(base.add(0x46fc), reallocate);
+      Interceptor.revert(base.add(0x2805));
+      try {
+        addReturn(hex32(appendOnexit(
+            parseInt(operation.slice(13), 16) >>> 0)));
+      } finally {
+        Interceptor.revert(base.add(0x46fc));
+        Interceptor.revert(base.add(0x48a9));
+        Interceptor.replace(base.add(0x2805), onexitLocked);
+      }
+    } else if (operation === 'onexitState') {
+      const allocation = onexitAllocation.readPointer();
+      const cursor = onexitCursor.readPointer();
+      let last = 0;
+      if (!cursor.isNull() && cursor.compare(allocation) > 0) {
+        last = cursor.sub(4).readU32();
+      }
+      addEvent('onexit-state:' +
+               hex32(allocation.sub(currentBuffer).toInt32()) + ':' +
+               hex32(cursor.sub(currentBuffer).toInt32()) + ':' +
+               hex32(last));
     } else if (operation.startsWith('freeActual:')) {
       const offset = parseInt(operation.slice(11), 16) >>> 0;
       Interceptor.revert(base.add(0x18d4));
@@ -878,6 +965,8 @@ try {
     heapSizeResult = 0;
     localeInfoResult = 0;
     localeInfoText = '';
+    onexitMemorySize = 0;
+    reallocationIndex = 0;
     cinitInitializerResults = [0, 0, 0];
     cinitInitializerPresent = [0, 0, 0];
     cinitFinalizerPresent = [0, 0];
@@ -935,6 +1024,8 @@ try {
     for (const entry of cinitFinalizers) entry.writePointer(ptr(0));
     tlsIndexSlot.writeU32(tlsIndex);
     nativeHeapMode.writeU32(0);
+    onexitAllocation.writePointer(ptr(0));
+    onexitCursor.writePointer(ptr(0));
     initializeCriticalSectionCache.writePointer(ptr(0));
     for (const slot of ioBlockSlots) slot.writePointer(ptr(0));
     for (let index = 0; index < 36; index += 1) {
@@ -1240,10 +1331,12 @@ try {
         }
       } else if (operation === "ptdState") {
         const record = buffer.add(0x280);
+        const freeInitializer = record.add(0x54).readU32();
         addEvent('ptd-state:' + hex32(record.readU32()) + ':' +
                  hex32(record.add(4).readU32()) + ':' +
                  hex32(record.add(0x14).readU32()) + ':' +
-                 hex32(record.add(0x54).readU32()));
+                 (canonicalModuleAddress(ptr(freeInitializer)) ||
+                  hex32(freeInitializer)));
       } else if (operation.startsWith("setThreadRecord:")) {
         threadRecordOffset = parseInt(operation.slice(16), 16) >>> 0;
         tlsRecordOffset = threadRecordOffset;

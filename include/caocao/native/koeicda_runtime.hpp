@@ -38,6 +38,8 @@ using KoeicdaRuntimeLockEntry = void(__cdecl*)(int) noexcept;
 using KoeicdaFreeMemoryEntry = void(__cdecl*)(void*) noexcept;
 using KoeicdaLocaleInfoEntry = int(__stdcall*)(std::uint32_t, std::uint32_t, char*, int) noexcept;
 using KoeicdaAsciiToLongEntry = std::int32_t(__cdecl*)(const char*) noexcept;
+using KoeicdaMemorySizeEntry = std::uint32_t(__cdecl*)(const void*) noexcept;
+using KoeicdaReallocationEntry = void*(__cdecl*)(void*, std::uint32_t) noexcept;
 
 struct KoeicdaSmallBlockState {
   std::uint32_t count;
@@ -52,6 +54,19 @@ struct KoeicdaExceptionContext {
 
 struct KoeicdaLocaleNumericData {
   std::array<const void*, 3> values;
+};
+
+struct KoeicdaLocaleMonetaryData {
+  std::array<const void*, 3> reserved;
+  std::array<const void*, 7> values;
+};
+
+static_assert(offsetof(KoeicdaLocaleMonetaryData, values) == 0xC);
+static_assert(sizeof(KoeicdaLocaleMonetaryData) == 0x28);
+
+struct KoeicdaOnexitStorage {
+  void* allocation;
+  void* cursor;
 };
 
 struct KoeicdaRuntimeDependencies {
@@ -71,6 +86,8 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaFreeMemoryEntry free;
   KoeicdaLocaleInfoEntry get_locale_info;
   KoeicdaAsciiToLongEntry parse_long;
+  KoeicdaMemorySizeEntry memory_size;
+  KoeicdaReallocationEntry reallocate;
   std::uint32_t new_handler_mode;
   std::uint32_t expected_cookie;
   std::uint32_t multibyte_initialized;
@@ -84,6 +101,9 @@ struct KoeicdaRuntimeDependencies {
   std::uint32_t runtime_heap_mode;
   KoeicdaLocaleNumericData default_locale_numeric;
   KoeicdaLocaleNumericData static_locale_numeric;
+  KoeicdaLocaleMonetaryData default_locale_monetary;
+  KoeicdaLocaleMonetaryData static_locale_monetary;
+  KoeicdaOnexitStorage* onexit_storage;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -194,5 +214,14 @@ void __cdecl release_locale_numeric_data(
 // Native entry 0x10005A39: read the locale's default paper size and parse it
 // as a decimal long, returning -1 when the locale query fails.
 std::int32_t __cdecl koeicda_ansi_code_page(std::uint32_t locale) noexcept;
+
+// Native entry 0x10004B0E: release the seven monetary locale pointers while
+// preserving the runtime-owned defaults.
+void __cdecl release_locale_monetary_data(
+    KoeicdaLocaleMonetaryData* data) noexcept;
+
+// Native entry 0x10002805: append an exit handler, growing the fixed global
+// handler vector by up to 0x800 bytes when its cursor reaches the end.
+std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept;
 
 }  // namespace caocao::native
