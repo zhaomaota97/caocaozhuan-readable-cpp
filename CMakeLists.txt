@@ -358,6 +358,7 @@ add_library(caocao_core
   src/native/initialize_action_visual_layout.cpp
   src/native/initialize_action_slot_layout.cpp
   src/native/prepare_action_choice_presentation.cpp
+  src/native/apply_action_cost_preview.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
   src/native/scene_resource_selection.cpp
@@ -3880,6 +3881,21 @@ if(BUILD_TESTING)
   target_link_libraries(prepare_action_choice_presentation_probe
     PRIVATE caocao_core)
   target_include_directories(prepare_action_choice_presentation_probe
+    PRIVATE tests/support)
+
+  add_executable(apply_action_cost_preview_test
+    tests/apply_action_cost_preview_test.cpp)
+  target_link_libraries(apply_action_cost_preview_test PRIVATE caocao_core)
+  target_include_directories(apply_action_cost_preview_test
+    PRIVATE tests/support)
+  add_test(NAME apply_action_cost_preview
+    COMMAND apply_action_cost_preview_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/apply_action_cost_preview.tsv)
+
+  add_executable(apply_action_cost_preview_probe
+    tests/support/apply_action_cost_preview_probe.cpp)
+  target_link_libraries(apply_action_cost_preview_probe PRIVATE caocao_core)
+  target_include_directories(apply_action_cost_preview_probe
     PRIVATE tests/support)
 
   add_executable(initialize_action_visual_layout_probe

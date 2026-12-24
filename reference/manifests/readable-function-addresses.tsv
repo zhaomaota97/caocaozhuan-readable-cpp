@@ -1378,3 +1378,4 @@ address	name
 0X00423D6C	initialize_action_visual_layout
 0X00423960	initialize_action_slot_layout
 0X004224A8	prepare_action_choice_presentation
+0X00422F0D	apply_action_cost_preview

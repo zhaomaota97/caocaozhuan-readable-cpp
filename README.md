@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-seven of 2,968 behaviour-bearing native
+Two thousand six hundred eighty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 281 functions: 62 in the main module, 108 in
+The remaining inventory is 280 functions: 61 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -123,12 +123,30 @@ pointer identity and final candidate byte matches the original executable.
 Output SHA-256 is
 `bd1370fd25f0d983ac2b9ae3c500649d031d52d61eee6fca6a9dea0216de13b6`.
 
+The selected-action cost preview `apply_action_cost_preview` passes 20 native
+snapshots. Coverage includes disabled activation, all default speed/movement
+relations, marker divisors with and without remainders, the 0x14 and 0x16
+clamp and repeated-read paths, signed threshold comparisons, 32-bit wrapped
+differences, the FF class fallback, and independent score caps and digit
+updates. Every ordered dependency call, full argument, pointer identity, card
+delta, cap value and final action toggle matches the original executable.
+Output SHA-256 is
+`949581afe0da514e4de76c8ccb007a4255c855ad42e1c9d314b99b191c393422`.
+
 ```powershell
 python tools\run_prepare_action_choice_presentation_differential.py `
   --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\prepare_action_choice_presentation_probe.exe `
   --output verification\prepare-action-choice-presentation.json
+```
+
+```powershell
+python tools\run_apply_action_cost_preview_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\apply_action_cost_preview_probe.exe `
+  --output verification\apply-action-cost-preview.json
 ```
 
 The startup interaction loop `run_startup_interaction_loop` passes fourteen
