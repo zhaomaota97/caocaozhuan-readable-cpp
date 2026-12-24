@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred fifty of 2,968 behaviour-bearing native
+Two thousand eight hundred fifty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 118 functions: 108 in `AutoDLL.dll` and 10 in
+The remaining inventory is 117 functions: 108 in `AutoDLL.dll` and 9 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -319,6 +319,24 @@ python tools\run_koeicda_dll_main_crt_startup_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_dll_main_crt_startup_probe.exe `
   --output reference\manifests\koeicda-dll-main-crt-startup-differential.json
+```
+
+The Koeicda I/O initializer `__ioinit` is differential-verified with thirteen
+native snapshots. Coverage includes ordinary standard streams, inherited
+handle filtering, pipe inheritance without a file-type query, growth across the
+first 32-entry block, growth allocation failure, the full 0x800-entry capacity
+boundary, first-allocation failure, and critical-section failures during both
+inherited and standard-stream setup. The CRT process initializer now calls this
+differential-verified implementation instead of its temporary success stub.
+All snapshots match with output SHA-256
+`d2dc73fb23b9cdc8a9c8cca065a450df9fcf6a6efa30438819a1486991830a24`.
+
+```powershell
+python tools\run_koeicda_io_init_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_io_init_probe.exe `
+  --output reference\manifests\koeicda-io-init-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

@@ -5,6 +5,7 @@
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_environment_strings.hpp>
 #include <caocao/native/koeicda_exit.hpp>
+#include <caocao/native/koeicda_io_init.hpp>
 #include <caocao/native/koeicda_multithreading.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 
@@ -94,7 +95,7 @@ KoeicdaCrtInitDependencies make_default_dependencies() noexcept {
       &initialize_runtime_checks,
       &default_get_command_line,
       &convert_koeicda_environment_strings,
-      []() noexcept { return 0; },
+      &initialize_io_streams,
       &initialize_koeicda_argument_vector,
       &default_initialize_environment,
       &run_c_initializers,

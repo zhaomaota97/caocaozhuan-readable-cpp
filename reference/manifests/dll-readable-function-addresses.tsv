@@ -69,6 +69,7 @@ Koeicda.dll	0X10001478	run_c_initializers
 Koeicda.dll	0X100015CE	terminate_thread_local_state
 Koeicda.dll	0X100017B6	release_thread_data
 Koeicda.dll	0X10001BFE	terminate_io_streams
+Koeicda.dll	0X10001A00	initialize_io_streams
 Koeicda.dll	0X100020E3	initialize_runtime_heap
 Koeicda.dll	0X10002134	terminate_runtime_heap
 Koeicda.dll	0X100015FE	get_thread_data_record
