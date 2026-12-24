@@ -1,0 +1,6 @@
+name	fls_index	data_state	get_state
+disabled	ffffffff	explicit	hit
+implicit-current	4	implicit	hit
+explicit-current	9	explicit	miss
+implicit-empty	2	implicit	miss
+disabled-explicit	ffffffff	explicit	miss

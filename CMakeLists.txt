@@ -52,6 +52,7 @@ add_library(caocao_core
   src/native/autodll_crt_memory.cpp
   src/native/autodll_locale.cpp
   src/native/autodll_locale_cleanup.cpp
+  src/native/autodll_thread_cleanup.cpp
   src/native/autodll_runtime_diagnostics.cpp
   src/native/autodll_runtime_banner.cpp
   src/native/autodll_exception_context.cpp
@@ -7370,6 +7371,17 @@ if(BUILD_TESTING)
   add_executable(autodll_locale_cleanup_probe
     tests/support/autodll_locale_cleanup_probe.cpp)
   target_link_libraries(autodll_locale_cleanup_probe PRIVATE caocao_core)
+
+  add_executable(autodll_thread_cleanup_test
+    tests/autodll_thread_cleanup_test.cpp)
+  target_link_libraries(autodll_thread_cleanup_test PRIVATE caocao_core)
+  add_test(NAME autodll_thread_cleanup
+    COMMAND autodll_thread_cleanup_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_thread_cleanup.tsv)
+
+  add_executable(autodll_thread_cleanup_probe
+    tests/support/autodll_thread_cleanup_probe.cpp)
+  target_link_libraries(autodll_thread_cleanup_probe PRIVATE caocao_core)
 
   add_executable(autodll_stack_probe_test
     tests/autodll_stack_probe_test.cpp)
