@@ -17,6 +17,7 @@ FUNCTIONS = [
     '0x10002041', '0x100020C9', '0x10002AF2', '0x100028DF',
     '0x10002ABA', '0x10002F7E', '0x100028E5', '0x10003AC8',
     '0x10003C66', '0x10003C92', '0x100046E5', '0x10005EDE',
+    '0x10003AF0', '0x10003CC0', '0x10003DB0', '0x10004590',
 ]
 
 
@@ -53,6 +54,7 @@ def run_native(vectors, host, dll):
   finished = threading.Event()
   payloads = []
   errors = []
+  progress = []
 
   def on_message(message, _data):
     if message.get('type') == 'error':
@@ -64,6 +66,8 @@ def run_native(vectors, host, dll):
       if 'error' in payload:
         errors.append(payload['error'])
         finished.set()
+      elif 'progress' in payload:
+        progress.append(payload['progress'])
       elif payload.get('done'):
         payloads.append(payload)
         finished.set()
@@ -78,11 +82,18 @@ def run_native(vectors, host, dll):
     session = device.attach(pid)
     script = session.create_script(source)
     script.on('message', on_message)
-    script.load()
+    try:
+      script.load()
+    except frida.TransportError as error:
+      raise RuntimeError('native worker crashed after vector: %s (%s)' %
+                         (progress[-1] if progress else '<none>', error))
     if not finished.wait(30):
       raise RuntimeError('Koeicda runtime differential worker timed out')
     if errors:
       raise RuntimeError(errors[0])
+    if not payloads:
+      raise RuntimeError('native worker stopped after vector: %s' %
+                         (progress[-1] if progress else '<none>'))
     return payloads[0]['rows']
   finally:
     if session is not None:

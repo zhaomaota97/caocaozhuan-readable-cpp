@@ -78,6 +78,7 @@ inline std::string events;
 inline std::string returns;
 inline const RuntimeVector* current = nullptr;
 inline std::size_t allocation_index = 0;
+inline std::array<std::uint8_t, 64> buffer{};
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -98,6 +99,12 @@ inline void add_event(const std::string& event) {
 inline void add_return(std::uint32_t value) {
   if (!returns.empty()) returns += ',';
   returns += hex32(value);
+}
+
+inline void add_buffer_result(const void* result) {
+  const auto offset = static_cast<const std::uint8_t*>(result) -
+                      detail::buffer.data();
+  add_return(static_cast<std::uint32_t>(offset));
 }
 
 inline void __cdecl record_unlock(int number) noexcept {
@@ -192,6 +199,43 @@ inline void call_operation(const std::string& operation) {
     reset_sbcs_state();
   } else if (operation == "rtc") {
     initialize_runtime_checks();
+  } else if (operation.rfind("bytes:", 0) == 0) {
+    const auto separator = operation.find(':', 6);
+    const auto offset = static_cast<std::size_t>(std::stoul(
+        operation.substr(6, separator - 6), nullptr, 16));
+    const auto bytes = operation.substr(separator + 1);
+    if ((bytes.size() & 1U) != 0) {
+      throw std::runtime_error("invalid buffer bytes");
+    }
+    for (std::size_t index = 0; index < bytes.size(); index += 2) {
+      buffer[offset + index / 2] = static_cast<std::uint8_t>(std::stoul(
+          bytes.substr(index, 2), nullptr, 16));
+    }
+  } else if (operation == "snapshot") {
+    std::string bytes;
+    bytes.reserve(buffer.size() * 2);
+    for (const auto value : buffer) bytes += hex32(value).substr(6);
+    add_event("buffer:" + bytes);
+  } else if (operation.rfind("memset:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(7), 16, ':');
+    if (fields.size() != 3) throw std::runtime_error("invalid memset vector");
+    add_buffer_result(koeicda_fill_memory(
+        buffer.data() + fields[0], static_cast<int>(fields[1]), fields[2]));
+  } else if (operation.rfind("strcat:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(7), 16, ':');
+    if (fields.size() != 2) throw std::runtime_error("invalid strcat vector");
+    add_buffer_result(koeicda_concatenate_string(
+        buffer.data() + fields[0],
+        reinterpret_cast<const char*>(buffer.data() + fields[1])));
+  } else if (operation.rfind("strlen:", 0) == 0) {
+    add_return(koeicda_string_length(reinterpret_cast<const char*>(
+        buffer.data() + std::stoul(operation.substr(7), nullptr, 16))));
+  } else if (operation.rfind("strncpy:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 3) throw std::runtime_error("invalid strncpy vector");
+    add_buffer_result(koeicda_copy_string_bounded(
+        buffer.data() + fields[0],
+        reinterpret_cast<const char*>(buffer.data() + fields[1]), fields[2]));
   } else {
     throw std::runtime_error("unknown runtime operation: " + operation);
   }
@@ -205,6 +249,10 @@ inline std::string run(const RuntimeVector& vector) {
   detail::returns.clear();
   detail::allocation_index = 0;
   detail::current = &vector;
+  for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
+    detail::buffer[offset] = static_cast<std::uint8_t>(
+        offset * 0x25U + 0x11U);
+  }
 
   KoeicdaSbcsState state{};
   state.bytes.fill(0xA5);

@@ -67,6 +67,15 @@ void* __cdecl malloc_with_runtime_new_mode(std::uint32_t size) noexcept;
 // a mismatch transfers control to the cookie-failure reporter.
 void __fastcall verify_security_cookie(void* cookie) noexcept;
 
+// Native entries 0x10003AF0, 0x10003CC0, 0x10003DB0 and 0x10004590.
+void* __cdecl koeicda_fill_memory(
+    void* destination, int value, std::uint32_t count) noexcept;
+void* __cdecl koeicda_concatenate_string(
+    void* destination, const char* source) noexcept;
+std::uint32_t __cdecl koeicda_string_length(const char* source) noexcept;
+void* __cdecl koeicda_copy_string_bounded(
+    void* destination, const char* source, std::uint32_t count) noexcept;
+
 // Native entry 0x10005EDE: import thunk for RtlUnwind.
 void __stdcall rtl_unwind_thunk(
     void* target_frame, void* target_ip, void* exception_record,

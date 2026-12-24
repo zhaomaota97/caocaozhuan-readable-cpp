@@ -23,6 +23,14 @@ function addReturn(value) {
   returns += value;
 }
 
+function bytesHex(address, length) {
+  let result = '';
+  for (let offset = 0; offset < length; offset += 1) {
+    result += address.add(offset).readU8().toString(16).padStart(2, '0');
+  }
+  return result;
+}
+
 function stateHash(address, length) {
   let hash = 2166136261;
   for (let offset = 0; offset < length; offset += 1) {
@@ -90,11 +98,21 @@ const verifySecurityCookie = new NativeFunction(
 const rtlUnwindThunk = new NativeFunction(
     base.add(0x5ede), 'void',
     ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
+const fillMemory = new NativeFunction(
+    base.add(0x3af0), 'pointer', ['pointer', 'int', 'uint32'], 'mscdecl');
+const concatenateString = new NativeFunction(
+    base.add(0x3cc0), 'pointer', ['pointer', 'pointer'], 'mscdecl');
+const stringLength = new NativeFunction(
+    base.add(0x3db0), 'uint32', ['pointer'], 'mscdecl');
+const copyStringBounded = new NativeFunction(
+    base.add(0x4590), 'pointer',
+    ['pointer', 'pointer', 'uint32'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, registerExitHandler, callNewHandler,
                allocateWithNewHandler, mallocWithRuntimeNewMode,
-               verifySecurityCookie, rtlUnwindThunk);
+               verifySecurityCookie, rtlUnwindThunk, fillMemory, concatenateString,
+               stringLength, copyStringBounded);
 
 try {
   const heap = base.add(0x8920);
@@ -105,9 +123,15 @@ try {
 
   const rows = vectors.map(vector => {
     currentVector = vector;
+    send({progress: vector.name});
     events = '';
     returns = '';
     allocationIndex = 0;
+
+    const buffer = Memory.alloc(64);
+    for (let offset = 0; offset < 64; offset += 1) {
+      buffer.add(offset).writeU8((offset * 0x25 + 0x11) & 0xff);
+    }
 
     heap.writeU32(vector.heapType >>> 0);
     heap.add(0xc).writeU32(vector.heapVersion >>> 0);
@@ -151,17 +175,51 @@ try {
         resetSbcsState();
       } else if (operation === 'rtc') {
         initializeRuntimeChecks();
+      } else if (operation.startsWith('bytes:')) {
+        const fields = operation.slice(6).split(':');
+        const offset = parseInt(fields[0], 16);
+        const bytes = fields[1];
+        for (let index = 0; index < bytes.length; index += 2) {
+          buffer.add(offset + index / 2).writeU8(
+              parseInt(bytes.slice(index, index + 2), 16));
+        }
+      } else if (operation === 'snapshot') {
+        addEvent('buffer:' + bytesHex(buffer, 64));
+      } else if (operation.startsWith('memset:')) {
+        const fields = operation.slice(7).split(':');
+        const result = fillMemory(
+            buffer.add(parseInt(fields[0], 16)),
+            parseInt(fields[1], 16), parseInt(fields[2], 16));
+        addReturn(hex32(result.sub(buffer).toInt32()));
+      } else if (operation.startsWith('strcat:')) {
+        const fields = operation.slice(7).split(':');
+        const result = concatenateString(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)));
+        addReturn(hex32(result.sub(buffer).toInt32()));
+      } else if (operation.startsWith('strlen:')) {
+        addReturn(hex32(stringLength(
+            buffer.add(parseInt(operation.slice(7), 16)))));
+      } else if (operation.startsWith('strncpy:')) {
+        const fields = operation.slice(8).split(':');
+        const result = copyStringBounded(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)),
+            parseInt(fields[2], 16));
+        addReturn(hex32(result.sub(buffer).toInt32()));
       } else {
         throw new Error('unknown operation: ' + operation);
       }
     }
 
-    return vector.name + ' returns=' +
+    const row = vector.name + ' returns=' +
         (returns.length ? returns : '-') + ' events=' + events +
         ' state=heap:' + hex32(heap.readU32()) + ':' +
         hex32(heap.add(0xc).readU32()) + ',sbcs:' +
         stateHash(sbcs, 0x130) +
         ':';
+    send({progress: vector.name + ':done'});
+    return row;
   });
   send({done: true, rows});
 } catch (error) {

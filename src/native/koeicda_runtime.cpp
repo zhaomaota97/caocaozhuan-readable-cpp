@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <limits>
 
 namespace caocao::native {
@@ -143,6 +144,60 @@ void __fastcall verify_security_cookie(void* cookie) noexcept {
       static_cast<std::uintptr_t>(dependencies.expected_cookie)) {
     dependencies.report_cookie_failure();
   }
+}
+
+// 0x10003AF0 fills count bytes with the low byte of value. A zero count
+// returns the destination without touching memory.
+void* __cdecl koeicda_fill_memory(
+    void* destination, int value, std::uint32_t count) noexcept {
+  if (count == 0) return destination;
+  return std::memset(destination, value & 0xFF, count);
+}
+
+// 0x10003CC0 scans to the destination terminator, appends the source through
+// its terminating NUL, then returns the original destination.
+void* __cdecl koeicda_concatenate_string(
+    void* destination, const char* source) noexcept {
+  auto* output = static_cast<char*>(destination);
+  while (*output != '\0') ++output;
+  do {
+    *output = *source;
+    ++output;
+    ++source;
+  } while (source[-1] != '\0');
+  return destination;
+}
+
+// 0x10003DB0 scans bytewise until NUL and returns a 32-bit length.
+std::uint32_t __cdecl koeicda_string_length(const char* source) noexcept {
+  const char* cursor = source;
+  while (*cursor != '\0') ++cursor;
+  return static_cast<std::uint32_t>(cursor - source);
+}
+
+// 0x10004590 copies up to count bytes. If the source terminates first, the
+// remaining destination bytes are zero-filled; otherwise no terminator is
+// appended. The original destination is returned in either case.
+void* __cdecl koeicda_copy_string_bounded(
+    void* destination, const char* source, std::uint32_t count) noexcept {
+  if (count == 0) return destination;
+  auto* output = static_cast<char*>(destination);
+  while (count != 0) {
+    const char value = *source;
+    ++source;
+    *output = value;
+    ++output;
+    --count;
+    if (value == '\0') {
+      while (count != 0) {
+        *output = '\0';
+        ++output;
+        --count;
+      }
+      break;
+    }
+  }
+  return destination;
 }
 
 // 0x10005EDE forwards all four stdcall arguments to RtlUnwind.
