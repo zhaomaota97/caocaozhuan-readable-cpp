@@ -1407,4 +1407,5 @@ address	name
 0X0043D538	select_action_target_and_apply_movement
 0X0044DA7A	assign_battle_action_order
 0X004655E5	render_battle_status_row
+0X00465A40	refresh_battle_status_action_list
 0X00465FF9	layout_battle_status_window

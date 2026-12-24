@@ -12465,3 +12465,25 @@ python tools\run_battle_status_window_layout_differential.py `
   --output verification\battle-status-window-layout.json
 ```
 
+The battle status-action-list suite isolates `0x00465A40` with six native
+snapshots. It redirects layout assignment, list messages, action-class and
+action-index queries, class validation, coordinate lookup, four-direction
+neighbor generation, coordinate copying, tile occupancy, all 68 candidate
+slots, class limits, action insertion and dispatch, action text, score and unit
+fields, the status-window layout and its two dialog-item moves. Coverage
+includes both status modes, no candidates, selected-unit-only actions, all four
+neighbor directions with an occupant merge, slot `0x43`, and the native
+score/field storage order. Native execution exposed that the four-direction
+scan always steps from the selected unit's original coordinate pair; the
+neighbor result is copied into a separate pair and must not become the next
+direction's origin. Output SHA-256 is
+`f0856746977ec67622b454fabca66047c158ba5388b9b41cb7af68588866a777`.
+
+```powershell
+python tools\run_battle_status_action_list_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_status_action_list_probe.exe `
+  --output verification\battle-status-action-list.json
+```
+
