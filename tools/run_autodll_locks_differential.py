@@ -15,6 +15,7 @@ DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'autodll_locks.tsv'
 NATIVE_SOURCE = ROOT / 'tools' / 'autodll_locks_native.js'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 FUNCTIONS = [
+    '0x10001613', '0x10002841', '0x1000288A',
     '0x100028DF', '0x1000161C', '0x10001966', '0x10001972',
     '0x10001AEC', '0x10001BB4', '0x1000298B', '0x10002A9F',
     '0x10002C7A', '0x1000313E', '0x10003E1D', '0x10004A24',

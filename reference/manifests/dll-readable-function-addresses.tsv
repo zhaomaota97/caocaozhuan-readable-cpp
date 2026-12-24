@@ -151,3 +151,7 @@ AutoDLL.dll	0X10002C83	translate_autodll_exception_code
 AutoDLL.dll	0X10003165	initialize_autodll_record_arena
 AutoDLL.dll	0X10003DAB	allocate_autodll_runtime_block
 AutoDLL.dll	0X10003E26	allocate_autodll_block_with_retry
+AutoDLL.dll	0X10001613	acquire_autodll_lock_8
+AutoDLL.dll	0X10002841	initialize_autodll_lock_table
+AutoDLL.dll	0X1000288A	destroy_autodll_lock_table
+AutoDLL.dll	0X10002A6D	query_autodll_exception_status_under_lock

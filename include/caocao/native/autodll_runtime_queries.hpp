@@ -41,5 +41,7 @@ void __fastcall verify_autodll_security_cookie(
     const void* cookie) noexcept;
 std::uint32_t __cdecl convert_autodll_exception_status(
     std::uint32_t exception_code) noexcept;
+std::uint32_t __cdecl query_autodll_exception_status_under_lock(
+    std::uint32_t exception_code) noexcept;
 
 }  // namespace caocao::native

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'autodll_runtime_queries.tsv'
 NATIVE_SOURCE = ROOT / 'tools' / 'autodll_runtime_queries_native.js'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
-FUNCTIONS = ['0x100017B0', '0x1000228E', '0x10002AA5',
+FUNCTIONS = ['0x100017B0', '0x1000228E', '0x10002A6D', '0x10002AA5',
              '0x100031AD', '0x100048A5']
 
 

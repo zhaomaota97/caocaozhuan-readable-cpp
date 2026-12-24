@@ -5,12 +5,16 @@ const vectors = __VECTORS__;
 const module = Module.load(dllPath);
 const base = module.base;
 const leaveCriticalSectionSlot = base.add(0x709c);
+const deleteCriticalSectionSlot = base.add(0x7070);
 const rtlUnwindSlot = base.add(0x70bc);
 const lockTableBase = base.add(0x91c0);
+const lockStorageBase = base.add(0xa2a0);
 const keepAlive = [];
 let currentBuffer = null;
 let events = '';
 let rtlFields = [0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff];
+let initializationPattern = '';
+let initializationIndex = 0;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -29,6 +33,16 @@ function pointerAt(offset) {
   return offset === 0xffffffff ? ptr(0) : currentBuffer.add(offset);
 }
 
+function lockPointerText(pointer) {
+  if (pointer.isNull()) return 'ffffffff';
+  for (let index = 0; index < 36; index += 1) {
+    if (pointer.equals(lockStorageBase.add(index * 0x18))) {
+      return 'storage:' + index.toString();
+    }
+  }
+  return hex32(offsetOf(pointer));
+}
+
 function callWithPatchedPointer(slot, replacement, operation) {
   Memory.protect(slot, Process.pointerSize, 'rwx');
   const original = slot.readPointer();
@@ -41,14 +55,39 @@ function callWithPatchedPointer(slot, replacement, operation) {
 }
 
 const leaveCriticalSection = new NativeCallback(section => {
-  addEvent('leave:' + hex32(offsetOf(section)));
+  addEvent('leave:' + lockPointerText(section));
 }, 'void', ['pointer'], 'stdcall');
+const acquireCriticalSection = new NativeCallback(index => {
+  addEvent('enter:' + hex32(index));
+}, 'void', ['uint32'], 'mscdecl');
+const initializeCriticalSection = new NativeCallback((section, spinCount) => {
+  const succeeds = initializationIndex < initializationPattern.length &&
+                   initializationPattern[initializationIndex++] === '1';
+  addEvent('initialize:' + lockPointerText(section) + ':' +
+           hex32(spinCount) + ':' + (succeeds ? '1' : '0'));
+  return succeeds ? 1 : 0;
+}, 'uint32', ['pointer', 'uint32'], 'mscdecl');
+const deleteCriticalSection = new NativeCallback(section => {
+  addEvent('delete:' + lockPointerText(section));
+}, 'void', ['pointer'], 'stdcall');
+const freeLockStorage = new NativeCallback(allocation => {
+  addEvent('free:' + lockPointerText(allocation));
+}, 'void', ['pointer'], 'mscdecl');
 const rtlUnwind = new NativeCallback((targetFrame, targetIp, record, value) => {
   addEvent('rtl-unwind:' + hex32(offsetOf(targetFrame)) + ':' +
            hex32(offsetOf(targetIp)) + ':' + hex32(offsetOf(record)) + ':' +
            hex32(offsetOf(value)));
 }, 'void', ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
-keepAlive.push(leaveCriticalSection, rtlUnwind);
+keepAlive.push(leaveCriticalSection, acquireCriticalSection,
+               initializeCriticalSection, deleteCriticalSection,
+               freeLockStorage, rtlUnwind);
+
+Interceptor.replace(base.add(0x2994), acquireCriticalSection);
+Interceptor.replace(base.add(0x3d20), initializeCriticalSection);
+Interceptor.replace(base.add(0x1a99), freeLockStorage);
+Memory.protect(deleteCriticalSectionSlot, Process.pointerSize, 'rwx');
+const originalDeleteCriticalSection = deleteCriticalSectionSlot.readPointer();
+deleteCriticalSectionSlot.writePointer(deleteCriticalSection);
 
 const operations = {
   dummy: 0x12a0,
@@ -74,7 +113,8 @@ function lockStateText() {
     if (section.isNull()) continue;
     if (!first) text += ',';
     first = false;
-    text += index.toString() + ':' + hex32(offsetOf(section));
+    text += index.toString() + ':' + lockPointerText(section) + ':' +
+            hex32(lockTableBase.add(index * 8 + 4).readU32());
   }
   if (first) text += 'none';
   return text;
@@ -88,11 +128,27 @@ function callOperation(operation) {
     const index = parseInt(fields[0], 16) >>> 0;
     const offset = parseInt(fields[1], 16) >>> 0;
     lockTableBase.add(index * 8).writePointer(pointerAt(offset));
+  } else if (operation.startsWith('setLockFlags:')) {
+    const fields = operation.slice(13).split(':');
+    const index = parseInt(fields[0], 16) >>> 0;
+    lockTableBase.add(index * 8 + 4).writeU32(parseInt(fields[1], 16) >>> 0);
   } else if (operation.startsWith('releaseIndexed:')) {
     const index = parseInt(operation.slice(15), 16) >>> 0;
     callWithPatchedPointer(leaveCriticalSectionSlot, leaveCriticalSection,
         () => new NativeFunction(base.add(0x28df), 'void', ['uint32'],
                                  'mscdecl')(index));
+  } else if (operation === 'acquireLock8') {
+    new NativeFunction(base.add(0x1613), 'void', [], 'mscdecl')();
+  } else if (operation === 'initLockTable') {
+    initializationPattern = '';
+    initializationIndex = 0;
+  } else if (operation.startsWith('initLockTable:')) {
+    initializationPattern = operation.slice(14);
+    initializationIndex = 0;
+  } else if (operation === 'initializeLockTable') {
+    return new NativeFunction(base.add(0x2841), 'uint32', [], 'mscdecl')();
+  } else if (operation === 'destroyLockTable') {
+    new NativeFunction(base.add(0x288a), 'void', [], 'mscdecl')();
   } else if (Object.prototype.hasOwnProperty.call(operations, operation)) {
     callWithPatchedPointer(leaveCriticalSectionSlot, leaveCriticalSection,
         () => new NativeFunction(base.add(operations[operation]), 'void', [],
@@ -109,22 +165,28 @@ function callOperation(operation) {
   } else {
     throw new Error('unknown AutoDLL lock operation: ' + operation);
   }
+  return 0xffffffff;
 }
 
 try {
   const rows = vectors.map(vector => {
     events = '';
     rtlFields = [0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff];
+    initializationPattern = '';
+    initializationIndex = 0;
     const buffer = Memory.alloc(0x1000);
     currentBuffer = buffer;
     buffer.writeByteArray(new Uint8Array(0x1000).fill(0x5a));
     for (let index = 0; index < 36; index += 1) {
       lockTableBase.add(index * 8).writePointer(ptr(0));
+      lockTableBase.add(index * 8 + 4).writeU32(0);
     }
+    let result = 0xffffffff;
     for (const operation of vector.operations.split(';')) {
-      if (operation.length) callOperation(operation);
+      if (operation.length) result = callOperation(operation);
     }
-    const row = vector.name + ' returns=- events=' + events +
+    const row = vector.name + ' returns=' +
+        (result === 0xffffffff ? '-' : hex32(result)) + ' events=' + events +
         ' state=' + lockStateText();
     send({progress: vector.name + ':done'});
     return row;
@@ -132,4 +194,9 @@ try {
   send({done: true, rows});
 } catch (error) {
   send({error: error.stack || String(error)});
+} finally {
+  deleteCriticalSectionSlot.writePointer(originalDeleteCriticalSection);
+  Interceptor.revert(base.add(0x2994));
+  Interceptor.revert(base.add(0x3d20));
+  Interceptor.revert(base.add(0x1a99));
 }

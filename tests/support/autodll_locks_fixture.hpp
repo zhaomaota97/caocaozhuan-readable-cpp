@@ -48,6 +48,8 @@ inline std::uint32_t rtl_target_frame = 0xFFFFFFFFU;
 inline std::uint32_t rtl_target_ip = 0xFFFFFFFFU;
 inline std::uint32_t rtl_exception_record = 0xFFFFFFFFU;
 inline std::uint32_t rtl_return_value = 0xFFFFFFFFU;
+inline std::string initialization_pattern;
+inline std::size_t initialization_index = 0;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -70,8 +72,43 @@ inline void add_event(const std::string& event) {
   events += event + ';';
 }
 
+inline void __cdecl record_acquire_critical_section(
+    std::uint32_t index) noexcept {
+  add_event("enter:" + hex32(index));
+}
+
+inline std::string lock_pointer_text(void* pointer) {
+  if (pointer != nullptr) {
+    const auto& storage = caocao::native::autodll_lock_dependencies()
+                              .state->section_storage;
+    for (std::size_t slot = 0; slot < storage.size(); ++slot) {
+      if (pointer == storage[slot].data()) {
+        return "storage:" + std::to_string(slot);
+      }
+    }
+  }
+  return hex32(offset_of(pointer));
+}
+
 inline void __stdcall record_leave_critical_section(void* section) noexcept {
-  add_event("leave:" + hex32(offset_of(section)));
+  add_event("leave:" + lock_pointer_text(section));
+}
+
+inline std::uint32_t __cdecl record_initialize_critical_section(
+    void* section, std::uint32_t spin_count) noexcept {
+  const bool succeeds = initialization_index < initialization_pattern.size() &&
+                        initialization_pattern[initialization_index++] == '1';
+  add_event("initialize:" + lock_pointer_text(section) + ':' +
+            hex32(spin_count) + ':' + (succeeds ? "1" : "0"));
+  return succeeds ? 1U : 0U;
+}
+
+inline void __stdcall record_delete_critical_section(void* section) noexcept {
+  add_event("delete:" + lock_pointer_text(section));
+}
+
+inline void __cdecl record_free_lock_storage(void* allocation) noexcept {
+  add_event("free:" + lock_pointer_text(allocation));
 }
 
 inline void __stdcall record_rtl_unwind(
@@ -83,10 +120,23 @@ inline void __stdcall record_rtl_unwind(
             hex32(offset_of(return_value)));
 }
 
-inline void call_operation(const std::string& operation) {
+inline std::uint32_t call_operation(const std::string& operation) {
   using namespace caocao::native;
+  std::uint32_t result = 0xFFFFFFFFU;
   if (operation == "dummy") {
     autodll_dummy_export();
+  } else if (operation == "acquireLock8") {
+    acquire_autodll_lock_8();
+  } else if (operation == "initLockTable") {
+    initialization_pattern.clear();
+    initialization_index = 0;
+  } else if (operation.rfind("initLockTable:", 0) == 0) {
+    initialization_pattern = operation.substr(14);
+    initialization_index = 0;
+  } else if (operation == "initializeLockTable") {
+    result = initialize_autodll_lock_table();
+  } else if (operation == "destroyLockTable") {
+    destroy_autodll_lock_table();
   } else if (operation == "releaseLock8Primary") {
     release_autodll_lock_8();
   } else if (operation == "releaseLock13Primary") {
@@ -125,6 +175,13 @@ inline void call_operation(const std::string& operation) {
     }
     autodll_lock_dependencies().state->entries[index].section =
         pointer_at(offset);
+  } else if (operation.rfind("setLockFlags:", 0) == 0) {
+    const auto separator = operation.find(':', 13);
+    const auto index = static_cast<std::size_t>(std::stoul(
+        operation.substr(13, separator - 13), nullptr, 16));
+    const auto flags = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(separator + 1), nullptr, 16));
+    autodll_lock_dependencies().state->entries[index].flags = flags;
   } else if (operation == "rtlUnwind") {
     autodll_rtl_unwind(pointer_at(rtl_target_frame),
                        pointer_at(rtl_target_ip),
@@ -147,6 +204,7 @@ inline void call_operation(const std::string& operation) {
   } else {
     throw std::runtime_error("unknown AutoDLL lock operation: " + operation);
   }
+  return result;
 }
 
 inline std::string lock_state_text() {
@@ -158,7 +216,9 @@ inline std::string lock_state_text() {
     if (entries[index].section == nullptr) continue;
     if (!first) text += ',';
     first = false;
-    text += std::to_string(index) + ':' + hex32(offset_of(entries[index].section));
+    const auto pointer = lock_pointer_text(entries[index].section);
+    text += std::to_string(index) + ':' + pointer + ':' +
+            hex32(entries[index].flags);
   }
   if (first) text += "none";
   return text;
@@ -174,16 +234,26 @@ inline std::string run(const AutoDllLockVector& vector) {
   detail::rtl_target_ip = 0xFFFFFFFFU;
   detail::rtl_exception_record = 0xFFFFFFFFU;
   detail::rtl_return_value = 0xFFFFFFFFU;
+  detail::initialization_pattern.clear();
+  detail::initialization_index = 0;
   reset_autodll_lock_dependencies();
   auto& dependencies = autodll_lock_dependencies();
+  dependencies.acquire_critical_section =
+      &detail::record_acquire_critical_section;
   dependencies.leave_critical_section =
       &detail::record_leave_critical_section;
+  dependencies.initialize_critical_section =
+      &detail::record_initialize_critical_section;
+  dependencies.delete_critical_section =
+      &detail::record_delete_critical_section;
+  dependencies.free_lock_storage = &detail::record_free_lock_storage;
   dependencies.rtl_unwind = &detail::record_rtl_unwind;
 
   std::size_t start = 0;
+  std::uint32_t result = 0xFFFFFFFFU;
   while (start < vector.operations.size()) {
     const auto end = vector.operations.find(';', start);
-    detail::call_operation(vector.operations.substr(
+    result = detail::call_operation(vector.operations.substr(
         start, end == std::string::npos
                    ? std::string::npos : end - start));
     if (end == std::string::npos) break;
@@ -191,7 +261,9 @@ inline std::string run(const AutoDllLockVector& vector) {
   }
 
   std::ostringstream output;
-  output << vector.name << " returns=- events=" << detail::events
+  output << vector.name << " returns="
+         << (result == 0xFFFFFFFFU ? "-" : detail::hex32(result))
+         << " events=" << detail::events
          << " state=" << detail::lock_state_text();
   reset_autodll_lock_dependencies();
   return output.str();

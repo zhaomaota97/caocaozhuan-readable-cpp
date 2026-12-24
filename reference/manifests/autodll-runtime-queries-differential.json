@@ -3,12 +3,13 @@
   "suite": "autodll-runtime-queries",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "378d17eb6d0c8d486ce3e14e568f09bea4baa92e74c342548bf4e93a46c7221c",
-  "vectorCount": 12,
-  "outputSha256": "568b59bb818caeb0a1ed0d7bb6f293798fbf47884924331128710948787874e9",
+  "cxxProbeSha256": "87dc38c02e640904a4431937880d89334c6f0d845b77a3881090392abff21db9",
+  "vectorCount": 14,
+  "outputSha256": "1f7bcf92e02f24e9b1e0dd518585d1e91a136ee7e9fbc2a9588c49aeae3fcebf",
   "functions": [
     "0x100017B0",
     "0x1000228E",
+    "0x10002A6D",
     "0x10002AA5",
     "0x100031AD",
     "0x100048A5"

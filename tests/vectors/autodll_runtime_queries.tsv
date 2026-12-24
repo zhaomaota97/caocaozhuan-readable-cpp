@@ -9,5 +9,7 @@ find_missing_record	prepareRecords:20:2;setRecord:0:1000;setRecord:1:2000;findRe
 find_empty_records	prepareRecords:20:0;findRecord:1000	find_empty_records ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
 security_cookie_match	setExpectedCookie:12345678;verifyCookie:12345678	security_cookie_match ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
 security_cookie_mismatch	setExpectedCookie:12345678;verifyCookie:87654321	security_cookie_mismatch ffffffff events=cookie-failure; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
-exception_status_nonzero	setExceptionStatus:123;convertExceptionStatus:456	exception_status_nonzero 00000000 events=status-00000456; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
-exception_status_zero	setExceptionStatus:0;convertExceptionStatus:789	exception_status_zero ffffffff events=status-00000789; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+exception_status_nonzero	setExceptionStatus:123;convertExceptionStatus:456	exception_status_nonzero 00000000 events=acquire-00000008;status-00000456;leave-00000008; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+exception_status_zero	setExceptionStatus:0;convertExceptionStatus:789	exception_status_zero ffffffff events=acquire-00000008;status-00000789;leave-00000008; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+protected_exception_zero	setExceptionStatus:0;protectedExceptionStatus:123	protected_exception_zero 00000000 events=acquire-00000008;status-00000123;leave-00000008; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+protected_exception_nonzero	setExceptionStatus:cafebabe;protectedExceptionStatus:456	protected_exception_nonzero cafebabe events=acquire-00000008;status-00000456;leave-00000008; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff

@@ -68,9 +68,31 @@ const queryStatus = new NativeCallback(exceptionCode => {
 const reportCookieFailure = new NativeCallback(() => {
   events += 'cookie-failure;';
 }, 'void', [], 'mscdecl');
-const keepAlive = [queryStatus, reportCookieFailure];
+const acquireLock = new NativeCallback(index => {
+  events += 'acquire-' + hex32(index) + ';';
+}, 'void', ['uint32'], 'mscdecl');
+const leaveLock = new NativeCallback(index => {
+  events += 'leave-' + hex32(index) + ';';
+}, 'void', ['uint32'], 'mscdecl');
+const keepAlive = [queryStatus, reportCookieFailure, acquireLock, leaveLock];
 
-Interceptor.replace(base.add(0x2a6d), queryStatus);
+const trampolines = new CModule(`
+#include <stdint.h>
+
+extern uint32_t query_status_target(uint32_t exception_code);
+
+uint32_t invoke_query_status(void) {
+  uint32_t exception_code;
+  __asm__ __volatile__("movl %%edi, %0" : "=m"(exception_code));
+  return query_status_target(exception_code);
+}
+`, { query_status_target: queryStatus });
+const invokeQueryStatus = new NativeFunction(
+    trampolines.invoke_query_status, 'uint32', [], 'mscdecl');
+
+Interceptor.replace(base.add(0x2994), acquireLock);
+Interceptor.replace(base.add(0x28df), leaveLock);
+Interceptor.replace(base.add(0x29c5), invokeQueryStatus);
 Interceptor.replace(base.add(0x4874), reportCookieFailure);
 
 function execute(operation) {
@@ -115,6 +137,9 @@ function execute(operation) {
   } else if (parts[0] === 'convertExceptionStatus') {
     return new NativeFunction(base.add(0x2aa5), 'uint32', ['uint32'],
                               'mscdecl')(parseHex(parts[1]));
+  } else if (parts[0] === 'protectedExceptionStatus') {
+    return new NativeFunction(base.add(0x2a6d), 'uint32', ['uint32'],
+                              'mscdecl')(parseHex(parts[1]));
   }
   throw new Error('unknown AutoDLL query operation ' + operation);
 }
@@ -148,6 +173,8 @@ try {
 } catch (error) {
   send({error: error.stack || String(error)});
 } finally {
-  Interceptor.revert(base.add(0x2a6d));
+  Interceptor.revert(base.add(0x2994));
+  Interceptor.revert(base.add(0x28df));
+  Interceptor.revert(base.add(0x29c5));
   Interceptor.revert(base.add(0x4874));
 }

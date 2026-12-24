@@ -646,6 +646,7 @@
       "10002691",
       "10002808",
       "10002841",
+      "1000288a",
       "100028df",
       "100028f4",
       "1000298b",
@@ -709,7 +710,7 @@
       "10005e05",
       "1000609e"
     ],
-    "nativeFunctions": 108,
+    "nativeFunctions": 109,
     "pseudocodeFiles": 585
   },
   "kind": "ghidra-decompilation-evidence",

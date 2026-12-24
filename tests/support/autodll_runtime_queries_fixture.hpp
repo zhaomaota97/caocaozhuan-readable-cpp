@@ -1,5 +1,6 @@
 #pragma once
 
+#include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
 
 #include <array>
@@ -96,6 +97,20 @@ inline std::uint32_t __cdecl query_exception_status(
   return exception_status;
 }
 
+inline void __cdecl record_acquire_lock(std::uint32_t index) noexcept {
+  events += "acquire-" + hex32(index) + ';';
+}
+
+inline void __stdcall record_leave_lock(void* section) noexcept {
+  const auto offset = section == nullptr
+                          ? 0xFFFFFFFFU
+                          : static_cast<std::uint32_t>(
+                                reinterpret_cast<std::uintptr_t>(section) -
+                                reinterpret_cast<std::uintptr_t>(
+                                    record_buffer.data()));
+  events += "leave-" + hex32(offset) + ';';
+}
+
 inline void __cdecl report_cookie_failure() {
   events += "cookie-failure;";
 }
@@ -149,6 +164,8 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
     exception_status = parse_hex(parts[1]);
   } else if (parts[0] == "convertExceptionStatus") {
     result = convert_autodll_exception_status(parse_hex(parts[1]));
+  } else if (parts[0] == "protectedExceptionStatus") {
+    result = query_autodll_exception_status_under_lock(parse_hex(parts[1]));
   } else {
     throw std::runtime_error("unknown AutoDLL query operation");
   }
@@ -163,7 +180,12 @@ inline std::string run(const AutoDllRuntimeQueryVector& vector) {
   detail::events.clear();
   detail::exception_status = 0;
   detail::record_offset = 0xFFFFFFFFU;
+  reset_autodll_lock_dependencies();
   reset_autodll_runtime_query_dependencies();
+  auto& lock_dependencies = autodll_lock_dependencies();
+  lock_dependencies.acquire_critical_section = &detail::record_acquire_lock;
+  lock_dependencies.leave_critical_section = &detail::record_leave_lock;
+  lock_dependencies.state->entries[8].section = detail::record_buffer.data() + 8;
   auto& dependencies = autodll_runtime_query_dependencies();
   dependencies.query_exception_status = &detail::query_exception_status;
   dependencies.report_cookie_failure = &detail::report_cookie_failure;

@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_runtime_queries.hpp>
 
+#include <caocao/native/autodll_locks.hpp>
+
 #include <cstdlib>
 #include <cstring>
 
@@ -78,9 +80,17 @@ void __fastcall verify_autodll_security_cookie(
 
 std::uint32_t __cdecl convert_autodll_exception_status(
     std::uint32_t exception_code) noexcept {
-  return dependencies.query_exception_status(exception_code) == 0
+  return query_autodll_exception_status_under_lock(exception_code) == 0
              ? 0xFFFFFFFFU
              : 0U;
+}
+
+std::uint32_t __cdecl query_autodll_exception_status_under_lock(
+    std::uint32_t exception_code) noexcept {
+  acquire_autodll_lock_8();
+  const auto result = dependencies.query_exception_status(exception_code);
+  release_autodll_lock_8();
+  return result;
 }
 
 }  // namespace caocao::native

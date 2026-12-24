@@ -4,8 +4,8 @@
   "modules": {
     "AutoDLL.dll": {
       "authority": "recovered-instruction-source",
-      "bodyBytes": 23099,
-      "functionCount": 108,
+      "bodyBytes": 18785,
+      "functionCount": 109,
       "functions": [
         {
           "address": "0x10001000",
@@ -137,11 +137,11 @@
         },
         {
           "address": "0x10001793",
-          "bodyEndAddress": "0x100028df",
-          "bytes": 4428,
+          "bodyEndAddress": "0x100017b0",
+          "bytes": 29,
           "name": "fcn.10001793",
-          "sha256": "af736ebbba47406558814e59fa22a02e90c38a7bfd053624d2a60dc75b40a002",
-          "terminalInstruction": "ret"
+          "sha256": "5f21786306e1aad9302610e48cf06f5acaebb7872c59330e7acbeb8845f43014",
+          "terminalInstruction": "jmp 0x288a"
         },
         {
           "address": "0x100017b0",
@@ -374,6 +374,14 @@
           "name": "fcn.10002841",
           "sha256": "4ee0dcf2b164b7796b3e7ee30846865f7333f98422037acf3f8feb314c4c0506",
           "terminalInstruction": "jmp 0x287b"
+        },
+        {
+          "address": "0x1000288a",
+          "bodyEndAddress": "0x100028df",
+          "bytes": 85,
+          "name": "fcn.1000288a",
+          "sha256": "b8ed76de11a96ba6dd5fff504d38c2673a9b952dcd46008b7a1af0bf3eb541c9",
+          "terminalInstruction": "ret"
         },
         {
           "address": "0x100028df",
