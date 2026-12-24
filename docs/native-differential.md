@@ -8726,6 +8726,11 @@ unchanged anchor and text, changed text, ordinary movement, independent right
 and top clamping, combined clamping, inclusive client edges, both popup markers
 and 16-bit coordinate plus signed-width wrapping. Every call order, argument,
 object word and popup byte string matches the native routine.
+The default C++ wiring also resolves the MoveWindow height from the shared
+window-frame accessor. A focused test proves that the shipped `.data` defaults
+produce `0x14` at `0x0048687C` and that subsequent frame-height changes become
+visible to the popup path, so vector substitution cannot mask a zero-height
+production value.
 
 ```powershell
 python tools\run_map_hover_popup_differential.py `

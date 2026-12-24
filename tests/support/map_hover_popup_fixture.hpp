@@ -276,6 +276,10 @@ inline void* __cdecl popup_window() noexcept {
       context().vector->popup_window));
 }
 
+inline std::int32_t __cdecl popup_height() noexcept {
+  return static_cast<std::int32_t>(context().vector->popup_height);
+}
+
 inline std::vector<Vector> load_vectors(const char* path) {
   std::ifstream stream(path);
   if (!stream) throw std::runtime_error("failed to open map hover vectors");
@@ -373,7 +377,7 @@ inline std::string run(const Vector& vector) {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004b0770U)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00497fb0U)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004b4250U)),
-      static_cast<std::int32_t>(vector.popup_height),
+      &popup_height,
   };
 
   caocao::native::update_map_hover_popup(

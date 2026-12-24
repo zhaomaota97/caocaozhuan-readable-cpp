@@ -35,6 +35,7 @@ using MapHoverShowWindowEntry = std::int32_t (__stdcall*)(
     void*, std::int32_t);
 using MapHoverUpdateWindowEntry = std::int32_t (__stdcall*)(void*);
 using MapHoverHandleEntry = void* (__cdecl*)();
+using MapHoverPopupHeightEntry = std::int32_t (__cdecl*)();
 
 struct MapHoverPopupDependencies {
   MapHoverRecordLookupEntry look_up_record;
@@ -60,7 +61,7 @@ struct MapHoverPopupDependencies {
   void* action_state_object;
   void* interaction_object;
   void* map_object;
-  std::int32_t popup_height;
+  MapHoverPopupHeightEntry popup_height;
 };
 
 MapHoverPopupDependencies& map_hover_popup_dependencies() noexcept;

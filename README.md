@@ -99,6 +99,9 @@ Coverage verifies the complete positioning control flow: text and action-state
 rejection, client bounds, interaction cancellation, unchanged anchored text,
 body width, map-right and top-edge placement, fixed-window movement, marker
 transitions, text copying and show/update ordering.
+The production dependency reads the native frame-height global dynamically;
+its `.data` default is asserted as `0x14`, matching the recovered
+`0x0048687C` value instead of relying on a test-only substitution.
 
 The positioned sequence text renderer `draw_positioned_sequence_text` now has
 eleven native snapshots that execute the shipped renderer itself rather than

@@ -150,6 +150,10 @@ void* __cdecl default_read_popup_window() noexcept {
       auxiliary_window_snapshot().popup_window_auxiliary_window_snapshot));
 }
 
+std::int32_t __cdecl default_popup_height() noexcept {
+  return window_object_control_dependencies().frame_height;
+}
+
 MapHoverPopupDependencies make_default_dependencies() noexcept {
   return {
       &default_look_up_record,
@@ -175,7 +179,7 @@ MapHoverPopupDependencies make_default_dependencies() noexcept {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kActionStateObject)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kInteractionObject)),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(kMapObject)),
-      0,
+      &default_popup_height,
   };
 }
 
@@ -253,7 +257,11 @@ void __fastcall update_map_hover_popup(
   access.hide_popup(object, nullptr);
   const auto map_width = static_cast<std::int32_t>(
       access.map_width(access.map_object, nullptr));
-  if (map_width - body_width - kPopupOffset <= signed_x) {
+  const auto popup_right_limit = std::bit_cast<std::int32_t>(
+      static_cast<std::uint32_t>(map_width) -
+      static_cast<std::uint32_t>(body_width) -
+      static_cast<std::uint32_t>(kPopupOffset));
+  if (popup_right_limit <= signed_x) {
     x = static_cast<std::uint16_t>(
         static_cast<std::uint32_t>(x) -
         static_cast<std::uint32_t>(body_width) -
@@ -271,7 +279,7 @@ void __fastcall update_map_hover_popup(
       popup,
       static_cast<std::int32_t>(x) + kPopupOffset,
       static_cast<std::int32_t>(y) - kPopupOffset,
-      body_width, access.popup_height, 0);
+      body_width, access.popup_height(), 0);
   if (load_value<std::uint32_t>(object, kHiddenMarker) == 0U) return;
 
   (void)access.show_window(popup, kShowWindow);
