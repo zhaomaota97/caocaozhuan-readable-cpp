@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-initializer-tables",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "16b9592852f58095fed380f7bd16d55decee2b4f7826b6feddeb886b67ac17e7",
+  "vectorCount": 6,
+  "outputSha256": "5bce3ede5613f933156586aaca6674a06177e2c48d5d758221c543bab5802963",
+  "functions": [
+    "0x1000163D"
+  ]
+}

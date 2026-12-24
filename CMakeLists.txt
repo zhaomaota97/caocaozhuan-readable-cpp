@@ -66,6 +66,7 @@ add_library(caocao_core
   src/native/autodll_stack_probe.cpp
   src/native/autodll_runtime_support.cpp
   src/native/autodll_runtime_queries.cpp
+  src/native/autodll_initializer_tables.cpp
   src/native/autodll_runtime_dispatch.cpp
   src/native/autodll_record_arena.cpp
   src/native/autodll_runtime_allocator.cpp
@@ -7520,6 +7521,17 @@ if(BUILD_TESTING)
   add_executable(autodll_runtime_queries_probe
     tests/support/autodll_runtime_queries_probe.cpp)
   target_link_libraries(autodll_runtime_queries_probe PRIVATE caocao_core)
+
+  add_executable(autodll_initializer_tables_test
+    tests/autodll_initializer_tables_test.cpp)
+  target_link_libraries(autodll_initializer_tables_test PRIVATE caocao_core)
+  add_test(NAME autodll_initializer_tables
+    COMMAND autodll_initializer_tables_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_initializer_tables.tsv)
+
+  add_executable(autodll_initializer_tables_probe
+    tests/support/autodll_initializer_tables_probe.cpp)
+  target_link_libraries(autodll_initializer_tables_probe PRIVATE caocao_core)
 
   add_executable(autodll_runtime_dispatch_test
     tests/autodll_runtime_dispatch_test.cpp)
