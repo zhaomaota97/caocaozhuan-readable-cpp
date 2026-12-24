@@ -3,6 +3,7 @@
 #include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_locale_release.hpp>
 
 #include <cstdlib>
 
@@ -39,8 +40,6 @@ AutoDllThreadRecordDependencies make_default_dependencies() noexcept {
 
 AutoDllThreadRecordDependencies dependencies = make_default_dependencies();
 
-void __cdecl release_locale_record_stub(AutoDllLocaleInfo*) noexcept {}
-
 void __cdecl lock_record_reference(int index) noexcept {
   acquire_autodll_lock(static_cast<std::uint32_t>(index));
 }
@@ -55,7 +54,7 @@ AutoDllThreadRecordReleaseDependencies make_default_release_dependencies() noexc
       &std::free,
       &lock_record_reference,
       &unlock_record_reference,
-      &release_locale_record_stub,
+      &release_autodll_locale_information,
       reinterpret_cast<void*>(0x100090A0U),
       reinterpret_cast<std::uint32_t*>(0x1000A5E8U),
       static_locale,

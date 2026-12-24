@@ -1,0 +1,10 @@
+name	shared_mode	shared_marker	monetary_mode	monetary_marker	numeric_mode	numeric_marker	category_mode	category_marker	time_mode	time_marker
+all-releasable	owned	00000000	owned	00000000	owned	00000000	owned	00000000	owned	00000000
+shared-retained-marker	owned	00000001	owned	00000000	owned	00000000	owned	00000000	owned	00000000
+all-default-aliases	default	00000000	default	00000000	default	00000000	default	00000000	default	00000000
+nested-markers-retained	owned	00000000	owned	00000001	default	00000000	null	00000000	null	00000000
+category-retained	owned	00000001	null	00000000	null	00000000	owned	00000001	null	00000000
+time-retained	owned	00000001	null	00000000	null	00000000	null	00000000	owned	00000001
+shared-null	default	00000000	owned	00000000	owned	00000000	owned	00000000	owned	00000000
+default-monetary-only	owned	00000000	default	00000000	owned	00000000	null	00000000	null	00000000
+default-numeric-only	owned	00000000	owned	00000000	default	00000000	null	00000000	null	00000000

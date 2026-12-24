@@ -1,0 +1,75 @@
+#include <caocao/native/autodll_locale_release.hpp>
+
+#include <cstdlib>
+
+namespace caocao::native {
+namespace {
+
+void __cdecl release_subtable_stub(void*) noexcept {}
+void __cdecl release_time_stub(AutoDllLocaleTimeData*) noexcept {}
+
+AutoDllLocaleReleaseDependencies make_default_dependencies() noexcept {
+  return {
+      &std::free,
+      &release_subtable_stub,
+      &release_subtable_stub,
+      &release_time_stub,
+      nullptr,
+      nullptr,
+      nullptr,
+      nullptr,
+      nullptr,
+  };
+}
+
+AutoDllLocaleReleaseDependencies dependencies = make_default_dependencies();
+
+}  // namespace
+
+AutoDllLocaleReleaseDependencies&
+autodll_locale_release_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_autodll_locale_release_dependencies() noexcept {
+  dependencies = make_default_dependencies();
+}
+
+void __cdecl release_autodll_locale_information(AutoDllLocaleInfo* info) noexcept {
+  if (info->shared != dependencies.default_shared &&
+      info->shared != nullptr && *info->marker == 0U) {
+    if (info->monetary_marker != nullptr &&
+        *info->monetary_marker == 0U &&
+        info->monetary_marker != dependencies.default_monetary) {
+      dependencies.free_memory(info->monetary_marker);
+      dependencies.release_monetary(info->shared);
+    }
+    if (info->numeric_marker != nullptr &&
+        *info->numeric_marker == 0U &&
+        info->numeric_marker != dependencies.default_numeric) {
+      dependencies.free_memory(info->numeric_marker);
+      dependencies.release_numeric(info->shared);
+    }
+    dependencies.free_memory(info->marker);
+    dependencies.free_memory(info->shared);
+  }
+
+  if (info->category_marker != dependencies.default_category &&
+      info->category_marker != nullptr && *info->category_marker == 0U) {
+    dependencies.free_memory(info->category_marker);
+    dependencies.free_memory(
+        reinterpret_cast<void*>(info->category_tail - 0xFEU));
+  }
+
+  if (info->time != dependencies.default_time && info->time != nullptr) {
+    auto* time = static_cast<AutoDllLocaleTimeData*>(info->time);
+    if (time->reference_marker == 0U) {
+      dependencies.release_time(time);
+      dependencies.free_memory(info->time);
+    }
+  }
+
+  dependencies.free_memory(info);
+}
+
+}  // namespace caocao::native
