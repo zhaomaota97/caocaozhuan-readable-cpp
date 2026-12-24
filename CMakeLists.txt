@@ -392,6 +392,7 @@ add_library(caocao_core
   src/native/battle_unit_record_build.cpp
   src/native/battle_action_order_assignment.cpp
   src/native/battle_status_row_render.cpp
+  src/native/battle_status_window_layout.cpp
   src/native/action_attack_effect_presentation.cpp
   src/native/opposing_action_candidate_values.cpp
   src/native/random_action_candidate_previews.cpp
@@ -1663,6 +1664,22 @@ if(BUILD_TESTING)
     tests/support/battle_status_row_render_probe.cpp)
   target_link_libraries(battle_status_row_render_probe PRIVATE caocao_core)
   target_include_directories(battle_status_row_render_probe
+    PRIVATE tests/support)
+
+  add_executable(battle_status_window_layout_test
+    tests/battle_status_window_layout_test.cpp)
+  target_link_libraries(battle_status_window_layout_test PRIVATE caocao_core)
+  target_include_directories(battle_status_window_layout_test
+    PRIVATE tests/support)
+  target_compile_definitions(battle_status_window_layout_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME battle_status_window_layout
+    COMMAND battle_status_window_layout_test)
+
+  add_executable(battle_status_window_layout_probe
+    tests/support/battle_status_window_layout_probe.cpp)
+  target_link_libraries(battle_status_window_layout_probe PRIVATE caocao_core)
+  target_include_directories(battle_status_window_layout_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test

@@ -12446,3 +12446,22 @@ python tools\run_battle_status_row_render_differential.py `
   --output verification\battle-status-row-render.json
 ```
 
+The battle status-window layout suite isolates `0x00465FF9` with ten native
+snapshots. It redirects the list messages, scroll bars, rectangle queries,
+window positioning, dialog-item lookup, coordinate transforms, parent lookup,
+unit coordinates, map geometry and screen-size fields. Coverage includes the
+zero-row default layout, five-row minimum, maximum visible-row cap, right and
+bottom placement, both screen clamps, a failed item rectangle, signed grid
+values and wrapping geometry. Native execution confirmed the nine-dword default
+item layout, the repeated dialog-item lookup, the row-height capacity limit and
+the second screen-height query on the bottom clamp path. Output SHA-256 is
+`d8f19a57e3239a074ab6896a1659010aae27411befbcbc80dc1607635b19bd89`.
+
+```powershell
+python tools\run_battle_status_window_layout_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_status_window_layout_probe.exe `
+  --output verification\battle-status-window-layout.json
+```
+
