@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "exception-frame-chain-cleanup",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "3bce27acde7b5a876e9ce7774ff6a41ba8024398a83a610744c72d184daf2570",
+  "vectorCount": 6,
+  "outputSha256": "f95211a91707e9eb96d3d0b4a2394a2377e9507b67370bef227869e082dec318",
+  "functions": [
+    "0x00482170"
+  ]
+}
