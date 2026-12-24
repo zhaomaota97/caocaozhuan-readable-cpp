@@ -21,6 +21,8 @@ struct KoeicdaSbcsState {
   std::array<std::uint8_t, 0x130> bytes;
   // 0x10008F00..0x10008FFF. Case mapping is outside the first hashed block.
   std::array<std::uint8_t, 0x100> upper_lower_map;
+  // 0x10008BE4. Set when -2, -3 or -4 requested an automatic code page.
+  std::uint32_t automatic_code_page;
 };
 
 struct KoeicdaCodePageInfo {
@@ -340,6 +342,10 @@ KoeicdaLocaleInfo* __cdecl update_locale_information_locked() noexcept;
 // mapping tables from the active code page, falling back to ASCII when
 // GetCPInfo fails.
 void __cdecl set_sbcs_upper_lower() noexcept;
+
+// Native entry 0x10002CA7: install a built-in or GetCPInfo-derived code page
+// while the multibyte lock is held, then rebuild the SBCS case tables.
+int __cdecl set_multibyte_code_page_locked(std::uint32_t code_page) noexcept;
 
 // Native entry 0x10005C45: classify one narrow or multibyte character through
 // the locale's 16-bit class table, using GetStringTypeA only for characters

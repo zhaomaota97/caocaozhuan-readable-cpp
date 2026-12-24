@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred thirty-one of 2,968 behaviour-bearing native
+Two thousand eight hundred thirty-two of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 137 functions: 108 in `AutoDLL.dll` and 29 in
+The remaining inventory is 136 functions: 108 in `AutoDLL.dll` and 28 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -115,7 +115,8 @@ append at `0x10003330`, the locale-time record release at `0x1000491F`, and the 
 locale-information release at `0x100028F7` are differential-verified. The locale
 thread-locale reference update at `0x100029C7`, the locale
 character classifier at `0x10005C45`, the SBCS case-table rebuild at
-`0x10002B1B` and locale-aware `_atol` at `0x100059B1` are also covered by native snapshots.
+`0x10002B1B`, the locked multibyte code-page installer at `0x10002CA7` and
+locale-aware `_atol` at `0x100059B1` are also covered by native snapshots.
 Native execution corrected the monetary pointer layout, which begins at allocation offset
 `0x0C`, and the exit-handler call convention, whose handler arrives in `EDI`. The environment
 suite proves first-use multibyte initialization, assignment filtering, stable source ordering,
@@ -133,8 +134,10 @@ character vectors cover direct word-table classification, lead-byte multibyte co
 bridge failure. The SBCS case-table vectors cover exact `GetCPInfo` success checking, ASCII and
 code-page case mappings, classification bits and lead-byte ranges rewritten as spaces before the
 classification bridge. The decimal parser vectors cover whitespace, signs, minimum signed value
-and unsigned wraparound. The expanded Koeicda runtime suite now matches 203 native snapshots.
-Output SHA-256 is `63fdc4db08e069593ab049e1298c8130da333ec2a64b7bc2c0bec7c10508bbba`.
+and unsigned wraparound. The multibyte vectors cover a packaged 936 table, dynamic single-byte and
+lead-byte paths, exact `GetCPInfo` failure return, automatic fallback and code-page zero. The
+expanded Koeicda runtime suite now matches 209 native snapshots. Output SHA-256 is
+`92ce3c5baa1ebb0c3ac5d7b7f29e2103c2dff23118e5e9b1effc77cc448ca6cd`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

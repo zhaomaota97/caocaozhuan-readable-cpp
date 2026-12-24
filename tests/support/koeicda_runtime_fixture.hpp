@@ -93,6 +93,7 @@ inline std::array<char, 6> locale_info_text{};
 inline std::int32_t string_type_result = 0;
 inline std::uint16_t string_type_output = 0;
 inline std::uint32_t sbcs_up_low_mode = 0;
+inline std::uint32_t multibyte_locked_code_page = 0;
 inline std::uint32_t onexit_memory_size = 0;
 inline std::size_t reallocation_index = 0;
 inline caocao::native::KoeicdaOnexitStorage onexit_storage{};
@@ -418,6 +419,21 @@ inline void configure_sbcs_up_low(std::uint32_t mode) {
   runtime.get_string_type = &record_sbcs_string_type;
 }
 
+inline void configure_multibyte_locked(
+    std::uint32_t automatic, std::uint32_t mode,
+    std::uint32_t code_page) {
+  auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  auto& state = *runtime.sbcs_state;
+  state.bytes.fill(0);
+  state.upper_lower_map.fill(0);
+  state.automatic_code_page = automatic;
+  multibyte_locked_code_page = code_page;
+  sbcs_up_low_mode = mode;
+  runtime.get_code_page_info = &record_code_page_info;
+  runtime.map_string = &record_sbcs_map_string;
+  runtime.get_string_type = &record_sbcs_string_type;
+}
+
 inline std::string sbcs_up_low_state_text() {
   const auto& state = *caocao::native::koeicda_runtime_dependencies()
                            .sbcs_state;
@@ -431,6 +447,29 @@ inline std::string sbcs_up_low_state_text() {
          hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 'a'])) + ':' +
          hex32(static_cast<std::uint32_t>(state.upper_lower_map['A'])) + ':' +
          hex32(static_cast<std::uint32_t>(state.upper_lower_map['a']));
+}
+
+inline std::string multibyte_locked_state_text() {
+  const auto& state = *caocao::native::koeicda_runtime_dependencies()
+                           .sbcs_state;
+  std::uint32_t upper_hash = 2166136261U;
+  for (const auto value : state.upper_lower_map) {
+    upper_hash = (upper_hash ^ value) * 16777619U;
+  }
+  auto word = [&state](std::size_t offset) {
+    std::uint32_t value = 0;
+    std::memcpy(&value, state.bytes.data() + offset, sizeof(value));
+    return value;
+  };
+  return "mbc-locked-state:" + hex32(state_hash(state)) + ':' +
+         hex32(upper_hash) + ':' + hex32(state.automatic_code_page) + ':' +
+         hex32(word(0x00)) + ':' + hex32(word(0x08)) + ':' +
+         hex32(word(0x118)) + ':' + hex32(word(0x124)) + ':' +
+         hex32(word(0x128)) + ':' + hex32(word(0x12C)) + ':' +
+         hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 0x40])) + ':' +
+         hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 0x81])) + ':' +
+         hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 'A'])) + ':' +
+         hex32(static_cast<std::uint32_t>(state.upper_lower_map['A']));
 }
 
 inline void __cdecl record_preinitializer(int mode) noexcept {
@@ -1351,6 +1390,17 @@ inline void call_operation(const std::string& operation) {
     set_sbcs_upper_lower();
   } else if (operation == "sbcsUpLowState") {
     add_event(sbcs_up_low_state_text());
+  } else if (operation.rfind("setMbcpLocked:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(14), 16, ':');
+    if (fields.size() != 3) {
+      throw std::runtime_error("invalid locked multibyte vector");
+    }
+    configure_multibyte_locked(fields[0], fields[1], fields[2]);
+  } else if (operation == "setMbcpLocked") {
+    add_return(static_cast<std::uint32_t>(
+        set_multibyte_code_page_locked(multibyte_locked_code_page)));
+  } else if (operation == "mbcLockedState") {
+    add_event(multibyte_locked_state_text());
   } else if (operation == "heap") {
     add_return(select_heap_mode());
   } else if (operation == "sbcs") {
@@ -1582,6 +1632,8 @@ inline std::string run(const RuntimeVector& vector) {
   detail::locale_info_text.fill('\0');
   detail::string_type_result = 0;
   detail::string_type_output = 0;
+  detail::sbcs_up_low_mode = 0;
+  detail::multibyte_locked_code_page = 0;
   detail::onexit_memory_size = 0;
   detail::reallocation_index = 0;
   detail::onexit_storage = {};

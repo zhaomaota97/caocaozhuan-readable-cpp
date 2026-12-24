@@ -19,6 +19,44 @@ constexpr std::uint32_t kMaximumHeapRequest = 0xFFFFFFE0U;
 KoeicdaSbcsState default_sbcs_state{};
 KoeicdaOnexitStorage default_onexit_storage{};
 
+struct KoeicdaBuiltInCodePage {
+  std::uint32_t code_page;
+  std::uint32_t field_04;
+  std::uint32_t field_08;
+  std::uint32_t field_0c;
+  std::array<std::array<std::uint8_t, 8>, 4> ranges;
+};
+
+// 0x10008450. Each 0x30-byte record contains three metadata words and four
+// lead/current-byte range groups. The category masks are 1, 2, 4 and 8.
+constexpr std::array<KoeicdaBuiltInCodePage, 5> kBuiltInCodePages{{
+    {932U, 0x82798260U, 0x00000021U, 0U,
+     {{{0xA6U, 0xDFU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0xA1U, 0xA5U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0x9FU, 0xE0U, 0xFCU, 0U, 0U, 0U, 0U},
+       {0x40U, 0x7EU, 0x80U, 0xFCU, 0U, 0U, 0U, 0U}}}},
+    {936U, 0xA3DAA3C1U, 0x00000020U, 0U,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xFEU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x40U, 0xFEU, 0U, 0U, 0U, 0U, 0U, 0U}}}},
+    {949U, 0xA3DAA3C1U, 0x00000020U, 0U,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xFEU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x41U, 0xFEU, 0U, 0U, 0U, 0U, 0U, 0U}}}},
+    {950U, 0xA2E4A2CFU, 0xA2E5001AU, 0x005BA2E8U,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xFEU, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x40U, 0x7EU, 0xA1U, 0xFEU, 0U, 0U, 0U, 0U}}}},
+    {1361U, 0xDA5EDA51U, 0xDA5F0020U, 0x0032DA6AU,
+     {{{0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U},
+       {0x81U, 0xD3U, 0xD8U, 0xDEU, 0xE0U, 0xF9U, 0U, 0U},
+       {0x31U, 0x7EU, 0x81U, 0xFEU, 0U, 0U, 0U, 0U}}}},
+}};
+
 KoeicdaExitHandler __cdecl default_onexit(KoeicdaExitHandler) noexcept {
   return nullptr;
 }
@@ -508,6 +546,103 @@ void __cdecl set_sbcs_upper_lower() noexcept {
       mapped[index] = 0;
     }
   }
+}
+
+// 0x10002CA7 installs one code page while the multibyte lock is held. The
+// five packaged East Asian tables take precedence over GetCPInfo; the dynamic
+// path marks lead bytes with bit four and all nontrivial bytes with bit eight.
+int __cdecl set_multibyte_code_page_locked(
+    std::uint32_t code_page) noexcept {
+  auto& state = *dependencies.sbcs_state;
+  constexpr std::size_t kClassificationBlock = 0x14U;
+  constexpr std::size_t kClassificationSize = 0x101U;
+  constexpr std::size_t kClassification = 0x15U;
+  constexpr std::size_t kMultibyte = 0x08U;
+  constexpr std::size_t kLocale = 0x00U;
+  constexpr std::size_t kCodePage = 0x118U;
+  constexpr std::size_t kMetadata0 = 0x124U;
+  constexpr std::size_t kMetadata1 = 0x128U;
+  constexpr std::size_t kMetadata2 = 0x12CU;
+
+  auto clear_classification = [&state]() {
+    std::fill_n(state.bytes.begin() + kClassificationBlock,
+                kClassificationSize, static_cast<std::uint8_t>(0));
+  };
+  auto write_word = [&state](std::size_t offset, std::uint32_t value) {
+    std::memcpy(state.bytes.data() + offset, &value, sizeof(value));
+  };
+
+  if (code_page != 0U) {
+    const auto built_in = std::find_if(
+        kBuiltInCodePages.begin(), kBuiltInCodePages.end(),
+        [code_page](const KoeicdaBuiltInCodePage& entry) {
+          return entry.code_page == code_page;
+        });
+    if (built_in != kBuiltInCodePages.end()) {
+      clear_classification();
+      constexpr std::array<std::uint8_t, 4> kCategoryMasks{
+          1U, 2U, 4U, 8U};
+      for (std::size_t group = 0; group < built_in->ranges.size();
+           ++group) {
+        const auto& ranges = built_in->ranges[group];
+        for (std::size_t index = 0;
+             index + 1 < ranges.size() && ranges[index] != 0;
+             index += 2) {
+          const std::uint32_t first = ranges[index];
+          const std::uint32_t last = ranges[index + 1];
+          if (last == 0) break;
+          for (std::uint32_t value = first; value <= last; ++value) {
+            state.bytes[kClassification + value] |= kCategoryMasks[group];
+          }
+        }
+      }
+      write_word(kCodePage, code_page);
+      write_word(kMultibyte, 1U);
+      write_word(kLocale, code_page_to_locale_id(code_page));
+      write_word(kMetadata0, built_in->field_04);
+      write_word(kMetadata1, built_in->field_08);
+      write_word(kMetadata2, built_in->field_0c);
+      set_sbcs_upper_lower();
+      return 0;
+    }
+
+    KoeicdaCodePageInfo info{};
+    if (dependencies.get_code_page_info(code_page, &info) == 1) {
+      clear_classification();
+      write_word(kCodePage, code_page);
+      write_word(kLocale, 0U);
+      if (info.maximum_character_size < 2U) {
+        write_word(kMultibyte, 0U);
+      } else {
+        for (std::size_t index = 0;
+             index + 1 < info.lead_byte.size() &&
+             info.lead_byte[index] != 0;
+             index += 2) {
+          const std::uint32_t first = info.lead_byte[index];
+          const std::uint32_t last = info.lead_byte[index + 1];
+          if (last == 0) break;
+          for (std::uint32_t value = first; value <= last; ++value) {
+            state.bytes[kClassification + value] |= 0x04U;
+          }
+        }
+        for (std::uint32_t value = 1; value < 0xFFU; ++value) {
+          state.bytes[kClassification + value] |= 0x08U;
+        }
+        write_word(kLocale, code_page_to_locale_id(code_page));
+        write_word(kMultibyte, 1U);
+      }
+      write_word(kMetadata0, 0U);
+      write_word(kMetadata1, 0U);
+      write_word(kMetadata2, 0U);
+      set_sbcs_upper_lower();
+      return 0;
+    }
+    if (state.automatic_code_page == 0U) return -1;
+  }
+
+  reset_sbcs_state();
+  set_sbcs_upper_lower();
+  return 0;
 }
 
 // 0x10002648 emits the two fatal-error messages and optional callback only

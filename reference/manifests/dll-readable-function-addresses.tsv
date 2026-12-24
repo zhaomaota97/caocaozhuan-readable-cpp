@@ -84,3 +84,4 @@ Koeicda.dll	0X100029C7	update_locale_information_locked
 Koeicda.dll	0X10005C45	classify_locale_character
 Koeicda.dll	0X100059B1	koeicda_atol
 Koeicda.dll	0X10002B1B	set_sbcs_upper_lower
+Koeicda.dll	0X10002CA7	set_multibyte_code_page_locked

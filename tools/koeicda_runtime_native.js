@@ -679,6 +679,8 @@ const classifyCharacter = new NativeFunction(
     base.add(0x5c45), 'uint32', ['pointer', 'uint32', 'uint32'], 'mscdecl');
 const setSbcsUpLow = new NativeFunction(
     base.add(0x2b1b), 'void', [], 'mscdecl');
+const setMultibyteCodePageLocked = new NativeFunction(
+    base.add(0x2ca7), 'int', ['uint32'], 'mscdecl');
 const atolNative = new NativeFunction(
     base.add(0x59b1), 'int', ['pointer'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
@@ -710,7 +712,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 releaseLocaleTime, releaseLocaleInformation,
                 updateLocaleLockedNative, classifyCharacter,
                 getCodePageInfo, getSbcsStringType, mapSbcsString,
-                setSbcsUpLow,
+                setSbcsUpLow, setMultibyteCodePageLocked,
                 atolNative, getStringType, getThreadDataForAtol,
                 getThreadDataForLocaleUpdate,
                 updateLocaleForAtol);
@@ -760,6 +762,7 @@ try {
   const heapSizeSlot = base.add(0x60bc);
   const getLocaleInfoSlot = base.add(0x60c0);
   const getCodePageInfoSlot = base.add(0x609c);
+  const automaticCodePage = base.add(0x8be4);
   const heapDestroySlot = base.add(0x6078);
   const heapCreateSlot = base.add(0x607c);
   const virtualFreeSlot = base.add(0x6080);
@@ -1010,6 +1013,7 @@ try {
     sbcs.writeU32(0x00000411);
     sbcs.add(0x118).writeU32(0x000003a4);
     sbcs.add(0x15 + 0x42).writeU8(0x80);
+    automaticCodePage.writeU32(0);
     sbcsUpLowMode = mode >>> 0;
   }
 
@@ -1023,17 +1027,47 @@ try {
              hex32(upperLowerMap.add(0x61).readU8()));
   }
 
-  function runSbcsUpLow() {
+  function runWithSbcsCallbacks(operation) {
     Interceptor.replace(base.add(0x4d88), getSbcsStringType);
     Interceptor.replace(base.add(0x4fd0), mapSbcsString);
     try {
       callWithPatchedPointer(getCodePageInfoSlot, getCodePageInfo, () => {
-        setSbcsUpLow();
+        operation();
       });
     } finally {
       Interceptor.revert(base.add(0x4fd0));
       Interceptor.revert(base.add(0x4d88));
     }
+  }
+
+  function runSbcsUpLow() {
+    runWithSbcsCallbacks(() => setSbcsUpLow());
+  }
+
+  function configureMultibyteLocked(automatic, mode) {
+    for (let offset = 0; offset < 0x130; offset += 1) {
+      sbcs.add(offset).writeU8(0);
+    }
+    for (let offset = 0; offset < 0x100; offset += 1) {
+      sbcs.add(0x134 + offset).writeU8(0);
+    }
+    automaticCodePage.writeU32(automatic >>> 0);
+    sbcsUpLowMode = mode >>> 0;
+  }
+
+  function addMultibyteLockedState() {
+    addEvent('mbc-locked-state:' + stateHash(sbcs, 0x130) + ':' +
+             stateHash(sbcs.add(0x134), 0x100) + ':' +
+             hex32(automaticCodePage.readU32()) + ':' +
+             hex32(sbcs.readU32()) + ':' + hex32(sbcs.add(8).readU32()) +
+             ':' + hex32(sbcs.add(0x118).readU32()) + ':' +
+             hex32(sbcs.add(0x124).readU32()) + ':' +
+             hex32(sbcs.add(0x128).readU32()) + ':' +
+             hex32(sbcs.add(0x12c).readU32()) + ':' +
+             hex32(sbcs.add(0x15 + 0x40).readU8()) + ':' +
+             hex32(sbcs.add(0x15 + 0x81).readU8()) + ':' +
+             hex32(sbcs.add(0x15 + 0x41).readU8()) + ':' +
+             hex32(sbcs.add(0x134 + 0x41).readU8()));
   }
 
   function configureLocaleUpdate(mode) {
@@ -1391,6 +1425,18 @@ try {
       runSbcsUpLow();
     } else if (operation === 'sbcsUpLowState') {
       addSbcsUpLowState();
+    } else if (operation.startsWith('setMbcpLocked:')) {
+      const fields = operation.slice(14).split(':').map(
+          value => parseInt(value, 16) >>> 0);
+      configureMultibyteLocked(fields[0], fields[1]);
+      currentVector.lockedCodePage = fields[2];
+    } else if (operation === 'setMbcpLocked') {
+      runWithSbcsCallbacks(() => {
+        addReturn(hex32(setMultibyteCodePageLocked(
+            currentVector.lockedCodePage || 0)));
+      });
+    } else if (operation === 'mbcLockedState') {
+      addMultibyteLockedState();
     } else if (operation.startsWith('classify:')) {
       const fields = operation.slice(9).split(':').map(
           value => parseInt(value, 16) >>> 0);
@@ -1470,6 +1516,7 @@ try {
     stringTypeResult = 0;
     stringTypeOutput = 0;
     sbcsUpLowMode = 0;
+    automaticCodePage.writeU32(0);
     onexitMemorySize = 0;
     reallocationIndex = 0;
     cinitInitializerResults = [0, 0, 0];
