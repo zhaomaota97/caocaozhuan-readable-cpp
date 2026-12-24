@@ -219,6 +219,9 @@ inline void call_operation(const std::string& operation) {
                      reinterpret_cast<void*>(values[0]),
                      reinterpret_cast<void*>(values[1]),
                      reinterpret_cast<void*>(values[2]));
+  } else if (operation == "globalUnwind") {
+    global_unwind_to_registered_handler(
+        reinterpret_cast<void*>(0x22222222U));
   } else if (operation.rfind("setXcptResult:", 0) == 0) {
     xcpt_filter_result = static_cast<std::int32_t>(std::stoul(
         operation.substr(15), nullptr, 16));

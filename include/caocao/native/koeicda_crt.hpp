@@ -21,12 +21,16 @@ using KoeicdaCrtLockEntry = void(__cdecl*)(int lock_number) noexcept;
 using KoeicdaCrtExitEntry = void(__cdecl*)(
     int code, int terminate_quickly, int retain_caller) noexcept;
 using KoeicdaCrtThreadDataEntry = KoeicdaThreadData*(__cdecl*)() noexcept;
+using KoeicdaCriticalSectionEntry = void(__stdcall*)(void* section) noexcept;
+using KoeicdaCrtTerminator = void(__cdecl*)() noexcept;
 
 struct KoeicdaCrtDependencies {
   KoeicdaCrtLockEntry lock;
   KoeicdaCrtLockEntry unlock;
   KoeicdaCrtExitEntry exit;
   KoeicdaCrtThreadDataEntry get_thread_data;
+  KoeicdaCriticalSectionEntry leave_critical_section;
+  std::array<void*, 36> critical_sections;
 };
 
 KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept;
@@ -58,5 +62,15 @@ std::uint32_t* __cdecl thread_error_number() noexcept;
 
 // Native entry 0x100027CB: release CRT lock 10.
 void __cdecl release_crt_lock_10_alias() noexcept;
+
+// Native entry 0x1000271F: release paired critical-section slot index*2.
+void __cdecl release_indexed_critical_section(int index) noexcept;
+
+// Native entry 0x10001460: invoke every non-null terminator before end.
+void __cdecl call_crt_terminators(
+    KoeicdaCrtTerminator* begin, KoeicdaCrtTerminator* end) noexcept;
+
+// Native entry 0x10002AC3: map the four supported code pages to LCIDs.
+std::uint32_t __cdecl code_page_to_locale_id(std::uint32_t code_page) noexcept;
 
 }  // namespace caocao::native

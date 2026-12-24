@@ -14,6 +14,7 @@ constexpr int kHeapLock = 4;
 constexpr std::uint32_t kThreadInitializerAddress = 0x10008070U;
 constexpr std::uint32_t kInitialRandomSeed = 1U;
 constexpr std::size_t kDefaultLockCount = 16U;
+constexpr std::size_t kCriticalSectionCount = 36U;
 constexpr std::size_t kThreadErrorOffset = 8U;
 
 std::array<std::recursive_mutex, kDefaultLockCount> default_locks;
@@ -39,11 +40,15 @@ KoeicdaThreadData* __cdecl default_get_thread_data() noexcept {
   return &default_thread_data;
 }
 
+void __stdcall default_leave_critical_section(void*) noexcept {}
+
 const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_lock,
     &default_unlock,
     &default_exit,
     &default_get_thread_data,
+    &default_leave_critical_section,
+    {},
 };
 
 KoeicdaCrtDependencies dependencies = kDefaultDependencies;
@@ -128,6 +133,41 @@ std::uint32_t* __cdecl thread_error_number() noexcept {
 // 0x100027CB: unlock(10) through the lock-unlock entry.
 void __cdecl release_crt_lock_10_alias() noexcept {
   dependencies.unlock(10);
+}
+
+// 0x1000271F reads the pointer paired with index at the fixed lock table and
+// forwards it unchanged to LeaveCriticalSection.
+void __cdecl release_indexed_critical_section(int index) noexcept {
+  dependencies.leave_critical_section(
+      dependencies.critical_sections[static_cast<std::size_t>(index) * 2U]);
+}
+
+// 0x10001460 walks [begin,end) pointer by pointer, invoking only non-null
+// terminator entries with no arguments.
+void __cdecl call_crt_terminators(
+    KoeicdaCrtTerminator* begin, KoeicdaCrtTerminator* end) noexcept {
+  while (begin < end) {
+    const auto terminator = *begin;
+    if (terminator != nullptr) terminator();
+    ++begin;
+  }
+}
+
+// 0x10002AC3 maps the four ANSI code pages selected by the native table and
+// returns zero for every other value.
+std::uint32_t __cdecl code_page_to_locale_id(std::uint32_t code_page) noexcept {
+  switch (code_page) {
+    case 0x3A4U:
+      return 0x411U;
+    case 0x3A8U:
+      return 0x804U;
+    case 0x3B5U:
+      return 0x412U;
+    case 0x3B6U:
+      return 0x404U;
+    default:
+      return 0;
+  }
 }
 
 }  // namespace caocao::native

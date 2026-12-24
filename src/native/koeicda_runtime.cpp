@@ -341,6 +341,13 @@ std::uint32_t __cdecl initialize_multibyte_table() noexcept {
   return 0;
 }
 
+// 0x10004180 forwards the caller frame and fixed continuation 0x10004198 to
+// RtlUnwind with a null exception record and null return value.
+void __cdecl global_unwind_to_registered_handler(void* target_frame) noexcept {
+  dependencies.rtl_unwind(
+      target_frame, reinterpret_cast<void*>(0x10004198U), nullptr, nullptr);
+}
+
 // 0x10005EDE forwards all four stdcall arguments to RtlUnwind.
 void __stdcall rtl_unwind_thunk(
     void* target_frame, void* target_ip, void* exception_record,

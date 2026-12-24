@@ -5,6 +5,7 @@ const vectors = __VECTORS__;
 const module = Module.load(dllPath);
 const base = module.base;
 const keepAlive = [];
+const detourUnlock = __DETOUR_UNLOCK__;
 let events = '';
 let returns = '';
 
@@ -36,12 +37,60 @@ const getThreadData = new NativeCallback(() => {
   addEvent('getptd');
   return threadData;
 }, 'pointer', [], 'mscdecl');
-keepAlive.push(lock, unlock, exit, getThreadData);
+const terminatorOne = new NativeCallback(() => {
+  addEvent('terminator-one');
+}, 'void', [], 'mscdecl');
+const terminatorTwo = new NativeCallback(() => {
+  addEvent('terminator-two');
+}, 'void', [], 'mscdecl');
+const leaveCriticalSection = new NativeCallback(section => {
+  addEvent('leave-section:' +
+           hex32(section.sub(criticalSectionStorage).toInt32()));
+}, 'void', ['pointer'], 'stdcall');
+keepAlive.push(lock, unlock, exit, getThreadData, terminatorOne,
+               terminatorTwo, leaveCriticalSection);
 
 Interceptor.replace(base.add(0x27d4), lock);
-Interceptor.replace(base.add(0x271f), unlock);
+if (detourUnlock) Interceptor.replace(base.add(0x271f), unlock);
 Interceptor.replace(base.add(0x14e2), exit);
 Interceptor.replace(base.add(0x15fe), getThreadData);
+const importPage = base.add(0x6000);
+Memory.protect(importPage, Process.pageSize, 'rw-');
+importPage.add(0x8c).writePointer(leaveCriticalSection);
+Memory.protect(importPage, Process.pageSize, 'r--');
+
+const criticalSectionStorage = Memory.alloc(64);
+const terminatorTable = Memory.alloc(16);
+const criticalSections = base.add(0x8190);
+
+function makeCodePageStub(codePage) {
+  const stub = Memory.alloc(16);
+  Memory.protect(stub, 16, 'rwx');
+  stub.writeU8(0xb8);
+  stub.add(1).writeU32(codePage >>> 0);
+  stub.add(5).writeU8(0xe8);
+  const relative = base.add(0x2ac3).toInt32() - stub.add(10).toInt32();
+  stub.add(6).writeS32(relative);
+  stub.add(10).writeU8(0xc3);
+  return stub;
+}
+
+function makeInittermStub(begin, end) {
+  const stub = Memory.alloc(32);
+  Memory.protect(stub, 32, 'rwx');
+  stub.writeU8(0xb8);
+  stub.add(1).writePointer(begin);
+  stub.add(5).writeU8(0x68);
+  stub.add(6).writePointer(end);
+  stub.add(10).writeU8(0xe8);
+  const relative = base.add(0x1460).toInt32() - stub.add(15).toInt32();
+  stub.add(11).writeS32(relative);
+  stub.add(15).writeU8(0x83);
+  stub.add(16).writeU8(0xc4);
+  stub.add(17).writeU8(0x04);
+  stub.add(18).writeU8(0xc3);
+  return stub;
+}
 
 const acquireFileIoLock = new NativeFunction(
     base.add(0x144e), 'void', [], 'mscdecl');
@@ -69,11 +118,14 @@ const releaseHeapAfterReallocationCommit = new NativeFunction(
     base.add(0x4916), 'void', [], 'mscdecl');
 const threadErrorNumber = new NativeFunction(
     base.add(0x46f3), 'pointer', [], 'mscdecl');
+const releaseIndexedCriticalSection = new NativeFunction(
+    base.add(0x271f), 'void', ['int'], 'mscdecl');
 keepAlive.push(acquireFileIoLock, releaseFileIoLock, exitWithCode,
                closeRuntimeAndExit, initializeThreadData, releaseLock13,
                releaseLock12, releaseHeapAfterFree, releaseHeapAfterCalloc,
                releaseHeapAfterMalloc, releaseHeapAfterReallocation,
                releaseHeapAfterReallocationCommit, threadErrorNumber);
+keepAlive.push(releaseIndexedCriticalSection);
 
 try {
   const rows = vectors.map(vector => {
@@ -113,6 +165,33 @@ try {
       } else if (operation === 'errno') {
         addReturn(threadErrorNumber().equals(threadData.add(8)) ?
                   'ptr+8' : 'ptr-mismatch');
+      } else if (operation.startsWith('terminator:')) {
+        const fields = operation.slice(11).split(':').map(
+            value => parseInt(value, 16));
+        const terminator = fields[1] === 1 ? terminatorOne :
+                           fields[1] === 2 ? terminatorTwo : ptr(0);
+        terminatorTable.add(fields[0] * 4).writePointer(terminator);
+      } else if (operation.startsWith('initterm:')) {
+        const fields = operation.slice(9).split(':').map(
+            value => parseInt(value, 16));
+        const stub = makeInittermStub(
+            terminatorTable.add(fields[0] * 4),
+            terminatorTable.add(fields[1] * 4));
+        keepAlive.push(stub);
+        new NativeFunction(stub, 'void', [], 'mscdecl')();
+      } else if (operation.startsWith('cp:')) {
+        const stub = makeCodePageStub(parseInt(operation.slice(3), 16));
+        keepAlive.push(stub);
+        addReturn(hex32(new NativeFunction(
+            stub, 'uint32', [], 'mscdecl')()));
+      } else if (operation.startsWith('indexedSection:')) {
+        const fields = operation.slice(15).split(':').map(
+            value => parseInt(value, 16));
+        const section = criticalSectionStorage.add(fields[1]);
+        criticalSections.add(fields[0] * 8).writePointer(
+            section);
+      } else if (operation.startsWith('unlockIndexed:')) {
+        releaseIndexedCriticalSection(parseInt(operation.slice(14), 16));
       } else {
         throw new Error('unknown operation: ' + operation);
       }

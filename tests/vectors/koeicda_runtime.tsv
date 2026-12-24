@@ -1,4 +1,5 @@
 name	operations	allocation_results	new_handler_result	new_handler_present	new_handler_mode	expected_cookie	onexit_nonnull	heap_type	heap_version	expected
+global_unwind	globalUnwind	-	0	0	0	0	0	0	0	global_unwind returns=- events=unwind:22222222:10004198:00000000:00000000; state=heap:00000000:00000000,sbcs:f2855db5:
 strncmp_equal	bytes:0:41424300;bytes:10:41424300;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_equal returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
 strncmp_count_prefix	bytes:0:41424300;bytes:10:41424400;strncmp:0:10:2	-	0	0	0	0	0	0	0	strncmp_count_prefix returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
 strncmp_first_less	bytes:0:41424300;bytes:10:41424400;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_first_less returns=ffffffff events= state=heap:00000000:00000000,sbcs:f2855db5:

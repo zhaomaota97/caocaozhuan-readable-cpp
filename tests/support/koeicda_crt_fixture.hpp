@@ -49,6 +49,8 @@ namespace detail {
 inline std::string events;
 inline std::string returns;
 inline caocao::native::KoeicdaThreadData* thread_data = nullptr;
+inline std::array<std::uint8_t, 32> critical_section_storage{};
+inline std::array<caocao::native::KoeicdaCrtTerminator, 4> terminators{};
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -82,8 +84,39 @@ record_get_thread_data() noexcept {
   return thread_data;
 }
 
+inline void __cdecl record_terminator_one() noexcept {
+  append_event("terminator-one");
+}
+
+inline void __cdecl record_terminator_two() noexcept {
+  append_event("terminator-two");
+}
+
+inline void __stdcall record_leave_critical_section(void* section) noexcept {
+  const auto offset = static_cast<const std::uint8_t*>(section) -
+                      critical_section_storage.data();
+  append_event("leave-section:" + hex32(static_cast<std::uint32_t>(offset)));
+}
+
 inline std::uint32_t parse_word(const std::string& text) {
   return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
+}
+
+inline std::vector<std::uint32_t> parse_words(
+    const std::string& text, int base, char separator) {
+  std::vector<std::uint32_t> words;
+  std::istringstream stream(text);
+  std::string field;
+  while (std::getline(stream, field, separator)) {
+    words.push_back(static_cast<std::uint32_t>(
+        std::stoul(field, nullptr, base)));
+  }
+  return words;
+}
+
+inline void add_return(std::uint32_t value) {
+  if (!returns.empty()) returns += ',';
+  returns += hex32(value);
 }
 
 inline int parse_code(const std::string& text) {
@@ -122,6 +155,36 @@ inline void call_operation(const std::string& operation) {
     const auto* actual = thread_error_number();
     if (!returns.empty()) returns += ',';
     returns += actual == expected ? "ptr+8" : "ptr-mismatch";
+  } else if (operation.rfind("terminator:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(11), 16, ':');
+    if (fields.size() != 2 || fields[0] >= terminators.size()) {
+      throw std::runtime_error("invalid terminator vector");
+    }
+    terminators[fields[0]] = fields[1] == 1
+                                 ? &record_terminator_one
+                                 : fields[1] == 2
+                                       ? &record_terminator_two
+                                       : nullptr;
+  } else if (operation.rfind("initterm:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(9), 16, ':');
+    if (fields.size() != 2 || fields[0] > fields[1] ||
+        fields[1] > terminators.size()) {
+      throw std::runtime_error("invalid initterm vector");
+    }
+    call_crt_terminators(terminators.data() + fields[0],
+                         terminators.data() + fields[1]);
+  } else if (operation.rfind("cp:", 0) == 0) {
+    add_return(code_page_to_locale_id(parse_word(operation.substr(3))));
+  } else if (operation.rfind("indexedSection:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(15), 16, ':');
+    if (fields.size() != 2 || fields[0] >= 18 || fields[1] >= 32) {
+      throw std::runtime_error("invalid indexed-section vector");
+    }
+    koeicda_crt_dependencies().critical_sections[fields[0] * 2] =
+        critical_section_storage.data() + fields[1];
+  } else if (operation.rfind("unlockIndexed:", 0) == 0) {
+    release_indexed_critical_section(static_cast<int>(
+        parse_word(operation.substr(14))));
   } else {
     throw std::runtime_error("unknown operation: " + operation);
   }
@@ -135,6 +198,8 @@ inline std::string run(const Vector& vector) {
   detail::returns.clear();
   KoeicdaThreadData data{};
   detail::thread_data = &data;
+  detail::critical_section_storage.fill(0);
+  detail::terminators.fill(nullptr);
   *reinterpret_cast<std::uint32_t*>(
       reinterpret_cast<std::uint8_t*>(&data) + 8) = vector.initial_error;
 
@@ -144,6 +209,8 @@ inline std::string run(const Vector& vector) {
   hooks.unlock = &detail::record_unlock;
   hooks.exit = &detail::record_exit;
   hooks.get_thread_data = &detail::record_get_thread_data;
+  hooks.leave_critical_section = &detail::record_leave_critical_section;
+  hooks.critical_sections.fill(nullptr);
 
   std::size_t start = 0;
   while (start < vector.operations.size()) {

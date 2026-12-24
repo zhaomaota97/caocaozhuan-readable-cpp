@@ -120,6 +120,8 @@ const verifySecurityCookie = new NativeFunction(
 const rtlUnwindThunk = new NativeFunction(
     base.add(0x5ede), 'void',
     ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
+const globalUnwind = new NativeFunction(
+    base.add(0x4180), 'void', ['pointer'], 'mscdecl');
 const fillMemory = new NativeFunction(
     base.add(0x3af0), 'pointer', ['pointer', 'int', 'uint32'], 'mscdecl');
 const copyString = new NativeFunction(
@@ -150,7 +152,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
                callNewHandler,
                allocateWithNewHandler, mallocWithRuntimeNewMode,
-               verifySecurityCookie, rtlUnwindThunk, fillMemory, copyString,
+               verifySecurityCookie, rtlUnwindThunk, globalUnwind, fillMemory,
+               copyString,
                concatenateString, stringLength, copyStringBounded, memoryCopy,
                memoryMove, compareStringBounded, spanNotInCharacterSet,
                findCharacterInSet, translateCxxException,
@@ -217,6 +220,8 @@ try {
             value => parseInt(value, 16));
         rtlUnwindThunk(ptr(0x11111111), ptr(values[0]), ptr(values[1]),
                        ptr(values[2]));
+      } else if (operation === 'globalUnwind') {
+        globalUnwind(ptr(0x22222222));
       } else if (operation.startsWith('setXcptResult:')) {
         xcptResult = parseInt(operation.slice(15), 16) | 0;
       } else if (operation.startsWith('setMbcResult:')) {

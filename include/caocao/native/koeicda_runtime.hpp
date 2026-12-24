@@ -101,6 +101,9 @@ int __cdecl translate_cxx_exception(
     std::uint32_t exception_code, void* exception_pointers) noexcept;
 std::uint32_t __cdecl initialize_multibyte_table() noexcept;
 
+// Native entry 0x10004180: unwind to the DLL continuation address.
+void __cdecl global_unwind_to_registered_handler(void* target_frame) noexcept;
+
 // Native entry 0x10005EDE: import thunk for RtlUnwind.
 void __stdcall rtl_unwind_thunk(
     void* target_frame, void* target_ip, void* exception_record,

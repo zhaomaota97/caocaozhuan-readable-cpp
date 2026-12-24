@@ -1,4 +1,7 @@
 name	operations	initial_error	expected
+critical_section_indexed	indexedSection:2:0c;unlockIndexed:2	12345678	critical_section_indexed returns=- events=leave-section:0000000c; state=error:12345678,seed:00000000,init:00000000
+crt_initterm	terminator:0:1;terminator:1:0;terminator:2:2;initterm:0:3	12345678	crt_initterm returns=- events=terminator-one;terminator-two; state=error:12345678,seed:00000000,init:00000000
+code_page_mapping	cp:3a4;cp:3a8;cp:3b5;cp:3b6;cp:999	12345678	code_page_mapping returns=00000411,00000804,00000412,00000404,00000000 events= state=error:12345678,seed:00000000,init:00000000
 all_wrappers	lock8;unlock8;exit:-1;cexit;initptd;unlock13;unlock12;unlockHeapFree;unlockHeapCalloc;unlockHeapMalloc;unlockHeapReallocation;unlockHeapReallocationCommit;errno	12345678	all_wrappers returns=ptr+8 events=lock:00000008;unlock:00000008;exit:ffffffff:00000001:00000000;exit:00000000:00000000:00000001;unlock:0000000d;unlock:0000000c;unlock:00000004;unlock:00000004;unlock:00000004;unlock:00000004;unlock:00000004;getptd; state=error:12345678,seed:00000001,init:10008070
 errno_only	errno	00000000	errno_only returns=ptr+8 events=getptd; state=error:00000000,seed:00000000,init:00000000
 exit_zero	exit:0	5a5a5a5a	exit_zero returns=- events=exit:00000000:00000001:00000000; state=error:5a5a5a5a,seed:00000000,init:00000000

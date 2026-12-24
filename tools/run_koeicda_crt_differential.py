@@ -17,7 +17,7 @@ FUNCTIONS = [
     '0x1000144E', '0x10001457', '0x100015A5', '0x100015B6',
     '0x100015EB', '0x100017A1', '0x100017AD', '0x10001927',
     '0x100019EF', '0x10003C5D', '0x100046F3', '0x10004864',
-    '0x10004916',
+    '0x10004916', '0x1000271F', '0x10001460', '0x10002AC3',
 ]
 
 
@@ -38,7 +38,7 @@ def reference_digest():
   raise RuntimeError('Koeicda.dll is absent from the reference manifest')
 
 
-def run_native(vectors, host, dll):
+def run_native_batch(vectors, host, dll, detour_unlock):
   finished = threading.Event()
   payloads = []
   errors = []
@@ -59,7 +59,8 @@ def run_native(vectors, host, dll):
 
   source = NATIVE_SOURCE.read_text(encoding='utf-8').replace(
       '__DLL_PATH__', json.dumps(str(dll))).replace(
-      '__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+      '__VECTORS__', json.dumps(vectors, separators=(',', ':'))).replace(
+      '__DETOUR_UNLOCK__', 'true' if detour_unlock else 'false')
   device = frida.get_local_device()
   pid = device.spawn([str(host)], stdio='pipe')
   session = None
@@ -80,6 +81,21 @@ def run_native(vectors, host, dll):
       device.kill(pid)
     except frida.ProcessNotFoundError:
       pass
+
+
+def run_native(vectors, host, dll):
+  rows_by_name = {}
+  for detour_unlock in (True, False):
+    batch = [vector for vector in vectors
+             if ('unlockIndexed:' not in vector['operations']) ==
+             detour_unlock]
+    if not batch:
+      continue
+    rows = run_native_batch(batch, host, dll, detour_unlock)
+    if len(rows) != len(batch):
+      raise RuntimeError('Koeicda CRT differential row count mismatch')
+    rows_by_name.update(zip((vector['name'] for vector in batch), rows))
+  return [rows_by_name[vector['name']] for vector in vectors]
 
 
 def main():
