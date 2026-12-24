@@ -1,0 +1,15 @@
+name	operations	expected
+sbcs_dynamic	seed:a5:804:3a8:1:0:0:0:0;cpinfo:1:2:81fe;sbcs	sbcs_dynamic ffffffff f0dd216ce0354162 events=cp:936:1;type:1:256:936:2052;map:2052:256:256:256:936;map:2052:512:256:256:936
+sbcs_fallback	seed:a5:0:4e4:0:0:0:0:0;cpinfo:0:0:;sbcs	sbcs_fallback ffffffff 0339db4725d2d04e events=cp:1252:0
+install_builtin_936	seed:a5:0:0:0:0:0:0:0;install:3a8	install_builtin_936 00000000 a35c509ccc50611c events=cp:936:0
+install_builtin_932	seed:a5:0:0:0:0:0:0:0;install:3a4	install_builtin_932 00000000 4961753ca53b1c96 events=cp:932:0
+install_dynamic_dbcs	seed:a5:0:0:0:0:0:0:0;cpinfo:1:2:81fe;install:4e4	install_dynamic_dbcs 00000000 2621258156f9abb2 events=cp:1252:1;cp:1252:1;type:1:256:1252:0;map:0:256:256:256:1252;map:0:512:256:256:1252
+install_dynamic_sbcs	seed:a5:0:0:0:0:0:0:0;cpinfo:1:1:;install:4e4	install_dynamic_sbcs 00000000 fca143995835d5db events=cp:1252:1;cp:1252:1;type:1:256:1252:0;map:0:256:256:256:1252;map:0:512:256:256:1252
+install_failure_manual	seed:a5:0:0:0:0:0:0:0;cpinfo:0:0:;install:4e4	install_failure_manual ffffffff f3468a0dc3ab51e2 events=cp:1252:0
+install_failure_auto	seed:a5:0:0:0:1:0:0:0;cpinfo:0:0:;install:4e4	install_failure_auto 00000000 8b7fa6303bc2a55e events=cp:1252:0;cp:0:0
+set_same_ansi	seed:a5:804:3a8:1:0:0:0:0;ansi:3a8;set:fffffffd	set_same_ansi 00000000 41c6b061cdbab313 events=lock:13;ansi;unlock:13
+set_cache_replacement	seed:a5:804:3a8:1:0:0:0:1;ansi:4e4;cpinfo:1:1:;set:fffffffd	set_cache_replacement 00000000 99d365d3c37f337e events=lock:13;ansi;alloc:544:1;cp:1252:1;cp:1252:1;type:1:256:1252:0;map:0:256:256:256:1252;map:0:512:256:256:1252;unlock:13
+set_allocate_failure	seed:a5:0:4e4:0:0:0:0:0;ansi:3a8;alloc:0;set:fffffffd	set_allocate_failure ffffffff 6ec4d3c4b04f8f43 events=lock:13;ansi;alloc:544:0;unlock:13
+set_install_failure_release	seed:a5:0:0:0:0:0:0:0;cpinfo:0:0:;alloc:2;set:4e4	set_install_failure_release ffffffff f3468a0dc3ab51e2 events=lock:13;alloc:544:2;cp:1252:0;free:0;unlock:13
+set_oem_builtin	seed:a5:0:0:0:0:0:0:0;oem:3a8;set:fffffffe	set_oem_builtin 00000000 4f8ee4398e4e2c6e events=lock:13;oem;alloc:544:1;cp:936:0;unlock:13
+set_process_code_page	seed:a5:0:0:0:0:0:0:1f4;cpinfo:1:1:;set:fffffffc	set_process_code_page 00000000 f121df889d695293 events=lock:13;unlock:13

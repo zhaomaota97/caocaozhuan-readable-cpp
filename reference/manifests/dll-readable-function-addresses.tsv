@@ -211,3 +211,6 @@ AutoDLL.dll	0X1000398C	allocate_autodll_small_block
 AutoDLL.dll	0X10001ED6	parse_autodll_command_line
 AutoDLL.dll	0X10002042	initialize_autodll_command_line
 AutoDLL.dll	0X100016A7	do_exit_autodll_runtime
+AutoDLL.dll	0X10002CDB	set_autodll_sbcs_upper_lower
+AutoDLL.dll	0X10002E67	install_autodll_multibyte_code_page
+AutoDLL.dll	0X10002FF7	set_autodll_multibyte_code_page

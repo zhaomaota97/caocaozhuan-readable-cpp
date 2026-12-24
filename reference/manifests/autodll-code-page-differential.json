@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-code-page",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "abc3fb198d92615befde6e5eaa1c5592220e0ec16948797e65781502878712bd",
+  "vectorCount": 14,
+  "outputSha256": "75e34dc1a0593564dc22fc7d0c4b9edba832457b5966dd47831e51eece62daa1",
+  "functions": [
+    "0x10002CDB",
+    "0x10002E67",
+    "0x10002FF7"
+  ]
+}
