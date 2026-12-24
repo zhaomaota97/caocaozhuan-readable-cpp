@@ -1,0 +1,12 @@
+name	function	record_kind	handler_kind	global_kind	translation_kind	exceptional	translation_result	translation_short_circuit	metadata_flags	catch_type_flags	handler_flags
+secondary-noncpp	search	noncpp	typed	none	absent	0	0	0	0	0	0
+search-catch-all	search	primary	catch_all	none	absent	0	0	0	0	0	0
+search-typed	search	primary	typed	none	absent	0	0	0	0	0	0
+search-mismatch	search	primary	mismatch	none	absent	0	0	0	0	0	0
+search-exception-destruct	search	primary	catch_all	none	absent	1	0	0	0	0	0
+search-global-exception	search	primary	typed	primary	absent	0	0	0	0	0	0
+search-flag-rejected	search	primary	typed	none	absent	0	0	0	2	0	0
+secondary-catch-all	secondary	primary	catch_all	none	absent	0	0	0	0	0	0
+secondary-typed-last	secondary	primary	typed	none	absent	0	0	0	0	0	0
+secondary-translation-stops	secondary	primary	catch_all	none	present	0	1	1	0	0	0
+secondary-translation-falls-through	secondary	primary	catch_all	none	present	0	0	0	0	0	0
