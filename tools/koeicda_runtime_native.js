@@ -694,6 +694,8 @@ const initializeProcessEnvironment = new NativeFunction(
     base.add(0x1c4a), 'int', [], 'mscdecl');
 const allocateSmallBlockRegion = new NativeFunction(
     base.add(0x3330), 'pointer', [], 'mscdecl');
+const releaseSmallBlock = new NativeFunction(
+    base.add(0x3018), 'void', ['pointer', 'pointer'], 'mscdecl');
 const releaseLocaleTime = new NativeFunction(
     base.add(0x491f), 'void', ['pointer'], 'mscdecl');
 const releaseLocaleInformation = new NativeFunction(
@@ -735,7 +737,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 koeicdaAnsiCodePage, releaseLocaleMonetary,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
-                allocateSmallBlockRegion, heapReallocate, virtualAllocate,
+                allocateSmallBlockRegion, releaseSmallBlock,
+                heapReallocate, virtualAllocate,
                 releaseLocaleTime, releaseLocaleInformation,
                 updateLocaleLockedNative, classifyCharacter,
                 getCodePageInfo, getSbcsStringType, mapSbcsString,
@@ -777,6 +780,7 @@ try {
   const smallHeapRegionSize = base.add(0x8dbc);
   const smallHeapCurrent = base.add(0x8dc0);
   const smallHeapCapacity = base.add(0x8dc4);
+  const smallHeapCurrentIndex = base.add(0x8dc8);
   const exitSlot = base.add(0x8034);
   const getModuleHandleSlot = base.add(0x6024);
   const getProcAddressSlot = base.add(0x6020);
@@ -894,6 +898,159 @@ try {
              ':free=' + hex32(entry.add(8).readU32()) +
              ':region=' + fieldOffset(entry.add(12).readU32()) +
              ':descriptor=' + fieldOffset(entry.add(16).readU32()));
+  }
+
+  const smallBlockTableOffset = 0x20;
+  const smallBlockDescriptorOffset = 0x80;
+  const smallBlockRegionOffset = 0x600;
+  const smallBlockFirstOffset = 0x700;
+
+  function releasePointerText(pointer) {
+    return pointer.isNull() ? 'null' : hex32(pointer.sub(currentBuffer)
+        .toInt32());
+  }
+
+  function writeReleaseWord(offset, value) {
+    currentBuffer.add(offset).writeU32(value >>> 0);
+  }
+
+  function writeReleasePointer(offset, pointer) {
+    currentBuffer.add(offset).writePointer(pointer);
+  }
+
+  function linkReleaseFreeBlock(head, block) {
+    const blockOffset = block.sub(currentBuffer).toInt32();
+    const headOffset = head.sub(currentBuffer).toInt32();
+    writeReleasePointer(blockOffset + 4, head);
+    writeReleasePointer(blockOffset + 8, head);
+    writeReleasePointer(headOffset + 4, block);
+    writeReleasePointer(headOffset + 8, block);
+  }
+
+  function configureSmallBlockRelease(scenario) {
+    currentBuffer.writeByteArray(new Uint8Array(currentBufferSize));
+    const table = currentBuffer.add(smallBlockTableOffset);
+    const entry = table;
+    const descriptor = currentBuffer.add(smallBlockDescriptorOffset);
+    const region = currentBuffer.add(smallBlockRegionOffset);
+    const group = descriptor.add(0x144);
+    writeReleaseWord(smallBlockTableOffset + 0x14, 0x11111111);
+    writeReleaseWord(smallBlockTableOffset + 0x18, 0x22222222);
+    writeReleaseWord(smallBlockTableOffset + 0x1c, 0x33333333);
+    writeReleasePointer(smallBlockTableOffset + 0x20, currentBuffer.add(0x900));
+    writeReleasePointer(smallBlockTableOffset + 0x24, currentBuffer.add(0xc00));
+    writeReleasePointer(smallBlockTableOffset + 0x0c, region);
+    writeReleasePointer(smallBlockTableOffset + 0x10, descriptor);
+
+    for (let blockClass = 0; blockClass < 64; blockClass += 1) {
+      const head = group.add(blockClass * 8);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 4, head);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 8, head);
+    }
+
+    const releaseRegion = scenario === 'release';
+    const decommitGroup = scenario === 'decommit' || releaseRegion;
+    const mergeNext = scenario === 'next' || scenario === 'both';
+    const mergePrevious = scenario === 'previous' || scenario === 'both';
+    writeReleaseWord(smallBlockTableOffset + 8,
+                     releaseRegion ? 0x7fffffff : 0);
+    writeReleaseWord(smallBlockTableOffset + 4, decommitGroup ? 1 : 0);
+    writeReleaseWord(smallBlockDescriptorOffset + 0x43, 1);
+    writeReleaseWord(group.sub(currentBuffer).toInt32(),
+                     decommitGroup ? 1 : 2);
+
+    const current = currentBuffer.add(smallBlockFirstOffset);
+    const previous = current.sub(0x40);
+    const next = current.add(0x40);
+    const classThreeHead = group.add(3 * 8);
+    if (mergePrevious || mergeNext) {
+      const classMask = 0x80000000 >>> 3;
+      writeReleaseWord(smallBlockTableOffset, classMask);
+      writeReleaseWord(smallBlockDescriptorOffset + 0x44, classMask);
+      writeReleaseWord(smallBlockDescriptorOffset + 7, 1);
+    }
+
+    if (mergePrevious && mergeNext) {
+      const head = classThreeHead;
+      writeReleaseWord(previous.sub(currentBuffer).toInt32(), 0x40);
+      writeReleaseWord(previous.sub(currentBuffer).toInt32() + 0x3c, 0x40);
+      writeReleaseWord(next.sub(currentBuffer).toInt32(), 0x40);
+      writeReleaseWord(next.sub(currentBuffer).toInt32() + 0x3c, 0x40);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 4, previous);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 8, next);
+      writeReleasePointer(previous.sub(currentBuffer).toInt32() + 4, head);
+      writeReleasePointer(previous.sub(currentBuffer).toInt32() + 8, next);
+      writeReleasePointer(next.sub(currentBuffer).toInt32() + 4, previous);
+      writeReleasePointer(next.sub(currentBuffer).toInt32() + 8, head);
+      writeReleaseWord(smallBlockDescriptorOffset + 7, 2);
+    } else if (mergePrevious) {
+      writeReleaseWord(previous.sub(currentBuffer).toInt32(), 0x40);
+      writeReleaseWord(previous.sub(currentBuffer).toInt32() + 0x3c, 0x40);
+      linkReleaseFreeBlock(classThreeHead, previous);
+    } else if (mergeNext) {
+      writeReleaseWord(next.sub(currentBuffer).toInt32(), 0x40);
+      writeReleaseWord(next.sub(currentBuffer).toInt32() + 0x3c, 0x40);
+      linkReleaseFreeBlock(classThreeHead, next);
+    }
+
+    writeReleaseWord(current.sub(currentBuffer).toInt32() - 4,
+                     mergePrevious ? 0x40 : 1);
+    writeReleaseWord(current.sub(currentBuffer).toInt32(), 0x41);
+    writeReleaseWord(current.sub(currentBuffer).toInt32() + 0x3c, 0x41);
+    const after = mergeNext ? next.add(0x40) : next;
+    writeReleaseWord(after.sub(currentBuffer).toInt32(), 1);
+
+    smallHeapFirst.writePointer(entry);
+    smallHeapRegionCount.writeU32(2);
+    smallHeapAllocation.writePointer(table);
+    smallHeapRegionSize.writeU32(0x3f8);
+    smallHeapCurrent.writePointer(table);
+    smallHeapCapacity.writeU32(0x10);
+    smallHeapCurrentIndex.writeU32(0);
+  }
+
+  function addSmallBlockReleaseState() {
+    const table = smallHeapAllocation.readPointer();
+    const entry = smallHeapFirst.readPointer();
+    const descriptor = entry.isNull() ? ptr(0) : entry.add(0x10).readPointer();
+    const group = descriptor.isNull() ? ptr(0) : descriptor.add(0x144);
+    const word = address => address.readU32() >>> 0;
+    const pointer = address => releasePointerText(address.readPointer());
+    let entryFields = 'null';
+    if (!entry.isNull()) {
+      entryFields = hex32(word(entry)) + ':' + hex32(word(entry.add(4))) +
+          ':' + hex32(word(entry.add(8))) + ':' +
+          pointer(entry.add(0x0c)) + ':' + pointer(entry.add(0x10));
+    }
+    let descriptorFields = 'null';
+    let groupFields = 'null';
+    let blocks = 'null';
+    if (!descriptor.isNull()) {
+      descriptorFields = hex32(descriptor.add(0x43).readU8()) + ':' +
+          hex32(word(descriptor.add(7))) + ':' +
+          hex32(word(descriptor.add(0x44))) + ':' +
+          hex32(word(descriptor.add(0xc4)));
+      groupFields = hex32(word(group)) + ':' +
+          pointer(group.add(3 * 8 + 4)) + ':' +
+          pointer(group.add(3 * 8 + 8)) + ':' +
+          pointer(group.add(7 * 8 + 4)) + ':' +
+          pointer(group.add(7 * 8 + 8));
+      const current = currentBuffer.add(smallBlockRegionOffset + 0x100);
+      blocks = hex32(word(current.sub(0x44))) + ':' +
+          hex32(word(current.sub(0x40))) + ':' +
+          hex32(word(current.sub(4))) + ':' + hex32(word(current)) + ':' +
+          hex32(word(current.add(0x3c))) + ':' +
+          hex32(word(current.add(0x40))) + ':' +
+          hex32(word(current.add(0x7c))) + ':' +
+          hex32(word(current.add(0x80))) + ':' +
+          hex32(word(current.add(0xfc)));
+    }
+    addEvent('release-state:region=' + releasePointerText(entry) +
+             ':table=' + releasePointerText(table) + ':count=' +
+             hex32(smallHeapRegionCount.readU32()) + ':index=' +
+             hex32(smallHeapCurrentIndex.readU32()) + ':entry=' + entryFields +
+             ':descriptor=' + descriptorFields + ':group=' + groupFields +
+             ':blocks=' + blocks);
   }
 
   function environmentPointerText(pointer) {
@@ -1331,6 +1488,17 @@ try {
       });
     } else if (operation === 'regionState') {
       addSmallRegionState();
+    } else if (operation.startsWith('releaseSmallBlock:')) {
+      configureSmallBlockRelease(operation.slice(18));
+      callWithPatchedPointer(virtualFreeSlot, virtualFree, () => {
+        callWithPatchedPointer(heapFreeSlot, freeHeap, () => {
+          releaseSmallBlock(
+              smallHeapFirst.readPointer(),
+              currentBuffer.add(smallBlockFirstOffset + 4));
+        });
+      });
+    } else if (operation === 'releaseState') {
+      addSmallBlockReleaseState();
     } else if (operation.startsWith('setMsizeMode:')) {
       nativeHeapMode.writeU32(parseInt(operation.slice(13), 16) >>> 0);
     } else if (operation.startsWith('setMsizeResult:')) {
@@ -1632,9 +1800,9 @@ try {
     tlsRecordOffset = 0x20;
     lockInitFailureIndex = 0xffffffff;
 
-    const buffer = Memory.alloc(0x480);
+    const buffer = Memory.alloc(0x1000);
     currentBuffer = buffer;
-    currentBufferSize = 0x480;
+    currentBufferSize = 0x1000;
     lockAllocationMode = false;
     runtimeAllocationMapMode = false;
     for (let offset = 0; offset < 0x480; offset += 1) {
@@ -1668,6 +1836,7 @@ try {
     smallHeapRegionSize.writeU32(0);
     smallHeapCurrent.writePointer(ptr(0));
     smallHeapCapacity.writeU32(0);
+    smallHeapCurrentIndex.writeU32(0);
     heapReallocResult = 0;
     virtualAllocResult = 0;
     cinitPreinitializerSlot.writePointer(ptr(0));

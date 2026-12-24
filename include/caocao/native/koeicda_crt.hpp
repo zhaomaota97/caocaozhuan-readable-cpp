@@ -93,6 +93,7 @@ struct KoeicdaSmallBlockHeapState {
   std::uint32_t region_size;
   void* current_group;
   std::uint32_t group_capacity;
+  std::uint32_t current_group_index;
 };
 
 struct KoeicdaCrtLockSlot {
@@ -228,6 +229,12 @@ std::uint32_t __cdecl initialize_small_block_heap(
 // Native entry 0x10003330: grow the region-table capacity when full, allocate
 // one 0x41C4-byte descriptor and a 1 MiB virtual region, then append the region.
 void* __cdecl allocate_small_block_region() noexcept;
+
+// Native entry 0x10003018: return an allocation to the small-block heap,
+// coalescing adjacent free blocks, maintaining every size-class list and
+// region bitmap, and decommitting or releasing an emptied group or region.
+void __cdecl release_small_block(
+    void* region_entry, void* memory) noexcept;
 
 // Native entry 0x10001478: run the preinitializer, the three ordered C
 // initializers, register the fixed atexit finalizer and run two finalizers.

@@ -78,6 +78,7 @@ Koeicda.dll	0X10004B0E	release_locale_monetary_data
 Koeicda.dll	0X10002805	append_onexit_handler
 Koeicda.dll	0X10001C4A	initialize_process_environment
 Koeicda.dll	0X10003330	allocate_small_block_region
+Koeicda.dll	0X10003018	release_small_block
 Koeicda.dll	0X1000491F	release_locale_time_data
 Koeicda.dll	0X100028F7	release_locale_information
 Koeicda.dll	0X100029C7	update_locale_information_locked

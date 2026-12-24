@@ -237,6 +237,103 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
 
 KoeicdaCrtDependencies dependencies = kDefaultDependencies;
 
+std::uint32_t load_word(const void* address) noexcept {
+  std::uint32_t value = 0;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void store_word(void* address, std::uint32_t value) noexcept {
+  std::memcpy(address, &value, sizeof(value));
+}
+
+std::uint8_t* load_pointer(const void* address) noexcept {
+  std::uint8_t* value = nullptr;
+  std::memcpy(&value, address, sizeof(value));
+  return value;
+}
+
+void store_pointer(void* address, const void* value) noexcept {
+  std::memcpy(address, &value, sizeof(value));
+}
+
+std::uint32_t small_block_class(std::uint32_t size) noexcept {
+  const auto index = static_cast<std::uint32_t>(
+      (static_cast<std::int32_t>(size) >> 4) - 1);
+  return index < 0x3FU ? index : 0x3FU;
+}
+
+std::uint32_t* small_block_group_bitmap(
+    std::uint8_t* descriptor, std::uint32_t group_index,
+    std::uint32_t block_class) noexcept {
+  return reinterpret_cast<std::uint32_t*>(
+      descriptor + (block_class < 0x20U ? 0x44U : 0xC4U) +
+      group_index * sizeof(std::uint32_t));
+}
+
+std::uint32_t* small_block_region_bitmap(
+    std::uint8_t* region_entry, std::uint32_t block_class) noexcept {
+  return reinterpret_cast<std::uint32_t*>(
+      region_entry + (block_class < 0x20U ? 0U : 4U));
+}
+
+void remove_small_block_from_class(
+    std::uint8_t* region_entry, std::uint8_t* descriptor,
+    std::uint32_t group_index, std::uint8_t* group,
+    std::uint8_t* block, std::uint32_t size) noexcept {
+  const auto block_class = small_block_class(size);
+  if (load_pointer(block + 4) == load_pointer(block + 8)) {
+    const auto mask = 0x80000000U >> block_class;
+    auto* const group_bitmap =
+        small_block_group_bitmap(descriptor, group_index, block_class);
+    store_word(group_bitmap, load_word(group_bitmap) & ~mask);
+
+    auto* const count = descriptor + 4U + block_class;
+    const auto previous_count = *count;
+    const auto remaining_count = static_cast<std::uint8_t>(previous_count - 1U);
+    *count = remaining_count;
+    if (remaining_count == 0) {
+      auto* const region_bitmap =
+          small_block_region_bitmap(region_entry, block_class);
+      store_word(region_bitmap, load_word(region_bitmap) & ~mask);
+    }
+  }
+
+  auto* const previous = load_pointer(block + 4);
+  auto* const next = load_pointer(block + 8);
+  store_pointer(previous + 8, next);
+  store_pointer(next + 4, previous);
+  (void)group;
+}
+
+void insert_small_block_into_class(
+    std::uint8_t* region_entry, std::uint8_t* descriptor,
+    std::uint32_t group_index, std::uint8_t* group,
+    std::uint8_t* block, std::uint32_t size) noexcept {
+  const auto block_class = small_block_class(size);
+  auto* const head = group + block_class * 8U;
+  auto* const previous_first = load_pointer(head + 4);
+  store_pointer(block + 8, head);
+  store_pointer(block + 4, previous_first);
+  store_pointer(head + 4, block);
+  store_pointer(previous_first + 8, block);
+
+  if (load_pointer(block + 4) == load_pointer(block + 8)) {
+    const auto mask = 0x80000000U >> block_class;
+    auto* const count = descriptor + 4U + block_class;
+    const auto previous_count = *count;
+    *count = static_cast<std::uint8_t>(previous_count + 1U);
+    if (previous_count == 0) {
+      auto* const region_bitmap =
+          small_block_region_bitmap(region_entry, block_class);
+      store_word(region_bitmap, load_word(region_bitmap) | mask);
+    }
+    auto* const group_bitmap =
+        small_block_group_bitmap(descriptor, group_index, block_class);
+    store_word(group_bitmap, load_word(group_bitmap) | mask);
+  }
+}
+
 void release_lock(int lock_number) noexcept {
   dependencies.unlock(lock_number);
 }
@@ -488,6 +585,110 @@ void* __cdecl allocate_small_block_region() noexcept {
   ++heap.region_count;
   std::memcpy(descriptor, &missing, sizeof(missing));
   return entry;
+}
+
+// 0x10003018 returns an allocation to a small-block region. The current block
+// and both neighbors share one doubly linked size-class list. The release
+// combines every adjacent free block, updates the group and region bitmaps,
+// then decommits an emptied 32 KiB group and releases a fully empty region.
+void __cdecl release_small_block(
+    void* region_entry_pointer, void* memory_pointer) noexcept {
+  auto& heap = dependencies.small_block_heap;
+  auto* region_entry = static_cast<std::uint8_t*>(region_entry_pointer);
+  auto* memory = static_cast<std::uint8_t*>(memory_pointer);
+  auto* descriptor = load_pointer(region_entry + 0x10);
+  auto* region_base = load_pointer(region_entry + 0x0C);
+  const auto group_index = static_cast<std::uint32_t>(
+      (reinterpret_cast<std::uintptr_t>(memory) -
+       reinterpret_cast<std::uintptr_t>(region_base)) >> 15);
+  auto* const group =
+      descriptor + 0x144U + group_index * 0x204U;
+  auto* block = memory - 4;
+  std::uint32_t block_size = load_word(block) - 1U;
+  const auto previous_word = load_word(memory - 8);
+
+  if ((block_size & 1U) == 0) {
+    auto* const next = block + block_size;
+    const auto next_size = load_word(next);
+    if ((next_size & 1U) == 0) {
+      remove_small_block_from_class(
+          region_entry, descriptor, group_index, group, next, next_size);
+      block_size += next_size;
+    }
+  }
+
+  const auto next_class = small_block_class(block_size);
+  const auto previous_is_allocated = (previous_word & 1U) != 0;
+  const auto previous_class = previous_is_allocated
+                                  ? next_class
+                                  : small_block_class(previous_word);
+  if (!previous_is_allocated) {
+    block -= previous_word;
+    block_size += previous_word;
+    const auto merged_class = small_block_class(block_size);
+    if (previous_class != merged_class) {
+      remove_small_block_from_class(
+          region_entry, descriptor, group_index, group, block,
+          previous_word);
+    }
+  }
+  const auto final_class = small_block_class(block_size);
+
+  if (previous_is_allocated || previous_class != final_class) {
+    insert_small_block_into_class(
+        region_entry, descriptor, group_index, group, block, block_size);
+  }
+
+  store_word(block, block_size);
+  store_word(block + block_size - 4, block_size);
+  auto* const group_count = group;
+  store_word(group_count, load_word(group_count) - 1U);
+  if (load_word(group_count) == 0) {
+    auto* const current_region =
+        static_cast<std::uint8_t*>(heap.first_group);
+    if (current_region != nullptr) {
+      const auto current_index = heap.current_group_index;
+      auto* const current_base = load_pointer(current_region + 0x0C);
+      dependencies.virtual_free(
+          current_base + current_index * 0x8000U, 0x8000U, 0x4000U);
+
+      auto* const current_descriptor = load_pointer(current_region + 0x10);
+      const auto group_mask = 0x80000000U >> current_index;
+      store_word(current_region + 8,
+                 load_word(current_region + 8) | group_mask);
+      store_word(current_descriptor + 0xC4U +
+                     current_index * sizeof(std::uint32_t),
+                 0);
+      auto* const committed_group_count = current_descriptor + 0x43;
+      const auto previous_committed_groups = *committed_group_count;
+      *committed_group_count =
+          static_cast<std::uint8_t>(previous_committed_groups - 1U);
+      if (*committed_group_count == 0) {
+        store_word(current_region + 4, load_word(current_region + 4) & ~1U);
+      }
+
+      if (load_word(current_region + 8) == 0xFFFFFFFFU) {
+        dependencies.virtual_free(current_base, 0, 0x8000U);
+        dependencies.free_heap(
+            dependencies.heap_handle, 0, current_descriptor);
+        auto* const table = static_cast<std::uint8_t*>(heap.allocation);
+        const auto table_end = reinterpret_cast<std::uintptr_t>(table) +
+                               heap.region_count * 0x14U;
+        const auto source =
+            reinterpret_cast<std::uintptr_t>(current_region + 0x14);
+        std::memmove(current_region, current_region + 0x14,
+                     table_end - source);
+        --heap.region_count;
+        if (reinterpret_cast<std::uintptr_t>(current_region) <
+            reinterpret_cast<std::uintptr_t>(region_entry)) {
+          region_entry -= 0x14;
+        }
+        heap.current_group = heap.allocation;
+      }
+    }
+    heap.first_group = region_entry;
+    heap.current_group_index = group_index;
+  }
 }
 
 // 0x10001478 invokes the optional preinitializer, stops at the first failing
