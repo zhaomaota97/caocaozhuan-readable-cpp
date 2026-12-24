@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-dll-main-crt-startup",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "c95ab55c62435c5508699d4a8cef617eb81c8d9aad8105597162286ba00609c9",
+  "vectorCount": 22,
+  "outputSha256": "6414ef0e1499ef4a3b621d6e35fdc11ae70bbae0014d85658a5a9fdee760cd74",
+  "functions": [
+    "0x10001307"
+  ]
+}

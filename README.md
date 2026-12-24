@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-nine of 2,968 behaviour-bearing native
+Two thousand eight hundred fifty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 119 functions: 108 in `AutoDLL.dll` and 11 in
+The remaining inventory is 118 functions: 108 in `AutoDLL.dll` and 10 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -300,6 +300,25 @@ python tools\run_koeicda_crt_init_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_crt_init_probe.exe `
   --output reference\manifests\koeicda-crt-init-differential.json
+```
+
+The Koeicda `___DllMainCRTStartup` dispatcher is differential-verified with
+twenty-two native snapshots. The suite covers zero-reference process detach,
+negative retained counts, all process, thread and detach branches, absent,
+successful and failing registered callbacks, initial CRT failures, a failed
+reason-one fixed DLL-main call with its ignored rollback result, teardown CRT
+failure and callback replacement, and both unknown and all-ones reasons. It
+checks every instance, reason and reserved-argument forwarding event and the
+exact callback, CRT and fixed-target order. All snapshots match with output
+SHA-256
+`6414ef0e1499ef4a3b621d6e35fdc11ae70bbae0014d85658a5a9fdee760cd74`.
+
+```powershell
+python tools\run_koeicda_dll_main_crt_startup_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_dll_main_crt_startup_probe.exe `
+  --output reference\manifests\koeicda-dll-main-crt-startup-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is
