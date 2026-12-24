@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-free",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "dd862708bef6fbd075256a3de376b6d813c6e77ad97257aa2bdb485f97ff65f4",
+  "vectorCount": 5,
+  "outputSha256": "4ecd2656dedc4c1fe1756793fb997cb6a74c263465a0d5a1d326bc306ec02351",
+  "functions": [
+    "0x10001A99"
+  ]
+}

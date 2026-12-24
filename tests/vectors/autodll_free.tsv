@@ -1,0 +1,6 @@
+name	startup_mode	block	owner	expected
+null_block	3	null	present	null_block events=
+heap_mode_one	1	present	miss	heap_mode_one events=heap-free:00003000:00000000:block;
+heap_mode_three_no_owner	3	present	miss	heap_mode_three_no_owner events=enter:00000004;find:block:miss;release:00000004;heap-free:00003000:00000000:block;
+special_mode_three	3	present	present	special_mode_three events=enter:00000004;find:block:hit;free-special:owner:block;release:00000004;
+special_last_error_unaffected	3	present	present	special_last_error_unaffected events=enter:00000004;find:block:hit;free-special:owner:block;release:00000004;
