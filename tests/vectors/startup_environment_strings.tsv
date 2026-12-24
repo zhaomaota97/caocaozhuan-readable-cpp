@@ -1,0 +1,9 @@
+name	mode	wide_available	ansi_available	conversion_available	allocation_available	wide_hex	ansi_hex	expected
+wide	0	1	0	1	1	41003d003100000042003d00320000000000	41003d0031000042003d0032000000	name=wide trace=get-wide;wide-size:9;alloc:9;wide-convert:9;free-wide; result=413d3100423d320000 mode=1
+ansi-fallback	0	0	1	1	1	00	413d3100423d320000	name=ansi-fallback trace=get-wide;get-ansi;alloc:9;free-ansi; result=413d3100423d320000 mode=2
+cached-wide	1	1	0	1	1	41003d003100000042003d00320000000000	00	name=cached-wide trace=get-wide;wide-size:9;alloc:9;wide-convert:9;free-wide; result=413d3100423d320000 mode=1
+cached-ansi	2	0	1	1	1	00	413d3100423d320000	name=cached-ansi trace=get-ansi;alloc:9;free-ansi; result=413d3100423d320000 mode=2
+conversion-failure	1	1	0	0	1	41003d003100000042003d00320000000000	00	name=conversion-failure trace=get-wide;wide-size:9;free-wide; result=null mode=1
+conversion-write-failure	1	1	0	2	1	41003d003100000042003d00320000000000	00	name=conversion-write-failure trace=get-wide;wide-size:9;alloc:9;wide-convert:9;release-converted;free-wide; result=null mode=1
+wide-allocation-failure	1	1	0	1	0	41003d003100000042003d00320000000000	00	name=wide-allocation-failure trace=get-wide;wide-size:9;alloc:9;free-wide; result=null mode=1
+ansi-allocation-failure	2	0	1	1	0	00	413d3100423d320000	name=ansi-allocation-failure trace=get-ansi;alloc:9;free-ansi; result=null mode=2

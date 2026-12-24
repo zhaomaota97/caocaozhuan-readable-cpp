@@ -274,6 +274,7 @@
 | `construct_unit_records` | Construct 0x73 records at stride 0x24 in forward order with `initialize_identity_object` and an empty destructor | `differential-verified` |
 | `construct_window_module_table` | Construct 0x32 stride-0x34 window modules from +0x1C, install vtable 0x00487548 and return the receiver | `differential-verified` |
 | `consume_packed_word` | Consume two bytes and return their low-byte-first packed word | `differential-verified` |
+| `convert_startup_environment_strings` | Cache the successful environment API mode, prefer Wide strings and convert the complete double-NUL block to the process ANSI code page, otherwise fall back to an exact ANSI block copy. Measure before allocation, release every platform block, release a failed conversion allocation, and return null on unavailable, empty or failed conversion | `differential-verified` |
 | `copy_action_unit_configuration` | Resolve two configured units, reject either missing identity, clear mask 80 on the first record, read byte four from the second through 41C2B0, store it at byte eight on the first through 443140, and return one | `differential-verified` |
 | `copy_bytes` | Copy bytes through the native move helper argument order | `differential-verified` |
 | `copy_nonzero_pixels` | Copy nonzero source pixels using the native mode-7 mask rule | `differential-verified` |

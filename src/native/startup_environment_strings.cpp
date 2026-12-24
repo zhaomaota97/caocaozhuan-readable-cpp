@@ -1,0 +1,163 @@
+#include <caocao/native/startup_environment_strings.hpp>
+
+#include <caocao/native/startup_heap.hpp>
+
+#include <cstdint>
+#include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+namespace caocao::native {
+namespace {
+
+std::uint32_t api_mode_storage = 0U;
+
+char* native_pointer(std::uint32_t address) noexcept {
+  return reinterpret_cast<char*>(static_cast<std::uintptr_t>(address));
+}
+
+std::uint32_t native_address(const void* pointer) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+wchar_t* __stdcall default_get_wide() noexcept {
+  return ::GetEnvironmentStringsW();
+}
+
+char* __stdcall default_get_ansi() noexcept {
+  return ::GetEnvironmentStringsA();
+}
+
+std::int32_t __stdcall default_free_wide(wchar_t* strings) noexcept {
+  return ::FreeEnvironmentStringsW(strings);
+}
+
+std::int32_t __stdcall default_free_ansi(char* strings) noexcept {
+  return ::FreeEnvironmentStringsA(strings);
+}
+
+std::int32_t __stdcall default_wide_to_ansi(
+    std::uint32_t code_page, std::uint32_t flags,
+    const wchar_t* wide_string, std::int32_t wide_count,
+    char* output, std::int32_t output_count,
+    const char* default_character, std::int32_t* used_default) noexcept {
+  return ::WideCharToMultiByte(code_page, flags, wide_string, wide_count,
+                               output, output_count, default_character,
+                               used_default);
+}
+
+std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
+  return allocate_heap_block_main(size);
+}
+
+const StartupEnvironmentStringsDependencies kDefaultDependencies = {
+    &default_get_wide,
+    &default_get_ansi,
+    &default_free_wide,
+    &default_free_ansi,
+    &default_wide_to_ansi,
+    &default_allocate,
+    &free_heap_block_main,
+    &api_mode_storage,
+};
+
+StartupEnvironmentStringsDependencies dependencies = kDefaultDependencies;
+
+std::int32_t wide_block_character_count(const wchar_t* block) noexcept {
+  auto* cursor = block;
+  if (*cursor != L'\0') {
+    do {
+      ++cursor;
+      while (*cursor != L'\0') ++cursor;
+      ++cursor;
+    } while (*cursor != L'\0');
+  }
+  return static_cast<std::int32_t>(cursor - block) + 1;
+}
+
+std::uint32_t ansi_block_size(const char* block) noexcept {
+  auto* cursor = block;
+  if (*cursor != '\0') {
+    do {
+      ++cursor;
+      while (*cursor != '\0') ++cursor;
+      ++cursor;
+    } while (*cursor != '\0');
+  }
+  return static_cast<std::uint32_t>(cursor - block) + 1U;
+}
+
+}  // namespace
+
+StartupEnvironmentStringsDependencies&
+startup_environment_strings_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_startup_environment_strings_dependencies() noexcept {
+  api_mode_storage = 0U;
+  dependencies = kDefaultDependencies;
+}
+
+char* __cdecl convert_startup_environment_strings() noexcept {
+  auto& hooks = dependencies;
+  wchar_t* wide_block = nullptr;
+  char* ansi_block = nullptr;
+
+  if (*hooks.api_mode == 0U) {
+    wide_block = hooks.get_wide();
+    if (wide_block != nullptr) {
+      *hooks.api_mode = 1U;
+    } else {
+      ansi_block = hooks.get_ansi();
+      if (ansi_block == nullptr) return nullptr;
+      *hooks.api_mode = 2U;
+    }
+  }
+
+  if (*hooks.api_mode == 1U) {
+    if (wide_block == nullptr) {
+      wide_block = hooks.get_wide();
+      if (wide_block == nullptr) return nullptr;
+    }
+
+    const auto wide_count = wide_block_character_count(wide_block);
+    const auto byte_count = hooks.wide_to_ansi(
+        0U, 0U, wide_block, wide_count, nullptr, 0, nullptr, nullptr);
+    char* converted = nullptr;
+    if (byte_count != 0) {
+      converted = native_pointer(hooks.allocate(
+          static_cast<std::uint32_t>(byte_count)));
+      if (converted != nullptr &&
+          hooks.wide_to_ansi(0U, 0U, wide_block, wide_count, converted,
+                             byte_count, nullptr, nullptr) == 0) {
+        hooks.release(native_address(converted));
+        converted = nullptr;
+      }
+    }
+    (void)hooks.free_wide(wide_block);
+    return converted;
+  }
+
+  if (*hooks.api_mode == 2U) {
+    if (ansi_block == nullptr) {
+      ansi_block = hooks.get_ansi();
+      if (ansi_block == nullptr) return nullptr;
+    }
+
+    const auto byte_count = ansi_block_size(ansi_block);
+    auto* converted = native_pointer(hooks.allocate(byte_count));
+    if (converted != nullptr) {
+      std::memcpy(converted, ansi_block, byte_count);
+      (void)hooks.free_ansi(ansi_block);
+      return converted;
+    }
+    (void)hooks.free_ansi(ansi_block);
+  }
+  return nullptr;
+}
+
+}  // namespace caocao::native
