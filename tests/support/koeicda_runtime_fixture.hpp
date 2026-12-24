@@ -178,8 +178,10 @@ inline void* __cdecl record_allocation(std::uint32_t size) noexcept {
   add_event("allocate:" + hex32(size));
   const auto index = allocation_index++;
   if (index >= current->allocation_results.size()) return nullptr;
-  return reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(current->allocation_results[index]));
+  const auto result = current->allocation_results[index];
+  return result != 0 && result < buffer.size()
+             ? buffer.data() + result
+             : reinterpret_cast<void*>(static_cast<std::uintptr_t>(result));
 }
 
 inline void __cdecl record_cookie_failure() noexcept {
@@ -290,6 +292,33 @@ inline std::string small_heap_state_text(
          ":current=" + (heap.current_group ? "1" : "0") +
          ":size=" + hex32(heap.region_size) +
          ":capacity=" + hex32(heap.group_capacity);
+}
+
+inline std::string environment_pointer_text(const void* pointer) {
+  if (pointer == nullptr) return "null";
+  const auto offset = static_cast<const std::uint8_t*>(pointer) - buffer.data();
+  return hex32(static_cast<std::uint32_t>(offset));
+}
+
+inline std::string environment_state_text() {
+  const auto& environment =
+      caocao::native::koeicda_runtime_dependencies().process_environment;
+  std::string strings;
+  auto** entries = environment.entries;
+  for (std::size_t index = 0; index < 64 && entries != nullptr; ++index) {
+    const auto* entry = entries[index];
+    if (entry == nullptr) break;
+    if (!strings.empty()) strings += ',';
+    for (std::size_t offset = 0; offset < 0x100 && entry[offset] != '\0';
+         ++offset) {
+      strings += hex32(static_cast<std::uint8_t>(entry[offset])).substr(6);
+    }
+  }
+  if (strings.empty()) strings = "-";
+  return "environment:block=" + environment_pointer_text(environment.strings) +
+         ":entries=" + environment_pointer_text(environment.entries) +
+         ":initialized=" + hex32(environment.initialized) +
+         ":strings=" + strings;
 }
 
 inline std::uint32_t state_hash(
@@ -723,6 +752,15 @@ inline bool handle_extended_operation(const std::string& operation) {
     }
     add_event("onexit-state:" + hex32(allocation) + ':' + hex32(cursor) +
               ':' + hex32(last));
+  } else if (operation.rfind("setEnvironment:", 0) == 0) {
+    const auto offset = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(15), nullptr, 16));
+    koeicda_runtime_dependencies().process_environment.strings =
+        offset == 0 ? nullptr : reinterpret_cast<char*>(buffer.data() + offset);
+  } else if (operation == "environmentp") {
+    add_return(static_cast<std::uint32_t>(initialize_process_environment()));
+  } else if (operation == "environmentState") {
+    add_event(environment_state_text());
   } else if (operation.rfind("freeActual:", 0) == 0) {
     const auto offset = static_cast<std::uint32_t>(
         std::stoul(operation.substr(11), nullptr, 16));

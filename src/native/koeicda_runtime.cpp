@@ -111,6 +111,7 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     {{nullptr, nullptr, nullptr},
      {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr}},
     &default_onexit_storage,
+    {},
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -614,6 +615,55 @@ std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept {
   *static_cast<std::uint32_t*>(storage->cursor) = handler;
   storage->cursor = static_cast<std::uint8_t*>(storage->cursor) + 4;
   return handler;
+}
+
+// 0x10001C4A counts non-assignment environment strings, allocates their
+// pointer vector, duplicates each accepted string and releases the original
+// block only after the complete vector has been built.
+int __cdecl initialize_process_environment() noexcept {
+  auto& environment = dependencies.process_environment;
+  if (dependencies.multibyte_initialized == 0) {
+    initialize_multibyte_table();
+  }
+  char* cursor = environment.strings;
+  if (cursor == nullptr) return -1;
+
+  std::uint32_t count = 0;
+  while (*cursor != '\0') {
+    if (*cursor != '=') ++count;
+    cursor += koeicda_string_length(cursor) + 1;
+  }
+
+  auto** entries = static_cast<char**>(malloc_with_runtime_new_mode(
+      count * static_cast<std::uint32_t>(sizeof(char*)) +
+      static_cast<std::uint32_t>(sizeof(char*))));
+  environment.entries = entries;
+  if (entries == nullptr) return -1;
+
+  cursor = environment.strings;
+  for (;;) {
+    if (*cursor == '\0') {
+      dependencies.free(environment.strings);
+      environment.strings = nullptr;
+      *entries = nullptr;
+      environment.initialized = 1;
+      return 0;
+    }
+    const std::uint32_t length = koeicda_string_length(cursor);
+    if (*cursor != '=') {
+      auto* copy = static_cast<char*>(
+          malloc_with_runtime_new_mode(length + 1));
+      *entries = copy;
+      if (copy == nullptr) {
+        dependencies.free(environment.entries);
+        environment.entries = nullptr;
+        return -1;
+      }
+      koeicda_copy_string(copy, cursor);
+      ++entries;
+    }
+    cursor += length + 1;
+  }
 }
 
 }  // namespace caocao::native

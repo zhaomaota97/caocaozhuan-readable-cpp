@@ -175,6 +175,14 @@ const heapAllocate = new NativeCallback((heap, flags, size) => {
   return result !== 0 && result < currentBufferSize
       ? currentBuffer.add(result) : ptr(result);
 }, 'pointer', ['pointer', 'uint32', 'uint32'], 'stdcall');
+const processEnvironmentAllocate = new NativeCallback(size => {
+  addEvent('allocate:' + hex32(size));
+  const index = allocationIndex++;
+  if (index >= currentVector.allocationResults.length) return ptr(0);
+  const result = currentVector.allocationResults[index] >>> 0;
+  return result !== 0 && result < currentBufferSize
+      ? currentBuffer.add(result) : ptr(result);
+}, 'pointer', ['uint32'], 'mscdecl');
 const localeUpdate = new NativeCallback(() => {
   addEvent('locale-update');
   return currentBuffer.add(localeResultOffset);
@@ -558,6 +566,8 @@ appendOnexitThunk.writeByteArray([
 appendOnexitThunk.add(6).writeU32(base.add(0x2805).toUInt32());
 const appendOnexit = new NativeFunction(
     appendOnexitThunk, 'uint32', ['uint32'], 'mscdecl');
+const initializeProcessEnvironment = new NativeFunction(
+    base.add(0x1c4a), 'int', [], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -581,7 +591,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 koeicdaFree, koeicdaCalloc, koeicdaHeapAlloc,
                 koeicdaMemorySize, releaseLocaleNumeric,
                 koeicdaAnsiCodePage, releaseLocaleMonetary,
-                appendOnexitThunk, appendOnexit);
+                appendOnexitThunk, appendOnexit,
+                initializeProcessEnvironment, processEnvironmentAllocate);
 
 try {
   const heap = base.add(0x8920);
@@ -602,6 +613,9 @@ try {
   const nativeHeapMode = base.add(0x9004);
   const onexitAllocation = base.add(0x9128);
   const onexitCursor = base.add(0x9124);
+  const environmentStrings = base.add(0x890c);
+  const environmentEntries = base.add(0x8940);
+  const environmentInitialized = base.add(0x9120);
   const ioBlockSlots = [];
   for (let offset = 0; offset < 0x100; offset += 4) {
     ioBlockSlots.push(base.add(0x9020 + offset));
@@ -702,6 +716,33 @@ try {
              ':current=' + (smallHeapCurrent.readPointer().isNull() ? '0' : '1') +
              ':size=' + hex32(smallHeapRegionSize.readU32()) +
              ':capacity=' + hex32(smallHeapCapacity.readU32()));
+  }
+
+  function environmentPointerText(pointer) {
+    return pointer.isNull() ? 'null' :
+        hex32(pointer.sub(currentBuffer).toInt32());
+  }
+
+  function addEnvironmentState() {
+    const entries = environmentEntries.readPointer();
+    let strings = '';
+    for (let index = 0; index < 64 && !entries.isNull(); index += 1) {
+      const entry = entries.add(index * 4).readPointer();
+      if (entry.isNull()) break;
+      if (strings.length) strings += ',';
+      const offset = entry.sub(currentBuffer).toInt32();
+      for (let byte = 0; byte < 0x100 && offset + byte < currentBufferSize;
+           byte += 1) {
+        const value = currentBuffer.add(offset + byte).readU8();
+        if (value === 0) break;
+        strings += hex32(value).slice(6);
+      }
+    }
+    addEvent('environment:block=' +
+             environmentPointerText(environmentStrings.readPointer()) +
+             ':entries=' + environmentPointerText(entries) +
+             ':initialized=' + hex32(environmentInitialized.readU32()) +
+             ':strings=' + (strings.length ? strings : '-'));
   }
 
   function makeCaptureContextStub(eaxValue, frame) {
@@ -909,6 +950,19 @@ try {
                hex32(allocation.sub(currentBuffer).toInt32()) + ':' +
                hex32(cursor.sub(currentBuffer).toInt32()) + ':' +
                hex32(last));
+    } else if (operation.startsWith('setEnvironment:')) {
+      const offset = parseInt(operation.slice(15), 16) >>> 0;
+      environmentStrings.writePointer(
+          offset === 0 ? ptr(0) : currentBuffer.add(offset));
+    } else if (operation === 'environmentp') {
+      Interceptor.replace(base.add(0x3c92), processEnvironmentAllocate);
+      try {
+        addReturn(hex32(initializeProcessEnvironment()));
+      } finally {
+        Interceptor.revert(base.add(0x3c92));
+      }
+    } else if (operation === 'environmentState') {
+      addEnvironmentState();
     } else if (operation.startsWith('freeActual:')) {
       const offset = parseInt(operation.slice(11), 16) >>> 0;
       Interceptor.revert(base.add(0x18d4));
@@ -1026,6 +1080,9 @@ try {
     nativeHeapMode.writeU32(0);
     onexitAllocation.writePointer(ptr(0));
     onexitCursor.writePointer(ptr(0));
+    environmentStrings.writePointer(ptr(0));
+    environmentEntries.writePointer(ptr(0));
+    environmentInitialized.writeU32(0);
     initializeCriticalSectionCache.writePointer(ptr(0));
     for (const slot of ioBlockSlots) slot.writePointer(ptr(0));
     for (let index = 0; index < 36; index += 1) {

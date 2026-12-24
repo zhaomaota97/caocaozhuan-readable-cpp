@@ -69,6 +69,12 @@ struct KoeicdaOnexitStorage {
   void* cursor;
 };
 
+struct KoeicdaProcessEnvironment {
+  char* strings;
+  char** entries;
+  std::uint32_t initialized;
+};
+
 struct KoeicdaRuntimeDependencies {
   KoeicdaOnexitEntry onexit;
   KoeicdaNewHandlerEntry call_new_handler;
@@ -104,6 +110,7 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaLocaleMonetaryData default_locale_monetary;
   KoeicdaLocaleMonetaryData static_locale_monetary;
   KoeicdaOnexitStorage* onexit_storage;
+  KoeicdaProcessEnvironment process_environment;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -223,5 +230,10 @@ void __cdecl release_locale_monetary_data(
 // Native entry 0x10002805: append an exit handler, growing the fixed global
 // handler vector by up to 0x800 bytes when its cursor reaches the end.
 std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept;
+
+// Native entry 0x10001C4A: convert the double-NUL-terminated environment block
+// into a null-terminated pointer vector, skipping entries whose first byte is
+// an equals sign.
+int __cdecl initialize_process_environment() noexcept;
 
 }  // namespace caocao::native
