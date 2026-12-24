@@ -12,6 +12,7 @@ struct AutoDllRecordArenaState {
   void* allocation_mirror;
   std::uint32_t record_stride;
   void* heap;
+  std::uint32_t current_record_index;
 };
 
 using AutoDllHeapAllocateEntry = void*(__stdcall*)(

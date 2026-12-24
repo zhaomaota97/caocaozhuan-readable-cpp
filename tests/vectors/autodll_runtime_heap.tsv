@@ -1,0 +1,10 @@
+name	operation	heap_argument	heap_create_succeeds	selected_mode	record_init_succeeds	region_count	entries	memory_mode	record_found	stored_size	heap_size	block_offset	expected
+init-mode-one	init	0	1	1	0	0		0	0	0	0	0	init-mode-one returns=00000001 events=create:00000001:00001000:00000000:1;mode; heap=00001000 mode=00000001 count=00000000
+init-mode-three	init	1	1	3	1	0		0	0	0	0	0	init-mode-three returns=00000001 events=create:00000000:00001000:00000000:1;mode;records:000003f8:1; heap=00001000 mode=00000003 count=00000000
+init-create-failure	init	0	0	3	1	0		0	0	0	0	0	init-create-failure returns=00000000 events=create:00000001:00001000:00000000:0; heap=ffffffff mode=00000000 count=00000000
+init-record-failure	init	1	1	3	0	0		0	0	0	0	0	init-record-failure returns=00000000 events=create:00000000:00001000:00000000:1;mode;records:000003f8:0;destroy:00001000; heap=00001000 mode=00000003 count=00000000
+destroy-mode-one	destroy	0	0	1	0	2	800,900,a00,b00	0	0	0	0	0	destroy-mode-one returns=00000000 events=destroy:00001000; heap=00001000 mode=00000001 count=00000002
+destroy-mode-three	destroy	0	0	3	0	2	800,900,a00,b00	0	0	0	0	0	destroy-mode-three returns=00000000 events=vfree:00000800:00100000:00004000;vfree:00000800:00000000:00008000;free:00001000:00000000:00000900;vfree:00000a00:00100000:00004000;vfree:00000a00:00000000:00008000;free:00001000:00000000:00000b00;free:00001000:00000000:00000400;destroy:00001000; heap=00001000 mode=00000003 count=00000002
+msize-record	msize	0	0	0	0	0		3	1	32	999	800	msize-record returns=00000029 events=enter:00000004;find:00000800:1;leave:00000004; heap=00001000 mode=00000003 count=00000000
+msize-miss	msize	0	0	0	0	0		3	0	32	999	800	msize-miss returns=00000999 events=enter:00000004;find:00000800:0;leave:00000004;size:00001000:00000000:00000800; heap=00001000 mode=00000003 count=00000000
+msize-mode-one	msize	0	0	0	0	0		1	1	32	999	800	msize-mode-one returns=00000999 events=size:00001000:00000000:00000800; heap=00001000 mode=00000001 count=00000000
