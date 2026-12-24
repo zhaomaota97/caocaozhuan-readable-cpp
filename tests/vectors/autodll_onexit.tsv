@@ -1,0 +1,13 @@
+name	handler	cursor_offset	memory_size	realloc_results
+fits	deadbeef	00000000	00000008	-
+exact-fit	11223344	00000000	00000004	-
+fits-at-tail	55667788	00000004	00000008	-
+grow-by-size	12345678	00000004	00000004	1
+grow-by-fallback	23456789	00000040	00000040	0,1
+zero-size-fallback	3456789a	00000000	00000000	0,1
+capped-growth	456789ab	00001000	00001000	1
+both-fail	56789abc	00000040	00000040	0,0
+unaligned-index	6789abcd	0000000a	00000008	1
+large-tail	789abcde	00000100	00000100	1
+tail-still-fits	89abcdef	0000000c	00000010	-
+first-realloc-retry	9abcdef0	00000100	00000100	0,1
