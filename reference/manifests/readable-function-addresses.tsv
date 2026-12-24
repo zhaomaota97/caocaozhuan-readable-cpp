@@ -1426,3 +1426,4 @@ address	name
 0X0046C7A0	render_action_dialog_class_row
 0X0046CB68	compare_via_vtable_54
 0X00482DE0	filter_structured_exception
+0X004817E0	run_process_startup
