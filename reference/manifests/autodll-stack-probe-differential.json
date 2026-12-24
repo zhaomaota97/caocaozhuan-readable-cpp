@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-stack-probe",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "fc6fc283da275f81919315f70e19a396ea84ec74425fa5e9ea62c823276c109d",
+  "vectorCount": 8,
+  "outputSha256": "422241701e269d7454461110d513851cb87bb184cb404b6a76319df7c123583d",
+  "functions": [
+    "0x10002380"
+  ]
+}

@@ -1,0 +1,9 @@
+name	size
+zero	0x00000000
+one	0x00000001
+below-page	0x00000fff
+page	0x00001000
+above-page	0x00001001
+two-pages	0x00002000
+three-pages-one	0x00003001
+large	0x00008000

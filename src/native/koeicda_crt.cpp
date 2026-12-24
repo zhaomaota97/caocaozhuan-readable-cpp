@@ -178,7 +178,7 @@ void* __cdecl default_find_small_block(std::uint32_t) noexcept {
 void __cdecl default_free_small_block(void*, void*) noexcept {}
 
 void* __cdecl default_allocate_small_block(std::uint32_t size) noexcept {
-  return allocate_small_block(size);
+  return allocate_koeicda_small_block(size);
 }
 
 const KoeicdaCrtDependencies kDefaultDependencies = {
@@ -725,7 +725,7 @@ int __cdecl resize_small_block(
 // class; otherwise the node is resized in place and its tail becomes the
 // allocation. All bitmaps and descriptor class counts are updated atomically
 // with the doubly linked size-class list.
-void* __cdecl allocate_small_block(std::uint32_t size) noexcept {
+void* __cdecl allocate_koeicda_small_block(std::uint32_t size) noexcept {
   auto& heap = dependencies.small_block_heap;
   const std::uint32_t aligned_size = (size + 0x17U) & 0xFFFFFFF0U;
   const auto requested_class = static_cast<std::int32_t>(

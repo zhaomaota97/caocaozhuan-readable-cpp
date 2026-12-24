@@ -274,7 +274,7 @@ int __cdecl resize_small_block(
 // splitting its tail back into the appropriate class list. Grow the region
 // table, commit a group, or allocate a new region only when no existing block
 // can satisfy the request.
-void* __cdecl allocate_small_block(std::uint32_t size) noexcept;
+void* __cdecl allocate_koeicda_small_block(std::uint32_t size) noexcept;
 
 // Native entry 0x1000237C: install the CRT structured-exception frame. This
 // ABI primitive deliberately owns the enclosing function's stack frame and

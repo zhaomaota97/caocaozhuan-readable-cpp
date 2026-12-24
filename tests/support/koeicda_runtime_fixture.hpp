@@ -2274,7 +2274,8 @@ inline void call_operation(const std::string& operation) {
     configure_small_block_alloc(payload.substr(0, separator));
     small_alloc_requested_size = static_cast<std::uint32_t>(std::stoul(
         payload.substr(separator + 1), nullptr, 16));
-    small_alloc_result_value = allocate_small_block(small_alloc_requested_size);
+    small_alloc_result_value =
+        allocate_koeicda_small_block(small_alloc_requested_size);
     add_optional_buffer_result(small_alloc_result_value);
   } else if (operation == "smallAllocState") {
     add_event(small_block_alloc_state_text(
