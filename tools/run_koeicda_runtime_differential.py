@@ -24,6 +24,7 @@ FUNCTIONS = [
     '0x10002648', '0x10002FED', '0x100028AD', '0x10004256',
     '0x100013EB', '0x1000141E', '0x10002A88', '0x10002FA5',
     '0x10001927', '0x100019EF', '0x10001478', '0x100015CE',
+    '0x100017B6', '0x10001BFE', '0x100020E3', '0x10002134',
 ]
 
 
@@ -97,7 +98,8 @@ def run_native_batch(vectors, host, dll, detour_onexit):
     if not finished.wait(30):
       raise RuntimeError('Koeicda runtime differential worker timed out')
     if errors:
-      raise RuntimeError(errors[0])
+      raise RuntimeError('%s (after vector: %s)' %
+                         (errors[0], progress[-1] if progress else '<none>'))
     if not payloads:
       raise RuntimeError('native worker stopped after vector: %s' %
                          (progress[-1] if progress else '<none>'))

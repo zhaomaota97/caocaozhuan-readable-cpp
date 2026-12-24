@@ -20,6 +20,11 @@ let cinitInitializerResults = [0, 0, 0];
 let cinitInitializerPresent = [0, 0, 0];
 let cinitFinalizerPresent = [0, 0];
 let tlsIndex = 0xffffffff;
+let tlsRecordPresent = 0;
+let ioBlockPresent = 0;
+let ioMarkerPresent = 0;
+let heapCreatePresent = 0;
+let heapModeResult = 0;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -155,13 +160,55 @@ const tlsFree = new NativeCallback(index => {
 const deleteThreadLocks = new NativeCallback(() => {
   addEvent('delete-locks');
 }, 'void', [], 'mscdecl');
+const tlsGet = new NativeCallback(index => {
+  addEvent('tls-get:' + hex32(index));
+  return tlsRecordPresent ? currentBuffer.add(0x20) : ptr(0);
+}, 'pointer', ['uint32'], 'stdcall');
+const tlsSet = new NativeCallback((index, value) => {
+  addEvent('tls-set:' + hex32(index) + ':' +
+           (value.isNull() ? 'null' : hex32(value.sub(currentBuffer).toInt32())));
+  return value.isNull() ? 1 : 0;
+}, 'int', ['uint32', 'pointer'], 'stdcall');
+const freeThreadData = new NativeCallback(pointer => {
+  addEvent('free-thread:' +
+           (pointer.isNull() ? 'null' :
+            hex32(pointer.sub(currentBuffer).toInt32())));
+}, 'void', ['pointer'], 'stdcall');
+const deleteCriticalSection = new NativeCallback(section => {
+  addEvent('delete-section:' +
+           hex32(section.sub(currentBuffer).toInt32()));
+}, 'void', ['pointer'], 'stdcall');
+const freeMemory = new NativeCallback(pointer => {
+  addEvent('free-memory:' + hex32(pointer.sub(currentBuffer).toInt32()));
+}, 'void', ['pointer'], 'mscdecl');
+const createHeap = new NativeCallback((exclusive, reserve, commit) => {
+  addEvent('create-heap:' + hex32(exclusive) + ':' + hex32(reserve) + ':' +
+           hex32(commit));
+  return heapCreatePresent ? ptr(0x12350000) : ptr(0);
+}, 'pointer', ['uint32', 'uint32', 'uint32'], 'stdcall');
+const destroyHeap = new NativeCallback(heap => {
+  addEvent('destroy-heap:' + (heap.isNull() ? 'null' : 'heap'));
+  return 1;
+}, 'int', ['pointer'], 'stdcall');
+const virtualFree = new NativeCallback((address, size, freeType) => {
+  addEvent('virtual-free:' + hex32(address.sub(currentBuffer).toInt32()) + ':' +
+           hex32(size) + ':' + hex32(freeType));
+  return 1;
+}, 'int', ['pointer', 'uint32', 'uint32'], 'stdcall');
+const freeHeap = new NativeCallback((heap, flags, pointer) => {
+  addEvent('free-heap:' + (heap.isNull() ? 'null' : 'heap') + ':' +
+           hex32(pointer.sub(currentBuffer).toInt32()));
+  return 1;
+}, 'int', ['pointer', 'uint32', 'pointer'], 'stdcall');
 keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                cookieFailure, unwind, xcptFilter, setMultibyteCodePage,
                messageWrite, bannerCallback, crtExit, loadRuntimeModule,
                resolveRuntimeProcedure, runtimeProcessExit, processExit,
                heapAllocate, localeUpdate, preinitializer, initializer0,
                initializer1, initializer2, finalizer0, finalizer1, tlsFree,
-               deleteThreadLocks);
+               deleteThreadLocks, tlsGet, tlsSet, freeThreadData,
+               deleteCriticalSection, freeMemory, createHeap, destroyHeap,
+               virtualFree, freeHeap);
 
 Interceptor.replace(base.add(0x271f), unlock);
 Interceptor.replace(base.add(0x27d4), lock);
@@ -174,6 +221,20 @@ Interceptor.replace(base.add(0x21fd), xcptFilter);
 Interceptor.replace(base.add(0x2e37), setMultibyteCodePage);
 Interceptor.replace(base.add(0x29c7), localeUpdate);
 Interceptor.replace(base.add(0x26ca), deleteThreadLocks);
+Interceptor.replace(base.add(0x18d4), freeMemory);
+Interceptor.replace(base.add(0x166f), freeThreadData);
+Interceptor.attach(base.add(0x20c9), {
+  onEnter() {
+    if (currentVector && currentVector.operations.includes('heapInit:')) {
+      addEvent('select-heap');
+    }
+  },
+  onLeave(retval) {
+    if (currentVector && currentVector.operations.includes('heapInit:')) {
+      retval.replace(ptr(heapModeResult));
+    }
+  },
+});
 Interceptor.attach(base.add(0x28e5), {
   onEnter() {
     if (currentVector && currentVector.operations.includes('invokeCinit:')) {
@@ -275,6 +336,14 @@ const runCInitializers = new NativeFunction(
     base.add(0x1478), 'int', ['int'], 'mscdecl');
 const terminateThreadLocalState = new NativeFunction(
     base.add(0x15ce), 'void', [], 'mscdecl');
+const releaseThreadData = new NativeFunction(
+    base.add(0x17b6), 'void', ['pointer'], 'mscdecl');
+const terminateIoStreams = new NativeFunction(
+    base.add(0x1bfe), 'void', [], 'mscdecl');
+const initializeRuntimeHeap = new NativeFunction(
+    base.add(0x20e3), 'int', ['int'], 'mscdecl');
+const terminateRuntimeHeap = new NativeFunction(
+    base.add(0x2134), 'void', [], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -288,7 +357,9 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                initializeMultibyteTable, terminateWithRuntimeError,
                exitProcessThroughRuntime, updateLocaleInformation,
                initializeSmallBlockHeap, releaseHeapAlias0, releaseHeapAlias1,
-               runCInitializers, terminateThreadLocalState);
+               runCInitializers, terminateThreadLocalState, releaseThreadData,
+               terminateIoStreams, initializeRuntimeHeap,
+               terminateRuntimeHeap);
 
 try {
   const heap = base.add(0x8920);
@@ -306,8 +377,13 @@ try {
   const exceptionContextArgument = base.add(0x8548);
   const exceptionContextFrame = base.add(0x854c);
   const nativeHeapHandle = base.add(0x9000);
+  const nativeHeapMode = base.add(0x9004);
+  const ioBlockSlots = [];
+  for (let offset = 0; offset < 0x100; offset += 4) {
+    ioBlockSlots.push(base.add(0x9020 + offset));
+  }
   const smallHeapFirst = base.add(0x8db0);
-  const smallHeapSecond = base.add(0x8db4);
+  const smallHeapRegionCount = base.add(0x8db4);
   const smallHeapAllocation = base.add(0x8db8);
   const smallHeapRegionSize = base.add(0x8dbc);
   const smallHeapCurrent = base.add(0x8dc0);
@@ -317,6 +393,15 @@ try {
   const getProcAddressSlot = base.add(0x6020);
   const processExitSlot = base.add(0x601c);
   const heapAllocSlot = base.add(0x604c);
+  const heapFreeSlot = base.add(0x6048);
+  const heapDestroySlot = base.add(0x6078);
+  const heapCreateSlot = base.add(0x607c);
+  const virtualFreeSlot = base.add(0x6080);
+  const deleteSectionSlot = base.add(0x605c);
+  const tlsGetSlot = base.add(0x8968);
+  const tlsSetSlot = base.add(0x896c);
+  tlsGetSlot.writePointer(tlsGet);
+  tlsSetSlot.writePointer(tlsSet);
   const cinitPreinitializerSlot = base.add(0x9130);
   const cinitEntries = [base.add(0x800c), base.add(0x8010),
                         base.add(0x8014)];
@@ -340,7 +425,7 @@ try {
     const allocation = smallHeapAllocation.readPointer();
     addEvent('sbh:allocation=' + (allocation.isNull() ? '0' : '1') +
              ':first=' + (smallHeapFirst.readPointer().isNull() ? '0' : '1') +
-             ':second=' + (smallHeapSecond.readPointer().isNull() ? '0' : '1') +
+             ':second=' + hex32(smallHeapRegionCount.readU32()) +
              ':current=' + (smallHeapCurrent.readPointer().isNull() ? '0' : '1') +
              ':size=' + hex32(smallHeapRegionSize.readU32()) +
              ':capacity=' + hex32(smallHeapCapacity.readU32()));
@@ -390,10 +475,15 @@ try {
     cinitInitializerPresent = [0, 0, 0];
     cinitFinalizerPresent = [0, 0];
     tlsIndex = 0xffffffff;
+    tlsRecordPresent = 0;
+    ioBlockPresent = 0;
+    ioMarkerPresent = 0;
+    heapCreatePresent = 0;
+    heapModeResult = 0;
 
-    const buffer = Memory.alloc(64);
+    const buffer = Memory.alloc(0x480);
     currentBuffer = buffer;
-    for (let offset = 0; offset < 64; offset += 1) {
+    for (let offset = 0; offset < 0x480; offset += 1) {
       buffer.add(offset).writeU8((offset * 0x25 + 0x11) & 0xff);
     }
 
@@ -416,7 +506,7 @@ try {
     exceptionContextFrame.writePointer(ptr(0));
     nativeHeapHandle.writePointer(ptr(0x12345000));
     smallHeapFirst.writePointer(ptr(0));
-    smallHeapSecond.writePointer(ptr(0));
+    smallHeapRegionCount.writeU32(0);
     smallHeapAllocation.writePointer(ptr(0));
     smallHeapRegionSize.writeU32(0);
     smallHeapCurrent.writePointer(ptr(0));
@@ -425,6 +515,8 @@ try {
     for (const entry of cinitEntries) entry.writePointer(ptr(0));
     for (const entry of cinitFinalizers) entry.writePointer(ptr(0));
     tlsIndexSlot.writeU32(tlsIndex);
+    nativeHeapMode.writeU32(0);
+    for (const slot of ioBlockSlots) slot.writePointer(ptr(0));
 
     for (const operation of vector.operations.split(';')) {
       if (!operation.length) continue;
@@ -634,6 +726,57 @@ try {
       } else if (operation === "terminateTls") {
         terminateThreadLocalState();
         addEvent("tls-index:" + hex32(tlsIndexSlot.readU32()));
+      } else if (operation.startsWith("setTlsRecord:")) {
+        tlsRecordPresent = parseInt(operation.slice(13), 16) >>> 0;
+      } else if (operation.startsWith("releaseThread:")) {
+        const present = parseInt(operation.slice(14), 16) >>> 0;
+        releaseThreadData(present ? buffer.add(0x20) : ptr(0));
+        addEvent("tls-index:" + hex32(tlsIndexSlot.readU32()));
+      } else if (operation.startsWith("setIoBlock:")) {
+        const fields = operation.slice(11).split(':').map(
+            value => parseInt(value, 16));
+        ioBlockPresent = fields[0] >>> 0;
+        ioMarkerPresent = fields[1] >>> 0;
+        for (const slot of ioBlockSlots) slot.writePointer(ptr(0));
+        if (ioBlockPresent) ioBlockSlots[0].writePointer(buffer);
+        buffer.add(8).writeU32(ioMarkerPresent);
+      } else if (operation === "terminateIo") {
+        callWithPatchedPointer(deleteSectionSlot, deleteCriticalSection, () => {
+          terminateIoStreams();
+        });
+      } else if (operation.startsWith("setHeapInit:")) {
+        const fields = operation.slice(12).split(':').map(
+            value => parseInt(value, 16));
+        heapCreatePresent = fields[0] >>> 0;
+        heapModeResult = fields[1] >>> 0;
+      } else if (operation.startsWith("heapInit:")) {
+        callWithPatchedPointer(heapCreateSlot, createHeap, () => {
+          callWithPatchedPointer(heapAllocSlot, heapAllocate, () => {
+            callWithPatchedPointer(heapDestroySlot, destroyHeap, () => {
+              addReturn(hex32(initializeRuntimeHeap(
+                  parseInt(operation.slice(9), 16) | 0)));
+            });
+          });
+        });
+      } else if (operation.startsWith("setHeapState:")) {
+        const fields = operation.slice(13).split(':').map(
+            value => parseInt(value, 16));
+        nativeHeapMode.writeU32(fields[0] >>> 0);
+        nativeHeapHandle.writePointer(fields[1] ? ptr(0x12350000) : ptr(0));
+        smallHeapRegionCount.writeU32(fields[2] >>> 0);
+        smallHeapAllocation.writePointer(buffer.add(0x28));
+        if (fields[2] !== 0) {
+          buffer.add(0x34).writePointer(buffer.add(0x30));
+          buffer.add(0x38).writePointer(buffer.add(0x34));
+        }
+      } else if (operation === "heapTerm") {
+        callWithPatchedPointer(heapFreeSlot, freeHeap, () => {
+          callWithPatchedPointer(heapDestroySlot, destroyHeap, () => {
+            callWithPatchedPointer(virtualFreeSlot, virtualFree, () => {
+              terminateRuntimeHeap();
+            });
+          });
+        });
       } else if (operation === "releaseHeapAlias0") {
         releaseHeapAlias0();
       } else if (operation === "releaseHeapAlias1") {

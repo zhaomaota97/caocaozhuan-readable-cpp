@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -78,7 +79,7 @@ inline std::string events;
 inline std::string returns;
 inline const RuntimeVector* current = nullptr;
 inline std::size_t allocation_index = 0;
-inline std::array<std::uint8_t, 64> buffer{};
+inline std::array<std::uint8_t, 0x480> buffer{};
 inline std::int32_t xcpt_filter_result = 0;
 inline std::int32_t multibyte_code_page_result = 0;
 inline std::uint32_t runtime_module_present = 0;
@@ -89,6 +90,11 @@ inline std::array<std::uint32_t, 3> cinit_results{};
 inline std::array<std::uint32_t, 3> cinit_present{};
 inline std::array<std::uint32_t, 2> cinit_finalizer_present{};
 inline std::uint32_t tls_index = 0xFFFFFFFFU;
+inline std::uint32_t tls_record_present = 0;
+inline std::uint32_t io_block_present = 0;
+inline std::uint32_t io_marker_present = 0;
+inline std::uint32_t heap_create_present = 0;
+inline std::uint32_t heap_mode_result = 0;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -248,7 +254,7 @@ inline std::string small_heap_state_text(
     const caocao::native::KoeicdaSmallBlockHeapState& heap) {
   return "sbh:allocation=" + std::string(heap.allocation ? "1" : "0") +
          ":first=" + (heap.first_group ? "1" : "0") +
-         ":second=" + (heap.second_group ? "1" : "0") +
+         ":second=" + hex32(heap.region_count) +
          ":current=" + (heap.current_group ? "1" : "0") +
          ":size=" + hex32(heap.region_size) +
          ":capacity=" + hex32(heap.group_capacity);
@@ -302,6 +308,80 @@ inline void __cdecl record_tls_free(std::uint32_t index) noexcept {
 
 inline void __cdecl record_delete_thread_locks() noexcept {
   add_event("delete-locks");
+}
+
+inline void* __stdcall record_tls_get(std::uint32_t index) noexcept {
+  add_event("tls-get:" + hex32(index));
+  return tls_record_present != 0 ? buffer.data() + 0x20 : nullptr;
+}
+
+inline int __stdcall record_tls_set(
+    std::uint32_t index, void* value) noexcept {
+  add_event("tls-set:" + hex32(index) + ':' +
+            (value == nullptr ? std::string("null") : pointer_text(value)));
+  return value == nullptr ? 1 : 0;
+}
+
+inline void __stdcall record_free_thread_data(void* pointer) noexcept {
+  add_event("free-thread:" +
+            (pointer == nullptr ? std::string("null") : hex32(
+                static_cast<std::uint32_t>(
+                    reinterpret_cast<std::uintptr_t>(pointer) -
+                    reinterpret_cast<std::uintptr_t>(buffer.data())))));
+}
+
+inline void __stdcall record_delete_critical_section(
+    void* section) noexcept {
+  add_event("delete-section:" + hex32(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(section) -
+      reinterpret_cast<std::uintptr_t>(buffer.data()))));
+}
+
+inline void __cdecl record_free_memory(void* pointer) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("free-memory:" + hex32(static_cast<std::uint32_t>(offset)));
+}
+
+inline void* __stdcall record_create_heap(
+    std::uint32_t exclusive, std::size_t reserve,
+    std::size_t commit) noexcept {
+  add_event("create-heap:" + hex32(exclusive) + ':' + hex32(reserve) + ':' +
+            hex32(static_cast<std::uint32_t>(commit)));
+  return heap_create_present != 0
+             ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12350000U))
+             : nullptr;
+}
+
+inline int __stdcall record_destroy_heap(void* heap) noexcept {
+  add_event("destroy-heap:" + (heap == nullptr ? std::string("null")
+                                                : std::string("heap")));
+  return 1;
+}
+
+inline int __stdcall record_virtual_free(
+    void* address, std::size_t size, std::uint32_t free_type) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(address) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("virtual-free:" + hex32(static_cast<std::uint32_t>(offset)) +
+            ':' + hex32(static_cast<std::uint32_t>(size)) + ':' +
+            hex32(free_type));
+  return 1;
+}
+
+inline int __stdcall record_free_heap(
+    void* heap, std::uint32_t, void* pointer) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("free-heap:" + (heap == nullptr ? std::string("null")
+                                             : std::string("heap")) +
+            ':' + hex32(static_cast<std::uint32_t>(offset)));
+  return 1;
+}
+
+inline std::uint32_t __cdecl record_select_heap_type() noexcept {
+  add_event("select-heap");
+  return heap_mode_result;
 }
 
 inline void call_operation(const std::string& operation) {
@@ -448,8 +528,10 @@ inline void call_operation(const std::string& operation) {
     }
   } else if (operation == "snapshot") {
     std::string bytes;
-    bytes.reserve(buffer.size() * 2);
-    for (const auto value : buffer) bytes += hex32(value).substr(6);
+    bytes.reserve(64 * 2);
+    for (std::size_t index = 0; index < 64; ++index) {
+      bytes += hex32(buffer[index]).substr(6);
+    }
     add_event("buffer:" + bytes);
   } else if (operation.rfind("memset:", 0) == 0) {
     const auto fields = parse_words(operation.substr(7), 16, ':');
@@ -539,6 +621,49 @@ inline void call_operation(const std::string& operation) {
     release_heap_lock_after_free();
   } else if (operation == "releaseHeapAlias1") {
     release_heap_lock_after_calloc();
+  } else if (operation.rfind("setTlsRecord:", 0) == 0) {
+    tls_record_present = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(13), nullptr, 16));
+  } else if (operation.rfind("releaseThread:", 0) == 0) {
+    const auto present = std::stoul(operation.substr(14), nullptr, 16);
+    release_thread_data(present ? buffer.data() + 0x20 : nullptr);
+    add_event("tls-index:" + hex32(koeicda_crt_dependencies().tls_index));
+  } else if (operation.rfind("setIoBlock:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(11), 16, ':');
+    io_block_present = fields[0];
+    io_marker_present = fields[1];
+    const std::uint32_t marker = io_marker_present;
+    std::memcpy(buffer.data() + 8, &marker, sizeof(marker));
+    koeicda_crt_dependencies().io_blocks.fill(nullptr);
+    if (io_block_present != 0) {
+      koeicda_crt_dependencies().io_blocks[0] = buffer.data();
+    }
+  } else if (operation == "terminateIo") {
+    terminate_io_streams();
+  } else if (operation.rfind("setHeapInit:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(12), 16, ':');
+    heap_create_present = fields[0];
+    heap_mode_result = fields[1];
+  } else if (operation.rfind("heapInit:", 0) == 0) {
+    add_return(static_cast<std::uint32_t>(initialize_runtime_heap(
+        static_cast<int>(std::stoul(operation.substr(9), nullptr, 16)))));
+  } else if (operation.rfind("setHeapState:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(13), 16, ':');
+    auto& crt = koeicda_crt_dependencies();
+    crt.heap_mode = fields[0];
+    crt.heap_handle = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+        fields[1] ? 0x12350000U : 0U));
+    crt.small_block_heap.region_count = fields[2];
+    crt.small_block_heap.allocation = buffer.data() + 0x28;
+    if (fields[2] != 0) {
+      const auto region = buffer.data() + 0x30;
+      const auto region_allocation = buffer.data() + 0x34;
+      std::memcpy(buffer.data() + 0x34, &region, sizeof(region));
+      std::memcpy(buffer.data() + 0x38, &region_allocation,
+                  sizeof(region_allocation));
+    }
+  } else if (operation == "heapTerm") {
+    terminate_runtime_heap();
   } else {
     throw std::runtime_error("unknown runtime operation: " + operation);
   }
@@ -561,6 +686,11 @@ inline std::string run(const RuntimeVector& vector) {
   detail::cinit_present.fill(0);
   detail::cinit_finalizer_present.fill(0);
   detail::tls_index = 0xFFFFFFFFU;
+  detail::tls_record_present = 0;
+  detail::io_block_present = 0;
+  detail::io_marker_present = 0;
+  detail::heap_create_present = 0;
+  detail::heap_mode_result = 0;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -607,6 +737,17 @@ inline std::string run(const RuntimeVector& vector) {
   crt.tls_index = detail::tls_index;
   crt.tls_free = &detail::record_tls_free;
   crt.delete_thread_locks = &detail::record_delete_thread_locks;
+  crt.tls_get = &detail::record_tls_get;
+  crt.tls_set = &detail::record_tls_set;
+  crt.free_thread_data = &detail::record_free_thread_data;
+  crt.delete_critical_section = &detail::record_delete_critical_section;
+  crt.free_memory = &detail::record_free_memory;
+  crt.io_blocks.fill(nullptr);
+  crt.create_heap = &detail::record_create_heap;
+  crt.destroy_heap = &detail::record_destroy_heap;
+  crt.virtual_free = &detail::record_virtual_free;
+  crt.free_heap = &detail::record_free_heap;
+  crt.select_heap_type = &detail::record_select_heap_type;
   auto& runtime = koeicda_runtime_dependencies();
   runtime.onexit = &detail::record_onexit;
   runtime.call_new_handler = vector.new_handler_present != 0

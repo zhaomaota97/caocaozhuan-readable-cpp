@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdlib>
+#include <cstring>
 #include <mutex>
 
 namespace caocao::native {
@@ -81,6 +82,49 @@ void __cdecl default_tls_free(std::uint32_t) noexcept {}
 
 void __cdecl default_delete_thread_locks() noexcept {}
 
+void* __stdcall default_tls_get(std::uint32_t) noexcept {
+  return nullptr;
+}
+
+int __stdcall default_tls_set(std::uint32_t, void*) noexcept {
+  return 0;
+}
+
+void __cdecl default_free_memory(void* pointer) noexcept {
+  std::free(pointer);
+}
+
+void __stdcall default_free_thread_data(void* pointer) noexcept {
+  std::free(pointer);
+}
+
+void __stdcall default_delete_critical_section(void*) noexcept {}
+
+void* __stdcall default_create_heap(
+    std::uint32_t, std::size_t reserve, std::size_t) noexcept {
+  return std::calloc(1, reserve);
+}
+
+int __stdcall default_destroy_heap(void* heap) noexcept {
+  std::free(heap);
+  return 1;
+}
+
+int __stdcall default_virtual_free(
+    void*, std::size_t, std::uint32_t) noexcept {
+  return 1;
+}
+
+int __stdcall default_free_heap(
+    void*, std::uint32_t, void* pointer) noexcept {
+  std::free(pointer);
+  return 1;
+}
+
+std::uint32_t __cdecl default_select_heap_type() noexcept {
+  return 0;
+}
+
 const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_lock,
     &default_unlock,
@@ -104,6 +148,18 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     0xFFFFFFFFU,
     &default_tls_free,
     &default_delete_thread_locks,
+    &default_tls_get,
+    &default_tls_set,
+    &default_free_thread_data,
+    &default_delete_critical_section,
+    &default_free_memory,
+    {},
+    &default_create_heap,
+    &default_destroy_heap,
+    &default_virtual_free,
+    &default_free_heap,
+    &default_select_heap_type,
+    0,
     {},
 };
 
@@ -268,7 +324,7 @@ std::uint32_t __cdecl initialize_small_block_heap(
     return 0;
   }
   heap.first_group = nullptr;
-  heap.second_group = nullptr;
+  heap.region_count = 0;
   heap.current_group = heap.allocation;
   heap.region_size = region_size;
   heap.group_capacity = 0x10;
@@ -302,6 +358,74 @@ void __cdecl terminate_thread_local_state() noexcept {
     dependencies.tls_index = 0xFFFFFFFFU;
   }
   dependencies.delete_thread_locks();
+}
+
+// 0x100017B6 resolves a null thread record through the fixed TLS index, frees
+// its nested state and then stores null back into that TLS slot.
+void __cdecl release_thread_data(void* data) noexcept {
+  if (dependencies.tls_index == 0xFFFFFFFFU) return;
+  auto* record = data != nullptr
+                     ? data
+                     : dependencies.tls_get(dependencies.tls_index);
+  dependencies.free_thread_data(record);
+  dependencies.tls_set(dependencies.tls_index, nullptr);
+}
+
+// 0x10001BFE walks 64 fixed four-byte stream-block pointers. Each non-null
+// block owns 32 stride-0x24 records whose marker at +8 selects destruction of
+// the critical section at +0xC; the complete block is then freed and cleared.
+void __cdecl terminate_io_streams() noexcept {
+  for (auto& slot : dependencies.io_blocks) {
+    auto* block = reinterpret_cast<std::uint8_t*>(slot);
+    if (block == nullptr) continue;
+    for (std::size_t offset = 0; offset < 0x480; offset += 0x24) {
+      std::uint32_t marker = 0;
+      std::memcpy(&marker, block + offset + 8, sizeof(marker));
+      if (marker != 0) {
+        dependencies.delete_critical_section(block + offset + 0x0C);
+      }
+    }
+    dependencies.free_memory(block);
+    slot = nullptr;
+  }
+}
+
+// 0x100020E3 creates the runtime heap, selects the allocator mode and tears the
+// heap down again when mode three cannot initialize its small-block state.
+int __cdecl initialize_runtime_heap(int reserve_flag) noexcept {
+  dependencies.heap_handle = dependencies.create_heap(
+      reserve_flag == 0 ? 1U : 0U, 0x1000, 0);
+  if (dependencies.heap_handle == nullptr) return 0;
+  dependencies.heap_mode = dependencies.select_heap_type();
+  if (dependencies.heap_mode == 3 &&
+      initialize_small_block_heap(0x3F8) == 0) {
+    dependencies.destroy_heap(dependencies.heap_handle);
+    return 0;
+  }
+  return 1;
+}
+
+// 0x10002134 releases every stride-0x14 small-block region, frees its backing
+// descriptor and finally destroys the runtime heap.
+void __cdecl terminate_runtime_heap() noexcept {
+  auto& heap = dependencies.small_block_heap;
+  if (dependencies.heap_mode == 3) {
+    auto* allocation = reinterpret_cast<std::uint8_t*>(heap.allocation);
+    for (std::uint32_t index = 0; index < heap.region_count; ++index) {
+      auto* entry = allocation + 0x0C + index * 0x14;
+      void* region = nullptr;
+      void* region_allocation = nullptr;
+      std::memcpy(&region, entry, sizeof(region));
+      std::memcpy(&region_allocation, entry + 4, sizeof(region_allocation));
+      dependencies.virtual_free(region, 0x100000, 0x4000);
+      dependencies.virtual_free(region, 0, 0x8000);
+      dependencies.free_heap(
+          dependencies.heap_handle, 0, region_allocation);
+    }
+    dependencies.free_heap(
+        dependencies.heap_handle, 0, heap.allocation);
+  }
+  dependencies.destroy_heap(dependencies.heap_handle);
 }
 
 }  // namespace caocao::native

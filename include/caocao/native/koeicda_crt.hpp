@@ -37,10 +37,24 @@ using KoeicdaInitializerEntry = int(__cdecl*)() noexcept;
 using KoeicdaInitializerRegistrationEntry = void(__cdecl*)(
     KoeicdaCrtTerminator finalizer) noexcept;
 using KoeicdaTlsFreeEntry = void(__cdecl*)(std::uint32_t index) noexcept;
+using KoeicdaTlsGetEntry = void*(__stdcall*)(std::uint32_t index) noexcept;
+using KoeicdaTlsSetEntry = int(__stdcall*)(
+    std::uint32_t index, void* value) noexcept;
+using KoeicdaFreeEntry = void(__cdecl*)(void* pointer) noexcept;
+using KoeicdaFreeThreadDataEntry = void(__stdcall*)(void* pointer) noexcept;
+using KoeicdaHeapCreateEntry = void*(__stdcall*)(
+    std::uint32_t exclusive, std::size_t reserve,
+    std::size_t commit) noexcept;
+using KoeicdaHeapDestroyEntry = int(__stdcall*)(void* heap) noexcept;
+using KoeicdaVirtualFreeEntry = int(__stdcall*)(
+    void* address, std::size_t size, std::uint32_t free_type) noexcept;
+using KoeicdaHeapFreeEntry = int(__stdcall*)(
+    void* heap, std::uint32_t flags, void* pointer) noexcept;
+using KoeicdaHeapSelectEntry = std::uint32_t(__cdecl*)() noexcept;
 
 struct KoeicdaSmallBlockHeapState {
   void* first_group;
-  void* second_group;
+  std::uint32_t region_count;
   void* allocation;
   std::uint32_t region_size;
   void* current_group;
@@ -70,6 +84,18 @@ struct KoeicdaCrtDependencies {
   std::uint32_t tls_index;
   KoeicdaTlsFreeEntry tls_free;
   KoeicdaCrtTerminator delete_thread_locks;
+  KoeicdaTlsGetEntry tls_get;
+  KoeicdaTlsSetEntry tls_set;
+  KoeicdaFreeThreadDataEntry free_thread_data;
+  KoeicdaCriticalSectionEntry delete_critical_section;
+  KoeicdaFreeEntry free_memory;
+  std::array<void*, 64> io_blocks;
+  KoeicdaHeapCreateEntry create_heap;
+  KoeicdaHeapDestroyEntry destroy_heap;
+  KoeicdaVirtualFreeEntry virtual_free;
+  KoeicdaHeapFreeEntry free_heap;
+  KoeicdaHeapSelectEntry select_heap_type;
+  std::uint32_t heap_mode;
   std::array<void*, 36> critical_sections;
 };
 
@@ -137,5 +163,20 @@ int __cdecl run_c_initializers(int mode) noexcept;
 // Native entry 0x100015CE: release the fixed TLS slot when present and clear
 // it before tearing down the CRT lock table.
 void __cdecl terminate_thread_local_state() noexcept;
+
+// Native entry 0x100017B6: release the current thread record through TLS.
+void __cdecl release_thread_data(void* data) noexcept;
+
+// Native entry 0x10001BFE: destroy every critical section in the fixed I/O
+// block table and release each block.
+void __cdecl terminate_io_streams() noexcept;
+
+// Native entry 0x100020E3: create the runtime heap and select its allocation
+// mode, initializing the small-block descriptors when mode three is selected.
+int __cdecl initialize_runtime_heap(int reserve_flag) noexcept;
+
+// Native entry 0x10002134: release small-block regions and destroy the runtime
+// heap.
+void __cdecl terminate_runtime_heap() noexcept;
 
 }  // namespace caocao::native
