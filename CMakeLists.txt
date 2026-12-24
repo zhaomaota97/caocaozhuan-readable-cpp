@@ -118,6 +118,7 @@ add_library(caocao_core
   src/native/battle_side_round.cpp
   src/native/fresh_game_session.cpp
   src/native/saved_game_session.cpp
+  src/native/item_use_presentation.cpp
   src/native/session_dialog_message.cpp
   src/native/session_dialog_selection.cpp
   src/native/session_input_message.cpp
@@ -3537,6 +3538,19 @@ if(BUILD_TESTING)
     tests/support/saved_game_session_probe.cpp)
   target_link_libraries(saved_game_session_probe PRIVATE caocao_core)
   target_include_directories(saved_game_session_probe PRIVATE tests/support)
+
+  add_executable(item_use_presentation_test
+    tests/item_use_presentation_test.cpp)
+  target_link_libraries(item_use_presentation_test PRIVATE caocao_core)
+  target_include_directories(item_use_presentation_test PRIVATE tests/support)
+  target_compile_definitions(item_use_presentation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME item_use_presentation COMMAND item_use_presentation_test)
+
+  add_executable(item_use_presentation_probe
+    tests/support/item_use_presentation_probe.cpp)
+  target_link_libraries(item_use_presentation_probe PRIVATE caocao_core)
+  target_include_directories(item_use_presentation_probe PRIVATE tests/support)
 
   add_executable(session_dialog_message_test
     tests/session_dialog_message_test.cpp)

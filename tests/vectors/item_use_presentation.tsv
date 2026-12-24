@@ -1,0 +1,8 @@
+name	item	variant	config	availability	class_index	map_width	map_height	condition
+physical	7a	00	00	34	11	0270	0190	00
+magic	7b	00	01	22	12	0320	0240	02
+map	7c	01	00	01	13	0270	0190	01
+physical_active	7d	00	01	00	02	0350	0280	00
+map_active	7e	01	01	33	14	0300	0220	01
+invalid_item	0200	00	01	05	01	0270	0190	00
+invalid_variant	03	02	01	05	01	0270	0190	00

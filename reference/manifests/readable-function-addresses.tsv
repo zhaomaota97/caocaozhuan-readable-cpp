@@ -1,4 +1,5 @@
 address	name
+0X004083EF	render_item_use_presentation
 0X0044D427	initialize_fresh_game_session
 0X0044D092	restore_saved_game_session
 0X0044E0D9	execute_active_battle_round

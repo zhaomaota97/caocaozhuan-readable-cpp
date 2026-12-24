@@ -12631,3 +12631,26 @@ python tools\run_saved_game_session_differential.py `
   --output verification\saved-game-session.json
 ```
 
+The item-use presentation suite isolates `0x004083EF` with seven native
+snapshots while the spawned process remains suspended at its entry point. It
+redirects the ITEM.E5 open/decode/close path, action events and sound, dialog and
+bitmap operations, text movement, surface and colour state, class and
+availability queries, icon lookup, nondigit name lookup, mode strings, grade and
+level formatting, frame retain/release, timing, cursor hold, top-layer drawing
+and action-record construction/teardown. Coverage includes physical, magic and
+map variants, both active-configuration action chains, an invalid item index and
+an invalid variant. Native execution corrected three implementation details: the
+availability format and value were missing from the class header, the item-name
+path requires a second nondigit lookup and the fixed item-suffix format instead
+of drawing the same name twice, and the first item move precedes its nondigit
+lookup. Output SHA-256 is
+`456033dbfe782215c26583acd766bd34403a6866a0bc91802e855e0f3f93690d`.
+
+```powershell
+python tools\run_item_use_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\item_use_presentation_probe.exe `
+  --output verification\item-use-presentation.json
+```
+

@@ -1418,3 +1418,4 @@ write_unit_occupancy_marker	differential-verified	src/native/unit_occupancy_mark
 write_unit_state	differential-verified	src/native/record_stream_codecs.cpp	Encode the fixed receiver fields into 16 header bytes plus 250 five-byte entries, returning the first byte after the 0x4F2-byte stream
 write_unsigned_decimal_digits	differential-verified	src/native/text_layout_cursor.cpp	Write unsigned decimal digits recursively and return the digit count
 xor_pixels	differential-verified	src/native/pixel_operations.cpp	XOR source pixels using the native mode-7 mask rule
+render_item_use_presentation	differential-verified	src/native/item_use_presentation.cpp	Render the native item-use dialog through the guarded item/class path, both action-event and sound/title chains, ITEM.E5 icon decode, class/availability/item/suffix/type/grade/level text, timing and cursor hold, and action-record teardown while preserving every callback and state transition

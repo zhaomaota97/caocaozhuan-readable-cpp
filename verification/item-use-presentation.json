@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "suite": "item-use-presentation",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "vectorCount": 7,
+  "snapshots": [
+    {
+      "name": "physical",
+      "row": "events=e399fc32 state=934fac08:2479ecda",
+      "eventHash": "69de59d564f219edd49ce04a9c896b17c90096e753f053f82851f99be435c6ab"
+    },
+    {
+      "name": "magic",
+      "row": "events=50d73fed state=0a786d3e:2479ecda",
+      "eventHash": "d5a16c56f214292cacdd0b336ac0285ed0cc7d2808f43d2efbc33bf04a6ceec6"
+    },
+    {
+      "name": "map",
+      "row": "events=a56e8bfd state=6e806d6e:2479ecda",
+      "eventHash": "3fbd78a11ae1cd6a85c6f23c19afc3a69608461df9f2a59aee06e9d870a15b98"
+    },
+    {
+      "name": "physical_active",
+      "row": "events=825f9377 state=c514097a:2479ecda",
+      "eventHash": "6ae72f3bf433fbb7d1434b540f8bdbf400d0eb1a2382d59873b52c92d304095d"
+    },
+    {
+      "name": "map_active",
+      "row": "events=ad133c9f state=01259c04:2479ecda",
+      "eventHash": "fc92cac706c356c457880544a237a40620d05a76cba29c455e857af74a9a7607"
+    },
+    {
+      "name": "invalid_item",
+      "row": "events=811c9dc5 state=6aefde65:2479ecda",
+      "eventHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "invalid_variant",
+      "row": "events=811c9dc5 state=b7ca914e:2479ecda",
+      "eventHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "outputSha256": "456033dbfe782215c26583acd766bd34403a6866a0bc91802e855e0f3f93690d"
+}
