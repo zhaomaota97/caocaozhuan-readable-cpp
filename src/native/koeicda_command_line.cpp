@@ -1,5 +1,8 @@
 #include <caocao/native/koeicda_command_line.hpp>
 
+#include <caocao/native/koeicda_runtime.hpp>
+
+#include <array>
 #include <cstdint>
 
 #ifndef NOMINMAX
@@ -9,6 +12,44 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uint32_t kModulePathCapacity = 0x104U;
+
+std::uint8_t startup_compatibility_state = 0U;
+char* process_command_line_storage = nullptr;
+char* module_path_pointer_storage = nullptr;
+std::array<char, kModulePathCapacity> module_path_storage{};
+char** argument_vector_storage = nullptr;
+int argument_count_storage = 0;
+
+std::uint32_t __stdcall default_get_module_file_name(
+    void* module, char* path, std::uint32_t capacity) noexcept {
+  return ::GetModuleFileNameA(static_cast<HMODULE>(module), path, capacity);
+}
+
+void* __cdecl default_allocate(std::uint32_t size) noexcept {
+  return malloc_with_runtime_new_mode(size);
+}
+
+const KoeicdaCommandLineState kDefaultState = {
+    &koeicda_runtime_dependencies().multibyte_initialized,
+    &startup_compatibility_state,
+    &process_command_line_storage,
+    &module_path_pointer_storage,
+    module_path_storage.data(),
+    kModulePathCapacity,
+    &argument_vector_storage,
+    &argument_count_storage,
+};
+
+const KoeicdaCommandLineDependencies kDefaultDependencies = {
+    &default_get_module_file_name,
+    &default_allocate,
+    &parse_koeicda_command_line,
+    kDefaultState,
+};
+
+KoeicdaCommandLineDependencies dependencies = kDefaultDependencies;
 
 bool is_lead_byte(std::uint8_t value) noexcept {
   return ::IsDBCSLeadByte(static_cast<BYTE>(value)) != FALSE;
@@ -24,6 +65,20 @@ void append_byte(
 }
 
 }  // namespace
+
+KoeicdaCommandLineDependencies& koeicda_command_line_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_koeicda_command_line_dependencies() noexcept {
+  startup_compatibility_state = 0U;
+  process_command_line_storage = nullptr;
+  module_path_pointer_storage = nullptr;
+  module_path_storage.fill('\0');
+  argument_vector_storage = nullptr;
+  argument_count_storage = 0;
+  dependencies = kDefaultDependencies;
+}
 
 void __cdecl parse_koeicda_command_line(
     char* command, char** argv, char* output, int* argument_count,
@@ -130,6 +185,40 @@ void __cdecl parse_koeicda_command_line(
     *argv_cursor = nullptr;
   }
   ++*argument_count;
+}
+
+int __cdecl initialize_koeicda_argument_vector() noexcept {
+  auto& hooks = dependencies;
+  auto& state = hooks.state;
+  if (*state.multibyte_initialized == 0U) {
+    (void)initialize_multibyte_table();
+  }
+  *state.startup_compatibility_state = 0U;
+  (void)hooks.get_module_file_name(
+      nullptr, state.module_path_buffer, state.module_path_capacity);
+  *state.module_path = state.module_path_buffer;
+
+  auto* command = *state.process_command_line;
+  if (command == nullptr || *command == '\0') {
+    command = state.module_path_buffer;
+  }
+
+  int argument_count = 0;
+  int character_count = 0;
+  hooks.parse(command, nullptr, nullptr, &argument_count, &character_count);
+
+  const auto table_bytes = static_cast<std::uint32_t>(argument_count) * 4U;
+  auto* table = static_cast<char**>(hooks.allocate(
+      static_cast<std::uint32_t>(character_count) + table_bytes));
+  if (table == nullptr) {
+    return -1;
+  }
+
+  auto* output = reinterpret_cast<char*>(table) + table_bytes;
+  hooks.parse(command, table, output, &argument_count, &character_count);
+  *state.argument_count_without_program = argument_count - 1;
+  *state.argument_vector = table;
+  return 0;
 }
 
 }  // namespace caocao::native

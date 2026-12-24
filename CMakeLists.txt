@@ -4106,6 +4106,19 @@ if(BUILD_TESTING)
   target_link_libraries(koeicda_command_line_probe PRIVATE caocao_core)
   target_include_directories(koeicda_command_line_probe PRIVATE tests/support)
 
+  add_executable(koeicda_setargv_test
+    tests/koeicda_setargv_test.cpp)
+  target_link_libraries(koeicda_setargv_test PRIVATE caocao_core)
+  target_include_directories(koeicda_setargv_test PRIVATE tests/support)
+  add_test(NAME koeicda_setargv
+    COMMAND koeicda_setargv_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_setargv.tsv)
+
+  add_executable(koeicda_setargv_probe
+    tests/support/koeicda_setargv_probe.cpp)
+  target_link_libraries(koeicda_setargv_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_setargv_probe PRIVATE tests/support)
+
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)
   target_link_libraries(dialog_action_query_test PRIVATE caocao_core)
