@@ -93,6 +93,12 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
     result = pointer_offset(caocao::native::copy_autodll_string(
         reinterpret_cast<char*>(buffer.data() + parse_hex(parts[1])),
         reinterpret_cast<const char*>(buffer.data() + parse_hex(parts[2]))));
+  } else if (parts[0] == "strncpy") {
+    result = pointer_offset(
+        caocao::native::copy_autodll_string_with_zero_padding(
+            reinterpret_cast<char*>(buffer.data() + parse_hex(parts[1])),
+            reinterpret_cast<const char*>(buffer.data() + parse_hex(parts[2])),
+            parse_hex(parts[3])));
   } else if (parts[0] == "strcat") {
     result = pointer_offset(caocao::native::concatenate_autodll_string(
         reinterpret_cast<char*>(buffer.data() + parse_hex(parts[1])),
@@ -102,6 +108,10 @@ inline void execute(const std::string& operation, std::uint32_t& result) {
         reinterpret_cast<const char*>(buffer.data() + parse_hex(parts[1])));
   } else if (parts[0] == "memmove") {
     result = pointer_offset(caocao::native::move_autodll_memory(
+        buffer.data() + parse_hex(parts[1]), buffer.data() + parse_hex(parts[2]),
+        parse_hex(parts[3])));
+  } else if (parts[0] == "memmove_duplicate") {
+    result = pointer_offset(caocao::native::move_autodll_memory_duplicate(
         buffer.data() + parse_hex(parts[1]), buffer.data() + parse_hex(parts[2]),
         parse_hex(parts[3])));
   } else {

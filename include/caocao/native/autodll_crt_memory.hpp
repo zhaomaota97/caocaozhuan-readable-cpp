@@ -13,10 +13,14 @@ void* __cdecl fill_autodll_memory(
     void* destination, std::int32_t value, std::uint32_t count) noexcept;
 char* __cdecl copy_autodll_string(
     char* destination, const char* source) noexcept;
+char* __cdecl copy_autodll_string_with_zero_padding(
+    char* destination, const char* source, std::uint32_t count) noexcept;
 char* __cdecl concatenate_autodll_string(
     char* destination, const char* source) noexcept;
 std::uint32_t __cdecl autodll_string_length(const char* text) noexcept;
 void* __cdecl move_autodll_memory(
+    void* destination, const void* source, std::uint32_t count) noexcept;
+void* __cdecl move_autodll_memory_duplicate(
     void* destination, const void* source, std::uint32_t count) noexcept;
 
 }  // namespace caocao::native

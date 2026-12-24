@@ -30,6 +30,20 @@ char* __cdecl copy_autodll_string(
   return result;
 }
 
+char* __cdecl copy_autodll_string_with_zero_padding(
+    char* destination, const char* source, std::uint32_t count) noexcept {
+  char* const result = destination;
+  while (count != 0U && *source != '\0') {
+    *destination++ = *source++;
+    --count;
+  }
+  while (count != 0U) {
+    *destination++ = '\0';
+    --count;
+  }
+  return result;
+}
+
 char* __cdecl concatenate_autodll_string(
     char* destination, const char* source) noexcept {
   char* const result = destination;
@@ -61,6 +75,11 @@ void* __cdecl move_autodll_memory(
     }
   }
   return result;
+}
+
+void* __cdecl move_autodll_memory_duplicate(
+    void* destination, const void* source, std::uint32_t count) noexcept {
+  return move_autodll_memory(destination, source, count);
 }
 
 }  // namespace caocao::native

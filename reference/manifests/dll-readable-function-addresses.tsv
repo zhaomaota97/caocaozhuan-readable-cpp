@@ -155,6 +155,8 @@ AutoDLL.dll	0X10001613	acquire_autodll_lock_8
 AutoDLL.dll	0X10002841	initialize_autodll_lock_table
 AutoDLL.dll	0X1000288A	destroy_autodll_lock_table
 AutoDLL.dll	0X10002A6D	query_autodll_exception_status_under_lock
+AutoDLL.dll	0X10004750	copy_autodll_string_with_zero_padding
+AutoDLL.dll	0X10005550	move_autodll_memory_duplicate
 AutoDLL.dll	0X10001793	close_autodll_runtime_handle
 AutoDLL.dll	0X10004340	unwind_autodll_local_frame
 AutoDLL.dll	0X100028F4	initialize_autodll_lock_slot

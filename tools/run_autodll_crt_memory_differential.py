@@ -15,7 +15,8 @@ DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'autodll_crt_memory.tsv'
 NATIVE_SOURCE = ROOT / 'tools' / 'autodll_crt_memory_native.js'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
 FUNCTIONS = ['0x10003CB0', '0x10003E70', '0x10003E80',
-             '0x10003F70', '0x10004000']
+             '0x10003F70', '0x10004000', '0x10004750',
+             '0x10005550']
 
 
 def load_vectors(path):

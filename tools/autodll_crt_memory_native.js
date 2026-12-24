@@ -40,6 +40,8 @@ const operations = {
   strcat: 0x3e80,
   strlen: 0x3f70,
   memmove: 0x4000,
+  strncpy: 0x4750,
+  memmove_duplicate: 0x5550,
 };
 
 function execute(operation) {
@@ -59,7 +61,12 @@ function execute(operation) {
     signature = ['pointer', 'int', 'uint32'];
     args = [pointerAt(parseHex(parts[1])), parseHex(parts[2]),
             parseHex(parts[3])];
-  } else if (parts[0] === 'memmove') {
+  } else if (parts[0] === 'memmove' ||
+             parts[0] === 'memmove_duplicate') {
+    signature = ['pointer', 'pointer', 'uint32'];
+    args = [pointerAt(parseHex(parts[1])), pointerAt(parseHex(parts[2])),
+            parseHex(parts[3])];
+  } else if (parts[0] === 'strncpy') {
     signature = ['pointer', 'pointer', 'uint32'];
     args = [pointerAt(parseHex(parts[1])), pointerAt(parseHex(parts[2])),
             parseHex(parts[3])];
