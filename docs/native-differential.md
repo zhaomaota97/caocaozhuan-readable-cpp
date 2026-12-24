@@ -11968,3 +11968,28 @@ python tools\run_initialize_scored_probabilistic_action_candidate_values_differe
   --output verification\initialize-scored-probabilistic-action-candidate-values.json
 ```
 
+The negative action candidate initializer
+`initialize_negative_action_candidate_values` (`0x0042378D`) passes 12 native
+snapshots. The quiet worker records selection, validation, candidate filtering,
+candidate value, effect and condition queries, selection weights, visual
+preparation and presentation preparation. Coverage includes FF selection,
+validation rejection, empty and five-entry candidate lists, zero and high
+action arguments, negated zero, high-bit and `FFFFFFFF` values, copied
+availability, repeated reads whose second result is retained directly,
+equality, preserved larger maxima, duplicate candidates and the enabled-block
+tail clear. Native execution corrected the candidate source argument to the
+full 32-bit `CONCAT31` value made from the object pointer's upper 24 bits and
+source byte `+0x01`; it is not a byte-truncated source. Every callback order and
+argument, fixed unit record pointer, selected candidate, negated score,
+availability byte, maximum, weight and enabled dword matches the shipped
+executable. The focused C++ test passes all 12 snapshots. Output SHA-256 is
+`31706f55b99412da90216894cc0b85e81826926c509c218a1db608ca967c8895`.
+
+```powershell
+python tools\run_initialize_negative_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_negative_action_candidate_values_probe.exe `
+  --output verification\initialize-negative-action-candidate-values.json
+```
+
