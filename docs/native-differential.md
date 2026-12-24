@@ -12428,3 +12428,21 @@ python tools\run_battle_action_order_assignment_differential.py `
   --output verification\battle-action-order-assignment.json
 ```
 
+The battle status-row suite isolates `0x004655E5` with twelve native snapshots.
+It redirects the action-record lookup, row preparation, unit-name and icon
+fields, class-index lookup, status predicates, text-colour call, ImageList draw,
+text draw and all formatting helpers. Coverage includes an empty row, all three
+entry kinds, all four low-bit styles, predicate short-circuiting, null and
+non-null ImageLists, negative coordinates and wrapping widths. Native execution
+exposed the renderer's dedicated class-name pointer table and confirmed the
+per-row message order, rectangle updates, signed center calculation and final
+style draw:
+
+```powershell
+python tools\run_battle_status_row_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_status_row_render_probe.exe `
+  --output verification\battle-status-row-render.json
+```
+

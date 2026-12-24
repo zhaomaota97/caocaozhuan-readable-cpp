@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred thirteen of 2,968 behaviour-bearing native
+Two thousand seven hundred fourteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 255 functions: 36 in the main module, 108 in
+The remaining inventory is 254 functions: 35 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -131,6 +131,25 @@ python tools\run_battle_action_order_assignment_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\battle_action_order_assignment_probe.exe `
   --output verification\battle-action-order-assignment.json
+```
+
+The battle status-row renderer `render_battle_status_row` passes twelve native
+snapshots. The quiet worker executes the shipped control-row routine while
+redirecting record lookup, preparation, unit fields, class text, status
+predicates, text colour, ImageList drawing, text drawing and formatting.
+Coverage includes an empty row, all three entry kinds, all four style values,
+predicate short-circuiting, null and non-null ImageLists, negative coordinates
+and 32-bit width wrapping. Native execution corrected the dedicated class-name
+pointer table and confirmed the exact row-message, rectangle and format order.
+Output SHA-256 is
+`5927b03df64c3bc56e345053c18c989bc27beb448d6b5c8aadfb599e065a5272`.
+
+```powershell
+python tools\run_battle_status_row_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_status_row_render_probe.exe `
+  --output verification\battle-status-row-render.json
 ```
 
 The map hover popup `update_map_hover_popup` passes seventeen native snapshots.
