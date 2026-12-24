@@ -47,6 +47,7 @@ add_library(caocao_core
   src/native/koeicda_cd_audio.cpp
   src/native/koeicda_crt.cpp
   src/native/koeicda_runtime.cpp
+  src/native/koeicda_message_box.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -3993,6 +3994,21 @@ if(BUILD_TESTING)
     tests/support/owner_message_box_probe.cpp)
   target_link_libraries(owner_message_box_probe PRIVATE caocao_core)
   target_include_directories(owner_message_box_probe PRIVATE tests/support)
+
+  add_executable(koeicda_crt_message_box_test
+    tests/koeicda_crt_message_box_test.cpp)
+  target_link_libraries(koeicda_crt_message_box_test PRIVATE caocao_core)
+  target_include_directories(koeicda_crt_message_box_test PRIVATE tests)
+  target_compile_definitions(koeicda_crt_message_box_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME koeicda_crt_message_box
+    COMMAND koeicda_crt_message_box_test)
+
+  add_executable(koeicda_crt_message_box_probe
+    tests/support/koeicda_crt_message_box_probe.cpp)
+  target_link_libraries(koeicda_crt_message_box_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_crt_message_box_probe
+    PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

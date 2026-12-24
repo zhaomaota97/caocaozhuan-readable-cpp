@@ -10229,6 +10229,32 @@ python tools/run_koeicda_runtime_differential.py `
   --only local_unwind_koeicda_sentinel,local_unwind_koeicda_full,local_unwind_koeicda_skip,local_unwind_koeicda_stop,local_unwind_koeicda_match
 ```
 
+The Koeicda CRT message-box wrapper `crt_message_box_koeicda`
+(`0x10004497`) is differential-verified with ten native snapshots. The native
+worker replaces the loaded module's `LoadLibraryA` and `GetProcAddress` import
+slots with stdcall recorders and exercises both the lazy-resolution and
+preloaded-cache paths. The vectors cover missing `user32.dll`, missing
+`MessageBoxA`, missing station procedures, visible and invisible window
+stations, runtime versions on both sides of four, and caller type values with
+lower and higher bits set.
+
+The recovered instructions establish that the invisible-station path modifies
+byte three of the message-box type: it ORs `0x00040000` before version four and
+`0x00200000` from version four onward. All remaining type bits are retained.
+The visible path instead obtains the active window and, when possible, its last
+active popup as the owner. Native capture also corrected the earlier low-byte
+reading, and both the C++ implementation and fixture now preserve this exact
+assembly behaviour. All snapshots match with output SHA-256
+`74b541a7d9451c327c42bf1ade7cd7178c5206c6f81aad3e6fe9902096116780`.
+
+```powershell
+python tools\run_koeicda_crt_message_box_differential.py `
+  --dll C:/Users/40902/Desktop/caocaozhuan-remake/Koeicda.dll `
+  --host build-win32/Release/dll_module_host.exe `
+  --cxx-probe build-win32/Release/koeicda_crt_message_box_probe.exe `
+  --output reference/manifests/koeicda-crt-message-box-differential.json
+```
+
 The runtime-message termination entry `terminate_with_runtime_message`
 (`0x00481980`) is differential-verified with nine native snapshots. The
 harness replaces the shutdown and message-report entries, redirects the native

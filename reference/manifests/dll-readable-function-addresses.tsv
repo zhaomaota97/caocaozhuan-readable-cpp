@@ -90,3 +90,4 @@ Koeicda.dll	0X10002B1B	set_sbcs_upper_lower
 Koeicda.dll	0X10002CA7	set_multibyte_code_page_locked
 Koeicda.dll	0X10002E37	set_multibyte_code_page
 Koeicda.dll	0X100041C2	local_unwind2_koeicda
+Koeicda.dll	0X10004497	crt_message_box_koeicda

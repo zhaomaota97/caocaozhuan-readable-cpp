@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-crt-message-box",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "c6da6041c66cc0dc0384f3ba5ae31472e292b0bac06790fbc21714401b8c7552",
+  "vectorCount": 10,
+  "outputSha256": "74b541a7d9451c327c42bf1ade7cd7178c5206c6f81aad3e6fe9902096116780",
+  "functions": [
+    "0x10004497"
+  ]
+}

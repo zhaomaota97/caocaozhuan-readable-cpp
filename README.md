@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred thirty-seven of 2,968 behaviour-bearing native
+Two thousand eight hundred thirty-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 131 functions: 108 in `AutoDLL.dll` and 23 in
+The remaining inventory is 130 functions: 108 in `AutoDLL.dll` and 22 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -113,7 +113,8 @@ The seven-slot monetary locale release at `0x10004B0E`, the locked exit-handler 
 `0x10002805`, the process-environment conversion at `0x10001C4A`, the small-block region
 append at `0x10003330`, the small-block group allocation at `0x100033E7`, the small-block
 block resize at `0x100034ED`, the small-block block release at `0x10003018`, the locale-time
-record release at `0x1000491F`, the Koeicda local-unwind walker at `0x100041C2`, and the complete
+record release at `0x1000491F`, the Koeicda local-unwind walker at `0x100041C2`, the Koeicda
+CRT message-box wrapper at `0x10004497`, and the complete
 locale-information release at `0x100028F7` are differential-verified. The locale
 thread-locale reference update at `0x100029C7`, the locale
 character classifier at `0x10005C45`, the SBCS case-table rebuild at
@@ -147,7 +148,13 @@ local-unwind vectors also pass in isolation with output SHA-256
 `e83ee9ab7f91c86c3cff6482d16862a06e45b41c76a385484df0c73d7b85c112`. The six legacy
 `onexit` detour vectors are isolated because the local Frida worker access-violates while
 swapping the pre-existing exit-handler hook; that host failure reproduces on the parent
-checkpoint and is independent of the local-unwind implementation.
+ checkpoint and is independent of the local-unwind implementation.
+The Koeicda CRT message-box suite contains ten native snapshots. It verifies lazy
+`user32.dll` procedure resolution, active-window and popup-owner selection, the
+heap-mode-two window-station query, invisible-station flag selection for pre-version-four
+and later runtimes, retained high message-box bits, absent procedures, and preloaded caches.
+All snapshots match with output SHA-256
+`74b541a7d9451c327c42bf1ade7cd7178c5206c6f81aad3e6fe9902096116780`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the
