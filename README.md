@@ -86,13 +86,19 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred twenty-four of 2,968 behaviour-bearing native
+Two thousand seven hundred seventy of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 244 functions: 25 in the main module, 108 in
-`AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
+The remaining inventory is 198 functions: 108 in `AutoDLL.dll` and 90 in
+`Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+Thirteen `Koeicda.dll` CRT entry points are differential-verified with four
+native snapshots. The suite covers file-I/O locking, nested lock release,
+termination argument ordering, per-thread record initialization and the errno
+field return address. Output SHA-256 is
+`6bc7d2ace134116768d201250c0bc7859ee29601155bfaee51937d8c706fef21`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

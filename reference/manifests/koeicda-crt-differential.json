@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-crt-wrappers",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "3979ec1aae2ed39f003bbbdc1f249e738ecfbf6c99940093c9e5df9e877d4f9c",
+  "vectorCount": 4,
+  "outputSha256": "6bc7d2ace134116768d201250c0bc7859ee29601155bfaee51937d8c706fef21",
+  "functions": [
+    "0x1000144E",
+    "0x10001457",
+    "0x100015A5",
+    "0x100015B6",
+    "0x100015EB",
+    "0x100017A1",
+    "0x100017AD",
+    "0x10001927",
+    "0x100019EF",
+    "0x10003C5D",
+    "0x100046F3",
+    "0x10004864",
+    "0x10004916"
+  ]
+}

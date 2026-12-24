@@ -7,3 +7,16 @@ Koeicda.dll	0x10001110	differential-verified	src/native/koeicda_cd_audio.cpp	Res
 Koeicda.dll	0x10001140	differential-verified	src/native/koeicda_cd_audio.cpp	Resolve the lazy MP3Serv helper window and, only when non-null, post message 0x1983 with zero WPARAM and LPARAM. Always return one regardless of lookup or posting and ignore the cdecl caller argument
 Koeicda.dll	0x10001160	differential-verified	src/native/koeicda_cd_audio.cpp	Resolve the lazy MP3Serv helper window and, only when non-null, post message 0x1980 with zero WPARAM and LPARAM. Always return one and ignore both cdecl caller arguments
 Koeicda.dll	0x10001180	differential-verified	src/native/koeicda_cd_audio.cpp	Return one for CDAudioClose and every other supplied export name aliased to this no-op entry, without touching MP3Serv state or posting a message
+Koeicda.dll	0x1000144E	differential-verified	src/native/koeicda_crt.cpp	Call the CRT lock entry for lock number 8 once, with no caller arguments and no return value
+Koeicda.dll	0x10001457	differential-verified	src/native/koeicda_crt.cpp	Call the CRT unlock entry for lock number 8 once, with no caller arguments and no return value
+Koeicda.dll	0x100015A5	differential-verified	src/native/koeicda_crt.cpp	Forward the single code argument to the CRT exit entry with terminate-quickly one and retain-caller zero, then return to the caller if that entry returns
+Koeicda.dll	0x100015B6	differential-verified	src/native/koeicda_crt.cpp	Call the CRT exit entry with code zero, terminate-quickly zero and retain-caller one, then return to the caller if that entry returns
+Koeicda.dll	0x100015EB	differential-verified	src/native/koeicda_crt.cpp	Write 0x10008070 to the signed-free-initializer field at record offset 0x54 and one to the random-seed field at offset 0x14, without reading the locale register or any other record field
+Koeicda.dll	0x100017A1	differential-verified	src/native/koeicda_crt.cpp	Call the CRT unlock entry for lock number 13 once, with no caller arguments and no return value
+Koeicda.dll	0x100017AD	differential-verified	src/native/koeicda_crt.cpp	Call the CRT unlock entry for lock number 12 once, with no caller arguments and no return value
+Koeicda.dll	0x10001927	differential-verified	src/native/koeicda_crt.cpp	Release the CRT heap lock number 4 for the free completion path, with no caller arguments and no return value
+Koeicda.dll	0x100019EF	differential-verified	src/native/koeicda_crt.cpp	Release the CRT heap lock number 4 for the calloc completion path, with no caller arguments and no return value
+Koeicda.dll	0x10003C5D	differential-verified	src/native/koeicda_crt.cpp	Release the CRT heap lock number 4 for the malloc completion path, with no caller arguments and no return value
+Koeicda.dll	0x100046F3	differential-verified	src/native/koeicda_crt.cpp	Resolve the current CRT per-thread record and return its address plus 8 as the errno field pointer, without reading or modifying any other field
+Koeicda.dll	0x10004864	differential-verified	src/native/koeicda_crt.cpp	Release the CRT heap lock number 4 for the reallocation completion path, with no caller arguments and no return value
+Koeicda.dll	0x10004916	differential-verified	src/native/koeicda_crt.cpp	Release the CRT heap lock number 4 for the reallocation-commit completion path, with no caller arguments and no return value

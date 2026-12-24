@@ -1,0 +1,128 @@
+#include <caocao/native/koeicda_crt.hpp>
+
+#include <array>
+#include <cstdlib>
+#include <mutex>
+
+namespace caocao::native {
+namespace {
+
+constexpr int kFileIoLock = 8;
+constexpr int kLock12 = 12;
+constexpr int kLock13 = 13;
+constexpr int kHeapLock = 4;
+constexpr std::uint32_t kThreadInitializerAddress = 0x10008070U;
+constexpr std::uint32_t kInitialRandomSeed = 1U;
+constexpr std::size_t kDefaultLockCount = 16U;
+constexpr std::size_t kThreadErrorOffset = 8U;
+
+std::array<std::recursive_mutex, kDefaultLockCount> default_locks;
+thread_local KoeicdaThreadData default_thread_data{};
+
+void __cdecl default_lock(int lock_number) noexcept {
+  default_locks[static_cast<std::size_t>(lock_number)].lock();
+}
+
+void __cdecl default_unlock(int lock_number) noexcept {
+  default_locks[static_cast<std::size_t>(lock_number)].unlock();
+}
+
+void __cdecl default_exit(
+    int code, int terminate_quickly, int) noexcept {
+  if (terminate_quickly != 0) {
+    std::_Exit(code);
+  }
+  std::exit(code);
+}
+
+KoeicdaThreadData* __cdecl default_get_thread_data() noexcept {
+  return &default_thread_data;
+}
+
+const KoeicdaCrtDependencies kDefaultDependencies = {
+    &default_lock,
+    &default_unlock,
+    &default_exit,
+    &default_get_thread_data,
+};
+
+KoeicdaCrtDependencies dependencies = kDefaultDependencies;
+
+void release_lock(int lock_number) noexcept {
+  dependencies.unlock(lock_number);
+}
+
+}  // namespace
+
+KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept {
+  return dependencies;
+}
+
+void reset_koeicda_crt_dependencies() noexcept {
+  dependencies = kDefaultDependencies;
+}
+
+// 0x1000144E: lock(8); the entry has no parameters and returns void.
+void __cdecl acquire_file_io_lock() noexcept {
+  dependencies.lock(kFileIoLock);
+}
+
+// 0x10001457: unlock(8); the entry has no parameters and returns void.
+void __cdecl release_file_io_lock() noexcept {
+  release_lock(kFileIoLock);
+}
+
+// 0x100015A5: doexit(code, 1, 0).
+void __cdecl exit_with_code(int code) noexcept {
+  dependencies.exit(code, 1, 0);
+}
+
+// 0x100015B6: doexit(0, 0, 1).
+void __cdecl close_runtime_and_exit() noexcept {
+  dependencies.exit(0, 0, 1);
+}
+
+// 0x100015EB: overwrite the initializer at +0x54 and the random seed at +0x14.
+void __cdecl initialize_thread_data(KoeicdaThreadData* data) noexcept {
+  data->initializer_address = kThreadInitializerAddress;
+  data->random_seed = kInitialRandomSeed;
+}
+
+// Seven distinct native entry points share the same unlock(4) behavior.
+void __cdecl release_crt_lock_13() noexcept {
+  release_lock(kLock13);
+}
+
+void __cdecl release_crt_lock_12() noexcept {
+  release_lock(kLock12);
+}
+
+void __cdecl release_heap_lock_after_free() noexcept {
+  release_lock(kHeapLock);
+}
+
+void __cdecl release_heap_lock_after_calloc() noexcept {
+  release_lock(kHeapLock);
+}
+
+void __cdecl release_heap_lock_after_malloc() noexcept {
+  release_lock(kHeapLock);
+}
+
+void __cdecl release_heap_lock_after_reallocation() noexcept {
+  release_lock(kHeapLock);
+}
+
+void __cdecl release_heap_lock_after_reallocation_commit() noexcept {
+  release_lock(kHeapLock);
+}
+
+// 0x100046F3: resolve the current CRT per-thread record and return its errno
+// field at offset 8 without reading or modifying any other field.
+std::uint32_t* __cdecl thread_error_number() noexcept {
+  auto* data = dependencies.get_thread_data();
+  auto* bytes = reinterpret_cast<std::uint8_t*>(data);
+  return reinterpret_cast<std::uint32_t*>(bytes + kThreadErrorOffset);
+}
+
+}  // namespace caocao::native

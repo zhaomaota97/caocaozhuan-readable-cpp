@@ -1,0 +1,5 @@
+name	operations	initial_error	expected
+all_wrappers	lock8;unlock8;exit:-1;cexit;initptd;unlock13;unlock12;unlockHeapFree;unlockHeapCalloc;unlockHeapMalloc;unlockHeapReallocation;unlockHeapReallocationCommit;errno	12345678	all_wrappers returns=ptr+8 events=lock:00000008;unlock:00000008;exit:ffffffff:00000001:00000000;exit:00000000:00000000:00000001;unlock:0000000d;unlock:0000000c;unlock:00000004;unlock:00000004;unlock:00000004;unlock:00000004;unlock:00000004;getptd; state=error:12345678,seed:00000001,init:10008070
+errno_only	errno	00000000	errno_only returns=ptr+8 events=getptd; state=error:00000000,seed:00000000,init:00000000
+exit_zero	exit:0	5a5a5a5a	exit_zero returns=- events=exit:00000000:00000001:00000000; state=error:5a5a5a5a,seed:00000000,init:00000000
+file_io	lock8;unlock8	deadbeef	file_io returns=- events=lock:00000008;unlock:00000008; state=error:deadbeef,seed:00000000,init:00000000
