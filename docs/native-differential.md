@@ -12605,3 +12605,29 @@ python tools\run_fresh_game_session_differential.py `
   --output verification\fresh-game-session.json
 ```
 
+The saved-session restoration suite isolates `0x0044D092` with three native
+snapshots while the spawned process remains suspended at its entry point. It
+redirects the stack action-record constructor and destructor, status and cursor
+control, all DirectSound phases, dialog and notice cleanup, fixed battle/map
+markers, palette and surface operations, the complete logo and menu pipeline,
+splash rendering, the conditional session-mode update, map-resource waiting,
+hex-map initialization, camera and window restoration, all 115 configuration
+queries, configured movement-image preparation, selected-name and origin
+resolution, map copy and refresh, frame and palette cleanup, renderer draining,
+sound-state forwarding, the five-tick deadline, window activation and update.
+Coverage includes a mode change, two mode-equality paths, maximized and ordinary
+status words, zero and full configured counts, signed and high-bit rectangles,
+all-zero and all-one sound state, distinct destructor returns and boundary
+selection words. Native execution confirms that the loaded unit table is not
+cleared, session mode is reapplied only when its current marker differs, and the
+destructor result is returned with its low byte masked. Output SHA-256 is
+`8d81892b4fd225ed65990033a62bdc3ecc0dd7d5d8da2f96323385b4184a096e`.
+
+```powershell
+python tools\run_saved_game_session_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\saved_game_session_probe.exe `
+  --output verification\saved-game-session.json
+```
+

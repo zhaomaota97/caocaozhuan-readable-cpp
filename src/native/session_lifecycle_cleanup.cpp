@@ -7,6 +7,7 @@
 #include <caocao/native/map_picture_overlay.hpp>
 #include <caocao/native/map_window_geometry.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/saved_game_session.hpp>
 #include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/weather_resource_text.hpp>
@@ -83,6 +84,10 @@ void __fastcall default_enable_map_overlay(void* state, void* edx) noexcept {
   enable_map_picture_overlay(state, edx);
 }
 
+void __fastcall default_resume_active_session(void* state, void* edx) noexcept {
+  (void)restore_saved_game_session(state, edx);
+}
+
 void __fastcall default_initialize_map_window(void* state, void* edx) noexcept {
   initialize_map_window(state, edx);
 }
@@ -145,7 +150,7 @@ std::int32_t __stdcall default_show_window(
 }
 
 constexpr SessionLifecycleCleanupDependencies kDefaultDependencies = {
-    &unavailable_state_entry,
+    &default_resume_active_session,
     &default_reset_session,
     &default_read_saved_mode,
     &default_write_saved_mode,

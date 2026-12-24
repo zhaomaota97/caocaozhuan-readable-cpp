@@ -1,5 +1,6 @@
 address	name
 0X0044D427	initialize_fresh_game_session
+0X0044D092	restore_saved_game_session
 0X0044E0D9	execute_active_battle_round
 0X0044E851	execute_battle_side_round
 0X0043CDDD	apply_action_unit_outcome_delta

@@ -1,0 +1,4 @@
+name	state_mode	status_word	configured_count	selected_name	session_mode_marker	sound_state	destroy_result	game_window	rect_left	rect_top	rect_right	rect_bottom	expected_events	expected_state_return
+full_default	02	4001	40	3412	09	7e	abcd1234	11223344	00000004	00000005	00000320	00000240	events=18d5eacb state=961b79e4
+no_window	00	0000	00	0000	00	00	ffffffff	00000000	ffffffff	ffffffff	ffffffff	ffffffff	events=8a74cb84 state=f63ed3b2
+boundary	ff	ffff	73	abcd	ff	ff	12345678	80000000	80000000	7fffffff	ffffffff	00000010	events=54524be3 state=91a6088d
