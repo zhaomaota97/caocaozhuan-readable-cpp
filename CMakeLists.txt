@@ -543,6 +543,7 @@ add_library(caocao_core
   src/native/runtime_stack_probe.cpp
   src/native/runtime_exception_resume.cpp
   src/native/runtime_exception_cleanup.cpp
+  src/native/runtime_registered_termination.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9355,6 +9356,19 @@ if(BUILD_TESTING)
   add_executable(runtime_exception_cleanup_probe
     tests/support/runtime_exception_cleanup_probe.cpp)
   target_link_libraries(runtime_exception_cleanup_probe PRIVATE caocao_core)
+
+  add_executable(runtime_registered_termination_test
+    tests/runtime_registered_termination_test.cpp)
+  target_link_libraries(runtime_registered_termination_test PRIVATE caocao_core)
+  target_compile_definitions(runtime_registered_termination_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME runtime_registered_termination
+    COMMAND runtime_registered_termination_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/runtime_registered_termination.tsv")
+
+  add_executable(runtime_registered_termination_probe
+    tests/support/runtime_registered_termination_probe.cpp)
+  target_link_libraries(runtime_registered_termination_probe PRIVATE caocao_core)
 
   add_executable(destruct_cpp_exception_object_test
     tests/destruct_cpp_exception_object_test.cpp)

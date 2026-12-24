@@ -1,0 +1,7 @@
+name	callback_present	callback_result	continuation_result
+callback-and-zero	0x00000001	0x11111111	0x00000000
+callback-and-one	0x00000001	0x22222222	0x00000001
+callback-and-sign	0x00000001	0x7fffffff	0x80000000
+no-callback-zero	0x00000000	0x33333333	0x00000000
+no-callback-return	0x00000000	0x44444444	0x89abcdef
+no-callback-ones	0x00000000	0x55555555	0xffffffff
