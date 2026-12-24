@@ -12362,3 +12362,29 @@ python tools\run_action_target_selection_differential.py `
   --output verification\action-target-selection.json
 ```
 
+The selected-unit action transaction `0x0043DDE3` passes eight native
+snapshots. The quiet worker executes the shipped orchestration while replacing
+map refresh, window visibility and identity selection, target selection, action
+record class and variant, range validation, marker presence and indexed marker
+tables, unit action-index and action-record limits, UI flags, loyalty state,
+completion masks, input production, mouse posting, the three action dispatchers,
+coordinate restoration, action-image refresh and final map initialization.
+Coverage includes early target rejection, cancellation after a completed move,
+pre-set completion, source-local action discovery, a neighboring action match,
+and special-action, field-action and text-dialog dispatch followed by
+cancellation. Native execution corrected four observable details: source-local
+scanning derives the action-record index directly instead of calling the unit
+action-index reader; input `0xFF` performs one more completion query before
+exit; a nonzero neighbor marker repeats action-class and marker lookup before
+reading the action index and limit; and those calls preserve the native left-to-
+right order. Output SHA-256 is
+`860c93aa2bf756af351cbe4988035b4fd937705c0904b7d6a33e737185163dc8`.
+
+```powershell
+python tools\run_selected_unit_action_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\selected_unit_action_probe.exe `
+  --output verification\selected-unit-action.json
+```
+

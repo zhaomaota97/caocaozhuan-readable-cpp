@@ -512,6 +512,7 @@ address	name
 0X0043DCDC	dispatch_text_dialog_results
 0X0043DD2B	show_composite_text_dialog
 0X0043DDA8	mark_action_sound_result
+0X0043DDE3	execute_selected_unit_action
 0X0043E273	validate_unit_range_destination
 0X0043E340	initialize_text_composite_default_construct_composite
 0X0043E3A0	destroy_composite_subobjects

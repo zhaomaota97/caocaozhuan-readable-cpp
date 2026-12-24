@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred ten of 2,968 behaviour-bearing native
+Two thousand seven hundred eleven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 258 functions: 39 in the main module, 108 in
+The remaining inventory is 257 functions: 38 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -115,6 +115,24 @@ destination second; and empty or empty-cell targets use the blocked-message
 address while occupied valid cells use the invalid-selection address. Output
 SHA-256 is
 `c0918780eb1fe4d2756bd08d40c6e54f152b6e3ad0d4c8761c72fcb45a008c67`.
+
+The selected-unit action transaction `execute_selected_unit_action` now passes
+eight native snapshots. Its coverage includes target rejection, cancellation
+after movement, pre-set completion, unit-local and neighboring action scans,
+and all three interactive action dispatchers followed by cancellation or
+completion. Native execution corrected the unit-local path so it computes the
+action-record index directly, confirmed the extra completion query after input
+`0xFF`, and preserved the repeated class, marker and action-index reads required
+by nonzero neighbor markers. Output SHA-256 is
+`860c93aa2bf756af351cbe4988035b4fd937705c0904b7d6a33e737185163dc8`.
+
+```powershell
+python tools\run_selected_unit_action_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\selected_unit_action_probe.exe `
+  --output verification\selected-unit-action.json
+```
 
 The positioned sequence text renderer `draw_positioned_sequence_text` now has
 eleven native snapshots that execute the shipped renderer itself rather than

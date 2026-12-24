@@ -1,0 +1,9 @@
+name	target_result	visible	marker_present	action_class	variant	range_check	source_flags	source_facing	source_x	source_y	loyalty	inputs	neighbor_x	neighbor_y	occupant	marker_index	marker_value	action_limit	action_index
+target_rejected	0	0	0	07	00	0	00	00	05	04	0			05	05	ff	00	00	00	11
+cancelled_after_movement	1	1	0	07	00	1	00	01	05	04	0	ff	05	05	ff	00	00	00	11
+already_complete	1	0	0	07	00	0	02	03	05	04	0			05	05	ff	00	00	00	11
+source_scan_then_complete	1	0	0	05	09	1	00	00	05	04	1	04	ff	00	ff	05	01	01	12
+neighbor_scan_then_complete	1	0	1	05	09	1	00	00	05	04	0	04	05	05	07	03	01	01	12
+special_then_cancel	1	0	0	05	09	0	00	03	05	04	0	01,ff	05	05	ff	00	00	00	12
+field_then_cancel	1	0	0	05	09	0	00	00	05	04	0	02,ff	05	05	ff	00	00	00	12
+text_then_cancel	1	0	0	05	09	0	00	01	05	04	0	03,ff	05	05	ff	00	00	00	12
