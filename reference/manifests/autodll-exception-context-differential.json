@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-exception-context",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "ce31e6a057960be1ef6f97218e1e6f98a3cc0470011946153beb01cefff61e94",
+  "vectorCount": 4,
+  "snapshotCount": 6,
+  "outputSha256": "fa7efb4c05b78149e6fb7e51b9112d4debbb2c23e470b82886c4a430083767e7",
+  "functions": [
+    "0x10004416",
+    "0x1000253C",
+    "0x10002577"
+  ]
+}

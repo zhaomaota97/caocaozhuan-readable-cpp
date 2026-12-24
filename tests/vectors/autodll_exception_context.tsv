@@ -1,0 +1,5 @@
+name	accumulator	frame_value	preservation
+zero	00000000	00000000	00000000
+typical	89ABCDEF	55667788	A5B6C7D8
+extremes	FFFFFFFF	FFFFFFFF	12345678
+sign-byte	80000001	7FFFFFFF	87654321

@@ -173,3 +173,6 @@ AutoDLL.dll	0X10002691	write_autodll_runtime_message
 AutoDLL.dll	0X10004657	show_autodll_crt_message_box
 AutoDLL.dll	0X100058F3	handle_autodll_security_error
 AutoDLL.dll	0X10002380	run_autodll_stack_probe
+AutoDLL.dll	0X10004416	capture_autodll_exception_context
+AutoDLL.dll	0X1000253C	seh_prolog_autodll
+AutoDLL.dll	0X10002577	seh_epilog_autodll

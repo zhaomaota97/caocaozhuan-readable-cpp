@@ -52,6 +52,8 @@ add_library(caocao_core
   src/native/autodll_crt_memory.cpp
   src/native/autodll_locale.cpp
   src/native/autodll_runtime_diagnostics.cpp
+  src/native/autodll_exception_context.cpp
+  src/native/autodll_exception_registration.cpp
   src/native/autodll_stack_probe.cpp
   src/native/autodll_runtime_support.cpp
   src/native/autodll_runtime_queries.cpp
@@ -7365,6 +7367,24 @@ if(BUILD_TESTING)
   add_executable(autodll_stack_probe_probe
     tests/support/autodll_stack_probe_probe.cpp)
   target_link_libraries(autodll_stack_probe_probe PRIVATE caocao_core)
+
+  add_executable(autodll_exception_context_test
+    tests/autodll_exception_context_test.cpp)
+  target_link_libraries(autodll_exception_context_test PRIVATE caocao_core)
+  add_test(NAME autodll_exception_context
+    COMMAND autodll_exception_context_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_exception_context.tsv)
+
+  add_executable(autodll_exception_context_probe
+    tests/support/autodll_exception_context_probe.cpp)
+  target_link_libraries(autodll_exception_context_probe PRIVATE caocao_core)
+
+  add_executable(autodll_exception_registration_test
+    tests/autodll_exception_registration_test.cpp)
+  target_link_libraries(autodll_exception_registration_test PRIVATE caocao_core)
+  add_test(NAME autodll_exception_registration
+    COMMAND autodll_exception_registration_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_exception_registration.tsv)
 
   add_executable(autodll_runtime_diagnostics_test
     tests/autodll_runtime_diagnostics_test.cpp)
