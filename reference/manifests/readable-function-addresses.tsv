@@ -1,4 +1,5 @@
 address	name
+0X0043CDDD	apply_action_unit_outcome_delta
 0X00425627	dispatch_action_transition
 0X00424E9E	initialize_random_action_candidate_previews
 0X0042423A	initialize_opposing_action_candidates

@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred two of 2,968 behaviour-bearing native
+Two thousand seven hundred eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 266 functions: 47 in the main module, 108 in
+The remaining inventory is 260 functions: 41 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4788,4 +4788,26 @@ python tools\run_action_transition_dispatch_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\action_transition_dispatch_probe.exe `
   --output verification\action-transition-dispatch.json
+```
+
+The post-action unit outcome update `apply_action_unit_outcome_delta` passes 18
+native snapshots. The quiet worker executes the shipped class-two update while
+redirecting class lookup, terrain lookup, the inclusive 0x12-through-0x16 range
+test, both score caps, marker presence and value reads, the active-unit gate,
+map centering, the eight-argument action card and all three digit lanes.
+Coverage includes class rejection, out-of-range actions, weighted range scores,
+carried marker divisors, attack and movement clamps, inactive marker rejection,
+independent primary and secondary extras, zero floors, combined deltas and the
+maximum unsigned range score. Native execution confirms the first terrain code
+is read before the range predicate, which performs its own terrain lookup, and
+that card drawing is skipped only when all five contribution values are zero.
+Output SHA-256 is
+`2e037a4fccae2587e67b7a8ea5ff65c33831f4341671574f7522bfa1ea7efe4f`.
+
+```powershell
+python tools\run_action_unit_outcome_delta_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_unit_outcome_delta_probe.exe `
+  --output verification\action-unit-outcome-delta.json
 ```

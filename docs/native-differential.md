@@ -12297,3 +12297,24 @@ python tools\run_action_transition_dispatch_differential.py `
   --output verification\action-transition-dispatch.json
 ```
 
+The post-action unit outcome update `0x0043CDDD` passes 18 native snapshots. The
+quiet worker executes the shipped class-two path while redirecting class lookup,
+terrain and range queries, both score caps, marker presence and value reads, the
+active-unit gate, map centering, the eight-argument action card and all three
+digit lanes. Coverage includes class rejection, out-of-range actions, weighted
+range scores, carried marker divisors, attack and movement clamps, inactive
+marker rejection, independent primary and secondary extras, zero floors,
+combined deltas and the maximum unsigned range score. Native execution confirms
+the explicit terrain read precedes the range predicate, which performs its own
+terrain lookup, and that the card is skipped only when all five contribution
+values are zero. Output SHA-256 is
+`2e037a4fccae2587e67b7a8ea5ff65c33831f4341671574f7522bfa1ea7efe4f`.
+
+```powershell
+python tools\run_action_unit_outcome_delta_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_unit_outcome_delta_probe.exe `
+  --output verification\action-unit-outcome-delta.json
+```
+
