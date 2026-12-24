@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-locale-update",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "6ab64dc6f4cee5137e596c81dbd18d66718ad958ba6bb688375716c60fb90682",
+  "vectorCount": 3,
+  "outputSha256": "77e496689b0af7002ccf1e76e509e453cf6c18353b0247b4c218fe3d2834d3fa",
+  "functions": [
+    "0x10002C48"
+  ]
+}

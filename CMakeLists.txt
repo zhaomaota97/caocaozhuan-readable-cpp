@@ -57,6 +57,7 @@ add_library(caocao_core
   src/native/autodll_hook_worker.cpp
   src/native/autodll_process_notification.cpp
   src/native/autodll_runtime_error.cpp
+  src/native/autodll_locale_update.cpp
   src/native/autodll_runtime_diagnostics.cpp
   src/native/autodll_runtime_banner.cpp
   src/native/autodll_exception_context.cpp
@@ -7430,6 +7431,17 @@ if(BUILD_TESTING)
   add_executable(autodll_runtime_error_probe
     tests/support/autodll_runtime_error_probe.cpp)
   target_link_libraries(autodll_runtime_error_probe PRIVATE caocao_core)
+
+  add_executable(autodll_locale_update_test
+    tests/autodll_locale_update_test.cpp)
+  target_link_libraries(autodll_locale_update_test PRIVATE caocao_core)
+  add_test(NAME autodll_locale_update
+    COMMAND autodll_locale_update_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_locale_update.tsv)
+
+  add_executable(autodll_locale_update_probe
+    tests/support/autodll_locale_update_probe.cpp)
+  target_link_libraries(autodll_locale_update_probe PRIVATE caocao_core)
 
   add_executable(autodll_stack_probe_test
     tests/autodll_stack_probe_test.cpp)
