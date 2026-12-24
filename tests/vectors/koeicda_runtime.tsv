@@ -1,4 +1,13 @@
 name	operations	allocation_results	new_handler_result	new_handler_present	new_handler_mode	expected_cookie	onexit_nonnull	heap_type	heap_version	expected
+banner_disabled	setBanner:0:0:0;banner	-	0	0	0	0	0	0	0	banner_disabled returns=- events= state=heap:00000000:00000000,sbcs:f2855db5:
+banner_primary	setBanner:1:0:1;banner	-	0	0	0	0	0	0	0	banner_primary returns=- events=msg:000000fc;banner-callback;msg:000000ff; state=heap:00000000:00000000,sbcs:f2855db5:
+banner_secondary	setBanner:0:1:0;banner	-	0	0	0	0	0	0	0	banner_secondary returns=- events=msg:000000fc;msg:000000ff; state=heap:00000000:00000000,sbcs:f2855db5:
+small_block_first	bytes:0:0000000000000000000000000000100000000000;bytes:14:0000000000000000000000000000300000000000;smallBlocks:2;findBlock:00180000	-	0	0	0	0	0	0	0	small_block_first returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
+small_block_second	bytes:0:0000000000000000000000000000100000000000;bytes:14:0000000000000000000000000000300000000000;smallBlocks:2;findBlock:00300000	-	0	0	0	0	0	0	0	small_block_second returns=00000014 events= state=heap:00000000:00000000,sbcs:f2855db5:
+small_block_excluded	bytes:0:0000000000000000000000000000100000000000;bytes:14:0000000000000000000000000000300000000000;smallBlocks:2;findBlock:00200000	-	0	0	0	0	0	0	0	small_block_excluded returns=ffffffff events= state=heap:00000000:00000000,sbcs:f2855db5:
+onexit_locked_ok	onexitActual	-	0	0	0	0	1	0	0	onexit_locked_ok returns=00000001 events=lock:00000008;onexit;unlock:00000008; state=heap:00000000:00000000,sbcs:f2855db5:
+onexit_locked_absent	onexitActual	-	0	0	0	0	0	0	0	onexit_locked_absent returns=ffffffff events=lock:00000008;onexit;unlock:00000008; state=heap:00000000:00000000,sbcs:f2855db5:
+exception_context	captureContext:12345678:9abcdef0:10	-	0	0	0	0	0	0	0	exception_context returns=- events=context:12345678:9abcdef0:00000010; state=heap:00000000:00000000,sbcs:f2855db5:
 global_unwind	globalUnwind	-	0	0	0	0	0	0	0	global_unwind returns=- events=unwind:22222222:10004198:00000000:00000000; state=heap:00000000:00000000,sbcs:f2855db5:
 strncmp_equal	bytes:0:41424300;bytes:10:41424300;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_equal returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
 strncmp_count_prefix	bytes:0:41424300;bytes:10:41424400;strncmp:0:10:2	-	0	0	0	0	0	0	0	strncmp_count_prefix returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:

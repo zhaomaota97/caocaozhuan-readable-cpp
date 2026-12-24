@@ -30,6 +30,19 @@ using KoeicdaRtlUnwindEntry = void(__stdcall*)(
     void*, void*, void*, void*);
 using KoeicdaXcptFilterEntry = int(__cdecl*)(std::uint32_t, void*);
 using KoeicdaSetMultibyteCodePageEntry = int(__cdecl*)(int);
+using KoeicdaMessageWriteEntry = void(__cdecl*)(std::uint32_t);
+using KoeicdaBannerCallback = void(__cdecl*)();
+
+struct KoeicdaSmallBlockState {
+  std::uint32_t count;
+  const std::uint8_t* blocks;
+};
+
+struct KoeicdaExceptionContext {
+  std::uint32_t eax_value;
+  std::uint32_t stack_argument;
+  void* frame;
+};
 
 struct KoeicdaRuntimeDependencies {
   KoeicdaOnexitEntry onexit;
@@ -39,11 +52,17 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaRtlUnwindEntry rtl_unwind;
   KoeicdaXcptFilterEntry xcpt_filter;
   KoeicdaSetMultibyteCodePageEntry set_multibyte_code_page;
+  KoeicdaMessageWriteEntry message_write;
+  KoeicdaBannerCallback banner_callback;
   std::uint32_t new_handler_mode;
   std::uint32_t expected_cookie;
   std::uint32_t multibyte_initialized;
+  std::uint32_t banner_mode;
+  std::uint32_t banner_secondary_mode;
   KoeicdaHeapState heap_state;
   KoeicdaSbcsState* sbcs_state;
+  KoeicdaSmallBlockState small_blocks;
+  KoeicdaExceptionContext exception_context;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -100,6 +119,25 @@ char* __cdecl koeicda_find_character_in_set(
 int __cdecl translate_cxx_exception(
     std::uint32_t exception_code, void* exception_pointers) noexcept;
 std::uint32_t __cdecl initialize_multibyte_table() noexcept;
+
+// Native entry 0x10002648: emit the fatal-error banner when either runtime
+// banner mode selects it.
+void __cdecl display_runtime_banner() noexcept;
+
+// Native entry 0x10002FED: locate the small-block descriptor containing the
+// supplied address within its one-megabyte range.
+void* __cdecl find_small_block_containing(std::uint32_t address) noexcept;
+
+// Native entry 0x100028AD: hold the file-I/O lock across the locked onexit
+// registrar and release it before returning the registrar result.
+KoeicdaExitHandler __cdecl register_onexit_handler(
+    KoeicdaExitHandler handler) noexcept;
+
+// Native entry 0x10004256: capture EAX, the single native stack argument and
+// the frame pointer into the fixed exception-context record.
+void capture_exception_context(
+    std::uint32_t eax_value, void* frame,
+    std::uint32_t stack_argument) noexcept;
 
 // Native entry 0x10004180: unwind to the DLL continuation address.
 void __cdecl global_unwind_to_registered_handler(void* target_frame) noexcept;

@@ -21,6 +21,7 @@ FUNCTIONS = [
     '0x10003E40', '0x10004590', '0x10005390', '0x100027CB',
     '0x10002361', '0x10002F87',
     '0x10004F50', '0x10004BF0', '0x10004F90', '0x10004180',
+    '0x10002648', '0x10002FED', '0x100028AD', '0x10004256',
 ]
 
 
@@ -53,7 +54,7 @@ def reference_digest():
   raise RuntimeError('Koeicda.dll is absent from the reference manifest')
 
 
-def run_native(vectors, host, dll):
+def run_native_batch(vectors, host, dll, detour_onexit):
   finished = threading.Event()
   payloads = []
   errors = []
@@ -77,7 +78,8 @@ def run_native(vectors, host, dll):
 
   source = NATIVE_SOURCE.read_text(encoding='utf-8').replace(
       '__DLL_PATH__', json.dumps(str(dll))).replace(
-      '__VECTORS__', json.dumps(vectors, separators=(',', ':')))
+      '__VECTORS__', json.dumps(vectors, separators=(',', ':'))).replace(
+      '__DETOUR_ONEXIT__', 'true' if detour_onexit else 'false')
   device = frida.get_local_device()
   pid = device.spawn([str(host)], stdio='pipe')
   session = None
@@ -105,6 +107,21 @@ def run_native(vectors, host, dll):
       device.kill(pid)
     except frida.ProcessNotFoundError:
       pass
+
+
+def run_native(vectors, host, dll):
+  rows_by_name = {}
+  for detour_onexit in (True, False):
+    batch = [vector for vector in vectors
+             if ('onexitActual' not in vector['operations']) ==
+             detour_onexit]
+    if not batch:
+      continue
+    rows = run_native_batch(batch, host, dll, detour_onexit)
+    if len(rows) != len(batch):
+      raise RuntimeError('Koeicda runtime differential row count mismatch')
+    rows_by_name.update(zip((vector['name'] for vector in batch), rows))
+  return [rows_by_name[vector['name']] for vector in vectors]
 
 
 def main():

@@ -5,6 +5,7 @@ const vectors = __VECTORS__;
 const module = Module.load(dllPath);
 const base = module.base;
 const keepAlive = [];
+const detourOnexit = __DETOUR_ONEXIT__;
 let events = '';
 let returns = '';
 let allocationIndex = 0;
@@ -50,7 +51,14 @@ function stateHash(address, length) {
 const unlock = new NativeCallback(number => {
   addEvent('unlock:' + hex32(number));
 }, 'void', ['int'], 'mscdecl');
+const lock = new NativeCallback(number => {
+  addEvent('lock:' + hex32(number));
+}, 'void', ['int'], 'mscdecl');
 const onexit = new NativeCallback(() => {
+  addEvent('onexit');
+  return currentVector.onexitNonnull ? base.add(0x1400) : ptr(0);
+}, 'pointer', ['pointer'], 'mscdecl');
+const onexitLocked = new NativeCallback(() => {
   addEvent('onexit');
   return currentVector.onexitNonnull ? base.add(0x1400) : ptr(0);
 }, 'pointer', ['pointer'], 'mscdecl');
@@ -80,11 +88,21 @@ const setMultibyteCodePage = new NativeCallback(codePage => {
   addEvent('mbc:' + hex32(codePage));
   return multibyteCodePageResult;
 }, 'int', ['int'], 'mscdecl');
-keepAlive.push(unlock, onexit, newHandler, allocation, cookieFailure, unwind,
-               xcptFilter, setMultibyteCodePage);
+const messageWrite = new NativeCallback(message => {
+  addEvent('msg:' + hex32(message));
+}, 'void', ['uint32'], 'mscdecl');
+const bannerCallback = new NativeCallback(() => {
+  addEvent('banner-callback');
+}, 'void', [], 'mscdecl');
+keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
+               cookieFailure, unwind, xcptFilter, setMultibyteCodePage,
+               messageWrite, bannerCallback);
 
 Interceptor.replace(base.add(0x271f), unlock);
-Interceptor.replace(base.add(0x28ad), onexit);
+Interceptor.replace(base.add(0x27d4), lock);
+Interceptor.replace(base.add(0x24d1), messageWrite);
+Interceptor.replace(base.add(0x2805), onexitLocked);
+if (detourOnexit) Interceptor.replace(base.add(0x28ad), onexit);
 Interceptor.replace(base.add(0x3beb), allocation);
 Interceptor.replace(base.add(0x46b4), cookieFailure);
 Interceptor.replace(base.add(0x21fd), xcptFilter);
@@ -122,6 +140,12 @@ const rtlUnwindThunk = new NativeFunction(
     ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
 const globalUnwind = new NativeFunction(
     base.add(0x4180), 'void', ['pointer'], 'mscdecl');
+const displayRuntimeBanner = new NativeFunction(
+    base.add(0x2648), 'void', [], 'mscdecl');
+const findSmallBlock = new NativeFunction(
+    base.add(0x2fed), 'pointer', ['uint32'], 'mscdecl');
+const registerOnexit = new NativeFunction(
+    base.add(0x28ad), 'pointer', ['pointer'], 'mscdecl');
 const fillMemory = new NativeFunction(
     base.add(0x3af0), 'pointer', ['pointer', 'int', 'uint32'], 'mscdecl');
 const copyString = new NativeFunction(
@@ -153,7 +177,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                callNewHandler,
                allocateWithNewHandler, mallocWithRuntimeNewMode,
                verifySecurityCookie, rtlUnwindThunk, globalUnwind, fillMemory,
-               copyString,
+               displayRuntimeBanner, findSmallBlock, registerOnexit, copyString,
                concatenateString, stringLength, copyStringBounded, memoryCopy,
                memoryMove, compareStringBounded, spanNotInCharacterSet,
                findCharacterInSet, translateCxxException,
@@ -166,6 +190,43 @@ try {
   const newHandlerMode = base.add(0x8bec);
   const expectedCookie = base.add(0x8550);
   const multibyteInitialized = base.add(0x912c);
+  const bannerMode = base.add(0x8914);
+  const bannerSecondaryMode = base.add(0x8918);
+  const bannerCallbackSlot = base.add(0x8a84);
+  const smallBlockCount = base.add(0x8db4);
+  const smallBlockBase = base.add(0x8db8);
+  const exceptionContextEax = base.add(0x8544);
+  const exceptionContextArgument = base.add(0x8548);
+  const exceptionContextFrame = base.add(0x854c);
+
+  function makeCaptureContextStub(eaxValue, frame) {
+    const functionCopy = Memory.alloc(24);
+    Memory.copy(functionCopy, base.add(0x4256), 24);
+    Memory.protect(functionCopy, 24, 'rwx');
+    functionCopy.add(0x15).writeU8(0xc3);
+    functionCopy.add(0x16).writeU8(0x90);
+    functionCopy.add(0x17).writeU8(0x90);
+
+    const stub = Memory.alloc(24);
+    Memory.protect(stub, 24, 'rwx');
+    let offset = 0;
+    stub.add(offset).writeU8(0x55);
+    offset += 1;
+    stub.add(offset).writeU8(0xbd);
+    stub.add(offset + 1).writeU32(frame.toInt32());
+    offset += 5;
+    stub.add(offset).writeU8(0xb8);
+    stub.add(offset + 1).writeU32(eaxValue >>> 0);
+    offset += 5;
+    stub.add(offset).writeU8(0xe8);
+    const relative = functionCopy.toInt32() - stub.add(offset + 5).toInt32();
+    stub.add(offset + 1).writeS32(relative);
+    offset += 5;
+    stub.add(offset).writeU8(0x5d);
+    stub.add(offset + 1).writeU8(0xc3);
+    keepAlive.push(stub, functionCopy);
+    return stub;
+  }
 
   const rows = vectors.map(vector => {
     currentVector = vector;
@@ -191,6 +252,14 @@ try {
         vector.newHandlerPresent ? newHandler : ptr(0));
     newHandlerMode.writeU32(vector.newHandlerMode >>> 0);
     expectedCookie.writeU32(vector.expectedCookie >>> 0);
+    bannerMode.writeU32(0);
+    bannerSecondaryMode.writeU32(0);
+    bannerCallbackSlot.writePointer(ptr(0));
+    smallBlockCount.writeU32(0);
+    smallBlockBase.writePointer(ptr(0));
+    exceptionContextEax.writeU32(0);
+    exceptionContextArgument.writeU32(0);
+    exceptionContextFrame.writePointer(ptr(0));
 
     for (const operation of vector.operations.split(';')) {
       if (!operation.length) continue;
@@ -204,6 +273,34 @@ try {
         releaseLock10Alias();
       } else if (operation === 'registerExit') {
         addReturn(hex32(registerExitHandler(base.add(0x1400))));
+      } else if (operation === 'onexitActual') {
+        addReturn(registerOnexit(base.add(0x1400)).isNull() ?
+                  'ffffffff' : '00000001');
+      } else if (operation.startsWith('setBanner:')) {
+        const fields = operation.slice(10).split(':').map(
+            value => parseInt(value, 16));
+        bannerMode.writeU32(fields[0] >>> 0);
+        bannerSecondaryMode.writeU32(fields[1] >>> 0);
+        bannerCallbackSlot.writePointer(fields[2] ? bannerCallback : ptr(0));
+      } else if (operation === 'banner') {
+        displayRuntimeBanner();
+      } else if (operation.startsWith('smallBlocks:')) {
+        smallBlockCount.writeU32(parseInt(operation.slice(12), 16) >>> 0);
+        smallBlockBase.writePointer(buffer);
+      } else if (operation.startsWith('findBlock:')) {
+        addOptionalBufferResult(buffer, findSmallBlock(
+            parseInt(operation.slice(10), 16) >>> 0));
+      } else if (operation.startsWith('captureContext:')) {
+        const fields = operation.slice(15).split(':').map(
+            value => parseInt(value, 16));
+        const frame = buffer.add(fields[2]);
+        frame.add(8).writeU32(fields[1] >>> 0);
+        const stub = makeCaptureContextStub(fields[0], frame);
+        new NativeFunction(stub, 'void', ['uint32'], 'mscdecl')(0);
+        addEvent('context:' + hex32(exceptionContextEax.readU32()) + ':' +
+                 hex32(exceptionContextArgument.readU32()) + ':' +
+                 hex32(exceptionContextFrame.readPointer().sub(buffer)
+                           .toInt32()));
       } else if (operation.startsWith('callNewHandler:')) {
         addReturn(hex32(callNewHandler(parseInt(operation.slice(15), 16))));
       } else if (operation.startsWith('allocate:')) {

@@ -49,3 +49,7 @@ Koeicda.dll	0X1000271F	release_indexed_critical_section
 Koeicda.dll	0X10001460	call_crt_terminators
 Koeicda.dll	0X10002AC3	code_page_to_locale_id
 Koeicda.dll	0X10004180	global_unwind_to_registered_handler
+Koeicda.dll	0X10002648	display_runtime_banner
+Koeicda.dll	0X10002FED	find_small_block_containing
+Koeicda.dll	0X100028AD	register_onexit_handler
+Koeicda.dll	0X10004256	capture_exception_context

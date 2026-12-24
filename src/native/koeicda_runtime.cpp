@@ -43,6 +43,8 @@ int __cdecl default_set_multibyte_code_page(int) noexcept {
   return 0;
 }
 
+void __cdecl default_message_write(std::uint32_t) noexcept {}
+
 const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit,
     &default_call_new_handler,
@@ -51,11 +53,17 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_rtl_unwind,
     &default_xcpt_filter,
     &default_set_multibyte_code_page,
+    &default_message_write,
+    nullptr,
+    0,
+    0,
     0,
     0,
     0,
     {0, {}, 0},
     &default_sbcs_state,
+    {0, nullptr},
+    {0, 0, nullptr},
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -339,6 +347,57 @@ std::uint32_t __cdecl initialize_multibyte_table() noexcept {
     dependencies.multibyte_initialized = 1;
   }
   return 0;
+}
+
+// 0x10002648 emits the two fatal-error messages and optional callback only
+// when the primary mode is one or the primary mode is zero and the secondary
+// mode is one.
+void __cdecl display_runtime_banner() noexcept {
+  if (dependencies.banner_mode != 1U &&
+      !(dependencies.banner_mode == 0U &&
+        dependencies.banner_secondary_mode == 1U)) {
+    return;
+  }
+  dependencies.message_write(0xFCU);
+  if (dependencies.banner_callback != nullptr) {
+    dependencies.banner_callback();
+  }
+  dependencies.message_write(0xFFU);
+}
+
+// 0x10002FED walks 0x14-byte small-block descriptors and returns the first
+// whose base lies no more than 0xFFFFF below the requested address.
+void* __cdecl find_small_block_containing(std::uint32_t address) noexcept {
+  auto cursor = dependencies.small_blocks.blocks;
+  const auto end = cursor +
+      static_cast<std::size_t>(dependencies.small_blocks.count) * 0x14U;
+  while (cursor < end) {
+    std::uint32_t base = 0;
+    std::memcpy(&base, cursor + 0x0C, sizeof(base));
+    if (address - base < 0x100000U) {
+      return const_cast<std::uint8_t*>(cursor);
+    }
+    cursor += 0x14;
+  }
+  return nullptr;
+}
+
+// 0x100028AD brackets the locked onexit registrar with the file-I/O lock.
+KoeicdaExitHandler __cdecl register_onexit_handler(
+    KoeicdaExitHandler handler) noexcept {
+  acquire_file_io_lock();
+  const auto result = dependencies.onexit(handler);
+  release_file_io_lock();
+  return result;
+}
+
+// 0x10004256 captures the hidden EAX value, the first stack argument and the
+// active frame pointer into the fixed exception-context fields.
+void capture_exception_context(
+    std::uint32_t eax_value, void* frame,
+    std::uint32_t stack_argument) noexcept {
+  dependencies.exception_context = {
+      eax_value, stack_argument, frame};
 }
 
 // 0x10004180 forwards the caller frame and fixed continuation 0x10004198 to

@@ -121,6 +121,10 @@ inline void __cdecl record_unlock(int number) noexcept {
   add_event("unlock:" + hex32(static_cast<std::uint32_t>(number)));
 }
 
+inline void __cdecl record_lock(int number) noexcept {
+  add_event("lock:" + hex32(static_cast<std::uint32_t>(number)));
+}
+
 inline void __cdecl fake_exit_handler() noexcept {}
 
 inline caocao::native::KoeicdaExitHandler __cdecl record_onexit(
@@ -169,6 +173,14 @@ inline int __cdecl record_multibyte_code_page(int code_page) noexcept {
   return multibyte_code_page_result;
 }
 
+inline void __cdecl record_message_write(std::uint32_t message) noexcept {
+  add_event("msg:" + hex32(message));
+}
+
+inline void __cdecl record_banner_callback() noexcept {
+  add_event("banner-callback");
+}
+
 inline std::uint32_t state_hash(
     const caocao::native::KoeicdaSbcsState& state) {
   std::uint32_t hash = 2166136261U;
@@ -191,6 +203,40 @@ inline void call_operation(const std::string& operation) {
   } else if (operation == "registerExit") {
     add_return(static_cast<std::uint32_t>(
         register_exit_handler(&fake_exit_handler)));
+  } else if (operation == "onexitActual") {
+    const auto result = register_onexit_handler(&fake_exit_handler);
+    add_return(result == nullptr ? 0xFFFFFFFFU : 1U);
+  } else if (operation.rfind("setBanner:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(10), 16, ':');
+    if (fields.size() != 3) throw std::runtime_error("invalid banner vector");
+    auto& runtime = koeicda_runtime_dependencies();
+    runtime.banner_mode = fields[0];
+    runtime.banner_secondary_mode = fields[1];
+    runtime.banner_callback = fields[2] != 0 ? &record_banner_callback
+                                              : nullptr;
+  } else if (operation == "banner") {
+    display_runtime_banner();
+  } else if (operation.rfind("smallBlocks:", 0) == 0) {
+    koeicda_runtime_dependencies().small_blocks = {
+        static_cast<std::uint32_t>(std::stoul(
+            operation.substr(12), nullptr, 16)), buffer.data()};
+  } else if (operation.rfind("findBlock:", 0) == 0) {
+    add_optional_buffer_result(find_small_block_containing(
+        static_cast<std::uint32_t>(std::stoul(
+            operation.substr(10), nullptr, 16))));
+  } else if (operation.rfind("captureContext:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(15), 16, ':');
+    if (fields.size() != 3) {
+      throw std::runtime_error("invalid exception-context vector");
+    }
+    auto* frame = buffer.data() + fields[2];
+    capture_exception_context(fields[0], frame, fields[1]);
+    const auto& context = koeicda_runtime_dependencies().exception_context;
+    const auto frame_offset = static_cast<const std::uint8_t*>(context.frame) -
+                              buffer.data();
+    add_event("context:" + hex32(context.eax_value) + ':' +
+              hex32(context.stack_argument) + ':' +
+              hex32(static_cast<std::uint32_t>(frame_offset)));
   } else if (operation.rfind("callNewHandler:", 0) == 0) {
     const auto size = static_cast<std::uint32_t>(
         std::stoul(operation.substr(15), nullptr, 16));
@@ -346,6 +392,7 @@ inline std::string run(const RuntimeVector& vector) {
 
   reset_koeicda_crt_dependencies();
   reset_koeicda_runtime_dependencies();
+  koeicda_crt_dependencies().lock = &detail::record_lock;
   koeicda_crt_dependencies().unlock = &detail::record_unlock;
   auto& runtime = koeicda_runtime_dependencies();
   runtime.onexit = &detail::record_onexit;
@@ -357,6 +404,8 @@ inline std::string run(const RuntimeVector& vector) {
   runtime.rtl_unwind = &detail::record_unwind;
   runtime.xcpt_filter = &detail::record_xcpt_filter;
   runtime.set_multibyte_code_page = &detail::record_multibyte_code_page;
+  runtime.message_write = &detail::record_message_write;
+  runtime.banner_callback = nullptr;
   runtime.new_handler_mode = vector.new_handler_mode;
   runtime.expected_cookie = vector.expected_cookie;
   runtime.heap_state = {vector.heap_type, {}, vector.heap_version};
