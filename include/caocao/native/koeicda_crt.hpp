@@ -247,6 +247,13 @@ int __cdecl resize_small_block(
     void* region_entry, void* allocation, std::uint32_t requested_size
 ) noexcept;
 
+// Native entry 0x100037CC: allocate a small block from the first region and
+// size class matching the aligned request. Reuse the selected free block by
+// splitting its tail back into the appropriate class list. Grow the region
+// table, commit a group, or allocate a new region only when no existing block
+// can satisfy the request.
+void* __cdecl allocate_small_block(std::uint32_t size) noexcept;
+
 // Native entry 0x10003018: return an allocation to the small-block heap,
 // coalescing adjacent free blocks, maintaining every size-class list and
 // region bitmap, and decommitting or releasing an emptied group or region.

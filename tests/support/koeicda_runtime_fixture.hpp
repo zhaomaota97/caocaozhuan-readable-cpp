@@ -514,6 +514,9 @@ inline std::int32_t small_group_result = 0;
 inline std::uint32_t small_group_candidate = 0;
 inline std::int32_t small_resize_result = 0;
 inline std::uint32_t small_resize_requested_size = 0;
+inline const void* small_alloc_result_value = nullptr;
+inline std::uint32_t small_alloc_requested_size = 0;
+inline std::string small_alloc_scenario;
 
 inline std::string release_pointer_text(const void* pointer) {
   return pointer == nullptr ? std::string("null") : hex32(
@@ -754,6 +757,208 @@ inline std::string small_block_group_state_text() {
          hex32(word(group1 + 0x0C)) + ':' + pointer(group1 + 0x10) + ':' +
          pointer(group1 + 0x14) + ':' + hex32(word(group1 + 0xFF8)) +
          ':' + hex32(word(group1 + 0xFFC));
+}
+
+constexpr std::size_t kSmallAllocDescriptor0Offset = 0x80;
+constexpr std::size_t kSmallAllocDescriptor1Offset = 0x9000;
+constexpr std::size_t kSmallAllocRegion0Offset = 0x4500;
+constexpr std::size_t kSmallAllocRegion1Offset = 0xA000;
+constexpr std::size_t kSmallAllocBlock0Offset = 0x4700;
+constexpr std::size_t kSmallAllocBlock1Offset = 0xA500;
+
+inline std::uint32_t small_alloc_class(std::uint32_t size) {
+  auto block_class = static_cast<std::int32_t>((size >> 4) - 1U);
+  if (block_class > 0x3F) block_class = 0x3F;
+  return static_cast<std::uint32_t>(block_class);
+}
+
+inline void initialize_small_alloc_group(
+    std::uint8_t* descriptor, std::uint32_t group_index) {
+  write_release_word(static_cast<std::size_t>(descriptor - buffer.data()),
+                     group_index);
+  descriptor[0x43] = 1;
+  auto* const group = descriptor + 0x144U + group_index * 0x204U;
+  for (std::uint32_t block_class = 0; block_class < 0x3FU; ++block_class) {
+    auto* const head = group + block_class * 8U;
+    write_release_pointer(static_cast<std::size_t>(head - buffer.data()) + 4U,
+                          head);
+    write_release_pointer(static_cast<std::size_t>(head - buffer.data()) + 8U,
+                          head);
+  }
+}
+
+inline void add_small_alloc_free_block(
+    std::uint8_t* entry, std::uint8_t* descriptor,
+    std::uint32_t group_index, std::uint8_t* block, std::uint32_t size) {
+  const auto block_class = small_alloc_class(size);
+  const auto class_mask = 0x80000000U >> block_class;
+  auto* const group = descriptor + 0x144U + group_index * 0x204U;
+  auto* const head = group + block_class * 8U;
+  write_release_word(static_cast<std::size_t>(block - buffer.data()), size);
+  write_release_word(static_cast<std::size_t>(block - buffer.data()) + size - 4U,
+                     size);
+  link_release_free_block(head, block);
+  descriptor[4U + block_class] = 1;
+  write_release_word(static_cast<std::size_t>(descriptor - buffer.data()) +
+                         (block_class < 0x20U ? 0x44U : 0xC4U) +
+                         group_index * 4U,
+                     class_mask);
+  write_release_word(static_cast<std::size_t>(entry - buffer.data()) +
+                         (block_class < 0x20U ? 0U : 4U),
+                     class_mask);
+}
+
+inline void configure_small_block_alloc(const std::string& scenario) {
+  small_alloc_scenario = scenario;
+  buffer.fill(0);
+  auto* const table = buffer.data() + kSmallBlockTableOffset;
+  auto* const entry0 = table;
+  auto* const entry1 = table + 0x14U;
+  auto* const descriptor0 = buffer.data() + kSmallAllocDescriptor0Offset;
+  auto* const descriptor1 = buffer.data() + kSmallAllocDescriptor1Offset;
+  auto* const region0 = buffer.data() + kSmallAllocRegion0Offset;
+  auto* const region1 = buffer.data() + kSmallAllocRegion1Offset;
+  auto* const block0 = buffer.data() + kSmallAllocBlock0Offset;
+  auto* const block1 = buffer.data() + kSmallAllocBlock1Offset;
+  auto& heap = caocao::native::koeicda_crt_dependencies().small_block_heap;
+  heap.allocation = table;
+  heap.region_size = 0x3F8;
+  heap.group_capacity = 0x10U;
+  heap.first_group = nullptr;
+  heap.current_group_index = 0;
+
+  const auto initialize_region = [](std::uint8_t* entry,
+                                    std::uint8_t* descriptor,
+                                    std::uint8_t* region) {
+    write_release_pointer(static_cast<std::size_t>(entry - buffer.data()) + 0x0C,
+                          region);
+    write_release_pointer(static_cast<std::size_t>(entry - buffer.data()) + 0x10,
+                          descriptor);
+    write_release_word(static_cast<std::size_t>(entry - buffer.data()) + 8U,
+                       0xFFFFFFFFU);
+    write_release_word(static_cast<std::size_t>(descriptor - buffer.data()),
+                       0U);
+  };
+
+  if (scenario == "split" || scenario == "exact" ||
+      scenario == "clear_cache" || scenario == "boundary") {
+    initialize_region(entry0, descriptor0, region0);
+    initialize_small_alloc_group(descriptor0, 0);
+    add_small_alloc_free_block(entry0, descriptor0, 0, block0,
+                               scenario == "exact" ? 0x40U :
+                               scenario == "boundary" ? 0x300U : 0x80U);
+    heap.region_count = 1;
+    heap.first_group = scenario == "clear_cache" ? entry0 : nullptr;
+    heap.current_group = entry0;
+  } else if (scenario == "forward" || scenario == "backward") {
+    initialize_region(entry0, descriptor0, region0);
+    initialize_region(entry1, descriptor1, region1);
+    initialize_small_alloc_group(descriptor0, 0);
+    initialize_small_alloc_group(descriptor1, 0);
+    if (scenario == "forward") {
+      add_small_alloc_free_block(entry1, descriptor1, 0, block1, 0x80U);
+    } else {
+      add_small_alloc_free_block(entry0, descriptor0, 0, block0, 0x80U);
+    }
+    heap.region_count = 2;
+    heap.current_group = scenario == "forward" ? entry0 : entry1;
+  } else if (scenario == "new_group" || scenario == "group_failure") {
+    initialize_region(entry0, descriptor0, region0);
+    write_release_word(kSmallAllocDescriptor0Offset, 0xFFFFFFFFU);
+    heap.region_count = 1;
+    heap.first_group = entry0;
+    heap.current_group = entry0;
+    virtual_alloc_result = scenario == "group_failure" ? 0U : 0x5000U;
+  } else if (scenario == "new_region" || scenario == "region_failure") {
+    heap.region_count = 0;
+    heap.current_group = table;
+    virtual_alloc_result = 0x5000U;
+  }
+}
+
+inline std::string small_block_alloc_state_text(
+    const void* result, std::uint32_t requested) {
+  const auto& heap = caocao::native::koeicda_crt_dependencies()
+                         .small_block_heap;
+  auto word = [](const std::uint8_t* address) {
+    std::uint32_t value = 0;
+    std::memcpy(&value, address, sizeof(value));
+    return value;
+  };
+  auto pointer = [](const std::uint8_t* address) {
+    const auto* value = *reinterpret_cast<const std::uint8_t* const*>(address);
+    return release_pointer_text(value);
+  };
+  auto pointer_offset = [](const void* value) {
+    return value == nullptr ? std::string("null") : hex32(
+        static_cast<std::uint32_t>(
+            reinterpret_cast<std::uintptr_t>(value) -
+            reinterpret_cast<std::uintptr_t>(buffer.data())));
+  };
+  auto* const current = static_cast<std::uint8_t*>(heap.current_group);
+  auto* const descriptor = current == nullptr ? nullptr : *reinterpret_cast<
+      std::uint8_t* const*>(current + 0x10U);
+  const auto group_index = descriptor == nullptr
+                               ? 0xFFFFFFFFU : word(descriptor);
+  auto* const group = descriptor == nullptr || group_index == 0xFFFFFFFFU
+                          ? nullptr
+                          : descriptor + 0x144U + group_index * 0x204U;
+  const std::uint32_t count_classes[] = {0, 1, 2, 3, 4, 7, 32, 63};
+  const std::uint32_t list_classes[] = {0, 1, 2, 3, 4, 7, 32, 63};
+  std::string counts;
+  std::string lists;
+  for (const auto block_class : count_classes) {
+    if (!counts.empty()) counts += ':';
+    counts += hex32(descriptor == nullptr ? 0U : descriptor[4U + block_class]);
+  }
+  for (const auto block_class : list_classes) {
+    if (!lists.empty()) lists += ':';
+    if (group == nullptr) {
+      lists += "null:null";
+    } else {
+      const auto* const head = group + block_class * 8U;
+      lists += pointer(head + 4U) + ':' + pointer(head + 8U);
+    }
+  }
+  auto block_words = [&word, &pointer](const std::uint8_t* block) {
+    const std::size_t offsets[] = {0, 4, 8, 0x3C, 0x40, 0x4C, 0x50, 0x7C};
+    std::string text;
+    for (const auto offset : offsets) {
+      if (!text.empty()) text += ':';
+      text += offset == 4 || offset == 8 ? pointer(block + offset)
+                                         : hex32(word(block + offset));
+    }
+    return text;
+  };
+  std::string header = "null";
+  if (result != nullptr) {
+    const auto* const allocation = static_cast<const std::uint8_t*>(result);
+    const auto aligned = (requested + 0x17U) & 0xFFFFFFF0U;
+    header = hex32(word(allocation - 4U)) + ':' +
+             hex32(word(allocation + aligned - 8U));
+  }
+  return "small-alloc-state:result=" + pointer_offset(result) +
+         ":requested=" + hex32(requested) +
+         ":aligned=" + hex32((requested + 0x17U) & 0xFFFFFFF0U) +
+         ":first=" + pointer_offset(heap.first_group) +
+         ":current=" + pointer_offset(current) +
+         ":region-count=" + hex32(heap.region_count) +
+         ":entry-bits=" + (current == nullptr ? std::string("null") :
+             hex32(word(current)) + ':' + hex32(word(current + 4U)) + ':' +
+             hex32(word(current + 8U))) +
+         ":descriptor=" + pointer_offset(descriptor) +
+         ":group-index=" + hex32(group_index) + ":counts=" + counts +
+         ":group-bits=" + (descriptor == nullptr || group_index == 0xFFFFFFFFU
+             ? std::string("null") : hex32(word(descriptor + 0x44U +
+                 group_index * 4U)) + ':' + hex32(word(descriptor + 0xC4U +
+                 group_index * 4U))) +
+         ":group-count=" + (group == nullptr ? std::string("null") :
+             hex32(word(group))) +
+         ":lists=" + lists + ":block=" + block_words(
+             buffer.data() + (small_alloc_scenario == "forward"
+                                  ? kSmallAllocBlock1Offset
+                                  : kSmallAllocBlock0Offset)) +
+         ":header=" + header;
 }
 
 inline void configure_small_block_resize(const std::string& scenario) {
@@ -1874,6 +2079,20 @@ inline void call_operation(const std::string& operation) {
   } else if (operation.rfind("sbhInit:", 0) == 0) {
     add_return(initialize_small_block_heap(static_cast<std::uint32_t>(
         std::stoul(operation.substr(8), nullptr, 16))));
+  } else if (operation.rfind("smallAllocate:", 0) == 0) {
+    const auto payload = operation.substr(14);
+    const auto separator = payload.find(':');
+    if (separator == std::string::npos) {
+      throw std::runtime_error("invalid small-allocation vector");
+    }
+    configure_small_block_alloc(payload.substr(0, separator));
+    small_alloc_requested_size = static_cast<std::uint32_t>(std::stoul(
+        payload.substr(separator + 1), nullptr, 16));
+    small_alloc_result_value = allocate_small_block(small_alloc_requested_size);
+    add_optional_buffer_result(small_alloc_result_value);
+  } else if (operation == "smallAllocState") {
+    add_event(small_block_alloc_state_text(
+        small_alloc_result_value, small_alloc_requested_size));
   } else if (operation == "smallHeapState") {
     add_event(small_heap_state_text(
         koeicda_crt_dependencies().small_block_heap));

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-small-block-alloc",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "8068904d1d399cd9c2214dafe8b12ebaa6c17ad2cd1c0a8c64498b357d2d7caa",
+  "vectorCount": 10,
+  "outputSha256": "7c241d1c9c812e3f5707b30f3b6f3dd1a128e331b2b75775711f83944718f4ff",
+  "functions": [
+    "0x100037CC"
+  ]
+}

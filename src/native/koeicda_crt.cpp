@@ -177,8 +177,8 @@ void* __cdecl default_find_small_block(std::uint32_t) noexcept {
 
 void __cdecl default_free_small_block(void*, void*) noexcept {}
 
-void* __cdecl default_allocate_small_block(std::uint32_t) noexcept {
-  return nullptr;
+void* __cdecl default_allocate_small_block(std::uint32_t size) noexcept {
+  return allocate_small_block(size);
 }
 
 const KoeicdaCrtDependencies kDefaultDependencies = {
@@ -711,6 +711,137 @@ int __cdecl resize_small_block(
     store_word(split + remainder - 4U, remainder);
   }
   return 1;
+}
+
+// 0x100037CC chooses the first region with a suitable size class, preferring
+// the cached current region and then regions before it. When none exists, it
+// scans every region for a decommitted group before growing the region table.
+// The selected free node is unlinked only when its remainder moves to another
+// class; otherwise the node is resized in place and its tail becomes the
+// allocation. All bitmaps and descriptor class counts are updated atomically
+// with the doubly linked size-class list.
+void* __cdecl allocate_small_block(std::uint32_t size) noexcept {
+  auto& heap = dependencies.small_block_heap;
+  const std::uint32_t aligned_size = (size + 0x17U) & 0xFFFFFFF0U;
+  const auto requested_class = static_cast<std::int32_t>(
+      static_cast<std::int32_t>(size + 0x17U) >> 4) - 1;
+
+  std::uint32_t low_mask = 0;
+  std::uint32_t high_mask = 0;
+  if (requested_class < 0x20) {
+    low_mask = 0xFFFFFFFFU >> (requested_class & 0x1F);
+    high_mask = 0xFFFFFFFFU;
+  } else {
+    low_mask = 0;
+    high_mask = 0xFFFFFFFFU >> ((requested_class - 0x20) & 0x1F);
+  }
+
+  auto* const table = static_cast<std::uint8_t*>(heap.allocation);
+  auto* const end = table + heap.region_count * 0x14U;
+  auto* const cached = static_cast<std::uint8_t*>(heap.current_group);
+  const auto has_class = [low_mask, high_mask](const std::uint8_t* entry) {
+    return (load_word(entry + 4U) & high_mask) != 0 ||
+           (load_word(entry) & low_mask) != 0;
+  };
+
+  auto* selected = cached;
+  while (selected < end && !has_class(selected)) selected += 0x14U;
+  if (selected == end) {
+    auto* scan = table;
+    while (scan < cached && !has_class(scan)) scan += 0x14U;
+    if (scan != cached) {
+      selected = scan;
+    } else {
+      scan = table;
+      while (scan < end && load_word(scan + 8U) == 0) scan += 0x14U;
+      selected = scan;
+      if (selected == end) {
+        selected = static_cast<std::uint8_t*>(allocate_small_block_region());
+        if (selected == nullptr) return nullptr;
+      }
+
+      const auto group_index = allocate_small_block_group(selected);
+      store_word(load_pointer(selected + 0x10U), group_index);
+      if (load_word(load_pointer(selected + 0x10U)) == 0xFFFFFFFFU) {
+        return nullptr;
+      }
+    }
+  }
+
+  heap.current_group = selected;
+  auto* const descriptor = load_pointer(selected + 0x10U);
+  auto group_index = static_cast<std::int32_t>(load_word(descriptor));
+  bool group_has_class = false;
+  if (group_index != -1) {
+    const auto group = static_cast<std::uint32_t>(group_index);
+    group_has_class =
+        ((load_word(descriptor + 0x44U + group * 4U) & low_mask) |
+         (load_word(descriptor + 0xC4U + group * 4U) & high_mask)) != 0;
+  }
+  if (!group_has_class) {
+    group_index = 0;
+    while (((load_word(descriptor + 0x44U +
+                         static_cast<std::uint32_t>(group_index) * 4U) &
+              low_mask) |
+            (load_word(descriptor + 0xC4U +
+                       static_cast<std::uint32_t>(group_index) * 4U) &
+             high_mask)) == 0) {
+      ++group_index;
+    }
+  }
+
+  const auto selected_group = static_cast<std::uint32_t>(group_index);
+  auto* const group =
+      descriptor + 0x144U + selected_group * 0x204U;
+  auto class_bits =
+      load_word(descriptor + 0x44U + selected_group * 4U) & low_mask;
+  std::uint32_t block_class = 0;
+  if (class_bits == 0) {
+    class_bits =
+        load_word(descriptor + 0xC4U + selected_group * 4U) & high_mask;
+    block_class = 0x20U;
+  }
+  while (static_cast<std::int32_t>(class_bits) >= 0) {
+    class_bits <<= 1;
+    ++block_class;
+  }
+
+  auto* const head = group + block_class * 8U;
+  auto* free_block = load_pointer(head + 4U);
+  const auto free_size = load_word(free_block);
+  const auto remaining = static_cast<std::int32_t>(free_size - aligned_size);
+  auto remainder_class = static_cast<std::int32_t>((remaining >> 4) - 1);
+  if (remainder_class > 0x3F) remainder_class = 0x3F;
+
+  if (static_cast<std::uint32_t>(remainder_class) != block_class) {
+    remove_small_block_from_class(
+        selected, descriptor, selected_group, group, free_block, free_size);
+    if (remaining != 0) {
+      insert_small_block_into_class(
+          selected, descriptor, selected_group, group, free_block,
+          static_cast<std::uint32_t>(remaining));
+    }
+  }
+
+  if (remaining != 0) {
+    store_word(free_block, static_cast<std::uint32_t>(remaining));
+    store_word(free_block + remaining - 4,
+               static_cast<std::uint32_t>(remaining));
+  }
+
+  auto* const allocation =
+      free_block + static_cast<std::uint32_t>(remaining);
+  store_word(allocation, aligned_size + 1U);
+  store_word(allocation + aligned_size - 4U, aligned_size + 1U);
+
+  const auto previous_group_count = load_word(group);
+  store_word(group, previous_group_count + 1U);
+  if (previous_group_count == 0 && selected == heap.first_group &&
+      selected_group == heap.current_group_index) {
+    heap.first_group = nullptr;
+  }
+  store_word(descriptor, selected_group);
+  return allocation + 4U;
 }
 
 // 0x10003018 returns an allocation to a small-block region. The current block

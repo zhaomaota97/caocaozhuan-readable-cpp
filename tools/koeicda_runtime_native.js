@@ -36,6 +36,9 @@ let smallGroupResult = 0;
 let smallGroupCandidate = 0;
 let smallResizeResult = 0;
 let smallResizeRequestedSize = 0;
+let smallAllocResult = 0xffffffff;
+let smallAllocRequestedSize = 0;
+let smallAllocScenario = '';
 let reallocationIndex = 0;
 let cinitInitializerResults = [0, 0, 0];
 let cinitInitializerPresent = [0, 0, 0];
@@ -770,6 +773,7 @@ const allocateSmallBlockRegion = new NativeFunction(
     base.add(0x3330), 'pointer', [], 'mscdecl');
 const allocateSmallBlockGroup = new NativeFunction(
     base.add(0x33e7), 'int', ['pointer'], 'mscdecl');
+let allocateSmallBlockNative = null;
 const resizeSmallBlock = new NativeFunction(
     base.add(0x34ed), 'int', ['pointer', 'pointer', 'uint32'], 'mscdecl');
 const releaseSmallBlock = new NativeFunction(
@@ -816,8 +820,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
                 allocateSmallBlockRegion, allocateSmallBlockGroup,
-                resizeSmallBlock, releaseSmallBlock,
-                heapReallocate, virtualAllocate,
+                resizeSmallBlock, releaseSmallBlock, heapReallocate,
+                virtualAllocate,
                 releaseLocaleTime, releaseLocaleInformation,
                 updateLocaleLockedNative, classifyCharacter,
                 getCodePageInfo, getSbcsStringType, mapSbcsString,
@@ -1187,6 +1191,170 @@ try {
              pointer(group1.add(0x10)) + ':' + pointer(group1.add(0x14)) +
              ':' + hex32(word(group1.add(0xff8))) + ':' +
              hex32(word(group1.add(0xffc))));
+  }
+
+  const smallAllocDescriptor0Offset = 0x80;
+  const smallAllocDescriptor1Offset = 0x9000;
+  const smallAllocRegion0Offset = 0x4500;
+  const smallAllocRegion1Offset = 0xa000;
+  const smallAllocBlock0Offset = 0x4700;
+  const smallAllocBlock1Offset = 0xa500;
+
+  function smallAllocClass(size) {
+    return Math.min(0x3f, (size >>> 4) - 1);
+  }
+
+  function initializeSmallAllocGroup(descriptor, groupIndex) {
+    descriptor.writeU32(groupIndex >>> 0);
+    descriptor.add(0x43).writeU8(1);
+    const group = descriptor.add(0x144 + groupIndex * 0x204);
+    for (let blockClass = 0; blockClass < 0x3f; blockClass += 1) {
+      const head = group.add(blockClass * 8);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 4, head);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 8, head);
+    }
+  }
+
+  function addSmallAllocFreeBlock(entry, descriptor, groupIndex, block, size) {
+    const blockClass = smallAllocClass(size);
+    const classMask = (0x80000000 >>> blockClass) >>> 0;
+    const group = descriptor.add(0x144 + groupIndex * 0x204);
+    const head = group.add(blockClass * 8);
+    writeReleaseWord(block.sub(currentBuffer).toInt32(), size);
+    writeReleaseWord(block.sub(currentBuffer).toInt32() + size - 4, size);
+    linkReleaseFreeBlock(head, block);
+    descriptor.add(4 + blockClass).writeU8(1);
+    writeReleaseWord(descriptor.sub(currentBuffer).toInt32() +
+                     (blockClass < 0x20 ? 0x44 : 0xc4) + groupIndex * 4,
+                     classMask);
+    writeReleaseWord(entry.sub(currentBuffer).toInt32() +
+                     (blockClass < 0x20 ? 0 : 4), classMask);
+  }
+
+  function configureSmallBlockAlloc(scenario) {
+    smallAllocScenario = scenario;
+    currentBuffer.writeByteArray(new Uint8Array(currentBufferSize));
+    const table = currentBuffer.add(smallBlockTableOffset);
+    const entry0 = table;
+    const entry1 = table.add(0x14);
+    const descriptor0 = currentBuffer.add(smallAllocDescriptor0Offset);
+    const descriptor1 = currentBuffer.add(smallAllocDescriptor1Offset);
+    const region0 = currentBuffer.add(smallAllocRegion0Offset);
+    const region1 = currentBuffer.add(smallAllocRegion1Offset);
+    const block0 = currentBuffer.add(smallAllocBlock0Offset);
+    const block1 = currentBuffer.add(smallAllocBlock1Offset);
+    smallHeapAllocation.writePointer(table);
+    smallHeapRegionSize.writeU32(0x3f8);
+    smallHeapCapacity.writeU32(0x10);
+    smallHeapFirst.writePointer(ptr(0));
+    smallHeapCurrentIndex.writeU32(0);
+
+    const initializeRegion = (entry, descriptor, region) => {
+      writeReleasePointer(entry.sub(currentBuffer).toInt32() + 0x0c, region);
+      writeReleasePointer(entry.sub(currentBuffer).toInt32() + 0x10, descriptor);
+      writeReleaseWord(entry.sub(currentBuffer).toInt32() + 8, 0xffffffff);
+      writeReleaseWord(descriptor.sub(currentBuffer).toInt32(), 0);
+    };
+
+    if (scenario === 'split' || scenario === 'exact' ||
+        scenario === 'clear_cache' || scenario === 'boundary') {
+      initializeRegion(entry0, descriptor0, region0);
+      initializeSmallAllocGroup(descriptor0, 0);
+      addSmallAllocFreeBlock(entry0, descriptor0, 0, block0,
+                             scenario === 'exact' ? 0x40 :
+                             scenario === 'boundary' ? 0x300 : 0x80);
+      smallHeapRegionCount.writeU32(1);
+      smallHeapFirst.writePointer(scenario === 'clear_cache' ? entry0 : ptr(0));
+      smallHeapCurrent.writePointer(entry0);
+    } else if (scenario === 'forward' || scenario === 'backward') {
+      initializeRegion(entry0, descriptor0, region0);
+      initializeRegion(entry1, descriptor1, region1);
+      initializeSmallAllocGroup(descriptor0, 0);
+      initializeSmallAllocGroup(descriptor1, 0);
+      if (scenario === 'forward') {
+        addSmallAllocFreeBlock(entry1, descriptor1, 0, block1, 0x80);
+      } else {
+        addSmallAllocFreeBlock(entry0, descriptor0, 0, block0, 0x80);
+      }
+      smallHeapRegionCount.writeU32(2);
+      smallHeapCurrent.writePointer(
+          scenario === 'forward' ? entry0 : entry1);
+    } else if (scenario === 'new_group' || scenario === 'group_failure') {
+      initializeRegion(entry0, descriptor0, region0);
+      descriptor0.writeU32(0xffffffff);
+      smallHeapRegionCount.writeU32(1);
+      smallHeapFirst.writePointer(entry0);
+      smallHeapCurrent.writePointer(entry0);
+      virtualAllocResult = scenario === 'group_failure' ? 0 : 0x5000;
+    } else if (scenario === 'new_region' || scenario === 'region_failure') {
+      smallHeapRegionCount.writeU32(0);
+      smallHeapCurrent.writePointer(table);
+      virtualAllocResult = 0x5000;
+    }
+  }
+
+  function addSmallBlockAllocState() {
+    const heap = {
+      first: smallHeapFirst.readPointer(),
+      current: smallHeapCurrent.readPointer(),
+      count: smallHeapRegionCount.readU32(),
+    };
+    const word = address => address.readU32() >>> 0;
+    const pointer = address => releasePointerText(address.readPointer());
+    const pointerOffset = value => value.isNull() ? 'null' :
+        hex32(value.sub(currentBuffer).toInt32());
+    const current = heap.current;
+    const descriptor = current.isNull() ? ptr(0) :
+        current.add(0x10).readPointer();
+    const groupIndex = descriptor.isNull() ? 0xffffffff :
+        word(descriptor);
+    const group = descriptor.isNull() || groupIndex === 0xffffffff ? ptr(0) :
+        descriptor.add(0x144 + groupIndex * 0x204);
+    const countClasses = [0, 1, 2, 3, 4, 7, 32, 63];
+    const listClasses = [0, 1, 2, 3, 4, 7, 32, 63];
+    const counts = countClasses.map(blockClass =>
+        hex32(descriptor.isNull() ? 0 : descriptor.add(4 + blockClass).readU8()))
+        .join(':');
+    const lists = listClasses.map(blockClass => {
+      if (group.isNull()) return 'null:null';
+      const head = group.add(blockClass * 8);
+      return pointer(head.add(4)) + ':' + pointer(head.add(8));
+    }).join(':');
+    const blockWords = block => {
+      const offsets = [0, 4, 8, 0x3c, 0x40, 0x4c, 0x50, 0x7c];
+      return offsets.map(offset => offset === 4 || offset === 8 ?
+          pointer(block.add(offset)) : hex32(word(block.add(offset)))).join(':');
+    };
+    const aligned = (smallAllocRequestedSize + 0x17) & 0xfffffff0;
+    let header = 'null';
+    if (smallAllocResult !== 0xffffffff) {
+      const allocation = currentBuffer.add(smallAllocResult);
+      header = hex32(word(allocation.sub(4))) + ':' +
+          hex32(word(allocation.add(aligned - 8)));
+    }
+    addEvent('small-alloc-state:result=' +
+             (smallAllocResult === 0xffffffff ? 'null' :
+              hex32(smallAllocResult)) +
+             ':requested=' + hex32(smallAllocRequestedSize) +
+             ':aligned=' + hex32(aligned) +
+             ':first=' + pointerOffset(heap.first) +
+             ':current=' + pointerOffset(current) +
+             ':region-count=' + hex32(heap.count) +
+             ':entry-bits=' + (current.isNull() ? 'null' :
+                 hex32(word(current)) + ':' + hex32(word(current.add(4))) +
+                 ':' + hex32(word(current.add(8)))) +
+             ':descriptor=' + pointerOffset(descriptor) +
+             ':group-index=' + hex32(groupIndex) + ':counts=' + counts +
+             ':group-bits=' + (descriptor.isNull() ||
+                 groupIndex === 0xffffffff ? 'null' :
+                 hex32(word(descriptor.add(0x44 + groupIndex * 4))) + ':' +
+                 hex32(word(descriptor.add(0xc4 + groupIndex * 4)))) +
+             ':group-count=' + (group.isNull() ? 'null' :
+                 hex32(word(group))) +
+             ':lists=' + lists + ':block=' + blockWords(currentBuffer.add(
+                 smallAllocScenario === 'forward' ? smallAllocBlock1Offset :
+                                                    smallAllocBlock0Offset)) +
+             ':header=' + header);
   }
 
   function configureSmallBlockResize(scenario) {
@@ -2213,6 +2381,29 @@ try {
           addReturn(hex32(initializeSmallBlockHeap(
               parseInt(operation.slice(8), 16) >>> 0)));
         });
+      } else if (operation.startsWith('smallAllocate:')) {
+        const fields = operation.slice(14).split(':');
+        configureSmallBlockAlloc(fields[0]);
+        smallAllocRequestedSize = parseInt(fields[1], 16) >>> 0;
+        if (allocateSmallBlockNative === null) {
+          allocateSmallBlockNative = new NativeFunction(
+              base.add(0x37cc), 'pointer', ['uint32'], 'mscdecl');
+          keepAlive.push(allocateSmallBlockNative);
+        }
+        const result = callWithPatchedPointer(heapFreeSlot, freeHeap, () => {
+          return callWithPatchedPointer(virtualAllocSlot, virtualAllocate, () => {
+            return callWithPatchedPointer(heapReallocSlot, heapReallocate, () => {
+              return callWithPatchedPointer(heapAllocSlot, heapAllocate, () => {
+                return allocateSmallBlockNative(smallAllocRequestedSize);
+              });
+            });
+          });
+        });
+        smallAllocResult = result.isNull() ? 0xffffffff :
+            result.sub(currentBuffer).toInt32();
+        addOptionalBufferResult(currentBuffer, result);
+      } else if (operation === 'smallAllocState') {
+        addSmallBlockAllocState();
       } else if (operation === 'smallHeapState') {
         addSmallHeapState();
       } else if (operation.startsWith('smallBlocks:')) {

@@ -35,7 +35,8 @@ FUNCTIONS = [
     '0x10004B0E', '0x10002805', '0x10001C4A', '0x10003330',
     '0x1000491F', '0x100028F7', '0x100029C7', '0x10005C45',
     '0x100059B1', '0x10002B1B', '0x10002CA7', '0x10002E37',
-    '0x10003018', '0x100033E7', '0x100034ED', '0x100041C2',
+    '0x10003018', '0x100033E7', '0x100034ED', '0x100037CC',
+    '0x100041C2',
 ]
 
 
@@ -150,6 +151,11 @@ def main():
   parser.add_argument(
       '--only', help='comma-separated vector names to execute')
   parser.add_argument('--output', type=Path)
+  parser.add_argument(
+      '--suite', default='koeicda-runtime-wrappers',
+      help='suite name written to the evidence manifest')
+  parser.add_argument(
+      '--functions', help='comma-separated native addresses for a focused run')
   parser.add_argument('--trace', action='store_true')
   args = parser.parse_args()
 
@@ -205,13 +211,13 @@ def main():
       ('\n'.join(cxx_rows) + '\n').encode('utf-8')).hexdigest()
   evidence = {
       'schemaVersion': 1,
-      'suite': 'koeicda-runtime-wrappers',
+      'suite': args.suite,
       'nativeImage': 'Koeicda.dll',
       'nativeImageSha256': digest,
       'cxxProbeSha256': hashlib.sha256(probe.read_bytes()).hexdigest(),
       'vectorCount': len(vectors),
       'outputSha256': output_digest,
-      'functions': FUNCTIONS,
+      'functions': args.functions.split(',') if args.functions else FUNCTIONS,
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)
