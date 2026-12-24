@@ -10255,6 +10255,30 @@ python tools\run_koeicda_crt_message_box_differential.py `
   --output reference/manifests/koeicda-crt-message-box-differential.json
 ```
 
+The Koeicda CRT reallocation entry `reallocate_memory` (`0x100046FC`) is
+differential-verified with fifteen native snapshots. The worker replaces the
+malloc, free, heap, CRT-lock, small-block, copy and new-handler dependency
+boundaries and exercises null and zero requests, direct mode, heap mode three,
+the small-block resize and copy paths, the normalized ordinary-heap fallback,
+region re-resolution, allocation and copy failures, and new-handler rejection
+and retry.
+
+Native execution corrected two implementation details. A mode-three request
+without a small-block region releases CRT lock four before calling
+`HeapReAlloc`, and the normalized request survives into the new-handler call and
+the following retry. The earlier draft called `HeapReAlloc` while the lock was
+still held and reported the unaligned request to the handler. All snapshots
+match with output SHA-256
+`816dbf3fd5dc07b97d96729647160c2cce1389ce86bd6b5aa55a275e368d792d`.
+
+```powershell
+python tools\run_koeicda_realloc_differential.py `
+  --dll C:/Users/40902/Desktop/caocaozhuan-remake/Koeicda.dll `
+  --host build-win32/Release/dll_module_host.exe `
+  --cxx-probe build-win32/Release/koeicda_realloc_probe.exe `
+  --output reference/manifests/koeicda-realloc-differential.json
+```
+
 The runtime-message termination entry `terminate_with_runtime_message`
 (`0x00481980`) is differential-verified with nine native snapshots. The
 harness replaces the shutdown and message-report entries, redirects the native

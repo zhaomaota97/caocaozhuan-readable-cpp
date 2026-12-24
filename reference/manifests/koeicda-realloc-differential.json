@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-realloc",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "ad0bdee8ee7c4e6383391e51acba10a920a902a52869f7d606fd517035f5a711",
+  "vectorCount": 15,
+  "outputSha256": "816dbf3fd5dc07b97d96729647160c2cce1389ce86bd6b5aa55a275e368d792d",
+  "functions": [
+    "0x100046FC"
+  ]
+}

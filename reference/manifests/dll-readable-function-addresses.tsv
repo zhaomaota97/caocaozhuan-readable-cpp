@@ -18,6 +18,7 @@ Koeicda.dll	0X10001927	release_heap_lock_after_free
 Koeicda.dll	0X100019EF	release_heap_lock_after_calloc
 Koeicda.dll	0X10003C5D	release_heap_lock_after_malloc
 Koeicda.dll	0X100046F3	thread_error_number
+Koeicda.dll	0X100046FC	reallocate_memory
 Koeicda.dll	0X10004864	release_heap_lock_after_reallocation
 Koeicda.dll	0X10004916	release_heap_lock_after_reallocation_commit
 Koeicda.dll	0X10002041	initialize_runtime_checks
@@ -90,4 +91,4 @@ Koeicda.dll	0X10002B1B	set_sbcs_upper_lower
 Koeicda.dll	0X10002CA7	set_multibyte_code_page_locked
 Koeicda.dll	0X10002E37	set_multibyte_code_page
 Koeicda.dll	0X100041C2	local_unwind2_koeicda
-Koeicda.dll	0X10004497	crt_message_box_koeicda
+Koeicda.dll	0X10004497	show_koeicda_crt_message_box

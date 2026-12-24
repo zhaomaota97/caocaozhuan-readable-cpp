@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred thirty-eight of 2,968 behaviour-bearing native
+Two thousand eight hundred thirty-nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 130 functions: 108 in `AutoDLL.dll` and 22 in
+The remaining inventory is 129 functions: 108 in `AutoDLL.dll` and 21 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -155,6 +155,15 @@ heap-mode-two window-station query, invisible-station flag selection for pre-ver
 and later runtimes, retained high message-box bits, absent procedures, and preloaded caches.
 All snapshots match with output SHA-256
 `74b541a7d9451c327c42bf1ade7cd7178c5206c6f81aad3e6fe9902096116780`.
+
+The Koeicda CRT reallocation suite contains fifteen native snapshots. It verifies
+null-input allocation, zero-size release, direct `HeapReAlloc`, heap-mode-three
+small-block resize and copy paths, normalized fallback requests, region
+re-resolution, allocation and copy failures, and new-handler retry and rejection.
+Native execution corrected both the unlock-before-`HeapReAlloc` ordering and the
+retained normalized request passed to a retry handler. All snapshots match with
+output SHA-256
+`816dbf3fd5dc07b97d96729647160c2cce1389ce86bd6b5aa55a275e368d792d`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the
