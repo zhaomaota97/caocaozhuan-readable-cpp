@@ -85,6 +85,8 @@ const releaseLock12Alias = new NativeFunction(
     base.add(0x2aba), 'void', [], 'mscdecl');
 const releaseLock13Alias = new NativeFunction(
     base.add(0x2f7e), 'void', [], 'mscdecl');
+const releaseLock10Alias = new NativeFunction(
+    base.add(0x27cb), 'void', [], 'mscdecl');
 const registerExitHandler = new NativeFunction(
     base.add(0x28e5), 'int', ['pointer'], 'mscdecl');
 const callNewHandler = new NativeFunction(
@@ -100,6 +102,8 @@ const rtlUnwindThunk = new NativeFunction(
     ['pointer', 'pointer', 'pointer', 'pointer'], 'stdcall');
 const fillMemory = new NativeFunction(
     base.add(0x3af0), 'pointer', ['pointer', 'int', 'uint32'], 'mscdecl');
+const copyString = new NativeFunction(
+    base.add(0x3cb0), 'pointer', ['pointer', 'pointer'], 'mscdecl');
 const concatenateString = new NativeFunction(
     base.add(0x3cc0), 'pointer', ['pointer', 'pointer'], 'mscdecl');
 const stringLength = new NativeFunction(
@@ -107,12 +111,18 @@ const stringLength = new NativeFunction(
 const copyStringBounded = new NativeFunction(
     base.add(0x4590), 'pointer',
     ['pointer', 'pointer', 'uint32'], 'mscdecl');
+const memoryCopy = new NativeFunction(
+    base.add(0x3e40), 'pointer', ['pointer', 'pointer', 'uint32'], 'mscdecl');
+const memoryMove = new NativeFunction(
+    base.add(0x5390), 'pointer', ['pointer', 'pointer', 'uint32'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
-               releaseLock13Alias, registerExitHandler, callNewHandler,
+               releaseLock13Alias, releaseLock10Alias, registerExitHandler,
+               callNewHandler,
                allocateWithNewHandler, mallocWithRuntimeNewMode,
-               verifySecurityCookie, rtlUnwindThunk, fillMemory, concatenateString,
-               stringLength, copyStringBounded);
+               verifySecurityCookie, rtlUnwindThunk, fillMemory, copyString,
+               concatenateString, stringLength, copyStringBounded, memoryCopy,
+               memoryMove);
 
 try {
   const heap = base.add(0x8920);
@@ -151,6 +161,8 @@ try {
         releaseLock12Alias();
       } else if (operation === 'releaseLock13Alias') {
         releaseLock13Alias();
+      } else if (operation === 'releaseLock10Alias') {
+        releaseLock10Alias();
       } else if (operation === 'registerExit') {
         addReturn(hex32(registerExitHandler(base.add(0x1400))));
       } else if (operation.startsWith('callNewHandler:')) {
@@ -191,6 +203,12 @@ try {
             buffer.add(parseInt(fields[0], 16)),
             parseInt(fields[1], 16), parseInt(fields[2], 16));
         addReturn(hex32(result.sub(buffer).toInt32()));
+      } else if (operation.startsWith('strcpy:')) {
+        const fields = operation.slice(7).split(':');
+        const result = copyString(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)));
+        addReturn(hex32(result.sub(buffer).toInt32()));
       } else if (operation.startsWith('strcat:')) {
         const fields = operation.slice(7).split(':');
         const result = concatenateString(
@@ -203,6 +221,20 @@ try {
       } else if (operation.startsWith('strncpy:')) {
         const fields = operation.slice(8).split(':');
         const result = copyStringBounded(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)),
+            parseInt(fields[2], 16));
+        addReturn(hex32(result.sub(buffer).toInt32()));
+      } else if (operation.startsWith('memcopy:')) {
+        const fields = operation.slice(8).split(':');
+        const result = memoryCopy(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)),
+            parseInt(fields[2], 16));
+        addReturn(hex32(result.sub(buffer).toInt32()));
+      } else if (operation.startsWith('memmove:')) {
+        const fields = operation.slice(8).split(':');
+        const result = memoryMove(
             buffer.add(parseInt(fields[0], 16)),
             buffer.add(parseInt(fields[1], 16)),
             parseInt(fields[2], 16));

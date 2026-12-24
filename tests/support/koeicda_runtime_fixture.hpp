@@ -162,6 +162,8 @@ inline void call_operation(const std::string& operation) {
     release_crt_lock_12_alias();
   } else if (operation == "releaseLock13Alias") {
     release_crt_lock_13_alias();
+  } else if (operation == "releaseLock10Alias") {
+    release_crt_lock_10_alias();
   } else if (operation == "registerExit") {
     add_return(static_cast<std::uint32_t>(
         register_exit_handler(&fake_exit_handler)));
@@ -221,6 +223,12 @@ inline void call_operation(const std::string& operation) {
     if (fields.size() != 3) throw std::runtime_error("invalid memset vector");
     add_buffer_result(koeicda_fill_memory(
         buffer.data() + fields[0], static_cast<int>(fields[1]), fields[2]));
+  } else if (operation.rfind("strcpy:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(7), 16, ':');
+    if (fields.size() != 2) throw std::runtime_error("invalid strcpy vector");
+    add_buffer_result(koeicda_copy_string(
+        buffer.data() + fields[0],
+        reinterpret_cast<const char*>(buffer.data() + fields[1])));
   } else if (operation.rfind("strcat:", 0) == 0) {
     const auto fields = parse_words(operation.substr(7), 16, ':');
     if (fields.size() != 2) throw std::runtime_error("invalid strcat vector");
@@ -236,6 +244,16 @@ inline void call_operation(const std::string& operation) {
     add_buffer_result(koeicda_copy_string_bounded(
         buffer.data() + fields[0],
         reinterpret_cast<const char*>(buffer.data() + fields[1]), fields[2]));
+  } else if (operation.rfind("memcopy:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 3) throw std::runtime_error("invalid memcopy vector");
+    add_buffer_result(koeicda_memory_copy(
+        buffer.data() + fields[0], buffer.data() + fields[1], fields[2]));
+  } else if (operation.rfind("memmove:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 3) throw std::runtime_error("invalid memmove vector");
+    add_buffer_result(koeicda_memory_move(
+        buffer.data() + fields[0], buffer.data() + fields[1], fields[2]));
   } else {
     throw std::runtime_error("unknown runtime operation: " + operation);
   }

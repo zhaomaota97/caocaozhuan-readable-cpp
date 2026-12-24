@@ -154,6 +154,19 @@ void* __cdecl koeicda_fill_memory(
   return std::memset(destination, value & 0xFF, count);
 }
 
+// 0x10003CB0 copies the source through and including its terminating NUL,
+// then returns the original destination.
+void* __cdecl koeicda_copy_string(
+    void* destination, const char* source) noexcept {
+  auto* output = static_cast<char*>(destination);
+  do {
+    *output = *source;
+    ++output;
+    ++source;
+  } while (source[-1] != '\0');
+  return destination;
+}
+
 // 0x10003CC0 scans to the destination terminator, appends the source through
 // its terminating NUL, then returns the original destination.
 void* __cdecl koeicda_concatenate_string(
@@ -198,6 +211,20 @@ void* __cdecl koeicda_copy_string_bounded(
     }
   }
   return destination;
+}
+
+// 0x10003E40 selects its copy direction from address and overlap ordering, so
+// even overlapping ranges retain memmove semantics.
+void* __cdecl koeicda_memory_copy(
+    void* destination, const void* source, std::uint32_t count) noexcept {
+  return std::memmove(destination, source, count);
+}
+
+// 0x10005390 has the same overlap-safe direction selection and observable
+// byte result as the adjacent memory-copy routine.
+void* __cdecl koeicda_memory_move(
+    void* destination, const void* source, std::uint32_t count) noexcept {
+  return std::memmove(destination, source, count);
 }
 
 // 0x10005EDE forwards all four stdcall arguments to RtlUnwind.

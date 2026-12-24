@@ -125,4 +125,9 @@ std::uint32_t* __cdecl thread_error_number() noexcept {
   return reinterpret_cast<std::uint32_t*>(bytes + kThreadErrorOffset);
 }
 
+// 0x100027CB: unlock(10) through the lock-unlock entry.
+void __cdecl release_crt_lock_10_alias() noexcept {
+  dependencies.unlock(10);
+}
+
 }  // namespace caocao::native

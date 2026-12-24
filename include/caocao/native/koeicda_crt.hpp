@@ -56,4 +56,7 @@ void __cdecl release_heap_lock_after_reallocation_commit() noexcept;
 // Native entry 0x100046F3: return the address of the CRT errno field.
 std::uint32_t* __cdecl thread_error_number() noexcept;
 
+// Native entry 0x100027CB: release CRT lock 10.
+void __cdecl release_crt_lock_10_alias() noexcept;
+
 }  // namespace caocao::native

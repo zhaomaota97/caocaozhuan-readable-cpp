@@ -30,9 +30,13 @@ Koeicda.dll	0X100028E5	register_exit_handler
 Koeicda.dll	0X10003AC8	call_new_handler
 Koeicda.dll	0X10003C66	allocate_with_new_handler
 Koeicda.dll	0X10003C92	malloc_with_runtime_new_mode
+Koeicda.dll	0X100027CB	release_crt_lock_10_alias
 Koeicda.dll	0X10003AF0	koeicda_fill_memory
+Koeicda.dll	0X10003CB0	koeicda_copy_string
 Koeicda.dll	0X10003CC0	koeicda_concatenate_string
 Koeicda.dll	0X10003DB0	koeicda_string_length
+Koeicda.dll	0X10003E40	koeicda_memory_copy
 Koeicda.dll	0X10004590	koeicda_copy_string_bounded
+Koeicda.dll	0X10005390	koeicda_memory_move
 Koeicda.dll	0X100046E5	verify_security_cookie
 Koeicda.dll	0X10005EDE	rtl_unwind_thunk
