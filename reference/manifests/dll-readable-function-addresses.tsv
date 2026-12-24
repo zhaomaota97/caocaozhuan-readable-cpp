@@ -12,6 +12,7 @@ Koeicda.dll	0X10001457	release_file_io_lock
 Koeicda.dll	0X100015A5	exit_with_code
 Koeicda.dll	0X100015B6	close_runtime_and_exit
 Koeicda.dll	0X100015EB	initialize_thread_data
+Koeicda.dll	0X1000166F	release_thread_record
 Koeicda.dll	0X100017A1	release_crt_lock_13
 Koeicda.dll	0X100017AD	release_crt_lock_12
 Koeicda.dll	0X10001927	release_heap_lock_after_free

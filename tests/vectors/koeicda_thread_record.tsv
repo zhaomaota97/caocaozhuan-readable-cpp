@@ -1,0 +1,9 @@
+name	record_present	owned_mask	initializer_mode	temporary_mode	temporary_count	locale_mode	locale_count	nested_mode
+null-record	0	00000000	default	null	00000000	null	00000000	none
+all-owned	1	0000003f	owned	count	00000002	null	00000000	none
+default-initializer-only	1	00000000	default	null	00000000	null	00000000	none
+zero-initializer	1	00000000	zero	null	00000000	null	00000000	none
+zero-count-release	1	00000000	default	static	00000000	null	00000000	none
+locale-release	1	00000000	default	null	00000000	owned	00000001	none
+default-locale-retained	1	00000000	default	null	00000000	default	00000001	all
+static-locale-retained	1	00000000	default	count	00000002	static	00000001	all

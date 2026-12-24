@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 128 functions: 108 in `AutoDLL.dll` and 20 in
+The remaining inventory is 127 functions: 108 in `AutoDLL.dll` and 19 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -170,6 +170,14 @@ single-instruction sub-page path, guarded page-by-page descent and the final
 partial-page touch for zero, boundary and multi-page requests. All snapshots
 match with output SHA-256
 `422241701e269d7454461110d513851cb87bb184cb404b6a76319df7c123583d`.
+
+The Koeicda thread-record teardown suite contains eight native snapshots. It
+verifies the six owned-block releases, initializer-address exception, temporary
+reference decrement and sentinel retention, lock 13 and lock 12 ordering,
+locale nested-reference decrements, default and static locale retention,
+non-default locale release and final record release. All snapshots match with
+output SHA-256
+`1e2f7d54ecbda720057168a664b513f244368013d4acb387afa11b75f5cee0e7`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

@@ -10296,6 +10296,28 @@ python tools\run_koeicda_stack_probe_differential.py `
   --output reference/manifests/koeicda-stack-probe-differential.json
 ```
 
+The Koeicda thread-record teardown entry `release_thread_record`
+(`0x1000166F`) is differential-verified with eight native snapshots. The worker
+redirects the module's CRT free, lock, unlock and locale-release boundaries,
+constructs records and locale records in isolated buffers, and records both the
+dependency order and every decremented reference field.
+
+Coverage includes a null record, all six owned blocks plus an owned initializer,
+the default initializer sentinel, a null initializer, a zero-count temporary
+reference, an owned locale reaching zero, a dynamic default locale and the
+static locale. Native execution corrected an earlier readable draft by proving
+that every non-null locale unconditionally reads its time-reference pointer and
+decrements the marker at offset `0xB4`. All snapshots match with output SHA-256
+`1e2f7d54ecbda720057168a664b513f244368013d4acb387afa11b75f5cee0e7`.
+
+```powershell
+python tools\run_koeicda_thread_record_differential.py `
+  --dll C:/Users/40902/Desktop/caocaozhuan-remake/Koeicda.dll `
+  --host build-win32/Release/dll_module_host.exe `
+  --cxx-probe build-win32/Release/koeicda_thread_record_probe.exe `
+  --output reference/manifests/koeicda-thread-record-differential.json
+```
+
 The runtime-message termination entry `terminate_with_runtime_message`
 (`0x00481980`) is differential-verified with nine native snapshots. The
 harness replaces the shutdown and message-report entries, redirects the native

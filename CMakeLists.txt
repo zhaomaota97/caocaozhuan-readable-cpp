@@ -50,6 +50,7 @@ add_library(caocao_core
   src/native/koeicda_message_box.cpp
   src/native/koeicda_realloc.cpp
   src/native/koeicda_stack_probe.cpp
+  src/native/koeicda_thread_record.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -4035,6 +4036,19 @@ if(BUILD_TESTING)
   add_executable(koeicda_stack_probe_probe
     tests/support/koeicda_stack_probe_probe.cpp)
   target_link_libraries(koeicda_stack_probe_probe PRIVATE caocao_core)
+
+  add_executable(koeicda_thread_record_test
+    tests/koeicda_thread_record_test.cpp)
+  target_link_libraries(koeicda_thread_record_test PRIVATE caocao_core)
+  target_include_directories(koeicda_thread_record_test PRIVATE tests/support)
+  add_test(NAME koeicda_thread_record
+    COMMAND koeicda_thread_record_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_thread_record.tsv)
+
+  add_executable(koeicda_thread_record_probe
+    tests/support/koeicda_thread_record_probe.cpp)
+  target_link_libraries(koeicda_thread_record_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_thread_record_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)
