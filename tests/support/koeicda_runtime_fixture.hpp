@@ -81,7 +81,7 @@ inline std::string events;
 inline std::string returns;
 inline const RuntimeVector* current = nullptr;
 inline std::size_t allocation_index = 0;
-inline std::array<std::uint8_t, 0x1000> buffer{};
+inline std::array<std::uint8_t, 0x16000> buffer{};
 inline std::int32_t xcpt_filter_result = 0;
 inline std::int32_t multibyte_code_page_result = 0;
 inline std::uint32_t runtime_module_present = 0;
@@ -370,6 +370,12 @@ constexpr std::size_t kSmallBlockTableOffset = 0x20;
 constexpr std::size_t kSmallBlockDescriptorOffset = 0x80;
 constexpr std::size_t kSmallBlockRegionOffset = 0x600;
 constexpr std::size_t kSmallBlockFirstOffset = 0x700;
+constexpr std::size_t kSmallGroupTableOffset = 0x20;
+constexpr std::size_t kSmallGroupDescriptorOffset = 0x80;
+constexpr std::size_t kSmallGroupRegionOffset = 0x5000;
+
+inline std::int32_t small_group_result = 0;
+inline std::uint32_t small_group_candidate = 0;
 
 inline std::string release_pointer_text(const void* pointer) {
   return pointer == nullptr ? std::string("null") : hex32(
@@ -551,6 +557,65 @@ inline std::string small_block_release_state_text() {
          hex32(heap.current_group_index) + ":entry=" + entry_fields +
          ":descriptor=" + descriptor_fields + ":group=" + group_fields +
          ":blocks=" + blocks;
+}
+
+inline void configure_small_block_group(const std::string& scenario) {
+  buffer.fill(0);
+  auto* const entry = buffer.data() + kSmallGroupTableOffset;
+  auto* const descriptor = buffer.data() + kSmallGroupDescriptorOffset;
+  auto* const region = buffer.data() + kSmallGroupRegionOffset;
+  write_release_pointer(kSmallGroupTableOffset + 0x0C, region);
+  write_release_pointer(kSmallGroupTableOffset + 0x10, descriptor);
+  small_group_candidate = 0;
+  write_release_word(kSmallGroupTableOffset + 8, 0xFFFFFFFFU);
+  write_release_word(kSmallGroupDescriptorOffset + 0x43,
+                     scenario == "committed" ? 2U : 0U);
+  virtual_alloc_result = scenario == "failure" ? 0U : 1U;
+  auto& heap = caocao::native::koeicda_crt_dependencies().small_block_heap;
+  heap.allocation = entry;
+  heap.region_count = 1;
+  heap.region_size = 0x3F8;
+  heap.first_group = entry;
+  heap.current_group = entry;
+  heap.group_capacity = 0x10;
+  heap.current_group_index = 0;
+}
+
+inline std::string small_block_group_state_text() {
+  auto* const entry = buffer.data() + kSmallGroupTableOffset;
+  auto* const descriptor = buffer.data() + kSmallGroupDescriptorOffset;
+  auto* const region = buffer.data() + kSmallGroupRegionOffset;
+  auto* const group = descriptor + 0x144 + small_group_candidate * 0x204;
+  auto word = [](const std::uint8_t* address) {
+    std::uint32_t value = 0;
+    std::memcpy(&value, address, sizeof(value));
+    return value;
+  };
+  auto pointer = [](const std::uint8_t* address) {
+    const auto* value = *reinterpret_cast<const std::uint8_t* const*>(address);
+    return release_pointer_text(value);
+  };
+  auto* const group0 = region;
+  auto* const group1 = region + 0x8000;
+  const auto candidate = small_group_candidate;
+  return "small-group-state:result=" + hex32(static_cast<std::uint32_t>(
+             small_group_result)) + ":candidate=" + hex32(candidate) +
+         ":entry=" + hex32(word(entry + 4)) + ':' + hex32(word(entry + 8)) +
+         ":descriptor=" + hex32(descriptor[0x43]) + ':' +
+         hex32(word(descriptor + 0x44)) + ':' +
+         hex32(word(descriptor + 0xC4)) + ':' +
+         hex32(word(descriptor + 0x44 + candidate * 4)) + ':' +
+         hex32(word(descriptor + 0xC4 + candidate * 4)) + ":lists=" +
+         pointer(group + 4) + ':' + pointer(group + 8) + ':' +
+         pointer(group + 0x1F0 + 4) + ':' + pointer(group + 0x1F0 + 8) +
+         ':' + pointer(group + 0x1FC) + ':' + pointer(group + 0x200) +
+         ":pages=" + hex32(word(group0 + 8)) + ':' +
+         hex32(word(group0 + 0x0C)) + ':' + pointer(group0 + 0x10) + ':' +
+         pointer(group0 + 0x14) + ':' + hex32(word(group0 + 0xFF8)) + ':' +
+         hex32(word(group0 + 0xFFC)) + ':' + hex32(word(group1 + 8)) + ':' +
+         hex32(word(group1 + 0x0C)) + ':' + pointer(group1 + 0x10) + ':' +
+         pointer(group1 + 0x14) + ':' + hex32(word(group1 + 0xFF8)) +
+         ':' + hex32(word(group1 + 0xFFC));
 }
 
 inline std::string environment_pointer_text(const void* pointer) {
@@ -1577,6 +1642,13 @@ inline void call_operation(const std::string& operation) {
     release_small_block(heap.first_group, buffer.data() + kSmallBlockFirstOffset + 4);
   } else if (operation == "releaseState") {
     add_event(small_block_release_state_text());
+  } else if (operation.rfind("newSmallGroup:", 0) == 0) {
+    configure_small_block_group(operation.substr(14));
+    small_group_result = allocate_small_block_group(buffer.data() +
+                                                    kSmallGroupTableOffset);
+    add_return(static_cast<std::uint32_t>(small_group_result));
+  } else if (operation == "smallGroupState") {
+    add_event(small_block_group_state_text());
   } else if (operation.rfind("smallBlocks:", 0) == 0) {
     koeicda_runtime_dependencies().small_blocks = {
         static_cast<std::uint32_t>(std::stoul(

@@ -587,6 +587,67 @@ void* __cdecl allocate_small_block_region() noexcept {
   return entry;
 }
 
+// 0x100033E7 creates one 32 KiB group inside an existing 1 MiB region. The
+// signed decommit bitmap scan continues only while the shifted bitmap remains
+// nonnegative. A valid call has the high bit set and therefore selects group
+// zero. The selected group's list metadata is initialized before the commit
+// attempt and remains changed even when VirtualAlloc fails.
+int __cdecl allocate_small_block_group(void* region_entry_pointer) noexcept {
+  auto* region_entry = static_cast<std::uint8_t*>(region_entry_pointer);
+  auto* descriptor = load_pointer(region_entry + 0x10);
+  auto* region_base = load_pointer(region_entry + 0x0C);
+  auto decommit_bits = load_word(region_entry + 8);
+  std::uint32_t group_index = 0;
+  while (static_cast<std::int32_t>(decommit_bits) >= 0) {
+    ++group_index;
+    decommit_bits <<= 1;
+  }
+
+  auto* const group =
+      descriptor + 0x144U + group_index * 0x204U;
+  for (std::uint32_t block_class = 0; block_class < 0x3FU; ++block_class) {
+    auto* const head = group + block_class * 8U;
+    store_pointer(head + 4, head);
+    store_pointer(head + 8, head);
+  }
+
+  auto* const commit_address = region_base + group_index * 0x8000U;
+  if (dependencies.virtual_allocate(
+          commit_address, 0x8000U, 0x1000U, 4U) == nullptr) {
+    return -1;
+  }
+
+  for (std::uint32_t page_index = 0; page_index < 8; ++page_index) {
+    auto* const page = commit_address + 0x10U + page_index * 0x1000U;
+    store_word(page - 8U, 0xFFFFFFFFU);
+    store_word(page + 0xFECU, 0xFFFFFFFFU);
+    store_pointer(page, page + 0xFFCU);
+    store_word(page - 4U, 0xFF0U);
+    store_pointer(page + 4U, page - 0x1004U);
+    store_word(page + 0xFE8U, 0xFF0U);
+  }
+
+  auto* const sentinel = group + 0x1F8U;
+  store_pointer(sentinel + 4U, commit_address + 0x0CU);
+  store_pointer(commit_address + 0x14U, sentinel);
+  store_pointer(sentinel + 8U, commit_address + 0x700CU);
+  store_pointer(commit_address + 0x7010U, sentinel);
+
+  store_word(descriptor + 0x44U + group_index * 4U, 0);
+  store_word(descriptor + 0xC4U + group_index * 4U, 1);
+  auto* const committed_group_count = descriptor + 0x43U;
+  const auto previous_committed_groups = *committed_group_count;
+  *committed_group_count =
+      static_cast<std::uint8_t>(previous_committed_groups + 1U);
+  if (previous_committed_groups == 0) {
+    store_word(region_entry + 4U, load_word(region_entry + 4U) | 1U);
+  }
+  const auto group_mask = 0x80000000U >> (group_index & 0x1FU);
+  store_word(region_entry + 8U,
+             load_word(region_entry + 8U) & ~group_mask);
+  return static_cast<int>(group_index);
+}
+
 // 0x10003018 returns an allocation to a small-block region. The current block
 // and both neighbors share one doubly linked size-class list. The release
 // combines every adjacent free block, updates the group and region bitmaps,

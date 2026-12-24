@@ -230,6 +230,12 @@ std::uint32_t __cdecl initialize_small_block_heap(
 // one 0x41C4-byte descriptor and a 1 MiB virtual region, then append the region.
 void* __cdecl allocate_small_block_region() noexcept;
 
+// Native entry 0x100033E7: scan the signed decommit bitmap under the native
+// precondition that its high bit is set, initialize the selected group's 63
+// size-class lists and eight page free lists, commit its 32 KiB block, and
+// publish the committed-group state.
+int __cdecl allocate_small_block_group(void* region_entry) noexcept;
+
 // Native entry 0x10003018: return an allocation to the small-block heap,
 // coalescing adjacent free blocks, maintaining every size-class list and
 // region bitmap, and decommitting or releasing an emptied group or region.

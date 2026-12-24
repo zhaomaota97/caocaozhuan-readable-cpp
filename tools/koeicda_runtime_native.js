@@ -32,6 +32,8 @@ let stringTypeResult = 0;
 let stringTypeOutput = 0;
 let sbcsUpLowMode = 0;
 let onexitMemorySize = 0;
+let smallGroupResult = 0;
+let smallGroupCandidate = 0;
 let reallocationIndex = 0;
 let cinitInitializerResults = [0, 0, 0];
 let cinitInitializerPresent = [0, 0, 0];
@@ -694,6 +696,8 @@ const initializeProcessEnvironment = new NativeFunction(
     base.add(0x1c4a), 'int', [], 'mscdecl');
 const allocateSmallBlockRegion = new NativeFunction(
     base.add(0x3330), 'pointer', [], 'mscdecl');
+const allocateSmallBlockGroup = new NativeFunction(
+    base.add(0x33e7), 'int', ['pointer'], 'mscdecl');
 const releaseSmallBlock = new NativeFunction(
     base.add(0x3018), 'void', ['pointer', 'pointer'], 'mscdecl');
 const releaseLocaleTime = new NativeFunction(
@@ -737,7 +741,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 koeicdaAnsiCodePage, releaseLocaleMonetary,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
-                allocateSmallBlockRegion, releaseSmallBlock,
+                allocateSmallBlockRegion, allocateSmallBlockGroup,
+                releaseSmallBlock,
                 heapReallocate, virtualAllocate,
                 releaseLocaleTime, releaseLocaleInformation,
                 updateLocaleLockedNative, classifyCharacter,
@@ -904,6 +909,9 @@ try {
   const smallBlockDescriptorOffset = 0x80;
   const smallBlockRegionOffset = 0x600;
   const smallBlockFirstOffset = 0x700;
+  const smallGroupTableOffset = 0x20;
+  const smallGroupDescriptorOffset = 0x80;
+  const smallGroupRegionOffset = 0x5000;
 
   function releasePointerText(pointer) {
     return pointer.isNull() ? 'null' : hex32(pointer.sub(currentBuffer)
@@ -1051,6 +1059,60 @@ try {
              hex32(smallHeapCurrentIndex.readU32()) + ':entry=' + entryFields +
              ':descriptor=' + descriptorFields + ':group=' + groupFields +
              ':blocks=' + blocks);
+  }
+
+  function configureSmallBlockGroup(scenario) {
+    currentBuffer.writeByteArray(new Uint8Array(currentBufferSize));
+    const descriptor = currentBuffer.add(smallGroupDescriptorOffset);
+    const region = currentBuffer.add(smallGroupRegionOffset);
+    writeReleasePointer(smallGroupTableOffset + 0x0c, region);
+    writeReleasePointer(smallGroupTableOffset + 0x10, descriptor);
+    smallGroupCandidate = 0;
+    writeReleaseWord(smallGroupTableOffset + 8, 0xffffffff);
+    writeReleaseWord(smallGroupDescriptorOffset + 0x43,
+                     scenario === 'committed' ? 2 : 0);
+    virtualAllocResult = scenario === 'failure' ? 0 : 1;
+    smallHeapFirst.writePointer(currentBuffer.add(smallGroupTableOffset));
+    smallHeapRegionCount.writeU32(1);
+    smallHeapAllocation.writePointer(currentBuffer.add(smallGroupTableOffset));
+    smallHeapRegionSize.writeU32(0x3f8);
+    smallHeapCurrent.writePointer(currentBuffer.add(smallGroupTableOffset));
+    smallHeapCapacity.writeU32(0x10);
+    smallHeapCurrentIndex.writeU32(0);
+  }
+
+  function addSmallBlockGroupState() {
+    const entry = currentBuffer.add(smallGroupTableOffset);
+    const descriptor = currentBuffer.add(smallGroupDescriptorOffset);
+    const region = currentBuffer.add(smallGroupRegionOffset);
+    const group = descriptor.add(0x144 + smallGroupCandidate * 0x204);
+    const word = address => address.readU32() >>> 0;
+    const pointer = address => releasePointerText(address.readPointer());
+    const group0 = region;
+    const group1 = region.add(0x8000);
+    addEvent('small-group-state:result=' + hex32(smallGroupResult) +
+             ':candidate=' + hex32(smallGroupCandidate) +
+             ':entry=' + hex32(word(entry.add(4))) + ':' +
+             hex32(word(entry.add(8))) + ':descriptor=' +
+             hex32(descriptor.add(0x43).readU8()) + ':' +
+             hex32(word(descriptor.add(0x44))) + ':' +
+             hex32(word(descriptor.add(0xc4))) + ':' +
+             hex32(word(descriptor.add(0x44 + smallGroupCandidate * 4))) +
+             ':' + hex32(word(descriptor.add(
+                 0xc4 + smallGroupCandidate * 4))) + ':lists=' +
+             pointer(group.add(4)) + ':' + pointer(group.add(8)) + ':' +
+             pointer(group.add(0x1f0 + 4)) + ':' +
+             pointer(group.add(0x1f0 + 8)) + ':' +
+             pointer(group.add(0x1fc)) + ':' + pointer(group.add(0x200)) +
+             ':pages=' + hex32(word(group0.add(8))) + ':' +
+             hex32(word(group0.add(0x0c))) + ':' +
+             pointer(group0.add(0x10)) + ':' + pointer(group0.add(0x14)) +
+             ':' + hex32(word(group0.add(0xff8))) + ':' +
+             hex32(word(group0.add(0xffc))) + ':' + hex32(word(group1.add(8))) +
+             ':' + hex32(word(group1.add(0x0c))) + ':' +
+             pointer(group1.add(0x10)) + ':' + pointer(group1.add(0x14)) +
+             ':' + hex32(word(group1.add(0xff8))) + ':' +
+             hex32(word(group1.add(0xffc))));
   }
 
   function environmentPointerText(pointer) {
@@ -1499,6 +1561,15 @@ try {
       });
     } else if (operation === 'releaseState') {
       addSmallBlockReleaseState();
+    } else if (operation.startsWith('newSmallGroup:')) {
+      configureSmallBlockGroup(operation.slice(14));
+      callWithPatchedPointer(virtualAllocSlot, virtualAllocate, () => {
+        smallGroupResult = allocateSmallBlockGroup(
+            currentBuffer.add(smallGroupTableOffset));
+      });
+      addReturn(hex32(smallGroupResult >>> 0));
+    } else if (operation === 'smallGroupState') {
+      addSmallBlockGroupState();
     } else if (operation.startsWith('setMsizeMode:')) {
       nativeHeapMode.writeU32(parseInt(operation.slice(13), 16) >>> 0);
     } else if (operation.startsWith('setMsizeResult:')) {
@@ -1800,9 +1871,9 @@ try {
     tlsRecordOffset = 0x20;
     lockInitFailureIndex = 0xffffffff;
 
-    const buffer = Memory.alloc(0x1000);
+    const buffer = Memory.alloc(0x16000);
     currentBuffer = buffer;
-    currentBufferSize = 0x1000;
+    currentBufferSize = 0x16000;
     lockAllocationMode = false;
     runtimeAllocationMapMode = false;
     for (let offset = 0; offset < 0x480; offset += 1) {
