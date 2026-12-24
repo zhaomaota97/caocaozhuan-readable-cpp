@@ -4704,3 +4704,24 @@ python tools\run_randomized_action_candidate_presentation_differential.py `
   --cxx-probe build-win32\Release\randomized_action_candidate_presentation_probe.exe `
   --output verification\randomized-action-candidate-presentation.json
 ```
+
+The attack-effect presentation `present_action_attack_effect`
+passes 8 native snapshots. The quiet worker executes the shipped routine while
+redirecting the 65-dword resource lifecycle, image-container lookup, action
+icon selection, timing and muted audio, candidate and source coordinate reads,
+camera setup, frame retention, animation refresh, row reversal, tile drawing,
+render and surface helpers, title action and resource destruction. Coverage
+includes actions 0x42 and 0x43, states 0 through 3, the camera-skip mask,
+premature and overlong title-action timing, and all four decoded image blocks.
+Native execution corrected the `record_action_icon` ABI to consume its source
+stack argument despite not reading it, restored the three-argument title action call,
+and established the native state-one reversal order. Output SHA-256 is
+`2bdb69d50fbcc9bcf2a20057e71fff610fbafd77c1e4d169617340c1540b7f51`.
+
+```powershell
+python tools\run_action_attack_effect_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_attack_effect_presentation_probe.exe `
+  --output verification\action-attack-effect-presentation.json
+```

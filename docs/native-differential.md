@@ -12218,3 +12218,24 @@ origin, and the hidden `EDX` candidate value is forwarded to the record score
 cap before its explicit limit. Output SHA-256 is
 `a4a36b7a1a6038d5e885d08a336ae3cca436fcf78a83ffa15ad66fdc2e24519e`.
 
+The attack-effect presentation `0x004218D6` passes 8 native snapshots. The
+quiet worker executes the shipped routine with every resource, image, timing,
+audio, coordinate, camera, frame, animation, drawing and title-action callee
+redirected. Coverage includes actions 0x42 and 0x43, presentation states zero
+through three, the camera-skip mask, all four image blocks, and both sides of
+the title-action deadline. Native execution corrected three omissions from the
+pseudocode: `0x0043FC48` must consume its source stack argument even though the
+value is not read, the title action is a three-argument call with mode two,
+format `0x0048B8A8` and the derived action-state pointer, and state one looks
+up `+0xA000` before `+0x9000` before reversing rows from the latter to the
+former. The temporary resource is exactly 65 dwords. Output SHA-256 is
+`2bdb69d50fbcc9bcf2a20057e71fff610fbafd77c1e4d169617340c1540b7f51`.
+
+```powershell
+python tools\run_action_attack_effect_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\sanguozhi\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\sanguozhi `
+  --cxx-probe build-win32\Release\action_attack_effect_presentation_probe.exe `
+  --output verification\action-attack-effect-presentation.json
+```
+

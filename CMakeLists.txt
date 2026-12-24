@@ -384,6 +384,7 @@ add_library(caocao_core
   src/native/action_scope_rebuild.cpp
   src/native/complete_action_unit_update.cpp
   src/native/action_dispatch_initialization.cpp
+  src/native/action_attack_effect_presentation.cpp
   src/native/randomized_action_candidate_presentation.cpp
   src/native/action_effect_sequence.cpp
   src/native/action_unit_tile_advance.cpp
@@ -1471,6 +1472,24 @@ if(BUILD_TESTING)
     tests/support/action_dispatch_initialization_probe.cpp)
   target_link_libraries(action_dispatch_initialization_probe PRIVATE caocao_core)
   target_include_directories(action_dispatch_initialization_probe
+    PRIVATE tests/support)
+
+  add_executable(action_attack_effect_presentation_test
+    tests/action_attack_effect_presentation_test.cpp)
+  target_link_libraries(action_attack_effect_presentation_test
+    PRIVATE caocao_core)
+  target_include_directories(action_attack_effect_presentation_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_attack_effect_presentation_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_attack_effect_presentation
+    COMMAND action_attack_effect_presentation_test)
+
+  add_executable(action_attack_effect_presentation_probe
+    tests/support/action_attack_effect_presentation_probe.cpp)
+  target_link_libraries(action_attack_effect_presentation_probe
+    PRIVATE caocao_core)
+  target_include_directories(action_attack_effect_presentation_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test
