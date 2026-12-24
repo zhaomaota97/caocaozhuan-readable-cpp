@@ -546,6 +546,7 @@ add_library(caocao_core
   src/native/runtime_registered_termination.cpp
   src/native/runtime_call_setting_frame.cpp
   src/native/exception_frame_chain_cleanup.cpp
+  src/native/exception_handler_cleanup.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9400,6 +9401,21 @@ if(BUILD_TESTING)
     tests/support/exception_frame_chain_cleanup_probe.cpp)
   target_link_libraries(exception_frame_chain_cleanup_probe PRIVATE caocao_core)
   target_include_directories(exception_frame_chain_cleanup_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+
+  add_executable(exception_handler_cleanup_test
+    tests/exception_handler_cleanup_test.cpp)
+  target_link_libraries(exception_handler_cleanup_test PRIVATE caocao_core)
+  target_include_directories(exception_handler_cleanup_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+  add_test(NAME exception_handler_cleanup
+    COMMAND exception_handler_cleanup_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_handler_cleanup.tsv")
+
+  add_executable(exception_handler_cleanup_probe
+    tests/support/exception_handler_cleanup_probe.cpp)
+  target_link_libraries(exception_handler_cleanup_probe PRIVATE caocao_core)
+  target_include_directories(exception_handler_cleanup_probe PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
 
   add_executable(destruct_cpp_exception_object_test

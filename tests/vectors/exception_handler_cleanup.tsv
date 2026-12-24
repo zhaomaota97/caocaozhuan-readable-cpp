@@ -1,0 +1,7 @@
+name	callback_result	saved_frame_word	state_seed	call_type
+zero-result	00000000	11111111	00000000	00000000
+one-result	00000001	22222222	00000001	00000103
+sign-result	80000000	33333333	7fffffff	ffffffff
+all-ones	ffffffff	44444444	ffffffff	00000100
+alternating	aaaaaaaa	55555555	12345678	00000002
+low-result	0000002a	66666666	89abcdef	00000101
