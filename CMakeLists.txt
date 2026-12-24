@@ -549,6 +549,7 @@ add_library(caocao_core
   src/native/exception_handler_cleanup.cpp
   src/native/exception_catch_copy.cpp
   src/native/exception_catch_dispatch.cpp
+  src/native/exception_dispatch_entry.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9447,6 +9448,21 @@ if(BUILD_TESTING)
     tests/support/exception_catch_dispatch_probe.cpp)
   target_link_libraries(exception_catch_dispatch_probe PRIVATE caocao_core)
   target_include_directories(exception_catch_dispatch_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+
+  add_executable(exception_dispatch_entry_test
+    tests/exception_dispatch_entry_test.cpp)
+  target_link_libraries(exception_dispatch_entry_test PRIVATE caocao_core)
+  target_include_directories(exception_dispatch_entry_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+  add_test(NAME exception_dispatch_entry
+    COMMAND exception_dispatch_entry_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_dispatch_entry.tsv")
+
+  add_executable(exception_dispatch_entry_probe
+    tests/support/exception_dispatch_entry_probe.cpp)
+  target_link_libraries(exception_dispatch_entry_probe PRIVATE caocao_core)
+  target_include_directories(exception_dispatch_entry_probe PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
 
   add_executable(destruct_cpp_exception_object_test
