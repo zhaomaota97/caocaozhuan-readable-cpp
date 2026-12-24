@@ -3721,6 +3721,21 @@ if(BUILD_TESTING)
   add_test(NAME positioned_sequence_text_draw
     COMMAND positioned_sequence_text_draw_test)
 
+  add_executable(positioned_sequence_text_render_test
+    tests/positioned_sequence_text_render_test.cpp)
+  target_link_libraries(positioned_sequence_text_render_test PRIVATE caocao_core)
+  target_include_directories(positioned_sequence_text_render_test
+    PRIVATE tests/support)
+  add_test(NAME positioned_sequence_text_render
+    COMMAND positioned_sequence_text_render_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/positioned_sequence_text_render.tsv)
+
+  add_executable(positioned_sequence_text_render_probe
+    tests/support/positioned_sequence_text_render_probe.cpp)
+  target_link_libraries(positioned_sequence_text_render_probe PRIVATE caocao_core)
+  target_include_directories(positioned_sequence_text_render_probe
+    PRIVATE tests/support)
+
   add_executable(positioned_sequence_text_probe
     tests/support/positioned_sequence_text_probe.cpp)
   target_link_libraries(positioned_sequence_text_probe PRIVATE caocao_core)

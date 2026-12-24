@@ -237,7 +237,10 @@ void __fastcall draw_positioned_sequence_text(
               static_cast<std::uintptr_t>(
                   hooks.lookup(container, nullptr, 0x20800U, 0U, 4U))));
       hooks.tint(pixels, 0x280, 0x50, static_cast<std::uint8_t>(index));
-      hooks.draw_bitmap(0, 0x168, 0x280U, 0x50, pixels);
+      auto* const rendered_pixels = reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(
+              hooks.lookup(container, nullptr, 0x20800U, 0U, 4U)));
+      hooks.draw_bitmap(0, 0x168, 0x280U, 0x50, rendered_pixels);
       hooks.set_deadline(timing, nullptr, 2U);
       hooks.wait();
     }
@@ -259,7 +262,7 @@ void __fastcall draw_positioned_sequence_text(
     auto* const destination = reinterpret_cast<std::uint8_t*>(
         static_cast<std::uintptr_t>(hooks.lookup(container, nullptr, 0U,
                                                  0U, 4U)));
-    hooks.capture_bitmap(0, 0x168, 0x280U, 0x50, destination);
+    hooks.draw_bitmap(0, 0x168, 0x280U, 0x50, destination);
   }
 
   hooks.set_text_state(layout, nullptr, 4U);

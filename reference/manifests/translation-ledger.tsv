@@ -351,6 +351,7 @@ address	state	source	behaviour
 0x0042C45A	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x0042C450	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
 0x004327EA	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
+0x004327EF	differential-verified	src/native/positioned_sequence_text.cpp	Drain an optional five-frame surface transition through the fixed surface configuration, one capture, five copy-and-tint frames with an independently repeated pixel lookup before each draw, then one final capture and pending-flag clear. Apply the optional line advance and unsigned last-line reset in native order, configure the fixed text layout, render each remaining byte through the positioned text renderer while advancing x and wrapping y by 0x18, show the fixed cursor tracker, and apply the exact action-mode delays or hover wait before showing it again
 0x004327E0	differential-verified	src/native/trivial_calls.cpp	Call the adjacent empty standalone function and return void
 0x00435AA8	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void
 0x004431AA	differential-verified	src/native/trivial_calls.cpp	No-op standalone function that returns void

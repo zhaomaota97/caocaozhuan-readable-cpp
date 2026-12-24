@@ -86,13 +86,31 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred of 2,968 behaviour-bearing native
+Two thousand seven hundred one of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 268 functions: 49 in the main module, 108 in
+The remaining inventory is 267 functions: 48 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The positioned sequence text renderer `draw_positioned_sequence_text` now has
+eleven native snapshots that execute the shipped renderer itself rather than
+replacing it. Coverage includes the empty path, byte advancement, optional
+second-line reset, zero-first and past-last-line resets, all five transition
+frames, action modes zero/one/two, hover mode and multi-byte renderer
+consumption. The differential exposed and corrected two native-call errors: the
+last-line reset draws the bitmap instead of capturing it, and every transition
+frame repeats its pixel lookup after tinting before drawing. Output SHA-256 is
+`ce191169abe81cb3136dd456caddc6b4c1e2ad7e8e7cc030dce57d7267b051de`.
+
+```powershell
+python tools\run_positioned_sequence_text_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\positioned_sequence_text_render_probe.exe `
+  --output verification\positioned-sequence-text-render.json
+```
 
 The action visual initializer `initialize_action_visual_layout` passes twelve
 native snapshots. Coverage includes rejected activation, dimensions above and

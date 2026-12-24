@@ -129,6 +129,7 @@ address	name
 0X0040BC1A	decode_fixed_unit_resource
 0X0040BC37	refresh_startup_display
 0X0040BDD7	reset_and_wait_startup_display
+0X0040BEB8	small_record_entry
 0X0040C02F	format_action_unit_message
 0X0040C28C	apply_unit_record_effect
 0X0040C537	parse_record_header
@@ -450,6 +451,7 @@ address	name
 0X00432385	render_startup_title
 0X00432546	render_startup_credits
 0X004326AC	sort_action_record_order
+0X004327EF	draw_positioned_sequence_text
 0X00432AF4	move_unit_frame
 0X00432E21	draw_unit_frame
 0X00432E7D	capture_unit_frame

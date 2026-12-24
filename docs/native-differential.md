@@ -9017,6 +9017,27 @@ python tools\run_positioned_sequence_text_differential.py `
 All eleven snapshots match with output SHA-256
 `b7ea3347ea475b69a228179265a0ee62f35bb7f2144c0f2c4af4b6227b50d45d`.
 
+The positioned sequence text renderer `draw_positioned_sequence_text` is
+differential-verified with eleven native snapshots that execute the shipped
+renderer and replace only its external dependency boundaries. Coverage includes
+the empty path, byte advancement, an optional second line, zero-first and
+past-last-line resets, all five transition frames, action modes zero/one/two,
+hover mode and multi-byte renderer consumption. Native execution established
+that the last-line reset draws the bitmap rather than capturing it, and that
+every transition frame performs a fresh pixel lookup after tinting before its
+draw. Both call-order errors were corrected in the readable implementation.
+
+```powershell
+python tools\run_positioned_sequence_text_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\positioned_sequence_text_render_probe.exe `
+  --output verification\positioned-sequence-text-render.json
+```
+
+All eleven snapshots match with output SHA-256
+`ce191169abe81cb3136dd456caddc6b4c1e2ad7e8e7cc030dce57d7267b051de`.
+
 The renderer-finalization entry `0x00480538` is differential-verified with six
 native snapshots. Native execution keeps the empty prelude, handoff exchange,
 both flag-4/flag-8 branches, the full-dword surface-release argument test and

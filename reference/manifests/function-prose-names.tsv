@@ -246,7 +246,6 @@ address	name	provenance
 0X0042B4B0	set_word_ffff_and_clear_byte	differential-probe-handler
 0X0042B4D0	empty_cdecl_destroy_default_selector	differential-probe-handler
 0X0042B4F0	clear_byte	differential-probe-handler
-0X004327EF	draw_text_render_campaign_transition	recovered-call-target-name
 0X00433512	load_fixed_text_pairs	differential-probe-handler
 0X00435991	action_code_at_tile	native-behaviour-evidence
 0X0043F631	unit_stat_default_unit_stat_3	native-behaviour-evidence

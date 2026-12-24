@@ -21,7 +21,7 @@ int test_transition_and_wrap() {
   if (support::get_u32(receiver.data(), 0x64U) != 0x188U) return 3;
   if (support::context().copies != 5U) return 4;
   if (support::context().tints != 5U) return 5;
-  if (support::context().captures != 3U) return 6;
+  if (support::context().captures != 2U) return 6;
   return 0;
 }
 
