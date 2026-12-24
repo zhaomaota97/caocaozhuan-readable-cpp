@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE_LEDGER = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
 TRANSLATION_LEDGER = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
+DLL_TRANSLATION_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'dll-translation-ledger.tsv')
 VALID_STATES = {
     'untranslated',
     'cxx-draft',
@@ -42,6 +44,23 @@ def load_translations(errors):
     return result
 
 
+def load_dll_translations(errors):
+    result = {}
+    with DLL_TRANSLATION_LEDGER.open(newline='', encoding='utf-8') as stream:
+        for row in csv.DictReader(stream, delimiter=chr(9)):
+            key = (row['module'], row['address'].upper())
+            state = row['state']
+            source = row['source']
+            if key in result:
+                errors.append(f'duplicate DLL translation address: {key}')
+            if state not in VALID_STATES:
+                errors.append(f'invalid state for {key}: {state}')
+            if not (ROOT / source).is_file():
+                errors.append(f'missing source for {key}: {source}')
+            result[key] = row
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true')
@@ -55,6 +74,7 @@ def main():
     errors = []
     native_modules = load_native_functions()
     translations = load_translations(errors)
+    dll_translations = load_dll_translations(errors)
     main_addresses = {
         function['address'].upper()
         for function in native_modules['main']
@@ -62,6 +82,14 @@ def main():
     for address in translations:
         if address not in main_addresses:
             errors.append(f'unknown main-image address: {address}')
+    for module, address in dll_translations:
+        if module not in native_modules or module == 'main':
+            errors.append(f'unknown DLL module: {module}')
+            continue
+        if address not in {
+                function['address'].upper()
+                for function in native_modules[module]}:
+            errors.append(f'unknown {module} address: {address}')
 
     state_counts = {state: 0 for state in VALID_STATES}
     state_counts['resource-or-crt'] = 0
@@ -76,6 +104,8 @@ def main():
             state = function.get('desktopState', 'untranslated')
             if module == 'main' and address in translations:
                 state = translations[address]['state']
+            elif (module, address) in dll_translations:
+                state = dll_translations[(module, address)]['state']
             if state not in counts:
                 state = 'untranslated'
             counts[state] += 1
@@ -105,6 +135,8 @@ def main():
     if args.list_addresses:
         for address, row in sorted(translations.items()):
             print(address, row['state'], row['source'])
+        for (module, address), row in sorted(dll_translations.items()):
+            print(f'{module}::{address}', row['state'], row['source'])
 
     if errors:
         for error in errors:

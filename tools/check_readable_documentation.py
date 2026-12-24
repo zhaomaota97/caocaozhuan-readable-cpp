@@ -13,9 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / 'docs' / 'function-ledger.md'
 ADDRESS_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv')
+DLL_ADDRESS_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'dll-readable-function-addresses.tsv')
 TRANSLATION_LEDGER = ROOT / 'translations' / 'implementations.tsv'
 TRANSLATION_EVIDENCE_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv')
+DLL_TRANSLATION_EVIDENCE_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'dll-translation-ledger.tsv')
 FUNCTION_MANIFEST = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
 PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
@@ -33,16 +37,30 @@ def normalise_address(address: str) -> str:
     return f'0x{address[2:].upper().zfill(8)}'.upper()
 
 
+def module_address(module: str, address: str) -> str:
+    return f'{module}::{normalise_address(address)}'
+
+
 def ledger_behaviour_names() -> dict[str, str]:
     with ADDRESS_LEDGER.open(encoding='utf-8', newline='') as stream:
         rows = csv.DictReader(stream, delimiter='\t')
         if rows.fieldnames != ['address', 'name']:
             return {}
-        return {
+        names = {
             row['address'].upper(): row['name']
             for row in rows
             if row['address'] and row['name']
         }
+    with DLL_ADDRESS_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['module', 'address', 'name']:
+            return {}
+        names.update({
+            module_address(row['module'], row['address']): row['name']
+            for row in rows
+            if row['module'] and row['address'] and row['name']
+        })
+    return names
 
 
 def prose_behaviour_names() -> dict[str, str]:
@@ -100,6 +118,33 @@ def readable_address_manifest_failures(
             failures.append(
                 f'{relative}: {address} maps to {name}, which is absent from '
                 'the readable function ledger')
+    dll_relative = DLL_ADDRESS_LEDGER.relative_to(ROOT).as_posix()
+    with DLL_ADDRESS_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['module', 'address', 'name']:
+            failures.append(
+                f'{dll_relative}: expected module/address/name columns')
+        else:
+            for line_number, row in enumerate(rows, 2):
+                address = module_address(row['module'], row['address'])
+                name = row['name']
+                if address in seen_addresses:
+                    failures.append(
+                        f'{dll_relative}:{line_number}: duplicate address {address}')
+                if name in seen_names:
+                    failures.append(
+                        f'{dll_relative}:{line_number}: duplicate name {name}')
+                seen_addresses.add(address)
+                seen_names.add(name)
+                symbol = name.rsplit('::', 1)[-1]
+                if not name or symbol not in identifiers:
+                    failures.append(
+                        f'{dll_relative}:{line_number}: {address} names missing '
+                        f'implementation {name}')
+                if address in verified and name not in documented:
+                    failures.append(
+                        f'{dll_relative}: {address} maps to {name}, which is '
+                        'absent from the readable function ledger')
     return failures
 
 
@@ -111,7 +156,7 @@ def function_addresses() -> set[str]:
     }
     for module in manifest['dllModules']:
         functions.update(
-            function['address'].upper()
+            module_address(module['module'], function['address'])
             for function in module.get('functions', ())
         )
     return functions
@@ -126,6 +171,14 @@ def verified_functions() -> set[str]:
             for row in rows
             if row['state'] == 'differential-verified'
         }
+    with DLL_TRANSLATION_EVIDENCE_LEDGER.open(
+            encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        verified.update({
+            module_address(row['module'], row['address'])
+            for row in rows
+            if row['state'] == 'differential-verified'
+        })
     return verified & function_addresses()
 
 
@@ -154,6 +207,10 @@ def public_translation_ledger_failures(identifiers: set[str]) -> list[str]:
             encoding='utf-8', newline='') as stream:
         for row in csv.DictReader(stream, delimiter='\t'):
             evidence[normalise_address(row['address'])] = row
+    with DLL_TRANSLATION_EVIDENCE_LEDGER.open(
+            encoding='utf-8', newline='') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            evidence[module_address(row['module'], row['address'])] = row
 
     seen_names: set[str] = set()
     with TRANSLATION_LEDGER.open(encoding='utf-8', newline='') as stream:

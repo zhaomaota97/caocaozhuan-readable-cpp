@@ -14,8 +14,12 @@ ADDRESS_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv')
 TRANSLATION_LEDGER = (
     ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv')
+DLL_TRANSLATION_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'dll-translation-ledger.tsv')
 PROSE_NAME_MANIFEST = (
     ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv')
+DLL_ADDRESS_LEDGER = (
+    ROOT / 'reference' / 'manifests' / 'dll-readable-function-addresses.tsv')
 FUNCTION_MANIFEST = ROOT / 'reference' / 'manifests' / 'function-ledger.json'
 OUTPUT = ROOT / 'docs' / 'function-ledger.md'
 FUNCTION_ADDRESS = re.compile(r'\b0x([0-9A-Fa-f]{5,8})\b')
@@ -35,6 +39,15 @@ def read_verified_rows() -> dict[str, tuple[str, str]]:
             if row['state'] != 'differential-verified':
                 continue
             rows[address] = (row['state'], row['behaviour'])
+    with DLL_TRANSLATION_LEDGER.open(
+            encoding='utf-8', newline='') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            key = f"{row['module']}::{normalise_address(row['address'])}"
+            if key in rows:
+                raise ValueError(f'duplicate translation row: {key}')
+            if row['state'] != 'differential-verified':
+                continue
+            rows[key] = (row['state'], row['behaviour'])
     return rows
 
 
@@ -46,7 +59,7 @@ def read_function_addresses() -> set[str]:
     }
     for module in manifest['dllModules']:
         addresses.update(
-            normalise_address(function['address'])
+            f"{module['module']}::{normalise_address(function['address'])}"
             for function in module.get('functions', ())
         )
     return addresses
@@ -57,10 +70,22 @@ def read_public_names() -> list[tuple[str, str]]:
         rows = csv.DictReader(stream, delimiter='\t')
         if rows.fieldnames != ['address', 'name']:
             raise ValueError('readable address ledger must have address/name columns')
-        return [
+        names = [
             (normalise_address(row['address']), row['name'])
             for row in rows
         ]
+    with DLL_ADDRESS_LEDGER.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['module', 'address', 'name']:
+            raise ValueError(
+                'DLL readable address ledger must have module/address/name '
+                'columns')
+        names.extend(
+            (f"{row['module']}::{normalise_address(row['address'])}",
+             row['name'])
+            for row in rows
+        )
+    return names
 
 
 def read_prose_names() -> dict[str, str]:

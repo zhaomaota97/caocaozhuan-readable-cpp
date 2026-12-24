@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-cd-audio",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "1adf347adb4f0df87fcc40d885177d5e6b8a6d18159dd8694aac6e0d4b869bf0",
+  "vectorCount": 9,
+  "outputSha256": "94df4e27d7b9f2e05ba34c19cbe6b6247764b7b03ef72b5bfe443e4e91d6448b",
+  "functions": [
+    "0x10001000",
+    "0x10001010",
+    "0x10001080",
+    "0x100010F0",
+    "0x10001110",
+    "0x10001140",
+    "0x10001160",
+    "0x10001180"
+  ]
+}

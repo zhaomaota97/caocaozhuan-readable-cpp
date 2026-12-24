@@ -1,0 +1,9 @@
+module	address	name
+Koeicda.dll	0X10001000	run_koeicda_dll_main
+Koeicda.dll	0X10001010	start_mp3_service
+Koeicda.dll	0X10001080	find_mp3_service_window
+Koeicda.dll	0X100010F0	cdaudio_pause
+Koeicda.dll	0X10001110	cdaudio_play_track
+Koeicda.dll	0X10001140	cdaudio_resume
+Koeicda.dll	0X10001160	cdaudio_stop
+Koeicda.dll	0X10001180	cdaudio_unsupported_export

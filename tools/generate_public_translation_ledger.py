@@ -11,7 +11,10 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / 'reference' / 'manifests' / 'translation-ledger.tsv'
+DLL_EVIDENCE = ROOT / 'reference' / 'manifests' / 'dll-translation-ledger.tsv'
 NAMES = ROOT / 'reference' / 'manifests' / 'readable-function-addresses.tsv'
+DLL_NAMES = (
+    ROOT / 'reference' / 'manifests' / 'dll-readable-function-addresses.tsv')
 PROSE_NAMES = ROOT / 'reference' / 'manifests' / 'function-prose-names.tsv'
 OUTPUT = ROOT / 'translations' / 'implementations.tsv'
 FUNCTION_ADDRESS = re.compile(r'\b0x([0-9A-Fa-f]{5,8})\b')
@@ -26,10 +29,20 @@ def read_evidence() -> dict[str, dict[str, str]]:
         rows = csv.DictReader(stream, delimiter='\t')
         if rows.fieldnames != ['address', 'state', 'source', 'behaviour']:
             raise ValueError('unexpected native evidence ledger columns')
-        return {
+        evidence = {
             normalise_address(row['address']): row
             for row in rows
         }
+    with DLL_EVIDENCE.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != [
+                'module', 'address', 'state', 'source', 'behaviour']:
+            raise ValueError('unexpected DLL evidence ledger columns')
+        evidence.update({
+            f"{row['module']}::{normalise_address(row['address'])}": row
+            for row in rows
+        })
+    return evidence
 
 
 def read_names() -> list[tuple[str, str]]:
@@ -37,10 +50,20 @@ def read_names() -> list[tuple[str, str]]:
         rows = csv.DictReader(stream, delimiter='\t')
         if rows.fieldnames != ['address', 'name']:
             raise ValueError('unexpected readable-function name columns')
-        return [
+        names = [
             (normalise_address(row['address']), row['name'])
             for row in rows
         ]
+    with DLL_NAMES.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['module', 'address', 'name']:
+            raise ValueError('unexpected DLL readable-function name columns')
+        names.extend(
+            (f"{row['module']}::{normalise_address(row['address'])}",
+             row['name'])
+            for row in rows
+        )
+    return names
 
 
 def read_prose_names() -> dict[str, str]:

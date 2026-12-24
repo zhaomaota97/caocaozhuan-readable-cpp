@@ -44,6 +44,7 @@ add_library(caocao_core
   src/native/runtime_error_report.cpp
   src/native/exception_filter.cpp
   src/native/process_startup.cpp
+  src/native/koeicda_cd_audio.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -7011,6 +7012,18 @@ if(BUILD_TESTING)
   add_executable(process_startup_probe
     tests/support/process_startup_probe.cpp)
   target_link_libraries(process_startup_probe PRIVATE caocao_core)
+
+  add_executable(koeicda_cd_audio_test tests/koeicda_cd_audio_test.cpp)
+  target_link_libraries(koeicda_cd_audio_test PRIVATE caocao_core)
+  target_compile_definitions(koeicda_cd_audio_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME koeicda_cd_audio COMMAND koeicda_cd_audio_test)
+
+  add_executable(koeicda_cd_audio_probe
+    tests/support/koeicda_cd_audio_probe.cpp)
+  target_link_libraries(koeicda_cd_audio_probe PRIVATE caocao_core)
+
+  add_executable(dll_module_host tests/support/dll_module_host.cpp)
 
   add_executable(packed_configuration_override_test
     tests/packed_configuration_override_test.cpp)
