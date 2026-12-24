@@ -10009,6 +10009,27 @@ python tools\run_exception_register_bridge_differential.py `
   --output verification\exception-register-bridge.json
 ```
 
+The C++ catch-object pointer adjustment primitive `indexed_member_address`
+(`0x004826F0`) is differential-verified
+with eight native snapshots. Both probes construct a 32-bit object whose
+selected dword points into a controlled virtual-base table, then compare only
+the pointer delta so process-local absolute addresses cannot create false
+differences.
+
+Coverage includes negative virtual-base indices, zero and positive base
+offsets, zero and positive table displacements, signed negative displacements,
+32-bit address wrapping and all-ones values. All snapshots match with output
+SHA-256
+`541a13f26e111f5bb6bec45ec970961c21316f549aa1619976b3283a6577a785`.
+
+```powershell
+python tools\run_adjust_cpp_exception_object_pointer_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\adjust_cpp_exception_object_pointer_probe.exe `
+  --output verification\adjust-cpp-exception-object-pointer.json
+```
+
 The C++ exception-object destructor primitive `destruct_cpp_exception_object`
 (`0x00482670`) is differential-verified with eight native snapshots. The
 harness builds a synthetic exception record and type descriptor, installs a

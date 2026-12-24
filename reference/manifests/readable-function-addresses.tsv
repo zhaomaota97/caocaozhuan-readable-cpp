@@ -1387,3 +1387,4 @@ address	name
 0X00424513	initialize_same_side_action_candidates
 0X00423B2F	initialize_selected_action_display
 0X00482670	destruct_cpp_exception_object
+0X004826F0	indexed_member_address

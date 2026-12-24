@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "adjust-cpp-exception-object-pointer",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "56d4b510fccf72f5c1eb2e2e59506d69bfc57e533e11bb4eff49f4b34d6f416a",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "541a13f26e111f5bb6bec45ec970961c21316f549aa1619976b3283a6577a785",
+  "functions": [
+    "0x004826F0"
+  ]
+}

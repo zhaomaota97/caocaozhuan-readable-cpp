@@ -8889,6 +8889,20 @@ if(BUILD_TESTING)
   target_include_directories(destruct_cpp_exception_object_probe
     PRIVATE tests/support)
 
+  add_executable(adjust_cpp_exception_object_pointer_test
+    tests/adjust_cpp_exception_object_pointer_test.cpp)
+  target_link_libraries(adjust_cpp_exception_object_pointer_test
+    PRIVATE caocao_core)
+  add_test(NAME adjust_cpp_exception_object_pointer
+    COMMAND adjust_cpp_exception_object_pointer_test)
+
+  add_executable(adjust_cpp_exception_object_pointer_probe
+    tests/support/adjust_cpp_exception_object_pointer_probe.cpp)
+  target_link_libraries(adjust_cpp_exception_object_pointer_probe
+    PRIVATE caocao_core)
+  target_include_directories(adjust_cpp_exception_object_pointer_probe
+    PRIVATE tests/support)
+
   add_executable(runtime_adjustor_thunk_probe
     tests/support/runtime_adjustor_thunk_probe.cpp)
   target_link_libraries(runtime_adjustor_thunk_probe PRIVATE caocao_core)

@@ -195,6 +195,15 @@ action pointer, score, class byte, maximum, weight and enabled dword matches the
 shipped executable. Output SHA-256 is
 `4693f458a2696644c83ce585f0a6cd6f01183eb68bb2ff1b874c941a116227b3`.
 
+The C++ catch-object pointer adjustment primitive `indexed_member_address`
+passes eight native snapshots. It adds
+the non-virtual base offset, then for a nonnegative virtual-base index reads
+the base pointer from the object, loads a signed displacement through that
+pointer and adds both values with native 32-bit wrapping. Coverage includes
+negative indices, zero and positive offsets and displacements, negative values,
+address wrap and all-ones inputs. Output SHA-256 is
+`541a13f26e111f5bb6bec45ec970961c21316f549aa1619976b3283a6577a785`.
+
 The C++ exception-object destructor dispatch primitive
 `destruct_cpp_exception_object` passes eight native snapshots. It reads the
 destructor from the type descriptor at `ExceptionInformation[2] + 4`, passes
