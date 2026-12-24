@@ -54,6 +54,7 @@ add_library(caocao_core
   src/native/autodll_locale_cleanup.cpp
   src/native/autodll_thread_cleanup.cpp
   src/native/autodll_runtime_exit.cpp
+  src/native/autodll_hook_worker.cpp
   src/native/autodll_runtime_diagnostics.cpp
   src/native/autodll_runtime_banner.cpp
   src/native/autodll_exception_context.cpp
@@ -7394,6 +7395,17 @@ if(BUILD_TESTING)
   add_executable(autodll_runtime_exit_probe
     tests/support/autodll_runtime_exit_probe.cpp)
   target_link_libraries(autodll_runtime_exit_probe PRIVATE caocao_core)
+
+  add_executable(autodll_hook_worker_test
+    tests/autodll_hook_worker_test.cpp)
+  target_link_libraries(autodll_hook_worker_test PRIVATE caocao_core)
+  add_test(NAME autodll_hook_worker
+    COMMAND autodll_hook_worker_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_hook_worker.tsv)
+
+  add_executable(autodll_hook_worker_probe
+    tests/support/autodll_hook_worker_probe.cpp)
+  target_link_libraries(autodll_hook_worker_probe PRIVATE caocao_core)
 
   add_executable(autodll_stack_probe_test
     tests/autodll_stack_probe_test.cpp)

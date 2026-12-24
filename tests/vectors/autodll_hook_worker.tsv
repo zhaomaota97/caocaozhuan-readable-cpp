@@ -1,0 +1,6 @@
+name	enabled	module_handle	hook_result	thread_result
+disabled	0	12345678	1111	2222
+hook-failure	1	12345678	0	2222
+thread-failure	1	12345678	1111	0
+success	1	89abcdef	1111	2222
+disabled-null	0	0	0	0
