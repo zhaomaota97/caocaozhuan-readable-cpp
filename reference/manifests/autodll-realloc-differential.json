@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-realloc",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "e5836901fc70523d76fdb820c87c0187c21a270744d775a99762432e1d108f43",
+  "vectorCount": 16,
+  "outputSha256": "bfcfecaca33384e821beddeff23c364f48e7419ead8c3a9b523e132e0f228de4",
+  "functions": [
+    "0x100048BC"
+  ]
+}

@@ -140,6 +140,7 @@ AutoDLL.dll	0X10003147	initialize_autodll_character_state
 AutoDLL.dll	0X10003C88	call_autodll_new_handler
 AutoDLL.dll	0X10003E52	allocate_autodll_with_new_handler
 AutoDLL.dll	0X100048B3	autodll_thread_error_record
+AutoDLL.dll	0X100048BC	reallocate_autodll_memory
 AutoDLL.dll	0X100017B0	initialize_autodll_object
 AutoDLL.dll	0X1000228E	select_autodll_startup_mode
 AutoDLL.dll	0X10002AA5	convert_autodll_exception_status

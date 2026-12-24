@@ -1,0 +1,17 @@
+name	memory_present	size	heap_mode	old_size	threshold	new_handler_mode	region_present	refind_region_present	resize_result	heap_realloc_results	heap_alloc_results	small_alloc_results	new_handler_results
+null-input	0	00000040	2	00000000	00000100	0	0	0	0	-	-	-	-
+zero-size	1	00000000	2	00000080	00000100	0	0	0	0	-	-	-	-
+direct-success	1	00000045	2	00000080	00000100	0	0	0	0	1	-	-	-
+direct-fail-disabled	1	00000045	2	00000080	00000100	0	0	0	0	0	-	-	-
+direct-handler-reject	1	00000045	2	00000080	00000100	1	0	0	0	0	-	-	0
+direct-handler-retry	1	00000045	2	00000080	00000100	1	0	0	0	0,1	-	-	1
+oversize-disabled	1	ffffffe1	2	00000080	00000100	0	0	0	0	-	-	-	-
+small-no-region	1	00000045	3	00000080	00000100	0	0	0	0	1	-	-	-
+small-region-resize	1	00000080	3	00000080	00000100	0	1	0	1	-	-	-	-
+small-copy-refind	1	00000070	3	000000c0	00000100	0	1	1	0	-	-	1	-
+small-above-threshold	1	00000145	3	00000180	00000100	0	1	0	0	-	1	-	-
+small-copy-fallback	1	00000070	3	000000c0	00000100	0	1	0	0	-	1	0	-
+small-refind-zero	1	00000070	3	000000c0	00000100	0	1	0	0	-	-	1	-
+small-handler-retry	1	00000045	3	00000080	00000100	1	0	0	0	0,1	-	-	1
+small-oversize-disabled	1	ffffffe1	3	00000080	00000100	0	1	0	0	-	-	-	-
+small-oversize-retry	1	ffffffe1	3	00000080	00000100	1	1	0	0	-	-	-	1

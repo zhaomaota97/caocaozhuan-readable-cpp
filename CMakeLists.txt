@@ -73,6 +73,7 @@ add_library(caocao_core
   src/native/autodll_small_block_heap.cpp
   src/native/autodll_runtime_heap.cpp
   src/native/autodll_runtime_allocator.cpp
+  src/native/autodll_realloc.cpp
   src/native/autodll_calloc.cpp
   src/native/autodll_free.cpp
   src/native/autodll_io_init.cpp
@@ -7631,6 +7632,16 @@ if(BUILD_TESTING)
 
   add_executable(autodll_free_probe tests/support/autodll_free_probe.cpp)
   target_link_libraries(autodll_free_probe PRIVATE caocao_core)
+
+  add_executable(autodll_realloc_test tests/autodll_realloc_test.cpp)
+  target_link_libraries(autodll_realloc_test PRIVATE caocao_core)
+  add_test(NAME autodll_realloc
+    COMMAND autodll_realloc_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_realloc.tsv)
+
+  add_executable(autodll_realloc_probe
+    tests/support/autodll_realloc_probe.cpp)
+  target_link_libraries(autodll_realloc_probe PRIVATE caocao_core)
 
   add_executable(dll_module_host tests/support/dll_module_host.cpp)
 
