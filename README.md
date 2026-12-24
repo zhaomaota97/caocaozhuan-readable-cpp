@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-three of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-four of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 125 functions: 108 in `AutoDLL.dll` and 17 in
+The remaining inventory is 124 functions: 108 in `AutoDLL.dll` and 16 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -201,6 +201,21 @@ python tools\run_koeicda_security_error_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_security_error_probe.exe `
   --output reference\manifests\koeicda-security-error-differential.json
+```
+
+The Koeicda environment-string suite contains eleven native snapshots. It
+verifies successful Wide conversion, ANSI fallback with and without
+`ERROR_CALL_NOT_IMPLEMENTED`, both cached modes, an unavailable cached Wide
+block, an invalid cached mode, both conversion failures and both allocation
+failures. All snapshots match with output SHA-256
+`e12019655c33101c468fe613ccf61b15e5b9d02ee9e32e46bdb3a2a152c01bb6`.
+
+```powershell
+python tools\run_koeicda_environment_strings_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_environment_strings_probe.exe `
+  --output reference\manifests\koeicda-environment-strings-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is

@@ -96,3 +96,4 @@ Koeicda.dll	0X10002E37	set_multibyte_code_page
 Koeicda.dll	0X100041C2	local_unwind2_koeicda
 Koeicda.dll	0X10004497	show_koeicda_crt_message_box
 Koeicda.dll	0X10005733	handle_security_error
+Koeicda.dll	0X10001F1F	convert_koeicda_environment_strings
