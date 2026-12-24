@@ -1,0 +1,7 @@
+name	environment_hex	expected
+empty	00	name=empty trace=alloc:4;free-env; argv=null env=null
+two-entries	413d3100423d320000	name=two-entries trace=alloc:12;alloc:4;alloc:4;free-env; argv=413d31,423d32 env=null
+hidden-first	3d433a3d433a5c7800413d310000	name=hidden-first trace=alloc:8;alloc:4;free-env; argv=413d31 env=null
+hidden-middle	413d31003d583d5900423d320000	name=hidden-middle trace=alloc:12;alloc:4;alloc:4;free-env; argv=413d31,423d32 env=null
+empty-value	583d0000	name=empty-value trace=alloc:8;alloc:3;free-env; argv=583d env=null
+all-hidden	3d413d31003d423d320000	name=all-hidden trace=alloc:4;free-env; argv=null env=null

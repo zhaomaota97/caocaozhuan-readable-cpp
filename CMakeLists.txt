@@ -37,6 +37,7 @@ add_library(caocao_core
   src/native/packed_effect_event.cpp
   src/native/small_map_window_procedure.cpp
   src/native/command_line_tokenizer.cpp
+  src/native/environment_argument_table.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -6928,6 +6929,18 @@ if(BUILD_TESTING)
   add_executable(command_line_tokenizer_probe
     tests/support/command_line_tokenizer_probe.cpp)
   target_link_libraries(command_line_tokenizer_probe PRIVATE caocao_core)
+
+  add_executable(environment_argument_table_test
+    tests/environment_argument_table_test.cpp)
+  target_link_libraries(environment_argument_table_test PRIVATE caocao_core)
+  target_compile_definitions(environment_argument_table_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME environment_argument_table
+    COMMAND environment_argument_table_test)
+
+  add_executable(environment_argument_table_probe
+    tests/support/environment_argument_table_probe.cpp)
+  target_link_libraries(environment_argument_table_probe PRIVATE caocao_core)
 
   add_executable(packed_configuration_override_test
     tests/packed_configuration_override_test.cpp)

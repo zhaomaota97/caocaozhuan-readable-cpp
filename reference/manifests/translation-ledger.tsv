@@ -1073,6 +1073,7 @@ address	state	source	behaviour
 0x00482940	differential-verified	src/native/startup_heap.cpp	Return a managed page block or release an external private-heap block
 0x00482A20	differential-verified	src/native/startup_heap.cpp	Reallocate a private-heap block through page, HeapReAlloc or HeapAlloc paths
 0x00482BC0	differential-verified	src/native/startup_heap.cpp	Return a managed block size from its header or an external block size from HeapSize
+0x00482FD0	differential-verified	src/native/environment_argument_table.cpp	Count visible environment entries while skipping every entry whose first byte is '=', allocate one dword slot per visible entry plus a null terminator, copy each complete visible entry including its terminating NUL into an independent allocation, then release the original environment block, clear its global pointer and terminate the argument vector with null. Allocation failures request runtime message 9
 0x00484010	differential-verified	src/native/startup_heap.cpp	Release a heap region and unlink a dynamic metadata descriptor
 0x00484070	differential-verified	src/native/startup_heap.cpp	Decommit empty pages in the configured region and limit
 0x00484140	differential-verified	src/native/startup_heap.cpp	Locate the page block header for a private-heap pointer
