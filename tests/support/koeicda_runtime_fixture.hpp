@@ -112,6 +112,8 @@ inline std::uint32_t lock_init_failure_index = 0xFFFFFFFFU;
 inline std::uint32_t tls_alloc_result = 0xFFFFFFFFU;
 inline std::uint32_t critical_procedure_present = 1;
 inline std::uint32_t small_block_alloc_result = 0xFFFFFFFFU;
+inline std::uint32_t heap_realloc_result = 0;
+inline std::uint32_t virtual_alloc_result = 0;
 
 inline std::uint32_t lock_section_event_offset(void* section) noexcept;
 
@@ -279,6 +281,31 @@ inline void* __cdecl record_heap_allocate(
                                                          result));
 }
 
+inline void* __cdecl record_heap_reallocate(
+    void*, std::uint32_t flags, void* memory,
+    std::size_t size) noexcept {
+  const auto offset = reinterpret_cast<std::uintptr_t>(memory) -
+                      reinterpret_cast<std::uintptr_t>(buffer.data());
+  add_event("heap-realloc:" + hex32(flags) + ':' +
+            hex32(static_cast<std::uint32_t>(offset)) + ':' +
+            hex32(static_cast<std::uint32_t>(size)));
+  return heap_realloc_result != 0 && heap_realloc_result < buffer.size()
+             ? buffer.data() + heap_realloc_result
+             : reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                   heap_realloc_result));
+}
+
+inline void* __cdecl record_virtual_allocate(
+    void*, std::size_t size, std::uint32_t allocation_type,
+    std::uint32_t protection) noexcept {
+  add_event("virtual-alloc:" + hex32(static_cast<std::uint32_t>(size)) + ':' +
+            hex32(allocation_type) + ':' + hex32(protection));
+  return virtual_alloc_result != 0 && virtual_alloc_result < buffer.size()
+             ? buffer.data() + virtual_alloc_result
+             : reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                   virtual_alloc_result));
+}
+
 inline void* __cdecl record_locale_update() noexcept {
   add_event("locale-update");
   return buffer.data() + locale_result_offset;
@@ -292,6 +319,32 @@ inline std::string small_heap_state_text(
          ":current=" + (heap.current_group ? "1" : "0") +
          ":size=" + hex32(heap.region_size) +
          ":capacity=" + hex32(heap.group_capacity);
+}
+
+inline std::string small_region_state_text() {
+  const auto& heap = caocao::native::koeicda_crt_dependencies()
+                         .small_block_heap;
+  const auto index = heap.region_count == 0 ? 0 : heap.region_count - 1;
+  auto* entry = static_cast<const std::uint8_t*>(heap.allocation) + index * 0x14;
+  std::array<std::uint32_t, 5> fields{};
+  std::memcpy(fields.data(), entry, sizeof(fields));
+  const auto pointer_offset = [](const void* pointer) {
+    return pointer == nullptr ? std::string("null") : hex32(
+        static_cast<std::uint32_t>(
+            reinterpret_cast<std::uintptr_t>(pointer) -
+            reinterpret_cast<std::uintptr_t>(buffer.data())));
+  };
+  const auto field_offset = [](std::uint32_t value) {
+    return value == 0 ? std::string("null") : hex32(value - static_cast<
+        std::uint32_t>(reinterpret_cast<std::uintptr_t>(buffer.data())));
+  };
+  return "region-state:count=" + hex32(heap.region_count) +
+         ":capacity=" + hex32(heap.group_capacity) +
+         ":table=" + pointer_offset(heap.allocation) +
+         ":entry=" + pointer_offset(entry) +
+         ":first=" + hex32(fields[0]) + ":second=" + hex32(fields[1]) +
+         ":free=" + hex32(fields[2]) + ":region=" + field_offset(fields[3]) +
+         ":descriptor=" + field_offset(fields[4]);
 }
 
 inline std::string environment_pointer_text(const void* pointer) {
@@ -829,6 +882,25 @@ inline void call_operation(const std::string& operation) {
   } else if (operation == "smallHeapState") {
     add_event(small_heap_state_text(
         koeicda_crt_dependencies().small_block_heap));
+  } else if (operation.rfind("setRegionState:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(15), 16, ':');
+    if (fields.size() != 3) {
+      throw std::runtime_error("invalid small-region state vector");
+    }
+    auto& heap = koeicda_crt_dependencies().small_block_heap;
+    heap.region_count = fields[0];
+    heap.group_capacity = fields[1];
+    heap.allocation = buffer.data() + fields[2];
+  } else if (operation.rfind("setHeapReallocResult:", 0) == 0) {
+    heap_realloc_result = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(21), nullptr, 16));
+  } else if (operation.rfind("setVirtualAllocResult:", 0) == 0) {
+    virtual_alloc_result = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(22), nullptr, 16));
+  } else if (operation == "newSmallRegion") {
+    add_optional_buffer_result(allocate_small_block_region());
+  } else if (operation == "regionState") {
+    add_event(small_region_state_text());
   } else if (operation.rfind("smallBlocks:", 0) == 0) {
     koeicda_runtime_dependencies().small_blocks = {
         static_cast<std::uint32_t>(std::stoul(
@@ -1160,6 +1232,8 @@ inline std::string run(const RuntimeVector& vector) {
   detail::tls_alloc_result = 0xFFFFFFFFU;
   detail::critical_procedure_present = 1;
   detail::small_block_alloc_result = 0xFFFFFFFFU;
+  detail::heap_realloc_result = 0;
+  detail::virtual_alloc_result = 0;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -1184,6 +1258,10 @@ inline std::string run(const RuntimeVector& vector) {
       &detail::record_runtime_process_exit;
   koeicda_crt_dependencies().exit_process = &detail::record_process_exit;
   koeicda_crt_dependencies().heap_allocate = &detail::record_heap_allocate;
+  koeicda_crt_dependencies().heap_reallocate =
+      &detail::record_heap_reallocate;
+  koeicda_crt_dependencies().virtual_allocate =
+      &detail::record_virtual_allocate;
   koeicda_crt_dependencies().heap_handle =
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345000U));
   koeicda_crt_dependencies().update_locale_locked =

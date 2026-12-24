@@ -35,6 +35,12 @@ using KoeicdaRuntimeProcedureEntry = void*(__cdecl*)(
     void* module, const char* name) noexcept;
 using KoeicdaHeapAllocateEntry = void*(__cdecl*)(
     void* heap, std::uint32_t flags, std::size_t size) noexcept;
+using KoeicdaHeapReallocateEntry = void*(__cdecl*)(
+    void* heap, std::uint32_t flags, void* memory,
+    std::size_t size) noexcept;
+using KoeicdaVirtualAllocateEntry = void*(__cdecl*)(
+    void* address, std::size_t size, std::uint32_t allocation_type,
+    std::uint32_t protection) noexcept;
 using KoeicdaLocaleUpdateEntry = void*(__cdecl*)() noexcept;
 using KoeicdaPreinitializerEntry = void(__cdecl*)(int mode) noexcept;
 using KoeicdaInitializerEntry = int(__cdecl*)() noexcept;
@@ -108,6 +114,8 @@ struct KoeicdaCrtDependencies {
   KoeicdaProcessExitEntry invoke_runtime_process_exit;
   KoeicdaProcessExitEntry exit_process;
   KoeicdaHeapAllocateEntry heap_allocate;
+  KoeicdaHeapReallocateEntry heap_reallocate;
+  KoeicdaVirtualAllocateEntry virtual_allocate;
   void* heap_handle;
   KoeicdaLocaleUpdateEntry update_locale_locked;
   KoeicdaSmallBlockHeapState small_block_heap;
@@ -206,6 +214,10 @@ void* __cdecl update_locale_information() noexcept;
 // heap descriptor.
 std::uint32_t __cdecl initialize_small_block_heap(
     std::uint32_t region_size) noexcept;
+
+// Native entry 0x10003330: grow the region-table capacity when full, allocate
+// one 0x41C4-byte descriptor and a 1 MiB virtual region, then append the region.
+void* __cdecl allocate_small_block_region() noexcept;
 
 // Native entry 0x10001478: run the preinitializer, the three ordered C
 // initializers, register the fixed atexit finalizer and run two finalizers.

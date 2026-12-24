@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred twenty-four of 2,968 behaviour-bearing native
+Two thousand eight hundred twenty-five of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 144 functions: 108 in `AutoDLL.dll` and 36 in
+The remaining inventory is 143 functions: 108 in `AutoDLL.dll` and 35 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -110,14 +110,16 @@ also corrected the heap layout: type is at `0x10008920`, version is at
 `cb38eb85e5bfeb521cbf6d4c026945249f53d1fcdc2d2255a591973057a0aacb`.
 
 The seven-slot monetary locale release at `0x10004B0E`, the locked exit-handler append at
-`0x10002805`, and the process-environment conversion at `0x10001C4A` are differential-verified.
+`0x10002805`, the process-environment conversion at `0x10001C4A`, and the small-block region
+append at `0x10003330` are differential-verified.
 Native execution corrected the monetary pointer layout, which begins at allocation offset
 `0x0C`, and the exit-handler call convention, whose handler arrives in `EDI`. The environment
 suite proves first-use multibyte initialization, assignment filtering, stable source ordering,
 pointer-table and string-allocation failure retention, original-block release only after a
-complete conversion, and the initialized flag transition. The expanded Koeicda runtime suite
-now matches 168 native snapshots. Output SHA-256 is
-`09872de41fe5ca23b5020273b194124a11b30f96127f9987174dc3b27c0e3760`.
+complete conversion, and the initialized flag transition. The region vectors cover table growth,
+descriptor and virtual-allocation failure cleanup, sentinel initialization and append ordering.
+The expanded Koeicda runtime suite now matches 173 native snapshots. Output SHA-256 is
+`4cc5d84acb2b46047cdecafc3f0ac85b4b63fd49c827e328795d8234625da80c`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

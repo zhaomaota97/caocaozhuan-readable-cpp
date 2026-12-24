@@ -70,6 +70,16 @@ void* __cdecl default_heap_allocate(
   return std::calloc(1, size);
 }
 
+void* __cdecl default_heap_reallocate(
+    void*, std::uint32_t, void* memory, std::size_t size) noexcept {
+  return std::realloc(memory, size);
+}
+
+void* __cdecl default_virtual_allocate(
+    void*, std::size_t size, std::uint32_t, std::uint32_t) noexcept {
+  return std::calloc(1, size);
+}
+
 void* __cdecl default_update_locale_locked() noexcept {
   return nullptr;
 }
@@ -188,6 +198,8 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_invoke_runtime_process_exit,
     &default_process_exit,
     &default_heap_allocate,
+    &default_heap_reallocate,
+    &default_virtual_allocate,
     nullptr,
     &default_update_locale_locked,
     {},
@@ -393,6 +405,45 @@ std::uint32_t __cdecl initialize_small_block_heap(
   heap.region_size = region_size;
   heap.group_capacity = 0x10;
   return 1;
+}
+
+// 0x10003330 appends one small-block region. A full region table is first
+// enlarged by sixteen entries; descriptor or virtual-allocation failure leaves
+// the region count unchanged and releases any descriptor already allocated.
+void* __cdecl allocate_small_block_region() noexcept {
+  auto& heap = dependencies.small_block_heap;
+  if (heap.region_count == heap.group_capacity) {
+    const std::uint32_t size =
+        (heap.group_capacity * 5U + 0x50U) * 4U;
+    auto* allocation = static_cast<std::uint8_t*>(
+        dependencies.heap_reallocate(
+            dependencies.heap_handle, 0, heap.allocation, size));
+    if (allocation == nullptr) return nullptr;
+    heap.group_capacity += 0x10U;
+    heap.allocation = allocation;
+  }
+
+  const auto entry_offset = heap.region_count * 0x14U;
+  auto* entry = static_cast<std::uint8_t*>(heap.allocation) + entry_offset;
+  auto* descriptor = dependencies.heap_allocate(
+      dependencies.heap_handle, 8, 0x41C4);
+  std::memcpy(entry + 0x10, &descriptor, sizeof(descriptor));
+  if (descriptor == nullptr) return nullptr;
+
+  auto* region = dependencies.virtual_allocate(
+      nullptr, 0x100000, 0x2000, 4);
+  std::memcpy(entry + 0x0C, &region, sizeof(region));
+  if (region == nullptr) {
+    dependencies.free_heap(dependencies.heap_handle, 0, descriptor);
+    return nullptr;
+  }
+
+  const std::uint32_t missing = 0xFFFFFFFFU;
+  std::memcpy(entry + 8, &missing, sizeof(missing));
+  std::memset(entry, 0, 8);
+  ++heap.region_count;
+  std::memcpy(descriptor, &missing, sizeof(missing));
+  return entry;
 }
 
 // 0x10001478 invokes the optional preinitializer, stops at the first failing

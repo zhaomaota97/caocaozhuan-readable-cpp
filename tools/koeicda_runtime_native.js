@@ -43,6 +43,8 @@ let lockInitFailureIndex = 0xffffffff;
 let tlsAllocResult = 0xffffffff;
 let criticalProcedurePresent = 1;
 let smallBlockAllocResult = 0xffffffff;
+let heapReallocResult = 0;
+let virtualAllocResult = 0;
 let lockEntryStubInstalled = false;
 let unlockEntryStubInstalled = false;
 let lockAllocationMode = false;
@@ -175,6 +177,19 @@ const heapAllocate = new NativeCallback((heap, flags, size) => {
   return result !== 0 && result < currentBufferSize
       ? currentBuffer.add(result) : ptr(result);
 }, 'pointer', ['pointer', 'uint32', 'uint32'], 'stdcall');
+const heapReallocate = new NativeCallback((heap, flags, memory, size) => {
+  addEvent('heap-realloc:' + hex32(flags) + ':' +
+           hex32(memory.sub(currentBuffer).toInt32()) + ':' + hex32(size));
+  return heapReallocResult !== 0 && heapReallocResult < currentBufferSize
+      ? currentBuffer.add(heapReallocResult) : ptr(heapReallocResult);
+}, 'pointer', ['pointer', 'uint32', 'pointer', 'uint32'], 'stdcall');
+const virtualAllocate = new NativeCallback(
+    (address, size, allocationType, protection) => {
+  addEvent('virtual-alloc:' + hex32(size) + ':' +
+           hex32(allocationType) + ':' + hex32(protection));
+  return virtualAllocResult !== 0 && virtualAllocResult < currentBufferSize
+      ? currentBuffer.add(virtualAllocResult) : ptr(virtualAllocResult);
+}, 'pointer', ['pointer', 'uint32', 'uint32', 'uint32'], 'stdcall');
 const processEnvironmentAllocate = new NativeCallback(size => {
   addEvent('allocate:' + hex32(size));
   const index = allocationIndex++;
@@ -568,6 +583,8 @@ const appendOnexit = new NativeFunction(
     appendOnexitThunk, 'uint32', ['uint32'], 'mscdecl');
 const initializeProcessEnvironment = new NativeFunction(
     base.add(0x1c4a), 'int', [], 'mscdecl');
+const allocateSmallBlockRegion = new NativeFunction(
+    base.add(0x3330), 'pointer', [], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -592,7 +609,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 koeicdaMemorySize, releaseLocaleNumeric,
                 koeicdaAnsiCodePage, releaseLocaleMonetary,
                 appendOnexitThunk, appendOnexit,
-                initializeProcessEnvironment, processEnvironmentAllocate);
+                initializeProcessEnvironment, processEnvironmentAllocate,
+                allocateSmallBlockRegion, heapReallocate, virtualAllocate);
 
 try {
   const heap = base.add(0x8920);
@@ -634,6 +652,8 @@ try {
   const processExitSlot = base.add(0x601c);
   const heapAllocSlot = base.add(0x604c);
   const heapFreeSlot = base.add(0x6048);
+  const heapReallocSlot = base.add(0x60a4);
+  const virtualAllocSlot = base.add(0x60a0);
   const heapSizeSlot = base.add(0x60bc);
   const getLocaleInfoSlot = base.add(0x60c0);
   const heapDestroySlot = base.add(0x6078);
@@ -716,6 +736,25 @@ try {
              ':current=' + (smallHeapCurrent.readPointer().isNull() ? '0' : '1') +
              ':size=' + hex32(smallHeapRegionSize.readU32()) +
              ':capacity=' + hex32(smallHeapCapacity.readU32()));
+  }
+
+  function addSmallRegionState() {
+    const count = smallHeapRegionCount.readU32();
+    const table = smallHeapAllocation.readPointer();
+    const index = count === 0 ? 0 : count - 1;
+    const entry = table.add(index * 0x14);
+    const offset = pointer => pointer.isNull() ? 'null' :
+        hex32(pointer.sub(currentBuffer).toInt32());
+    const fieldOffset = value => value === 0 ? 'null' :
+        hex32((value - currentBuffer.toInt32()) >>> 0);
+    addEvent('region-state:count=' + hex32(count) +
+             ':capacity=' + hex32(smallHeapCapacity.readU32()) +
+             ':table=' + offset(table) + ':entry=' + offset(entry) +
+             ':first=' + hex32(entry.readU32()) +
+             ':second=' + hex32(entry.add(4).readU32()) +
+             ':free=' + hex32(entry.add(8).readU32()) +
+             ':region=' + fieldOffset(entry.add(12).readU32()) +
+             ':descriptor=' + fieldOffset(entry.add(16).readU32()));
   }
 
   function environmentPointerText(pointer) {
@@ -848,6 +887,29 @@ try {
       smallHeapRegionSize.writeU32(parseInt(operation.slice(15), 16) >>> 0);
     } else if (operation.startsWith('setSbhAlloc:')) {
       smallBlockAllocResult = parseInt(operation.slice(12), 16) >>> 0;
+    } else if (operation.startsWith('setRegionState:')) {
+      const fields = operation.slice(15).split(':').map(
+          value => parseInt(value, 16) >>> 0);
+      smallHeapRegionCount.writeU32(fields[0]);
+      smallHeapCapacity.writeU32(fields[1]);
+      smallHeapAllocation.writePointer(currentBuffer.add(fields[2]));
+    } else if (operation.startsWith('setHeapReallocResult:')) {
+      heapReallocResult = parseInt(operation.slice(21), 16) >>> 0;
+    } else if (operation.startsWith('setVirtualAllocResult:')) {
+      virtualAllocResult = parseInt(operation.slice(22), 16) >>> 0;
+    } else if (operation === 'newSmallRegion') {
+      callWithPatchedPointer(heapReallocSlot, heapReallocate, () => {
+        callWithPatchedPointer(heapAllocSlot, heapAllocate, () => {
+          callWithPatchedPointer(heapFreeSlot, freeHeap, () => {
+            callWithPatchedPointer(virtualAllocSlot, virtualAllocate, () => {
+              addOptionalBufferResult(currentBuffer,
+                                      allocateSmallBlockRegion());
+            });
+          });
+        });
+      });
+    } else if (operation === 'regionState') {
+      addSmallRegionState();
     } else if (operation.startsWith('setMsizeMode:')) {
       nativeHeapMode.writeU32(parseInt(operation.slice(13), 16) >>> 0);
     } else if (operation.startsWith('setMsizeResult:')) {
@@ -1073,6 +1135,8 @@ try {
     smallHeapRegionSize.writeU32(0);
     smallHeapCurrent.writePointer(ptr(0));
     smallHeapCapacity.writeU32(0);
+    heapReallocResult = 0;
+    virtualAllocResult = 0;
     cinitPreinitializerSlot.writePointer(ptr(0));
     for (const entry of cinitEntries) entry.writePointer(ptr(0));
     for (const entry of cinitFinalizers) entry.writePointer(ptr(0));
