@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-multithreading",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "dda7470186a463c79d1bdfb5ff0368f59bf47617777b06acf89dbc4f6311b863",
+  "vectorCount": 7,
+  "outputSha256": "d57cb836305096acad90f858e53c7c2a939c5fac66b292c890f51799b3ab68df",
+  "functions": [
+    "0x100017E5"
+  ]
+}

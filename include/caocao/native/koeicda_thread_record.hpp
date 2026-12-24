@@ -8,7 +8,11 @@ namespace caocao::native {
 struct KoeicdaLocaleInfo;
 
 struct KoeicdaThreadRecord {
-  std::uint8_t reserved_00[0x24];
+  std::uint32_t thread_id;
+  std::uint32_t thread_handle;
+  std::uint8_t reserved_08[0x0C];
+  std::uint32_t random_seed;
+  std::uint8_t reserved_18[0x0C];
   void* owned_24;
   std::uint8_t reserved_28[4];
   void* owned_2c;
@@ -27,6 +31,9 @@ struct KoeicdaThreadRecord {
 };
 
 static_assert(offsetof(KoeicdaThreadRecord, owned_24) == 0x24);
+static_assert(offsetof(KoeicdaThreadRecord, thread_id) == 0x00);
+static_assert(offsetof(KoeicdaThreadRecord, thread_handle) == 0x04);
+static_assert(offsetof(KoeicdaThreadRecord, random_seed) == 0x14);
 static_assert(offsetof(KoeicdaThreadRecord, owned_2c) == 0x2C);
 static_assert(offsetof(KoeicdaThreadRecord, owned_34) == 0x34);
 static_assert(offsetof(KoeicdaThreadRecord, owned_3c) == 0x3C);
