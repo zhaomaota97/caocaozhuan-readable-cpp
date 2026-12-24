@@ -357,6 +357,7 @@ add_library(caocao_core
   src/native/run_startup_interaction_loop.cpp
   src/native/initialize_action_visual_layout.cpp
   src/native/initialize_action_slot_layout.cpp
+  src/native/prepare_action_choice_presentation.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
   src/native/scene_resource_selection.cpp
@@ -3863,6 +3864,23 @@ if(BUILD_TESTING)
   add_test(NAME initialize_action_visual_layout
     COMMAND initialize_action_visual_layout_test
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/initialize_action_visual_layout.tsv)
+
+  add_executable(prepare_action_choice_presentation_test
+    tests/prepare_action_choice_presentation_test.cpp)
+  target_link_libraries(prepare_action_choice_presentation_test
+    PRIVATE caocao_core)
+  target_include_directories(prepare_action_choice_presentation_test
+    PRIVATE tests/support)
+  add_test(NAME prepare_action_choice_presentation
+    COMMAND prepare_action_choice_presentation_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/prepare_action_choice_presentation.tsv)
+
+  add_executable(prepare_action_choice_presentation_probe
+    tests/support/prepare_action_choice_presentation_probe.cpp)
+  target_link_libraries(prepare_action_choice_presentation_probe
+    PRIVATE caocao_core)
+  target_include_directories(prepare_action_choice_presentation_probe
+    PRIVATE tests/support)
 
   add_executable(initialize_action_visual_layout_probe
     tests/support/initialize_action_visual_layout_probe.cpp)

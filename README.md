@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred eighty-six of 2,968 behaviour-bearing native
+Two thousand six hundred eighty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 282 functions: 63 in the main module, 108 in
+The remaining inventory is 281 functions: 62 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -111,6 +111,25 @@ the high action record pointer and sentinel termination. Every ordered callback
 and all 116 slot bytes, availability bytes, score dwords and final completion
 flags match the original executable. Output SHA-256 is
 `80385ffba3f6b38d9d2b2fc79389f29710a8c61593d7ab5017a79477c83590d4`.
+
+The action-choice presentation `prepare_action_choice_presentation` passes 35
+native snapshots. Coverage includes the scene-frame modulo branches, every
+action icon selector and its indicators, signed availability comparisons,
+available and unavailable image rendering, two independent coordinate reads,
+the zero-capacity wait, all four attack/movement class forms, clamped default
+values, target-marker and configuration sound gates, and multiple candidates
+with wrapped index advancement. Every ordered dependency call, argument,
+pointer identity and final candidate byte matches the original executable.
+Output SHA-256 is
+`bd1370fd25f0d983ac2b9ae3c500649d031d52d61eee6fca6a9dea0216de13b6`.
+
+```powershell
+python tools\run_prepare_action_choice_presentation_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\prepare_action_choice_presentation_probe.exe `
+  --output verification\prepare-action-choice-presentation.json
+```
 
 The startup interaction loop `run_startup_interaction_loop` passes fourteen
 native snapshots. Coverage includes every configuration mode, the unknown-mode

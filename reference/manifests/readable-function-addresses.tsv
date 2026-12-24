@@ -1377,3 +1377,4 @@ address	name
 0X0042C223	run_startup_interaction_loop
 0X00423D6C	initialize_action_visual_layout
 0X00423960	initialize_action_slot_layout
+0X004224A8	prepare_action_choice_presentation
