@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "battle-unit-record-build",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "bda6d743080cb790eacf87f1da486abc6bed30ae5165f3161ccac435f6e4819a",
+  "vectorCount": 3,
+  "outputSha256": "24a09ca2f4459943815450bef18de4932fedcb73ab8c318c3471606407b8f7b6",
+  "functions": [
+    "0x0044CC85"
+  ]
+}

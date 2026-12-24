@@ -12388,3 +12388,23 @@ python tools\run_selected_unit_action_differential.py `
   --output verification\selected-unit-action.json
 ```
 
+The staged battle-unit builder `0x0044CC85` passes three native snapshots. The
+quiet worker executes the shipped resource extent probe and progress load, then
+the complete 0x73-source scan while redirecting source lookup, initialization,
+configuration, action loading, growth, growth-request, score-cap and commit
+helpers. Coverage includes an empty scan, ordinary units, an FFFF gap, friendly
+clear and populated action configurations, other-status units and all three
+independent slot cursors. Native execution confirmed that the commit coordinate
+word is read once and its low and high bytes are passed as the final arguments;
+the action load receives the original extent result and preserves the extra
+extent query before every nonordinary load. Output SHA-256 is
+`24a09ca2f4459943815450bef18de4932fedcb73ab8c318c3471606407b8f7b6`.
+
+```powershell
+python tools\run_battle_unit_record_build_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_unit_record_build_probe.exe `
+  --output verification\battle-unit-record-build.json
+```
+

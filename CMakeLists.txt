@@ -389,6 +389,7 @@ add_library(caocao_core
   src/native/action_adjacent_unit_effect.cpp
   src/native/action_target_selection.cpp
   src/native/selected_unit_action.cpp
+  src/native/battle_unit_record_build.cpp
   src/native/action_attack_effect_presentation.cpp
   src/native/opposing_action_candidate_values.cpp
   src/native/random_action_candidate_previews.cpp
@@ -1612,6 +1613,22 @@ if(BUILD_TESTING)
     tests/support/selected_unit_action_probe.cpp)
   target_link_libraries(selected_unit_action_probe PRIVATE caocao_core)
   target_include_directories(selected_unit_action_probe
+    PRIVATE tests/support)
+
+  add_executable(battle_unit_record_build_test
+    tests/battle_unit_record_build_test.cpp)
+  target_link_libraries(battle_unit_record_build_test PRIVATE caocao_core)
+  target_include_directories(battle_unit_record_build_test
+    PRIVATE tests/support)
+  target_compile_definitions(battle_unit_record_build_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME battle_unit_record_build
+    COMMAND battle_unit_record_build_test)
+
+  add_executable(battle_unit_record_build_probe
+    tests/support/battle_unit_record_build_probe.cpp)
+  target_link_libraries(battle_unit_record_build_probe PRIVATE caocao_core)
+  target_include_directories(battle_unit_record_build_probe
     PRIVATE tests/support)
 
   add_executable(action_effect_sequence_test

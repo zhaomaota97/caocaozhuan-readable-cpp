@@ -86,13 +86,32 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred eleven of 2,968 behaviour-bearing native
+Two thousand seven hundred twelve of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 257 functions: 38 in the main module, 108 in
+The remaining inventory is 256 functions: 37 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+The staged battle-unit builder `build_battle_unit_records` passes three native
+snapshots. The quiet worker executes the shipped resource probe, progress load,
+source lookup and all initialization helpers while covering an empty scan,
+ordinary units, a skipped sentinel, both friendly configuration paths and all
+remaining units. It verifies the three independent byte cursors, every full
+growth and score operation, commit arguments and call ordering. Native execution
+confirmed that selector byte `0x0C` and the word at `0x0E` are passed to commit
+together, with that word also supplying both byte coordinate arguments. Output
+SHA-256 is
+`24a09ca2f4459943815450bef18de4932fedcb73ab8c318c3471606407b8f7b6`.
+
+```powershell
+python tools\run_battle_unit_record_build_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_unit_record_build_probe.exe `
+  --output verification\battle-unit-record-build.json
+```
 
 The map hover popup `update_map_hover_popup` passes seventeen native snapshots.
 Coverage verifies the complete positioning control flow: text and action-state

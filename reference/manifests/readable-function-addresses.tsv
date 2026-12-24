@@ -568,6 +568,7 @@ address	name
 0X00443DFF	draw_loaded_unit_special_icon
 0X00443F51	draw_reversed_loaded_unit_special_icon
 0X004440F1	draw_overlay_loaded_unit_special_icon
+0X0044CC85	build_battle_unit_records
 0X00444243	draw_dialog_icon_variant_eleven
 0X004442EA	draw_large_unit_attack_icon
 0X00444496	animate_unit_attack_frames
