@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-two of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 126 functions: 108 in `AutoDLL.dll` and 18 in
+The remaining inventory is 125 functions: 108 in `AutoDLL.dll` and 17 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -186,6 +186,22 @@ thread-record allocation failure and FLS installation failure. The successful
 paths check the resolved entry slots and every byte of the initialized 0x8C-byte
 thread record. All snapshots match with output SHA-256
 `d57cb836305096acad90f858e53c7c2a939c5fac66b292c890f51799b3ab68df`.
+
+The Koeicda security-error suite contains six native snapshots. It verifies the
+custom handler path, missing and short module paths, unknown-security text,
+the 49-character truncation boundary and a long truncated path. The native run
+confirms both handler arguments, the fixed `Microsoft Visual C++ Runtime
+Library` caption, message-box type `0x12010`, the unknown-program fallback and
+exit code three. All snapshots match with output SHA-256
+`1881e8bcdc67df1bfe20023b4db4e567392e042efd0409046eee12d21ae2a899`.
+
+```powershell
+python tools\run_koeicda_security_error_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_security_error_probe.exe `
+  --output reference\manifests\koeicda-security-error-differential.json
+```
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

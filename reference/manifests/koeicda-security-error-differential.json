@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-security-error",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "cc5e9e523366f7038d81e216d44c305b1e6d1610e571c430278b1b1f4aed0320",
+  "vectorCount": 6,
+  "outputSha256": "1881e8bcdc67df1bfe20023b4db4e567392e042efd0409046eee12d21ae2a899",
+  "functions": [
+    "0x10005733"
+  ]
+}

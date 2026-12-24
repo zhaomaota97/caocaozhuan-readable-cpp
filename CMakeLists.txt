@@ -49,6 +49,7 @@ add_library(caocao_core
   src/native/koeicda_runtime.cpp
   src/native/koeicda_message_box.cpp
   src/native/koeicda_realloc.cpp
+  src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
   src/native/koeicda_thread_record.cpp
   src/native/koeicda_multithreading.cpp
@@ -4063,6 +4064,19 @@ if(BUILD_TESTING)
     tests/support/koeicda_multithreading_probe.cpp)
   target_link_libraries(koeicda_multithreading_probe PRIVATE caocao_core)
   target_include_directories(koeicda_multithreading_probe PRIVATE tests/support)
+
+  add_executable(koeicda_security_error_test
+    tests/koeicda_security_error_test.cpp)
+  target_link_libraries(koeicda_security_error_test PRIVATE caocao_core)
+  target_include_directories(koeicda_security_error_test PRIVATE tests/support)
+  add_test(NAME koeicda_security_error
+    COMMAND koeicda_security_error_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_security_error.tsv)
+
+  add_executable(koeicda_security_error_probe
+    tests/support/koeicda_security_error_probe.cpp)
+  target_link_libraries(koeicda_security_error_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_security_error_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

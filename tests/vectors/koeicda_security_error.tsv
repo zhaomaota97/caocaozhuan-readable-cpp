@@ -1,0 +1,7 @@
+name	handler_present	code	argument	path_case
+custom-handler	1	1	4d	missing
+buffer-missing-path	0	1	0	missing
+buffer-short-path	0	1	0	short
+unknown-long-path	0	2	0	long
+unknown-boundary-path	0	2	0	boundary
+buffer-long-path	0	1	0	long
