@@ -1,0 +1,13 @@
+name	side	configurations	initial_orders	coordinates	tile_actions	affordable	action_ranges	action_classes	classified	source_classes	physical_classes
+zero-side-all-fallback	0	-	22:92	-	-	-	-	-	-	-	-
+nonzero-side-all-fallback	1	-	23:93	-	-	-	-	-	-	-	-
+configuration-gate	1	0:01	0:55	0:07:08	-	-	-	-	-	-	-
+tile-round	1	-	4:21	4:05:06	4	-	-	-	-	-	-
+affordable-round	1	-	24:21	24:07:08	-	10	-	-	-	-	-
+rejected-class-nine	1	-	25:21	25:09:0a	-	-	11	11:05	11:09	-	-
+unaffordable-short-circuit	1	-	26:21	26:0b:0c	-	-	-	-	-	-	-
+source-class-round	1	-	10:21	10:0d:0e	-	-	-	-	-	10	-
+physical-class-round	1	-	11:21	11:0f:10	-	-	-	-	-	-	11
+fallback-round	1	-	16:21	16:11:12	-	-	-	-	-	-	-
+priority-and-cumulative	1	-	4:21,5:21	4:04:05	4	4,5	-	0:05	-	-	-
+cross-range-cumulative	0	-	22:92,23:21,24:21,25:21	23:03:04,24:09:0a	23	24	-	0:05	-	-	-

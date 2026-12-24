@@ -12408,3 +12408,23 @@ python tools\run_battle_unit_record_build_differential.py `
   --output verification\battle-unit-record-build.json
 ```
 
+The battle action-order suite isolates `0x0044DA7A` with twelve native
+snapshots. It redirects configuration, coordinate, tile-action,
+affordability, range, action-class, class-mapping, source-class,
+physical-class and byte-store helpers, then compares every ordered callback,
+the complete 0x73-record byte snapshot and cumulative order values. Coverage
+includes both scan ranges, configuration rejection, each of the six priority
+passes, failed short-circuit paths, class nine exclusion, fallback assignment
+and numbering carried across passes. Native execution confirms that the
+common old-order read occurs only after a pass predicate succeeds, the third
+pass preserves range-before-class ordering, and class nine continues to the
+later fallback pass rather than being assigned in the class pass:
+
+```powershell
+python tools\run_battle_action_order_assignment_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_action_order_assignment_probe.exe `
+  --output verification\battle-action-order-assignment.json
+```
+

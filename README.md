@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred twelve of 2,968 behaviour-bearing native
+Two thousand seven hundred thirteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 256 functions: 37 in the main module, 108 in
+The remaining inventory is 255 functions: 36 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -111,6 +111,26 @@ python tools\run_battle_unit_record_build_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\battle_unit_record_build_probe.exe `
   --output verification\battle-unit-record-build.json
+```
+
+The battle action-order assignment `assign_battle_action_order` passes twelve
+native snapshots. The quiet worker executes the shipped routine while
+redirecting configuration, coordinate, tile-action, affordability, range,
+action-class, class-mapping, source-class, physical-class and order accessors.
+Coverage includes both scan boundaries, reset-only ranges, configuration
+rejection, every one of the six priority passes, short-circuit failures,
+rejected class nine and cumulative numbering across passes. Native execution
+confirmed the common order read is delayed until after each pass predicate,
+the action-range and class mapping order in the third pass, and the fallback
+pass assigning every configured byte still equal to FF. Output SHA-256 is
+`cdfe41dc7b7946abe6686b9ed53bc0fae953cd6cc9076ab43fa9c0a25620ddf6`.
+
+```powershell
+python tools\run_battle_action_order_assignment_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\battle_action_order_assignment_probe.exe `
+  --output verification\battle-action-order-assignment.json
 ```
 
 The map hover popup `update_map_hover_popup` passes seventeen native snapshots.
