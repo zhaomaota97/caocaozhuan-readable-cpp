@@ -1,0 +1,6 @@
+name existing_image_list users created_image_list module window width_base width_step notify_base notify_step expected
+create-new 00000000 00000000 11001000 22002000 11223344 FFFFFFFC 00000003 00000100 00000002 events=ca7f85c1 state=61f596e2 image=created users=00000001
+create-failure 00000000 00000000 00000000 22002000 22334455 00000005 FFFFFFFD 00000100 FFFFFFFE events=8b53727a state=90f783c2 image=none users=00000000
+reuse-existing 33003000 00000004 44004000 22002000 33445566 00000000 00000000 00000000 00000001 events=30c8a511 state=9ddbe0c6 image=existing users=00000005
+reuse-wrapping-users 55005000 FFFFFFFE 66006000 22002000 44556677 7FFFFFFF 80000000 FFFFFFFF 80000000 events=878ea223 state=bb423996 image=existing users=ffffffff
+create-wrap-widths 77007000 00000001 88008000 22002000 55667788 FFFFFFFF 00000001 7FFFFFFF 00000000 events=628b1d07 state=fb7c8072 image=existing users=00000002

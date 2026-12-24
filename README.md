@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred eighteen of 2,968 behaviour-bearing native
+Two thousand seven hundred nineteen of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 250 functions: 31 in the main module, 108 in
+The remaining inventory is 249 functions: 30 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4917,4 +4917,27 @@ python tools\run_action_adjacent_unit_effect_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\action_adjacent_unit_effect_probe.exe `
   --output verification\action-adjacent-unit-effect.json
+```
+
+The action-dialog class-list initializer
+`initialize_action_dialog_class_list` passes five native snapshots. The quiet
+worker samples while the process is still suspended before its startup entry,
+then redirects layout assignment, column-width queries, text formatting, list
+messages, ImageList creation, module-path construction, module loading, bitmap
+surfaces, image insertion, error display, item notification, item insertion and
+relayout. Coverage includes first-use creation, creation failure, reuse of an
+existing list, a wrapping user count and signed/wrapping column widths. Native
+execution confirmed the fourteen fixed class columns and their GBK labels, the
+single surface-holder initialization followed by twenty-eight
+load-refresh-add-destroy cycles for `MapAtr.dll` resources 100 through 127, the
+null-mask ImageList additions, the shared reference count and the twenty-eight
+ordered action rows. Output SHA-256 is
+`addd52c6db24e39121e9bd6ad2b9acc9a35790bca09538dd0a865e421233416a`.
+
+```powershell
+python tools\run_action_dialog_class_list_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_class_list_probe.exe `
+  --output verification\action-dialog-class-list.json
 ```

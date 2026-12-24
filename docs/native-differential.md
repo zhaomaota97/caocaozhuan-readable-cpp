@@ -12532,3 +12532,27 @@ python tools\run_unit_record_comparison_differential.py `
   --output verification\unit-record-comparison.json
 ```
 
+The action-dialog class-list suite isolates `0x0046C53B` with five native
+snapshots. Sampling occurs while the spawned process remains suspended at its
+entry point, so startup ImageList creation and resource loading cannot interleave
+with the target trace. The worker redirects layout assignment, every width
+query, text formatting, list messages, ImageList creation, module-path
+construction, module loading, the surface holder, bitmap load and refresh,
+ImageList insertion, surface cleanup, module release, error display, action
+notification and insertion, and relayout. Coverage includes successful
+creation, allocation failure, reuse of an existing list, a wrapping user count,
+signed and wrapping column widths, null-mask ImageList additions and all
+twenty-eight action rows. Native execution confirmed one surface-holder
+initialization, resources 100 through 127 in order, per-resource surface cleanup,
+the fourteen class labels and the exact message and insertion ordering. Output
+SHA-256 is
+`addd52c6db24e39121e9bd6ad2b9acc9a35790bca09538dd0a865e421233416a`.
+
+```powershell
+python tools\run_action_dialog_class_list_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_class_list_probe.exe `
+  --output verification\action-dialog-class-list.json
+```
+
