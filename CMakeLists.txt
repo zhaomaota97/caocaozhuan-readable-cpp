@@ -547,6 +547,8 @@ add_library(caocao_core
   src/native/runtime_call_setting_frame.cpp
   src/native/exception_frame_chain_cleanup.cpp
   src/native/exception_handler_cleanup.cpp
+  src/native/exception_catch_copy.cpp
+  src/native/exception_catch_dispatch.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9416,6 +9418,35 @@ if(BUILD_TESTING)
     tests/support/exception_handler_cleanup_probe.cpp)
   target_link_libraries(exception_handler_cleanup_probe PRIVATE caocao_core)
   target_include_directories(exception_handler_cleanup_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+
+  add_executable(exception_catch_copy_test tests/exception_catch_copy_test.cpp)
+  target_link_libraries(exception_catch_copy_test PRIVATE caocao_core)
+  target_include_directories(exception_catch_copy_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+  add_test(NAME exception_catch_copy
+    COMMAND exception_catch_copy_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_catch_copy.tsv")
+
+  add_executable(exception_catch_copy_probe
+    tests/support/exception_catch_copy_probe.cpp)
+  target_link_libraries(exception_catch_copy_probe PRIVATE caocao_core)
+  target_include_directories(exception_catch_copy_probe PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+
+  add_executable(exception_catch_dispatch_test
+    tests/exception_catch_dispatch_test.cpp)
+  target_link_libraries(exception_catch_dispatch_test PRIVATE caocao_core)
+  target_include_directories(exception_catch_dispatch_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
+  add_test(NAME exception_catch_dispatch
+    COMMAND exception_catch_dispatch_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/exception_catch_dispatch.tsv")
+
+  add_executable(exception_catch_dispatch_probe
+    tests/support/exception_catch_dispatch_probe.cpp)
+  target_link_libraries(exception_catch_dispatch_probe PRIVATE caocao_core)
+  target_include_directories(exception_catch_dispatch_probe PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/support)
 
   add_executable(destruct_cpp_exception_object_test

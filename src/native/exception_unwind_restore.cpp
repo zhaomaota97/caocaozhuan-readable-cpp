@@ -15,7 +15,7 @@ constexpr std::uintptr_t kContinuation = 0x00480C0CU;
 
 #pragma warning(push)
 #pragma warning(disable : 4733)
-void __cdecl unwind_exception_frame(
+void __stdcall unwind_exception_frame(
     void* target_frame, void* exception_record) noexcept {
 #if defined(_M_IX86)
   auto* const previous = reinterpret_cast<std::uint32_t*>(

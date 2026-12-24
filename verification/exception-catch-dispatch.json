@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "exception-catch-dispatch",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "e4c1f3c2d8ceaca001c85899244834945e8ceb19bdc1206e90e951cb1d8e7325",
+  "vectorCount": 6,
+  "outputSha256": "9e0bc7d90ab10ac4092f19386d351c9067d8f0473bef058f9c4aa52c6a7bdd7f",
+  "functions": [
+    "0x00482250"
+  ]
+}
