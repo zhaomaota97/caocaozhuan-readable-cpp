@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-crt-memory",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "bf97e3357f3362e132067af88a48b23f388851ddfb4feb7511b8270617379166",
+  "vectorCount": 13,
+  "outputSha256": "4a64148607ff78a074da86a30daf3c001b4169aa7603f5297ec2668ce347ed29",
+  "functions": [
+    "0x10003CB0",
+    "0x10003E70",
+    "0x10003E80",
+    "0x10003F70",
+    "0x10004000"
+  ]
+}

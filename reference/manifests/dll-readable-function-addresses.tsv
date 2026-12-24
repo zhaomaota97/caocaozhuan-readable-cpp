@@ -128,3 +128,8 @@ AutoDLL.dll	0X10004A24	release_autodll_lock_4_d
 AutoDLL.dll	0X10004AD6	release_autodll_lock_4_e
 AutoDLL.dll	0X100012A0	autodll_dummy_export
 AutoDLL.dll	0X1000609E	autodll_rtl_unwind_thunk
+AutoDLL.dll	0X10003CB0	fill_autodll_memory
+AutoDLL.dll	0X10003E70	copy_autodll_string
+AutoDLL.dll	0X10003E80	concatenate_autodll_string
+AutoDLL.dll	0X10003F70	autodll_string_length
+AutoDLL.dll	0X10004000	move_autodll_memory

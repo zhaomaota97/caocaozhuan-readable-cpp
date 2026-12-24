@@ -86,11 +86,11 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred seventy-five of 2,968 behaviour-bearing native
+Two thousand eight hundred eighty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-All 111 `Koeicda.dll` functions are verified. Fifteen `AutoDLL.dll` lock,
-placeholder and unwind functions are also verified. The remaining inventory is
-93 functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
+All 111 `Koeicda.dll` functions are verified. Twenty `AutoDLL.dll` lock,
+runtime and unwind functions are also verified. The remaining inventory is 88
+functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
@@ -101,6 +101,12 @@ dummy placeholder and the `RtlUnwind` import thunk. Native and reconstructed
 execution agree on every emitted lock-release event, imported unwind argument,
 lock-table snapshot and no-op state transition. Output SHA-256 is
 `3de803c6d1afee3d31f100347e3f79a50f79110448ffb31749397d6d4f546a78`.
+
+The `AutoDLL.dll` CRT memory suite contains thirteen native snapshots covering
+byte filling, narrow-string copy and append, string length and overlapping
+forward/backward memory moves. Every returned pointer and buffer byte matches
+the shipped image. Output SHA-256 is
+`4a64148607ff78a074da86a30daf3c001b4169aa7603f5297ec2668ce347ed29`.
 
 Thirteen `Koeicda.dll` CRT entry points are differential-verified with four
 native snapshots. The suite covers file-I/O locking, nested lock release,
