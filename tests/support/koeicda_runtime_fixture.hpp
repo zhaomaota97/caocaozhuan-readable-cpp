@@ -101,6 +101,10 @@ inline std::uint32_t ptd_calloc_present = 0;
 inline std::uint32_t ptd_tls_set_success = 0;
 inline std::uint32_t thread_record_offset = 0x100;
 inline std::uint32_t lock_init_failure_index = 0xFFFFFFFFU;
+inline std::uint32_t tls_alloc_result = 0xFFFFFFFFU;
+inline std::uint32_t critical_procedure_present = 1;
+
+inline std::uint32_t lock_section_event_offset(void* section) noexcept;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -177,6 +181,16 @@ inline void __stdcall record_unwind(
     void* frame, void* target, void* record, void* value) noexcept {
   add_event("unwind:" + pointer_text(frame) + ':' + pointer_text(target) +
             ':' + pointer_text(record) + ':' + pointer_text(value));
+}
+
+inline void __cdecl record_local_unwind(void* target, void* value) noexcept {
+  const auto address = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(target));
+  const auto target_text = address < 0x10000000U
+                               ? std::string("stack")
+                               : hex32(address);
+  add_event("local-unwind:" + target_text + ':' +
+            pointer_text(value));
 }
 
 inline int __cdecl record_xcpt_filter(
@@ -341,15 +355,11 @@ inline void __stdcall record_free_thread_data(void* pointer) noexcept {
 
 inline void __stdcall record_delete_critical_section(
     void* section) noexcept {
-  add_event("delete-section:" + hex32(static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(section) -
-      reinterpret_cast<std::uintptr_t>(buffer.data()))));
+  add_event("delete-section:" + hex32(lock_section_event_offset(section)));
 }
 
 inline void __cdecl record_free_memory(void* pointer) noexcept {
-  const auto offset = reinterpret_cast<std::uintptr_t>(pointer) -
-                      reinterpret_cast<std::uintptr_t>(buffer.data());
-  add_event("free-memory:" + hex32(static_cast<std::uint32_t>(offset)));
+  add_event("free-memory:" + hex32(lock_section_event_offset(pointer)));
 }
 
 inline void* __stdcall record_create_heap(
@@ -442,6 +452,25 @@ inline int __stdcall record_initialize_critical_section(
   return lock_init_failure_index == index ? 0 : 1;
 }
 
+inline void __stdcall record_initialize_critical_section_without_spin(
+    void* section) noexcept {
+  add_event("init-section-nospin:" +
+            hex32(lock_section_event_offset(section)));
+}
+
+inline void* __cdecl record_resolve_critical_section(
+    void*, const char*) noexcept {
+  add_event("resolve-critical");
+  return critical_procedure_present != 0
+             ? reinterpret_cast<void*>(&record_initialize_critical_section)
+             : nullptr;
+}
+
+inline std::uint32_t __stdcall record_tls_alloc() noexcept {
+  add_event("tls-alloc");
+  return tls_alloc_result;
+}
+
 inline void __stdcall record_enter_critical_section(void* section) noexcept {
   add_event("enter-section:" + hex32(lock_section_event_offset(section)));
 }
@@ -453,8 +482,73 @@ record_thread_record() noexcept {
       buffer.data() + thread_record_offset);
 }
 
+inline bool handle_extended_operation(const std::string& operation) {
+  using namespace caocao::native;
+  if (operation == "deleteLocks") {
+    delete_crt_locks();
+  } else if (operation.rfind("localUnwind:", 0) == 0) {
+    local_unwind_from_frame(buffer.data() + static_cast<std::uint32_t>(
+        std::stoul(operation.substr(12), nullptr, 16)));
+  } else if (operation.rfind("setTlsAlloc:", 0) == 0) {
+    tls_alloc_result = static_cast<std::uint32_t>(
+        std::stoul(operation.substr(12), nullptr, 16));
+  } else if (operation == "tlsAlloc") {
+    add_return(allocate_thread_local_storage_index());
+  } else if (operation.rfind("asciiStricmp:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(13), 16, ':');
+    add_return(static_cast<std::uint32_t>(
+        koeicda_ascii_compare_case_insensitive(
+            reinterpret_cast<const char*>(buffer.data() + fields[0]),
+            reinterpret_cast<const char*>(buffer.data() + fields[1]))));
+  } else if (operation.rfind("asciiStrnicmp:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(14), 16, ':');
+    add_return(static_cast<std::uint32_t>(
+        koeicda_ascii_compare_case_insensitive_bounded(
+            reinterpret_cast<const char*>(buffer.data() + fields[0]),
+            reinterpret_cast<const char*>(buffer.data() + fields[1]),
+            fields[2])));
+  } else if (operation.rfind("initCriticalNoSpin:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(19), 16, ':');
+    add_return(static_cast<std::uint32_t>(
+        initialize_critical_section_without_spin(
+            buffer.data() + fields[0], fields[1])));
+  } else if (operation.rfind("initCriticalCached:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(19), 16, ':');
+    koeicda_crt_dependencies().resolved_initialize_critical_section =
+        &record_initialize_critical_section;
+    add_return(static_cast<std::uint32_t>(
+        initialize_critical_section_and_spin_count(
+            buffer.data() + fields[0], fields[1])));
+  } else if (operation.rfind("initCriticalFallback:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(21), 16, ':');
+    auto& crt = koeicda_crt_dependencies();
+    crt.resolved_initialize_critical_section = nullptr;
+    runtime_module_present = 0;
+    runtime_procedure_present = 0;
+    add_return(static_cast<std::uint32_t>(
+        initialize_critical_section_and_spin_count(
+            buffer.data() + fields[0], fields[1])));
+  } else if (operation.rfind("initCriticalModule:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(19), 16, ':');
+    auto& crt = koeicda_crt_dependencies();
+    crt.resolved_initialize_critical_section = nullptr;
+    crt.resolve_runtime_procedure = &record_resolve_critical_section;
+    runtime_module_present = 1;
+    add_return(static_cast<std::uint32_t>(
+        initialize_critical_section_and_spin_count(
+            buffer.data() + fields[0], fields[1])));
+    add_return(static_cast<std::uint32_t>(
+        initialize_critical_section_and_spin_count(
+            buffer.data() + fields[0], fields[1])));
+  } else {
+    return false;
+  }
+  return true;
+}
+
 inline void call_operation(const std::string& operation) {
   using namespace caocao::native;
+  if (handle_extended_operation(operation)) return;
   if (operation == "releaseFileAlias") {
     release_file_io_lock_alias();
   } else if (operation == "releaseLock12Alias") {
@@ -819,6 +913,8 @@ inline std::string run(const RuntimeVector& vector) {
   detail::ptd_tls_set_success = 0;
   detail::thread_record_offset = 0x100;
   detail::lock_init_failure_index = 0xFFFFFFFFU;
+  detail::tls_alloc_result = 0xFFFFFFFFU;
+  detail::critical_procedure_present = 1;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -874,6 +970,9 @@ inline std::string run(const RuntimeVector& vector) {
   crt.get_current_thread_id = &detail::record_current_thread_id;
   crt.initialize_critical_section =
       &detail::record_initialize_critical_section;
+  crt.initialize_critical_section_without_spin_import =
+      &detail::record_initialize_critical_section_without_spin;
+  crt.resolved_initialize_critical_section = nullptr;
   crt.enter_critical_section = &detail::record_enter_critical_section;
   crt.free_thread_data = &detail::record_free_thread_data;
   crt.delete_critical_section = &detail::record_delete_critical_section;
@@ -884,6 +983,7 @@ inline std::string run(const RuntimeVector& vector) {
   crt.virtual_free = &detail::record_virtual_free;
   crt.free_heap = &detail::record_free_heap;
   crt.select_heap_type = &detail::record_select_heap_type;
+  crt.tls_alloc = &detail::record_tls_alloc;
   crt.get_thread_data = &detail::record_thread_record;
   crt.lock_table.fill(caocao::native::KoeicdaCrtLockSlot{});
   crt.lock_storage.bytes.fill(0);
@@ -899,6 +999,7 @@ inline std::string run(const RuntimeVector& vector) {
   runtime.set_multibyte_code_page = &detail::record_multibyte_code_page;
   runtime.message_write = &detail::record_message_write;
   runtime.banner_callback = nullptr;
+  runtime.local_unwind = &detail::record_local_unwind;
   runtime.new_handler_mode = vector.new_handler_mode;
   runtime.expected_cookie = vector.expected_cookie;
   runtime.heap_state = {vector.heap_type, {}, vector.heap_version};

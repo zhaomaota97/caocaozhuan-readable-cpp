@@ -45,6 +45,8 @@ int __cdecl default_set_multibyte_code_page(int) noexcept {
 
 void __cdecl default_message_write(std::uint32_t) noexcept {}
 
+void __cdecl default_local_unwind(void*, void*) noexcept {}
+
 const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_onexit,
     &default_call_new_handler,
@@ -55,6 +57,7 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     &default_set_multibyte_code_page,
     &default_message_write,
     nullptr,
+    &default_local_unwind,
     0,
     0,
     0,
@@ -417,6 +420,61 @@ void __stdcall rtl_unwind_thunk(
     void* return_value) noexcept {
   dependencies.rtl_unwind(
       target_frame, target_ip, exception_record, return_value);
+}
+
+// 0x100024B6 transfers the two words embedded in the exception registration
+// record to local unwinding while preserving the caller's EBP.
+void __stdcall local_unwind_from_frame(void* frame) noexcept {
+  auto* words = static_cast<std::uint32_t*>(frame);
+  dependencies.local_unwind(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(words[6])),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(words[7])));
+}
+
+namespace {
+
+std::uint8_t ascii_lower(std::uint8_t value) noexcept {
+  return value >= 'A' && value <= 'Z'
+             ? static_cast<std::uint8_t>(value + ('a' - 'A'))
+             : value;
+}
+
+}  // namespace
+
+// 0x10005880 compares NUL-terminated strings by folding only ASCII A-Z.
+int __cdecl koeicda_ascii_compare_case_insensitive(
+    const char* first, const char* second) noexcept {
+  for (;;) {
+    const auto left = static_cast<std::uint8_t>(*first++);
+    const auto right = static_cast<std::uint8_t>(*second++);
+    if (right == 0) return 0;
+    if (left == right) continue;
+    const auto folded_left = ascii_lower(left);
+    const auto folded_right = ascii_lower(right);
+    if (folded_left == folded_right) continue;
+    return folded_left < folded_right ? -1 : 1;
+  }
+}
+
+// 0x10005D00 performs the same comparison for at most count input bytes and
+// reports the first unequal folded byte using the same signed ordering.
+int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
+    const char* first, const char* second, std::uint32_t count) noexcept {
+  if (count == 0) return 0;
+  for (;;) {
+    const auto left = static_cast<std::uint8_t>(*first++);
+    const auto right = static_cast<std::uint8_t>(*second++);
+    if (left == 0 || right == 0) {
+      if (left == right) return 0;
+      return left < right ? -1 : 1;
+    }
+    const auto folded_left = ascii_lower(left);
+    const auto folded_right = ascii_lower(right);
+    if (folded_left != folded_right) {
+      return folded_left < folded_right ? -1 : 1;
+    }
+    if (--count == 0) return 0;
+  }
 }
 
 }  // namespace caocao::native

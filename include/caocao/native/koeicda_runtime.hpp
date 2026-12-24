@@ -32,6 +32,7 @@ using KoeicdaXcptFilterEntry = int(__cdecl*)(std::uint32_t, void*);
 using KoeicdaSetMultibyteCodePageEntry = int(__cdecl*)(int);
 using KoeicdaMessageWriteEntry = void(__cdecl*)(std::uint32_t);
 using KoeicdaBannerCallback = void(__cdecl*)();
+using KoeicdaLocalUnwindEntry = void(__cdecl*)(void*, void*) noexcept;
 
 struct KoeicdaSmallBlockState {
   std::uint32_t count;
@@ -54,6 +55,7 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaSetMultibyteCodePageEntry set_multibyte_code_page;
   KoeicdaMessageWriteEntry message_write;
   KoeicdaBannerCallback banner_callback;
+  KoeicdaLocalUnwindEntry local_unwind;
   std::uint32_t new_handler_mode;
   std::uint32_t expected_cookie;
   std::uint32_t multibyte_initialized;
@@ -149,5 +151,16 @@ void __cdecl global_unwind_to_registered_handler(void* target_frame) noexcept;
 void __stdcall rtl_unwind_thunk(
     void* target_frame, void* target_ip, void* exception_record,
     void* return_value) noexcept;
+
+// Native entry 0x100024B6: forward the frame fields at +0x18 and +0x1C to the
+// local-unwind bridge.
+void __stdcall local_unwind_from_frame(void* frame) noexcept;
+
+// Native entries 0x10005880 and 0x10005D00: compare ASCII letters without
+// regard to case, returning only -1, 0 or 1.
+int __cdecl koeicda_ascii_compare_case_insensitive(
+    const char* first, const char* second) noexcept;
+int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
+    const char* first, const char* second, std::uint32_t count) noexcept;
 
 }  // namespace caocao::native

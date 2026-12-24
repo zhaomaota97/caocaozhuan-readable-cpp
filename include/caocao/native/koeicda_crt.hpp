@@ -52,6 +52,9 @@ using KoeicdaSetLastErrorEntry = void(__stdcall*)(std::uint32_t error) noexcept;
 using KoeicdaGetCurrentThreadIdEntry = std::uint32_t(__stdcall*)() noexcept;
 using KoeicdaInitializeCriticalSectionEntry = int(__stdcall*)(
     void* section, std::uint32_t spin_count) noexcept;
+using KoeicdaInitializeCriticalSectionNoSpinEntry = int(__stdcall*)(
+    void* section, std::uint32_t spin_count) noexcept;
+using KoeicdaTlsAllocEntry = std::uint32_t(__stdcall*)() noexcept;
 using KoeicdaEnterCriticalSectionEntry = void(__stdcall*)(void* section) noexcept;
 using KoeicdaFreeEntry = void(__cdecl*)(void* pointer) noexcept;
 using KoeicdaFreeThreadDataEntry = void(__stdcall*)(void* pointer) noexcept;
@@ -117,6 +120,11 @@ struct KoeicdaCrtDependencies {
   KoeicdaSetLastErrorEntry set_last_error;
   KoeicdaGetCurrentThreadIdEntry get_current_thread_id;
   KoeicdaInitializeCriticalSectionEntry initialize_critical_section;
+  KoeicdaCriticalSectionEntry initialize_critical_section_without_spin_import;
+  KoeicdaInitializeCriticalSectionEntry
+      resolved_initialize_critical_section;
+  KoeicdaInitializeCriticalSectionNoSpinEntry
+      initialize_critical_section_without_spin;
   KoeicdaEnterCriticalSectionEntry enter_critical_section;
   KoeicdaFreeThreadDataEntry free_thread_data;
   KoeicdaCriticalSectionEntry delete_critical_section;
@@ -127,6 +135,7 @@ struct KoeicdaCrtDependencies {
   KoeicdaVirtualFreeEntry virtual_free;
   KoeicdaHeapFreeEntry free_heap;
   KoeicdaHeapSelectEntry select_heap_type;
+  KoeicdaTlsAllocEntry tls_alloc;
   std::uint32_t heap_mode;
   std::array<KoeicdaCrtLockSlot, 36> lock_table;
   KoeicdaCrtLockStorage lock_storage;
@@ -224,5 +233,22 @@ int __cdecl initialize_lock_slot(int index) noexcept;
 
 // Native entry 0x100027D4: initialize a missing lock and enter it.
 void __cdecl acquire_crt_lock(int index) noexcept;
+
+// Native entry 0x100026CA: release and clear every dynamically owned lock,
+// then delete the critical sections backed by static storage.
+void __cdecl delete_crt_locks() noexcept;
+
+// Native entry 0x10003B50: initialize a critical section without a spin count
+// and return one, preserving the 8-byte stdcall cleanup.
+int __stdcall initialize_critical_section_without_spin(
+    void* section, std::uint32_t spin_count) noexcept;
+
+// Native entry 0x10003B60: lazily resolve the spin-count variant of the
+// critical-section initializer, caching the selected function pointer.
+int __cdecl initialize_critical_section_and_spin_count(
+    void* section, std::uint32_t spin_count) noexcept;
+
+// Native entry 0x100015C5: allocate the process TLS index and return it.
+std::uint32_t __cdecl allocate_thread_local_storage_index() noexcept;
 
 }  // namespace caocao::native

@@ -1,4 +1,5 @@
 #include <caocao/native/koeicda_crt.hpp>
+
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <array>
@@ -17,6 +18,12 @@ constexpr std::uint32_t kThreadInitializerAddress = 0x10008070U;
 constexpr std::uint32_t kInitialRandomSeed = 1U;
 constexpr std::size_t kDefaultLockCount = 16U;
 constexpr std::size_t kCriticalSectionCount = 36U;
+constexpr char kKernel32DllName[] = {
+    'k', 'e', 'r', 'n', 'e', 'l', '3', '2', '.', 'd', 'l', 'l', 0};
+constexpr char kInitializeCriticalSectionAndSpinCountName[] = {
+    'I', 'n', 'i', 't', 'i', 'a', 'l', 'i', 'z', 'e', 'C', 'r', 'i', 't',
+    'i', 'c', 'a', 'l', 'S', 'e', 'c', 't', 'i', 'o', 'n', 'A', 'n', 'd',
+    'S', 'p', 'i', 'n', 'C', 'o', 'u', 'n', 't', 0};
 constexpr std::size_t kThreadErrorOffset = 8U;
 
 std::array<std::recursive_mutex, kDefaultLockCount> default_locks;
@@ -114,6 +121,9 @@ int __stdcall default_initialize_critical_section(
   return 1;
 }
 
+void __stdcall default_initialize_critical_section_without_spin(
+    void*) noexcept {}
+
 void __stdcall default_enter_critical_section(void*) noexcept {}
 
 void __cdecl default_free_memory(void* pointer) noexcept {
@@ -151,6 +161,10 @@ std::uint32_t __cdecl default_select_heap_type() noexcept {
   return 0;
 }
 
+std::uint32_t __stdcall default_tls_alloc() noexcept {
+  return 0xFFFFFFFFU;
+}
+
 const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_lock,
     &default_unlock,
@@ -182,6 +196,9 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_set_last_error,
     &default_get_current_thread_id,
     &default_initialize_critical_section,
+    &default_initialize_critical_section_without_spin,
+    nullptr,
+    &default_initialize_critical_section,
     &default_enter_critical_section,
     &default_free_thread_data,
     &default_delete_critical_section,
@@ -192,6 +209,7 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_virtual_free,
     &default_free_heap,
     &default_select_heap_type,
+    &default_tls_alloc,
     0,
     {},
 };
@@ -524,7 +542,10 @@ int __cdecl initialize_lock_slot(int index) noexcept {
     if (!dependencies.initialize_critical_section(memory, 4000)) {
       dependencies.free_memory(memory);
       *thread_error_number() = 12;
-      dependencies.unlock(10);
+      std::uint32_t unwind_record = 0;
+      koeicda_runtime_dependencies().local_unwind(
+          &unwind_record,
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(0xFFFFFFFFU)));
       return 0;
     }
     slot.critical_section = memory;
@@ -543,6 +564,60 @@ void __cdecl acquire_crt_lock(int index) noexcept {
     terminate_with_runtime_error(0x11);
   }
   dependencies.enter_critical_section(slot.critical_section);
+}
+
+// 0x100026CA first deletes and frees every non-static allocation, then
+// deletes static critical sections without releasing their backing storage.
+void __cdecl delete_crt_locks() noexcept {
+  for (auto& slot : dependencies.lock_table) {
+    if (slot.critical_section != nullptr &&
+        slot.dynamically_allocated != 1U) {
+      dependencies.delete_critical_section(slot.critical_section);
+      dependencies.free_memory(slot.critical_section);
+      slot.critical_section = nullptr;
+    }
+  }
+  for (auto& slot : dependencies.lock_table) {
+    if (slot.critical_section != nullptr &&
+        slot.dynamically_allocated == 1U) {
+      dependencies.delete_critical_section(slot.critical_section);
+    }
+  }
+}
+
+// 0x10003B50 initializes through the one-argument Win32 import, but the CRT
+// wrapper retains the 8-byte stdcall cleanup used by the two-argument callers.
+int __stdcall initialize_critical_section_without_spin(
+    void* section, std::uint32_t) noexcept {
+  dependencies.initialize_critical_section_without_spin_import(section);
+  return 1;
+}
+
+// 0x10003B60 resolves InitializeCriticalSectionAndSpinCount once. Type-one
+// heaps skip resolution and use the compatibility implementation.
+int __cdecl initialize_critical_section_and_spin_count(
+    void* section, std::uint32_t spin_count) noexcept {
+  auto function = dependencies.resolved_initialize_critical_section;
+  if (function == nullptr) {
+    if (koeicda_runtime_dependencies().heap_state.type != 1U) {
+      void* module = dependencies.load_runtime_module(kKernel32DllName);
+      if (module != nullptr) {
+        function = reinterpret_cast<KoeicdaInitializeCriticalSectionEntry>(
+            dependencies.resolve_runtime_procedure(
+                module, kInitializeCriticalSectionAndSpinCountName));
+      }
+    }
+    if (function == nullptr) {
+      function = &initialize_critical_section_without_spin;
+    }
+    dependencies.resolved_initialize_critical_section = function;
+  }
+  return function(section, spin_count);
+}
+
+// 0x100015C5 returns the TlsAlloc result unchanged.
+std::uint32_t __cdecl allocate_thread_local_storage_index() noexcept {
+  return dependencies.tls_alloc();
 }
 
 }  // namespace caocao::native
