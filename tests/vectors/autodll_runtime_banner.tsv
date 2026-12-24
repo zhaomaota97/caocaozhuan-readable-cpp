@@ -1,0 +1,7 @@
+name	shutdown	diagnostic	callback
+disabled-zero-zero	00000000	00000000	0
+secondary-enabled	00000000	00000001	0
+shutdown-enabled	00000001	00000000	0
+shutdown-with-callback	00000001	00000007	1
+secondary-with-callback	00000000	00000001	1
+other-mode	00000002	00000001	0
