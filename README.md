@@ -86,13 +86,32 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred twenty-two of 2,968 behaviour-bearing native
+Two thousand seven hundred twenty-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 246 functions: 27 in the main module, 108 in
+The remaining inventory is 245 functions: 26 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+Fresh-session initialization `initialize_fresh_game_session` is
+differential-verified with four native snapshots. The quiet worker covers the
+complete reset sequence from action, status and sound teardown through state
+field clearing, logo and menu rendering, palette restoration, all 250 condition
+records, all 115 unit records, configured-unit preparation, map-camera setup,
+cursor and window refresh, map-origin selection and final action teardown. The
+snapshots also cover no-window, fully populated window context and boundary
+counts. Native execution corrected the logo resource argument order to
+`(object, 0, 0, 4)`. Output SHA-256 is
+`323d7eba5840a2b9786719ea9621899bbc5109eabd8a5e0ef8ef90ea4785d1ba`.
+
+```powershell
+python tools\run_fresh_game_session_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\fresh_game_session_probe.exe `
+  --output verification\fresh-game-session.json
+```
 
 The active battle-round body `execute_active_battle_round` is
 differential-verified with twelve native snapshots. The quiet native worker

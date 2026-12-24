@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "fresh-game-session",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "676ad6182069067e60db8e0678f0c785e9e2d39febcc9d873e29d33211d1c581",
+  "vectorCount": 4,
+  "snapshotCount": 4,
+  "outputSha256": "323d7eba5840a2b9786719ea9621899bbc5109eabd8a5e0ef8ef90ea4785d1ba",
+  "functions": [
+    "0x0044D427"
+  ]
+}

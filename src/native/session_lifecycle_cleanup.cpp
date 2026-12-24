@@ -1,6 +1,7 @@
 #include <caocao/native/session_lifecycle_cleanup.hpp>
 
 #include <caocao/native/centered_fullscreen_text.hpp>
+#include <caocao/native/fresh_game_session.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_picture_overlay.hpp>
@@ -86,6 +87,10 @@ void __fastcall default_initialize_map_window(void* state, void* edx) noexcept {
   initialize_map_window(state, edx);
 }
 
+void __fastcall default_reset_session(void* state, void* edx) noexcept {
+  initialize_fresh_game_session(state, edx);
+}
+
 std::uint32_t __fastcall default_query_pending_work(
     void* state, void*) noexcept {
   return load_u32(static_cast<const std::uint8_t*>(state) + 8U);
@@ -141,7 +146,7 @@ std::int32_t __stdcall default_show_window(
 
 constexpr SessionLifecycleCleanupDependencies kDefaultDependencies = {
     &unavailable_state_entry,
-    &unavailable_state_entry,
+    &default_reset_session,
     &default_read_saved_mode,
     &default_write_saved_mode,
     &default_clear_dismissed_flag,

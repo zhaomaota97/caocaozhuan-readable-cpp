@@ -1,0 +1,5 @@
+name	state_mode	state_flag	state_dword	state_fc	state_500	state_51c	preset11	preset4	visible	scene_byte	status_word	configured_count	zero_condition_count	map_left	map_top	selected_name	game_window	session_window	rect_left	rect_top	rect_right	rect_bottom	expected
+full_default	02	01	11223344	55667788	99aabbcc	ddeeff00	11	22	01	02	4001	40	12	00000080	00000060	3412	11223344	55667788	00000004	00000005	00000320	00000240	events=2f9727fe state=a30c0558
+no_window	07	00	ffffffff	ffffffff	ffffffff	ffffffff	aa	bb	00	00	0001	00	00	00000000	00000000	ffff	00000000	00000000	ffffffff	ffffffff	ffffffff	ffffffff	events=b53158b8 state=0800f783
+window_context	01	7f	a5a5a5a5	5a5a5a5a	12345678	87654321	01	00	01	ff	0000	60	30	fffffffe	80000000	abcd	24681357	13572468	80000000	7fffffff	00000000	00000010	events=3bfaabf5 state=f99e5292
+wide_counts	ff	80	0badf00d	deadbeef	cafebabe	feedface	7e	81	01	03	ffff	73	64	00000001	00000002	ff00	89abcdef	01234567	00000010	00000020	00000030	00000040	events=c4665bbd state=7a064fe0

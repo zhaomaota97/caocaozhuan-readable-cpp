@@ -12576,3 +12576,32 @@ python tools\run_action_dialog_class_row_render_differential.py `
   --output verification\action-dialog-class-row-render.json
 ```
 
+The fresh-session suite isolates `0x0044D427` with four native snapshots while
+the spawned process remains suspended at its entry point. It redirects action
+record construction and teardown, status and cursor control, the three
+direct-sound calls, visibility and dialog cleanup, status and notice mode,
+battle flags, scene lookup, palette and surface operations, the logo pipeline,
+both menu variants, splash rendering, the hex map, resource allocation and
+filling, every condition and unit-record initializer, map-resource waiting,
+timing, camera and window restoration, action replacement, unit-record building,
+mask and condition cleanup, movement-image preparation, origin selection, map
+copy and refresh, frame release, window update, message draining and map-left and
+map-top round trips. Coverage includes a fully populated context, a hidden
+session with an absent window, signed and high-bit rectangles, all-zero and
+boundary counts, inverted state bytes and distinct preset values. The first
+Frida implementation attached at instructions inside the target frame; native
+execution showed that those trampolines replaced the saved state pointer with
+their own code address. The suite now observes only real dependency boundaries
+and restores thiscall state slots without injecting interior breakpoints. Native
+execution also corrected the logo resource argument order from `(object, 4, 0,
+0)` to `(object, 0, 0, 4)`. Output SHA-256 is
+`323d7eba5840a2b9786719ea9621899bbc5109eabd8a5e0ef8ef90ea4785d1ba`.
+
+```powershell
+python tools\run_fresh_game_session_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\fresh_game_session_probe.exe `
+  --output verification\fresh-game-session.json
+```
+
