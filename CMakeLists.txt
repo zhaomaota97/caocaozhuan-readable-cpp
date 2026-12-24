@@ -540,6 +540,7 @@ add_library(caocao_core
   src/native/render_frame_counter.cpp
   src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
+  src/native/runtime_stack_probe.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9315,6 +9316,18 @@ if(BUILD_TESTING)
   add_executable(runtime_primitives_test tests/runtime_primitives_test.cpp)
   target_link_libraries(runtime_primitives_test PRIVATE caocao_core)
   add_test(NAME runtime_primitives COMMAND runtime_primitives_test)
+
+  add_executable(runtime_stack_probe_test tests/runtime_stack_probe_test.cpp)
+  target_link_libraries(runtime_stack_probe_test PRIVATE caocao_core)
+  target_compile_definitions(runtime_stack_probe_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME runtime_stack_probe
+    COMMAND runtime_stack_probe_test
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/runtime_stack_probe.tsv")
+
+  add_executable(runtime_stack_probe_probe
+    tests/support/runtime_stack_probe_probe.cpp)
+  target_link_libraries(runtime_stack_probe_probe PRIVATE caocao_core)
 
   add_executable(destruct_cpp_exception_object_test
     tests/destruct_cpp_exception_object_test.cpp)

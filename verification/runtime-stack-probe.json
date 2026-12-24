@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-stack-probe",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "72f7010a72b73226ebe7ac673a65d56d9a338c4fc6c58b5416fe080562c84f5c",
+  "vectorCount": 8,
+  "outputSha256": "422241701e269d7454461110d513851cb87bb184cb404b6a76319df7c123583d",
+  "functions": [
+    "0x00481160"
+  ]
+}
