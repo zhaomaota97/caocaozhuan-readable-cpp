@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred twenty-six of 2,968 behaviour-bearing native
+Two thousand eight hundred twenty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 142 functions: 108 in `AutoDLL.dll` and 34 in
+The remaining inventory is 141 functions: 108 in `AutoDLL.dll` and 33 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -110,9 +110,9 @@ also corrected the heap layout: type is at `0x10008920`, version is at
 `cb38eb85e5bfeb521cbf6d4c026945249f53d1fcdc2d2255a591973057a0aacb`.
 
 The seven-slot monetary locale release at `0x10004B0E`, the locked exit-handler append at
-`0x10002805`, the process-environment conversion at `0x10001C4A`, and the small-block region
-append at `0x10003330`, and the locale-time record release at `0x1000491F` are
-differential-verified.
+`0x10002805`, the process-environment conversion at `0x10001C4A`, the small-block region
+append at `0x10003330`, the locale-time record release at `0x1000491F`, and the complete
+locale-information release at `0x100028F7` are differential-verified.
 Native execution corrected the monetary pointer layout, which begins at allocation offset
 `0x0C`, and the exit-handler call convention, whose handler arrives in `EDI`. The environment
 suite proves first-use multibyte initialization, assignment filtering, stable source ordering,
@@ -120,8 +120,10 @@ pointer-table and string-allocation failure retention, original-block release on
 complete conversion, and the initialized flag transition. The region vectors cover table growth,
 descriptor and virtual-allocation failure cleanup, sentinel initialization and append ordering.
 The locale-time vector proves all forty-three release calls preserve the native non-sequential
-slot order. The expanded Koeicda runtime suite now matches 175 native snapshots. Output SHA-256
-is `966407a1f5ac081da0eda8a3816bd379f138357d77c2d9d2abf53374eb84d4d0`.
+slot order. The locale-information vectors independently cover owned release, all five default
+aliases, shared, numeric, category and time reference suppression, and null category state. The
+expanded Koeicda runtime suite now matches 187 native snapshots. Output SHA-256 is
+`95f26dbd9e26d464efcff475a3f105ec0528ecc16040ecf8ae09d49e05fabafc`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

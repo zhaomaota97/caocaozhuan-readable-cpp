@@ -112,6 +112,7 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
      {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr}},
     &default_onexit_storage,
     {},
+    {},
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -680,6 +681,51 @@ void __cdecl release_locale_time_data(void* data) noexcept {
     std::memcpy(&value, bytes + index * sizeof(void*), sizeof(value));
     dependencies.free(value);
   }
+}
+
+// 0x100028F7 releases an owned locale record in the native dependency order.
+// The shared locale block has a three-level ownership marker: a non-default
+// shared object is traversed only when its marker is zero. Numeric and
+// monetary subtables use the same marker and are independently skipped when
+// they alias the process defaults. Category and time objects have their own
+// default aliases and release markers.
+void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept {
+  const auto& defaults = dependencies.locale_defaults;
+  if (info->shared != defaults.shared && info->shared != nullptr &&
+      *info->marker == 0) {
+    if (info->monetary != nullptr && *reinterpret_cast<std::uint32_t*>(
+            info->monetary) == 0 &&
+        info->monetary != defaults.monetary) {
+      dependencies.free(info->monetary);
+      release_locale_monetary_data(
+          static_cast<KoeicdaLocaleMonetaryData*>(info->shared));
+    }
+    if (info->numeric != nullptr && *reinterpret_cast<std::uint32_t*>(
+            info->numeric) == 0 &&
+        info->numeric != defaults.numeric) {
+      dependencies.free(info->numeric);
+      release_locale_numeric_data(
+          static_cast<KoeicdaLocaleNumericData*>(info->shared));
+    }
+    dependencies.free(info->marker);
+    dependencies.free(info->shared);
+  }
+
+  if (info->category != defaults.category && info->category != nullptr &&
+      *reinterpret_cast<std::uint32_t*>(info->category) == 0) {
+    dependencies.free(info->category);
+    dependencies.free(reinterpret_cast<void*>(info->category_tail - 0xFEU));
+  }
+
+  if (info->time != defaults.time && info->time != nullptr) {
+    auto* time = static_cast<KoeicdaLocaleTimeData*>(info->time);
+    if (time->reference_marker == 0) {
+      release_locale_time_data(time);
+      dependencies.free(info->time);
+    }
+  }
+
+  dependencies.free(info);
 }
 
 }  // namespace caocao::native

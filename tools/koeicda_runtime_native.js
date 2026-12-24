@@ -587,6 +587,8 @@ const allocateSmallBlockRegion = new NativeFunction(
     base.add(0x3330), 'pointer', [], 'mscdecl');
 const releaseLocaleTime = new NativeFunction(
     base.add(0x491f), 'void', ['pointer'], 'mscdecl');
+const releaseLocaleInformation = new NativeFunction(
+    base.add(0x28f7), 'void', ['pointer'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -613,7 +615,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
                 allocateSmallBlockRegion, heapReallocate, virtualAllocate,
-                releaseLocaleTime);
+                releaseLocaleTime, releaseLocaleInformation);
 
 try {
   const heap = base.add(0x8920);
@@ -814,6 +816,63 @@ try {
     stub.add(offset + 1).writeU8(0xc3);
     keepAlive.push(stub, functionCopy);
     return stub;
+  }
+
+  function configureLocaleInformation(mode) {
+    const info = currentBuffer.add(0x20);
+    for (let offset = 0; offset < 0x54; offset += 4) {
+      info.add(offset).writeU32(0);
+    }
+
+    const marker = currentBuffer.add(0x180);
+    const numeric = currentBuffer.add(0x190);
+    const monetary = currentBuffer.add(0x1a0);
+    const shared = currentBuffer.add(0x200);
+    const category = currentBuffer.add(0x240);
+    const categoryTail = currentBuffer.add(0x250);
+    const time = currentBuffer.add(0x280);
+    const defaultShared = base.add(0x8c60).readPointer();
+    const defaultNumeric = base.add(0x8dac).readPointer();
+    const defaultMonetary = base.add(0x8da8).readPointer();
+    const defaultCategory = base.add(0x8da4).readPointer();
+    const defaultTime = base.add(0x8c5c).readPointer();
+
+    marker.writeU32(0);
+    for (let offset = 0; offset < 0x20; offset += 4) {
+      numeric.add(offset).writeU32(0);
+      monetary.add(offset).writeU32(0);
+    }
+    for (let index = 0; index < 3; index += 1) {
+      shared.add(index * 4).writePointer(currentBuffer.add(0x480 + index * 4));
+    }
+    for (let index = 0; index < 7; index += 1) {
+      shared.add(0xc + index * 4).writePointer(
+          currentBuffer.add(0x4a0 + index * 4));
+    }
+    category.writeU32(0);
+    for (let index = 0; index < 43; index += 1) {
+      time.add(index * 4).writePointer(currentBuffer.add(0x380 + index * 4));
+    }
+    time.add(0xb4).writeU32(0);
+
+    info.add(0x2c).writePointer(marker);
+    info.add(0x30).writePointer(numeric);
+    info.add(0x34).writePointer(monetary);
+    info.add(0x3c).writePointer(shared);
+    info.add(0x40).writePointer(category);
+    info.add(0x44).writeU32(categoryTail.toUInt32() + 0xfe);
+    info.add(0x50).writePointer(time);
+
+    if (mode === 2 || mode === 10) info.add(0x3c).writePointer(defaultShared);
+    if (mode === 3) marker.writeU32(1);
+    if (mode === 4 || mode === 10) info.add(0x34).writePointer(defaultMonetary);
+    if (mode === 5 || mode === 10) info.add(0x30).writePointer(defaultNumeric);
+    if (mode === 6 || mode === 10) info.add(0x40).writePointer(defaultCategory);
+    if (mode === 7) info.add(0x40).writePointer(ptr(0));
+    if (mode === 8 || mode === 10) info.add(0x50).writePointer(defaultTime);
+    if (mode === 9) time.add(0xb4).writeU32(1);
+    if (mode === 11) numeric.writeU32(1);
+    if (mode === 12) category.writeU32(1);
   }
 
   function runExtendedOperation(operation) {
@@ -1037,6 +1096,10 @@ try {
       releaseLocaleTime(currentBuffer.add(0x100));
     } else if (operation === 'releaseLocaleTimeNull') {
       releaseLocaleTime(ptr(0));
+    } else if (operation.startsWith('setLocaleInfo:')) {
+      configureLocaleInformation(parseInt(operation.slice(14), 16) >>> 0);
+    } else if (operation === 'releaseLocaleInfo') {
+      releaseLocaleInformation(currentBuffer.add(0x20));
     } else if (operation.startsWith('freeActual:')) {
       const offset = parseInt(operation.slice(11), 16) >>> 0;
       Interceptor.revert(base.add(0x18d4));

@@ -64,6 +64,43 @@ struct KoeicdaLocaleMonetaryData {
 static_assert(offsetof(KoeicdaLocaleMonetaryData, values) == 0xC);
 static_assert(sizeof(KoeicdaLocaleMonetaryData) == 0x28);
 
+struct KoeicdaLocaleTimeData {
+  std::array<void*, 43> values;
+  std::array<std::uint8_t, 8> reserved;
+  std::uint32_t reference_marker;
+};
+
+static_assert(offsetof(KoeicdaLocaleTimeData, reference_marker) == 0xB4);
+
+struct KoeicdaLocaleInfo {
+  std::array<std::uint8_t, 0x2C> reserved_00;
+  std::uint32_t* marker;
+  KoeicdaLocaleNumericData* numeric;
+  KoeicdaLocaleMonetaryData* monetary;
+  std::uint32_t reserved_38;
+  void* shared;
+  void* category;
+  std::uintptr_t category_tail;
+  std::array<std::uint8_t, 8> reserved_48;
+  void* time;
+};
+
+static_assert(offsetof(KoeicdaLocaleInfo, marker) == 0x2C);
+static_assert(offsetof(KoeicdaLocaleInfo, numeric) == 0x30);
+static_assert(offsetof(KoeicdaLocaleInfo, monetary) == 0x34);
+static_assert(offsetof(KoeicdaLocaleInfo, shared) == 0x3C);
+static_assert(offsetof(KoeicdaLocaleInfo, category) == 0x40);
+static_assert(offsetof(KoeicdaLocaleInfo, category_tail) == 0x44);
+static_assert(offsetof(KoeicdaLocaleInfo, time) == 0x50);
+
+struct KoeicdaLocaleDefaults {
+  const void* shared;
+  const void* numeric;
+  const void* monetary;
+  const void* category;
+  const void* time;
+};
+
 struct KoeicdaOnexitStorage {
   void* allocation;
   void* cursor;
@@ -111,6 +148,7 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaLocaleMonetaryData static_locale_monetary;
   KoeicdaOnexitStorage* onexit_storage;
   KoeicdaProcessEnvironment process_environment;
+  KoeicdaLocaleDefaults locale_defaults;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -239,5 +277,10 @@ int __cdecl initialize_process_environment() noexcept;
 // Native entry 0x1000491F: release the forty-three locale time pointers in the
 // executable's fixed traversal order.
 void __cdecl release_locale_time_data(void* data) noexcept;
+
+// Native entry 0x100028F7: release the owned locale record components while
+// preserving the process-wide default shared, numeric, monetary, category and
+// time objects. Reference markers suppress the corresponding nested release.
+void __cdecl release_locale_information(KoeicdaLocaleInfo* info) noexcept;
 
 }  // namespace caocao::native

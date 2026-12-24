@@ -649,6 +649,74 @@ record_thread_record() noexcept {
       buffer.data() + thread_record_offset);
 }
 
+inline void configure_locale_information(std::uint32_t mode) {
+  using namespace caocao::native;
+  auto* info = reinterpret_cast<KoeicdaLocaleInfo*>(buffer.data() + 0x20);
+  std::memset(info, 0, sizeof(*info));
+
+  auto* marker = reinterpret_cast<std::uint32_t*>(buffer.data() + 0x180);
+  auto* numeric = reinterpret_cast<KoeicdaLocaleNumericData*>(
+      buffer.data() + 0x190);
+  auto* monetary = reinterpret_cast<KoeicdaLocaleMonetaryData*>(
+      buffer.data() + 0x1A0);
+  auto* shared = reinterpret_cast<KoeicdaLocaleNumericData*>(
+      buffer.data() + 0x200);
+  auto* category = reinterpret_cast<std::uint32_t*>(buffer.data() + 0x240);
+  auto* category_tail = buffer.data() + 0x250;
+  auto* time = reinterpret_cast<KoeicdaLocaleTimeData*>(
+      buffer.data() + 0x280);
+  auto* default_shared = buffer.data() + 0x430;
+  auto* default_numeric = buffer.data() + 0x438;
+  auto* default_monetary = buffer.data() + 0x440;
+  auto* default_category = buffer.data() + 0x448;
+  auto* default_time = buffer.data() + 0x450;
+
+  *marker = 0;
+  std::memset(numeric, 0, sizeof(*numeric));
+  std::memset(monetary, 0, sizeof(*monetary));
+  std::memset(shared, 0, sizeof(*shared));
+  for (std::size_t index = 0; index < shared->values.size(); ++index) {
+    shared->values[index] = buffer.data() + 0x480 + index * 4;
+  }
+  auto* shared_monetary = reinterpret_cast<KoeicdaLocaleMonetaryData*>(shared);
+  for (std::size_t index = 0; index < shared_monetary->values.size(); ++index) {
+    shared_monetary->values[index] = buffer.data() + 0x4A0 + index * 4;
+  }
+  *category = 0;
+  std::memset(time, 0, sizeof(*time));
+  for (std::size_t index = 0; index < time->values.size(); ++index) {
+    time->values[index] = buffer.data() + 0x380 + index * 4;
+  }
+  *reinterpret_cast<std::uint32_t*>(default_shared) = 0;
+  *reinterpret_cast<std::uint32_t*>(default_numeric) = 0;
+  *reinterpret_cast<std::uint32_t*>(default_monetary) = 0;
+  *reinterpret_cast<std::uint32_t*>(default_category) = 0;
+  *reinterpret_cast<std::uint32_t*>(default_time) = 0;
+
+  info->marker = marker;
+  info->numeric = numeric;
+  info->monetary = monetary;
+  info->shared = shared;
+  info->category = category;
+  info->category_tail = reinterpret_cast<std::uintptr_t>(category_tail) + 0xFEU;
+  info->time = time;
+
+  const auto& defaults = caocao::native::koeicda_runtime_dependencies()
+                             .locale_defaults;
+  if (mode == 2 || mode == 10) info->shared = const_cast<void*>(defaults.shared);
+  if (mode == 3) *marker = 1;
+  if (mode == 4 || mode == 10) info->monetary = static_cast<
+      KoeicdaLocaleMonetaryData*>(const_cast<void*>(defaults.monetary));
+  if (mode == 5 || mode == 10) info->numeric = static_cast<
+      KoeicdaLocaleNumericData*>(const_cast<void*>(defaults.numeric));
+  if (mode == 6 || mode == 10) info->category = const_cast<void*>(defaults.category);
+  if (mode == 7) info->category = nullptr;
+  if (mode == 8 || mode == 10) info->time = const_cast<void*>(defaults.time);
+  if (mode == 9) time->reference_marker = 1;
+  if (mode == 11) *reinterpret_cast<std::uint32_t*>(numeric) = 1;
+  if (mode == 12) *category = 1;
+}
+
 inline bool handle_extended_operation(const std::string& operation) {
   using namespace caocao::native;
   if (operation == "deleteLocks") {
@@ -824,6 +892,12 @@ inline bool handle_extended_operation(const std::string& operation) {
     release_locale_time_data(buffer.data() + 0x100);
   } else if (operation == "releaseLocaleTimeNull") {
     release_locale_time_data(nullptr);
+  } else if (operation.rfind("setLocaleInfo:", 0) == 0) {
+    configure_locale_information(static_cast<std::uint32_t>(
+        std::stoul(operation.substr(14), nullptr, 16)));
+  } else if (operation == "releaseLocaleInfo") {
+    release_locale_information(reinterpret_cast<KoeicdaLocaleInfo*>(
+        buffer.data() + 0x20));
   } else if (operation.rfind("freeActual:", 0) == 0) {
     const auto offset = static_cast<std::uint32_t>(
         std::stoul(operation.substr(11), nullptr, 16));
@@ -1374,6 +1448,12 @@ inline std::string run(const RuntimeVector& vector) {
       detail::buffer.data() + 0x310,
       detail::buffer.data() + 0x314,
       detail::buffer.data() + 0x318}};
+  runtime.locale_defaults = {
+      detail::buffer.data() + 0x430,
+      detail::buffer.data() + 0x438,
+      detail::buffer.data() + 0x440,
+      detail::buffer.data() + 0x448,
+      detail::buffer.data() + 0x450};
   runtime.onexit_storage = &detail::onexit_storage;
 
   std::size_t start = 0;
