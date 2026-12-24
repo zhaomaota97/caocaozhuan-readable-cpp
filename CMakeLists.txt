@@ -458,6 +458,7 @@ add_library(caocao_core
   src/native/action_status_text.cpp
   src/native/action_row_paint.cpp
   src/native/action_row_render.cpp
+  src/native/action_class_row_render.cpp
   src/native/action_text_render.cpp
   src/native/action_stats.cpp
   src/native/exact_helpers.cpp
@@ -892,6 +893,22 @@ if(BUILD_TESTING)
   add_executable(action_row_render_test tests/action_row_render_test.cpp)
   target_link_libraries(action_row_render_test PRIVATE caocao_core)
   add_test(NAME action_row_render COMMAND action_row_render_test)
+
+  add_executable(action_class_row_render_probe
+    tests/support/action_class_row_render_probe.cpp)
+  target_link_libraries(action_class_row_render_probe PRIVATE caocao_core)
+  target_include_directories(action_class_row_render_probe
+    PRIVATE tests/support)
+
+  add_executable(action_class_row_render_test
+    tests/action_class_row_render_test.cpp)
+  target_link_libraries(action_class_row_render_test PRIVATE caocao_core)
+  target_include_directories(action_class_row_render_test
+    PRIVATE tests/support)
+  target_compile_definitions(action_class_row_render_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME action_class_row_render
+    COMMAND action_class_row_render_test)
 
   add_executable(action_row_paint_test tests/action_row_paint_test.cpp)
   target_link_libraries(action_row_paint_test PRIVATE caocao_core)
