@@ -11993,3 +11993,27 @@ python tools\run_initialize_negative_action_candidate_values_differential.py `
   --output verification\initialize-negative-action-candidate-values.json
 ```
 
+The selected action display initializer
+`initialize_selected_action_display` (`0x00423B2F`) passes 8 native snapshots.
+The quiet worker records direction-table queries, current-direction reads,
+visual preparation, resource handle and load calls, record addition, scene
+rendering and destruction, direct-sound playback, deadline setup, timing wait,
+weather updates, and effect and condition queries. Coverage includes action
+classes 3A, 3B and 3C, the unknown-action resource path, equal and unequal
+directions, high resource handles, accepted and rejected appends, both resource
+and sound branches, and direct value replacement. Native execution confirmed
+that record addition uses source byte `+0x01` and scene rendering receives
+`(context=0, finalize=1)`, details omitted from the Ghidra pseudocode.
+Every callback order and argument, fixed pointer, display dword, class byte,
+effect, condition and enabled dword matches the shipped executable. The focused
+C++ test passes all 8 snapshots. Output SHA-256 is
+`f5b4409242441859096637ed7aaab07a96dadd3febd155a07a5bdd3d8218f8c3`.
+
+```powershell
+python tools\run_initialize_selected_action_display_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_selected_action_display_probe.exe `
+  --output verification\initialize-selected-action-display.json
+```
+

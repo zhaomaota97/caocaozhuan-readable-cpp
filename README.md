@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred ninety-two of 2,968 behaviour-bearing native
+Two thousand six hundred ninety-three of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 276 functions: 57 in the main module, 108 in
+The remaining inventory is 275 functions: 56 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -181,6 +181,18 @@ argument, fixed unit pointer, negated score, availability byte, maximum,
 weight and enabled dword matches the original executable. Output SHA-256 is
 `31706f55b99412da90216894cc0b85e81826926c509c218a1db608ca967c8895`.
 
+The selected action display initializer
+`initialize_selected_action_display` passes 8 native snapshots. Coverage
+includes action classes 3A, 3B and 3C with their three direction requests and
+class bytes, the unknown-action resource path, equal and unequal current
+directions, high resource handles, accepted and rejected record appends, both
+rendering and sound/weather branches, and direct effect and condition
+replacement. Native execution confirmed that the hidden record addition uses
+source byte `+0x01` and the render loop receives `(context=0, finalize=1)`.
+Every ordered dependency call, fixed pointer, argument and final field matches
+the original executable. Output SHA-256 is
+`f5b4409242441859096637ed7aaab07a96dadd3febd155a07a5bdd3d8218f8c3`.
+
 ```powershell
 python tools\run_prepare_action_choice_presentation_differential.py `
   --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
@@ -227,6 +239,14 @@ python tools\run_initialize_negative_action_candidate_values_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\initialize_negative_action_candidate_values_probe.exe `
   --output verification\initialize-negative-action-candidate-values.json
+```
+
+```powershell
+python tools\run_initialize_selected_action_display_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_selected_action_display_probe.exe `
+  --output verification\initialize-selected-action-display.json
 ```
 
 The startup interaction loop `run_startup_interaction_loop` passes fourteen

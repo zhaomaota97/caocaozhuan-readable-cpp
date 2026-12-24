@@ -363,6 +363,7 @@ add_library(caocao_core
   src/native/initialize_probabilistic_action_candidate_values.cpp
   src/native/initialize_scored_probabilistic_action_candidate_values.cpp
   src/native/initialize_negative_action_candidate_values.cpp
+  src/native/initialize_selected_action_display.cpp
   src/native/scene_resource_refresh.cpp
   src/native/scene_main_loop.cpp
   src/native/scene_resource_selection.cpp
@@ -3976,6 +3977,23 @@ if(BUILD_TESTING)
   target_link_libraries(initialize_negative_action_candidate_values_probe
     PRIVATE caocao_core)
   target_include_directories(initialize_negative_action_candidate_values_probe
+    PRIVATE tests/support)
+
+  add_executable(initialize_selected_action_display_test
+    tests/initialize_selected_action_display_test.cpp)
+  target_link_libraries(initialize_selected_action_display_test
+    PRIVATE caocao_core)
+  target_include_directories(initialize_selected_action_display_test
+    PRIVATE tests/support)
+  add_test(NAME initialize_selected_action_display
+    COMMAND initialize_selected_action_display_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/initialize_selected_action_display.tsv)
+
+  add_executable(initialize_selected_action_display_probe
+    tests/support/initialize_selected_action_display_probe.cpp)
+  target_link_libraries(initialize_selected_action_display_probe
+    PRIVATE caocao_core)
+  target_include_directories(initialize_selected_action_display_probe
     PRIVATE tests/support)
 
   add_executable(initialize_action_visual_layout_probe

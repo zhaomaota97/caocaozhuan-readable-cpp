@@ -1,0 +1,9 @@
+case	action	source	direction_result	current_direction	resource_handle	record_ready	effect	condition
+action_3a_equal	3A	11	05	05	12345678	01	11111111	22222222
+action_3b_equal	3B	12	00	00	80000000	01	33333333	44444444
+action_3c_sound	3C	13	04	00	DEADBEEF	00	FFFFFFFF	80000000
+no_action_resource	00	FE	07	77	00000001	00	55555555	66666666
+action_3a_sound	3A	14	05	07	00000002	00	77777777	88888888
+action_3b_sound_ff	3B	15	FF	FE	00000003	00	99999999	AAAAAAAA
+action_3c_equal	3C	16	01	01	00000004	01	BBBBBBBB	CCCCCCCC
+action_3a_record_reject	3A	FE	06	06	FFFFFFFF	00	DDDDDDDD	EEEEEEEE
