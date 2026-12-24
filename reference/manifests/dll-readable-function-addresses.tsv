@@ -143,3 +143,8 @@ AutoDLL.dll	0X1000228E	select_autodll_startup_mode
 AutoDLL.dll	0X10002AA5	convert_autodll_exception_status
 AutoDLL.dll	0X100031AD	find_autodll_containing_record
 AutoDLL.dll	0X100048A5	verify_autodll_security_cookie
+AutoDLL.dll	0X10001625	invoke_autodll_callback_range
+AutoDLL.dll	0X1000176A	notify_autodll_thread_with_payload
+AutoDLL.dll	0X1000177B	notify_autodll_empty_thread
+AutoDLL.dll	0X10002521	classify_autodll_cxx_exception
+AutoDLL.dll	0X10002C83	translate_autodll_exception_code

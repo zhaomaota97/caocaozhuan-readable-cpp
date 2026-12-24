@@ -1,0 +1,14 @@
+name	operations	expected
+thread_event_payload	dispatchPayload:11	thread_event_payload abc00011 events=thread:00000011:00000001:00000000;
+thread_event_empty	dispatchEmpty	thread_event_empty abc00000 events=thread:00000000:00000000:00000001;
+callback_range_one	callbackRange:1:b	callback_range_one 22220002 events=callback-b;
+callback_range_null_end	callbackRange:3:abn	callback_range_null_end 00000000 events=callback-a;callback-b;
+callback_range_null_middle	callbackRange:3:anb	callback_range_null_middle 22220002 events=callback-a;callback-b;
+exception_match	classifyException:cafebabe:e06d7363:1234	exception_match cafebabe events=exception:e06d7363:00001234;
+exception_match_zero	classifyException:0:e06d7363:1234	exception_match_zero 00000000 events=exception:e06d7363:00001234;
+exception_mismatch	classifyException:cafebabe:12345678:1234	exception_mismatch 00000000 events=
+exception_code_3a4	translateException:3a4	exception_code_3a4 00000411 events=
+exception_code_3a8	translateException:3a8	exception_code_3a8 00000804 events=
+exception_code_3b5	translateException:3b5	exception_code_3b5 00000412 events=
+exception_code_3b6	translateException:3b6	exception_code_3b6 00000404 events=
+exception_code_unknown	translateException:3a5	exception_code_unknown 00000000 events=
