@@ -1,0 +1,4 @@
+name	command	module_path	expected
+ordinary	foo bar	C:\GAME\EKD5.EXE	name=ordinary trace=module:260;alloc:20; module=fixed:433a5c47414d455c454b44352e455845 argv=666f6f,626172 argc=2
+empty-fallback		C:\GAME\EKD5.EXE	name=empty-fallback trace=module:260;alloc:25; module=fixed:433a5c47414d455c454b44352e455845 argv=433a5c47414d455c454b44352e455845 argc=1
+quoted	"a b" c	C:\GAME\EKD5.EXE	name=quoted trace=module:260;alloc:18; module=fixed:433a5c47414d455c454b44352e455845 argv=612062,63 argc=2

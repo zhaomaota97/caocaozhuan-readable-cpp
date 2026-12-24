@@ -38,6 +38,7 @@ add_library(caocao_core
   src/native/small_map_window_procedure.cpp
   src/native/command_line_tokenizer.cpp
   src/native/environment_argument_table.cpp
+  src/native/startup_command_line.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -6941,6 +6942,17 @@ if(BUILD_TESTING)
   add_executable(environment_argument_table_probe
     tests/support/environment_argument_table_probe.cpp)
   target_link_libraries(environment_argument_table_probe PRIVATE caocao_core)
+
+  add_executable(startup_command_line_test
+    tests/startup_command_line_test.cpp)
+  target_link_libraries(startup_command_line_test PRIVATE caocao_core)
+  target_compile_definitions(startup_command_line_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME startup_command_line COMMAND startup_command_line_test)
+
+  add_executable(startup_command_line_probe
+    tests/support/startup_command_line_probe.cpp)
+  target_link_libraries(startup_command_line_probe PRIVATE caocao_core)
 
   add_executable(packed_configuration_override_test
     tests/packed_configuration_override_test.cpp)
