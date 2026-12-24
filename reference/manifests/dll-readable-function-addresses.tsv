@@ -110,3 +110,6 @@ Koeicda.dll	0X10001307	run_dll_main_crt_startup
 Koeicda.dll	0X10005A7C	convert_koeicda_code_page
 Koeicda.dll	0X10004D88	get_koeicda_string_type_a
 Koeicda.dll	0X10004FD0	map_koeicda_string_a
+Koeicda.dll	0X1000237C	seh_prolog
+Koeicda.dll	0X100023B7	seh_epilog
+Koeicda.dll	0X1000426E	validate_exception_registrations

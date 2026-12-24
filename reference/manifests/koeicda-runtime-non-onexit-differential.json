@@ -3,9 +3,9 @@
   "suite": "koeicda-runtime-non-onexit",
   "nativeImage": "Koeicda.dll",
   "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
-  "cxxProbeSha256": "8068904d1d399cd9c2214dafe8b12ebaa6c17ad2cd1c0a8c64498b357d2d7caa",
-  "vectorCount": 242,
-  "outputSha256": "336e058d8a2caeb4ca2131dc7d327a57caeefdcccfd32e5ed60b7e33ed7c520f",
+  "cxxProbeSha256": "e0e42b5f86e2e766ee039a484603a93b91927a354be07340a8caa657125f5ff6",
+  "vectorCount": 258,
+  "outputSha256": "cb6f05aa80548d354ad2f0142fcc15a164213a36dab142a86aaf2aa211d3375e",
   "functions": [
     "0x10002041",
     "0x100020C9",
@@ -82,6 +82,9 @@
     "0x100033E7",
     "0x100034ED",
     "0x100037CC",
-    "0x100041C2"
+    "0x100041C2",
+    "0x1000237C",
+    "0x100023B7",
+    "0x1000426E"
   ]
 }

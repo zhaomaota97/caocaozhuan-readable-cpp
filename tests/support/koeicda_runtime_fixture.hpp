@@ -517,6 +517,13 @@ inline std::uint32_t small_resize_requested_size = 0;
 inline const void* small_alloc_result_value = nullptr;
 inline std::uint32_t small_alloc_requested_size = 0;
 inline std::string small_alloc_scenario;
+inline caocao::native::KoeicdaThreadContext validation_thread_context{};
+inline std::uint32_t validation_query_result = 0;
+inline std::uint32_t validation_memory_type = 0;
+inline std::uint32_t validation_memory_protect = 0;
+inline std::uint32_t validation_allocation_base = 0xFFFFFFFFU;
+inline std::uint32_t validation_lock_result = 0;
+// EH3 vector support marker.
 
 inline std::string release_pointer_text(const void* pointer) {
   return pointer == nullptr ? std::string("null") : hex32(
@@ -1514,6 +1521,64 @@ inline void* __cdecl record_allocate_small_block(std::uint32_t size) noexcept {
              ? nullptr : buffer.data() + small_block_alloc_result;
 }
 
+inline void __cdecl record_exception_thread_context(
+    caocao::native::KoeicdaThreadContext* context) noexcept {
+  *context = validation_thread_context;
+  auto offset = [](const void* pointer) {
+    return pointer == nullptr ? 0xFFFFFFFFU : static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(pointer) -
+        reinterpret_cast<std::uintptr_t>(buffer.data()));
+  };
+  add_event("eh3-thread:" + hex32(offset(context->exception_registration)) +
+            ':' + hex32(offset(context->stack_limit)) + ':' +
+            hex32(offset(context->stack_base)));
+}
+
+inline std::size_t __stdcall record_exception_virtual_query(
+    const void* address, void* information, std::size_t size) noexcept {
+  const auto address_offset = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(address) -
+      reinterpret_cast<std::uintptr_t>(buffer.data()));
+  add_event("eh3-query:" + hex32(address_offset) + ':' +
+            hex32(validation_query_result) + ':' +
+            hex32(validation_memory_type) + ':' +
+            hex32(validation_memory_protect) + ':' +
+            hex32(validation_allocation_base));
+  if (validation_query_result == 0 || information == nullptr ||
+      size < 0x1CU) {
+    return validation_query_result;
+  }
+  std::memset(information, 0, 0x1CU);
+  const auto base = reinterpret_cast<std::uintptr_t>(buffer.data());
+  const auto table = static_cast<std::uint32_t>(base) + 0x1100U;
+  std::memcpy(information, &table, 4);
+  const auto allocation = validation_allocation_base == 0xFFFFFFFFU
+                              ? static_cast<std::uint32_t>(0)
+                              : static_cast<std::uint32_t>(
+                                    base + validation_allocation_base);
+  std::memcpy(static_cast<std::uint8_t*>(information) + 4U,
+              &allocation, 4);
+  const std::uint32_t region_size = 0x1000U;
+  std::memcpy(static_cast<std::uint8_t*>(information) + 0x0CU,
+              &region_size, 4);
+  const std::uint32_t state = 0x1000U;
+  std::memcpy(static_cast<std::uint8_t*>(information) + 0x10U,
+              &state, 4);
+  std::memcpy(static_cast<std::uint8_t*>(information) + 0x14U,
+              &validation_memory_protect, 4);
+  std::memcpy(static_cast<std::uint8_t*>(information) + 0x18U,
+              &validation_memory_type, 4);
+  return 0x1CU;
+}
+
+inline std::int32_t __stdcall record_exception_interlocked_exchange(
+    volatile std::int32_t* target, std::int32_t value) noexcept {
+  add_event("eh3-lock:" + hex32(validation_lock_result) + ':' +
+            hex32(static_cast<std::uint32_t>(value)));
+  (void)target;
+  return static_cast<std::int32_t>(validation_lock_result);
+}
+
 inline std::uint32_t __cdecl record_select_heap_type() noexcept {
   add_event("select-heap");
   return heap_mode_result;
@@ -2076,6 +2141,127 @@ inline void call_operation(const std::string& operation) {
         operation.substr(16), nullptr, 16));
   } else if (operation == "updateLocale") {
     add_optional_buffer_result(update_locale_information());
+  } else if (operation.rfind("eh3Context:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(11), 16, ':');
+    if (fields.size() != 3) {
+      throw std::runtime_error("invalid EH3 context vector");
+    }
+    const auto pointer = [](std::uint32_t offset) {
+      return offset == 0xFFFFFFFFU ? nullptr : buffer.data() + offset;
+    };
+    validation_thread_context = {
+        pointer(fields[2]), pointer(fields[1]), pointer(fields[0])};
+  } else if (operation.rfind("eh3Setup:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(9), 16, ':');
+    if (fields.size() != 8) {
+      throw std::runtime_error("invalid EH3 registration vector");
+    }
+    auto* const registration = buffer.data() + fields[0];
+    auto* const table = fields[1] == 0xFFFFFFFFU
+                            ? nullptr : buffer.data() + fields[1];
+    std::memcpy(registration + 8U, &table, sizeof(table));
+    std::memcpy(registration + 0x0CU, &fields[2], sizeof(fields[2]));
+    const auto base_entry = fields[7] == 0xFFFFFFFFU
+                                ? nullptr : buffer.data() + fields[7];
+    std::memcpy(registration - 8U, &base_entry, sizeof(base_entry));
+    if (table != nullptr) {
+      std::memcpy(table, &fields[3], 4);
+      std::memcpy(table + 4U, &fields[4], 4);
+      std::memcpy(table + 0x0CU, &fields[5], 4);
+      std::memcpy(table + 0x10U, &fields[6], 4);
+    }
+  } else if (operation.rfind("eh3Memory:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(10), 16, ':');
+    if (fields.size() != 4) {
+      throw std::runtime_error("invalid EH3 memory vector");
+    }
+    validation_query_result = fields[0];
+    validation_memory_type = fields[1];
+    validation_memory_protect = fields[2];
+    validation_allocation_base = fields[3];
+  } else if (operation.rfind("eh3RegState:", 0) == 0) {
+    const auto offset = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(13), nullptr, 16));
+    auto* const registration = buffer.data() + offset;
+    const auto table = static_cast<const std::uint8_t*>(
+        *reinterpret_cast<void* const*>(registration + 8U));
+    const auto count = *reinterpret_cast<const std::uint32_t*>(
+        registration + 0x0CU);
+    const auto base = static_cast<const std::uint8_t*>(
+        *reinterpret_cast<void* const*>(registration - 8U));
+    auto offset_text = [](const std::uint8_t* pointer) {
+      return pointer == nullptr ? 0xFFFFFFFFU : static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(pointer) -
+          reinterpret_cast<std::uintptr_t>(buffer.data()));
+    };
+    std::ostringstream state;
+    state << "eh3-reg:" << hex32(offset_text(table)) << ':'
+          << hex32(count) << ':' << hex32(offset_text(base));
+    if (table != nullptr) {
+      const auto* const words = reinterpret_cast<const std::uint32_t*>(table);
+      state << ':' << hex32(words[0]) << ':' << hex32(words[1]) << ':'
+            << hex32(words[3]) << ':' << hex32(words[4]);
+    }
+    add_event(state.str());
+  } else if (operation.rfind("eh3Lock:", 0) == 0) {
+    validation_lock_result = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(8), nullptr, 16));
+  } else if (operation.rfind("eh3Image:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(9), 16, ':');
+    if (fields.size() != 3) {
+      throw std::runtime_error("invalid EH3 image vector");
+    }
+    auto* const image = buffer.data() + fields[0];
+    std::memset(image, 0, 0x1000U);
+    const std::uint16_t mz = fields[2] != 0 ? 0x5A4DU : 0U;
+    std::memcpy(image, &mz, sizeof(mz));
+    const std::uint32_t pe_offset = 0x40U;
+    std::memcpy(image + 0x3CU, &pe_offset, sizeof(pe_offset));
+    auto* const pe = image + pe_offset;
+    const std::uint32_t signature = 0x00004550U;
+    std::memcpy(pe, &signature, sizeof(signature));
+    const std::uint16_t section_count = 1U;
+    std::memcpy(pe + 6U, &section_count, sizeof(section_count));
+    const std::uint16_t optional_size = 0xE0U;
+    std::memcpy(pe + 0x14U, &optional_size, sizeof(optional_size));
+    const std::uint16_t magic = 0x010BU;
+    std::memcpy(pe + 0x18U, &magic, sizeof(magic));
+    auto* const section = image + 0x138U;
+    const std::uint32_t section_size = 0x1000U;
+    std::memcpy(section + 8U, &section_size, sizeof(section_size));
+    const std::uint32_t section_address = fields[1] - fields[0];
+    std::memcpy(section + 0x0CU, &section_address,
+                sizeof(section_address));
+    section[0x27U] = 0x80U;
+  } else if (operation.rfind("callEh3:", 0) == 0) {
+    const auto offset = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(8), nullptr, 16));
+    add_return(validate_exception_registrations(buffer.data() + offset));
+  } else if (operation == "eh3State") {
+    const auto state = exception_validation_state();
+    const auto page_origin = static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(buffer.data())) & ~0xFFFU;
+    std::string text = "eh3-state:" + hex32(state.count);
+    for (std::uint32_t index = 0; index < state.count; ++index) {
+      text += ':' + hex32(state.page_bases[index] - page_origin);
+    }
+    add_event(text);
+  } else if (operation == "sehBytes") {
+    std::array<std::uint8_t, 59> prolog{};
+    std::array<std::uint8_t, 17> epilog{};
+    std::memcpy(prolog.data(), reinterpret_cast<const void*>(&seh_prolog),
+                prolog.size());
+    std::memcpy(epilog.data(), reinterpret_cast<const void*>(&seh_epilog),
+                epilog.size());
+    auto bytes = [](const auto& data) {
+      std::ostringstream value;
+      value << std::hex << std::setfill('0');
+      for (const auto byte : data) {
+        value << std::setw(2) << static_cast<unsigned>(byte);
+      }
+      return value.str();
+    };
+    add_event("seh-bytes:" + bytes(prolog) + ':' + bytes(epilog));
   } else if (operation.rfind("sbhInit:", 0) == 0) {
     add_return(initialize_small_block_heap(static_cast<std::uint32_t>(
         std::stoul(operation.substr(8), nullptr, 16))));
@@ -2508,6 +2694,12 @@ inline std::string run(const RuntimeVector& vector) {
   detail::small_block_alloc_result = 0xFFFFFFFFU;
   detail::heap_realloc_result = 0;
   detail::virtual_alloc_result = 0;
+  detail::validation_thread_context = {};
+  detail::validation_query_result = 0;
+  detail::validation_memory_type = 0;
+  detail::validation_memory_protect = 0;
+  detail::validation_allocation_base = 0xFFFFFFFFU;
+  detail::validation_lock_result = 0;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -2584,6 +2776,9 @@ inline std::string run(const RuntimeVector& vector) {
   crt.find_small_block = &find_small_block_containing;
   crt.free_small_block = &detail::record_free_small_block;
   crt.allocate_small_block = &detail::record_allocate_small_block;
+  crt.get_thread_context = &detail::record_exception_thread_context;
+  crt.virtual_query = &detail::record_exception_virtual_query;
+  crt.interlocked_exchange = &detail::record_exception_interlocked_exchange;
   crt.get_thread_data = &detail::record_thread_record;
   crt.lock_table.fill(caocao::native::KoeicdaCrtLockSlot{});
   crt.lock_storage.bytes.fill(0);

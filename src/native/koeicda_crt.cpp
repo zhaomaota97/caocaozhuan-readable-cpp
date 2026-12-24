@@ -233,6 +233,10 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_allocate_small_block,
     0,
     {},
+    {},
+    nullptr,
+    nullptr,
+    nullptr,
 };
 
 KoeicdaCrtDependencies dependencies = kDefaultDependencies;
@@ -346,6 +350,7 @@ KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept {
 
 void reset_koeicda_crt_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+  reset_exception_validation_state();
 }
 
 // 0x1000144E: lock(8); the entry has no parameters and returns void.

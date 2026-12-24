@@ -66,6 +66,14 @@ let unlockEntryStubInstalled = false;
 let lockAllocationMode = false;
 let runtimeAllocationMapMode = false;
 let koeicdaLocalUnwindCurrent = null;
+let validationThreadRegistration = -1;
+let validationThreadStackBase = -1;
+let validationThreadStackLimit = -1;
+let validationQueryResult = 0;
+let validationMemoryType = 0;
+let validationMemoryProtect = 0;
+let validationAllocationBase = 0xffffffff;
+let validationLockResult = 0;
 
 const koeicdaLocalUnwindCleanups = [];
 const exceptionListThunk = Memory.alloc(6);
@@ -74,6 +82,8 @@ Memory.patchCode(exceptionListThunk, 6, cursor => {
 });
 const getExceptionList = new NativeFunction(
     exceptionListThunk, 'pointer', [], 'mscdecl');
+
+const validationThreadRecord = Memory.alloc(0x100);
 
 function koeicdaLocalUnwindCheckRegistration() {
   const node = getExceptionList();
@@ -183,6 +193,21 @@ function canonicalModuleAddress(address) {
       ? hex32(0x10000000 + offset) : null;
 }
 
+function bufferOffset(value) {
+  return value === 0xffffffff ? 0xffffffff :
+      hex32(value > currentBufferSize ? 0xffffffff : value);
+}
+
+function pointerBufferOffset(value) {
+  if (value.isNull()) return 0xffffffff;
+  const offset = value.sub(currentBuffer).toInt32();
+  return offset >= 0 && offset < currentBufferSize ? offset : 0xffffffff;
+}
+
+function bufferPointer(offset) {
+  return offset === 0xffffffff ? ptr(0) : currentBuffer.add(offset);
+}
+
 function lockSectionOffset(section) {
   if (section.compare(lockStorageBase) >= 0 &&
       section.compare(lockStorageBase.add(36 * 0x18)) < 0) {
@@ -237,6 +262,31 @@ const xcptFilter = new NativeCallback((exceptionCode, exceptionPointers) => {
            hex32(exceptionPointers.sub(currentBuffer).toInt32()));
   return xcptResult;
 }, 'int', ['uint32', 'pointer'], 'mscdecl');
+const validationVirtualQuery = new NativeCallback((address, information, size) => {
+  const addressOffset = pointerBufferOffset(address);
+  addEvent('eh3-query:' + hex32(addressOffset) + ':' +
+           hex32(validationQueryResult) + ':' +
+           hex32(validationMemoryType) + ':' +
+           hex32(validationMemoryProtect) + ':' +
+           hex32(validationAllocationBase));
+  if (validationQueryResult === 0 || information.isNull() || size < 0x1c) {
+    return validationQueryResult >>> 0;
+  }
+  information.writeByteArray(new Uint8Array(0x1c));
+  information.writePointer(currentBuffer.add(0x1100));
+  information.add(4).writePointer(validationAllocationBase === 0xffffffff
+      ? ptr(0) : currentBuffer.add(validationAllocationBase));
+  information.add(0xc).writeU32(0x1000);
+  information.add(0x10).writeU32(0x1000);
+  information.add(0x14).writeU32(validationMemoryProtect >>> 0);
+  information.add(0x18).writeU32(validationMemoryType >>> 0);
+  return 0x1c;
+}, 'size_t', ['pointer', 'pointer', 'size_t'], 'stdcall');
+const validationInterlockedExchange = new NativeCallback((target, value) => {
+  addEvent('eh3-lock:' + hex32(validationLockResult) + ':' +
+           hex32(value));
+  return validationLockResult | 0;
+}, 'int', ['pointer', 'int'], 'stdcall');
 const setMultibyteCodePage = new NativeCallback(codePage => {
   addEvent('mbc:' + hex32(codePage));
   return multibyteCodePageResult;
@@ -567,6 +617,7 @@ const enterCriticalSection = new NativeCallback(section => {
 }, 'void', ['pointer'], 'stdcall');
 keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                 cookieFailure, unwind, localUnwind, xcptFilter,
+                validationVirtualQuery, validationInterlockedExchange,
                 setMultibyteCodePage, getOemCodePage, getAnsiCodePage,
                messageWrite, bannerCallback, crtExit, loadRuntimeModule,
                resolveRuntimeProcedure, runtimeProcessExit, processExit,
@@ -869,6 +920,11 @@ try {
   const getProcAddressSlot = base.add(0x6020);
   const initializeCriticalSectionNoSpinSlot = base.add(0x60a8);
   const initializeCriticalSectionCache = base.add(0x8bf0);
+  const exceptionValidationCount = base.add(0x8bf8);
+  const exceptionValidationPages = base.add(0x8c00);
+  const exceptionValidationLock = base.add(0x8c40);
+  const virtualQuerySlot = base.add(0x60b4);
+  const interlockedExchangeSlot = base.add(0x60b0);
   const processExitSlot = base.add(0x601c);
   const heapAllocSlot = base.add(0x604c);
   const heapFreeSlot = base.add(0x6048);
@@ -1840,6 +1896,57 @@ try {
              hex32(defaultInfo.add(0x4c).readPointer().add(0xb4).readU32()));
   }
 
+  function resetExceptionValidation() {
+    exceptionValidationCount.writeU32(0);
+    exceptionValidationPages.writeByteArray(new Uint8Array(16 * 4));
+    exceptionValidationLock.writeU32(0);
+  }
+
+  function addExceptionValidationState() {
+    const count = exceptionValidationCount.readU32();
+    const pageOrigin = currentBuffer.and(ptr(0xfffff000));
+    let text = 'eh3-state:' + hex32(count);
+    for (let index = 0; index < count; index += 1) {
+      const page = ptr(exceptionValidationPages.add(index * 4).readU32());
+      text += ':' + hex32(page.sub(pageOrigin).toInt32());
+    }
+    addEvent(text);
+  }
+
+  function callExceptionValidation(offset) {
+    const registration = currentBuffer.add(offset);
+    const functionTable = registration.add(8).readPointer();
+    if ((functionTable.toUInt32() & 3) === 0) {
+      addEvent('eh3-thread:' + hex32(validationThreadRegistration) + ':' +
+               hex32(validationThreadStackLimit) + ':' +
+               hex32(validationThreadStackBase));
+    }
+    validationThreadRecord.add(4).writePointer(
+        bufferPointer(validationThreadStackBase));
+    validationThreadRecord.add(8).writePointer(
+        bufferPointer(validationThreadStackLimit));
+    const threadLoad = base.add(0x4281);
+    const originalInstructions = threadLoad.readByteArray(6);
+    const replacementInstructions = new Uint8Array(6);
+    replacementInstructions[0] = 0xb8;
+    new DataView(replacementInstructions.buffer).setUint32(
+        1, validationThreadRecord.toUInt32(), true);
+    replacementInstructions[5] = 0x90;
+    Memory.protect(threadLoad, 6, 'rwx');
+    threadLoad.writeByteArray(replacementInstructions);
+    try {
+      const validate = new NativeFunction(
+          base.add(0x426e), 'uint32', ['pointer'], 'mscdecl');
+      return callWithPatchedPointer(virtualQuerySlot,
+          validationVirtualQuery, () => callWithPatchedPointer(
+              interlockedExchangeSlot, validationInterlockedExchange, () =>
+                validate(currentBuffer.add(offset))));
+    } finally {
+      threadLoad.writeByteArray(originalInstructions);
+      Memory.protect(threadLoad, 6, 'r-x');
+    }
+  }
+
   function runExtendedOperation(operation) {
     if (operation === 'deleteLocks') {
       Interceptor.revert(base.add(0x26ca));
@@ -2273,6 +2380,14 @@ try {
     threadRecordOffset = 0x100;
     tlsRecordOffset = 0x20;
     lockInitFailureIndex = 0xffffffff;
+    validationThreadRegistration = 0xffffffff;
+    validationThreadStackBase = 0xffffffff;
+    validationThreadStackLimit = 0xffffffff;
+    validationQueryResult = 0;
+    validationMemoryType = 0;
+    validationMemoryProtect = 0;
+    validationAllocationBase = 0xffffffff;
+    validationLockResult = 0;
 
     const buffer = Memory.alloc(0x16000);
     currentBuffer = buffer;
@@ -2295,6 +2410,7 @@ try {
         vector.newHandlerPresent ? newHandler : ptr(0));
     newHandlerMode.writeU32(vector.newHandlerMode >>> 0);
     expectedCookie.writeU32(vector.expectedCookie >>> 0);
+    resetExceptionValidation();
     bannerMode.writeU32(0);
     bannerSecondaryMode.writeU32(0);
     bannerCallbackSlot.writePointer(ptr(0));
@@ -2710,6 +2826,86 @@ try {
                  hex32(slot.add(4).readU32()) + ':' +
                  (section.isNull() ? '00000000' :
                   hex32(lockSectionOffset(section))));
+      } else if (operation.startsWith("eh3Context:")) {
+        const fields = operation.slice(11).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        if (fields.length !== 3) {
+          throw new Error('invalid EH3 context vector');
+        }
+        validationThreadStackLimit = fields[0];
+        validationThreadStackBase = fields[1];
+        validationThreadRegistration = fields[2];
+      } else if (operation.startsWith("eh3Setup:")) {
+        const fields = operation.slice(9).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        if (fields.length !== 8) {
+          throw new Error('invalid EH3 registration vector');
+        }
+        const registration = currentBuffer.add(fields[0]);
+        const table = fields[1] === 0xffffffff
+            ? ptr(0) : currentBuffer.add(fields[1]);
+        registration.add(8).writePointer(table);
+        registration.add(0xc).writeU32(fields[2]);
+        registration.sub(8).writePointer(bufferPointer(fields[7]));
+        if (!table.isNull()) {
+          table.writeU32(fields[3]);
+          table.add(4).writeU32(fields[4]);
+          table.add(0xc).writeU32(fields[5]);
+          table.add(0x10).writeU32(fields[6]);
+        }
+      } else if (operation.startsWith("eh3Memory:")) {
+        const fields = operation.slice(10).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        if (fields.length !== 4) {
+          throw new Error('invalid EH3 memory vector');
+        }
+        validationQueryResult = fields[0];
+        validationMemoryType = fields[1];
+        validationMemoryProtect = fields[2];
+        validationAllocationBase = fields[3];
+      } else if (operation.startsWith("eh3RegState:")) {
+        const offset = parseInt(operation.slice(13), 16) >>> 0;
+        const registration = currentBuffer.add(offset);
+        const table = registration.add(8).readPointer();
+        let text = 'eh3-reg:' + hex32(pointerBufferOffset(table)) + ':' +
+            hex32(registration.add(0xc).readU32()) + ':' +
+            hex32(pointerBufferOffset(registration.sub(8).readPointer()));
+        if (!table.isNull()) {
+          text += ':' + hex32(table.readU32()) + ':' +
+              hex32(table.add(4).readU32()) + ':' +
+              hex32(table.add(0xc).readU32()) + ':' +
+              hex32(table.add(0x10).readU32());
+        }
+        addEvent(text);
+      } else if (operation.startsWith("eh3Lock:")) {
+        validationLockResult = parseInt(operation.slice(8), 16) >>> 0;
+      } else if (operation.startsWith("eh3Image:")) {
+        const fields = operation.slice(9).split(':').map(
+            value => parseInt(value, 16) >>> 0);
+        if (fields.length !== 3) {
+          throw new Error('invalid EH3 image vector');
+        }
+        const image = currentBuffer.add(fields[0]);
+        image.writeByteArray(new Uint8Array(0x1000));
+        image.writeU16(fields[2] !== 0 ? 0x5a4d : 0);
+        image.add(0x3c).writeU32(0x40);
+        const pe = image.add(0x40);
+        pe.writeU32(0x4550);
+        pe.add(6).writeU16(1);
+        pe.add(0x14).writeU16(0xe0);
+        pe.add(0x18).writeU16(0x10b);
+        const section = image.add(0x138);
+        section.add(8).writeU32(0x1000);
+        section.add(0xc).writeU32((fields[1] - fields[0]) >>> 0);
+        section.add(0x27).writeU8(0x80);
+      } else if (operation.startsWith("callEh3:")) {
+        const offset = parseInt(operation.slice(8), 16) >>> 0;
+        addReturn(hex32(callExceptionValidation(offset)));
+      } else if (operation === "eh3State") {
+        addExceptionValidationState();
+      } else if (operation === "sehBytes") {
+        addEvent('seh-bytes:' + bytesHex(base.add(0x237c), 59) + ':' +
+                 bytesHex(base.add(0x23b7), 17));
       } else if (operation === "releaseHeapAlias0") {
         releaseHeapAlias0();
       } else if (operation === "releaseHeapAlias1") {

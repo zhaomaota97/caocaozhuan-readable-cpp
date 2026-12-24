@@ -46,6 +46,7 @@ add_library(caocao_core
   src/native/process_startup.cpp
   src/native/koeicda_cd_audio.cpp
   src/native/koeicda_crt.cpp
+  src/native/koeicda_exception_validation.cpp
   src/native/koeicda_runtime.cpp
   src/native/koeicda_message_box.cpp
   src/native/koeicda_realloc.cpp

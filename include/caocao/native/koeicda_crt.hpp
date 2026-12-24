@@ -90,6 +90,25 @@ using KoeicdaSmallBlockFreeEntry = void(__cdecl*)(
 using KoeicdaSmallBlockAllocateEntry = void*(__cdecl*)(
     std::uint32_t size) noexcept;
 
+struct KoeicdaThreadContext {
+  void* exception_registration;
+  void* stack_base;
+  void* stack_limit;
+};
+
+using KoeicdaThreadContextEntry = void(__cdecl*)(
+    KoeicdaThreadContext* context) noexcept;
+using KoeicdaVirtualQueryEntry = std::size_t(__stdcall*)(
+    const void* address, void* information,
+    std::size_t information_size) noexcept;
+using KoeicdaInterlockedExchangeEntry = std::int32_t(__stdcall*)(
+    volatile std::int32_t* target, std::int32_t value) noexcept;
+
+struct KoeicdaExceptionValidationState {
+  std::uint32_t count;
+  std::array<std::uint32_t, 16> page_bases;
+};
+
 struct KoeicdaSmallBlockHeapState {
   void* first_group;
   std::uint32_t region_count;
@@ -167,6 +186,9 @@ struct KoeicdaCrtDependencies {
   std::uint32_t heap_mode;
   std::array<KoeicdaCrtLockSlot, 36> lock_table;
   KoeicdaCrtLockStorage lock_storage;
+  KoeicdaThreadContextEntry get_thread_context;
+  KoeicdaVirtualQueryEntry virtual_query;
+  KoeicdaInterlockedExchangeEntry interlocked_exchange;
 };
 
 KoeicdaCrtDependencies& koeicda_crt_dependencies() noexcept;
@@ -253,6 +275,23 @@ int __cdecl resize_small_block(
 // table, commit a group, or allocate a new region only when no existing block
 // can satisfy the request.
 void* __cdecl allocate_small_block(std::uint32_t size) noexcept;
+
+// Native entry 0x1000237C: install the CRT structured-exception frame. This
+// ABI primitive deliberately owns the enclosing function's stack frame and
+// must retain its native machine instructions.
+void __cdecl seh_prolog(
+    std::uint32_t scope_table, std::uint32_t frame_size) noexcept;
+
+// Native entry 0x100023B7: restore the preceding exception registration and
+// unwind the frame installed by seh_prolog.
+void __cdecl seh_epilog() noexcept;
+
+// Native entry 0x1000426E: validate one Visual C++ exception registration and
+// maintain the 16-entry process-wide cache of validated image pages.
+std::uint32_t __cdecl validate_exception_registrations(
+    void* registration) noexcept;
+void reset_exception_validation_state() noexcept;
+KoeicdaExceptionValidationState exception_validation_state() noexcept;
 
 // Native entry 0x10003018: return an allocation to the small-block heap,
 // coalescing adjacent free blocks, maintaining every size-class list and

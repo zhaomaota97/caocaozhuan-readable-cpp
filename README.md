@@ -86,10 +86,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred fifty-seven of 2,968 behaviour-bearing native
+Two thousand eight hundred sixty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 111 functions: 108 in `AutoDLL.dll` and 3 in
-`Koeicda.dll`; no C++ draft or translated path remains
+All 111 `Koeicda.dll` functions are verified. The remaining inventory is 108
+functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
@@ -142,14 +142,19 @@ and unsigned wraparound. The multibyte vectors cover a packaged 936 table, dynam
 lead-byte paths, exact `GetCPInfo` failure return, automatic fallback and code-page zero. The
 code-page installer vectors cover already-active pages, `GetOEMCP`, `GetACP`, the process ANSI
 page, cache reuse and replacement, allocation failure, and failed-install release versus retained
-cache blocks. The Koeicda runtime suite now contains 248 vectors. Its 242 non-`onexit` vectors
+cache blocks. The Koeicda runtime suite now contains 264 vectors. Its 258 non-`onexit` vectors
 pass together with output SHA-256
-`336e058d8a2caeb4ca2131dc7d327a57caeefdcccfd32e5ed60b7e33ed7c520f`; the five dedicated
+`cb6f05aa80548d354ad2f0142fcc15a164213a36dab142a86aaf2aa211d3375e`; the five dedicated
 local-unwind vectors also pass in isolation with output SHA-256
 `e83ee9ab7f91c86c3cff6482d16862a06e45b41c76a385484df0c73d7b85c112`. The six legacy
 `onexit` detour vectors are isolated because the local Frida worker access-violates while
 swapping the pre-existing exit-handler hook; that host failure reproduces on the parent
- checkpoint and is independent of the local-unwind implementation.
+checkpoint and is independent of the local-unwind implementation.
+Sixteen focused structured-exception vectors prove the byte-exact exception prolog and
+epilog, registration alignment and stack checks, ordered scope validation, image-section
+checks, validated-page cache insertion, reuse and movement, contention behavior and
+thread-context redirection. They match the shipped executable with output SHA-256
+`f5a9c81950ecdaa29b456a01605b9fa49d611f21e9e81a3534f7789ef97afbb1`.
 The small-block allocator itself passes ten focused snapshots with output SHA-256
 `7c241d1c9c812e3f5707b30f3b6f3dd1a128e331b2b75775711f83944718f4ff`.
 The Koeicda CRT message-box suite contains ten native snapshots. It verifies lazy
