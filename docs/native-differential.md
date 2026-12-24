@@ -11993,6 +11993,31 @@ python tools\run_initialize_negative_action_candidate_values_differential.py `
   --output verification\initialize-negative-action-candidate-values.json
 ```
 
+The randomized action candidate initializer
+`initialize_randomized_action_candidate_values` (`0x00423EDC`) passes 17 native
+snapshots. The quiet worker records selection, validation, filtering, random
+choice, candidate unit action, action priority, candidate value, effect and
+condition queries, selection weight, visual preparation and presentation
+preparation. Coverage includes FF selection, validation rejection, empty and
+mixed candidate lists, all eight random branches, the fixed class used by
+branch four, negated zero and high values, duplicate candidates, strict maxima
+with repeated queries and equality. Native execution corrected branch seven's
+source value: the high 24 bits are zero, so the candidate action value receives
+source byte `+0x01` as a full dword rather than bits copied from the object
+pointer. Every callback order and argument, hidden receiver, fixed record
+pointer, class byte, score, maximum, weight and enabled dword matches the
+shipped executable. The focused C++ test passes all 17 snapshots. Output
+SHA-256 is
+`4693f458a2696644c83ce585f0a6cd6f01183eb68bb2ff1b874c941a116227b3`.
+
+```powershell
+python tools\run_initialize_randomized_action_candidate_values_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\initialize_randomized_action_candidate_values_probe.exe `
+  --output verification\initialize-randomized-action-candidate-values.json
+```
+
 The selected action display initializer
 `initialize_selected_action_display` (`0x00423B2F`) passes 8 native snapshots.
 The quiet worker records direction-table queries, current-direction reads,

@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred ninety-three of 2,968 behaviour-bearing native
+Two thousand six hundred ninety-four of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 275 functions: 56 in the main module, 108 in
+The remaining inventory is 274 functions: 55 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -180,6 +180,20 @@ pointer's upper 24 bits and source byte `+0x01`. Every ordered dependency call,
 argument, fixed unit pointer, negated score, availability byte, maximum,
 weight and enabled dword matches the original executable. Output SHA-256 is
 `31706f55b99412da90216894cc0b85e81826926c509c218a1db608ca967c8895`.
+
+The randomized action candidate initializer
+`initialize_randomized_action_candidate_values` passes 17 native snapshots.
+Coverage includes FF selection, validation rejection, an empty candidate list,
+every random branch from zero through seven, the fixed class used by branch
+four, positive and negated zero, high unsigned scores, mixed candidate lists,
+duplicate negative candidates, strict effect and condition maxima with repeated
+queries, equality and preserved maxima. Native execution corrected the branch
+seven source value: its high word is zero, so the candidate action value
+receives source byte `+0x01` as a full dword rather than the object pointer's
+upper 24 bits. Every ordered dependency call, hidden receiver, fixed unit and
+action pointer, score, class byte, maximum, weight and enabled dword matches the
+shipped executable. Output SHA-256 is
+`4693f458a2696644c83ce585f0a6cd6f01183eb68bb2ff1b874c941a116227b3`.
 
 The selected action display initializer
 `initialize_selected_action_display` passes 8 native snapshots. Coverage
