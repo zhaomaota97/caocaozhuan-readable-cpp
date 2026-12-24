@@ -51,6 +51,7 @@ add_library(caocao_core
   src/native/autodll_locks.cpp
   src/native/autodll_crt_memory.cpp
   src/native/autodll_runtime_support.cpp
+  src/native/autodll_runtime_queries.cpp
   src/native/koeicda_message_box.cpp
   src/native/koeicda_realloc.cpp
   src/native/koeicda_environment_strings.cpp
@@ -7348,6 +7349,16 @@ if(BUILD_TESTING)
   add_executable(autodll_runtime_support_probe
     tests/support/autodll_runtime_support_probe.cpp)
   target_link_libraries(autodll_runtime_support_probe PRIVATE caocao_core)
+
+  add_executable(autodll_runtime_queries_test
+    tests/autodll_runtime_queries_test.cpp)
+  target_link_libraries(autodll_runtime_queries_test PRIVATE caocao_core)
+  add_test(NAME autodll_runtime_queries COMMAND autodll_runtime_queries_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_runtime_queries.tsv)
+
+  add_executable(autodll_runtime_queries_probe
+    tests/support/autodll_runtime_queries_probe.cpp)
+  target_link_libraries(autodll_runtime_queries_probe PRIVATE caocao_core)
 
   add_executable(dll_module_host tests/support/dll_module_host.cpp)
 

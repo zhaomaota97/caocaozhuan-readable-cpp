@@ -86,10 +86,10 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred eighty-five of 2,968 behaviour-bearing native
+Two thousand eight hundred ninety of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-All 111 `Koeicda.dll` functions are verified. Twenty-five `AutoDLL.dll` lock,
-memory, runtime and unwind functions are also verified. The remaining inventory is 83
+All 111 `Koeicda.dll` functions are verified. Thirty `AutoDLL.dll` lock,
+memory, runtime and unwind functions are also verified. The remaining inventory is 78
 functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -117,6 +117,15 @@ execution corrected the allocator model: the requested size is passed to the
 underlying memory allocator while a separate runtime mode controls retry
 through the installed new handler. All snapshots match with output SHA-256
 `bba712008e365ce4ba303d8f9ae262b0f1b3bd961f520779495c72d254024b1c`.
+
+The `AutoDLL.dll` runtime-query suite contains twelve native snapshots covering
+object-header initialization, startup-mode selection, exception-status
+inversion, containing-record lookup and security-cookie validation. The
+comparison normalizes the initialized vtable to its module-relative offset so
+identical behaviour is not obscured by ASLR. Native and reconstructed execution
+agree on return values, callback events, record selection offsets and every
+tested object byte. Output SHA-256 is
+`568b59bb818caeb0a1ed0d7bb6f293798fbf47884924331128710948787874e9`.
 
 Thirteen `Koeicda.dll` CRT entry points are differential-verified with four
 native snapshots. The suite covers file-I/O locking, nested lock release,

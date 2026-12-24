@@ -1,0 +1,13 @@
+name	operations	expected
+initialize_object	initializeObject	initialize_object ffffffff events= object=2671e3ac:00000001:000090a0:5a5a5a5a records=00000000:ffffffff
+select_current_mode	setMode:2:5;selectMode	select_current_mode 00000001 events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+select_old_version	setMode:2:4;selectMode	select_old_version 00000003 events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+select_other_mode	setMode:1:9;selectMode	select_other_mode 00000003 events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+find_first_record	prepareRecords:20:2;setRecord:0:1000;setRecord:1:2000;findRecord:100F	find_first_record ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000002:00000020
+find_second_record	prepareRecords:20:2;setRecord:0:1000;setRecord:1:2000;findRecord:101FFF	find_second_record ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000002:00000034
+find_missing_record	prepareRecords:20:2;setRecord:0:1000;setRecord:1:2000;findRecord:200000	find_missing_record ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000002:ffffffff
+find_empty_records	prepareRecords:20:0;findRecord:1000	find_empty_records ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+security_cookie_match	setExpectedCookie:12345678;verifyCookie:12345678	security_cookie_match ffffffff events= object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+security_cookie_mismatch	setExpectedCookie:12345678;verifyCookie:87654321	security_cookie_mismatch ffffffff events=cookie-failure; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+exception_status_nonzero	setExceptionStatus:123;convertExceptionStatus:456	exception_status_nonzero 00000000 events=status-00000456; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
+exception_status_zero	setExceptionStatus:0;convertExceptionStatus:789	exception_status_zero ffffffff events=status-00000789; object=9db9dac5:5a5a5a5a:5a5a5a5a:5a5a5a5a records=00000000:ffffffff
