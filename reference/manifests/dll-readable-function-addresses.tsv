@@ -45,6 +45,7 @@ Koeicda.dll	0X10005390	koeicda_memory_move
 Koeicda.dll	0X100046E5	verify_security_cookie
 Koeicda.dll	0X10005EDE	rtl_unwind_thunk
 Koeicda.dll	0X10002361	translate_cxx_exception
+Koeicda.dll	0X100024D1	write_koeicda_runtime_message
 Koeicda.dll	0X10002F87	initialize_multibyte_table
 Koeicda.dll	0X10004F50	koeicda_compare_string_bounded
 Koeicda.dll	0X10004BF0	koeicda_span_not_in_character_set

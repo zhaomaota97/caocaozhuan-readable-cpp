@@ -1,0 +1,30 @@
+name	identifier	shutdown_mode	diagnostic_mode	path_hex	write_result	message_box_result
+direct-r6002	2	1	0		1	1
+direct-r6008	8	1	0		1	1
+direct-r6009	9	1	0		1	1
+direct-abnormal-10	a	1	0		1	1
+direct-r6016	10	1	0		1	1
+direct-r6017	11	1	0		1	1
+direct-r6018	12	1	0		1	1
+direct-r6019	13	1	0		1	1
+direct-r6024	18	1	0		1	1
+direct-r6025	19	1	0		1	1
+direct-r6026	1a	1	0		1	1
+direct-r6027	1b	1	0		1	1
+direct-r6028	1c	1	0		1	1
+direct-r6029	1d	1	0		1	1
+direct-domain	78	1	0		1	1
+direct-sing	79	1	0		1	1
+direct-tloss	7a	1	0		1	1
+direct-newline-fc	fc	1	0		1	1
+direct-runtime-prefix-ff	ff	1	0		1	1
+graphical-r6002	2	0	0	433a5c4150502e455845	1	1
+graphical-r6029	1d	0	0	433a5c4150502e455845	1	2
+graphical-fc-silent	fc	0	0	433a5c4150502e455845	1	1
+unknown-identifier	3	1	0		1	1
+graphical-unknown-program	2	0	0		1	1
+graphical-path-59	2	0	0	4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141	1	1
+graphical-path-60	2	0	0	414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141	1	1
+graphical-primary-two	2	2	1	433a5c4150502e455845	1	1
+direct-primary-zero-diagnostic-one	2	0	1		1	1
+direct-fc-primary-zero-diagnostic-one	fc	0	1		1	1

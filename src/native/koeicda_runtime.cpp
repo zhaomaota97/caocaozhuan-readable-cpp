@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/koeicda_runtime_message.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -86,7 +87,9 @@ int __cdecl default_set_multibyte_code_page(int) noexcept {
   return 0;
 }
 
-void __cdecl default_message_write(std::uint32_t) noexcept {}
+void __cdecl default_message_write(std::uint32_t identifier) noexcept {
+  write_koeicda_runtime_message(identifier);
+}
 
 void __cdecl default_local_unwind(void*, void*) noexcept {}
 
