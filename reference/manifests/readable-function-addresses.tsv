@@ -1401,3 +1401,4 @@ address	name
 0X004129A4	load_unit_configuration_records
 0X004143C2	configure_single_unit_from_stream
 0X0041688B	configure_unit_group_from_stream
+0X0043D108	animate_action_adjacent_unit_effect

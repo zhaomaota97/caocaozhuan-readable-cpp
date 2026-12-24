@@ -12318,3 +12318,25 @@ python tools\run_action_unit_outcome_delta_differential.py `
   --output verification\action-unit-outcome-delta.json
 ```
 
+The adjacent-unit special effect `0x0043D108` passes 18 native snapshots. The
+quiet worker executes the shipped scan over all eight directions while
+redirecting coordinate conversion, map occupancy, fixed unit records, action
+class, group and configuration predicates, resource lifecycle, image decoding
+and reversing, camera conversion, frame retention, tile and unit drawing,
+release and timing. Coverage includes no neighbors, every direction, invalid
+coordinates, empty occupancy, class, group and configuration rejection,
+multiple adjacent targets, resource-open failure, unit icon mapping and all
+five frame indices. Native execution corrected the source copy offset to
+`0x6900`, confirmed that the final reversed block must be obtained through a
+fresh `0x7B00` query, and confirmed that scanning continues after the first
+matching neighbor. Output SHA-256 is
+`d29e62a43584a9840004dbff9c3f701c51daa015914f6a1c7fdde7b5579ca372`.
+
+```powershell
+python tools\run_action_adjacent_unit_effect_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_adjacent_unit_effect_probe.exe `
+  --output verification\action-adjacent-unit-effect.json
+```
+

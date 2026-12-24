@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred eight of 2,968 behaviour-bearing native
+Two thousand seven hundred nine of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 260 functions: 41 in the main module, 108 in
+The remaining inventory is 259 functions: 40 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4810,4 +4810,22 @@ python tools\run_action_unit_outcome_delta_differential.py `
   --working-directory C:\Users\40902\Desktop\sanguozhi `
   --cxx-probe build-win32\Release\action_unit_outcome_delta_probe.exe `
   --output verification\action-unit-outcome-delta.json
+```
+
+The adjacent-unit special effect `animate_action_adjacent_unit_effect` passes
+18 native snapshots. It scans every direction, rejects invalid coordinates,
+empty occupancy and mismatched action, group or configuration state, and
+applies the five-frame `UNIT_SPC.E5` effect to each matching neighbor before
+the complete holder teardown. Coverage includes all eight directions, multiple
+matches, icon mapping and all four image-block phases. Native execution
+corrected the first copied image offset to `0x6900` and showed that the final
+reverse source is re-read from `0x7B00` rather than reused. Output SHA-256 is
+`d29e62a43584a9840004dbff9c3f701c51daa015914f6a1c7fdde7b5579ca372`.
+
+```powershell
+python tools\run_action_adjacent_unit_effect_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_adjacent_unit_effect_probe.exe `
+  --output verification\action-adjacent-unit-effect.json
 ```
