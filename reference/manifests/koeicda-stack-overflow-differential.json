@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "koeicda-stack-overflow",
+  "nativeImage": "Koeicda.dll",
+  "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
+  "cxxProbeSha256": "f6959c91c0443ec12397779432128b6e441f3d48b47b170af1d53093795b509a",
+  "vectorCount": 10,
+  "outputSha256": "a4fd5f2fb9a21e46eab690b04b28e8405eed17d4b14f56836ced8b07089117d3",
+  "functions": [
+    "0x100058CE"
+  ]
+}

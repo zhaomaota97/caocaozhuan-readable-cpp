@@ -53,6 +53,7 @@ add_library(caocao_core
   src/native/koeicda_command_line.cpp
   src/native/koeicda_security_error.cpp
   src/native/koeicda_stack_probe.cpp
+  src/native/koeicda_stack_overflow.cpp
   src/native/koeicda_thread_record.cpp
   src/native/koeicda_multithreading.cpp
   src/native/packed_configuration_override.cpp
@@ -4118,6 +4119,19 @@ if(BUILD_TESTING)
     tests/support/koeicda_setargv_probe.cpp)
   target_link_libraries(koeicda_setargv_probe PRIVATE caocao_core)
   target_include_directories(koeicda_setargv_probe PRIVATE tests/support)
+
+  add_executable(koeicda_stack_overflow_test
+    tests/koeicda_stack_overflow_test.cpp)
+  target_link_libraries(koeicda_stack_overflow_test PRIVATE caocao_core)
+  target_include_directories(koeicda_stack_overflow_test PRIVATE tests/support)
+  add_test(NAME koeicda_stack_overflow
+    COMMAND koeicda_stack_overflow_test
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/koeicda_stack_overflow.tsv)
+
+  add_executable(koeicda_stack_overflow_probe
+    tests/support/koeicda_stack_overflow_probe.cpp)
+  target_link_libraries(koeicda_stack_overflow_probe PRIVATE caocao_core)
+  target_include_directories(koeicda_stack_overflow_probe PRIVATE tests/support)
 
   add_executable(dialog_action_query_test
     tests/dialog_action_query_test.cpp)

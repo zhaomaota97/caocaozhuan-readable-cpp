@@ -99,3 +99,4 @@ Koeicda.dll	0X10005733	handle_security_error
 Koeicda.dll	0X10001F1F	convert_koeicda_environment_strings
 Koeicda.dll	0X10001D11	parse_koeicda_command_line
 Koeicda.dll	0X10001E7D	initialize_koeicda_argument_vector
+Koeicda.dll	0X100058CE	reset_stack_overflow_guard

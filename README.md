@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred forty-six of 2,968 behaviour-bearing native
+Two thousand eight hundred forty-seven of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 122 functions: 108 in `AutoDLL.dll` and 14 in
+The remaining inventory is 121 functions: 108 in `AutoDLL.dll` and 13 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -249,6 +249,22 @@ python tools\run_koeicda_setargv_differential.py `
   --host build-win32\Release\dll_module_host.exe `
   --cxx-probe build-win32\Release\koeicda_setargv_probe.exe `
   --output reference\manifests\koeicda-setargv-differential.json
+```
+
+The Koeicda stack-guard recovery entry `__resetstkoflw` is
+differential-verified with ten native snapshots. The suite covers query and
+system-information failure, heap type one and three extent selection, the
+reserved-limit rejection, committed-region walking, an existing guard page,
+base-address edge cases, ignored commit completion and both `VirtualProtect`
+results. All snapshots match with output SHA-256
+`a4fd5f2fb9a21e46eab690b04b28e8405eed17d4b14f56836ced8b07089117d3`.
+
+```powershell
+python tools\run_koeicda_stack_overflow_differential.py `
+  --dll C:\Users\40902\Desktop\caocaozhuan-remake\Koeicda.dll `
+  --host build-win32\Release\dll_module_host.exe `
+  --cxx-probe build-win32\Release\koeicda_stack_overflow_probe.exe `
+  --output reference\manifests\koeicda-stack-overflow-differential.json
 ```
 
 Fresh-session initialization `initialize_fresh_game_session` is
