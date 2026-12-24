@@ -34,6 +34,8 @@ let sbcsUpLowMode = 0;
 let onexitMemorySize = 0;
 let smallGroupResult = 0;
 let smallGroupCandidate = 0;
+let smallResizeResult = 0;
+let smallResizeRequestedSize = 0;
 let reallocationIndex = 0;
 let cinitInitializerResults = [0, 0, 0];
 let cinitInitializerPresent = [0, 0, 0];
@@ -698,6 +700,8 @@ const allocateSmallBlockRegion = new NativeFunction(
     base.add(0x3330), 'pointer', [], 'mscdecl');
 const allocateSmallBlockGroup = new NativeFunction(
     base.add(0x33e7), 'int', ['pointer'], 'mscdecl');
+const resizeSmallBlock = new NativeFunction(
+    base.add(0x34ed), 'int', ['pointer', 'pointer', 'uint32'], 'mscdecl');
 const releaseSmallBlock = new NativeFunction(
     base.add(0x3018), 'void', ['pointer', 'pointer'], 'mscdecl');
 const releaseLocaleTime = new NativeFunction(
@@ -742,7 +746,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 appendOnexitThunk, appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
                 allocateSmallBlockRegion, allocateSmallBlockGroup,
-                releaseSmallBlock,
+                resizeSmallBlock, releaseSmallBlock,
                 heapReallocate, virtualAllocate,
                 releaseLocaleTime, releaseLocaleInformation,
                 updateLocaleLockedNative, classifyCharacter,
@@ -1113,6 +1117,109 @@ try {
              pointer(group1.add(0x10)) + ':' + pointer(group1.add(0x14)) +
              ':' + hex32(word(group1.add(0xff8))) + ':' +
              hex32(word(group1.add(0xffc))));
+  }
+
+  function configureSmallBlockResize(scenario) {
+    currentBuffer.writeByteArray(new Uint8Array(currentBufferSize));
+    const table = currentBuffer.add(smallBlockTableOffset);
+    const entry = table;
+    const descriptor = currentBuffer.add(smallBlockDescriptorOffset);
+    const region = currentBuffer.add(smallBlockRegionOffset);
+    const header = currentBuffer.add(smallBlockFirstOffset);
+    const group = descriptor.add(0x144);
+    writeReleasePointer(smallBlockTableOffset + 0x0c, region);
+    writeReleasePointer(smallBlockTableOffset + 0x10, descriptor);
+    for (let blockClass = 0; blockClass < 64; blockClass += 1) {
+      const head = group.add(blockClass * 8);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 4, head);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 8, head);
+    }
+
+    function linkFree(block, size) {
+      const blockClass = size / 16 - 1;
+      const head = group.add(blockClass * 8);
+      writeReleaseWord(block.sub(currentBuffer).toInt32(), size);
+      writeReleaseWord(block.sub(currentBuffer).toInt32() + size - 4, size);
+      writeReleasePointer(block.sub(currentBuffer).toInt32() + 4, head);
+      writeReleasePointer(block.sub(currentBuffer).toInt32() + 8, head);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 4, block);
+      writeReleasePointer(head.sub(currentBuffer).toInt32() + 8, block);
+      descriptor.add(4 + blockClass).writeU8(1);
+      const mask = 0x80000000 >>> blockClass;
+      writeReleaseWord(smallBlockDescriptorOffset + 0x44, mask);
+      writeReleaseWord(smallBlockTableOffset, mask);
+    }
+
+    let currentSize = 0x40;
+    let followingSize = 1;
+    smallResizeRequestedSize = 0x50;
+    if (scenario === 'grow_merge') {
+      followingSize = 0x40;
+    } else if (scenario === 'grow_exact') {
+      followingSize = 0x20;
+      smallResizeRequestedSize = 0x49;
+    } else if (scenario === 'grow_fail') {
+      smallResizeRequestedSize = 0x60;
+    } else if (scenario === 'shrink_plain') {
+      currentSize = 0x80;
+      smallResizeRequestedSize = 0x40;
+    } else if (scenario === 'shrink_merge') {
+      currentSize = 0x80;
+      followingSize = 0x40;
+      smallResizeRequestedSize = 0x40;
+    }
+    writeReleaseWord(smallBlockFirstOffset, currentSize + 1);
+    writeReleaseWord(smallBlockFirstOffset + currentSize - 4, currentSize + 1);
+    const following = header.add(currentSize);
+    if ((followingSize & 1) !== 0) {
+      writeReleaseWord(following.sub(currentBuffer).toInt32(), 1);
+    } else {
+      linkFree(following, followingSize);
+      writeReleaseWord(following.sub(currentBuffer).toInt32() +
+                       followingSize, 1);
+    }
+
+    smallHeapFirst.writePointer(entry);
+    smallHeapRegionCount.writeU32(1);
+    smallHeapAllocation.writePointer(entry);
+    smallHeapRegionSize.writeU32(0x3f8);
+    smallHeapCurrent.writePointer(entry);
+    smallHeapCapacity.writeU32(0x10);
+    smallHeapCurrentIndex.writeU32(0);
+  }
+
+  function addSmallBlockResizeState() {
+    const entry = currentBuffer.add(smallBlockTableOffset);
+    const descriptor = currentBuffer.add(smallBlockDescriptorOffset);
+    const group = descriptor.add(0x144);
+    const header = currentBuffer.add(smallBlockFirstOffset);
+    const word = address => address.readU32() >>> 0;
+    const pointer = address => releasePointerText(address.readPointer());
+    const list = blockClass => {
+      const head = group.add(blockClass * 8);
+      return pointer(head.add(4)) + ':' + pointer(head.add(8));
+    };
+    addEvent('small-resize-state:result=' + hex32(smallResizeResult) +
+             ':requested=' + hex32(smallResizeRequestedSize) + ':entry=' +
+             hex32(word(entry)) + ':' + hex32(word(entry.add(4))) + ':' +
+             hex32(word(entry.add(8))) + ':counts=' +
+             hex32(descriptor.add(4).readU8()) + ':' +
+             hex32(descriptor.add(5).readU8()) + ':' +
+             hex32(descriptor.add(6).readU8()) + ':' +
+             hex32(descriptor.add(7).readU8()) + ':bitmaps=' +
+             hex32(word(descriptor.add(0x44))) + ':' + hex32(word(entry)) +
+             ':lists=' + list(0) + ':' + list(1) + ':' + list(2) + ':' +
+             list(3) + ':' + list(6) + ':' + list(7) + ':words=' +
+             hex32(word(header)) + ':' + hex32(word(header.add(0x3c))) + ':' +
+             hex32(word(header.add(0x40))) + ':' +
+             hex32(word(header.add(0x4c))) + ':' +
+             hex32(word(header.add(0x50))) + ':' +
+             hex32(word(header.add(0x5c))) + ':' +
+             hex32(word(header.add(0x60))) + ':' +
+             hex32(word(header.add(0x6c))) + ':' +
+             hex32(word(header.add(0x70))) + ':' +
+             hex32(word(header.add(0x7c))) + ':' +
+             hex32(word(header.add(0x80))));
   }
 
   function environmentPointerText(pointer) {
@@ -1570,6 +1677,15 @@ try {
       addReturn(hex32(smallGroupResult >>> 0));
     } else if (operation === 'smallGroupState') {
       addSmallBlockGroupState();
+    } else if (operation.startsWith('resizeSmallBlock:')) {
+      configureSmallBlockResize(operation.slice(17));
+      smallResizeResult = resizeSmallBlock(
+          currentBuffer.add(smallBlockTableOffset),
+          currentBuffer.add(smallBlockFirstOffset + 4),
+          smallResizeRequestedSize);
+      addReturn(hex32(smallResizeResult >>> 0));
+    } else if (operation === 'smallResizeState') {
+      addSmallBlockResizeState();
     } else if (operation.startsWith('setMsizeMode:')) {
       nativeHeapMode.writeU32(parseInt(operation.slice(13), 16) >>> 0);
     } else if (operation.startsWith('setMsizeResult:')) {

@@ -648,6 +648,71 @@ int __cdecl allocate_small_block_group(void* region_entry_pointer) noexcept {
   return static_cast<int>(group_index);
 }
 
+// 0x100034ED resizes one allocated small block in place. Growing can absorb a
+// single following free block; shrinking splits the tail and merges that tail
+// with the following free block when possible. Every touched free block keeps
+// its size-class list, descriptor bitmaps and group-level count synchronized.
+int __cdecl resize_small_block(
+    void* region_entry_pointer, void* allocation_pointer,
+    std::uint32_t requested_size) noexcept {
+  auto* region_entry = static_cast<std::uint8_t*>(region_entry_pointer);
+  auto* allocation = static_cast<std::uint8_t*>(allocation_pointer);
+  auto* descriptor = load_pointer(region_entry + 0x10);
+  auto* region_base = load_pointer(region_entry + 0x0C);
+  const auto group_index = static_cast<std::uint32_t>(
+      (reinterpret_cast<std::uintptr_t>(allocation) -
+       reinterpret_cast<std::uintptr_t>(region_base)) >> 15);
+  auto* const group =
+      descriptor + 0x144U + group_index * 0x204U;
+  const auto requested_block_size = (requested_size + 0x17U) & ~0x0FU;
+  auto* const header = allocation - 4U;
+  const auto previous_block_size = load_word(header) - 1U;
+  auto* const following = header + previous_block_size;
+  const auto following_size = load_word(following);
+
+  if (previous_block_size < requested_block_size) {
+    if ((following_size & 1U) != 0 ||
+        static_cast<std::int32_t>(following_size + previous_block_size) <
+            static_cast<std::int32_t>(requested_block_size)) {
+      return 0;
+    }
+    remove_small_block_from_class(
+        region_entry, descriptor, group_index, group, following,
+        following_size);
+    const auto remainder =
+        following_size + (previous_block_size - requested_block_size);
+    if (static_cast<std::int32_t>(remainder) > 0) {
+      auto* const split = header + requested_block_size;
+      insert_small_block_into_class(
+          region_entry, descriptor, group_index, group, split, remainder);
+      store_word(split, remainder);
+      store_word(split + remainder - 4U, remainder);
+    }
+    store_word(header, requested_block_size + 1U);
+    store_word(header + requested_block_size - 4U,
+               requested_block_size + 1U);
+    return 1;
+  }
+
+  if (requested_block_size < previous_block_size) {
+    auto remainder = previous_block_size - requested_block_size;
+    store_word(header, requested_block_size + 1U);
+    auto* split = header + requested_block_size;
+    store_word(split - 4U, requested_block_size + 1U);
+    if ((following_size & 1U) == 0) {
+      remove_small_block_from_class(
+          region_entry, descriptor, group_index, group, following,
+          following_size);
+      remainder += following_size;
+    }
+    insert_small_block_into_class(
+        region_entry, descriptor, group_index, group, split, remainder);
+    store_word(split, remainder);
+    store_word(split + remainder - 4U, remainder);
+  }
+  return 1;
+}
+
 // 0x10003018 returns an allocation to a small-block region. The current block
 // and both neighbors share one doubly linked size-class list. The release
 // combines every adjacent free block, updates the group and region bitmaps,

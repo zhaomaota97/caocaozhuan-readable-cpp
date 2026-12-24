@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand eight hundred thirty-five of 2,968 behaviour-bearing native
+Two thousand eight hundred thirty-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 133 functions: 108 in `AutoDLL.dll` and 25 in
+The remaining inventory is 132 functions: 108 in `AutoDLL.dll` and 24 in
 `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -112,7 +112,8 @@ also corrected the heap layout: type is at `0x10008920`, version is at
 The seven-slot monetary locale release at `0x10004B0E`, the locked exit-handler append at
 `0x10002805`, the process-environment conversion at `0x10001C4A`, the small-block region
 append at `0x10003330`, the small-block group allocation at `0x100033E7`, the small-block
-block release at `0x10003018`, the locale-time record release at `0x1000491F`, and the complete
+block resize at `0x100034ED`, the small-block block release at `0x10003018`, the locale-time
+record release at `0x1000491F`, and the complete
 locale-information release at `0x100028F7` are differential-verified. The locale
 thread-locale reference update at `0x100029C7`, the locale
 character classifier at `0x10005C45`, the SBCS case-table rebuild at
@@ -139,11 +140,11 @@ and unsigned wraparound. The multibyte vectors cover a packaged 936 table, dynam
 lead-byte paths, exact `GetCPInfo` failure return, automatic fallback and code-page zero. The
 code-page installer vectors cover already-active pages, `GetOEMCP`, `GetACP`, the process ANSI
 page, cache reuse and replacement, allocation failure, and failed-install release versus retained
-cache blocks. The Koeicda runtime suite now contains 228 vectors. Its 222 non-`onexit` vectors
+cache blocks. The Koeicda runtime suite now contains 233 vectors. Its 227 non-`onexit` vectors
 pass together with output SHA-256
-`2f63f99b7dca6ee752bbf3f03314089c59b85e9f88cf79723ac7975f3db4bb25`; the three dedicated
-small-block group vectors also pass in isolation with output SHA-256
-`10b44b36894303a2f4cb6f503c153079dc39baf665264e27295bee38139eac87`. The six legacy
+`b2c94198a0c2e6c0f97fa9a01074f20a7ec7b428bf532af2e69c20f7018940b1`; the five dedicated
+small-block resize vectors also pass in isolation with output SHA-256
+`1ff16d57fede5a0ef08b59cfc1565e2dee5f18554398b8ac0a9ce25a567192c2`. The six legacy
 `onexit` detour vectors are isolated because the local Frida worker access-violates while
 swapping the pre-existing exit-handler hook; that host failure reproduces on the parent
 checkpoint and is independent of the small-block release implementation.

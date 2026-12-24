@@ -3,9 +3,9 @@
   "suite": "koeicda-runtime-wrappers",
   "nativeImage": "Koeicda.dll",
   "nativeImageSha256": "623ed0d19dff5f3675c70bde1cd19e3411bb613e321b4f37058d5fd688052e62",
-  "cxxProbeSha256": "250f809a359e3d237cda251ec3fdedacc6cf2de5817b3f57b2912ffe1c6b77c2",
-  "vectorCount": 222,
-  "outputSha256": "2f63f99b7dca6ee752bbf3f03314089c59b85e9f88cf79723ac7975f3db4bb25",
+  "cxxProbeSha256": "400ffce981b60a12cc05b639533d491b5af7e2634d0354e8a46da5b2a55d2d97",
+  "vectorCount": 227,
+  "outputSha256": "b2c94198a0c2e6c0f97fa9a01074f20a7ec7b428bf532af2e69c20f7018940b1",
   "functions": [
     "0x10002041",
     "0x100020C9",
@@ -79,6 +79,7 @@
     "0x10002CA7",
     "0x10002E37",
     "0x10003018",
-    "0x100033E7"
+    "0x100033E7",
+    "0x100034ED"
   ]
 }

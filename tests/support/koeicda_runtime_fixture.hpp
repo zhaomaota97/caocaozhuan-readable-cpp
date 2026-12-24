@@ -376,6 +376,8 @@ constexpr std::size_t kSmallGroupRegionOffset = 0x5000;
 
 inline std::int32_t small_group_result = 0;
 inline std::uint32_t small_group_candidate = 0;
+inline std::int32_t small_resize_result = 0;
+inline std::uint32_t small_resize_requested_size = 0;
 
 inline std::string release_pointer_text(const void* pointer) {
   return pointer == nullptr ? std::string("null") : hex32(
@@ -616,6 +618,120 @@ inline std::string small_block_group_state_text() {
          hex32(word(group1 + 0x0C)) + ':' + pointer(group1 + 0x10) + ':' +
          pointer(group1 + 0x14) + ':' + hex32(word(group1 + 0xFF8)) +
          ':' + hex32(word(group1 + 0xFFC));
+}
+
+inline void configure_small_block_resize(const std::string& scenario) {
+  buffer.fill(0);
+  auto* const entry = buffer.data() + kSmallBlockTableOffset;
+  auto* const descriptor = buffer.data() + kSmallBlockDescriptorOffset;
+  auto* const region = buffer.data() + kSmallBlockRegionOffset;
+  auto* const header = buffer.data() + kSmallBlockFirstOffset;
+  auto* const group = descriptor + 0x144;
+  write_release_pointer(kSmallBlockTableOffset + 0x0C, region);
+  write_release_pointer(kSmallBlockTableOffset + 0x10, descriptor);
+  for (std::uint32_t block_class = 0; block_class < 64; ++block_class) {
+    auto* const head = group + block_class * 8;
+    write_release_pointer(static_cast<std::size_t>(head - buffer.data()) + 4,
+                          head);
+    write_release_pointer(static_cast<std::size_t>(head - buffer.data()) + 8,
+                          head);
+  }
+
+  auto link_free = [&](std::uint8_t* block, std::uint32_t size) {
+    const auto block_class = size / 16 - 1;
+    auto* const head = group + block_class * 8;
+    write_release_word(static_cast<std::size_t>(block - buffer.data()), size);
+    write_release_word(static_cast<std::size_t>(block - buffer.data()) + size - 4,
+                       size);
+    write_release_pointer(static_cast<std::size_t>(block - buffer.data()) + 4,
+                          head);
+    write_release_pointer(static_cast<std::size_t>(block - buffer.data()) + 8,
+                          head);
+    write_release_pointer(static_cast<std::size_t>(head - buffer.data()) + 4,
+                          block);
+    write_release_pointer(static_cast<std::size_t>(head - buffer.data()) + 8,
+                          block);
+    descriptor[4 + block_class] = 1;
+    const auto mask = 0x80000000U >> block_class;
+    write_release_word(kSmallBlockDescriptorOffset + 0x44, mask);
+    write_release_word(kSmallBlockTableOffset, mask);
+  };
+
+  std::uint32_t current_size = 0x40;
+  std::uint32_t following_size = 1;
+  small_resize_requested_size = 0x50;
+  if (scenario == "grow_merge") {
+    following_size = 0x40;
+  } else if (scenario == "grow_exact") {
+    following_size = 0x20;
+    small_resize_requested_size = 0x49;
+  } else if (scenario == "grow_fail") {
+    small_resize_requested_size = 0x60;
+  } else if (scenario == "shrink_plain") {
+    current_size = 0x80;
+    small_resize_requested_size = 0x40;
+  } else if (scenario == "shrink_merge") {
+    current_size = 0x80;
+    following_size = 0x40;
+    small_resize_requested_size = 0x40;
+  }
+  write_release_word(kSmallBlockFirstOffset, current_size + 1);
+  write_release_word(kSmallBlockFirstOffset + current_size - 4,
+                     current_size + 1);
+  auto* const following = header + current_size;
+  if ((following_size & 1U) != 0) {
+    write_release_word(static_cast<std::size_t>(following - buffer.data()), 1);
+  } else {
+    link_free(following, following_size);
+    write_release_word(static_cast<std::size_t>(following - buffer.data()) +
+                       following_size, 1);
+  }
+
+  auto& heap = caocao::native::koeicda_crt_dependencies().small_block_heap;
+  heap.allocation = entry;
+  heap.region_count = 1;
+  heap.region_size = 0x3F8;
+  heap.first_group = entry;
+  heap.current_group = entry;
+  heap.group_capacity = 0x10;
+  heap.current_group_index = 0;
+}
+
+inline std::string small_block_resize_state_text() {
+  auto* const entry = buffer.data() + kSmallBlockTableOffset;
+  auto* const descriptor = buffer.data() + kSmallBlockDescriptorOffset;
+  auto* const group = descriptor + 0x144;
+  auto* const header = buffer.data() + kSmallBlockFirstOffset;
+  auto word = [](const std::uint8_t* address) {
+    std::uint32_t value = 0;
+    std::memcpy(&value, address, sizeof(value));
+    return value;
+  };
+  auto pointer = [](const std::uint8_t* address) {
+    const auto* value = *reinterpret_cast<const std::uint8_t* const*>(address);
+    return release_pointer_text(value);
+  };
+  auto list = [&](std::uint32_t block_class) {
+    auto* const head = group + block_class * 8;
+    return pointer(head + 4) + ':' + pointer(head + 8);
+  };
+  return "small-resize-state:result=" + hex32(static_cast<std::uint32_t>(
+             small_resize_result)) + ":requested=" +
+         hex32(small_resize_requested_size) + ":entry=" +
+         hex32(word(entry)) + ':' + hex32(word(entry + 4)) + ':' +
+         hex32(word(entry + 8)) + ":counts=" +
+         hex32(descriptor[4]) + ':' + hex32(descriptor[5]) + ':' +
+         hex32(descriptor[6]) + ':' + hex32(descriptor[7]) +
+         ":bitmaps=" + hex32(word(descriptor + 0x44)) + ':' +
+         hex32(word(entry)) + ":lists=" + list(0) + ':' + list(1) + ':' +
+         list(2) + ':' + list(3) + ':' + list(6) + ':' + list(7) +
+         ":words=" +
+         hex32(word(header)) + ':' + hex32(word(header + 0x3C)) + ':' +
+         hex32(word(header + 0x40)) + ':' + hex32(word(header + 0x4C)) + ':' +
+         hex32(word(header + 0x50)) + ':' + hex32(word(header + 0x5C)) + ':' +
+         hex32(word(header + 0x60)) + ':' + hex32(word(header + 0x6C)) + ':' +
+         hex32(word(header + 0x70)) + ':' + hex32(word(header + 0x7C)) + ':' +
+         hex32(word(header + 0x80));
 }
 
 inline std::string environment_pointer_text(const void* pointer) {
@@ -1649,6 +1765,15 @@ inline void call_operation(const std::string& operation) {
     add_return(static_cast<std::uint32_t>(small_group_result));
   } else if (operation == "smallGroupState") {
     add_event(small_block_group_state_text());
+  } else if (operation.rfind("resizeSmallBlock:", 0) == 0) {
+    configure_small_block_resize(operation.substr(17));
+    small_resize_result = resize_small_block(
+        buffer.data() + kSmallBlockTableOffset,
+        buffer.data() + kSmallBlockFirstOffset + 4,
+        small_resize_requested_size);
+    add_return(static_cast<std::uint32_t>(small_resize_result));
+  } else if (operation == "smallResizeState") {
+    add_event(small_block_resize_state_text());
   } else if (operation.rfind("smallBlocks:", 0) == 0) {
     koeicda_runtime_dependencies().small_blocks = {
         static_cast<std::uint32_t>(std::stoul(

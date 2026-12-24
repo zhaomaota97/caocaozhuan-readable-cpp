@@ -236,6 +236,13 @@ void* __cdecl allocate_small_block_region() noexcept;
 // publish the committed-group state.
 int __cdecl allocate_small_block_group(void* region_entry) noexcept;
 
+// Native entry 0x100034ED: resize an allocated small block in place by
+// absorbing a following free block when growing or splitting a following free
+// fragment when shrinking. Return zero when the request cannot be satisfied.
+int __cdecl resize_small_block(
+    void* region_entry, void* allocation, std::uint32_t requested_size
+) noexcept;
+
 // Native entry 0x10003018: return an allocation to the small-block heap,
 // coalescing adjacent free blocks, maintaining every size-class list and
 // region bitmap, and decommitting or releasing an emptied group or region.
