@@ -136,8 +136,10 @@ code-page case mappings, classification bits and lead-byte ranges rewritten as s
 classification bridge. The decimal parser vectors cover whitespace, signs, minimum signed value
 and unsigned wraparound. The multibyte vectors cover a packaged 936 table, dynamic single-byte and
 lead-byte paths, exact `GetCPInfo` failure return, automatic fallback and code-page zero. The
-expanded Koeicda runtime suite now matches 209 native snapshots. Output SHA-256 is
-`92ce3c5baa1ebb0c3ac5d7b7f29e2103c2dff23118e5e9b1effc77cc448ca6cd`.
+code-page installer vectors cover already-active pages, `GetOEMCP`, `GetACP`, the process ANSI
+page, cache reuse and replacement, allocation failure, and failed-install release versus retained
+cache blocks. The expanded Koeicda runtime suite now matches 219 native snapshots. Output SHA-256
+is `5a545f6ce46026973c9c5e0ea9ef443ad92a018ce770b013f1526232bd8c6cca`.
 
 Fresh-session initialization `initialize_fresh_game_session` is
 differential-verified with four native snapshots. The quiet worker covers the

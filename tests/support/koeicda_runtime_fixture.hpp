@@ -94,6 +94,9 @@ inline std::int32_t string_type_result = 0;
 inline std::uint16_t string_type_output = 0;
 inline std::uint32_t sbcs_up_low_mode = 0;
 inline std::uint32_t multibyte_locked_code_page = 0;
+inline std::uint32_t multibyte_code_page_request = 0;
+inline std::uint32_t oem_code_page_result = 0;
+inline std::uint32_t ansi_code_page_result = 0;
 inline std::uint32_t onexit_memory_size = 0;
 inline std::size_t reallocation_index = 0;
 inline caocao::native::KoeicdaOnexitStorage onexit_storage{};
@@ -222,6 +225,16 @@ inline int __cdecl record_xcpt_filter(
 inline int __cdecl record_multibyte_code_page(int code_page) noexcept {
   add_event("mbc:" + hex32(static_cast<std::uint32_t>(code_page)));
   return multibyte_code_page_result;
+}
+
+inline std::uint32_t __stdcall record_oem_code_page() noexcept {
+  add_event("oem-code-page");
+  return oem_code_page_result;
+}
+
+inline std::uint32_t __stdcall record_ansi_code_page() noexcept {
+  add_event("ansi-code-page");
+  return ansi_code_page_result;
 }
 
 inline void __cdecl record_message_write(std::uint32_t message) noexcept {
@@ -395,9 +408,12 @@ inline int __cdecl record_sbcs_map_string(
     std::uint32_t code_page, std::uint32_t reserved) noexcept;
 
 inline std::uint32_t state_hash(
-    const caocao::native::KoeicdaSbcsState& state) {
+    const caocao::native::KoeicdaSbcsState& state,
+    bool mask_cache_pointer = false) {
   std::uint32_t hash = 2166136261U;
-  for (const auto value : state.bytes) {
+  for (std::size_t index = 0; index < state.bytes.size(); ++index) {
+    if (mask_cache_pointer && index >= 0x04 && index < 0x08) continue;
+    const auto value = state.bytes[index];
     hash = (hash ^ value) * 16777619U;
   }
   return hash;
@@ -432,6 +448,38 @@ inline void configure_multibyte_locked(
   runtime.get_code_page_info = &record_code_page_info;
   runtime.map_string = &record_sbcs_map_string;
   runtime.get_string_type = &record_sbcs_string_type;
+}
+
+inline void configure_multibyte_install(
+    std::uint32_t requested, std::uint32_t mode,
+    std::uint32_t current_code_page, std::uint32_t process_code_page,
+    std::uint32_t oem_code_page, std::uint32_t ansi_code_page,
+    std::uint32_t cache_offset, std::uint32_t cache_state,
+    std::uint32_t initial_automatic) {
+  auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  auto& state = *runtime.sbcs_state;
+  state.bytes.fill(0);
+  state.upper_lower_map.fill(0);
+  state.automatic_code_page = initial_automatic;
+  std::memcpy(state.bytes.data() + 0x118, &current_code_page,
+              sizeof(current_code_page));
+  multibyte_code_page_request = requested;
+  oem_code_page_result = oem_code_page;
+  ansi_code_page_result = ansi_code_page;
+  sbcs_up_low_mode = mode;
+  runtime.get_code_page_info = &record_code_page_info;
+  runtime.map_string = &record_sbcs_map_string;
+  runtime.get_string_type = &record_sbcs_string_type;
+  runtime.get_oem_code_page = &record_oem_code_page;
+  runtime.get_ansi_code_page = &record_ansi_code_page;
+  runtime.multibyte_cache.process_code_page = process_code_page;
+  auto* cache = cache_offset == 0 ? nullptr : buffer.data() + cache_offset;
+  runtime.multibyte_cache.block = cache;
+  std::memcpy(state.bytes.data() + 0x04, &cache, sizeof(cache));
+  if (cache_offset != 0) {
+    std::memcpy(buffer.data() + cache_offset, &cache_state,
+                sizeof(cache_state));
+  }
 }
 
 inline std::string sbcs_up_low_state_text() {
@@ -470,6 +518,39 @@ inline std::string multibyte_locked_state_text() {
          hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 0x81])) + ':' +
          hex32(static_cast<std::uint32_t>(state.bytes[0x15 + 'A'])) + ':' +
          hex32(static_cast<std::uint32_t>(state.upper_lower_map['A']));
+}
+
+inline std::string multibyte_install_state_text() {
+  const auto& runtime = caocao::native::koeicda_runtime_dependencies();
+  const auto& state = *runtime.sbcs_state;
+  auto* cache = runtime.multibyte_cache.block;
+  const auto cache_offset = cache == nullptr ? 0xFFFFFFFFU :
+      static_cast<std::uint32_t>(cache - buffer.data());
+  std::uint32_t cache_hash = 2166136261U;
+  std::uint32_t cache_00 = 0;
+  std::uint32_t cache_04 = 0;
+  std::uint32_t cache_08 = 0;
+  std::uint32_t cache_0c = 0;
+  if (cache != nullptr) {
+    for (std::size_t index = 0; index < 0x220; ++index) {
+      cache_hash = (cache_hash ^ cache[index]) * 16777619U;
+    }
+    std::memcpy(&cache_00, cache, sizeof(cache_00));
+    std::memcpy(&cache_04, cache + 0x04, sizeof(cache_04));
+    std::memcpy(&cache_08, cache + 0x08, sizeof(cache_08));
+    std::memcpy(&cache_0c, cache + 0x0C, sizeof(cache_0c));
+  }
+  std::uint32_t upper_hash = 2166136261U;
+  for (const auto value : state.upper_lower_map) {
+    upper_hash = (upper_hash ^ value) * 16777619U;
+  }
+  return "mbc-install-state:" + hex32(state_hash(state, true)) + ':' +
+         hex32(upper_hash) + ':' + hex32(state.automatic_code_page) + ':' +
+         hex32(cache_offset) + ':' +
+         hex32(cache == nullptr ? 0 : cache_hash) + ':' +
+         hex32(cache_00) + ':' + hex32(cache_04) + ':' +
+         hex32(cache_08) + ':' + hex32(cache_0c) + ':' +
+         hex32(runtime.multibyte_cache.process_code_page);
 }
 
 inline void __cdecl record_preinitializer(int mode) noexcept {
@@ -1401,6 +1482,19 @@ inline void call_operation(const std::string& operation) {
         set_multibyte_code_page_locked(multibyte_locked_code_page)));
   } else if (operation == "mbcLockedState") {
     add_event(multibyte_locked_state_text());
+  } else if (operation.rfind("setMbcp:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 9) {
+      throw std::runtime_error("invalid multibyte install vector");
+    }
+    configure_multibyte_install(
+        fields[0], fields[1], fields[2], fields[3], fields[4], fields[5],
+        fields[6], fields[7], fields[8]);
+  } else if (operation == "setMbcp") {
+    add_return(static_cast<std::uint32_t>(set_multibyte_code_page(
+        static_cast<int>(multibyte_code_page_request))));
+  } else if (operation == "mbcInstallState") {
+    add_event(multibyte_install_state_text());
   } else if (operation == "heap") {
     add_return(select_heap_mode());
   } else if (operation == "sbcs") {
@@ -1634,6 +1728,9 @@ inline std::string run(const RuntimeVector& vector) {
   detail::string_type_output = 0;
   detail::sbcs_up_low_mode = 0;
   detail::multibyte_locked_code_page = 0;
+  detail::multibyte_code_page_request = 0;
+  detail::oem_code_page_result = 0;
+  detail::ansi_code_page_result = 0;
   detail::onexit_memory_size = 0;
   detail::reallocation_index = 0;
   detail::onexit_storage = {};
@@ -1809,12 +1906,16 @@ inline std::string run(const RuntimeVector& vector) {
   }
 
   std::ostringstream output;
+  const bool masks_cache_pointer =
+      vector.operations == "setMbcp" ||
+      vector.operations.find(";setMbcp;") != std::string::npos;
   output << vector.name << " returns="
          << (detail::returns.empty() ? "-" : detail::returns)
          << " events=" << detail::events << " state=heap:"
          << detail::hex32(runtime.heap_state.type) << ':'
          << detail::hex32(runtime.heap_state.version) << ",sbcs:"
-         << detail::hex32(detail::state_hash(state)) << ':';
+         << detail::hex32(detail::state_hash(state, masks_cache_pointer))
+         << ':';
   reset_koeicda_crt_dependencies();
   reset_koeicda_runtime_dependencies();
   detail::current = nullptr;

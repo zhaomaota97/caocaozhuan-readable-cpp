@@ -19,6 +19,9 @@ let currentBuffer = null;
 let currentBufferSize = 0;
 let xcptResult = 0;
 let multibyteCodePageResult = 0;
+let multibyteCodePageRequest = 0;
+let oemCodePageResult = 0;
+let ansiCodePageResult = 0;
 let runtimeModulePresent = 0;
 let runtimeProcedurePresent = 0;
 let localeResultOffset = 0;
@@ -54,6 +57,7 @@ let virtualAllocResult = 0;
 let lockEntryStubInstalled = false;
 let unlockEntryStubInstalled = false;
 let lockAllocationMode = false;
+let runtimeAllocationMapMode = false;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -66,6 +70,12 @@ function addEvent(value) {
 function addReturn(value) {
   if (returns.length) returns += ',';
   returns += value;
+}
+
+function usesMultibyteInstall(vector) {
+  return vector !== null &&
+      (vector.operations === 'setMbcp' ||
+       vector.operations.includes(';setMbcp;'));
 }
 
 function addOptionalBufferResult(buffer, result) {
@@ -81,9 +91,10 @@ function bytesHex(address, length) {
   return result;
 }
 
-function stateHash(address, length) {
+function stateHash(address, length, maskCachePointer = false) {
   let hash = 2166136261;
   for (let offset = 0; offset < length; offset += 1) {
+    if (maskCachePointer && offset >= 4 && offset < 8) continue;
     hash = Math.imul(hash ^ address.add(offset).readU8(), 16777619);
   }
   return hex32(hash);
@@ -127,7 +138,8 @@ const allocation = new NativeCallback(size => {
   const index = allocationIndex++;
   if (index >= currentVector.allocationResults.length) return ptr(0);
   const result = currentVector.allocationResults[index] >>> 0;
-  return lockAllocationMode && result < currentBufferSize
+  return (lockAllocationMode || runtimeAllocationMapMode) &&
+             result < currentBufferSize
       ? currentBuffer.add(result) : ptr(result);
 }, 'pointer', ['uint32'], 'mscdecl');
 const cookieFailure = new NativeCallback(() => {
@@ -152,6 +164,14 @@ const setMultibyteCodePage = new NativeCallback(codePage => {
   addEvent('mbc:' + hex32(codePage));
   return multibyteCodePageResult;
 }, 'int', ['int'], 'mscdecl');
+const getOemCodePage = new NativeCallback(() => {
+  addEvent('oem-code-page');
+  return oemCodePageResult >>> 0;
+}, 'uint32', [], 'stdcall');
+const getAnsiCodePage = new NativeCallback(() => {
+  addEvent('ansi-code-page');
+  return ansiCodePageResult >>> 0;
+}, 'uint32', [], 'stdcall');
 const messageWrite = new NativeCallback(message => {
   addEvent('msg:' + hex32(message));
 }, 'void', ['uint32'], 'mscdecl');
@@ -386,7 +406,12 @@ const deleteCriticalSection = new NativeCallback(section => {
   addEvent('delete-section:' + hex32(lockSectionOffset(section)));
 }, 'void', ['pointer'], 'stdcall');
 const freeMemory = new NativeCallback(pointer => {
-  addEvent('free-memory:' + hex32(lockSectionOffset(pointer)));
+  if (usesMultibyteInstall(currentVector)) {
+    addEvent('free-heap:heap:' + hex32(
+        pointer.sub(currentBuffer).toInt32()));
+  } else {
+    addEvent('free-memory:' + hex32(lockSectionOffset(pointer)));
+  }
 }, 'void', ['pointer'], 'mscdecl');
 const heapSize = new NativeCallback((heap, flags, pointer) => {
   addEvent('heap-size:' + (heap.isNull() ? 'null' : 'heap') + ':' +
@@ -465,7 +490,7 @@ const enterCriticalSection = new NativeCallback(section => {
 }, 'void', ['pointer'], 'stdcall');
 keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                 cookieFailure, unwind, localUnwind, xcptFilter,
-                setMultibyteCodePage,
+                setMultibyteCodePage, getOemCodePage, getAnsiCodePage,
                messageWrite, bannerCallback, crtExit, loadRuntimeModule,
                resolveRuntimeProcedure, runtimeProcessExit, processExit,
                heapAllocate, localeUpdate, preinitializer, initializer0,
@@ -681,6 +706,8 @@ const setSbcsUpLow = new NativeFunction(
     base.add(0x2b1b), 'void', [], 'mscdecl');
 const setMultibyteCodePageLocked = new NativeFunction(
     base.add(0x2ca7), 'int', ['uint32'], 'mscdecl');
+const setMultibyteCodePageNative = new NativeFunction(
+    base.add(0x2e37), 'int', ['int'], 'mscdecl');
 const atolNative = new NativeFunction(
     base.add(0x59b1), 'int', ['pointer'], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
@@ -713,6 +740,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 updateLocaleLockedNative, classifyCharacter,
                 getCodePageInfo, getSbcsStringType, mapSbcsString,
                 setSbcsUpLow, setMultibyteCodePageLocked,
+                setMultibyteCodePageNative,
                 atolNative, getStringType, getThreadDataForAtol,
                 getThreadDataForLocaleUpdate,
                 updateLocaleForAtol);
@@ -762,7 +790,11 @@ try {
   const heapSizeSlot = base.add(0x60bc);
   const getLocaleInfoSlot = base.add(0x60c0);
   const getCodePageInfoSlot = base.add(0x609c);
+  const getOemCodePageSlot = base.add(0x6098);
+  const getAnsiCodePageSlot = base.add(0x6094);
   const automaticCodePage = base.add(0x8be4);
+  const processCodePage = base.add(0x8ca0);
+  const multibyteCache = base.add(0x8dd0);
   const heapDestroySlot = base.add(0x6078);
   const heapCreateSlot = base.add(0x607c);
   const virtualFreeSlot = base.add(0x6080);
@@ -1055,6 +1087,25 @@ try {
     sbcsUpLowMode = mode >>> 0;
   }
 
+  function configureMultibyteInstall(fields) {
+    for (let offset = 0; offset < 0x130; offset += 1) {
+      sbcs.add(offset).writeU8(0);
+    }
+    for (let offset = 0; offset < 0x100; offset += 1) {
+      sbcs.add(0x134 + offset).writeU8(0);
+    }
+    multibyteCodePageRequest = fields[0] | 0;
+    sbcsUpLowMode = fields[1] >>> 0;
+    sbcs.add(0x118).writeU32(fields[2] >>> 0);
+    processCodePage.writeU32(fields[3] >>> 0);
+    oemCodePageResult = fields[4] >>> 0;
+    ansiCodePageResult = fields[5] >>> 0;
+    multibyteCache.writePointer(
+        fields[6] === 0 ? ptr(0) : currentBuffer.add(fields[6]));
+    if (fields[6] !== 0) currentBuffer.add(fields[6]).writeU32(fields[7]);
+    automaticCodePage.writeU32(fields[8]);
+  }
+
   function addMultibyteLockedState() {
     addEvent('mbc-locked-state:' + stateHash(sbcs, 0x130) + ':' +
              stateHash(sbcs.add(0x134), 0x100) + ':' +
@@ -1068,6 +1119,24 @@ try {
              hex32(sbcs.add(0x15 + 0x81).readU8()) + ':' +
              hex32(sbcs.add(0x15 + 0x41).readU8()) + ':' +
              hex32(sbcs.add(0x134 + 0x41).readU8()));
+  }
+
+  function addMultibyteInstallState() {
+    const cache = multibyteCache.readPointer();
+    const cacheOffset = cache.isNull() ? 0xffffffff :
+        (cache.sub(currentBuffer).toInt32() >>> 0);
+    const cacheHash = cache.isNull() ? '00000000' : stateHash(cache, 0x220);
+    const cache00 = cache.isNull() ? 0 : cache.readU32();
+    const cache04 = cache.isNull() ? 0 : cache.add(4).readU32();
+    const cache08 = cache.isNull() ? 0 : cache.add(8).readU32();
+    const cache0c = cache.isNull() ? 0 : cache.add(0xc).readU32();
+    addEvent('mbc-install-state:' + stateHash(sbcs, 0x130, true) + ':' +
+             stateHash(sbcs.add(0x134), 0x100) + ':' +
+             hex32(automaticCodePage.readU32()) + ':' +
+             hex32(cacheOffset) + ':' + cacheHash + ':' +
+             hex32(cache00) + ':' + hex32(cache04) + ':' +
+             hex32(cache08) + ':' + hex32(cache0c) + ':' +
+             hex32(processCodePage.readU32()));
   }
 
   function configureLocaleUpdate(mode) {
@@ -1437,6 +1506,28 @@ try {
       });
     } else if (operation === 'mbcLockedState') {
       addMultibyteLockedState();
+    } else if (operation.startsWith('setMbcp:')) {
+      const fields = operation.slice(8).split(':').map(
+          value => parseInt(value, 16) >>> 0);
+      configureMultibyteInstall(fields);
+    } else if (operation === 'setMbcp') {
+      Interceptor.revert(base.add(0x2e37));
+      runtimeAllocationMapMode = true;
+      try {
+        runWithSbcsCallbacks(() => {
+          callWithPatchedPointer(getOemCodePageSlot, getOemCodePage, () => {
+            callWithPatchedPointer(getAnsiCodePageSlot, getAnsiCodePage, () => {
+              addReturn(hex32(setMultibyteCodePageNative(
+                  multibyteCodePageRequest | 0)));
+            });
+          });
+        });
+      } finally {
+        runtimeAllocationMapMode = false;
+        Interceptor.replace(base.add(0x2e37), setMultibyteCodePage);
+      }
+    } else if (operation === 'mbcInstallState') {
+      addMultibyteInstallState();
     } else if (operation.startsWith('classify:')) {
       const fields = operation.slice(9).split(':').map(
           value => parseInt(value, 16) >>> 0);
@@ -1504,6 +1595,9 @@ try {
     allocationIndex = 0;
     xcptResult = 0;
     multibyteCodePageResult = 0;
+    multibyteCodePageRequest = 0;
+    oemCodePageResult = 0;
+    ansiCodePageResult = 0;
     runtimeModulePresent = 0;
     runtimeProcedurePresent = 0;
     tlsAllocResult = 0xffffffff;
@@ -1517,6 +1611,8 @@ try {
     stringTypeOutput = 0;
     sbcsUpLowMode = 0;
     automaticCodePage.writeU32(0);
+    processCodePage.writeU32(0);
+    multibyteCache.writePointer(ptr(0));
     onexitMemorySize = 0;
     reallocationIndex = 0;
     cinitInitializerResults = [0, 0, 0];
@@ -1540,6 +1636,7 @@ try {
     currentBuffer = buffer;
     currentBufferSize = 0x480;
     lockAllocationMode = false;
+    runtimeAllocationMapMode = false;
     for (let offset = 0; offset < 0x480; offset += 1) {
       buffer.add(offset).writeU8((offset * 0x25 + 0x11) & 0xff);
     }
@@ -1956,11 +2053,12 @@ try {
       }
     }
 
+    const masksCachePointer = usesMultibyteInstall(vector);
     const row = vector.name + ' returns=' +
         (returns.length ? returns : '-') + ' events=' + events +
         ' state=heap:' + hex32(heap.readU32()) + ':' +
         hex32(heap.add(0xc).readU32()) + ',sbcs:' +
-        stateHash(sbcs, 0x130) +
+        stateHash(sbcs, 0x130, masksCachePointer) +
         ':';
     send({progress: vector.name + ':done'});
     return row;

@@ -119,6 +119,22 @@ int __stdcall default_get_code_page_info(
 #endif
 }
 
+std::uint32_t __stdcall default_get_oem_code_page() noexcept {
+#if defined(_WIN32)
+  return ::GetOEMCP();
+#else
+  return 0;
+#endif
+}
+
+std::uint32_t __stdcall default_get_ansi_code_page() noexcept {
+#if defined(_WIN32)
+  return ::GetACP();
+#else
+  return 0;
+#endif
+}
+
 int __cdecl default_map_string(
     std::uint32_t locale, std::uint32_t flags, const char* source,
     int source_length, char* destination, int destination_length,
@@ -192,8 +208,11 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
     {},
     {},
     &default_get_code_page_info,
+    &default_get_oem_code_page,
+    &default_get_ansi_code_page,
     &default_map_string,
     &default_get_string_type,
+    {},
 };
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
@@ -643,6 +662,83 @@ int __cdecl set_multibyte_code_page_locked(
   reset_sbcs_state();
   set_sbcs_upper_lower();
   return 0;
+}
+
+// 0x10002E37 resolves automatic code-page requests under CRT lock 13,
+// installs that page, and snapshots the resulting SBCS tables into a
+// 0x220-byte cache block. A cached block is reusable only while its first
+// word is still zero; otherwise a replacement block is allocated.
+int __cdecl set_multibyte_code_page(int requested_code_page) noexcept {
+  constexpr int kMultibyteLock = 13;
+  constexpr std::uint32_t kCacheSize = 0x220U;
+  constexpr std::size_t kStateCodePage = 0x118U;
+  constexpr std::size_t kStateMetadata = 0x124U;
+  constexpr std::size_t kStateClassification = 0x14U;
+  constexpr std::size_t kCacheMetadata = 0x10U;
+  constexpr std::size_t kCacheClassification = 0x1CU;
+  constexpr std::size_t kCacheCaseMap = 0x11DU;
+
+  int result = -1;
+  dependencies.lock(kMultibyteLock);
+
+  auto& state = *dependencies.sbcs_state;
+  state.automatic_code_page = 0;
+  std::uint32_t code_page = static_cast<std::uint32_t>(requested_code_page);
+  if (requested_code_page == -2) {
+    state.automatic_code_page = 1;
+    code_page = dependencies.get_oem_code_page();
+  } else if (requested_code_page == -3) {
+    state.automatic_code_page = 1;
+    code_page = dependencies.get_ansi_code_page();
+  } else if (requested_code_page == -4) {
+    state.automatic_code_page = 1;
+    code_page = dependencies.multibyte_cache.process_code_page;
+  }
+
+  std::uint32_t installed_code_page = 0;
+  std::memcpy(&installed_code_page, state.bytes.data() + kStateCodePage,
+              sizeof(installed_code_page));
+  if (code_page == installed_code_page) {
+    result = 0;
+  } else {
+    auto* prior_cache = dependencies.multibyte_cache.block;
+    auto* cache = prior_cache;
+    std::uint32_t cache_state = 0;
+    if (prior_cache != nullptr) {
+      std::memcpy(&cache_state, prior_cache, sizeof(cache_state));
+    }
+    if (prior_cache == nullptr || cache_state != 0U) {
+      cache = static_cast<std::uint8_t*>(
+          malloc_with_runtime_new_mode(kCacheSize));
+    }
+
+    if (cache != nullptr) {
+      result = set_multibyte_code_page_locked(code_page);
+      if (result == 0) {
+        const std::uint32_t zero = 0;
+        std::memcpy(cache, &zero, sizeof(zero));
+        std::memcpy(cache + 0x04, state.bytes.data() + kStateCodePage,
+                    sizeof(installed_code_page));
+        std::memcpy(cache + 0x08, state.bytes.data() + 0x08,
+                    sizeof(std::uint32_t));
+        std::memcpy(cache + 0x0C, state.bytes.data(), sizeof(std::uint32_t));
+        std::memcpy(cache + kCacheMetadata,
+                    state.bytes.data() + kStateMetadata, 10);
+        std::memcpy(cache + kCacheClassification,
+                    state.bytes.data() + kStateClassification, 0x101);
+        dependencies.multibyte_cache.block = cache;
+        std::memcpy(state.bytes.data() + 0x04, &cache, sizeof(cache));
+        std::memcpy(cache + kCacheCaseMap,
+                    state.upper_lower_map.data(), 0x100);
+      }
+    }
+    if (result == -1 && cache != dependencies.multibyte_cache.block) {
+      koeicda_free(cache);
+    }
+  }
+
+  dependencies.unlock(kMultibyteLock);
+  return result;
 }
 
 // 0x10002648 emits the two fatal-error messages and optional callback only

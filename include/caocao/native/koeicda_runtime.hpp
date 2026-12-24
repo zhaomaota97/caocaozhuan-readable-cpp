@@ -33,6 +33,11 @@ struct KoeicdaCodePageInfo {
 
 static_assert(offsetof(KoeicdaCodePageInfo, lead_byte) == 0x06);
 
+struct KoeicdaMultibyteCacheState {
+  std::uint8_t* block;
+  std::uint32_t process_code_page;
+};
+
 using KoeicdaExitHandler = void(__cdecl*)();
 using KoeicdaOnexitEntry = KoeicdaExitHandler(__cdecl*)(KoeicdaExitHandler);
 using KoeicdaNewHandlerEntry = std::uint32_t(__cdecl*)(std::uint32_t);
@@ -54,6 +59,7 @@ using KoeicdaMemorySizeEntry = std::uint32_t(__cdecl*)(const void*) noexcept;
 using KoeicdaReallocationEntry = void*(__cdecl*)(void*, std::uint32_t) noexcept;
 using KoeicdaCodePageInfoEntry = int(__stdcall*)(
     std::uint32_t, KoeicdaCodePageInfo*) noexcept;
+using KoeicdaCodePageQueryEntry = std::uint32_t(__stdcall*)() noexcept;
 using KoeicdaStringMapEntry = int(__cdecl*)(
     std::uint32_t, std::uint32_t, const char*, int, char*, int,
     std::uint32_t, std::uint32_t) noexcept;
@@ -195,8 +201,11 @@ struct KoeicdaRuntimeDependencies {
   KoeicdaProcessEnvironment process_environment;
   KoeicdaLocaleDefaults locale_defaults;
   KoeicdaCodePageInfoEntry get_code_page_info;
+  KoeicdaCodePageQueryEntry get_oem_code_page;
+  KoeicdaCodePageQueryEntry get_ansi_code_page;
   KoeicdaStringMapEntry map_string;
   KoeicdaStringTypeEntry get_string_type;
+  KoeicdaMultibyteCacheState multibyte_cache;
 };
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept;
@@ -346,6 +355,10 @@ void __cdecl set_sbcs_upper_lower() noexcept;
 // Native entry 0x10002CA7: install a built-in or GetCPInfo-derived code page
 // while the multibyte lock is held, then rebuild the SBCS case tables.
 int __cdecl set_multibyte_code_page_locked(std::uint32_t code_page) noexcept;
+
+// Native entry 0x10002E37: resolve automatic code-page requests under lock 13,
+// install the selected page and snapshot its tables into the 0x220-byte cache.
+int __cdecl set_multibyte_code_page(int requested_code_page) noexcept;
 
 // Native entry 0x10005C45: classify one narrow or multibyte character through
 // the locale's 16-bit class table, using GetStringTypeA only for characters
