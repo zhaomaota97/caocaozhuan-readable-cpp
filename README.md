@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred ninety-six of 2,968 behaviour-bearing native
+Two thousand six hundred ninety-eight of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 272 functions: 53 in the main module, 108 in
+The remaining inventory is 270 functions: 51 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4603,4 +4603,25 @@ python tools\run_action_visual_preparation_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\action_visual_preparation_probe.exe `
   --output verification\action-visual-preparation.json
+```
+
+The class and unit configuration loaders
+`load_class_configuration_records` and `load_unit_configuration_records` pass 33
+native snapshots covering all twenty class rows and all eighty unit rows,
+every selector read position, both sentinel widths, default replacement,
+identity skipping, all mode and kind branches, both sides of the trim boundary,
+signed class-bias normalization and reserved-byte preservation. The quiet
+worker redirects only packed-value selection, trimmed-statistic lookup and fixed
+record addressing, then hashes the complete 128-record scratch region in both
+implementations. Native execution corrected an important write width: both
+loaders zero-extend the 16-bit identity by writing a complete dword at record
+offset zero, including clearing bytes `+0x02` and `+0x03`. Output SHA-256 is
+`3ff8cfd69046af593d954bf099918be1062634a957718cebfe7e232391d710ad`.
+
+```powershell
+python tools\run_configuration_record_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\configuration_record_loading_probe.exe `
+  --output verification\configuration-record-loading.json
 ```

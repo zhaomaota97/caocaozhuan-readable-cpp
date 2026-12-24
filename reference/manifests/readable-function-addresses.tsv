@@ -1388,3 +1388,5 @@ address	name
 0X00423B2F	initialize_selected_action_display
 0X00482670	destruct_cpp_exception_object
 0X004826F0	indexed_member_address
+0X004125C5	load_class_configuration_records
+0X004129A4	load_unit_configuration_records

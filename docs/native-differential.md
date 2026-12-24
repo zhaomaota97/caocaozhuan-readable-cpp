@@ -12110,3 +12110,26 @@ python tools\run_initialize_selected_action_display_differential.py `
   --output verification\initialize-selected-action-display.json
 ```
 
+The class and unit configuration loaders `0x004125C5` and `0x004129A4` are
+differential-verified with 33 native snapshots. The quiet worker redirects the
+packed-value reader, trimmed participant statistic and fixed record address to
+ordered callbacks, seeds 128 records with identical nontrivial bytes in both
+runs, and hashes the complete record region after each invocation. Coverage
+includes records `0x0F` through `0x22` and `0x23` through `0x72`, every selector
+sentinel position, `0xFFFF` identity skipping, all four switch modes, modes with
+no switch write, all kind flag classes, signed class-bias normalization, trim
+values on both sides of `0x33`, and the `0xFFFF` replacements for conditions,
+mode, trim and switch. Native disassembly confirmed that identity is written as
+a zero-extended dword, not a two-byte field.
+
+```powershell
+python tools\run_configuration_record_loading_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\configuration_record_loading_probe.exe `
+  --output verification\configuration-record-loading.json
+```
+
+All 33 snapshots match with output SHA-256
+`3ff8cfd69046af593d954bf099918be1062634a957718cebfe7e232391d710ad`.
+
