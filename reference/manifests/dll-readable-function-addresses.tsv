@@ -204,3 +204,5 @@ AutoDLL.dll	0X100034F0	append_autodll_small_block_region
 AutoDLL.dll	0X100035A7	allocate_autodll_small_block_group
 AutoDLL.dll	0X100036AD	resize_autodll_small_block
 AutoDLL.dll	0X1000398C	allocate_autodll_small_block
+AutoDLL.dll	0X10001ED6	parse_autodll_command_line
+AutoDLL.dll	0X10002042	initialize_autodll_command_line

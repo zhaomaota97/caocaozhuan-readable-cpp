@@ -75,6 +75,7 @@ add_library(caocao_core
   src/native/autodll_runtime_allocator.cpp
   src/native/autodll_realloc.cpp
   src/native/autodll_onexit.cpp
+  src/native/autodll_command_line.cpp
   src/native/autodll_calloc.cpp
   src/native/autodll_free.cpp
   src/native/autodll_io_init.cpp
@@ -7653,6 +7654,29 @@ if(BUILD_TESTING)
   add_executable(autodll_onexit_probe
     tests/support/autodll_onexit_probe.cpp)
   target_link_libraries(autodll_onexit_probe PRIVATE caocao_core)
+
+  add_executable(autodll_command_line_test tests/autodll_command_line_test.cpp)
+  target_link_libraries(autodll_command_line_test PRIVATE caocao_core)
+  add_test(NAME autodll_command_line
+    COMMAND autodll_command_line_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/command_line_tokenizer.tsv)
+
+  add_executable(autodll_command_line_probe
+    tests/support/autodll_command_line_probe.cpp)
+  target_link_libraries(autodll_command_line_probe PRIVATE caocao_core)
+
+  add_executable(autodll_command_line_initializer_test
+    tests/autodll_command_line_initializer_test.cpp)
+  target_link_libraries(autodll_command_line_initializer_test PRIVATE
+    caocao_core)
+  add_test(NAME autodll_command_line_initializer
+    COMMAND autodll_command_line_initializer_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_command_line_initializer.tsv)
+
+  add_executable(autodll_command_line_initializer_probe
+    tests/support/autodll_command_line_initializer_probe.cpp)
+  target_link_libraries(autodll_command_line_initializer_probe PRIVATE
+    caocao_core)
 
   add_executable(dll_module_host tests/support/dll_module_host.cpp)
 
