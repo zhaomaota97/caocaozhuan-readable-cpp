@@ -16,6 +16,10 @@ let multibyteCodePageResult = 0;
 let runtimeModulePresent = 0;
 let runtimeProcedurePresent = 0;
 let localeResultOffset = 0;
+let cinitInitializerResults = [0, 0, 0];
+let cinitInitializerPresent = [0, 0, 0];
+let cinitFinalizerPresent = [0, 0];
+let tlsIndex = 0xffffffff;
 
 function hex32(value) {
   return (value >>> 0).toString(16).padStart(8, '0');
@@ -124,11 +128,40 @@ const localeUpdate = new NativeCallback(() => {
   addEvent('locale-update');
   return currentBuffer.add(localeResultOffset);
 }, 'pointer', [], 'mscdecl');
+const preinitializer = new NativeCallback(mode => {
+  addEvent('preinitializer:' + hex32(mode));
+}, 'void', ['int'], 'mscdecl');
+const initializer0 = new NativeCallback(() => {
+  addEvent('initializer:0');
+  return cinitInitializerResults[0] | 0;
+}, 'int', [], 'mscdecl');
+const initializer1 = new NativeCallback(() => {
+  addEvent('initializer:1');
+  return cinitInitializerResults[1] | 0;
+}, 'int', [], 'mscdecl');
+const initializer2 = new NativeCallback(() => {
+  addEvent('initializer:2');
+  return cinitInitializerResults[2] | 0;
+}, 'int', [], 'mscdecl');
+const finalizer0 = new NativeCallback(() => {
+  addEvent('finalizer:0');
+}, 'void', [], 'mscdecl');
+const finalizer1 = new NativeCallback(() => {
+  addEvent('finalizer:1');
+}, 'void', [], 'mscdecl');
+const tlsFree = new NativeCallback(index => {
+  addEvent('tls-free:' + hex32(index));
+}, 'void', ['uint32'], 'stdcall');
+const deleteThreadLocks = new NativeCallback(() => {
+  addEvent('delete-locks');
+}, 'void', [], 'mscdecl');
 keepAlive.push(unlock, lock, onexit, onexitLocked, newHandler, allocation,
                cookieFailure, unwind, xcptFilter, setMultibyteCodePage,
                messageWrite, bannerCallback, crtExit, loadRuntimeModule,
                resolveRuntimeProcedure, runtimeProcessExit, processExit,
-               heapAllocate, localeUpdate);
+               heapAllocate, localeUpdate, preinitializer, initializer0,
+               initializer1, initializer2, finalizer0, finalizer1, tlsFree,
+               deleteThreadLocks);
 
 Interceptor.replace(base.add(0x271f), unlock);
 Interceptor.replace(base.add(0x27d4), lock);
@@ -140,6 +173,14 @@ Interceptor.replace(base.add(0x46b4), cookieFailure);
 Interceptor.replace(base.add(0x21fd), xcptFilter);
 Interceptor.replace(base.add(0x2e37), setMultibyteCodePage);
 Interceptor.replace(base.add(0x29c7), localeUpdate);
+Interceptor.replace(base.add(0x26ca), deleteThreadLocks);
+Interceptor.attach(base.add(0x28e5), {
+  onEnter() {
+    if (currentVector && currentVector.operations.includes('invokeCinit:')) {
+      addEvent('register-initializer');
+    }
+  },
+});
 Interceptor.attach(base.add(0x2648), {
   onLeave() {
     if (currentVector && currentVector.operations.includes('runtimeError:')) {
@@ -226,6 +267,14 @@ const updateLocaleInformation = new NativeFunction(
     base.add(0x2a88), 'pointer', [], 'mscdecl');
 const initializeSmallBlockHeap = new NativeFunction(
     base.add(0x2fa5), 'uint32', ['uint32'], 'mscdecl');
+const releaseHeapAlias0 = new NativeFunction(
+    base.add(0x1927), 'void', [], 'mscdecl');
+const releaseHeapAlias1 = new NativeFunction(
+    base.add(0x19ef), 'void', [], 'mscdecl');
+const runCInitializers = new NativeFunction(
+    base.add(0x1478), 'int', ['int'], 'mscdecl');
+const terminateThreadLocalState = new NativeFunction(
+    base.add(0x15ce), 'void', [], 'mscdecl');
 keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                releaseFileIoLockAlias, releaseLock12Alias,
                releaseLock13Alias, releaseLock10Alias, registerExitHandler,
@@ -238,7 +287,8 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                findCharacterInSet, translateCxxException,
                initializeMultibyteTable, terminateWithRuntimeError,
                exitProcessThroughRuntime, updateLocaleInformation,
-               initializeSmallBlockHeap);
+               initializeSmallBlockHeap, releaseHeapAlias0, releaseHeapAlias1,
+               runCInitializers, terminateThreadLocalState);
 
 try {
   const heap = base.add(0x8920);
@@ -267,6 +317,13 @@ try {
   const getProcAddressSlot = base.add(0x6020);
   const processExitSlot = base.add(0x601c);
   const heapAllocSlot = base.add(0x604c);
+  const cinitPreinitializerSlot = base.add(0x9130);
+  const cinitEntries = [base.add(0x800c), base.add(0x8010),
+                        base.add(0x8014)];
+  const cinitFinalizers = [base.add(0x8000), base.add(0x8004)];
+  const tlsIndexSlot = base.add(0x8038);
+  const tlsFreeSlot = base.add(0x8970);
+  tlsFreeSlot.writePointer(tlsFree);
 
   function callWithPatchedPointer(slot, replacement, operation) {
     Memory.protect(slot, Process.pointerSize, 'rwx');
@@ -329,6 +386,10 @@ try {
     runtimeModulePresent = 0;
     runtimeProcedurePresent = 0;
     localeResultOffset = 0;
+    cinitInitializerResults = [0, 0, 0];
+    cinitInitializerPresent = [0, 0, 0];
+    cinitFinalizerPresent = [0, 0];
+    tlsIndex = 0xffffffff;
 
     const buffer = Memory.alloc(64);
     currentBuffer = buffer;
@@ -360,6 +421,10 @@ try {
     smallHeapRegionSize.writeU32(0);
     smallHeapCurrent.writePointer(ptr(0));
     smallHeapCapacity.writeU32(0);
+    cinitPreinitializerSlot.writePointer(ptr(0));
+    for (const entry of cinitEntries) entry.writePointer(ptr(0));
+    for (const entry of cinitFinalizers) entry.writePointer(ptr(0));
+    tlsIndexSlot.writeU32(tlsIndex);
 
     for (const operation of vector.operations.split(';')) {
       if (!operation.length) continue;
@@ -539,6 +604,40 @@ try {
             buffer.add(parseInt(fields[1], 16)),
             parseInt(fields[2], 16));
         addReturn(hex32(result.sub(buffer).toInt32()));
+      } else if (operation.startsWith("setCinit:")) {
+        const fields = operation.slice(9).split(":").map(
+            value => parseInt(value, 16) >>> 0);
+        cinitInitializerPresent = [fields[1] !== 0xffffffff ? 1 : 0,
+                                   fields[2] !== 0xffffffff ? 1 : 0,
+                                   fields[3] !== 0xffffffff ? 1 : 0];
+        cinitInitializerResults = [fields[1] | 0, fields[2] | 0,
+                                   fields[3] | 0];
+        cinitFinalizerPresent = [fields[4], fields[5]];
+        cinitPreinitializerSlot.writePointer(
+            fields[0] ? preinitializer : ptr(0));
+        const initializers = [initializer0, initializer1, initializer2];
+        for (let index = 0; index < 3; index += 1) {
+          cinitEntries[index].writePointer(
+              cinitInitializerPresent[index] ? initializers[index] : ptr(0));
+        }
+        const finalizers = [finalizer0, finalizer1];
+        for (let index = 0; index < 2; index += 1) {
+          cinitFinalizers[index].writePointer(
+              cinitFinalizerPresent[index] ? finalizers[index] : ptr(0));
+        }
+      } else if (operation.startsWith("invokeCinit:")) {
+        addReturn(hex32(runCInitializers(
+            parseInt(operation.slice(12), 16) | 0)));
+      } else if (operation.startsWith("setTlsIndex:")) {
+        tlsIndex = parseInt(operation.slice(12), 16) >>> 0;
+        tlsIndexSlot.writeU32(tlsIndex);
+      } else if (operation === "terminateTls") {
+        terminateThreadLocalState();
+        addEvent("tls-index:" + hex32(tlsIndexSlot.readU32()));
+      } else if (operation === "releaseHeapAlias0") {
+        releaseHeapAlias0();
+      } else if (operation === "releaseHeapAlias1") {
+        releaseHeapAlias1();
       } else {
         throw new Error('unknown operation: ' + operation);
       }

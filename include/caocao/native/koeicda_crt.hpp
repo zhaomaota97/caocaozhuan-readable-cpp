@@ -32,6 +32,11 @@ using KoeicdaRuntimeProcedureEntry = void*(__cdecl*)(
 using KoeicdaHeapAllocateEntry = void*(__cdecl*)(
     void* heap, std::uint32_t flags, std::size_t size) noexcept;
 using KoeicdaLocaleUpdateEntry = void*(__cdecl*)() noexcept;
+using KoeicdaPreinitializerEntry = void(__cdecl*)(int mode) noexcept;
+using KoeicdaInitializerEntry = int(__cdecl*)() noexcept;
+using KoeicdaInitializerRegistrationEntry = void(__cdecl*)(
+    KoeicdaCrtTerminator finalizer) noexcept;
+using KoeicdaTlsFreeEntry = void(__cdecl*)(std::uint32_t index) noexcept;
 
 struct KoeicdaSmallBlockHeapState {
   void* first_group;
@@ -58,6 +63,13 @@ struct KoeicdaCrtDependencies {
   void* heap_handle;
   KoeicdaLocaleUpdateEntry update_locale_locked;
   KoeicdaSmallBlockHeapState small_block_heap;
+  KoeicdaPreinitializerEntry preinitializer;
+  std::array<KoeicdaInitializerEntry, 3> initializers;
+  KoeicdaInitializerRegistrationEntry register_initializer_terminator;
+  std::array<KoeicdaCrtTerminator, 2> finalizers;
+  std::uint32_t tls_index;
+  KoeicdaTlsFreeEntry tls_free;
+  KoeicdaCrtTerminator delete_thread_locks;
   std::array<void*, 36> critical_sections;
 };
 
@@ -117,5 +129,13 @@ void* __cdecl update_locale_information() noexcept;
 // heap descriptor.
 std::uint32_t __cdecl initialize_small_block_heap(
     std::uint32_t region_size) noexcept;
+
+// Native entry 0x10001478: run the preinitializer, the three ordered C
+// initializers, register the fixed atexit finalizer and run two finalizers.
+int __cdecl run_c_initializers(int mode) noexcept;
+
+// Native entry 0x100015CE: release the fixed TLS slot when present and clear
+// it before tearing down the CRT lock table.
+void __cdecl terminate_thread_local_state() noexcept;
 
 }  // namespace caocao::native

@@ -84,6 +84,11 @@ inline std::int32_t multibyte_code_page_result = 0;
 inline std::uint32_t runtime_module_present = 0;
 inline std::uint32_t runtime_procedure_present = 0;
 inline std::uint32_t locale_result_offset = 0;
+inline std::uint32_t cinit_preinitializer_present = 0;
+inline std::array<std::uint32_t, 3> cinit_results{};
+inline std::array<std::uint32_t, 3> cinit_present{};
+inline std::array<std::uint32_t, 2> cinit_finalizer_present{};
+inline std::uint32_t tls_index = 0xFFFFFFFFU;
 
 inline std::string hex32(std::uint32_t value) {
   std::ostringstream text;
@@ -256,6 +261,47 @@ inline std::uint32_t state_hash(
     hash = (hash ^ value) * 16777619U;
   }
   return hash;
+}
+
+inline void __cdecl record_preinitializer(int mode) noexcept {
+  add_event("preinitializer:" + hex32(static_cast<std::uint32_t>(mode)));
+}
+
+inline int __cdecl record_initializer_0() noexcept {
+  add_event("initializer:0");
+  return static_cast<int>(cinit_results[0]);
+}
+
+inline int __cdecl record_initializer_1() noexcept {
+  add_event("initializer:1");
+  return static_cast<int>(cinit_results[1]);
+}
+
+inline int __cdecl record_initializer_2() noexcept {
+  add_event("initializer:2");
+  return static_cast<int>(cinit_results[2]);
+}
+
+inline void __cdecl record_initializer_registration(
+    caocao::native::KoeicdaCrtTerminator finalizer) noexcept {
+  add_event("register-initializer");
+  caocao::native::register_exit_handler(finalizer);
+}
+
+inline void __cdecl record_finalizer_0() noexcept {
+  add_event("finalizer:0");
+}
+
+inline void __cdecl record_finalizer_1() noexcept {
+  add_event("finalizer:1");
+}
+
+inline void __cdecl record_tls_free(std::uint32_t index) noexcept {
+  add_event("tls-free:" + hex32(index));
+}
+
+inline void __cdecl record_delete_thread_locks() noexcept {
+  add_event("delete-locks");
 }
 
 inline void call_operation(const std::string& operation) {
@@ -459,6 +505,40 @@ inline void call_operation(const std::string& operation) {
     if (fields.size() != 3) throw std::runtime_error("invalid memmove vector");
     add_buffer_result(koeicda_memory_move(
         buffer.data() + fields[0], buffer.data() + fields[1], fields[2]));
+  } else if (operation.rfind("setCinit:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(9), 16, ':');
+    cinit_preinitializer_present = fields[0];
+    for (std::size_t index = 0; index < 3; ++index) {
+      cinit_present[index] = fields[index + 1] != 0xFFFFFFFFU;
+      cinit_results[index] = fields[index + 1];
+    }
+    cinit_finalizer_present[0] = fields[4];
+    cinit_finalizer_present[1] = fields[5];
+    auto& crt = koeicda_crt_dependencies();
+    crt.preinitializer = cinit_preinitializer_present != 0
+                             ? &record_preinitializer : nullptr;
+    crt.initializers = {
+        cinit_present[0] != 0 ? &record_initializer_0 : nullptr,
+        cinit_present[1] != 0 ? &record_initializer_1 : nullptr,
+        cinit_present[2] != 0 ? &record_initializer_2 : nullptr};
+    crt.finalizers = {
+        cinit_finalizer_present[0] != 0 ? &record_finalizer_0 : nullptr,
+        cinit_finalizer_present[1] != 0 ? &record_finalizer_1 : nullptr};
+  } else if (operation.rfind("invokeCinit:", 0) == 0) {
+    add_return(static_cast<std::uint32_t>(run_c_initializers(
+        static_cast<int>(std::stoul(operation.substr(12), nullptr, 16)))));
+  } else if (operation.rfind("setTlsIndex:", 0) == 0) {
+    tls_index = static_cast<std::uint32_t>(std::stoul(
+        operation.substr(12), nullptr, 16));
+    koeicda_crt_dependencies().tls_index = tls_index;
+  } else if (operation == "terminateTls") {
+    terminate_thread_local_state();
+    add_event("tls-index:" + hex32(
+        koeicda_crt_dependencies().tls_index));
+  } else if (operation == "releaseHeapAlias0") {
+    release_heap_lock_after_free();
+  } else if (operation == "releaseHeapAlias1") {
+    release_heap_lock_after_calloc();
   } else {
     throw std::runtime_error("unknown runtime operation: " + operation);
   }
@@ -476,6 +556,11 @@ inline std::string run(const RuntimeVector& vector) {
   detail::runtime_module_present = 0;
   detail::runtime_procedure_present = 0;
   detail::locale_result_offset = 0;
+  detail::cinit_preinitializer_present = 0;
+  detail::cinit_results.fill(0);
+  detail::cinit_present.fill(0);
+  detail::cinit_finalizer_present.fill(0);
+  detail::tls_index = 0xFFFFFFFFU;
   detail::current = &vector;
   for (std::size_t offset = 0; offset < detail::buffer.size(); ++offset) {
     detail::buffer[offset] = static_cast<std::uint8_t>(
@@ -504,6 +589,24 @@ inline std::string run(const RuntimeVector& vector) {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345000U));
   koeicda_crt_dependencies().update_locale_locked =
       &detail::record_locale_update;
+  auto& crt = koeicda_crt_dependencies();
+  crt.preinitializer = detail::cinit_preinitializer_present != 0
+                           ? &detail::record_preinitializer
+                           : nullptr;
+  crt.initializers = {
+      detail::cinit_present[0] != 0 ? &detail::record_initializer_0 : nullptr,
+      detail::cinit_present[1] != 0 ? &detail::record_initializer_1 : nullptr,
+      detail::cinit_present[2] != 0 ? &detail::record_initializer_2 : nullptr};
+  crt.register_initializer_terminator =
+      &detail::record_initializer_registration;
+  crt.finalizers = {
+      detail::cinit_finalizer_present[0] != 0
+          ? &detail::record_finalizer_0 : nullptr,
+      detail::cinit_finalizer_present[1] != 0
+          ? &detail::record_finalizer_1 : nullptr};
+  crt.tls_index = detail::tls_index;
+  crt.tls_free = &detail::record_tls_free;
+  crt.delete_thread_locks = &detail::record_delete_thread_locks;
   auto& runtime = koeicda_runtime_dependencies();
   runtime.onexit = &detail::record_onexit;
   runtime.call_new_handler = vector.new_handler_present != 0

@@ -57,3 +57,5 @@ Koeicda.dll	0X100013EB	terminate_with_runtime_error
 Koeicda.dll	0X1000141E	exit_process_through_runtime
 Koeicda.dll	0X10002A88	update_locale_information
 Koeicda.dll	0X10002FA5	initialize_small_block_heap
+Koeicda.dll	0X10001478	run_c_initializers
+Koeicda.dll	0X100015CE	terminate_thread_local_state

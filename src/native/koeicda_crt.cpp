@@ -66,6 +66,21 @@ void* __cdecl default_update_locale_locked() noexcept {
   return nullptr;
 }
 
+void __cdecl default_preinitializer(int) noexcept {}
+
+int __cdecl default_initializer() noexcept {
+  return 0;
+}
+
+void __cdecl default_initializer_finalizer() noexcept {}
+
+void __cdecl default_register_initializer_terminator(
+    KoeicdaCrtTerminator) noexcept {}
+
+void __cdecl default_tls_free(std::uint32_t) noexcept {}
+
+void __cdecl default_delete_thread_locks() noexcept {}
+
 const KoeicdaCrtDependencies kDefaultDependencies = {
     &default_lock,
     &default_unlock,
@@ -82,6 +97,13 @@ const KoeicdaCrtDependencies kDefaultDependencies = {
     nullptr,
     &default_update_locale_locked,
     {},
+    &default_preinitializer,
+    {&default_initializer, &default_initializer, &default_initializer},
+    &default_register_initializer_terminator,
+    {&default_initializer_finalizer, &default_initializer_finalizer},
+    0xFFFFFFFFU,
+    &default_tls_free,
+    &default_delete_thread_locks,
     {},
 };
 
@@ -251,6 +273,35 @@ std::uint32_t __cdecl initialize_small_block_heap(
   heap.region_size = region_size;
   heap.group_capacity = 0x10;
   return 1;
+}
+
+// 0x10001478 invokes the optional preinitializer, stops at the first failing
+// initializer, registers the native finalizer and then invokes both finalizers.
+int __cdecl run_c_initializers(int mode) noexcept {
+  if (dependencies.preinitializer != nullptr) {
+    dependencies.preinitializer(mode);
+  }
+  int result = 0;
+  for (const auto initializer : dependencies.initializers) {
+    if (result != 0) return result;
+    if (initializer != nullptr) result = initializer();
+  }
+  if (result != 0) return result;
+  dependencies.register_initializer_terminator(
+      &default_initializer_finalizer);
+  for (const auto finalizer : dependencies.finalizers) {
+    if (finalizer != nullptr) finalizer();
+  }
+  return 0;
+}
+
+// 0x100015CE frees and clears the fixed TLS slot before deleting every lock.
+void __cdecl terminate_thread_local_state() noexcept {
+  if (dependencies.tls_index != 0xFFFFFFFFU) {
+    dependencies.tls_free(dependencies.tls_index);
+    dependencies.tls_index = 0xFFFFFFFFU;
+  }
+  dependencies.delete_thread_locks();
 }
 
 }  // namespace caocao::native
