@@ -179,6 +179,22 @@ std::uint32_t detect_abnormal_termination() noexcept {
 #endif
 }
 
+std::uint32_t __cdecl destruct_cpp_exception_object(
+    CppExceptionRecord* record) {
+#if defined(_M_IX86)
+  const auto previous_registration = __readfsdword(0);
+#else
+  const std::uint32_t previous_registration = 0U;
+#endif
+  if (record == nullptr) return previous_registration;
+  const auto type_descriptor = reinterpret_cast<const std::uint32_t*>(
+      static_cast<std::uintptr_t>(record->exception_information[2]));
+  const auto destructor = reinterpret_cast<CppExceptionObjectDestructor>(
+      static_cast<std::uintptr_t>(type_descriptor[1]));
+  if (destructor == nullptr) return 0U;
+  return destructor(record->exception_information[1]);
+}
+
 #if defined(_M_IX86)
 __declspec(naked) std::uint32_t __stdcall native_adjustor(
     std::uint32_t, void*) noexcept {

@@ -10009,6 +10009,27 @@ python tools\run_exception_register_bridge_differential.py `
   --output verification\exception-register-bridge.json
 ```
 
+The C++ exception-object destructor primitive `destruct_cpp_exception_object`
+(`0x00482670`) is differential-verified with eight native snapshots. The
+harness builds a synthetic exception record and type descriptor, installs a
+small destructor thunk that records its ECX object value and returns a selected
+EAX value, then checks the active `FS:[0]` registration after every call.
+
+Coverage includes a null record, a null destructor slot, zero and high-bit
+object values, all-ones values and distinct callback results. Native execution
+showed that a null record returns the incoming exception-list registration
+rather than zero; both probes classify that process-local pointer as
+`PREVIOUS`. All snapshots match with output SHA-256
+`f945a954ab8bfc27e4d472ad15615dda55bf961bb96520b44442570bad9b23ec`.
+
+```powershell
+python tools\run_destruct_cpp_exception_object_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\destruct_cpp_exception_object_probe.exe `
+  --output verification\destruct-cpp-exception-object.json
+```
+
 The exception call-frame wrapper `call_frame_with_exception_handler`
 (`0x00480C80`) is differential-verified with six native snapshots. The harness
 replaces recovered `__CallSettingFrame@12` entry `0x00482720`, reads the active

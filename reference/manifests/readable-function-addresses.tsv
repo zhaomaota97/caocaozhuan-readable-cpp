@@ -1386,3 +1386,4 @@ address	name
 0X00423EDC	initialize_randomized_action_candidate_values
 0X00424513	initialize_same_side_action_candidates
 0X00423B2F	initialize_selected_action_display
+0X00482670	destruct_cpp_exception_object

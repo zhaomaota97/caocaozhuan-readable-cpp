@@ -29,6 +29,18 @@ struct RuntimeTerminationDependencies {
   RuntimeTerminationEntry abort;
 };
 
+struct CppExceptionRecord {
+  std::uint32_t exception_code;
+  std::uint32_t exception_flags;
+  CppExceptionRecord* nested_record;
+  void* exception_address;
+  std::uint32_t parameter_count;
+  std::uint32_t exception_information[3];
+};
+
+using CppExceptionObjectDestructor =
+    std::uint32_t(__fastcall*)(std::uint32_t object);
+
 RuntimeTerminationDependencies& runtime_termination_dependencies() noexcept;
 void reset_runtime_termination_dependencies() noexcept;
 
@@ -63,6 +75,13 @@ std::uint32_t is_cpp_exception_record(
     void* const* exception_pointer) noexcept;
 
 std::uint32_t detect_abnormal_termination() noexcept;
+
+// Run the exception object's type-descriptor destructor entry. The original
+// virtual deleting-destructor thunk receives the object in ECX and this call
+// preserves the complete 32-bit EAX result. A missing record returns the
+// caller's FS:[0] registration value; a missing destructor returns zero.
+std::uint32_t __cdecl destruct_cpp_exception_object(
+    CppExceptionRecord* record);
 
 // Pop the native return address and first stack
 // argument, load that argument into ECX, replace the remaining stack dword

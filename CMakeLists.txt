@@ -8877,6 +8877,18 @@ if(BUILD_TESTING)
   target_link_libraries(runtime_primitives_test PRIVATE caocao_core)
   add_test(NAME runtime_primitives COMMAND runtime_primitives_test)
 
+  add_executable(destruct_cpp_exception_object_test
+    tests/destruct_cpp_exception_object_test.cpp)
+  target_link_libraries(destruct_cpp_exception_object_test PRIVATE caocao_core)
+  add_test(NAME destruct_cpp_exception_object
+    COMMAND destruct_cpp_exception_object_test)
+
+  add_executable(destruct_cpp_exception_object_probe
+    tests/support/destruct_cpp_exception_object_probe.cpp)
+  target_link_libraries(destruct_cpp_exception_object_probe PRIVATE caocao_core)
+  target_include_directories(destruct_cpp_exception_object_probe
+    PRIVATE tests/support)
+
   add_executable(runtime_adjustor_thunk_probe
     tests/support/runtime_adjustor_thunk_probe.cpp)
   target_link_libraries(runtime_adjustor_thunk_probe PRIVATE caocao_core)

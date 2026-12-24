@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "destruct-cpp-exception-object",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "7176c3c8ca16cfbd907e1f3ef2f05a4e23bdbc876f76cd36d8d5c7bc5d265cfa",
+  "vectorCount": 8,
+  "snapshotCount": 8,
+  "outputSha256": "f945a954ab8bfc27e4d472ad15615dda55bf961bb96520b44442570bad9b23ec",
+  "functions": [
+    "0x00482670"
+  ]
+}

@@ -1,0 +1,9 @@
+case	record_present	target_present	object	result
+null-record	0	1	11223344	89ABCDEF
+null-target	1	0	10203040	89ABCDEF
+zero-object	1	1	00000000	00000000
+low-object	1	1	00000001	FFFFFFFF
+canonical-object	1	1	004A1000	13579BDF
+high-object	1	1	80000000	2468ACE0
+all-ones-object	1	1	FFFFFFFF	01020304
+distinct-result	1	1	C001D00D	DEADBEEF

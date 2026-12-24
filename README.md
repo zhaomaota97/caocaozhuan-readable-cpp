@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand six hundred ninety-five of 2,968 behaviour-bearing native
+Two thousand six hundred ninety-six of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 273 functions: 54 in the main module, 108 in
+The remaining inventory is 272 functions: 53 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -194,6 +194,18 @@ upper 24 bits. Every ordered dependency call, hidden receiver, fixed unit and
 action pointer, score, class byte, maximum, weight and enabled dword matches the
 shipped executable. Output SHA-256 is
 `4693f458a2696644c83ce585f0a6cd6f01183eb68bb2ff1b874c941a116227b3`.
+
+The C++ exception-object destructor dispatch primitive
+`destruct_cpp_exception_object` passes eight native snapshots. It reads the
+destructor from the type descriptor at `ExceptionInformation[2] + 4`, passes
+`ExceptionInformation[1]` in ECX, preserves the callback's complete EAX value,
+and skips the call for a missing type or destructor. Native execution exposed
+that a null exception record returns the incoming `FS:[0]` registration rather
+than zero; the differential normalises that pointer as `PREVIOUS`. Coverage
+includes null records, null destructor entries, zero and high-bit object values,
+all-ones values and distinct callback results, with the registration restored
+after every returning invocation. Output SHA-256 is
+`f945a954ab8bfc27e4d472ad15615dda55bf961bb96520b44442570bad9b23ec`.
 
 The same-side action candidate initializer
 `initialize_same_side_action_candidates` passes 15 native snapshots. Coverage
