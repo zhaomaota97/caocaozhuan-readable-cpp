@@ -1412,3 +1412,4 @@ address	name
 0X00465FF9	layout_battle_status_window
 0X00474E57	route_game_main_window_message
 0X0046C53B	initialize_action_dialog_class_list
+0X0046C7A0	render_action_dialog_class_row

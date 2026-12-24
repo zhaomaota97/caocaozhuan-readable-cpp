@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "action-dialog-class-row-render",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "0181f6f2b6ee4ab78ed33494845315fc313f6d8cbdf1cd00d210436f0134d44d",
+  "vectorCount": 5,
+  "snapshotCount": 5,
+  "outputSha256": "9298c67f2754ab9d6f38ef782a8567b657621027b9a3fc33651fd1980f64ef0b",
+  "functions": [
+    "0x0046C7A0"
+  ]
+}

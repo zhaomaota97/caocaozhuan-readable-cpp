@@ -12556,3 +12556,23 @@ python tools\run_action_dialog_class_list_differential.py `
   --output verification\action-dialog-class-list.json
 ```
 
+The action-dialog class-row suite isolates the renderer with five native
+snapshots while the spawned process remains suspended at its entry point. It
+redirects identity lookup, row preparation, style and width messages, image
+drawing, all four marker predicates, marker index and list lookup, name
+formatting, column text, text colour, device caps, integer scaling, font
+creation and selection, text drawing and per-column cleanup. Coverage includes
+one identity-only column, all four markers in three columns, signed rectangle
+wrapping, selective markers and a non-restorable text-colour sentinel. Native
+execution corrected the first marker sequence so the image index precedes the
+shared marker ImageList lookup. Output SHA-256 is
+`9298c67f2754ab9d6f38ef782a8567b657621027b9a3fc33651fd1980f64ef0b`.
+
+```powershell
+python tools\run_action_dialog_class_row_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_class_row_render_probe.exe `
+  --output verification\action-dialog-class-row-render.json
+```
+

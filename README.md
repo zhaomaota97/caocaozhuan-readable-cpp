@@ -86,9 +86,9 @@ Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
 native differential coverage remain unfinished.
-Two thousand seven hundred nineteen of 2,968 behaviour-bearing native
+Two thousand seven hundred twenty of 2,968 behaviour-bearing native
 functions have passed differential snapshots against the shipped executable.
-The remaining inventory is 249 functions: 30 in the main module, 108 in
+The remaining inventory is 248 functions: 29 in the main module, 108 in
 `AutoDLL.dll` and 111 in `Koeicda.dll`; no C++ draft or translated path remains
 without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
@@ -4940,4 +4940,23 @@ python tools\run_action_dialog_class_list_differential.py `
   --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
   --cxx-probe build-win32\Release\action_dialog_class_list_probe.exe `
   --output verification\action-dialog-class-list.json
+```
+
+The action-dialog class-row renderer `render_action_dialog_class_row` passes
+five native snapshots. The worker remains suspended at process entry while it
+isolates the identity lookup, row preparation, style and width messages,
+identity icon, four conditional markers, name formatting, column text, text
+colour, DPI font selection, drawing and per-column cleanup. Coverage includes a
+single row, all markers across multiple columns, signed coordinate wrapping,
+selective markers and the colour-restoration bypass. Native execution corrected
+the marker order: the assembly obtains each marker image index before querying
+the shared marker ImageList, then draws it. Output SHA-256 is
+`9298c67f2754ab9d6f38ef782a8567b657621027b9a3fc33651fd1980f64ef0b`.
+
+```powershell
+python tools\run_action_dialog_class_row_render_differential.py `
+  --exe C:\Users\40902\Desktop\caocaozhuan-remake\Ekd5.exe `
+  --working-directory C:\Users\40902\Desktop\caocaozhuan-remake `
+  --cxx-probe build-win32\Release\action_dialog_class_row_render_probe.exe `
+  --output verification\action-dialog-class-row-render.json
 ```
