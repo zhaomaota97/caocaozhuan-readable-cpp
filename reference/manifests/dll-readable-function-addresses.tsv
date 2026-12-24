@@ -148,3 +148,6 @@ AutoDLL.dll	0X1000176A	notify_autodll_thread_with_payload
 AutoDLL.dll	0X1000177B	notify_autodll_empty_thread
 AutoDLL.dll	0X10002521	classify_autodll_cxx_exception
 AutoDLL.dll	0X10002C83	translate_autodll_exception_code
+AutoDLL.dll	0X10003165	initialize_autodll_record_arena
+AutoDLL.dll	0X10003DAB	allocate_autodll_runtime_block
+AutoDLL.dll	0X10003E26	allocate_autodll_block_with_retry

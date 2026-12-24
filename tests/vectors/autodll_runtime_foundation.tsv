@@ -1,0 +1,19 @@
+name	operations	expected
+record_arena_success	recordArena:1234:1	record_arena_success 00000001 events=heap:00002000:00000000:00000140:1; record=00000000:00000000:00000000:00001234:00000000:00000010
+record_arena_failure	recordArena:5678:0	record_arena_failure 00000000 events=heap:00002000:00000000:00000140:0; record=11111111:22222222:ffffffff:33333333:ffffffff:44444444
+runtime_special_success	allocRuntime:3:3000:10:10:1:0	runtime_special_success 00000000 events=enter:00000004;special:00000010:1;leave:00000004; allocator=00000003:00003000:00000010
+runtime_special_failure_falls_back	allocRuntime:3:3000:10:10:0:1	runtime_special_failure_falls_back 00000080 events=enter:00000004;special:00000010:0;leave:00000004;heap:00003000:00000000:00000010:1; allocator=00000003:00003000:00000010
+runtime_special_over_limit	allocRuntime:3:3000:10:11:1:1	runtime_special_over_limit 00000080 events=heap:00003000:00000000:00000020:1; allocator=00000003:00003000:00000010
+runtime_zero_aligned	allocRuntime:0:3000:10:0::1	runtime_zero_aligned 00000080 events=heap:00003000:00000000:00000010:1; allocator=00000000:00003000:00000010
+runtime_zero_unrounded	allocRuntime:1:3000:10:0::1	runtime_zero_unrounded 00000080 events=heap:00003000:00000000:00000001:1; allocator=00000001:00003000:00000010
+runtime_round_fifteen	allocRuntime:0:3000:10:f::1	runtime_round_fifteen 00000080 events=heap:00003000:00000000:00000010:1; allocator=00000000:00003000:00000010
+runtime_round_sixteen	allocRuntime:0:3000:10:10::1	runtime_round_sixteen 00000080 events=heap:00003000:00000000:00000010:1; allocator=00000000:00003000:00000010
+runtime_round_partial	allocRuntime:0:3000:10:11::1	runtime_round_partial 00000080 events=heap:00003000:00000000:00000020:1; allocator=00000000:00003000:00000010
+runtime_unrounded	allocRuntime:1:3000:10:11::1	runtime_unrounded 00000080 events=heap:00003000:00000000:00000011:1; allocator=00000001:00003000:00000010
+runtime_heap_failure	allocRuntime:1:3000:10:11::0	runtime_heap_failure ffffffff events=heap:00003000:00000000:00000011:0; allocator=00000001:00003000:00000010
+retry_maximum	allocRetry:e0:0:1:	retry_maximum 00000080 events=heap:00003000:00000000:000000e0:1; allocator=00000001:00003000:00000000
+retry_oversize	allocRetry:ffffffe1:0:1:	retry_oversize ffffffff events= allocator=00000001:00003000:00000000
+retry_disabled_failure	allocRetry:20:0:0:	retry_disabled_failure ffffffff events=heap:00003000:00000000:00000020:0; allocator=00000001:00003000:00000000
+retry_handler_rejects	allocRetry:20:1:0:0	retry_handler_rejects ffffffff events=heap:00003000:00000000:00000020:0;handler:00000020:0; allocator=00000001:00003000:00000000
+retry_handler_accepts	allocRetry:20:1:01:1	retry_handler_accepts 00000080 events=heap:00003000:00000000:00000020:0;handler:00000020:1;heap:00003000:00000000:00000020:1; allocator=00000001:00003000:00000000
+retry_two_handler_retries	allocRetry:20:1:001:11	retry_two_handler_retries 00000080 events=heap:00003000:00000000:00000020:0;handler:00000020:1;heap:00003000:00000000:00000020:0;handler:00000020:1;heap:00003000:00000000:00000020:1; allocator=00000001:00003000:00000000
