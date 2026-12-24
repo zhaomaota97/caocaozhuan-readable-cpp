@@ -1,0 +1,15 @@
+name	operations	expected
+ansi_zero	ansi:0	ansi_zero 000003a8 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+ansi_english	ansi:409	ansi_english 000004e4 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+parse_positive	fill:0:202b31323300;parse:0	parse_positive 0000007b 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 24ec006df96a21f8
+parse_negative	fill:0:2d343500;parse:0	parse_negative ffffffd3 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 6cbfd79564062c19
+parse_wrap	fill:0:3432393439363732393600;parse:0	parse_wrap 00000000 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 afc52fd5aceeb905
+classify_ascii	classify:41:ffff	classify_ascii 00000041 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+classify_two_byte	classify:8140:ffff	classify_two_byte 00000210 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+classify_mask	classify:41:ff	classify_mask 00000041 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+gettype_ascii	fill:100:416231;gettype:1:100:3:0:0:0:0	gettype_ascii 00000001 00000000 038103820284a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+map_uppercase	fill:100:616263;map:0:200:100:3:20:20:0:0	map_uppercase 00000003 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 55f35455dbb2dee3
+map_sort_key_query	fill:100:616263;map:0:400:100:3:20:0:0:0	map_sort_key_query 0000000b 00000000 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+convert_to_utf8	fill:100:48656c6c6f;convert:4e4:fde9:100:5:20:20	convert_to_utf8 00000020 00000005 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 0ddb739489d83ed3
+convert_same_page	fill:100:48656c6c6f;convert:1f4:1f4:100:5:20:20	convert_same_page ffffffff 00000005 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 d1ea9e3a51767f25
+convert_utf8_to_ansi	fill:100:48656c6c6f;convert:fde9:4e4:100:5:20:20	convert_utf8_to_ansi 00000020 00000005 a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5 0ddb739489d83ed3

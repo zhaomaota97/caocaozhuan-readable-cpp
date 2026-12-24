@@ -157,6 +157,12 @@ AutoDLL.dll	0X1000288A	destroy_autodll_lock_table
 AutoDLL.dll	0X10002A6D	query_autodll_exception_status_under_lock
 AutoDLL.dll	0X10004750	copy_autodll_string_with_zero_padding
 AutoDLL.dll	0X10005550	move_autodll_memory_duplicate
+AutoDLL.dll	0X10004F48	get_autodll_string_type_a
+AutoDLL.dll	0X10005190	map_autodll_string_a
+AutoDLL.dll	0X10005B71	parse_autodll_locale_long
+AutoDLL.dll	0X10005BF9	get_autodll_ansi_code_page
+AutoDLL.dll	0X10005C3C	convert_autodll_code_page
+AutoDLL.dll	0X10005E05	classify_autodll_locale_character
 AutoDLL.dll	0X10001793	close_autodll_runtime_handle
 AutoDLL.dll	0X10004340	unwind_autodll_local_frame
 AutoDLL.dll	0X100028F4	initialize_autodll_lock_slot
