@@ -109,6 +109,14 @@ inline void add_buffer_result(const void* result) {
   add_return(static_cast<std::uint32_t>(offset));
 }
 
+inline void add_optional_buffer_result(const void* result) {
+  if (result == nullptr) {
+    add_return(0xFFFFFFFFU);
+  } else {
+    add_buffer_result(result);
+  }
+}
+
 inline void __cdecl record_unlock(int number) noexcept {
   add_event("unlock:" + hex32(static_cast<std::uint32_t>(number)));
 }
@@ -276,6 +284,24 @@ inline void call_operation(const std::string& operation) {
   } else if (operation.rfind("strlen:", 0) == 0) {
     add_return(koeicda_string_length(reinterpret_cast<const char*>(
         buffer.data() + std::stoul(operation.substr(7), nullptr, 16))));
+  } else if (operation.rfind("strncmp:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 3) throw std::runtime_error("invalid strncmp vector");
+    add_return(static_cast<std::uint32_t>(koeicda_compare_string_bounded(
+        reinterpret_cast<const char*>(buffer.data() + fields[0]),
+        reinterpret_cast<const char*>(buffer.data() + fields[1]), fields[2])));
+  } else if (operation.rfind("strcspn:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 2) throw std::runtime_error("invalid strcspn vector");
+    add_return(koeicda_span_not_in_character_set(
+        reinterpret_cast<const char*>(buffer.data() + fields[0]),
+        reinterpret_cast<const char*>(buffer.data() + fields[1])));
+  } else if (operation.rfind("strpbrk:", 0) == 0) {
+    const auto fields = parse_words(operation.substr(8), 16, ':');
+    if (fields.size() != 2) throw std::runtime_error("invalid strpbrk vector");
+    add_optional_buffer_result(koeicda_find_character_in_set(
+        reinterpret_cast<const char*>(buffer.data() + fields[0]),
+        reinterpret_cast<const char*>(buffer.data() + fields[1])));
   } else if (operation.rfind("strncpy:", 0) == 0) {
     const auto fields = parse_words(operation.substr(8), 16, ':');
     if (fields.size() != 3) throw std::runtime_error("invalid strncpy vector");

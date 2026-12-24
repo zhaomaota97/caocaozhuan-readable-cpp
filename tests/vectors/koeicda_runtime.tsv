@@ -1,4 +1,16 @@
 name	operations	allocation_results	new_handler_result	new_handler_present	new_handler_mode	expected_cookie	onexit_nonnull	heap_type	heap_version	expected
+strncmp_equal	bytes:0:41424300;bytes:10:41424300;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_equal returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
+strncmp_count_prefix	bytes:0:41424300;bytes:10:41424400;strncmp:0:10:2	-	0	0	0	0	0	0	0	strncmp_count_prefix returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
+strncmp_first_less	bytes:0:41424300;bytes:10:41424400;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_first_less returns=ffffffff events= state=heap:00000000:00000000,sbcs:f2855db5:
+strncmp_first_greater	bytes:0:41424400;bytes:10:41424300;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_first_greater returns=00000001 events= state=heap:00000000:00000000,sbcs:f2855db5:
+strncmp_terminated_prefix	bytes:0:4100;bytes:10:414200;strncmp:0:10:4	-	0	0	0	0	0	0	0	strncmp_terminated_prefix returns=ffffffff events= state=heap:00000000:00000000,sbcs:f2855db5:
+strncmp_zero_count	bytes:0:4100;bytes:10:4200;strncmp:0:10:0	-	0	0	0	0	0	0	0	strncmp_zero_count returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
+strncmp_unsigned_high_byte	bytes:0:807f00;bytes:10:7f8000;strncmp:0:10:3	-	0	0	0	0	0	0	0	strncmp_unsigned_high_byte returns=00000001 events= state=heap:00000000:00000000,sbcs:f2855db5:
+strcspn_found	bytes:0:68656c6c6f20776f726c6400;bytes:20:786400;strcspn:0:20	-	0	0	0	0	0	0	0	strcspn_found returns=0000000a events= state=heap:00000000:00000000,sbcs:f2855db5:
+strcspn_absent	bytes:0:68656c6c6f00;bytes:20:78797a00;strcspn:0:20	-	0	0	0	0	0	0	0	strcspn_absent returns=00000005 events= state=heap:00000000:00000000,sbcs:f2855db5:
+strpbrk_found	bytes:0:68656c6c6f20776f726c6400;bytes:20:786400;strpbrk:0:20	-	0	0	0	0	0	0	0	strpbrk_found returns=0000000a events= state=heap:00000000:00000000,sbcs:f2855db5:
+strpbrk_absent	bytes:0:68656c6c6f00;bytes:20:78797a00;strpbrk:0:20	-	0	0	0	0	0	0	0	strpbrk_absent returns=ffffffff events= state=heap:00000000:00000000,sbcs:f2855db5:
+strpbrk_empty_control	bytes:0:6800;bytes:20:00;strpbrk:0:20	-	0	0	0	0	0	0	0	strpbrk_empty_control returns=ffffffff events= state=heap:00000000:00000000,sbcs:f2855db5:
 cxx_exception_other	setXcptResult:00000001;exception:12345678:04	-	0	0	0	0	0	0	0	cxx_exception_other returns=00000000 events= state=heap:00000000:00000000,sbcs:f2855db5:
 cxx_exception_accept	setXcptResult:00000001;exception:e06d7363:04	-	0	0	0	0	0	0	0	cxx_exception_accept returns=00000001 events=xcpt:e06d7363:00000004; state=heap:00000000:00000000,sbcs:f2855db5:
 cxx_exception_reject	setXcptResult:00000007;exception:e06d7363:0c	-	0	0	0	0	0	0	0	cxx_exception_reject returns=00000007 events=xcpt:e06d7363:0000000c; state=heap:00000000:00000000,sbcs:f2855db5:

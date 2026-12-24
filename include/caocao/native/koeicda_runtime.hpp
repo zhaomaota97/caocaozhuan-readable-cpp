@@ -88,6 +88,14 @@ void* __cdecl koeicda_memory_copy(
 void* __cdecl koeicda_memory_move(
     void* destination, const void* source, std::uint32_t count) noexcept;
 
+// Native entries 0x10004F50, 0x10004BF0 and 0x10004F90.
+int __cdecl koeicda_compare_string_bounded(
+    const char* first, const char* second, std::uint32_t count) noexcept;
+std::uint32_t __cdecl koeicda_span_not_in_character_set(
+    const char* string, const char* control) noexcept;
+char* __cdecl koeicda_find_character_in_set(
+    const char* string, const char* control) noexcept;
+
 // Native entries 0x10002361 and 0x10002F87.
 int __cdecl translate_cxx_exception(
     std::uint32_t exception_code, void* exception_pointers) noexcept;

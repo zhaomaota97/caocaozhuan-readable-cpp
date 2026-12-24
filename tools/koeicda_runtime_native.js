@@ -26,6 +26,11 @@ function addReturn(value) {
   returns += value;
 }
 
+function addOptionalBufferResult(buffer, result) {
+  addReturn(result.isNull() ? 'ffffffff' :
+            hex32(result.sub(buffer).toInt32()));
+}
+
 function bytesHex(address, length) {
   let result = '';
   for (let offset = 0; offset < length; offset += 1) {
@@ -130,6 +135,12 @@ const memoryCopy = new NativeFunction(
     base.add(0x3e40), 'pointer', ['pointer', 'pointer', 'uint32'], 'mscdecl');
 const memoryMove = new NativeFunction(
     base.add(0x5390), 'pointer', ['pointer', 'pointer', 'uint32'], 'mscdecl');
+const compareStringBounded = new NativeFunction(
+    base.add(0x4f50), 'int', ['pointer', 'pointer', 'uint32'], 'mscdecl');
+const spanNotInCharacterSet = new NativeFunction(
+    base.add(0x4bf0), 'uint32', ['pointer', 'pointer'], 'mscdecl');
+const findCharacterInSet = new NativeFunction(
+    base.add(0x4f90), 'pointer', ['pointer', 'pointer'], 'mscdecl');
 const translateCxxException = new NativeFunction(
     base.add(0x2361), 'int', ['uint32', 'pointer'], 'mscdecl');
 const initializeMultibyteTable = new NativeFunction(
@@ -141,7 +152,9 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                allocateWithNewHandler, mallocWithRuntimeNewMode,
                verifySecurityCookie, rtlUnwindThunk, fillMemory, copyString,
                concatenateString, stringLength, copyStringBounded, memoryCopy,
-               memoryMove, translateCxxException, initializeMultibyteTable);
+               memoryMove, compareStringBounded, spanNotInCharacterSet,
+               findCharacterInSet, translateCxxException,
+               initializeMultibyteTable);
 
 try {
   const heap = base.add(0x8920);
@@ -257,6 +270,22 @@ try {
       } else if (operation.startsWith('strlen:')) {
         addReturn(hex32(stringLength(
             buffer.add(parseInt(operation.slice(7), 16)))));
+      } else if (operation.startsWith('strncmp:')) {
+        const fields = operation.slice(8).split(':');
+        addReturn(hex32(compareStringBounded(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)),
+            parseInt(fields[2], 16))));
+      } else if (operation.startsWith('strcspn:')) {
+        const fields = operation.slice(8).split(':');
+        addReturn(hex32(spanNotInCharacterSet(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16)))));
+      } else if (operation.startsWith('strpbrk:')) {
+        const fields = operation.slice(8).split(':');
+        addOptionalBufferResult(buffer, findCharacterInSet(
+            buffer.add(parseInt(fields[0], 16)),
+            buffer.add(parseInt(fields[1], 16))));
       } else if (operation.startsWith('strncpy:')) {
         const fields = operation.slice(8).split(':');
         const result = copyStringBounded(

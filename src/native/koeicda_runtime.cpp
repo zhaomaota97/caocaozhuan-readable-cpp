@@ -239,6 +239,89 @@ void* __cdecl koeicda_memory_move(
   return std::memmove(destination, source, count);
 }
 
+// 0x10004F50 compares only the first string's bounded prefix. The prefix
+// scan includes a terminating NUL when one occurs before count, so equal NULs
+// can end the comparison while a NUL-versus-non-NUL suffix is still unequal.
+int __cdecl koeicda_compare_string_bounded(
+    const char* first, const char* second, std::uint32_t count) noexcept {
+  if (count == 0) return 0;
+
+  std::uint32_t remaining = count;
+  const char* scan = first;
+  char value;
+  do {
+    if (remaining == 0) break;
+    --remaining;
+    value = *scan;
+    ++scan;
+  } while (value != '\0');
+
+  std::uint32_t compare_count = count - remaining;
+  char first_value = '\0';
+  char second_value = '\0';
+  do {
+    if (compare_count == 0) break;
+    --compare_count;
+    first_value = *first;
+    second_value = *second;
+    ++first;
+    ++second;
+  } while (first_value == second_value);
+
+  const auto first_byte = static_cast<unsigned char>(first_value);
+  const auto second_byte = static_cast<unsigned char>(second_value);
+  if (second_byte <= first_byte) {
+    return first_byte == second_byte ? 0 : 1;
+  }
+  return -1;
+}
+
+namespace {
+
+void build_character_set(
+    const char* control, std::array<bool, 256>& present) noexcept {
+  present.fill(false);
+  for (;;) {
+    const auto value = static_cast<unsigned char>(*control);
+    if (value == 0) return;
+    ++control;
+    present[value] = true;
+  }
+}
+
+}  // namespace
+
+// 0x10004BF0 builds the same 256-bit character set and returns the byte count
+// before the first member, excluding the terminating NUL from that count.
+std::uint32_t __cdecl koeicda_span_not_in_character_set(
+    const char* string, const char* control) noexcept {
+  std::array<bool, 256> present{};
+  build_character_set(control, present);
+  std::uint32_t length = 0;
+  for (;;) {
+    const auto value = static_cast<unsigned char>(*string);
+    if (value == 0) return length;
+    ++string;
+    if (present[value]) return length;
+    ++length;
+  }
+}
+
+// 0x10004F90 returns the first string byte present in control, or null when
+// the terminating NUL is reached first.
+char* __cdecl koeicda_find_character_in_set(
+    const char* string, const char* control) noexcept {
+  std::array<bool, 256> present{};
+  build_character_set(control, present);
+  for (;;) {
+    const auto value = static_cast<unsigned char>(*string);
+    if (value == 0) return nullptr;
+    char* current = const_cast<char*>(string);
+    ++string;
+    if (present[value]) return current;
+  }
+}
+
 // 0x10002361 translates only the native C++ exception code and otherwise
 // returns zero without consulting the exception filter.
 int __cdecl translate_cxx_exception(
