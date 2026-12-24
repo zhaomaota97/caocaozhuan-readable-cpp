@@ -41,6 +41,7 @@ add_library(caocao_core
   src/native/startup_command_line.cpp
   src/native/startup_environment_strings.cpp
   src/native/startup_io_handles.cpp
+  src/native/runtime_error_report.cpp
   src/native/packed_configuration_override.cpp
   src/native/unit_order_sort.cpp
   src/native/configuration_window_procedure.cpp
@@ -6977,6 +6978,17 @@ if(BUILD_TESTING)
   add_executable(startup_io_handles_probe
     tests/support/startup_io_handles_probe.cpp)
   target_link_libraries(startup_io_handles_probe PRIVATE caocao_core)
+
+  add_executable(runtime_error_report_test
+    tests/runtime_error_report_test.cpp)
+  target_link_libraries(runtime_error_report_test PRIVATE caocao_core)
+  target_compile_definitions(runtime_error_report_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME runtime_error_report COMMAND runtime_error_report_test)
+
+  add_executable(runtime_error_report_probe
+    tests/support/runtime_error_report_probe.cpp)
+  target_link_libraries(runtime_error_report_probe PRIVATE caocao_core)
 
   add_executable(packed_configuration_override_test
     tests/packed_configuration_override_test.cpp)

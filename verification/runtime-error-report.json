@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-error-report",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "80e942a910719f3ed9eac8b5326b8df3cef1fe60481dec08792a8938d70ff18a",
+  "vectorCount": 11,
+  "outputSha256": "e6ae7a4011e68885c47c888c99c8470b36cdb53ef4e1a5a713fe7685342d6977",
+  "functions": [
+    "0x00483C40"
+  ]
+}

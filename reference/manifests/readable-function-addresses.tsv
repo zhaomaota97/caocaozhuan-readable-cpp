@@ -1294,6 +1294,7 @@ address	name
 0X004830C0	initialize_startup_command_line
 0X00483370	convert_startup_environment_strings
 0X004839C0	initialize_startup_io_handles
+0X00483C40	report_runtime_error
 0X00482F90	font_attribute_test
 0X00483790	clear_text_conversion_state
 0X00483BC0	initialize_startup_heap
