@@ -541,6 +541,7 @@ add_library(caocao_core
   src/native/rich_edit_navigation.cpp
   src/native/runtime_primitives.cpp
   src/native/runtime_stack_probe.cpp
+  src/native/runtime_exception_resume.cpp
   src/native/exit_dispatch.cpp
   src/native/signal_dispatch.cpp
   src/native/runtime_world_reset.cpp
@@ -9328,6 +9329,18 @@ if(BUILD_TESTING)
   add_executable(runtime_stack_probe_probe
     tests/support/runtime_stack_probe_probe.cpp)
   target_link_libraries(runtime_stack_probe_probe PRIVATE caocao_core)
+
+  add_executable(runtime_exception_resume_test
+    tests/runtime_exception_resume_test.cpp)
+  target_link_libraries(runtime_exception_resume_test PRIVATE caocao_core)
+  target_compile_definitions(runtime_exception_resume_test PRIVATE
+    CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME runtime_exception_resume
+    COMMAND runtime_exception_resume_test)
+
+  add_executable(runtime_exception_resume_probe
+    tests/support/runtime_exception_resume_probe.cpp)
+  target_link_libraries(runtime_exception_resume_probe PRIVATE caocao_core)
 
   add_executable(destruct_cpp_exception_object_test
     tests/destruct_cpp_exception_object_test.cpp)

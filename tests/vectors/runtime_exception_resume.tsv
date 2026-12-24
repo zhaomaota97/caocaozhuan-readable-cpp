@@ -1,0 +1,7 @@
+name	saved_ebp
+zero	0x00000000
+one	0x00000001
+stack-marker	0x0012ff80
+positive-max	0x7fffffff
+sign-bit	0x80000000
+negative-four	0xfffffffc
