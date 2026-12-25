@@ -1,9 +1,25 @@
 #include <caocao/native/session_dialog_selection.hpp>
 
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_dialog_layout.hpp>
+#include <caocao/native/session_dialog_ui.hpp>
+#include <caocao/native/text_formatting.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 #include <cstddef>
 #include <cstring>
 
 namespace caocao::native {
+
+void __fastcall refresh_session_unit_details(void* object, void*) noexcept;
+
 namespace {
 
 constexpr std::size_t kSelectionByte = 0x08U;
@@ -40,56 +56,160 @@ void* load_pointer(const void* object, std::size_t offset) noexcept {
   return value;
 }
 
-void __fastcall unavailable_void(void*, void*) noexcept {}
-void __fastcall unavailable_indexed(void*, void*, std::uint32_t) noexcept {}
-std::uint32_t __fastcall unavailable_indexed_read(
-    void*, void*, std::uint32_t) noexcept { return 0U; }
-void __fastcall unavailable_indexed_write(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-std::uint8_t __fastcall unavailable_indexed_byte(
-    void*, void*, std::uint32_t) noexcept { return 0xFFU; }
-std::uint32_t __fastcall unavailable_drawable(
-    void*, void*, std::uint32_t) noexcept { return 0U; }
-std::uint32_t __fastcall unavailable_predicate(void*, void*) noexcept { return 0U; }
-std::uint8_t __fastcall unavailable_hit(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept { return 0xFFU; }
-const char* __fastcall unavailable_record_text(void*, void*) noexcept {
+[[maybe_unused]] const char* __fastcall unused_record_text(void*, void*) noexcept {
   return "";
 }
-int __cdecl unavailable_string_length(const char*) noexcept { return 0; }
-void __cdecl unavailable_surface(std::uint32_t) noexcept {}
-void __fastcall unavailable_text_value(
-    void*, void*, std::uint32_t) noexcept {}
-void __fastcall unavailable_move_text(
-    void*, void*, std::int32_t, std::int32_t) noexcept {}
-void __cdecl unavailable_draw_text(void*, const char*) noexcept {}
-void __fastcall unavailable_sound(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-std::uint32_t __cdecl unavailable_subtract(
-    std::uint32_t first, std::uint32_t second) noexcept {
-  return second < first ? first - second : 0U;
-}
-void* unavailable_dialog = nullptr;
-void* unavailable_grid = nullptr;
-void* unavailable_renderer = nullptr;
-void* unavailable_sound_receiver = nullptr;
+constexpr std::uintptr_t kDialogWindow = 0x004b5fe8U;
+constexpr std::uintptr_t kGridWindow = 0x004b5fecU;
 
-int __stdcall unavailable_cursor(SessionDialogPoint* point) noexcept {
-  point->x = 0;
-  point->y = 0;
-  return 0;
+void __fastcall default_render_item(
+    void* object, void*, std::uint32_t item) noexcept {
+  render_session_item(object, item);
 }
-int __stdcall unavailable_rectangle(
-    void*, SessionDialogRectangle* rectangle) noexcept {
-  rectangle->left = 0;
-  rectangle->top = 0;
-  rectangle->right = 0;
-  rectangle->bottom = 0;
-  return 0;
+
+void __fastcall default_refresh_details(void* object, void* unused) noexcept {
+  refresh_session_unit_details(object, unused);
 }
-int __stdcall unavailable_client(void*, SessionDialogPoint*) noexcept { return 0; }
-void* __stdcall unavailable_item(void*, int) noexcept { return nullptr; }
-int __stdcall unavailable_enable(void*, int) noexcept { return 0; }
+
+std::uint32_t __fastcall default_drawable_column(
+    void* object, void*, std::uint32_t item) noexcept {
+  return session_drawable_column(object, item);
+}
+
+std::uint32_t __fastcall default_drawable_row(
+    void* object, void*, std::uint32_t item) noexcept {
+  return session_drawable_row(object, item);
+}
+
+const char* __fastcall default_record_text(void* record, void*) noexcept {
+  return reinterpret_cast<const char*>(copy_nondigits(record));
+}
+
+int __cdecl default_string_length(const char* text) noexcept {
+  return static_cast<int>(string_length(text));
+}
+
+void __cdecl default_select_surface(std::uint32_t surface) noexcept {
+  select_surface_draw_base(static_cast<std::int32_t>(surface));
+}
+
+void __fastcall default_set_text_surface_state(
+    void* renderer, void*, std::uint32_t value) noexcept {
+  set_text_surface_state(
+      static_cast<TextLayoutCursor*>(renderer)->surface,
+      static_cast<std::uint8_t>(value));
+}
+
+void __fastcall default_set_text_shadow_enabled(
+    void* renderer, void*, std::uint32_t value) noexcept {
+  set_text_shadow_enabled(*static_cast<TextLayoutCursor*>(renderer), value);
+}
+
+void __fastcall default_set_text_surface_color(
+    void* renderer, void*, std::uint32_t value) noexcept {
+  set_text_surface_color(
+      static_cast<TextLayoutCursor*>(renderer)->surface,
+      static_cast<std::uint8_t>(value));
+}
+
+void __fastcall default_set_text_shadow_index(
+    void* renderer, void*, std::uint32_t value) noexcept {
+  set_text_shadow_index(*static_cast<TextLayoutCursor*>(renderer), value);
+}
+
+void __fastcall default_set_text_tail_color(
+    void* renderer, void*, std::uint32_t value) noexcept {
+  set_text_surface_tail_color(
+      static_cast<TextLayoutCursor*>(renderer)->surface,
+      static_cast<std::uint8_t>(value));
+}
+
+void __fastcall default_move_text(
+    void* renderer, void*, std::int32_t x, std::int32_t y) noexcept {
+  move_text_to(*static_cast<TextLayoutCursor*>(renderer),
+               static_cast<std::uint32_t>(x),
+               static_cast<std::uint32_t>(y));
+}
+
+void __cdecl default_draw_text(void*, const char* text) noexcept {
+  draw_formatted_text(nullptr, reinterpret_cast<const std::uint8_t*>(text));
+}
+
+std::uint32_t __fastcall default_read_indexed_value(
+    void* object, void*, std::uint32_t index) noexcept {
+  return indexed_u32(object, index);
+}
+
+void __fastcall default_write_indexed_value(
+    void* object, void*, std::uint32_t index, std::uint32_t value) noexcept {
+  store_indexed_u32_main(object, index, value);
+}
+
+std::uint8_t __fastcall default_find_indexed_byte(
+    void* object, void*, std::uint32_t value) noexcept {
+  return find_indexed_byte_main(object, value);
+}
+
+void __fastcall default_play_sound(
+    void* state, void*, std::uint32_t sound,
+    std::uint32_t restart) noexcept {
+  play_sound_reset(
+      static_cast<DirectSoundState*>(state),
+      static_cast<std::int32_t>(sound),
+      static_cast<std::int32_t>(restart));
+}
+
+void __fastcall default_draw_unit(
+    void* object, void*, std::uint32_t index) noexcept {
+  draw_session_unit(object, index);
+}
+
+void __fastcall default_draw_unit_with_overlay(
+    void* object, void*, std::uint32_t index) noexcept {
+  draw_session_unit_with_overlay(object, index);
+}
+
+void __fastcall default_update_status(void* object, void*) noexcept {
+  update_session_status_text(object);
+}
+
+std::uint32_t __fastcall default_can_grow(void* object, void*) noexcept {
+  return field_reaches_two_thirds(object);
+}
+
+std::uint8_t __fastcall default_grid_hit_test(
+    void* object, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  return grid_byte_main_slot_2(object, x, y);
+}
+
+std::uint8_t __fastcall default_hit_test(
+    void* object, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  return grid_byte_main_slot_1(object, x, y);
+}
+
+int __stdcall default_get_cursor_position(SessionDialogPoint* point) noexcept {
+  return ::GetCursorPos(reinterpret_cast<POINT*>(point));
+}
+
+int __stdcall default_get_window_rectangle(
+    void* window, SessionDialogRectangle* rectangle) noexcept {
+  return ::GetWindowRect(static_cast<HWND>(window),
+                         reinterpret_cast<RECT*>(rectangle));
+}
+
+int __stdcall default_screen_to_client(
+    void* window, SessionDialogPoint* point) noexcept {
+  return ::ScreenToClient(static_cast<HWND>(window),
+                          reinterpret_cast<POINT*>(point));
+}
+
+void* __stdcall default_get_dialog_item(void* window, int item) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(window), item);
+}
+
+int __stdcall default_enable_window(void* window, int enable) noexcept {
+  return ::EnableWindow(static_cast<HWND>(window), enable);
+}
 
 void __fastcall default_apply_selection(
     void* dialog, void* unused, std::uint32_t selection) noexcept {
@@ -97,41 +217,41 @@ void __fastcall default_apply_selection(
 }
 
 const SessionDialogSelectionDependencies kDefaultDependencies = {
-    &unavailable_renderer,
-    &unavailable_sound_receiver,
-    &unavailable_dialog,
-    &unavailable_grid,
-    &unavailable_indexed,
-    &unavailable_void,
-    &unavailable_drawable,
-    &unavailable_drawable,
-    &unavailable_record_text,
-    &unavailable_string_length,
-    &unavailable_surface,
-    &unavailable_text_value,
-    &unavailable_text_value,
-    &unavailable_text_value,
-    &unavailable_text_value,
-    &unavailable_text_value,
-    &unavailable_move_text,
-    &unavailable_draw_text,
-    &unavailable_indexed_read,
-    &unavailable_indexed_write,
-    &unavailable_indexed_byte,
-    &unavailable_subtract,
-    &unavailable_sound,
-    &unavailable_indexed,
-    &unavailable_indexed,
-    &unavailable_void,
-    &unavailable_predicate,
-    &unavailable_hit,
-    &unavailable_hit,
+    &fixed_text_layout_cursor(),
+    fixed_global_sound_state(),
+    reinterpret_cast<void*>(kDialogWindow),
+    reinterpret_cast<void*>(kGridWindow),
+    &default_render_item,
+    &default_refresh_details,
+    &default_drawable_column,
+    &default_drawable_row,
+    &default_record_text,
+    &default_string_length,
+    &default_select_surface,
+    &default_set_text_surface_state,
+    &default_set_text_shadow_enabled,
+    &default_set_text_surface_color,
+    &default_set_text_shadow_index,
+    &default_set_text_tail_color,
+    &default_move_text,
+    &default_draw_text,
+    &default_read_indexed_value,
+    &default_write_indexed_value,
+    &default_find_indexed_byte,
+    &unsigned_saturating_subtract,
+    &default_play_sound,
+    &default_draw_unit,
+    &default_draw_unit_with_overlay,
+    &default_update_status,
+    &default_can_grow,
+    &default_hit_test,
+    &default_grid_hit_test,
     &default_apply_selection,
-    &unavailable_cursor,
-    &unavailable_rectangle,
-    &unavailable_client,
-    &unavailable_item,
-    &unavailable_enable,
+    &default_get_cursor_position,
+    &default_get_window_rectangle,
+    &default_screen_to_client,
+    &default_get_dialog_item,
+    &default_enable_window,
 };
 
 SessionDialogSelectionDependencies dependencies = kDefaultDependencies;
