@@ -16,26 +16,55 @@ $resolvedWorkingDirectory = (Resolve-Path -LiteralPath $WorkingDirectory).Path
 $logDirectory = Join-Path $root 'build-win32\background-logs'
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
 $launchToken = [guid]::NewGuid().ToString('N')
+$desktopName = 'CaoCaoBackground-' + [guid]::NewGuid().ToString('N')
 $stdout = Join-Path $logDirectory "$launchToken.stdout.log"
 $stderr = Join-Path $logDirectory "$launchToken.stderr.log"
 $muteStdout = Join-Path $logDirectory "$launchToken.audio-mute-stdout.log"
 $muteStderr = Join-Path $logDirectory "$launchToken.audio-mute-stderr.log"
+$muteReady = Join-Path $logDirectory "$launchToken.audio-mute-ready.txt"
+$muteProcessIdFile = Join-Path $logDirectory "$launchToken.audio-mute-pid.txt"
 $windowStdout = Join-Path $logDirectory "$launchToken.window-hide-stdout.log"
 $windowStderr = Join-Path $logDirectory "$launchToken.window-hide-stderr.log"
 $launcherStdout = Join-Path $logDirectory "$launchToken.hidden-stdout.log"
 $launcherStderr = Join-Path $logDirectory "$launchToken.hidden-stderr.log"
 
-$GameArguments = @($GameArguments)
-if ($GameArguments -notcontains '--mute') {
-    $GameArguments += '--mute'
-}
+$GameArguments = @($GameArguments | Where-Object { $null -ne $_ })
 
 $resolvedExecutable = (Resolve-Path -LiteralPath $Executable).Path
+$isMuteAwareHost = [IO.Path]::GetFileName($resolvedExecutable) -match
+    '^caocao_(readable_)?remake\.exe$'
+if ($isMuteAwareHost -and $GameArguments -notcontains '--mute') {
+    $GameArguments += '--mute'
+}
 $processName = [System.IO.Path]::GetFileNameWithoutExtension(
     $resolvedExecutable)
 Get-CimInstance Win32_Process -Filter "Name = '$processName.exe'" |
     Where-Object { $_.ExecutablePath -eq $resolvedExecutable } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
+
+$audioWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
+    '-NoProfile', '-ExecutionPolicy', 'Bypass',
+    '-File', (Join-Path $PSScriptRoot 'mute-process-audio.ps1'),
+    '-ProcessIdFile', $muteProcessIdFile, '-Continuous',
+    '-AllowNoSession', '-WatchDirectory', (Split-Path -Parent $resolvedExecutable),
+    '-PollMilliseconds', '50',
+    '-ReadyFile', $muteReady
+) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
+    -RedirectStandardOutput $muteStdout -RedirectStandardError $muteStderr
+
+try {
+$readyDeadline = (Get-Date).AddSeconds(10)
+while (-not (Test-Path -LiteralPath $muteReady)) {
+    if ($audioWatcher.HasExited) {
+        $errorText = Get-Content -LiteralPath $muteStderr `
+            -Raw -ErrorAction SilentlyContinue
+        throw "Audio watcher failed before game launch: $errorText"
+    }
+    if ((Get-Date) -ge $readyDeadline) {
+        throw 'Audio watcher did not become ready before game launch.'
+    }
+    Start-Sleep -Milliseconds 25
+}
 
 if ($InteractiveDesktop) {
     $process = Start-Process -FilePath $resolvedExecutable `
@@ -43,15 +72,19 @@ if ($InteractiveDesktop) {
         -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 } else {
-    $encodedArguments = @($GameArguments | ForEach-Object {
-        [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_))
-    }) -join '|'
+    $encodedArguments = '|'
+    if ($GameArguments.Count -ne 0) {
+        $encodedArguments = @($GameArguments | ForEach-Object {
+            [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_))
+        }) -join '|'
+    }
     $desktopHost = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
         '-NoProfile', '-ExecutionPolicy', 'Bypass',
         '-File', (Join-Path $PSScriptRoot 'launch-on-hidden-desktop.ps1'),
         '-Executable', $resolvedExecutable,
         '-ArgumentsBase64', $encodedArguments,
-        '-WorkingDirectory', $resolvedWorkingDirectory
+        '-WorkingDirectory', $resolvedWorkingDirectory,
+        '-DesktopName', $desktopName, '-CreateDesktop'
     ) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $launcherStdout `
         -RedirectStandardError $launcherStderr
@@ -74,22 +107,27 @@ if ($InteractiveDesktop) {
     }
     $process = Get-Process -Id $processId
 }
+Set-Content -LiteralPath $muteProcessIdFile -Value $process.Id -Encoding ASCII
+} catch {
+    Stop-Process -Id $audioWatcher.Id -Force -ErrorAction SilentlyContinue
+    throw
+}
 
-$audioWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
-    '-NoProfile', '-ExecutionPolicy', 'Bypass',
-    '-File', (Join-Path $PSScriptRoot 'mute-process-audio.ps1'),
-    '-ProcessId', $process.Id, '-Continuous', '-AllowNoSession',
-    '-IncludeDescendants'
-) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput $muteStdout -RedirectStandardError $muteStderr
-
-$windowWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
-    '-NoProfile', '-ExecutionPolicy', 'Bypass',
-    '-File', (Join-Path $PSScriptRoot 'hide-process-windows.ps1'),
-    '-ProcessId', $process.Id, '-PollMilliseconds', '25'
-) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
-    -RedirectStandardOutput $windowStdout -RedirectStandardError $windowStderr
+$windowWatcher = $null
+if ($InteractiveDesktop) {
+    $windowWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', (Join-Path $PSScriptRoot 'hide-process-windows.ps1'),
+        '-ProcessId', $process.Id, '-PollMilliseconds', '25'
+    ) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput $windowStdout -RedirectStandardError $windowStderr
+}
 
 Write-Output $process.Id
+Write-Output "Desktop name: $desktopName"
 Write-Output "Audio watcher PID: $($audioWatcher.Id)"
-Write-Output "Window watcher PID: $($windowWatcher.Id)"
+if ($null -ne $windowWatcher) {
+    Write-Output "Window watcher PID: $($windowWatcher.Id)"
+} else {
+    Write-Output 'Window watcher PID: not required on an isolated desktop'
+}
