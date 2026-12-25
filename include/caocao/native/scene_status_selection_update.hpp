@@ -49,6 +49,7 @@ struct SceneStatusSelectionUpdateDependencies {
 SceneStatusSelectionUpdateDependencies&
 scene_status_selection_update_dependencies() noexcept;
 void reset_scene_status_selection_update_dependencies() noexcept;
+void* __cdecl resolve_native_selected_status_record() noexcept;
 
 // Refresh the status selection for one scene frame. A non-zero scene-status
 // query publishes a changed status word and may refresh the selected menu.

@@ -1,38 +1,35 @@
 #include <caocao/native/scene_resource_refresh.hpp>
 
+#include <caocao/native/map_hover_popup.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/window_object_state.hpp>
+
 namespace caocao::native {
 namespace {
 
-std::uint16_t resource_word_storage = 0U;
-const void* source_pointer_storage = nullptr;
-std::uint16_t compared_resource_word_storage = 0U;
-std::uint8_t resource_storage = 0U;
-
-void __cdecl default_retain_frame() noexcept {}
-void __cdecl default_release_frame() noexcept {}
-
-void __fastcall default_unload_resource(void*, void*) noexcept {}
-
-void __fastcall default_load_resource(
-    void*, void*, const void*, std::uint16_t) noexcept {}
-
-std::uint32_t __cdecl default_query_status() noexcept {
-  return 0U;
-}
-
-void __cdecl default_select_menu(std::int32_t) noexcept {}
+auto* const kNativeResourceWord = reinterpret_cast<volatile std::uint16_t*>(
+    static_cast<std::uintptr_t>(0x00498078u));
+auto* const kNativeSourcePointer = reinterpret_cast<const void* volatile*>(
+    static_cast<std::uintptr_t>(0x004a1108u));
+auto* const kNativeComparedResourceWord =
+    reinterpret_cast<volatile std::uint16_t*>(
+        static_cast<std::uintptr_t>(0x0049cee4u));
+auto* const kNativeResource = reinterpret_cast<void*>(
+    static_cast<std::uintptr_t>(0x004b6028u));
 
 const SceneResourceRefreshDependencies kDefaultDependencies = {
-    &default_retain_frame,
-    &default_unload_resource,
-    &default_load_resource,
-    &default_query_status,
-    &default_select_menu,
-    &default_release_frame,
-    &resource_word_storage,
-    &source_pointer_storage,
-    &compared_resource_word_storage,
-    &resource_storage,
+    &retain_render_frame,
+    &hide_main_window_if_unmarked,
+    &load_native_scene_resource_popup,
+    &query_native_scene_resource_status,
+    &update_game_window_cursor,
+    &release_render_frame,
+    kNativeResourceWord,
+    kNativeSourcePointer,
+    kNativeComparedResourceWord,
+    kNativeResource,
 };
 
 SceneResourceRefreshDependencies dependencies = kDefaultDependencies;
@@ -49,7 +46,19 @@ void reset_scene_resource_refresh_dependencies() noexcept {
 }
 
 void set_scene_resource_source_pointer(const void* source) noexcept {
-  source_pointer_storage = source;
+  *kNativeSourcePointer = source;
+}
+
+void __fastcall load_native_scene_resource_popup(
+    void* object, void* unused_edx, const void* text,
+    std::uint16_t record_index) noexcept {
+  update_map_hover_popup(
+      object, unused_edx, static_cast<const std::uint8_t*>(text),
+      record_index);
+}
+
+std::uint32_t __cdecl query_native_scene_resource_status() noexcept {
+  return discard_word();
 }
 
 void __cdecl refresh_scene_resource() noexcept {

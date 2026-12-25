@@ -3,6 +3,7 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/map_resource_loading.hpp>
+#include <caocao/native/status_world_transition.hpp>
 
 namespace caocao::native {
 namespace {
@@ -34,11 +35,6 @@ void __cdecl default_clear_initialization_globals() noexcept {
   clear_initialization_globals();
 }
 
-void __cdecl default_finish_status_transition() noexcept {
-  // Implemented by the following native dependency in the recovery chain.
-  // The function under test still calls this boundary in its original slot.
-}
-
 constexpr RuntimeWorldResetDependencies kDefaultDependencies = {
     &default_load_cursor,
     &default_set_cursor,
@@ -46,7 +42,7 @@ constexpr RuntimeWorldResetDependencies kDefaultDependencies = {
     &default_generate_triangle_table,
     &default_load_map_resource,
     &default_clear_initialization_globals,
-    &default_finish_status_transition,
+    &finish_status_world_transition,
 };
 
 RuntimeWorldResetDependencies dependencies = kDefaultDependencies;

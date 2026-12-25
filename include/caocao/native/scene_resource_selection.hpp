@@ -31,6 +31,15 @@ SceneResourceSelectionDependencies&
 scene_resource_selection_dependencies() noexcept;
 void reset_scene_resource_selection_dependencies() noexcept;
 
+void* __cdecl look_up_native_scene_resource_record(
+    std::uint32_t index) noexcept;
+std::uint32_t __fastcall read_native_scene_resource_record_field(
+    void* object) noexcept;
+std::uint32_t __cdecl update_native_scene_resource_menu(
+    std::uint32_t selected) noexcept;
+std::uint32_t __cdecl select_native_scene_resource_action(
+    std::uint32_t action_index) noexcept;
+
 // Update the scene's resource selection from the fixed cursor state. Mode one
 // publishes a changed, non-sentinel resource through the zero-argument menu
 // update and returns low-word two. Mode two resolves a non-sentinel resource

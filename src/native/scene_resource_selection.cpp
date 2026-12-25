@@ -1,49 +1,34 @@
 #include <caocao/native/scene_resource_selection.hpp>
 
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/scene_resource_refresh.hpp>
+
 namespace caocao::native {
 namespace {
 
-std::uint32_t scene_mode_storage = 0U;
-std::uint16_t resource_word_storage = 0U;
-std::uint16_t selected_word_storage = 0U;
-std::uint16_t selection_flag_storage = 0U;
-
-std::uint32_t __cdecl default_query_status() noexcept {
-  return 0U;
-}
-
-std::uint32_t __cdecl default_update_menu(std::uint32_t) noexcept {
-  return 0U;
-}
-
-void* __cdecl default_look_up_record(std::uint32_t) noexcept {
-  return nullptr;
-}
-
-std::uint32_t __fastcall default_read_record_field(void*) noexcept {
-  return 0U;
-}
-
-std::uint32_t __cdecl default_mask_record_field(
-    std::uint32_t value) noexcept {
-  return value & 0xffff0fffU;
-}
-
-std::uint32_t __cdecl default_perform_selection(std::uint32_t) noexcept {
-  return 0U;
-}
+auto* const kNativeSceneMode = reinterpret_cast<volatile std::uint32_t*>(
+    static_cast<std::uintptr_t>(0x004af4bcu));
+auto* const kNativeResourceWord = reinterpret_cast<volatile std::uint16_t*>(
+    static_cast<std::uintptr_t>(0x00498078u));
+auto* const kNativeSelectedWord = reinterpret_cast<volatile std::uint16_t*>(
+    static_cast<std::uintptr_t>(0x0049cee4u));
+auto* const kNativeSelectionFlag = reinterpret_cast<volatile std::uint16_t*>(
+    static_cast<std::uintptr_t>(0x0049cee0u));
 
 const SceneResourceSelectionDependencies kDefaultDependencies = {
-    &default_query_status,
-    &default_update_menu,
-    &default_look_up_record,
-    &default_read_record_field,
-    &default_mask_record_field,
-    &default_perform_selection,
-    &scene_mode_storage,
-    &resource_word_storage,
-    &selected_word_storage,
-    &selection_flag_storage,
+    &query_native_scene_resource_status,
+    &update_native_scene_resource_menu,
+    &look_up_native_scene_resource_record,
+    &read_native_scene_resource_record_field,
+    &clear_record_selector_bits,
+    &select_native_scene_resource_action,
+    kNativeSceneMode,
+    kNativeResourceWord,
+    kNativeSelectedWord,
+    kNativeSelectionFlag,
 };
 
 SceneResourceSelectionDependencies dependencies = kDefaultDependencies;
@@ -57,6 +42,29 @@ scene_resource_selection_dependencies() noexcept {
 
 void reset_scene_resource_selection_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+void* __cdecl look_up_native_scene_resource_record(
+    std::uint32_t index) noexcept {
+  return reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(record_address(index)));
+}
+
+std::uint32_t __fastcall read_native_scene_resource_record_field(
+    void* object) noexcept {
+  return field_u16_lookup_status_record(object);
+}
+
+std::uint32_t __cdecl update_native_scene_resource_menu(
+    std::uint32_t selected) noexcept {
+  update_checked_game_menu_state(selected);
+  return 0U;
+}
+
+std::uint32_t __cdecl select_native_scene_resource_action(
+    std::uint32_t action_index) noexcept {
+  ensure_action_index_selected(action_index);
+  return 0U;
 }
 
 std::uint32_t __cdecl update_scene_resource_selection() noexcept {

@@ -30,6 +30,11 @@ SceneResourceRefreshDependencies& scene_resource_refresh_dependencies() noexcept
 void reset_scene_resource_refresh_dependencies() noexcept;
 void set_scene_resource_source_pointer(const void* source) noexcept;
 
+void __fastcall load_native_scene_resource_popup(
+    void* object, void* unused_edx, const void* text,
+    std::uint16_t record_index) noexcept;
+std::uint32_t __cdecl query_native_scene_resource_status() noexcept;
+
 // Refresh the fixed scene resource from the cursor word. The missing word
 // unloads and selects menu mode zero immediately. Otherwise retain the frame,
 // load the source into the resource with the current word masked to fifteen
