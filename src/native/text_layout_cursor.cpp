@@ -516,14 +516,17 @@ std::uint32_t __fastcall render_text_glyph(
           }
         }
       }
-      dependencies.configure_render_text_glyph(0U, cursor.surface.color, 0U);
+      dependencies.configure_render_text_glyph(
+          cursor.surface.surface_state, cursor.surface.color, 0U);
       dependencies.draw_render_text_glyph(x << 3U, y, 0x20U, 0x20U, scaled.data());
     }
-    dependencies.configure_render_text_glyph(0U, cursor.surface.color, 0U);
+    dependencies.configure_render_text_glyph(
+        cursor.surface.surface_state, cursor.surface.color, 0U);
     dependencies.draw_render_text_glyph(
         x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
     if (render_mode == 0U) {
-      dependencies.configure_render_text_glyph(0U, cursor.surface.color, 0U);
+      dependencies.configure_render_text_glyph(
+          cursor.surface.surface_state, cursor.surface.color, 0U);
       dependencies.draw_render_text_glyph(
           x << 3U, y, glyph_width << 3U, 0x10U, glyph.data());
     }

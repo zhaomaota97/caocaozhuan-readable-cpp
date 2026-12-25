@@ -18,7 +18,7 @@ void check(bool value, int line) {
 int main() {
   const auto vectors = text_glyph_render_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/text_glyph_render.tsv");
-  check(vectors.size() == 8U, __LINE__);
+  check(vectors.size() == 10U, __LINE__);
   for (const auto& vector : vectors) {
     const auto row = text_glyph_render_test_support::run(vector);
     check(row.find("name=" + vector.name) == 0U, __LINE__);

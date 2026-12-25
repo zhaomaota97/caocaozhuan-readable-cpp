@@ -7,3 +7,5 @@ tail	43	4	7	0	3	12	2A	0	0
 shadow-single	44	4	7	0	0	12	0	1	7
 shadow-wide	A1A2	4	7	0	0	12	0	1	7
 combined	A1A3	4	7	2	5	13	2B	1	8
+state-normal	41	4	7	0	5	12	0	0	0
+state-scaled	A1A0	4	7	1	7	12	0	0	0
