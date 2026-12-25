@@ -1,4 +1,10 @@
 #include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include <cstdint>
 #include <fstream>
@@ -32,10 +38,40 @@ std::string hex32(std::uint32_t value) {
   return stream.str();
 }
 
+bool run_mapped_state_test() noexcept {
+  constexpr std::uintptr_t kImageBase = 0x10000000U;
+  constexpr std::uintptr_t kImageSize = 0x20000U;
+  constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
+  constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
+  constexpr std::uintptr_t kNativeCallback = 0x1000A29CU;
+  auto* const image = ::VirtualAlloc(reinterpret_cast<void*>(kImageBase),
+                                     kImageSize, MEM_RESERVE | MEM_COMMIT,
+                                     PAGE_READWRITE);
+  if (image == nullptr) return false;
+  caocao::native::set_native_image_mapped(true);
+  caocao::native::reset_autodll_runtime_banner_dependencies();
+  *reinterpret_cast<std::uint32_t*>(kNativeShutdownMode) = 0U;
+  *reinterpret_cast<std::uint32_t*>(kNativeDiagnosticMode) = 1U;
+  *reinterpret_cast<std::uintptr_t*>(kNativeCallback) =
+      reinterpret_cast<std::uintptr_t>(&record_callback);
+  caocao::native::autodll_runtime_banner_dependencies().write_message =
+      &record_message;
+  messages.clear();
+  callback_count = 0U;
+  caocao::native::display_autodll_runtime_banner();
+  const bool passed = messages.size() == 2U && messages[0] == 0xFCU &&
+                      messages[1] == 0xFFU && callback_count == 1U;
+  caocao::native::reset_autodll_runtime_banner_dependencies();
+  caocao::native::set_native_image_mapped(false);
+  ::VirtualFree(image, 0U, MEM_RELEASE);
+  return passed;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
+  if (!run_mapped_state_test()) return 8;
   std::ifstream stream(argv[1]);
   if (!stream) return 3;
   std::string header;

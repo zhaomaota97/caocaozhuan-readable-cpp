@@ -2,11 +2,33 @@
 
 #include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
 
 AutoDllDllMainCallback default_registered_callback = nullptr;
+
+constexpr std::uintptr_t kNativeStartupReferenceCount = 0x1000A120U;
+constexpr std::uintptr_t kNativeRegisteredCallback = 0x1000A958U;
+
+std::int32_t* startup_reference_count_value(
+    std::int32_t* configured) noexcept {
+  auto* const fallback =
+      autodll_crt_startup_dependencies().state.startup_reference_count;
+  return configured == fallback && native_image_is_mapped()
+             ? reinterpret_cast<std::int32_t*>(kNativeStartupReferenceCount)
+             : configured;
+}
+
+AutoDllDllMainCallback* registered_callback_value(
+    AutoDllDllMainCallback* configured) noexcept {
+  return configured == &default_registered_callback &&
+                 native_image_is_mapped()
+             ? reinterpret_cast<AutoDllDllMainCallback*>(
+                   kNativeRegisteredCallback)
+             : configured;
+}
 
 std::int32_t __stdcall default_process_notification(
     void* instance, std::uint32_t reason, void* reserved) noexcept {
@@ -32,17 +54,19 @@ AutoDllDllEntryDependencies& autodll_dll_entry_dependencies() noexcept {
 }
 
 void reset_autodll_dll_entry_dependencies() noexcept {
-  default_registered_callback = nullptr;
+  if (!native_image_is_mapped()) default_registered_callback = nullptr;
   dependencies = make_default_dependencies();
 }
 
 std::int32_t __stdcall run_autodll_dll_entry(
     void* instance, std::uint32_t reason, void* reserved) noexcept {
   auto& hooks = dependencies;
-  if (reason == 0U && *hooks.startup_reference_count == 0) return 0;
+  auto* const startup_reference_count =
+      startup_reference_count_value(hooks.startup_reference_count);
+  auto* const callback = registered_callback_value(hooks.registered_callback);
+  if (reason == 0U && *startup_reference_count == 0) return 0;
 
   auto result = 1;
-  auto* const callback = hooks.registered_callback;
   if (reason == 1U || reason == 2U) {
     if (*callback != nullptr) {
       result = (*callback)(instance, reason, reserved);

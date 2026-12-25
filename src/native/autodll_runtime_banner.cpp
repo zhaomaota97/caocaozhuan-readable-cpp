@@ -1,11 +1,47 @@
 #include <caocao/native/autodll_runtime_banner.hpp>
 
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
 
 AutoDllRuntimeBannerState banner_state{};
+
+constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
+constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
+constexpr std::uintptr_t kNativeDiagnosticCallback = 0x1000A29CU;
+
+bool uses_native_state(const AutoDllRuntimeBannerState* state) noexcept {
+  return state == &banner_state && native_image_is_mapped();
+}
+
+template <typename T>
+T& state_value(AutoDllRuntimeBannerState* state,
+               T AutoDllRuntimeBannerState::*member,
+               std::uintptr_t native_address) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<T*>(native_address)
+             : state->*member;
+}
+
+std::uint32_t& shutdown_mode_value(
+    AutoDllRuntimeBannerState* state) noexcept {
+  return state_value(state, &AutoDllRuntimeBannerState::shutdown_mode,
+                     kNativeShutdownMode);
+}
+
+std::uint32_t& diagnostic_mode_value(
+    AutoDllRuntimeBannerState* state) noexcept {
+  return state_value(state, &AutoDllRuntimeBannerState::diagnostic_mode,
+                     kNativeDiagnosticMode);
+}
+
+std::uintptr_t& diagnostic_callback_value(
+    AutoDllRuntimeBannerState* state) noexcept {
+  return state_value(state, &AutoDllRuntimeBannerState::diagnostic_callback,
+                     kNativeDiagnosticCallback);
+}
 
 void __cdecl default_write_message(std::uint32_t identifier) noexcept {
   write_autodll_runtime_message(identifier);
@@ -22,21 +58,22 @@ autodll_runtime_banner_dependencies() noexcept {
 }
 
 void reset_autodll_runtime_banner_dependencies() noexcept {
-  banner_state = {};
+  if (!native_image_is_mapped()) banner_state = {};
   banner_dependencies.state = &banner_state;
   banner_dependencies.write_message = &default_write_message;
 }
 
 void __cdecl display_autodll_runtime_banner() noexcept {
   auto& hooks = autodll_runtime_banner_dependencies();
-  const auto& state = *hooks.state;
-  if (state.shutdown_mode != 1U &&
-      !(state.shutdown_mode == 0U && state.diagnostic_mode == 1U)) {
+  auto* const state = hooks.state;
+  const auto shutdown_mode = shutdown_mode_value(state);
+  if (shutdown_mode != 1U &&
+      !(shutdown_mode == 0U && diagnostic_mode_value(state) == 1U)) {
     return;
   }
   hooks.write_message(0xFCU);
   const auto callback = reinterpret_cast<AutoDllRuntimeBannerCallback>(
-      state.diagnostic_callback);
+      diagnostic_callback_value(state));
   if (callback != nullptr) callback();
   hooks.write_message(0xFFU);
 }

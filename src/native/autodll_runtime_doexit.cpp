@@ -3,6 +3,7 @@
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_dispatch.hpp>
 #include <caocao/native/autodll_runtime_exit.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -13,6 +14,55 @@ namespace caocao::native {
 namespace {
 
 AutoDllExitState state{};
+
+constexpr std::uintptr_t kNativeRetainCaller = 0x1000A170U;
+constexpr std::uintptr_t kNativeProcessTerminationStarted = 0x1000A174U;
+constexpr std::uintptr_t kNativeAlreadyExiting = 0x1000A178U;
+constexpr std::uintptr_t kNativeHandlerCursor = 0x1000A944U;
+constexpr std::uintptr_t kNativeHandlerBegin = 0x1000A948U;
+
+bool uses_native_state(const AutoDllExitState* configured) noexcept {
+  return configured == &state && native_image_is_mapped();
+}
+
+template <typename T>
+T& state_value(AutoDllExitState* configured,
+               T AutoDllExitState::*member,
+               std::uintptr_t native_address) noexcept {
+  return uses_native_state(configured)
+             ? *reinterpret_cast<T*>(native_address)
+             : configured->*member;
+}
+
+AutoDllExitHandlerEntry*& handler_cursor_value(
+    AutoDllExitState* configured) noexcept {
+  return state_value(configured, &AutoDllExitState::handler_cursor,
+                     kNativeHandlerCursor);
+}
+
+AutoDllExitHandlerEntry*& handler_begin_value(
+    AutoDllExitState* configured) noexcept {
+  return state_value(configured, &AutoDllExitState::handler_begin,
+                     kNativeHandlerBegin);
+}
+
+std::int32_t& already_exiting_value(
+    AutoDllExitState* configured) noexcept {
+  return state_value(configured, &AutoDllExitState::already_exiting,
+                     kNativeAlreadyExiting);
+}
+
+std::int32_t& process_termination_started_value(
+    AutoDllExitState* configured) noexcept {
+  return state_value(configured,
+                     &AutoDllExitState::process_termination_started,
+                     kNativeProcessTerminationStarted);
+}
+
+std::uint8_t& retain_caller_value(AutoDllExitState* configured) noexcept {
+  return state_value(configured, &AutoDllExitState::retain_caller,
+                     kNativeRetainCaller);
+}
 
 void __cdecl default_terminate_current_process(std::int32_t code) noexcept {
   ::TerminateProcess(::GetCurrentProcess(), static_cast<UINT>(code));
@@ -63,7 +113,7 @@ autodll_runtime_doexit_dependencies() noexcept {
 }
 
 void reset_autodll_runtime_doexit_dependencies() noexcept {
-  state = {};
+  if (!native_image_is_mapped()) state = {};
   dependencies = make_default_dependencies();
 }
 
@@ -71,20 +121,21 @@ void __cdecl do_exit_autodll_runtime(
     std::int32_t code, std::int32_t terminate_quickly,
     std::int32_t retain_caller) noexcept {
   auto& hooks = dependencies;
-  auto& exit_state = *hooks.state;
+  auto* const exit_state = hooks.state;
   hooks.lock(8);
-  if (exit_state.already_exiting == 1) {
+  if (already_exiting_value(exit_state) == 1) {
     hooks.terminate_current_process(code);
   }
 
-  exit_state.process_termination_started = 1;
-  exit_state.retain_caller = static_cast<std::uint8_t>(retain_caller);
+  process_termination_started_value(exit_state) = 1;
+  retain_caller_value(exit_state) =
+      static_cast<std::uint8_t>(retain_caller);
   if (terminate_quickly == 0) {
-    auto* cursor = exit_state.handler_cursor;
-    auto* begin = exit_state.handler_begin;
+    auto* cursor = handler_cursor_value(exit_state);
+    auto* begin = handler_begin_value(exit_state);
     while (true) {
       --cursor;
-      exit_state.handler_cursor = cursor;
+      handler_cursor_value(exit_state) = cursor;
       if (cursor < begin) break;
       if (*cursor != nullptr) (*cursor)();
     }
@@ -96,7 +147,7 @@ void __cdecl do_exit_autodll_runtime(
   if (retain_caller != 0) {
     hooks.unlock(8);
   } else {
-    exit_state.already_exiting = 1;
+    already_exiting_value(exit_state) = 1;
     hooks.exit_process(static_cast<std::uint32_t>(code));
   }
 }
