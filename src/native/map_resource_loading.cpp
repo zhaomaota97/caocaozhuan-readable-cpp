@@ -87,13 +87,9 @@ std::uint32_t __fastcall default_close_holder(
 }
 
 std::uint32_t __fastcall default_query_container(
-    void*, void*, std::uint32_t offset, std::uint32_t first_index,
+    void* container, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  (void)offset;
-  (void)first_index;
-  (void)count;
-  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
-      map_container_data()));
+  return container_extent_pointer(container, offset, first_index, count);
 }
 
 void __cdecl default_refresh_display() noexcept {

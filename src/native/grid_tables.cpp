@@ -22,6 +22,8 @@ constexpr std::size_t kMapContainerStorageBytes =
     kMapContainerGridOffsetBytes + kMapGridRegionWords * sizeof(std::uint16_t);
 constexpr std::uintptr_t kNativeMapExtentPointer =
     0x0049CEA0U;
+constexpr std::uintptr_t kNativeMapResourceContainer =
+    0x004AEB38U;
 constexpr std::uintptr_t kNativeCurrentMapGridPointer =
     0x0049CEA4U;
 constexpr std::uintptr_t kNativeMapGridAliasSlot1 =
@@ -93,6 +95,18 @@ const std::uint16_t* current_map_grid_const() noexcept {
 }
 
 std::uint16_t read_map_storage_word(std::uint32_t byte_offset) noexcept {
+  if (native_image_is_mapped()) {
+    const auto address = container_extent_pointer(
+        reinterpret_cast<void*>(kNativeMapResourceContainer),
+        byte_offset, 0U, 4U);
+    std::uint16_t value = 0;
+    std::memcpy(&value,
+                reinterpret_cast<const void*>(
+                    static_cast<std::uintptr_t>(address)),
+                sizeof(value));
+    return value;
+  }
+
   const auto maximum_offset = kMapGridStorageBytes - sizeof(std::uint16_t);
   const auto bounded_offset =
       byte_offset > maximum_offset ? maximum_offset : byte_offset;
@@ -426,6 +440,11 @@ MapGridStateSnapshot map_grid_state_snapshot() noexcept {
 }
 
 std::uint16_t* map_container_data() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint16_t*>(
+        static_cast<std::uintptr_t>(container_initial_probe(
+            reinterpret_cast<void*>(kNativeMapResourceContainer))));
+  }
   return reinterpret_cast<std::uint16_t*>(map_grid_storage.data());
 }
 
