@@ -98,6 +98,11 @@ desktop game acceptance-complete. The remaining work is end-to-end native
 differential verification across real startup, story, menus, input, timing,
 rendering, audio, saves and complete scenario playthroughs.
 
+The default sequence-command dispatcher now connects all 95 command cases
+explicitly present in the recovered native switch to their readable handlers.
+Commands absent from that switch retain the native out-of-range result, and the
+focused dispatcher, sequence-runtime and action-status-selection tests pass.
+
 The first `AutoDLL.dll` suite contains thirty-two native snapshots covering
 the indexed lock acquisition and release paths, dynamic lock-slot creation,
 twelve fixed-slot release wrappers, runtime-handle closure, complete lock-table

@@ -1,5 +1,6 @@
 #include "support/sequence_status_handler_fixture.hpp"
 
+#include <caocao/native/action_status_selection.hpp>
 #include <caocao/native/sequence_command_dispatch.hpp>
 
 #include <string>
@@ -30,6 +31,18 @@ int main() {
           .handlers[0x24U - 2U] !=
       &caocao::native::select_sequence_status) {
     return 12;
+  }
+  const auto& handlers =
+      caocao::native::sequence_command_dispatch_dependencies().handlers;
+  const auto unimplemented_handler = handlers[0x02U - 2U];
+  std::size_t installed_handler_count = 0;
+  for (const auto handler : handlers) {
+    installed_handler_count += handler != unimplemented_handler ? 1U : 0U;
+  }
+  if (installed_handler_count != 95U) return 13;
+  if (handlers[0x27U - 2U] !=
+      &caocao::native::update_action_status_selection) {
+    return 14;
   }
   return 0;
 }
