@@ -11,6 +11,7 @@
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/scene_persistence.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -50,6 +51,7 @@ constexpr std::uintptr_t kSceneState = 0x00492F90U;
 constexpr std::uintptr_t kConditionState = 0x004B3D08U;
 constexpr std::uintptr_t kActionText = 0x004A1128U;
 constexpr std::uintptr_t kNotificationText = 0x004B0758U;
+constexpr std::uintptr_t kNativeDataBufferPointer = 0x00496F60U;
 
 constexpr char kReadPrompt[] =
     "\xbd\xf8\xb6\xc8No.%2d: %s\xa3\xac\n"
@@ -66,6 +68,13 @@ constexpr char kSavedNotice[] =
     "\xb1\xa3\xb4\xe6\xcd\xea\xb1\xcf\xa1\xa3";
 
 alignas(8) std::array<std::uint8_t, kStateBytes> data_buffer{};
+
+std::uint8_t* data_buffer_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t**>(kNativeDataBufferPointer);
+  }
+  return data_buffer.data();
+}
 
 void* pointer(std::uintptr_t value) noexcept {
   return reinterpret_cast<void*>(value);
@@ -288,7 +297,7 @@ void* __fastcall default_get_scene_title(void*, void*) noexcept {
 }
 
 std::uint8_t* __cdecl default_data_buffer() noexcept {
-  return data_buffer.data();
+  return data_buffer_storage();
 }
 
 constexpr TextDialogSaveLoadDependencies kDefaultDependencies = {
@@ -350,11 +359,13 @@ void reset_text_dialog_save_load_dependencies() noexcept {
 }
 
 std::uint8_t* text_dialog_save_load_data_buffer() noexcept {
-  return data_buffer.data();
+  return data_buffer_storage();
 }
 
 void reset_text_dialog_save_load_state() noexcept {
-  data_buffer.fill(0U);
+  if (auto* const data = data_buffer_storage(); data != nullptr) {
+    std::memset(data, 0, kStateBytes);
+  }
   dialog_flow_state() = {};
   set_state_flag(0U);
   set_map_resource_selection(0U);
