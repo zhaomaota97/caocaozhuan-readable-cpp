@@ -1,11 +1,19 @@
 #include <caocao/native/simple_dialog_forwarders.hpp>
 
 #include <caocao/native/action_panel_main_render.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/unit_map_position.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <array>
 #include <cstdint>
 #include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -19,26 +27,39 @@ void __fastcall default_reset_simple_dialog_forwarders(
       static_cast<std::uint8_t>(selected_index));
 }
 
-void __fastcall unavailable_update(
-    void*, void*, std::uint32_t) noexcept {}
-
-int __stdcall unavailable_end_dialog(void*, int) noexcept {
-  return 0;
+void __fastcall update_simple_dialog_controls(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  store_u8_reset_settings_mode_controls(receiver, value & 0xFFU);
 }
 
-void __fastcall unavailable_dispatch_simple_dialog_forwarders_slot_1(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {}
+int __stdcall end_simple_dialog(void* window, int result) noexcept {
+  return static_cast<int>(::EndDialog(
+      static_cast<HWND>(window), static_cast<INT_PTR>(result)));
+}
 
-void __fastcall unavailable_dispatch_simple_dialog_forwarders_slot_2(
-    void*, void*, std::uint32_t, const std::uint32_t*) noexcept {}
+void __fastcall dispatch_byte_pair_to_map(
+    void* receiver, void*, std::uint32_t packed_first,
+    std::uint32_t packed_second, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  (void)apply_unit_map_position(
+      receiver, nullptr, static_cast<std::uint8_t>(packed_first),
+      static_cast<std::uint8_t>(packed_second), first, second);
+}
+
+void __fastcall dispatch_main_window_pair_to_cursor(
+    void* receiver, void*, std::uint32_t window,
+    const std::uint32_t* values) noexcept {
+  position_cursor_from_client_point(
+      receiver, reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)),
+      reinterpret_cast<const NativeWindowPoint*>(values));
+}
 
 constexpr SimpleDialogForwarderDependencies kDefaultDependencies = {
     &default_reset_simple_dialog_forwarders,
-    &unavailable_update,
-    &unavailable_end_dialog,
-    &unavailable_dispatch_simple_dialog_forwarders_slot_1,
-    &unavailable_dispatch_simple_dialog_forwarders_slot_2,
+    &update_simple_dialog_controls,
+    &end_simple_dialog,
+    &dispatch_byte_pair_to_map,
+    &dispatch_main_window_pair_to_cursor,
 };
 
 SimpleDialogForwarderDependencies dependencies = kDefaultDependencies;
