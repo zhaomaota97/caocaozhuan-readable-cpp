@@ -1,5 +1,8 @@
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
 
+#include <caocao/native/autodll_thread_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <array>
 #include <cstring>
 #include <string>
@@ -21,7 +24,21 @@ constexpr std::size_t kSecurityPathLimit = 0x3cU;
 constexpr std::size_t kRuntimeDisplayedTail = 0x3bU;
 constexpr std::size_t kSecurityDisplayedTail = 0x31U;
 constexpr std::uint32_t kFloatingPointSelector = 8U;
-constexpr std::size_t kDefaultRecordCapacity = 10U;
+
+constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
+constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
+constexpr std::uintptr_t kNativeHeapType = 0x1000A138U;
+constexpr std::uintptr_t kNativeRuntimeVersion = 0x1000A144U;
+constexpr std::uintptr_t kNativeCachedMessageBox = 0x1000A45CU;
+constexpr std::uintptr_t kNativeCachedGetActiveWindow = 0x1000A460U;
+constexpr std::uintptr_t kNativeCachedGetLastActivePopup = 0x1000A464U;
+constexpr std::uintptr_t kNativeCachedGetWindowStation = 0x1000A468U;
+constexpr std::uintptr_t kNativeCachedGetUserObjectInformation =
+    0x1000A46CU;
+constexpr std::uintptr_t kNativeSecurityHandler = 0x1000A4ECU;
+constexpr std::uintptr_t kNativeRegisteredRecordCount = 0x10009124U;
+constexpr std::uintptr_t kNativeFloatingClearFirst = 0x10009118U;
+constexpr std::uintptr_t kNativeFloatingClearCount = 0x1000911CU;
 
 constexpr char kRuntimeCaption[] = "Microsoft Visual C++ Runtime Library";
 constexpr char kRuntimePrefix[] = "Runtime Error!\n\nProgram: ";
@@ -74,26 +91,112 @@ constexpr std::array<RuntimeMessage, 19> kRuntimeMessages = {{
     {0xffU, "runtime error "},
 }};
 
-constexpr std::array<AutoDllExceptionRecord, kDefaultRecordCapacity>
-    kDefaultExceptionRecords = {{
-        {0xc0000005U, 0x0bU, 0U},
-        {0xc000001dU, 0x04U, 0U},
-        {0xc0000096U, 0x04U, 0U},
-        {0xc000008dU, 0x08U, 0U},
-        {0xc000008eU, 0x08U, 0U},
-        {0xc000008fU, 0x08U, 0U},
-        {0xc0000090U, 0x08U, 0U},
-        {0xc0000091U, 0x08U, 0U},
-        {0xc0000092U, 0x08U, 0U},
-        {0xc0000093U, 0x08U, 0U},
-    }};
-
 AutoDllRuntimeDiagnosticsState default_state = {
     0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 10U, 3U, 7U,
 };
-std::array<AutoDllExceptionRecord, kDefaultRecordCapacity>
-    default_exception_records = kDefaultExceptionRecords;
-AutoDllRuntimeThreadRecord default_thread_record{};
+
+bool uses_native_state(AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+template <typename T>
+T& state_value(AutoDllRuntimeDiagnosticsState* state,
+               T AutoDllRuntimeDiagnosticsState::*member,
+               std::uintptr_t native_address) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<T*>(native_address)
+             : state->*member;
+}
+
+std::uint32_t& shutdown_mode_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state, &AutoDllRuntimeDiagnosticsState::shutdown_mode,
+                     kNativeShutdownMode);
+}
+
+std::uint32_t& diagnostic_mode_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state, &AutoDllRuntimeDiagnosticsState::diagnostic_mode,
+                     kNativeDiagnosticMode);
+}
+
+std::uint32_t& heap_type_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state, &AutoDllRuntimeDiagnosticsState::heap_type,
+                     kNativeHeapType);
+}
+
+std::uint32_t& runtime_version_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state, &AutoDllRuntimeDiagnosticsState::runtime_version,
+                     kNativeRuntimeVersion);
+}
+
+std::uintptr_t& cached_message_box_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(
+      &*state, &AutoDllRuntimeDiagnosticsState::cached_message_box,
+      kNativeCachedMessageBox);
+}
+
+std::uintptr_t& cached_get_active_window_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(
+      &*state, &AutoDllRuntimeDiagnosticsState::cached_get_active_window,
+      kNativeCachedGetActiveWindow);
+}
+
+std::uintptr_t& cached_get_last_active_popup_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(
+      &*state,
+      &AutoDllRuntimeDiagnosticsState::cached_get_last_active_popup,
+      kNativeCachedGetLastActivePopup);
+}
+
+std::uintptr_t& cached_get_window_station_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(
+      &*state,
+      &AutoDllRuntimeDiagnosticsState::cached_get_process_window_station,
+      kNativeCachedGetWindowStation);
+}
+
+std::uintptr_t& cached_get_user_object_information_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(
+      &*state,
+      &AutoDllRuntimeDiagnosticsState::cached_get_user_object_information,
+      kNativeCachedGetUserObjectInformation);
+}
+
+std::uintptr_t& security_handler_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state,
+                     &AutoDllRuntimeDiagnosticsState::security_handler,
+                     kNativeSecurityHandler);
+}
+
+std::uint32_t& registered_record_count_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(
+      &*state, &AutoDllRuntimeDiagnosticsState::registered_record_count,
+      kNativeRegisteredRecordCount);
+}
+
+std::uint32_t& floating_clear_first_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state,
+                     &AutoDllRuntimeDiagnosticsState::floating_clear_first,
+                     kNativeFloatingClearFirst);
+}
+
+std::uint32_t& floating_clear_count_value(
+    AutoDllRuntimeDiagnosticsState* state) noexcept {
+  return state_value(&*state,
+                     &AutoDllRuntimeDiagnosticsState::floating_clear_count,
+                     kNativeFloatingClearCount);
+}
 
 std::uintptr_t __stdcall system_load_library(const char* path) noexcept {
   return reinterpret_cast<std::uintptr_t>(::LoadLibraryA(path));
@@ -175,7 +278,8 @@ void __cdecl default_exit_process(std::uint32_t code) noexcept {
 }
 
 AutoDllRuntimeThreadRecord* __cdecl default_get_thread_record() noexcept {
-  return &default_thread_record;
+  auto* const record = get_or_create_autodll_thread_record();
+  return reinterpret_cast<AutoDllRuntimeThreadRecord*>(record);
 }
 
 std::int32_t __stdcall default_unhandled_exception_filter(
@@ -300,8 +404,8 @@ std::uint32_t map_floating_point_code(
 void clear_floating_point_payloads(
     AutoDllExceptionRecord* records) noexcept {
   auto& state = *dependencies.state;
-  const auto first = state.floating_clear_first;
-  const auto end = first + state.floating_clear_count;
+  const auto first = floating_clear_first_value(&state);
+  const auto end = first + floating_clear_count_value(&state);
   if (static_cast<std::int32_t>(first) >= static_cast<std::int32_t>(end)) {
     return;
   }
@@ -320,11 +424,6 @@ autodll_runtime_diagnostics_dependencies() noexcept {
 void reset_autodll_runtime_diagnostics_dependencies() noexcept {
   default_state = {0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U, 0U,
                    10U, 3U, 7U};
-  default_exception_records = kDefaultExceptionRecords;
-  default_thread_record = AutoDllRuntimeThreadRecord{};
-  default_thread_record.records = default_exception_records.data();
-  default_thread_record.exception_pointers = 0U;
-  default_thread_record.floating_point_selector = 0U;
   dependencies = kDefaultDependencies;
 }
 
@@ -333,21 +432,21 @@ std::int32_t __cdecl show_autodll_crt_message_box(
   auto& hooks = dependencies;
   auto& state = *hooks.state;
 
-  if (state.cached_message_box == 0U) {
+  if (cached_message_box_value(&state) == 0U) {
     const auto module = hooks.load_library("user32.dll");
     if (module == 0U) return 0;
-    state.cached_message_box =
+    cached_message_box_value(&state) =
         hooks.get_proc_address(module, "MessageBoxA");
-    if (state.cached_message_box == 0U) return 0;
-    state.cached_get_active_window =
+    if (cached_message_box_value(&state) == 0U) return 0;
+    cached_get_active_window_value(&state) =
         hooks.get_proc_address(module, "GetActiveWindow");
-    state.cached_get_last_active_popup =
+    cached_get_last_active_popup_value(&state) =
         hooks.get_proc_address(module, "GetLastActivePopup");
-    if (state.heap_type == 2U) {
-      state.cached_get_user_object_information =
+    if (heap_type_value(&state) == 2U) {
+      cached_get_user_object_information_value(&state) =
           hooks.get_proc_address(module, "GetUserObjectInformationA");
-      if (state.cached_get_user_object_information != 0U) {
-        state.cached_get_process_window_station =
+      if (cached_get_user_object_information_value(&state) != 0U) {
+        cached_get_window_station_value(&state) =
             hooks.get_proc_address(module, "GetProcessWindowStation");
       }
     }
@@ -355,14 +454,15 @@ std::int32_t __cdecl show_autodll_crt_message_box(
 
   std::uintptr_t owner = 0U;
   bool use_owner = true;
-  if (state.cached_get_user_object_information != 0U) {
+  if (cached_get_user_object_information_value(&state) != 0U) {
     const auto station = hooks.get_process_window_station(
-        state.cached_get_process_window_station);
+        cached_get_window_station_value(&state));
     if (station != 0U) {
       UserObjectFlags flags{0, 0, 0};
       std::uint32_t needed = 0U;
       use_owner = hooks.get_user_object_information(
-                      state.cached_get_user_object_information, station, 1,
+                      cached_get_user_object_information_value(&state),
+                      station, 1,
                       &flags, sizeof(flags), &needed) != 0 &&
                   (flags.flags & 1U) != 0U;
     } else {
@@ -371,19 +471,21 @@ std::int32_t __cdecl show_autodll_crt_message_box(
   }
 
   if (use_owner) {
-    if (state.cached_get_active_window != 0U) {
-      owner = hooks.get_active_window(state.cached_get_active_window);
-      if (owner != 0U && state.cached_get_last_active_popup != 0U) {
+    if (cached_get_active_window_value(&state) != 0U) {
+      owner = hooks.get_active_window(
+          cached_get_active_window_value(&state));
+      if (owner != 0U &&
+          cached_get_last_active_popup_value(&state) != 0U) {
         owner = hooks.get_last_active_popup(
-            state.cached_get_last_active_popup, owner);
+            cached_get_last_active_popup_value(&state), owner);
       }
     }
   } else {
-    type |= state.runtime_version < 4U ? 0x00040000U : 0x00200000U;
+    type |= runtime_version_value(&state) < 4U ? 0x00040000U : 0x00200000U;
   }
 
   return hooks.message_box_dispatch(
-      state.cached_message_box, owner, text, caption, type);
+      cached_message_box_value(&state), owner, text, caption, type);
 }
 
 void __cdecl write_autodll_runtime_message(
@@ -392,8 +494,9 @@ void __cdecl write_autodll_runtime_message(
   if (message == nullptr) return;
 
   auto& state = *dependencies.state;
-  if (state.shutdown_mode == 1U ||
-      (state.shutdown_mode == 0U && state.diagnostic_mode == 1U)) {
+  if (shutdown_mode_value(&state) == 1U ||
+      (shutdown_mode_value(&state) == 0U &&
+       diagnostic_mode_value(&state) == 1U)) {
     write_runtime_diagnostic(*message);
   } else if (identifier != 0xfcU) {
     show_runtime_diagnostic(*message);
@@ -404,9 +507,10 @@ void __cdecl handle_autodll_security_error(
     std::uint32_t code, std::uint32_t argument) noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  if (state.security_handler != 0U) {
+  if (security_handler_value(&state) != 0U) {
     using Handler = void(__cdecl*)(std::uint32_t, std::uint32_t);
-    reinterpret_cast<Handler>(state.security_handler)(code, argument);
+    reinterpret_cast<Handler>(security_handler_value(&state))(
+        code, argument);
     hooks.exit_process(kSecurityExitCode);
     return;
   }
@@ -448,7 +552,8 @@ std::int32_t __cdecl filter_autodll_structured_exception(
   auto* const thread = hooks.get_thread_record();
   auto* const records = thread->records;
   auto* cursor = records;
-  const auto* const end = records + hooks.state->registered_record_count;
+  const auto* const end =
+      records + registered_record_count_value(hooks.state);
 
   do {
     if (cursor->primary == exception_code) break;
