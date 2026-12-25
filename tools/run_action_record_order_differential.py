@@ -23,7 +23,8 @@ function hex32(value) { return (value >>> 0).toString(16).padStart(8, "0"); }
 
 const records = address(0x4a1b68);
 const order = address(0x4b2b30);
-const sentinel = address(0x4b2b94);
+const startSentinel = address(0x4b2b28);
+const endSentinel = address(0x4b2b94);
 const sortOrder = new NativeFunction(
     address(0x4326ac), "void", [], "mscdecl");
 keepAlive.push(sortOrder);
@@ -37,13 +38,15 @@ function snapshot(vector) {
   records.writeByteArray(recordBytes);
   for (let index = 0; index < 0x19; index += 1)
     order.add(index * 4).writeU32(0xa5000000 + index);
-  sentinel.writeU32(0xdeadbeef);
+  startSentinel.writeU32(0xdeadbeef);
+  endSentinel.writeU32(0xdeadbeef);
   sortOrder();
   let outputOrder = "";
   for (let index = 0; index < 0x19; index += 1)
     outputOrder += hex32(order.add(index * 4).readU32());
-  return "name=" + vector.name + " sentinel=" + hex32(sentinel.readU32()) +
-      " order=" + outputOrder;
+  return "name=" + vector.name + " start=" +
+      hex32(startSentinel.readU32()) + " end=" +
+      hex32(endSentinel.readU32()) + " order=" + outputOrder;
 }
 
 send({rows: vectors.map(snapshot), done: true});

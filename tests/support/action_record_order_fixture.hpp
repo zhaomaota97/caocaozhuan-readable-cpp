@@ -62,7 +62,8 @@ inline std::string hex32(std::uint32_t value) {
 inline std::string run(const Vector& vector) {
   std::array<std::uint8_t, kRecordCount * kRecordStride> records{};
   std::array<std::uint32_t, kOrderCount> order{};
-  std::uint32_t sentinel = 0xdeadbeefU;
+  std::uint32_t start_sentinel = 0xdeadbeefU;
+  std::uint32_t end_sentinel = 0xdeadbeefU;
   for (std::size_t index = 0U; index < records.size(); ++index) {
     records[index] = static_cast<std::uint8_t>((index * 37U + 11U) & 0xffU);
   }
@@ -75,13 +76,14 @@ inline std::string run(const Vector& vector) {
   auto& hooks = caocao::native::action_record_order_dependencies();
   hooks.records = records.data();
   hooks.order = order.data();
-  hooks.sentinel = &sentinel;
+  hooks.start_sentinel = &start_sentinel;
+  hooks.end_sentinel = &end_sentinel;
   caocao::native::sort_action_record_order();
   caocao::native::reset_action_record_order_dependencies();
 
   std::ostringstream stream;
-  stream << "name=" << vector.name << " sentinel=" << hex32(sentinel)
-         << " order=";
+  stream << "name=" << vector.name << " start=" << hex32(start_sentinel)
+         << " end=" << hex32(end_sentinel) << " order=";
   for (const auto value : order) stream << hex32(value);
   return stream.str();
 }
@@ -95,7 +97,7 @@ inline std::string expected(const Vector& vector) {
   });
 
   std::ostringstream stream;
-  stream << "name=" << vector.name << " sentinel=" << hex32(0U)
+  stream << "name=" << vector.name << " start=00000000 end=00000000"
          << " order=";
   for (const auto value : order) stream << hex32(value);
   return stream.str();

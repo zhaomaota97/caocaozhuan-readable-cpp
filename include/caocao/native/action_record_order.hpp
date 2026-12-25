@@ -7,7 +7,8 @@ namespace caocao::native {
 struct ActionRecordOrderDependencies {
   std::uint8_t* records;
   std::uint32_t* order;
-  std::uint32_t* sentinel;
+  std::uint32_t* start_sentinel;
+  std::uint32_t* end_sentinel;
 };
 
 ActionRecordOrderDependencies&
