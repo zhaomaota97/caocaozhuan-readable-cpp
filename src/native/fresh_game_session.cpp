@@ -522,6 +522,10 @@ FreshGameSessionDependencies& fresh_game_session_dependencies() noexcept {
   return dependencies;
 }
 
+FreshGameSessionDependencies fresh_game_session_default_dependencies() noexcept {
+  return kDefaultDependencies;
+}
+
 void reset_fresh_game_session_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }

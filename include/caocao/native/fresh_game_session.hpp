@@ -131,6 +131,7 @@ struct FreshGameSessionDependencies {
 };
 
 FreshGameSessionDependencies& fresh_game_session_dependencies() noexcept;
+FreshGameSessionDependencies fresh_game_session_default_dependencies() noexcept;
 void reset_fresh_game_session_dependencies() noexcept;
 
 // Initialize the zero-saved-mode session. This is the native path that clears

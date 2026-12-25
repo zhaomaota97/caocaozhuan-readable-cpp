@@ -1,5 +1,9 @@
 #include <caocao/native/saved_game_session.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/micro_wrappers.hpp>
+#include <caocao/native/session_initialization.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -146,65 +150,74 @@ std::int32_t __stdcall default_update_window(void* window) noexcept {
 }
 
 std::uint32_t __fastcall default_destroy_action_record(
-    void*, void*) noexcept {
-  return 0U;
+    void* record, void*) noexcept {
+  return destroy_action_record(static_cast<std::uint32_t*>(record));
 }
 
-constexpr SavedGameSessionDependencies kDefaultDependencies = {
-    &default_object_entry,
-    &default_cdecl_value_entry,
-    &default_cdecl_value_entry,
-    &default_object_entry,
-    &default_object_entry,
-    &default_object_value_entry,
-    &default_void_entry,
-    &default_object_entry,
-    &default_cdecl_value_entry,
+void __fastcall default_set_direct_sound_state(
+    void* state, void*, std::uint32_t value) noexcept {
+  (void)forward_default_forward_audio(state, nullptr, value);
+}
+
+SavedGameSessionDependencies make_default_dependencies() noexcept {
+  const auto fresh = fresh_game_session_default_dependencies();
+  return {
+    fresh.clear_action_record,
+    fresh.toggle_status_ui,
+    fresh.update_game_window_cursor,
+    fresh.initialize_direct_sound_receiver,
+    fresh.prepare_direct_sound_receiver,
+    fresh.set_direct_sound_mode,
+    fresh.close_action_dialog,
+    fresh.set_notice_text_from_record,
+    fresh.clear_fixed_battle_flag,
     &default_clear_battle_state_marker,
-    &default_void_entry,
-    [](std::uint32_t, std::uint32_t) noexcept {},
-    &default_menu_bar,
-    &default_object_value_entry,
-    &default_object_value_entry,
-    &default_splash_text,
-    &default_void_entry,
+    fresh.refresh_surface_rectangle,
+    fresh.load_palette_resource,
+    fresh.draw_menu_bar,
+    fresh.set_text_surface_state,
+    fresh.set_text_surface_color,
+    fresh.draw_splash_text,
+    fresh.restore_loaded_palette,
     &default_read_session_mode_marker,
-    &default_object_value_entry,
-    &default_resource_data,
-    &default_open_logo_resource,
-    &default_decode_logo_resource,
-    &default_object_entry,
-    [](std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
-       void*) noexcept {},
-    &default_fixed_game_window,
-    &default_get_client_rect,
-    &default_object_entry,
-    &default_object_entry,
-    &default_void_entry,
-    &default_map_camera,
-    &default_void_entry,
-    &default_status_word,
-    &default_void_entry,
+    fresh.set_session_resource_mode,
+    fresh.resource_data,
+    fresh.open_logo_resource,
+    fresh.decode_logo_resource,
+    fresh.close_logo_resource,
+    fresh.draw_surface_bitmap,
+    fresh.fixed_game_window,
+    fresh.get_client_rect,
+    fresh.wait_map_resource_thread,
+    fresh.initialize_hex_map_surface,
+    fresh.release_and_fade_loaded_palette,
+    fresh.initialize_map_camera,
+    fresh.restore_window_frame,
+    fresh.read_status_word,
+    fresh.maximize_game_window,
     &default_clear_map_state_marker,
-    &default_read_configuration,
-    &default_object_entry,
-    &default_void_entry,
-    &default_cdecl_value_entry,
-    &default_select_configured_name,
-    &default_map_origin,
-    &default_object_entry,
-    &default_object_entry,
-    &default_void_entry,
-    &default_void_entry,
-    &default_object_entry,
+    fresh.read_configuration,
+    fresh.prepare_action_movement_image,
+    fresh.retain_render_frame,
+    fresh.enable_game_menu,
+    fresh.select_configured_unit_name,
+    fresh.set_map_origin,
+    fresh.copy_map_words,
+    fresh.refresh_map_region,
+    fresh.release_render_frame,
+    fresh.drain_renderer_messages,
+    fresh.prepare_direct_sound_receiver,
     &default_read_direct_sound_state,
-    &default_object_value_entry,
-    &default_object_value_entry,
-    &default_void_entry,
+    &default_set_direct_sound_state,
+    fresh.set_timing_deadline,
+    fresh.wait_for_timing,
     &default_activate_window,
     &default_update_window,
     &default_destroy_action_record,
-};
+  };
+}
+
+SavedGameSessionDependencies kDefaultDependencies = make_default_dependencies();
 
 SavedGameSessionDependencies dependencies = kDefaultDependencies;
 
