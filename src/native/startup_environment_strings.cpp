@@ -1,5 +1,6 @@
 #include <caocao/native/startup_environment_strings.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/startup_heap.hpp>
 
 #include <cstdint>
@@ -13,7 +14,16 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativeApiMode = 0x004BCDE0U;
+
 std::uint32_t api_mode_storage = 0U;
+
+std::uint32_t& api_mode_value(std::uint32_t* configured) noexcept {
+  if (configured == &api_mode_storage && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeApiMode);
+  }
+  return *configured;
+}
 
 char* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<char*>(static_cast<std::uintptr_t>(address));
@@ -98,27 +108,28 @@ startup_environment_strings_dependencies() noexcept {
 }
 
 void reset_startup_environment_strings_dependencies() noexcept {
-  api_mode_storage = 0U;
+  if (!native_image_is_mapped()) api_mode_storage = 0U;
   dependencies = kDefaultDependencies;
 }
 
 char* __cdecl convert_startup_environment_strings() noexcept {
   auto& hooks = dependencies;
+  auto& api_mode = api_mode_value(hooks.api_mode);
   wchar_t* wide_block = nullptr;
   char* ansi_block = nullptr;
 
-  if (*hooks.api_mode == 0U) {
+  if (api_mode == 0U) {
     wide_block = hooks.get_wide();
     if (wide_block != nullptr) {
-      *hooks.api_mode = 1U;
+      api_mode = 1U;
     } else {
       ansi_block = hooks.get_ansi();
       if (ansi_block == nullptr) return nullptr;
-      *hooks.api_mode = 2U;
+      api_mode = 2U;
     }
   }
 
-  if (*hooks.api_mode == 1U) {
+  if (api_mode == 1U) {
     if (wide_block == nullptr) {
       wide_block = hooks.get_wide();
       if (wide_block == nullptr) return nullptr;
@@ -142,7 +153,7 @@ char* __cdecl convert_startup_environment_strings() noexcept {
     return converted;
   }
 
-  if (*hooks.api_mode == 2U) {
+  if (api_mode == 2U) {
     if (ansi_block == nullptr) {
       ansi_block = hooks.get_ansi();
       if (ansi_block == nullptr) return nullptr;
