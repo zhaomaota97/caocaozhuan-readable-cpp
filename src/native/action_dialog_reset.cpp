@@ -2,6 +2,8 @@
 
 #include <caocao/native/game_globals.hpp>
 
+#include <cstring>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -13,12 +15,18 @@ namespace {
 constexpr std::uintptr_t kFixedOverlayWindow = 0x004B600CU;
 constexpr std::uintptr_t kGameWindow = 0x004B6A68U;
 
+std::uintptr_t load_window_handle(std::uintptr_t address) noexcept {
+  std::uintptr_t value = 0U;
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return value;
+}
+
 std::uintptr_t load_overlay_window() noexcept {
-  return kFixedOverlayWindow;
+  return load_window_handle(kFixedOverlayWindow);
 }
 
 std::uintptr_t load_game_window() noexcept {
-  return kGameWindow;
+  return load_window_handle(kGameWindow);
 }
 
 std::int32_t __stdcall system_show_window(

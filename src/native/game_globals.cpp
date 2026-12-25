@@ -107,6 +107,10 @@ alignas(4) std::array<std::uint8_t, 0x30> configuration_state_bytes{
 constexpr std::uintptr_t kNativeFixedSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kNativeConfigurationState = 0x004B0770U;
 constexpr std::uintptr_t kNativeAviMciDevice = 0x00497AE0U;
+constexpr std::uintptr_t kNativeAviCompletionFlag = 0x00497A90U;
+constexpr std::uintptr_t kNativeAviContinueFlag = 0x00497A94U;
+constexpr std::uintptr_t kNativeAviHookHandle = 0x00497A98U;
+constexpr std::uintptr_t kNativeAviOverlayWindow = 0x00497A9CU;
 constexpr std::uintptr_t kNativeSelectedStatusObjectCount = 0x00498074U;
 
 std::array<std::uint32_t, 2>& fixed_sound_storage() noexcept {
@@ -130,6 +134,34 @@ std::uint16_t& avi_mci_device_storage() noexcept {
     return *reinterpret_cast<std::uint16_t*>(kNativeAviMciDevice);
   }
   return global_set_avi_mci_device;
+}
+
+std::uint32_t& avi_completion_flag_storage_ref() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeAviCompletionFlag);
+  }
+  return avi_completion_flag_storage;
+}
+
+std::uint32_t& avi_continue_flag_storage_ref() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeAviContinueFlag);
+  }
+  return avi_continue_flag_storage;
+}
+
+std::uintptr_t& avi_hook_handle_storage_ref() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uintptr_t*>(kNativeAviHookHandle);
+  }
+  return avi_hook_handle_storage;
+}
+
+std::uintptr_t& avi_overlay_window_storage_ref() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uintptr_t*>(kNativeAviOverlayWindow);
+  }
+  return avi_overlay_window_storage;
 }
 
 std::uint16_t& selected_status_object_count_storage() noexcept {
@@ -755,35 +787,35 @@ std::uint16_t avi_mci_device() noexcept {
 }
 
 void set_avi_completion_flag(std::uint32_t value) noexcept {
-  avi_completion_flag_storage = value;
+  avi_completion_flag_storage_ref() = value;
 }
 
 std::uint32_t avi_completion_flag() noexcept {
-  return avi_completion_flag_storage;
+  return avi_completion_flag_storage_ref();
 }
 
 void set_avi_continue_flag(std::uint32_t value) noexcept {
-  avi_continue_flag_storage = value;
+  avi_continue_flag_storage_ref() = value;
 }
 
 std::uint32_t avi_continue_flag() noexcept {
-  return avi_continue_flag_storage;
+  return avi_continue_flag_storage_ref();
 }
 
 void set_avi_hook_handle(std::uintptr_t hook) noexcept {
-  avi_hook_handle_storage = hook;
+  avi_hook_handle_storage_ref() = hook;
 }
 
 std::uintptr_t avi_hook_handle() noexcept {
-  return avi_hook_handle_storage;
+  return avi_hook_handle_storage_ref();
 }
 
 void set_avi_overlay_window(std::uintptr_t window) noexcept {
-  avi_overlay_window_storage = window;
+  avi_overlay_window_storage_ref() = window;
 }
 
 std::uintptr_t avi_overlay_window() noexcept {
-  return avi_overlay_window_storage;
+  return avi_overlay_window_storage_ref();
 }
 
 void set_set_window_position_entry(
