@@ -6,9 +6,11 @@
 #include <Windows.h>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_dialog_runtime.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
 #include <cstddef>
@@ -49,13 +51,31 @@ void __cdecl default_refresh_fixed_object() noexcept {
 }
 
 void __fastcall default_initialize_list(
-    void*, void*, std::uint32_t, const std::uint32_t*) noexcept {}
-void __fastcall default_populate_list(void*, void*) noexcept {}
+    void* object, void* unused_edx, std::uint32_t count,
+    const std::uint32_t* values) noexcept {
+  assign_action_layout_array(
+      object, unused_edx, static_cast<std::uint8_t>(count), values);
+}
+void __fastcall default_populate_list(void* object, void* unused_edx) noexcept {
+  refresh_combat_status_columns(object, unused_edx);
+}
 void __fastcall default_add_slot(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-void __fastcall default_refresh_layout(void*, void*) noexcept {}
+    void* object, void* unused_edx, std::uint32_t action_index,
+    std::uint32_t slot) noexcept {
+  (void)unused_edx;
+  (void)insert_action_request(
+      object, unused_edx, action_index,
+      equipment_table.data() + slot * kEquipmentSlotStride);
+}
+void __fastcall default_refresh_layout(void* object, void* unused_edx) noexcept {
+  relayout_action_panel(object, unused_edx);
+}
 void __fastcall default_select_row(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
+    void* object, void* unused_edx, std::uint32_t value,
+    std::uint32_t preserve_value) noexcept {
+  (void)unused_edx;
+  store_and_dispatch(object, value, preserve_value);
+}
 
 std::intptr_t __stdcall default_send_message(
     void* window, std::uint32_t message, std::uintptr_t wparam,

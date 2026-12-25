@@ -2,6 +2,7 @@
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/window_state.hpp>
 
 #include <algorithm>
 #include <array>
@@ -17,6 +18,7 @@ using namespace caocao::native;
 std::uint32_t checks = 0;
 std::string events;
 std::uint32_t additions = 0;
+std::array<std::uint32_t, 9> default_action_request{};
 
 void expect(bool condition) {
   ++checks;
@@ -67,6 +69,16 @@ std::intptr_t __stdcall send_message(
         ':' + std::to_string(message) + ':' + std::to_string(wparam) + ':' +
         std::to_string(lparam));
   return 0;
+}
+
+std::intptr_t __stdcall capture_default_action_request(
+    void*, std::uint32_t message, std::uintptr_t, std::intptr_t lparam) noexcept {
+  if (message == 0x1007U) {
+    const auto* const request = reinterpret_cast<const std::uint32_t*>(lparam);
+    std::copy_n(request, default_action_request.size(),
+                default_action_request.begin());
+  }
+  return 1;
 }
 
 void seed_table(std::uint32_t action_class, std::uint32_t pattern) {
@@ -152,6 +164,26 @@ int main() {
   expect(events.find("m=6356992:4105:0:0/") == 0U);
 
   reset_action_equipment_object_dependencies();
+  const auto& defaults = action_equipment_object_dependencies();
+  expect(defaults.initialize_list != nullptr);
+  expect(defaults.populate_list != nullptr);
+  expect(defaults.add_slot != nullptr);
+  expect(defaults.refresh_layout != nullptr);
+  expect(defaults.select_row != nullptr);
+
+  std::array<std::uint8_t, 0x40> default_object{};
+  const auto default_window = static_cast<std::uintptr_t>(0x00630000U);
+  std::copy_n(reinterpret_cast<const std::uint8_t*>(&default_window),
+              sizeof(default_window), default_object.data() + 0x10);
+  const auto previous_send_message = get_send_message_entry();
+  set_send_message_entry(&capture_default_action_request);
+  defaults.add_slot(default_object.data(), nullptr, 0x1234U, 5U);
+  set_send_message_entry(previous_send_message);
+  expect(default_action_request[1] == 0x34U);
+  expect(default_action_request[8] ==
+         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+             table + 5U * 0x46U)));
+
   reset_action_equipment_panel_dependencies();
   std::cout << "O\n";
   return 0;
