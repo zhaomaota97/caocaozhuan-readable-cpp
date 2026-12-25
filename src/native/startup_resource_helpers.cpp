@@ -1,57 +1,86 @@
 #include <caocao/native/startup_resource_helpers.hpp>
 
+#include <caocao/native/avi_playback.hpp>
+#include <caocao/native/file_open.hpp>
+#include <caocao/native/fixed_receiver_wrappers.hpp>
+#include <caocao/native/lzss.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/startup_attract_loop.hpp>
+#include <caocao/native/startup_scene_sequences.hpp>
+#include <caocao/native/window_state.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
+
+std::uint32_t __fastcall allocate_memory_holder(
+    void* holder, void* unused_edx, std::uintptr_t size,
+    std::uint8_t flags) noexcept;
+
 namespace {
 
-std::uint32_t __fastcall unavailable_allocate(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall allocate_startup_resource(
+    void* receiver, void* edx, std::uint32_t size,
+    std::uint32_t mode) noexcept {
+  return allocate_memory_holder(
+      receiver, edx, size, static_cast<std::uint8_t>(mode));
 }
 
-void __cdecl unavailable_fatal(const char*) noexcept {}
-
-std::uint32_t __fastcall unavailable_load(
-    void*, void*, const char*) noexcept {
-  return 0;
+void __cdecl fatal_startup_resource(const char* message) noexcept {
+  (void)release_renderer_state(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(message)));
 }
 
-std::uint32_t __fastcall unavailable_message_load(
-    void*, void*, const char*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall load_startup_logo(
+    void* receiver, void*, const char* name) noexcept {
+  return read_lzss_resource(receiver, name) ? 1U : 0U;
 }
 
-std::uint16_t __fastcall unavailable_status_word(
-    const void*, void*) noexcept {
-  return 0;
+std::uint32_t __fastcall load_startup_message(
+    void* receiver, void*, const char* name,
+    std::uint32_t mode) noexcept {
+  return static_cast<NativeFileHandle*>(receiver)->open_file_with_retry(
+      name, static_cast<std::uint16_t>(mode));
 }
 
-void __cdecl unavailable_audio_control(std::uint32_t) noexcept {}
-
-void __cdecl unavailable_mci_configure(
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {}
-
-std::uint32_t __cdecl unavailable_scene() noexcept {
-  return 0;
+std::uint16_t __fastcall startup_status_word(
+    const void* receiver, void*) noexcept {
+  return field_u16_compare_session_mode0(receiver);
 }
 
-void __cdecl unavailable_action() noexcept {}
+void __cdecl startup_audio_control(std::uint32_t value) noexcept {
+  enable_game_menu(value);
+}
 
-void __cdecl unavailable_shutdown(std::uint32_t) noexcept {}
+void __cdecl startup_configure_mci(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth, std::uint32_t fifth) noexcept {
+  (void)play_avi(
+      fixed_string_state().data(),
+      reinterpret_cast<void*>(game_window_handle()),
+      static_cast<std::uint16_t>(first), static_cast<std::int32_t>(second),
+      static_cast<std::int32_t>(third), static_cast<std::int32_t>(fourth),
+      0U, fifth);
+}
+
+void __cdecl shutdown_startup_runtime(std::uint32_t mode) noexcept {
+  (void)destroy_game_runtime(mode);
+}
 
 constexpr StartupResourceDependencies kDefaultDependencies = {
-    &unavailable_allocate,
-    &unavailable_fatal,
-    &unavailable_load,
-    &unavailable_message_load,
-    &unavailable_status_word,
-    &unavailable_audio_control,
-    &unavailable_mci_configure,
-    &unavailable_scene,
-    &unavailable_action,
-    &unavailable_shutdown,
+    &allocate_startup_resource,
+    &fatal_startup_resource,
+    &load_startup_logo,
+    &load_startup_message,
+    &startup_status_word,
+    &startup_audio_control,
+    &startup_configure_mci,
+    &initialize_startup_scene_run,
+    &run_startup_attract_loop,
+    &shutdown_startup_runtime,
 };
 
 StartupResourceDependencies dependencies = kDefaultDependencies;
