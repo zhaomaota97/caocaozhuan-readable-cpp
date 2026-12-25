@@ -1,6 +1,9 @@
 #include <caocao/native/resource_bridge_wrappers.hpp>
 
+#include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/file_open.hpp>
+#include <caocao/native/icon_image_list.hpp>
+#include <caocao/native/logo_resource_mode.hpp>
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -12,19 +15,28 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __cdecl unavailable_query(std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl query_configuration_resource(
+    std::uint32_t identifier) noexcept {
+  return read_configuration_block(identifier);
 }
 
-std::uint32_t __fastcall unavailable_apply(
-    void*, void*, std::uint8_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall apply_logo_resource_mode(
+    void* receiver, void*, std::uint8_t value,
+    std::uint32_t mode) noexcept {
+  return select_logo_resource_mode(
+      receiver, nullptr, value, static_cast<std::int32_t>(mode));
 }
 
-std::uint32_t __fastcall unavailable_constructor(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall construct_resource_image_list(
+    void* receiver, void* unused_edx, std::uint32_t module,
+    std::uint32_t count, std::uint32_t masked,
+    std::uint32_t size_kind, std::uint32_t first_resource) noexcept {
+  return construct_icon_image_list(
+      receiver, unused_edx,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(module)),
+      static_cast<std::int32_t>(count), masked,
+      static_cast<std::int32_t>(size_kind),
+      static_cast<std::int32_t>(first_resource));
 }
 
 std::uint32_t __stdcall system_load_library(const char* path) noexcept {
@@ -40,9 +52,9 @@ std::int32_t __stdcall system_free_library(std::uint32_t module) noexcept {
 }
 
 constexpr ResourceBridgeDependencies kDefaultDependencies = {
-    &unavailable_query,
-    &unavailable_apply,
-    &unavailable_constructor,
+    &query_configuration_resource,
+    &apply_logo_resource_mode,
+    &construct_resource_image_list,
     &construct_icon_resource,
     &construct_icon_bridge,
     &build_current_directory_path,
