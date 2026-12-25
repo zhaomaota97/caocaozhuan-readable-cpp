@@ -2,6 +2,7 @@
 
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstring>
 
@@ -17,9 +18,26 @@ constexpr std::uint32_t kInvalidHandle = 0xffffffffU;
 constexpr std::uint8_t kInitialMode = 0x0aU;
 constexpr std::uint32_t kSpinCount = 4000U;
 constexpr std::uint32_t kBlockBytes = 0x480U;
+constexpr std::uintptr_t kNativeCapacity = 0x10009008U;
+constexpr std::uintptr_t kNativeBlocks = 0x10009020U;
 
 std::uint32_t io_capacity = 0U;
 std::array<void*, kKoeicdaIoHandleChunkCount> io_blocks{};
+
+std::uint32_t& io_capacity_value(std::uint32_t* configured) noexcept {
+  if (configured == &io_capacity && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeCapacity);
+  }
+  return *configured;
+}
+
+void** io_blocks_value(
+    std::array<void*, kKoeicdaIoHandleChunkCount>* configured) noexcept {
+  if (configured == &io_blocks && native_image_is_mapped()) {
+    return reinterpret_cast<void**>(kNativeBlocks);
+  }
+  return configured->data();
+}
 
 std::uint32_t native_address(const void* pointer) noexcept {
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(pointer));
@@ -62,7 +80,7 @@ KoeicdaIoInitDependencies dependencies = make_default_dependencies();
 
 KoeicdaIoStreamRecord* block_records(std::uint32_t block_index) noexcept {
   return static_cast<KoeicdaIoStreamRecord*>(
-      (*dependencies.blocks)[block_index]);
+      io_blocks_value(dependencies.blocks)[block_index]);
 }
 
 void initialize_block(void* memory) noexcept {
@@ -81,22 +99,24 @@ KoeicdaIoInitDependencies& koeicda_io_init_dependencies() noexcept {
 }
 
 void reset_koeicda_io_init_dependencies() noexcept {
-  io_capacity = 0U;
-  io_blocks.fill(nullptr);
+  if (!native_image_is_mapped()) {
+    io_capacity = 0U;
+    io_blocks.fill(nullptr);
+  }
   dependencies = make_default_dependencies();
 }
 
 const KoeicdaIoStreamRecord* koeicda_io_stream(
     std::uint32_t index) noexcept {
-  if (index >= *dependencies.capacity) return nullptr;
+  if (index >= io_capacity_value(dependencies.capacity)) return nullptr;
   return block_records(index / kKoeicdaIoHandlesPerChunk) +
          index % kKoeicdaIoHandlesPerChunk;
 }
 
 int __cdecl initialize_io_streams() noexcept {
   auto& hooks = dependencies;
-  auto& capacity = *hooks.capacity;
-  auto& blocks = *hooks.blocks;
+  auto& capacity = io_capacity_value(hooks.capacity);
+  auto* const blocks = io_blocks_value(hooks.blocks);
 
   const auto first_block = hooks.allocate(kBlockBytes);
   if (first_block == nullptr) return -1;
