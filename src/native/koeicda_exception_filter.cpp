@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_exception_filter.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdint>
@@ -16,6 +17,9 @@ namespace {
 constexpr std::uint32_t kDefaultRecordAddress = 0x10008070U;
 constexpr std::size_t kRegisteredRecordCapacity = 10U;
 constexpr std::uint32_t kFloatingPointSelector = 8U;
+constexpr std::uintptr_t kNativeFloatingClearFirst = 0x100080E8U;
+constexpr std::uintptr_t kNativeFloatingClearCount = 0x100080ECU;
+constexpr std::uintptr_t kNativeRegisteredRecordCount = 0x100080F4U;
 
 constexpr std::array<KoeicdaExceptionRecord, kRegisteredRecordCapacity>
     kDefaultRecords{{
@@ -37,9 +41,39 @@ std::uint32_t registered_record_count_storage = 10U;
 std::uint32_t floating_clear_first_storage = 3U;
 std::uint32_t floating_clear_count_storage = 7U;
 
+std::uint32_t& exception_state_value(
+    std::uint32_t* configured, std::uint32_t* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& registered_record_count_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &registered_record_count_storage,
+                               kNativeRegisteredRecordCount);
+}
+
+std::uint32_t& floating_clear_first_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &floating_clear_first_storage,
+                               kNativeFloatingClearFirst);
+}
+
+std::uint32_t& floating_clear_count_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &floating_clear_count_storage,
+                               kNativeFloatingClearCount);
+}
+
 KoeicdaExceptionRecord* __cdecl resolve_default_records(
     std::uint32_t initializer_address) noexcept {
   if (initializer_address == kDefaultRecordAddress) {
+    if (native_image_is_mapped()) {
+      return reinterpret_cast<KoeicdaExceptionRecord*>(kDefaultRecordAddress);
+    }
     return default_records.data();
   }
   return reinterpret_cast<KoeicdaExceptionRecord*>(
@@ -93,8 +127,9 @@ std::uint32_t map_floating_point_code(
 void clear_floating_point_payloads(
     KoeicdaExceptionRecord* records) noexcept {
   auto& hooks = dependencies;
-  const auto first = *hooks.floating_clear_first;
-  const auto end = first + *hooks.floating_clear_count;
+  const auto first = floating_clear_first_value(hooks.floating_clear_first);
+  const auto end =
+      first + floating_clear_count_value(hooks.floating_clear_count);
   if (static_cast<std::int32_t>(first) >=
       static_cast<std::int32_t>(end)) {
     return;
@@ -112,10 +147,12 @@ koeicda_exception_filter_dependencies() noexcept {
 }
 
 void reset_koeicda_exception_filter_dependencies() noexcept {
-  default_records = kDefaultRecords;
-  registered_record_count_storage = 10U;
-  floating_clear_first_storage = 3U;
-  floating_clear_count_storage = 7U;
+  if (!native_image_is_mapped()) {
+    default_records = kDefaultRecords;
+    registered_record_count_storage = 10U;
+    floating_clear_first_storage = 3U;
+    floating_clear_count_storage = 7U;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -125,7 +162,8 @@ std::int32_t __cdecl filter_koeicda_structured_exception(
   auto* const thread = koeicda_crt_dependencies().get_thread_data();
   auto* const records = hooks.resolve_records(thread->initializer_address);
   auto* cursor = records;
-  const auto record_count = *hooks.registered_record_count;
+  const auto record_count =
+      registered_record_count_value(hooks.registered_record_count);
   const auto* const end = records + record_count;
 
   do {
