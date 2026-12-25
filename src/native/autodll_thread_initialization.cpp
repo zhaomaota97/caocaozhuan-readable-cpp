@@ -113,7 +113,13 @@ std::uint32_t __cdecl initialize_autodll_thread_runtime() noexcept {
 
   const auto index =
       dependencies.fls_alloc(dependencies.record_release_callback);
-  *dependencies.fls_index = static_cast<std::int32_t>(index);
+  auto* const cleanup_index =
+      autodll_thread_cleanup_dependencies().fls_index;
+  auto* const index_storage =
+      dependencies.fls_index == cleanup_index
+          ? autodll_thread_cleanup_fls_index_storage()
+          : dependencies.fls_index;
+  *index_storage = static_cast<std::int32_t>(index);
   if (index == kInvalidFlsIndex) {
     dependencies.terminate_thread_state();
     return 0U;

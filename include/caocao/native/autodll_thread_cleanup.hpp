@@ -20,6 +20,10 @@ AutoDllThreadCleanupDependencies&
 autodll_thread_cleanup_dependencies() noexcept;
 void reset_autodll_thread_cleanup_dependencies() noexcept;
 
+// Return the injected index storage unchanged; for the default dependency in
+// a mapped native image, return the original 0x10009068 slot.
+std::int32_t* autodll_thread_cleanup_fls_index_storage() noexcept;
+
 // Native entry 0x1000197B: clean the supplied thread-data pointer, or the
 // current FLS value when the argument is null, then clear the FLS slot. A
 // cached index of -1 disables the complete operation.

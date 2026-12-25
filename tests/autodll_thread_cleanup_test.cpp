@@ -7,6 +7,8 @@
 
 #include <array>
 #include <caocao/native/autodll_thread_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <cstring>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -14,12 +16,76 @@
 namespace {
 
 int released_records = 0;
+std::string mapped_trace;
+
+constexpr std::uintptr_t kMappedStateBase = 0x10000000U;
+constexpr std::uintptr_t kMappedStateSize = 0x20000U;
+constexpr std::uintptr_t kNativeFlsIndex = 0x10009068U;
 
 void __cdecl record_free(void*) noexcept {
   ++released_records;
 }
 
 void __cdecl ignore_lock(int) noexcept {}
+
+template <typename T>
+void write_mapped_value(std::uintptr_t address, T value) noexcept {
+  std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+}
+
+template <typename T>
+T read_mapped_value(std::uintptr_t address) noexcept {
+  T value{};
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return value;
+}
+
+void* __stdcall mapped_get_value(std::uint32_t index) noexcept {
+  mapped_trace += "get:" + std::to_string(index) + ';';
+  return reinterpret_cast<void*>(std::uintptr_t{0x10004000U});
+}
+
+void __stdcall mapped_cleanup(void* data) noexcept {
+  mapped_trace += data == reinterpret_cast<void*>(std::uintptr_t{0x10004000U})
+                      ? "cleanup:value;"
+                      : "cleanup:other;";
+}
+
+std::uint32_t __stdcall mapped_set_value(
+    std::uint32_t index, void* value) noexcept {
+  mapped_trace += "set:" + std::to_string(index) + ':' +
+                  (value == nullptr ? "null;" : "other;");
+  return 1U;
+}
+
+bool mapped_cleanup_is_wired() {
+  auto* const memory = ::VirtualAlloc(
+      reinterpret_cast<void*>(kMappedStateBase), kMappedStateSize,
+      MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+  if (memory != reinterpret_cast<void*>(kMappedStateBase)) {
+    if (memory != nullptr) ::VirtualFree(memory, 0, MEM_RELEASE);
+    return false;
+  }
+  std::memset(memory, 0, kMappedStateSize);
+  write_mapped_value<std::int32_t>(kNativeFlsIndex, 7);
+  caocao::native::reset_autodll_thread_cleanup_dependencies();
+  auto& hooks = caocao::native::autodll_thread_cleanup_dependencies();
+  hooks.get_value = &mapped_get_value;
+  hooks.cleanup = &mapped_cleanup;
+  hooks.set_value = &mapped_set_value;
+  caocao::native::set_native_image_mapped(true);
+
+  mapped_trace.clear();
+  caocao::native::cleanup_autodll_thread_data(nullptr);
+  const auto matched =
+      mapped_trace == "get:7;cleanup:value;set:7:null;" &&
+      read_mapped_value<std::int32_t>(kNativeFlsIndex) == 7;
+
+  caocao::native::set_native_image_mapped(false);
+  caocao::native::reset_autodll_thread_cleanup_dependencies();
+  ::VirtualFree(memory, 0, MEM_RELEASE);
+  return matched;
+}
 
 bool production_cleanup_is_wired() {
   using namespace caocao::native;
@@ -59,6 +125,7 @@ bool production_cleanup_is_wired() {
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
+  if (!mapped_cleanup_is_wired()) return 5;
   using namespace autodll_thread_cleanup_test_support;
   const auto vectors = load_vectors(argv[1]);
   if (vectors.size() != 5U) return 3;

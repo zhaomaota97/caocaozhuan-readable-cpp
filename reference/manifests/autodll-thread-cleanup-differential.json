@@ -3,7 +3,7 @@
   "suite": "autodll-thread-cleanup",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "93c8b28ac575703fa0ef3f38dea7125d138f66482081f6ea4b76c0d3164f3535",
+  "cxxProbeSha256": "fe5c07ce889b971a7244fc9acfc80e31c823886aa56d768e8f622f935193ca5a",
   "vectorCount": 5,
   "outputSha256": "e8770385a7c2b5e35ee2e1dea6021acff81260cf903a52946b46743136db51e3",
   "functions": [

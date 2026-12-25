@@ -139,7 +139,13 @@ void reset_autodll_thread_record_release_dependencies() noexcept {
 AutoDllThreadRecord* __cdecl get_or_create_autodll_thread_record() noexcept {
   auto& hooks = dependencies;
   const auto saved_error = hooks.get_last_error();
-  const auto index = static_cast<std::uint32_t>(*hooks.tls_index);
+  const auto* const cleanup_index =
+      autodll_thread_cleanup_dependencies().fls_index;
+  const auto* const index_storage =
+      hooks.tls_index == cleanup_index
+          ? autodll_thread_cleanup_fls_index_storage()
+          : hooks.tls_index;
+  const auto index = static_cast<std::uint32_t>(*index_storage);
   auto* record = static_cast<AutoDllThreadRecord*>(
       hooks.get_tls_value(index));
 

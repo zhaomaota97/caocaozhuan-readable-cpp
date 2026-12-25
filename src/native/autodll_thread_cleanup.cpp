@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_thread_cleanup.hpp>
 
 #include <caocao/native/autodll_thread_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -11,6 +12,8 @@ namespace caocao::native {
 namespace {
 
 std::int32_t default_fls_index = -1;
+
+constexpr std::uintptr_t kNativeFlsIndex = 0x10009068U;
 
 void* __stdcall default_get_value(std::uint32_t index) noexcept {
   return ::FlsGetValue(index);
@@ -42,12 +45,19 @@ autodll_thread_cleanup_dependencies() noexcept {
 }
 
 void reset_autodll_thread_cleanup_dependencies() noexcept {
-  default_fls_index = -1;
+  if (!native_image_is_mapped()) default_fls_index = -1;
   dependencies = kDefaultDependencies;
 }
 
+std::int32_t* autodll_thread_cleanup_fls_index_storage() noexcept {
+  return dependencies.fls_index == &default_fls_index &&
+                 native_image_is_mapped()
+             ? reinterpret_cast<std::int32_t*>(kNativeFlsIndex)
+             : dependencies.fls_index;
+}
+
 void __cdecl cleanup_autodll_thread_data(void* data) noexcept {
-  const auto index = *dependencies.fls_index;
+  const auto index = *autodll_thread_cleanup_fls_index_storage();
   if (index == -1) return;
   if (data == nullptr) {
     data = dependencies.get_value(static_cast<std::uint32_t>(index));
