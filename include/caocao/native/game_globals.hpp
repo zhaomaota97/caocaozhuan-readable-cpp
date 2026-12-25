@@ -493,6 +493,8 @@ std::uintptr_t window_proc_game_window_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 RendererSetupSnapshot renderer_setup_snapshot() noexcept;
+std::uint8_t* pre_renderer_state_address(
+    std::uint32_t address, std::size_t size) noexcept;
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept;
 PaletteSnapshot palette_snapshot() noexcept;
 SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept;

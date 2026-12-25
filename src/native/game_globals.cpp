@@ -3504,6 +3504,11 @@ RendererSetupSnapshot renderer_setup_snapshot() noexcept {
   return snapshot;
 }
 
+std::uint8_t* pre_renderer_state_address(
+    std::uint32_t address, std::size_t size) noexcept {
+  return pre_renderer_state_pointer(address, size);
+}
+
 PaletteSnapshot palette_snapshot() noexcept {
   PaletteSnapshot snapshot{};
   snapshot.palette_palette_snapshot = read_renderer_u32(0x004b8bdcU);

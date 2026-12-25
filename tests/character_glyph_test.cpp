@@ -15,6 +15,12 @@ bool has(const std::string& row, const char* fragment) {
 int main() {
   using namespace character_glyph_test_support;
   try {
+    const auto surface = caocao::native::character_glyph_surface_parameters();
+    if (surface.state != 4U || surface.color != 0xfU ||
+        surface.tail_color != 0U ||
+        caocao::native::character_glyph_masked_draw_enabled() != 1U) {
+      return 9;
+    }
     const auto vectors = load_vectors(
         CAOCAO_SOURCE_DIR "/tests/vectors/character_glyph.tsv");
     const auto find = [&](const char* name) {

@@ -15,6 +15,13 @@ bool has(const std::string& row, const char* fragment) {
 int main() {
   using namespace renderer_setup_test_support;
   try {
+    auto* const bitmap_info = caocao::native::pre_renderer_state_address(
+        0x004b7580U, 0x28U);
+    if (bitmap_info == nullptr ||
+        caocao::native::pre_renderer_state_address(
+            0x004b75b7U, 2U) != nullptr) {
+      return 9;
+    }
     const auto vectors = load_vectors(
         CAOCAO_SOURCE_DIR "/tests/vectors/renderer_setup.tsv");
     const auto find = [&](const char* name) {

@@ -23,9 +23,12 @@ constexpr std::array<std::uint8_t, 0x600> fixed_ascii_glyphs{
 #include "fixed_ascii_glyphs.inc"
 };
 
+// The original image initializes these fields in its data section:
+// state/0x0048ECF0 = 4, color/0x0048ECE8 = 0xF,
+// tail/0x0048ECEC = 0 and enabled/0x0048ECF4 = 1.
 CharacterGlyphSurfaceParameters character_glyph_surface_state{
-    0U, 0U, 0U};
-std::uint32_t character_glyph_masked_draw_state = 0U;
+    4U, 0xfU, 0U};
+std::uint32_t character_glyph_masked_draw_state = 1U;
 
 void __cdecl default_configure_character_glyph_surface(
     std::uint32_t state, std::uint32_t color,
@@ -80,6 +83,10 @@ std::int32_t __stdcall system_get_di_bits(
     void* device_context, void* bitmap, std::uint32_t start,
     std::uint32_t lines, void* bits, void* bitmap_info,
     std::uint32_t usage) noexcept {
+  if (reinterpret_cast<std::uintptr_t>(bitmap_info) ==
+      0x004b7580U) {
+    bitmap_info = pre_renderer_state_address(0x004b7580U, 0x28U);
+  }
   return ::GetDIBits(static_cast<HDC>(device_context),
                      static_cast<HBITMAP>(bitmap), start, lines, bits,
                      static_cast<BITMAPINFO*>(bitmap_info), usage);
