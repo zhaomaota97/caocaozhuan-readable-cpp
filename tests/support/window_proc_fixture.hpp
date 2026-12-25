@@ -245,6 +245,9 @@ inline std::string run(const Vector& vector) {
   set_word(0x004b9ad8U, 4U);
   set_renderer_input_state(0U);
   clear_input_queue();
+  for (std::uint32_t offset = 0U; offset < 0x20U; offset += 2U) {
+    set_differential_input_queue_value(0x004ba3c0U + offset, 0U);
+  }
 
   std::uintptr_t result = 0;
   if (vector["operation"] == 0U) {
