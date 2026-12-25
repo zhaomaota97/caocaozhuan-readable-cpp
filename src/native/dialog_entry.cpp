@@ -1,5 +1,7 @@
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/window_module_state.hpp>
+#include <caocao/native/window_state.hpp>
 
 #include <cstring>
 
@@ -32,8 +34,14 @@ std::intptr_t __stdcall system_create_dialog_param_a(
 
 DialogBoxParamAEntry current_entry = &system_dialog_box_param_a;
 CreateDialogParamAEntry current_create_entry = &system_create_dialog_param_a;
-void* current_dialog_instance = nullptr;
-void* current_dialog_parent = nullptr;
+
+void* dialog_instance_storage() noexcept {
+  return reinterpret_cast<void*>(program_instance_handle());
+}
+
+void* dialog_parent_storage() noexcept {
+  return reinterpret_cast<void*>(game_window_handle());
+}
 
 void store_pointer_field(void* object, std::size_t offset, void* value) noexcept {
   auto storage = static_cast<std::uint8_t*>(object) + offset;
@@ -71,7 +79,7 @@ std::intptr_t invoke_dynamic_dialog_entry(
     void* parent, std::uint32_t dialog_procedure) noexcept {
   if (entry == nullptr) return 0;
   return entry(
-      current_dialog_instance,
+      dialog_instance_storage(),
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(
           resource & 0xffffU)),
       parent,
@@ -99,27 +107,28 @@ CreateDialogParamAEntry create_dialog_param_a_entry() noexcept {
 }
 
 void set_dialog_instance(void* instance) noexcept {
-  current_dialog_instance = instance;
+  set_program_instance_handle(
+      reinterpret_cast<std::uintptr_t>(instance));
 }
 
 void* dialog_instance() noexcept {
-  return current_dialog_instance;
+  return dialog_instance_storage();
 }
 
 void set_dialog_parent(void* parent) noexcept {
-  current_dialog_parent = parent;
+  set_game_window_handle(reinterpret_cast<std::uintptr_t>(parent));
 }
 
 void* dialog_parent() noexcept {
-  return current_dialog_parent;
+  return dialog_parent_storage();
 }
 
 std::intptr_t __cdecl open_kankyou_dialog() noexcept {
   if (current_entry == nullptr) return 0;
   return current_entry(
-      current_dialog_instance,
+      dialog_instance_storage(),
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(0x0048b600U)),
-      current_dialog_parent,
+      dialog_parent_storage(),
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x0041baddU)), 0);
 }
 
@@ -141,12 +150,12 @@ std::intptr_t __fastcall open_dialog_default_open_dialog_f2(
 
 std::intptr_t __fastcall open_dialog_main_slot_1(void* object, void*) noexcept {
   return open_dynamic_dialog(
-      object, nullptr, 0x014fU, current_dialog_parent);
+      object, nullptr, 0x014fU, dialog_parent_storage());
 }
 
 std::intptr_t __fastcall open_dialog_main_slot_2(void* object, void*) noexcept {
   return open_dynamic_dialog(
-      object, nullptr, 0x0117U, current_dialog_parent);
+      object, nullptr, 0x0117U, dialog_parent_storage());
 }
 
 std::intptr_t __fastcall open_dialog_default_create(
@@ -161,11 +170,11 @@ std::intptr_t __fastcall open_dialog_default_open(
   store_u32_field(object, 0x278U, mode);
   if (mode == 0U) {
     return open_dynamic_dialog(
-        object, nullptr, 0x0151U, current_dialog_parent);
+        object, nullptr, 0x0151U, dialog_parent_storage());
   }
   store_u32_field(object, 0x44U, 0x0100000dU);
   return open_dynamic_dialog(
-      object, nullptr, 0x0152U, current_dialog_parent);
+      object, nullptr, 0x0152U, dialog_parent_storage());
 }
 
 std::intptr_t __fastcall open_dialog_show_fixed_dialog(
@@ -180,7 +189,7 @@ std::intptr_t __fastcall open_dialog_show_fixed_dialog(
 
 std::intptr_t __fastcall open_dialog_main_slot_3(void* object, void*) noexcept {
   return open_dynamic_dialog(
-      object, nullptr, 0x014dU, current_dialog_parent);
+      object, nullptr, 0x014dU, dialog_parent_storage());
 }
 
 std::intptr_t __fastcall open_dialog_main_slot_4(
@@ -229,7 +238,7 @@ std::intptr_t __fastcall create_dynamic_dialog(
     void* object, void*, std::uint32_t resource, void* parent) noexcept {
   if (current_create_entry == nullptr) return 0;
   return current_create_entry(
-      current_dialog_instance,
+      dialog_instance_storage(),
       reinterpret_cast<const char*>(static_cast<std::uintptr_t>(
           resource & 0xffffU)),
       parent,
