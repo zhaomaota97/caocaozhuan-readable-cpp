@@ -20,6 +20,13 @@ constexpr std::array<std::int32_t, 3> kSurfaces = {{7, 8, 0x10}};
 constexpr std::uintptr_t kGameWindow = 0x004b6a68U;
 constexpr std::uintptr_t kMapObject = 0x004b4250U;
 
+void* resolved_fixed_window(void* stored, std::uintptr_t address) noexcept {
+  if (stored != reinterpret_cast<void*>(address)) return stored;
+  std::uintptr_t value = 0U;
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return reinterpret_cast<void*>(value);
+}
+
 std::int32_t __stdcall default_show_window(
     void* window, std::int32_t command) noexcept {
   return ::ShowWindow(static_cast<HWND>(window), command);
@@ -108,13 +115,17 @@ void reset_session_dialog_surface_dependencies() noexcept {
 
 void __cdecl restore_session_dialog_surfaces() noexcept {
   for (std::size_t index = 0; index < kWindows.size(); ++index) {
-    void* const window = reinterpret_cast<void*>(dependencies.windows[index]);
+    void* const window = resolved_fixed_window(
+        reinterpret_cast<void*>(dependencies.windows[index]),
+        kWindows[index]);
+    void* const game_window = resolved_fixed_window(
+        dependencies.game_window, kGameWindow);
     (void)dependencies.show_window(window, 0);
     dependencies.select_surface(dependencies.surfaces[index]);
     dependencies.refresh_surface_rectangle();
     dependencies.configure_primary_surface(0U, 0x1fU, 0U);
     dependencies.select_surface(0);
-    (void)dependencies.set_parent(window, dependencies.game_window);
+    (void)dependencies.set_parent(window, game_window);
   }
 
   const auto height = wrapping_add(
