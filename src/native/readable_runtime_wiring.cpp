@@ -42,6 +42,12 @@
 
 namespace caocao::native {
 
+namespace {
+
+bool readable_runtime_trace = false;
+
+}  // namespace
+
 std::uint32_t __fastcall allocate_memory_holder(
     void* holder, void* unused_edx, std::uintptr_t size,
     std::uint8_t flags) noexcept;
@@ -350,6 +356,14 @@ void* resolve_readable_dialog_procedure(void* procedure) noexcept {
     default:
       return procedure;
   }
+}
+
+void set_readable_runtime_trace(bool enabled) noexcept {
+  readable_runtime_trace = enabled;
+}
+
+bool readable_runtime_trace_enabled() noexcept {
+  return readable_runtime_trace;
 }
 
 void install_readable_runtime_dependencies() noexcept {

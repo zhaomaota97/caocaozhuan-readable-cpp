@@ -1,6 +1,7 @@
 #include <caocao/native/window_state.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -26,6 +27,18 @@ std::uintptr_t program_instance = 0;
 std::uintptr_t child_window = 0;
 std::array<std::uint8_t, 0x28> cursor_tracker{};
 WindowModuleMetrics window_module_metrics_storage{};
+
+constexpr std::uintptr_t kNativeGameWindow = 0x004B6A68U;
+constexpr std::uintptr_t kNativeActiveWindow = 0x004B6A8CU;
+constexpr std::uintptr_t kNativeProgramInstance = 0x004B6A60U;
+
+std::uintptr_t& handle_storage(
+    std::uintptr_t native_address, std::uintptr_t& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uintptr_t*>(native_address);
+  }
+  return fallback;
+}
 
 std::int32_t __stdcall system_is_window_visible(void* window) noexcept {
   return ::IsWindowVisible(static_cast<HWND>(window));
@@ -346,19 +359,19 @@ std::uintptr_t repaint_window_handle_construct_session_window_slot_2() noexcept 
 }
 
 void set_game_window_handle(std::uintptr_t handle) noexcept {
-  game_window = handle;
+  handle_storage(kNativeGameWindow, game_window) = handle;
 }
 
 std::uintptr_t game_window_handle() noexcept {
-  return game_window;
+  return handle_storage(kNativeGameWindow, game_window);
 }
 
 void set_active_window_handle(std::uintptr_t handle) noexcept {
-  active_window = handle;
+  handle_storage(kNativeActiveWindow, active_window) = handle;
 }
 
 std::uintptr_t active_window_handle() noexcept {
-  return active_window;
+  return handle_storage(kNativeActiveWindow, active_window);
 }
 
 void set_program_exit_state(std::uint32_t value) noexcept {
@@ -370,11 +383,11 @@ std::uint32_t program_exit_state() noexcept {
 }
 
 void set_program_instance_handle(std::uintptr_t handle) noexcept {
-  program_instance = handle;
+  handle_storage(kNativeProgramInstance, program_instance) = handle;
 }
 
 std::uintptr_t program_instance_handle() noexcept {
-  return program_instance;
+  return handle_storage(kNativeProgramInstance, program_instance);
 }
 
 void set_child_window_handle(std::uintptr_t handle) noexcept {

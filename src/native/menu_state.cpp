@@ -6,6 +6,7 @@
 #include <windows.h>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_state.hpp>
@@ -13,10 +14,20 @@
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 
 namespace {
+
+void trace_menu_step(char step) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  std::fputc('|', stderr);
+  std::fputc('M', stderr);
+  std::fputc(step, stderr);
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
 
 MenuHandleEntry __stdcall system_get_menu(void* window) noexcept {
   return ::GetMenu(static_cast<HWND>(window));
@@ -191,14 +202,20 @@ void enable_game_menu(std::uint32_t parameter) noexcept {
 }
 
 void rebuild_game_menu() noexcept {
+  trace_menu_step('A');
   auto* const old_menu = dependencies.get_menu(game_window());
+  trace_menu_step('B');
   auto* const new_menu = dependencies.load_menu(
       reinterpret_cast<void*>(program_instance_handle()),
       reinterpret_cast<const char*>(
           static_cast<std::uintptr_t>(0x0048EBA8U)));
+  trace_menu_step('C');
   (void)dependencies.set_menu(game_window(), new_menu);
+  trace_menu_step('D');
   (void)dependencies.draw_menu_bar(game_window());
+  trace_menu_step('E');
   (void)dependencies.destroy_menu(old_menu);
+  trace_menu_step('F');
 }
 
 void clear_menu_check_marks(

@@ -5,6 +5,7 @@
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/menu_state.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
@@ -12,6 +13,7 @@
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 
@@ -20,6 +22,15 @@ std::uint32_t __fastcall allocate_memory_holder(
     std::uint8_t flags) noexcept;
 
 namespace {
+
+void trace_shutdown_step(char step) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  std::fputc('|', stderr);
+  std::fputc('D', stderr);
+  std::fputc(step, stderr);
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
 
 std::uint32_t __fastcall allocate_startup_resource(
     void* receiver, void* edx, std::uint32_t size,
@@ -163,9 +174,13 @@ void __cdecl configure_attract_audio() noexcept {
 void __cdecl dispatch_startup_scene() noexcept {
   auto& access = startup_resource_dependencies();
   if (access.startup_scene() != 0U) {
+    trace_shutdown_step('A');
     access.startup_attract();
+    trace_shutdown_step('B');
   }
+  trace_shutdown_step('C');
   access.shutdown(1U);
+  trace_shutdown_step('D');
 }
 
 }  // namespace caocao::native

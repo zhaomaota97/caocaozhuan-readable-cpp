@@ -3,11 +3,16 @@ param(
     [string] $Executable,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]] $GameArguments,
+    [string] $WorkingDirectory,
     [switch] $InteractiveDesktop
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if (-not $WorkingDirectory) {
+    $WorkingDirectory = $root
+}
+$resolvedWorkingDirectory = (Resolve-Path -LiteralPath $WorkingDirectory).Path
 $logDirectory = Join-Path $root 'build-win32\background-logs'
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
 $stdout = Join-Path $logDirectory 'stdout.log'
@@ -36,7 +41,7 @@ Get-CimInstance Win32_Process -Filter "Name = '$processName.exe'" |
 
 if ($InteractiveDesktop) {
     $process = Start-Process -FilePath $resolvedExecutable `
-        -ArgumentList $GameArguments -WorkingDirectory $root `
+        -ArgumentList $GameArguments -WorkingDirectory $resolvedWorkingDirectory `
         -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 } else {
@@ -48,8 +53,8 @@ if ($InteractiveDesktop) {
         '-File', (Join-Path $PSScriptRoot 'launch-on-hidden-desktop.ps1'),
         '-Executable', $resolvedExecutable,
         '-ArgumentsBase64', $encodedArguments,
-        '-WorkingDirectory', $root
-    ) -WorkingDirectory $root -WindowStyle Hidden -PassThru `
+        '-WorkingDirectory', $resolvedWorkingDirectory
+    ) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput $launcherStdout `
         -RedirectStandardError $launcherStderr
 
@@ -76,14 +81,14 @@ $audioWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass',
     '-File', (Join-Path $PSScriptRoot 'mute-process-audio.ps1'),
     '-ProcessId', $process.Id, '-Continuous', '-AllowNoSession'
-) -WorkingDirectory $root -WindowStyle Hidden -PassThru `
+) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
     -RedirectStandardOutput $muteStdout -RedirectStandardError $muteStderr
 
 $windowWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass',
     '-File', (Join-Path $PSScriptRoot 'hide-process-windows.ps1'),
     '-ProcessId', $process.Id, '-PollMilliseconds', '25'
-) -WorkingDirectory $root -WindowStyle Hidden -PassThru `
+) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
     -RedirectStandardOutput $windowStdout -RedirectStandardError $windowStderr
 
 Write-Output $process.Id

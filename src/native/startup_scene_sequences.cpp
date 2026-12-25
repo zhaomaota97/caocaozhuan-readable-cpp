@@ -14,6 +14,7 @@
 #include <caocao/native/palette_loading.hpp>
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
@@ -22,6 +23,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -183,6 +185,15 @@ const char* native_text(std::uint32_t value) noexcept {
   return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(value));
 }
 
+void trace_startup_stage(unsigned stage) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  std::fputc('|', stderr);
+  std::fputc('S', stderr);
+  std::fputc(static_cast<int>('A' + stage - 1U), stderr);
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
+
 }  // namespace
 
 StartupSceneDependencies& startup_scene_dependencies() noexcept {
@@ -300,31 +311,50 @@ void __cdecl present_startup_title() noexcept {
 std::uint32_t __cdecl initialize_startup_scene_run() noexcept {
   auto& access = startup_scene_dependencies();
 
+  trace_startup_stage(1U);
   access.control_audio(0U);
+  trace_startup_stage(2U);
   access.apply_global_mode(
       native_pointer(0x004AC63CU), nullptr, 0U);
+  trace_startup_stage(3U);
   access.size_window_startup_scene_dependencies(
       access.screen_first, access.screen_second - 0x28U, 1U);
+  trace_startup_stage(4U);
   access.renderer_reset();
+  trace_startup_stage(5U);
   access.initialize_renderer(
       native_pointer(0x004BCBC4U), nullptr);
+  trace_startup_stage(6U);
   access.initialize_scene_startup_scene_dependencies();
+  trace_startup_stage(7U);
   access.initialize_buffers();
+  trace_startup_stage(8U);
   access.configure_sequence(0U, 2U);
   access.finish_frame();
+  trace_startup_stage(9U);
   access.load_marker_resource();
+  trace_startup_stage(10U);
   access.reset_message_state(
       native_pointer(0x00497FB0U), nullptr);
+  trace_startup_stage(11U);
   access.set_scene_mode(1U);
+  trace_startup_stage(12U);
   access.initialize_menu(0U);
+  trace_startup_stage(13U);
   access.bind_resources();
+  trace_startup_stage(14U);
   access.prepare_render(0U);
+  trace_startup_stage(15U);
   access.start_audio();
   access.control_audio(0U);
   access.configure_attract_audio();
+  trace_startup_stage(16U);
   access.present_logo();
+  trace_startup_stage(17U);
   access.configure_startup_audio();
+  trace_startup_stage(18U);
   access.present_title();
+  trace_startup_stage(19U);
   return 1U;
 }
 

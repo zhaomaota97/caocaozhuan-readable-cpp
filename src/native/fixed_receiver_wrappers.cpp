@@ -12,6 +12,7 @@
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/object_storage_initialization.hpp>
 #include <caocao/native/palette_transition.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/sequence_object_lifecycle.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
@@ -25,12 +26,25 @@
 #include <caocao/native/window_transition.hpp>
 
 #include <cstdint>
+#include <cstdio>
 #include <windows.h>
 
 namespace caocao::native {
 void __fastcall release_memory_holder(void* holder) noexcept;
 
 namespace {
+
+void trace_runtime_step(unsigned step) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  std::fputc('|', stderr);
+  std::fputc('R', stderr);
+  if (step >= 10U) {
+    std::fputc(static_cast<int>('0' + step / 10U), stderr);
+  }
+  std::fputc(static_cast<int>('0' + step % 10U), stderr);
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
 
 void run_renderer_finalize_no_op() noexcept {
   empty_cdecl_invoke_slot_1();
@@ -429,21 +443,31 @@ std::uint32_t __cdecl release_final_memory_holders() noexcept {
 
 std::uint32_t __cdecl release_memory_holders() noexcept {
   auto& hooks = fixed_receiver_wrapper_dependencies();
+  trace_runtime_step(20U);
   auto result = hooks.release_fixed_receiver_wrapper_dependencies_slot_1(
       fixed_receiver(0x004AF478U), nullptr);
+  trace_runtime_step(21U);
   result = hooks.release_fixed_receiver_wrapper_dependencies_slot_2(
       fixed_receiver(0x004A1110U), nullptr);
+  trace_runtime_step(22U);
   result = hooks.release_fixed_receiver_wrapper_dependencies_slot_3(
       fixed_receiver(0x004AAB68U), nullptr);
+  trace_runtime_step(23U);
   result = hooks.release_fixed_receiver_wrapper_dependencies_slot_4(
       fixed_receiver(0x004AF4A8U), nullptr);
+  trace_runtime_step(24U);
   result = hooks.release_fixed_receiver_wrapper_dependencies_slot_5(
       fixed_receiver(0x004AE4C8U), nullptr);
+  trace_runtime_step(25U);
   result = hooks.release_fixed_receiver_wrapper_dependencies_slot_6(
       fixed_receiver(0x004AF490U), nullptr);
+  trace_runtime_step(26U);
   result = hooks.release_fixed_receiver_wrapper_dependencies_slot_7(
       fixed_receiver(0x004AEB50U), nullptr);
-  return release_final_memory_holders();
+  trace_runtime_step(27U);
+  result = release_final_memory_holders();
+  trace_runtime_step(28U);
+  return result;
 }
 
 std::uint32_t __cdecl release_renderer_state(
@@ -466,22 +490,30 @@ std::uint32_t __cdecl destroy_game_runtime(
   auto& hooks = fixed_receiver_wrapper_dependencies();
   const auto window = static_cast<std::uint32_t>(game_window_handle());
 
+  trace_runtime_step(1U);
   auto result = hooks.update_fixed_receiver_wrapper_dependencies_slot_1(
       fixed_receiver(0x004B6A98U), nullptr, 0U);
+  trace_runtime_step(2U);
   result = hooks.update_fixed_receiver_wrapper_dependencies_slot_2(
       fixed_receiver(0x004B6BC0U), nullptr, 0U);
+  trace_runtime_step(3U);
   result = hooks.update_menu(0U);
+  trace_runtime_step(4U);
   result = hooks.clear_fixed_fixed_receiver_wrapper_dependencies(
       fixed_receiver(0x00496F38U), nullptr);
+  trace_runtime_step(5U);
   result = hooks.finish_window_palette();
+  trace_runtime_step(6U);
   result = hooks.query_mode_three();
   if (result != 0U) {
     result = hooks.restore_normal_window();
   }
   result = hooks.close_fixed_dialogs(
       fixed_receiver(0x00496F38U), nullptr);
+  trace_runtime_step(7U);
   result = hooks.restore_window_layout();
   result = hooks.hide_child_windows();
+  trace_runtime_step(8U);
   result = hooks.close_fixed_fixed_receiver_wrapper_dependencies(
       fixed_receiver(0x004B69B8U), nullptr);
   result = hooks.close_cd_fixed(
@@ -489,15 +521,19 @@ std::uint32_t __cdecl destroy_game_runtime(
   result = hooks.stop_fixed_sound(
       fixed_receiver(0x004B69B0U), nullptr);
   result = hooks.close_fixed_video(window);
+  trace_runtime_step(9U);
   if (mode != 0U) {
     result = hooks.restore_logo();
   }
+  trace_runtime_step(10U);
   result = release_memory_holders();
+  trace_runtime_step(11U);
   result = hooks.kill_timer(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)), 999U);
   result = hooks.release_renderer_surfaces();
   result = hooks.destroy_window(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)));
+  trace_runtime_step(12U);
   return hooks.exit_game(0U);
 }
 

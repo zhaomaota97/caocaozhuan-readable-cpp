@@ -15,17 +15,16 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
-#include <cstring>
 
 namespace caocao::native {
+
+void set_game_window_handle(std::uintptr_t handle) noexcept;
+
 namespace {
 
 constexpr std::uintptr_t kWindowClassName = 0x0048E848U;
 constexpr std::uintptr_t kWindowMenuName = 0x0048E980U;
 constexpr std::uintptr_t kCursorHolder = 0x00497FB0U;
-constexpr std::uintptr_t kApplicationInstanceSlot = 0x004B6A60U;
-constexpr std::uintptr_t kGameWindowSlot = 0x004B6A68U;
 constexpr std::uintptr_t kAlreadyRunningMessage = 0x0048E958U;
 constexpr std::uintptr_t kColorDepthMessage = 0x0048E964U;
 constexpr std::uintptr_t kScreenSizeMessage = 0x0048E988U;
@@ -122,12 +121,6 @@ std::uintptr_t __stdcall system_set_timer(
 
 ApplicationWindowState state = {nullptr, nullptr, 640, 480};
 
-void store_native_handle(std::uintptr_t address, void* handle) noexcept {
-  const auto value = static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(handle));
-  std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
-}
-
 constexpr MainWindowCreationDependencies kDefaultDependencies = {
     &system_find_window,
     &system_is_iconic,
@@ -196,9 +189,6 @@ std::uint32_t __stdcall create_main_window(
   const auto* const class_name =
       reinterpret_cast<const char*>(kWindowClassName);
   void* const existing = hooks.find_window(class_name, nullptr);
-  std::fprintf(stderr, "readable-window existing=%p class=%p\n", existing,
-               static_cast<const void*>(class_name));
-  std::fflush(stderr);
   if (existing != nullptr) {
     activate_existing_window(existing);
     return 0;
@@ -207,15 +197,11 @@ std::uint32_t __stdcall create_main_window(
   state.application_instance = instance;
   set_program_instance_handle(
       reinterpret_cast<std::uintptr_t>(instance));
-  store_native_handle(kApplicationInstanceSlot, instance);
   void* const context = hooks.get_device_context(nullptr);
   if (context != nullptr) {
     const auto bits = hooks.get_device_caps(context, 12);
     (void)hooks.release_device_context(nullptr, context);
     if (bits < 8) {
-      std::fprintf(stderr, "readable-window color-bits=%ld\n",
-                   static_cast<long>(bits));
-      std::fflush(stderr);
       hooks.show_error(reinterpret_cast<const char*>(kColorDepthMessage));
       return 0;
     }
@@ -236,19 +222,12 @@ std::uint32_t __stdcall create_main_window(
         class_name,
     };
     const auto class_result = hooks.register_class(&definition) & 0xFFFFU;
-    std::fprintf(stderr, "readable-window register-class=%u error=%lu\n",
-                 static_cast<unsigned>(class_result),
-                 static_cast<unsigned long>(GetLastError()));
-    std::fflush(stderr);
     if (class_result == 0U) return 0;
   }
 
   std::int32_t screen_width = 0;
   std::int32_t screen_height = 0;
   hooks.query_work_area(screen_width, screen_height);
-  std::fprintf(stderr, "readable-window work-area=%ldx%ld\n",
-               static_cast<long>(screen_width), static_cast<long>(screen_height));
-  std::fflush(stderr);
   if (screen_width < kMinimumClientWidth ||
       screen_height < kMinimumClientHeight) {
     hooks.show_error(reinterpret_cast<const char*>(kScreenSizeMessage));
@@ -265,10 +244,8 @@ std::uint32_t __stdcall create_main_window(
   state.main_window = hooks.create_window(
       0U, class_name, class_name, kWindowStyle, kUseDefault, kUseDefault,
       kUseDefault, kUseDefault, nullptr, nullptr, instance, nullptr);
-  store_native_handle(kGameWindowSlot, state.main_window);
-  std::fprintf(stderr, "readable-window create=%p error=%lu\n", state.main_window,
-               static_cast<unsigned long>(GetLastError()));
-  std::fflush(stderr);
+  set_game_window_handle(
+      reinterpret_cast<std::uintptr_t>(state.main_window));
   if (state.main_window == nullptr) return 0;
 
   ApplicationWindowRectangle work_area{};
@@ -294,19 +271,11 @@ std::uint32_t __stdcall create_main_window(
 
   if (hooks.load_cursors(
           reinterpret_cast<void*>(kCursorHolder), nullptr) == 0U) {
-    std::fprintf(stderr, "readable-window load-cursors failed\n");
-    std::fflush(stderr);
     return 0;
   }
   const auto resource_result = hooks.setup_resources(state.application_instance);
-  std::fprintf(stderr, "readable-window setup-resources=%lu\n",
-               static_cast<unsigned long>(resource_result));
-  std::fflush(stderr);
   if (resource_result == 0U) return 0;
   const auto session_result = hooks.initialize_session(state.main_window);
-  std::fprintf(stderr, "readable-window initialize-session=%ld\n",
-               static_cast<long>(session_result));
-  std::fflush(stderr);
   if (session_result != 0) return 0;
   (void)hooks.set_timer(state.main_window, 999U, 500U, nullptr);
   return 1U;

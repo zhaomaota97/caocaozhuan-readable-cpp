@@ -2,6 +2,7 @@
 
 #include <caocao/native/main_window_creation.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/window_class_registration.hpp>
 
 #ifndef NOMINMAX
@@ -61,6 +62,7 @@ constexpr char kSmallMapTitle[] = "\xD5\xBD\xB3\xA1\xCB\xF5\xD0\xA1\xCD\xBC";
 constexpr std::uint32_t kChildWindowStyle = 0x54000000U;
 constexpr std::uint32_t kSmallMapStyle = 0x80C80000U;
 constexpr std::int32_t kUseDefault = static_cast<std::int32_t>(0x80000000U);
+constexpr std::uintptr_t kNativeWindowTable = 0x004B5FD0U;
 
 void* __stdcall system_create_window(
     std::uint32_t extended_style, const char* class_name,
@@ -132,11 +134,15 @@ void reset_window_resource_setup_dependencies() noexcept {
 }
 
 WindowResourceSetupState& window_resource_setup_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<WindowResourceSetupState*>(
+        kNativeWindowTable);
+  }
   return state;
 }
 
 void reset_window_resource_setup_state() noexcept {
-  state = {};
+  window_resource_setup_state() = {};
 }
 
 std::uint32_t __cdecl initialize_window_resources(void* instance) noexcept {
@@ -157,7 +163,7 @@ std::uint32_t __cdecl initialize_window_resources(void* instance) noexcept {
         wrapping_negate(application.maximum_width),
         wrapping_add(point.y, application.maximum_height), kUseDefault,
         kUseDefault, application.main_window, nullptr, instance, nullptr);
-    state.windows[index] = window;
+    window_resource_setup_state().windows[index] = window;
     if (window == nullptr) {
       hooks.select_surface(0);
       return 0U;

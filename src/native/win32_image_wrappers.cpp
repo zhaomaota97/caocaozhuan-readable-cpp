@@ -1,6 +1,7 @@
 #include <caocao/native/win32_image_wrappers.hpp>
 
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -9,11 +10,106 @@
 #include <commctrl.h>
 
 #include <array>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
 
 namespace {
+
+void trace_holder_word(std::uint32_t value) noexcept {
+  constexpr char digits[] = {'0', '1', '2', '3', '4', '5', '6', '7',
+                             '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
+  for (int shift = 28; shift >= 0; shift -= 4) {
+    std::fputc(digits[(value >> shift) & 0x0FU], stderr);
+  }
+}
+
+void trace_memory_holder(const void* holder, char phase) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  const auto* fields = static_cast<const std::uint8_t*>(holder);
+  std::uint32_t size = 0;
+  std::uint32_t handle_value = 0;
+  std::uint32_t locked_value = 0;
+  std::memcpy(&size, fields + 4, sizeof(size));
+  std::memcpy(&handle_value, fields + 8, sizeof(handle_value));
+  std::memcpy(&locked_value, fields + 0x0C, sizeof(locked_value));
+  std::fputc('|', stderr);
+  std::fputc('H', stderr);
+  std::fputc(phase, stderr);
+  std::fputc(':', stderr);
+  trace_holder_word(size);
+  std::fputc(':', stderr);
+  trace_holder_word(handle_value);
+  std::fputc(':', stderr);
+  trace_holder_word(locked_value);
+  std::fputc(':', stderr);
+  trace_holder_word(fields[0x10]);
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
+
+void trace_holder_address(const void* holder) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  MEMORY_BASIC_INFORMATION information{};
+  const auto address = reinterpret_cast<std::uintptr_t>(holder);
+  const auto queried = ::VirtualQuery(
+      holder, &information, sizeof(information));
+  std::fputc('|', stderr);
+  std::fputc('Q', stderr);
+  std::fputc(':', stderr);
+  trace_holder_word(static_cast<std::uint32_t>(address));
+  std::fputc(':', stderr);
+  trace_holder_word(static_cast<std::uint32_t>(queried));
+  if (queried != 0U) {
+    std::fputc(':', stderr);
+    trace_holder_word(static_cast<std::uint32_t>(
+        reinterpret_cast<std::uintptr_t>(information.BaseAddress)));
+    std::fputc(':', stderr);
+    trace_holder_word(information.State);
+    std::fputc(':', stderr);
+    trace_holder_word(information.Protect);
+  }
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
+
+bool trace_canary_enabled() noexcept {
+  char option[2]{};
+  return readable_runtime_trace_enabled() &&
+      ::GetEnvironmentVariableA(
+          "CAOCAO_TRACE_CANARY", option, sizeof(option)) != 0U;
+}
+
+void trace_canary(const void* holder) noexcept {
+  if (!trace_canary_enabled()) return;
+  const auto* fields = static_cast<const std::uint8_t*>(holder);
+  std::uint32_t size = 0;
+  std::uint32_t locked_value = 0;
+  std::memcpy(&size, fields + 4, sizeof(size));
+  std::memcpy(&locked_value, fields + 0x0C, sizeof(locked_value));
+  const auto* bytes = reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(locked_value));
+  std::uint32_t changed = 0;
+  std::uint32_t first_changed = 0xFFFFFFFFU;
+  std::uint32_t last_changed = 0;
+  for (std::uint32_t index = 0; index < 0x10000U; ++index) {
+    if (bytes[size + index] != 0xA5U) {
+      if (first_changed == 0xFFFFFFFFU) first_changed = index;
+      last_changed = index;
+      ++changed;
+    }
+  }
+  std::fputc('|', stderr);
+  std::fputc('G', stderr);
+  trace_holder_word(changed);
+  std::fputc(':', stderr);
+  trace_holder_word(first_changed);
+  std::fputc(':', stderr);
+  trace_holder_word(last_changed);
+  std::fputc('|', stderr);
+  std::fflush(stderr);
+}
 
 std::uint32_t __stdcall system_set_dib_color_table(
     void* device_context, std::uint32_t first, std::uint32_t count,
@@ -957,22 +1053,29 @@ std::uint32_t __stdcall initialize_bitmap_info(
 
 std::uint32_t __fastcall allocate_memory_holder(
     void* holder, void*, std::uintptr_t size, std::uint8_t flags) noexcept {
+  trace_holder_address(holder);
   auto* fields = static_cast<std::uint8_t*>(holder);
   if (fields[0x10] != 0) return 0;
   std::memcpy(fields + 4, &size, sizeof(size));
   if ((flags & 7U) == 0U) return 0;
 
-  void* const memory = global_alloc_entry(0U, size);
+  const bool add_canary = trace_canary_enabled();
+  void* const memory = global_alloc_entry(
+      0U, size + (add_canary ? 0x10000U : 0U));
   std::memcpy(fields + 8, &memory, sizeof(memory));
   if (memory == nullptr) return 0;
   void* const locked = global_lock_entry(memory);
   std::memcpy(fields + 0x0c, &locked, sizeof(locked));
   fields[0x10] = 1;
+  if (add_canary && locked != nullptr) {
+    std::memset(static_cast<std::uint8_t*>(locked) + size, 0xA5, 0x10000U);
+  }
   return 1;
 }
 
 void __fastcall release_memory_holder(void* holder) noexcept {
   auto* fields = static_cast<std::uint8_t*>(holder);
+  trace_canary(holder);
   if (fields[0x10] == 1) {
     void* memory = nullptr;
     std::memcpy(&memory, fields + 8, sizeof(memory));

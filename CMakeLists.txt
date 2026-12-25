@@ -829,8 +829,16 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
   target_link_options(caocao_readable_remake PRIVATE
     /BASE:0x00400000
     /DYNAMICBASE:NO
+    /ENTRY:mainCRTStartup
+    /SUBSYSTEM:WINDOWS
     /MAP)
   target_link_libraries(caocao_readable_remake PRIVATE caocao_readable_host)
+  add_custom_command(TARGET caocao_readable_remake POST_BUILD
+    COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+      -File ${CMAKE_CURRENT_SOURCE_DIR}/tools/patch-pe-windows-versions.ps1
+      -Executable $<TARGET_FILE:caocao_readable_remake>
+      -Major 4 -Minor 0
+    VERBATIM)
 endif()
 
 include(CTest)

@@ -1,5 +1,6 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <algorithm>
@@ -16,8 +17,35 @@ std::array<std::uint8_t, kWindowLayoutObjectSize>
     window_rectangle_window_frame_bounds{};
 std::uint32_t window_width_reset_window_layout = 0x280U;
 std::uint32_t window_height_reset_window_layout = 0x1e0U;
-std::uint32_t game_window_storage = 0;
 NativeWindowRectangle window_rectangle_window_layout_snapshot{};
+
+constexpr std::uintptr_t kNativeLayoutObject = 0x004B4250U;
+constexpr std::uintptr_t kNativeWidthLimit = 0x0048E858U;
+constexpr std::uintptr_t kNativeHeightLimit = 0x0048E85CU;
+
+std::array<std::uint8_t, kWindowLayoutObjectSize>&
+window_layout_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t,
+                                         kWindowLayoutObjectSize>*>(
+        kNativeLayoutObject);
+  }
+  return window_rectangle_window_frame_bounds;
+}
+
+std::uint32_t& width_limit_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeWidthLimit);
+  }
+  return window_width_reset_window_layout;
+}
+
+std::uint32_t& height_limit_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeHeightLimit);
+  }
+  return window_height_reset_window_layout;
+}
 
 constexpr std::array<char, 8> window_title{
     '\xc8', '\xfd', '\xb9', '\xfa', '\xd6', '\xbe', '\xb2', '\xdc'};
@@ -71,10 +99,10 @@ std::int32_t centered_offset(std::int32_t available,
 
 void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
   std::copy(state.rectangle_run.begin(), state.rectangle_run.end(),
-            window_rectangle_window_frame_bounds.begin());
-  window_width_reset_window_layout = state.width_window_layout_snapshot;
-  window_height_reset_window_layout = state.height_window_layout_snapshot;
-  game_window_storage = state.game_window;
+            window_layout_storage().begin());
+  width_limit_storage() = state.width_window_layout_snapshot;
+  height_limit_storage() = state.height_window_layout_snapshot;
+  set_game_window_handle(state.game_window);
   set_active_window_handle(state.size_window_window_layout_snapshot);
   window_rectangle_window_layout_snapshot = {
       state.rectangle_set_window_layout_state.left, state.rectangle_set_window_layout_state.top,
@@ -83,11 +111,11 @@ void set_window_layout_state(const WindowLayoutSnapshot& state) noexcept {
 
 WindowLayoutSnapshot window_layout_snapshot() noexcept {
   WindowLayoutSnapshot result{};
-  std::copy_n(window_rectangle_window_frame_bounds.begin(), 0x54U,
+  std::copy_n(window_layout_storage().begin(), 0x54U,
               result.rectangle_run.begin());
-  result.width_window_layout_snapshot = window_width_reset_window_layout;
-  result.height_window_layout_snapshot = window_height_reset_window_layout;
-  result.game_window = game_window_storage;
+  result.width_window_layout_snapshot = width_limit_storage();
+  result.height_window_layout_snapshot = height_limit_storage();
+  result.game_window = static_cast<std::uint32_t>(game_window_handle());
   result.size_window_window_layout_snapshot =
       static_cast<std::uint32_t>(active_window_handle());
   result.rectangle_set_window_layout_state = {
@@ -97,23 +125,24 @@ WindowLayoutSnapshot window_layout_snapshot() noexcept {
 }
 
 void* window_layout_object() noexcept {
-  return window_rectangle_window_frame_bounds.data();
+  return window_layout_storage().data();
 }
 
 void set_window_layout_origin(std::int32_t x,
                                      std::int32_t y) noexcept {
-  auto* rectangle = window_rectangle_window_frame_bounds.data();
+  auto* rectangle = window_layout_storage().data();
   store_u32_set_window_layout_origin_slot_1(rectangle, static_cast<std::uint32_t>(x));
   store_u32_set_window_layout_origin_slot_2(rectangle, static_cast<std::uint32_t>(y));
 }
 
 NativeWindowRectangle* window_frame_bounds(
     NativeWindowRectangle* output) noexcept {
+  auto& layout = window_layout_storage();
   const auto first_metric = get_get_system_metrics_entry()(0x37);
   const auto second_metric = get_get_system_metrics_entry()(4);
   const auto frame_extra = wrapping_add(
       wrapping_add(first_metric, second_metric),
-      signed_value(field_u32_default_camera_y_slot_1(window_rectangle_window_frame_bounds.data())));
+      signed_value(field_u32_default_camera_y_slot_1(layout.data())));
 
   NativeWindowRectangle work_area{};
   get_system_parameters_info_entry()(0x30, 0, &work_area, 0);
@@ -124,22 +153,22 @@ NativeWindowRectangle* window_frame_bounds(
   const auto vertical_limit = clamp_minimum(work_height, 0x1e0);
 
   const auto configured_width = signed_value(
-      field_u32_window_frame_bounds_slot_1(window_rectangle_window_frame_bounds.data()));
+      field_u32_window_frame_bounds_slot_1(layout.data()));
   const auto configured_height = signed_value(
-      field_u32_window_frame_bounds_slot_2(window_rectangle_window_frame_bounds.data()));
+      field_u32_window_frame_bounds_slot_2(layout.data()));
   const auto layout_width = signed_minimum(
       signed_minimum(configured_width, horizontal_limit), 0x500);
   const auto layout_height = signed_minimum(
       signed_minimum(configured_height, vertical_limit), 0x400);
 
   const auto grid_width = signed_minimum(
-      signed_value(field_u32_initialize_map_render(window_rectangle_window_frame_bounds.data())),
+      signed_value(field_u32_initialize_map_render(layout.data())),
       grid_floor(layout_width));
   const auto available_height = wrapping_subtract(layout_height, frame_extra);
   const auto grid_height = wrapping_add(
       frame_extra,
       signed_minimum(
-          signed_value(field_u32_initialize_map_window(window_rectangle_window_frame_bounds.data())),
+          signed_value(field_u32_initialize_map_window(layout.data())),
           grid_floor(available_height)));
 
   NativeWindowRectangle adjusted{};
@@ -167,11 +196,12 @@ NativeWindowRectangle* window_frame_bounds(
 
 NativeWindowRectangle* auxiliary_frame_bounds(
     NativeWindowRectangle* output) noexcept {
+  auto& layout = window_layout_storage();
   const auto first_metric = get_get_system_metrics_entry()(0x37);
   const auto second_metric = get_get_system_metrics_entry()(4);
   auto frame_extra = wrapping_add(
       wrapping_add(first_metric, second_metric),
-      signed_value(field_u32_default_camera_y_slot_1(window_rectangle_window_frame_bounds.data())));
+      signed_value(field_u32_default_camera_y_slot_1(layout.data())));
   const auto screen_height = get_get_system_metrics_entry()(1);
   const auto available_height = wrapping_subtract(screen_height, frame_extra);
   frame_extra = wrapping_add(
@@ -189,7 +219,7 @@ void restore_window_frame() noexcept {
   NativeWindowRectangle auxiliary{};
   auxiliary_frame_bounds(&auxiliary);
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_storage));
+      game_window_handle());
   const auto size_window = reinterpret_cast<void*>(
       active_window_handle());
   if (get_is_iconic_entry()(game_window) != 0) {
@@ -221,13 +251,13 @@ void restore_window_frame() noexcept {
 void maximize_game_window() noexcept {
   get_show_window_entry()(
       reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(game_window_storage)),
+          game_window_handle()),
       3);
 }
 
 void set_game_window_border(std::int32_t enabled) noexcept {
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_storage));
+      game_window_handle());
   auto style = get_get_window_long_entry()(game_window, -16);
   if (enabled == 0) {
     style = static_cast<std::int32_t>(static_cast<std::uint32_t>(style) &
@@ -255,7 +285,7 @@ void set_game_window_border(std::int32_t enabled) noexcept {
 }
 
 void preserve_window_layout_extents() noexcept {
-  auto* rectangle = window_rectangle_window_frame_bounds.data();
+  auto* rectangle = window_layout_storage().data();
   store_u32_default_set_field_14(rectangle, field_u32_default_width(rectangle));
   store_u32_default_set_field_18(rectangle, field_u32_default_height(rectangle));
 }
@@ -263,12 +293,13 @@ void preserve_window_layout_extents() noexcept {
 void* choose_window_placement(void* window,
                                      void* placement) noexcept {
   auto* output = static_cast<std::int32_t*>(placement);
-  if (field_u32_default_mode(window_rectangle_window_frame_bounds.data()) == 0) {
+  auto& layout = window_layout_storage();
+  if (field_u32_default_mode(layout.data()) == 0) {
     NativeWindowRectangle adjusted{};
     adjusted.right = static_cast<std::int32_t>(
-        field_u32_default_width(window_rectangle_window_frame_bounds.data()) - 1U);
+        field_u32_default_width(layout.data()) - 1U);
     adjusted.bottom = static_cast<std::int32_t>(
-        field_u32_default_height(window_rectangle_window_frame_bounds.data()) - 1U);
+        field_u32_default_height(layout.data()) - 1U);
     const auto style = get_get_window_long_entry()(window, -16);
     get_adjust_window_rect_entry()(&adjusted, static_cast<std::uint32_t>(style),
                                    1);
@@ -300,7 +331,9 @@ void* choose_window_placement(void* window,
 
 void constrain_window_layout(std::int32_t x,
                                     std::int32_t y) noexcept {
-  auto* rectangle = window_rectangle_window_frame_bounds.data();
+  auto* rectangle = window_layout_storage().data();
+  const auto width_limit = width_limit_storage();
+  const auto height_limit = height_limit_storage();
   const auto left = static_cast<std::int32_t>((x / 0x30) * 0x30);
   const auto wrapped_y = std::bit_cast<std::int32_t>(
       static_cast<std::uint32_t>(y) - 0x28U);
@@ -316,17 +349,17 @@ void constrain_window_layout(std::int32_t x,
   store_u32_constrain_window_layout_slot_2(rectangle, 0U);
   store_u32_constrain_window_layout_slot_3(rectangle, 0U);
   store_u32_constrain_window_layout_slot_1(rectangle, 0U);
-  store_u32_handle_window_size_message_slot_1(rectangle, window_width_reset_window_layout);
+  store_u32_handle_window_size_message_slot_1(rectangle, width_limit);
 
-  const auto limited_bottom = signed_value(window_height_reset_window_layout) < y
-                                  ? window_height_reset_window_layout
+  const auto limited_bottom = signed_value(height_limit) < y
+                                  ? height_limit
                                   : static_cast<std::uint32_t>(y);
   store_u32_handle_window_size_message_slot_2(rectangle, limited_bottom - 0x28U);
 }
 
 void reset_window_layout() noexcept {
   const auto game_window = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window_storage));
+      game_window_handle());
   if (get_is_iconic_entry()(game_window) != 0) {
     get_show_window_entry()(game_window, 9);
   }
@@ -334,24 +367,26 @@ void reset_window_layout() noexcept {
     get_send_message_entry()(game_window, 0x112U, 0xf120U, 0);
   }
 
-  auto* rectangle = window_rectangle_window_frame_bounds.data();
+  auto* rectangle = window_layout_storage().data();
+  const auto width_limit = width_limit_storage();
+  const auto height_limit = height_limit_storage();
   store_u32_default_store_origin_x(rectangle, 0U);
   store_u32_default_store_origin_y(rectangle, 0U);
   const auto initial_width = field_u32_window_frame_bounds_slot_1(rectangle);
   store_u32_constrain_window_layout_slot_4(
-      rectangle, signed_value(window_width_reset_window_layout) < signed_value(initial_width)
-                     ? window_width_reset_window_layout
+      rectangle, signed_value(width_limit) < signed_value(initial_width)
+                     ? width_limit
                      : initial_width);
   const auto initial_height = field_u32_window_frame_bounds_slot_2(rectangle);
   store_u32_constrain_window_layout_slot_5(
       rectangle,
-      signed_value(window_height_reset_window_layout) < signed_value(initial_height)
-          ? window_height_reset_window_layout
+      signed_value(height_limit) < signed_value(initial_height)
+          ? height_limit
           : initial_height);
-  store_u32_constrain_window_layout_slot_6(rectangle, window_width_reset_window_layout);
-  store_u32_constrain_window_layout_slot_7(rectangle, window_height_reset_window_layout);
-  store_u32_handle_window_size_message_slot_1(rectangle, window_width_reset_window_layout);
-  store_u32_handle_window_size_message_slot_2(rectangle, window_height_reset_window_layout - 0x28U);
+  store_u32_constrain_window_layout_slot_6(rectangle, width_limit);
+  store_u32_constrain_window_layout_slot_7(rectangle, height_limit);
+  store_u32_handle_window_size_message_slot_1(rectangle, width_limit);
+  store_u32_handle_window_size_message_slot_2(rectangle, height_limit - 0x28U);
   store_u32_constrain_window_layout_slot_1(rectangle, 0U);
 
   const auto style = get_get_window_long_entry()(game_window, -16);
