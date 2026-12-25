@@ -5,6 +5,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_text.hpp>
@@ -37,6 +38,8 @@ void __fastcall unused_method_value(
 void unused_audio_config(
     std::uint32_t, std::uint32_t, std::uint32_t,
     std::uint32_t, std::uint32_t) noexcept {}
+
+constexpr std::uintptr_t kNativeSceneAvailable = 0x0048E7D0U;
 
 void __cdecl post_native_left_click() noexcept {
   (void)get_send_message_entry()(
@@ -146,6 +149,13 @@ TitleSceneExitDependencies title_exit_dependencies = {
 
 std::uint32_t scene_available = 0;
 
+std::uint32_t& scene_available_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeSceneAvailable);
+  }
+  return scene_available;
+}
+
 }  // namespace
 
 StartupTitleSceneDependencies& startup_title_scene_dependencies() noexcept {
@@ -192,7 +202,7 @@ void reset_title_scene_exit_dependencies() noexcept {
 }
 
 std::uint32_t& title_scene_available() noexcept {
-  return scene_available;
+  return scene_available_storage();
 }
 
 std::uint32_t __cdecl execute_title_menu_action(
@@ -285,7 +295,7 @@ void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
 }
 
 void __cdecl exit_title_scene(std::uint32_t mode) noexcept {
-  if (scene_available == 0U) return;
+  if (scene_available_storage() == 0U) return;
 
   auto& access = title_scene_exit_dependencies();
   access.pump_mouse();

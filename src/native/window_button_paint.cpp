@@ -2,6 +2,7 @@
 
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_paint_runtime.hpp>
 #include <caocao/native/window_transition.hpp>
@@ -15,6 +16,8 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kNativeFocusWindow = 0x004B68F8U;
 
 std::int32_t __stdcall system_get_window_long(
     void* window, std::int32_t index) noexcept {
@@ -123,12 +126,19 @@ void __cdecl system_play_activation_sound() noexcept {
 
 void* focus_window = nullptr;
 
-void* __cdecl system_get_focus_window() noexcept {
+void*& focus_window_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeFocusWindow);
+  }
   return focus_window;
 }
 
+void* __cdecl system_get_focus_window() noexcept {
+  return focus_window_storage();
+}
+
 void __cdecl system_set_focus_window(void* window) noexcept {
-  focus_window = window;
+  focus_window_storage() = window;
 }
 
 const WindowButtonPaintDependencies kDefaultDependencies{
@@ -184,7 +194,7 @@ window_button_paint_dependencies() noexcept {
 
 void reset_window_button_paint_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  focus_window = nullptr;
+  focus_window_storage() = nullptr;
 }
 
 void __cdecl draw_window_button(

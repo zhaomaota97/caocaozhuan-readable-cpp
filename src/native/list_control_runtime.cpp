@@ -4,6 +4,7 @@
 #include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_teardown_chain.hpp>
 
@@ -22,12 +23,52 @@ namespace {
 
 constexpr std::uint32_t kActionTableBase = 0x004AE4E0U;
 constexpr std::uint32_t kActionTableStride = 0x3CU;
+constexpr std::uintptr_t kNativeListWindow = 0x004B601CU;
+constexpr std::uintptr_t kNativeMainWindow = 0x004B6A68U;
+constexpr std::uintptr_t kNativeTracker = 0x004B68E8U;
+constexpr std::uintptr_t kNativeImageList = 0x004B68D0U;
+constexpr std::uintptr_t kNativeImageListCount = 0x004B68D4U;
 
 void* list_window = nullptr;
 void* main_window_settings_dialog_state = nullptr;
 void* tracker = nullptr;
 void* image_list = nullptr;
 std::int32_t image_list_count = 0;
+
+void*& list_window_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeListWindow);
+  }
+  return list_window;
+}
+
+void*& main_window_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeMainWindow);
+  }
+  return main_window_settings_dialog_state;
+}
+
+void*& tracker_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeTracker);
+  }
+  return tracker;
+}
+
+void*& image_list_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeImageList);
+  }
+  return image_list;
+}
+
+std::int32_t& image_list_count_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::int32_t*>(kNativeImageListCount);
+  }
+  return image_list_count;
+}
 
 std::uint32_t __fastcall default_draw_state(
     void* receiver, void* unused_edx, std::uint32_t device_context,
@@ -131,35 +172,35 @@ void reset_list_control_runtime_dependencies() noexcept {
 }
 
 void set_list_control_window(void* window) noexcept {
-  list_window = window;
+  list_window_storage() = window;
 }
 
 void* list_control_window_default_list_window() noexcept {
-  return list_window;
+  return list_window_storage();
 }
 
 void set_list_control_main_window(void* window) noexcept {
-  main_window_settings_dialog_state = window;
+  main_window_storage() = window;
 }
 
 void* list_control_main_window() noexcept {
-  return main_window_settings_dialog_state;
+  return main_window_storage();
 }
 
 void* list_control_tracker() noexcept {
-  return tracker;
+  return tracker_storage();
 }
 
 void set_list_control_tracker(void* value) noexcept {
-  tracker = value;
+  tracker_storage() = value;
 }
 
 void set_list_control_image_list(void* value) noexcept {
-  image_list = value;
+  image_list_storage() = value;
 }
 
 std::int32_t& list_control_image_list_count() noexcept {
-  return image_list_count;
+  return image_list_count_storage();
 }
 
 std::uint32_t __fastcall paint_list_control(
@@ -182,9 +223,9 @@ std::uint32_t __fastcall list_control_table_byte(
 
 std::uint32_t list_control_lookup(std::uint32_t key) noexcept {
   std::uint32_t output = 0;
-  if (tracker == nullptr ||
+  if (tracker_storage() == nullptr ||
       list_control_runtime_dependencies().lookup_value(
-          tracker, key, &output) == 0U) {
+          tracker_storage(), key, &output) == 0U) {
     output = 0;
   }
   return output;
@@ -192,8 +233,9 @@ std::uint32_t list_control_lookup(std::uint32_t key) noexcept {
 
 void __fastcall hide_reparent_list_control(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
-  (void)hooks.show_window(list_window, 0);
-  (void)hooks.set_parent(list_window, main_window_settings_dialog_state);
+  (void)hooks.show_window(list_window_storage(), 0);
+  (void)hooks.set_parent(
+      list_window_storage(), main_window_storage());
   hooks.destroy_window_chain(receiver);
 }
 
@@ -207,11 +249,13 @@ void __fastcall destroy_list_control_window(void* receiver) noexcept {
 
 void __fastcall release_list_control_image_list(void* receiver) noexcept {
   auto& hooks = list_control_runtime_dependencies();
-  if (image_list_count > 0) {
-    --image_list_count;
-    if (image_list_count == 0) {
-      (void)hooks.destroy_image_list(image_list);
-      image_list = nullptr;
+  auto& count = image_list_count_storage();
+  auto& images = image_list_storage();
+  if (count > 0) {
+    --count;
+    if (count == 0) {
+      (void)hooks.destroy_image_list(images);
+      images = nullptr;
     }
   }
   hooks.reset_action_panel(receiver);
