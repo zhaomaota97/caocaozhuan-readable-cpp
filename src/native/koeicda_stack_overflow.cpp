@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_stack_overflow.hpp>
 
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
 
@@ -11,6 +12,16 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kNativeHeapMode = 0x10008920U;
+
+std::uint32_t& heap_mode_value(std::uint32_t* configured) noexcept {
+  if (configured == &koeicda_runtime_dependencies().heap_state.type &&
+      native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeHeapMode);
+  }
+  return *configured;
+}
 
 std::size_t __stdcall default_query(
     const void* address, KoeicdaMemoryBasicInformation* information,
@@ -82,7 +93,7 @@ int __cdecl reset_stack_overflow_guard() noexcept {
   const auto stack = reinterpret_cast<std::uintptr_t>(&stack_anchor);
   const auto target_page_value =
       (~(static_cast<std::uintptr_t>(page_size) - 1U) & stack) - page_size;
-  const std::uint32_t mode = *hooks.heap_mode;
+  const std::uint32_t mode = heap_mode_value(hooks.heap_mode);
   const auto reserved_limit_value =
       reinterpret_cast<std::uintptr_t>(information.allocation_base) +
       static_cast<std::uintptr_t>(mode != 1U ? 2U : 17U) * page_size;
