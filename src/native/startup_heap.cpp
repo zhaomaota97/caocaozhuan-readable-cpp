@@ -1,6 +1,7 @@
 #include <caocao/native/startup_heap.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <bit>
@@ -40,6 +41,14 @@ std::uint32_t reclaim_count = 0;
 std::uint32_t retry_flag = 0;
 std::uint32_t heap_vector_begin = 0;
 std::uint32_t heap_vector_end = 0;
+
+std::array<std::uint8_t, kMetadataSize>& static_metadata_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, kMetadataSize>*>(
+        kStaticMetadataAddress);
+  }
+  return static_metadata;
+}
 
 void store_u32(void* base, std::size_t offset, std::uint32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(base) + offset, &value,
@@ -81,6 +90,9 @@ void* native_pointer(std::uint32_t value) noexcept {
 void* model_pointer(std::uint32_t value) noexcept {
   if (value >= kStaticMetadataAddress &&
       value < kStaticMetadataAddress + kMetadataSize) {
+    if (native_image_is_mapped()) {
+      return native_pointer(value);
+    }
     return static_metadata.data() + (value - kStaticMetadataAddress);
   }
   return native_pointer(value);
@@ -88,6 +100,11 @@ void* model_pointer(std::uint32_t value) noexcept {
 
 std::uint32_t model_address(const void* value) noexcept {
   const auto address = reinterpret_cast<std::uintptr_t>(value);
+  if (native_image_is_mapped() &&
+      address >= kStaticMetadataAddress &&
+      address < kStaticMetadataAddress + kMetadataSize) {
+    return static_cast<std::uint32_t>(address);
+  }
   const auto static_begin =
       reinterpret_cast<std::uintptr_t>(static_metadata.data());
   if (address >= static_begin && address < static_begin + kMetadataSize) {
@@ -120,7 +137,7 @@ void release_heap_region_pointer(void* metadata) noexcept {
   if (current_metadata == metadata_model) {
     current_metadata = load_u32(metadata, 4);
   }
-  if (metadata == static_metadata.data()) {
+  if (metadata == static_metadata_storage().data()) {
     store_u32(metadata, 0x10, kUninitializedRegion);
     return;
   }
@@ -134,11 +151,12 @@ void release_heap_region_pointer(void* metadata) noexcept {
 
 void ensure_static_metadata() noexcept {
   static const bool initialized = [] {
-    store_u32(static_metadata.data(), 0x00, kStaticMetadataAddress);
-    store_u32(static_metadata.data(), 0x04, kStaticMetadataAddress);
-    store_u32(static_metadata.data(), 0x08, kStaticMetadataAddress + 0x18);
-    store_u32(static_metadata.data(), 0x0c, kStaticMetadataAddress + 0x98);
-    store_u32(static_metadata.data(), 0x10, kUninitializedRegion);
+    auto& storage = static_metadata_storage();
+    store_u32(storage.data(), 0x00, kStaticMetadataAddress);
+    store_u32(storage.data(), 0x04, kStaticMetadataAddress);
+    store_u32(storage.data(), 0x08, kStaticMetadataAddress + 0x18);
+    store_u32(storage.data(), 0x0c, kStaticMetadataAddress + 0x98);
+    store_u32(storage.data(), 0x10, kUninitializedRegion);
     current_metadata = kStaticMetadataAddress;
     reclaim_count = 0;
     retry_flag = 0;
@@ -148,7 +166,7 @@ void ensure_static_metadata() noexcept {
 }
 
 void release_dynamic_metadata(void* metadata) noexcept {
-  if (metadata != static_metadata.data()) {
+  if (metadata != static_metadata_storage().data()) {
     HeapFree(private_heap, 0, metadata);
   }
 }
@@ -176,8 +194,9 @@ void initialize_page_headers(void* region) noexcept {
 std::uint32_t initialize_private_heap() noexcept {
   ensure_static_metadata();
 
-  void* metadata = static_metadata.data();
-  if (load_u32(static_metadata.data(), 0x10) != kUninitializedRegion) {
+  auto& static_storage = static_metadata_storage();
+  void* metadata = static_storage.data();
+  if (load_u32(static_storage.data(), 0x10) != kUninitializedRegion) {
     metadata = HeapAlloc(private_heap, 0, kMetadataSize);
     if (metadata == nullptr) return 0;
   }
@@ -198,20 +217,20 @@ std::uint32_t initialize_private_heap() noexcept {
 
   const auto metadata_address = native_address(metadata);
   const auto metadata_model_address =
-      metadata == static_metadata.data() ? kStaticMetadataAddress
-                                         : metadata_address;
-  if (metadata == static_metadata.data()) {
-    if (load_u32(static_metadata.data(), 0) == 0) {
-      store_u32(static_metadata.data(), 0, kStaticMetadataAddress);
+      metadata == static_storage.data() ? kStaticMetadataAddress
+                                       : metadata_address;
+  if (metadata == static_storage.data()) {
+    if (load_u32(static_storage.data(), 0) == 0) {
+      store_u32(static_storage.data(), 0, kStaticMetadataAddress);
     }
-    if (load_u32(static_metadata.data(), 4) == 0) {
-      store_u32(static_metadata.data(), 4, kStaticMetadataAddress);
+    if (load_u32(static_storage.data(), 4) == 0) {
+      store_u32(static_storage.data(), 4, kStaticMetadataAddress);
     }
   } else {
-    const auto tail = load_u32(static_metadata.data(), 4);
+    const auto tail = load_u32(static_storage.data(), 4);
     store_u32(metadata, 0, kStaticMetadataAddress);
     store_u32(metadata, 4, tail);
-    store_u32(static_metadata.data(), 4, metadata_address);
+    store_u32(static_storage.data(), 4, metadata_address);
     store_u32(model_pointer(tail), 0, metadata_address);
   }
 
@@ -224,7 +243,7 @@ std::uint32_t initialize_private_heap() noexcept {
   initialize_descriptor_table(metadata);
   std::memset(region, 0, kCommitSize);
   initialize_page_headers(region);
-  return metadata == static_metadata.data() ? kStaticMetadataAddress
+  return metadata == static_storage.data() ? kStaticMetadataAddress
                                             : metadata_address;
 }
 
@@ -758,7 +777,7 @@ void free_heap_block_main(std::uint32_t block) noexcept {
 
 void reclaim_committed_pages(std::uint32_t limit) noexcept {
   ensure_static_metadata();
-  auto metadata_model = load_u32(static_metadata.data(), 4);
+  auto metadata_model = load_u32(static_metadata_storage().data(), 4);
   while (metadata_model != kStaticMetadataAddress && limit != 0) {
     void* const metadata = model_pointer(metadata_model);
     const auto previous = load_u32(metadata, 4);

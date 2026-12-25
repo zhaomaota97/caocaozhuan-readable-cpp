@@ -9,7 +9,7 @@ PaletteBlendState state{};
 
 std::uint8_t map_rgb(
     const std::uint8_t* palette, std::uint8_t color,
-    const std::array<std::uint8_t, 0x1000>& lookup) noexcept {
+    const std::uint8_t* lookup) noexcept {
   const auto offset = static_cast<std::size_t>(color) * 3U;
   const auto index =
       static_cast<std::uint32_t>(palette[offset]) * 0x100U +
@@ -22,7 +22,10 @@ std::uint8_t map_rgb(
 
 PaletteBlendState& palette_blend_state() noexcept { return state; }
 
-void reset_palette_blend_state() noexcept { state = {}; }
+void reset_palette_blend_state() noexcept {
+  state.palette_run.fill(0);
+  state.lookup_blend_indexed_bitmap.fill(0);
+}
 
 std::uint8_t nearest_palette_index(
     const std::uint8_t* rgb, const std::uint8_t* palette) noexcept {
@@ -101,7 +104,7 @@ void blend_indexed_bitmap(
       destination[index] = mask[index] == 0U
                                ? source[index]
                                : map_rgb(mask_palette, mask[index],
-                                         state.lookup_blend_indexed_bitmap);
+                                         state.lookup_blend_indexed_bitmap.data());
     }
     return;
   }
@@ -139,7 +142,8 @@ void blend_indexed_bitmap(
                        static_cast<std::uint32_t>(factor))) >> 4U;
     if (blended_weight == 0U) {
       destination[index] =
-          map_rgb(mask_palette, mask[index], state.lookup_blend_indexed_bitmap);
+          map_rgb(mask_palette, mask[index],
+                  state.lookup_blend_indexed_bitmap.data());
       continue;
     }
 
