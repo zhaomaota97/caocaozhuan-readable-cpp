@@ -3,12 +3,16 @@
 #include <caocao/native/avi_playback.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/map_picture_overlay.hpp>
 #include <caocao/native/menu_state.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/native_object.hpp>
+#include <caocao/native/object_storage_initialization.hpp>
 #include <caocao/native/palette_transition.hpp>
+#include <caocao/native/sequence_object_lifecycle.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
 #include <caocao/native/status_window_setup.hpp>
@@ -65,8 +69,34 @@ const FinalizeRendererStateDependencies kDefaultFinalizeRendererDependencies{
 FinalizeRendererStateDependencies finalize_renderer_dependencies =
     kDefaultFinalizeRendererDependencies;
 
-std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
-  return 0;
+std::uint32_t __fastcall initialize_sequence_storage_adapter(
+    void* receiver, void* unused_edx) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_sequence_storage(receiver, unused_edx)));
+}
+
+std::uint32_t __fastcall initialize_object_storage_adapter(
+    void* receiver, void* unused_edx) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_object_storage(receiver, unused_edx)));
+}
+
+std::uint32_t __fastcall draw_map_picture_overlay_adapter(
+    void* receiver, void* unused_edx) noexcept {
+  draw_map_picture_overlay(receiver, unused_edx);
+  return 0U;
+}
+
+std::uint32_t __fastcall initialize_text_composite_adapter(
+    void* receiver, void*) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_text_composite_run(receiver)));
+}
+
+std::uint32_t __fastcall destroy_text_composite_adapter(
+    void* receiver, void*) noexcept {
+  destroy_text_composite(receiver);
+  return 0U;
 }
 
 std::uint32_t __cdecl unavailable_no_arg() noexcept {
@@ -242,12 +272,12 @@ std::uint32_t __cdecl initialize_scene_layout(
 }
 
 constexpr FixedReceiverWrapperDependencies kDefaultDependencies = {
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
+    &initialize_sequence_storage_adapter,
+    &destroy_run_slot_1,
+    &initialize_object_storage_adapter,
+    &draw_map_picture_overlay_adapter,
+    &initialize_text_composite_adapter,
+    &destroy_text_composite_adapter,
     &initialize_test_terminate_default_chain,
     &stop_direct_sound_adapter,
     &destroy_native_subobject_adapter,
