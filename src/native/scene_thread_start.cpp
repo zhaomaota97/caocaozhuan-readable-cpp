@@ -1,5 +1,6 @@
 #include <caocao/native/scene_thread_start.hpp>
 
+#include <caocao/native/file_open.hpp>
 #include <caocao/native/scene_lifecycle_reset.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -8,28 +9,41 @@
 #include <cstdint>
 #include <cstring>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
-std::uint32_t __cdecl unavailable_open_file(
-    void*, const std::uint32_t*, std::uint16_t) noexcept {
-  return 0;
+std::uint32_t __cdecl open_scene_file(
+    void* handle_slot, const std::uint32_t* path,
+    std::uint16_t mode) noexcept {
+  return reinterpret_cast<NativeFileHandle*>(handle_slot)
+      ->open_file_with_retry(
+          reinterpret_cast<const char*>(path), mode);
 }
 
-std::uint32_t __stdcall unavailable_create_thread(
-    void*, std::uint32_t, void*, void*, std::uint32_t,
-    std::uint32_t*) noexcept {
-  return 0;
+std::uint32_t __stdcall create_scene_thread(
+    void* security, std::uint32_t stack_size, void* start_address,
+    void* parameter, std::uint32_t creation_flags,
+    std::uint32_t* thread_id) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      ::CreateThread(
+          static_cast<LPSECURITY_ATTRIBUTES>(security), stack_size,
+          reinterpret_cast<LPTHREAD_START_ROUTINE>(start_address), parameter,
+          creation_flags, reinterpret_cast<LPDWORD>(thread_id))));
 }
 
-int __stdcall unavailable_set_thread_priority(void*, int) noexcept {
-  return 0;
+int __stdcall set_scene_thread_priority(void* thread, int priority) noexcept {
+  return ::SetThreadPriority(static_cast<HANDLE>(thread), priority);
 }
 
 constexpr SceneThreadStartDependencies kDefaultDependencies = {
-    &unavailable_open_file,
-    &unavailable_create_thread,
-    &unavailable_set_thread_priority,
+    &open_scene_file,
+    &create_scene_thread,
+    &set_scene_thread_priority,
 };
 SceneThreadStartDependencies dependencies = kDefaultDependencies;
 
