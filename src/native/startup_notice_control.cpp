@@ -14,6 +14,11 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kFixedSceneStateBase = 0x00492F90U;
+constexpr std::uintptr_t kFollowingFixedText = 0x00496CA0U;
+static_assert(kFixedSceneStateSize ==
+              kFollowingFixedText - kFixedSceneStateBase);
+
 std::uint32_t __cdecl unavailable_dispatch(std::uint32_t) noexcept {
   return 0;
 }
@@ -39,7 +44,7 @@ constexpr StartupNoticeControlDependencies kDefaultDependencies = {
 StartupNoticeControlDependencies dependencies = kDefaultDependencies;
 std::array<char, 0x16> action_text{};
 std::array<char, 0x16> notice_text{};
-std::array<std::uint8_t, 0x3D0C> fixed_scene_state_storage{};
+std::array<std::uint8_t, kFixedSceneStateSize> fixed_scene_state_storage{};
 
 void* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
@@ -70,10 +75,11 @@ std::array<char, 0x16>& notice_text_buffer() noexcept {
   return notice_text;
 }
 
-std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept {
+std::array<std::uint8_t, kFixedSceneStateSize>& fixed_scene_state() noexcept {
   if (native_image_is_mapped()) {
-    return *reinterpret_cast<std::array<std::uint8_t, 0x3D0C>*>(
-        0x00492F90U);
+    return *reinterpret_cast<std::array<std::uint8_t,
+                                         kFixedSceneStateSize>*>(
+        kFixedSceneStateBase);
   }
   return fixed_scene_state_storage;
 }

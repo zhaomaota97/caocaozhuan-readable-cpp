@@ -1,9 +1,14 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
 namespace caocao::native {
+
+// The native fixed-scene object spans 0x00492F90 through 0x00496C9F.
+// The following fixed text buffer starts at 0x00496CA0.
+inline constexpr std::size_t kFixedSceneStateSize = 0x3D10U;
 
 using StartupNoticeCopyEntry = char* (__cdecl*)(
     char* destination, const char* source) noexcept;
@@ -35,7 +40,7 @@ std::array<char, 0x16>& notice_text_buffer() noexcept;
 // Native fixed scene state at 0x00492F90. Only the fields directly observed by
 // the reconstructed routines are represented; callers that need another
 // recovered field use its dedicated accessor at the call site.
-std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept;
+std::array<std::uint8_t, kFixedSceneStateSize>& fixed_scene_state() noexcept;
 
 // Copy an action line into the fixed 0x004A1128
 // buffer, show it through render_action_window_text and dispatch title action mode two.
