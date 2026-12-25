@@ -1,5 +1,6 @@
 #include <caocao/native/startup_io_handles.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/runtime_message_exit.hpp>
 #include <caocao/native/startup_heap.hpp>
 
@@ -17,9 +18,11 @@ namespace {
 constexpr std::uint32_t kInvalidHandle = 0xffffffffU;
 constexpr std::uint8_t kInitialMode = 0x0aU;
 constexpr std::uint32_t kFirstChunkBytes = 0x100U;
+constexpr std::uintptr_t kNativeCapacity = 0x004BD880U;
+constexpr std::uintptr_t kNativeChunks = 0x004BD780U;
 
-std::uint32_t handle_capacity_storage = 0U;
-std::array<std::uint32_t, kStartupHandleChunkCount> chunk_storage{};
+std::uint32_t private_handle_capacity = 0U;
+std::array<std::uint32_t, kStartupHandleChunkCount> private_chunks{};
 
 char* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<char*>(static_cast<std::uintptr_t>(address));
@@ -50,22 +53,38 @@ std::int32_t __stdcall default_set_handle_count(
   return ::SetHandleCount(count);
 }
 
-const StartupIoHandleDependencies kDefaultDependencies = {
-    &default_get_startup_information,
-    &default_get_file_type,
-    &default_get_standard_handle,
-    &default_set_handle_count,
-    &allocate_heap_block_main,
-    &terminate_with_runtime_message,
-    &handle_capacity_storage,
-    &chunk_storage,
-};
+std::uint32_t& capacity_storage() noexcept {
+  return native_image_is_mapped()
+             ? *reinterpret_cast<std::uint32_t*>(kNativeCapacity)
+             : private_handle_capacity;
+}
 
-StartupIoHandleDependencies dependencies = kDefaultDependencies;
+std::array<std::uint32_t, kStartupHandleChunkCount>& chunks_storage() noexcept {
+  return native_image_is_mapped()
+             ? *reinterpret_cast<
+                   std::array<std::uint32_t, kStartupHandleChunkCount>*>(
+                   kNativeChunks)
+             : private_chunks;
+}
+
+StartupIoHandleDependencies make_default_dependencies() noexcept {
+  return {
+      &default_get_startup_information,
+      &default_get_file_type,
+      &default_get_standard_handle,
+      &default_set_handle_count,
+      &allocate_heap_block_main,
+      &terminate_with_runtime_message,
+      &capacity_storage(),
+      &chunks_storage(),
+  };
+}
+
+StartupIoHandleDependencies dependencies = make_default_dependencies();
 
 StartupIoHandle* chunk_handles(std::uint32_t index) noexcept {
   return reinterpret_cast<StartupIoHandle*>(native_pointer(
-      (*dependencies.chunks)[index]));
+      (*startup_io_handle_dependencies().chunks)[index]));
 }
 
 void initialize_chunk(std::uint32_t chunk_address) noexcept {
@@ -82,30 +101,35 @@ void initialize_chunk(std::uint32_t chunk_address) noexcept {
 }  // namespace
 
 StartupIoHandleDependencies& startup_io_handle_dependencies() noexcept {
+  if (native_image_is_mapped()) {
+    dependencies.capacity = &capacity_storage();
+    dependencies.chunks = &chunks_storage();
+  }
   return dependencies;
 }
 
 void reset_startup_io_handle_dependencies() noexcept {
-  handle_capacity_storage = 0U;
-  chunk_storage.fill(0U);
-  dependencies = kDefaultDependencies;
+  private_handle_capacity = 0U;
+  private_chunks.fill(0U);
+  dependencies = make_default_dependencies();
 }
 
 StartupIoHandleSnapshot snapshot_startup_io_handles() noexcept {
-  return {*dependencies.capacity,
-          (*dependencies.capacity + kStartupHandlesPerChunk - 1U) /
+  auto& hooks = startup_io_handle_dependencies();
+  return {*hooks.capacity,
+          (*hooks.capacity + kStartupHandlesPerChunk - 1U) /
               kStartupHandlesPerChunk,
-          *dependencies.chunks};
+          *hooks.chunks};
 }
 
 const StartupIoHandle* startup_io_handle(std::uint32_t index) noexcept {
-  if (index >= *dependencies.capacity) return nullptr;
+  if (index >= *startup_io_handle_dependencies().capacity) return nullptr;
   return chunk_handles(index / kStartupHandlesPerChunk) +
          index % kStartupHandlesPerChunk;
 }
 
 void __cdecl initialize_startup_io_handles() noexcept {
-  auto& hooks = dependencies;
+  auto& hooks = startup_io_handle_dependencies();
   auto& capacity = *hooks.capacity;
   auto& chunks = *hooks.chunks;
 
