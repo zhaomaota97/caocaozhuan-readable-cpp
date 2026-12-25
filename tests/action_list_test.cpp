@@ -1,5 +1,6 @@
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_commands.hpp>
+#include <caocao/native/action_map_refresh.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/window_state.hpp>
@@ -306,6 +307,20 @@ void __fastcall set_dialog_selection(
       reinterpret_cast<std::intptr_t>(object), selector});
 }
 
+std::uint8_t __fastcall map_record_state(
+    const void*, void*) noexcept {
+  return 2U;
+}
+
+std::uint32_t __fastcall map_camera_value(
+    const void*, void*) noexcept {
+  return 0U;
+}
+
+void __fastcall map_render_region(
+    void*, void*, std::uint32_t, std::uint32_t,
+    std::uint32_t, std::uint32_t) noexcept {}
+
 void reset_trace() {
   trace = {};
   trace.rebuilt_tables[0] = {0xffffffffU};
@@ -360,6 +375,12 @@ void install_trace() {
   selection.load_unit_status = &selection_load_status;
   caocao::native::set_set_active_window_entry(
       &selection_set_active_window);
+  auto& map_refresh =
+      caocao::native::action_map_refresh_dependencies();
+  map_refresh.record_state = &map_record_state;
+  map_refresh.camera_x = &map_camera_value;
+  map_refresh.camera_y = &map_camera_value;
+  map_refresh.render_region = &map_render_region;
 }
 
 }  // namespace

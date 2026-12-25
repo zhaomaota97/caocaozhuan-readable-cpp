@@ -33,6 +33,8 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kPrimarySurface = 0;
+constexpr std::uintptr_t kNativeSelectedActionIndex = 0x004B7504U;
+constexpr std::uintptr_t kNativeActionPanelDialog = 0x004B7510U;
 
 std::int32_t __stdcall default_panel_visible(void* panel) noexcept {
   return get_is_window_visible_entry()(panel);
@@ -240,7 +242,7 @@ constexpr ActionListSelectionDependencies kDefaultSelectionDependencies = {
 
 ActionListSelectionDependencies selection_dependencies =
     kDefaultSelectionDependencies;
-std::uint32_t selected_action_index = 0;
+std::uint32_t selected_action_index_storage = 0;
 
 std::uint32_t __cdecl default_rebuild_records() noexcept {
   return rebuild_action_table();
@@ -340,7 +342,7 @@ constexpr ActionListDialogDependencies kDefaultDialogDependencies = {
 
 ActionListDialogDependencies dialog_dependencies =
     kDefaultDialogDependencies;
-void* dialog_action_panel = nullptr;
+void* dialog_action_panel_storage = nullptr;
 
 void* secondary_panel() noexcept {
   return reinterpret_cast<void*>(
@@ -405,20 +407,35 @@ void reset_action_list_selection_dependencies() noexcept {
 }
 
 void* action_panel_dialog_global() noexcept {
-  return dialog_action_panel;
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeActionPanelDialog);
+  }
+  return dialog_action_panel_storage;
 }
 
 void set_action_panel_dialog_global(void* object) noexcept {
-  dialog_action_panel = object;
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<void**>(kNativeActionPanelDialog) = object;
+    return;
+  }
+  dialog_action_panel_storage = object;
 }
 
 std::uint32_t selected_action_list_index() noexcept {
-  return selected_action_index;
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        kNativeSelectedActionIndex);
+  }
+  return selected_action_index_storage;
 }
 
 void set_selected_action_list_index(
     std::uint32_t index) noexcept {
-  selected_action_index = index;
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint32_t*>(kNativeSelectedActionIndex) = index;
+    return;
+  }
+  selected_action_index_storage = index;
 }
 
 void __cdecl send_action_panel_command() noexcept {
@@ -803,12 +820,12 @@ std::intptr_t __stdcall action_panel_dialog_proc(
   if (message == 0x110U) {
     auto* const object = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(lparam));
-    dialog_action_panel = object;
+    set_action_panel_dialog_global(object);
     return hooks.dispatch_message(
         object, nullptr, window, 0x110U, wparam, 0x402);
   }
 
-  void* const object = dialog_action_panel;
+  void* const object = action_panel_dialog_global();
   if (object != nullptr &&
       hooks.dispatch_message(
           object, nullptr, window, message, wparam, lparam) != 0) {
@@ -816,7 +833,7 @@ std::intptr_t __stdcall action_panel_dialog_proc(
   }
 
   if (message == 2U) {
-    dialog_action_panel = nullptr;
+    set_action_panel_dialog_global(nullptr);
   } else if (message == 0x111U) {
     switch (wparam & 0xffffU) {
       case 2U:
@@ -854,19 +871,21 @@ void __cdecl refresh_action_panel_redraw_action_panel_with(
 void __cdecl select_action_identity(
     std::uint32_t identity) noexcept {
   auto& hooks = action_list_dependencies();
+  auto selected = selected_action_list_index();
   if (hooks.mode_is_three() != 0U) {
     (void)hooks.rebuild_table(1U);
-    selected_action_index = hooks.find_table_index(identity);
-    if (selected_action_index == 0xffffU) {
+    selected = hooks.find_table_index(identity);
+    if (selected == 0xffffU) {
       (void)hooks.rebuild_table(0U);
-      selected_action_index = hooks.find_table_index(identity);
+      selected = hooks.find_table_index(identity);
     }
   } else {
-    selected_action_index = hooks.find_table_index(identity);
+    selected = hooks.find_table_index(identity);
   }
+  set_selected_action_list_index(selected);
 
   redraw_action_panel_with(
-      action_identity_table_word_at_index(selected_action_index));
+      action_identity_table_word_at_index(selected));
 }
 
 void __fastcall select_action_at_index(
@@ -899,8 +918,9 @@ void __fastcall select_action_at_index(
 void __cdecl toggle_action_selection(
     std::uint32_t action_index) noexcept {
   auto& hooks = action_list_dependencies();
+  auto selected = selected_action_list_index();
   if (hooks.panel_visible(secondary_panel()) == 0 ||
-      selected_action_index >= 0x200U) {
+      selected >= 0x200U) {
     return;
   }
 
@@ -912,36 +932,36 @@ void __cdecl toggle_action_selection(
     auto* const unit_record = differential_unit_record(unit_index);
     if (hooks.unit_configuration(unit_record, nullptr) == 3U) {
       if (action_identity_table_word_at_index(
-              selected_action_index) == action_index) {
-        if (selected_action_index != 0U) {
-          --selected_action_index;
+              selected) == action_index) {
+        if (selected != 0U) {
+          --selected;
         }
         (void)hooks.rebuild_table(
             hooks.unit_below_identity_limit(unit_record, nullptr) != 0U
                 ? 1U
                 : 0U);
-        action_index = action_identity_table_word_at_index(
-            selected_action_index);
+        action_index = action_identity_table_word_at_index(selected);
         if (action_index >= 0x200U) {
-          selected_action_index = 0xffffU;
+          set_selected_action_list_index(0xffffU);
           send_action_panel_command();
           return;
         }
       } else {
         const auto found = hooks.find_table_index(action_index);
-        if (found < selected_action_index) {
+        if (found < selected) {
           (void)hooks.rebuild_table(
               hooks.unit_below_identity_limit(unit_record, nullptr) != 0U
                   ? 1U
                   : 0U);
-          --selected_action_index;
+          --selected;
         }
       }
     }
   }
+  set_selected_action_list_index(selected);
 
   if (action_identity_table_word_at_index(
-          selected_action_index) == action_index) {
+          selected) == action_index) {
     select_action_identity(action_index);
   }
 }
@@ -949,7 +969,7 @@ void __cdecl toggle_action_selection(
 void __cdecl replace_action_list_with_identity(
     std::uint32_t identity) noexcept {
   seed_single_action_identity_table(identity);
-  selected_action_index = 0U;
+  set_selected_action_list_index(0U);
   refresh_action_panel_redraw_action_panel_with(identity);
 }
 
@@ -958,12 +978,13 @@ void __cdecl ensure_action_index_selected(
   if (action_index >= 0x200U) return;
 
   auto& hooks = action_list_dependencies();
-  selected_action_index = hooks.find_table_index(action_index);
-  if (selected_action_index == 0xffffU) {
+  const auto selected = hooks.find_table_index(action_index);
+  set_selected_action_list_index(selected);
+  if (selected == 0xffffU) {
     replace_action_list_with_identity(action_index);
   } else {
     refresh_action_panel_redraw_action_panel_with(action_identity_table_word_at_index(
-        selected_action_index));
+        selected));
   }
 }
 
