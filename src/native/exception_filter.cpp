@@ -1,6 +1,7 @@
 #include <caocao/native/exception_filter.hpp>
 
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
 
@@ -18,11 +19,48 @@ constexpr std::uint32_t kClearedPayload = 0U;
 constexpr std::uint32_t kIgnorePayloadSentinel = 1U;
 constexpr std::uint32_t kUnwindPayloadSentinel = 5U;
 constexpr std::uint32_t kFloatingPointSelector = 8U;
+constexpr std::uintptr_t kNativeActiveExceptionContext = 0x004BCCD4U;
+constexpr std::uintptr_t kNativeHandlerRecordFirst = 0x0048F3C0U;
+constexpr std::uintptr_t kNativeHandlerRecordCount = 0x0048F3C4U;
+constexpr std::uintptr_t kNativeFloatingPointCode = 0x0048F3CCU;
 
 std::uint32_t active_exception_context_storage = 0U;
 std::uint32_t handler_record_first_storage = 0U;
 std::uint32_t handler_record_count_storage = 0U;
 std::uint32_t floating_point_exception_code_storage = 0U;
+
+std::uint32_t& exception_state_value(
+    std::uint32_t* configured, std::uint32_t* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& active_exception_context_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &active_exception_context_storage,
+                               kNativeActiveExceptionContext);
+}
+
+std::uint32_t& handler_record_first_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &handler_record_first_storage,
+                               kNativeHandlerRecordFirst);
+}
+
+std::uint32_t& handler_record_count_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &handler_record_count_storage,
+                               kNativeHandlerRecordCount);
+}
+
+std::uint32_t& floating_point_code_value(
+    std::uint32_t* configured) noexcept {
+  return exception_state_value(configured, &floating_point_exception_code_storage,
+                               kNativeFloatingPointCode);
+}
 
 std::int32_t __stdcall default_unhandled_exception_filter(
     void* exception_pointers) noexcept {
@@ -47,8 +85,9 @@ std::uint32_t native_address(const void* pointer) noexcept {
 
 void clear_registered_payload_range() noexcept {
   auto& hooks = dependencies;
-  const auto first = *hooks.handler_record_first;
-  const auto end = first + *hooks.handler_record_count;
+  const auto first = handler_record_first_value(hooks.handler_record_first);
+  const auto end =
+      first + handler_record_count_value(hooks.handler_record_count);
   if (static_cast<std::int32_t>(first) >= static_cast<std::int32_t>(end)) {
     return;
   }
@@ -91,10 +130,12 @@ ExceptionFilterDependencies& exception_filter_dependencies() noexcept {
 }
 
 void reset_exception_filter_dependencies() noexcept {
-  active_exception_context_storage = 0U;
-  handler_record_first_storage = 0U;
-  handler_record_count_storage = 0U;
-  floating_point_exception_code_storage = 0U;
+  if (!native_image_is_mapped()) {
+    active_exception_context_storage = 0U;
+    handler_record_first_storage = 0U;
+    handler_record_count_storage = 0U;
+    floating_point_exception_code_storage = 0U;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -113,23 +154,27 @@ std::int32_t __cdecl filter_structured_exception(
   if (handler == kIgnorePayloadSentinel) return kContinueSearch;
 
   auto& hooks = dependencies;
-  const auto saved_context = *hooks.active_exception_context;
-  *hooks.active_exception_context = native_address(exception_pointers);
+  auto& active_context = active_exception_context_value(
+      hooks.active_exception_context);
+  const auto saved_context = active_context;
+  active_context = native_address(exception_pointers);
 
   if (record->secondary == kFloatingPointSelector) {
     clear_registered_payload_range();
-    const auto saved_code = *hooks.floating_point_exception_code;
+    auto& floating_point_code = floating_point_code_value(
+        hooks.floating_point_exception_code);
+    const auto saved_code = floating_point_code;
     const auto mapped_code =
         map_floating_point_code(record->primary, saved_code);
-    *hooks.floating_point_exception_code = mapped_code;
+    floating_point_code = mapped_code;
     invoke_context_handler(handler, kFloatingPointSelector, mapped_code);
-    *hooks.floating_point_exception_code = saved_code;
+    floating_point_code = saved_code;
   } else {
     record->payload = kClearedPayload;
     invoke_one_argument_handler(handler, record->secondary);
   }
 
-  *hooks.active_exception_context = saved_context;
+  active_context = saved_context;
   return kContinueSearch;
 }
 
