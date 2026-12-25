@@ -22,6 +22,13 @@ std::size_t count(const std::string& text, const std::string& part) {
 }  // namespace
 
 int main() {
+  caocao::native::reset_dialog_display_global_state();
+  const auto& initial_state = caocao::native::dialog_display_global_state();
+  if (initial_state.special_flip != 1U || initial_state.record_flip != 1U) {
+    std::cerr << "native dialog flip defaults were not preserved\n";
+    return 9;
+  }
+
   const auto vectors = dialog_display_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/dialog_display.tsv");
   if (vectors.size() != 17U) return 10;

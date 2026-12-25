@@ -126,9 +126,9 @@ struct DialogDisplayDependencies {
 
 struct DialogDisplayGlobalState {
   std::uintptr_t previous_special_record{0};
-  std::uint32_t special_flip{0};
+  std::uint32_t special_flip{1U};
   std::uintptr_t previous_record{0};
-  std::uint32_t record_flip{0};
+  std::uint32_t record_flip{1U};
 };
 
 DialogDisplayDependencies& dialog_display_dependencies() noexcept;
