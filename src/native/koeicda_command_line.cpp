@@ -1,5 +1,6 @@
 #include <caocao/native/koeicda_command_line.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <array>
@@ -14,6 +15,13 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kModulePathCapacity = 0x104U;
+constexpr std::uintptr_t kNativeMultibyteInitialized = 0x1000912CU;
+constexpr std::uintptr_t kNativeStartupCompatibility = 0x10008A7CU;
+constexpr std::uintptr_t kNativeProcessCommandLine = 0x10009134U;
+constexpr std::uintptr_t kNativeModulePathPointer = 0x10008950U;
+constexpr std::uintptr_t kNativeModulePathBuffer = 0x10008978U;
+constexpr std::uintptr_t kNativeArgumentVector = 0x10008938U;
+constexpr std::uintptr_t kNativeArgumentCount = 0x10008934U;
 
 std::uint8_t startup_compatibility_state = 0U;
 char* process_command_line_storage = nullptr;
@@ -21,6 +29,31 @@ char* module_path_pointer_storage = nullptr;
 std::array<char, kModulePathCapacity> module_path_storage{};
 char** argument_vector_storage = nullptr;
 int argument_count_storage = 0;
+
+template <typename T>
+T& mapped_state_value(
+    T* configured, T* fallback, std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& multibyte_initialized_value(
+    std::uint32_t* configured) noexcept {
+  if (configured == &koeicda_runtime_dependencies().multibyte_initialized &&
+      native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeMultibyteInitialized);
+  }
+  return *configured;
+}
+
+char* module_path_buffer_value(char* configured) noexcept {
+  if (configured == module_path_storage.data() && native_image_is_mapped()) {
+    return reinterpret_cast<char*>(kNativeModulePathBuffer);
+  }
+  return configured;
+}
 
 std::uint32_t __stdcall default_get_module_file_name(
     void* module, char* path, std::uint32_t capacity) noexcept {
@@ -71,12 +104,14 @@ KoeicdaCommandLineDependencies& koeicda_command_line_dependencies() noexcept {
 }
 
 void reset_koeicda_command_line_dependencies() noexcept {
-  startup_compatibility_state = 0U;
-  process_command_line_storage = nullptr;
-  module_path_pointer_storage = nullptr;
-  module_path_storage.fill('\0');
-  argument_vector_storage = nullptr;
-  argument_count_storage = 0;
+  if (!native_image_is_mapped()) {
+    startup_compatibility_state = 0U;
+    process_command_line_storage = nullptr;
+    module_path_pointer_storage = nullptr;
+    module_path_storage.fill('\0');
+    argument_vector_storage = nullptr;
+    argument_count_storage = 0;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -190,17 +225,37 @@ void __cdecl parse_koeicda_command_line(
 int __cdecl initialize_koeicda_argument_vector() noexcept {
   auto& hooks = dependencies;
   auto& state = hooks.state;
-  if (*state.multibyte_initialized == 0U) {
+  auto& multibyte_initialized =
+      multibyte_initialized_value(state.multibyte_initialized);
+  auto& startup_compatibility = mapped_state_value(
+      state.startup_compatibility_state, &startup_compatibility_state,
+      kNativeStartupCompatibility);
+  auto& command_line = mapped_state_value(
+      state.process_command_line, &process_command_line_storage,
+      kNativeProcessCommandLine);
+  auto& module_path = mapped_state_value(
+      state.module_path, &module_path_pointer_storage,
+      kNativeModulePathPointer);
+  auto* const module_buffer = module_path_buffer_value(
+      state.module_path_buffer);
+  auto& arguments = mapped_state_value(
+      state.argument_vector, &argument_vector_storage,
+      kNativeArgumentVector);
+  auto& argument_count_result = mapped_state_value(
+      state.argument_count_without_program, &argument_count_storage,
+      kNativeArgumentCount);
+
+  if (multibyte_initialized == 0U) {
     (void)initialize_multibyte_table();
   }
-  *state.startup_compatibility_state = 0U;
+  startup_compatibility = 0U;
   (void)hooks.get_module_file_name(
-      nullptr, state.module_path_buffer, state.module_path_capacity);
-  *state.module_path = state.module_path_buffer;
+      nullptr, module_buffer, state.module_path_capacity);
+  module_path = module_buffer;
 
-  auto* command = *state.process_command_line;
+  auto* command = command_line;
   if (command == nullptr || *command == '\0') {
-    command = state.module_path_buffer;
+    command = module_buffer;
   }
 
   int argument_count = 0;
@@ -216,8 +271,8 @@ int __cdecl initialize_koeicda_argument_vector() noexcept {
 
   auto* output = reinterpret_cast<char*>(table) + table_bytes;
   hooks.parse(command, table, output, &argument_count, &character_count);
-  *state.argument_count_without_program = argument_count - 1;
-  *state.argument_vector = table;
+  argument_count_result = argument_count - 1;
+  arguments = table;
   return 0;
 }
 
