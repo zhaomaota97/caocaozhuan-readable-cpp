@@ -22,9 +22,11 @@
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
+#include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 
@@ -42,6 +44,24 @@ To address_as(std::uintptr_t value) noexcept {
 template <typename To>
 To address_as(const void* value) noexcept {
   return reinterpret_cast<To>(const_cast<void*>(value));
+}
+
+template <typename T>
+T native_global(std::uintptr_t address) noexcept {
+  T value{};
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return value;
+}
+
+void synchronize_native_window_state() noexcept {
+  const auto window = native_global<std::uint32_t>(0x004B6A68U);
+  if (window != 0U) set_game_window_handle(window);
+
+  auto& scene = startup_scene_dependencies();
+  const auto width = native_global<std::uint32_t>(0x0048E858U);
+  const auto height = native_global<std::uint32_t>(0x0048E85CU);
+  if (width != 0U) scene.screen_first = width;
+  if (height != 0U) scene.screen_second = height;
 }
 
 std::uint32_t __fastcall allocate_startup_resource(
@@ -74,6 +94,7 @@ std::uint16_t __fastcall startup_status_word(
 }
 
 void __cdecl startup_audio_control(std::uint32_t value) noexcept {
+  synchronize_native_window_state();
   enable_game_menu(value);
 }
 
@@ -89,6 +110,7 @@ void __cdecl startup_configure_mci(
 }
 
 void __cdecl renderer_reset_adapter() noexcept {
+  synchronize_native_window_state();
   reset_window_layout();
 }
 
@@ -199,6 +221,7 @@ void __fastcall apply_global_mode_adapter(
 void __cdecl size_window_adapter(
     std::uint32_t width, std::uint32_t height,
     std::uint32_t flags) noexcept {
+  synchronize_native_window_state();
   resize_game_window(
       static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
       flags);
