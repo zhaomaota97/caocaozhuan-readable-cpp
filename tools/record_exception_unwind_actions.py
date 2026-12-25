@@ -111,7 +111,12 @@ def render_addresses() -> str:
     if row is not None and row != expected:
         raise ValueError(f'conflicting readable name for {key}')
     existing[key] = expected
-    ordered = sorted(existing.values(), key=lambda row: int(row['address'], 16))
+    ordered = list(rows)
+    present = {normalise(row['address']) for row in rows}
+    ordered.extend(
+        row for key, row in sorted(existing.items())
+        if key not in present
+    )
     lines = ['\t'.join(fieldnames)]
     lines.extend('\t'.join(row[column] for column in fieldnames)
                  for row in ordered)

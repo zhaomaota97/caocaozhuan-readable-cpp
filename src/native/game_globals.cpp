@@ -140,8 +140,9 @@ std::array<std::uint32_t, 3> menu_reset_values_storage{};
 constexpr std::uint32_t kUnitRecordBase = 0x004b2c50U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::size_t kUnitRecordCount = 0x73U;
+constexpr std::size_t kUnitRecordAddressCount = 0xFFU;
 std::array<std::uint8_t,
-           kUnitRecordStride * kUnitRecordCount>
+           kUnitRecordStride * kUnitRecordAddressCount>
     unit_records{};
 std::array<std::uint8_t, kUnitRecordStride>
     boundary_unit_record{};
@@ -3590,7 +3591,7 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (address >= kUnitRecordBase &&
       address - kUnitRecordBase <=
-          unit_records.size() - sizeof(value)) {
+          kUnitRecordStride * kUnitRecordCount - sizeof(value)) {
     const auto offset = static_cast<std::size_t>(
         address - kUnitRecordBase);
     std::memcpy(unit_records.data() + offset, &value, sizeof(value));
@@ -3821,7 +3822,7 @@ std::uint8_t* differential_action_record(
 
 const std::uint8_t* differential_unit_records(
     std::size_t& byte_count) noexcept {
-  byte_count = unit_records.size();
+  byte_count = kUnitRecordStride * kUnitRecordCount;
   return unit_records.data();
 }
 

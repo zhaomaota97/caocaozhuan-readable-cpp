@@ -158,7 +158,7 @@ inline std::string run(const AutoDllThreadRecordVector& vector) {
            << detail::hex32(static_cast<std::uint32_t>(
                   reinterpret_cast<std::uintptr_t>(result->exception_records)))
            << ':' << detail::hex32(result->opaque_08.front()) << ':'
-           << detail::hex32(result->opaque_58.front());
+           << detail::hex32(result->reserved_58.front());
   }
   reset_autodll_thread_record_dependencies();
   return output.str();

@@ -32,7 +32,16 @@ int main() {
            << '\n';
   }
   const std::string text = output.str();
-  if (text.size() != 42037U || fnv1a(text) != 0x6564B7343BF7048AULL) {
+  std::string native_text;
+  native_text.reserve(text.size() + vectors.size());
+  for (const char byte : text) {
+    if (byte == '\n') native_text += '\r';
+    native_text += byte;
+  }
+  if (native_text.size() != 42037U ||
+      fnv1a(native_text) != 0x6564B7343BF7048AULL) {
+    std::cerr << "digest size=" << native_text.size() << " fnv1a=0x"
+              << std::hex << fnv1a(native_text) << std::dec << '\n';
     std::cerr << output.str();
     return 1;
   }
