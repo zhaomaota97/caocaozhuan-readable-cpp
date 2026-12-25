@@ -296,5 +296,45 @@ int main() {
   text_state = renderer_global_state_snapshot();
   expect_equal(text_state.text_codepage, 936U);
   expect_equal(global_state_snapshot().value_main_slot_2, 0U);
+
+  set_differential_global_value(0x004bd044U, 0U);
+  for (std::uint32_t offset = 0; offset < 0x38U; offset += 4U) {
+    set_differential_global_value(0x004bd0e0U + offset,
+                                  0x6d6d6d6dU + offset);
+  }
+  const auto metrics_before_palette_expand =
+      renderer_setup_snapshot().text_metrics;
+  const std::uint8_t packed_palette[] = {
+      0x12U, 0x34U, 0x56U, 0x78U};
+  set_differential_global_value(0x004b88b8U, 0U);
+  expand_draw_palette(0U, 1, packed_palette);
+  const auto after_packed_expand = renderer_setup_snapshot();
+  if (after_packed_expand.text_metrics != metrics_before_palette_expand) {
+    std::abort();
+  }
+  auto renderer_palette = renderer_global_state_snapshot();
+  const std::uint8_t packed_palette_expected[] = {
+      0x11U, 0x12U, 0x13U, 0x14U,
+      0x15U, 0x16U, 0x17U, 0x18U};
+  for (std::size_t offset = 0;
+       offset < sizeof(packed_palette_expected); ++offset) {
+    expect_equal(renderer_palette.draw_palette_block[offset],
+                 packed_palette_expected[offset]);
+  }
+
+  const std::uint8_t direct_palette[] = {
+      0x80U, 0x81U, 0x82U, 0x83U,
+      0x84U, 0x85U, 0x86U, 0x87U};
+  set_differential_global_value(0x004b88b8U, 7U);
+  expand_draw_palette(0U, 1, direct_palette);
+  const auto after_direct_expand = renderer_setup_snapshot();
+  if (after_direct_expand.text_metrics != metrics_before_palette_expand) {
+    std::abort();
+  }
+  renderer_palette = renderer_global_state_snapshot();
+  for (std::size_t offset = 0; offset < sizeof(direct_palette); ++offset) {
+    expect_equal(renderer_palette.draw_palette_block[offset],
+                 direct_palette[offset]);
+  }
   return 0;
 }

@@ -3545,7 +3545,6 @@ void expand_draw_palette(
           static_cast<std::uint8_t>((packed & 0x0fU) + 0x10U);
       --remaining;
     }
-    copy_draw_palette_to_text_metrics();
     return;
   }
   const std::uint32_t byte_count =
@@ -3553,7 +3552,6 @@ void expand_draw_palette(
   if (byte_count != 0) {
     move_bytes_notice_record_text_dependencies(draw_palette_block.data(), source, byte_count);
   }
-  copy_draw_palette_to_text_metrics();
 }
 
 void expand_palette_bitmask(std::uint32_t bits) noexcept {
