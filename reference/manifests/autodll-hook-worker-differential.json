@@ -3,7 +3,7 @@
   "suite": "autodll-hook-worker",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "404311391cb9fdfedbc144e1f8b6f63a7ee1901dde376122b3fab0826348a740",
+  "cxxProbeSha256": "c4a6e5eb8e2f9efce0a80806e410343e5f592bb8d4a9535c0b380d839376ccef",
   "vectorCount": 5,
   "outputSha256": "f4039bc88a38b2ecfe9cc182502a90fee56c417a32f457819e848f20270fe9db",
   "functions": [

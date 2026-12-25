@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_hook_worker.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -9,6 +11,62 @@ namespace caocao::native {
 namespace {
 
 AutoDllHookWorkerState default_state{};
+
+constexpr std::uintptr_t kNativeFastKey = 0x10009030U;
+constexpr std::uintptr_t kNativeDelayTime = 0x10009034U;
+constexpr std::uintptr_t kNativeHookEnabled = 0x10009039U;
+constexpr std::uintptr_t kNativeModuleHandle = 0x10009940U;
+constexpr std::uintptr_t kNativeHookHandle = 0x10009944U;
+constexpr std::uintptr_t kNativeFastKeyActive = 0x10009948U;
+constexpr std::uintptr_t kNativeShutdownRequested = 0x10009949U;
+
+bool uses_native_state(const AutoDllHookWorkerState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+template <typename T>
+T& state_value(AutoDllHookWorkerState* state, T AutoDllHookWorkerState::*field,
+               std::uintptr_t native_address) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<T*>(native_address)
+             : state->*field;
+}
+
+std::uint8_t& hook_enabled_value(AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::hook_enabled,
+                     kNativeHookEnabled);
+}
+
+std::uint32_t& module_handle_value(AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::module_handle,
+                     kNativeModuleHandle);
+}
+
+std::uint32_t& hook_handle_value(AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::hook_handle,
+                     kNativeHookHandle);
+}
+
+std::uint32_t& fast_key_value(AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::fast_key,
+                     kNativeFastKey);
+}
+
+std::uint32_t& delay_time_value(AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::delay_time,
+                     kNativeDelayTime);
+}
+
+std::uint8_t& fast_key_active_value(AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::fast_key_active,
+                     kNativeFastKeyActive);
+}
+
+std::uint8_t& shutdown_requested_value(
+    AutoDllHookWorkerState* state) noexcept {
+  return state_value(state, &AutoDllHookWorkerState::shutdown_requested,
+                     kNativeShutdownRequested);
+}
 
 // Original AutoDLL.dll stores the ANSI game window class as CP936 bytes and
 // passes it as FindWindowA's class-name argument with a null window name.
@@ -94,7 +152,9 @@ AutoDllHookWorkerDependencies& autodll_hook_worker_dependencies() noexcept {
 }
 
 void reset_autodll_hook_worker_dependencies() noexcept {
-  default_state = AutoDllHookWorkerState{};
+  if (!native_image_is_mapped()) {
+    default_state = AutoDllHookWorkerState{};
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -103,24 +163,26 @@ std::intptr_t __stdcall run_autodll_cbt_hook(
     std::intptr_t l_param) noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  if (hook_code >= 0 && w_param == state.fast_key && l_param >= 0) {
-    state.fast_key_active = state.fast_key_active == 0U ? 1U : 0U;
+  if (hook_code >= 0 && w_param == fast_key_value(&state) && l_param >= 0) {
+    auto& active = fast_key_active_value(&state);
+    active = active == 0U ? 1U : 0U;
     return 1;
   }
-  return hooks.call_next_hook(state.hook_handle, hook_code, w_param, l_param);
+  return hooks.call_next_hook(hook_handle_value(&state), hook_code, w_param,
+                              l_param);
 }
 
 void __stdcall run_autodll_hook_worker() noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  if (state.shutdown_requested != 0U) {
+  if (shutdown_requested_value(&state) != 0U) {
     hooks.exit_thread(0);
     return;
   }
 
   for (;;) {
-    hooks.sleep(state.delay_time);
-    if (state.fast_key_active != 0U) {
+    hooks.sleep(delay_time_value(&state));
+    if (fast_key_active_value(&state) != 0U) {
       const auto window = hooks.find_window(kGameWindowClassName, nullptr);
       if (window != 0U) {
         hooks.post_message(window, WM_LBUTTONDOWN, 1U, 1);
@@ -128,7 +190,7 @@ void __stdcall run_autodll_hook_worker() noexcept {
         hooks.post_message(window, WM_LBUTTONUP, 1U, 1);
       }
     }
-    if (state.shutdown_requested != 0U) {
+    if (shutdown_requested_value(&state) != 0U) {
       hooks.exit_thread(0);
       return;
     }
@@ -137,12 +199,12 @@ void __stdcall run_autodll_hook_worker() noexcept {
 
 void __cdecl install_autodll_cbt_hook_and_worker() noexcept {
   auto& state = *dependencies.state;
-  if (state.hook_enabled == 0) return;
+  if (hook_enabled_value(&state) == 0) return;
 
   const auto thread_id = dependencies.get_current_thread_id();
   const auto hook = dependencies.set_hook(
-      2, dependencies.hook_callback, state.module_handle, thread_id);
-  state.hook_handle = static_cast<std::uint32_t>(hook);
+      2, dependencies.hook_callback, module_handle_value(&state), thread_id);
+  hook_handle_value(&state) = static_cast<std::uint32_t>(hook);
   if (hook == 0) return;
 
   const auto thread = dependencies.create_thread(
