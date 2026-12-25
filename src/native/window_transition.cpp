@@ -3,6 +3,7 @@
 #include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_module_state.hpp>
@@ -209,20 +210,11 @@ std::uint32_t __fastcall default_dispatch_window_message(
           reinterpret_cast<std::uintptr_t>(device_context)), parameter);
 }
 
-void __cdecl default_release_string_object(void*) noexcept {
-}
-
-void __cdecl default_deactivate_string_object(void*) noexcept {
-}
-
-void __cdecl default_release_secondary_object(void*) noexcept {
-}
-
-void __cdecl default_deactivate_secondary_object(void*) noexcept {
-}
-
 void __fastcall default_attach_toolbar(
-    void*, void*, void*) noexcept {
+    void* object, void* unused_edx, void* window) noexcept {
+  install_window_tracker(
+      object, unused_edx,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
 }
 
 void* __stdcall default_create_toolbar(
