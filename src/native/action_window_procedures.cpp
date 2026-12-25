@@ -11,6 +11,8 @@
 #endif
 #include <windows.h>
 
+#include <cstring>
+
 namespace caocao::native {
 namespace {
 
@@ -21,6 +23,13 @@ constexpr std::uintptr_t kTerrainCompanion = 0x004B5FD4U;
 constexpr std::uintptr_t kUnitCompanion = 0x004B6010U;
 constexpr std::uintptr_t kMainWindow = 0x004B6A68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
+
+void* resolved_fixed_window(void* stored, std::uintptr_t address) noexcept {
+  if (stored != reinterpret_cast<void*>(address)) return stored;
+  std::uintptr_t value = 0U;
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return reinterpret_cast<void*>(value);
+}
 
 void* fixed_action_panel_object() noexcept {
   std::size_t byte_count = 0;
@@ -153,10 +162,16 @@ std::uint32_t __stdcall refresh_action_terrain_window(
       hooks.refresh_terrain(selected_record(state), nullptr, window);
       break;
     case 2U:
-      (void)hooks.show_window(state.terrain_companion, 0);
-      (void)hooks.show_window(state.unit_companion, 0);
-      (void)hooks.set_parent(state.terrain_companion, state.main_window);
-      (void)hooks.set_parent(state.unit_companion, state.main_window);
+      (void)hooks.show_window(
+          resolved_fixed_window(state.terrain_companion, kTerrainCompanion), 0);
+      (void)hooks.show_window(
+          resolved_fixed_window(state.unit_companion, kUnitCompanion), 0);
+      (void)hooks.set_parent(
+          resolved_fixed_window(state.terrain_companion, kTerrainCompanion),
+          resolved_fixed_window(state.main_window, kMainWindow));
+      (void)hooks.set_parent(
+          resolved_fixed_window(state.unit_companion, kUnitCompanion),
+          resolved_fixed_window(state.main_window, kMainWindow));
       break;
     case 0x136U:
       paint_default_border(hooks, wparam, lparam);
