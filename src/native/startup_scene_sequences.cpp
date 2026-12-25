@@ -83,7 +83,7 @@ void __cdecl draw_bitmap_adapter(
 }
 
 std::uint32_t __cdecl read_logo_loop_adapter() noexcept {
-  return *reinterpret_cast<volatile const std::uint8_t*>(0x00497A70U);
+  return render_frame_lock_count();
 }
 
 void __cdecl queue_scene_adapter(std::uint32_t amount) noexcept {

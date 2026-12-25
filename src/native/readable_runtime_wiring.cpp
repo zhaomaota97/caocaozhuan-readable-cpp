@@ -275,7 +275,7 @@ std::uint32_t __cdecl query_icon_adapter(std::uint32_t index) noexcept {
 }
 
 std::uint32_t __cdecl read_logo_loop_adapter() noexcept {
-  return *address_as<volatile const std::uint8_t*>(0x00497A70U);
+  return render_frame_lock_count();
 }
 
 void __fastcall destruct_context_adapter(void* receiver, void*) noexcept {
