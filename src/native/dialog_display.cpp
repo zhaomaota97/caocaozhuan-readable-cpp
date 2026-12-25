@@ -429,6 +429,7 @@ std::uint32_t display_standard_dialog_text(
   std::int32_t portrait_height = 0;
   std::int32_t restore_portrait_x = 0;
   bool restore_portrait = false;
+  std::array<std::uint8_t, 0x18U * 0x18U> saved_portrait{};
 
   if (!action_dialog) {
     window_x = static_cast<std::int32_t>((width >> 1U) - 0xA0U);
@@ -476,8 +477,7 @@ std::uint32_t display_standard_dialog_text(
       restore_portrait_x = draw_x;
       const auto draw_y = portrait_height - 0x10;
       hooks.capture_dialog_display_dependencies(
-          draw_x, draw_y, 0x18U, 0x18,
-          reinterpret_cast<std::uint8_t *>(kTextCursor));
+          draw_x, draw_y, 0x18U, 0x18, saved_portrait.data());
       const auto* const sheet = hooks.lookup_container_render_map_region(
           reinterpret_cast<void*>(kResourceContainer), nullptr,
           0x840U, 0U, 4U);
@@ -609,7 +609,7 @@ std::uint32_t display_standard_dialog_text(
     hooks.blit(
         restore_portrait_x,
         portrait_height - 0x10, 0x18U, 0x18,
-        reinterpret_cast<const std::uint8_t *>(kTextCursor));
+        saved_portrait.data());
   }
   return 1U;
 }

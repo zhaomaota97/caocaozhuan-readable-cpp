@@ -53,6 +53,7 @@ int main() {
   const auto unit = dialog_display_test_support::run(vectors[9]);
   if (count(unit, "status-coordinates:") != 3U ||
       !contains(unit, "capture:x=0000008c:y=00000180:width=00000018") ||
+      contains(unit, "capture-overlaps-text;") ||
       !contains(unit, "cached-name:x=00000018:y=00000040:index=00000007")) {
     std::cerr << unit << '\n';
     return 13;

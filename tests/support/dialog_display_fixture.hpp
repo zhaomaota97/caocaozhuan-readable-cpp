@@ -431,6 +431,9 @@ inline void __cdecl capture_capture(
     std::int32_t x, std::int32_t y, std::uint32_t width,
     std::int32_t height, std::uint8_t* pixels) noexcept {
   context().saved_pixels = pixels;
+  if (pixels == reinterpret_cast<std::uint8_t *>(kTextCursor)) {
+    context().events += "capture-overlaps-text;";
+  }
   const auto& vector = *context().vector;
   if (vector.function == "map" &&
       (vector.unit_index == 0xFFU || vector.unit_state != 2U)) {
