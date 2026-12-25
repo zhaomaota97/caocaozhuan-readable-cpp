@@ -2,11 +2,41 @@
 
 #include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
 
 AutoDllRuntimeAllocatorState default_state{};
+
+constexpr std::uintptr_t kNativeSmallAllocationLimit = 0x1000A5D4U;
+constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
+constexpr std::uintptr_t kNativeStartupMode = 0x1000A824U;
+
+bool uses_native_state(AutoDllRuntimeAllocatorState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+std::uint32_t& startup_mode_value(
+    AutoDllRuntimeAllocatorState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeStartupMode)
+             : state->startup_mode;
+}
+
+void*& heap_value(AutoDllRuntimeAllocatorState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeHeap)
+             : state->heap;
+}
+
+std::uint32_t& small_allocation_limit_value(
+    AutoDllRuntimeAllocatorState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(
+                   kNativeSmallAllocationLimit)
+             : state->small_allocation_limit;
+}
 
 void* __cdecl default_special_allocate(std::uint32_t size) noexcept {
   return allocate_autodll_small_block(size);
@@ -32,15 +62,16 @@ void reset_autodll_runtime_allocator_dependencies() noexcept {
 
 void* __cdecl allocate_autodll_runtime_block(std::uint32_t size) noexcept {
   auto& state = *dependencies.state;
-  if (state.startup_mode == 3 && size <= state.small_allocation_limit) {
+  if (startup_mode_value(&state) == 3 &&
+      size <= small_allocation_limit_value(&state)) {
     dependencies.enter_lock(4);
     void* allocation = dependencies.special_allocate(size);
     dependencies.release_lock(4);
     if (allocation != nullptr) return allocation;
   }
   if (size == 0) size = 1;
-  if (state.startup_mode != 1) size = (size + 0x0FU) & 0xFFFFFFF0U;
-  return dependencies.heap_allocate(state.heap, 0, size);
+  if (startup_mode_value(&state) != 1) size = (size + 0x0FU) & 0xFFFFFFF0U;
+  return dependencies.heap_allocate(heap_value(&state), 0, size);
 }
 
 void* __cdecl allocate_autodll_block_with_retry(

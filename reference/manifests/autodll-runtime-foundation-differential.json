@@ -3,9 +3,9 @@
   "suite": "autodll-runtime-foundation",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "7540e209f9d2c3075f4b0c008dc16b6485a34c27b4796bb9f49bcaab54f9e953",
+  "cxxProbeSha256": "18b2ddfc77a39ffa23ea9306a963eb437dce2a05be06a13e72ff1d678cf18918",
   "vectorCount": 18,
-  "outputSha256": "526964e23b3ccc742adf285bbd0e869b1e7aaa63143bd8b6e3cc327c08446579",
+  "outputSha256": "757ae81efb89abc4abd8f30bf0e8af631fc6b55bfa4f07358530aeeb253ff131",
   "functions": [
     "0x10003165",
     "0x10003DAB",
