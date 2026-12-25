@@ -355,6 +355,7 @@
 | `decode_serialized_unit_record` | Decode the 654-byte serialized unit record into its fixed object layout and return the first byte beyond the input | `differential-verified` |
 | `decrement_and_dispatch` | Decrement the signed object counter, clamp it to zero and dispatch vtable offset 0x40 at non-positive values | `differential-verified` |
 | `delete_action_item_by_value` | Find an item by data value, return false for the -1 sentinel, otherwise bracket 0x1008 deletion and zero-argument 0x102A notification with the native window-update scope and return true | `differential-verified` |
+| `delete_crt_locks` | Scan all 36 lock slots and, for every non-null section whose ownership flag is not one, delete it, release its allocation through the CRT free path and clear the pointer. Scan all 36 slots again and delete every remaining non-null section whose ownership flag is one without releasing the static backing storage | `differential-verified` |
 | `delete_palette_object_default_delete_palette_slot_1` | Delete the GDI object at holder offset zero and clear the holder when present | `differential-verified` |
 | `delete_palette_object_default_delete_palette_slot_2` | Forward the holder to the GDI-object deletion helper | `differential-verified` |
 | `deserialize_action_record` | Decode the same 32-byte sequence, zero-extend selected and score words through dword writes, preserve all unmapped gaps and return one past the input | `differential-verified` |

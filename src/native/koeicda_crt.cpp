@@ -93,7 +93,9 @@ void __cdecl default_register_initializer_terminator(
 
 void __cdecl default_tls_free(std::uint32_t) noexcept {}
 
-void __cdecl default_delete_thread_locks() noexcept {}
+void __cdecl default_delete_thread_locks() noexcept {
+  delete_crt_locks();
+}
 
 void* __stdcall default_tls_get(std::uint32_t) noexcept {
   return nullptr;
