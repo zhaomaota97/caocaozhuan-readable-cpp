@@ -19,6 +19,7 @@
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
@@ -89,6 +90,27 @@ void __cdecl fatal_startup_resource(const char* message) noexcept {
 std::uint32_t __fastcall load_startup_logo(
     void* receiver, void*, const char* name) noexcept {
   return read_lzss_resource(receiver, name) ? 1U : 0U;
+}
+
+bool __fastcall open_lzss_file(
+    void* receiver, void*, const char* path,
+    std::int32_t mode) noexcept {
+  return static_cast<NativeFileHandle*>(receiver)->open_file_with_retry(
+             path, static_cast<std::uint16_t>(mode)) != 0U;
+}
+
+std::uint32_t __fastcall read_lzss_file(
+    void* receiver, void*, void* buffer,
+    std::uint32_t size) noexcept {
+  return read_file_default_read_file(
+      receiver, nullptr, buffer, size);
+}
+
+void __fastcall seek_lzss_file(
+    void* receiver, void*, std::int32_t offset,
+    std::int32_t origin) noexcept {
+  seek_file(
+      receiver, nullptr, offset, static_cast<std::uint32_t>(origin));
 }
 
 std::uint32_t __fastcall load_startup_message(
@@ -277,6 +299,10 @@ void __cdecl shutdown_runtime_adapter(std::uint32_t mode) noexcept {
 }  // namespace
 
 void install_readable_runtime_dependencies() noexcept {
+  set_lzss_open_entry(&open_lzss_file);
+  set_lzss_read_entry(&read_lzss_file);
+  set_lzss_seek_entry(&seek_lzss_file);
+
   startup_resource_dependencies() = {
       &allocate_startup_resource,
       &fatal_startup_resource,

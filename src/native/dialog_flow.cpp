@@ -8,6 +8,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/save_dialog.hpp>
 #include <caocao/native/window_state.hpp>
@@ -23,6 +24,7 @@ namespace {
 constexpr std::uintptr_t kContainerObject = 0x004aab68U;
 constexpr std::uintptr_t kClearBytes = 0x004a1128U;
 constexpr std::uintptr_t kActionRecord = 0x004b0770U;
+constexpr std::uintptr_t kLoadedDataBuffer = 0x00496f60U;
 constexpr std::uintptr_t kWindowState = 0x004b69b8U;
 constexpr std::uintptr_t kSelectionError = 0x0048b608U;
 
@@ -130,6 +132,10 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
   state.status_run_start_dialog_flow = 0xff;
   state.container_result = dependencies.container_extent(
       reinterpret_cast<void*>(kContainerObject), nullptr, 0, 0, 4);
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint32_t*>(kLoadedDataBuffer) =
+        state.container_result;
+  }
   dependencies.fill_bytes(
       reinterpret_cast<std::uint8_t*>(kClearBytes), 0x16, 0);
   dependencies.initialize_modules();

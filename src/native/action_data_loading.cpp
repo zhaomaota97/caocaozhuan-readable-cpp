@@ -42,10 +42,11 @@ const void* default_load_resource(
     const void* resource_name, std::int32_t mode) noexcept {
   const auto loaded_holder = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(kLoadedBufferAddress));
+  const auto output = *reinterpret_cast<void* const*>(loaded_holder);
   const auto result = load_progress_resource(
-      static_cast<const char*>(resource_name), mode, loaded_holder);
+      static_cast<const char*>(resource_name), mode, output);
   if (result == 0U) return nullptr;
-  return *reinterpret_cast<const void* const*>(loaded_holder);
+  return output;
 }
 
 const std::uint8_t* default_parse_header(
