@@ -11,6 +11,7 @@
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/palette_blend.hpp>
 #include <caocao/native/palette_loading.hpp>
@@ -41,6 +42,7 @@ constexpr std::uintptr_t kAvatarPixels = 0x004AD0A8U;
 constexpr std::uintptr_t kAvatarBackup = 0x004AAB98U;
 constexpr std::uintptr_t kActionRecords = 0x004A1B68U;
 constexpr std::uintptr_t kCdAudioHolder = 0x004B69B8U;
+constexpr std::uintptr_t kNativeTextRecordIndex = 0x004B2B28U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 constexpr std::uint32_t kTextRecordBytes = 200U;
 
@@ -111,7 +113,8 @@ void* resident_pointer(void* pointer) noexcept {
 }
 
 void* cd_audio_holder(void* pointer) noexcept {
-  if (reinterpret_cast<std::uintptr_t>(pointer) == kCdAudioHolder) {
+  if (reinterpret_cast<std::uintptr_t>(pointer) == kCdAudioHolder &&
+      !native_image_is_mapped()) {
     return cd_audio_holder_storage.data();
   }
   return resident_pointer(pointer);
@@ -396,7 +399,7 @@ struct LogoTextScan {
 LogoTextScan scan_logo_text_records() noexcept {
   auto& hooks = startup_logo_dependencies();
   std::array<std::uint8_t, kTextRecordBytes + 1U> record{};
-  std::uint32_t scan_index = text_record_index;
+  std::uint32_t scan_index = startup_logo_text_record_index();
   std::uint32_t ordinary = 0U;
   std::uint32_t prefixed = 0U;
   std::uint32_t followed = 0U;
@@ -616,16 +619,20 @@ StartupLogoDependencies& startup_logo_dependencies() noexcept {
 
 void reset_startup_logo_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  text_record_index = 0U;
-  cd_audio_holder_storage.fill(0U);
+  startup_logo_text_record_index() = 0U;
+  if (!native_image_is_mapped()) cd_audio_holder_storage.fill(0U);
 }
 
 std::uint32_t& startup_logo_text_record_index() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeTextRecordIndex);
+  }
   return text_record_index;
 }
 
 void __cdecl render_startup_logo_text() noexcept {
   auto& hooks = startup_logo_dependencies();
+  auto& record_index = startup_logo_text_record_index();
   const auto scan = scan_logo_text_records();
   std::array<std::uint8_t, kTextRecordBytes + 1U> record{};
   std::int32_t y = scan.first_y;
@@ -639,14 +646,14 @@ void __cdecl render_startup_logo_text() noexcept {
       reinterpret_cast<const std::uint8_t*>(
           static_cast<std::uintptr_t>(bitmap)));
 
-  while (text_record_index < scan.end_index) {
-    hooks.load_record(record.data(), text_record_index + 800U);
+  while (record_index < scan.end_index) {
+    hooks.load_record(record.data(), record_index + 800U);
     if (record[0] == 0x3BU) {
-      ++text_record_index;
+      ++record_index;
       break;
     }
     if (record[0] == 0x2FU && record[1] == 0x2FU) {
-      ++text_record_index;
+      ++record_index;
       continue;
     }
     if (record[0] == 0x25U) {
@@ -654,7 +661,7 @@ void __cdecl render_startup_logo_text() noexcept {
     } else {
       y = draw_ordinary_logo_line(record.data(), y, prefixed);
     }
-    ++text_record_index;
+    ++record_index;
   }
   hooks.release_frame();
 }

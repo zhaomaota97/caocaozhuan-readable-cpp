@@ -1,6 +1,7 @@
 #include <caocao/native/startup_frame_render.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
@@ -11,6 +12,9 @@ namespace {
 constexpr std::uint32_t kDefaultImageCache = 0xFFFFU;
 constexpr std::uintptr_t kImageBufferA = 0x004AD0A8U;
 constexpr std::uintptr_t kImageBufferB = 0x004AAB98U;
+constexpr std::uintptr_t kNativeImageCacheA = 0x0048BAD8U;
+constexpr std::uintptr_t kNativeImageCacheB = 0x0048BADCU;
+constexpr std::uintptr_t kNativeImageSide = 0x00497A74U;
 
 void __cdecl default_select_surface(std::int32_t index) noexcept {
   select_surface_draw_base(index);
@@ -72,14 +76,23 @@ void reset_startup_frame_render_dependencies() noexcept {
 }
 
 std::uint32_t& startup_image_cache_a() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeImageCacheA);
+  }
   return image_cache_a;
 }
 
 std::uint32_t& startup_image_cache_b() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeImageCacheB);
+  }
   return image_cache_b;
 }
 
 std::uint32_t& startup_image_side() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeImageSide);
+  }
   return image_side;
 }
 

@@ -11,6 +11,7 @@
 #include <caocao/native/map_cursor_position.hpp>
 #include <caocao/native/map_interaction_state.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/tile_lookup.hpp>
@@ -27,6 +28,10 @@ constexpr std::uintptr_t kExitCallback = 0x004544CEU;
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
 constexpr std::uintptr_t kTiming = 0x004B1B18U;
 constexpr std::uintptr_t kIncrementRecord = 0x004B3D08U;
+constexpr std::uintptr_t kNativeInitializationFlags = 0x004B4240U;
+constexpr std::uintptr_t kNativeCoordinate = 0x004B4244U;
+constexpr std::uintptr_t kNativeEdgeState = 0x004B4234U;
+constexpr std::uintptr_t kNativeSelectedUnitIndex = 0x004B5DD8U;
 constexpr std::uint32_t kMapCellBase = 0x12C0U;
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
@@ -171,6 +176,34 @@ std::uint8_t initialization_flags{};
 std::uint8_t edge_state{};
 std::uint8_t selected_unit_index{};
 
+std::uint8_t& initialization_flags_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeInitializationFlags);
+  }
+  return initialization_flags;
+}
+
+std::uint8_t* coordinate_state() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeCoordinate);
+  }
+  return coordinate.data();
+}
+
+std::uint8_t& edge_state_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeEdgeState);
+  }
+  return edge_state;
+}
+
+std::uint8_t& selected_unit_index_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeSelectedUnitIndex);
+  }
+  return selected_unit_index;
+}
+
 const void* unit_record(std::uint8_t index) noexcept {
   return differential_unit_record(index);
 }
@@ -187,36 +220,38 @@ void reset_map_selection_interaction_dependencies() noexcept {
 }
 
 std::uint8_t map_selection_initialization_flags() noexcept {
-  return initialization_flags;
+  return initialization_flags_state();
 }
 
 const std::uint8_t* map_selection_coordinate() noexcept {
-  return coordinate.data();
+  return coordinate_state();
 }
 
 std::uint8_t map_selection_edge_state() noexcept {
-  return edge_state;
+  return edge_state_storage();
 }
 
 void set_map_selection_edge_state(std::uint8_t value) noexcept {
-  edge_state = value;
+  edge_state_storage() = value;
 }
 
 std::uint8_t map_selection_unit_index() noexcept {
-  return selected_unit_index;
+  return selected_unit_index_storage();
 }
 
 void set_map_selection_unit_index(std::uint8_t value) noexcept {
-  selected_unit_index = value;
+  selected_unit_index_storage() = value;
 }
 
 void set_map_selection_state(
     std::uint8_t flags, std::uint8_t coordinate_x, std::uint8_t coordinate_y,
     std::uint8_t new_edge_state, std::uint8_t unit_index) noexcept {
-  initialization_flags = flags;
-  coordinate = {coordinate_x, coordinate_y};
-  edge_state = new_edge_state;
-  selected_unit_index = unit_index;
+  initialization_flags_state() = flags;
+  auto* const selected_coordinate = coordinate_state();
+  selected_coordinate[0] = coordinate_x;
+  selected_coordinate[1] = coordinate_y;
+  edge_state_storage() = new_edge_state;
+  selected_unit_index_storage() = unit_index;
 }
 
 const std::uint8_t* __fastcall select_map_interaction(
@@ -224,11 +259,12 @@ const std::uint8_t* __fastcall select_map_interaction(
     std::uint8_t selected_index) noexcept {
   auto& hooks = map_selection_interaction_dependencies();
   (void)unused_edx;
+  auto& flags = initialization_flags_state();
+  auto* const selected_coordinate = coordinate_state();
 
-  if ((initialization_flags & 1U) == 0U) {
-    initialization_flags = static_cast<std::uint8_t>(
-        initialization_flags | 1U);
-    (void)hooks.initialize_pair(coordinate.data());
+  if ((flags & 1U) == 0U) {
+    flags = static_cast<std::uint8_t>(flags | 1U);
+    (void)hooks.initialize_pair(selected_coordinate);
     (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback);
   }
 
@@ -237,8 +273,8 @@ const std::uint8_t* __fastcall select_map_interaction(
   hooks.refresh_cursor(object, nullptr);
   const auto* const current = hooks.update_cursor_select_map_interaction(object);
   (void)hooks.copy_coordinates(
-      coordinate.data(), nullptr, current);
-  const auto occupant = hooks.occupant(coordinate.data());
+      selected_coordinate, nullptr, current);
+  const auto occupant = hooks.occupant(selected_coordinate);
   if (mode == 0U) previous_occupant = occupant;
 
   (void)hooks.send_message(
@@ -248,8 +284,8 @@ const std::uint8_t* __fastcall select_map_interaction(
   std::uint32_t loop_active = 1U;
   for (;;) {
     if (hooks.interaction_code_select_map_interaction() == 1U &&
-        hooks.interaction_code_select_map_interaction() == 1U && edge_state == 0U &&
-        coordinate[0] != 0xFFU) {
+        hooks.interaction_code_select_map_interaction() == 1U &&
+        edge_state_storage() == 0U && selected_coordinate[0] != 0xFFU) {
       break;
     }
 
@@ -266,8 +302,8 @@ const std::uint8_t* __fastcall select_map_interaction(
 
     const auto* const next = hooks.update_cursor_select_map_interaction(object);
     (void)hooks.copy_coordinates(
-        coordinate.data(), nullptr, next);
-    const auto next_occupant = hooks.occupant(coordinate.data());
+        selected_coordinate, nullptr, next);
+    const auto next_occupant = hooks.occupant(selected_coordinate);
     if (previous_occupant != next_occupant) {
       hooks.refresh_map_state(object, nullptr);
       previous_occupant = next_occupant;
@@ -275,8 +311,9 @@ const std::uint8_t* __fastcall select_map_interaction(
         const void* const record = unit_record(next_occupant);
         if (hooks.unit_configuration(record, nullptr) == 2U) {
           const auto cell_offset =
-              kMapCellBase + static_cast<std::uint32_t>(coordinate[0]) +
-              static_cast<std::uint32_t>(coordinate[1]) *
+              kMapCellBase +
+              static_cast<std::uint32_t>(selected_coordinate[0]) +
+              static_cast<std::uint32_t>(selected_coordinate[1]) *
                   static_cast<std::uint32_t>(
                       global_state_snapshot().value_default_map_width);
           const auto cell_address = hooks.lookup_container_render_map_region(
@@ -293,14 +330,14 @@ const std::uint8_t* __fastcall select_map_interaction(
                 mode == 3U || mode == 4U;
             const auto selected_identity_group =
                 hooks.unit_flag(
-                    unit_record(selected_unit_index), nullptr) != 0U;
+                    unit_record(selected_unit_index_storage()), nullptr) != 0U;
             const auto hovered_identity_group =
                 hooks.unit_flag(record, nullptr) != 0U;
             if (caller_identity_group ==
                 (selected_identity_group == hovered_identity_group)) {
               hooks.render_panel(
                   const_cast<void*>(record), nullptr, mode,
-                  selected_unit_index, selected_index);
+                  selected_unit_index_storage(), selected_index);
             } else {
               hooks.reset_panel(
                   const_cast<void*>(record), nullptr);
@@ -324,8 +361,8 @@ const std::uint8_t* __fastcall select_map_interaction(
   }
 
   hooks.refresh_map_state(object, nullptr);
-  if (loop_active == 0U) coordinate[0] = 0xFFU;
-  return coordinate.data();
+  if (loop_active == 0U) selected_coordinate[0] = 0xFFU;
+  return selected_coordinate;
 }
 
 }  // namespace caocao::native
