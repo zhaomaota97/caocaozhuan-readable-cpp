@@ -5,6 +5,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_camera_origin_motion.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
@@ -20,6 +21,8 @@ namespace {
 
 constexpr std::uint32_t kCellPixels = 0x30U;
 constexpr std::uint32_t kExitCallback = 0x0045418AU;
+constexpr std::uintptr_t kPositionAddress = 0x004b4248U;
+constexpr std::uintptr_t kInitializationFlagsAddress = 0x004b5de4U;
 
 std::uintptr_t __fastcall default_initialize_pair(void* object) noexcept {
   return pointer_self(object);
@@ -86,8 +89,22 @@ constexpr MapCursorPositionDependencies kDefaultDependencies = {
 };
 
 MapCursorPositionDependencies dependencies = kDefaultDependencies;
-std::array<std::uint8_t, 2> position{};
-std::uint8_t initialization_flags{};
+std::array<std::uint8_t, 2> position_fallback{};
+std::uint8_t initialization_flags_fallback{};
+
+std::array<std::uint8_t, 2>& position_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, 2>*>(kPositionAddress);
+  }
+  return position_fallback;
+}
+
+std::uint8_t& initialization_flags_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kInitializationFlagsAddress);
+  }
+  return initialization_flags_fallback;
+}
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   std::uint32_t value = 0;
@@ -123,18 +140,20 @@ void reset_map_cursor_position_dependencies() noexcept {
 }
 
 const std::uint8_t* map_cursor_position() noexcept {
-  return position.data();
+  return position_storage().data();
 }
 
 void reset_map_cursor_position_state(
     std::uint8_t flags, std::uint8_t x, std::uint8_t y) noexcept {
-  initialization_flags = flags;
-  position = {x, y};
+  initialization_flags_storage() = flags;
+  position_storage() = {x, y};
 }
 
 const std::uint8_t* __fastcall update_map_cursor_position(
     void* object) noexcept {
   auto& hooks = map_cursor_position_dependencies();
+  auto& position = position_storage();
+  auto& initialization_flags = initialization_flags_storage();
   if ((initialization_flags & 1U) == 0U) {
     initialization_flags = static_cast<std::uint8_t>(
         initialization_flags | 1U);

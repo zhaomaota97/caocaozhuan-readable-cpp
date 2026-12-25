@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/pixel_operations.hpp>
 
 #include <cstddef>
@@ -20,8 +21,18 @@ void store_u32_le(std::uint8_t* bytes, std::size_t offset,
   }
 }
 
+constexpr std::uintptr_t kFixedTextLayoutState = 0x00492f38U;
+
 alignas(TextLayoutCursor)
-std::array<std::uint8_t, 0x4A> fixed_text_layout_state{};
+std::array<std::uint8_t, 0x4A> fixed_text_layout_state_fallback{};
+
+std::array<std::uint8_t, 0x4A>& fixed_text_layout_state_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, 0x4A>*>(
+        kFixedTextLayoutState);
+  }
+  return fixed_text_layout_state_fallback;
+}
 
 std::uint32_t __fastcall default_character_render(
     void* receiver, void*, std::uint32_t cursor_x, std::uint32_t cursor_y,
@@ -109,7 +120,8 @@ void* initialize_text_layout_initialize_fixed_text_layout(void* object) noexcept
 }
 
 void initialize_fixed_text_layout_main_slot_2() noexcept {
-  (void)initialize_text_layout_initialize_fixed_text_layout(fixed_text_layout_state.data());
+  (void)initialize_text_layout_initialize_fixed_text_layout(
+      fixed_text_layout_state_storage().data());
 }
 
 void initialize_fixed_text_layout_main_slot_1() noexcept {
@@ -117,12 +129,12 @@ void initialize_fixed_text_layout_main_slot_1() noexcept {
 }
 
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state_snapshot() noexcept {
-  return fixed_text_layout_state;
+  return fixed_text_layout_state_storage();
 }
 
 TextLayoutCursor& fixed_text_layout_cursor() noexcept {
   return *reinterpret_cast<TextLayoutCursor*>(
-      fixed_text_layout_state.data());
+      fixed_text_layout_state_storage().data());
 }
 
 TextCharacterParserDependencies&
@@ -145,6 +157,7 @@ void reset_text_glyph_render_dependencies() noexcept {
 void set_differential_fixed_text_layout_value(
     std::uint32_t address, std::uint32_t value) noexcept {
   constexpr std::uint32_t base = 0x00492f38U;
+  auto& fixed_text_layout_state = fixed_text_layout_state_storage();
   if (address < base ||
       address - base > fixed_text_layout_state.size() - sizeof(value)) {
     return;
