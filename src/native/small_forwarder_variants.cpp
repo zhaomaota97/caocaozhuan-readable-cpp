@@ -7,6 +7,7 @@
 #include <caocao/native/dialog_stack.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/map_selection_interaction.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -231,8 +232,10 @@ constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
     &default_restored_unit_action_slot,
 };
 
+constexpr std::uintptr_t kFixedForwarderGlobal = 0x004b6a68U;
+
 SmallForwarderVariantDependencies dependencies = kDefaultDependencies;
-std::uint32_t forwarder_global = 0;
+std::uint32_t forwarder_global_fallback = 0;
 
 void* field_address(void* receiver, std::uintptr_t offset) noexcept {
   return reinterpret_cast<void*>(
@@ -269,7 +272,10 @@ void reset_small_forwarder_variant_dependencies() noexcept {
 }
 
 std::uint32_t& fixed_forwarder_global() noexcept {
-  return forwarder_global;
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kFixedForwarderGlobal);
+  }
+  return forwarder_global_fallback;
 }
 
 std::uint32_t __fastcall end_dialog_ff(
