@@ -80,15 +80,17 @@ std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept {
 
 void __cdecl route_action_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
-  (void)access.copy_action_delta_format_dependencies(action_text.data(), text);
-  access.show_action_text(action_text.data());
+  auto& buffer = action_text_buffer();
+  (void)access.copy_action_delta_format_dependencies(buffer.data(), text);
+  access.show_action_text(buffer.data());
   (void)access.dispatch_title_action(2U);
 }
 
 void __cdecl route_notice_text(const char* text) noexcept {
   auto& access = startup_notice_control_dependencies();
-  (void)access.copy_action_delta_format_dependencies(notice_text.data(), text);
-  access.show_notice_text(notice_text.data());
+  auto& buffer = notice_text_buffer();
+  (void)access.copy_action_delta_format_dependencies(buffer.data(), text);
+  access.show_notice_text(buffer.data());
   (void)access.dispatch_title_action(2U);
 }
 
