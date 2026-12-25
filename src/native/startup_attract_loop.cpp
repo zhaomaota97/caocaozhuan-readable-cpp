@@ -11,6 +11,7 @@
 #include <caocao/native/menu_state.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/palette_loading.hpp>
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/render_frame_counter.hpp>
@@ -274,6 +275,9 @@ void reset_title_prepare_dependencies() noexcept {
 }
 
 std::uint32_t& attract_transition_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(0x004ABF9CU);
+  }
   return attract_transition_state_storage;
 }
 
