@@ -2,22 +2,49 @@
 
 #include <caocao/native/campaign_transition_followup_actions.hpp>
 #include <caocao/native/draw_state_lifecycle.hpp>
+#include <caocao/native/window_paint_forwarders.hpp>
 
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __cdecl unavailable_draw4(
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl draw_window_border_adapter(
+    std::uint32_t device_context, std::uint32_t window,
+    std::uint32_t mode, std::uint32_t rectangle) noexcept {
+  draw_window_border_default(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(device_context)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)),
+      static_cast<std::int32_t>(mode),
+      reinterpret_cast<std::int32_t*>(
+          static_cast<std::uintptr_t>(rectangle)));
+  return 0U;
 }
 
-std::uint32_t __cdecl unavailable_draw5(
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl draw_window_styled_border_adapter(
+    std::uint32_t device_context, std::uint32_t window,
+    std::uint32_t mode, std::uint32_t rectangle) noexcept {
+  draw_window_styled_border_default(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(device_context)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)),
+      static_cast<std::int32_t>(mode),
+      reinterpret_cast<std::int32_t*>(
+          static_cast<std::uintptr_t>(rectangle)));
+  return 0U;
+}
+
+std::uint32_t __cdecl draw_window_owner_draw_adapter(
+    std::uint32_t device_context, std::uint32_t window,
+    std::uint32_t mode, std::uint32_t parameters,
+    std::uint32_t rectangle) noexcept {
+  draw_window_owner_draw_default(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(device_context)),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)),
+      static_cast<std::int32_t>(mode),
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(parameters)),
+      reinterpret_cast<std::int32_t*>(
+          static_cast<std::uintptr_t>(rectangle)));
+  return 0U;
 }
 
 std::uint32_t __fastcall default_insert_triplet(
@@ -33,9 +60,9 @@ std::uint32_t __fastcall unavailable_cleanup(void*, void*) noexcept {
 }
 
 constexpr DrawStateWrapperDependencies kDefaultDependencies = {
-    &unavailable_draw4,
-    &unavailable_draw4,
-    &unavailable_draw5,
+    &draw_window_border_adapter,
+    &draw_window_styled_border_adapter,
+    &draw_window_owner_draw_adapter,
     &default_insert_triplet,
     &cleanup_draw_state,
 };
