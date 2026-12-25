@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
@@ -14,6 +15,22 @@ namespace {
 
 std::uint8_t neighbor_init = 0;
 std::uint8_t neighbor_scratch[2] = {};
+constexpr std::uintptr_t kNativeNeighborInit = 0x004B2C48U;
+constexpr std::uintptr_t kNativeNeighborScratch = 0x004B2C3CU;
+
+std::uint8_t& neighbor_init_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeNeighborInit);
+  }
+  return neighbor_init;
+}
+
+std::uint8_t* neighbor_scratch_state() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeNeighborScratch);
+  }
+  return neighbor_scratch;
+}
 
 constexpr std::uint8_t kDirectionOffsetBytes[256][2] = {
     0x00, 0xFF,
@@ -370,34 +387,37 @@ void reset_action_candidate_dependencies() noexcept {
 }
 
 void reset_neighbor_coordinate_scratch() noexcept {
-  neighbor_init = 0;
-  neighbor_scratch[0] = 0;
-  neighbor_scratch[1] = 0;
+  neighbor_init_state() = 0;
+  auto* const scratch = neighbor_scratch_state();
+  scratch[0] = 0;
+  scratch[1] = 0;
 }
 
 const std::uint8_t* neighbor_coordinate_scratch() noexcept {
-  return neighbor_scratch;
+  return neighbor_scratch_state();
 }
 
 std::uint8_t* __cdecl action_neighbor_coordinates(
     const std::uint8_t* position, std::uint32_t direction) noexcept {
-  if ((neighbor_init & 1U) == 0U) {
-    neighbor_init |= 1U;
-    (void)pointer_self(neighbor_scratch);
+  auto& initialized = neighbor_init_state();
+  auto* const scratch = neighbor_scratch_state();
+  if ((initialized & 1U) == 0U) {
+    initialized |= 1U;
+    (void)pointer_self(scratch);
     (void)action_candidate_dependencies().register_cleanup(0x00435AA8U);
   }
-  copy_record_prefix(neighbor_scratch, position);
+  copy_record_prefix(scratch, position);
   const auto offset = direction & 0xFFU;
-  neighbor_scratch[0] = static_cast<std::uint8_t>(
-      neighbor_scratch[0] + kDirectionOffsetBytes[offset][0]);
-  neighbor_scratch[1] = static_cast<std::uint8_t>(
-      neighbor_scratch[1] + kDirectionOffsetBytes[offset][1]);
+  scratch[0] = static_cast<std::uint8_t>(
+      scratch[0] + kDirectionOffsetBytes[offset][0]);
+  scratch[1] = static_cast<std::uint8_t>(
+      scratch[1] + kDirectionOffsetBytes[offset][1]);
   auto& hooks = action_candidate_dependencies();
-  if (neighbor_scratch[0] >= hooks.map_width() ||
-      neighbor_scratch[1] >= hooks.map_height()) {
-    neighbor_scratch[0] = 0xFFU;
+  if (scratch[0] >= hooks.map_width() ||
+      scratch[1] >= hooks.map_height()) {
+    scratch[0] = 0xFFU;
   }
-  return neighbor_scratch;
+  return scratch;
 }
 
 std::uint8_t* __fastcall action_add_direction_candidate(

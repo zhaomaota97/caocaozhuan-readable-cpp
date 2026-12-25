@@ -3,6 +3,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstring>
 
@@ -14,6 +15,7 @@ constexpr std::uint32_t kCreateSuspended = 4U;
 constexpr std::uint32_t kThreadFileBytes = 0x384000U;
 constexpr std::uint32_t kThreadFileEntry = 0x47C647U;
 constexpr std::uintptr_t kMapResourceObject = 0x004AE4A8U;
+constexpr std::uintptr_t kNativeMapFilename = 0x0048E1F0U;
 std::array<char, 8> map_filename{
     'H', 'M', '0', '0', '.', 'E', '5', '\0'};
 
@@ -181,11 +183,14 @@ std::uint32_t start_thread_after_exit(ThreadLifecycleHost& host,
 }
 
 std::array<char, 8>& map_resource_filename() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<char, 8>*>(kNativeMapFilename);
+  }
   return map_filename;
 }
 
 void reset_map_resource_filename() noexcept {
-  map_filename = {'H', 'M', '0', '0', '.', 'E', '5', '\0'};
+  map_resource_filename() = {'H', 'M', '0', '0', '.', 'E', '5', '\0'};
 }
 
 void set_map_resource(ThreadLifecycleHost& host,

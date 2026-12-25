@@ -6,6 +6,7 @@
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/record_stream_codecs.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
@@ -20,6 +21,7 @@ namespace {
 
 constexpr std::uintptr_t kUnitStreamContainer = 0x004AF490U;
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
+constexpr std::uintptr_t kNativeTitleText = 0x00496CA0U;
 constexpr std::uint32_t kClassRecordCount = 0x73U;
 constexpr std::uint32_t kMapBlockSize = 0x640U;
 constexpr std::uint32_t kMapBlockOffset = 0xC80U;
@@ -36,7 +38,7 @@ std::uint32_t __fastcall default_lookup(
     void* container, void*, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
   const auto address = reinterpret_cast<std::uintptr_t>(container);
-  if (address == kUnitStreamContainer) {
+  if (address == kUnitStreamContainer && !native_image_is_mapped()) {
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
         unit_stream_container.data() + offset));
   }
@@ -72,6 +74,9 @@ std::uint8_t __fastcall default_record_byte(
 }
 
 const char* __cdecl default_title_text() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<const char*>(kNativeTitleText);
+  }
   return title_text.data();
 }
 

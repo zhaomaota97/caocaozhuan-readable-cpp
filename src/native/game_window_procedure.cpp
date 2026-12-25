@@ -6,6 +6,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/suspend_resume.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
@@ -21,8 +22,16 @@ constexpr std::uintptr_t kApplicationWindowHandle = 0x004B6A8CU;
 constexpr std::uintptr_t kDefaultWindowProcedureSlot = 0x00486378U;
 constexpr std::uintptr_t kDefaultConfigurationRecord = 0x00497FB0U;
 constexpr std::uintptr_t kMouseState = 0x00497FB0U;
+constexpr std::uintptr_t kNativeHiddenChildFlag = 0x004B6A74U;
 
 std::uint32_t hidden_child_flag = kHiddenChildFlagStorage;
+
+std::uint32_t& hidden_child_flag_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeHiddenChildFlag);
+  }
+  return hidden_child_flag;
+}
 
 std::uintptr_t __stdcall default_window_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
@@ -183,12 +192,12 @@ GameWindowProcedureDependencies&
 game_window_procedure_dependencies() noexcept {
   dependencies.persistent_child_window =
       reinterpret_cast<void*>(child_window_handle());
-  dependencies.persistent_child_hidden_flag = &hidden_child_flag;
+  dependencies.persistent_child_hidden_flag = &hidden_child_flag_state();
   return dependencies;
 }
 
 void reset_game_window_procedure_dependencies() noexcept {
-  hidden_child_flag = kHiddenChildFlagStorage;
+  hidden_child_flag_state() = kHiddenChildFlagStorage;
   dependencies = {
       &default_window_proc,
       &default_handle_window_size,
@@ -210,7 +219,7 @@ void reset_game_window_procedure_dependencies() noexcept {
       &default_send_fixed_child_message,
       &default_game_window_proc,
       reinterpret_cast<void*>(child_window_handle()),
-      &hidden_child_flag,
+      &hidden_child_flag_state(),
   };
 }
 

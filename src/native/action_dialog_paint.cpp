@@ -5,6 +5,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/micro_wrappers.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/runtime_primitives.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
@@ -39,6 +40,9 @@ constexpr std::uintptr_t kPaletteAddress = 0x00492E08U;
 constexpr std::uintptr_t kGlobalModeAddress = 0x00492E20U;
 constexpr std::uintptr_t kFirstLabelAddress = 0x00486BF0U;
 constexpr std::uintptr_t kSecondLabelAddress = 0x00486AB8U;
+constexpr std::uintptr_t kNativeNormalResource = 0x004B66A8U;
+constexpr std::uintptr_t kNativeSelectedResource = 0x004B67B4U;
+constexpr std::uintptr_t kNativeInitializationFlags = 0x004B68C4U;
 constexpr std::uint32_t kTextFlags = 0x25U;
 constexpr std::uint32_t kListGetItemRectangle = 0x152U;
 constexpr std::uint32_t kListPointToIndex = 0x157U;
@@ -79,11 +83,24 @@ std::uint32_t __fastcall default_global_mode_is_one(
 }
 
 void* normal_resource() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<void*>(kNativeNormalResource);
+  }
   return &paint_resources[0];
 }
 
 void* selected_resource() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<void*>(kNativeSelectedResource);
+  }
   return &paint_resources[1];
+}
+
+std::uint8_t& initialization_flags_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeInitializationFlags);
+  }
+  return initialization_flags;
 }
 
 std::uint32_t __cdecl cleanup_paint_resources() noexcept {
@@ -274,16 +291,17 @@ ActionDialogPaintDependencies& action_dialog_paint_dependencies() noexcept {
 
 void reset_action_dialog_paint_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  initialization_flags = 0;
-  paint_resources = {};
+  initialization_flags_state() = 0;
+  std::memset(normal_resource(), 0, sizeof(PaintResourceStorage));
+  std::memset(selected_resource(), 0, sizeof(PaintResourceStorage));
 }
 
 std::uint8_t action_dialog_paint_initialization_flags() noexcept {
-  return initialization_flags;
+  return initialization_flags_state();
 }
 
 void set_action_dialog_paint_initialization_flags(std::uint8_t flags) noexcept {
-  initialization_flags = flags;
+  initialization_flags_state() = flags;
 }
 
 void* action_dialog_paint_normal_resource() noexcept {
@@ -297,9 +315,9 @@ void* action_dialog_paint_selected_resource() noexcept {
 std::uint32_t __fastcall paint_action_dialog_item_default_paint(
     void* receiver, void*, void* draw_item_pointer) noexcept {
   auto& hooks = dependencies;
-  if ((initialization_flags & 1U) == 0U) {
-    initialization_flags =
-        static_cast<std::uint8_t>(initialization_flags | 1U);
+  auto& flags = initialization_flags_state();
+  if ((flags & 1U) == 0U) {
+    flags = static_cast<std::uint8_t>(flags | 1U);
     (void)hooks.initialize_resource(
         action_dialog_paint_normal_resource(), nullptr, 2U, 5U);
     (void)hooks.initialize_resource(

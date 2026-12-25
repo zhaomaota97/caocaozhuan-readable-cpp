@@ -7,6 +7,7 @@
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_camera_alignment.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
@@ -23,6 +24,7 @@ constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
 constexpr std::uintptr_t kTerrainContainer = 0x004AE4A8U;
 constexpr std::uintptr_t kEffectContainer = 0x004AE4C8U;
 constexpr std::uintptr_t kCameraObject = 0x004B4250U;
+constexpr std::uintptr_t kNativeMarkerRecords = 0x004B3D21U;
 constexpr std::uint32_t kMapObjectLayerOffset = 0x640U;
 constexpr std::uint32_t kMapMarkerLayerOffset = 0x1F40U;
 constexpr std::uint8_t kEmpty = 0xFFU;
@@ -40,6 +42,13 @@ std::array<StatusMarkerRecord, kStatusMarkerCapacity> marker_records =
     make_empty_records();
 std::array<std::uint32_t, 65> marker_resource{};
 
+StatusMarkerRecord* marker_records_state() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<StatusMarkerRecord*>(kNativeMarkerRecords);
+  }
+  return marker_records.data();
+}
+
 std::uint8_t* container_bytes(std::uintptr_t object) noexcept {
   return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
       container_extent_pointer(reinterpret_cast<void*>(object), 0U, 0U, 4U)));
@@ -49,7 +58,7 @@ StatusMarkerView default_view() noexcept {
   const auto dimensions = global_state_snapshot();
   auto* const map = container_bytes(kMapContainer);
   return {
-      marker_records.data(),
+      marker_records_state(),
       map + kMapObjectLayerOffset,
       map + kMapMarkerLayerOffset,
       container_bytes(kTerrainContainer),
@@ -214,7 +223,10 @@ void reset_status_marker_dependencies() noexcept {
 }
 
 void reset_status_marker_records() noexcept {
-  marker_records = make_empty_records();
+  auto* const records = marker_records_state();
+  for (std::size_t index = 0; index < kStatusMarkerCapacity; ++index) {
+    records[index] = {kEmpty, kEmpty, kEmpty, kEmpty, kEmpty};
+  }
 }
 
 void __stdcall place_status_marker(
