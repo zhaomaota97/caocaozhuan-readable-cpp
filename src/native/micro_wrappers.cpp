@@ -1,6 +1,13 @@
 #include <caocao/native/micro_wrappers.hpp>
 
+#include <caocao/native/bitmap_surface_cleanup_wrappers.hpp>
 #include <caocao/native/cd_audio_state.hpp>
+#include <caocao/native/cursor_initialization.hpp>
+#include <caocao/native/local_unwind.hpp>
+#include <caocao/native/object_lifecycle.hpp>
+#include <caocao/native/sequence_storage.hpp>
+#include <caocao/native/settings_window_position.hpp>
+#include <caocao/native/simple_dialog_forwarders.hpp>
 
 #include <cstdint>
 #include <cstring>
@@ -13,33 +20,77 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
-  return 0;
+std::uint32_t __fastcall default_initialize_cursor(void* receiver, void*) noexcept {
+  (void)initialize_cursor_position(receiver, nullptr);
+  return 1U;
 }
 
-std::uint32_t __fastcall unavailable_method1(void*, void*,
-                                              std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_replace_sequence_array(
+    void* receiver, void*, std::uint32_t count,
+    std::uint32_t block_sizes) noexcept {
+  return replace_sequence_pointer_array(
+      receiver, nullptr, count,
+      reinterpret_cast<const std::uint32_t*>(
+          static_cast<std::uintptr_t>(block_sizes)));
 }
 
-std::uint32_t __fastcall unavailable_method2(void*, void*,
-                                              std::uint32_t,
-                                              std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_fill_sequence_blocks(
+    void* receiver, void*, std::uint32_t count,
+    std::uint32_t fill_counts) noexcept {
+  return fill_sequence_pointer_blocks(
+      receiver, nullptr, count,
+      reinterpret_cast<const std::uint32_t*>(
+          static_cast<std::uintptr_t>(fill_counts)));
 }
 
-std::uint32_t __stdcall unavailable_end_dialog(void*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_bind_settings_dialog(
+    void* receiver, void*, std::uint32_t dialog) noexcept {
+  bind_settings_window_controls(
+      receiver, nullptr,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(dialog)));
+  return 1U;
 }
 
-std::uint32_t __cdecl unavailable_unwind(std::uint32_t,
-                                         std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __stdcall default_end_dialog(
+    void* window, std::uint32_t result) noexcept {
+  return static_cast<std::uint32_t>(::EndDialog(
+      static_cast<HWND>(window), static_cast<INT_PTR>(result)));
 }
 
-std::uint32_t __cdecl unavailable_register(
-    void*, std::uint32_t, std::uint32_t, void*) noexcept {
-  return 0;
+void __fastcall destroy_registered_bitmap_surface(void* object) {
+  cleanup_bitmap_surface(object, nullptr);
+}
+
+std::uint32_t __cdecl default_register_entry(
+    void* object, std::uint32_t size, std::uint32_t flags,
+    void* destructor) noexcept {
+  (void)destructor;
+  destroy_object_range_reverse_default_destroy_action_objects(
+      object, size, static_cast<std::int32_t>(flags),
+      &destroy_registered_bitmap_surface);
+  return 0U;
+}
+
+std::uint32_t __cdecl default_unwind(
+    std::uint32_t registration, std::uint32_t stop_index) noexcept {
+  local_unwind2(
+      reinterpret_cast<LocalUnwindRegistration*>(
+          static_cast<std::uintptr_t>(registration)),
+      static_cast<std::int32_t>(stop_index));
+  return 0U;
+}
+
+std::uint32_t __fastcall default_close_forwarded_dialog(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  close_forwarded_dialog(receiver, nullptr, value);
+  return 0U;
+}
+
+std::uint32_t __fastcall default_select_cd_track(
+    void* receiver, void*, std::uint32_t track,
+    std::uint32_t parameter) noexcept {
+  select_cd_track(receiver, nullptr, track, parameter);
+  return 0U;
 }
 
 std::uint32_t __stdcall system_terminate_cd_audio() noexcept {
@@ -57,15 +108,15 @@ std::uint32_t __fastcall stop_cd_audio_adapter(
 }
 
 constexpr MicroWrapperDependencies kDefaultDependencies = {
-    &unavailable_method,
-    &unavailable_method2,
-    &unavailable_method2,
-    &unavailable_method1,
-    &unavailable_end_dialog,
-    &unavailable_register,
-    &unavailable_method2,
-    &unavailable_unwind,
-    &unavailable_method1,
+    &default_initialize_cursor,
+    &default_replace_sequence_array,
+    &default_fill_sequence_blocks,
+    &default_bind_settings_dialog,
+    &default_end_dialog,
+    &default_register_entry,
+    &default_select_cd_track,
+    &default_unwind,
+    &default_close_forwarded_dialog,
     &stop_cd_audio_adapter,
     &system_terminate_cd_audio,
 };
