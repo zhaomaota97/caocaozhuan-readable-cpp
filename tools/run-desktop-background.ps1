@@ -78,7 +78,8 @@ if ($InteractiveDesktop) {
 $audioWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass',
     '-File', (Join-Path $PSScriptRoot 'mute-process-audio.ps1'),
-    '-ProcessId', $process.Id, '-Continuous', '-AllowNoSession'
+    '-ProcessId', $process.Id, '-Continuous', '-AllowNoSession',
+    '-IncludeDescendants'
 ) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
     -RedirectStandardOutput $muteStdout -RedirectStandardError $muteStderr
 

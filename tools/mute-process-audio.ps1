@@ -3,7 +3,8 @@ param(
     [int[]] $ProcessId,
     [int] $WaitSeconds = 0,
     [switch] $AllowNoSession,
-    [switch] $Continuous
+    [switch] $Continuous,
+    [switch] $IncludeDescendants
 )
 
 $ErrorActionPreference = 'Stop'
@@ -139,7 +140,27 @@ public static class ProcessAudioMuter {
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
 $reported = $false
 do {
-    $activeIds = @($ProcessId | Where-Object {
+    $targetIds = @($ProcessId)
+    if ($IncludeDescendants) {
+        $processes = @(Get-CimInstance Win32_Process |
+            Select-Object ProcessId, ParentProcessId)
+        $expanded = [System.Collections.Generic.HashSet[int]]::new()
+        foreach ($rootId in $ProcessId) {
+            [void] $expanded.Add([int] $rootId)
+        }
+        do {
+            $added = $false
+            foreach ($process in $processes) {
+                if ($expanded.Contains([int] $process.ParentProcessId) -and
+                        -not $expanded.Contains([int] $process.ProcessId)) {
+                    [void] $expanded.Add([int] $process.ProcessId)
+                    $added = $true
+                }
+            }
+        } while ($added)
+        $targetIds = @($expanded)
+    }
+    $activeIds = @($targetIds | Where-Object {
         Get-Process -Id $_ -ErrorAction SilentlyContinue
     })
     if ($Continuous -and $activeIds.Count -eq 0) {
