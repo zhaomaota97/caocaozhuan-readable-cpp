@@ -3,6 +3,21 @@
 #include <cstdint>
 #include <cstdlib>
 
+#if defined(_M_IX86)
+extern "C" __declspec(dllexport) __declspec(naked)
+std::uint32_t __cdecl invoke_native_onexit(std::uintptr_t target,
+                                            std::uint32_t handler) {
+  __asm {
+    push edi
+    mov edi, dword ptr [esp + 12]
+    mov eax, dword ptr [esp + 8]
+    call eax
+    pop edi
+    ret
+  }
+}
+#endif
+
 int main(int argc, char** argv) {
   if (argc != 2 && argc != 4) return 2;
   const HMODULE module = ::LoadLibraryA(argv[1]);

@@ -806,18 +806,10 @@ const koeicdaAnsiCodePage = new NativeFunction(
     base.add(0x5a39), 'int', ['uint32'], 'mscdecl');
 const releaseLocaleMonetary = new NativeFunction(
     base.add(0x4b0e), 'void', ['pointer'], 'mscdecl');
-const appendOnexitThunk = Memory.alloc(16);
-appendOnexitThunk.writeByteArray([
-  0x57,                   // push edi
-  0x8b, 0x7c, 0x24, 0x08, // mov edi, [esp + 8]
-  0xb8, 0, 0, 0, 0,       // mov eax, 0x10002805
-  0xff, 0xd0,             // call eax
-  0x5f,                   // pop edi
-  0xc3,                   // ret
-]);
-appendOnexitThunk.add(6).writeU32(base.add(0x2805).toUInt32());
 const appendOnexit = new NativeFunction(
-    appendOnexitThunk, 'uint32', ['uint32'], 'mscdecl');
+    Process.getModuleByName('dll_module_host.exe')
+        .getExportByName('invoke_native_onexit'), 'uint32',
+    ['pointer', 'uint32'], 'mscdecl');
 const initializeProcessEnvironment = new NativeFunction(
     base.add(0x1c4a), 'int', [], 'mscdecl');
 const allocateSmallBlockRegion = new NativeFunction(
@@ -868,7 +860,7 @@ keepAlive.push(initializeRuntimeChecks, selectHeapMode, resetSbcsState,
                 koeicdaFree, koeicdaCalloc, koeicdaHeapAlloc,
                 koeicdaMemorySize, releaseLocaleNumeric,
                 koeicdaAnsiCodePage, releaseLocaleMonetary,
-                appendOnexitThunk, appendOnexit,
+                appendOnexit,
                 initializeProcessEnvironment, processEnvironmentAllocate,
                 allocateSmallBlockRegion, allocateSmallBlockGroup,
                 resizeSmallBlock, releaseSmallBlock, heapReallocate,
@@ -2165,7 +2157,7 @@ try {
       Interceptor.revert(base.add(0x2805));
       try {
         addReturn(hex32(appendOnexit(
-            parseInt(operation.slice(13), 16) >>> 0)));
+            base.add(0x2805), parseInt(operation.slice(13), 16) >>> 0)));
       } finally {
         Interceptor.revert(base.add(0x46fc));
         Interceptor.revert(base.add(0x48a9));

@@ -5,6 +5,7 @@
 #include <caocao/native/koeicda_runtime_message.hpp>
 #include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_lcmap_string_a.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
 #include <cstdlib>
@@ -229,6 +230,113 @@ const KoeicdaRuntimeDependencies kDefaultDependencies = {
 
 KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
 
+namespace {
+
+constexpr std::uintptr_t kNativeExceptionContextEax = 0x10008544U;
+constexpr std::uintptr_t kNativeExceptionContextArgument = 0x10008548U;
+constexpr std::uintptr_t kNativeExceptionContextFrame = 0x1000854CU;
+constexpr std::uintptr_t kNativeBannerMode = 0x10008914U;
+constexpr std::uintptr_t kNativeBannerSecondaryMode = 0x10008918U;
+constexpr std::uintptr_t kNativeHeapType = 0x10008920U;
+constexpr std::uintptr_t kNativeHeapVersion = 0x1000892CU;
+constexpr std::uintptr_t kNativeEnvironmentStrings = 0x1000890CU;
+constexpr std::uintptr_t kNativeEnvironmentEntries = 0x10008940U;
+constexpr std::uintptr_t kNativeRuntimeHeap = 0x10009000U;
+constexpr std::uintptr_t kNativeRuntimeHeapMode = 0x10009004U;
+constexpr std::uintptr_t kNativeEnvironmentInitialized = 0x10009120U;
+constexpr std::uintptr_t kNativeOnexitCursor = 0x10009124U;
+constexpr std::uintptr_t kNativeOnexitAllocation = 0x10009128U;
+constexpr std::uintptr_t kNativeMultibyteInitialized = 0x1000912CU;
+constexpr std::uintptr_t kNativeBannerCallback = 0x10008A84U;
+constexpr std::uintptr_t kNativeSmallBlockCount = 0x10008DB4U;
+constexpr std::uintptr_t kNativeSmallBlockBlocks = 0x10008DB8U;
+constexpr std::uintptr_t kNativeProcessCodePage = 0x10008CA0U;
+constexpr std::uintptr_t kNativeMultibyteCache = 0x10008DD0U;
+
+template <typename T>
+T& native_scalar(T& fallback, std::uintptr_t address) noexcept {
+  if (native_image_is_mapped()) return *reinterpret_cast<T*>(address);
+  return fallback;
+}
+
+std::uint32_t& heap_type_value() noexcept {
+  return native_scalar(dependencies.heap_state.type, kNativeHeapType);
+}
+
+std::uint32_t& heap_version_value() noexcept {
+  return native_scalar(dependencies.heap_state.version, kNativeHeapVersion);
+}
+
+std::uint32_t& multibyte_initialized_value() noexcept {
+  return native_scalar(dependencies.multibyte_initialized,
+                       kNativeMultibyteInitialized);
+}
+
+std::uint32_t& banner_mode_value() noexcept {
+  return native_scalar(dependencies.banner_mode, kNativeBannerMode);
+}
+
+std::uint32_t& banner_secondary_mode_value() noexcept {
+  return native_scalar(dependencies.banner_secondary_mode,
+                       kNativeBannerSecondaryMode);
+}
+
+KoeicdaBannerCallback banner_callback_value() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaBannerCallback*>(kNativeBannerCallback);
+  }
+  return dependencies.banner_callback;
+}
+
+std::uint32_t& small_block_count_value() noexcept {
+  return native_scalar(dependencies.small_blocks.count,
+                       kNativeSmallBlockCount);
+}
+
+const std::uint8_t* small_block_blocks_value() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<const std::uint8_t**>(kNativeSmallBlockBlocks);
+  }
+  return dependencies.small_blocks.blocks;
+}
+
+char*& environment_strings_value() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<char**>(kNativeEnvironmentStrings);
+  }
+  return dependencies.process_environment.strings;
+}
+
+char**& environment_entries_value() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<char***>(kNativeEnvironmentEntries);
+  }
+  return dependencies.process_environment.entries;
+}
+
+std::uint32_t& environment_initialized_value() noexcept {
+  return native_scalar(dependencies.process_environment.initialized,
+                       kNativeEnvironmentInitialized);
+}
+
+void*& onexit_allocation_value() noexcept {
+  if (native_image_is_mapped() &&
+      dependencies.onexit_storage == &default_onexit_storage) {
+    return *reinterpret_cast<void**>(kNativeOnexitAllocation);
+  }
+  return dependencies.onexit_storage->allocation;
+}
+
+void*& onexit_cursor_value() noexcept {
+  if (native_image_is_mapped() &&
+      dependencies.onexit_storage == &default_onexit_storage) {
+    return *reinterpret_cast<void**>(kNativeOnexitCursor);
+  }
+  return dependencies.onexit_storage->cursor;
+}
+
+}  // namespace
+
 }  // namespace
 
 KoeicdaRuntimeDependencies& koeicda_runtime_dependencies() noexcept {
@@ -247,8 +355,7 @@ void __cdecl initialize_runtime_checks() noexcept {}
 // 0x100020C9 selects the small-block heap only for heap type two when the
 // reported version is greater than four; every other case selects type three.
 std::uint32_t __cdecl select_heap_mode() noexcept {
-  return dependencies.heap_state.type == 2U &&
-                 dependencies.heap_state.version > 4U
+  return heap_type_value() == 2U && heap_version_value() > 4U
              ? 1U
              : 3U;
 }
@@ -504,9 +611,10 @@ int __cdecl translate_cxx_exception(
 // 0x10002F87 selects the automatic multibyte code page once, records that the
 // initialization occurred and always returns zero.
 std::uint32_t __cdecl initialize_multibyte_table() noexcept {
-  if (dependencies.multibyte_initialized == 0) {
+  auto& initialized = multibyte_initialized_value();
+  if (initialized == 0U) {
     dependencies.set_multibyte_code_page(-3);
-    dependencies.multibyte_initialized = 1;
+    initialized = 1U;
   }
   return 0;
 }
@@ -758,14 +866,15 @@ int __cdecl set_multibyte_code_page(int requested_code_page) noexcept {
 // when the primary mode is one or the primary mode is zero and the secondary
 // mode is one.
 void __cdecl display_runtime_banner() noexcept {
-  if (dependencies.banner_mode != 1U &&
-      !(dependencies.banner_mode == 0U &&
-        dependencies.banner_secondary_mode == 1U)) {
+  const auto mode = banner_mode_value();
+  if (mode != 1U &&
+      !(mode == 0U && banner_secondary_mode_value() == 1U)) {
     return;
   }
   dependencies.message_write(0xFCU);
-  if (dependencies.banner_callback != nullptr) {
-    dependencies.banner_callback();
+  const auto callback = banner_callback_value();
+  if (callback != nullptr) {
+    callback();
   }
   dependencies.message_write(0xFFU);
 }
@@ -777,9 +886,9 @@ void write_runtime_message(std::uint32_t message) noexcept {
 // 0x10002FED walks 0x14-byte small-block descriptors and returns the first
 // whose base lies no more than 0xFFFFF below the requested address.
 void* __cdecl find_small_block_containing(std::uint32_t address) noexcept {
-  auto cursor = dependencies.small_blocks.blocks;
+  auto cursor = small_block_blocks_value();
   const auto end = cursor +
-      static_cast<std::size_t>(dependencies.small_blocks.count) * 0x14U;
+      static_cast<std::size_t>(small_block_count_value()) * 0x14U;
   while (cursor < end) {
     std::uint32_t base = 0;
     std::memcpy(&base, cursor + 0x0C, sizeof(base));
@@ -805,8 +914,14 @@ KoeicdaExitHandler __cdecl register_onexit_handler(
 void capture_exception_context(
     std::uint32_t eax_value, void* frame,
     std::uint32_t stack_argument) noexcept {
-  dependencies.exception_context = {
-      eax_value, stack_argument, frame};
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint32_t*>(kNativeExceptionContextEax) = eax_value;
+    *reinterpret_cast<std::uint32_t*>(kNativeExceptionContextArgument) =
+        stack_argument;
+    *reinterpret_cast<void**>(kNativeExceptionContextFrame) = frame;
+    return;
+  }
+  dependencies.exception_context = {eax_value, stack_argument, frame};
 }
 
 // 0x10004180 forwards the caller frame and fixed continuation 0x10004198 to
@@ -883,7 +998,9 @@ int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
 // descriptor hit reports the stored allocation length minus the nine-byte
 // native small-block header. Misses and other heap modes query HeapSize.
 std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
-  if (dependencies.runtime_heap_mode == 3U) {
+  auto& runtime_heap_mode = native_scalar(
+      dependencies.runtime_heap_mode, kNativeRuntimeHeapMode);
+  if (runtime_heap_mode == 3U) {
     dependencies.lock(4);
     void* block = find_small_block_containing(
         static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(memory)));
@@ -896,7 +1013,11 @@ std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
     }
     dependencies.unlock(4);
   }
-  return dependencies.heap_size(dependencies.runtime_heap, 0, memory);
+  void* runtime_heap = dependencies.runtime_heap;
+  if (native_image_is_mapped()) {
+    runtime_heap = *reinterpret_cast<void**>(kNativeRuntimeHeap);
+  }
+  return dependencies.heap_size(runtime_heap, 0, memory);
 }
 
 // 0x10004AAF releases each locale numeric pointer unless it aliases the
@@ -943,34 +1064,35 @@ void __cdecl release_locale_monetary_data(
 // the smaller of the current heap size and 0x800 bytes, with a sixteen-byte
 // fallback; failure of both attempts returns zero without changing globals.
 std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept {
-  auto* storage = dependencies.onexit_storage;
-  if (storage == nullptr) return 0;
+  if (dependencies.onexit_storage == nullptr) return 0;
+  auto& allocation = onexit_allocation_value();
+  auto& cursor = onexit_cursor_value();
   const auto allocation_address = static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(storage->allocation));
+      reinterpret_cast<std::uintptr_t>(allocation));
   const auto cursor_address = static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(storage->cursor));
-  const std::uint32_t size = dependencies.memory_size(storage->allocation);
+      reinterpret_cast<std::uintptr_t>(cursor));
+  const std::uint32_t size = dependencies.memory_size(allocation);
   const std::uint32_t required = cursor_address + 4U - allocation_address;
   if (size < required) {
     const std::uint32_t growth = size < 0x800U ? size : 0x800U;
     void* replacement = dependencies.reallocate(
-        storage->allocation, size + growth);
+        allocation, size + growth);
     if (replacement == nullptr) {
       replacement = dependencies.reallocate(
-          storage->allocation, size + 0x10U);
+          allocation, size + 0x10U);
       if (replacement == nullptr) return 0;
     }
     const auto cursor_index = static_cast<std::int32_t>(
         static_cast<std::uint32_t>(cursor_address - allocation_address)) >> 2;
-    storage->allocation = replacement;
-    storage->cursor = reinterpret_cast<void*>(
+    allocation = replacement;
+    cursor = reinterpret_cast<void*>(
         static_cast<std::uintptr_t>(
             static_cast<std::uint32_t>(
                 reinterpret_cast<std::uintptr_t>(replacement)) +
             static_cast<std::uint32_t>(cursor_index) * 4U));
   }
-  *static_cast<std::uint32_t*>(storage->cursor) = handler;
-  storage->cursor = static_cast<std::uint8_t*>(storage->cursor) + 4;
+  *static_cast<std::uint32_t*>(cursor) = handler;
+  cursor = static_cast<std::uint8_t*>(cursor) + 4;
   return handler;
 }
 
@@ -978,11 +1100,13 @@ std::uint32_t __cdecl append_onexit_handler(std::uint32_t handler) noexcept {
 // pointer vector, duplicates each accepted string and releases the original
 // block only after the complete vector has been built.
 int __cdecl initialize_process_environment() noexcept {
-  auto& environment = dependencies.process_environment;
-  if (dependencies.multibyte_initialized == 0) {
+  auto& strings = environment_strings_value();
+  auto& entries_state = environment_entries_value();
+  auto& initialized = environment_initialized_value();
+  if (multibyte_initialized_value() == 0U) {
     initialize_multibyte_table();
   }
-  char* cursor = environment.strings;
+  char* cursor = strings;
   if (cursor == nullptr) return -1;
 
   std::uint32_t count = 0;
@@ -994,16 +1118,16 @@ int __cdecl initialize_process_environment() noexcept {
   auto** entries = static_cast<char**>(malloc_with_runtime_new_mode(
       count * static_cast<std::uint32_t>(sizeof(char*)) +
       static_cast<std::uint32_t>(sizeof(char*))));
-  environment.entries = entries;
+  entries_state = entries;
   if (entries == nullptr) return -1;
 
-  cursor = environment.strings;
+  cursor = strings;
   for (;;) {
     if (*cursor == '\0') {
-      dependencies.free(environment.strings);
-      environment.strings = nullptr;
+      dependencies.free(strings);
+      strings = nullptr;
       *entries = nullptr;
-      environment.initialized = 1;
+      initialized = 1U;
       return 0;
     }
     const std::uint32_t length = koeicda_string_length(cursor);
@@ -1012,8 +1136,8 @@ int __cdecl initialize_process_environment() noexcept {
           malloc_with_runtime_new_mode(length + 1));
       *entries = copy;
       if (copy == nullptr) {
-        dependencies.free(environment.entries);
-        environment.entries = nullptr;
+        dependencies.free(entries_state);
+        entries_state = nullptr;
         return -1;
       }
       koeicda_copy_string(copy, cursor);
