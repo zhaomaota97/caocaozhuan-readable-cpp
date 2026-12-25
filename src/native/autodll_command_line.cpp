@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_command_line.hpp>
 
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdint>
@@ -14,6 +15,13 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kModulePathCapacity = 0x104U;
+constexpr std::uintptr_t kNativeCharacterState = 0x1000A94CU;
+constexpr std::uintptr_t kNativeStartupCompatibility = 0x1000A294U;
+constexpr std::uintptr_t kNativeModulePathPointer = 0x1000A168U;
+constexpr std::uintptr_t kNativeModulePathBuffer = 0x1000A190U;
+constexpr std::uintptr_t kNativeProcessCommandLine = 0x1000A954U;
+constexpr std::uintptr_t kNativeArgumentVector = 0x1000A150U;
+constexpr std::uintptr_t kNativeArgumentCount = 0x1000A14CU;
 
 bool __cdecl default_is_lead_byte(std::uint8_t value) noexcept {
   return ::IsDBCSLeadByte(static_cast<BYTE>(value)) != FALSE;
@@ -38,6 +46,22 @@ std::array<char, kModulePathCapacity> module_path_buffer{};
 char* process_command_line = nullptr;
 char** argument_vector = nullptr;
 int argument_count_without_program = 0;
+
+template <typename T>
+T& mapped_state_value(
+    T* configured, T* fallback, std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(native_address);
+  }
+  return *configured;
+}
+
+char* module_path_buffer_value(char* configured) noexcept {
+  if (configured == module_path_buffer.data() && native_image_is_mapped()) {
+    return reinterpret_cast<char*>(kNativeModulePathBuffer);
+  }
+  return configured;
+}
 
 const AutoDllCommandLineState kDefaultState = {
     &character_state_initialized,
@@ -179,30 +203,51 @@ autodll_command_line_dependencies() noexcept {
 }
 
 void reset_autodll_command_line_dependencies() noexcept {
-  character_state_initialized = 0U;
-  startup_compatibility_state = 0U;
-  module_path_pointer = nullptr;
-  module_path_buffer.fill(static_cast<char>(0));
-  process_command_line = nullptr;
-  argument_vector = nullptr;
-  argument_count_without_program = 0;
+  if (!native_image_is_mapped()) {
+    character_state_initialized = 0U;
+    startup_compatibility_state = 0U;
+    module_path_pointer = nullptr;
+    module_path_buffer.fill(static_cast<char>(0));
+    process_command_line = nullptr;
+    argument_vector = nullptr;
+    argument_count_without_program = 0;
+  }
   dependencies = kDefaultDependencies;
 }
 
 int __cdecl initialize_autodll_command_line() noexcept {
   auto& hooks = dependencies;
   auto& state = hooks.state;
-  if (*state.character_state_initialized == 0U) {
+  auto& character_state = mapped_state_value(
+      state.character_state_initialized, &character_state_initialized,
+      kNativeCharacterState);
+  auto& startup_compatibility = mapped_state_value(
+      state.startup_compatibility_state, &startup_compatibility_state,
+      kNativeStartupCompatibility);
+  auto& module_path = mapped_state_value(
+      state.module_path, &module_path_pointer, kNativeModulePathPointer);
+  auto* const module_buffer = module_path_buffer_value(
+      state.module_path_buffer);
+  auto& process_line = mapped_state_value(
+      state.process_command_line, &process_command_line,
+      kNativeProcessCommandLine);
+  auto& arguments = mapped_state_value(
+      state.argument_vector, &argument_vector, kNativeArgumentVector);
+  auto& argument_count = mapped_state_value(
+      state.argument_count_without_program,
+      &argument_count_without_program, kNativeArgumentCount);
+
+  if (character_state == 0U) {
     hooks.initialize_character_state();
   }
 
-  *state.startup_compatibility_state = 0U;
-  (void)hooks.get_module_file_name(nullptr, state.module_path_buffer,
+  startup_compatibility = 0U;
+  (void)hooks.get_module_file_name(nullptr, module_buffer,
                                    kModulePathCapacity);
-  *state.module_path = state.module_path_buffer;
+  module_path = module_buffer;
 
-  auto* source = *state.process_command_line;
-  if (source == nullptr || *source == '\0') source = state.module_path_buffer;
+  auto* source = process_line;
+  if (source == nullptr || *source == '\0') source = module_buffer;
 
   int measured_argument_count = 0;
   int measured_character_count = 0;
@@ -220,8 +265,8 @@ int __cdecl initialize_autodll_command_line() noexcept {
   hooks.tokenize(source, table, output, &measured_argument_count,
                  &measured_character_count);
 
-  *state.argument_count_without_program = measured_argument_count - 1;
-  *state.argument_vector = table;
+  argument_count = measured_argument_count - 1;
+  arguments = table;
   return 0;
 }
 
