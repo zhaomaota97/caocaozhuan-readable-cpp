@@ -1,5 +1,13 @@
 #include <caocao/native/initialize_action_visual_layout.hpp>
 
+#include <caocao/native/action_condition_weight.hpp>
+#include <caocao/native/action_effect_score.hpp>
+#include <caocao/native/action_records.hpp>
+#include <caocao/native/action_validation.hpp>
+#include <caocao/native/action_visual_preparation.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/prepare_action_choice_presentation.hpp>
+
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -36,32 +44,58 @@ void* scalar_receiver(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
 }
 
-std::uint32_t __cdecl unavailable_activation(
-    std::uint8_t, std::uint8_t, std::uint8_t, std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __cdecl default_validate_action_target(
+    std::uint8_t action, std::uint8_t unit, std::uint8_t target,
+    std::uint32_t show_message) noexcept {
+  return validate_action_target(
+      action, unit, target, static_cast<std::int32_t>(show_message));
 }
 
-void __fastcall unavailable_method(void*, void*) noexcept {}
-
-std::uint32_t __fastcall unavailable_query(void*, void*) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_dimension(void* receiver, void*) noexcept {
+  return field_u32_default_attack_value(receiver);
 }
 
-std::uint32_t __fastcall unavailable_panel(
-    void*, void*, std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_selected_unit(void* receiver, void*) noexcept {
+  return field_u32_add_available_actions(receiver);
+}
+
+std::uint32_t __fastcall default_record_metric(void* receiver, void*) noexcept {
+  return action_score_limit_250(receiver, nullptr);
+}
+
+std::uint32_t __fastcall default_object_metric(void* receiver, void*) noexcept {
+  return field_u32_default_movement_value(receiver);
+}
+
+void __fastcall default_prepare_visual(void* object, void*) noexcept {
+  prepare_action_visual_state(static_cast<ActionVisualState*>(object), nullptr);
+}
+
+std::uint32_t __fastcall default_action_panel(
+    void* object, void*, std::uint32_t selector) noexcept {
+  return calculate_action_effect_score(
+      static_cast<const std::uint8_t*>(object), nullptr, selector);
+}
+
+std::uint32_t __fastcall default_action_state(void* object, void*) noexcept {
+  return action_condition_weight(
+      static_cast<const std::uint8_t*>(object), nullptr);
+}
+
+void __fastcall default_finalize_layout(void* object, void*) noexcept {
+  prepare_action_choice_presentation(object, nullptr);
 }
 
 constexpr ActionVisualLayoutDependencies kDefaultDependencies = {
-    &unavailable_activation,
-    &unavailable_query,
-    &unavailable_query,
-    &unavailable_query,
-    &unavailable_query,
-    &unavailable_method,
-    &unavailable_panel,
-    &unavailable_query,
-    &unavailable_method,
+    &default_validate_action_target,
+    &default_dimension,
+    &default_selected_unit,
+    &default_record_metric,
+    &default_object_metric,
+    &default_prepare_visual,
+    &default_action_panel,
+    &default_action_state,
+    &default_finalize_layout,
 };
 
 ActionVisualLayoutDependencies dependencies = kDefaultDependencies;
