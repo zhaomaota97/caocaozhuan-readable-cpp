@@ -23,7 +23,7 @@ constexpr std::uintptr_t kNativeGroupCapacity = 0x1000A5DCU;
 constexpr std::uintptr_t kNativeCurrentGroupIndex = 0x1000A5E0U;
 constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
 
-bool uses_native_state(AutoDllRecordArenaState* state) noexcept {
+bool uses_native_state(const AutoDllRecordArenaState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
 
@@ -128,6 +128,11 @@ autodll_record_arena_dependencies() noexcept {
 void reset_autodll_record_arena_dependencies() noexcept {
   default_state = {};
   dependencies = make_default_dependencies();
+}
+
+bool autodll_record_arena_uses_native_state(
+    const AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state);
 }
 
 std::uint32_t __cdecl initialize_autodll_record_arena(

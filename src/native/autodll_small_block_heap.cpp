@@ -25,6 +25,62 @@ void store_pointer(void* address, const void* value) noexcept {
   std::memcpy(address, &value, sizeof(value));
 }
 
+constexpr std::uintptr_t kNativeFirstGroup = 0x1000A5C8U;
+constexpr std::uintptr_t kNativeRegionCount = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeAllocation = 0x1000A5D0U;
+constexpr std::uintptr_t kNativeCurrentGroup = 0x1000A5D8U;
+constexpr std::uintptr_t kNativeGroupCapacity = 0x1000A5DCU;
+constexpr std::uintptr_t kNativeCurrentGroupIndex = 0x1000A5E0U;
+constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
+
+bool uses_native_state(const AutoDllRecordArenaState* state) noexcept {
+  return autodll_record_arena_uses_native_state(state);
+}
+
+void*& first_group_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeFirstGroup)
+             : state->first_group;
+}
+
+std::uint32_t& region_count_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeRegionCount)
+             : state->region_count;
+}
+
+void*& allocation_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeAllocation)
+             : state->allocation;
+}
+
+void*& current_group_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeCurrentGroup)
+             : state->current_group;
+}
+
+std::uint32_t& group_capacity_value(
+    AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeGroupCapacity)
+             : state->group_capacity;
+}
+
+std::uint32_t& current_group_index_value(
+    AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeCurrentGroupIndex)
+             : state->current_group_index;
+}
+
+void*& heap_value(AutoDllRecordArenaDependencies& dependencies) noexcept {
+  return uses_native_state(dependencies.state)
+             ? *reinterpret_cast<void**>(kNativeHeap)
+             : dependencies.heap;
+}
+
 std::uint32_t small_block_class(std::uint32_t size) noexcept {
   const auto index = static_cast<std::uint32_t>(
       (static_cast<std::int32_t>(size) >> 4) - 1);
@@ -107,20 +163,21 @@ void insert_into_class(
 void* __cdecl append_autodll_small_block_region() noexcept {
   auto& dependencies = autodll_record_arena_dependencies();
   auto& heap = *dependencies.state;
-  if (heap.region_count == heap.group_capacity) {
-    const auto bytes = (heap.group_capacity * 5U + 0x50U) * 4U;
+  if (region_count_value(&heap) == group_capacity_value(&heap)) {
+    const auto bytes = (group_capacity_value(&heap) * 5U + 0x50U) * 4U;
     auto* const allocation = static_cast<std::uint8_t*>(
         dependencies.heap_reallocate(
-            dependencies.heap, 0U, heap.allocation, bytes));
+            heap_value(dependencies), 0U, allocation_value(&heap), bytes));
     if (allocation == nullptr) return nullptr;
-    heap.group_capacity += 0x10U;
-    heap.allocation = allocation;
+    group_capacity_value(&heap) += 0x10U;
+    allocation_value(&heap) = allocation;
   }
 
-  auto* const entry = static_cast<std::uint8_t*>(heap.allocation) +
-                      heap.region_count * 0x14U;
+  auto* const entry =
+      static_cast<std::uint8_t*>(allocation_value(&heap)) +
+      region_count_value(&heap) * 0x14U;
   auto* const descriptor = dependencies.heap_allocate(
-      dependencies.heap, 8U, 0x41C4U);
+      heap_value(dependencies), 8U, 0x41C4U);
   store_pointer(entry + 0x10U, descriptor);
   if (descriptor == nullptr) return nullptr;
 
@@ -128,7 +185,7 @@ void* __cdecl append_autodll_small_block_region() noexcept {
       nullptr, 0x100000U, 0x2000U, 4U);
   store_pointer(entry + 0x0CU, region);
   if (region == nullptr) {
-    dependencies.heap_free(dependencies.heap, 0U, descriptor);
+    dependencies.heap_free(heap_value(dependencies), 0U, descriptor);
     return nullptr;
   }
 
@@ -136,7 +193,7 @@ void* __cdecl append_autodll_small_block_region() noexcept {
   store_word(entry + 8U, missing);
   store_word(entry, 0U);
   store_word(entry + 4U, 0U);
-  ++heap.region_count;
+  ++region_count_value(&heap);
   store_word(descriptor, missing);
   return entry;
 }
@@ -274,9 +331,9 @@ void* __cdecl allocate_autodll_small_block(std::uint32_t size) noexcept {
     high_mask = 0xFFFFFFFFU >> ((requested_class - 0x20) & 0x1F);
   }
 
-  auto* const table = static_cast<std::uint8_t*>(heap.allocation);
-  auto* const end = table + heap.region_count * 0x14U;
-  auto* const cached = static_cast<std::uint8_t*>(heap.current_group);
+  auto* const table = static_cast<std::uint8_t*>(allocation_value(&heap));
+  auto* const end = table + region_count_value(&heap) * 0x14U;
+  auto* const cached = static_cast<std::uint8_t*>(current_group_value(&heap));
   const auto has_class = [low_mask, high_mask](
                              const std::uint8_t* entry) noexcept {
     return (load_word(entry + 4U) & high_mask) != 0U ||
@@ -307,7 +364,7 @@ void* __cdecl allocate_autodll_small_block(std::uint32_t size) noexcept {
     }
   }
 
-  heap.current_group = selected;
+  current_group_value(&heap) = selected;
   auto* const descriptor = load_pointer(selected + 0x10U);
   auto group_index = static_cast<std::int32_t>(load_word(descriptor));
   bool group_has_class = false;
@@ -371,9 +428,9 @@ void* __cdecl allocate_autodll_small_block(std::uint32_t size) noexcept {
 
   const auto previous_group_count = load_word(group);
   store_word(group, previous_group_count + 1U);
-  if (previous_group_count == 0U && selected == heap.first_group &&
-      selected_group == heap.current_group_index) {
-    heap.first_group = nullptr;
+  if (previous_group_count == 0U && selected == first_group_value(&heap) &&
+      selected_group == current_group_index_value(&heap)) {
+    first_group_value(&heap) = nullptr;
   }
   store_word(descriptor, selected_group);
   return allocation + 4U;
@@ -431,9 +488,9 @@ void __cdecl release_autodll_small_block(
   store_word(group, load_word(group) - 1U);
   if (load_word(group) == 0U) {
     auto* const current_region =
-        static_cast<std::uint8_t*>(heap.first_group);
+        static_cast<std::uint8_t*>(first_group_value(&heap));
     if (current_region != nullptr) {
-      const auto current_index = heap.current_group_index;
+      const auto current_index = current_group_index_value(&heap);
       auto* const current_base = load_pointer(current_region + 0x0CU);
       dependencies.virtual_free(
           current_base + current_index * 0x8000U, 0x8000U, 0x4000U);
@@ -455,24 +512,25 @@ void __cdecl release_autodll_small_block(
       if (load_word(current_region + 8U) == 0xFFFFFFFFU) {
         dependencies.virtual_free(current_base, 0U, 0x8000U);
         dependencies.heap_free(
-            dependencies.heap, 0U, current_descriptor);
-        auto* const table = static_cast<std::uint8_t*>(heap.allocation);
+            heap_value(dependencies), 0U, current_descriptor);
+        auto* const table =
+            static_cast<std::uint8_t*>(allocation_value(&heap));
         const auto table_end = reinterpret_cast<std::uintptr_t>(table) +
-                               heap.region_count * 0x14U;
+                               region_count_value(&heap) * 0x14U;
         const auto source =
             reinterpret_cast<std::uintptr_t>(current_region + 0x14U);
         std::memmove(current_region, current_region + 0x14U,
                      table_end - source);
-        --heap.region_count;
+        --region_count_value(&heap);
         if (reinterpret_cast<std::uintptr_t>(current_region) <
             reinterpret_cast<std::uintptr_t>(region_entry)) {
           region_entry -= 0x14U;
         }
-        heap.current_group = heap.allocation;
+        current_group_value(&heap) = allocation_value(&heap);
       }
     }
-    heap.first_group = region_entry;
-    heap.current_group_index = group_index;
+    first_group_value(&heap) = region_entry;
+    current_group_index_value(&heap) = group_index;
   }
 }
 

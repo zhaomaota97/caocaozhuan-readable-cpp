@@ -40,6 +40,12 @@ struct AutoDllRecordArenaDependencies {
 AutoDllRecordArenaDependencies& autodll_record_arena_dependencies() noexcept;
 void reset_autodll_record_arena_dependencies() noexcept;
 
+// True only when the supplied state is the default state and the original
+// image is mapped. Small-block operations use this to address the same
+// globals instead of a host-only shadow copy.
+bool autodll_record_arena_uses_native_state(
+    const AutoDllRecordArenaState* state) noexcept;
+
 std::uint32_t __cdecl initialize_autodll_record_arena(
     std::uint32_t allocation_limit) noexcept;
 
