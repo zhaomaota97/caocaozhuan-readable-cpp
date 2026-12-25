@@ -1,5 +1,32 @@
 #include <caocao/native/prepare_action_choice_presentation.hpp>
 
+#include <caocao/native/action_dispatch_helpers.hpp>
+#include <caocao/native/action_form_tile.hpp>
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/action_record_operations.hpp>
+#include <caocao/native/action_sound_dispatch.hpp>
+#include <caocao/native/action_unit_card_draw.hpp>
+#include <caocao/native/action_value_display.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/lzss.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/record_validation.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/scene_group_record_addition.hpp>
+#include <caocao/native/scene_lifecycle_members.hpp>
+#include <caocao/native/scene_render_loop.hpp>
+#include <caocao/native/scene_resource_loading.hpp>
+#include <caocao/native/session_initialization.hpp>
+#include <caocao/native/startup_allocation_layout.hpp>
+#include <caocao/native/tile_lookup.hpp>
+#include <caocao/native/timing_wait.hpp>
+#include <caocao/native/unit_order_sort.hpp>
+#include <caocao/native/unit_sprite_render.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -57,147 +84,259 @@ void* action_record(std::uint32_t action_class) noexcept {
                        action_class * kActionRecordStride);
 }
 
-void __fastcall unavailable_method(void*, void*) noexcept {}
-
-void __fastcall unavailable_two_index(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-
-void __fastcall unavailable_index(
-    void*, void*, std::uint32_t) noexcept {}
-
-void __cdecl unavailable_indicator(
-    std::uint32_t, std::uint8_t) noexcept {}
-
-void __fastcall unavailable_score(
-    void*, void*, std::uint32_t, std::int32_t) noexcept {}
-
-void __cdecl unavailable_order(std::uint32_t) noexcept {}
-
 std::uint8_t __fastcall default_scene_frame_counter(
     const void* scene, void*) noexcept {
   return static_cast<const std::uint8_t*>(scene)[5U];
 }
 
 void __fastcall default_advance_scene_frame(void* scene, void*) noexcept {
-  auto* const value = static_cast<std::uint8_t*>(scene) + 5U;
-  *value = static_cast<std::uint8_t>((*value + 1U) & 7U);
+  increment_record_byte_05_mod8(static_cast<std::uint8_t*>(scene));
+}
+
+void __fastcall default_refresh_action_region(void* map, void*) noexcept {
+  refresh_map_region_default_refresh_map(map, nullptr);
+}
+
+void __fastcall default_select_action(
+    void* map, void*, std::uint32_t unit, std::uint32_t mode) noexcept {
+  align_camera_to_unit(map, nullptr, unit, mode);
+}
+
+void __cdecl default_add_direction_indicator(
+    std::uint32_t indicator, std::uint8_t action) noexcept {
+  apply_action_direction(indicator, action);
+}
+
+void __cdecl default_add_property_indicator(
+    std::uint32_t indicator, std::uint8_t action) noexcept {
+  apply_action_properties(indicator, action);
 }
 
 std::uint32_t __fastcall default_action_metric(
     const void* record, void*) noexcept {
-  return load_value<std::uint32_t>(record, 0x10U);
+  return field_u32_invoke_slot_5(record);
 }
 
-std::uint32_t __fastcall default_movement_value(
-    const void* record, void*) noexcept {
-  return load_value<std::uint32_t>(record, 0x14U);
+void __fastcall default_clear_action_status(
+    void* record, void*, std::uint32_t mask) noexcept {
+  clear_record_bits_0d(static_cast<std::uint8_t*>(record), mask);
 }
 
-std::uint32_t __fastcall default_action_class(
-    const void* record, void*) noexcept {
-  return load_value<std::uint32_t>(record, 0x00U);
+std::uint32_t __fastcall default_acquire_image_handle(
+    void* container, void*, std::uint32_t offset, std::uint32_t first,
+    std::uint32_t count) noexcept {
+  return container_extent_pointer(container, offset, first, count);
+}
+
+void __fastcall destroy_resource_scene(void* scene, void*) noexcept {
+  destroy_scene_members(scene, nullptr);
+}
+
+void* __fastcall initialize_resource_record(
+    SceneResourceRecord* record, void*) noexcept {
+  return clear_first_u32_and_return(record);
+}
+
+std::uint32_t __fastcall open_resource(
+    SceneResourceRecord* record, void*, const char* path) noexcept {
+  return read_lzss_resource(record, path) ? 1U : 0U;
+}
+
+std::uint32_t __fastcall decode_resource(
+    SceneResourceRecord* record, void*, std::uint32_t index,
+    std::uint32_t output) noexcept {
+  return decompress_lzss_resource(
+      record, static_cast<std::int32_t>(index),
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(output)));
+}
+
+std::uint32_t __fastcall close_resource(
+    SceneResourceRecord* record, void*) noexcept {
+  return close_owned_handle(reinterpret_cast<std::uint32_t*>(record));
+}
+
+std::uint32_t __fastcall initialize_resource_layout(
+    void* scene, void*, const void* output) noexcept {
+  return initialize_allocation_layout(scene, output);
+}
+
+void __fastcall destroy_resource_record(
+    SceneResourceRecord* record, void*) noexcept {
+  (void)destroy_action_record(reinterpret_cast<std::uint32_t*>(record));
+}
+
+constexpr SceneResourceLoadDependencies kResourceDependencies = {
+    &destroy_resource_scene,
+    &initialize_resource_record,
+    &open_resource,
+    &decode_resource,
+    &close_resource,
+    &initialize_resource_layout,
+    &destroy_resource_record,
+};
+
+void __fastcall default_load_action_image(
+    void* image, void*, const char* resource, std::uint32_t index,
+    std::uint32_t handle, std::uint32_t limit) noexcept {
+  (void)load_scene_resource(image, resource, index, handle, limit,
+                            kResourceDependencies);
+}
+
+std::uint32_t __fastcall default_image_available(
+    const void* image, void*, std::uint8_t action) noexcept {
+  return add_single_scene_group_record(
+      const_cast<void*>(image), action,
+      scene_group_record_addition_dependencies());
+}
+
+void __fastcall default_render_image(
+    void* image, void*, std::uint32_t context,
+    std::uint32_t finalize_presentation) noexcept {
+  present_scene_render_loop(
+      image, reinterpret_cast<void*>(static_cast<std::uintptr_t>(context)),
+      finalize_presentation);
+}
+
+void __fastcall default_finalize_image(void* image, void*) noexcept {
+  destroy_scene_members(image, nullptr);
 }
 
 std::uint16_t* __fastcall default_action_coordinates(
     const void* record, void*) noexcept {
   return reinterpret_cast<std::uint16_t*>(
-      const_cast<std::uint8_t*>(static_cast<const std::uint8_t*>(record)) + 6U);
+      pointer_offset_default_coordinates(record));
 }
 
-std::uint32_t __fastcall default_image_available(
-    const void*, void*, std::uint8_t) noexcept {
-  return 0U;
-}
-
-std::uint32_t __fastcall default_acquire_image_handle(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0U;
-}
-
-void __fastcall default_load_action_image(
-    void*, void*, const char*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {}
-
-void __fastcall default_render_image(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-
-std::uint64_t __cdecl default_tile_origin(std::uint16_t) noexcept {
-  return 0U;
+std::uint64_t __cdecl default_tile_origin(
+    std::uint16_t coordinates) noexcept {
+  return tile_origin_pixels(coordinates);
 }
 
 void __cdecl default_camera_relative_coordinate(
     std::uint16_t* output, std::uint16_t coordinates) noexcept {
-  *output = coordinates;
+  (void)camera_relative_tile(output, coordinates);
 }
 
-void __cdecl default_no_arg() noexcept {}
+void __cdecl default_retain_frame() noexcept {
+  retain_render_frame();
+}
 
-void __cdecl default_draw_action_tile(std::uint32_t, std::uint32_t) noexcept {}
+void __cdecl default_draw_action_tile(
+    std::uint32_t x, std::uint32_t y) noexcept {
+  draw_action_form_tile(static_cast<std::int32_t>(x),
+                        static_cast<std::int32_t>(y));
+}
 
 void __cdecl default_draw_unit_image(
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
+    std::uint32_t x, std::uint32_t y, std::uint32_t action) noexcept {
+  draw_map_unit(static_cast<std::int32_t>(x),
+                static_cast<std::int32_t>(y), action);
+}
+
+void __cdecl default_release_frame() noexcept {
+  release_render_frame();
+}
 
 void __cdecl default_draw_unit_card(
-    std::uint32_t, std::uint32_t, std::int32_t, std::int32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::int32_t) noexcept {}
+    std::uint32_t unit, std::uint32_t mode, std::int32_t attack,
+    std::int32_t movement, std::uint32_t fifth, std::uint32_t sixth,
+    std::uint32_t score, std::int32_t restore_source) noexcept {
+  draw_action_unit_card(unit, mode, attack, movement, fifth, sixth, score,
+                        restore_source);
+}
+
+void __fastcall default_cap_attack(
+    void* record, void*, std::uint32_t limit) noexcept {
+  action_record_apply_score_cap_500(
+      static_cast<std::uint32_t*>(record), nullptr, limit);
+}
+
+std::uint32_t __fastcall default_movement_value(
+    const void* record, void*) noexcept {
+  return field_u32_default_width(record);
+}
+
+void __fastcall default_cap_movement(
+    void* record, void*, std::uint32_t limit) noexcept {
+  action_record_apply_score_cap(
+      static_cast<std::uint32_t*>(record), nullptr, limit);
+}
+
+std::uint32_t __fastcall default_action_class(
+    const void* record, void*) noexcept {
+  return field_u32_invoke_slot_3(record);
+}
 
 std::uint32_t __fastcall default_has_marker(
-    const void*, void*, std::uint32_t) noexcept {
-  return 0U;
+    const void* record, void*, std::uint32_t marker) noexcept {
+  return record_has_marker(const_cast<void*>(record), nullptr,
+                           static_cast<std::int32_t>(marker));
 }
 
 std::uint32_t __fastcall default_unit_byte_5_is_zero(
     const void* record, void*) noexcept {
-  return static_cast<const std::uint8_t*>(record)[5U] == 0U ? 1U : 0U;
+  return byte_is_zero(record);
 }
 
 std::uint8_t __fastcall default_configuration_binding(
-    const void*, void*, std::uint32_t) noexcept {
-  return 0U;
+    const void* configuration, void*, std::uint32_t value) noexcept {
+  return record_key_binding(
+      static_cast<const std::uint8_t*>(configuration), value);
 }
 
 std::uint32_t __fastcall default_dispatch_sound(
-    void*, void*, std::uint8_t, std::uint8_t, std::int32_t,
-    std::int32_t) noexcept {
-  return 0U;
+    void* state, void*, std::uint8_t sound, std::uint8_t action,
+    std::int32_t zero, std::int32_t restart) noexcept {
+  return dispatch_action_sound(state, nullptr, sound, action, zero, restart);
+}
+
+void __fastcall default_set_action_score(
+    void* record, void*, std::uint32_t mode,
+    std::int32_t score) noexcept {
+  set_action_secondary_digit(record, nullptr, mode, score);
+}
+
+void __cdecl default_toggle_action_selection(
+    std::uint32_t action) noexcept {
+  toggle_action_selection(action);
 }
 
 constexpr ActionChoicePresentationDependencies kDefaultDependencies = {
-    &unavailable_method,
+    &sort_unit_order_by_position,
     &default_scene_frame_counter,
     &default_advance_scene_frame,
-    &unavailable_method,
-    &unavailable_two_index,
-    &unavailable_indicator,
-    &unavailable_indicator,
+    &default_refresh_action_region,
+    &default_select_action,
+    &default_add_direction_indicator,
+    &default_add_property_indicator,
     &default_action_metric,
-    &unavailable_index,
+    &default_clear_action_status,
     &default_acquire_image_handle,
     &default_load_action_image,
     &default_image_available,
     &default_render_image,
-    &unavailable_method,
+    &default_finalize_image,
     &default_action_coordinates,
     &default_tile_origin,
     &default_camera_relative_coordinate,
-    &default_no_arg,
+    &default_retain_frame,
     &default_draw_action_tile,
     &default_draw_unit_image,
-    &default_no_arg,
-    &unavailable_index,
-    &default_no_arg,
+    &default_release_frame,
+    &set_timing_deadline_default_set_deadline,
+    &wait_for_timing,
     &default_draw_unit_card,
-    &unavailable_index,
+    &default_cap_attack,
     &default_movement_value,
-    &unavailable_index,
+    &default_cap_movement,
     &default_action_class,
     &default_has_marker,
     &default_unit_byte_5_is_zero,
     &default_configuration_binding,
     &default_dispatch_sound,
-    &unavailable_score,
-    &unavailable_order,
+    &default_set_action_score,
+    &default_toggle_action_selection,
 };
 
 ActionChoicePresentationDependencies dependencies = kDefaultDependencies;
