@@ -3,6 +3,7 @@
 #include <caocao/native/dialog_session.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/sequence_participant_stat.hpp>
 
 #include <cstddef>
@@ -11,10 +12,49 @@
 namespace caocao::native {
 namespace {
 
-std::array<std::uint32_t, 5> excluded_candidates{};
-std::array<std::uint32_t, 5> preferred_candidates{};
-std::array<std::uint8_t*, kSequenceCandidateListCapacity> candidate_records{};
-std::uint8_t candidate_limit = 0;
+constexpr std::uintptr_t kExcludedCandidates = 0x004b0a04U;
+constexpr std::uintptr_t kPreferredCandidates = 0x004b09f0U;
+constexpr std::uintptr_t kCandidateRecords = 0x004b5ee0U;
+constexpr std::uintptr_t kCandidateLimit = 0x004b09ecU;
+
+std::array<std::uint32_t, 5> excluded_candidates_fallback{};
+std::array<std::uint32_t, 5> preferred_candidates_fallback{};
+std::array<std::uint8_t*, kSequenceCandidateListCapacity>
+    candidate_records_fallback{};
+std::uint8_t candidate_limit_fallback = 0;
+
+std::array<std::uint32_t, 5>& excluded_candidates_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint32_t, 5>*>(
+        kExcludedCandidates);
+  }
+  return excluded_candidates_fallback;
+}
+
+std::array<std::uint32_t, 5>& preferred_candidates_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint32_t, 5>*>(
+        kPreferredCandidates);
+  }
+  return preferred_candidates_fallback;
+}
+
+std::array<std::uint8_t*, kSequenceCandidateListCapacity>&
+candidate_records_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<
+        std::array<std::uint8_t*, kSequenceCandidateListCapacity>*>(
+        kCandidateRecords);
+  }
+  return candidate_records_fallback;
+}
+
+std::uint8_t& candidate_limit_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kCandidateLimit);
+  }
+  return candidate_limit_fallback;
+}
 
 std::uint32_t __cdecl default_record_is_clear(
     std::uint32_t index) noexcept {
@@ -63,21 +103,21 @@ void reset_sequence_candidate_selection_dependencies() noexcept {
 
 std::array<std::uint32_t, 5>&
 sequence_excluded_candidates() noexcept {
-  return excluded_candidates;
+  return excluded_candidates_storage();
 }
 
 std::array<std::uint32_t, 5>&
 sequence_preferred_candidates() noexcept {
-  return preferred_candidates;
+  return preferred_candidates_storage();
 }
 
 std::array<std::uint8_t*, kSequenceCandidateListCapacity>&
 sequence_candidate_records() noexcept {
-  return candidate_records;
+  return candidate_records_storage();
 }
 
 std::uint8_t& sequence_candidate_limit() noexcept {
-  return candidate_limit;
+  return candidate_limit_storage();
 }
 
 bool __fastcall collect_sequence_candidates(

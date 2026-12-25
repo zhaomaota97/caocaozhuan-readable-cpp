@@ -1,6 +1,7 @@
 #include <caocao/native/sequence_participant_stat.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstddef>
@@ -9,13 +10,23 @@
 namespace caocao::native {
 namespace {
 
-std::array<std::uint32_t, 0x100> candidate_indices{};
+constexpr std::uintptr_t kCandidateIndices = 0x0048b350U;
+
+std::array<std::uint32_t, 0x100> candidate_indices_fallback{};
+
+std::array<std::uint32_t, 0x100>& candidate_indices_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint32_t, 0x100>*>(
+        kCandidateIndices);
+  }
+  return candidate_indices_fallback;
+}
 
 }  // namespace
 
 std::array<std::uint32_t, 0x100>&
 sequence_candidate_indices() noexcept {
-  return candidate_indices;
+  return candidate_indices_storage();
 }
 
 std::uint8_t*
@@ -27,6 +38,7 @@ std::uint32_t __fastcall calculate_trimmed_participant_stat(
     void* unused_receiver, void* unused_edx) noexcept {
   (void)unused_receiver;
   (void)unused_edx;
+  const auto& candidate_indices = candidate_indices_storage();
 
   std::uint8_t count = 0;
   while (candidate_indices[count] != 0xFFFFU) {
