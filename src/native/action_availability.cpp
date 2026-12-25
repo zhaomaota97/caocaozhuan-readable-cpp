@@ -7,6 +7,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -92,7 +93,15 @@ ActionAvailabilityDispatchDependencies dispatch_dependencies =
     kDefaultDispatchDependencies;
 ActionAvailabilityPredicateDependencies predicate_dependencies =
     kDefaultPredicateDependencies;
-std::uint8_t update_context = 0;
+constexpr std::uintptr_t kNativeUpdateContext = 0x004b5df0U;
+std::uint8_t update_context_fallback = 0;
+
+std::uint8_t& update_context_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeUpdateContext);
+  }
+  return update_context_fallback;
+}
 
 }  // namespace
 
@@ -218,7 +227,7 @@ void __fastcall add_available_actions(
   const auto* const bytes = static_cast<const std::uint8_t*>(unit_record);
   if (bytes[0x1e] != 0U &&
       hooks.special_action(const_cast<void*>(unit_record), nullptr) != 0U) {
-    hooks.update_action(&update_context, nullptr,
+    hooks.update_action(&update_context_storage(), nullptr,
                         field_u32_add_available_actions(unit_record), 6U, 0x9eU,
                         1);
     return;
@@ -227,13 +236,13 @@ void __fastcall add_available_actions(
   const auto availability = hooks.availability(unit_record, nullptr, 1U);
   if (hooks.test_mask(unit_record, nullptr, 2U) != 0U &&
       hooks.random_below(availability) != 0U) {
-    hooks.update_action(&update_context, nullptr,
+    hooks.update_action(&update_context_storage(), nullptr,
                         field_u32_add_available_actions(unit_record), 6U, 0x82U,
                         1);
   }
   if (hooks.test_mask(unit_record, nullptr, 4U) != 0U &&
       hooks.random_below(availability) != 0U) {
-    hooks.update_action(&update_context, nullptr,
+    hooks.update_action(&update_context_storage(), nullptr,
                         field_u32_add_available_actions(unit_record), 6U, 0x84U,
                         1);
   }
@@ -250,14 +259,14 @@ void __fastcall add_available_actions(
       should_add = hooks.random_below(threshold) != 0U;
     }
     if (should_add) {
-      hooks.update_action(&update_context, nullptr,
+      hooks.update_action(&update_context_storage(), nullptr,
                           field_u32_add_available_actions(unit_record), 6U,
                           0x88U, 1);
     }
   }
   if (hooks.test_mask(unit_record, nullptr, 0x10U) != 0U &&
       hooks.random_below(availability) != 0U) {
-    hooks.update_action(&update_context, nullptr,
+    hooks.update_action(&update_context_storage(), nullptr,
                         field_u32_add_available_actions(unit_record), 6U, 0x90U,
                         1);
   }
@@ -281,12 +290,12 @@ void __fastcall cycle_unit_action_slots(
       if (state < 2U) {
         bytes[0x18U + slot] = static_cast<std::uint8_t>(state + 1U);
       } else if (state == 4U && hooks.random_below(low_availability) != 0U) {
-        hooks.update_action(&update_context, nullptr,
+        hooks.update_action(&update_context_storage(), nullptr,
                             field_u32_add_available_actions(unit_record),
                             static_cast<std::uint8_t>(slot), 3U, 1);
       } else if (state == 2U &&
                  hooks.random_below(high_availability) != 0U) {
-        hooks.update_action(&update_context, nullptr,
+        hooks.update_action(&update_context_storage(), nullptr,
                             field_u32_add_available_actions(unit_record),
                             static_cast<std::uint8_t>(slot), 3U, 1);
       }
