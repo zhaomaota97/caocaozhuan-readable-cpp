@@ -62,6 +62,13 @@ void* load_pointer(const void* object, std::size_t offset) noexcept {
 constexpr std::uintptr_t kDialogWindow = 0x004b5fe8U;
 constexpr std::uintptr_t kGridWindow = 0x004b5fecU;
 
+void* resolved_fixed_window(void* stored, std::uintptr_t address) noexcept {
+  if (stored != reinterpret_cast<void*>(address)) return stored;
+  std::uintptr_t value = 0U;
+  std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
+  return reinterpret_cast<void*>(value);
+}
+
 void __fastcall default_render_item(
     void* object, void*, std::uint32_t item) noexcept {
   render_session_item(object, item);
@@ -363,17 +370,21 @@ void __fastcall toggle_session_dialog_selection(
 
   SessionDialogPoint point{};
   hooks.get_cursor_position(&point);
+  void* const dialog_window =
+      resolved_fixed_window(hooks.dialog_window, kDialogWindow);
+  void* const grid_window =
+      resolved_fixed_window(hooks.grid_window, kGridWindow);
   SessionDialogRectangle rectangle{};
-  hooks.get_window_rectangle(hooks.dialog_window, &rectangle);
+  hooks.get_window_rectangle(dialog_window, &rectangle);
   std::uint8_t hit = 0xFFU;
   if (point.x < rectangle.left || point.x >= rectangle.right ||
       point.y < rectangle.top || point.y >= rectangle.bottom) {
-    hooks.screen_to_client(hooks.grid_window, &point);
+    hooks.screen_to_client(grid_window, &point);
     hit = hooks.hit_test(
         dialog, nullptr, static_cast<std::uint32_t>(point.x),
         static_cast<std::uint32_t>(point.y));
   } else {
-    hooks.screen_to_client(hooks.dialog_window, &point);
+    hooks.screen_to_client(dialog_window, &point);
     hit = hooks.grid_hit_test(
         dialog, nullptr, static_cast<std::uint32_t>(point.x),
         static_cast<std::uint32_t>(point.y));
