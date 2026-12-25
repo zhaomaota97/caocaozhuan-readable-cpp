@@ -1,5 +1,13 @@
 #include <caocao/native/special_terrain_assembly.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/lzss.hpp>
+#include <caocao/native/memory_copy.hpp>
+#include <caocao/native/session_initialization.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
+
 #include <array>
 #include <cstdint>
 
@@ -10,61 +18,82 @@ constexpr std::uintptr_t kMapContainer = 0x004aeb38U;
 constexpr std::uintptr_t kGateImageContainer = 0x004ae4c8U;
 constexpr std::uintptr_t kMapTileContainer = 0x004ae4a8U;
 constexpr std::uintptr_t kGateResourceName = 0x0048bbb8U;
+constexpr std::uintptr_t kTerrainRecords = 0x004b3d21U;
 constexpr std::uint32_t kRecordCount = 0xfaU;
 constexpr std::uint32_t kRecordStride = 5U;
 constexpr std::uint32_t kSmallMarkerOffset = 8000U;
 constexpr std::uint32_t kTerrainMapOffset = 0x640U;
 constexpr std::uint32_t kTileBytes = 0x900U;
 
-const std::uint8_t* __cdecl unavailable_records() noexcept {
-  static constexpr std::array<std::uint8_t, kRecordCount * kRecordStride>
-      records = [] {
-        std::array<std::uint8_t, kRecordCount * kRecordStride> value{};
-        for (std::uint32_t index = 0; index < kRecordCount; ++index) {
-          value[index * kRecordStride + 4U] = 0xffU;
-        }
-        return value;
-      }();
-  return records.data();
+const std::uint8_t* __cdecl default_records() noexcept {
+  return reinterpret_cast<const std::uint8_t*>(kTerrainRecords);
 }
 
-std::uint8_t __cdecl unavailable_dimension() noexcept { return 0U; }
-void __fastcall unavailable_coordinate(
+std::uint8_t __cdecl default_width() noexcept {
+  return global_state_snapshot().value_default_map_width;
+}
+
+std::uint8_t __cdecl default_height() noexcept {
+  return global_state_snapshot().value_default_map_height;
+}
+
+void __fastcall default_write_coordinate(
     std::uint8_t* coordinate, void*, std::uint8_t x,
     std::uint8_t y) noexcept {
-  coordinate[0] = x;
-  coordinate[1] = y;
+  (void)set_configuration_pair(coordinate, x, y);
 }
-std::uint8_t* __fastcall unavailable_buffer(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return nullptr;
+
+std::uint8_t* __fastcall default_resolve_buffer(
+    void* owner, void*, std::uint32_t offset, std::uint32_t secondary,
+    std::uint32_t alignment) noexcept {
+  return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(owner, offset, secondary, alignment)));
 }
-void __fastcall unavailable_begin(void*, void*) noexcept {}
-bool __fastcall unavailable_open(void*, void*, const std::uint32_t*) noexcept {
-  return false;
+
+void __fastcall default_begin_loader(void* loader, void*) noexcept {
+  (void)clear_first_u32_and_return(loader);
 }
-std::uint32_t __fastcall unavailable_read(
-    void*, void*, std::uint32_t, std::uint8_t*) noexcept {
-  return 0U;
+
+bool __fastcall default_open_gate_resource(
+    void* loader, void*, const std::uint32_t* filename) noexcept {
+  return read_lzss_resource(
+      loader, reinterpret_cast<const char*>(filename));
 }
-std::uint32_t __fastcall unavailable_finish(void*, void*) noexcept {
-  return 0U;
+
+std::uint32_t __fastcall default_read_gate_entry(
+    void* loader, void*, std::uint32_t entry,
+    std::uint8_t* destination) noexcept {
+  return decompress_lzss_resource(
+      loader, static_cast<std::int32_t>(entry), destination);
 }
-void __fastcall unavailable_destroy(void*, void*) noexcept {}
-void __cdecl unavailable_copy(const void*, void*, std::uint32_t) noexcept {}
+
+std::uint32_t __fastcall default_finish_loader(void* loader, void*) noexcept {
+  return close_owned_handle(
+      reinterpret_cast<std::uint32_t*>(loader));
+}
+
+void __fastcall default_destroy_loader(void* loader, void*) noexcept {
+  (void)destroy_action_record(
+      reinterpret_cast<std::uint32_t*>(loader));
+}
+
+void __cdecl default_copy(
+    const void* source, void* destination, std::uint32_t length) noexcept {
+  copy_bytes(source, destination, length);
+}
 
 constexpr SpecialTerrainAssemblyDependencies kDefaultDependencies = {
-    &unavailable_records,
-    &unavailable_dimension,
-    &unavailable_dimension,
-    &unavailable_coordinate,
-    &unavailable_buffer,
-    &unavailable_begin,
-    &unavailable_open,
-    &unavailable_read,
-    &unavailable_finish,
-    &unavailable_destroy,
-    &unavailable_copy,
+    &default_records,
+    &default_width,
+    &default_height,
+    &default_write_coordinate,
+    &default_resolve_buffer,
+    &default_begin_loader,
+    &default_open_gate_resource,
+    &default_read_gate_entry,
+    &default_finish_loader,
+    &default_destroy_loader,
+    &default_copy,
 };
 
 SpecialTerrainAssemblyDependencies dependencies = kDefaultDependencies;
