@@ -26,11 +26,11 @@ static BOOL WINAPI host_muted_snd_play_sound(
     return TRUE;
 }
 
-typedef DWORD (WINAPI *HostMciSendCommandAFn)(
-    MCIDEVICEID device, UINT message, DWORD_PTR flags,
-    DWORD_PTR parameters);
-
-static HostMciSendCommandAFn host_real_mci_send_command_a = NULL;
+static HWND host_muted_mci_overlay = NULL;
+static MCIDEVICEID host_muted_mci_device = 0x4d43U;
+static const char host_muted_mci_overlay_class[] = {
+    'S', 'T', 'A', 'T', 'I', 'C', 0};
+static const char host_muted_mci_overlay_title[] = {0};
 
 static BOOL CALLBACK host_find_mci_callback_window(
     HWND window, LPARAM parameter)
@@ -52,14 +52,65 @@ static HWND host_resolve_mci_callback_window(DWORD_PTR callback)
     return search[1] != 0 ? (HWND)search[1] : (HWND)search[0];
 }
 
-/* AVI startup uses the original executable's direct winmm import. Let the
-   device open and close normally so overlay geometry remains valid, but never
-   send MCI_PLAY to the driver. MCI completion is reported to the callback
-   window so the reconstructed startup loop advances while fully muted. */
+static HWND host_create_muted_mci_overlay(void)
+{
+    HWND overlay;
+    if (host_muted_mci_overlay != NULL &&
+        IsWindow(host_muted_mci_overlay)) {
+        return host_muted_mci_overlay;
+    }
+    overlay = CreateWindowExA(
+        0, host_muted_mci_overlay_class, host_muted_mci_overlay_title,
+        WS_POPUP, 0, 0, 640, 480, NULL, NULL,
+        GetModuleHandleA(NULL), NULL);
+    if (overlay != NULL) host_muted_mci_overlay = overlay;
+    return overlay;
+}
+
+/* Startup movies must not reach WINMM while muted. A synthetic device and a
+   hidden overlay preserve the original call sequence, status fields and
+   completion callback without opening an AVI or invoking a video/audio
+   codec. */
 static DWORD WINAPI host_muted_mci_send_command(
     MCIDEVICEID device, UINT message, DWORD_PTR flags,
     DWORD_PTR parameters)
 {
+    if (message == MCI_OPEN) {
+        MCI_OPEN_PARMS *open = (MCI_OPEN_PARMS *)(uintptr_t)parameters;
+        if (host_create_muted_mci_overlay() == NULL) return MCIERR_DEVICE_OPEN;
+        if (open != NULL) open->wDeviceID = host_muted_mci_device;
+        return 0;
+    }
+    if (message == MCI_STATUS) {
+        MCI_STATUS_PARMS *status =
+            (MCI_STATUS_PARMS *)(uintptr_t)parameters;
+        if (status != NULL) {
+            if (status->dwItem == 4U) {
+                status->dwReturn = MCI_MODE_STOP;
+            } else if (status->dwItem == 0x4001U) {
+                status->dwReturn =
+                    (DWORD_PTR)(uintptr_t)host_create_muted_mci_overlay();
+            } else {
+                status->dwReturn = 0;
+            }
+        }
+        return 0;
+    }
+    if (message == 0x0843U) {
+        typedef struct MutedMciRectangleParameters {
+            DWORD_PTR callback;
+            RECT rectangle;
+        } MutedMciRectangleParameters;
+        MutedMciRectangleParameters *rectangle =
+            (MutedMciRectangleParameters *)(uintptr_t)parameters;
+        if (rectangle != NULL) {
+            rectangle->rectangle.left = 0;
+            rectangle->rectangle.top = 0;
+            rectangle->rectangle.right = 640;
+            rectangle->rectangle.bottom = 480;
+        }
+        return 0;
+    }
     if (message == MCI_PLAY) {
         if ((flags & MCI_NOTIFY) != 0 && parameters != 0) {
             DWORD_PTR callback = *(const DWORD_PTR *)(uintptr_t)parameters;
@@ -69,13 +120,15 @@ static DWORD WINAPI host_muted_mci_send_command(
         }
         return 0;
     }
-    if (host_real_mci_send_command_a == NULL) {
-        host_real_mci_send_command_a = (HostMciSendCommandAFn)GetProcAddress(
-            GetModuleHandleA("winmm.dll"), "mciSendCommandA");
+    if (message == MCI_CLOSE) {
+        if (host_muted_mci_overlay != NULL) {
+            DestroyWindow(host_muted_mci_overlay);
+            host_muted_mci_overlay = NULL;
+        }
+        return 0;
     }
-    if (host_real_mci_send_command_a == NULL) return 0;
-    return host_real_mci_send_command_a(
-        device, message, flags, parameters);
+    (void)device;
+    return 0;
 }
 
 /* koeicda.dll is a shim around the separate Mp3SERV.DAT process. These
@@ -534,6 +587,45 @@ static int load_native_image(const char *path, NativeImage *image)
     return 1;
 }
 
+static int protect_native_code(NativeImage *image, int reject_execution)
+{
+    IMAGE_SECTION_HEADER *section;
+    DWORD old_protect;
+    unsigned index;
+    int protected_sections = 0;
+
+    if (!reject_execution) return 1;
+    section = IMAGE_FIRST_SECTION(image->nt);
+    for (index = 0; index < image->nt->FileHeader.NumberOfSections;
+         ++index, ++section) {
+        DWORD size = section->Misc.VirtualSize;
+        if (size == 0) size = section->SizeOfRawData;
+        if (size == 0 || section->VirtualAddress >= image->size ||
+            size > image->size - section->VirtualAddress) {
+            report_error("native section lies outside the image",
+                         (const char *)section->Name);
+            return 0;
+        }
+        if ((section->Characteristics & IMAGE_SCN_MEM_EXECUTE) == 0) continue;
+        if (!VirtualProtect(
+                image->base + section->VirtualAddress, size,
+                PAGE_READONLY, &old_protect)) {
+            report_error("cannot reject execution from native section",
+                         (const char *)section->Name);
+            return 0;
+        }
+        ++protected_sections;
+    }
+    if (protected_sections == 0) {
+        report_error("native image has no executable sections", NULL);
+        return 0;
+    }
+    fprintf(stderr, "readable code-only mode: protected %d native section(s)\n",
+            protected_sections);
+    fflush(stderr);
+    return 1;
+}
+
 static int image_contains(const NativeImage *image, DWORD rva, DWORD length)
 {
     return rva <= image->size && length <= image->size - rva;
@@ -678,7 +770,7 @@ static int bind_imports(NativeImage *image, const char *native_dir)
 }
 
 static int parse_options(int argc, char **argv, int *start, int *pause_before_start,
-                         int *trace, int *mute_audio,
+                         int *trace, int *mute_audio, int *reject_native_code,
                          const char **native_dir,
                          const char **game_command_line,
                          const char **image_path)
@@ -688,6 +780,7 @@ static int parse_options(int argc, char **argv, int *start, int *pause_before_st
     *start = 0;
     *pause_before_start = 0;
     *trace = 0;
+    *reject_native_code = 0;
     *mute_audio = GetEnvironmentVariableA(
                       "CAOCAO_MUTE_AUDIO", mute_environment,
                       sizeof(mute_environment)) != 0 &&
@@ -704,6 +797,8 @@ static int parse_options(int argc, char **argv, int *start, int *pause_before_st
             *trace = 1;
         } else if (strcmp(argv[index], "--mute") == 0) {
             *mute_audio = 1;
+        } else if (strcmp(argv[index], "--reject-native-code") == 0) {
+            *reject_native_code = 1;
         } else if (strcmp(argv[index], "--native-dir") == 0) {
             if (++index >= argc) return 0;
             *native_dir = argv[index];
@@ -760,6 +855,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     int pause_before_start;
     int trace;
     int mute_audio;
+    int reject_native_code;
     HMODULE resource_module = NULL;
     HMODULE image_module = NULL;
     PVOID trace_handler = NULL;
@@ -768,11 +864,12 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     int result = HostExitOk;
 
     if (!parse_options(argc, argv, &start, &pause_before_start, &trace,
-                       &mute_audio,
+                       &mute_audio, &reject_native_code,
                        &native_dir, &game_command_line, &image_path)) {
         fputs("usage: caocao_remake IMAGE.bin "
               "[--native-dir DIR] [--pause-before-start] [--trace] "
-              "[--game-command-line COMMAND] [--mute] [--start]\n",
+              "[--game-command-line COMMAND] [--mute] "
+              "[--reject-native-code] [--start]\n",
               stderr);
         ExitProcess(HostExitUsage);
     }
@@ -818,6 +915,8 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     GhidraSetNativeCommandLine(game_command_line);
     if (!bind_imports(&image, native_dir)) {
         result = HostExitImports;
+    } else if (!protect_native_code(&image, reject_native_code)) {
+        result = HostExitImage;
     } else if (!enter_native_directory(native_dir)) {
         result = HostExitImage;
     } else {

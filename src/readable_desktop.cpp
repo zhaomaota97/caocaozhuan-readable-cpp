@@ -1,8 +1,11 @@
 #include <caocao/native/audio_output.hpp>
+#include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/process_startup.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/startup_command_line.hpp>
+#include <caocao/native/window_child_handlers.hpp>
 
 #include <array>
 #include <cstdio>
@@ -20,6 +23,82 @@ std::array<char, MAX_PATH> native_module_path{};
 std::array<char, 0x8000> native_command_line{};
 bool trace_enabled = false;
 bool native_diagnostic_enabled = false;
+
+bool replace_native_pointer(
+    std::uintptr_t address, std::uintptr_t expected,
+    std::uintptr_t replacement) noexcept {
+  SYSTEM_INFO system_information{};
+  ::GetSystemInfo(&system_information);
+  const auto page_size = system_information.dwPageSize;
+  const auto page = address & ~(static_cast<std::uintptr_t>(page_size) - 1U);
+  DWORD previous_protection = 0;
+  if (!::VirtualProtect(reinterpret_cast<void*>(page), page_size,
+                        PAGE_READWRITE, &previous_protection)) {
+    return false;
+  }
+  auto* const slot = reinterpret_cast<std::uintptr_t*>(address);
+  const bool matched = *slot == expected;
+  if (matched) *slot = replacement;
+  const bool restored = ::VirtualProtect(
+      reinterpret_cast<void*>(page), page_size, previous_protection,
+      &previous_protection) != FALSE;
+  if (matched) {
+    (void)::FlushInstructionCache(
+        ::GetCurrentProcess(), reinterpret_cast<void*>(page), page_size);
+  }
+  return matched && restored;
+}
+
+void install_action_window_vtables() noexcept {
+  struct Entry {
+    std::uintptr_t native;
+    std::uintptr_t readable;
+  };
+  const Entry entries[] = {
+      {0x00463691U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::route_action_window_message)},
+      {0x004629DFU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::forward_child_window_message)},
+      {0x00462A0CU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::paint_attached_child_window)},
+      {0x0047B400U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::constant_pointer_invoke_slot_4)},
+  };
+  // Two action-window subobject tables share the same four-slot base. Keep
+  // each slot on the recovered implementation instead of re-entering PE code.
+  constexpr std::uintptr_t kTables[] = {
+      0x00487658U, 0x00487668U, 0x004876F0U};
+  for (const auto table : kTables) {
+    for (std::size_t index = 0; index < std::size(entries); ++index) {
+      (void)replace_native_pointer(
+          table + index * sizeof(std::uintptr_t), entries[index].native,
+          entries[index].readable);
+    }
+  }
+  const Entry child_entries[] = {
+      {0x00462F3DU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::handle_child_window_message)},
+      {0x004629DFU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::forward_child_window_message)},
+      {0x00462A0CU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::paint_attached_child_window)},
+      {0x0047B340U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::constant_pointer_main_slot_4)},
+  };
+  for (std::size_t index = 0; index < std::size(child_entries); ++index) {
+    (void)replace_native_pointer(
+        0x004876D0U + index * sizeof(std::uintptr_t),
+        child_entries[index].native, child_entries[index].readable);
+  }
+}
 
 void publish_native_module_path() noexcept {
   char module_path[MAX_PATH]{};
@@ -98,7 +177,9 @@ std::uint32_t __stdcall readable_get_module_file_name(
 
 extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeImageBase(
     void* base) noexcept {
-  caocao::native::set_native_image_mapped(base != nullptr);
+  const bool mapped = base != nullptr;
+  caocao::native::set_native_image_mapped(mapped);
+  if (mapped) install_action_window_vtables();
 }
 
 extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeResourceModule(

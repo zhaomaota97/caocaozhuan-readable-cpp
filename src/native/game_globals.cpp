@@ -1,6 +1,7 @@
 #include <caocao/native/game_globals.hpp>
 
 #include <caocao/native/ansi_string_case_mapping.hpp>
+#include <caocao/native/audio_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
@@ -31,9 +32,105 @@ namespace caocao::native {
 
 namespace {
 
+HWND muted_mci_overlay = nullptr;
+constexpr std::uint32_t kMutedMciDevice = 0x4d43U;
+constexpr std::array<char, 7> kMutedMciWindowClass = {
+    'S', 'T', 'A', 'T', 'I', 'C', '\0'};
+constexpr std::array<char, 1> kMutedMciWindowTitle = {'\0'};
+
+HWND create_muted_mci_overlay() noexcept {
+  if (muted_mci_overlay != nullptr && ::IsWindow(muted_mci_overlay)) {
+    return muted_mci_overlay;
+  }
+  muted_mci_overlay = ::CreateWindowExA(
+      0, kMutedMciWindowClass.data(), kMutedMciWindowTitle.data(), WS_POPUP,
+      0, 0, 640, 480, nullptr, nullptr, nullptr, nullptr);
+  return muted_mci_overlay;
+}
+
+struct MutedMciFindWindow {
+  std::uintptr_t low_word;
+  HWND window;
+};
+
+BOOL CALLBACK find_muted_mci_window(HWND window, LPARAM parameter) noexcept {
+  auto* search = reinterpret_cast<MutedMciFindWindow*>(parameter);
+  if ((reinterpret_cast<std::uintptr_t>(window) & 0xffffU) ==
+      search->low_word) {
+    search->window = window;
+    return FALSE;
+  }
+  return TRUE;
+}
+
+HWND resolve_muted_mci_callback(std::uintptr_t callback) noexcept {
+  MutedMciFindWindow search{callback & 0xffffU, nullptr};
+  ::EnumThreadWindows(::GetCurrentThreadId(), find_muted_mci_window,
+                      reinterpret_cast<LPARAM>(&search));
+  return search.window != nullptr
+             ? search.window
+             : reinterpret_cast<HWND>(search.low_word);
+}
+
+std::uint32_t muted_mci_send_command(
+    std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
+    void* parameters) noexcept {
+  if (message == MCI_OPEN) {
+    auto* open = static_cast<MCI_OPEN_PARMSA*>(parameters);
+    if (create_muted_mci_overlay() == nullptr) return MCIERR_DEVICE_OPEN;
+    if (open != nullptr) open->wDeviceID = kMutedMciDevice;
+    return 0U;
+  }
+  if (message == MCI_STATUS) {
+    auto* status = static_cast<MCI_STATUS_PARMS*>(parameters);
+    if (status != nullptr) {
+      if (status->dwItem == 4U) {
+        status->dwReturn = MCI_MODE_STOP;
+      } else if (status->dwItem == 0x4001U) {
+        status->dwReturn = reinterpret_cast<std::uintptr_t>(
+            create_muted_mci_overlay());
+      } else {
+        status->dwReturn = 0U;
+      }
+    }
+    return 0U;
+  }
+  if (message == MCI_WHERE) {
+    struct RectangleParameters {
+      std::uintptr_t callback;
+      RECT rectangle;
+    };
+    auto* rectangle = static_cast<RectangleParameters*>(parameters);
+    if (rectangle != nullptr) {
+      rectangle->rectangle = RECT{0, 0, 640, 480};
+    }
+    return 0U;
+  }
+  if (message == MCI_PLAY) {
+    if ((flags & MCI_NOTIFY) != 0U && parameters != nullptr) {
+      const auto callback = *static_cast<const std::uintptr_t*>(parameters);
+      (void)::PostMessageA(resolve_muted_mci_callback(callback), MM_MCINOTIFY,
+                           MCI_NOTIFY_SUCCESSFUL, device);
+    }
+    return 0U;
+  }
+  if (message == MCI_CLOSE) {
+    if (muted_mci_overlay != nullptr) {
+      (void)::DestroyWindow(muted_mci_overlay);
+      muted_mci_overlay = nullptr;
+    }
+    return 0U;
+  }
+  (void)device;
+  return 0U;
+}
+
 std::uint32_t __stdcall system_mci_send_command(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept {
+  if (is_audio_output_muted()) {
+    return muted_mci_send_command(device, message, flags, parameters);
+  }
   return static_cast<std::uint32_t>(::mciSendCommandA(
       static_cast<MCIDEVICEID>(device), message,
       static_cast<DWORD_PTR>(flags),
