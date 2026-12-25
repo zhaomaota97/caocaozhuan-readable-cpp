@@ -142,7 +142,7 @@ def main():
             finished.set()
             return
         payload = message.get("payload", {})
-        print(json.dumps(payload, ensure_ascii=False), flush=True)
+        print(json.dumps(payload, ensure_ascii=True), flush=True)
         if payload.get("type") == "hit":
             hits += 1
             if hits >= args.max_events:

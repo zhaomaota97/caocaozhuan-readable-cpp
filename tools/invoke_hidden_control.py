@@ -150,7 +150,7 @@ def main():
     parser.add_argument("--settle-seconds", type=float, default=2.0,
                         help="keep Frida attached while native UI settles")
     args = parser.parse_args()
-    print(json.dumps(invoke(args.pid, args), ensure_ascii=False, indent=2))
+    print(json.dumps(invoke(args.pid, args), ensure_ascii=True, indent=2))
     return 0
 
 

@@ -58,7 +58,8 @@ try {
         $imagePath `
         --native-dir $nativeDirectoryPath `
         --start `
-        --reject-native-code
+        --reject-native-code `
+        --trace
     $gameProcessId = [int] ($launchLines |
         Where-Object { $_ -match '^\d+$' } |
         Select-Object -First 1)
@@ -126,11 +127,39 @@ try {
     if (-not $stageVisible) {
         throw 'first-stage turn display is not visible'
     }
+
+    $runtimeTraceLog = Get-ChildItem `
+        -LiteralPath (Join-Path $root 'build-win32\background-logs') `
+        -Filter '*.audio-mute-pid.txt' |
+        Where-Object {
+            (Get-Content -LiteralPath $_.FullName -Raw -ErrorAction SilentlyContinue).Trim() -eq
+                [string] $gameProcessId
+        } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if ($null -eq $runtimeTraceLog) {
+        throw 'cannot locate the runtime trace for the launched game'
+    }
+    $traceToken = $runtimeTraceLog.Name.Substring(
+        0, $runtimeTraceLog.Name.IndexOf('.', [StringComparison]::Ordinal))
+    $tracePath = Join-Path $runtimeTraceLog.DirectoryName "$traceToken.hidden-stderr.log"
+    if (-not (Test-Path -LiteralPath $tracePath)) {
+        throw 'runtime trace output is missing'
+    }
+    $traceText = Get-Content -LiteralPath $tracePath -Raw
+    if ($traceText -match 'native-exception code=c0000005') {
+        throw 'trace instrumentation encountered an access violation'
+    }
+    if ($traceText -notmatch 'readable code-only mode: protected') {
+        throw 'runtime trace does not prove native executable protection'
+    }
+
     Write-Output 'PASS: readable code-only runtime reached the first stage'
     Write-Output "  process: $gameProcessId"
     Write-Output "  desktop: $desktopName"
     Write-Output '  mute: enforced'
     Write-Output '  native executable sections: read-only'
+    Write-Output '  tracing: stable'
     Write-Output '  audio session: absent or muted'
     Write-Output '  music helper: not started'
 } finally {

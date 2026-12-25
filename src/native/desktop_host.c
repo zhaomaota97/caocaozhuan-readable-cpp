@@ -17,6 +17,7 @@ void GhidraSetAudioMuted(int muted);
 void crt_program_entry(void);
 
 static int host_audio_muted = 0;
+static __declspec(thread) int trace_exception_reporting = 0;
 
 static BOOL WINAPI host_muted_snd_play_sound(
     LPCSTR sound, UINT flags)
@@ -281,12 +282,42 @@ static void report_native_image_address(
                 ? module_path : "<?>");
 }
 
+static int stack_words_are_readable(const void *address, unsigned count)
+{
+    MEMORY_BASIC_INFORMATION memory = {0};
+    uintptr_t start = (uintptr_t)address;
+    uintptr_t length = (uintptr_t)count * sizeof(DWORD);
+    uintptr_t end;
+    uintptr_t region_end;
+
+    if (address == NULL || count == 0 || length / sizeof(DWORD) != count ||
+        start > UINTPTR_MAX - length) {
+        return 0;
+    }
+    end = start + length;
+    if (VirtualQuery(address, &memory, sizeof(memory)) != sizeof(memory) ||
+        memory.State != MEM_COMMIT ||
+        (memory.Protect & (PAGE_NOACCESS | PAGE_GUARD)) != 0) {
+        return 0;
+    }
+    region_end = (uintptr_t)memory.BaseAddress + memory.RegionSize;
+    return end >= start && end <= region_end;
+}
+
 int report_native_exception(PEXCEPTION_POINTERS exception)
 {
-    CONTEXT *context = exception->ContextRecord;
+    CONTEXT *context;
     MEMORY_BASIC_INFORMATION memory = {0};
     char module_path[MAX_PATH] = {0};
+    const DWORD *stack = NULL;
     unsigned index;
+    if (exception == NULL || exception->ExceptionRecord == NULL ||
+        exception->ContextRecord == NULL) {
+        fputs("native-exception <missing context>\n", stderr);
+        fflush(stderr);
+        return EXCEPTION_EXECUTE_HANDLER;
+    }
+    context = exception->ContextRecord;
     fprintf(stderr,
             "native-exception code=%08lx address=%p eip=%08lx "
             "eax=%08lx ebx=%08lx ecx=%08lx edx=%08lx "
@@ -307,29 +338,30 @@ int report_native_exception(PEXCEPTION_POINTERS exception)
             (HMODULE)memory.AllocationBase, module_path,
             sizeof(module_path));
         if (path_length != 0 && path_length < sizeof(module_path)) {
-            fprintf(stderr, "native-exception-module %s offset=%08lx\\n",
+            fprintf(stderr, "native-exception-module %s offset=%08lx\n",
                     module_path,
                     (unsigned long)((uintptr_t)
                         exception->ExceptionRecord->ExceptionAddress -
                         (uintptr_t)memory.AllocationBase));
         } else {
-            fprintf(stderr, "native-exception-module <?> offset=%08lx\\n",
+            fprintf(stderr, "native-exception-module <?> offset=%08lx\n",
                     (unsigned long)((uintptr_t)
                         exception->ExceptionRecord->ExceptionAddress -
                         (uintptr_t)memory.AllocationBase));
         }
     }
+    if (stack_words_are_readable((const void *)(uintptr_t)context->Esp, 32)) {
+        stack = (const DWORD *)(uintptr_t)context->Esp;
+    }
     fputs("native-stack", stderr);
     for (index = 0; index < 32; ++index) {
         fprintf(stderr, " %08lx",
-                (unsigned long)((DWORD *)(uintptr_t)context->Esp)[index]);
+                (unsigned long)(stack == NULL ? 0 : stack[index]));
     }
     fputc('\n', stderr);
-    for (index = 0; index < 32; ++index) {
+    for (index = 0; stack != NULL && index < 32; ++index) {
         report_native_image_address(
-            "stack", index,
-            (const void *)(uintptr_t)
-                ((DWORD *)(uintptr_t)context->Esp)[index]);
+            "stack", index, (const void *)(uintptr_t)stack[index]);
     }
     fflush(stderr);
     return EXCEPTION_EXECUTE_HANDLER;
@@ -338,7 +370,23 @@ int report_native_exception(PEXCEPTION_POINTERS exception)
 static LONG CALLBACK trace_vectored_exception(
     PEXCEPTION_POINTERS exception)
 {
-    (void)report_native_exception(exception);
+    if (exception == NULL || exception->ExceptionRecord == NULL) {
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    /* C++ runtime exceptions are normal control flow in the native UI stack.
+       Reporting them caused the diagnostic handler to perturb CoreMessaging. */
+    if (exception->ExceptionRecord->ExceptionCode == 0xE06D7363UL ||
+        trace_exception_reporting != 0) {
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    trace_exception_reporting = 1;
+    __try {
+        (void)report_native_exception(exception);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        fputs("native-exception trace failed safely\n", stderr);
+        fflush(stderr);
+    }
+    trace_exception_reporting = 0;
     return EXCEPTION_CONTINUE_SEARCH;
 }
 

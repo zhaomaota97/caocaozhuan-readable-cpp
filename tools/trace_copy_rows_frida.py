@@ -57,7 +57,7 @@ def main():
 
     def on_message(message, data):
         payload = message.get('payload') if message.get('type') == 'send' else message
-        print(json.dumps(payload, ensure_ascii=False), flush=True)
+        print(json.dumps(payload, ensure_ascii=True), flush=True)
         if payload and payload.get('kind') == 'dangerous-copy':
             done.set()
 

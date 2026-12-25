@@ -382,7 +382,7 @@ def run_native(vectors, executable, working_directory):
 
   def on_message(message, _data):
     if message.get('type') == 'error':
-      errors.append(json.dumps(message, ensure_ascii=False, sort_keys=True))
+      errors.append(json.dumps(message, ensure_ascii=True, sort_keys=True))
       finished.set()
     elif message.get('type') == 'send':
       payload = message.get('payload', {})
