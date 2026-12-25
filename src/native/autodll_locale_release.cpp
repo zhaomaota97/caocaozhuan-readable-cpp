@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_locale_release.hpp>
 
 #include <caocao/native/autodll_locale_cleanup.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
 
@@ -38,6 +39,18 @@ AutoDllLocaleReleaseDependencies make_default_dependencies() noexcept {
 
 AutoDllLocaleReleaseDependencies dependencies = make_default_dependencies();
 
+constexpr std::uintptr_t kNativeDefaultTime = 0x1000A474U;
+constexpr std::uintptr_t kNativeDefaultShared = 0x1000A478U;
+constexpr std::uintptr_t kNativeDefaultCategory = 0x1000A5BCU;
+constexpr std::uintptr_t kNativeDefaultMonetary = 0x1000A5C0U;
+constexpr std::uintptr_t kNativeDefaultNumeric = 0x1000A5C4U;
+
+void* resolved_default(
+    void* configured, std::uintptr_t native_global) noexcept {
+  if (configured != nullptr || !native_image_is_mapped()) return configured;
+  return *reinterpret_cast<void**>(native_global);
+}
+
 }  // namespace
 
 AutoDllLocaleReleaseDependencies&
@@ -50,17 +63,28 @@ void reset_autodll_locale_release_dependencies() noexcept {
 }
 
 void __cdecl release_autodll_locale_information(AutoDllLocaleInfo* info) noexcept {
-  if (info->shared != dependencies.default_shared &&
+  auto* const default_shared =
+      resolved_default(dependencies.default_shared, kNativeDefaultShared);
+  auto* const default_numeric =
+      resolved_default(dependencies.default_numeric, kNativeDefaultNumeric);
+  auto* const default_monetary =
+      resolved_default(dependencies.default_monetary, kNativeDefaultMonetary);
+  auto* const default_category =
+      resolved_default(dependencies.default_category, kNativeDefaultCategory);
+  auto* const default_time =
+      resolved_default(dependencies.default_time, kNativeDefaultTime);
+
+  if (info->shared != default_shared &&
       info->shared != nullptr && *info->marker == 0U) {
     if (info->monetary_marker != nullptr &&
         *info->monetary_marker == 0U &&
-        info->monetary_marker != dependencies.default_monetary) {
+        info->monetary_marker != default_monetary) {
       dependencies.free_memory(info->monetary_marker);
       dependencies.release_monetary(info->shared);
     }
     if (info->numeric_marker != nullptr &&
         *info->numeric_marker == 0U &&
-        info->numeric_marker != dependencies.default_numeric) {
+        info->numeric_marker != default_numeric) {
       dependencies.free_memory(info->numeric_marker);
       dependencies.release_numeric(info->shared);
     }
@@ -68,14 +92,14 @@ void __cdecl release_autodll_locale_information(AutoDllLocaleInfo* info) noexcep
     dependencies.free_memory(info->shared);
   }
 
-  if (info->category_marker != dependencies.default_category &&
+  if (info->category_marker != default_category &&
       info->category_marker != nullptr && *info->category_marker == 0U) {
     dependencies.free_memory(info->category_marker);
     dependencies.free_memory(
         reinterpret_cast<void*>(info->category_tail - 0xFEU));
   }
 
-  if (info->time != dependencies.default_time && info->time != nullptr) {
+  if (info->time != default_time && info->time != nullptr) {
     auto* time = static_cast<AutoDllLocaleTimeData*>(info->time);
     if (time->reference_marker == 0U) {
       dependencies.release_time(time);

@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_locale_cleanup.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstdlib>
 #include <cstring>
 
@@ -7,6 +9,10 @@ namespace caocao::native {
 namespace {
 
 AutoDllLocaleCleanupState default_state{};
+
+constexpr std::uintptr_t kNativeDefaultLocale = 0x100097ECU;
+constexpr std::uintptr_t kNativeStaticNumeric = 0x100097BCU;
+constexpr std::uintptr_t kNativeStaticMonetary = 0x100097C8U;
 
 void __cdecl default_free(void* memory) noexcept {
   std::free(memory);
@@ -18,6 +24,30 @@ const AutoDllLocaleCleanupDependencies kDefaultDependencies = {
 };
 
 AutoDllLocaleCleanupDependencies dependencies = kDefaultDependencies;
+
+struct LocaleCleanupDefaults {
+  const void* const* numeric;
+  const void* const* static_numeric;
+  const void* const* monetary;
+  const void* const* static_monetary;
+};
+
+LocaleCleanupDefaults cleanup_defaults() noexcept {
+  const auto* const state = dependencies.state;
+  if (state != &default_state || !native_image_is_mapped()) {
+    return {state->default_numeric.data(), state->static_numeric.data(),
+            state->default_monetary.data(), state->static_monetary.data()};
+  }
+
+  auto* default_locale =
+      *reinterpret_cast<const std::uint8_t* const*>(kNativeDefaultLocale);
+  return {
+      reinterpret_cast<const void* const*>(default_locale),
+      reinterpret_cast<const void* const*>(kNativeStaticNumeric),
+      reinterpret_cast<const void* const*>(default_locale + 0x0CU),
+      reinterpret_cast<const void* const*>(kNativeStaticMonetary),
+  };
+}
 
 }  // namespace
 
@@ -48,10 +78,11 @@ void __cdecl release_autodll_locale_time_data(
 void __cdecl release_autodll_locale_numeric_data(
     const void* const* data) noexcept {
   if (data == nullptr) return;
+  const auto defaults = cleanup_defaults();
   for (std::size_t index = 0; index < 3; ++index) {
     const void* value = data[index];
-    if (value != dependencies.state->default_numeric[index] &&
-        value != dependencies.state->static_numeric[index]) {
+    if (value != defaults.numeric[index] &&
+        value != defaults.static_numeric[index]) {
       dependencies.free_memory(const_cast<void*>(value));
     }
   }
@@ -60,12 +91,13 @@ void __cdecl release_autodll_locale_numeric_data(
 void __cdecl release_autodll_locale_monetary_data(
     const std::uint8_t* data) noexcept {
   if (data == nullptr) return;
+  const auto defaults = cleanup_defaults();
   for (std::size_t index = 0; index < 7; ++index) {
     const void* value = nullptr;
     std::memcpy(&value, data + 0x0CU + index * sizeof(void*),
                 sizeof(value));
-    if (value != dependencies.state->default_monetary[index] &&
-        value != dependencies.state->static_monetary[index]) {
+    if (value != defaults.monetary[index] &&
+        value != defaults.static_monetary[index]) {
       dependencies.free_memory(const_cast<void*>(value));
     }
   }
