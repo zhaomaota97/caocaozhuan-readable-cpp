@@ -4,8 +4,8 @@
   "modules": {
     "AutoDLL.dll": {
       "authority": "recovered-instruction-source",
-      "bodyBytes": 18968,
-      "functionCount": 111,
+      "bodyBytes": 18993,
+      "functionCount": 113,
       "functions": [
         {
           "address": "0x10001000",
@@ -150,6 +150,14 @@
           "name": "fcn.1000177b",
           "sha256": "a7fcb2a1401b4e3d2b3d2efccc982df14bdff95b80d39cd3ce5388c76f47a161",
           "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x1000178a",
+          "bodyEndAddress": "0x10001793",
+          "bytes": 9,
+          "name": "fcn.1000178a",
+          "sha256": "d51cac478d86a718d599f7855a0bf559b1862ac509c117906e87f2956f1d9b41",
+          "terminalInstruction": "ret 4"
         },
         {
           "address": "0x10001793",
@@ -624,6 +632,14 @@
           "terminalInstruction": "ret"
         },
         {
+          "address": "0x10003d10",
+          "bodyEndAddress": "0x10003d20",
+          "bytes": 16,
+          "name": "fcn.10003d10",
+          "sha256": "777f26c7ae545b53dd68990bbeeccb86a81c985f00183d647a2fd9835b65930c",
+          "terminalInstruction": "ret 8"
+        },
+        {
           "address": "0x10003d20",
           "bodyEndAddress": "0x10003dab",
           "bytes": 139,
@@ -906,8 +922,8 @@
     },
     "Koeicda.dll": {
       "authority": "recovered-instruction-source",
-      "bodyBytes": 22853,
-      "functionCount": 111,
+      "bodyBytes": 18627,
+      "functionCount": 115,
       "functions": [
         {
           "address": "0x10001000",
@@ -1062,12 +1078,20 @@
           "terminalInstruction": "ret"
         },
         {
+          "address": "0x100015c5",
+          "bodyEndAddress": "0x100015ce",
+          "bytes": 9,
+          "name": "fcn.100015c5",
+          "sha256": "0e2d8f180809351862fcf1b3a091dfef50e3b3191571c23039dd33b5252bf79b",
+          "terminalInstruction": "ret 4"
+        },
+        {
           "address": "0x100015ce",
-          "bodyEndAddress": "0x1000271f",
-          "bytes": 4433,
+          "bodyEndAddress": "0x100015eb",
+          "bytes": 29,
           "name": "fcn.100015ce",
-          "sha256": "c13e84e33c284e223cc98669da85ccb7297674d88a377ec4b3e77a479a545dfc",
-          "terminalInstruction": "ret"
+          "sha256": "3cc9f65d8847a0b760c78e73edb72342c0848f32cdcbdfa3d544fa071541be61",
+          "terminalInstruction": "jmp 0x26ca"
         },
         {
           "address": "0x100015eb",
@@ -1214,6 +1238,14 @@
           "terminalInstruction": "ret"
         },
         {
+          "address": "0x10002085",
+          "bodyEndAddress": "0x100020c9",
+          "bytes": 68,
+          "name": "fcn.10002085",
+          "sha256": "3ef53f4171a63912a79d9c98c561cd6a364bb771c48e38c70931f9b2dabc5864",
+          "terminalInstruction": "ret"
+        },
+        {
           "address": "0x100020c9",
           "bodyEndAddress": "0x100020e3",
           "bytes": 26,
@@ -1300,6 +1332,14 @@
           "name": "fcn.10002681",
           "sha256": "89586f85c674249cea65acabc95de16ae8b6bb379e64c95165ad7dabf6e8e35e",
           "terminalInstruction": "jmp 0x26bb"
+        },
+        {
+          "address": "0x100026ca",
+          "bodyEndAddress": "0x1000271f",
+          "bytes": 85,
+          "name": "fcn.100026ca",
+          "sha256": "ece28f2a5893b5f40e192503324940d858cd5015d09b9bff4b30f9aadf46db7c",
+          "terminalInstruction": "ret"
         },
         {
           "address": "0x1000271f",
@@ -1524,6 +1564,14 @@
           "name": "fcn.10003af0",
           "sha256": "c3010ed152f76e82a56de41e447b89eba25ae1fdcdfcf2ded2e14b231c21d7f1",
           "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10003b50",
+          "bodyEndAddress": "0x10003b60",
+          "bytes": 16,
+          "name": "fcn.10003b50",
+          "sha256": "16deda670762c283cb67d74a2bb2808cc1a13b2ffa0cc1a31187bddd273d8c80",
+          "terminalInstruction": "ret 8"
         },
         {
           "address": "0x10003b60",

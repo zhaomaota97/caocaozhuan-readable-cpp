@@ -9253,6 +9253,13 @@
           "name": "fcn.1000177b"
         },
         {
+          "address": "0x1000178a",
+          "bytes": 9,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "fcn.1000178a"
+        },
+        {
           "address": "0x10001793",
           "bytes": 29,
           "desktopSource": null,
@@ -9664,6 +9671,13 @@
           "desktopSource": null,
           "desktopState": "untranslated",
           "name": "fcn.10003cb0"
+        },
+        {
+          "address": "0x10003d10",
+          "bytes": 16,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "fcn.10003d10"
         },
         {
           "address": "0x10003d20",
@@ -11088,8 +11102,15 @@
           "name": "fcn.100015b6"
         },
         {
+          "address": "0x100015c5",
+          "bytes": 9,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "fcn.100015c5"
+        },
+        {
           "address": "0x100015ce",
-          "bytes": 4433,
+          "bytes": 29,
           "desktopSource": null,
           "desktopState": "untranslated",
           "name": "fcn.100015ce"
@@ -11221,6 +11242,13 @@
           "name": "fcn.10002041"
         },
         {
+          "address": "0x10002085",
+          "bytes": 68,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "fcn.10002085"
+        },
+        {
           "address": "0x100020c9",
           "bytes": 26,
           "desktopSource": null,
@@ -11296,6 +11324,13 @@
           "desktopSource": null,
           "desktopState": "untranslated",
           "name": "fcn.10002681"
+        },
+        {
+          "address": "0x100026ca",
+          "bytes": 85,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "fcn.100026ca"
         },
         {
           "address": "0x1000271f",
@@ -11492,6 +11527,13 @@
           "desktopSource": null,
           "desktopState": "untranslated",
           "name": "fcn.10003af0"
+        },
+        {
+          "address": "0x10003b50",
+          "bytes": 16,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "fcn.10003b50"
         },
         {
           "address": "0x10003b60",

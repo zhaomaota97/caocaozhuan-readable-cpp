@@ -11,6 +11,7 @@ Koeicda.dll	0X1000144E	acquire_file_io_lock
 Koeicda.dll	0X10001457	release_file_io_lock
 Koeicda.dll	0X100015A5	exit_with_code
 Koeicda.dll	0X100015B6	close_runtime_and_exit
+Koeicda.dll	0X100015C5	allocate_thread_local_storage_index
 Koeicda.dll	0X100015EB	initialize_thread_data
 Koeicda.dll	0X1000166F	release_thread_record
 Koeicda.dll	0X100017A1	release_crt_lock_13
@@ -24,6 +25,7 @@ Koeicda.dll	0X100046FC	reallocate_memory
 Koeicda.dll	0X10004864	release_heap_lock_after_reallocation
 Koeicda.dll	0X10004916	release_heap_lock_after_reallocation_commit
 Koeicda.dll	0X10002041	initialize_runtime_checks
+Koeicda.dll	0X10002085	run_c_initializer_finalizer
 Koeicda.dll	0X100021C0	run_koeicda_stack_probe
 Koeicda.dll	0X100021FD	filter_koeicda_structured_exception
 Koeicda.dll	0X100020C9	select_heap_mode
@@ -37,6 +39,7 @@ Koeicda.dll	0X10003C66	allocate_with_new_handler
 Koeicda.dll	0X10003C92	malloc_with_runtime_new_mode
 Koeicda.dll	0X100027CB	release_crt_lock_10_alias
 Koeicda.dll	0X10003AF0	koeicda_fill_memory
+Koeicda.dll	0X10003B50	initialize_critical_section_without_spin
 Koeicda.dll	0X10003CB0	koeicda_copy_string
 Koeicda.dll	0X10003CC0	koeicda_concatenate_string
 Koeicda.dll	0X10003DB0	koeicda_string_length
@@ -149,6 +152,7 @@ AutoDLL.dll	0X100048A5	verify_autodll_security_cookie
 AutoDLL.dll	0X10001625	invoke_autodll_callback_range
 AutoDLL.dll	0X1000176A	notify_autodll_thread_with_payload
 AutoDLL.dll	0X1000177B	notify_autodll_empty_thread
+AutoDLL.dll	0X1000178A	allocate_autodll_thread_local_storage
 AutoDLL.dll	0X10002521	classify_autodll_cxx_exception
 AutoDLL.dll	0X10002C83	translate_autodll_exception_code
 AutoDLL.dll	0X10003165	initialize_autodll_record_arena
@@ -183,6 +187,7 @@ AutoDLL.dll	0X1000253C	seh_prolog_autodll
 AutoDLL.dll	0X10002577	seh_epilog_autodll
 AutoDLL.dll	0X10002808	display_autodll_runtime_banner
 AutoDLL.dll	0X10004382	local_unwind2_autodll
+AutoDLL.dll	0X10003D10	initialize_autodll_critical_section_without_spin
 AutoDLL.dll	0X10003D20	initialize_autodll_critical_section_and_spin_count
 AutoDLL.dll	0X10004ADF	release_autodll_locale_time_data
 AutoDLL.dll	0X10004C6F	release_autodll_locale_numeric_data

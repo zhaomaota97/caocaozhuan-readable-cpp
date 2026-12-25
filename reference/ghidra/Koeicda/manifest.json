@@ -22,11 +22,6 @@
         "nativeBytes": 195
       },
       {
-        "address": "100015ce",
-        "ghidraBytes": 29,
-        "nativeBytes": 4433
-      },
-      {
         "address": "100018d4",
         "ghidraBytes": 104,
         "nativeBytes": 113
@@ -90,11 +85,8 @@
     "decompiledFunctions": 124,
     "decompilerOnlyAddresses": [
       "10001591",
-      "100015c5",
       "100024b6",
-      "100026ca",
       "10002885",
-      "10003b50",
       "100046b4",
       "10004bf0",
       "10004f50",
@@ -103,9 +95,11 @@
       "10005880",
       "10005d00"
     ],
-    "exactBoundaryMatches": 95,
-    "inventoryAddressesMissing": [],
-    "nativeFunctions": 111,
+    "exactBoundaryMatches": 99,
+    "inventoryAddressesMissing": [
+      "10002085"
+    ],
+    "nativeFunctions": 115,
     "pseudocodeFiles": 124
   },
   "kind": "ghidra-decompilation-evidence",

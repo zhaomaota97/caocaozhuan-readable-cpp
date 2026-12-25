@@ -19,11 +19,6 @@ void __stdcall default_free_fls(std::uint32_t index) noexcept {
   ::FlsFree(static_cast<DWORD>(index));
 }
 
-std::uint32_t __stdcall default_tls_alloc(
-    AutoDllThreadCleanupEntry) noexcept {
-  return ::TlsAlloc();
-}
-
 void* __stdcall default_tls_get_value(std::uint32_t index) noexcept {
   return ::TlsGetValue(static_cast<DWORD>(index));
 }
@@ -57,7 +52,7 @@ AutoDllThreadInitializationDependencies make_default_dependencies() noexcept {
       nullptr,
       nullptr,
       &default_free_fls,
-      &default_tls_alloc,
+      &allocate_autodll_thread_local_storage,
       reinterpret_cast<AutoDllFlsGetValueEntry>(&::TlsGetValue),
       reinterpret_cast<AutoDllFlsSetValueEntry>(&::TlsSetValue),
       &default_tls_free,
@@ -80,6 +75,11 @@ autodll_thread_initialization_dependencies() noexcept {
 
 void reset_autodll_thread_initialization_dependencies() noexcept {
   dependency_storage() = make_default_dependencies();
+}
+
+std::uint32_t __stdcall allocate_autodll_thread_local_storage(
+    AutoDllThreadCleanupEntry) noexcept {
+  return ::TlsAlloc();
 }
 
 std::uint32_t __cdecl initialize_autodll_thread_runtime() noexcept {

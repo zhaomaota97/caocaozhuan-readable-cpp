@@ -15,6 +15,13 @@ int main() {
       return 1;
     }
   }
+  caocao::native::run_c_initializer_finalizer();
+  alignas(8) unsigned char compatibility_section[0x18]{};
+  if (caocao::native::initialize_critical_section_without_spin(
+          compatibility_section, 0x12345678U) != 1) {
+    std::cerr << "FAILED: critical-section compatibility wrapper\n";
+    return 3;
+  }
   std::cout << "Koeicda CRT wrapper tests passed\n";
   return 0;
 }

@@ -1886,7 +1886,7 @@ inline bool handle_extended_operation(const std::string& operation) {
     tls_alloc_result = static_cast<std::uint32_t>(
         std::stoul(operation.substr(12), nullptr, 16));
   } else if (operation == "tlsAlloc") {
-    add_return(allocate_thread_local_storage_index());
+    add_return(allocate_thread_local_storage_index(nullptr));
   } else if (operation.rfind("asciiStricmp:", 0) == 0) {
     const auto fields = parse_words(operation.substr(13), 16, ':');
     add_return(static_cast<std::uint32_t>(

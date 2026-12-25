@@ -105,6 +105,12 @@ std::uint32_t __stdcall
 initialize_autodll_critical_section_and_spin_count(
     void* section, std::uint32_t spin_count) noexcept;
 
+// Native entry 0x10003D10: initialize a critical section through the
+// one-argument import, return one and consume the caller's unused spin count.
+std::uint32_t __stdcall
+initialize_autodll_critical_section_without_spin(
+    void* section, std::uint32_t spin_count) noexcept;
+
 std::uint32_t initialize_autodll_lock_table() noexcept;
 void destroy_autodll_lock_table() noexcept;
 

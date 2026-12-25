@@ -966,12 +966,16 @@ int __cdecl run_c_initializers(int mode) noexcept {
   }
   if (result != 0) return result;
   dependencies.register_initializer_terminator(
-      &default_initializer_finalizer);
+      &run_c_initializer_finalizer);
   for (const auto finalizer : dependencies.finalizers) {
     if (finalizer != nullptr) finalizer();
   }
   return 0;
 }
+
+// 0x10002085 is the registered atexit finalizer. Both ends of its fixed
+// finalizer table are equal, so the native loop performs no calls.
+void __cdecl run_c_initializer_finalizer() noexcept {}
 
 // 0x100015CE frees and clears the fixed TLS slot before deleting every lock.
 void __cdecl terminate_thread_local_state() noexcept {
@@ -1186,8 +1190,11 @@ int __cdecl initialize_critical_section_and_spin_count(
   return function(section, spin_count);
 }
 
-// 0x100015C5 returns the TlsAlloc result unchanged.
-std::uint32_t __cdecl allocate_thread_local_storage_index() noexcept {
+// 0x100015C5 ignores the FLS callback, returns the TlsAlloc result unchanged
+// and consumes that callback through the native four-byte stdcall convention.
+std::uint32_t __stdcall allocate_thread_local_storage_index(
+    void* ignored_callback) noexcept {
+  (void)ignored_callback;
   return dependencies.tls_alloc();
 }
 

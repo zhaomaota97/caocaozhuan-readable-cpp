@@ -49,4 +49,9 @@ void reset_autodll_thread_initialization_dependencies() noexcept;
 // shared thread-state termination path and returns zero.
 std::uint32_t __cdecl initialize_autodll_thread_runtime() noexcept;
 
+// Native entry 0x1000178A: ignore the supplied FLS callback and return the
+// result of the legacy TLS allocation import unchanged.
+std::uint32_t __stdcall allocate_autodll_thread_local_storage(
+    AutoDllThreadCleanupEntry callback) noexcept;
+
 }  // namespace caocao::native

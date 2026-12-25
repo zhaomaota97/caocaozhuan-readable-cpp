@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "kind": "recovered-code-target-classifications",
+  "authority": "recovered-instruction-source",
+  "modules": {
+    "Koeicda.dll": {
+      "0x100023D0": {
+        "kind": "seh-handler",
+        "description": "Structured-exception handler installed by Koeicda SEH prolog 0x1000237C.",
+        "evidence": "0x1000237C pushes this handler before installing the exception registration record.",
+        "implementation": "src/native/koeicda_exception_validation.cpp"
+      },
+      "0x100041A0": {
+        "kind": "seh-handler",
+        "description": "Structured-exception handler installed by the Koeicda local-unwind prolog.",
+        "evidence": "0x100041C2 pushes this handler before installing the exception registration record.",
+        "implementation": "src/native/local_unwind.cpp"
+      }
+    },
+    "AutoDLL.dll": {
+      "0x1000224A": {
+        "kind": "fixed-status-token",
+        "description": "Fixed exception-status token passed to the initializer table converter.",
+        "evidence": "0x10001678 loads 0x1000224A as the converter argument in the initializer-table path.",
+        "implementation": "src/native/autodll_initializer_tables.cpp"
+      },
+      "0x10002590": {
+        "kind": "seh-handler",
+        "description": "Structured-exception handler installed by the AutoDLL SEH prolog.",
+        "evidence": "0x1000253C pushes this handler before installing the exception registration record.",
+        "implementation": "src/native/autodll_exception_registration.cpp"
+      },
+      "0x10004360": {
+        "kind": "seh-handler",
+        "description": "Structured-exception handler installed by the AutoDLL local-unwind prolog.",
+        "evidence": "0x10004382 pushes this handler before installing the exception registration record.",
+        "implementation": "src/native/autodll_local_unwind.cpp"
+      }
+    }
+  }
+}

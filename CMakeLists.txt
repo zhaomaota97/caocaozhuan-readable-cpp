@@ -851,6 +851,10 @@ if(BUILD_TESTING)
     add_test(NAME dll_function_ranges
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_dll_function_ranges.py --check)
+    add_test(NAME recovered_code_targets
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_recovered_code_targets.py
+        --require-classified)
     add_test(NAME dll_reference_corpus
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_dll_reference_corpus.py --check)

@@ -16,6 +16,13 @@ bool production_lock_defaults_are_wired() {
   hooks.enter_critical_section(&section);
   hooks.leave_critical_section(&section);
   hooks.delete_critical_section(&section);
+
+  CRITICAL_SECTION compatibility_section{};
+  if (initialize_autodll_critical_section_without_spin(
+          &compatibility_section, 0x12345678U) != 1U) {
+    return false;
+  }
+  hooks.delete_critical_section(&compatibility_section);
   reset_autodll_lock_dependencies();
   return true;
 }

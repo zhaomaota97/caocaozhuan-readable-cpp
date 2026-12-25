@@ -82,12 +82,6 @@ void __stdcall default_set_last_error(std::uint32_t error) noexcept {
   ::SetLastError(error);
 }
 
-std::uint32_t __stdcall default_initialize_critical_section_without_spin(
-    void* section, std::uint32_t) noexcept {
-  ::InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
-  return 1U;
-}
-
 const AutoDllLockDependencies kDefaultDependencies = {
     &default_state,
     &default_enter_critical_section,
@@ -106,7 +100,7 @@ const AutoDllLockDependencies kDefaultDependencies = {
     &default_get_module_handle,
     &default_get_proc_address,
     &default_set_last_error,
-    &default_initialize_critical_section_without_spin,
+    &initialize_autodll_critical_section_without_spin,
 };
 
 AutoDllLockDependencies dependencies = kDefaultDependencies;
@@ -124,6 +118,12 @@ void reset_autodll_lock_dependencies() noexcept {
   default_state.resolved_initialize_critical_section = 0;
   default_fls_index = -1;
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __stdcall initialize_autodll_critical_section_without_spin(
+    void* section, std::uint32_t) noexcept {
+  ::InitializeCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+  return 1U;
 }
 
 std::uint32_t __cdecl initialize_autodll_lock_slot(

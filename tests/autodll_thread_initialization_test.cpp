@@ -1,5 +1,7 @@
 #include "support/autodll_thread_initialization_fixture.hpp"
 
+#include <windows.h>
+
 #include <iostream>
 #include <string>
 
@@ -89,6 +91,12 @@ int main(int argc, char** argv) {
           .record_release_callback == nullptr) {
     return 13;
   }
+  const auto fallback_index =
+      caocao::native::allocate_autodll_thread_local_storage(
+          caocao::native::autodll_thread_initialization_dependencies()
+              .record_release_callback);
+  if (fallback_index == 0xFFFFFFFFU) return 14;
+  if (::TlsFree(fallback_index) == 0) return 15;
   caocao::native::reset_autodll_thread_initialization_dependencies();
   return 0;
 }

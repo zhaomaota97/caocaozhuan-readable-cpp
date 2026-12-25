@@ -129,6 +129,10 @@ def module_evidence(module, path, inventory):
         recorded = int(function['bytes'])
         reachable, indirect_jump = reachable_end(rows, start, entries)
         recovered = reachable - start
+        if recovered <= 0:
+            raise ValueError(
+                f'{module}: function {address(start)} is not an instruction '
+                'boundary in the recovered source')
         recorded_body = None
         try:
             recorded_body, _ = trim_fill(

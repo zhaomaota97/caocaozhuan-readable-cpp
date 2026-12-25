@@ -303,6 +303,10 @@ void __cdecl release_small_block(
 // initializers, register the fixed atexit finalizer and run two finalizers.
 int __cdecl run_c_initializers(int mode) noexcept;
 
+// Native entry 0x10002085: the registered C-initializer finalizer currently
+// owns an empty table range and therefore performs no observable work.
+void __cdecl run_c_initializer_finalizer() noexcept;
+
 // Native entry 0x100015CE: release the fixed TLS slot when present and clear
 // it before tearing down the CRT lock table.
 void __cdecl terminate_thread_local_state() noexcept;
@@ -350,7 +354,10 @@ int __cdecl initialize_critical_section_and_spin_count(
     void* section, std::uint32_t spin_count) noexcept;
 
 // Native entry 0x100015C5: allocate the process TLS index and return it.
-std::uint32_t __cdecl allocate_thread_local_storage_index() noexcept;
+// The native wrapper is a four-byte stdcall that ignores the FLS callback
+// supplied by its caller and terminates with `ret 4`.
+std::uint32_t __stdcall allocate_thread_local_storage_index(
+    void* ignored_callback) noexcept;
 
 // Native entries 0x100018D4, 0x10001945 and 0x10003BEB.
 void __cdecl koeicda_free(void* memory) noexcept;
