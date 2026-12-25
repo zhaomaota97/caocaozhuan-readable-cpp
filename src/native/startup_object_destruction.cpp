@@ -1,23 +1,43 @@
 #include <caocao/native/startup_object_destruction.hpp>
 
+#include <caocao/native/atl_destructor_wrappers.hpp>
+#include <caocao/native/scene_lifecycle_members.hpp>
+#include <caocao/native/scene_lifecycle_reset.hpp>
+#include <caocao/native/session_initialization.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
+std::uint32_t __fastcall default_destroy_scene_members(
+    void* object, void* unused_edx) noexcept {
+  destroy_scene_members(object, unused_edx);
   return 0;
 }
 
-std::uint32_t __fastcall unavailable_flag_method(
-    void*, void*, std::uint32_t) noexcept {
+std::uint32_t __fastcall default_release_win_module(
+    void* object, void* unused_edx) noexcept {
+  destroy_atl_window_module(object, unused_edx);
   return 0;
+}
+
+std::uint32_t __fastcall default_clear_registry_members(
+    void* object, void* unused_edx, std::uint32_t flag) noexcept {
+  reset_scene_lifecycle(object, unused_edx, flag);
+  return 0;
+}
+
+std::uint32_t __fastcall default_destroy_registry_subobject(
+    void* object, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return release_owned_handle(static_cast<std::uint32_t*>(object));
 }
 
 constexpr StartupSceneDestructionDependencies kDefaultSceneDependencies = {
-    &unavailable_method, &unavailable_method};
+    &default_destroy_scene_members, &default_release_win_module};
 constexpr StartupRegistryDestructionDependencies kDefaultRegistryDependencies = {
-    &unavailable_flag_method, &unavailable_method};
+    &default_clear_registry_members, &default_destroy_registry_subobject};
 
 StartupSceneDestructionDependencies scene_dependencies =
     kDefaultSceneDependencies;

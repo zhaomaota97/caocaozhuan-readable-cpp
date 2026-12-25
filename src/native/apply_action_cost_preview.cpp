@@ -7,6 +7,7 @@
 #include <caocao/native/action_value_display.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/record_validation.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -43,14 +44,16 @@ std::uint8_t __fastcall default_entry_byte(
   return load_value<std::uint8_t>(entry, 0x0EU);
 }
 
-std::uint32_t __fastcall unavailable_marker(
-    const void*, void*, std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_marker(
+    const void* record, void* unused_edx, std::uint32_t marker) noexcept {
+  return record_has_marker(
+      const_cast<void*>(record), unused_edx, static_cast<std::int32_t>(marker));
 }
 
-std::uint8_t __fastcall unavailable_divisor(
-    const void*, void*, std::uint32_t) noexcept {
-  return 1U;
+std::uint8_t __fastcall default_divisor(
+    const void* record, void* unused_edx, std::uint32_t marker) noexcept {
+  return record_marker_value(
+      const_cast<void*>(record), unused_edx, static_cast<std::int32_t>(marker));
 }
 
 std::uint32_t __fastcall default_unit_attack(
@@ -102,8 +105,8 @@ void __fastcall default_align_camera(
 
 constexpr ActionCostPreviewDependencies kDefaultDependencies = {
     &default_entry_byte,
-    &unavailable_marker,
-    &unavailable_divisor,
+    &default_marker,
+    &default_divisor,
     &action_score_limit_500,
     &action_score_limit_250,
     &default_unit_attack,

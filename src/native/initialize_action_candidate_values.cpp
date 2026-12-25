@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_candidates.hpp>
 #include <caocao/native/action_effect_score.hpp>
+#include <caocao/native/action_priority.hpp>
 #include <caocao/native/action_selection_weight.hpp>
 #include <caocao/native/action_validation.hpp>
 #include <caocao/native/action_visual_preparation.hpp>
@@ -71,10 +72,13 @@ std::uint32_t __fastcall default_unit_action(
   return field_u32_add_available_actions(unit);
 }
 
-std::uint32_t __fastcall unavailable_candidate_score(
-    void*, void*, const void*, const void*, std::uint32_t,
-    std::int32_t) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_candidate_score(
+    void* receiver, void* unused_edx, const void* unit,
+    const void* action_record, std::uint32_t action_class,
+    std::int32_t deterministic) noexcept {
+  return action_priority(
+      receiver, unused_edx, unit, action_record,
+      static_cast<std::uint8_t>(action_class), deterministic);
 }
 
 std::uint32_t __fastcall default_effect_score(
@@ -102,7 +106,7 @@ constexpr ActionCandidateValueDependencies kDefaultDependencies = {
     &default_validate_action,
     &default_filter_candidates,
     &default_unit_action,
-    &unavailable_candidate_score,
+    &default_candidate_score,
     &default_effect_score,
     &default_condition_weight,
     &default_selection_weight,

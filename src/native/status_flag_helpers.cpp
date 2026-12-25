@@ -1,27 +1,31 @@
 #include <caocao/native/status_flag_helpers.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_sequence_write(
-    void*, void*, std::uint32_t, const std::uint32_t*,
-    std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_sequence_write(
+    void* receiver, void* unused_edx, std::uint32_t mode,
+    const std::uint32_t* arguments, std::uint32_t byte_count) noexcept {
+  copy_to_indexed_table_value(
+      receiver, unused_edx, mode, arguments, byte_count);
+  return 0U;
 }
 
-std::uint32_t __fastcall unavailable_transition_refresh(
-    void*, void*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_transition_refresh(
+    void* receiver, void* unused_edx, std::uint32_t) noexcept {
+  return process_sequence_control(receiver, unused_edx);
 }
 
 constexpr StatusFlagHelperDependencies kDefaultDependencies = {
-    &unavailable_sequence_write,
-    &unavailable_transition_refresh,
+    &default_sequence_write,
+    &default_transition_refresh,
 };
 
 StatusFlagHelperDependencies dependencies = kDefaultDependencies;

@@ -2,10 +2,12 @@
 
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/action_unit_card_draw.hpp>
+#include <caocao/native/campaign_transition_event.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/item_use_presentation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 
@@ -21,12 +23,16 @@ constexpr std::uintptr_t kProgressText = 0x0048B150U;
 constexpr std::uintptr_t kItemText = 0x0048B160U;
 constexpr std::uint32_t kItemStride = 0x46U;
 
-void __fastcall unavailable_progress_event(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {}
+void __fastcall default_progress_event(
+    void*, void*, std::uint32_t value, std::uint32_t event,
+    std::uint32_t first, std::uint32_t second) noexcept {
+  play_campaign_transition_action_event(value, event, first, second);
+}
 
-void __cdecl unavailable_render(
-    std::uint32_t, std::uint32_t) noexcept {}
+void __cdecl default_render(std::uint32_t value, std::uint32_t mode) noexcept {
+  render_item_use_presentation(nullptr, nullptr, value,
+                               static_cast<std::uint8_t>(mode));
+}
 
 void __cdecl unavailable_draw(
     std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
@@ -123,7 +129,7 @@ constexpr ActionValueDisplayDependencies kDefaultDependencies = {
     &increment_action_value,
     &add_action_progress,
     &configuration_byte_is_three,
-    &unavailable_progress_event,
+    &default_progress_event,
     &default_sound,
     &default_title_four,
     &default_title_three,
@@ -137,7 +143,7 @@ constexpr ActionValueDisplayDependencies kDefaultDependencies = {
     &fast_record_byte_2d,
     &fast_active,
     &toggle_action_selection,
-    &unavailable_render,
+    &default_render,
     &draw_action_unit_card,
 };
 

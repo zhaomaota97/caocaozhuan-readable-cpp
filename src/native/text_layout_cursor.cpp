@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/mouse_input.hpp>
 #include <caocao/native/pixel_operations.hpp>
 
 #include <cstddef>
@@ -22,17 +23,21 @@ void store_u32_le(std::uint8_t* bytes, std::size_t offset,
 alignas(TextLayoutCursor)
 std::array<std::uint8_t, 0x4A> fixed_text_layout_state{};
 
-std::uint32_t __fastcall unavailable_character_render(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_character_render(
+    void* receiver, void*, std::uint32_t cursor_x, std::uint32_t cursor_y,
+    std::uint32_t character, std::uint32_t render_mode) noexcept {
+  return render_text_glyph(
+      *static_cast<TextLayoutCursor*>(receiver), nullptr, cursor_x, cursor_y,
+      character, render_mode);
 }
 
-void __cdecl unavailable_parser_notice(std::uint32_t) noexcept {}
+void __cdecl default_parser_notice(std::uint32_t value) noexcept {
+  run_cursor_hold_scaled_by_thirty(static_cast<std::int32_t>(value));
+}
 
 constexpr TextCharacterParserDependencies kDefaultParserDependencies = {
-    &unavailable_character_render,
-    &unavailable_parser_notice,
+    &default_character_render,
+    &default_parser_notice,
 };
 
 TextCharacterParserDependencies parser_dependencies =
