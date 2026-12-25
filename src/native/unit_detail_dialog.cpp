@@ -1,6 +1,7 @@
 #include <caocao/native/unit_detail_dialog.hpp>
 
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -19,6 +20,7 @@ constexpr std::size_t kSelectionYOffset = 0x0fU;
 constexpr std::size_t kModeOffset = 0x10U;
 constexpr std::size_t kEntrySize = 0x19U;
 constexpr std::size_t kEntryCount = 0x100U;
+constexpr std::uintptr_t kNativeEntryTable = 0x004A1140U;
 
 std::array<std::uint8_t, kEntrySize * kEntryCount> entries{};
 
@@ -61,6 +63,9 @@ void reset_unit_detail_dialog_dependencies() noexcept {
 }
 
 std::uint8_t* unit_detail_entry_table() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeEntryTable);
+  }
   return entries.data();
 }
 
@@ -68,9 +73,10 @@ void __fastcall initialize_unit_detail_dialog(
     void* receiver, void* unused_edx, std::uint32_t class_index,
     std::uint32_t selection_x, std::uint32_t selection_y) noexcept {
   auto& hooks = dependencies;
+  const auto* const entry_table = unit_detail_entry_table();
   store_u8(receiver, kClassIndexOffset,
            static_cast<std::uint8_t>(class_index));
-  const auto* const entry = entries.data() + class_index * kEntrySize;
+  const auto* const entry = entry_table + class_index * kEntrySize;
   if ((hooks.read_band(entry) & 0xffU) < 2U) {
     store_u8(receiver, kSelectionXOffset,
              static_cast<std::uint8_t>(selection_x));

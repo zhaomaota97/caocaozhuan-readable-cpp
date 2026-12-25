@@ -1,5 +1,6 @@
 #include <caocao/native/startup_title_text.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
@@ -11,6 +12,8 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kNativeTitleTextBuffer = 0x004B1A18U;
 
 std::array<char, kTitleTextBufferSize> title_buffer_title_text_buffer{};
 
@@ -61,6 +64,9 @@ void reset_title_string_list_dependencies() noexcept {
 }
 
 char* title_text_buffer() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<char*>(kNativeTitleTextBuffer);
+  }
   return title_buffer_title_text_buffer.data();
 }
 

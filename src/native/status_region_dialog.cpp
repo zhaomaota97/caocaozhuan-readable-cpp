@@ -4,6 +4,7 @@
 #include <caocao/native/fixed_dialog.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/map_region_center.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/status_ui_toggle.hpp>
@@ -14,6 +15,8 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kNativeFixedTitleText = 0x00496CA0U;
 
 std::array<char, 0xFA> title_buffer_default_title_text{};
 
@@ -35,6 +38,9 @@ void __cdecl default_set_status_ui(std::uint32_t enabled) noexcept {
 }
 
 char* __cdecl default_title_text() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<char*>(kNativeFixedTitleText);
+  }
   return title_buffer_default_title_text.data();
 }
 
