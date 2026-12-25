@@ -2,6 +2,7 @@
 
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstddef>
 #include <cstring>
@@ -15,12 +16,54 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kErrorCallNotImplemented = 0x78U;
+constexpr std::uintptr_t kNativeCharacterState = 0x1000A94CU;
+constexpr std::uintptr_t kNativeEnvironmentBlock = 0x1000A124U;
+constexpr std::uintptr_t kNativeEnvironmentVector = 0x1000A158U;
+constexpr std::uintptr_t kNativeEnvironmentInitialized = 0x1000A940U;
+constexpr std::uintptr_t kNativeApiMode = 0x1000A298U;
 
 std::uint32_t default_character_state_initialized = 0U;
 char* default_environment_block = nullptr;
 char** default_environment_vector = nullptr;
 std::uint32_t default_environment_initialized = 0U;
 std::uint32_t default_api_mode = 0U;
+
+template <typename T>
+T& mapped_state_value(
+    T* configured, T* fallback, std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& character_state_value(std::uint32_t* configured) noexcept {
+  return mapped_state_value(
+      configured, &default_character_state_initialized,
+      kNativeCharacterState);
+}
+
+char*& environment_block_value(char** configured) noexcept {
+  return mapped_state_value(
+      configured, &default_environment_block, kNativeEnvironmentBlock);
+}
+
+char**& environment_vector_value(char*** configured) noexcept {
+  return mapped_state_value(
+      configured, &default_environment_vector, kNativeEnvironmentVector);
+}
+
+std::uint32_t& environment_initialized_value(
+    std::uint32_t* configured) noexcept {
+  return mapped_state_value(
+      configured, &default_environment_initialized,
+      kNativeEnvironmentInitialized);
+}
+
+std::uint32_t& api_mode_value(std::uint32_t* configured) noexcept {
+  return mapped_state_value(
+      configured, &default_api_mode, kNativeApiMode);
+}
 
 const AutoDllEnvironmentState kDefaultState = {
     &default_character_state_initialized,
@@ -136,22 +179,30 @@ autodll_process_environment_dependencies() noexcept {
 }
 
 void reset_autodll_process_environment_dependencies() noexcept {
-  default_character_state_initialized = 0U;
-  default_environment_block = nullptr;
-  default_environment_vector = nullptr;
-  default_environment_initialized = 0U;
-  default_api_mode = 0U;
+  if (!native_image_is_mapped()) {
+    default_character_state_initialized = 0U;
+    default_environment_block = nullptr;
+    default_environment_vector = nullptr;
+    default_environment_initialized = 0U;
+    default_api_mode = 0U;
+  }
   process_dependencies = kDefaultProcessDependencies;
 }
 
 int __cdecl initialize_autodll_process_environment() noexcept {
   auto& hooks = process_dependencies;
   auto& state = hooks.state;
-  if (*state.character_state_initialized == 0U) {
+  auto& character_state =
+      character_state_value(state.character_state_initialized);
+  auto& environment_block = environment_block_value(state.environment_block);
+  auto& environment_vector = environment_vector_value(state.environment_vector);
+  auto& environment_initialized =
+      environment_initialized_value(state.environment_initialized);
+  if (character_state == 0U) {
     hooks.initialize_character_state();
   }
 
-  auto* cursor = *state.environment_block;
+  auto* cursor = environment_block;
   if (cursor == nullptr) return -1;
 
   std::uint32_t entry_count = 0U;
@@ -160,18 +211,18 @@ int __cdecl initialize_autodll_process_environment() noexcept {
   }
 
   auto** vector = static_cast<char**>(hooks.allocate(entry_count * 4U + 4U));
-  *state.environment_vector = vector;
+  environment_vector = vector;
   if (vector == nullptr) return -1;
 
-  cursor = *state.environment_block;
+  cursor = environment_block;
   while (*cursor != '\0') {
     const auto length = hooks.measure(cursor) + 1U;
     if (*cursor != '=') {
       auto* copy = static_cast<char*>(hooks.allocate(length));
       *vector = copy;
       if (copy == nullptr) {
-        hooks.release(*state.environment_vector);
-        *state.environment_vector = nullptr;
+        hooks.release(environment_vector);
+        environment_vector = nullptr;
         return -1;
       }
       hooks.copy(copy, cursor);
@@ -180,10 +231,10 @@ int __cdecl initialize_autodll_process_environment() noexcept {
     cursor += length;
   }
 
-  hooks.release(*state.environment_block);
-  *state.environment_block = nullptr;
+  hooks.release(environment_block);
+  environment_block = nullptr;
   *vector = nullptr;
-  *state.environment_initialized = 1U;
+  environment_initialized = 1U;
   return 0;
 }
 
@@ -193,26 +244,27 @@ autodll_environment_strings_dependencies() noexcept {
 }
 
 void reset_autodll_environment_strings_dependencies() noexcept {
-  default_api_mode = 0U;
+  if (!native_image_is_mapped()) default_api_mode = 0U;
   string_dependencies = kDefaultStringDependencies;
 }
 
 char* __cdecl convert_autodll_environment_strings() noexcept {
   auto& hooks = string_dependencies;
+  auto& api_mode = api_mode_value(hooks.state.api_mode);
   wchar_t* wide_block = nullptr;
   char* ansi_block = nullptr;
 
-  if (*hooks.state.api_mode == 0U) {
+  if (api_mode == 0U) {
     wide_block = hooks.get_wide();
     if (wide_block != nullptr) {
-      *hooks.state.api_mode = 1U;
+      api_mode = 1U;
     } else if (hooks.get_last_error() == kErrorCallNotImplemented) {
-      *hooks.state.api_mode = 2U;
+      api_mode = 2U;
     }
   }
 
-  if (*hooks.state.api_mode != 1U) {
-    if (*hooks.state.api_mode != 2U && *hooks.state.api_mode != 0U) {
+  if (api_mode != 1U) {
+    if (api_mode != 2U && api_mode != 0U) {
       return nullptr;
     }
 
