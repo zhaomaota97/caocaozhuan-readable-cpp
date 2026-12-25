@@ -105,6 +105,7 @@ alignas(4) std::array<std::uint8_t, 0x30> configuration_state_bytes{
     0, 0, 0x72, 0x07, 0};
 
 constexpr std::uintptr_t kNativeFixedSoundState = 0x004B69B0U;
+constexpr std::uintptr_t kNativeFixedOwnedHandle = 0x004AE4BCU;
 constexpr std::uintptr_t kNativeConfigurationState = 0x004B0770U;
 constexpr std::uintptr_t kNativeAviMciDevice = 0x00497AE0U;
 constexpr std::uintptr_t kNativeAviCompletionFlag = 0x00497A90U;
@@ -1002,10 +1003,13 @@ void clear_global_game_globals_slot_2() noexcept {
 }
 
 void clear_global_game_globals_slot_3() noexcept {
-  global_clear_global_slot_4 = 0;
+  *fixed_owned_handle() = 0;
 }
 
 std::uint32_t* fixed_owned_handle() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint32_t*>(kNativeFixedOwnedHandle);
+  }
   return &global_clear_global_slot_4;
 }
 

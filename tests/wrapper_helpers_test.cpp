@@ -1,5 +1,11 @@
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
 
 #include <array>
 #include <cstdint>
@@ -316,6 +322,34 @@ std::uint32_t record_forward_fallback(
 
 int main() {
   using namespace caocao::native;
+
+  set_native_image_mapped(false);
+  auto* owned_handle = fixed_owned_handle();
+  if (reinterpret_cast<std::uintptr_t>(owned_handle) == 0x004AE4BCU) {
+    std::abort();
+  }
+  *owned_handle = 0x11223344U;
+  clear_global_game_globals_slot_3();
+  expect_equal(*owned_handle, 0U);
+
+#if !defined(_M_IX86)
+  auto* native_handle_page = static_cast<std::uint8_t*>(::VirtualAlloc(
+      reinterpret_cast<void*>(0x004AE000U), 0x1000U,
+      MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+  if (native_handle_page == nullptr) std::abort();
+  set_native_image_mapped(true);
+  owned_handle = fixed_owned_handle();
+  expect_equal(static_cast<std::uint32_t>(
+                   reinterpret_cast<std::uintptr_t>(owned_handle)),
+               0x004AE4BCU);
+  *owned_handle = 0x55667788U;
+  clear_global_game_globals_slot_3();
+  expect_equal(*owned_handle, 0U);
+  set_native_image_mapped(false);
+  if (::VirtualFree(native_handle_page, 0, MEM_RELEASE) == 0) {
+    std::abort();
+  }
+#endif
 
   alignas(4) std::array<std::uint8_t, 0x4000> object{};
 
