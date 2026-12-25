@@ -31,6 +31,14 @@ WindowModuleMetrics window_module_metrics_storage{};
 constexpr std::uintptr_t kNativeGameWindow = 0x004B6A68U;
 constexpr std::uintptr_t kNativeActiveWindow = 0x004B6A8CU;
 constexpr std::uintptr_t kNativeProgramInstance = 0x004B6A60U;
+constexpr std::uintptr_t kNativeAuxiliaryWindow = 0x004B5FDCU;
+constexpr std::uintptr_t kNativeRepaintWindowSlot1 = 0x004B6014U;
+constexpr std::uintptr_t kNativeRepaintWindowSlot2 = 0x004B6018U;
+constexpr std::array<std::uintptr_t, 10> kNativeWindowModuleMetrics = {
+    0x00486828U, 0x0048682CU,
+    0x00486900U, 0x00486904U, 0x00486908U, 0x0048690CU,
+    0x00486910U, 0x00486914U, 0x00486918U, 0x0048691CU,
+};
 
 std::uintptr_t& handle_storage(
     std::uintptr_t native_address, std::uintptr_t& fallback) noexcept {
@@ -319,18 +327,40 @@ void reset_window_reparent_dependencies() noexcept {
 }
 
 void set_auxiliary_window_handle(std::uintptr_t handle) noexcept {
-  auxiliary_window = handle;
+  handle_storage(kNativeAuxiliaryWindow, auxiliary_window) = handle;
 }
 
 std::uintptr_t auxiliary_window_handle() noexcept {
-  return auxiliary_window;
+  return handle_storage(kNativeAuxiliaryWindow, auxiliary_window);
 }
 
 WindowModuleMetrics window_module_metrics() noexcept {
+  if (native_image_is_mapped()) {
+    std::array<std::uint32_t, 10> values{};
+    for (std::size_t index = 0; index < values.size(); ++index) {
+      std::memcpy(&values[index],
+                  reinterpret_cast<const void*>(
+                      kNativeWindowModuleMetrics[index]),
+                  sizeof(values[index]));
+    }
+    WindowModuleMetrics metrics{};
+    std::memcpy(&metrics, values.data(), sizeof(metrics));
+    return metrics;
+  }
   return window_module_metrics_storage;
 }
 
 void set_window_module_metrics(const WindowModuleMetrics& metrics) noexcept {
+  if (native_image_is_mapped()) {
+    std::array<std::uint32_t, 10> values{};
+    std::memcpy(values.data(), &metrics, sizeof(metrics));
+    for (std::size_t index = 0; index < values.size(); ++index) {
+      std::memcpy(reinterpret_cast<void*>(
+                      kNativeWindowModuleMetrics[index]),
+                  &values[index], sizeof(values[index]));
+    }
+    return;
+  }
   window_module_metrics_storage = metrics;
 }
 
@@ -343,19 +373,25 @@ void set_secondary_window_handle(std::uintptr_t handle) noexcept {
 }
 
 void set_repaint_window_handle_run_slot_1(std::uintptr_t handle) noexcept {
-  repaint_window_set_repaint_window_handle_slot_1 = handle;
+  handle_storage(kNativeRepaintWindowSlot1,
+                 repaint_window_set_repaint_window_handle_slot_1) = handle;
 }
 
 std::uintptr_t repaint_window_handle_construct_session_window_slot_1() noexcept {
-  return repaint_window_set_repaint_window_handle_slot_1;
+  return handle_storage(
+      kNativeRepaintWindowSlot1,
+      repaint_window_set_repaint_window_handle_slot_1);
 }
 
 void set_repaint_window_handle_run_slot_2(std::uintptr_t handle) noexcept {
-  repaint_window_set_repaint_window_handle_slot_2 = handle;
+  handle_storage(kNativeRepaintWindowSlot2,
+                 repaint_window_set_repaint_window_handle_slot_2) = handle;
 }
 
 std::uintptr_t repaint_window_handle_construct_session_window_slot_2() noexcept {
-  return repaint_window_set_repaint_window_handle_slot_2;
+  return handle_storage(
+      kNativeRepaintWindowSlot2,
+      repaint_window_set_repaint_window_handle_slot_2);
 }
 
 void set_game_window_handle(std::uintptr_t handle) noexcept {
