@@ -10,6 +10,10 @@ bool has(const std::string& row, const char* fragment) {
   return row.find(fragment) != std::string::npos;
 }
 
+bool has(const std::string& row, const std::string& fragment) {
+  return row.find(fragment) != std::string::npos;
+}
+
 }  // namespace
 
 int main() {
@@ -34,6 +38,25 @@ int main() {
     const auto activate = find("activate-callback");
     if (activate == vectors.end() || !has(run(*activate), "callback-bool:00000001/"))
       return 12;
+    struct MouseCase {
+      const char* name;
+      const char* input_state;
+    };
+    const MouseCase mouse_cases[] = {
+        {"left-button-down", "00000001"},
+        {"left-button-up", "00000000"},
+        {"right-button-down", "00000002"},
+        {"right-button-up", "00000000"},
+    };
+    for (const auto& test : mouse_cases) {
+      const auto mouse = find(test.name);
+      if (mouse == vectors.end()) return 16;
+      const auto output = run(*mouse);
+      if (!has(output, "result=deadbeef") ||
+          !has(output, "events=def:40000000:") ||
+          !has(output, std::string("input_state=") + test.input_state))
+        return 17;
+    }
     const auto palette = find("palette-changed");
     if (palette == vectors.end() || !has(run(*palette), "dib:31000000:00000000:00000100/") ||
         !has(run(*palette), "invalidate:40000000:00000000:00000001/"))

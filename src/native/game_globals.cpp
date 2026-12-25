@@ -3455,7 +3455,7 @@ std::uintptr_t window_proc_game_window_proc(
     return def_window_proc(window, message, wparam, lparam);
   }
   set_renderer_input_state(input_state);
-  return 0;
+  return def_window_proc(window, message, wparam, lparam);
 }
 
 void initialize_renderer_surfaces() noexcept {
