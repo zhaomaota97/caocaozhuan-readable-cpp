@@ -40,7 +40,7 @@ static void report_error(const char *message, const char *detail)
     fflush(stderr);
 }
 
-static int report_native_exception(PEXCEPTION_POINTERS exception)
+int report_native_exception(PEXCEPTION_POINTERS exception)
 {
     CONTEXT *context = exception->ContextRecord;
     unsigned index;
@@ -63,6 +63,13 @@ static int report_native_exception(PEXCEPTION_POINTERS exception)
     fputc('\n', stderr);
     fflush(stderr);
     return EXCEPTION_EXECUTE_HANDLER;
+}
+
+static LONG CALLBACK trace_vectored_exception(
+    PEXCEPTION_POINTERS exception)
+{
+    (void)report_native_exception(exception);
+    return EXCEPTION_CONTINUE_SEARCH;
 }
 
 static void report_region(const void *address)
@@ -573,6 +580,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     int mute_audio;
     HMODULE resource_module = NULL;
     HMODULE image_module = NULL;
+    PVOID trace_handler = NULL;
     int result = HostExitOk;
 
     if (!parse_options(argc, argv, &start, &pause_before_start, &trace,
@@ -583,6 +591,10 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
               "[--mute] [--start]\n",
               stderr);
         ExitProcess(HostExitUsage);
+    }
+    if (trace) {
+        trace_handler = AddVectoredExceptionHandler(
+            1, trace_vectored_exception);
     }
     GhidraSetAudioMuted(mute_audio);
     if (!release_bootstrap_executable()) ExitProcess(HostExitImage);
@@ -609,6 +621,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
         GhidraSetNativeImageBase(image.base);
         GhidraSetNativeResourceModule(resource_module);
         GhidraSetNativeTrace(trace);
+        (void)SetUnhandledExceptionFilter(NULL);
         if (pause_before_start) Sleep(10000);
         if (start) {
             __try {
@@ -623,6 +636,9 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     } else {
         FreeLibrary(resource_module);
         VirtualFree(image.base, 0, MEM_RELEASE);
+    }
+    if (trace_handler != NULL) {
+        RemoveVectoredExceptionHandler(trace_handler);
     }
     ExitProcess(result);
 }

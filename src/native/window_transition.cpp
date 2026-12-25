@@ -4,6 +4,7 @@
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/native_object_wrappers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_module_state.hpp>
@@ -417,8 +418,6 @@ WindowTransitionDependencies dependencies{
     &default_erase_background,
 };
 
-alignas(8) std::uint8_t transition_window_storage[0x110]{};
-
 void* subobject(void* object, std::size_t offset) noexcept {
   return static_cast<std::uint8_t*>(object) + offset;
 }
@@ -453,7 +452,7 @@ WindowTransitionDependencies& window_transition_dependencies() noexcept {
 }
 
 void* transition_window_object() noexcept {
-  return transition_window_storage;
+  return fixed_surface_composite_storage();
 }
 
 void reset_window_transition_dependencies() noexcept {

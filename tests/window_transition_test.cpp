@@ -1,5 +1,6 @@
 #include "support/window_transition_fixture.hpp"
 
+#include <caocao/native/native_object_wrappers.hpp>
 #include <caocao/native/window_transition.hpp>
 
 #include <array>
@@ -22,6 +23,9 @@ int main() {
   using namespace caocao::native;
 
   reset_window_transition_dependencies();
+  if (transition_window_object() != fixed_surface_composite_storage()) {
+    return 13;
+  }
   const auto& defaults = window_transition_dependencies();
   const bool release_slots_wired =
       same_function(defaults.release_string_object,

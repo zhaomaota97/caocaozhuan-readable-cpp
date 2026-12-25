@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
 #include <cstring>
@@ -19,6 +20,14 @@ constexpr std::size_t kNativeMapContainerWords = 0x4E20;
 constexpr std::size_t kMapGridRegionWords = 0x4E28;
 constexpr std::size_t kMapContainerStorageBytes =
     kMapContainerGridOffsetBytes + kMapGridRegionWords * sizeof(std::uint16_t);
+constexpr std::uintptr_t kNativeMapExtentPointer =
+    0x0049CEA0U;
+constexpr std::uintptr_t kNativeCurrentMapGridPointer =
+    0x0049CEA4U;
+constexpr std::uintptr_t kNativeMapGridAliasSlot1 =
+    0x0049CEA8U;
+constexpr std::uintptr_t kNativeMapGridAliasSlot2 =
+    0x0049CEACU;
 
 // The native native_data_grid_tables pointer targets 0x13C4 words into the map extent
 // returned at byte offset 0x9C50 from the native_data_entry container data.
@@ -39,6 +48,14 @@ std::uint16_t map_grid_row_advance_value = 0U;
 std::uint16_t map_grid_value_reset_map_grid_state_slot_1 = 0U;
 std::uint16_t map_grid_value_reset_map_grid_state_slot_2 = 0U;
 std::uint16_t map_grid_value_reset_map_grid_state_slot_3 = 0U;
+
+void publish_native_map_grid_pointer(
+    std::uintptr_t address, const std::uint16_t* pointer) noexcept {
+  if (!native_image_is_mapped()) return;
+  const auto value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(pointer));
+  std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+}
 
 std::uint8_t default_grid_width() noexcept {
   return global_state_snapshot().value_default_map_width;
@@ -138,6 +155,15 @@ void reset_map_grid_state() noexcept {
   map_grid_value_reset_map_grid_state_slot_3 = 1U;
   map_grid_pointer_offset_reset_map_grid_state_slot_4 = map_grid_pointer_offset_reset_map_grid_state_slot_2;
   map_grid_pointer_offset_reset_map_grid_state_slot_3 = map_grid_pointer_offset_reset_map_grid_state_slot_2;
+
+  auto* const native_extent = reinterpret_cast<std::uint16_t*>(
+      map_grid_storage.data() + kMapContainerGridOffsetBytes);
+  auto* const native_grid =
+      native_extent + kDefaultRelativeMapGridPointerOffset;
+  publish_native_map_grid_pointer(kNativeMapExtentPointer, native_extent);
+  publish_native_map_grid_pointer(kNativeCurrentMapGridPointer, native_grid);
+  publish_native_map_grid_pointer(kNativeMapGridAliasSlot1, native_grid);
+  publish_native_map_grid_pointer(kNativeMapGridAliasSlot2, native_grid);
 }
 
 void or_map_grid_rectangle(
@@ -407,6 +433,25 @@ std::uint16_t map_grid_word_from_current_pointer(
     std::size_t word_offset) noexcept {
   const auto storage_words = map_grid_storage.size() /
                              sizeof(std::uint16_t);
+
+  if (native_image_is_mapped()) {
+    std::uint32_t native_pointer = 0U;
+    std::memcpy(&native_pointer,
+                reinterpret_cast<const void*>(kNativeCurrentMapGridPointer),
+                sizeof(native_pointer));
+    const auto storage_begin = reinterpret_cast<std::uintptr_t>(
+        map_grid_storage.data() + kMapContainerGridOffsetBytes);
+    const auto storage_end = reinterpret_cast<std::uintptr_t>(
+        map_grid_storage.data() + map_grid_storage.size());
+    const auto address = static_cast<std::uintptr_t>(native_pointer) +
+                         word_offset * sizeof(std::uint16_t);
+    if (native_pointer >= storage_begin && address <= storage_end &&
+        address >= static_cast<std::uintptr_t>(native_pointer)) {
+      static_assert(sizeof(std::uint16_t) == 2U);
+      return *reinterpret_cast<const std::uint16_t*>(address);
+    }
+  }
+
   if (map_grid_pointer_offset_reset_map_grid_state_slot_2 >= storage_words ||
       word_offset >= storage_words - map_grid_pointer_offset_reset_map_grid_state_slot_2) {
     return 0U;
