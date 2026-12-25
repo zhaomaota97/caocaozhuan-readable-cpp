@@ -4,6 +4,7 @@
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_locale.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
 #include <cstring>
@@ -17,6 +18,76 @@ namespace caocao::native {
 namespace {
 
 AutoDllCodePageState default_state{};
+
+constexpr std::uintptr_t kNativeClassification = 0x1000A600U;
+constexpr std::uintptr_t kNativeLocale = 0x1000A5E4U;
+constexpr std::uintptr_t kNativeMetadata = 0x1000A710U;
+constexpr std::uintptr_t kNativeUpperLowerMap = 0x1000A720U;
+constexpr std::uintptr_t kNativeMultibyte = 0x1000A5ECU;
+constexpr std::uintptr_t kNativeAutomaticCodePage = 0x1000A3FCU;
+constexpr std::uintptr_t kNativeProcessCodePage = 0x1000A4B8U;
+constexpr std::uintptr_t kNativeCacheBlock = 0x1000A5E8U;
+constexpr std::uintptr_t kNativeCodePage = 0x1000A704U;
+
+bool uses_native_state(AutoDllCodePageState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+std::uint8_t* classification_data(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? reinterpret_cast<std::uint8_t*>(kNativeClassification)
+             : state->classification.data();
+}
+
+std::uint8_t* metadata_data(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? reinterpret_cast<std::uint8_t*>(kNativeMetadata)
+             : state->metadata.data();
+}
+
+std::uint8_t* upper_lower_map_data(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? reinterpret_cast<std::uint8_t*>(kNativeUpperLowerMap)
+             : state->upper_lower_map.data();
+}
+
+std::uint32_t& locale_value(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeLocale)
+             : state->locale;
+}
+
+std::uint32_t& code_page_value(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeCodePage)
+             : state->code_page;
+}
+
+std::uint32_t& multibyte_value(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeMultibyte)
+             : state->multibyte;
+}
+
+std::uint32_t& automatic_code_page_value(
+    AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeAutomaticCodePage)
+             : state->automatic_code_page;
+}
+
+std::uint32_t& process_code_page_value(
+    AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeProcessCodePage)
+             : state->cache.process_code_page;
+}
+
+std::uint8_t*& cache_block_value(AutoDllCodePageState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint8_t**>(kNativeCacheBlock)
+             : state->cache.block;
+}
 
 struct AutoDllBuiltInCodePage {
   std::uint32_t code_page;
@@ -144,18 +215,20 @@ void reset_autodll_code_page_dependencies() noexcept {
 
 void __cdecl reset_autodll_sbcs_state() noexcept {
   auto& state = *dependencies.state;
-  state.classification.fill(0);
-  state.code_page = 0;
-  state.multibyte = 0;
-  state.locale = 0;
-  state.metadata.fill(0);
+  std::memset(classification_data(&state), 0,
+              state.classification.size());
+  code_page_value(&state) = 0;
+  multibyte_value(&state) = 0;
+  locale_value(&state) = 0;
+  std::memset(metadata_data(&state), 0, state.metadata.size());
 }
 
 void __cdecl set_autodll_sbcs_upper_lower() noexcept {
   auto& state = *dependencies.state;
 
   KoeicdaCodePageInfo information{};
-  if (dependencies.get_code_page_info(state.code_page, &information) == 1) {
+  if (dependencies.get_code_page_info(code_page_value(&state), &information) ==
+      1) {
     std::array<char, 0x100> characters{};
     for (std::size_t index = 0; index < characters.size(); ++index) {
       characters[index] = static_cast<char>(index);
@@ -177,27 +250,28 @@ void __cdecl set_autodll_sbcs_upper_lower() noexcept {
     std::array<char, 0x100> lower{};
     dependencies.get_string_type(
         1U, characters.data(), static_cast<int>(characters.size()),
-        character_types.data(), state.code_page, state.locale, 0);
+        character_types.data(), code_page_value(&state),
+        locale_value(&state), 0);
     dependencies.map_string(
-        state.locale, 0x100U, characters.data(),
+        locale_value(&state), 0x100U, characters.data(),
         static_cast<int>(characters.size()), upper.data(),
-        static_cast<int>(upper.size()), state.code_page, 0);
+        static_cast<int>(upper.size()), code_page_value(&state), 0);
     dependencies.map_string(
-        state.locale, 0x200U, characters.data(),
+        locale_value(&state), 0x200U, characters.data(),
         static_cast<int>(characters.size()), lower.data(),
-        static_cast<int>(lower.size()), state.code_page, 0);
+        static_cast<int>(lower.size()), code_page_value(&state), 0);
 
     for (std::size_t index = 0; index < characters.size(); ++index) {
       if ((character_types[index] & 1U) != 0) {
-        state.classification[index + 1] |= 0x10U;
-        state.upper_lower_map[index] =
+        classification_data(&state)[index + 1] |= 0x10U;
+        upper_lower_map_data(&state)[index] =
             static_cast<std::uint8_t>(upper[index]);
       } else if ((character_types[index] & 2U) != 0) {
-        state.classification[index + 1] |= 0x20U;
-        state.upper_lower_map[index] =
+        classification_data(&state)[index + 1] |= 0x20U;
+        upper_lower_map_data(&state)[index] =
             static_cast<std::uint8_t>(lower[index]);
       } else {
-        state.upper_lower_map[index] = 0;
+        upper_lower_map_data(&state)[index] = 0;
       }
     }
     return;
@@ -205,13 +279,15 @@ void __cdecl set_autodll_sbcs_upper_lower() noexcept {
 
   for (std::uint32_t index = 0; index < 0x100U; ++index) {
     if (index >= 'A' && index <= 'Z') {
-      state.classification[index + 1] |= 0x10U;
-      state.upper_lower_map[index] = static_cast<std::uint8_t>(index + 0x20U);
+      classification_data(&state)[index + 1] |= 0x10U;
+      upper_lower_map_data(&state)[index] =
+          static_cast<std::uint8_t>(index + 0x20U);
     } else if (index >= 'a' && index <= 'z') {
-      state.classification[index + 1] |= 0x20U;
-      state.upper_lower_map[index] = static_cast<std::uint8_t>(index - 0x20U);
+      classification_data(&state)[index + 1] |= 0x20U;
+      upper_lower_map_data(&state)[index] =
+          static_cast<std::uint8_t>(index - 0x20U);
     } else {
-      state.upper_lower_map[index] = 0;
+      upper_lower_map_data(&state)[index] = 0;
     }
   }
 }
@@ -228,7 +304,8 @@ int __cdecl install_autodll_multibyte_code_page(
           return entry.code_page == code_page;
         });
     if (built_in != kBuiltInCodePages.end()) {
-      state.classification.fill(0);
+      std::memset(classification_data(&state), 0,
+                  state.classification.size());
       for (std::size_t group = 0; group < built_in->ranges.size(); ++group) {
         for (std::size_t index = 0;
              index + 1 < built_in->ranges[group].size() &&
@@ -238,27 +315,29 @@ int __cdecl install_autodll_multibyte_code_page(
           const std::uint32_t last = built_in->ranges[group][index + 1];
           if (last == 0) break;
           for (std::uint32_t value = first; value <= last; ++value) {
-            state.classification[value + 1] |= kCategoryMasks[group];
+            classification_data(&state)[value + 1] |=
+                kCategoryMasks[group];
           }
         }
       }
-      state.code_page = code_page;
-      state.locale = code_page_to_locale(code_page);
-      state.multibyte = 1U;
-      write_value(state.metadata.data(), built_in->field_04);
-      write_value(state.metadata.data() + 4, built_in->field_08);
-      write_value(state.metadata.data() + 8, built_in->field_0c);
+      code_page_value(&state) = code_page;
+      locale_value(&state) = code_page_to_locale(code_page);
+      multibyte_value(&state) = 1U;
+      write_value(metadata_data(&state), built_in->field_04);
+      write_value(metadata_data(&state) + 4, built_in->field_08);
+      write_value(metadata_data(&state) + 8, built_in->field_0c);
       set_autodll_sbcs_upper_lower();
       return 0;
     }
 
     KoeicdaCodePageInfo information{};
     if (dependencies.get_code_page_info(code_page, &information) == 1) {
-      state.classification.fill(0);
-      state.code_page = code_page;
-      state.locale = 0U;
+      std::memset(classification_data(&state), 0,
+                  state.classification.size());
+      code_page_value(&state) = code_page;
+      locale_value(&state) = 0U;
       if (information.maximum_character_size < 2U) {
-        state.multibyte = 0U;
+        multibyte_value(&state) = 0U;
       } else {
         for (std::size_t index = 0;
              index + 1 < information.lead_byte.size() &&
@@ -268,21 +347,21 @@ int __cdecl install_autodll_multibyte_code_page(
           const std::uint32_t last = information.lead_byte[index + 1];
           if (last == 0) break;
           for (std::uint32_t value = first; value <= last; ++value) {
-            state.classification[value + 1] |= 0x04U;
+            classification_data(&state)[value + 1] |= 0x04U;
           }
         }
         for (std::uint32_t value = 1; value < 0xFFU; ++value) {
-          state.classification[value + 1] |= 0x08U;
+          classification_data(&state)[value + 1] |= 0x08U;
         }
-        state.locale = code_page_to_locale(code_page);
-        state.multibyte = 1U;
+        locale_value(&state) = code_page_to_locale(code_page);
+        multibyte_value(&state) = 1U;
       }
-      state.metadata.fill(0);
+      std::memset(metadata_data(&state), 0, state.metadata.size());
       set_autodll_sbcs_upper_lower();
       return 0;
     }
 
-    if (state.automatic_code_page == 0U) return -1;
+    if (automatic_code_page_value(&state) == 0U) return -1;
   }
 
   reset_autodll_sbcs_state();
@@ -299,23 +378,23 @@ int __cdecl set_autodll_multibyte_code_page(
   dependencies.acquire_lock(kMultibyteLock);
 
   auto& state = *dependencies.state;
-  state.automatic_code_page = 0U;
+  automatic_code_page_value(&state) = 0U;
   std::uint32_t code_page = static_cast<std::uint32_t>(requested_code_page);
   if (requested_code_page == -2) {
-    state.automatic_code_page = 1U;
+    automatic_code_page_value(&state) = 1U;
     code_page = dependencies.get_oem_code_page();
   } else if (requested_code_page == -3) {
-    state.automatic_code_page = 1U;
+    automatic_code_page_value(&state) = 1U;
     code_page = dependencies.get_ansi_code_page();
   } else if (requested_code_page == -4) {
-    state.automatic_code_page = 1U;
-    code_page = state.cache.process_code_page;
+    automatic_code_page_value(&state) = 1U;
+    code_page = process_code_page_value(&state);
   }
 
-  if (code_page == state.code_page) {
+  if (code_page == code_page_value(&state)) {
     result = 0;
   } else {
-    std::uint8_t* previous = state.cache.block;
+    std::uint8_t* previous = cache_block_value(&state);
     std::uint8_t* cache = previous;
     const std::uint32_t cache_state =
         previous == nullptr ? 0U : read_value<std::uint32_t>(previous);
@@ -328,16 +407,16 @@ int __cdecl set_autodll_multibyte_code_page(
       result = install_autodll_multibyte_code_page(code_page);
       if (result == 0) {
         write_value(cache, std::uint32_t{0});
-        write_value(cache + 0x04, state.code_page);
-        write_value(cache + 0x08, state.multibyte);
-        write_value(cache + 0x0C, state.locale);
-        std::memcpy(cache + 0x10, state.metadata.data(), 10);
-        std::memcpy(cache + 0x1C, state.classification.data(), 0x101);
-        std::memcpy(cache + 0x11D, state.upper_lower_map.data(), 0x100);
-        state.cache.block = cache;
+        write_value(cache + 0x04, code_page_value(&state));
+        write_value(cache + 0x08, multibyte_value(&state));
+        write_value(cache + 0x0C, locale_value(&state));
+        std::memcpy(cache + 0x10, metadata_data(&state), 10);
+        std::memcpy(cache + 0x1C, classification_data(&state), 0x101);
+        std::memcpy(cache + 0x11D, upper_lower_map_data(&state), 0x100);
+        cache_block_value(&state) = cache;
       }
     }
-    if (result == -1 && cache != state.cache.block) {
+    if (result == -1 && cache != cache_block_value(&state)) {
       dependencies.free_memory(cache);
     }
   }
