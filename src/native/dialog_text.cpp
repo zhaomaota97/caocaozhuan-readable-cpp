@@ -1,8 +1,10 @@
 #include <caocao/native/dialog_text.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/menu_state.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/text_formatting.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/timing_wait.hpp>
 
@@ -15,15 +17,26 @@ std::uint32_t __cdecl default_interaction() noexcept {
   return cursor_interaction_code();
 }
 
-void __cdecl unresolved_dialog_text_draw(
-    std::uint32_t, std::int32_t, std::uint16_t) noexcept {}
+void __cdecl default_dialog_text_draw(
+    std::uint32_t, std::int32_t, std::uint16_t text) noexcept {
+  std::array<std::uint8_t, 3> characters{
+      static_cast<std::uint8_t>(text & 0xffU),
+      static_cast<std::uint8_t>(text >> 8U),
+      0U,
+  };
+  constexpr std::array<std::uint8_t, 3> format{'%', 's', 0U};
+  draw_formatted_text(&fixed_text_layout_cursor(), format.data(),
+                      characters.data());
+}
 
-void __cdecl unresolved_dialog_mode_action() noexcept {}
+void __cdecl default_dialog_mode_action() noexcept {
+  update_selected_game_menu_state_menu_state_slot_2();
+}
 
 DialogTextDependencies dependencies = {
     &default_interaction,
-    &unresolved_dialog_text_draw,
-    &unresolved_dialog_mode_action,
+    &default_dialog_text_draw,
+    &default_dialog_mode_action,
 };
 
 void wait_one_text_tick() noexcept {
@@ -47,8 +60,8 @@ DialogTextDependencies& dialog_text_dependencies() noexcept {
 void reset_dialog_text_dependencies() noexcept {
   dependencies = {
       &default_interaction,
-      &unresolved_dialog_text_draw,
-      &unresolved_dialog_mode_action,
+      &default_dialog_text_draw,
+      &default_dialog_mode_action,
   };
 }
 
