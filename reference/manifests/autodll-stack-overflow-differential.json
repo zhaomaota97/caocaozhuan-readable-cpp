@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-stack-overflow",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "594a77171fd773649dbe6f2b3914c7a5349a3b7571799b4aed0296b2eca76405",
+  "vectorCount": 10,
+  "outputSha256": "a4fd5f2fb9a21e46eab690b04b28e8405eed17d4b14f56836ced8b07089117d3",
+  "functions": [
+    "0x10005A8E"
+  ]
+}

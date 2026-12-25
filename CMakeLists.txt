@@ -51,6 +51,8 @@ add_library(caocao_core
   src/native/autodll_locks.cpp
   src/native/autodll_crt_memory.cpp
   src/native/autodll_environment.cpp
+  src/native/autodll_stack_overflow.cpp
+  src/native/autodll_exception_validation.cpp
   src/native/autodll_code_page.cpp
   src/native/autodll_locale.cpp
   src/native/autodll_locale_cleanup.cpp
@@ -7439,6 +7441,34 @@ if(BUILD_TESTING)
     tests/support/autodll_environment_strings_probe.cpp)
   target_link_libraries(autodll_environment_strings_probe PRIVATE caocao_core)
   target_include_directories(autodll_environment_strings_probe PRIVATE
+    tests/support)
+
+  add_executable(autodll_stack_overflow_test
+    tests/autodll_stack_overflow_test.cpp)
+  target_link_libraries(autodll_stack_overflow_test PRIVATE caocao_core)
+  target_include_directories(autodll_stack_overflow_test PRIVATE tests/support)
+  add_test(NAME autodll_stack_overflow
+    COMMAND autodll_stack_overflow_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_stack_overflow.tsv)
+
+  add_executable(autodll_stack_overflow_probe
+    tests/support/autodll_stack_overflow_probe.cpp)
+  target_link_libraries(autodll_stack_overflow_probe PRIVATE caocao_core)
+  target_include_directories(autodll_stack_overflow_probe PRIVATE tests/support)
+
+  add_executable(autodll_exception_validation_test
+    tests/autodll_exception_validation_test.cpp)
+  target_link_libraries(autodll_exception_validation_test PRIVATE caocao_core)
+  target_include_directories(autodll_exception_validation_test PRIVATE
+    tests/support)
+  add_test(NAME autodll_exception_validation
+    COMMAND autodll_exception_validation_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_exception_validation.tsv)
+
+  add_executable(autodll_exception_validation_probe
+    tests/support/autodll_exception_validation_probe.cpp)
+  target_link_libraries(autodll_exception_validation_probe PRIVATE caocao_core)
+  target_include_directories(autodll_exception_validation_probe PRIVATE
     tests/support)
 
   add_executable(autodll_locale_cleanup_test

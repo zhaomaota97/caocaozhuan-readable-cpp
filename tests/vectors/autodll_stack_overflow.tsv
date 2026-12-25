@@ -1,0 +1,11 @@
+name	mode	query1_result	query2_result	allocation_offset_pages	base_offset_pages	region_pages	state	protect	protect_result
+query-fail	1	0	1	64	0	1	1000	0	1
+reserved-limit	1	1	1	0	0	1	1000	0	1
+mode-one-guard	1	1	1	64	0	1	1000	0	1
+mode-one-protect-fail	1	1	1	64	0	1	1000	0	0
+second-query-fail	0	1	0	64	0	1	1000	0	1
+committed-guard	0	1	1	64	0	1	1000	100	1
+target-before-base	0	1	1	64	-65	1	1000	0	1
+base-below-reserved	0	1	1	64	0	1	1000	0	1
+base-between-limits	0	1	1	64	-4	1	1000	0	1
+committed-protect-fail	0	1	1	64	0	1	1000	0	0

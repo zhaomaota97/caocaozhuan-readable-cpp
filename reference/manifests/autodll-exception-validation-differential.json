@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-exception-validation",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "e2d862c883cd6957c0adfdf48af7897aaf08a2b1059659d1c721122604dd664f",
+  "vectorCount": 15,
+  "outputSha256": "3aacb8e73ed782e9b5c00a030f6076154ab20b9edd3a916eb8d657060a1cc685",
+  "functions": [
+    "0x1000442E"
+  ]
+}

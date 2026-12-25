@@ -1,0 +1,16 @@
+name	function_offset	count	scopes	base_entry_mode	stack_function	cached_offsets	lock_value	query_result	type	protect	image_mode
+misaligned	501	0		none	0		0	1	1000000	0	valid
+function-in-stack	500	0		none	1		0	1	1000000	0	valid
+all-ones-count	500	ffffffff		none	0		0	1	1000000	0	valid
+unordered-scopes	500	1	1:0:ffffffff:0	none	0		0	1	1000000	0	valid
+handler-below	500	0	ffffffff:1	below	0		0	1	1000000	0	valid
+handler-valid	500	0	ffffffff:1	valid	0		0	1	1000000	0	valid
+cache-front	500	0	ffffffff:0	none	0	0	0	1	1000000	0	valid
+cache-back	500	0	ffffffff:0	none	0	1000:0	0	1	1000000	0	valid
+cache-contended	500	0	ffffffff:0	none	0	1000:0	1	1	1000000	0	valid
+query-fail	500	0	ffffffff:0	none	0		0	0	1000000	0	valid
+bad-type	500	0	ffffffff:0	none	0		0	1	20000	0	valid
+image-valid	500	0	ffffffff:0	none	0		0	1	1000000	4	valid
+image-bad-code	500	0	ffffffff:0	none	0		0	1	1000000	4	bad-code
+unprotected-new	500	0	ffffffff:0	none	0		0	1	1000000	0	valid
+handler-at-registration	500	0	ffffffff:1	at-registration	0		0	1	1000000	0	valid
