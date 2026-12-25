@@ -1,42 +1,99 @@
 #include <caocao/native/session_input_message.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_dialog_selection.hpp>
+#include <caocao/native/session_dialog_ui.hpp>
+#include <caocao/native/session_hover_release.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
-std::uint32_t __stdcall unavailable_window_proc(
-    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0U;
+constexpr std::uintptr_t kSessionSlot = 0x004b5e84U;
+
+std::uint32_t __stdcall default_def_window_proc(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return static_cast<std::uint32_t>(::DefWindowProcA(
+      static_cast<HWND>(window), message, static_cast<WPARAM>(wparam),
+      static_cast<LPARAM>(lparam)));
 }
 
-void* __stdcall unavailable_capture() noexcept { return nullptr; }
-void __fastcall unavailable_point(
-    void*, void*, const SessionInputPoint*) noexcept {}
-std::uint8_t __fastcall unavailable_hit(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {
-  return 0xFFU;
-}
-void __fastcall unavailable_selection(void*, void*, std::uint32_t) noexcept {}
-void __fastcall unavailable_action(void*, void*) noexcept {}
-std::uint8_t __fastcall unavailable_index(void*, void*) noexcept {
-  return 0xFFU;
+std::uint32_t __stdcall default_game_window_proc(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return static_cast<std::uint32_t>(window_proc_game_window_proc(
+      window, message, static_cast<std::uintptr_t>(wparam),
+      static_cast<std::intptr_t>(static_cast<std::int32_t>(lparam))));
 }
 
-void* fixed_session = nullptr;
+void* __stdcall default_get_capture() noexcept {
+  return ::GetCapture();
+}
+
+void __fastcall default_track_hover(
+    void* session, void*, const SessionInputPoint* point) noexcept {
+  (void)track_session_hover(session, point);
+}
+
+void __fastcall default_enter_hover(
+    void* session, void*, const SessionInputPoint* point) noexcept {
+  (void)enter_session_hover(session, point);
+}
+
+void __fastcall default_release_hover(
+    void* session, void*, const SessionInputPoint* point) noexcept {
+  (void)release_session_hover_selection(session, nullptr, point);
+}
+
+std::uint8_t __fastcall default_hit_test(
+    void* session, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  return grid_byte_main_slot_2(session, x, y);
+}
+
+void __fastcall default_apply_selection(
+    void* session, void*, std::uint32_t selection) noexcept {
+  apply_session_dialog_selection(session, nullptr, selection);
+}
+
+void __fastcall default_prepare_selection(void* session, void*) noexcept {
+  saturate_field(session);
+}
+
+std::uint8_t __fastcall default_read_selected_index(
+    void* session, void*) noexcept {
+  return field_u8_invoke_slot_1(session);
+}
+
+void __fastcall default_toggle_selection(
+    void* session, void*, std::uint32_t selection) noexcept {
+  toggle_session_dialog_selection(session, nullptr, selection);
+}
+
+void __fastcall default_finalize_selection(void* session, void*) noexcept {
+  finalize_session_selection(session);
+}
 
 const SessionInputMessageDependencies kDefaultDependencies = {
-    &fixed_session,
-    &unavailable_window_proc,
-    &unavailable_window_proc,
-    &unavailable_capture,
-    &unavailable_point,
-    &unavailable_point,
-    &unavailable_point,
-    &unavailable_hit,
-    &unavailable_selection,
-    &unavailable_action,
-    &unavailable_index,
-    &unavailable_selection,
-    &unavailable_action,
+    reinterpret_cast<void**>(kSessionSlot),
+    &default_def_window_proc,
+    &default_game_window_proc,
+    &default_get_capture,
+    &default_track_hover,
+    &default_enter_hover,
+    &default_release_hover,
+    &default_hit_test,
+    &default_apply_selection,
+    &default_prepare_selection,
+    &default_read_selected_index,
+    &default_toggle_selection,
+    &default_finalize_selection,
 };
 
 SessionInputMessageDependencies dependencies = kDefaultDependencies;
@@ -57,7 +114,6 @@ session_input_message_dependencies() noexcept {
 
 void reset_session_input_message_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  fixed_session = nullptr;
 }
 
 std::uint32_t __stdcall dispatch_session_input_message(

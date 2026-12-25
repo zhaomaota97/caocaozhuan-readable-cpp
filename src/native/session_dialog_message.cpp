@@ -1,37 +1,75 @@
 #include <caocao/native/session_dialog_message.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/session_dialog_selection.hpp>
+#include <caocao/native/session_dialog_ui.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
-std::uint32_t __stdcall unavailable_window_proc(
-    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0U;
+constexpr std::uintptr_t kSessionSlot = 0x004b5e84U;
+
+std::uint32_t __stdcall default_def_window_proc(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return static_cast<std::uint32_t>(::DefWindowProcA(
+      static_cast<HWND>(window), message, static_cast<WPARAM>(wparam),
+      static_cast<LPARAM>(lparam)));
 }
 
-std::uint8_t __fastcall unavailable_hit_test(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {
-  return 0xFFU;
+std::uint32_t __stdcall default_game_window_proc(
+    void* window, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return static_cast<std::uint32_t>(window_proc_game_window_proc(
+      window, message, static_cast<std::uintptr_t>(wparam),
+      static_cast<std::intptr_t>(static_cast<std::int32_t>(lparam))));
 }
 
-void __fastcall unavailable_selection(void*, void*, std::uint32_t) noexcept {}
-void __fastcall unavailable_action(void*, void*) noexcept {}
-
-std::uint8_t __fastcall unavailable_read_index(void*, void*) noexcept {
-  return 0xFFU;
+std::uint8_t __fastcall default_hit_test(
+    void* dialog, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  return grid_byte_main_slot_1(dialog, x, y);
 }
 
-void* fixed_session_dialog = nullptr;
+void __fastcall default_apply_selection(
+    void* dialog, void*, std::uint32_t selection) noexcept {
+  apply_session_dialog_selection(dialog, nullptr, selection);
+}
+
+void __fastcall default_prepare_selection(void* dialog, void*) noexcept {
+  saturate_field(dialog);
+}
+
+std::uint8_t __fastcall default_read_selected_index(
+    void* dialog, void*) noexcept {
+  return field_u8_invoke_slot_1(dialog);
+}
+
+void __fastcall default_toggle_selection(
+    void* dialog, void*, std::uint32_t selection) noexcept {
+  toggle_session_dialog_selection(dialog, nullptr, selection);
+}
+
+void __fastcall default_finalize_selection(void* dialog, void*) noexcept {
+  finalize_session_selection(dialog);
+}
 
 const SessionDialogMessageDependencies kDefaultDependencies = {
-    &fixed_session_dialog,
-    &unavailable_window_proc,
-    &unavailable_window_proc,
-    &unavailable_hit_test,
-    &unavailable_selection,
-    &unavailable_action,
-    &unavailable_read_index,
-    &unavailable_selection,
-    &unavailable_action,
+    reinterpret_cast<void**>(kSessionSlot),
+    &default_def_window_proc,
+    &default_game_window_proc,
+    &default_hit_test,
+    &default_apply_selection,
+    &default_prepare_selection,
+    &default_read_selected_index,
+    &default_toggle_selection,
+    &default_finalize_selection,
 };
 
 SessionDialogMessageDependencies dependencies = kDefaultDependencies;
@@ -45,7 +83,6 @@ session_dialog_message_dependencies() noexcept {
 
 void reset_session_dialog_message_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  fixed_session_dialog = nullptr;
 }
 
 std::uint32_t __stdcall dispatch_session_dialog_message(
