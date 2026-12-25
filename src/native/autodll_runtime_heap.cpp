@@ -2,6 +2,7 @@
 
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
 #include <cstring>
@@ -16,6 +17,40 @@ namespace {
 
 AutoDllRecordArenaState default_arena{};
 AutoDllRuntimeHeapState default_state{};
+
+constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
+constexpr std::uintptr_t kNativeHeapMode = 0x1000A824U;
+constexpr std::uintptr_t kNativeArenaRegionCount = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeArenaAllocation = 0x1000A5D0U;
+
+bool uses_native_state(const AutoDllRuntimeHeapState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+void*& heap_value(AutoDllRuntimeHeapState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeHeap)
+             : state->heap;
+}
+
+std::uint32_t& heap_mode_value(AutoDllRuntimeHeapState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeHeapMode)
+             : state->heap_mode;
+}
+
+void*& arena_allocation_value(AutoDllRecordArenaState* arena) noexcept {
+  return autodll_record_arena_uses_native_state(arena)
+             ? *reinterpret_cast<void**>(kNativeArenaAllocation)
+             : arena->allocation;
+}
+
+std::uint32_t& arena_region_count_value(
+    AutoDllRecordArenaState* arena) noexcept {
+  return autodll_record_arena_uses_native_state(arena)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeArenaRegionCount)
+             : arena->region_count;
+}
 
 void* __stdcall default_create_heap(
     std::uint32_t exclusive, std::uint32_t reserve,
@@ -84,13 +119,14 @@ std::uint32_t __cdecl initialize_autodll_runtime_heap(
     std::uint32_t heap_argument) noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  state.heap = hooks.create_heap(heap_argument == 0U ? 1U : 0U, 0x1000U, 0U);
-  if (state.heap == nullptr) return 0;
-  state.heap_mode = hooks.select_heap_mode();
-  autodll_record_arena_dependencies().heap = state.heap;
-  if (state.heap_mode == 3U &&
+  heap_value(&state) =
+      hooks.create_heap(heap_argument == 0U ? 1U : 0U, 0x1000U, 0U);
+  if (heap_value(&state) == nullptr) return 0;
+  heap_mode_value(&state) = hooks.select_heap_mode();
+  autodll_record_arena_dependencies().heap = heap_value(&state);
+  if (heap_mode_value(&state) == 3U &&
       hooks.initialize_small_block_heap(0x3F8U) == 0U) {
-    hooks.destroy_heap(state.heap);
+    hooks.destroy_heap(heap_value(&state));
     return 0;
   }
   return 1;
@@ -100,9 +136,11 @@ void __cdecl destroy_autodll_runtime_heap() noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
   auto& arena = *state.arena;
-  if (state.heap_mode == 3U) {
-    auto* allocation = static_cast<std::uint8_t*>(arena.allocation);
-    for (std::uint32_t index = 0; index < arena.region_count; ++index) {
+  if (heap_mode_value(&state) == 3U) {
+    auto* allocation = static_cast<std::uint8_t*>(
+        arena_allocation_value(&arena));
+    const auto region_count = arena_region_count_value(&arena);
+    for (std::uint32_t index = 0; index < region_count; ++index) {
       auto* entry = allocation + 0x0CU + index * 0x14U;
       void* region = nullptr;
       void* region_allocation = nullptr;
@@ -111,17 +149,18 @@ void __cdecl destroy_autodll_runtime_heap() noexcept {
                   sizeof(region_allocation));
       hooks.virtual_free(region, 0x100000U, 0x4000U);
       hooks.virtual_free(region, 0U, 0x8000U);
-      hooks.free_heap(state.heap, 0U, region_allocation);
+      hooks.free_heap(heap_value(&state), 0U, region_allocation);
     }
-    hooks.free_heap(state.heap, 0U, arena.allocation);
+    hooks.free_heap(heap_value(&state), 0U,
+                    arena_allocation_value(&arena));
   }
-  hooks.destroy_heap(state.heap);
+  hooks.destroy_heap(heap_value(&state));
 }
 
 std::uint32_t __cdecl autodll_memory_size(const void* block) noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  if (state.heap_mode == 3U) {
+  if (heap_mode_value(&state) == 3U) {
     hooks.enter_lock(4U);
     void* record = hooks.find_record(static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(block)));
@@ -135,7 +174,7 @@ std::uint32_t __cdecl autodll_memory_size(const void* block) noexcept {
     }
     hooks.release_lock(4U);
   }
-  return hooks.heap_size(state.heap, 0U, block);
+  return hooks.heap_size(heap_value(&state), 0U, block);
 }
 
 }  // namespace caocao::native
