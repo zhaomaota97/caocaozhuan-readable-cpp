@@ -85,7 +85,7 @@ Interceptor.replace(address(0x47e251), new NativeCallback(
     }, 'void', ['int', 'int', 'uint', 'int', 'pointer'], 'mscdecl'));
 
 Interceptor.replace(address(0x47fcfd), new NativeCallback(
-    (destination, source, size) => {
+    (source, destination, size) => {
       trace += 'copy=dest:' +
           hex32(pointerOffset(destination, current.imageBase)) + ':source:' +
           hex32(pointerOffset(source, current.imageBase)) + ':' +

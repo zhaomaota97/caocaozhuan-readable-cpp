@@ -13,6 +13,8 @@ struct Context {
   std::uint16_t unit_word{0};
   std::uint8_t action_mode{0};
   std::size_t copies{0};
+  std::size_t correct_copy_directions{0};
+  std::size_t reversed_copy_directions{0};
   std::size_t tints{0};
   std::size_t captures{0};
   std::size_t holds{0};
@@ -47,7 +49,16 @@ inline void capture(std::int32_t x, std::int32_t y, std::uint32_t width,
 inline void copy(const void* source, void* destination,
                  std::uint32_t size) noexcept {
   ++context().copies;
-  (void)source; (void)destination; (void)size;
+  (void)size;
+  const auto source_offset = reinterpret_cast<std::uintptr_t>(source) -
+                             context().lookup_base;
+  const auto destination_offset =
+      reinterpret_cast<std::uintptr_t>(destination) - context().lookup_base;
+  if (source_offset == 0U && destination_offset == 0x20800U) {
+    ++context().correct_copy_directions;
+  } else if (source_offset == 0x20800U && destination_offset == 0U) {
+    ++context().reversed_copy_directions;
+  }
 }
 inline void tint(std::uint8_t* pixels, int width, int height,
                  std::uint8_t shade) noexcept {

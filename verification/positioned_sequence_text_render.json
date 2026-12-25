@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "suite": "positioned-sequence-text-render",
+  "nativeImage": "Ekd5.exe",
+  "nativeImageSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+  "cxxProbeSha256": "907e28dca22b8104a1441db4cb73db0f19a54efcbaef6f6f20a6ccd5b12169e3",
+  "vectorCount": 11,
+  "snapshotCount": 11,
+  "outputSha256": "641e0f59a180d913e8148a343caaa5b288dc6c4c9f045b673776eac8518f2383",
+  "functions": [
+    "0x004327EF"
+  ]
+}

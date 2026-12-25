@@ -225,13 +225,13 @@ void __fastcall draw_positioned_sequence_text(
                                                  0U, 4U)));
     hooks.capture_bitmap(0, 0x168, 0x280U, 0x50, destination);
     for (std::uint32_t index = 0; index < 5U; ++index) {
-      const auto source = reinterpret_cast<const std::uint8_t*>(
+      auto* const scratch_buffer = reinterpret_cast<std::uint8_t*>(
           static_cast<std::uintptr_t>(
               hooks.lookup(container, nullptr, 0x20800U, 0U, 4U)));
-      auto* const target = reinterpret_cast<std::uint8_t*>(
+      auto* const captured_buffer = reinterpret_cast<std::uint8_t*>(
           static_cast<std::uintptr_t>(
               hooks.lookup(container, nullptr, 0U, 0U, 4U)));
-      hooks.copy_bytes(source, target, 0xc800U);
+      hooks.copy_bytes(captured_buffer, scratch_buffer, 0xc800U);
       auto* const pixels = const_cast<std::uint8_t*>(
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(
