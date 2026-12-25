@@ -1,5 +1,8 @@
 #include <caocao/native/autodll_autosave_hook.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
+#include <cstddef>
 #include <cstring>
 
 namespace caocao::native {
@@ -8,7 +11,46 @@ namespace {
 AutoDllAutoSaveHookState default_state{};
 AutoDllAutoSaveGameMemory default_memory{};
 
+constexpr std::uintptr_t kNativeState = 0x10009038U;
+constexpr std::uintptr_t kNativeFirstEntry = 0x0041B1F4U;
+constexpr std::uintptr_t kNativeSecondEntry = 0x0041B4E7U;
+
+static_assert(offsetof(AutoDllAutoSaveHookState, enabled) == 0x00U);
+static_assert(offsetof(AutoDllAutoSaveHookState, slot) == 0x04U);
+static_assert(offsetof(AutoDllAutoSaveHookState, callback) == 0x08U);
+static_assert(offsetof(AutoDllAutoSaveHookState, original_first_value) ==
+              0x0CU);
+static_assert(offsetof(AutoDllAutoSaveHookState, original_first_byte) ==
+              0x10U);
+static_assert(offsetof(AutoDllAutoSaveHookState, temporary_first_value) ==
+              0x14U);
+static_assert(offsetof(AutoDllAutoSaveHookState, temporary_first_byte) ==
+              0x18U);
+static_assert(offsetof(AutoDllAutoSaveHookState, original_auxiliary_byte) ==
+              0x19U);
+static_assert(offsetof(AutoDllAutoSaveHookState, temporary_auxiliary_byte) ==
+              0x1AU);
+static_assert(offsetof(AutoDllAutoSaveHookState, original_second_value) ==
+              0x1CU);
+static_assert(offsetof(AutoDllAutoSaveHookState, original_second_byte) ==
+              0x20U);
+static_assert(offsetof(AutoDllAutoSaveHookState, temporary_second_value) ==
+              0x24U);
+static_assert(offsetof(AutoDllAutoSaveHookState, temporary_second_byte) ==
+              0x28U);
+
 AutoDllAutoSaveHookDependencies dependencies{&default_state, default_memory};
+
+bool uses_native_state(const AutoDllAutoSaveHookState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+AutoDllAutoSaveHookState& state_value(
+    AutoDllAutoSaveHookState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<AutoDllAutoSaveHookState*>(kNativeState)
+             : *state;
+}
 
 void store_word(std::uint8_t* destination, std::uint32_t value) noexcept {
   std::memcpy(destination, &value, sizeof(value));
@@ -21,7 +63,7 @@ AutoDllAutoSaveHookDependencies& autodll_autosave_hook_dependencies() noexcept {
 }
 
 void reset_autodll_autosave_hook_dependencies() noexcept {
-  default_state = AutoDllAutoSaveHookState{};
+  if (!native_image_is_mapped()) default_state = AutoDllAutoSaveHookState{};
   default_memory = AutoDllAutoSaveGameMemory{};
   dependencies = {&default_state, default_memory};
 }
@@ -31,9 +73,17 @@ AutoDllAutoSaveContinuation __cdecl run_autodll_autosave_hook(
   if (zero_flag) return AutoDllAutoSaveContinuation::kZeroFlagTarget;
 
   auto& hooks = dependencies;
-  auto& state = *hooks.state;
-  auto* const first = hooks.memory.first_entry;
-  auto* const second = hooks.memory.second_entry;
+  auto& state = state_value(hooks.state);
+  const bool has_injected_memory =
+      hooks.memory.first_entry != nullptr || hooks.memory.second_entry != nullptr;
+  auto* const first = has_injected_memory
+                          ? hooks.memory.first_entry
+                          : reinterpret_cast<std::uint8_t*>(
+                                kNativeFirstEntry);
+  auto* const second = has_injected_memory
+                           ? hooks.memory.second_entry
+                           : reinterpret_cast<std::uint8_t*>(
+                                 kNativeSecondEntry);
   if (state.enabled != 0U) {
     store_word(first, state.temporary_first_value);
     first[4] = state.temporary_first_byte;
