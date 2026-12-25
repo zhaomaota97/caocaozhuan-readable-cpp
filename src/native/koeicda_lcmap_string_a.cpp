@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_lcmap_string_a.hpp>
 #include <caocao/native/koeicda_convert_code_page.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
 #include <cstring>
@@ -14,9 +15,34 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativeDefaultLocale = 0x10008C90U;
+constexpr std::uintptr_t kNativeDefaultCodePage = 0x10008CA0U;
+constexpr std::uintptr_t kNativeMode = 0x10008CD0U;
+
 std::uint32_t default_mode = 0U;
 std::uint32_t default_locale = 0U;
 std::uint32_t default_code_page = 0U;
+
+std::uint32_t& state_value(
+    std::uint32_t* configured, std::uint32_t* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& mode_value(std::uint32_t* configured) noexcept {
+  return state_value(configured, &default_mode, kNativeMode);
+}
+
+std::uint32_t& locale_value(std::uint32_t* configured) noexcept {
+  return state_value(configured, &default_locale, kNativeDefaultLocale);
+}
+
+std::uint32_t& code_page_value(std::uint32_t* configured) noexcept {
+  return state_value(configured, &default_code_page, kNativeDefaultCodePage);
+}
 
 int __stdcall default_map_string_w(
     std::uint32_t locale, std::uint32_t flags, const wchar_t* source,
@@ -100,9 +126,11 @@ KoeicdaLcmapStringDependencies& koeicda_lcmap_string_dependencies() noexcept {
 }
 
 void reset_koeicda_lcmap_string_dependencies() noexcept {
-  default_mode = 0U;
-  default_locale = 0U;
-  default_code_page = 0U;
+  if (!native_image_is_mapped()) {
+    default_mode = 0U;
+    default_locale = 0U;
+    default_code_page = 0U;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -111,11 +139,14 @@ int __cdecl map_koeicda_string_a(
     int source_length, char* destination, int destination_length,
     std::uint32_t code_page, int invalid_character_error) noexcept {
   auto& hooks = dependencies;
-  if (*hooks.mode == 0U) {
+  auto& mode = mode_value(hooks.mode);
+  auto& locale_setting = locale_value(hooks.default_locale);
+  auto& code_page_setting = code_page_value(hooks.default_code_page);
+  if (mode == 0U) {
     if (hooks.map_string_w(0U, 0x100U, L"", 1, nullptr, 0) != 0) {
-      *hooks.mode = 1U;
+      mode = 1U;
     } else if (hooks.get_last_error() == 0x78U) {
-      *hooks.mode = 2U;
+      mode = 2U;
     }
   }
 
@@ -129,10 +160,10 @@ int __cdecl map_koeicda_string_a(
   }
 
   const auto selected_locale =
-      locale == 0U ? *hooks.default_locale : locale;
-  if (*hooks.mode == 1U) {
+      locale == 0U ? locale_setting : locale;
+  if (mode == 1U) {
     const auto selected_code_page =
-        code_page == 0U ? *hooks.default_code_page : code_page;
+        code_page == 0U ? code_page_setting : code_page;
     const auto query_flags = invalid_character_error != 0 ? 9U : 1U;
     const auto wide_length = hooks.multi_byte_to_wide_char(
         selected_code_page, query_flags, source, source_length, nullptr, 0);
@@ -172,9 +203,9 @@ int __cdecl map_koeicda_string_a(
         destination_length, nullptr, nullptr);
   }
 
-  if (*hooks.mode != 2U && *hooks.mode != 0U) return 0;
+  if (mode != 2U && mode != 0U) return 0;
   const auto selected_code_page =
-      code_page == 0U ? *hooks.default_code_page : code_page;
+      code_page == 0U ? code_page_setting : code_page;
   const auto ansi_code_page = hooks.ansi_code_page(selected_locale);
   if (ansi_code_page == -1) return 0;
   if (static_cast<std::uint32_t>(ansi_code_page) == selected_code_page) {
