@@ -1,6 +1,7 @@
 #include <caocao/native/window_dialog_content.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/window_transition.hpp>
@@ -16,6 +17,16 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kNativeDialogContentGlobal = 0x00492E1CU;
+
+std::uint32_t& dialog_content_global_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeDialogContentGlobal);
+  }
+  static std::uint32_t fallback = 0U;
+  return fallback;
+}
 
 std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
   std::uint32_t value = 0;
@@ -129,11 +140,9 @@ std::int32_t __cdecl default_draw_text(
 }
 
 std::uint32_t __fastcall default_read_global(const void* state) noexcept {
-  // 0x00492E1C is a standalone dword, not part of the snapshot object used by
-  // function 0x0040B0B8. Keep a null-safe backing value until the owning menu
-  // subsystem exposes its setter.
-  static std::uint32_t global_text = 0;
-  return state == nullptr ? global_text : field_u32_add_available_actions(state);
+  return state == nullptr
+             ? dialog_content_global_storage()
+             : field_u32_add_available_actions(state);
 }
 
 void* __cdecl system_copy_string(

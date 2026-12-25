@@ -163,14 +163,14 @@ std::uint8_t camera_relative(
 
 void load_effect_tiles(
     const StatusMarkerView& view, std::uint8_t x, std::uint8_t y,
-    std::int32_t index) noexcept {
+    std::int32_t index, void* resource) noexcept {
   auto& hooks = status_marker_dependencies();
-  (void)hooks.clear_resource(hooks.resource);
-  (void)hooks.open_resource(hooks.resource, kGateResource);
+  (void)hooks.clear_resource(resource);
+  (void)hooks.open_resource(resource, kGateResource);
   (void)hooks.decompress_resource(
-      hooks.resource, index, view.effect_tiles);
+      resource, index, view.effect_tiles);
   (void)hooks.close_resource(
-      static_cast<std::uint32_t*>(hooks.resource));
+      static_cast<std::uint32_t*>(resource));
 
   auto* source = view.effect_tiles;
   for (std::int32_t dy = -1; dy <= 1; ++dy) {
@@ -283,8 +283,12 @@ void __stdcall place_status_marker(
     return;
   }
 
+  std::array<std::uint32_t, 65> native_resource{};
+  void* const resource = native_image_is_mapped()
+      ? static_cast<void*>(native_resource.data())
+      : hooks.resource;
   load_effect_tiles(
-      view, x, y, static_cast<std::int32_t>(flag) * 2 - 8);
+      view, x, y, static_cast<std::int32_t>(flag) * 2 - 8, resource);
   if (skip_effect_side_effects == 0) {
     if (marker == 0x0CU) {
       hooks.play_sound(hooks.sound_state, nullptr, 0x10, 0);
@@ -303,7 +307,7 @@ void __stdcall place_status_marker(
     optional_effect_wait(0x32U, marker, adjacent);
   }
   (void)hooks.destroy_resource(
-      static_cast<std::uint32_t*>(hooks.resource), nullptr);
+      static_cast<std::uint32_t*>(resource), nullptr);
 }
 
 void __stdcall remove_status_marker(
@@ -332,8 +336,12 @@ void __stdcall remove_status_marker(
     view.marker_cells[object_index] = kEmpty;
     hooks.refresh(hooks.camera, nullptr, local_x, local_y, 1U, 1U);
   } else {
+    std::array<std::uint32_t, 65> native_resource{};
+    void* const resource = native_image_is_mapped()
+        ? static_cast<void*>(native_resource.data())
+        : hooks.resource;
     load_effect_tiles(
-        view, x, y, static_cast<std::int32_t>(flag) * 2 - 7);
+        view, x, y, static_cast<std::int32_t>(flag) * 2 - 7, resource);
     const auto marker = view.records[record_index].marker;
     const auto adjacent = marker == 0x11U &&
         has_adjacent_status_marker(view, x, y);
@@ -348,15 +356,13 @@ void __stdcall remove_status_marker(
     if (marker == 0x11U && !adjacent) {
       optional_effect_wait(0x32U, marker, true);
     }
+    (void)hooks.destroy_resource(
+        static_cast<std::uint32_t*>(resource), nullptr);
   }
 
   view.object_cells[object_index] = view.records[record_index].original;
   auto& record = view.records[record_index];
   record = {kEmpty, kEmpty, kEmpty, kEmpty, kEmpty};
-  if (flag >= 4U) {
-    (void)hooks.destroy_resource(
-        static_cast<std::uint32_t*>(hooks.resource), nullptr);
-  }
 }
 
 }  // namespace caocao::native

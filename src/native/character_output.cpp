@@ -1,5 +1,6 @@
 #include <caocao/native/character_output.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_scanning.hpp>
 
@@ -226,17 +227,26 @@ std::int32_t format_message(CharacterSink sink, const char* format,
 
 namespace {
 
+constexpr std::uintptr_t kNativeFormatOutputCursor = 0x004BCBB8U;
+
 std::uint8_t* format_output_cursor = nullptr;
 
+std::uint8_t*& format_output_cursor_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t**>(kNativeFormatOutputCursor);
+  }
+  return format_output_cursor;
+}
+
 void write_format_output(std::uint8_t value) noexcept {
-  *format_output_cursor++ = value;
+  *format_output_cursor_storage()++ = value;
 }
 
 }  // namespace
 
 void format_into_buffer(
     char* output, const char* format, ...) noexcept {
-  format_output_cursor =
+  format_output_cursor_storage() =
       reinterpret_cast<std::uint8_t*>(output);
   va_list arguments;
   va_start(arguments, format);
@@ -245,7 +255,7 @@ void format_into_buffer(
       format,
       reinterpret_cast<const std::uint32_t*>(arguments));
   va_end(arguments);
-  *format_output_cursor = 0;
+  *format_output_cursor_storage() = 0;
 }
 
 }  // namespace caocao::native
