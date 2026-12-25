@@ -4,6 +4,11 @@
 #include <iostream>
 #include <string>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace {
 
 using small_forwarder_variants_test_support::hex32;
@@ -152,6 +157,66 @@ std::string expected_output(
       " events=" + event;
 }
 
+bool verify_default_file_dependencies() {
+  using namespace caocao::native;
+  std::array<char, MAX_PATH> directory{};
+  std::array<char, MAX_PATH> path{};
+  if (::GetTempPathA(static_cast<DWORD>(directory.size()), directory.data()) ==
+          0U ||
+      ::GetTempFileNameA(directory.data(), "cct", 0U, path.data()) == 0U) {
+    return false;
+  }
+
+  const HANDLE file = ::CreateFileA(
+      path.data(), GENERIC_READ | GENERIC_WRITE, 0U, nullptr, CREATE_ALWAYS,
+      FILE_ATTRIBUTE_TEMPORARY, nullptr);
+  if (file == INVALID_HANDLE_VALUE) {
+    ::DeleteFileA(path.data());
+    return false;
+  }
+
+  reset_small_forwarder_variant_dependencies();
+  std::uint32_t handle = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(file));
+  constexpr std::array<std::uint8_t, 8> expected = {
+      'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'};
+  bool ok =
+      write_file_write_file_at(
+          &handle, nullptr, expected.data(),
+          static_cast<std::uint32_t>(expected.size())) == expected.size();
+  seek_file(&handle, nullptr, 0, FILE_BEGIN);
+
+  std::array<std::uint8_t, 8> actual{};
+  ok = ok &&
+      read_file_default_read_file(
+          &handle, nullptr, actual.data(),
+          static_cast<std::uint32_t>(actual.size())) == actual.size() &&
+      actual == expected && file_size(&handle, nullptr) == expected.size();
+
+  constexpr std::array<std::uint8_t, 2> replacement = {'Z', 'Y'};
+  ok = ok &&
+      write_file_at(
+          &handle, nullptr, 2, replacement.data(),
+          static_cast<std::uint32_t>(replacement.size())) ==
+          replacement.size();
+  seek_file(&handle, nullptr, 0, FILE_BEGIN);
+  actual.fill(0U);
+  ok = ok &&
+      read_file_default_read_file(
+          &handle, nullptr, actual.data(),
+          static_cast<std::uint32_t>(actual.size())) == actual.size() &&
+      actual[2] == 'Z' && actual[3] == 'Y';
+
+  ok = ok && remove_file(&handle, nullptr, path.data()) == 1U && handle == 0U;
+  reset_small_forwarder_variant_dependencies();
+  if (handle != 0U) {
+    ::CloseHandle(reinterpret_cast<HANDLE>(
+        static_cast<std::uintptr_t>(handle)));
+  }
+  ::DeleteFileA(path.data());
+  return ok;
+}
+
 }  // namespace
 
 int main() {
@@ -171,5 +236,6 @@ int main() {
       return 12;
     }
   }
+  if (!verify_default_file_dependencies()) return 13;
   return 0;
 }

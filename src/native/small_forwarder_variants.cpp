@@ -1,102 +1,234 @@
 #include <caocao/native/small_forwarder_variants.hpp>
 
+#include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/action_restore_sequence.hpp>
+#include <caocao/native/composite_constructors.hpp>
+#include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/dialog_stack.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/map_selection_interaction.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/session_initialization.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
+#include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/startup_transition.hpp>
+#include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/turn_ratio_bar.hpp>
+#include <caocao/native/unit_coordinate_placement.hpp>
+#include <caocao/native/unit_occupancy_marker.hpp>
+#include <caocao/native/window_state.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
-  return 0;
+std::uint32_t __stdcall system_end_dialog(
+    void* window, std::uint32_t result) noexcept {
+  return static_cast<std::uint32_t>(::EndDialog(
+      static_cast<HWND>(window), static_cast<INT_PTR>(result)));
 }
 
-std::uint32_t __fastcall unavailable_method2(void*, void*,
-                                              std::uint32_t,
-                                              std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl system_open_row_dialog(
+    void* parent, std::uint32_t index, std::uint32_t value_28,
+    std::uint32_t value_29) noexcept {
+  open_row_dialog(parent, index, value_28, value_29);
+  return 0U;
 }
 
-std::uint32_t __fastcall unavailable_method_buffer(
-    void*, void*, std::uint32_t, const std::uint32_t*,
-    std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __stdcall system_delete_file(const char* path) noexcept {
+  return static_cast<std::uint32_t>(::DeleteFileA(path));
 }
 
-std::uint32_t __stdcall unavailable_end_dialog(void*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __stdcall system_get_file_size(std::uint32_t handle) noexcept {
+  return static_cast<std::uint32_t>(::GetFileSize(
+      reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(handle)), nullptr));
 }
 
-std::uint32_t __cdecl unavailable_cdecl3(
-    void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __stdcall system_read_file(
+    std::uint32_t handle, void* buffer, std::uint32_t bytes,
+    std::uint32_t* bytes_read) noexcept {
+  return static_cast<std::uint32_t>(::ReadFile(
+      reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(handle)), buffer,
+      bytes, reinterpret_cast<DWORD*>(bytes_read), nullptr));
 }
 
-std::uint32_t __cdecl unavailable_cdecl2(void*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __stdcall system_set_file_pointer(
+    std::uint32_t handle, std::int32_t distance, std::int32_t* high,
+    std::uint32_t method) noexcept {
+  return static_cast<std::uint32_t>(::SetFilePointer(
+      reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(handle)), distance,
+      reinterpret_cast<LONG*>(high), method));
 }
 
-std::uint32_t __cdecl unavailable_cdecl2_u32(
-    std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __stdcall system_write_file(
+    std::uint32_t handle, const void* buffer, std::uint32_t bytes,
+    std::uint32_t* bytes_written) noexcept {
+  return static_cast<std::uint32_t>(::WriteFile(
+      reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(handle)), buffer,
+      bytes, reinterpret_cast<DWORD*>(bytes_written), nullptr));
 }
 
-std::uint32_t __cdecl unavailable_cdecl0() noexcept {
-  return 0;
+std::uint32_t __fastcall default_read_file_slot(
+    void* receiver, void*, std::uint32_t buffer,
+    std::uint32_t bytes) noexcept {
+  return read_file_default_read_file(
+      receiver, nullptr, reinterpret_cast<void*>(
+          static_cast<std::uintptr_t>(buffer)), bytes);
 }
 
-std::uint32_t __stdcall unavailable_delete_file(const char*) noexcept {
-  return 0;
+std::uint32_t __fastcall default_seek_file_slot(
+    void* receiver, void*, std::uint32_t distance,
+    std::uint32_t method) noexcept {
+  seek_file(receiver, nullptr, static_cast<std::int32_t>(distance), method);
+  return 0U;
 }
 
-std::uint32_t __stdcall unavailable_get_file_size(std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_write_file_slot(
+    void* receiver, void*, std::uint32_t buffer,
+    std::uint32_t bytes) noexcept {
+  return write_file_write_file_at(
+      receiver, nullptr, reinterpret_cast<const void*>(
+          static_cast<std::uintptr_t>(buffer)), bytes);
 }
 
-std::uint32_t __stdcall unavailable_read_file(
-    std::uint32_t, void*, std::uint32_t, std::uint32_t*) noexcept {
-  return 0;
+std::uint32_t __fastcall default_copy_method_buffer_slot(
+    void* receiver, void*, std::uint32_t index,
+    const std::uint32_t* arguments, std::uint32_t byte_count) noexcept {
+  copy_to_indexed_table_value(
+      receiver, nullptr, index, arguments, byte_count);
+  return 0U;
 }
 
-std::uint32_t __stdcall unavailable_set_file_pointer(
-    std::uint32_t, std::int32_t, std::int32_t*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_close_owned_handle_slot(
+    void* receiver, void*) noexcept {
+  return close_owned_handle(reinterpret_cast<std::uint32_t*>(receiver));
 }
 
-std::uint32_t __stdcall unavailable_write_file(
-    std::uint32_t, const void*, std::uint32_t, std::uint32_t*) noexcept {
-  return 0;
+std::uint32_t __fastcall default_select_map_interaction_slot(
+    void* receiver, void*, std::uint32_t mode,
+    std::uint32_t selected_index) noexcept {
+  const auto* const result = select_map_interaction(
+      receiver, nullptr, static_cast<std::uint8_t>(mode),
+      static_cast<std::uint8_t>(selected_index));
+  return static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(result));
+}
+
+std::uint32_t __cdecl default_write_unit_occupancy_marker_slot(
+    void* coordinate, std::uint32_t unit_index) noexcept {
+  write_unit_occupancy_marker(
+      static_cast<const std::uint8_t*>(coordinate),
+      static_cast<std::uint8_t>(unit_index));
+  return 0U;
+}
+
+std::uint32_t __fastcall default_initialize_composite_slot(
+    void* receiver, void*) noexcept {
+  (void)initialize_composite(receiver, nullptr);
+  return 0U;
+}
+
+std::uint32_t __fastcall default_construct_render_table_slot(
+    void* receiver, void*) noexcept {
+  (void)construct_render_table(receiver, nullptr);
+  return 0U;
+}
+
+std::uint32_t __fastcall default_open_fixed_dialog_slot(
+    void* receiver, void*) noexcept {
+  return static_cast<std::uint32_t>(open_dynamic_dialog(
+      receiver, nullptr, 0x0117U,
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+          game_window_handle()))));
+}
+
+std::uint32_t __fastcall default_friendly_field_slot(
+    void* receiver, void*) noexcept {
+  return field_u8_default_unit_is_friendly(receiver);
+}
+
+std::uint32_t __fastcall default_place_unit_coordinate_slot(
+    void* receiver, void*, std::uint32_t x, std::uint32_t y) noexcept {
+  place_unit_coordinate_if_available(
+      receiver, nullptr, static_cast<std::uint8_t>(x),
+      static_cast<std::uint8_t>(y));
+  return 0U;
+}
+
+std::uint32_t __cdecl default_render_turn_ratio_slot(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  render_turn_ratio_bar(first, second);
+  return 0U;
+}
+
+std::uint32_t __fastcall default_refresh_action_map_slot(
+    void* receiver, void*) noexcept {
+  refresh_action_map(receiver, nullptr);
+  return 0U;
+}
+
+std::uint32_t __fastcall default_initialize_eight_records_slot(
+    void* receiver, void*) noexcept {
+  (void)initialize_eight_records(receiver);
+  return 0U;
+}
+
+std::uint32_t __cdecl default_refresh_startup_display_slot() noexcept {
+  refresh_startup_display();
+  return 0U;
+}
+
+std::uint32_t __cdecl default_wait_for_startup_transition_slot() noexcept {
+  wait_for_startup_transition();
+  return 0U;
+}
+
+std::uint32_t __fastcall default_restored_unit_action_slot(
+    void*, void*, std::uint32_t text, std::uint32_t action_index) noexcept {
+  apply_restored_unit_action(
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(text)),
+      action_index);
+  return 0U;
 }
 
 constexpr SmallForwarderVariantDependencies kDefaultDependencies = {
-    &unavailable_end_dialog,
-    &unavailable_method2,
-    &unavailable_method2,
-    &unavailable_method2,
-    &unavailable_method_buffer,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_delete_file,
-    &unavailable_get_file_size,
-    &unavailable_read_file,
-    &unavailable_set_file_pointer,
-    &unavailable_write_file,
-    &unavailable_cdecl3,
-    &unavailable_method2,
-    &unavailable_cdecl2,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method2,
-    &unavailable_cdecl2_u32,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_cdecl0,
-    &unavailable_cdecl0,
-    &unavailable_method2,
+    &system_end_dialog,
+    &default_read_file_slot,
+    &default_seek_file_slot,
+    &default_write_file_slot,
+    &default_copy_method_buffer_slot,
+    &reload_sequence_entries,
+    &default_close_owned_handle_slot,
+    &system_delete_file,
+    &system_get_file_size,
+    &system_read_file,
+    &system_set_file_pointer,
+    &system_write_file,
+    &system_open_row_dialog,
+    &default_select_map_interaction_slot,
+    &default_write_unit_occupancy_marker_slot,
+    &default_initialize_composite_slot,
+    &default_construct_render_table_slot,
+    &default_open_fixed_dialog_slot,
+    &default_friendly_field_slot,
+    &default_place_unit_coordinate_slot,
+    &default_render_turn_ratio_slot,
+    &default_refresh_action_map_slot,
+    &default_initialize_eight_records_slot,
+    &default_refresh_startup_display_slot,
+    &default_wait_for_startup_transition_slot,
+    &default_restored_unit_action_slot,
 };
 
 SmallForwarderVariantDependencies dependencies = kDefaultDependencies;
