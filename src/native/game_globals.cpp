@@ -106,6 +106,8 @@ alignas(4) std::array<std::uint8_t, 0x30> configuration_state_bytes{
 
 constexpr std::uintptr_t kNativeFixedSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kNativeFixedOwnedHandle = 0x004AE4BCU;
+constexpr std::uintptr_t kNativeResourceModeState = 0x00492E20U;
+constexpr std::uintptr_t kNativePaletteHolder = 0x00492E08U;
 constexpr std::uintptr_t kNativeConfigurationState = 0x004B0770U;
 constexpr std::uintptr_t kNativeAviMciDevice = 0x00497AE0U;
 constexpr std::uintptr_t kNativeAviCompletionFlag = 0x00497A90U;
@@ -995,11 +997,19 @@ void set_scene_status_mode(std::uint8_t value) noexcept {
 void clear_global_initialize_eight_records() noexcept { global_set_differential_global_value_slot_1 = 0; }
 
 void clear_global_game_globals_slot_1() noexcept {
-  global_clear_global_slot_2 = 0;
+  auto* const state = native_image_is_mapped()
+                          ? reinterpret_cast<std::uint32_t*>(
+                                kNativeResourceModeState)
+                          : &global_clear_global_slot_2;
+  *state = 0;
 }
 
 void clear_global_game_globals_slot_2() noexcept {
-  global_clear_global_slot_3 = 0;
+  auto* const state = native_image_is_mapped()
+                          ? reinterpret_cast<std::uint32_t*>(
+                                kNativePaletteHolder)
+                          : &global_clear_global_slot_3;
+  *state = 0;
 }
 
 void clear_global_game_globals_slot_3() noexcept {

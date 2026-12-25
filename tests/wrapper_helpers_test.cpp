@@ -331,6 +331,12 @@ int main() {
   *owned_handle = 0x11223344U;
   clear_global_game_globals_slot_3();
   expect_equal(*owned_handle, 0U);
+  clear_global_game_globals_slot_1();
+  clear_global_game_globals_slot_2();
+  const auto cleared_globals = global_state_snapshot();
+  expect_equal(cleared_globals.value_system_global_predicate, 0U);
+  expect_equal(cleared_globals.value_global_state_snapshot_slot_10, 0U);
+  expect_equal(cleared_globals.value_global_state_snapshot_slot_11, 0U);
 
 #if !defined(_M_IX86)
   auto* native_handle_page = static_cast<std::uint8_t*>(::VirtualAlloc(
