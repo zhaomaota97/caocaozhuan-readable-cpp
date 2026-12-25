@@ -3,13 +3,33 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/grid_tables.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/status_occupancy.hpp>
 
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativeStartX = 0x0049CEE8U;
+constexpr std::uintptr_t kNativeStartY = 0x0049CEECU;
+
 std::uint16_t start_x_storage = 0U;
 std::uint16_t start_y_storage = 0U;
+
+volatile std::uint16_t* resolved_start_x(
+    const ActionRangeCostMapDependencies& hooks) noexcept {
+  if (hooks.start_x != &start_x_storage) return hooks.start_x;
+  return native_image_is_mapped()
+             ? reinterpret_cast<volatile std::uint16_t*>(kNativeStartX)
+             : &start_x_storage;
+}
+
+volatile std::uint16_t* resolved_start_y(
+    const ActionRangeCostMapDependencies& hooks) noexcept {
+  if (hooks.start_y != &start_y_storage) return hooks.start_y;
+  return native_image_is_mapped()
+             ? reinterpret_cast<volatile std::uint16_t*>(kNativeStartY)
+             : &start_y_storage;
+}
 
 std::uint16_t* __cdecl default_allocate(std::uint32_t, std::uint32_t,
                                         std::uint32_t) noexcept {
@@ -83,8 +103,8 @@ std::uint32_t __cdecl build_action_range_cost_map(
   const auto seed = static_cast<std::uint16_t>(
       static_cast<std::uint32_t>(start_y) * width + start_x);
   *queue_head = seed;
-  *hooks.start_x = start_x;
-  *hooks.start_y = start_y;
+  *resolved_start_x(hooks) = start_x;
+  *resolved_start_y(hooks) = start_y;
   set_status_record_coordinates(start_x, start_y);
   grid[seed] = 0U;
 
