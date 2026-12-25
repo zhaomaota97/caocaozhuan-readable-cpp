@@ -67,14 +67,18 @@ Get-CimInstance Win32_Process -Filter "Name = '$processName.exe'" |
     Where-Object { $_.ExecutablePath -eq $resolvedExecutable } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
 
-$audioWatcher = Start-Process -FilePath 'powershell.exe' -ArgumentList @(
+$audioWatcherArguments = @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass',
     '-File', (Join-Path $PSScriptRoot 'mute-process-audio.ps1'),
     '-ProcessIdFile', $muteProcessIdFile, '-Continuous',
-    '-AllowNoSession', '-WatchDirectory', (Split-Path -Parent $resolvedExecutable),
+    '-AllowNoSession',
     '-PollMilliseconds', '50',
     '-ReadyFile', $muteReady
-) -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
+)
+$audioWatcherArguments += @('-WatchDirectory', $nativeDirectory)
+$audioWatcher = Start-Process -FilePath 'powershell.exe' `
+    -ArgumentList $audioWatcherArguments `
+    -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
     -RedirectStandardOutput $muteStdout -RedirectStandardError $muteStderr
 
 try {

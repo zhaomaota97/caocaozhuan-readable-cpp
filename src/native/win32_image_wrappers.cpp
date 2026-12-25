@@ -1,5 +1,6 @@
 #include <caocao/native/win32_image_wrappers.hpp>
 
+#include <caocao/native/audio_output.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
 
@@ -343,6 +344,7 @@ CDAudioEntry resolve_cd_audio(const char* name) noexcept {
 }
 
 std::uint32_t call_cd_audio(const char* name, void* device) noexcept {
+  if (is_audio_output_muted()) return 1U;
   CDAudioEntry entry = resolve_cd_audio(name);
   return entry == nullptr ? 0U : entry(device);
 }

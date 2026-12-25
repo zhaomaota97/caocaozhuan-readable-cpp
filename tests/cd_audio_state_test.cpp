@@ -1,6 +1,9 @@
 #include "support/cd_audio_state_fixture.hpp"
 
+#include <caocao/native/audio_output.hpp>
+
 #include <algorithm>
+#include <array>
 
 int main() {
   using namespace cd_audio_state_test_support;
@@ -38,5 +41,20 @@ int main() {
           std::string::npos) {
     return 12;
   }
+
+  caocao::native::set_audio_output_muted(true);
+  std::array<std::uint8_t, 0x20> muted_state{};
+  if (caocao::native::initialize_cd_audio(muted_state.data()) != 1U ||
+      muted_state[0] != 1U || muted_state[4] != 0U) {
+    caocao::native::set_audio_output_muted(false);
+    return 13;
+  }
+  if (caocao::native::play_cd_track(
+          muted_state.data(), nullptr, 7U, 0U) != 1U ||
+      muted_state[0x0C] != 7U) {
+    caocao::native::set_audio_output_muted(false);
+    return 14;
+  }
+  caocao::native::set_audio_output_muted(false);
   return 0;
 }

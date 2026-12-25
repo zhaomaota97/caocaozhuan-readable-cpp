@@ -8,7 +8,7 @@ param(
     [switch] $WaitForProcess,
     [string] $ReadyFile,
     [string] $ProcessIdFile,
-    [string] $WatchDirectory,
+    [string[]] $WatchDirectory = @(),
     [ValidateRange(10, 5000)]
     [int] $PollMilliseconds = 25
 )
@@ -258,9 +258,11 @@ do {
     }
 
     $targetIds = @($rootIds)
-    if ($WatchDirectory) {
-        $targetIds += [ProcessAudioMuter]::FindAudioProcesses(
-            'mp3serv.dat', $WatchDirectory)
+    if ($WatchDirectory.Count -ne 0) {
+        foreach ($directory in $WatchDirectory) {
+            $targetIds += [ProcessAudioMuter]::FindAudioProcesses(
+                'mp3serv.dat', $directory)
+        }
     } elseif ($IncludeDescendants) {
         $processes = @(Get-CimInstance Win32_Process |
             Select-Object ProcessId, ParentProcessId, Name)

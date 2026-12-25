@@ -1,5 +1,6 @@
 #include <caocao/native/cd_audio_state.hpp>
 
+#include <caocao/native/audio_output.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/scalar_fields.hpp>
@@ -73,6 +74,7 @@ CdAudioPlayTrackEntry resolve_play_track() noexcept {
 
 std::uint32_t __cdecl system_stop(void* device,
                                   std::uint32_t parameter) noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_stop();
   return entry == nullptr ? 0U : entry(device, parameter);
 }
@@ -80,6 +82,7 @@ std::uint32_t __cdecl system_stop(void* device,
 std::uint32_t __cdecl system_get_playing_position(
     void* device, std::uint8_t* minutes, std::uint8_t* seconds,
     std::uint8_t* frames, std::uint8_t* extra) noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_get_playing_position();
   return entry == nullptr
              ? 0U
@@ -87,16 +90,19 @@ std::uint32_t __cdecl system_get_playing_position(
 }
 
 std::uint32_t __cdecl system_initialize() noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_initialize();
   return entry == nullptr ? 0U : entry();
 }
 
 std::uint32_t __cdecl system_get_num_drives() noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_get_num_drives();
   return entry == nullptr ? 0U : entry();
 }
 
 std::uint32_t __cdecl system_open(const char* name) noexcept {
+  if (is_audio_output_muted()) return 0U;
   const auto entry = resolve_open();
   return entry == nullptr ? 0xFFFFFFFFU : entry(name);
 }
@@ -106,17 +112,20 @@ std::uint32_t __cdecl system_confirm_retry(const char* format) noexcept {
 }
 
 std::uint8_t __cdecl system_get_drive_letter(void* device) noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_get_drive_letter();
   return entry == nullptr ? 0U : entry(device);
 }
 
 std::uint32_t __cdecl system_is_playing(void* device) noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_is_playing();
   return entry == nullptr ? 0U : entry(device);
 }
 
 std::uint32_t __cdecl system_play_track(
     void* device, std::uint32_t track, std::uint32_t parameter) noexcept {
+  if (is_audio_output_muted()) return 1U;
   const auto entry = resolve_play_track();
   return entry == nullptr ? 0U : entry(device, track, parameter);
 }
