@@ -14,6 +14,7 @@ namespace {
 
 HMODULE native_resource_module = nullptr;
 bool trace_enabled = false;
+bool native_diagnostic_enabled = false;
 
 void* __stdcall readable_get_module(const char* name) noexcept {
   if (name == nullptr && native_resource_module != nullptr) {
@@ -38,6 +39,12 @@ extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeTrace(
     int enabled) noexcept {
   trace_enabled = enabled != 0;
   caocao::native::set_readable_runtime_trace(trace_enabled);
+  char diagnostic[8]{};
+  native_diagnostic_enabled = ::GetEnvironmentVariableA(
+      "CAOCAO_NATIVE_DIAGNOSTIC", diagnostic,
+      static_cast<DWORD>(sizeof(diagnostic))) != 0U;
+  caocao::native::set_readable_native_diagnostic(
+      native_diagnostic_enabled);
 }
 
 extern "C" __declspec(dllexport) void __cdecl GhidraSetAudioMuted(

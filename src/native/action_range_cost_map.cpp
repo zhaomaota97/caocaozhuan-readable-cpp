@@ -1,17 +1,22 @@
 #include <caocao/native/action_range_cost_map.hpp>
 
-#include <array>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_status.hpp>
+#include <caocao/native/grid_tables.hpp>
+#include <caocao/native/status_occupancy.hpp>
 
 namespace caocao::native {
 namespace {
 
-std::array<std::uint16_t, 30000> default_grid{};
 std::uint16_t start_x_storage = 0U;
 std::uint16_t start_y_storage = 0U;
 
 std::uint16_t* __cdecl default_allocate(std::uint32_t, std::uint32_t,
                                         std::uint32_t) noexcept {
-  return default_grid.data();
+  return reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004aab68U)),
+          0U, 0U, 4U)));
 }
 
 void __cdecl default_fill(std::uint16_t* grid, std::uint32_t count,
@@ -21,20 +26,20 @@ void __cdecl default_fill(std::uint16_t* grid, std::uint32_t count,
   }
 }
 
-std::uint32_t __cdecl default_dimension(std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __cdecl default_dimension(std::uint32_t selector) noexcept {
+  return read_map_container_word(selector);
 }
 
-std::uint32_t __cdecl default_neighbor(std::uint16_t*, std::uint16_t*,
-                                       std::uint16_t, std::uint16_t,
-                                       std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __cdecl default_neighbor(
+    std::uint16_t* x, std::uint16_t* y, std::uint16_t width,
+    std::uint16_t height, std::uint32_t direction) noexcept {
+  return place_map_footprint(x, y, width, height, direction);
 }
 
-std::uint32_t __cdecl default_occupancy(std::uint16_t, std::uint16_t,
-                                        std::uint16_t, std::uint16_t,
-                                        std::uint32_t) noexcept {
-  return 1U;
+std::uint32_t __cdecl default_occupancy(
+    std::uint16_t x, std::uint16_t y, std::uint16_t width,
+    std::uint16_t height, std::uint32_t check_units) noexcept {
+  return check_status_occupancy(x, y, width, height, check_units);
 }
 
 const ActionRangeCostMapDependencies kDefaultDependencies = {
@@ -80,6 +85,7 @@ std::uint32_t __cdecl build_action_range_cost_map(
   *queue_head = seed;
   *hooks.start_x = start_x;
   *hooks.start_y = start_y;
+  set_status_record_coordinates(start_x, start_y);
   grid[seed] = 0U;
 
   if ((direct_target & 1U) != 0U &&

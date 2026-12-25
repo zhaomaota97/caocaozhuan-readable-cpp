@@ -105,13 +105,13 @@ Interceptor.replace(address(0x00426AA8), lookUpRecord);
 Interceptor.replace(address(0x00418E70),
                     makeThiscallCallbackWrapper(readState, 0));
 Interceptor.replace(address(0x0042AD10),
-                    makeThiscallCallbackWrapper(readField4, 0));
-Interceptor.replace(address(0x0042ACF0),
-                    makeThiscallCallbackWrapper(readField6, 0));
-Interceptor.replace(address(0x0042ADD0),
-                    makeThiscallCallbackWrapper(readFieldA, 0));
-Interceptor.replace(address(0x0042AA20),
                     makeThiscallCallbackWrapper(readFieldC, 0));
+Interceptor.replace(address(0x0042ACF0),
+                    makeThiscallCallbackWrapper(readFieldA, 0));
+Interceptor.replace(address(0x0042ADD0),
+                    makeThiscallCallbackWrapper(readField6, 0));
+Interceptor.replace(address(0x0042AA20),
+                    makeThiscallCallbackWrapper(readField4, 0));
 Interceptor.replace(address(0x00429266), placePath);
 Interceptor.replace(address(0x0042869C), initializePayload);
 Interceptor.replace(address(0x0042AF90),

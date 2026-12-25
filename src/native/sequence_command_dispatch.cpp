@@ -36,6 +36,7 @@
 #include <caocao/native/packed_transition_event.hpp>
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/positioned_sequence_text.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scene_control_flags.hpp>
 #include <caocao/native/sequence_candidate_tables.hpp>
 #include <caocao/native/sequence_effect_command.hpp>
@@ -50,6 +51,7 @@
 #include <caocao/native/unit_record_commands.hpp>
 
 #include <algorithm>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -221,6 +223,15 @@ std::uint32_t __cdecl dispatch_sequence_command(
     void* const packed_command) noexcept {
   const auto command = static_cast<std::uint32_t>(
       consume_packed_word(packed_command, nullptr));
+  if (readable_native_diagnostic_enabled()) {
+    static unsigned long trace_count = 0UL;
+    if (trace_count++ < 512UL) {
+      std::fprintf(stderr, "sequence-command code=%02lx object=%08lx\n",
+                   static_cast<unsigned long>(command),
+                   static_cast<unsigned long>(
+                       reinterpret_cast<std::uintptr_t>(packed_command)));
+    }
+  }
   if (command == 0U) return 3U;
   if (command == 1U) return 4U;
   if (command > 0x6bU) return 5U;

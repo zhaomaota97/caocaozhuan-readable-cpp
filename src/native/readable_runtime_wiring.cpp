@@ -45,6 +45,7 @@ namespace caocao::native {
 namespace {
 
 bool readable_runtime_trace = false;
+bool readable_native_diagnostic = false;
 
 }  // namespace
 
@@ -364,6 +365,14 @@ void set_readable_runtime_trace(bool enabled) noexcept {
 
 bool readable_runtime_trace_enabled() noexcept {
   return readable_runtime_trace;
+}
+
+void set_readable_native_diagnostic(bool enabled) noexcept {
+  readable_native_diagnostic = enabled;
+}
+
+bool readable_native_diagnostic_enabled() noexcept {
+  return readable_native_diagnostic;
 }
 
 void install_readable_runtime_dependencies() noexcept {

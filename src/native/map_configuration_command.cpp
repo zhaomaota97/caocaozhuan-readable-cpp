@@ -2,10 +2,12 @@
 
 #include <caocao/native/action_unit_identity_placement.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/status_records.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -49,6 +51,18 @@ std::uint32_t __cdecl configure_map_from_selector_stream(
 
   const auto fifth = hooks.read_selector(stream, nullptr, 0x0dU);
   if ((fifth & 0xffffU) == 0x8000U) return 5U;
+
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr,
+                 "map-create id=%04x x=%04x y=%04x payload=%04x "
+                 "template=%04x mode=%u\n",
+                 static_cast<unsigned>(first & 0xffffU),
+                 static_cast<unsigned>(second & 0xffffU),
+                 static_cast<unsigned>(third & 0xffffU),
+                 static_cast<unsigned>(fourth & 0xffffU),
+                 static_cast<unsigned>(fifth & 0xffffU),
+                 hooks.configuration_byte_is_three() ? 1U : 0U);
+  }
 
   if (!hooks.configuration_byte_is_three()) {
     (void)hooks.create_record(

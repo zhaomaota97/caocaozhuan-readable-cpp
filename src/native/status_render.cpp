@@ -6,11 +6,13 @@
 #include <caocao/native/grid_tables.hpp>
 #include <caocao/native/palette_transition.hpp>
 #include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -135,6 +137,13 @@ void draw_status_objects() noexcept {
   dependencies.configure_surface_render_title_list_row(4U, 0U, 0U);
 
   const auto count = selected_status_object_count();
+  if (readable_native_diagnostic_enabled()) {
+    static unsigned long trace_count = 0UL;
+    if (trace_count++ < 128UL) {
+      std::fprintf(stderr, "draw-status-objects count=%u\n",
+                   static_cast<unsigned>(count));
+    }
+  }
   for (std::uint16_t index = 0;
        static_cast<std::int32_t>(index) <
        static_cast<std::int32_t>(count);
@@ -145,6 +154,16 @@ void draw_status_objects() noexcept {
     transform_map_coordinates(
         &x, &y, static_cast<std::uint32_t>(field_u16_sort_status_objects_slot_4(object)));
     y = static_cast<std::uint16_t>(y + 0x28U);
+    if (readable_native_diagnostic_enabled()) {
+      static unsigned long trace_count = 0UL;
+      if (trace_count++ < 128UL) {
+        std::fprintf(stderr,
+                     "draw-status-object index=%u record=%u x=%u y=%u\n",
+                     static_cast<unsigned>(index),
+                     static_cast<unsigned>(status_record_index(object)),
+                     static_cast<unsigned>(x), static_cast<unsigned>(y));
+      }
+    }
     draw_status_object(object, x, y);
   }
 

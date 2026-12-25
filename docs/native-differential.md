@@ -10465,7 +10465,7 @@ high word, payload low-word failure and high-word success, selector threshold
 3/4, zero-extended 0x7FFF/0x8000/0xFFFF behavior, a forwarded null record,
 full-word versus word-width placement arguments, and distinct destination and
 record fields. All snapshots match with output SHA-256
-`19d058611343fc0da16431380eba2906d672d0b4e89592b9a0c662cc5ce82a2e`.
+`b0e53f9711d878ffb541c0a37f62338640809596655bd81417a682a1daf69dbb`.
 
 ```powershell
 python tools\run_status_record_runtime_placement_differential.py `
