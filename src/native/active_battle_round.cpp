@@ -1,5 +1,35 @@
 #include <caocao/native/active_battle_round.hpp>
 
+#include <caocao/native/action_unit_record.hpp>
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/autodll_autosave_hook.hpp>
+#include <caocao/native/battle_unit_selection.hpp>
+#include <caocao/native/cursor_field_refresh.hpp>
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/inactive_unit_cleanup.hpp>
+#include <caocao/native/input_queue.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/map_camera_origin_motion.hpp>
+#include <caocao/native/map_cursor_position.hpp>
+#include <caocao/native/map_interaction_state.hpp>
+#include <caocao/native/map_unit_hover.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/selected_unit_action.hpp>
+#include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/simple_dialog_forwarders.hpp>
+#include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/startup_title_scene.hpp>
+#include <caocao/native/status_ui_toggle.hpp>
+#include <caocao/native/tile_lookup.hpp>
+#include <caocao/native/timing_wait.hpp>
+#include <caocao/native/window_state.hpp>
+
 #include <cstdint>
 #include <cstring>
 
@@ -22,138 +52,219 @@ constexpr std::uint8_t kInvalidUnit = 0xFFU;
 constexpr std::uint32_t kRoundDialogMode = 1U;
 constexpr std::uint32_t kRoundDialogTextAddress = 0x0048E120U;
 
-void __cdecl ignore_void() noexcept {}
-
-void __fastcall ignore_this(void*, void*) noexcept {}
-
-std::uint32_t __fastcall zero_this_result(void*, void*) noexcept {
-  return 0U;
+void* native_pointer(std::uint32_t address) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
 }
 
-std::uint8_t __fastcall zero_object_byte(void*, void*) noexcept {
-  return 0U;
+void __fastcall default_initialize_name(void*, void*) noexcept {}
+
+void __cdecl default_pump_window_message() noexcept {
+  pump_window_message();
 }
 
-void __fastcall ignore_this_value(void*, void*, std::uint32_t) noexcept {}
-void __cdecl ignore_value(std::uint32_t) noexcept {}
-
-void __fastcall ignore_sound(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-
-const std::uint8_t* __fastcall default_coordinates(void*, void*) noexcept {
-  static const std::uint8_t coordinates[2] = {kInvalidUnit, kInvalidUnit};
-  return coordinates;
+void __fastcall default_refresh_cursor_fields(
+    void* object, void* unused) noexcept {
+  refresh_cursor_fields(object, unused);
 }
 
-std::uint8_t __cdecl empty_tile(const std::uint8_t*) noexcept {
-  return kInvalidUnit;
+std::uint32_t __fastcall default_update_map_interaction_state(
+    void* object, void* unused) noexcept {
+  return static_cast<std::uint32_t>(
+      update_map_interaction_state(object, unused));
 }
 
-std::uint8_t __cdecl default_configuration(const void* record) noexcept {
-  return static_cast<const std::uint8_t*>(record)[0x0CU];
+std::uint8_t __cdecl default_wait_timing_ready() noexcept {
+  return wait_timing_ready(timing_deadline_object(), nullptr) ? 1U : 0U;
 }
 
-std::uint32_t __cdecl default_identity(const void* record) noexcept {
-  const auto* bytes = static_cast<const std::uint8_t*>(record);
-  return static_cast<std::uint32_t>(bytes[0]) |
-         (static_cast<std::uint32_t>(bytes[1]) << 8U) |
-         (static_cast<std::uint32_t>(bytes[2]) << 16U) |
-         (static_cast<std::uint32_t>(bytes[3]) << 24U);
+void __cdecl default_start_timing_delay(std::uint32_t amount) noexcept {
+  start_global_timing_delay(static_cast<std::int32_t>(amount));
 }
 
-bool __fastcall default_masked_bits(
-    void* record, void*, std::uint32_t mask) noexcept {
-  return (static_cast<std::uint8_t*>(record)[0x0DU] & mask) == mask;
+void __fastcall default_advance_record_state(void* record, void*) noexcept {
+  increment_record_byte_05_mod8(static_cast<std::uint8_t*>(record));
 }
 
-std::uint8_t __cdecl zero_status() noexcept { return 0U; }
-std::uint32_t __cdecl zero_window() noexcept { return 0U; }
-
-void __fastcall ignore_selection(void*, void*, std::uint32_t) noexcept {}
-
-std::uint32_t __fastcall zero_action_result(void*, void*) noexcept {
-  return 0U;
+const std::uint8_t* __fastcall default_update_map_cursor_position(
+    void* object, void*) noexcept {
+  return update_map_cursor_position(object);
 }
 
-std::uint32_t __cdecl hidden_window(std::uint32_t) noexcept { return 0U; }
-void __cdecl ignore_window(std::uint32_t) noexcept {}
-
-std::uint32_t __cdecl ignore_message(
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_read_map_refresh_flag(
+    void* object, void*) noexcept {
+  return field_u32_refresh_map_state(object);
 }
 
-void __fastcall ignore_hover(
-    void*, void*, const std::uint8_t*, std::uint32_t) noexcept {}
+std::uint8_t __cdecl default_read_configuration(const void* record) noexcept {
+  return configuration_byte_0c(static_cast<const std::uint8_t*>(record));
+}
 
-void __fastcall ignore_name(
-    void*, void*, std::uint8_t*, std::uint32_t) noexcept {}
+std::uint8_t __fastcall default_read_object_byte(void* object, void*) noexcept {
+  return field_u8_default_class_table_byte(object);
+}
 
-void __fastcall ignore_origin(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
+void __fastcall default_select_configured_unit_name(
+    void* state, void* unused, std::uint8_t* name,
+    std::uint32_t mode) noexcept {
+  (void)select_configured_unit_name(
+      state, unused, reinterpret_cast<std::uint16_t*>(name), mode);
+}
+
+void __fastcall default_set_map_origin(
+    void* map, void* unused, std::uint32_t x,
+    std::uint32_t y) noexcept {
+  set_map_origin(
+      map, unused, static_cast<std::uint8_t>(x),
+      static_cast<std::uint8_t>(y));
+}
+
+void __cdecl default_update_game_window_cursor(
+    std::uint32_t cursor) noexcept {
+  update_game_window_cursor(static_cast<std::int32_t>(cursor));
+}
+
+void __fastcall default_select_action_identity(
+    void*, void*, std::uint32_t identity) noexcept {
+  select_action_identity(identity);
+}
+
+std::uint32_t __cdecl default_is_window_visible(
+    std::uint32_t window) noexcept {
+  return static_cast<std::uint32_t>(get_is_window_visible_entry()(
+      native_pointer(window)));
+}
+
+std::uint32_t __cdecl default_read_active_window() noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      get_get_active_window_entry()()));
+}
+
+std::uint32_t __cdecl default_read_game_window() noexcept {
+  return static_cast<std::uint32_t>(game_window_handle());
+}
+
+void __fastcall default_select_unit_action_slot(
+    void*, void*, std::uint32_t unit_index) noexcept {
+  queue_unit_action_notification(nullptr, nullptr, unit_index);
+}
+
+std::uint8_t __cdecl default_read_action_gate() noexcept {
+  return static_cast<std::uint8_t>(cursor_interaction_code());
+}
+
+std::uint32_t __cdecl default_read_cursor_interaction() noexcept {
+  return cursor_interaction_code();
+}
+
+void __fastcall default_play_direct_sound(
+    void* sound_state, void*, std::uint32_t sound,
+    std::uint32_t restart) noexcept {
+  play_sound_reset(
+      static_cast<DirectSoundState*>(sound_state), static_cast<std::int32_t>(sound),
+      static_cast<std::int32_t>(restart));
+}
+
+void __fastcall default_stage_selected_unit_record(
+    void* record, void*, std::uint32_t identity) noexcept {
+  store_u32_default_store_slot_4(record, identity);
+}
+
+std::uint32_t __cdecl default_send_window_message(
+    std::uint32_t window, std::uint32_t message, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return static_cast<std::uint32_t>(get_send_message_entry()(
+      native_pointer(window), message,
+      static_cast<std::uintptr_t>(first),
+      static_cast<std::intptr_t>(second)));
+}
+
+void __cdecl default_set_active_window(std::uint32_t window) noexcept {
+  (void)get_set_active_window_entry()(native_pointer(window));
+}
+
+void __fastcall default_render_map_unit_hover(
+    void* map, void* unused, const std::uint8_t* coordinates,
+    std::uint32_t flag) noexcept {
+  render_map_unit_hover(
+      map, unused, coordinates, static_cast<std::int32_t>(flag));
+}
 
 void __fastcall store_object_byte(
     void* object, void*, std::uint32_t value) noexcept {
   static_cast<std::uint8_t*>(object)[1] = static_cast<std::uint8_t>(value);
 }
 
-std::uint8_t __fastcall load_object_byte(void* object, void*) noexcept {
-  return static_cast<std::uint8_t*>(object)[1];
+std::uint32_t __cdecl default_show_round_action(
+    std::uint32_t mode, std::uint32_t text_address) noexcept {
+  return execute_title_menu_action(
+      mode, reinterpret_cast<const std::uint32_t*>(
+                static_cast<std::uintptr_t>(text_address)));
 }
 
-std::uint32_t __cdecl ignore_dialog(std::uint32_t, std::uint32_t) noexcept {
-  return 0U;
+bool __fastcall default_masked_unit_bits(
+    void* record, void*, std::uint32_t mask) noexcept {
+  return byte_mask_is_set(record, mask) != 0U;
 }
 
-std::uint8_t __cdecl default_unit_status(const void* record) noexcept {
-  return static_cast<const std::uint8_t*>(record)[0x0EU];
+bool __fastcall default_record_byte_1e_has_mask(
+    void* record, void*, std::uint32_t mask) noexcept {
+  return test_record_bits_1e(
+             static_cast<const std::uint8_t*>(record), mask) != 0U;
+}
+
+std::uint8_t __cdecl default_read_unit_status(const void* record) noexcept {
+  return field_u8_default_unit_status(record);
+}
+
+void __cdecl default_auto_save() noexcept {
+  (void)run_autodll_autosave_hook(false);
 }
 
 constexpr ActiveBattleRoundDependencies kDefaultDependencies = {
-    &ignore_this,
-    &ignore_void,
-    &ignore_this,
-    &zero_this_result,
-    &zero_status,
-    &ignore_value,
-    &ignore_this,
-    &ignore_this,
-    &default_coordinates,
-    &empty_tile,
-    &zero_this_result,
-    &ignore_this,
-    &default_configuration,
-    &load_object_byte,
-    &zero_status,
-    &zero_window,
-    &ignore_this,
-    &default_identity,
-    &ignore_name,
-    &ignore_origin,
-    &ignore_value,
-    &ignore_value,
-    &ignore_selection,
-    &hidden_window,
-    &zero_window,
-    &ignore_selection,
-    &zero_window,
-    &ignore_value,
-    &ignore_sound,
-    &zero_action_result,
-    &ignore_selection,
-    &ignore_message,
-    &ignore_window,
-    &ignore_hover,
-    &zero_window,
-    &ignore_this_value,
-    &ignore_this,
-    &ignore_dialog,
-    &ignore_void,
-    &ignore_this,
-    &default_masked_bits,
-    &default_masked_bits,
-    &default_unit_status,
-    &ignore_void,
+    &default_initialize_name,
+    &default_pump_window_message,
+    &default_refresh_cursor_fields,
+    &default_update_map_interaction_state,
+    &default_wait_timing_ready,
+    &default_start_timing_delay,
+    &default_advance_record_state,
+    &refresh_map_region_default_refresh_map,
+    &default_update_map_cursor_position,
+    &action_occupant_at_tile,
+    &default_read_map_refresh_flag,
+    &refresh_map_state,
+    &default_read_configuration,
+    &default_read_object_byte,
+    &default_read_action_gate,
+    &default_read_game_window,
+    &reset_forwarded_object,
+    &field_u32_add_available_actions,
+    &default_select_configured_unit_name,
+    &default_set_map_origin,
+    &enable_game_menu,
+    &default_update_game_window_cursor,
+    &default_select_action_identity,
+    &default_is_window_visible,
+    &default_read_active_window,
+    &default_select_unit_action_slot,
+    &default_read_cursor_interaction,
+    &toggle_status_ui,
+    &default_play_direct_sound,
+    &execute_selected_unit_action,
+    &default_stage_selected_unit_record,
+    &default_send_window_message,
+    &default_set_active_window,
+    &default_render_map_unit_hover,
+    &rotate_available_unit_selection,
+    &store_object_byte,
+    &prepare_map_origin_motion,
+    &default_show_round_action,
+    &cleanup_inactive_units,
+    &poll_fixed_scene_count,
+    &default_masked_unit_bits,
+    &default_record_byte_1e_has_mask,
+    &default_read_unit_status,
+    &default_auto_save,
 };
 
 ActiveBattleRoundDependencies dependencies = kDefaultDependencies;
