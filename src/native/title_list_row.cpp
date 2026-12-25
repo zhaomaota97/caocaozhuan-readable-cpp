@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_formatting.hpp>
@@ -21,6 +22,8 @@ namespace {
 
 constexpr std::uint32_t kStringFormat = 0x0048E7CCU;
 constexpr char kStringFormatText[] = "%s";
+constexpr std::uintptr_t kCursorTracker = 0x00497FB0U;
+constexpr std::uintptr_t kScratchImages = 0x004AF490U;
 
 const char* native_text(std::uint32_t address) noexcept {
   return reinterpret_cast<const char*>(
@@ -84,7 +87,18 @@ std::uint32_t __fastcall title_tracker_interaction(void* tracker, void*) noexcep
   return scrollbar_interaction_state(tracker, nullptr);
 }
 
+void* title_tracker() noexcept {
+  return native_image_is_mapped()
+             ? reinterpret_cast<void*>(kCursorTracker)
+             : tracker_storage.data();
+}
+
 std::uint8_t* __cdecl title_overlay() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
+        container_extent_pointer(
+            reinterpret_cast<void*>(kScratchImages), 0U, 0U, 4U)));
+  }
   return overlay_storage.data();
 }
 
@@ -327,7 +341,7 @@ std::uint8_t __fastcall process_title_row_interaction(
     void* row_object, void*) noexcept {
   auto& row = *static_cast<TitleListRowRecord*>(row_object);
   auto& hooks = title_list_row_pointer_dependencies();
-  auto* const tracker = tracker_storage.data();
+  auto* const tracker = title_tracker();
   hooks.poll_cursor(tracker, nullptr);
   auto pointer_x = hooks.cursor_x(tracker);
   auto pointer_y = hooks.cursor_y(tracker);
