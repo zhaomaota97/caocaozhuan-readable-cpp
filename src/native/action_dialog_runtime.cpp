@@ -6,6 +6,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/item_card_text_metric.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/styled_text_renderer.hpp>
 #include <caocao/native/window_state.hpp>
@@ -19,6 +20,9 @@
 
 namespace caocao::native {
 namespace {
+
+constexpr std::uintptr_t kNativeActionImageList = 0x00492E18U;
+constexpr std::uintptr_t kNativeStatusImageList = 0x00492E0CU;
 
 void* __stdcall default_get_item(void* dialog, int item_id) noexcept {
   return ::GetDlgItem(static_cast<HWND>(dialog), item_id);
@@ -196,10 +200,16 @@ void reset_action_dialog_runtime_dependencies() noexcept {
 }
 
 void* action_dialog_runtime_image_list_holder() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<void*>(kNativeActionImageList);
+  }
   return image_list_holder.data();
 }
 
 void* action_dialog_runtime_stat_image_list_holder() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<void*>(kNativeStatusImageList);
+  }
   return stat_image_list_holder.data();
 }
 

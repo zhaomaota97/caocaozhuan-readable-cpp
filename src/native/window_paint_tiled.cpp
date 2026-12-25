@@ -1,5 +1,6 @@
 #include <caocao/native/window_paint_tiled.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_paint_tile_resource.hpp>
 
@@ -20,6 +21,8 @@ constexpr std::size_t kWidthOffset = 0x24U;
 constexpr std::size_t kHeightOffset = 0x28U;
 constexpr std::int32_t kTileSize = 0x30;
 constexpr std::uint32_t kSourceCopy = 0x00cc0020U;
+constexpr std::uintptr_t kNativeSelectorState = 0x00492E20U;
+constexpr std::uintptr_t kNativeCompatibleDc = 0x00492E24U;
 
 std::uint32_t selector_state = 0;
 void* compatible_dc = nullptr;
@@ -62,6 +65,20 @@ constexpr WindowPaintTiledDependencies kDefaultDependencies{
 
 WindowPaintTiledDependencies dependencies = kDefaultDependencies;
 
+std::uint32_t& selector_state_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeSelectorState);
+  }
+  return selector_state;
+}
+
+void*& compatible_dc_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeCompatibleDc);
+  }
+  return compatible_dc;
+}
+
 template <typename Value>
 Value load_field(const void* object, std::size_t offset) noexcept {
   Value result{};
@@ -90,33 +107,34 @@ void reset_window_paint_tiled_state() noexcept {
 }
 
 void set_window_paint_compatible_dc(void* device_context) noexcept {
-  compatible_dc = device_context;
+  compatible_dc_storage() = device_context;
 }
 
 void* window_paint_compatible_dc() noexcept {
-  return compatible_dc;
+  return compatible_dc_storage();
 }
 
 void set_window_paint_selector_state(std::uint32_t value) noexcept {
-  selector_state = value;
+  selector_state_storage() = value;
 }
 
 std::uint32_t window_paint_selector_state() noexcept {
-  return selector_state;
+  return selector_state_storage();
 }
 
 std::uint32_t __cdecl draw_tiled_background(
     void* resource, void* device_context, std::uint32_t color,
     const std::int32_t* rectangle, const std::int32_t* point,
     std::int32_t mode) noexcept {
-  if (static_cast<std::int32_t>(
-          selector_value(&selector_state)) < 0) {
+  auto& selector = selector_state_storage();
+  if (static_cast<std::int32_t>(selector_value(&selector)) < 0) {
     return 0;
   }
 
-  if (compatible_dc == nullptr) {
-    compatible_dc = dependencies.create_compatible_dc(device_context);
-    if (compatible_dc == nullptr) return 0;
+  auto& compatible = compatible_dc_storage();
+  if (compatible == nullptr) {
+    compatible = dependencies.create_compatible_dc(device_context);
+    if (compatible == nullptr) return 0;
   }
 
   if (dependencies.prepare_resource(
@@ -148,7 +166,7 @@ std::uint32_t __cdecl draw_tiled_background(
       load_field<std::int32_t>(resource, kWidthOffset);
   const auto resource_height =
       load_field<std::int32_t>(resource, kHeightOffset);
-  (void)dependencies.select_object(compatible_dc, bitmap);
+  (void)dependencies.select_object(compatible, bitmap);
 
   const std::int32_t left = local_rectangle[0];
   const std::int32_t top = local_rectangle[1];
@@ -163,7 +181,7 @@ std::uint32_t __cdecl draw_tiled_background(
                              ? right - x
                              : resource_width - source_x;
       (void)dependencies.bit_blt(
-          device_context, x, y, width, height, compatible_dc,
+          device_context, x, y, width, height, compatible,
           source_x, source_y, kSourceCopy);
       const auto step = resource_width - source_x;
       source_x = 0;
