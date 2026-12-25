@@ -14,6 +14,8 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kTransitionStatusRecord = 0x004B0770U;
+
 std::uint32_t __cdecl default_refresh_transition() noexcept {
   return refresh_sequence_record();
 }
@@ -37,7 +39,8 @@ SequenceControlFlowDependencies dependencies = kDefaultDependencies;
 
 void run_transition_side_effects(void* object) noexcept {
   auto& access = sequence_control_flow_dependencies();
-  access.increment_sequence_control_flow_dependencies(global_state());
+  access.increment_sequence_control_flow_dependencies(
+      reinterpret_cast<void*>(kTransitionStatusRecord));
   (void)access.refresh_transition_sequence_control_flow_dependencies();
   access.virtual_reset_0(object);
   (void)access.begin_frame(object, nullptr);

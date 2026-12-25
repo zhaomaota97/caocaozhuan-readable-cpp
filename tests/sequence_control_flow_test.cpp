@@ -21,6 +21,8 @@ struct Fake {
   std::uint16_t record_state = 0;
   std::size_t marker_calls = 0;
   std::size_t record_state_calls = 0;
+  void* increment_object = nullptr;
+  std::size_t increment_calls = 0;
   std::vector<int> trace;
 };
 
@@ -71,8 +73,8 @@ std::uint32_t __cdecl refresh_install() noexcept {
 
 void increment_sequence_control_flow_dependencies(void* object) noexcept {
   fake.trace.push_back(6);
-  auto* const byte = static_cast<std::uint8_t*>(object) + 7U;
-  *byte = static_cast<std::uint8_t>(*byte + 1U);
+  fake.increment_object = object;
+  ++fake.increment_calls;
 }
 
 void virtual_reset_0(void*) noexcept {
@@ -133,7 +135,9 @@ int main() {
   check(caocao::native::process_sequence_control(
             object.data(), nullptr) == 1U, 24);
   check(trace_is({1, 2, 6, 5, 7, 8, 9, 4, 3}), 25);
-  check(caocao::native::global_state()[7] == 1U, 26);
+  check(reinterpret_cast<std::uintptr_t>(fake.increment_object) ==
+            0x004B0770U &&
+            fake.increment_calls == 1U, 26);
 
   install(0U, {4U}, 0U);
   check(caocao::native::process_sequence_control(
@@ -145,12 +149,13 @@ int main() {
             object.data(), nullptr) == 4U, 29);
   check(trace_is({1, 2, 6, 5, 7, 8, 9, 4,
                   3, 6, 5, 7, 8, 9}), 30);
+  check(fake.increment_calls == 2U, 31);
 
   install(0U, {4U}, 0U);
-  caocao::native::global_state()[7] = 0xFFU;
   check(caocao::native::process_sequence_control(
-            object.data(), nullptr) == 4U, 31);
-  check(caocao::native::global_state()[7] == 0U, 32);
+            object.data(), nullptr) == 4U, 33);
+  check(reinterpret_cast<std::uintptr_t>(fake.increment_object) ==
+            0x004B0770U, 34);
 
   install(1U, {}, 1U);
   fake.marked_index = 5;
