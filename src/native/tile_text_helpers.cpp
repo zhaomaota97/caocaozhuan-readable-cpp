@@ -1,5 +1,7 @@
 #include <caocao/native/tile_text_helpers.hpp>
 
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 
@@ -8,38 +10,49 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __cdecl unavailable_configure(
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl configure_selected_secondary_surface_adapter(
+    std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  configure_selected_secondary_surface(first, second, third);
+  return 0U;
 }
 
-std::uint32_t __cdecl unavailable_draw(
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl draw_surface_masked_bitmap_adapter(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth, std::uint32_t fifth) noexcept {
+  draw_surface_masked_bitmap(
+      static_cast<std::int32_t>(first), static_cast<std::int32_t>(second),
+      third, static_cast<std::int32_t>(fourth),
+      reinterpret_cast<const std::uint8_t*>(
+          static_cast<std::uintptr_t>(fifth)));
+  return 0U;
 }
 
-std::uint32_t __fastcall unavailable_walk(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall process_text_character_adapter(
+    void* receiver, void*, std::uint32_t byte,
+    std::uint32_t) noexcept {
+  auto& cursor = *static_cast<TextLayoutCursor*>(receiver);
+  return process_text_character(
+      cursor, static_cast<std::uint8_t>(byte), cursor.render_mode);
 }
 
-std::uint32_t __cdecl unavailable_no_arg() noexcept {
-  return 0;
+std::uint32_t __cdecl retain_render_frame_adapter() noexcept {
+  retain_render_frame();
+  return 0U;
 }
 
-std::uint32_t __cdecl unavailable_append(
-    void*, const std::uint8_t*) noexcept {
-  return 0;
+std::uint32_t __cdecl release_render_frame_adapter() noexcept {
+  release_render_frame();
+  return 0U;
 }
 
 constexpr TileTextHelperDependencies kDefaultDependencies = {
-    &unavailable_configure,
-    &unavailable_draw,
-    &unavailable_walk,
-    &unavailable_no_arg,
-    &unavailable_append,
-    &unavailable_no_arg,
+    &configure_selected_secondary_surface_adapter,
+    &draw_surface_masked_bitmap_adapter,
+    &process_text_character_adapter,
+    &retain_render_frame_adapter,
+    &append_text_bytes,
+    &release_render_frame_adapter,
 };
 
 TileTextHelperDependencies dependencies = kDefaultDependencies;
