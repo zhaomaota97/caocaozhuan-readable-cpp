@@ -1,5 +1,7 @@
 #include <caocao/native/input_queue.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -47,11 +49,52 @@ TranslateWindowMessageEntry translate_window_message_entry =
 DispatchWindowMessageEntry dispatch_window_message_entry =
     &system_dispatch_window_message;
 
-std::uint32_t queue_count = 0;
-std::uint32_t queue_write_index = 0;
-std::uint32_t queue_read_index = 0;
-std::array<std::uint16_t, kInputQueueCapacity> queue_values{};
-std::uint32_t renderer_input_state_storage = 0;
+constexpr std::uintptr_t kNativeRendererInputState = 0x004BA3B8U;
+constexpr std::uintptr_t kNativeQueueValues = 0x004BA3C0U;
+constexpr std::uintptr_t kNativeQueueCount = 0x004BC01CU;
+constexpr std::uintptr_t kNativeQueueWriteIndex = 0x004BC020U;
+constexpr std::uintptr_t kNativeQueueReadIndex = 0x004BC024U;
+
+std::uint32_t private_queue_count = 0;
+std::uint32_t private_queue_write_index = 0;
+std::uint32_t private_queue_read_index = 0;
+std::array<std::uint16_t, kInputQueueCapacity> private_queue_values{};
+std::uint32_t private_renderer_input_state = 0;
+
+std::uint32_t& queue_count_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeQueueCount);
+  }
+  return private_queue_count;
+}
+
+std::uint32_t& queue_write_index_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeQueueWriteIndex);
+  }
+  return private_queue_write_index;
+}
+
+std::uint32_t& queue_read_index_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeQueueReadIndex);
+  }
+  return private_queue_read_index;
+}
+
+std::uint16_t* queue_values_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint16_t*>(kNativeQueueValues);
+  }
+  return private_queue_values.data();
+}
+
+std::uint32_t& renderer_input_state_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeRendererInputState);
+  }
+  return private_renderer_input_state;
+}
 
 }  // namespace
 
@@ -82,10 +125,12 @@ DispatchWindowMessageEntry get_dispatch_window_message_entry() noexcept {
 }
 
 void enqueue_input_word(std::uint16_t value) noexcept {
-  if (queue_count < kInputQueueCapacity) {
-    queue_values[queue_write_index] = value;
-    queue_write_index = (queue_write_index + 1U) & 0x0fU;
-    ++queue_count;
+  auto& count = queue_count_storage();
+  auto& write_index = queue_write_index_storage();
+  if (count < kInputQueueCapacity) {
+    queue_values_storage()[write_index] = value;
+    write_index = (write_index + 1U) & 0x0fU;
+    ++count;
   }
 }
 
@@ -125,18 +170,21 @@ void pump_window_message() noexcept {
 
 bool pump_and_check_input() noexcept {
   pump_window_message();
-  return queue_count != 0U;
+  return queue_count_storage() != 0U;
 }
 
 void wait_for_input(
     std::uint32_t& value, std::uint32_t& source) noexcept {
-  while (queue_count == 0U) {
+  auto& count = queue_count_storage();
+  auto& read_index = queue_read_index_storage();
+  auto* const values = queue_values_storage();
+  while (count == 0U) {
     pump_window_message();
   }
-  value = queue_values[queue_read_index];
+  value = values[read_index];
   source = 0U;
-  --queue_count;
-  queue_read_index = (queue_read_index + 1U) & 0x0fU;
+  --count;
+  read_index = (read_index + 1U) & 0x0fU;
 }
 
 void process_renderer_input(std::int32_t operation) noexcept {
@@ -152,17 +200,18 @@ void process_renderer_input(std::int32_t operation) noexcept {
 
   NativeWindowMessage message{};
   while (peek_window_message_entry(&message, nullptr, 0U, 0U, 1U) != 0) {
+    auto& state = renderer_input_state_storage();
     if (message.message == 0x0201U) {
-      renderer_input_state_storage |= 1U;
+      state |= 1U;
       message.message = 0U;
     } else if (message.message == 0x0202U) {
-      renderer_input_state_storage &= 0xfffffffeU;
+      state &= 0xfffffffeU;
       message.message = 0U;
     } else if (message.message == 0x0204U) {
-      renderer_input_state_storage |= 2U;
+      state |= 2U;
       message.message = 0U;
     } else if (message.message == 0x0205U) {
-      renderer_input_state_storage &= 0xfffffffdU;
+      state &= 0xfffffffdU;
       message.message = 0U;
     }
     translate_window_message_entry(&message);
@@ -171,38 +220,47 @@ void process_renderer_input(std::int32_t operation) noexcept {
 }
 
 void set_renderer_input_state(std::uint32_t state) noexcept {
-  renderer_input_state_storage = state;
+  renderer_input_state_storage() = state;
 }
 
 std::uint32_t renderer_input_state() noexcept {
-  return renderer_input_state_storage;
+  return renderer_input_state_storage();
 }
 
 void set_differential_input_queue_value(std::uint32_t address,
                                         std::uint32_t value) noexcept {
   if (address == 0x004bc01cU) {
-    queue_count = value;
+    queue_count_storage() = value;
   } else if (address == 0x004bc020U) {
-    queue_write_index = value;
+    queue_write_index_storage() = value;
   } else if (address == 0x004bc024U) {
-    queue_read_index = value;
+    queue_read_index_storage() = value;
   } else if (address >= 0x004ba3c0U && address < 0x004ba3e0U) {
     const auto offset = address - 0x004ba3c0U;
     if ((offset & 1U) == 0) {
-      queue_values[offset >> 1U] = static_cast<std::uint16_t>(value);
+      queue_values_storage()[offset >> 1U] =
+          static_cast<std::uint16_t>(value);
     }
   }
 }
 
 void clear_input_queue() noexcept {
-  queue_count = 0;
-  queue_write_index = 0;
-  queue_read_index = 0;
-  renderer_input_state_storage = 0;
+  queue_count_storage() = 0;
+  queue_write_index_storage() = 0;
+  queue_read_index_storage() = 0;
+  renderer_input_state_storage() = 0;
 }
 
 InputQueueSnapshot input_queue_state_snapshot() noexcept {
-  return {queue_count, queue_write_index, queue_read_index, queue_values};
+  InputQueueSnapshot snapshot{};
+  snapshot.count = queue_count_storage();
+  snapshot.write_index = queue_write_index_storage();
+  snapshot.read_index = queue_read_index_storage();
+  const auto* const values = queue_values_storage();
+  for (std::size_t index = 0; index < snapshot.values.size(); ++index) {
+    snapshot.values[index] = values[index];
+  }
+  return snapshot;
 }
 
 }  // namespace caocao::native
