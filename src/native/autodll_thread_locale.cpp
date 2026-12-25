@@ -1,16 +1,28 @@
 #include <caocao/native/autodll_thread_locale.hpp>
 
 #include <caocao/native/autodll_locale_release.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
+
+AutoDllLocaleTimeData default_time_storage{};
+AutoDllLocaleInfo default_locale_storage{};
+
+struct DefaultLocaleStateInitializer {
+  DefaultLocaleStateInitializer() noexcept {
+    default_locale_storage.time_reference = &default_time_storage;
+  }
+};
+
+DefaultLocaleStateInitializer default_locale_state_initializer{};
 
 AutoDllThreadLocaleDependencies make_default_dependencies() noexcept {
   auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(0x100092E8U);
   return {
       &get_or_create_autodll_thread_record,
       &release_autodll_locale_information,
-      static_locale,
+      &default_locale_storage,
       static_locale,
   };
 }
@@ -43,6 +55,15 @@ void increment_locale_references(AutoDllLocaleInfo* locale) noexcept {
   ++locale->time_reference->reference_marker;
 }
 
+AutoDllLocaleInfo* default_locale_information(
+    const AutoDllThreadLocaleDependencies& hooks) noexcept {
+  if (hooks.default_locale_information == &default_locale_storage &&
+      native_image_is_mapped()) {
+    return *reinterpret_cast<AutoDllLocaleInfo**>(0x1000933CU);
+  }
+  return hooks.default_locale_information;
+}
+
 }  // namespace
 
 AutoDllThreadLocaleDependencies&
@@ -57,13 +78,13 @@ void reset_autodll_thread_locale_dependencies() noexcept {
 AutoDllLocaleInfo* __cdecl restore_autodll_thread_locale() noexcept {
   auto* record = dependencies.get_thread_record();
   auto* old_locale = record->locale_information;
-  if (old_locale == dependencies.default_locale_information) {
+  auto* const replacement = default_locale_information(dependencies);
+  if (old_locale == replacement) {
     return record->locale_information;
   }
 
   if (old_locale != nullptr) decrement_locale_references(old_locale);
 
-  auto* replacement = dependencies.default_locale_information;
   record->locale_information = replacement;
   increment_locale_references(replacement);
 

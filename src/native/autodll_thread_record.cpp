@@ -4,6 +4,7 @@
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_locale_release.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
 
@@ -18,6 +19,17 @@ namespace {
 constexpr auto kThreadRecordSize = 0x8CU;
 constexpr auto kNotEnoughThreadData = 0x10U;
 constexpr auto kDefaultExceptionRecords = 0x100090A0U;
+
+AutoDllLocaleTimeData default_locale_time_storage{};
+AutoDllLocaleInfo default_locale_storage{};
+
+struct DefaultLocaleStateInitializer {
+  DefaultLocaleStateInitializer() noexcept {
+    default_locale_storage.time_reference = &default_locale_time_storage;
+  }
+};
+
+DefaultLocaleStateInitializer default_locale_state_initializer{};
 
 void* __cdecl default_calloc_record(
     std::uint32_t count, std::uint32_t size) noexcept {
@@ -57,7 +69,7 @@ AutoDllThreadRecordReleaseDependencies make_default_release_dependencies() noexc
       &release_autodll_locale_information,
       reinterpret_cast<void*>(0x100090A0U),
       reinterpret_cast<std::uint32_t*>(0x1000A5E8U),
-      static_locale,
+      &default_locale_storage,
       static_locale,
   };
 }
@@ -92,7 +104,13 @@ void release_locale_reference(AutoDllThreadRecord* record) noexcept {
   decrement_reference(locale->category_marker);
   --locale->time_reference->reference_marker;
 
-  if (locale == release_dependencies.default_locale_information) return;
+  const auto* const default_locale =
+      release_dependencies.default_locale_information ==
+                  &default_locale_storage &&
+              native_image_is_mapped()
+          ? *reinterpret_cast<AutoDllLocaleInfo**>(0x1000933CU)
+          : release_dependencies.default_locale_information;
+  if (locale == default_locale) return;
   if (locale == release_dependencies.static_locale_information) return;
   if (locale->reference_count != 0U) return;
   release_dependencies.release_locale_information(locale);
