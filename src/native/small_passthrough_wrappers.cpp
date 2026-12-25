@@ -1,27 +1,41 @@
 #include <caocao/native/small_passthrough_wrappers.hpp>
 
+#include <caocao/native/campaign_transition_flow.hpp>
 #include <caocao/native/cd_audio_state.hpp>
 #include <caocao/native/composite_constructors.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/exit_dispatch.hpp>
 #include <caocao/native/micro_wrappers.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/sequence_object_lifecycle.hpp>
+#include <caocao/native/startup_window_text.hpp>
 
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall unavailable_method(void*, void*) noexcept {
-  return 0;
+std::uint32_t __cdecl render_campaign_transition_adapter() noexcept {
+  render_campaign_transition_flow();
+  return 0U;
 }
 
-std::uint32_t __cdecl unavailable_no_arg() noexcept {
-  return 0;
+std::uint32_t __cdecl render_action_window_text_adapter(
+    void* argument) noexcept {
+  render_action_window_text(static_cast<char*>(argument));
+  return 0U;
 }
 
-std::uint32_t __cdecl unavailable_pointer(void*) noexcept {
-  return 0;
+std::uint32_t __cdecl render_notice_window_text_adapter(
+    void* argument) noexcept {
+  render_notice_window_text(static_cast<char*>(argument));
+  return 0U;
+}
+
+std::uint32_t __fastcall destroy_sequence_storage_adapter(
+    void* receiver, void* unused_edx) noexcept {
+  destroy_sequence_storage(receiver, unused_edx);
+  return 0U;
 }
 
 std::uint32_t __cdecl exit_process_dispatch_adapter(
@@ -54,12 +68,12 @@ std::uint32_t __fastcall destroy_window_image_range_adapter(
 }
 
 constexpr SmallPassthroughWrapperDependencies kDefaultDependencies = {
-    &unavailable_no_arg,
-    &unavailable_pointer,
-    &unavailable_pointer,
+    &render_campaign_transition_adapter,
+    &render_action_window_text_adapter,
+    &render_notice_window_text_adapter,
     &exit_process_dispatch_adapter,
     &cleanup_subobject,
-    &unavailable_method,
+    &destroy_sequence_storage_adapter,
     &destroy_windows_object_adapter,
     &destroy_window_image_range_adapter,
     &terminate_cd_audio_adapter,
