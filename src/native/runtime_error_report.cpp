@@ -1,5 +1,6 @@
 #include <caocao/native/runtime_error_report.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/owner_message_box.hpp>
 
 #include <array>
@@ -22,6 +23,8 @@ constexpr std::size_t kRuntimeBufferSize = 0x1a8U;
 constexpr std::size_t kMessageOffset = 0x14U;
 constexpr std::size_t kProgramPathOffset = 0xb4U;
 constexpr std::size_t kMaximumPath = 0x104U;
+constexpr std::uintptr_t kNativeShutdownMode = 0x004BCCA0U;
+constexpr std::uintptr_t kNativeDiagnosticMode = 0x0048F324U;
 
 struct RuntimeErrorText {
   std::uint32_t identifier;
@@ -57,6 +60,27 @@ constexpr char kTruncationMarker[] = "...";
 
 std::uint32_t shutdown_mode_storage = 0U;
 std::uint32_t diagnostic_mode_storage = 2U;
+
+std::uint32_t& runtime_mode_storage(
+    std::uint32_t* configured, std::uint32_t* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& shutdown_mode_value(
+    std::uint32_t* configured) noexcept {
+  return runtime_mode_storage(
+      configured, &shutdown_mode_storage, kNativeShutdownMode);
+}
+
+std::uint32_t& diagnostic_mode_value(
+    std::uint32_t* configured) noexcept {
+  return runtime_mode_storage(
+      configured, &diagnostic_mode_storage, kNativeDiagnosticMode);
+}
 
 std::uint32_t __stdcall default_get_standard_handle(
     std::uint32_t selector) noexcept {
@@ -189,8 +213,10 @@ RuntimeErrorReportDependencies& runtime_error_report_dependencies() noexcept {
 }
 
 void reset_runtime_error_report_dependencies() noexcept {
-  shutdown_mode_storage = 0U;
-  diagnostic_mode_storage = 2U;
+  if (!native_image_is_mapped()) {
+    shutdown_mode_storage = 0U;
+    diagnostic_mode_storage = 2U;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -199,8 +225,10 @@ void __cdecl report_runtime_error(std::uint32_t identifier) noexcept {
   if (error == nullptr) return;
 
   auto& hooks = dependencies;
-  if (*hooks.shutdown_mode == 1U ||
-      (*hooks.shutdown_mode == 0U && *hooks.diagnostic_mode == 1U)) {
+  const auto shutdown_mode = shutdown_mode_value(hooks.shutdown_mode);
+  const auto diagnostic_mode = diagnostic_mode_value(hooks.diagnostic_mode);
+  if (shutdown_mode == 1U ||
+      (shutdown_mode == 0U && diagnostic_mode == 1U)) {
     write_standard_error(*error);
   } else if (identifier != 0xfcU) {
     show_standard_error(*error);

@@ -1,5 +1,7 @@
 #include <caocao/native/runtime_message_exit.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstdlib>
 
 #ifndef NOMINMAX
@@ -10,7 +12,18 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativeShutdownMode = 0x004BCCA0U;
+
 std::uint32_t shutdown_mode_storage = 0U;
+
+std::uint32_t& shutdown_mode_value(
+    std::uint32_t* configured) noexcept {
+  if (configured == &shutdown_mode_storage &&
+      native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeShutdownMode);
+  }
+  return *configured;
+}
 
 void __cdecl default_shutdown() noexcept {}
 
@@ -65,7 +78,7 @@ void reset_runtime_system_message_exit_dependencies() noexcept {
 void __cdecl terminate_with_runtime_message(
     std::uint32_t message) noexcept {
   auto& hooks = runtime_message_exit_dependencies();
-  if (*hooks.shutdown_mode == 1U) hooks.shutdown();
+  if (shutdown_mode_value(hooks.shutdown_mode) == 1U) hooks.shutdown();
   hooks.report_message(message);
   hooks.exit_process(0xFFU);
 }
@@ -73,7 +86,7 @@ void __cdecl terminate_with_runtime_message(
 void __cdecl terminate_with_system_message(
     std::uint32_t message) noexcept {
   auto& hooks = runtime_system_message_exit_dependencies();
-  if (*hooks.shutdown_mode == 1U) hooks.shutdown();
+  if (shutdown_mode_value(hooks.shutdown_mode) == 1U) hooks.shutdown();
   hooks.report_message(message);
   hooks.exit_process(0xFFU);
 }

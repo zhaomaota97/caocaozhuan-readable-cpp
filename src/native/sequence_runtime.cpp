@@ -4,6 +4,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_command_dispatch.hpp>
 #include <caocao/native/startup_heap.hpp>
@@ -27,8 +28,15 @@ constexpr std::array<std::uint8_t, 4> kSequenceMagic = {'E', 'E', 'X', 0};
 constexpr std::uint32_t kSequenceHeaderSize = 6U;
 constexpr std::uint32_t kEmptySequenceSize = 0x10U;
 constexpr std::uint32_t kDdeExecutionType = 0x4050U;
+constexpr std::uintptr_t kNativeDdeConversation = 0x00492F88U;
 
-void* current_dde_conversation = nullptr;
+void*& dde_conversation_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeDdeConversation);
+  }
+  static void* fallback = nullptr;
+  return fallback;
+}
 
 std::uint16_t load_u16(const void* address) noexcept {
   std::uint16_t value = 0;
@@ -86,14 +94,14 @@ std::uint8_t __cdecl default_count_area(
 }
 
 std::uint32_t __cdecl default_dde_available() noexcept {
-  return current_dde_conversation == nullptr ? 0U : 1U;
+  return dde_conversation_storage() == nullptr ? 0U : 1U;
 }
 
 void __cdecl default_dde_send(const char* payload) noexcept {
   (void)DdeClientTransaction(
       reinterpret_cast<LPBYTE>(const_cast<char*>(payload)),
       static_cast<DWORD>(lstrlenA(payload) + 1),
-      static_cast<HCONV>(current_dde_conversation), nullptr, 0,
+      static_cast<HCONV>(dde_conversation_storage()), nullptr, 0,
       kDdeExecutionType, 0xffffffffU, nullptr);
 }
 
@@ -126,11 +134,11 @@ void reset_sequence_runtime_dependencies() noexcept {
 }
 
 void set_sequence_dde_conversation(void* conversation) noexcept {
-  current_dde_conversation = conversation;
+  dde_conversation_storage() = conversation;
 }
 
 void* sequence_dde_conversation() noexcept {
-  return current_dde_conversation;
+  return dde_conversation_storage();
 }
 
 std::uint32_t __fastcall reload_sequence_entries(
