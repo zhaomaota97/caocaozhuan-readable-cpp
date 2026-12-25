@@ -21,7 +21,9 @@ if ($GameArguments -notcontains '--mute') {
 }
 
 $resolvedExecutable = (Resolve-Path -LiteralPath $Executable).Path
-Get-CimInstance Win32_Process -Filter "Name = 'caocao_remake.exe'" |
+$processName = [System.IO.Path]::GetFileNameWithoutExtension(
+    $resolvedExecutable)
+Get-CimInstance Win32_Process -Filter "Name = '$processName.exe'" |
     Where-Object { $_.ExecutablePath -eq $resolvedExecutable } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop }
 
