@@ -38,7 +38,7 @@ void __fastcall apply_quantity(
 constexpr ActionDialogSelectionDependencies kDefaultDependencies = {
     &select_action_dialog_entry_dependencies,
     &gate_vtable_20,
-    &update_fixed_rich_edit_bold,
+    &play_fixed_click_sound,
     &apply_affordability,
     &apply_quantity,
 };

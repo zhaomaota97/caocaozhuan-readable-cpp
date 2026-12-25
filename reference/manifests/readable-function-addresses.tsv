@@ -836,7 +836,7 @@ address	name
 0X004651F7	paint_action_panel
 0X00465225	validate_action_panel_capture
 0X004652B9	relay_action_panel_pointer
-0X00465392	update_fixed_rich_edit_bold
+0X00465392	play_fixed_click_sound
 0X00465453	rich_edit_choice_bias
 0X004664CB	show_layout_text_dialog
 0X0046677D	fill_action_dialog_records

@@ -64,25 +64,24 @@ inline std::uint32_t __fastcall record_lookup(
 }
 
 inline void __cdecl record_draw(
-    void* window, std::uint32_t action_index, std::uint8_t first,
-    std::uint8_t second) noexcept {
+    void* window, std::uint32_t action_index, std::uint32_t first,
+    std::uint32_t second) noexcept {
   context().trace += "draw=" +
       hex32(static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(window))) + ':' +
       hex32(action_index) + ':' +
-      hex32(static_cast<std::uint32_t>(first)) + ':' +
-      hex32(static_cast<std::uint32_t>(second)) + ';';
+      hex32(first) + ':' + hex32(second) + ';';
 }
 
 inline void __cdecl record_sound() noexcept {
   context().trace += "sound;";
 }
 
-inline std::uint32_t __fastcall record_availability(
-    void*, void*, std::int32_t action_index) noexcept {
+inline std::uint8_t __fastcall record_availability(
+    const void*, void*, std::uint32_t action_index) noexcept {
   context().trace += "available-check=" +
-      hex32(static_cast<std::uint32_t>(action_index)) + ';';
-  return context().vector->availability;
+      hex32(action_index) + ';';
+  return static_cast<std::uint8_t>(context().vector->availability);
 }
 
 inline std::intptr_t __stdcall record_end_dialog(

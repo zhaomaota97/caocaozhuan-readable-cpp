@@ -68,7 +68,7 @@ int main() {
   hooks.read_choice = &read_choice;
   hooks.send_message = &send_message;
 
-  update_fixed_rich_edit_bold();
+  play_fixed_click_sound();
   check(pointer_value(sound_state) == 0x004B69B0U);
   check(sound_value == 0);
 

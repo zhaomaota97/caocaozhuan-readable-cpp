@@ -7,11 +7,11 @@ namespace caocao::native {
 using ActionDialogCommandLookupEntry = std::uint32_t (__fastcall*)(
     void* object, void* unused_edx, std::int32_t action_index) noexcept;
 using ActionDialogCommandDrawEntry = void (__cdecl*)(
-    void* window, std::uint32_t action_index, std::uint8_t first,
-    std::uint8_t second) noexcept;
+    void* window, std::uint32_t action_index, std::uint32_t first,
+    std::uint32_t second) noexcept;
 using ActionDialogCommandSoundEntry = void (__cdecl*)() noexcept;
-using ActionDialogCommandAvailabilityEntry = std::uint32_t (__fastcall*)(
-    void* object, void* unused_edx, std::int32_t action_index) noexcept;
+using ActionDialogCommandAvailabilityEntry = std::uint8_t (__fastcall*)(
+    const void* object, void* unused_edx, std::uint32_t action_index) noexcept;
 
 struct ActionDialogCommandDependencies {
   ActionDialogCommandLookupEntry lookup_identity;

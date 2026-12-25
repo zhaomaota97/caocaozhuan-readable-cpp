@@ -193,7 +193,7 @@ std::uint8_t __cdecl capture_action_availability_subtract_invoke_slot_1(
 }
 
 std::uint32_t __fastcall capture_action_availability_special_invoke(
-    const void*, void*) noexcept {
+    void*, void*) noexcept {
   action_availability_events_capture_action_availability_special +=
       std::string(1, 's') + '=' + std::to_string(
           action_availability_special_capture_action_availability_special) + ';';
@@ -226,8 +226,8 @@ std::uint8_t __cdecl capture_action_availability_subtract_invoke_slot_2(
   return lhs > rhs ? static_cast<std::uint8_t>(lhs - rhs) : 0U;
 }
 
-void __cdecl capture_action_availability_update_invoke_slot_1(
-    void*, std::uint32_t unit_identity, std::uint8_t group,
+void __fastcall capture_action_availability_update_invoke_slot_1(
+    void*, void*, std::uint32_t unit_identity, std::uint8_t group,
     std::uint8_t code, std::int32_t enabled) noexcept {
   action_availability_events_capture_action_availability_special +=
       std::string(1, 'o') + '=' + std::to_string(unit_identity) + ',' +
@@ -252,8 +252,8 @@ std::uint8_t __cdecl capture_action_availability_random_invoke_slot_2(
       (action_availability_random_mask_capture_action_availability_random_slot_2 >> call) & 1U);
 }
 
-void __cdecl capture_action_availability_update_invoke_slot_2(
-    void*, std::uint32_t unit_identity, std::uint8_t group,
+void __fastcall capture_action_availability_update_invoke_slot_2(
+    void*, void*, std::uint32_t unit_identity, std::uint8_t group,
     std::uint8_t code, std::int32_t enabled) noexcept {
   action_availability_events_capture_action_availability_value +=
       std::string(1, 'o') + '=' + std::to_string(unit_identity) + ',' +

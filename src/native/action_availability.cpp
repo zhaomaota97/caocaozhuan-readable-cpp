@@ -1,5 +1,7 @@
 #include <caocao/native/action_availability.hpp>
 
+#include <caocao/native/action_adjacent_unit_effect.hpp>
+#include <caocao/native/action_commands.hpp>
 #include <caocao/native/action_range.hpp>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -75,37 +77,15 @@ std::uint8_t __fastcall default_test_mask(
                              mask);
 }
 
-std::uint32_t __fastcall default_special_action(
-    const void*, void*) noexcept {
-  return 0;
-}
-
-std::uint8_t __fastcall default_availability(
-    const void* unit_record, void*, std::uint32_t branch) noexcept {
-  return action_availability_value(unit_record, nullptr, branch);
-}
-
-std::uint8_t __cdecl default_random_below(std::uint32_t threshold) noexcept {
-  return random_less_than(threshold);
-}
-
-std::uint8_t __cdecl default_dispatch_saturating_subtract(
-    std::uint32_t first, std::uint32_t second) noexcept {
-  return byte_saturating_subtract(first, second);
-}
-
-void __cdecl default_update_action(void*, std::uint32_t, std::uint8_t,
-                                   std::uint8_t, std::int32_t) noexcept {}
-
 constexpr ActionAvailabilityDispatchDependencies
     kDefaultDispatchDependencies = {
         &default_configuration_type,
         &default_test_mask,
-        &default_special_action,
-        &default_availability,
-        &default_random_below,
-        &default_dispatch_saturating_subtract,
-        &default_update_action,
+        &animate_action_adjacent_unit_effect,
+        &action_availability_value,
+        &random_less_than,
+        &byte_saturating_subtract,
+        &apply_action_command,
 };
 
 ActionAvailabilityDispatchDependencies dispatch_dependencies =
@@ -237,22 +217,25 @@ void __fastcall add_available_actions(
 
   const auto* const bytes = static_cast<const std::uint8_t*>(unit_record);
   if (bytes[0x1e] != 0U &&
-      hooks.special_action(unit_record, nullptr) != 0U) {
-    hooks.update_action(&update_context, field_u32_add_available_actions(unit_record), 6U,
-                        0x9eU, 1);
+      hooks.special_action(const_cast<void*>(unit_record), nullptr) != 0U) {
+    hooks.update_action(&update_context, nullptr,
+                        field_u32_add_available_actions(unit_record), 6U, 0x9eU,
+                        1);
     return;
   }
 
   const auto availability = hooks.availability(unit_record, nullptr, 1U);
   if (hooks.test_mask(unit_record, nullptr, 2U) != 0U &&
       hooks.random_below(availability) != 0U) {
-    hooks.update_action(&update_context, field_u32_add_available_actions(unit_record), 6U,
-                        0x82U, 1);
+    hooks.update_action(&update_context, nullptr,
+                        field_u32_add_available_actions(unit_record), 6U, 0x82U,
+                        1);
   }
   if (hooks.test_mask(unit_record, nullptr, 4U) != 0U &&
       hooks.random_below(availability) != 0U) {
-    hooks.update_action(&update_context, field_u32_add_available_actions(unit_record), 6U,
-                        0x84U, 1);
+    hooks.update_action(&update_context, nullptr,
+                        field_u32_add_available_actions(unit_record), 6U, 0x84U,
+                        1);
   }
   if (hooks.test_mask(unit_record, nullptr, 8U) != 0U) {
     auto should_add = availability == 0x64U;
@@ -267,14 +250,16 @@ void __fastcall add_available_actions(
       should_add = hooks.random_below(threshold) != 0U;
     }
     if (should_add) {
-      hooks.update_action(&update_context, field_u32_add_available_actions(unit_record), 6U,
+      hooks.update_action(&update_context, nullptr,
+                          field_u32_add_available_actions(unit_record), 6U,
                           0x88U, 1);
     }
   }
   if (hooks.test_mask(unit_record, nullptr, 0x10U) != 0U &&
       hooks.random_below(availability) != 0U) {
-    hooks.update_action(&update_context, field_u32_add_available_actions(unit_record), 6U,
-                        0x90U, 1);
+    hooks.update_action(&update_context, nullptr,
+                        field_u32_add_available_actions(unit_record), 6U, 0x90U,
+                        1);
   }
 }
 
@@ -296,11 +281,13 @@ void __fastcall cycle_unit_action_slots(
       if (state < 2U) {
         bytes[0x18U + slot] = static_cast<std::uint8_t>(state + 1U);
       } else if (state == 4U && hooks.random_below(low_availability) != 0U) {
-        hooks.update_action(&update_context, field_u32_add_available_actions(unit_record),
+        hooks.update_action(&update_context, nullptr,
+                            field_u32_add_available_actions(unit_record),
                             static_cast<std::uint8_t>(slot), 3U, 1);
       } else if (state == 2U &&
                  hooks.random_below(high_availability) != 0U) {
-        hooks.update_action(&update_context, field_u32_add_available_actions(unit_record),
+        hooks.update_action(&update_context, nullptr,
+                            field_u32_add_available_actions(unit_record),
                             static_cast<std::uint8_t>(slot), 3U, 1);
       }
     } else {

@@ -142,7 +142,7 @@ void __fastcall default_release(void* receiver, void*) noexcept {
 }
 
 constexpr ActionRecordValidationDependencies kDefaultDependencies = {
-    &update_fixed_rich_edit_bold,
+    &play_fixed_click_sound,
     &default_measure,
     &default_current,
     &default_band,

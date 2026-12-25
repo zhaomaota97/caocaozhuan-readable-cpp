@@ -25,7 +25,7 @@ std::uint32_t __fastcall default_gate_vtable_20(
 }
 
 void __fastcall default_play_click_sound(void*, void*) noexcept {
-  update_fixed_rich_edit_bold();
+  play_fixed_click_sound();
 }
 
 std::uint32_t __fastcall default_confirm_mode_zero(

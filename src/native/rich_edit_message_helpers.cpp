@@ -88,7 +88,7 @@ void reset_rich_edit_message_dependencies() noexcept {
   dependencies = kDefaultDependencies;
 }
 
-void __cdecl update_fixed_rich_edit_bold() noexcept {
+void __cdecl play_fixed_click_sound() noexcept {
   auto& hooks = rich_edit_message_dependencies();
   hooks.play_forced_sound(address_pointer(kFixedSoundState), nullptr, 0);
 }

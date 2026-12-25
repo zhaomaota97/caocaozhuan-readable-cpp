@@ -8643,6 +8643,12 @@ if(BUILD_TESTING)
   add_test(NAME action_dialog_commands
     COMMAND action_dialog_commands_test)
 
+  add_executable(action_availability_defaults_test
+    tests/action_availability_defaults_test.cpp)
+  target_link_libraries(action_availability_defaults_test PRIVATE caocao_core)
+  add_test(NAME action_availability_defaults
+    COMMAND action_availability_defaults_test)
+
   add_executable(action_dialog_runtime_test
     tests/action_dialog_runtime_test.cpp)
   target_link_libraries(action_dialog_runtime_test PRIVATE caocao_core)

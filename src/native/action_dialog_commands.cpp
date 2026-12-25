@@ -1,6 +1,8 @@
 #include <caocao/native/action_dialog_commands.hpp>
 
+#include <caocao/native/action_availability.hpp>
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/dialog_stack.hpp>
 #include <caocao/native/rich_edit_message_helpers.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 
@@ -11,29 +13,11 @@
 namespace caocao::native {
 namespace {
 
-std::uint32_t __fastcall default_lookup_identity(
-    void* object, void*, std::int32_t action_index) noexcept {
-  return lookup_action_record(object, nullptr, action_index);
-}
-
-void __cdecl default_draw_action_image(
-    void*, std::uint32_t, std::uint8_t, std::uint8_t) noexcept {
-}
-
-void __cdecl default_play_click_sound() noexcept {
-  update_fixed_rich_edit_bold();
-}
-
-std::uint32_t __fastcall default_availability(
-    void*, void*, std::int32_t) noexcept {
-  return 0U;
-}
-
 constexpr ActionDialogCommandDependencies kDefaultDependencies = {
-    &default_lookup_identity,
-    &default_draw_action_image,
-    &default_play_click_sound,
-    &default_availability,
+    &lookup_action_record,
+    &open_row_dialog,
+    &play_fixed_click_sound,
+    &action_availability_value,
 };
 
 ActionDialogCommandDependencies dependencies = kDefaultDependencies;

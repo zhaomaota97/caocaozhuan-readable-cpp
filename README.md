@@ -103,6 +103,15 @@ explicitly present in the recovered native switch to their readable handlers.
 Commands absent from that switch retain the native out-of-range result, and the
 focused dispatcher, sequence-runtime and action-status-selection tests pass.
 
+The action-dialog and action-availability production defaults now call their
+verified native behaviours directly. Action rows open through the recovered
+row dialog, action images use the original 32-bit argument boundary, the fixed
+click sound is no longer misrouted through the RichEdit helper, availability is
+read from the unit action record, and adjacent-unit effects and action-command
+updates reach their recovered implementations. Focused default-wiring tests
+guard every connection; the complete translated binary remains pending on the
+separate end-to-end acceptance gates.
+
 The first `AutoDLL.dll` suite contains thirty-two native snapshots covering
 the indexed lock acquisition and release paths, dynamic lock-slot creation,
 twelve fixed-slot release wrappers, runtime-handle closure, complete lock-table

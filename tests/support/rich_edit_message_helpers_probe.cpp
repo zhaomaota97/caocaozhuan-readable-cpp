@@ -107,7 +107,7 @@ int main(int argc, char** argv) {
       events.clear();
       std::uint32_t result = 0;
       if (vector.operation == 0x00465392U) {
-        update_fixed_rich_edit_bold();
+        play_fixed_click_sound();
       } else if (vector.operation == 0x00465453U) {
         result = static_cast<std::uint32_t>(rich_edit_choice_bias(
             object, nullptr, vector.index));

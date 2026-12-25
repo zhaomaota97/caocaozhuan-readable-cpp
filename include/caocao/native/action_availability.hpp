@@ -15,14 +15,14 @@ using ActionAvailabilityConfigurationEntry = std::uint8_t(__fastcall*)(
 using ActionAvailabilityMaskEntry = std::uint8_t(__fastcall*)(
     const void* unit_record, void* unused_edx, std::uint32_t mask) noexcept;
 using ActionAvailabilitySpecialEntry = std::uint32_t(__fastcall*)(
-    const void* unit_record, void* unused_edx) noexcept;
+    void* unit_record, void* unused_edx) noexcept;
 using ActionAvailabilityValueEntry = std::uint8_t(__fastcall*)(
     const void* unit_record, void* unused_edx,
     std::uint32_t branch) noexcept;
 using ActionAvailabilityRandomEntry = std::uint8_t(__cdecl*)(
     std::uint32_t threshold) noexcept;
-using ActionAvailabilityUpdateEntry = void(__cdecl*)(
-    void* context, std::uint32_t unit_identity, std::uint8_t group,
+using ActionAvailabilityUpdateEntry = void(__fastcall*)(
+    void* context, void* unused_edx, std::uint32_t unit_identity, std::uint8_t group,
     std::uint8_t code, std::int32_t enabled) noexcept;
 using ActionClassPredicateEntry = std::uint32_t(__fastcall*)(
     const void* object, void* unused_edx) noexcept;

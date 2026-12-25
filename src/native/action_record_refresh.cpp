@@ -18,7 +18,7 @@ namespace {
 
 void __fastcall default_reset_selection_state(void* receiver, void*) noexcept {
   (void)receiver;
-  update_fixed_rich_edit_bold();
+  play_fixed_click_sound();
 }
 
 void* __fastcall default_resolve_selected_record(

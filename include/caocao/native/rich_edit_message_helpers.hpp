@@ -23,7 +23,7 @@ void reset_rich_edit_message_dependencies() noexcept;
 
 // Play sound zero through the forced direct-sound
 // wrapper using the fixed native sound state at 0x004B69B0.
-void __cdecl update_fixed_rich_edit_bold() noexcept;
+void __cdecl play_fixed_click_sound() noexcept;
 
 // Map a dword choice in the array at object offset
 // 0x18 through RichEdit message 0x1011 and add the native per-choice bias.
