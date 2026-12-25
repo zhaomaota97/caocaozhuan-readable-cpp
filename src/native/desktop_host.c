@@ -599,17 +599,24 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     GhidraSetAudioMuted(mute_audio);
     if (!release_bootstrap_executable()) ExitProcess(HostExitImage);
     memset(&image, 0, sizeof(image));
-    image_module = load_native_module_image(native_dir, &image);
-    if (image_module != NULL) {
-        resource_module = image_module;
-    } else if (!load_native_image(image_path, &image)) {
+    /* Use the canonical section-mapped image. The loader-mapped executable
+       remains owned by the Windows loader and may be unmapped while the
+       readable runtime is still using its fixed-base data holders. */
+    if (!load_native_image(image_path, &image)) {
         ExitProcess(HostExitImage);
-    } else {
-        resource_module = load_native_resource_module(native_dir);
     }
+    /* A code image loaded with DONT_RESOLVE_DLL_REFERENCES is not a reliable
+       HINSTANCE for modern Win32 resource APIs. Load resources separately. */
+    resource_module = load_native_resource_module(native_dir);
     if (resource_module == NULL) {
         VirtualFree(image.base, 0, MEM_RELEASE);
         ExitProcess(HostExitImage);
+    }
+    if (trace) {
+        fprintf(stderr, "native-modules image=%p resource=%p error=%lu\n",
+                (void *)image_module, (void *)resource_module,
+                (unsigned long)GetLastError());
+        fflush(stderr);
     }
     if (!bind_imports(&image, native_dir)) {
         result = HostExitImports;
@@ -631,10 +638,12 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
             }
         }
     }
+    if (resource_module != NULL && resource_module != image_module) {
+        FreeLibrary(resource_module);
+    }
     if (image_module != NULL) {
         FreeLibrary(image_module);
     } else {
-        FreeLibrary(resource_module);
         VirtualFree(image.base, 0, MEM_RELEASE);
     }
     if (trace_handler != NULL) {

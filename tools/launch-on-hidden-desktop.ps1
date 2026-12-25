@@ -59,6 +59,7 @@ public static class HiddenDesktopLauncher {
     private const uint CREATE_NEW_PROCESS_GROUP = 0x00000200;
     private const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     private const uint CREATE_NO_WINDOW = 0x08000000;
+    private const uint BELOW_NORMAL_PRIORITY_CLASS = 0x00004000;
     private const uint STARTF_USESTDHANDLES = 0x00000100;
     private const uint HANDLE_FLAG_INHERIT = 0x00000001;
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
@@ -103,6 +104,8 @@ public static class HiddenDesktopLauncher {
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetPriorityClass(IntPtr process, uint priorityClass);
+    [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GetStdHandle(int handleType);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool SetHandleInformation(
@@ -138,6 +141,13 @@ public static class HiddenDesktopLauncher {
         if (!created) {
             throw new Win32Exception(
                 Marshal.GetLastWin32Error(), "CreateProcess failed");
+        }
+        if (!SetPriorityClass(process.hProcess, BELOW_NORMAL_PRIORITY_CLASS)) {
+            int error = Marshal.GetLastWin32Error();
+            CloseHandle(process.hThread);
+            CloseHandle(process.hProcess);
+            throw new Win32Exception(
+                error, "SetPriorityClass failed");
         }
         CloseHandle(process.hThread);
         CloseHandle(process.hProcess);

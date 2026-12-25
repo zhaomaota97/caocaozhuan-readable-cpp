@@ -1,5 +1,7 @@
 #include <caocao/native/direct_sound.hpp>
 
+#include <caocao/native/audio_output.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -25,6 +27,7 @@ constexpr std::uint32_t kRetryTicks = 6U;
 
 std::int32_t __stdcall default_play_sound(
     const char* sound, std::uint32_t flags) noexcept {
+  if (is_audio_output_muted()) return 1;
   return ::sndPlaySoundA(sound, flags);
 }
 

@@ -1,6 +1,7 @@
 #include <caocao/native/game_globals.hpp>
 
 #include <caocao/native/ansi_string_case_mapping.hpp>
+#include <caocao/native/audio_output.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/game_status.hpp>
@@ -33,6 +34,7 @@ namespace {
 std::uint32_t __stdcall system_mci_send_command(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept {
+  if (is_audio_output_muted()) return 0;
   return static_cast<std::uint32_t>(::mciSendCommandA(
       static_cast<MCIDEVICEID>(device), message,
       static_cast<DWORD_PTR>(flags),
