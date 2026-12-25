@@ -1,6 +1,7 @@
 #include <caocao/native/startup_command_line.hpp>
 
 #include <caocao/native/command_line_tokenizer.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/runtime_message_exit.hpp>
 #include <caocao/native/startup_heap.hpp>
 
@@ -16,12 +17,17 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kModulePathCapacity = 0x104U;
+constexpr std::uintptr_t kNativeCommandLine = 0x004BD888U;
+constexpr std::uintptr_t kNativeModulePath = 0x004BCC84U;
+constexpr std::uintptr_t kNativeModulePathBuffer = 0x004BCCD8U;
+constexpr std::uintptr_t kNativeArgumentVector = 0x004BCC6CU;
+constexpr std::uintptr_t kNativeArgumentCount = 0x004BCC68U;
 
-char* command_line_storage = nullptr;
-std::array<char, kModulePathCapacity> module_path_storage{};
-char* module_path_pointer_storage = nullptr;
-char** argument_vector_storage = nullptr;
-int argument_count_storage = 0;
+char* private_command_line = nullptr;
+std::array<char, kModulePathCapacity> private_module_path{};
+char* private_module_path_pointer = nullptr;
+char** private_argument_vector = nullptr;
+int private_argument_count = 0;
 
 char* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<char*>(static_cast<std::uintptr_t>(address));
@@ -37,20 +43,28 @@ std::uint32_t __cdecl default_allocate(std::uint32_t size) noexcept {
   return allocate_heap_block_main(size);
 }
 
-const StartupCommandLineDependencies kDefaultDependencies = {
-    &default_get_module_file_name,
-    &tokenize_native_command_line,
-    &default_allocate,
-    &terminate_with_runtime_message,
-    &command_line_storage,
-    &module_path_pointer_storage,
-    module_path_storage.data(),
-    kModulePathCapacity,
-    &argument_vector_storage,
-    &argument_count_storage,
-};
+StartupCommandLineDependencies make_default_dependencies() noexcept {
+  const bool native = native_image_is_mapped();
+  return {
+      &default_get_module_file_name,
+      &tokenize_native_command_line,
+      &default_allocate,
+      &terminate_with_runtime_message,
+      native ? reinterpret_cast<char**>(kNativeCommandLine)
+             : &private_command_line,
+      native ? reinterpret_cast<char**>(kNativeModulePath)
+             : &private_module_path_pointer,
+      native ? reinterpret_cast<char*>(kNativeModulePathBuffer)
+             : private_module_path.data(),
+      kModulePathCapacity,
+      native ? reinterpret_cast<char***>(kNativeArgumentVector)
+             : &private_argument_vector,
+      native ? reinterpret_cast<int*>(kNativeArgumentCount)
+             : &private_argument_count,
+  };
+}
 
-StartupCommandLineDependencies dependencies = kDefaultDependencies;
+StartupCommandLineDependencies dependencies = make_default_dependencies();
 
 }  // namespace
 
@@ -59,12 +73,12 @@ StartupCommandLineDependencies& startup_command_line_dependencies() noexcept {
 }
 
 void reset_startup_command_line_dependencies() noexcept {
-  command_line_storage = nullptr;
-  module_path_storage.fill('\0');
-  module_path_pointer_storage = nullptr;
-  argument_vector_storage = nullptr;
-  argument_count_storage = 0;
-  dependencies = kDefaultDependencies;
+  private_command_line = nullptr;
+  private_module_path.fill('\0');
+  private_module_path_pointer = nullptr;
+  private_argument_vector = nullptr;
+  private_argument_count = 0;
+  dependencies = make_default_dependencies();
 }
 
 void set_startup_command_line(char* command) noexcept {

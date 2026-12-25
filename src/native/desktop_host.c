@@ -10,6 +10,8 @@
 
 void GhidraSetNativeImageBase(void *base);
 void GhidraSetNativeResourceModule(HMODULE module);
+void GhidraSetNativeModulePath(const char *module_path);
+void GhidraSetNativeCommandLine(const char *command_line);
 void GhidraSetNativeTrace(int enabled);
 void GhidraSetAudioMuted(int muted);
 void crt_program_entry(void);
@@ -677,7 +679,9 @@ static int bind_imports(NativeImage *image, const char *native_dir)
 
 static int parse_options(int argc, char **argv, int *start, int *pause_before_start,
                          int *trace, int *mute_audio,
-                         const char **native_dir, const char **image_path)
+                         const char **native_dir,
+                         const char **game_command_line,
+                         const char **image_path)
 {
     char mute_environment[8];
     int index;
@@ -689,6 +693,7 @@ static int parse_options(int argc, char **argv, int *start, int *pause_before_st
                       sizeof(mute_environment)) != 0 &&
                   strcmp(mute_environment, "0") != 0;
     *native_dir = NULL;
+    *game_command_line = NULL;
     *image_path = NULL;
     for (index = 1; index < argc; ++index) {
         if (strcmp(argv[index], "--start") == 0) {
@@ -702,6 +707,9 @@ static int parse_options(int argc, char **argv, int *start, int *pause_before_st
         } else if (strcmp(argv[index], "--native-dir") == 0) {
             if (++index >= argc) return 0;
             *native_dir = argv[index];
+        } else if (strcmp(argv[index], "--game-command-line") == 0) {
+            if (++index >= argc) return 0;
+            *game_command_line = argv[index];
         } else if (argv[index][0] == '-') {
             report_error("unknown option", argv[index]);
             return 0;
@@ -746,6 +754,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
 {
     NativeImage image;
     const char *native_dir;
+    const char *game_command_line;
     const char *image_path;
     int start;
     int pause_before_start;
@@ -754,16 +763,29 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     HMODULE resource_module = NULL;
     HMODULE image_module = NULL;
     PVOID trace_handler = NULL;
+    char native_module_path[MAX_PATH] = {0};
+    int native_module_path_length;
     int result = HostExitOk;
 
     if (!parse_options(argc, argv, &start, &pause_before_start, &trace,
                        &mute_audio,
-                       &native_dir, &image_path)) {
+                       &native_dir, &game_command_line, &image_path)) {
         fputs("usage: caocao_remake IMAGE.bin "
               "[--native-dir DIR] [--pause-before-start] [--trace] "
-              "[--mute] [--start]\n",
+              "[--game-command-line COMMAND] [--mute] [--start]\n",
               stderr);
         ExitProcess(HostExitUsage);
+    }
+    if (native_dir != NULL) {
+        native_module_path_length = _snprintf_s(
+            native_module_path, sizeof(native_module_path), _TRUNCATE,
+            "%s\\Ekd5.exe", native_dir);
+        if (native_module_path_length < 0) {
+            report_error(
+                "cannot construct the native executable path",
+                native_dir);
+            ExitProcess(HostExitImage);
+        }
     }
     if (trace) {
         trace_handler = AddVectoredExceptionHandler(
@@ -792,6 +814,8 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
                 (unsigned long)GetLastError());
         fflush(stderr);
     }
+    GhidraSetNativeModulePath(native_module_path);
+    GhidraSetNativeCommandLine(game_command_line);
     if (!bind_imports(&image, native_dir)) {
         result = HostExitImports;
     } else if (!enter_native_directory(native_dir)) {
@@ -801,6 +825,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
            address of this host executable. */
         GhidraSetNativeImageBase(image.base);
         GhidraSetNativeResourceModule(resource_module);
+        GhidraSetNativeCommandLine(game_command_line);
         GhidraSetNativeTrace(trace);
         (void)SetUnhandledExceptionFilter(NULL);
         if (pause_before_start) Sleep(10000);

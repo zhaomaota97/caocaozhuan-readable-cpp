@@ -148,6 +148,11 @@ inline void GhidraSetNativeResourceModule(HMODULE module)
     GhidraNativeResourceModule = module;
 }
 
+inline void GhidraSetNativeModulePath(const char *module_path)
+{
+    (void)module_path;
+}
+
 inline HMODULE GhidraGetModuleHandleA(LPCSTR name)
 {
     HMODULE module = GetModuleHandleA(name);
