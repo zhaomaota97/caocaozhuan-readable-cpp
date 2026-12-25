@@ -336,5 +336,22 @@ int main() {
     expect_equal(renderer_palette.draw_palette_block[offset],
                  direct_palette[offset]);
   }
+
+  std::array<std::uint8_t, 18U * 8U> overlapping_palette{};
+  for (std::size_t offset = 0; offset < overlapping_palette.size(); ++offset) {
+    overlapping_palette[offset] = static_cast<std::uint8_t>(
+        offset * 7U + 0x3bU);
+  }
+  expand_draw_palette(0U, 18, overlapping_palette.data());
+  const auto after_overlap_expand = renderer_setup_snapshot();
+  for (std::size_t offset = 0; offset < 16U; ++offset) {
+    expect_equal(after_overlap_expand.text_metrics[offset],
+                 overlapping_palette[0x80U + offset]);
+  }
+  for (std::size_t offset = 16U;
+       offset < after_overlap_expand.text_metrics.size(); ++offset) {
+    expect_equal(after_overlap_expand.text_metrics[offset],
+                 metrics_before_palette_expand[offset]);
+  }
   return 0;
 }

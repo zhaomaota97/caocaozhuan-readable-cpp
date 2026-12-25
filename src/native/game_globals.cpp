@@ -107,6 +107,7 @@ alignas(4) std::array<std::uint8_t, 0x30> configuration_state_bytes{
 constexpr std::uintptr_t kNativeFixedSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kNativeConfigurationState = 0x004B0770U;
 constexpr std::uintptr_t kNativeAviMciDevice = 0x00497AE0U;
+constexpr std::uintptr_t kNativeSelectedStatusObjectCount = 0x00498074U;
 
 std::array<std::uint32_t, 2>& fixed_sound_storage() noexcept {
   if (native_image_is_mapped()) {
@@ -129,6 +130,14 @@ std::uint16_t& avi_mci_device_storage() noexcept {
     return *reinterpret_cast<std::uint16_t*>(kNativeAviMciDevice);
   }
   return global_set_avi_mci_device;
+}
+
+std::uint16_t& selected_status_object_count_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint16_t*>(
+        kNativeSelectedStatusObjectCount);
+  }
+  return global_clear_initialization_globals_slot_3;
 }
 std::uint8_t global_global_state_snapshot_slot_1 = 0x5aU;
 std::uint8_t global_global_state_snapshot_slot_2 = 0x5aU;
@@ -268,7 +277,6 @@ constexpr std::size_t kPreRendererStateSize = 0x38U;
 std::array<std::uint8_t, kPreRendererStateSize> pre_renderer_state{};
 constexpr std::uint32_t kTextMetricsBase = 0x004bd0e0U;
 constexpr std::size_t kTextMetricsSize = 0x38U;
-std::array<std::uint8_t, kTextMetricsSize> text_metrics{};
 
 constexpr std::uint32_t kSurfaceWindowBase = 0x004bbe80U;
 constexpr std::size_t kSurfaceWindowSize = 0x100U;
@@ -281,6 +289,13 @@ std::array<std::uint8_t, kClipBssSize> clip_bss{};
 constexpr std::uint32_t kDrawPaletteBase = 0x004bd060U;
 constexpr std::size_t kDrawPaletteSize = 0xC0U;
 std::array<std::uint8_t, kDrawPaletteSize> draw_palette_block{};
+
+constexpr std::size_t kTextMetricsOffset = kTextMetricsBase - kDrawPaletteBase;
+static_assert(kTextMetricsOffset + kTextMetricsSize <= kDrawPaletteSize);
+
+std::uint8_t* text_metrics_data() noexcept {
+  return draw_palette_block.data() + kTextMetricsOffset;
+}
 
 constexpr std::uint32_t kTextConversionBlockBase = 0x004bcde8U;
 constexpr std::size_t kTextConversionBlockSize = 0x101U;
@@ -468,19 +483,6 @@ void write_draw_palette_u32(std::uint32_t address,
   if (!draw_palette_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kDrawPaletteBase);
   std::memcpy(draw_palette_block.data() + offset, &value, sizeof(value));
-}
-
-void copy_text_metrics_to_draw_palette() noexcept {
-  constexpr std::size_t kOffset = 0x80;
-  static_assert(kOffset + kTextMetricsSize == 0xB8);
-  std::memcpy(draw_palette_block.data() + kOffset, text_metrics.data(),
-              text_metrics.size());
-}
-
-void copy_draw_palette_to_text_metrics() noexcept {
-  constexpr std::size_t kOffset = 0x80;
-  std::memcpy(text_metrics.data(), draw_palette_block.data() + kOffset,
-              text_metrics.size());
 }
 
 const BuiltInCodePage* find_built_in_code_page(
@@ -848,15 +850,15 @@ std::uint8_t random_less_than(std::uint32_t threshold) noexcept {
 void clear_initialization_globals() noexcept {
   global_clear_initialization_globals_slot_1 = 0;
   global_clear_initialization_globals_slot_2 = 0;
-  global_clear_initialization_globals_slot_3 = 0;
+  selected_status_object_count_storage() = 0;
 }
 
 std::uint16_t selected_status_object_count() noexcept {
-  return global_clear_initialization_globals_slot_3;
+  return selected_status_object_count_storage();
 }
 
 void set_selected_status_object_count(std::uint16_t count) noexcept {
-  global_clear_initialization_globals_slot_3 = count;
+  selected_status_object_count_storage() = count;
 }
 
 void set_status_action_mask(std::uint32_t mask) noexcept {
@@ -1369,8 +1371,7 @@ std::uint32_t rebuild_renderer_surfaces() noexcept {
       0x004ba218U,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
           select_object(main_dc, font))));
-  get_get_text_metrics_entry()(main_dc, text_metrics.data());
-  copy_text_metrics_to_draw_palette();
+  get_get_text_metrics_entry()(main_dc, text_metrics_data());
   release_device_context(window, screen_dc);
 
   std::array<std::uint8_t, 0x94> version{};
@@ -3499,8 +3500,8 @@ RendererSetupSnapshot renderer_setup_snapshot() noexcept {
   }
   std::memcpy(snapshot.pre_renderer_state.data(),
               pre_renderer_state.data(), pre_renderer_state.size());
-  std::memcpy(snapshot.text_metrics.data(), text_metrics.data(),
-              text_metrics.size());
+  std::memcpy(snapshot.text_metrics.data(), text_metrics_data(),
+              snapshot.text_metrics.size());
   return snapshot;
 }
 
@@ -3578,7 +3579,6 @@ void expand_palette_bitmask(std::uint32_t bits) noexcept {
 
 void reset_differential_draw_palette_state() noexcept {
   draw_palette_block.fill(0);
-  copy_draw_palette_to_text_metrics();
   global_fill_surface_pattern_rectangle = 0;
 }
 
@@ -3698,7 +3698,8 @@ void set_differential_global_value(std::uint32_t address,
     return;
   }
   if (address == 0x00498074U) {
-    global_clear_initialization_globals_slot_3 = static_cast<std::uint16_t>(value);
+    selected_status_object_count_storage() =
+        static_cast<std::uint16_t>(value);
     return;
   }
   if ((address >= 0x00498060U && address < 0x0049806fU) ||
@@ -3762,13 +3763,11 @@ void set_differential_global_value(std::uint32_t address,
   if (address >= kTextMetricsBase &&
       address - kTextMetricsBase <= kTextMetricsSize - sizeof(value)) {
     const auto offset = static_cast<std::size_t>(address - kTextMetricsBase);
-    std::memcpy(text_metrics.data() + offset, &value, sizeof(value));
-    copy_text_metrics_to_draw_palette();
+    std::memcpy(text_metrics_data() + offset, &value, sizeof(value));
     return;
   }
   if (draw_palette_contains(address, sizeof(value))) {
     write_draw_palette_u32(address, value);
-    copy_draw_palette_to_text_metrics();
     return;
   }
   switch (address) {
@@ -3933,7 +3932,7 @@ std::uint8_t* differential_global_object_dispatch_action_command(
 
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_window_proc_slot_1), global_clear_global_slot_1, global_next_random, global_exchange_global,
-          global_clear_initialization_globals_slot_1, global_set_differential_global_value_slot_1, global_clear_initialization_globals_slot_2, global_clear_initialization_globals_slot_3, global_consume_global,
+          global_clear_initialization_globals_slot_1, global_set_differential_global_value_slot_1, global_clear_initialization_globals_slot_2, selected_status_object_count_storage(), global_consume_global,
           avi_mci_device_storage(), global_clear_global_slot_2, global_clear_global_slot_3, global_clear_global_slot_4,
           fixed_sound_storage()[0], fixed_sound_storage()[1],
           read_global_pulse_status_mask(),
