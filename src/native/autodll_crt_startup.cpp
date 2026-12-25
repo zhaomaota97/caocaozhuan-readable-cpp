@@ -13,6 +13,7 @@
 #include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/autodll_thread_initialization.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstring>
 
@@ -25,6 +26,15 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kThreadRecordSize = 0x8CU;
+constexpr std::uintptr_t kNativeStartupReferenceCount = 0x1000A120U;
+constexpr std::uintptr_t kNativeEnvironmentStrings = 0x1000A124U;
+constexpr std::uintptr_t kNativePlatformType = 0x1000A138U;
+constexpr std::uintptr_t kNativeEncodedBuild = 0x1000A13CU;
+constexpr std::uintptr_t kNativeComposedVersion = 0x1000A140U;
+constexpr std::uintptr_t kNativeMajorVersion = 0x1000A144U;
+constexpr std::uintptr_t kNativeMinorVersion = 0x1000A148U;
+constexpr std::uintptr_t kNativeShutdownState = 0x1000A174U;
+constexpr std::uintptr_t kNativeCommandLine = 0x1000A954U;
 
 std::uint32_t default_platform_type = 0U;
 std::uint32_t default_major_version = 0U;
@@ -35,6 +45,61 @@ char* default_command_line = nullptr;
 char* default_environment_strings = nullptr;
 std::int32_t default_startup_reference_count = 0;
 std::uint32_t default_shutdown_notification_state = 0U;
+
+template <typename T>
+T& startup_state_value(
+    T* configured, T* fallback, std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(native_address);
+  }
+  return *configured;
+}
+
+std::uint32_t& platform_type_value(std::uint32_t* configured) noexcept {
+  return startup_state_value(configured, &default_platform_type,
+                             kNativePlatformType);
+}
+
+std::uint32_t& major_version_value(std::uint32_t* configured) noexcept {
+  return startup_state_value(configured, &default_major_version,
+                             kNativeMajorVersion);
+}
+
+std::uint32_t& minor_version_value(std::uint32_t* configured) noexcept {
+  return startup_state_value(configured, &default_minor_version,
+                             kNativeMinorVersion);
+}
+
+std::uint32_t& encoded_build_value(std::uint32_t* configured) noexcept {
+  return startup_state_value(configured, &default_encoded_build,
+                             kNativeEncodedBuild);
+}
+
+std::uint32_t& composed_version_value(std::uint32_t* configured) noexcept {
+  return startup_state_value(configured, &default_composed_version,
+                             kNativeComposedVersion);
+}
+
+char*& command_line_value(char** configured) noexcept {
+  return startup_state_value(configured, &default_command_line,
+                             kNativeCommandLine);
+}
+
+char*& environment_strings_value(char** configured) noexcept {
+  return startup_state_value(configured, &default_environment_strings,
+                             kNativeEnvironmentStrings);
+}
+
+std::int32_t& startup_reference_count_value(
+    std::int32_t* configured) noexcept {
+  return startup_state_value(configured, &default_startup_reference_count,
+                             kNativeStartupReferenceCount);
+}
+
+std::uint32_t& shutdown_state_value(std::uint32_t* configured) noexcept {
+  return startup_state_value(configured, &default_shutdown_notification_state,
+                             kNativeShutdownState);
+}
 
 std::int32_t __stdcall default_query_version(
     AutoDllVersionInformation* information) noexcept {
@@ -126,14 +191,18 @@ std::int32_t initialize_process(AutoDllCrtStartupDependencies& hooks) noexcept {
   if (hooks.query_version(&version) == 0) return 0;
 
   auto& state = hooks.state;
-  *state.platform_type = load_word(version.bytes.data() + 0x10U);
-  *state.major_version = load_word(version.bytes.data() + 0x04U);
-  *state.minor_version = load_word(version.bytes.data() + 0x08U);
+  auto& platform_type = platform_type_value(state.platform_type);
+  auto& major_version = major_version_value(state.major_version);
+  auto& minor_version = minor_version_value(state.minor_version);
+  auto& encoded_build_state = encoded_build_value(state.encoded_build);
+  auto& composed_version = composed_version_value(state.composed_version);
+  platform_type = load_word(version.bytes.data() + 0x10U);
+  major_version = load_word(version.bytes.data() + 0x04U);
+  minor_version = load_word(version.bytes.data() + 0x08U);
   auto encoded_build = load_word(version.bytes.data() + 0x0CU) & 0x7FFFU;
-  if (*state.platform_type != 2U) encoded_build |= 0x8000U;
-  *state.encoded_build = encoded_build;
-  *state.composed_version =
-      (*state.major_version << 8U) + *state.minor_version;
+  if (platform_type != 2U) encoded_build |= 0x8000U;
+  encoded_build_state = encoded_build;
+  composed_version = (major_version << 8U) + minor_version;
 
   if (hooks.initialize_heap(1U) == 0U) return 0;
   if (hooks.initialize_thread_runtime() == 0U) {
@@ -142,8 +211,9 @@ std::int32_t initialize_process(AutoDllCrtStartupDependencies& hooks) noexcept {
   }
 
   hooks.initialize_runtime_checks();
-  *state.command_line = hooks.get_command_line();
-  *state.environment_strings = hooks.convert_environment_strings();
+  command_line_value(state.command_line) = hooks.get_command_line();
+  environment_strings_value(state.environment_strings) =
+      hooks.convert_environment_strings();
   if (hooks.initialize_io() < 0) {
     cleanup_failed_process_start(hooks, false);
     return 0;
@@ -155,15 +225,19 @@ std::int32_t initialize_process(AutoDllCrtStartupDependencies& hooks) noexcept {
     return 0;
   }
 
-  ++*state.startup_reference_count;
+  ++startup_reference_count_value(state.startup_reference_count);
   return 1;
 }
 
 std::int32_t terminate_process(AutoDllCrtStartupDependencies& hooks) noexcept {
   auto& state = hooks.state;
-  if (*state.startup_reference_count <= 0) return 0;
-  --*state.startup_reference_count;
-  if (*state.shutdown_notification_state == 0U) hooks.notify_empty_thread();
+  auto& reference_count =
+      startup_reference_count_value(state.startup_reference_count);
+  if (reference_count <= 0) return 0;
+  --reference_count;
+  if (shutdown_state_value(state.shutdown_notification_state) == 0U) {
+    hooks.notify_empty_thread();
+  }
   hooks.destroy_io();
   hooks.terminate_thread_state();
   hooks.destroy_heap();
@@ -192,15 +266,17 @@ AutoDllCrtStartupDependencies& autodll_crt_startup_dependencies() noexcept {
 }
 
 void reset_autodll_crt_startup_dependencies() noexcept {
-  default_platform_type = 0U;
-  default_major_version = 0U;
-  default_minor_version = 0U;
-  default_encoded_build = 0U;
-  default_composed_version = 0U;
-  default_command_line = nullptr;
-  default_environment_strings = nullptr;
-  default_startup_reference_count = 0;
-  default_shutdown_notification_state = 0U;
+  if (!native_image_is_mapped()) {
+    default_platform_type = 0U;
+    default_major_version = 0U;
+    default_minor_version = 0U;
+    default_encoded_build = 0U;
+    default_composed_version = 0U;
+    default_command_line = nullptr;
+    default_environment_strings = nullptr;
+    default_startup_reference_count = 0;
+    default_shutdown_notification_state = 0U;
+  }
   dependencies = make_default_dependencies();
 }
 
