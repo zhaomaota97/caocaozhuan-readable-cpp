@@ -8,7 +8,7 @@ param(
     [int] $TimeoutSeconds = 90,
     [switch] $ExerciseStory,
     [ValidateRange(1, 40)]
-    [int] $StoryClicks = 8
+    [int] $StoryClicks = 24
 )
 
 $ErrorActionPreference = 'Stop'
@@ -206,7 +206,8 @@ try {
             Invoke-StoryMouseClick
 
             $clickDeadline = (Get-Date).AddSeconds(10)
-            $advanced = $false
+            $readyForClick = $false
+            $storyBoundary = $false
             do {
                 if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
                     throw ('game exited during story click ' + $storyClick)
@@ -217,10 +218,31 @@ try {
                     $storyTrace, 'hover-wait phase=begin')).Count
                 $afterComplete = ([regex]::Matches(
                     $storyTrace, 'hover-wait phase=complete')).Count
-                $advanced = $afterBegin -gt $beforeBegin -and
-                    $afterComplete -gt $beforeComplete
-            } while (-not $advanced -and (Get-Date) -lt $clickDeadline)
-            if (-not $advanced) {
+                $completedAdvanced = $afterComplete -gt $beforeComplete
+                $nextStarted = $afterBegin -gt $beforeBegin
+                $lastComplete = $storyTrace.LastIndexOf(
+                    'hover-wait phase=complete',
+                    [StringComparison]::Ordinal)
+                $storyTail = if ($lastComplete -ge 0) {
+                    $storyTrace.Substring($lastComplete)
+                } else {
+                    ''
+                }
+                $storyBoundary = $completedAdvanced -and -not $nextStarted -and
+                    $storyTail -match (
+                        '(?s)sequence-command code=23 .*' +
+                        'sequence-command code=24 .*' +
+                        'sequence-command code=12 ')
+                $readyForClick = $completedAdvanced -and $nextStarted
+            } while (-not $readyForClick -and -not $storyBoundary -and
+                (Get-Date) -lt $clickDeadline)
+            if ($storyBoundary) {
+                Write-Output ('story boundary reached: clicks={0} complete={1}' -f
+                    $storyClick, $afterComplete)
+                Get-GameWindows
+                break
+            }
+            if (-not $readyForClick) {
                 throw ('story did not advance after click ' + $storyClick)
             }
             Write-Output ('story interaction advanced: click={0} begin={1} complete={2}' -f
@@ -304,7 +326,12 @@ try {
         throw 'runtime trace does not prove native executable protection'
     }
 
-    Write-Output 'PASS: readable code-only runtime reached the first stage'
+    $runtimePath = if ($ExerciseStory) {
+        'completed the first-stage story boundary'
+    } else {
+        'reached the first stage'
+    }
+    Write-Output ('PASS: readable code-only runtime ' + $runtimePath)
     Write-Output "  process: $gameProcessId"
     Write-Output "  desktop: $desktopName"
     Write-Output '  mute: enforced'
