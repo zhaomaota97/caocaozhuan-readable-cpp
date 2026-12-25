@@ -100,6 +100,15 @@ const configurationIsThree = new NativeCallback(() => {
   event('configuration:' + hex32(current.config_result));
   return current.config_result | 0;
 }, 'uint', [], 'mscdecl');
+const packedWord = new NativeCallback((record) => {
+  if (record.equals(address(0x492f90))) {
+    const value = current.packed_value & 0xffff;
+    event('packed:' + hex32(value));
+    return value;
+  }
+  event('packed-word:other');
+  return 0;
+}, 'uint16', ['pointer'], 'mscdecl');
 const configurationByte = new NativeCallback((record) => {
   if (record.equals(address(0x492f90))) {
     const value = current.packed_value & 0xff;
@@ -140,7 +149,8 @@ const setDialogActionWord = new NativeCallback((action) => {
 }, 'uint', ['uint'], 'mscdecl');
 
 nestedStorage = Memory.alloc(4);
-keepAlive.push(selectValue, configurationIsThree, configurationByte,
+keepAlive.push(selectValue, configurationIsThree, packedWord,
+               configurationByte,
                nestedValue, placeStatusRecord, restoreActionUnit,
                setDialogActionWord);
 muteAudio();
@@ -157,7 +167,7 @@ Interceptor.replace(address(0x429159),
 Interceptor.replace(address(0x459487),
                     makeThiscallWrapper(restoreActionUnit, 4, 4));
 Interceptor.replace(address(0x418c00),
-                    makeThiscallWrapper(configurationByte, 0, 0));
+                    makeThiscallWrapper(packedWord, 0, 0));
 Interceptor.replace(address(0x42c858),
                     makeCdeclWrapper(setDialogActionWord, 1));
 Interceptor.flush();

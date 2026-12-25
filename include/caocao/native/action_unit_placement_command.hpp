@@ -9,6 +9,8 @@ using ActionUnitPlacementPackedValueEntry = std::uint32_t(__fastcall*)(
 using ActionUnitPlacementConfigurationEntry = std::uint32_t(__cdecl*)() noexcept;
 using ActionUnitPlacementByteEntry = std::uint8_t(__fastcall*)(
     const std::uint8_t* record, void* unused_edx) noexcept;
+using ActionUnitPlacementPackedWordEntry = std::uint16_t(__fastcall*)(
+    const void* object, void* unused_edx) noexcept;
 using ActionUnitPlacementNestedValueEntry =
     const std::uint32_t*(__fastcall*)(
         std::uint8_t* record, void* unused_edx,
@@ -26,6 +28,7 @@ struct ActionUnitPlacementCommandDependencies {
   ActionUnitPlacementPackedValueEntry select_value;
   ActionUnitPlacementConfigurationEntry configuration_is_three;
   ActionUnitPlacementByteEntry configuration_byte;
+  ActionUnitPlacementPackedWordEntry packed_word;
   ActionUnitPlacementNestedValueEntry nested_value;
   ActionUnitPlacementRecordEntry place_status_record;
   ActionUnitPlacementRestoreEntry restore_action_unit;

@@ -4,10 +4,12 @@
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/status_record_runtime_placement.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -37,6 +39,11 @@ std::uint8_t __fastcall default_configuration_byte(
     const std::uint8_t* record, void* unused_edx) noexcept {
   (void)unused_edx;
   return configuration_byte_0c(record);
+}
+
+std::uint16_t __fastcall default_packed_word(
+    const void* object, void* unused_edx) noexcept {
+  return read_first_packed_word(object, unused_edx);
 }
 
 const std::uint32_t* __fastcall default_nested_value(
@@ -72,6 +79,7 @@ constexpr ActionUnitPlacementCommandDependencies kDefaultDependencies = {
     &default_select_value,
     &default_configuration_is_three,
     &default_configuration_byte,
+    &default_packed_word,
     &default_nested_value,
     &default_place_status_record,
     &default_restore_action_unit,
@@ -114,6 +122,19 @@ std::uint32_t __cdecl dispatch_action_unit_placement_command(
   const auto payload = static_cast<std::uint16_t>(raw_payload);
   if (payload == kWordSentinel) return 5U;
 
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr,
+                 "unit-place raw_id=%04x mode=%04x nested=%08lx,%08lx,%08lx "
+                 "payload=%04x config3=%u\n",
+                 static_cast<unsigned>(identity),
+                 static_cast<unsigned>(mode),
+                 static_cast<unsigned long>(first),
+                 static_cast<unsigned long>(second),
+                 static_cast<unsigned long>(third),
+                 static_cast<unsigned>(payload),
+                 hooks.configuration_is_three() ? 1U : 0U);
+  }
+
   if (mode == kDefaultMode) mode = 0U;
 
   if (hooks.configuration_is_three() != 0U) {
@@ -145,8 +166,8 @@ std::uint32_t __cdecl dispatch_action_unit_placement_command(
       static_cast<std::uint16_t>(second),
       static_cast<std::uint16_t>(third), payload);
 
-  const auto packed_value = hooks.configuration_byte(
-      reinterpret_cast<const std::uint8_t*>(kPackedRecordBase), nullptr);
+  const auto packed_value = hooks.packed_word(
+      reinterpret_cast<const void*>(kPackedRecordBase), nullptr);
   if (packed_value == kReadyPackedValue) {
     (void)hooks.set_dialog_action_word(0U);
     return 1U;

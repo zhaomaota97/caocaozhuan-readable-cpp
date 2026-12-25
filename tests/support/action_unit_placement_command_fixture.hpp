@@ -143,6 +143,18 @@ inline std::uint8_t __fastcall configuration_byte(
   return 0U;
 }
 
+inline std::uint16_t __fastcall packed_word(
+    const void* record, void*) noexcept {
+  const auto address = reinterpret_cast<std::uintptr_t>(record);
+  if (address == 0x00492f90U) {
+    const auto value = static_cast<std::uint16_t>(context().vector->packed_value);
+    trace("packed:" + hex32(value));
+    return value;
+  }
+  trace("packed-word:other");
+  return 0U;
+}
+
 inline const std::uint32_t* __fastcall nested_value(
     std::uint8_t* record, void*, std::uint32_t index) noexcept {
   trace("nested:" +
@@ -186,6 +198,7 @@ inline caocao::native::ActionUnitPlacementCommandDependencies dependencies() {
   return {&select_value,
           &configuration_is_three,
           &configuration_byte,
+          &packed_word,
           &nested_value,
           &place_status_record,
           &restore_action_unit,
