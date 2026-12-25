@@ -1,4 +1,5 @@
 #include <caocao/native/avi_playback.hpp>
+#include <caocao/native/audio_output.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/window_state.hpp>
@@ -188,6 +189,8 @@ void pause_mci_playback() noexcept {
 
 std::uint32_t play_mci_with_notification(
     std::uint32_t window) noexcept {
+  if (is_audio_output_muted()) return 1U;
+
   std::uint32_t notification = window & 0xffffU;
   const auto device = global_state_snapshot().value_global_state_snapshot_slot_9;
   get_mci_send_command_entry()(
@@ -201,6 +204,8 @@ void pause_current_mci_audio() noexcept {
 }
 
 std::uint32_t resume_current_mci_audio() noexcept {
+  if (is_audio_output_muted()) return 1U;
+
   return play_mci_with_notification(
       static_cast<std::uint32_t>(game_window_handle()));
 }

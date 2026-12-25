@@ -1,5 +1,7 @@
 #include <caocao/native/koeicda_cd_audio.hpp>
 
+#include <caocao/native/audio_output.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
@@ -106,6 +108,8 @@ std::uint32_t __stdcall run_koeicda_dll_main(
 
 std::uint32_t __cdecl start_mp3_service(
     LPCSTR application_name, LPSTR command_line) noexcept {
+  if (is_audio_output_muted()) return 0U;
+
   STARTUPINFOA startup_information{};
   PROCESS_INFORMATION process_information{};
   dependencies.get_startup_information(&startup_information);
@@ -132,6 +136,10 @@ HWND __cdecl find_mp3_service_window() noexcept {
       kServiceClassMixedCase, kServiceTitle);
   if (helper_window != nullptr) return helper_window;
 
+  // Muted background runs must not start the original music helper. It is a
+  // separate process, so suppressing this host's WAV playback is not enough.
+  if (is_audio_output_muted()) return nullptr;
+
   if (helper_launch_enabled != FALSE &&
       start_mp3_service(kServiceApplication, nullptr) != 0U) {
     helper_launch_enabled = FALSE;
@@ -151,11 +159,21 @@ std::uint32_t __cdecl cdaudio_pause(std::uint32_t) noexcept {
 
 std::uint32_t __cdecl cdaudio_play_track(
     std::uint32_t, std::uint32_t track_number, std::uint32_t) noexcept {
+  if (is_audio_output_muted()) {
+    // Stop a helper left behind by an earlier run, but never post a play
+    // command or launch a new helper while muted.
+    (void)post_helper_command(kStopTrackMessage, 0U);
+    return 1U;
+  }
   (void)post_helper_command(kPlayTrackMessage, track_number);
   return 1U;
 }
 
 std::uint32_t __cdecl cdaudio_resume(std::uint32_t) noexcept {
+  if (is_audio_output_muted()) {
+    (void)post_helper_command(kStopTrackMessage, 0U);
+    return 1U;
+  }
   (void)post_helper_command(kResumeTrackMessage, 0U);
   return 1U;
 }
