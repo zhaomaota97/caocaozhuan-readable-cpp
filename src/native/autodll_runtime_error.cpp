@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_runtime_error.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -9,6 +11,27 @@ namespace caocao::native {
 namespace {
 
 AutoDllRuntimeErrorState default_state{};
+
+constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
+constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
+
+bool uses_native_state(const AutoDllRuntimeErrorState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+std::uint32_t& shutdown_mode_value(
+    AutoDllRuntimeErrorState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeShutdownMode)
+             : state->shutdown_mode;
+}
+
+std::uint32_t& diagnostic_mode_value(
+    AutoDllRuntimeErrorState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeDiagnosticMode)
+             : state->diagnostic_mode;
+}
 
 void __cdecl default_exit_process(std::uint32_t code) noexcept {
   ::ExitProcess(code);
@@ -36,9 +59,10 @@ void reset_autodll_runtime_error_dependencies() noexcept {
 
 void __cdecl terminate_autodll_with_runtime_error(
     std::uint32_t message) noexcept {
-  const auto& state = *dependencies.state;
-  if (state.shutdown_mode == 1U ||
-      (state.shutdown_mode == 0U && state.diagnostic_mode == 1U)) {
+  auto& state = *dependencies.state;
+  if (shutdown_mode_value(&state) == 1U ||
+      (shutdown_mode_value(&state) == 0U &&
+       diagnostic_mode_value(&state) == 1U)) {
     dependencies.display_banner();
   }
   dependencies.write_message(message);
