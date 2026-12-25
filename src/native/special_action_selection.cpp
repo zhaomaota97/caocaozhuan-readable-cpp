@@ -1,5 +1,16 @@
 #include <caocao/native/special_action_selection.hpp>
 
+#include <caocao/native/action_panel_run.hpp>
+#include <caocao/native/action_record_state.hpp>
+#include <caocao/native/action_record_variant.hpp>
+#include <caocao/native/action_tile_walk.hpp>
+#include <caocao/native/action_unit_selection.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/record_validation.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/unit_action_selection.hpp>
+
 #include <cstdint>
 #include <cstring>
 
@@ -18,33 +29,83 @@ constexpr std::uint32_t kSelectionMapLength = 0x640U;
 constexpr std::uint8_t kNoSelection = 0xffU;
 constexpr std::uint32_t kFinalMask = 6U;
 
-void __fastcall unavailable_unit(void*, void*) noexcept {}
-std::uint8_t __fastcall unavailable_mode(void*, void*) noexcept { return kNoSelection; }
-std::uint8_t __fastcall unavailable_range(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept { return kNoSelection; }
-void __cdecl unavailable_pair(std::uint8_t, std::uint8_t) noexcept {}
-void __fastcall unavailable_selection(
-    void*, void*, std::uint8_t, std::uint8_t) noexcept {}
-std::uint32_t __fastcall unavailable_available(const void*, void*) noexcept { return 1U; }
-std::uint32_t __fastcall unavailable_marker(
-    const void*, void*, char) noexcept { return 0U; }
-void* __fastcall unavailable_buffer(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return nullptr;
+void __fastcall default_prepare(void* unit, void*) noexcept {
+  (void)action_record_special_class_discarded(
+      static_cast<const std::uint32_t*>(unit));
 }
-void __cdecl unavailable_fill(void*, std::uint32_t, std::uint8_t) noexcept {}
-std::uint8_t __fastcall unavailable_click(
-    void*, void*, const std::uint8_t*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept { return kNoSelection; }
-void __fastcall unavailable_mask(void*, void*, std::uint32_t) noexcept {}
-void __fastcall unavailable_map(void*, void*) noexcept {}
+
+std::uint8_t __fastcall default_read_mode(void* unit, void*) noexcept {
+  return action_record_variant(
+      static_cast<const std::uint32_t*>(unit), nullptr);
+}
+
+std::uint8_t __fastcall default_select_range(
+    void* map, void*, std::uint32_t unit_index, std::uint32_t mode,
+    std::uint32_t, std::uint32_t) noexcept {
+  return select_unit_action(
+      map, nullptr, static_cast<std::uint8_t>(unit_index),
+      static_cast<std::uint8_t>(mode), 1U, kNoSelection);
+}
+
+void __cdecl default_set_selection(
+    std::uint8_t unit_index, std::uint8_t selection) noexcept {
+  select_unit_action_image(unit_index, selection);
+}
+
+void __fastcall default_apply_selection(
+    void* receiver, void*, std::uint8_t unit_index,
+    std::uint8_t selection) noexcept {
+  run_action_panel(receiver, nullptr, unit_index, selection);
+}
+
+std::uint32_t __fastcall default_is_available(
+    const void* record, void*) noexcept {
+  return field_u32_invoke_slot_5(record);
+}
+
+std::uint32_t __fastcall default_has_marker(
+    const void* record, void*, char marker) noexcept {
+  return record_has_marker(
+      const_cast<void*>(record), nullptr,
+      static_cast<std::int32_t>(static_cast<std::uint8_t>(marker)));
+}
+
+void* __fastcall default_resolve_selection_buffer(
+    void* container, void*, std::uint32_t offset, std::uint32_t secondary,
+    std::uint32_t alignment) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(container, offset, secondary, alignment)));
+}
+
+void __cdecl default_fill_selection_map(
+    void* buffer, std::uint32_t length, std::uint8_t value) noexcept {
+  fill_byte(static_cast<std::uint8_t*>(buffer), length, value);
+}
+
+std::uint8_t __fastcall default_click(
+    void* unit, void*, const std::uint8_t* coordinate, std::uint32_t mode,
+    std::uint32_t selection_mode, std::uint32_t flag) noexcept {
+  return action_expand_range_shape(
+      unit, nullptr, coordinate, mode,
+      static_cast<std::uint8_t>(selection_mode),
+      static_cast<std::uint8_t>(flag));
+}
+
+void __fastcall default_set_mask(
+    void* unit, void*, std::uint32_t mask) noexcept {
+  set_byte_bits(unit, mask);
+}
+
+void __fastcall default_refresh_map(void* map, void*) noexcept {
+  refresh_map_region_default_refresh_map(map, nullptr);
+}
 
 constexpr SpecialActionSelectionDependencies kDefaultDependencies = {
-    &unavailable_unit, &unavailable_mode, &unavailable_range,
-    &unavailable_pair, &unavailable_selection, &unavailable_available,
-    &unavailable_marker, &unavailable_buffer, &unavailable_fill,
-    &unavailable_click, &unavailable_mask, &unavailable_map,
+    &default_prepare, &default_read_mode, &default_select_range,
+    &default_set_selection, &default_apply_selection, &default_is_available,
+    &default_has_marker, &default_resolve_selection_buffer,
+    &default_fill_selection_map, &default_click, &default_set_mask,
+    &default_refresh_map,
 };
 
 SpecialActionSelectionDependencies dependencies = kDefaultDependencies;
