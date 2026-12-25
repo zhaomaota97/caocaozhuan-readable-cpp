@@ -14,6 +14,170 @@ void GhidraSetNativeTrace(int enabled);
 void GhidraSetAudioMuted(int muted);
 void crt_program_entry(void);
 
+static int host_audio_muted = 0;
+
+static BOOL WINAPI host_muted_snd_play_sound(
+    LPCSTR sound, UINT flags)
+{
+    (void)sound;
+    (void)flags;
+    return TRUE;
+}
+
+typedef DWORD (WINAPI *HostMciSendCommandAFn)(
+    MCIDEVICEID device, UINT message, DWORD_PTR flags,
+    DWORD_PTR parameters);
+
+static HostMciSendCommandAFn host_real_mci_send_command_a = NULL;
+
+static BOOL CALLBACK host_find_mci_callback_window(
+    HWND window, LPARAM parameter)
+{
+    uintptr_t *search = (uintptr_t *)parameter;
+    if (((uintptr_t)window & 0xffffU) == search[0]) {
+        search[1] = (uintptr_t)window;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static HWND host_resolve_mci_callback_window(DWORD_PTR callback)
+{
+    uintptr_t search[2];
+    search[0] = callback & 0xffffU;
+    search[1] = 0;
+    EnumWindows(host_find_mci_callback_window, (LPARAM)search);
+    return search[1] != 0 ? (HWND)search[1] : (HWND)search[0];
+}
+
+/* AVI startup uses the original executable's direct winmm import. Let the
+   device open and close normally so overlay geometry remains valid, but never
+   send MCI_PLAY to the driver. MCI completion is reported to the callback
+   window so the reconstructed startup loop advances while fully muted. */
+static DWORD WINAPI host_muted_mci_send_command(
+    MCIDEVICEID device, UINT message, DWORD_PTR flags,
+    DWORD_PTR parameters)
+{
+    if (message == MCI_PLAY) {
+        if ((flags & MCI_NOTIFY) != 0 && parameters != 0) {
+            DWORD_PTR callback = *(const DWORD_PTR *)(uintptr_t)parameters;
+            HWND window = host_resolve_mci_callback_window(callback);
+            PostMessageA(window, MM_MCINOTIFY, MCI_NOTIFY_SUCCESSFUL,
+                         (LPARAM)device);
+        }
+        return 0;
+    }
+    if (host_real_mci_send_command_a == NULL) {
+        host_real_mci_send_command_a = (HostMciSendCommandAFn)GetProcAddress(
+            GetModuleHandleA("winmm.dll"), "mciSendCommandA");
+    }
+    if (host_real_mci_send_command_a == NULL) return 0;
+    return host_real_mci_send_command_a(
+        device, message, flags, parameters);
+}
+
+/* koeicda.dll is a shim around the separate Mp3SERV.DAT process. These
+   imports are bound directly from the original executable, so the recovered
+   C++ wrappers alone cannot prevent that helper from starting. */
+static int __cdecl host_muted_cd_audio_initialize(void) { return 1; }
+static int __cdecl host_muted_cd_audio_get_num_drives(void) { return 1; }
+static int __cdecl host_muted_cd_audio_open(int drive)
+{
+    (void)drive;
+    return 0;
+}
+static int __cdecl host_muted_cd_audio_terminate(void) { return 1; }
+static int __cdecl host_muted_cd_audio_get_drive_letter(int device)
+{
+    (void)device;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_play_track(
+    int device, int track, int parameter)
+{
+    (void)device;
+    (void)track;
+    (void)parameter;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_stop(int device, int parameter)
+{
+    (void)device;
+    (void)parameter;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_pause(int device)
+{
+    (void)device;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_resume(int device)
+{
+    (void)device;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_is_playing(int device)
+{
+    (void)device;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_get_playing_pos(
+    int device, int minutes, int seconds, int frames, int extra)
+{
+    (void)device;
+    (void)minutes;
+    (void)seconds;
+    (void)frames;
+    (void)extra;
+    return 1;
+}
+static int __cdecl host_muted_cd_audio_get_num_tracks(int device)
+{
+    (void)device;
+    return 1;
+}
+
+static FARPROC resolve_muted_audio_import(
+    const char *dll_name, const char *import_name)
+{
+    if (import_name == NULL) return NULL;
+    if (_stricmp(dll_name, "koeicda.dll") == 0) {
+        if (strcmp(import_name, "CDAudioInitialize") == 0)
+            return (FARPROC)host_muted_cd_audio_initialize;
+        if (strcmp(import_name, "CDAudioGetNumDrives") == 0)
+            return (FARPROC)host_muted_cd_audio_get_num_drives;
+        if (strcmp(import_name, "CDAudioOpen") == 0)
+            return (FARPROC)host_muted_cd_audio_open;
+        if (strcmp(import_name, "CDAudioTerminate") == 0)
+            return (FARPROC)host_muted_cd_audio_terminate;
+        if (strcmp(import_name, "CDAudioGetDriveLetter") == 0)
+            return (FARPROC)host_muted_cd_audio_get_drive_letter;
+        if (strcmp(import_name, "CDAudioPlayTrack") == 0)
+            return (FARPROC)host_muted_cd_audio_play_track;
+        if (strcmp(import_name, "CDAudioStop") == 0)
+            return (FARPROC)host_muted_cd_audio_stop;
+        if (strcmp(import_name, "CDAudioPause") == 0)
+            return (FARPROC)host_muted_cd_audio_pause;
+        if (strcmp(import_name, "CDAudioResume") == 0)
+            return (FARPROC)host_muted_cd_audio_resume;
+        if (strcmp(import_name, "CDAudioIsPlaying") == 0)
+            return (FARPROC)host_muted_cd_audio_is_playing;
+        if (strcmp(import_name, "CDAudioGetPlayingPos") == 0)
+            return (FARPROC)host_muted_cd_audio_get_playing_pos;
+        if (strcmp(import_name, "CDAudioGetNumTracks") == 0)
+            return (FARPROC)host_muted_cd_audio_get_num_tracks;
+    }
+    if (_stricmp(dll_name, "winmm.dll") == 0 &&
+        strcmp(import_name, "sndPlaySoundA") == 0) {
+        return (FARPROC)host_muted_snd_play_sound;
+    }
+    if (_stricmp(dll_name, "winmm.dll") == 0 &&
+        strcmp(import_name, "mciSendCommandA") == 0) {
+        return (FARPROC)host_muted_mci_send_command;
+    }
+    return NULL;
+}
+
 enum {
     PreferredBase = 0x00400000,
     NativeAddressReservationSize = 0x01000000,
@@ -461,6 +625,7 @@ static int bind_imports(NativeImage *image, const char *native_dir)
         while (image_contains(image, thunk_rva, sizeof(DWORD)) &&
                image_contains(image, iat_rva, sizeof(DWORD))) {
             DWORD thunk_value = *(DWORD *)(image->base + thunk_rva);
+            const char *import_name = NULL;
             FARPROC address;
             ULONG_PTR resolution_key;
 
@@ -473,7 +638,15 @@ static int bind_imports(NativeImage *image, const char *native_dir)
             resolution_key = (thunk_value & IMAGE_ORDINAL_FLAG32) != 0
                                  ? thunk_value
                                  : (ULONG_PTR)(image->base + thunk_value + 2);
-            address = resolve_import(module, resolution_key);
+            if ((thunk_value & IMAGE_ORDINAL_FLAG32) == 0) {
+                import_name = (const char *)resolution_key;
+            }
+            address = host_audio_muted
+                          ? resolve_muted_audio_import(dll_name, import_name)
+                          : NULL;
+            if (address == NULL) {
+                address = resolve_import(module, resolution_key);
+            }
             if (address == NULL) {
                 char detail[512];
                 if ((thunk_value & IMAGE_ORDINAL_FLAG32) != 0) {
@@ -597,6 +770,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
             1, trace_vectored_exception);
     }
     GhidraSetAudioMuted(mute_audio);
+    host_audio_muted = mute_audio;
     if (!release_bootstrap_executable()) ExitProcess(HostExitImage);
     memset(&image, 0, sizeof(image));
     /* Use the canonical section-mapped image. The loader-mapped executable
