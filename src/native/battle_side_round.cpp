@@ -1,5 +1,19 @@
 #include <caocao/native/battle_side_round.hpp>
 
+#include <caocao/native/action_availability.hpp>
+#include <caocao/native/action_map_refresh.hpp>
+#include <caocao/native/action_unit_outcome_delta.hpp>
+#include <caocao/native/action_unit_record.hpp>
+#include <caocao/native/battle_action_order_assignment.hpp>
+#include <caocao/native/complete_action_unit_update.hpp>
+#include <caocao/native/inactive_unit_cleanup.hpp>
+#include <caocao/native/input_queue.hpp>
+#include <caocao/native/map_phase_transition.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/side_unit_damage.hpp>
+#include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/window_state.hpp>
+
 #include <cstdint>
 #include <cstring>
 
@@ -24,13 +38,37 @@ constexpr std::uint32_t kMapInputBlockedMask = 0x04U;
 constexpr std::uint32_t kStateDispatchOffset = 0x504U;
 constexpr std::uint32_t kSentWindowMessage = 0x202U;
 
-void __cdecl ignore_void() noexcept {}
-void __fastcall ignore_this(void*, void*) noexcept {}
-void __fastcall ignore_unit(void*, void*) noexcept {}
-void __fastcall ignore_unit_value(void*, void*, std::uint32_t) noexcept {}
-void __fastcall ignore_transition(
-    void*, void*, std::uint8_t, std::int32_t, std::int32_t) noexcept {}
-void __cdecl ignore_value(std::uint32_t) noexcept {}
+void __fastcall default_render_phase_transition(
+    void* state, void* unused_edx, std::uint8_t stage,
+    std::int32_t enemy_phase, std::int32_t preserve_units) noexcept {
+  render_map_phase_transition(
+      state, unused_edx, stage, enemy_phase, preserve_units);
+}
+
+void __fastcall default_add_available_actions(void* unit, void* unused_edx) noexcept {
+  add_available_actions(unit, unused_edx);
+}
+
+void __fastcall default_cycle_unit_action_slots(void* unit, void* unused_edx) noexcept {
+  cycle_unit_action_slots(unit, unused_edx);
+}
+
+void __cdecl default_update_game_window_cursor(std::uint32_t cursor) noexcept {
+  update_game_window_cursor(static_cast<std::int32_t>(cursor));
+}
+
+void __fastcall default_queue_unit_action_notification(
+    void* unused_this, void* unused_edx, std::uint32_t unit_index) noexcept {
+  queue_unit_action_notification(unused_this, unused_edx, unit_index);
+}
+
+void __fastcall default_cleanup_inactive_units(void*, void*) noexcept {
+  cleanup_inactive_units();
+}
+
+void __fastcall default_refresh_action_map(void* unit, void* unused_edx) noexcept {
+  refresh_action_map(unit, unused_edx);
+}
 
 std::uint8_t __fastcall default_configuration(
     const void* record, void*) noexcept {
@@ -62,33 +100,35 @@ std::uint32_t __cdecl default_game_window() noexcept {
   return value;
 }
 
-std::uint32_t __stdcall ignore_message(
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __stdcall default_send_window_message(
+    std::uint32_t window, std::uint32_t message, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return static_cast<std::uint32_t>(get_send_message_entry()(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)), message,
+      first, static_cast<std::intptr_t>(second)));
 }
 
 constexpr BattleSideRoundDependencies kDefaultDependencies = {
-    &ignore_void,
-    &ignore_transition,
-    &ignore_this,
-    &ignore_unit,
-    &ignore_unit,
-    &ignore_unit_value,
-    &ignore_unit,
-    &ignore_unit_value,
+    &pump_window_message,
+    &default_render_phase_transition,
+    &poll_fixed_scene_count,
+    &default_add_available_actions,
+    &default_cycle_unit_action_slots,
+    &apply_side_unit_damage_records,
+    &apply_action_unit_outcome_delta,
+    &assign_battle_action_order,
     &default_configuration,
     &default_action_state,
     &default_status,
     &default_mask,
     &default_map_flags,
-    &ignore_value,
-    &ignore_unit,
+    &default_update_game_window_cursor,
+    &complete_action_unit_update,
     &default_game_window,
-    &ignore_message,
-    &ignore_unit_value,
-    &ignore_this,
-    &ignore_unit,
+    &default_send_window_message,
+    &default_queue_unit_action_notification,
+    &default_cleanup_inactive_units,
+    &default_refresh_action_map,
 };
 
 BattleSideRoundDependencies dependencies = kDefaultDependencies;
