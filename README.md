@@ -85,15 +85,18 @@ through creation of the hidden `三国志曹操传` main window and `SmallMap` c
 Mechanical generation now also preserves non-void tail-call results and
 Ghidra-implied stack object offsets, including contiguous structures consumed
 through API pointers. Resource-module identity, rendering, audio, input and
-native differential coverage remain unfinished.
-Two thousand nine hundred six of 2,969 behaviour-bearing native
-functions have passed differential snapshots against the shipped executable.
-All 111 `Koeicda.dll` functions are verified. Forty-six `AutoDLL.dll` lock,
-memory, runtime and unwind functions are also verified. The remaining inventory is 63
-functions, all in `AutoDLL.dll`; no C++ draft or translated path remains
-without native differential proof.
+full-game native differential coverage remain unfinished.
+All 2,969 behaviour-bearing native functions have passed differential snapshots
+against the shipped executable. All 111 `Koeicda.dll` functions and all 109
+`AutoDLL.dll` functions are verified. No C++ draft, untranslated function or
+translated path remains without native differential proof.
 The inventory separately excludes 296 DLL entries classified as resource or
 CRT support.
+
+Function-level reconstruction is complete, but that does not make the whole
+desktop game acceptance-complete. The remaining work is end-to-end native
+differential verification across real startup, story, menus, input, timing,
+rendering, audio, saves and complete scenario playthroughs.
 
 The first `AutoDLL.dll` suite contains thirty-two native snapshots covering
 the indexed lock acquisition and release paths, dynamic lock-slot creation,
