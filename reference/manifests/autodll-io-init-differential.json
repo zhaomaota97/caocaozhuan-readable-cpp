@@ -3,7 +3,7 @@
   "suite": "autodll-io-initialization",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "eac8fdb0672390e1c8c4f741232ffda8128dddc1f7621c5b7bbd5ab0760446fe",
+  "cxxProbeSha256": "9e8ac9743e50cf6989833e89abe6bcad25da1a4f5d0e4882fc7a5231e254ce72",
   "vectorCount": 10,
   "outputSha256": "54142c76085d4ef2c75a49354f45d9b624e69e7d16b1d2412fc789f374aa2bb7",
   "functions": [

@@ -3,6 +3,7 @@
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
 #include <cstring>
@@ -15,6 +16,25 @@ constexpr std::uint8_t kInitialMode = 0x0AU;
 constexpr std::uint32_t kCriticalSectionSpinCount = 0x0FA0U;
 
 AutoDllIoInitializationState default_state{};
+
+constexpr std::uintptr_t kNativeCapacity = 0x1000A828U;
+constexpr std::uintptr_t kNativeChunks = 0x1000A840U;
+
+std::uint32_t& capacity_value(AutoDllIoInitializationState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeCapacity);
+  }
+  return state->capacity;
+}
+
+void*& chunk_value(
+    AutoDllIoInitializationState* state,
+    std::size_t index) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeChunks + index * sizeof(void*));
+  }
+  return state->chunks[index];
+}
 
 void __stdcall default_get_startup_information(void* information) noexcept {
   ::GetStartupInfoA(static_cast<STARTUPINFOA*>(information));
@@ -89,12 +109,13 @@ void reset_autodll_io_initialization_dependencies() noexcept {
 std::int32_t __cdecl initialize_autodll_io_handles() noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
+  auto& capacity = capacity_value(&state);
 
   void* first_chunk = hooks.allocate_chunk(kAutoDllIoChunkBytes);
   if (first_chunk == nullptr) return -1;
 
-  state.chunks[0] = first_chunk;
-  state.capacity = kAutoDllInitialIoChunkCapacity;
+  chunk_value(&state, 0) = first_chunk;
+  capacity = kAutoDllInitialIoChunkCapacity;
   initialize_chunk(first_chunk);
 
   STARTUPINFOA information;
@@ -112,14 +133,14 @@ std::int32_t __cdecl initialize_autodll_io_handles() noexcept {
       inherited_count = static_cast<std::int32_t>(kAutoDllMaximumIoHandles);
     }
 
-    while (static_cast<std::int32_t>(state.capacity) < inherited_count) {
+    while (static_cast<std::int32_t>(capacity) < inherited_count) {
       void* chunk = hooks.allocate_chunk(kAutoDllIoChunkBytes);
       if (chunk == nullptr) {
-        inherited_count = static_cast<std::int32_t>(state.capacity);
+        inherited_count = static_cast<std::int32_t>(capacity);
         break;
       }
-      state.chunks[state.capacity / kAutoDllIoHandlesPerChunk] = chunk;
-      state.capacity += kAutoDllIoHandlesPerChunk;
+      chunk_value(&state, capacity / kAutoDllIoHandlesPerChunk) = chunk;
+      capacity += kAutoDllIoHandlesPerChunk;
       initialize_chunk(chunk);
     }
 
@@ -133,8 +154,9 @@ std::int32_t __cdecl initialize_autodll_io_handles() noexcept {
         continue;
       }
 
-      auto* chunk = handles_in_chunk(state.chunks[
-          static_cast<std::uint32_t>(index) / kAutoDllIoHandlesPerChunk]);
+      auto* chunk = handles_in_chunk(chunk_value(
+          &state,
+          static_cast<std::uint32_t>(index) / kAutoDllIoHandlesPerChunk));
       auto& entry = chunk[static_cast<std::uint32_t>(index) %
                           kAutoDllIoHandlesPerChunk];
       entry.os_handle = handle;
@@ -147,7 +169,7 @@ std::int32_t __cdecl initialize_autodll_io_handles() noexcept {
     }
   }
 
-  auto* first_handles = handles_in_chunk(state.chunks[0]);
+  auto* first_handles = handles_in_chunk(chunk_value(&state, 0));
   for (std::uint32_t index = 0; index < 3U; ++index) {
     auto& entry = first_handles[index];
     if (entry.os_handle != kInvalidHandle) {
@@ -182,14 +204,16 @@ std::int32_t __cdecl initialize_autodll_io_handles() noexcept {
     ++entry.critical_section_initialization_count;
   }
 
-  (void)hooks.set_handle_count(state.capacity);
+  (void)hooks.set_handle_count(capacity);
   return 0;
 }
 
 void __cdecl destroy_autodll_io_handles() noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  for (auto& chunk_pointer : state.chunks) {
+  for (std::size_t chunk_index = 0; chunk_index < state.chunks.size();
+       ++chunk_index) {
+    auto& chunk_pointer = chunk_value(&state, chunk_index);
     auto* chunk = handles_in_chunk(chunk_pointer);
     if (chunk != nullptr) {
       for (std::uint32_t index = 0; index < kAutoDllIoHandlesPerChunk;
