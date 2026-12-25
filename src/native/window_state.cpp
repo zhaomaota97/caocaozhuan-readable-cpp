@@ -33,8 +33,12 @@ constexpr std::uintptr_t kNativeActiveWindow = 0x004B6A8CU;
 constexpr std::uintptr_t kNativeCursorTracker = 0x00497FB0U;
 constexpr std::uintptr_t kNativeProgramInstance = 0x004B6A60U;
 constexpr std::uintptr_t kNativeAuxiliaryWindow = 0x004B5FDCU;
+constexpr std::uintptr_t kNativePopupWindow = 0x004B5FD8U;
+constexpr std::uintptr_t kNativeSecondaryWindow = 0x004B6010U;
 constexpr std::uintptr_t kNativeRepaintWindowSlot1 = 0x004B6014U;
 constexpr std::uintptr_t kNativeRepaintWindowSlot2 = 0x004B6018U;
+constexpr std::uintptr_t kNativeChildWindow = 0x004B6020U;
+constexpr std::uintptr_t kNativeProgramExitState = 0x004B6A6CU;
 constexpr std::array<std::uintptr_t, 10> kNativeWindowModuleMetrics = {
     0x00486828U, 0x0048682CU,
     0x00486900U, 0x00486904U, 0x00486908U, 0x0048690CU,
@@ -366,11 +370,12 @@ void set_window_module_metrics(const WindowModuleMetrics& metrics) noexcept {
 }
 
 void set_popup_window_handle(std::uintptr_t handle) noexcept {
-  popup_window_auxiliary_window_snapshot = handle;
+  handle_storage(kNativePopupWindow,
+                 popup_window_auxiliary_window_snapshot) = handle;
 }
 
 void set_secondary_window_handle(std::uintptr_t handle) noexcept {
-  secondary_window = handle;
+  handle_storage(kNativeSecondaryWindow, secondary_window) = handle;
 }
 
 void set_repaint_window_handle_run_slot_1(std::uintptr_t handle) noexcept {
@@ -412,10 +417,17 @@ std::uintptr_t active_window_handle() noexcept {
 }
 
 void set_program_exit_state(std::uint32_t value) noexcept {
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint32_t*>(kNativeProgramExitState) = value;
+    return;
+  }
   application_exit_state = value;
 }
 
 std::uint32_t program_exit_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeProgramExitState);
+  }
   return application_exit_state;
 }
 
@@ -428,16 +440,20 @@ std::uintptr_t program_instance_handle() noexcept {
 }
 
 void set_child_window_handle(std::uintptr_t handle) noexcept {
-  child_window = handle;
+  handle_storage(kNativeChildWindow, child_window) = handle;
 }
 
 std::uintptr_t child_window_handle() noexcept {
-  return child_window;
+  return handle_storage(kNativeChildWindow, child_window);
 }
 
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {
-  return {auxiliary_window, popup_window_auxiliary_window_snapshot,
-          secondary_window};
+  return {
+      handle_storage(kNativeAuxiliaryWindow, auxiliary_window),
+      handle_storage(kNativePopupWindow,
+                     popup_window_auxiliary_window_snapshot),
+      handle_storage(kNativeSecondaryWindow, secondary_window),
+  };
 }
 
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
@@ -459,50 +475,53 @@ void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
 
 void __cdecl reparent_child_window(void* parent) noexcept {
   auto& hooks = window_reparent_dependencies();
-  auto* const child =
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(child_window));
+  auto* const child = reinterpret_cast<void*>(child_window_handle());
   (void)hooks.set_parent(child, parent);
   hooks.select_surface(0x15);
   hooks.set_surface_mode(7U);
   hooks.plot_pixel(0, 0);
-  (void)hooks.set_parent(child, reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(game_window)));
+  (void)hooks.set_parent(child, reinterpret_cast<void*>(game_window_handle()));
   hooks.select_surface(0);
 }
 
 void repaint_window_default_refresh_window(void* window) noexcept {
   (void)invalidate_rect_entry(window, nullptr, 1);
   (void)repaint_window_entry(window);
-  if (window != reinterpret_cast<void*>(game_window)) return;
+  if (window != reinterpret_cast<void*>(game_window_handle())) return;
 
-  auto* const first = reinterpret_cast<void*>(repaint_window_set_repaint_window_handle_slot_1);
+  auto* const first = reinterpret_cast<void*>(
+      repaint_window_handle_construct_session_window_slot_1());
   (void)invalidate_rect_entry(first, nullptr, 1);
   (void)repaint_window_entry(first);
 
-  auto* const second = reinterpret_cast<void*>(repaint_window_set_repaint_window_handle_slot_2);
+  auto* const second = reinterpret_cast<void*>(
+      repaint_window_handle_construct_session_window_slot_2());
   (void)invalidate_rect_entry(second, nullptr, 1);
   (void)repaint_window_entry(second);
 
-  auto* const auxiliary = reinterpret_cast<void*>(auxiliary_window);
+  auto* const auxiliary = reinterpret_cast<void*>(auxiliary_window_handle());
   (void)invalidate_rect_entry(auxiliary, nullptr, 1);
   (void)repaint_window_entry(auxiliary);
 }
 
 void hide_auxiliary_windows() noexcept {
+  const auto windows = auxiliary_window_snapshot();
   if (is_window_visible_entry(
-          reinterpret_cast<void*>(auxiliary_window)) != 0) {
+          reinterpret_cast<void*>(windows.auxiliary_window)) != 0) {
     show_window_entry(
-        reinterpret_cast<void*>(auxiliary_window), 0);
+        reinterpret_cast<void*>(windows.auxiliary_window), 0);
   }
   if (is_window_visible_entry(
-          reinterpret_cast<void*>(popup_window_auxiliary_window_snapshot)) != 0) {
-    send_message_entry(reinterpret_cast<void*>(popup_window_auxiliary_window_snapshot),
+          reinterpret_cast<void*>(
+              windows.popup_window_auxiliary_window_snapshot)) != 0) {
+    send_message_entry(reinterpret_cast<void*>(
+                           windows.popup_window_auxiliary_window_snapshot),
                        0x111U, 0x9cbdU, 0);
   }
   if (is_window_visible_entry(
-          reinterpret_cast<void*>(secondary_window)) != 0) {
+          reinterpret_cast<void*>(windows.secondary_window)) != 0) {
     show_window_entry(
-        reinterpret_cast<void*>(secondary_window), 0);
+        reinterpret_cast<void*>(windows.secondary_window), 0);
   }
 }
 
@@ -531,7 +550,7 @@ bool point_inside_window(const NativeWindowPoint& point,
 }  // namespace
 
 std::int32_t cursor_inside_game_windows() noexcept {
-  auto* window = reinterpret_cast<void*>(game_window);
+  auto* window = reinterpret_cast<void*>(game_window_handle());
   NativeWindowPoint point = *cursor_position_callback(
       native_image_is_mapped()
           ? reinterpret_cast<std::uint8_t*>(kNativeCursorTracker)
@@ -544,13 +563,15 @@ std::int32_t cursor_inside_game_windows() noexcept {
   if (!point_inside_window(point, rectangle)) return 0;
 
   std::int32_t result = 0;
-  auto* popup = reinterpret_cast<void*>(popup_window_auxiliary_window_snapshot);
+  const auto windows = auxiliary_window_snapshot();
+  auto* popup = reinterpret_cast<void*>(
+      windows.popup_window_auxiliary_window_snapshot);
   if (is_window_visible_entry(popup) != 0) {
     get_window_rectangle_entry(popup, &rectangle);
     if (point_inside_window(point, rectangle)) result = 1;
   }
 
-  auto* secondary = reinterpret_cast<void*>(secondary_window);
+  auto* secondary = reinterpret_cast<void*>(windows.secondary_window);
   if (is_window_visible_entry(secondary) != 0) {
     get_window_rectangle_entry(secondary, &rectangle);
     if (point_inside_window(point, rectangle)) result = 1;
