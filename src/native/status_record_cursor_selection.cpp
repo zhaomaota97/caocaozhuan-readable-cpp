@@ -42,7 +42,10 @@ std::uint16_t __cdecl default_read_record_count() noexcept {
 
 void* __cdecl default_resolve_selected_record(
     std::uint16_t index) noexcept {
-  return selected_status_object(index);
+  // The native pointer table is addressed as 0x0049EFBC + index * 4 for
+  // indices 1..count. The readable helper exposes the same table zero-based.
+  return index == 0U ? nullptr : selected_status_object(
+      static_cast<std::uint16_t>(index - 1U));
 }
 
 std::uint16_t __fastcall default_read_record_flag(
