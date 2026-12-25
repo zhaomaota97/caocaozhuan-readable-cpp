@@ -110,6 +110,13 @@ display appears, and rejects either an active audio session or a launched
   -NativeDirectory 'C:\path\to\original\game'
 ```
 
+Add `-ExerciseStory -StoryClicks 8` to drive eight consecutive native
+left-button story interactions after the first-stage overlay. The extended
+gate requires each click to complete the current `begin_hover_toggle_wait`
+state and enter the next one, while confirming that the action-text command
+`0x14` came from the readable dispatcher. This catches regressions where the
+first dialogue renders but subsequent story commands cannot progress.
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.

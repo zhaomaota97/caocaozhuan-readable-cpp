@@ -100,11 +100,10 @@ std::intptr_t __stdcall readable_create_dialog_param_a(
       static_cast<HWND>(parent),
       static_cast<DLGPROC>(resolve_readable_dialog_procedure(procedure)),
       static_cast<LPARAM>(parameter)));
-  if (result == 0 && (readable_runtime_trace || readable_native_diagnostic)) {
+  if (readable_runtime_trace || readable_native_diagnostic) {
     std::fprintf(stderr,
-                 "readable-create-dialog failed instance=%p template=%p "
-                 "parent=%p procedure=%p error=%lu\n",
-                 instance, template_name, parent, procedure,
+                 "readable-create-dialog end result=%p error=%lu\n",
+                 reinterpret_cast<void*>(result),
                  static_cast<unsigned long>(::GetLastError()));
     std::fflush(stderr);
   }

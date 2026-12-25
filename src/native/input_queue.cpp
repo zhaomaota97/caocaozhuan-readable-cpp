@@ -1,6 +1,7 @@
 #include <caocao/native/input_queue.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -8,6 +9,7 @@
 #include <windows.h>
 
 #include <cstddef>
+#include <cstdio>
 
 namespace caocao::native {
 
@@ -131,6 +133,15 @@ void enqueue_input_word(std::uint16_t value) noexcept {
     queue_values_storage()[write_index] = value;
     write_index = (write_index + 1U) & 0x0fU;
     ++count;
+    if (readable_runtime_trace_enabled()) {
+      static unsigned long trace_count = 0UL;
+      if (trace_count++ < 512UL) {
+        std::fprintf(stderr, "input-enqueue value=%04x count=%lu\n",
+                     static_cast<unsigned int>(value),
+                     static_cast<unsigned long>(count));
+        std::fflush(stderr);
+      }
+    }
   }
 }
 
@@ -185,6 +196,17 @@ void wait_for_input(
   source = 0U;
   --count;
   read_index = (read_index + 1U) & 0x0fU;
+  if (readable_runtime_trace_enabled()) {
+    static unsigned long trace_count = 0UL;
+    if (trace_count++ < 512UL) {
+      std::fprintf(stderr,
+                   "input-consume value=%08lx source=%08lx count=%lu\n",
+                   static_cast<unsigned long>(value),
+                   static_cast<unsigned long>(source),
+                   static_cast<unsigned long>(count));
+      std::fflush(stderr);
+    }
+  }
 }
 
 void process_renderer_input(std::int32_t operation) noexcept {

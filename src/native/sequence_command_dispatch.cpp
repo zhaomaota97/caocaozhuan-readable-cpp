@@ -223,7 +223,8 @@ std::uint32_t __cdecl dispatch_sequence_command(
     void* const packed_command) noexcept {
   const auto command = static_cast<std::uint32_t>(
       consume_packed_word(packed_command, nullptr));
-  if (readable_native_diagnostic_enabled()) {
+  if (readable_runtime_trace_enabled() ||
+      readable_native_diagnostic_enabled()) {
     static unsigned long trace_count = 0UL;
     if (trace_count++ < 512UL) {
       std::fprintf(stderr, "sequence-command code=%02lx object=%08lx\n",

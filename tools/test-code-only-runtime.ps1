@@ -5,7 +5,10 @@ param(
     [Parameter(Mandatory = $true)]
     [string] $NativeDirectory,
     [ValidateRange(10, 300)]
-    [int] $TimeoutSeconds = 90
+    [int] $TimeoutSeconds = 90,
+    [switch] $ExerciseStory,
+    [ValidateRange(1, 40)]
+    [int] $StoryClicks = 8
 )
 
 $ErrorActionPreference = 'Stop'
@@ -85,6 +88,58 @@ try {
         throw 'background game did not enable code-only enforcement'
     }
 
+    $runtimeTraceLog = Get-ChildItem `
+        -LiteralPath (Join-Path $root 'build-win32\background-logs') `
+        -Filter '*.audio-mute-pid.txt' |
+        Where-Object {
+            (Get-Content -LiteralPath $_.FullName -Raw -ErrorAction SilentlyContinue).Trim() -eq
+                [string] $gameProcessId
+        } |
+        Sort-Object LastWriteTime -Descending |
+        Select-Object -First 1
+    if ($null -eq $runtimeTraceLog) {
+        throw 'cannot locate the runtime trace for the launched game'
+    }
+    $traceToken = $runtimeTraceLog.Name.Substring(
+        0, $runtimeTraceLog.Name.IndexOf('.', [StringComparison]::Ordinal))
+    $tracePath = Join-Path $runtimeTraceLog.DirectoryName `
+        ($traceToken + '.hidden-stderr.log')
+
+    function Get-RuntimeTraceText {
+        if (-not (Test-Path -LiteralPath $tracePath)) { return '' }
+        return (Get-Content -LiteralPath $tracePath -Raw `
+            -ErrorAction SilentlyContinue)
+    }
+
+    function Invoke-StoryMouseClick {
+        $mouseDownLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0201 `
+            -WParam 1 `
+            -LParam 0x00DC0140 `
+            -Activate)
+        if (-not ($mouseDownLines | Where-Object { $_ -match '^\d+$' })) {
+            throw ('story mouse-down command failed: ' +
+                ($mouseDownLines -join '; '))
+        }
+        Start-Sleep -Milliseconds 150
+        $mouseUpLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0202 `
+            -WParam 0 `
+            -LParam 0x00DC0140)
+        if (-not ($mouseUpLines | Where-Object { $_ -match '^\d+$' })) {
+            throw ('story mouse-up command failed: ' +
+                ($mouseUpLines -join '; '))
+        }
+    }
+
     [void] (Wait-ForGameState {
         param($windows)
         $windows -match 'id=1027 class=Button .* visible=True'
@@ -126,6 +181,101 @@ try {
     $stageVisible = $stageWindows -match 'class=HexTurnName title= visible=True'
     if (-not $stageVisible) {
         throw 'first-stage turn display is not visible'
+    }
+
+    if ($ExerciseStory) {
+        $storyDeadline = (Get-Date).AddSeconds($TimeoutSeconds)
+        $storyTrace = ''
+        do {
+            if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
+                throw 'game exited while waiting for story interaction'
+            }
+            $storyTrace = Get-RuntimeTraceText
+            if ($storyTrace -match 'hover-wait phase=begin') { break }
+            Start-Sleep -Milliseconds 200
+        } while ((Get-Date) -lt $storyDeadline)
+        if ($storyTrace -notmatch 'hover-wait phase=begin') {
+            throw 'timed out waiting for the first story interaction'
+        }
+
+        for ($storyClick = 1; $storyClick -le $StoryClicks; ++$storyClick) {
+            $beforeBegin = ([regex]::Matches(
+                $storyTrace, 'hover-wait phase=begin')).Count
+            $beforeComplete = ([regex]::Matches(
+                $storyTrace, 'hover-wait phase=complete')).Count
+            Invoke-StoryMouseClick
+
+            $clickDeadline = (Get-Date).AddSeconds(10)
+            $advanced = $false
+            do {
+                if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
+                    throw ('game exited during story click ' + $storyClick)
+                }
+                Start-Sleep -Milliseconds 100
+                $storyTrace = Get-RuntimeTraceText
+                $afterBegin = ([regex]::Matches(
+                    $storyTrace, 'hover-wait phase=begin')).Count
+                $afterComplete = ([regex]::Matches(
+                    $storyTrace, 'hover-wait phase=complete')).Count
+                $advanced = $afterBegin -gt $beforeBegin -and
+                    $afterComplete -gt $beforeComplete
+            } while (-not $advanced -and (Get-Date) -lt $clickDeadline)
+            if (-not $advanced) {
+                throw ('story did not advance after click ' + $storyClick)
+            }
+            Write-Output ('story interaction advanced: click={0} begin={1} complete={2}' -f
+                $storyClick, $afterBegin, $afterComplete)
+        }
+
+        if ($storyTrace -notmatch 'sequence-command code=14 ') {
+            throw 'story trace does not contain the native action-text command'
+        }
+    }
+
+    if ($env:CAOCAO_GATE_STAGE_PAUSE_SECONDS) {
+        Start-Sleep -Seconds ([int] $env:CAOCAO_GATE_STAGE_PAUSE_SECONDS)
+        Write-Output '--- STAGE WINDOWS AFTER PAUSE ---'
+        Get-GameWindows
+    }
+
+    if ($env:CAOCAO_GATE_SEND_ADVANCE) {
+        $advanceLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0102 `
+            -WParam 0x20)
+        if (-not ($advanceLines | Where-Object { "$_" -match '^\d+$' })) {
+            throw "story advance command failed: $($advanceLines -join '; ')"
+        }
+        $mouseDownLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0201 `
+            -WParam 1 `
+            -LParam 0x00DC0140 `
+            -Activate)
+        if (-not ($mouseDownLines | Where-Object { "$_" -match '^\d+$' })) {
+            throw "story mouse-down command failed: $($mouseDownLines -join '; ')"
+        }
+        Start-Sleep -Milliseconds 150
+        $mouseUpLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0202 `
+            -WParam 0 `
+            -LParam 0x00DC0140)
+        if (-not ($mouseUpLines | Where-Object { "$_" -match '^\d+$' })) {
+            throw "story mouse-up command failed: $($mouseUpLines -join '; ')"
+        }
+        Start-Sleep -Seconds 3
+        Write-Output '--- STAGE WINDOWS AFTER STORY ADVANCE ---'
+        Get-GameWindows
     }
 
     $runtimeTraceLog = Get-ChildItem `

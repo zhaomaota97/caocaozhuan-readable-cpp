@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
 
@@ -14,6 +15,7 @@
 #include <windows.h>
 
 #include <cstddef>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -450,6 +452,31 @@ void __cdecl run_cursor_hold_iterations(
 }
 
 void __cdecl begin_hover_toggle_wait() noexcept {
+  static unsigned long trace_budget = 0UL;
+  const auto trace_hover_state = [](const char* phase,
+                                    unsigned long iteration) {
+    if (!readable_runtime_trace_enabled() || trace_budget >= 256UL) return;
+    ++trace_budget;
+    const auto tracker = cursor_tracker_snapshot();
+    std::fprintf(
+        stderr,
+        "hover-wait phase=%s iteration=%lu game=%08lx active=%08lx "
+        "tracked=%08lx left=%08lx right=%08lx\n",
+        phase, iteration,
+        static_cast<unsigned long>(game_window_handle()),
+        static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(
+            get_get_active_window_entry()())),
+        static_cast<unsigned long>(
+            *reinterpret_cast<const std::uint32_t*>(tracker.bytes.data() + 4)),
+        static_cast<unsigned long>(
+            *reinterpret_cast<const std::uint32_t*>(
+                tracker.bytes.data() + 0x28)),
+        static_cast<unsigned long>(
+            *reinterpret_cast<const std::uint32_t*>(
+                tracker.bytes.data() + 0x30)));
+    std::fflush(stderr);
+  };
+  trace_hover_state("begin", 0);
   std::uint8_t cursor_index = 10;
   (void)get_send_message_entry()(
       reinterpret_cast<void*>(game_window_handle()), 0x202U, 0U, 0);
@@ -457,7 +484,11 @@ void __cdecl begin_hover_toggle_wait() noexcept {
   wait_for_cursor_interaction_end();
   start_global_timing_delay(3);
 
+  unsigned long iteration = 0;
   while (cursor_interaction_code() == 0U) {
+    if (iteration++ == 0UL) {
+      trace_hover_state("loop", iteration);
+    }
     mouse_input_dependencies().pump_window_message();
     NativeWindowPoint point{};
     NativeWindowRectangle rectangle{};
@@ -478,6 +509,7 @@ void __cdecl begin_hover_toggle_wait() noexcept {
   }
 
   wait_for_cursor_interaction_end();
+  trace_hover_state("complete", iteration);
   update_game_window_cursor(0);
 }
 
