@@ -42,6 +42,8 @@ constexpr std::uintptr_t kNativeSurfaceStateSnapshot = 0x00497FB0U;
 constexpr std::uintptr_t kNativeWrapperSnapshotSlot1 = 0x004AC538U;
 constexpr std::uintptr_t kNativeWrapperSnapshotSlot2 = 0x004AC640U;
 constexpr std::uintptr_t kNativeStateSeedState = 0x004B3D08U;
+constexpr std::uintptr_t kNativeFixedIdentitySlot1 = 0x004927F0U;
+constexpr std::uintptr_t kNativeFixedIdentitySlot2 = 0x00497AF8U;
 
 template <std::size_t Size>
 std::array<std::uint8_t, Size>& mapped_storage(
@@ -223,7 +225,10 @@ void clear_fixed_six_stride_main_slot_1() noexcept {
 
 void fixed_identity_main_slot_2() noexcept {
   static std::array<std::uint8_t, 0x426> object_fixed_identity_slot_1{};
-  (void)identity_offset_425_and_return(object_fixed_identity_slot_1.data());
+  auto* const object = native_image_is_mapped()
+                           ? reinterpret_cast<void*>(kNativeFixedIdentitySlot1)
+                           : object_fixed_identity_slot_1.data();
+  (void)identity_offset_425_and_return(object);
 }
 
 void fixed_identity_main_slot_1() noexcept {
@@ -232,7 +237,10 @@ void fixed_identity_main_slot_1() noexcept {
 
 void fixed_identity_main_slot_4() noexcept {
   static std::array<std::uint8_t, 0x2cc> object_fixed_identity_slot_2{};
-  (void)identity_offset_2cb_and_return(object_fixed_identity_slot_2.data());
+  auto* const object = native_image_is_mapped()
+                           ? reinterpret_cast<void*>(kNativeFixedIdentitySlot2)
+                           : object_fixed_identity_slot_2.data();
+  (void)identity_offset_2cb_and_return(object);
 }
 
 void fixed_identity_main_slot_3() noexcept {

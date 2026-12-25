@@ -7,6 +7,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/native_object.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
@@ -15,6 +16,8 @@
 namespace caocao::native {
 
 namespace {
+
+constexpr std::uintptr_t kNativeIdentityGlobal = 0x00497750U;
 
 std::uint32_t load_u32_field(const void* object,
                              std::size_t offset) noexcept {
@@ -102,7 +105,10 @@ void identity_global_invoke_slot_1() noexcept {
 
 void identity_global_invoke_slot_2() noexcept {
   static std::uint8_t object_identity_global = 0;
-  (void)identity_identity_global(&object_identity_global);
+  auto* const object = native_image_is_mapped()
+                           ? reinterpret_cast<void*>(kNativeIdentityGlobal)
+                           : &object_identity_global;
+  (void)identity_identity_global(object);
 }
 
 void* identity_identity_global(void* object) noexcept { return object; }
