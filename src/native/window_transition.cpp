@@ -7,6 +7,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_module_state.hpp>
+#include <caocao/native/window_paint_runtime.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/win32_image_wrappers.hpp>
@@ -337,8 +338,12 @@ std::int32_t __stdcall default_delete_object(void* object) noexcept {
 }
 
 std::uint32_t __cdecl default_erase_background(
-    void*, void*, const void*, std::int32_t, const void*) noexcept {
-  return 0U;
+    void* device_context, void* window, const void* rectangle,
+    std::int32_t mode, const void* point) noexcept {
+  return draw_window_background(
+      device_context, window, static_cast<std::uint32_t>(::GetSysColor(0x0f)),
+      static_cast<const std::int32_t*>(rectangle), mode,
+      const_cast<std::int32_t*>(static_cast<const std::int32_t*>(point)));
 }
 
 void* __cdecl default_initialize_surface(
