@@ -1,5 +1,15 @@
 #include <caocao/native/initialize_action_slot_layout.hpp>
 
+#include <caocao/native/action_candidates.hpp>
+#include <caocao/native/action_condition_weight.hpp>
+#include <caocao/native/action_effect_score.hpp>
+#include <caocao/native/action_scores.hpp>
+#include <caocao/native/action_selection_weight.hpp>
+#include <caocao/native/action_validation.hpp>
+#include <caocao/native/action_visual_preparation.hpp>
+#include <caocao/native/prepare_action_choice_presentation.hpp>
+#include <caocao/native/unit_action_selection.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -35,45 +45,69 @@ const void* action_record(std::uint8_t action) noexcept {
                               kActionRecordStride);
 }
 
-std::uint32_t __fastcall unavailable_selection(
-    void*, void*, std::uint8_t, std::uint8_t, std::uint8_t,
-    std::uint8_t) noexcept {
-  return 0xFFU;
+std::uint32_t __fastcall default_select_action(
+    void* object, void*, std::uint8_t unit_index, std::uint8_t range_mode,
+    std::uint8_t interaction_mode, std::uint8_t class_index) noexcept {
+  return select_unit_action(object, nullptr, unit_index, range_mode,
+                            interaction_mode, class_index);
 }
 
-std::uint32_t __cdecl unavailable_validation(
-    std::uint8_t, std::uint8_t, std::uint8_t, std::uint32_t) noexcept {
-  return 0U;
+std::uint32_t __cdecl default_validate_action(
+    std::uint8_t action, std::uint8_t unit, std::uint8_t target,
+    std::uint32_t show_message) noexcept {
+  return validate_action_target(action, unit, target,
+                                static_cast<std::int32_t>(show_message));
 }
 
-void __fastcall unavailable_method(void*, void*) noexcept {}
-
-void __fastcall unavailable_refresh(void*, void*, std::uint32_t) noexcept {}
-
-std::uint32_t __fastcall unavailable_visual(
-    void*, void*, const void*, std::uint32_t, std::uint8_t) noexcept {
-  return 0U;
+void __fastcall default_refresh_action_candidates(
+    void* object, void*, std::uint32_t mode) noexcept {
+  filter_action_candidates(object, nullptr, static_cast<std::uint8_t>(mode));
 }
 
-std::uint32_t __fastcall unavailable_query(
-    void*, void*, std::uint8_t) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_initialize_candidate_visual(
+    void* acting_record, void*, const void* action_record,
+    std::uint32_t mode, std::uint8_t action) noexcept {
+  return action_probability(acting_record, nullptr, action_record,
+                            static_cast<std::uint8_t>(mode), action);
 }
 
-std::uint32_t __fastcall unavailable_plain_query(void*, void*) noexcept {
-  return 0U;
+std::uint32_t __fastcall default_compute_delay_score(
+    void* object, void*, std::uint8_t slot) noexcept {
+  return calculate_action_effect_score(
+      static_cast<const std::uint8_t*>(object), nullptr, slot);
+}
+
+std::uint32_t __fastcall default_compute_selection_score(
+    void* object, void*) noexcept {
+  return action_condition_weight(
+      static_cast<const std::uint8_t*>(object), nullptr);
+}
+
+std::uint32_t __fastcall default_compute_candidate_score(
+    void* object, void*, std::uint8_t slot) noexcept {
+  return action_selection_weight(
+      static_cast<const std::uint8_t*>(object), nullptr, slot);
+}
+
+void __fastcall default_prepare_visual_state(void* object, void*) noexcept {
+  prepare_action_visual_state(
+      static_cast<ActionVisualState*>(object), nullptr);
+}
+
+void __fastcall default_prepare_sequence_state(void* object, void*) noexcept {
+  prepare_action_choice_presentation(object, nullptr);
 }
 
 constexpr ActionSlotLayoutDependencies kDefaultDependencies = {
-    &unavailable_selection,
-    &unavailable_validation,
-    &unavailable_refresh,
-    &unavailable_visual,
-    &unavailable_query,
-    &unavailable_plain_query,
-    &unavailable_query,
-    &unavailable_method,
-    &unavailable_method,
+    &default_select_action,
+    &default_validate_action,
+    &default_refresh_action_candidates,
+    &default_initialize_candidate_visual,
+    &default_compute_delay_score,
+    &default_compute_selection_score,
+    &default_compute_candidate_score,
+    &default_prepare_visual_state,
+    &default_prepare_sequence_state,
 };
 
 ActionSlotLayoutDependencies dependencies = kDefaultDependencies;
