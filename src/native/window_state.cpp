@@ -25,11 +25,12 @@ std::uintptr_t active_window = 0;
 std::uint32_t application_exit_state = 0;
 std::uintptr_t program_instance = 0;
 std::uintptr_t child_window = 0;
-std::array<std::uint8_t, 0x28> cursor_tracker{};
+std::array<std::uint8_t, 0x40> cursor_tracker{};
 WindowModuleMetrics window_module_metrics_storage{};
 
 constexpr std::uintptr_t kNativeGameWindow = 0x004B6A68U;
 constexpr std::uintptr_t kNativeActiveWindow = 0x004B6A8CU;
+constexpr std::uintptr_t kNativeCursorTracker = 0x00497FB0U;
 constexpr std::uintptr_t kNativeProgramInstance = 0x004B6A60U;
 constexpr std::uintptr_t kNativeAuxiliaryWindow = 0x004B5FDCU;
 constexpr std::uintptr_t kNativeRepaintWindowSlot1 = 0x004B6014U;
@@ -440,10 +441,19 @@ AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept {
 }
 
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept {
+  if (native_image_is_mapped()) {
+    return {*reinterpret_cast<std::array<std::uint8_t, 0x40>*>(
+        kNativeCursorTracker)};
+  }
   return {cursor_tracker};
 }
 
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::array<std::uint8_t, 0x40>*>(kNativeCursorTracker) =
+        state.bytes;
+    return;
+  }
   cursor_tracker = state.bytes;
 }
 
@@ -523,7 +533,10 @@ bool point_inside_window(const NativeWindowPoint& point,
 std::int32_t cursor_inside_game_windows() noexcept {
   auto* window = reinterpret_cast<void*>(game_window);
   NativeWindowPoint point = *cursor_position_callback(
-      cursor_tracker.data(), window);
+      native_image_is_mapped()
+          ? reinterpret_cast<std::uint8_t*>(kNativeCursorTracker)
+          : cursor_tracker.data(),
+      window);
   client_to_screen_entry(window, &point);
 
   NativeWindowRectangle rectangle{};

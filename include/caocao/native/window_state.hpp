@@ -61,7 +61,9 @@ struct AuxiliaryWindowSnapshot {
 };
 
 struct CursorTrackerSnapshot {
-  std::array<std::uint8_t, 0x28> bytes;
+  // 0x00497FB0..0x00497FEF; the cursor-handle table begins at 0x00497FF0.
+  // Reconstructed and native callers must share the complete state object.
+  std::array<std::uint8_t, 0x40> bytes;
 };
 
 struct WindowReparentDependencies {

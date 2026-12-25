@@ -1,6 +1,7 @@
 #include "support/window_state_fixture.hpp"
 
 #include <algorithm>
+#include <array>
 #include <exception>
 #include <string>
 
@@ -15,6 +16,15 @@ bool has(const std::string& row, const char* fragment) {
 int main() {
   using namespace window_state_test_support;
   try {
+    static_assert(sizeof(caocao::native::CursorTrackerSnapshot::bytes) == 0x40);
+    caocao::native::CursorTrackerSnapshot expected{};
+    for (std::size_t index = 0; index < expected.bytes.size(); ++index) {
+      expected.bytes[index] = static_cast<std::uint8_t>(index ^ 0xA5U);
+    }
+    caocao::native::set_cursor_tracker_state(expected);
+    const auto actual = caocao::native::cursor_tracker_snapshot();
+    if (actual.bytes != expected.bytes) return 9;
+
     const auto vectors = load_vectors(
         CAOCAO_SOURCE_DIR "/tests/vectors/window_state.tsv");
     const auto find = [&](const char* name) {
