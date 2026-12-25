@@ -1,20 +1,36 @@
 #include <caocao/native/hex_map_surface.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/hex_map_resource.hpp>
+#include <caocao/native/special_terrain_assembly.hpp>
+
 #include <cstdint>
 
 namespace caocao::native {
 
 namespace {
 
-void __fastcall default_rebuild(void*, void*) noexcept {}
-
-void* __fastcall default_allocate(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return nullptr;
+void __fastcall default_rebuild(void* state, void*) noexcept {
+  initialize_hex_map_resource(static_cast<std::uint8_t*>(state));
 }
 
-void __cdecl default_fill(void*, std::uint32_t, std::uint32_t) noexcept {}
-void __cdecl default_refresh() noexcept {}
+void* __fastcall default_allocate(
+    void* object, void* unused_edx, std::uint32_t offset,
+    std::uint32_t secondary, std::uint32_t alignment) noexcept {
+  (void)unused_edx;
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(object, offset, secondary, alignment)));
+}
+
+void __cdecl default_fill(
+    void* buffer, std::uint32_t count, std::uint32_t value) noexcept {
+  fill_byte(static_cast<std::uint8_t*>(buffer), count,
+            static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_refresh() noexcept {
+  assemble_special_terrain_records();
+}
 
 constexpr HexMapSurfaceDependencies kDefaultDependencies = {
     &default_rebuild,
