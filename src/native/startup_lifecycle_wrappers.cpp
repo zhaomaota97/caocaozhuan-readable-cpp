@@ -1,6 +1,8 @@
 #include <caocao/native/startup_lifecycle_wrappers.hpp>
 
 #include <caocao/native/fixed_exit_registrations.hpp>
+#include <caocao/native/startup_object_destruction.hpp>
+#include <caocao/native/startup_object_initialization.hpp>
 
 #include <cstdint>
 
@@ -10,15 +12,23 @@ namespace {
 constexpr std::uintptr_t kSceneObjectAddress = 0x004917b0U;
 constexpr std::uintptr_t kRegistryObjectAddress = 0x00492788U;
 
-std::uint32_t __fastcall unavailable_lifecycle_method(void*, void*) noexcept {
-  return 0;
+std::uint32_t __fastcall initialize_scene_adapter(
+    void* object, void*) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_large_scene(object)));
+}
+
+std::uint32_t __fastcall initialize_registry_adapter(
+    void* object, void*) noexcept {
+  return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+      initialize_registry_state(object)));
 }
 
 constexpr StartupLifecycleWrapperDependencies kDefaultDependencies = {
-    &unavailable_lifecycle_method,
-    &unavailable_lifecycle_method,
-    &unavailable_lifecycle_method,
-    &unavailable_lifecycle_method,
+    &initialize_scene_adapter,
+    &destroy_startup_scene_run_slot_2,
+    &initialize_registry_adapter,
+    &destroy_startup_registry_startup_object_destruction,
 };
 
 StartupLifecycleWrapperDependencies dependencies = kDefaultDependencies;
