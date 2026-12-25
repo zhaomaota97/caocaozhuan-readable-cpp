@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_stack_overflow.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstdint>
 
 #ifndef NOMINMAX
@@ -10,7 +12,16 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativePlatformType = 0x1000A138U;
+
 std::uint32_t default_platform_type = 0U;
+
+std::uint32_t& platform_type_value(std::uint32_t* configured) noexcept {
+  if (configured == &default_platform_type && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativePlatformType);
+  }
+  return *configured;
+}
 
 std::size_t __stdcall default_query(
     const void* address, AutoDllMemoryBasicInformation* information,
@@ -57,6 +68,7 @@ autodll_stack_overflow_dependencies() noexcept {
 }
 
 void reset_autodll_stack_overflow_dependencies() noexcept {
+  if (!native_image_is_mapped()) default_platform_type = 0U;
   dependencies = kDefaultDependencies;
 }
 
@@ -81,7 +93,7 @@ int __cdecl reset_autodll_stack_overflow_guard() noexcept {
   const auto stack = reinterpret_cast<std::uintptr_t>(&stack_anchor);
   const auto target_page_value =
       (~(static_cast<std::uintptr_t>(page_size) - 1U) & stack) - page_size;
-  const std::uint32_t platform_type = *hooks.platform_type;
+  const std::uint32_t platform_type = platform_type_value(hooks.platform_type);
   const auto reserved_limit_value =
       reinterpret_cast<std::uintptr_t>(information.allocation_base) +
       static_cast<std::uintptr_t>(platform_type != 1U ? 2U : 17U) * page_size;
