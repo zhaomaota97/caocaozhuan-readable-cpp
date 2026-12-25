@@ -9,6 +9,7 @@
 #include <caocao/native/action_search.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdint>
@@ -21,8 +22,16 @@ constexpr std::int32_t kSummaryPresenceControl = 0x566;
 constexpr std::int32_t kSummaryValueControl = 0x3F0;
 constexpr std::array<std::int32_t, 5> kSummaryControls = {
     0x566, 0x567, 0x568, 0x569, 0x56A};
+constexpr std::uintptr_t kNativeSummaryMode = 0x0048E9A8U;
 
 std::uint32_t summary_mode = 0U;
+
+std::uint32_t& summary_mode_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeSummaryMode);
+  }
+  return summary_mode;
+}
 
 void* __stdcall default_get_dlg_item(
     void* dialog, std::int32_t id) noexcept {
@@ -68,7 +77,7 @@ std::uint8_t __fastcall default_unit_team(
 }
 
 std::uint32_t __cdecl default_summary_mode() noexcept {
-  return summary_mode;
+  return summary_mode_storage();
 }
 
 constexpr ActionSummaryPanelDependencies kDefaultDependencies = {
@@ -98,11 +107,11 @@ void reset_action_summary_panel_dependencies() noexcept {
 
 void set_differential_action_summary_mode(
     std::uint32_t value) noexcept {
-  summary_mode = value;
+  summary_mode_storage() = value;
 }
 
 std::uint32_t differential_action_summary_mode() noexcept {
-  return summary_mode;
+  return summary_mode_storage();
 }
 
 void __fastcall refresh_action_summary_panel(

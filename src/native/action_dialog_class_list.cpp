@@ -3,6 +3,7 @@
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/bitmap_surface.hpp>
 #include <caocao/native/file_open.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_control_helpers.hpp>
@@ -33,6 +34,8 @@ constexpr std::int32_t kImageHeight = 0x30;
 constexpr std::uint32_t kColumnMask = 0x0FU;
 constexpr std::int32_t kLeadingColumnStyle = 0;
 constexpr std::int32_t kTrailingColumnStyle = 2;
+constexpr std::uintptr_t kNativeImageList = 0x004B68D0U;
+constexpr std::uintptr_t kNativeImageListUsers = 0x004B68D4U;
 
 // The original table stores fourteen fixed-width, NUL-terminated GBK labels.
 constexpr std::array<std::array<char, 5>, kColumnCount> kClassLabels{{
@@ -192,6 +195,20 @@ ActionDialogClassListDependencies dependencies = kDefaultDependencies;
 std::uint32_t class_image_list = 0;
 std::uint32_t class_image_list_users = 0;
 
+std::uint32_t& class_image_list_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeImageList);
+  }
+  return class_image_list;
+}
+
+std::uint32_t& class_image_list_users_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeImageListUsers);
+  }
+  return class_image_list_users;
+}
+
 }  // namespace
 
 ActionDialogClassListDependencies&
@@ -204,17 +221,17 @@ void reset_action_dialog_class_list_dependencies() noexcept {
 }
 
 std::uint32_t action_dialog_class_image_list() noexcept {
-  return class_image_list;
+  return class_image_list_storage();
 }
 
 std::uint32_t action_dialog_class_image_list_users() noexcept {
-  return class_image_list_users;
+  return class_image_list_users_storage();
 }
 
 void set_action_dialog_class_image_list(
     std::uint32_t image_list, std::uint32_t users) noexcept {
-  class_image_list = image_list;
-  class_image_list_users = users;
+  class_image_list_storage() = image_list;
+  class_image_list_users_storage() = users;
 }
 
 void __fastcall initialize_action_dialog_class_list(void* object, void*) noexcept {
@@ -244,11 +261,13 @@ void __fastcall initialize_action_dialog_class_list(void* object, void*) noexcep
   }
 
   store_value<std::uint32_t>(object, 0x1CU, 0U);
-  if (class_image_list == 0U) {
+  auto& image_list = class_image_list_storage();
+  auto& image_list_users = class_image_list_users_storage();
+  if (image_list == 0U) {
     auto* const created = hooks.create_image_list(
         kImageWidth, kImageHeight, kImageListFlags,
         static_cast<std::int32_t>(kImageCount), 0);
-    class_image_list = static_cast<std::uint32_t>(
+    image_list = static_cast<std::uint32_t>(
         reinterpret_cast<std::uintptr_t>(created));
     if (created == nullptr) {
       hooks.show_error(kOutOfMemory);
@@ -263,7 +282,7 @@ void __fastcall initialize_action_dialog_class_list(void* object, void*) noexcep
         void* const bitmap = hooks.refresh_bitmap(surface.data());
         (void)hooks.add_image(
             reinterpret_cast<void*>(
-                static_cast<std::uintptr_t>(class_image_list)),
+                static_cast<std::uintptr_t>(image_list)),
             bitmap, nullptr);
         hooks.destroy_surface(surface.data(), nullptr);
       }
@@ -272,12 +291,12 @@ void __fastcall initialize_action_dialog_class_list(void* object, void*) noexcep
     }
   }
 
-  if (class_image_list != 0U) {
-    ++class_image_list_users;
+  if (image_list != 0U) {
+    ++image_list_users;
     (void)hooks.send_message(
         window, kSetImageListMessage, 1U,
         static_cast<std::intptr_t>(
-            static_cast<std::uintptr_t>(class_image_list)));
+            static_cast<std::uintptr_t>(image_list)));
   }
 
   for (std::uint32_t index = 0; index < kImageCount; ++index) {

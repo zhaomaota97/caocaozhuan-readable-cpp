@@ -20,6 +20,11 @@ constexpr std::uint32_t kAgeBase = 0x00498060U;
 constexpr std::uint32_t kObjectBase = 0x0049cf68U;
 constexpr std::uint32_t kSelectedWordAddress = 0x0049cee4U;
 constexpr std::uint32_t kStatusWordTableAddress = 0x0049f1c0U;
+constexpr std::uint32_t kCoordinatesAddress = 0x0049ced8U;
+constexpr std::uint32_t kStatusModeAddress = 0x0049cee0U;
+constexpr std::uint32_t kCursorWordAddress = 0x00498078U;
+constexpr std::uint32_t kDirectionWordAddress = 0x00498058U;
+constexpr std::uint32_t kSelectedObjectOffsetsAddress = 0x0049cef8U;
 constexpr std::size_t kSlotCount = 15;
 constexpr std::size_t kObjectCount = 0x80;
 constexpr std::size_t kObjectStorageCount = 0x81;
@@ -67,6 +72,41 @@ std::uint16_t& selected_word_storage() noexcept {
     return *reinterpret_cast<std::uint16_t*>(kSelectedWordAddress);
   }
   return private_selected_word;
+}
+
+template <typename Value>
+Value& mapped_storage(
+    std::uint32_t native_address, Value& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<Value*>(native_address);
+  }
+  return fallback;
+}
+
+std::uint16_t& cursor_word_storage() noexcept {
+  return mapped_storage(kCursorWordAddress, cursor_word);
+}
+
+std::uint16_t& status_mode_storage() noexcept {
+  return mapped_storage(kStatusModeAddress, status_mode);
+}
+
+std::uint16_t& direction_word_storage() noexcept {
+  return mapped_storage(kDirectionWordAddress, direction_word);
+}
+
+std::array<std::uint32_t, 2>& coordinates_storage() noexcept {
+  return mapped_storage(
+      kCoordinatesAddress, coordinates_game_status_snapshot);
+}
+
+std::array<std::uint16_t, kObjectCount>& selected_offsets_storage() noexcept {
+  return mapped_storage(
+      kSelectedObjectOffsetsAddress, selected_object_offsets);
+}
+
+StatusWordTable& status_words_storage() noexcept {
+  return mapped_storage(kStatusWordTableAddress, status_words);
 }
 
 bool overlaps(std::uint32_t base, std::size_t size, std::uint32_t address,
@@ -182,12 +222,13 @@ std::uint16_t select_highest_status_slot() noexcept {
 }
 
 void select_status_objects() noexcept {
-  selected_object_offsets.fill(0U);
+  auto& selected_offsets = selected_offsets_storage();
+  selected_offsets.fill(0U);
   std::uint16_t count = 0;
   for (std::uint16_t index = 0; index < kObjectCount; ++index) {
     auto* object = object_storage().data() + index * kObjectStride;
     if ((field_u16_select_status_objects(object) & 0x8001U) == 0x8001U) {
-      selected_object_offsets[count++] =
+      selected_offsets[count++] =
           static_cast<std::uint16_t>(index * kObjectStride);
     }
   }
@@ -195,10 +236,11 @@ void select_status_objects() noexcept {
 }
 
 void sort_status_objects() noexcept {
+  auto& selected_offsets = selected_offsets_storage();
   const auto count = std::min<std::size_t>(
       selected_status_object_count(), kObjectCount);
   for (std::size_t index = 0; index < count; ++index) {
-    const auto offset = selected_object_offsets[index];
+    const auto offset = selected_offsets[index];
     auto* object = object_storage().data() + offset;
     store_u16_sort_status_objects(
         object, static_cast<std::uint16_t>(
@@ -206,15 +248,14 @@ void sort_status_objects() noexcept {
   }
 
   for (std::size_t index = 0; index < count; ++index) {
-    auto current_offset = selected_object_offsets[index];
+    auto current_offset = selected_offsets[index];
     auto* current = object_storage().data() + current_offset;
     auto current_score = triangle_table_value(
         static_cast<std::size_t>(field_u16_sort_status_objects_slot_3(current)) * 100U +
         field_u16_sort_status_objects_slot_1(current));
     for (std::size_t candidate_index = index + 1U;
          candidate_index < count; ++candidate_index) {
-      const auto candidate_offset =
-          selected_object_offsets[candidate_index];
+      const auto candidate_offset = selected_offsets[candidate_index];
       auto* candidate = object_storage().data() + candidate_offset;
       const auto candidate_score = triangle_table_value(
           static_cast<std::size_t>(field_u16_sort_status_objects_slot_3(candidate)) * 100U +
@@ -224,8 +265,8 @@ void sort_status_objects() noexcept {
           (candidate_score == current_score &&
            field_u16_sort_status_objects_slot_2(candidate) < field_u16_sort_status_objects_slot_2(current));
       if (precedes) {
-        selected_object_offsets[index] = candidate_offset;
-        selected_object_offsets[candidate_index] = current_offset;
+        selected_offsets[index] = candidate_offset;
+        selected_offsets[candidate_index] = current_offset;
         current_offset = candidate_offset;
         current = candidate;
         current_score = candidate_score;
@@ -235,11 +276,12 @@ void sort_status_objects() noexcept {
 }
 
 void* selected_status_object(std::uint16_t index) noexcept {
-  if (index >= selected_object_offsets.size() ||
+  auto& selected_offsets = selected_offsets_storage();
+  if (index >= selected_offsets.size() ||
       index >= selected_status_object_count()) {
     return nullptr;
   }
-  const auto offset = selected_object_offsets[index];
+  const auto offset = selected_offsets[index];
   if (offset >= object_storage().size()) return nullptr;
   return object_storage().data() + offset;
 }
@@ -263,11 +305,11 @@ std::uint32_t status_record_index(const void* record) noexcept {
 
 void set_status_record_coordinates(
     std::uint16_t x, std::uint16_t y) noexcept {
-  coordinates_game_status_snapshot = {x, y};
+  coordinates_storage() = {x, y};
 }
 
 std::uint32_t* status_record_coordinates_build_status_path() noexcept {
-  return coordinates_game_status_snapshot.data();
+  return coordinates_storage().data();
 }
 
 void set_selected_status_record_word(
@@ -276,23 +318,23 @@ void set_selected_status_record_word(
 }
 
 std::uint16_t status_record_cursor() noexcept {
-  return cursor_word;
+  return cursor_word_storage();
 }
 
 void set_status_record_cursor(std::uint16_t value) noexcept {
-  cursor_word = value;
+  cursor_word_storage() = value;
 }
 
 void set_status_mode(std::uint16_t value) noexcept {
-  status_mode = value;
+  status_mode_storage() = value;
 }
 
 std::uint16_t status_direction_word() noexcept {
-  return direction_word;
+  return direction_word_storage();
 }
 
 void set_status_direction_word(std::uint16_t value) noexcept {
-  direction_word = value;
+  direction_word_storage() = value;
 }
 
 std::uint8_t* status_sentinel_object() noexcept {
@@ -300,7 +342,7 @@ std::uint8_t* status_sentinel_object() noexcept {
 }
 
 void reduce_status_word_table() noexcept {
-  for (auto& value : status_words) {
+  for (auto& value : status_words_storage()) {
     value = static_cast<std::uint16_t>((value & 2U) >> 1U);
   }
 }
@@ -322,25 +364,26 @@ GameStatusSnapshot game_status_snapshot() noexcept {
       object_storage().data() + snapshot.objects_game_status_snapshot.size(),
       snapshot.sentinel_object.size(),
       snapshot.sentinel_object.data());
-  snapshot.selected_object_offsets =
-      selected_object_offsets;
+  snapshot.selected_object_offsets = selected_offsets_storage();
   snapshot.selected_word = selected_word_storage();
-  snapshot.status_mode = status_mode;
-  snapshot.direction_word = direction_word;
+  snapshot.status_mode = status_mode_storage();
+  snapshot.direction_word = direction_word_storage();
+  const auto& coordinates = coordinates_storage();
   snapshot.coordinate_x =
-      static_cast<std::uint16_t>(coordinates_game_status_snapshot[0]);
+      static_cast<std::uint16_t>(coordinates[0]);
   snapshot.coordinate_y =
-      static_cast<std::uint16_t>(coordinates_game_status_snapshot[1]);
+      static_cast<std::uint16_t>(coordinates[1]);
   return snapshot;
 }
 
 const StatusWordTable& status_word_table_snapshot() noexcept {
-  return status_words;
+  return status_words_storage();
 }
 
 void seed_differential_status_word_table() noexcept {
-  for (std::size_t index = 0; index < status_words.size(); ++index) {
-    status_words[index] = static_cast<std::uint16_t>(
+  auto& words = status_words_storage();
+  for (std::size_t index = 0; index < words.size(); ++index) {
+    words[index] = static_cast<std::uint16_t>(
         index * 40503U + 0x5a5aU);
   }
 }
@@ -370,20 +413,20 @@ void set_differential_game_status_value(std::uint32_t address,
     return;
   }
   if (address == 0x00498078U) {
-    cursor_word = static_cast<std::uint16_t>(value);
+    cursor_word_storage() = static_cast<std::uint16_t>(value);
     return;
   }
   if (address == 0x00498058U) {
-    direction_word = static_cast<std::uint16_t>(value);
+    direction_word_storage() = static_cast<std::uint16_t>(value);
     return;
   }
   if (overlaps(kStatusWordTableAddress,
-               status_words.size() * sizeof(std::uint16_t), address,
+               status_words_storage().size() * sizeof(std::uint16_t), address,
                sizeof(value))) {
     const auto offset = static_cast<std::size_t>(
         address - kStatusWordTableAddress);
     std::memcpy(reinterpret_cast<std::uint8_t*>(
-                    status_words.data()) + offset,
+                    status_words_storage().data()) + offset,
                 &value, sizeof(value));
   }
 }
@@ -401,11 +444,11 @@ void set_differential_game_status_word(std::uint32_t address,
     return;
   }
   if (address == 0x00498078U) {
-    cursor_word = value;
+    cursor_word_storage() = value;
     return;
   }
   if (address == 0x00498058U) {
-    direction_word = value;
+    direction_word_storage() = value;
   }
 }
 
@@ -426,8 +469,9 @@ void set_differential_game_status_byte(std::uint32_t address,
 
 void set_differential_selected_status_object_offset(
     std::uint16_t index, std::uint16_t offset) noexcept {
-  if (index < selected_object_offsets.size()) {
-    selected_object_offsets[index] = offset;
+  auto& selected_offsets = selected_offsets_storage();
+  if (index < selected_offsets.size()) {
+    selected_offsets[index] = offset;
   }
 }
 
@@ -436,10 +480,10 @@ void seed_differential_game_status_state(std::uint32_t function_address,
   state_storage().fill(0xffU);
   age_storage().fill(0U);
   object_storage().fill(0U);
-  selected_object_offsets.fill(0U);
+  selected_offsets_storage().fill(0U);
   selected_word_storage() = 0xffffU;
-  direction_word = 0U;
-  coordinates_game_status_snapshot.fill(0U);
+  direction_word_storage() = 0U;
+  coordinates_storage().fill(0U);
 
   if (function_address == 0x00427e77U) {
     for (std::size_t index = 0; index < kObjectCount; ++index) {
@@ -486,10 +530,11 @@ void seed_differential_game_status_state(std::uint32_t function_address,
         std::memcpy(object + 0x08U, &fields[index][2], sizeof(std::uint16_t));
         std::memcpy(object + 0x26U, &fields[index][3], sizeof(std::uint16_t));
       }
-      selected_object_offsets[0] = 0x0000U;
-      selected_object_offsets[1] = 0x00c0U;
-      selected_object_offsets[2] = 0x0040U;
-      selected_object_offsets[3] = 0x0080U;
+      auto& selected_offsets = selected_offsets_storage();
+      selected_offsets[0] = 0x0000U;
+      selected_offsets[1] = 0x00c0U;
+      selected_offsets[2] = 0x0040U;
+      selected_offsets[3] = 0x0080U;
       set_selected_status_object_count(4U);
     } else {
       set_selected_status_object_count(0U);
