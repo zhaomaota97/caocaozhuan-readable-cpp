@@ -7,6 +7,7 @@
 #include <caocao/native/image_memory.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/object_table_lifecycles.hpp>
 #include <caocao/native/pixel_operations.hpp>
@@ -102,6 +103,33 @@ alignas(8) std::array<std::uint32_t, 2> fixed_sound_state{
     0x004b69b0U, 0x000069b4U};
 alignas(4) std::array<std::uint8_t, 0x30> configuration_state_bytes{
     0, 0, 0x72, 0x07, 0};
+
+constexpr std::uintptr_t kNativeFixedSoundState = 0x004B69B0U;
+constexpr std::uintptr_t kNativeConfigurationState = 0x004B0770U;
+constexpr std::uintptr_t kNativeAviMciDevice = 0x00497AE0U;
+
+std::array<std::uint32_t, 2>& fixed_sound_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint32_t, 2>*>(
+        kNativeFixedSoundState);
+  }
+  return fixed_sound_state;
+}
+
+std::array<std::uint8_t, 0x30>& configuration_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, 0x30>*>(
+        kNativeConfigurationState);
+  }
+  return configuration_state_bytes;
+}
+
+std::uint16_t& avi_mci_device_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint16_t*>(kNativeAviMciDevice);
+  }
+  return global_set_avi_mci_device;
+}
 std::uint8_t global_global_state_snapshot_slot_1 = 0x5aU;
 std::uint8_t global_global_state_snapshot_slot_2 = 0x5aU;
 std::uint8_t global_scene_status_mode = 0U;
@@ -631,11 +659,11 @@ MessageBoxEntry get_message_box_entry() noexcept {
 }
 
 void set_avi_mci_device(std::uint16_t device) noexcept {
-  global_set_avi_mci_device = device;
+  avi_mci_device_storage() = device;
 }
 
 std::uint16_t avi_mci_device() noexcept {
-  return global_set_avi_mci_device;
+  return avi_mci_device_storage();
 }
 
 void set_avi_completion_flag(std::uint32_t value) noexcept {
@@ -863,37 +891,38 @@ std::uint32_t* fixed_owned_handle() noexcept {
 
 std::uint16_t read_global_pulse_status_mask() noexcept {
   std::uint16_t value = 0;
-  std::memcpy(&value, configuration_state_bytes.data(), sizeof(value));
+  std::memcpy(&value, configuration_storage().data(), sizeof(value));
   return value;
 }
 
 void write_global_set_status_flag_write_and_restore(std::uint16_t value) noexcept {
-  std::memcpy(configuration_state_bytes.data(), &value, sizeof(value));
+  std::memcpy(configuration_storage().data(), &value, sizeof(value));
 }
 
 std::uint8_t* global_state() noexcept {
-  return configuration_state_bytes.data();
+  return configuration_storage().data();
 }
 
 std::uint16_t read_global_word() noexcept {
   std::uint16_t value = 0;
-  std::memcpy(&value, configuration_state_bytes.data() + 2,
+  std::memcpy(&value, configuration_storage().data() + 2,
               sizeof(value));
   return value;
 }
 
 void write_global_word(std::uint16_t value) noexcept {
-  std::memcpy(configuration_state_bytes.data() + 2, &value,
+  std::memcpy(configuration_storage().data() + 2, &value,
               sizeof(value));
 }
 
 void initialize_global_pair() noexcept {
-  fixed_sound_state[0] = 0xffffffffU;
-  fixed_sound_state[1] = 0;
+  auto& state = fixed_sound_storage();
+  state[0] = 0xffffffffU;
+  state[1] = 0;
 }
 
 std::uint32_t* fixed_global_sound_state() noexcept {
-  return fixed_sound_state.data();
+  return fixed_sound_storage().data();
 }
 
 void clear_global_byte_initialize_global_slot_1() noexcept { global_global_state_snapshot_slot_1 = 0; }
@@ -920,7 +949,7 @@ void set_main_window_start_state(std::uint32_t value) noexcept {
 std::uint32_t match_one_and_global_word(
     void* object, std::uint32_t expected_one,
     std::uint32_t expected_word) noexcept {
-  if (expected_word != global_set_avi_mci_device || expected_one != 1U) return 0U;
+  if (expected_word != avi_mci_device_storage() || expected_one != 1U) return 0U;
   auto* const field = static_cast<std::uint8_t*>(object) + 0x14;
   field[0] = 0;
   field[1] = 0;
@@ -930,7 +959,7 @@ std::uint32_t match_one_and_global_word(
 }
 
 std::uint32_t sound_state_is_initialized() noexcept {
-  return global_set_avi_mci_device != 0xffffU ? 1U : 0U;
+  return avi_mci_device_storage() != 0xffffU ? 1U : 0U;
 }
 
 void clear_global_bit(std::uint32_t bit) noexcept {
@@ -3599,15 +3628,15 @@ void set_differential_global_value(std::uint32_t address,
   }
   if (address >= 0x004b0770U &&
       address - 0x004b0770U <=
-          configuration_state_bytes.size() - sizeof(value)) {
+          configuration_storage().size() - sizeof(value)) {
     if (address == 0x004b0770U || address == 0x004b0772U) {
       const auto word = static_cast<std::uint16_t>(value);
-      std::memcpy(configuration_state_bytes.data() +
+      std::memcpy(configuration_storage().data() +
                       (address - 0x004b0770U),
                   &word, sizeof(word));
       return;
     }
-    std::memcpy(configuration_state_bytes.data() +
+    std::memcpy(configuration_storage().data() +
                     (address - 0x004b0770U),
                 &value, sizeof(value));
     return;
@@ -3719,7 +3748,7 @@ void set_differential_global_value(std::uint32_t address,
     case 0x0048ecd4U: global_next_random = value; break;
     case 0x004abf9cU: global_set_differential_global_value_slot_1 = value; break;
     case 0x004ae4c0U: global_consume_global = value; break;
-    case 0x00497ae0U: global_set_avi_mci_device = static_cast<std::uint16_t>(value); break;
+    case 0x00497ae0U: avi_mci_device_storage() = static_cast<std::uint16_t>(value); break;
     case 0x00498070U: global_allocate_first_clear_bit = value; break;
     case 0x004b0770U:
       write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(value));
@@ -3852,8 +3881,8 @@ std::uint8_t* differential_global_object_dispatch_action_command(
 GlobalStateSnapshot global_state_snapshot() noexcept {
   return {static_cast<std::uint32_t>(global_window_proc_slot_1), global_clear_global_slot_1, global_next_random, global_exchange_global,
           global_clear_initialization_globals_slot_1, global_set_differential_global_value_slot_1, global_clear_initialization_globals_slot_2, global_clear_initialization_globals_slot_3, global_consume_global,
-          global_set_avi_mci_device, global_clear_global_slot_2, global_clear_global_slot_3, global_clear_global_slot_4,
-          fixed_sound_state[0], fixed_sound_state[1],
+          avi_mci_device_storage(), global_clear_global_slot_2, global_clear_global_slot_3, global_clear_global_slot_4,
+          fixed_sound_storage()[0], fixed_sound_storage()[1],
           read_global_pulse_status_mask(),
           read_global_word(),
           global_global_state_snapshot_slot_1, global_global_state_snapshot_slot_2, global_scene_status_mode, global_global_state_snapshot_slot_3, global_global_state_snapshot_slot_4,

@@ -1,6 +1,7 @@
 #include <caocao/native/window_paint_runtime.hpp>
 
 #include <caocao/native/startup_heap.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_paint_tiled.hpp>
 #include <caocao/native/window_palette.hpp>
@@ -27,10 +28,22 @@ struct alignas(4) PaintResourceStorage {
   std::array<std::byte, 0x540> bytes{};
 };
 
-PaintResourceStorage palette_storage{};
+std::uint32_t palette_storage{};
 PaintResourceStorage background_storage{};
 PaintResourceStorage border_storage{};
 std::uint8_t initialization_flags = 0;
+
+constexpr std::uintptr_t kNativePaletteHolder = 0x00492E08U;
+constexpr std::uintptr_t kNativeBackgroundResource = 0x004B6058U;
+constexpr std::uintptr_t kNativeBorderResource = 0x004B6598U;
+constexpr std::uintptr_t kNativeInitializationFlags = 0x004B66A4U;
+
+std::uint8_t& initialization_flag_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint8_t*>(kNativeInitializationFlags);
+  }
+  return initialization_flags;
+}
 
 void __cdecl default_select_palette(
     void* palette, void* device_context,
@@ -153,30 +166,36 @@ window_paint_runtime_dependencies() noexcept {
 
 void reset_window_paint_runtime_dependencies() noexcept {
   dependencies = kDefaultDependencies;
-  initialization_flags = 0;
+  initialization_flag_storage() = 0;
   palette_storage = {};
   background_storage = {};
   border_storage = {};
 }
 
 std::uint8_t window_paint_initialization_flags() noexcept {
-  return initialization_flags;
+  return initialization_flag_storage();
 }
 
 void set_window_paint_initialization_flags(std::uint8_t flags) noexcept {
-  initialization_flags = flags;
+  initialization_flag_storage() = flags;
 }
 
 void* window_paint_palette_object() noexcept {
-  return &palette_storage;
+  return native_image_is_mapped()
+             ? reinterpret_cast<void*>(kNativePaletteHolder)
+             : static_cast<void*>(&palette_storage);
 }
 
 void* window_paint_background_resource() noexcept {
-  return &background_storage;
+  return native_image_is_mapped()
+             ? reinterpret_cast<void*>(kNativeBackgroundResource)
+             : static_cast<void*>(&background_storage);
 }
 
 void* window_paint_border_resource() noexcept {
-  return &border_storage;
+  return native_image_is_mapped()
+             ? reinterpret_cast<void*>(kNativeBorderResource)
+             : static_cast<void*>(&border_storage);
 }
 
 std::uint32_t __cdecl draw_window_background(
@@ -208,16 +227,15 @@ std::uint32_t __cdecl draw_window_background(
     copy_rectangle(local_rectangle, rectangle);
   }
 
-  if ((initialization_flags & 1U) == 0U) {
-    initialization_flags = static_cast<std::uint8_t>(
-        initialization_flags | 1U);
+  auto& flags = initialization_flag_storage();
+  if ((flags & 1U) == 0U) {
+    flags = static_cast<std::uint8_t>(flags | 1U);
     dependencies.initialize_resource(
         window_paint_background_resource(), 8, 5);
     (void)dependencies.register_exit(kBackgroundRegistration);
   }
-  if ((initialization_flags & 2U) == 0U) {
-    initialization_flags = static_cast<std::uint8_t>(
-        initialization_flags | 2U);
+  if ((flags & 2U) == 0U) {
+    flags = static_cast<std::uint8_t>(flags | 2U);
     dependencies.initialize_resource(
         window_paint_border_resource(), 1, 1);
     (void)dependencies.register_exit(kBorderRegistration);

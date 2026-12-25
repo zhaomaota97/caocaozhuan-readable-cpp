@@ -33,6 +33,66 @@ std::array<std::uint8_t, 0x548> state_seed_differential_wrapper_global_state{};
 OptionalCallback callback = nullptr;
 
 constexpr std::uintptr_t kNativeFixedSixStride = 0x004B6930U;
+constexpr std::uintptr_t kNativeWindowState = 0x004B69B8U;
+constexpr std::uintptr_t kNativeFieldState = 0x004B6028U;
+constexpr std::uintptr_t kNativeZeroState = 0x00496F38U;
+constexpr std::uintptr_t kNativeStringState = 0x00497A78U;
+constexpr std::uintptr_t kNativeSurfaceStateMain = 0x00497AA0U;
+constexpr std::uintptr_t kNativeSurfaceStateSnapshot = 0x00497FB0U;
+constexpr std::uintptr_t kNativeWrapperSnapshotSlot1 = 0x004AC538U;
+constexpr std::uintptr_t kNativeWrapperSnapshotSlot2 = 0x004AC640U;
+constexpr std::uintptr_t kNativeStateSeedState = 0x004B3D08U;
+
+template <std::size_t Size>
+std::array<std::uint8_t, Size>& mapped_storage(
+    std::uintptr_t native_address,
+    std::array<std::uint8_t, Size>& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, Size>*>(
+        native_address);
+  }
+  return fallback;
+}
+
+std::array<std::uint8_t, 0x04>& wrapper_snapshot_slot_1() noexcept {
+  return mapped_storage(kNativeWrapperSnapshotSlot1,
+                        state_wrapper_global_snapshot_slot_1);
+}
+
+std::array<std::uint8_t, 0x04>& wrapper_snapshot_slot_2() noexcept {
+  return mapped_storage(kNativeWrapperSnapshotSlot2,
+                        state_wrapper_global_snapshot_slot_2);
+}
+
+std::array<std::uint8_t, 0x24>& window_storage() noexcept {
+  return mapped_storage(kNativeWindowState, window_state);
+}
+
+std::array<std::uint8_t, 0x0c>& field_storage() noexcept {
+  return mapped_storage(kNativeFieldState, field_state);
+}
+
+std::array<std::uint8_t, 0x11>& zero_storage() noexcept {
+  return mapped_storage(kNativeZeroState, zero_state);
+}
+
+std::array<std::uint8_t, 0x18>& string_storage() noexcept {
+  return mapped_storage(kNativeStringState, string_state);
+}
+
+std::array<std::uint8_t, 0x40>& surface_main_storage() noexcept {
+  return mapped_storage(kNativeSurfaceStateMain, surface_state_main);
+}
+
+std::array<std::uint8_t, 0x40>& surface_snapshot_storage() noexcept {
+  return mapped_storage(kNativeSurfaceStateSnapshot,
+                        surface_state_wrapper_global_snapshot);
+}
+
+std::array<std::uint8_t, 0x548>& state_seed_storage() noexcept {
+  return mapped_storage(kNativeStateSeedState,
+                        state_seed_differential_wrapper_global_state);
+}
 
 std::array<std::uint8_t, 0x79>& fixed_six_stride_storage() noexcept {
   if (native_image_is_mapped()) {
@@ -184,11 +244,11 @@ std::array<std::uint8_t, 0x79> fixed_six_stride_state_snapshot() noexcept {
 }
 
 std::array<std::uint8_t, 0x18>& fixed_string_state() noexcept {
-  return string_state;
+  return string_storage();
 }
 
 std::array<std::uint8_t, 0x11>& fixed_zero_state() noexcept {
-  return zero_state;
+  return zero_storage();
 }
 
 void set_differential_fixed_six_stride_value(
@@ -253,35 +313,35 @@ std::uint32_t small_record_entry(
 }
 
 void clear_fixed_u32_invoke_default_step_slot_1() noexcept {
-  (void)clear_first_u32_and_return(state_wrapper_global_snapshot_slot_1.data());
+  (void)clear_first_u32_and_return(wrapper_snapshot_slot_1().data());
 }
 
 void clear_fixed_u32_invoke_default_step_slot_2() noexcept {
-  (void)clear_first_u32_and_return(state_wrapper_global_snapshot_slot_2.data());
+  (void)clear_first_u32_and_return(wrapper_snapshot_slot_2().data());
 }
 
 void __cdecl decode_fixed_unit_resource(
     std::uint32_t index, std::uint8_t* output) noexcept {
   if (index < 0x73U) {
     (void)decompress_lzss_resource(
-        state_wrapper_global_snapshot_slot_2.data(), static_cast<std::int32_t>(index), output);
+        wrapper_snapshot_slot_2().data(), static_cast<std::int32_t>(index), output);
   }
 }
 
 void __cdecl decode_fixed_ui_resource(
     std::uint32_t index, std::uint8_t* output) noexcept {
   (void)decompress_lzss_resource(
-      state_wrapper_global_snapshot_slot_1.data(), static_cast<std::int32_t>(index), output);
+      wrapper_snapshot_slot_1().data(), static_cast<std::int32_t>(index), output);
 }
 
 void destroy_fixed_handle_invoke_slot_1() noexcept {
   (void)destroy_action_record(
-      reinterpret_cast<std::uint32_t*>(state_wrapper_global_snapshot_slot_1.data()));
+      reinterpret_cast<std::uint32_t*>(wrapper_snapshot_slot_1().data()));
 }
 
 void destroy_fixed_handle_invoke_slot_2() noexcept {
   (void)destroy_action_record(
-      reinterpret_cast<std::uint32_t*>(state_wrapper_global_snapshot_slot_2.data()));
+      reinterpret_cast<std::uint32_t*>(wrapper_snapshot_slot_2().data()));
 }
 
 void destroy_fixed_handle_invoke_slot_3() noexcept {
@@ -289,11 +349,11 @@ void destroy_fixed_handle_invoke_slot_3() noexcept {
 }
 
 void initialize_fixed_window() noexcept {
-  (void)initialize_window_state(window_state.data());
+  (void)initialize_window_state(window_storage().data());
 }
 
 void initialize_fixed_fields() noexcept {
-  (void)initialize_three_fields(field_state.data());
+  (void)initialize_three_fields(field_storage().data());
 }
 
 void exchange_u32(void* object, std::uint32_t value) noexcept {
@@ -831,17 +891,17 @@ void seed_differential_wrapper_global_state(
     std::uint32_t function_address) noexcept {
   switch (function_address) {
     case 0x0042b401U:
-    case 0x0042b422U: seed_pattern(state_wrapper_global_snapshot_slot_1); break;
+    case 0x0042b422U: seed_pattern(wrapper_snapshot_slot_1()); break;
     case 0x0042b440U:
-    case 0x0042b461U: seed_pattern(state_wrapper_global_snapshot_slot_2); break;
-    case 0x0047435fU: seed_pattern(window_state); break;
-    case 0x0045f89eU: seed_pattern(field_state); break;
-    case 0x0041957fU: seed_pattern(zero_state); break;
+    case 0x0042b461U: seed_pattern(wrapper_snapshot_slot_2()); break;
+    case 0x0047435fU: seed_pattern(window_storage()); break;
+    case 0x0045f89eU: seed_pattern(field_storage()); break;
+    case 0x0041957fU: seed_pattern(zero_storage()); break;
     case 0x0041ef4fU:
-    case 0x0041f838U: seed_pattern(string_state); break;
-    case 0x0041ef8eU: seed_pattern(surface_state_main); break;
-    case 0x00425b7fU: seed_pattern(surface_state_wrapper_global_snapshot); break;
-    case 0x00449cd2U: seed_pattern(state_seed_differential_wrapper_global_state); break;
+    case 0x0041f838U: seed_pattern(string_storage()); break;
+    case 0x0041ef8eU: seed_pattern(surface_main_storage()); break;
+    case 0x00425b7fU: seed_pattern(surface_snapshot_storage()); break;
+    case 0x00449cd2U: seed_pattern(state_seed_storage()); break;
     case 0x00414ec4U:
     case 0x00414f03U:
     case 0x00455ffdU:
@@ -849,7 +909,7 @@ void seed_differential_wrapper_global_state(
     case 0x00415890U:
     case 0x00415ad7U:
     case 0x00415b0fU:
-    case 0x00415c67U: seed_pattern(state_seed_differential_wrapper_global_state); break;
+    case 0x00415c67U: seed_pattern(state_seed_storage()); break;
     case 0x00480580U: callback = nullptr; break;
     default: break;
   }
@@ -857,35 +917,35 @@ void seed_differential_wrapper_global_state(
 
 WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept {
   WrapperGlobalSnapshot snapshot{
-      state_wrapper_global_snapshot_slot_1,
-      state_wrapper_global_snapshot_slot_2,
-      window_state,
-      field_state,
-      zero_state,
-      string_state,
-      surface_state_main,
-      surface_state_wrapper_global_snapshot,
+      wrapper_snapshot_slot_1(),
+      wrapper_snapshot_slot_2(),
+      window_storage(),
+      field_storage(),
+      zero_storage(),
+      string_storage(),
+      surface_main_storage(),
+      surface_snapshot_storage(),
       {}};
-  std::copy_n(state_seed_differential_wrapper_global_state.begin(),
+  std::copy_n(state_seed_storage().begin(),
               snapshot.state_seed_differential_wrapper_global_state.size(),
               snapshot.state_seed_differential_wrapper_global_state.begin());
   return snapshot;
 }
 
 void initialize_fixed_zero_state() noexcept {
-  (void)initialize_zero_state(zero_state.data());
+  (void)initialize_zero_state(zero_storage().data());
 }
 
 void initialize_fixed_string_state() noexcept {
-  (void)clear_u32_pair(string_state.data());
+  (void)clear_u32_pair(string_storage().data());
 }
 
 void initialize_fixed_surface_invoke_default_step_slot_1() noexcept {
-  (void)initialize_surface_state(surface_state_main.data());
+  (void)initialize_surface_state(surface_main_storage().data());
 }
 
 void initialize_fixed_surface_invoke_default_step_slot_2() noexcept {
-  (void)initialize_surface_state(surface_state_wrapper_global_snapshot.data());
+  (void)initialize_surface_state(surface_snapshot_storage().data());
 }
 
 void* identity_object(void* object) noexcept {
@@ -895,27 +955,27 @@ void* identity_object(void* object) noexcept {
 void match_fixed_string_state(
     std::uint32_t first, std::uint32_t second) noexcept {
   (void)match_one_and_global_word(
-      string_state.data(), first, second);
+      string_storage().data(), first, second);
 }
 
 void conditionally_store_seven() noexcept {
   if (configuration_byte_is_three()) {
-    store_u8_default_store_condition_byte_01(state_seed_differential_wrapper_global_state.data(), 7U);
+    store_u8_default_store_condition_byte_01(state_seed_storage().data(), 7U);
   }
 }
 
 std::uint8_t* fixed_condition_state() noexcept {
-  return state_seed_differential_wrapper_global_state.data();
+  return state_seed_storage().data();
 }
 
 void set_differential_fixed_condition_value(
     std::uint32_t address, std::uint32_t value) noexcept {
   constexpr std::uint32_t base = 0x004b3d08U;
   if (address < base ||
-      address - base > state_seed_differential_wrapper_global_state.size() - sizeof(value)) {
+      address - base > state_seed_storage().size() - sizeof(value)) {
     return;
   }
-  std::memcpy(state_seed_differential_wrapper_global_state.data() + (address - base), &value, sizeof(value));
+  std::memcpy(state_seed_storage().data() + (address - base), &value, sizeof(value));
 }
 
 }  // namespace caocao::native
