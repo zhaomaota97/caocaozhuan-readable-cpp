@@ -39,7 +39,8 @@ void* __fastcall default_read_coordinate(
 void __fastcall default_clear_direction(
     void* action_record, void* unused_edx, std::uint32_t selector) noexcept {
   (void)unused_edx;
-  fill_indexed_triplet_ff(action_record, selector);
+  store_indexed_triplet_default_store(
+      action_record, selector, 0xFFU, 0xFFU, 0xFFU);
 }
 
 void __fastcall default_update_gauge(

@@ -27,6 +27,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/formatted_option_selection.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/map_configuration_command.hpp>
 #include <caocao/native/packed_configuration_override.hpp>
 #include <caocao/native/packed_effect_event.hpp>
@@ -67,6 +68,18 @@ void install_default_sequence_handlers(
     SequenceCommandDispatchDependencies& target) noexcept {
   target.handlers.fill(&unimplemented_sequence_command);
 
+  target.handlers[0x02U - 2U] = &validate_sequence_text_operand;
+  target.handlers[0x03U - 2U] =
+      &call_sequence_command_without_argument<
+          &sequence_command_continue_without_operand>;
+  target.handlers[0x04U - 2U] = &compare_sequence_runtime_word;
+  target.handlers[0x05U - 2U] = &sequence_command_index_predicate_pairs;
+  target.handlers[0x06U - 2U] = &load_sequence_candidate_preferences;
+  target.handlers[0x07U - 2U] =
+      &call_sequence_command_without_argument<&consume_global>;
+  target.handlers[0x08U - 2U] = &apply_sequence_dialog_word;
+  target.handlers[0x09U - 2U] = &apply_sequence_delay;
+  target.handlers[0x0aU - 2U] = &clear_sequence_indexed_values;
   target.handlers[0x0bU - 2U] = &store_sequence_command_predicate;
   target.handlers[0x0cU - 2U] =
       &call_sequence_command_without_argument<&constant_invoke_slot_6>;

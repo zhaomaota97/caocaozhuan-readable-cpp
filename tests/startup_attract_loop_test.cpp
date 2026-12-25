@@ -1,5 +1,6 @@
 #include "support/startup_attract_loop_fixture.hpp"
 
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
@@ -38,6 +39,38 @@ int main() {
   *native_transition_slot = original_native_transition;
   VirtualProtect(native_transition_slot, sizeof(*native_transition_slot),
                  original_protection, &original_protection);
+
+  auto* const native_startup_mode =
+      reinterpret_cast<std::uint8_t*>(0x004AC63CU);
+  const auto original_startup_mode = *native_startup_mode;
+  DWORD startup_mode_protection = 0;
+  if (VirtualProtect(native_startup_mode, 2U, PAGE_READWRITE,
+                     &startup_mode_protection) == FALSE) {
+    return 17;
+  }
+  caocao::native::set_native_image_mapped(true);
+  caocao::native::write_global_byte_set_startup_mode_slot_1(2U);
+  caocao::native::write_global_byte_set_startup_mode_slot_2(0xABU);
+  if (*native_startup_mode != 2U || native_startup_mode[1] != 0xABU) {
+    caocao::native::set_native_image_mapped(false);
+    *native_startup_mode = original_startup_mode;
+    VirtualProtect(native_startup_mode, 2U, startup_mode_protection,
+                   &startup_mode_protection);
+    return 18;
+  }
+  caocao::native::write_global_byte_set_startup_mode_slot_1(3U);
+  if (!caocao::native::configuration_byte_is_three()) {
+    caocao::native::set_native_image_mapped(false);
+    *native_startup_mode = original_startup_mode;
+    VirtualProtect(native_startup_mode, 2U, startup_mode_protection,
+                   &startup_mode_protection);
+    return 19;
+  }
+  caocao::native::set_native_image_mapped(false);
+  *native_startup_mode = original_startup_mode;
+  VirtualProtect(native_startup_mode, 2U, startup_mode_protection,
+                 &startup_mode_protection);
+
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/startup_attract_loop.tsv");
   if (vectors.size() != 9U) return 10;

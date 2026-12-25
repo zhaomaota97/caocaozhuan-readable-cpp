@@ -1017,19 +1017,35 @@ void set_triangle_table_value(std::size_t index,
 }
 
 void write_global_byte_set_startup_mode_slot_1(std::uint8_t value) noexcept {
-  global_write_global_byte_slot_1 = value;
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(0x004AC63CU)) = value;
+  } else {
+    global_write_global_byte_slot_1 = value;
+  }
 }
 
 std::uint8_t read_global_byte_render_status_in_mode_two() noexcept {
-  return global_write_global_byte_slot_1;
+  return native_image_is_mapped()
+      ? *reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(0x004AC63CU))
+      : global_write_global_byte_slot_1;
 }
 
 void write_global_byte_set_startup_mode_slot_2(std::uint8_t value) noexcept {
-  global_write_global_byte_slot_2 = value;
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(0x004AC63DU)) = value;
+  } else {
+    global_write_global_byte_slot_2 = value;
+  }
 }
 
 std::uint8_t read_global_byte_default_read_selector() noexcept {
-  return global_write_global_byte_slot_2;
+  return native_image_is_mapped()
+      ? *reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(0x004AC63DU))
+      : global_write_global_byte_slot_2;
 }
 
 std::uint8_t global_palette_stretch_enabled() noexcept {
@@ -1220,7 +1236,7 @@ void rebuild_text_conversion_tables() noexcept {
 }
 
 bool configuration_byte_is_three() noexcept {
-  return global_write_global_byte_slot_1 == 3;
+  return read_global_byte_render_status_in_mode_two() == 3;
 }
 
 std::uint32_t coordinate_within_global_limits(
@@ -3612,6 +3628,10 @@ void set_differential_global_value(std::uint32_t address,
   auto& object_storage = object_table_storage();
   if (address >= action_record_base &&
       address - action_record_base <= action_record_bytes - sizeof(value)) {
+    if (native_image_is_mapped()) {
+      std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+      return;
+    }
     const auto offset = static_cast<std::size_t>(
         (action_record_base - kObjectTableStorageBase) +
         (address - action_record_base));
@@ -3621,6 +3641,10 @@ void set_differential_global_value(std::uint32_t address,
   if (address >= kUnitRecordBase &&
       address - kUnitRecordBase <=
           kUnitRecordStride * kUnitRecordCount - sizeof(value)) {
+    if (native_image_is_mapped()) {
+      std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+      return;
+    }
     const auto offset = static_cast<std::size_t>(
         address - kUnitRecordBase);
     std::memcpy(unit_records.data() + offset, &value, sizeof(value));
@@ -3763,7 +3787,10 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004b422dU: global_set_differential_global_value_slot_2 = static_cast<std::uint8_t>(value); break;
     case 0x004b2c28U: global_set_differential_global_value_slot_3 = static_cast<std::uint8_t>(value); break;
     case 0x004b4230U: global_set_differential_global_value_slot_4 = static_cast<std::uint8_t>(value); break;
-    case 0x004ac63cU: global_write_global_byte_slot_1 = static_cast<std::uint8_t>(value); break;
+    case 0x004ac63cU:
+      write_global_byte_set_startup_mode_slot_1(
+          static_cast<std::uint8_t>(value));
+      break;
     case 0x004bcc3cU: global_global_palette_stretch_enabled = static_cast<std::uint8_t>(value); break;
     case 0x004bccd0U: global_map_multibyte_case = value; break;
     case 0x004bd004U: global_resolve_code_page = value; break;
@@ -3827,6 +3854,11 @@ void set_menu_reset_values(
 
 std::uint8_t* differential_unit_record(
     std::uint32_t index) noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(kUnitRecordBase) +
+        static_cast<std::size_t>(index) * kUnitRecordStride);
+  }
   if (index == kUnitRecordCount) {
     return boundary_unit_record.data();
   }
@@ -3841,6 +3873,15 @@ std::uint8_t* differential_action_record(
     std::uint32_t index) noexcept {
   constexpr std::uint32_t action_record_base = 0x004a1b68U;
   constexpr std::uint64_t action_record_stride = 0x48U;
+  constexpr std::uint64_t action_record_count = 0x200U;
+  if (static_cast<std::uint64_t>(index) >= action_record_count) {
+    return nullptr;
+  }
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(action_record_base) +
+        static_cast<std::uint64_t>(index) * action_record_stride);
+  }
   const auto offset = static_cast<std::uint64_t>(
       action_record_base - kObjectTableStorageBase) +
       static_cast<std::uint64_t>(index) * action_record_stride;
@@ -3852,10 +3893,19 @@ std::uint8_t* differential_action_record(
 const std::uint8_t* differential_unit_records(
     std::size_t& byte_count) noexcept {
   byte_count = kUnitRecordStride * kUnitRecordCount;
-  return unit_records.data();
+  return native_image_is_mapped()
+      ? reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(kUnitRecordBase))
+      : unit_records.data();
 }
 
 void seed_differential_unit_records(std::uint8_t value) noexcept {
+  if (native_image_is_mapped()) {
+    std::memset(
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(kUnitRecordBase)),
+        value, kUnitRecordStride * kUnitRecordCount);
+    return;
+  }
   unit_records.fill(value);
   boundary_unit_record.fill(value);
 }
@@ -3888,7 +3938,7 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_global_state_snapshot_slot_1, global_global_state_snapshot_slot_2, global_scene_status_mode, global_global_state_snapshot_slot_3, global_global_state_snapshot_slot_4,
           global_global_state_snapshot_slot_5, global_global_state_snapshot_slot_6, global_global_state_snapshot_slot_7, global_global_state_snapshot_slot_8,
           global_global_state_snapshot_slot_9, global_global_state_snapshot_slot_10, global_allocate_first_clear_bit, global_coordinate_within_global_limits,
-          global_set_differential_global_value_slot_2, global_write_global_byte_slot_1, global_global_palette_stretch_enabled,
+          global_set_differential_global_value_slot_2, read_global_byte_render_status_in_mode_two(), global_global_palette_stretch_enabled,
           global_map_multibyte_case, global_resolve_code_page,
           read_renderer_u32(0x004b93b4U), global_terminate_renderer,
           global_register_renderer_surface, global_window_proc_slot_2,

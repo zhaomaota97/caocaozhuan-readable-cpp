@@ -443,6 +443,41 @@ int main() {
   expect(validate_sequence_text_operand(object.data()) == 5U,
          "text operand validation should reject its sentinel");
 
+  expect(sequence_command_continue_without_operand() == 6U,
+         "sequence command three should request continuation result six");
+
+  trace.delayed = 0U;
+  trace.parsed_value = 0x2aU;
+  expect(apply_sequence_delay(object.data()) == 1U,
+         "sequence delay should succeed for a nonzero value");
+  expect(trace.parse_selector == 4U,
+         "sequence delay should use selector four");
+  expect(trace.delayed == 0x2aU,
+         "sequence delay should forward the parsed delay");
+  trace.delayed = 0U;
+  trace.parsed_value = 0U;
+  expect(apply_sequence_delay(object.data()) == 1U,
+         "sequence delay should accept zero");
+  expect(trace.delayed == 0U,
+         "sequence delay should not invoke the native wait for zero");
+  trace.delayed = 0xffffffffU;
+  trace.parsed_value = 0x80000000U;
+  expect(apply_sequence_delay(object.data()) == 5U,
+         "sequence delay should reject its dword sentinel");
+  expect(trace.delayed == 0xffffffffU,
+         "a rejected sequence delay must not wait");
+
+  trace.indexed.clear();
+  expect(clear_sequence_indexed_values(object.data()) == 1U,
+         "sequence indexed clear should succeed");
+  expect(trace.indexed.size() == 0x100U,
+         "sequence indexed clear should store 256 dwords");
+  for (std::uint32_t index = 0; index < 0x100U; ++index) {
+    expect(trace.indexed[index] ==
+               std::pair<std::uint32_t, std::uint32_t>{index, 0U},
+           "sequence indexed clear should zero every index");
+  }
+
   trace.parsed_value = 0x2345U;
   set_differential_global_value(0x004ac63cU, 0U);
   expect(apply_sequence_dialog_word(object.data()) == 1U,

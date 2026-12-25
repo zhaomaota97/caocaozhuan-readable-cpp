@@ -491,6 +491,10 @@ std::uint32_t __cdecl validate_sequence_text_operand(
   return hooks.parse(packed_command, nullptr, 5U) == 0x80000000U ? 5U : 1U;
 }
 
+std::uint32_t __cdecl sequence_command_continue_without_operand() noexcept {
+  return 6U;
+}
+
 std::uint32_t __cdecl store_sequence_command_predicate(
     void* const packed_command) noexcept {
   auto& hooks = action_command_handler_dependencies();
@@ -509,6 +513,24 @@ std::uint32_t __cdecl apply_sequence_dialog_word(
   if (static_cast<std::uint16_t>(value) == 0x8000U) return 5U;
   (void)set_dialog_action_word(
       static_cast<std::uint16_t>(value));
+  return 1U;
+}
+
+std::uint32_t __cdecl apply_sequence_delay(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  const auto amount = hooks.parse(packed_command, nullptr, 4U);
+  if (amount == 0x80000000U) return 5U;
+  if (amount != 0U) hooks.wait_delay(amount);
+  return 1U;
+}
+
+std::uint32_t __cdecl clear_sequence_indexed_values(
+    void* const packed_command) noexcept {
+  auto& hooks = action_command_handler_dependencies();
+  for (std::uint32_t index = 0; index < 0x100U; ++index) {
+    hooks.store_indexed_dword(packed_command, index, 0U);
+  }
   return 1U;
 }
 

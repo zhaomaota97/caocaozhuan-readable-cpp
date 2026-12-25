@@ -19,6 +19,9 @@ void check(bool condition, const char* message) {
 }
 
 bool __cdecl configuration_is_open(std::uint32_t) noexcept { return false; }
+bool __cdecl configuration_is_open_for_clear(std::uint32_t) noexcept {
+  return true;
+}
 void* __fastcall coordinate(void*, void*, std::uint8_t*, std::uint32_t) noexcept {
   return nullptr;
 }
@@ -86,6 +89,22 @@ int main() {
   apply_unit_record_effect(index, 0, 0U);
   check(std::equal(expected.begin(), expected.end(), actual),
         "default identifier decoder uses output + index * 0x20");
+
+  reset_unit_record_effect_dependencies();
+  hooks = unit_record_effect_dependencies();
+  hooks.configuration_is_clear = &configuration_is_open_for_clear;
+  hooks.update_gauge = &gauge;
+  hooks.set_configuration = &configuration;
+  std::fill_n(actual, 0x48, std::uint8_t{0xCC});
+  apply_unit_record_effect(index, 0xFFFF, 0U);
+  for (std::size_t offset = 0x2EU; offset < 0x37U; ++offset) {
+    check(actual[offset] == 0xFFU,
+          "clearing a direction triplet uses indexed base 0x2E");
+  }
+  for (std::size_t offset = 0x13U; offset < 0x1CU; ++offset) {
+    check(actual[offset] == 0xCCU,
+          "clearing a direction triplet does not touch indexed base 0x13");
+  }
 
   reset_unit_record_effect_dependencies();
   reset_action_data_loading_dependencies();

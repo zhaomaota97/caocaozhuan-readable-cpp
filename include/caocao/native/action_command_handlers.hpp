@@ -166,9 +166,20 @@ std::uint32_t __cdecl compare_sequence_command_dword(
 std::uint32_t __cdecl validate_sequence_text_operand(
     void* packed_command) noexcept;
 
+// Sequence command 3 has no operands and requests continuation result six.
+std::uint32_t __cdecl sequence_command_continue_without_operand() noexcept;
+
 std::uint32_t __cdecl store_sequence_command_predicate(
     void* packed_command) noexcept;
 std::uint32_t __cdecl apply_sequence_dialog_word(
+    void* packed_command) noexcept;
+
+// Apply sequence command 9's optional selector-4 delay.
+std::uint32_t __cdecl apply_sequence_delay(
+    void* packed_command) noexcept;
+
+// Clear the native command object's 0x100 indexed dwords at offset 0x38.
+std::uint32_t __cdecl clear_sequence_indexed_values(
     void* packed_command) noexcept;
 
 std::uint32_t __cdecl store_sequence_command_dword(
