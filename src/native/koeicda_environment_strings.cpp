@@ -1,5 +1,6 @@
 #include <caocao/native/koeicda_environment_strings.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <cstddef>
@@ -15,8 +16,16 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kErrorCallNotImplemented = 0x78U;
+constexpr std::uintptr_t kNativeApiMode = 0x10008A80U;
 
 std::uint32_t api_mode_storage = 0U;
+
+std::uint32_t& api_mode_value(std::uint32_t* configured) noexcept {
+  if (configured == &api_mode_storage && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeApiMode);
+  }
+  return *configured;
+}
 
 wchar_t* __stdcall default_get_wide() noexcept {
   return ::GetEnvironmentStringsW();
@@ -103,26 +112,27 @@ koeicda_environment_string_dependencies() noexcept {
 }
 
 void reset_koeicda_environment_string_dependencies() noexcept {
-  api_mode_storage = 0U;
+  if (!native_image_is_mapped()) api_mode_storage = 0U;
   dependencies = kDefaultDependencies;
 }
 
 char* __cdecl convert_koeicda_environment_strings() noexcept {
   auto& hooks = dependencies;
+  auto& api_mode = api_mode_value(hooks.api_mode);
   wchar_t* wide_block = nullptr;
   char* ansi_block = nullptr;
 
-  if (*hooks.api_mode == 0U) {
+  if (api_mode == 0U) {
     wide_block = hooks.get_wide();
     if (wide_block != nullptr) {
-      *hooks.api_mode = 1U;
+      api_mode = 1U;
     } else if (hooks.get_last_error() == kErrorCallNotImplemented) {
-      *hooks.api_mode = 2U;
+      api_mode = 2U;
     }
   }
 
-  if (*hooks.api_mode != 1U) {
-    if (*hooks.api_mode != 2U && *hooks.api_mode != 0U) return nullptr;
+  if (api_mode != 1U) {
+    if (api_mode != 2U && api_mode != 0U) return nullptr;
 
     ansi_block = hooks.get_ansi();
     if (ansi_block == nullptr) return nullptr;
