@@ -205,10 +205,10 @@ const SettingsDialogState kDefaultState = {
     reinterpret_cast<std::uint32_t*>(kSelectedRecordIndex),
     reinterpret_cast<std::uint32_t*>(kRecordIndexTable),
     reinterpret_cast<std::uint8_t*>(kRecords),
-    reinterpret_cast<void*>(kPopupWindow),
-    reinterpret_cast<void*>(kPopupMessageWindow),
-    reinterpret_cast<void*>(kMainWindow),
-    reinterpret_cast<void*>(kSecondaryWindow),
+    reinterpret_cast<void**>(kPopupWindow),
+    reinterpret_cast<void**>(kPopupMessageWindow),
+    reinterpret_cast<void**>(kMainWindow),
+    reinterpret_cast<void**>(kSecondaryWindow),
 };
 
 const SettingsDialogDependencies kDefaultDependencies = {
@@ -351,8 +351,10 @@ std::uint32_t __stdcall dispatch_settings_dialog(
           reinterpret_cast<void*>(lparam), 1, nullptr);
       break;
     case 0x0002U:
-      (void)hooks.show_window(state.popup_window_dispatch_settings_dialog, 0);
-      (void)hooks.set_parent(state.popup_window_dispatch_settings_dialog, nullptr);
+      (void)hooks.show_window(
+          *state.popup_window_dispatch_settings_dialog, 0);
+      (void)hooks.set_parent(
+          *state.popup_window_dispatch_settings_dialog, nullptr);
       break;
     case 0x0110U:
       hooks.initialize_settings(
@@ -391,7 +393,7 @@ std::uint32_t __stdcall dispatch_settings_dialog(
           *state.selected_record_index = next;
           hooks.refresh_panel(
               const_cast<void*>(selected_record(state)), nullptr,
-              state.secondary_window);
+              *state.secondary_window);
           hooks.redraw_controls(window);
         }
       }
@@ -400,8 +402,9 @@ std::uint32_t __stdcall dispatch_settings_dialog(
     case 0x0112U:
       if (wparam == 0xF120U) {
         (void)hooks.send_message(
-            state.popup_message_window, 6U, 1U, 0);
-        (void)hooks.send_message(state.main_window_settings_dialog_state, 6U, 1U, 0);
+            *state.popup_message_window, 6U, 1U, 0);
+        (void)hooks.send_message(
+            *state.main_window_settings_dialog_state, 6U, 1U, 0);
       }
       break;
     case 0x030FU:

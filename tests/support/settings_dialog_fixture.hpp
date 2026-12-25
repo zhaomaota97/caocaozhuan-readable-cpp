@@ -282,18 +282,23 @@ inline std::string run(const Vector& vector) {
   }
   std::vector<std::uint8_t> records(0x201U * 0x48U);
   records_base = records.data();
+  void* popup = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.popup));
+  void* popup_message = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.popup_message));
+  void* main_window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.main_window));
+  void* secondary_window = reinterpret_cast<void*>(
+      static_cast<std::uintptr_t>(vector.secondary_window));
 
   settings_dialog_state() = {
       &selected,
       indexes.data(),
       records.data(),
-      reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.popup)),
-      reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(vector.popup_message)),
-      reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(vector.main_window)),
-      reinterpret_cast<void*>(
-          static_cast<std::uintptr_t>(vector.secondary_window)),
+      &popup,
+      &popup_message,
+      &main_window,
+      &secondary_window,
   };
   settings_dialog_dependencies() = {
       &draw_list_item,
