@@ -1,4 +1,10 @@
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/configuration_window_procedure.hpp>
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/dialog_tracking_procedures.hpp>
+#include <caocao/native/list_control_procedures.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
+#include <caocao/native/settings_dialog.hpp>
 
 #include <array>
 #include <cstdint>
@@ -63,6 +69,44 @@ std::uint32_t load_u32(
 
 int main() {
   using namespace caocao::native;
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0041BADDU))),
+      reinterpret_cast<std::uintptr_t>(&configuration_window_procedure));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0046CE1CU))),
+      reinterpret_cast<std::uintptr_t>(&selection_window_procedure));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0046CEA9U))),
+      reinterpret_cast<std::uintptr_t>(&list_control_window_run_slot_2));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0046CF36U))),
+      reinterpret_cast<std::uintptr_t>(&list_control_window_run_slot_3));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0046D00BU))),
+      reinterpret_cast<std::uintptr_t>(&configuration_window_procedure));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0046D0F8U))),
+      reinterpret_cast<std::uintptr_t>(&dialog_tracking_window));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x00479164U))),
+      reinterpret_cast<std::uintptr_t>(&dispatch_settings_dialog));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x0047AE9CU))),
+      reinterpret_cast<std::uintptr_t>(&action_panel_dialog_proc));
+  const auto unknown_procedure = reinterpret_cast<void*>(0x12345678U);
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          unknown_procedure)),
+      reinterpret_cast<std::uintptr_t>(unknown_procedure));
+
   const auto previous = dialog_box_param_a_entry();
   const auto previous_create = create_dialog_param_a_entry();
   const auto previous_instance = dialog_instance();

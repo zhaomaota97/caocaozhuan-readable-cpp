@@ -1,8 +1,10 @@
 #include <caocao/native/readable_runtime_wiring.hpp>
 
+#include <caocao/native/action_list.hpp>
 #include <caocao/native/avi_playback.hpp>
 #include <caocao/native/cd_audio_state.hpp>
 #include <caocao/native/configuration_block_access.hpp>
+#include <caocao/native/configuration_window_procedure.hpp>
 #include <caocao/native/dialog_text.hpp>
 #include <caocao/native/display_capability_state.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -10,6 +12,7 @@
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/list_control_procedures.hpp>
 #include <caocao/native/mark_resource_loading.hpp>
 #include <caocao/native/menu_state.hpp>
 #include <caocao/native/micro_wrappers.hpp>
@@ -19,16 +22,23 @@
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/settings_dialog.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/dialog_tracking_procedures.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
 #include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 
@@ -53,6 +63,26 @@ T native_global(std::uintptr_t address) noexcept {
   T value{};
   std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
   return value;
+}
+
+std::intptr_t __stdcall readable_dialog_box_param_a(
+    void* instance, const char* template_name, void* parent,
+    void* procedure, std::intptr_t parameter) noexcept {
+  return ::DialogBoxParamA(
+      static_cast<HINSTANCE>(instance), template_name,
+      static_cast<HWND>(parent),
+      static_cast<DLGPROC>(resolve_readable_dialog_procedure(procedure)),
+      static_cast<LPARAM>(parameter));
+}
+
+std::intptr_t __stdcall readable_create_dialog_param_a(
+    void* instance, const char* template_name, void* parent,
+    void* procedure, std::intptr_t parameter) noexcept {
+  return reinterpret_cast<std::intptr_t>(::CreateDialogParamA(
+      static_cast<HINSTANCE>(instance), template_name,
+      static_cast<HWND>(parent),
+      static_cast<DLGPROC>(resolve_readable_dialog_procedure(procedure)),
+      static_cast<LPARAM>(parameter)));
 }
 
 void synchronize_native_window_state() noexcept {
@@ -298,7 +328,34 @@ void __cdecl shutdown_runtime_adapter(std::uint32_t mode) noexcept {
 
 }  // namespace
 
+void* resolve_readable_dialog_procedure(void* procedure) noexcept {
+  const auto address = reinterpret_cast<std::uintptr_t>(procedure);
+  switch (address) {
+    case 0x0041BADDU:
+      return reinterpret_cast<void*>(&configuration_window_procedure);
+    case 0x0046CE1CU:
+      return reinterpret_cast<void*>(&selection_window_procedure);
+    case 0x0046CEA9U:
+      return reinterpret_cast<void*>(&list_control_window_run_slot_2);
+    case 0x0046CF36U:
+      return reinterpret_cast<void*>(&list_control_window_run_slot_3);
+    case 0x0046D00BU:
+      return reinterpret_cast<void*>(&configuration_window_procedure);
+    case 0x0046D0F8U:
+      return reinterpret_cast<void*>(&dialog_tracking_window);
+    case 0x00479164U:
+      return reinterpret_cast<void*>(&dispatch_settings_dialog);
+    case 0x0047AE9CU:
+      return reinterpret_cast<void*>(&action_panel_dialog_proc);
+    default:
+      return procedure;
+  }
+}
+
 void install_readable_runtime_dependencies() noexcept {
+  set_dialog_box_param_a_entry(&readable_dialog_box_param_a);
+  set_create_dialog_param_a_entry(&readable_create_dialog_param_a);
+
   set_lzss_open_entry(&open_lzss_file);
   set_lzss_read_entry(&read_lzss_file);
   set_lzss_seek_entry(&seek_lzss_file);
