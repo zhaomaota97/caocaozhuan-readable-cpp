@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-autosave-hook",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "ad4b8755f62223a7c9451d1f7dbe94c894c3b4d51a6900287d312971722a236b",
+  "vectorCount": 4,
+  "outputSha256": "b534a84a444898fafa882ad8cdeebde9991f567955362f0550a92972a22f5242",
+  "functions": [
+    "0x100012B0"
+  ]
+}

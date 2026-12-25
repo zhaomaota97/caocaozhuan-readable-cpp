@@ -1,0 +1,9 @@
+name	module_result	module_path_hex	enable_fast_key	hot_key	delay_time	enable_auto_save	auto_save_slot
+module-fail	0		1	20	a	1	9
+no-separator	11	4175746f444c4c2e646c6c	1	20	a	1	9
+defaults	29	433a5c47616d655c62696e5c4175746f444c4c2e646c6c	1	20	a	1	9
+disabled	29	433a5c47616d655c62696e5c4175746f444c4c2e646c6c	0	0	0	0	0
+clamp-high	29	433a5c47616d655c62696e5c4175746f444c4c2e646c6c	1	1234	fa	1	b
+max-slot	29	433a5c47616d655c62696e5c4175746f444c4c2e646c6c	1	20	a	1	a
+negative-slot	29	433a5c47616d655c62696e5c4175746f444c4c2e646c6c	1	20	a	1	ffffffff
+trailing-separator	18	433a5c47616d655c5c00	1	20	a	1	9

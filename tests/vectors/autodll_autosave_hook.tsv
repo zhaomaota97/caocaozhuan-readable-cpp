@@ -1,0 +1,5 @@
+name	zero_path	enabled	slot	original_first	temporary_first	original_first_byte	temporary_first_byte	original_auxiliary	temporary_auxiliary	original_second	temporary_second	original_second_byte	temporary_second_byte
+zero-target	1	1	8	44332211	88776655	a	b	c	d	44332212	88776656	e	f
+disabled	0	0	8	44332211	88776655	a	b	c	d	44332212	88776656	e	f
+patched-target	0	1	8	44332211	88776655	a	b	c	d	44332212	88776656	e	f
+nonzero-enabled	0	ff	ffffffff	10	20	1	2	3	4	50	60	5	6

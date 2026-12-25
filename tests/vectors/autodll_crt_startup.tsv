@@ -1,0 +1,17 @@
+name	reason	startup_count	shutdown_state	query_result	heap_result	thread_result	io_result	command_line_result	environment_result	initializer_result	allocation_result	set_result	thread_id
+query-fail	1	0	0	0	1	1	0	0	0	0	1	1	12345678
+heap-fail	1	0	0	1	0	1	0	0	0	0	1	1	12345678
+thread-fail	1	0	0	1	1	0	0	0	0	0	1	1	12345678
+io-fail	1	0	0	1	1	1	ffffffff	1	1	0	1	1	12345678
+arguments-fail	1	0	0	1	1	1	0	ffffffff	1	0	1	1	12345678
+environment-table-fail	1	0	0	1	1	1	0	0	ffffffff	0	1	1	12345678
+initializers-fail	1	0	0	1	1	1	0	0	0	1	1	1	12345678
+attach-success	1	0	0	1	1	1	0	0	0	0	1	1	12345678
+detach-success	0	1	0	0	0	0	0	0	0	0	0	0	0
+detach-shutdown	0	1	1	0	0	0	0	0	0	0	0	0	0
+detach-empty	0	0	0	0	0	0	0	0	0	0	0	0	0
+thread-allocate-fail	2	0	0	0	0	0	0	0	0	0	0	1	12345678
+thread-set-fail	2	0	0	0	0	0	0	0	0	0	1	0	12345678
+thread-success	2	0	0	0	0	0	0	0	0	0	1	1	12345678
+thread-detach	3	0	0	0	0	0	0	0	0	0	0	0	0
+unknown-reason	4	0	0	0	0	0	0	0	0	0	0	0	0

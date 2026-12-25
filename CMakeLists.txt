@@ -51,6 +51,10 @@ add_library(caocao_core
   src/native/autodll_locks.cpp
   src/native/autodll_crt_memory.cpp
   src/native/autodll_environment.cpp
+  src/native/autodll_autosave_configuration.cpp
+  src/native/autodll_autosave_hook.cpp
+  src/native/autodll_crt_startup.cpp
+  src/native/autodll_dll_entry.cpp
   src/native/autodll_stack_overflow.cpp
   src/native/autodll_exception_validation.cpp
   src/native/autodll_code_page.cpp
@@ -7442,6 +7446,62 @@ if(BUILD_TESTING)
   target_link_libraries(autodll_environment_strings_probe PRIVATE caocao_core)
   target_include_directories(autodll_environment_strings_probe PRIVATE
     tests/support)
+
+  add_executable(autodll_autosave_configuration_test
+    tests/autodll_autosave_configuration_test.cpp)
+  target_link_libraries(autodll_autosave_configuration_test PRIVATE
+    caocao_core)
+  target_include_directories(autodll_autosave_configuration_test PRIVATE
+    tests/support)
+  add_test(NAME autodll_autosave_configuration
+    COMMAND autodll_autosave_configuration_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_autosave_configuration.tsv)
+
+  add_executable(autodll_autosave_configuration_probe
+    tests/support/autodll_autosave_configuration_probe.cpp)
+  target_link_libraries(autodll_autosave_configuration_probe PRIVATE
+    caocao_core)
+  target_include_directories(autodll_autosave_configuration_probe PRIVATE
+    tests/support)
+
+  add_executable(autodll_autosave_hook_test
+    tests/autodll_autosave_hook_test.cpp)
+  target_link_libraries(autodll_autosave_hook_test PRIVATE caocao_core)
+  target_include_directories(autodll_autosave_hook_test PRIVATE tests/support)
+  add_test(NAME autodll_autosave_hook
+    COMMAND autodll_autosave_hook_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_autosave_hook.tsv)
+
+  add_executable(autodll_autosave_hook_probe
+    tests/support/autodll_autosave_hook_probe.cpp)
+  target_link_libraries(autodll_autosave_hook_probe PRIVATE caocao_core)
+  target_include_directories(autodll_autosave_hook_probe PRIVATE tests/support)
+
+  add_executable(autodll_crt_startup_test
+    tests/autodll_crt_startup_test.cpp)
+  target_link_libraries(autodll_crt_startup_test PRIVATE caocao_core)
+  target_include_directories(autodll_crt_startup_test PRIVATE tests/support)
+  add_test(NAME autodll_crt_startup
+    COMMAND autodll_crt_startup_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_crt_startup.tsv)
+
+  add_executable(autodll_crt_startup_probe
+    tests/support/autodll_crt_startup_probe.cpp)
+  target_link_libraries(autodll_crt_startup_probe PRIVATE caocao_core)
+  target_include_directories(autodll_crt_startup_probe PRIVATE tests/support)
+
+  add_executable(autodll_dll_entry_test
+    tests/autodll_dll_entry_test.cpp)
+  target_link_libraries(autodll_dll_entry_test PRIVATE caocao_core)
+  target_include_directories(autodll_dll_entry_test PRIVATE tests/support)
+  add_test(NAME autodll_dll_entry
+    COMMAND autodll_dll_entry_test
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/vectors/autodll_dll_entry.tsv)
+
+  add_executable(autodll_dll_entry_probe
+    tests/support/autodll_dll_entry_probe.cpp)
+  target_link_libraries(autodll_dll_entry_probe PRIVATE caocao_core)
+  target_include_directories(autodll_dll_entry_probe PRIVATE tests/support)
 
   add_executable(autodll_stack_overflow_test
     tests/autodll_stack_overflow_test.cpp)

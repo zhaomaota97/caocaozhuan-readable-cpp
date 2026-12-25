@@ -1,0 +1,15 @@
+name	reason	startup_count	callback_present	callback_result	init_result	process_result
+detach-empty	0	0	1	1	1	1
+detach-normal	0	1	1	1	1	1
+detach-init-fail	0	1	1	1	0	1
+detach-process-fail	0	1	1	1	1	0
+attach-callback-fail	1	0	1	0	1	1
+attach-init-fail	1	0	1	1	0	1
+attach-success	1	0	1	1	1	1
+attach-process-fail	1	0	1	1	1	0
+thread-success	2	0	1	1	1	1
+thread-no-callback	2	0	0	0	1	1
+thread-detach	3	1	1	1	1	1
+thread-detach-init-fail	3	1	1	1	0	1
+unknown	4	0	1	1	1	1
+attach-no-callback	1	0	0	0	1	1

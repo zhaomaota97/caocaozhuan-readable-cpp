@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "suite": "autodll-crt-startup",
+  "nativeImage": "AutoDLL.dll",
+  "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
+  "cxxProbeSha256": "eb4a72e3f3e221df6cabfb248b878372862b05f6252866ad122875ce885d9bd1",
+  "vectorCount": 16,
+  "outputSha256": "9df64586c85f1988b72272cfbf457168b294355ab7e89b7a4d8d584b822d0e4f",
+  "functions": [
+    "0x1000134B"
+  ]
+}
