@@ -1,6 +1,7 @@
 #include <caocao/native/viewport_coordinate.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 
@@ -11,6 +12,8 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kExitRegistrationTarget = 0x00453ffeU;
+constexpr std::uintptr_t kViewportCoordinate = 0x004B5DDCU;
+constexpr std::uintptr_t kViewportRegistrationFlags = 0x004B5DE0U;
 
 std::uint32_t __fastcall default_identity(void* pointer) noexcept {
   return static_cast<std::uint32_t>(pointer_self(pointer));
@@ -40,6 +43,22 @@ constexpr ViewportCoordinateDependencies kDefaultDependencies = {
 
 ViewportCoordinateDependencies dependencies = kDefaultDependencies;
 ViewportCoordinateState state;
+
+template <typename Value>
+Value& mapped_state(std::uintptr_t address, Value& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<Value*>(address);
+  }
+  return fallback;
+}
+
+std::array<std::uint8_t, 2>& coordinate_storage() noexcept {
+  return mapped_state(kViewportCoordinate, state.coordinate);
+}
+
+std::uint8_t& registration_flags_storage() noexcept {
+  return mapped_state(kViewportRegistrationFlags, state.registration_flags);
+}
 
 std::int32_t load_signed(const void* object, std::uint32_t offset) noexcept {
   return *reinterpret_cast<const std::int32_t*>(
@@ -91,11 +110,12 @@ void reset_viewport_coordinate_state() noexcept {
 std::uint8_t* __fastcall camera_relative_viewport_coordinate(
     const void* object, void*) noexcept {
   auto& hooks = viewport_coordinate_dependencies();
-  auto& current = viewport_coordinate_state();
+  auto& current_coordinate = coordinate_storage();
+  auto& registration_flags = registration_flags_storage();
 
-  if ((current.registration_flags & 1U) == 0U) {
-    current.registration_flags |= 1U;
-    (void)hooks.identity(current.coordinate.data());
+  if ((registration_flags & 1U) == 0U) {
+    registration_flags |= 1U;
+    (void)hooks.identity(current_coordinate.data());
     (void)hooks.register_exit(kExitRegistrationTarget);
   }
 
@@ -118,12 +138,12 @@ std::uint8_t* __fastcall camera_relative_viewport_coordinate(
   }
 
   if (static_cast<const std::uint8_t*>(object)[0x54U] == 0xffU) {
-    current.coordinate[0] = 0xffU;
+    current_coordinate[0] = 0xffU;
   }
-  if (hooks.equal(current.coordinate.data(), local.data()) == 0U) {
-    (void)hooks.copy(current.coordinate.data(), local.data());
+  if (hooks.equal(current_coordinate.data(), local.data()) == 0U) {
+    (void)hooks.copy(current_coordinate.data(), local.data());
   }
-  return current.coordinate.data();
+  return current_coordinate.data();
 }
 
 }  // namespace caocao::native

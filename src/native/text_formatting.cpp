@@ -1,6 +1,7 @@
 #include <caocao/native/text_formatting.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/tile_text_helpers.hpp>
@@ -13,6 +14,25 @@ namespace {
 
 std::array<std::uint8_t, 0x100> text_buffer{};
 std::uint32_t text_output_mode = 0;
+
+constexpr std::uintptr_t kFormattedTextBuffer = 0x00492E30U;
+constexpr std::uintptr_t kFormattedTextOutputMode = 0x00492F30U;
+
+template <typename Value>
+Value& mapped_state(std::uintptr_t address, Value& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<Value*>(address);
+  }
+  return fallback;
+}
+
+std::array<std::uint8_t, 0x100>& formatted_text_buffer_storage() noexcept {
+  return mapped_state(kFormattedTextBuffer, text_buffer);
+}
+
+std::uint32_t& formatted_text_output_mode_storage() noexcept {
+  return mapped_state(kFormattedTextOutputMode, text_output_mode);
+}
 
 std::uint32_t process_fixed_character(void* object,
                                       std::uint8_t character) noexcept {
@@ -31,11 +51,11 @@ bool signed_positive(std::uint32_t value) noexcept {
 }
 
 struct FormatState {
-  std::uint8_t* output = text_buffer.data();
+  std::uint8_t* output = formatted_text_buffer_storage().data();
   std::uint32_t result = 0;
 
   void emit(std::uint8_t value) noexcept {
-    if (text_output_mode == 1U) {
+    if (formatted_text_output_mode_storage() == 1U) {
       *output++ = value;
       return;
     }
@@ -91,11 +111,11 @@ void reset_formatted_text_dependencies() noexcept {
 }
 
 std::array<std::uint8_t, 0x100>& formatted_text_buffer() noexcept {
-  return text_buffer;
+  return formatted_text_buffer_storage();
 }
 
 std::uint32_t& formatted_text_output_mode() noexcept {
-  return text_output_mode;
+  return formatted_text_output_mode_storage();
 }
 
 std::uint32_t __cdecl format_text_draw_formatted_text(
