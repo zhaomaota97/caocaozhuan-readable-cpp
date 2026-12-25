@@ -11,6 +11,7 @@
 #include <caocao/native/startup_environment_strings.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/startup_io_handles.hpp>
+#include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
@@ -142,6 +143,8 @@ std::uint32_t run_process_startup_body() noexcept {
       : kDefaultShowCommand;
 
   void* const module = hooks.get_module(nullptr);
+  set_program_instance_handle(static_cast<std::uintptr_t>(
+      reinterpret_cast<std::uintptr_t>(module)));
   const auto application_result = hooks.run_application(
       module, 0U, static_cast<std::uint32_t>(
           reinterpret_cast<std::uintptr_t>(command_tail)), show_command);

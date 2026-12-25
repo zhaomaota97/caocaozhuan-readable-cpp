@@ -7,6 +7,7 @@
 #include <caocao/native/startup_resource_helpers.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -45,9 +46,15 @@ std::uint32_t __stdcall run_game_application(
   (void)startup_information_argument;
 
   auto& hooks = application_runtime_dependencies();
-  if (hooks.create_main_window(instance, show_command) == 0U) return 0U;
+  const auto window_result = hooks.create_main_window(instance, show_command);
+  std::fprintf(stderr, "readable-application create-window=%lu\n",
+               static_cast<unsigned long>(window_result));
+  std::fflush(stderr);
+  if (window_result == 0U) return 0U;
 
   (void)hooks.install_exit_handler(&request_program_exit);
+  std::fprintf(stderr, "readable-application startup-scene\n");
+  std::fflush(stderr);
   hooks.run_startup_scene();
   (void)hooks.destroy_startup_cursors(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00497FB0U)));

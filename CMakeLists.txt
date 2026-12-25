@@ -293,6 +293,7 @@ add_library(caocao_core
   src/native/ansi_character_type.cpp
   src/native/ansi_string_case_mapping.cpp
   src/native/startup_resource_helpers.cpp
+  src/native/readable_runtime_wiring.cpp
   src/native/startup_runtime_helpers.cpp
   src/native/runtime_bridge_helpers.cpp
   src/native/event_scene_helpers.cpp
@@ -809,6 +810,26 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     /DYNAMICBASE:NO
     /MAP)
   target_link_libraries(caocao_remake PRIVATE caocao_host)
+
+  add_library(caocao_readable_host SHARED
+    src/native/desktop_host.c
+    src/readable_desktop.cpp)
+  target_link_options(caocao_readable_host PRIVATE
+    /BASE:0x10000000
+    /DYNAMICBASE:NO
+    /FIXED
+    /MAP
+    /EXPORT:CaocaoHostMain
+    /EXPORT:crt_program_entry)
+  target_link_libraries(caocao_readable_host PRIVATE
+    caocao_core comctl32 gdi32 shell32 user32 winmm)
+
+  add_executable(caocao_readable_remake src/native/bootstrap.c)
+  target_link_options(caocao_readable_remake PRIVATE
+    /BASE:0x00400000
+    /DYNAMICBASE:NO
+    /MAP)
+  target_link_libraries(caocao_readable_remake PRIVATE caocao_readable_host)
 endif()
 
 include(CTest)
