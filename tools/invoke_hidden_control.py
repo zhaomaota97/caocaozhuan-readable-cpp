@@ -21,6 +21,8 @@ const GetDlgItem = native("GetDlgItem", "pointer", ["pointer", "int"]);
 const IsWindowVisible = native("IsWindowVisible", "int", ["pointer"]);
 const SendMessageA = native(
     "SendMessageA", "int", ["pointer", "uint", "pointer", "pointer"]);
+const PostMessageA = native(
+    "PostMessageA", "int", ["pointer", "uint", "pointer", "pointer"]);
 
 const processId = Process.id;
 const wantedClass = __WINDOW_CLASS__;
@@ -33,6 +35,7 @@ const includeHidden = __INCLUDE_HIDDEN__;
 const dryRun = __DRY_RUN__;
 const invokeAll = __INVOKE_ALL__;
 const directWindow = __DIRECT_WINDOW__;
+const postMessage = __POST_MESSAGE__;
 const matches = [];
 const invoked = [];
 
@@ -69,8 +72,10 @@ EnumWindows(callback, ptr(0));
 if (!dryRun && matches.length !== 0) {
   const selected = invokeAll ? matches : matches.slice(0, 1);
   for (const match of selected) {
-    const result = SendMessageA(
-        ptr(match.control), message, ptr(wparam), ptr(lparam));
+    const target = ptr(match.control);
+    const result = postMessage
+        ? PostMessageA(target, message, ptr(wparam), ptr(lparam))
+        : SendMessageA(target, message, ptr(wparam), ptr(lparam));
     invoked.push({control: match.control, result});
   }
 }
@@ -91,6 +96,7 @@ def invoke(pid, args):
         "__DRY_RUN__": "true" if args.dry_run else "false",
         "__INVOKE_ALL__": "true" if args.all else "false",
         "__DIRECT_WINDOW__": "true" if args.direct_window else "false",
+        "__POST_MESSAGE__": "true" if args.post else "false",
     }
     source = SOURCE
     for marker, value in replacements.items():
@@ -146,6 +152,8 @@ def main():
     parser.add_argument("--include-hidden", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--post", action="store_true",
+                        help="post to the window queue instead of sending")
     parser.add_argument("--timeout", type=float, default=10.0)
     parser.add_argument("--settle-seconds", type=float, default=2.0,
                         help="keep Frida attached while native UI settles")
