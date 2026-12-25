@@ -2,12 +2,15 @@
 
 #include <caocao/native/dialog_session.hpp>
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/dialog_stack.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/item_label.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
+#include <caocao/native/styled_text_renderer.hpp>
+#include <caocao/native/unit_detail_dialog_population.hpp>
 #include <caocao/native/window_client_rectangle.hpp>
 #include <caocao/native/window_transition.hpp>
 
@@ -84,9 +87,12 @@ void __fastcall system_move_window_image(
   move_window_image(object, nullptr, image_list, image);
 }
 
-void __fastcall unimplemented_populate_panel(
-    void*, void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {}
+void __fastcall system_fill_unit_detail_dialog(
+    void* record, void* unused_edx, void* dialog, std::uint32_t unit_index,
+    std::uint32_t quantity, std::uint32_t unused_fourth) noexcept {
+  fill_unit_detail_dialog(record, unused_edx, dialog, unit_index, quantity,
+                          unused_fourth);
+}
 
 void __fastcall system_draw_item_state(
     void* receiver, void*, void* device_context, void* window) noexcept {
@@ -104,9 +110,15 @@ void* __fastcall system_initialize_render_block(
       block, nullptr, first, second, third, count);
 }
 
-void __fastcall unimplemented_render_styled_text(
-    void*, void*, void*, NativeLayoutRectangle*, void*,
-    std::uint32_t) noexcept {}
+void __fastcall system_render_styled_text(
+    void* block, void* unused_edx, void* device_context,
+    NativeLayoutRectangle* rectangle, void* text,
+    std::uint32_t mode) noexcept {
+  render_styled_text(
+      block, unused_edx, device_context,
+      reinterpret_cast<StyledTextRectangle*>(rectangle),
+      static_cast<const char*>(text), mode);
+}
 
 void __fastcall system_set_activation(
     void* receiver, std::int32_t value) noexcept {
@@ -117,8 +129,11 @@ std::uint32_t __fastcall system_read_state(void* receiver, void*) noexcept {
   return field_u32_default_movement_value(receiver);
 }
 
-void __cdecl unimplemented_notify(
-    void*, std::uint32_t, std::uint8_t, std::uint8_t) noexcept {}
+void __cdecl system_open_row_dialog(
+    void* parent, std::uint32_t index, std::uint8_t value_28,
+    std::uint8_t value_29) noexcept {
+  open_row_dialog(parent, index, value_28, value_29);
+}
 
 std::uint32_t __fastcall system_dispatch_base(
     void* receiver, void*, std::uint32_t message, std::uint32_t wparam,
@@ -214,13 +229,13 @@ const WindowItemLayoutDependencies kDefaultDependencies{
     &system_read_record_byte,
     &system_read_global_u32,
     &system_move_window_image,
-    &unimplemented_populate_panel,
+    &system_fill_unit_detail_dialog,
     &system_draw_item_state,
     &system_initialize_render_block,
-    &unimplemented_render_styled_text,
+    &system_render_styled_text,
     &system_set_activation,
     &system_read_state,
-    &unimplemented_notify,
+    &system_open_row_dialog,
     &system_dispatch_base,
     &system_get_capture,
     &system_set_capture,
