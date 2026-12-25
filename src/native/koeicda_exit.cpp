@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_exit.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdint>
@@ -13,12 +14,49 @@
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kNativeEarlyBegin = 0x1000801CU;
+constexpr std::uintptr_t kNativeEarlyEnd = 0x10008020U;
+constexpr std::uintptr_t kNativeLateBegin = 0x10008024U;
+constexpr std::uintptr_t kNativeLateEnd = 0x10008028U;
+constexpr std::uintptr_t kNativeRetainLock = 0x10008958U;
+constexpr std::uintptr_t kNativeTerminationStarted = 0x1000895CU;
+constexpr std::uintptr_t kNativeTerminationMode = 0x10008960U;
+constexpr std::uintptr_t kNativeHandlerCursor = 0x10009124U;
+constexpr std::uintptr_t kNativeHandlerBegin = 0x10009128U;
+
 std::uint32_t termination_mode = 0U;
 std::uint32_t termination_started = 0U;
 std::uint8_t retain_lock_flag = 0U;
 std::array<KoeicdaExitTerminator, 4> exit_handlers{};
 std::array<KoeicdaExitTerminator, 4> early_terminators{};
 std::array<KoeicdaExitTerminator, 4> late_terminators{};
+
+template <typename T>
+T& state_value(
+    T* configured, T* fallback, std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(native_address);
+  }
+  return *configured;
+}
+
+KoeicdaExitTerminator*& handler_pointer_value(
+    KoeicdaExitTerminator*& configured, KoeicdaExitTerminator* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return *reinterpret_cast<KoeicdaExitTerminator**>(native_address);
+  }
+  return configured;
+}
+
+KoeicdaExitTerminator* terminator_range_value(
+    KoeicdaExitTerminator* configured, KoeicdaExitTerminator* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (configured == fallback && native_image_is_mapped()) {
+    return reinterpret_cast<KoeicdaExitTerminator*>(native_address);
+  }
+  return configured;
+}
 
 void __cdecl default_lock(int number) noexcept {
   acquire_crt_lock(number);
@@ -68,12 +106,14 @@ KoeicdaExitDependencies& koeicda_exit_dependencies() noexcept {
 }
 
 void reset_koeicda_exit_dependencies() noexcept {
-  termination_mode = 0U;
-  termination_started = 0U;
-  retain_lock_flag = 0U;
-  exit_handlers.fill(nullptr);
-  early_terminators.fill(nullptr);
-  late_terminators.fill(nullptr);
+  if (!native_image_is_mapped()) {
+    termination_mode = 0U;
+    termination_started = 0U;
+    retain_lock_flag = 0U;
+    exit_handlers.fill(nullptr);
+    early_terminators.fill(nullptr);
+    late_terminators.fill(nullptr);
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -82,34 +122,54 @@ void __cdecl perform_runtime_exit(
   auto& hooks = dependencies;
   auto& state = hooks.state;
   hooks.lock(8);
-  if (*state.termination_mode == 1U) {
+  auto& termination_mode_state = state_value(
+      state.termination_mode, &termination_mode, kNativeTerminationMode);
+  auto& termination_started_state = state_value(
+      state.termination_started, &termination_started,
+      kNativeTerminationStarted);
+  auto& retain_lock_state = state_value(
+      state.retain_lock_flag, &retain_lock_flag, kNativeRetainLock);
+  if (termination_mode_state == 1U) {
     hooks.terminate_process(hooks.get_current_process(), code);
   }
 
-  *state.termination_started = 1U;
-  *state.retain_lock_flag = static_cast<std::uint8_t>(retain_lock);
+  termination_started_state = 1U;
+  retain_lock_state = static_cast<std::uint8_t>(retain_lock);
 
   if (skip_handlers == 0) {
+    auto& handler_begin = handler_pointer_value(
+        state.handler_begin, exit_handlers.data(), kNativeHandlerBegin);
+    auto& handler_cursor = handler_pointer_value(
+        state.handler_cursor, exit_handlers.data() + exit_handlers.size(),
+        kNativeHandlerCursor);
     for (;;) {
-      const auto begin = reinterpret_cast<std::uintptr_t>(state.handler_begin);
+      const auto begin = reinterpret_cast<std::uintptr_t>(handler_begin);
       const auto cursor =
-          reinterpret_cast<std::uintptr_t>(state.handler_cursor) -
+          reinterpret_cast<std::uintptr_t>(handler_cursor) -
           sizeof(*state.handler_cursor);
-      state.handler_cursor = reinterpret_cast<KoeicdaExitTerminator*>(cursor);
+      handler_cursor = reinterpret_cast<KoeicdaExitTerminator*>(cursor);
       if (cursor < begin) break;
-      if (*state.handler_cursor != nullptr) {
-        (*state.handler_cursor)();
+      if (*handler_cursor != nullptr) {
+        (*handler_cursor)();
       }
     }
-    hooks.call_terminators(state.early_begin, state.early_end);
+    hooks.call_terminators(
+        terminator_range_value(state.early_begin, early_terminators.data(),
+                               kNativeEarlyBegin),
+        terminator_range_value(
+            state.early_end, early_terminators.data() + 1, kNativeEarlyEnd));
   }
-  hooks.call_terminators(state.late_begin, state.late_end);
+  hooks.call_terminators(
+      terminator_range_value(state.late_begin, late_terminators.data(),
+                             kNativeLateBegin),
+      terminator_range_value(
+          state.late_end, late_terminators.data() + 1, kNativeLateEnd));
 
   if (retain_lock != 0) {
     hooks.unlock(8);
     return;
   }
-  *state.termination_mode = 1U;
+  termination_mode_state = 1U;
   hooks.exit_process(static_cast<int>(code));
 }
 
