@@ -1,8 +1,39 @@
 #include "support/autodll_process_notification_fixture.hpp"
 
 #include <array>
+#include <caocao/native/autodll_autosave_configuration.hpp>
 #include <iostream>
 #include <string>
+
+namespace {
+
+bool production_attach_initializes_configuration() {
+  using namespace caocao::native;
+
+  reset_autodll_autosave_configuration_dependencies();
+  reset_autodll_process_notification_dependencies();
+  const auto result = run_autodll_process_notification(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345678U)),
+      1U, nullptr);
+  auto& process = autodll_process_notification_dependencies();
+  auto& configuration = autodll_autosave_configuration_dependencies();
+  const auto* path = configuration.state->module_path.data();
+  const bool defaults_loaded =
+      configuration.state->configuration.enable_fast_key &&
+      configuration.state->configuration.hot_key == 0x20U &&
+      configuration.state->configuration.delay_time == 10U &&
+      configuration.state->configuration.enable_auto_save &&
+      configuration.state->configuration.auto_save_slot == 8;
+
+  const bool wired = result == 1U &&
+      process.state->module_handle == 0x12345678U && path[0] != 0 &&
+      defaults_loaded;
+  reset_autodll_autosave_configuration_dependencies();
+  reset_autodll_process_notification_dependencies();
+  return wired;
+}
+
+}  // namespace
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
@@ -24,5 +55,6 @@ int main(int argc, char** argv) {
       return 4;
     }
   }
+  if (!production_attach_initializes_configuration()) return 5;
   return 0;
 }

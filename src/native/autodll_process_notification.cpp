@@ -1,5 +1,6 @@
 #include <caocao/native/autodll_process_notification.hpp>
 
+#include <caocao/native/autodll_autosave_configuration.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
 
 #ifndef NOMINMAX
@@ -12,7 +13,9 @@ namespace {
 
 AutoDllProcessNotificationState default_state{};
 
-void __cdecl default_initialize_module() noexcept {}
+void __cdecl default_initialize_module() noexcept {
+  load_autodll_autosave_configuration();
+}
 
 void __cdecl default_install_hook_worker() noexcept {
   install_autodll_cbt_hook_and_worker();
