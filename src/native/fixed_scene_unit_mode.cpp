@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/window_startup_forwarders.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -42,10 +43,13 @@ void __fastcall default_set_mode_six(
       fixed_scene_pointer(), nullptr, value);
 }
 
-std::uint8_t __fastcall unavailable_area_mode(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint8_t __fastcall default_area_mode(
+    void* receiver, void* unused_edx, std::uint32_t mode,
+    std::uint32_t second, std::uint32_t third, std::uint32_t fourth,
+    std::uint32_t maximum_x, std::uint32_t maximum_y) noexcept {
+  return count_sequence_area(
+      receiver, unused_edx, mode, second, third, fourth,
+      maximum_x, maximum_y);
 }
 
 constexpr FixedSceneUnitModeDependencies kDefaultDependencies = {
@@ -53,7 +57,7 @@ constexpr FixedSceneUnitModeDependencies kDefaultDependencies = {
     &default_set_mode_five,
     &default_query_secondary_identity,
     &default_set_mode_six,
-    &unavailable_area_mode,
+    &default_area_mode,
 };
 
 FixedSceneUnitModeDependencies dependencies = kDefaultDependencies;

@@ -1,6 +1,7 @@
 #include <caocao/native/session_lifecycle_cleanup.hpp>
 
 #include <caocao/native/centered_fullscreen_text.hpp>
+#include <caocao/native/battle_phase_state_machine.hpp>
 #include <caocao/native/fresh_game_session.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/map_camera.hpp>
@@ -59,9 +60,9 @@ std::uint32_t __fastcall unavailable_sequence(
   return 0;
 }
 
-std::uint8_t __fastcall unavailable_final_state(
-    void* state, void*, std::uint32_t) noexcept {
-  return static_cast<std::uint8_t*>(state)[1];
+std::uint8_t __fastcall default_final_state(
+    void* state, void* unused_edx, std::uint32_t saved_mode) noexcept {
+  return run_battle_phase_state_machine(state, unused_edx, saved_mode);
 }
 
 std::uint32_t __stdcall default_read_saved_mode() noexcept {
@@ -169,7 +170,7 @@ constexpr SessionLifecycleCleanupDependencies kDefaultDependencies = {
     &default_initialize_map_render,
     &default_show_window,
     &default_refresh_map_viewport,
-    &unavailable_final_state,
+    &default_final_state,
     &default_fixed_window,
 };
 

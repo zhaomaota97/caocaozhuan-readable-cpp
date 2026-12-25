@@ -3,6 +3,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 #include <caocao/native/startup_window_text.hpp>
@@ -20,9 +21,9 @@ std::uint32_t __cdecl native_title_dispatch(std::uint32_t mode) noexcept {
   return execute_title_menu_action(mode, nullptr);
 }
 
-std::uint32_t __fastcall unavailable_transition_event(
-    void*, void*, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __fastcall default_transition_event(
+    void* receiver, void* unused_edx, std::uint32_t) noexcept {
+  return process_sequence_control(receiver, unused_edx);
 }
 
 constexpr StartupNoticeControlDependencies kDefaultDependencies = {
@@ -30,7 +31,7 @@ constexpr StartupNoticeControlDependencies kDefaultDependencies = {
     &render_action_window_text,
     &render_notice_window_text,
     &native_title_dispatch,
-    &unavailable_transition_event,
+    &default_transition_event,
     &pump_window_message,
 };
 

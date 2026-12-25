@@ -2,6 +2,7 @@
 
 #include <caocao/native/cursor_resource_loading.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_window_procedure.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/window_initialization.hpp>
 #include <caocao/native/window_resource_setup.hpp>
@@ -30,10 +31,11 @@ constexpr std::int32_t kMinimumRequestedHeight = 0x1E0;
 constexpr std::uint32_t kWindowStyle = 0x023F0000U;
 constexpr std::int32_t kUseDefault = static_cast<std::int32_t>(0x80000000U);
 
-std::intptr_t __stdcall unavailable_window_procedure(
+std::intptr_t __stdcall default_window_procedure(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  return ::DefWindowProcA(static_cast<HWND>(window), message, wparam, lparam);
+  return static_cast<std::intptr_t>(
+      route_game_main_window_message(window, message, wparam, lparam));
 }
 
 void* __stdcall system_find_window(
@@ -128,7 +130,7 @@ constexpr MainWindowCreationDependencies kDefaultDependencies = {
     &show_fixed_error,
     &system_load_icon,
     &system_register_class,
-    &unavailable_window_procedure,
+    &default_window_procedure,
     &query_work_area,
     &constrain_window_layout,
     &system_create_window,

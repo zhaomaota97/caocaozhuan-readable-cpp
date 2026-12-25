@@ -4,21 +4,33 @@
 #include <caocao/native/scene_object_table_lifecycle.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
+#include <caocao/native/input_queue.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
-void __cdecl unavailable_pump() noexcept {}
-void __stdcall unavailable_sleep(std::uint32_t) noexcept {}
-int __stdcall unavailable_exit_code(void*, std::uint32_t*) noexcept { return 0; }
+void __cdecl default_pump() noexcept { pump_window_message(); }
+void __stdcall default_sleep(std::uint32_t milliseconds) noexcept {
+  ::Sleep(milliseconds);
+}
+int __stdcall default_exit_code(
+    void* thread, std::uint32_t* exit_code) noexcept {
+  return ::GetExitCodeThread(
+      static_cast<HANDLE>(thread), reinterpret_cast<LPDWORD>(exit_code));
+}
 
 constexpr SceneLifecycleResetDependencies kDefaultDependencies = {
-    &unavailable_pump, &unavailable_sleep, &unavailable_exit_code};
+    &default_pump, &default_sleep, &default_exit_code};
 SceneLifecycleResetDependencies dependencies = kDefaultDependencies;
 
 void* load_pointer(const void* object, std::size_t offset) noexcept {

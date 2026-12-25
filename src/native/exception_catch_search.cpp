@@ -41,11 +41,6 @@ translation_entry_provider_adapter() {
       exception_catch_translation_entry());
 }
 
-std::uint32_t __cdecl unavailable_translation(
-    void*, void*, uintptr_t, uintptr_t, RangedRecordTable*, void*, void*) {
-  return 0U;
-}
-
 const ExceptionCatchSearchDependencies kDefaultDependencies = {
     &terminate_adapter,
     &abort_main_runtime,
@@ -57,7 +52,7 @@ const ExceptionCatchSearchDependencies kDefaultDependencies = {
     &search_secondary_exception_catches,
     nullptr,
     &translation_entry_provider_adapter,
-    &unavailable_translation,
+    &dispatch_exception_translation,
 };
 
 ExceptionCatchSearchDependencies dependencies = kDefaultDependencies;
