@@ -25,7 +25,7 @@ struct RichEditDrawTextParameters {
   std::uint32_t trailing_spaces;
 };
 
-using RichEditSendMessageEntry = std::intptr_t(__stdcall*)(
+using RichEditNavigationSendMessageEntry = std::intptr_t(__stdcall*)(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept;
 using RichEditPlayForcedSoundEntry = void(__fastcall*)(
@@ -42,7 +42,7 @@ using RichEditDrawTextEntry = std::uint32_t(__cdecl*)(
     void* parameters, std::int32_t shadow) noexcept;
 
 struct RichEditNavigationDependencies {
-  RichEditSendMessageEntry send_message;
+  RichEditNavigationSendMessageEntry send_message;
   RichEditPlayForcedSoundEntry play_forced_sound;
   RichEditDrawFrameEntry draw_frame;
   RichEditAlternateModeEntry alternate_mode;

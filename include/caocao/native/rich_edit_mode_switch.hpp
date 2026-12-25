@@ -4,7 +4,7 @@
 
 namespace caocao::native {
 
-using RichEditSendMessageEntry = std::int32_t (__stdcall*)(
+using RichEditModeSendMessageEntry = std::int32_t (__stdcall*)(
     void* window, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
 using RichEditWindowVisibleEntry = std::int32_t (__stdcall*)(void* window) noexcept;
@@ -14,7 +14,7 @@ using RichEditBoldUpdateEntry = void (__cdecl*)() noexcept;
 using RichEditEmbeddedWindowEntry = std::uint32_t (__fastcall*)(void* object) noexcept;
 
 struct RichEditModeDependencies {
-  RichEditSendMessageEntry send_message;
+  RichEditModeSendMessageEntry send_message;
   RichEditWindowVisibleEntry is_window_visible;
   RichEditShowWindowEntry show_window;
   RichEditBoldUpdateEntry update_char_bold;

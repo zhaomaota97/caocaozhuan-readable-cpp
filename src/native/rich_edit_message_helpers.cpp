@@ -69,7 +69,7 @@ void* address_pointer(std::uint32_t address) noexcept {
 }
 
 std::int32_t send_format(
-    RichEditSendMessageEntry send, const void* object,
+    RichEditMessageHelpersSendMessageEntry send, const void* object,
     std::uint32_t format, std::int32_t bias) noexcept {
   const auto window = load_u32(object, kWindowOffset);
   const auto result = send(address_pointer(window), kSetCharacterFormat, 0,

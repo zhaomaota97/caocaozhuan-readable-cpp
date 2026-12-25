@@ -8,14 +8,14 @@ using RichEditForcedSoundEntry = void (__fastcall*)(
     void* sound_state, void* unused, std::int32_t sound) noexcept;
 using RichEditChoiceEntry = std::uint32_t (__cdecl*)(
     const void* object, std::int32_t index) noexcept;
-using RichEditSendMessageEntry = std::int32_t (__stdcall*)(
+using RichEditMessageHelpersSendMessageEntry = std::int32_t (__stdcall*)(
     void* window, std::uint32_t message, std::uint32_t wparam,
     std::int32_t lparam) noexcept;
 
 struct RichEditMessageDependencies {
   RichEditForcedSoundEntry play_forced_sound;
   RichEditChoiceEntry read_choice;
-  RichEditSendMessageEntry send_message;
+  RichEditMessageHelpersSendMessageEntry send_message;
 };
 
 RichEditMessageDependencies& rich_edit_message_dependencies() noexcept;

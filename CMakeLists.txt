@@ -885,6 +885,15 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_readable_function_ledger.py
         --check)
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/build/native-image/Ekd5.image.bin)
+      add_test(NAME readable_vtable_coverage
+        COMMAND ${Python3_EXECUTABLE}
+          ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_readable_vtable_coverage.py
+          --require-complete)
+    else()
+      message(STATUS
+        "Skipping readable_vtable_coverage: native image is not extracted")
+    endif()
     add_test(NAME exception_unwind_actions
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_exception_unwind_actions.py
