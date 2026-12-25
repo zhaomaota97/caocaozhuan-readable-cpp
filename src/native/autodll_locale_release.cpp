@@ -1,19 +1,33 @@
 #include <caocao/native/autodll_locale_release.hpp>
 
+#include <caocao/native/autodll_locale_cleanup.hpp>
+
 #include <cstdlib>
 
 namespace caocao::native {
 namespace {
 
-void __cdecl release_subtable_stub(void*) noexcept {}
-void __cdecl release_time_stub(AutoDllLocaleTimeData*) noexcept {}
+void __cdecl release_monetary_data(void* shared) noexcept {
+  release_autodll_locale_monetary_data(
+      static_cast<const std::uint8_t*>(shared));
+}
+
+void __cdecl release_numeric_data(void* shared) noexcept {
+  release_autodll_locale_numeric_data(
+      static_cast<const void* const*>(shared));
+}
+
+void __cdecl release_time_data(AutoDllLocaleTimeData* time) noexcept {
+  release_autodll_locale_time_data(
+      reinterpret_cast<const std::uint8_t*>(time));
+}
 
 AutoDllLocaleReleaseDependencies make_default_dependencies() noexcept {
   return {
       &std::free,
-      &release_subtable_stub,
-      &release_subtable_stub,
-      &release_time_stub,
+      &release_monetary_data,
+      &release_numeric_data,
+      &release_time_data,
       nullptr,
       nullptr,
       nullptr,

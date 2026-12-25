@@ -37,6 +37,10 @@ void __stdcall default_tls_free(std::uint32_t index) noexcept {
   ::TlsFree(static_cast<DWORD>(index));
 }
 
+void __stdcall default_release_thread_record(void* data) noexcept {
+  release_autodll_thread_record(static_cast<AutoDllThreadRecord*>(data));
+}
+
 AutoDllThreadInitializationDependencies make_default_dependencies() noexcept {
   return {
       autodll_thread_cleanup_dependencies().fls_index,
@@ -57,7 +61,7 @@ AutoDllThreadInitializationDependencies make_default_dependencies() noexcept {
       reinterpret_cast<AutoDllFlsGetValueEntry>(&::TlsGetValue),
       reinterpret_cast<AutoDllFlsSetValueEntry>(&::TlsSetValue),
       &default_tls_free,
-      nullptr,
+      &default_release_thread_record,
   };
 }
 

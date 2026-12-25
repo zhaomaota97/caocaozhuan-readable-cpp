@@ -17,16 +17,23 @@ struct alignas(8) AutoDllLockStorage {
 AutoDllLockState default_state{};
 std::int32_t default_fls_index = -1;
 
-void __stdcall default_enter_critical_section(void*) noexcept {}
-
-void __stdcall default_leave_critical_section(void*) noexcept {}
-
-std::uint32_t __cdecl default_initialize_critical_section(
-    void*, std::uint32_t) noexcept {
-  return 1;
+void __stdcall default_enter_critical_section(void* section) noexcept {
+  ::EnterCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
 }
 
-void __stdcall default_delete_critical_section(void*) noexcept {}
+void __stdcall default_leave_critical_section(void* section) noexcept {
+  ::LeaveCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+}
+
+std::uint32_t __cdecl default_initialize_critical_section(
+    void* section, std::uint32_t spin_count) noexcept {
+  return initialize_autodll_critical_section_and_spin_count(
+      section, spin_count);
+}
+
+void __stdcall default_delete_critical_section(void* section) noexcept {
+  ::DeleteCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
+}
 
 void __cdecl default_free_lock_storage(void* allocation) noexcept {
   std::free(allocation);
@@ -53,7 +60,12 @@ void __stdcall default_free_fls(std::uint32_t index) noexcept {
 void __cdecl default_local_unwind_continuation() noexcept {}
 
 void __stdcall default_rtl_unwind(
-    void*, void*, void*, void*) noexcept {}
+    void* target_frame, void* target_ip, void* exception_record,
+    void* return_value) noexcept {
+  ::RtlUnwind(target_frame, target_ip,
+              static_cast<PEXCEPTION_RECORD>(exception_record),
+              return_value);
+}
 
 std::uintptr_t __stdcall default_get_module_handle(
     const char* module_name) noexcept {

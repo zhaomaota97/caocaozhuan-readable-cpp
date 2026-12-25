@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_thread_cleanup.hpp>
 
+#include <caocao/native/autodll_thread_record.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -14,7 +16,9 @@ void* __stdcall default_get_value(std::uint32_t index) noexcept {
   return ::FlsGetValue(index);
 }
 
-void __stdcall default_cleanup(void*) noexcept {}
+void __stdcall default_cleanup(void* data) noexcept {
+  release_autodll_thread_record(static_cast<AutoDllThreadRecord*>(data));
+}
 
 std::uint32_t __stdcall default_set_value(
     std::uint32_t index, void* value) noexcept {

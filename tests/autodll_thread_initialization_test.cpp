@@ -84,5 +84,11 @@ int main(int argc, char** argv) {
     }
     if (record[index] != 0) return 12;
   }
+  caocao::native::reset_autodll_thread_initialization_dependencies();
+  if (caocao::native::autodll_thread_initialization_dependencies()
+          .record_release_callback == nullptr) {
+    return 13;
+  }
+  caocao::native::reset_autodll_thread_initialization_dependencies();
   return 0;
 }

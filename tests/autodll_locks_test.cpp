@@ -2,6 +2,26 @@
 
 #include <iostream>
 
+namespace {
+
+bool production_lock_defaults_are_wired() {
+  using namespace caocao::native;
+
+  reset_autodll_lock_dependencies();
+  auto& hooks = autodll_lock_dependencies();
+  CRITICAL_SECTION section{};
+  if (hooks.initialize_critical_section(&section, 0xFA0U) == 0U) {
+    return false;
+  }
+  hooks.enter_critical_section(&section);
+  hooks.leave_critical_section(&section);
+  hooks.delete_critical_section(&section);
+  reset_autodll_lock_dependencies();
+  return true;
+}
+
+}  // namespace
+
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   using namespace autodll_lock_test_support;
@@ -15,5 +35,6 @@ int main(int argc, char** argv) {
     }
   }
   std::cout << "AutoDLL lock tests passed\n";
+  if (!production_lock_defaults_are_wired()) return 3;
   return 0;
 }

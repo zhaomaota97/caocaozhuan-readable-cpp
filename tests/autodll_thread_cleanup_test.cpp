@@ -1,8 +1,61 @@
 #include "support/autodll_thread_cleanup_fixture.hpp"
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
 #include <array>
+#include <caocao/native/autodll_thread_record.hpp>
+#include <cstdlib>
 #include <iostream>
 #include <string>
+
+namespace {
+
+int released_records = 0;
+
+void __cdecl record_free(void*) noexcept {
+  ++released_records;
+}
+
+void __cdecl ignore_lock(int) noexcept {}
+
+bool production_cleanup_is_wired() {
+  using namespace caocao::native;
+
+  const auto index = ::FlsAlloc(nullptr);
+  if (index == FLS_OUT_OF_INDEXES) return false;
+  auto* const record = static_cast<AutoDllThreadRecord*>(
+      std::calloc(1U, sizeof(AutoDllThreadRecord)));
+  if (record == nullptr || ::FlsSetValue(index, record) == FALSE) {
+    std::free(record);
+    ::FlsFree(index);
+    return false;
+  }
+
+  reset_autodll_thread_cleanup_dependencies();
+  auto& cleanup = autodll_thread_cleanup_dependencies();
+  std::int32_t cleanup_index = static_cast<std::int32_t>(index);
+  cleanup.fls_index = &cleanup_index;
+
+  reset_autodll_thread_record_release_dependencies();
+  auto& release = autodll_thread_record_release_dependencies();
+  release.free_memory = &record_free;
+  release.lock = &ignore_lock;
+  release.unlock = &ignore_lock;
+
+  released_records = 0;
+  cleanup_autodll_thread_data(record);
+  const bool cleared = ::FlsGetValue(index) == nullptr;
+  std::free(record);
+  ::FlsFree(index);
+  reset_autodll_thread_cleanup_dependencies();
+  reset_autodll_thread_record_release_dependencies();
+  return cleared && released_records != 0;
+}
+
+}  // namespace
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
@@ -24,5 +77,6 @@ int main(int argc, char** argv) {
       return 4;
     }
   }
+  if (!production_cleanup_is_wired()) return 5;
   return 0;
 }
