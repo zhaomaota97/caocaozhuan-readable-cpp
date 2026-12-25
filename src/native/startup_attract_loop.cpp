@@ -1,111 +1,244 @@
 #include <caocao/native/startup_attract_loop.hpp>
 
+#include <caocao/native/cd_audio_state.hpp>
+#include <caocao/native/dialog_flow.hpp>
+#include <caocao/native/dialog_text.hpp>
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/lzss.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/micro_wrappers.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/palette_loading.hpp>
+#include <caocao/native/palette_transition.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/run_startup_interaction_loop.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/sequence_transition.hpp>
+#include <caocao/native/session_initialization.hpp>
+#include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/startup_title_scene.hpp>
+#include <caocao/native/timing_wait.hpp>
+#include <caocao/native/window_hide_sequence.hpp>
+#include <caocao/native/window_runtime.hpp>
+#include <caocao/native/window_state.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
 
-void __fastcall unavailable_method(void*, void*) noexcept {}
-
-void __fastcall unavailable_method_value(
-    void*, void*, std::uint32_t) noexcept {}
-
-void __cdecl unavailable_no_arg() noexcept {}
-
-void __cdecl unavailable_value(std::uint32_t) noexcept {}
-
-void __cdecl unavailable_two_values(
-    std::uint32_t, std::uint32_t) noexcept {}
-
-std::uint32_t __cdecl unavailable_query() noexcept {
-  return 0;
+void __fastcall begin_loop_frame_adapter(void* receiver, void* edx) noexcept {
+  (void)forward_run_slot_1(receiver, edx);
 }
 
-std::uint32_t __fastcall unavailable_method_query(void*, void*) noexcept {
-  return 0;
+void __fastcall commit_loop_frame_adapter(void* receiver, void* edx) noexcept {
+  (void)forward_run_slot_2(receiver, edx);
 }
 
-void __fastcall unavailable_method_two_values(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-
-std::uint32_t __cdecl unavailable_result(
-    std::uint32_t, std::uint32_t) noexcept {
-  return 0;
+std::uint32_t __cdecl run_dialog_flow_adapter() noexcept {
+  return static_cast<std::uint32_t>(run_start_dialog_flow());
 }
 
-std::uint32_t __cdecl unavailable_flag() noexcept {
-  return 0;
+std::uint32_t __fastcall query_loop_active_adapter(void*, void*) noexcept {
+  return refresh_sequence_record();
 }
 
-void __fastcall unavailable_resource(
-    void*, void*, const char*) noexcept {}
-
-std::uint32_t __fastcall unavailable_holder(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  return 0;
+void __fastcall initialize_loop_overlay_adapter(
+    void* receiver, void*) noexcept {
+  (void)initialize_fields_main(receiver);
 }
 
-void __fastcall unavailable_bind(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
+void __fastcall close_fixed_menu_adapter(void* receiver, void*) noexcept {
+  (void)stop_cd_audio(receiver);
+}
 
-void __cdecl unavailable_bitmap(
-    std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {}
+std::uint32_t __cdecl poll_loop_input_adapter() noexcept {
+  return run_startup_interaction_loop();
+}
+
+void __fastcall clear_input_adapter(void* receiver, void*) noexcept {
+  clear_six_stride_state(receiver);
+}
+
+std::uint32_t __cdecl prepare_title_adapter() noexcept {
+  return prepare_startup_title();
+}
+
+void __cdecl set_scene_mode_adapter(std::uint32_t value) noexcept {
+  (void)set_dialog_action_word(static_cast<std::uint16_t>(value));
+}
+
+void __cdecl reset_audio_adapter(std::uint32_t value) noexcept {
+  enable_game_menu(value);
+}
+
+std::uint32_t runtime_game_window() noexcept {
+  const auto reconstructed = static_cast<std::uint32_t>(game_window_handle());
+  if (reconstructed != 0U) return reconstructed;
+
+  std::uint32_t native_handle = 0U;
+  std::memcpy(&native_handle, reinterpret_cast<const void*>(0x004B6A68U),
+              sizeof(native_handle));
+  return native_handle;
+}
 
 constexpr AttractLoopDependencies kDefaultDependencies = {
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_no_arg,
-    &unavailable_method,
-    &unavailable_query,
-    &unavailable_no_arg,
-    &unavailable_no_arg,
-    &unavailable_method_query,
-    &unavailable_method,
-    &unavailable_no_arg,
-    &unavailable_query,
-    &unavailable_method,
-    &unavailable_query,
-    &unavailable_value,
-    &unavailable_value,
-    &unavailable_no_arg,
+    &begin_loop_frame_adapter,
+    &commit_loop_frame_adapter,
+    &hide_fixed_window_sequence,
+    &initialize_loop_overlay_adapter,
+    &run_dialog_flow_adapter,
+    &release_and_fade_loaded_palette,
+    &refresh_selected_surface,
+    &query_loop_active_adapter,
+    &close_fixed_menu_adapter,
+    &wait_for_startup_transition,
+    &poll_loop_input_adapter,
+    &clear_input_adapter,
+    &prepare_title_adapter,
+    &set_scene_mode_adapter,
+    &reset_audio_adapter,
+    &present_startup_title,
     0,
 };
 
 AttractLoopDependencies dependencies = kDefaultDependencies;
 std::uint32_t attract_transition_state_storage = 0;
 
+void __fastcall construct_context_adapter(void* receiver, void*) noexcept {
+  (void)clear_first_u32_and_return(receiver);
+}
+
+void __fastcall set_configuration_byte_adapter(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  set_configuration_byte_07(static_cast<std::uint8_t*>(receiver), value);
+}
+
+void __fastcall set_status_byte_adapter(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  store_u8_invoke_slot_10(receiver, value);
+}
+
+void __fastcall stop_sound_adapter(void* receiver, void*) noexcept {
+  stop_direct_sound_play_direct_sound(
+      static_cast<DirectSoundState*>(receiver));
+}
+
+void __fastcall configure_sound_adapter(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  play_sound_reset(static_cast<DirectSoundState*>(receiver),
+                   static_cast<std::int32_t>(first),
+                   static_cast<std::int32_t>(second));
+}
+
+void __cdecl configure_sequence_adapter(
+    std::uint32_t index, std::uint32_t mode) noexcept {
+  load_palette_resource(index, static_cast<std::uint8_t>(mode));
+}
+
+void __fastcall load_logo_adapter(
+    void* receiver, void*, const char* name) noexcept {
+  (void)read_lzss_resource(receiver, name);
+}
+
+std::uint32_t __fastcall query_holder_adapter(
+    void* receiver, void*, std::uint32_t first,
+    std::uint32_t second, std::uint32_t third) noexcept {
+  return container_extent_pointer(receiver, first, second, third);
+}
+
+void __fastcall bind_context_adapter(
+    void* receiver, void*, std::uint32_t index,
+    std::uint32_t output) noexcept {
+  (void)decompress_lzss_resource(
+      receiver, static_cast<std::int32_t>(index),
+      reinterpret_cast<std::uint8_t*>(
+          static_cast<std::uintptr_t>(output)));
+}
+
+void __fastcall finalize_context_adapter(void* receiver, void*) noexcept {
+  (void)close_owned_handle(static_cast<std::uint32_t*>(receiver));
+}
+
+void __cdecl select_surface_adapter(std::uint32_t surface) noexcept {
+  select_surface_draw_base(static_cast<std::int32_t>(surface));
+}
+
+void __cdecl present_frame_adapter() noexcept {
+  retain_render_frame();
+}
+
+void __cdecl draw_bitmap_adapter(
+    std::uint32_t x, std::uint32_t y, std::uint32_t width,
+    std::uint32_t height, std::uint32_t data) noexcept {
+  draw_surface_bitmap(
+      static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
+      static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
+      reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(data)));
+}
+
+std::uint32_t __cdecl read_logo_loop_adapter() noexcept {
+  return *reinterpret_cast<volatile const std::uint8_t*>(0x00497A70U);
+}
+
+void __cdecl wait_tick_adapter() noexcept {
+  release_render_frame();
+}
+
+void __cdecl flush_input_adapter() noexcept {
+  restore_loaded_palette();
+}
+
+void __fastcall set_deadline_adapter(
+    void* receiver, void*, std::uint32_t value) noexcept {
+  set_timing_deadline_default_set_deadline(receiver, nullptr, value);
+}
+
+std::uint32_t __cdecl run_title_scene_adapter(
+    std::uint32_t first, std::uint32_t second) noexcept {
+  return execute_title_menu_action(
+      first, reinterpret_cast<const std::uint32_t*>(
+                 static_cast<std::uintptr_t>(second)));
+}
+
+void __fastcall destruct_context_adapter(void* receiver, void*) noexcept {
+  (void)destroy_action_record(static_cast<std::uint32_t*>(receiver));
+}
+
 constexpr TitlePrepareDependencies kDefaultTitleDependencies = {
-    &unavailable_method,
-    &unavailable_method_value,
-    &unavailable_method_value,
-    &unavailable_method,
-    &unavailable_method,
-    &unavailable_method_two_values,
-    &unavailable_no_arg,
-    &unavailable_no_arg,
-    &unavailable_no_arg,
-    &unavailable_no_arg,
-    &unavailable_no_arg,
-    &unavailable_two_values,
-    &unavailable_resource,
-    &unavailable_holder,
-    &unavailable_bind,
-    &unavailable_method,
-    &unavailable_value,
-    &unavailable_no_arg,
-    &unavailable_bitmap,
-    &unavailable_flag,
-    &unavailable_no_arg,
-    &unavailable_no_arg,
-    &unavailable_method_value,
-    &unavailable_no_arg,
-    &unavailable_result,
-    &unavailable_method,
+    &construct_context_adapter,
+    &set_configuration_byte_adapter,
+    &set_status_byte_adapter,
+    &close_fixed_menu_adapter,
+    &stop_sound_adapter,
+    &configure_sound_adapter,
+    &release_and_fade_loaded_palette,
+    &refresh_selected_surface,
+    &reset_window_layout,
+    &reset_session_window,
+    &wait_for_cursor_interaction_end,
+    &configure_sequence_adapter,
+    &load_logo_adapter,
+    &query_holder_adapter,
+    &bind_context_adapter,
+    &finalize_context_adapter,
+    &select_surface_adapter,
+    &present_frame_adapter,
+    &draw_bitmap_adapter,
+    &read_logo_loop_adapter,
+    &wait_tick_adapter,
+    &flush_input_adapter,
+    &set_deadline_adapter,
+    &wait_for_timing,
+    &run_title_scene_adapter,
+    &destruct_context_adapter,
 };
 
 TitlePrepareDependencies title_dependencies = kDefaultTitleDependencies;
@@ -146,6 +279,9 @@ std::uint32_t& attract_transition_state() noexcept {
 
 void __cdecl run_startup_attract_loop() noexcept {
   auto& access = attract_loop_dependencies();
+  if (access.game_window == 0U) {
+    access.game_window = runtime_game_window();
+  }
   attract_transition_state_storage = 0;
 
   for (;;) {
