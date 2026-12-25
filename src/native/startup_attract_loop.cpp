@@ -286,8 +286,6 @@ void __cdecl run_startup_attract_loop() noexcept {
   if (access.game_window == 0U) {
     access.game_window = runtime_game_window();
   }
-  attract_transition_state_storage = 0;
-
   for (;;) {
     access.begin_loop_frame(
         native_pointer(0x00492F90U), nullptr);
@@ -298,8 +296,11 @@ void __cdecl run_startup_attract_loop() noexcept {
         native_pointer(0x00492F90U), nullptr);
 
     const auto dialog_result = access.run_dialog_flow();
-    attract_transition_state_storage = 0;
-    if (dialog_result == 0xFFFFU) return;
+    attract_transition_state() = 0U;
+    if (dialog_result == 0xFFFFU) {
+      attract_transition_state() = 0U;
+      return;
+    }
 
     access.prepare_scene();
     access.finish_scene();

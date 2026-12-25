@@ -2163,6 +2163,9 @@ if(BUILD_TESTING)
 
   add_executable(startup_attract_loop_test
     tests/startup_attract_loop_test.cpp)
+  target_link_options(startup_attract_loop_test PRIVATE
+    /BASE:0x00400000
+    /DYNAMICBASE:NO)
   target_link_libraries(startup_attract_loop_test PRIVATE caocao_core)
   target_compile_definitions(startup_attract_loop_test PRIVATE
     CAOCAO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
