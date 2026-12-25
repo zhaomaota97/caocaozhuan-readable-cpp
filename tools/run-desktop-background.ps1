@@ -15,17 +15,15 @@ if (-not $WorkingDirectory) {
 $resolvedWorkingDirectory = (Resolve-Path -LiteralPath $WorkingDirectory).Path
 $logDirectory = Join-Path $root 'build-win32\background-logs'
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
-$stdout = Join-Path $logDirectory 'stdout.log'
-$stderr = Join-Path $logDirectory 'stderr.log'
-$muteStdout = Join-Path $logDirectory 'audio-mute-stdout.log'
-$muteStderr = Join-Path $logDirectory 'audio-mute-stderr.log'
-$windowStdout = Join-Path $logDirectory 'window-hide-stdout.log'
-$windowStderr = Join-Path $logDirectory 'window-hide-stderr.log'
-$launcherStdout = Join-Path $logDirectory 'hidden-desktop-stdout.log'
-$launcherStderr = Join-Path $logDirectory 'hidden-desktop-stderr.log'
-Remove-Item -LiteralPath $stdout, $stderr -ErrorAction SilentlyContinue
-Remove-Item -LiteralPath $launcherStdout, $launcherStderr `
-    -ErrorAction SilentlyContinue
+$launchToken = [guid]::NewGuid().ToString('N')
+$stdout = Join-Path $logDirectory "$launchToken.stdout.log"
+$stderr = Join-Path $logDirectory "$launchToken.stderr.log"
+$muteStdout = Join-Path $logDirectory "$launchToken.audio-mute-stdout.log"
+$muteStderr = Join-Path $logDirectory "$launchToken.audio-mute-stderr.log"
+$windowStdout = Join-Path $logDirectory "$launchToken.window-hide-stdout.log"
+$windowStderr = Join-Path $logDirectory "$launchToken.window-hide-stderr.log"
+$launcherStdout = Join-Path $logDirectory "$launchToken.hidden-stdout.log"
+$launcherStderr = Join-Path $logDirectory "$launchToken.hidden-stderr.log"
 
 $GameArguments = @($GameArguments)
 if ($GameArguments -notcontains '--mute') {
