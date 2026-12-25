@@ -44,6 +44,7 @@ add_library(caocao_core
   src/native/runtime_error_report.cpp
   src/native/exception_filter.cpp
   src/native/process_startup.cpp
+  src/native/native_startup_initializers.cpp
   src/native/koeicda_cd_audio.cpp
   src/native/koeicda_crt.cpp
   src/native/koeicda_exception_validation.cpp

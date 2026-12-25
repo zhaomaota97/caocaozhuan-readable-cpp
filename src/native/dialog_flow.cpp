@@ -1,10 +1,21 @@
 #include <caocao/native/dialog_flow.hpp>
 
+#include <caocao/native/action_data_loading.hpp>
+#include <caocao/native/action_dialog_lifecycle.hpp>
+#include <caocao/native/cd_audio_state.hpp>
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/configuration_window_procedure.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/native_message_dialog.hpp>
+#include <caocao/native/save_dialog.hpp>
 #include <caocao/native/window_state.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -13,8 +24,9 @@ constexpr std::uintptr_t kContainerObject = 0x004aab68U;
 constexpr std::uintptr_t kClearBytes = 0x004a1128U;
 constexpr std::uintptr_t kActionRecord = 0x004b0770U;
 constexpr std::uintptr_t kWindowState = 0x004b69b8U;
-constexpr std::uintptr_t kDialogProcedure = 0x0041c069U;
 constexpr std::uintptr_t kSelectionError = 0x0048b608U;
+
+int report_dialog_exception(PEXCEPTION_POINTERS exception) noexcept;
 
 std::uint32_t __fastcall default_container_extent(
     void* object, void*, std::uint32_t offset, std::uint32_t first_index,
@@ -23,16 +35,32 @@ std::uint32_t __fastcall default_container_extent(
       object, offset, first_index, count);
 }
 
-void unresolved_initialize_modules() noexcept {}
+void default_initialize_modules() noexcept {
+  load_action_tables();
+}
 
-void __fastcall unresolved_initialize_window(
-    void*, void*, std::uint32_t) noexcept {}
+void __fastcall default_initialize_window(
+    void* receiver, void*, std::uint32_t track) noexcept {
+  select_cd_track(receiver, nullptr, track, 1U);
+}
 
-void unresolved_choose_new_game() noexcept {}
+void default_choose_load_state() noexcept {
+  (void)load_state_dialog();
+}
 
-std::uint32_t unresolved_check_selection() noexcept { return 0; }
+std::uint32_t default_check_selection() noexcept {
+  std::uint32_t result = 0U;
+  __try {
+    result = initialize_action_dialog_main() ? 1U : 0U;
+  } __except (report_dialog_exception(GetExceptionInformation())) {
+    result = 0U;
+  }
+  return result;
+}
 
-void unresolved_show_error(const char*) noexcept {}
+void default_show_error(const char* message) noexcept {
+  show_native_error_message(message);
+}
 
 void default_open_kankyou() noexcept {
   static_cast<void>(open_kankyou_dialog());
@@ -41,18 +69,33 @@ void default_open_kankyou() noexcept {
 DialogFlowDependencies current_dependencies = {
     &default_container_extent,
     &fill_u32,
-    &unresolved_initialize_modules,
+    &default_initialize_modules,
     &initialize_action_record,
-    &unresolved_initialize_window,
-    &unresolved_choose_new_game,
+    &default_initialize_window,
+    &default_choose_load_state,
     &default_open_kankyou,
-    &unresolved_check_selection,
-    &unresolved_show_error,
+    &default_check_selection,
+    &default_show_error,
     &hide_auxiliary_windows,
     &reset_game_status,
 };
 
 DialogFlowState current_state;
+
+int report_dialog_exception(PEXCEPTION_POINTERS exception) noexcept {
+  (void)exception;
+  return EXCEPTION_EXECUTE_HANDLER;
+}
+
+std::intptr_t __stdcall readable_selection_window_procedure(
+    void* parent, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  __try {
+    return selection_window_procedure(parent, message, wparam, lparam);
+  } __except (report_dialog_exception(GetExceptionInformation())) {
+    return FALSE;
+  }
+}
 
 }  // namespace
 
@@ -64,13 +107,13 @@ void reset_dialog_flow_dependencies() noexcept {
   current_dependencies = {
       &default_container_extent,
       &fill_u32,
-      &unresolved_initialize_modules,
+      &default_initialize_modules,
       &initialize_action_record,
-      &unresolved_initialize_window,
-      &unresolved_choose_new_game,
+      &default_initialize_window,
+      &default_choose_load_state,
       &default_open_kankyou,
-      &unresolved_check_selection,
-      &unresolved_show_error,
+      &default_check_selection,
+      &default_show_error,
       &hide_auxiliary_windows,
       &reset_game_status,
   };
@@ -98,9 +141,10 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
   for (;;) {
     const auto entry = dialog_box_param_a_entry();
     if (entry != nullptr) {
-      entry(dialog_instance(), reinterpret_cast<const char*>(0xc1U),
-            dialog_parent(),
-            reinterpret_cast<void*>(kDialogProcedure), 0);
+      (void)entry(
+          dialog_instance(), reinterpret_cast<const char*>(0xc1U),
+          dialog_parent(),
+          reinterpret_cast<void*>(&readable_selection_window_procedure), 0);
     }
 
     switch (state.selected_option) {

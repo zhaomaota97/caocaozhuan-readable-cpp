@@ -5,6 +5,7 @@
 #include <caocao/native/exception_filter.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/native_startup_initializers.hpp>
 #include <caocao/native/runtime_message_exit.hpp>
 #include <caocao/native/small_passthrough_wrappers.hpp>
 #include <caocao/native/startup_command_line.hpp>
@@ -31,8 +32,6 @@ constexpr std::uint32_t kDefaultShowCommand = 10U;
 
 ProcessVersionSnapshot version_globals{};
 char* command_line_global = nullptr;
-StartupCallbackTable startup_callback_table{};
-
 #pragma warning(push)
 #pragma warning(disable : 4996)
 std::uint32_t __stdcall system_get_version() noexcept {
@@ -54,7 +53,8 @@ void* __stdcall system_get_module(const char* name) noexcept {
 }
 
 void __cdecl invoke_default_startup_initializers() noexcept {
-  invoke_startup_initializers(startup_callback_table);
+  auto table = make_native_startup_initializer_table();
+  invoke_startup_initializers(table);
 }
 
 const ProcessStartupDependencies kDefaultDependencies = {

@@ -6,7 +6,6 @@
 
 #include <cstddef>
 #include <cstdint>
-
 namespace caocao::native {
 
 using AviInvalidateRectEntry = std::int32_t(__stdcall*)(

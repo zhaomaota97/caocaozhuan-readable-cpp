@@ -1,5 +1,6 @@
 #include <caocao/native/process_startup.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdio>
 
@@ -24,7 +25,9 @@ void* __stdcall readable_get_module(const char* name) noexcept {
 }  // namespace
 
 extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeImageBase(
-    void*) noexcept {}
+    void* base) noexcept {
+  caocao::native::set_native_image_mapped(base != nullptr);
+}
 
 extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeResourceModule(
     HMODULE module) noexcept {

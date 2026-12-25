@@ -1,7 +1,10 @@
 #include <caocao/native/static_lifecycle_sequences.hpp>
 
 #include <caocao/native/fixed_exit_registrations.hpp>
+#include <caocao/native/fixed_receiver_wrappers.hpp>
+#include <caocao/native/resource_bridge_wrappers.hpp>
 #include <caocao/native/trivial_calls.hpp>
+#include <caocao/native/window_initialization.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
@@ -13,6 +16,18 @@ void invoke_default_step(std::uintptr_t address) noexcept {
   switch (address) {
     case 0x0040B592U: clear_global_invoke_default_step_slot_1(); break;
     case 0x0040B5A1U: register_fixed_exit_callback_slot_03(); break;
+    case 0x0040B5D1U: (void)initialize_mgc_icon(); break;
+    case 0x0040B5EDU: register_fixed_exit_callback_slot_04(); break;
+    case 0x0040B61DU: (void)initialize_mgc_subicon(); break;
+    case 0x0040B639U: register_fixed_exit_callback_slot_05(); break;
+    case 0x0040B669U: (void)initialize_item_icon(); break;
+    case 0x0040B685U: register_fixed_exit_callback_slot_06(); break;
+    case 0x0040B6B5U: (void)initialize_item_subicon(); break;
+    case 0x0040B6D1U: register_fixed_exit_callback_slot_07(); break;
+    case 0x0040B701U: (void)initialize_command_icon(); break;
+    case 0x0040B71DU: register_fixed_exit_callback_slot_08(); break;
+    case 0x004109BFU: (void)initialize_fixed_run_slot_1(); break;
+    case 0x004109CEU: register_fixed_exit_callback_slot_09(); break;
     case 0x0041957FU: initialize_fixed_zero_state(); break;
     case 0x0041958EU: register_fixed_exit_callback_slot_10(); break;
     case 0x0041EF4FU: initialize_fixed_string_state(); break;
@@ -31,12 +46,20 @@ void invoke_default_step(std::uintptr_t address) noexcept {
     case 0x0042B44FU: register_fixed_exit_callback_slot_26(); break;
     case 0x0042B47FU: clear_global_invoke_default_step_slot_2(); break;
     case 0x0042B48EU: register_fixed_exit_callback_slot_27(); break;
+    case 0x00449A9FU: (void)initialize_fixed_run_slot_2(); break;
+    case 0x00449AAEU: register_fixed_exit_callback_slot_29(); break;
+    case 0x0044F9EFU: initialize_nested_global(); break;
+    case 0x0044F9FEU: register_fixed_exit_callback_slot_30(); break;
+    case 0x0045E66AU: (void)initialize_fixed_run_slot_3(); break;
+    case 0x0045E679U: register_fixed_exit_callback_slot_31(); break;
     case 0x0045F89EU: initialize_fixed_fields(); break;
     case 0x0045F8ADU: register_fixed_exit_callback_slot_33(); break;
     case 0x0047435FU: initialize_fixed_window(); break;
     case 0x0047436EU: register_fixed_exit_callback_slot_34(); break;
     case 0x0047439EU: initialize_global_invoke_default_step(); break;
     case 0x004743ADU: register_fixed_exit_callback_slot_35(); break;
+    case 0x00476E53U: initialize_fixed_window_images(); break;
+    case 0x00476E76U: register_fixed_exit_callback_slot_38(); break;
     default: break;
   }
 }

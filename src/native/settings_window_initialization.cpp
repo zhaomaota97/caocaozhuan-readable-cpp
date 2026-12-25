@@ -1,9 +1,12 @@
 #include <caocao/native/settings_window_initialization.hpp>
 
+#include <caocao/native/action_detail_window_procedure.hpp>
 #include <caocao/native/action_panel_refresh.hpp>
+#include <caocao/native/action_window_procedures.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/settings_summary_window.hpp>
 #include <caocao/native/settings_tab_switch.hpp>
 #include <caocao/native/startup_heap.hpp>
 
@@ -11,10 +14,12 @@
 #define NOMINMAX
 #endif
 #include <Windows.h>
+#include <CommCtrl.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -42,12 +47,20 @@ constexpr std::array<std::uint16_t, 5> kResourceIdentifiers = {
     0x011CU,
 };
 
-constexpr std::array<std::uintptr_t, 5> kDialogProcedures = {
-    0x00476ADFU,
-    0x00477794U,
-    0x00478641U,
-    0x00478553U,
-    0x004782E6U,
+std::intptr_t __stdcall dispatch_action_detail_page(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::intptr_t lparam) noexcept {
+  return action_detail_window_procedure(
+      window, message, static_cast<std::uint32_t>(wparam),
+      static_cast<std::uint32_t>(lparam));
+}
+
+const std::array<void*, 5> kDialogProcedures = {
+    reinterpret_cast<void*>(&dispatch_settings_summary_window),
+    reinterpret_cast<void*>(&dispatch_action_detail_page),
+    reinterpret_cast<void*>(&dispatch_action_panel_dialog),
+    reinterpret_cast<void*>(&refresh_action_unit_window),
+    reinterpret_cast<void*>(&refresh_action_terrain_window),
 };
 
 void* __stdcall default_get_dlg_item(void* window,
@@ -182,15 +195,17 @@ void __fastcall initialize_settings_window(
   hooks.install_window_tracker(state.text_object, nullptr, settings_control);
   const auto instance = hooks.get_window_long(window, -6);
 
-  std::uint32_t insertion_flag = 1U;
   for (std::size_t index = 0; index < kTabNames.size(); ++index) {
     std::array<std::uint8_t, 16> tab_name{};
     (void)hooks.copy_string(
         tab_name.data(),
         reinterpret_cast<const std::uint8_t*>(kTabNames[index]));
+    TCITEMA insertion_item{};
+    insertion_item.mask = TCIF_TEXT;
+    insertion_item.pszText = reinterpret_cast<LPSTR>(tab_name.data());
     (void)hooks.send_dlg_item_message(
         window, 0x405, 0x1307U, index,
-        reinterpret_cast<std::intptr_t>(&insertion_flag));
+        reinterpret_cast<std::intptr_t>(&insertion_item));
 
     auto* const parent = hooks.get_dlg_item(window, 0x405);
     auto* const created = hooks.create_dialog(
@@ -198,7 +213,7 @@ void __fastcall initialize_settings_window(
         reinterpret_cast<const void*>(
             static_cast<std::uintptr_t>(kResourceIdentifiers[index])),
         parent,
-        reinterpret_cast<void*>(kDialogProcedures[index]), nullptr);
+        kDialogProcedures[index], nullptr);
     state.tab_windows[index] = created;
   }
 

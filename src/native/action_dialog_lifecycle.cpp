@@ -10,6 +10,7 @@
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/settings_dialog.hpp>
 #include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -84,7 +85,7 @@ std::uint32_t __cdecl open_action_dialog() noexcept {
             reinterpret_cast<void*>(program_instance_handle()),
             reinterpret_cast<const char*>(static_cast<std::uintptr_t>(0xA6U)),
             reinterpret_cast<void*>(game_window_handle()),
-            reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x00479164U)),
+            reinterpret_cast<void*>(&dispatch_settings_dialog),
             0)));
     set_secondary_window_handle(
         reinterpret_cast<std::uintptr_t>(window));

@@ -7,6 +7,13 @@
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+#include <sysinfoapi.h>
+#include <memoryapi.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -19,6 +26,8 @@ constexpr std::uint32_t kBaseVtable = 0x00486f00U;
 constexpr std::uint32_t kLayoutVtable = 0x00486f20U;
 
 std::uint32_t window_tracker_map = 0;
+constexpr std::uintptr_t kNativeWindowTrackerMap = 0x004B68CCU;
+bool native_image_mapped = false;
 
 std::uint32_t load_u32(const void* base, std::size_t offset) noexcept {
   std::uint32_t value = 0;
@@ -35,6 +44,33 @@ void store_u32(void* base, std::size_t offset,
 
 void* pointer(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
+}
+
+bool native_window_tracker_map_is_writable() noexcept {
+  if (!native_image_mapped) return false;
+  MEMORY_BASIC_INFORMATION information{};
+  if (::VirtualQuery(reinterpret_cast<void*>(kNativeWindowTrackerMap),
+                     &information, sizeof(information)) == 0 ||
+      information.State != MEM_COMMIT) {
+    return false;
+  }
+  return (information.Protect &
+          (PAGE_READWRITE | PAGE_EXECUTE_READWRITE | PAGE_WRITECOPY |
+           PAGE_EXECUTE_WRITECOPY)) != 0;
+}
+
+std::uint32_t read_window_tracker_map() noexcept {
+  if (native_window_tracker_map_is_writable()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeWindowTrackerMap);
+  }
+  return window_tracker_map;
+}
+
+void write_window_tracker_map(std::uint32_t value) noexcept {
+  window_tracker_map = value;
+  if (native_window_tracker_map_is_writable()) {
+    *reinterpret_cast<std::uint32_t*>(kNativeWindowTrackerMap) = value;
+  }
 }
 
 void __cdecl default_free_heap_block(
@@ -108,12 +144,20 @@ void reset_native_object_lifecycle_dependencies() noexcept {
 }
 
 std::uint32_t native_window_tracker_map() noexcept {
-  return window_tracker_map;
+  return read_window_tracker_map();
 }
 
 void set_native_window_tracker_map(
     std::uint32_t value) noexcept {
-  window_tracker_map = value;
+  write_window_tracker_map(value);
+}
+
+bool native_image_is_mapped() noexcept {
+  return native_image_mapped;
+}
+
+void set_native_image_mapped(bool mapped) noexcept {
+  native_image_mapped = mapped;
 }
 
 std::uint32_t __fastcall register_window_tracker(
@@ -159,7 +203,8 @@ std::uint32_t __fastcall register_window_tracker(
 void __fastcall install_window_tracker(
     void* holder, void*, std::uint32_t window) noexcept {
   auto& hooks = native_object_lifecycle_dependencies();
-  if (window_tracker_map == 0) {
+  auto map_pointer = read_window_tracker_map();
+  if (map_pointer == 0) {
     const auto allocation = hooks.allocate_heap_block_default_allocate(4U);
     const auto map = allocation == 0
                          ? 0U
@@ -167,16 +212,19 @@ void __fastcall install_window_tracker(
                                reinterpret_cast<std::uintptr_t>(
                                    clear_first_u32_default_initialize_receiver_map(
                                        pointer(allocation))));
-    window_tracker_map = map;
+    map_pointer = map;
+    write_window_tracker_map(map_pointer);
   }
 
   store_u32(holder, 8, window);
   const auto previous = static_cast<std::uint32_t>(
       get_set_window_long_entry()(pointer(window), -4,
-                                  static_cast<std::int32_t>(0x00462934U)));
+                                  static_cast<std::int32_t>(
+                                      reinterpret_cast<std::uintptr_t>(
+                                          &route_tracked_window_message))));
   store_u32(holder, 4, previous);
   (void)register_window_tracker(
-      pointer(window_tracker_map), nullptr, window, holder);
+      pointer(map_pointer), nullptr, window, holder);
 }
 
 void __fastcall destroy_owned_object_native_object_lifecycle_dependencies_slot_1(void* object) noexcept {
@@ -226,7 +274,7 @@ void __fastcall destroy_base_object_helper(void* object) noexcept {
   if (old_window_procedure == 0) return;
   auto& hooks = native_object_lifecycle_dependencies();
   (void)hooks.unlink_window_tracker(
-      pointer(window_tracker_map), load_u32(object, 8));
+      pointer(read_window_tracker_map()), load_u32(object, 8));
   (void)get_set_window_long_entry()(
       pointer(load_u32(object, 8)), -4,
       static_cast<std::int32_t>(old_window_procedure));
@@ -239,11 +287,12 @@ void __fastcall destroy_base_object(void* object) noexcept {
   hooks.destroy_base_object_helper(object);
   decrement_native_object_count();
   if (global_object_count() == 0) {
-    if (window_tracker_map != 0) {
+    const auto map_pointer = read_window_tracker_map();
+    if (map_pointer != 0) {
       (void)hooks.destroy_base_heap_object(
-          pointer(window_tracker_map), 1);
+          pointer(map_pointer), 1);
     }
-    window_tracker_map = 0;
+    write_window_tracker_map(0);
   }
 }
 
@@ -327,7 +376,7 @@ std::int32_t __stdcall route_tracked_window_message(
   auto& hooks = native_object_lifecycle_dependencies();
   std::uint32_t tracker;
   (void)hooks.lookup_window_tracker(
-      pointer(window_tracker_map), nullptr,
+      pointer(read_window_tracker_map()), nullptr,
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)),
       &tracker);
   const auto vtable = load_u32(pointer(tracker), 0);

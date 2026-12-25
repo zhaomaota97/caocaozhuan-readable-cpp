@@ -41,9 +41,15 @@ int main() {
   const auto install = find("install-new-global");
   if (install == vectors.end()) return 16;
   const auto install_output = run(*install);
+  const auto expected_callback =
+      hex32(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          &route_tracked_window_message)));
   if (install_output.find("alloc:00000004/") == std::string::npos ||
       install_output.find("setlong:11111111:fffffffc:00462934/") ==
-          std::string::npos ||
+          std::string::npos &&
+          install_output.find("setlong:11111111:fffffffc:" +
+                              expected_callback + "/") ==
+              std::string::npos ||
       install_output.find("alloc:0000000c/") == std::string::npos ||
       install_output.find("global=alloc4") == std::string::npos) {
     return 17;

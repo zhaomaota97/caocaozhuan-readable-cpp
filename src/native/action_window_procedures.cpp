@@ -3,6 +3,7 @@
 #include <caocao/native/action_panel_message.hpp>
 #include <caocao/native/action_terrain_panel.hpp>
 #include <caocao/native/action_unit_panel.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/window_paint_forwarders.hpp>
 
 #ifndef NOMINMAX
@@ -19,8 +20,12 @@ constexpr std::uintptr_t kRecords = 0x004A1B68U;
 constexpr std::uintptr_t kTerrainCompanion = 0x004B5FD4U;
 constexpr std::uintptr_t kUnitCompanion = 0x004B6010U;
 constexpr std::uintptr_t kMainWindow = 0x004B6A68U;
-constexpr std::uintptr_t kActionPanel = 0x004B6C78U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
+
+void* fixed_action_panel_object() noexcept {
+  std::size_t byte_count = 0;
+  return differential_global_object_default_refresh_fixed_object(byte_count);
+}
 
 void __fastcall default_refresh_terrain(
     void* record, void* unused_edx, void* window) noexcept {
@@ -68,7 +73,7 @@ ActionWindowProcedureState current_state = {
     reinterpret_cast<void*>(kTerrainCompanion),
     reinterpret_cast<void*>(kUnitCompanion),
     reinterpret_cast<void*>(kMainWindow),
-    reinterpret_cast<void*>(kActionPanel),
+    fixed_action_panel_object(),
 };
 
 ActionWindowProcedureDependencies current_dependencies = {
@@ -122,7 +127,7 @@ void reset_action_window_procedure_state() noexcept {
       reinterpret_cast<void*>(kTerrainCompanion),
       reinterpret_cast<void*>(kUnitCompanion),
       reinterpret_cast<void*>(kMainWindow),
-      reinterpret_cast<void*>(kActionPanel),
+      fixed_action_panel_object(),
   };
 }
 

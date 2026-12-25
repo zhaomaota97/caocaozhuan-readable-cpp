@@ -19,6 +19,7 @@ namespace {
 
 constexpr std::uint32_t kConditionObjectAddress = 0x004b3d08U;
 constexpr std::uint32_t kGeometryObjectAddress = 0x004b4250U;
+constexpr std::uint32_t kWindowObjectAddress = 0x004b5f80U;
 
 template <typename T>
 T load_value(const void* object, std::size_t offset) noexcept {
@@ -47,6 +48,10 @@ std::uint8_t* __fastcall default_global_object(
   if (address == kGeometryObjectAddress) {
     std::size_t byte_count = 0;
     return differential_global_object_default_camera(byte_count);
+  }
+  if (address == kWindowObjectAddress) {
+    return reinterpret_cast<std::uint8_t*>(
+        static_cast<std::uintptr_t>(address));
   }
   return nullptr;
 }

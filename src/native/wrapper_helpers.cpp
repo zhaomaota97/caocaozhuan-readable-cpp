@@ -9,6 +9,7 @@
 #include <caocao/native/session_initialization.hpp>
 
 #include <atomic>
+#include <algorithm>
 #include <cstring>
 
 namespace caocao::native {
@@ -24,7 +25,10 @@ std::array<std::uint8_t, 0x11> zero_state{};
 std::array<std::uint8_t, 0x18> string_state{};
 std::array<std::uint8_t, 0x40> surface_state_main{};
 std::array<std::uint8_t, 0x40> surface_state_wrapper_global_snapshot{};
-std::array<std::uint8_t, 0x12> state_seed_differential_wrapper_global_state{};
+// 0x004B3D08 extends through 0x004B424F. Several verified helpers address
+// fields at +0x508 and +0x50C, so the product state cannot be truncated to the
+// twelve-byte differential snapshot window.
+std::array<std::uint8_t, 0x548> state_seed_differential_wrapper_global_state{};
 OptionalCallback callback = nullptr;
 
 template <std::size_t Size>
@@ -329,10 +333,12 @@ void invoke_startup_initializers(
   if (state.optional != nullptr) state.optional();
   invoke_startup_callback_range(
       state.initializers_invoke_startup_initializers_slot_2.data(),
-      state.initializers_invoke_startup_initializers_slot_2.data() + state.initializers_invoke_startup_initializers_slot_2.size());
+      state.initializers_invoke_startup_initializers_slot_2.data() +
+          state.initializers_invoke_startup_initializers_slot_2.size());
   invoke_startup_callback_range(
       state.initializers_invoke_startup_initializers_slot_1.data(),
-      state.initializers_invoke_startup_initializers_slot_1.data() + state.initializers_invoke_startup_initializers_slot_1.size());
+      state.initializers_invoke_startup_initializers_slot_1.data() +
+          state.initializers_invoke_startup_initializers_slot_1.size());
 }
 
 std::int32_t compare_case_insensitive(
@@ -839,9 +845,20 @@ void seed_differential_wrapper_global_state(
 }
 
 WrapperGlobalSnapshot wrapper_global_state_snapshot() noexcept {
-  return {state_wrapper_global_snapshot_slot_1, state_wrapper_global_snapshot_slot_2, window_state,
-          field_state, zero_state, string_state,
-          surface_state_main, surface_state_wrapper_global_snapshot, state_seed_differential_wrapper_global_state};
+  WrapperGlobalSnapshot snapshot{
+      state_wrapper_global_snapshot_slot_1,
+      state_wrapper_global_snapshot_slot_2,
+      window_state,
+      field_state,
+      zero_state,
+      string_state,
+      surface_state_main,
+      surface_state_wrapper_global_snapshot,
+      {}};
+  std::copy_n(state_seed_differential_wrapper_global_state.begin(),
+              snapshot.state_seed_differential_wrapper_global_state.size(),
+              snapshot.state_seed_differential_wrapper_global_state.begin());
+  return snapshot;
 }
 
 void initialize_fixed_zero_state() noexcept {

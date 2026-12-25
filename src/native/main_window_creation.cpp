@@ -5,6 +5,7 @@
 #include <caocao/native/game_window_procedure.hpp>
 #include <caocao/native/native_message_dialog.hpp>
 #include <caocao/native/window_initialization.hpp>
+#include <caocao/native/window_module_state.hpp>
 #include <caocao/native/window_resource_setup.hpp>
 
 #ifndef NOMINMAX
@@ -15,6 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -22,6 +24,8 @@ namespace {
 constexpr std::uintptr_t kWindowClassName = 0x0048E848U;
 constexpr std::uintptr_t kWindowMenuName = 0x0048E980U;
 constexpr std::uintptr_t kCursorHolder = 0x00497FB0U;
+constexpr std::uintptr_t kApplicationInstanceSlot = 0x004B6A60U;
+constexpr std::uintptr_t kGameWindowSlot = 0x004B6A68U;
 constexpr std::uintptr_t kAlreadyRunningMessage = 0x0048E958U;
 constexpr std::uintptr_t kColorDepthMessage = 0x0048E964U;
 constexpr std::uintptr_t kScreenSizeMessage = 0x0048E988U;
@@ -118,6 +122,12 @@ std::uintptr_t __stdcall system_set_timer(
 
 ApplicationWindowState state = {nullptr, nullptr, 640, 480};
 
+void store_native_handle(std::uintptr_t address, void* handle) noexcept {
+  const auto value = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(handle));
+  std::memcpy(reinterpret_cast<void*>(address), &value, sizeof(value));
+}
+
 constexpr MainWindowCreationDependencies kDefaultDependencies = {
     &system_find_window,
     &system_is_iconic,
@@ -195,6 +205,9 @@ std::uint32_t __stdcall create_main_window(
   }
 
   state.application_instance = instance;
+  set_program_instance_handle(
+      reinterpret_cast<std::uintptr_t>(instance));
+  store_native_handle(kApplicationInstanceSlot, instance);
   void* const context = hooks.get_device_context(nullptr);
   if (context != nullptr) {
     const auto bits = hooks.get_device_caps(context, 12);
@@ -252,6 +265,7 @@ std::uint32_t __stdcall create_main_window(
   state.main_window = hooks.create_window(
       0U, class_name, class_name, kWindowStyle, kUseDefault, kUseDefault,
       kUseDefault, kUseDefault, nullptr, nullptr, instance, nullptr);
+  store_native_handle(kGameWindowSlot, state.main_window);
   std::fprintf(stderr, "readable-window create=%p error=%lu\n", state.main_window,
                static_cast<unsigned long>(GetLastError()));
   std::fflush(stderr);

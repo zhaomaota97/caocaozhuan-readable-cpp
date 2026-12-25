@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/sequence_command_dispatch.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -64,11 +65,12 @@ void __cdecl default_free_block(std::uint32_t block) noexcept {
 }
 
 std::uint32_t __fastcall default_virtual_8(void* object, void*) noexcept {
-  return dispatch_vtable_u32_noargs_return_at(object, 0x08U);
+  return dispatch_sequence_command(object);
 }
 
 std::uint32_t __fastcall default_virtual_c(void* object, void*) noexcept {
-  return dispatch_vtable_u32_noargs_return_at(object, 0x0cU);
+  (void)object;
+  return 0U;
 }
 
 std::uint32_t __fastcall default_virtual_10(void* object, void*) noexcept {

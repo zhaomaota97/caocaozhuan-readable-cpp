@@ -22,6 +22,7 @@
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
+#include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -54,7 +55,16 @@ T native_global(std::uintptr_t address) noexcept {
 }
 
 void synchronize_native_window_state() noexcept {
+  const auto instance = native_global<std::uint32_t>(0x004B6A60U);
   const auto window = native_global<std::uint32_t>(0x004B6A68U);
+  if (instance != 0U) {
+    set_dialog_instance(reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(instance)));
+  }
+  if (window != 0U) {
+    set_dialog_parent(reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(window)));
+  }
   if (window != 0U) set_game_window_handle(window);
 
   auto& scene = startup_scene_dependencies();

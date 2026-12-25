@@ -6,7 +6,6 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_paint_tiled.hpp>
 
-#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -29,12 +28,7 @@ constexpr std::size_t kStoredSelector = 0x30U;
 constexpr std::size_t kDescriptors = 0x34U;
 constexpr std::size_t kDescriptorBytes = 0x48U * 3U;
 constexpr std::int32_t kTileSize = 0x30;
-
-struct alignas(4) ResourceLookupStorage {
-  std::array<std::uint8_t, 0x14> bytes{};
-};
-
-ResourceLookupStorage resource_lookup_storage{};
+constexpr std::uintptr_t kTextureContainer = 0x004AEB50U;
 
 template <typename Value>
 Value load_field(const void* object, std::size_t offset) noexcept {
@@ -57,8 +51,10 @@ std::int32_t __cdecl default_triplets_differ(void* object) noexcept {
 std::uint32_t __cdecl default_lookup_resource(
     void* object, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
+  (void)object;
   return container_extent_pointer(
-      object, offset, first_index, count);
+      reinterpret_cast<void*>(kTextureContainer), offset, first_index,
+      count);
 }
 
 std::int32_t __cdecl default_initialize_surface(
@@ -151,7 +147,6 @@ window_paint_tile_resource_dependencies() noexcept {
 
 void reset_window_paint_tile_resource_state() noexcept {
   dependencies = kDefaultDependencies;
-  resource_lookup_storage.bytes.fill(0);
 }
 
 std::int32_t __cdecl prepare_tile_resource(
@@ -177,7 +172,7 @@ std::int32_t __cdecl prepare_tile_resource(
   auto selector_state = window_paint_selector_state();
   const auto resource_offset = selector_value(&selector_state);
   const auto source = dependencies.lookup_resource(
-      resource_lookup_storage.bytes.data(), resource_offset, 0, 4);
+      reinterpret_cast<void*>(kTextureContainer), resource_offset, 0, 4);
   if (dependencies.initialize_surface(
           resource,
           reinterpret_cast<const void*>(

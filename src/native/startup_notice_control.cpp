@@ -2,6 +2,7 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/input_queue.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_control_flow.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
@@ -56,14 +57,24 @@ void reset_startup_notice_control_dependencies() noexcept {
 }
 
 std::array<char, 0x16>& action_text_buffer() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<char, 0x16>*>(0x004A1128U);
+  }
   return action_text;
 }
 
 std::array<char, 0x16>& notice_text_buffer() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<char, 0x16>*>(0x004B0758U);
+  }
   return notice_text;
 }
 
 std::array<std::uint8_t, 0x3D0C>& fixed_scene_state() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, 0x3D0C>*>(
+        0x00492F90U);
+  }
   return fixed_scene_state_storage;
 }
 

@@ -1,6 +1,7 @@
 #include <caocao/native/configuration_window_procedure.hpp>
 
 #include <caocao/native/configuration_window_selection.hpp>
+#include <caocao/native/dialog_flow.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
@@ -125,6 +126,7 @@ std::intptr_t __cdecl system_item_descriptor(
 void __cdecl system_store_selection(std::uint32_t selection) noexcept {
   *reinterpret_cast<volatile std::uint32_t*>(
       static_cast<std::uintptr_t>(kSelectionStateAddress)) = selection;
+  dialog_flow_state().selected_option = selection;
 }
 
 constexpr ConfigurationWindowDependencies kDefaultDependencies = {

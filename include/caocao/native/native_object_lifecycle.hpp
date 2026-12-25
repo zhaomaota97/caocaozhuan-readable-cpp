@@ -45,6 +45,8 @@ void reset_native_object_lifecycle_dependencies() noexcept;
 
 std::uint32_t native_window_tracker_map() noexcept;
 void set_native_window_tracker_map(std::uint32_t value) noexcept;
+bool native_image_is_mapped() noexcept;
+void set_native_image_mapped(bool mapped) noexcept;
 
 // Insert one window/holder tracker after the last
 // node in the native linked list, or return zero when the window key already

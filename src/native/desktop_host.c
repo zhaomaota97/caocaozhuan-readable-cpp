@@ -410,48 +410,7 @@ static FARPROC resolve_import(HMODULE module, ULONG_PTR thunk)
     return GetProcAddress(module, (const char *)(uintptr_t)thunk);
 }
 
-static BOOL WINAPI muted_snd_play_sound(LPCSTR sound, UINT flags)
-{
-    (void)sound;
-    (void)flags;
-    return FALSE;
-}
-
-static MCIERROR WINAPI muted_mci_send_command(
-    MCIDEVICEID device, UINT message, DWORD_PTR flags, DWORD_PTR parameters)
-{
-    (void)device;
-    (void)message;
-    (void)flags;
-    (void)parameters;
-    return 0;
-}
-
-static int __cdecl muted_koeicda_audio(void)
-{
-    return 0;
-}
-
-static FARPROC muted_import(const char *dll_name, ULONG_PTR resolution_key)
-{
-    if (lstrcmpiA(dll_name, "koeicda.dll") == 0) {
-        return (FARPROC)muted_koeicda_audio;
-    }
-    if (lstrcmpiA(dll_name, "WINMM.dll") != 0 ||
-        (resolution_key & IMAGE_ORDINAL_FLAG32) != 0) {
-        return NULL;
-    }
-    if (strcmp((const char *)resolution_key, "sndPlaySoundA") == 0) {
-        return (FARPROC)muted_snd_play_sound;
-    }
-    if (strcmp((const char *)resolution_key, "mciSendCommandA") == 0) {
-        return (FARPROC)muted_mci_send_command;
-    }
-    return NULL;
-}
-
-static int bind_imports(NativeImage *image, const char *native_dir,
-                        int mute_audio)
+static int bind_imports(NativeImage *image, const char *native_dir)
 {
     const IMAGE_DATA_DIRECTORY *directory =
         &image->nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
@@ -483,12 +442,10 @@ static int bind_imports(NativeImage *image, const char *native_dir,
             report_error("malformed native import descriptor", NULL);
             return 0;
         }
-        if (!mute_audio) {
-            module = load_import_module(dll_name, native_dir);
-            if (module == NULL) {
-                report_error("cannot load native import module", dll_name);
-                return 0;
-            }
+        module = load_import_module(dll_name, native_dir);
+        if (module == NULL) {
+            report_error("cannot load native import module", dll_name);
+            return 0;
         }
         thunk_rva = descriptor->OriginalFirstThunk != 0
                         ? descriptor->OriginalFirstThunk
@@ -509,11 +466,7 @@ static int bind_imports(NativeImage *image, const char *native_dir,
             resolution_key = (thunk_value & IMAGE_ORDINAL_FLAG32) != 0
                                  ? thunk_value
                                  : (ULONG_PTR)(image->base + thunk_value + 2);
-            address = mute_audio ? muted_import(dll_name, resolution_key) : NULL;
-            if (address == NULL && module == NULL) {
-                module = load_import_module(dll_name, native_dir);
-            }
-            if (address == NULL && module != NULL) address = resolve_import(module, resolution_key);
+            address = resolve_import(module, resolution_key);
             if (address == NULL) {
                 char detail[512];
                 if ((thunk_value & IMAGE_ORDINAL_FLAG32) != 0) {
@@ -646,7 +599,7 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
         VirtualFree(image.base, 0, MEM_RELEASE);
         ExitProcess(HostExitImage);
     }
-    if (!bind_imports(&image, native_dir, mute_audio)) {
+    if (!bind_imports(&image, native_dir)) {
         result = HostExitImports;
     } else if (!enter_native_directory(native_dir)) {
         result = HostExitImage;

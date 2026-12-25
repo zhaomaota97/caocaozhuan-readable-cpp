@@ -20,6 +20,16 @@ namespace {
 alignas(4) std::uint8_t action_color_fixed_action_color_storage_slot_1[0x14]{};
 alignas(4) std::uint8_t action_color_fixed_action_color_storage_slot_2[0x14]{};
 alignas(4) std::uint8_t action_color_fixed_action_color_storage_slot_3[0x14]{};
+constexpr std::uintptr_t kNativeActionColorStorageSlot1 = 0x004B6CD8U;
+constexpr std::uintptr_t kNativeActionColorStorageSlot2 = 0x004B6A78U;
+constexpr std::uintptr_t kNativeActionColorStorageSlot3 = 0x004B74F0U;
+
+void* action_color_storage(std::uint8_t* test_storage,
+                           std::uintptr_t native_storage) noexcept {
+  return native_image_is_mapped()
+             ? reinterpret_cast<void*>(native_storage)
+             : static_cast<void*>(test_storage);
+}
 
 void __stdcall default_init_common_controls() noexcept {
   ::InitCommonControls();
@@ -78,15 +88,18 @@ void reset_window_initialization_dependencies() noexcept {
 }
 
 void* fixed_action_color_storage_initialize_fixed_window_images_slot_1() noexcept {
-  return action_color_fixed_action_color_storage_slot_1;
+  return action_color_storage(action_color_fixed_action_color_storage_slot_1,
+                              kNativeActionColorStorageSlot1);
 }
 
 void* fixed_action_color_storage_initialize_fixed_window_images_slot_2() noexcept {
-  return action_color_fixed_action_color_storage_slot_2;
+  return action_color_storage(action_color_fixed_action_color_storage_slot_2,
+                              kNativeActionColorStorageSlot2);
 }
 
 void* fixed_action_color_storage_initialize_fixed_window_images_slot_3() noexcept {
-  return action_color_fixed_action_color_storage_slot_3;
+  return action_color_storage(action_color_fixed_action_color_storage_slot_3,
+                              kNativeActionColorStorageSlot3);
 }
 
 std::int32_t __cdecl initialize_session_window(
