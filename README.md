@@ -98,6 +98,22 @@ desktop game acceptance-complete. The remaining work is end-to-end native
 differential verification across real startup, story, menus, input, timing,
 rendering, audio, saves and complete scenario playthroughs.
 
+The first real-runtime code-only acceptance gate is reproducible without
+opening a visible window or producing game audio. It starts the readable host
+on an isolated desktop, protects every native executable section as read-only,
+opens the title menu, starts a new game, verifies that the first-stage turn
+display appears, and rejects either an active audio session or a launched
+`Mp3SERV.DAT` helper:
+
+```powershell
+.\tools\test-code-only-runtime.ps1 `
+  -NativeDirectory 'C:\path\to\original\game'
+```
+
+Passing this gate proves that the exercised startup, menu and first-stage path
+does not fall back to native x86 execution. It is not a substitute for the
+remaining complete-playthrough differential gates.
+
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.
 Commands absent from that switch retain the native out-of-range result, and the

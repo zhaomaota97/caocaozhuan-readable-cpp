@@ -885,6 +885,10 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_readable_function_ledger.py
         --check)
+    add_test(NAME translation_inventory
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/report_translation_progress.py
+        --check)
     if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/build/native-image/Ekd5.image.bin)
       add_test(NAME readable_vtable_coverage
         COMMAND ${Python3_EXECUTABLE}
