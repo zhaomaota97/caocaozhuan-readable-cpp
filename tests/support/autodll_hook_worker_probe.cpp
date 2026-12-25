@@ -9,5 +9,7 @@ int main(int argc, char** argv) {
   for (const auto& vector : vectors) {
     std::cout << autodll_hook_worker_test_support::run(vector) << '\n';
   }
+  std::cout << autodll_hook_worker_test_support::run_callback_probe() << '\n';
+  std::cout << autodll_hook_worker_test_support::run_worker_probe() << '\n';
   return vectors.empty() ? 1 : 0;
 }

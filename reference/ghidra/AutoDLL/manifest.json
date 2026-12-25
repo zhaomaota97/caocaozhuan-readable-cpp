@@ -601,6 +601,8 @@
     ],
     "exactBoundaryMatches": 0,
     "inventoryAddressesMissing": [
+      "10001130",
+      "10001180",
       "10001200",
       "10001250",
       "100012a0",
@@ -710,7 +712,7 @@
       "10005e05",
       "1000609e"
     ],
-    "nativeFunctions": 109,
+    "nativeFunctions": 111,
     "pseudocodeFiles": 585
   },
   "kind": "ghidra-decompilation-evidence",

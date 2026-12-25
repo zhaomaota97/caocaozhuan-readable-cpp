@@ -9134,6 +9134,20 @@
           "name": "fcn.10001000"
         },
         {
+          "address": "0x10001130",
+          "bytes": 70,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "recovered-cbt-callback"
+        },
+        {
+          "address": "0x10001180",
+          "bytes": 113,
+          "desktopSource": null,
+          "desktopState": "untranslated",
+          "name": "recovered-hook-worker"
+        },
+        {
           "address": "0x10001200",
           "bytes": 77,
           "desktopSource": null,

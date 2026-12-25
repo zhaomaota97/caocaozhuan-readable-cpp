@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / 'tests' / 'vectors' / 'autodll_hook_worker.tsv'
 NATIVE_SOURCE = ROOT / 'tools' / 'autodll_hook_worker_native.js'
 REFERENCE_MODULES = ROOT / 'reference' / 'manifests' / 'reference-modules.json'
-FUNCTIONS = ['0x10001200']
+FUNCTIONS = ['0x10001130', '0x10001180', '0x10001200']
 
 
 def load_vectors(path):
@@ -103,10 +103,12 @@ def main():
       text=True, encoding='utf-8')
   cxx_rows = completed.stdout.splitlines()
   if cxx_rows != native_rows:
-    for vector, cxx, native in zip(vectors, cxx_rows, native_rows):
+    for index, (cxx, native) in enumerate(zip(cxx_rows, native_rows)):
       if cxx == native:
         continue
-      print('FAIL:', vector['name'])
+      name = vectors[index]['name'] if index < len(vectors) else (
+          'callback-probe' if index == len(vectors) else 'worker-probe')
+      print('FAIL:', name)
       print('cxx:   ', cxx)
       print('native:', native)
       break

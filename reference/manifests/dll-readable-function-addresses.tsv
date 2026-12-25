@@ -222,3 +222,5 @@ AutoDLL.dll	0X10001000	load_autodll_autosave_configuration
 AutoDLL.dll	0X1000134B	run_autodll_crt_startup
 AutoDLL.dll	0X100014CC	run_autodll_dll_entry
 AutoDLL.dll	0X100012B0	run_autodll_autosave_hook
+AutoDLL.dll	0X10001130	run_autodll_cbt_hook
+AutoDLL.dll	0X10001180	run_autodll_hook_worker

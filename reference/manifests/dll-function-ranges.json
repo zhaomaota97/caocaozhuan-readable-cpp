@@ -4,8 +4,8 @@
   "modules": {
     "AutoDLL.dll": {
       "authority": "recovered-instruction-source",
-      "bodyBytes": 18785,
-      "functionCount": 109,
+      "bodyBytes": 18968,
+      "functionCount": 111,
       "functions": [
         {
           "address": "0x10001000",
@@ -14,6 +14,22 @@
           "name": "fcn.10001000",
           "sha256": "48bc42241adf6a0a01106981f2545a65e31e2787f3d5a980b4fcbd4b3e198681",
           "terminalInstruction": "ret"
+        },
+        {
+          "address": "0x10001130",
+          "bodyEndAddress": "0x10001176",
+          "bytes": 70,
+          "name": "recovered-cbt-callback",
+          "sha256": "5a49e9dbd3bc5224c18b777caa8cdd7b73868742da3577b8543864c70d3632ad",
+          "terminalInstruction": "ret 0xc"
+        },
+        {
+          "address": "0x10001180",
+          "bodyEndAddress": "0x100011f1",
+          "bytes": 113,
+          "name": "recovered-hook-worker",
+          "sha256": "e8f3c09e033cc4d12569e31fcdc4a4cd67a7fb1778607e532cbe3f086abdc2ca",
+          "terminalInstruction": "call dword ptr [0x10007008]"
         },
         {
           "address": "0x10001200",

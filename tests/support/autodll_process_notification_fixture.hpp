@@ -61,6 +61,7 @@ inline std::string run(const Vector& vector) {
   hooks.state = &state;
   hooks.initialize_module = &initialize_module;
   hooks.install_hook_worker = &install_hook_worker;
+  hooks.request_worker_shutdown = []() noexcept {};
   hooks.unhook = &unhook;
   const auto result = caocao::native::run_autodll_process_notification(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(vector.instance)),
