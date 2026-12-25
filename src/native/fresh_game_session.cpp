@@ -1,8 +1,43 @@
 #include <caocao/native/fresh_game_session.hpp>
 
+#include <caocao/native/action_dialog_lifecycle.hpp>
+#include <caocao/native/action_image_refresh.hpp>
+#include <caocao/native/battle_unit_record_build.hpp>
+#include <caocao/native/cd_audio_state.hpp>
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/game_record.hpp>
+#include <caocao/native/hex_map_surface.hpp>
+#include <caocao/native/input_queue.hpp>
+#include <caocao/native/lzss.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/map_camera_initialization.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/notice_record_text.hpp>
+#include <caocao/native/palette_loading.hpp>
+#include <caocao/native/palette_transition.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/scalar_fields.hpp>
+#include <caocao/native/sequence_runtime.hpp>
+#include <caocao/native/session_initialization.hpp>
+#include <caocao/native/startup_splash.hpp>
+#include <caocao/native/startup_text_render.hpp>
+#include <caocao/native/status_ui_toggle.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
+#include <caocao/native/thread_lifecycle.hpp>
+#include <caocao/native/timing_wait.hpp>
+#include <caocao/native/window_object_state.hpp>
 #include <array>
 #include <cstdint>
 #include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -22,6 +57,12 @@ constexpr std::uintptr_t kUnitResource = 0x004AEB38U;
 constexpr std::uintptr_t kUnitRecords = 0x004B2C50U;
 constexpr std::uintptr_t kActionObject = 0x004B5DF0U;
 constexpr std::uintptr_t kTimingDeadline = 0x004B1B18U;
+constexpr std::uintptr_t kBattleStateMarker = 0x004B4234U;
+constexpr std::uintptr_t kMapStateMarker = 0x004B4230U;
+constexpr std::uintptr_t kGlobalWordLimitMain = 0x0048BAE4U;
+constexpr std::uintptr_t kGlobalWordLimitSecondary = 0x0048BAE0U;
+constexpr std::uintptr_t kMapResourceThread = 0x004B7558U;
+constexpr std::uintptr_t kMapResourceContainer = 0x004AE4A8U;
 constexpr std::uintptr_t kPreset11 = 0x00496E21U;
 constexpr std::uintptr_t kPreset4 = 0x00496E22U;
 constexpr std::uint32_t kUnitCount = 0x73U;
@@ -39,6 +80,52 @@ void* native_pointer(std::uintptr_t address) noexcept {
 const void* native_const_pointer(std::uintptr_t address) noexcept {
   return reinterpret_cast<const void*>(address);
 }
+
+class NativeThreadLifecycleHost final : public ThreadLifecycleHost {
+ public:
+  void* create_thread(ThreadStartRoutine start, std::uint32_t flags,
+                      std::uint32_t* thread_id) override {
+    return ::CreateThread(
+        nullptr, 0U,
+        reinterpret_cast<LPTHREAD_START_ROUTINE>(start),
+        nullptr, flags, reinterpret_cast<LPDWORD>(thread_id));
+  }
+
+  bool set_thread_priority(void* handle,
+                           std::int32_t priority) override {
+    return ::SetThreadPriority(static_cast<HANDLE>(handle), priority) != FALSE;
+  }
+
+  bool get_exit_code_thread(void* handle,
+                            std::uint32_t* exit_code) override {
+    return ::GetExitCodeThread(
+               static_cast<HANDLE>(handle),
+               reinterpret_cast<LPDWORD>(exit_code)) != FALSE;
+  }
+
+  std::uint32_t suspend_thread(void* handle) override {
+    return ::SuspendThread(static_cast<HANDLE>(handle));
+  }
+
+  std::uint32_t resume_thread(void* handle) override {
+    return ::ResumeThread(static_cast<HANDLE>(handle));
+  }
+
+  bool terminate_thread(void* handle,
+                        std::uint32_t exit_code) override {
+    return ::TerminateThread(static_cast<HANDLE>(handle), exit_code) != FALSE;
+  }
+
+  void exit_current_thread(std::uint32_t exit_code) override {
+    ::ExitThread(exit_code);
+  }
+
+  void pump_messages() override { pump_window_message(); }
+  void append_thread_cleanup_task() override {}
+  [[noreturn]] void fatal_shutdown(std::int32_t force) override {
+    ::ExitProcess(static_cast<UINT>(force));
+  }
+};
 
 std::uint32_t load_u32(const void* address) noexcept {
   std::uint32_t value = 0U;
@@ -79,54 +166,84 @@ std::uint8_t __cdecl default_read_preset_4() noexcept {
 }
 
 std::uint8_t __fastcall default_scene_resource_byte(
-    const void*, void*) noexcept {
-  return 0U;
+    const void* scene, void*) noexcept {
+  return field_u8_invoke_slot_2(scene);
 }
 
 void __cdecl default_load_palette_resource(
-    std::uint32_t, std::uint32_t) noexcept {}
+    std::uint32_t resource, std::uint32_t restart) noexcept {
+  load_palette_resource(resource, static_cast<std::uint8_t>(restart));
+}
 
 void __fastcall default_open_logo_resource(
-    void*, void*, const void*) noexcept {}
+    void* resource, void*, const void* path) noexcept {
+  (void)read_lzss_resource(resource, static_cast<const char*>(path));
+}
 
 void* __fastcall default_resource_data(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t) noexcept {
-  return nullptr;
+    void* resource, void*, std::uint32_t offset, std::uint32_t first,
+    std::uint32_t count) noexcept {
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+      container_extent_pointer(resource, offset, first, count)));
 }
 
 std::uint32_t __fastcall default_decode_logo_resource(
-    void*, void*, std::uint32_t, void*) noexcept {
-  return 0U;
+    void* resource, void*, std::uint32_t index, void* output) noexcept {
+  return decode_lzss_resource(
+      resource, nullptr, static_cast<std::int32_t>(index),
+      static_cast<std::uint8_t*>(output));
 }
 
-void __fastcall default_close_logo_resource(void*, void*) noexcept {}
+void __fastcall default_close_logo_resource(
+    void* resource, void*) noexcept {
+  (void)close_owned_handle(static_cast<std::uint32_t*>(resource));
+}
 
 void __cdecl default_draw_surface_bitmap(
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, void*) noexcept {}
+    std::uint32_t x, std::uint32_t y, std::uint32_t width,
+    std::uint32_t height, void* bitmap) noexcept {
+  draw_surface_bitmap(
+      static_cast<std::int32_t>(x), static_cast<std::int32_t>(y), width,
+      static_cast<std::int32_t>(height),
+      static_cast<const std::uint8_t*>(bitmap));
+}
 
 void __cdecl default_draw_splash_text(
-    SessionRect*, std::uint32_t, std::uint32_t, const void*,
-    std::int32_t, std::int32_t, std::int32_t) noexcept {}
+    SessionRect* rectangle, std::uint32_t width, std::uint32_t height,
+    const void* text, std::int32_t first, std::int32_t second,
+    std::int32_t third) noexcept {
+  draw_splash_text(
+      reinterpret_cast<const std::int32_t*>(rectangle),
+      static_cast<std::int32_t>(width), static_cast<std::int32_t>(height),
+      static_cast<const char*>(text), static_cast<std::uint32_t>(first),
+      static_cast<std::uint32_t>(second),
+      static_cast<std::uint32_t>(third));
+}
 
 void __cdecl default_draw_menu_bar(
-    std::int32_t, std::int32_t, std::int32_t, std::int32_t,
-    std::int32_t, std::int32_t, std::int32_t, const void*,
-    std::int32_t) noexcept {}
+    std::int32_t left, std::int32_t top, std::int32_t right,
+    std::int32_t bottom, std::int32_t width, std::int32_t offset,
+    std::int32_t resource, const void* text,
+    std::int32_t flag) noexcept {
+  render_offset_text(
+      left, top, right, bottom, width, static_cast<std::uint32_t>(offset),
+      static_cast<std::uint32_t>(resource), static_cast<const char*>(text),
+      static_cast<std::uint32_t>(flag));
+}
 
 void* __stdcall default_fixed_game_window() noexcept {
   return *reinterpret_cast<void**>(kGameWindowSlot);
 }
 
 void* __stdcall default_fixed_session_window() noexcept {
-  return native_pointer(kSessionWindow);
+  return *reinterpret_cast<void**>(kSessionWindow);
 }
 
 std::int32_t __stdcall default_get_client_rect(
-    void*, SessionRect* rectangle) noexcept {
-  *rectangle = {};
-  return 1;
+    void* window, SessionRect* rectangle) noexcept {
+  return ::GetClientRect(
+      static_cast<HWND>(window),
+      reinterpret_cast<LPRECT>(rectangle));
 }
 
 void __cdecl default_fill_buffer(
@@ -135,16 +252,25 @@ void __cdecl default_fill_buffer(
 }
 
 void __fastcall default_initialize_map_camera(
-    void*, void*, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {}
+    void* object, void* unused_edx, std::uint32_t field_3c,
+    std::uint32_t field_40, std::uint32_t extent_14,
+    std::uint32_t extent_18) noexcept {
+  initialize_map_camera(
+      object, unused_edx, field_3c, field_40, extent_14, extent_18);
+}
 
 void __fastcall default_select_configured_unit_name(
-    void*, void*, std::uint16_t* output, std::uint32_t) noexcept {
-  *output = 0U;
+    void* unused_this, void* unused_edx, std::uint16_t* output,
+    std::uint32_t zero_uses_third_team_first) noexcept {
+  (void)select_configured_unit_name(
+      unused_this, unused_edx, output, zero_uses_third_team_first);
 }
 
 void __fastcall default_set_map_origin(
-    void*, void*, std::uint8_t, std::uint8_t) noexcept {}
+    void* object, void* unused_edx, std::uint8_t x,
+    std::uint8_t y) noexcept {
+  set_map_origin(object, unused_edx, x, y);
+}
 
 std::uint16_t __fastcall default_read_status_word(
     const void* object, void*) noexcept {
@@ -153,7 +279,9 @@ std::uint16_t __fastcall default_read_status_word(
   return value;
 }
 
-void __cdecl default_write_map_flags(std::uint32_t) noexcept {}
+void __cdecl default_write_map_flags(std::uint32_t value) noexcept {
+  store_u32(native_pointer(kMapStateMarker), value);
+}
 
 std::uint32_t __fastcall default_read_map_left(
     const void* map, void*) noexcept {
@@ -177,48 +305,171 @@ void __fastcall default_store_map_top(
 
 std::uint8_t __fastcall default_read_configuration(
     const void* record, void*) noexcept {
-  return static_cast<const std::uint8_t*>(record)[0x0CU];
+  return configuration_byte_0c(static_cast<const std::uint8_t*>(record));
 }
 
 std::uint8_t __fastcall default_read_unit_condition(
     const void* record, void*) noexcept {
-  return static_cast<const std::uint8_t*>(record)[0x0DU];
+  return byte_if_at_most_three(record);
 }
 
-std::uint32_t __stdcall default_is_window_visible(void*) noexcept {
-  return 0U;
+std::uint32_t __stdcall default_is_window_visible(void* window) noexcept {
+  return ::IsWindowVisible(static_cast<HWND>(window)) != FALSE ? 1U : 0U;
 }
 
-std::int32_t __stdcall default_update_window(void*) noexcept {
-  return 0;
+std::int32_t __stdcall default_update_window(void* window) noexcept {
+  return ::UpdateWindow(static_cast<HWND>(window));
+}
+
+void __fastcall default_initialize_direct_sound_receiver(
+    void* holder, void*) noexcept {
+  (void)stop_cd_audio(holder);
+}
+
+void __fastcall default_prepare_direct_sound_receiver(
+    void* state, void*) noexcept {
+  stop_direct_sound_play_direct_sound(
+      static_cast<DirectSoundState*>(state));
+}
+
+void __fastcall default_set_direct_sound_mode(
+    void* state, void*, std::uint32_t selector) noexcept {
+  (void)start_looping_direct_sound(
+      static_cast<DirectSoundState*>(state), nullptr,
+      static_cast<std::int32_t>(selector));
+}
+
+void __cdecl default_update_game_window_cursor(
+    std::uint32_t cursor_index) noexcept {
+  update_game_window_cursor(static_cast<std::int32_t>(cursor_index));
+}
+
+void __fastcall default_hide_session_window(
+    void* object, void* unused_edx) noexcept {
+  hide_main_window_if_unmarked(object, unused_edx);
+}
+
+void __fastcall default_set_game_status_mode(
+    void* state, void*, std::uint32_t value) noexcept {
+  store_u8_invoke_slot_10(state, value);
+}
+
+void __fastcall default_set_notice_text(
+    void* state, void*) noexcept {
+  set_notice_text_from_record(static_cast<const std::uint8_t*>(state));
+}
+
+void __cdecl default_clear_fixed_battle_flag(std::uint32_t value) noexcept {
+  store_u32(native_pointer(kBattleStateMarker), value);
+}
+
+void __cdecl default_set_global_16bit_limits() noexcept {
+  *reinterpret_cast<std::uint16_t*>(kGlobalWordLimitMain) = 0xFFFFU;
+  *reinterpret_cast<std::uint16_t*>(kGlobalWordLimitSecondary) = 0xFFFFU;
+}
+
+void __fastcall default_set_text_surface_state(
+    void* object, void*, std::uint32_t value) noexcept {
+  set_text_surface_state(
+      *static_cast<TextSurfaceColorState*>(object),
+      static_cast<std::uint8_t>(value));
+}
+
+void __fastcall default_set_text_surface_color(
+    void* object, void*, std::uint32_t value) noexcept {
+  set_text_surface_color(
+      *static_cast<TextSurfaceColorState*>(object),
+      static_cast<std::uint8_t>(value));
+}
+
+std::uint32_t __fastcall lookup_map_resource(void*, void*) noexcept {
+  return container_initial_probe(native_pointer(kMapResourceContainer));
+}
+
+void __fastcall default_set_session_resource_mode(
+    void* state, void*, std::uint32_t value) noexcept {
+  NativeThreadLifecycleHost host;
+  set_map_resource(
+      host, static_cast<std::uint8_t*>(state),
+      native_pointer(kMapResourceThread), value, &lookup_map_resource);
+}
+
+void __fastcall default_wait_map_resource_thread(void*, void*) noexcept {
+  NativeThreadLifecycleHost host;
+  wait_map_resource_thread(host, native_pointer(kMapResourceThread));
+}
+
+void __fastcall default_reset_action_object(
+    void* object, void*) noexcept {
+  (void)initialize_u32_pair_ffff(object);
+}
+
+void __fastcall default_initialize_hex_map_surface(
+    void* state, void*) noexcept {
+  initialize_hex_map_surface(state);
+}
+
+void __cdecl default_fill_bytes(
+    void* data, std::uint32_t size, std::uint8_t value) noexcept {
+  fill_byte(static_cast<std::uint8_t*>(data), size, value);
+}
+
+void __fastcall default_initialize_unit_record(
+    void* record, void*, std::uint32_t index) noexcept {
+  initialize_unit_record(record, static_cast<std::uint8_t>(index));
+}
+
+void __fastcall default_clear_unit_mask(
+    void* record, void*, std::uint32_t mask) noexcept {
+  clear_record_bits_0d(static_cast<std::uint8_t*>(record), mask);
+}
+
+void __fastcall default_clear_configuration_mask(
+    void* record, void*, std::uint32_t mask) noexcept {
+  clear_configuration_bits_1e(static_cast<std::uint8_t*>(record), mask);
+}
+
+void __fastcall default_store_unit_condition(
+    void* record, void*, std::uint32_t value) noexcept {
+  store_byte_if_at_most_seven(record, value);
+}
+
+void __fastcall default_copy_map_words(
+    void* map, void*) noexcept {
+  copy_u32_pair(map);
+}
+
+void __fastcall default_destroy_action_record(
+    void* record, void*) noexcept {
+  (void)destroy_action_record(static_cast<std::uint32_t*>(record));
 }
 
 constexpr FreshGameSessionDependencies kDefaultDependencies = {
     &default_clear_action_record,
-    &default_cdecl_value_entry,
-    &default_cdecl_value_entry,
-    &default_object_entry,
-    &default_object_entry,
-    &default_object_value_entry,
+    &toggle_status_ui,
+    &default_update_game_window_cursor,
+    &default_initialize_direct_sound_receiver,
+    &default_prepare_direct_sound_receiver,
+    &default_set_direct_sound_mode,
     &default_fixed_session_window,
     &default_is_window_visible,
-    &default_object_entry,
-    &default_void_entry,
-    &default_object_value_entry,
-    &default_state_entry,
-    &default_cdecl_value_entry,
+    &default_hide_session_window,
+    &close_action_dialog,
+    &default_set_game_status_mode,
+    &default_set_notice_text,
+    &default_clear_fixed_battle_flag,
     &default_read_preset_11,
     &default_read_preset_4,
     &default_scene_resource_byte,
-    &default_void_entry,
+    &refresh_surface_rectangle,
     &default_load_palette_resource,
     &default_draw_menu_bar,
-    &default_object_value_entry,
-    &default_object_value_entry,
+    &default_set_text_surface_state,
+    &default_set_text_surface_color,
     &default_draw_splash_text,
-    &default_void_entry,
-    &default_object_value_entry,
-    &default_void_entry,
+    &restore_loaded_palette,
+    &default_set_session_resource_mode,
+    &default_set_global_16bit_limits,
     &default_resource_data,
     &default_open_logo_resource,
     &default_decode_logo_resource,
@@ -226,41 +477,41 @@ constexpr FreshGameSessionDependencies kDefaultDependencies = {
     &default_draw_surface_bitmap,
     &default_fixed_game_window,
     &default_get_client_rect,
-    &default_state_entry,
-    &default_object_entry,
-    &default_fill_buffer,
-    &default_object_value_entry,
-    &default_state_entry,
-    &default_object_value_entry,
-    &default_void_entry,
-    &default_void_entry,
+    &default_initialize_hex_map_surface,
+    &default_reset_action_object,
+    &default_fill_bytes,
+    &default_initialize_unit_record,
+    &default_wait_map_resource_thread,
+    &set_timing_deadline_default_set_deadline,
+    &wait_for_timing,
+    &release_and_fade_loaded_palette,
     &default_initialize_map_camera,
-    &default_void_entry,
+    &restore_window_frame,
     &default_read_status_word,
-    &default_void_entry,
+    &maximize_game_window,
     &default_write_map_flags,
-    &default_void_entry,
-    &default_cdecl_value_entry,
-    &default_state_entry,
-    &default_object_value_entry,
-    &default_object_value_entry,
+    &retain_render_frame,
+    &enable_game_menu,
+    &build_battle_unit_records,
+    &default_clear_unit_mask,
+    &default_clear_configuration_mask,
     &default_read_configuration,
     &default_read_unit_condition,
-    &default_object_value_entry,
-    &default_object_entry,
+    &default_store_unit_condition,
+    &prepare_action_movement_image,
     &default_select_configured_unit_name,
     &default_set_map_origin,
-    &default_object_entry,
-    &default_object_entry,
-    &default_void_entry,
-    &default_object_entry,
+    &default_copy_map_words,
+    &refresh_map_region_default_refresh_map,
+    &release_render_frame,
+    &default_prepare_direct_sound_receiver,
     &default_update_window,
-    &default_void_entry,
+    &drain_renderer_messages_before_delay,
     &default_read_map_left,
     &default_store_map_left,
     &default_read_map_top,
     &default_store_map_top,
-    &default_object_entry,
+    &default_destroy_action_record,
 };
 
 FreshGameSessionDependencies dependencies = kDefaultDependencies;
