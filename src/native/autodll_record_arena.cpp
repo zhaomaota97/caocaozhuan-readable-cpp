@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_record_arena.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstring>
 
 #ifndef NOMINMAX
@@ -11,6 +13,63 @@ namespace caocao::native {
 namespace {
 
 AutoDllRecordArenaState default_state{};
+
+constexpr std::uintptr_t kNativeFirstGroup = 0x1000A5C8U;
+constexpr std::uintptr_t kNativeRegionCount = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeAllocation = 0x1000A5D0U;
+constexpr std::uintptr_t kNativeRegionSize = 0x1000A5D4U;
+constexpr std::uintptr_t kNativeCurrentGroup = 0x1000A5D8U;
+constexpr std::uintptr_t kNativeGroupCapacity = 0x1000A5DCU;
+constexpr std::uintptr_t kNativeCurrentGroupIndex = 0x1000A5E0U;
+constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
+
+bool uses_native_state(AutoDllRecordArenaState* state) noexcept {
+  return state == &default_state && native_image_is_mapped();
+}
+
+void*& first_group_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeFirstGroup)
+             : state->first_group;
+}
+
+std::uint32_t& region_count_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeRegionCount)
+             : state->region_count;
+}
+
+void*& allocation_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeAllocation)
+             : state->allocation;
+}
+
+std::uint32_t& region_size_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeRegionSize)
+             : state->region_size;
+}
+
+void*& current_group_value(AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<void**>(kNativeCurrentGroup)
+             : state->current_group;
+}
+
+std::uint32_t& group_capacity_value(
+    AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeGroupCapacity)
+             : state->group_capacity;
+}
+
+std::uint32_t& current_group_index_value(
+    AutoDllRecordArenaState* state) noexcept {
+  return uses_native_state(state)
+             ? *reinterpret_cast<std::uint32_t*>(kNativeCurrentGroupIndex)
+             : state->current_group_index;
+}
 
 void* __stdcall default_heap_allocate(
     void* heap, std::uint32_t flags, std::uint32_t bytes) noexcept {
@@ -53,6 +112,12 @@ AutoDllRecordArenaDependencies make_default_dependencies() noexcept {
 
 AutoDllRecordArenaDependencies dependencies = make_default_dependencies();
 
+void*& heap_dependency_value() noexcept {
+  return uses_native_state(dependencies.state)
+             ? *reinterpret_cast<void**>(kNativeHeap)
+             : dependencies.heap;
+}
+
 }  // namespace
 
 AutoDllRecordArenaDependencies&
@@ -68,20 +133,22 @@ void reset_autodll_record_arena_dependencies() noexcept {
 std::uint32_t __cdecl initialize_autodll_record_arena(
     std::uint32_t allocation_limit) noexcept {
   auto& state = *dependencies.state;
-  state.allocation = dependencies.heap_allocate(dependencies.heap, 0, 0x140);
-  if (state.allocation == nullptr) return 0;
-  state.first_group = nullptr;
-  state.region_count = 0;
-  state.current_group = state.allocation;
-  state.region_size = allocation_limit;
-  state.group_capacity = 0x10;
+  allocation_value(&state) = dependencies.heap_allocate(
+      heap_dependency_value(), 0, 0x140);
+  if (allocation_value(&state) == nullptr) return 0;
+  first_group_value(&state) = nullptr;
+  region_count_value(&state) = 0;
+  current_group_value(&state) = allocation_value(&state);
+  region_size_value(&state) = allocation_limit;
+  group_capacity_value(&state) = 0x10;
   return 1;
 }
 
 void* __cdecl find_autodll_small_block_region(std::uint32_t address) noexcept {
-  const auto& heap = *dependencies.state;
-  auto* const allocation = static_cast<std::uint8_t*>(heap.allocation);
-  for (std::uint32_t index = 0U; index < heap.region_count; ++index) {
+  auto& heap = *dependencies.state;
+  auto* const allocation =
+      static_cast<std::uint8_t*>(allocation_value(&heap));
+  for (std::uint32_t index = 0U; index < region_count_value(&heap); ++index) {
     auto* const entry = allocation + index * 0x14U;
     std::uint32_t region = 0U;
     std::memcpy(&region, entry + 0x0CU, sizeof(region));
