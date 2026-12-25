@@ -6,6 +6,8 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
+#include <caocao/native/rich_edit_navigation.hpp>
 #include <caocao/native/settings_summary_window.hpp>
 #include <caocao/native/settings_tab_switch.hpp>
 #include <caocao/native/startup_heap.hpp>
@@ -183,6 +185,11 @@ void __fastcall initialize_settings_window(
     void* action_record, void*, void* window) noexcept {
   auto& hooks = current_dependencies;
   auto& state = current_state;
+  const auto diagnostic = readable_native_diagnostic_enabled();
+  if (diagnostic) {
+    std::fprintf(stderr, "settings-init: begin window=%p record=%p\n",
+                 window, action_record);
+  }
 
   const auto initial_flag = *state.initialization_flag;
   if ((initial_flag & 1U) == 0U) {
@@ -190,24 +197,63 @@ void __fastcall initialize_settings_window(
     (void)hooks.initialize_text_object(state.text_object);
     (void)hooks.append_exit_callback(kExitCallback);
   }
+  if (diagnostic) std::fprintf(stderr, "settings-init: objects ready\n");
 
   auto* const settings_control = hooks.get_dlg_item(window, 0x405);
+  if (diagnostic) {
+    std::fprintf(stderr, "settings-init: tab-control=%p\n", settings_control);
+  }
   hooks.install_window_tracker(state.text_object, nullptr, settings_control);
   const auto instance = hooks.get_window_long(window, -6);
+  if (diagnostic) {
+    std::fprintf(stderr, "settings-init: instance=%08x\n",
+                 static_cast<unsigned int>(instance));
+  }
 
   for (std::size_t index = 0; index < kTabNames.size(); ++index) {
     std::array<std::uint8_t, 16> tab_name{};
+    if (diagnostic) {
+      std::fprintf(stderr, "settings-init: copy page name index=%zu\n",
+                   index);
+    }
     (void)hooks.copy_string(
         tab_name.data(),
         reinterpret_cast<const std::uint8_t*>(kTabNames[index]));
+    if (diagnostic) {
+      std::fprintf(stderr, "settings-init: copied page name index=%zu\n",
+                   index);
+    }
     TCITEMA insertion_item{};
     insertion_item.mask = TCIF_TEXT;
     insertion_item.pszText = reinterpret_cast<LPSTR>(tab_name.data());
+    if (diagnostic) {
+      std::fprintf(stderr, "settings-init: insert tab index=%zu\n", index);
+    }
     (void)hooks.send_dlg_item_message(
         window, 0x405, 0x1307U, index,
         reinterpret_cast<std::intptr_t>(&insertion_item));
+    if (diagnostic) {
+      std::fprintf(stderr, "settings-init: inserted tab index=%zu\n", index);
+    }
 
     auto* const parent = hooks.get_dlg_item(window, 0x405);
+    if (diagnostic) {
+      std::fprintf(stderr, "settings-init: page parent index=%zu value=%p\n",
+                   index, parent);
+    }
+    if (diagnostic) {
+      std::fprintf(stderr,
+                   "settings-init: create page index=%zu resource=%04x "
+                   "parent=%p procedure=%p\n",
+                   index, static_cast<unsigned int>(kResourceIdentifiers[index]),
+                   parent, kDialogProcedures[index]);
+    }
+    if (index == 2U && !install_rich_edit_mouse_navigation_vtable() &&
+        diagnostic) {
+      std::fprintf(stderr, "settings-init: rich-edit vtable install failed");
+      std::fputc(10, stderr);
+      std::fflush(stderr);
+    }
     auto* const created = hooks.create_dialog(
         reinterpret_cast<void*>(static_cast<std::uintptr_t>(instance)),
         reinterpret_cast<const void*>(
@@ -215,13 +261,24 @@ void __fastcall initialize_settings_window(
         parent,
         kDialogProcedures[index], nullptr);
     state.tab_windows[index] = created;
+    if (diagnostic) {
+      std::fprintf(stderr,
+                   "settings-init: created page index=%zu window=%p error=%lu\n",
+                   index, created,
+                   static_cast<unsigned long>(::GetLastError()));
+    }
   }
 
   const auto selected = *state.selected_tab;
+  if (diagnostic) {
+    std::fprintf(stderr, "settings-init: select tab=%08x\n",
+                 static_cast<unsigned int>(selected));
+  }
   hooks.select_tab(static_cast<std::int32_t>(selected));
   (void)hooks.send_dlg_item_message(
       *state.main_action_panel, 0x405, 0x130CU, selected, 0);
   hooks.refresh_panel(action_record, nullptr, window);
+  if (diagnostic) std::fprintf(stderr, "settings-init: complete\n");
 }
 
 }  // namespace caocao::native

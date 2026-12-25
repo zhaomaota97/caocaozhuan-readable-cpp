@@ -53,6 +53,11 @@ struct RichEditNavigationDependencies {
 RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept;
 void reset_rich_edit_navigation_dependencies() noexcept;
 
+// Install the readable rich-edit mouse navigator only when the action dialog is
+// about to create its settings pages. The same class also participates in the
+// startup sequence, where replacing the slot eagerly changes unrelated setup.
+bool install_rich_edit_mouse_navigation_vtable() noexcept;
+
 // Handle draw item id 100 by querying line data,
 // mapping its low style bits to the native RichEdit draw flags, painting the
 // line frame and then drawing the text with the global-mode shadow selector.

@@ -1,8 +1,10 @@
 #include <caocao/native/koeicda_cd_audio.hpp>
 
 #include <caocao/native/audio_output.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -108,6 +110,12 @@ std::uint32_t __stdcall run_koeicda_dll_main(
 
 std::uint32_t __cdecl start_mp3_service(
     LPCSTR application_name, LPSTR command_line) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "mp3-service-start application=%s muted=%d\n",
+                 application_name != nullptr ? application_name : "(null)",
+                 is_audio_output_muted() ? 1 : 0);
+    std::fflush(stderr);
+  }
   if (is_audio_output_muted()) return 0U;
 
   STARTUPINFOA startup_information{};

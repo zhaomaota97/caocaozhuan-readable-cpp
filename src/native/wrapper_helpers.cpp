@@ -707,6 +707,12 @@ std::uint32_t forward_window_message(
 #endif
 }
 
+std::uint32_t __fastcall forward_window_message_vtable(
+    void* object, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return forward_window_message(object, message, wparam, lparam);
+}
+
 namespace {
 
 std::uint32_t forward_nested_message(

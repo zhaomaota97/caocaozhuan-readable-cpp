@@ -10,9 +10,12 @@
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/settings_dialog.hpp>
 #include <caocao/native/window_runtime.hpp>
 #include <caocao/native/window_state.hpp>
+
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -76,6 +79,9 @@ void reset_action_dialog_lifecycle_dependencies() noexcept {
 }
 
 std::uint32_t __cdecl open_action_dialog() noexcept {
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-dialog open: begin\n");
+  }
   set_selected_action_list_index(0U);
   auto& hooks = action_dialog_lifecycle_dependencies();
   auto* window = secondary_window();
@@ -89,15 +95,37 @@ std::uint32_t __cdecl open_action_dialog() noexcept {
             0)));
     set_secondary_window_handle(
         reinterpret_cast<std::uintptr_t>(window));
-    if (window == nullptr) return 0U;
+    if (window == nullptr) {
+      if (readable_native_diagnostic_enabled()) {
+        std::fprintf(stderr,
+                     "action-dialog open: create failed error=%lu\n",
+                     static_cast<unsigned long>(::GetLastError()));
+      }
+      return 0U;
+    }
+    if (readable_native_diagnostic_enabled()) {
+      std::fprintf(stderr, "action-dialog open: created window=%p\n", window);
+    }
   }
-  (void)hooks.show_window(window, 0);
+  const auto shown = hooks.show_window(window, 0);
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr,
+                 "action-dialog open: show window=%p result=%d error=%lu\n",
+                 window, shown,
+                 static_cast<unsigned long>(::GetLastError()));
+  }
   return 1U;
 }
 
 bool __cdecl initialize_action_dialog_main() noexcept {
   if (open_action_dialog() == 0U) return false;
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-dialog initialize: prepare begin\n");
+  }
   action_dialog_lifecycle_dependencies().prepare_dialog();
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-dialog initialize: prepare complete\n");
+  }
   return true;
 }
 

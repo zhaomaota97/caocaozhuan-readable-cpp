@@ -623,6 +623,15 @@ int main() {
           .handlers[value - 2] = &fallback_command;
     }
   }
+  {
+    caocao::native::reset_sequence_runtime_dependencies();
+    std::array<std::uint8_t, 0x10> object{};
+    std::array<std::uint8_t, 4> packed{0x34U, 0x12U, 0x78U, 0x56U};
+    store_u32(object.data(), 0x0c, address(packed.data()));
+    check(caocao::native::sequence_runtime_dependencies()
+              .invoke_virtual_10(object.data(), nullptr) == 0x1234U,
+          59);
+  }
   caocao::native::reset_sequence_command_dispatch_dependencies();
   caocao::native::reset_sequence_runtime_dependencies();
   return 0;

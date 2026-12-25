@@ -28,11 +28,13 @@
 #include <caocao/native/startup_resource_helpers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
 #include <caocao/native/dialog_entry.hpp>
+#include <caocao/native/dialog_flow.hpp>
 #include <caocao/native/dialog_tracking_procedures.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 #ifndef NOMINMAX
@@ -85,11 +87,28 @@ std::intptr_t __stdcall readable_dialog_box_param_a(
 std::intptr_t __stdcall readable_create_dialog_param_a(
     void* instance, const char* template_name, void* parent,
     void* procedure, std::intptr_t parameter) noexcept {
-  return reinterpret_cast<std::intptr_t>(::CreateDialogParamA(
+  if (readable_runtime_trace || readable_native_diagnostic) {
+    std::fprintf(stderr,
+                 "readable-create-dialog begin instance=%p template=%p "
+                 "parent=%p procedure=%p parameter=%ld\n",
+                 instance, template_name, parent, procedure,
+                 static_cast<long>(parameter));
+    std::fflush(stderr);
+  }
+  const auto result = reinterpret_cast<std::intptr_t>(::CreateDialogParamA(
       static_cast<HINSTANCE>(instance), template_name,
       static_cast<HWND>(parent),
       static_cast<DLGPROC>(resolve_readable_dialog_procedure(procedure)),
       static_cast<LPARAM>(parameter)));
+  if (result == 0 && (readable_runtime_trace || readable_native_diagnostic)) {
+    std::fprintf(stderr,
+                 "readable-create-dialog failed instance=%p template=%p "
+                 "parent=%p procedure=%p error=%lu\n",
+                 instance, template_name, parent, procedure,
+                 static_cast<unsigned long>(::GetLastError()));
+    std::fflush(stderr);
+  }
+  return result;
 }
 
 void synchronize_native_window_state() noexcept {
@@ -338,6 +357,8 @@ void __cdecl shutdown_runtime_adapter(std::uint32_t mode) noexcept {
 void* resolve_readable_dialog_procedure(void* procedure) noexcept {
   const auto address = reinterpret_cast<std::uintptr_t>(procedure);
   switch (address) {
+    case 0x0041C069U:
+      return start_dialog_window_procedure();
     case 0x0041BADDU:
       return reinterpret_cast<void*>(&configuration_window_procedure);
     case 0x0046CE1CU:

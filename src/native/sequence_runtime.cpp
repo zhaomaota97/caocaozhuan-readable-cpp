@@ -82,7 +82,10 @@ std::uint32_t __fastcall default_virtual_c(void* object, void*) noexcept {
 }
 
 std::uint32_t __fastcall default_virtual_10(void* object, void*) noexcept {
-  return dispatch_vtable_u32_noargs_return_at(object, 0x10U);
+  // Both recovered sequence vtables (0x00486610 and 0x00486628) install the
+  // same method at offset 0x10, native 0x00418C00. Dispatch it through the
+  // recovered packed-word reader instead of entering the protected image.
+  return read_first_packed_word(object, nullptr);
 }
 
 std::uint8_t __cdecl default_count_area(

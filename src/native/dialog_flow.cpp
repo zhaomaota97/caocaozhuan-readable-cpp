@@ -10,6 +10,7 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/native_message_dialog.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/save_dialog.hpp>
 #include <caocao/native/window_state.hpp>
 
@@ -17,6 +18,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -85,6 +88,26 @@ DialogFlowDependencies current_dependencies = {
 DialogFlowState current_state;
 
 int report_dialog_exception(PEXCEPTION_POINTERS exception) noexcept {
+  if (readable_native_diagnostic_enabled() && exception != nullptr &&
+      exception->ExceptionRecord != nullptr) {
+    const auto* const record = exception->ExceptionRecord;
+    std::fprintf(stderr,
+                 "dialog-flow exception code=%08lx address=%p "
+                 "flags=%08lx\n",
+                 static_cast<unsigned long>(record->ExceptionCode),
+                 record->ExceptionAddress,
+                 static_cast<unsigned long>(record->ExceptionFlags));
+    if (exception->ContextRecord != nullptr) {
+      std::fprintf(stderr, "dialog-flow exception eip=%p esp=%p ebp=%p\n",
+                   reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                       exception->ContextRecord->Eip)),
+                   reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                       exception->ContextRecord->Esp)),
+                   reinterpret_cast<void*>(static_cast<std::uintptr_t>(
+                       exception->ContextRecord->Ebp)));
+    }
+    std::fflush(stderr);
+  }
   (void)exception;
   return EXCEPTION_EXECUTE_HANDLER;
 }
@@ -125,6 +148,10 @@ DialogFlowState& dialog_flow_state() noexcept {
   return current_state;
 }
 
+void* start_dialog_window_procedure() noexcept {
+  return reinterpret_cast<void*>(&readable_selection_window_procedure);
+}
+
 std::int32_t __cdecl run_start_dialog_flow() noexcept {
   auto& state = current_state;
   const auto& dependencies = current_dependencies;
@@ -150,7 +177,7 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
       (void)entry(
           dialog_instance(), reinterpret_cast<const char*>(0xc1U),
           dialog_parent(),
-          reinterpret_cast<void*>(&readable_selection_window_procedure), 0);
+          reinterpret_cast<void*>(0x0041c069U), 0);
     }
 
     switch (state.selected_option) {

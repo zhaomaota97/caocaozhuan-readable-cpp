@@ -24,11 +24,15 @@ const SendMessageA = native(
 
 const processId = Process.id;
 const wantedClass = __WINDOW_CLASS__;
+const requestedWindowHandle = __WINDOW_HANDLE__;
 const controlId = __CONTROL_ID__;
 const message = __MESSAGE__;
+const wparam = __WPARAM__;
+const lparam = __LPARAM__;
 const includeHidden = __INCLUDE_HIDDEN__;
 const dryRun = __DRY_RUN__;
 const invokeAll = __INVOKE_ALL__;
+const directWindow = __DIRECT_WINDOW__;
 const matches = [];
 const invoked = [];
 
@@ -44,12 +48,14 @@ const callback = new NativeCallback(handle => {
   const owner = Memory.alloc(4);
   GetWindowThreadProcessId(handle, owner);
   if (owner.readU32() !== processId) return 1;
+  if (requestedWindowHandle !== 0 &&
+      handle.toString() !== ptr(requestedWindowHandle).toString()) return 1;
   const windowClass = className(handle);
   if (wantedClass && windowClass !== wantedClass) return 1;
-  const control = GetDlgItem(handle, controlId);
-  if (control.isNull()) return 1;
   const visible = IsWindowVisible(handle) !== 0;
   if (!visible && !includeHidden) return 1;
+  const control = directWindow ? handle : GetDlgItem(handle, controlId);
+  if (control.isNull()) return 1;
   matches.push({
     window: handle.toString(),
     windowClass,
@@ -64,7 +70,7 @@ if (!dryRun && matches.length !== 0) {
   const selected = invokeAll ? matches : matches.slice(0, 1);
   for (const match of selected) {
     const result = SendMessageA(
-        ptr(match.control), message, ptr(0), ptr(0));
+        ptr(match.control), message, ptr(wparam), ptr(lparam));
     invoked.push({control: match.control, result});
   }
 }
@@ -74,12 +80,17 @@ send({processId, controlId, message, matches, invoked});
 
 def invoke(pid, args):
     replacements = {
-        "__WINDOW_CLASS__": json.dumps(args.window_class or ""),
+        "__WINDOW_CLASS__": json.dumps(
+            "" if args.any_class else (args.window_class or "")),
+        "__WINDOW_HANDLE__": str(args.window_handle),
         "__CONTROL_ID__": str(args.control_id),
         "__MESSAGE__": str(args.message),
+        "__WPARAM__": str(args.wparam),
+        "__LPARAM__": str(args.lparam),
         "__INCLUDE_HIDDEN__": "true" if args.include_hidden else "false",
         "__DRY_RUN__": "true" if args.dry_run else "false",
         "__INVOKE_ALL__": "true" if args.all else "false",
+        "__DIRECT_WINDOW__": "true" if args.direct_window else "false",
     }
     source = SOURCE
     for marker, value in replacements.items():
@@ -118,10 +129,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("pid", type=int)
     parser.add_argument("--control-id", type=lambda value: int(value, 0),
-                        required=True)
+                        default=0)
     parser.add_argument("--window-class", default="#32770")
+    parser.add_argument("--any-class", action="store_true",
+                        help="do not filter on a window class")
+    parser.add_argument("--window-handle", type=lambda value: int(value, 0),
+                        default=0)
     parser.add_argument("--message", type=lambda value: int(value, 0),
                         default=0x00F5, help="BM_CLICK by default")
+    parser.add_argument("--wparam", type=lambda value: int(value, 0),
+                        default=0)
+    parser.add_argument("--lparam", type=lambda value: int(value, 0),
+                        default=0)
+    parser.add_argument("--direct-window", action="store_true",
+                        help="send to the matched top-level window itself")
     parser.add_argument("--include-hidden", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--all", action="store_true")

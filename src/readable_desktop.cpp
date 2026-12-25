@@ -1,11 +1,20 @@
 #include <caocao/native/audio_output.hpp>
+#include <caocao/native/action_panel_message.hpp>
 #include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/action_equipment_panel.hpp>
+#include <caocao/native/battle_status_action_list.hpp>
+#include <caocao/native/battle_status_row_render.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/process_startup.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/rich_edit_message_helpers.hpp>
+#include <caocao/native/rich_edit_navigation.hpp>
+#include <caocao/native/selected_action_dialog.hpp>
 #include <caocao/native/startup_command_line.hpp>
 #include <caocao/native/window_child_handlers.hpp>
+#include <caocao/native/window_transition.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
 #include <cstdio>
@@ -47,6 +56,20 @@ bool replace_native_pointer(
         ::GetCurrentProcess(), reinterpret_cast<void*>(page), page_size);
   }
   return matched && restored;
+}
+
+std::uint32_t __fastcall route_toolbar_window_message_vtable(
+    void* object, void*, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept {
+  return caocao::native::handle_toolbar_window_message(
+      object, message, device_context, parameter);
+}
+
+std::uint32_t __fastcall route_window_transition_message_vtable(
+    void* object, void*, std::int32_t message, void* device_context,
+    std::uint32_t parameter) noexcept {
+  return caocao::native::handle_window_message(
+      object, message, device_context, parameter);
 }
 
 void install_action_window_vtables() noexcept {
@@ -97,6 +120,89 @@ void install_action_window_vtables() noexcept {
     (void)replace_native_pointer(
         0x004876D0U + index * sizeof(std::uintptr_t),
         child_entries[index].native, child_entries[index].readable);
+  }
+
+  // Every tracked child window ultimately dispatches through selected virtual
+  // slots. The native image stores these pointers in several object vtables,
+  // not only in the action-window tables above. Replace all of them so creating
+  // a tab page cannot re-enter protected PE code.
+  constexpr std::uintptr_t kVtableBegin = 0x00486000U;
+  constexpr std::uintptr_t kVtableEnd = 0x0048A800U;
+  const Entry tracked_window_entries[] = {
+      {0x00462987U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::forward_window_message_vtable)},
+      {0x004629DFU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::forward_child_window_message)},
+      {0x00462A0CU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::paint_attached_child_window)},
+      {0x00463442U,
+       reinterpret_cast<std::uintptr_t>(
+           &route_toolbar_window_message_vtable)},
+      {0x004658C0U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::refresh_action_equipment_object)},
+      {0x00465053U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::dispatch_action_panel_input)},
+      {0x004632B1U,
+       reinterpret_cast<std::uintptr_t>(
+           &route_window_transition_message_vtable)},
+      {0x004651F7U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::paint_action_panel)},
+      {0x004644A6U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::handle_action_panel_cursor)},
+      {0x00464599U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::draw_action_panel_item)},
+      {0x00464A97U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::dispatch_action_panel_message)},
+      {0x00465A40U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::refresh_battle_status_action_list)},
+      {0x004655E5U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::render_battle_status_row)},
+      {0x00465839U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::open_selected_action_dialog)},
+      {0x00465453U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::rich_edit_choice_bias)},
+      {0x00464E1FU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::update_action_panel_item)},
+      {0x00464F8EU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::select_action_panel_current_item)},
+      {0x00464FEFU,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::reset_action_panel_state)},
+      {0x00464E90U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::handle_action_panel_pointer)},
+      {0x00465225U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::validate_action_panel_capture)},
+      {0x004652B9U,
+       reinterpret_cast<std::uintptr_t>(
+           &caocao::native::relay_action_panel_pointer)},
+  };
+  for (auto address = kVtableBegin; address < kVtableEnd;
+       address += sizeof(std::uintptr_t)) {
+    const auto current = *reinterpret_cast<const std::uintptr_t*>(address);
+    for (const auto& entry : tracked_window_entries) {
+      if (current == entry.native) {
+        (void)replace_native_pointer(
+            address, entry.native, entry.readable);
+        break;
+      }
+    }
   }
 }
 

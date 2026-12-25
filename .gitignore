@@ -2,6 +2,12 @@
 /build-test/
 /build-win32/
 /build-x86/
+/__handlers__/
+/tools/build/
+/tools/build-win32/
+/tools/captures/
+/tools/tools/
+/tools/patch_probe.txt
 /Testing/
 /out/
 /.vs/

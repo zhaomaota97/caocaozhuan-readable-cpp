@@ -114,6 +114,11 @@ std::uint32_t dispatch_vtable_20_u32(
 std::uint32_t forward_window_message(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
+// Vtable-compatible thunk: the tracked object arrives in ECX and the second
+// __fastcall register is unused, matching the native __thiscall entry.
+std::uint32_t __fastcall forward_window_message_vtable(
+    void* object, void* unused_edx, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept;
 std::uint32_t forward_nested_message_main_slot_1(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;

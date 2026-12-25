@@ -259,9 +259,33 @@ static void report_error(const char *message, const char *detail)
     fflush(stderr);
 }
 
+static void report_native_image_address(
+    const char *kind, unsigned index, const void *address)
+{
+    MEMORY_BASIC_INFORMATION memory = {0};
+    char module_path[MAX_PATH] = {0};
+    DWORD path_length;
+    if (address == NULL ||
+        VirtualQuery(address, &memory, sizeof(memory)) == 0 ||
+        memory.Type != MEM_IMAGE) {
+        return;
+    }
+    path_length = GetModuleFileNameA(
+        (HMODULE)memory.AllocationBase, module_path, sizeof(module_path));
+    fprintf(stderr,
+            "native-image-address %s=%u base=%p offset=%08lx path=%s\n",
+            kind, index, memory.AllocationBase,
+            (unsigned long)((uintptr_t)address -
+                            (uintptr_t)memory.AllocationBase),
+            path_length != 0 && path_length < sizeof(module_path)
+                ? module_path : "<?>");
+}
+
 int report_native_exception(PEXCEPTION_POINTERS exception)
 {
     CONTEXT *context = exception->ContextRecord;
+    MEMORY_BASIC_INFORMATION memory = {0};
+    char module_path[MAX_PATH] = {0};
     unsigned index;
     fprintf(stderr,
             "native-exception code=%08lx address=%p eip=%08lx "
@@ -274,12 +298,39 @@ int report_native_exception(PEXCEPTION_POINTERS exception)
             (unsigned long)context->Edx, (unsigned long)context->Esi,
             (unsigned long)context->Edi, (unsigned long)context->Ebp,
             (unsigned long)context->Esp);
+    report_native_image_address("exception", 0,
+        exception->ExceptionRecord->ExceptionAddress);
+    if (VirtualQuery(exception->ExceptionRecord->ExceptionAddress,
+                     &memory, sizeof(memory)) != 0 &&
+        memory.Type == MEM_IMAGE) {
+        DWORD path_length = GetModuleFileNameA(
+            (HMODULE)memory.AllocationBase, module_path,
+            sizeof(module_path));
+        if (path_length != 0 && path_length < sizeof(module_path)) {
+            fprintf(stderr, "native-exception-module %s offset=%08lx\\n",
+                    module_path,
+                    (unsigned long)((uintptr_t)
+                        exception->ExceptionRecord->ExceptionAddress -
+                        (uintptr_t)memory.AllocationBase));
+        } else {
+            fprintf(stderr, "native-exception-module <?> offset=%08lx\\n",
+                    (unsigned long)((uintptr_t)
+                        exception->ExceptionRecord->ExceptionAddress -
+                        (uintptr_t)memory.AllocationBase));
+        }
+    }
     fputs("native-stack", stderr);
     for (index = 0; index < 32; ++index) {
         fprintf(stderr, " %08lx",
                 (unsigned long)((DWORD *)(uintptr_t)context->Esp)[index]);
     }
     fputc('\n', stderr);
+    for (index = 0; index < 32; ++index) {
+        report_native_image_address(
+            "stack", index,
+            (const void *)(uintptr_t)
+                ((DWORD *)(uintptr_t)context->Esp)[index]);
+    }
     fflush(stderr);
     return EXCEPTION_EXECUTE_HANDLER;
 }

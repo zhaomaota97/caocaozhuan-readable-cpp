@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/item_card_overlay.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/unit_sprite_render.hpp>
@@ -13,6 +14,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -103,6 +105,12 @@ void __cdecl default_draw_overlay(
 
 void __cdecl default_draw_unit(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "render-map-unit x=%ld y=%ld unit=%lu\n",
+                 static_cast<long>(x), static_cast<long>(y),
+                 static_cast<unsigned long>(unit_index));
+  }
   draw_map_unit(x, y, unit_index);
 }
 
@@ -136,6 +144,22 @@ void __fastcall render_map_region(
     void* object, void* unused_edx, std::uint32_t x, std::uint32_t y,
     std::uint32_t width, std::uint32_t height) noexcept {
   auto& hooks = dependencies;
+  if (readable_runtime_trace_enabled()) {
+    static unsigned long call_count = 0;
+    if (call_count++ < 64UL) {
+      std::fprintf(stderr,
+                   "render-map-region x=%lu y=%lu width=%lu height=%lu "
+                   "origin=%08lx,%08lx flags=%02x,%02x\n",
+                   static_cast<unsigned long>(x),
+                   static_cast<unsigned long>(y),
+                   static_cast<unsigned long>(width),
+                   static_cast<unsigned long>(height),
+                   static_cast<unsigned long>(load_u32(object, 0x04U)),
+                   static_cast<unsigned long>(load_u32(object, 0x08U)),
+                   static_cast<unsigned>(load_u8(object, 0x6cU)),
+                   static_cast<unsigned>(load_u8(object, 0x6dU)));
+    }
+  }
   const auto x_byte = static_cast<std::uint8_t>(x);
   const auto y_byte = static_cast<std::uint8_t>(y);
   const auto width_byte = static_cast<std::uint8_t>(width);

@@ -43,6 +43,10 @@ DialogFlowDependencies& dialog_flow_dependencies() noexcept;
 void reset_dialog_flow_dependencies() noexcept;
 DialogFlowState& dialog_flow_state() noexcept;
 
+// Expose the readable replacement for native selection-window procedure
+// 0x0041C069 so the dialog entry wrapper can resolve the original pointer.
+void* start_dialog_window_procedure() noexcept;
+
 std::int32_t __cdecl run_start_dialog_flow() noexcept;
 
 }  // namespace caocao::native

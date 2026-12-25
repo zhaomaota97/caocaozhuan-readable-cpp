@@ -12,5 +12,6 @@ int main() {
     if (output.find("name=" + vector.name) == std::string::npos) return 13;
     if (output.find(" trace=") == std::string::npos) return 14;
   }
+
   return 0;
 }

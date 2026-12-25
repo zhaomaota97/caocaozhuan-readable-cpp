@@ -2,6 +2,10 @@
 
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/action_panel_runtime.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
+#include <caocao/native/rich_edit_message_helpers.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_control_text.hpp>
 #include <caocao/native/window_paint_forwarders.hpp>
@@ -16,6 +20,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -105,6 +110,28 @@ std::uint32_t add_wrapping(std::uint32_t first,
   return first + second;
 }
 
+bool replace_rich_edit_vtable_pointer(
+    std::uintptr_t address, std::uintptr_t expected,
+    std::uintptr_t replacement) noexcept {
+  SYSTEM_INFO system_information{};
+  ::GetSystemInfo(&system_information);
+  const auto page_size = system_information.dwPageSize;
+  const auto page = address & ~(static_cast<std::uintptr_t>(page_size) - 1U);
+  DWORD previous_protection = 0;
+  if (!::VirtualProtect(reinterpret_cast<void*>(page), page_size,
+                        PAGE_READWRITE, &previous_protection)) {
+    return false;
+  }
+  auto* const slot = reinterpret_cast<std::uintptr_t*>(address);
+  const bool already_installed = *slot == replacement;
+  const bool matched = *slot == expected;
+  if (matched) *slot = replacement;
+  const bool restored = ::VirtualProtect(
+      reinterpret_cast<void*>(page), page_size, previous_protection,
+      &previous_protection) != FALSE;
+  return (already_installed || matched) && restored;
+}
+
 }  // namespace
 
 RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept {
@@ -113,6 +140,70 @@ RichEditNavigationDependencies& rich_edit_navigation_dependencies() noexcept {
 
 void reset_rich_edit_navigation_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+__declspec(naked) void rich_edit_mouse_vtable_thunk() {
+  __asm {
+    jmp dispatch_rich_edit_mouse_message
+  }
+}
+
+__declspec(naked) void rich_edit_choice_bias_vtable_thunk() {
+  __asm {
+    jmp rich_edit_choice_bias
+  }
+}
+
+__declspec(naked) void update_action_panel_item_vtable_thunk() {
+  __asm {
+    jmp update_action_panel_item
+  }
+}
+
+__declspec(naked) void select_action_panel_item_vtable_thunk() {
+  __asm {
+    jmp select_action_panel_current_item
+  }
+}
+
+bool install_rich_edit_mouse_navigation_vtable() noexcept {
+  if (!native_image_is_mapped()) return false;
+  constexpr std::uintptr_t kMouseNavigatorSlot = 0x00486F78U;
+  constexpr std::uintptr_t kNativeMouseNavigator = 0x00463811U;
+  bool installed = replace_rich_edit_vtable_pointer(
+      kMouseNavigatorSlot, kNativeMouseNavigator,
+      reinterpret_cast<std::uintptr_t>(&rich_edit_mouse_vtable_thunk));
+  constexpr std::uintptr_t kChoiceBiasSlots[] = {
+      0x0048704CU, 0x004870A4U, 0x0048768CU};
+  constexpr std::uintptr_t kNativeChoiceBias = 0x00465453U;
+  for (const auto slot : kChoiceBiasSlots) {
+    installed = replace_rich_edit_vtable_pointer(
+                    slot, kNativeChoiceBias,
+                    reinterpret_cast<std::uintptr_t>(
+                        &rich_edit_choice_bias_vtable_thunk)) &&
+                installed;
+  }
+  constexpr std::uintptr_t kUpdateItemSlots[] = {
+      0x00487074U, 0x004870CCU, 0x004876B4U};
+  constexpr std::uintptr_t kNativeUpdateItem = 0x00464E1FU;
+  for (const auto slot : kUpdateItemSlots) {
+    installed = replace_rich_edit_vtable_pointer(
+                    slot, kNativeUpdateItem,
+                    reinterpret_cast<std::uintptr_t>(
+                        &update_action_panel_item_vtable_thunk)) &&
+                installed;
+  }
+  constexpr std::uintptr_t kSelectCurrentSlots[] = {
+      0x00487078U, 0x004870D0U, 0x004876B8U};
+  constexpr std::uintptr_t kNativeSelectCurrent = 0x00464F8EU;
+  for (const auto slot : kSelectCurrentSlots) {
+    installed = replace_rich_edit_vtable_pointer(
+                    slot, kNativeSelectCurrent,
+                    reinterpret_cast<std::uintptr_t>(
+                        &select_action_panel_item_vtable_thunk)) &&
+                installed;
+  }
+  return installed;
 }
 
 std::int32_t __fastcall draw_rich_edit_control_line(
@@ -237,6 +328,12 @@ std::int32_t __fastcall select_rich_edit_line(
 std::int32_t __fastcall dispatch_rich_edit_mouse_message(
     void* object, void*, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept {
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "rich-edit dispatch object=%p message=%08x", object,
+                 message);
+    std::fputc(10, stderr);
+    std::fflush(stderr);
+  }
   std::int32_t result = 0;
   if (message <= 0x20U) {
     if (message == 0x20U) return 0;
@@ -261,8 +358,20 @@ std::int32_t __fastcall dispatch_rich_edit_mouse_message(
   }
 
   if (result == 0) {
+    if (readable_native_diagnostic_enabled()) {
+      std::fprintf(stderr, "rich-edit dispatch base object=%p message=%08x",
+                   object, message);
+      std::fputc(10, stderr);
+      std::fflush(stderr);
+    }
     result = std::bit_cast<std::int32_t>(dispatch_vtable_u32x3_return_at(
         object, 0x04U, message, wparam, lparam));
+  }
+  if (readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "rich-edit dispatch return result=%d",
+                 static_cast<int>(result));
+    std::fputc(10, stderr);
+    std::fflush(stderr);
   }
   return result;
 }

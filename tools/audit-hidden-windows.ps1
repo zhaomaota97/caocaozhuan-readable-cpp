@@ -159,11 +159,17 @@ public static class CaoCaoWindowAudit {
                             GetClassLong(window, -26)));
                         EnumChildWindows(window,
                             delegate(IntPtr child, IntPtr unusedChild) {
+                                Rect childRect;
+                                GetWindowRect(child, out childRect);
                                 lines.Add(String.Format(
-                                    "  child={0} id={1} class={2} title={3} visible={4}",
+                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8}",
                                     child, GetDlgCtrlID(child),
                                     ClassName(child), Text(child),
-                                    IsWindowVisible(child)));
+                                    IsWindowVisible(child),
+                                    childRect.Left, childRect.Top,
+                                    childRect.Right, childRect.Bottom,
+                                    GetWindowLong(child, -16),
+                                    GetWindowLong(child, -20)));
                                 return true;
                             }, IntPtr.Zero);
                     }

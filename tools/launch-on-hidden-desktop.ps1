@@ -3,6 +3,8 @@ param(
     [string] $Executable,
     [string] $ArgumentsBase64,
     [string] $WorkingDirectory,
+    [string] $DesktopName,
+    [switch] $CreateDesktop,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]] $Arguments
 )
@@ -92,8 +94,11 @@ public static class HiddenDesktopLauncher {
     }
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr CreateDesktop(
-        string desktop, string device, IntPtr deviceMode,
+        string desktop, IntPtr device, IntPtr deviceMode,
         uint flags, uint access, IntPtr attributes);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr OpenDesktop(
+        string desktop, uint flags, bool inherit, uint access);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool CreateProcess(
         string application, string commandLine,
@@ -107,17 +112,23 @@ public static class HiddenDesktopLauncher {
     private static extern bool SetPriorityClass(IntPtr process, uint priorityClass);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr GetStdHandle(int handleType);
+    [DllImport("kernel32.dll")]
+    private static extern uint SetErrorMode(uint mode);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool SetHandleInformation(
         IntPtr handle, uint mask, uint flags);
     public static int Launch(
         string application, string commandLine,
-        string workingDirectory, string desktopName) {
-        IntPtr desktop = CreateDesktop(
-            desktopName, null, IntPtr.Zero, 0, GENERIC_ALL, IntPtr.Zero);
+        string workingDirectory, string desktopName,
+        bool createDesktop) {
+        IntPtr desktop = createDesktop
+            ? CreateDesktop(
+                desktopName, IntPtr.Zero, IntPtr.Zero, 0, GENERIC_ALL,
+                IntPtr.Zero)
+            : OpenDesktop(desktopName, 0, false, GENERIC_ALL);
         if (desktop == IntPtr.Zero) {
             throw new Win32Exception(
-                Marshal.GetLastWin32Error(), "CreateDesktop failed");
+                Marshal.GetLastWin32Error(), "Create or open desktop failed");
         }
         var startup = new STARTUPINFO();
         startup.cb = Marshal.SizeOf(typeof(STARTUPINFO));
@@ -133,11 +144,14 @@ public static class HiddenDesktopLauncher {
             startup.hStdError, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
         startup.dwFlags = (int) STARTF_USESTDHANDLES;
         PROCESS_INFORMATION process;
+        const uint silentErrors = 0x0001 | 0x0002 | 0x8000;
+        uint previousErrorMode = SetErrorMode(silentErrors);
         bool created = CreateProcess(
             application, commandLine, IntPtr.Zero, IntPtr.Zero,
             true, CREATE_NEW_PROCESS_GROUP | CREATE_UNICODE_ENVIRONMENT |
                 CREATE_NO_WINDOW, IntPtr.Zero, workingDirectory,
             ref startup, out process);
+        SetErrorMode(previousErrorMode);
         if (!created) {
             throw new Win32Exception(
                 Marshal.GetLastWin32Error(), "CreateProcess failed");
@@ -156,13 +170,17 @@ public static class HiddenDesktopLauncher {
 }
 '@
 
-$desktopName = 'CaoCaoBackground-' + [guid]::NewGuid().ToString('N')
+$createDesktop = $CreateDesktop -or [string]::IsNullOrEmpty($DesktopName)
+if ([string]::IsNullOrEmpty($DesktopName)) {
+    $DesktopName = 'CaoCaoBackground-' + [guid]::NewGuid().ToString('N')
+}
 $commandLine = @(
     ConvertTo-CommandLineArgument $resolvedExecutable
     $Arguments | ForEach-Object { ConvertTo-CommandLineArgument $_ }
 ) -join ' '
 $processId = [HiddenDesktopLauncher]::Launch(
-    $resolvedExecutable, $commandLine, $WorkingDirectory, $desktopName)
+    $resolvedExecutable, $commandLine, $WorkingDirectory, $DesktopName,
+    $createDesktop)
 Write-Output $processId
 [Console]::Out.Flush()
 Wait-Process -Id $processId -ErrorAction SilentlyContinue

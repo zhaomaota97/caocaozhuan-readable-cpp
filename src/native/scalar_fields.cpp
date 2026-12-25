@@ -1,7 +1,9 @@
 #include <caocao/native/scalar_fields.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -170,6 +172,14 @@ std::uint8_t increment_state_and_consume_byte(
     void* object) noexcept {
   store_u32(object, 0x08, load_u32(object, 0x08) + 1U);
   auto source = load_pointer(object, 0x0C);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "sequence-read object=%08lx source=%08lx "
+                   "vtable=%08lx\n", static_cast<unsigned long>(
+                       reinterpret_cast<std::uintptr_t>(object)),
+                   static_cast<unsigned long>(source),
+                   static_cast<unsigned long>(load_u32(object, 0x00)));
+      std::fflush(stderr);
+    }
   const auto value = load_u8(reinterpret_cast<const void*>(source), 0x00);
   store_pointer(object, 0x0C, source + 1U);
   return value;
