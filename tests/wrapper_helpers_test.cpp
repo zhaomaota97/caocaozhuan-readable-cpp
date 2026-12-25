@@ -337,6 +337,27 @@ int main() {
   expect_equal(cleared_globals.value_system_global_predicate, 0U);
   expect_equal(cleared_globals.value_global_state_snapshot_slot_10, 0U);
   expect_equal(cleared_globals.value_global_state_snapshot_slot_11, 0U);
+  clear_global_byte_initialize_global_slot_1();
+  clear_global_byte_initialize_global_slot_2();
+  clear_global_byte_initialize_global_slot_3();
+  clear_global_byte_initialize_global_slot_4();
+  clear_global_byte_initialize_global_slot_5();
+  clear_global_byte_initialize_global_slot_6();
+  clear_global_byte_initialize_global_slot_7();
+  clear_global_byte_initialize_global_slot_8();
+  clear_global_byte_initialize_global_slot_9();
+  clear_global_byte_initialize_global_slot_10();
+  const auto initialized_globals = global_state_snapshot();
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_16, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_17, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_19, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_20, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_21, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_22, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_23, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_24, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_25, 0U);
+  expect_equal(initialized_globals.value_global_state_snapshot_slot_26, 0U);
 
 #if !defined(_M_IX86)
   auto* native_handle_page = static_cast<std::uint8_t*>(::VirtualAlloc(

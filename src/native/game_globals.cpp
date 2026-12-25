@@ -108,6 +108,16 @@ constexpr std::uintptr_t kNativeFixedSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kNativeFixedOwnedHandle = 0x004AE4BCU;
 constexpr std::uintptr_t kNativeResourceModeState = 0x00492E20U;
 constexpr std::uintptr_t kNativePaletteHolder = 0x00492E08U;
+constexpr std::uintptr_t kNativeMapContainer = 0x004AE4A8U;
+constexpr std::uintptr_t kNativeUnitSpriteContainer = 0x004AAB80U;
+constexpr std::uintptr_t kNativeUnitTileContainer = 0x004AEB38U;
+constexpr std::uintptr_t kNativeActionBlockContainer = 0x004AAB68U;
+constexpr std::uintptr_t kNativeGridContainer = 0x004AF4A8U;
+constexpr std::uintptr_t kNativeImageContainer = 0x004AE4C8U;
+constexpr std::uintptr_t kNativeStreamContainer = 0x004AF490U;
+constexpr std::uintptr_t kNativeTextureContainer = 0x004AEB50U;
+constexpr std::uintptr_t kNativePrimaryBuffer = 0x004AF478U;
+constexpr std::uintptr_t kNativePanelBuffer = 0x004A1110U;
 constexpr std::uintptr_t kNativeConfigurationState = 0x004B0770U;
 constexpr std::uintptr_t kNativeAviMciDevice = 0x00497AE0U;
 constexpr std::uintptr_t kNativeAviCompletionFlag = 0x00497A90U;
@@ -1059,16 +1069,59 @@ std::uint32_t* fixed_global_sound_state() noexcept {
   return fixed_sound_storage().data();
 }
 
-void clear_global_byte_initialize_global_slot_1() noexcept { global_global_state_snapshot_slot_1 = 0; }
-void clear_global_byte_initialize_global_slot_2() noexcept { global_global_state_snapshot_slot_2 = 0; }
-void clear_global_byte_initialize_global_slot_3() noexcept { global_global_state_snapshot_slot_3 = 0; }
-void clear_global_byte_initialize_global_slot_4() noexcept { global_global_state_snapshot_slot_4 = 0; }
-void clear_global_byte_initialize_global_slot_5() noexcept { global_global_state_snapshot_slot_5 = 0; }
-void clear_global_byte_initialize_global_slot_6() noexcept { global_global_state_snapshot_slot_6 = 0; }
-void clear_global_byte_initialize_global_slot_7() noexcept { global_global_state_snapshot_slot_7 = 0; }
-void clear_global_byte_initialize_global_slot_8() noexcept { global_global_state_snapshot_slot_8 = 0; }
-void clear_global_byte_initialize_global_slot_9() noexcept { global_global_state_snapshot_slot_9 = 0; }
-void clear_global_byte_initialize_global_slot_10() noexcept { global_global_state_snapshot_slot_10 = 0; }
+namespace {
+
+void clear_fixed_container_state_byte(
+    std::uintptr_t native_address, std::uint8_t& fallback) noexcept {
+  if (native_image_is_mapped()) {
+    *reinterpret_cast<std::uint8_t*>(native_address + 0x10U) = 0;
+  } else {
+    fallback = 0;
+  }
+}
+
+}  // namespace
+
+void clear_global_byte_initialize_global_slot_1() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeMapContainer, global_global_state_snapshot_slot_1);
+}
+void clear_global_byte_initialize_global_slot_2() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeUnitSpriteContainer, global_global_state_snapshot_slot_2);
+}
+void clear_global_byte_initialize_global_slot_3() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeUnitTileContainer, global_global_state_snapshot_slot_3);
+}
+void clear_global_byte_initialize_global_slot_4() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeActionBlockContainer, global_global_state_snapshot_slot_4);
+}
+void clear_global_byte_initialize_global_slot_5() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeGridContainer, global_global_state_snapshot_slot_5);
+}
+void clear_global_byte_initialize_global_slot_6() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeImageContainer, global_global_state_snapshot_slot_6);
+}
+void clear_global_byte_initialize_global_slot_7() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeStreamContainer, global_global_state_snapshot_slot_7);
+}
+void clear_global_byte_initialize_global_slot_8() noexcept {
+  clear_fixed_container_state_byte(
+      kNativeTextureContainer, global_global_state_snapshot_slot_8);
+}
+void clear_global_byte_initialize_global_slot_9() noexcept {
+  clear_fixed_container_state_byte(
+      kNativePrimaryBuffer, global_global_state_snapshot_slot_9);
+}
+void clear_global_byte_initialize_global_slot_10() noexcept {
+  clear_fixed_container_state_byte(
+      kNativePanelBuffer, global_global_state_snapshot_slot_10);
+}
 
 std::uint32_t consume_global() noexcept {
   const bool was_set = global_consume_global != 0;

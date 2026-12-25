@@ -2,6 +2,7 @@
 
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/action_window_exit.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/native_object_wrappers.hpp>
 #include <caocao/native/object_table_lifecycles.hpp>
@@ -49,48 +50,44 @@ void invoke_thread_manager() noexcept {
 
 void empty_startup_callback() noexcept {}
 
-void clear_fixed_object_byte_at_10(std::uintptr_t address) noexcept {
-  (void)initialize_byte_10(reinterpret_cast<void*>(address));
-}
-
 void initialize_action_form_tile_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AE4A8U);
+  clear_global_byte_initialize_global_slot_1();
 }
 
 void initialize_unit_image_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AAB80U);
+  clear_global_byte_initialize_global_slot_2();
 }
 
 void initialize_map_resource_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AEB38U);
+  clear_global_byte_initialize_global_slot_3();
 }
 
 void initialize_block_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AAB68U);
+  clear_global_byte_initialize_global_slot_4();
 }
 
 void initialize_map_marker_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AF4A8U);
+  clear_global_byte_initialize_global_slot_5();
 }
 
 void initialize_action_image_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AE4C8U);
+  clear_global_byte_initialize_global_slot_6();
 }
 
 void initialize_scratch_image_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AF490U);
+  clear_global_byte_initialize_global_slot_7();
 }
 
 void initialize_texture_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AEB50U);
+  clear_global_byte_initialize_global_slot_8();
 }
 
 void initialize_geometry_texture_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004AF478U);
+  clear_global_byte_initialize_global_slot_9();
 }
 
 void initialize_overview_container() noexcept {
-  clear_fixed_object_byte_at_10(0x004A1110U);
+  clear_global_byte_initialize_global_slot_10();
 }
 
 LPTOP_LEVEL_EXCEPTION_FILTER previous_crt_exception_filter = nullptr;
