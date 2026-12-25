@@ -36,6 +36,31 @@ $isMuteAwareHost = [IO.Path]::GetFileName($resolvedExecutable) -match
 if ($isMuteAwareHost -and $GameArguments -notcontains '--mute') {
     $GameArguments += '--mute'
 }
+
+# Stop a music helper left behind by an earlier background run.
+$nativeDirectory = $resolvedWorkingDirectory
+for ($argumentIndex = 0; $argumentIndex -lt $GameArguments.Count;
+        ++$argumentIndex) {
+    if ($GameArguments[$argumentIndex] -eq '--native-dir' -and
+            $argumentIndex + 1 -lt $GameArguments.Count) {
+        $nativeDirectory = $GameArguments[$argumentIndex + 1]
+        break
+    }
+}
+if ([IO.Path]::IsPathRooted($nativeDirectory)) {
+    $musicHelperPath = Join-Path $nativeDirectory 'Mp3SERV.DAT'
+} else {
+    $musicHelperPath = Join-Path $resolvedWorkingDirectory,
+        (Join-Path $nativeDirectory 'Mp3SERV.DAT')
+}
+$musicHelperPath = [IO.Path]::GetFullPath($musicHelperPath)
+Get-CimInstance Win32_Process |
+    Where-Object { $_.Name -eq 'Mp3SERV.DAT' -and
+        $_.ExecutablePath -eq $musicHelperPath } |
+    ForEach-Object {
+        Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop
+    }
+
 $processName = [System.IO.Path]::GetFileNameWithoutExtension(
     $resolvedExecutable)
 Get-CimInstance Win32_Process -Filter "Name = '$processName.exe'" |
