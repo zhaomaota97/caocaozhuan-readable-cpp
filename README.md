@@ -4011,9 +4011,12 @@ Only CMake and a C++20 compiler are required for the portable baseline.
 
 ### Silent background launch
 
-`tools/run-desktop-background.ps1` starts the native reconstruction with a
-hidden console, redirects diagnostics, passes `--mute`, and applies a
-Windows audio-session mute as a second guard. `--mute` replaces the native
+`tools/run-desktop-background.ps1` starts the native reconstruction on an
+isolated, non-visible Windows desktop by default. Its main window and every
+later modal dialog therefore remain off the interactive desktop. It also
+passes `--mute`, applies a Windows audio-session mute, and keeps a window
+guard active as defence in depth. Use `-InteractiveDesktop` only when the
+window must be visible. `--mute` replaces the native
 `WINMM.dll` playback imports and every `koeicda.dll` import while the image
 import table is being bound, before the game can create an audio session.
 
