@@ -2,9 +2,12 @@
 
 #include <caocao/native/action_equipment_panel.hpp>
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_panel_runtime.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/item_card_text_metric.hpp>
 #include <caocao/native/record_validation.hpp>
+#include <caocao/native/styled_text_renderer.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <windows.h>
@@ -28,7 +31,13 @@ std::int32_t __stdcall default_get_client_rect(
 }
 
 void __fastcall default_paint_panel(
-    void*, void*, void*, const void*, const char*, std::uint32_t) noexcept {}
+    void* render_block, void* unused_edx, void* device_context,
+    const void* rectangle, const char* text, std::uint32_t mode) noexcept {
+  render_styled_text(
+      render_block, unused_edx, device_context,
+      reinterpret_cast<StyledTextRectangle*>(const_cast<void*>(rectangle)), text,
+      mode);
+}
 
 std::uint32_t __fastcall default_action_reach(
     void*, void*, std::int32_t) noexcept {
@@ -39,11 +48,14 @@ std::uint32_t __fastcall default_read_limit_field(void* object, void*) noexcept 
   return field_u32_default_movement_value(object);
 }
 
-void __fastcall default_process_draw_item(void*, void*, void*) noexcept {}
+void __fastcall default_process_draw_item(
+    void* object, void* unused_edx, void* draw_item) noexcept {
+  draw_action_panel_item(object, unused_edx, draw_item);
+}
 
 std::uint32_t __fastcall default_availability(
-    void*, void*, std::int32_t) noexcept {
-  return 0U;
+    void* object, void* unused_edx, std::int32_t action_index) noexcept {
+  return can_use_action(object, unused_edx, action_index);
 }
 
 std::uint32_t __fastcall default_lookup_identity(
@@ -61,11 +73,10 @@ void* __fastcall default_get_image_list(void* holder, void*) noexcept {
       field_u32_add_available_actions(holder)));
 }
 
-void __fastcall default_refresh_columns(void*, void*) noexcept {}
-
 std::uint32_t __fastcall default_virtual_width(
-    void*, void*, std::uint32_t) noexcept {
-  return 0U;
+    void* object, void* unused_edx, std::uint32_t index) noexcept {
+  return static_cast<std::uint32_t>(
+      measure_item_card_text_width(object, unused_edx, index));
 }
 
 std::uint8_t* __fastcall default_copy_string(
