@@ -117,7 +117,9 @@ keepAlive.push(currentPathReplacement, relativePathReplacement, createFile);
 
 const openFile = new NativeFunction(
     address(0x418f5c), 'uint', ['pointer', 'pointer', 'uint'], 'thiscall');
-keepAlive.push(openFile);
+const openOrCreateFile = new NativeFunction(
+    address(0x4190bb), 'uint', ['pointer', 'pointer'], 'thiscall');
+keepAlive.push(openFile, openOrCreateFile);
 
 function openSnapshot(vector) {
   current = vector;
@@ -132,16 +134,36 @@ function openSnapshot(vector) {
       ' final=' + hex8(holder.readU32()) + ' trace=' + trace;
 }
 
+function openOrCreateSnapshot(vector) {
+  current = vector;
+  current.nextHandle = 0;
+  current.handles = vector.handles;
+  trace = '';
+  const holder = Memory.alloc(4);
+  holder.writeU32(vector.initial_handle);
+  const filename = Memory.allocUtf8String(vector.filename);
+  const result = openOrCreateFile(holder, filename);
+  return 'kind=open-or-create name=' + vector.name + ' result=' + hex8(result) +
+      ' final=' + hex8(holder.readU32()) + ' trace=' + trace;
+}
+
 try {
-  const rows = [];
-  for (const vector of vectors.filter(value => value.kind !== 'open')) {
-    rows.push(helperSnapshot(vector));
+  const rows = new Array(vectors.length);
+  for (let index = 0; index < vectors.length; index += 1) {
+    const vector = vectors[index];
+    if (vector.kind !== 'open' && vector.kind !== 'open-or-create') {
+      rows[index] = helperSnapshot(vector);
+    }
   }
   Interceptor.replace(address(0x418ed4), currentPathReplacement);
   Interceptor.replace(address(0x418f06), relativePathReplacement);
   replaceIat(__IAT__['CreateFileA'], createFile);
-  for (const vector of vectors.filter(value => value.kind === 'open')) {
-    rows.push(openSnapshot(vector));
+  for (let index = 0; index < vectors.length; index += 1) {
+    const vector = vectors[index];
+    if (vector.kind === 'open') rows[index] = openSnapshot(vector);
+    else if (vector.kind === 'open-or-create') {
+      rows[index] = openOrCreateSnapshot(vector);
+    }
   }
   send({rows: rows, done: true});
 } catch (error) {
@@ -293,7 +315,7 @@ def main():
       'outputSha256': output_digest,
       'functions': [
           '0x004811A0', '0x00418E90', '0x00418ED4', '0x00418F06',
-          '0x00418F5C'],
+          '0x00418F5C', '0x004190BB'],
   }
   if args.output:
     args.output.parent.mkdir(parents=True, exist_ok=True)

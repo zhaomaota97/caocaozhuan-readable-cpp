@@ -1,6 +1,7 @@
 #include <caocao/native/file_open.hpp>
 
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -20,6 +21,7 @@ constexpr std::uint32_t kOpenAlways = 4U;
 constexpr std::uint32_t kReadWriteAccess = 0xC0000000U;
 constexpr std::uint32_t kFlagsAndAttributes = 0x80U;
 constexpr std::uint32_t kLastRetryIndex = 5U;
+constexpr std::uintptr_t kNativeGamePathBuffer = 0x00496E28U;
 
 std::array<char, 0x1000> game_path_storage{};
 constexpr char kPathSeparator[] = {static_cast<char>(0x5C), 0};
@@ -119,6 +121,9 @@ char* __cdecl append_zero_string_build_game_path(
 }
 
 char* game_path_buffer() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<char*>(kNativeGamePathBuffer);
+  }
   return game_path_storage.data();
 }
 
