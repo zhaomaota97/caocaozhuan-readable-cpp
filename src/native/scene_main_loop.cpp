@@ -1,50 +1,46 @@
 #include <caocao/native/scene_main_loop.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_status.hpp>
+#include <caocao/native/menu_state.hpp>
+#include <caocao/native/mouse_input.hpp>
+#include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/scene_resource_refresh.hpp>
+#include <caocao/native/scene_status_selection_update.hpp>
+#include <caocao/native/scene_transition_update.hpp>
+#include <caocao/native/status_record_cursor_selection.hpp>
+#include <caocao/native/status_records.hpp>
+#include <caocao/native/status_render.hpp>
+#include <caocao/native/timing_wait.hpp>
+#include <caocao/native/window_scrollbar.hpp>
+
 namespace caocao::native {
 namespace {
 
-std::uint32_t scene_mode_storage = 0U;
-std::uint32_t transition_storage = 0U;
-
-void __cdecl default_entry() noexcept {}
-
-std::uint8_t __fastcall default_read_input(void*, void*) noexcept {
-  return 0U;
-}
-
-void __fastcall default_submit_input(void*, void*, std::uint32_t) noexcept {}
-
-void __fastcall default_prepare_scene(void*, void*) noexcept {}
-
-std::uint32_t __cdecl default_query_mode() noexcept {
-  return 0U;
-}
-
-std::uint32_t __cdecl default_update_scene() noexcept {
-  return 0U;
-}
-
-void __cdecl default_set_window_state(std::uint32_t,
-                                      std::uint32_t) noexcept {}
+auto* const kNativeSceneMode = reinterpret_cast<volatile std::uint32_t*>(
+    static_cast<std::uintptr_t>(0x004af4bcu));
+auto* const kNativeTransitionState =
+    reinterpret_cast<volatile std::uint32_t*>(
+        static_cast<std::uintptr_t>(0x004abf9cu));
 
 const SceneMainLoopDependencies kDefaultDependencies = {
-    &default_entry,
-    &default_read_input,
-    &default_submit_input,
-    &default_prepare_scene,
-    &default_query_mode,
-    &default_entry,
-    &default_entry,
-    &default_update_scene,
-    &default_entry,
-    &default_entry,
-    &default_entry,
-    &default_entry,
-    &default_entry,
-    &default_set_window_state,
-    &default_entry,
-    &scene_mode_storage,
-    &transition_storage,
+    &update_selected_game_menu_state_menu_state_slot_1,
+    &read_native_scene_input,
+    &submit_native_scene_input,
+    &prepare_native_scene_frame,
+    &cursor_interaction_code,
+    &refresh_status_record_under_cursor,
+    &refresh_scene_resource,
+    &update_native_scene_frame,
+    &maintain_status_records,
+    &reduce_status_word_table,
+    &retain_render_frame,
+    &draw_status_map_layer,
+    &release_render_frame,
+    &apply_native_scene_window_transition,
+    &wait_for_timing,
+    kNativeSceneMode,
+    kNativeTransitionState,
 };
 
 SceneMainLoopDependencies dependencies = kDefaultDependencies;
@@ -57,6 +53,35 @@ SceneMainLoopDependencies& scene_main_loop_dependencies() noexcept {
 
 void reset_scene_main_loop_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint8_t __fastcall read_native_scene_input(
+    void* object, void* unused_edx) noexcept {
+  (void)unused_edx;
+  return field_u8_default_source_target_index(object);
+}
+
+void __fastcall submit_native_scene_input(
+    void* timing, void* unused_edx, std::uint32_t amount) noexcept {
+  (void)unused_edx;
+  set_timing_deadline_default_set_deadline(timing, nullptr, amount);
+}
+
+void __fastcall prepare_native_scene_frame(
+    void* tracker, void* unused_edx) noexcept {
+  poll_scrollbar_cursor(tracker, unused_edx);
+}
+
+std::uint32_t __cdecl update_native_scene_frame() noexcept {
+  refresh_scene_status_selection();
+  return 0U;
+}
+
+void __cdecl apply_native_scene_window_transition(
+    std::uint32_t mode, std::uint32_t value) noexcept {
+  (void)dispatch_scene_transition_update(
+      static_cast<std::uint16_t>(mode),
+      static_cast<std::uint16_t>(value));
 }
 
 std::uint32_t __cdecl run_scene_main_loop() noexcept {

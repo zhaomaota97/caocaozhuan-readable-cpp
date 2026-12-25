@@ -1,33 +1,25 @@
 #include <caocao/native/scene_state_dispatch.hpp>
 
+#include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/runtime_world_reset.hpp>
+#include <caocao/native/scene_main_loop.hpp>
+#include <caocao/native/win32_image_wrappers.hpp>
+
 namespace caocao::native {
 namespace {
 
-std::uint32_t scene_flags_storage = 0U;
-std::uint32_t window_storage = 0U;
-
-std::uint32_t __cdecl default_query_mode() noexcept {
-  return 0U;
-}
-
-void __cdecl default_prepare_scene() noexcept {}
-
-std::uint32_t __cdecl default_update_scene() noexcept {
-  return 0U;
-}
-
-std::uint32_t __stdcall default_show_window(
-    std::uint32_t, std::int32_t) noexcept {
-  return 0U;
-}
+auto* const kNativeSceneFlags = reinterpret_cast<std::uint32_t*>(
+    static_cast<std::uintptr_t>(0x004abf9cu));
+auto* const kNativeMainWindow = reinterpret_cast<std::uint32_t*>(
+    static_cast<std::uintptr_t>(0x004b7508u));
 
 const SceneStateDispatchDependencies kDefaultDependencies = {
-    &default_query_mode,
-    &default_prepare_scene,
-    &default_update_scene,
-    &default_show_window,
-    &scene_flags_storage,
-    &window_storage,
+    &query_native_scene_state_mode,
+    &reset_runtime_world,
+    &run_scene_main_loop,
+    &show_native_scene_state_window,
+    kNativeSceneFlags,
+    kNativeMainWindow,
 };
 
 SceneStateDispatchDependencies dependencies = kDefaultDependencies;
@@ -40,6 +32,18 @@ SceneStateDispatchDependencies& scene_state_dispatch_dependencies() noexcept {
 
 void reset_scene_state_dispatch_dependencies() noexcept {
   dependencies = kDefaultDependencies;
+}
+
+std::uint32_t __cdecl query_native_scene_state_mode() noexcept {
+  return first_byte(reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(0x004ac63cu)));
+}
+
+std::uint32_t __stdcall show_native_scene_state_window(
+    std::uint32_t window, std::int32_t command) noexcept {
+  return static_cast<std::uint32_t>(get_show_window_entry()(
+      reinterpret_cast<void*>(static_cast<std::uintptr_t>(window)),
+      command));
 }
 
 std::uint32_t __cdecl dispatch_scene_state() noexcept {

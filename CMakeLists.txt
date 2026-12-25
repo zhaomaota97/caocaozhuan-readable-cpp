@@ -4919,6 +4919,12 @@ if(BUILD_TESTING)
   target_link_libraries(scene_main_loop_probe PRIVATE caocao_core)
   target_include_directories(scene_main_loop_probe PRIVATE tests/support)
 
+  add_executable(scene_runtime_defaults_test
+    tests/scene_runtime_defaults_test.cpp)
+  target_link_libraries(scene_runtime_defaults_test PRIVATE caocao_core)
+  add_test(NAME scene_runtime_defaults
+    COMMAND scene_runtime_defaults_test)
+
   add_executable(scene_resource_selection_probe
     tests/support/scene_resource_selection_probe.cpp)
   target_link_libraries(scene_resource_selection_probe PRIVATE caocao_core)

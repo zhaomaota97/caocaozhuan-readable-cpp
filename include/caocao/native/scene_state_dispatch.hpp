@@ -22,6 +22,10 @@ struct SceneStateDispatchDependencies {
 SceneStateDispatchDependencies& scene_state_dispatch_dependencies() noexcept;
 void reset_scene_state_dispatch_dependencies() noexcept;
 
+std::uint32_t __cdecl query_native_scene_state_mode() noexcept;
+std::uint32_t __stdcall show_native_scene_state_window(
+    std::uint32_t window, std::int32_t command) noexcept;
+
 // When the low byte of the queried mode is two, prepare and update the scene,
 // hide the native window when bit three of the low result word is set, and
 // return that low word with the raw dependency EAX high word. Otherwise return

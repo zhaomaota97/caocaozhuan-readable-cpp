@@ -36,6 +36,18 @@ struct SceneMainLoopDependencies {
 SceneMainLoopDependencies& scene_main_loop_dependencies() noexcept;
 void reset_scene_main_loop_dependencies() noexcept;
 
+// Production bridges from the recovered callback ABI to the readable helper
+// implementations used by the native scene loop.
+std::uint8_t __fastcall read_native_scene_input(void* object,
+                                                void* unused_edx) noexcept;
+void __fastcall submit_native_scene_input(
+    void* timing, void* unused_edx, std::uint32_t amount) noexcept;
+void __fastcall prepare_native_scene_frame(
+    void* tracker, void* unused_edx) noexcept;
+std::uint32_t __cdecl update_native_scene_frame() noexcept;
+void __cdecl apply_native_scene_window_transition(
+    std::uint32_t mode, std::uint32_t value) noexcept;
+
 // Run the native scene loop. Each pass consumes one low input byte, clears the
 // transition dword, prepares and refreshes the scene, runs the update callback,
 // and stops before rendering when transition bits 0x6E are set. A full pass
