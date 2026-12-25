@@ -4,6 +4,9 @@
 #include <caocao/native/action_record_variant.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/map_camera_origin_motion.hpp>
+#include <caocao/native/map_outline.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
@@ -21,17 +24,14 @@ constexpr std::uintptr_t kIncrementRecord = 0x004B3D08U;
 constexpr std::uint32_t kUnitStride = 0x24U;
 constexpr std::uint32_t kItemStride = 0x46U;
 
-void __fastcall unavailable_configure(
+void __fastcall configure_action_panel_map(
     void* map, void*, std::uint8_t x, std::uint8_t y) noexcept {
-  (void)map;
-  (void)x;
-  (void)y;
+  set_map_origin(map, nullptr, x, y);
 }
 
-void __fastcall unavailable_cursor(
+void __fastcall update_action_panel_cursor(
     void* map, void*, const std::uint8_t* coordinate) noexcept {
-  (void)map;
-  (void)coordinate;
+  resolve_map_cursor(map, nullptr, coordinate);
 }
 
 std::uint32_t __fastcall default_mask(
@@ -53,31 +53,28 @@ std::uint8_t __fastcall default_variant(
   return action_record_variant(action_record, nullptr);
 }
 
-void __fastcall unavailable_display(
+void __fastcall display_action_panel_outline(
     void* map, void*, std::uint16_t coordinate, std::uint8_t value,
     std::uint32_t selection) noexcept {
-  (void)map;
-  (void)coordinate;
-  (void)value;
-  (void)selection;
+  set_map_outline(
+      static_cast<MapOutlineState*>(map), nullptr, coordinate, value,
+      selection);
 }
 
 void __fastcall default_refresh_state(void* map, void*) noexcept {
   refresh_map_state(map, nullptr);
 }
 
-void __fastcall unavailable_align(
+void __fastcall align_action_panel_map(
     void* map, void*, std::uint32_t unit_index,
     std::uint32_t selection) noexcept {
-  (void)map;
-  (void)unit_index;
-  (void)selection;
+  align_camera_to_unit(map, nullptr, unit_index, selection);
 }
 
-void __fastcall unavailable_select(
+void __fastcall select_action_panel_unit(
     void* map, void*, std::uint8_t unit_index) noexcept {
-  (void)map;
-  (void)unit_index;
+  mark_unit_outline(
+      static_cast<MapOutlineState*>(map), nullptr, unit_index);
 }
 
 void __fastcall default_render(
@@ -103,7 +100,9 @@ void __cdecl default_delay(std::int32_t iterations) noexcept {
   run_cursor_hold_iterations(iterations);
 }
 
-void __fastcall unavailable_close(void* map, void*) noexcept { (void)map; }
+void __fastcall close_action_panel_map(void* map, void*) noexcept {
+  prepare_map_origin_motion(map, nullptr);
+}
 
 std::uint8_t __fastcall default_item_value(
     const void* item_record, void*) noexcept {
@@ -116,22 +115,22 @@ std::uint8_t __cdecl default_selected_mode(
 }
 
 constexpr ActionPanelUpdateDependencies kDefaultDependencies = {
-    &unavailable_configure,
-    &unavailable_cursor,
+    &configure_action_panel_map,
+    &update_action_panel_cursor,
     &default_mask,
     &default_reset,
     &default_store,
     &default_variant,
-    &unavailable_display,
+    &display_action_panel_outline,
     &default_refresh_state,
-    &unavailable_align,
-    &unavailable_select,
+    &align_action_panel_map,
+    &select_action_panel_unit,
     &default_render,
     &default_increment,
     &default_refresh_region,
     &default_cursor_code,
     &default_delay,
-    &unavailable_close,
+    &close_action_panel_map,
     &default_item_value,
     &default_selected_mode,
 };
