@@ -1,5 +1,7 @@
 #include <caocao/native/autodll_locks.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <cstdlib>
 
 #ifndef NOMINMAX
@@ -14,8 +16,53 @@ struct alignas(8) AutoDllLockStorage {
   std::uint8_t bytes[0x18];
 };
 
+constexpr std::uintptr_t kNativeFlsIndex = 0x10009068U;
+constexpr std::uintptr_t kNativeLockTable = 0x100091C0U;
+constexpr std::uintptr_t kNativeHeapType = 0x1000A138U;
+constexpr std::uintptr_t kNativeSectionStorage = 0x1000A2A0U;
+constexpr std::uintptr_t kNativeInitializeCriticalSection = 0x1000A408U;
+
 AutoDllLockState default_state{};
 std::int32_t default_fls_index = -1;
+
+AutoDllLockTableEntry& lock_entry(
+    AutoDllLockState* state, std::size_t index) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<AutoDllLockTableEntry*>(
+        kNativeLockTable + index * sizeof(AutoDllLockTableEntry));
+  }
+  return state->entries[index];
+}
+
+std::uint8_t* lock_storage(
+    AutoDllLockState* state, std::size_t index) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeSectionStorage + index * 0x18U);
+  }
+  return state->section_storage[index].data();
+}
+
+std::uint32_t& heap_type_value(AutoDllLockState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeHeapType);
+  }
+  return state->heap_type;
+}
+
+std::uintptr_t& initialize_critical_section_cache(
+    AutoDllLockState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uintptr_t*>(kNativeInitializeCriticalSection);
+  }
+  return state->resolved_initialize_critical_section;
+}
+
+std::int32_t& fls_index_value(std::int32_t* configured) noexcept {
+  if (configured == &default_fls_index && native_image_is_mapped()) {
+    return *reinterpret_cast<std::int32_t*>(kNativeFlsIndex);
+  }
+  return *configured;
+}
 
 void __stdcall default_enter_critical_section(void* section) noexcept {
   ::EnterCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
@@ -112,11 +159,13 @@ AutoDllLockDependencies& autodll_lock_dependencies() noexcept {
 }
 
 void reset_autodll_lock_dependencies() noexcept {
-  default_state.entries.fill(AutoDllLockTableEntry{});
-  for (auto& storage : default_state.section_storage) storage.fill(0);
-  default_state.heap_type = 0;
-  default_state.resolved_initialize_critical_section = 0;
-  default_fls_index = -1;
+  if (!native_image_is_mapped()) {
+    default_state.entries.fill(AutoDllLockTableEntry{});
+    for (auto& storage : default_state.section_storage) storage.fill(0);
+    default_state.heap_type = 0;
+    default_state.resolved_initialize_critical_section = 0;
+    default_fls_index = -1;
+  }
   dependencies = kDefaultDependencies;
 }
 
@@ -128,8 +177,7 @@ std::uint32_t __stdcall initialize_autodll_critical_section_without_spin(
 
 std::uint32_t __cdecl initialize_autodll_lock_slot(
     std::uint32_t index) noexcept {
-  auto& state = *dependencies.state;
-  auto& entry = state.entries[index];
+  auto& entry = lock_entry(dependencies.state, index);
   if (entry.section != nullptr) return 1;
 
   auto* allocation = static_cast<AutoDllLockStorage*>(
@@ -157,7 +205,7 @@ std::uint32_t __cdecl initialize_autodll_lock_slot(
 }
 
 void __cdecl acquire_autodll_lock(std::uint32_t index) noexcept {
-  auto& entry = dependencies.state->entries[index];
+  auto& entry = lock_entry(dependencies.state, index);
   if (entry.section == nullptr && initialize_autodll_lock_slot(index) == 0) {
     dependencies.invalid_parameter(17);
   }
@@ -170,7 +218,7 @@ void acquire_autodll_lock_8() noexcept {
 
 void __cdecl release_autodll_lock(std::uint32_t index) noexcept {
   dependencies.leave_critical_section(
-      dependencies.state->entries[index].section);
+      lock_entry(dependencies.state, index).section);
 }
 
 std::uint32_t __stdcall
@@ -181,10 +229,9 @@ initialize_autodll_critical_section_and_spin_count(
       "InitializeCriticalSectionAndSpinCount";
   constexpr std::uint32_t kNoMemory = 0xC0000017U;
 
-  auto& resolved =
-      dependencies.state->resolved_initialize_critical_section;
+  auto& resolved = initialize_critical_section_cache(dependencies.state);
   if (resolved == 0U) {
-    if (dependencies.state->heap_type != 1U) {
+    if (heap_type_value(dependencies.state) != 1U) {
       const auto module = dependencies.get_module_handle(kKernel32DllName);
       if (module != 0U) {
         resolved = dependencies.get_proc_address(module, kInitializeName);
@@ -211,10 +258,10 @@ initialize_autodll_critical_section_and_spin_count(
 std::uint32_t initialize_autodll_lock_table() noexcept {
   auto& state = *dependencies.state;
   std::size_t storage_index = 0;
-  for (auto& entry : state.entries) {
+  for (std::size_t index = 0; index < state.entries.size(); ++index) {
+    auto& entry = lock_entry(&state, index);
     if (entry.flags != 1) continue;
-    auto& storage = state.section_storage[storage_index++];
-    entry.section = storage.data();
+    entry.section = lock_storage(&state, storage_index++);
     if (dependencies.initialize_critical_section(entry.section, 0xFA0U) == 0) {
       entry.section = nullptr;
       return 0;
@@ -225,23 +272,26 @@ std::uint32_t initialize_autodll_lock_table() noexcept {
 
 void destroy_autodll_lock_table() noexcept {
   auto& state = *dependencies.state;
-  for (auto& entry : state.entries) {
+  for (std::size_t index = 0; index < state.entries.size(); ++index) {
+    auto& entry = lock_entry(&state, index);
     if (entry.section == nullptr || entry.flags == 1) continue;
     dependencies.delete_critical_section(entry.section);
     dependencies.free_lock_storage(entry.section);
     entry.section = nullptr;
   }
-  for (auto& entry : state.entries) {
+  for (std::size_t index = 0; index < state.entries.size(); ++index) {
+    auto& entry = lock_entry(&state, index);
     if (entry.section == nullptr || entry.flags != 1) continue;
     dependencies.delete_critical_section(entry.section);
   }
 }
 
 void terminate_autodll_thread_state() noexcept {
-  const auto index = *dependencies.fls_index;
+  auto& fls_index = fls_index_value(dependencies.fls_index);
+  const auto index = fls_index;
   if (index != -1) {
     dependencies.free_fls(static_cast<std::uint32_t>(index));
-    *dependencies.fls_index = -1;
+    fls_index = -1;
   }
   destroy_autodll_lock_table();
 }
