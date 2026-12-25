@@ -3,6 +3,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/fixed_exit_registrations.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -24,17 +25,49 @@ constexpr std::size_t kObjectCount = 0x80;
 constexpr std::size_t kObjectStorageCount = 0x81;
 constexpr std::size_t kObjectStride = 0x40;
 
-std::array<std::uint8_t, kSlotCount> state_bytes{};
-std::array<std::uint8_t, kSlotCount> age_bytes{};
+std::array<std::uint8_t, kSlotCount> private_state_bytes{};
+std::array<std::uint8_t, kSlotCount> private_age_bytes{};
 std::array<std::uint8_t, kObjectStorageCount * kObjectStride>
-    objects_game_status_snapshot{};
+    private_objects_game_status{};
 std::array<std::uint16_t, kObjectCount> selected_object_offsets{};
-std::uint16_t selected_word = 0xffffU;
+std::uint16_t private_selected_word = 0xffffU;
 std::uint16_t cursor_word = 0xffffU;
 std::uint16_t status_mode = 0x00ffU;
 std::uint16_t direction_word = 0U;
 std::array<std::uint32_t, 2> coordinates_game_status_snapshot{};
 StatusWordTable status_words{};
+
+std::array<std::uint8_t, kSlotCount>& state_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, kSlotCount>*>(
+        kStateBase);
+  }
+  return private_state_bytes;
+}
+
+std::array<std::uint8_t, kSlotCount>& age_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, kSlotCount>*>(
+        kAgeBase);
+  }
+  return private_age_bytes;
+}
+
+std::array<std::uint8_t, kObjectStorageCount * kObjectStride>&
+object_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<
+        std::uint8_t, kObjectStorageCount * kObjectStride>*>(kObjectBase);
+  }
+  return private_objects_game_status;
+}
+
+std::uint16_t& selected_word_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint16_t*>(kSelectedWordAddress);
+  }
+  return private_selected_word;
+}
 
 bool overlaps(std::uint32_t base, std::size_t size, std::uint32_t address,
               std::size_t width) noexcept {
@@ -62,17 +95,17 @@ ObjectDestructor trivial_object_destructor() noexcept {
 void age_game_status_slots(std::uint32_t target_slot) noexcept {
   for (std::uint16_t index = 0; index < kSlotCount; ++index) {
     if (static_cast<std::uint32_t>(index) == target_slot) {
-      age_bytes[index] = 0;
-    } else if (state_bytes[index] != 0xffU &&
-               age_bytes[index] != 0xffU) {
-      ++age_bytes[index];
+      age_storage()[index] = 0;
+    } else if (state_storage()[index] != 0xffU &&
+               age_storage()[index] != 0xffU) {
+      ++age_storage()[index];
     }
   }
 }
 
 void reset_game_status_objects() noexcept {
   for (std::size_t index = 0; index < kObjectCount; ++index) {
-    auto* object = objects_game_status_snapshot.data() + index * kObjectStride;
+    auto* object = object_storage().data() + index * kObjectStride;
     clear_word_reset_game_status_objects(object);
     store_u16_reset_game_status_objects(object, 0);
     store_u32_reset_game_status_objects(object, 0);
@@ -80,10 +113,10 @@ void reset_game_status_objects() noexcept {
 }
 
 void reset_game_status() noexcept {
-  fill_byte(state_bytes.data(), kSlotCount, 0xffU);
-  fill_byte(age_bytes.data(), kSlotCount, 0U);
+  fill_byte(state_storage().data(), kSlotCount, 0xffU);
+  fill_byte(age_storage().data(), kSlotCount, 0U);
   reset_game_status_objects();
-  selected_word = 0xffffU;
+  selected_word_storage() = 0xffffU;
 }
 
 void* __fastcall status_record_constructor(
@@ -113,14 +146,14 @@ void* __fastcall status_record_constructor(
 
 void initialize_status_record_objects() noexcept {
   construct_object_range_forward(
-      objects_game_status_snapshot.data(), kObjectStride,
+      object_storage().data(), kObjectStride,
       static_cast<std::int32_t>(kObjectStorageCount),
       &status_record_constructor, trivial_object_destructor());
 }
 
 void destroy_status_record_objects() noexcept {
   destroy_object_range_reverse_default_destroy_action_objects(
-      objects_game_status_snapshot.data(), kObjectStride,
+      object_storage().data(), kObjectStride,
       static_cast<std::int32_t>(kObjectStorageCount),
       trivial_object_destructor());
 }
@@ -139,9 +172,9 @@ std::uint16_t select_highest_status_slot() noexcept {
   std::uint16_t selected = 0;
   std::uint8_t highest_age = 0;
   for (std::uint16_t index = 0; index < kSlotCount; ++index) {
-    if (state_bytes[index] != 0xffU &&
-        age_bytes[index] > highest_age) {
-      highest_age = age_bytes[index];
+    if (state_storage()[index] != 0xffU &&
+        age_storage()[index] > highest_age) {
+      highest_age = age_storage()[index];
       selected = index;
     }
   }
@@ -152,7 +185,7 @@ void select_status_objects() noexcept {
   selected_object_offsets.fill(0U);
   std::uint16_t count = 0;
   for (std::uint16_t index = 0; index < kObjectCount; ++index) {
-    auto* object = objects_game_status_snapshot.data() + index * kObjectStride;
+    auto* object = object_storage().data() + index * kObjectStride;
     if ((field_u16_select_status_objects(object) & 0x8001U) == 0x8001U) {
       selected_object_offsets[count++] =
           static_cast<std::uint16_t>(index * kObjectStride);
@@ -166,7 +199,7 @@ void sort_status_objects() noexcept {
       selected_status_object_count(), kObjectCount);
   for (std::size_t index = 0; index < count; ++index) {
     const auto offset = selected_object_offsets[index];
-    auto* object = objects_game_status_snapshot.data() + offset;
+    auto* object = object_storage().data() + offset;
     store_u16_sort_status_objects(
         object, static_cast<std::uint16_t>(
                     field_u16_sort_status_objects_slot_4(object) + 0x10U));
@@ -174,7 +207,7 @@ void sort_status_objects() noexcept {
 
   for (std::size_t index = 0; index < count; ++index) {
     auto current_offset = selected_object_offsets[index];
-    auto* current = objects_game_status_snapshot.data() + current_offset;
+    auto* current = object_storage().data() + current_offset;
     auto current_score = triangle_table_value(
         static_cast<std::size_t>(field_u16_sort_status_objects_slot_3(current)) * 100U +
         field_u16_sort_status_objects_slot_1(current));
@@ -182,7 +215,7 @@ void sort_status_objects() noexcept {
          candidate_index < count; ++candidate_index) {
       const auto candidate_offset =
           selected_object_offsets[candidate_index];
-      auto* candidate = objects_game_status_snapshot.data() + candidate_offset;
+      auto* candidate = object_storage().data() + candidate_offset;
       const auto candidate_score = triangle_table_value(
           static_cast<std::size_t>(field_u16_sort_status_objects_slot_3(candidate)) * 100U +
           field_u16_sort_status_objects_slot_1(candidate));
@@ -207,23 +240,23 @@ void* selected_status_object(std::uint16_t index) noexcept {
     return nullptr;
   }
   const auto offset = selected_object_offsets[index];
-  if (offset >= objects_game_status_snapshot.size()) return nullptr;
-  return objects_game_status_snapshot.data() + offset;
+  if (offset >= object_storage().size()) return nullptr;
+  return object_storage().data() + offset;
 }
 
 void* status_record_object(std::uint16_t index) noexcept {
   if (index >= kObjectCount) return nullptr;
-  return objects_game_status_snapshot.data() +
+  return object_storage().data() +
       static_cast<std::size_t>(index) * kObjectStride;
 }
 
 void* status_record_end() noexcept {
-  return objects_game_status_snapshot.data() + kObjectCount * kObjectStride;
+  return object_storage().data() + kObjectCount * kObjectStride;
 }
 
 std::uint32_t status_record_index(const void* record) noexcept {
   const auto address = reinterpret_cast<std::uintptr_t>(record);
-  const auto base = reinterpret_cast<std::uintptr_t>(objects_game_status_snapshot.data());
+  const auto base = reinterpret_cast<std::uintptr_t>(object_storage().data());
   const auto difference = static_cast<std::int32_t>(address - base);
   return static_cast<std::uint32_t>(difference >> 6);
 }
@@ -239,7 +272,7 @@ std::uint32_t* status_record_coordinates_build_status_path() noexcept {
 
 void set_selected_status_record_word(
     std::uint16_t value) noexcept {
-  selected_word = value;
+  selected_word_storage() = value;
 }
 
 std::uint16_t status_record_cursor() noexcept {
@@ -263,7 +296,7 @@ void set_status_direction_word(std::uint16_t value) noexcept {
 }
 
 std::uint8_t* status_sentinel_object() noexcept {
-  return objects_game_status_snapshot.data() + kObjectCount * kObjectStride;
+  return object_storage().data() + kObjectCount * kObjectStride;
 }
 
 void reduce_status_word_table() noexcept {
@@ -274,24 +307,24 @@ void reduce_status_word_table() noexcept {
 
 void set_game_status_state_byte(
     std::uint16_t slot, std::uint8_t value) noexcept {
-  if (slot < state_bytes.size()) {
-    state_bytes[slot] = value;
+  if (slot < state_storage().size()) {
+    state_storage()[slot] = value;
   }
 }
 
 GameStatusSnapshot game_status_snapshot() noexcept {
   GameStatusSnapshot snapshot{};
-  snapshot.state_bytes = state_bytes;
-  snapshot.age_bytes = age_bytes;
-  std::copy_n(objects_game_status_snapshot.data(), snapshot.objects_game_status_snapshot.size(),
+  snapshot.state_bytes = state_storage();
+  snapshot.age_bytes = age_storage();
+  std::copy_n(object_storage().data(), snapshot.objects_game_status_snapshot.size(),
               snapshot.objects_game_status_snapshot.data());
   std::copy_n(
-      objects_game_status_snapshot.data() + snapshot.objects_game_status_snapshot.size(),
+      object_storage().data() + snapshot.objects_game_status_snapshot.size(),
       snapshot.sentinel_object.size(),
       snapshot.sentinel_object.data());
   snapshot.selected_object_offsets =
       selected_object_offsets;
-  snapshot.selected_word = selected_word;
+  snapshot.selected_word = selected_word_storage();
   snapshot.status_mode = status_mode;
   snapshot.direction_word = direction_word;
   snapshot.coordinate_x =
@@ -314,26 +347,26 @@ void seed_differential_status_word_table() noexcept {
 
 void set_differential_game_status_value(std::uint32_t address,
                                         std::uint32_t value) noexcept {
-  if (overlaps(kStateBase, state_bytes.size(), address,
+  if (overlaps(kStateBase, state_storage().size(), address,
                sizeof(value))) {
     const auto offset = static_cast<std::size_t>(address - kStateBase);
-    std::memcpy(state_bytes.data() + offset, &value, sizeof(value));
+    std::memcpy(state_storage().data() + offset, &value, sizeof(value));
     return;
   }
-  if (overlaps(kAgeBase, age_bytes.size(), address, sizeof(value))) {
+  if (overlaps(kAgeBase, age_storage().size(), address, sizeof(value))) {
     const auto offset = static_cast<std::size_t>(address - kAgeBase);
-    std::memcpy(age_bytes.data() + offset, &value, sizeof(value));
+    std::memcpy(age_storage().data() + offset, &value, sizeof(value));
     return;
   }
-  if (overlaps(kObjectBase, objects_game_status_snapshot.size(), address,
+  if (overlaps(kObjectBase, object_storage().size(), address,
                sizeof(value))) {
     const auto offset = static_cast<std::size_t>(address - kObjectBase);
-    std::memcpy(objects_game_status_snapshot.data() + offset, &value, sizeof(value));
+    std::memcpy(object_storage().data() + offset, &value, sizeof(value));
     return;
   }
   if (address == kSelectedWordAddress) {
     const auto word = static_cast<std::uint16_t>(value);
-    std::memcpy(&selected_word, &word, sizeof(word));
+    std::memcpy(&selected_word_storage(), &word, sizeof(word));
     return;
   }
   if (address == 0x00498078U) {
@@ -357,14 +390,14 @@ void set_differential_game_status_value(std::uint32_t address,
 
 void set_differential_game_status_word(std::uint32_t address,
                                        std::uint16_t value) noexcept {
-  if (overlaps(kObjectBase, objects_game_status_snapshot.size(), address,
+  if (overlaps(kObjectBase, object_storage().size(), address,
                sizeof(value))) {
     const auto offset = static_cast<std::size_t>(address - kObjectBase);
-    std::memcpy(objects_game_status_snapshot.data() + offset, &value, sizeof(value));
+    std::memcpy(object_storage().data() + offset, &value, sizeof(value));
     return;
   }
   if (address == kSelectedWordAddress) {
-    selected_word = value;
+    selected_word_storage() = value;
     return;
   }
   if (address == 0x00498078U) {
@@ -378,16 +411,16 @@ void set_differential_game_status_word(std::uint32_t address,
 
 void set_differential_game_status_byte(std::uint32_t address,
                                        std::uint8_t value) noexcept {
-  if (overlaps(kStateBase, state_bytes.size(), address, sizeof(value))) {
-    state_bytes[address - kStateBase] = value;
+  if (overlaps(kStateBase, state_storage().size(), address, sizeof(value))) {
+    state_storage()[address - kStateBase] = value;
     return;
   }
-  if (overlaps(kAgeBase, age_bytes.size(), address, sizeof(value))) {
-    age_bytes[address - kAgeBase] = value;
+  if (overlaps(kAgeBase, age_storage().size(), address, sizeof(value))) {
+    age_storage()[address - kAgeBase] = value;
     return;
   }
-  if (overlaps(kObjectBase, objects_game_status_snapshot.size(), address, sizeof(value))) {
-    objects_game_status_snapshot[address - kObjectBase] = value;
+  if (overlaps(kObjectBase, object_storage().size(), address, sizeof(value))) {
+    object_storage()[address - kObjectBase] = value;
   }
 }
 
@@ -400,11 +433,11 @@ void set_differential_selected_status_object_offset(
 
 void seed_differential_game_status_state(std::uint32_t function_address,
                                          std::uint32_t variant) noexcept {
-  state_bytes.fill(0xffU);
-  age_bytes.fill(0U);
-  objects_game_status_snapshot.fill(0U);
+  state_storage().fill(0xffU);
+  age_storage().fill(0U);
+  object_storage().fill(0U);
   selected_object_offsets.fill(0U);
-  selected_word = 0xffffU;
+  selected_word_storage() = 0xffffU;
   direction_word = 0U;
   coordinates_game_status_snapshot.fill(0U);
 
@@ -419,13 +452,13 @@ void seed_differential_game_status_state(std::uint32_t function_address,
       } else if (variant == 3U && (index & 1U) == 0U) {
         value = 0x8003U;
       }
-      std::memcpy(objects_game_status_snapshot.data() + index * kObjectStride + 0x28U,
+      std::memcpy(object_storage().data() + index * kObjectStride + 0x28U,
                   &value, sizeof(value));
     }
     if (variant == 1U) {
       const std::uint16_t near_misses[] = {0x8000U, 0x0001U, 0x8004U};
       for (std::size_t index = 0; index < std::size(near_misses); ++index) {
-        std::memcpy(objects_game_status_snapshot.data() + (index + 2U) * kObjectStride +
+        std::memcpy(object_storage().data() + (index + 2U) * kObjectStride +
                         0x28U,
                     &near_misses[index], sizeof(near_misses[index]));
       }
@@ -447,7 +480,7 @@ void seed_differential_game_status_state(std::uint32_t function_address,
           {0U, 0U, 0x0101U, 0U},
       };
       for (std::size_t index = 0; index < 4U; ++index) {
-        std::uint8_t* object = objects_game_status_snapshot.data() + index * kObjectStride;
+        std::uint8_t* object = object_storage().data() + index * kObjectStride;
         std::memcpy(object + 0x04U, &fields[index][0], sizeof(std::uint16_t));
         std::memcpy(object + 0x06U, &fields[index][1], sizeof(std::uint16_t));
         std::memcpy(object + 0x08U, &fields[index][2], sizeof(std::uint16_t));
@@ -466,9 +499,9 @@ void seed_differential_game_status_state(std::uint32_t function_address,
 
   if (function_address == 0x00426ff1U) {
     if (variant == 1U) {
-      state_bytes.fill(0xffU);
+      state_storage().fill(0xffU);
       for (std::size_t index = 0; index < kSlotCount; ++index) {
-        age_bytes[index] = static_cast<std::uint8_t>(index * 9U + 1U);
+        age_storage()[index] = static_cast<std::uint8_t>(index * 9U + 1U);
       }
       return;
     }
@@ -477,50 +510,50 @@ void seed_differential_game_status_state(std::uint32_t function_address,
   if (function_address == 0x00426f52U) {
     if (variant == 1U) {
       for (std::size_t index = 0; index < kSlotCount; ++index) {
-        state_bytes[index] = static_cast<std::uint8_t>(index);
-        age_bytes[index] = static_cast<std::uint8_t>(index * 17U);
+        state_storage()[index] = static_cast<std::uint8_t>(index);
+        age_storage()[index] = static_cast<std::uint8_t>(index * 17U);
       }
-      state_bytes[2] = 0xffU;
-      state_bytes[7] = 0xffU;
-      age_bytes[1] = 0xffU;
-      age_bytes[5] = 0xfeU;
+      state_storage()[2] = 0xffU;
+      state_storage()[7] = 0xffU;
+      age_storage()[1] = 0xffU;
+      age_storage()[5] = 0xfeU;
     } else if (variant >= 2U) {
-      state_bytes.fill(0U);
-      age_bytes.fill(0xffU);
+      state_storage().fill(0U);
+      age_storage().fill(0xffU);
     }
     return;
   }
 
   if (function_address == 0x00427040U) {
     for (std::size_t index = 0; index < kSlotCount; ++index) {
-      state_bytes[index] = static_cast<std::uint8_t>(index + 1U);
-      age_bytes[index] = static_cast<std::uint8_t>(index * 9U + 1U);
+      state_storage()[index] = static_cast<std::uint8_t>(index + 1U);
+      age_storage()[index] = static_cast<std::uint8_t>(index * 9U + 1U);
     }
     if (variant == 1U) {
-      age_bytes.fill(50U);
+      age_storage().fill(50U);
     } else if (variant == 2U) {
-      age_bytes[3] = 200U;
-      age_bytes[11] = 200U;
+      age_storage()[3] = 200U;
+      age_storage()[11] = 200U;
     } else if (variant == 3U) {
-      state_bytes[14] = 0xffU;
-      age_bytes[14] = 0xffU;
+      state_storage()[14] = 0xffU;
+      age_storage()[14] = 0xffU;
     } else if (variant == 4U) {
-      state_bytes.fill(0xffU);
-      age_bytes.fill(200U);
-      state_bytes[5] = 0U;
-      age_bytes[5] = 7U;
+      state_storage().fill(0xffU);
+      age_storage().fill(200U);
+      state_storage()[5] = 0U;
+      age_storage()[5] = 7U;
     }
     return;
   }
 
   for (std::size_t index = 0; index < kSlotCount; ++index) {
-    state_bytes[index] = static_cast<std::uint8_t>(index * 7U + 3U);
-    age_bytes[index] = static_cast<std::uint8_t>(index * 9U + 1U);
+    state_storage()[index] = static_cast<std::uint8_t>(index * 7U + 3U);
+    age_storage()[index] = static_cast<std::uint8_t>(index * 9U + 1U);
   }
-  for (std::size_t index = 0; index < objects_game_status_snapshot.size(); ++index) {
-    objects_game_status_snapshot[index] = static_cast<std::uint8_t>(index * 13U + 5U);
+  for (std::size_t index = 0; index < object_storage().size(); ++index) {
+    object_storage()[index] = static_cast<std::uint8_t>(index * 13U + 5U);
   }
-  selected_word = 0x1234U;
+  selected_word_storage() = 0x1234U;
 }
 
 }  // namespace caocao::native
