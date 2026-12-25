@@ -3,6 +3,76 @@
 #include <iostream>
 #include <string>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <array>
+#include <cstdint>
+#include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+
+namespace {
+
+constexpr std::uintptr_t kMappedStateBase = 0x10000000U;
+constexpr std::uintptr_t kMappedStateSize = 0x20000U;
+constexpr std::uintptr_t kNativeCursor = 0x1000A944U;
+constexpr std::uintptr_t kNativeAllocation = 0x1000A948U;
+
+std::uint32_t __cdecl mapped_memory_size(const void*) noexcept {
+  return 0x20U;
+}
+
+void* __cdecl mapped_reallocate(void*, std::uint32_t) noexcept {
+  return nullptr;
+}
+
+template <typename T>
+void write_mapped_value(std::uintptr_t address, T value) noexcept {
+  *reinterpret_cast<T*>(address) = value;
+}
+
+bool mapped_state_is_wired() {
+  auto* const memory = ::VirtualAlloc(
+      reinterpret_cast<void*>(kMappedStateBase), kMappedStateSize,
+      MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+  if (memory != reinterpret_cast<void*>(kMappedStateBase)) {
+    if (memory != nullptr) ::VirtualFree(memory, 0, MEM_RELEASE);
+    return false;
+  }
+  std::memset(memory, 0, kMappedStateSize);
+
+  std::array<std::uint8_t, 0x40> allocation{};
+  write_mapped_value<void*>(kNativeAllocation, allocation.data());
+  write_mapped_value<void*>(kNativeCursor, allocation.data() + 4U);
+  caocao::native::set_native_image_mapped(true);
+  caocao::native::reset_autodll_onexit_dependencies();
+  auto& hooks = caocao::native::autodll_onexit_dependencies();
+  hooks.memory_size = &mapped_memory_size;
+  hooks.reallocate = &mapped_reallocate;
+
+  const auto result = caocao::native::append_autodll_onexit_handler(
+      0xDEADBEEFU);
+  const auto written =
+      *reinterpret_cast<std::uint32_t*>(allocation.data() + 4U);
+  const auto* const cursor =
+      *reinterpret_cast<void**>(kNativeCursor);
+  const auto* const stored_allocation =
+      *reinterpret_cast<void**>(kNativeAllocation);
+  const bool matched = result == 0xDEADBEEFU &&
+                       written == 0xDEADBEEFU &&
+                       cursor == allocation.data() + 8U &&
+                       stored_allocation == allocation.data();
+
+  caocao::native::reset_autodll_onexit_dependencies();
+  caocao::native::set_native_image_mapped(false);
+  ::VirtualFree(memory, 0, MEM_RELEASE);
+  return matched;
+}
+
+}  // namespace
+
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   const auto vectors = autodll_onexit_test_support::load_vectors(argv[1]);
@@ -42,5 +112,6 @@ int main(int argc, char** argv) {
           "write=replacement-1+00000008:6789abcd;"
           "state=replacement-1:0000000c;") ==
       std::string::npos) return 18;
+  if (!mapped_state_is_wired()) return 19;
   return 0;
 }

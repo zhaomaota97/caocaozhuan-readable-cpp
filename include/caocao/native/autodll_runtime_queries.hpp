@@ -39,6 +39,9 @@ AutoDllRuntimeRecord* __cdecl find_autodll_containing_record(
     std::uint32_t address) noexcept;
 void __fastcall verify_autodll_security_cookie(
     const void* cookie) noexcept;
+// Historical recovery names retained for manifest compatibility. Assembly
+// 0x10002AA5 wraps 0x10002A6D/0x100029C5: it locks slot 8, appends the handler
+// to the CRT exit chain and returns zero on success or 0xFFFFFFFF on failure.
 std::uint32_t __cdecl convert_autodll_exception_status(
     std::uint32_t exception_code) noexcept;
 std::uint32_t __cdecl query_autodll_exception_status_under_lock(

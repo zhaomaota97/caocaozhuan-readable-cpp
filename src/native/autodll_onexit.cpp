@@ -2,6 +2,7 @@
 
 #include <caocao/native/autodll_realloc.hpp>
 #include <caocao/native/autodll_runtime_heap.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
 
@@ -9,6 +10,23 @@ namespace caocao::native {
 namespace {
 
 AutoDllOnexitState default_state{};
+
+constexpr std::uintptr_t kNativeCursor = 0x1000A944U;
+constexpr std::uintptr_t kNativeAllocation = 0x1000A948U;
+
+void*& cursor_value(AutoDllOnexitState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeCursor);
+  }
+  return state->cursor;
+}
+
+void*& allocation_value(AutoDllOnexitState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<void**>(kNativeAllocation);
+  }
+  return state->allocation;
+}
 
 AutoDllOnexitDependencies make_default_dependencies() noexcept {
   return {
@@ -39,28 +57,29 @@ std::uint32_t __cdecl append_autodll_onexit_handler(
     std::uint32_t handler) noexcept {
   auto& hooks = dependencies;
   auto& state = *hooks.state;
-  const std::uint32_t size = hooks.memory_size(state.allocation);
-  const std::uint32_t allocation_address = address_of(state.allocation);
-  const std::uint32_t cursor_address = address_of(state.cursor);
+  auto& allocation = allocation_value(&state);
+  auto& cursor = cursor_value(&state);
+  const std::uint32_t size = hooks.memory_size(allocation);
+  const std::uint32_t allocation_address = address_of(allocation);
+  const std::uint32_t cursor_address = address_of(cursor);
   const std::uint32_t required = cursor_address - allocation_address + 4U;
 
   if (size < required) {
     const std::uint32_t growth = std::min(size, 0x800U);
-    void* replacement = hooks.reallocate(
-        state.allocation, size + growth);
+    void* replacement = hooks.reallocate(allocation, size + growth);
     if (replacement == nullptr) {
-      replacement = hooks.reallocate(state.allocation, size + 0x10U);
+      replacement = hooks.reallocate(allocation, size + 0x10U);
       if (replacement == nullptr) return 0U;
     }
     const auto cursor_index = static_cast<std::int32_t>(
         cursor_address - allocation_address) >> 2;
-    state.allocation = replacement;
-    state.cursor = static_cast<std::uint8_t*>(replacement) +
+    allocation = replacement;
+    cursor = static_cast<std::uint8_t*>(replacement) +
         static_cast<std::uint32_t>(cursor_index) * 4U;
   }
 
-  *static_cast<std::uint32_t*>(state.cursor) = handler;
-  state.cursor = static_cast<std::uint8_t*>(state.cursor) + 4U;
+  *static_cast<std::uint32_t*>(cursor) = handler;
+  cursor = static_cast<std::uint8_t*>(cursor) + 4U;
   return handler;
 }
 

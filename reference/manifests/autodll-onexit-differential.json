@@ -3,7 +3,7 @@
   "suite": "autodll-onexit",
   "nativeImage": "AutoDLL.dll",
   "nativeImageSha256": "25816a4a462a713c380a94f5a2e6105f3ccec7a6eb4745b2f91be2374237c83b",
-  "cxxProbeSha256": "a26c8eb6867bf4c0a5984d37214e11ea5f6280d1e680097c38bb4a61ba8de9be",
+  "cxxProbeSha256": "28879c172109aded26731a84bb1691c465abbcd02a37510094aa4847c459a513",
   "vectorCount": 12,
   "outputSha256": "021332fcb762af81cb52412755620086e3216297a780ce391d9ad9c3a2ab4854",
   "functions": [

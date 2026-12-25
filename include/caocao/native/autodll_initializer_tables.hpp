@@ -21,6 +21,8 @@ struct AutoDllInitializerTableState {
 
 struct AutoDllInitializerTableDependencies {
   AutoDllInitializerTableState* state;
+  // 0x10002AA5 is the CRT _onexit wrapper despite its historical recovered
+  // name; the initializer table registers 0x1000224A through this callback.
   AutoDllExceptionStatusConverter convert_exception_status;
 };
 

@@ -1,6 +1,8 @@
 #include <caocao/native/autodll_runtime_queries.hpp>
 
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_onexit.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
 #include <cstring>
@@ -10,9 +12,58 @@ namespace {
 
 AutoDllRuntimeQueryState default_state{};
 
+constexpr std::uintptr_t kNativeStartupMode = 0x1000A138U;
+constexpr std::uintptr_t kNativeRuntimeVersion = 0x1000A144U;
+constexpr std::uintptr_t kNativeRecordCount = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeRecords = 0x1000A5D0U;
+constexpr std::uintptr_t kNativeExpectedCookie = 0x10009580U;
+constexpr std::uint32_t kNativeObjectVtable = 0x100090A0U;
+
+std::uint32_t& state_word_value(
+    AutoDllRuntimeQueryState* state, std::uint32_t* fallback,
+    std::uintptr_t native_address) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(native_address);
+  }
+  return *fallback;
+}
+
+AutoDllRuntimeRecord* records_value(
+    AutoDllRuntimeQueryState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<AutoDllRuntimeRecord**>(kNativeRecords);
+  }
+  return state->records;
+}
+
+std::uint32_t startup_mode_value(AutoDllRuntimeQueryState* state) noexcept {
+  return state_word_value(state, &state->startup_mode, kNativeStartupMode);
+}
+
+std::uint32_t runtime_version_value(AutoDllRuntimeQueryState* state) noexcept {
+  return state_word_value(state, &state->runtime_version,
+                          kNativeRuntimeVersion);
+}
+
+std::uint32_t record_count_value(AutoDllRuntimeQueryState* state) noexcept {
+  return state_word_value(state, &state->record_count, kNativeRecordCount);
+}
+
+std::uint32_t expected_cookie_value(AutoDllRuntimeQueryState* state) noexcept {
+  return state_word_value(state, &state->expected_cookie,
+                          kNativeExpectedCookie);
+}
+
+std::uint32_t object_vtable_value(std::uint32_t configured) noexcept {
+  if (configured == 0U && native_image_is_mapped()) {
+    return kNativeObjectVtable;
+  }
+  return configured;
+}
+
 std::uint32_t __cdecl default_exception_status_query(
-    std::uint32_t) noexcept {
-  return 0;
+    std::uint32_t handler) noexcept {
+  return append_autodll_onexit_handler(handler);
 }
 
 void __cdecl default_cookie_failure_reporter() noexcept {
@@ -50,20 +101,26 @@ void reset_autodll_runtime_query_dependencies() noexcept {
 }
 
 std::uint32_t __cdecl select_autodll_startup_mode() noexcept {
-  const auto& state = *dependencies.state;
-  return state.startup_mode == 2 && state.runtime_version >= 5 ? 1U : 3U;
+  auto* const state = dependencies.state;
+  return startup_mode_value(state) == 2U &&
+                 runtime_version_value(state) >= 5U
+             ? 1U
+             : 3U;
 }
 
 void __cdecl initialize_autodll_object(void* object) noexcept {
-  write_object_word(object, 0x54, dependencies.object_vtable);
+  write_object_word(object, 0x54,
+                    object_vtable_value(dependencies.object_vtable));
   write_object_word(object, 0x14, 1);
 }
 
 AutoDllRuntimeRecord* __cdecl find_autodll_containing_record(
     std::uint32_t address) noexcept {
-  const auto& state = *dependencies.state;
-  for (std::uint32_t index = 0; index < state.record_count; ++index) {
-    auto& record = state.records[index];
+  auto* const state = dependencies.state;
+  const auto count = record_count_value(state);
+  auto* const records = records_value(state);
+  for (std::uint32_t index = 0; index < count; ++index) {
+    auto& record = records[index];
     if (address - record.base_address < 0x100000U) return &record;
   }
   return nullptr;
@@ -73,7 +130,7 @@ void __fastcall verify_autodll_security_cookie(
     const void* cookie) noexcept {
   const auto value = static_cast<std::uint32_t>(
       reinterpret_cast<std::uintptr_t>(cookie));
-  if (value != dependencies.state->expected_cookie) {
+  if (value != expected_cookie_value(dependencies.state)) {
     dependencies.report_cookie_failure();
   }
 }
