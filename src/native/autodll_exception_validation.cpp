@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_exception_validation.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
 #include <array>
@@ -25,6 +26,35 @@ constexpr std::uint32_t kInvalidRegistrationCount = 0xFFFFFFFFU;
 constexpr std::size_t kMemoryInformationSize = 0x1CU;
 
 AutoDllExceptionValidationState default_state{};
+
+constexpr std::uintptr_t kNativeCount = 0x1000A410U;
+constexpr std::uintptr_t kNativePageBases = 0x1000A418U;
+constexpr std::uintptr_t kNativeLock = 0x1000A458U;
+
+std::uint32_t& count_value(AutoDllExceptionValidationState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kNativeCount);
+  }
+  return state->count;
+}
+
+std::uint32_t& page_base_value(
+    AutoDllExceptionValidationState* state,
+    std::size_t index) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        kNativePageBases + index * sizeof(std::uint32_t));
+  }
+  return state->page_bases[index];
+}
+
+volatile std::int32_t& lock_value(
+    AutoDllExceptionValidationState* state) noexcept {
+  if (state == &default_state && native_image_is_mapped()) {
+    return *reinterpret_cast<volatile std::int32_t*>(kNativeLock);
+  }
+  return state->lock;
+}
 
 std::uint8_t* load_pointer(const void* address) noexcept {
   std::uint8_t* value = nullptr;
@@ -138,25 +168,28 @@ ImageRegistration validate_image_registration(
 void remember_page(
     AutoDllExceptionValidationState& state,
     std::uint32_t page_base) noexcept {
-  auto index = static_cast<std::int32_t>(state.count) - 1;
-  while (index >= 0 && state.page_bases[static_cast<std::size_t>(index)] !=
-                            page_base) {
+  auto& count = count_value(&state);
+  auto index = static_cast<std::int32_t>(count) - 1;
+  while (index >= 0 &&
+         page_base_value(&state, static_cast<std::size_t>(index)) !=
+             page_base) {
     --index;
   }
   if (index == 0) return;
   if (index < 0) {
     const auto limit = static_cast<std::uint32_t>(
-        state.count < state.page_bases.size() ? state.count
-                                              : state.page_bases.size() - 1U);
+        count < state.page_bases.size() ? count
+                                        : state.page_bases.size() - 1U);
     for (std::uint32_t slot = 0; slot <= limit; ++slot) {
-      std::swap(state.page_bases[slot], page_base);
+      std::swap(page_base_value(&state, slot), page_base);
     }
-    if (state.count < state.page_bases.size()) ++state.count;
+    if (count < state.page_bases.size()) ++count;
     return;
   }
 
   for (std::int32_t slot = 0; slot <= index; ++slot) {
-    std::swap(state.page_bases[static_cast<std::size_t>(slot)], page_base);
+    std::swap(page_base_value(&state, static_cast<std::size_t>(slot)),
+              page_base);
   }
 }
 
@@ -173,7 +206,14 @@ void reset_autodll_exception_validation_dependencies() noexcept {
 }
 
 AutoDllExceptionValidationState autodll_exception_validation_state() noexcept {
-  return *dependencies.state;
+  auto* const state = dependencies.state;
+  AutoDllExceptionValidationState result;
+  result.count = count_value(state);
+  for (std::size_t index = 0; index < result.page_bases.size(); ++index) {
+    result.page_bases[index] = page_base_value(state, index);
+  }
+  result.lock = lock_value(state);
+  return result;
 }
 
 std::uint32_t __cdecl validate_autodll_exception_registration(
@@ -221,12 +261,13 @@ std::uint32_t __cdecl validate_autodll_exception_registration(
 
   const auto page_base = static_cast<std::uint32_t>(function_address) &
                          ~(kPageSize - 1U);
-  for (std::uint32_t index = 0; index < state.count; ++index) {
-    if (state.page_bases[index] != page_base) continue;
+  for (std::uint32_t index = 0; index < count_value(&state); ++index) {
+    if (page_base_value(&state, index) != page_base) continue;
     if (index == 0) return 1;
-    if (hooks.interlocked_exchange(&state.lock, 1) != 0) return 1;
+    auto& lock = lock_value(&state);
+    if (hooks.interlocked_exchange(&lock, 1) != 0) return 1;
     remember_page(state, page_base);
-    hooks.interlocked_exchange(&state.lock, 0);
+    hooks.interlocked_exchange(&lock, 0);
     return 1;
   }
 
@@ -249,9 +290,10 @@ std::uint32_t __cdecl validate_autodll_exception_registration(
     if (image == ImageRegistration::kExecutableSection) return 0U;
   }
 
-  if (hooks.interlocked_exchange(&state.lock, 1) != 0) return 1;
+  auto& lock = lock_value(&state);
+  if (hooks.interlocked_exchange(&lock, 1) != 0) return 1;
   remember_page(state, page_base);
-  hooks.interlocked_exchange(&state.lock, 0);
+  hooks.interlocked_exchange(&lock, 0);
   return 1;
 }
 
