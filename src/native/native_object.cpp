@@ -1,6 +1,7 @@
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
@@ -37,7 +38,15 @@ constexpr std::uint32_t kTextComposite43e340Vtable = 0x00486710U;
 constexpr std::uint32_t kTextComposite5f6b0Vtable = 0x004867c8U;
 constexpr std::uint32_t kTextLayout473030Vtable = 0x004872e8U;
 
-std::uint32_t object_count = 0;
+std::uint32_t object_count_fallback = 0;
+
+std::uint32_t& object_count_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(
+        static_cast<std::uintptr_t>(kObjectCountAddress));
+  }
+  return object_count_fallback;
+}
 
 void store_u32(void* object, std::size_t offset,
                std::uint32_t value) noexcept {
@@ -61,20 +70,20 @@ std::uintptr_t load_pointer(const void* address) noexcept {
 }  // namespace
 
 std::uint32_t global_object_count() noexcept {
-  return object_count;
+  return object_count_storage();
 }
 
 void set_native_object_count(std::uint32_t value) noexcept {
-  object_count = value;
+  object_count_storage() = value;
 }
 
 void decrement_native_object_count() noexcept {
-  --object_count;
+  --object_count_storage();
 }
 
 void* initialize_native_object_initialize_text_object(void* object) noexcept {
   store_u32(object, 0, kBaseVtable);
-  ++object_count;
+  ++object_count_storage();
   store_u32(object, 4, 0);
   store_u32(object, 8, 0);
   return object;
@@ -276,7 +285,7 @@ void* initialize_text_layout_object_default_initialize_text_layout(void* object)
 
 void set_differential_native_object_value(std::uint32_t address,
                                           std::uint32_t value) noexcept {
-  if (address == kObjectCountAddress) object_count = value;
+  if (address == kObjectCountAddress) object_count_storage() = value;
 }
 
 }  // namespace caocao::native

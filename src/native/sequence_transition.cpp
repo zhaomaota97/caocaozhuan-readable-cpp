@@ -4,6 +4,7 @@
 #include <caocao/native/file_open.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_message_dialog.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
@@ -16,10 +17,27 @@
 namespace caocao::native {
 namespace {
 
-std::array<char, 16> even_name = {
+constexpr std::uintptr_t kEvenNameAddress = 0x0048b390U;
+constexpr std::uintptr_t kOddNameAddress = 0x0048b3a0U;
+
+std::array<char, 16> even_name_fallback = {
     'R', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
-std::array<char, 16> odd_name = {
+std::array<char, 16> odd_name_fallback = {
     'S', '_', 'x', 'x', '.', 'E', 'E', 'X', 0};
+
+std::array<char, 16>& even_name_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<char, 16>*>(kEvenNameAddress);
+  }
+  return even_name_fallback;
+}
+
+std::array<char, 16>& odd_name_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<char, 16>*>(kOddNameAddress);
+  }
+  return odd_name_fallback;
+}
 
 constexpr char kOpenError[] = {
     static_cast<char>(0xB6), static_cast<char>(0xC1), static_cast<char>(0xC8),
@@ -121,6 +139,8 @@ char decimal_digit(std::uint32_t value) noexcept {
 }
 
 void update_names(std::uint32_t first, std::uint32_t second) noexcept {
+  auto& even_name = even_name_storage();
+  auto& odd_name = odd_name_storage();
   even_name[2] = decimal_digit(first);
   even_name[3] = decimal_digit(second);
   odd_name[2] = decimal_digit(first);
@@ -138,11 +158,11 @@ void reset_sequence_transition_dependencies() noexcept {
 }
 
 std::array<char, 16>& sequence_transition_even_name() noexcept {
-  return even_name;
+  return even_name_storage();
 }
 
 std::array<char, 16>& sequence_transition_odd_name() noexcept {
-  return odd_name;
+  return odd_name_storage();
 }
 
 std::uint32_t __cdecl refresh_sequence_record() noexcept {
@@ -157,6 +177,8 @@ std::uint32_t __cdecl refresh_sequence_record() noexcept {
                (second_byte % 0x14U) / 2U);
   const auto selector =
       field_u8_refresh_sequence_record(global_state());
+  auto& even_name = even_name_storage();
+  auto& odd_name = odd_name_storage();
   const char* const name = (selector & 1U) == 0U
                                ? even_name.data()
                                : odd_name.data();

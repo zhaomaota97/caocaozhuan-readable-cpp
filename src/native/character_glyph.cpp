@@ -1,6 +1,7 @@
 #include <caocao/native/character_glyph.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/pixel_operations.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_runtime_helpers.hpp>
@@ -26,9 +27,43 @@ constexpr std::array<std::uint8_t, 0x600> fixed_ascii_glyphs{
 // The original image initializes these fields in its data section:
 // state/0x0048ECF0 = 4, color/0x0048ECE8 = 0xF,
 // tail/0x0048ECEC = 0 and enabled/0x0048ECF4 = 1.
-CharacterGlyphSurfaceParameters character_glyph_surface_state{
-    4U, 0xfU, 0U};
-std::uint32_t character_glyph_masked_draw_state = 1U;
+constexpr std::uintptr_t kSurfaceColorAddress = 0x0048ece8U;
+constexpr std::uintptr_t kSurfaceTailColorAddress = 0x0048ececU;
+constexpr std::uintptr_t kSurfaceStateAddress = 0x0048ecf0U;
+constexpr std::uintptr_t kMaskedDrawEnabledAddress = 0x0048ecf4U;
+
+std::uint32_t surface_state_fallback = 4U;
+std::uint32_t surface_color_fallback = 0xfU;
+std::uint32_t surface_tail_color_fallback = 0U;
+std::uint32_t masked_draw_enabled_fallback = 1U;
+
+std::uint32_t& surface_state_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kSurfaceStateAddress);
+  }
+  return surface_state_fallback;
+}
+
+std::uint32_t& surface_color_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kSurfaceColorAddress);
+  }
+  return surface_color_fallback;
+}
+
+std::uint32_t& surface_tail_color_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kSurfaceTailColorAddress);
+  }
+  return surface_tail_color_fallback;
+}
+
+std::uint32_t& masked_draw_enabled_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::uint32_t*>(kMaskedDrawEnabledAddress);
+  }
+  return masked_draw_enabled_fallback;
+}
 
 void __cdecl default_configure_character_glyph_surface(
     std::uint32_t state, std::uint32_t color,
@@ -124,22 +159,25 @@ void reset_character_glyph_draw_dependencies() noexcept {
 }
 
 CharacterGlyphSurfaceParameters character_glyph_surface_parameters() noexcept {
-  return character_glyph_surface_state;
+  return {surface_state_storage(), surface_color_storage(),
+          surface_tail_color_storage()};
 }
 
 void set_character_glyph_surface_parameters(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  character_glyph_surface_state = {state, color, tail_color};
+  surface_state_storage() = state;
+  surface_color_storage() = color;
+  surface_tail_color_storage() = tail_color;
 }
 
 std::uint32_t character_glyph_masked_draw_enabled() noexcept {
-  return character_glyph_masked_draw_state;
+  return masked_draw_enabled_storage();
 }
 
 void set_character_glyph_masked_draw_enabled(
     std::uint32_t enabled) noexcept {
-  character_glyph_masked_draw_state = enabled;
+  masked_draw_enabled_storage() = enabled;
 }
 
 void set_build_glyph_bitmap_entry(BuildGlyphBitmapEntry entry) noexcept {
