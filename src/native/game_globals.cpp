@@ -163,16 +163,51 @@ std::uint8_t action_route_activity_state = 0;
 std::uint32_t global_rebuild_text_conversion_tables = 0;
 std::uint32_t global_map_multibyte_case = 0;
 std::uint32_t global_resolve_code_page = 0;
-std::uint32_t global_resize_game_window = 0;
-std::uint32_t global_update_surface_frame_counter = 0;
-std::uint32_t global_register_renderer_surface = 0;
-std::uint32_t global_window_proc_slot_2 = 0;
-std::uint32_t global_terminate_renderer = 0;
+std::uint32_t selected_surface_index_storage = 0;
+std::uint32_t surface_frame_counter_storage = 0;
+std::uint32_t renderer_surface_count_storage = 0;
+std::uint32_t window_proc_pending_state_storage = 0;
+std::uint32_t renderer_termination_state_storage = 0;
 std::uint16_t global_set_differential_global_value_slot_5 = 0;
 std::uint16_t global_set_differential_global_value_slot_6 = 0;
 std::uint32_t global_set_differential_global_value_slot_7 = 0;
 std::uint32_t global_set_differential_global_value_slot_8 = 0;
 std::array<std::uint32_t, 3> menu_reset_values_storage{};
+
+std::uint32_t& selected_surface_index() noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<std::uint32_t*>(
+            static_cast<std::uintptr_t>(0x004bd044U))
+      : selected_surface_index_storage;
+}
+
+std::uint32_t& surface_frame_counter() noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<std::uint32_t*>(
+            static_cast<std::uintptr_t>(0x004bc018U))
+      : surface_frame_counter_storage;
+}
+
+std::uint32_t& renderer_surface_count() noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<std::uint32_t*>(
+            static_cast<std::uintptr_t>(0x004bc028U))
+      : renderer_surface_count_storage;
+}
+
+std::uint32_t& window_proc_pending_state() noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<std::uint32_t*>(
+            static_cast<std::uintptr_t>(0x004bc02cU))
+      : window_proc_pending_state_storage;
+}
+
+std::uint32_t& renderer_termination_state() noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<std::uint32_t*>(
+            static_cast<std::uintptr_t>(0x004bc030U))
+      : renderer_termination_state_storage;
+}
 
 constexpr std::uint32_t kUnitRecordBase = 0x004b2c50U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
@@ -272,9 +307,23 @@ constexpr std::uint32_t kRendererBssBase = 0x004b75b8U;
 constexpr std::size_t kRendererBssSize = 0x3008U;
 std::array<std::uint8_t, kRendererBssSize> renderer_bss{};
 
+std::uint8_t* renderer_bss_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kRendererBssBase))
+      : renderer_bss.data();
+}
+
 constexpr std::uint32_t kPreRendererStateBase = 0x004b7580U;
 constexpr std::size_t kPreRendererStateSize = 0x38U;
 std::array<std::uint8_t, kPreRendererStateSize> pre_renderer_state{};
+
+std::uint8_t* pre_renderer_state_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kPreRendererStateBase))
+      : pre_renderer_state.data();
+}
 constexpr std::uint32_t kTextMetricsBase = 0x004bd0e0U;
 constexpr std::size_t kTextMetricsSize = 0x38U;
 
@@ -282,19 +331,40 @@ constexpr std::uint32_t kSurfaceWindowBase = 0x004bbe80U;
 constexpr std::size_t kSurfaceWindowSize = 0x100U;
 std::array<std::uint8_t, kSurfaceWindowSize> surface_windows{};
 
+std::uint8_t* surface_windows_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kSurfaceWindowBase))
+      : surface_windows.data();
+}
+
 constexpr std::uint32_t kClipBssBase = 0x004bd120U;
 constexpr std::size_t kClipBssSize = 0x640U;
 std::array<std::uint8_t, kClipBssSize> clip_bss{};
+
+std::uint8_t* clip_bss_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kClipBssBase))
+      : clip_bss.data();
+}
 
 constexpr std::uint32_t kDrawPaletteBase = 0x004bd060U;
 constexpr std::size_t kDrawPaletteSize = 0xC0U;
 std::array<std::uint8_t, kDrawPaletteSize> draw_palette_block{};
 
+std::uint8_t* draw_palette_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kDrawPaletteBase))
+      : draw_palette_block.data();
+}
+
 constexpr std::size_t kTextMetricsOffset = kTextMetricsBase - kDrawPaletteBase;
 static_assert(kTextMetricsOffset + kTextMetricsSize <= kDrawPaletteSize);
 
 std::uint8_t* text_metrics_data() noexcept {
-  return draw_palette_block.data() + kTextMetricsOffset;
+  return draw_palette_data() + kTextMetricsOffset;
 }
 
 constexpr std::uint32_t kTextConversionBlockBase = 0x004bcde8U;
@@ -302,6 +372,20 @@ constexpr std::size_t kTextConversionBlockSize = 0x101U;
 std::array<std::uint8_t, kTextConversionBlockSize> text_conversion_block{};
 constexpr std::uint32_t kTextCaseMappingBase = 0x004bcef0U;
 std::array<std::uint8_t, 0x100> text_case_mapping{};
+
+std::uint8_t* text_conversion_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kTextConversionBlockBase))
+      : text_conversion_block.data();
+}
+
+std::uint8_t* text_case_mapping_data() noexcept {
+  return native_image_is_mapped()
+      ? reinterpret_cast<std::uint8_t*>(
+            static_cast<std::uintptr_t>(kTextCaseMappingBase))
+      : text_case_mapping.data();
+}
 
 std::uint32_t global_initialize_code_page_slot_1 = 0;
 std::uint32_t global_initialize_code_page_slot_2 = 0;
@@ -364,7 +448,7 @@ bool pre_renderer_state_contains(std::uint32_t address,
 std::uint8_t* pre_renderer_state_pointer(
     std::uint32_t address, std::size_t size) noexcept {
   if (!pre_renderer_state_contains(address, size)) return nullptr;
-  return pre_renderer_state.data() + (address - kPreRendererStateBase);
+  return pre_renderer_state_data() + (address - kPreRendererStateBase);
 }
 
 void write_pre_renderer_u16(std::uint32_t address,
@@ -372,13 +456,13 @@ void write_pre_renderer_u16(std::uint32_t address,
   if (!pre_renderer_state_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(
       address - kPreRendererStateBase);
-  std::memcpy(pre_renderer_state.data() + offset, &value, sizeof(value));
+  std::memcpy(pre_renderer_state_data() + offset, &value, sizeof(value));
 }
 
 void write_pre_renderer_u8(std::uint32_t address,
                            std::uint8_t value) noexcept {
   if (!pre_renderer_state_contains(address, sizeof(value))) return;
-  pre_renderer_state[static_cast<std::size_t>(
+  pre_renderer_state_data()[static_cast<std::size_t>(
       address - kPreRendererStateBase)] = value;
 }
 
@@ -387,31 +471,33 @@ void write_pre_renderer_u32(std::uint32_t address,
   if (!pre_renderer_state_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(
       address - kPreRendererStateBase);
-  std::memcpy(pre_renderer_state.data() + offset, &value, sizeof(value));
+  std::memcpy(pre_renderer_state_data() + offset, &value, sizeof(value));
 }
 
 std::uint32_t read_renderer_u32(std::uint32_t address) noexcept {
   if (!renderer_bss_contains(address, sizeof(std::uint32_t))) return 0;
   const auto offset = static_cast<std::size_t>(address - kRendererBssBase);
   std::uint32_t value = 0;
-  std::memcpy(&value, renderer_bss.data() + offset, sizeof(value));
+  std::memcpy(&value, renderer_bss_data() + offset, sizeof(value));
   return value;
 }
 
 std::uint8_t read_renderer_u8(std::uint32_t address) noexcept {
   if (!renderer_bss_contains(address, sizeof(std::uint8_t))) return 0;
-  return renderer_bss[static_cast<std::size_t>(address - kRendererBssBase)];
+  return renderer_bss_data()[static_cast<std::size_t>(
+      address - kRendererBssBase)];
 }
 
 void write_renderer_u8(std::uint32_t address, std::uint8_t value) noexcept {
   if (!renderer_bss_contains(address, sizeof(value))) return;
-  renderer_bss[static_cast<std::size_t>(address - kRendererBssBase)] = value;
+  renderer_bss_data()[static_cast<std::size_t>(
+      address - kRendererBssBase)] = value;
 }
 
 std::uint8_t* renderer_bss_pointer(std::uint32_t address,
                                    std::size_t size) noexcept {
   if (!renderer_bss_contains(address, size)) return nullptr;
-  return renderer_bss.data() + (address - kRendererBssBase);
+  return renderer_bss_data() + (address - kRendererBssBase);
 }
 
 bool surface_window_contains(std::uint32_t address,
@@ -424,7 +510,7 @@ std::uint32_t read_surface_window(std::uint32_t address) noexcept {
   if (!surface_window_contains(address, sizeof(std::uint32_t))) return 0;
   std::uint32_t value = 0;
   const auto offset = static_cast<std::size_t>(address - kSurfaceWindowBase);
-  std::memcpy(&value, surface_windows.data() + offset, sizeof(value));
+  std::memcpy(&value, surface_windows_data() + offset, sizeof(value));
   return value;
 }
 
@@ -432,7 +518,7 @@ void write_surface_window(std::uint32_t address,
                           std::uint32_t value) noexcept {
   if (!surface_window_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kSurfaceWindowBase);
-  std::memcpy(surface_windows.data() + offset, &value, sizeof(value));
+  std::memcpy(surface_windows_data() + offset, &value, sizeof(value));
 }
 
 std::array<std::uint8_t, 0x10>
@@ -440,7 +526,7 @@ palette_bitmask_snapshot() noexcept {
   std::array<std::uint8_t, 0x10> snapshot{};
   const auto offset = static_cast<std::size_t>(
       0x004b78e8U - kRendererBssBase);
-  std::memcpy(snapshot.data(), renderer_bss.data() + offset,
+  std::memcpy(snapshot.data(), renderer_bss_data() + offset,
               snapshot.size());
   return snapshot;
 }
@@ -449,7 +535,7 @@ void write_renderer_u32(std::uint32_t address,
                         std::uint32_t value) noexcept {
   if (!renderer_bss_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kRendererBssBase);
-  std::memcpy(renderer_bss.data() + offset, &value, sizeof(value));
+  std::memcpy(renderer_bss_data() + offset, &value, sizeof(value));
 }
 
 bool clip_bss_contains(std::uint32_t address,
@@ -462,14 +548,14 @@ std::uint32_t read_clip_u32(std::uint32_t address) noexcept {
   if (!clip_bss_contains(address, sizeof(std::uint32_t))) return 0;
   const auto offset = static_cast<std::size_t>(address - kClipBssBase);
   std::uint32_t value = 0;
-  std::memcpy(&value, clip_bss.data() + offset, sizeof(value));
+  std::memcpy(&value, clip_bss_data() + offset, sizeof(value));
   return value;
 }
 
 void write_clip_u32(std::uint32_t address, std::uint32_t value) noexcept {
   if (!clip_bss_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kClipBssBase);
-  std::memcpy(clip_bss.data() + offset, &value, sizeof(value));
+  std::memcpy(clip_bss_data() + offset, &value, sizeof(value));
 }
 
 bool draw_palette_contains(std::uint32_t address,
@@ -482,7 +568,7 @@ void write_draw_palette_u32(std::uint32_t address,
                             std::uint32_t value) noexcept {
   if (!draw_palette_contains(address, sizeof(value))) return;
   const auto offset = static_cast<std::size_t>(address - kDrawPaletteBase);
-  std::memcpy(draw_palette_block.data() + offset, &value, sizeof(value));
+  std::memcpy(draw_palette_data() + offset, &value, sizeof(value));
 }
 
 const BuiltInCodePage* find_built_in_code_page(
@@ -1097,7 +1183,7 @@ std::uint32_t initialize_code_page(
         const std::uint32_t last = ranges[index + 1];
         if (last == 0 || first > last) continue;
         for (std::uint32_t value = first; value <= last; ++value) {
-          text_conversion_block[value + 1U] |= kCategoryBits[group];
+          text_conversion_data()[value + 1U] |= kCategoryBits[group];
         }
       }
     }
@@ -1135,11 +1221,11 @@ std::uint32_t initialize_code_page(
       const std::uint32_t last = code_page_info.LeadByte[index + 1];
       if (last == 0) break;
       for (std::uint32_t value = first; value <= last; ++value) {
-        text_conversion_block[value + 1U] |= 4U;
+        text_conversion_data()[value + 1U] |= 4U;
       }
     }
     for (std::uint32_t value = 1; value < 0xffU; ++value) {
-      text_conversion_block[value + 1U] |= 8U;
+      text_conversion_data()[value + 1U] |= 8U;
     }
     global_initialize_code_page_slot_3 =
         map_code_page_to_windows_codepage(code_page);
@@ -1161,13 +1247,15 @@ void rebuild_text_conversion_tables() noexcept {
   if (::GetCPInfo(global_initialize_code_page_slot_1, &code_page_info) == 0) {
     for (std::uint32_t value = 0; value < 0x100U; ++value) {
       if (value >= 0x41U && value <= 0x5aU) {
-        text_conversion_block[value + 1U] |= 0x10U;
-        text_case_mapping[value] = static_cast<std::uint8_t>(value + 0x20U);
+        text_conversion_data()[value + 1U] |= 0x10U;
+        text_case_mapping_data()[value] =
+            static_cast<std::uint8_t>(value + 0x20U);
       } else if (value >= 0x61U && value <= 0x7aU) {
-        text_conversion_block[value + 1U] |= 0x20U;
-        text_case_mapping[value] = static_cast<std::uint8_t>(value - 0x20U);
+        text_conversion_data()[value + 1U] |= 0x20U;
+        text_case_mapping_data()[value] =
+            static_cast<std::uint8_t>(value - 0x20U);
       } else {
-        text_case_mapping[value] = 0;
+        text_case_mapping_data()[value] = 0;
       }
     }
     return;
@@ -1226,13 +1314,13 @@ void rebuild_text_conversion_tables() noexcept {
     const WORD character_type =
         value < character_count ? character_types[value] : 0;
     if ((character_type & C1_UPPER) != 0) {
-      text_conversion_block[value + 1U] |= 0x10U;
-      text_case_mapping[value] = lowercase[value];
+      text_conversion_data()[value + 1U] |= 0x10U;
+      text_case_mapping_data()[value] = lowercase[value];
     } else if ((character_type & C1_LOWER) != 0) {
-      text_conversion_block[value + 1U] |= 0x20U;
-      text_case_mapping[value] = uppercase[value];
+      text_conversion_data()[value + 1U] |= 0x20U;
+      text_case_mapping_data()[value] = uppercase[value];
     } else {
-      text_case_mapping[value] = 0;
+      text_case_mapping_data()[value] = 0;
     }
   }
 }
@@ -1250,13 +1338,13 @@ std::uint32_t coordinate_within_global_limits(
 
 void read_selected_surface_dimensions(
     std::uint32_t* width, std::uint32_t* height) noexcept {
-  const std::uint32_t width_index = global_resize_game_window;
+  const std::uint32_t width_index = selected_surface_index();
   *width = read_renderer_u32(
       advance_address(0x004b9220U, width_index));
 
   // The native function reloads the index before reading the second parallel
   // array. Keep both loads instead of assuming the global cannot change.
-  const std::uint32_t height_index = global_resize_game_window;
+  const std::uint32_t height_index = selected_surface_index();
   *height = read_renderer_u32(
       advance_address(0x004b9ae0U, height_index));
 }
@@ -1264,23 +1352,23 @@ void read_selected_surface_dimensions(
 std::uint32_t register_renderer_surface(
     void* window, std::int32_t width, std::int32_t height,
     std::uint32_t flags) noexcept {
-  const std::uint32_t index = global_register_renderer_surface;
-  global_resize_game_window = index;
+  const std::uint32_t index = renderer_surface_count();
+  selected_surface_index() = index;
   write_renderer_u32(advance_address(0x004b9220U, index), 0xffffffffU);
   write_surface_window(
       advance_address(0x004bbe80U, index),
       static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(window)));
   resize_selected_surface_entry(width, height);
   resize_game_window_entry(width, height, flags != 0U ? 1U : 0x8000U);
-  const std::uint32_t result = global_register_renderer_surface;
-  ++global_register_renderer_surface;
+  const std::uint32_t result = renderer_surface_count();
+  ++renderer_surface_count();
   return result;
 }
 
 std::uint32_t rebuild_renderer_surfaces() noexcept {
   if (read_renderer_u32(0x004b9948U) != 0U) return 0U;
 
-  const std::uint32_t count = global_register_renderer_surface;
+  const std::uint32_t count = renderer_surface_count();
   if (std::bit_cast<std::int32_t>(count) > 0) {
     for (std::uint32_t index = 0; index < count; ++index) {
       const std::uint32_t width = read_renderer_u32(
@@ -1381,7 +1469,7 @@ std::uint32_t rebuild_renderer_surfaces() noexcept {
   std::uint32_t platform = 0;
   std::memcpy(&platform, version.data() + 16U, sizeof(platform));
   write_renderer_u32(0x004b7db0U, platform == 1U ? 1U : 0U);
-  global_resize_game_window = 0U;
+  selected_surface_index() = 0U;
   return 0U;
 }
 
@@ -1390,7 +1478,7 @@ std::uint32_t resize_selected_surface(
   // The native function samples the selected index once, then uses that saved
   // index for both dimension writes. It reloads the global only after a
   // successful rebuild before restoring the selected draw base.
-  const std::uint32_t saved_index = global_resize_game_window;
+  const std::uint32_t saved_index = selected_surface_index();
   const std::uint32_t width_address =
       advance_address(0x004b9220U, saved_index);
   const std::uint32_t old_width = read_renderer_u32(width_address);
@@ -1404,7 +1492,7 @@ std::uint32_t resize_selected_surface(
   if (rebuild_renderer_surfaces_entry == nullptr) return 0U;
   if (rebuild_renderer_surfaces_entry() != 0U) return 0U;
 
-  const std::uint32_t selected_index = global_resize_game_window;
+  const std::uint32_t selected_index = selected_surface_index();
   if (selected_index != 0U) {
     select_surface_draw_base(
         std::bit_cast<std::int32_t>(selected_index));
@@ -1458,7 +1546,7 @@ void* create_renderer_surface(
 }
 
 void set_selected_surface_mode(std::uint32_t value) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   write_renderer_u32(advance_address(0x004b88b8U, index), value);
 
   const std::int32_t signed_value = std::bit_cast<std::int32_t>(value);
@@ -1474,7 +1562,7 @@ void set_selected_surface_mode(std::uint32_t value) noexcept {
 void configure_selected_primary_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   write_renderer_u32(advance_address(0x004ba3e0U, index), state);
   if (std::bit_cast<std::int32_t>(
           read_renderer_u32(advance_address(0x004b88b8U, index))) <= 3) {
@@ -1488,7 +1576,7 @@ void configure_selected_primary_surface(
 void configure_selected_secondary_surface(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   write_renderer_u32(advance_address(0x004b75c0U, index), state);
   if (std::bit_cast<std::int32_t>(
           read_renderer_u32(advance_address(0x004b88b8U, index))) <= 3) {
@@ -1502,7 +1590,7 @@ void configure_selected_secondary_surface(
 void calculate_selected_surface_clip(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t x_offset = read_renderer_u32(
       0x004b8598U + index * 2U * sizeof(std::uint32_t));
   const std::uint32_t y_offset = read_renderer_u32(
@@ -1537,18 +1625,19 @@ void calculate_selected_surface_clip(
 
 std::uint32_t selected_surface_pixel_address(
     std::uint32_t offset, std::uint32_t y) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   if (std::bit_cast<std::int32_t>(
           read_renderer_u32(advance_address(0x004b8a48U, index))) >= 0) {
     y = read_renderer_u32(advance_address(0x004b9ae0U, index)) - y + 15U;
   }
   const std::uint32_t width =
       read_renderer_u32(advance_address(0x004b9220U, index));
-  return width * y + offset + read_renderer_u32(0x004ba21cU);
+  const std::uint32_t draw_base = read_renderer_u32(0x004ba21cU);
+  return width * y + offset + draw_base;
 }
 
 void plot_surface_pixel(std::int32_t x, std::int32_t y) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const auto offset_x = read_renderer_u32(
       advance_address(0x004b8598U, index * 2U));
   const auto offset_y = read_renderer_u32(
@@ -1602,7 +1691,7 @@ void plot_surface_pixel(std::int32_t x, std::int32_t y) noexcept {
 
 void draw_surface_horizontal_line(
     std::int32_t x, std::int32_t y, std::int32_t end_x) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
       selected_surface_pixel_address(
           std::bit_cast<std::uint32_t>(x),
@@ -1642,7 +1731,7 @@ void draw_surface_horizontal_line(
 
 void draw_surface_vertical_line(
     std::int32_t x, std::int32_t y, std::int32_t end_y) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   auto* pixel = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(
       selected_surface_pixel_address(
           std::bit_cast<std::uint32_t>(x),
@@ -1708,7 +1797,7 @@ bool intersect_surface_rectangle(
 
 void plot_surface_pattern_pixel(
     std::int32_t x, std::int32_t y, std::uint8_t pattern) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const auto clip_left = std::bit_cast<std::int32_t>(read_clip_u32(
       advance_address(0x004bd120U, index * 4U)));
   const auto clip_top = std::bit_cast<std::int32_t>(read_clip_u32(
@@ -1837,7 +1926,7 @@ void draw_surface_clipped_line(
     return add(value, 1);
   };
 
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + offset));
@@ -1921,7 +2010,7 @@ void fill_surface_solid_rectangle(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t clip_offset = index * 16U;
   const std::array<std::int32_t, 4> clip = {
       std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
@@ -2005,7 +2094,7 @@ void draw_surface_rectangle(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t offset = global_resize_game_window * 8U;
+  const std::uint32_t offset = selected_surface_index() * 8U;
   const auto offset_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + offset));
   const auto offset_y = std::bit_cast<std::int32_t>(
@@ -2043,7 +2132,7 @@ void draw_surface_bitmap(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t surface_offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + surface_offset));
@@ -2139,7 +2228,7 @@ void capture_surface_bitmap(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t surface_offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + surface_offset));
@@ -2217,7 +2306,7 @@ void draw_surface_masked_bitmap(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t surface_offset = index * 8U;
   const auto surface_x = std::bit_cast<std::int32_t>(
       read_renderer_u32(0x004b8598U + surface_offset));
@@ -2350,7 +2439,7 @@ void draw_surface_masked_bitmap(
 void update_animated_palette(
     std::int32_t first, std::uint32_t count,
     const std::uint8_t* source) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   if (read_renderer_u32(advance_address(0x004b88b8U, index)) != 7U) {
     first = std::bit_cast<std::int32_t>(
         static_cast<std::uint32_t>(first) + 0x10U);
@@ -2402,7 +2491,7 @@ void update_animated_palette(
     select_palette(device_context, palette, 0);
     realize_palette(device_context);
   } else {
-    const auto surface_count = std::bit_cast<std::int32_t>(global_register_renderer_surface);
+    const auto surface_count = std::bit_cast<std::int32_t>(renderer_surface_count());
     for (std::int32_t surface = 0; surface < surface_count; ++surface) {
       const auto device_context_value = read_renderer_u32(
           advance_address(0x004b9948U,
@@ -2437,7 +2526,7 @@ void update_animated_palette(
 void read_palette_rgb(
     std::int32_t first, std::int32_t count,
     std::uint8_t* output) noexcept {
-  const auto index = global_resize_game_window;
+  const auto index = selected_surface_index();
   if (read_renderer_u32(advance_address(0x004b88b8U, index)) != 7U) {
     first = std::bit_cast<std::int32_t>(
         static_cast<std::uint32_t>(first) + 0x10U);
@@ -2464,7 +2553,7 @@ void read_palette_rgb(
 
 void fill_surface_pattern_rectangle(
     const std::array<std::int32_t, 4>& rectangle) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t clip_offset = index * 16U;
   const std::array<std::int32_t, 4> clip = {
       std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
@@ -2509,7 +2598,7 @@ void fill_surface_pattern_rectangle(
         ? 0U
         : static_cast<std::uint32_t>(y % pattern_period);
     for (std::int32_t x = left; x <= right; ++x) {
-      const auto pattern = draw_palette_block[
+      const auto pattern = draw_palette_data()[
           static_cast<std::size_t>(pattern_row) * 8U +
           (static_cast<std::uint32_t>(x) & 7U)];
       if (state == 0U || state == 5U) {
@@ -2548,7 +2637,7 @@ void draw_surface_rectangle_outline(
         static_cast<std::uint32_t>(second));
   };
 
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t clip_offset = index * 16U;
   const std::array<std::int32_t, 4> clip = {
       std::bit_cast<std::int32_t>(read_clip_u32(0x004bd120U + clip_offset)),
@@ -2594,7 +2683,7 @@ void draw_surface_rectangle_outline(
 void blend_surface_rectangle(
     std::int32_t surface_index, std::int32_t x, std::int32_t y,
     std::int32_t width, std::int32_t height) noexcept {
-  if (global_window_proc_slot_2 != 0 || width == 0 || height == 0) return;
+  if (window_proc_pending_state() != 0 || width == 0 || height == 0) return;
 
   const std::uint32_t index = static_cast<std::uint32_t>(surface_index);
   const std::uint32_t source_address =
@@ -2755,9 +2844,9 @@ void rebuild_surface_palette(
   }
 
   if (read_renderer_u32(0x004b7db0U) != 0 &&
-      std::bit_cast<std::int32_t>(global_register_renderer_surface) > 0) {
+      std::bit_cast<std::int32_t>(renderer_surface_count()) > 0) {
     for (std::int32_t index = 0; index <
-             std::bit_cast<std::int32_t>(global_register_renderer_surface); ++index) {
+             std::bit_cast<std::int32_t>(renderer_surface_count()); ++index) {
       const std::uint32_t source_value = read_renderer_u32(
           0x004b9948U + static_cast<std::uint32_t>(index) *
                             sizeof(std::uint32_t));
@@ -2768,7 +2857,7 @@ void rebuild_surface_palette(
   }
 
   const std::uint32_t window_value = read_surface_window(
-      0x004bbe80U + global_resize_game_window * sizeof(std::uint32_t));
+      0x004bbe80U + selected_surface_index() * sizeof(std::uint32_t));
   void* window = reinterpret_cast<void*>(
       static_cast<std::uintptr_t>(window_value));
   void* device_context = get_device_context(window);
@@ -2847,7 +2936,7 @@ void initialize_surface_palette() noexcept {
 }
 
 void refresh_surface_rectangle() noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t width =
       read_renderer_u32(advance_address(0x004b9220U, index));
   const std::uint32_t height =
@@ -2889,7 +2978,7 @@ void resize_game_window(
   write_renderer_u32(0x004ba220U, std::bit_cast<std::uint32_t>(height));
   write_renderer_u32(0x004b75b8U, std::bit_cast<std::uint32_t>(width));
   write_renderer_u32(0x004b9e08U, flags);
-  if (global_window_proc_slot_2 != 0U) return;
+  if (window_proc_pending_state() != 0U) return;
 
   Rect32 work_area{};
   std::int32_t screen_width = 0;
@@ -2903,16 +2992,16 @@ void resize_game_window(
   }
 
   const auto surface_width = std::bit_cast<std::int32_t>(
-      read_renderer_u32(advance_address(0x004b9220U, global_resize_game_window)));
+      read_renderer_u32(advance_address(0x004b9220U, selected_surface_index())));
   const auto surface_height = std::bit_cast<std::int32_t>(
-      read_renderer_u32(advance_address(0x004b9ae0U, global_resize_game_window)));
+      read_renderer_u32(advance_address(0x004b9ae0U, selected_surface_index())));
   std::int32_t target_width = width;
   std::int32_t target_height = height;
   if (surface_width < target_width) target_width = surface_width;
   if (surface_height < target_height) target_height = surface_height;
 
   const auto window = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-      read_surface_window(advance_address(0x004bbe80U, global_resize_game_window))));
+      read_surface_window(advance_address(0x004bbe80U, selected_surface_index()))));
   std::int32_t previous_client_width = -1;
   std::int32_t previous_client_height = -1;
   Rect32 rectangle{};
@@ -2988,8 +3077,8 @@ void release_surface(std::uint32_t surface_index) noexcept {
 
 void destroy_renderer_surfaces() noexcept {
   if (read_renderer_u32(0x004b9948U) != 0U) {
-    if (std::bit_cast<std::int32_t>(global_register_renderer_surface) > 0) {
-      for (std::uint32_t index = 0; index < global_register_renderer_surface; ++index) {
+    if (std::bit_cast<std::int32_t>(renderer_surface_count()) > 0) {
+      for (std::uint32_t index = 0; index < renderer_surface_count(); ++index) {
         release_surface(index);
         write_renderer_u32(advance_address(0x004b9948U, index), 0U);
       }
@@ -3017,9 +3106,9 @@ void destroy_renderer_surfaces() noexcept {
 }
 
 void terminate_renderer(std::uint32_t exit_code) noexcept {
-  if (global_terminate_renderer != 0) return;
+  if (renderer_termination_state() != 0) return;
   global_window_proc_slot_1 = 0;
-  global_terminate_renderer = 1;
+  renderer_termination_state() = 1;
   write_renderer_u32(0x004b93b4U, exit_code);
   destroy_window(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
       read_surface_window(0x004bbe80U))));
@@ -3033,9 +3122,9 @@ std::uintptr_t window_proc_game_window_proc(
   if (message < 6U) {
     if (message == 5U) {
       if (wparam == 1U) {
-        global_window_proc_slot_2 = 1;
-      } else if (wparam == 0U && global_window_proc_slot_2 != 0U) {
-        global_window_proc_slot_2 = 0;
+        window_proc_pending_state() = 1;
+      } else if (wparam == 0U && window_proc_pending_state() != 0U) {
+        window_proc_pending_state() = 0;
         resize_game_window(
             std::bit_cast<std::int32_t>(read_renderer_u32(0x004b75b8U)),
             std::bit_cast<std::int32_t>(read_renderer_u32(0x004ba220U)),
@@ -3062,7 +3151,7 @@ std::uintptr_t window_proc_game_window_proc(
         realize_palette(paint_dc);
       }
       std::uint32_t index = 0;
-      const auto surface_count = global_register_renderer_surface;
+      const auto surface_count = renderer_surface_count();
       if (std::bit_cast<std::int32_t>(surface_count) > 0) {
         do {
           const auto surface_window = reinterpret_cast<void*>(
@@ -3140,7 +3229,7 @@ std::uintptr_t window_proc_game_window_proc(
              (message == 0x311U && wparam !=
                   reinterpret_cast<std::uintptr_t>(window))) {
     const auto legacy = read_renderer_u32(0x004b7db0U);
-    const auto surface_count = global_register_renderer_surface;
+    const auto surface_count = renderer_surface_count();
     if (legacy != 0U && std::bit_cast<std::int32_t>(surface_count) > 0) {
       std::uint32_t surface = 0;
       do {
@@ -3174,8 +3263,8 @@ std::uintptr_t window_proc_game_window_proc(
 }
 
 void initialize_renderer_surfaces() noexcept {
-  const std::uint32_t original_index = global_resize_game_window;
-  const std::uint32_t count = global_register_renderer_surface;
+  const std::uint32_t original_index = selected_surface_index();
+  const std::uint32_t count = renderer_surface_count();
   const std::uint32_t fill_count = count & 0x3fffffffU;
   if (std::bit_cast<std::int32_t>(count) > 0) {
     for (std::uint32_t index = 0; index < fill_count; ++index) {
@@ -3220,7 +3309,7 @@ void initialize_renderer_surfaces() noexcept {
 
   if (std::bit_cast<std::int32_t>(count) > 0) {
     for (std::uint32_t index = 0;
-         index < global_register_renderer_surface; ++index) {
+         index < renderer_surface_count(); ++index) {
       select_surface_draw_base(
           std::bit_cast<std::int32_t>(index));
       refresh_surface_rectangle();
@@ -3237,15 +3326,15 @@ void initialize_renderer_surfaces() noexcept {
 bool update_surface_frame_counter(
     std::int32_t operation) noexcept {
   const auto read_counter = []() noexcept {
-    return std::bit_cast<std::int32_t>(global_update_surface_frame_counter);
+    return std::bit_cast<std::int32_t>(surface_frame_counter());
   };
   if (operation == 1) {
     if (read_counter() <= 0) return false;
-    global_update_surface_frame_counter =
+    surface_frame_counter() =
         static_cast<std::uint32_t>(read_counter() - 1);
-    if (global_update_surface_frame_counter != 0U) return true;
+    if (surface_frame_counter() != 0U) return true;
 
-    const auto index = global_resize_game_window;
+    const auto index = selected_surface_index();
     const auto word_offset =
         index * static_cast<std::uint32_t>(sizeof(std::uint32_t));
     blend_surface_rectangle(
@@ -3267,7 +3356,7 @@ bool update_surface_frame_counter(
     write_renderer_u32(0x004b7dc8U + word_offset, surface_width);
     write_renderer_u32(0x004b7f58U + word_offset, surface_height);
   } else {
-    global_update_surface_frame_counter = static_cast<std::uint32_t>(read_counter() + 1);
+    surface_frame_counter() = static_cast<std::uint32_t>(read_counter() + 1);
   }
   return read_counter() > 0;
 }
@@ -3291,13 +3380,13 @@ void add_surface_dirty_rectangle(
     std::int32_t x, std::int32_t y, std::int32_t width,
     std::int32_t height) noexcept {
   if (width == 0 || height == 0) return;
-  if (global_update_surface_frame_counter == 0) {
+  if (surface_frame_counter() == 0) {
     blend_surface_rectangle(
-        static_cast<std::int32_t>(global_resize_game_window), x, y, width, height);
+        static_cast<std::int32_t>(selected_surface_index()), x, y, width, height);
     return;
   }
 
-  const std::uint32_t offset = global_resize_game_window * sizeof(std::uint32_t);
+  const std::uint32_t offset = selected_surface_index() * sizeof(std::uint32_t);
   const std::uint32_t width_address = 0x004b7a90U + offset;
   const std::uint32_t x_address = 0x004b7dc8U + offset;
   std::int32_t current_width =
@@ -3353,8 +3442,8 @@ void add_surface_dirty_rectangle(
 }
 
 void select_surface_draw_base(std::int32_t surface_index) noexcept {
-  if (surface_index >= std::bit_cast<std::int32_t>(global_register_renderer_surface)) return;
-  global_resize_game_window = static_cast<std::uint32_t>(surface_index);
+  if (surface_index >= std::bit_cast<std::int32_t>(renderer_surface_count())) return;
+  selected_surface_index() = static_cast<std::uint32_t>(surface_index);
   const std::uint32_t object_value = read_renderer_u32(
       0x004b7750U + static_cast<std::uint32_t>(surface_index) *
                         sizeof(std::uint32_t));
@@ -3372,12 +3461,12 @@ void refresh_selected_surface() noexcept {
 }
 
 SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t offset = index * sizeof(std::uint32_t);
   return {
       index,
-      global_update_surface_frame_counter,
-      global_window_proc_slot_2,
+      surface_frame_counter(),
+      window_proc_pending_state(),
       read_renderer_u32(0x004b7db0U),
       read_renderer_u32(0x004b9948U + offset),
       read_surface_window(0x004bbe80U + offset),
@@ -3391,8 +3480,8 @@ SurfaceUpdateSnapshot surface_update_snapshot() noexcept {
 
 SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
   SurfaceInitializationSnapshot snapshot{};
-  snapshot.selected_index = global_resize_game_window;
-  snapshot.surface_count = global_register_renderer_surface;
+  snapshot.selected_index = selected_surface_index();
+  snapshot.surface_count = renderer_surface_count();
   snapshot.draw_base = read_renderer_u32(0x004ba21cU);
   snapshot.state_surface_initialization_snapshot_slot_1 = renderer_input_state();
   snapshot.state_surface_initialization_snapshot_slot_2 = read_renderer_u32(0x004ba210U);
@@ -3478,8 +3567,8 @@ SurfaceInitializationSnapshot surface_initialization_snapshot() noexcept {
 
 RendererSetupSnapshot renderer_setup_snapshot() noexcept {
   RendererSetupSnapshot snapshot{};
-  snapshot.selected_index = global_resize_game_window;
-  snapshot.surface_count = global_register_renderer_surface;
+  snapshot.selected_index = selected_surface_index();
+  snapshot.surface_count = renderer_surface_count();
   snapshot.draw_base = read_renderer_u32(0x004ba21cU);
   snapshot.main_device_context = read_renderer_u32(0x004b78e0U);
   snapshot.main_map_mode = read_renderer_u32(0x004ba3bcU);
@@ -3499,7 +3588,7 @@ RendererSetupSnapshot renderer_setup_snapshot() noexcept {
         read_renderer_u32(advance_address(0x004b9948U, word));
   }
   std::memcpy(snapshot.pre_renderer_state.data(),
-              pre_renderer_state.data(), pre_renderer_state.size());
+              pre_renderer_state_data(), pre_renderer_state.size());
   std::memcpy(snapshot.text_metrics.data(), text_metrics_data(),
               snapshot.text_metrics.size());
   return snapshot;
@@ -3517,7 +3606,7 @@ PaletteSnapshot palette_snapshot() noexcept {
   snapshot.range_count = read_renderer_u32(0x004b9ad8U);
   snapshot.legacy_palette_mode =
       read_renderer_u32(0x004b7db0U);
-  snapshot.surface_count = global_register_renderer_surface;
+  snapshot.surface_count = renderer_surface_count();
   for (std::size_t index = 0; index < snapshot.palette_block.size();
        ++index) {
     snapshot.palette_block[index] = read_renderer_u8(
@@ -3533,16 +3622,16 @@ void expand_draw_palette(
     const std::uint8_t* source) noexcept {
   (void)ignored;
   global_fill_surface_pattern_rectangle = std::bit_cast<std::uint32_t>(count);
-  if (read_renderer_u32(advance_address(0x004b88b8U, global_resize_game_window)) != 7U) {
+  if (read_renderer_u32(advance_address(0x004b88b8U, selected_surface_index())) != 7U) {
     std::uint32_t remaining =
         static_cast<std::uint32_t>(count) << 2U;
     std::size_t source_offset = 0;
     std::size_t destination_offset = 0;
     while (remaining != 0) {
       const std::uint8_t packed = source[source_offset++];
-      draw_palette_block[destination_offset++] =
+      draw_palette_data()[destination_offset++] =
           static_cast<std::uint8_t>((packed >> 4U) + 0x10U);
-      draw_palette_block[destination_offset++] =
+      draw_palette_data()[destination_offset++] =
           static_cast<std::uint8_t>((packed & 0x0fU) + 0x10U);
       --remaining;
     }
@@ -3551,12 +3640,13 @@ void expand_draw_palette(
   const std::uint32_t byte_count =
       static_cast<std::uint32_t>(count) << 3U;
   if (byte_count != 0) {
-    move_bytes_notice_record_text_dependencies(draw_palette_block.data(), source, byte_count);
+    move_bytes_notice_record_text_dependencies(
+        draw_palette_data(), source, byte_count);
   }
 }
 
 void expand_palette_bitmask(std::uint32_t bits) noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   const std::uint32_t mode =
       read_renderer_u32(advance_address(0x004ba3e0U, index));
   const std::uint32_t primary =
@@ -3571,19 +3661,19 @@ void expand_palette_bitmask(std::uint32_t bits) noexcept {
     const auto address = 0x004b78e8U + bit;
     const auto offset =
         static_cast<std::size_t>(address - kRendererBssBase);
-    renderer_bss[offset] = static_cast<std::uint8_t>(
+    renderer_bss_data()[offset] = static_cast<std::uint8_t>(
         (bits & 0x8000U) != 0U ? set_value : clear_value);
     bits <<= 1U;
   }
 }
 
 void reset_differential_draw_palette_state() noexcept {
-  draw_palette_block.fill(0);
+  std::memset(draw_palette_data(), 0, draw_palette_block.size());
   global_fill_surface_pattern_rectangle = 0;
 }
 
 void clear_text_conversion_state() noexcept {
-  text_conversion_block.fill(0);
+  std::memset(text_conversion_data(), 0, text_conversion_block.size());
   global_initialize_code_page_slot_1 = 0;
   global_initialize_code_page_slot_2 = 0;
   global_initialize_code_page_slot_3 = 0;
@@ -3593,11 +3683,13 @@ void clear_text_conversion_state() noexcept {
 }
 
 std::uint8_t text_conversion_byte(std::size_t index) noexcept {
-  return index < text_conversion_block.size() ? text_conversion_block[index] : 0;
+  return index < text_conversion_block.size() ? text_conversion_data()[index]
+                                               : 0;
 }
 
 std::uint8_t text_case_mapping_byte(std::size_t index) noexcept {
-  return index < text_case_mapping.size() ? text_case_mapping[index] : 0;
+  return index < text_case_mapping.size() ? text_case_mapping_data()[index]
+                                           : 0;
 }
 
 std::uint32_t text_conversion_api_mode() noexcept {
@@ -3743,7 +3835,7 @@ void set_differential_global_value(std::uint32_t address,
           kTextConversionBlockSize - sizeof(value)) {
     const auto offset = static_cast<std::size_t>(
         address - kTextConversionBlockBase);
-    std::memcpy(text_conversion_block.data() + offset, &value, sizeof(value));
+    std::memcpy(text_conversion_data() + offset, &value, sizeof(value));
     return;
   }
   if (address >= kTextCaseMappingBase &&
@@ -3751,13 +3843,13 @@ void set_differential_global_value(std::uint32_t address,
           text_case_mapping.size() - sizeof(value)) {
     const auto offset = static_cast<std::size_t>(
         address - kTextCaseMappingBase);
-    std::memcpy(text_case_mapping.data() + offset, &value, sizeof(value));
+    std::memcpy(text_case_mapping_data() + offset, &value, sizeof(value));
     return;
   }
   if (pre_renderer_state_contains(address, sizeof(value))) {
     const auto offset = static_cast<std::size_t>(
         address - kPreRendererStateBase);
-    std::memcpy(pre_renderer_state.data() + offset, &value, sizeof(value));
+    std::memcpy(pre_renderer_state_data() + offset, &value, sizeof(value));
     return;
   }
   if (address >= kTextMetricsBase &&
@@ -3796,14 +3888,14 @@ void set_differential_global_value(std::uint32_t address,
     case 0x004bcc3cU: global_global_palette_stretch_enabled = static_cast<std::uint8_t>(value); break;
     case 0x004bccd0U: global_map_multibyte_case = value; break;
     case 0x004bd004U: global_resolve_code_page = value; break;
-    case 0x004bd044U: global_resize_game_window = value; break;
+    case 0x004bd044U: selected_surface_index() = value; break;
     case 0x004b3d10U: set_flag_word(value); break;
     case 0x004bc010U: global_set_window_callback = static_cast<std::uintptr_t>(value); break;
     case 0x004bc014U: global_window_proc_slot_1 = static_cast<std::uintptr_t>(value); break;
-    case 0x004bc018U: global_update_surface_frame_counter = value; break;
-    case 0x004bc028U: global_register_renderer_surface = value; break;
-    case 0x004bc02cU: global_window_proc_slot_2 = value; break;
-    case 0x004bc030U: global_terminate_renderer = value; break;
+    case 0x004bc018U: surface_frame_counter() = value; break;
+    case 0x004bc028U: renderer_surface_count() = value; break;
+    case 0x004bc02cU: window_proc_pending_state() = value; break;
+    case 0x004bc030U: renderer_termination_state() = value; break;
     case 0x004bcff0U: global_initialize_code_page_slot_1 = value; break;
     case 0x004bd884U: global_initialize_code_page_slot_2 = value; break;
     case 0x004bcff4U: global_initialize_code_page_slot_3 = value; break;
@@ -3942,8 +4034,8 @@ GlobalStateSnapshot global_state_snapshot() noexcept {
           global_global_state_snapshot_slot_9, global_global_state_snapshot_slot_10, global_allocate_first_clear_bit, global_coordinate_within_global_limits,
           global_set_differential_global_value_slot_2, read_global_byte_render_status_in_mode_two(), global_global_palette_stretch_enabled,
           global_map_multibyte_case, global_resolve_code_page,
-          read_renderer_u32(0x004b93b4U), global_terminate_renderer,
-          global_register_renderer_surface, global_window_proc_slot_2,
+          read_renderer_u32(0x004b93b4U), renderer_termination_state(),
+          renderer_surface_count(), window_proc_pending_state(),
           global_set_differential_global_value_slot_5, global_set_differential_global_value_slot_6,
           global_set_differential_global_value_slot_7,
           global_set_differential_global_value_slot_8,
@@ -3988,7 +4080,7 @@ void set_flag_word(std::uint32_t value) noexcept {
 }
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
-  const std::uint32_t index = global_resize_game_window;
+  const std::uint32_t index = selected_surface_index();
   return {index,
           read_renderer_u32(advance_address(0x004b9220U, index)),
           read_renderer_u32(advance_address(0x004b9ae0U, index)),
