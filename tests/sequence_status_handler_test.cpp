@@ -4,6 +4,7 @@
 #include <caocao/native/action_status_selection.hpp>
 #include <caocao/native/sequence_candidate_tables.hpp>
 #include <caocao/native/sequence_command_dispatch.hpp>
+#include <caocao/native/sequence_text_panel_dispatch.hpp>
 
 #include <string>
 
@@ -36,7 +37,6 @@ int main() {
   }
   const auto& handlers =
       caocao::native::sequence_command_dispatch_dependencies().handlers;
-  const auto unimplemented_handler = handlers[0x64U - 2U];
   if (handlers[0x02U - 2U] !=
           &caocao::native::validate_sequence_text_operand ||
       handlers[0x04U - 2U] !=
@@ -50,14 +50,18 @@ int main() {
       handlers[0x09U - 2U] !=
           &caocao::native::apply_sequence_delay ||
       handlers[0x0aU - 2U] !=
-          &caocao::native::clear_sequence_indexed_values) {
+          &caocao::native::clear_sequence_indexed_values ||
+      handlers[0x60U - 2U] !=
+          &caocao::native::reveal_selected_sequence_text ||
+      handlers[0x63U - 2U] !=
+          &caocao::native::draw_selected_sequence_text ||
+      handlers[0x64U - 2U] !=
+          &caocao::native::apply_fixed_command_pair) {
     return 15;
   }
-  std::size_t installed_handler_count = 0;
   for (const auto handler : handlers) {
-    installed_handler_count += handler != unimplemented_handler ? 1U : 0U;
+    if (handler == nullptr) return 13;
   }
-  if (installed_handler_count != 104U) return 13;
   if (handlers[0x27U - 2U] !=
       &caocao::native::update_action_status_selection) {
     return 14;

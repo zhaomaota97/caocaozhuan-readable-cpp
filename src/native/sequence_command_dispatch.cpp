@@ -187,6 +187,8 @@ void install_default_sequence_handlers(
   target.handlers[0x61U - 2U] =
       &call_sequence_command_without_argument<&restore_fixed_command_state>;
   target.handlers[0x62U - 2U] = &release_indexed_fixed_entries;
+  target.handlers[0x63U - 2U] = &draw_selected_sequence_text;
+  target.handlers[0x64U - 2U] = &apply_fixed_command_pair;
   target.handlers[0x65U - 2U] = &dispatch_sequence_effect_command;
   target.handlers[0x66U - 2U] = &dispatch_sequence_effect_clear_command;
   target.handlers[0x67U - 2U] = &show_selected_startup_action_text;
