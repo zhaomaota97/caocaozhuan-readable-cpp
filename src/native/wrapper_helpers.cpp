@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
 
@@ -30,6 +31,16 @@ std::array<std::uint8_t, 0x40> surface_state_wrapper_global_snapshot{};
 // twelve-byte differential snapshot window.
 std::array<std::uint8_t, 0x548> state_seed_differential_wrapper_global_state{};
 OptionalCallback callback = nullptr;
+
+constexpr std::uintptr_t kNativeFixedSixStride = 0x004B6930U;
+
+std::array<std::uint8_t, 0x79>& fixed_six_stride_storage() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint8_t, 0x79>*>(
+        kNativeFixedSixStride);
+  }
+  return fixed_six_stride_state;
+}
 
 template <std::size_t Size>
 void seed_pattern(std::array<std::uint8_t, Size>& state) noexcept {
@@ -143,7 +154,7 @@ void* clear_six_stride_and_return(void* object) noexcept {
 
 void* clear_fixed_six_stride_main_slot_2() noexcept {
   return clear_six_stride_and_return(
-      fixed_six_stride_state.data());
+      fixed_six_stride_storage().data());
 }
 
 void clear_fixed_six_stride_main_slot_1() noexcept {
@@ -169,7 +180,7 @@ void fixed_identity_main_slot_3() noexcept {
 }
 
 std::array<std::uint8_t, 0x79> fixed_six_stride_state_snapshot() noexcept {
-  return fixed_six_stride_state;
+  return fixed_six_stride_storage();
 }
 
 std::array<std::uint8_t, 0x18>& fixed_string_state() noexcept {
@@ -184,10 +195,10 @@ void set_differential_fixed_six_stride_value(
     std::uint32_t address, std::uint32_t value) noexcept {
   constexpr std::uint32_t base = 0x004b6930U;
   if (address < base ||
-      address - base > fixed_six_stride_state.size() - sizeof(value)) {
+      address - base > fixed_six_stride_storage().size() - sizeof(value)) {
     return;
   }
-  std::memcpy(fixed_six_stride_state.data() + (address - base),
+  std::memcpy(fixed_six_stride_storage().data() + (address - base),
               &value, sizeof(value));
 }
 

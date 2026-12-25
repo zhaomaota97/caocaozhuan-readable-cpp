@@ -57,6 +57,23 @@ NativeObjectCompositeDependencies composite_dependencies =
 alignas(4) std::uint8_t fixed_surface_storage[0x120];
 alignas(4) std::uint8_t fixed_medium_storage[0xB4];
 
+constexpr std::uintptr_t kNativeFixedSurface = 0x004B6A98U;
+constexpr std::uintptr_t kNativeFixedMedium = 0x004B6BC0U;
+
+std::uint8_t* fixed_surface_storage_entry() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeFixedSurface);
+  }
+  return fixed_surface_storage;
+}
+
+std::uint8_t* fixed_medium_storage_entry() noexcept {
+  if (native_image_is_mapped()) {
+    return reinterpret_cast<std::uint8_t*>(kNativeFixedMedium);
+  }
+  return fixed_medium_storage;
+}
+
 void __cdecl system_initialize_surface() noexcept {
   initialize_fixed_surface_composite();
 }
@@ -155,28 +172,28 @@ void __fastcall destroy_medium_surface_composite(
 }
 
 std::uint8_t* fixed_surface_composite_storage() noexcept {
-  return fixed_surface_storage;
+  return fixed_surface_storage_entry();
 }
 
 std::uint8_t* fixed_medium_surface_storage() noexcept {
-  return fixed_medium_storage;
+  return fixed_medium_storage_entry();
 }
 
 void __cdecl initialize_fixed_surface_composite() noexcept {
-  (void)initialize_surface_composite(fixed_surface_storage, nullptr);
+  (void)initialize_surface_composite(fixed_surface_storage_entry(), nullptr);
 }
 
 void __cdecl destroy_fixed_surface_composite() noexcept {
-  destroy_surface_composite(fixed_surface_storage, nullptr);
+  destroy_surface_composite(fixed_surface_storage_entry(), nullptr);
 }
 
 void __cdecl initialize_fixed_medium_surface() noexcept {
   (void)initialize_medium_surface_composite(
-      fixed_medium_storage, nullptr);
+      fixed_medium_storage_entry(), nullptr);
 }
 
 void __cdecl destroy_fixed_medium_surface() noexcept {
-  destroy_medium_surface_composite(fixed_medium_storage, nullptr);
+  destroy_medium_surface_composite(fixed_medium_storage_entry(), nullptr);
 }
 
 void __cdecl run_fixed_surface_lifecycle() noexcept {
