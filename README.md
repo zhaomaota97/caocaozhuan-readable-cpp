@@ -4038,15 +4038,19 @@ function inventory, verifies source paths and prints the number of untranslated,
 draft, verified and blocked functions.
 
 The separate native-address audit finds executable C++ paths that still call an
-unrecovered function through a raw address:
+unrecovered function through a raw address. It reads both the main executable
+and DLL translation ledgers and reports comment references separately from
+executable code/data references:
 
 ```powershell
 python tools/audit_native_address_references.py --list-untranslated
 ```
 
-Its counts are debt, not translated functions. `--require-no-untranslated`
-returns nonzero until every executable native bridge has a readable
-implementation.
+Its counts are bridge debt, not translated functions. Native addresses quoted
+in source comments document how the readable implementation was recovered and
+do not count as bridges. `--require-no-untranslated` returns nonzero whenever
+executable code or data still references a function without a readable,
+translation-ledger-backed implementation.
 
 The native message-dialog pair `show_native_error_message` and `confirm_native_message` is
 differential-verified with fourteen snapshots. The suite compares buffered ANSI

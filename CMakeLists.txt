@@ -855,6 +855,11 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_recovered_code_targets.py
         --require-classified)
+    add_test(NAME native_address_references
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/audit_native_address_references.py
+        --require-no-untranslated
+        --require-no-function-entry-address-calls)
     add_test(NAME dll_reference_corpus
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_dll_reference_corpus.py --check)

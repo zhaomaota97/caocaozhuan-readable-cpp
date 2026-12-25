@@ -25,10 +25,21 @@ def load_functions():
 
 
 def load_states():
-    path = ROOT / 'reference/manifests/translation-ledger.tsv'
-    with path.open(newline='', encoding='utf-8') as stream:
-        return {row['address'].upper(): row['state']
-                for row in csv.DictReader(stream, delimiter='\t')}
+    states = {}
+    ledgers = (
+        ROOT / 'reference/manifests/translation-ledger.tsv',
+        ROOT / 'reference/manifests/dll-translation-ledger.tsv',
+    )
+    for path in ledgers:
+        with path.open(newline='', encoding='utf-8') as stream:
+            for row in csv.DictReader(stream, delimiter='\t'):
+                address = row['address'].upper()
+                state = row['state']
+                previous = states.get(address)
+                if previous is not None and previous != state:
+                    state = 'ambiguous'
+                states[address] = state
+    return states
 
 
 def scan():
@@ -59,6 +70,12 @@ def scan():
 
 def unique_count(rows):
     return len({row['address'] for row in rows})
+
+
+def describe_rows(rows):
+    return 'occurrences={} unique={} comments={} code-or-data={}'.format(
+        len(rows), unique_count(rows), sum(row['comment'] for row in rows),
+        sum(not row['comment'] for row in rows))
 
 
 def scan_function_entry_calls():
@@ -96,19 +113,28 @@ def main():
     print('  unique functions:', unique_count(rows))
     print('  comments:', sum(row['comment'] for row in rows))
     print('  code or data:', sum(not row['comment'] for row in rows))
+    print('references by translation state:')
     for state in sorted({row['state'] for row in rows}):
         selected = [row for row in rows if row['state'] == state]
-        print('  {}: occurrences={} unique={}'.format(
-            state, len(selected), unique_count(selected)))
+        print('  {}: {}'.format(state, describe_rows(selected)))
     print('native function entry address calls:')
     print('  occurrences:', len(entry_calls))
     print('  unique functions:', unique_count(entry_calls))
-    pending = [row for row in rows
-               if row['state'] == 'untranslated' and not row['comment']]
+    unknown = [row for row in rows
+               if row['state'] in {'untranslated', 'ambiguous'}]
+    pending = [row for row in unknown if not row['comment']]
     if args.list_untranslated:
-        for row in pending:
-            print('{} {}:{} {}'.format(
-                row['address'], row['source'], row['line'], row['text']))
+        print('untranslated or ambiguous references:')
+        for row in unknown:
+            location = 'comment' if row['comment'] else 'code-or-data'
+            print('{} [{} {}] {}:{} {}'.format(
+                row['address'], row['state'], location,
+                row['source'], row['line'], row['text']))
+        if not unknown:
+            print('  none')
+    print('executable bridge audit:')
+    print('  unrecovered function references: {}'.format(
+        describe_rows(pending)))
     if args.require_no_untranslated and pending:
         print('FAIL: code references unrecovered native functions')
         return 1
@@ -119,6 +145,8 @@ def main():
     if args.require_no_function_entry_address_calls and entry_calls:
         print('FAIL: code calls native functions through entry addresses')
         return 1
+    if not pending:
+        print('PASS: no executable references to unrecovered native functions')
     return 0
 
 
