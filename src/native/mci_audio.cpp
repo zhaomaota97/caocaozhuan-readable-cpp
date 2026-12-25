@@ -7,6 +7,13 @@
 
 #include <cstddef>
 #include <cstdint>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <mmsystem.h>
+
 namespace caocao::native {
 
 using AviInvalidateRectEntry = std::int32_t(__stdcall*)(
@@ -396,6 +403,16 @@ std::uint32_t seek_and_play_avi(
     void* player, std::uint32_t window) noexcept {
   auto* words = static_cast<std::uint32_t*>(player);
   words[5] = 1U;
+
+  if (is_audio_output_muted()) {
+    const auto device =
+        global_state_snapshot().value_global_state_snapshot_slot_9;
+    (void)::PostMessageA(
+        reinterpret_cast<HWND>(static_cast<std::uintptr_t>(window)),
+        MM_MCINOTIFY, MCI_NOTIFY_SUCCESSFUL,
+        static_cast<LPARAM>(device));
+    return 1U;
+  }
 
   std::uint32_t play_parameters[3];
   play_parameters[0] = window & 0xffffU;

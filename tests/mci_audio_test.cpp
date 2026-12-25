@@ -1,5 +1,7 @@
 #include "support/mci_audio_fixture.hpp"
 
+#include <caocao/native/audio_output.hpp>
+
 #include <algorithm>
 #include <exception>
 
@@ -79,6 +81,14 @@ int main() {
         !has(run(*seek_play), "mci:00001234:00000807:00000100:null/") ||
         !has(run(*seek_play), "mci:00001234:00000806:00000001:0000abcd/")) {
       return 17;
+    }
+    set_audio_output_muted(true);
+    const auto muted_play = run(*seek_play);
+    set_audio_output_muted(false);
+    if (!has(muted_play, "result=00000001") ||
+        !has(muted_play, "object14=00000001") ||
+        has(muted_play, "mci:")) {
+      return 22;
     }
     const auto close_inactive = find("avi-close-inactive");
     const auto close_active = find("avi-close-active");
