@@ -1,7 +1,13 @@
 #include <caocao/native/action_unit_blink_command.hpp>
 
+#include <caocao/native/action_map_refresh.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/map_camera.hpp>
+#include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/map_outline.hpp>
+#include <caocao/native/simple_dialog_forwarders.hpp>
+#include <caocao/native/timing_wait.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
 #include <cstdint>
@@ -42,13 +48,32 @@ const std::uint16_t* __fastcall default_record_position(
       static_cast<const std::uint8_t*>(record) + 6);
 }
 void __fastcall default_focus_position(
-    void*, void*, std::uint32_t, std::uint32_t) noexcept {}
-void __fastcall default_prepare_record(void*, void*) noexcept {}
-void __fastcall default_select_unit(void*, void*, std::uint32_t) noexcept {}
-void __fastcall default_draw_record(void*, void*) noexcept {}
-void __fastcall default_delay(void*, void*, std::uint32_t) noexcept {}
-void __cdecl default_tick() noexcept {}
-void __fastcall default_finish(void*, void*) noexcept {}
+    void* map, void* unused_edx, std::uint32_t x,
+    std::uint32_t y) noexcept {
+  set_map_origin(
+      map, unused_edx, static_cast<std::uint8_t>(x),
+      static_cast<std::uint8_t>(y));
+}
+void __fastcall default_prepare_record(
+    void* record, void* unused_edx) noexcept {
+  reset_forwarded_object(record, unused_edx);
+}
+void __fastcall default_select_unit(
+    void* map, void* unused_edx, std::uint32_t index) noexcept {
+  mark_unit_outline(static_cast<MapOutlineState*>(map), unused_edx, index);
+}
+void __fastcall default_draw_record(
+    void* record, void* unused_edx) noexcept {
+  refresh_action_map(record, unused_edx);
+}
+void __fastcall default_delay(
+    void* timing, void* unused_edx, std::uint32_t amount) noexcept {
+  set_timing_deadline_default_set_deadline(timing, unused_edx, amount);
+}
+void __cdecl default_tick() noexcept { wait_for_timing(); }
+void __fastcall default_finish(void* map, void* unused_edx) noexcept {
+  refresh_map_state(map, unused_edx);
+}
 
 constexpr ActionUnitBlinkCommandDependencies kDefaultDependencies = {
     &default_select_value, &default_configuration_is_three,

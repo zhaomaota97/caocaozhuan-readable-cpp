@@ -1,6 +1,7 @@
 #include <caocao/native/action_commands.hpp>
 
 #include <caocao/native/action_list.hpp>
+#include <caocao/native/action_map_refresh.hpp>
 #include <caocao/native/action_record_operations.hpp>
 #include <caocao/native/action_records.hpp>
 #include <caocao/native/exact_helpers.hpp>
@@ -8,16 +9,23 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
+#include <caocao/native/unit_effect_dispatch.hpp>
 
 #include <cstdint>
 
 namespace caocao::native {
 namespace {
 
-void __cdecl default_prepare(std::uint8_t, std::uint8_t,
-                             std::uint8_t) noexcept {}
+void __cdecl default_prepare(
+    std::uint8_t unit_index, std::uint8_t command,
+    std::uint8_t value) noexcept {
+  dispatch_unit_effect(unit_index, command, value);
+}
 
-void __fastcall default_refresh(const void*, void*) noexcept {}
+void __fastcall default_refresh(
+    const void* record, void* unused_edx) noexcept {
+  refresh_action_map(record, unused_edx);
+}
 
 void __cdecl default_post_update(std::uint32_t action_index) noexcept {
   toggle_action_selection(action_index);

@@ -1,5 +1,6 @@
 #include <caocao/native/action_three_slot_update_command.hpp>
 
+#include <caocao/native/action_growth_selection.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/trivial_calls.hpp>
@@ -37,11 +38,22 @@ std::uint32_t __fastcall default_record_identity(
   return *static_cast<const std::uint32_t*>(record);
 }
 
-void __fastcall default_update_base_slot(void*, void*, std::uint32_t) noexcept {}
+void __fastcall default_update_base_slot(
+    void* record, void* unused_edx, std::uint32_t selector) noexcept {
+  store_indexed(record, unused_edx, static_cast<std::uint8_t>(selector));
+}
 void __fastcall default_update_detail_slot(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
+    void* record, void* unused_edx, std::uint32_t selector,
+    std::uint32_t index, std::uint32_t requested) noexcept {
+  (void)apply_action_growth_request(
+      record, unused_edx, selector, index, requested);
+}
 void __fastcall default_update_configuration_slot(
-    void*, void*, std::uint32_t, std::uint32_t, std::uint32_t) noexcept {}
+    void* record, void* unused_edx, std::uint32_t selector,
+    std::uint32_t index, std::uint32_t requested) noexcept {
+  (void)apply_action_growth_request(
+      record, unused_edx, selector, index, requested);
+}
 
 constexpr ActionThreeSlotUpdateCommandDependencies kDefaultDependencies = {
     &default_select_value,

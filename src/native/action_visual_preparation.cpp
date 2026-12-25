@@ -1,6 +1,7 @@
 #include <caocao/native/action_visual_preparation.hpp>
 
 #include <caocao/native/action_effect_sequence.hpp>
+#include <caocao/native/action_attack_effect_presentation.hpp>
 #include <caocao/native/action_map_refresh.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
@@ -69,7 +70,9 @@ constexpr std::array<std::uint8_t, 256> kActionClassBytes{
     0xC8, 0x6A, 0x48, 0x00, 0xE0, 0x6A, 0x48, 0x00,
 };
 
-void __cdecl default_prepare_attack_animation(void*) noexcept {}
+void __cdecl default_prepare_attack_animation(void* state) noexcept {
+  present_action_attack_effect(static_cast<std::uint8_t*>(state), nullptr);
+}
 
 std::uint8_t* __cdecl default_record_coordinates(void* record) noexcept {
   return static_cast<std::uint8_t*>(record) + 6;

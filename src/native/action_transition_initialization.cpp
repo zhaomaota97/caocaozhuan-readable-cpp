@@ -1,6 +1,11 @@
 #include <caocao/native/action_transition_initialization.hpp>
 
+#include <caocao/native/action_condition_weight.hpp>
+#include <caocao/native/action_effect_score.hpp>
 #include <caocao/native/action_validation.hpp>
+#include <caocao/native/action_visual_preparation.hpp>
+#include <caocao/native/map_camera_origin_motion.hpp>
+#include <caocao/native/prepare_action_choice_presentation.hpp>
 
 #include <cstdint>
 
@@ -8,7 +13,10 @@ namespace caocao::native {
 
 namespace {
 
-void __fastcall default_refresh_transition_source(void*, void*) noexcept {}
+void __fastcall default_refresh_transition_source(
+    void* camera, void* unused_edx) noexcept {
+  prepare_map_origin_motion(camera, unused_edx);
+}
 
 std::int32_t __cdecl default_validate_action(
     std::uint8_t action, std::uint8_t source_record,
@@ -17,17 +25,26 @@ std::int32_t __cdecl default_validate_action(
       action, source_record, destination_record, show_message));
 }
 
-void __fastcall default_prepare_visual_state(void*, void*) noexcept {}
-void __fastcall default_prepare_unit_sequence(void*, void*) noexcept {}
+void __fastcall default_prepare_visual_state(
+    void* state, void* unused_edx) noexcept {
+  prepare_action_visual_state(
+      static_cast<ActionVisualState*>(state), unused_edx);
+}
+void __fastcall default_prepare_unit_sequence(
+    void* state, void* unused_edx) noexcept {
+  prepare_action_choice_presentation(state, unused_edx);
+}
 
 std::uint32_t __fastcall default_compute_delay_score(
-    void*, std::uint32_t) noexcept {
-  return 0U;
+    void* state, std::uint32_t selector) noexcept {
+  return calculate_action_effect_score(
+      static_cast<const std::uint8_t*>(state), nullptr, selector);
 }
 
 std::uint32_t __fastcall default_compute_selection_score(
-    void*, void*) noexcept {
-  return 0U;
+    void* state, void* unused_edx) noexcept {
+  return action_condition_weight(
+      static_cast<const std::uint8_t*>(state), unused_edx);
 }
 
 constexpr ActionTransitionDependencies kDefaultDependencies = {
