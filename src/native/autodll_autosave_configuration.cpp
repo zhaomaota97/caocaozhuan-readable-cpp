@@ -34,7 +34,7 @@ constexpr std::uintptr_t kNativeEnableFastKeyPreferredAddress = 0x10009039U;
 constexpr std::uintptr_t kNativeAutoSaveSlotPreferredAddress = 0x1000903CU;
 constexpr std::uintptr_t kNativeModulePathPreferredAddress = 0x10009950U;
 bool uses_native_state(const AutoDllAutoSaveConfigurationState* state) noexcept {
-  return state == &default_state && native_image_is_mapped();
+  return state == &default_state && autodll_reference_image_is_mapped();
 }
 
 std::array<char, kAutoDllModulePathCapacity>& module_path_value(

@@ -12,6 +12,7 @@ namespace caocao::native {
 // original address model.
 std::uintptr_t autodll_native_address(
     std::uintptr_t preferred_address) noexcept;
+bool autodll_reference_image_is_mapped() noexcept;
 std::uintptr_t koeicda_native_address(
     std::uintptr_t preferred_address) noexcept;
 

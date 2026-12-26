@@ -1,5 +1,6 @@
 #include "support/autodll_autosave_configuration_fixture.hpp"
 
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #ifndef NOMINMAX
@@ -46,12 +47,14 @@ bool run_mapped_default_state_test() {
   dependencies.get_module_file_name = &get_module_file_name;
   dependencies.get_private_profile_int = &get_private_profile_int;
   set_native_image_mapped(true);
+  const bool reference_image_detected =
+      autodll_reference_image_is_mapped();
   load_autodll_autosave_configuration();
 
   const auto* const module_path =
       reinterpret_cast<const char*>(kNativeModulePathAddress);
   const auto* const expected_path = "C:\\Game\\bin\\AutoDLL.ini";
-  const bool passed =
+  const bool passed = reference_image_detected &&
       std::strcmp(module_path, expected_path) == 0 &&
       *reinterpret_cast<const std::uint32_t*>(kNativeHotKeyAddress) == 0x1234U &&
       *reinterpret_cast<const std::uint32_t*>(kNativeDelayTimeAddress) == 25U &&
@@ -68,12 +71,45 @@ bool run_mapped_default_state_test() {
   return passed && released;
 }
 
+bool run_fallback_with_game_image_mapped_test() {
+  using namespace autodll_autosave_configuration_test_support;
+  using namespace caocao::native;
+
+  if (autodll_reference_image_is_mapped()) return false;
+
+  Vector vector{};
+  vector.name = "unmapped-autodll";
+  vector.module_result = 1U;
+  vector.module_path_hex = "41";
+  vector.profile_values = {1U, 0x55U, 12U, 0U, 4U};
+  active = &vector;
+  trace.clear();
+  profile_index = 0U;
+
+  reset_autodll_autosave_configuration_dependencies();
+  auto& dependencies = autodll_autosave_configuration_dependencies();
+  dependencies.get_private_profile_int = &get_private_profile_int;
+  set_native_image_mapped(true);
+  load_autodll_autosave_configuration_file("C:\\Game\\AutoDLL.ini");
+  const auto configuration = current_autodll_autosave_configuration();
+
+  set_native_image_mapped(false);
+  reset_autodll_autosave_configuration_dependencies();
+  active = nullptr;
+  return configuration.enable_fast_key &&
+         configuration.hot_key == 0x55U &&
+         configuration.delay_time == 12U &&
+         !configuration.enable_auto_save &&
+         configuration.auto_save_slot == 3;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
   using namespace autodll_autosave_configuration_test_support;
   if (!run_mapped_default_state_test()) return 3;
+  if (!run_fallback_with_game_image_mapped_test()) return 10;
   const auto vectors = load_vectors(argv[1]);
   if (vectors.size() != 8U) return 4;
   if (run(vectors[0]).find("trace=module:0; path= fast=0 hot=0 delay=0") ==
