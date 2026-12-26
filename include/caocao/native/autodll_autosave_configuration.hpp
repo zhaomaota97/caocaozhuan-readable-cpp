@@ -45,4 +45,16 @@ void reset_autodll_autosave_configuration_dependencies() noexcept;
 // value and values outside zero through nine are clamped to nine.
 void __cdecl load_autodll_autosave_configuration() noexcept;
 
+// Integration entry for the readable host. The original DLL discovers its INI
+// through GetModuleFileName, which names the bootstrap host in this process.
+// Apply the same parser to the native game's AutoDLL.ini without changing the
+// exported DLL translation above.
+void load_autodll_autosave_configuration_file(
+    const char* configuration_path) noexcept;
+
+// Read the active values through the same mapped/native storage selection as
+// the parser. Callers must not read the backing state directly after native
+// image mapping redirects fields to AutoDLL.dll.
+AutoDllAutoSaveConfiguration current_autodll_autosave_configuration() noexcept;
+
 }  // namespace caocao::native

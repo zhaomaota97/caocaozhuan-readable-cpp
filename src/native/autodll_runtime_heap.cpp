@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_heap.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_queries.hpp>
@@ -18,37 +19,36 @@ namespace {
 AutoDllRecordArenaState default_arena{};
 AutoDllRuntimeHeapState default_state{};
 
-constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
-constexpr std::uintptr_t kNativeHeapMode = 0x1000A824U;
-constexpr std::uintptr_t kNativeArenaRegionCount = 0x1000A5CCU;
-constexpr std::uintptr_t kNativeArenaAllocation = 0x1000A5D0U;
-
+constexpr std::uintptr_t kNativeHeapPreferredAddress = 0x1000A820U;
+constexpr std::uintptr_t kNativeHeapModePreferredAddress = 0x1000A824U;
+constexpr std::uintptr_t kNativeArenaRegionCountPreferredAddress = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeArenaAllocationPreferredAddress = 0x1000A5D0U;
 bool uses_native_state(const AutoDllRuntimeHeapState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
 
 void*& heap_value(AutoDllRuntimeHeapState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<void**>(kNativeHeap)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeHeapPreferredAddress))
              : state->heap;
 }
 
 std::uint32_t& heap_mode_value(AutoDllRuntimeHeapState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeHeapMode)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeHeapModePreferredAddress))
              : state->heap_mode;
 }
 
 void*& arena_allocation_value(AutoDllRecordArenaState* arena) noexcept {
   return autodll_record_arena_uses_native_state(arena)
-             ? *reinterpret_cast<void**>(kNativeArenaAllocation)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeArenaAllocationPreferredAddress))
              : arena->allocation;
 }
 
 std::uint32_t& arena_region_count_value(
     AutoDllRecordArenaState* arena) noexcept {
   return autodll_record_arena_uses_native_state(arena)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeArenaRegionCount)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeArenaRegionCountPreferredAddress))
              : arena->region_count;
 }
 

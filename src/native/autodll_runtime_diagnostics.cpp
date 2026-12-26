@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_thread_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -25,21 +26,19 @@ constexpr std::size_t kRuntimeDisplayedTail = 0x3bU;
 constexpr std::size_t kSecurityDisplayedTail = 0x31U;
 constexpr std::uint32_t kFloatingPointSelector = 8U;
 
-constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
-constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
-constexpr std::uintptr_t kNativeHeapType = 0x1000A138U;
-constexpr std::uintptr_t kNativeRuntimeVersion = 0x1000A144U;
-constexpr std::uintptr_t kNativeCachedMessageBox = 0x1000A45CU;
-constexpr std::uintptr_t kNativeCachedGetActiveWindow = 0x1000A460U;
-constexpr std::uintptr_t kNativeCachedGetLastActivePopup = 0x1000A464U;
-constexpr std::uintptr_t kNativeCachedGetWindowStation = 0x1000A468U;
-constexpr std::uintptr_t kNativeCachedGetUserObjectInformation =
-    0x1000A46CU;
-constexpr std::uintptr_t kNativeSecurityHandler = 0x1000A4ECU;
-constexpr std::uintptr_t kNativeRegisteredRecordCount = 0x10009124U;
-constexpr std::uintptr_t kNativeFloatingClearFirst = 0x10009118U;
-constexpr std::uintptr_t kNativeFloatingClearCount = 0x1000911CU;
-
+constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x1000A12CU;
+constexpr std::uintptr_t kNativeDiagnosticModePreferredAddress = 0x1000A130U;
+constexpr std::uintptr_t kNativeHeapTypePreferredAddress = 0x1000A138U;
+constexpr std::uintptr_t kNativeRuntimeVersionPreferredAddress = 0x1000A144U;
+constexpr std::uintptr_t kNativeCachedMessageBoxPreferredAddress = 0x1000A45CU;
+constexpr std::uintptr_t kNativeCachedGetActiveWindowPreferredAddress = 0x1000A460U;
+constexpr std::uintptr_t kNativeCachedGetLastActivePopupPreferredAddress = 0x1000A464U;
+constexpr std::uintptr_t kNativeCachedGetWindowStationPreferredAddress = 0x1000A468U;
+constexpr std::uintptr_t kNativeCachedGetUserObjectInformationPreferredAddress = 0x1000A46CU;
+constexpr std::uintptr_t kNativeSecurityHandlerPreferredAddress = 0x1000A4ECU;
+constexpr std::uintptr_t kNativeRegisteredRecordCountPreferredAddress = 0x10009124U;
+constexpr std::uintptr_t kNativeFloatingClearFirstPreferredAddress = 0x10009118U;
+constexpr std::uintptr_t kNativeFloatingClearCountPreferredAddress = 0x1000911CU;
 constexpr char kRuntimeCaption[] = "Microsoft Visual C++ Runtime Library";
 constexpr char kRuntimePrefix[] = "Runtime Error!\n\nProgram: ";
 constexpr char kRuntimeSeparator[] = "\n\n";
@@ -111,39 +110,39 @@ T& state_value(AutoDllRuntimeDiagnosticsState* state,
 std::uint32_t& shutdown_mode_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state, &AutoDllRuntimeDiagnosticsState::shutdown_mode,
-                     kNativeShutdownMode);
+                     autodll_native_address(kNativeShutdownModePreferredAddress));
 }
 
 std::uint32_t& diagnostic_mode_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state, &AutoDllRuntimeDiagnosticsState::diagnostic_mode,
-                     kNativeDiagnosticMode);
+                     autodll_native_address(kNativeDiagnosticModePreferredAddress));
 }
 
 std::uint32_t& heap_type_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state, &AutoDllRuntimeDiagnosticsState::heap_type,
-                     kNativeHeapType);
+                     autodll_native_address(kNativeHeapTypePreferredAddress));
 }
 
 std::uint32_t& runtime_version_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state, &AutoDllRuntimeDiagnosticsState::runtime_version,
-                     kNativeRuntimeVersion);
+                     autodll_native_address(kNativeRuntimeVersionPreferredAddress));
 }
 
 std::uintptr_t& cached_message_box_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(
       &*state, &AutoDllRuntimeDiagnosticsState::cached_message_box,
-      kNativeCachedMessageBox);
+      autodll_native_address(kNativeCachedMessageBoxPreferredAddress));
 }
 
 std::uintptr_t& cached_get_active_window_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(
       &*state, &AutoDllRuntimeDiagnosticsState::cached_get_active_window,
-      kNativeCachedGetActiveWindow);
+      autodll_native_address(kNativeCachedGetActiveWindowPreferredAddress));
 }
 
 std::uintptr_t& cached_get_last_active_popup_value(
@@ -151,7 +150,7 @@ std::uintptr_t& cached_get_last_active_popup_value(
   return state_value(
       &*state,
       &AutoDllRuntimeDiagnosticsState::cached_get_last_active_popup,
-      kNativeCachedGetLastActivePopup);
+      autodll_native_address(kNativeCachedGetLastActivePopupPreferredAddress));
 }
 
 std::uintptr_t& cached_get_window_station_value(
@@ -159,7 +158,7 @@ std::uintptr_t& cached_get_window_station_value(
   return state_value(
       &*state,
       &AutoDllRuntimeDiagnosticsState::cached_get_process_window_station,
-      kNativeCachedGetWindowStation);
+      autodll_native_address(kNativeCachedGetWindowStationPreferredAddress));
 }
 
 std::uintptr_t& cached_get_user_object_information_value(
@@ -167,35 +166,35 @@ std::uintptr_t& cached_get_user_object_information_value(
   return state_value(
       &*state,
       &AutoDllRuntimeDiagnosticsState::cached_get_user_object_information,
-      kNativeCachedGetUserObjectInformation);
+      autodll_native_address(kNativeCachedGetUserObjectInformationPreferredAddress));
 }
 
 std::uintptr_t& security_handler_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state,
                      &AutoDllRuntimeDiagnosticsState::security_handler,
-                     kNativeSecurityHandler);
+                     autodll_native_address(kNativeSecurityHandlerPreferredAddress));
 }
 
 std::uint32_t& registered_record_count_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(
       &*state, &AutoDllRuntimeDiagnosticsState::registered_record_count,
-      kNativeRegisteredRecordCount);
+      autodll_native_address(kNativeRegisteredRecordCountPreferredAddress));
 }
 
 std::uint32_t& floating_clear_first_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state,
                      &AutoDllRuntimeDiagnosticsState::floating_clear_first,
-                     kNativeFloatingClearFirst);
+                     autodll_native_address(kNativeFloatingClearFirstPreferredAddress));
 }
 
 std::uint32_t& floating_clear_count_value(
     AutoDllRuntimeDiagnosticsState* state) noexcept {
   return state_value(&*state,
                      &AutoDllRuntimeDiagnosticsState::floating_clear_count,
-                     kNativeFloatingClearCount);
+                     autodll_native_address(kNativeFloatingClearCountPreferredAddress));
 }
 
 std::uintptr_t __stdcall system_load_library(const char* path) noexcept {

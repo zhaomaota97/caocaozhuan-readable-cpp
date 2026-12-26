@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_environment.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
@@ -16,12 +17,11 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kErrorCallNotImplemented = 0x78U;
-constexpr std::uintptr_t kNativeCharacterState = 0x1000A94CU;
-constexpr std::uintptr_t kNativeEnvironmentBlock = 0x1000A124U;
-constexpr std::uintptr_t kNativeEnvironmentVector = 0x1000A158U;
-constexpr std::uintptr_t kNativeEnvironmentInitialized = 0x1000A940U;
-constexpr std::uintptr_t kNativeApiMode = 0x1000A298U;
-
+constexpr std::uintptr_t kNativeCharacterStatePreferredAddress = 0x1000A94CU;
+constexpr std::uintptr_t kNativeEnvironmentBlockPreferredAddress = 0x1000A124U;
+constexpr std::uintptr_t kNativeEnvironmentVectorPreferredAddress = 0x1000A158U;
+constexpr std::uintptr_t kNativeEnvironmentInitializedPreferredAddress = 0x1000A940U;
+constexpr std::uintptr_t kNativeApiModePreferredAddress = 0x1000A298U;
 std::uint32_t default_character_state_initialized = 0U;
 char* default_environment_block = nullptr;
 char** default_environment_vector = nullptr;
@@ -40,29 +40,29 @@ T& mapped_state_value(
 std::uint32_t& character_state_value(std::uint32_t* configured) noexcept {
   return mapped_state_value(
       configured, &default_character_state_initialized,
-      kNativeCharacterState);
+      autodll_native_address(kNativeCharacterStatePreferredAddress));
 }
 
 char*& environment_block_value(char** configured) noexcept {
   return mapped_state_value(
-      configured, &default_environment_block, kNativeEnvironmentBlock);
+      configured, &default_environment_block, autodll_native_address(kNativeEnvironmentBlockPreferredAddress));
 }
 
 char**& environment_vector_value(char*** configured) noexcept {
   return mapped_state_value(
-      configured, &default_environment_vector, kNativeEnvironmentVector);
+      configured, &default_environment_vector, autodll_native_address(kNativeEnvironmentVectorPreferredAddress));
 }
 
 std::uint32_t& environment_initialized_value(
     std::uint32_t* configured) noexcept {
   return mapped_state_value(
       configured, &default_environment_initialized,
-      kNativeEnvironmentInitialized);
+      autodll_native_address(kNativeEnvironmentInitializedPreferredAddress));
 }
 
 std::uint32_t& api_mode_value(std::uint32_t* configured) noexcept {
   return mapped_state_value(
-      configured, &default_api_mode, kNativeApiMode);
+      configured, &default_api_mode, autodll_native_address(kNativeApiModePreferredAddress));
 }
 
 const AutoDllEnvironmentState kDefaultState = {

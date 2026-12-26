@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_crt_startup.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_command_line.hpp>
 #include <caocao/native/autodll_calloc.hpp>
@@ -26,16 +27,15 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kThreadRecordSize = 0x8CU;
-constexpr std::uintptr_t kNativeStartupReferenceCount = 0x1000A120U;
-constexpr std::uintptr_t kNativeEnvironmentStrings = 0x1000A124U;
-constexpr std::uintptr_t kNativePlatformType = 0x1000A138U;
-constexpr std::uintptr_t kNativeEncodedBuild = 0x1000A13CU;
-constexpr std::uintptr_t kNativeComposedVersion = 0x1000A140U;
-constexpr std::uintptr_t kNativeMajorVersion = 0x1000A144U;
-constexpr std::uintptr_t kNativeMinorVersion = 0x1000A148U;
-constexpr std::uintptr_t kNativeShutdownState = 0x1000A174U;
-constexpr std::uintptr_t kNativeCommandLine = 0x1000A954U;
-
+constexpr std::uintptr_t kNativeStartupReferenceCountPreferredAddress = 0x1000A120U;
+constexpr std::uintptr_t kNativeEnvironmentStringsPreferredAddress = 0x1000A124U;
+constexpr std::uintptr_t kNativePlatformTypePreferredAddress = 0x1000A138U;
+constexpr std::uintptr_t kNativeEncodedBuildPreferredAddress = 0x1000A13CU;
+constexpr std::uintptr_t kNativeComposedVersionPreferredAddress = 0x1000A140U;
+constexpr std::uintptr_t kNativeMajorVersionPreferredAddress = 0x1000A144U;
+constexpr std::uintptr_t kNativeMinorVersionPreferredAddress = 0x1000A148U;
+constexpr std::uintptr_t kNativeShutdownStatePreferredAddress = 0x1000A174U;
+constexpr std::uintptr_t kNativeCommandLinePreferredAddress = 0x1000A954U;
 std::uint32_t default_platform_type = 0U;
 std::uint32_t default_major_version = 0U;
 std::uint32_t default_minor_version = 0U;
@@ -57,48 +57,48 @@ T& startup_state_value(
 
 std::uint32_t& platform_type_value(std::uint32_t* configured) noexcept {
   return startup_state_value(configured, &default_platform_type,
-                             kNativePlatformType);
+                             autodll_native_address(kNativePlatformTypePreferredAddress));
 }
 
 std::uint32_t& major_version_value(std::uint32_t* configured) noexcept {
   return startup_state_value(configured, &default_major_version,
-                             kNativeMajorVersion);
+                             autodll_native_address(kNativeMajorVersionPreferredAddress));
 }
 
 std::uint32_t& minor_version_value(std::uint32_t* configured) noexcept {
   return startup_state_value(configured, &default_minor_version,
-                             kNativeMinorVersion);
+                             autodll_native_address(kNativeMinorVersionPreferredAddress));
 }
 
 std::uint32_t& encoded_build_value(std::uint32_t* configured) noexcept {
   return startup_state_value(configured, &default_encoded_build,
-                             kNativeEncodedBuild);
+                             autodll_native_address(kNativeEncodedBuildPreferredAddress));
 }
 
 std::uint32_t& composed_version_value(std::uint32_t* configured) noexcept {
   return startup_state_value(configured, &default_composed_version,
-                             kNativeComposedVersion);
+                             autodll_native_address(kNativeComposedVersionPreferredAddress));
 }
 
 char*& command_line_value(char** configured) noexcept {
   return startup_state_value(configured, &default_command_line,
-                             kNativeCommandLine);
+                             autodll_native_address(kNativeCommandLinePreferredAddress));
 }
 
 char*& environment_strings_value(char** configured) noexcept {
   return startup_state_value(configured, &default_environment_strings,
-                             kNativeEnvironmentStrings);
+                             autodll_native_address(kNativeEnvironmentStringsPreferredAddress));
 }
 
 std::int32_t& startup_reference_count_value(
     std::int32_t* configured) noexcept {
   return startup_state_value(configured, &default_startup_reference_count,
-                             kNativeStartupReferenceCount);
+                             autodll_native_address(kNativeStartupReferenceCountPreferredAddress));
 }
 
 std::uint32_t& shutdown_state_value(std::uint32_t* configured) noexcept {
   return startup_state_value(configured, &default_shutdown_notification_state,
-                             kNativeShutdownState);
+                             autodll_native_address(kNativeShutdownStatePreferredAddress));
 }
 
 std::int32_t __stdcall default_query_version(

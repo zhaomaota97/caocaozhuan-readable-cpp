@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_convert_code_page.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
@@ -15,9 +16,9 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kNativeDefaultLocale = 0x10008C90U;
-constexpr std::uintptr_t kNativeDefaultCodePage = 0x10008CA0U;
-constexpr std::uintptr_t kNativeMode = 0x10008CA8U;
+constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x10008C90U;
+constexpr std::uintptr_t kNativeDefaultCodePagePreferredAddress = 0x10008CA0U;
+constexpr std::uintptr_t kNativeModePreferredAddress = 0x10008CA8U;
 
 std::uint32_t default_mode = 0U;
 std::uint32_t default_locale = 0U;
@@ -33,15 +34,20 @@ std::uint32_t& state_value(
 }
 
 std::uint32_t& mode_value(std::uint32_t* configured) noexcept {
-  return state_value(configured, &default_mode, kNativeMode);
+  return state_value(configured, &default_mode,
+                     koeicda_native_address(kNativeModePreferredAddress));
 }
 
 std::uint32_t& locale_value(std::uint32_t* configured) noexcept {
-  return state_value(configured, &default_locale, kNativeDefaultLocale);
+  return state_value(
+      configured, &default_locale,
+      koeicda_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& code_page_value(std::uint32_t* configured) noexcept {
-  return state_value(configured, &default_code_page, kNativeDefaultCodePage);
+  return state_value(
+      configured, &default_code_page,
+      koeicda_native_address(kNativeDefaultCodePagePreferredAddress));
 }
 
 int __stdcall default_get_string_type_w(

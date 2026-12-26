@@ -1,4 +1,5 @@
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_exception_filter.hpp>
@@ -232,97 +233,110 @@ KoeicdaRuntimeDependencies dependencies = kDefaultDependencies;
 
 namespace {
 
-constexpr std::uintptr_t kNativeExceptionContextEax = 0x10008544U;
-constexpr std::uintptr_t kNativeExceptionContextArgument = 0x10008548U;
-constexpr std::uintptr_t kNativeExceptionContextFrame = 0x1000854CU;
-constexpr std::uintptr_t kNativeBannerMode = 0x10008914U;
-constexpr std::uintptr_t kNativeBannerSecondaryMode = 0x10008918U;
-constexpr std::uintptr_t kNativeHeapType = 0x10008920U;
-constexpr std::uintptr_t kNativeHeapVersion = 0x1000892CU;
-constexpr std::uintptr_t kNativeEnvironmentStrings = 0x1000890CU;
-constexpr std::uintptr_t kNativeEnvironmentEntries = 0x10008940U;
-constexpr std::uintptr_t kNativeRuntimeHeap = 0x10009000U;
-constexpr std::uintptr_t kNativeRuntimeHeapMode = 0x10009004U;
-constexpr std::uintptr_t kNativeEnvironmentInitialized = 0x10009120U;
-constexpr std::uintptr_t kNativeOnexitCursor = 0x10009124U;
-constexpr std::uintptr_t kNativeOnexitAllocation = 0x10009128U;
-constexpr std::uintptr_t kNativeMultibyteInitialized = 0x1000912CU;
-constexpr std::uintptr_t kNativeBannerCallback = 0x10008A84U;
-constexpr std::uintptr_t kNativeSmallBlockCount = 0x10008DB4U;
-constexpr std::uintptr_t kNativeSmallBlockBlocks = 0x10008DB8U;
-constexpr std::uintptr_t kNativeProcessCodePage = 0x10008CA0U;
-constexpr std::uintptr_t kNativeMultibyteCache = 0x10008DD0U;
+constexpr std::uintptr_t kNativeExceptionContextEaxPreferredAddress = 0x10008544U;
+constexpr std::uintptr_t kNativeExceptionContextArgumentPreferredAddress = 0x10008548U;
+constexpr std::uintptr_t kNativeExceptionContextFramePreferredAddress = 0x1000854CU;
+constexpr std::uintptr_t kNativeBannerModePreferredAddress = 0x10008914U;
+constexpr std::uintptr_t kNativeBannerSecondaryModePreferredAddress = 0x10008918U;
+constexpr std::uintptr_t kNativeHeapTypePreferredAddress = 0x10008920U;
+constexpr std::uintptr_t kNativeHeapVersionPreferredAddress = 0x1000892CU;
+constexpr std::uintptr_t kNativeEnvironmentStringsPreferredAddress = 0x1000890CU;
+constexpr std::uintptr_t kNativeEnvironmentEntriesPreferredAddress = 0x10008940U;
+constexpr std::uintptr_t kNativeRuntimeHeapPreferredAddress = 0x10009000U;
+constexpr std::uintptr_t kNativeRuntimeHeapModePreferredAddress = 0x10009004U;
+constexpr std::uintptr_t kNativeEnvironmentInitializedPreferredAddress = 0x10009120U;
+constexpr std::uintptr_t kNativeOnexitCursorPreferredAddress = 0x10009124U;
+constexpr std::uintptr_t kNativeOnexitAllocationPreferredAddress = 0x10009128U;
+constexpr std::uintptr_t kNativeMultibyteInitializedPreferredAddress = 0x1000912CU;
+constexpr std::uintptr_t kNativeBannerCallbackPreferredAddress = 0x10008A84U;
+constexpr std::uintptr_t kNativeSmallBlockCountPreferredAddress = 0x10008DB4U;
+constexpr std::uintptr_t kNativeSmallBlockBlocksPreferredAddress = 0x10008DB8U;
+constexpr std::uintptr_t kNativeProcessCodePagePreferredAddress = 0x10008CA0U;
+constexpr std::uintptr_t kNativeMultibyteCachePreferredAddress = 0x10008DD0U;
+constexpr std::uintptr_t kNativeGlobalUnwindContinuationPreferredAddress =
+    0x10004198U;
 
 template <typename T>
-T& native_scalar(T& fallback, std::uintptr_t address) noexcept {
-  if (native_image_is_mapped()) return *reinterpret_cast<T*>(address);
+T& native_scalar(T& fallback, std::uintptr_t preferred_address) noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<T*>(
+        koeicda_native_address(preferred_address));
+  }
   return fallback;
 }
 
 std::uint32_t& heap_type_value() noexcept {
-  return native_scalar(dependencies.heap_state.type, kNativeHeapType);
+  return native_scalar(dependencies.heap_state.type,
+                       kNativeHeapTypePreferredAddress);
 }
 
 std::uint32_t& heap_version_value() noexcept {
-  return native_scalar(dependencies.heap_state.version, kNativeHeapVersion);
+  return native_scalar(dependencies.heap_state.version,
+                       kNativeHeapVersionPreferredAddress);
 }
 
 std::uint32_t& multibyte_initialized_value() noexcept {
   return native_scalar(dependencies.multibyte_initialized,
-                       kNativeMultibyteInitialized);
+                       kNativeMultibyteInitializedPreferredAddress);
 }
 
 std::uint32_t& banner_mode_value() noexcept {
-  return native_scalar(dependencies.banner_mode, kNativeBannerMode);
+  return native_scalar(dependencies.banner_mode,
+                       kNativeBannerModePreferredAddress);
 }
 
 std::uint32_t& banner_secondary_mode_value() noexcept {
   return native_scalar(dependencies.banner_secondary_mode,
-                       kNativeBannerSecondaryMode);
+                       kNativeBannerSecondaryModePreferredAddress);
 }
 
 KoeicdaBannerCallback banner_callback_value() noexcept {
   if (native_image_is_mapped()) {
-    return *reinterpret_cast<KoeicdaBannerCallback*>(kNativeBannerCallback);
+    return *reinterpret_cast<KoeicdaBannerCallback*>(
+        koeicda_native_address(kNativeBannerCallbackPreferredAddress));
   }
   return dependencies.banner_callback;
 }
 
 std::uint32_t& small_block_count_value() noexcept {
   return native_scalar(dependencies.small_blocks.count,
-                       kNativeSmallBlockCount);
+                       kNativeSmallBlockCountPreferredAddress);
 }
 
 const std::uint8_t* small_block_blocks_value() noexcept {
   if (native_image_is_mapped()) {
-    return *reinterpret_cast<const std::uint8_t**>(kNativeSmallBlockBlocks);
+    return *reinterpret_cast<const std::uint8_t**>(
+        koeicda_native_address(kNativeSmallBlockBlocksPreferredAddress));
   }
   return dependencies.small_blocks.blocks;
 }
 
 char*& environment_strings_value() noexcept {
   if (native_image_is_mapped()) {
-    return *reinterpret_cast<char**>(kNativeEnvironmentStrings);
+    return *reinterpret_cast<char**>(
+        koeicda_native_address(kNativeEnvironmentStringsPreferredAddress));
   }
   return dependencies.process_environment.strings;
 }
 
 char**& environment_entries_value() noexcept {
   if (native_image_is_mapped()) {
-    return *reinterpret_cast<char***>(kNativeEnvironmentEntries);
+    return *reinterpret_cast<char***>(
+        koeicda_native_address(kNativeEnvironmentEntriesPreferredAddress));
   }
   return dependencies.process_environment.entries;
 }
 
 std::uint32_t& environment_initialized_value() noexcept {
   return native_scalar(dependencies.process_environment.initialized,
-                       kNativeEnvironmentInitialized);
+                       kNativeEnvironmentInitializedPreferredAddress);
 }
 
 void*& onexit_allocation_value() noexcept {
   if (native_image_is_mapped() &&
       dependencies.onexit_storage == &default_onexit_storage) {
-    return *reinterpret_cast<void**>(kNativeOnexitAllocation);
+    return *reinterpret_cast<void**>(
+        koeicda_native_address(kNativeOnexitAllocationPreferredAddress));
   }
   return dependencies.onexit_storage->allocation;
 }
@@ -330,7 +344,8 @@ void*& onexit_allocation_value() noexcept {
 void*& onexit_cursor_value() noexcept {
   if (native_image_is_mapped() &&
       dependencies.onexit_storage == &default_onexit_storage) {
-    return *reinterpret_cast<void**>(kNativeOnexitCursor);
+    return *reinterpret_cast<void**>(
+        koeicda_native_address(kNativeOnexitCursorPreferredAddress));
   }
   return dependencies.onexit_storage->cursor;
 }
@@ -915,10 +930,12 @@ void capture_exception_context(
     std::uint32_t eax_value, void* frame,
     std::uint32_t stack_argument) noexcept {
   if (native_image_is_mapped()) {
-    *reinterpret_cast<std::uint32_t*>(kNativeExceptionContextEax) = eax_value;
-    *reinterpret_cast<std::uint32_t*>(kNativeExceptionContextArgument) =
-        stack_argument;
-    *reinterpret_cast<void**>(kNativeExceptionContextFrame) = frame;
+    *reinterpret_cast<std::uint32_t*>(koeicda_native_address(
+        kNativeExceptionContextEaxPreferredAddress)) = eax_value;
+    *reinterpret_cast<std::uint32_t*>(koeicda_native_address(
+        kNativeExceptionContextArgumentPreferredAddress)) = stack_argument;
+    *reinterpret_cast<void**>(koeicda_native_address(
+        kNativeExceptionContextFramePreferredAddress)) = frame;
     return;
   }
   dependencies.exception_context = {eax_value, stack_argument, frame};
@@ -928,7 +945,10 @@ void capture_exception_context(
 // RtlUnwind with a null exception record and null return value.
 void __cdecl global_unwind_to_registered_handler(void* target_frame) noexcept {
   dependencies.rtl_unwind(
-      target_frame, reinterpret_cast<void*>(0x10004198U), nullptr, nullptr);
+      target_frame,
+      reinterpret_cast<void*>(koeicda_native_address(
+          kNativeGlobalUnwindContinuationPreferredAddress)),
+      nullptr, nullptr);
 }
 
 // 0x10005EDE forwards all four stdcall arguments to RtlUnwind.
@@ -999,7 +1019,8 @@ int __cdecl koeicda_ascii_compare_case_insensitive_bounded(
 // native small-block header. Misses and other heap modes query HeapSize.
 std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
   auto& runtime_heap_mode = native_scalar(
-      dependencies.runtime_heap_mode, kNativeRuntimeHeapMode);
+      dependencies.runtime_heap_mode,
+      kNativeRuntimeHeapModePreferredAddress);
   if (runtime_heap_mode == 3U) {
     dependencies.lock(4);
     void* block = find_small_block_containing(
@@ -1015,7 +1036,8 @@ std::uint32_t __cdecl koeicda_memory_size(const void* memory) noexcept {
   }
   void* runtime_heap = dependencies.runtime_heap;
   if (native_image_is_mapped()) {
-    runtime_heap = *reinterpret_cast<void**>(kNativeRuntimeHeap);
+    runtime_heap = *reinterpret_cast<void**>(
+        koeicda_native_address(kNativeRuntimeHeapPreferredAddress));
   }
   return dependencies.heap_size(runtime_heap, 0, memory);
 }

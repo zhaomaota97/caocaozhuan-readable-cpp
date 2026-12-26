@@ -1,9 +1,11 @@
 #include <caocao/native/koeicda_exit.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstdint>
 
 #ifndef NOMINMAX
@@ -14,15 +16,15 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kNativeEarlyBegin = 0x1000801CU;
-constexpr std::uintptr_t kNativeEarlyEnd = 0x10008020U;
-constexpr std::uintptr_t kNativeLateBegin = 0x10008024U;
-constexpr std::uintptr_t kNativeLateEnd = 0x10008028U;
-constexpr std::uintptr_t kNativeRetainLock = 0x10008958U;
-constexpr std::uintptr_t kNativeTerminationStarted = 0x1000895CU;
-constexpr std::uintptr_t kNativeTerminationMode = 0x10008960U;
-constexpr std::uintptr_t kNativeHandlerCursor = 0x10009124U;
-constexpr std::uintptr_t kNativeHandlerBegin = 0x10009128U;
+constexpr std::uintptr_t kNativeEarlyBeginPreferredAddress = 0x1000801CU;
+constexpr std::uintptr_t kNativeEarlyEndPreferredAddress = 0x10008020U;
+constexpr std::uintptr_t kNativeLateBeginPreferredAddress = 0x10008024U;
+constexpr std::uintptr_t kNativeLateEndPreferredAddress = 0x10008028U;
+constexpr std::uintptr_t kNativeRetainLockPreferredAddress = 0x10008958U;
+constexpr std::uintptr_t kNativeTerminationStartedPreferredAddress = 0x1000895CU;
+constexpr std::uintptr_t kNativeTerminationModePreferredAddress = 0x10008960U;
+constexpr std::uintptr_t kNativeHandlerCursorPreferredAddress = 0x10009124U;
+constexpr std::uintptr_t kNativeHandlerBeginPreferredAddress = 0x10009128U;
 
 std::uint32_t termination_mode = 0U;
 std::uint32_t termination_started = 0U;
@@ -119,16 +121,22 @@ void reset_koeicda_exit_dependencies() noexcept {
 
 void __cdecl perform_runtime_exit(
     std::uint32_t code, int skip_handlers, int retain_lock) noexcept {
+  std::fprintf(stderr,
+               "koeicda-exit path=perform code=%lu skip=%d retain=%d\n",
+               static_cast<unsigned long>(code), skip_handlers, retain_lock);
+  std::fflush(stderr);
   auto& hooks = dependencies;
   auto& state = hooks.state;
   hooks.lock(8);
   auto& termination_mode_state = state_value(
-      state.termination_mode, &termination_mode, kNativeTerminationMode);
+      state.termination_mode, &termination_mode,
+      koeicda_native_address(kNativeTerminationModePreferredAddress));
   auto& termination_started_state = state_value(
       state.termination_started, &termination_started,
-      kNativeTerminationStarted);
+      koeicda_native_address(kNativeTerminationStartedPreferredAddress));
   auto& retain_lock_state = state_value(
-      state.retain_lock_flag, &retain_lock_flag, kNativeRetainLock);
+      state.retain_lock_flag, &retain_lock_flag,
+      koeicda_native_address(kNativeRetainLockPreferredAddress));
   if (termination_mode_state == 1U) {
     hooks.terminate_process(hooks.get_current_process(), code);
   }
@@ -138,10 +146,11 @@ void __cdecl perform_runtime_exit(
 
   if (skip_handlers == 0) {
     auto& handler_begin = handler_pointer_value(
-        state.handler_begin, exit_handlers.data(), kNativeHandlerBegin);
+        state.handler_begin, exit_handlers.data(),
+        koeicda_native_address(kNativeHandlerBeginPreferredAddress));
     auto& handler_cursor = handler_pointer_value(
         state.handler_cursor, exit_handlers.data() + exit_handlers.size(),
-        kNativeHandlerCursor);
+        koeicda_native_address(kNativeHandlerCursorPreferredAddress));
     for (;;) {
       const auto begin = reinterpret_cast<std::uintptr_t>(handler_begin);
       const auto cursor =
@@ -155,15 +164,19 @@ void __cdecl perform_runtime_exit(
     }
     hooks.call_terminators(
         terminator_range_value(state.early_begin, early_terminators.data(),
-                               kNativeEarlyBegin),
+                               koeicda_native_address(
+                                   kNativeEarlyBeginPreferredAddress)),
         terminator_range_value(
-            state.early_end, early_terminators.data() + 1, kNativeEarlyEnd));
+            state.early_end, early_terminators.data() + 1,
+            koeicda_native_address(kNativeEarlyEndPreferredAddress)));
   }
   hooks.call_terminators(
       terminator_range_value(state.late_begin, late_terminators.data(),
-                             kNativeLateBegin),
+                             koeicda_native_address(
+                                 kNativeLateBeginPreferredAddress)),
       terminator_range_value(
-          state.late_end, late_terminators.data() + 1, kNativeLateEnd));
+          state.late_end, late_terminators.data() + 1,
+          koeicda_native_address(kNativeLateEndPreferredAddress)));
 
   if (retain_lock != 0) {
     hooks.unlock(8);

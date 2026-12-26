@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_command_line.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -15,14 +16,13 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kModulePathCapacity = 0x104U;
-constexpr std::uintptr_t kNativeCharacterState = 0x1000A94CU;
-constexpr std::uintptr_t kNativeStartupCompatibility = 0x1000A294U;
-constexpr std::uintptr_t kNativeModulePathPointer = 0x1000A168U;
-constexpr std::uintptr_t kNativeModulePathBuffer = 0x1000A190U;
-constexpr std::uintptr_t kNativeProcessCommandLine = 0x1000A954U;
-constexpr std::uintptr_t kNativeArgumentVector = 0x1000A150U;
-constexpr std::uintptr_t kNativeArgumentCount = 0x1000A14CU;
-
+constexpr std::uintptr_t kNativeCharacterStatePreferredAddress = 0x1000A94CU;
+constexpr std::uintptr_t kNativeStartupCompatibilityPreferredAddress = 0x1000A294U;
+constexpr std::uintptr_t kNativeModulePathPointerPreferredAddress = 0x1000A168U;
+constexpr std::uintptr_t kNativeModulePathBufferPreferredAddress = 0x1000A190U;
+constexpr std::uintptr_t kNativeProcessCommandLinePreferredAddress = 0x1000A954U;
+constexpr std::uintptr_t kNativeArgumentVectorPreferredAddress = 0x1000A150U;
+constexpr std::uintptr_t kNativeArgumentCountPreferredAddress = 0x1000A14CU;
 bool __cdecl default_is_lead_byte(std::uint8_t value) noexcept {
   return ::IsDBCSLeadByte(static_cast<BYTE>(value)) != FALSE;
 }
@@ -58,7 +58,7 @@ T& mapped_state_value(
 
 char* module_path_buffer_value(char* configured) noexcept {
   if (configured == module_path_buffer.data() && native_image_is_mapped()) {
-    return reinterpret_cast<char*>(kNativeModulePathBuffer);
+    return reinterpret_cast<char*>(autodll_native_address(kNativeModulePathBufferPreferredAddress));
   }
   return configured;
 }
@@ -220,22 +220,22 @@ int __cdecl initialize_autodll_command_line() noexcept {
   auto& state = hooks.state;
   auto& character_state = mapped_state_value(
       state.character_state_initialized, &character_state_initialized,
-      kNativeCharacterState);
+      autodll_native_address(kNativeCharacterStatePreferredAddress));
   auto& startup_compatibility = mapped_state_value(
       state.startup_compatibility_state, &startup_compatibility_state,
-      kNativeStartupCompatibility);
+      autodll_native_address(kNativeStartupCompatibilityPreferredAddress));
   auto& module_path = mapped_state_value(
-      state.module_path, &module_path_pointer, kNativeModulePathPointer);
+      state.module_path, &module_path_pointer, autodll_native_address(kNativeModulePathPointerPreferredAddress));
   auto* const module_buffer = module_path_buffer_value(
       state.module_path_buffer);
   auto& process_line = mapped_state_value(
       state.process_command_line, &process_command_line,
-      kNativeProcessCommandLine);
+      autodll_native_address(kNativeProcessCommandLinePreferredAddress));
   auto& arguments = mapped_state_value(
-      state.argument_vector, &argument_vector, kNativeArgumentVector);
+      state.argument_vector, &argument_vector, autodll_native_address(kNativeArgumentVectorPreferredAddress));
   auto& argument_count = mapped_state_value(
       state.argument_count_without_program,
-      &argument_count_without_program, kNativeArgumentCount);
+      &argument_count_without_program, autodll_native_address(kNativeArgumentCountPreferredAddress));
 
   if (character_state == 0U) {
     hooks.initialize_character_state();

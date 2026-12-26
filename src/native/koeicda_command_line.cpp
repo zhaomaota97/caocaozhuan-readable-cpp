@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_command_line.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <array>
@@ -15,13 +16,13 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kModulePathCapacity = 0x104U;
-constexpr std::uintptr_t kNativeMultibyteInitialized = 0x1000912CU;
-constexpr std::uintptr_t kNativeStartupCompatibility = 0x10008A7CU;
-constexpr std::uintptr_t kNativeProcessCommandLine = 0x10009134U;
-constexpr std::uintptr_t kNativeModulePathPointer = 0x10008950U;
-constexpr std::uintptr_t kNativeModulePathBuffer = 0x10008978U;
-constexpr std::uintptr_t kNativeArgumentVector = 0x10008938U;
-constexpr std::uintptr_t kNativeArgumentCount = 0x10008934U;
+constexpr std::uintptr_t kNativeMultibyteInitializedPreferredAddress = 0x1000912CU;
+constexpr std::uintptr_t kNativeStartupCompatibilityPreferredAddress = 0x10008A7CU;
+constexpr std::uintptr_t kNativeProcessCommandLinePreferredAddress = 0x10009134U;
+constexpr std::uintptr_t kNativeModulePathPointerPreferredAddress = 0x10008950U;
+constexpr std::uintptr_t kNativeModulePathBufferPreferredAddress = 0x10008978U;
+constexpr std::uintptr_t kNativeArgumentVectorPreferredAddress = 0x10008938U;
+constexpr std::uintptr_t kNativeArgumentCountPreferredAddress = 0x10008934U;
 
 std::uint8_t startup_compatibility_state = 0U;
 char* process_command_line_storage = nullptr;
@@ -43,14 +44,16 @@ std::uint32_t& multibyte_initialized_value(
     std::uint32_t* configured) noexcept {
   if (configured == &koeicda_runtime_dependencies().multibyte_initialized &&
       native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeMultibyteInitialized);
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeMultibyteInitializedPreferredAddress));
   }
   return *configured;
 }
 
 char* module_path_buffer_value(char* configured) noexcept {
   if (configured == module_path_storage.data() && native_image_is_mapped()) {
-    return reinterpret_cast<char*>(kNativeModulePathBuffer);
+    return reinterpret_cast<char*>(
+        koeicda_native_address(kNativeModulePathBufferPreferredAddress));
   }
   return configured;
 }
@@ -229,21 +232,21 @@ int __cdecl initialize_koeicda_argument_vector() noexcept {
       multibyte_initialized_value(state.multibyte_initialized);
   auto& startup_compatibility = mapped_state_value(
       state.startup_compatibility_state, &startup_compatibility_state,
-      kNativeStartupCompatibility);
+      koeicda_native_address(kNativeStartupCompatibilityPreferredAddress));
   auto& command_line = mapped_state_value(
       state.process_command_line, &process_command_line_storage,
-      kNativeProcessCommandLine);
+      koeicda_native_address(kNativeProcessCommandLinePreferredAddress));
   auto& module_path = mapped_state_value(
       state.module_path, &module_path_pointer_storage,
-      kNativeModulePathPointer);
+      koeicda_native_address(kNativeModulePathPointerPreferredAddress));
   auto* const module_buffer = module_path_buffer_value(
       state.module_path_buffer);
   auto& arguments = mapped_state_value(
       state.argument_vector, &argument_vector_storage,
-      kNativeArgumentVector);
+      koeicda_native_address(kNativeArgumentVectorPreferredAddress));
   auto& argument_count_result = mapped_state_value(
       state.argument_count_without_program, &argument_count_storage,
-      kNativeArgumentCount);
+      koeicda_native_address(kNativeArgumentCountPreferredAddress));
 
   if (multibyte_initialized == 0U) {
     (void)initialize_multibyte_table();

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_allocator.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
@@ -9,10 +10,9 @@ namespace {
 
 AutoDllRuntimeAllocatorState default_state{};
 
-constexpr std::uintptr_t kNativeSmallAllocationLimit = 0x1000A5D4U;
-constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
-constexpr std::uintptr_t kNativeStartupMode = 0x1000A824U;
-
+constexpr std::uintptr_t kNativeSmallAllocationLimitPreferredAddress = 0x1000A5D4U;
+constexpr std::uintptr_t kNativeHeapPreferredAddress = 0x1000A820U;
+constexpr std::uintptr_t kNativeStartupModePreferredAddress = 0x1000A824U;
 bool uses_native_state(AutoDllRuntimeAllocatorState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
@@ -20,13 +20,13 @@ bool uses_native_state(AutoDllRuntimeAllocatorState* state) noexcept {
 std::uint32_t& startup_mode_value(
     AutoDllRuntimeAllocatorState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeStartupMode)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeStartupModePreferredAddress))
              : state->startup_mode;
 }
 
 void*& heap_value(AutoDllRuntimeAllocatorState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<void**>(kNativeHeap)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeHeapPreferredAddress))
              : state->heap;
 }
 
@@ -34,7 +34,7 @@ std::uint32_t& small_allocation_limit_value(
     AutoDllRuntimeAllocatorState* state) noexcept {
   return uses_native_state(state)
              ? *reinterpret_cast<std::uint32_t*>(
-                   kNativeSmallAllocationLimit)
+                   autodll_native_address(kNativeSmallAllocationLimitPreferredAddress))
              : state->small_allocation_limit;
 }
 

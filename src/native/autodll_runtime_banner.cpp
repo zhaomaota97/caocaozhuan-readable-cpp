@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -8,10 +9,9 @@ namespace {
 
 AutoDllRuntimeBannerState banner_state{};
 
-constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
-constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
-constexpr std::uintptr_t kNativeDiagnosticCallback = 0x1000A29CU;
-
+constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x1000A12CU;
+constexpr std::uintptr_t kNativeDiagnosticModePreferredAddress = 0x1000A130U;
+constexpr std::uintptr_t kNativeDiagnosticCallbackPreferredAddress = 0x1000A29CU;
 bool uses_native_state(const AutoDllRuntimeBannerState* state) noexcept {
   return state == &banner_state && native_image_is_mapped();
 }
@@ -28,19 +28,19 @@ T& state_value(AutoDllRuntimeBannerState* state,
 std::uint32_t& shutdown_mode_value(
     AutoDllRuntimeBannerState* state) noexcept {
   return state_value(state, &AutoDllRuntimeBannerState::shutdown_mode,
-                     kNativeShutdownMode);
+                     autodll_native_address(kNativeShutdownModePreferredAddress));
 }
 
 std::uint32_t& diagnostic_mode_value(
     AutoDllRuntimeBannerState* state) noexcept {
   return state_value(state, &AutoDllRuntimeBannerState::diagnostic_mode,
-                     kNativeDiagnosticMode);
+                     autodll_native_address(kNativeDiagnosticModePreferredAddress));
 }
 
 std::uintptr_t& diagnostic_callback_value(
     AutoDllRuntimeBannerState* state) noexcept {
   return state_value(state, &AutoDllRuntimeBannerState::diagnostic_callback,
-                     kNativeDiagnosticCallback);
+                     autodll_native_address(kNativeDiagnosticCallbackPreferredAddress));
 }
 
 void __cdecl default_write_message(std::uint32_t identifier) noexcept {

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_locale_release.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_locale_cleanup.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -39,12 +40,11 @@ AutoDllLocaleReleaseDependencies make_default_dependencies() noexcept {
 
 AutoDllLocaleReleaseDependencies dependencies = make_default_dependencies();
 
-constexpr std::uintptr_t kNativeDefaultTime = 0x1000A474U;
-constexpr std::uintptr_t kNativeDefaultShared = 0x1000A478U;
-constexpr std::uintptr_t kNativeDefaultCategory = 0x1000A5BCU;
-constexpr std::uintptr_t kNativeDefaultMonetary = 0x1000A5C0U;
-constexpr std::uintptr_t kNativeDefaultNumeric = 0x1000A5C4U;
-
+constexpr std::uintptr_t kNativeDefaultTimePreferredAddress = 0x1000A474U;
+constexpr std::uintptr_t kNativeDefaultSharedPreferredAddress = 0x1000A478U;
+constexpr std::uintptr_t kNativeDefaultCategoryPreferredAddress = 0x1000A5BCU;
+constexpr std::uintptr_t kNativeDefaultMonetaryPreferredAddress = 0x1000A5C0U;
+constexpr std::uintptr_t kNativeDefaultNumericPreferredAddress = 0x1000A5C4U;
 void* resolved_default(
     void* configured, std::uintptr_t native_global) noexcept {
   if (configured != nullptr || !native_image_is_mapped()) return configured;
@@ -64,15 +64,15 @@ void reset_autodll_locale_release_dependencies() noexcept {
 
 void __cdecl release_autodll_locale_information(AutoDllLocaleInfo* info) noexcept {
   auto* const default_shared =
-      resolved_default(dependencies.default_shared, kNativeDefaultShared);
+      resolved_default(dependencies.default_shared, autodll_native_address(kNativeDefaultSharedPreferredAddress));
   auto* const default_numeric =
-      resolved_default(dependencies.default_numeric, kNativeDefaultNumeric);
+      resolved_default(dependencies.default_numeric, autodll_native_address(kNativeDefaultNumericPreferredAddress));
   auto* const default_monetary =
-      resolved_default(dependencies.default_monetary, kNativeDefaultMonetary);
+      resolved_default(dependencies.default_monetary, autodll_native_address(kNativeDefaultMonetaryPreferredAddress));
   auto* const default_category =
-      resolved_default(dependencies.default_category, kNativeDefaultCategory);
+      resolved_default(dependencies.default_category, autodll_native_address(kNativeDefaultCategoryPreferredAddress));
   auto* const default_time =
-      resolved_default(dependencies.default_time, kNativeDefaultTime);
+      resolved_default(dependencies.default_time, autodll_native_address(kNativeDefaultTimePreferredAddress));
 
   if (info->shared != default_shared &&
       info->shared != nullptr && *info->marker == 0U) {

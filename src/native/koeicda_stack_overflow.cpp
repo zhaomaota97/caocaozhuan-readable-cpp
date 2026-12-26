@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_stack_overflow.hpp>
 
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
@@ -13,12 +14,13 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kNativeHeapMode = 0x10008920U;
+constexpr std::uintptr_t kNativeHeapModePreferredAddress = 0x10008920U;
 
 std::uint32_t& heap_mode_value(std::uint32_t* configured) noexcept {
   if (configured == &koeicda_runtime_dependencies().heap_state.type &&
       native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeHeapMode);
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeHeapModePreferredAddress));
   }
   return *configured;
 }

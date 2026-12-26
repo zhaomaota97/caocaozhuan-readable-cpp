@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_process_notification.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_autosave_configuration.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
@@ -14,11 +15,10 @@ namespace {
 
 AutoDllProcessNotificationState default_state{};
 
-constexpr std::uintptr_t kNativeHookEnabled = 0x10009039U;
-constexpr std::uintptr_t kNativeModuleHandle = 0x10009940U;
-constexpr std::uintptr_t kNativeHookHandle = 0x10009944U;
-constexpr std::uintptr_t kNativeShutdownStarted = 0x10009949U;
-
+constexpr std::uintptr_t kNativeHookEnabledPreferredAddress = 0x10009039U;
+constexpr std::uintptr_t kNativeModuleHandlePreferredAddress = 0x10009940U;
+constexpr std::uintptr_t kNativeHookHandlePreferredAddress = 0x10009944U;
+constexpr std::uintptr_t kNativeShutdownStartedPreferredAddress = 0x10009949U;
 bool uses_native_state(AutoDllProcessNotificationState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
@@ -26,43 +26,41 @@ bool uses_native_state(AutoDllProcessNotificationState* state) noexcept {
 std::uint8_t& hook_enabled_value(
     AutoDllProcessNotificationState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint8_t*>(kNativeHookEnabled)
+             ? *reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeHookEnabledPreferredAddress))
              : state->hook_enabled;
 }
 
 std::uint32_t& module_handle_value(
     AutoDllProcessNotificationState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeModuleHandle)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeModuleHandlePreferredAddress))
              : state->module_handle;
 }
 
 std::uint32_t& hook_handle_value(
     AutoDllProcessNotificationState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeHookHandle)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeHookHandlePreferredAddress))
              : state->hook_handle;
 }
 
 std::uint8_t& shutdown_started_value(
     AutoDllProcessNotificationState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint8_t*>(kNativeShutdownStarted)
+             ? *reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeShutdownStartedPreferredAddress))
              : state->shutdown_started;
 }
 
 void __cdecl default_initialize_module() noexcept {
   load_autodll_autosave_configuration();
   hook_enabled_value(&default_state) =
-      autodll_autosave_configuration_dependencies()
-              .state->configuration.enable_fast_key
+      current_autodll_autosave_configuration().enable_fast_key
           ? std::uint8_t{1}
           : std::uint8_t{0};
 }
 
 void __cdecl default_install_hook_worker() noexcept {
-  auto& configuration =
-      autodll_autosave_configuration_dependencies().state->configuration;
+  const auto configuration = current_autodll_autosave_configuration();
   auto& worker = autodll_hook_worker_dependencies();
   worker.state->module_handle = module_handle_value(&default_state);
   worker.state->fast_key = configuration.hot_key;

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_thread_initialization.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_calloc.hpp>
 #include <caocao/native/autodll_thread_record.hpp>
@@ -13,8 +14,7 @@ namespace {
 
 constexpr auto kThreadRecordSize = 0x8CU;
 constexpr auto kInvalidFlsIndex = 0xFFFFFFFFU;
-constexpr auto kExceptionRecordTableAddress = 0x100090A0U;
-
+constexpr std::uintptr_t kExceptionRecordTableAddressPreferredAddress = 0x100090A0U;
 void __stdcall default_free_fls(std::uint32_t index) noexcept {
   ::FlsFree(static_cast<DWORD>(index));
 }
@@ -134,7 +134,7 @@ std::uint32_t __cdecl initialize_autodll_thread_runtime() noexcept {
   }
 
   record->exception_records = reinterpret_cast<void*>(
-      static_cast<std::uintptr_t>(kExceptionRecordTableAddress));
+      static_cast<std::uintptr_t>(autodll_native_address(kExceptionRecordTableAddressPreferredAddress)));
   record->random_seed = 1U;
   record->thread_handle |= 0xFFFFFFFFU;
   record->thread_id = dependencies.get_current_thread_id();

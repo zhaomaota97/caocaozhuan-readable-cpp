@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_doexit.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_runtime_dispatch.hpp>
@@ -15,12 +16,11 @@ namespace {
 
 AutoDllExitState state{};
 
-constexpr std::uintptr_t kNativeRetainCaller = 0x1000A170U;
-constexpr std::uintptr_t kNativeProcessTerminationStarted = 0x1000A174U;
-constexpr std::uintptr_t kNativeAlreadyExiting = 0x1000A178U;
-constexpr std::uintptr_t kNativeHandlerCursor = 0x1000A944U;
-constexpr std::uintptr_t kNativeHandlerBegin = 0x1000A948U;
-
+constexpr std::uintptr_t kNativeRetainCallerPreferredAddress = 0x1000A170U;
+constexpr std::uintptr_t kNativeProcessTerminationStartedPreferredAddress = 0x1000A174U;
+constexpr std::uintptr_t kNativeAlreadyExitingPreferredAddress = 0x1000A178U;
+constexpr std::uintptr_t kNativeHandlerCursorPreferredAddress = 0x1000A944U;
+constexpr std::uintptr_t kNativeHandlerBeginPreferredAddress = 0x1000A948U;
 bool uses_native_state(const AutoDllExitState* configured) noexcept {
   return configured == &state && native_image_is_mapped();
 }
@@ -37,31 +37,31 @@ T& state_value(AutoDllExitState* configured,
 AutoDllExitHandlerEntry*& handler_cursor_value(
     AutoDllExitState* configured) noexcept {
   return state_value(configured, &AutoDllExitState::handler_cursor,
-                     kNativeHandlerCursor);
+                     autodll_native_address(kNativeHandlerCursorPreferredAddress));
 }
 
 AutoDllExitHandlerEntry*& handler_begin_value(
     AutoDllExitState* configured) noexcept {
   return state_value(configured, &AutoDllExitState::handler_begin,
-                     kNativeHandlerBegin);
+                     autodll_native_address(kNativeHandlerBeginPreferredAddress));
 }
 
 std::int32_t& already_exiting_value(
     AutoDllExitState* configured) noexcept {
   return state_value(configured, &AutoDllExitState::already_exiting,
-                     kNativeAlreadyExiting);
+                     autodll_native_address(kNativeAlreadyExitingPreferredAddress));
 }
 
 std::int32_t& process_termination_started_value(
     AutoDllExitState* configured) noexcept {
   return state_value(configured,
                      &AutoDllExitState::process_termination_started,
-                     kNativeProcessTerminationStarted);
+                     autodll_native_address(kNativeProcessTerminationStartedPreferredAddress));
 }
 
 std::uint8_t& retain_caller_value(AutoDllExitState* configured) noexcept {
   return state_value(configured, &AutoDllExitState::retain_caller,
-                     kNativeRetainCaller);
+                     autodll_native_address(kNativeRetainCallerPreferredAddress));
 }
 
 void __cdecl default_terminate_current_process(std::int32_t code) noexcept {
@@ -96,10 +96,10 @@ AutoDllRuntimeDoexitDependencies make_default_dependencies() noexcept {
       &default_run_callback_table,
       &default_unlock,
       &exit_autodll_process_through_runtime,
-      address_handler(0x1000901C),
-      address_handler(0x10009020),
-      address_handler(0x10009024),
-      address_handler(0x10009028),
+      address_handler(autodll_native_address(0x1000901CU)),
+      address_handler(autodll_native_address(0x10009020U)),
+      address_handler(autodll_native_address(0x10009024U)),
+      address_handler(autodll_native_address(0x10009028U)),
   };
 }
 

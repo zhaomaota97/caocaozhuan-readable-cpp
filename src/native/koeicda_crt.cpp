@@ -1,9 +1,11 @@
 #include <caocao/native/koeicda_crt.hpp>
 
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <array>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <mutex>
 
@@ -14,7 +16,7 @@ constexpr int kFileIoLock = 8;
 constexpr int kLock12 = 12;
 constexpr int kLock13 = 13;
 constexpr int kHeapLock = 4;
-constexpr std::uint32_t kThreadInitializerAddress = 0x10008070U;
+constexpr std::uintptr_t kThreadInitializerPreferredAddress = 0x10008070U;
 constexpr std::uint32_t kInitialRandomSeed = 1U;
 constexpr std::size_t kDefaultLockCount = 16U;
 constexpr std::size_t kCriticalSectionCount = 36U;
@@ -39,6 +41,9 @@ void __cdecl default_unlock(int lock_number) noexcept {
 
 void __cdecl default_exit(
     int code, int terminate_quickly, int) noexcept {
+  std::fprintf(stderr, "koeicda-exit path=default code=%d quick=%d\n",
+               code, terminate_quickly);
+  std::fflush(stderr);
   if (terminate_quickly != 0) {
     std::_Exit(code);
   }
@@ -62,6 +67,8 @@ void* __cdecl default_resolve_runtime_procedure(void*, const char*) noexcept {
 void __cdecl default_invoke_runtime_process_exit(int) noexcept {}
 
 void __cdecl default_process_exit(int code) noexcept {
+  std::fprintf(stderr, "koeicda-exit path=process code=%d\n", code);
+  std::fflush(stderr);
   std::_Exit(code);
 }
 
@@ -377,7 +384,8 @@ void __cdecl close_runtime_and_exit() noexcept {
 
 // 0x100015EB: overwrite the initializer at +0x54 and the random seed at +0x14.
 void __cdecl initialize_thread_data(KoeicdaThreadData* data) noexcept {
-  data->initializer_address = kThreadInitializerAddress;
+  data->initializer_address = static_cast<std::uint32_t>(
+      koeicda_native_address(kThreadInitializerPreferredAddress));
   data->random_seed = kInitialRandomSeed;
 }
 
@@ -469,6 +477,8 @@ void __cdecl terminate_with_runtime_error(int message) noexcept {
 // 0x1000141E looks up mscoree.dll and CorExitProcess, forwards the status when
 // both are present, then always transfers to the process-exit dependency.
 void __cdecl exit_process_through_runtime(int code) noexcept {
+  std::fprintf(stderr, "koeicda-exit path=runtime code=%d\n", code);
+  std::fflush(stderr);
   auto* module = dependencies.load_runtime_module("mscoree.dll");
   if (module != nullptr) {
     const auto cor_exit_process = reinterpret_cast<KoeicdaProcessExitEntry>(
@@ -1066,7 +1076,8 @@ KoeicdaThreadData* __cdecl get_thread_data_record() noexcept {
     data = static_cast<KoeicdaThreadData*>(
         dependencies.calloc_memory(1, 0x8C));
     if (data != nullptr && dependencies.tls_set(dependencies.tls_index, data)) {
-      data->initializer_address = kThreadInitializerAddress;
+      data->initializer_address = static_cast<std::uint32_t>(
+          koeicda_native_address(kThreadInitializerPreferredAddress));
       data->random_seed = kInitialRandomSeed;
       data->thread_handle = 0xFFFFFFFFU;
       data->thread_id = dependencies.get_current_thread_id();

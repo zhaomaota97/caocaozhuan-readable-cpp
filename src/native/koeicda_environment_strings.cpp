@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_environment_strings.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 
 #include <cstddef>
@@ -16,13 +17,14 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kErrorCallNotImplemented = 0x78U;
-constexpr std::uintptr_t kNativeApiMode = 0x10008A80U;
+constexpr std::uintptr_t kNativeApiModePreferredAddress = 0x10008A80U;
 
 std::uint32_t api_mode_storage = 0U;
 
 std::uint32_t& api_mode_value(std::uint32_t* configured) noexcept {
   if (configured == &api_mode_storage && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeApiMode);
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeApiModePreferredAddress));
   }
   return *configured;
 }

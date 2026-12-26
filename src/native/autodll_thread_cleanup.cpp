@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_thread_cleanup.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_thread_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -13,8 +14,7 @@ namespace {
 
 std::int32_t default_fls_index = -1;
 
-constexpr std::uintptr_t kNativeFlsIndex = 0x10009068U;
-
+constexpr std::uintptr_t kNativeFlsIndexPreferredAddress = 0x10009068U;
 void* __stdcall default_get_value(std::uint32_t index) noexcept {
   return ::FlsGetValue(index);
 }
@@ -52,7 +52,7 @@ void reset_autodll_thread_cleanup_dependencies() noexcept {
 std::int32_t* autodll_thread_cleanup_fls_index_storage() noexcept {
   return dependencies.fls_index == &default_fls_index &&
                  native_image_is_mapped()
-             ? reinterpret_cast<std::int32_t*>(kNativeFlsIndex)
+             ? reinterpret_cast<std::int32_t*>(autodll_native_address(kNativeFlsIndexPreferredAddress))
              : dependencies.fls_index;
 }
 

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_onexit.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_realloc.hpp>
 #include <caocao/native/autodll_runtime_heap.hpp>
@@ -11,19 +12,18 @@ namespace {
 
 AutoDllOnexitState default_state{};
 
-constexpr std::uintptr_t kNativeCursor = 0x1000A944U;
-constexpr std::uintptr_t kNativeAllocation = 0x1000A948U;
-
+constexpr std::uintptr_t kNativeCursorPreferredAddress = 0x1000A944U;
+constexpr std::uintptr_t kNativeAllocationPreferredAddress = 0x1000A948U;
 void*& cursor_value(AutoDllOnexitState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<void**>(kNativeCursor);
+    return *reinterpret_cast<void**>(autodll_native_address(kNativeCursorPreferredAddress));
   }
   return state->cursor;
 }
 
 void*& allocation_value(AutoDllOnexitState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<void**>(kNativeAllocation);
+    return *reinterpret_cast<void**>(autodll_native_address(kNativeAllocationPreferredAddress));
   }
   return state->allocation;
 }

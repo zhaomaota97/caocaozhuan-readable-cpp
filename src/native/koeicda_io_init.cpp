@@ -3,6 +3,7 @@
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <cstring>
 
@@ -18,15 +19,16 @@ constexpr std::uint32_t kInvalidHandle = 0xffffffffU;
 constexpr std::uint8_t kInitialMode = 0x0aU;
 constexpr std::uint32_t kSpinCount = 4000U;
 constexpr std::uint32_t kBlockBytes = 0x480U;
-constexpr std::uintptr_t kNativeCapacity = 0x10009008U;
-constexpr std::uintptr_t kNativeBlocks = 0x10009020U;
+constexpr std::uintptr_t kNativeCapacityPreferredAddress = 0x10009008U;
+constexpr std::uintptr_t kNativeBlocksPreferredAddress = 0x10009020U;
 
 std::uint32_t io_capacity = 0U;
 std::array<void*, kKoeicdaIoHandleChunkCount> io_blocks{};
 
 std::uint32_t& io_capacity_value(std::uint32_t* configured) noexcept {
   if (configured == &io_capacity && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeCapacity);
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeCapacityPreferredAddress));
   }
   return *configured;
 }
@@ -34,7 +36,8 @@ std::uint32_t& io_capacity_value(std::uint32_t* configured) noexcept {
 void** io_blocks_value(
     std::array<void*, kKoeicdaIoHandleChunkCount>* configured) noexcept {
   if (configured == &io_blocks && native_image_is_mapped()) {
-    return reinterpret_cast<void**>(kNativeBlocks);
+    return reinterpret_cast<void**>(
+        koeicda_native_address(kNativeBlocksPreferredAddress));
   }
   return configured->data();
 }

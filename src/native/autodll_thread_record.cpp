@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_thread_record.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
@@ -18,8 +19,10 @@ namespace {
 
 constexpr auto kThreadRecordSize = 0x8CU;
 constexpr auto kNotEnoughThreadData = 0x10U;
-constexpr auto kDefaultExceptionRecords = 0x100090A0U;
-
+constexpr std::uintptr_t kDefaultExceptionRecordsPreferredAddress = 0x100090A0U;
+constexpr std::uintptr_t kStaticLocaleInformationPreferredAddress = 0x100092E8U;
+constexpr std::uintptr_t kStaticTemporaryReferencePreferredAddress = 0x1000A5E8U;
+constexpr std::uintptr_t kDefaultLocaleInformationPreferredAddress = 0x1000933CU;
 AutoDllLocaleTimeData default_locale_time_storage{};
 AutoDllLocaleInfo default_locale_storage{};
 
@@ -46,7 +49,7 @@ AutoDllThreadRecordDependencies make_default_dependencies() noexcept {
       reinterpret_cast<AutoDllThreadTlsSetEntry>(&::TlsSetValue),
       reinterpret_cast<AutoDllGetCurrentThreadIdEntry>(&::GetCurrentThreadId),
       reinterpret_cast<AutoDllSetLastErrorEntry>(&::SetLastError),
-      reinterpret_cast<void*>(std::uintptr_t{kDefaultExceptionRecords}),
+      reinterpret_cast<void*>(std::uintptr_t{autodll_native_address(kDefaultExceptionRecordsPreferredAddress)}),
   };
 }
 
@@ -61,14 +64,17 @@ void __cdecl unlock_record_reference(int index) noexcept {
 }
 
 AutoDllThreadRecordReleaseDependencies make_default_release_dependencies() noexcept {
-  auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(0x100092E8U);
+  auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(
+      autodll_native_address(kStaticLocaleInformationPreferredAddress));
   return {
       &std::free,
       &lock_record_reference,
       &unlock_record_reference,
       &release_autodll_locale_information,
-      reinterpret_cast<void*>(0x100090A0U),
-      reinterpret_cast<std::uint32_t*>(0x1000A5E8U),
+      reinterpret_cast<void*>(
+          autodll_native_address(kDefaultExceptionRecordsPreferredAddress)),
+      reinterpret_cast<std::uint32_t*>(
+          autodll_native_address(kStaticTemporaryReferencePreferredAddress)),
       &default_locale_storage,
       static_locale,
   };
@@ -108,7 +114,8 @@ void release_locale_reference(AutoDllThreadRecord* record) noexcept {
       release_dependencies.default_locale_information ==
                   &default_locale_storage &&
               native_image_is_mapped()
-          ? *reinterpret_cast<AutoDllLocaleInfo**>(0x1000933CU)
+          ? *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
+                kDefaultLocaleInformationPreferredAddress))
           : release_dependencies.default_locale_information;
   if (locale == default_locale) return;
   if (locale == release_dependencies.static_locale_information) return;

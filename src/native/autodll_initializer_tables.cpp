@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_initializer_tables.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_runtime_queries.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -7,10 +8,9 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kExceptionStatusToken = 0x1000224AU;
-constexpr std::uintptr_t kNativeArgumentInitializer = 0x1000A950U;
-constexpr std::uintptr_t kNativeFirstInitializers = 0x1000900CU;
-constexpr std::uintptr_t kNativeSecondInitializers = 0x10009000U;
-
+constexpr std::uintptr_t kNativeArgumentInitializerPreferredAddress = 0x1000A950U;
+constexpr std::uintptr_t kNativeFirstInitializersPreferredAddress = 0x1000900CU;
+constexpr std::uintptr_t kNativeSecondInitializersPreferredAddress = 0x10009000U;
 AutoDllInitializerTableState default_state{};
 
 std::uint32_t __cdecl default_convert_exception_status(
@@ -22,7 +22,7 @@ AutoDllArgumentInitializer argument_initializer_value(
     const AutoDllInitializerTableState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
     return *reinterpret_cast<AutoDllArgumentInitializer*>(
-        kNativeArgumentInitializer);
+        autodll_native_address(kNativeArgumentInitializerPreferredAddress));
   }
   return state->argument_initializer;
 }
@@ -32,7 +32,7 @@ AutoDllInitializer first_initializer_value(
     std::size_t index) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
     return *reinterpret_cast<AutoDllInitializer*>(
-        kNativeFirstInitializers + index * sizeof(void*));
+        autodll_native_address(kNativeFirstInitializersPreferredAddress) + index * sizeof(void*));
   }
   return state->first_initializers[index];
 }
@@ -42,7 +42,7 @@ AutoDllInitializer second_initializer_value(
     std::size_t index) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
     return *reinterpret_cast<AutoDllInitializer*>(
-        kNativeSecondInitializers + index * sizeof(void*));
+        autodll_native_address(kNativeSecondInitializersPreferredAddress) + index * sizeof(void*));
   }
   return state->second_initializers[index];
 }

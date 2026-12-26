@@ -2,20 +2,28 @@
 
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 namespace caocao::native {
 namespace {
 
+constexpr std::uintptr_t kDefaultInitializerPreferredAddress = 0x10008070U;
+constexpr std::uintptr_t kStaticTemporaryReferencePreferredAddress = 0x10008DD0U;
+constexpr std::uintptr_t kStaticLocaleInformationPreferredAddress = 0x100082B8U;
+
 void* default_initializer_address() noexcept {
-  return reinterpret_cast<void*>(0x10008070U);
+  return reinterpret_cast<void*>(
+      koeicda_native_address(kDefaultInitializerPreferredAddress));
 }
 
 void* static_temporary_reference() noexcept {
-  return reinterpret_cast<void*>(0x10008DD0U);
+  return reinterpret_cast<void*>(
+      koeicda_native_address(kStaticTemporaryReferencePreferredAddress));
 }
 
 auto static_locale_address() noexcept {
-  return reinterpret_cast<KoeicdaLocaleInfo*>(0x100082B8U);
+  return reinterpret_cast<KoeicdaLocaleInfo*>(
+      koeicda_native_address(kStaticLocaleInformationPreferredAddress));
 }
 
 void release_owned_pointer(void* pointer) noexcept {

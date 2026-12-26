@@ -1,5 +1,6 @@
 #include <caocao/native/autodll_autosave_configuration.hpp>
 
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
@@ -26,13 +27,12 @@ constexpr char kPathSeparator = '\\';
 
 AutoDllAutoSaveConfigurationState default_state{};
 
-constexpr std::uintptr_t kNativeHotKey = 0x10009030U;
-constexpr std::uintptr_t kNativeDelayTime = 0x10009034U;
-constexpr std::uintptr_t kNativeEnableAutoSave = 0x10009038U;
-constexpr std::uintptr_t kNativeEnableFastKey = 0x10009039U;
-constexpr std::uintptr_t kNativeAutoSaveSlot = 0x1000903CU;
-constexpr std::uintptr_t kNativeModulePath = 0x10009950U;
-
+constexpr std::uintptr_t kNativeHotKeyPreferredAddress = 0x10009030U;
+constexpr std::uintptr_t kNativeDelayTimePreferredAddress = 0x10009034U;
+constexpr std::uintptr_t kNativeEnableAutoSavePreferredAddress = 0x10009038U;
+constexpr std::uintptr_t kNativeEnableFastKeyPreferredAddress = 0x10009039U;
+constexpr std::uintptr_t kNativeAutoSaveSlotPreferredAddress = 0x1000903CU;
+constexpr std::uintptr_t kNativeModulePathPreferredAddress = 0x10009950U;
 bool uses_native_state(const AutoDllAutoSaveConfigurationState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
@@ -41,7 +41,7 @@ std::array<char, kAutoDllModulePathCapacity>& module_path_value(
     AutoDllAutoSaveConfigurationState* state) noexcept {
   return uses_native_state(state)
              ? *reinterpret_cast<std::array<char, kAutoDllModulePathCapacity>*>(
-                   kNativeModulePath)
+                   autodll_native_address(kNativeModulePathPreferredAddress))
              : state->module_path;
 }
 
@@ -51,7 +51,7 @@ T& configuration_value(
     T AutoDllAutoSaveConfiguration::*field,
     std::uintptr_t native_address) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<T*>(native_address)
+             ? *reinterpret_cast<T*>(autodll_native_address(native_address))
              : state->configuration.*field;
 }
 
@@ -59,35 +59,35 @@ bool& enable_fast_key_value(
     AutoDllAutoSaveConfigurationState* state) noexcept {
   return configuration_value(state,
                              &AutoDllAutoSaveConfiguration::enable_fast_key,
-                             kNativeEnableFastKey);
+                             kNativeEnableFastKeyPreferredAddress);
 }
 
 std::uint32_t& hot_key_value(
     AutoDllAutoSaveConfigurationState* state) noexcept {
   return configuration_value(state,
                              &AutoDllAutoSaveConfiguration::hot_key,
-                             kNativeHotKey);
+                             kNativeHotKeyPreferredAddress);
 }
 
 std::uint32_t& delay_time_value(
     AutoDllAutoSaveConfigurationState* state) noexcept {
   return configuration_value(state,
                              &AutoDllAutoSaveConfiguration::delay_time,
-                             kNativeDelayTime);
+                             kNativeDelayTimePreferredAddress);
 }
 
 bool& enable_auto_save_value(
     AutoDllAutoSaveConfigurationState* state) noexcept {
   return configuration_value(state,
                              &AutoDllAutoSaveConfiguration::enable_auto_save,
-                             kNativeEnableAutoSave);
+                             kNativeEnableAutoSavePreferredAddress);
 }
 
 std::int32_t& auto_save_slot_value(
     AutoDllAutoSaveConfigurationState* state) noexcept {
   return configuration_value(state,
                              &AutoDllAutoSaveConfiguration::auto_save_slot,
-                             kNativeAutoSaveSlot);
+                             kNativeAutoSaveSlotPreferredAddress);
 }
 
 std::uint32_t __stdcall default_get_module_file_name(
@@ -162,6 +162,41 @@ void __cdecl load_autodll_autosave_configuration() noexcept {
   --slot;
   if (slot < 0 || slot > 9) slot = 9;
   auto_save_slot_value(&state) = slot;
+}
+
+void load_autodll_autosave_configuration_file(
+    const char* configuration_path) noexcept {
+  if (configuration_path == nullptr || *configuration_path == '\0') return;
+  auto& hooks = dependencies;
+  auto& state = *hooks.state;
+
+  enable_fast_key_value(&state) =
+      hooks.get_private_profile_int(kDefaultSection, kEnableFastKey, 1,
+                                    configuration_path) != 0U;
+  hot_key_value(&state) = hooks.get_private_profile_int(
+      kFastKeySection, kHotKey, 0x20, configuration_path);
+  delay_time_value(&state) = hooks.get_private_profile_int(
+      kFastKeySection, kDelayTime, 10, configuration_path);
+  enable_auto_save_value(&state) =
+      hooks.get_private_profile_int(kDefaultSection, kEnableAutoSave, 1,
+                                    configuration_path) != 0U;
+
+  auto slot = static_cast<std::int32_t>(hooks.get_private_profile_int(
+      kAutoSaveSection, kAutoSaveSlot, 9, configuration_path));
+  --slot;
+  if (slot < 0 || slot > 9) slot = 9;
+  auto_save_slot_value(&state) = slot;
+}
+
+AutoDllAutoSaveConfiguration current_autodll_autosave_configuration() noexcept {
+  auto& state = *dependencies.state;
+  return {
+      enable_fast_key_value(&state),
+      hot_key_value(&state),
+      delay_time_value(&state),
+      enable_auto_save_value(&state),
+      auto_save_slot_value(&state),
+  };
 }
 
 }  // namespace caocao::native

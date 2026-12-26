@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_exception_validation.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <algorithm>
@@ -27,13 +28,12 @@ constexpr std::size_t kMemoryInformationSize = 0x1CU;
 
 AutoDllExceptionValidationState default_state{};
 
-constexpr std::uintptr_t kNativeCount = 0x1000A410U;
-constexpr std::uintptr_t kNativePageBases = 0x1000A418U;
-constexpr std::uintptr_t kNativeLock = 0x1000A458U;
-
+constexpr std::uintptr_t kNativeCountPreferredAddress = 0x1000A410U;
+constexpr std::uintptr_t kNativePageBasesPreferredAddress = 0x1000A418U;
+constexpr std::uintptr_t kNativeLockPreferredAddress = 0x1000A458U;
 std::uint32_t& count_value(AutoDllExceptionValidationState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeCount);
+    return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeCountPreferredAddress));
   }
   return state->count;
 }
@@ -43,7 +43,7 @@ std::uint32_t& page_base_value(
     std::size_t index) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
     return *reinterpret_cast<std::uint32_t*>(
-        kNativePageBases + index * sizeof(std::uint32_t));
+        autodll_native_address(kNativePageBasesPreferredAddress) + index * sizeof(std::uint32_t));
   }
   return state->page_bases[index];
 }
@@ -51,7 +51,7 @@ std::uint32_t& page_base_value(
 volatile std::int32_t& lock_value(
     AutoDllExceptionValidationState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<volatile std::int32_t*>(kNativeLock);
+    return *reinterpret_cast<volatile std::int32_t*>(autodll_native_address(kNativeLockPreferredAddress));
   }
   return state->lock;
 }

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_record_arena.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <cstring>
 
@@ -25,59 +26,58 @@ void store_pointer(void* address, const void* value) noexcept {
   std::memcpy(address, &value, sizeof(value));
 }
 
-constexpr std::uintptr_t kNativeFirstGroup = 0x1000A5C8U;
-constexpr std::uintptr_t kNativeRegionCount = 0x1000A5CCU;
-constexpr std::uintptr_t kNativeAllocation = 0x1000A5D0U;
-constexpr std::uintptr_t kNativeCurrentGroup = 0x1000A5D8U;
-constexpr std::uintptr_t kNativeGroupCapacity = 0x1000A5DCU;
-constexpr std::uintptr_t kNativeCurrentGroupIndex = 0x1000A5E0U;
-constexpr std::uintptr_t kNativeHeap = 0x1000A820U;
-
+constexpr std::uintptr_t kNativeFirstGroupPreferredAddress = 0x1000A5C8U;
+constexpr std::uintptr_t kNativeRegionCountPreferredAddress = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeAllocationPreferredAddress = 0x1000A5D0U;
+constexpr std::uintptr_t kNativeCurrentGroupPreferredAddress = 0x1000A5D8U;
+constexpr std::uintptr_t kNativeGroupCapacityPreferredAddress = 0x1000A5DCU;
+constexpr std::uintptr_t kNativeCurrentGroupIndexPreferredAddress = 0x1000A5E0U;
+constexpr std::uintptr_t kNativeHeapPreferredAddress = 0x1000A820U;
 bool uses_native_state(const AutoDllRecordArenaState* state) noexcept {
   return autodll_record_arena_uses_native_state(state);
 }
 
 void*& first_group_value(AutoDllRecordArenaState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<void**>(kNativeFirstGroup)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeFirstGroupPreferredAddress))
              : state->first_group;
 }
 
 std::uint32_t& region_count_value(AutoDllRecordArenaState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeRegionCount)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeRegionCountPreferredAddress))
              : state->region_count;
 }
 
 void*& allocation_value(AutoDllRecordArenaState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<void**>(kNativeAllocation)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeAllocationPreferredAddress))
              : state->allocation;
 }
 
 void*& current_group_value(AutoDllRecordArenaState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<void**>(kNativeCurrentGroup)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeCurrentGroupPreferredAddress))
              : state->current_group;
 }
 
 std::uint32_t& group_capacity_value(
     AutoDllRecordArenaState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeGroupCapacity)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeGroupCapacityPreferredAddress))
              : state->group_capacity;
 }
 
 std::uint32_t& current_group_index_value(
     AutoDllRecordArenaState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeCurrentGroupIndex)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeCurrentGroupIndexPreferredAddress))
              : state->current_group_index;
 }
 
 void*& heap_value(AutoDllRecordArenaDependencies& dependencies) noexcept {
   return uses_native_state(dependencies.state)
-             ? *reinterpret_cast<void**>(kNativeHeap)
+             ? *reinterpret_cast<void**>(autodll_native_address(kNativeHeapPreferredAddress))
              : dependencies.heap;
 }
 

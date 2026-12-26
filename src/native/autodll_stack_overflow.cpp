@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_stack_overflow.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -12,13 +13,12 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kNativePlatformType = 0x1000A138U;
-
+constexpr std::uintptr_t kNativePlatformTypePreferredAddress = 0x1000A138U;
 std::uint32_t default_platform_type = 0U;
 
 std::uint32_t& platform_type_value(std::uint32_t* configured) noexcept {
   if (configured == &default_platform_type && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativePlatformType);
+    return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativePlatformTypePreferredAddress));
   }
   return *configured;
 }

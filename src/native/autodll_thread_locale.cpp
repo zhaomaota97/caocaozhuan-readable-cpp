@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_thread_locale.hpp>
 
 #include <caocao/native/autodll_locale_release.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
@@ -8,6 +9,8 @@ namespace {
 
 AutoDllLocaleTimeData default_time_storage{};
 AutoDllLocaleInfo default_locale_storage{};
+constexpr std::uintptr_t kStaticLocaleInformationPreferredAddress = 0x100092E8U;
+constexpr std::uintptr_t kDefaultLocaleInformationPreferredAddress = 0x1000933CU;
 
 struct DefaultLocaleStateInitializer {
   DefaultLocaleStateInitializer() noexcept {
@@ -18,7 +21,8 @@ struct DefaultLocaleStateInitializer {
 DefaultLocaleStateInitializer default_locale_state_initializer{};
 
 AutoDllThreadLocaleDependencies make_default_dependencies() noexcept {
-  auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(0x100092E8U);
+  auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(
+      autodll_native_address(kStaticLocaleInformationPreferredAddress));
   return {
       &get_or_create_autodll_thread_record,
       &release_autodll_locale_information,
@@ -59,7 +63,8 @@ AutoDllLocaleInfo* default_locale_information(
     const AutoDllThreadLocaleDependencies& hooks) noexcept {
   if (hooks.default_locale_information == &default_locale_storage &&
       native_image_is_mapped()) {
-    return *reinterpret_cast<AutoDllLocaleInfo**>(0x1000933CU);
+    return *reinterpret_cast<AutoDllLocaleInfo**>(autodll_native_address(
+        kDefaultLocaleInformationPreferredAddress));
   }
   return hooks.default_locale_information;
 }

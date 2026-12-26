@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.24)
 project(caocaozhuan_readable_cpp VERSION 0.1.0 LANGUAGES C CXX)
 
 add_library(caocao_core
+  src/native/native_module_addresses.cpp
   src/native/bitmap_surface.cpp
   src/native/action_chance.cpp
   src/native/action_area_fill.cpp
@@ -789,6 +790,7 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
   add_custom_target(caocao_import_libraries
     DEPENDS ${KOEICDA_IMPORT_LIBRARY} ${AUTODLL_IMPORT_LIBRARY})
   add_dependencies(caocao_host caocao_import_libraries)
+  target_compile_definitions(caocao_host PRIVATE CAOCAO_RECOVERED_HOST)
   set_source_files_properties(${RECOVERED_DRAFT} PROPERTIES LANGUAGE C)
   target_include_directories(caocao_host PRIVATE src/recovered)
   target_link_options(caocao_host PRIVATE
@@ -815,6 +817,7 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
   add_library(caocao_readable_host SHARED
     src/native/desktop_host.c
     src/readable_desktop.cpp)
+  target_compile_definitions(caocao_readable_host PRIVATE CAOCAO_READABLE_HOST)
   target_link_options(caocao_readable_host PRIVATE
     /BASE:0x10000000
     /DYNAMICBASE:NO

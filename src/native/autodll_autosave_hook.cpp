@@ -1,9 +1,15 @@
 #include <caocao/native/autodll_autosave_hook.hpp>
 
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstddef>
 #include <cstring>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
 
 namespace caocao::native {
 namespace {
@@ -11,7 +17,7 @@ namespace {
 AutoDllAutoSaveHookState default_state{};
 AutoDllAutoSaveGameMemory default_memory{};
 
-constexpr std::uintptr_t kNativeState = 0x10009038U;
+constexpr std::uintptr_t kNativeStatePreferredAddress = 0x10009038U;
 constexpr std::uintptr_t kNativeFirstEntry = 0x0041B1F4U;
 constexpr std::uintptr_t kNativeSecondEntry = 0x0041B4E7U;
 
@@ -48,12 +54,32 @@ bool uses_native_state(const AutoDllAutoSaveHookState* state) noexcept {
 AutoDllAutoSaveHookState& state_value(
     AutoDllAutoSaveHookState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<AutoDllAutoSaveHookState*>(kNativeState)
+             ? *reinterpret_cast<AutoDllAutoSaveHookState*>(
+                   autodll_native_address(kNativeStatePreferredAddress))
              : *state;
 }
 
 void store_word(std::uint8_t* destination, std::uint32_t value) noexcept {
   std::memcpy(destination, &value, sizeof(value));
+}
+
+bool bytes_are_writable(const std::uint8_t* address,
+                        std::size_t size) noexcept {
+  MEMORY_BASIC_INFORMATION information{};
+  if (address == nullptr || size == 0U ||
+      ::VirtualQuery(address, &information, sizeof(information)) == 0 ||
+      information.State != MEM_COMMIT ||
+      (information.Protect & (PAGE_NOACCESS | PAGE_GUARD)) != 0) {
+    return false;
+  }
+  const auto start = reinterpret_cast<std::uintptr_t>(address);
+  const auto end = start + size;
+  const auto region_end =
+      reinterpret_cast<std::uintptr_t>(information.BaseAddress) +
+      information.RegionSize;
+  return end >= start && end <= region_end &&
+         (information.Protect & (PAGE_READWRITE | PAGE_EXECUTE_READWRITE |
+                                 PAGE_WRITECOPY | PAGE_EXECUTE_WRITECOPY)) != 0;
 }
 
 }  // namespace
@@ -85,19 +111,30 @@ AutoDllAutoSaveContinuation __cdecl run_autodll_autosave_hook(
                            : reinterpret_cast<std::uint8_t*>(
                                  kNativeSecondEntry);
   if (state.enabled != 0U) {
-    store_word(first, state.temporary_first_value);
-    first[4] = state.temporary_first_byte;
-    first[0x0A] = state.temporary_auxiliary_byte;
-    store_word(second, state.temporary_second_value);
-    second[4] = state.temporary_second_byte;
+    // The two records are executable game-code fixups in the original DLL.
+    // The code-only host keeps every native executable section read-only, so
+    // its translated equivalent invokes the configured save callback without
+    // attempting an impossible self-modification. Injected test records remain
+    // writable and still exercise the complete patch/restore contract.
+    const bool can_patch = bytes_are_writable(first, 0x0BU) &&
+                           bytes_are_writable(second, 5U);
+    if (can_patch) {
+      store_word(first, state.temporary_first_value);
+      first[4] = state.temporary_first_byte;
+      first[0x0A] = state.temporary_auxiliary_byte;
+      store_word(second, state.temporary_second_value);
+      second[4] = state.temporary_second_byte;
+    }
 
     state.callback(static_cast<std::uint32_t>(state.slot));
 
-    store_word(first, state.original_first_value);
-    first[4] = state.original_first_byte;
-    first[0x0A] = state.original_auxiliary_byte;
-    store_word(second, state.original_second_value);
-    second[4] = state.original_second_byte;
+    if (can_patch) {
+      store_word(first, state.original_first_value);
+      first[4] = state.original_first_byte;
+      first[0x0A] = state.original_auxiliary_byte;
+      store_word(second, state.original_second_value);
+      second[4] = state.original_second_byte;
+    }
   }
   return AutoDllAutoSaveContinuation::kPatchedPathTarget;
 }

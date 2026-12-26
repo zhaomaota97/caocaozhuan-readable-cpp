@@ -2,12 +2,13 @@
 
 #include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_thread_record.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 namespace caocao::native {
 namespace {
 
 constexpr auto kThreadRecordSize = 0x8CU;
-constexpr auto kDefaultInitializerAddress = 0x10008070U;
+constexpr std::uintptr_t kDefaultInitializerPreferredAddress = 0x10008070U;
 
 std::uint32_t __stdcall fallback_fls_alloc(
     KoeicdaFlsDestructor) noexcept {
@@ -102,7 +103,8 @@ int __cdecl initialize_multithreading() noexcept {
   }
 
   record->initializer_address =
-      reinterpret_cast<void*>(kDefaultInitializerAddress);
+      reinterpret_cast<void*>(
+          koeicda_native_address(kDefaultInitializerPreferredAddress));
   record->random_seed = 1U;
   record->thread_handle |= 0xFFFFFFFFU;
   record->thread_id = dependencies.get_current_thread_id();

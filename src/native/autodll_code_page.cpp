@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_code_page.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_locks.hpp>
@@ -19,73 +20,72 @@ namespace {
 
 AutoDllCodePageState default_state{};
 
-constexpr std::uintptr_t kNativeClassification = 0x1000A600U;
-constexpr std::uintptr_t kNativeLocale = 0x1000A5E4U;
-constexpr std::uintptr_t kNativeMetadata = 0x1000A710U;
-constexpr std::uintptr_t kNativeUpperLowerMap = 0x1000A720U;
-constexpr std::uintptr_t kNativeMultibyte = 0x1000A5ECU;
-constexpr std::uintptr_t kNativeAutomaticCodePage = 0x1000A3FCU;
-constexpr std::uintptr_t kNativeProcessCodePage = 0x1000A4B8U;
-constexpr std::uintptr_t kNativeCacheBlock = 0x1000A5E8U;
-constexpr std::uintptr_t kNativeCodePage = 0x1000A704U;
-
+constexpr std::uintptr_t kNativeClassificationPreferredAddress = 0x1000A600U;
+constexpr std::uintptr_t kNativeLocalePreferredAddress = 0x1000A5E4U;
+constexpr std::uintptr_t kNativeMetadataPreferredAddress = 0x1000A710U;
+constexpr std::uintptr_t kNativeUpperLowerMapPreferredAddress = 0x1000A720U;
+constexpr std::uintptr_t kNativeMultibytePreferredAddress = 0x1000A5ECU;
+constexpr std::uintptr_t kNativeAutomaticCodePagePreferredAddress = 0x1000A3FCU;
+constexpr std::uintptr_t kNativeProcessCodePagePreferredAddress = 0x1000A4B8U;
+constexpr std::uintptr_t kNativeCacheBlockPreferredAddress = 0x1000A5E8U;
+constexpr std::uintptr_t kNativeCodePagePreferredAddress = 0x1000A704U;
 bool uses_native_state(AutoDllCodePageState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
 
 std::uint8_t* classification_data(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? reinterpret_cast<std::uint8_t*>(kNativeClassification)
+             ? reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeClassificationPreferredAddress))
              : state->classification.data();
 }
 
 std::uint8_t* metadata_data(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? reinterpret_cast<std::uint8_t*>(kNativeMetadata)
+             ? reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeMetadataPreferredAddress))
              : state->metadata.data();
 }
 
 std::uint8_t* upper_lower_map_data(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? reinterpret_cast<std::uint8_t*>(kNativeUpperLowerMap)
+             ? reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeUpperLowerMapPreferredAddress))
              : state->upper_lower_map.data();
 }
 
 std::uint32_t& locale_value(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeLocale)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeLocalePreferredAddress))
              : state->locale;
 }
 
 std::uint32_t& code_page_value(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeCodePage)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeCodePagePreferredAddress))
              : state->code_page;
 }
 
 std::uint32_t& multibyte_value(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeMultibyte)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeMultibytePreferredAddress))
              : state->multibyte;
 }
 
 std::uint32_t& automatic_code_page_value(
     AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeAutomaticCodePage)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeAutomaticCodePagePreferredAddress))
              : state->automatic_code_page;
 }
 
 std::uint32_t& process_code_page_value(
     AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeProcessCodePage)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeProcessCodePagePreferredAddress))
              : state->cache.process_code_page;
 }
 
 std::uint8_t*& cache_block_value(AutoDllCodePageState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint8_t**>(kNativeCacheBlock)
+             ? *reinterpret_cast<std::uint8_t**>(autodll_native_address(kNativeCacheBlockPreferredAddress))
              : state->cache.block;
 }
 

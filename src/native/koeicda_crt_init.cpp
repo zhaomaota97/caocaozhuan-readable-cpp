@@ -8,6 +8,7 @@
 #include <caocao/native/koeicda_io_init.hpp>
 #include <caocao/native/koeicda_multithreading.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdlib>
@@ -21,16 +22,16 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uint32_t kThreadDataSize = 0x8CU;
-constexpr std::uintptr_t kNativeStartupReferenceCount = 0x10008908U;
-constexpr std::uintptr_t kNativeEnvironmentStrings = 0x1000890CU;
-constexpr std::uintptr_t kNativePlatformId = 0x10008920U;
-constexpr std::uintptr_t kNativeBuildNumber = 0x10008924U;
-constexpr std::uintptr_t kNativeComposedVersion = 0x10008928U;
-constexpr std::uintptr_t kNativeMajorVersion = 0x1000892CU;
-constexpr std::uintptr_t kNativeMinorVersion = 0x10008930U;
-constexpr std::uintptr_t kNativeShutdownStarted = 0x1000895CU;
-constexpr std::uintptr_t kNativeCommandLine = 0x10009134U;
-constexpr std::uintptr_t kNativeThreadLocalIndex = 0x10008038U;
+constexpr std::uintptr_t kNativeStartupReferenceCountPreferredAddress = 0x10008908U;
+constexpr std::uintptr_t kNativeEnvironmentStringsPreferredAddress = 0x1000890CU;
+constexpr std::uintptr_t kNativePlatformIdPreferredAddress = 0x10008920U;
+constexpr std::uintptr_t kNativeBuildNumberPreferredAddress = 0x10008924U;
+constexpr std::uintptr_t kNativeComposedVersionPreferredAddress = 0x10008928U;
+constexpr std::uintptr_t kNativeMajorVersionPreferredAddress = 0x1000892CU;
+constexpr std::uintptr_t kNativeMinorVersionPreferredAddress = 0x10008930U;
+constexpr std::uintptr_t kNativeShutdownStartedPreferredAddress = 0x1000895CU;
+constexpr std::uintptr_t kNativeCommandLinePreferredAddress = 0x10009134U;
+constexpr std::uintptr_t kNativeThreadLocalIndexPreferredAddress = 0x10008038U;
 
 std::uint32_t platform_id = 0U;
 std::uint32_t major_version = 0U;
@@ -52,49 +53,64 @@ T& crt_state_value(
 }
 
 std::uint32_t& platform_id_value(std::uint32_t* configured) noexcept {
-  return crt_state_value(configured, &platform_id, kNativePlatformId);
+  return crt_state_value(
+      configured, &platform_id,
+      koeicda_native_address(kNativePlatformIdPreferredAddress));
 }
 
 std::uint32_t& major_version_value(std::uint32_t* configured) noexcept {
-  return crt_state_value(configured, &major_version, kNativeMajorVersion);
+  return crt_state_value(
+      configured, &major_version,
+      koeicda_native_address(kNativeMajorVersionPreferredAddress));
 }
 
 std::uint32_t& minor_version_value(std::uint32_t* configured) noexcept {
-  return crt_state_value(configured, &minor_version, kNativeMinorVersion);
+  return crt_state_value(
+      configured, &minor_version,
+      koeicda_native_address(kNativeMinorVersionPreferredAddress));
 }
 
 std::uint32_t& build_number_value(std::uint32_t* configured) noexcept {
-  return crt_state_value(configured, &build_number, kNativeBuildNumber);
+  return crt_state_value(
+      configured, &build_number,
+      koeicda_native_address(kNativeBuildNumberPreferredAddress));
 }
 
 std::uint32_t& composed_version_value(std::uint32_t* configured) noexcept {
   return crt_state_value(configured, &composed_version,
-                         kNativeComposedVersion);
+                         koeicda_native_address(
+                             kNativeComposedVersionPreferredAddress));
 }
 
 char*& command_line_value(char** configured) noexcept {
-  return crt_state_value(configured, &command_line, kNativeCommandLine);
+  return crt_state_value(
+      configured, &command_line,
+      koeicda_native_address(kNativeCommandLinePreferredAddress));
 }
 
 char*& environment_strings_value(char** configured) noexcept {
   return crt_state_value(configured, &environment_strings,
-                         kNativeEnvironmentStrings);
+                         koeicda_native_address(
+                             kNativeEnvironmentStringsPreferredAddress));
 }
 
 std::int32_t& startup_reference_count_value(
     std::int32_t* configured) noexcept {
   return crt_state_value(configured, &startup_reference_count,
-                         kNativeStartupReferenceCount);
+                         koeicda_native_address(
+                             kNativeStartupReferenceCountPreferredAddress));
 }
 
 std::uint32_t& shutdown_started_value(std::uint32_t* configured) noexcept {
   return crt_state_value(configured, &shutdown_started,
-                         kNativeShutdownStarted);
+                         koeicda_native_address(
+                             kNativeShutdownStartedPreferredAddress));
 }
 
 std::uint32_t* default_thread_local_index() noexcept {
   if (native_image_is_mapped()) {
-    return reinterpret_cast<std::uint32_t*>(kNativeThreadLocalIndex);
+    return reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeThreadLocalIndexPreferredAddress));
   }
   return &koeicda_crt_dependencies().tls_index;
 }

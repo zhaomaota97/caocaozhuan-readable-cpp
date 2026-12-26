@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_queries.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_onexit.hpp>
@@ -12,12 +13,12 @@ namespace {
 
 AutoDllRuntimeQueryState default_state{};
 
-constexpr std::uintptr_t kNativeStartupMode = 0x1000A138U;
-constexpr std::uintptr_t kNativeRuntimeVersion = 0x1000A144U;
-constexpr std::uintptr_t kNativeRecordCount = 0x1000A5CCU;
-constexpr std::uintptr_t kNativeRecords = 0x1000A5D0U;
-constexpr std::uintptr_t kNativeExpectedCookie = 0x10009580U;
-constexpr std::uint32_t kNativeObjectVtable = 0x100090A0U;
+constexpr std::uintptr_t kNativeStartupModePreferredAddress = 0x1000A138U;
+constexpr std::uintptr_t kNativeRuntimeVersionPreferredAddress = 0x1000A144U;
+constexpr std::uintptr_t kNativeRecordCountPreferredAddress = 0x1000A5CCU;
+constexpr std::uintptr_t kNativeRecordsPreferredAddress = 0x1000A5D0U;
+constexpr std::uintptr_t kNativeExpectedCookiePreferredAddress = 0x10009580U;
+constexpr std::uintptr_t kNativeObjectVtablePreferredAddress = 0x100090A0U;
 
 std::uint32_t& state_word_value(
     AutoDllRuntimeQueryState* state, std::uint32_t* fallback,
@@ -31,32 +32,33 @@ std::uint32_t& state_word_value(
 AutoDllRuntimeRecord* records_value(
     AutoDllRuntimeQueryState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<AutoDllRuntimeRecord**>(kNativeRecords);
+    return *reinterpret_cast<AutoDllRuntimeRecord**>(autodll_native_address(kNativeRecordsPreferredAddress));
   }
   return state->records;
 }
 
 std::uint32_t startup_mode_value(AutoDllRuntimeQueryState* state) noexcept {
-  return state_word_value(state, &state->startup_mode, kNativeStartupMode);
+  return state_word_value(state, &state->startup_mode, autodll_native_address(kNativeStartupModePreferredAddress));
 }
 
 std::uint32_t runtime_version_value(AutoDllRuntimeQueryState* state) noexcept {
   return state_word_value(state, &state->runtime_version,
-                          kNativeRuntimeVersion);
+                          autodll_native_address(kNativeRuntimeVersionPreferredAddress));
 }
 
 std::uint32_t record_count_value(AutoDllRuntimeQueryState* state) noexcept {
-  return state_word_value(state, &state->record_count, kNativeRecordCount);
+  return state_word_value(state, &state->record_count, autodll_native_address(kNativeRecordCountPreferredAddress));
 }
 
 std::uint32_t expected_cookie_value(AutoDllRuntimeQueryState* state) noexcept {
   return state_word_value(state, &state->expected_cookie,
-                          kNativeExpectedCookie);
+                          autodll_native_address(kNativeExpectedCookiePreferredAddress));
 }
 
 std::uint32_t object_vtable_value(std::uint32_t configured) noexcept {
   if (configured == 0U && native_image_is_mapped()) {
-    return kNativeObjectVtable;
+    return static_cast<std::uint32_t>(
+        autodll_native_address(kNativeObjectVtablePreferredAddress));
   }
   return configured;
 }

@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_dll_entry.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_crt_startup.hpp>
 #include <caocao/native/autodll_process_notification.hpp>
@@ -9,15 +10,14 @@ namespace {
 
 AutoDllDllMainCallback default_registered_callback = nullptr;
 
-constexpr std::uintptr_t kNativeStartupReferenceCount = 0x1000A120U;
-constexpr std::uintptr_t kNativeRegisteredCallback = 0x1000A958U;
-
+constexpr std::uintptr_t kNativeStartupReferenceCountPreferredAddress = 0x1000A120U;
+constexpr std::uintptr_t kNativeRegisteredCallbackPreferredAddress = 0x1000A958U;
 std::int32_t* startup_reference_count_value(
     std::int32_t* configured) noexcept {
   auto* const fallback =
       autodll_crt_startup_dependencies().state.startup_reference_count;
   return configured == fallback && native_image_is_mapped()
-             ? reinterpret_cast<std::int32_t*>(kNativeStartupReferenceCount)
+             ? reinterpret_cast<std::int32_t*>(autodll_native_address(kNativeStartupReferenceCountPreferredAddress))
              : configured;
 }
 
@@ -26,7 +26,7 @@ AutoDllDllMainCallback* registered_callback_value(
   return configured == &default_registered_callback &&
                  native_image_is_mapped()
              ? reinterpret_cast<AutoDllDllMainCallback*>(
-                   kNativeRegisteredCallback)
+                   autodll_native_address(kNativeRegisteredCallbackPreferredAddress))
              : configured;
 }
 

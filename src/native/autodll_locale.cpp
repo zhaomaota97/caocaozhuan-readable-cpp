@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_locale.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/autodll_thread_locale.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -23,12 +24,11 @@ std::uint32_t map_string_mode = 0U;
 std::uint32_t map_string_locale = 0U;
 std::uint32_t map_string_code_page = 0U;
 
-constexpr std::uintptr_t kNativeDefaultLocale = 0x1000A4A8U;
-constexpr std::uintptr_t kNativeDefaultCodePage = 0x1000A4B8U;
-constexpr std::uintptr_t kNativeGetStringTypeMode = 0x1000A4C0U;
-constexpr std::uintptr_t kNativeMapStringMode = 0x1000A4E8U;
-constexpr std::uintptr_t kNativeDefaultThreadLocale = 0x1000933CU;
-
+constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x1000A4A8U;
+constexpr std::uintptr_t kNativeDefaultCodePagePreferredAddress = 0x1000A4B8U;
+constexpr std::uintptr_t kNativeGetStringTypeModePreferredAddress = 0x1000A4C0U;
+constexpr std::uintptr_t kNativeMapStringModePreferredAddress = 0x1000A4E8U;
+constexpr std::uintptr_t kNativeDefaultThreadLocalePreferredAddress = 0x1000933CU;
 std::uint32_t& state_value(
     std::uint32_t* configured, std::uint32_t* fallback,
     std::uintptr_t native_address) noexcept {
@@ -41,34 +41,34 @@ std::uint32_t& state_value(
 std::uint32_t& get_string_type_mode_value(
     std::uint32_t* configured) noexcept {
   return state_value(configured, &get_string_type_mode,
-                     kNativeGetStringTypeMode);
+                     autodll_native_address(kNativeGetStringTypeModePreferredAddress));
 }
 
 std::uint32_t& map_string_mode_value(std::uint32_t* configured) noexcept {
-  return state_value(configured, &map_string_mode, kNativeMapStringMode);
+  return state_value(configured, &map_string_mode, autodll_native_address(kNativeMapStringModePreferredAddress));
 }
 
 std::uint32_t& get_string_type_locale_value(
     std::uint32_t* configured) noexcept {
   return state_value(configured, &get_string_type_locale,
-                     kNativeDefaultLocale);
+                     autodll_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& map_string_locale_value(
     std::uint32_t* configured) noexcept {
-  return state_value(configured, &map_string_locale, kNativeDefaultLocale);
+  return state_value(configured, &map_string_locale, autodll_native_address(kNativeDefaultLocalePreferredAddress));
 }
 
 std::uint32_t& get_string_type_code_page_value(
     std::uint32_t* configured) noexcept {
   return state_value(configured, &get_string_type_code_page,
-                     kNativeDefaultCodePage);
+                     autodll_native_address(kNativeDefaultCodePagePreferredAddress));
 }
 
 std::uint32_t& map_string_code_page_value(
     std::uint32_t* configured) noexcept {
   return state_value(configured, &map_string_code_page,
-                     kNativeDefaultCodePage);
+                     autodll_native_address(kNativeDefaultCodePagePreferredAddress));
 }
 
 std::array<std::uint16_t, 0x101> default_classification_table{};
@@ -621,7 +621,7 @@ std::int32_t __cdecl parse_autodll_locale_long(const char* text) noexcept {
   if (use_native_thread_locale) {
     process_default =
         *reinterpret_cast<KoeicdaLocaleClassificationData**>(
-            kNativeDefaultThreadLocale);
+            autodll_native_address(kNativeDefaultThreadLocalePreferredAddress));
     auto* const record = get_or_create_autodll_thread_record();
     locale = reinterpret_cast<KoeicdaLocaleClassificationData*>(
         record->locale_information);

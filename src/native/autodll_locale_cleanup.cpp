@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_locale_cleanup.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -10,10 +11,9 @@ namespace {
 
 AutoDllLocaleCleanupState default_state{};
 
-constexpr std::uintptr_t kNativeDefaultLocale = 0x100097ECU;
-constexpr std::uintptr_t kNativeStaticNumeric = 0x100097BCU;
-constexpr std::uintptr_t kNativeStaticMonetary = 0x100097C8U;
-
+constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x100097ECU;
+constexpr std::uintptr_t kNativeStaticNumericPreferredAddress = 0x100097BCU;
+constexpr std::uintptr_t kNativeStaticMonetaryPreferredAddress = 0x100097C8U;
 void __cdecl default_free(void* memory) noexcept {
   std::free(memory);
 }
@@ -40,12 +40,12 @@ LocaleCleanupDefaults cleanup_defaults() noexcept {
   }
 
   auto* default_locale =
-      *reinterpret_cast<const std::uint8_t* const*>(kNativeDefaultLocale);
+      *reinterpret_cast<const std::uint8_t* const*>(autodll_native_address(kNativeDefaultLocalePreferredAddress));
   return {
       reinterpret_cast<const void* const*>(default_locale),
-      reinterpret_cast<const void* const*>(kNativeStaticNumeric),
+      reinterpret_cast<const void* const*>(autodll_native_address(kNativeStaticNumericPreferredAddress)),
       reinterpret_cast<const void* const*>(default_locale + 0x0CU),
-      reinterpret_cast<const void* const*>(kNativeStaticMonetary),
+      reinterpret_cast<const void* const*>(autodll_native_address(kNativeStaticMonetaryPreferredAddress)),
   };
 }
 

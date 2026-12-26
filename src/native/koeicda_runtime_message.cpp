@@ -1,4 +1,5 @@
 #include <caocao/native/koeicda_runtime_message.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/koeicda_message_box.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
@@ -20,8 +21,8 @@ constexpr std::uint32_t kStandardErrorSelector = 0xfffffff4U;
 constexpr std::uint32_t kMessageBoxType = 0x12010U;
 constexpr std::uint32_t kMaximumPath = 0x104U;
 constexpr std::size_t kPathTruncationThreshold = 0x3cU;
-constexpr std::uintptr_t kNativeShutdownMode = 0x10008914U;
-constexpr std::uintptr_t kNativeDiagnosticMode = 0x10008918U;
+constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x10008914U;
+constexpr std::uintptr_t kNativeDiagnosticModePreferredAddress = 0x10008918U;
 constexpr char kProgramUnknown[] = "<program name unknown>";
 constexpr char kMessagePrefix[] = "Runtime Error!\n\nProgram: ";
 constexpr char kMessageSeparator[] = "\n\n";
@@ -66,14 +67,16 @@ std::uint32_t diagnostic_mode_storage = 0U;
 
 std::uint32_t& shutdown_mode_value(std::uint32_t* configured) noexcept {
   if (configured == &shutdown_mode_storage && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeShutdownMode);
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeShutdownModePreferredAddress));
   }
   return *configured;
 }
 
 std::uint32_t& diagnostic_mode_value(std::uint32_t* configured) noexcept {
   if (configured == &diagnostic_mode_storage && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeDiagnosticMode);
+    return *reinterpret_cast<std::uint32_t*>(
+        koeicda_native_address(kNativeDiagnosticModePreferredAddress));
   }
   return *configured;
 }

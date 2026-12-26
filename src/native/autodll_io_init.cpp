@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_io_init.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_locks.hpp>
@@ -17,12 +18,11 @@ constexpr std::uint32_t kCriticalSectionSpinCount = 0x0FA0U;
 
 AutoDllIoInitializationState default_state{};
 
-constexpr std::uintptr_t kNativeCapacity = 0x1000A828U;
-constexpr std::uintptr_t kNativeChunks = 0x1000A840U;
-
+constexpr std::uintptr_t kNativeCapacityPreferredAddress = 0x1000A828U;
+constexpr std::uintptr_t kNativeChunksPreferredAddress = 0x1000A840U;
 std::uint32_t& capacity_value(AutoDllIoInitializationState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeCapacity);
+    return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeCapacityPreferredAddress));
   }
   return state->capacity;
 }
@@ -31,7 +31,7 @@ void*& chunk_value(
     AutoDllIoInitializationState* state,
     std::size_t index) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<void**>(kNativeChunks + index * sizeof(void*));
+    return *reinterpret_cast<void**>(autodll_native_address(kNativeChunksPreferredAddress) + index * sizeof(void*));
   }
   return state->chunks[index];
 }

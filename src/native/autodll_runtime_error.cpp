@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_runtime_error.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -12,9 +13,8 @@ namespace {
 
 AutoDllRuntimeErrorState default_state{};
 
-constexpr std::uintptr_t kNativeShutdownMode = 0x1000A12CU;
-constexpr std::uintptr_t kNativeDiagnosticMode = 0x1000A130U;
-
+constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x1000A12CU;
+constexpr std::uintptr_t kNativeDiagnosticModePreferredAddress = 0x1000A130U;
 bool uses_native_state(const AutoDllRuntimeErrorState* state) noexcept {
   return state == &default_state && native_image_is_mapped();
 }
@@ -22,14 +22,14 @@ bool uses_native_state(const AutoDllRuntimeErrorState* state) noexcept {
 std::uint32_t& shutdown_mode_value(
     AutoDllRuntimeErrorState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeShutdownMode)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeShutdownModePreferredAddress))
              : state->shutdown_mode;
 }
 
 std::uint32_t& diagnostic_mode_value(
     AutoDllRuntimeErrorState* state) noexcept {
   return uses_native_state(state)
-             ? *reinterpret_cast<std::uint32_t*>(kNativeDiagnosticMode)
+             ? *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeDiagnosticModePreferredAddress))
              : state->diagnostic_mode;
 }
 

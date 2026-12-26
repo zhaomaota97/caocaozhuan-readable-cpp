@@ -3,6 +3,7 @@
 #include <array>
 #include <caocao/native/autodll_autosave_configuration.hpp>
 #include <caocao/native/autodll_hook_worker.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <cstring>
 #include <iostream>
@@ -72,14 +73,16 @@ bool production_attach_initializes_configuration() {
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345678U)),
       1U, nullptr);
   auto& process = autodll_process_notification_dependencies();
-  auto& configuration = autodll_autosave_configuration_dependencies();
-  const auto* path = configuration.state->module_path.data();
+  auto& configuration_dependencies =
+      autodll_autosave_configuration_dependencies();
+  const auto* path = configuration_dependencies.state->module_path.data();
+  const auto configuration = current_autodll_autosave_configuration();
   const bool defaults_loaded =
-      configuration.state->configuration.enable_fast_key &&
-      configuration.state->configuration.hot_key == 0x20U &&
-      configuration.state->configuration.delay_time == 10U &&
-      configuration.state->configuration.enable_auto_save &&
-      configuration.state->configuration.auto_save_slot == 8;
+      configuration.enable_fast_key &&
+      configuration.hot_key == 0x20U &&
+      configuration.delay_time == 10U &&
+      configuration.enable_auto_save &&
+      configuration.auto_save_slot == 8;
   const bool worker_configured =
       worker.state->hook_enabled == 1U &&
       worker.state->module_handle == 0x12345678U &&
@@ -112,6 +115,8 @@ bool mapped_process_notification_is_wired() {
   write_mapped_value<std::uint32_t>(kNativeModuleHandle, 0U);
   write_mapped_value<std::uint32_t>(kNativeHookHandle, 0U);
   write_mapped_value<std::uint8_t>(kNativeShutdownStarted, 0U);
+  const auto direct_path_length = ::GetModuleFileNameA(
+      nullptr, reinterpret_cast<char*>(0x10009950U), 0x7D0U);
 
   set_native_image_mapped(true);
   reset_autodll_autosave_configuration_dependencies();
@@ -128,6 +133,7 @@ bool mapped_process_notification_is_wired() {
   const auto attach = run_autodll_process_notification(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x12345678U)),
       1U, nullptr);
+  const auto configuration = current_autodll_autosave_configuration();
   bool matched =
       attach == 1U &&
       read_mapped_value<std::uint8_t>(kNativeHookEnabled) == 1U &&
@@ -144,6 +150,30 @@ bool mapped_process_notification_is_wired() {
       read_mapped_value<std::uint8_t>(kNativeShutdownStarted) == 1U &&
       worker.state->shutdown_requested == 1U &&
       mapped_unhook_handle == 0xCAFEU;
+
+  if (!matched) {
+    const char module_name[] = {'A', 'u', 't', 'o', 'D', 'L', 'L', '.', 'd',
+                                'l', 'l', 0};
+    std::cerr << attach << ' ' << detach << ' '
+              << direct_path_length << ' '
+              << caocao::native::autodll_native_address(0x10009039U) << ' '
+              << reinterpret_cast<std::uintptr_t>(
+                     ::GetModuleHandleA(module_name)) << ' '
+              << configuration.enable_fast_key << ' '
+              << configuration.hot_key << ' '
+              << configuration.delay_time << ' '
+              << static_cast<unsigned>(read_mapped_value<std::uint8_t>(
+                     kNativeHookEnabled)) << ' '
+              << read_mapped_value<std::uint32_t>(kNativeModuleHandle) << ' '
+              << static_cast<unsigned>(read_mapped_value<std::uint8_t>(
+                     kNativeShutdownStarted)) << ' '
+              << worker.state->hook_enabled << ' '
+              << worker.state->module_handle << ' '
+              << worker.state->fast_key << ' '
+              << worker.state->delay_time << ' '
+              << worker.state->shutdown_requested << ' '
+              << mapped_unhook_handle << '\n';
+  }
 
   reset_autodll_autosave_configuration_dependencies();
   reset_autodll_hook_worker_dependencies();

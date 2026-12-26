@@ -1,19 +1,19 @@
 #include <caocao/native/autodll_runtime_support.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kNativeNewHandler = 0x1000A400U;
-constexpr std::uintptr_t kNativeNewHandlerMode = 0x1000A404U;
-constexpr std::uintptr_t kNativeCharacterWord0 = 0x1000A5E4U;
-constexpr std::uintptr_t kNativeCharacterWord1 = 0x1000A5ECU;
-constexpr std::uintptr_t kNativeCharacterTable = 0x1000A600U;
-constexpr std::uintptr_t kNativeCharacterWord2 = 0x1000A704U;
-constexpr std::uintptr_t kNativeCharacterWords = 0x1000A710U;
-constexpr std::uintptr_t kNativeRuntimeInitialized = 0x1000A94CU;
-
+constexpr std::uintptr_t kNativeNewHandlerPreferredAddress = 0x1000A400U;
+constexpr std::uintptr_t kNativeNewHandlerModePreferredAddress = 0x1000A404U;
+constexpr std::uintptr_t kNativeCharacterWord0PreferredAddress = 0x1000A5E4U;
+constexpr std::uintptr_t kNativeCharacterWord1PreferredAddress = 0x1000A5ECU;
+constexpr std::uintptr_t kNativeCharacterTablePreferredAddress = 0x1000A600U;
+constexpr std::uintptr_t kNativeCharacterWord2PreferredAddress = 0x1000A704U;
+constexpr std::uintptr_t kNativeCharacterWordsPreferredAddress = 0x1000A710U;
+constexpr std::uintptr_t kNativeRuntimeInitializedPreferredAddress = 0x1000A94CU;
 AutoDllRuntimeState default_state{};
 std::uint32_t default_new_handler_mode = 0;
 
@@ -28,49 +28,49 @@ T& runtime_state_value(
 
 std::uint32_t& character_word_0_value(AutoDllRuntimeState* state) noexcept {
   return runtime_state_value(state, &state->character_state_word_0,
-                             kNativeCharacterWord0);
+                             autodll_native_address(kNativeCharacterWord0PreferredAddress));
 }
 
 std::uint32_t& character_word_1_value(AutoDllRuntimeState* state) noexcept {
   return runtime_state_value(state, &state->character_state_word_1,
-                             kNativeCharacterWord1);
+                             autodll_native_address(kNativeCharacterWord1PreferredAddress));
 }
 
 std::uint8_t* character_table_value(AutoDllRuntimeState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return reinterpret_cast<std::uint8_t*>(kNativeCharacterTable);
+    return reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeCharacterTablePreferredAddress));
   }
   return state->character_state_table.data();
 }
 
 std::uint32_t& character_word_2_value(AutoDllRuntimeState* state) noexcept {
   return runtime_state_value(state, &state->character_state_word_2,
-                             kNativeCharacterWord2);
+                             autodll_native_address(kNativeCharacterWord2PreferredAddress));
 }
 
 std::uint32_t* character_words_value(AutoDllRuntimeState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return reinterpret_cast<std::uint32_t*>(kNativeCharacterWords);
+    return reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeCharacterWordsPreferredAddress));
   }
   return state->character_state_words.data();
 }
 
 std::uint32_t& runtime_initialized_value(AutoDllRuntimeState* state) noexcept {
   return runtime_state_value(state, &state->runtime_initialized,
-                             kNativeRuntimeInitialized);
+                             autodll_native_address(kNativeRuntimeInitializedPreferredAddress));
 }
 
 AutoDllNewHandlerEntry new_handler_value(
     AutoDllNewHandlerEntry configured) noexcept {
   if (configured == nullptr && native_image_is_mapped()) {
-    return *reinterpret_cast<AutoDllNewHandlerEntry*>(kNativeNewHandler);
+    return *reinterpret_cast<AutoDllNewHandlerEntry*>(autodll_native_address(kNativeNewHandlerPreferredAddress));
   }
   return configured;
 }
 
 std::uint32_t& new_handler_mode_value(std::uint32_t* configured) noexcept {
   if (configured == &default_new_handler_mode && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeNewHandlerMode);
+    return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeNewHandlerModePreferredAddress));
   }
   return *configured;
 }

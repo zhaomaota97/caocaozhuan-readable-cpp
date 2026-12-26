@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -16,12 +17,11 @@ struct alignas(8) AutoDllLockStorage {
   std::uint8_t bytes[0x18];
 };
 
-constexpr std::uintptr_t kNativeFlsIndex = 0x10009068U;
-constexpr std::uintptr_t kNativeLockTable = 0x100091C0U;
-constexpr std::uintptr_t kNativeHeapType = 0x1000A138U;
-constexpr std::uintptr_t kNativeSectionStorage = 0x1000A2A0U;
-constexpr std::uintptr_t kNativeInitializeCriticalSection = 0x1000A408U;
-
+constexpr std::uintptr_t kNativeFlsIndexPreferredAddress = 0x10009068U;
+constexpr std::uintptr_t kNativeLockTablePreferredAddress = 0x100091C0U;
+constexpr std::uintptr_t kNativeHeapTypePreferredAddress = 0x1000A138U;
+constexpr std::uintptr_t kNativeSectionStoragePreferredAddress = 0x1000A2A0U;
+constexpr std::uintptr_t kNativeInitializeCriticalSectionPreferredAddress = 0x1000A408U;
 AutoDllLockState default_state{};
 std::int32_t default_fls_index = -1;
 
@@ -29,7 +29,7 @@ AutoDllLockTableEntry& lock_entry(
     AutoDllLockState* state, std::size_t index) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
     return *reinterpret_cast<AutoDllLockTableEntry*>(
-        kNativeLockTable + index * sizeof(AutoDllLockTableEntry));
+        autodll_native_address(kNativeLockTablePreferredAddress) + index * sizeof(AutoDllLockTableEntry));
   }
   return state->entries[index];
 }
@@ -37,14 +37,14 @@ AutoDllLockTableEntry& lock_entry(
 std::uint8_t* lock_storage(
     AutoDllLockState* state, std::size_t index) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return reinterpret_cast<std::uint8_t*>(kNativeSectionStorage + index * 0x18U);
+    return reinterpret_cast<std::uint8_t*>(autodll_native_address(kNativeSectionStoragePreferredAddress) + index * 0x18U);
   }
   return state->section_storage[index].data();
 }
 
 std::uint32_t& heap_type_value(AutoDllLockState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uint32_t*>(kNativeHeapType);
+    return *reinterpret_cast<std::uint32_t*>(autodll_native_address(kNativeHeapTypePreferredAddress));
   }
   return state->heap_type;
 }
@@ -52,14 +52,14 @@ std::uint32_t& heap_type_value(AutoDllLockState* state) noexcept {
 std::uintptr_t& initialize_critical_section_cache(
     AutoDllLockState* state) noexcept {
   if (state == &default_state && native_image_is_mapped()) {
-    return *reinterpret_cast<std::uintptr_t*>(kNativeInitializeCriticalSection);
+    return *reinterpret_cast<std::uintptr_t*>(autodll_native_address(kNativeInitializeCriticalSectionPreferredAddress));
   }
   return state->resolved_initialize_critical_section;
 }
 
 std::int32_t& fls_index_value(std::int32_t* configured) noexcept {
   if (configured == &default_fls_index && native_image_is_mapped()) {
-    return *reinterpret_cast<std::int32_t*>(kNativeFlsIndex);
+    return *reinterpret_cast<std::int32_t*>(autodll_native_address(kNativeFlsIndexPreferredAddress));
   }
   return *configured;
 }

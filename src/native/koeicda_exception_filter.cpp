@@ -1,6 +1,7 @@
 #include <caocao/native/koeicda_exception_filter.hpp>
 
 #include <caocao/native/koeicda_crt.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
@@ -14,12 +15,12 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kDefaultRecordAddress = 0x10008070U;
+constexpr std::uintptr_t kDefaultRecordPreferredAddress = 0x10008070U;
 constexpr std::size_t kRegisteredRecordCapacity = 10U;
 constexpr std::uint32_t kFloatingPointSelector = 8U;
-constexpr std::uintptr_t kNativeFloatingClearFirst = 0x100080E8U;
-constexpr std::uintptr_t kNativeFloatingClearCount = 0x100080ECU;
-constexpr std::uintptr_t kNativeRegisteredRecordCount = 0x100080F4U;
+constexpr std::uintptr_t kNativeFloatingClearFirstPreferredAddress = 0x100080E8U;
+constexpr std::uintptr_t kNativeFloatingClearCountPreferredAddress = 0x100080ECU;
+constexpr std::uintptr_t kNativeRegisteredRecordCountPreferredAddress = 0x100080F4U;
 
 constexpr std::array<KoeicdaExceptionRecord, kRegisteredRecordCapacity>
     kDefaultRecords{{
@@ -53,26 +54,32 @@ std::uint32_t& exception_state_value(
 std::uint32_t& registered_record_count_value(
     std::uint32_t* configured) noexcept {
   return exception_state_value(configured, &registered_record_count_storage,
-                               kNativeRegisteredRecordCount);
+                               koeicda_native_address(
+                                   kNativeRegisteredRecordCountPreferredAddress));
 }
 
 std::uint32_t& floating_clear_first_value(
     std::uint32_t* configured) noexcept {
   return exception_state_value(configured, &floating_clear_first_storage,
-                               kNativeFloatingClearFirst);
+                               koeicda_native_address(
+                                   kNativeFloatingClearFirstPreferredAddress));
 }
 
 std::uint32_t& floating_clear_count_value(
     std::uint32_t* configured) noexcept {
   return exception_state_value(configured, &floating_clear_count_storage,
-                               kNativeFloatingClearCount);
+                               koeicda_native_address(
+                                   kNativeFloatingClearCountPreferredAddress));
 }
 
 KoeicdaExceptionRecord* __cdecl resolve_default_records(
     std::uint32_t initializer_address) noexcept {
-  if (initializer_address == kDefaultRecordAddress) {
+  const auto default_record_address = static_cast<std::uint32_t>(
+      koeicda_native_address(kDefaultRecordPreferredAddress));
+  if (initializer_address == default_record_address) {
     if (native_image_is_mapped()) {
-      return reinterpret_cast<KoeicdaExceptionRecord*>(kDefaultRecordAddress);
+      return reinterpret_cast<KoeicdaExceptionRecord*>(
+          default_record_address);
     }
     return default_records.data();
   }

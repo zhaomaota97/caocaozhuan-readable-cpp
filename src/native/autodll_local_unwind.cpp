@@ -1,6 +1,7 @@
 #include <caocao/native/autodll_local_unwind.hpp>
 
 #include <caocao/native/autodll_exception_context.hpp>
+#include <caocao/native/native_module_addresses.hpp>
 
 #include <intrin.h>
 
@@ -9,7 +10,8 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uint32_t kAutoDllLocalUnwindHandler = 0x10004360U;
+constexpr std::uintptr_t kAutoDllLocalUnwindHandlerPreferredAddress =
+    0x10004360U;
 constexpr std::uint32_t kLocalUnwindScope = 0xFFFFFFFEU;
 constexpr std::uint32_t kCleanupToken = 0x101U;
 
@@ -49,8 +51,10 @@ void __cdecl local_unwind2_autodll(
       reinterpret_cast<std::uintptr_t>(registration));
 #if defined(_M_IX86)
   const auto previous = static_cast<std::uint32_t>(__readfsdword(0));
+  const auto local_unwind_handler = static_cast<std::uint32_t>(
+      autodll_native_address(kAutoDllLocalUnwindHandlerPreferredAddress));
   std::uint32_t exception_registration[4] = {
-      previous, kAutoDllLocalUnwindHandler, kLocalUnwindScope, selected};
+      previous, local_unwind_handler, kLocalUnwindScope, selected};
   __writefsdword(
       0, static_cast<unsigned long>(
              reinterpret_cast<std::uintptr_t>(exception_registration)));
