@@ -14,7 +14,23 @@ void GhidraSetNativeModulePath(const char *module_path);
 void GhidraSetNativeCommandLine(const char *command_line);
 void GhidraSetNativeTrace(int enabled);
 void GhidraSetAudioMuted(int muted);
+void GhidraConfigureAutoDll(const char *native_directory);
 void crt_program_entry(void);
+
+#ifdef CAOCAO_RECOVERED_HOST
+/* The recovered-draft host links the generated C image rather than the
+   readable integration layer. Preserve the shared launcher ABI with no-op
+   setup entries that belong only to the readable host. */
+void GhidraSetNativeCommandLine(const char *command_line)
+{
+    (void)command_line;
+}
+
+void GhidraConfigureAutoDll(const char *native_directory)
+{
+    (void)native_directory;
+}
+#endif
 
 static int host_audio_muted = 0;
 static __declspec(thread) int trace_exception_reporting = 0;
@@ -1014,6 +1030,9 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     GhidraSetNativeCommandLine(game_command_line);
     if (!bind_imports(&image, native_dir)) {
         result = HostExitImports;
+    }
+    if (result == HostExitImports) {
+        /* bind_imports has already reported the failing import. */
     } else if (!protect_native_code(&image, reject_native_code)) {
         result = HostExitImage;
     } else if (!enter_native_directory(native_dir)) {
@@ -1022,6 +1041,9 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
         /* The translated functions expect the original image address, not the
            address of this host executable. */
         GhidraSetNativeImageBase(image.base);
+        if (native_dir != NULL && native_dir[0] != '\0') {
+            GhidraConfigureAutoDll(native_dir);
+        }
         GhidraSetNativeResourceModule(resource_module);
         GhidraSetNativeCommandLine(game_command_line);
         GhidraSetNativeTrace(trace);
@@ -1045,6 +1067,10 @@ __declspec(dllexport) int __cdecl CaocaoHostMain(int argc, char **argv)
     }
     if (trace_handler != NULL) {
         RemoveVectoredExceptionHandler(trace_handler);
+    }
+    if (trace) {
+        fprintf(stderr, "native-host exit result=%d\n", result);
+        fflush(stderr);
     }
     ExitProcess(result);
 }

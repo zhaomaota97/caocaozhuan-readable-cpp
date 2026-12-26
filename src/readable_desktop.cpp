@@ -1,4 +1,5 @@
 #include <caocao/native/audio_output.hpp>
+#include <caocao/native/autodll_autosave_configuration.hpp>
 #include <caocao/native/draw_state_wrappers.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/sequence_command_dispatch.hpp>
@@ -1004,6 +1005,20 @@ extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeImageBase(
   const bool mapped = base != nullptr;
   caocao::native::set_native_image_mapped(mapped);
   if (mapped) install_action_window_vtables();
+}
+
+extern "C" __declspec(dllexport) void __cdecl GhidraConfigureAutoDll(
+    const char* native_directory) noexcept {
+  if (native_directory == nullptr || *native_directory == '\0') return;
+  char configuration_path[1024]{};
+  const int written = std::snprintf(
+      configuration_path, sizeof(configuration_path), "%s\\AutoDLL.ini",
+      native_directory);
+  if (written > 0 && static_cast<std::size_t>(written) <
+                         sizeof(configuration_path)) {
+    caocao::native::load_autodll_autosave_configuration_file(
+        configuration_path);
+  }
 }
 
 extern "C" __declspec(dllexport) void __cdecl GhidraSetNativeResourceModule(
