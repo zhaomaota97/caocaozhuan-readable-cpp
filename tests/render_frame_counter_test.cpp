@@ -23,14 +23,13 @@ int main() {
     }
   }
 
-  auto* const native_counter =
-      reinterpret_cast<std::uint8_t*>(0x00497A70U);
-  const auto original_counter = *native_counter;
-  DWORD original_protection = 0;
-  if (VirtualProtect(native_counter, sizeof(*native_counter), PAGE_READWRITE,
-                     &original_protection) == FALSE) {
+  auto* const native_counter = static_cast<std::uint8_t*>(VirtualAlloc(
+      nullptr, 0x1000U, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+  if (native_counter == nullptr) {
     return 20;
   }
+  caocao::native::set_render_frame_lock_storage_for_testing(
+      reinterpret_cast<std::uintptr_t>(native_counter));
   caocao::native::set_native_image_mapped(true);
   caocao::native::set_render_frame_lock_count(0xFEU);
   caocao::native::retain_render_frame();
@@ -38,9 +37,8 @@ int main() {
   const auto mapped_counter = caocao::native::render_frame_lock_count();
   caocao::native::set_render_frame_lock_count(0U);
   caocao::native::set_native_image_mapped(false);
-  *native_counter = original_counter;
-  VirtualProtect(native_counter, sizeof(*native_counter), original_protection,
-                 &original_protection);
+  caocao::native::set_render_frame_lock_storage_for_testing(0U);
+  (void)VirtualFree(native_counter, 0U, MEM_RELEASE);
   if (mapped_counter != 0xFEU) return 21;
   return 0;
 }
