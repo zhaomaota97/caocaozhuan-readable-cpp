@@ -8,6 +8,7 @@ param(
     [int] $TimeoutSeconds = 90,
     [switch] $ExerciseStory,
     [switch] $ExerciseStoryChoice,
+    [switch] $ExerciseUnitAction,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240
 )
@@ -25,6 +26,9 @@ $musicHelperPath = Join-Path $nativeDirectoryPath 'Mp3SERV.DAT'
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
     throw 'ExerciseStoryChoice requires ExerciseStory'
+}
+if ($ExerciseUnitAction -and -not $ExerciseStory) {
+    throw 'ExerciseUnitAction requires ExerciseStory'
 }
 
 $gameProcessId = 0
@@ -629,6 +633,53 @@ try {
             Write-Output ('post-story visible native classes: {0}' -f
                 ($visibleClasses -join ', '))
         }
+
+        if ($ExerciseUnitAction) {
+            $unitActionWindows = Get-GameWindows
+            if ($unitActionWindows -notmatch
+                    'id=1291 class=Button .* visible=True') {
+                throw 'native unit action menu does not expose the wait command'
+            }
+
+            # The menu is a child dialog owned by the main window. Click the
+            # actual native wait button so the check covers message routing and
+            # command execution rather than sending a synthetic WM_COMMAND.
+            $unitActionPosition = ((10 -band 0xffff) -shl 16) -bor
+                (40 -band 0xffff)
+            $unitActionLines = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 1291 `
+                -WindowMatchControlId 1287 `
+                -LParam $unitActionPosition `
+                -LeftClick `
+                -Post `
+                -Activate)
+            if (-not ($unitActionLines | Where-Object { "$_" -eq 'sent' })) {
+                throw ('unit wait action failed: ' +
+                    ($unitActionLines -join '; '))
+            }
+
+            $unitActionDeadline = (Get-Date).AddSeconds(30)
+            $unitActionMenuDismissed = $false
+            do {
+                if (-not (Get-Process -Id $gameProcessId `
+                        -ErrorAction SilentlyContinue)) {
+                    throw 'game exited while applying the native wait action'
+                }
+                Start-Sleep -Milliseconds 100
+                $unitActionWindows = Get-GameWindows
+                if ($unitActionWindows -notmatch
+                        'id=1287 class=Button .* visible=True') {
+                    $unitActionMenuDismissed = $true
+                    break
+                }
+            } while ((Get-Date) -lt $unitActionDeadline)
+            if (-not $unitActionMenuDismissed) {
+                throw 'native wait action did not dismiss the unit action menu'
+            }
+            Write-Output 'unit action checkpoint: native wait command accepted'
+        }
     }
 
     if ($env:CAOCAO_GATE_STAGE_PAUSE_SECONDS) {
@@ -703,7 +754,26 @@ try {
         throw 'runtime trace does not prove native executable protection'
     }
 
-    $runtimePath = if ($ExerciseStory) {
+    $musicProcesses = @(Get-CimInstance Win32_Process |
+        Where-Object {
+            $_.Name -eq 'Mp3SERV.DAT' -and
+            $_.ExecutablePath -eq $musicHelperPath
+        })
+    if ($musicProcesses.Count -ne 0) {
+        throw 'muted runtime started Mp3SERV.DAT'
+    }
+    $audioResult = (& $audioMuter `
+        -ProcessId $gameProcessId `
+        -WaitSeconds 2 `
+        -AllowNoSession | Out-String)
+    if ($LASTEXITCODE -ne 0 -or
+            $audioResult -notmatch 'No active audio session|Muted [1-9]') {
+        throw "final audio mute verification failed: $audioResult"
+    }
+
+    $runtimePath = if ($ExerciseUnitAction) {
+        'completed the first-stage story boundary and native wait action'
+    } elseif ($ExerciseStory) {
         'completed the first-stage story boundary'
     } else {
         'reached the first stage'
