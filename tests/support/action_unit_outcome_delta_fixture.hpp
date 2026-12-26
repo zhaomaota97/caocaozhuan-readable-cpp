@@ -13,7 +13,7 @@ namespace action_unit_outcome_delta_test_support {
 
 struct Vector {
   std::string name;
-  std::uint32_t action_class{0};
+  std::uint32_t unit_class{0};
   std::uint32_t action_code{0};
   std::uint32_t in_range{0};
   std::uint32_t score_500{0};
@@ -67,7 +67,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
     if (line.empty()) continue;
     Vector vector;
     vector.name = field(line, 0);
-    vector.action_class = parse_hex(field(line, 1));
+    vector.unit_class = parse_hex(field(line, 1));
     vector.action_code = parse_hex(field(line, 2));
     vector.in_range = parse_hex(field(line, 3));
     vector.score_500 = parse_hex(field(line, 4));
@@ -120,10 +120,10 @@ inline std::string events;
 constexpr std::uint32_t kActionRecord = 0x004A1B68U;
 constexpr std::uint32_t kMapState = 0x004B4250U;
 
-inline std::uint8_t __cdecl action_class(const void* action) noexcept {
-  (void)action;
-  events += "class:action:" + hex8(current->action_class) + ';';
-  return static_cast<std::uint8_t>(current->action_class);
+inline std::uint8_t __cdecl unit_class(const void* unit) noexcept {
+  (void)unit;
+  events += "class:unit:" + hex8(current->unit_class) + ';';
+  return static_cast<std::uint8_t>(current->unit_class);
 }
 
 inline std::uint8_t __cdecl action_code(const std::uint8_t* coordinates) noexcept {
@@ -266,10 +266,11 @@ inline std::string run(const Vector& vector) {
   unit[4] = static_cast<std::uint8_t>(vector.source);
   unit[6] = static_cast<std::uint8_t>(vector.x);
   unit[7] = static_cast<std::uint8_t>(vector.y);
+  unit[0x0C] = static_cast<std::uint8_t>(vector.unit_class);
   store_u32(unit.data() + 0x10U, vector.field_10);
   store_u32(unit.data() + 0x14U, vector.field_14);
   caocao::native::action_unit_outcome_delta_dependencies() = {
-      &action_class, &action_code, &action_range, &score_500, &weight,
+      &unit_class, &action_code, &action_range, &score_500, &weight,
       &marker_query, &marker_value, &score_250, &active, &floor_score,
       &map_origin, &draw_card, &record_digit, &set_digit, &set_secondary};
   caocao::native::apply_action_unit_outcome_delta(unit.data(), nullptr);

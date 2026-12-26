@@ -20,8 +20,8 @@ constexpr std::uintptr_t kActionRecordBase = 0x004A1B68U;
 constexpr std::uint32_t kActionRecordStride = 0x48U;
 constexpr std::uintptr_t kMapState = 0x004B4250U;
 
-std::uint8_t default_action_class(const void* action) noexcept {
-  return static_cast<const std::uint8_t*>(action)[0x0CU];
+std::uint8_t default_unit_class(const void* unit) noexcept {
+  return static_cast<const std::uint8_t*>(unit)[0x0CU];
 }
 
 std::uint32_t __fastcall default_is_active(const void* unit, void*) noexcept {
@@ -44,7 +44,7 @@ void store_value(void* object, std::uint32_t offset, T value) noexcept {
 }
 
 constexpr ActionUnitOutcomeDeltaDependencies kDefaultDependencies = {
-    &default_action_class,
+    &default_unit_class,
     &action_code_at_tile,
     &classify_tile_action,
     &action_score_limit_500,
@@ -91,7 +91,7 @@ void __fastcall apply_action_unit_outcome_delta(void* unit, void*) noexcept {
   std::uint32_t first_secondary_extra = 0U;
   std::uint32_t second_secondary_extra = 0U;
 
-  if (hooks.action_class(action) != 2U) return;
+  if (hooks.unit_class(unit) != 2U) return;
 
   const auto* const coordinates =
       static_cast<const std::uint8_t*>(unit) + 6U;

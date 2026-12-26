@@ -18,7 +18,7 @@ int main() {
   if (vectors.size() != 18U) return 1;
 
   const auto non_class = action_unit_outcome_delta_test_support::run(vectors[0]);
-  if (!contains(non_class, "class:action:01;") ||
+  if (!contains(non_class, "class:unit:01;") ||
       contains(non_class, "code:") || contains(non_class, "set:")) return 2;
 
   const auto inactive = action_unit_outcome_delta_test_support::run(vectors[1]);

@@ -4,7 +4,7 @@
 
 namespace caocao::native {
 
-using OutcomeClassEntry = std::uint8_t(__cdecl*)(const void*) noexcept;
+using OutcomeUnitClassEntry = std::uint8_t(__cdecl*)(const void*) noexcept;
 using OutcomeActionCodeEntry = std::uint8_t(__cdecl*)(const std::uint8_t*) noexcept;
 using OutcomeActionRangeEntry = std::uint32_t(__cdecl*)(const std::uint8_t*) noexcept;
 using OutcomeScoreEntry = std::uint32_t(__fastcall*)(const void*, void*) noexcept;
@@ -23,7 +23,7 @@ using OutcomeSecondaryDigitEntry = void(__fastcall*)(void*, void*, std::uint32_t
                                                      std::int32_t) noexcept;
 
 struct ActionUnitOutcomeDeltaDependencies {
-  OutcomeClassEntry action_class;
+  OutcomeUnitClassEntry unit_class;
   OutcomeActionCodeEntry action_code;
   OutcomeActionRangeEntry action_range;
   OutcomeScoreEntry score_500;

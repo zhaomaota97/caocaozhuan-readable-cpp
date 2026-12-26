@@ -1,4 +1,4 @@
-name	action_class	action_code	in_range	score500	score250	active	marker_mask	divisor12	divisor13	divisor15	divisor16	divisor17	floor_score	field10	field14	record_digit	source	x	y	expected_card	attack_delta	movement_delta	primary_extra	first_secondary_extra	second_secondary_extra
+name	unit_class	action_code	in_range	score500	score250	active	marker_mask	divisor12	divisor13	divisor15	divisor16	divisor17	floor_score	field10	field14	record_digit	source	x	y	expected_card	attack_delta	movement_delta	primary_extra	first_secondary_extra	second_secondary_extra
 non-class-two	01	12	00000001	00000064	00000014	00000001	1F	02	03	04	05	06	0A	00000000	00000000	2D	07	08	09	0	00000000	00000000	00000000	00000000	00000000
 inactive-no-carried-effects	02	12	00000000	00000064	00000014	00000000	00	02	03	04	05	06	0A	00000000	00000000	2D	07	08	09	0	00000000	00000000	00000000	00000000	00000000
 marker-12-outside-range	02	17	00000000	00000064	00000014	00000000	01	02	03	04	05	06	0A	00000000	00000000	2D	07	08	09	1	00000032	00000000	00000000	00000000	00000000
