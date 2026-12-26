@@ -148,6 +148,14 @@ try {
     }
 
     function Close-NativeActionMenuIfVisible {
+        $audit = Get-GameWindows
+        if ($audit -notmatch 'id=1287 class=Button .* visible=True') {
+            return $false
+        }
+        if ($env:CAOCAO_GATE_TRACE_NATIVE_DIALOGS -eq '1') {
+            Write-Output '--- VISIBLE NATIVE ACTION MENU ---'
+            Write-Output $audit
+        }
         $closeLines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
@@ -466,7 +474,7 @@ try {
                     $lastSequenceCode -eq '10' -and
                     $storyTrace -match 'sequence-result code=10 result='
                 if (-not $readyForClick -and -not $storyBoundary -and
-                        -not $transitionBoundary -and -not $transitionInProgress -and
+                        -not $transitionBoundary -and
                         (Get-Date) -ge $nextNativeDialogCheck) {
                     if (Close-NativeActionMenuIfVisible) {
                         Write-Output ('native action menu closed at click={0}' -f
