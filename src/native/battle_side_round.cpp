@@ -10,12 +10,14 @@
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/map_phase_transition.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/side_unit_damage.hpp>
 #include <caocao/native/startup_notice_control.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstdint>
 #include <cstring>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -37,6 +39,20 @@ constexpr std::uint32_t kUnavailableMask = 0x04U;
 constexpr std::uint32_t kMapInputBlockedMask = 0x04U;
 constexpr std::uint32_t kStateDispatchOffset = 0x504U;
 constexpr std::uint32_t kSentWindowMessage = 0x202U;
+
+void trace_side_round_phase(std::uint8_t phase) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-side-round phase="
+              << static_cast<unsigned int>(phase) << std::endl;
+  }
+}
+
+void trace_side_round_end(std::uint8_t state_flag) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-side-round end state="
+              << static_cast<unsigned int>(state_flag) << std::endl;
+  }
+}
 
 void __fastcall default_render_phase_transition(
     void* state, void* unused_edx, std::uint8_t stage,
@@ -180,6 +196,7 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
   std::uint8_t phase = 0U;
   while (phase < 2U) {
     if (bytes[1] != 0U) return;
+    trace_side_round_phase(phase);
     hooks.pump_window_message();
 
     if (phase == 1U) {
@@ -246,6 +263,7 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
     }
     ++phase;
   }
+  trace_side_round_end(bytes[1]);
 }
 
 }  // namespace caocao::native

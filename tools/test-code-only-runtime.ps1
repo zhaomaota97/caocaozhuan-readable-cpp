@@ -1071,6 +1071,15 @@ try {
                 $roundCompleted = $false
                 $roundClicks = 0
                 $nextRoundClick = Get-Date
+                $roundSidePhaseOneBefore = ([regex]::Matches(
+                    (Get-RuntimeTraceText),
+                    '(?m)^battle-side-round phase=1\r?$')).Count
+                $roundSideEndBefore = ([regex]::Matches(
+                    (Get-RuntimeTraceText),
+                    '(?m)^battle-side-round end state=\d+\r?$')).Count
+                $roundNextActiveBefore = ([regex]::Matches(
+                    (Get-RuntimeTraceText),
+                    '(?m)^battle-active-round enter\r?$')).Count
                 do {
                     if (-not (Get-Process -Id $gameProcessId `
                             -ErrorAction SilentlyContinue)) {
@@ -1102,6 +1111,57 @@ try {
                 Write-Output (('battle round checkpoint: transition completed ' +
                     'after friendly candidates reached zero; clicks={0}') -f
                     $roundClicks)
+
+                $roundSidePhaseOneDeadline = (Get-Date).AddSeconds(45)
+                $roundSidePhaseOneCount = $roundSidePhaseOneBefore
+                do {
+                    if (-not (Get-Process -Id $gameProcessId `
+                            -ErrorAction SilentlyContinue)) {
+                        throw 'game exited before the enemy battle phase started'
+                    }
+                    $roundSideTrace = Get-RuntimeTraceText
+                    $roundSidePhaseOneCount = ([regex]::Matches(
+                        $roundSideTrace,
+                        '(?m)^battle-side-round phase=1\r?$')).Count
+                    if ($roundSidePhaseOneCount -gt
+                            $roundSidePhaseOneBefore) {
+                        break
+                    }
+                    Start-Sleep -Milliseconds 100
+                } while ((Get-Date) -lt $roundSidePhaseOneDeadline)
+                if ($roundSidePhaseOneCount -le $roundSidePhaseOneBefore) {
+                    throw 'battle did not enter the enemy side phase after the round transition'
+                }
+                Write-Output 'battle enemy phase checkpoint: native phase 1 started'
+
+                $nextFriendlyRoundDeadline = (Get-Date).AddSeconds(45)
+                $roundSideEndCount = $roundSideEndBefore
+                $roundNextActiveCount = $roundNextActiveBefore
+                do {
+                    if (-not (Get-Process -Id $gameProcessId `
+                            -ErrorAction SilentlyContinue)) {
+                        throw 'game exited before the next friendly battle round started'
+                    }
+                    $nextFriendlyRoundTrace = Get-RuntimeTraceText
+                    $roundSideEndCount = ([regex]::Matches(
+                        $nextFriendlyRoundTrace,
+                        '(?m)^battle-side-round end state=\d+\r?$')).Count
+                    $roundNextActiveCount = ([regex]::Matches(
+                        $nextFriendlyRoundTrace,
+                        '(?m)^battle-active-round enter\r?$')).Count
+                    if ($roundSideEndCount -gt $roundSideEndBefore -and
+                            $roundNextActiveCount -gt $roundNextActiveBefore) {
+                        break
+                    }
+                    Start-Sleep -Milliseconds 100
+                } while ((Get-Date) -lt $nextFriendlyRoundDeadline)
+                if ($roundSideEndCount -le $roundSideEndBefore) {
+                    throw 'enemy side phase did not complete'
+                }
+                if ($roundNextActiveCount -le $roundNextActiveBefore) {
+                    throw 'the next friendly battle round did not start'
+                }
+                Write-Output 'battle round cycle checkpoint: next friendly round started'
             } else {
                 $renderedPositions = @{}
                 $renderMatches = [regex]::Matches(

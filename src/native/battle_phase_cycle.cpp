@@ -5,6 +5,7 @@
 #include <caocao/native/active_battle_round.hpp>
 #include <caocao/native/battle_side_round.hpp>
 #include <caocao/native/map_phase_transition.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/side_unit_damage.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/startup_notice_control.hpp>
@@ -14,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -22,6 +24,22 @@ constexpr std::uintptr_t kUnitRecords = 0x004B2C50U;
 constexpr std::uint32_t kUnitRecordStride = 0x24U;
 constexpr std::uint32_t kFriendlyUnitCount = 0x23U;
 constexpr std::size_t kStatusToggleOffset = 0x520U;
+
+void trace_phase_cycle_begin(std::uint32_t caller_argument) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-phase-cycle begin caller=" << caller_argument
+              << std::endl;
+  }
+}
+
+void trace_phase_cycle_end(
+    std::uint32_t caller_argument, std::uint8_t state_flag) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-phase-cycle end caller=" << caller_argument
+              << " state=" << static_cast<unsigned int>(state_flag)
+              << std::endl;
+  }
+}
 
 void __fastcall default_refresh_round_indicator(void* state, void* unused) noexcept {
   (void)forward_receiver_pair(state, unused);
@@ -94,6 +112,7 @@ void __fastcall execute_battle_phase_cycle(
     void* state, void*, std::uint32_t enemy_phase) noexcept {
   auto& hooks = battle_phase_cycle_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(state);
+  trace_phase_cycle_begin(enemy_phase);
 
   hooks.refresh_round_indicator(state, nullptr);
   hooks.render_phase_transition(
@@ -124,6 +143,7 @@ void __fastcall execute_battle_phase_cycle(
   store_u32(bytes + kStatusToggleOffset, 0U);
   hooks.toggle_status_ui(0U);
   if (bytes[1] == 0U) hooks.complete_round(state, nullptr);
+  trace_phase_cycle_end(enemy_phase, bytes[1]);
 }
 
 }  // namespace caocao::native
