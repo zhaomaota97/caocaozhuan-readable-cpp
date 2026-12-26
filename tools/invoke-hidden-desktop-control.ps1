@@ -126,13 +126,20 @@ public static class DesktopControlSender {
 
     public static string Click(
         uint processId, int controlId, int windowMatchControlId,
-        IntPtr lParam, uint timeout, bool activate) {
+        IntPtr lParam, uint timeout, bool post, bool activate) {
         var controls = FindControls(processId, controlId, windowMatchControlId);
         if (controls.Count == 0) return "control-not-found";
         var window = controls[0];
         if (activate) Activate(window);
         PositionCursor(window, lParam);
         System.Threading.Thread.Sleep(20);
+        if (post) {
+            if (!PostMessage(window, 0x0201U, new UIntPtr(1), lParam))
+                return String.Empty;
+            System.Threading.Thread.Sleep(250);
+            return PostMessage(window, 0x0202U, UIntPtr.Zero, lParam)
+                ? new string(new[] {'s', 'e', 'n', 't'}) : String.Empty;
+        }
         UIntPtr sendResult;
         IntPtr sent = SendMessageTimeout(
             window, 0x0201U, new UIntPtr(1), lParam,
@@ -203,7 +210,7 @@ public static class DesktopControlSender {
         $workerResult = [DesktopControlSender]::Click(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
             [IntPtr] $LParam, [uint32] $TimeoutMilliseconds,
-            $activateRequested)
+            $Post.IsPresent, $activateRequested)
     } else {
         $workerResult = [DesktopControlSender]::Send(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,

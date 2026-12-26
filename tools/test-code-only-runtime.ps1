@@ -139,6 +139,7 @@ try {
             -WindowMatchControlId 113 `
             -LParam $packedPosition `
             -LeftClick `
+            -Post `
             -Activate)
         if (-not ($clickLines | Where-Object { "$_" -eq 'sent' })) {
             throw ('story mouse-click command failed: ' +
@@ -310,6 +311,44 @@ try {
                 $storyTrace, 'hover-wait phase=complete')).Count
             $beforeDialogQueries = ([regex]::Matches(
                 $storyTrace, 'dialog-action-query rows=')).Count
+            $preClickDeadline = (Get-Date).AddSeconds(30)
+            $preClickChoice = $null
+            do {
+                if ($beforeBegin -gt $beforeComplete) { break }
+                if (-not (Get-Process -Id $gameProcessId `
+                        -ErrorAction SilentlyContinue)) {
+                    throw 'game exited while waiting for the next story interaction'
+                }
+                Start-Sleep -Milliseconds 100
+                $storyTrace = [string] (Get-RuntimeTraceText)
+                $beforeBegin = ([regex]::Matches(
+                    $storyTrace, 'hover-wait phase=begin')).Count
+                $beforeComplete = ([regex]::Matches(
+                    $storyTrace, 'hover-wait phase=complete')).Count
+                $afterDialogQueries = ([regex]::Matches(
+                    $storyTrace, 'dialog-action-query rows=')).Count
+                if ($ExerciseStoryChoice -and
+                        $afterDialogQueries -gt $beforeDialogQueries) {
+                    $candidate = Get-LatestDialogActionQuery `
+                        -TraceText $storyTrace
+                    if ($null -ne $candidate -and $candidate.Rows -ge 1) {
+                        $preClickChoice = $candidate
+                        break
+                    }
+                }
+            } while ((Get-Date) -lt $preClickDeadline)
+            if ($null -ne $preClickChoice) {
+                Invoke-DialogFirstChoice -Query $preClickChoice
+                ++$storyChoiceCount
+                Write-Output ('story choice count: {0}' -f $storyChoiceCount)
+                --$storyClick
+                continue
+            }
+            if ($beforeBegin -le $beforeComplete) {
+                Write-Output (('story interaction boundary: no pending ' +
+                    'hover-wait after click={0}') -f ($storyClick - 1))
+                break
+            }
             Invoke-StoryMouseClick
 
             $clickTimeoutSeconds = if ($env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS) {
@@ -319,6 +358,9 @@ try {
             }
             $clickDeadline = (Get-Date).AddSeconds($clickTimeoutSeconds)
             $nextClickRetry = (Get-Date).AddSeconds(5)
+            $progressBegin = $beforeBegin
+            $progressComplete = $beforeComplete
+            $progressDialogQueries = $beforeDialogQueries
             $readyForClick = $false
             $storyBoundary = $false
             $transitionBoundary = $false
@@ -336,11 +378,25 @@ try {
                     $storyTrace, 'hover-wait phase=complete')).Count
                 $completedAdvanced = $afterComplete -gt $beforeComplete
                 $nextStarted = $afterBegin -gt $beforeBegin
-                if (-not $nextStarted -and $ExerciseStoryChoice) {
+                $afterDialogQueries = ([regex]::Matches(
+                    $storyTrace, 'dialog-action-query rows=')).Count
+                if ($afterBegin -gt $progressBegin -or
+                        $afterComplete -gt $progressComplete -or
+                        $afterDialogQueries -gt $progressDialogQueries) {
+                    # A single player action can legitimately traverse a
+                    # multi-page campaign transition with several native waits.
+                    # Keep the click alive while native progress is observable.
+                    $clickDeadline = (Get-Date).AddSeconds($clickTimeoutSeconds)
+                    $progressBegin = $afterBegin
+                    $progressComplete = $afterComplete
+                    $progressDialogQueries = $afterDialogQueries
+                }
+                # Blocking campaign transitions can publish their next
+                # interaction wait before a choice is rendered. Inspect new
+                # choice queries even when a wait has already started.
+                if ($ExerciseStoryChoice) {
                     $choiceQuery = Get-LatestDialogActionQuery `
                         -TraceText $storyTrace
-                    $afterDialogQueries = ([regex]::Matches(
-                        $storyTrace, 'dialog-action-query rows=')).Count
                     if ($afterDialogQueries -gt $beforeDialogQueries -and
                             $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
                         Write-Output (('story choice appeared during click {0}: ' +
@@ -349,6 +405,9 @@ try {
                         Invoke-DialogFirstChoice -Query $choiceQuery
                         $beforeDialogQueries = ([regex]::Matches(
                             $script:storyTrace, 'dialog-action-query rows=')).Count
+                        $progressDialogQueries = $beforeDialogQueries
+                        $clickDeadline = (Get-Date).AddSeconds(
+                            $clickTimeoutSeconds)
                         ++$storyChoiceCount
                         Write-Output ('story choice count: {0}' -f $storyChoiceCount)
                         continue
@@ -415,10 +474,11 @@ try {
                 }
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
+                        $afterBegin -gt $afterComplete -and
                         (Get-Date) -ge $nextClickRetry) {
                     Write-Output ('story click retry: click={0}' -f $storyClick)
                     Invoke-StoryMouseClick
-                    $nextClickRetry = (Get-Date).AddSeconds(5)
+                    $nextClickRetry = (Get-Date).AddSeconds(2)
                 }
             } while (-not $readyForClick -and -not $storyBoundary -and
                 -not $transitionBoundary -and
@@ -472,6 +532,14 @@ try {
                         ++$storyChoiceCount
                         continue
                     }
+                }
+                if ($env:CAOCAO_GATE_FAILURE_PAUSE_SECONDS) {
+                    $failurePauseSeconds =
+                        [int] $env:CAOCAO_GATE_FAILURE_PAUSE_SECONDS
+                    Write-Output (('story failure pause: click={0} pid={1} ' +
+                        'desktop={2} seconds={3}') -f $storyClick,
+                        $gameProcessId, $desktopName, $failurePauseSeconds)
+                    Start-Sleep -Seconds $failurePauseSeconds
                 }
                 throw ('story did not advance after click ' + $storyClick)
             }

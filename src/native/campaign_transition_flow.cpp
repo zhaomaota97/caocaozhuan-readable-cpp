@@ -10,8 +10,10 @@
 #include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/campaign_transition_third_page.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -84,32 +86,49 @@ void reset_campaign_transition_flow_dependencies() noexcept {
 
 void __cdecl render_campaign_transition_flow() noexcept {
   auto& hooks = campaign_transition_flow_dependencies();
+  const auto trace_stage = [](const char* stage) noexcept {
+    if (!readable_runtime_trace_enabled()) return;
+    std::fprintf(stderr, "campaign-transition stage=%s\n", stage);
+    std::fflush(stderr);
+  };
+  trace_stage("begin");
   hooks.initialize_campaign_transition_flow_dependencies();
 
   if (hooks.prepare_campaign_transition_flow_dependencies() != 0U) {
+    trace_stage("first-page");
     hooks.render_first_page();
     if (hooks.query_render_campaign_transition_flow() != 0U) {
+      trace_stage("second-page");
       hooks.render_second_page();
       if (hooks.query_render_campaign_transition_flow() != 0U) {
+        trace_stage("third-page");
         hooks.render_third_page();
         if (hooks.query_render_campaign_transition_flow() != 0U) {
+          trace_stage("fourth-page");
           hooks.render_fourth_page();
         }
       }
     }
+    trace_stage("finish-common");
     hooks.finish_common();
   }
 
   if (*hooks.flag_run_campaign_transition_followup != 0U) {
+    trace_stage("followup");
     hooks.conditional_campaign_transition_flow_dependencies_slot_1();
+    trace_stage("followup-complete");
   }
   if (*hooks.value_campaign_transition_flow_dependencies != 0U) {
+    trace_stage("unit-table");
     hooks.conditional_campaign_transition_flow_dependencies_slot_2();
+    trace_stage("unit-table-complete");
   }
 
+  trace_stage("restore");
   (void)hooks.restore(
       reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       kClosingText, 0x9DU);
+  trace_stage("complete");
 }
 
 }  // namespace caocao::native

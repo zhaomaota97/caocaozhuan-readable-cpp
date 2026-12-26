@@ -4,8 +4,10 @@
 #include <caocao/native/action_unit_facing_update.hpp>
 #include <caocao/native/campaign_transition_state.hpp>
 #include <caocao/native/dialog_action_query.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -56,15 +58,29 @@ const CampaignTransitionMessageDependencies kDefaultDependencies = {
 CampaignTransitionMessageDependencies dependencies = kDefaultDependencies;
 
 void restore(std::uintptr_t text, std::uint32_t mode) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "campaign-transition restore text=%08lx mode=%02lx\n",
+                 static_cast<unsigned long>(text),
+                 static_cast<unsigned long>(mode));
+    std::fflush(stderr);
+  }
   (void)campaign_transition_message_dependencies().restore(
       reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       text, mode);
 }
 
 std::uint8_t query_low_byte(std::uintptr_t text) noexcept {
-  return static_cast<std::uint8_t>(
+  const auto result = static_cast<std::uint8_t>(
       campaign_transition_message_dependencies().query_campaign_transition_followup_dependencies(
           reinterpret_cast<const void*>(text), 0));
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "campaign-transition query text=%08lx result=%02x\n",
+                 static_cast<unsigned long>(text),
+                 static_cast<unsigned long>(result));
+    std::fflush(stderr);
+  }
+  return result;
 }
 
 }  // namespace
