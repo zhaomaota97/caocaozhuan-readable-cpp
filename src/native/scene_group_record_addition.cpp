@@ -14,6 +14,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::size_t kSceneCountOffset = 0x2a4U;
+constexpr std::uintptr_t kCamera = 0x004b4250U;
 constexpr std::uint32_t kPositionBias = 0x18U;
 constexpr std::uint32_t kMinimumScreenY = 0x38U;
 constexpr std::uint32_t kMaximumSceneRecords = 0x74U;
@@ -87,6 +88,7 @@ std::uint8_t add_scene_group_records(
   std::array<std::int32_t, 0xe8U> positions{};
   std::uint8_t inserted = 0;
   const auto request_mask = static_cast<std::uint8_t>(requested);
+  const auto* const camera = reinterpret_cast<const void*>(kCamera);
 
   for (std::uint8_t index = 0; index < request_mask; ++index) {
     const auto id = ids[index];
@@ -105,10 +107,10 @@ std::uint8_t add_scene_group_records(
 
     bool accepted = false;
     if (as_i32(x) >= 0) {
-      const auto width = dependencies.screen_width(nullptr, nullptr);
+      const auto width = dependencies.screen_width(camera, nullptr);
       if (as_i32(x) < width && as_i32(y) >= static_cast<std::int32_t>(
               kMinimumScreenY)) {
-        const auto height = dependencies.screen_height(nullptr, nullptr);
+        const auto height = dependencies.screen_height(camera, nullptr);
         const auto maximum_y = static_cast<std::int32_t>(
             static_cast<std::uint32_t>(height) + kMinimumScreenY);
         if (as_i32(y) < maximum_y) accepted = true;

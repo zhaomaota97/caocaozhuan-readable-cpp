@@ -53,6 +53,12 @@ int main() {
   for (const auto& vector : vectors) {
     Buffer buffer{};
     const auto row = run(vector, buffer);
+    if ((context().screen_width_called &&
+            !context().screen_width_received_camera) ||
+        (context().screen_height_called &&
+            !context().screen_height_received_camera)) {
+      return 17;
+    }
     const auto expectation = expected(vector.name);
     if (expectation.result == 0xffffffffU) return 11;
     const auto marker = row.find(" result=");

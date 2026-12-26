@@ -31,6 +31,10 @@ struct Context {
   std::size_t origin_index = 0;
   std::array<std::uint8_t, 0x30> record{};
   std::string trace;
+  bool screen_width_called = false;
+  bool screen_height_called = false;
+  bool screen_width_received_camera = false;
+  bool screen_height_received_camera = false;
 };
 
 inline Context& context() {
@@ -144,13 +148,19 @@ inline std::uint64_t __cdecl tile_origin(std::uint16_t coordinates) noexcept {
   return result;
 }
 
-inline std::int32_t __fastcall screen_width(const void*, void*) noexcept {
+inline std::int32_t __fastcall screen_width(const void* camera, void*) noexcept {
+  context().screen_width_called = true;
+  context().screen_width_received_camera =
+      camera == reinterpret_cast<const void*>(0x004b4250U);
   context().trace += "width;";
   return static_cast<std::int32_t>(parse_hex(split_fields(
       context().vector->parameter, ':')[2]));
 }
 
-inline std::int32_t __fastcall screen_height(const void*, void*) noexcept {
+inline std::int32_t __fastcall screen_height(const void* camera, void*) noexcept {
+  context().screen_height_called = true;
+  context().screen_height_received_camera =
+      camera == reinterpret_cast<const void*>(0x004b4250U);
   context().trace += "height;";
   return static_cast<std::int32_t>(parse_hex(split_fields(
       context().vector->parameter, ':')[3]));
@@ -206,6 +216,10 @@ inline std::string run(const Vector& vector, Buffer& buffer) {
   current.origin_index = 0U;
   current.record.fill(0U);
   current.trace.clear();
+  current.screen_width_called = false;
+  current.screen_height_called = false;
+  current.screen_width_received_camera = false;
+  current.screen_height_received_camera = false;
 
   const auto requested = split_fields(vector.parameter, ':')[0];
   std::uint32_t result = 0;

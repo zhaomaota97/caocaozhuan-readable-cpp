@@ -5,10 +5,11 @@
 
 namespace caocao::native {
 
-// The native loader constructs a 0x100-byte stack resource record. Its
-// representation is intentionally opaque here; each operation is injected so
-// the reconstructed loader can be compared against the original procedure.
-using SceneResourceRecord = std::array<std::uint8_t, 0x100>;
+// The native loader constructs a 0x104-byte stack resource record. The LZSS
+// window occupies bytes +0x04 through +0x103, so truncating this record to
+// 0x100 bytes overwrites four bytes of the caller frame.
+using SceneResourceRecord = std::array<std::uint8_t, 0x104>;
+static_assert(sizeof(SceneResourceRecord) == 0x104U);
 
 using SceneResourceDestroySceneEntry =
     void(__fastcall*)(void* scene, void* unused_edx) noexcept;
