@@ -226,7 +226,7 @@ std::uint32_t __cdecl dispatch_sequence_command(
   if (readable_runtime_trace_enabled() ||
       readable_native_diagnostic_enabled()) {
     static unsigned long trace_count = 0UL;
-    if (trace_count++ < 512UL) {
+    if (trace_count++ < 100000UL) {
       std::fprintf(stderr, "sequence-command code=%02lx object=%08lx\n",
                    static_cast<unsigned long>(command),
                    static_cast<unsigned long>(
@@ -236,8 +236,15 @@ std::uint32_t __cdecl dispatch_sequence_command(
   if (command == 0U) return 3U;
   if (command == 1U) return 4U;
   if (command > 0x6bU) return 5U;
-  return sequence_command_dispatch_dependencies()
-      .handlers[command - 2U](packed_command);
+  const auto result = sequence_command_dispatch_dependencies()
+                          .handlers[command - 2U](packed_command);
+  if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "sequence-result code=%02lx result=%lu\n",
+                 static_cast<unsigned long>(command),
+                 static_cast<unsigned long>(result));
+    std::fflush(stderr);
+  }
+  return result;
 }
 
 }  // namespace caocao::native

@@ -7,7 +7,8 @@ param(
     [ValidateRange(10, 300)]
     [int] $TimeoutSeconds = 90,
     [switch] $ExerciseStory,
-    [ValidateRange(1, 40)]
+    [switch] $ExerciseStoryChoice,
+    [ValidateRange(1, 240)]
     [int] $StoryClicks = 24
 )
 
@@ -22,9 +23,21 @@ $controlInvoker = Join-Path $PSScriptRoot 'invoke-hidden-desktop-control.ps1'
 $audioMuter = Join-Path $PSScriptRoot 'mute-process-audio.ps1'
 $musicHelperPath = Join-Path $nativeDirectoryPath 'Mp3SERV.DAT'
 
+if ($ExerciseStoryChoice -and -not $ExerciseStory) {
+    throw 'ExerciseStoryChoice requires ExerciseStory'
+}
+
 $gameProcessId = 0
+$gameProcess = $null
 $audioWatcherProcessId = 0
 $desktopName = $null
+
+function Get-GameExitCode {
+    if ($null -eq $gameProcess) { return $null }
+    $gameProcess.Refresh()
+    if ($gameProcess.HasExited) { return $gameProcess.ExitCode }
+    return $null
+}
 
 function Get-GameWindows {
     if ($gameProcessId -eq 0) { return '' }
@@ -66,6 +79,7 @@ try {
     $gameProcessId = [int] ($launchLines |
         Where-Object { $_ -match '^\d+$' } |
         Select-Object -First 1)
+    $gameProcess = [System.Diagnostics.Process]::GetProcessById($gameProcessId)
     $desktopName = $launchLines |
         Where-Object { $_ -match '^Desktop name: (.+)$' } |
         Select-Object -First 1 |
@@ -107,11 +121,17 @@ try {
 
     function Get-RuntimeTraceText {
         if (-not (Test-Path -LiteralPath $tracePath)) { return '' }
-        return (Get-Content -LiteralPath $tracePath -Raw `
+        return [string] (Get-Content -LiteralPath $tracePath -Raw `
             -ErrorAction SilentlyContinue)
     }
 
     function Invoke-StoryMouseClick {
+        param(
+            [int] $X = 0x140,
+            [int] $Y = 0xDC
+        )
+        $packedPosition = (($Y -band 0xffff) -shl 16) -bor
+            ($X -band 0xffff)
         $mouseDownLines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
@@ -119,7 +139,7 @@ try {
             -WindowMatchControlId 113 `
             -Message 0x0201 `
             -WParam 1 `
-            -LParam 0x00DC0140 `
+            -LParam $packedPosition `
             -Activate)
         if (-not ($mouseDownLines | Where-Object { $_ -match '^\d+$' })) {
             throw ('story mouse-down command failed: ' +
@@ -133,7 +153,7 @@ try {
             -WindowMatchControlId 113 `
             -Message 0x0202 `
             -WParam 0 `
-            -LParam 0x00DC0140)
+            -LParam $packedPosition)
         if (-not ($mouseUpLines | Where-Object { $_ -match '^\d+$' })) {
             throw ('story mouse-up command failed: ' +
                 ($mouseUpLines -join '; '))
@@ -198,33 +218,53 @@ try {
             throw 'timed out waiting for the first story interaction'
         }
 
+        $storyChoiceCount = 0
         for ($storyClick = 1; $storyClick -le $StoryClicks; ++$storyClick) {
+            if ($env:CAOCAO_GATE_PAUSE_BEFORE_STORY_CLICK -and
+                    [int] $env:CAOCAO_GATE_PAUSE_BEFORE_STORY_CLICK -eq
+                    $storyClick) {
+                $pauseSeconds = if ($env:CAOCAO_GATE_PRE_CLICK_PAUSE_SECONDS) {
+                    [int] $env:CAOCAO_GATE_PRE_CLICK_PAUSE_SECONDS
+                } else {
+                    60
+                }
+                Write-Output ('story pre-click pause: click={0} pid={1} seconds={2}' -f
+                    $storyClick, $gameProcessId, $pauseSeconds)
+                Start-Sleep -Seconds $pauseSeconds
+            }
             $beforeBegin = ([regex]::Matches(
                 $storyTrace, 'hover-wait phase=begin')).Count
             $beforeComplete = ([regex]::Matches(
                 $storyTrace, 'hover-wait phase=complete')).Count
             Invoke-StoryMouseClick
 
-            $clickDeadline = (Get-Date).AddSeconds(10)
+            $clickTimeoutSeconds = if ($env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS) {
+                [int] $env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS
+            } else {
+                10
+            }
+            $clickDeadline = (Get-Date).AddSeconds($clickTimeoutSeconds)
             $readyForClick = $false
             $storyBoundary = $false
             do {
                 if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
-                    throw ('game exited during story click ' + $storyClick)
+                    throw ('game exited during story click ' + $storyClick +
+                        ' exitCode=' + (Get-GameExitCode))
                 }
                 Start-Sleep -Milliseconds 100
-                $storyTrace = Get-RuntimeTraceText
+                $storyTrace = [string] (Get-RuntimeTraceText)
                 $afterBegin = ([regex]::Matches(
                     $storyTrace, 'hover-wait phase=begin')).Count
                 $afterComplete = ([regex]::Matches(
                     $storyTrace, 'hover-wait phase=complete')).Count
                 $completedAdvanced = $afterComplete -gt $beforeComplete
                 $nextStarted = $afterBegin -gt $beforeBegin
-                $lastComplete = $storyTrace.LastIndexOf(
+                $lastComplete = ([string] $storyTrace).LastIndexOf(
                     'hover-wait phase=complete',
                     [StringComparison]::Ordinal)
                 $storyTail = if ($lastComplete -ge 0) {
-                    $storyTrace.Substring($lastComplete)
+                    ([string] $storyTrace).Substring(
+                        [int] $lastComplete)
                 } else {
                     ''
                 }
@@ -239,7 +279,47 @@ try {
             if ($storyBoundary) {
                 Write-Output ('story boundary reached: clicks={0} complete={1}' -f
                     $storyClick, $afterComplete)
-                Get-GameWindows
+                if (-not $ExerciseStoryChoice) {
+                    Get-GameWindows
+                }
+                if ($ExerciseStoryChoice) {
+                    $choiceReadyDeadline = (Get-Date).AddSeconds(10)
+                    do {
+                        $storyTrace = Get-RuntimeTraceText
+                        if ($storyTrace -match 'dialog-action-query rows=') { break }
+                        Start-Sleep -Milliseconds 50
+                    } while ((Get-Date) -lt $choiceReadyDeadline)
+                    if ($storyTrace -notmatch 'dialog-action-query rows=') {
+                        throw 'first story choice did not finish drawing'
+                    }
+                    $beforeSequenceCommands = ([regex]::Matches(
+                        $storyTrace, 'sequence-command code=')).Count
+                    Start-Sleep -Milliseconds 100
+                    Invoke-StoryMouseClick -X 0x140 -Y 0xD2
+                    $choiceDeadline = (Get-Date).AddSeconds(15)
+                    $choiceAdvanced = $false
+                    do {
+                        if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
+                            throw 'game exited while selecting the first story choice'
+                        }
+                        Start-Sleep -Milliseconds 100
+                        $storyTrace = Get-RuntimeTraceText
+                        $afterSequenceCommands = ([regex]::Matches(
+                            $storyTrace, 'sequence-command code=')).Count
+                        $choiceAdvanced = $afterSequenceCommands -gt
+                            $beforeSequenceCommands
+                    } while (-not $choiceAdvanced -and
+                        (Get-Date) -lt $choiceDeadline)
+                    if (-not $choiceAdvanced) {
+                        throw 'first story choice did not resume the sequence'
+                    }
+                    Start-Sleep -Seconds 3
+                    $storyTrace = Get-RuntimeTraceText
+                    ++$storyChoiceCount
+                    Write-Output ('story choice advanced: choice={0} commands={1}' -f
+                        $storyChoiceCount, $afterSequenceCommands)
+                    continue
+                }
                 break
             }
             if (-not $readyForClick) {
@@ -251,6 +331,9 @@ try {
 
         if ($storyTrace -notmatch 'sequence-command code=14 ') {
             throw 'story trace does not contain the native action-text command'
+        }
+        if ($storyTrace -match 'native-exception ') {
+            throw 'story trace contains a native exception'
         }
     }
 

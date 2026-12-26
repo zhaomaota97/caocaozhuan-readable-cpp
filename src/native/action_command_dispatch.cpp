@@ -6,8 +6,10 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/trivial_calls.hpp>
 
+#include <cstdio>
 #include <cstdint>
 
 namespace caocao::native {
@@ -149,11 +151,24 @@ std::uint32_t __cdecl dispatch_action_command(
       packed_command, nullptr, 4U);
   if (value_eight == 0x80000000U) return 5;
 
-  if (hooks.global_status() == 0U) return 1;
+  const auto global_status = hooks.global_status();
+  if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-command-values type=%04x target=%04x config=%08lx xy=%02x,%02x,%02x,%02x group=%04x command=%04x selector=%04x six=%04x seven=%08lx eight=%08lx status=%u\n", static_cast<unsigned int>(type), static_cast<unsigned int>(target), static_cast<unsigned long>(configuration_index), static_cast<unsigned int>(static_cast<std::uint8_t>(x_begin_raw)), static_cast<unsigned int>(static_cast<std::uint8_t>(y_begin_raw)), static_cast<unsigned int>(static_cast<std::uint8_t>(x_end_raw)), static_cast<unsigned int>(static_cast<std::uint8_t>(y_end_raw)), static_cast<unsigned int>(action_group), static_cast<unsigned int>(command), static_cast<unsigned int>(group_selector), static_cast<unsigned int>(value_six_selector), static_cast<unsigned long>(value_seven), static_cast<unsigned long>(value_eight), static_cast<unsigned int>(global_status));
+    std::fflush(stderr);
+  }
+  if (global_status == 0U) return 1;
 
   std::size_t fixed_global_size = 0;
+  if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-command-stage=fixed-global\n");
+    std::fflush(stderr);
+  }
   auto* const fixed_global =
       differential_global_object_dispatch_action_command(fixed_global_size);
+  if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-command-stage=fixed-global-complete\n");
+    std::fflush(stderr);
+  }
 
   if (type == 0U && target >= 0x400U && target <= 0x402U) {
     if (fixed_global != nullptr && fixed_global_size != 0U) {
@@ -181,6 +196,10 @@ std::uint32_t __cdecl dispatch_action_command(
   const auto y_end = static_cast<std::uint8_t>(y_end_raw);
 
   if (command != 0xffffU) {
+    if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+      std::fprintf(stderr, "action-command-stage=primary\n");
+      std::fflush(stderr);
+    }
     const auto value = action_group_from_selector(group_selector);
     if (type == 2U) {
       hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
@@ -194,6 +213,7 @@ std::uint32_t __cdecl dispatch_action_command(
   }
 
   if (value_six_selector != 0xffffU) {
+    if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) { std::fprintf(stderr, "action-command-stage=six\n"); std::fflush(stderr); }
     const auto value = static_cast<std::uint8_t>(value_six_selector);
     if (type == 2U) {
       hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
@@ -205,6 +225,7 @@ std::uint32_t __cdecl dispatch_action_command(
   }
 
   if (value_seven != 0U) {
+    if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) { std::fprintf(stderr, "action-command-stage=seven\n"); std::fflush(stderr); }
     const auto value = static_cast<std::uint8_t>(value_seven);
     if (type == 2U) {
       hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
@@ -216,6 +237,7 @@ std::uint32_t __cdecl dispatch_action_command(
   }
 
   if (value_eight != 0U) {
+    if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) { std::fprintf(stderr, "action-command-stage=eight\n"); std::fflush(stderr); }
     const auto value = static_cast<std::uint8_t>(value_eight);
     if (type == 2U) {
       hooks.apply_area(fixed_global, nullptr, x_begin, y_begin, x_end, y_end,
@@ -226,6 +248,10 @@ std::uint32_t __cdecl dispatch_action_command(
     }
   }
 
+  if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "action-command-stage=complete\n");
+    std::fflush(stderr);
+  }
   return 1;
 }
 

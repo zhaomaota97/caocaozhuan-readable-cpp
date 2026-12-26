@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scene_group_record_addition.hpp>
 #include <caocao/native/scene_lifecycle_members.hpp>
 #include <caocao/native/scene_record_addition.hpp>
@@ -18,6 +19,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -279,6 +281,10 @@ void __cdecl dispatch_unit_effect(
     std::uint32_t comparison_value) noexcept {
   auto& hooks = dependencies;
   const auto unit = static_cast<std::uint8_t>(unit_index);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "unit-effect-start unit=%u mode=%lu value=%lu\n", static_cast<unsigned int>(unit), static_cast<unsigned long>(comparison_mode), static_cast<unsigned long>(comparison_value));
+    std::fflush(stderr);
+  }
   const auto* const record = hooks.record_for_unit(unit);
   std::uint16_t coordinates = 0U;
   std::memcpy(&coordinates,
@@ -293,22 +299,54 @@ void __cdecl dispatch_unit_effect(
   const auto effect = select_effect(
       hooks, record, static_cast<std::uint8_t>(comparison_mode),
       static_cast<std::uint8_t>(comparison_value), unit == 0xffU);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "unit-effect-stage=selected effect=%u\n", static_cast<unsigned int>(effect));
+    std::fflush(stderr);
+  }
   if (effect != 0xffU) {
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "unit-effect-stage=load-start effect=%u\n", static_cast<unsigned int>(effect));
+      std::fflush(stderr);
+    }
     const auto output = hooks.lookup_container(
         reinterpret_cast<void*>(kEffectBitmapContainer), nullptr, 0U, 0U,
         4U);
     (void)hooks.load_resource(
         reinterpret_cast<void*>(kEffectScene), kEffectResource, effect,
         static_cast<std::uint32_t>(output), kEffectOutputLimit);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "unit-effect-stage=load-complete effect=%u\n", static_cast<unsigned int>(effect));
+      std::fflush(stderr);
+    }
     if (hooks.add_record(reinterpret_cast<void*>(kEffectScene),
                          unit) != 0U) {
+      if (readable_runtime_trace_enabled()) {
+        std::fprintf(stderr, "unit-effect-stage=present-start effect=%u\n", static_cast<unsigned int>(effect));
+        std::fflush(stderr);
+      }
       hooks.present_scene(reinterpret_cast<void*>(kEffectScene), 0U, 1U);
+      if (readable_runtime_trace_enabled()) {
+        std::fprintf(stderr, "unit-effect-stage=present-complete effect=%u\n", static_cast<unsigned int>(effect));
+        std::fflush(stderr);
+      }
     }
     hooks.destroy_scene(reinterpret_cast<void*>(kEffectScene));
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "unit-effect-stage=destroy-complete\n");
+      std::fflush(stderr);
+    }
   }
 
   const auto action = hooks.action_index(record, nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "unit-effect-stage=toggle-start action=%lu\n", static_cast<unsigned long>(action));
+    std::fflush(stderr);
+  }
   hooks.toggle_action(action);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "unit-effect-stage=complete\n");
+    std::fflush(stderr);
+  }
 }
 
 }  // namespace caocao::native

@@ -9,6 +9,7 @@
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/palette_blend.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
@@ -19,6 +20,7 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -313,6 +315,19 @@ std::uint32_t __cdecl query_dialog_action(
   const auto window_x = center_x - 0xD8U;
   const auto window_y = center_y - 0x30U;
 
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "dialog-action-query begin map=%lux%lu center=%lu,%lu "
+                 "window=%lu,%lu\n",
+                 static_cast<unsigned long>(map_width),
+                 static_cast<unsigned long>(map_height),
+                 static_cast<unsigned long>(center_x),
+                 static_cast<unsigned long>(center_y),
+                 static_cast<unsigned long>(window_x),
+                 static_cast<unsigned long>(window_y));
+    std::fflush(stderr);
+  }
+
   hooks.drain_messages();
   hooks.set_text_state(nullptr, nullptr, 4U);
   hooks.set_text_tail(nullptr, nullptr, 0U);
@@ -408,6 +423,17 @@ std::uint32_t __cdecl query_dialog_action(
 
   const auto panel_x = std::bit_cast<std::int32_t>(
       static_cast<std::uint32_t>(text_x) << 3U);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "dialog-action-query rows=%u panel_x=%ld row0=%lu "
+                 "row1=%lu row2=%lu\n",
+                 static_cast<unsigned int>(row_count),
+                 static_cast<long>(panel_x),
+                 static_cast<unsigned long>(row_y[0]),
+                 static_cast<unsigned long>(row_y[1]),
+                 static_cast<unsigned long>(row_y[2]));
+    std::fflush(stderr);
+  }
   hooks.show_cursor(reinterpret_cast<void*>(kCursorTracker));
   hooks.send_mouse_move();
   auto* const text_panel = pixel_buffer(hooks, kTextCaptureOffset);
@@ -427,6 +453,7 @@ std::uint32_t __cdecl query_dialog_action(
   }
 
   hooks.configure_surface(4U, 0x1FU, 0U);
+  int last_selected = -1;
   for (;;) {
     hooks.pump();
     const auto cursor_x = hooks.cursor_x(
@@ -442,6 +469,16 @@ std::uint32_t __cdecl query_dialog_action(
     const auto selected = dialog_action_query_hit_test(
         cursor_x, cursor_y,
         static_cast<std::uint32_t>(panel_x), row_y, row_count);
+    if (readable_runtime_trace_enabled() &&
+        static_cast<int>(selected) != last_selected) {
+      std::fprintf(stderr,
+                   "dialog-action-query hit selected=%d cursor=%lu,%lu\n",
+                   static_cast<int>(selected),
+                   static_cast<unsigned long>(cursor_x),
+                   static_cast<unsigned long>(cursor_y));
+      std::fflush(stderr);
+      last_selected = static_cast<int>(selected);
+    }
     if (selected != kNoSelection) {
       auto* const selected_bitmap = pixel_buffer(
           hooks,
@@ -470,6 +507,13 @@ std::uint32_t __cdecl query_dialog_action(
       hooks.show_cursor(reinterpret_cast<void*>(kCursorTracker));
       const auto top_layer = hooks.draw_top_layer(
           reinterpret_cast<void*>(kDialogObject), nullptr);
+      if (readable_runtime_trace_enabled()) {
+        std::fprintf(stderr,
+                     "dialog-action-query selected=%u top=%08lx\n",
+                     static_cast<unsigned int>(selected),
+                     static_cast<unsigned long>(top_layer));
+        std::fflush(stderr);
+      }
       return (top_layer & 0xFFFFFF00U) |
              static_cast<std::uint32_t>(selected);
     }

@@ -35,6 +35,8 @@ public static class DesktopControlSender {
         IntPtr window, out uint processId);
     [DllImport("user32.dll")]
     private static extern int GetDlgCtrlID(IntPtr window);
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll", CharSet = CharSet.Unicode,
         SetLastError = true)]
     private static extern IntPtr SendMessageTimeout(
@@ -84,10 +86,12 @@ public static class DesktopControlSender {
             GetWindowThreadProcessId(window, out owner);
             if (owner != processId) return true;
             if (windowMatchControlId >= 0) {
+                if (!IsWindowVisible(window)) return true;
                 bool matched = false;
                 EnumChildWindows(window, delegate(
                     IntPtr child, IntPtr childParameter) {
-                    if (GetDlgCtrlID(child) == windowMatchControlId) {
+                    if (IsWindowVisible(child) &&
+                            GetDlgCtrlID(child) == windowMatchControlId) {
                         matched = true;
                         return false;
                     }

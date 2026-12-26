@@ -123,6 +123,20 @@ void __fastcall hide_tracker_cursor(void* object) noexcept {
 void __fastcall update_mouse_button_state(
     void* object, std::uint32_t identifier, std::int32_t message,
     std::uint32_t coordinates) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    static unsigned long trace_count = 0UL;
+    if (trace_count++ < 128UL) {
+      std::fprintf(stderr,
+                   "mouse-button identifier=%08lx message=%04lx "
+                   "coordinates=%08lx x=%lu y=%lu\n",
+                   static_cast<unsigned long>(identifier),
+                   static_cast<unsigned long>(message),
+                   static_cast<unsigned long>(coordinates),
+                   static_cast<unsigned long>(coordinates & 0xffffU),
+                   static_cast<unsigned long>((coordinates >> 16U) & 0xffffU));
+      std::fflush(stderr);
+    }
+  }
   write_u32(object, 0x04, identifier);
   (void)get_get_cursor_position_entry()(
       static_cast<std::uint8_t*>(object) + 0x10);

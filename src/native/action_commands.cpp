@@ -7,11 +7,13 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/unit_effect_dispatch.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -90,6 +92,10 @@ void reset_action_command_area_dependencies() noexcept {
 void __fastcall apply_action_command(
     void*, void*, std::uint32_t unit_identity, std::uint8_t command,
     std::uint8_t value, std::int32_t prepare_visual) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-apply-start identity=%lu command=%u value=%u visual=%ld\n", static_cast<unsigned long>(unit_identity), static_cast<unsigned int>(command), static_cast<unsigned int>(value), static_cast<long>(prepare_visual));
+    std::fflush(stderr);
+  }
   if (unit_identity > 0x200U) return;
 
   const auto index_word = unit_index_by_field(unit_identity);
@@ -101,7 +107,15 @@ void __fastcall apply_action_command(
 
   auto& hooks = action_command_dependencies();
   if (prepare_visual != 0 && command <= 6U) {
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "action-apply-stage=prepare unit=%u\n", static_cast<unsigned int>(unit_index));
+      std::fflush(stderr);
+    }
     hooks.prepare(unit_index, command, value);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "action-apply-stage=prepare-complete unit=%u\n", static_cast<unsigned int>(unit_index));
+      std::fflush(stderr);
+    }
   }
 
   switch (command) {
@@ -134,9 +148,21 @@ void __fastcall apply_action_command(
     }
     default: break;
   }
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-apply-stage=record-complete unit=%u\n", static_cast<unsigned int>(unit_index));
+    std::fflush(stderr);
+  }
 
   hooks.refresh(record, nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-apply-stage=refresh-complete unit=%u\n", static_cast<unsigned int>(unit_index));
+    std::fflush(stderr);
+  }
   hooks.post_update(field_u32_add_available_actions(record));
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-apply-stage=complete unit=%u\n", static_cast<unsigned int>(unit_index));
+    std::fflush(stderr);
+  }
 }
 
 void __fastcall scan_action_command_area(
@@ -168,9 +194,17 @@ void __fastcall scan_action_command_area(
             matched = true;
           }
           if (matched) {
+            if (readable_runtime_trace_enabled()) {
+              std::fprintf(stderr, "action-area-apply x=%u y=%u unit=%u group=%u command=%u value=%u state=%u\n", static_cast<unsigned int>(x), static_cast<unsigned int>(y), static_cast<unsigned int>(unit_index), static_cast<unsigned int>(action_group), static_cast<unsigned int>(command), static_cast<unsigned int>(value), static_cast<unsigned int>(action_state));
+              std::fflush(stderr);
+            }
             hooks.apply(
                 receiver, nullptr, field_u32_add_available_actions(record), command,
                 value, 1);
+            if (readable_runtime_trace_enabled()) {
+              std::fprintf(stderr, "action-area-apply-complete x=%u y=%u unit=%u\n", static_cast<unsigned int>(x), static_cast<unsigned int>(y), static_cast<unsigned int>(unit_index));
+              std::fflush(stderr);
+            }
           }
         }
       }
