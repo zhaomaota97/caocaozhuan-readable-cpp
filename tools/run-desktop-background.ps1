@@ -77,6 +77,8 @@ $audioWatcherArguments = @(
     '-ReadyFile', $muteReady
 )
 $audioWatcherArguments += @('-WatchDirectory', $nativeDirectory)
+$previousMuteEnvironment = $env:CAOCAO_MUTE_AUDIO
+$env:CAOCAO_MUTE_AUDIO = '1'
 $audioWatcher = Start-Process -FilePath 'powershell.exe' `
     -ArgumentList $audioWatcherArguments `
     -WorkingDirectory $resolvedWorkingDirectory -WindowStyle Hidden -PassThru `
@@ -141,6 +143,12 @@ Set-Content -LiteralPath $muteProcessIdFile -Value $process.Id -Encoding ASCII
 } catch {
     Stop-Process -Id $audioWatcher.Id -Force -ErrorAction SilentlyContinue
     throw
+} finally {
+    if ($null -eq $previousMuteEnvironment) {
+        Remove-Item Env:CAOCAO_MUTE_AUDIO -ErrorAction SilentlyContinue
+    } else {
+        $env:CAOCAO_MUTE_AUDIO = $previousMuteEnvironment
+    }
 }
 
 $windowWatcher = $null

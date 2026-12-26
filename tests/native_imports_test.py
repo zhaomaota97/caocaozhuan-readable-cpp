@@ -22,6 +22,18 @@ def def_exports(path):
 
 
 class NativeImportsTest(unittest.TestCase):
+    def test_background_launcher_sets_mute_environment_before_start(self):
+        launcher = (ROOT / 'tools/run-desktop-background.ps1').read_text(
+            encoding='utf-8')
+        mute_assignment = "$env:CAOCAO_MUTE_AUDIO = '1'"
+        watcher_start = '$audioWatcher = Start-Process'
+        self.assertIn("$GameArguments += '--mute'", launcher)
+        self.assertLess(launcher.index(mute_assignment),
+                        launcher.index(watcher_start))
+        self.assertIn('Remove-Item Env:CAOCAO_MUTE_AUDIO', launcher)
+        self.assertIn(
+            '$env:CAOCAO_MUTE_AUDIO = $previousMuteEnvironment', launcher)
+
     def test_muted_host_intercepts_every_native_audio_import(self):
         manifest = json.loads(
             (ROOT / 'reference/manifests/reference-modules.json').read_text(
