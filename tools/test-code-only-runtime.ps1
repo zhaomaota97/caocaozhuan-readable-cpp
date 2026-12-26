@@ -350,6 +350,8 @@ try {
                 break
             }
             Invoke-StoryMouseClick
+            $lastClickedWaitBegin = $beforeBegin
+            $lastClickAt = Get-Date
 
             $clickTimeoutSeconds = if ($env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS) {
                 [int] $env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS
@@ -464,7 +466,7 @@ try {
                     $lastSequenceCode -eq '10' -and
                     $storyTrace -match 'sequence-result code=10 result='
                 if (-not $readyForClick -and -not $storyBoundary -and
-                        -not $transitionBoundary -and
+                        -not $transitionBoundary -and -not $transitionInProgress -and
                         (Get-Date) -ge $nextNativeDialogCheck) {
                     if (Close-NativeActionMenuIfVisible) {
                         Write-Output ('native action menu closed at click={0}' -f
@@ -475,10 +477,14 @@ try {
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
                         $afterBegin -gt $afterComplete -and
-                        (Get-Date) -ge $nextClickRetry) {
+                        (Get-Date) -ge $nextClickRetry -and
+                        ($afterBegin -gt $lastClickedWaitBegin -or
+                            ((Get-Date) - $lastClickAt).TotalSeconds -ge 4)) {
                     Write-Output ('story click retry: click={0}' -f $storyClick)
                     Invoke-StoryMouseClick
-                    $nextClickRetry = (Get-Date).AddSeconds(2)
+                    $lastClickedWaitBegin = $afterBegin
+                    $lastClickAt = Get-Date
+                    $nextClickRetry = (Get-Date).AddMilliseconds(750)
                 }
             } while (-not $readyForClick -and -not $storyBoundary -and
                 -not $transitionBoundary -and
@@ -552,6 +558,40 @@ try {
         }
         if ($storyTrace -match 'native-exception ') {
             throw 'story trace contains a native exception'
+        }
+
+        if ($env:CAOCAO_GATE_VERIFY_POST_STORY) {
+            $postStoryWindows = ''
+            $postStoryWindowDeadline = (Get-Date).AddSeconds(30)
+            do {
+                if (-not (Get-Process -Id $gameProcessId `
+                        -ErrorAction SilentlyContinue)) {
+                    throw 'game exited before the post-story window stabilized'
+                }
+                $postStoryWindows = Get-GameWindows
+                if ($postStoryWindows -match
+                        'id=113 class=ToolbarWindow32 .* visible=True') {
+                    break
+                }
+                Start-Sleep -Milliseconds 250
+            } while ((Get-Date) -lt $postStoryWindowDeadline)
+            if ($postStoryWindows -notmatch
+                    'id=113 class=ToolbarWindow32 .* visible=True') {
+                throw 'main game window is not visible after the story boundary'
+            }
+            if ($postStoryWindows -match
+                    'window=\d+ class=#32770 .* visible=True') {
+                throw 'story automation unexpectedly opened a native modal dialog'
+            }
+            $visibleClasses = [regex]::Matches(
+                $postStoryWindows,
+                'window=\d+ class=(?<class>[^ ]+) title=[^\r\n]* visible=True') |
+                ForEach-Object { $_.Groups['class'].Value } |
+                Where-Object { $_ -in @(
+                    'ToolbarWindow32', 'HexMapName', 'HexTurnName') } |
+                Sort-Object -Unique
+            Write-Output ('post-story visible native classes: {0}' -f
+                ($visibleClasses -join ', '))
         }
     }
 
