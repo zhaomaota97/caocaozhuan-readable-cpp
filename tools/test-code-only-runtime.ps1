@@ -9,6 +9,7 @@ param(
     [switch] $ExerciseStory,
     [switch] $ExerciseStoryChoice,
     [switch] $ExerciseUnitAction,
+    [switch] $ExerciseMovement,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240
 )
@@ -29,6 +30,9 @@ if ($ExerciseStoryChoice -and -not $ExerciseStory) {
 }
 if ($ExerciseUnitAction -and -not $ExerciseStory) {
     throw 'ExerciseUnitAction requires ExerciseStory'
+}
+if ($ExerciseMovement -and -not $ExerciseUnitAction) {
+    throw 'ExerciseMovement requires ExerciseUnitAction'
 }
 
 $gameProcessId = 0
@@ -836,6 +840,10 @@ try {
                 Write-Output (('initial unit action checkpoint: menu opened for ' +
                     'unit={0}') -f $initialActionUnit)
             }
+            if ($env:CAOCAO_GATE_DUMP_ACTION_MENU) {
+                Write-Output '--- INITIAL UNIT ACTION WINDOWS ---'
+                Write-Output $unitActionWindows
+            }
 
             # The menu is a child dialog owned by the main window. Click the
             # actual native wait button so the check covers message routing and
@@ -1162,6 +1170,145 @@ try {
                     throw 'the next friendly battle round did not start'
                 }
                 Write-Output 'battle round cycle checkpoint: next friendly round started'
+
+                if ($ExerciseMovement) {
+                    # A friendly unit starts selected only after the battle loop
+                    # is active again. Click the sprite, then a visible adjacent
+                    # map cell. The original target-selection loop must move the
+                    # unit and only then open the action menu at its destination.
+                    $movementTraceBefore = Get-RuntimeTraceText
+                    $movementPositions = @{}
+                    $movementRenderMatches = [regex]::Matches(
+                        $movementTraceBefore,
+                        '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
+                        'unit=(?<unit>\d+)\r?$')
+                    foreach ($movementMatch in $movementRenderMatches) {
+                        $movementPositions[
+                            [int] $movementMatch.Groups['unit'].Value] =
+                            [pscustomobject] @{
+                                X = [int] $movementMatch.Groups['x'].Value
+                                Y = [int] $movementMatch.Groups['y'].Value
+                            }
+                    }
+                    $movementUnit = -1
+                    foreach ($friendlyUnit in @(16, 17, 0, 15, 21, 22)) {
+                        if ($movementPositions.ContainsKey($friendlyUnit)) {
+                            $movementUnit = $friendlyUnit
+                            break
+                        }
+                    }
+                    if ($movementUnit -eq -1) {
+                        throw 'no friendly unit was available for movement'
+                    }
+
+                    $movementStart = $movementPositions[$movementUnit]
+                    $movementDestinations = @(
+                        [pscustomobject] @{
+                            X = $movementStart.X
+                            Y = $movementStart.Y - 0x30
+                        },
+                        [pscustomobject] @{
+                            X = $movementStart.X + 0x30
+                            Y = $movementStart.Y
+                        },
+                        [pscustomobject] @{
+                            X = $movementStart.X
+                            Y = $movementStart.Y + 0x30
+                        },
+                        [pscustomobject] @{
+                            X = $movementStart.X - 0x30
+                            Y = $movementStart.Y
+                        })
+                    $movementTargetBefore = ([regex]::Matches(
+                        $movementTraceBefore,
+                        'selected-unit-action target-select result=1')).Count
+
+                    Invoke-StoryMouseClick `
+                        -X $movementStart.X -Y $movementStart.Y
+                    Start-Sleep -Milliseconds 750
+
+                    $movementDestination = $null
+                    foreach ($candidateDestination in $movementDestinations) {
+                        if ($candidateDestination.X -lt 0 -or
+                                $candidateDestination.Y -lt 0) {
+                            continue
+                        }
+                        Invoke-StoryMouseClick `
+                            -X $candidateDestination.X `
+                            -Y $candidateDestination.Y
+                        $movementDeadline = (Get-Date).AddSeconds(8)
+                        do {
+                            if (-not (Get-Process -Id $gameProcessId `
+                                    -ErrorAction SilentlyContinue)) {
+                                throw 'game exited while moving a friendly unit'
+                            }
+                            Start-Sleep -Milliseconds 100
+                            $movementWindows = Get-GameWindows
+                            if ($movementWindows -match
+                                    'id=1291 class=Button .* visible=True') {
+                                $movementDestination = $candidateDestination
+                                break
+                            }
+                        } while ((Get-Date) -lt $movementDeadline)
+                        if ($null -ne $movementDestination) { break }
+                    }
+                    if ($null -eq $movementDestination) {
+                        throw 'friendly unit did not move and open its action menu'
+                    }
+
+                    $movementTraceAfter = Get-RuntimeTraceText
+                    $movementTargetAfter = ([regex]::Matches(
+                        $movementTraceAfter,
+                        'selected-unit-action target-select result=1')).Count
+                    if ($movementTargetAfter -le $movementTargetBefore) {
+                        throw 'friendly movement did not complete native target selection'
+                    }
+                    $destinationRendered = [regex]::IsMatch(
+                        $movementTraceAfter,
+                        ('(?m)^render-map-unit x={0} y={1} unit={2}\r?$' -f
+                            $movementDestination.X,
+                            $movementDestination.Y,
+                            $movementUnit))
+                    if (-not $destinationRendered) {
+                        throw ('friendly unit {0} was not rendered at movement destination {1},{2}' -f
+                            $movementUnit, $movementDestination.X,
+                            $movementDestination.Y)
+                    }
+                    Write-Output (('movement checkpoint: unit={0} {1},{2}->{3},{4} action menu opened after arrival') -f
+                        $movementUnit, $movementStart.X, $movementStart.Y,
+                        $movementDestination.X, $movementDestination.Y)
+
+                    $movementActionPosition = ((10 -band 0xffff) -shl 16) -bor
+                        (40 -band 0xffff)
+                    $movementWaitLines = @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 1291 `
+                        -WindowMatchControlId 1287 `
+                        -LParam $movementActionPosition `
+                        -LeftClick `
+                        -Post `
+                        -Activate)
+                    if (-not ($movementWaitLines |
+                            Where-Object { $_ -eq 'sent' })) {
+                        throw ('movement wait action failed: ' +
+                            ($movementWaitLines -join '; '))
+                    }
+                    $movementMenuDeadline = (Get-Date).AddSeconds(15)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $movementWindows = Get-GameWindows
+                        if ($movementWindows -notmatch
+                                'id=1287 class=Button .* visible=True') {
+                            break
+                        }
+                    } while ((Get-Date) -lt $movementMenuDeadline)
+                    if ($movementWindows -match
+                            'id=1287 class=Button .* visible=True') {
+                        throw 'movement destination action menu did not close'
+                    }
+                    Write-Output 'movement checkpoint: destination wait accepted'
+                }
             } else {
                 $renderedPositions = @{}
                 $renderMatches = [regex]::Matches(
@@ -1279,7 +1426,15 @@ try {
     if ($traceText -match 'native-exception code=c0000005') {
         throw 'trace instrumentation encountered an access violation'
     }
-    if ($traceText -notmatch 'readable code-only mode: protected') {
+    # Read the startup proof independently from the large trace snapshot. The
+    # game has already been exercised for several minutes at this point, and a
+    # second seek to the beginning avoids treating an active-file read race as
+    # discarded native-section protection.
+    $protectionProof = Select-String `
+        -LiteralPath $tracePath `
+        -SimpleMatch 'readable code-only mode: protected' `
+        -Quiet
+    if (-not $protectionProof) {
         throw 'runtime trace does not prove native executable protection'
     }
 
@@ -1300,7 +1455,9 @@ try {
         throw "final audio mute verification failed: $audioResult"
     }
 
-    $runtimePath = if ($ExerciseUnitAction) {
+    $runtimePath = if ($ExerciseMovement) {
+        'completed the first-stage story, unit wait, enemy round and friendly movement'
+    } elseif ($ExerciseUnitAction) {
         'completed the first-stage story boundary and native wait action'
     } elseif ($ExerciseStory) {
         'completed the first-stage story boundary'

@@ -132,6 +132,14 @@ native toolbar to remain visible. It also rechecks audio after this interaction
 and fails if a `Mp3SERV.DAT` helper starts or an active audio session is not
 muted.
 
+Add `-ExerciseMovement` with the unit-action options to cover the post-story
+friendly round after the enemy side completes. The gate selects a rendered
+friendly sprite, confirms a reachable adjacent destination through native
+target selection, requires the unit to be rendered at the destination, and only
+then requires the destination action menu. It selects the native wait command
+to return to the battle loop. This catches movement that teleports, opens the
+action menu before arrival, or fails to resume after the destination command.
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.
