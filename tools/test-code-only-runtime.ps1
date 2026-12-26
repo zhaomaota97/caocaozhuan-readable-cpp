@@ -9,7 +9,7 @@ param(
     [switch] $ExerciseStory,
     [switch] $ExerciseStoryChoice,
     [ValidateRange(1, 240)]
-    [int] $StoryClicks = 24
+    [int] $StoryClicks = 240
 )
 
 $ErrorActionPreference = 'Stop'
@@ -147,25 +147,6 @@ try {
         }
     }
 
-    function Close-NativeActionMenuIfVisible {
-        $audit = Get-GameWindows
-        if ($audit -notmatch 'id=1287 class=Button .* visible=True') {
-            return $false
-        }
-        if ($env:CAOCAO_GATE_TRACE_NATIVE_DIALOGS -eq '1') {
-            Write-Output '--- VISIBLE NATIVE ACTION MENU ---'
-            Write-Output $audit
-        }
-        $closeLines = @(& $controlInvoker `
-            -ProcessId $gameProcessId `
-            -DesktopName $desktopName `
-            -ControlId 2 `
-            -WindowMatchControlId 1287 `
-            -Message 0x00F5 `
-            -AllowMissing)
-        return [bool] ($closeLines | Where-Object { "$_" -eq 'sent' })
-    }
-
     function Get-LatestDialogActionQuery {
         param(
             [Parameter(Mandatory = $true)]
@@ -205,6 +186,10 @@ try {
 
         $beforeSequenceCommands = ([regex]::Matches(
             $storyTrace, 'sequence-command code=')).Count
+        $beforeCampaignStages = ([regex]::Matches(
+            $storyTrace, '(?m)^campaign-transition stage=')).Count
+        $beforeHoverBegins = ([regex]::Matches(
+            $storyTrace, 'hover-wait phase=begin')).Count
         $beforeDialogSelections = ([regex]::Matches(
             $storyTrace, 'dialog-action-query selected=')).Count
         $choiceX = $Query.PanelX + 24
@@ -221,10 +206,20 @@ try {
             $script:storyTrace = [string] (Get-RuntimeTraceText)
             $afterSequenceCommands = ([regex]::Matches(
                 $script:storyTrace, 'sequence-command code=')).Count
+            $afterCampaignStages = ([regex]::Matches(
+                $script:storyTrace,
+                '(?m)^campaign-transition stage=')).Count
+            $afterHoverBegins = ([regex]::Matches(
+                $script:storyTrace, 'hover-wait phase=begin')).Count
             $afterDialogSelections = ([regex]::Matches(
                 $script:storyTrace, 'dialog-action-query selected=')).Count
+            # A highlighted row is not proof that a choice was accepted. The
+            # native script must resume, or a campaign transition must enter
+            # its next page. Otherwise repeated clicks can select the same row
+            # forever while the test mistakenly reports progress.
             $choiceAdvanced = $afterSequenceCommands -gt $beforeSequenceCommands -or
-                $afterDialogSelections -gt $beforeDialogSelections
+                $afterCampaignStages -gt $beforeCampaignStages -or
+                $afterHoverBegins -gt $beforeHoverBegins
         } while (-not $choiceAdvanced -and (Get-Date) -lt $choiceDeadline)
         if (-not $choiceAdvanced) {
             throw ('story choice did not resume the sequence at ' +
@@ -302,6 +297,7 @@ try {
         }
 
         $storyChoiceCount = 0
+        $storyTerminalReached = $false
         $script:consumedDialogQueryCount = 0
         for ($storyClick = 1; $storyClick -le $StoryClicks; ++$storyClick) {
             if ($env:CAOCAO_GATE_PAUSE_BEFORE_STORY_CLICK -and
@@ -359,6 +355,7 @@ try {
             if ($beforeBegin -le $beforeComplete) {
                 Write-Output (('story interaction boundary: no pending ' +
                     'hover-wait after click={0}') -f ($storyClick - 1))
+                $storyTerminalReached = $true
                 break
             }
             Invoke-StoryMouseClick
@@ -481,9 +478,13 @@ try {
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
                         (Get-Date) -ge $nextNativeDialogCheck) {
-                    if (Close-NativeActionMenuIfVisible) {
-                        Write-Output ('native action menu closed at click={0}' -f
-                            $storyClick)
+                    $nativeWindows = Get-GameWindows
+                    if ($nativeWindows -match
+                            'id=1287 class=Button .* visible=True') {
+                        $storyTerminalReached = $true
+                        Write-Output (('story terminated at native unit action menu: ' +
+                            'click={0}') -f $storyClick)
+                        break
                     }
                     $nextNativeDialogCheck = (Get-Date).AddSeconds(2)
                 }
@@ -505,6 +506,10 @@ try {
             if ($transitionBoundary) {
                 Write-Output (('story boundary reached by completed campaign transition: ' +
                     'clicks={0} complete={1}') -f $storyClick, $afterComplete)
+                $storyTerminalReached = $true
+                break
+            }
+            if ($storyTerminalReached) {
                 break
             }
             if ($storyBoundary) {
@@ -540,6 +545,7 @@ try {
                     Write-Output ('story choice count: {0}' -f $storyChoiceCount)
                     continue
                 }
+                $storyTerminalReached = $true
                 break
             }
             if (-not $readyForClick) {
@@ -573,6 +579,10 @@ try {
                 $storyClick, $afterBegin, $afterComplete)
         }
 
+        if (-not $storyTerminalReached) {
+            throw ('story did not reach a terminal boundary within ' +
+                $StoryClicks + ' interactions')
+        }
         if ($storyTrace -notmatch 'sequence-command code=14 ') {
             throw 'story trace does not contain the native action-text command'
         }
@@ -590,8 +600,11 @@ try {
                     throw 'game exited before the post-story window stabilized'
                 }
                 $postStoryWindows = Get-GameWindows
-                if ($postStoryWindows -match
-                        'window=\d+ class=#32770 .* visible=True') {
+                $nativeActionMenuVisible = $postStoryWindows -match
+                    'id=1287 class=Button .* visible=True'
+                if (-not $nativeActionMenuVisible -and
+                        $postStoryWindows -match
+                            'window=\d+ class=#32770 .* visible=True') {
                     throw 'story automation unexpectedly opened a native modal dialog'
                 }
                 if ($postStoryWindows -match

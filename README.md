@@ -110,14 +110,18 @@ display appears, and rejects either an active audio session or a launched
   -NativeDirectory 'C:\path\to\original\game'
 ```
 
-Add `-ExerciseStory` to drive up to twenty-four native left-button story
-interactions after the first-stage overlay. The extended gate requires each
-click to complete the current `begin_hover_toggle_wait` state and enter the next
-one, while confirming that the action-text command `0x14` came from the readable
-dispatcher. It accepts the final dialogue only when the trace then follows the
-native `0x23`, `0x24`, `0x12` sequence into the first story choice. This catches
-regressions where the first dialogue renders but the opening story cannot be
-completed.
+Add `-ExerciseStory` to drive the complete opening story after the first-stage
+overlay. The default limit is 240 interactions, and the gate fails if the story
+has not reached a terminal boundary by then. Each click must complete the
+current `begin_hover_toggle_wait` state and enter the next one, while the trace
+must confirm that the action-text command `0x14` came from the readable
+dispatcher. With `-ExerciseStoryChoice`, a choice is accepted only after the
+native sequence resumes, a campaign-transition page advances, or the next native
+wait starts; merely highlighting a row is not progress. The story terminates
+only when the expected native unit action menu becomes visible. This catches
+regressions where dialogue renders but the opening story cannot be completed,
+and prevents the gate from mistaking a battlefield action menu for another
+dialogue choice.
 
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
