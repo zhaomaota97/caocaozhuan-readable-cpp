@@ -178,7 +178,12 @@ inline std::string run(const detail::Vector& vector) {
   detail::State state;
   state.vector = &vector;
   detail::active = &state;
-  detail::install_dependencies();
+  if (vector.operation == "default-branch") {
+    reset_action_range_dependencies();
+    action_range_dependencies().action_record_class = &detail::hook_class;
+  } else {
+    detail::install_dependencies();
+  }
   std::uint32_t result = 0;
   std::array<std::uint8_t, 0x24> local_record{};
   local_record[0] = static_cast<std::uint8_t>(vector.action_index);
@@ -190,6 +195,9 @@ inline std::string run(const detail::Vector& vector) {
     result = action_class_default_action_class(local_record.data(), nullptr);
   } else if (vector.operation == "branch") {
     result = range_branch(local_record.data(), nullptr);
+  } else if (vector.operation == "default-branch") {
+    result = action_range_dependencies().branch_from_unit(
+        local_record.data(), nullptr);
   } else if (vector.operation == "range") {
     result = action_target_range(
         static_cast<std::uint8_t>(vector.action), vector.target);

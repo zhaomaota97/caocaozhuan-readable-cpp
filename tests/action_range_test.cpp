@@ -20,6 +20,17 @@ int main() {
         return 1;
       }
     }
+    action_range_test_support::detail::Vector default_branch;
+    default_branch.name = "default-unit-action-class";
+    default_branch.operation = "default-branch";
+    default_branch.action_index = 7;
+    default_branch.class_input = 0x2AU;
+    default_branch.expected = 0x2AU;
+    const auto output = action_range_test_support::run(default_branch);
+    if (output.find("result=0000002a") == std::string::npos) {
+      std::cerr << "default action-range branch mismatch: " << output << '\n';
+      return 1;
+    }
   } catch (const std::exception& error) {
     std::cerr << error.what() << '\n';
     return 1;

@@ -22,7 +22,12 @@ std::uint32_t __fastcall default_action_record_class(
 
 std::uint32_t __fastcall default_branch_from_unit(
     const void* object, void* unused_edx) noexcept {
-  return range_branch(object, unused_edx);
+  (void)unused_edx;
+  const auto index = *static_cast<const std::uint32_t*>(object);
+  const auto* const action_record = address_pointer(
+      kActionRecordBase + index * kActionRecordStride);
+  return action_range_dependencies().action_record_class(
+      action_record, nullptr);
 }
 
 std::uint8_t __fastcall default_byte_18(const void* object, void*) noexcept {
