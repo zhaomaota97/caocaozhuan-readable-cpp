@@ -204,8 +204,8 @@ void __fastcall set_deadline_adapter(
 
 std::uint32_t __cdecl run_title_scene_adapter(
     std::uint32_t first, std::uint32_t second) noexcept {
-  return execute_title_menu_action(
-      first, reinterpret_cast<const std::uint32_t*>(
+  return execute_title_message(
+      first, reinterpret_cast<const void*>(
                  static_cast<std::uintptr_t>(second)));
 }
 

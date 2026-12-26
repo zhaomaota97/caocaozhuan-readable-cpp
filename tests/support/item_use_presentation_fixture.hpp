@@ -266,8 +266,7 @@ inline void* __fastcall identity(void* object, void*) {
 inline std::uint32_t __cdecl title_action(
     std::uint32_t mode, const std::uint32_t* arguments) {
   event("title:" + hex(mode) + ":" + hex(
-            static_cast<std::uint32_t>(
-                reinterpret_cast<std::uintptr_t>(arguments))));
+            arguments == nullptr ? 0U : arguments[0]));
   return 1;
 }
 

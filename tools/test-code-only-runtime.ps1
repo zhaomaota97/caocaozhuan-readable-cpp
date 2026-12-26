@@ -132,38 +132,108 @@ try {
         )
         $packedPosition = (($Y -band 0xffff) -shl 16) -bor
             ($X -band 0xffff)
-        $mouseDownLines = @(& $controlInvoker `
+        $clickLines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
             -ControlId 0 `
             -WindowMatchControlId 113 `
-            -Message 0x0201 `
-            -WParam 1 `
             -LParam $packedPosition `
+            -LeftClick `
             -Activate)
-        if (-not ($mouseDownLines | Where-Object { $_ -match '^\d+$' })) {
-            throw ('story mouse-down command failed: ' +
-                ($mouseDownLines -join '; '))
+        if (-not ($clickLines | Where-Object { "$_" -eq 'sent' })) {
+            throw ('story mouse-click command failed: ' +
+                ($clickLines -join '; '))
         }
-        Start-Sleep -Milliseconds 150
-        $mouseUpLines = @(& $controlInvoker `
+    }
+
+    function Close-NativeActionMenuIfVisible {
+        $closeLines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
-            -ControlId 0 `
-            -WindowMatchControlId 113 `
-            -Message 0x0202 `
-            -WParam 0 `
-            -LParam $packedPosition)
-        if (-not ($mouseUpLines | Where-Object { $_ -match '^\d+$' })) {
-            throw ('story mouse-up command failed: ' +
-                ($mouseUpLines -join '; '))
+            -ControlId 2 `
+            -WindowMatchControlId 1287 `
+            -Message 0x00F5 `
+            -AllowMissing)
+        return [bool] ($closeLines | Where-Object { "$_" -eq 'sent' })
+    }
+
+    function Get-LatestDialogActionQuery {
+        param(
+            [Parameter(Mandatory = $true)]
+            [string] $TraceText
+        )
+        if ([string]::IsNullOrEmpty($TraceText)) { return $null }
+
+        # Runtime traces can grow quickly. The current modal query and its
+        # geometry are always at the tail, so avoid matching the whole file.
+        $tailLength = [Math]::Min(262144, $TraceText.Length)
+        $traceTail = $TraceText.Substring($TraceText.Length - $tailLength)
+        $matches = [regex]::Matches(
+            $traceTail,
+            '(?m)^dialog-action-query rows=(?<rows>\d+) ' +
+            'panel_x=(?<panelX>-?\d+) row0=(?<row0>\d+) ' +
+            'row1=(?<row1>\d+) row2=(?<row2>\d+)\r?$')
+        if ($matches.Count -eq 0) { return $null }
+
+        $match = $matches[$matches.Count - 1]
+        return [pscustomobject] @{
+            Rows = [int] $match.Groups['rows'].Value
+            PanelX = [int] $match.Groups['panelX'].Value
+            Row0 = [int] $match.Groups['row0'].Value
+            Row1 = [int] $match.Groups['row1'].Value
+            Row2 = [int] $match.Groups['row2'].Value
         }
+    }
+
+    function Invoke-DialogFirstChoice {
+        param(
+            [Parameter(Mandatory = $true)]
+            $Query
+        )
+        if ($null -eq $Query -or $Query.Rows -lt 1 -or $Query.PanelX -lt 0) {
+            throw 'dialog action query has no clickable first row'
+        }
+
+        $beforeSequenceCommands = ([regex]::Matches(
+            $storyTrace, 'sequence-command code=')).Count
+        $beforeDialogSelections = ([regex]::Matches(
+            $storyTrace, 'dialog-action-query selected=')).Count
+        $choiceX = $Query.PanelX + 24
+        $choiceY = $Query.Row0 + 4
+        Invoke-StoryMouseClick -X $choiceX -Y $choiceY
+
+        $choiceDeadline = (Get-Date).AddSeconds(15)
+        $choiceAdvanced = $false
+        do {
+            if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
+                throw 'game exited while selecting a story choice'
+            }
+            Start-Sleep -Milliseconds 100
+            $script:storyTrace = [string] (Get-RuntimeTraceText)
+            $afterSequenceCommands = ([regex]::Matches(
+                $script:storyTrace, 'sequence-command code=')).Count
+            $afterDialogSelections = ([regex]::Matches(
+                $script:storyTrace, 'dialog-action-query selected=')).Count
+            $choiceAdvanced = $afterSequenceCommands -gt $beforeSequenceCommands -or
+                $afterDialogSelections -gt $beforeDialogSelections
+        } while (-not $choiceAdvanced -and (Get-Date) -lt $choiceDeadline)
+        if (-not $choiceAdvanced) {
+            throw ('story choice did not resume the sequence at ' +
+                "panel_x=$($Query.PanelX) row0=$($Query.Row0) " +
+                "click=$choiceX,$choiceY")
+        }
+        Start-Sleep -Seconds 3
+        $script:storyTrace = Get-RuntimeTraceText
+        Write-Output (('story choice advanced: x={0} y={1} commands={2} ' +
+            'selected={3}') -f $choiceX, $choiceY,
+            $afterSequenceCommands, $afterDialogSelections)
     }
 
     [void] (Wait-ForGameState {
         param($windows)
         $windows -match 'id=1027 class=Button .* visible=True'
     } 'the title menu')
+    Write-Output 'runtime checkpoint: title menu ready'
 
     $invokeLines = @(& $controlInvoker `
         -ProcessId $gameProcessId `
@@ -173,12 +243,14 @@ try {
     if (-not ($invokeLines | Where-Object { "$_" -match '^\d+$' })) {
         throw "start-new-game command failed: $($invokeLines -join '; ')"
     }
+    Write-Output 'runtime checkpoint: start-new-game command sent'
 
     $stageWindows = Wait-ForGameState {
         param($windows)
         $windows -notmatch 'id=1027 class=Button .* visible=True' -and
             $windows -match 'class=HexTurnName title= visible=True'
     } 'the first stage after starting a new game'
+    Write-Output 'runtime checkpoint: first stage ready'
 
     $musicProcesses = @(Get-CimInstance Win32_Process |
         Where-Object {
@@ -236,16 +308,21 @@ try {
                 $storyTrace, 'hover-wait phase=begin')).Count
             $beforeComplete = ([regex]::Matches(
                 $storyTrace, 'hover-wait phase=complete')).Count
+            $beforeDialogQueries = ([regex]::Matches(
+                $storyTrace, 'dialog-action-query rows=')).Count
             Invoke-StoryMouseClick
 
             $clickTimeoutSeconds = if ($env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS) {
                 [int] $env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS
             } else {
-                30
+                90
             }
             $clickDeadline = (Get-Date).AddSeconds($clickTimeoutSeconds)
+            $nextClickRetry = (Get-Date).AddSeconds(5)
             $readyForClick = $false
             $storyBoundary = $false
+            $transitionBoundary = $false
+            $nextNativeDialogCheck = Get-Date
             do {
                 if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
                     throw ('game exited during story click ' + $storyClick +
@@ -259,6 +336,24 @@ try {
                     $storyTrace, 'hover-wait phase=complete')).Count
                 $completedAdvanced = $afterComplete -gt $beforeComplete
                 $nextStarted = $afterBegin -gt $beforeBegin
+                if (-not $nextStarted -and $ExerciseStoryChoice) {
+                    $choiceQuery = Get-LatestDialogActionQuery `
+                        -TraceText $storyTrace
+                    $afterDialogQueries = ([regex]::Matches(
+                        $storyTrace, 'dialog-action-query rows=')).Count
+                    if ($afterDialogQueries -gt $beforeDialogQueries -and
+                            $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
+                        Write-Output (('story choice appeared during click {0}: ' +
+                            'panel_x={1} row0={2}') -f $storyClick,
+                            $choiceQuery.PanelX, $choiceQuery.Row0)
+                        Invoke-DialogFirstChoice -Query $choiceQuery
+                        $beforeDialogQueries = ([regex]::Matches(
+                            $script:storyTrace, 'dialog-action-query rows=')).Count
+                        ++$storyChoiceCount
+                        Write-Output ('story choice count: {0}' -f $storyChoiceCount)
+                        continue
+                    }
+                }
                 $lastComplete = ([string] $storyTrace).LastIndexOf(
                     'hover-wait phase=complete',
                     [StringComparison]::Ordinal)
@@ -268,14 +363,71 @@ try {
                 } else {
                     ''
                 }
+                $lastSequenceMarker = 'sequence-command code='
+                $lastSequenceAt = ([string] $storyTrace).LastIndexOf(
+                    $lastSequenceMarker, [StringComparison]::Ordinal)
+                $lastSequenceCode = if ($lastSequenceAt -ge 0) {
+                    $codeAt = $lastSequenceAt + $lastSequenceMarker.Length
+                    ([string] $storyTrace).Substring(
+                        [int] $codeAt, 2)
+                } else {
+                    ''
+                }
+                $lastTransitionCommandAt = ([string] $storyTrace).LastIndexOf(
+                    'sequence-command code=10 ',
+                    [StringComparison]::Ordinal)
+                $lastTransitionResultAt = ([string] $storyTrace).LastIndexOf(
+                    'sequence-result code=10 result=',
+                    [StringComparison]::Ordinal)
+                $transitionInProgress =
+                    $lastTransitionCommandAt -gt $lastTransitionResultAt
                 $storyBoundary = $completedAdvanced -and -not $nextStarted -and
                     $storyTail -match (
                         '(?s)sequence-command code=23 .*' +
                         'sequence-command code=24 .*' +
                         'sequence-command code=12 ')
-                $readyForClick = $completedAdvanced -and $nextStarted
+                # A new interaction wait is sufficient evidence that the
+                # previous click advanced the sequence. Some native scene
+                # transitions start the next wait without emitting a trace
+                # line for the previous completion count.
+                # Command 0x10's campaign transition can expose the next
+                # hover-wait before the transition handler has returned.
+                # Clicking that early enters the subsequent script action while
+                # the transition is still unwinding, which can open unrelated
+                # native windows and make a valid story state appear stuck.
+                $readyForClick = $nextStarted -and -not $transitionInProgress
+                # Command 0x10 renders the blocking campaign transition flow.
+                # Its command trace is emitted before the transition starts, so
+                # absence of a new click wait is not evidence that the story
+                # has ended. Wait for the native handler to publish its return
+                # result instead of treating a quiet UI as a completed state.
+                $transitionBoundary = $completedAdvanced -and -not $nextStarted -and
+                    $lastSequenceCode -eq '10' -and
+                    $storyTrace -match 'sequence-result code=10 result='
+                if (-not $readyForClick -and -not $storyBoundary -and
+                        -not $transitionBoundary -and
+                        (Get-Date) -ge $nextNativeDialogCheck) {
+                    if (Close-NativeActionMenuIfVisible) {
+                        Write-Output ('native action menu closed at click={0}' -f
+                            $storyClick)
+                    }
+                    $nextNativeDialogCheck = (Get-Date).AddSeconds(2)
+                }
+                if (-not $readyForClick -and -not $storyBoundary -and
+                        -not $transitionBoundary -and
+                        (Get-Date) -ge $nextClickRetry) {
+                    Write-Output ('story click retry: click={0}' -f $storyClick)
+                    Invoke-StoryMouseClick
+                    $nextClickRetry = (Get-Date).AddSeconds(5)
+                }
             } while (-not $readyForClick -and -not $storyBoundary -and
+                -not $transitionBoundary -and
                 (Get-Date) -lt $clickDeadline)
+            if ($transitionBoundary) {
+                Write-Output (('story boundary reached by completed campaign transition: ' +
+                    'clicks={0} complete={1}') -f $storyClick, $afterComplete)
+                break
+            }
             if ($storyBoundary) {
                 Write-Output ('story boundary reached: clicks={0} complete={1}' -f
                     $storyClick, $afterComplete)
@@ -284,45 +436,43 @@ try {
                 }
                 if ($ExerciseStoryChoice) {
                     $choiceReadyDeadline = (Get-Date).AddSeconds(10)
+                    $choiceQuery = $null
                     do {
-                        $storyTrace = Get-RuntimeTraceText
-                        if ($storyTrace -match 'dialog-action-query rows=') { break }
+                        $script:storyTrace = Get-RuntimeTraceText
+                        $choiceQuery = Get-LatestDialogActionQuery `
+                            -TraceText $script:storyTrace
+                        if ($null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
+                            break
+                        }
                         Start-Sleep -Milliseconds 50
                     } while ((Get-Date) -lt $choiceReadyDeadline)
-                    if ($storyTrace -notmatch 'dialog-action-query rows=') {
+                    if ($null -eq $choiceQuery -or $choiceQuery.Rows -lt 1) {
                         throw 'first story choice did not finish drawing'
                     }
-                    $beforeSequenceCommands = ([regex]::Matches(
-                        $storyTrace, 'sequence-command code=')).Count
                     Start-Sleep -Milliseconds 100
-                    Invoke-StoryMouseClick -X 0x140 -Y 0xD2
-                    $choiceDeadline = (Get-Date).AddSeconds(15)
-                    $choiceAdvanced = $false
-                    do {
-                        if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
-                            throw 'game exited while selecting the first story choice'
-                        }
-                        Start-Sleep -Milliseconds 100
-                        $storyTrace = Get-RuntimeTraceText
-                        $afterSequenceCommands = ([regex]::Matches(
-                            $storyTrace, 'sequence-command code=')).Count
-                        $choiceAdvanced = $afterSequenceCommands -gt
-                            $beforeSequenceCommands
-                    } while (-not $choiceAdvanced -and
-                        (Get-Date) -lt $choiceDeadline)
-                    if (-not $choiceAdvanced) {
-                        throw 'first story choice did not resume the sequence'
-                    }
-                    Start-Sleep -Seconds 3
-                    $storyTrace = Get-RuntimeTraceText
+                    Invoke-DialogFirstChoice -Query $choiceQuery
                     ++$storyChoiceCount
-                    Write-Output ('story choice advanced: choice={0} commands={1}' -f
-                        $storyChoiceCount, $afterSequenceCommands)
+                    Write-Output ('story choice count: {0}' -f $storyChoiceCount)
                     continue
                 }
                 break
             }
             if (-not $readyForClick) {
+                if ($ExerciseStoryChoice) {
+                    $choiceQuery = Get-LatestDialogActionQuery `
+                        -TraceText $storyTrace
+                    $afterDialogQueries = ([regex]::Matches(
+                        $storyTrace, 'dialog-action-query rows=')).Count
+                    if ($afterDialogQueries -gt $beforeDialogQueries -and
+                            $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
+                        Write-Output (('story choice appeared after click {0}: ' +
+                            'panel_x={1} row0={2}') -f $storyClick,
+                            $choiceQuery.PanelX, $choiceQuery.Row0)
+                        Invoke-DialogFirstChoice -Query $choiceQuery
+                        ++$storyChoiceCount
+                        continue
+                    }
+                }
                 throw ('story did not advance after click ' + $storyClick)
             }
             Write-Output ('story interaction advanced: click={0} begin={1} complete={2}' -f

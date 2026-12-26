@@ -136,7 +136,7 @@ inline void __cdecl show_notice_text(char* text) noexcept {
 }
 
 inline std::uint32_t __cdecl dispatch_title_action(
-    std::uint32_t mode) noexcept {
+    std::uint32_t mode, std::uint32_t) noexcept {
   context().events += "dispatch=0042f699:mode=" + hex32(mode) + ';';
   return context().vector->callee_result;
 }

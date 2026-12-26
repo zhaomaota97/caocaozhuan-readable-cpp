@@ -12,6 +12,7 @@
 #include <caocao/native/weather_selection_update.hpp>
 #include <caocao/native/window_runtime.hpp>
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -126,8 +127,10 @@ std::uint8_t __fastcall run_battle_phase_state_machine(
     if (bytes[1] != 0U) break;
     if (static_cast<std::uint32_t>(bytes[3]) <=
         static_cast<std::uint32_t>(bytes[2])) {
-      (void)hooks.execute_title_action(
-          2U, native_pointer<const std::uint32_t>(kAbortTitleArguments));
+      const std::array<std::uint32_t, 1> title_arguments = {
+          static_cast<std::uint32_t>(kAbortTitleArguments),
+      };
+      (void)hooks.execute_title_action(2U, title_arguments.data());
 
       auto cleared = false;
       auto* const record_table = static_cast<std::uint8_t*>(

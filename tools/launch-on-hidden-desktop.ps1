@@ -183,4 +183,8 @@ $processId = [HiddenDesktopLauncher]::Launch(
     $createDesktop)
 Write-Output $processId
 [Console]::Out.Flush()
+$process = Get-Process -Id $processId
 Wait-Process -Id $processId -ErrorAction SilentlyContinue
+$process.Refresh()
+if ($process.HasExited) { exit $process.ExitCode }
+exit 1

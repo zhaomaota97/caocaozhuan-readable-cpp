@@ -113,8 +113,8 @@ std::uint32_t __cdecl rotate_available_unit_selection() noexcept {
   }
 
   if (count == 0U) {
-    std::uint32_t action_mode = 0U;
-    (void)hooks.execute_title_action(action_mode, &action_mode);
+    const std::array<std::uint32_t, 1> arguments = {0U};
+    (void)hooks.execute_title_action(0U, arguments.data());
     return 1U;
   }
 

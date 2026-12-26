@@ -229,6 +229,36 @@ std::uint32_t __cdecl execute_title_menu_action(
   return result;
 }
 
+std::uint32_t __cdecl execute_title_message(
+    std::uint32_t mode, const void* format) noexcept {
+  const std::array<std::uint32_t, 1> arguments = {
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(format)),
+  };
+  return execute_title_menu_action(mode, arguments.data());
+}
+
+std::uint32_t __cdecl execute_title_message(
+    std::uint32_t mode, const void* format,
+    std::uint32_t argument) noexcept {
+  const std::array<std::uint32_t, 2> arguments = {
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(format)),
+      argument,
+  };
+  return execute_title_menu_action(mode, arguments.data());
+}
+
+std::uint32_t __cdecl execute_title_message(
+    std::uint32_t mode, const void* format,
+    std::uint32_t first_argument,
+    std::uint32_t second_argument) noexcept {
+  const std::array<std::uint32_t, 3> arguments = {
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(format)),
+      first_argument,
+      second_argument,
+  };
+  return execute_title_menu_action(mode, arguments.data());
+}
+
 void __cdecl draw_title_menu(std::uint8_t* text) noexcept {
   auto& access = title_scene_draw_dependencies();
   auto length = access.measure_text(

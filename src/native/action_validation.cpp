@@ -69,9 +69,7 @@ std::uint32_t default_selection_key_group(std::uint32_t value) noexcept {
 
 std::uint32_t default_message(
     std::int32_t level, const char* format) noexcept {
-  return execute_title_menu_action(
-      static_cast<std::uint32_t>(level),
-      reinterpret_cast<const std::uint32_t*>(format));
+  return execute_title_message(static_cast<std::uint32_t>(level), format);
 }
 
 std::uint32_t default_target_range(

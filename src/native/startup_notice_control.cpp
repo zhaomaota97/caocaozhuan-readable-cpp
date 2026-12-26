@@ -23,8 +23,10 @@ std::uint32_t __cdecl unavailable_dispatch(std::uint32_t) noexcept {
   return 0;
 }
 
-std::uint32_t __cdecl native_title_dispatch(std::uint32_t mode) noexcept {
-  return execute_title_menu_action(mode, nullptr);
+std::uint32_t __cdecl native_title_dispatch(
+    std::uint32_t mode, std::uint32_t text) noexcept {
+  return execute_title_message(
+      mode, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(text)));
 }
 
 std::uint32_t __fastcall default_transition_event(
@@ -89,7 +91,9 @@ void __cdecl route_action_text(const char* text) noexcept {
   auto& buffer = action_text_buffer();
   (void)access.copy_action_delta_format_dependencies(buffer.data(), text);
   access.show_action_text(buffer.data());
-  (void)access.dispatch_title_action(2U);
+  (void)access.dispatch_title_action(
+      2U, static_cast<std::uint32_t>(
+              reinterpret_cast<std::uintptr_t>(text)));
 }
 
 void __cdecl route_notice_text(const char* text) noexcept {
@@ -97,7 +101,9 @@ void __cdecl route_notice_text(const char* text) noexcept {
   auto& buffer = notice_text_buffer();
   (void)access.copy_action_delta_format_dependencies(buffer.data(), text);
   access.show_notice_text(buffer.data());
-  (void)access.dispatch_title_action(2U);
+  (void)access.dispatch_title_action(
+      2U, static_cast<std::uint32_t>(
+              reinterpret_cast<std::uintptr_t>(text)));
 }
 
 void __cdecl wait_for_startup_transition() noexcept {

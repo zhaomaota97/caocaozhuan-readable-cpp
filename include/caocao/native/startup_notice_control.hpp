@@ -14,7 +14,7 @@ using StartupNoticeCopyEntry = char* (__cdecl*)(
     char* destination, const char* source) noexcept;
 using StartupNoticeTextEntry = void (__cdecl*)(char* text) noexcept;
 using StartupNoticeDispatchEntry = std::uint32_t (__cdecl*)(
-    std::uint32_t mode) noexcept;
+    std::uint32_t mode, std::uint32_t text) noexcept;
 using StartupTransitionWaitEntry = std::uint32_t (__fastcall*)(
     void* receiver, void* unused_edx, std::uint32_t argument) noexcept;
 using StartupNoticePumpEntry = void (__cdecl*)() noexcept;

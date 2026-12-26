@@ -100,8 +100,7 @@ std::uint8_t* __cdecl default_copy_text(
 
 std::uint32_t __cdecl default_runtime_text(
     std::uint32_t level, const char* text) noexcept {
-  return execute_title_menu_action(
-      level, reinterpret_cast<const std::uint32_t*>(text));
+  return execute_title_message(level, text);
 }
 
 std::uint32_t __cdecl default_display_text(

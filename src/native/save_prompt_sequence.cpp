@@ -7,6 +7,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
@@ -52,9 +53,10 @@ void __cdecl prompt_and_save_state() noexcept {
   access.refresh_palette();
   access.store_mode(
       reinterpret_cast<void*>(kSavePromptMode), 4U);
-  const auto* const prompt = reinterpret_cast<const std::uint32_t*>(
-      kSavePromptText);
-  if (access.run_title_action(1U, prompt) != 0U) {
+  const std::array<std::uint32_t, 1> arguments = {
+      static_cast<std::uint32_t>(kSavePromptText),
+  };
+  if (access.run_title_action(1U, arguments.data()) != 0U) {
     access.save_state();
   }
   access.initialize_text();

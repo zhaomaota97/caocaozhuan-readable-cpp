@@ -11,6 +11,8 @@ param(
     [int] $TimeoutMilliseconds = 5000,
     [switch] $Post,
     [switch] $Activate,
+    [switch] $LeftClick,
+    [switch] $AllowMissing,
     [switch] $Worker
 )
 
@@ -58,8 +60,25 @@ public static class DesktopControlSender {
     private static extern IntPtr SetActiveWindow(IntPtr window);
     [DllImport("user32.dll")]
     private static extern IntPtr SetFocus(IntPtr window);
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetAncestor(IntPtr window, uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point {
+        public int X;
+        public int Y;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool ClientToScreen(
+        IntPtr window, ref Point point);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
 
     private static void Activate(IntPtr window) {
+        var root = GetAncestor(window, 2);
+        if (root != IntPtr.Zero) window = root;
         uint processId;
         uint targetThread = GetWindowThreadProcessId(window, out processId);
         uint currentThread = GetCurrentThreadId();
@@ -76,44 +95,21 @@ public static class DesktopControlSender {
         }
     }
 
+    private static void PositionCursor(IntPtr window, IntPtr lParam) {
+        var packed = lParam.ToInt64();
+        var point = new Point {
+            X = (short) (packed & 0xffff),
+            Y = (short) ((packed >> 16) & 0xffff),
+        };
+        if (!ClientToScreen(window, ref point)) return;
+        SetCursorPos(point.X, point.Y);
+    }
+
     public static string Send(
         uint processId, int controlId, int windowMatchControlId, uint message,
         UIntPtr wParam, IntPtr lParam, uint timeout, bool post,
         bool activate) {
-        var controls = new List<IntPtr>();
-        EnumWindows(delegate(IntPtr window, IntPtr parameter) {
-            uint owner;
-            GetWindowThreadProcessId(window, out owner);
-            if (owner != processId) return true;
-            if (windowMatchControlId >= 0) {
-                if (!IsWindowVisible(window)) return true;
-                bool matched = false;
-                EnumChildWindows(window, delegate(
-                    IntPtr child, IntPtr childParameter) {
-                    if (IsWindowVisible(child) &&
-                            GetDlgCtrlID(child) == windowMatchControlId) {
-                        matched = true;
-                        return false;
-                    }
-                    return true;
-                }, IntPtr.Zero);
-                if (matched) {
-                    controls.Add(window);
-                    return false;
-                }
-                return true;
-            }
-            if (controlId == 0) {
-                controls.Add(window);
-                return false;
-            }
-            EnumChildWindows(window, delegate(
-                IntPtr child, IntPtr childParameter) {
-                if (GetDlgCtrlID(child) == controlId) controls.Add(child);
-                return true;
-            }, IntPtr.Zero);
-            return true;
-        }, IntPtr.Zero);
+        var controls = FindControls(processId, controlId, windowMatchControlId);
         if (controls.Count == 0) return "control-not-found";
         if (activate) Activate(controls[0]);
         if (post) {
@@ -127,15 +123,99 @@ public static class DesktopControlSender {
         if (sent == IntPtr.Zero) return "send-failed";
         return "sent";
     }
+
+    public static string Click(
+        uint processId, int controlId, int windowMatchControlId,
+        IntPtr lParam, uint timeout, bool activate) {
+        var controls = FindControls(processId, controlId, windowMatchControlId);
+        if (controls.Count == 0) return "control-not-found";
+        var window = controls[0];
+        if (activate) Activate(window);
+        PositionCursor(window, lParam);
+        System.Threading.Thread.Sleep(20);
+        UIntPtr sendResult;
+        IntPtr sent = SendMessageTimeout(
+            window, 0x0201U, new UIntPtr(1), lParam,
+            SMTO_ABORTIFHUNG, timeout, out sendResult);
+        if (sent == IntPtr.Zero) return "send-failed";
+        System.Threading.Thread.Sleep(150);
+        sent = SendMessageTimeout(
+            window, 0x0202U, UIntPtr.Zero, lParam,
+            SMTO_ABORTIFHUNG, timeout, out sendResult);
+        return sent == IntPtr.Zero ? "send-failed" : "sent";
+    }
+
+    private static List<IntPtr> FindControls(
+        uint processId, int controlId, int windowMatchControlId) {
+        var controls = new List<IntPtr>();
+        EnumWindows(delegate(IntPtr window, IntPtr parameter) {
+            uint owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (owner != processId) return true;
+            if (windowMatchControlId >= 0) {
+                if (!IsWindowVisible(window)) return true;
+                EnumChildWindows(window, delegate(
+                    IntPtr child, IntPtr childParameter) {
+                    if (IsWindowVisible(child) &&
+                            GetDlgCtrlID(child) == windowMatchControlId) {
+                        if (controlId == 0) {
+                            controls.Add(window);
+                            return false;
+                        }
+                        EnumChildWindows(window, delegate(
+                            IntPtr target, IntPtr targetParameter) {
+                            if (IsWindowVisible(target) &&
+                                    GetDlgCtrlID(target) == controlId) {
+                                controls.Add(target);
+                                return false;
+                            }
+                            return true;
+                        }, IntPtr.Zero);
+                        return false;
+                    }
+                    return true;
+                }, IntPtr.Zero);
+                if (controls.Count != 0) return false;
+                return true;
+            }
+            if (controlId == 0) {
+                controls.Add(window);
+                return false;
+            }
+            EnumChildWindows(window, delegate(
+                IntPtr child, IntPtr childParameter) {
+                if (IsWindowVisible(child) &&
+                        GetDlgCtrlID(child) == controlId) {
+                    controls.Add(child);
+                    return false;
+                }
+                return true;
+            }, IntPtr.Zero);
+            return controls.Count == 0;
+        }, IntPtr.Zero);
+        return controls;
+    }
 }
 '@
     $activateRequested = $Activate.IsPresent -or
         $env:CAOCAO_CONTROL_ACTIVATE -eq '1'
-    [DesktopControlSender]::Send(
-        [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
-        [uint32] $Message,
-        [UIntPtr] $WParam, [IntPtr] $LParam,
-        [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested)
+    if ($LeftClick) {
+        $workerResult = [DesktopControlSender]::Click(
+            [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
+            [IntPtr] $LParam, [uint32] $TimeoutMilliseconds,
+            $activateRequested)
+    } else {
+        $workerResult = [DesktopControlSender]::Send(
+            [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
+            [uint32] $Message,
+            [UIntPtr] $WParam, [IntPtr] $LParam,
+            [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested)
+    }
+    Write-Output $workerResult
+    if ($workerResult -ne 'sent' -and
+            -not ($AllowMissing -and $workerResult -eq 'control-not-found')) {
+        exit 1
+    }
     exit 0
 }
 
@@ -155,18 +235,27 @@ try {
     } else {
         Remove-Item Env:CAOCAO_CONTROL_ACTIVATE -ErrorAction SilentlyContinue
     }
+    $workerArguments = @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', $PSCommandPath,
+        '-Worker', '-ProcessId', $ProcessId, '-ControlId', $ControlId,
+        '-WindowMatchControlId', $WindowMatchControlId,
+        '-Message', $Message, '-WParam', $WParam, '-LParam', $LParam,
+        '-TimeoutMilliseconds', $TimeoutMilliseconds
+    )
+    if ($Post) { $workerArguments += '-Post' }
+    if ($LeftClick) { $workerArguments += '-LeftClick' }
+    if ($AllowMissing) { $workerArguments += '-AllowMissing' }
     & $launcher `
         -Executable $powershell `
         -ArgumentsBase64 '' `
         -WorkingDirectory $PSScriptRoot `
         -DesktopName $DesktopName `
-        '-NoProfile' '-ExecutionPolicy' 'Bypass' `
-        '-File' $PSCommandPath `
-        '-Worker' '-ProcessId' $ProcessId '-ControlId' $ControlId `
-        '-WindowMatchControlId' $WindowMatchControlId `
-        '-Message' $Message '-WParam' $WParam '-LParam' $LParam `
-        $(if ($Post) { '-Post' }) `
-        '-TimeoutMilliseconds' $TimeoutMilliseconds
+        @workerArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "hidden desktop control failed with exit code $LASTEXITCODE"
+    }
+    Write-Output 'sent'
 } finally {
     if ($null -eq $previousActivate) {
         Remove-Item Env:CAOCAO_CONTROL_ACTIVATE -ErrorAction SilentlyContinue

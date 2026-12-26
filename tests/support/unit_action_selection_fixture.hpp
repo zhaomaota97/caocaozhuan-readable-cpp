@@ -249,7 +249,7 @@ inline void __fastcall refresh(void*, void*) noexcept {
 inline std::uint32_t run_title(
     std::uint32_t mode, const std::uint32_t* text) noexcept {
   context().trace += "title:" + hex32(mode) + ':' +
-      hex32(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(text))) +
+      hex32(text == nullptr ? 0U : text[0]) +
       ';';
   return 0U;
 }

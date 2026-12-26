@@ -96,6 +96,16 @@ std::uint32_t& title_scene_available() noexcept;
 std::uint32_t __cdecl execute_title_menu_action(
     std::uint32_t mode, const std::uint32_t* format_arguments) noexcept;
 
+// Pack a native title message into the same inline argument block that the
+// original caller places on the stack before invoking the shared title action.
+std::uint32_t __cdecl execute_title_message(
+    std::uint32_t mode, const void* format) noexcept;
+std::uint32_t __cdecl execute_title_message(
+    std::uint32_t mode, const void* format, std::uint32_t argument) noexcept;
+std::uint32_t __cdecl execute_title_message(
+    std::uint32_t mode, const void* format, std::uint32_t first_argument,
+    std::uint32_t second_argument) noexcept;
+
 // Lay out the native two-byte title string into
 // one or more 0x30-pixel rows, install the dialog window and text state, draw
 // the string, wait for the title interaction and pop the dialog layer.

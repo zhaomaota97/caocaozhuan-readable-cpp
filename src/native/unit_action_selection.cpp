@@ -171,14 +171,21 @@ constexpr UnitActionSelectionDependencies kDefaultDependencies = {
 
 UnitActionSelectionDependencies dependencies = kDefaultDependencies;
 
-const std::uint32_t* expand_failure_prompt(bool group_mode) noexcept {
-  return reinterpret_cast<const std::uint32_t*>(group_mode
-      ? kExpandFailureGroup : kExpandFailureOther);
+std::uintptr_t expand_failure_prompt(bool group_mode) noexcept {
+  return group_mode ? kExpandFailureGroup : kExpandFailureOther;
 }
 
-const std::uint32_t* identity_error_prompt(bool group_mode) noexcept {
-  return reinterpret_cast<const std::uint32_t*>(group_mode
-      ? kInvalidTargetGroup : kInvalidTargetOther);
+std::uintptr_t identity_error_prompt(bool group_mode) noexcept {
+  return group_mode ? kInvalidTargetGroup : kInvalidTargetOther;
+}
+
+std::uint32_t run_title_message(
+    UnitActionSelectionDependencies& hooks, std::uint32_t mode,
+    std::uintptr_t text) noexcept {
+  const std::array<std::uint32_t, 1> arguments = {
+      static_cast<std::uint32_t>(text),
+  };
+  return hooks.run_title_action(mode, arguments.data());
 }
 
 std::uint8_t* marker_cell(
@@ -252,8 +259,8 @@ std::uint8_t __fastcall select_unit_action(
   set_map_selection_unit_index(unit_index);
 
   if (result == 0xFFU) {
-    (void)hooks.run_title_action(
-        2U, expand_failure_prompt(group_mode));
+    (void)run_title_message(
+        hooks, 2U, expand_failure_prompt(group_mode));
     selecting = 0U;
   }
 
@@ -289,8 +296,7 @@ std::uint8_t __fastcall select_unit_action(
     if (*cell == 0xFFU) {
       hooks.play_sound(
           reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
-      (void)hooks.run_title_action(
-          2U, reinterpret_cast<const std::uint32_t*>(kInvalidCell));
+      (void)run_title_message(hooks, 2U, kInvalidCell);
       continue;
     }
 
@@ -306,8 +312,7 @@ std::uint8_t __fastcall select_unit_action(
     if ((!group_mode && groups_match) || (group_mode && !groups_match)) {
       hooks.play_sound(
           reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
-      (void)hooks.run_title_action(
-          2U, identity_error_prompt(group_mode));
+      (void)run_title_message(hooks, 2U, identity_error_prompt(group_mode));
       result = 0xFFU;
       continue;
     }

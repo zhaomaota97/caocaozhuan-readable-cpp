@@ -275,8 +275,10 @@ void __fastcall render_item_use_presentation(
       hooks.play_action_event(item_index, 0x07U, 0U, 0U);
       hooks.play_action_event(item_index, 0x01U, 0U, 0U);
       hooks.play_sound(pointer<void>(kDirectSound), 0x0DU, 1);
-      (void)hooks.execute_title_action(2U, pointer<const std::uint32_t>(
-          kModeZeroArguments));
+      const std::array<std::uint32_t, 1> title_arguments = {
+          static_cast<std::uint32_t>(kModeZeroArguments),
+      };
+      (void)hooks.execute_title_action(2U, title_arguments.data());
     } else {
       hooks.play_action_event(item_index, 0x02U, 0U, 1U);
       hooks.play_action_event(item_index, 0x00U, 0U, 0U);
@@ -286,8 +288,10 @@ void __fastcall render_item_use_presentation(
       hooks.play_action_event(item_index, 0x00U, 0U, 1U);
       hooks.play_action_event(item_index, 0x01U, 0U, 0U);
       hooks.play_sound(pointer<void>(kDirectSound), 0x0DU, 1);
-      (void)hooks.execute_title_action(2U, pointer<const std::uint32_t>(
-          kModeOneArguments));
+      const std::array<std::uint32_t, 1> title_arguments = {
+          static_cast<std::uint32_t>(kModeOneArguments),
+      };
+      (void)hooks.execute_title_action(2U, title_arguments.data());
     }
   }
 

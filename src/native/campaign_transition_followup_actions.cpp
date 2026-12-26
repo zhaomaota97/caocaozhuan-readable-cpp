@@ -206,6 +206,15 @@ void complete_action(std::uint8_t amount) noexcept {
       1U, 1U);
 }
 
+std::uint32_t invoke_title(
+    CampaignFollowupTitleActionEntry action, std::uint32_t mode,
+    std::uintptr_t format) noexcept {
+  const std::array<std::uint32_t, 1> arguments = {
+      static_cast<std::uint32_t>(format),
+  };
+  return action(mode, arguments.data());
+}
+
 void show_failure(std::uintptr_t first, std::uintptr_t second,
     std::int32_t sound, std::uint32_t amount,
     std::uintptr_t title_arguments) noexcept {
@@ -214,8 +223,7 @@ void show_failure(std::uintptr_t first, std::uintptr_t second,
   play_sound(sound);
   dependencies.add_clamped(
       reinterpret_cast<void*>(kDrawTable), amount);
-  (void)dependencies.title_action(2U,
-      reinterpret_cast<const std::uint32_t*>(title_arguments));
+  (void)invoke_title(dependencies.title_action, 2U, title_arguments);
 }
 
 void run_first_branch() noexcept {
@@ -308,9 +316,8 @@ std::uint8_t __fastcall insert_campaign_transition_request(
   for (;;) {
     if (index >= kRequestCapacity) {
       if (class_index != 0xffU) {
-        (void)hooks.title_action(
-            0U, reinterpret_cast<const std::uint32_t*>(
-                    static_cast<std::uintptr_t>(0x0048B288U)));
+        (void)invoke_title(
+            hooks.title_action, 0U, static_cast<std::uintptr_t>(0x0048B288U));
         hooks.initialize_detail(
             dialog_storage.data(), unused_edx, class_index, selection_x,
             selection_y);
@@ -382,8 +389,8 @@ void __cdecl run_campaign_transition_unit_table() noexcept {
   }
 
   play_sound(0x0E);
-  (void)dependencies.title_action(2U,
-      reinterpret_cast<const std::uint32_t*>(0x0048DECCU));
+  (void)invoke_title(
+      dependencies.title_action, 2U, static_cast<std::uintptr_t>(0x0048DECCU));
 }
 
 }  // namespace caocao::native

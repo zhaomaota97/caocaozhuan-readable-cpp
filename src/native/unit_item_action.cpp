@@ -192,10 +192,10 @@ void __cdecl default_tint_image(
 std::uint32_t __cdecl default_title_action(
     std::uint32_t mode, const void* format,
     const void* text, const void* detail) noexcept {
-  (void)text;
-  (void)detail;
-  return execute_title_menu_action(
-      mode, static_cast<const std::uint32_t*>(format));
+  return execute_title_message(
+      mode, format,
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(text)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(detail)));
 }
 
 std::uintptr_t __fastcall default_identity(void* object) noexcept {

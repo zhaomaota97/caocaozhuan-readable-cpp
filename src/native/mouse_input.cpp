@@ -469,7 +469,7 @@ void __cdecl begin_hover_toggle_wait() noexcept {
   static unsigned long trace_budget = 0UL;
   const auto trace_hover_state = [](const char* phase,
                                     unsigned long iteration) {
-    if (!readable_runtime_trace_enabled() || trace_budget >= 256UL) return;
+    if (!readable_runtime_trace_enabled() || trace_budget >= 4096UL) return;
     ++trace_budget;
     const auto tracker = cursor_tracker_snapshot();
     std::fprintf(

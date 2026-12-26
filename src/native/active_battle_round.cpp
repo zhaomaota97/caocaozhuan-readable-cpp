@@ -196,8 +196,8 @@ void __fastcall store_object_byte(
 
 std::uint32_t __cdecl default_show_round_action(
     std::uint32_t mode, std::uint32_t text_address) noexcept {
-  return execute_title_menu_action(
-      mode, reinterpret_cast<const std::uint32_t*>(
+  return execute_title_message(
+      mode, reinterpret_cast<const void*>(
                 static_cast<std::uintptr_t>(text_address)));
 }
 

@@ -192,8 +192,8 @@ inline void __cdecl clamped_add(void* object, std::uint32_t amount) noexcept {
 
 inline std::uint32_t __cdecl title(std::uint32_t mode,
     const std::uint32_t* arguments) noexcept {
-  trace("t=" + hex32(mode) + ':' + hex32(static_cast<std::uint32_t>(
-      reinterpret_cast<std::uintptr_t>(arguments))));
+  const auto format = arguments == nullptr ? 0U : arguments[0];
+  trace("t=" + hex32(mode) + ':' + hex32(format));
   return 1U;
 }
 

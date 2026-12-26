@@ -245,7 +245,9 @@ void __cdecl render_notice_text(char* text) noexcept {
 
 std::uint32_t __cdecl execute_title_action(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
-  const auto label = reinterpret_cast<const char*>(arguments) ==
+  const auto label = arguments != nullptr && arguments[0] ==
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
+          caocao::native::notice_text_buffer().data())) &&
       caocao::native::notice_text_buffer().data()
       ? "004b0758" : "bad";
   event("title:" + hex(mode, 2) + ":" + label);

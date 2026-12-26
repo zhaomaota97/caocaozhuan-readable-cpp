@@ -150,7 +150,7 @@ inline void __cdecl reset_session_window() noexcept {
 inline std::uint32_t __cdecl execute_title_action(
     std::uint32_t mode, const std::uint32_t* arguments) noexcept {
   context().trace += "menu=" + hex32(mode) + ":" +
-      hex32(address(arguments)) + ";";
+      hex32(arguments == nullptr ? 0U : arguments[0]) + ";";
   return 1;
 }
 

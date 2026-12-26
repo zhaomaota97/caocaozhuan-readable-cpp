@@ -1,6 +1,9 @@
 #include "support/action_value_display_fixture.hpp"
 
+#include <caocao/native/startup_title_scene.hpp>
+
 #include <array>
+#include <cstdint>
 #include <iostream>
 #include <string>
 
@@ -12,6 +15,47 @@ void check(bool condition, const std::string& message) {
   if (condition) return;
   std::cerr << "FAILED: " << message << '\n';
   failures += 1;
+}
+
+std::array<std::uint32_t, 4> captured_title_arguments{};
+
+void __cdecl capture_title_arguments(
+    const std::uint32_t* arguments) noexcept {
+  for (std::size_t index = 0; index < captured_title_arguments.size();
+       ++index) {
+    captured_title_arguments[index] = arguments[index];
+  }
+}
+
+void __cdecl noop_title_action() noexcept {}
+
+void check_default_title_argument_forwarding() {
+  using namespace caocao::native;
+  startup_title_scene_dependencies() = {
+      &capture_title_arguments, &noop_title_action, &noop_title_action,
+      nullptr, nullptr, nullptr, &noop_title_action};
+  auto& hooks = action_value_display_dependencies();
+
+  const auto format = static_cast<std::uint32_t>(0x0048B150U);
+  const auto argument = static_cast<std::uint32_t>(0x004B1234U);
+  const auto four_result = hooks.title_action_four(
+      3U, reinterpret_cast<const void*>(format),
+      reinterpret_cast<const void*>(argument), 0x12U);
+  check(four_result == 1U, "four-argument title action result");
+  check(captured_title_arguments ==
+            std::array<std::uint32_t, 4>{format, argument, 0x12U, 0U},
+        "four-argument title action forwards complete format block");
+
+  captured_title_arguments.fill(0U);
+  const auto three_result = hooks.title_action_three(
+      3U, reinterpret_cast<const void*>(format),
+      reinterpret_cast<const void*>(argument));
+  check(three_result == 1U, "three-argument title action result");
+  check(captured_title_arguments ==
+            std::array<std::uint32_t, 4>{format, argument, 0U, 0U},
+        "three-argument title action forwards complete format block");
+
+  reset_startup_title_scene_dependencies();
 }
 
 }  // namespace
@@ -56,6 +100,8 @@ int main() {
     check(outputs[index].find(expected_prefix) == 0U,
           "state mismatch for " + std::string(expected[index].name));
   }
+
+  check_default_title_argument_forwarding();
 
   check(outputs[0].find(
       "events=draw:00000001:00000002:00000000:00000000:00000001:"

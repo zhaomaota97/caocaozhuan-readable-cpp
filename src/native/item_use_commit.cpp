@@ -138,8 +138,9 @@ std::uint32_t __cdecl default_record_entry(
 }
 
 std::uint32_t __cdecl default_title(
-    std::uint32_t mode, const void*, std::uint32_t) noexcept {
-  return execute_title_menu_action(mode, &mode);
+    std::uint32_t mode, const void* text,
+    std::uint32_t record_entry_value) noexcept {
+  return execute_title_message(mode, text, record_entry_value);
 }
 
 std::uint8_t __fastcall default_item_class(

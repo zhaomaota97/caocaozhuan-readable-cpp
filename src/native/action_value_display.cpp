@@ -11,6 +11,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 
+#include <array>
 #include <cstdint>
 
 namespace caocao::native {
@@ -40,16 +41,26 @@ void __cdecl unavailable_draw(
     std::uint32_t) noexcept {}
 
 std::uint32_t __cdecl default_title_four(
-    std::uint32_t mode, const void* text, const void*,
-    std::uint32_t) noexcept {
-  return execute_title_menu_action(
-      mode, static_cast<const std::uint32_t*>(text));
+    std::uint32_t mode, const void* format, const void* argument,
+    std::uint32_t value) noexcept {
+  const std::array<std::uint32_t, 4> arguments = {
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(format)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(argument)),
+      value,
+      0U,
+  };
+  return execute_title_menu_action(mode, arguments.data());
 }
 
 std::uint32_t __cdecl default_title_three(
-    std::uint32_t mode, const void* text, const void*) noexcept {
-  return execute_title_menu_action(
-      mode, static_cast<const std::uint32_t*>(text));
+    std::uint32_t mode, const void* format, const void* argument) noexcept {
+  const std::array<std::uint32_t, 4> arguments = {
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(format)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(argument)),
+      0U,
+      0U,
+  };
+  return execute_title_menu_action(mode, arguments.data());
 }
 
 std::uint16_t __fastcall fast_record_word(
