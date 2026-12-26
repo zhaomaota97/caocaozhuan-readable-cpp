@@ -12,6 +12,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/record_validation.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/settings_window_position.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
@@ -24,6 +25,7 @@
 
 #include <array>
 #include <cstdint>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -61,6 +63,19 @@ void write_u8(void* object, std::uint32_t offset, std::uint8_t value) noexcept {
 
 void* address_pointer(std::uintptr_t address) noexcept {
   return reinterpret_cast<void*>(address);
+}
+
+void trace_selected_action(
+    const char* phase, std::uint32_t value = 0U) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  if (phase[0] == 'i') {
+    std::cerr << "selected-unit-action input=" << value << std::endl;
+  } else if (phase[0] == 't') {
+    std::cerr << "selected-unit-action target-select result=" << value
+              << std::endl;
+  } else {
+    std::cerr << "selected-unit-action " << phase << '=' << value << std::endl;
+  }
 }
 
 void __fastcall default_refresh_map_state(void* map, void*) noexcept {
@@ -306,7 +321,10 @@ std::uint32_t __fastcall execute_selected_unit_action(
         hooks.read_unit_action_index(unit_record, nullptr));
   }
 
-  if (hooks.select_action_target(unit_record, nullptr) == 0U) return 0U;
+  const auto target_selection =
+      hooks.select_action_target(unit_record, nullptr);
+  trace_selected_action("target", target_selection);
+  if (target_selection == 0U) return 0U;
 
   hooks.store_selected_identity(
       address_pointer(kSelectedIdentity), nullptr,
@@ -381,6 +399,7 @@ std::uint32_t __fastcall execute_selected_unit_action(
              unit_record, nullptr, kCompletionMask) == 0U &&
          input != kNoAction) {
     input = hooks.pump_input();
+    trace_selected_action("input", input);
     (void)hooks.post_left_button(
         address_pointer(kGameWindowSlot), 0x202U, 0U, 0);
 

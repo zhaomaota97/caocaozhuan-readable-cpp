@@ -4,6 +4,7 @@
 #include <caocao/native/inactive_unit_cleanup.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_camera_origin_motion.hpp>
+#include <caocao/native/map_selection_interaction.hpp>
 #include <caocao/native/menu_state.hpp>
 #include <caocao/native/selected_unit_action.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
@@ -38,7 +39,9 @@ int main() {
         defaults.poll_fixed_scene_count ==
             &caocao::native::poll_fixed_scene_count &&
         defaults.rotate_available_unit_selection ==
-            &caocao::native::rotate_available_unit_selection;
+            &caocao::native::rotate_available_unit_selection &&
+        reinterpret_cast<const void*>(defaults.read_action_gate) !=
+            reinterpret_cast<const void*>(defaults.read_cursor_interaction);
     if (!defaults_are_wired) {
       std::cerr << "active battle round production defaults are disconnected\n";
       return 1;

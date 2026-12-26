@@ -8,10 +8,12 @@
 #include <caocao/native/map_camera_alignment.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/resource_record_loaders.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -136,6 +138,14 @@ void __cdecl restore_disabled_action(
 void __cdecl apply_restored_unit_action(
     const std::uint8_t* text, std::uint32_t action_index) noexcept {
   auto& hooks = action_restore_unit_dependencies();
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "action-restore begin text=%08lx action=%lu\n",
+                 static_cast<unsigned long>(
+                     reinterpret_cast<std::uintptr_t>(text)),
+                 static_cast<unsigned long>(action_index));
+    std::fflush(stderr);
+  }
   void* found = nullptr;
   for (std::uint32_t index = 0U; index < kUnitCount; ++index) {
     auto* const record = reinterpret_cast<void*>(
@@ -145,7 +155,14 @@ void __cdecl apply_restored_unit_action(
       break;
     }
   }
-  if (found == nullptr || hooks.state_action_restore_unit_dependencies(found, nullptr) != 2U) return;
+  if (found == nullptr || hooks.state_action_restore_unit_dependencies(found, nullptr) != 2U) {
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "action-restore end action=%lu state=skip\n",
+                   static_cast<unsigned long>(action_index));
+      std::fflush(stderr);
+    }
+    return;
+  }
 
   const auto coordinate_pointer = reinterpret_cast<const void*>(
       hooks.coordinate_action_restore_unit_dependencies(found, nullptr));
@@ -162,15 +179,45 @@ void __cdecl apply_restored_unit_action(
     hooks.clear_bits(found, nullptr, 6U);
     hooks.refresh_map_select_unit_action(
         reinterpret_cast<void*>(kMapReceiver), nullptr);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "action-restore wait-begin action=%lu branch=masked\n",
+                   static_cast<unsigned long>(action_index));
+      std::fflush(stderr);
+    }
     hooks.wait_apply_restored_unit_action();
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "action-restore wait-end action=%lu branch=masked\n",
+                   static_cast<unsigned long>(action_index));
+      std::fflush(stderr);
+    }
     (void)hooks.display_text(text, action_index, 0U);
     hooks.set_bits_action_restore_unit_dependencies(found, nullptr, 6U);
     hooks.refresh_action_map(found, nullptr);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "action-restore end action=%lu branch=masked\n",
+                   static_cast<unsigned long>(action_index));
+      std::fflush(stderr);
+    }
     return;
   }
 
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-restore wait-begin action=%lu branch=plain\n",
+                 static_cast<unsigned long>(action_index));
+    std::fflush(stderr);
+  }
   hooks.wait_apply_restored_unit_action();
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-restore wait-end action=%lu branch=plain\n",
+                 static_cast<unsigned long>(action_index));
+    std::fflush(stderr);
+  }
   (void)hooks.display_text(text, action_index, 0U);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "action-restore end action=%lu branch=plain\n",
+                 static_cast<unsigned long>(action_index));
+    std::fflush(stderr);
+  }
 }
 
 }  // namespace caocao::native

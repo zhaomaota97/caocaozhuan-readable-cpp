@@ -14,6 +14,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_outline.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/settings_window_position.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
@@ -21,6 +22,7 @@
 #include <caocao/native/timing_wait.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -205,9 +207,19 @@ const CampaignTransitionThirdPageDependencies kDefaultDependencies = {
 CampaignTransitionThirdPageDependencies dependencies = kDefaultDependencies;
 
 void restore(std::uintptr_t text) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "campaign-third restore-begin text=%08lx\n",
+                 static_cast<unsigned long>(text));
+    std::fflush(stderr);
+  }
   (void)dependencies.restore(
       reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       text, 0x9DU);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "campaign-third restore-end text=%08lx\n",
+                 static_cast<unsigned long>(text));
+    std::fflush(stderr);
+  }
 }
 
 void select(std::uint32_t state) noexcept {
@@ -220,6 +232,12 @@ void show_event(std::uint32_t value) noexcept {
   dependencies.event(
       reinterpret_cast<void*>(kTransitionReceiver), nullptr,
       0x9DU, value, 1U, 1U);
+}
+
+void trace_stage(const char* stage) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  std::fprintf(stderr, "campaign-third stage=%s\n", stage);
+  std::fflush(stderr);
 }
 
 std::uint32_t packed_coordinate_at(
@@ -358,26 +376,38 @@ void __cdecl render_campaign_transition_third_page() noexcept {
   restore(kTextLine12);
   show_event(1U);
   restore(kTextLine13);
+  trace_stage("line13-sound-begin");
   hooks.sound_render_campaign_transition_third_page(
       reinterpret_cast<void*>(kSoundState), nullptr, 0, 1);
+  trace_stage("line13-sound-end");
+  trace_stage("line13-mode-begin");
   hooks.set_map_mode(map, nullptr, 0U);
+  trace_stage("line13-mode-end");
   record_coordinates = hooks.coordinates_render_campaign_transition_second_page(object, nullptr);
   hooks.outline(
       map, nullptr, packed_coordinate_at(record_coordinates), 0xFFU, 0U);
+  trace_stage("line13-outline-end");
   hooks.clear_tile(*hooks.coordinate_render_campaign_transition_fourth_page);
+  trace_stage("line13-clear-end");
   hooks.refresh_region(map, nullptr);
+  trace_stage("line13-refresh-end");
 
   coordinate = *hooks.coordinate_render_campaign_transition_fourth_page;
+  trace_stage("line13-dialog-init-begin");
   hooks.initialize_dialog(
       reinterpret_cast<void*>(kDialogReceiver), nullptr,
       static_cast<std::uint32_t>(coordinate & 0x00FFU),
       static_cast<std::uint32_t>(coordinate >> 8U));
+  trace_stage("line13-dialog-init-end");
   hooks.store_dialog_campaign_transition_third_page_dependencies_slot_1(
       reinterpret_cast<void*>(kDialogReceiver), nullptr, 1U);
   hooks.store_dialog_campaign_transition_third_page_dependencies_slot_2(
       reinterpret_cast<void*>(kDialogReceiver), nullptr, 1U);
+  trace_stage("line13-dialog-finalize-begin");
   (void)hooks.finalize_dialog();
+  trace_stage("line13-dialog-finalize-end");
   hooks.mark_tile(*hooks.coordinate_render_campaign_transition_fourth_page);
+  trace_stage("line13-mark-end");
 
   show_event(0U);
   restore(kTextLine14);

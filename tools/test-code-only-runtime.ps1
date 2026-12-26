@@ -129,11 +129,38 @@ try {
             -ErrorAction SilentlyContinue)
     }
 
+    function Get-LatestStoryClickPoint {
+        $trace = [string] (Get-RuntimeTraceText)
+        if ([string]::IsNullOrEmpty($trace)) { return $null }
+        $tailLength = [Math]::Min(4194304, $trace.Length)
+        $traceTail = $trace.Substring($trace.Length - $tailLength)
+        $matches = [regex]::Matches(
+            $traceTail,
+            '(?m)^dialog-action-query begin map=\d+x\d+ ' +
+            'center=(?<x>\d+),(?<y>\d+) window=')
+        if ($matches.Count -eq 0) { return $null }
+        $match = $matches[$matches.Count - 1]
+        return [pscustomobject] @{
+            X = [int] $match.Groups['x'].Value
+            Y = [int] $match.Groups['y'].Value
+        }
+    }
+
     function Invoke-StoryMouseClick {
         param(
-            [int] $X = 0x140,
-            [int] $Y = 0xDC
+            [Nullable[int]] $X = $null,
+            [Nullable[int]] $Y = $null
         )
+        if ($null -eq $X -or $null -eq $Y) {
+            $point = Get-LatestStoryClickPoint
+            if ($null -ne $point) {
+                $X = $point.X
+                $Y = $point.Y
+            } else {
+                $X = 0x140
+                $Y = 0xDC
+            }
+        }
         $packedPosition = (($Y -band 0xffff) -shl 16) -bor
             ($X -band 0xffff)
         $clickLines = @(& $controlInvoker `
@@ -160,7 +187,10 @@ try {
 
         # Runtime traces can grow quickly. The current modal query and its
         # geometry are always at the tail, so avoid matching the whole file.
-        $tailLength = [Math]::Min(262144, $TraceText.Length)
+        # Native traces include pointer and rendering diagnostics. Keep enough
+        # recent history that a modal query remains discoverable even while
+        # the scene continues to render behind it.
+        $tailLength = [Math]::Min(4194304, $TraceText.Length)
         $traceTail = $TraceText.Substring($TraceText.Length - $tailLength)
         $matches = [regex]::Matches(
             $traceTail,
@@ -409,6 +439,40 @@ try {
                 # Blocking campaign transitions can publish their next
                 # interaction wait before a choice is rendered. Inspect new
                 # choice queries even when a wait has already started.
+                if ($ExerciseStoryChoice -and
+                        $afterDialogQueries -gt
+                            $script:consumedDialogQueryCount) {
+                    $choiceTransitionCommandAt = ([string] $storyTrace).LastIndexOf(
+                        'sequence-command code=10 ',
+                        [StringComparison]::Ordinal)
+                    $choiceTransitionResultAt = ([string] $storyTrace).LastIndexOf(
+                        'sequence-result code=10 result=',
+                        [StringComparison]::Ordinal)
+                    if ($choiceTransitionCommandAt -gt $choiceTransitionResultAt -and
+                            (Get-GameWindows) -match
+                                'id=1287 class=Button .* visible=True') {
+                        Write-Output (('transition action menu preceded choice: ' +
+                            'closing with native cancel at click={0}') -f $storyClick)
+                        $cancelLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 2 `
+                            -WindowMatchControlId 1287 `
+                            -Post `
+                            -Activate)
+                        if (-not ($cancelLines | Where-Object { $_ -eq 'sent' })) {
+                            throw ('transition action menu cancel failed: ' +
+                                ($cancelLines -join '; '))
+                        }
+                        $script:consumedDialogQueryCount = $afterDialogQueries
+                        $progressDialogQueries = $afterDialogQueries
+                        $clickDeadline = (Get-Date).AddSeconds(
+                            $clickTimeoutSeconds)
+                        $lastClickAt = Get-Date
+                        $nextNativeDialogCheck = (Get-Date).AddSeconds(1)
+                        continue
+                    }
+                }
                 if ($ExerciseStoryChoice) {
                     $choiceQuery = Get-LatestDialogActionQuery `
                         -TraceText $storyTrace
@@ -482,8 +546,61 @@ try {
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
                         (Get-Date) -ge $nextNativeDialogCheck) {
+                    # An action menu can remain visible behind a still-active
+                    # campaign-choice modal. Resolve a newly published choice
+                    # before treating any visible action control as terminal.
+                    $script:storyTrace = [string] (Get-RuntimeTraceText)
+                    $modalQueryCount = ([regex]::Matches(
+                        $script:storyTrace,
+                        'dialog-action-query rows=')).Count
+                    $modalChoice = Get-LatestDialogActionQuery `
+                        -TraceText $script:storyTrace
+                    if ($modalQueryCount -gt
+                            $script:consumedDialogQueryCount -and
+                            $ExerciseStoryChoice -and
+                            $null -ne $modalChoice -and
+                            $modalChoice.Rows -ge 1) {
+                        Write-Output (('story choice appeared before native ' +
+                            'action terminal: panel_x={0} row0={1}') -f
+                            $modalChoice.PanelX, $modalChoice.Row0)
+                        Invoke-DialogFirstChoice -Query $modalChoice
+                        ++$storyChoiceCount
+                        Write-Output ('story choice count: {0}' -f
+                            $storyChoiceCount)
+                        $clickDeadline = (Get-Date).AddSeconds(
+                            $clickTimeoutSeconds)
+                        continue
+                    }
                     $nativeWindows = Get-GameWindows
-                    if ($nativeWindows -match
+                    if ($transitionInProgress -and $nativeWindows -match
+                            'id=1287 class=Button .* visible=True') {
+                        # The third transition page reaches an original resource
+                        # 0x117 action-menu demonstration. It is modal by design;
+                        # closing it through the native Cancel button resumes the
+                        # same handler. Sending story clicks to the game window
+                        # cannot reach this child dialog and only appears hung.
+                        Write-Output (('transition action menu appeared: ' +
+                            'closing with native cancel at click={0}') -f
+                            $storyClick)
+                        $cancelLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 2 `
+                            -WindowMatchControlId 1287 `
+                            -Post `
+                            -Activate)
+                        if (-not ($cancelLines | Where-Object { "$_" -eq 'sent' })) {
+                            throw ('transition action menu cancel failed: ' +
+                                ($cancelLines -join '; '))
+                        }
+                        $clickDeadline = (Get-Date).AddSeconds(
+                            $clickTimeoutSeconds)
+                        $lastClickAt = Get-Date
+                        $nextNativeDialogCheck = (Get-Date).AddSeconds(1)
+                        continue
+                    }
+                    if ($lastTransitionResultAt -gt $lastTransitionCommandAt -and
+                            $nativeWindows -match
                             'id=1287 class=Button .* visible=True') {
                         $storyTerminalReached = $true
                         Write-Output (('story terminated at native unit action menu: ' +
@@ -604,24 +721,62 @@ try {
                     throw 'game exited before the post-story window stabilized'
                 }
                 $postStoryWindows = Get-GameWindows
+                # Match the unit-detail controls instead of its localized
+                # title so this Windows PowerShell 5 script stays encoding
+                # independent.
+                if ($postStoryWindows -match
+                        'id=1027 class=Button .* visible=True' -and
+                        $postStoryWindows -match
+                        'id=1028 class=Button .* visible=True') {
+                    # The transition's final unit roster is interactive. A
+                    # story click can legitimately select a unit and open its
+                    # native detail page. Confirm it through the actual button
+                    # before requiring the first battle action menu.
+                    Write-Output 'post-story unit detail appeared: confirming'
+                    $confirmLines = @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 2 `
+                        -WindowMatchControlId 1027 `
+                        -Post `
+                        -Activate)
+                    if (-not ($confirmLines | Where-Object { "$_" -eq 'sent' })) {
+                        throw ('post-story unit detail confirmation failed: ' +
+                            ($confirmLines -join '; '))
+                    }
+                    $postStoryStableSamples = 0
+                    Start-Sleep -Milliseconds 250
+                    continue
+                }
                 $nativeActionMenuVisible = $postStoryWindows -match
                     'id=1287 class=Button .* visible=True'
-                if (-not $nativeActionMenuVisible -and
-                        $postStoryWindows -match
-                            'window=\d+ class=#32770 .* visible=True') {
-                    throw 'story automation unexpectedly opened a native modal dialog'
-                }
-                if ($postStoryWindows -match
+                $nativeModalVisible = $postStoryWindows -match
+                    'window=\d+ class=#32770 .* visible=True'
+                if ($nativeActionMenuVisible -or -not $nativeModalVisible) {
+                    if ($postStoryWindows -match
                         'id=113 class=ToolbarWindow32 .* visible=True') {
-                    ++$postStoryStableSamples
-                    if ($postStoryStableSamples -ge 8) { break }
+                        ++$postStoryStableSamples
+                        if ($postStoryStableSamples -ge 8) { break }
+                    } else {
+                        $postStoryStableSamples = 0
+                    }
                 } else {
                     $postStoryStableSamples = 0
                 }
                 Start-Sleep -Milliseconds 250
             } while ((Get-Date) -lt $postStoryWindowDeadline)
             if ($postStoryStableSamples -lt 8) {
-                throw 'main game window did not remain stable after the story boundary'
+                $visibleModalSummary = [string]::Join('; ', @(
+                    [regex]::Matches(
+                        $postStoryWindows,
+                        'window=\d+ class=(?<class>[^ ]+) title=(?<title>[^\r\n]*) visible=True') |
+                        ForEach-Object {
+                            '{0}:{1}' -f $_.Groups['class'].Value,
+                            $_.Groups['title'].Value
+                        }))
+                throw (('main game window did not remain stable after the ' +
+                    'story boundary; visible top-level windows: {0}') -f
+                    $visibleModalSummary)
             }
             $visibleClasses = [regex]::Matches(
                 $postStoryWindows,
@@ -638,7 +793,48 @@ try {
             $unitActionWindows = Get-GameWindows
             if ($unitActionWindows -notmatch
                     'id=1291 class=Button .* visible=True') {
-                throw 'native unit action menu does not expose the wait command'
+                # A battle round begins in unit-selection mode. Open the menu
+                # by clicking an actual friendly sprite rendered by the native
+                # map routine; an action menu on entry would bypass this path.
+                $initialSelectionTrace = [string] (Get-RuntimeTraceText)
+                $initialRenderMatches = [regex]::Matches(
+                    $initialSelectionTrace,
+                    '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
+                    'unit=(?<unit>\d+)\r?$')
+                $initialPositions = @{}
+                foreach ($renderMatch in $initialRenderMatches) {
+                    $initialPositions[
+                        [int] $renderMatch.Groups['unit'].Value] =
+                        [pscustomobject] @{
+                            X = [int] $renderMatch.Groups['x'].Value
+                            Y = [int] $renderMatch.Groups['y'].Value
+                        }
+                }
+                $initialActionUnit = -1
+                foreach ($friendlyUnit in @(0, 15, 16, 17, 21, 22)) {
+                    if (-not $initialPositions.ContainsKey($friendlyUnit)) {
+                        continue
+                    }
+                    $friendlyPosition = $initialPositions[$friendlyUnit]
+                    Invoke-StoryMouseClick `
+                        -X $friendlyPosition.X -Y $friendlyPosition.Y
+                    $initialMenuDeadline = (Get-Date).AddSeconds(12)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $unitActionWindows = Get-GameWindows
+                        if ($unitActionWindows -match
+                                'id=1291 class=Button .* visible=True') {
+                            $initialActionUnit = $friendlyUnit
+                            break
+                        }
+                    } while ((Get-Date) -lt $initialMenuDeadline)
+                    if ($initialActionUnit -ne -1) { break }
+                }
+                if ($initialActionUnit -eq -1) {
+                    throw 'initial friendly unit did not open the native action menu'
+                }
+                Write-Output (('initial unit action checkpoint: menu opened for ' +
+                    'unit={0}') -f $initialActionUnit)
             }
 
             # The menu is a child dialog owned by the main window. Click the
@@ -653,6 +849,19 @@ try {
                 $unitActionTraceBefore, 'render-map-unit ')).Count
             $unitActionSequenceBefore = ([regex]::Matches(
                 $unitActionTraceBefore, 'sequence-command code=')).Count
+            $unitCandidateCountBefore = ([regex]::Matches(
+                $unitActionTraceBefore,
+                'battle-active-candidate-count value=')).Count
+            $unitRoundTransitionBefore = ([regex]::Matches(
+                $unitActionTraceBefore,
+                'battle-round-transition begin')).Count
+            $unitRoundTransitionEndBefore = ([regex]::Matches(
+                $unitActionTraceBefore,
+                'battle-round-transition end result=')).Count
+            $unitActionEndBefore = ([regex]::Matches(
+                $unitActionTraceBefore,
+                'battle-unit-action end unit=(?<unit>\d+) ' +
+                'result=(?<result>\d+)')).Count
             $unitActionLines = @(& $controlInvoker `
                 -ProcessId $gameProcessId `
                 -DesktopName $desktopName `
@@ -715,6 +924,230 @@ try {
                 throw 'unit action did not return to the battle toolbar state'
             }
             Write-Output 'unit action checkpoint: native wait command accepted'
+
+            # The final story click can open a unit menu before the recovered
+            # battle loop receives control. Dismissing that menu is not a unit
+            # action. Re-select a friendly map unit after the loop is active
+            # and require the recovered action function to return one.
+            $freshActionSucceeded = $false
+            $freshActionTrace = Get-RuntimeTraceText
+            $freshActionEndMatches = @([regex]::Matches(
+                $freshActionTrace,
+                'battle-unit-action end unit=(?<unit>\d+) ' +
+                'result=(?<result>\d+)'))
+            if ($freshActionEndMatches.Count -gt $unitActionEndBefore) {
+                $freshResult = [int] $freshActionEndMatches[
+                    $freshActionEndMatches.Count - 1].Groups['result'].Value
+                $freshActionSucceeded = $freshResult -eq 1
+            } else {
+                $freshPositions = @{}
+                $freshRenderMatches = [regex]::Matches(
+                    $freshActionTrace,
+                    '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
+                    'unit=(?<unit>\d+)\r?$')
+                foreach ($match in $freshRenderMatches) {
+                    $freshPositions[[int] $match.Groups['unit'].Value] =
+                        [pscustomobject] @{
+                            X = [int] $match.Groups['x'].Value
+                            Y = [int] $match.Groups['y'].Value
+                        }
+                }
+
+                foreach ($freshUnit in @(0, 15, 16, 17, 21, 22)) {
+                    if (-not $freshPositions.ContainsKey($freshUnit)) {
+                        continue
+                    }
+                    $freshActionBeginBefore = ([regex]::Matches(
+                        (Get-RuntimeTraceText),
+                        'battle-unit-action begin unit=')).Count
+                    $freshPosition = $freshPositions[$freshUnit]
+                    Invoke-StoryMouseClick `
+                        -X $freshPosition.X -Y $freshPosition.Y
+
+                    $freshMenuDeadline = (Get-Date).AddSeconds(12)
+                    $freshMenuVisible = $false
+                    $freshBeginObserved = $false
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $freshActionTrace = Get-RuntimeTraceText
+                        $freshBeginCount = ([regex]::Matches(
+                            $freshActionTrace,
+                            'battle-unit-action begin unit=')).Count
+                        $freshBeginObserved = $freshBeginCount -gt
+                            $freshActionBeginBefore
+                        $freshWindows = Get-GameWindows
+                        $freshMenuVisible = $freshWindows -match
+                            'id=1287 class=Button .* visible=True'
+                        if ($freshMenuVisible -or $freshBeginObserved) {
+                            break
+                        }
+                    } while ((Get-Date) -lt $freshMenuDeadline)
+                    if (-not $freshBeginObserved -and -not $freshMenuVisible) {
+                        continue
+                    }
+
+                    if ($freshMenuVisible) {
+                        $freshWaitLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 1291 `
+                            -WindowMatchControlId 1287 `
+                            -LParam $unitActionPosition `
+                            -LeftClick `
+                            -Post `
+                            -Activate)
+                        if (-not ($freshWaitLines |
+                                Where-Object { "$_" -eq 'sent' })) {
+                            throw ('fresh unit wait action failed: ' +
+                                ($freshWaitLines -join '; '))
+                        }
+                    }
+
+                    $freshActionResultDeadline = (Get-Date).AddSeconds(15)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $freshActionTrace = Get-RuntimeTraceText
+                        $freshActionEndMatches = @([regex]::Matches(
+                            $freshActionTrace,
+                            'battle-unit-action end unit=(?<unit>\d+) ' +
+                            'result=(?<result>\d+)'))
+                        if ($freshActionEndMatches.Count -gt
+                                $unitActionEndBefore) {
+                            $freshResult = [int] $freshActionEndMatches[
+                                $freshActionEndMatches.Count - 1].
+                                Groups['result'].Value
+                            $freshActionSucceeded = $freshResult -eq 1
+                            break
+                        }
+                    } while ((Get-Date) -lt $freshActionResultDeadline)
+                    if ($freshActionSucceeded -or
+                            $freshActionEndMatches.Count -gt
+                                $unitActionEndBefore) {
+                        Write-Output (('fresh unit action checkpoint: ' +
+                            'unit={0} result={1}') -f
+                            $freshUnit, $freshResult)
+                        break
+                    }
+                }
+            }
+            if (-not $freshActionSucceeded) {
+                $freshActionTrace = Get-RuntimeTraceText
+                if ($freshActionTrace -match 'battle-unit-action end unit=\d+ result=0') {
+                    throw 'fresh friendly unit action returned zero'
+                }
+                throw 'fresh friendly unit action did not enter the recovered routine'
+            }
+
+            # The recovered round loop must still expose another unspent
+            # friendly unit after the first action. Select it through the real
+            # map control and require a fresh native action menu to appear.
+            $candidateDeadline = (Get-Date).AddSeconds(20)
+            $candidateTrace = ''
+            $candidateMatches = @()
+            $candidateCountMatches = @()
+            do {
+                $candidateTrace = Get-RuntimeTraceText
+                $candidateMatches = @([regex]::Matches(
+                    $candidateTrace,
+                    '(?m)^battle-active-candidate unit=(?<unit>\d+) ' +
+                    'x=(?<x>\d+) y=(?<y>\d+)\r?$'))
+                $candidateCountMatches = @([regex]::Matches(
+                    $candidateTrace,
+                    'battle-active-candidate-count value=(?<count>\d+)'))
+                if ($candidateCountMatches.Count -gt
+                        $unitCandidateCountBefore) {
+                    break
+                }
+                Start-Sleep -Milliseconds 100
+            } while ((Get-Date) -lt $candidateDeadline)
+            if ($candidateCountMatches.Count -le $unitCandidateCountBefore) {
+                throw 'battle did not resume the next unit selection phase'
+            }
+            $activeCandidateCount = [int] $candidateCountMatches[
+                $candidateCountMatches.Count - 1].Groups['count'].Value
+
+            if ($activeCandidateCount -eq 0) {
+                $roundDeadline = (Get-Date).AddSeconds(40)
+                $roundCompleted = $false
+                $roundClicks = 0
+                $nextRoundClick = Get-Date
+                do {
+                    if (-not (Get-Process -Id $gameProcessId `
+                            -ErrorAction SilentlyContinue)) {
+                        throw 'game exited during the battle round transition'
+                    }
+                    $roundTrace = Get-RuntimeTraceText
+                    $roundBeginCount = ([regex]::Matches(
+                        $roundTrace,
+                        'battle-round-transition begin')).Count
+                    $roundEndCount = ([regex]::Matches(
+                        $roundTrace,
+                        'battle-round-transition end result=')).Count
+                    if ($roundEndCount -gt $unitRoundTransitionEndBefore) {
+                        $roundCompleted = $true
+                        break
+                    }
+                    if ($roundBeginCount -gt $unitRoundTransitionBefore -and
+                            (Get-Date) -ge $nextRoundClick -and
+                            $roundClicks -lt 20) {
+                        Invoke-StoryMouseClick
+                        ++$roundClicks
+                        $nextRoundClick = (Get-Date).AddSeconds(1)
+                    }
+                    Start-Sleep -Milliseconds 100
+                } while ((Get-Date) -lt $roundDeadline)
+                if (-not $roundCompleted) {
+                    throw 'battle round transition did not complete'
+                }
+                Write-Output (('battle round checkpoint: transition completed ' +
+                    'after friendly candidates reached zero; clicks={0}') -f
+                    $roundClicks)
+            } else {
+                $renderedPositions = @{}
+                $renderMatches = [regex]::Matches(
+                    $candidateTrace,
+                    '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
+                    'unit=(?<unit>\d+)\r?$')
+                foreach ($match in $renderMatches) {
+                    $renderedPositions[[int] $match.Groups['unit'].Value] =
+                        [pscustomobject] @{
+                            X = [int] $match.Groups['x'].Value
+                            Y = [int] $match.Groups['y'].Value
+                        }
+                }
+
+                $secondActionUnit = -1
+                $secondActionMenuOpened = $false
+                $candidateUnits = @($candidateMatches |
+                    ForEach-Object { [int] $_.Groups['unit'].Value } |
+                    Sort-Object -Unique)
+                foreach ($candidateUnit in $candidateUnits) {
+                    if (-not $renderedPositions.ContainsKey($candidateUnit)) {
+                        continue
+                    }
+                    $candidatePosition = $renderedPositions[$candidateUnit]
+                    Invoke-StoryMouseClick `
+                        -X $candidatePosition.X -Y $candidatePosition.Y
+                    $secondActionDeadline = (Get-Date).AddSeconds(5)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $secondActionWindows = Get-GameWindows
+                        if ($secondActionWindows -match
+                                'id=1291 class=Button .* visible=True') {
+                            $secondActionUnit = $candidateUnit
+                            $secondActionMenuOpened = $true
+                            break
+                        }
+                    } while ((Get-Date) -lt $secondActionDeadline)
+                    if ($secondActionMenuOpened) { break }
+                }
+                if (-not $secondActionMenuOpened) {
+                    throw 'second active friendly unit did not open an action menu'
+                }
+                Write-Output (('second unit action checkpoint: menu reopened for ' +
+                    'unit={0} from active candidates={1}') -f
+                    $secondActionUnit, ($candidateUnits -join ','))
+            }
         }
     }
 

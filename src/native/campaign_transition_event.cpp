@@ -14,6 +14,7 @@
 #include <caocao/native/map_region_render.hpp>
 #include <caocao/native/memory_copy.hpp>
 #include <caocao/native/render_frame_counter.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/timing_wait.hpp>
@@ -22,6 +23,7 @@
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -275,8 +277,18 @@ void play_sound(
 void wait_ticks(
     CampaignTransitionEventDependencies& hooks,
     std::uint32_t ticks) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "campaign-event wait-begin ticks=%lu\n",
+                 static_cast<unsigned long>(ticks));
+    std::fflush(stderr);
+  }
   hooks.set_deadline(hooks.timing_state, nullptr, ticks);
   hooks.wait();
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "campaign-event wait-end ticks=%lu\n",
+                 static_cast<unsigned long>(ticks));
+    std::fflush(stderr);
+  }
 }
 
 void render_tile_unit(
@@ -559,6 +571,16 @@ void __cdecl play_campaign_transition_action_event(
     std::uint32_t action, std::uint32_t event_code,
     std::uint32_t start_delay, std::uint32_t finish_delay) noexcept {
   auto& hooks = campaign_transition_event_dependencies();
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "campaign-event begin action=%08lx event=%lu "
+                 "start-delay=%lu finish-delay=%lu\n",
+                 static_cast<unsigned long>(action),
+                 static_cast<unsigned long>(event_code),
+                 static_cast<unsigned long>(start_delay),
+                 static_cast<unsigned long>(finish_delay));
+    std::fflush(stderr);
+  }
   alignas(16) std::uint32_t resource[65]{};
   hooks.initialize_resource(resource);
 
@@ -716,6 +738,11 @@ void __cdecl play_campaign_transition_action_event(
     wait_ticks(hooks, 8U);
   }
 
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "campaign-event end event=%lu\n",
+                 static_cast<unsigned long>(event_code));
+    std::fflush(stderr);
+  }
   hooks.destroy_resource(resource, nullptr);
 }
 

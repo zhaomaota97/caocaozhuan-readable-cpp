@@ -16,9 +16,11 @@
 #include <caocao/native/map_camera_origin_motion.hpp>
 #include <caocao/native/map_cursor_position.hpp>
 #include <caocao/native/map_interaction_state.hpp>
+#include <caocao/native/map_selection_interaction.hpp>
 #include <caocao/native/map_unit_hover.hpp>
 #include <caocao/native/menu_state.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/selected_unit_action.hpp>
 #include <caocao/native/sequence_runtime.hpp>
@@ -32,6 +34,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -54,6 +57,62 @@ constexpr std::uint32_t kRoundDialogTextAddress = 0x0048E120U;
 
 void* native_pointer(std::uint32_t address) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address));
+}
+
+void trace_active_battle_candidate(const void* record, std::uint32_t index) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    const auto* const bytes = static_cast<const std::uint8_t*>(record);
+    std::cerr << "battle-active-candidate unit=" << index
+              << " x=" << static_cast<unsigned int>(bytes[0x06])
+              << " y=" << static_cast<unsigned int>(bytes[0x07])
+              << std::endl;
+  }
+}
+
+void trace_active_battle_candidate_count(std::uint32_t count) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-active-candidate-count value=" << count << std::endl;
+  }
+}
+
+void trace_battle_round_transition_begin() noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-round-transition begin" << std::endl;
+  }
+}
+
+void trace_battle_round_transition_end(std::uint32_t result) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-round-transition end result=" << result << std::endl;
+  }
+}
+
+void trace_unit_action_begin(std::uint32_t unit) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-unit-action begin unit=" << unit << std::endl;
+  }
+}
+
+void trace_unit_action_end(
+    std::uint32_t unit, std::uint32_t result) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-unit-action end unit=" << unit
+              << " result=" << result << std::endl;
+  }
+}
+
+void trace_active_round_entry() noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-active-round enter" << std::endl;
+  }
+}
+
+void trace_cursor_interaction(
+    std::uint32_t interaction, std::uint8_t gate) noexcept {
+  if (readable_runtime_trace_enabled() && interaction != 0U) {
+    std::cerr << "battle-cursor-interaction value=" << interaction
+              << " gate=" << static_cast<unsigned int>(gate) << std::endl;
+  }
 }
 
 void __fastcall default_initialize_name(void*, void*) noexcept {}
@@ -149,7 +208,7 @@ void __fastcall default_select_unit_action_slot(
 }
 
 std::uint8_t __cdecl default_read_action_gate() noexcept {
-  return static_cast<std::uint8_t>(cursor_interaction_code());
+  return map_selection_edge_state();
 }
 
 std::uint32_t __cdecl default_read_cursor_interaction() noexcept {
@@ -309,6 +368,7 @@ void reset_active_battle_round_dependencies() noexcept {
 
 void __fastcall execute_active_battle_round(void* state, void*) noexcept {
   auto& hooks = active_battle_round_dependencies();
+  trace_active_round_entry();
   auto* const state_bytes = static_cast<std::uint8_t*>(state);
   void* const map = fixed_object(kMapObject);
   void* const action_object = fixed_object(kActionObject);
@@ -392,13 +452,17 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
     }
 
     hooks.pump_window_message();
-    if (hooks.read_cursor_interaction() == 1U &&
-        hooks.read_action_gate() == 0U) {
+    const auto interaction_value = hooks.read_cursor_interaction();
+    const auto action_gate = hooks.read_action_gate();
+    trace_cursor_interaction(interaction_value, action_gate);
+    if (interaction_value == 1U && action_gate == 0U) {
       hooks.toggle_status_ui(0U);
       hooks.play_direct_sound(fixed_object(0x004B69B0U), nullptr, 0U, 1U);
       if (previous_unit != kInvalidUnit && previous_unit < 0x73U) {
+        trace_unit_action_begin(previous_unit);
         action_started = hooks.execute_selected_unit_action(
             unit_record(previous_unit), nullptr);
+        trace_unit_action_end(previous_unit, action_started);
         hooks.send_window_message(hooks.read_game_window(), 0x202U, 0U, 0U);
         hooks.stage_selected_unit_record(
             action_object, nullptr,
@@ -441,8 +505,10 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
       }
       hooks.toggle_status_ui(0U);
       hooks.prepare_map_origin_motion(map, nullptr);
+      trace_battle_round_transition_begin();
       round_stopped = hooks.show_round_action(
           kRoundDialogMode, kRoundDialogTextAddress);
+      trace_battle_round_transition_end(round_stopped);
       hooks.write_object_byte(state, nullptr, 0U);
       hooks.toggle_status_ui(1U);
     }
@@ -466,13 +532,17 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
             hooks.read_configuration(record) == kFriendlyConfiguration &&
             hooks.read_unit_status(record) == kActiveUnitStatus) {
           ++active_candidates;
+          trace_active_battle_candidate(record, index);
         }
       }
+      trace_active_battle_candidate_count(active_candidates);
 
       if (active_candidates == 0U) {
         hooks.prepare_map_origin_motion(map, nullptr);
+        trace_battle_round_transition_begin();
         round_stopped = hooks.show_round_action(
             kRoundDialogMode, kRoundDialogTextAddress);
+        trace_battle_round_transition_end(round_stopped);
       }
       action_started = 0U;
       hooks.toggle_status_ui(1U);
