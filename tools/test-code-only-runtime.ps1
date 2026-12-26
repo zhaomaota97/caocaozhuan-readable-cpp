@@ -233,6 +233,8 @@ try {
         }
         Start-Sleep -Seconds 3
         $script:storyTrace = Get-RuntimeTraceText
+        $script:consumedDialogQueryCount = ([regex]::Matches(
+            $script:storyTrace, 'dialog-action-query rows=')).Count
         Write-Output (('story choice advanced: x={0} y={1} commands={2} ' +
             'selected={3}') -f $choiceX, $choiceY,
             $afterSequenceCommands, $afterDialogSelections)
@@ -300,6 +302,7 @@ try {
         }
 
         $storyChoiceCount = 0
+        $script:consumedDialogQueryCount = 0
         for ($storyClick = 1; $storyClick -le $StoryClicks; ++$storyClick) {
             if ($env:CAOCAO_GATE_PAUSE_BEFORE_STORY_CLICK -and
                     [int] $env:CAOCAO_GATE_PAUSE_BEFORE_STORY_CLICK -eq
@@ -336,7 +339,8 @@ try {
                 $afterDialogQueries = ([regex]::Matches(
                     $storyTrace, 'dialog-action-query rows=')).Count
                 if ($ExerciseStoryChoice -and
-                        $afterDialogQueries -gt $beforeDialogQueries) {
+                        $afterDialogQueries -gt
+                            $script:consumedDialogQueryCount) {
                     $candidate = Get-LatestDialogActionQuery `
                         -TraceText $storyTrace
                     if ($null -ne $candidate -and $candidate.Rows -ge 1) {
@@ -407,7 +411,8 @@ try {
                 if ($ExerciseStoryChoice) {
                     $choiceQuery = Get-LatestDialogActionQuery `
                         -TraceText $storyTrace
-                    if ($afterDialogQueries -gt $beforeDialogQueries -and
+                    if ($afterDialogQueries -gt
+                            $script:consumedDialogQueryCount -and
                             $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
                         Write-Output (('story choice appeared during click {0}: ' +
                             'panel_x={1} row0={2}') -f $storyClick,
@@ -515,7 +520,13 @@ try {
                         $script:storyTrace = Get-RuntimeTraceText
                         $choiceQuery = Get-LatestDialogActionQuery `
                             -TraceText $script:storyTrace
-                        if ($null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
+                        $choiceQueryCount = ([regex]::Matches(
+                            $script:storyTrace,
+                            'dialog-action-query rows=')).Count
+                        if ($choiceQueryCount -gt
+                                $script:consumedDialogQueryCount -and
+                                $null -ne $choiceQuery -and
+                                $choiceQuery.Rows -ge 1) {
                             break
                         }
                         Start-Sleep -Milliseconds 50
@@ -537,7 +548,8 @@ try {
                         -TraceText $storyTrace
                     $afterDialogQueries = ([regex]::Matches(
                         $storyTrace, 'dialog-action-query rows=')).Count
-                    if ($afterDialogQueries -gt $beforeDialogQueries -and
+                    if ($afterDialogQueries -gt
+                            $script:consumedDialogQueryCount -and
                             $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
                         Write-Output (('story choice appeared after click {0}: ' +
                             'panel_x={1} row0={2}') -f $storyClick,
@@ -571,6 +583,7 @@ try {
         if ($env:CAOCAO_GATE_VERIFY_POST_STORY) {
             $postStoryWindows = ''
             $postStoryWindowDeadline = (Get-Date).AddSeconds(30)
+            $postStoryStableSamples = 0
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -578,18 +591,20 @@ try {
                 }
                 $postStoryWindows = Get-GameWindows
                 if ($postStoryWindows -match
+                        'window=\d+ class=#32770 .* visible=True') {
+                    throw 'story automation unexpectedly opened a native modal dialog'
+                }
+                if ($postStoryWindows -match
                         'id=113 class=ToolbarWindow32 .* visible=True') {
-                    break
+                    ++$postStoryStableSamples
+                    if ($postStoryStableSamples -ge 8) { break }
+                } else {
+                    $postStoryStableSamples = 0
                 }
                 Start-Sleep -Milliseconds 250
             } while ((Get-Date) -lt $postStoryWindowDeadline)
-            if ($postStoryWindows -notmatch
-                    'id=113 class=ToolbarWindow32 .* visible=True') {
-                throw 'main game window is not visible after the story boundary'
-            }
-            if ($postStoryWindows -match
-                    'window=\d+ class=#32770 .* visible=True') {
-                throw 'story automation unexpectedly opened a native modal dialog'
+            if ($postStoryStableSamples -lt 8) {
+                throw 'main game window did not remain stable after the story boundary'
             }
             $visibleClasses = [regex]::Matches(
                 $postStoryWindows,
