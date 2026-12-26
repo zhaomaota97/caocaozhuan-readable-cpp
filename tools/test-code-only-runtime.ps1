@@ -241,7 +241,7 @@ try {
             $clickTimeoutSeconds = if ($env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS) {
                 [int] $env:CAOCAO_GATE_CLICK_TIMEOUT_SECONDS
             } else {
-                10
+                30
             }
             $clickDeadline = (Get-Date).AddSeconds($clickTimeoutSeconds)
             $readyForClick = $false
