@@ -5,6 +5,7 @@
 #include <caocao/native/action_cost.hpp>
 #include <caocao/native/action_neighbor_relation.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
@@ -13,6 +14,7 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
+constexpr std::uint32_t kRangeBufferOffset = 0x12C0U;
 constexpr std::uint32_t kPathBufferOffset = 0x1900U;
 constexpr std::uint8_t kEmpty = 0xFFU;
 
@@ -63,7 +65,18 @@ std::uint32_t __fastcall default_has_adjacent_opponent(
 
 std::uint8_t __cdecl default_tile_value(
     const std::uint8_t* coordinates) noexcept {
-  return action_code_at_tile(coordinates);
+  const auto width = global_state_snapshot().value_default_map_width;
+  const auto height = global_state_snapshot().value_default_map_height;
+  if (coordinates[0] >= width || coordinates[1] >= height) {
+    return kEmpty;
+  }
+  const auto base = container_extent_pointer(
+      reinterpret_cast<void*>(kMapContainer), 0, 0, 4);
+  const auto index =
+      static_cast<std::uint32_t>(coordinates[0]) +
+      static_cast<std::uint32_t>(coordinates[1]) * width;
+  return *reinterpret_cast<const std::uint8_t*>(
+      static_cast<std::uintptr_t>(base) + kRangeBufferOffset + index);
 }
 
 std::uint8_t __cdecl default_action_code(
