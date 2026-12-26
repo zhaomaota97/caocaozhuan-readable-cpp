@@ -1,7 +1,9 @@
 #include <caocao/native/scene_resource_loading.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -46,6 +48,10 @@ std::uint32_t load_scene_resource(
     void* scene, const char* path, std::uint32_t index,
     std::uint32_t output, std::uint32_t limit,
     const SceneResourceLoadDependencies& dependencies) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "scene-resource-start path=%s index=%lu output=%08lx limit=%08lx\n", path, static_cast<unsigned long>(index), static_cast<unsigned long>(output), static_cast<unsigned long>(limit));
+    std::fflush(stderr);
+  }
   dependencies.destroy_scene(scene, nullptr);
   store_u32(scene, kOutputOffset, output);
   store_u32(scene, kLimitOffset, limit);
@@ -54,18 +60,38 @@ std::uint32_t load_scene_resource(
   (void)dependencies.initialize_record(&resource, nullptr);
 
   if (dependencies.open_resource(&resource, nullptr, path) == 0U) {
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "scene-resource-stage=open-failed\n");
+      std::fflush(stderr);
+    }
     dependencies.destroy_record(&resource, nullptr);
     return 0U;
+  }
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "scene-resource-stage=open-complete\n");
+    std::fflush(stderr);
   }
 
   const auto decoded = dependencies.decode_resource(
       &resource, nullptr, index & 0xffU, output);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "scene-resource-stage=decode-complete decoded=%lu\n", static_cast<unsigned long>(decoded));
+    std::fflush(stderr);
+  }
   store_u32(scene, kUsedOffset, load_u32(scene, kUsedOffset) + decoded);
 
   (void)dependencies.close_resource(&resource, nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "scene-resource-stage=close-complete\n");
+    std::fflush(stderr);
+  }
   (void)dependencies.initialize_layout(scene, nullptr,
                                        reinterpret_cast<const void*>(
                                            static_cast<std::uintptr_t>(output)));
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "scene-resource-stage=layout-complete\n");
+    std::fflush(stderr);
+  }
   store_u32(scene, kStrideOffset,
             load_u32(scene, kStrideOffset) / kStrideDivisor);
 
@@ -78,6 +104,10 @@ std::uint32_t load_scene_resource(
 
   const auto result = load_u32(scene, kUsedOffset);
   dependencies.destroy_record(&resource, nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "scene-resource-stage=complete result=%lu\n", static_cast<unsigned long>(result));
+    std::fflush(stderr);
+  }
   return result;
 }
 

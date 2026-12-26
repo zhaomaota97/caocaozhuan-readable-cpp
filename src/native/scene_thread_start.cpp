@@ -2,6 +2,7 @@
 
 #include <caocao/native/file_open.hpp>
 #include <caocao/native/scene_lifecycle_reset.hpp>
+#include <caocao/native/scene_worker_start.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -29,6 +30,10 @@ std::uint32_t __stdcall create_scene_thread(
     void* security, std::uint32_t stack_size, void* start_address,
     void* parameter, std::uint32_t creation_flags,
     std::uint32_t* thread_id) noexcept {
+  if (reinterpret_cast<std::uintptr_t>(start_address) == 0x00402574U) {
+    start_address = reinterpret_cast<void*>(
+        reinterpret_cast<std::uintptr_t>(&scene_worker_entry));
+  }
   return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(
       ::CreateThread(
           static_cast<LPSECURITY_ATTRIBUTES>(security), stack_size,

@@ -6,6 +6,7 @@
 #include <caocao/native/cd_audio_state.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/file_open.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/hex_map_surface.hpp>
@@ -23,6 +24,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/startup_splash.hpp>
 #include <caocao/native/startup_text_render.hpp>
 #include <caocao/native/status_ui_toggle.hpp>
@@ -81,10 +83,43 @@ const void* native_const_pointer(std::uintptr_t address) noexcept {
   return reinterpret_cast<const void*>(address);
 }
 
+class ReadableThreadFileHost final : public ThreadStartDataHost {
+ public:
+  bool open_thread_data(std::uint32_t source, void*& file) override {
+    const auto* const path = reinterpret_cast<const char*>(
+        static_cast<std::uintptr_t>(source));
+    if (holder_.open_file_with_retry(path, 0U) == 0U) return false;
+    file = &holder_;
+    return true;
+  }
+
+  std::uint32_t read_thread_data(
+      void* file, void* destination, std::uint32_t bytes) override {
+    return read_file_default_read_file(
+        file, nullptr, destination, bytes);
+  }
+
+  bool close_thread_data(void* file) override {
+    return close_owned_handle(
+               static_cast<std::uint32_t*>(file)) != 0U;
+  }
+
+ private:
+  NativeFileHandle holder_{};
+};
+
+std::uint32_t __stdcall readable_thread_file_entry(void*) noexcept {
+  ReadableThreadFileHost host;
+  return thread_file_entry(host, native_pointer(kMapResourceThread));
+}
+
 class NativeThreadLifecycleHost final : public ThreadLifecycleHost {
  public:
   void* create_thread(ThreadStartRoutine start, std::uint32_t flags,
                       std::uint32_t* thread_id) override {
+    if (reinterpret_cast<std::uintptr_t>(start) == 0x0047C647U) {
+      start = &readable_thread_file_entry;
+    }
     return ::CreateThread(
         nullptr, 0U,
         reinterpret_cast<LPTHREAD_START_ROUTINE>(start),
