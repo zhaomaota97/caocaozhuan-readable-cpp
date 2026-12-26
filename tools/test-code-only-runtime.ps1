@@ -646,6 +646,13 @@ try {
             # command execution rather than sending a synthetic WM_COMMAND.
             $unitActionPosition = ((10 -band 0xffff) -shl 16) -bor
                 (40 -band 0xffff)
+            $unitActionTraceBefore = Get-RuntimeTraceText
+            $unitActionHoverBefore = ([regex]::Matches(
+                $unitActionTraceBefore, 'hover-wait phase=begin')).Count
+            $unitActionRenderBefore = ([regex]::Matches(
+                $unitActionTraceBefore, 'render-map-unit ')).Count
+            $unitActionSequenceBefore = ([regex]::Matches(
+                $unitActionTraceBefore, 'sequence-command code=')).Count
             $unitActionLines = @(& $controlInvoker `
                 -ProcessId $gameProcessId `
                 -DesktopName $desktopName `
@@ -677,6 +684,35 @@ try {
             } while ((Get-Date) -lt $unitActionDeadline)
             if (-not $unitActionMenuDismissed) {
                 throw 'native wait action did not dismiss the unit action menu'
+            }
+
+            $unitResumeDeadline = (Get-Date).AddSeconds(15)
+            $unitActionResumed = $false
+            do {
+                $unitActionTraceAfter = Get-RuntimeTraceText
+                $unitActionHoverAfter = ([regex]::Matches(
+                    $unitActionTraceAfter, 'hover-wait phase=begin')).Count
+                $unitActionRenderAfter = ([regex]::Matches(
+                    $unitActionTraceAfter, 'render-map-unit ')).Count
+                $unitActionSequenceAfter = ([regex]::Matches(
+                    $unitActionTraceAfter, 'sequence-command code=')).Count
+                $unitActionResumed =
+                    $unitActionHoverAfter -gt $unitActionHoverBefore -or
+                    $unitActionRenderAfter -gt $unitActionRenderBefore -or
+                    $unitActionSequenceAfter -gt $unitActionSequenceBefore
+                if ($unitActionResumed) { break }
+                Start-Sleep -Milliseconds 100
+            } while ((Get-Date) -lt $unitResumeDeadline)
+            if (-not $unitActionResumed) {
+                throw 'native wait action did not resume the battle input loop'
+            }
+            if ($unitActionTraceAfter -match 'native-exception ') {
+                throw 'unit action trace contains a native exception'
+            }
+            $unitActionWindows = Get-GameWindows
+            if ($unitActionWindows -notmatch
+                    'id=113 class=ToolbarWindow32 .* visible=True') {
+                throw 'unit action did not return to the battle toolbar state'
             }
             Write-Output 'unit action checkpoint: native wait command accepted'
         }

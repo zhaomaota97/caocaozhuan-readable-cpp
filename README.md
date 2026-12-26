@@ -125,9 +125,12 @@ dialogue choice.
 
 Add `-ExerciseUnitAction` with the story options to execute the first native
 unit command after the opening story. The gate locates the real action menu,
-posts mouse input to its `wait` button, and requires the menu to close. It also
-rechecks audio after this interaction and fails if a `Mp3SERV.DAT` helper starts
-or an active audio session is not muted.
+posts mouse input to its `wait` button, and requires the menu to close. It then
+requires the battle input loop to resume through a new map-interaction trace,
+map render, or sequence command, rejects a native exception, and requires the
+native toolbar to remain visible. It also rechecks audio after this interaction
+and fails if a `Mp3SERV.DAT` helper starts or an active audio session is not
+muted.
 
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
