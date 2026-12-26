@@ -1,9 +1,24 @@
 #include <caocao/native/session_dialog_ui.hpp>
 
+#include <caocao/native/action_list.hpp>
+#include <caocao/native/bitmap_surface.hpp>
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/game_globals.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/palette_blend.hpp>
+#include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_dialog_layout.hpp>
+#include <caocao/native/session_status_panel.hpp>
+#include <caocao/native/text_formatting.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include <array>
 #include <cstddef>
@@ -46,7 +61,214 @@ void* dialog_window(const void* object) noexcept {
   return load_pointer(object, 0x88);
 }
 
-SessionDialogUiDependencies dependencies{};
+constexpr std::uintptr_t kHoverWindowSlot = 0x004B5FE8U;
+constexpr std::uintptr_t kActiveWindowSlot = 0x004B7508U;
+
+constexpr std::array<std::int32_t, 8> kPointRectangles = {
+    0x12C, 0x0F4, 0x184, 0x104,
+    0x184, 0x10A, 0x1DC, 0x11AU};
+
+void* resolved_window(void* stored, std::uintptr_t slot) noexcept {
+  if (stored != reinterpret_cast<void*>(slot) || !native_image_is_mapped()) {
+    return stored;
+  }
+  std::uintptr_t value = 0U;
+  std::memcpy(&value, reinterpret_cast<const void*>(slot), sizeof(value));
+  return reinterpret_cast<void*>(value);
+}
+
+void* __stdcall default_get_dialog_item(
+    void* window, std::int32_t item) noexcept {
+  return ::GetDlgItem(static_cast<HWND>(window), item);
+}
+
+int __stdcall default_enable_window(void* window, int enable) noexcept {
+  return ::EnableWindow(static_cast<HWND>(window), enable);
+}
+
+std::uintptr_t __stdcall default_send_message(
+    void* window, std::uint32_t message, std::uintptr_t wparam,
+    std::uintptr_t lparam) noexcept {
+  return ::SendMessageA(
+      static_cast<HWND>(window), message, static_cast<WPARAM>(wparam),
+      static_cast<LPARAM>(lparam));
+}
+
+int __stdcall default_point_in_rectangle(
+    const void* rectangle, std::int32_t x, std::int32_t y) noexcept {
+  const POINT point{x, y};
+  return ::PtInRect(reinterpret_cast<const RECT*>(rectangle), point);
+}
+
+int __cdecl default_format_status_text(
+    char* buffer, const char* format, std::uint32_t first,
+    std::uint32_t second) noexcept {
+  return ::wsprintfA(buffer, format, first, second);
+}
+
+std::uintptr_t __stdcall default_send_dialog_item_message(
+    void* window, std::int32_t item, std::uint32_t message,
+    std::uintptr_t wparam, std::uintptr_t lparam) noexcept {
+  return ::SendDlgItemMessageA(
+      static_cast<HWND>(window), item, message, static_cast<WPARAM>(wparam),
+      static_cast<LPARAM>(lparam));
+}
+
+void* __stdcall default_set_capture(void* window) noexcept {
+  return ::SetCapture(static_cast<HWND>(
+      resolved_window(window, kHoverWindowSlot)));
+}
+
+void* __stdcall default_get_capture() noexcept {
+  return ::GetCapture();
+}
+
+void __cdecl default_notify_hover_owner(
+    void* owner, std::uint32_t argument) noexcept {
+  play_direct_sound_forced(
+      static_cast<DirectSoundState*>(owner), nullptr,
+      static_cast<std::int32_t>(argument));
+}
+
+void default_refresh_hover(void* object) noexcept {
+  paint_session_status_panel(object);
+}
+
+void __cdecl default_activate_unit(std::uint32_t value) noexcept {
+  select_action_identity(value);
+}
+
+void* __stdcall default_set_active_window(void* window) noexcept {
+  return ::SetActiveWindow(static_cast<HWND>(
+      resolved_window(window, kActiveWindowSlot)));
+}
+
+void __cdecl default_begin_render() noexcept {
+  retain_render_frame();
+}
+
+void __cdecl default_end_render() noexcept {
+  release_render_frame();
+}
+
+void __cdecl default_select_surface(std::uint32_t surface) noexcept {
+  select_surface_draw_base(static_cast<std::int32_t>(surface));
+}
+
+void __cdecl default_render_session_item(
+    void* object, std::uint32_t index) noexcept {
+  render_session_item(object, index);
+}
+
+void __cdecl default_refresh_session_unit(
+    void* object, std::uint32_t index) noexcept {
+  draw_session_unit_with_overlay(object, index);
+}
+
+void __cdecl default_configure_surface(
+    std::uint32_t state, std::uint32_t color,
+    std::uint32_t tail_color) noexcept {
+  configure_selected_primary_surface(state, color, tail_color);
+}
+
+void __cdecl default_draw_bitmap(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, const std::uint8_t* bitmap) noexcept {
+  draw_surface_bitmap(x, y, width, height, bitmap);
+}
+
+void __cdecl default_capture_bitmap(
+    std::int32_t x, std::int32_t y, std::uint32_t width,
+    std::int32_t height, std::uint8_t* bitmap) noexcept {
+  capture_surface_bitmap(x, y, width, height, bitmap);
+}
+
+void __cdecl default_blend_palette(
+    std::uint32_t width, std::int32_t height, const std::uint8_t* mask,
+    const std::uint8_t* source, std::uint8_t* destination,
+    std::uint8_t blend_amount, std::int32_t mode,
+    const std::uint8_t* optional_palette, std::uint8_t factor) noexcept {
+  blend_indexed_bitmap(
+      static_cast<std::int32_t>(width), height, mask, source, destination,
+      blend_amount, mode, optional_palette, factor);
+}
+
+void __cdecl default_move_text(
+    std::uint32_t x, std::uint32_t y) noexcept {
+  move_text_to(fixed_text_layout_cursor(), x, y);
+}
+
+void __cdecl default_set_text_surface_state(std::uint32_t value) noexcept {
+  set_text_surface_state(
+      fixed_text_layout_cursor().surface, static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_set_text_shadow_enabled(std::uint32_t value) noexcept {
+  set_text_shadow_enabled(fixed_text_layout_cursor(), value);
+}
+
+void __cdecl default_set_text_shadow_index(std::uint32_t value) noexcept {
+  set_text_shadow_index(fixed_text_layout_cursor(), value);
+}
+
+void __cdecl default_set_text_color(std::uint32_t value) noexcept {
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface, static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_set_text_tail_color(std::uint32_t value) noexcept {
+  set_text_surface_tail_color(
+      fixed_text_layout_cursor().surface, static_cast<std::uint8_t>(value));
+}
+
+void __cdecl default_draw_level(
+    const char* format, std::uint32_t level) noexcept {
+  draw_formatted_text(
+      nullptr, reinterpret_cast<const std::uint8_t*>(format), level);
+}
+
+void __cdecl default_draw_unit_name(const char* name) noexcept {
+  draw_formatted_text(
+      nullptr, reinterpret_cast<const std::uint8_t*>(name), name);
+}
+
+const SessionDialogUiDependencies kDefaultDependencies = {
+    &default_get_dialog_item,
+    &default_enable_window,
+    &default_send_message,
+    &default_point_in_rectangle,
+    &default_format_status_text,
+    &default_send_dialog_item_message,
+    &default_set_capture,
+    &default_get_capture,
+    &default_notify_hover_owner,
+    &default_refresh_hover,
+    &default_activate_unit,
+    &default_set_active_window,
+    &default_begin_render,
+    &default_end_render,
+    &default_select_surface,
+    &default_render_session_item,
+    &default_refresh_session_unit,
+    &default_configure_surface,
+    &default_draw_bitmap,
+    &default_capture_bitmap,
+    &default_blend_palette,
+    &shade_palette_bitmap,
+    &default_move_text,
+    &default_set_text_surface_state,
+    &default_set_text_shadow_enabled,
+    &default_set_text_shadow_index,
+    &default_set_text_color,
+    &default_set_text_tail_color,
+    &default_draw_level,
+    &default_draw_unit_name,
+    reinterpret_cast<void*>(kHoverWindowSlot),
+    reinterpret_cast<void*>(kActiveWindowSlot),
+    reinterpret_cast<const std::uint8_t*>(kPointRectangles.data()),
+};
+
+SessionDialogUiDependencies dependencies = kDefaultDependencies;
 
 constexpr char kSessionStatusFormat[] =
     "\xB3\xF6\xD5\xF3\xCE\xE4\xBD\xAB  - %2d/%2d";
@@ -71,7 +293,7 @@ SessionDialogUiDependencies& session_dialog_ui_dependencies() noexcept {
 }
 
 void reset_session_dialog_ui_dependencies() noexcept {
-  dependencies = {};
+  dependencies = kDefaultDependencies;
 }
 
 void set_session_selection(
@@ -143,7 +365,8 @@ std::uint8_t enter_session_hover(
 std::uint8_t track_session_hover(
     void* object, const void* point) noexcept {
   const std::uint8_t region =
-      dependencies.get_capture() == dependencies.hover_window
+      dependencies.get_capture() ==
+              resolved_window(dependencies.hover_window, kHoverWindowSlot)
           ? session_hover_region(point)
           : static_cast<std::uint8_t>(0xffU);
   if (region != static_cast<const std::uint8_t*>(object)[0x104]) {

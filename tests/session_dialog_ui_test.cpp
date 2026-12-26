@@ -220,6 +220,41 @@ int main() {
   using namespace caocao::native;
 
   auto& deps = session_dialog_ui_dependencies();
+  reset_session_dialog_ui_dependencies();
+#define EXPECT_DEFAULT_CALLBACK(member) EXPECT(deps.member != nullptr)
+  EXPECT_DEFAULT_CALLBACK(get_dialog_item);
+  EXPECT_DEFAULT_CALLBACK(enable_window);
+  EXPECT_DEFAULT_CALLBACK(send_message);
+  EXPECT_DEFAULT_CALLBACK(point_in_rectangle);
+  EXPECT_DEFAULT_CALLBACK(format_status_text);
+  EXPECT_DEFAULT_CALLBACK(send_dialog_item_message);
+  EXPECT_DEFAULT_CALLBACK(set_capture);
+  EXPECT_DEFAULT_CALLBACK(get_capture);
+  EXPECT_DEFAULT_CALLBACK(notify_hover_owner);
+  EXPECT_DEFAULT_CALLBACK(refresh_hover);
+  EXPECT_DEFAULT_CALLBACK(activate_unit);
+  EXPECT_DEFAULT_CALLBACK(set_active_window);
+  EXPECT_DEFAULT_CALLBACK(begin_render);
+  EXPECT_DEFAULT_CALLBACK(end_render);
+  EXPECT_DEFAULT_CALLBACK(select_surface);
+  EXPECT_DEFAULT_CALLBACK(render_session_item);
+  EXPECT_DEFAULT_CALLBACK(refresh_session_unit);
+  EXPECT_DEFAULT_CALLBACK(configure_surface);
+  EXPECT_DEFAULT_CALLBACK(draw_bitmap);
+  EXPECT_DEFAULT_CALLBACK(capture_bitmap);
+  EXPECT_DEFAULT_CALLBACK(shade_palette);
+  EXPECT_DEFAULT_CALLBACK(shade_bitmap);
+  EXPECT_DEFAULT_CALLBACK(move_text);
+  EXPECT_DEFAULT_CALLBACK(set_text_surface_state);
+  EXPECT_DEFAULT_CALLBACK(set_text_shadow_enabled);
+  EXPECT_DEFAULT_CALLBACK(set_text_shadow_index);
+  EXPECT_DEFAULT_CALLBACK(set_text_color);
+  EXPECT_DEFAULT_CALLBACK(set_text_tail_color);
+  EXPECT_DEFAULT_CALLBACK(draw_level);
+  EXPECT_DEFAULT_CALLBACK(draw_unit_name);
+  EXPECT(deps.point_rectangles != nullptr);
+#undef EXPECT_DEFAULT_CALLBACK
+
   deps.get_dialog_item = &get_dialog_item;
   deps.enable_window = &enable_window;
   deps.send_message = &send_message;
