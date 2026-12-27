@@ -1302,7 +1302,24 @@ try {
                     $attackPositions = Get-LatestRenderedUnitPositions
 
                     $friendlyUnits = @(0, 15, 16, 17, 21, 22)
-                    $enemyUnits = @(35..72)
+                    $confusedUnits = @{}
+                    $statusSnapshots = [regex]::Matches(
+                        $attackTraceBefore,
+                        '(?m)^unit-status-snapshot unit=(?<unit>\d+) ' +
+                        'status=(?<status>\d+) flags=(?<flags>\d+) ' +
+                        'complete=(?<complete>\d+)\r?$')
+                    foreach ($snapshot in $statusSnapshots) {
+                        $confusedUnits[[int] $snapshot.Groups['unit'].Value] =
+                            (([int] $snapshot.Groups['flags'].Value) -band 8) -ne 0
+                    }
+                    $allEnemyUnits = @(35..72)
+                    $enemyUnits = @($allEnemyUnits | Where-Object {
+                        -not $confusedUnits.ContainsKey($_) -or
+                            -not $confusedUnits[$_]
+                    })
+                    if ($enemyUnits.Count -eq 0) {
+                        $enemyUnits = $allEnemyUnits
+                    }
                     $attackCandidates = @()
                     foreach ($attackUnit in $friendlyUnits) {
                         if (-not $attackPositions.ContainsKey($attackUnit)) {
@@ -1353,6 +1370,11 @@ try {
                                     TargetY = $enemyPosition.Y
                                     DestinationX = $destination.X
                                     DestinationY = $destination.Y
+                                    AttackerPriority = if ($attackUnit -eq 0) {
+                                        0
+                                    } else {
+                                        1
+                                    }
                                     Distance =
                                         [Math]::Abs($attackStart.X - $enemyPosition.X) +
                                         [Math]::Abs($attackStart.Y - $enemyPosition.Y)
@@ -1364,23 +1386,26 @@ try {
                         }
                     }
                     $attackCandidates = @($attackCandidates |
-                        Sort-Object Distance, MoveDistance)
+                        Sort-Object AttackerPriority, MoveDistance, Distance)
                     if ($attackCandidates.Count -eq 0) {
                         throw 'no friendly unit and enemy target pair was rendered'
                     }
 
-                    # Use the cheapest available move into attack range. The
-                    # unit activation click starts native target selection; a
-                    # second click on the empty destination performs movement
-                    # before the post-movement action menu is opened.
-                    # Select the cheapest actual move into attack range. A
-                    # fixed preference for unit zero can choose an enemy five
-                    # cells away even when another friendly unit can attack
-                    # after a two-cell move, causing native rejection of the
-                    # unreachable destination rather than exercising movement.
-                    $attackChoice = @($attackCandidates |
-                        Sort-Object MoveDistance, Distance |
-                        Select-Object -First 1)
+                    # Prefer the main active friendly record, then the cheapest
+                    # actual move into attack range. Other rendered friendly
+                    # records in this scenario may be status-three allies; the
+                    # native state machine correctly rejects those before target
+                    # polling. The activation click starts target selection and
+                    # the second click performs movement before opening the
+                    # post-movement action menu.
+                    $attackChoices = @($attackCandidates |
+                        Where-Object { $_.Attacker -eq 0 } |
+                        Sort-Object MoveDistance, Distance)
+                    if ($attackChoices.Count -eq 0) {
+                        $attackChoices = @($attackCandidates |
+                            Sort-Object AttackerPriority, MoveDistance, Distance)
+                    }
+                    $attackChoice = @($attackChoices | Select-Object -First 1)
                     $attackUnit = $attackChoice[0].Attacker
                     $attackStart = [pscustomobject] @{
                         X = $attackChoice[0].StartX
@@ -1410,45 +1435,78 @@ try {
                         throw 'unit activation click was consumed as a destination before movement'
                     }
 
-                    $attackTargetBeforeMove = ([regex]::Matches(
-                        (Get-RuntimeTraceText),
-                        'selected-unit-action target-select result=1')).Count
-                    Invoke-StoryMouseClick `
-                        -X $attackDestination.X `
-                        -Y $attackDestination.Y `
-                        -WaitForMapCursor
-
-                    $attackMenuDeadline = (Get-Date).AddSeconds(20)
                     $attackTraceAfterMove = ''
                     $attackMoved = $false
-                    do {
-                        if (-not (Get-Process -Id $gameProcessId `
-                                -ErrorAction SilentlyContinue)) {
-                            throw 'game exited while opening the attack action menu'
+                    $attackSelectionActive = $true
+                    foreach ($candidateAttack in $attackChoices) {
+                        if (-not $attackSelectionActive) {
+                            Invoke-StoryMouseClick `
+                                -X $attackStart.X `
+                                -Y $attackStart.Y `
+                                -WaitForMapCursor
+                            Start-Sleep -Milliseconds 500
+                            $attackSelectionActive = $true
                         }
-                        Start-Sleep -Milliseconds 100
-                        $attackTraceAfterMove = Get-RuntimeTraceText
-                        $attackTargetAfterMove = ([regex]::Matches(
-                            $attackTraceAfterMove,
+
+                        $candidateDestination = [pscustomobject] @{
+                            X = [int] $candidateAttack.DestinationX
+                            Y = [int] $candidateAttack.DestinationY
+                        }
+                        $attackTargetBeforeMove = ([regex]::Matches(
+                            (Get-RuntimeTraceText),
                             'selected-unit-action target-select result=1')).Count
-                        if ($attackTargetAfterMove -le
-                                $attackTargetBeforeMove) {
-                            continue
-                        }
-                        $attackDestinationRendered = [regex]::IsMatch(
-                            $attackTraceAfterMove,
-                            ('(?m)^render-map-unit x={0} y={1} unit={2}\r?$' -f
-                                $attackDestination.X,
-                                $attackDestination.Y,
-                                $attackUnit))
-                        $attackWindows = Get-GameWindows
-                        if ($attackDestinationRendered -and
-                                $attackWindows -match
-                                'id=1287 class=Button .* visible=True') {
-                            $attackMoved = $true
-                            break
-                        }
-                    } while ((Get-Date) -lt $attackMenuDeadline)
+                        $attackFailuresBeforeMove = ([regex]::Matches(
+                            (Get-RuntimeTraceText),
+                            'selected-unit-action target-select result=0')).Count
+                        Invoke-StoryMouseClick `
+                            -X $candidateDestination.X `
+                            -Y $candidateDestination.Y `
+                            -WaitForMapCursor
+
+                        $attackMenuDeadline = (Get-Date).AddSeconds(5)
+                        do {
+                            if (-not (Get-Process -Id $gameProcessId `
+                                    -ErrorAction SilentlyContinue)) {
+                                throw 'game exited while opening the attack action menu'
+                            }
+                            Start-Sleep -Milliseconds 100
+                            $attackTraceAfterMove = Get-RuntimeTraceText
+                            $attackTargetAfterMove = ([regex]::Matches(
+                                $attackTraceAfterMove,
+                                'selected-unit-action target-select result=1')).Count
+                            if ($attackTargetAfterMove -gt
+                                    $attackTargetBeforeMove) {
+                                $attackDestinationRendered = [regex]::IsMatch(
+                                    $attackTraceAfterMove,
+                                    ('(?m)^render-map-unit x={0} y={1} unit={2}\r?$' -f
+                                        $candidateDestination.X,
+                                        $candidateDestination.Y,
+                                        $attackUnit))
+                                $attackWindows = Get-GameWindows
+                                if ($attackDestinationRendered -and
+                                        $attackWindows -match
+                                        'id=1287 class=Button .* visible=True') {
+                                    $attackDestination = $candidateDestination
+                                    $attackTarget = [int] $candidateAttack.Target
+                                    $attackEnemyPosition = [pscustomobject] @{
+                                        X = [int] $candidateAttack.TargetX
+                                        Y = [int] $candidateAttack.TargetY
+                                    }
+                                    $attackMoved = $true
+                                    break
+                                }
+                            }
+                            $attackFailuresAfterMove = ([regex]::Matches(
+                                $attackTraceAfterMove,
+                                'selected-unit-action target-select result=0')).Count
+                            if ($attackFailuresAfterMove -gt
+                                    $attackFailuresBeforeMove) {
+                                $attackSelectionActive = $false
+                                break
+                            }
+                        } while ((Get-Date) -lt $attackMenuDeadline)
+                        if ($attackMoved) { break }
+                    }
                     if (-not $attackMoved) {
                         throw 'friendly unit did not move to its attack position and open the action menu'
                     }
@@ -1464,10 +1522,7 @@ try {
                         'unit-action-selection accepted unit=')).Count
                     $attackDamageBefore = ([regex]::Matches(
                         $attackTraceAfterMove,
-                        'side-unit-damage unit=')).Count
-                    $attackScoreBefore = ([regex]::Matches(
-                        $attackTraceAfterMove,
-                        'action-unit-attack-score attacker=')).Count
+                        'action-panel-attack-damage attacker=')).Count
                     $attackRenderBefore = ([regex]::Matches(
                         $attackTraceAfterMove, 'render-map-unit ')).Count
                     $attackHoverBefore = ([regex]::Matches(
@@ -1599,12 +1654,11 @@ try {
                         -Synchronous `
                         -SyntheticCursor
 
-                    # A normal attack is resolved by the recovered action-sound
-                    # family 0x3f path. That routine applies the target's HP
-                    # delta directly; side_unit_damage_records is a separate
-                    # delayed-effect gate and must not be used as the normal
-                    # attack settlement oracle.
-                    $attackScoreDeadline = (Get-Date).AddSeconds(60)
+                    # Normal attacks settle through the native action-panel
+                    # HP cap. The action-sound family 0x3f path is the special
+                    # attack presentation and is not a universal normal-attack
+                    # damage oracle.
+                    $attackDamageDeadline = (Get-Date).AddSeconds(60)
                     do {
                         if (-not (Get-Process -Id $gameProcessId `
                                 -ErrorAction SilentlyContinue)) {
@@ -1612,22 +1666,27 @@ try {
                         }
                         Start-Sleep -Milliseconds 100
                         $attackTraceAfter = Get-RuntimeTraceText
-                        $attackScoreAfter = ([regex]::Matches(
+                        $attackDamageAfter = ([regex]::Matches(
                             $attackTraceAfter,
-                            'action-unit-attack-score attacker=')).Count
-                        if ($attackScoreAfter -gt $attackScoreBefore) {
+                            'action-panel-attack-damage attacker=')).Count
+                        if ($attackDamageAfter -gt $attackDamageBefore) {
                             break
                         }
-                    } while ((Get-Date) -lt $attackScoreDeadline)
-                    if ($attackScoreAfter -le $attackScoreBefore) {
-                        throw 'enemy target did not reach native attack settlement'
+                    } while ((Get-Date) -lt $attackDamageDeadline)
+                    if ($attackDamageAfter -le $attackDamageBefore) {
+                        throw 'enemy target did not reach native HP settlement'
                     }
                     $damageMatches = [regex]::Matches(
                         $attackTraceAfter,
-                        '(?m)^action-unit-attack-score ' +
-                        'attacker=(?<attacker>\d+) target=(?<target>\d+) ' +
-                        'before=(?<before>\d+) ' +
-                        'delta=(?<delta>\d+) after=(?<after>\d+)\r?$')
+                        '(?m)^action-panel-attack-damage ' +
+                        'attacker=(?<attacker>\d+) ' +
+                        'defender=(?<target>\d+) before=(?<before>\d+) ' +
+                        'requested=(?<requested>\d+) after=(?<after>\d+)\r?$')
+                    $damageMatches = @($damageMatches | Where-Object {
+                        [int] $_.Groups['target'].Value -eq $attackTarget -and
+                            [uint32] $_.Groups['after'].Value -lt
+                                [uint32] $_.Groups['before'].Value
+                    })
                     if ($damageMatches.Count -eq 0) {
                         throw 'attack trace did not contain structured damage evidence'
                     }

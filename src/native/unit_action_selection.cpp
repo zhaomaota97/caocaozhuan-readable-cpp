@@ -14,6 +14,7 @@
 #include <caocao/native/map_outline.hpp>
 #include <caocao/native/map_selection_interaction.hpp>
 #include <caocao/native/mouse_input.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
@@ -21,6 +22,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -278,11 +280,38 @@ std::uint8_t __fastcall select_unit_action(
         hooks.class_record_byte(class_table + offset, nullptr);
   }
 
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "unit-action-selection ready unit="
+              << static_cast<unsigned int>(unit_index)
+              << " range=" << static_cast<unsigned int>(range_mode)
+              << " interaction="
+              << static_cast<unsigned int>(interaction_mode)
+              << " class=" << static_cast<unsigned int>(class_index)
+              << " expand=" << static_cast<unsigned int>(result)
+              << std::endl;
+    for (std::uint32_t candidate = 0U; candidate < 0x73U; ++candidate) {
+      const auto* const candidate_record = differential_unit_record(candidate);
+      std::cerr << "unit-status-snapshot unit=" << candidate
+                << " status=" << static_cast<unsigned int>(candidate_record[0x0E])
+                << " flags=" << static_cast<unsigned int>(candidate_record[0x1E])
+                << " complete="
+                << static_cast<unsigned int>(candidate_record[0x0D])
+                << std::endl;
+    }
+  }
   while (selecting != 0U) {
     const auto* const selected = hooks.select_interaction(
         object, nullptr, interaction_mode, class_index);
     (void)hooks.copy_coordinates(
         selection_coordinate.data(), nullptr, selected);
+    if (readable_runtime_trace_enabled()) {
+      std::cerr << "unit-action-selection click unit="
+                << static_cast<unsigned int>(unit_index)
+                << " coordinate="
+                << static_cast<unsigned int>(selection_coordinate[0]) << ','
+                << static_cast<unsigned int>(selection_coordinate[1])
+                << std::endl;
+    }
     hooks.pump_message();
 
     if (selection_coordinate[0] == 0xFFU) {
@@ -294,6 +323,10 @@ std::uint8_t __fastcall select_unit_action(
     auto* const cell = marker_cell(
         hooks, selection_coordinate[0], selection_coordinate[1]);
     if (*cell == 0xFFU) {
+      if (readable_runtime_trace_enabled()) {
+        std::cerr << "unit-action-selection reject=cell unit="
+                  << static_cast<unsigned int>(unit_index) << std::endl;
+      }
       hooks.play_sound(
           reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
       (void)run_title_message(hooks, 2U, kInvalidCell);
@@ -310,11 +343,23 @@ std::uint8_t __fastcall select_unit_action(
     const auto target_group = hooks.identity_group(target, nullptr) != 0U;
     const bool groups_match = selected_group == target_group;
     if ((!group_mode && groups_match) || (group_mode && !groups_match)) {
+      if (readable_runtime_trace_enabled()) {
+        std::cerr << "unit-action-selection reject=group unit="
+                  << static_cast<unsigned int>(unit_index)
+                  << " target=" << static_cast<unsigned int>(occupant)
+                  << std::endl;
+      }
       hooks.play_sound(
           reinterpret_cast<void*>(fixed_global_sound_state()), 2, 1);
       (void)run_title_message(hooks, 2U, identity_error_prompt(group_mode));
       result = 0xFFU;
       continue;
+    }
+    if (readable_runtime_trace_enabled()) {
+      std::cerr << "unit-action-selection accepted unit="
+                << static_cast<unsigned int>(unit_index)
+                << " target=" << static_cast<unsigned int>(occupant)
+                << std::endl;
     }
     selecting = 0U;
   }

@@ -7,11 +7,13 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -158,6 +160,48 @@ void __fastcall update_action_panel_secondary(
     const auto attack = load_u32(receiver, 0x84U + index * 4U);
     const auto movement = load_u32(receiver, 0x254U + index * 4U);
     const auto score = load_u32(receiver, 0x430U + index * 4U);
+    if (readable_runtime_trace_enabled()) {
+      const auto selected_class = hooks.class_id(selected_record, nullptr);
+      auto* const selected_action_record = action_record(selected_class);
+      std::fprintf(stderr,
+                   "action-panel-value index=%u unit=%u attack=%ld "
+                   "movement=%ld score=%ld limit=%ld class=%u family=%02x "
+                   "has-attack=%u\n",
+                   static_cast<unsigned int>(index),
+                   static_cast<unsigned int>(selected_unit),
+                   static_cast<long>(attack), static_cast<long>(movement),
+                   static_cast<long>(score),
+                   static_cast<long>(hooks.attack_value(selected_record, nullptr) -
+                                     attack),
+                   static_cast<unsigned int>(selected_class),
+                   static_cast<unsigned int>(
+                       static_cast<const std::uint8_t*>(selected_action_record)[1]),
+                   static_cast<unsigned int>(hooks.record_has_marker(
+                       selected_action_record, nullptr, '>')));
+      for (std::uint32_t marker_index = 0U; marker_index < 3U;
+           ++marker_index) {
+        const auto encoded = record_triple_2f(
+            static_cast<const std::uint8_t*>(selected_action_record),
+            marker_index);
+        if (encoded == 0xFFU) continue;
+        const auto* const marker_record = reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(
+                0x004A1140U +
+                static_cast<std::uint32_t>(encoded) * 0x19U));
+        std::fprintf(stderr,
+                     "action-marker-data index=%u encoded=%02x early=%u "
+                     "byte11=%02x byte14=%02x\n",
+                     static_cast<unsigned int>(marker_index),
+                     static_cast<unsigned int>(encoded),
+                     static_cast<unsigned int>(
+                         nested_early_state_flag(marker_record) ? 1U : 0U),
+                     static_cast<unsigned int>(
+                         record_byte_11(marker_record)),
+                     static_cast<unsigned int>(
+                         record_byte_14(marker_record)));
+      }
+      std::fflush(stderr);
+    }
 
     if (attack != 0U || movement != 0U) {
       if (hooks.record_has_marker(
@@ -195,9 +239,22 @@ void __fastcall update_action_panel_secondary(
 
     hooks.draw_action_panel_secondary_dependencies(selected_unit, bytes[0], attack, movement, 0U, 0U,
                       score, special_zero);
+    const auto attack_before = hooks.attack_value(selected_record, nullptr);
     hooks.apply_attack_limit(
         reinterpret_cast<std::uint32_t*>(selected_record), nullptr,
-        hooks.attack_value(selected_record, nullptr) - attack);
+        attack_before - attack);
+    if (readable_runtime_trace_enabled() && attack != 0U) {
+      std::fprintf(stderr,
+                   "action-panel-attack-damage attacker=%u defender=%u "
+                   "before=%lu requested=%lu after=%lu\n",
+                   static_cast<unsigned int>(bytes[0]),
+                   static_cast<unsigned int>(selected_unit),
+                   static_cast<unsigned long>(attack_before),
+                   static_cast<unsigned long>(attack),
+                   static_cast<unsigned long>(
+                       hooks.attack_value(selected_record, nullptr)));
+      std::fflush(stderr);
+    }
     hooks.apply_movement_limit(
         reinterpret_cast<std::uint32_t*>(selected_record), nullptr,
         hooks.movement_value(selected_record, nullptr) - movement);
