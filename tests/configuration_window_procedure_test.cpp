@@ -1,5 +1,7 @@
 #include <configuration_window_procedure_fixture.hpp>
 
+#include <caocao/native/native_object_lifecycle.hpp>
+
 #include <string>
 
 namespace {
@@ -12,10 +14,23 @@ bool contains(const std::string& text, const std::string& part) {
 
 int main() {
   using namespace configuration_window_procedure_test_support;
+  using namespace caocao::native;
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR
       "/tests/vectors/configuration_window_procedure.tsv");
   if (vectors.size() != 24U) return 1;
+
+  reset_configuration_window_dependencies();
+  const auto descriptor = configuration_window_dependencies().item_descriptor;
+  if (descriptor == nullptr || descriptor(0) != 0x00086430) return 2;
+  set_native_image_mapped(true);
+  if (descriptor(0) != static_cast<std::intptr_t>(0x00486430U) ||
+      descriptor(4) != static_cast<std::intptr_t>(0x00486450U)) {
+    set_native_image_mapped(false);
+    return 3;
+  }
+  set_native_image_mapped(false);
+  reset_configuration_window_dependencies();
 
   const auto initialize = run(vectors[0]);
   if (!contains(initialize,

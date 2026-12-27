@@ -1,11 +1,13 @@
 #include <caocao/native/window_static_control.hpp>
 
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/window_button_paint.hpp>
 #include <caocao/native/window_paint_runtime.hpp>
 
 #include <bit>
+#include <cstdio>
 #include <cstring>
 
 #ifndef NOMINMAX
@@ -168,16 +170,36 @@ void __cdecl draw_window_styled_control(
     std::uint32_t secondary_color, std::int32_t mode,
     std::int32_t* point) noexcept {
   auto& hooks = dependencies;
+  const auto diagnostic =
+      readable_runtime_trace_enabled() ||
+      readable_native_diagnostic_enabled();
   const auto style = hooks.get_window_long(window, -0x10);
   char class_name[8]{};
   (void)hooks.get_class_name(window, class_name, 8);
+  if (diagnostic) {
+    std::fprintf(stderr,
+                 "styled-control begin dc=%p window=%p class=%s style=%08lx "
+                 "mode=%ld point=%p\n",
+                 device_context, window, class_name,
+                 static_cast<unsigned long>(style), static_cast<long>(mode),
+                 point);
+    std::fflush(stderr);
+  }
 
   if (hooks.compare_class_name(class_name, "BUTTON") == 0) {
+    if (diagnostic) std::fprintf(stderr, "styled-control stage=button\n");
     hooks.draw_button(device_context, window, primary_color, secondary_color,
                       mode, nullptr, point);
+    if (diagnostic) std::fprintf(stderr, "styled-control end=button\n");
     return;
   }
-  if (hooks.compare_class_name(class_name, "STATIC") != 0) return;
+  if (hooks.compare_class_name(class_name, "STATIC") != 0) {
+    if (diagnostic) {
+      std::fprintf(stderr, "styled-control end=not-static\n");
+      std::fflush(stderr);
+    }
+    return;
+  }
 
   std::int32_t paint = 0;
   if (hooks.is_window_enabled(window) == 0) paint = 1;
@@ -199,10 +221,27 @@ void __cdecl draw_window_styled_control(
       break;
   }
 
+  if (diagnostic) {
+    std::fprintf(stderr, "styled-control stage=paint-%ld style-kind=%ld\n",
+                 static_cast<long>(paint), static_cast<long>(style & 0x1f));
+    std::fflush(stderr);
+  }
+
   if (paint == 0 ||
       hooks.draw_background(device_context, window, primary_color, nullptr,
                             mode, point) == 0U) {
+    if (diagnostic) {
+      std::fprintf(stderr, "styled-control end=background-paint=%ld\n",
+                   static_cast<long>(paint));
+      std::fflush(stderr);
+    }
     return;
+  }
+
+  if (diagnostic) {
+    std::fprintf(stderr, "styled-control stage=content style-kind=%ld\n",
+                 static_cast<long>(style & 0x1f));
+    std::fflush(stderr);
   }
 
   switch (style & 0x1f) {
@@ -267,10 +306,22 @@ void __cdecl draw_window_styled_control(
       auto* const global_state = reinterpret_cast<const void*>(
           static_cast<std::uintptr_t>(0x00492e20U));
       if (!hooks.global_predicate(global_state)) {
+        if (diagnostic) {
+          std::fprintf(stderr, "styled-control stage=caption-default\n");
+          std::fflush(stderr);
+        }
         hooks.draw_caption_text(device_context, window, format, secondary_color,
                                 nullptr, nullptr, 0);
       } else {
         const auto system_color = hooks.get_system_color(0x0f);
+        if (diagnostic) {
+          std::fprintf(stderr,
+                       "styled-control stage=caption-global color=%08lx "
+                       "system=%08lx\n",
+                       static_cast<unsigned long>(primary_color),
+                       static_cast<unsigned long>(system_color));
+          std::fflush(stderr);
+        }
         hooks.draw_caption_text(
             device_context, window, format, secondary_color, nullptr, nullptr,
             primary_color == system_color ? 1 : 0);
@@ -282,6 +333,10 @@ void __cdecl draw_window_styled_control(
   void* const region = hooks.create_rectangle_region(0, 0, 0, 0);
   (void)hooks.select_clip_region(device_context, region);
   (void)hooks.delete_object(region);
+  if (diagnostic) {
+    std::fprintf(stderr, "styled-control end=complete\n");
+    std::fflush(stderr);
+  }
 }
 
 }  // namespace caocao::native

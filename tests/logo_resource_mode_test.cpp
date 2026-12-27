@@ -22,6 +22,19 @@ int main() {
   check(vectors.size() == 17U, "expected seventeen logo mode vectors");
   if (vectors.size() != 17U) return 1;
 
+  std::array<std::uint8_t, 0x20> container{};
+  const std::uint32_t capacity = 0x20000U;
+  const std::uint32_t data = 0x12340000U;
+  std::memcpy(container.data() + 0x04, &capacity, sizeof(capacity));
+  std::memcpy(container.data() + 0x0C, &data, sizeof(data));
+  container[0x10] = 1U;
+  const auto locate_block =
+      caocao::native::logo_resource_mode_dependencies().locate_block;
+  check(locate_block != nullptr &&
+            locate_block(container.data(), 0x1ABC0U, 0U, 4U) ==
+                data + 0x1ABC0U,
+        "the default block lookup resolves container data pointers");
+
   const auto unchanged = run(vectors[0]);
   check(unchanged.find(" events= container=") != std::string::npos,
         "an unchanged zero mode performs no observable work");

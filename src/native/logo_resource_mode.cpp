@@ -3,10 +3,12 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/configuration_block_access.hpp>
 #include <caocao/native/lzss.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstdint>
 #include <cstring>
 
@@ -27,7 +29,8 @@ bool default_read_resource(void* holder, const char* path) noexcept {
 std::uint32_t default_locate_block(
     void* container, std::uint32_t offset, std::uint32_t first_index,
     std::uint32_t count) noexcept {
-  return block_slice_offset(container, offset, first_index, count);
+  return container_extent_pointer(
+      container, offset, first_index, count);
 }
 
 std::uint32_t default_decode_resource(
@@ -90,6 +93,17 @@ std::uint8_t __fastcall select_logo_resource_mode_with_hooks(
     const LogoResourceModeDependencies& hooks) noexcept {
   const auto requested_byte = static_cast<std::uint8_t>(requested_mode);
   const auto previous = *static_cast<const std::uint8_t*>(receiver);
+  const auto diagnostic = readable_runtime_trace_enabled() ||
+                          readable_native_diagnostic_enabled();
+  if (diagnostic) {
+    std::fprintf(stderr,
+                 "logo-mode begin receiver=%p requested=%02x previous=%02x "
+                 "update=%ld\n",
+                 receiver, static_cast<unsigned int>(requested_byte),
+                 static_cast<unsigned int>(previous),
+                 static_cast<long>(update_configuration));
+    std::fflush(stderr);
+  }
 
   std::uint32_t receiver_value = 0;
   std::memcpy(&receiver_value, receiver, sizeof(receiver_value));
@@ -98,20 +112,35 @@ std::uint8_t __fastcall select_logo_resource_mode_with_hooks(
     std::memcpy(receiver, &stored_value, sizeof(stored_value));
 
     if (stored_value < 4U) {
+      if (diagnostic) {
+        std::fprintf(stderr, "logo-mode stage=reload index=%02x\n",
+                     static_cast<unsigned int>(stored_value + 8U));
+        std::fflush(stderr);
+      }
       std::array<std::uint8_t, 0x100> holder;
       (void)hooks.clear_holder(holder.data());
+      if (diagnostic) std::fprintf(stderr, "logo-mode stage=holder-cleared\n");
       (void)hooks.read_resource(holder.data(), kLogoResourcePath);
+      if (diagnostic) std::fprintf(stderr, "logo-mode stage=resource-read\n");
       const auto block = hooks.locate_block(
           reinterpret_cast<void*>(
               static_cast<std::uintptr_t>(kLogoBlockContainer)),
           kLogoResourceBlockOffset, kLogoResourceFirstIndex,
           kLogoResourceCount);
+      if (diagnostic) {
+        std::fprintf(stderr, "logo-mode stage=block=%08x\n",
+                     static_cast<unsigned int>(block));
+        std::fflush(stderr);
+      }
       (void)hooks.decode_resource(
           holder.data(), static_cast<std::int32_t>(stored_value + 8U),
           reinterpret_cast<std::uint8_t*>(
               static_cast<std::uintptr_t>(block)));
+      if (diagnostic) std::fprintf(stderr, "logo-mode stage=decoded\n");
       (void)hooks.close_holder(holder.data());
+      if (diagnostic) std::fprintf(stderr, "logo-mode stage=holder-closed\n");
       (void)hooks.destroy_holder(holder.data());
+      if (diagnostic) std::fprintf(stderr, "logo-mode stage=holder-destroyed\n");
     }
   }
 
@@ -122,6 +151,12 @@ std::uint8_t __fastcall select_logo_resource_mode_with_hooks(
       hooks.write_configuration(
           kLogoConfigurationSelector, requested_byte);
     }
+  }
+
+  if (diagnostic) {
+    std::fprintf(stderr, "logo-mode end result=%02x\n",
+                 static_cast<unsigned int>(previous));
+    std::fflush(stderr);
   }
 
   return previous;

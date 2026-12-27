@@ -12,6 +12,7 @@ param(
     [switch] $ExerciseAttack,
     [switch] $ExerciseMovement,
     [switch] $ExerciseMovementCancel,
+    [switch] $ExerciseEnvironmentDialog,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
     [string] $EvidenceOutput
@@ -51,6 +52,7 @@ $gameProcessId = 0
 $gameProcess = $null
 $audioWatcherProcessId = 0
 $desktopName = $null
+$environmentDialogExercised = $false
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -395,6 +397,43 @@ try {
         $windows -match 'id=1027 class=Button .* visible=True'
     } 'the title menu')
     Write-Output 'runtime checkpoint: title menu ready'
+
+    if ($ExerciseEnvironmentDialog) {
+        $environmentOpen = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1058 `
+            -Message 0x00F5)
+        if (-not ($environmentOpen | Where-Object { $_ -match '^\d+$' })) {
+            throw ('environment-dialog command failed: ' +
+                ($environmentOpen -join '; '))
+        }
+        $environmentWindows = Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=2 class=Button .* visible=True'
+        } 'the environment dialog'
+        Write-Output 'runtime checkpoint: environment dialog ready'
+
+        $environmentCancel = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 2 `
+            -Message 0x00F5)
+        if (-not ($environmentCancel | Where-Object { $_ -match '^\d+$' })) {
+            throw ('environment-dialog cancel failed: ' +
+                ($environmentCancel -join '; '))
+        }
+        $environmentReturn = Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=2 class=Button .* visible=True' -and
+                $windows -match 'id=1027 class=Button .* visible=True'
+        } 'the title menu after closing the environment dialog'
+        if ($environmentReturn -notmatch 'id=1027 class=Button .* visible=True') {
+            throw 'title menu did not return after the environment dialog closed'
+        }
+        $environmentDialogExercised = $true
+        Write-Output 'runtime checkpoint: environment dialog closed and title restored'
+    }
 
     $invokeLines = @(& $controlInvoker `
         -ProcessId $gameProcessId `
@@ -2541,6 +2580,7 @@ try {
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement
                 movementCancel = [bool] $ExerciseMovementCancel
+                environmentDialog = $environmentDialogExercised
             }
             storyClickLimit = $StoryClicks
             muteEnforced = $true

@@ -68,7 +68,18 @@ void default_show_error(const char* message) noexcept {
 }
 
 void default_open_kankyou() noexcept {
-  static_cast<void>(open_kankyou_dialog());
+  if (readable_runtime_trace_enabled() ||
+      readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "dialog-flow open-kankyou begin\n");
+    std::fflush(stderr);
+  }
+  const auto result = open_kankyou_dialog();
+  if (readable_runtime_trace_enabled() ||
+      readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr, "dialog-flow open-kankyou end result=%p\n",
+                 reinterpret_cast<void*>(result));
+    std::fflush(stderr);
+  }
 }
 
 DialogFlowDependencies current_dependencies = {
@@ -172,12 +183,28 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
       reinterpret_cast<void*>(kWindowState), nullptr, 0x12);
 
   for (;;) {
+    if (readable_runtime_trace_enabled() ||
+        readable_native_diagnostic_enabled()) {
+      std::fprintf(stderr,
+                   "dialog-flow start-menu begin selected=%lu status=%08x\n",
+                   static_cast<unsigned long>(state.selected_option),
+                   static_cast<unsigned int>(state.status_run_start_dialog_flow));
+      std::fflush(stderr);
+    }
     const auto entry = dialog_box_param_a_entry();
     if (entry != nullptr) {
       (void)entry(
           dialog_instance(), reinterpret_cast<const char*>(0xc1U),
           dialog_parent(),
           reinterpret_cast<void*>(0x0041c069U), 0);
+    }
+    if (readable_runtime_trace_enabled() ||
+        readable_native_diagnostic_enabled()) {
+      std::fprintf(stderr,
+                   "dialog-flow start-menu end selected=%lu status=%08x\n",
+                   static_cast<unsigned long>(state.selected_option),
+                   static_cast<unsigned int>(state.status_run_start_dialog_flow));
+      std::fflush(stderr);
     }
 
     switch (state.selected_option) {

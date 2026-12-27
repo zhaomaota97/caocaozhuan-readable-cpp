@@ -4,7 +4,9 @@
 #include <caocao/native/dialog_flow.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_lookup_tables.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/resource_bridge_wrappers.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/trivial_calls.hpp>
 #include <caocao/native/window_control_helpers.hpp>
@@ -19,6 +21,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -119,8 +122,15 @@ std::uint8_t __fastcall system_apply_mode(
 
 std::intptr_t __cdecl system_item_descriptor(
     std::uint32_t selector) noexcept {
-  return static_cast<std::intptr_t>(
-      initialization_block_pointer_offset(selector));
+  const auto offset = initialization_block_pointer_offset(selector);
+  // The recovered function returns an address in the canonical native image,
+  // while the differential-tested table helper intentionally returns its
+  // module-relative value. ComboBox receives this result as an LPARAM string
+  // pointer, so the host boundary must restore the image base.
+  const auto address = native_image_is_mapped()
+                           ? std::uintptr_t{0x00400000U} + offset
+                           : std::uintptr_t{offset};
+  return static_cast<std::intptr_t>(address);
 }
 
 void __cdecl system_store_selection(std::uint32_t selection) noexcept {
@@ -193,6 +203,16 @@ void reset_configuration_window_dependencies() noexcept {
 std::intptr_t __stdcall configuration_window_procedure(
     void* parent, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
+  if (readable_runtime_trace_enabled() ||
+      readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr,
+                 "configuration-window message=%04lx wparam=%08lx "
+                 "lparam=%08lx\n",
+                 static_cast<unsigned long>(message),
+                 static_cast<unsigned long>(wparam),
+                 static_cast<unsigned long>(lparam));
+    std::fflush(stderr);
+  }
   return dispatch_configuration_window_message(
       parent, message, wparam, lparam, dependencies);
 }
@@ -251,11 +271,34 @@ std::intptr_t __stdcall dispatch_configuration_window_message(
       return 0;
     }
     case 0x0136U: {
+      const auto diagnostic = readable_runtime_trace_enabled() ||
+                              readable_native_diagnostic_enabled();
+      if (diagnostic) {
+        std::fprintf(stderr,
+                     "configuration-window stage=border-begin dc=%p window=%p\n",
+                     reinterpret_cast<void*>(wparam),
+                     reinterpret_cast<void*>(lparam));
+        std::fflush(stderr);
+      }
       const auto previous = apply_requested_mode(parent, hooks);
+      if (diagnostic) {
+        std::fprintf(stderr,
+                     "configuration-window stage=border-mode previous=%02x\n",
+                     static_cast<unsigned int>(previous));
+        std::fflush(stderr);
+      }
       hooks.draw_border_configuration_window_dependencies(
           reinterpret_cast<void*>(wparam), reinterpret_cast<void*>(lparam),
           1, nullptr);
+      if (diagnostic) {
+        std::fprintf(stderr, "configuration-window stage=border-drawn\n");
+        std::fflush(stderr);
+      }
       restore_mode(previous, hooks);
+      if (diagnostic) {
+        std::fprintf(stderr, "configuration-window stage=border-restored\n");
+        std::fflush(stderr);
+      }
       return 0;
     }
     case 0x0135U: {

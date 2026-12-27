@@ -77,11 +77,27 @@ T native_global(std::uintptr_t address) noexcept {
 std::intptr_t __stdcall readable_dialog_box_param_a(
     void* instance, const char* template_name, void* parent,
     void* procedure, std::intptr_t parameter) noexcept {
-  return ::DialogBoxParamA(
+  const auto trace = readable_runtime_trace || readable_native_diagnostic;
+  if (trace) {
+    std::fprintf(stderr,
+                 "readable-dialog-box begin instance=%p template=%p "
+                 "parent=%p procedure=%p parameter=%ld\n",
+                 instance, template_name, parent, procedure,
+                 static_cast<long>(parameter));
+    std::fflush(stderr);
+  }
+  const auto result = ::DialogBoxParamA(
       static_cast<HINSTANCE>(instance), template_name,
       static_cast<HWND>(parent),
       static_cast<DLGPROC>(resolve_readable_dialog_procedure(procedure)),
       static_cast<LPARAM>(parameter));
+  if (trace) {
+    std::fprintf(stderr, "readable-dialog-box end result=%p error=%lu\n",
+                 reinterpret_cast<void*>(result),
+                 static_cast<unsigned long>(::GetLastError()));
+    std::fflush(stderr);
+  }
+  return result;
 }
 
 std::intptr_t __stdcall readable_create_dialog_param_a(

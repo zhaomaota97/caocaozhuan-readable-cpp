@@ -1,0 +1,28 @@
+{
+    "schemaVersion":  1,
+    "suite":  "code-only-runtime",
+    "result":  "pass",
+    "runtimeOutcome":  "reached the first stage",
+    "recordedAtUtc":  "2026-12-27T12:57:25.5807935Z",
+    "sourceRevision":  "26d1666f4ffa3f6c71dceb44967122766e2de63f",
+    "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+    "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+    "traceFile":  "build-win32/background-logs/d917c7dec3ff4716b2d56e27193ea7e9.hidden-stderr.log",
+    "traceSha256":  "9123ff73fe6e704f6601d47d197be186c9361a520759da9cae93f4bd9f394212",
+    "exercise":  {
+                     "story":  false,
+                     "storyChoice":  false,
+                     "unitAction":  false,
+                     "attack":  false,
+                     "movement":  false,
+                     "movementCancel":  false,
+                     "environmentDialog":  true
+                 },
+    "storyClickLimit":  240,
+    "muteEnforced":  true,
+    "nativeExecutableSectionsReadOnly":  true,
+    "tracingStable":  true,
+    "audioSessionAbsentOrMuted":  true,
+    "musicHelperStarted":  false
+}
