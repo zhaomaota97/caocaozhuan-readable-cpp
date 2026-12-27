@@ -99,6 +99,11 @@ public static class CaoCaoWindowAudit {
     [DllImport("user32.dll")]
     private static extern IntPtr GetDlgCtrlID(IntPtr window);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SendMessageTimeout(
+        IntPtr window, uint message, UIntPtr wParam, IntPtr lParam,
+        uint flags, uint timeout, out UIntPtr result);
+
     private static string Text(IntPtr window) {
         var text = new StringBuilder(2048);
         GetWindowText(window, text, text.Capacity);
@@ -109,6 +114,19 @@ public static class CaoCaoWindowAudit {
         var text = new StringBuilder(512);
         GetClassName(window, text, text.Capacity);
         return text.ToString();
+    }
+
+    private static long ListItemCount(IntPtr window, string className) {
+        var listClass = new string(new[] {
+            'S', 'y', 's', 'L', 'i', 's', 't', 'V', 'i', 'e', 'w', '3', '2' });
+        if (!String.Equals(className, listClass, StringComparison.Ordinal)) {
+            return -1;
+        }
+        UIntPtr result;
+        IntPtr sent = SendMessageTimeout(
+            window, 0x1004, UIntPtr.Zero, IntPtr.Zero,
+            0x0002, 1000, out result);
+        return sent == IntPtr.Zero ? -1 : (long) result.ToUInt64();
     }
 
     public static string[] Audit(uint processId, string desktopPrefix) {
@@ -162,16 +180,18 @@ public static class CaoCaoWindowAudit {
                             delegate(IntPtr child, IntPtr unusedChild) {
                                 Rect childRect;
                                 GetWindowRect(child, out childRect);
+                                string childClass = ClassName(child);
                                 lines.Add(String.Format(
-                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8} proc={11:x8}",
+                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8} proc={11:x8} items={12}",
                                     child, GetDlgCtrlID(child),
-                                    ClassName(child), Text(child),
+                                    childClass, Text(child),
                                     IsWindowVisible(child),
                                     childRect.Left, childRect.Top,
                                     childRect.Right, childRect.Bottom,
                                     GetWindowLong(child, -16),
                                     GetWindowLong(child, -20),
-                                    GetWindowLong(child, -4)));
+                                    GetWindowLong(child, -4),
+                                    ListItemCount(child, childClass)));
                                 return true;
                             }, IntPtr.Zero);
                     }

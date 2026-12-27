@@ -13,6 +13,7 @@ param(
     [switch] $ExerciseMovement,
     [switch] $ExerciseMovementCancel,
     [switch] $ExerciseEnvironmentDialog,
+    [switch] $ExerciseLoadProgressDialog,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
     [string] $EvidenceOutput
@@ -53,6 +54,7 @@ $gameProcess = $null
 $audioWatcherProcessId = 0
 $desktopName = $null
 $environmentDialogExercised = $false
+$loadProgressDialogExercised = $false
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -433,6 +435,43 @@ try {
         }
         $environmentDialogExercised = $true
         Write-Output 'runtime checkpoint: environment dialog closed and title restored'
+    }
+
+    if ($ExerciseLoadProgressDialog) {
+        $loadOpen = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1028 `
+            -Message 0x00F5)
+        if (-not ($loadOpen | Where-Object { $_ -match '^\d+$' })) {
+            throw ('load-progress command failed: ' + ($loadOpen -join '; '))
+        }
+        $loadWindows = Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'id=2 class=Button .* visible=True'
+        } 'the load-progress dialog'
+        if ($loadWindows -notmatch
+                'id=1487[^\r\n]*items=10') {
+            throw 'load-progress dialog did not expose 10 list rows'
+        }
+        Write-Output 'runtime checkpoint: load-progress dialog exposed 10 rows'
+
+        $loadCancel = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 2 `
+            -Message 0x00F5)
+        if (-not ($loadCancel | Where-Object { $_ -match '^\d+$' })) {
+            throw ('load-progress cancel failed: ' + ($loadCancel -join '; '))
+        }
+        $loadReturn = Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'id=1027 class=Button .* visible=True'
+        } 'the title menu after closing the load-progress dialog'
+        $loadProgressDialogExercised = $true
+        Write-Output 'runtime checkpoint: load-progress dialog closed and title restored'
     }
 
     $invokeLines = @(& $controlInvoker `
@@ -2581,6 +2620,7 @@ try {
                 movement = [bool] $ExerciseMovement
                 movementCancel = [bool] $ExerciseMovementCancel
                 environmentDialog = $environmentDialogExercised
+                loadProgressDialog = $loadProgressDialogExercised
             }
             storyClickLimit = $StoryClicks
             muteEnforced = $true
