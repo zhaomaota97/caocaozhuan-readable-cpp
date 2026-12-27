@@ -12,6 +12,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/item_card_overlay.hpp>
 #include <caocao/native/memory_copy.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
@@ -22,6 +23,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -667,6 +669,20 @@ void __fastcall animate_action_unit_frames(
         break;
     }
 
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(
+          stderr,
+          "battle-action-frame actor=%lu selected=%lu frame=%lu "
+          "actor-cell=%ld,%ld selected-cell=%ld,%ld\n",
+          static_cast<unsigned long>(actor),
+          static_cast<unsigned long>(selected),
+          static_cast<unsigned long>(frame),
+          static_cast<long>(actor_cell_x),
+          static_cast<long>(actor_cell_y),
+          static_cast<long>(selected_cell_x),
+          static_cast<long>(selected_cell_y));
+      std::fflush(stderr);
+    }
     hooks.set_deadline(
         reinterpret_cast<void*>(kTimingState), nullptr, 1U);
     hooks.wait_animate_action_unit_frames();

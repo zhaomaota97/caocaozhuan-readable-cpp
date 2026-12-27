@@ -1652,6 +1652,18 @@ try {
                     if ($attackHoverAfterAccept -le $attackHoverBefore) {
                         throw 'attack sequence did not publish its native hover wait'
                     }
+                    $battleActionFramePattern =
+                        '(?m)^battle-action-frame actor=' +
+                        [string] $attackUnit +
+                        ' selected=' + [string] $attackTarget +
+                        ' frame=(?<frame>\d+) ' +
+                        'actor-cell=(?<actor_x>-?\d+),(?<actor_y>-?\d+) ' +
+                        'selected-cell=(?<selected_x>-?\d+),(?<selected_y>-?\d+)\r?$'
+                    $attackCardFramePattern =
+                        '(?m)^action-card-frame unit=' +
+                        [string] $attackTarget +
+                        ' mode=(?<mode>\d+) frame=(?<frame>\d+) ' +
+                        'attack=(?<attack>\d+) movement=(?<movement>\d+)\r?$'
                     Invoke-StoryMouseClick `
                         -X $attackEnemyPosition.X `
                         -Y $attackEnemyPosition.Y `
@@ -1712,6 +1724,91 @@ try {
                             $damageBeforeValue, $damageAfterValue)
                     }
 
+                    $allBattleActionFrames = [regex]::Matches(
+                        $attackTraceAfter, $battleActionFramePattern)
+                    $attackAnimation = $null
+                    for ($frameStart = 0;
+                            $frameStart -le $allBattleActionFrames.Count - 27;
+                            ++$frameStart) {
+                        $candidateFrames = @(
+                            $allBattleActionFrames[
+                                $frameStart..($frameStart + 26)])
+                        $sequential = $true
+                        for ($frameOffset = 0; $frameOffset -lt 27;
+                                ++$frameOffset) {
+                            if ([int] $candidateFrames[$frameOffset].
+                                    Groups['frame'].Value -ne $frameOffset) {
+                                $sequential = $false
+                                break
+                            }
+                        }
+                        if (-not $sequential) { continue }
+                        $selectedCells = @(
+                            $candidateFrames | ForEach-Object {
+                                '{0},{1}' -f
+                                    $_.Groups['selected_x'].Value,
+                                    $_.Groups['selected_y'].Value
+                            } | Sort-Object -Unique)
+                        $actorCells = @(
+                            $candidateFrames | ForEach-Object {
+                                '{0},{1}' -f
+                                    $_.Groups['actor_x'].Value,
+                                    $_.Groups['actor_y'].Value
+                            } | Sort-Object -Unique)
+                        if ($selectedCells.Count -ne 1 -or
+                                $actorCells.Count -ne 1) {
+                            continue
+                        }
+                        $attackAnimation = [pscustomobject] @{
+                            Frames = $candidateFrames
+                            SelectedCell = $selectedCells[0]
+                            ActorCell = $actorCells[0]
+                        }
+                    }
+                    if ($null -eq $attackAnimation) {
+                        throw ('attack did not execute 27 stable battle-animation ' +
+                            'frames for unit {0} against unit {1}' -f
+                            $attackUnit, $attackTarget)
+                    }
+
+                    $allAttackCardFrames = [regex]::Matches(
+                        $attackTraceAfter, $attackCardFramePattern)
+                    $attackCardAnimation = $null
+                    for ($cardStart = 0;
+                            $cardStart -le $allAttackCardFrames.Count - 5;
+                            ++$cardStart) {
+                        $candidateCards = @(
+                            $allAttackCardFrames[
+                                $cardStart..($cardStart + 4)])
+                        $cardSequence = [pscustomobject] @{
+                            Frames = $candidateCards
+                            FinalAttack = [uint32] $candidateCards[4].
+                                Groups['attack'].Value
+                        }
+                        $expectedFrame = 4
+                        $previousAttack = [uint32]::MaxValue
+                        $validCard = $true
+                        foreach ($cardFrame in $candidateCards) {
+                            $frameValue = [int] $cardFrame.Groups['frame'].Value
+                            $attackValue = [uint32] $cardFrame.Groups['attack'].Value
+                            if ($frameValue -ne $expectedFrame -or
+                                    $attackValue -gt $previousAttack) {
+                                $validCard = $false
+                                break
+                            }
+                            $previousAttack = $attackValue
+                            $expectedFrame = $expectedFrame - 1
+                        }
+                        if ($validCard -and
+                                $cardSequence.FinalAttack -eq $damageAfterValue) {
+                            $attackCardAnimation = $cardSequence
+                        }
+                    }
+                    if ($null -eq $attackCardAnimation) {
+                        throw ('attack did not execute a five-frame HP settlement ' +
+                            'ending at {0}' -f $damageAfterValue)
+                    }
+
                     $attackMenuDeadline = (Get-Date).AddSeconds(60)
                     do {
                         Start-Sleep -Milliseconds 100
@@ -1734,12 +1831,14 @@ try {
                             $attackHoverAfter -le $attackHoverBefore) {
                         throw 'battle input loop did not resume after the attack'
                     }
-                    Write-Output (('attack checkpoint: unit={0} {1},{2}->{3},{4} attacked unit={5} at {6},{7}; HP {8}->{9}') -f
+                    Write-Output (('attack checkpoint: unit={0} {1},{2}->{3},{4} attacked unit={5} at {6},{7}; HP {8}->{9}; action-frames={10} defender-cell={11} settlement-frames={12}') -f
                         $attackUnit, $attackStart.X, $attackStart.Y,
                         $attackDestination.X, $attackDestination.Y,
                         $attackTarget, $attackEnemyPosition.X,
                         $attackEnemyPosition.Y, $damageBeforeValue,
-                        $damageAfterValue)
+                        $damageAfterValue, $attackAnimation.Frames.Count,
+                        $attackAnimation.SelectedCell,
+                        $attackCardAnimation.Frames.Count)
                 } elseif ($ExerciseMovement) {
                     # A friendly unit starts selected only after the battle loop
                     # is active again. Click the sprite, then a visible adjacent

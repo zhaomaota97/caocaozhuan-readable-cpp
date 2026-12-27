@@ -151,6 +151,16 @@ position to return to the saved origin, and the battle input loop to resume.
 This catches cancellation that closes the menu but leaves the unit at the
 temporary destination or fails to restore its native record.
 
+Add `-ExerciseAttack` with the unit-action options to execute a real attack
+against a rendered enemy. After moving beside the target, the gate clicks the
+native attack command and enemy cell. It parses the native 27-frame battle
+animation and requires the defender's cell to remain fixed throughout it. It
+then requires the five-frame damage-card sequence to reach exactly the
+post-settlement HP value. This proves that the selected attack reaches both the
+recovered animation and damage resolvers, and fails if the defender moves
+during the action, the HP animation is skipped, the menu closes without
+applying damage, or the battle loop does not resume.
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.

@@ -12,6 +12,7 @@
 #include <caocao/native/map_region_configure.hpp>
 #include <caocao/native/map_selection_clamp.hpp>
 #include <caocao/native/native_forwarders.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/text_formatting.hpp>
@@ -22,6 +23,7 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstring>
+#include <cstdio>
 #include <bit>
 
 namespace caocao::native {
@@ -403,16 +405,32 @@ void __cdecl draw_action_unit_card(
           reinterpret_cast<const std::uint8_t*>(
               static_cast<std::uintptr_t>(bitmap)));
       const auto tick = static_cast<std::uint32_t>(frame);
+      const auto rendered_attack =
+          hooks.attack_value(unit, nullptr) -
+          static_cast<std::uint32_t>(attack_delta) +
+          attack_quarter * tick;
       hooks.render_gauge(
           0U, x * 8 + 0x28, y + 0x20, action,
-          hooks.attack_value(unit, nullptr) -
-              static_cast<std::uint32_t>(attack_delta) +
-              attack_quarter * tick);
+          rendered_attack);
+      const auto rendered_movement =
+          hooks.movement_value(unit, nullptr) -
+          static_cast<std::uint32_t>(movement_delta) +
+          movement_quarter * tick;
       hooks.render_gauge(
           1U, x * 8 + 0x28, y + 0x38, action,
-          hooks.movement_value(unit, nullptr) -
-              static_cast<std::uint32_t>(movement_delta) +
-              movement_quarter * tick);
+          rendered_movement);
+      if (readable_runtime_trace_enabled()) {
+        std::fprintf(
+            stderr,
+            "action-card-frame unit=%lu mode=%lu frame=%ld attack=%lu "
+            "movement=%lu\n",
+            static_cast<unsigned long>(unit_index),
+            static_cast<unsigned long>(mode),
+            static_cast<long>(frame),
+            static_cast<unsigned long>(rendered_attack),
+            static_cast<unsigned long>(rendered_movement));
+        std::fflush(stderr);
+      }
       hooks.release_frame();
     }
   }
