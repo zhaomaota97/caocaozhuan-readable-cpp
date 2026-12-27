@@ -11,6 +11,7 @@ param(
     [switch] $ExerciseUnitAction,
     [switch] $ExerciseAttack,
     [switch] $ExerciseMovement,
+    [switch] $ExerciseMovementCancel,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240
 )
@@ -34,6 +35,9 @@ if ($ExerciseUnitAction -and -not $ExerciseStory) {
 }
 if ($ExerciseMovement -and -not $ExerciseUnitAction) {
     throw 'ExerciseMovement requires ExerciseUnitAction'
+}
+if ($ExerciseMovementCancel -and -not $ExerciseMovement) {
+    throw 'ExerciseMovementCancel requires ExerciseMovement'
 }
 if ($ExerciseAttack -and -not $ExerciseUnitAction) {
     throw 'ExerciseAttack requires ExerciseUnitAction'
@@ -2000,6 +2004,102 @@ try {
                         $movementUnit, $movementStart.X, $movementStart.Y,
                         $movementDestination.X, $movementDestination.Y)
 
+                    if ($env:CAOCAO_GATE_PAUSE_AFTER_MOVEMENT_MENU) {
+                        $movementPauseSeconds = [int](
+                            $env:CAOCAO_GATE_PAUSE_AFTER_MOVEMENT_MENU)
+                        Write-Output (('movement post-arrival pause: unit={0} ' +
+                            'destination={1},{2} pid={3} desktop={4} seconds={5}') -f
+                            $movementUnit, $movementDestination.X,
+                            $movementDestination.Y, $gameProcessId,
+                            $desktopName, $movementPauseSeconds)
+                        Write-Output (Get-GameWindows)
+                        Start-Sleep -Seconds $movementPauseSeconds
+                    }
+
+                    if ($ExerciseMovementCancel) {
+                        $cancelTraceBefore = Get-RuntimeTraceText
+                        $cancelInputBefore = ([regex]::Matches(
+                            $cancelTraceBefore,
+                            'selected-unit-action input=255')).Count
+                        $cancelRenderBefore = ([regex]::Matches(
+                            $cancelTraceBefore, 'render-map-unit ')).Count
+                        $cancelHoverBefore = ([regex]::Matches(
+                            $cancelTraceBefore,
+                            'hover-wait phase=begin')).Count
+
+                        # Resource 0x117 contains the native IDCANCEL button
+                        # (control 2). Its command path must end the modal with
+                        # 0xFF, which drives selected-unit-action's restoration
+                        # branch.
+                        $movementCancelPosition =
+                            ((10 -band 0xffff) -shl 16) -bor
+                                (40 -band 0xffff)
+                        $cancelLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 2 `
+                            -WindowMatchControlId 1287 `
+                            -LParam $movementCancelPosition `
+                            -LeftClick `
+                            -Post `
+                            -Activate)
+                        if (-not ($cancelLines |
+                                Where-Object { $_ -eq 'sent' })) {
+                            throw ('movement cancel action failed: ' +
+                                ($cancelLines -join '; '))
+                        }
+                        $cancelDeadline = (Get-Date).AddSeconds(15)
+                        $cancelInputObserved = $false
+                        do {
+                            Start-Sleep -Milliseconds 100
+                            $cancelTrace = Get-RuntimeTraceText
+                            $cancelInputAfter = ([regex]::Matches(
+                                $cancelTrace,
+                                'selected-unit-action input=255')).Count
+                            $cancelWindows = Get-GameWindows
+                            if ($cancelInputAfter -gt $cancelInputBefore -and
+                                    $cancelWindows -notmatch
+                                        'id=1287 class=Button .* visible=True') {
+                                $cancelInputObserved = $true
+                                break
+                            }
+                        } while ((Get-Date) -lt $cancelDeadline)
+                        if (-not $cancelInputObserved) {
+                            Write-Output $cancelWindows
+                            throw ('movement cancellation did not reach the ' +
+                                'native 0xFF input branch')
+                        }
+
+                        $cancelTraceAfter = Get-RuntimeTraceText
+                        $restoredPositions = Get-LatestRenderedUnitPositions
+                        if (-not $restoredPositions.ContainsKey($movementUnit)) {
+                            throw ('cancelled unit {0} disappeared from the map' -f
+                                $movementUnit)
+                        }
+                        $restoredPosition = $restoredPositions[$movementUnit]
+                        if ($restoredPosition.X -ne $movementStart.X -or
+                                $restoredPosition.Y -ne $movementStart.Y) {
+                            throw ('cancelled unit {0} did not return to {1},{2}; ' +
+                                'latest render was {3},{4}' -f
+                                $movementUnit, $movementStart.X,
+                                $movementStart.Y, $restoredPosition.X,
+                                $restoredPosition.Y)
+                        }
+                        $cancelRenderAfter = ([regex]::Matches(
+                            $cancelTraceAfter, 'render-map-unit ')).Count
+                        $cancelHoverAfter = ([regex]::Matches(
+                            $cancelTraceAfter,
+                            'hover-wait phase=begin')).Count
+                        if ($cancelRenderAfter -le $cancelRenderBefore -and
+                                $cancelHoverAfter -le $cancelHoverBefore) {
+                            throw 'battle input loop did not resume after movement cancellation'
+                        }
+                        Write-Output (('movement cancel checkpoint: unit={0} ' +
+                            'destination={1},{2} restored={3},{4}') -f
+                            $movementUnit, $movementDestination.X,
+                            $movementDestination.Y, $movementStart.X,
+                            $movementStart.Y)
+                    } else {
                     $movementActionPosition = ((10 -band 0xffff) -shl 16) -bor
                         (40 -band 0xffff)
                     $movementWaitLines = @(& $controlInvoker `
@@ -2030,6 +2130,7 @@ try {
                         throw 'movement destination action menu did not close'
                     }
                     Write-Output 'movement checkpoint: destination wait accepted'
+                    }
                 }
             } else {
                 $renderedPositions = @{}
@@ -2179,6 +2280,8 @@ try {
 
     $runtimePath = if ($ExerciseAttack) {
         'completed the first-stage story, enemy round, friendly movement and native attack'
+    } elseif ($ExerciseMovementCancel) {
+        'completed the first-stage story, enemy round, friendly movement and native cancellation restoration'
     } elseif ($ExerciseMovement) {
         'completed the first-stage story, unit wait, enemy round and friendly movement'
     } elseif ($ExerciseUnitAction) {

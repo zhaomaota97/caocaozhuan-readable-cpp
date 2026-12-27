@@ -140,6 +140,14 @@ then requires the destination action menu. It selects the native wait command
 to return to the battle loop. This catches movement that teleports, opens the
 action menu before arrival, or fails to resume after the destination command.
 
+Add `-ExerciseMovementCancel` with `-ExerciseMovement` to verify the reverse
+movement path. After the unit reaches its destination, the gate clicks the
+native `IDCANCEL` control in action-menu resource `0x117`. It requires the
+native `0xFF` input result, the action menu to close, the latest rendered
+position to return to the saved origin, and the battle input loop to resume.
+This catches cancellation that closes the menu but leaves the unit at the
+temporary destination or fails to restore its native record.
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.
