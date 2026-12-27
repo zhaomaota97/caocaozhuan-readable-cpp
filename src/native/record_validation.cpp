@@ -62,7 +62,7 @@ std::uint8_t __fastcall default_direction_entry(
 
 std::uint8_t __fastcall default_triple_byte(
     const void* record, void*, std::uint32_t index) noexcept {
-  return record_triple_2f(static_cast<const std::uint8_t*>(record), index);
+  return record_triple_2e(static_cast<const std::uint8_t*>(record), index);
 }
 
 std::uint8_t __fastcall default_entry_byte_11(

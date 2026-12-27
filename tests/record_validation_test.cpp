@@ -166,6 +166,22 @@ int main() {
   check(record_has_marker(record.data(), nullptr, 0x20) == 0);
   check(record_marker_value(record.data(), nullptr, 0x20) == 0);
 
+  // FUN_004065F0 reads action-record marker IDs from the three-byte
+  // slots at +0x2E, not the adjacent +0x2F fields used by other readers.
+  reset_record_validation_dependencies();
+  const auto default_triple = record_validation_dependencies().triple_byte;
+  install();
+  record_validation_dependencies().triple_byte = default_triple;
+  record.fill(0xFF);
+  record[0x2E] = 0x02;
+  record[0x2F] = 0x03;
+  fixture.entries[2] = {0, 0x20, 0, 0, 1};
+  fixture.entries[3] = {0, 0, 0, 0, 1};
+  check(record_has_marker(record.data(), nullptr, 0x20) == 1);
+  record[0x2E] = 0x03;
+  record[0x2F] = 0x02;
+  check(record_has_marker(record.data(), nullptr, 0x20) == 0);
+
   fixture = Fixture{};
   record.fill(0);
   fixture.direction = 1;
