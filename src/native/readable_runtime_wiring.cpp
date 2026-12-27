@@ -27,6 +27,8 @@
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
 #include <caocao/native/startup_scene_sequences.hpp>
+#include <caocao/native/text_dialog_confirmation.hpp>
+#include <caocao/native/text_dialog_save_load.hpp>
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/dialog_flow.hpp>
 #include <caocao/native/dialog_tracking_procedures.hpp>
@@ -414,6 +416,10 @@ bool readable_native_diagnostic_enabled() noexcept {
 void install_readable_runtime_dependencies() noexcept {
   set_dialog_box_param_a_entry(&readable_dialog_box_param_a);
   set_create_dialog_param_a_entry(&readable_create_dialog_param_a);
+
+  auto& confirmation = text_dialog_confirmation_dependencies();
+  confirmation.confirm_mode_zero = &load_text_dialog_progress;
+  confirmation.confirm_mode_nonzero = &save_text_dialog_progress;
 
   set_lzss_open_entry(&open_lzss_file);
   set_lzss_read_entry(&read_lzss_file);
