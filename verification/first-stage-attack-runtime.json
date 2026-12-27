@@ -1,0 +1,27 @@
+{
+    "schemaVersion":  1,
+    "suite":  "code-only-runtime",
+    "result":  "pass",
+    "runtimeOutcome":  "completed the first-stage story, enemy round, friendly movement and native attack",
+    "recordedAtUtc":  "2026-12-27T12:07:21.8712477Z",
+    "sourceRevision":  "1a406b595cc5479c5c3337b9577005f516d83261",
+    "executableSha256":  "2eac20454828845240b928bc2337ef14843f6cf1b4b9363854d723e753b47e68",
+    "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+    "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+    "traceFile":  "build-win32/background-logs/0b0c013f00b94edbb10ad87cb21ea310.hidden-stderr.log",
+    "traceSha256":  "c121d9b35cc218f8c857e52c94a4295ac98b23a40da3727a9c0c52179c23da2a",
+    "exercise":  {
+                     "story":  true,
+                     "storyChoice":  true,
+                     "unitAction":  true,
+                     "attack":  true,
+                     "movement":  false,
+                     "movementCancel":  false
+                 },
+    "storyClickLimit":  240,
+    "muteEnforced":  true,
+    "nativeExecutableSectionsReadOnly":  true,
+    "tracingStable":  true,
+    "audioSessionAbsentOrMuted":  true,
+    "musicHelperStarted":  false
+}
