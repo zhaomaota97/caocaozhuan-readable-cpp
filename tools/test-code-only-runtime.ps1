@@ -1531,6 +1531,18 @@ try {
                         $attackTraceAfterMove, 'render-map-unit ')).Count
                     $attackHoverBefore = ([regex]::Matches(
                         $attackTraceAfterMove, 'hover-wait phase=begin')).Count
+                    $attackBranchBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        ('(?m)^battle-action-branch actor=' +
+                            [string] $attackUnit + ' '))).Count
+                    $attackTintBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        ('(?m)^battle-action-tint actor=' +
+                            [string] $attackUnit + ' '))).Count
+                    $attackClassedHoldBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        ('(?m)^battle-action-classed-hold actor=' +
+                            [string] $attackUnit + ' '))).Count
 
                     $attackActionPosition = ((10 -band 0xffff) -shl 16) -bor
                         (40 -band 0xffff)
@@ -1770,6 +1782,41 @@ try {
                             'frames for unit {0} against unit {1}' -f
                             $attackUnit, $attackTarget)
                     }
+                    $attackBranchPattern =
+                        '(?m)^battle-action-branch actor=' +
+                        [string] $attackUnit +
+                        ' classed=(?<classed>[01]) special=(?<special>[01])\r?$'
+                    $attackBranchMatches = @(
+                        [regex]::Matches($attackTraceAfter, $attackBranchPattern))
+                    if ($attackBranchMatches.Count -le $attackBranchBefore) {
+                        throw 'attack did not publish its frame-8 action branch'
+                    }
+                    $attackBranch = $attackBranchMatches[
+                        $attackBranchMatches.Count - 1]
+                    $attackClassed = [int] $attackBranch.Groups['classed'].Value
+                    $attackSpecial = [int] $attackBranch.Groups['special'].Value
+                    if ($attackSpecial -ne 0) {
+                        $attackTintAfter = ([regex]::Matches(
+                            $attackTraceAfter,
+                            ('(?m)^battle-action-tint actor=' +
+                                [string] $attackUnit +
+                                ' frames=6\r?$'))).Count
+                        if ($attackTintAfter -le $attackTintBefore) {
+                            throw ('special attack branch did not execute ' +
+                                'the six tinted action frames')
+                        }
+                    }
+                    if ($attackClassed -ne 0) {
+                        $attackClassedHoldAfter = ([regex]::Matches(
+                            $attackTraceAfter,
+                            ('(?m)^battle-action-classed-hold actor=' +
+                                [string] $attackUnit +
+                                ' ticks=8\r?$'))).Count
+                        if ($attackClassedHoldAfter -le $attackClassedHoldBefore) {
+                            throw ('class-dependent attack branch did not ' +
+                                'execute its eight-tick hold')
+                        }
+                    }
 
                     $allAttackCardFrames = [regex]::Matches(
                         $attackTraceAfter, $attackCardFramePattern)
@@ -1831,14 +1878,16 @@ try {
                             $attackHoverAfter -le $attackHoverBefore) {
                         throw 'battle input loop did not resume after the attack'
                     }
-                    Write-Output (('attack checkpoint: unit={0} {1},{2}->{3},{4} attacked unit={5} at {6},{7}; HP {8}->{9}; action-frames={10} defender-cell={11} settlement-frames={12}') -f
+                    Write-Output (('attack checkpoint: unit={0} {1},{2}->{3},{4} attacked unit={5} at {6},{7}; HP {8}->{9}; action-frames={10} defender-cell={11} settlement-frames={12} branch={13} special={14}') -f
                         $attackUnit, $attackStart.X, $attackStart.Y,
                         $attackDestination.X, $attackDestination.Y,
                         $attackTarget, $attackEnemyPosition.X,
                         $attackEnemyPosition.Y, $damageBeforeValue,
                         $damageAfterValue, $attackAnimation.Frames.Count,
                         $attackAnimation.SelectedCell,
-                        $attackCardAnimation.Frames.Count)
+                        $attackCardAnimation.Frames.Count,
+                        $(if ($attackClassed -ne 0) { 'classed' } else { 'ordinary' }),
+                        $attackSpecial)
                 } elseif ($ExerciseMovement) {
                     # A friendly unit starts selected only after the battle loop
                     # is active again. Click the sprite, then a visible adjacent

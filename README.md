@@ -155,11 +155,15 @@ Add `-ExerciseAttack` with the unit-action options to execute a real attack
 against a rendered enemy. After moving beside the target, the gate clicks the
 native attack command and enemy cell. It parses the native 27-frame battle
 animation and requires the defender's cell to remain fixed throughout it. It
-then requires the five-frame damage-card sequence to reach exactly the
-post-settlement HP value. This proves that the selected attack reaches both the
-recovered animation and damage resolvers, and fails if the defender moves
-during the action, the HP animation is skipped, the menu closes without
-applying damage, or the battle loop does not resume.
+also requires the frame-8 ordinary/class-dependent branch selected by the
+attacker class; a special branch must execute all six tinted frames, while the
+class-dependent branch must execute its eight-tick hold. The gate then requires
+the five-frame damage-card sequence to reach exactly the post-settlement HP
+value. This proves that the selected attack reaches the recovered animation,
+death/retreat presentation and damage resolvers, and fails if the defender
+moves during the action, a required branch effect is skipped, the HP animation
+is skipped, the menu closes without applying damage, or the battle loop does
+not resume.
 
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the

@@ -357,8 +357,18 @@ void __fastcall animate_action_unit_frames(
             selected);
 
         const auto flag604 = load_u32(bytes, 0x604U);
-        if (hooks.actor_class_two_or_four(
-                actor_object, nullptr) == 0U) {
+        const auto class_two_or_four = hooks.actor_class_two_or_four(
+            actor_object, nullptr);
+        if (readable_runtime_trace_enabled()) {
+          std::fprintf(
+              stderr,
+              "battle-action-branch actor=%lu classed=%lu special=%lu\n",
+              static_cast<unsigned long>(actor),
+              static_cast<unsigned long>(class_two_or_four != 0U),
+              static_cast<unsigned long>(flag604 != 0U));
+          std::fflush(stderr);
+        }
+        if (class_two_or_four == 0U) {
           if (flag604 == 0U) {
             render_actor(
                 hooks, actor, actor_x - 8U,
@@ -387,6 +397,12 @@ void __fastcall animate_action_unit_frames(
                   pixel_coordinate(actor_cell_y_u, 0x30U), 0x40U, 0x40U,
                   scratch.data());
               hooks.release_frame();
+            }
+            if (readable_runtime_trace_enabled()) {
+              std::fprintf(stderr,
+                           "battle-action-tint actor=%lu frames=6\n",
+                           static_cast<unsigned long>(actor));
+              std::fflush(stderr);
             }
           }
           hooks.release_frame();
@@ -420,11 +436,23 @@ void __fastcall animate_action_unit_frames(
                   scratch.data());
               hooks.release_frame();
             }
+            if (readable_runtime_trace_enabled()) {
+              std::fprintf(stderr,
+                           "battle-action-tint actor=%lu frames=6\n",
+                           static_cast<unsigned long>(actor));
+              std::fflush(stderr);
+            }
           }
           hooks.release_frame();
           hooks.set_deadline(
               reinterpret_cast<void*>(kTimingState), nullptr, 8U);
           hooks.wait_animate_action_unit_frames();
+          if (readable_runtime_trace_enabled()) {
+            std::fprintf(stderr,
+                         "battle-action-classed-hold actor=%lu ticks=8\n",
+                         static_cast<unsigned long>(actor));
+            std::fflush(stderr);
+          }
         }
         break;
       }
