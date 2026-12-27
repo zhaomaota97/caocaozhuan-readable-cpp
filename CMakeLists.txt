@@ -570,6 +570,7 @@ add_library(caocao_core
   src/native/game_status.cpp
   src/native/game_time.cpp
   src/native/application_menu_extensions.cpp
+  src/native/unit_class_attack_editor.cpp
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
   src/native/campaign_transition_overlay.cpp
@@ -9908,6 +9909,12 @@ if(BUILD_TESTING)
   target_link_libraries(application_menu_extensions_test PRIVATE caocao_core)
   add_test(NAME application_menu_extensions
     COMMAND application_menu_extensions_test)
+
+  add_executable(unit_class_attack_editor_test
+    tests/unit_class_attack_editor_test.cpp)
+  target_link_libraries(unit_class_attack_editor_test PRIVATE caocao_core)
+  add_test(NAME unit_class_attack_editor
+    COMMAND unit_class_attack_editor_test)
 
   add_executable(win32_image_wrappers_test tests/win32_image_wrappers_test.cpp)
   target_link_libraries(win32_image_wrappers_test PRIVATE caocao_core)

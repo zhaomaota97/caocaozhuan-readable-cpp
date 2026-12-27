@@ -577,12 +577,132 @@ try {
             param($windows)
             $windows -match 'id=1027 class=Button .* visible=True'
         } 'the title menu after exercising speed commands')
+
+        $editorOpenLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0xC200 `
+            -Post)
+        if (-not ($editorOpenLines | Where-Object { "$_" -eq 'sent' })) {
+            throw ('unit-class editor command failed: ' +
+                ($editorOpenLines -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'class=CaocaoUnitClassEditor .*visible=True'
+        } 'the unit-class attack-range editor')
+
+        $editorListCountFile = Join-Path $root `
+            'build-win32\background-logs\editor-class-count.txt'
+        [void] (& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0xC201 `
+            -Message 0x018B `
+            -ResultFile $editorListCountFile `
+            -PrintResult)
+        $editorListCount = (Get-Content -LiteralPath $editorListCountFile `
+            -Raw).Trim()
+        if ($editorListCount -ne '53') {
+            throw ('unit-class editor did not contain 53 classes: ' +
+                $editorListCount)
+        }
+        $editorRangeCountFile = Join-Path $root `
+            'build-win32\background-logs\editor-range-count.txt'
+        [void] (& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0xC202 `
+            -Message 0x0146 `
+            -ResultFile $editorRangeCountFile `
+            -PrintResult)
+        $editorRangeCount = (Get-Content -LiteralPath $editorRangeCountFile `
+            -Raw).Trim()
+        if ($editorRangeCount -ne '16') {
+            throw ('unit-class editor did not contain 16 attack-range ' +
+                'shapes: ' + $editorRangeCount)
+        }
+
+        $selectClass = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0xC201 `
+            -Message 0x0186 `
+            -WParam 0)
+        if (-not ($selectClass | Where-Object { "$_" -eq 'sent' })) {
+            throw ('unit-class selection failed: ' + ($selectClass -join '; '))
+        }
+        $classChanged = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 0xC201 `
+            -Message 0x0111 `
+            -WParam 0x0001C201)
+        if (-not ($classChanged | Where-Object { "$_" -eq 'sent' })) {
+            throw ('unit-class selection notification failed: ' +
+                ($classChanged -join '; '))
+        }
+        $selectRange = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0xC202 `
+            -Message 0x014E `
+            -WParam 15)
+        if (-not ($selectRange | Where-Object { "$_" -eq 'sent' })) {
+            throw ('attack-range selection failed: ' +
+                ($selectRange -join '; '))
+        }
+        $rangeChanged = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 0xC201 `
+            -Message 0x0111 `
+            -WParam 0x0001C202)
+        if (-not ($rangeChanged | Where-Object { "$_" -eq 'sent' })) {
+            throw ('attack-range notification failed: ' +
+                ($rangeChanged -join '; '))
+        }
+        $applyEditor = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 0xC201 `
+            -Message 0x0111 `
+            -WParam 1)
+        if (-not ($applyEditor | Where-Object { "$_" -eq 'sent' })) {
+            throw ('unit-class editor apply failed: ' +
+                ($applyEditor -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            -not ($windows -match 'class=CaocaoUnitClassEditor .*visible=True')
+        } 'the unit-class editor to close')
+        $editorTrace = Get-RuntimeTraceText
+        if ($editorTrace -notmatch 'amext:editor:apply:53' -or
+            $editorTrace -notmatch 'amext:editor:class=0:range=15' -or
+            $editorTrace -notmatch 'amext:editor:close') {
+            throw ('unit-class editor did not apply and read back all 53 ' +
+                'class records')
+        }
+        Write-Output ('runtime checkpoint: unit-class editor applied ' +
+            'range 15 to class 0')
         $applicationMenuExtensionsExercised = $true
         $applicationMenuExtensionEvidence = [ordered] @{
             speedOptionCount = 5
             exercisedSpeeds = @(50, 100, 200, 300, 500)
             restoredSpeed = 100
             command = 'WM_COMMAND'
+            unitClassEditor = [ordered] @{
+                classCount = 53
+                attackRangeCount = 16
+                editedClass = 0
+                appliedAttackRange = 15
+            }
         }
         Write-Output 'runtime checkpoint: application menu extensions restored to 1x'
     }
@@ -3257,7 +3377,8 @@ try {
     } elseif ($ExerciseEnvironmentDialog) {
         'applied, reopened and restored the environment settings'
     } elseif ($ExerciseApplicationMenuExtensions) {
-        'exercised all five global speed commands and restored 1x'
+        'exercised all five global speed commands, edited a unit-class ' +
+            'attack range and restored 1x'
     } else {
         'reached the first stage'
     }

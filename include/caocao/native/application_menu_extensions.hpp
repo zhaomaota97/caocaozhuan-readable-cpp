@@ -9,6 +9,7 @@ constexpr std::uint32_t kGameSpeedNormalCommand = 0xc101U;
 constexpr std::uint32_t kGameSpeedDoubleCommand = 0xc102U;
 constexpr std::uint32_t kGameSpeedTripleCommand = 0xc103U;
 constexpr std::uint32_t kGameSpeedQuintupleCommand = 0xc104U;
+constexpr std::uint32_t kUnitClassEditorCommand = 0xc200U;
 
 // Readable-host menu extensions are disabled by default so differential
 // probes continue to observe the shipped menu exactly. The production host

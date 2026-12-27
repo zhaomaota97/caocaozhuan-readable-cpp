@@ -14,6 +14,7 @@ namespace {
 
 constexpr wchar_t kFunctionLabel[] = {'F', 0};
 constexpr wchar_t kSpeedLabel[] = {0x500d, 0x901f, 0};
+constexpr wchar_t kEditorLabel[] = {0x7f16, 0x8f91, 0x5668, 0};
 
 bool same_text(HMENU menu, UINT item, const wchar_t* expected) noexcept {
   wchar_t actual[32]{};
@@ -50,6 +51,15 @@ int main() {
   }
 
   append_application_menu_extensions(menu);
+  if (::GetMenuItemCount(menu) != 3) return 6;
+  if (!same_text(menu, 2U, kEditorLabel)) return 6;
+  const auto editor_menu = ::GetSubMenu(menu, 2);
+  if (editor_menu == nullptr || ::GetMenuItemCount(editor_menu) != 1 ||
+      ::GetMenuState(
+          editor_menu, caocao::native::kUnitClassEditorCommand,
+          MF_BYCOMMAND) == 0xffffffffU) {
+    return 6;
+  }
   if (::GetMenuItemCount(function_menu) != 5) return 6;
   if (!same_text(function_menu, 4U, kSpeedLabel)) return 7;
 

@@ -2,6 +2,7 @@
 
 #include <caocao/native/game_time.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
+#include <caocao/native/unit_class_attack_editor.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -23,6 +24,10 @@ constexpr wchar_t kDoubleSpeedLabel[] = {L'2', L'x', 0};
 constexpr wchar_t kTripleSpeedLabel[] = {L'3', L'x', 0};
 constexpr wchar_t kQuintupleSpeedLabel[] = {L'5', L'x', 0};
 constexpr wchar_t kSpeedLabel[] = {0x500d, 0x901f, 0};
+constexpr wchar_t kEditorLabel[] = {0x7f16, 0x8f91, 0x5668, 0};
+constexpr wchar_t kClassAttackRangeLabel[] = {
+    0x5175, 0x79cd, 0x653b, 0x51fb, 0x8303, 0x56f4,
+    L'.', L'.', L'.', 0};
 constexpr char kAppendTrace[] = {
     'a', 'm', 'e', 'x', 't', ':', 'a', 'p', 'p', 'e', 'n', 'd', ':', '5', 0};
 constexpr char kSpeed50Trace[] = {
@@ -35,6 +40,9 @@ constexpr char kSpeed300Trace[] = {
     'a', 'm', 'e', 'x', 't', ':', 's', 'p', 'e', 'e', 'd', ':', '3', '0', '0', 0};
 constexpr char kSpeed500Trace[] = {
     'a', 'm', 'e', 'x', 't', ':', 's', 'p', 'e', 'e', 'd', ':', '5', '0', '0', 0};
+constexpr char kEditorCommandTrace[] = {
+    'a', 'm', 'e', 'x', 't', ':', 'e', 'd', 'i', 't', 'o', 'r', ':',
+    'c', 'o', 'm', 'm', 'a', 'n', 'd', 0};
 
 bool menu_extensions_enabled = false;
 
@@ -123,6 +131,15 @@ void append_application_menu_extensions(void* menu_handle) noexcept {
       feature_menu, MF_POPUP,
       reinterpret_cast<UINT_PTR>(speed_menu),
       kSpeedLabel);
+
+  auto* const editor_menu = ::CreatePopupMenu();
+  if (editor_menu == nullptr) return;
+  (void)::AppendMenuW(
+      editor_menu, MF_STRING, kUnitClassEditorCommand,
+      kClassAttackRangeLabel);
+  (void)::AppendMenuW(
+      menu, MF_POPUP, reinterpret_cast<UINT_PTR>(editor_menu),
+      kEditorLabel);
   if (readable_runtime_trace_enabled()) {
     (void)std::fputs(kAppendTrace, stderr);
     (void)std::fputc(10, stderr);
@@ -138,9 +155,17 @@ void update_application_menu_extension_checks(void* menu_handle) noexcept {
 
 bool dispatch_application_menu_extension(
     void* game_window_handle, std::uint32_t command) noexcept {
-  if (!menu_extensions_enabled || !set_speed_from_command(command)) {
-    return false;
+  if (!menu_extensions_enabled) return false;
+  if (command == kUnitClassEditorCommand) {
+    if (readable_runtime_trace_enabled()) {
+      (void)std::fputs(kEditorCommandTrace, stderr);
+      (void)std::fputc(10, stderr);
+      (void)std::fflush(stderr);
+    }
+    show_unit_class_attack_editor(game_window_handle);
+    return true;
   }
+  if (!set_speed_from_command(command)) return false;
 
   auto* const game_window = static_cast<HWND>(game_window_handle);
   if (game_window != nullptr) {

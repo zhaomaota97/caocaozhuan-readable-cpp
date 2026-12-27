@@ -210,6 +210,15 @@ differential probes keep this extension disabled and continue to observe the
 shipped `APPMENU` unchanged. Exercise every speed and the restored `1x` state
 through the real main-window command path with:
 
+The separate top-level `编辑器` menu opens a `兵种攻击范围` editor. It reads
+the same live 53-row class table used by the recovered unit information panel
+and edits byte one of each 27-byte class record, the `HITAREA.E5` attack-range
+shape selector. All 16 shipped range shapes are selectable; changes are staged
+per class and applied together through `确定`. The production runtime gate
+opens the editor, verifies all 53 rows and 16 shapes, applies range 15 to class
+zero, closes the editor, and then proves that starting a new game still reaches
+the first stage.
+
 ```powershell
 .\tools\test-code-only-runtime.ps1 `
   -NativeDirectory 'C:\path\to\original\game' `
