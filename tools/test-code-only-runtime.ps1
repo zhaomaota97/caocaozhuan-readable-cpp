@@ -15,6 +15,7 @@ param(
     [switch] $ExerciseEnvironmentDialog,
     [switch] $ExerciseLoadProgressDialog,
     [switch] $ExerciseLoadGame,
+    [switch] $ExerciseSaveGame,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
     [string] $EvidenceOutput
@@ -24,12 +25,14 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $executablePath = (Resolve-Path -LiteralPath $Executable).Path
 $imagePath = (Resolve-Path -LiteralPath $Image).Path
-$nativeDirectoryPath = (Resolve-Path -LiteralPath $NativeDirectory).Path
+$sourceNativeDirectoryPath = (Resolve-Path -LiteralPath $NativeDirectory).Path
+$nativeDirectoryPath = $sourceNativeDirectoryPath
+$workingDirectoryPath = $root
+$sandboxRoot = $null
 $backgroundLauncher = Join-Path $PSScriptRoot 'run-desktop-background.ps1'
 $windowAudit = Join-Path $PSScriptRoot 'audit-hidden-windows.ps1'
 $controlInvoker = Join-Path $PSScriptRoot 'invoke-hidden-desktop-control.ps1'
 $audioMuter = Join-Path $PSScriptRoot 'mute-process-audio.ps1'
-$musicHelperPath = Join-Path $nativeDirectoryPath 'Mp3SERV.DAT'
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
     throw 'ExerciseStoryChoice requires ExerciseStory'
@@ -49,6 +52,21 @@ if ($ExerciseAttack -and -not $ExerciseUnitAction) {
 if ($ExerciseAttack -and $ExerciseMovement) {
     throw 'ExerciseAttack and ExerciseMovement are separate acceptance gates'
 }
+if ($ExerciseSaveGame -and -not $ExerciseLoadGame) {
+    throw 'ExerciseSaveGame requires ExerciseLoadGame'
+}
+if ($ExerciseSaveGame) {
+    $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
+    $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
+    [void] (New-Item -ItemType Directory -Path $sandboxBase -Force)
+    $sandboxRoot = Join-Path $sandboxBase ([guid]::NewGuid().ToString('N'))
+    $sandbox = & $sandboxCreator `
+        -SourceDirectory $sourceNativeDirectoryPath `
+        -DestinationRoot $sandboxRoot
+    $nativeDirectoryPath = $sandbox.NativeDirectory
+    $workingDirectoryPath = $sandbox.WorkingDirectory
+}
+$musicHelperPath = Join-Path $nativeDirectoryPath 'Mp3SERV.DAT'
 if ($ExerciseLoadGame -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
         $ExerciseMovement -or $ExerciseEnvironmentDialog -or
@@ -65,6 +83,7 @@ $environmentStateApplied = $false
 $environmentStateRestored = $false
 $loadProgressDialogExercised = $false
 $loadGameExercised = $false
+$saveGameExercised = $false
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -106,7 +125,7 @@ function Wait-ForGameState {
 try {
     $launchLines = & $backgroundLauncher `
         -Executable $executablePath `
-        -WorkingDirectory $root `
+        -WorkingDirectory $workingDirectoryPath `
         $imagePath `
         --native-dir $nativeDirectoryPath `
         --start `
@@ -672,6 +691,157 @@ try {
 
     if ($ExerciseLoadGame -and -not $loadGameExercised) {
         throw 'load-game gate completed without loading a save slot'
+    }
+
+    if ($ExerciseSaveGame) {
+        $saveSlotIndex = 0
+        $saveArtifactNames = @('Sv00d.e5s', 'Sv00e.e5s', 'Sv00s.e5s')
+        $saveArtifactsBefore = @{}
+        $sourceSaveArtifactsBefore = @{}
+        foreach ($artifactName in $saveArtifactNames) {
+            $workArtifact = Join-Path $nativeDirectoryPath $artifactName
+            $sourceArtifact = Join-Path $sourceNativeDirectoryPath $artifactName
+            if (-not (Test-Path -LiteralPath $workArtifact) -or
+                    -not (Test-Path -LiteralPath $sourceArtifact)) {
+                throw 'save round-trip artifact missing'
+            }
+            $saveArtifactsBefore[$artifactName] = [pscustomobject] @{
+                LastWriteTimeUtc = (Get-Item -LiteralPath $workArtifact).LastWriteTimeUtc
+                Sha256 = (Get-FileHash -LiteralPath $workArtifact -Algorithm SHA256).Hash
+            }
+            $sourceSaveArtifactsBefore[$artifactName] =
+                (Get-FileHash -LiteralPath $sourceArtifact -Algorithm SHA256).Hash
+        }
+        $saveCommand = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0x0065 `
+            -Post)
+        if (-not ($saveCommand | Where-Object { $_ -eq 'sent' })) {
+            throw 'save-progress command failed'
+        }
+        $saveWindows = Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'id=2 class=Button .* visible=True'
+        } 'the save-progress dialog'
+        if ($saveWindows -notmatch 'id=1487[^\r\n]*items=10') {
+            throw 'save-progress dialog did not expose 10 list rows'
+        }
+        Write-Output 'runtime checkpoint: save-progress dialog exposed 10 rows'
+
+        & $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0804C `
+            -WParam $saveSlotIndex `
+            -Post
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=6 class=Button title=.* visible=True'
+        } 'the native save confirmation dialog')
+        Write-Output 'runtime checkpoint: native save confirmation opened'
+
+        $confirmSave = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 6 `
+            -Message 0x00F5)
+        if (-not ($confirmSave | Where-Object { $_ -match '^\d+$' })) {
+            throw 'save confirmation failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1 class=Button .* visible=True'
+        } 'the native saved-notice dialog')
+        Write-Output 'runtime checkpoint: native saved-notice dialog opened'
+        $dismissSavedNotice = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1 `
+            -Message 0x00F5)
+        if (-not ($dismissSavedNotice | Where-Object { $_ -match '^\d+$' })) {
+            throw 'saved-notice dismissal failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'class=HexMapName title='
+        } 'the loaded stage after saving')
+        $saveArtifactsAfter = @{}
+        foreach ($artifactName in $saveArtifactNames) {
+            $workArtifact = Join-Path $nativeDirectoryPath $artifactName
+            $sourceArtifact = Join-Path $sourceNativeDirectoryPath $artifactName
+            $workItem = Get-Item -LiteralPath $workArtifact
+            $afterHash = (Get-FileHash -LiteralPath $workArtifact `
+                -Algorithm SHA256).Hash
+            if ($workItem.LastWriteTimeUtc -le
+                    $saveArtifactsBefore[$artifactName].LastWriteTimeUtc) {
+                throw 'save artifact was not written'
+            }
+            $sourceHash = (Get-FileHash -LiteralPath $sourceArtifact `
+                -Algorithm SHA256).Hash
+            if ($sourceHash -ne $sourceSaveArtifactsBefore[$artifactName]) {
+                throw 'save modified a source artifact'
+            }
+            $saveArtifactsAfter[$artifactName] = [pscustomobject] @{
+                LastWriteTimeUtc = $workItem.LastWriteTimeUtc
+                Sha256 = $afterHash
+            }
+        }
+        Write-Output 'runtime checkpoint: isolated save artifacts written'
+
+        $loadSavedCommand = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0x0066 `
+            -Post)
+        if (-not ($loadSavedCommand | Where-Object { $_ -eq 'sent' })) {
+            throw 'saved-slot load command failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1487[^\r\n]*items=10'
+        } 'the load dialog for the saved slot')
+        & $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0804C `
+            -WParam $saveSlotIndex `
+            -Post
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=6 class=Button title=.* visible=True'
+        } 'the saved-slot load confirmation')
+        $confirmReload = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 6 `
+            -Message 0x00F5)
+        if (-not ($confirmReload | Where-Object { $_ -match '^\d+$' })) {
+            throw 'saved-slot reload failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'class=HexMapName title='
+        } 'the stage after reloading the saved slot')
+        $saveGameExercised = $true
+        Write-Output 'runtime checkpoint: isolated save round-trip reloaded the stage'
+    }
+
+    if ($ExerciseSaveGame -and -not $saveGameExercised) {
+        throw 'save-game gate completed without a verified round-trip'
     }
 
     if (-not $ExerciseLoadGame) {
@@ -2752,7 +2922,9 @@ try {
         throw "final audio mute verification failed: $audioResult"
     }
 
-    $runtimePath = if ($ExerciseLoadGame) {
+    $runtimePath = if ($ExerciseSaveGame) {
+        'saved slot 1 in an isolated runtime and reloaded the saved stage'
+    } elseif ($ExerciseLoadGame) {
         'loaded save slot 1 and entered the saved stage'
     } elseif ($ExerciseAttack) {
         'completed the first-stage story, enemy round, friendly movement and native attack'
@@ -2802,6 +2974,22 @@ try {
                 [StringComparison]::OrdinalIgnoreCase)) {
             $traceFile = $tracePath.Substring($rootPrefix.Length).Replace('\', '/')
         }
+        $saveEvidence = $null
+        if ($ExerciseSaveGame) {
+            $saveEvidence = [ordered] @{
+                selectedSlot = $saveSlotIndex + 1
+                isolatedDirectory = $sandboxRoot
+                sourceArtifactsUnchanged = $true
+            }
+            $saveEvidence.artifacts = @($saveArtifactNames | ForEach-Object {
+                [ordered] @{
+                    name = $_
+                    previousSha256 = $saveArtifactsBefore[$_].Sha256.ToLowerInvariant()
+                    savedSha256 = $saveArtifactsAfter[$_].Sha256.ToLowerInvariant()
+                    sourceSha256 = $sourceSaveArtifactsBefore[$_].ToLowerInvariant()
+                }
+            })
+        }
         $evidence = [ordered] @{
             schemaVersion = 1
             suite = 'code-only-runtime'
@@ -2830,7 +3018,9 @@ try {
                 environmentStateRestored = $environmentStateRestored
                 loadProgressDialog = $loadProgressDialogExercised
                 loadGame = $loadGameExercised
+                saveGame = $saveGameExercised
             }
+            saveRoundTrip = $saveEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
             nativeExecutableSectionsReadOnly = $true

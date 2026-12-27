@@ -181,6 +181,18 @@ to prove the original state was restored before canceling and returning to the
 title menu. This catches host wiring that renders the dialog but leaves the
 native selection callbacks or apply/initialize path disconnected.
 
+Add `-ExerciseLoadGame` to open the native load-progress dialog, require all
+ten rows, select the first slot through the in-process list notification path,
+accept the native confirmation, and require the saved stage to replace the
+title menu.
+
+Add `-ExerciseSaveGame` with `-ExerciseLoadGame` to exercise a complete save
+round trip. The gate creates an isolated runtime containing copied save slots,
+opens the native save-progress dialog, selects slot 1, accepts the save
+confirmation, requires the saved-notice dialog, verifies the three slot
+artifacts were rewritten in the sandbox while the source slots stayed
+byte-identical, then loads slot 1 again and requires the stage to return.
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.
