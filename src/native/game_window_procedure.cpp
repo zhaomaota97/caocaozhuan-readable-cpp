@@ -23,6 +23,8 @@ constexpr std::uintptr_t kDefaultWindowProcedureSlot = 0x00486378U;
 constexpr std::uintptr_t kDefaultConfigurationRecord = 0x00497FB0U;
 constexpr std::uintptr_t kMouseState = 0x00497FB0U;
 constexpr std::uintptr_t kNativeHiddenChildFlag = 0x004B6A74U;
+constexpr std::uint32_t kSetRecordedCursorMessage = 0x804AU;
+constexpr std::uint32_t kClearRecordedCursorMessage = 0x804BU;
 
 std::uint32_t hidden_child_flag = kHiddenChildFlagStorage;
 
@@ -287,6 +289,15 @@ std::uintptr_t __stdcall route_game_main_window_message_with_hooks(
     }
   } else if (message == 0x113U) {
     hooks.destroy_fixed_run_slot_two();
+  } else if (message == kSetRecordedCursorMessage) {
+    const auto coordinates = static_cast<std::uint32_t>(lparam);
+    set_recorded_input_cursor_position(
+        static_cast<std::int16_t>(coordinates & 0xffffU),
+        static_cast<std::int16_t>((coordinates >> 16U) & 0xffffU));
+    return 0;
+  } else if (message == kClearRecordedCursorMessage) {
+    clear_recorded_input_cursor_position();
+    return 0;
   } else if (message >= 0x200U && message <= 0x206U) {
     hooks.update_mouse_button_state(
         reinterpret_cast<void*>(kMouseState), nullptr, window, message,

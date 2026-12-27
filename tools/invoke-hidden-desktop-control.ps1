@@ -11,7 +11,9 @@ param(
     [int] $TimeoutMilliseconds = 5000,
     [switch] $Post,
     [switch] $Activate,
+    [switch] $MoveCursor,
     [switch] $LeftClick,
+    [switch] $PrintResult,
     [switch] $AllowMissing,
     [switch] $Worker
 )
@@ -105,13 +107,27 @@ public static class DesktopControlSender {
         SetCursorPos(point.X, point.Y);
     }
 
+    private static void RecordCursor(
+            IntPtr window, IntPtr lParam, bool enabled) {
+        UIntPtr result;
+        SendMessageTimeout(
+            window, enabled ? 0x804AU : 0x804BU, UIntPtr.Zero,
+            enabled ? lParam : IntPtr.Zero, SMTO_ABORTIFHUNG,
+            1000, out result);
+    }
+
     public static string Send(
         uint processId, int controlId, int windowMatchControlId, uint message,
         UIntPtr wParam, IntPtr lParam, uint timeout, bool post,
-        bool activate) {
+        bool activate, bool moveCursor, bool printResult) {
         var controls = FindControls(processId, controlId, windowMatchControlId);
         if (controls.Count == 0) return "control-not-found";
         if (activate) Activate(controls[0]);
+        if (moveCursor) {
+            PositionCursor(controls[0], lParam);
+            System.Threading.Thread.Sleep(20);
+        }
+        RecordCursor(controls[0], lParam, moveCursor);
         if (post) {
             return PostMessage(controls[0], message, wParam, lParam)
                 ? "sent" : "send-failed";
@@ -121,17 +137,19 @@ public static class DesktopControlSender {
             controls[0], message, wParam, lParam,
             SMTO_ABORTIFHUNG, timeout, out sendResult);
         if (sent == IntPtr.Zero) return "send-failed";
-        return "sent";
+        return printResult ? sendResult.ToUInt32().ToString() : "sent";
     }
 
     public static string Click(
         uint processId, int controlId, int windowMatchControlId,
-        IntPtr lParam, uint timeout, bool post, bool activate) {
+        IntPtr lParam, uint timeout, bool post, bool activate,
+        bool moveCursor) {
         var controls = FindControls(processId, controlId, windowMatchControlId);
         if (controls.Count == 0) return "control-not-found";
         var window = controls[0];
         if (activate) Activate(window);
         PositionCursor(window, lParam);
+        RecordCursor(window, lParam, moveCursor);
         System.Threading.Thread.Sleep(20);
         if (post) {
             if (!PostMessage(window, 0x0201U, new UIntPtr(1), lParam))
@@ -163,11 +181,15 @@ public static class DesktopControlSender {
                 if (!IsWindowVisible(window)) return true;
                 EnumChildWindows(window, delegate(
                     IntPtr child, IntPtr childParameter) {
-                    if (IsWindowVisible(child) &&
-                            GetDlgCtrlID(child) == windowMatchControlId) {
+                    // The anchor control can be temporarily hidden by the
+                    // native status-UI toggle while its owning top-level
+                    // window still receives map input. Keep the stable
+                    // control identity as the owner discriminator instead
+                    // of requiring the anchor itself to stay visible.
+                    if (GetDlgCtrlID(child) == windowMatchControlId) {
                         if (controlId == 0) {
-                            controls.Add(window);
-                            return false;
+                            if (!controls.Contains(window)) controls.Add(window);
+                            return true;
                         }
                         EnumChildWindows(window, delegate(
                             IntPtr target, IntPtr targetParameter) {
@@ -182,8 +204,7 @@ public static class DesktopControlSender {
                     }
                     return true;
                 }, IntPtr.Zero);
-                if (controls.Count != 0) return false;
-                return true;
+                return controlId == 0 || controls.Count == 0;
             }
             if (controlId == 0) {
                 controls.Add(window);
@@ -200,6 +221,14 @@ public static class DesktopControlSender {
             }, IntPtr.Zero);
             return controls.Count == 0;
         }, IntPtr.Zero);
+        if (windowMatchControlId >= 0 && controlId == 0 &&
+                controls.Count > 1) {
+            // EnumWindows walks top-level windows in z-order. Modal popups
+            // can retain the same stable anchor id as the main window while
+            // the map still owns synthetic input. The bottom-most matching
+            // top-level window is the main game window in this process.
+            return new List<IntPtr> { controls[controls.Count - 1] };
+        }
         return controls;
     }
 }
@@ -210,13 +239,14 @@ public static class DesktopControlSender {
         $workerResult = [DesktopControlSender]::Click(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
             [IntPtr] $LParam, [uint32] $TimeoutMilliseconds,
-            $Post.IsPresent, $activateRequested)
+            $Post.IsPresent, $activateRequested, $MoveCursor.IsPresent)
     } else {
         $workerResult = [DesktopControlSender]::Send(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
             [uint32] $Message,
             [UIntPtr] $WParam, [IntPtr] $LParam,
-            [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested)
+            [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested,
+            $MoveCursor.IsPresent, $PrintResult.IsPresent)
     }
     Write-Output $workerResult
     if ($workerResult -ne 'sent' -and
@@ -251,7 +281,9 @@ try {
         '-TimeoutMilliseconds', $TimeoutMilliseconds
     )
     if ($Post) { $workerArguments += '-Post' }
+    if ($MoveCursor) { $workerArguments += '-MoveCursor' }
     if ($LeftClick) { $workerArguments += '-LeftClick' }
+    if ($PrintResult) { $workerArguments += '-PrintResult' }
     if ($AllowMissing) { $workerArguments += '-AllowMissing' }
     & $launcher `
         -Executable $powershell `

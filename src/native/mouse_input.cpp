@@ -125,7 +125,7 @@ void __fastcall update_mouse_button_state(
     std::uint32_t coordinates) noexcept {
   if (readable_runtime_trace_enabled()) {
     static unsigned long trace_count = 0UL;
-    if (trace_count++ < 128UL) {
+    if (trace_count++ < 4096UL) {
       std::fprintf(stderr,
                    "mouse-button identifier=%08lx message=%04lx "
                    "coordinates=%08lx x=%lu y=%lu\n",

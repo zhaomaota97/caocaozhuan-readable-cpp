@@ -144,7 +144,7 @@ public static class CaoCaoWindowAudit {
                         GetClientRect(window, out client);
                         ClientToScreen(window, ref clientOrigin);
                         lines.Add(String.Format(
-                            "window={0} class={1} title={2} visible={3} rect={4},{5},{6},{7} client={8}x{9} origin={14},{15} style={10:x8} exstyle={11:x8} classstyle={16:x8} dpi={12} awareness={13}",
+                            "window={0} class={1} title={2} visible={3} rect={4},{5},{6},{7} client={8}x{9} origin={14},{15} style={10:x8} exstyle={11:x8} classstyle={16:x8} dpi={12} awareness={13} proc={17:x8}",
                             window, ClassName(window), Text(window),
                             IsWindowVisible(window), rect.Left, rect.Top,
                             rect.Right, rect.Bottom,
@@ -156,20 +156,22 @@ public static class CaoCaoWindowAudit {
                             GetAwarenessFromDpiAwarenessContext(
                                 GetWindowDpiAwarenessContext(window)),
                             clientOrigin.X, clientOrigin.Y,
-                            GetClassLong(window, -26)));
+                            GetClassLong(window, -26),
+                            GetWindowLong(window, -4)));
                         EnumChildWindows(window,
                             delegate(IntPtr child, IntPtr unusedChild) {
                                 Rect childRect;
                                 GetWindowRect(child, out childRect);
                                 lines.Add(String.Format(
-                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8}",
+                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8} proc={11:x8}",
                                     child, GetDlgCtrlID(child),
                                     ClassName(child), Text(child),
                                     IsWindowVisible(child),
                                     childRect.Left, childRect.Top,
                                     childRect.Right, childRect.Bottom,
                                     GetWindowLong(child, -16),
-                                    GetWindowLong(child, -20)));
+                                    GetWindowLong(child, -20),
+                                    GetWindowLong(child, -4)));
                                 return true;
                             }, IntPtr.Zero);
                     }

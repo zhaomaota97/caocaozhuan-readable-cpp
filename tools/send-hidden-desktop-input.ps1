@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)]
     [int] $ProcessId,
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Click', 'Key')]
+    [ValidateSet('Click', 'DoubleClick', 'Key')]
     [string] $Action,
     [string] $DesktopName,
     [int] $X = 320,
@@ -39,6 +39,15 @@ public static class HiddenDesktopInput {
         return true;
     }
 
+    public static bool DoubleClick(int x, int y) {
+        if (!Click(x, y)) return false;
+        System.Threading.Thread.Sleep(100);
+        if (!SetCursorPos(x, y)) return false;
+        mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+        return true;
+    }
+
     public static bool PressKey(byte key) {
         keybd_event(key, 0, 0, UIntPtr.Zero);
         keybd_event(key, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
@@ -48,6 +57,8 @@ public static class HiddenDesktopInput {
 '@
     if ($Action -eq 'Click') {
         $sent = [HiddenDesktopInput]::Click($X, $Y)
+    } elseif ($Action -eq 'DoubleClick') {
+        $sent = [HiddenDesktopInput]::DoubleClick($X, $Y)
     } else {
         $sent = [HiddenDesktopInput]::PressKey([byte] $Key)
     }

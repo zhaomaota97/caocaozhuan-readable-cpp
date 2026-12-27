@@ -26,6 +26,8 @@ std::uint32_t application_exit_state = 0;
 std::uintptr_t program_instance = 0;
 std::uintptr_t child_window = 0;
 std::array<std::uint8_t, 0x40> cursor_tracker{};
+bool recorded_input_cursor_valid = false;
+NativeWindowPoint recorded_input_cursor{};
 WindowModuleMetrics window_module_metrics_storage{};
 
 constexpr std::uintptr_t kNativeGameWindow = 0x004B6A68U;
@@ -473,6 +475,17 @@ void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept {
   cursor_tracker = state.bytes;
 }
 
+void set_recorded_input_cursor_position(
+    std::int32_t x, std::int32_t y) noexcept {
+  recorded_input_cursor.x = x;
+  recorded_input_cursor.y = y;
+  recorded_input_cursor_valid = true;
+}
+
+void clear_recorded_input_cursor_position() noexcept {
+  recorded_input_cursor_valid = false;
+}
+
 void __cdecl reparent_child_window(void* parent) noexcept {
   auto& hooks = window_reparent_dependencies();
   auto* const child = reinterpret_cast<void*>(child_window_handle());
@@ -530,6 +543,12 @@ NativeWindowPoint* cursor_position(
   auto* bytes = static_cast<std::uint8_t*>(tracker);
   auto* screen_position = reinterpret_cast<NativeWindowPoint*>(bytes + 0x10);
   auto* client_position = reinterpret_cast<NativeWindowPoint*>(bytes + 0x18);
+  if (recorded_input_cursor_valid) {
+    *client_position = recorded_input_cursor;
+    *screen_position = recorded_input_cursor;
+    get_client_to_screen_entry()(window, screen_position);
+    return client_position;
+  }
   if (window == get_active_window_entry()) {
     get_cursor_position_callback(screen_position);
     *client_position = *screen_position;

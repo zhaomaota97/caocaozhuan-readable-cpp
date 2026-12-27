@@ -6,6 +6,7 @@
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_camera_origin_motion.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
@@ -13,6 +14,7 @@
 #include <array>
 #include <bit>
 #include <cstddef>
+#include <cstdio>
 #include <cstdint>
 #include <cstring>
 
@@ -176,6 +178,26 @@ const std::uint8_t* __fastcall update_map_cursor_position(
   const auto height = load_u32(object, 0x18U);
   const auto signed_mouse_x = signed_value(mouse_x);
   const auto signed_mouse_y = signed_value(mouse_y);
+  if (readable_runtime_trace_enabled()) {
+    static std::uint32_t previous_mouse_x = 0xFFFFFFFFU;
+    static std::uint32_t previous_mouse_y = 0xFFFFFFFFU;
+    if (mouse_x != previous_mouse_x || mouse_y != previous_mouse_y) {
+      std::fprintf(stderr,
+                   "map-cursor-input mouse=%ld,%ld origin=%lu,%lu "
+                   "viewport=%ld,%ld,%lu,%lu\n",
+                   static_cast<long>(signed_mouse_x),
+                   static_cast<long>(signed_mouse_y),
+                   static_cast<unsigned long>(load_u32(object, 0x04U)),
+                   static_cast<unsigned long>(load_u32(object, 0x08U)),
+                   static_cast<long>(signed_value(left)),
+                   static_cast<long>(signed_value(top)),
+                   static_cast<unsigned long>(width),
+                   static_cast<unsigned long>(height));
+      std::fflush(stderr);
+      previous_mouse_x = mouse_x;
+      previous_mouse_y = mouse_y;
+    }
+  }
 
   if (signed_mouse_x < signed_value(left) ||
       signed_mouse_y < signed_value(top) ||
@@ -196,6 +218,20 @@ const std::uint8_t* __fastcall update_map_cursor_position(
     }
   } else {
     candidate = {0xFFU, 0xFFU};
+  }
+
+  if (readable_runtime_trace_enabled()) {
+    static std::uint8_t previous_candidate_x = 0xFFU;
+    static std::uint8_t previous_candidate_y = 0xFFU;
+    if (candidate[0] != previous_candidate_x ||
+        candidate[1] != previous_candidate_y) {
+      std::fprintf(stderr, "map-cursor-candidate=%u,%u\n",
+                   static_cast<unsigned int>(candidate[0]),
+                   static_cast<unsigned int>(candidate[1]));
+      std::fflush(stderr);
+      previous_candidate_x = candidate[0];
+      previous_candidate_y = candidate[1];
+    }
   }
 
   if (load_u8(object, 0x54U) == 0xFFU) position[0] = 0xFFU;

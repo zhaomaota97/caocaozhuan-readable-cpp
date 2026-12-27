@@ -12,6 +12,7 @@
 #include <caocao/native/map_interaction_state.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/tile_lookup.hpp>
@@ -19,6 +20,7 @@
 #include <caocao/native/window_state.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstdint>
 
 namespace caocao::native {
@@ -261,17 +263,44 @@ const std::uint8_t* __fastcall select_map_interaction(
   (void)unused_edx;
   auto& flags = initialization_flags_state();
   auto* const selected_coordinate = coordinate_state();
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "map-selection-enter mode=%u selected=%u flags=%u\n",
+                 static_cast<unsigned int>(mode),
+                 static_cast<unsigned int>(selected_index),
+                 static_cast<unsigned int>(flags));
+    std::fflush(stderr);
+  }
 
   if ((flags & 1U) == 0U) {
     flags = static_cast<std::uint8_t>(flags | 1U);
     (void)hooks.initialize_pair(selected_coordinate);
     (void)hooks.register_exit_map_cursor_position_dependencies(kExitCallback);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr, "map-selection-step=registered\n");
+      std::fflush(stderr);
+    }
   }
 
   std::uint8_t previous_occupant = 0xFFU;
   hooks.refresh_map_state(object, nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "map-selection-step=map-refreshed\n");
+    std::fflush(stderr);
+  }
   hooks.refresh_cursor(object, nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "map-selection-step=cursor-refreshed\n");
+    std::fflush(stderr);
+  }
   const auto* const current = hooks.update_cursor_select_map_interaction(object);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "map-selection-step=cursor-updated coordinate=%u,%u\n",
+                 static_cast<unsigned int>(current[0]),
+                 static_cast<unsigned int>(current[1]));
+    std::fflush(stderr);
+  }
   (void)hooks.copy_coordinates(
       selected_coordinate, nullptr, current);
   const auto occupant = hooks.occupant(selected_coordinate);
@@ -280,12 +309,49 @@ const std::uint8_t* __fastcall select_map_interaction(
   (void)hooks.send_message(
       reinterpret_cast<void*>(game_window_handle()),
       0x0202U, 0U, 0);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr, "map-selection-step=message-reset\n");
+    std::fflush(stderr);
+  }
 
   std::uint32_t loop_active = 1U;
+  std::uint32_t previous_first_code = 0xFFFFFFFFU;
+  std::uint32_t previous_second_code = 0xFFFFFFFFU;
+  std::uint8_t previous_edge_state = 0xFFU;
+  std::uint8_t previous_x = 0xFFU;
+  std::uint8_t previous_y = 0xFFU;
+  std::uint8_t previous_poll_x = 0xFFU;
+  std::uint8_t previous_poll_y = 0xFFU;
   for (;;) {
-    if (hooks.interaction_code_select_map_interaction() == 1U &&
-        hooks.interaction_code_select_map_interaction() == 1U &&
-        edge_state_storage() == 0U && selected_coordinate[0] != 0xFFU) {
+    const auto first_code =
+        hooks.interaction_code_select_map_interaction();
+    const auto second_code = first_code == 1U
+        ? hooks.interaction_code_select_map_interaction()
+        : 0xFFFFFFFFU;
+    const auto current_edge_state = edge_state_storage();
+    if (readable_runtime_trace_enabled() &&
+        (first_code != previous_first_code ||
+         second_code != previous_second_code ||
+         current_edge_state != previous_edge_state ||
+         selected_coordinate[0] != previous_x ||
+         selected_coordinate[1] != previous_y)) {
+      std::fprintf(
+          stderr,
+          "map-selection-state first=%lu second=%lu edge=%u coordinate=%u,%u\n",
+          static_cast<unsigned long>(first_code),
+          static_cast<unsigned long>(second_code),
+          static_cast<unsigned int>(current_edge_state),
+          static_cast<unsigned int>(selected_coordinate[0]),
+          static_cast<unsigned int>(selected_coordinate[1]));
+      std::fflush(stderr);
+      previous_first_code = first_code;
+      previous_second_code = second_code;
+      previous_edge_state = current_edge_state;
+      previous_x = selected_coordinate[0];
+      previous_y = selected_coordinate[1];
+    }
+    if (first_code == 1U && second_code == 1U && current_edge_state == 0U &&
+        selected_coordinate[0] != 0xFFU) {
       break;
     }
 
@@ -303,6 +369,17 @@ const std::uint8_t* __fastcall select_map_interaction(
     const auto* const next = hooks.update_cursor_select_map_interaction(object);
     (void)hooks.copy_coordinates(
         selected_coordinate, nullptr, next);
+    if (readable_runtime_trace_enabled() &&
+        (selected_coordinate[0] != previous_poll_x ||
+         selected_coordinate[1] != previous_poll_y)) {
+      std::fprintf(stderr,
+                   "map-selection-cursor coordinate=%u,%u\n",
+                   static_cast<unsigned int>(selected_coordinate[0]),
+                   static_cast<unsigned int>(selected_coordinate[1]));
+      std::fflush(stderr);
+      previous_poll_x = selected_coordinate[0];
+      previous_poll_y = selected_coordinate[1];
+    }
     const auto next_occupant = hooks.occupant(selected_coordinate);
     if (previous_occupant != next_occupant) {
       hooks.refresh_map_state(object, nullptr);

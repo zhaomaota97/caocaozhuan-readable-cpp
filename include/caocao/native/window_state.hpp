@@ -123,6 +123,9 @@ std::uintptr_t child_window_handle() noexcept;
 AuxiliaryWindowSnapshot auxiliary_window_snapshot() noexcept;
 CursorTrackerSnapshot cursor_tracker_snapshot() noexcept;
 void set_cursor_tracker_state(const CursorTrackerSnapshot& state) noexcept;
+void set_recorded_input_cursor_position(
+    std::int32_t x, std::int32_t y) noexcept;
+void clear_recorded_input_cursor_position() noexcept;
 
 // Reparent the fixed child window 0x004B6020 to
 // the caller window, select surface 0x15 and mode 7, plot pixel (0,0), restore
