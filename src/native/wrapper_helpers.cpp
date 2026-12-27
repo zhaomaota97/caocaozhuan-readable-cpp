@@ -6,8 +6,10 @@
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/lzss.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
+#include <caocao/native/trivial_calls.hpp>
 
 #include <atomic>
 #include <algorithm>
@@ -713,6 +715,13 @@ std::uint32_t __fastcall forward_window_message_vtable(
   return forward_window_message(object, message, wparam, lparam);
 }
 
+std::uint32_t __fastcall finalize_dialog_message_vtable(
+    void* object, void*, std::uint32_t message, std::uint32_t wparam,
+    std::uint32_t lparam) noexcept {
+  return ignored_return_finalize_dialog_message(
+      object, message, wparam, lparam);
+}
+
 namespace {
 
 std::uint32_t forward_nested_message(
@@ -777,7 +786,7 @@ std::uint32_t forward_nested_message_main_slot_3(
   return forward_nested_message(object, 0x0cU, message, wparam, lparam);
 }
 
-std::int32_t compare_via_context(
+std::int32_t __stdcall compare_via_context(
     std::uint32_t first, std::uint32_t second,
     const std::uint32_t* context) noexcept {
   std::uint32_t object_pointer = 0;

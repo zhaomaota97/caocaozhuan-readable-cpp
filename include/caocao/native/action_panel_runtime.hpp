@@ -255,7 +255,8 @@ void __fastcall select_action_panel_current_item(
 // Validate a captured action control and redraw its
 // current item when the native query result is not the selected state.
 std::uint32_t __fastcall validate_action_panel_capture(
-    void* object, void*) noexcept;
+    void* object, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept;
 
 // Route an action-control pointer event through
 // availability, item selection, redraw and capture setup. Preserve the

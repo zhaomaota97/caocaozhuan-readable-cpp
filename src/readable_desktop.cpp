@@ -170,8 +170,6 @@ void __fastcall route_dispatch_vtable_04_args3_vtable(
       object, first, second, third);
 }
 
-void __fastcall route_empty_noarg_vtable(void*, void*) noexcept {}
-
 std::uint32_t __fastcall route_constant_one_vtable(void*, void*) noexcept {
   return caocao::native::constant_invoke_slot_1(nullptr);
 }
@@ -219,12 +217,6 @@ void __fastcall route_empty_object_destructor_vtable(void*, void*) noexcept {
 
 void __fastcall route_empty_noop_vtable(void*, void*) noexcept {
   caocao::native::empty_thiscall_invoke_slot_4(nullptr);
-}
-
-std::uint32_t __fastcall route_ignored_finalize_message_vtable(
-    void*, void*) noexcept {
-  return caocao::native::ignored_return_finalize_dialog_message(
-      nullptr, 0U, 0U, 0U);
 }
 
 std::int32_t __fastcall route_compare_settings_records_vtable(
@@ -518,7 +510,8 @@ void install_action_window_vtables() noexcept {
       {0x00472DC0U,
        reinterpret_cast<std::uintptr_t>(&route_nonnegative_vtable)},
       {0x0040E240U,
-       reinterpret_cast<std::uintptr_t>(&route_empty_noarg_vtable)},
+       reinterpret_cast<std::uintptr_t>(
+           &route_empty_thiscall_u32_vtable)},
       {0x00472B60U,
        reinterpret_cast<std::uintptr_t>(&route_dispatch_vtable_38_vtable)},
       {0x00479DA1U,
@@ -910,7 +903,7 @@ void install_action_window_vtables() noexcept {
             &caocao::native::end_dialog_two)},
       {0x004758A0U,
        reinterpret_cast<std::uintptr_t>(
-           &route_ignored_finalize_message_vtable)},
+           &caocao::native::finalize_dialog_message_vtable)},
   };
   for (auto address = kVtableBegin; address < kVtableEnd;
        address += sizeof(std::uintptr_t)) {

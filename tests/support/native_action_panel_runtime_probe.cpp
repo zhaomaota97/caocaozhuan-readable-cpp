@@ -729,7 +729,7 @@ std::string run(const Vector& vector) {
     caocao::native::end_action_panel_update(object.data(), nullptr);
   } else if (vector.function == 0x00465225U) {
     result = caocao::native::validate_action_panel_capture(
-        object.data(), nullptr);
+        object.data(), nullptr, 0U, 0U, 0U);
   } else if (vector.function == 0x00464e90U) {
     result = caocao::native::handle_action_panel_pointer(
         object.data(), nullptr,

@@ -10313,6 +10313,18 @@ if(BUILD_TESTING)
   target_link_libraries(wrapper_helpers_test PRIVATE caocao_core)
   add_test(NAME wrapper_helpers COMMAND wrapper_helpers_test)
 
+  add_executable(action_panel_runtime_abi_test
+    tests/action_panel_runtime_abi_test.cpp)
+  target_link_libraries(action_panel_runtime_abi_test PRIVATE caocao_core)
+  add_test(NAME action_panel_runtime_abi
+    COMMAND action_panel_runtime_abi_test)
+
+  add_executable(finalize_dialog_message_abi_test
+    tests/finalize_dialog_message_abi_test.cpp)
+  target_link_libraries(finalize_dialog_message_abi_test PRIVATE caocao_core)
+  add_test(NAME finalize_dialog_message_abi
+    COMMAND finalize_dialog_message_abi_test)
+
   add_executable(pixel_operations_test tests/pixel_operations_test.cpp)
   target_link_libraries(pixel_operations_test PRIVATE caocao_core)
   add_test(NAME pixel_operations COMMAND pixel_operations_test)

@@ -119,6 +119,12 @@ std::uint32_t forward_window_message(
 std::uint32_t __fastcall forward_window_message_vtable(
     void* object, void* unused_edx, std::uint32_t message,
     std::uint32_t wparam, std::uint32_t lparam) noexcept;
+// Vtable-compatible thunk for the native finalize entry: the object arrives in
+// ECX, three message arguments are consumed from the stack, and the entry
+// returns zero with the native `ret 0Ch` cleanup.
+std::uint32_t __fastcall finalize_dialog_message_vtable(
+    void* object, void* unused_edx, std::uint32_t message,
+    std::uint32_t wparam, std::uint32_t lparam) noexcept;
 std::uint32_t forward_nested_message_main_slot_1(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
@@ -128,7 +134,7 @@ std::uint32_t forward_nested_message_main_slot_2(
 std::uint32_t forward_nested_message_main_slot_3(
     void* object, std::uint32_t message, std::uint32_t wparam,
     std::uint32_t lparam) noexcept;
-std::int32_t compare_via_context(
+std::int32_t __stdcall compare_via_context(
     std::uint32_t first, std::uint32_t second,
     const std::uint32_t* context) noexcept;
 std::int32_t compare_via_vtable_54(

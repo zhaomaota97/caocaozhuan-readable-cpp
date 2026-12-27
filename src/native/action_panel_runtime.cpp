@@ -7,6 +7,7 @@
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <caocao/native/object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_control_helpers.hpp>
 #include <caocao/native/window_palette.hpp>
@@ -707,7 +708,8 @@ void __fastcall update_action_panel_item(
   (void)hooks.send_message(field_pointer(object, kControlWindowOffset),
                            0x1030U,
                            reinterpret_cast<std::uintptr_t>(&request),
-                           0x0046cfc3);
+                           reinterpret_cast<std::uintptr_t>(
+                               &compare_via_context));
   write_field<std::uint32_t>(
       object, kPreviousItemOffset,
       previous_was_selected != 0U ? 0xffffffffU
@@ -731,10 +733,18 @@ void __fastcall select_action_panel_current_item(
 }
 
 std::uint32_t __fastcall validate_action_panel_capture(
-    void* object, void*) noexcept {
+    void* object, void*, std::uint32_t first, std::uint32_t second,
+    std::uint32_t third) noexcept {
+  // Native 0x00465225 returns with `ret 0Ch`. Keep the three ignored stack
+  // arguments in the readable signature so the compiler emits the same ABI
+  // cleanup when this function is reached through vtable slot +0x4C.
+  (void)first;
+  (void)second;
+  (void)third;
   auto& hooks = dependencies;
   void* const control = field_pointer(object, kControlWindowOffset);
-  if (hooks.get_capture() != control) return 0U;
+  void* const captured = hooks.get_capture();
+  if (captured != control) return 0U;
 
   const auto item = hooks.virtual_10(object);
   if (static_cast<std::int32_t>(item) < 0) {
