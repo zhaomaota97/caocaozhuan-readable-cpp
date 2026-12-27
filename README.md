@@ -231,6 +231,21 @@ Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.
 
+Audit all committed runtime evidence and all ten native save slots with:
+
+```powershell
+python tools\audit_runtime_acceptance.py `
+  --native-directory C:\path\to\original\game `
+  --output verification\acceptance-summary.json
+```
+
+The audit verifies that evidence shares one readable executable, one mapped
+image and one native executable identity. It also requires mute enforcement,
+read-only native sections, stable tracing and the absence of the music helper.
+Its campaign section intentionally keeps the complete-playthrough count at zero
+until every stage has story, objective, battle, rendering, audio and transition
+evidence.
+
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.
 Commands absent from that switch retain the native out-of-range result, and the

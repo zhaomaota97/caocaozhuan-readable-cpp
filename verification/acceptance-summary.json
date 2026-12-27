@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "suite": "runtime-acceptance-audit",
+  "baseRuntimeGatesPass": true,
+  "failureCount": 0,
+  "failures": {},
+  "gates": {
+    "application-menu-extensions": {
+      "file": "application-menu-extensions-runtime.json",
+      "pass": true,
+      "sourceRevision": "425fe4031d38063048c3ee276f988583dfc73373",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "first-scenario-attack": {
+      "file": "first-scenario-attack-runtime.json",
+      "pass": true,
+      "sourceRevision": "7a6c32e55a2c409d18ff8690270b0daa4f8aeebb",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "first-scenario-movement-cancel": {
+      "file": "first-scenario-movement-cancel-runtime.json",
+      "pass": true,
+      "sourceRevision": "7a6c32e55a2c409d18ff8690270b0daa4f8aeebb",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "environment-dialog": {
+      "file": "environment-dialog-runtime.json",
+      "pass": true,
+      "sourceRevision": "f561eafbafc74f318b327d66c9ee6bffd9e034d5",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-load-information": {
+      "file": "save-load-information-runtime.json",
+      "pass": true,
+      "sourceRevision": "f561eafbafc74f318b327d66c9ee6bffd9e034d5",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-1": {
+      "file": "load-slot-0-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-2": {
+      "file": "load-slot-1-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-3": {
+      "file": "load-slot-2-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-4": {
+      "file": "load-slot-3-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-5": {
+      "file": "load-slot-4-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-6": {
+      "file": "load-slot-5-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-7": {
+      "file": "load-slot-6-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-8": {
+      "file": "load-slot-7-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-9": {
+      "file": "load-slot-8-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "save-slot-10": {
+      "file": "load-slot-9-runtime.json",
+      "pass": true,
+      "sourceRevision": "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+      "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    }
+  },
+  "binaryIdentity": {
+    "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+    "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+  },
+  "campaign": {
+    "stageMapResourceCount": 58,
+    "stageMapResources": [
+      {
+        "index": "0",
+        "file": "Hm00.e5"
+      },
+      {
+        "index": "1",
+        "file": "Hm01.e5"
+      },
+      {
+        "index": "2",
+        "file": "Hm02.e5"
+      },
+      {
+        "index": "3",
+        "file": "Hm03.e5"
+      },
+      {
+        "index": "4",
+        "file": "Hm04.e5"
+      },
+      {
+        "index": "5",
+        "file": "Hm05.e5"
+      },
+      {
+        "index": "6",
+        "file": "Hm06.e5"
+      },
+      {
+        "index": "7",
+        "file": "Hm07.e5"
+      },
+      {
+        "index": "8",
+        "file": "Hm08.e5"
+      },
+      {
+        "index": "9",
+        "file": "Hm09.e5"
+      },
+      {
+        "index": "10",
+        "file": "Hm10.e5"
+      },
+      {
+        "index": "11",
+        "file": "Hm11.e5"
+      },
+      {
+        "index": "12",
+        "file": "Hm12.e5"
+      },
+      {
+        "index": "13",
+        "file": "Hm13.e5"
+      },
+      {
+        "index": "14",
+        "file": "Hm14.e5"
+      },
+      {
+        "index": "15",
+        "file": "Hm15.e5"
+      },
+      {
+        "index": "16",
+        "file": "Hm16.e5"
+      },
+      {
+        "index": "17",
+        "file": "Hm17.e5"
+      },
+      {
+        "index": "18",
+        "file": "Hm18.e5"
+      },
+      {
+        "index": "19",
+        "file": "Hm19.e5"
+      },
+      {
+        "index": "20",
+        "file": "Hm20.e5"
+      },
+      {
+        "index": "21",
+        "file": "Hm21.e5"
+      },
+      {
+        "index": "22",
+        "file": "Hm22.e5"
+      },
+      {
+        "index": "23",
+        "file": "Hm23.e5"
+      },
+      {
+        "index": "24",
+        "file": "Hm24.e5"
+      },
+      {
+        "index": "25",
+        "file": "Hm25.e5"
+      },
+      {
+        "index": "26",
+        "file": "Hm26.e5"
+      },
+      {
+        "index": "27",
+        "file": "Hm27.e5"
+      },
+      {
+        "index": "28",
+        "file": "Hm28.e5"
+      },
+      {
+        "index": "29",
+        "file": "Hm29.e5"
+      },
+      {
+        "index": "30",
+        "file": "Hm30.e5"
+      },
+      {
+        "index": "31",
+        "file": "Hm31.e5"
+      },
+      {
+        "index": "32",
+        "file": "Hm32.e5"
+      },
+      {
+        "index": "33",
+        "file": "Hm33.e5"
+      },
+      {
+        "index": "34",
+        "file": "Hm34.e5"
+      },
+      {
+        "index": "35",
+        "file": "Hm35.e5"
+      },
+      {
+        "index": "36",
+        "file": "Hm36.e5"
+      },
+      {
+        "index": "37",
+        "file": "Hm37.e5"
+      },
+      {
+        "index": "38",
+        "file": "Hm38.e5"
+      },
+      {
+        "index": "39",
+        "file": "Hm39.e5"
+      },
+      {
+        "index": "40",
+        "file": "Hm40.e5"
+      },
+      {
+        "index": "41",
+        "file": "Hm41.e5"
+      },
+      {
+        "index": "42",
+        "file": "Hm42.e5"
+      },
+      {
+        "index": "43",
+        "file": "Hm43.e5"
+      },
+      {
+        "index": "44",
+        "file": "Hm44.e5"
+      },
+      {
+        "index": "45",
+        "file": "Hm45.e5"
+      },
+      {
+        "index": "46",
+        "file": "Hm46.e5"
+      },
+      {
+        "index": "47",
+        "file": "Hm47.e5"
+      },
+      {
+        "index": "48",
+        "file": "Hm48.e5"
+      },
+      {
+        "index": "49",
+        "file": "Hm49.e5"
+      },
+      {
+        "index": "50",
+        "file": "Hm50.e5"
+      },
+      {
+        "index": "51",
+        "file": "Hm51.e5"
+      },
+      {
+        "index": "52",
+        "file": "Hm52.e5"
+      },
+      {
+        "index": "53",
+        "file": "Hm53.e5"
+      },
+      {
+        "index": "54",
+        "file": "Hm54.e5"
+      },
+      {
+        "index": "55",
+        "file": "Hm55.e5"
+      },
+      {
+        "index": "56",
+        "file": "Hm56.e5"
+      },
+      {
+        "index": "57",
+        "file": "Hm57.e5"
+      }
+    ],
+    "fullyVerifiedPlaythroughCount": 0,
+    "completionClaim": false,
+    "remainingScope": "complete story, objectives, battle AI, rendering, audio and transitions for every stage"
+  }
+}

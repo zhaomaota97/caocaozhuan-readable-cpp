@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Audit the committed runtime evidence without treating partial gates as completion."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_VERIFICATION = ROOT / "verification"
+
+
+def digest(path: Path) -> str:
+    result = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def load_evidence(directory: Path, name: str) -> dict[str, Any]:
+    path = directory / name
+    if not path.is_file():
+        raise ValueError(f"missing evidence: {path}")
+    value = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(value, dict):
+        raise ValueError(f"evidence is not an object: {path}")
+    return value
+
+
+def checked(evidence: dict[str, Any], predicate: bool, reason: str) -> list[str]:
+    return [] if predicate else [reason]
+
+
+def audit_gate(
+    directory: Path, name: str, predicates: list[tuple[bool, str]]
+) -> tuple[dict[str, Any], list[str]]:
+    try:
+        evidence = load_evidence(directory, name)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        return {"file": name, "pass": False}, [str(error)]
+
+    failures: list[str] = []
+    failures += checked(evidence, evidence.get("result") == "pass", "result is not pass")
+    failures += checked(evidence, evidence.get("muteEnforced") is True, "mute not enforced")
+    failures += checked(
+        evidence,
+        evidence.get("nativeExecutableSectionsReadOnly") is True,
+        "native executable sections were not protected",
+    )
+    failures += checked(
+        evidence, evidence.get("tracingStable") is True, "trace was not stable"
+    )
+    failures += checked(
+        evidence,
+        evidence.get("audioSessionAbsentOrMuted") is True,
+        "audio session was active and unmuted",
+    )
+    failures += checked(
+        evidence,
+        evidence.get("musicHelperStarted") is False,
+        "music helper was started",
+    )
+    for predicate, reason in predicates:
+        failures += checked(evidence, predicate, reason)
+
+    return {
+        "file": name,
+        "pass": not failures,
+        "sourceRevision": evidence.get("sourceRevision"),
+        "executableSha256": evidence.get("executableSha256"),
+        "imageSha256": evidence.get("imageSha256"),
+        "nativeExecutableSha256": evidence.get("nativeExecutableSha256"),
+    }, failures
+
+
+def exercise(evidence_name: str, directory: Path) -> dict[str, Any]:
+    return load_evidence(directory, evidence_name).get("exercise", {})
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--native-directory", type=Path, required=True)
+    parser.add_argument("--verification-directory", type=Path, default=DEFAULT_VERIFICATION)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+
+    verification = args.verification_directory.resolve()
+    native_directory = args.native_directory.resolve()
+    failures: dict[str, list[str]] = {}
+    gates: dict[str, Any] = {}
+
+    app_exercise = exercise("application-menu-extensions-runtime.json", verification)
+    attack_exercise = exercise("first-scenario-attack-runtime.json", verification)
+    movement_exercise = exercise(
+        "first-scenario-movement-cancel-runtime.json", verification
+    )
+    environment_exercise = exercise("environment-dialog-runtime.json", verification)
+    persistence_exercise = exercise("save-load-information-runtime.json", verification)
+
+    specifications = {
+        "application-menu-extensions": (
+            "application-menu-extensions-runtime.json",
+            [(app_exercise.get("applicationMenuExtensions") is True, "extension gate absent")],
+        ),
+        "first-scenario-attack": (
+            "first-scenario-attack-runtime.json",
+            [
+                (attack_exercise.get("story") is True, "story gate absent"),
+                (attack_exercise.get("unitAction") is True, "unit action gate absent"),
+                (attack_exercise.get("attack") is True, "attack gate absent"),
+            ],
+        ),
+        "first-scenario-movement-cancel": (
+            "first-scenario-movement-cancel-runtime.json",
+            [
+                (movement_exercise.get("movement") is True, "movement gate absent"),
+                (
+                    movement_exercise.get("movementCancel") is True,
+                    "movement cancellation gate absent",
+                ),
+            ],
+        ),
+        "environment-dialog": (
+            "environment-dialog-runtime.json",
+            [
+                (
+                    environment_exercise.get("environmentStateApplied") is True,
+                    "environment state was not applied",
+                ),
+                (
+                    environment_exercise.get("environmentStateRestored") is True,
+                    "environment state was not restored",
+                ),
+            ],
+        ),
+        "save-load-information": (
+            "save-load-information-runtime.json",
+            [
+                (persistence_exercise.get("loadProgressDialog") is True, "load dialog absent"),
+                (persistence_exercise.get("loadGame") is True, "load gate absent"),
+                (persistence_exercise.get("saveGame") is True, "save gate absent"),
+                (
+                    isinstance(persistence_exercise.get("informationMenus"), int)
+                    and persistence_exercise["informationMenus"] >= 7,
+                    "information menu coverage below seven commands",
+                ),
+            ],
+        ),
+    }
+
+    for slot in range(10):
+        name = f"load-slot-{slot}-runtime.json"
+        slot_exercise = exercise(name, verification)
+        specifications[f"save-slot-{slot + 1}"] = (
+            name,
+            [
+                (slot_exercise.get("loadGame") is True, "slot was not loaded"),
+                (slot_exercise.get("loadSlotIndex") == slot, "slot index mismatch"),
+            ],
+        )
+
+    for gate, (name, predicates) in specifications.items():
+        summary, gate_failures = audit_gate(verification, name, predicates)
+        gates[gate] = summary
+        if gate_failures:
+            failures[gate] = gate_failures
+
+    executable_hashes = {
+        gate["executableSha256"] for gate in gates.values() if gate.get("executableSha256")
+    }
+    image_hashes = {
+        gate["imageSha256"] for gate in gates.values() if gate.get("imageSha256")
+    }
+    native_hashes = {
+        gate["nativeExecutableSha256"]
+        for gate in gates.values()
+        if gate.get("nativeExecutableSha256")
+    }
+    if len(executable_hashes) != 1:
+        failures.setdefault("binary-identity", []).append("readable executable hashes differ")
+    if len(image_hashes) != 1:
+        failures.setdefault("binary-identity", []).append("mapped image hashes differ")
+    if len(native_hashes) != 1:
+        failures.setdefault("binary-identity", []).append("native executable hashes differ")
+
+    stage_maps: list[dict[str, str]] = []
+    if not native_directory.is_dir():
+        failures.setdefault("native-assets", []).append("native directory is missing")
+    else:
+        for path in sorted(native_directory.iterdir()):
+            match = re.fullmatch(r"(?i)hm(\d{2})\.e5", path.name)
+            if match and path.is_file():
+                stage_maps.append({"index": str(int(match.group(1))), "file": path.name})
+        if len(stage_maps) != 58:
+            failures.setdefault("native-assets", []).append(
+                f"expected 58 HM stage maps, found {len(stage_maps)}"
+            )
+
+    report = {
+        "schemaVersion": 1,
+        "suite": "runtime-acceptance-audit",
+        "baseRuntimeGatesPass": not failures,
+        "failureCount": sum(len(items) for items in failures.values()),
+        "failures": failures,
+        "gates": gates,
+        "binaryIdentity": {
+            "executableSha256": next(iter(executable_hashes), None),
+            "imageSha256": next(iter(image_hashes), None),
+            "nativeExecutableSha256": next(iter(native_hashes), None),
+        },
+        "campaign": {
+            "stageMapResourceCount": len(stage_maps),
+            "stageMapResources": stage_maps,
+            "fullyVerifiedPlaythroughCount": 0,
+            "completionClaim": False,
+            "remainingScope": "complete story, objectives, battle AI, rendering, audio and transitions for every stage",
+        },
+    }
+    text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(text, encoding="utf-8")
+    print(text, end="")
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
