@@ -61,6 +61,8 @@ $gameProcess = $null
 $audioWatcherProcessId = 0
 $desktopName = $null
 $environmentDialogExercised = $false
+$environmentStateApplied = $false
+$environmentStateRestored = $false
 $loadProgressDialogExercised = $false
 $loadGameExercised = $false
 
@@ -426,6 +428,147 @@ try {
         } 'the environment dialog'
         Write-Output 'runtime checkpoint: environment dialog ready'
 
+        $environmentToggleId = 0x40D
+        $environmentStateFile = Join-Path $root `
+            'build-win32\background-logs\environment-check-state.txt'
+        $environmentOriginal = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId $environmentToggleId `
+            -Message 0x00F0 `
+            -ResultFile $environmentStateFile `
+            -PrintResult)
+        if (-not ($environmentOriginal | Where-Object {
+                    $_ -match '^[012]$' })) {
+            throw ('environment check state query failed: ' +
+                ($environmentOriginal -join '; '))
+        }
+        $environmentOriginal = [int] ($environmentOriginal |
+            Where-Object { $_ -match '^[012]$' } | Select-Object -First 1)
+        $environmentToggle = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId $environmentToggleId `
+            -Message 0x00F5)
+        if (-not ($environmentToggle | Where-Object {
+                    $_ -match '^\d+$' })) {
+            throw ('environment toggle failed: ' +
+                ($environmentToggle -join '; '))
+        }
+        $environmentExpected = if ($environmentOriginal -eq 0) { 1 } else { 0 }
+        $environmentChanged = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId $environmentToggleId `
+            -Message 0x00F0 `
+            -ResultFile $environmentStateFile `
+            -PrintResult)
+        $environmentChanged = [int] ($environmentChanged |
+            Where-Object { $_ -match '^[012]$' } | Select-Object -First 1)
+        if ($environmentChanged -ne $environmentExpected) {
+            throw ('environment control did not toggle: original=' +
+                $environmentOriginal + ' current=' + $environmentChanged)
+        }
+        $environmentApply = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1 `
+            -Message 0x00F5)
+        if (-not ($environmentApply | Where-Object {
+                    $_ -match '^\d+$' })) {
+            throw ('environment apply failed: ' +
+                ($environmentApply -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=2 class=Button .* visible=True' -and
+                $windows -match 'id=1027 class=Button .* visible=True'
+        } 'the title menu after applying environment settings')
+        $environmentStateApplied = $true
+        Write-Output 'runtime checkpoint: environment state applied'
+
+        $environmentReopen = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1058 `
+            -Message 0x00F5)
+        if (-not ($environmentReopen | Where-Object {
+                    $_ -match '^\d+$' })) {
+            throw ('environment reopen failed: ' +
+                ($environmentReopen -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=2 class=Button .* visible=True'
+        } 'the reopened environment dialog')
+        $environmentPersisted = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId $environmentToggleId `
+            -Message 0x00F0 `
+            -ResultFile $environmentStateFile `
+            -PrintResult)
+        $environmentPersisted = [int] ($environmentPersisted |
+            Where-Object { $_ -match '^[012]$' } | Select-Object -First 1)
+        if ($environmentPersisted -ne $environmentExpected) {
+            throw ('environment state was not applied: expected=' +
+                $environmentExpected + ' current=' + $environmentPersisted)
+        }
+        $environmentRestoreToggle = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId $environmentToggleId `
+            -Message 0x00F5)
+        if (-not ($environmentRestoreToggle | Where-Object {
+                    $_ -match '^\d+$' })) {
+            throw ('environment restore toggle failed: ' +
+                ($environmentRestoreToggle -join '; '))
+        }
+        $environmentRestoreApply = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1 `
+            -Message 0x00F5)
+        if (-not ($environmentRestoreApply | Where-Object {
+                    $_ -match '^\d+$' })) {
+            throw ('environment restore apply failed: ' +
+                ($environmentRestoreApply -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=2 class=Button .* visible=True' -and
+                $windows -match 'id=1027 class=Button .* visible=True'
+        } 'the title menu after restoring environment settings')
+        $environmentStateRestored = $true
+        Write-Output 'runtime checkpoint: environment state restored'
+
+        $environmentFinalOpen = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1058 `
+            -Message 0x00F5)
+        if (-not ($environmentFinalOpen | Where-Object {
+                    $_ -match '^\d+$' })) {
+            throw ('final environment open failed: ' +
+                ($environmentFinalOpen -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=2 class=Button .* visible=True'
+        } 'the final environment dialog')
+        $environmentFinalState = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId $environmentToggleId `
+            -Message 0x00F0 `
+            -ResultFile $environmentStateFile `
+            -PrintResult)
+        $environmentFinalState = [int] ($environmentFinalState |
+            Where-Object { $_ -match '^[012]$' } | Select-Object -First 1)
+        if ($environmentFinalState -ne $environmentOriginal) {
+            throw ('environment state was not restored: expected=' +
+                $environmentOriginal + ' current=' + $environmentFinalState)
+        }
         $environmentCancel = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
@@ -2621,6 +2764,8 @@ try {
         'completed the first-stage story boundary and native wait action'
     } elseif ($ExerciseStory) {
         'completed the first-stage story boundary'
+    } elseif ($ExerciseEnvironmentDialog) {
+        'applied, reopened and restored the environment settings'
     } else {
         'reached the first stage'
     }
@@ -2681,6 +2826,8 @@ try {
                 movement = [bool] $ExerciseMovement
                 movementCancel = [bool] $ExerciseMovementCancel
                 environmentDialog = $environmentDialogExercised
+                environmentStateApplied = $environmentStateApplied
+                environmentStateRestored = $environmentStateRestored
                 loadProgressDialog = $loadProgressDialogExercised
                 loadGame = $loadGameExercised
             }

@@ -15,6 +15,7 @@ param(
     [switch] $LeftClick,
     [switch] $PrintResult,
     [switch] $AllowMissing,
+    [string] $ResultFile,
     [switch] $Worker
 )
 
@@ -248,8 +249,14 @@ public static class DesktopControlSender {
             [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested,
             $MoveCursor.IsPresent, $PrintResult.IsPresent)
     }
+    if (-not [string]::IsNullOrEmpty($ResultFile)) {
+        [System.IO.File]::WriteAllText(
+            $ResultFile, $workerResult,
+            [System.Text.UTF8Encoding]::new($false))
+    }
     Write-Output $workerResult
-    if ($workerResult -ne 'sent' -and
+    $failed = $workerResult -match 'control-not-found|send-failed|process-open-failed|allocation-failed|write-failed|read-failed'
+    if ($failed -and
             -not ($AllowMissing -and $workerResult -eq 'control-not-found')) {
         exit 1
     }
@@ -261,6 +268,9 @@ if ([string]::IsNullOrEmpty($DesktopName)) {
 }
 if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) {
     throw 'target process is not running'
+}
+if (-not [string]::IsNullOrEmpty($ResultFile)) {
+    Remove-Item -LiteralPath $ResultFile -Force -ErrorAction SilentlyContinue
 }
 
 $launcher = Join-Path $PSScriptRoot 'launch-on-hidden-desktop.ps1'
@@ -280,6 +290,9 @@ try {
         '-Message', $Message, '-WParam', $WParam, '-LParam', $LParam,
         '-TimeoutMilliseconds', $TimeoutMilliseconds
     )
+    if (-not [string]::IsNullOrEmpty($ResultFile)) {
+        $workerArguments += @('-ResultFile', $ResultFile)
+    }
     if ($Post) { $workerArguments += '-Post' }
     if ($MoveCursor) { $workerArguments += '-MoveCursor' }
     if ($LeftClick) { $workerArguments += '-LeftClick' }
@@ -293,6 +306,10 @@ try {
         @workerArguments
     if ($LASTEXITCODE -ne 0) {
         throw "hidden desktop control failed with exit code $LASTEXITCODE"
+    }
+    if (-not [string]::IsNullOrEmpty($ResultFile) -and
+            (Test-Path -LiteralPath $ResultFile)) {
+        Write-Output (Get-Content -LiteralPath $ResultFile -Raw)
     }
     Write-Output 'sent'
 } finally {

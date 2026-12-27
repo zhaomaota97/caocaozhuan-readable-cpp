@@ -172,6 +172,15 @@ moves during the action, a required branch effect is skipped, the HP animation
 is skipped, the menu closes without applying damage, or the battle loop does
 not resume.
 
+Add `-ExerciseEnvironmentDialog` to exercise the native environment dialog
+without persisting a test preference. The gate records the original state of
+checkbox `0x40D`, toggles it through `BM_CLICK`, applies with the native OK
+command, reopens the dialog, and requires the newly checked state to be
+restored. It then toggles the value back, applies again, and reopens once more
+to prove the original state was restored before canceling and returning to the
+title menu. This catches host wiring that renders the dialog but leaves the
+native selection callbacks or apply/initialize path disconnected.
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.
