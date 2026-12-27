@@ -219,15 +219,17 @@ std::int32_t __fastcall draw_rich_edit_control_line(
   const auto line_index = read_field<std::uintptr_t>(
       draw_item, kDrawItemLineIndexOffset);
 
+  std::array<char, kTextCapacity> text{};
   std::array<std::uint32_t, 6> line_data{};
   line_data[0] = kLineRequestSize;
-  line_data[2] = 0x55555555U;
+  line_data[2] = static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(text.data()));
   line_data[4] = kTextCapacity;
   (void)hooks.send_message(
       window, kGetLineMessage,
       static_cast<std::uintptr_t>(line_index),
       static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(
-          line_data.data())));
+          &line_data)));
 
   std::uint32_t draw_flags = kBaseDrawFlags;
   switch (line_data[5] & 3U) {
@@ -249,8 +251,7 @@ std::int32_t __fastcall draw_rich_edit_control_line(
   const auto color = hooks.get_system_color(8);
   (void)hooks.draw_text(
       device_context,
-      reinterpret_cast<const char*>(
-          static_cast<std::uintptr_t>(line_data[2])),
+      text.data(),
       -1, draw_flags, color, rectangle, &parameters,
       alternate == 0U ? 0 : 1);
   return 1;

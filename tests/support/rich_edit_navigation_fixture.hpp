@@ -157,18 +157,36 @@ inline std::intptr_t __stdcall send(
     const auto height = next_line < active_vector->line_heights.size()
                             ? active_vector->line_heights[next_line]
                             : 0;
+    auto* text = static_cast<char*>(nullptr);
+    if (line_data[0] == 6U) {
+      text = reinterpret_cast<char*>(
+          static_cast<std::uintptr_t>(line_data[2]));
+      constexpr char kLineText[] = "native rich edit line";
+      std::memcpy(text, kLineText, sizeof(kLineText));
+    }
     line_data[5] = active_vector->flags;
-    line_data[2] = 0x55555555U;
     events += hex8(static_cast<std::uint32_t>(wparam)) + ':' +
-              hex8(line_data[0]) + ':' + hex8(line_data[5]) + '/';
+              hex8(line_data[0]) + ':' + hex8(line_data[5]);
+    if (text) {
+      events += ':' + hex8(line_data[4]) + ':' + text;
+    }
+    events += '/';
     line_data[1] = std::bit_cast<std::uint32_t>(height);
     ++next_line;
     return 0;
   }
   if (message == 0x1204U) {
     auto* const line_data = reinterpret_cast<const std::uint32_t*>(lparam);
+    const auto* const text = line_data[0] == 6U
+        ? reinterpret_cast<const char*>(
+              static_cast<std::uintptr_t>(line_data[2]))
+        : nullptr;
     events += hex8(static_cast<std::uint32_t>(wparam)) + ':' +
-              hex8(line_data[0]) + ':' + hex8(line_data[5]) + '/';
+              hex8(line_data[0]) + ':' + hex8(line_data[5]);
+    if (text) {
+      events += ':' + hex8(line_data[4]) + ':' + text;
+    }
+    events += '/';
     return 0;
   }
   events += "unexpected/";
@@ -212,8 +230,7 @@ inline std::uint32_t __cdecl draw_text(
   const auto* const params =
       static_cast<const RichEditDrawTextParameters*>(parameters);
   events += "text:" + hex8(pointer_word(device_context)) + ':' +
-            hex8(pointer_word(text)) + ':' +
-            hex8(static_cast<std::uint32_t>(count)) + ':' + hex8(flags) +
+            text + ':' + hex8(static_cast<std::uint32_t>(count)) + ':' + hex8(flags) +
             ':' + hex8(color) + ':' +
             hex8(static_cast<std::uint32_t>(rect->left)) + ':' +
             hex8(static_cast<std::uint32_t>(rect->top)) + ':' +

@@ -89,20 +89,33 @@ const sendMessageReplacement = new NativeCallback(
       if (message === 0x1203) {
         const height = nextLine < current.lineHeights.length
             ? current.lineHeights[nextLine] : 0;
+        const hasText = lParam.readU32() === 6;
+        const text = hasText ? lParam.add(8).readPointer() : ptr(0);
+        if (hasText) text.writeUtf8String('native rich edit line\u0000');
         write32(lParam, 20, current.flags);
-        write32(lParam, 8, 0x55555555);
-        write32(lParam, 16, 32);
         events += hex8(wParam.toUInt32()) + ':' +
                   hex8(lParam.readU32()) + ':' +
-                  hex8(lParam.add(20).readU32()) + '/';
+                  hex8(lParam.add(20).readU32());
+        if (hasText) {
+          events += ':' + hex8(lParam.add(16).readU32()) + ':' +
+                    text.readUtf8String();
+        }
+        events += '/';
         write32(lParam, 4, height);
         nextLine += 1;
         return ptr(0);
       }
       if (message === 0x1204) {
+        const hasText = lParam.readU32() === 6;
+        const text = hasText ? lParam.add(8).readPointer() : ptr(0);
         events += hex8(wParam.toUInt32()) + ':' +
                   hex8(lParam.readU32()) + ':' +
-                  hex8(lParam.add(20).readU32()) + '/';
+                  hex8(lParam.add(20).readU32());
+        if (hasText) {
+          events += ':' + hex8(lParam.add(16).readU32()) + ':' +
+                    text.readUtf8String();
+        }
+        events += '/';
         return ptr(0);
       }
       events += 'unexpected/';
@@ -151,7 +164,7 @@ const getSystemColor = new NativeCallback(index => {
 const drawText = new NativeCallback(
     (deviceContext, text, count, flags, color, rectangle, parameters, shadow) => {
       events += 'text:' + hex8(deviceContext.toUInt32()) + ':' +
-                hex8(text.toUInt32()) + ':' + hex8(count) + ':' +
+                text.readUtf8String() + ':' + hex8(count) + ':' +
                 hex8(flags) + ':' + hex8(color) + ':' +
                 hex8(rectangle.readU32()) + ':' +
                 hex8(rectangle.add(4).readU32()) + ':' +

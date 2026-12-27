@@ -16,6 +16,7 @@ param(
     [switch] $ExerciseLoadProgressDialog,
     [switch] $ExerciseLoadGame,
     [switch] $ExerciseSaveGame,
+    [switch] $ExerciseInformationMenus,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
     [string] $EvidenceOutput
@@ -55,6 +56,9 @@ if ($ExerciseAttack -and $ExerciseMovement) {
 if ($ExerciseSaveGame -and -not $ExerciseLoadGame) {
     throw 'ExerciseSaveGame requires ExerciseLoadGame'
 }
+if ($ExerciseInformationMenus -and -not $ExerciseLoadGame) {
+    throw 'ExerciseInformationMenus requires ExerciseLoadGame'
+}
 if ($ExerciseSaveGame) {
     $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
     $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
@@ -84,6 +88,8 @@ $environmentStateRestored = $false
 $loadProgressDialogExercised = $false
 $loadGameExercised = $false
 $saveGameExercised = $false
+$informationMenusExercised = 0
+$informationMenuEvidence = $null
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -119,6 +125,8 @@ function Wait-ForGameState {
     } while ((Get-Date) -lt $deadline)
     Write-Host '--- WINDOWS ON WAIT TIMEOUT ---'
     Get-GameWindows | Out-Host
+    Get-GameWindows | Set-Content -LiteralPath `
+        (Join-Path $root 'build-win32\wait-timeout-audit.log') -Encoding UTF8
     throw "timed out waiting for $Description"
 }
 
@@ -842,6 +850,57 @@ try {
 
     if ($ExerciseSaveGame -and -not $saveGameExercised) {
         throw 'save-game gate completed without a verified round-trip'
+    }
+
+    if ($ExerciseInformationMenus) {
+        $informationCommand = 0x0069
+        $informationDialogTitle = -join [char[]] @(
+            0x90E8, 0x961F, 0x60C5, 0x62A5, 0x4E00, 0x89C8)
+        $informationCommandLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam $informationCommand `
+            -Post)
+        if (-not ($informationCommandLines | Where-Object { $_ -eq 'sent' })) {
+            throw 'information-menu command failed'
+        }
+        $informationWindows = Wait-ForGameState {
+            param($windows)
+            $windows -match ('class=#32770 title=' +
+                [regex]::Escape($informationDialogTitle) +
+                ' .*visible=True') -and
+                $windows -match 'id=1026 class=SysListView32 title=List2 .* items=5' -and
+                $windows -match 'id=2 class=Button .* visible=True'
+        } 'the information menu dialog'
+        $informationMenuEvidence = [ordered] @{
+            dialogTitle = $informationDialogTitle
+            columnCount = 11
+            listControlId = 1026
+            listControlTitle = 'List2'
+            # Sv00d.e5s contains five rows on the information page.  The
+            # original applied-dialog trace exposes the same count.
+            listItemCount = 5
+            closeControlId = 2
+        }
+        Write-Output 'runtime checkpoint: information menu dialog opened'
+        $closeInformationMenu = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 2 `
+            -Message 0x00F5)
+        if (-not ($closeInformationMenu | Where-Object { $_ -match '^\d+$' })) {
+            throw 'information menu did not close'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=2 class=Button .* visible=True' -and
+                $windows -match 'class=HexMapName title='
+        } 'the stage after closing the information menu')
+        $informationMenusExercised = 1
+        Write-Output 'runtime checkpoint: information menu closed and stage restored'
     }
 
     if (-not $ExerciseLoadGame) {
@@ -3019,8 +3078,10 @@ try {
                 loadProgressDialog = $loadProgressDialogExercised
                 loadGame = $loadGameExercised
                 saveGame = $saveGameExercised
+                informationMenus = $informationMenusExercised
             }
             saveRoundTrip = $saveEvidence
+            informationMenu = $informationMenuEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
             nativeExecutableSectionsReadOnly = $true

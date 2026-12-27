@@ -96,7 +96,7 @@ int main() {
     const auto style_three = find("draw-style-three-mode-zero");
     if (style_three == vectors.end() || !has(run(*style_three),
         ":00018124:00000010:") || !has(run(*style_three),
-        "text:11111111:55555555:ffffffff:00018124:")) {
+        "text:11111111:native rich edit line:ffffffff:00018124:")) {
       return 20;
     }
   } catch (const std::exception&) {

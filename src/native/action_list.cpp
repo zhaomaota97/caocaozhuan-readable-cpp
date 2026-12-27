@@ -646,6 +646,10 @@ struct ActionColumnRecord {
   std::int32_t style;
   std::uint32_t width;
   const char* text;
+  std::int32_t text_length;
+  std::int32_t subitem;
+  std::int32_t image;
+  std::int32_t order;
 };
 
 struct ActionColumnMapping {
@@ -716,7 +720,14 @@ void __fastcall initialize_action_panel_content(
       style = mapping.style;
     }
     ActionColumnRecord record{
-        0x0fU, style, width, text.data()};
+        0x0fU,
+        style,
+        width,
+        text.data(),
+        0,
+        0,
+        0,
+        static_cast<std::int32_t>(index)};
     (void)hooks.send_message(
         reinterpret_cast<void*>(action_window), 0x101bU, index,
         static_cast<std::intptr_t>(reinterpret_cast<std::uintptr_t>(&record)));
