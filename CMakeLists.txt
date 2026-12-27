@@ -569,6 +569,7 @@ add_library(caocao_core
   src/native/game_record.cpp
   src/native/game_status.cpp
   src/native/game_time.cpp
+  src/native/application_menu_extensions.cpp
   src/native/image_memory.cpp
   src/native/import_thunks.cpp
   src/native/campaign_transition_overlay.cpp
@@ -9901,6 +9902,12 @@ if(BUILD_TESTING)
   add_executable(game_time_test tests/game_time_test.cpp)
   target_link_libraries(game_time_test PRIVATE caocao_core)
   add_test(NAME game_time COMMAND game_time_test)
+
+  add_executable(application_menu_extensions_test
+    tests/application_menu_extensions_test.cpp)
+  target_link_libraries(application_menu_extensions_test PRIVATE caocao_core)
+  add_test(NAME application_menu_extensions
+    COMMAND application_menu_extensions_test)
 
   add_executable(win32_image_wrappers_test tests/win32_image_wrappers_test.cpp)
   target_link_libraries(win32_image_wrappers_test PRIVATE caocao_core)

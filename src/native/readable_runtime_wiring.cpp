@@ -1,5 +1,7 @@
 #include <caocao/native/readable_runtime_wiring.hpp>
 
+#include <caocao/native/application_menu_extensions.hpp>
+
 #include <caocao/native/action_list.hpp>
 #include <caocao/native/avi_playback.hpp>
 #include <caocao/native/cd_audio_state.hpp>
@@ -414,6 +416,7 @@ bool readable_native_diagnostic_enabled() noexcept {
 }
 
 void install_readable_runtime_dependencies() noexcept {
+  set_application_menu_extensions_enabled(true);
   set_dialog_box_param_a_entry(&readable_dialog_box_param_a);
   set_create_dialog_param_a_entry(&readable_create_dialog_param_a);
 

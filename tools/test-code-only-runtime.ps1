@@ -17,6 +17,7 @@ param(
     [switch] $ExerciseLoadGame,
     [switch] $ExerciseSaveGame,
     [switch] $ExerciseInformationMenus,
+    [switch] $ExerciseApplicationMenuExtensions,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
     [string] $EvidenceOutput
@@ -59,6 +60,12 @@ if ($ExerciseSaveGame -and -not $ExerciseLoadGame) {
 if ($ExerciseInformationMenus -and -not $ExerciseLoadGame) {
     throw 'ExerciseInformationMenus requires ExerciseLoadGame'
 }
+if ($ExerciseApplicationMenuExtensions -and (
+        $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
+        $ExerciseMovement -or $ExerciseEnvironmentDialog -or
+        $ExerciseLoadProgressDialog -or $ExerciseLoadGame)) {
+    throw 'ExerciseApplicationMenuExtensions is a separate title-menu acceptance gate'
+}
 if ($ExerciseSaveGame) {
     $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
     $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
@@ -90,6 +97,8 @@ $loadGameExercised = $false
 $saveGameExercised = $false
 $informationMenusExercised = 0
 $informationMenuEvidence = $null
+$applicationMenuExtensionsExercised = $false
+$applicationMenuExtensionEvidence = $null
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -487,6 +496,96 @@ try {
         $windows -match 'id=1027 class=Button .* visible=True'
     } 'the title menu')
     Write-Output 'runtime checkpoint: title menu ready'
+
+    if ($ExerciseApplicationMenuExtensions) {
+        $appendDeadline = (Get-Date).AddSeconds(10)
+        do {
+            if (-not (Get-Process -Id $gameProcessId `
+                    -ErrorAction SilentlyContinue)) {
+                throw 'game exited before application menu extensions appeared'
+            }
+            $appendCount = ([regex]::Matches(
+                (Get-RuntimeTraceText),
+                'amext:append:5')).Count
+            if ($appendCount -eq 0) {
+                Start-Sleep -Milliseconds 100
+            }
+        } while ($appendCount -eq 0 -and (Get-Date) -lt $appendDeadline)
+        if ($appendCount -eq 0) {
+            throw 'production title menu did not append the five speed options'
+        }
+
+        $speedSelections = @(
+            [ordered] @{ percent = 50; command = 0xC100 },
+            [ordered] @{ percent = 100; command = 0xC101 },
+            [ordered] @{ percent = 200; command = 0xC102 },
+            [ordered] @{ percent = 300; command = 0xC103 },
+            [ordered] @{ percent = 500; command = 0xC104 }
+        )
+        foreach ($selection in $speedSelections) {
+            $speedPattern = 'amext:speed:' +
+                $selection.percent
+            $speedCountBefore = ([regex]::Matches(
+                (Get-RuntimeTraceText),
+                [regex]::Escape($speedPattern))).Count
+            $commandLines = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 0 `
+                -WindowMatchControlId 113 `
+                -Message 0x0111 `
+                -WParam $selection.command)
+            if (-not ($commandLines | Where-Object { "$_" -eq 'sent' })) {
+                throw ('application menu command failed for ' +
+                    "$($selection.percent)%: " + ($commandLines -join '; '))
+            }
+
+            $speedDeadline = (Get-Date).AddSeconds(5)
+            do {
+                if (-not (Get-Process -Id $gameProcessId `
+                        -ErrorAction SilentlyContinue)) {
+                    throw ('game exited while selecting ' +
+                        "$($selection.percent)% speed")
+                }
+                $speedCountAfter = ([regex]::Matches(
+                    (Get-RuntimeTraceText),
+                    [regex]::Escape($speedPattern))).Count
+                if ($speedCountAfter -eq $speedCountBefore) {
+                    Start-Sleep -Milliseconds 100
+                }
+            } while ($speedCountAfter -eq $speedCountBefore -and
+                (Get-Date) -lt $speedDeadline)
+            if ($speedCountAfter -eq $speedCountBefore) {
+                throw ('application menu did not apply ' +
+                    "$($selection.percent)% speed")
+            }
+            Write-Output ('runtime checkpoint: global speed ' +
+                "$($selection.percent)% applied through WM_COMMAND")
+        }
+
+        $normalLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0xC101)
+        if (-not ($normalLines | Where-Object { "$_" -eq 'sent' })) {
+            throw 'application menu did not restore normal speed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1027 class=Button .* visible=True'
+        } 'the title menu after exercising speed commands')
+        $applicationMenuExtensionsExercised = $true
+        $applicationMenuExtensionEvidence = [ordered] @{
+            speedOptionCount = 5
+            exercisedSpeeds = @(50, 100, 200, 300, 500)
+            restoredSpeed = 100
+            command = 'WM_COMMAND'
+        }
+        Write-Output 'runtime checkpoint: application menu extensions restored to 1x'
+    }
 
     if ($ExerciseEnvironmentDialog) {
         $environmentOpen = @(& $controlInvoker `
@@ -3157,6 +3256,8 @@ try {
         'completed the first-stage story boundary'
     } elseif ($ExerciseEnvironmentDialog) {
         'applied, reopened and restored the environment settings'
+    } elseif ($ExerciseApplicationMenuExtensions) {
+        'exercised all five global speed commands and restored 1x'
     } else {
         'reached the first stage'
     }
@@ -3239,9 +3340,11 @@ try {
                 loadGame = $loadGameExercised
                 saveGame = $saveGameExercised
                 informationMenus = $informationMenusExercised
+                applicationMenuExtensions = $applicationMenuExtensionsExercised
             }
             saveRoundTrip = $saveEvidence
             informationMenu = $informationMenuEvidence
+            applicationMenuExtension = $applicationMenuExtensionEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
             nativeExecutableSectionsReadOnly = $true

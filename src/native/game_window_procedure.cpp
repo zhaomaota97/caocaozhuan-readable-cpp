@@ -1,6 +1,7 @@
 #include <caocao/native/game_window_procedure.hpp>
 
 #include <caocao/native/application_event_dispatch.hpp>
+#include <caocao/native/application_menu_extensions.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 #include <caocao/native/game_globals.hpp>
@@ -39,6 +40,9 @@ constexpr std::uint32_t kCompleteActiveSelectionMessage = 0x804CU;
 constexpr std::int32_t kProgressListControl = 1487;
 constexpr std::uint32_t kSelectionUpdateNotification = 9U;
 constexpr std::uint32_t kSelectionCompleteNotification = 0xFFFFFDD9U;
+constexpr char kExtensionCommandTrace[] = {
+    'a', 'm', 'e', 'x', 't', ':', 'w', 'm', '-', 'c', 'o', 'm', 'm', 'a',
+    'n', 'd', 0};
 
 std::uint32_t hidden_child_flag = kHiddenChildFlagStorage;
 
@@ -363,6 +367,17 @@ std::uintptr_t __stdcall route_game_main_window_message_with_hooks(
       }
     }
   } else if (message == 0x111U) {
+    const auto command = static_cast<std::uint32_t>(wparam) & 0xffffU;
+    if (command >= 0xc100U && command <= 0xc104U &&
+        readable_runtime_trace_enabled()) {
+      (void)std::fputs(kExtensionCommandTrace, stderr);
+      (void)std::fputc(10, stderr);
+      (void)std::fflush(stderr);
+    }
+    if (dispatch_application_menu_extension(
+            window, command)) {
+      return 0;
+    }
     return hooks.dispatch_application_event(window, message, wparam);
   } else if (message == 0x112U) {
     if (wparam == 0xf020U) {

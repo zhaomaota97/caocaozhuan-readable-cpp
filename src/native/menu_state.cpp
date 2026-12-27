@@ -1,5 +1,7 @@
 #include <caocao/native/menu_state.hpp>
 
+#include <caocao/native/application_menu_extensions.hpp>
+
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -210,6 +212,9 @@ void rebuild_game_menu() noexcept {
       reinterpret_cast<const char*>(
           static_cast<std::uintptr_t>(0x0048EBA8U)));
   trace_menu_step('C');
+  if (application_menu_extensions_enabled()) {
+    append_application_menu_extensions(new_menu);
+  }
   (void)dependencies.set_menu(game_window(), new_menu);
   trace_menu_step('D');
   (void)dependencies.draw_menu_bar(game_window());

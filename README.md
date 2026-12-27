@@ -202,6 +202,21 @@ confirmation, requires the saved-notice dialog, verifies the three slot
 artifacts were rewritten in the sandbox while the source slots stayed
 byte-identical, then loads slot 1 again and requires the stage to return.
 
+The production host adds a nested `倍速` radio menu to the original `功能`
+submenu. Its `0.5x`, `1x`, `2x`, `3x` and `5x` commands use the readable-host
+command range beginning at `0xC100`; changing speed preserves the current
+virtual game time, so active animation deadlines remain monotonic. The native
+differential probes keep this extension disabled and continue to observe the
+shipped `APPMENU` unchanged. Exercise every speed and the restored `1x` state
+through the real main-window command path with:
+
+```powershell
+.\tools\test-code-only-runtime.ps1 `
+  -NativeDirectory 'C:\path\to\original\game' `
+  -ExerciseApplicationMenuExtensions `
+  -EvidenceOutput verification\application-menu-extensions-runtime.json
+```
+
 Passing this gate proves that the exercised startup, menu and first-stage path
 does not fall back to native x86 execution. It is not a substitute for the
 remaining complete-playthrough differential gates.
