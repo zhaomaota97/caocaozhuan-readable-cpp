@@ -497,6 +497,11 @@ try {
             }
             $loadedWindows = Wait-ForGameState {
                 param($windows)
+                if ($windows -match 'client=968x592' -and
+                        $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                        $windows -match 'class=HexMapName title=') {
+                    return $true
+                }
                 $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
                     $windows -notmatch 'id=1027 class=Button .* visible=True' -and
                     $windows -match 'class=三国志曹操传 .* client=968x592' -and
