@@ -110,6 +110,13 @@ display appears, and rejects either an active audio session or a launched
   -NativeDirectory 'C:\path\to\original\game'
 ```
 
+Use `-EvidenceOutput verification\code-only-runtime.json` to write a
+deterministic pass record only after every selected interaction, native-section
+protection, mute, helper-process and trace check has succeeded. The record pins
+the Git revision, executable, mapped image, reference executable and trace
+digests so a later review can distinguish this run from a screenshot or a
+partial launch.
+
 Add `-ExerciseStory` to drive the complete opening story after the first-stage
 overlay. The default limit is 240 interactions, and the gate fails if the story
 has not reached a terminal boundary by then. Each click must complete the

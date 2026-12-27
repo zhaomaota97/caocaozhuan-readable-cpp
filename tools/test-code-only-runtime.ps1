@@ -13,7 +13,8 @@ param(
     [switch] $ExerciseMovement,
     [switch] $ExerciseMovementCancel,
     [ValidateRange(1, 240)]
-    [int] $StoryClicks = 240
+    [int] $StoryClicks = 240,
+    [string] $EvidenceOutput
 )
 
 $ErrorActionPreference = 'Stop'
@@ -2483,6 +2484,76 @@ try {
         'completed the first-stage story boundary'
     } else {
         'reached the first stage'
+    }
+    if (-not [string]::IsNullOrWhiteSpace($EvidenceOutput)) {
+        $evidencePath = [System.IO.Path]::GetFullPath($EvidenceOutput)
+        $evidenceDirectory = Split-Path -Parent $evidencePath
+        if (-not [string]::IsNullOrEmpty($evidenceDirectory)) {
+            [void] (New-Item -ItemType Directory -Path $evidenceDirectory `
+                -Force)
+        }
+        $gitRevision = (& git -C $root rev-parse HEAD | Out-String).Trim()
+        $traceStream = [System.IO.File]::Open(
+            $tracePath,
+            [System.IO.FileMode]::Open,
+            [System.IO.FileAccess]::Read,
+            [System.IO.FileShare]::ReadWrite)
+        try {
+            $traceHasher = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $traceHashBytes = $traceHasher.ComputeHash($traceStream)
+                $traceHash = -join ($traceHashBytes | ForEach-Object {
+                    $_.ToString('x2')
+                })
+            } finally {
+                $traceHasher.Dispose()
+            }
+        } finally {
+            $traceStream.Dispose()
+        }
+        $traceFile = $tracePath
+        $rootPrefix = $root.TrimEnd('\') + '\'
+        if ($tracePath.StartsWith(
+                $rootPrefix,
+                [StringComparison]::OrdinalIgnoreCase)) {
+            $traceFile = $tracePath.Substring($rootPrefix.Length).Replace('\', '/')
+        }
+        $evidence = [ordered] @{
+            schemaVersion = 1
+            suite = 'code-only-runtime'
+            result = 'pass'
+            runtimeOutcome = $runtimePath
+            recordedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+            sourceRevision = $gitRevision
+            executableSha256 = (Get-FileHash -LiteralPath $executablePath `
+                -Algorithm SHA256).Hash.ToLowerInvariant()
+            imageSha256 = (Get-FileHash -LiteralPath $imagePath `
+                -Algorithm SHA256).Hash.ToLowerInvariant()
+            nativeExecutableSha256 = (Get-FileHash `
+                -LiteralPath (Join-Path $nativeDirectoryPath 'Ekd5.exe') `
+                -Algorithm SHA256).Hash.ToLowerInvariant()
+            traceFile = $traceFile
+            traceSha256 = $traceHash
+            exercise = [ordered] @{
+                story = [bool] $ExerciseStory
+                storyChoice = [bool] $ExerciseStoryChoice
+                unitAction = [bool] $ExerciseUnitAction
+                attack = [bool] $ExerciseAttack
+                movement = [bool] $ExerciseMovement
+                movementCancel = [bool] $ExerciseMovementCancel
+            }
+            storyClickLimit = $StoryClicks
+            muteEnforced = $true
+            nativeExecutableSectionsReadOnly = $true
+            tracingStable = $true
+            audioSessionAbsentOrMuted = $true
+            musicHelperStarted = $false
+        }
+        [System.IO.File]::WriteAllText(
+            $evidencePath,
+            ($evidence | ConvertTo-Json -Depth 6) + [Environment]::NewLine,
+            [System.Text.UTF8Encoding]::new($false))
+        Write-Output "  evidence: $evidencePath"
     }
     Write-Output ('PASS: readable code-only runtime ' + $runtimePath)
     Write-Output "  process: $gameProcessId"
