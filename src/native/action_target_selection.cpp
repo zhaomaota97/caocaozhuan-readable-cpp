@@ -13,6 +13,7 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_outline.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/simple_dialog_forwarders.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
@@ -20,6 +21,7 @@
 #include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/unit_position_marker.hpp>
 
+#include <cstdio>
 #include <cstdint>
 
 namespace caocao::native {
@@ -29,7 +31,9 @@ constexpr std::uintptr_t kMapState = 0x004B4250U;
 constexpr std::uintptr_t kMapContainer = 0x004AEB38U;
 constexpr std::uintptr_t kSoundState = 0x004B69B0U;
 constexpr std::uintptr_t kGlobalFlags = 0x004B4230U;
+constexpr std::uintptr_t kUnitRecordBase = 0x004B2C50U;
 constexpr std::uintptr_t kOccupancyOffset = 0x12C0U;
+constexpr std::uint32_t kUnitRecordStride = 0x24U;
 
 constexpr const char* kInvalidSelectionMessage = "0048DFA8";
 constexpr const char* kBlockedSelectionMessage = "0048DFC8";
@@ -242,9 +246,27 @@ std::uint32_t __fastcall select_action_target_and_apply_movement(
     state = 1U;
   }
 
-  (void)hooks.propagate_range(
-      source, nullptr, source + 6U,
-      hooks.adjusted_score(source), 0U, 0xFFU, 0xFFU, 1);
+  const auto budget = hooks.adjusted_score(source);
+  const auto propagated = hooks.propagate_range(
+      source, nullptr, source + 6U, budget, 0U, 0xFFU, 0xFFU, 1);
+  if (readable_runtime_trace_enabled()) {
+    const auto* b = static_cast<const std::uint8_t*>(source);
+    const auto source_index =
+        (reinterpret_cast<std::uintptr_t>(source) - kUnitRecordBase) /
+        kUnitRecordStride;
+    std::fprintf(stderr,
+                 "action-target-selection record=%lu identity=%lu initial=%u budget=%u propagated=%u\n",
+                 static_cast<unsigned long>(source_index),
+                 static_cast<unsigned long>(
+                     *reinterpret_cast<const std::uint32_t*>(b)),
+                 state, budget, propagated);
+    std::fprintf(stderr,
+                 "action-init bytes=%u,%u,%u,%u,%u,%u,%u,%u variant=%u global=%u direction=%u pseudo_state=%u\n",
+                 b[4], b[5], b[6], b[7], b[0x0e], b[0x1d], b[0x1e],
+                 b[0x1f], variant,
+                 *reinterpret_cast<const std::uint8_t*>(kGlobalFlags),
+                 b[0x0d], (b[0x0d] & 2U) != 0U ? 6U : 1U);
+  }
 
   auto* const map = reinterpret_cast<void*>(kMapState);
   if (hooks.source_coordinate_is_neutral(source, nullptr) != 0U ||
@@ -265,15 +287,18 @@ std::uint32_t __fastcall select_action_target_and_apply_movement(
   while (state == 0xFFU) {
     hooks.copy_coordinates(
         selected, nullptr, hooks.selected_coordinates(map));
+    std::fprintf(stderr, "action-target-cursor=%u,%u", selected[0], selected[1]);
     if (selected[0] == 0xFFU) {
       state = 2U;
       break;
     }
 
     const auto available = hooks.target_available(source, nullptr, selected);
+    std::fprintf(stderr, " available=%u", available);
     auto cell = 0xFFU;
     if (available != 0U) {
       cell = map_cell(hooks, selected[0], selected[1]);
+      std::fprintf(stderr, " cell=%u", cell);
       if (cell != 0xFFU) {
         state = 4U;
         break;
@@ -281,6 +306,7 @@ std::uint32_t __fastcall select_action_target_and_apply_movement(
     }
 
     const auto first_occupant = hooks.tile_occupant(selected);
+    std::fprintf(stderr, " occupant=%u\n", first_occupant);
     if (first_occupant == source[4U]) {
       state = 3U;
       break;
@@ -304,6 +330,14 @@ std::uint32_t __fastcall select_action_target_and_apply_movement(
     }
   }
 
+  if (readable_runtime_trace_enabled()) {
+    const auto source_index =
+        (reinterpret_cast<std::uintptr_t>(source) - kUnitRecordBase) /
+        kUnitRecordStride;
+    std::fprintf(stderr,
+                 "action-target-selection record=%lu final=%u\n",
+                 static_cast<unsigned long>(source_index), state);
+  }
   switch (state) {
     case 0U:
     case 1U:

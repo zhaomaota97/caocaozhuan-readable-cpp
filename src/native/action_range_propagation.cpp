@@ -6,9 +6,11 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
+#include <cstdio>
 #include <cstdint>
 
 namespace caocao::native {
@@ -238,7 +240,20 @@ std::uint8_t __fastcall propagate_action_range(
   }
 
   const auto initial_action = hooks.tile_code(start);
-  if (hooks.movement_cost(object, nullptr, initial_action) == kEmpty) {
+  const auto initial_cost =
+      hooks.movement_cost(object, nullptr, initial_action);
+  if (readable_runtime_trace_enabled()) {
+    const auto unit_index = *static_cast<const std::uint32_t*>(object);
+    const auto* const action_record =
+        static_cast<const std::uint8_t*>(hooks.action_record(unit_index));
+    std::fprintf(stderr,
+                 "range-start unit=%lu xy=%u,%u map=%u,%u action=%u cost=%u class=%u state2b=%u budget=%u flags=%u\n",
+                 static_cast<unsigned long>(unit_index), start[0], start[1],
+                 width, height, initial_action, initial_cost,
+                 class_from_state(action_record),
+                 action_record[0x2B], static_cast<std::uint8_t>(budget), flags);
+  }
+  if (initial_cost == kEmpty) {
     return kEmpty;
   }
 

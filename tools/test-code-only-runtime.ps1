@@ -9,6 +9,7 @@ param(
     [switch] $ExerciseStory,
     [switch] $ExerciseStoryChoice,
     [switch] $ExerciseUnitAction,
+    [switch] $ExerciseAttack,
     [switch] $ExerciseMovement,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240
@@ -33,6 +34,12 @@ if ($ExerciseUnitAction -and -not $ExerciseStory) {
 }
 if ($ExerciseMovement -and -not $ExerciseUnitAction) {
     throw 'ExerciseMovement requires ExerciseUnitAction'
+}
+if ($ExerciseAttack -and -not $ExerciseUnitAction) {
+    throw 'ExerciseAttack requires ExerciseUnitAction'
+}
+if ($ExerciseAttack -and $ExerciseMovement) {
+    throw 'ExerciseAttack and ExerciseMovement are separate acceptance gates'
 }
 
 $gameProcessId = 0
@@ -150,10 +157,37 @@ try {
         }
     }
 
+    function Get-LatestRenderedUnitPositions {
+        $trace = [string] (Get-RuntimeTraceText)
+        if ([string]::IsNullOrEmpty($trace)) { return @{} }
+        $tailLength = [Math]::Min(1048576, $trace.Length)
+        $traceTail = $trace.Substring($trace.Length - $tailLength)
+        $matches = [regex]::Matches(
+            $traceTail,
+            '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
+            'unit=(?<unit>\d+)\r?$')
+        $positions = @{}
+        $seen = @{}
+        for ($index = $matches.Count - 1; $index -ge 0; $index--) {
+            $match = $matches[$index]
+            $unit = [int] $match.Groups['unit'].Value
+            if ($seen.ContainsKey($unit)) { break }
+            $seen[$unit] = $true
+            $positions[$unit] = [pscustomobject] @{
+                X = [int] $match.Groups['x'].Value
+                Y = [int] $match.Groups['y'].Value
+            }
+        }
+        Write-Output -NoEnumerate $positions
+    }
+
     function Invoke-StoryMouseClick {
         param(
             [Nullable[int]] $X = $null,
-            [Nullable[int]] $Y = $null
+            [Nullable[int]] $Y = $null,
+            [switch] $Synchronous,
+            [switch] $WaitForMapCursor,
+            [switch] $SyntheticCursor
         )
         if ($null -eq $X -or $null -eq $Y) {
             $point = Get-LatestStoryClickPoint
@@ -167,15 +201,78 @@ try {
         }
         $packedPosition = (($Y -band 0xffff) -shl 16) -bor
             ($X -band 0xffff)
-        $clickLines = @(& $controlInvoker `
+        # Real mouse clicks are preceded by WM_MOUSEMOVE. The readable map
+        # cursor is recalculated from that message; posting only the button
+        # transition can make target selection observe the previous cell.
+        $cursorPattern = if ($null -ne $X -and $null -ne $Y) {
+            'map-cursor-input mouse={0},{1} ' -f $X, $Y
+        } else {
+            $null
+        }
+        $cursorCountBefore = 0
+        if ($WaitForMapCursor -and $null -ne $cursorPattern) {
+            $cursorCountBefore = ([regex]::Matches(
+                (Get-RuntimeTraceText),
+                [regex]::Escape($cursorPattern))).Count
+        }
+        $moveLines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
             -ControlId 0 `
             -WindowMatchControlId 113 `
+            -Message 0x0200 `
             -LParam $packedPosition `
-            -LeftClick `
-            -Post `
-            -Activate)
+            -MoveCursor:($WaitForMapCursor -or $SyntheticCursor) `
+            -Activate:$WaitForMapCursor `
+            -Post)
+        if (-not ($moveLines | Where-Object { "$_" -eq 'sent' })) {
+            throw ('story mouse-move command failed: ' +
+                ($moveLines -join '; '))
+        }
+        if ($WaitForMapCursor) {
+            $cursorDeadline = (Get-Date).AddSeconds(5)
+            $cursorObserved = $false
+            do {
+                $cursorCountAfter = ([regex]::Matches(
+                    (Get-RuntimeTraceText),
+                    [regex]::Escape($cursorPattern))).Count
+                if ($cursorCountAfter -gt $cursorCountBefore) {
+                    $cursorObserved = $true
+                    break
+                }
+                Start-Sleep -Milliseconds 50
+            } while ((Get-Date) -lt $cursorDeadline)
+            if (-not $cursorObserved) {
+                throw ('native map cursor did not consume mouse={0},{1}' -f
+                    $X, $Y)
+            }
+        } else {
+            # Story and dialog controls do not read the map cursor. A short
+            # delay still preserves the normal move-before-click ordering.
+            Start-Sleep -Milliseconds 120
+        }
+        if ($Synchronous) {
+            $clickLines = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 0 `
+                -WindowMatchControlId 113 `
+                -LParam $packedPosition `
+                -MoveCursor:($WaitForMapCursor -or $SyntheticCursor) `
+                -LeftClick `
+                -Activate)
+        } else {
+            $clickLines = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 0 `
+                -WindowMatchControlId 113 `
+                -LParam $packedPosition `
+                    -MoveCursor:($WaitForMapCursor -or $SyntheticCursor) `
+                -LeftClick `
+                -Post `
+                -Activate)
+        }
         if (-not ($clickLines | Where-Object { "$_" -eq 'sent' })) {
             throw ('story mouse-click command failed: ' +
                 ($clickLines -join '; '))
@@ -230,8 +327,23 @@ try {
             $storyTrace, 'hover-wait phase=begin')).Count
         $beforeDialogSelections = ([regex]::Matches(
             $storyTrace, 'dialog-action-query selected=')).Count
+        $choiceIndex = 0
+        if ($env:CAOCAO_GATE_STORY_CHOICE_INDEX) {
+            $choiceIndex = [int] $env:CAOCAO_GATE_STORY_CHOICE_INDEX
+        }
+        if ($choiceIndex -lt 0 -or $choiceIndex -ge $Query.Rows) {
+            throw ('story choice index {0} is outside the {1} available rows' -f
+                $choiceIndex, $Query.Rows)
+        }
+        $choiceRow = if ($choiceIndex -eq 0) {
+            $Query.Row0
+        } elseif ($choiceIndex -eq 1) {
+            $Query.Row1
+        } else {
+            $Query.Row2
+        }
         $choiceX = $Query.PanelX + 24
-        $choiceY = $Query.Row0 + 4
+        $choiceY = $choiceRow + 4
         Invoke-StoryMouseClick -X $choiceX -Y $choiceY
 
         $choiceDeadline = (Get-Date).AddSeconds(15)
@@ -800,7 +912,16 @@ try {
                 # A battle round begins in unit-selection mode. Open the menu
                 # by clicking an actual friendly sprite rendered by the native
                 # map routine; an action menu on entry would bypass this path.
-                $initialSelectionTrace = [string] (Get-RuntimeTraceText)
+                $initialRenderDeadline = (Get-Date).AddSeconds(30)
+                do {
+                    $initialSelectionTrace = [string] (Get-RuntimeTraceText)
+                    $initialRenderMatches = [regex]::Matches(
+                        $initialSelectionTrace,
+                        '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
+                        'unit=(?<unit>\d+)\r?$')
+                    if ($initialRenderMatches.Count -ne 0) { break }
+                    Start-Sleep -Milliseconds 100
+                } while ((Get-Date) -lt $initialRenderDeadline)
                 $initialRenderMatches = [regex]::Matches(
                     $initialSelectionTrace,
                     '(?m)^render-map-unit x=(?<x>\d+) y=(?<y>\d+) ' +
@@ -1171,7 +1292,392 @@ try {
                 }
                 Write-Output 'battle round cycle checkpoint: next friendly round started'
 
-                if ($ExerciseMovement) {
+                if ($ExerciseAttack) {
+                    # Move the closest friendly unit to an empty orthogonally
+                    # adjacent tile, then exercise the real attack button and
+                    # enemy target click. The damage trace comes from the
+                    # readable attack resolver and records the target's value
+                    # before and after the native settlement boundary.
+                    $attackTraceBefore = Get-RuntimeTraceText
+                    $attackPositions = Get-LatestRenderedUnitPositions
+
+                    $friendlyUnits = @(0, 15, 16, 17, 21, 22)
+                    $enemyUnits = @(35..72)
+                    $attackCandidates = @()
+                    foreach ($attackUnit in $friendlyUnits) {
+                        if (-not $attackPositions.ContainsKey($attackUnit)) {
+                            continue
+                        }
+                        $attackStart = $attackPositions[$attackUnit]
+                        foreach ($attackEnemy in $enemyUnits) {
+                            if (-not $attackPositions.ContainsKey($attackEnemy)) {
+                                continue
+                            }
+                            $enemyPosition = $attackPositions[$attackEnemy]
+                            foreach ($destination in @(
+                                [pscustomobject] @{
+                                    X = $enemyPosition.X
+                                    Y = $enemyPosition.Y - 0x30
+                                },
+                                [pscustomobject] @{
+                                    X = $enemyPosition.X + 0x30
+                                    Y = $enemyPosition.Y
+                                },
+                                [pscustomobject] @{
+                                    X = $enemyPosition.X
+                                    Y = $enemyPosition.Y + 0x30
+                                },
+                                [pscustomobject] @{
+                                    X = $enemyPosition.X - 0x30
+                                    Y = $enemyPosition.Y
+                                })) {
+                                if ($destination.X -lt 0 -or
+                                        $destination.Y -lt 0) {
+                                    continue
+                                }
+                                $occupied = $false
+                                foreach ($position in $attackPositions.Values) {
+                                    if ($position.X -eq $destination.X -and
+                                            $position.Y -eq $destination.Y) {
+                                        $occupied = $true
+                                        break
+                                    }
+                                }
+                                if ($occupied) { continue }
+                                $attackCandidates += [pscustomobject] @{
+                                    Attacker = $attackUnit
+                                    Target = $attackEnemy
+                                    StartX = $attackStart.X
+                                    StartY = $attackStart.Y
+                                    TargetX = $enemyPosition.X
+                                    TargetY = $enemyPosition.Y
+                                    DestinationX = $destination.X
+                                    DestinationY = $destination.Y
+                                    Distance =
+                                        [Math]::Abs($attackStart.X - $enemyPosition.X) +
+                                        [Math]::Abs($attackStart.Y - $enemyPosition.Y)
+                                    MoveDistance =
+                                        [Math]::Abs($attackStart.X - $destination.X) +
+                                        [Math]::Abs($attackStart.Y - $destination.Y)
+                                }
+                            }
+                        }
+                    }
+                    $attackCandidates = @($attackCandidates |
+                        Sort-Object Distance, MoveDistance)
+                    if ($attackCandidates.Count -eq 0) {
+                        throw 'no friendly unit and enemy target pair was rendered'
+                    }
+
+                    # Use the cheapest available move into attack range. The
+                    # unit activation click starts native target selection; a
+                    # second click on the empty destination performs movement
+                    # before the post-movement action menu is opened.
+                    # Select the cheapest actual move into attack range. A
+                    # fixed preference for unit zero can choose an enemy five
+                    # cells away even when another friendly unit can attack
+                    # after a two-cell move, causing native rejection of the
+                    # unreachable destination rather than exercising movement.
+                    $attackChoice = @($attackCandidates |
+                        Sort-Object MoveDistance, Distance |
+                        Select-Object -First 1)
+                    $attackUnit = $attackChoice[0].Attacker
+                    $attackStart = [pscustomobject] @{
+                        X = $attackChoice[0].StartX
+                        Y = $attackChoice[0].StartY
+                    }
+                    $attackDestination = [pscustomobject] @{
+                        X = $attackChoice[0].DestinationX
+                        Y = $attackChoice[0].DestinationY
+                    }
+                    $attackTarget = [int] $attackChoice[0].Target
+                    $attackEnemyPosition = [pscustomobject] @{
+                        X = $attackChoice[0].TargetX
+                        Y = $attackChoice[0].TargetY
+                    }
+                    Write-Output (('attack exercise selected: unit={0} target={1} destination={2},{3}' -f
+                        $attackUnit, $attackTarget, $attackDestination.X,
+                        $attackDestination.Y))
+                    Invoke-StoryMouseClick `
+                        -X $attackStart.X `
+                        -Y $attackStart.Y `
+                        -WaitForMapCursor
+
+                    Start-Sleep -Milliseconds 750
+                    $initialAttackWindows = Get-GameWindows
+                    if ($initialAttackWindows -match
+                            'id=1287 class=Button .* visible=True') {
+                        throw 'unit activation click was consumed as a destination before movement'
+                    }
+
+                    $attackTargetBeforeMove = ([regex]::Matches(
+                        (Get-RuntimeTraceText),
+                        'selected-unit-action target-select result=1')).Count
+                    Invoke-StoryMouseClick `
+                        -X $attackDestination.X `
+                        -Y $attackDestination.Y `
+                        -WaitForMapCursor
+
+                    $attackMenuDeadline = (Get-Date).AddSeconds(20)
+                    $attackTraceAfterMove = ''
+                    $attackMoved = $false
+                    do {
+                        if (-not (Get-Process -Id $gameProcessId `
+                                -ErrorAction SilentlyContinue)) {
+                            throw 'game exited while opening the attack action menu'
+                        }
+                        Start-Sleep -Milliseconds 100
+                        $attackTraceAfterMove = Get-RuntimeTraceText
+                        $attackTargetAfterMove = ([regex]::Matches(
+                            $attackTraceAfterMove,
+                            'selected-unit-action target-select result=1')).Count
+                        if ($attackTargetAfterMove -le
+                                $attackTargetBeforeMove) {
+                            continue
+                        }
+                        $attackDestinationRendered = [regex]::IsMatch(
+                            $attackTraceAfterMove,
+                            ('(?m)^render-map-unit x={0} y={1} unit={2}\r?$' -f
+                                $attackDestination.X,
+                                $attackDestination.Y,
+                                $attackUnit))
+                        $attackWindows = Get-GameWindows
+                        if ($attackDestinationRendered -and
+                                $attackWindows -match
+                                'id=1287 class=Button .* visible=True') {
+                            $attackMoved = $true
+                            break
+                        }
+                    } while ((Get-Date) -lt $attackMenuDeadline)
+                    if (-not $attackMoved) {
+                        throw 'friendly unit did not move to its attack position and open the action menu'
+                    }
+
+                    $attackInputBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        'selected-unit-action input=1')).Count
+                    $attackSelectionReadyBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        'unit-action-selection ready unit=')).Count
+                    $attackAcceptedBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        'unit-action-selection accepted unit=')).Count
+                    $attackDamageBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        'side-unit-damage unit=')).Count
+                    $attackScoreBefore = ([regex]::Matches(
+                        $attackTraceAfterMove,
+                        'action-unit-attack-score attacker=')).Count
+                    $attackRenderBefore = ([regex]::Matches(
+                        $attackTraceAfterMove, 'render-map-unit ')).Count
+                    $attackHoverBefore = ([regex]::Matches(
+                        $attackTraceAfterMove, 'hover-wait phase=begin')).Count
+
+                    $attackActionPosition = ((10 -band 0xffff) -shl 16) -bor
+                        (40 -band 0xffff)
+                    $attackButtonLines = @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 1287 `
+                        -WindowMatchControlId 1287 `
+                        -LParam $attackActionPosition `
+                        -LeftClick `
+                        -Post `
+                        -Activate)
+                    if (-not ($attackButtonLines |
+                            Where-Object { $_ -eq 'sent' })) {
+                        throw ('attack action failed: ' +
+                            ($attackButtonLines -join '; '))
+                    }
+
+                    $attackInputDeadline = (Get-Date).AddSeconds(12)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $attackTraceAfterInput = Get-RuntimeTraceText
+                        $attackInputAfter = ([regex]::Matches(
+                            $attackTraceAfterInput,
+                            'selected-unit-action input=1')).Count
+                        if ($attackInputAfter -gt $attackInputBefore) { break }
+                    } while ((Get-Date) -lt $attackInputDeadline)
+                    if ($attackInputAfter -le $attackInputBefore) {
+                        throw 'native attack button did not enter special action selection'
+                    }
+
+                    $attackSelectionDeadline = (Get-Date).AddSeconds(20)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $attackTraceAfterInput = Get-RuntimeTraceText
+                        $attackSelectionReadyAfter = ([regex]::Matches(
+                            $attackTraceAfterInput,
+                            'unit-action-selection ready unit=')).Count
+                        if ($attackSelectionReadyAfter -gt
+                                $attackSelectionReadyBefore) {
+                            break
+                        }
+                    } while ((Get-Date) -lt $attackSelectionDeadline)
+                    if ($attackSelectionReadyAfter -le
+                            $attackSelectionReadyBefore) {
+                        throw 'attack target range did not become ready'
+                    }
+
+                    $latestSelectionPositions = Get-LatestRenderedUnitPositions
+                    $attackTargetChoices = @($enemyUnits |
+                        Where-Object { $latestSelectionPositions.ContainsKey($_) } |
+                        ForEach-Object {
+                            $position = $latestSelectionPositions[$_]
+                            [pscustomobject] @{
+                                Unit = $_
+                                X = $position.X
+                                Y = $position.Y
+                                Distance =
+                                    [Math]::Abs($position.X - $attackDestination.X) +
+                                    [Math]::Abs($position.Y - $attackDestination.Y)
+                            }
+                        } | Sort-Object Distance)
+                    $attackAccepted = $false
+                    foreach ($targetChoice in $attackTargetChoices) {
+                        $attackClicksBefore = ([regex]::Matches(
+                            $attackTraceAfterInput,
+                            'unit-action-selection click unit=')).Count
+                        Invoke-StoryMouseClick `
+                            -X $targetChoice.X `
+                            -Y $targetChoice.Y `
+                            -Synchronous `
+                            -WaitForMapCursor
+                        $attackChoiceDeadline = (Get-Date).AddSeconds(5)
+                        do {
+                            Start-Sleep -Milliseconds 100
+                            $attackTraceAfterInput = Get-RuntimeTraceText
+                            $attackClicksAfter = ([regex]::Matches(
+                                $attackTraceAfterInput,
+                                'unit-action-selection click unit=')).Count
+                            $attackAcceptedAfter = ([regex]::Matches(
+                                $attackTraceAfterInput,
+                                'unit-action-selection accepted unit=')).Count
+                            if ($attackClicksAfter -gt $attackClicksBefore) {
+                                break
+                            }
+                        } while ((Get-Date) -lt $attackChoiceDeadline)
+                        if ($attackClicksAfter -le $attackClicksBefore) {
+                            continue
+                        }
+                        if ($attackAcceptedAfter -gt $attackAcceptedBefore) {
+                            $attackAccepted = $true
+                            $attackTarget = [int] $targetChoice.Unit
+                            $attackEnemyPosition = [pscustomobject] @{
+                                X = $targetChoice.X
+                                Y = $targetChoice.Y
+                            }
+                            break
+                        }
+                    }
+                    if (-not $attackAccepted) {
+                        throw 'no rendered enemy target was accepted by attack range selection'
+                    }
+
+                    # The native action sequence publishes a fresh hover wait
+                    # after accepting the target. Do not send the release while
+                    # target selection is still unwinding: the original loop
+                    # would consume it as another selection input.
+                    $attackHoverDeadline = (Get-Date).AddSeconds(20)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $attackTraceAfterInput = Get-RuntimeTraceText
+                        $attackHoverAfterAccept = ([regex]::Matches(
+                            $attackTraceAfterInput,
+                            'hover-wait phase=begin')).Count
+                        if ($attackHoverAfterAccept -gt $attackHoverBefore) {
+                            break
+                        }
+                    } while ((Get-Date) -lt $attackHoverDeadline)
+                    if ($attackHoverAfterAccept -le $attackHoverBefore) {
+                        throw 'attack sequence did not publish its native hover wait'
+                    }
+                    Invoke-StoryMouseClick `
+                        -X $attackEnemyPosition.X `
+                        -Y $attackEnemyPosition.Y `
+                        -Synchronous `
+                        -SyntheticCursor
+
+                    # A normal attack is resolved by the recovered action-sound
+                    # family 0x3f path. That routine applies the target's HP
+                    # delta directly; side_unit_damage_records is a separate
+                    # delayed-effect gate and must not be used as the normal
+                    # attack settlement oracle.
+                    $attackScoreDeadline = (Get-Date).AddSeconds(60)
+                    do {
+                        if (-not (Get-Process -Id $gameProcessId `
+                                -ErrorAction SilentlyContinue)) {
+                            throw 'game exited while resolving an attack'
+                        }
+                        Start-Sleep -Milliseconds 100
+                        $attackTraceAfter = Get-RuntimeTraceText
+                        $attackScoreAfter = ([regex]::Matches(
+                            $attackTraceAfter,
+                            'action-unit-attack-score attacker=')).Count
+                        if ($attackScoreAfter -gt $attackScoreBefore) {
+                            break
+                        }
+                    } while ((Get-Date) -lt $attackScoreDeadline)
+                    if ($attackScoreAfter -le $attackScoreBefore) {
+                        throw 'enemy target did not reach native attack settlement'
+                    }
+                    $damageMatches = [regex]::Matches(
+                        $attackTraceAfter,
+                        '(?m)^action-unit-attack-score ' +
+                        'attacker=(?<attacker>\d+) target=(?<target>\d+) ' +
+                        'before=(?<before>\d+) ' +
+                        'delta=(?<delta>\d+) after=(?<after>\d+)\r?$')
+                    if ($damageMatches.Count -eq 0) {
+                        throw 'attack trace did not contain structured damage evidence'
+                    }
+                    $damageMatch = $damageMatches[$damageMatches.Count - 1]
+                    $damageBeforeValue = [uint32] $damageMatch.Groups['before'].Value
+                    $damageAfterValue = [uint32] $damageMatch.Groups['after'].Value
+                    $damageAttacker = [int] $damageMatch.Groups['attacker'].Value
+                    $damageTarget = [int] $damageMatch.Groups['target'].Value
+                    if ($damageAttacker -ne $attackUnit) {
+                        throw ('attack resolver used unit {0}, expected {1}' -f
+                            $damageAttacker, $attackUnit)
+                    }
+                    if ($damageTarget -ne $attackTarget) {
+                        throw ('attack resolver targeted unit {0}, expected {1}' -f
+                            $damageTarget, $attackTarget)
+                    }
+                    if ($damageAfterValue -ge $damageBeforeValue) {
+                        throw ('attack did not reduce target value: {0}->{1}' -f
+                            $damageBeforeValue, $damageAfterValue)
+                    }
+
+                    $attackMenuDeadline = (Get-Date).AddSeconds(60)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $attackFinalWindows = Get-GameWindows
+                        if ($attackFinalWindows -notmatch
+                                'id=1287 class=Button .* visible=True') {
+                            break
+                        }
+                    } while ((Get-Date) -lt $attackMenuDeadline)
+                    if ($attackFinalWindows -match
+                            'id=1287 class=Button .* visible=True') {
+                        throw 'unit action menu remained open after the attack'
+                    }
+                    $attackFinalTrace = Get-RuntimeTraceText
+                    $attackRenderAfter = ([regex]::Matches(
+                        $attackFinalTrace, 'render-map-unit ')).Count
+                    $attackHoverAfter = ([regex]::Matches(
+                        $attackFinalTrace, 'hover-wait phase=begin')).Count
+                    if ($attackRenderAfter -le $attackRenderBefore -and
+                            $attackHoverAfter -le $attackHoverBefore) {
+                        throw 'battle input loop did not resume after the attack'
+                    }
+                    Write-Output (('attack checkpoint: unit={0} {1},{2}->{3},{4} attacked unit={5} at {6},{7}; HP {8}->{9}') -f
+                        $attackUnit, $attackStart.X, $attackStart.Y,
+                        $attackDestination.X, $attackDestination.Y,
+                        $attackTarget, $attackEnemyPosition.X,
+                        $attackEnemyPosition.Y, $damageBeforeValue,
+                        $damageAfterValue)
+                } elseif ($ExerciseMovement) {
                     # A friendly unit starts selected only after the battle loop
                     # is active again. Click the sprite, then a visible adjacent
                     # map cell. The original target-selection loop must move the
@@ -1191,51 +1697,200 @@ try {
                             }
                     }
                     $movementUnit = -1
-                    foreach ($friendlyUnit in @(16, 17, 0, 15, 21, 22)) {
-                        if ($movementPositions.ContainsKey($friendlyUnit)) {
-                            $movementUnit = $friendlyUnit
-                            break
+                    $movementStart = $null
+                    $movementDestinations = @()
+                    $movementTargetBefore = 0
+                    $movementActionPattern = ''
+                    $movementActionEndPattern = ''
+                    $movementActionBeginsBefore = 0
+                    $movementActionBeginsAfter = 0
+                    $movementTraceAfterClick = $movementTraceBefore
+
+                    foreach ($friendlyUnit in @(0, 15, 16, 17, 21, 22)) {
+                        if (-not $movementPositions.ContainsKey($friendlyUnit)) {
+                            continue
                         }
+                        $candidateStart = $movementPositions[$friendlyUnit]
+                        $candidateActionPattern =
+                            '(?m)^battle-unit-action begin unit=' +
+                            [string] $friendlyUnit + '\r?$'
+                        $candidateActionEndPattern =
+                            '(?m)^battle-unit-action end unit=' +
+                            [string] $friendlyUnit + ' result=\d+\r?$'
+                        $candidateTargetPattern =
+                            '(?m)^action-target-selection record=' +
+                            [string] $friendlyUnit +
+                            ' identity=\d+ initial=(?<state>\d+) ' +
+                            'budget=\d+ propagated=\d+\r?$'
+                        $candidateTraceBefore = Get-RuntimeTraceText
+                        $candidateBeginsBefore = ([regex]::Matches(
+                            $candidateTraceBefore,
+                            $candidateActionPattern)).Count
+                        $candidateTargetsBefore = ([regex]::Matches(
+                            $candidateTraceBefore,
+                            $candidateTargetPattern)).Count
+
+                        Invoke-StoryMouseClick `
+                            -X $candidateStart.X `
+                            -Y $candidateStart.Y `
+                            -WaitForMapCursor
+                        $candidateDeadline = (Get-Date).AddSeconds(5)
+                        $candidateBeginCount = $candidateBeginsBefore
+                        do {
+                            Start-Sleep -Milliseconds 100
+                            $candidateTrace = Get-RuntimeTraceText
+                            $candidateBeginCount = ([regex]::Matches(
+                                $candidateTrace,
+                                $candidateActionPattern)).Count
+                            if ($candidateBeginCount -gt
+                                    $candidateBeginsBefore) {
+                                break
+                            }
+                        } while ((Get-Date) -lt $candidateDeadline)
+                        if ($candidateBeginCount -le $candidateBeginsBefore) {
+                            Invoke-StoryMouseClick `
+                                -X $candidateStart.X `
+                                -Y $candidateStart.Y `
+                                -Synchronous `
+                                -SyntheticCursor
+                            $candidateDeadline = (Get-Date).AddSeconds(3)
+                            do {
+                                Start-Sleep -Milliseconds 100
+                                $candidateTrace = Get-RuntimeTraceText
+                                $candidateBeginCount = ([regex]::Matches(
+                                    $candidateTrace,
+                                    $candidateActionPattern)).Count
+                                if ($candidateBeginCount -gt
+                                        $candidateBeginsBefore) {
+                                    break
+                                }
+                            } while ((Get-Date) -lt $candidateDeadline)
+                            if ($candidateBeginCount -le
+                                    $candidateBeginsBefore) {
+                                continue
+                            }
+                        }
+
+                        # Only native state 0xFF enters the target polling
+                        # loop. States 0, 1, 5 and 6 are immediate rejection
+                        # modes and may still show a modal message before the
+                        # action entry returns.
+                        $candidateTargetDeadline = (Get-Date).AddSeconds(5)
+                        $candidateTargetMatches = [regex]::Matches(
+                            $candidateTrace, $candidateTargetPattern)
+                        do {
+                            if ($candidateTargetMatches.Count -gt
+                                    $candidateTargetsBefore) {
+                                break
+                            }
+                            Start-Sleep -Milliseconds 100
+                            $candidateTrace = Get-RuntimeTraceText
+                            $candidateTargetMatches = [regex]::Matches(
+                                $candidateTrace, $candidateTargetPattern)
+                        } while ((Get-Date) -lt $candidateTargetDeadline)
+                        if ($candidateTargetMatches.Count -le
+                                $candidateTargetsBefore) {
+                            continue
+                        }
+                        $candidateTargetMatch =
+                            $candidateTargetMatches[
+                                $candidateTargetMatches.Count - 1]
+                        if ([int] $candidateTargetMatch.Groups['state'].Value -ne
+                                0xFF) {
+                            continue
+                        }
+
+                        $movementUnit = $friendlyUnit
+                        $movementStart = $candidateStart
+                        $movementTraceAfterClick = $candidateTrace
+                        $movementActionPattern = $candidateActionPattern
+                        $movementActionEndPattern = $candidateActionEndPattern
+                        $movementActionBeginsBefore = $candidateBeginsBefore
+                        $movementActionBeginsAfter = $candidateBeginCount
+                        $movementTargetBefore = ([regex]::Matches(
+                            $movementTraceAfterClick,
+                            'selected-unit-action target-select result=1')).Count
+                        $movementDestinations = @(
+                            [pscustomobject] @{
+                                X = $candidateStart.X
+                                Y = $candidateStart.Y - 0x30
+                            },
+                            [pscustomobject] @{
+                                X = $candidateStart.X + 0x30
+                                Y = $candidateStart.Y
+                            },
+                            [pscustomobject] @{
+                                X = $candidateStart.X
+                                Y = $candidateStart.Y + 0x30
+                            },
+                            [pscustomobject] @{
+                                X = $candidateStart.X - 0x30
+                                Y = $candidateStart.Y
+                            })
+                        break
                     }
                     if ($movementUnit -eq -1) {
-                        throw 'no friendly unit was available for movement'
+                        throw 'no active friendly unit accepted movement selection'
+                    }
+                    if ($env:CAOCAO_GATE_PAUSE_BEFORE_MOVEMENT_CLICK) {
+                        $movementPauseSeconds = [int](
+                            $env:CAOCAO_GATE_PAUSE_BEFORE_MOVEMENT_CLICK)
+                        Write-Output (('movement pre-click pause: unit={0} ' +
+                            'start={1},{2} pid={3} desktop={4} seconds={5}') -f
+                            $movementUnit, $movementStart.X,
+                            $movementStart.Y, $gameProcessId,
+                            $desktopName, $movementPauseSeconds)
+                        Write-Output (Get-GameWindows)
+                        Start-Sleep -Seconds $movementPauseSeconds
                     }
 
-                    $movementStart = $movementPositions[$movementUnit]
-                    $movementDestinations = @(
-                        [pscustomobject] @{
-                            X = $movementStart.X
-                            Y = $movementStart.Y - 0x30
-                        },
-                        [pscustomobject] @{
-                            X = $movementStart.X + 0x30
-                            Y = $movementStart.Y
-                        },
-                        [pscustomobject] @{
-                            X = $movementStart.X
-                            Y = $movementStart.Y + 0x30
-                        },
-                        [pscustomobject] @{
-                            X = $movementStart.X - 0x30
-                            Y = $movementStart.Y
-                        })
-                    $movementTargetBefore = ([regex]::Matches(
-                        $movementTraceBefore,
-                        'selected-unit-action target-select result=1')).Count
-
-                    Invoke-StoryMouseClick `
-                        -X $movementStart.X -Y $movementStart.Y
-                    Start-Sleep -Milliseconds 750
-
                     $movementDestination = $null
+                    $movementSelectionActive = $true
                     foreach ($candidateDestination in $movementDestinations) {
                         if ($candidateDestination.X -lt 0 -or
                                 $candidateDestination.Y -lt 0) {
                             continue
                         }
+                        if (-not $movementSelectionActive) {
+                            $movementTraceBeforeReselect =
+                                Get-RuntimeTraceText
+                            $movementBeginsBeforeReselect = ([regex]::Matches(
+                                $movementTraceBeforeReselect,
+                                $movementActionPattern)).Count
+                            Invoke-StoryMouseClick `
+                                -X $movementStart.X `
+                                -Y $movementStart.Y `
+                                -WaitForMapCursor
+                            $movementReselectDeadline =
+                                (Get-Date).AddSeconds(8)
+                            do {
+                                Start-Sleep -Milliseconds 100
+                                $movementTraceAfterReselect =
+                                    Get-RuntimeTraceText
+                                $movementBeginsAfterReselect =
+                                    ([regex]::Matches(
+                                        $movementTraceAfterReselect,
+                                        $movementActionPattern)).Count
+                                if ($movementBeginsAfterReselect -gt
+                                        $movementBeginsBeforeReselect) {
+                                    $movementSelectionActive = $true
+                                    break
+                                }
+                            } while ((Get-Date) -lt
+                                $movementReselectDeadline)
+                            if (-not $movementSelectionActive) {
+                                throw ('friendly unit could not be reselected ' +
+                                    'for another movement target: unit={0}' -f
+                                    $movementUnit)
+                            }
+                        }
+                        $movementEndsBeforeClick = ([regex]::Matches(
+                            (Get-RuntimeTraceText),
+                            $movementActionEndPattern)).Count
                         Invoke-StoryMouseClick `
                             -X $candidateDestination.X `
-                            -Y $candidateDestination.Y
+                            -Y $candidateDestination.Y `
+                            -WaitForMapCursor
                         $movementDeadline = (Get-Date).AddSeconds(8)
                         do {
                             if (-not (Get-Process -Id $gameProcessId `
@@ -1247,6 +1902,14 @@ try {
                             if ($movementWindows -match
                                     'id=1291 class=Button .* visible=True') {
                                 $movementDestination = $candidateDestination
+                                break
+                            }
+                            $movementEndsAfterClick = ([regex]::Matches(
+                                (Get-RuntimeTraceText),
+                                $movementActionEndPattern)).Count
+                            if ($movementEndsAfterClick -gt
+                                    $movementEndsBeforeClick) {
+                                $movementSelectionActive = $false
                                 break
                             }
                         } while ((Get-Date) -lt $movementDeadline)
@@ -1455,7 +2118,9 @@ try {
         throw "final audio mute verification failed: $audioResult"
     }
 
-    $runtimePath = if ($ExerciseMovement) {
+    $runtimePath = if ($ExerciseAttack) {
+        'completed the first-stage story, enemy round, friendly movement and native attack'
+    } elseif ($ExerciseMovement) {
         'completed the first-stage story, unit wait, enemy round and friendly movement'
     } elseif ($ExerciseUnitAction) {
         'completed the first-stage story boundary and native wait action'
