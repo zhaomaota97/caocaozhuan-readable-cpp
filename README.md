@@ -135,10 +135,13 @@ muted.
 Add `-ExerciseMovement` with the unit-action options to cover the post-story
 friendly round after the enemy side completes. The gate selects a rendered
 friendly sprite, confirms a reachable adjacent destination through native
-target selection, requires the unit to be rendered at the destination, and only
-then requires the destination action menu. It selects the native wait command
-to return to the battle loop. This catches movement that teleports, opens the
-action menu before arrival, or fails to resume after the destination command.
+target selection, and parses the native tile-transition trace. It requires at
+least one intermediate animation frame and two distinct rendered screen
+positions before accepting the destination render. Only then does it require
+the destination action menu, and it selects the native wait command to return
+to the battle loop. This catches movement that teleports, renders no transition
+frames, opens the action menu before arrival, or fails to resume after the
+destination command.
 
 Add `-ExerciseMovementCancel` with `-ExerciseMovement` to verify the reverse
 movement path. After the unit reaches its destination, the gate clicks the

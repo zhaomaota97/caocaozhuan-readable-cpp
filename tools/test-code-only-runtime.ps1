@@ -1870,6 +1870,15 @@ try {
                         $movementActionEndPattern = $candidateActionEndPattern
                         $movementActionBeginsBefore = $candidateBeginsBefore
                         $movementActionBeginsAfter = $candidateBeginCount
+                        $movementFramePattern =
+                            '(?m)^advance-unit-frame unit=' +
+                            [string] $friendlyUnit +
+                            ' direction=(?<direction>\d+) ' +
+                            'frame=(?<frame>\d+) ' +
+                            'x=(?<x>\d+) y=(?<y>\d+)\r?$'
+                        $movementFramesBefore = ([regex]::Matches(
+                            $movementTraceAfterClick,
+                            $movementFramePattern)).Count
                         $movementTargetBefore = ([regex]::Matches(
                             $movementTraceAfterClick,
                             'selected-unit-action target-select result=1')).Count
@@ -2000,9 +2009,45 @@ try {
                             $movementUnit, $movementDestination.X,
                             $movementDestination.Y)
                     }
-                    Write-Output (('movement checkpoint: unit={0} {1},{2}->{3},{4} action menu opened after arrival') -f
+                    $allMovementFrames = [regex]::Matches(
+                        $movementTraceAfter, $movementFramePattern)
+                    if ($allMovementFrames.Count -le $movementFramesBefore) {
+                        throw 'movement completed without rendering any native transition frames'
+                    }
+                    $newMovementFrames = @(
+                        $allMovementFrames |
+                            Select-Object -Skip $movementFramesBefore)
+                    $intermediateMovementFrames = @(
+                        $newMovementFrames | Where-Object {
+                            [int] $_.Groups['frame'].Value -gt 0 -and
+                                [int] $_.Groups['frame'].Value -lt 0x30
+                        })
+                    if ($newMovementFrames.Count -lt 2 -or
+                            $intermediateMovementFrames.Count -eq 0) {
+                        throw ('movement completed without intermediate animation: ' +
+                            'rendered {0} frame(s)' -f $newMovementFrames.Count)
+                    }
+                    $movementFramePositions = @(
+                        $newMovementFrames | ForEach-Object {
+                            '{0},{1}' -f $_.Groups['x'].Value,
+                                $_.Groups['y'].Value
+                        } | Sort-Object -Unique)
+                    if ($movementFramePositions.Count -lt 2) {
+                        throw 'movement transition rendered only one screen position'
+                    }
+                    $lastMovementFrame = [int] (
+                        $newMovementFrames[$newMovementFrames.Count - 1].
+                            Groups['frame'].Value)
+                    if ($lastMovementFrame -ne 0x30) {
+                        throw ('movement transition ended at frame {0}, expected 48' -f
+                            $lastMovementFrame)
+                    }
+                    Write-Output (('movement checkpoint: unit={0} {1},{2}->{3},{4} action menu opened after arrival; frames={5} intermediate={6} positions={7}') -f
                         $movementUnit, $movementStart.X, $movementStart.Y,
-                        $movementDestination.X, $movementDestination.Y)
+                        $movementDestination.X, $movementDestination.Y,
+                        $newMovementFrames.Count,
+                        $intermediateMovementFrames.Count,
+                        $movementFramePositions.Count)
 
                     if ($env:CAOCAO_GATE_PAUSE_AFTER_MOVEMENT_MENU) {
                         $movementPauseSeconds = [int](

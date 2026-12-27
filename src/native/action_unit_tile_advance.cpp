@@ -12,6 +12,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/item_card_overlay.hpp>
 #include <caocao/native/map_camera.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/timing_wait.hpp>
@@ -21,6 +22,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -300,15 +302,28 @@ void __fastcall advance_action_unit_tile(
             reinterpret_cast<void*>(kSurfaceContainer), nullptr)));
     hooks.draw_bitmap(
         first_surface_x, first_surface_y, 0x30U, 0x30, surface, 0U);
-    hooks.render_unit(
+    const auto render_x =
         second_surface_x +
-            (static_cast<std::int32_t>(first_x) -
-             static_cast<std::int32_t>(second_x)) *
-                static_cast<std::int32_t>(frame),
+        (static_cast<std::int32_t>(first_x) -
+         static_cast<std::int32_t>(second_x)) *
+            static_cast<std::int32_t>(frame);
+    const auto render_y =
         second_surface_y +
-            (static_cast<std::int32_t>(first_y) -
-             static_cast<std::int32_t>(second_y)) *
-                static_cast<std::int32_t>(frame),
+        (static_cast<std::int32_t>(first_y) -
+         static_cast<std::int32_t>(second_y)) *
+            static_cast<std::int32_t>(frame);
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(
+          stderr,
+          "advance-unit-frame unit=%lu direction=%u frame=%lu x=%ld y=%ld\n",
+          static_cast<unsigned long>(bytes[4]),
+          static_cast<unsigned int>(direction),
+          static_cast<unsigned long>(frame),
+          static_cast<long>(render_x), static_cast<long>(render_y));
+      std::fflush(stderr);
+    }
+    hooks.render_unit(
+        render_x, render_y,
         0x30U, 0x30U, bytes[4],
         reinterpret_cast<const std::uint8_t*>(
             static_cast<std::uintptr_t>(sprite_base) +
