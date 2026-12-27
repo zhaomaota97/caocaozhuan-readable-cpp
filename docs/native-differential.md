@@ -12788,3 +12788,20 @@ python tools\run_scene_character_overlay_differential.py `
   --output verification\scene-character-overlay.json
 ```
 
+The code-only runtime gate can persist a machine-readable record of a complete
+story, option, enemy-round, friendly-round, movement and native-attack run:
+
+```powershell
+\.\tools\test-code-only-runtime.ps1 `
+  -Executable .\build-win32\RelWithDebInfo\caocao_readable_remake.exe `
+  -Image .\build\native-image\Ekd5.image.bin `
+  -NativeDirectory C:\Users\40902\Desktop\sanguozhi `
+  -ExerciseStory -ExerciseStoryChoice -ExerciseUnitAction -ExerciseAttack `
+  -EvidenceOutput .\verification\first-stage-attack-runtime.json
+```
+
+The evidence file records the source revision, translated executable hash,
+mapped image hash and canonical native executable hash, the trace hash, the
+exercised checkpoints, read-only native sections, enforced mute and absence of
+the external music helper. It is written only after the gate succeeds.
+

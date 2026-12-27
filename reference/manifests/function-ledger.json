@@ -1,6 +1,6 @@
 {
   "codeRegionAudit": {
-    "openGapCount": 299,
+    "openGapCount": 296,
     "openGaps": [
       {
         "address": "0x004025a5",
@@ -3631,28 +3631,6 @@
         "section": ".text"
       },
       {
-        "address": "0x0047c432",
-        "bytes": 2,
-        "classification": "unknown",
-        "directTargets": [],
-        "endAddress": "0x0047c434",
-        "fill": false,
-        "nextFunction": {
-          "address": "0x0047c434",
-          "distance": 0,
-          "name": "FUN_0047c434"
-        },
-        "pointerTargets": [],
-        "preview": "5d c3",
-        "previousFunction": {
-          "address": "0x0047c3cc",
-          "distance": 0,
-          "name": "FUN_0047c3cc"
-        },
-        "prologueCandidates": [],
-        "section": ".text"
-      },
-      {
         "address": "0x0047f2cc",
         "bytes": 56,
         "classification": "pointer-table",
@@ -3670,38 +3648,6 @@
           "address": "0x0047f24b",
           "distance": 0,
           "name": "FUN_0047f24b"
-        },
-        "prologueCandidates": [],
-        "section": ".text"
-      },
-      {
-        "address": "0x0047f33d",
-        "bytes": 1,
-        "classification": "code-candidate",
-        "directTargets": [
-          {
-            "address": "0x0047f33d",
-            "xrefs": [
-              {
-                "address": "0x0047f30b",
-                "kind": "short conditional jump"
-              }
-            ]
-          }
-        ],
-        "endAddress": "0x0047f33e",
-        "fill": false,
-        "nextFunction": {
-          "address": "0x0047f33e",
-          "distance": 0,
-          "name": "FUN_0047f33e"
-        },
-        "pointerTargets": [],
-        "preview": "c3",
-        "previousFunction": {
-          "address": "0x0047f304",
-          "distance": 0,
-          "name": "FUN_0047f304"
         },
         "prologueCandidates": [],
         "section": ".text"
@@ -4245,8 +4191,8 @@
         "section": ".text"
       },
       {
-        "address": "0x004815ea",
-        "bytes": 22,
+        "address": "0x004815fa",
+        "bytes": 6,
         "classification": "unknown",
         "directTargets": [],
         "endAddress": "0x00481600",
@@ -4257,7 +4203,7 @@
           "name": "FUN_00481600"
         },
         "pointerTargets": [],
-        "preview": "64 89 0d 00 00 00 00 5f 5e 5b 8b e5 5d c2 10 00",
+        "preview": "90 90 90 90 90 90",
         "previousFunction": {
           "address": "0x00481590",
           "distance": 0,
@@ -4541,20 +4487,10 @@
         "section": ".text"
       },
       {
-        "address": "0x004821fa",
-        "bytes": 54,
+        "address": "0x00482225",
+        "bytes": 11,
         "classification": "code-candidate",
-        "directTargets": [
-          {
-            "address": "0x00482211",
-            "xrefs": [
-              {
-                "address": "0x004821a5",
-                "kind": "short conditional jump"
-              }
-            ]
-          }
-        ],
+        "directTargets": [],
         "endAddress": "0x00482230",
         "fill": false,
         "nextFunction": {
@@ -4563,7 +4499,7 @@
           "name": "fcn.00482230"
         },
         "pointerTargets": [],
-        "preview": "ff ff ff 8b 7d 10 8b 5d 08 8b 75 e4 8b 57 08 8b",
+        "preview": "90 90 90 90 90 90 90 90 90 90 90",
         "previousFunction": {
           "address": "0x00482170",
           "distance": 0,
@@ -4645,8 +4581,8 @@
         "section": ".text"
       },
       {
-        "address": "0x00482653",
-        "bytes": 29,
+        "address": "0x00482661",
+        "bytes": 15,
         "classification": "unknown",
         "directTargets": [],
         "endAddress": "0x00482670",
@@ -4657,7 +4593,7 @@
           "name": "FUN_00482670"
         },
         "pointerTargets": [],
-        "preview": "64 89 0d 00 00 00 00 5f 5e 5b 8b e5 5d c3 90 90",
+        "preview": "90 90 90 90 90 90 90 90 90 90 90 90 90 90 90",
         "previousFunction": {
           "address": "0x00482460",
           "distance": 0,
@@ -4667,28 +4603,10 @@
         "section": ".text"
       },
       {
-        "address": "0x004826d2",
-        "bytes": 30,
+        "address": "0x004826e5",
+        "bytes": 11,
         "classification": "code-candidate",
-        "directTargets": [
-          {
-            "address": "0x004826d4",
-            "xrefs": [
-              {
-                "address": "0x0048269b",
-                "kind": "short conditional jump"
-              },
-              {
-                "address": "0x004826a5",
-                "kind": "short conditional jump"
-              },
-              {
-                "address": "0x00482751",
-                "kind": "short jump"
-              }
-            ]
-          }
-        ],
+        "directTargets": [],
         "endAddress": "0x004826f0",
         "fill": false,
         "nextFunction": {
@@ -4697,7 +4615,7 @@
           "name": "FUN_004826f0"
         },
         "pointerTargets": [],
-        "preview": "ff ff 8b 4d f0 64 89 0d 00 00 00 00 5f 5e 5b 8b",
+        "preview": "90 90 90 90 90 90 90 90 90 90 90",
         "previousFunction": {
           "address": "0x00482670",
           "distance": 0,
@@ -4707,8 +4625,8 @@
         "section": ".text"
       },
       {
-        "address": "0x004827c4",
-        "bytes": 26,
+        "address": "0x004827cd",
+        "bytes": 17,
         "classification": "unknown",
         "directTargets": [],
         "endAddress": "0x004827de",
@@ -4719,7 +4637,7 @@
           "name": "_abort"
         },
         "pointerTargets": [],
-        "preview": "ff ff ff ff e8 11 00 00 00 8b 4d f0 64 89 0d 00",
+        "preview": "8b 4d f0 64 89 0d 00 00 00 00 5f 5e 5b 8b e5 5d",
         "previousFunction": {
           "address": "0x00482770",
           "distance": 0,
@@ -4746,28 +4664,6 @@
           "address": "0x004827de",
           "distance": 0,
           "name": "_abort"
-        },
-        "prologueCandidates": [],
-        "section": ".text"
-      },
-      {
-        "address": "0x00482865",
-        "bytes": 9,
-        "classification": "unknown",
-        "directTargets": [],
-        "endAddress": "0x0048286e",
-        "fill": false,
-        "nextFunction": {
-          "address": "0x0048286e",
-          "distance": 0,
-          "name": "FUN_0048286e"
-        },
-        "pointerTargets": [],
-        "preview": "00 00 5f 5e 5b 8b e5 5d c3",
-        "previousFunction": {
-          "address": "0x00482800",
-          "distance": 0,
-          "name": "FUN_00482800"
         },
         "prologueCandidates": [],
         "section": ".text"
@@ -9108,19 +9004,19 @@
     ],
     "scope": "Ghidra function ledger compared with file-backed executable PE sections; gaps are candidates, not proven functions",
     "summary": {
-      "candidateAddressCount": 262,
+      "candidateAddressCount": 259,
       "classifications": {
         "code-candidate": 181,
         "fill": 464,
         "pointer-table": 88,
         "unknown": 30
       },
-      "coveragePercent": 97.1061,
-      "coveredBytes": 528506,
+      "coveragePercent": 97.1269,
+      "coveredBytes": 528619,
       "fileBackedBytes": 544256,
-      "gapCount": 763,
-      "nonFillGapCount": 299,
-      "unassignedBytes": 15750
+      "gapCount": 760,
+      "nonFillGapCount": 296,
+      "unassignedBytes": 15637
     }
   },
   "dllModules": [
@@ -33762,7 +33658,7 @@
       },
       {
         "address": "0x0047c3cc",
-        "bytes": 102,
+        "bytes": 104,
         "calleeCount": 2,
         "decompileStatus": "complete",
         "desktopSource": null,
@@ -34446,7 +34342,7 @@
       },
       {
         "address": "0x0047f304",
-        "bytes": 57,
+        "bytes": 58,
         "calleeCount": 2,
         "decompileStatus": "complete",
         "desktopSource": null,
@@ -35373,7 +35269,7 @@
       },
       {
         "address": "0x00481590",
-        "bytes": 90,
+        "bytes": 106,
         "calleeCount": 0,
         "decompileStatus": "complete",
         "desktopSource": "src/native/object_lifecycle.cpp",
@@ -35499,7 +35395,7 @@
       },
       {
         "address": "0x00482170",
-        "bytes": 138,
+        "bytes": 181,
         "calleeCount": 2,
         "decompileStatus": "complete",
         "desktopSource": null,
@@ -35553,7 +35449,7 @@
       },
       {
         "address": "0x00482460",
-        "bytes": 499,
+        "bytes": 513,
         "calleeCount": 7,
         "decompileStatus": "complete",
         "desktopSource": null,
@@ -35562,7 +35458,7 @@
       },
       {
         "address": "0x00482670",
-        "bytes": 98,
+        "bytes": 117,
         "calleeCount": 1,
         "decompileStatus": "complete",
         "desktopSource": null,
@@ -35589,7 +35485,7 @@
       },
       {
         "address": "0x00482770",
-        "bytes": 84,
+        "bytes": 93,
         "calleeCount": 1,
         "decompileStatus": "complete",
         "desktopSource": null,
@@ -35607,7 +35503,7 @@
       },
       {
         "address": "0x00482800",
-        "bytes": 101,
+        "bytes": 110,
         "calleeCount": 2,
         "decompileStatus": "complete",
         "desktopSource": null,

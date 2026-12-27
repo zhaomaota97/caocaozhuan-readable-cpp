@@ -30,3 +30,16 @@ Generated drafts address native globals through
 2,743 translation records. Named globals and string symbols no longer embed a
 process-specific pointer. Raw numeric addresses still present in decompiler
 expressions remain a known translation gap and cannot be treated as solved.
+
+## Reachable function ranges
+
+The recovered instruction dump is a linear reading aid: 97 native function
+entries fall inside one of its instructions. `tools/verify_ekd5_function_ranges.py`
+therefore decodes each function independently from the mapped image, follows
+direct control flow without entering another recorded body, and stops at
+non-returning CRT and Win32 termination calls. It writes the per-function byte
+hash to `reference/manifests/ekd5-function-ranges.json`.
+
+Run `python tools\verify_ekd5_function_ranges.py --check` after changing the
+native image, import manifest or function ledger. The verifier requires the
+Python `capstone` package; the native image itself is still the authority.
