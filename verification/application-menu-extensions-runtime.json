@@ -1,0 +1,49 @@
+{
+    "schemaVersion":  1,
+    "suite":  "code-only-runtime",
+    "result":  "pass",
+    "runtimeOutcome":  "exercised all five global speed commands and restored 1x",
+    "recordedAtUtc":  "2026-12-27T15:13:53.5996545Z",
+    "sourceRevision":  "be9082d0095ba5d0fd89d8b7d191d5288895243c",
+    "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+    "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+    "traceFile":  "build-win32/background-logs/7d49dad3aa044404afcfd478998b20fd.hidden-stderr.log",
+    "traceSha256":  "ac1befcbc1b1230cf0980a5f7452f4ce17096bdec57987eb0d7d5d181bf1e7a0",
+    "exercise":  {
+                     "story":  false,
+                     "storyChoice":  false,
+                     "unitAction":  false,
+                     "attack":  false,
+                     "movement":  false,
+                     "movementCancel":  false,
+                     "environmentDialog":  false,
+                     "environmentStateApplied":  false,
+                     "environmentStateRestored":  false,
+                     "loadProgressDialog":  false,
+                     "loadGame":  false,
+                     "saveGame":  false,
+                     "informationMenus":  0,
+                     "applicationMenuExtensions":  true
+                 },
+    "saveRoundTrip":  null,
+    "informationMenu":  null,
+    "applicationMenuExtension":  {
+                                     "speedOptionCount":  5,
+                                     "exercisedSpeeds":  [
+                                                             50,
+                                                             100,
+                                                             200,
+                                                             300,
+                                                             500
+                                                         ],
+                                     "restoredSpeed":  100,
+                                     "command":  "WM_COMMAND"
+                                 },
+    "storyClickLimit":  240,
+    "muteEnforced":  true,
+    "nativeExecutableSectionsReadOnly":  true,
+    "tracingStable":  true,
+    "audioSessionAbsentOrMuted":  true,
+    "musicHelperStarted":  false
+}
