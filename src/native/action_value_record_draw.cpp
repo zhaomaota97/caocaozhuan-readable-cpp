@@ -17,6 +17,7 @@
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/timing_wait.hpp>
 
+#include <bit>
 #include <cstddef>
 #include <cstdarg>
 #include <cstdint>
@@ -273,6 +274,11 @@ std::uint32_t signed_quarter(std::int32_t value) noexcept {
   return static_cast<std::uint32_t>(value / 4);
 }
 
+std::int32_t native_floor_divide_by_eight(std::uint32_t value) noexcept {
+  const auto signed_value = std::bit_cast<std::int32_t>(value);
+  return (signed_value + ((signed_value >> 31) & 7)) >> 3;
+}
+
 }  // namespace
 
 ActionValueRecordDrawDependencies&
@@ -308,7 +314,7 @@ void __cdecl draw_action_value_record(
       camera_x + static_cast<std::uint32_t>(cells[0]) * 0x30U);
   const auto pixel_y = static_cast<std::int32_t>(
       camera_y + static_cast<std::uint32_t>(cells[1]) * 0x30U);
-  const auto x = pixel_x / 8 + 1;
+  const auto x = native_floor_divide_by_eight(pixel_x) + 1;
   auto y = pixel_y;
 
   const bool first_present =

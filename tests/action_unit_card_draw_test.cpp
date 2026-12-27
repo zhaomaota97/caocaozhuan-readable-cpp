@@ -21,7 +21,7 @@ std::uint64_t fnv1a(std::string_view text) {
 int main() {
   const auto vectors = action_unit_card_draw_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/action_unit_card_draw.tsv");
-  if (vectors.size() != 16U) {
+  if (vectors.size() != 17U) {
     std::cerr << "unexpected vector count\n";
     return 1;
   }
@@ -32,7 +32,7 @@ int main() {
            << '\n';
   }
   const std::string text = output.str();
-  if (text.size() != 22761U || fnv1a(text) != 0x11F6DD472AF105D7ULL) {
+  if (text.size() != 25139U || fnv1a(text) != 0x64545CA9EB2DD01DULL) {
     std::cerr << "snapshot mismatch: size=" << text.size()
               << " fnv1a=0x" << std::hex << fnv1a(text) << std::dec
               << '\n';

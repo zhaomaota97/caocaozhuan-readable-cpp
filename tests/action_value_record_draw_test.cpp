@@ -21,7 +21,7 @@ std::uint64_t fnv1a(std::string_view text) {
 int main() {
   const auto vectors = action_value_record_draw_test_support::load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/action_value_record_draw.tsv");
-  if (vectors.size() != 16U) {
+  if (vectors.size() != 17U) {
     std::cerr << "unexpected vector count\n";
     return 1;
   }
@@ -38,8 +38,8 @@ int main() {
     if (byte == '\n') native_text += '\r';
     native_text += byte;
   }
-  if (native_text.size() != 42037U ||
-      fnv1a(native_text) != 0x6564B7343BF7048AULL) {
+  if (native_text.size() != 43358U ||
+      fnv1a(native_text) != 0x506ABD08CC83EBF3ULL) {
     std::cerr << "digest size=" << native_text.size() << " fnv1a=0x"
               << std::hex << fnv1a(native_text) << std::dec << '\n';
     std::cerr << output.str();
