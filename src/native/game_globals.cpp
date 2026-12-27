@@ -128,6 +128,10 @@ std::uint32_t muted_mci_send_command(
 std::uint32_t __stdcall system_mci_send_command(
     std::uint32_t device, std::uint32_t message, std::uintptr_t flags,
     void* parameters) noexcept {
+  record_audio_request({AudioRequestKind::mci, AudioRequestAction::other,
+                        "mciSendCommand",
+                        static_cast<std::int32_t>(device), message,
+                        static_cast<std::uint32_t>(flags)});
   if (is_audio_output_muted()) {
     return muted_mci_send_command(device, message, flags, parameters);
   }

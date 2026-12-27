@@ -110,6 +110,9 @@ std::uint32_t __stdcall run_koeicda_dll_main(
 
 std::uint32_t __cdecl start_mp3_service(
     LPCSTR application_name, LPSTR command_line) noexcept {
+  record_audio_request({AudioRequestKind::music_helper,
+                        AudioRequestAction::launch, application_name, 0, 0,
+                        0});
   if (readable_runtime_trace_enabled()) {
     std::fprintf(stderr, "mp3-service-start application=%s muted=%d\n",
                  application_name != nullptr ? application_name : "(null)",
@@ -138,6 +141,8 @@ std::uint32_t __cdecl start_mp3_service(
 }
 
 HWND __cdecl find_mp3_service_window() noexcept {
+  record_audio_request({AudioRequestKind::music_helper,
+                        AudioRequestAction::query, kServiceTitle, 0, 0, 0});
   if (helper_window != nullptr) return helper_window;
 
   helper_window = dependencies.find_window(
@@ -161,12 +166,19 @@ HWND __cdecl find_mp3_service_window() noexcept {
 }
 
 std::uint32_t __cdecl cdaudio_pause(std::uint32_t) noexcept {
+  record_audio_request({AudioRequestKind::music_helper,
+                        AudioRequestAction::pause, kServiceTitle,
+                        static_cast<std::int32_t>(kPauseTrackMessage), 0, 0});
   (void)post_helper_command(kPauseTrackMessage, 0U);
   return 1U;
 }
 
 std::uint32_t __cdecl cdaudio_play_track(
     std::uint32_t, std::uint32_t track_number, std::uint32_t) noexcept {
+  record_audio_request({AudioRequestKind::music_helper,
+                        AudioRequestAction::play, kServiceTitle,
+                        static_cast<std::int32_t>(track_number),
+                        kPlayTrackMessage, 0});
   if (is_audio_output_muted()) {
     // Stop a helper left behind by an earlier run, but never post a play
     // command or launch a new helper while muted.
@@ -178,6 +190,9 @@ std::uint32_t __cdecl cdaudio_play_track(
 }
 
 std::uint32_t __cdecl cdaudio_resume(std::uint32_t) noexcept {
+  record_audio_request({AudioRequestKind::music_helper,
+                        AudioRequestAction::resume, kServiceTitle,
+                        static_cast<std::int32_t>(kResumeTrackMessage), 0, 0});
   if (is_audio_output_muted()) {
     (void)post_helper_command(kStopTrackMessage, 0U);
     return 1U;
@@ -187,6 +202,9 @@ std::uint32_t __cdecl cdaudio_resume(std::uint32_t) noexcept {
 }
 
 std::uint32_t __cdecl cdaudio_stop(std::uint32_t, std::uint32_t) noexcept {
+  record_audio_request({AudioRequestKind::music_helper,
+                        AudioRequestAction::stop, kServiceTitle,
+                        static_cast<std::int32_t>(kStopTrackMessage), 0, 0});
   (void)post_helper_command(kStopTrackMessage, 0U);
   return 1U;
 }

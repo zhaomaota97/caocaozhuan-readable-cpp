@@ -25,6 +25,7 @@
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/session_initialization.hpp>
 #include <caocao/native/settings_dialog.hpp>
+#include <caocao/native/status_window_setup.hpp>
 #include <caocao/native/small_forwarder_variants.hpp>
 #include <caocao/native/startup_attract_loop.hpp>
 #include <caocao/native/startup_resource_helpers.hpp>
@@ -394,6 +395,14 @@ void* resolve_readable_dialog_procedure(void* procedure) noexcept {
       return reinterpret_cast<void*>(&dispatch_settings_dialog);
     case 0x0047AE9CU:
       return reinterpret_cast<void*>(&action_panel_dialog_proc);
+    case 0x004195AFU:
+      return reinterpret_cast<void*>(&status_window_proc_slot0);
+    case 0x004199CBU:
+      return reinterpret_cast<void*>(&status_window_proc_slot1);
+    case 0x00419AE8U:
+      return reinterpret_cast<void*>(&status_window_proc_slot2);
+    case 0x00419C05U:
+      return reinterpret_cast<void*>(&status_window_proc_slot3);
     default:
       return procedure;
   }

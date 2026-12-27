@@ -500,6 +500,7 @@ add_library(caocao_core
   src/native/map_region_configure.cpp
   src/native/direct_sound.cpp
   src/native/cd_audio_state.cpp
+  src/native/audio_output.cpp
   src/native/draw_state_lifecycle.cpp
   src/native/action_detail_panel.cpp
   src/native/action_detail_hover.cpp

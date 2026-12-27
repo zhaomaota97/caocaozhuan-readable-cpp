@@ -74,6 +74,7 @@ def audit_gate(
         "pass": not failures,
         "sourceRevision": evidence.get("sourceRevision"),
         "executableSha256": evidence.get("executableSha256"),
+        "hostLibrarySha256": evidence.get("hostLibrarySha256"),
         "imageSha256": evidence.get("imageSha256"),
         "nativeExecutableSha256": evidence.get("nativeExecutableSha256"),
     }, failures
@@ -102,6 +103,8 @@ def main() -> int:
     )
     environment_exercise = exercise("environment-dialog-runtime.json", verification)
     persistence_exercise = exercise("save-load-information-runtime.json", verification)
+    audio_evidence = load_evidence(verification, "first-scenario-audio-runtime.json")
+    audio_requests = audio_evidence.get("audioRequests", {})
 
     specifications = {
         "application-menu-extensions": (
@@ -123,6 +126,35 @@ def main() -> int:
                 (
                     movement_exercise.get("movementCancel") is True,
                     "movement cancellation gate absent",
+                ),
+            ],
+        ),
+        "first-scenario-audio": (
+            "first-scenario-audio-runtime.json",
+            [
+                (
+                    isinstance(audio_requests.get("eventCount"), int)
+                    and audio_requests["eventCount"] > 0,
+                    "audio request trace absent",
+                ),
+                (
+                    isinstance(audio_requests.get("soundRequestCount"), int)
+                    and audio_requests["soundRequestCount"] > 0,
+                    "sound requests absent",
+                ),
+                (
+                    isinstance(audio_requests.get("cdPlayTracks"), list)
+                    and len(audio_requests["cdPlayTracks"]) > 0,
+                    "CD playback requests absent",
+                ),
+                (
+                    isinstance(audio_requests.get("mciRequestCount"), int)
+                    and audio_requests["mciRequestCount"] > 0,
+                    "MCI requests absent",
+                ),
+                (
+                    audio_requests.get("everyRequestMuted") is True,
+                    "an audio request escaped mute",
                 ),
             ],
         ),
@@ -174,6 +206,11 @@ def main() -> int:
     executable_hashes = {
         gate["executableSha256"] for gate in gates.values() if gate.get("executableSha256")
     }
+    host_hashes = {
+        gate["hostLibrarySha256"]
+        for gate in gates.values()
+        if gate.get("hostLibrarySha256")
+    }
     image_hashes = {
         gate["imageSha256"] for gate in gates.values() if gate.get("imageSha256")
     }
@@ -184,6 +221,14 @@ def main() -> int:
     }
     if len(executable_hashes) != 1:
         failures.setdefault("binary-identity", []).append("readable executable hashes differ")
+    if any(gate.get("hostLibrarySha256") is None for gate in gates.values()):
+        failures.setdefault("binary-identity", []).append(
+            "readable host library hash is missing from runtime evidence"
+        )
+    if len(host_hashes) != 1:
+        failures.setdefault("binary-identity", []).append(
+            "readable host library hashes differ"
+        )
     if len(image_hashes) != 1:
         failures.setdefault("binary-identity", []).append("mapped image hashes differ")
     if len(native_hashes) != 1:
@@ -211,6 +256,7 @@ def main() -> int:
         "gates": gates,
         "binaryIdentity": {
             "executableSha256": next(iter(executable_hashes), None),
+            "hostLibrarySha256": next(iter(host_hashes), None),
             "imageSha256": next(iter(image_hashes), None),
             "nativeExecutableSha256": next(iter(native_hashes), None),
         },

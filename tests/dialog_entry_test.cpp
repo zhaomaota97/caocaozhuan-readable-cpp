@@ -5,6 +5,7 @@
 #include <caocao/native/list_control_procedures.hpp>
 #include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/settings_dialog.hpp>
+#include <caocao/native/status_window_setup.hpp>
 
 #include <array>
 #include <cstdint>
@@ -101,6 +102,22 @@ int main() {
       reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
           reinterpret_cast<void*>(0x0047AE9CU))),
       reinterpret_cast<std::uintptr_t>(&action_panel_dialog_proc));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x004195AFU))),
+      reinterpret_cast<std::uintptr_t>(&status_window_proc_slot0));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x004199CBU))),
+      reinterpret_cast<std::uintptr_t>(&status_window_proc_slot1));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x00419AE8U))),
+      reinterpret_cast<std::uintptr_t>(&status_window_proc_slot2));
+  expect_equal(
+      reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(
+          reinterpret_cast<void*>(0x00419C05U))),
+      reinterpret_cast<std::uintptr_t>(&status_window_proc_slot3));
   const auto unknown_procedure = reinterpret_cast<void*>(0x12345678U);
   expect_equal(
       reinterpret_cast<std::uintptr_t>(resolve_readable_dialog_procedure(

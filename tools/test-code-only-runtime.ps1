@@ -248,6 +248,47 @@ try {
             -ErrorAction SilentlyContinue)
     }
 
+    function Get-AudioRequestEvidence {
+        param([string] $TraceText)
+        $events = @()
+        foreach ($line in ($TraceText -split "`r?`n")) {
+            if ($line -match ('^audio-request kind=(\S+) action=(\S+) ' +
+                    'target=(.*?) value=(-?\d+) detail=(\d+) ' +
+                    'flags=0x([0-9a-f]+) muted=(\d+)$')) {
+                $events += [pscustomobject] @{
+                    kind = $Matches[1]
+                    action = $Matches[2]
+                    target = $Matches[3]
+                    value = [int] $Matches[4]
+                    detail = [long] $Matches[5]
+                    flags = $Matches[6]
+                    muted = [int] $Matches[7]
+                }
+            }
+        }
+        $sound = @($events | Where-Object { $_.kind -eq 'sound' })
+        $cdAudio = @($events | Where-Object { $_.kind -eq 'cd-audio' })
+        $mci = @($events | Where-Object { $_.kind -eq 'mci' })
+        $avi = @($events | Where-Object { $_.kind -eq 'avi' })
+        $helper = @($events | Where-Object { $_.kind -eq 'music-helper' })
+        return [ordered] @{
+            eventCount = $events.Count
+            soundRequestCount = $sound.Count
+            soundTargets = @($sound | Where-Object { $_.action -eq 'play' } |
+                Select-Object -ExpandProperty target -Unique | Sort-Object)
+            cdAudioRequestCount = $cdAudio.Count
+            cdPlayTracks = @($cdAudio | Where-Object { $_.action -eq 'play' } |
+                Select-Object -ExpandProperty value)
+            mciRequestCount = $mci.Count
+            mciMessages = @($mci | Select-Object -ExpandProperty detail -Unique |
+                Sort-Object)
+            aviTargets = @($avi | Where-Object { $_.action -eq 'open' } |
+                Select-Object -ExpandProperty target -Unique | Sort-Object)
+            musicHelperRequestCount = $helper.Count
+            everyRequestMuted = (@($events | Where-Object { $_.muted -ne 1 }).Count -eq 0)
+        }
+    }
+
     function Get-LatestStoryClickPoint {
         $trace = [string] (Get-RuntimeTraceText)
         if ([string]::IsNullOrEmpty($trace)) { return $null }
@@ -421,10 +462,14 @@ try {
     function Invoke-DialogFirstChoice {
         param(
             [Parameter(Mandatory = $true)]
-            $Query
+            $Query,
+            [int] $NestedDepth = 0
         )
         if ($null -eq $Query -or $Query.Rows -lt 1 -or $Query.PanelX -lt 0) {
             throw 'dialog action query has no clickable first row'
+        }
+        if ($NestedDepth -gt 8) {
+            throw 'dialog action queries nested more than eight levels'
         }
 
         $beforeSequenceCommands = ([regex]::Matches(
@@ -435,6 +480,8 @@ try {
             $storyTrace, 'hover-wait phase=begin')).Count
         $beforeDialogSelections = ([regex]::Matches(
             $storyTrace, 'dialog-action-query selected=')).Count
+        $beforeDialogQueries = ([regex]::Matches(
+            $storyTrace, 'dialog-action-query rows=')).Count
         $choiceIndex = 0
         if ($env:CAOCAO_GATE_STORY_CHOICE_INDEX) {
             $choiceIndex = [int] $env:CAOCAO_GATE_STORY_CHOICE_INDEX
@@ -471,6 +518,42 @@ try {
                 $script:storyTrace, 'hover-wait phase=begin')).Count
             $afterDialogSelections = ([regex]::Matches(
                 $script:storyTrace, 'dialog-action-query selected=')).Count
+            $afterDialogQueries = ([regex]::Matches(
+                $script:storyTrace, 'dialog-action-query rows=')).Count
+            # Campaign transitions can publish another blocking completion
+            # prompt while the caller is still waiting for the previous
+            # query's surrounding sequence to resume. Resolve that newly
+            # rendered native query instead of waiting for a hover boundary
+            # that cannot occur until it has been answered.
+            if ($afterDialogQueries -gt $beforeDialogQueries) {
+                $nestedQuery = Get-LatestDialogActionQuery `
+                    -TraceText $script:storyTrace
+                if ($null -ne $nestedQuery -and
+                        $nestedQuery.Rows -ge 1 -and
+                        $nestedQuery.PanelX -ge 0) {
+                    Write-Output (('nested native dialog query: ' +
+                        'depth={0} panel_x={1} row0={2}') -f
+                        ($NestedDepth + 1), $nestedQuery.PanelX,
+                        $nestedQuery.Row0)
+                    Invoke-DialogFirstChoice `
+                        -Query $nestedQuery `
+                        -NestedDepth ($NestedDepth + 1)
+                    $beforeSequenceCommands = ([regex]::Matches(
+                        $script:storyTrace,
+                        'sequence-command code=')).Count
+                    $beforeCampaignStages = ([regex]::Matches(
+                        $script:storyTrace,
+                        '(?m)^campaign-transition stage=')).Count
+                    $beforeHoverBegins = ([regex]::Matches(
+                        $script:storyTrace,
+                        'hover-wait phase=begin')).Count
+                    $beforeDialogQueries = ([regex]::Matches(
+                        $script:storyTrace,
+                        'dialog-action-query rows=')).Count
+                    $choiceDeadline = (Get-Date).AddSeconds(15)
+                    continue
+                }
+            }
             # A highlighted row is not proof that a choice was accepted. The
             # native script must resume, or a campaign transition must enter
             # its next page. Otherwise repeated clicks can select the same row
@@ -926,6 +1009,10 @@ try {
             } 'the native load confirmation dialog'
             Write-Output 'runtime checkpoint: native load confirmation opened'
 
+            $beforeLoadRenderUnits = ([regex]::Matches(
+                (Get-RuntimeTraceText), 'render-map-unit ')).Count
+            $beforeLoadSequenceCommands = ([regex]::Matches(
+                (Get-RuntimeTraceText), 'sequence-command code=')).Count
             $confirmLoad = @(& $controlInvoker `
                 -ProcessId $gameProcessId `
                 -DesktopName $desktopName `
@@ -942,6 +1029,27 @@ try {
                     $windows -match 'window=\d+ class=三国志曹操传 .* visible=True'
             } ('the loaded stage after accepting save slot ' +
                 ($LoadSlotIndex + 1))
+            $loadedRenderDeadline = (Get-Date).AddSeconds(15)
+            do {
+                Start-Sleep -Milliseconds 100
+                $loadedTrace = Get-RuntimeTraceText
+                $loadedRenderUnits = ([regex]::Matches(
+                    $loadedTrace, 'render-map-unit ')).Count
+                $loadedSequenceCommands = ([regex]::Matches(
+                    $loadedTrace, 'sequence-command code=')).Count
+                if ($loadedRenderUnits -gt $beforeLoadRenderUnits -or
+                        $loadedSequenceCommands -gt
+                            $beforeLoadSequenceCommands) {
+                    break
+                }
+            } while ((Get-Date) -lt $loadedRenderDeadline)
+            if ($loadedRenderUnits -le $beforeLoadRenderUnits -and
+                    $loadedSequenceCommands -le
+                        $beforeLoadSequenceCommands) {
+                throw (('save slot {0} closed the menus but rendered no ' +
+                    'map units or resumed its story sequence') -f
+                    ($LoadSlotIndex + 1))
+            }
             $loadGameExercised = $true
             Write-Output ('runtime checkpoint: save slot {0} loaded and title menu closed' -f
                 ($LoadSlotIndex + 1))
@@ -1374,9 +1482,8 @@ try {
                     $storyTrace, 'hover-wait phase=complete')).Count
                 $afterDialogQueries = ([regex]::Matches(
                     $storyTrace, 'dialog-action-query rows=')).Count
-                if ($ExerciseStoryChoice -and
-                        $afterDialogQueries -gt
-                            $script:consumedDialogQueryCount) {
+                if ($afterDialogQueries -gt
+                        $script:consumedDialogQueryCount) {
                     $candidate = Get-LatestDialogActionQuery `
                         -TraceText $storyTrace
                     if ($null -ne $candidate -and $candidate.Rows -ge 1) {
@@ -1445,9 +1552,8 @@ try {
                 # Blocking campaign transitions can publish their next
                 # interaction wait before a choice is rendered. Inspect new
                 # choice queries even when a wait has already started.
-                if ($ExerciseStoryChoice -and
-                        $afterDialogQueries -gt
-                            $script:consumedDialogQueryCount) {
+                if ($afterDialogQueries -gt
+                        $script:consumedDialogQueryCount) {
                     $choiceTransitionCommandAt = ([string] $storyTrace).LastIndexOf(
                         'sequence-command code=10 ',
                         [StringComparison]::Ordinal)
@@ -1479,25 +1585,23 @@ try {
                         continue
                     }
                 }
-                if ($ExerciseStoryChoice) {
-                    $choiceQuery = Get-LatestDialogActionQuery `
-                        -TraceText $storyTrace
-                    if ($afterDialogQueries -gt
-                            $script:consumedDialogQueryCount -and
-                            $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
-                        Write-Output (('story choice appeared during click {0}: ' +
-                            'panel_x={1} row0={2}') -f $storyClick,
-                            $choiceQuery.PanelX, $choiceQuery.Row0)
-                        Invoke-DialogFirstChoice -Query $choiceQuery
-                        $beforeDialogQueries = ([regex]::Matches(
-                            $script:storyTrace, 'dialog-action-query rows=')).Count
-                        $progressDialogQueries = $beforeDialogQueries
-                        $clickDeadline = (Get-Date).AddSeconds(
-                            $clickTimeoutSeconds)
-                        ++$storyChoiceCount
-                        Write-Output ('story choice count: {0}' -f $storyChoiceCount)
-                        continue
-                    }
+                $choiceQuery = Get-LatestDialogActionQuery `
+                    -TraceText $storyTrace
+                if ($afterDialogQueries -gt
+                        $script:consumedDialogQueryCount -and
+                        $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
+                    Write-Output (('story choice appeared during click {0}: ' +
+                        'panel_x={1} row0={2}') -f $storyClick,
+                        $choiceQuery.PanelX, $choiceQuery.Row0)
+                    Invoke-DialogFirstChoice -Query $choiceQuery
+                    $beforeDialogQueries = ([regex]::Matches(
+                        $script:storyTrace, 'dialog-action-query rows=')).Count
+                    $progressDialogQueries = $beforeDialogQueries
+                    $clickDeadline = (Get-Date).AddSeconds(
+                        $clickTimeoutSeconds)
+                    ++$storyChoiceCount
+                    Write-Output ('story choice count: {0}' -f $storyChoiceCount)
+                    continue
                 }
                 $lastComplete = ([string] $storyTrace).LastIndexOf(
                     'hover-wait phase=complete',
@@ -1563,7 +1667,6 @@ try {
                         -TraceText $script:storyTrace
                     if ($modalQueryCount -gt
                             $script:consumedDialogQueryCount -and
-                            $ExerciseStoryChoice -and
                             $null -ne $modalChoice -and
                             $modalChoice.Rows -ge 1) {
                         Write-Output (('story choice appeared before native ' +
@@ -1645,52 +1748,59 @@ try {
                 if (-not $ExerciseStoryChoice) {
                     Get-GameWindows
                 }
-                if ($ExerciseStoryChoice) {
-                    $choiceReadyDeadline = (Get-Date).AddSeconds(10)
-                    $choiceQuery = $null
-                    do {
-                        $script:storyTrace = Get-RuntimeTraceText
-                        $choiceQuery = Get-LatestDialogActionQuery `
-                            -TraceText $script:storyTrace
-                        $choiceQueryCount = ([regex]::Matches(
-                            $script:storyTrace,
-                            'dialog-action-query rows=')).Count
-                        if ($choiceQueryCount -gt
-                                $script:consumedDialogQueryCount -and
-                                $null -ne $choiceQuery -and
-                                $choiceQuery.Rows -ge 1) {
-                            break
-                        }
-                        Start-Sleep -Milliseconds 50
-                    } while ((Get-Date) -lt $choiceReadyDeadline)
-                    if ($null -eq $choiceQuery -or $choiceQuery.Rows -lt 1) {
-                        throw 'first story choice did not finish drawing'
+                # Command 0x12 ends the dialogue page by opening a choice.
+                # The command trace can become visible before the choice has
+                # finished drawing, so do not treat that intermediate state as
+                # the battle boundary. Resolve the first choice for every story
+                # gate; ExerciseStoryChoice only tightens the failure check.
+                $choiceReadyDeadline = (Get-Date).AddSeconds(10)
+                $choiceQuery = $null
+                $choiceQueryCount = 0
+                do {
+                    $script:storyTrace = Get-RuntimeTraceText
+                    $choiceQuery = Get-LatestDialogActionQuery `
+                        -TraceText $script:storyTrace
+                    $choiceQueryCount = ([regex]::Matches(
+                        $script:storyTrace,
+                        'dialog-action-query rows=')).Count
+                    if ($choiceQueryCount -gt
+                            $script:consumedDialogQueryCount -and
+                        $null -ne $choiceQuery -and
+                        $choiceQuery.Rows -ge 1) {
+                        break
                     }
+                    Start-Sleep -Milliseconds 50
+                } while ((Get-Date) -lt $choiceReadyDeadline)
+                if ($choiceQueryCount -gt
+                        $script:consumedDialogQueryCount -and
+                    $null -ne $choiceQuery -and
+                    $choiceQuery.Rows -ge 1) {
                     Start-Sleep -Milliseconds 100
                     Invoke-DialogFirstChoice -Query $choiceQuery
                     ++$storyChoiceCount
                     Write-Output ('story choice count: {0}' -f $storyChoiceCount)
                     continue
                 }
+                if ($ExerciseStoryChoice) {
+                    throw 'first story choice did not finish drawing'
+                }
                 $storyTerminalReached = $true
                 break
             }
             if (-not $readyForClick) {
-                if ($ExerciseStoryChoice) {
-                    $choiceQuery = Get-LatestDialogActionQuery `
-                        -TraceText $storyTrace
-                    $afterDialogQueries = ([regex]::Matches(
-                        $storyTrace, 'dialog-action-query rows=')).Count
-                    if ($afterDialogQueries -gt
-                            $script:consumedDialogQueryCount -and
-                            $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
-                        Write-Output (('story choice appeared after click {0}: ' +
-                            'panel_x={1} row0={2}') -f $storyClick,
-                            $choiceQuery.PanelX, $choiceQuery.Row0)
-                        Invoke-DialogFirstChoice -Query $choiceQuery
-                        ++$storyChoiceCount
-                        continue
-                    }
+                $choiceQuery = Get-LatestDialogActionQuery `
+                    -TraceText $storyTrace
+                $afterDialogQueries = ([regex]::Matches(
+                    $storyTrace, 'dialog-action-query rows=')).Count
+                if ($afterDialogQueries -gt
+                        $script:consumedDialogQueryCount -and
+                    $null -ne $choiceQuery -and $choiceQuery.Rows -ge 1) {
+                    Write-Output (('story choice appeared after click {0}: ' +
+                        'panel_x={1} row0={2}') -f $storyClick,
+                        $choiceQuery.PanelX, $choiceQuery.Row0)
+                    Invoke-DialogFirstChoice -Query $choiceQuery
+                    ++$storyChoiceCount
+                    continue
                 }
                 if ($env:CAOCAO_GATE_FAILURE_PAUSE_SECONDS) {
                     $failurePauseSeconds =
@@ -3430,6 +3540,15 @@ try {
                 }
             })
         }
+        $hostLibraryPath = Join-Path `
+            (Split-Path -Parent $executablePath) 'caocao_readable_host.dll'
+        if (-not (Test-Path -LiteralPath $hostLibraryPath)) {
+            throw 'readable host library is missing beside the executable'
+        }
+        $hostLibrarySha256 = (Get-FileHash -LiteralPath $hostLibraryPath `
+            -Algorithm SHA256).Hash.ToLowerInvariant()
+        $audioRequestEvidence = Get-AudioRequestEvidence `
+            -TraceText (Get-RuntimeTraceText)
         $evidence = [ordered] @{
             schemaVersion = 1
             suite = 'code-only-runtime'
@@ -3439,6 +3558,7 @@ try {
             sourceRevision = $gitRevision
             executableSha256 = (Get-FileHash -LiteralPath $executablePath `
                 -Algorithm SHA256).Hash.ToLowerInvariant()
+            hostLibrarySha256 = $hostLibrarySha256
             imageSha256 = (Get-FileHash -LiteralPath $imagePath `
                 -Algorithm SHA256).Hash.ToLowerInvariant()
             nativeExecutableSha256 = (Get-FileHash `
@@ -3466,6 +3586,7 @@ try {
             saveRoundTrip = $saveEvidence
             informationMenu = $informationMenuEvidence
             applicationMenuExtension = $applicationMenuExtensionEvidence
+            audioRequests = $audioRequestEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
             nativeExecutableSectionsReadOnly = $true

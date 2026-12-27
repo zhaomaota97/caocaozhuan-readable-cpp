@@ -235,6 +235,8 @@ std::uint32_t initialize_avi_device_run_slot_1() noexcept {
 
 std::uint32_t initialize_avi_player(
     void* player, void* window, const char* path) noexcept {
+  record_audio_request({AudioRequestKind::avi,
+                        AudioRequestAction::open, path, 0, 0, 0});
   auto* words = static_cast<std::uint32_t*>(player);
   if (words[4] != 0U) close_avi_player(player, window);
 
@@ -312,6 +314,14 @@ std::uint32_t play_avi(
     path[position + 2U] = static_cast<char>(filename[position]);
     if (filename[position] == 0U) break;
   }
+  record_audio_request({
+      AudioRequestKind::avi,
+      AudioRequestAction::play,
+      path,
+      static_cast<std::int32_t>(index),
+      static_cast<std::uint32_t>(loop),
+      static_cast<std::uint32_t>(wait_for_change),
+  });
 
   get_avi_palette_rebuild_entry()(0, 0);
   initialize_avi_player(player, window, path);

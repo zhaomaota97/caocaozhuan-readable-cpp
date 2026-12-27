@@ -27,6 +27,14 @@ constexpr std::uint32_t kRetryTicks = 6U;
 
 std::int32_t __stdcall default_play_sound(
     const char* sound, std::uint32_t flags) noexcept {
+  record_audio_request({
+      AudioRequestKind::sound,
+      sound != nullptr ? AudioRequestAction::play : AudioRequestAction::stop,
+      sound,
+      0,
+      0,
+      flags,
+  });
   if (is_audio_output_muted()) return 1;
   return ::sndPlaySoundA(sound, flags);
 }

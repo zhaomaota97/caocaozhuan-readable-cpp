@@ -344,6 +344,8 @@ CDAudioEntry resolve_cd_audio(const char* name) noexcept {
 }
 
 std::uint32_t call_cd_audio(const char* name, void* device) noexcept {
+  record_audio_request({AudioRequestKind::cd_audio,
+                        AudioRequestAction::other, name, 0, 0, 0});
   if (is_audio_output_muted()) return 1U;
   CDAudioEntry entry = resolve_cd_audio(name);
   return entry == nullptr ? 0U : entry(device);

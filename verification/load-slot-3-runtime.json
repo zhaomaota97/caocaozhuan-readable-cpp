@@ -3,13 +3,14 @@
     "suite":  "code-only-runtime",
     "result":  "pass",
     "runtimeOutcome":  "loaded save slot 4 and entered the saved game state",
-    "recordedAtUtc":  "2026-12-27T15:57:42.0054007Z",
-    "sourceRevision":  "1cd31c8e26f43a6bd41ea06d112e4d827ec32d9a",
+    "recordedAtUtc":  "2026-12-27T19:08:58.3797539Z",
+    "sourceRevision":  "74b654c772c4adbbaec921341671483ede7d1178",
     "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "hostLibrarySha256":  "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
     "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
     "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-    "traceFile":  "build-win32/background-logs/1209933766374613afb7af2ebadc4e3f.hidden-stderr.log",
-    "traceSha256":  "5fe03624f1df48089bf3991ca09d430d5bded03cc1cf9d9fa71f53a96d6a61ce",
+    "traceFile":  "build-win32/background-logs/a4f293beecd849ffb4f2ac833225cc50.hidden-stderr.log",
+    "traceSha256":  "92fcef2548fd15129df163a4c1176adcbaee9aef726f77f32a42470a8e092189",
     "exercise":  {
                      "story":  false,
                      "storyChoice":  false,
@@ -30,6 +31,33 @@
     "saveRoundTrip":  null,
     "informationMenu":  null,
     "applicationMenuExtension":  null,
+    "audioRequests":  {
+                          "eventCount":  24,
+                          "soundRequestCount":  3,
+                          "soundTargets":  [
+                                               "C:\\Users\\40902\\Desktop\\sanguozhi\\SE00.WAV",
+                                               "C:\\Users\\40902\\Desktop\\sanguozhi\\SE01.WAV"
+                                           ],
+                          "cdAudioRequestCount":  9,
+                          "cdPlayTracks":  [
+                                               18,
+                                               2
+                                           ],
+                          "mciRequestCount":  10,
+                          "mciMessages":  [
+                                              2051,
+                                              2052,
+                                              2068,
+                                              2113,
+                                              2115
+                                          ],
+                          "aviTargets":  [
+                                             ".\\LOGO.AVI",
+                                             ".\\PRESS.AVI"
+                                         ],
+                          "musicHelperRequestCount":  0,
+                          "everyRequestMuted":  true
+                      },
     "storyClickLimit":  240,
     "muteEnforced":  true,
     "nativeExecutableSectionsReadOnly":  true,

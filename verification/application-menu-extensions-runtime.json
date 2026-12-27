@@ -3,13 +3,14 @@
     "suite":  "code-only-runtime",
     "result":  "pass",
     "runtimeOutcome":  "exercised all five global speed commands, edited a unit-class attack range and restored 1x",
-    "recordedAtUtc":  "2026-12-27T15:25:34.3547206Z",
-    "sourceRevision":  "425fe4031d38063048c3ee276f988583dfc73373",
+    "recordedAtUtc":  "2026-12-27T19:07:50.7076564Z",
+    "sourceRevision":  "74b654c772c4adbbaec921341671483ede7d1178",
     "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "hostLibrarySha256":  "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
     "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
     "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-    "traceFile":  "build-win32/background-logs/cb4d7cafeb1a4d668ab2a4bf9714ddc3.hidden-stderr.log",
-    "traceSha256":  "e66873ac016fcf5a135069871d42ce796c2482c723a9c41ceb98d7a7371136ec",
+    "traceFile":  "build-win32/background-logs/8847aba32a254fe79b94a4c847c7d7c9.hidden-stderr.log",
+    "traceSha256":  "d2b92216dfb9aed569756c1df72e4c1774b913d4940d9011a241458523a03ade",
     "exercise":  {
                      "story":  false,
                      "storyChoice":  false,
@@ -22,6 +23,7 @@
                      "environmentStateRestored":  false,
                      "loadProgressDialog":  false,
                      "loadGame":  false,
+                     "loadSlotIndex":  0,
                      "saveGame":  false,
                      "informationMenus":  0,
                      "applicationMenuExtensions":  true
@@ -46,6 +48,32 @@
                                                              "appliedAttackRange":  15
                                                          }
                                  },
+    "audioRequests":  {
+                          "eventCount":  21,
+                          "soundRequestCount":  4,
+                          "soundTargets":  [
+                                               "C:\\Users\\40902\\Desktop\\sanguozhi\\SE_E_01.WAV",
+                                               "C:\\Users\\40902\\Desktop\\sanguozhi\\SE01.WAV"
+                                           ],
+                          "cdAudioRequestCount":  5,
+                          "cdPlayTracks":  [
+                                               18
+                                           ],
+                          "mciRequestCount":  10,
+                          "mciMessages":  [
+                                              2051,
+                                              2052,
+                                              2068,
+                                              2113,
+                                              2115
+                                          ],
+                          "aviTargets":  [
+                                             ".\\LOGO.AVI",
+                                             ".\\PRESS.AVI"
+                                         ],
+                          "musicHelperRequestCount":  0,
+                          "everyRequestMuted":  true
+                      },
     "storyClickLimit":  240,
     "muteEnforced":  true,
     "nativeExecutableSectionsReadOnly":  true,

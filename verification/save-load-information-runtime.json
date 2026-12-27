@@ -3,13 +3,14 @@
     "suite":  "code-only-runtime",
     "result":  "pass",
     "runtimeOutcome":  "saved slot 1 in an isolated runtime and reloaded the saved stage",
-    "recordedAtUtc":  "2026-12-27T15:50:57.3708986Z",
-    "sourceRevision":  "f561eafbafc74f318b327d66c9ee6bffd9e034d5",
+    "recordedAtUtc":  "2026-12-27T19:07:59.6647230Z",
+    "sourceRevision":  "74b654c772c4adbbaec921341671483ede7d1178",
     "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "hostLibrarySha256":  "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
     "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
     "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-    "traceFile":  "build-win32/background-logs/262462cdceba4e42920384a80202c650.hidden-stderr.log",
-    "traceSha256":  "9e40d5a7b864cb1d4112e136608d46bd2f96bb727c0df0188328a0e9bb3f792f",
+    "traceFile":  "build-win32/background-logs/f645b5afe4ff48759ffff6b0b17996d3.hidden-stderr.log",
+    "traceSha256":  "0127f63af99ca69d1b84ea506b8b76b4df93bbee211477b81f912c91599677a4",
     "exercise":  {
                      "story":  false,
                      "storyChoice":  false,
@@ -22,13 +23,14 @@
                      "environmentStateRestored":  false,
                      "loadProgressDialog":  true,
                      "loadGame":  true,
+                     "loadSlotIndex":  0,
                      "saveGame":  true,
                      "informationMenus":  7,
                      "applicationMenuExtensions":  false
                  },
     "saveRoundTrip":  {
                           "selectedSlot":  1,
-                          "isolatedDirectory":  "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\51fb23f8e9dd4f0db181b1e5fe2113b1",
+                          "isolatedDirectory":  "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e16853039fdb473cab04ffb847e5cc8e",
                           "sourceArtifactsUnchanged":  true,
                           "artifacts":  [
                                             {
@@ -96,6 +98,33 @@
                             "mainDialogListItems":  5
                         },
     "applicationMenuExtension":  null,
+    "audioRequests":  {
+                          "eventCount":  35,
+                          "soundRequestCount":  18,
+                          "soundTargets":  [
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e16853039fdb473cab04ffb847e5cc8e\\native\\SE00.WAV",
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e16853039fdb473cab04ffb847e5cc8e\\native\\SE01.WAV",
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e16853039fdb473cab04ffb847e5cc8e\\native\\SE04.WAV"
+                                           ],
+                          "cdAudioRequestCount":  5,
+                          "cdPlayTracks":  [
+                                               18
+                                           ],
+                          "mciRequestCount":  10,
+                          "mciMessages":  [
+                                              2051,
+                                              2052,
+                                              2068,
+                                              2113,
+                                              2115
+                                          ],
+                          "aviTargets":  [
+                                             ".\\LOGO.AVI",
+                                             ".\\PRESS.AVI"
+                                         ],
+                          "musicHelperRequestCount":  0,
+                          "everyRequestMuted":  true
+                      },
     "storyClickLimit":  240,
     "muteEnforced":  true,
     "nativeExecutableSectionsReadOnly":  true,
