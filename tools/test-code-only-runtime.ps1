@@ -14,6 +14,7 @@ param(
     [switch] $ExerciseMovementCancel,
     [switch] $ExerciseEnvironmentDialog,
     [switch] $ExerciseLoadProgressDialog,
+    [switch] $ExerciseLoadGame,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
     [string] $EvidenceOutput
@@ -48,6 +49,12 @@ if ($ExerciseAttack -and -not $ExerciseUnitAction) {
 if ($ExerciseAttack -and $ExerciseMovement) {
     throw 'ExerciseAttack and ExerciseMovement are separate acceptance gates'
 }
+if ($ExerciseLoadGame -and (
+        $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
+        $ExerciseMovement -or $ExerciseEnvironmentDialog -or
+        $ExerciseLoadProgressDialog)) {
+    throw 'ExerciseLoadGame is a separate title-menu acceptance gate'
+}
 
 $gameProcessId = 0
 $gameProcess = $null
@@ -55,6 +62,7 @@ $audioWatcherProcessId = 0
 $desktopName = $null
 $environmentDialogExercised = $false
 $loadProgressDialogExercised = $false
+$loadGameExercised = $false
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -88,6 +96,8 @@ function Wait-ForGameState {
         if (& $Predicate $windows) { return $windows }
         Start-Sleep -Milliseconds 250
     } while ((Get-Date) -lt $deadline)
+    Write-Host '--- WINDOWS ON WAIT TIMEOUT ---'
+    Get-GameWindows | Out-Host
     throw "timed out waiting for $Description"
 }
 
@@ -437,7 +447,7 @@ try {
         Write-Output 'runtime checkpoint: environment dialog closed and title restored'
     }
 
-    if ($ExerciseLoadProgressDialog) {
+    if ($ExerciseLoadProgressDialog -or $ExerciseLoadGame) {
         $loadOpen = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
@@ -455,25 +465,68 @@ try {
                 'id=1487[^\r\n]*items=10') {
             throw 'load-progress dialog did not expose 10 list rows'
         }
+        $loadProgressDialogExercised = $true
         Write-Output 'runtime checkpoint: load-progress dialog exposed 10 rows'
 
-        $loadCancel = @(& $controlInvoker `
-            -ProcessId $gameProcessId `
-            -DesktopName $desktopName `
-            -ControlId 2 `
-            -Message 0x00F5)
-        if (-not ($loadCancel | Where-Object { $_ -match '^\d+$' })) {
-            throw ('load-progress cancel failed: ' + ($loadCancel -join '; '))
+        if ($ExerciseLoadGame) {
+            # Cross-process custom WM_NOTIFY is rejected by USER32. The
+            # trace-only in-process hook submits the same native notification
+            # from the game thread, after selecting save row zero.
+            & $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 0 `
+                -WindowMatchControlId 113 `
+                -Message 0x0804C `
+                -WParam 0 `
+                -Post
+            $confirmWindows = Wait-ForGameState {
+                param($windows)
+                $windows -match 'id=6 class=Button title=.* visible=True'
+            } 'the native load confirmation dialog'
+            Write-Output 'runtime checkpoint: native load confirmation opened'
+
+            $confirmLoad = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 6 `
+                -Message 0x00F5)
+            if (-not ($confirmLoad | Where-Object { $_ -match '^\d+$' })) {
+                throw ('load confirmation failed: ' +
+                    ($confirmLoad -join '; '))
+            }
+            $loadedWindows = Wait-ForGameState {
+                param($windows)
+                $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                    $windows -notmatch 'id=1027 class=Button .* visible=True' -and
+                    $windows -match 'class=三国志曹操传 .* client=968x592' -and
+                    $windows -match 'class=HexMapName title='
+            } 'the loaded stage after accepting save slot 1'
+            $loadGameExercised = $true
+            Write-Output 'runtime checkpoint: save slot 1 loaded and title menu closed'
+        } else {
+            $loadCancel = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 2 `
+                -Message 0x00F5)
+            if (-not ($loadCancel | Where-Object { $_ -match '^\d+$' })) {
+                throw ('load-progress cancel failed: ' + ($loadCancel -join '; '))
+            }
+            $loadReturn = Wait-ForGameState {
+                param($windows)
+                $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                    $windows -match 'id=1027 class=Button .* visible=True'
+            } 'the title menu after closing the load-progress dialog'
+            Write-Output 'runtime checkpoint: load-progress dialog closed and title restored'
         }
-        $loadReturn = Wait-ForGameState {
-            param($windows)
-            $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
-                $windows -match 'id=1027 class=Button .* visible=True'
-        } 'the title menu after closing the load-progress dialog'
-        $loadProgressDialogExercised = $true
-        Write-Output 'runtime checkpoint: load-progress dialog closed and title restored'
     }
 
+    if ($ExerciseLoadGame -and -not $loadGameExercised) {
+        throw 'load-game gate completed without loading a save slot'
+    }
+
+    if (-not $ExerciseLoadGame) {
     $invokeLines = @(& $controlInvoker `
         -ProcessId $gameProcessId `
         -DesktopName $desktopName `
@@ -2498,6 +2551,7 @@ try {
         Write-Output '--- STAGE WINDOWS AFTER STORY ADVANCE ---'
         Get-GameWindows
     }
+    }
 
     $runtimeTraceLog = Get-ChildItem `
         -LiteralPath (Join-Path $root 'build-win32\background-logs') `
@@ -2550,7 +2604,9 @@ try {
         throw "final audio mute verification failed: $audioResult"
     }
 
-    $runtimePath = if ($ExerciseAttack) {
+    $runtimePath = if ($ExerciseLoadGame) {
+        'loaded save slot 1 and entered the saved stage'
+    } elseif ($ExerciseAttack) {
         'completed the first-stage story, enemy round, friendly movement and native attack'
     } elseif ($ExerciseMovementCancel) {
         'completed the first-stage story, enemy round, friendly movement and native cancellation restoration'
@@ -2621,6 +2677,7 @@ try {
                 movementCancel = [bool] $ExerciseMovementCancel
                 environmentDialog = $environmentDialogExercised
                 loadProgressDialog = $loadProgressDialogExercised
+                loadGame = $loadGameExercised
             }
             storyClickLimit = $StoryClicks
             muteEnforced = $true

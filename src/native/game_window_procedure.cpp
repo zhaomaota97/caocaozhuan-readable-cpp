@@ -4,14 +4,24 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/fixed_receiver_wrappers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/list_control_runtime.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/suspend_resume.hpp>
+#include <caocao/native/text_dialog_confirmation.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <commctrl.h>
+
 #include <cstddef>
+#include <cstdio>
 #include <cstdint>
 
 namespace caocao::native {
@@ -25,6 +35,10 @@ constexpr std::uintptr_t kMouseState = 0x00497FB0U;
 constexpr std::uintptr_t kNativeHiddenChildFlag = 0x004B6A74U;
 constexpr std::uint32_t kSetRecordedCursorMessage = 0x804AU;
 constexpr std::uint32_t kClearRecordedCursorMessage = 0x804BU;
+constexpr std::uint32_t kCompleteActiveSelectionMessage = 0x804CU;
+constexpr std::int32_t kProgressListControl = 1487;
+constexpr std::uint32_t kSelectionUpdateNotification = 9U;
+constexpr std::uint32_t kSelectionCompleteNotification = 0xFFFFFDD9U;
 
 std::uint32_t hidden_child_flag = kHiddenChildFlagStorage;
 
@@ -33,6 +47,85 @@ std::uint32_t& hidden_child_flag_state() noexcept {
     return *reinterpret_cast<std::uint32_t*>(kNativeHiddenChildFlag);
   }
   return hidden_child_flag;
+}
+
+void complete_active_selection_for_trace(
+    void* window, std::uint32_t item) noexcept {
+  (void)window;
+  std::fprintf(stderr, "trace selection-hook begin item=%lu\n",
+               static_cast<unsigned long>(item));
+  std::fflush(stderr);
+  HWND popup = nullptr;
+  for (auto candidate = ::FindWindowExA(
+           nullptr, nullptr, nullptr, nullptr);
+       candidate != nullptr;
+       candidate = ::FindWindowExA(
+           nullptr, candidate, nullptr, nullptr)) {
+    DWORD owner = 0;
+    (void)::GetWindowThreadProcessId(candidate, &owner);
+    if (owner == ::GetCurrentProcessId() &&
+        ::IsWindowVisible(candidate) != FALSE &&
+        ::GetDlgItem(candidate, kProgressListControl) != nullptr) {
+      popup = candidate;
+      break;
+    }
+  }
+  if (popup == nullptr) {
+    std::fprintf(stderr, "trace selection-hook popup-not-found\n");
+    std::fflush(stderr);
+    return;
+  }
+  const auto list = ::GetDlgItem(popup, kProgressListControl);
+  if (list == nullptr) {
+    std::fprintf(stderr, "trace selection-hook list-not-found\n");
+    std::fflush(stderr);
+    return;
+  }
+  std::fprintf(stderr, "trace selection-hook dialog=%p list=%p\n",
+               static_cast<void*>(popup), static_cast<void*>(list));
+  std::fflush(stderr);
+
+  LVITEMA selection{};
+  selection.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
+  selection.state = LVIS_SELECTED | LVIS_FOCUSED;
+  (void)::SendMessageA(
+      list, LVM_SETITEMSTATE, static_cast<WPARAM>(item),
+      reinterpret_cast<LPARAM>(&selection));
+
+  NMHDR notification{};
+  notification.hwndFrom = list;
+  notification.idFrom = kProgressListControl;
+  notification.code = kSelectionUpdateNotification;
+  const auto update_result = ::SendMessageA(
+      popup, WM_NOTIFY, kProgressListControl,
+      reinterpret_cast<LPARAM>(&notification));
+  notification.code = kSelectionCompleteNotification;
+  const auto complete_result = ::SendMessageA(
+      popup, WM_NOTIFY, kProgressListControl,
+      reinterpret_cast<LPARAM>(&notification));
+  std::fprintf(stderr, "trace selection-hook notify=%ld complete=%ld\n",
+               static_cast<long>(update_result),
+               static_cast<long>(complete_result));
+  std::fflush(stderr);
+
+  const auto receiver = list_control_lookup(
+      static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(popup)));
+  if (receiver == 0U) {
+    std::fprintf(stderr, "trace selection-hook receiver-not-found\n");
+    std::fflush(stderr);
+    return;
+  }
+  std::fprintf(stderr, "trace selection-hook confirm receiver=%08lx\n",
+               static_cast<unsigned long>(receiver));
+  std::fflush(stderr);
+  confirm_text_dialog(
+      static_cast<std::uint8_t*>(
+          reinterpret_cast<void*>(static_cast<std::uintptr_t>(receiver))) +
+          0x0CU,
+      nullptr, item);
+  std::fprintf(stderr, "trace selection-hook confirm returned\n");
+  std::fflush(stderr);
 }
 
 std::uintptr_t __stdcall default_window_proc(
@@ -297,6 +390,13 @@ std::uintptr_t __stdcall route_game_main_window_message_with_hooks(
     return 0;
   } else if (message == kClearRecordedCursorMessage) {
     clear_recorded_input_cursor_position();
+    return 0;
+  } else if (message == kCompleteActiveSelectionMessage) {
+    if (readable_runtime_trace_enabled() ||
+        readable_native_diagnostic_enabled()) {
+      complete_active_selection_for_trace(
+          window, static_cast<std::uint32_t>(wparam));
+    }
     return 0;
   } else if (message >= 0x200U && message <= 0x206U) {
     hooks.update_mouse_button_state(
