@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string] $Executable = '.\build-win32\Release\caocao_readable_remake.exe',
     [string] $Image = '.\build\native-image\Ekd5.image.bin',
@@ -128,6 +128,55 @@ function Wait-ForGameState {
     Get-GameWindows | Set-Content -LiteralPath `
         (Join-Path $root 'build-win32\wait-timeout-audit.log') -Encoding UTF8
     throw "timed out waiting for $Description"
+}
+
+function Invoke-NativeCommandDialog {
+    param(
+        [Parameter(Mandatory = $true)]
+        [uint32] $Command,
+        [Parameter(Mandatory = $true)]
+        [string] $DialogTitle,
+        [Parameter(Mandatory = $true)]
+        [int] $CloseControlId,
+        [string] $RequiredPattern = '',
+        [Parameter(Mandatory = $true)]
+        [string] $Description
+    )
+    $commandLines = @(& $controlInvoker `
+        -ProcessId $gameProcessId `
+        -DesktopName $desktopName `
+        -ControlId 0 `
+        -WindowMatchControlId 113 `
+        -Message 0x0111 `
+        -WParam $Command `
+        -Post)
+    if (-not ($commandLines | Where-Object { $_ -eq 'sent' })) {
+        throw ($Description + ' command failed: ' + ($commandLines -join '; '))
+    }
+    $titlePattern = 'class=#32770 title=' +
+        [regex]::Escape($DialogTitle) + ' .*visible=True'
+    $dialogWindows = Wait-ForGameState {
+        param($windows)
+        ($windows -match $titlePattern) -and
+            ([string]::IsNullOrEmpty($RequiredPattern) -or
+             ($windows -match $RequiredPattern))
+    } $Description
+    $closeLines = @(& $controlInvoker `
+        -ProcessId $gameProcessId `
+        -DesktopName $desktopName `
+        -ControlId $CloseControlId `
+        -Message 0x00F5)
+    if (-not ($closeLines | Where-Object { $_ -match '^\d+$' })) {
+        throw ($Description + ' did not close: ' + ($closeLines -join '; '))
+    }
+    [void] (Wait-ForGameState {
+        param($windows)
+        ($windows -notmatch $titlePattern) -and
+            ($windows -match 'id=113 class=ToolbarWindow32 .* visible=True')
+    } ('the stage after closing ' + $Description))
+    Write-Output ('runtime checkpoint: ' + $Description +
+        ' opened and the stage restored')
+    return $dialogWindows
 }
 
 try {
@@ -875,16 +924,6 @@ try {
                 $windows -match 'id=1026 class=SysListView32 title=List2 .* items=5' -and
                 $windows -match 'id=2 class=Button .* visible=True'
         } 'the information menu dialog'
-        $informationMenuEvidence = [ordered] @{
-            dialogTitle = $informationDialogTitle
-            columnCount = 11
-            listControlId = 1026
-            listControlTitle = 'List2'
-            # Sv00d.e5s contains five rows on the information page.  The
-            # original applied-dialog trace exposes the same count.
-            listItemCount = 5
-            closeControlId = 2
-        }
         Write-Output 'runtime checkpoint: information menu dialog opened'
         $closeInformationMenu = @(& $controlInvoker `
             -ProcessId $gameProcessId `
@@ -896,11 +935,132 @@ try {
         }
         [void] (Wait-ForGameState {
             param($windows)
-            $windows -notmatch 'id=2 class=Button .* visible=True' -and
+            $windows -notmatch ('class=#32770 title=' +
+                [regex]::Escape($informationDialogTitle) +
+                ' .*visible=True') -and
                 $windows -match 'class=HexMapName title='
         } 'the stage after closing the information menu')
-        $informationMenusExercised = 1
         Write-Output 'runtime checkpoint: information menu closed and stage restored'
+
+        $itemListTitle = -join [char[]] @(
+            0x9053, 0x5177, 0x4E00, 0x89C8)
+        $terrainInfoTitle = -join [char[]] @(
+            0x5730, 0x5F62, 0x60C5, 0x62A5, 0x4E00, 0x89C8)
+        $treasureTitle = -join [char[]] @(
+            0x5B9D, 0x7269, 0x56FE, 0x9274)
+        $versionTitle = -join [char[]] @(
+            0x7248, 0x672C, 0x60C5, 0x62A5)
+        $victoryTitle = -join [char[]] @(0x80DC, 0x5229, 0x6761, 0x4EF6)
+        $battleMiniMapTitle = -join [char[]] @(
+            0x6218, 0x573A, 0x7F29, 0x5C0F, 0x56FE)
+        $copyright = 'Copyright (C)  ' + (-join [char[]] @(
+            0x682A, 0x5F0F, 0x4F1A, 0x793E)) + ' ' +
+            (-join [char[]] @(0x5149, 0x8363)) + ' 1998,1999'
+        $informationDialogs = @(
+            [ordered] @{
+                command = 0x69
+                title = $informationDialogTitle
+                closeControlId = 2
+                listControlId = 1026
+                listItemCount = 5
+            },
+            [ordered] @{
+                command = 0x9CD3
+                title = $itemListTitle
+                closeControlId = 2
+                listControlId = 1457
+            },
+            [ordered] @{
+                command = 0x9CD6
+                title = $terrainInfoTitle
+                closeControlId = 2
+                listControlId = 1026
+            },
+            [ordered] @{
+                command = 0x9CD7
+                title = $treasureTitle
+                closeControlId = 2
+                staticControlId = 1437
+            },
+            [ordered] @{
+                command = 0x9C89
+                title = $versionTitle
+                closeControlId = 2
+                copyright = $copyright
+            },
+            [ordered] @{
+                command = 0x6A
+                title = $victoryTitle
+                closeControlId = 1
+                staticControlId = 1332
+            }
+        )
+
+        foreach ($dialog in $informationDialogs[1..($informationDialogs.Count - 1)]) {
+            $required = '(?s)'
+            $required += '(?=.*id=' + [string] $dialog.closeControlId +
+                ' class=Button [^\r\n]*visible=True)'
+            if ($dialog.Contains('listControlId')) {
+                $required += '(?=.*id=' + [string] $dialog.listControlId +
+                    ' class=SysListView32 [^\r\n]*visible=True)'
+            }
+            if ($dialog.Contains('staticControlId')) {
+                $required += '(?=.*id=' + [string] $dialog.staticControlId +
+                    ' class=Static )'
+            }
+            if ($dialog.Contains('copyright')) {
+                $required += '(?=.*title=' +
+                    [regex]::Escape($dialog.copyright) + ')'
+            }
+            [void] (Invoke-NativeCommandDialog `
+                -Command $dialog.command `
+                -DialogTitle $dialog.title `
+                -CloseControlId $dialog.closeControlId `
+                -RequiredPattern $required `
+                -Description ([string] $dialog.title))
+        }
+
+        $showMiniMap = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0x006C `
+            -Post)
+        if (-not ($showMiniMap | Where-Object { $_ -eq 'sent' })) {
+            throw 'battle minimap show command failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match ('class=SmallMap title=' +
+                [regex]::Escape($battleMiniMapTitle) + ' visible=True')
+        } 'the battle minimap shown')
+        $repeatMiniMap = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0x006C `
+            -Post)
+        if (-not ($repeatMiniMap | Where-Object { $_ -eq 'sent' })) {
+            throw 'battle minimap repeat command failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match ('class=SmallMap title=' +
+                [regex]::Escape($battleMiniMapTitle) + ' visible=True')
+        } 'the battle minimap after the repeat command')
+        Write-Output 'runtime checkpoint: battle minimap shown and repeat command kept it visible'
+
+        $informationMenuEvidence = [ordered] @{
+            dialogs = $informationDialogs
+            battleMinimapShown = $true
+            battleMinimapRepeatKeptVisible = $true
+            mainDialogListItems = 5
+        }
+        $informationMenusExercised = 7
     }
 
     if (-not $ExerciseLoadGame) {

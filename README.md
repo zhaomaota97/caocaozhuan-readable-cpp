@@ -186,6 +186,15 @@ ten rows, select the first slot through the in-process list notification path,
 accept the native confirmation, and require the saved stage to replace the
 title menu.
 
+Add `-ExerciseInformationMenus` with `-ExerciseLoadGame` to exercise every
+command in the original `APPMENU` information submenu. The gate resolves the
+dialog resources, titles and control identities directly from the shipped PE,
+then requires the unit, item, terrain, treasure, victory-condition and version
+paths to open their native controls and close back to the same stage. It also
+requires the battle minimap command to show the native `SmallMap` window and
+verifies that a repeated command keeps it visible, matching the original
+`BringWindowToTop` branch.
+
 Add `-ExerciseSaveGame` with `-ExerciseLoadGame` to exercise a complete save
 round trip. The gate creates an isolated runtime containing copied save slots,
 opens the native save-progress dialog, selects slot 1, accepts the save
