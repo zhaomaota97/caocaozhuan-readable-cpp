@@ -184,7 +184,8 @@ native selection callbacks or apply/initialize path disconnected.
 Add `-ExerciseLoadGame` to open the native load-progress dialog, require all
 ten rows, select the first slot through the in-process list notification path,
 accept the native confirmation, and require the saved stage to replace the
-title menu.
+title menu. Pass `-LoadSlotIndex 0` through `-LoadSlotIndex 9` to select a
+specific slot; the default is the first slot.
 
 Add `-ExerciseInformationMenus` with `-ExerciseLoadGame` to exercise every
 command in the original `APPMENU` information submenu. The gate resolves the

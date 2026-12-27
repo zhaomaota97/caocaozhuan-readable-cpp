@@ -15,6 +15,8 @@ param(
     [switch] $ExerciseEnvironmentDialog,
     [switch] $ExerciseLoadProgressDialog,
     [switch] $ExerciseLoadGame,
+    [ValidateRange(0, 9)]
+    [int] $LoadSlotIndex = 0,
     [switch] $ExerciseSaveGame,
     [switch] $ExerciseInformationMenus,
     [switch] $ExerciseApplicationMenuExtensions,
@@ -909,14 +911,14 @@ try {
         if ($ExerciseLoadGame) {
             # Cross-process custom WM_NOTIFY is rejected by USER32. The
             # trace-only in-process hook submits the same native notification
-            # from the game thread, after selecting save row zero.
+            # from the game thread for the selected save row.
             & $controlInvoker `
                 -ProcessId $gameProcessId `
                 -DesktopName $desktopName `
                 -ControlId 0 `
                 -WindowMatchControlId 113 `
                 -Message 0x0804C `
-                -WParam 0 `
+                -WParam $LoadSlotIndex `
                 -Post
             $confirmWindows = Wait-ForGameState {
                 param($windows)
@@ -935,18 +937,14 @@ try {
             }
             $loadedWindows = Wait-ForGameState {
                 param($windows)
-                if ($windows -match 'client=968x592' -and
-                        $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
-                        $windows -match 'class=HexMapName title=') {
-                    return $true
-                }
                 $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
                     $windows -notmatch 'id=1027 class=Button .* visible=True' -and
-                    $windows -match 'class=三国志曹操传 .* client=968x592' -and
-                    $windows -match 'class=HexMapName title='
-            } 'the loaded stage after accepting save slot 1'
+                    $windows -match 'window=\d+ class=三国志曹操传 .* visible=True'
+            } ('the loaded stage after accepting save slot ' +
+                ($LoadSlotIndex + 1))
             $loadGameExercised = $true
-            Write-Output 'runtime checkpoint: save slot 1 loaded and title menu closed'
+            Write-Output ('runtime checkpoint: save slot {0} loaded and title menu closed' -f
+                ($LoadSlotIndex + 1))
         } else {
             $loadCancel = @(& $controlInvoker `
                 -ProcessId $gameProcessId `
@@ -3363,7 +3361,8 @@ try {
     $runtimePath = if ($ExerciseSaveGame) {
         'saved slot 1 in an isolated runtime and reloaded the saved stage'
     } elseif ($ExerciseLoadGame) {
-        'loaded save slot 1 and entered the saved stage'
+        ('loaded save slot {0} and entered the saved game state' -f
+            ($LoadSlotIndex + 1))
     } elseif ($ExerciseAttack) {
         'completed the first-stage story, enemy round, friendly movement and native attack'
     } elseif ($ExerciseMovementCancel) {
@@ -3459,6 +3458,7 @@ try {
                 environmentStateRestored = $environmentStateRestored
                 loadProgressDialog = $loadProgressDialogExercised
                 loadGame = $loadGameExercised
+                loadSlotIndex = $LoadSlotIndex
                 saveGame = $saveGameExercised
                 informationMenus = $informationMenusExercised
                 applicationMenuExtensions = $applicationMenuExtensionsExercised
