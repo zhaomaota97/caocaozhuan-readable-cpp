@@ -1,0 +1,105 @@
+{
+    "schemaVersion":  1,
+    "suite":  "code-only-runtime",
+    "result":  "pass",
+    "runtimeOutcome":  "saved slot 1 in an isolated runtime and reloaded the saved stage",
+    "recordedAtUtc":  "2026-12-27T15:50:57.3708986Z",
+    "sourceRevision":  "f561eafbafc74f318b327d66c9ee6bffd9e034d5",
+    "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
+    "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+    "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
+    "traceFile":  "build-win32/background-logs/262462cdceba4e42920384a80202c650.hidden-stderr.log",
+    "traceSha256":  "9e40d5a7b864cb1d4112e136608d46bd2f96bb727c0df0188328a0e9bb3f792f",
+    "exercise":  {
+                     "story":  false,
+                     "storyChoice":  false,
+                     "unitAction":  false,
+                     "attack":  false,
+                     "movement":  false,
+                     "movementCancel":  false,
+                     "environmentDialog":  false,
+                     "environmentStateApplied":  false,
+                     "environmentStateRestored":  false,
+                     "loadProgressDialog":  true,
+                     "loadGame":  true,
+                     "saveGame":  true,
+                     "informationMenus":  7,
+                     "applicationMenuExtensions":  false
+                 },
+    "saveRoundTrip":  {
+                          "selectedSlot":  1,
+                          "isolatedDirectory":  "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\51fb23f8e9dd4f0db181b1e5fe2113b1",
+                          "sourceArtifactsUnchanged":  true,
+                          "artifacts":  [
+                                            {
+                                                "name":  "Sv00d.e5s",
+                                                "previousSha256":  "69be9ac7619539d4f52a482b766dcd3a4a2eb1775969362a4be454613b9590a5",
+                                                "savedSha256":  "1fe1b7a8dabd4ea0a35a41a04283d3bf004cf249f09b0d60a4aa8f02da61c5f2",
+                                                "sourceSha256":  "69be9ac7619539d4f52a482b766dcd3a4a2eb1775969362a4be454613b9590a5"
+                                            },
+                                            {
+                                                "name":  "Sv00e.e5s",
+                                                "previousSha256":  "e5818b1f38bdfcca271831d7553b95198ec45f4df898c827b3caaf70fca1656a",
+                                                "savedSha256":  "e5818b1f38bdfcca271831d7553b95198ec45f4df898c827b3caaf70fca1656a",
+                                                "sourceSha256":  "e5818b1f38bdfcca271831d7553b95198ec45f4df898c827b3caaf70fca1656a"
+                                            },
+                                            {
+                                                "name":  "Sv00s.e5s",
+                                                "previousSha256":  "c58701b1dc09b0853ad32a83684c321a3f2bf363bb68acc99bbc48e87fc57d90",
+                                                "savedSha256":  "85b735875637ed526c905b05a672f711aa771f1e3b316ca96ba2970f793ae2ff",
+                                                "sourceSha256":  "c58701b1dc09b0853ad32a83684c321a3f2bf363bb68acc99bbc48e87fc57d90"
+                                            }
+                                        ]
+                      },
+    "informationMenu":  {
+                            "dialogs":  [
+                                            {
+                                                "command":  105,
+                                                "title":  "部队情报一览",
+                                                "closeControlId":  2,
+                                                "listControlId":  1026,
+                                                "listItemCount":  5
+                                            },
+                                            {
+                                                "command":  40147,
+                                                "title":  "道具一览",
+                                                "closeControlId":  2,
+                                                "listControlId":  1457
+                                            },
+                                            {
+                                                "command":  40150,
+                                                "title":  "地形情报一览",
+                                                "closeControlId":  2,
+                                                "listControlId":  1026
+                                            },
+                                            {
+                                                "command":  40151,
+                                                "title":  "宝物图鉴",
+                                                "closeControlId":  2,
+                                                "staticControlId":  1437
+                                            },
+                                            {
+                                                "command":  40073,
+                                                "title":  "版本情报",
+                                                "closeControlId":  2,
+                                                "copyright":  "Copyright (C)  株式会社 光荣 1998,1999"
+                                            },
+                                            {
+                                                "command":  106,
+                                                "title":  "胜利条件",
+                                                "closeControlId":  1,
+                                                "staticControlId":  1332
+                                            }
+                                        ],
+                            "battleMinimapShown":  true,
+                            "battleMinimapRepeatKeptVisible":  true,
+                            "mainDialogListItems":  5
+                        },
+    "applicationMenuExtension":  null,
+    "storyClickLimit":  240,
+    "muteEnforced":  true,
+    "nativeExecutableSectionsReadOnly":  true,
+    "tracingStable":  true,
+    "audioSessionAbsentOrMuted":  true,
+    "musicHelperStarted":  false
+}
