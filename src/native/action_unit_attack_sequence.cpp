@@ -8,10 +8,12 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/unit_action_selection.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -168,9 +170,18 @@ void __fastcall resolve_action_unit_attack(
   hooks.draw_action_card(
       bytes[3], bytes[2], static_cast<std::int32_t>(0U - delta),
       0, 0U, 0U, 0U, 1);
-  const auto total = hooks.current_attack(unit_record, nullptr) + delta;
+  const auto before = hooks.current_attack(unit_record, nullptr);
+  const auto total = before + delta;
   hooks.apply_attack_limit(
       static_cast<std::uint32_t*>(unit_record), nullptr, total);
+  if (readable_runtime_trace_enabled()) {
+    const auto after = hooks.current_attack(unit_record, nullptr);
+    std::cerr << "action-unit-attack-score attacker="
+              << static_cast<unsigned int>(bytes[2])
+              << " target=" << static_cast<unsigned int>(bytes[3])
+              << " before=" << before << " delta=" << delta
+              << " after=" << after << std::endl;
+  }
 }
 
 }  // namespace caocao::native

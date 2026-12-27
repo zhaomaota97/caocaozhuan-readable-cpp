@@ -8,11 +8,13 @@
 #include <caocao/native/action_unit_movement_sequence.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/unit_property_action.hpp>
 #include <caocao/native/unit_slot_action.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -103,6 +105,18 @@ std::uint32_t __fastcall dispatch_action_sound(
   (void)unused_edx;
   auto& hooks = action_sound_dispatch_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(state);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "action-sound-dispatch sound=%02x byte0=%02x family=%02x "
+                 "mode=%ld restart=%ld result=%08lx\n",
+                 static_cast<unsigned int>(sound),
+                 static_cast<unsigned int>(bytes[0]),
+                 static_cast<unsigned int>(bytes[1]),
+                 static_cast<long>(mode),
+                 static_cast<long>(configuration_restart),
+                 static_cast<unsigned long>(load_u32(state, 0x1C)));
+    std::fflush(stderr);
+  }
   hooks.notify_action_sound_dispatch_dependencies(state, nullptr, sound, unit);
 
   switch (bytes[1]) {

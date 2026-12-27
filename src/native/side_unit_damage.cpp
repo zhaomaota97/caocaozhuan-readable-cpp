@@ -6,9 +6,11 @@
 #include <caocao/native/action_unit_card_draw.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera_alignment.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstdint>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -133,6 +135,12 @@ void __fastcall apply_side_unit_damage_records(
         0, 0U, 0U, 0U, 1);
     health = hooks.current_health(record, nullptr);
     hooks.cap_health(record, nullptr, health - damage);
+    if (readable_runtime_trace_enabled()) {
+      const auto after = hooks.current_health(record, nullptr);
+      std::cerr << "side-unit-damage unit=" << index
+                << " before=" << health << " delta=" << damage
+                << " after=" << after << std::endl;
+    }
     hooks.toggle_action_selection(
         hooks.action_identity(record, nullptr));
   }

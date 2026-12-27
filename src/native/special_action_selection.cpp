@@ -7,12 +7,14 @@
 #include <caocao/native/action_unit_selection.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/map_camera.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/unit_action_selection.hpp>
 
 #include <cstdint>
 #include <cstring>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -151,6 +153,14 @@ void __fastcall run_special_action_selection(void* unit, void*) noexcept {
 
   const auto* const selected_record = reinterpret_cast<const void*>(
       kUnitTable + static_cast<std::uintptr_t>(selection) * kUnitStride);
+  if (readable_runtime_trace_enabled()) {
+    const auto target_flags = static_cast<const std::uint8_t*>(selected_record)[0x1EU];
+    std::cerr << "special-action-target acting="
+              << static_cast<unsigned int>(unit_index)
+              << " target=" << static_cast<unsigned int>(selection)
+              << " flags=" << static_cast<unsigned int>(target_flags)
+              << std::endl;
+  }
   if (hooks.is_available(selected_record, nullptr) != 0U) {
     hooks.set_mask(unit, nullptr, kFinalMask);
     hooks.refresh_map(reinterpret_cast<void*>(kMap), nullptr);

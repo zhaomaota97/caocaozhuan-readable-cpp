@@ -7,10 +7,12 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/record_validation.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -187,6 +189,14 @@ void __fastcall finish_action_panel(
   }
 
   if (valid) {
+    if (readable_runtime_trace_enabled()) {
+      std::fprintf(stderr,
+                   "action-panel-finish selected=%u target=%u gate=%lu\n",
+                   static_cast<unsigned int>(bytes[0]),
+                   static_cast<unsigned int>(bytes[1]),
+                   static_cast<unsigned long>(gate));
+      std::fflush(stderr);
+    }
     hooks.write_global_finish_action_panel(gate + 1U);
     hooks.select_unit_render_action_panel(bytes[1], bytes[0]);
     hooks.run(receiver, nullptr, bytes[1], bytes[0]);
