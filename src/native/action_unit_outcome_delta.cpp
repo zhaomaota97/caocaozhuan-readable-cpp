@@ -7,11 +7,13 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera_alignment.hpp>
 #include <caocao/native/native_forwarders.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/record_validation.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -81,6 +83,7 @@ void reset_action_unit_outcome_delta_dependencies() noexcept {
 
 void __fastcall apply_action_unit_outcome_delta(void* unit, void*) noexcept {
   auto& hooks = dependencies;
+  const auto diagnostic = readable_native_diagnostic_enabled();
   const auto action_index = load_value<std::uint32_t>(unit, 0U);
   void* const action = reinterpret_cast<void*>(
       kActionRecordBase + action_index * kActionRecordStride);
@@ -90,22 +93,34 @@ void __fastcall apply_action_unit_outcome_delta(void* unit, void*) noexcept {
   std::uint32_t primary_extra = 0U;
   std::uint32_t first_secondary_extra = 0U;
   std::uint32_t second_secondary_extra = 0U;
+  std::uint32_t range_result = 0U;
+  std::uint32_t range_score = 0U;
+  std::uint32_t range_weight = 0U;
+  std::uint32_t marker_12_present = 0U;
+  std::uint32_t marker_12_divisor = 0U;
+  std::uint32_t marker_13_present = 0U;
+  std::uint32_t marker_13_value = 0U;
 
   if (hooks.unit_class(unit) != 2U) return;
 
   const auto* const coordinates =
       static_cast<const std::uint8_t*>(unit) + 6U;
   const auto tile_action = hooks.action_code(coordinates);
-  if (hooks.action_range(coordinates) != 0U) {
+  range_result = hooks.action_range(coordinates);
+  if (range_result != 0U) {
     const auto score = hooks.score_500(action, nullptr);
     const auto multiplier = hooks.weight(tile_action);
+    range_score = score;
+    range_weight = multiplier;
     attack_delta = scaled_score(score, multiplier, 100U);
   }
 
-  if (hooks.marker_present(action, nullptr, 0x12) != 0U) {
+  marker_12_present = hooks.marker_present(action, nullptr, 0x12);
+  if (marker_12_present != 0U) {
     const auto score = hooks.score_500(action, nullptr);
     const auto divisor = static_cast<std::uint32_t>(
         hooks.marker_value(action, nullptr, 0x12));
+    marker_12_divisor = divisor;
     attack_delta += score / divisor;
   }
   if (attack_delta != 0U) {
@@ -115,9 +130,11 @@ void __fastcall apply_action_unit_outcome_delta(void* unit, void*) noexcept {
     }
   }
 
-  if (hooks.marker_present(action, nullptr, 0x13) != 0U) {
-    movement_delta = static_cast<std::uint32_t>(
+  marker_13_present = hooks.marker_present(action, nullptr, 0x13);
+  if (marker_13_present != 0U) {
+    marker_13_value = static_cast<std::uint32_t>(
         hooks.marker_value(action, nullptr, 0x13));
+    movement_delta = marker_13_value;
     const auto field = load_value<std::uint32_t>(unit, 0x14U);
     if (field + movement_delta > hooks.score_250(action, nullptr)) {
       movement_delta = hooks.score_250(action, nullptr) - field;
@@ -146,6 +163,37 @@ void __fastcall apply_action_unit_outcome_delta(void* unit, void*) noexcept {
               hooks.marker_value(action, nullptr, 0x17)),
           10U);
     }
+  }
+
+  if (diagnostic) {
+    std::fprintf(stderr,
+                 "action-outcome-delta unit=%p action=%lu xy=%u,%u terrain=%u\n",
+                 unit, static_cast<unsigned long>(action_index),
+                 static_cast<unsigned int>(coordinates[0]),
+                 static_cast<unsigned int>(coordinates[1]),
+                 static_cast<unsigned int>(tile_action));
+    std::fprintf(stderr,
+                 "action-outcome-delta range=%lu score=%lu weight=%lu "
+                 "marker12=%lu/%lu marker13=%lu/%lu\n",
+                 static_cast<unsigned long>(range_result),
+                 static_cast<unsigned long>(range_score),
+                 static_cast<unsigned long>(range_weight),
+                 static_cast<unsigned long>(marker_12_present),
+                 static_cast<unsigned long>(marker_12_divisor),
+                 static_cast<unsigned long>(marker_13_present),
+                 static_cast<unsigned long>(marker_13_value));
+    std::fprintf(stderr,
+                 "action-outcome-delta field10=%lu delta10=%lu "
+                 "field14=%lu delta14=%lu extras=%lu,%lu,%lu\n",
+                 static_cast<unsigned long>(
+                     load_value<std::uint32_t>(unit, 0x10U)),
+                 static_cast<unsigned long>(attack_delta),
+                 static_cast<unsigned long>(
+                     load_value<std::uint32_t>(unit, 0x14U)),
+                 static_cast<unsigned long>(movement_delta),
+                 static_cast<unsigned long>(primary_extra),
+                 static_cast<unsigned long>(first_secondary_extra),
+                 static_cast<unsigned long>(second_secondary_extra));
   }
 
   if (attack_delta != 0U || movement_delta != 0U ||

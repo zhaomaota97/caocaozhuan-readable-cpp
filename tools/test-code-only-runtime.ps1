@@ -89,6 +89,32 @@ function Write-AcceptanceEvidence {
     return $fullPath
 }
 
+function Get-ReadableFileSha256 {
+    param([string] $Path)
+    if ([string]::IsNullOrWhiteSpace($Path) -or
+            -not (Test-Path -LiteralPath $Path)) {
+        return ''
+    }
+    try {
+        $stream = [IO.File]::Open(
+            $Path, [IO.FileMode]::Open, [IO.FileAccess]::Read,
+            [IO.FileShare]::ReadWrite)
+        try {
+            $hasher = [Security.Cryptography.SHA256]::Create()
+            try {
+                $hash = $hasher.ComputeHash($stream)
+                return (-join ($hash | ForEach-Object { $_.ToString('x2') }))
+            } finally {
+                $hasher.Dispose()
+            }
+        } finally {
+            $stream.Dispose()
+        }
+    } catch {
+        return ''
+    }
+}
+
 if ($CaptureBattleCheckpointOnly) {
     $CaptureBattleCheckpoint = $true
     $ExercisePlaythrough = $true
@@ -8202,14 +8228,7 @@ try {
             gameProcessId = $gameProcessId
             desktopName = $desktopName
             traceFile = $availableTracePath
-            traceSha256 = if (-not [string]::IsNullOrWhiteSpace(
-                    $availableTracePath) -and
-                    (Test-Path -LiteralPath $availableTracePath)) {
-                (Get-FileHash -LiteralPath $availableTracePath `
-                    -Algorithm SHA256).Hash.ToLowerInvariant()
-            } else {
-                ''
-            }
+            traceSha256 = Get-ReadableFileSha256 -Path $availableTracePath
         }
         try {
             $errorEvidencePath = Write-AcceptanceEvidence `
