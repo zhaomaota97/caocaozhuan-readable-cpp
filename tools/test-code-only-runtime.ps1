@@ -15,6 +15,7 @@ param(
     [switch] $ExercisePlaythrough,
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
+    [switch] $LoadedCheckpointOnly,
     [ValidateRange(5, 300)]
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(60, 3600)]
@@ -56,6 +57,12 @@ if ($ExerciseLoadedBattle) {
 
 if ($LoadedBattleReadyOnly -and -not $ExerciseLoadedBattle) {
     throw 'LoadedBattleReadyOnly requires ExerciseLoadedBattle'
+}
+if ($LoadedCheckpointOnly -and -not $ExerciseLoadedBattle) {
+    throw 'LoadedCheckpointOnly requires ExerciseLoadedBattle'
+}
+if ($LoadedCheckpointOnly -and $LoadedBattleReadyOnly) {
+    throw 'LoadedCheckpointOnly and LoadedBattleReadyOnly are separate gates'
 }
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
@@ -137,6 +144,7 @@ $informationMenuEvidence = $null
 $applicationMenuExtensionsExercised = $false
 $applicationMenuExtensionEvidence = $null
 $playthroughEvidence = $null
+$loadedCheckpointEvidence = $null
 $script:playthroughDialogInterrupted = $false
 
 function Get-GameExitCode {
@@ -2203,26 +2211,73 @@ try {
                     $windows -match 'window=\d+ class=三国志曹操传 .* visible=True'
             } ('the loaded stage after accepting save slot ' +
                 ($LoadSlotIndex + 1))
-            $loadedRenderDeadline = (Get-Date).AddSeconds(15)
-            do {
-                Start-Sleep -Milliseconds 100
+            if ($LoadedCheckpointOnly) {
+                # A checkpoint gate validates only what the save load itself
+                # restored. Do not invent map or story input just to reach a
+                # later battle phase; that would test the harness instead of
+                # the loaded state and can start an unrelated script branch.
+                $loadedCheckpointStarted = Get-Date
+                $checkpointDeadline = $loadedCheckpointStarted.AddSeconds(2)
+                do {
+                    Start-Sleep -Milliseconds 100
+                    if (-not (Get-Process -Id $gameProcessId `
+                            -ErrorAction SilentlyContinue)) {
+                        throw ('game exited while stabilizing save slot {0}' -f
+                            ($LoadSlotIndex + 1))
+                    }
+                } while ((Get-Date) -lt $checkpointDeadline)
                 $loadedTrace = Get-RuntimeTraceText
+                $loadedWindows = Get-GameWindows
+                if ($loadedTrace -match 'native-exception code=') {
+                    throw ('save slot {0} raised a native exception' -f
+                        ($LoadSlotIndex + 1))
+                }
+                if ($loadedWindows -match
+                        'id=1487 class=SysListView32 .* visible=True|' +
+                        'id=1027 class=Button .* visible=True') {
+                    throw ('save slot {0} did not leave the load/title menus' -f
+                        ($LoadSlotIndex + 1))
+                }
                 $loadedRenderUnits = ([regex]::Matches(
                     $loadedTrace, 'render-map-unit ')).Count
                 $loadedSequenceCommands = ([regex]::Matches(
                     $loadedTrace, 'sequence-command code=')).Count
-                if ($loadedRenderUnits -gt $beforeLoadRenderUnits -or
-                        $loadedSequenceCommands -gt
-                            $beforeLoadSequenceCommands) {
-                    break
+                $loadedCheckpointEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'loaded-state-stable'
+                    loadSlotIndex = $LoadSlotIndex
+                    mapUnitsRendered = ($loadedRenderUnits -
+                        $beforeLoadRenderUnits)
+                    sequenceCommandsExecuted = ($loadedSequenceCommands -
+                        $beforeLoadSequenceCommands)
+                    mainWindowVisible = [bool] ($loadedWindows -match
+                        'window=\d+ class=三国志曹操传 .* visible=True')
+                    stableMilliseconds = 2000
+                    startedAtUtc = $loadedCheckpointStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
                 }
-            } while ((Get-Date) -lt $loadedRenderDeadline)
-            if ($loadedRenderUnits -le $beforeLoadRenderUnits -and
-                    $loadedSequenceCommands -le
-                        $beforeLoadSequenceCommands) {
-                throw (('save slot {0} closed the menus but rendered no ' +
-                    'map units or resumed its story sequence') -f
-                    ($LoadSlotIndex + 1))
+            } else {
+                $loadedRenderDeadline = (Get-Date).AddSeconds(15)
+                do {
+                    Start-Sleep -Milliseconds 100
+                    $loadedTrace = Get-RuntimeTraceText
+                    $loadedRenderUnits = ([regex]::Matches(
+                        $loadedTrace, 'render-map-unit ')).Count
+                    $loadedSequenceCommands = ([regex]::Matches(
+                        $loadedTrace, 'sequence-command code=')).Count
+                    if ($loadedRenderUnits -gt $beforeLoadRenderUnits -or
+                            $loadedSequenceCommands -gt
+                                $beforeLoadSequenceCommands) {
+                        break
+                    }
+                } while ((Get-Date) -lt $loadedRenderDeadline)
+                if ($loadedRenderUnits -le $beforeLoadRenderUnits -and
+                        $loadedSequenceCommands -le
+                            $beforeLoadSequenceCommands) {
+                    throw (('save slot {0} closed the menus but rendered no ' +
+                        'map units or resumed its story sequence') -f
+                        ($LoadSlotIndex + 1))
+                }
             }
             $loadGameExercised = $true
             Write-Output ('runtime checkpoint: save slot {0} loaded and title menu closed' -f
@@ -3192,7 +3247,8 @@ try {
         }
     }
 
-        if ($ExercisePlaythrough -or $ExerciseLoadedBattle) {
+        if (($ExercisePlaythrough -or $ExerciseLoadedBattle) -and
+                -not $LoadedCheckpointOnly) {
             Write-Output ('runtime checkpoint: entering full battle playthrough ' +
                 'mode={0}' -f $(if ($ExerciseLoadedBattle) {
                     'loaded-save'
@@ -5477,6 +5533,9 @@ try {
     } elseif ($ExerciseLoadGame -and -not $ExerciseLoadedBattle) {
         ('loaded save slot {0} and entered the saved game state' -f
             ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and $LoadedCheckpointOnly) {
+        ('loaded save slot {0} and preserved its native checkpoint state' -f
+            ($LoadSlotIndex + 1))
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleReadyOnly) {
         ('loaded save slot {0} and reached a player-controlled battle ' +
             'checkpoint' -f ($LoadSlotIndex + 1))
@@ -5581,6 +5640,7 @@ try {
                 playthrough = [bool] $ExercisePlaythrough
                 loadedBattle = [bool] $ExerciseLoadedBattle
                 loadedBattleReadyOnly = [bool] $LoadedBattleReadyOnly
+                loadedCheckpointOnly = [bool] $LoadedCheckpointOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement
@@ -5599,6 +5659,7 @@ try {
             informationMenu = $informationMenuEvidence
             applicationMenuExtension = $applicationMenuExtensionEvidence
             playthrough = $playthroughEvidence
+            loadedCheckpoint = $loadedCheckpointEvidence
             audioRequests = $audioRequestEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
