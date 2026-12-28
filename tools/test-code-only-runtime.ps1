@@ -527,7 +527,7 @@ try {
             'unit=(?<unit>\d+)\r?$'
         $blocks = [System.Collections.Generic.List[object]]::new()
         $current = [System.Collections.Generic.List[object]]::new()
-        foreach ($line in ($traceTail -split '\r?\n')) {
+        foreach ($line in ($trace -split '\r?\n')) {
             $match = [regex]::Match($line, $renderPattern)
             if ($match.Success) {
                 $current.Add([pscustomobject] @{
@@ -1189,10 +1189,10 @@ try {
                 $destinations += [pscustomobject] @{
                     X = [int] $destination.X
                     Y = [int] $destination.Y
-                    # Prefer cheaper probes around the mover. Distance from the
-                    # enemy is only a tie-breaker: trying four far-away cells
-                    # first made the native target loop reject every probe and
-                    # added tens of seconds to each full-playthrough action.
+                    # Target progress is the objective. A cheaper nearby cell
+                    # must not win over a farther cell when the nearby choice
+                    # moves away from the enemy; doing that made the driver
+                    # oscillate between two rows until the native limit.
                     Priority = [Math]::Max(
                         1,
                         [int] (([Math]::Abs(
@@ -1251,7 +1251,7 @@ try {
         # valid movement range with only invalid probes.
         return @($destinations |
             Sort-Object X, Y -Unique |
-            Sort-Object Priority, Score, X, Y |
+            Sort-Object Score, Priority, X, Y |
             Select-Object -First 96)
     }
 
@@ -1349,6 +1349,21 @@ try {
             }
         } while ((Get-Date) -lt $deadline)
         return $false
+    }
+
+    function Get-PlaythroughAttackResult {
+        param(
+            [AllowEmptyCollection()] [object[]] $Output
+        )
+        $results = @($Output | Where-Object {
+            $null -ne $_ -and
+                $null -ne $_.PSObject.Properties['Attacker'] -and
+                $null -ne $_.PSObject.Properties['Target'] -and
+                $null -ne $_.PSObject.Properties['Before'] -and
+                $null -ne $_.PSObject.Properties['After']
+        })
+        if ($results.Count -eq 0) { return $null }
+        return $results[$results.Count - 1]
     }
 
     function Invoke-PlaythroughAttackAction {
@@ -3418,6 +3433,7 @@ try {
             $playthroughActions = 0
             $playthroughTerminalState = $null
             $playthroughTerminalEvidence = $null
+            $candidateWithoutRenderedPositionSince = $null
             $unit = 0
             $enemyUnits = @(35..48)
             $playthroughUnitMoved = $false
@@ -3738,10 +3754,11 @@ try {
                         throw 'playthrough could not close the residual unit action menu'
                     }
                     if ($adjacentEnemies.Count -gt 0) {
-                        $attack = Invoke-PlaythroughAttackAction `
-                            -Unit $unit `
-                            -UnitX $unitPosition.X `
-                            -UnitY $unitPosition.Y
+                        $attack = Get-PlaythroughAttackResult -Output @(
+                            Invoke-PlaythroughAttackAction `
+                                -Unit $unit `
+                                -UnitX $unitPosition.X `
+                                -UnitY $unitPosition.Y)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
                                     'id=1287 class=Button .* visible=True') {
@@ -3859,10 +3876,11 @@ try {
                         throw 'playthrough could not close the residual unit action menu'
                     }
                     if ($adjacentEnemies.Count -gt 0) {
-                        $attack = Invoke-PlaythroughAttackAction `
-                            -Unit $unit `
-                            -UnitX $unitPosition.X `
-                            -UnitY $unitPosition.Y
+                        $attack = Get-PlaythroughAttackResult -Output @(
+                            Invoke-PlaythroughAttackAction `
+                                -Unit $unit `
+                                -UnitX $unitPosition.X `
+                                -UnitY $unitPosition.Y)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
                                     'id=1287 class=Button .* visible=True') {
@@ -3908,9 +3926,33 @@ try {
                     # Do not manufacture a candidate from a hard-coded roster.
                     # The native count-zero snapshot means this round has no
                     # remaining friendly action; let the phase transition run.
+                    $candidateHasRenderedPosition = @($nativeCandidates |
+                        Where-Object { $positions.ContainsKey([int] $_) }).
+                        Count -gt 0
+                    if ($nativeCandidates.Count -gt 0 -and
+                            -not $candidateHasRenderedPosition) {
+                        if ($null -eq $candidateWithoutRenderedPositionSince) {
+                            $candidateWithoutRenderedPositionSince = Get-Date
+                        } elseif (((Get-Date) -
+                                $candidateWithoutRenderedPositionSince).
+                                TotalSeconds -ge 3) {
+                            $diagnosticTail = Get-RuntimeTraceTailText `
+                                -MaximumLength 32768
+                            throw (('native active-round candidates {0} have ' +
+                                'no rendered map position for three seconds; ' +
+                                'trace tail: {1}') -f
+                                ($nativeCandidates -join ','),
+                                ($diagnosticTail -split '\r?\n' |
+                                    Select-Object -Last 16 |
+                                    Out-String).Trim())
+                        }
+                    } else {
+                        $candidateWithoutRenderedPositionSince = $null
+                    }
                     Start-Sleep -Milliseconds 250
                     continue
                 }
+                $candidateWithoutRenderedPositionSince = $null
                 # A battle round starts in movement selection. Clicking the
                 # friendly unit itself selects its current cell and therefore
                 # opens the action menu without moving. The original ordering
