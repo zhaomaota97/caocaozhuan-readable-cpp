@@ -14,6 +14,9 @@ param(
     [switch] $ExerciseMovementCancel,
     [switch] $ExercisePlaythrough,
     [switch] $ExerciseLoadedBattle,
+    [switch] $LoadedBattleReadyOnly,
+    [ValidateRange(5, 300)]
+    [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(60, 3600)]
     [int] $PlaythroughTimeoutSeconds = 900,
     [switch] $ExerciseEnvironmentDialog,
@@ -49,6 +52,10 @@ if ($ExercisePlaythrough) {
 
 if ($ExerciseLoadedBattle) {
     $ExerciseLoadGame = $true
+}
+
+if ($LoadedBattleReadyOnly -and -not $ExerciseLoadedBattle) {
+    throw 'LoadedBattleReadyOnly requires ExerciseLoadedBattle'
 }
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
@@ -3216,8 +3223,14 @@ try {
             # first player-controlled round. Rendered units alone are not proof
             # that map input is live; require an active-round or action-menu
             # checkpoint before attempting movement.
-            $playthroughReadyDeadline = (Get-Date).AddSeconds(90)
+            $readyTimeout = if ($LoadedBattleReadyOnly) {
+                $LoadedBattleReadyTimeoutSeconds
+            } else {
+                90
+            }
+            $playthroughReadyDeadline = (Get-Date).AddSeconds($readyTimeout)
             $playthroughReady = $false
+            $readyDialogueWaitCount = 0
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -3225,6 +3238,37 @@ try {
                 }
                 $readyTrace = Get-RuntimeTraceText
                 $readyWindows = Get-GameWindows
+                $readyLatestBegin = $readyTrace.LastIndexOf(
+                    'hover-wait phase=begin', [StringComparison]::Ordinal)
+                $readyLatestComplete = $readyTrace.LastIndexOf(
+                    'hover-wait phase=complete', [StringComparison]::Ordinal)
+                if ($readyLatestBegin -gt $readyLatestComplete) {
+                    # A loaded checkpoint can resume at a native scripted
+                    # dialogue rather than at the first rendered frame. The
+                    # open hover wait is authoritative evidence that input is
+                    # expected, so acknowledge only that exact wait. Never
+                    # click an idle map merely to make a save appear playable.
+                    if ($readyDialogueWaitCount -ge $StoryClicks) {
+                        throw (('loaded battle advanced {0} dialogue waits ' +
+                            'without reaching a player-controlled input phase') -f
+                            $readyDialogueWaitCount)
+                    }
+                    $readyDialoguePoint = Get-LatestStoryClickPoint
+                    if ($null -eq $readyDialoguePoint) {
+                        $readyDialoguePoint = [pscustomobject] @{
+                            X = 0x140
+                            Y = 0xDC
+                        }
+                    }
+                    Invoke-PlaythroughDialogueClick `
+                        -X $readyDialoguePoint.X `
+                        -Y $readyDialoguePoint.Y `
+                        -RequireHoverCompletion
+                    ++$readyDialogueWaitCount
+                    Write-Output (('loaded-battle checkpoint: advanced ' +
+                        'native dialogue wait {0}') -f $readyDialogueWaitCount)
+                    continue
+                }
                 if ($readyTrace -match
                         'battle-active-round enter|battle-active-candidate unit=' -or
                         $readyWindows -match
@@ -3239,6 +3283,37 @@ try {
             }
             Write-Output 'runtime checkpoint: battle input phase reached'
 
+            if ($LoadedBattleReadyOnly) {
+                $readyTrace = Get-RuntimeTraceText
+                $readyWindows = Get-GameWindows
+                $readyActiveUnits = @(Get-PlaythroughActiveUnits)
+                $readyRoundCount = ([regex]::Matches(
+                    $readyTrace,
+                    'battle-active-round enter')).Count
+                $readyActionMenu = [bool] (
+                    $readyWindows -match
+                        'id=1287 class=Button .* visible=True')
+                if ($readyActiveUnits.Count -eq 0 -and
+                        -not $readyActionMenu) {
+                    throw ('battle input signal did not identify a ' +
+                        'player-controlled unit or action menu')
+                }
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'player-controlled-input'
+                    loadSlotIndex = $LoadSlotIndex
+                    activeRoundCount = $readyRoundCount
+                    advancedDialogueWaitCount = $readyDialogueWaitCount
+                    activeUnits = @($readyActiveUnits)
+                    actionMenuVisible = $readyActionMenu
+                    startedAtUtc = $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('loaded-battle ready checkpoint: ' +
+                    'slot={0} rounds={1} active={2} menu={3}') -f
+                    ($LoadSlotIndex + 1), $readyRoundCount,
+                    ($readyActiveUnits -join ','), $readyActionMenu)
+            } else {
             while ((Get-Date) -lt $playthroughDeadline) {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -3834,6 +3909,7 @@ try {
             Write-Output (('scenario playthrough checkpoint: state={0} ' +
                 'attacks={1} actions={2}') -f $playthroughTerminalState,
                 $playthroughAttacks.Count, $playthroughActions)
+            }
         } elseif ($ExerciseUnitAction) {
             $unitActionWindows = Get-GameWindows
             if ($unitActionWindows -notmatch
@@ -5401,6 +5477,9 @@ try {
     } elseif ($ExerciseLoadGame -and -not $ExerciseLoadedBattle) {
         ('loaded save slot {0} and entered the saved game state' -f
             ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and $LoadedBattleReadyOnly) {
+        ('loaded save slot {0} and reached a player-controlled battle ' +
+            'checkpoint' -f ($LoadSlotIndex + 1))
     } elseif ($ExercisePlaythrough -or $ExerciseLoadedBattle) {
         'completed the first scenario through a native victory or failure state'
     } elseif ($ExerciseAttack) {
@@ -5501,6 +5580,7 @@ try {
                 storyChoice = [bool] $ExerciseStoryChoice
                 playthrough = [bool] $ExercisePlaythrough
                 loadedBattle = [bool] $ExerciseLoadedBattle
+                loadedBattleReadyOnly = [bool] $LoadedBattleReadyOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement
