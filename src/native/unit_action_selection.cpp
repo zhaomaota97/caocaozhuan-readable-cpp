@@ -291,12 +291,17 @@ std::uint8_t __fastcall select_unit_action(
               << std::endl;
     for (std::uint32_t candidate = 0U; candidate < 0x73U; ++candidate) {
       const auto* const candidate_record = differential_unit_record(candidate);
-      const auto candidate_hp =
-          static_cast<unsigned int>(candidate_record[0x02]) |
-          (static_cast<unsigned int>(candidate_record[0x03]) << 8U);
-      const auto candidate_resource =
-          static_cast<unsigned int>(candidate_record[0x04]) |
-          (static_cast<unsigned int>(candidate_record[0x05]) << 8U);
+      // FUN_00472C90 and FUN_00472840 expose the authoritative 32-bit
+      // health/resource fields at record offsets +0x10 and +0x14. The older
+      // 16-bit reads at +0x02/+0x04 were display/table data and made live
+      // enemies appear dead to the acceptance driver.
+      std::uint32_t candidate_hp = 0U;
+      std::uint32_t candidate_resource = 0U;
+      std::memcpy(
+          &candidate_hp, candidate_record + 0x10U, sizeof(candidate_hp));
+      std::memcpy(
+          &candidate_resource, candidate_record + 0x14U,
+          sizeof(candidate_resource));
       std::cerr << "unit-status-snapshot unit=" << candidate
                 << " hp=" << candidate_hp
                 << " resource=" << candidate_resource
