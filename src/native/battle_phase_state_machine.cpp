@@ -7,6 +7,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/palette_transition.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_scene.hpp>
 #include <caocao/native/weather_selection_update.hpp>
@@ -15,6 +16,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -36,6 +38,20 @@ std::uint32_t load_u32(const void* address) noexcept {
   std::uint32_t value = 0;
   std::memcpy(&value, address, sizeof(value));
   return value;
+}
+
+void trace_battle_state(
+    const char* event, const std::uint8_t* bytes,
+    std::uint32_t caller_argument) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  std::fprintf(
+      stderr,
+      "battle-phase-state event=%s state=%u phase=%u limit=%u caller=%lu\n",
+      event, static_cast<unsigned int>(bytes[1]),
+      static_cast<unsigned int>(bytes[2]),
+      static_cast<unsigned int>(bytes[3]),
+      static_cast<unsigned long>(caller_argument));
+  std::fflush(stderr);
 }
 
 void __fastcall default_update_weather(
@@ -122,6 +138,7 @@ std::uint8_t __fastcall run_battle_phase_state_machine(
     void* state, void*, std::uint32_t caller_argument) noexcept {
   auto& hooks = dependencies;
   auto* const bytes = static_cast<std::uint8_t*>(state);
+  trace_battle_state("enter", bytes, caller_argument);
 
   while (true) {
     if (bytes[1] != 0U) break;
@@ -149,6 +166,7 @@ std::uint8_t __fastcall run_battle_phase_state_machine(
         hooks.reset_action(first_record, nullptr, 0U, 0U);
       }
       bytes[1] = 3U;
+      trace_battle_state("limit-terminal", bytes, caller_argument);
       break;
     }
 
@@ -159,6 +177,7 @@ std::uint8_t __fastcall run_battle_phase_state_machine(
 
     if (bytes[1] == 0U) {
       hooks.execute_phase(state, nullptr, caller_argument);
+      trace_battle_state("phase-return", bytes, caller_argument);
       caller_argument = 0U;
       if (bytes[1] == 5U) {
         hooks.clear_state_u32(state, nullptr);
@@ -168,6 +187,7 @@ std::uint8_t __fastcall run_battle_phase_state_machine(
         hooks.release_palette();
         hooks.reset_window_layout();
         hooks.reset_session_window();
+        trace_battle_state("state-five-return", bytes, caller_argument);
         return bytes[1];
       }
     }
@@ -175,7 +195,9 @@ std::uint8_t __fastcall run_battle_phase_state_machine(
     ++bytes[2];
   }
 
+  trace_battle_state("process-begin", bytes, caller_argument);
   hooks.process_battle_phase(state, nullptr);
+  trace_battle_state("return", bytes, caller_argument);
   return bytes[1];
 }
 

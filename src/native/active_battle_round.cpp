@@ -101,6 +101,21 @@ void trace_unit_action_end(
   }
 }
 
+void trace_hover_selected(std::uint32_t unit) noexcept {
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << "battle-hover-selected unit=" << unit << std::endl;
+  }
+}
+
+void trace_initial_candidate(const void* record, std::uint32_t unit) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  const auto* const bytes = static_cast<const std::uint8_t*>(record);
+  std::cerr << "battle-initial-candidate unit=" << unit
+            << " x=" << static_cast<unsigned int>(bytes[0x06])
+            << " y=" << static_cast<unsigned int>(bytes[0x07])
+            << std::endl;
+}
+
 void trace_active_round_entry() noexcept {
   if (readable_runtime_trace_enabled()) {
     std::cerr << "battle-active-round enter" << std::endl;
@@ -346,6 +361,7 @@ bool no_active_friendly_units(
         hooks.read_unit_status(record) == kActiveUnitStatus &&
         hooks.read_configuration(record) == kFriendlyConfiguration) {
       no_active = false;
+      trace_initial_candidate(record, index);
     }
   }
   return no_active;
@@ -429,6 +445,7 @@ void __fastcall execute_active_battle_round(void* state, void*) noexcept {
               kFriendlyConfiguration &&
           hooks.read_action_gate() == 0U) {
         previous_unit = occupant;
+        trace_hover_selected(occupant);
         hooks.reset_unit_action(unit_record(occupant), nullptr);
         if (hooks.is_window_visible(hooks.read_game_window()) != 0U) {
           hooks.select_action_identity(

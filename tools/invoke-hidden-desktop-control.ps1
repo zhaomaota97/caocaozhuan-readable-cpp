@@ -4,11 +4,14 @@ param(
     [Parameter(Mandatory = $true)]
     [int] $ControlId,
     [int] $WindowMatchControlId = -1,
+    [UInt64] $WindowHandle = 0,
     [int] $Message = 0x00F5,
     [uint32] $WParam = 0,
     [int] $LParam = 0,
     [string] $DesktopName,
     [int] $TimeoutMilliseconds = 5000,
+    [ValidateRange(50, 2000)]
+    [int] $ClickHoldMilliseconds = 150,
     [switch] $Post,
     [switch] $Activate,
     [switch] $MoveCursor,
@@ -119,16 +122,22 @@ public static class DesktopControlSender {
 
     public static string Send(
         uint processId, int controlId, int windowMatchControlId, uint message,
+        ulong windowHandle,
         UIntPtr wParam, IntPtr lParam, uint timeout, bool post,
         bool activate, bool moveCursor, bool printResult) {
-        var controls = FindControls(processId, controlId, windowMatchControlId);
+        var controls = FindControls(
+            processId, controlId, windowMatchControlId, windowHandle);
         if (controls.Count == 0) return "control-not-found";
         if (activate) Activate(controls[0]);
         if (moveCursor) {
             PositionCursor(controls[0], lParam);
             System.Threading.Thread.Sleep(20);
         }
-        RecordCursor(controls[0], lParam, moveCursor);
+        // A synthetic coordinate must remain authoritative until another
+        // synthetic command replaces it. Clearing it on unrelated controls
+        // makes the next map frame fall back to the hidden desktop's physical
+        // pointer and can turn a destination click into a same-cell click.
+        if (moveCursor) RecordCursor(controls[0], lParam, true);
         if (post) {
             return PostMessage(controls[0], message, wParam, lParam)
                 ? "sent" : "send-failed";
@@ -143,19 +152,21 @@ public static class DesktopControlSender {
 
     public static string Click(
         uint processId, int controlId, int windowMatchControlId,
+        ulong windowHandle,
         IntPtr lParam, uint timeout, bool post, bool activate,
-        bool moveCursor) {
-        var controls = FindControls(processId, controlId, windowMatchControlId);
+        bool moveCursor, uint clickHoldMilliseconds) {
+        var controls = FindControls(
+            processId, controlId, windowMatchControlId, windowHandle);
         if (controls.Count == 0) return "control-not-found";
         var window = controls[0];
         if (activate) Activate(window);
-        PositionCursor(window, lParam);
-        RecordCursor(window, lParam, moveCursor);
+        if (moveCursor) PositionCursor(window, lParam);
+        if (moveCursor) RecordCursor(window, lParam, true);
         System.Threading.Thread.Sleep(20);
         if (post) {
             if (!PostMessage(window, 0x0201U, new UIntPtr(1), lParam))
                 return String.Empty;
-            System.Threading.Thread.Sleep(250);
+            System.Threading.Thread.Sleep((int) clickHoldMilliseconds);
             return PostMessage(window, 0x0202U, UIntPtr.Zero, lParam)
                 ? new string(new[] {'s', 'e', 'n', 't'}) : String.Empty;
         }
@@ -164,7 +175,7 @@ public static class DesktopControlSender {
             window, 0x0201U, new UIntPtr(1), lParam,
             SMTO_ABORTIFHUNG, timeout, out sendResult);
         if (sent == IntPtr.Zero) return "send-failed";
-        System.Threading.Thread.Sleep(150);
+        System.Threading.Thread.Sleep((int) clickHoldMilliseconds);
         sent = SendMessageTimeout(
             window, 0x0202U, UIntPtr.Zero, lParam,
             SMTO_ABORTIFHUNG, timeout, out sendResult);
@@ -172,12 +183,17 @@ public static class DesktopControlSender {
     }
 
     private static List<IntPtr> FindControls(
-        uint processId, int controlId, int windowMatchControlId) {
+        uint processId, int controlId, int windowMatchControlId,
+        ulong windowHandle) {
         var controls = new List<IntPtr>();
         EnumWindows(delegate(IntPtr window, IntPtr parameter) {
             uint owner;
             GetWindowThreadProcessId(window, out owner);
             if (owner != processId) return true;
+            if (windowHandle != 0 &&
+                    unchecked((ulong) window.ToInt64()) != windowHandle) {
+                return true;
+            }
             if (windowMatchControlId >= 0) {
                 if (!IsWindowVisible(window)) return true;
                 EnumChildWindows(window, delegate(
@@ -239,12 +255,15 @@ public static class DesktopControlSender {
     if ($LeftClick) {
         $workerResult = [DesktopControlSender]::Click(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
+            $WindowHandle,
             [IntPtr] $LParam, [uint32] $TimeoutMilliseconds,
-            $Post.IsPresent, $activateRequested, $MoveCursor.IsPresent)
+            $Post.IsPresent, $activateRequested, $MoveCursor.IsPresent,
+            [uint32] $ClickHoldMilliseconds)
     } else {
         $workerResult = [DesktopControlSender]::Send(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
             [uint32] $Message,
+            $WindowHandle,
             [UIntPtr] $WParam, [IntPtr] $LParam,
             [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested,
             $MoveCursor.IsPresent, $PrintResult.IsPresent)
@@ -287,8 +306,10 @@ try {
         '-File', $PSCommandPath,
         '-Worker', '-ProcessId', $ProcessId, '-ControlId', $ControlId,
         '-WindowMatchControlId', $WindowMatchControlId,
+        '-WindowHandle', $WindowHandle,
         '-Message', $Message, '-WParam', $WParam, '-LParam', $LParam,
-        '-TimeoutMilliseconds', $TimeoutMilliseconds
+        '-TimeoutMilliseconds', $TimeoutMilliseconds,
+        '-ClickHoldMilliseconds', $ClickHoldMilliseconds
     )
     if (-not [string]::IsNullOrEmpty($ResultFile)) {
         $workerArguments += @('-ResultFile', $ResultFile)

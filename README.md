@@ -246,6 +246,25 @@ Its campaign section intentionally keeps the complete-playthrough count at zero
 until every stage has story, objective, battle, rendering, audio and transition
 evidence.
 
+During development, do not run every CTest and every native differential after
+each edit. Select only the test suites and differential probes that use the
+changed source files:
+
+```powershell
+python tools\verify_affected.py
+```
+
+The runner derives affected CTest names from `CMakeLists.txt`, follows header
+dependencies to their consumers, builds all selected test/probe targets in one
+MSBuild invocation, and executes only the matching native differentials. The
+fast gate does not rebuild the release executable; add `--include-product`
+immediately before a handoff or release. Successful evidence is cached by the
+contents of the changed files, test drivers, build configuration and original
+executable, so rerunning an unchanged verification is effectively immediate.
+For a committed pull-request range, pass `--base origin/main`; for an ad-hoc
+file list, use `--files`. A source change with no matching focused test fails
+the check instead of silently falling back to a full-suite run.
+
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.
 Commands absent from that switch retain the native out-of-range result, and the

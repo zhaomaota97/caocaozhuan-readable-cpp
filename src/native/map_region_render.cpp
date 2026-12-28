@@ -11,6 +11,7 @@
 #include <caocao/native/unit_sprite_render.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
+#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -103,13 +104,27 @@ void __cdecl default_draw_overlay(
   draw_map_overlay(x, y, overlay);
 }
 
+constexpr std::size_t kTraceUnitCapacity = 0x73U;
+std::array<std::int32_t, kTraceUnitCapacity> traced_unit_x{};
+std::array<std::int32_t, kTraceUnitCapacity> traced_unit_y{};
+std::array<bool, kTraceUnitCapacity> traced_unit_seen{};
+std::size_t render_trace_region_count = 0U;
+bool trace_full_render_region = true;
+
 void __cdecl default_draw_unit(
     std::int32_t x, std::int32_t y, std::uint32_t unit_index) noexcept {
-  if (readable_runtime_trace_enabled()) {
-    std::fprintf(stderr,
-                 "render-map-unit x=%ld y=%ld unit=%lu\n",
-                 static_cast<long>(x), static_cast<long>(y),
-                 static_cast<unsigned long>(unit_index));
+  if (readable_runtime_trace_enabled() && unit_index < kTraceUnitCapacity) {
+    const bool changed = !traced_unit_seen[unit_index] ||
+        traced_unit_x[unit_index] != x || traced_unit_y[unit_index] != y;
+    if (changed || trace_full_render_region) {
+      std::fprintf(stderr,
+                   "render-map-unit x=%ld y=%ld unit=%lu\n",
+                   static_cast<long>(x), static_cast<long>(y),
+                   static_cast<unsigned long>(unit_index));
+      traced_unit_x[unit_index] = x;
+      traced_unit_y[unit_index] = y;
+      traced_unit_seen[unit_index] = true;
+    }
   }
   draw_map_unit(x, y, unit_index);
 }
@@ -160,6 +175,12 @@ void __fastcall render_map_region(
                    static_cast<unsigned>(load_u8(object, 0x6dU)));
     }
   }
+  // A complete render block is needed periodically so the acceptance driver
+  // can observe removals and camera changes. Between those heartbeats, emit
+  // only units whose on-screen position changed. This preserves position
+  // evidence while avoiding hundreds of thousands of duplicate frame lines.
+  trace_full_render_region =
+      render_trace_region_count++ % 600U == 0U;
   const auto x_byte = static_cast<std::uint8_t>(x);
   const auto y_byte = static_cast<std::uint8_t>(y);
   const auto width_byte = static_cast<std::uint8_t>(width);
@@ -338,6 +359,7 @@ void __fastcall render_map_region(
   }
 
   hooks.release_frame();
+  trace_full_render_region = false;
 }
 
 }  // namespace caocao::native

@@ -399,6 +399,10 @@ std::uintptr_t __stdcall route_game_main_window_message_with_hooks(
     hooks.destroy_fixed_run_slot_two();
   } else if (message == kSetRecordedCursorMessage) {
     const auto coordinates = static_cast<std::uint32_t>(lparam);
+    if (readable_runtime_trace_enabled()) {
+      std::fputs("recorded-cursor set\n", stderr);
+      std::fflush(stderr);
+    }
     set_recorded_input_cursor_position(
         static_cast<std::int16_t>(coordinates & 0xffffU),
         static_cast<std::int16_t>((coordinates >> 16U) & 0xffffU));
