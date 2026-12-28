@@ -225,20 +225,26 @@ std::uint32_t __cdecl dispatch_sequence_command(
       consume_packed_word(packed_command, nullptr));
   if (readable_runtime_trace_enabled() ||
       readable_native_diagnostic_enabled()) {
+    constexpr unsigned long kTraceLimit = 16384UL;
     static unsigned long trace_count = 0UL;
-    if (trace_count++ < 100000UL) {
+    if (trace_count < kTraceLimit) {
       std::fprintf(stderr, "sequence-command code=%02lx object=%08lx\n",
                    static_cast<unsigned long>(command),
                    static_cast<unsigned long>(
                        reinterpret_cast<std::uintptr_t>(packed_command)));
     }
+    ++trace_count;
   }
   if (command == 0U) return 3U;
   if (command == 1U) return 4U;
   if (command > 0x6bU) return 5U;
   const auto result = sequence_command_dispatch_dependencies()
                           .handlers[command - 2U](packed_command);
-  if (readable_runtime_trace_enabled() || readable_native_diagnostic_enabled()) {
+  static unsigned long result_trace_count = 0UL;
+  const auto trace_result = result_trace_count++ < 16384UL;
+  if ((readable_runtime_trace_enabled() ||
+       readable_native_diagnostic_enabled()) &&
+      (command == 0x10U || trace_result)) {
     std::fprintf(stderr, "sequence-result code=%02lx result=%lu\n",
                  static_cast<unsigned long>(command),
                  static_cast<unsigned long>(result));

@@ -360,6 +360,9 @@ try {
     $script:runtimeTraceCachePath = ''
     $script:runtimeTraceCacheOffset = [long] 0
     $script:runtimeTraceCacheText = ''
+    $script:runtimeTraceTailCacheText = ''
+    $script:runtimeTraceTailCacheMaximumLength = 0
+    $script:runtimeTraceTailCacheSourceLength = -1
 
     function Get-RuntimeTraceText {
         if (-not (Test-Path -LiteralPath $tracePath)) { return '' }
@@ -367,6 +370,9 @@ try {
             $script:runtimeTraceCachePath = $tracePath
             $script:runtimeTraceCacheOffset = [long] 0
             $script:runtimeTraceCacheText = ''
+            $script:runtimeTraceTailCacheText = ''
+            $script:runtimeTraceTailCacheMaximumLength = 0
+            $script:runtimeTraceTailCacheSourceLength = -1
         }
         # The native process keeps stderr open for the whole run. Keep a
         # cumulative in-memory trace and read only appended bytes. Re-reading
@@ -378,6 +384,9 @@ try {
                 if ($length -lt $script:runtimeTraceCacheOffset) {
                     $script:runtimeTraceCacheOffset = [long] 0
                     $script:runtimeTraceCacheText = ''
+                    $script:runtimeTraceTailCacheText = ''
+                    $script:runtimeTraceTailCacheMaximumLength = 0
+                    $script:runtimeTraceTailCacheSourceLength = -1
                 }
                 if ([long] $length -eq $script:runtimeTraceCacheOffset) {
                     return [string] $script:runtimeTraceCacheText
@@ -418,6 +427,24 @@ try {
             }
         }
         throw ('cannot read live runtime trace: ' + $tracePath)
+    }
+
+    function Get-RuntimeTraceTailText {
+        param(
+            [ValidateRange(1, 16777216)]
+            [int] $MaximumLength = 1048576
+        )
+        $trace = [string] (Get-RuntimeTraceText)
+        if ($trace.Length -le $MaximumLength) { return $trace }
+        if ($script:runtimeTraceTailCacheSourceLength -eq $trace.Length -and
+                $script:runtimeTraceTailCacheMaximumLength -eq $MaximumLength) {
+            return [string] $script:runtimeTraceTailCacheText
+        }
+        $script:runtimeTraceTailCacheText = $trace.Substring(
+            $trace.Length - $MaximumLength)
+        $script:runtimeTraceTailCacheSourceLength = $trace.Length
+        $script:runtimeTraceTailCacheMaximumLength = $MaximumLength
+        return [string] $script:runtimeTraceTailCacheText
     }
 
     function Get-AudioRequestEvidence {
@@ -462,12 +489,11 @@ try {
     }
 
     function Get-LatestStoryClickPoint {
-        $trace = [string] (Get-RuntimeTraceText)
+        $trace = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 4194304)
         if ([string]::IsNullOrEmpty($trace)) { return $null }
-        $tailLength = [Math]::Min(4194304, $trace.Length)
-        $traceTail = $trace.Substring($trace.Length - $tailLength)
         $matches = [regex]::Matches(
-            $traceTail,
+            $trace,
             '(?m)^dialog-action-query begin map=\d+x\d+ ' +
             'center=(?<x>\d+),(?<y>\d+) window=')
         if ($matches.Count -eq 0) { return $null }
@@ -479,12 +505,10 @@ try {
     }
 
     function Get-LatestHoverWaitGameHandle {
-        $trace = [string] (Get-RuntimeTraceText)
+        $trace = [string] (Get-RuntimeTraceTailText)
         if ([string]::IsNullOrEmpty($trace)) { return [UInt64] 0 }
-        $tailLength = [Math]::Min(1048576, $trace.Length)
-        $traceTail = $trace.Substring($trace.Length - $tailLength)
         $matches = [regex]::Matches(
-            $traceTail,
+            $trace,
             '(?m)^hover-wait phase=begin .*?game=(?<game>[0-9a-fA-F]{8})(?=\s|$)')
         if ($matches.Count -eq 0) { return [UInt64] 0 }
         $match = $matches[$matches.Count - 1]
@@ -492,10 +516,8 @@ try {
     }
 
     function Get-LatestRenderedUnitPositions {
-        $trace = [string] (Get-RuntimeTraceText)
+        $trace = [string] (Get-RuntimeTraceTailText)
         if ([string]::IsNullOrEmpty($trace)) { return @{} }
-        $tailLength = [Math]::Min(1048576, $trace.Length)
-        $traceTail = $trace.Substring($trace.Length - $tailLength)
         # A map refresh emits its rendered units as one contiguous block.
         # Other trace lines delimit a later frame. Parse the newest complete
         # block rather than merging every historical unit: otherwise a unit
@@ -558,13 +580,11 @@ try {
     }
 
     function Get-LatestUnitStatuses {
-        $trace = [string] (Get-RuntimeTraceText)
+        $trace = [string] (Get-RuntimeTraceTailText)
         if ([string]::IsNullOrEmpty($trace)) { return @{} }
-        $tailLength = [Math]::Min(1048576, $trace.Length)
-        $traceTail = $trace.Substring($trace.Length - $tailLength)
         $statuses = @{}
         foreach ($match in [regex]::Matches(
-                $traceTail,
+                $trace,
                 '(?m)^unit-status-snapshot unit=(?<unit>\d+) ' +
                 'status=(?<status>\d+) flags=(?<flags>\d+) ' +
                 'complete=(?<complete>\d+)\r?$')) {
@@ -578,7 +598,8 @@ try {
     }
 
     function Get-PlaythroughActiveUnits {
-        $trace = [string] (Get-RuntimeTraceText)
+        $trace = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 4194304)
         if ([string]::IsNullOrEmpty($trace)) { return @() }
         $active = [System.Collections.Generic.List[int]]::new()
         $roundAt = $trace.LastIndexOf(
@@ -3422,13 +3443,23 @@ try {
             $playthroughReadyDeadline = (Get-Date).AddSeconds($readyTimeout)
             $playthroughReady = $false
             $readyDialogueWaitCount = 0
+            $readyWindows = ''
+            $nextReadyWindowAudit = Get-Date
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
                     throw 'game exited while waiting for the battle input phase'
                 }
-                $readyTrace = Get-RuntimeTraceText
-                $readyWindows = Get-GameWindows
+                # This loop runs while scripted combat is still active. Trace
+                # files can contain millions of idle command lines, and window
+                # enumeration starts a helper process. Read only the diagnostic
+                # tail and audit native windows at a bounded cadence; neither
+                # optimization changes the condition used to accept input.
+                $readyTrace = Get-RuntimeTraceTailText
+                if ((Get-Date) -ge $nextReadyWindowAudit) {
+                    $readyWindows = Get-GameWindows
+                    $nextReadyWindowAudit = (Get-Date).AddMilliseconds(750)
+                }
                 $readyLatestBegin = $readyTrace.LastIndexOf(
                     'hover-wait phase=begin', [StringComparison]::Ordinal)
                 $readyLatestComplete = $readyTrace.LastIndexOf(
@@ -3467,10 +3498,16 @@ try {
                     $playthroughReady = $true
                     break
                 }
-                Start-Sleep -Milliseconds 200
+                Start-Sleep -Milliseconds 100
             } while ((Get-Date) -lt $playthroughReadyDeadline)
             if (-not $playthroughReady) {
-                throw 'battle did not enter a player-controlled input phase'
+                $readyTail = Get-RuntimeTraceTailText -MaximumLength 65536
+                $diagnosticLines = @([regex]::Split($readyTail, '\r?\n') |
+                    Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+                    Select-Object -Last 16)
+                throw (('battle did not enter a player-controlled input ' +
+                    'phase within {0} seconds; last native events: {1}') -f
+                    $readyTimeout, ($diagnosticLines -join ' | '))
             }
             Write-Output 'runtime checkpoint: battle input phase reached'
 

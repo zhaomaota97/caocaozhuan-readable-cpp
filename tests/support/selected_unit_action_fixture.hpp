@@ -170,6 +170,33 @@ inline void __fastcall callback_set_value(void* object, void*, std::uint32_t val
                   ':' + hex8(value) + ';';
 }
 
+inline void __fastcall callback_set_action_available(
+    void* object, void*, std::uint32_t value) noexcept {
+  auto& state = callback_context();
+  state.events += "action-available:" +
+      hex8(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object))) +
+      ':' + hex8(value) + ';';
+}
+
+inline void __fastcall callback_set_loyalty_action_ready(
+    void* object, void*, std::uint32_t value) noexcept {
+  auto& state = callback_context();
+  state.events += "loyalty-ready:" +
+      hex8(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object))) +
+      ':' + hex8(value) + ';';
+}
+
+inline void __fastcall callback_set_action_command_available(
+    void* object, void*, std::uint32_t value) noexcept {
+  auto& state = callback_context();
+  state.events += "command-ready:" +
+      hex8(static_cast<std::uint32_t>(
+          reinterpret_cast<std::uintptr_t>(object))) +
+      ':' + hex8(value) + ';';
+}
+
 inline std::uint32_t __fastcall callback_marker_present(const void*, void*,
                                                         std::int32_t marker) noexcept {
   auto& state = callback_context();
@@ -317,7 +344,9 @@ inline std::string run(const Vector& vector) {
            callback_variant, callback_range, callback_set_value,
            callback_marker_present, callback_copy, callback_neighbor,
            callback_occupant, callback_marker_value, callback_limit,
-           callback_set_value, callback_loyalty, callback_set_value,
+           callback_set_action_available, callback_loyalty,
+           callback_set_loyalty_action_ready,
+           callback_set_action_command_available,
            callback_mask, callback_input, callback_post, callback_special,
            callback_field, callback_text, callback_complete, callback_clear,
            callback_dispatch, callback_image, callback_action_map};

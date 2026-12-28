@@ -25,6 +25,12 @@ BUILD = ROOT / "build-win32"
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
 CACHE_SCHEMA = 2
 
+SOURCE_SUITE_ALIASES = {
+    # sequence_runtime_test and its probe exercise the production dispatcher
+    # directly even though the source file itself has no same-named target.
+    'sequence_command_dispatch': 'sequence_runtime',
+}
+
 CODE_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"}
 HEADER_SUFFIXES = {".h", ".hh", ".hpp", ".hxx"}
 
@@ -204,6 +210,7 @@ def cmake_targets() -> tuple[set[str], set[str]]:
 
 def suite_for_code(path: Path) -> str | None:
     stem = path.stem
+    stem = SOURCE_SUITE_ALIASES.get(stem, stem)
     for suffix in ("_test", "_probe", "_fixture"):
         if stem.endswith(suffix):
             return stem[: -len(suffix)]
@@ -526,7 +533,6 @@ def main() -> int:
     native = args.native_directory.resolve()
     executable = (args.executable or native / "Ekd5.exe").resolve()
     plan = make_plan(changed_files(args.base, args.files))
-    total = ctest_total(build)
     key = verification_key(
         plan, build, executable, args.include_product
     )
@@ -562,6 +568,7 @@ def main() -> int:
             print(json.dumps(summary, indent=2))
             return 0
 
+    total = ctest_total(build)
     build_affected(
         build, plan.build_targets, args.jobs, args.include_product
     )

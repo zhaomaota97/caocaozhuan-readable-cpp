@@ -122,6 +122,15 @@ const rangeCallback = new NativeCallback((unitIndex, mode, flags) => {
 const setValueCallback = new NativeCallback((object, value) => {
   event('set:' + hexPointer(object) + ':' + hex8(value));
 }, 'void', ['pointer', 'uint'], 'mscdecl');
+const actionAvailableCallback = new NativeCallback((object, value) => {
+  event('action-available:' + hexPointer(object) + ':' + hex8(value));
+}, 'void', ['pointer', 'uint'], 'mscdecl');
+const loyaltyReadyCallback = new NativeCallback((object, value) => {
+  event('loyalty-ready:' + hexPointer(object) + ':' + hex8(value));
+}, 'void', ['pointer', 'uint'], 'mscdecl');
+const commandReadyCallback = new NativeCallback((object, value) => {
+  event('command-ready:' + hexPointer(object) + ':' + hex8(value));
+}, 'void', ['pointer', 'uint'], 'mscdecl');
 const markerPresentCallback = new NativeCallback((_ecx, marker) => {
   event('marker-present:' + hex2(marker) + ':' + hex2(current.markerPresent));
   return current.markerPresent & 0xff;
@@ -234,13 +243,13 @@ Interceptor.replace(address(0x409580),
 Interceptor.replace(address(0x4065d0),
                     makeThiscallCallbackWrapper(actionLimitCallback, 0));
 Interceptor.replace(address(0x435110),
-                    makeThiscallCallbackWrapper(setValueCallback, 1));
+                    makeThiscallCallbackWrapper(actionAvailableCallback, 1));
 Interceptor.replace(address(0x40d9ee),
                     makeThiscallCallbackWrapper(loyaltyCallback, 0));
 Interceptor.replace(address(0x43e460),
-                    makeThiscallCallbackWrapper(setValueCallback, 1));
+                    makeThiscallCallbackWrapper(loyaltyReadyCallback, 1));
 Interceptor.replace(address(0x435130),
-                    makeThiscallCallbackWrapper(setValueCallback, 1));
+                    makeThiscallCallbackWrapper(commandReadyCallback, 1));
 Interceptor.replace(address(0x425af0),
                     makeThiscallCallbackWrapper(maskCallback, 1));
 Interceptor.replace(address(0x45e69a),

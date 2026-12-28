@@ -203,6 +203,11 @@ void __fastcall default_set_action_ready(
   store_u32_invoke_slot_4(object, value);
 }
 
+void __fastcall default_set_action_command_available(
+    void* object, void*, std::uint32_t value) noexcept {
+  store_u32_default_store_dialog_40(object, value);
+}
+
 std::uint32_t __fastcall default_completion_mask_is_set(
     const void* object, void*, std::uint32_t mask) noexcept {
   return byte_mask_is_set(object, mask);
@@ -281,6 +286,7 @@ constexpr SelectedActionDependencies kDefaultDependencies = {
     &default_set_selected_action_available,
     &default_loyalty_is_active,
     &default_set_action_ready,
+    &default_set_action_command_available,
     &default_completion_mask_is_set,
     &default_pump_input,
     &default_post_left_button,
@@ -392,7 +398,8 @@ std::uint32_t __fastcall execute_selected_unit_action(
   if (hooks.loyalty_is_active(address_pointer(kLoyaltyState)) != 0U) {
     hooks.set_action_ready(address_pointer(kActionUi), nullptr, 1U);
   }
-  hooks.set_action_ready(address_pointer(kActionUi), nullptr, 1U);
+  hooks.set_action_command_available(
+      address_pointer(kActionUi), nullptr, 1U);
 
   std::uint8_t input = 0U;
   while (hooks.completion_mask_is_set(

@@ -67,6 +67,7 @@ struct SelectedActionDependencies {
   SelectedActionValueEntry set_selected_action_available;
   SelectedActionLoyaltyEntry loyalty_is_active;
   SelectedActionValueEntry set_action_ready;
+  SelectedActionValueEntry set_action_command_available;
   SelectedActionMaskEntry completion_mask_is_set;
   SelectedActionInputEntry pump_input;
   SelectedActionMessageEntry post_left_button;

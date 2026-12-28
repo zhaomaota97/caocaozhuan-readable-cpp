@@ -39,7 +39,9 @@ int main() {
       selected_unit_action_test_support::run(vectors[3]);
   if (!contains(source_scan, "marker:00000005:05:01;") ||
       !contains(source_scan, "limit:00000012:01;") ||
-      !contains(source_scan, "set:004b5e98:00000001;") ||
+      !contains(source_scan, "action-available:004b5e98:00000001;") ||
+      !contains(source_scan, "loyalty-ready:004b5e98:00000001;") ||
+      !contains(source_scan, "command-ready:004b5e98:00000001;") ||
       !contains(source_scan, "complete:06;") ||
       !contains(source_scan, "flags=06") ||
       !contains(source_scan, "result=00000001")) return 5;
