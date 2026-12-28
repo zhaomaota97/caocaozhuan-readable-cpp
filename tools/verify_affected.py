@@ -25,8 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build-win32"
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
-CACHE_SCHEMA = 6
-PLAN_CACHE_SCHEMA = 1
+CACHE_SCHEMA = 7
+PLAN_CACHE_SCHEMA = 2
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -49,6 +49,8 @@ class Plan:
     uncovered: list[str] = field(default_factory=list)
     non_product: list[str] = field(default_factory=list)
     symbol_mapped: dict[str, list[str]] = field(default_factory=dict)
+    changed_symbols: dict[str, list[str]] = field(default_factory=dict)
+    structural_files: list[str] = field(default_factory=list)
     differential_addresses: dict[str, list[str]] = field(
         default_factory=dict
     )
@@ -104,6 +106,8 @@ def plan_to_document(plan: Plan) -> dict[str, object]:
         "uncovered": plan.uncovered,
         "non_product": plan.non_product,
         "symbol_mapped": plan.symbol_mapped,
+        "changed_symbols": plan.changed_symbols,
+        "structural_files": plan.structural_files,
         "differential_addresses": plan.differential_addresses,
         "full_differentials": plan.full_differentials,
     }
@@ -120,6 +124,8 @@ def plan_from_document(document: dict[str, object]) -> Plan:
         uncovered=list(document["uncovered"]),
         non_product=list(document["non_product"]),
         symbol_mapped=dict(document["symbol_mapped"]),
+        changed_symbols=dict(document.get("changed_symbols", {})),
+        structural_files=list(document.get("structural_files", [])),
         differential_addresses=dict(document["differential_addresses"]),
         full_differentials=list(document["full_differentials"]),
     )
@@ -390,6 +396,231 @@ def behavior_symbols_by_source() -> dict[str, set[str]]:
     return symbols
 
 
+@dataclass(frozen=True)
+class DiffHunk:
+    old_start: int
+    old_count: int
+    new_start: int
+    new_count: int
+
+
+def mask_cpp_non_code(source: str) -> str:
+    """Blank comments and literals while preserving offsets and newlines."""
+    masked = list(source)
+
+    def blank(start: int, end: int) -> None:
+        for index in range(start, end):
+            if masked[index] not in "\r\n":
+                masked[index] = " "
+
+    index = 0
+    while index < len(source):
+        raw_prefix = next(
+            (
+                prefix
+                for prefix in ("u8R\"", "uR\"", "UR\"", "LR\"", "R\"")
+                if source.startswith(prefix, index)
+            ),
+            None,
+        )
+        if raw_prefix is not None:
+            delimiter_start = index + len(raw_prefix)
+            delimiter_end = source.find("(", delimiter_start)
+            if delimiter_end < 0:
+                break
+            terminator = ")" + source[delimiter_start:delimiter_end] + "\""
+            end = source.find(terminator, delimiter_end + 1)
+            end = len(source) if end < 0 else end + len(terminator)
+            blank(index, end)
+            index = end
+            continue
+        if source.startswith("//", index):
+            end = source.find("\n", index + 2)
+            if end < 0:
+                end = len(source)
+            blank(index, end)
+            index = end
+            continue
+        if source.startswith("/*", index):
+            end = source.find("*/", index + 2)
+            end = len(source) if end < 0 else end + 2
+            blank(index, end)
+            index = end
+            continue
+        if source[index] in "'\"":
+            quote = source[index]
+            end = index + 1
+            while end < len(source):
+                if source[end] == "\\":
+                    end += 2
+                    continue
+                if source[end] == quote:
+                    end += 1
+                    break
+                end += 1
+            blank(index, end)
+            index = end
+            continue
+        index += 1
+    return "".join(masked)
+
+
+def matching_delimiter(source: str, start: int, opening: str, closing: str) -> int:
+    depth = 0
+    for index in range(start, len(source)):
+        character = source[index]
+        if character == opening:
+            depth += 1
+        elif character == closing:
+            depth -= 1
+            if depth == 0:
+                return index
+    return -1
+
+
+def implementation_line_ranges(
+    source: str, names: set[str]
+) -> dict[str, list[tuple[int, int]]]:
+    """Return the line range of each named function body in one source file."""
+    if not names:
+        return {}
+    masked = mask_cpp_non_code(source)
+    pattern = re.compile(
+        r"\b(" + "|".join(
+            re.escape(name) for name in sorted(names, key=len, reverse=True)
+        ) + r")\b"
+    )
+    ranges: dict[str, list[tuple[int, int]]] = {}
+    for match in pattern.finditer(masked):
+        open_paren = match.end()
+        while open_paren < len(masked) and masked[open_paren].isspace():
+            open_paren += 1
+        if open_paren >= len(masked) or masked[open_paren] != "(":
+            continue
+        close_paren = matching_delimiter(masked, open_paren, "(", ")")
+        if close_paren < 0:
+            continue
+        cursor = close_paren + 1
+        while cursor < len(masked) and masked[cursor] not in "{;":
+            cursor += 1
+        if cursor >= len(masked) or masked[cursor] != "{":
+            continue
+        close_brace = matching_delimiter(masked, cursor, "{", "}")
+        if close_brace < 0:
+            continue
+        start_line = masked.count("\n", 0, match.start()) + 1
+        end_line = masked.count("\n", 0, close_brace) + 1
+        ranges.setdefault(match.group(1), []).append((start_line, end_line))
+    return ranges
+
+
+def git_text(arguments: list[str]) -> str | None:
+    result = subprocess.run(
+        ["git", *arguments],
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+    )
+    return result.stdout if result.returncode == 0 else None
+
+
+def git_diff_hunks(relative: str) -> list[DiffHunk]:
+    diff = git_text(
+        [
+            "diff",
+            "--unified=0",
+            "--no-ext-diff",
+            "--no-renames",
+            "HEAD",
+            "--",
+            relative,
+        ]
+    )
+    if not diff:
+        return []
+    pattern = re.compile(
+        r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@",
+        re.MULTILINE,
+    )
+    return [
+        DiffHunk(
+            old_start=int(match.group(1)),
+            old_count=int(match.group(2) or 1),
+            new_start=int(match.group(3)),
+            new_count=int(match.group(4) or 1),
+        )
+        for match in pattern.finditer(diff)
+    ]
+
+
+def symbols_for_lines(
+    ranges: dict[str, list[tuple[int, int]]],
+    start: int,
+    count: int,
+) -> set[str]:
+    if count <= 0:
+        return set()
+    end = start + count - 1
+    return {
+        symbol
+        for symbol, symbol_ranges in ranges.items()
+        if any(
+            symbol_start <= end and start <= symbol_end
+            for symbol_start, symbol_end in symbol_ranges
+        )
+    }
+
+
+def exact_changed_symbols(
+    files: list[str],
+) -> tuple[dict[str, set[str]], set[str]]:
+    """Resolve Git hunks to implementation bodies, with structural fallback."""
+    symbols_by_source = behavior_symbols_by_source()
+    exact: dict[str, set[str]] = {}
+    structural: set[str] = set()
+    for relative in files:
+        path = ROOT / relative
+        suffix = path.suffix.lower()
+        if (
+            suffix not in CODE_SUFFIXES
+            or not path.is_file()
+        ):
+            continue
+        symbols = symbols_by_source.get(relative, set())
+        hunks = git_diff_hunks(relative)
+        if not symbols or not hunks:
+            structural.add(relative)
+            continue
+        current_source = path.read_text(encoding="utf-8", errors="replace")
+        base_source = git_text(["show", f"HEAD:{relative}"]) or ""
+        current_ranges = implementation_line_ranges(current_source, symbols)
+        base_ranges = implementation_line_ranges(base_source, symbols)
+        touched: set[str] = set()
+        covered = True
+        for hunk in hunks:
+            hunk_touched = set()
+            hunk_touched.update(
+                symbols_for_lines(
+                    current_ranges, hunk.new_start, hunk.new_count
+                )
+            )
+            hunk_touched.update(
+                symbols_for_lines(base_ranges, hunk.old_start, hunk.old_count)
+            )
+            if hunk_touched:
+                touched.update(hunk_touched)
+            else:
+                covered = False
+                break
+        if covered and touched:
+            exact[relative] = touched
+        else:
+            structural.add(relative)
+    return exact, structural
+
+
 def translated_addresses_by_source() -> dict[str, set[str]]:
     """Read native provenance for the source files selected by behaviour."""
     ledger = ROOT / "reference" / "manifests" / "translation-ledger.tsv"
@@ -480,6 +711,13 @@ def suite_reference_tokens() -> dict[str, set[str]]:
             closure.update(source_token_closure(root, known))
         tokens: set[str] = set()
         for path in closure:
+            # Production headers contain declarations for many unrelated
+            # implementations. Including their identifiers would make every
+            # test that includes a public header appear to cover every
+            # function declared by it. The executable test code and its local
+            # support fixtures are the actual references we can map safely.
+            if not path.is_relative_to(ROOT / "tests"):
+                continue
             tokens.update(
                 token_pattern.findall(
                     path.read_text(encoding="utf-8", errors="replace")
@@ -490,11 +728,7 @@ def suite_reference_tokens() -> dict[str, set[str]]:
     return index
 
 
-def suites_referencing_source(
-    path: Path, symbols_by_source: dict[str, set[str]]
-) -> list[str]:
-    relative = path.relative_to(ROOT).as_posix()
-    symbols = symbols_by_source.get(relative, set())
+def suites_referencing_symbols(symbols: set[str]) -> list[str]:
     if not symbols:
         return []
     return sorted(
@@ -508,6 +742,7 @@ def make_plan(files: list[str]) -> Plan:
     plan = Plan(changed=files)
     tests, targets = cmake_targets()
     affected = affected_code_files(files)
+    exact_symbols, structural_files = exact_changed_symbols(files)
     affected_relatives = {
         path.relative_to(ROOT).as_posix() for path in affected
     }
@@ -528,6 +763,12 @@ def make_plan(files: list[str]) -> Plan:
                 full_differential=True,
             )
             plan.relevant_files.append(relative)
+            continue
+        if relative.startswith("tests/") and suffix == ".py":
+            suite = suite_for_code(path)
+            if suite is not None:
+                add_suite(plan, suite, tests, targets)
+            plan.non_product.append(relative)
             continue
         runner_match = re.fullmatch(
             r"tools/run_(.+)_differential\.py", relative
@@ -562,12 +803,17 @@ def make_plan(files: list[str]) -> Plan:
     for path in affected:
         relative = path.relative_to(ROOT).as_posix()
         suite = suite_for_code(path)
-        if suite is None or not add_suite(
+        suite_added = suite is not None and add_suite(
             plan,
             suite,
             tests,
             targets,
             full_differential=True,
+        )
+        if (
+            relative in exact_symbols
+            or relative in structural_files
+            or not suite_added
         ):
             waiting_for_symbol_mapping.append(path)
         plan.relevant_files.append(relative)
@@ -578,7 +824,10 @@ def make_plan(files: list[str]) -> Plan:
         mapped_any = False
         for path in waiting_for_symbol_mapping:
             relative = path.relative_to(ROOT).as_posix()
-            suites = suites_referencing_source(path, symbols_by_source)
+            selected_symbols = exact_symbols.get(relative)
+            if selected_symbols is None:
+                selected_symbols = symbols_by_source.get(relative, set())
+            suites = suites_referencing_symbols(selected_symbols)
             for suite in suites:
                 mapped_any = add_suite(plan, suite, tests, targets) or mapped_any
                 if suite in plan.full_differentials:
@@ -619,6 +868,11 @@ def make_plan(files: list[str]) -> Plan:
         relative: suites
         for relative, suites in sorted(plan.symbol_mapped.items())
     }
+    plan.changed_symbols = {
+        relative: sorted(symbols)
+        for relative, symbols in sorted(exact_symbols.items())
+    }
+    plan.structural_files = sorted(structural_files)
     plan.differential_addresses = {
         suite: sorted(addresses)
         for suite, addresses in sorted(
@@ -971,6 +1225,16 @@ def main() -> int:
         f"uncovered={len(plan.uncovered)}"
     )
     print("affected tests:", ", ".join(plan.tests) or "none")
+    if plan.changed_symbols:
+        print(
+            "changed functions:",
+            "; ".join(
+                f"{source}: {', '.join(symbols)}"
+                for source, symbols in plan.changed_symbols.items()
+            ),
+        )
+    if plan.structural_files:
+        print("structural fallback:", ", ".join(plan.structural_files))
     if plan.symbol_mapped:
         print(
             "symbol-mapped sources:",
@@ -1136,6 +1400,8 @@ def main() -> int:
         ),
         "tests": plan.tests,
         "symbolMappedSources": plan.symbol_mapped,
+        "changedFunctions": plan.changed_symbols,
+        "structuralFallbackFiles": plan.structural_files,
         "fullDifferentials": plan.full_differentials,
         "filteredDifferentials": plan.differential_addresses,
         "differentials": differentials,

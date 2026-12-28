@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Regression tests for precise affected-change planning and fallbacks."""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+
+import verify_affected as verifier
+
+
+class VerifyAffectedTest(unittest.TestCase):
+    def test_function_ranges_ignore_calls_comments_and_strings(self):
+        source = '''// target_name( should not count
+static int call_target() {
+  const char* text = "target_name(";
+  const char* raw = R"tag(target_name() { })tag";
+  return target_name(1);
+}
+
+int target_name(int value) noexcept {
+  if (value) {
+    return value + 1;
+  }
+  return 0;
+}
+
+int other_name() { return 0; }
+'''
+        ranges = verifier.implementation_line_ranges(
+            source, {'target_name', 'other_name'})
+        self.assertEqual(ranges['target_name'], [(8, 13)])
+        self.assertEqual(ranges['other_name'], [(15, 15)])
+        self.assertEqual(
+            verifier.symbols_for_lines(ranges, 10, 1), {'target_name'})
+        self.assertEqual(verifier.symbols_for_lines(ranges, 2, 2), set())
+
+    def test_exact_git_hunk_maps_only_the_changed_function(self):
+        previous = '''int first_name(int value) {
+  return value + 1;
+}
+
+int second_name(int value) {
+  return value + 2;
+}
+'''
+        current = previous.replace('value + 2', 'value + 3')
+        changed_line = current[:current.index('value + 3')].count('\n') + 1
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'sample.cpp').write_text(current, encoding='utf-8')
+            symbols = {'sample.cpp': {'first_name', 'second_name'}}
+            hunk = verifier.DiffHunk(
+                changed_line, 1, changed_line, 1)
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value=symbols), \
+                    mock.patch.object(
+                        verifier, 'git_diff_hunks', return_value=[hunk]), \
+                    mock.patch.object(
+                        verifier, 'git_text', return_value=previous):
+                exact, structural = verifier.exact_changed_symbols(
+                    ['sample.cpp'])
+        self.assertEqual(exact, {'sample.cpp': {'second_name'}})
+        self.assertEqual(structural, set())
+
+    def test_change_outside_a_known_body_uses_structural_fallback(self):
+        previous = '#define VALUE 1\nint first_name() { return VALUE; }\n'
+        current = previous.replace('VALUE 1', 'VALUE 2')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'sample.cpp').write_text(current, encoding='utf-8')
+            hunk = verifier.DiffHunk(1, 1, 1, 1)
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value={'sample.cpp': {'first_name'}}), \
+                    mock.patch.object(
+                        verifier, 'git_diff_hunks', return_value=[hunk]), \
+                    mock.patch.object(
+                        verifier, 'git_text', return_value=previous):
+                exact, structural = verifier.exact_changed_symbols(
+                    ['sample.cpp'])
+        self.assertEqual(exact, {})
+        self.assertEqual(structural, {'sample.cpp'})
+
+
+if __name__ == '__main__':
+    unittest.main()

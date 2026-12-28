@@ -274,11 +274,15 @@ against the artifact and original-executable hashes. The fast gate does not
 rebuild the release executable; add `--include-product` immediately before a
 handoff or release. The verifier's own hash is part of the evidence key, so a
 change to acceptance logic invalidates old passing receipts.
-When an implementation filename does not match a test name, the runner maps
-the readable functions in `translations/implementations.tsv` back to the test
-and probe sources that reference those functions. The JSON receipt records this
-in `symbolMappedSources`; a source with neither a same-name suite nor any
-behaviour consumer still fails as uncovered instead of triggering a full run.
+The runner resolves zero-context Git hunks to the exact implementation bodies
+they overlap. A one-function edit therefore selects only probes that call that
+function, not every readable implementation in the same translation unit. The
+JSON receipt records the exact names in `changedFunctions` and the resulting
+suites in `symbolMappedSources`. Changes outside a known function body, such as
+class layout, macros, includes or file-scope data, deliberately use the safer
+whole-source fallback and are listed in `structuralFallbackFiles`. A source
+with neither a same-name suite nor any behaviour consumer still fails as
+uncovered instead of silently triggering a full run.
 If that mapping reaches an omnibus runner that supports address selection, the
 runner reads the source's native addresses from the translation ledger and
 passes only the matching vectors. `filteredDifferentials` records the exact

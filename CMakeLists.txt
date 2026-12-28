@@ -881,6 +881,9 @@ if(BUILD_TESTING)
     add_test(NAME native_imports
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_imports_test.py)
+    add_test(NAME affected_verifier
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/affected_verifier_test.py)
     add_test(NAME readable_identifiers
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_readable_identifiers.py)
