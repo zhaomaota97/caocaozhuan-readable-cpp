@@ -291,7 +291,15 @@ std::uint8_t __fastcall select_unit_action(
               << std::endl;
     for (std::uint32_t candidate = 0U; candidate < 0x73U; ++candidate) {
       const auto* const candidate_record = differential_unit_record(candidate);
+      const auto candidate_hp =
+          static_cast<unsigned int>(candidate_record[0x02]) |
+          (static_cast<unsigned int>(candidate_record[0x03]) << 8U);
+      const auto candidate_resource =
+          static_cast<unsigned int>(candidate_record[0x04]) |
+          (static_cast<unsigned int>(candidate_record[0x05]) << 8U);
       std::cerr << "unit-status-snapshot unit=" << candidate
+                << " hp=" << candidate_hp
+                << " resource=" << candidate_resource
                 << " status=" << static_cast<unsigned int>(candidate_record[0x0E])
                 << " flags=" << static_cast<unsigned int>(candidate_record[0x1E])
                 << " complete="

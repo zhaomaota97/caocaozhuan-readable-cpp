@@ -587,9 +587,12 @@ try {
         foreach ($match in [regex]::Matches(
                 $trace,
                 '(?m)^unit-status-snapshot unit=(?<unit>\d+) ' +
+                'hp=(?<hp>\d+) resource=(?<resource>\d+) ' +
                 'status=(?<status>\d+) flags=(?<flags>\d+) ' +
                 'complete=(?<complete>\d+)\r?$')) {
             $statuses[[int] $match.Groups['unit'].Value] = [pscustomobject] @{
+                Hp = [int] $match.Groups['hp'].Value
+                Resource = [int] $match.Groups['resource'].Value
                 Status = [int] $match.Groups['status'].Value
                 Flags = [int] $match.Groups['flags'].Value
                 Complete = [int] $match.Groups['complete'].Value
@@ -1428,7 +1431,7 @@ try {
             -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
                 $positions.ContainsKey($_) -and
                 (-not $statuses.ContainsKey($_) -or
-                    $statuses[$_].Status -eq 1)
+                    $statuses[$_].Hp -gt 0)
         } | ForEach-Object {
             $targetPosition = $positions[$_]
             [pscustomobject] @{
@@ -3444,6 +3447,7 @@ try {
             $enemyUnits = @(35..48)
             $objectiveUnitSlots = @($ObjectiveUnits |
                 ForEach-Object { [int] $_ } | Select-Object -Unique)
+            $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
             $playthroughDetailConfirmations = 0
             $script:playthroughRejectedDestinations = @{}
@@ -3735,6 +3739,20 @@ try {
                     # player's unit command. Resolve this modal before the
                     # generic cycle fallback sends clicks to the map.
                     $menuPositions = Get-LatestRenderedUnitPositions
+                    foreach ($objectiveUnit in $objectiveUnitSlots) {
+                        if ($script:playthroughDefeatedEnemies.Contains(
+                                [int] $objectiveUnit)) {
+                            continue
+                        }
+                        if ($menuPositions.ContainsKey($objectiveUnit)) {
+                            $objectiveLastRenderedPositions[$objectiveUnit] =
+                                $menuPositions[$objectiveUnit]
+                        } elseif ($objectiveLastRenderedPositions.ContainsKey(
+                                $objectiveUnit)) {
+                            $menuPositions[$objectiveUnit] =
+                                $objectiveLastRenderedPositions[$objectiveUnit]
+                        }
+                    }
                     $aliveMenuEnemies = @($enemyUnits | Where-Object {
                         -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
                             $menuPositions.ContainsKey($_)
@@ -3862,17 +3880,30 @@ try {
                 }
 
                 $positions = Get-LatestRenderedUnitPositions
+                foreach ($objectiveUnit in $objectiveUnitSlots) {
+                    if ($script:playthroughDefeatedEnemies.Contains(
+                            [int] $objectiveUnit)) {
+                        continue
+                    }
+                    if ($positions.ContainsKey($objectiveUnit)) {
+                        $objectiveLastRenderedPositions[$objectiveUnit] =
+                            $positions[$objectiveUnit]
+                    } elseif ($objectiveLastRenderedPositions.ContainsKey(
+                            $objectiveUnit)) {
+                        $positions[$objectiveUnit] =
+                            $objectiveLastRenderedPositions[$objectiveUnit]
+                    }
+                }
                 $latestStatuses = Get-LatestUnitStatuses
                 # Rendered sprites can survive the final animation frame while
-                # the unit record has already entered a non-combat status.
-                # Only status one is a live target; status two records at the
-                # first-stage checkpoint were repeatedly rejected by native
-                # target selection and caused false "adjacent enemy" attempts.
+                # the unit record may already have zero HP. HP is the
+                # authoritative liveness field; status values remain transient
+                # action/control states and must not decide target eligibility.
                 $aliveEnemies = @($enemyUnits | Where-Object {
                     -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
                         $positions.ContainsKey($_) -and
                         (-not $latestStatuses.ContainsKey($_) -or
-                            $latestStatuses[$_].Status -eq 1)
+                            $latestStatuses[$_].Hp -gt 0)
                 })
                 if ($aliveEnemies.Count -eq 0) {
                     Start-Sleep -Milliseconds 500
@@ -4199,13 +4230,17 @@ try {
             $finalStatuses = Get-LatestUnitStatuses
             $defeatedObjectiveUnits = @($objectiveUnitSlots | Where-Object {
                 $objectiveUnit = [int] $_
+                $driverDefeated = $script:playthroughDefeatedEnemies.Contains(
+                    $objectiveUnit)
                 $zeroHpAttack = @($playthroughAttacks | Where-Object {
                     [int] $_.Target -eq $objectiveUnit -and
                         [int] $_.After -eq 0
                 }).Count -gt 0
-                $nonCombatStatus = $finalStatuses.ContainsKey($objectiveUnit) -and
-                    [int] $finalStatuses[$objectiveUnit].Status -ne 1
-                $zeroHpAttack -or $nonCombatStatus
+                $recordSnapshot = $finalStatuses[$objectiveUnit]
+                $recordHpZero = $null -ne $recordSnapshot -and
+                    $null -ne $recordSnapshot.PSObject.Properties['Hp'] -and
+                    [int] $recordSnapshot.Hp -le 0
+                $driverDefeated -or $zeroHpAttack -or $recordHpZero
             })
             $missingObjectiveUnits = @($objectiveUnitSlots |
                 Where-Object { $defeatedObjectiveUnits -notcontains [int] $_ })
@@ -4657,6 +4692,7 @@ try {
                     $statusSnapshots = [regex]::Matches(
                         $attackTraceBefore,
                         '(?m)^unit-status-snapshot unit=(?<unit>\d+) ' +
+                        'hp=(?<hp>\d+) resource=(?<resource>\d+) ' +
                         'status=(?<status>\d+) flags=(?<flags>\d+) ' +
                         'complete=(?<complete>\d+)\r?$')
                     foreach ($snapshot in $statusSnapshots) {
