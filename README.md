@@ -203,6 +203,15 @@ confirmation, requires the saved-notice dialog, verifies the three slot
 artifacts were rewritten in the sandbox while the source slots stayed
 byte-identical, then loads slot 1 again and requires the stage to return.
 
+Add `-CaptureBattleCheckpoint` to any `-ExercisePlaythrough` or
+`-ExerciseLoadedBattle` gate to save the reached state through the game's own
+save dialog into an isolated slot-1 sandbox. The evidence records the sandbox
+path and all three artifact hashes, and the source save slots remain untouched.
+The fast `-LoadedCheckpointOnly -CaptureBattleCheckpoint` form proves the save
+and reopen path in about 16-20 seconds; use the resulting sandbox as the
+`-NativeDirectory` for later focused battle checks instead of replaying the
+opening story.
+
 The production host adds a nested `倍速` radio menu to the original `功能`
 submenu. Its `0.5x`, `1x`, `2x`, `3x` and `5x` commands use the readable-host
 command range beginning at `0xC100`; changing speed preserves the current

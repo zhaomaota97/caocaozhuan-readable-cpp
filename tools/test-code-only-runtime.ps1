@@ -13,6 +13,7 @@ param(
     [switch] $ExerciseMovement,
     [switch] $ExerciseMovementCancel,
     [switch] $ExercisePlaythrough,
+    [switch] $CaptureBattleCheckpoint,
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
@@ -96,6 +97,10 @@ if ($ExercisePlaythrough -and (
         $ExerciseInformationMenus -or $ExerciseApplicationMenuExtensions)) {
     throw 'ExercisePlaythrough is a separate full-stage acceptance gate'
 }
+if ($CaptureBattleCheckpoint -and -not (
+        $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
+    throw 'CaptureBattleCheckpoint requires a battle playthrough gate'
+}
 if ($ExerciseLoadedBattle -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
         $ExerciseMovement -or $ExerciseMovementCancel -or
@@ -116,7 +121,7 @@ if ($ExerciseApplicationMenuExtensions -and (
         $ExerciseLoadProgressDialog -or $ExerciseLoadGame)) {
     throw 'ExerciseApplicationMenuExtensions is a separate title-menu acceptance gate'
 }
-if ($ExerciseSaveGame) {
+if ($ExerciseSaveGame -or $CaptureBattleCheckpoint) {
     $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
     $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
     [void] (New-Item -ItemType Directory -Path $sandboxBase -Force)
@@ -150,6 +155,7 @@ $informationMenuEvidence = $null
 $applicationMenuExtensionsExercised = $false
 $applicationMenuExtensionEvidence = $null
 $playthroughEvidence = $null
+$battleCheckpointEvidence = $null
 $loadedCheckpointEvidence = $null
 $script:playthroughDialogInterrupted = $false
 
@@ -2950,6 +2956,99 @@ try {
         Write-Output 'runtime checkpoint: native 5x speed enabled'
     }
 
+    function Save-PlaythroughBattleCheckpoint {
+        param([ValidateRange(0, 9)] [int] $SlotIndex = 0)
+        $artifactNames = @(@('d', 'e', 's') | ForEach-Object {
+            'Sv{0:d2}{1}.e5s' -f $SlotIndex, $_
+        })
+        $before = @{}
+        foreach ($artifactName in $artifactNames) {
+            $artifactPath = Join-Path $nativeDirectoryPath $artifactName
+            if (-not (Test-Path -LiteralPath $artifactPath)) {
+                throw ('battle-checkpoint save artifact missing: ' + $artifactName)
+            }
+            $before[$artifactName] = [pscustomobject] @{
+                LastWriteTimeUtc = (Get-Item -LiteralPath $artifactPath).LastWriteTimeUtc
+                Sha256 = (Get-FileHash -LiteralPath $artifactPath -Algorithm SHA256).Hash
+            }
+        }
+        $saveCommand = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0x0065 `
+            -Post)
+        if (-not ($saveCommand | Where-Object { $_ -eq 'sent' })) {
+            throw 'battle-checkpoint save command failed'
+        }
+        $saveWindows = Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'id=2 class=Button .* visible=True'
+        } 'the battle-checkpoint save dialog'
+        if ($saveWindows -notmatch 'id=1487[^\r\n]*items=10') {
+            throw 'battle-checkpoint save dialog did not expose 10 rows'
+        }
+        & $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0804C `
+            -WParam $SlotIndex `
+            -Post
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=6 class=Button title=.* visible=True'
+        } 'the battle-checkpoint save confirmation')
+        $confirmSave = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 6 `
+            -Message 0x00F5)
+        if (-not ($confirmSave | Where-Object { $_ -match '^\d+$' })) {
+            throw 'battle-checkpoint save confirmation failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1 class=Button .* visible=True'
+        } 'the battle-checkpoint saved notice')
+        $dismissNotice = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1 `
+            -Message 0x00F5)
+        if (-not ($dismissNotice | Where-Object { $_ -match '^\d+$' })) {
+            throw 'battle-checkpoint saved notice dismissal failed'
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'class=HexMapName title='
+        } 'the battle after saving its checkpoint')
+        $artifacts = [ordered] @{}
+        foreach ($artifactName in $artifactNames) {
+            $artifactPath = Join-Path $nativeDirectoryPath $artifactName
+            $item = Get-Item -LiteralPath $artifactPath
+            $afterHash = (Get-FileHash -LiteralPath $artifactPath `
+                -Algorithm SHA256).Hash
+            if ($item.LastWriteTimeUtc -le
+                    $before[$artifactName].LastWriteTimeUtc) {
+                throw ('battle-checkpoint artifact was not written: ' +
+                    $artifactName)
+            }
+            $artifacts[$artifactName] = $afterHash
+        }
+        return [ordered] @{
+            slotIndex = $SlotIndex
+            nativeDirectory = $nativeDirectoryPath
+            workingDirectory = $workingDirectoryPath
+            artifacts = $artifacts
+        }
+    }
+
     if ($ExerciseStory) {
         $storyDeadline = (Get-Date).AddSeconds($TimeoutSeconds)
         $storyTrace = ''
@@ -3589,6 +3688,18 @@ try {
         }
     }
 
+        if ($CaptureBattleCheckpoint -and $LoadedCheckpointOnly) {
+            $battleCheckpointEvidence =
+                Save-PlaythroughBattleCheckpoint -SlotIndex 0
+            if ($null -ne $loadedCheckpointEvidence) {
+                $loadedCheckpointEvidence.battleCheckpoint =
+                    $battleCheckpointEvidence
+            }
+            Write-Output (('runtime checkpoint: loaded state saved to ' +
+                'isolated slot 1 at {0}') -f
+                $battleCheckpointEvidence.nativeDirectory)
+        }
+
         if (($ExercisePlaythrough -or $ExerciseLoadedBattle) -and
                 -not $LoadedCheckpointOnly) {
             Write-Output ('runtime checkpoint: entering full battle playthrough ' +
@@ -3704,6 +3815,14 @@ try {
                     $readyTimeout, ($diagnosticLines -join ' | '))
             }
             Write-Output 'runtime checkpoint: battle input phase reached'
+
+            if ($CaptureBattleCheckpoint) {
+                $battleCheckpointEvidence =
+                    Save-PlaythroughBattleCheckpoint -SlotIndex 0
+                Write-Output (('runtime checkpoint: battle saved to isolated ' +
+                    'slot 1 at {0}') -f
+                    $battleCheckpointEvidence.nativeDirectory)
+            }
 
             if ($LoadedBattleReadyOnly) {
                 $readyTrace = Get-RuntimeTraceText
@@ -4516,6 +4635,7 @@ try {
                     }
                 })
                 remainingRenderedEnemies = @($remainingEnemies)
+                battleCheckpoint = $battleCheckpointEvidence
                 startedAtUtc = $playthroughStarted.ToUniversalTime().ToString('o')
                 finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
             }
@@ -6257,6 +6377,7 @@ try {
             applicationMenuExtension = $applicationMenuExtensionEvidence
             playthrough = $playthroughEvidence
             loadedCheckpoint = $loadedCheckpointEvidence
+            battleCheckpoint = $battleCheckpointEvidence
             audioRequests = $audioRequestEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
