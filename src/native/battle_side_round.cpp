@@ -64,8 +64,7 @@ void trace_side_unit_snapshot(const char* boundary) noexcept {
         kUnitRecords + index * kUnitRecordStride);
     std::uint32_t attack = 0U;
     std::memcpy(&attack, record + 0x10U, sizeof(attack));
-    if (record[0x0CU] == 0U && attack == 0U && record[6] == 0xFFU &&
-        record[7] == 0xFFU) {
+    if (record[6] == 0xFFU && record[7] == 0xFFU) {
       continue;
     }
     std::fprintf(stderr,
