@@ -129,6 +129,24 @@ def playthrough_specifications(
                 "playthrough contains no player action",
             ),
         ]
+        predicates.extend([
+            (playthrough.get('terminalState') == 5, 'native battle victory absent'),
+            (
+                playthrough.get('terminalEvent') != 'limit-terminal',
+                'round-limit failure was reported as victory',
+            ),
+            (
+                isinstance(playthrough.get('objectiveUnits'), list)
+                and len(playthrough.get('objectiveUnits')) > 0
+                and isinstance(playthrough.get('defeatedObjectiveUnits'), list)
+                and all(
+                    unit in playthrough.get('defeatedObjectiveUnits')
+                    for unit in playthrough.get('objectiveUnits')
+                )
+                and playthrough.get('objectivesSatisfied') is True,
+                'scenario objectives were not all defeated',
+            ),
+        ])
         specifications[f"playthrough-scenario-{scenario}"] = (path.name, predicates)
     return specifications, failures
 

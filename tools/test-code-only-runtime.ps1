@@ -34,6 +34,7 @@ param(
     [int] $StoryClickRetryLimit = 6,
     [ValidateRange(5, 300)]
     [int] $StoryStallSeconds = 30,
+    [int[]] $ObjectiveUnits = @(35, 36),
     [string] $EvidenceOutput
 )
 
@@ -1370,7 +1371,8 @@ try {
         param(
             [Parameter(Mandatory = $true)] [int] $Unit,
             [Parameter(Mandatory = $true)] [int] $UnitX,
-            [Parameter(Mandatory = $true)] [int] $UnitY
+            [Parameter(Mandatory = $true)] [int] $UnitY,
+            [int[]] $PriorityUnits = @()
         )
         $actionTraceBefore = [string] (Get-RuntimeTraceText)
         $readyBefore = ([regex]::Matches(
@@ -1437,7 +1439,11 @@ try {
                     [Math]::Abs($targetPosition.X - $UnitX) +
                     [Math]::Abs($targetPosition.Y - $UnitY)
             }
-        } | Sort-Object Distance)
+        } | Sort-Object @{
+            Expression = {
+                if ($PriorityUnits -contains [int] $_.Unit) { 0 } else { 1 }
+            }
+        }, Distance)
         $selectedTarget = $null
         foreach ($target in $targets) {
             $traceBeforeClick = [string] (Get-RuntimeTraceText)
@@ -3436,6 +3442,8 @@ try {
             $candidateWithoutRenderedPositionSince = $null
             $unit = 0
             $enemyUnits = @(35..48)
+            $objectiveUnitSlots = @($ObjectiveUnits |
+                ForEach-Object { [int] $_ } | Select-Object -Unique)
             $playthroughUnitMoved = $false
             $playthroughDetailConfirmations = 0
             $script:playthroughRejectedDestinations = @{}
@@ -3451,7 +3459,7 @@ try {
             # first player-controlled round. Rendered units alone are not proof
             # that map input is live; require an active-round or action-menu
             # checkpoint before attempting movement.
-            $readyTimeout = if ($LoadedBattleReadyOnly) {
+            $readyTimeout = if ($ExerciseLoadedBattle) {
                 $LoadedBattleReadyTimeoutSeconds
             } else {
                 90
@@ -3731,9 +3739,18 @@ try {
                         -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
                             $menuPositions.ContainsKey($_)
                     })
+                    $priorityMenuEnemies = @($aliveMenuEnemies |
+                        Where-Object {
+                            $objectiveUnitSlots -contains [int] $_
+                        })
+                    $attackTargetPool = if ($priorityMenuEnemies.Count -gt 0) {
+                        $priorityMenuEnemies
+                    } else {
+                        $aliveMenuEnemies
+                    }
                     $unitPosition = $menuPositions[$unit]
                     $adjacentEnemies = if ($null -ne $unitPosition) {
-                        @($aliveMenuEnemies | Where-Object {
+                        @($attackTargetPool | Where-Object {
                             $targetPosition = $menuPositions[$_]
                             ([Math]::Abs($targetPosition.X - $unitPosition.X) +
                                 [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le 72
@@ -3758,7 +3775,8 @@ try {
                             Invoke-PlaythroughAttackAction `
                                 -Unit $unit `
                                 -UnitX $unitPosition.X `
-                                -UnitY $unitPosition.Y)
+                                -UnitY $unitPosition.Y `
+                                -PriorityUnits $objectiveUnitSlots)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
                                     'id=1287 class=Button .* visible=True') {
@@ -3860,10 +3878,18 @@ try {
                     Start-Sleep -Milliseconds 500
                     continue
                 }
+                $priorityAliveEnemies = @($aliveEnemies | Where-Object {
+                    $objectiveUnitSlots -contains [int] $_
+                })
+                $progressTargets = if ($priorityAliveEnemies.Count -gt 0) {
+                    $priorityAliveEnemies
+                } else {
+                    $aliveEnemies
+                }
 
                 if ($windows -match 'id=1287 class=Button .* visible=True') {
                     $unitPosition = $positions[$unit]
-                    $adjacentEnemies = @($aliveEnemies | Where-Object {
+                    $adjacentEnemies = @($progressTargets | Where-Object {
                         $targetPosition = $positions[$_]
                         ([Math]::Abs($targetPosition.X - $unitPosition.X) +
                             [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le 72
@@ -3880,7 +3906,8 @@ try {
                             Invoke-PlaythroughAttackAction `
                                 -Unit $unit `
                                 -UnitX $unitPosition.X `
-                                -UnitY $unitPosition.Y)
+                                -UnitY $unitPosition.Y `
+                                -PriorityUnits $objectiveUnitSlots)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
                                     'id=1287 class=Button .* visible=True') {
@@ -3916,7 +3943,7 @@ try {
                 } | Sort-Object {
                     if ($_ -eq 0) { return -1 }
                     $candidatePosition = $positions[$_]
-                    @($aliveEnemies | ForEach-Object {
+                    @($progressTargets | ForEach-Object {
                         $targetPosition = $positions[$_]
                         [Math]::Abs($targetPosition.X - $candidatePosition.X) +
                             [Math]::Abs($targetPosition.Y - $candidatePosition.Y)
@@ -4040,7 +4067,7 @@ try {
                 }
                 $playthroughUnitMoved = $false
 
-                $targetUnit = $aliveEnemies | Sort-Object {
+                $targetUnit = $progressTargets | Sort-Object {
                     $targetPosition = $positions[$_]
                     [Math]::Abs($targetPosition.X - $unitPosition.X) +
                         [Math]::Abs($targetPosition.Y - $unitPosition.Y)
@@ -4169,10 +4196,45 @@ try {
             if ($playthroughAttacks.Count -lt 1) {
                 throw 'playthrough completed without a real attack'
             }
+            $finalStatuses = Get-LatestUnitStatuses
+            $defeatedObjectiveUnits = @($objectiveUnitSlots | Where-Object {
+                $objectiveUnit = [int] $_
+                $zeroHpAttack = @($playthroughAttacks | Where-Object {
+                    [int] $_.Target -eq $objectiveUnit -and
+                        [int] $_.After -eq 0
+                }).Count -gt 0
+                $nonCombatStatus = $finalStatuses.ContainsKey($objectiveUnit) -and
+                    [int] $finalStatuses[$objectiveUnit].Status -ne 1
+                $zeroHpAttack -or $nonCombatStatus
+            })
+            $missingObjectiveUnits = @($objectiveUnitSlots |
+                Where-Object { $defeatedObjectiveUnits -notcontains [int] $_ })
+            $terminalEvent = if ($playthroughTerminalEvidence -match
+                    'event=(?<event>[^\s]+)') {
+                $Matches['event']
+            } else {
+                ''
+            }
+            if ($playthroughTerminalState -ne 5 -or
+                    $terminalEvent -eq 'limit-terminal') {
+                throw (('first scenario ended without native victory: ' +
+                    'event={0} state={1}; objective-missing={2}') -f
+                    $terminalEvent, $playthroughTerminalState,
+                    ($missingObjectiveUnits -join ','))
+            }
+            if ($missingObjectiveUnits.Count -gt 0) {
+                throw (('first scenario reached victory without defeating ' +
+                    'objective units: {0}') -f
+                    ($missingObjectiveUnits -join ','))
+            }
             $playthroughEvidence = [ordered] @{
                 scenario = if ($ExerciseLoadedBattle) { 'loaded-save' } else { 0 }
                 terminalState = $playthroughTerminalState
+                terminalEvent = $terminalEvent
                 terminalEvidence = $playthroughTerminalEvidence
+                objectiveUnits = @($objectiveUnitSlots)
+                defeatedObjectiveUnits = @($defeatedObjectiveUnits)
+                objectivesSatisfied = [bool] ($missingObjectiveUnits.Count -eq 0)
                 roundTransitions = $playthroughRounds
                 playerActions = $playthroughActions
                 attackCount = $playthroughAttacks.Count
@@ -5768,7 +5830,7 @@ try {
         ('loaded save slot {0} and reached a player-controlled battle ' +
             'checkpoint' -f ($LoadSlotIndex + 1))
     } elseif ($ExercisePlaythrough -or $ExerciseLoadedBattle) {
-        'completed the first scenario through a native victory or failure state'
+        'completed the first scenario through native victory with all objective units defeated'
     } elseif ($ExerciseAttack) {
         'completed the first-stage story, enemy round, friendly movement and native attack'
     } elseif ($ExerciseMovementCancel) {

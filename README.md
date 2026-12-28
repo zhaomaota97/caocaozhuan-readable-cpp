@@ -288,6 +288,11 @@ actually invalidate the faster gate's assumptions. A failed fast gate is useful
 evidence; waiting for an unrelated later scene before reporting the failure is
 not.
 
+A full-scenario gate passes only when native terminal state is 5 and every
+scenario objective unit is defeated. State 3, including a round-limit terminal,
+is a failure even if the map stopped advancing and every attack executed so far
+was valid.
+
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.
 Commands absent from that switch retain the native out-of-range result, and the
