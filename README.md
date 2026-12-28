@@ -268,10 +268,12 @@ python tools\verify_affected.py
 The runner derives affected CTest names from `CMakeLists.txt`, follows header
 dependencies to their consumers, builds all selected test/probe targets in one
 MSBuild invocation, and executes only the matching native differentials. The
-fast gate does not rebuild the release executable; add `--include-product`
-immediately before a handoff or release. Successful evidence is cached by the
-contents of the changed files, test drivers, build configuration and original
-executable, so rerunning an unchanged verification is effectively immediate.
+plan itself is cached against the changed files, source/test/tool metadata,
+project configuration and verifier revision; the resulting evidence is cached
+against the artifact and original-executable hashes. The fast gate does not
+rebuild the release executable; add `--include-product` immediately before a
+handoff or release. The verifier's own hash is part of the evidence key, so a
+change to acceptance logic invalidates old passing receipts.
 When an implementation filename does not match a test name, the runner maps
 the readable functions in `translations/implementations.tsv` back to the test
 and probe sources that reference those functions. The JSON receipt records this
@@ -291,8 +293,8 @@ feel more certain about an isolated change.
 
 | Gate | Use it for | Typical feedback time |
 | --- | --- | --- |
-| `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.2 seconds |
-| `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 1-15 seconds |
+| `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.9 seconds on the current host |
+| `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 10-45 seconds, dominated by incremental compilation |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |

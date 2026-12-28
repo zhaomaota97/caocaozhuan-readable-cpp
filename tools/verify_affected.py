@@ -25,7 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build-win32"
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
-CACHE_SCHEMA = 5
+CACHE_SCHEMA = 6
+PLAN_CACHE_SCHEMA = 1
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -52,6 +53,76 @@ class Plan:
         default_factory=dict
     )
     full_differentials: list[str] = field(default_factory=list)
+
+
+def plan_cache_key(files: list[str]) -> str:
+    """Fingerprint the inputs that can change plan construction."""
+    digest = hashlib.sha256()
+    digest.update(f"plan-schema:{PLAN_CACHE_SCHEMA}\0".encode())
+    digest.update(file_sha256(Path(__file__)).encode())
+    digest.update(f"python:{sys.version}\0".encode())
+    digest.update(f"platform:{sys.platform}\0".encode())
+    for relative in files:
+        path = ROOT / relative
+        digest.update(f"changed:{relative}\0".encode())
+        if path.is_file():
+            digest.update(path.read_bytes())
+            digest.update(b"\0")
+    fixed = (
+        ROOT / "CMakeLists.txt",
+        ROOT / "translations" / "implementations.tsv",
+        ROOT / "reference" / "manifests" / "translation-ledger.tsv",
+    )
+    for path in fixed:
+        digest.update(f"fixed:{path.relative_to(ROOT).as_posix()}\0".encode())
+        if path.is_file():
+            digest.update(path.read_bytes())
+        digest.update(b"\0")
+    for directory_name in ("include", "src", "tests", "tools"):
+        directory = ROOT / directory_name
+        for path in sorted(directory.rglob("*")):
+            if not path.is_file():
+                continue
+            stat = path.stat()
+            relative = path.relative_to(ROOT).as_posix()
+            digest.update(
+                f"tree:{relative}\0{stat.st_size}\0{stat.st_mtime_ns}\0".encode()
+            )
+    return digest.hexdigest()
+
+
+def plan_to_document(plan: Plan) -> dict[str, object]:
+    return {
+        "changed": plan.changed,
+        "tests": plan.tests,
+        "probes": plan.probes,
+        "differentials": [
+            path.relative_to(ROOT).as_posix() for path in plan.differentials
+        ],
+        "build_targets": plan.build_targets,
+        "relevant_files": plan.relevant_files,
+        "uncovered": plan.uncovered,
+        "non_product": plan.non_product,
+        "symbol_mapped": plan.symbol_mapped,
+        "differential_addresses": plan.differential_addresses,
+        "full_differentials": plan.full_differentials,
+    }
+
+
+def plan_from_document(document: dict[str, object]) -> Plan:
+    return Plan(
+        changed=list(document["changed"]),
+        tests=list(document["tests"]),
+        probes=list(document["probes"]),
+        differentials=[ROOT / value for value in document["differentials"]],
+        build_targets=list(document["build_targets"]),
+        relevant_files=list(document["relevant_files"]),
+        uncovered=list(document["uncovered"]),
+        non_product=list(document["non_product"]),
+        symbol_mapped=dict(document["symbol_mapped"]),
+        differential_addresses=dict(document["differential_addresses"]),
+        full_differentials=list(document["full_differentials"]),
+    )
 
 
 def call(
@@ -613,6 +684,7 @@ def verification_key(
 ) -> str:
     digest = hashlib.sha256()
     digest.update(f"cache-schema:{CACHE_SCHEMA}\0".encode())
+    digest.update(b"verifier:" + file_sha256(Path(__file__)).encode() + b"\0")
     digest.update(f"python:{sys.version}\0".encode())
     digest.update(f"platform:{sys.platform}\0".encode())
     digest.update(f"include-product:{include_product}\0".encode())
@@ -853,12 +925,44 @@ def main() -> int:
     build = args.build_directory.resolve()
     native = args.native_directory.resolve()
     executable = (args.executable or native / "Ekd5.exe").resolve()
-    plan = make_plan(changed_files(args.base, args.files))
+    changed = changed_files(args.base, args.files)
+    plan_key = plan_cache_key(changed)
+    plan_cache = build / ".affected-plan-cache" / f"{plan_key}.json"
+    plan_cache_hit = False
+    plan = None
+    if not args.no_cache and plan_cache.is_file():
+        try:
+            cached_plan = json.loads(plan_cache.read_text(encoding="utf-8"))
+            if (
+                cached_plan.get("planCacheSchema") == PLAN_CACHE_SCHEMA
+                and cached_plan.get("key") == plan_key
+                and cached_plan.get("plan", {}).get("changed") == changed
+            ):
+                plan = plan_from_document(cached_plan["plan"])
+                plan_cache_hit = True
+        except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+            plan = None
+    if plan is None:
+        plan = make_plan(changed)
+        plan_cache.parent.mkdir(parents=True, exist_ok=True)
+        plan_cache.write_text(
+            json.dumps(
+                {
+                    "planCacheSchema": PLAN_CACHE_SCHEMA,
+                    "key": plan_key,
+                    "plan": plan_to_document(plan),
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
     key = verification_key(
         plan, build, executable, args.include_product
     )
     phase_seconds = {
         "plan": round(time.monotonic() - plan_started, 3),
+        "planCacheHit": plan_cache_hit,
     }
 
     print(
@@ -892,6 +996,7 @@ def main() -> int:
         if cached_summary is not None and not plan.uncovered:
             summary = dict(cached_summary)
             summary["cacheHit"] = True
+            summary["planCacheHit"] = plan_cache_hit
             summary["elapsedSeconds"] = round(
                 time.monotonic() - started, 3
             )
@@ -1040,6 +1145,7 @@ def main() -> int:
         "uncoveredSourceChanges": plan.uncovered,
         "elapsedSeconds": elapsed_seconds,
         "phaseSeconds": phase_seconds,
+        "planCacheHit": plan_cache_hit,
         "cacheHit": False,
         "verificationKey": key,
         "pass": not plan.uncovered,
