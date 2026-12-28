@@ -69,8 +69,9 @@ void trace_side_unit_snapshot(const char* boundary) noexcept {
     }
     std::fprintf(stderr,
         "battle-side-unit-snapshot boundary=%s unit=%u x=%u y=%u "
-        "config=%u status=%u attack=%u\n", boundary, index, record[6],
-        record[7], record[12], record[14], attack);
+        "config=%u action_state=%u flags=%u status=%u attack=%u\n",
+        boundary, index, record[6], record[7], record[12], record[11],
+        record[13], record[14], attack);
   }
   std::fprintf(stderr, "battle-side-unit-snapshot-end boundary=%s\n",
       boundary);

@@ -23,6 +23,7 @@ param(
     [switch] $LoadedBattleMovementCancelOnly,
     [switch] $LoadedBattleEnemyRoundOverlapOnly,
     [switch] $LoadedBattleEnemyRoundSweep,
+    [switch] $AllowStationaryEnemyRound,
     [ValidateRange(5, 300)]
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(10, 600)]
@@ -694,7 +695,8 @@ try {
             $window,
             '(?m)^battle-side-unit-snapshot boundary=(?:begin|end) ' +
             'unit=(?<unit>\d+) x=(?<x>\d+) y=(?<y>\d+) ' +
-            'config=(?<config>\d+) status=(?<status>\d+) ' +
+            'config=(?<config>\d+) action_state=(?<action_state>\d+) ' +
+            'flags=(?<flags>\d+) status=(?<status>\d+) ' +
             'attack=(?<attack>\d+)\r?$') |
             ForEach-Object {
                 [pscustomobject] @{
@@ -702,6 +704,8 @@ try {
                     X = [int] $_.Groups['x'].Value
                     Y = [int] $_.Groups['y'].Value
                     Config = [int] $_.Groups['config'].Value
+                    ActionState = [int] $_.Groups['action_state'].Value
+                    Flags = [int] $_.Groups['flags'].Value
                     Status = [int] $_.Groups['status'].Value
                     Attack = [int] $_.Groups['attack'].Value
                 }
@@ -4843,6 +4847,14 @@ try {
                         throw ('native end-of-round input did not start the ' +
                             'next enemy side')
                     }
+                }
+                if ($movedEnemyUnits.Count -eq 0 -and
+                        -not $AllowStationaryEnemyRound) {
+                    throw (('enemy round completed without any coordinate ' +
+                        'change after {0} round(s); this gate did not exercise ' +
+                        'movement collision. Use -AllowStationaryEnemyRound ' +
+                        'only when the native checkpoint is known to wait.') -f
+                        $enemyGateRoundsObserved)
                 }
 
                 $playthroughEvidence = [ordered] @{
