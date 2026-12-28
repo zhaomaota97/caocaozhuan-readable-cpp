@@ -337,6 +337,22 @@ repeat story playback, enemy rounds or destination search:
   -EvidenceOutput verification\attack-checkpoint-runtime.json
 ```
 
+For a repeated gate, use the caching wrapper. It reruns when the executable,
+host library, image, checkpoint directory contents, runner or arguments change,
+and otherwise verifies the existing evidence receipt instead of starting the
+game again:
+
+```powershell
+.\tools\invoke-runtime-acceptance.ps1 `
+  -NativeDirectory <captured-native-directory> `
+  -LoadedBattleAttackOnly -LoadSlotIndex 0 `
+  -EvidenceOutput verification\attack-checkpoint-runtime.json
+```
+
+Pass `-NoCache` to force a fresh execution. The cache stores only a receipt and
+directory fingerprint under `build-win32`; it never rewrites the acceptance
+evidence.
+
 The direct attack gate intentionally requires an immediately adjacent native
 target. If the checkpoint is not attack-ready, it fails early rather than
 wandering through unrelated rounds. If a full playthrough fails, the same
