@@ -1120,6 +1120,16 @@ try {
                 $destinations += [pscustomobject] @{
                     X = [int] $destination.X
                     Y = [int] $destination.Y
+                    # Prefer cheaper probes around the mover. Distance from the
+                    # enemy is only a tie-breaker: trying four far-away cells
+                    # first made the native target loop reject every probe and
+                    # added tens of seconds to each full-playthrough action.
+                    Priority = [Math]::Max(
+                        1,
+                        [int] (([Math]::Abs(
+                            $destination.X - $UnitPosition.X) +
+                            [Math]::Abs(
+                                $destination.Y - $UnitPosition.Y)) / 0x30))
                     Score =
                         [Math]::Abs($destination.X - $TargetPosition.X) +
                         [Math]::Abs($destination.Y - $TargetPosition.Y)
@@ -1159,6 +1169,7 @@ try {
                     $destinations += [pscustomobject] @{
                         X = [int] $x
                         Y = [int] $y
+                        Priority = [Math]::Abs($dx) + [Math]::Abs($dy)
                         Score =
                             [Math]::Abs($x - $TargetPosition.X) +
                             [Math]::Abs($y - $TargetPosition.Y)
@@ -1171,7 +1182,7 @@ try {
         # valid movement range with only invalid probes.
         return @($destinations |
             Sort-Object X, Y -Unique |
-            Sort-Object Score, X, Y |
+            Sort-Object Priority, Score, X, Y |
             Select-Object -First 96)
     }
 

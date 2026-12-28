@@ -84,6 +84,54 @@ def exercise(evidence_name: str, directory: Path) -> dict[str, Any]:
     return load_evidence(directory, evidence_name).get("exercise", {})
 
 
+def playthrough_specifications(
+    directory: Path,
+) -> tuple[
+    dict[str, tuple[str, list[tuple[bool, str]]]],
+    dict[str, list[str]],
+]:
+    """Return full-playthrough gates found in the evidence set."""
+    specifications = {}
+    failures = {}
+    scenarios = {}
+    for path in sorted(directory.glob("*playthrough-runtime.json")):
+        try:
+            evidence = load_evidence(directory, path.name)
+            playthrough = evidence.get("playthrough")
+            if not isinstance(playthrough, dict):
+                raise ValueError("playthrough object is missing")
+            scenario = playthrough.get("scenario")
+            if not isinstance(scenario, int) or scenario < 0 or scenario >= 58:
+                raise ValueError("playthrough scenario index is invalid")
+        except (OSError, ValueError, json.JSONDecodeError) as error:
+            failures[path.name] = [str(error)]
+            continue
+
+        if scenario in scenarios:
+            failures.setdefault("playthrough-duplicates", []).append(
+                f"scenario {scenario} is covered by {scenarios[scenario]} and {path.name}"
+            )
+            continue
+        scenarios[scenario] = path.name
+        exercise_value = evidence.get("exercise", {})
+        predicates = [
+            (exercise_value.get("playthrough") is True, "playthrough exercise absent"),
+            (playthrough.get("terminalState") in (3, 5), "terminal battle state absent"),
+            (
+                isinstance(playthrough.get("attackCount"), int)
+                and playthrough["attackCount"] >= 1,
+                "playthrough contains no real attack",
+            ),
+            (
+                isinstance(playthrough.get("playerActions"), int)
+                and playthrough["playerActions"] >= 1,
+                "playthrough contains no player action",
+            ),
+        ]
+        specifications[f"playthrough-scenario-{scenario}"] = (path.name, predicates)
+    return specifications, failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--native-directory", type=Path, required=True)
@@ -197,6 +245,12 @@ def main() -> int:
             ],
         )
 
+    playthrough_gates, playthrough_failures = playthrough_specifications(
+        verification
+    )
+    specifications.update(playthrough_gates)
+    failures.update(playthrough_failures)
+
     for gate, (name, predicates) in specifications.items():
         summary, gate_failures = audit_gate(verification, name, predicates)
         gates[gate] = summary
@@ -263,8 +317,17 @@ def main() -> int:
         "campaign": {
             "stageMapResourceCount": len(stage_maps),
             "stageMapResources": stage_maps,
-            "fullyVerifiedPlaythroughCount": 0,
-            "completionClaim": False,
+            "fullyVerifiedPlaythroughCount": sum(
+                1
+                for gate, summary in gates.items()
+                if gate.startswith("playthrough-scenario-")
+                and summary.get("pass") is True
+            ),
+            "completionClaim": all(
+                gates.get(f"playthrough-scenario-{scenario}", {}).get("pass")
+                is True
+                for scenario in range(58)
+            ),
             "remainingScope": "complete story, objectives, battle AI, rendering, audio and transitions for every stage",
         },
     }
