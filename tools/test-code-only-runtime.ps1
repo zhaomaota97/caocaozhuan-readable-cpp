@@ -4593,6 +4593,8 @@ try {
             $playthroughTerminalState = $null
             $playthroughTerminalEvidence = $null
             $playthroughNoAliveEnemySince = $null
+            $lastPlaythroughTraceLength = -1
+            $playthroughTraceProgressAt = Get-Date
             $candidateWithoutRenderedPositionSince = $null
             $candidateHoverCount = 0
             $playthroughCheckpointEvidence = $null
@@ -5753,6 +5755,21 @@ try {
                         -Pattern 'battle-active-round enter'
                 }
                 $trace = Get-RuntimeTraceText
+                if ($trace.Length -ne $lastPlaythroughTraceLength) {
+                    $lastPlaythroughTraceLength = $trace.Length
+                    $playthroughTraceProgressAt = Get-Date
+                } elseif (((Get-Date) -
+                        $playthroughTraceProgressAt).TotalSeconds -ge 60) {
+                    throw (('battle produced no native trace progress for ' +
+                        'sixty seconds; attacks={0} actions={1} rounds={2} ' +
+                        'last-state={3}') -f $playthroughAttacks.Count,
+                        $playthroughActions, $playthroughRounds,
+                        $(if ($null -eq $playthroughTerminalState) {
+                            'none'
+                        } else {
+                            $playthroughTerminalState
+                        }))
+                }
                 $activeRoundCount = Get-CumulativeTraceMatchCount `
                     -TraceText $trace -Pattern 'battle-active-round enter'
                 if ($activeRoundCount -gt $lastActiveRoundCount) {
@@ -5858,23 +5875,46 @@ try {
                 }
                 if ($playthroughMessageDialogOpen -and
                         -not $playthroughActionMenuVisible) {
-                    # A defeated unit can publish a post-hit message after the
-                    # action-end/candidate checkpoint has already resumed. The
-                    # message is modal even though the map windows are still
-                    # alive; sending map input here blocks until the harness
-                    # times out, so acknowledge the dialog first.
-                    $dialoguePoint = Get-LatestStoryClickPoint
-                    if ($null -eq $dialoguePoint) {
-                        $dialoguePoint = [pscustomobject] @{
-                            X = 0x140
-                            Y = 0xDC
+                    if ($openReadableDialog.Template -eq 0x0117) {
+                        # DialogBoxParamA records resource 0x117 before all of
+                        # its child buttons are visible to desktop enumeration.
+                        # Clicking map/story coordinates during this interval
+                        # cancels the action, advances the phase, and makes the
+                        # acceptance driver reopen the same unit action forever.
+                        # Wait for the native controls that prove the menu is
+                        # ready instead of treating this modal as story text.
+                        $actionMenuDeadline = (Get-Date).AddSeconds(3)
+                        do {
+                            Start-Sleep -Milliseconds 50
+                            $windows = Get-GameWindows
+                            $playthroughActionMenuVisible = $windows -match
+                                'id=1287 class=Button .* visible=True'
+                        } while (-not $playthroughActionMenuVisible -and
+                            (Get-Date) -lt $actionMenuDeadline)
+                        if (-not $playthroughActionMenuVisible) {
+                            throw ('native action-menu resource 0x117 did not ' +
+                                'publish control 1287 within three seconds')
                         }
+                    } else {
+                        # A defeated unit can publish a post-hit message after
+                        # the action-end/candidate checkpoint has already
+                        # resumed. The message is modal even though the map
+                        # windows are still alive; sending map input here
+                        # blocks until the harness times out, so acknowledge
+                        # the dialog first.
+                        $dialoguePoint = Get-LatestStoryClickPoint
+                        if ($null -eq $dialoguePoint) {
+                            $dialoguePoint = [pscustomobject] @{
+                                X = 0x140
+                                Y = 0xDC
+                            }
+                        }
+                        Invoke-PlaythroughDialogueClick `
+                            -X $dialoguePoint.X -Y $dialoguePoint.Y
+                        ++$playthroughActions
+                        Start-Sleep -Milliseconds 250
+                        continue
                     }
-                    Invoke-PlaythroughDialogueClick `
-                        -X $dialoguePoint.X -Y $dialoguePoint.Y
-                    ++$playthroughActions
-                    Start-Sleep -Milliseconds 250
-                    continue
                 }
                 # Resource 0x117 is the unit action menu (cancel/attack/
                 # strategy/item/wait). It is not a unit-detail dialog. When its
