@@ -1988,13 +1988,32 @@ try {
         $attackDialoguesAcknowledged = 0
         $positions = Get-LatestRenderedUnitPositions
         $statuses = Get-LatestUnitStatuses
+        # Entering the action selector centres or scrolls the map. Render
+        # coordinates recorded before that camera change are stale screen
+        # positions; translate them by the attacker's observed screen delta
+        # instead of clicking where the target used to be.
+        $renderedUnitPosition = $positions[$Unit]
+        $cameraDeltaX = if ($null -ne $renderedUnitPosition) {
+            [int] $renderedUnitPosition.X - [int] $UnitX
+        } else {
+            0
+        }
+        $cameraDeltaY = if ($null -ne $renderedUnitPosition) {
+            [int] $renderedUnitPosition.Y - [int] $UnitY
+        } else {
+            0
+        }
         $targets = @($enemyUnits | Where-Object {
             -not $script:playthroughDefeatedEnemies.Contains([int] $_) -and
                 $positions.ContainsKey($_) -and
                 (-not $statuses.ContainsKey($_) -or
                     $statuses[$_].Hp -gt 0)
         } | ForEach-Object {
-            $targetPosition = $positions[$_]
+            $rawTargetPosition = $positions[$_]
+            $targetPosition = [pscustomobject] @{
+                X = [int] $rawTargetPosition.X - $cameraDeltaX
+                Y = [int] $rawTargetPosition.Y - $cameraDeltaY
+            }
             [pscustomobject] @{
                 Unit = $_
                 X = $targetPosition.X
@@ -4582,6 +4601,26 @@ try {
                 $fastDestinations = @(
                     [pscustomobject] @{
                         X = $fastAttackPair.UnitX
+                        Y = $fastAttackPair.UnitY
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.TargetX
+                        Y = $fastAttackPair.TargetY - 0x30
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.TargetX
+                        Y = $fastAttackPair.TargetY + 0x30
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.TargetX - 0x30
+                        Y = $fastAttackPair.TargetY
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.TargetX + 0x30
+                        Y = $fastAttackPair.TargetY
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.UnitX
                         Y = $fastAttackPair.UnitY - 0x30
                     },
                     [pscustomobject] @{
@@ -4599,15 +4638,22 @@ try {
                         $_.X -ge 0x60 -and $_.Y -ge 0x98 -and
                             $_.X -lt ($fastClient.Width - 0x60) -and
                             $_.Y -lt ($fastClient.Height - 0x60) -and
-                            $fastOccupied -notcontains
-                                ('{0},{1}' -f $_.X, $_.Y)
+                            ($fastOccupied -notcontains
+                                ('{0},{1}' -f $_.X, $_.Y) -or
+                                ([int] $_.X -eq [int] $fastAttackPair.UnitX -and
+                                    [int] $_.Y -eq
+                                        [int] $fastAttackPair.UnitY))
                     }
                 $fastMoved = $false
                 foreach ($fastDestination in $fastDestinations) {
                     $fastMoveResult = Invoke-PlaythroughDestination `
                         -X $fastDestination.X `
                         -Y $fastDestination.Y `
-                        -Unit $fastAttackPair.Unit
+                        -Unit $fastAttackPair.Unit `
+                        -AllowSelfCell:([int] $fastDestination.X -eq
+                            [int] $fastAttackPair.UnitX -and
+                            [int] $fastDestination.Y -eq
+                            [int] $fastAttackPair.UnitY)
                     if ($null -eq $fastMoveResult) {
                         throw 'loaded attack movement was interrupted by a dialog'
                     }
@@ -4656,6 +4702,7 @@ try {
                         targetY = $fastAttack.Y
                         hpBefore = $fastAttack.Before
                         hpAfter = $fastAttack.After
+                        settlementSeconds = $fastAttack.SettlementSeconds
                     }
                     inputRestored = $true
                     startedAtUtc =
@@ -6429,6 +6476,7 @@ try {
                         targetY = $attack.Y
                         hpBefore = $attack.Before
                         hpAfter = $attack.After
+                        settlementSeconds = $attack.SettlementSeconds
                     }
                     inputRestored = $true
                     startedAtUtc =
@@ -6537,6 +6585,7 @@ try {
                             targetY = $_.Y
                             hpBefore = $_.Before
                             hpAfter = $_.After
+                            settlementSeconds = $_.SettlementSeconds
                         }
                     })
                     unitStatuses = $finalStatusEvidence
@@ -6583,6 +6632,7 @@ try {
                         targetY = $_.Y
                         hpBefore = $_.Before
                         hpAfter = $_.After
+                        settlementSeconds = $_.SettlementSeconds
                     }
                 })
                 remainingRenderedEnemies = @($remainingEnemies)
