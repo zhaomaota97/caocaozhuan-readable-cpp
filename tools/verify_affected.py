@@ -10,6 +10,7 @@ running the same verification twice does not rebuild or relaunch native code.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -23,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build-win32"
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
-CACHE_SCHEMA = 2
+CACHE_SCHEMA = 3
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -72,6 +73,21 @@ def call(
     if result.returncode:
         raise RuntimeError(f"command failed ({result.returncode})")
     return result
+
+
+def call_captured(
+    command: list[str], timeout: int = 900
+) -> subprocess.CompletedProcess[str]:
+    """Run a focused differential without interleaving its process output."""
+    return subprocess.run(
+        command,
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        timeout=timeout,
+    )
 
 
 def text(command: list[str]) -> str:
@@ -507,6 +523,47 @@ def build_affected(
     )
 
 
+def run_differential(
+    runner: Path,
+    stem: str,
+    probe: Path,
+    executable: Path,
+    native: Path,
+    evidence: Path,
+) -> dict[str, object]:
+    start = time.monotonic()
+    result = call_captured(
+        [
+            sys.executable,
+            str(runner),
+            "--exe",
+            str(executable),
+            "--working-directory",
+            str(native),
+            "--cxx-probe",
+            str(probe),
+            "--output",
+            str(evidence),
+        ]
+    )
+    if result.returncode:
+        output = "\n".join(
+            value.rstrip()
+            for value in (result.stdout, result.stderr)
+            if value
+        )
+        raise RuntimeError(
+            f"differential {stem} failed ({result.returncode})\n{output}"
+        )
+    return {
+        "suite": stem,
+        "evidence": evidence.relative_to(ROOT).as_posix(),
+        "elapsedSeconds": round(time.monotonic() - start, 3),
+        "stdout": result.stdout,
+        "stderr": result.stderr,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base")
@@ -520,6 +577,12 @@ def main() -> int:
     parser.add_argument("--native-directory", type=Path, default=NATIVE)
     parser.add_argument("--executable", type=Path)
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument(
+        "--differential-jobs",
+        type=int,
+        default=4,
+        help="maximum independent native differentials to run in parallel",
+    )
     parser.add_argument("--include-product", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-cache", action="store_true")
@@ -593,8 +656,7 @@ def main() -> int:
             900,
         )
 
-    differentials = []
-    differential_evidence: list[str] = []
+    differential_jobs = []
     for runner in plan.differentials:
         stem = runner.stem.removeprefix("run_").removesuffix(
             "_differential"
@@ -611,35 +673,43 @@ def main() -> int:
             / "affected-differentials"
             / f"{stem}-differential.json"
         )
-        start = time.monotonic()
-        call(
-            [
-                sys.executable,
-                str(runner),
-                "--exe",
-                str(executable),
-                "--working-directory",
-                str(native),
-                "--cxx-probe",
-                str(probe),
-                "--output",
-                str(evidence),
-            ]
-        )
-        relative_evidence = evidence.relative_to(ROOT).as_posix()
-        differential_evidence.append(relative_evidence)
-        differentials.append(
-            {
-                "suite": stem,
-                "evidence": relative_evidence,
-                "elapsedSeconds": round(
-                    time.monotonic() - start, 3
-                ),
-            }
-        )
+        differential_jobs.append((runner, stem, probe, evidence))
+
+    differentials = []
+    parallel_jobs = max(1, min(args.differential_jobs, len(differential_jobs)))
+    with ThreadPoolExecutor(max_workers=parallel_jobs) as executor:
+        pending = {
+            executor.submit(
+                run_differential,
+                runner,
+                stem,
+                probe,
+                executable,
+                native,
+                evidence,
+            ): stem
+            for runner, stem, probe, evidence in differential_jobs
+        }
+        for future in as_completed(pending):
+            result = future.result()
+            stdout = str(result.pop("stdout", ""))
+            stderr = str(result.pop("stderr", ""))
+            if stdout:
+                print(stdout, end="" if stdout.endswith("\n") else "\n")
+            if stderr:
+                print(
+                    stderr,
+                    end="" if stderr.endswith("\n") else "\n",
+                    file=sys.stderr,
+                )
+            differentials.append(result)
+    differentials.sort(key=lambda item: str(item["suite"]))
+    differential_evidence = [
+        str(item["evidence"]) for item in differentials
+    ]
 
     summary = {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "suite": "affected-change-verification",
         "verificationMode": (
             "release" if args.include_product else "fast-affected"
@@ -652,6 +722,7 @@ def main() -> int:
         ),
         "tests": plan.tests,
         "differentials": differentials,
+        "differentialJobs": parallel_jobs,
         "buildTargets": plan.build_targets,
         "productBuilt": args.include_product,
         "uncoveredSourceChanges": plan.uncovered,
