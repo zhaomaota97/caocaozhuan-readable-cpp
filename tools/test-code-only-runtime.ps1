@@ -14,6 +14,8 @@ param(
     [switch] $ExerciseMovementCancel,
     [switch] $ExercisePlaythrough,
     [switch] $CaptureBattleCheckpoint,
+    [switch] $CaptureEnemyMovementCheckpoint,
+    [switch] $CaptureEnemyMovementCheckpointOnly,
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
@@ -131,6 +133,15 @@ if ($CaptureBattleCheckpoint -and -not (
         $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
     throw 'CaptureBattleCheckpoint requires a battle playthrough gate'
 }
+if ($CaptureEnemyMovementCheckpoint -and -not (
+        $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
+    throw 'CaptureEnemyMovementCheckpoint requires a battle playthrough gate'
+}
+if ($CaptureEnemyMovementCheckpointOnly -and
+        -not $CaptureEnemyMovementCheckpoint) {
+    throw ('CaptureEnemyMovementCheckpointOnly requires ' +
+        'CaptureEnemyMovementCheckpoint')
+}
 if ($ExerciseLoadedBattle -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
         $ExerciseMovement -or $ExerciseMovementCancel -or
@@ -151,7 +162,8 @@ if ($ExerciseApplicationMenuExtensions -and (
         $ExerciseLoadProgressDialog -or $ExerciseLoadGame)) {
     throw 'ExerciseApplicationMenuExtensions is a separate title-menu acceptance gate'
 }
-if ($ExerciseSaveGame -or $CaptureBattleCheckpoint) {
+if ($ExerciseSaveGame -or $CaptureBattleCheckpoint -or
+        $CaptureEnemyMovementCheckpoint) {
     $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
     $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
     [void] (New-Item -ItemType Directory -Path $sandboxBase -Force)
@@ -186,6 +198,8 @@ $applicationMenuExtensionsExercised = $false
 $applicationMenuExtensionEvidence = $null
 $playthroughEvidence = $null
 $battleCheckpointEvidence = $null
+$enemyMovementCheckpointEvidence = $null
+$enemyMovementCheckpointCaptured = $false
 $loadedCheckpointEvidence = $null
 $script:playthroughDialogInterrupted = $false
 
@@ -2043,6 +2057,32 @@ try {
                     -RequireHoverCompletion
                 ++$postActionDialogueClicks
                 $lastDialogueClickAt = $lastHoverWait
+                Start-Sleep -Milliseconds 250
+            }
+            $postActionDialogBegins = Get-CumulativeTraceMatchCount `
+                -TraceText $postActionTrace `
+                -Pattern 'readable-dialog-box begin '
+            $postActionDialogEnds = Get-CumulativeTraceMatchCount `
+                -TraceText $postActionTrace `
+                -Pattern 'readable-dialog-box end '
+            $postActionMenuVisible = $windows -match
+                'id=1287 class=Button .* visible=True'
+            if ($postActionDialogBegins -gt $postActionDialogEnds -and
+                    -not $postActionMenuVisible) {
+                if ($postActionDialogueClicks -ge 12) {
+                    throw ('post-hit native dialog did not close after ' +
+                        'twelve acknowledgements: unit={0}' -f $Unit)
+                }
+                $dialoguePoint = Get-LatestStoryClickPoint
+                if ($null -eq $dialoguePoint) {
+                    $dialoguePoint = [pscustomobject] @{
+                        X = 0x140
+                        Y = 0xDC
+                    }
+                }
+                Invoke-PlaythroughDialogueClick `
+                    -X $dialoguePoint.X -Y $dialoguePoint.Y
+                ++$postActionDialogueClicks
                 Start-Sleep -Milliseconds 250
             }
             if ($actionEnded) {
@@ -3974,6 +4014,9 @@ try {
             $playthroughTerminalEvidence = $null
             $playthroughNoAliveEnemySince = $null
             $candidateWithoutRenderedPositionSince = $null
+            $candidateHoverCount = 0
+            $captureEnemyRoundEndedForActive = -1
+            $captureEnemyRoundsEnded = 0
             $unit = 0
             $enemyUnits = @(35..48)
             $objectiveUnitSlots = @($ObjectiveUnits |
@@ -4084,6 +4127,33 @@ try {
                     $readyTimeout, ($diagnosticLines -join ' | '))
             }
             Write-Output 'runtime checkpoint: battle input phase reached'
+
+            if ($ExerciseLoadedBattle) {
+                $loadedSideEntries = @(
+                    Get-LatestBattleSideUnitSnapshot -Boundary end)
+                if ($loadedSideEntries.Count -eq 0) {
+                    $loadedSideEntries = @(
+                        Get-LatestBattleSideUnitSnapshot -Boundary begin)
+                }
+                $detectedEnemyUnits = @($loadedSideEntries |
+                    Where-Object { [int] $_.Unit -ge 35 } |
+                    ForEach-Object { [int] $_.Unit } |
+                    Sort-Object -Unique)
+                if ($detectedEnemyUnits.Count -eq 0) {
+                    $loadedRenderedPositions =
+                        Get-LatestRenderedUnitPositions
+                    $detectedEnemyUnits = @(
+                        $loadedRenderedPositions.Keys |
+                            Where-Object { [int] $_ -ge 35 } |
+                            ForEach-Object { [int] $_ } |
+                            Sort-Object -Unique)
+                }
+                if ($detectedEnemyUnits.Count -gt 0) {
+                    $enemyUnits = $detectedEnemyUnits
+                    Write-Output (('runtime checkpoint: detected enemy ' +
+                        'units {0}') -f ($enemyUnits -join ','))
+                }
+            }
 
             if ($CaptureBattleCheckpoint) {
                 $battleCheckpointEvidence =
@@ -4869,6 +4939,34 @@ try {
                     break
                 }
 
+                if ($CaptureEnemyMovementCheckpointOnly -and
+                        $playthroughActions -gt 0 -and
+                        $captureEnemyRoundsEnded -lt 8 -and
+                        $lastActiveRoundCount -ne
+                            $captureEnemyRoundEndedForActive) {
+                    $captureWindows = Get-GameWindows
+                    $captureTrace = Get-RuntimeTraceText
+                    $captureDialogBegins = Get-CumulativeTraceMatchCount `
+                        -TraceText $captureTrace `
+                        -Pattern 'readable-dialog-box begin '
+                    $captureDialogEnds = Get-CumulativeTraceMatchCount `
+                        -TraceText $captureTrace `
+                        -Pattern 'readable-dialog-box end '
+                    if ($captureWindows -notmatch
+                            'id=1287 class=Button .* visible=True' -and
+                            $captureDialogBegins -le $captureDialogEnds -and
+                            (Invoke-PlaythroughEndFriendlyRound)) {
+                        $captureEnemyRoundEndedForActive =
+                            $lastActiveRoundCount
+                        ++$captureEnemyRoundsEnded
+                        ++$playthroughActions
+                        Write-Output ('enemy movement capture: ended ' +
+                            'friendly round after the first action')
+                        Start-Sleep -Milliseconds 250
+                        continue
+                    }
+                }
+
                 # Scripted events can interrupt any quiet point in the battle
                 # loop, including map redraws before active candidates are
                 # published. An open native hover wait owns input; acknowledge
@@ -5165,6 +5263,43 @@ try {
                 $lastCycleBegin = $trace.LastIndexOf(
                     'battle-phase-cycle begin caller=',
                     [StringComparison]::Ordinal)
+                if ($CaptureEnemyMovementCheckpoint -and
+                        -not $enemyMovementCheckpointCaptured -and
+                        $cycleBegins -le $cycleEnds) {
+                    $enemyBeginEntries =
+                        @(Get-LatestBattleSideUnitSnapshot -Boundary begin)
+                    $enemyEndEntries =
+                        @(Get-LatestBattleSideUnitSnapshot -Boundary end)
+                    if ($enemyBeginEntries.Count -gt 0 -and
+                            $enemyEndEntries.Count -gt 0) {
+                        $enemyBeginPositions = @{}
+                        foreach ($entry in $enemyBeginEntries) {
+                            $enemyBeginPositions[$entry.Unit] = $entry
+                        }
+                        $movedEnemyUnits = @($enemyEndEntries |
+                            Where-Object {
+                                $enemyBeginPositions.ContainsKey($_.Unit) -and
+                                    ($enemyBeginPositions[$_.Unit].X -ne
+                                        $_.X -or
+                                        $enemyBeginPositions[$_.Unit].Y -ne
+                                        $_.Y)
+                            } | ForEach-Object Unit | Sort-Object)
+                        if ($movedEnemyUnits.Count -gt 0) {
+                            $enemyMovementCheckpointEvidence =
+                                Save-PlaythroughBattleCheckpoint -SlotIndex 0
+                            $enemyMovementCheckpointEvidence.movedEnemyUnits =
+                                @($movedEnemyUnits)
+                            $enemyMovementCheckpointCaptured = $true
+                            Write-Output (('enemy movement checkpoint: ' +
+                                'moved={0} native-directory={1}') -f
+                                ($movedEnemyUnits -join ','),
+                                $enemyMovementCheckpointEvidence.nativeDirectory)
+                            if ($CaptureEnemyMovementCheckpointOnly) {
+                                break
+                            }
+                        }
+                    }
+                }
                 if ($cycleBegins -gt $cycleEnds -and
                         $lastCycleBegin -gt $lastActive) {
                     ++$playthroughRounds
@@ -5317,6 +5452,40 @@ try {
                         Count -gt 0
                     if ($nativeCandidates.Count -gt 0 -and
                             -not $candidateHasRenderedPosition) {
+                        $candidateCells = @(
+                            Get-PlaythroughActiveUnitCells |
+                                Where-Object {
+                                    $nativeCandidates -contains
+                                        [int] $_.Unit
+                                })
+                        $candidateTransform =
+                            Get-LatestMapCursorTransform
+                        if ($candidateCells.Count -gt 0 -and
+                                $null -ne $candidateTransform) {
+                            $candidateCell = $candidateCells[0]
+                            $candidatePoint = Convert-MapCellToClientPoint `
+                                -X $candidateCell.X -Y $candidateCell.Y `
+                                -Transform $candidateTransform -Center
+                            $candidatePacked =
+                                (($candidatePoint.Y -band 0xffff) -shl 16) -bor
+                                    ($candidatePoint.X -band 0xffff)
+                            $candidateHoverLines = @(& $controlInvoker `
+                                -ProcessId $gameProcessId `
+                                -DesktopName $desktopName `
+                                -ControlId 0 `
+                                -WindowMatchControlId 113 `
+                                -Message 0x0200 `
+                                -LParam $candidatePacked `
+                                -MoveCursor `
+                                -Post `
+                                -Activate)
+                            if ($candidateHoverLines |
+                                    Where-Object { "$_" -eq 'sent' }) {
+                                ++$candidateHoverCount
+                                Start-Sleep -Milliseconds 100
+                                continue
+                            }
+                        }
                         if ($null -eq $candidateWithoutRenderedPositionSince) {
                             $candidateWithoutRenderedPositionSince = Get-Date
                         } elseif (((Get-Date) -
@@ -5391,10 +5560,20 @@ try {
                     throw ('unit activation did not enter native target ' +
                         'selection for unit={0}' -f $unit)
                 }
+                # Range and budget diagnostics are emitted after the target
+                # selector becomes ready. Let that native turn publish them
+                # before deciding that the movement budget is unknown.
+                Start-Sleep -Milliseconds 200
                 $rangeMatches = [regex]::Matches(
                     (Get-RuntimeTraceText),
                     ('(?m)^range-start unit={0} .*? budget=(?<budget>\d+)' -f
                         [int] $unit))
+                if ($rangeMatches.Count -eq 0) {
+                    $rangeMatches = [regex]::Matches(
+                        (Get-RuntimeTraceText),
+                        ('(?m)^action-target-selection record={0} ' +
+                            '.*? budget=(?<budget>\d+)' -f [int] $unit))
+                }
                 $movementBudget = if ($rangeMatches.Count -gt 0) {
                     [int] $rangeMatches[$rangeMatches.Count - 1].
                         Groups['budget'].Value
@@ -5446,11 +5625,34 @@ try {
                     -not $script:playthroughRejectedDestinations.ContainsKey(
                         ('{0},{1}' -f $_.X, $_.Y))
                 })
+                if ($movementBudget -gt 0) {
+                    # Movement cost is at least one per orthogonal cell. Do not
+                    # spend seconds probing target-ordered cells that cannot
+                    # possibly be inside this unit's movement budget.
+                    $maximumPixelDistance =
+                        ($movementBudget + 1) * 0x30
+                    $destinations = @($destinations | Where-Object {
+                        ([Math]::Abs($_.X - $unitPosition.X) +
+                            [Math]::Abs($_.Y - $unitPosition.Y)) -le
+                                $maximumPixelDistance
+                    } | Sort-Object {
+                        [Math]::Abs($_.X - $unitPosition.X) +
+                            [Math]::Abs($_.Y - $unitPosition.Y)
+                    })
+                }
+                # Target-ordered candidates can start beyond the current
+                # selector's reachable set and waste several seconds per cell.
+                # Probe the nearest candidates to the unit first, then retain
+                # the target score as a deterministic tie-breaker.
+                $destinations = @($destinations | Sort-Object `
+                    { [Math]::Abs($_.X - $unitPosition.X) +
+                        [Math]::Abs($_.Y - $unitPosition.Y) }, Score, X, Y)
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
-                    'target={3} target-pos={4},{5} destinations={6}') -f
+                    'target={3} target-pos={4},{5} destinations={6} ' +
+                    'budget={7}') -f
                     $unit, $unitPosition.X, $unitPosition.Y, $targetUnit,
                     $targetPosition.X, $targetPosition.Y,
-                    $destinations.Count)
+                    $destinations.Count, $movementBudget)
                 if ($destinations.Count -gt 0) {
                     $previewDestinations = @($destinations |
                         Select-Object -First 6 |
@@ -5543,6 +5745,26 @@ try {
                 Start-Sleep -Milliseconds 400
             }
 
+            if ($enemyMovementCheckpointCaptured -and
+                    $CaptureEnemyMovementCheckpointOnly) {
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'enemy-movement'
+                    enemyMovementCheckpoint =
+                        $enemyMovementCheckpointEvidence
+                    roundTransitions = $playthroughRounds
+                    playerActions = $playthroughActions
+                    attackCount = $playthroughAttacks.Count
+                    startedAtUtc =
+                        $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('enemy movement capture checkpoint: ' +
+                    'rounds={0} actions={1} attacks={2}') -f
+                    $playthroughRounds, $playthroughActions,
+                    $playthroughAttacks.Count)
+            } else {
             if ($null -eq $playthroughTerminalState) {
                 throw ('first scenario did not reach a native victory/failure ' +
                     'terminal state within {0} seconds; attacks={1} actions={2}' -f
@@ -5613,12 +5835,15 @@ try {
                 })
                 remainingRenderedEnemies = @($remainingEnemies)
                 battleCheckpoint = $battleCheckpointEvidence
+                enemyMovementCheckpoint =
+                    $enemyMovementCheckpointEvidence
                 startedAtUtc = $playthroughStarted.ToUniversalTime().ToString('o')
                 finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
             }
             Write-Output (('scenario playthrough checkpoint: state={0} ' +
                 'attacks={1} actions={2}') -f $playthroughTerminalState,
                 $playthroughAttacks.Count, $playthroughActions)
+            }
             }
         } elseif ($ExerciseUnitAction) {
             $unitActionWindows = Get-GameWindows
@@ -7351,6 +7576,9 @@ try {
                 loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
                 loadedBattleEnemyRoundOverlapOnly = [bool] $LoadedBattleEnemyRoundOverlapOnly
                 loadedBattleEnemyRoundSweep = [bool] $LoadedBattleEnemyRoundSweep
+                captureEnemyMovementCheckpoint = [bool] $CaptureEnemyMovementCheckpoint
+                captureEnemyMovementCheckpointOnly =
+                    [bool] $CaptureEnemyMovementCheckpointOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement
@@ -7371,6 +7599,7 @@ try {
             playthrough = $playthroughEvidence
             loadedCheckpoint = $loadedCheckpointEvidence
             battleCheckpoint = $battleCheckpointEvidence
+            enemyMovementCheckpoint = $enemyMovementCheckpointEvidence
             audioRequests = $audioRequestEvidence
             storyClickLimit = $StoryClicks
             muteEnforced = $true
