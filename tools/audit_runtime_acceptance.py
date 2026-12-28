@@ -130,10 +130,10 @@ def playthrough_specifications(
             ),
         ]
         predicates.extend([
-            (playthrough.get('terminalState') == 5, 'native battle victory absent'),
             (
-                playthrough.get('terminalEvent') != 'limit-terminal',
-                'round-limit failure was reported as victory',
+                playthrough.get('terminalState') == 5
+                and playthrough.get('terminalEvent') == 'state-five-return',
+                'native state-five battle return absent',
             ),
             (
                 isinstance(playthrough.get('objectiveUnits'), list)

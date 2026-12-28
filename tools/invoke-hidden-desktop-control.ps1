@@ -14,17 +14,27 @@ param(
     [int] $ClickHoldMilliseconds = 150,
     [switch] $Post,
     [switch] $Activate,
+    [switch] $Focus,
+    [switch] $GetActive,
     [switch] $MoveCursor,
     [switch] $LeftClick,
+    [switch] $MoveBeforeClick,
+    [switch] $PostMoveBeforeClick,
+    [ValidateRange(0, 2000)]
+    [int] $MoveBeforeClickDelayMilliseconds = 0,
+    [switch] $PhysicalClick,
+    [switch] $DoubleClick,
     [switch] $PrintResult,
     [switch] $AllowMissing,
     [string] $ResultFile,
+    [switch] $Embedded,
     [switch] $Worker
 )
 
 $ErrorActionPreference = 'Stop'
 
 if ($Worker) {
+    if (-not ('DesktopControlSender' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Collections.Generic;
@@ -69,6 +79,9 @@ public static class DesktopControlSender {
     [DllImport("user32.dll")]
     private static extern IntPtr GetAncestor(IntPtr window, uint flags);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetActiveWindow();
+
     [StructLayout(LayoutKind.Sequential)]
     private struct Point {
         public int X;
@@ -82,6 +95,10 @@ public static class DesktopControlSender {
     [DllImport("user32.dll")]
     private static extern bool SetCursorPos(int x, int y);
 
+    [DllImport("user32.dll")]
+    private static extern void mouse_event(
+        uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
+
     private static void Activate(IntPtr window) {
         var root = GetAncestor(window, 2);
         if (root != IntPtr.Zero) window = root;
@@ -94,6 +111,20 @@ public static class DesktopControlSender {
             BringWindowToTop(window);
             SetForegroundWindow(window);
             SetActiveWindow(window);
+            SetFocus(window);
+        } finally {
+            if (attached) AttachThreadInput(
+                targetThread, currentThread, false);
+        }
+    }
+
+    private static void Focus(IntPtr window) {
+        uint processId;
+        uint targetThread = GetWindowThreadProcessId(window, out processId);
+        uint currentThread = GetCurrentThreadId();
+        bool attached = targetThread != 0 && targetThread != currentThread &&
+            AttachThreadInput(targetThread, currentThread, true);
+        try {
             SetFocus(window);
         } finally {
             if (attached) AttachThreadInput(
@@ -124,11 +155,12 @@ public static class DesktopControlSender {
         uint processId, int controlId, int windowMatchControlId, uint message,
         ulong windowHandle,
         UIntPtr wParam, IntPtr lParam, uint timeout, bool post,
-        bool activate, bool moveCursor, bool printResult) {
+        bool activate, bool focus, bool moveCursor, bool printResult) {
         var controls = FindControls(
             processId, controlId, windowMatchControlId, windowHandle);
         if (controls.Count == 0) return "control-not-found";
         if (activate) Activate(controls[0]);
+        if (focus) Focus(controls[0]);
         if (moveCursor) {
             PositionCursor(controls[0], lParam);
             System.Threading.Thread.Sleep(20);
@@ -154,7 +186,9 @@ public static class DesktopControlSender {
         uint processId, int controlId, int windowMatchControlId,
         ulong windowHandle,
         IntPtr lParam, uint timeout, bool post, bool activate,
-        bool moveCursor, uint clickHoldMilliseconds) {
+        bool moveCursor, bool moveBeforeClick, bool postMoveBeforeClick,
+        uint moveBeforeClickDelayMilliseconds,
+        uint clickHoldMilliseconds) {
         var controls = FindControls(
             processId, controlId, windowMatchControlId, windowHandle);
         if (controls.Count == 0) return "control-not-found";
@@ -162,6 +196,22 @@ public static class DesktopControlSender {
         if (activate) Activate(window);
         if (moveCursor) PositionCursor(window, lParam);
         if (moveCursor) RecordCursor(window, lParam, true);
+        if (moveBeforeClick) {
+            if (postMoveBeforeClick) {
+                if (!PostMessage(window, 0x0200U, UIntPtr.Zero, lParam))
+                    return "send-failed";
+            } else {
+                UIntPtr moveResult;
+                IntPtr moved = SendMessageTimeout(
+                    window, 0x0200U, UIntPtr.Zero, lParam,
+                    SMTO_ABORTIFHUNG, timeout, out moveResult);
+                if (moved == IntPtr.Zero) return "send-failed";
+            }
+            if (moveBeforeClickDelayMilliseconds > 0) {
+                System.Threading.Thread.Sleep(
+                    (int) moveBeforeClickDelayMilliseconds);
+            }
+        }
         System.Threading.Thread.Sleep(20);
         if (post) {
             if (!PostMessage(window, 0x0201U, new UIntPtr(1), lParam))
@@ -180,6 +230,57 @@ public static class DesktopControlSender {
             window, 0x0202U, UIntPtr.Zero, lParam,
             SMTO_ABORTIFHUNG, timeout, out sendResult);
         return sent == IntPtr.Zero ? "send-failed" : "sent";
+    }
+
+    public static string PhysicalClick(
+        uint processId, int controlId, int windowMatchControlId,
+        ulong windowHandle, IntPtr lParam, uint timeout,
+        bool doubleClick) {
+        var controls = FindControls(
+            processId, controlId, windowMatchControlId, windowHandle);
+        if (controls.Count == 0) return "control-not-found";
+        var window = controls[0];
+        Activate(window);
+        var packed = lParam.ToInt64();
+        var point = new Point {
+            X = (short) (packed & 0xffff),
+            Y = (short) ((packed >> 16) & 0xffff),
+        };
+        if (!ClientToScreen(window, ref point)) return "screen-map-failed";
+        if (!SetCursorPos(point.X, point.Y)) return "cursor-move-failed";
+        System.Threading.Thread.Sleep(60);
+        mouse_event(0x0002U, 0, 0, 0, UIntPtr.Zero);
+        System.Threading.Thread.Sleep(45);
+        mouse_event(0x0004U, 0, 0, 0, UIntPtr.Zero);
+        if (doubleClick) {
+            System.Threading.Thread.Sleep(80);
+            mouse_event(0x0002U, 0, 0, 0, UIntPtr.Zero);
+            System.Threading.Thread.Sleep(45);
+            mouse_event(0x0004U, 0, 0, 0, UIntPtr.Zero);
+        }
+        return doubleClick ? "double-clicked" : "clicked";
+    }
+
+    public static string ActiveWindow(
+        uint processId, int controlId, bool activate) {
+        var controls = FindControls(processId, controlId, -1, 0);
+        if (controls.Count == 0) return "control-not-found";
+        var window = controls[0];
+        var root = GetAncestor(window, 2);
+        if (activate) Activate(window);
+        uint process;
+        uint targetThread = GetWindowThreadProcessId(root, out process);
+        uint currentThread = GetCurrentThreadId();
+        bool attached = targetThread != 0 && targetThread != currentThread &&
+            AttachThreadInput(targetThread, currentThread, true);
+        try {
+            return String.Format(
+                "active={0:X} root={1:X}",
+                GetActiveWindow().ToInt64(), root.ToInt64());
+        } finally {
+            if (attached) AttachThreadInput(
+                targetThread, currentThread, false);
+        }
     }
 
     private static List<IntPtr> FindControls(
@@ -250,14 +351,26 @@ public static class DesktopControlSender {
     }
 }
 '@
+    }
     $activateRequested = $Activate.IsPresent -or
         $env:CAOCAO_CONTROL_ACTIVATE -eq '1'
-    if ($LeftClick) {
+    if ($GetActive) {
+        $workerResult = [DesktopControlSender]::ActiveWindow(
+            [uint32] $ProcessId, $ControlId, $activateRequested)
+    } elseif ($PhysicalClick) {
+        $workerResult = [DesktopControlSender]::PhysicalClick(
+            [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
+            $WindowHandle, [IntPtr] $LParam,
+            [uint32] $TimeoutMilliseconds, $DoubleClick.IsPresent)
+    } elseif ($LeftClick) {
         $workerResult = [DesktopControlSender]::Click(
             [uint32] $ProcessId, $ControlId, $WindowMatchControlId,
             $WindowHandle,
             [IntPtr] $LParam, [uint32] $TimeoutMilliseconds,
             $Post.IsPresent, $activateRequested, $MoveCursor.IsPresent,
+            $MoveBeforeClick.IsPresent,
+            $PostMoveBeforeClick.IsPresent,
+            [uint32] $MoveBeforeClickDelayMilliseconds,
             [uint32] $ClickHoldMilliseconds)
     } else {
         $workerResult = [DesktopControlSender]::Send(
@@ -266,12 +379,16 @@ public static class DesktopControlSender {
             $WindowHandle,
             [UIntPtr] $WParam, [IntPtr] $LParam,
             [uint32] $TimeoutMilliseconds, $Post.IsPresent, $activateRequested,
+            $Focus.IsPresent,
             $MoveCursor.IsPresent, $PrintResult.IsPresent)
     }
     if (-not [string]::IsNullOrEmpty($ResultFile)) {
         [System.IO.File]::WriteAllText(
             $ResultFile, $workerResult,
             [System.Text.UTF8Encoding]::new($false))
+    }
+    if ($Embedded) {
+        return $workerResult
     }
     Write-Output $workerResult
     $failed = $workerResult -match 'control-not-found|send-failed|process-open-failed|allocation-failed|write-failed|read-failed'
@@ -288,6 +405,84 @@ if ([string]::IsNullOrEmpty($DesktopName)) {
 if (-not (Get-Process -Id $ProcessId -ErrorAction SilentlyContinue)) {
     throw 'target process is not running'
 }
+
+$persistentPipeName = $env:CAOCAO_CONTROL_PIPE
+if (-not [string]::IsNullOrWhiteSpace($persistentPipeName)) {
+    if (-not [string]::IsNullOrEmpty($ResultFile)) {
+        Remove-Item -LiteralPath $ResultFile -Force -ErrorAction SilentlyContinue
+    }
+    $request = [ordered] @{
+        ProcessId = $ProcessId
+        ControlId = $ControlId
+        WindowMatchControlId = $WindowMatchControlId
+        WindowHandle = $WindowHandle
+        Message = $Message
+        WParam = $WParam
+        LParam = $LParam
+        TimeoutMilliseconds = $TimeoutMilliseconds
+        ClickHoldMilliseconds = $ClickHoldMilliseconds
+        MoveBeforeClickDelayMilliseconds =
+            $MoveBeforeClickDelayMilliseconds
+        Post = $Post.IsPresent
+        Activate = ($Activate.IsPresent -or
+            $env:CAOCAO_CONTROL_ACTIVATE -eq '1')
+        Focus = $Focus.IsPresent
+        GetActive = $GetActive.IsPresent
+        MoveCursor = $MoveCursor.IsPresent
+        LeftClick = $LeftClick.IsPresent
+        MoveBeforeClick = $MoveBeforeClick.IsPresent
+        PostMoveBeforeClick = $PostMoveBeforeClick.IsPresent
+        PhysicalClick = $PhysicalClick.IsPresent
+        DoubleClick = $DoubleClick.IsPresent
+        PrintResult = $PrintResult.IsPresent
+        AllowMissing = $AllowMissing.IsPresent
+        ResultFile = $ResultFile
+    }
+    $client = [IO.Pipes.NamedPipeClientStream]::new(
+        '.', $persistentPipeName,
+        [IO.Pipes.PipeDirection]::InOut,
+        [IO.Pipes.PipeOptions]::None)
+    try {
+        $client.Connect($TimeoutMilliseconds)
+        $writer = [IO.StreamWriter]::new(
+            $client, [Text.UTF8Encoding]::new($false), 4096, $true)
+        $reader = [IO.StreamReader]::new(
+            $client, [Text.UTF8Encoding]::new($false), $false, 4096, $true)
+        try {
+            $writer.WriteLine(($request | ConvertTo-Json -Compress))
+            $writer.Flush()
+            $responseLine = $reader.ReadLine()
+        } finally {
+            $reader.Dispose()
+            $writer.Dispose()
+        }
+    } finally {
+        $client.Dispose()
+    }
+    if ([string]::IsNullOrWhiteSpace($responseLine)) {
+        throw 'persistent hidden-desktop control returned no response'
+    }
+    $response = $responseLine | ConvertFrom-Json
+    $controlHostProcessId = $env:CAOCAO_CONTROL_HOST_PID
+    if (-not [string]::IsNullOrWhiteSpace($controlHostProcessId)) {
+        Write-Output $controlHostProcessId
+    }
+    if (-not [string]::IsNullOrEmpty([string] $response.workerResult) -and
+            [string] $response.workerResult -ne 'sent') {
+        Write-Output ([string] $response.workerResult)
+    }
+    if (-not [string]::IsNullOrEmpty($ResultFile) -and
+            (Test-Path -LiteralPath $ResultFile)) {
+        Write-Output (Get-Content -LiteralPath $ResultFile -Raw)
+    }
+    Write-Output 'sent'
+    if ($response.failed -and -not (
+            $AllowMissing -and $response.workerResult -eq 'control-not-found')) {
+        exit 1
+    }
+    exit 0
+}
+
 if (-not [string]::IsNullOrEmpty($ResultFile)) {
     Remove-Item -LiteralPath $ResultFile -Force -ErrorAction SilentlyContinue
 }
@@ -315,8 +510,19 @@ try {
         $workerArguments += @('-ResultFile', $ResultFile)
     }
     if ($Post) { $workerArguments += '-Post' }
+    if ($Focus) { $workerArguments += '-Focus' }
+    if ($GetActive) { $workerArguments += '-GetActive' }
     if ($MoveCursor) { $workerArguments += '-MoveCursor' }
     if ($LeftClick) { $workerArguments += '-LeftClick' }
+    if ($MoveBeforeClick) { $workerArguments += '-MoveBeforeClick' }
+    if ($PostMoveBeforeClick) { $workerArguments += '-PostMoveBeforeClick' }
+    if ($MoveBeforeClickDelayMilliseconds -gt 0) {
+        $workerArguments += @(
+            '-MoveBeforeClickDelayMilliseconds',
+            $MoveBeforeClickDelayMilliseconds)
+    }
+    if ($PhysicalClick) { $workerArguments += '-PhysicalClick' }
+    if ($DoubleClick) { $workerArguments += '-DoubleClick' }
     if ($PrintResult) { $workerArguments += '-PrintResult' }
     if ($AllowMissing) { $workerArguments += '-AllowMissing' }
     & $launcher `

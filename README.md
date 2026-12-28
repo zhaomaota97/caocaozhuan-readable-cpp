@@ -302,6 +302,7 @@ feel more certain about an isolated change.
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
 | Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | about 75 seconds, reused by later gates |
 | `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 30 seconds from an attack checkpoint |
+| Mid-scenario round checkpoint | One-time capture before a later battle phase | one-time cost, reused by later gates |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
 | All-scenario campaign audit | Release evidence across all 58 stages | release/acceptance only |
@@ -337,6 +338,31 @@ repeat story playback, enemy rounds or destination search:
   -EvidenceOutput verification\attack-checkpoint-runtime.json
 ```
 
+For work that depends on a later round, capture that native state once and
+reuse the recorded sandbox instead of replaying the story and every preceding
+round after each edit:
+
+```powershell
+.\tools\test-code-only-runtime.ps1 `
+  -NativeDirectory <known-good-native-directory> `
+  -ExercisePlaythrough `
+  -CapturePlaythroughCheckpointAtRound 3 `
+  -CapturePlaythroughCheckpointOnly `
+  -EvidenceOutput verification\scenario-round-3-checkpoint.json
+```
+
+The evidence contains
+`playthrough.playthroughCheckpoint.nativeDirectory`. Point later gates at that
+directory with `-ExerciseLoadedBattle`; the original story is not replayed.
+`phaseSeconds` records `launch`, `title`, `stage-entry`, `story-to-battle` and
+`battle`, so a regression is attributed to the slow boundary instead of being
+hidden inside one total duration.
+
+Runtime control commands run through one persistent process on the game's
+hidden desktop by default. Previously every pointer move and click started
+several PowerShell processes. Use `-NoPersistentControlHost` only to diagnose
+the control host itself.
+
 For a repeated gate, use the caching wrapper. It reruns when the executable,
 host library, image, checkpoint directory contents, runner or arguments change,
 and otherwise verifies the existing evidence receipt instead of starting the
@@ -360,10 +386,11 @@ wandering through unrelated rounds. If a full playthrough fails, the same
 state, every attack, objective-unit HP snapshots and the trace digest before the
 script throws.
 
-A full-scenario gate passes only when native terminal state is 5 and every
-scenario objective unit is defeated. State 3, including a round-limit terminal,
-is a failure even if the map stopped advancing and every attack executed so far
-was valid.
+A full-scenario gate passes only when the battle emits the explicit
+`state-five-return` terminal event and every scenario objective unit is
+defeated. A bare saved-state value of 5 is not victory evidence, and state 3,
+including a round-limit terminal, is a failure even if the map stopped
+advancing and every attack executed so far was valid.
 
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.

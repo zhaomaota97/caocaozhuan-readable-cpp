@@ -17,6 +17,9 @@ param(
     [switch] $CaptureBattleCheckpointOnly,
     [switch] $CaptureEnemyMovementCheckpoint,
     [switch] $CaptureEnemyMovementCheckpointOnly,
+    [ValidateRange(0, 100)]
+    [int] $CapturePlaythroughCheckpointAtRound = 0,
+    [switch] $CapturePlaythroughCheckpointOnly,
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
@@ -48,6 +51,7 @@ param(
     [ValidateRange(5, 300)]
     [int] $StoryStallSeconds = 30,
     [int[]] $ObjectiveUnits = @(35, 36),
+    [switch] $NoPersistentControlHost,
     [string] $EvidenceOutput
 )
 
@@ -65,6 +69,86 @@ $controlInvoker = Join-Path $PSScriptRoot 'invoke-hidden-desktop-control.ps1'
 $audioMuter = Join-Path $PSScriptRoot 'mute-process-audio.ps1'
 $acceptanceStartedAt = Get-Date
 $failureEvidenceWritten = $false
+$script:acceptancePhaseClock = [Diagnostics.Stopwatch]::StartNew()
+$script:acceptancePhaseSeconds = [ordered] @{}
+$controlHostProcessId = 0
+$controlHostLauncher = $null
+$controlHostReadyFile = ''
+$previousControlPipeEnvironment = $env:CAOCAO_CONTROL_PIPE
+$previousControlHostPidEnvironment = $env:CAOCAO_CONTROL_HOST_PID
+
+function Complete-AcceptancePhase {
+    param([Parameter(Mandatory = $true)] [string] $Name)
+    if ($null -eq $script:acceptancePhaseClock) { return }
+    $script:acceptancePhaseClock.Stop()
+    $script:acceptancePhaseSeconds[$Name] = [Math]::Round(
+        $script:acceptancePhaseClock.Elapsed.TotalSeconds, 3)
+    $script:acceptancePhaseClock.Restart()
+}
+
+function Start-HiddenControlHost {
+    param([Parameter(Mandatory = $true)] [string] $DesktopName)
+
+    $logDirectory = Join-Path $root 'build-win32\background-logs'
+    [void] [IO.Directory]::CreateDirectory($logDirectory)
+    $token = [guid]::NewGuid().ToString('N')
+    $pipeName = 'CaoCaoControl-' + $token
+    $script:controlHostReadyFile = Join-Path $logDirectory (
+        $token + '.control-host-ready.json')
+    $hostStdout = Join-Path $logDirectory ($token + '.control-host.stdout.log')
+    $hostStderr = Join-Path $logDirectory ($token + '.control-host.stderr.log')
+    $hostScript = Join-Path $PSScriptRoot 'hidden-desktop-control-host.ps1'
+    $hostArguments = @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', $hostScript,
+        '-PipeName', $pipeName,
+        '-ReadyFile', $script:controlHostReadyFile,
+        '-ControlScript', $controlInvoker
+    )
+    $encodedHostArguments = @($hostArguments | ForEach-Object {
+        [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_))
+    }) -join '|'
+    $powershell = Join-Path $PSHOME 'powershell.exe'
+    $launcherArguments = @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', (Join-Path $PSScriptRoot 'launch-on-hidden-desktop.ps1'),
+        '-Executable', $powershell,
+        '-ArgumentsBase64', $encodedHostArguments,
+        '-WorkingDirectory', $PSScriptRoot,
+        '-DesktopName', $DesktopName
+    )
+    $script:controlHostLauncher = Start-Process `
+        -FilePath $powershell `
+        -ArgumentList $launcherArguments `
+        -WorkingDirectory $PSScriptRoot `
+        -WindowStyle Hidden `
+        -PassThru `
+        -RedirectStandardOutput $hostStdout `
+        -RedirectStandardError $hostStderr
+    $readyDeadline = (Get-Date).AddSeconds(15)
+    while (-not (Test-Path -LiteralPath $script:controlHostReadyFile)) {
+        if ($script:controlHostLauncher.HasExited) {
+            $errorText = Get-Content -LiteralPath $hostStderr `
+                -Raw -ErrorAction SilentlyContinue
+            throw 'persistent hidden-desktop control host failed: ' + $errorText
+        }
+        if ((Get-Date) -ge $readyDeadline) {
+            throw 'persistent hidden-desktop control host did not become ready'
+        }
+        Start-Sleep -Milliseconds 25
+    }
+    $ready = Get-Content -LiteralPath $script:controlHostReadyFile -Raw |
+        ConvertFrom-Json
+    $script:controlHostProcessId = [int] $ready.processId
+    if (-not (Get-Process -Id $script:controlHostProcessId `
+            -ErrorAction SilentlyContinue)) {
+        throw 'persistent hidden-desktop control host exited after becoming ready'
+    }
+    $env:CAOCAO_CONTROL_PIPE = $pipeName
+    $env:CAOCAO_CONTROL_HOST_PID = [string] $script:controlHostProcessId
+    Write-Output (('runtime checkpoint: persistent hidden-desktop control ' +
+        'ready (process={0})') -f $script:controlHostProcessId)
+}
 
 function Write-AcceptanceEvidence {
     param(
@@ -218,6 +302,22 @@ if ($CaptureEnemyMovementCheckpointOnly -and
     throw ('CaptureEnemyMovementCheckpointOnly requires ' +
         'CaptureEnemyMovementCheckpoint')
 }
+if ($CapturePlaythroughCheckpointOnly -and
+        $CapturePlaythroughCheckpointAtRound -le 0) {
+    throw ('CapturePlaythroughCheckpointOnly requires a positive ' +
+        'CapturePlaythroughCheckpointAtRound')
+}
+if ($CapturePlaythroughCheckpointAtRound -gt 0 -and -not (
+        $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
+    throw ('CapturePlaythroughCheckpointAtRound requires a battle ' +
+        'playthrough gate')
+}
+if ($CapturePlaythroughCheckpointOnly -and (
+        $CaptureBattleCheckpointOnly -or
+        $CaptureEnemyMovementCheckpointOnly -or
+        $CaptureLoadedAttackCheckpoint -or $LoadedBattleAttackOnly)) {
+    throw 'CapturePlaythroughCheckpointOnly is a separate checkpoint gate'
+}
 if ($ExerciseLoadedBattle -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
         $ExerciseMovement -or $ExerciseMovementCancel -or
@@ -240,6 +340,7 @@ if ($ExerciseApplicationMenuExtensions -and (
 }
 if ($ExerciseSaveGame -or $CaptureBattleCheckpoint -or
         $CaptureEnemyMovementCheckpoint -or
+        $CapturePlaythroughCheckpointAtRound -gt 0 -or
         $CaptureLoadedAttackCheckpoint) {
     $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
     $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
@@ -460,6 +561,9 @@ try {
     if ($gameProcessId -le 0 -or [string]::IsNullOrEmpty($desktopName)) {
         throw 'background launcher did not return a game process and desktop'
     }
+    if (-not $NoPersistentControlHost) {
+        Start-HiddenControlHost -DesktopName $desktopName
+    }
 
     $commandLine = (Get-CimInstance Win32_Process |
         Where-Object { $_.ProcessId -eq $gameProcessId } |
@@ -470,6 +574,7 @@ try {
     if ($commandLine -notmatch '(?:^|\s)--reject-native-code(?:\s|$)') {
         throw 'background game did not enable code-only enforcement'
     }
+    Complete-AcceptancePhase -Name 'launch'
 
     $runtimeTraceLog = Get-ChildItem `
         -LiteralPath (Join-Path $root 'build-win32\background-logs') `
@@ -646,7 +751,7 @@ try {
         $mci = @($events | Where-Object { $_.kind -eq 'mci' })
         $avi = @($events | Where-Object { $_.kind -eq 'avi' })
         $helper = @($events | Where-Object { $_.kind -eq 'music-helper' })
-        return [ordered] @{
+        return ,([ordered] @{
             eventCount = $events.Count
             soundRequestCount = $sound.Count
             soundTargets = @($sound | Where-Object { $_.action -eq 'play' } |
@@ -661,7 +766,7 @@ try {
                 Select-Object -ExpandProperty target -Unique | Sort-Object)
             musicHelperRequestCount = $helper.Count
             everyRequestMuted = (@($events | Where-Object { $_.muted -ne 1 }).Count -eq 0)
-        }
+        })
     }
 
     function Get-LatestStoryClickPoint {
@@ -1000,29 +1105,22 @@ try {
                     ($safeLines -join '; '))
             }
         }
-        $moveArguments = @{
-            ProcessId = $gameProcessId
-            DesktopName = $desktopName
-            ControlId = 0
-            WindowMatchControlId = 113
-            Message = 0x0200
-            LParam = $packedPosition
-        }
         if ($mapCursorMode) {
-            $moveArguments.MoveCursor = $true
-            $moveArguments.Activate = $true
-        }
-        if ($hoverWindowHandle -ne 0) {
-            $moveArguments.WindowHandle = $hoverWindowHandle
-        } elseif (-not $mapCursorMode) {
-            $moveArguments.Post = $true
-        }
-        $moveLines = @(& $controlInvoker @moveArguments)
-        if (-not ($moveLines | Where-Object { "$_" -eq 'sent' })) {
-            throw ('story mouse-move command failed: ' +
-                ($moveLines -join '; '))
-        }
-        if ($mapCursorMode) {
+            $moveArguments = @{
+                ProcessId = $gameProcessId
+                DesktopName = $desktopName
+                ControlId = 0
+                WindowMatchControlId = 113
+                Message = 0x0200
+                LParam = $packedPosition
+                MoveCursor = $true
+                Activate = $true
+            }
+            $moveLines = @(& $controlInvoker @moveArguments)
+            if (-not ($moveLines | Where-Object { "$_" -eq 'sent' })) {
+                throw ('story mouse-move command failed: ' +
+                    ($moveLines -join '; '))
+            }
             $cursorDeadline = (Get-Date).AddSeconds(2)
             $cursorObserved = $false
             do {
@@ -1053,10 +1151,6 @@ try {
                 throw ('native map cursor did not consume mouse={0},{1}' -f
                     $X, $Y)
             }
-        } else {
-            # Story and dialog controls do not read the map cursor. A short
-            # delay still preserves the normal move-before-click ordering.
-            Start-Sleep -Milliseconds 120
         }
         $clickArguments = @{
             ProcessId = $gameProcessId
@@ -1069,6 +1163,16 @@ try {
         }
         if ($mapCursorMode) {
             $clickArguments.MoveCursor = $true
+        } else {
+            # Story controls do not read the map cursor. Emit the normal
+            # move-before-click sequence inside one hidden-desktop worker;
+            # starting a separate PowerShell process for WM_MOUSEMOVE made
+            # every dialogue click dominate acceptance runtime.
+            $clickArguments.MoveBeforeClick = $true
+            $clickArguments.MoveBeforeClickDelayMilliseconds = 120
+            if ($hoverWindowHandle -eq 0) {
+                $clickArguments.PostMoveBeforeClick = $true
+            }
         }
         if ($hoverWindowHandle -ne 0) {
             $clickArguments.WindowHandle = $hoverWindowHandle
@@ -2403,6 +2507,7 @@ try {
         $windows -match 'id=1027 class=Button .* visible=True'
     } 'the title menu')
     Write-Output 'runtime checkpoint: title menu ready'
+    Complete-AcceptancePhase -Name 'title'
 
     if ($ExerciseApplicationMenuExtensions) {
         $appendDeadline = (Get-Date).AddSeconds(10)
@@ -3327,6 +3432,7 @@ try {
             $windows -match 'class=HexTurnName title= visible=True'
     } 'the first stage after starting a new game'
     Write-Output 'runtime checkpoint: first stage ready'
+    Complete-AcceptancePhase -Name 'stage-entry'
 
     $musicProcesses = @(Get-CimInstance Win32_Process |
         Where-Object {
@@ -3417,14 +3523,17 @@ try {
         if ($saveWindows -notmatch 'id=1487[^\r\n]*items=10') {
             throw 'battle-checkpoint save dialog did not expose 10 rows'
         }
-        & $controlInvoker `
+        $selectSlot = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
             -ControlId 0 `
             -WindowMatchControlId 113 `
             -Message 0x0804C `
             -WParam $SlotIndex `
-            -Post
+            -Post)
+        if (-not ($selectSlot | Where-Object { $_ -eq 'sent' })) {
+            throw 'battle-checkpoint slot selection failed'
+        }
         [void] (Wait-ForGameState {
             param($windows)
             $windows -match 'id=6 class=Button title=.* visible=True'
@@ -3467,12 +3576,12 @@ try {
             }
             $artifacts[$artifactName] = $afterHash
         }
-        return [ordered] @{
+        return ,([ordered] @{
             slotIndex = $SlotIndex
             nativeDirectory = $nativeDirectoryPath
             workingDirectory = $workingDirectoryPath
             artifacts = $artifacts
-        }
+        })
     }
 
     if ($ExerciseStory) {
@@ -4226,6 +4335,8 @@ try {
             $playthroughNoAliveEnemySince = $null
             $candidateWithoutRenderedPositionSince = $null
             $candidateHoverCount = 0
+            $playthroughCheckpointEvidence = $null
+            $capturePlaythroughCheckpointPending = $false
             $captureEnemyRoundEndedForActive = -1
             $captureEnemyRoundsEnded = 0
             $unit = 0
@@ -4243,6 +4354,13 @@ try {
             $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) `
                 -Pattern 'battle-active-round enter'
+            $terminalPattern =
+                '(?m)^battle-phase-state event=(?:return|state-five-return|' +
+                'limit-terminal) state=(?<state>[35]) '
+            $playthroughTerminalBaseline = Get-CumulativeTraceMatchCount `
+                -TraceText (Get-RuntimeTraceText) `
+                -Pattern $terminalPattern `
+                -Key 'battle-terminal'
 
             # A loaded save may resume an automatic story sequence before the
             # first player-controlled round. Rendered units alone are not proof
@@ -4338,6 +4456,7 @@ try {
                     $readyTimeout, ($diagnosticLines -join ' | '))
             }
             Write-Output 'runtime checkpoint: battle input phase reached'
+            Complete-AcceptancePhase -Name 'story-to-battle'
 
             if ($ExerciseLoadedBattle) {
                 $loadedSideEntries = @(
@@ -5325,6 +5444,23 @@ try {
                         -ErrorAction SilentlyContinue)) {
                     throw 'game exited before the first scenario completed'
                 }
+                if ($capturePlaythroughCheckpointPending) {
+                    $playthroughCheckpointEvidence =
+                        Save-PlaythroughBattleCheckpoint -SlotIndex 0
+                    $playthroughCheckpointEvidence.Add(
+                        'round', $playthroughRounds)
+                    $playthroughCheckpointEvidence.Add(
+                        'actions', $playthroughActions)
+                    $capturePlaythroughCheckpointPending = $false
+                    Write-Output (('playthrough checkpoint saved: round={0} ' +
+                        'actions={1} native-directory={2}') -f
+                        $playthroughRounds, $playthroughActions,
+                        $playthroughCheckpointEvidence.nativeDirectory)
+                    if ($CapturePlaythroughCheckpointOnly) { break }
+                    $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
+                        -TraceText (Get-RuntimeTraceText) `
+                        -Pattern 'battle-active-round enter'
+                }
                 $trace = Get-RuntimeTraceText
                 $activeRoundCount = Get-CumulativeTraceMatchCount `
                     -TraceText $trace -Pattern 'battle-active-round enter'
@@ -5335,13 +5471,10 @@ try {
                     $script:playthroughRejectedDestinationRound =
                         $activeRoundCount
                 }
-                $terminalPattern =
-                    '(?m)^battle-phase-state event=(?:return|state-five-return|' +
-                    'limit-terminal) state=(?<state>[35]) '
                 $terminalCount = Get-CumulativeTraceMatchCount `
                     -TraceText $trace -Pattern $terminalPattern `
                     -Key 'battle-terminal'
-                if ($terminalCount -gt 0) {
+                if ($terminalCount -gt $playthroughTerminalBaseline) {
                     $terminalTail = Get-RuntimeTraceTailText `
                         -MaximumLength 1048576
                     $terminalMatches = [regex]::Matches(
@@ -5575,11 +5708,14 @@ try {
                         Where-Object {
                             $objectiveUnitSlots -contains [int] $_
                         })
-                    $attackTargetPool = if ($priorityMenuEnemies.Count -gt 0) {
-                        $priorityMenuEnemies
-                    } else {
-                        $aliveMenuEnemies
-                    }
+                    # Objective units determine the route, not whether an
+                    # immediately adjacent enemy may be attacked. Restricting
+                    # every action menu to a distant objective made the driver
+                    # spend whole rounds walking past valid targets and then
+                    # hit the native twenty-round limit. Invoke-Playthrough-
+                    # AttackAction still receives ObjectiveUnits as its target
+                    # ordering, but every live adjacent target is eligible.
+                    $attackTargetPool = $aliveMenuEnemies
                     $unitPosition = $menuPositions[$unit]
                     $adjacentEnemies = if ($null -ne $unitPosition) {
                         @($attackTargetPool | Where-Object {
@@ -5714,8 +5850,8 @@ try {
                         if ($movedEnemyUnits.Count -gt 0) {
                             $enemyMovementCheckpointEvidence =
                                 Save-PlaythroughBattleCheckpoint -SlotIndex 0
-                            $enemyMovementCheckpointEvidence.movedEnemyUnits =
-                                @($movedEnemyUnits)
+                            $enemyMovementCheckpointEvidence.Add(
+                                'movedEnemyUnits', @($movedEnemyUnits))
                             $enemyMovementCheckpointCaptured = $true
                             Write-Output (('enemy movement checkpoint: ' +
                                 'moved={0} native-directory={1}') -f
@@ -5730,6 +5866,12 @@ try {
                 if ($cycleBegins -gt $cycleEnds -and
                         $lastCycleBegin -gt $lastActive) {
                     ++$playthroughRounds
+                    if ($CapturePlaythroughCheckpointAtRound -gt 0 -and
+                            -not $capturePlaythroughCheckpointPending -and
+                            $playthroughRounds -ge
+                                $CapturePlaythroughCheckpointAtRound) {
+                        $capturePlaythroughCheckpointPending = $true
+                    }
                     Start-Sleep -Milliseconds 250
                     continue
                 }
@@ -6180,8 +6322,33 @@ try {
                 ++$playthroughActions
                 Start-Sleep -Milliseconds 400
             }
+            Complete-AcceptancePhase -Name 'battle'
 
-            if ($enemyMovementCheckpointCaptured -and
+            if ($playthroughCheckpointEvidence -and
+                    $CapturePlaythroughCheckpointOnly) {
+                $playthroughEvidence = [ordered] @{
+                    scenario = if ($ExerciseLoadedBattle) {
+                        'loaded-save'
+                    } else {
+                        0
+                    }
+                    checkpoint = 'playthrough-round'
+                    checkpointRound = $playthroughRounds
+                    playthroughCheckpoint = $playthroughCheckpointEvidence
+                    roundTransitions = $playthroughRounds
+                    playerActions = $playthroughActions
+                    attackCount = $playthroughAttacks.Count
+                    startedAtUtc =
+                        $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('playthrough checkpoint captured: round={0} ' +
+                    'actions={1} attacks={2} native-directory={3}') -f
+                    $playthroughRounds, $playthroughActions,
+                    $playthroughAttacks.Count,
+                    $playthroughCheckpointEvidence.nativeDirectory)
+            } elseif ($enemyMovementCheckpointCaptured -and
                     $CaptureEnemyMovementCheckpointOnly) {
                 $playthroughEvidence = [ordered] @{
                     scenario = 'loaded-save'
@@ -6288,7 +6455,7 @@ try {
                 ''
             }
             $failureKind = if ($playthroughTerminalState -ne 5 -or
-                    $terminalEvent -eq 'limit-terminal') {
+                    $terminalEvent -ne 'state-five-return') {
                 'native-terminal-not-victory'
             } elseif ($missingObjectiveUnits.Count -gt 0) {
                 'objective-not-defeated'
@@ -6334,6 +6501,7 @@ try {
                     terminalState = $playthroughTerminalState
                     terminalEvent = $terminalEvent
                     terminalEvidence = $playthroughTerminalEvidence
+                    phaseSeconds = $script:acceptancePhaseSeconds
                     objectiveUnits = @($objectiveUnitSlots)
                     defeatedObjectiveUnits = @($defeatedObjectiveUnits)
                     missingObjectiveUnits = @($missingObjectiveUnits)
@@ -6379,6 +6547,7 @@ try {
                 terminalState = $playthroughTerminalState
                 terminalEvent = $terminalEvent
                 terminalEvidence = $playthroughTerminalEvidence
+                phaseSeconds = $script:acceptancePhaseSeconds
                 objectiveUnits = @($objectiveUnitSlots)
                 defeatedObjectiveUnits = @($defeatedObjectiveUnits)
                 objectivesSatisfied = [bool] ($missingObjectiveUnits.Count -eq 0)
@@ -8016,6 +8185,9 @@ try {
         'saved slot 1 in an isolated runtime and reloaded the saved stage'
     } elseif ($CaptureBattleCheckpointOnly) {
         'captured the first scenario battle checkpoint without replaying its story'
+    } elseif ($CapturePlaythroughCheckpointOnly) {
+        ('captured the scenario playthrough checkpoint at round {0}' -f
+            $CapturePlaythroughCheckpointAtRound)
     } elseif ($ExerciseLoadGame -and -not $ExerciseLoadedBattle) {
         ('loaded save slot {0} and entered the saved game state' -f
             ($LoadSlotIndex + 1))
@@ -8129,6 +8301,7 @@ try {
             recordedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
             elapsedSeconds = [Math]::Round(
                 ((Get-Date) - $acceptanceStartedAt).TotalSeconds, 3)
+            phaseSeconds = $script:acceptancePhaseSeconds
             sourceRevision = $gitRevision
             executableSha256 = (Get-FileHash -LiteralPath $executablePath `
                 -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -8157,6 +8330,10 @@ try {
                 captureEnemyMovementCheckpoint = [bool] $CaptureEnemyMovementCheckpoint
                 captureEnemyMovementCheckpointOnly =
                     [bool] $CaptureEnemyMovementCheckpointOnly
+                capturePlaythroughCheckpointAtRound =
+                    $CapturePlaythroughCheckpointAtRound
+                capturePlaythroughCheckpointOnly =
+                    [bool] $CapturePlaythroughCheckpointOnly
                 captureBattleCheckpointOnly =
                     [bool] $CaptureBattleCheckpointOnly
                 unitAction = [bool] $ExerciseUnitAction
@@ -8223,6 +8400,7 @@ try {
             recordedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
             elapsedSeconds = [Math]::Round(
                 ((Get-Date) - $acceptanceStartedAt).TotalSeconds, 3)
+            phaseSeconds = $script:acceptancePhaseSeconds
             sourceRevision =
                 (& git -C $root rev-parse HEAD | Out-String).Trim()
             gameProcessId = $gameProcessId
@@ -8245,6 +8423,29 @@ try {
     }
     throw $caughtError
 } finally {
+    if ($controlHostProcessId -gt 0) {
+        Stop-Process -Id $controlHostProcessId -Force `
+            -ErrorAction SilentlyContinue
+    }
+    if ($null -ne $controlHostLauncher -and
+            -not $controlHostLauncher.HasExited) {
+        Stop-Process -Id $controlHostLauncher.Id -Force `
+            -ErrorAction SilentlyContinue
+    }
+    if (-not [string]::IsNullOrWhiteSpace($controlHostReadyFile)) {
+        Remove-Item -LiteralPath $controlHostReadyFile -Force `
+            -ErrorAction SilentlyContinue
+    }
+    if ($null -eq $previousControlPipeEnvironment) {
+        Remove-Item Env:CAOCAO_CONTROL_PIPE -ErrorAction SilentlyContinue
+    } else {
+        $env:CAOCAO_CONTROL_PIPE = $previousControlPipeEnvironment
+    }
+    if ($null -eq $previousControlHostPidEnvironment) {
+        Remove-Item Env:CAOCAO_CONTROL_HOST_PID -ErrorAction SilentlyContinue
+    } else {
+        $env:CAOCAO_CONTROL_HOST_PID = $previousControlHostPidEnvironment
+    }
     if ($gameProcessId -gt 0) {
         Stop-Process -Id $gameProcessId -Force -ErrorAction SilentlyContinue
     }
