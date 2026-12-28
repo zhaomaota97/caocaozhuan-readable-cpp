@@ -19,8 +19,11 @@ param(
     [switch] $LoadedCheckpointOnly,
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
+    [switch] $LoadedBattleEnemyRoundOverlapOnly,
     [ValidateRange(5, 300)]
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
+    [ValidateRange(10, 600)]
+    [int] $LoadedBattleEnemyRoundTimeoutSeconds = 120,
     [ValidateRange(60, 3600)]
     [int] $PlaythroughTimeoutSeconds = 900,
     [switch] $ExerciseEnvironmentDialog,
@@ -67,6 +70,10 @@ if ($ExerciseLoadedBattle) {
 if ($LoadedBattleMovementCancelOnly) {
     $LoadedBattleUnitActionOnly = $true
 }
+if ($LoadedBattleEnemyRoundOverlapOnly) {
+    $ExerciseLoadedBattle = $true
+    $ExerciseLoadGame = $true
+}
 if ($LoadedBattleUnitActionOnly) {
     $ExerciseLoadedBattle = $true
     $ExerciseLoadGame = $true
@@ -84,6 +91,11 @@ if ($LoadedCheckpointOnly -and $LoadedBattleReadyOnly) {
 if ($LoadedBattleUnitActionOnly -and (
         $LoadedCheckpointOnly -or $LoadedBattleReadyOnly)) {
     throw 'LoadedBattleUnitActionOnly is a separate loaded-battle gate'
+}
+if ($LoadedBattleEnemyRoundOverlapOnly -and (
+        $LoadedBattleUnitActionOnly -or $LoadedCheckpointOnly -or
+        $LoadedBattleReadyOnly)) {
+    throw 'LoadedBattleEnemyRoundOverlapOnly is a separate loaded-battle gate'
 }
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
@@ -645,6 +657,39 @@ try {
         Write-Output -NoEnumerate $positions
     }
 
+    function Get-LatestBattleSideUnitSnapshot {
+        param([ValidateSet('begin', 'end')] [string] $Boundary)
+        $trace = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 4194304)
+        if ([string]::IsNullOrEmpty($trace)) { return @() }
+        $prefix = 'battle-side-unit-snapshot'
+        $startMarker = '{0} boundary={1}' -f $prefix, $Boundary
+        $start = $trace.LastIndexOf(
+            $startMarker, [StringComparison]::Ordinal)
+        if ($start -lt 0) { return @() }
+        $endMarker = '{0}-end boundary={1}' -f $prefix, $Boundary
+        $end = $trace.IndexOf(
+            $endMarker, $start, [StringComparison]::Ordinal)
+        if ($end -lt $start) { return @() }
+        $window = $trace.Substring($start, $end - $start)
+        return @([regex]::Matches(
+            $window,
+            '(?m)^battle-side-unit-snapshot boundary=(?:begin|end) ' +
+            'unit=(?<unit>\d+) x=(?<x>\d+) y=(?<y>\d+) ' +
+            'config=(?<config>\d+) status=(?<status>\d+) ' +
+            'attack=(?<attack>\d+)\r?$') |
+            ForEach-Object {
+                [pscustomobject] @{
+                    Unit = [int] $_.Groups['unit'].Value
+                    X = [int] $_.Groups['x'].Value
+                    Y = [int] $_.Groups['y'].Value
+                    Config = [int] $_.Groups['config'].Value
+                    Status = [int] $_.Groups['status'].Value
+                    Attack = [int] $_.Groups['attack'].Value
+                }
+            })
+    }
+
     function Get-LatestUnitStatuses {
         $trace = [string] (Get-RuntimeTraceTailText)
         if ([string]::IsNullOrEmpty($trace)) { return @{} }
@@ -691,7 +736,7 @@ try {
                     $candidateWindow,
                     '(?m)^battle-active-candidate unit=(?<unit>\d+) ' +
                     'x=\d+ y=\d+\r?$')) {
-                $active.Add([int] $match.Groups['unit'].Value)
+                [void] $active.Add([int] $match.Groups['unit'].Value)
             }
             return @($active | Select-Object -Last $count -Unique)
         }
@@ -710,10 +755,95 @@ try {
                 continue
             }
             if (-not $active.Contains([int] $match.Groups['unit'].Value)) {
-                $active.Add([int] $match.Groups['unit'].Value)
+                [void] $active.Add([int] $match.Groups['unit'].Value)
             }
         }
         return @($active | Select-Object -Unique)
+    }
+
+    function Get-PlaythroughActiveUnitCells {
+        $trace = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 4194304)
+        if ([string]::IsNullOrEmpty($trace)) { return @() }
+        $roundAt = $trace.LastIndexOf(
+            'battle-active-round enter', [StringComparison]::Ordinal)
+        $roundStart = if ($roundAt -ge 0) { $roundAt } else { 0 }
+        $roundWindow = $trace.Substring($roundStart)
+
+        $countMatches = [regex]::Matches(
+            $roundWindow,
+            '(?m)^battle-active-candidate-count value=(?<count>\d+)\r?$')
+        if ($countMatches.Count -gt 0) {
+            $countMatch = $countMatches[$countMatches.Count - 1]
+            $count = [int] $countMatch.Groups['count'].Value
+            if ($count -eq 0) { return @() }
+            $candidateWindow = $roundWindow.Substring(0, $countMatch.Index)
+            $candidates = @([regex]::Matches(
+                $candidateWindow,
+                '(?m)^battle-active-candidate unit=(?<unit>\d+) ' +
+                'x=(?<x>\d+) y=(?<y>\d+)\r?$') |
+                ForEach-Object {
+                    [pscustomobject] @{
+                        Unit = [int] $_.Groups['unit'].Value
+                        X = [int] $_.Groups['x'].Value
+                        Y = [int] $_.Groups['y'].Value
+                    }
+                })
+            return @($candidates | Select-Object -Last $count)
+        }
+
+        return @([regex]::Matches(
+            $roundWindow,
+            '(?m)^battle-initial-candidate unit=(?<unit>\d+) ' +
+            'x=(?<x>\d+) y=(?<y>\d+) selection_flags=(?<selection>\d+) ' +
+            'action_flags=(?<action>\d+)\r?$') |
+            Where-Object {
+                (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
+                    (([int] $_.Groups['action'].Value) -band 8) -eq 0
+            } |
+            ForEach-Object {
+                [pscustomobject] @{
+                    Unit = [int] $_.Groups['unit'].Value
+                    X = [int] $_.Groups['x'].Value
+                    Y = [int] $_.Groups['y'].Value
+                }
+            })
+    }
+
+    function Get-LatestMapCursorTransform {
+        $trace = [string] (Get-RuntimeTraceTailText)
+        $matches = [regex]::Matches(
+            $trace,
+            '(?m)^map-cursor-input mouse=-?\d+,-?\d+ ' +
+            'origin=(?<origin_x>\d+),(?<origin_y>\d+) ' +
+            'viewport=(?<left>-?\d+),(?<top>-?\d+),' +
+            '(?<width>\d+),(?<height>\d+)\r?$')
+        if ($matches.Count -eq 0) { return $null }
+        $match = $matches[$matches.Count - 1]
+        return [pscustomobject] @{
+            OriginX = [int] $match.Groups['origin_x'].Value
+            OriginY = [int] $match.Groups['origin_y'].Value
+            ViewportLeft = [int] $match.Groups['left'].Value
+            ViewportTop = [int] $match.Groups['top'].Value
+            ViewportWidth = [int] $match.Groups['width'].Value
+            ViewportHeight = [int] $match.Groups['height'].Value
+        }
+    }
+
+    function Convert-MapCellToClientPoint {
+        param(
+            [Parameter(Mandatory = $true)] [int] $X,
+            [Parameter(Mandatory = $true)] [int] $Y,
+            [Parameter(Mandatory = $true)] $Transform,
+            [switch] $Center
+        )
+        $inset = if ($Center) { 0x18 } else { 0 }
+        return [pscustomobject] @{
+            X = $X * 0x30 + $inset + $Transform.ViewportLeft -
+                $Transform.OriginX
+            Y = $Y * 0x30 + $inset + $Transform.ViewportTop -
+                $Transform.OriginY
+        }
     }
 
     function Invoke-StoryMouseClick {
@@ -1425,6 +1555,105 @@ try {
                 return $true
             }
         } while ((Get-Date) -lt $deadline)
+        return $false
+    }
+
+    function Invoke-PlaythroughEndFriendlyRound {
+        $traceBefore = [string] (Get-RuntimeTraceText)
+        $sideBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $traceBefore -Pattern 'battle-side-round phase=0'
+        $transform = Get-LatestMapCursorTransform
+        if ($null -eq $transform) {
+            throw 'end-of-round map transform is unavailable'
+        }
+        $occupied = @{}
+        foreach ($cell in @(Get-PlaythroughActiveUnitCells)) {
+            $occupied[('{0},{1}' -f $cell.X, $cell.Y)] = $true
+        }
+        $rendered = Get-LatestRenderedUnitPositions
+        foreach ($entry in $rendered.Values) {
+            $cellX = [int] (($entry.X - $transform.ViewportLeft +
+                $transform.OriginX) / 0x30)
+            $cellY = [int] (($entry.Y - $transform.ViewportTop +
+                $transform.OriginY) / 0x30)
+            $occupied[('{0},{1}' -f $cellX, $cellY)] = $true
+        }
+
+        $cellSize = 0x30
+        $columns = [int] ($transform.ViewportWidth / $cellSize)
+        $rows = [int] ($transform.ViewportHeight / $cellSize)
+        $candidates = [System.Collections.Generic.List[object]]::new()
+        $centerX = [int] ($columns / 2)
+        $centerY = [int] ($rows / 2)
+        for ($distance = 0; $distance -lt [Math]::Max($columns, $rows);
+                ++$distance) {
+            for ($dx = -$distance; $dx -le $distance; ++$dx) {
+                foreach ($sign in @(1, -1)) {
+                    $dy = if ($distance -eq 0) { 0 } else {
+                        $sign * ($distance - [Math]::Abs($dx))
+                    }
+                    if ($distance -gt 0 -and [Math]::Abs($dx) -ne $distance -and
+                            $dy -ne $distance -and $dy -ne -$distance) {
+                        continue
+                    }
+                    [void] $candidates.Add([pscustomobject] @{
+                        Column = $centerX + $dx
+                        Row = $centerY + $dy
+                    })
+                }
+            }
+        }
+
+        foreach ($candidate in $candidates) {
+            if ($candidate.Column -lt 1 -or $candidate.Row -lt 1 -or
+                    $candidate.Column -ge $columns - 1 -or
+                    $candidate.Row -ge $rows - 1) {
+                continue
+            }
+            $point = Convert-MapCellToClientPoint `
+                -X $candidate.Column -Y $candidate.Row `
+                -Transform $transform -Center
+            $logicalX = [int] (($point.X - $transform.ViewportLeft +
+                $transform.OriginX) / $cellSize)
+            $logicalY = [int] (($point.Y - $transform.ViewportTop +
+                $transform.OriginY) / $cellSize)
+            $key = '{0},{1}' -f $logicalX, $logicalY
+            if ($occupied.ContainsKey($key)) { continue }
+
+            $position = (($point.Y -band 0xffff) -shl 16) -bor
+                ($point.X -band 0xffff)
+            $moveLines = @(& $controlInvoker `
+                -ProcessId $gameProcessId -DesktopName $desktopName `
+                -ControlId 0 -WindowMatchControlId 113 `
+                -Message 0x0200 -LParam $position `
+                -MoveCursor -Post -Activate)
+            if (-not ($moveLines | Where-Object { "$_" -eq 'sent' })) {
+                throw ('end-of-round cursor move failed: ' +
+                    ($moveLines -join '; '))
+            }
+            Start-Sleep -Milliseconds 60
+            foreach ($message in @(0x0204, 0x0205)) {
+                $lines = @(& $controlInvoker `
+                    -ProcessId $gameProcessId -DesktopName $desktopName `
+                    -ControlId 0 -WindowMatchControlId 113 `
+                    -Message $message -WParam 2 -LParam $position `
+                    -MoveCursor -Post -Activate)
+                if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
+                    throw ('end-of-round right click failed: ' +
+                        ($lines -join '; '))
+                }
+                Start-Sleep -Milliseconds 40
+            }
+
+            $deadline = (Get-Date).AddSeconds(2)
+            do {
+                Start-Sleep -Milliseconds 100
+                $trace = [string] (Get-RuntimeTraceText)
+                $sideAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace -Pattern 'battle-side-round phase=0'
+                if ($sideAfter -gt $sideBefore) { return $true }
+            } while ((Get-Date) -lt $deadline)
+        }
         return $false
     }
 
@@ -3825,10 +4054,17 @@ try {
                         (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
                             (([int] $_.Groups['action'].Value) -band 8) -eq 0
                     }).Count -gt 0
-                if ($readyInitialCandidate -or $readyTrace -match
-                        'battle-active-candidate unit=' -or
-                        $readyWindows -match
-                            'id=1287 class=Button .* visible=True') {
+                $readyActiveCandidate = $readyTrace -match
+                    'battle-active-candidate unit='
+                $readyActionMenu = $readyWindows -match
+                    'id=1287 class=Button .* visible=True'
+                # Initial candidates are valid after applying the recovered
+                # spent/action masks. The active-candidate list is published
+                # only after the first map interaction, so waiting for it
+                # would deadlock a freshly loaded checkpoint.
+                $readyForInput = $readyInitialCandidate -or
+                    $readyActiveCandidate -or $readyActionMenu
+                if ($readyForInput) {
                     $playthroughReady = $true
                     break
                 }
@@ -4126,6 +4362,402 @@ try {
                         'position={1},{2} menu=true wait=true') -f
                         $actionUnit, $actionPosition.X, $actionPosition.Y)
                 }
+            } elseif ($LoadedBattleEnemyRoundOverlapOnly) {
+                $enemyGateTrace = Get-RuntimeTraceText
+                $enemyGateRoundBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $enemyGateTrace `
+                    -Pattern 'battle-active-round enter' `
+                    -Key 'battle-active-round'
+                $enemyGateSideBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $enemyGateTrace `
+                    -Pattern 'battle-side-round phase=0'
+                $enemyGateSideEndBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $enemyGateTrace `
+                    -Pattern 'battle-side-round end '
+                # The initial-candidate scan describes the current friendly
+                # side even after some units have already acted. Units outside
+                # this roster are opponents whose final coordinates must remain
+                # unique after their native movement sequence.
+                $roundMarker = 'battle-active-round enter'
+                $roundOffset = $enemyGateTrace.LastIndexOf(
+                    $roundMarker, [StringComparison]::Ordinal)
+                $roundTrace = if ($roundOffset -ge 0) {
+                    $enemyGateTrace.Substring($roundOffset)
+                } else {
+                    $enemyGateTrace
+                }
+                $friendlyUnits = @([regex]::Matches(
+                    $roundTrace,
+                    '(?m)^battle-initial-candidate unit=(?<unit>\d+) ') |
+                    ForEach-Object {
+                        [int] $_.Groups['unit'].Value
+                    } | Select-Object -Unique)
+                if ($friendlyUnits.Count -eq 0) {
+                    $friendlyUnits = @(Get-PlaythroughActiveUnits)
+                }
+                $enemyGatePending = @([regex]::Matches(
+                    $roundTrace,
+                    '(?m)^battle-initial-candidate unit=(?<unit>\d+) ' +
+                    'x=(?<x>\d+) y=(?<y>\d+) ' +
+                    'selection_flags=(?<selection>\d+) ' +
+                    'action_flags=(?<action>\d+)\r?$') |
+                    Where-Object {
+                        (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
+                            (([int] $_.Groups['action'].Value) -band 8) -eq 0
+                    } |
+                    ForEach-Object {
+                        [pscustomobject] @{
+                            Unit = [int] $_.Groups['unit'].Value
+                            X = [int] $_.Groups['x'].Value
+                            Y = [int] $_.Groups['y'].Value
+                        }
+                    } | Sort-Object Unit -Unique)
+                $enemyGateOccupied = @{}
+                foreach ($initialCandidate in [regex]::Matches(
+                        $roundTrace,
+                        '(?m)^battle-initial-candidate unit=\d+ ' +
+                        'x=(?<x>\d+) y=(?<y>\d+) ')) {
+                    $occupiedKey = '{0},{1}' -f
+                        $initialCandidate.Groups['x'].Value,
+                        $initialCandidate.Groups['y'].Value
+                    $enemyGateOccupied[$occupiedKey] = $true
+                }
+
+                $enemyGateStarted = Get-Date
+                $enemyGateDeadline = $enemyGateStarted.AddSeconds(
+                    $LoadedBattleEnemyRoundTimeoutSeconds)
+                $enemyGateWaits = 0
+                $enemyGateScrolls = 0
+                $enemyGateSideObserved = Invoke-PlaythroughEndFriendlyRound
+                if (-not $enemyGateSideObserved) {
+                    throw 'native end-of-round input did not start the enemy side'
+                }
+                while (-not $enemyGateSideObserved -and
+                        (Get-Date) -lt $enemyGateDeadline) {
+                    $enemyGateTrace = Get-RuntimeTraceText
+                    $enemyGateSideAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $enemyGateTrace `
+                        -Pattern 'battle-side-round phase=0'
+                    if ($enemyGateSideAfter -gt $enemyGateSideBefore) {
+                        $enemyGateSideObserved = $true
+                        break
+                    }
+                    if ((Get-GameWindows) -match
+                            'id=1287 class=Button .* visible=True') {
+                        throw 'loaded battle enemy gate found an unexpected open action menu'
+                    }
+
+                    $enemyGateCells = @($enemyGatePending)
+                    if ($enemyGateCells.Count -eq 0) {
+                        Start-Sleep -Milliseconds 100
+                        continue
+                    }
+                    $enemyGateTransform = Get-LatestMapCursorTransform
+                    if ($null -eq $enemyGateTransform) {
+                        throw 'loaded battle map coordinate transform is unavailable'
+                    }
+                    $enemyGateClient = Get-VisibleNativeGameClientSize `
+                        -Windows (Get-GameWindows)
+                    if ($null -eq $enemyGateClient) {
+                        throw 'loaded battle client geometry is unavailable'
+                    }
+                    $enemyGateSelectedCell = $null
+                    $enemyGatePosition = $null
+                    foreach ($enemyGateCell in $enemyGateCells) {
+                        $candidatePoint = Convert-MapCellToClientPoint `
+                            -X $enemyGateCell.X -Y $enemyGateCell.Y `
+                            -Transform $enemyGateTransform -Center
+                        if ($candidatePoint.X -ge
+                                ($enemyGateTransform.ViewportLeft + 0x30) -and
+                                $candidatePoint.Y -ge
+                                ($enemyGateTransform.ViewportTop + 0x30) -and
+                                $candidatePoint.X -lt
+                                    ($enemyGateTransform.ViewportLeft +
+                                        $enemyGateTransform.ViewportWidth -
+                                        0x30) -and
+                                $candidatePoint.Y -lt
+                                    ($enemyGateTransform.ViewportTop +
+                                        $enemyGateTransform.ViewportHeight -
+                                        0x30)) {
+                            $enemyGateSelectedCell = $enemyGateCell
+                            $enemyGatePosition = $candidatePoint
+                            break
+                        }
+                    }
+                    if ($null -eq $enemyGateSelectedCell) {
+                        if (++$enemyGateScrolls -gt 32) {
+                            throw 'map camera did not expose a remaining friendly candidate'
+                        }
+                        $scrollTarget = Convert-MapCellToClientPoint `
+                            -X $enemyGateCells[0].X `
+                            -Y $enemyGateCells[0].Y `
+                            -Transform $enemyGateTransform -Center
+                        $viewportRight = $enemyGateTransform.ViewportLeft +
+                            $enemyGateTransform.ViewportWidth
+                        $viewportBottom = $enemyGateTransform.ViewportTop +
+                            $enemyGateTransform.ViewportHeight
+                        $scrollX = $enemyGateTransform.ViewportLeft +
+                            $enemyGateTransform.ViewportWidth / 2
+                        $scrollY = $enemyGateTransform.ViewportTop +
+                            $enemyGateTransform.ViewportHeight / 2
+                        if ($scrollTarget.Y -lt
+                                $enemyGateTransform.ViewportTop) {
+                            $scrollY = $enemyGateTransform.ViewportTop
+                        } elseif ($scrollTarget.Y -ge $viewportBottom) {
+                            $scrollY = $viewportBottom - 1
+                        } elseif ($scrollTarget.X -lt
+                                $enemyGateTransform.ViewportLeft) {
+                            $scrollX = $enemyGateTransform.ViewportLeft
+                        } elseif ($scrollTarget.X -ge $viewportRight) {
+                            $scrollX = $viewportRight - 1
+                        } else {
+                            $scrollY = $enemyGateTransform.ViewportTop
+                        }
+                        $scrollX = [int] $scrollX
+                        $scrollY = [int] $scrollY
+                        $scrollPacked = (($scrollY -band 0xffff) -shl 16) -bor
+                            ($scrollX -band 0xffff)
+                        $scrollSafeX = if ($scrollX -gt 0) {
+                            $scrollX - 1
+                        } else {
+                            $scrollX + 1
+                        }
+                        $scrollSafePacked =
+                            (($scrollY -band 0xffff) -shl 16) -bor
+                                ($scrollSafeX -band 0xffff)
+                        $scrollSafeLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 0 `
+                            -WindowMatchControlId 113 `
+                            -Message 0x0200 `
+                            -LParam $scrollSafePacked `
+                            -MoveCursor `
+                            -Activate)
+                        if (-not ($scrollSafeLines |
+                                Where-Object { $_ -eq 'sent' })) {
+                            throw ('map camera scroll prime command failed: ' +
+                                ($scrollSafeLines -join '; '))
+                        }
+                        $scrollLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 0 `
+                            -WindowMatchControlId 113 `
+                            -Message 0x0200 `
+                            -LParam $scrollPacked `
+                            -MoveCursor `
+                            -Activate)
+                        if (-not ($scrollLines |
+                                Where-Object { $_ -eq 'sent' })) {
+                            throw ('map camera scroll command failed: ' +
+                                ($scrollLines -join '; '))
+                        }
+                        Start-Sleep -Milliseconds 300
+                        continue
+                    }
+                    $enemyGateUnit = [int] $enemyGateSelectedCell.Unit
+                    Write-Output (('loaded-battle enemy-round candidate: unit={0} ' +
+                        'cell={1},{2} point={3},{4}') -f
+                        $enemyGateUnit, $enemyGateSelectedCell.X,
+                        $enemyGateSelectedCell.Y, $enemyGatePosition.X,
+                        $enemyGatePosition.Y)
+                    $enemyGateStartedUnit = Start-PlaythroughUnitAction `
+                        -Unit $enemyGateUnit `
+                        -X $enemyGatePosition.X `
+                        -Y $enemyGatePosition.Y
+                    if ($null -eq $enemyGateStartedUnit) {
+                        throw 'loaded battle enemy gate was interrupted by a dialog'
+                    }
+                    if (-not $enemyGateStartedUnit) {
+                        throw ('loaded battle unit {0} did not enter target ' +
+                            'selection while closing the friendly round' -f
+                            $enemyGateUnit)
+                    }
+                    $enemyGateTargetTransform = Get-LatestMapCursorTransform
+                    if ($null -eq $enemyGateTargetTransform) {
+                        throw 'loaded battle target coordinate transform is unavailable'
+                    }
+                    $enemyGateWaited = $false
+                    $enemyGateDestinationCells = @(
+                        foreach ($distance in 1..6) {
+                            foreach ($offsetX in -$distance..$distance) {
+                                $offsetY = $distance -
+                                    [Math]::Abs($offsetX)
+                                foreach ($signedY in @($offsetY, -$offsetY)) {
+                                    $targetCellX = $enemyGateSelectedCell.X +
+                                        $offsetX
+                                    $targetCellY = $enemyGateSelectedCell.Y +
+                                        $signedY
+                                    if ($targetCellX -lt 0 -or
+                                            $targetCellY -lt 0) {
+                                        continue
+                                    }
+                                    $targetKey = '{0},{1}' -f
+                                        $targetCellX, $targetCellY
+                                    if ($enemyGateOccupied.ContainsKey(
+                                            $targetKey)) {
+                                        continue
+                                    }
+                                    [pscustomobject] @{
+                                        X = $targetCellX
+                                        Y = $targetCellY
+                                    }
+                                }
+                            }
+                        })
+                    $enemyGateDestinationCells = @(
+                        $enemyGateDestinationCells |
+                            Sort-Object X, Y -Unique)
+                    $enemyGateTargetCell = $null
+                    foreach ($candidateTargetCell in
+                            $enemyGateDestinationCells) {
+                        $enemyGateTargetPoint = Convert-MapCellToClientPoint `
+                            -X $candidateTargetCell.X `
+                            -Y $candidateTargetCell.Y `
+                            -Transform $enemyGateTargetTransform
+                        if ($enemyGateTargetPoint.X -lt
+                                ($enemyGateTargetTransform.ViewportLeft + 0x30) -or
+                                $enemyGateTargetPoint.Y -lt
+                                ($enemyGateTargetTransform.ViewportTop + 0x30) -or
+                                $enemyGateTargetPoint.X -ge
+                                    ($enemyGateTargetTransform.ViewportLeft +
+                                        $enemyGateTargetTransform.ViewportWidth -
+                                        0x30) -or
+                                $enemyGateTargetPoint.Y -ge
+                                    ($enemyGateTargetTransform.ViewportTop +
+                                        $enemyGateTargetTransform.ViewportHeight -
+                                        0x30)) {
+                            continue
+                        }
+                        $enemyGateAttempt = Invoke-PlaythroughDestination `
+                            -X $enemyGateTargetPoint.X `
+                            -Y $enemyGateTargetPoint.Y `
+                            -Unit $enemyGateUnit
+                        if ($null -eq $enemyGateAttempt) {
+                            throw ('loaded battle enemy gate was interrupted ' +
+                                'while moving unit {0}' -f $enemyGateUnit)
+                        }
+                        if ($enemyGateAttempt) {
+                            $enemyGateTargetCell = $candidateTargetCell
+                            $enemyGateWaited = $true
+                            break
+                        }
+                    }
+                    if (-not $enemyGateWaited) {
+                        throw ('loaded battle unit {0} found no adjacent ' +
+                            'action destination' -f $enemyGateUnit)
+                    }
+                    if (-not (Invoke-PlaythroughWaitAction)) {
+                        throw ('loaded battle wait command did not complete ' +
+                            'for unit {0}' -f $enemyGateUnit)
+                    }
+                    $oldOccupiedKey = '{0},{1}' -f
+                        $enemyGateSelectedCell.X, $enemyGateSelectedCell.Y
+                    [void] $enemyGateOccupied.Remove($oldOccupiedKey)
+                    $newOccupiedKey = '{0},{1}' -f
+                        $enemyGateTargetCell.X, $enemyGateTargetCell.Y
+                    $enemyGateOccupied[$newOccupiedKey] = $true
+                    $enemyGatePending = @($enemyGatePending |
+                        Where-Object Unit -ne $enemyGateUnit)
+                    ++$enemyGateWaits
+                }
+                if (-not $enemyGateSideObserved) {
+                    throw (('friendly round did not hand control to the enemy ' +
+                        'side within {0} seconds after {1} wait actions') -f
+                        $LoadedBattleEnemyRoundTimeoutSeconds,
+                        $enemyGateWaits)
+                }
+                $enemyGateInitialEntries =
+                    @(Get-LatestBattleSideUnitSnapshot -Boundary begin)
+                if ($enemyGateInitialEntries.Count -eq 0) {
+                    throw 'enemy round begin snapshot contains no active units'
+                }
+                $enemyGateInitialPositions = @{}
+                foreach ($entry in $enemyGateInitialEntries) {
+                    $enemyGateInitialPositions[$entry.Unit] = $entry
+                }
+
+                $enemyGateSideEndObserved = $false
+                do {
+                    Start-Sleep -Milliseconds 100
+                    $enemyGateTrace = Get-RuntimeTraceText
+                    $enemyGateSideEndAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $enemyGateTrace `
+                        -Pattern 'battle-side-round end '
+                    if ($enemyGateSideEndAfter -gt $enemyGateSideEndBefore) {
+                        $enemyGateSideEndObserved = $true
+                        break
+                    }
+                } while ((Get-Date) -lt $enemyGateDeadline)
+                if (-not $enemyGateSideEndObserved) {
+                    throw 'enemy side round did not finish'
+                }
+
+                $enemyGateResumeDeadline = (Get-Date).AddSeconds(30)
+                do {
+                    Start-Sleep -Milliseconds 100
+                    $enemyGateTrace = Get-RuntimeTraceText
+                    $enemyGateRoundAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $enemyGateTrace `
+                        -Pattern 'battle-active-round enter' `
+                        -Key 'battle-active-round'
+                } while ($enemyGateRoundAfter -le $enemyGateRoundBefore -and
+                    (Get-Date) -lt $enemyGateResumeDeadline)
+                if ($enemyGateRoundAfter -le $enemyGateRoundBefore) {
+                    throw 'battle did not resume a friendly round after enemy movement'
+                }
+
+                $enemyGateFinalEntries =
+                    @(Get-LatestBattleSideUnitSnapshot -Boundary end)
+                if ($enemyGateFinalEntries.Count -eq 0) {
+                    throw 'enemy round end snapshot contains no active units'
+                }
+                $enemyGateOverlaps = @($enemyGateFinalEntries |
+                    Group-Object { '{0},{1}' -f $_.X, $_.Y } |
+                    Where-Object Count -gt 1)
+                if ($enemyGateOverlaps.Count -gt 0) {
+                    $overlapDescriptions = @($enemyGateOverlaps |
+                        ForEach-Object {
+                            '{0}:units={1}' -f $_.Name,
+                                (($_.Group.Unit | Sort-Object) -join ',')
+                        })
+                    throw ('enemy round ended with overlapping units: ' +
+                        ($overlapDescriptions -join '; '))
+                }
+
+                $movedEnemyUnits = @($enemyGateFinalEntries |
+                    Where-Object {
+                        $friendlyUnits -notcontains $_.Unit -and
+                            $enemyGateInitialPositions.ContainsKey($_.Unit) -and
+                            ($enemyGateInitialPositions[$_.Unit].X -ne $_.X -or
+                                $enemyGateInitialPositions[$_.Unit].Y -ne $_.Y)
+                    } | ForEach-Object Unit | Sort-Object)
+
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'enemy-round-no-overlap'
+                    loadSlotIndex = $LoadSlotIndex
+                    friendlyUnits = @($friendlyUnits)
+                    closedFriendlyActions = $enemyGateWaits
+                    movedEnemyUnits = @($movedEnemyUnits)
+                    enemyMovementObserved = $movedEnemyUnits.Count -gt 0
+                    logicalUnitCount = $enemyGateFinalEntries.Count
+                    overlapCount = $enemyGateOverlaps.Count
+                    initialPositions = @($enemyGateInitialEntries |
+                        Sort-Object Unit)
+                    finalPositions = @($enemyGateFinalEntries |
+                        Sort-Object Unit)
+                    startedAtUtc = $enemyGateStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('loaded-battle enemy-round checkpoint: waits={0} ' +
+                    'moved-enemies={1} units={2} overlaps=0') -f
+                    $enemyGateWaits,
+                    $(if ($movedEnemyUnits.Count -gt 0) {
+                        $movedEnemyUnits -join ','
+                    } else { 'none-native-stationary' }),
+                    $enemyGateFinalEntries.Count)
             } elseif ($LoadedBattleReadyOnly) {
                 $readyTrace = Get-RuntimeTraceText
                 $readyWindows = Get-GameWindows
@@ -6556,6 +7188,11 @@ try {
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleReadyOnly) {
         (('loaded save slot {0} and reached a player-controlled battle ' +
             'checkpoint') -f ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and
+            $LoadedBattleEnemyRoundOverlapOnly) {
+        (('loaded save slot {0}, ended the friendly round and verified ' +
+            'every final native unit cell is unique') -f
+            ($LoadSlotIndex + 1))
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleMovementCancelOnly) {
         (('loaded save slot {0}, moved a native unit, cancelled its action, ' +
             'and verified immediate coordinate restoration') -f
@@ -6669,6 +7306,7 @@ try {
                 loadedCheckpointOnly = [bool] $LoadedCheckpointOnly
                 loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
                 loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
+                loadedBattleEnemyRoundOverlapOnly = [bool] $LoadedBattleEnemyRoundOverlapOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement

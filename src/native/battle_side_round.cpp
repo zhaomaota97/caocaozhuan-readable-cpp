@@ -16,6 +16,7 @@
 #include <caocao/native/window_state.hpp>
 
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <iostream>
 
@@ -52,6 +53,25 @@ void trace_side_round_end(std::uint8_t state_flag) noexcept {
     std::cerr << "battle-side-round end state="
               << static_cast<unsigned int>(state_flag) << std::endl;
   }
+}
+
+void trace_side_unit_snapshot(const char* boundary) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  for (std::uint32_t index = 0U; index < kSelectionCount; ++index) {
+    const auto* const record = reinterpret_cast<const std::uint8_t*>(
+        kUnitRecords + index * kUnitRecordStride);
+    std::uint32_t attack = 0U;
+    std::memcpy(&attack, record + 0x10U, sizeof(attack));
+    if (record[0x0CU] == 0U && attack == 0U && record[0x0EU] == 7U) {
+      continue;
+    }
+    std::fprintf(stderr,
+        "battle-side-unit-snapshot boundary=%s unit=%u x=%u y=%u "
+        "config=%u status=%u attack=%u\n", boundary, index, record[6],
+        record[7], record[12], record[14], attack);
+  }
+  std::fprintf(stderr, "battle-side-unit-snapshot-end boundary=%s\n",
+      boundary);
 }
 
 void __fastcall default_render_phase_transition(
@@ -192,6 +212,7 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
   auto& hooks = battle_side_round_dependencies();
   auto* const bytes = static_cast<std::uint8_t*>(state);
   store_u32(bytes + kStateDispatchOffset, 0U);
+  trace_side_unit_snapshot("begin");
 
   std::uint8_t phase = 0U;
   while (phase < 2U) {
@@ -263,6 +284,7 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
     }
     ++phase;
   }
+  trace_side_unit_snapshot("end");
   trace_side_round_end(bytes[1]);
 }
 
