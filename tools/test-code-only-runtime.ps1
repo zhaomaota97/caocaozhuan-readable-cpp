@@ -4783,7 +4783,11 @@ try {
                         throw 'enemy side round did not finish'
                     }
 
-                    $enemyGateResumeDeadline = (Get-Date).AddSeconds(30)
+                    $enemyGateResumeSeconds =
+                        $LoadedBattleEnemyRoundTimeoutSeconds
+                    $enemyGateResumeDeadline = (Get-Date).AddSeconds(
+                        $enemyGateResumeSeconds)
+                    $enemyGateLastHoverBegin = 0
                     do {
                         Start-Sleep -Milliseconds 100
                         $enemyGateTrace = Get-RuntimeTraceText
@@ -4791,6 +4795,48 @@ try {
                             -TraceText $enemyGateTrace `
                             -Pattern 'battle-active-round enter' `
                             -Key 'battle-active-round'
+                        if ($enemyGateRoundAfter -le $enemyGateRoundBefore) {
+                            $enemyGateHoverBegin = Get-CumulativeTraceMatchCount `
+                                -TraceText $enemyGateTrace `
+                                -Pattern 'hover-wait phase=begin' `
+                                -Key 'hover-wait-begin'
+                            $enemyGateHoverComplete =
+                                Get-CumulativeTraceMatchCount `
+                                    -TraceText $enemyGateTrace `
+                                    -Pattern 'hover-wait phase=complete' `
+                                    -Key 'hover-wait-complete'
+                            if ($enemyGateHoverBegin -gt
+                                    $enemyGateHoverComplete -and
+                                    $enemyGateHoverBegin -gt
+                                        $enemyGateLastHoverBegin) {
+                                # Post-round scripts use the same blocking
+                                # hover wait as dialogue. A scenario may run one
+                                # before returning to the next friendly round,
+                                # so acknowledging it is part of the native
+                                # transition rather than a reason to fail.
+                                $enemyGateLastHoverBegin =
+                                    $enemyGateHoverBegin
+                                $enemyGateDialoguePoint =
+                                    Get-LatestStoryClickPoint
+                                $enemyGateDialogueX = if (
+                                    $null -ne $enemyGateDialoguePoint) {
+                                    $enemyGateDialoguePoint.X
+                                } else {
+                                    0x140
+                                }
+                                $enemyGateDialogueY = if (
+                                    $null -ne $enemyGateDialoguePoint) {
+                                    $enemyGateDialoguePoint.Y
+                                } else {
+                                    0xDC
+                                }
+                                Invoke-PlaythroughDialogueClick `
+                                    -X $enemyGateDialogueX `
+                                    -Y $enemyGateDialogueY `
+                                    -RequireHoverCompletion
+                                Start-Sleep -Milliseconds 250
+                            }
+                        }
                     } while ($enemyGateRoundAfter -le $enemyGateRoundBefore -and
                         (Get-Date) -lt $enemyGateResumeDeadline)
                     if ($enemyGateRoundAfter -le $enemyGateRoundBefore) {
