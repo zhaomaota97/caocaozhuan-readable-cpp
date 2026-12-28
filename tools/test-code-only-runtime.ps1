@@ -30,6 +30,10 @@ param(
     [switch] $ExerciseApplicationMenuExtensions,
     [ValidateRange(1, 240)]
     [int] $StoryClicks = 240,
+    [ValidateRange(1, 32)]
+    [int] $StoryClickRetryLimit = 6,
+    [ValidateRange(5, 300)]
+    [int] $StoryStallSeconds = 30,
     [string] $EvidenceOutput
 )
 
@@ -764,6 +768,37 @@ try {
         }
     }
 
+    function Invoke-PlaythroughTargetDownOnly {
+        param(
+            [Parameter(Mandatory = $true)] [int] $X,
+            [Parameter(Mandatory = $true)] [int] $Y
+        )
+        $position = (($Y -band 0xffff) -shl 16) -bor
+            ($X -band 0xffff)
+        # Native target selection completes on the left-button-down state and
+        # immediately enters the modal action dialog. Its recovered loop sends
+        # the matching synthetic release after that dialog returns. Delivering
+        # another release to the disabled parent during the modal loop bypasses
+        # native modality and is consumed as the menu's wait command.
+        foreach ($message in @(0x0200, 0x0201)) {
+            $lines = @(& $controlInvoker `
+                -ProcessId $gameProcessId `
+                -DesktopName $desktopName `
+                -ControlId 0 `
+                -WindowMatchControlId 113 `
+                -Message $message `
+                -LParam $position `
+                -MoveCursor `
+                -Post `
+                -Activate)
+            if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
+                throw ('playthrough target confirmation failed: ' +
+                    ($lines -join '; '))
+            }
+            Start-Sleep -Milliseconds 40
+        }
+    }
+
     function Invoke-PlaythroughDialogueClick {
         param(
             [Parameter(Mandatory = $true)] [int] $X,
@@ -994,14 +1029,16 @@ try {
         $targetCursorBefore = ([regex]::Matches(
             $beforeTrace,
             'action-target-cursor=(?<x>\d+),(?<y>\d+) available=')).Count
+        $actionInputBefore = ([regex]::Matches(
+            $beforeTrace, 'selected-unit-action input=')).Count
         if ((Get-GameWindows) -match
                 'id=1287 class=Button .* visible=True') {
             throw 'unit action menu was already open before destination click'
         }
         # The unit activation click has already entered the native target
-        # selection loop. That loop consumes cursor coordinates directly, so
-        # the normal move-before-click sequence is required here.
-        Invoke-PlaythroughMapClick -X $X -Y $Y -Synchronous
+        # selection loop. Confirm the destination with the down transition;
+        # the recovered selected-action loop owns the matching release.
+        Invoke-PlaythroughTargetDownOnly -X $X -Y $Y
         if ($script:playthroughDialogInterrupted) {
             $script:playthroughDialogInterrupted = $false
             return $null
@@ -1016,6 +1053,8 @@ try {
             $failureAfter = ([regex]::Matches(
                 $trace,
                 'selected-unit-action target-select result=0')).Count
+            $actionInputAfter = ([regex]::Matches(
+                $trace, 'selected-unit-action input=')).Count
             $targetCursors = [regex]::Matches(
                 $trace,
                 'action-target-cursor=(?<x>\d+),(?<y>\d+) ' +
@@ -1049,6 +1088,14 @@ try {
                 if ($rendered -and
                         $windows -match 'id=1287 class=Button .* visible=True') {
                     return $true
+                }
+                if ($actionInputAfter -gt $actionInputBefore -and
+                        $windows -notmatch
+                            'id=1287 class=Button .* visible=True') {
+                    throw (('target selection for unit={0} at {1},{2} ' +
+                        'completed, but the native action menu was consumed ' +
+                        'before the acceptance driver could select an action') -f
+                        $Unit, $X, $Y)
                 }
             }
             if ((Get-GameWindows) -match
@@ -2809,10 +2856,17 @@ try {
             $progressBegin = $beforeBegin
             $progressComplete = $beforeComplete
             $progressDialogQueries = $beforeDialogQueries
+            $progressSequenceEvents = ([regex]::Matches(
+                $storyTrace, '(?m)^sequence-(?:command|result) ')).Count
+            $progressTransitionActionEnds = ([regex]::Matches(
+                $storyTrace, '(?m)^action-restore end action=')).Count
             $readyForClick = $false
             $storyBoundary = $false
             $transitionBoundary = $false
             $nextNativeDialogCheck = Get-Date
+            $storyClickRetryCount = 0
+            $nextStoryProgressCheck = (Get-Date).AddSeconds(
+                $StoryStallSeconds)
             do {
                 if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
                     throw ('game exited during story click ' + $storyClick +
@@ -2828,6 +2882,57 @@ try {
                 $nextStarted = $afterBegin -gt $beforeBegin
                 $afterDialogQueries = ([regex]::Matches(
                     $storyTrace, 'dialog-action-query rows=')).Count
+                $afterSequenceEvents = ([regex]::Matches(
+                    $storyTrace, '(?m)^sequence-(?:command|result) ')).Count
+                $lastTransitionCommandAt = ([string] $storyTrace).LastIndexOf(
+                    'sequence-command code=10 ',
+                    [StringComparison]::Ordinal)
+                $lastTransitionResultAt = ([string] $storyTrace).LastIndexOf(
+                    'sequence-result code=10 result=',
+                    [StringComparison]::Ordinal)
+                $transitionInProgress =
+                    $lastTransitionCommandAt -gt $lastTransitionResultAt
+                $lastActionRestoreWaitEnd = ([string] $storyTrace).LastIndexOf(
+                    'action-restore wait-end action=',
+                    [StringComparison]::Ordinal)
+                $lastActionRestoreEnd = ([string] $storyTrace).LastIndexOf(
+                    'action-restore end action=',
+                    [StringComparison]::Ordinal)
+                $lastHoverBegin = ([string] $storyTrace).LastIndexOf(
+                    'hover-wait phase=begin',
+                    [StringComparison]::Ordinal)
+                $lastHoverComplete = ([string] $storyTrace).LastIndexOf(
+                    'hover-wait phase=complete',
+                    [StringComparison]::Ordinal)
+                $transitionAwaitingClick = $transitionInProgress -and
+                    $lastActionRestoreWaitEnd -gt $lastActionRestoreEnd -and
+                    $lastHoverBegin -gt $lastHoverComplete
+                $afterTransitionActionEnds = ([regex]::Matches(
+                    $storyTrace,
+                    '(?m)^action-restore end action=')).Count
+                if ($transitionInProgress -and
+                        $afterTransitionActionEnds -gt
+                            $progressTransitionActionEnds) {
+                    # Campaign-transition pages contain interactive native
+                    # action-restore demonstrations. Each completed action is
+                    # real forward progress and resets the consecutive retry
+                    # guard without treating ordinary hover heartbeats as
+                    # progress.
+                    $nextStoryProgressCheck = (Get-Date).AddSeconds(
+                        $StoryStallSeconds)
+                    $progressTransitionActionEnds =
+                        $afterTransitionActionEnds
+                    $storyClickRetryCount = 0
+                }
+                if ($afterSequenceEvents -gt $progressSequenceEvents) {
+                    # Only native script commands prove that this story click
+                    # advanced. Hover waits also occur during combat previews
+                    # and action-restore demonstrations, so treating them as
+                    # progress would retry the same story click forever.
+                    $nextStoryProgressCheck = (Get-Date).AddSeconds(
+                        $StoryStallSeconds)
+                    $progressSequenceEvents = $afterSequenceEvents
+                }
                 if ($afterBegin -gt $progressBegin -or
                         $afterComplete -gt $progressComplete -or
                         $afterDialogQueries -gt $progressDialogQueries) {
@@ -2838,6 +2943,17 @@ try {
                     $progressBegin = $afterBegin
                     $progressComplete = $afterComplete
                     $progressDialogQueries = $afterDialogQueries
+                }
+                if (-not $readyForClick -and -not $storyBoundary -and
+                        -not $transitionBoundary -and
+                        (Get-Date) -ge $nextStoryProgressCheck) {
+                    throw (('story click {0} made no native script progress ' +
+                        'for {1} seconds after {2} retries ' +
+                        '(begin={3} complete={4} dialog_queries={5} ' +
+                        'sequence_events={6})') -f $storyClick,
+                        $StoryStallSeconds, $storyClickRetryCount,
+                        $afterBegin, $afterComplete, $afterDialogQueries,
+                        $afterSequenceEvents)
                 }
                 # Blocking campaign transitions can publish their next
                 # interaction wait before a choice is rendered. Inspect new
@@ -2945,14 +3061,6 @@ try {
                 } else {
                     ''
                 }
-                $lastTransitionCommandAt = ([string] $storyTrace).LastIndexOf(
-                    'sequence-command code=10 ',
-                    [StringComparison]::Ordinal)
-                $lastTransitionResultAt = ([string] $storyTrace).LastIndexOf(
-                    'sequence-result code=10 result=',
-                    [StringComparison]::Ordinal)
-                $transitionInProgress =
-                    $lastTransitionCommandAt -gt $lastTransitionResultAt
                 $storyBoundary = $completedAdvanced -and -not $nextStarted -and
                     $storyTail -match (
                         '(?s)sequence-command code=23 .*' +
@@ -3044,12 +3152,24 @@ try {
                 }
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
+                        ((-not $transitionInProgress) -or
+                            $transitionAwaitingClick) -and
                         $afterBegin -gt $afterComplete -and
                         (Get-Date) -ge $nextClickRetry -and
                         ($afterBegin -gt $lastClickedWaitBegin -or
                             ((Get-Date) - $lastClickAt).TotalSeconds -ge 1.5)) {
+                    if ($storyClickRetryCount -ge $StoryClickRetryLimit) {
+                        throw (('story click {0} repeated {1} times without ' +
+                            'advancing the native script ' +
+                            '(begin={2} complete={3} dialog_queries={4} ' +
+                            'sequence_events={5})') -f $storyClick,
+                            $storyClickRetryCount, $afterBegin,
+                            $afterComplete, $afterDialogQueries,
+                            $afterSequenceEvents)
+                    }
                     Write-Output ('story click retry: click={0}' -f $storyClick)
                     Invoke-StoryMouseClick
+                    ++$storyClickRetryCount
                     $lastClickedWaitBegin = $afterBegin
                     $lastClickAt = Get-Date
                     $nextClickRetry = (Get-Date).AddMilliseconds(300)
