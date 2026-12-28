@@ -244,8 +244,10 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
       if (bytes[1] != 0U) return;
     }
 
+    trace_side_unit_snapshot("prepared");
     hooks.assign_battle_action_order(
         state, nullptr, static_cast<std::uint32_t>(phase == 0U));
+    trace_side_unit_snapshot("assigned");
     std::int8_t selection = 0;
     while (bytes[1] == 0U && selection < 0x73) {
       hooks.pump_window_message();
@@ -258,7 +260,14 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
           continue;
         }
 
-        if ((hooks.read_map_flags() & kMapInputBlockedMask) == 0U) {
+        const auto map_flags = hooks.read_map_flags();
+        if (readable_runtime_trace_enabled()) {
+          std::fprintf(stderr,
+              "battle-side-round eligible phase=%u unit=%u selection=%u "
+              "map_flags=%u\n", static_cast<unsigned int>(phase), index,
+              static_cast<unsigned int>(selection), map_flags);
+        }
+        if ((map_flags & kMapInputBlockedMask) == 0U) {
           hooks.update_game_window_cursor(0U);
           hooks.complete_action_unit_update(record, nullptr);
           hooks.send_window_message(hooks.read_game_window(),

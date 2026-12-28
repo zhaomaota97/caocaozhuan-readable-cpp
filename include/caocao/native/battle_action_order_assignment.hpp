@@ -35,6 +35,8 @@ struct BattleActionOrderAssignmentDependencies {
 
 BattleActionOrderAssignmentDependencies&
 battle_action_order_assignment_dependencies() noexcept;
+const BattleActionOrderAssignmentDependencies&
+battle_action_order_assignment_default_dependencies() noexcept;
 void reset_battle_action_order_assignment_dependencies() noexcept;
 
 // Clear offset 0x0B for one side's unit slots, then rebuild that side's action

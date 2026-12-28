@@ -13,10 +13,12 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/select_and_run_neighbor_action.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -188,6 +190,15 @@ void copy_action_pair(
 void post_route_action(
     CompleteActionUnitDependencies& hooks, void* unit) noexcept {
   auto& state = hooks.selection_state();
+  if (readable_runtime_trace_enabled()) {
+    const auto* const bytes = static_cast<const std::uint8_t*>(unit);
+    std::fprintf(stderr,
+        "complete-action post-route unit=%u status=%u flags=%u chosen=%u\n",
+        static_cast<unsigned int>(bytes[4]),
+        static_cast<unsigned int>(hooks.read_status(unit, nullptr)),
+        static_cast<unsigned int>(bytes[13]),
+        static_cast<unsigned int>(state.chosen_action));
+  }
   hooks.commit_move(unit, nullptr);
   (void)hooks.neighbor_decision(unit, nullptr);
 
@@ -227,6 +238,18 @@ void __fastcall complete_action_unit_update(void* unit, void*) noexcept {
   auto& state = hooks.selection_state();
   std::array<std::uint8_t, 4> coordinate{};
   std::uint8_t completion_result = kNoResult;
+  const auto trace = readable_runtime_trace_enabled();
+  if (trace) {
+    std::fprintf(stderr,
+        "complete-action begin unit=%u status=%u flags=%u config=%u "
+        "action_state=%u coordinates=%u,%u\n",
+        static_cast<unsigned int>(bytes[4]),
+        static_cast<unsigned int>(hooks.read_status(unit, nullptr)),
+        static_cast<unsigned int>(bytes[13]),
+        static_cast<unsigned int>(hooks.configuration(unit, nullptr)),
+        static_cast<unsigned int>(bytes[11]),
+        static_cast<unsigned int>(bytes[6]), static_cast<unsigned int>(bytes[7]));
+  }
 
   const auto score = hooks.mask_is_set(unit, nullptr, 0x80U) != 0U
                          ? std::uint8_t{0x64U}
@@ -244,9 +267,18 @@ void __fastcall complete_action_unit_update(void* unit, void*) noexcept {
     hooks.store_status(unit, nullptr, 1U);
   }
 
-  if (hooks.configuration(unit, nullptr) != 2U) return;
-  if (hooks.mask_is_set(unit, nullptr, 2U) != 0U) return;
-  if (hooks.test_status_mask(unit, nullptr, 8U) != 0U) return;
+  if (hooks.configuration(unit, nullptr) != 2U) {
+    if (trace) std::fprintf(stderr, "complete-action return-config\n");
+    return;
+  }
+  if (hooks.mask_is_set(unit, nullptr, 2U) != 0U) {
+    if (trace) std::fprintf(stderr, "complete-action return-candidate\n");
+    return;
+  }
+  if (hooks.test_status_mask(unit, nullptr, 8U) != 0U) {
+    if (trace) std::fprintf(stderr, "complete-action return-status-mask\n");
+    return;
+  }
 
   hooks.rebuild_scope(unit, nullptr, kNoResult);
 

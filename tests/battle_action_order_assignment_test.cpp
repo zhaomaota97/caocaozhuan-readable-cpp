@@ -73,5 +73,13 @@ int main() {
       return 14;
     }
   }
+  std::array<std::uint8_t, 0x24> record{};
+  record[0x0BU] = 0xA5U;
+  record[0x0EU] = 0x5AU;
+  const auto& defaults =
+      caocao::native::battle_action_order_assignment_default_dependencies();
+  if (defaults.action_order(record.data(), nullptr) != 0xA5U) return 14;
+  defaults.store_action_order(record.data(), nullptr, 0x3CU);
+  if (record[0x0BU] != 0x3CU || record[0x0EU] != 0x5AU) return 15;
   return 0;
 }

@@ -8,10 +8,12 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/tile_lookup.hpp>
 
 #include <cstdint>
+#include <iostream>
 
 namespace caocao::native {
 namespace {
@@ -222,6 +224,16 @@ void __fastcall apply_action_range_tile_bonus(
     hooks.state->max_score = *cell;
     hooks.state->selected_coordinate[0] = coordinates[0];
     hooks.state->selected_coordinate[1] = coordinates[1];
+  }
+  if (readable_runtime_trace_enabled()) {
+    std::cerr << 'R' << ' ' << static_cast<unsigned int>(coordinates[0]) << ','
+              << static_cast<unsigned int>(coordinates[1]) << ' '
+              << static_cast<unsigned int>(*cell) << ' ' << extension_score
+              << ' ' << aggregate_score << ' '
+              << static_cast<unsigned int>(hooks.state->matched_candidate)
+              << ' ' << static_cast<unsigned int>(hooks.state->chosen_action)
+              << ' ' << static_cast<unsigned int>(hooks.state->max_score)
+              << std::endl;
   }
 }
 

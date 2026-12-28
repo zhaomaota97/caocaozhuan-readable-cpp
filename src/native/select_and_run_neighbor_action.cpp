@@ -10,11 +10,13 @@
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/record_validation.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -204,12 +206,28 @@ void __fastcall select_and_run_neighbor_action(
     void* unit, void*) noexcept {
   auto& hooks = dependencies;
   const auto* const bytes = static_cast<const std::uint8_t*>(unit);
+  const auto trace = readable_runtime_trace_enabled();
+  if (trace) {
+    std::fprintf(stderr,
+        "neighbor-action begin unit=%u status=%u flags=%u coordinates=%u,%u\n",
+        static_cast<unsigned int>(bytes[4]),
+        static_cast<unsigned int>(hooks.state(unit, nullptr)),
+        static_cast<unsigned int>(bytes[13]),
+        static_cast<unsigned int>(bytes[6]), static_cast<unsigned int>(bytes[7]));
+  }
 
   hooks.fill(hooks.primary_block(), kActionBlockSize, kEmpty);
   (void)hooks.action_record_class(unit, nullptr);
   auto candidate = discover_neighbor(unit, hooks);
+  if (trace) {
+    std::fprintf(stderr,
+        "neighbor-action candidate unit=%u target=%u\n",
+        static_cast<unsigned int>(bytes[4]),
+        static_cast<unsigned int>(candidate));
+  }
   if (hooks.mask_is_set(unit, nullptr, 0x80U) != 0U ||
       hooks.state(unit, nullptr) == kActionBlockedState) {
+    if (trace) std::fprintf(stderr, "neighbor-action rejected-mask-or-status\n");
     return;
   }
 
@@ -220,6 +238,18 @@ void __fastcall select_and_run_neighbor_action(
       candidate == kEmpty ||
       hooks.mask_is_set(unit, nullptr, 0x02U) != 0U ||
       hooks.state(unit, nullptr) == kActionBlockedState) {
+    if (trace) {
+      std::fprintf(stderr,
+          "neighbor-action rejected-condition unit=%u index=%u value=%u "
+          "candidate=%u flags=%u status=%u\n",
+          static_cast<unsigned int>(bytes[4]),
+          static_cast<unsigned int>(condition_index),
+          static_cast<unsigned int>(hooks.condition_value(
+              action_record, condition_index)),
+          static_cast<unsigned int>(candidate),
+          static_cast<unsigned int>(bytes[13]),
+          static_cast<unsigned int>(hooks.state(unit, nullptr)));
+    }
     return;
   }
 
@@ -244,6 +274,7 @@ void __fastcall select_and_run_neighbor_action(
   hooks.set_bits(unit, nullptr, 0x02U);
   hooks.set_bits(unit, nullptr, 0x04U);
   hooks.refresh_map(reinterpret_cast<void*>(kMapObject), nullptr);
+  if (trace) std::fprintf(stderr, "neighbor-action selected\n");
 }
 
 }  // namespace caocao::native

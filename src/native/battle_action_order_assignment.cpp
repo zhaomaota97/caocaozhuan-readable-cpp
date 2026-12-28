@@ -8,9 +8,11 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/native_forwarders.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 
 #include <cstdint>
+#include <cstdio>
 
 namespace caocao::native {
 namespace {
@@ -45,7 +47,7 @@ std::uint32_t __cdecl default_tile_action(
 
 std::uint8_t __fastcall default_action_order(
     const void* unit, void*) noexcept {
-  return field_u8_default_unit_status(unit);
+  return field_u8_default_action_state(unit);
 }
 
 std::uint32_t __fastcall default_affordable(
@@ -103,20 +105,70 @@ BattleActionOrderAssignmentDependencies dependencies = kDefaultDependencies;
 bool pass_accepts(
     const BattleActionOrderAssignmentDependencies& hooks,
     std::size_t pass, void* unit) noexcept {
+  const auto trace = readable_runtime_trace_enabled();
+  const auto* const bytes = static_cast<const std::uint8_t*>(unit);
+  const auto unit_id = static_cast<unsigned int>(bytes[4]);
   switch (pass) {
-    case 0U:
-      return hooks.tile_action(hooks.coordinates(unit, nullptr)) != 0U;
-    case 1U:
-      return hooks.affordable(unit, nullptr) != 0U;
-    case 2U: {
-      if (hooks.action_range(unit, nullptr) == 0U) return false;
-      const auto action_class = hooks.action_class(unit, nullptr);
-      return hooks.classify(action_class) != kRejectedClass;
+    case 0U: {
+      const auto* const coordinate = hooks.coordinates(unit, nullptr);
+      const auto result = hooks.tile_action(coordinate);
+      if (trace) {
+        std::fprintf(stderr,
+            "action-order-pass pass=%u unit=%u tile=%u x=%u y=%u\n",
+            static_cast<unsigned int>(pass), unit_id, result,
+            static_cast<unsigned int>(coordinate[0]),
+            static_cast<unsigned int>(coordinate[1]));
+      }
+      return result != 0U;
     }
-    case 3U:
-      return hooks.source_class(unit, nullptr) != 0U;
-    case 4U:
-      return hooks.physical_class(unit, nullptr) != 0U;
+    case 1U: {
+      const auto result = hooks.affordable(unit, nullptr);
+      if (trace) {
+        std::fprintf(stderr,
+            "action-order-pass pass=%u unit=%u affordable=%u\n",
+            static_cast<unsigned int>(pass), unit_id, result);
+      }
+      return result != 0U;
+    }
+    case 2U: {
+      const auto range = hooks.action_range(unit, nullptr);
+      if (range == 0U) {
+        if (trace) {
+          std::fprintf(stderr,
+              "action-order-pass pass=%u unit=%u range=%u\n",
+              static_cast<unsigned int>(pass), unit_id, range);
+        }
+        return false;
+      }
+      const auto action_class = hooks.action_class(unit, nullptr);
+      const auto classified = hooks.classify(action_class);
+      if (trace) {
+        std::fprintf(stderr,
+            "action-order-pass pass=%u unit=%u range=%u class=%u "
+            "classified=%u\n",
+            static_cast<unsigned int>(pass), unit_id, range,
+            static_cast<unsigned int>(action_class), classified);
+      }
+      return classified != kRejectedClass;
+    }
+    case 3U: {
+      const auto result = hooks.source_class(unit, nullptr);
+      if (trace) {
+        std::fprintf(stderr,
+            "action-order-pass pass=%u unit=%u source-class=%u\n",
+            static_cast<unsigned int>(pass), unit_id, result);
+      }
+      return result != 0U;
+    }
+    case 4U: {
+      const auto result = hooks.physical_class(unit, nullptr);
+      if (trace) {
+        std::fprintf(stderr,
+            "action-order-pass pass=%u unit=%u physical-class=%u\n",
+            static_cast<unsigned int>(pass), unit_id, result);
+      }
+      return result != 0U;
+    }
     default:
       return true;
   }
@@ -127,6 +179,11 @@ bool pass_accepts(
 BattleActionOrderAssignmentDependencies&
 battle_action_order_assignment_dependencies() noexcept {
   return dependencies;
+}
+
+const BattleActionOrderAssignmentDependencies&
+battle_action_order_assignment_default_dependencies() noexcept {
+  return kDefaultDependencies;
 }
 
 void reset_battle_action_order_assignment_dependencies() noexcept {
