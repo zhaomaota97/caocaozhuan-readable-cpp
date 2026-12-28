@@ -3,6 +3,7 @@
 #include <caocao/native/centered_fullscreen_text.hpp>
 #include <caocao/native/battle_phase_state_machine.hpp>
 #include <caocao/native/fresh_game_session.hpp>
+#include <caocao/native/game_globals.hpp>
 #include <caocao/native/input_queue.hpp>
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_picture_overlay.hpp>
@@ -27,7 +28,6 @@
 namespace caocao::native {
 namespace {
 
-constexpr std::uintptr_t kSavedModeAddress = 0x00497738U;
 constexpr std::uintptr_t kDismissedFlagAddress = 0x004AAB94U;
 constexpr std::uintptr_t kFixedWindowAddress = 0x004B5FD8U;
 constexpr std::uintptr_t kFixedStatusAddress = 0x004B0770U;
@@ -67,11 +67,14 @@ std::uint8_t __fastcall default_final_state(
 }
 
 std::uint32_t __stdcall default_read_saved_mode() noexcept {
-  return load_u32(reinterpret_cast<const void*>(kSavedModeAddress));
+  // 0x00497738 is represented by the host-wide state accessor when the
+  // protected native image is not mapped. Reading the absolute address here
+  // loses the value written by the load dialog in code-only mode.
+  return state_flag();
 }
 
 void __stdcall default_write_saved_mode(std::uint32_t value) noexcept {
-  store_u32(reinterpret_cast<void*>(kSavedModeAddress), value);
+  set_state_flag(value);
 }
 
 void __stdcall default_clear_dismissed_flag() noexcept {
