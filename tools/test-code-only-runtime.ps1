@@ -3773,6 +3773,32 @@ try {
                     break
                 }
 
+                # Scripted events can interrupt any quiet point in the battle
+                # loop, including map redraws before active candidates are
+                # published. An open native hover wait owns input; acknowledge
+                # it before classifying candidate or rendered-unit state.
+                $openHoverBegin = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace -Pattern 'hover-wait phase=begin' `
+                    -Key 'hover-begin'
+                $openHoverComplete = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace -Pattern 'hover-wait phase=complete' `
+                    -Key 'hover-complete'
+                if ($openHoverBegin -gt $openHoverComplete) {
+                    $dialoguePoint = Get-LatestStoryClickPoint
+                    if ($null -eq $dialoguePoint) {
+                        $dialoguePoint = [pscustomobject] @{
+                            X = 0x140
+                            Y = 0xDC
+                        }
+                    }
+                    Invoke-PlaythroughDialogueClick `
+                        -X $dialoguePoint.X -Y $dialoguePoint.Y `
+                        -RequireHoverCompletion
+                    ++$playthroughActions
+                    Start-Sleep -Milliseconds 250
+                    continue
+                }
+
                 $windows = Get-GameWindows
                 $gameClient = Get-VisibleNativeGameClientSize `
                     -Windows $windows
