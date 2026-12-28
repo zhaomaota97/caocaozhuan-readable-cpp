@@ -663,7 +663,7 @@ try {
             -MaximumLength 4194304)
         if ([string]::IsNullOrEmpty($trace)) { return @() }
         $prefix = 'battle-side-unit-snapshot'
-        $startMarker = '{0} boundary={1}' -f $prefix, $Boundary
+        $startMarker = '{0}-start boundary={1}' -f $prefix, $Boundary
         $start = $trace.LastIndexOf(
             $startMarker, [StringComparison]::Ordinal)
         if ($start -lt 0) { return @() }
