@@ -4,6 +4,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_status.hpp>
 #include <caocao/native/micro_wrappers.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/sequence_transition.hpp>
@@ -75,7 +76,38 @@ void reset_sequence_control_flow_dependencies() noexcept {
 
 std::uint32_t __fastcall process_sequence_control(
     void* object, void*) noexcept {
-  return process_sequence_state(object);
+  const auto result = process_sequence_state(object);
+  if (readable_runtime_trace_enabled()) {
+    static std::uint32_t previous_result = 0xffffffffU;
+    static bool initialized = false;
+    static unsigned long progress_count = 0UL;
+    if (!initialized || result != previous_result) {
+      std::fprintf(stderr, "sequence-control-result result=%lu\n",
+                   static_cast<unsigned long>(result));
+      std::fflush(stderr);
+      previous_result = result;
+      initialized = true;
+    }
+    if (++progress_count % 256UL == 0UL) {
+      const auto* const bytes = static_cast<const std::uint8_t*>(object);
+      std::fprintf(stderr,
+                   "sequence-control-progress calls=%lu source=%08lx "
+                   "frame=%08lx pending=%08lx entry=%08lx flags=%08lx\n",
+                   progress_count,
+                   static_cast<unsigned long>(
+                       *reinterpret_cast<const std::uintptr_t*>(bytes + 0x0cU)),
+                   static_cast<unsigned long>(
+                       *reinterpret_cast<const std::uint32_t*>(bytes + 0x04U)),
+                   static_cast<unsigned long>(
+                       *reinterpret_cast<const std::uint32_t*>(bytes + 0x08U)),
+                   static_cast<unsigned long>(
+                       *reinterpret_cast<const std::uint32_t*>(bytes + 0x24U)),
+                   static_cast<unsigned long>(
+                       *reinterpret_cast<const std::uint32_t*>(bytes + 0x28U)));
+      std::fflush(stderr);
+    }
+  }
+  return result;
 }
 
 std::uint32_t __fastcall process_sequence_status(

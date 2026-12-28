@@ -3750,6 +3750,11 @@ try {
             $readyDialogueWaitCount = 0
             $readyWindows = ''
             $nextReadyWindowAudit = Get-Date
+            $readyProgressStarted = Get-Date
+            $readyReloadBaseline = Get-CumulativeTraceMatchCount `
+                -TraceText (Get-RuntimeTraceText) `
+                -Pattern 'sequence-entry-batch count=' `
+                -Key 'sequence-entry-batch'
             do {
                 if (-not (Get-Process -Id $gameProcessId `
                         -ErrorAction SilentlyContinue)) {
@@ -3802,6 +3807,25 @@ try {
                             'id=1287 class=Button .* visible=True') {
                     $playthroughReady = $true
                     break
+                }
+                # A broken sequence state can re-enter the complete 18-entry
+                # reload path every frame while producing neither dialogue nor
+                # battle input. Detect that runaway after a short observation
+                # window instead of burning the entire readiness timeout.
+                if (((Get-Date) - $readyProgressStarted).TotalSeconds -ge 1.5) {
+                    $readyReloadCount = Get-CumulativeTraceMatchCount `
+                        -TraceText (Get-RuntimeTraceText) `
+                        -Pattern 'sequence-entry-batch count=' `
+                        -Key 'sequence-entry-batch'
+                    $readyReloadBatches = $readyReloadCount -
+                        $readyReloadBaseline
+                    if ($readyReloadBatches -ge 8) {
+                        throw (('sequence state processor is spinning: ' +
+                            '{0}+ entry reloads in {1:N1} seconds without ' +
+                            'dialogue or battle input') -f
+                            ($readyReloadBatches * 64),
+                            ((Get-Date) - $readyProgressStarted).TotalSeconds)
+                    }
                 }
                 Start-Sleep -Milliseconds 100
             } while ((Get-Date) -lt $playthroughReadyDeadline)

@@ -172,17 +172,24 @@ std::uint8_t increment_state_and_consume_byte(
     void* object) noexcept {
   store_u32(object, 0x08, load_u32(object, 0x08) + 1U);
   auto source = load_pointer(object, 0x0C);
-    if (readable_runtime_trace_enabled()) {
-      static unsigned long trace_count = 0UL;
-      if (trace_count++ < 4096UL) {
-        std::fprintf(stderr, "sequence-read object=%08lx source=%08lx "
-                     "vtable=%08lx\n", static_cast<unsigned long>(
-                         reinterpret_cast<std::uintptr_t>(object)),
-                     static_cast<unsigned long>(source),
-                     static_cast<unsigned long>(load_u32(object, 0x00)));
-        std::fflush(stderr);
-      }
+  if (readable_runtime_trace_enabled()) {
+    // This helper reads script bytes one at a time. Logging and flushing each
+    // byte made save loading spend most of its wall time in stderr I/O and
+    // starved the game loop that acceptance tests were trying to observe.
+    // A batch heartbeat keeps long scans visible without perturbing timing.
+    static unsigned long pending_reads = 0UL;
+    if (++pending_reads == 1048576UL) {
+      pending_reads = 0UL;
+      std::fprintf(stderr,
+                   "sequence-read-batch object=%08lx source=%08lx "
+                   "vtable=%08lx count=1048576\n",
+                   static_cast<unsigned long>(
+                       reinterpret_cast<std::uintptr_t>(object)),
+                   static_cast<unsigned long>(source),
+                   static_cast<unsigned long>(load_u32(object, 0x00)));
+      std::fflush(stderr);
     }
+  }
   const auto value = load_u8(reinterpret_cast<const void*>(source), 0x00);
   store_pointer(object, 0x0C, source + 1U);
   return value;

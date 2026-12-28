@@ -5,6 +5,7 @@
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/game_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_command_dispatch.hpp>
 #include <caocao/native/startup_heap.hpp>
@@ -159,6 +160,19 @@ std::uint32_t __fastcall reload_sequence_entries(
   const auto count = static_cast<std::uint32_t>(
       consume_packed_word(object, nullptr));
   store_u32(object, 0x24U, count);
+  if (readable_runtime_trace_enabled()) {
+    static std::uint32_t previous_count = 0xffffffffU;
+    static unsigned long reload_count = 0UL;
+    if (count != previous_count) {
+      std::fprintf(stderr, "sequence-entry-count count=%lu\n",
+                   static_cast<unsigned long>(count));
+      previous_count = count;
+    }
+    if (++reload_count % 64UL == 0UL) {
+      std::fprintf(stderr, "sequence-entry-batch count=64\n");
+    }
+    std::fflush(stderr);
+  }
 
   std::array<std::uint32_t, 5> result{};
   (void)initialize_fields_initialize_control_window(result.data());

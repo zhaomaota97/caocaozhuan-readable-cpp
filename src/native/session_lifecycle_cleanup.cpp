@@ -7,6 +7,7 @@
 #include <caocao/native/map_camera.hpp>
 #include <caocao/native/map_picture_overlay.hpp>
 #include <caocao/native/map_window_geometry.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/saved_game_session.hpp>
 #include <caocao/native/sequence_control_flow.hpp>
@@ -206,7 +207,20 @@ std::uint8_t __fastcall run_session_lifecycle_cleanup(
 
   if (bytes[1] == 0U && saved_mode == 0U) {
     auto* const fixed_scene = native_pointer<void>(kFixedSceneAddress);
-    while (hooks.query_pending_work(fixed_scene, nullptr) != 0U) {
+    for (;;) {
+      const auto pending = hooks.query_pending_work(fixed_scene, nullptr);
+      if (readable_runtime_trace_enabled()) {
+        static std::uint32_t previous_pending = 0xffffffffU;
+        static bool initialized = false;
+        if (!initialized || pending != previous_pending) {
+          std::fprintf(stderr, "sequence-pending-work value=%lu\n",
+                       static_cast<unsigned long>(pending));
+          std::fflush(stderr);
+          previous_pending = pending;
+          initialized = true;
+        }
+      }
+      if (pending == 0U) break;
       (void)hooks.service_sequence(fixed_scene, nullptr, 0U);
       hooks.pump_message();
     }
