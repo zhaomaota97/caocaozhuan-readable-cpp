@@ -300,7 +300,8 @@ feel more certain about an isolated change.
 | `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.9 seconds on the current host |
 | `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 10-45 seconds, dominated by incremental compilation |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
-| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | one real attack from the loaded checkpoint |
+| Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | about 75 seconds, reused by later gates |
+| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 30 seconds from an attack checkpoint |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
 | All-scenario campaign audit | Release evidence across all 58 stages | release/acceptance only |
@@ -316,7 +317,29 @@ not.
 
 `-LoadedBattleAttackOnly` is the narrow gate for combat changes that do not alter
 round sequencing or objectives. It stops immediately after one native attack
-has settled and input has resumed. If a full playthrough fails, the same
+has settled and input has resumed. Create the reusable seed once with the
+following command; the evidence records an isolated `nativeDirectory`.
+
+```powershell
+.\tools\test-code-only-runtime.ps1 `
+  -NativeDirectory <known-good-native-directory> `
+  -CaptureLoadedAttackCheckpoint -LoadSlotIndex 0 `
+  -EvidenceOutput verification\attack-checkpoint-capture.json
+```
+
+Subsequent attack checks load that recorded directory directly, so they do not
+repeat story playback, enemy rounds or destination search:
+
+```powershell
+.\tools\test-code-only-runtime.ps1 `
+  -NativeDirectory <captured-native-directory> `
+  -LoadedBattleAttackOnly -LoadSlotIndex 0 `
+  -EvidenceOutput verification\attack-checkpoint-runtime.json
+```
+
+The direct attack gate intentionally requires an immediately adjacent native
+target. If the checkpoint is not attack-ready, it fails early rather than
+wandering through unrelated rounds. If a full playthrough fails, the same
 `-EvidenceOutput` path now receives a failure record containing the terminal
 state, every attack, objective-unit HP snapshots and the trace digest before the
 script throws.

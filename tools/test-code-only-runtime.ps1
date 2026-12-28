@@ -23,6 +23,7 @@ param(
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
     [switch] $LoadedBattleAttackOnly,
+    [switch] $CaptureLoadedAttackCheckpoint,
     [switch] $LoadedBattleEnemyRoundOverlapOnly,
     [switch] $LoadedBattleEnemyRoundSweep,
     [switch] $AllowStationaryEnemyRound,
@@ -106,6 +107,11 @@ if ($LoadedBattleMovementCancelOnly) {
     $LoadedBattleUnitActionOnly = $true
 }
 if ($LoadedBattleAttackOnly) {
+    $ExerciseLoadedBattle = $true
+    $ExerciseLoadGame = $true
+}
+if ($CaptureLoadedAttackCheckpoint) {
+    $LoadedBattleAttackOnly = $true
     $ExerciseLoadedBattle = $true
     $ExerciseLoadGame = $true
 }
@@ -207,7 +213,8 @@ if ($ExerciseApplicationMenuExtensions -and (
     throw 'ExerciseApplicationMenuExtensions is a separate title-menu acceptance gate'
 }
 if ($ExerciseSaveGame -or $CaptureBattleCheckpoint -or
-        $CaptureEnemyMovementCheckpoint) {
+        $CaptureEnemyMovementCheckpoint -or
+        $CaptureLoadedAttackCheckpoint) {
     $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
     $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
     [void] (New-Item -ItemType Directory -Path $sandboxBase -Force)
@@ -242,6 +249,8 @@ $applicationMenuExtensionsExercised = $false
 $applicationMenuExtensionEvidence = $null
 $playthroughEvidence = $null
 $battleCheckpointEvidence = $null
+$loadedAttackCheckpointEvidence = $null
+$loadedAttackCheckpointCaptured = $false
 $enemyMovementCheckpointEvidence = $null
 $enemyMovementCheckpointCaptured = $false
 $loadedCheckpointEvidence = $null
@@ -4342,7 +4351,157 @@ try {
                 }
             }
 
-            if ($LoadedBattleUnitActionOnly) {
+            if ($LoadedBattleAttackOnly -and
+                    -not $CaptureLoadedAttackCheckpoint) {
+                $fastPositions = Get-LatestRenderedUnitPositions
+                $fastStatuses = Get-LatestUnitStatuses
+                $fastCandidates = @(Get-PlaythroughActiveUnits |
+                    Where-Object {
+                        $fastPositions.ContainsKey([int] $_) -and
+                            (-not $fastStatuses.ContainsKey([int] $_) -or
+                                $fastStatuses[[int] $_].Status -eq 7)
+                    })
+                $fastTargets = @($enemyUnits | Where-Object {
+                    $fastPositions.ContainsKey([int] $_) -and
+                        (-not $fastStatuses.ContainsKey([int] $_) -or
+                            $fastStatuses[[int] $_].Hp -gt 0)
+                })
+                $fastPair = @($fastCandidates | ForEach-Object {
+                    $fastUnit = [int] $_
+                    $fastUnitPosition = $fastPositions[$fastUnit]
+                    foreach ($fastTarget in $fastTargets) {
+                        $fastTargetPosition = $fastPositions[[int] $fastTarget]
+                        $fastDistance =
+                            [Math]::Abs($fastUnitPosition.X -
+                                $fastTargetPosition.X) +
+                            [Math]::Abs($fastUnitPosition.Y -
+                                $fastTargetPosition.Y)
+                        if ($fastDistance -le 0x48) {
+                            [pscustomobject] @{
+                                Unit = $fastUnit
+                                UnitX = $fastUnitPosition.X
+                                UnitY = $fastUnitPosition.Y
+                                Target = [int] $fastTarget
+                                TargetX = $fastTargetPosition.X
+                                TargetY = $fastTargetPosition.Y
+                                Distance = $fastDistance
+                            }
+                        }
+                    }
+                } | Sort-Object Distance, Unit, Target | Select-Object -First 1)
+                if ($fastPair.Count -eq 0) {
+                    throw ('loaded attack checkpoint has no immediately ' +
+                        'adjacent native target')
+                }
+                $fastAttackPair = $fastPair[0]
+                $fastStarted = Start-PlaythroughUnitAction `
+                    -Unit $fastAttackPair.Unit `
+                    -X $fastAttackPair.UnitX `
+                    -Y $fastAttackPair.UnitY
+                if ($null -eq $fastStarted) {
+                    throw 'loaded attack unit selection was interrupted by a dialog'
+                }
+                if (-not $fastStarted) {
+                    throw 'loaded attack unit did not enter native target selection'
+                }
+                $fastWindows = Get-GameWindows
+                $fastClient = Get-VisibleNativeGameClientSize `
+                    -Windows $fastWindows
+                if ($null -eq $fastClient) {
+                    throw 'loaded attack client geometry is unavailable'
+                }
+                $fastOccupied = @($fastPositions.Values | ForEach-Object {
+                    '{0},{1}' -f $_.X, $_.Y
+                })
+                $fastDestinations = @(
+                    [pscustomobject] @{
+                        X = $fastAttackPair.UnitX
+                        Y = $fastAttackPair.UnitY - 0x30
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.UnitX + 0x30
+                        Y = $fastAttackPair.UnitY
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.UnitX
+                        Y = $fastAttackPair.UnitY + 0x30
+                    },
+                    [pscustomobject] @{
+                        X = $fastAttackPair.UnitX - 0x30
+                        Y = $fastAttackPair.UnitY
+                    }) | Where-Object {
+                        $_.X -ge 0x60 -and $_.Y -ge 0x98 -and
+                            $_.X -lt ($fastClient.Width - 0x60) -and
+                            $_.Y -lt ($fastClient.Height - 0x60) -and
+                            $fastOccupied -notcontains
+                                ('{0},{1}' -f $_.X, $_.Y)
+                    }
+                $fastMoved = $false
+                foreach ($fastDestination in $fastDestinations) {
+                    $fastMoveResult = Invoke-PlaythroughDestination `
+                        -X $fastDestination.X `
+                        -Y $fastDestination.Y `
+                        -Unit $fastAttackPair.Unit
+                    if ($null -eq $fastMoveResult) {
+                        throw 'loaded attack movement was interrupted by a dialog'
+                    }
+                    if ($fastMoveResult) {
+                        $fastMoved = $true
+                        break
+                    }
+                }
+                if (-not $fastMoved) {
+                    throw 'loaded attack unit did not reach an adjacent action cell'
+                }
+                $fastMenuDeadline = (Get-Date).AddSeconds(5)
+                do {
+                    $fastWindows = Get-GameWindows
+                    if ($fastWindows -match
+                            'id=1291 class=Button .* visible=True') {
+                        break
+                    }
+                    Start-Sleep -Milliseconds 50
+                } while ((Get-Date) -lt $fastMenuDeadline)
+                if ($fastWindows -notmatch
+                        'id=1291 class=Button .* visible=True') {
+                    throw 'loaded attack unit did not open the native action menu'
+                }
+                $fastAttack = Get-PlaythroughAttackResult -Output @(
+                    Invoke-PlaythroughAttackAction `
+                        -Unit $fastAttackPair.Unit `
+                        -UnitX $fastAttackPair.UnitX `
+                        -UnitY $fastAttackPair.UnitY `
+                        -PriorityUnits $objectiveUnitSlots)
+                if ($null -eq $fastAttack) {
+                    throw 'loaded adjacent attack returned no native settlement'
+                }
+                $playthroughAttacks += $fastAttack
+                $playthroughActions += 2
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'single-attack'
+                    roundTransitions = $playthroughRounds
+                    playerActions = $playthroughActions
+                    attackCount = $playthroughAttacks.Count
+                    attack = [ordered] @{
+                        attacker = $fastAttack.Attacker
+                        target = $fastAttack.Target
+                        targetX = $fastAttack.X
+                        targetY = $fastAttack.Y
+                        hpBefore = $fastAttack.Before
+                        hpAfter = $fastAttack.After
+                    }
+                    inputRestored = $true
+                    startedAtUtc =
+                        $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('single attack checkpoint: attacker={0} ' +
+                    'target={1} HP={2}->{3}') -f
+                    $fastAttack.Attacker, $fastAttack.Target,
+                    $fastAttack.Before, $fastAttack.After)
+            } elseif ($LoadedBattleUnitActionOnly) {
                 $actionTraceBefore = Get-RuntimeTraceText
                 $actionPositions = Get-LatestRenderedUnitPositions
                 $actionStatuses = Get-LatestUnitStatuses
@@ -5405,7 +5564,9 @@ try {
                     } else {
                         @()
                     }
-                    if (-not $playthroughUnitMoved) {
+                    if (-not $playthroughUnitMoved -and -not (
+                            $ExerciseLoadedBattle -and
+                                $adjacentEnemies.Count -gt 0)) {
                         # No playthrough move has completed yet. This menu is
                         # the residual same-cell menu left by the final story
                         # click; map input is disabled while it is open. Close
@@ -5418,6 +5579,12 @@ try {
                         throw 'playthrough could not close the residual unit action menu'
                     }
                     if ($adjacentEnemies.Count -gt 0) {
+                        if ($CaptureLoadedAttackCheckpoint) {
+                            $loadedAttackCheckpointEvidence =
+                                Save-PlaythroughBattleCheckpoint -SlotIndex 0
+                            $loadedAttackCheckpointCaptured = $true
+                            break
+                        }
                         $attack = Get-PlaythroughAttackResult -Output @(
                             Invoke-PlaythroughAttackAction `
                                 -Unit $unit `
@@ -5622,7 +5789,9 @@ try {
                         ([Math]::Abs($targetPosition.X - $unitPosition.X) +
                             [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le 72
                     })
-                    if (-not $playthroughUnitMoved) {
+                    if (-not $playthroughUnitMoved -and -not (
+                            $ExerciseLoadedBattle -and
+                                $adjacentEnemies.Count -gt 0)) {
                         if (Invoke-PlaythroughCancelAction) {
                             Start-Sleep -Milliseconds 300
                             continue
@@ -5630,6 +5799,12 @@ try {
                         throw 'playthrough could not close the residual unit action menu'
                     }
                     if ($adjacentEnemies.Count -gt 0) {
+                        if ($CaptureLoadedAttackCheckpoint) {
+                            $loadedAttackCheckpointEvidence =
+                                Save-PlaythroughBattleCheckpoint -SlotIndex 0
+                            $loadedAttackCheckpointCaptured = $true
+                            break
+                        }
                         $attack = Get-PlaythroughAttackResult -Output @(
                             Invoke-PlaythroughAttackAction `
                                 -Unit $unit `
@@ -5999,6 +6174,28 @@ try {
                     'rounds={0} actions={1} attacks={2}') -f
                     $playthroughRounds, $playthroughActions,
                     $playthroughAttacks.Count)
+            } elseif ($CaptureLoadedAttackCheckpoint) {
+                if (-not $loadedAttackCheckpointCaptured -or
+                        $null -eq $loadedAttackCheckpointEvidence) {
+                    throw ('loaded attack checkpoint was not captured before ' +
+                        'the playthrough deadline')
+                }
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'attack-ready'
+                    loadedAttackCheckpoint = $loadedAttackCheckpointEvidence
+                    roundTransitions = $playthroughRounds
+                    playerActions = $playthroughActions
+                    attackCount = $playthroughAttacks.Count
+                    startedAtUtc =
+                        $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('attack-ready checkpoint captured: ' +
+                    'rounds={0} actions={1} native-directory={2}') -f
+                    $playthroughRounds, $playthroughActions,
+                    $loadedAttackCheckpointEvidence.nativeDirectory)
             } elseif ($LoadedBattleAttackOnly) {
                 if ($playthroughAttacks.Count -eq 0) {
                     throw 'loaded battle attack gate completed no real attack'
@@ -7811,6 +8008,9 @@ try {
         (('loaded save slot {0}, moved a native unit, cancelled its action, ' +
             'and verified immediate coordinate restoration') -f
             ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and $CaptureLoadedAttackCheckpoint) {
+        (('loaded save slot {0} and captured an attack-ready native ' +
+            'checkpoint') -f ($LoadSlotIndex + 1))
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleAttackOnly) {
         (('loaded save slot {0}, completed one native attack and restored ' +
             'battle input') -f ($LoadSlotIndex + 1))
@@ -7924,6 +8124,8 @@ try {
                 loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
                 loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
                 loadedBattleAttackOnly = [bool] $LoadedBattleAttackOnly
+                captureLoadedAttackCheckpoint =
+                    [bool] $CaptureLoadedAttackCheckpoint
                 loadedBattleEnemyRoundOverlapOnly = [bool] $LoadedBattleEnemyRoundOverlapOnly
                 loadedBattleEnemyRoundSweep = [bool] $LoadedBattleEnemyRoundSweep
                 captureEnemyMovementCheckpoint = [bool] $CaptureEnemyMovementCheckpoint
@@ -7951,6 +8153,7 @@ try {
             playthrough = $playthroughEvidence
             loadedCheckpoint = $loadedCheckpointEvidence
             battleCheckpoint = $battleCheckpointEvidence
+            loadedAttackCheckpoint = $loadedAttackCheckpointEvidence
             enemyMovementCheckpoint = $enemyMovementCheckpointEvidence
             audioRequests = $audioRequestEvidence
             storyClickLimit = $StoryClicks
