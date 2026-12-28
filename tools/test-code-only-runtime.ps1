@@ -728,6 +728,94 @@ try {
         return [int] $count
     }
 
+    function Get-OpenReadableDialogDescriptor {
+        # A readable-dialog begin/end pair brackets the native DialogBoxParamA
+        # call, including its blocking lifetime. The last unmatched begin is
+        # therefore the modal that currently owns input. Classifying it by the
+        # recovered resource id prevents file dialogs from being acknowledged
+        # as ordinary story text.
+        $tail = [string] (Get-RuntimeTraceTailText -MaximumLength 1048576)
+        $begins = [regex]::Matches(
+            $tail,
+            ('(?m)^readable-dialog-box begin instance=(?<instance>\S+) ' +
+                'template=(?<template>[0-9A-Fa-f]+) parent=(?<parent>\S+) ' +
+                'procedure=(?<procedure>[0-9A-Fa-f]+) ' +
+                'parameter=(?<parameter>-?\d+)\r?$'))
+        if ($begins.Count -eq 0) { return $null }
+        $lastBegin = $begins[$begins.Count - 1]
+        $lastEndIndex = $tail.LastIndexOf(
+            'readable-dialog-box end ', [StringComparison]::Ordinal)
+        if ($lastEndIndex -gt $lastBegin.Index) { return $null }
+        return [pscustomobject] @{
+            Template = [Convert]::ToInt32(
+                $lastBegin.Groups['template'].Value, 16)
+            Parent = $lastBegin.Groups['parent'].Value
+            Procedure = $lastBegin.Groups['procedure'].Value
+            Parameter = [long] $lastBegin.Groups['parameter'].Value
+        }
+    }
+
+    function Invoke-OpenNativeSaveDialog {
+        param(
+            [ValidateRange(0, 9)] [int] $SlotIndex = 0
+        )
+        # Resource 0x152 is the native save-slot selector opened by
+        # save_state_dialog. Its fixed controls are list id 1487 and Cancel
+        # id 2. A completed native save is selected with the same message and
+        # confirmation path already used by the checkpoint capture gate.
+        $saveWindows = Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1487 class=SysListView32 .* visible=True' -and
+                $windows -match 'id=2 class=Button .* visible=True'
+        } 'the open native save dialog'
+        if ($saveWindows -notmatch 'id=1487[^\r\n]*items=10') {
+            throw 'open native save dialog did not expose 10 rows'
+        }
+        $selectSlot = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0804C `
+            -WParam $SlotIndex `
+            -Post)
+        if (-not ($selectSlot | Where-Object { $_ -eq 'sent' })) {
+            throw ('open native save dialog slot selection failed: ' +
+                ($selectSlot -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=6 class=Button title=.* visible=True'
+        } 'the open native save confirmation')
+        $confirmSave = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 6 `
+            -Message 0x00F5)
+        if (-not ($confirmSave | Where-Object { $_ -match '^\d+$' })) {
+            throw ('open native save confirmation failed: ' +
+                ($confirmSave -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -match 'id=1 class=Button .* visible=True'
+        } 'the open native save completion notice')
+        $dismissNotice = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 1 `
+            -Message 0x00F5)
+        if (-not ($dismissNotice | Where-Object { $_ -match '^\d+$' })) {
+            throw ('open native save notice dismissal failed: ' +
+                ($dismissNotice -join '; '))
+        }
+        [void] (Wait-ForGameState {
+            param($windows)
+            $windows -notmatch 'id=1487 class=SysListView32 .* visible=True'
+        } 'the native scene after completing its save dialog')
+        return $SlotIndex
+    }
+
     function Get-AudioRequestEvidence {
         param([string] $TraceText)
         $events = @()
@@ -1593,13 +1681,45 @@ try {
         return $false
     }
 
+    function Get-PlaythroughNativeRangeMap {
+        param([Parameter(Mandatory = $true)] [int] $Unit)
+        $trace = [string] (Get-RuntimeTraceTailText -MaximumLength 262144)
+        $matches = [regex]::Matches(
+            $trace,
+            '(?m)^range-map unit=(?<unit>\d+) start=(?<x>\d+),' +
+            '(?<y>\d+) budget=(?<budget>\d+) cells=(?<cells>[^\r\n]*)\r?$')
+        $rangeMatches = @($matches | Where-Object {
+            [int] $_.Groups['unit'].Value -eq $Unit
+        })
+        if ($rangeMatches.Count -eq 0) { return $null }
+        $rangeMatch = $rangeMatches[$rangeMatches.Count - 1]
+        $cells = @()
+        foreach ($cellText in ($rangeMatch.Groups['cells'].Value -split ';')) {
+            if ($cellText -match '^(?<x>\d+),(?<y>\d+),(?<cost>\d+)$') {
+                $cells += [pscustomobject] @{
+                    X = [int] $Matches['x']
+                    Y = [int] $Matches['y']
+                    Cost = [int] $Matches['cost']
+                }
+            }
+        }
+        return [pscustomobject] @{
+            Unit = $Unit
+            StartX = [int] $rangeMatch.Groups['x'].Value
+            StartY = [int] $rangeMatch.Groups['y'].Value
+            Budget = [int] $rangeMatch.Groups['budget'].Value
+            Cells = $cells
+        }
+    }
+
     function Get-PlaythroughMoveDestinations {
         param(
             [Parameter(Mandatory = $true)] [hashtable] $Positions,
             [Parameter(Mandatory = $true)] $UnitPosition,
             [Parameter(Mandatory = $true)] $TargetPosition,
             [Parameter(Mandatory = $true)] [int] $ClientWidth,
-            [Parameter(Mandatory = $true)] [int] $ClientHeight
+            [Parameter(Mandatory = $true)] [int] $ClientHeight,
+            $NativeRange = $null
         )
         $destinations = @()
         # Clicking inside the map edge band intentionally scrolls the camera.
@@ -1608,6 +1728,46 @@ try {
         $safeMargin = 0x60
         $viewportTop = 0x38
         $safeTop = $viewportTop + $safeMargin
+        if ($null -ne $NativeRange) {
+            foreach ($cell in $NativeRange.Cells) {
+                if ($cell.X -eq $NativeRange.StartX -and
+                        $cell.Y -eq $NativeRange.StartY) {
+                    continue
+                }
+                $x = [int] $UnitPosition.X +
+                    ([int] $cell.X - [int] $NativeRange.StartX) * 0x30
+                $y = [int] $UnitPosition.Y +
+                    ([int] $cell.Y - [int] $NativeRange.StartY) * 0x30
+                if ($x -lt $safeMargin -or $y -lt $safeTop -or
+                        $x -ge ($ClientWidth - $safeMargin) -or
+                        $y -ge ($ClientHeight - $safeMargin)) {
+                    continue
+                }
+                $occupied = $false
+                foreach ($occupiedPosition in $Positions.Values) {
+                    if ($occupiedPosition.X -eq $x -and
+                            $occupiedPosition.Y -eq $y) {
+                        $occupied = $true
+                        break
+                    }
+                }
+                if ($occupied) { continue }
+                $destinations += [pscustomobject] @{
+                    X = [int] $x
+                    Y = [int] $y
+                    Priority = [int] $cell.Cost
+                    Score =
+                        [Math]::Abs($x - $TargetPosition.X) +
+                        [Math]::Abs($y - $TargetPosition.Y)
+                }
+            }
+            if ($destinations.Count -gt 0) {
+                return @($destinations |
+                    Sort-Object X, Y -Unique |
+                    Sort-Object Score, Priority, X, Y |
+                    Select-Object -First 96)
+            }
+        }
         foreach ($destination in @(
             [pscustomobject] @{
                 X = $TargetPosition.X
@@ -1937,7 +2097,8 @@ try {
             [Parameter(Mandatory = $true)] [int] $Unit,
             [Parameter(Mandatory = $true)] [int] $UnitX,
             [Parameter(Mandatory = $true)] [int] $UnitY,
-            [int[]] $PriorityUnits = @()
+            [int[]] $PriorityUnits = @(),
+            [switch] $AllowNativeMiss
         )
         $actionTraceBefore = [string] (Get-RuntimeTraceText)
         $readyBefore = Get-CumulativeTraceMatchCount `
@@ -2135,6 +2296,18 @@ try {
         $damageBefore = Get-CumulativeTraceMatchCount `
             -TraceText $actionTraceBefore -Pattern $damageMatchPattern `
             -Key $damageKey
+        # combat_score performs its native probability check before damage.
+        # A zero attack score is therefore an original-game miss, not a
+        # missing settlement. Full-scenario driving accepts that branch only
+        # when the exact target publishes the zero-score action panel and the
+        # unit action completes; the focused attack gate remains damage-only.
+        $nativeMissPanelPattern =
+            '(?m)^action-panel-value index=0 unit={0} attack=0 ' -f
+                [int] $selectedTarget.Unit
+        $nativeMissPanelBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $actionTraceBefore -Pattern $nativeMissPanelPattern `
+            -Key ('native-miss-panel-{0}-{1}' -f [int] $Unit,
+                [int] $selectedTarget.Unit)
         $attackStartedAt = [Diagnostics.Stopwatch]::StartNew()
 
         # The native attack includes the scripted post-hit dialogue, unit
@@ -2155,6 +2328,36 @@ try {
                 -TraceText $currentTrace -Pattern $unitActionEndPattern `
                 -Key ('unit-action-end-{0}' -f [int] $Unit)
             if ($settlementActionEndAfter -gt $unitActionEndBefore) {
+                if ($AllowNativeMiss) {
+                    $nativeMissPanelAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $currentTrace `
+                        -Pattern $nativeMissPanelPattern `
+                        -Key ('native-miss-panel-{0}-{1}' -f [int] $Unit,
+                            [int] $selectedTarget.Unit)
+                    if ($nativeMissPanelAfter -gt $nativeMissPanelBefore) {
+                        $nativeMissStatuses = Get-LatestUnitStatuses
+                        $nativeMissSnapshot =
+                            $nativeMissStatuses[$selectedTarget.Unit]
+                        $nativeMissHp = if ($null -ne $nativeMissSnapshot -and
+                                $null -ne $nativeMissSnapshot.PSObject.
+                                    Properties['Hp']) {
+                            [int] $nativeMissSnapshot.Hp
+                        } else {
+                            -1
+                        }
+                        return [pscustomobject] @{
+                            Attacker = $Unit
+                            Target = $selectedTarget.Unit
+                            X = $selectedTarget.X
+                            Y = $selectedTarget.Y
+                            Before = $nativeMissHp
+                            After = $nativeMissHp
+                            Missed = $true
+                            SettlementSeconds = [Math]::Round(
+                                $attackStartedAt.Elapsed.TotalSeconds, 3)
+                        }
+                    }
+                }
                 throw (('playthrough attack completed without outgoing ' +
                     'damage: attacker={0} defender={1}') -f
                     $Unit, $selectedTarget.Unit)
@@ -2249,6 +2452,7 @@ try {
         $actionEndDeadline = (Get-Date).AddSeconds(240)
         $actionEnded = $false
         $inputResumed = $false
+        $nativeSaveCompleted = $false
         $lastDialogueClickAt = -1
         $postActionDialogueClicks = 0
         do {
@@ -2272,6 +2476,18 @@ try {
             $lastHoverWait = $postActionTrace.LastIndexOf(
                 'hover-wait phase=begin',
                 [StringComparison]::Ordinal)
+            $openDialog = Get-OpenReadableDialogDescriptor
+            if ($null -ne $openDialog -and $openDialog.Template -eq 0x0152) {
+                # The natural post-battle save selector is resource 0x152.
+                # Never acknowledge it as story text: it owns a list control
+                # and confirmation button, and generic centre clicks cannot
+                # satisfy its native DialogBoxParamA lifetime.
+                [void] (Invoke-OpenNativeSaveDialog -SlotIndex 0)
+                $nativeSaveCompleted = $true
+                $actionEnded = [bool] $actionEnded
+                if ($actionEnded) { break }
+                continue
+            }
             if ($lastRestoreBegin -gt $lastActionEnd -and
                     $lastHoverWait -gt $lastRestoreBegin -and
                     $lastHoverWait -ne $lastDialogueClickAt) {
@@ -2330,11 +2546,11 @@ try {
                 }
             }
         } while ((Get-Date) -lt $actionEndDeadline)
-        if (-not $actionEnded) {
+        if (-not $actionEnded -and -not $nativeSaveCompleted) {
             throw ('playthrough attack unit action did not complete: unit={0}' -f
                 $Unit)
         }
-        if (-not $inputResumed) {
+        if (-not $inputResumed -and -not $nativeSaveCompleted) {
             throw ('battle input loop did not resume after attack: unit={0}' -f
                 $Unit)
         }
@@ -2345,6 +2561,8 @@ try {
             Y = $selectedTarget.Y
             Before = $before
             After = $after
+            Missed = $false
+            StageTransitioned = $nativeSaveCompleted
             SettlementSeconds = [Math]::Round(
                 $attackStartedAt.Elapsed.TotalSeconds, 3)
         }
@@ -4366,6 +4584,8 @@ try {
             $playthroughDeadline = $playthroughStarted.AddSeconds(
                 $PlaythroughTimeoutSeconds)
             $playthroughAttacks = @()
+            $playthroughAttackAttempts = 0
+            $playthroughNativeMisses = 0
             $script:playthroughDefeatedEnemies = New-Object `
                 'System.Collections.Generic.HashSet[int]'
             $playthroughRounds = 0
@@ -4687,6 +4907,7 @@ try {
                 if ($null -eq $fastAttack) {
                     throw 'loaded adjacent attack returned no native settlement'
                 }
+                $playthroughAttackAttempts = 1
                 $playthroughAttacks += $fastAttack
                 $playthroughActions += 2
                 $playthroughEvidence = [ordered] @{
@@ -4695,6 +4916,8 @@ try {
                     roundTransitions = $playthroughRounds
                     playerActions = $playthroughActions
                     attackCount = $playthroughAttacks.Count
+                    attackAttempts = $playthroughAttackAttempts
+                    nativeMisses = $playthroughNativeMisses
                     attack = [ordered] @{
                         attacker = $fastAttack.Attacker
                         target = $fastAttack.Target
@@ -5619,14 +5842,20 @@ try {
                     Start-Sleep -Milliseconds 250
                     continue
                 }
-                $readableDialogBegins = Get-CumulativeTraceMatchCount `
-                    -TraceText $trace -Pattern 'readable-dialog-box begin '
-                $readableDialogEnds = Get-CumulativeTraceMatchCount `
-                    -TraceText $trace -Pattern 'readable-dialog-box end '
                 $playthroughActionMenuVisible = $windows -match
                     'id=1287 class=Button .* visible=True'
+                $openReadableDialog = Get-OpenReadableDialogDescriptor
                 $playthroughMessageDialogOpen =
-                    $readableDialogBegins -gt $readableDialogEnds
+                    $null -ne $openReadableDialog
+                if ($playthroughMessageDialogOpen -and
+                        $openReadableDialog.Template -eq 0x0152) {
+                    Write-Output ('playthrough natural save dialog: ' +
+                        'completing native resource 0x152')
+                    [void] (Invoke-OpenNativeSaveDialog -SlotIndex 0)
+                    ++$playthroughActions
+                    Start-Sleep -Milliseconds 250
+                    continue
+                }
                 if ($playthroughMessageDialogOpen -and
                         -not $playthroughActionMenuVisible) {
                     # A defeated unit can publish a post-hit message after the
@@ -5820,7 +6049,8 @@ try {
                                 -Unit $unit `
                                 -UnitX $unitPosition.X `
                                 -UnitY $unitPosition.Y `
-                                -PriorityUnits $objectiveUnitSlots)
+                                -PriorityUnits $objectiveUnitSlots `
+                                -AllowNativeMiss)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
                                     'id=1287 class=Button .* visible=True') {
@@ -5830,16 +6060,30 @@ try {
                                 }
                             }
                         } else {
-                            $playthroughAttacks += $attack
-                            if ($attack.After -eq 0) {
-                                [void] $script:playthroughDefeatedEnemies.Add(
-                                    [int] $attack.Target)
+                            ++$playthroughAttackAttempts
+                            if ($attack.Missed) {
+                                ++$playthroughNativeMisses
+                                Write-Output (('playthrough native miss: ' +
+                                    'attacker={0} target={1} HP={2}; ' +
+                                    'attempts={3} misses={4}') -f
+                                    $attack.Attacker, $attack.Target,
+                                    $attack.After, $playthroughAttackAttempts,
+                                    $playthroughNativeMisses)
+                            } else {
+                                $playthroughAttacks += $attack
+                                if ($attack.After -eq 0) {
+                                    [void] $script:playthroughDefeatedEnemies.Add(
+                                        [int] $attack.Target)
+                                }
+                                Write-Output (('playthrough attack: ' +
+                                    'target={0} HP={1}->{2} ' +
+                                    'total-attacks={3} attempts={4} misses={5}') -f
+                                    $attack.Target, $attack.Before,
+                                    $attack.After, $playthroughAttacks.Count,
+                                    $playthroughAttackAttempts,
+                                    $playthroughNativeMisses)
+                                if ($LoadedBattleAttackOnly) { break }
                             }
-                            Write-Output (('playthrough attack: target={0} ' +
-                                'HP={1}->{2} total-attacks={3}') -f
-                                $attack.Target, $attack.Before, $attack.After,
-                                $playthroughAttacks.Count)
-                            if ($LoadedBattleAttackOnly) { break }
                         }
                         ++$playthroughActions
                         Start-Sleep -Milliseconds 500
@@ -6046,7 +6290,8 @@ try {
                                 -Unit $unit `
                                 -UnitX $unitPosition.X `
                                 -UnitY $unitPosition.Y `
-                                -PriorityUnits $objectiveUnitSlots)
+                                -PriorityUnits $objectiveUnitSlots `
+                                -AllowNativeMiss)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
                                     'id=1287 class=Button .* visible=True') {
@@ -6056,16 +6301,30 @@ try {
                                 }
                             }
                         } else {
-                            $playthroughAttacks += $attack
-                            if ($attack.After -eq 0) {
-                                [void] $script:playthroughDefeatedEnemies.Add(
-                                    [int] $attack.Target)
+                            ++$playthroughAttackAttempts
+                            if ($attack.Missed) {
+                                ++$playthroughNativeMisses
+                                Write-Output (('playthrough native miss: ' +
+                                    'attacker={0} target={1} HP={2}; ' +
+                                    'attempts={3} misses={4}') -f
+                                    $attack.Attacker, $attack.Target,
+                                    $attack.After, $playthroughAttackAttempts,
+                                    $playthroughNativeMisses)
+                            } else {
+                                $playthroughAttacks += $attack
+                                if ($attack.After -eq 0) {
+                                    [void] $script:playthroughDefeatedEnemies.Add(
+                                        [int] $attack.Target)
+                                }
+                                Write-Output (('playthrough attack: ' +
+                                    'target={0} HP={1}->{2} ' +
+                                    'total-attacks={3} attempts={4} misses={5}') -f
+                                    $attack.Target, $attack.Before,
+                                    $attack.After, $playthroughAttacks.Count,
+                                    $playthroughAttackAttempts,
+                                    $playthroughNativeMisses)
+                                if ($LoadedBattleAttackOnly) { break }
                             }
-                            Write-Output (('playthrough attack: target={0} ' +
-                                'HP={1}->{2} total-attacks={3}') -f
-                                $attack.Target, $attack.Before, $attack.After,
-                                $playthroughAttacks.Count)
-                            if ($LoadedBattleAttackOnly) { break }
                         }
                     } elseif (-not (Invoke-PlaythroughWaitAction)) {
                         throw 'playthrough wait action did not close the native menu'
@@ -6257,12 +6516,14 @@ try {
                         [Math]::Abs($targetPosition.Y - $unitPosition.Y)
                 } | Select-Object -First 1
                 $targetPosition = $positions[$targetUnit]
+                $nativeRange = Get-PlaythroughNativeRangeMap -Unit $unit
                 $destinations = @(Get-PlaythroughMoveDestinations `
                     -Positions $positions `
                     -UnitPosition $unitPosition `
                     -TargetPosition $targetPosition `
                     -ClientWidth $gameClient.Width `
-                    -ClientHeight $gameClient.Height)
+                    -ClientHeight $gameClient.Height `
+                    -NativeRange $nativeRange)
                 if ($script:playthroughRejectedDestinationUnit -ne $unit) {
                     $script:playthroughRejectedDestinations.Clear()
                     $script:playthroughRejectedDestinationUnit = $unit
@@ -6295,10 +6556,13 @@ try {
                         [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
                     'target={3} target-pos={4},{5} destinations={6} ' +
-                    'budget={7}') -f
+                    'budget={7} native-range-cells={8}') -f
                     $unit, $unitPosition.X, $unitPosition.Y, $targetUnit,
                     $targetPosition.X, $targetPosition.Y,
-                    $destinations.Count, $movementBudget)
+                    $destinations.Count, $movementBudget,
+                    $(if ($null -eq $nativeRange) { -1 } else {
+                        $nativeRange.Cells.Count
+                    }))
                 if ($destinations.Count -gt 0) {
                     $previewDestinations = @($destinations |
                         Select-Object -First 6 |
@@ -6406,6 +6670,8 @@ try {
                     roundTransitions = $playthroughRounds
                     playerActions = $playthroughActions
                     attackCount = $playthroughAttacks.Count
+                    attackAttempts = $playthroughAttackAttempts
+                    nativeMisses = $playthroughNativeMisses
                     startedAtUtc =
                         $playthroughStarted.ToUniversalTime().ToString('o')
                     finishedAtUtc =
@@ -6426,6 +6692,8 @@ try {
                     roundTransitions = $playthroughRounds
                     playerActions = $playthroughActions
                     attackCount = $playthroughAttacks.Count
+                    attackAttempts = $playthroughAttackAttempts
+                    nativeMisses = $playthroughNativeMisses
                     startedAtUtc =
                         $playthroughStarted.ToUniversalTime().ToString('o')
                     finishedAtUtc =
@@ -6448,6 +6716,8 @@ try {
                     roundTransitions = $playthroughRounds
                     playerActions = $playthroughActions
                     attackCount = $playthroughAttacks.Count
+                    attackAttempts = $playthroughAttackAttempts
+                    nativeMisses = $playthroughNativeMisses
                     startedAtUtc =
                         $playthroughStarted.ToUniversalTime().ToString('o')
                     finishedAtUtc =
@@ -6469,6 +6739,8 @@ try {
                     roundTransitions = $playthroughRounds
                     playerActions = $playthroughActions
                     attackCount = $playthroughAttacks.Count
+                    attackAttempts = $playthroughAttackAttempts
+                    nativeMisses = $playthroughNativeMisses
                     attack = [ordered] @{
                         attacker = $attack.Attacker
                         target = $attack.Target
@@ -6577,6 +6849,8 @@ try {
                     roundTransitions = $playthroughRounds
                     playerActions = $playthroughActions
                     attackCount = $playthroughAttacks.Count
+                    attackAttempts = $playthroughAttackAttempts
+                    nativeMisses = $playthroughNativeMisses
                     attacks = @($playthroughAttacks | ForEach-Object {
                         [ordered] @{
                             attacker = $_.Attacker
@@ -6624,6 +6898,8 @@ try {
                 roundTransitions = $playthroughRounds
                 playerActions = $playthroughActions
                 attackCount = $playthroughAttacks.Count
+                attackAttempts = $playthroughAttackAttempts
+                nativeMisses = $playthroughNativeMisses
                 attacks = @($playthroughAttacks | ForEach-Object {
                     [ordered] @{
                         attacker = $_.Attacker

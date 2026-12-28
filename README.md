@@ -301,7 +301,7 @@ feel more certain about an isolated change.
 | `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 10-45 seconds, dominated by incremental compilation |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
 | Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | roughly 2 minutes, reused by later gates |
-| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 40-60 seconds from an attack checkpoint |
+| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 17 seconds from an attack checkpoint on the current host |
 | Mid-scenario round checkpoint | One-time capture before a later battle phase | one-time cost, reused by later gates |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
@@ -326,6 +326,15 @@ on the new `battle-unit-action end` marker when that pair publishes no outgoing
 damage; enemy counterattacks no longer hide the result behind the old
 ten-minute generic-damage timeout. Successful attacks record
 `SettlementSeconds` in their evidence.
+
+The native `combat_score` path has a probability check before damage, so a
+zero-score attack is a legitimate original-game miss. Full-scenario driving
+accepts that case only when the exact selected target publishes
+`action-panel-value ... attack=0` and the unit action reaches its native end
+marker. Those attempts are recorded separately as `attackAttempts` and
+`nativeMisses`; they are not reported as damage settlements.
+`-LoadedBattleAttackOnly` remains damage-only, because its purpose is to prove
+the settlement path from a deterministic attack checkpoint.
 
 `-LoadedBattleAttackOnly` is the narrow gate for combat changes that do not alter
 round sequencing or objectives. It stops immediately after one native attack

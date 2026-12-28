@@ -12,6 +12,7 @@
 
 #include <cstdio>
 #include <cstdint>
+#include <string>
 
 namespace caocao::native {
 namespace {
@@ -356,6 +357,44 @@ std::uint8_t __fastcall propagate_action_range(
     layer = next_layer;
   }
 
+  if (readable_runtime_trace_enabled()) {
+    const auto unit_index = *static_cast<const std::uint32_t*>(object);
+    const unsigned char range_map_label[] = {
+        114, 97, 110, 103, 101, 45, 109, 97, 112, 32, 117, 110, 105, 116, 61};
+    const unsigned char start_label[] = {32, 115, 116, 97, 114, 116, 61};
+    const unsigned char budget_label[] = {
+        32, 98, 117, 100, 103, 101, 116, 61};
+    const unsigned char cells_label[] = {32, 99, 101, 108, 108, 115, 61};
+    const auto prefix = std::string(
+        reinterpret_cast<const char*>(range_map_label),
+        sizeof(range_map_label)) +
+        std::to_string(unit_index) + std::string(
+            reinterpret_cast<const char*>(start_label),
+            sizeof(start_label)) + std::to_string(start[0]) +
+        std::string(1, static_cast<char>(44)) + std::to_string(start[1]) +
+        std::string(reinterpret_cast<const char*>(budget_label),
+                    sizeof(budget_label)) +
+        std::to_string(static_cast<unsigned>(budget_byte)) + std::string(
+            reinterpret_cast<const char*>(cells_label),
+            sizeof(cells_label));
+    std::fputs(prefix.c_str(), stderr);
+    bool first = true;
+    for (std::uint32_t y = 0U; y < height; ++y) {
+      for (std::uint32_t x = 0U; x < width; ++x) {
+        const auto cost = range[x + y * width];
+        if (cost == kEmpty) continue;
+        if (!first) std::fputc(static_cast<char>(59), stderr);
+        std::fputs(std::to_string(x).c_str(), stderr);
+        std::fputc(static_cast<char>(44), stderr);
+        std::fputs(std::to_string(y).c_str(), stderr);
+        std::fputc(static_cast<char>(44), stderr);
+        std::fputs(std::to_string(static_cast<unsigned>(cost)).c_str(), stderr);
+        first = false;
+      }
+    }
+    std::fputc(static_cast<char>(10), stderr);
+    std::fflush(stderr);
+  }
   return kEmpty;
 }
 
