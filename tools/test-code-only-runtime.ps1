@@ -20,6 +20,7 @@ param(
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
     [switch] $LoadedBattleEnemyRoundOverlapOnly,
+    [switch] $LoadedBattleEnemyRoundSweep,
     [ValidateRange(5, 300)]
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(10, 600)]
@@ -96,6 +97,9 @@ if ($LoadedBattleEnemyRoundOverlapOnly -and (
         $LoadedBattleUnitActionOnly -or $LoadedCheckpointOnly -or
         $LoadedBattleReadyOnly)) {
     throw 'LoadedBattleEnemyRoundOverlapOnly is a separate loaded-battle gate'
+}
+if ($LoadedBattleEnemyRoundSweep -and -not $LoadedBattleEnemyRoundOverlapOnly) {
+    throw 'LoadedBattleEnemyRoundSweep requires LoadedBattleEnemyRoundOverlapOnly'
 }
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
@@ -4668,71 +4672,108 @@ try {
                         $LoadedBattleEnemyRoundTimeoutSeconds,
                         $enemyGateWaits)
                 }
-                $enemyGateInitialEntries =
-                    @(Get-LatestBattleSideUnitSnapshot -Boundary begin)
-                if ($enemyGateInitialEntries.Count -eq 0) {
-                    throw 'enemy round begin snapshot contains no active units'
-                }
-                $enemyGateInitialPositions = @{}
-                foreach ($entry in $enemyGateInitialEntries) {
-                    $enemyGateInitialPositions[$entry.Unit] = $entry
-                }
+                $enemyGateMaximumRounds = if (
+                    $LoadedBattleEnemyRoundSweep) { 8 } else { 1 }
+                $enemyGateRoundsObserved = 0
+                $enemyGateInitialEntries = @()
+                $enemyGateFinalEntries = @()
+                $enemyGateOverlaps = @()
+                $movedEnemyUnits = @()
+                while ($enemyGateRoundsObserved -lt
+                        $enemyGateMaximumRounds) {
+                    ++$enemyGateRoundsObserved
+                    $enemyGateInitialEntries =
+                        @(Get-LatestBattleSideUnitSnapshot -Boundary begin)
+                    if ($enemyGateInitialEntries.Count -eq 0) {
+                        throw 'enemy round begin snapshot contains no active units'
+                    }
+                    $enemyGateInitialPositions = @{}
+                    foreach ($entry in $enemyGateInitialEntries) {
+                        $enemyGateInitialPositions[$entry.Unit] = $entry
+                    }
 
-                $enemyGateSideEndObserved = $false
-                do {
-                    Start-Sleep -Milliseconds 100
-                    $enemyGateTrace = Get-RuntimeTraceText
-                    $enemyGateSideEndAfter = Get-CumulativeTraceMatchCount `
-                        -TraceText $enemyGateTrace `
-                        -Pattern 'battle-side-round end '
-                    if ($enemyGateSideEndAfter -gt $enemyGateSideEndBefore) {
-                        $enemyGateSideEndObserved = $true
+                    $enemyGateSideEndObserved = $false
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $enemyGateTrace = Get-RuntimeTraceText
+                        $enemyGateSideEndAfter = Get-CumulativeTraceMatchCount `
+                            -TraceText $enemyGateTrace `
+                            -Pattern 'battle-side-round end '
+                        if ($enemyGateSideEndAfter -gt
+                                $enemyGateSideEndBefore) {
+                            $enemyGateSideEndObserved = $true
+                            break
+                        }
+                    } while ((Get-Date) -lt $enemyGateDeadline)
+                    if (-not $enemyGateSideEndObserved) {
+                        throw 'enemy side round did not finish'
+                    }
+
+                    $enemyGateResumeDeadline = (Get-Date).AddSeconds(30)
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $enemyGateTrace = Get-RuntimeTraceText
+                        $enemyGateRoundAfter = Get-CumulativeTraceMatchCount `
+                            -TraceText $enemyGateTrace `
+                            -Pattern 'battle-active-round enter' `
+                            -Key 'battle-active-round'
+                    } while ($enemyGateRoundAfter -le $enemyGateRoundBefore -and
+                        (Get-Date) -lt $enemyGateResumeDeadline)
+                    if ($enemyGateRoundAfter -le $enemyGateRoundBefore) {
+                        throw ('battle did not resume a friendly round after ' +
+                            'enemy movement')
+                    }
+
+                    $enemyGateFinalEntries =
+                        @(Get-LatestBattleSideUnitSnapshot -Boundary end)
+                    if ($enemyGateFinalEntries.Count -eq 0) {
+                        throw 'enemy round end snapshot contains no active units'
+                    }
+                    $enemyGateOverlaps = @($enemyGateFinalEntries |
+                        Group-Object { '{0},{1}' -f $_.X, $_.Y } |
+                        Where-Object Count -gt 1)
+                    if ($enemyGateOverlaps.Count -gt 0) {
+                        $overlapDescriptions = @($enemyGateOverlaps |
+                            ForEach-Object {
+                                '{0}:units={1}' -f $_.Name,
+                                    (($_.Group.Unit | Sort-Object) -join ',')
+                            })
+                        throw ('enemy round ended with overlapping units: ' +
+                            ($overlapDescriptions -join '; '))
+                    }
+
+                    $movedEnemyUnits = @($enemyGateFinalEntries |
+                        Where-Object {
+                            $friendlyUnits -notcontains $_.Unit -and
+                                $enemyGateInitialPositions.ContainsKey(
+                                    $_.Unit) -and
+                                ($enemyGateInitialPositions[$_.Unit].X -ne
+                                    $_.X -or
+                                    $enemyGateInitialPositions[$_.Unit].Y -ne
+                                    $_.Y)
+                        } | ForEach-Object Unit | Sort-Object)
+                    if ($movedEnemyUnits.Count -gt 0 -or
+                            $enemyGateRoundsObserved -ge
+                                $enemyGateMaximumRounds -or
+                            (Get-Date) -ge $enemyGateDeadline) {
                         break
                     }
-                } while ((Get-Date) -lt $enemyGateDeadline)
-                if (-not $enemyGateSideEndObserved) {
-                    throw 'enemy side round did not finish'
-                }
 
-                $enemyGateResumeDeadline = (Get-Date).AddSeconds(30)
-                do {
-                    Start-Sleep -Milliseconds 100
                     $enemyGateTrace = Get-RuntimeTraceText
-                    $enemyGateRoundAfter = Get-CumulativeTraceMatchCount `
-                        -TraceText $enemyGateTrace `
-                        -Pattern 'battle-active-round enter' `
-                        -Key 'battle-active-round'
-                } while ($enemyGateRoundAfter -le $enemyGateRoundBefore -and
-                    (Get-Date) -lt $enemyGateResumeDeadline)
-                if ($enemyGateRoundAfter -le $enemyGateRoundBefore) {
-                    throw 'battle did not resume a friendly round after enemy movement'
+                    $enemyGateSideEndBefore =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText $enemyGateTrace `
+                            -Pattern 'battle-side-round end '
+                    $enemyGateRoundBefore =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText $enemyGateTrace `
+                            -Pattern 'battle-active-round enter' `
+                            -Key 'battle-active-round'
+                    if (-not (Invoke-PlaythroughEndFriendlyRound)) {
+                        throw ('native end-of-round input did not start the ' +
+                            'next enemy side')
+                    }
                 }
-
-                $enemyGateFinalEntries =
-                    @(Get-LatestBattleSideUnitSnapshot -Boundary end)
-                if ($enemyGateFinalEntries.Count -eq 0) {
-                    throw 'enemy round end snapshot contains no active units'
-                }
-                $enemyGateOverlaps = @($enemyGateFinalEntries |
-                    Group-Object { '{0},{1}' -f $_.X, $_.Y } |
-                    Where-Object Count -gt 1)
-                if ($enemyGateOverlaps.Count -gt 0) {
-                    $overlapDescriptions = @($enemyGateOverlaps |
-                        ForEach-Object {
-                            '{0}:units={1}' -f $_.Name,
-                                (($_.Group.Unit | Sort-Object) -join ',')
-                        })
-                    throw ('enemy round ended with overlapping units: ' +
-                        ($overlapDescriptions -join '; '))
-                }
-
-                $movedEnemyUnits = @($enemyGateFinalEntries |
-                    Where-Object {
-                        $friendlyUnits -notcontains $_.Unit -and
-                            $enemyGateInitialPositions.ContainsKey($_.Unit) -and
-                            ($enemyGateInitialPositions[$_.Unit].X -ne $_.X -or
-                                $enemyGateInitialPositions[$_.Unit].Y -ne $_.Y)
-                    } | ForEach-Object Unit | Sort-Object)
 
                 $playthroughEvidence = [ordered] @{
                     scenario = 'loaded-save'
@@ -4740,6 +4781,8 @@ try {
                     loadSlotIndex = $LoadSlotIndex
                     friendlyUnits = @($friendlyUnits)
                     closedFriendlyActions = $enemyGateWaits
+                    enemyRoundsObserved = $enemyGateRoundsObserved
+                    enemyRoundSweep = [bool] $LoadedBattleEnemyRoundSweep
                     movedEnemyUnits = @($movedEnemyUnits)
                     enemyMovementObserved = $movedEnemyUnits.Count -gt 0
                     logicalUnitCount = $enemyGateFinalEntries.Count
@@ -7307,6 +7350,7 @@ try {
                 loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
                 loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
                 loadedBattleEnemyRoundOverlapOnly = [bool] $LoadedBattleEnemyRoundOverlapOnly
+                loadedBattleEnemyRoundSweep = [bool] $LoadedBattleEnemyRoundSweep
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement
