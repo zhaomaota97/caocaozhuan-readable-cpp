@@ -17,6 +17,7 @@ param(
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
+    [switch] $LoadedBattleUnitActionOnly,
     [ValidateRange(5, 300)]
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(60, 3600)]
@@ -62,6 +63,11 @@ if ($ExerciseLoadedBattle) {
     $ExerciseLoadGame = $true
 }
 
+if ($LoadedBattleUnitActionOnly) {
+    $ExerciseLoadedBattle = $true
+    $ExerciseLoadGame = $true
+}
+
 if ($LoadedBattleReadyOnly -and -not $ExerciseLoadedBattle) {
     throw 'LoadedBattleReadyOnly requires ExerciseLoadedBattle'
 }
@@ -70,6 +76,10 @@ if ($LoadedCheckpointOnly -and -not $ExerciseLoadedBattle) {
 }
 if ($LoadedCheckpointOnly -and $LoadedBattleReadyOnly) {
     throw 'LoadedCheckpointOnly and LoadedBattleReadyOnly are separate gates'
+}
+if ($LoadedBattleUnitActionOnly -and (
+        $LoadedCheckpointOnly -or $LoadedBattleReadyOnly)) {
+    throw 'LoadedBattleUnitActionOnly is a separate loaded-battle gate'
 }
 
 if ($ExerciseStoryChoice -and -not $ExerciseStory) {
@@ -687,7 +697,14 @@ try {
         foreach ($match in [regex]::Matches(
                 $roundWindow,
                 '(?m)^battle-initial-candidate unit=(?<unit>\d+) ' +
-                'x=\d+ y=\d+\r?$')) {
+                'x=\d+ y=\d+ selection_flags=(?<selection>\d+) ' +
+                'action_flags=(?<action>\d+)\r?$')) {
+            $selectionFlags = [int] $match.Groups['selection'].Value
+            $actionFlags = [int] $match.Groups['action'].Value
+            if (($selectionFlags -band 2) -ne 0 -or
+                    ($actionFlags -band 8) -ne 0) {
+                continue
+            }
             if (-not $active.Contains([int] $match.Groups['unit'].Value)) {
                 $active.Add([int] $match.Groups['unit'].Value)
             }
@@ -3796,8 +3813,16 @@ try {
                         'native dialogue wait {0}') -f $readyDialogueWaitCount)
                     continue
                 }
-                if ($readyTrace -match
-                        'battle-active-round enter|battle-active-candidate unit=' -or
+                $readyInitialCandidate = @([regex]::Matches(
+                    $readyTrace,
+                    '(?m)^battle-initial-candidate unit=\d+ x=\d+ y=\d+ ' +
+                    'selection_flags=(?<selection>\d+) ' +
+                    'action_flags=(?<action>\d+)\r?$') | Where-Object {
+                        (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
+                            (([int] $_.Groups['action'].Value) -band 8) -eq 0
+                    }).Count -gt 0
+                if ($readyInitialCandidate -or $readyTrace -match
+                        'battle-active-candidate unit=' -or
                         $readyWindows -match
                             'id=1287 class=Button .* visible=True') {
                     $playthroughReady = $true
@@ -3824,7 +3849,141 @@ try {
                     $battleCheckpointEvidence.nativeDirectory)
             }
 
-            if ($LoadedBattleReadyOnly) {
+            if ($LoadedBattleUnitActionOnly) {
+                $actionTraceBefore = Get-RuntimeTraceText
+                $actionPositions = Get-LatestRenderedUnitPositions
+                $actionStatuses = Get-LatestUnitStatuses
+                $actionCandidates = @(Get-PlaythroughActiveUnits |
+                    Where-Object {
+                        $actionPositions.ContainsKey([int] $_) -and
+                            (-not $actionStatuses.ContainsKey([int] $_) -or
+                                $actionStatuses[[int] $_].Status -eq 7)
+                    })
+                if ($actionCandidates.Count -eq 0) {
+                    throw ('loaded battle has no active candidate with a ' +
+                        'rendered map position')
+                }
+                $actionUnit = [int] $actionCandidates[0]
+                $actionPosition = $actionPositions[$actionUnit]
+                $actionBeginPattern =
+                    '(?m)^battle-unit-action begin unit=' +
+                    [regex]::Escape([string] $actionUnit) + '\r?$'
+                $actionBeginsBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $actionTraceBefore -Pattern $actionBeginPattern
+                $unitActionStarted = Start-PlaythroughUnitAction `
+                    -Unit $actionUnit `
+                    -X $actionPosition.X `
+                    -Y $actionPosition.Y
+                if ($null -eq $unitActionStarted) {
+                    throw 'loaded battle unit selection was interrupted by a dialog'
+                }
+                if (-not $unitActionStarted) {
+                    throw 'loaded battle unit did not enter native target selection'
+                }
+                # This mirrors the original ordering: the first click selects
+                # the unit and exposes its range; a destination click animates
+                # movement and only then opens the action menu.
+                $actionWindows = Get-GameWindows
+                $actionClient = Get-VisibleNativeGameClientSize `
+                    -Windows $actionWindows
+                if ($null -eq $actionClient) {
+                    throw 'loaded battle client geometry is unavailable'
+                }
+                $occupiedActionPositions = @($actionPositions.Values |
+                    ForEach-Object { '{0},{1}' -f $_.X, $_.Y })
+                $actionDestinations = @(
+                    [pscustomobject] @{
+                        X = $actionPosition.X
+                        Y = $actionPosition.Y - 0x30
+                    },
+                    [pscustomobject] @{
+                        X = $actionPosition.X + 0x30
+                        Y = $actionPosition.Y
+                    },
+                    [pscustomobject] @{
+                        X = $actionPosition.X
+                        Y = $actionPosition.Y + 0x30
+                    },
+                    [pscustomobject] @{
+                        X = $actionPosition.X - 0x30
+                        Y = $actionPosition.Y
+                    }) | Where-Object {
+                        $_.X -ge 0x60 -and $_.Y -ge 0x98 -and
+                            $_.X -lt ($actionClient.Width - 0x60) -and
+                            $_.Y -lt ($actionClient.Height - 0x60) -and
+                            $occupiedActionPositions -notcontains
+                                ('{0},{1}' -f $_.X, $_.Y)
+                    }
+                $actionDestination = $null
+                foreach ($candidateDestination in $actionDestinations) {
+                    $movedToDestination = Invoke-PlaythroughDestination `
+                        -X $candidateDestination.X `
+                        -Y $candidateDestination.Y `
+                        -Unit $actionUnit
+                    if ($null -eq $movedToDestination) {
+                        throw 'loaded battle movement was interrupted by a dialog'
+                    }
+                    if ($movedToDestination) {
+                        $actionDestination = $candidateDestination
+                        break
+                    }
+                }
+                if ($null -eq $actionDestination) {
+                    throw 'loaded battle unit did not move to a reachable destination'
+                }
+
+                $unitActionMenuVisible = $false
+                $unitActionMenuDeadline = (Get-Date).AddSeconds(5)
+                do {
+                    $actionWindows = Get-GameWindows
+                    $unitActionMenuVisible = [bool] ($actionWindows -match
+                        'id=1291 class=Button .* visible=True')
+                    if ($unitActionMenuVisible) { break }
+                    Start-Sleep -Milliseconds 100
+                } while ((Get-Date) -lt $unitActionMenuDeadline)
+                if (-not $unitActionMenuVisible) {
+                    throw 'loaded battle unit did not open the native action menu'
+                }
+
+                $actionEndBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText (Get-RuntimeTraceText) `
+                    -Pattern 'battle-unit-action end unit=' `
+                    -Key 'battle-unit-action-end'
+                if (-not (Invoke-PlaythroughWaitAction)) {
+                    throw 'loaded battle wait command did not complete'
+                }
+                $actionTraceAfter = Get-RuntimeTraceText
+                $actionBeginsAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $actionTraceAfter -Pattern $actionBeginPattern
+                $actionEndsAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $actionTraceAfter `
+                    -Pattern 'battle-unit-action end unit=' `
+                    -Key 'battle-unit-action-end'
+                if ($actionBeginsAfter -le $actionBeginsBefore) {
+                    throw 'loaded battle wait command produced no native unit action'
+                }
+                if ($actionEndsAfter -le $actionEndBefore) {
+                    throw 'loaded battle wait command produced no native action completion'
+                }
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'unit-action-completed'
+                    loadSlotIndex = $LoadSlotIndex
+                    unit = $actionUnit
+                    unitX = $actionPosition.X
+                    unitY = $actionPosition.Y
+                    destinationX = $actionDestination.X
+                    destinationY = $actionDestination.Y
+                    actionMenuVisible = $unitActionMenuVisible
+                    actionBegins = $actionBeginsAfter - $actionBeginsBefore
+                    actionEnds = $actionEndsAfter - $actionEndBefore
+                    startedAtUtc = $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('loaded-battle unit-action checkpoint: unit={0} ' +
+                    'position={1},{2} menu=true wait=true') -f
+                    $actionUnit, $actionPosition.X, $actionPosition.Y)
+            } elseif ($LoadedBattleReadyOnly) {
                 $readyTrace = Get-RuntimeTraceText
                 $readyWindows = Get-GameWindows
                 $readyActiveUnits = @(Get-PlaythroughActiveUnits)
@@ -6252,8 +6411,11 @@ try {
         ('loaded save slot {0} and preserved its native checkpoint state' -f
             ($LoadSlotIndex + 1))
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleReadyOnly) {
-        ('loaded save slot {0} and reached a player-controlled battle ' +
-            'checkpoint' -f ($LoadSlotIndex + 1))
+        (('loaded save slot {0} and reached a player-controlled battle ' +
+            'checkpoint') -f ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and $LoadedBattleUnitActionOnly) {
+        (('loaded save slot {0}, opened a native unit action menu and ' +
+            'completed its wait action') -f ($LoadSlotIndex + 1))
     } elseif ($ExercisePlaythrough -or $ExerciseLoadedBattle) {
         'completed the first scenario through native victory with all objective units defeated'
     } elseif ($ExerciseAttack) {
@@ -6358,6 +6520,7 @@ try {
                 loadedBattle = [bool] $ExerciseLoadedBattle
                 loadedBattleReadyOnly = [bool] $LoadedBattleReadyOnly
                 loadedCheckpointOnly = [bool] $LoadedCheckpointOnly
+                loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement

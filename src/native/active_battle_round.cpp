@@ -113,6 +113,8 @@ void trace_initial_candidate(const void* record, std::uint32_t unit) noexcept {
   std::cerr << "battle-initial-candidate unit=" << unit
             << " x=" << static_cast<unsigned int>(bytes[0x06])
             << " y=" << static_cast<unsigned int>(bytes[0x07])
+            << " selection_flags=" << static_cast<unsigned int>(bytes[0x0D])
+            << " action_flags=" << static_cast<unsigned int>(bytes[0x1E])
             << std::endl;
 }
 
