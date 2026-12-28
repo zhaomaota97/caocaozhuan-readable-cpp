@@ -45,6 +45,7 @@ $backgroundLauncher = Join-Path $PSScriptRoot 'run-desktop-background.ps1'
 $windowAudit = Join-Path $PSScriptRoot 'audit-hidden-windows.ps1'
 $controlInvoker = Join-Path $PSScriptRoot 'invoke-hidden-desktop-control.ps1'
 $audioMuter = Join-Path $PSScriptRoot 'mute-process-audio.ps1'
+$acceptanceStartedAt = Get-Date
 
 if ($ExercisePlaythrough) {
     $ExerciseStory = $true
@@ -3043,7 +3044,6 @@ try {
                 }
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
-                        -not $transitionInProgress -and
                         $afterBegin -gt $afterComplete -and
                         (Get-Date) -ge $nextClickRetry -and
                         ($afterBegin -gt $lastClickedWaitBegin -or
@@ -3281,6 +3281,9 @@ try {
             $enemyUnits = @(35..48)
             $playthroughUnitMoved = $false
             $playthroughDetailConfirmations = 0
+            $script:playthroughRejectedDestinations = @{}
+            $script:playthroughRejectedDestinationRound = -1
+            $script:playthroughRejectedDestinationUnit = -1
             $lastDetailOpenCount = ([regex]::Matches(
                 (Get-RuntimeTraceText), 'UD-(?:OPEN|FULL)')).Count
             $lastActiveRoundCount = ([regex]::Matches(
@@ -3393,6 +3396,9 @@ try {
                 if ($activeRoundCount -gt $lastActiveRoundCount) {
                     $playthroughUnitMoved = $false
                     $lastActiveRoundCount = $activeRoundCount
+                    $script:playthroughRejectedDestinations.Clear()
+                    $script:playthroughRejectedDestinationRound =
+                        $activeRoundCount
                 }
                 $terminalMatches = [regex]::Matches(
                     $trace,
@@ -3847,6 +3853,14 @@ try {
                     -TargetPosition $targetPosition `
                     -ClientWidth $gameClient.Width `
                     -ClientHeight $gameClient.Height)
+                if ($script:playthroughRejectedDestinationUnit -ne $unit) {
+                    $script:playthroughRejectedDestinations.Clear()
+                    $script:playthroughRejectedDestinationUnit = $unit
+                }
+                $destinations = @($destinations | Where-Object {
+                    -not $script:playthroughRejectedDestinations.ContainsKey(
+                        ('{0},{1}' -f $_.X, $_.Y))
+                })
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
                     'target={3} target-pos={4},{5} destinations={6}') -f
                     $unit, $unitPosition.X, $unitPosition.Y, $targetUnit,
@@ -3874,8 +3888,11 @@ try {
                     if ($destinationResult) {
                         $moved = $true
                         $playthroughUnitMoved = $true
+                        $script:playthroughRejectedDestinations.Clear()
                         break
                     }
+                    $script:playthroughRejectedDestinations[
+                        ('{0},{1}' -f $destination.X, $destination.Y)] = $true
                 }
                 if ($null -eq $moved) {
                     ++$playthroughActions
@@ -5635,6 +5652,8 @@ try {
             result = 'pass'
             runtimeOutcome = $runtimePath
             recordedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+            elapsedSeconds = [Math]::Round(
+                ((Get-Date) - $acceptanceStartedAt).TotalSeconds, 3)
             sourceRevision = $gitRevision
             executableSha256 = (Get-FileHash -LiteralPath $executablePath `
                 -Algorithm SHA256).Hash.ToLowerInvariant()
