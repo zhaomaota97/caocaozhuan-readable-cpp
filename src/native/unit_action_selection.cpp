@@ -291,10 +291,10 @@ std::uint8_t __fastcall select_unit_action(
               << std::endl;
     for (std::uint32_t candidate = 0U; candidate < 0x73U; ++candidate) {
       const auto* const candidate_record = differential_unit_record(candidate);
-      // FUN_00472C90 and FUN_00472840 expose the authoritative 32-bit
-      // health/resource fields at record offsets +0x10 and +0x14. The older
-      // 16-bit reads at +0x02/+0x04 were display/table data and made live
-      // enemies appear dead to the acceptance driver.
+      // The recovered unit health and resource accessors expose the
+      // authoritative 32-bit fields at record offsets +0x10 and +0x14. The
+      // older 16-bit reads at +0x02/+0x04 were display/table data and made
+      // live enemies appear dead to the acceptance driver.
       std::uint32_t candidate_hp = 0U;
       std::uint32_t candidate_resource = 0U;
       std::memcpy(

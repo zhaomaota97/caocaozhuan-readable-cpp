@@ -1343,9 +1343,10 @@ try {
     }
 
     function Invoke-PlaythroughWaitAction {
-        $beforeEnd = ([regex]::Matches(
-            (Get-RuntimeTraceText),
-            'battle-unit-action end unit=')).Count
+        $beforeEnd = Get-CumulativeTraceMatchCount `
+            -TraceText (Get-RuntimeTraceText) `
+            -Pattern 'battle-unit-action end unit=' `
+            -Key 'battle-unit-action-end'
         $position = ((10 -band 0xffff) -shl 16) -bor
             (40 -band 0xffff)
         $lines = @(& $controlInvoker `
@@ -1364,8 +1365,10 @@ try {
         do {
             Start-Sleep -Milliseconds 100
             $trace = Get-RuntimeTraceText
-            $afterEnd = ([regex]::Matches(
-                $trace, 'battle-unit-action end unit=')).Count
+            $afterEnd = Get-CumulativeTraceMatchCount `
+                -TraceText $trace `
+                -Pattern 'battle-unit-action end unit=' `
+                -Key 'battle-unit-action-end'
             $windows = Get-GameWindows
             if ($afterEnd -gt $beforeEnd -and
                     $windows -notmatch 'id=1287 class=Button .* visible=True') {
@@ -1400,11 +1403,15 @@ try {
 
     function Invoke-PlaythroughRightClickCancel {
         $traceBefore = [string] (Get-RuntimeTraceText)
-        $cancelledBefore = ([regex]::Matches(
-            $traceBefore,
-            'unit-action-selection click unit=\d+ coordinate=255,\d+')).Count
-        $endBefore = ([regex]::Matches(
-            $traceBefore, 'battle-unit-action end unit=')).Count
+        $cancelPattern =
+            'unit-action-selection click unit=\d+ coordinate=255,\d+'
+        $cancelledBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $traceBefore -Pattern $cancelPattern `
+            -Key 'unit-selection-cancel'
+        $endBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $traceBefore `
+            -Pattern 'battle-unit-action end unit=' `
+            -Key 'battle-unit-action-end'
         foreach ($message in @(0x0204, 0x0205)) {
             $lines = @(& $controlInvoker `
                 -ProcessId $gameProcessId `
@@ -1425,11 +1432,13 @@ try {
         do {
             Start-Sleep -Milliseconds 100
             $trace = [string] (Get-RuntimeTraceText)
-            $cancelledAfter = ([regex]::Matches(
-                $trace,
-                'unit-action-selection click unit=\d+ coordinate=255,\d+')).Count
-            $endAfter = ([regex]::Matches(
-                $trace, 'battle-unit-action end unit=')).Count
+            $cancelledAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $trace -Pattern $cancelPattern `
+                -Key 'unit-selection-cancel'
+            $endAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $trace `
+                -Pattern 'battle-unit-action end unit=' `
+                -Key 'battle-unit-action-end'
             if ($cancelledAfter -gt $cancelledBefore -or
                     $endAfter -gt $endBefore) {
                 return $true
@@ -1461,13 +1470,14 @@ try {
             [int[]] $PriorityUnits = @()
         )
         $actionTraceBefore = [string] (Get-RuntimeTraceText)
-        $readyBefore = ([regex]::Matches(
-            $actionTraceBefore,
-            'unit-action-selection ready unit=')).Count
+        $readyBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $actionTraceBefore `
+            -Pattern 'unit-action-selection ready unit='
         $unitActionEndPattern =
             '(?m)^battle-unit-action end unit={0} result=' -f [int] $Unit
-        $unitActionEndBefore = ([regex]::Matches(
-            $actionTraceBefore, $unitActionEndPattern)).Count
+        $unitActionEndBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $actionTraceBefore -Pattern $unitActionEndPattern `
+            -Key ('unit-action-end-{0}' -f [int] $Unit)
         $position = ((10 -band 0xffff) -shl 16) -bor
             (40 -band 0xffff)
         $lines = @(& $controlInvoker `
@@ -1487,9 +1497,9 @@ try {
         do {
             Start-Sleep -Milliseconds 100
             $trace = Get-RuntimeTraceText
-            $readyAfter = ([regex]::Matches(
-                $trace,
-                'unit-action-selection ready unit=')).Count
+            $readyAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $trace `
+                -Pattern 'unit-action-selection ready unit='
             if ($readyAfter -gt $readyBefore) {
                 $ready = $true
                 break
@@ -1499,14 +1509,15 @@ try {
             throw 'playthrough attack did not enter native target selection'
         }
 
-        $acceptedBefore = ([regex]::Matches(
-            $trace,
-            'unit-action-selection accepted unit=')).Count
-        $damageBefore = ([regex]::Matches(
-            $trace, '(?m)^action-panel-attack-damage ')).Count
-        $attackHoverBeginsBefore = ([regex]::Matches(
-            $trace,
-            'hover-wait phase=begin')).Count
+        $acceptedBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $trace `
+            -Pattern 'unit-action-selection accepted unit='
+        $damagePattern = '(?m)^action-panel-attack-damage '
+        $damageBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $trace -Pattern $damagePattern -Key 'attack-damage'
+        $attackHoverBeginsBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $trace -Pattern 'hover-wait phase=begin' `
+            -Key 'hover-begin'
         $attackDialoguesAcknowledged = 0
         $positions = Get-LatestRenderedUnitPositions
         $statuses = Get-LatestUnitStatuses
@@ -1533,12 +1544,12 @@ try {
         $selectedTarget = $null
         foreach ($target in $targets) {
             $traceBeforeClick = [string] (Get-RuntimeTraceText)
-            $clicksBefore = ([regex]::Matches(
-                $traceBeforeClick,
-                'unit-action-selection click unit=')).Count
-            $rejectsBefore = ([regex]::Matches(
-                $traceBeforeClick,
-                'unit-action-selection reject=')).Count
+            $clicksBefore = Get-CumulativeTraceMatchCount `
+                -TraceText $traceBeforeClick `
+                -Pattern 'unit-action-selection click unit='
+            $rejectsBefore = Get-CumulativeTraceMatchCount `
+                -TraceText $traceBeforeClick `
+                -Pattern 'unit-action-selection reject='
             Invoke-StoryMouseClick `
                 -X $target.X -Y $target.Y `
                 -Synchronous -SyntheticCursor -ExactCursor
@@ -1546,19 +1557,19 @@ try {
             do {
                 Start-Sleep -Milliseconds 40
                 $trace = Get-RuntimeTraceText
-                $acceptedAfter = ([regex]::Matches(
-                    $trace,
-                    'unit-action-selection accepted unit=')).Count
+                $acceptedAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace `
+                    -Pattern 'unit-action-selection accepted unit='
                 if ($acceptedAfter -gt $acceptedBefore) {
                     $selectedTarget = $target
                     break
                 }
-                $clicksAfter = ([regex]::Matches(
-                    $trace,
-                    'unit-action-selection click unit=')).Count
-                $rejectsAfter = ([regex]::Matches(
-                    $trace,
-                    'unit-action-selection reject=')).Count
+                $clicksAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace `
+                    -Pattern 'unit-action-selection click unit='
+                $rejectsAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace `
+                    -Pattern 'unit-action-selection reject='
                 if ($clicksAfter -gt $clicksBefore -and
                         $rejectsAfter -gt $rejectsBefore) {
                     break
@@ -1569,6 +1580,21 @@ try {
         if ($null -eq $selectedTarget) {
             Write-Output (('playthrough attack target list exhausted: ' +
                 'unit={0} rendered-targets={1}') -f $Unit, $targets.Count)
+            # A ready event with expansion result 0xFF returns from target
+            # selection to the still-open action menu. That menu is itself a
+            # readable dialog, but it is not a story modal and must be closed
+            # through its native Cancel control before any right-click probe.
+            $exhaustedMenuDeadline = (Get-Date).AddSeconds(3)
+            do {
+                if ((Get-GameWindows) -match
+                        'id=1287 class=Button .* visible=True') {
+                    if (Invoke-PlaythroughCancelAction) {
+                        return $null
+                    }
+                    throw 'playthrough could not close the exhausted unit action menu'
+                }
+                Start-Sleep -Milliseconds 100
+            } while ((Get-Date) -lt $exhaustedMenuDeadline)
             # Native target selection can publish a modal explanation after
             # rejecting every visible target. While that dialog owns input,
             # a right-click never reaches the selection loop. Acknowledge the
@@ -1576,10 +1602,12 @@ try {
             # still-open target selector.
             $exhaustedTrace = [string] (Get-RuntimeTraceTailText `
                 -MaximumLength 4194304)
-            $dialogBegins = ([regex]::Matches(
-                $exhaustedTrace, 'readable-dialog-box begin ')).Count
-            $dialogEnds = ([regex]::Matches(
-                $exhaustedTrace, 'readable-dialog-box end ')).Count
+            $dialogBegins = Get-CumulativeTraceMatchCount `
+                -TraceText $exhaustedTrace `
+                -Pattern 'readable-dialog-box begin '
+            $dialogEnds = Get-CumulativeTraceMatchCount `
+                -TraceText $exhaustedTrace `
+                -Pattern 'readable-dialog-box end '
             if ($dialogBegins -gt $dialogEnds) {
                 $dialoguePoint = Get-LatestStoryClickPoint
                 if ($null -eq $dialoguePoint) {
@@ -1613,16 +1641,16 @@ try {
         do {
             Start-Sleep -Milliseconds 100
             $currentTrace = [string] (Get-RuntimeTraceText)
-            $damageAfter = ([regex]::Matches(
-                $currentTrace,
-                '(?m)^action-panel-attack-damage ')).Count
+            $damageAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $currentTrace -Pattern $damagePattern `
+                -Key 'attack-damage'
             if ($damageAfter -gt $damageBefore) { break }
             # Some native attacks run an action-restore dialogue before the
             # structured damage event. The dialogue blocks in hover-wait and
             # requires the same real move-before-click path as story text.
-            $attackHoverBeginsAfter = ([regex]::Matches(
-                $currentTrace,
-                'hover-wait phase=begin')).Count
+            $attackHoverBeginsAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $currentTrace -Pattern 'hover-wait phase=begin' `
+                -Key 'hover-begin'
             if ($attackHoverBeginsAfter -gt
                     ($attackHoverBeginsBefore + $attackDialoguesAcknowledged)) {
                 if ($attackDialoguesAcknowledged -ge 8) {
@@ -1656,9 +1684,9 @@ try {
         } while ((Get-Date) -lt $damageDeadline)
         if ($damageAfter -le $damageBefore) {
             $currentTrace = [string] (Get-RuntimeTraceText)
-            $damageAfter = ([regex]::Matches(
-                $currentTrace,
-                '(?m)^action-panel-attack-damage ')).Count
+            $damageAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $currentTrace -Pattern $damagePattern `
+                -Key 'attack-damage'
         }
         if ($damageAfter -le $damageBefore) {
             Write-Warning ((('playthrough attack damage timeout: trace={0} ' +
@@ -1666,11 +1694,12 @@ try {
                 $tracePath, $damageBefore, $damageAfter))
             throw 'playthrough attack did not reach HP settlement'
         }
-        $damagePattern = '^action-panel-attack-damage attacker={0} ' +
+        $structuredDamagePattern = '^action-panel-attack-damage attacker={0} ' +
             'defender={1} before=(?<before>\d+) ' +
             'requested=\d+ after=(?<after>\d+)\s*$'
-        $damagePattern = [string]::Format(
-            $damagePattern, [int] $Unit, [int] $selectedTarget.Unit)
+        $structuredDamagePattern = [string]::Format(
+            $structuredDamagePattern, [int] $Unit,
+            [int] $selectedTarget.Unit)
         $damage = @(
             [regex]::Matches(
                 $currentTrace,
@@ -1678,7 +1707,7 @@ try {
                 Select-Object -Skip $damageBefore |
                 ForEach-Object {
                     $damageMatch = [regex]::Match(
-                        $_.Value, $damagePattern)
+                        $_.Value, $structuredDamagePattern)
                     if ($damageMatch.Success) {
                         [pscustomobject] @{
                             Before = [int] $damageMatch.Groups['before'].Value
@@ -1717,8 +1746,9 @@ try {
         do {
             Start-Sleep -Milliseconds 100
             $postActionTrace = [string] (Get-RuntimeTraceText)
-            $actionEndAfter = ([regex]::Matches(
-                $postActionTrace, $unitActionEndPattern)).Count
+            $actionEndAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $postActionTrace -Pattern $unitActionEndPattern `
+                -Key ('unit-action-end-{0}' -f [int] $Unit)
             if ($actionEndAfter -gt $unitActionEndBefore) {
                 $actionEnded = $true
             }
@@ -2409,10 +2439,14 @@ try {
             } 'the native load confirmation dialog'
             Write-Output 'runtime checkpoint: native load confirmation opened'
 
-            $beforeLoadRenderUnits = ([regex]::Matches(
-                (Get-RuntimeTraceText), 'render-map-unit ')).Count
-            $beforeLoadSequenceCommands = ([regex]::Matches(
-                (Get-RuntimeTraceText), 'sequence-command code=')).Count
+            $beforeLoadTrace = Get-RuntimeTraceText
+            $beforeLoadRenderUnits = Get-CumulativeTraceMatchCount `
+                -TraceText $beforeLoadTrace -Pattern 'render-map-unit ' `
+                -Key 'render-map-unit'
+            $beforeLoadSequenceCommands = Get-CumulativeTraceMatchCount `
+                -TraceText $beforeLoadTrace `
+                -Pattern 'sequence-command code=' `
+                -Key 'sequence-command'
             $confirmLoad = @(& $controlInvoker `
                 -ProcessId $gameProcessId `
                 -DesktopName $desktopName `
@@ -2456,10 +2490,13 @@ try {
                     throw ('save slot {0} did not leave the load/title menus' -f
                         ($LoadSlotIndex + 1))
                 }
-                $loadedRenderUnits = ([regex]::Matches(
-                    $loadedTrace, 'render-map-unit ')).Count
-                $loadedSequenceCommands = ([regex]::Matches(
-                    $loadedTrace, 'sequence-command code=')).Count
+                $loadedRenderUnits = Get-CumulativeTraceMatchCount `
+                    -TraceText $loadedTrace -Pattern 'render-map-unit ' `
+                    -Key 'render-map-unit'
+                $loadedSequenceCommands = Get-CumulativeTraceMatchCount `
+                    -TraceText $loadedTrace `
+                    -Pattern 'sequence-command code=' `
+                    -Key 'sequence-command'
                 $loadedCheckpointEvidence = [ordered] @{
                     scenario = 'loaded-save'
                     checkpoint = 'loaded-state-stable'
@@ -2479,10 +2516,15 @@ try {
                 do {
                     Start-Sleep -Milliseconds 100
                     $loadedTrace = Get-RuntimeTraceText
-                    $loadedRenderUnits = ([regex]::Matches(
-                        $loadedTrace, 'render-map-unit ')).Count
-                    $loadedSequenceCommands = ([regex]::Matches(
-                        $loadedTrace, 'sequence-command code=')).Count
+                    $loadedRenderUnits = Get-CumulativeTraceMatchCount `
+                        -TraceText $loadedTrace `
+                        -Pattern 'render-map-unit ' `
+                        -Key 'render-map-unit'
+                    $loadedSequenceCommands =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText $loadedTrace `
+                            -Pattern 'sequence-command code=' `
+                            -Key 'sequence-command'
                     if ($loadedRenderUnits -gt $beforeLoadRenderUnits -or
                             $loadedSequenceCommands -gt
                                 $beforeLoadSequenceCommands) {
@@ -4639,9 +4681,10 @@ try {
                     if (-not $freshPositions.ContainsKey($freshUnit)) {
                         continue
                     }
-                    $freshActionBeginBefore = ([regex]::Matches(
-                        (Get-RuntimeTraceText),
-                        'battle-unit-action begin unit=')).Count
+                    $freshActionBeginBefore = Get-CumulativeTraceMatchCount `
+                        -TraceText (Get-RuntimeTraceText) `
+                        -Pattern 'battle-unit-action begin unit=' `
+                        -Key 'battle-unit-action-begin'
                     $freshPosition = $freshPositions[$freshUnit]
                     Invoke-StoryMouseClick `
                         -X $freshPosition.X -Y $freshPosition.Y
@@ -4652,9 +4695,10 @@ try {
                     do {
                         Start-Sleep -Milliseconds 100
                         $freshActionTrace = Get-RuntimeTraceText
-                        $freshBeginCount = ([regex]::Matches(
-                            $freshActionTrace,
-                            'battle-unit-action begin unit=')).Count
+                        $freshBeginCount = Get-CumulativeTraceMatchCount `
+                            -TraceText $freshActionTrace `
+                            -Pattern 'battle-unit-action begin unit=' `
+                            -Key 'battle-unit-action-begin'
                         $freshBeginObserved = $freshBeginCount -gt
                             $freshActionBeginBefore
                         $freshWindows = Get-GameWindows
@@ -4753,27 +4797,38 @@ try {
                 $roundCompleted = $false
                 $roundClicks = 0
                 $nextRoundClick = Get-Date
-                $roundSidePhaseOneBefore = ([regex]::Matches(
-                    (Get-RuntimeTraceText),
-                    '(?m)^battle-side-round phase=1\r?$')).Count
-                $roundSideEndBefore = ([regex]::Matches(
-                    (Get-RuntimeTraceText),
-                    '(?m)^battle-side-round end state=\d+\r?$')).Count
-                $roundNextActiveBefore = ([regex]::Matches(
-                    (Get-RuntimeTraceText),
-                    '(?m)^battle-active-round enter\r?$')).Count
+                $roundSidePhaseOnePattern =
+                    '(?m)^battle-side-round phase=1\r?$'
+                $roundSideEndPattern =
+                    '(?m)^battle-side-round end state=\d+\r?$'
+                $roundNextActivePattern =
+                    '(?m)^battle-active-round enter\r?$'
+                $roundTraceBefore = Get-RuntimeTraceText
+                $roundSidePhaseOneBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $roundTraceBefore `
+                    -Pattern $roundSidePhaseOnePattern `
+                    -Key 'battle-side-phase-one'
+                $roundSideEndBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $roundTraceBefore `
+                    -Pattern $roundSideEndPattern -Key 'battle-side-end'
+                $roundNextActiveBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $roundTraceBefore `
+                    -Pattern $roundNextActivePattern `
+                    -Key 'battle-active-round-enter'
                 do {
                     if (-not (Get-Process -Id $gameProcessId `
                             -ErrorAction SilentlyContinue)) {
                         throw 'game exited during the battle round transition'
                     }
                     $roundTrace = Get-RuntimeTraceText
-                    $roundBeginCount = ([regex]::Matches(
-                        $roundTrace,
-                        'battle-round-transition begin')).Count
-                    $roundEndCount = ([regex]::Matches(
-                        $roundTrace,
-                        'battle-round-transition end result=')).Count
+                    $roundBeginCount = Get-CumulativeTraceMatchCount `
+                        -TraceText $roundTrace `
+                        -Pattern 'battle-round-transition begin' `
+                        -Key 'battle-round-transition-begin'
+                    $roundEndCount = Get-CumulativeTraceMatchCount `
+                        -TraceText $roundTrace `
+                        -Pattern 'battle-round-transition end result=' `
+                        -Key 'battle-round-transition-end'
                     if ($roundEndCount -gt $unitRoundTransitionEndBefore) {
                         $roundCompleted = $true
                         break
@@ -4802,9 +4857,11 @@ try {
                         throw 'game exited before the enemy battle phase started'
                     }
                     $roundSideTrace = Get-RuntimeTraceText
-                    $roundSidePhaseOneCount = ([regex]::Matches(
-                        $roundSideTrace,
-                        '(?m)^battle-side-round phase=1\r?$')).Count
+                    $roundSidePhaseOneCount =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText $roundSideTrace `
+                            -Pattern $roundSidePhaseOnePattern `
+                            -Key 'battle-side-phase-one'
                     if ($roundSidePhaseOneCount -gt
                             $roundSidePhaseOneBefore) {
                         break
@@ -4825,12 +4882,15 @@ try {
                         throw 'game exited before the next friendly battle round started'
                     }
                     $nextFriendlyRoundTrace = Get-RuntimeTraceText
-                    $roundSideEndCount = ([regex]::Matches(
-                        $nextFriendlyRoundTrace,
-                        '(?m)^battle-side-round end state=\d+\r?$')).Count
-                    $roundNextActiveCount = ([regex]::Matches(
-                        $nextFriendlyRoundTrace,
-                        '(?m)^battle-active-round enter\r?$')).Count
+                    $roundSideEndCount = Get-CumulativeTraceMatchCount `
+                        -TraceText $nextFriendlyRoundTrace `
+                        -Pattern $roundSideEndPattern `
+                        -Key 'battle-side-end'
+                    $roundNextActiveCount =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText $nextFriendlyRoundTrace `
+                            -Pattern $roundNextActivePattern `
+                            -Key 'battle-active-round-enter'
                     if ($roundSideEndCount -gt $roundSideEndBefore -and
                             $roundNextActiveCount -gt $roundNextActiveBefore) {
                         break
