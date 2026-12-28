@@ -2783,7 +2783,9 @@ try {
                 # later battle phase; that would test the harness instead of
                 # the loaded state and can start an unrelated script branch.
                 $loadedCheckpointStarted = Get-Date
-                $checkpointDeadline = $loadedCheckpointStarted.AddSeconds(2)
+                $checkpointDeadline = $loadedCheckpointStarted.AddSeconds(10)
+                $loadedStableSamples = 0
+                $loadedWindows = ''
                 do {
                     Start-Sleep -Milliseconds 100
                     if (-not (Get-Process -Id $gameProcessId `
@@ -2791,18 +2793,56 @@ try {
                         throw ('game exited while stabilizing save slot {0}' -f
                             ($LoadSlotIndex + 1))
                     }
-                } while ((Get-Date) -lt $checkpointDeadline)
-                $loadedTrace = Get-RuntimeTraceText
-                $loadedWindows = Get-GameWindows
-                if ($loadedTrace -match 'native-exception code=') {
-                    throw ('save slot {0} raised a native exception' -f
-                        ($LoadSlotIndex + 1))
-                }
-                if ($loadedWindows -match
+                    $loadedTrace = Get-RuntimeTraceText
+                    $loadedWindows = Get-GameWindows
+                    $loadedDetailHandle =
+                        Get-VisibleNativeDialogHandleForControl `
+                            -Windows $loadedWindows -ControlId 1027
+                    if ($loadedDetailHandle -ne 0) {
+                        $loadedCloseLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 2 `
+                            -WindowMatchControlId 1027 `
+                            -WindowHandle $loadedDetailHandle `
+                            -Message 0x00F5 `
+                            -Activate)
+                        if (-not ($loadedCloseLines |
+                                Where-Object { $_ -eq 'sent' })) {
+                            throw ('loaded checkpoint detail dismissal failed: ' +
+                                ($loadedCloseLines -join '; '))
+                        }
+                        $loadedStableSamples = 0
+                        continue
+                    }
+                    if ($loadedTrace -match 'native-exception code=') {
+                        throw ('save slot {0} raised a native exception' -f
+                            ($LoadSlotIndex + 1))
+                    }
+                    $loadedMenusVisible = $loadedWindows -match
                         'id=1487 class=SysListView32 .* visible=True|' +
-                        'id=1027 class=Button .* visible=True') {
-                    throw ('save slot {0} did not leave the load/title menus' -f
-                        ($LoadSlotIndex + 1))
+                        'id=1027 class=Button .* visible=True'
+                    if ($loadedMenusVisible -and
+                            ((Get-Date) - $loadedCheckpointStarted).TotalSeconds -ge 2) {
+                        $loadedStableSamples = 0
+                    } elseif (-not $loadedMenusVisible -and
+                            ((Get-Date) - $loadedCheckpointStarted).TotalSeconds -ge 2) {
+                        ++$loadedStableSamples
+                    }
+                } while ($loadedStableSamples -lt 4 -and
+                    (Get-Date) -lt $checkpointDeadline)
+                if ($loadedStableSamples -lt 4) {
+                    $loadedVisibleWindows = [string]::Join('; ', @(
+                        [regex]::Matches(
+                            $loadedWindows,
+                            'window=\d+ class=(?<class>[^ ]+) title=(?<title>[^\r\n]*) visible=True') |
+                            ForEach-Object {
+                                '{0}:{1}' -f $_.Groups['class'].Value,
+                                $_.Groups['title'].Value
+                            }))
+                    throw (('save slot {0} did not remain outside the load/title ' +
+                        'menus; visible={1}') -f ($LoadSlotIndex + 1),
+                        $loadedVisibleWindows)
                 }
                 $loadedRenderUnits = Get-CumulativeTraceMatchCount `
                     -TraceText $loadedTrace -Pattern 'render-map-unit ' `
