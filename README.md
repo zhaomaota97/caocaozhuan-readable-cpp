@@ -267,10 +267,26 @@ For a committed pull-request range, pass `--base origin/main`; for an ad-hoc
 file list, use `--files`. A source change with no matching focused test fails
 the check instead of silently falling back to a full-suite run.
 
-Use `-LoadedCheckpointOnly -ExerciseLoadedBattle` for a repeatable battle-state
-check that takes seconds. Reserve full new-game playthroughs for integration
-changes that can alter story flow, battle sequencing or scene transitions; do
-not replay a full scenario after an isolated rendering or panel fix.
+Use the following acceptance ladder. Do not jump to a slower gate merely to
+feel more certain about an isolated change.
+
+| Gate | Use it for | Typical feedback time |
+| --- | --- | --- |
+| `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.2 seconds |
+| `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 1-15 seconds |
+| `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
+| Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
+| Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
+| All-scenario campaign audit | Release evidence across all 58 stages | release/acceptance only |
+
+The focused differential is the first proof for a local function change. The
+loaded checkpoint is the first proof that the production executable and native
+runtime still agree. A full playthrough is not a substitute for a missing
+focused test, and it must not be repeated after every isolated rendering,
+panel or other local fix. Escalate one gate only when the changed boundary can
+actually invalidate the faster gate's assumptions. A failed fast gate is useful
+evidence; waiting for an unrelated later scene before reporting the failure is
+not.
 
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.

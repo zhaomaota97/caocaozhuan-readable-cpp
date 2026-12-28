@@ -72,6 +72,7 @@ def audit_gate(
     return {
         "file": name,
         "pass": not failures,
+        "elapsedSeconds": evidence.get("elapsedSeconds"),
         "sourceRevision": evidence.get("sourceRevision"),
         "executableSha256": evidence.get("executableSha256"),
         "hostLibrarySha256": evidence.get("hostLibrarySha256"),
@@ -308,6 +309,22 @@ def main() -> int:
         "failureCount": sum(len(items) for items in failures.values()),
         "failures": failures,
         "gates": gates,
+        "performance": {
+            "gateCount": len(gates),
+            "gatesWithRecordedDuration": sum(
+                1
+                for summary in gates.values()
+                if isinstance(summary.get("elapsedSeconds"), (int, float))
+            ),
+            "recordedGateSeconds": round(
+                sum(
+                    summary["elapsedSeconds"]
+                    for summary in gates.values()
+                    if isinstance(summary.get("elapsedSeconds"), (int, float))
+                ),
+                3,
+            ),
+        },
         "binaryIdentity": {
             "executableSha256": next(iter(executable_hashes), None),
             "hostLibrarySha256": next(iter(host_hashes), None),
