@@ -592,6 +592,7 @@ def main() -> int:
     args = parser.parse_args()
 
     started = time.monotonic()
+    plan_started = started
     build = args.build_directory.resolve()
     native = args.native_directory.resolve()
     executable = (args.executable or native / "Ekd5.exe").resolve()
@@ -599,6 +600,9 @@ def main() -> int:
     key = verification_key(
         plan, build, executable, args.include_product
     )
+    phase_seconds = {
+        "plan": round(time.monotonic() - plan_started, 3),
+    }
 
     print(
         f"changed={len(plan.changed)} tests={len(plan.tests)} "
@@ -611,9 +615,14 @@ def main() -> int:
     if args.dry_run:
         return int(bool(plan.uncovered))
 
+    checks_started = time.monotonic()
     call(["git", "diff", "--check", "HEAD"], 60)
     check_scripts(plan.non_product)
+    phase_seconds["checks"] = round(
+        time.monotonic() - checks_started, 3
+    )
 
+    cache_started = time.monotonic()
     artifacts = artifact_paths(plan, build, args.include_product)
     active_cache = build / ".affected-cache" / f"{key}.json"
     if not args.no_cache:
@@ -624,18 +633,33 @@ def main() -> int:
             summary["elapsedSeconds"] = round(
                 time.monotonic() - started, 3
             )
+            summary["phaseSeconds"] = {
+                **phase_seconds,
+                "cacheLookup": round(
+                    time.monotonic() - cache_started, 3
+                ),
+                "total": summary["elapsedSeconds"],
+            }
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(
                 json.dumps(summary, indent=2) + "\n", encoding="utf-8"
             )
             print(json.dumps(summary, indent=2))
             return 0
+    phase_seconds["cacheLookup"] = round(
+        time.monotonic() - cache_started, 3
+    )
 
+    build_started = time.monotonic()
     total = ctest_total(build)
     build_affected(
         build, plan.build_targets, args.jobs, args.include_product
     )
+    phase_seconds["build"] = round(
+        time.monotonic() - build_started, 3
+    )
 
+    tests_started = time.monotonic()
     if plan.tests:
         regex = (
             "^(" + "|".join(re.escape(name) for name in plan.tests) + ")$"
@@ -655,7 +679,11 @@ def main() -> int:
             ],
             900,
         )
+    phase_seconds["tests"] = round(
+        time.monotonic() - tests_started, 3
+    )
 
+    differentials_started = time.monotonic()
     differential_jobs = []
     for runner in plan.differentials:
         stem = runner.stem.removeprefix("run_").removesuffix(
@@ -707,7 +735,12 @@ def main() -> int:
     differential_evidence = [
         str(item["evidence"]) for item in differentials
     ]
+    phase_seconds["differentials"] = round(
+        time.monotonic() - differentials_started, 3
+    )
 
+    elapsed_seconds = round(time.monotonic() - started, 3)
+    phase_seconds["total"] = elapsed_seconds
     summary = {
         "schemaVersion": 3,
         "suite": "affected-change-verification",
@@ -726,7 +759,8 @@ def main() -> int:
         "buildTargets": plan.build_targets,
         "productBuilt": args.include_product,
         "uncoveredSourceChanges": plan.uncovered,
-        "elapsedSeconds": round(time.monotonic() - started, 3),
+        "elapsedSeconds": elapsed_seconds,
+        "phaseSeconds": phase_seconds,
         "cacheHit": False,
         "verificationKey": key,
         "pass": not plan.uncovered,
