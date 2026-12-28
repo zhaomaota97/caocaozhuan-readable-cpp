@@ -1486,8 +1486,37 @@ try {
         if ($null -eq $selectedTarget) {
             Write-Output (('playthrough attack target list exhausted: ' +
                 'unit={0} rendered-targets={1}') -f $Unit, $targets.Count)
+            # Native target selection can publish a modal explanation after
+            # rejecting every visible target. While that dialog owns input,
+            # a right-click never reaches the selection loop. Acknowledge the
+            # modal at its own window first, then let native Cancel handle the
+            # still-open target selector.
+            $exhaustedTrace = [string] (Get-RuntimeTraceTailText `
+                -MaximumLength 4194304)
+            $dialogBegins = ([regex]::Matches(
+                $exhaustedTrace, 'readable-dialog-box begin ')).Count
+            $dialogEnds = ([regex]::Matches(
+                $exhaustedTrace, 'readable-dialog-box end ')).Count
+            if ($dialogBegins -gt $dialogEnds) {
+                $dialoguePoint = Get-LatestStoryClickPoint
+                if ($null -eq $dialoguePoint) {
+                    $dialoguePoint = [pscustomobject] @{
+                        X = 0x140
+                        Y = 0xDC
+                    }
+                }
+                Invoke-PlaythroughDialogueClick `
+                    -X $dialoguePoint.X -Y $dialoguePoint.Y
+                Start-Sleep -Milliseconds 150
+            }
             if (-not (Invoke-PlaythroughRightClickCancel)) {
-                throw 'playthrough attack could not cancel target selection'
+                $failureWindows = Get-GameWindows
+                $failureTail = Get-RuntimeTraceTailText `
+                    -MaximumLength 32768
+                throw (('playthrough attack could not cancel target ' +
+                    'selection; windows={0}; trace-tail={1}') -f
+                    (($failureWindows -split '\r?\n') -join ' | '),
+                    (($failureTail -split '\r?\n' | Select-Object -Last 12) -join ' | '))
             }
             return $null
         }
