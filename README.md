@@ -272,6 +272,16 @@ fast gate does not rebuild the release executable; add `--include-product`
 immediately before a handoff or release. Successful evidence is cached by the
 contents of the changed files, test drivers, build configuration and original
 executable, so rerunning an unchanged verification is effectively immediate.
+When an implementation filename does not match a test name, the runner maps
+the readable functions in `translations/implementations.tsv` back to the test
+and probe sources that reference those functions. The JSON receipt records this
+in `symbolMappedSources`; a source with neither a same-name suite nor any
+behaviour consumer still fails as uncovered instead of triggering a full run.
+If that mapping reaches an omnibus runner that supports address selection, the
+runner reads the source's native addresses from the translation ledger and
+passes only the matching vectors. `filteredDifferentials` records the exact
+subset, preventing one small function change from launching thousands of
+unrelated snapshots.
 For a committed pull-request range, pass `--base origin/main`; for an ad-hoc
 file list, use `--files`. A source change with no matching focused test fails
 the check instead of silently falling back to a full-suite run.

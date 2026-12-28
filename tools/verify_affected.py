@@ -10,6 +10,7 @@ running the same verification twice does not rebuild or relaunch native code.
 from __future__ import annotations
 
 import argparse
+import csv
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
@@ -24,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build-win32"
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
-CACHE_SCHEMA = 3
+CACHE_SCHEMA = 5
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -46,6 +47,11 @@ class Plan:
     relevant_files: list[str] = field(default_factory=list)
     uncovered: list[str] = field(default_factory=list)
     non_product: list[str] = field(default_factory=list)
+    symbol_mapped: dict[str, list[str]] = field(default_factory=dict)
+    differential_addresses: dict[str, list[str]] = field(
+        default_factory=dict
+    )
+    full_differentials: list[str] = field(default_factory=list)
 
 
 def call(
@@ -233,8 +239,26 @@ def suite_for_code(path: Path) -> str | None:
     return stem
 
 
+def differential_vector_path(runner: Path) -> Path | None:
+    source = runner.read_text(encoding="utf-8", errors="replace")
+    match = re.search(
+        r"DEFAULT_VECTORS\s*=\s*ROOT\s*/\s*['\"]tests['\"]\s*/"
+        r"\s*['\"]vectors['\"]\s*/\s*['\"]([^'\"]+)['\"]",
+        source,
+    )
+    if not match:
+        return None
+    vector = ROOT / "tests" / "vectors" / match.group(1)
+    return vector if vector.is_file() else None
+
+
 def add_suite(
-    plan: Plan, suite: str, tests: set[str], targets: set[str]
+    plan: Plan,
+    suite: str,
+    tests: set[str],
+    targets: set[str],
+    *,
+    full_differential: bool = False,
 ) -> bool:
     found = False
     if suite in tests:
@@ -245,6 +269,13 @@ def add_suite(
     runner = ROOT / "tools" / f"run_{suite}_differential.py"
     if runner.is_file():
         plan.differentials.append(runner)
+        if full_differential:
+            plan.full_differentials.append(suite)
+        vectors = differential_vector_path(runner)
+        if vectors is not None:
+            plan.relevant_files.append(
+                vectors.relative_to(ROOT).as_posix()
+            )
         probe_target = f"{suite}_probe"
         if probe_target not in targets:
             # Some older focused tests expose their differential snapshot with
@@ -267,6 +298,141 @@ def add_suite(
     return found
 
 
+_SUITE_REFERENCE_TOKENS: dict[str, set[str]] | None = None
+
+
+def behavior_symbols_by_source() -> dict[str, set[str]]:
+    """Map each readable implementation to the source file that owns it."""
+    ledger = ROOT / "translations" / "implementations.tsv"
+    if not ledger.is_file():
+        return {}
+    symbols: dict[str, set[str]] = {}
+    with ledger.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            source = row.get("source", "").strip()
+            implementation = row.get("implementation", "").strip()
+            if not source or not implementation:
+                continue
+            symbols.setdefault(source, set()).add(
+                implementation.rsplit("::", 1)[-1]
+            )
+    return symbols
+
+
+def translated_addresses_by_source() -> dict[str, set[str]]:
+    """Read native provenance for the source files selected by behaviour."""
+    ledger = ROOT / "reference" / "manifests" / "translation-ledger.tsv"
+    if not ledger.is_file():
+        return {}
+    addresses: dict[str, set[str]] = {}
+    with ledger.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            source = row.get("source", "").strip()
+            address = row.get("address", "").strip().lower()
+            if source and address:
+                addresses.setdefault(source, set()).add(address)
+    return addresses
+
+
+_RUNNER_ADDRESSES: dict[Path, set[str]] = {}
+
+
+def runner_supported_addresses(runner: Path) -> set[str]:
+    """Return vectors addressable through a runner's precise selector."""
+    if runner in _RUNNER_ADDRESSES:
+        return _RUNNER_ADDRESSES[runner]
+    source = runner.read_text(encoding="utf-8", errors="replace")
+    if "--address" not in source:
+        _RUNNER_ADDRESSES[runner] = set()
+        return set()
+    vector = differential_vector_path(runner)
+    if vector is None:
+        _RUNNER_ADDRESSES[runner] = set()
+        return set()
+    with vector.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream, delimiter="\t")
+        if not reader.fieldnames or "address" not in reader.fieldnames:
+            _RUNNER_ADDRESSES[runner] = set()
+            return set()
+        addresses = {
+            row["address"].strip().lower()
+            for row in reader
+            if row.get("address", "").strip()
+        }
+    _RUNNER_ADDRESSES[runner] = addresses
+    return addresses
+
+
+def source_token_closure(path: Path, known: set[Path]) -> set[Path]:
+    """Return a test source file and repository headers it includes."""
+    seen: set[Path] = set()
+    pending = [path.absolute()]
+    while pending:
+        current = pending.pop()
+        if current in seen or current not in known:
+            continue
+        seen.add(current)
+        source = current.read_text(encoding="utf-8", errors="replace")
+        for token in INCLUDE_PATTERN.findall(source):
+            dependency = resolve_include(current, token, known)
+            if dependency is not None:
+                pending.append(dependency.absolute())
+    return seen
+
+
+def suite_reference_tokens() -> dict[str, set[str]]:
+    """Index identifiers referenced by each focused C++ test and probe."""
+    global _SUITE_REFERENCE_TOKENS
+    if _SUITE_REFERENCE_TOKENS is not None:
+        return _SUITE_REFERENCE_TOKENS
+
+    tests, _ = cmake_targets()
+    differential_suites = {
+        path.stem.removeprefix("run_").removesuffix("_differential")
+        for path in (ROOT / "tools").glob("run_*_differential.py")
+    }
+    code_files = repository_code_files()
+    known = {path.absolute() for path in code_files}
+    token_pattern = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+    index: dict[str, set[str]] = {}
+    for suite in sorted(tests | differential_suites):
+        roots = [
+            path
+            for path in (
+                ROOT / "tests" / f"{suite}_test.cpp",
+                ROOT / "tests" / "support" / f"{suite}_probe.cpp",
+            )
+            if path.is_file()
+        ]
+        closure: set[Path] = set()
+        for root in roots:
+            closure.update(source_token_closure(root, known))
+        tokens: set[str] = set()
+        for path in closure:
+            tokens.update(
+                token_pattern.findall(
+                    path.read_text(encoding="utf-8", errors="replace")
+                )
+            )
+        index[suite] = tokens
+    _SUITE_REFERENCE_TOKENS = index
+    return index
+
+
+def suites_referencing_source(
+    path: Path, symbols_by_source: dict[str, set[str]]
+) -> list[str]:
+    relative = path.relative_to(ROOT).as_posix()
+    symbols = symbols_by_source.get(relative, set())
+    if not symbols:
+        return []
+    return sorted(
+        suite
+        for suite, tokens in suite_reference_tokens().items()
+        if symbols & tokens
+    )
+
+
 def make_plan(files: list[str]) -> Plan:
     plan = Plan(changed=files)
     tests, targets = cmake_targets()
@@ -283,19 +449,37 @@ def make_plan(files: list[str]) -> Plan:
         if relative.startswith("tests/vectors/") and suffix in {
             ".tsv", ".csv", ".json"
         }:
-            add_suite(plan, path.stem, tests, targets)
+            add_suite(
+                plan,
+                path.stem,
+                tests,
+                targets,
+                full_differential=True,
+            )
             plan.relevant_files.append(relative)
             continue
         runner_match = re.fullmatch(
             r"tools/run_(.+)_differential\.py", relative
         )
         if runner_match:
-            add_suite(plan, runner_match.group(1), tests, targets)
+            add_suite(
+                plan,
+                runner_match.group(1),
+                tests,
+                targets,
+                full_differential=True,
+            )
             plan.relevant_files.append(relative)
             continue
         native_match = re.fullmatch(r"tools/(.+)_native\.js", relative)
         if native_match:
-            add_suite(plan, native_match.group(1), tests, targets)
+            add_suite(
+                plan,
+                native_match.group(1),
+                tests,
+                targets,
+                full_differential=True,
+            )
             plan.relevant_files.append(relative)
             continue
         if suffix in CODE_SUFFIXES:
@@ -303,13 +487,55 @@ def make_plan(files: list[str]) -> Plan:
         else:
             plan.non_product.append(relative)
 
+    waiting_for_symbol_mapping: list[Path] = []
     for path in affected:
         relative = path.relative_to(ROOT).as_posix()
         suite = suite_for_code(path)
-        if suite is None or not add_suite(plan, suite, tests, targets):
-            if relative.startswith(("src/", "include/", "tests/")):
-                plan.uncovered.append(relative)
+        if suite is None or not add_suite(
+            plan,
+            suite,
+            tests,
+            targets,
+            full_differential=True,
+        ):
+            waiting_for_symbol_mapping.append(path)
         plan.relevant_files.append(relative)
+
+    if waiting_for_symbol_mapping:
+        symbols_by_source = behavior_symbols_by_source()
+        addresses_by_source = translated_addresses_by_source()
+        mapped_any = False
+        for path in waiting_for_symbol_mapping:
+            relative = path.relative_to(ROOT).as_posix()
+            suites = suites_referencing_source(path, symbols_by_source)
+            for suite in suites:
+                mapped_any = add_suite(plan, suite, tests, targets) or mapped_any
+                if suite in plan.full_differentials:
+                    continue
+                runner = (
+                    ROOT / "tools" / f"run_{suite}_differential.py"
+                )
+                if not runner.is_file():
+                    continue
+                addresses = (
+                    addresses_by_source.get(relative, set())
+                    & runner_supported_addresses(runner)
+                )
+                if addresses:
+                    plan.differential_addresses.setdefault(
+                        suite, set()
+                    ).update(addresses)
+                else:
+                    plan.full_differentials.append(suite)
+            if suites:
+                plan.symbol_mapped[relative] = suites
+            elif relative.startswith(("src/", "include/", "tests/")):
+                plan.uncovered.append(relative)
+        if mapped_any:
+            plan.relevant_files.append("translations/implementations.tsv")
+            plan.relevant_files.append(
+                "reference/manifests/translation-ledger.tsv"
+            )
 
     plan.tests = sorted(set(plan.tests))
     plan.probes = sorted(set(plan.probes))
@@ -318,6 +544,17 @@ def make_plan(files: list[str]) -> Plan:
     plan.relevant_files = sorted(set(plan.relevant_files))
     plan.uncovered = sorted(set(plan.uncovered))
     plan.non_product = sorted(set(plan.non_product))
+    plan.symbol_mapped = {
+        relative: suites
+        for relative, suites in sorted(plan.symbol_mapped.items())
+    }
+    plan.differential_addresses = {
+        suite: sorted(addresses)
+        for suite, addresses in sorted(
+            plan.differential_addresses.items()
+        )
+    }
+    plan.full_differentials = sorted(set(plan.full_differentials))
     return plan
 
 
@@ -379,8 +616,24 @@ def verification_key(
     digest.update(f"python:{sys.version}\0".encode())
     digest.update(f"platform:{sys.platform}\0".encode())
     digest.update(f"include-product:{include_product}\0".encode())
+    for selection_name, selection in (
+        ("tests", plan.tests),
+        ("probes", plan.probes),
+        (
+            "differentials",
+            sorted(
+                path.relative_to(ROOT).as_posix()
+                for path in plan.differentials
+            ),
+        ),
+        ("build-targets", plan.build_targets),
+    ):
+        digest.update(f"selection:{selection_name}\0".encode())
+        for value in selection:
+            digest.update(str(value).encode("utf-8") + b"\0")
     relevant = set(plan.changed + plan.relevant_files)
     relevant.add("CMakeLists.txt")
+    relevant.add("tools/verify_affected.py")
     for relative in sorted(relevant):
         path = ROOT / relative
         digest.update(relative.encode("utf-8") + b"\0")
@@ -530,21 +783,25 @@ def run_differential(
     executable: Path,
     native: Path,
     evidence: Path,
+    address: str | None = None,
 ) -> dict[str, object]:
     start = time.monotonic()
+    command = [
+        sys.executable,
+        str(runner),
+        "--exe",
+        str(executable),
+        "--working-directory",
+        str(native),
+        "--cxx-probe",
+        str(probe),
+        "--output",
+        str(evidence),
+    ]
+    if address is not None:
+        command.extend(["--address", address])
     result = call_captured(
-        [
-            sys.executable,
-            str(runner),
-            "--exe",
-            str(executable),
-            "--working-directory",
-            str(native),
-            "--cxx-probe",
-            str(probe),
-            "--output",
-            str(evidence),
-        ]
+        command
     )
     if result.returncode:
         output = "\n".join(
@@ -556,7 +813,7 @@ def run_differential(
             f"differential {stem} failed ({result.returncode})\n{output}"
         )
     return {
-        "suite": stem,
+        "suite": f"{stem}@{address}" if address is not None else stem,
         "evidence": evidence.relative_to(ROOT).as_posix(),
         "elapsedSeconds": round(time.monotonic() - start, 3),
         "stdout": result.stdout,
@@ -610,6 +867,11 @@ def main() -> int:
         f"uncovered={len(plan.uncovered)}"
     )
     print("affected tests:", ", ".join(plan.tests) or "none")
+    if plan.symbol_mapped:
+        print(
+            "symbol-mapped sources:",
+            ", ".join(sorted(plan.symbol_mapped)),
+        )
     if plan.uncovered:
         print("uncovered:", ", ".join(plan.uncovered))
     if args.dry_run:
@@ -696,12 +958,25 @@ def main() -> int:
         probe = build / "Release" / f"{probe_target}.exe"
         if not probe.is_file():
             raise RuntimeError(f"missing probe: {probe}")
-        evidence = (
-            build
-            / "affected-differentials"
-            / f"{stem}-differential.json"
+        addresses = (
+            []
+            if stem in plan.full_differentials
+            else plan.differential_addresses.get(stem, [])
         )
-        differential_jobs.append((runner, stem, probe, evidence))
+        for address in addresses or [None]:
+            suffix = (
+                ""
+                if address is None
+                else "-" + address.removeprefix("0x")
+            )
+            evidence = (
+                build
+                / "affected-differentials"
+                / f"{stem}-differential{suffix}.json"
+            )
+            differential_jobs.append(
+                (runner, stem, probe, evidence, address)
+            )
 
     differentials = []
     parallel_jobs = max(1, min(args.differential_jobs, len(differential_jobs)))
@@ -715,8 +990,9 @@ def main() -> int:
                 executable,
                 native,
                 evidence,
+                address,
             ): stem
-            for runner, stem, probe, evidence in differential_jobs
+            for runner, stem, probe, evidence, address in differential_jobs
         }
         for future in as_completed(pending):
             result = future.result()
@@ -742,7 +1018,7 @@ def main() -> int:
     elapsed_seconds = round(time.monotonic() - started, 3)
     phase_seconds["total"] = elapsed_seconds
     summary = {
-        "schemaVersion": 3,
+        "schemaVersion": 5,
         "suite": "affected-change-verification",
         "verificationMode": (
             "release" if args.include_product else "fast-affected"
@@ -754,6 +1030,9 @@ def main() -> int:
             total - len(plan.tests) if total is not None else None
         ),
         "tests": plan.tests,
+        "symbolMappedSources": plan.symbol_mapped,
+        "fullDifferentials": plan.full_differentials,
+        "filteredDifferentials": plan.differential_addresses,
         "differentials": differentials,
         "differentialJobs": parallel_jobs,
         "buildTargets": plan.build_targets,
