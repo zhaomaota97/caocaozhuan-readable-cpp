@@ -3043,6 +3043,7 @@ try {
                 }
                 if (-not $readyForClick -and -not $storyBoundary -and
                         -not $transitionBoundary -and
+                        -not $transitionInProgress -and
                         $afterBegin -gt $afterComplete -and
                         (Get-Date) -ge $nextClickRetry -and
                         ($afterBegin -gt $lastClickedWaitBegin -or

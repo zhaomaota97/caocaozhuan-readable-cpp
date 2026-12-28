@@ -242,9 +242,11 @@ python tools\audit_runtime_acceptance.py `
 The audit verifies that evidence shares one readable executable, one mapped
 image and one native executable identity. It also requires mute enforcement,
 read-only native sections, stable tracing and the absence of the music helper.
-Its campaign section intentionally keeps the complete-playthrough count at zero
-until every stage has story, objective, battle, rendering, audio and transition
-evidence.
+Each supplied `*playthrough-runtime.json` is accepted only when it records a
+native terminal battle state, a real attack and at least one player action. The
+campaign count increases per validated scenario, while `completionClaim` remains
+false until all 58 stages have story, objective, battle, rendering, audio and
+transition evidence.
 
 During development, do not run every CTest and every native differential after
 each edit. Select only the test suites and differential probes that use the
@@ -264,6 +266,11 @@ executable, so rerunning an unchanged verification is effectively immediate.
 For a committed pull-request range, pass `--base origin/main`; for an ad-hoc
 file list, use `--files`. A source change with no matching focused test fails
 the check instead of silently falling back to a full-suite run.
+
+Use `-LoadedCheckpointOnly -ExerciseLoadedBattle` for a repeatable battle-state
+check that takes seconds. Reserve full new-game playthroughs for integration
+changes that can alter story flow, battle sequencing or scene transitions; do
+not replay a full scenario after an isolated rendering or panel fix.
 
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.
