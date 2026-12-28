@@ -320,6 +320,33 @@ static int stack_words_are_readable(const void *address, unsigned count)
     return end >= start && end <= region_end;
 }
 
+static void report_frame_chain(DWORD ebp)
+{
+    uintptr_t previous = 0;
+    unsigned index;
+
+    fputs("native-frame-chain", stderr);
+    for (index = 0; index < 32 && ebp != 0; ++index) {
+        const DWORD *frame = (const DWORD *)(uintptr_t)ebp;
+        uintptr_t next;
+        DWORD caller;
+
+        if (!stack_words_are_readable(frame, 2)) {
+            break;
+        }
+        next = (uintptr_t)frame[0];
+        caller = frame[1];
+        if (next != 0 && (next <= ebp || next <= previous)) {
+            break;
+        }
+        fprintf(stderr, " %08lx:%08lx", (unsigned long)ebp,
+                (unsigned long)caller);
+        previous = ebp;
+        ebp = (DWORD)next;
+    }
+    fputc('\n', stderr);
+}
+
 int report_native_exception(PEXCEPTION_POINTERS exception)
 {
     CONTEXT *context;
@@ -378,6 +405,21 @@ int report_native_exception(PEXCEPTION_POINTERS exception)
     for (index = 0; stack != NULL && index < 32; ++index) {
         report_native_image_address(
             "stack", index, (const void *)(uintptr_t)stack[index]);
+    }
+    report_frame_chain(context->Ebp);
+    if (context->Ebp != 0) {
+        const DWORD *frame = (const DWORD *)(uintptr_t)context->Ebp;
+        unsigned frame_index = 0;
+        while (frame_index < 32 && stack_words_are_readable(frame, 2)) {
+            uintptr_t next = (uintptr_t)frame[0];
+            report_native_image_address(
+                "frame", frame_index, (const void *)(uintptr_t)frame[1]);
+            if (next == 0 || next <= (uintptr_t)frame) {
+                break;
+            }
+            frame = (const DWORD *)next;
+            ++frame_index;
+        }
     }
     fflush(stderr);
     return EXCEPTION_EXECUTE_HANDLER;

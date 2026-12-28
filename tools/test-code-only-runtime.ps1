@@ -14,6 +14,7 @@ param(
     [switch] $ExerciseMovementCancel,
     [switch] $ExercisePlaythrough,
     [switch] $CaptureBattleCheckpoint,
+    [switch] $CaptureBattleCheckpointOnly,
     [switch] $CaptureEnemyMovementCheckpoint,
     [switch] $CaptureEnemyMovementCheckpointOnly,
     [switch] $ExerciseLoadedBattle,
@@ -61,6 +62,11 @@ $windowAudit = Join-Path $PSScriptRoot 'audit-hidden-windows.ps1'
 $controlInvoker = Join-Path $PSScriptRoot 'invoke-hidden-desktop-control.ps1'
 $audioMuter = Join-Path $PSScriptRoot 'mute-process-audio.ps1'
 $acceptanceStartedAt = Get-Date
+
+if ($CaptureBattleCheckpointOnly) {
+    $CaptureBattleCheckpoint = $true
+    $ExercisePlaythrough = $true
+}
 
 if ($ExercisePlaythrough) {
     $ExerciseStory = $true
@@ -134,6 +140,9 @@ if ($CaptureBattleCheckpoint -and -not (
         $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
     throw 'CaptureBattleCheckpoint requires a battle playthrough gate'
 }
+if ($CaptureBattleCheckpointOnly -and $ExerciseLoadedBattle) {
+    throw 'CaptureBattleCheckpointOnly is a new-game checkpoint gate'
+}
 if ($CaptureEnemyMovementCheckpoint -and -not (
         $ExercisePlaythrough -or $ExerciseLoadedBattle)) {
     throw 'CaptureEnemyMovementCheckpoint requires a battle playthrough gate'
@@ -202,6 +211,7 @@ $battleCheckpointEvidence = $null
 $enemyMovementCheckpointEvidence = $null
 $enemyMovementCheckpointCaptured = $false
 $loadedCheckpointEvidence = $null
+$battleCheckpointCaptureOnlyCompleted = $false
 $script:playthroughDialogInterrupted = $false
 
 function Get-GameExitCode {
@@ -3986,6 +3996,84 @@ try {
         }
     }
 
+        if ($CaptureBattleCheckpointOnly -and
+                -not $battleCheckpointCaptureOnlyCompleted) {
+            # The campaign transition exposes its final battle frame before
+            # the transient native dialog has finished closing. Sample the
+            # trace and actual window tree together for several stable frames
+            # so a closing popup cannot turn an otherwise valid checkpoint
+            # into a one-shot false negative.
+            $captureDeadline = (Get-Date).AddSeconds(30)
+            $captureStableSamples = 0
+            $captureTraceReady = $false
+            $captureWindows = ''
+            do {
+                if (-not (Get-Process -Id $gameProcessId `
+                        -ErrorAction SilentlyContinue)) {
+                    throw 'game exited before the battle checkpoint stabilized'
+                }
+                $captureTrace = [string] (Get-RuntimeTraceText)
+                $captureWindows = Get-GameWindows
+                $captureDetailHandle =
+                    Get-VisibleNativeDialogHandleForControl `
+                        -Windows $captureWindows -ControlId 1027
+                if ($captureDetailHandle -ne 0) {
+                    Write-Output 'battle checkpoint: closing transition unit detail'
+                    $captureCloseLines = @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 2 `
+                        -WindowMatchControlId 1027 `
+                        -WindowHandle $captureDetailHandle `
+                        -Message 0x00F5 `
+                        -Activate)
+                    if (-not ($captureCloseLines |
+                            Where-Object { $_ -eq 'sent' })) {
+                        throw ('battle checkpoint unit detail dismissal failed: ' +
+                            ($captureCloseLines -join '; '))
+                    }
+                    $captureStableSamples = 0
+                    Start-Sleep -Milliseconds 250
+                    continue
+                }
+                $captureTraceReady = $captureTrace -match
+                    '(?m)^battle-(?:initial|active)-candidate unit=' -or
+                    $captureWindows -match
+                    'id=1287 class=Button .* visible=True'
+                $captureSurfaceStable = $captureTraceReady -and
+                    $captureWindows -match
+                    'id=113 class=ToolbarWindow32 .* visible=True' -and
+                    $captureWindows -notmatch
+                    'window=\d+ class=#32770 .* visible=True'
+                if ($captureSurfaceStable) {
+                    ++$captureStableSamples
+                    if ($captureStableSamples -ge 4) { break }
+                } else {
+                    $captureStableSamples = 0
+                }
+                Start-Sleep -Milliseconds 100
+            } while ((Get-Date) -lt $captureDeadline)
+            if ($captureStableSamples -lt 4) {
+                $captureVisibleWindows = [string]::Join('; ', @(
+                    [regex]::Matches(
+                        $captureWindows,
+                        'window=\d+ class=(?<class>[^ ]+) title=(?<title>[^\r\n]*) visible=True') |
+                        ForEach-Object {
+                            '{0}:{1}' -f $_.Groups['class'].Value,
+                            $_.Groups['title'].Value
+                        }))
+                throw (('capture-only checkpoint did not reach a stable ' +
+                    'battle surface; trace_ready={0}; visible={1}') -f
+                    $captureTraceReady, $captureVisibleWindows)
+            }
+            $battleCheckpointEvidence =
+                Save-PlaythroughBattleCheckpoint -SlotIndex 0
+            $battleCheckpointCaptureOnlyCompleted = $true
+            Write-Output (('runtime checkpoint: battle checkpoint captured ' +
+                'after the story at {0}') -f
+                $battleCheckpointEvidence.nativeDirectory)
+        }
+
         if ($CaptureBattleCheckpoint -and $LoadedCheckpointOnly) {
             $battleCheckpointEvidence =
                 Save-PlaythroughBattleCheckpoint -SlotIndex 0
@@ -3999,7 +4087,8 @@ try {
         }
 
         if (($ExercisePlaythrough -or $ExerciseLoadedBattle) -and
-                -not $LoadedCheckpointOnly) {
+                -not $LoadedCheckpointOnly -and
+                -not $CaptureBattleCheckpointOnly) {
             Write-Output ('runtime checkpoint: entering full battle playthrough ' +
                 'mode={0}' -f $(if ($ExerciseLoadedBattle) {
                     'loaded-save'
@@ -4165,6 +4254,9 @@ try {
                 Write-Output (('runtime checkpoint: battle saved to isolated ' +
                     'slot 1 at {0}') -f
                     $battleCheckpointEvidence.nativeDirectory)
+                if ($CaptureBattleCheckpointOnly) {
+                    $battleCheckpointCaptureOnlyCompleted = $true
+                }
             }
 
             if ($LoadedBattleUnitActionOnly) {
@@ -5698,13 +5790,13 @@ try {
                             [Math]::Abs($_.Y - $unitPosition.Y)
                     })
                 }
-                # Target-ordered candidates can start beyond the current
-                # selector's reachable set and waste several seconds per cell.
-                # Probe the nearest candidates to the unit first, then retain
-                # the target score as a deterministic tie-breaker.
+                # Prefer actual progress toward the selected target. The
+                # movement-budget filter above removes impossible long jumps,
+                # while the native selector still rejects terrain that is
+                # outside the real reachable set.
                 $destinations = @($destinations | Sort-Object `
-                    { [Math]::Abs($_.X - $unitPosition.X) +
-                        [Math]::Abs($_.Y - $unitPosition.Y) }, Score, X, Y)
+                    Score, { [Math]::Abs($_.X - $unitPosition.X) +
+                        [Math]::Abs($_.Y - $unitPosition.Y) }, X, Y)
                 Write-Output (('playthrough move plan: unit={0} start={1},{2} ' +
                     'target={3} target-pos={4},{5} destinations={6} ' +
                     'budget={7}') -f
@@ -7452,6 +7544,11 @@ try {
     }
     }
 
+    if ($CaptureBattleCheckpointOnly -and
+            -not $battleCheckpointCaptureOnlyCompleted) {
+        throw 'battle checkpoint capture-only gate completed without a checkpoint'
+    }
+
     $runtimeTraceLog = Get-ChildItem `
         -LiteralPath (Join-Path $root 'build-win32\background-logs') `
         -Filter '*.audio-mute-pid.txt' |
@@ -7505,6 +7602,8 @@ try {
 
     $runtimePath = if ($ExerciseSaveGame) {
         'saved slot 1 in an isolated runtime and reloaded the saved stage'
+    } elseif ($CaptureBattleCheckpointOnly) {
+        'captured the first scenario battle checkpoint without replaying its story'
     } elseif ($ExerciseLoadGame -and -not $ExerciseLoadedBattle) {
         ('loaded save slot {0} and entered the saved game state' -f
             ($LoadSlotIndex + 1))
@@ -7637,6 +7736,8 @@ try {
                 captureEnemyMovementCheckpoint = [bool] $CaptureEnemyMovementCheckpoint
                 captureEnemyMovementCheckpointOnly =
                     [bool] $CaptureEnemyMovementCheckpointOnly
+                captureBattleCheckpointOnly =
+                    [bool] $CaptureBattleCheckpointOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement

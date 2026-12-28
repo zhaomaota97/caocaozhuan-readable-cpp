@@ -18,6 +18,8 @@
 #include <cstdio>
 #include <cstring>
 
+#include <windows.h>
+
 namespace caocao::native {
 namespace {
 
@@ -44,6 +46,20 @@ std::uint32_t load_u32(const void* object, std::size_t offset) noexcept {
 std::uint8_t byte_at(std::uintptr_t address,
                      std::uintptr_t offset = 0U) noexcept {
   return *reinterpret_cast<const std::uint8_t*>(address + offset);
+}
+
+bool source_range_is_committed(std::uintptr_t source,
+                               std::uintptr_t length) noexcept {
+  MEMORY_BASIC_INFORMATION memory{};
+  if (::VirtualQuery(reinterpret_cast<const void*>(source), &memory,
+                     sizeof(memory)) == 0) {
+    return false;
+  }
+  const auto offset = source - reinterpret_cast<std::uintptr_t>(
+      memory.BaseAddress);
+  return memory.State == MEM_COMMIT &&
+      (memory.Protect & (PAGE_NOACCESS | PAGE_GUARD)) == 0 &&
+      offset <= memory.RegionSize && length <= memory.RegionSize - offset;
 }
 
 std::uintptr_t advance(std::uintptr_t address,
@@ -186,6 +202,7 @@ void __fastcall render_map_region(
   const auto width_byte = static_cast<std::uint8_t>(width);
   const auto height_byte = static_cast<std::uint8_t>(height);
   const auto map_width = hooks.map_width();
+  const auto map_height = global_state_snapshot().value_default_map_height;
 
   const auto base_column = static_cast<std::uint8_t>(
       signed_value(load_u32(object, 0x04U)) / 0x30 + x_byte);
@@ -199,6 +216,46 @@ void __fastcall render_map_region(
   auto map_bitmap = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapBitmapContainer), unused_edx,
       0U, 0U, 4U) + static_cast<std::uintptr_t>(cell_index) * 0x900U;
+  if (readable_runtime_trace_enabled() &&
+      (cell_index >= static_cast<std::uint32_t>(map_width) *
+                        static_cast<std::uint32_t>(map_height) ||
+       !source_range_is_committed(map_bitmap, 0x900U))) {
+    MEMORY_BASIC_INFORMATION memory{};
+    (void)::VirtualQuery(reinterpret_cast<const void*>(map_bitmap), &memory,
+                         sizeof(memory));
+    std::fprintf(stderr,
+                 "map-region-source-overrun object=%08lx base=%08lx "
+                 "cell=%lu column=%u row=%u x=%u y=%u width=%u height=%u "
+                 "origin-px=%ld,%ld origin-cell=%u,%u viewport-px=%ld,%ld "
+                 "map=%u,%u source=%08lx allocation=%p region=%08lx "
+                 "protect=%08lx\n",
+                 static_cast<unsigned long>(
+                     reinterpret_cast<std::uintptr_t>(object)),
+                 static_cast<unsigned long>(map_bitmap -
+                     static_cast<std::uintptr_t>(cell_index) * 0x900U),
+                 static_cast<unsigned long>(cell_index),
+                 static_cast<unsigned>(base_column),
+                 static_cast<unsigned>(base_row),
+                 static_cast<unsigned>(x_byte),
+                 static_cast<unsigned>(y_byte),
+                 static_cast<unsigned>(width_byte),
+                 static_cast<unsigned>(height_byte),
+                 static_cast<long>(signed_value(load_u32(object, 0x04U))),
+                 static_cast<long>(signed_value(load_u32(object, 0x08U))),
+                 static_cast<unsigned>(signed_value(
+                     load_u32(object, 0x04U)) / 0x30),
+                 static_cast<unsigned>(signed_value(
+                     load_u32(object, 0x08U)) / 0x30),
+                 static_cast<long>(signed_value(load_u32(object, 0x14U))),
+                 static_cast<long>(signed_value(load_u32(object, 0x18U))),
+                 static_cast<unsigned>(map_width),
+                 static_cast<unsigned>(map_height),
+                 static_cast<unsigned long>(map_bitmap),
+                 memory.AllocationBase,
+                 static_cast<unsigned long>(memory.RegionSize),
+                 static_cast<unsigned long>(memory.Protect));
+    std::fflush(stderr);
+  }
   auto occupied_layer = hooks.lookup_container_render_map_region(
       reinterpret_cast<void*>(kMapLayerContainer), unused_edx,
       0U, 0U, 4U) + 0xc80U + cell_index;

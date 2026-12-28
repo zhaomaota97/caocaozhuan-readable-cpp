@@ -1,6 +1,7 @@
 #include <caocao/native/action_candidate_aggregate.hpp>
 
 #include <caocao/native/action_candidate_selection.hpp>
+#include <caocao/native/action_range_scoring.hpp>
 #include <caocao/native/action_candidates.hpp>
 #include <caocao/native/action_selection.hpp>
 #include <caocao/native/action_tile_walk.hpp>
@@ -90,10 +91,12 @@ std::uint8_t __fastcall default_expand_ranges(
 
 void __cdecl default_store_candidate(std::uint8_t value) noexcept {
   *reinterpret_cast<std::uint8_t*>(kSelectedCandidate) = value;
+  action_range_selection_state().aggregate_candidate = value;
 }
 
 void __cdecl default_store_action(std::uint8_t value) noexcept {
   *reinterpret_cast<std::uint8_t*>(kSelectedAction) = value;
+  action_range_selection_state().aggregate_action = value;
 }
 
 constexpr ActionCandidateAggregateDependencies kDefaultDependencies = {

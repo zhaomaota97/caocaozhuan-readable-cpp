@@ -1,9 +1,20 @@
 #include "support/action_candidate_aggregate_fixture.hpp"
 
+#include <caocao/native/action_range_scoring.hpp>
+
 #include <iostream>
 
 int main() {
   try {
+    using namespace caocao::native;
+    reset_action_candidate_aggregate_dependencies();
+    reset_action_range_selection_state();
+    auto& defaults = action_candidate_aggregate_dependencies();
+    defaults.store_candidate(0x42U);
+    defaults.store_action(0x24U);
+    const auto& shared = action_range_selection_state();
+    if (shared.aggregate_candidate != 0x42U ||
+        shared.aggregate_action != 0x24U) return 1;
     const auto vectors =
         action_candidate_aggregate_test_support::load_vectors(
             CAOCAO_SOURCE_DIR "/tests/vectors/action_candidate_aggregate.tsv");
