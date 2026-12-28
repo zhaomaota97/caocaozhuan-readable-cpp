@@ -25,7 +25,7 @@ def load_vectors(path):
     for row in csv.DictReader(stream, delimiter='\t'):
       vectors.append({
           'name': row['name'],
-          'actionClass': parse_hex(row['action_class']),
+          'actionClass': parse_hex(row['unit_class']),
           'actionCode': parse_hex(row['action_code']),
           'inRange': parse_hex(row['in_range']),
           'score500': parse_hex(row['score500']),

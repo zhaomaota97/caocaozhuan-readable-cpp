@@ -85,7 +85,7 @@ muteNativeAudioImports();
 
 const actionClass = new NativeCallback(action => {
   const value = current.actionClass & 0xff;
-  event('class:' + actionValue(action) + ':' + hex8(value));
+  event('class:unit:' + hex8(value));
   return value;
 }, 'uint8', ['pointer'], 'mscdecl');
 const actionCode = new NativeCallback(coordinates => {
