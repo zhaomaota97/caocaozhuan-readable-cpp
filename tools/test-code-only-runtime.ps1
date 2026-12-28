@@ -22,6 +22,7 @@ param(
     [switch] $LoadedCheckpointOnly,
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
+    [switch] $LoadedBattleAttackOnly,
     [switch] $LoadedBattleEnemyRoundOverlapOnly,
     [switch] $LoadedBattleEnemyRoundSweep,
     [switch] $AllowStationaryEnemyRound,
@@ -62,6 +63,30 @@ $windowAudit = Join-Path $PSScriptRoot 'audit-hidden-windows.ps1'
 $controlInvoker = Join-Path $PSScriptRoot 'invoke-hidden-desktop-control.ps1'
 $audioMuter = Join-Path $PSScriptRoot 'mute-process-audio.ps1'
 $acceptanceStartedAt = Get-Date
+$failureEvidenceWritten = $false
+
+function Write-AcceptanceEvidence {
+    param(
+        [string] $EvidencePath,
+        [System.Collections.IDictionary] $EvidenceDocument
+    )
+    if ([string]::IsNullOrWhiteSpace($EvidencePath)) { return $null }
+    $fullPath = if ([IO.Path]::IsPathRooted($EvidencePath)) {
+        $EvidencePath
+    } else {
+        Join-Path $root $EvidencePath
+    }
+    $directory = Split-Path -Parent $fullPath
+    if (-not [string]::IsNullOrWhiteSpace($directory)) {
+        [void] [IO.Directory]::CreateDirectory($directory)
+    }
+    [IO.File]::WriteAllText(
+        $fullPath,
+        ($EvidenceDocument | ConvertTo-Json -Depth 8) +
+            [Environment]::NewLine,
+        [Text.UTF8Encoding]::new($false))
+    return $fullPath
+}
 
 if ($CaptureBattleCheckpointOnly) {
     $CaptureBattleCheckpoint = $true
@@ -79,6 +104,10 @@ if ($ExerciseLoadedBattle) {
 
 if ($LoadedBattleMovementCancelOnly) {
     $LoadedBattleUnitActionOnly = $true
+}
+if ($LoadedBattleAttackOnly) {
+    $ExerciseLoadedBattle = $true
+    $ExerciseLoadGame = $true
 }
 if ($LoadedBattleEnemyRoundOverlapOnly) {
     $ExerciseLoadedBattle = $true
@@ -99,12 +128,17 @@ if ($LoadedCheckpointOnly -and $LoadedBattleReadyOnly) {
     throw 'LoadedCheckpointOnly and LoadedBattleReadyOnly are separate gates'
 }
 if ($LoadedBattleUnitActionOnly -and (
-        $LoadedCheckpointOnly -or $LoadedBattleReadyOnly)) {
+        $LoadedCheckpointOnly -or $LoadedBattleReadyOnly -or
+        $LoadedBattleAttackOnly)) {
     throw 'LoadedBattleUnitActionOnly is a separate loaded-battle gate'
+}
+if ($LoadedBattleAttackOnly -and (
+        $LoadedCheckpointOnly -or $LoadedBattleReadyOnly)) {
+    throw 'LoadedBattleAttackOnly is a separate loaded-battle gate'
 }
 if ($LoadedBattleEnemyRoundOverlapOnly -and (
         $LoadedBattleUnitActionOnly -or $LoadedCheckpointOnly -or
-        $LoadedBattleReadyOnly)) {
+        $LoadedBattleReadyOnly -or $LoadedBattleAttackOnly)) {
     throw 'LoadedBattleEnemyRoundOverlapOnly is a separate loaded-battle gate'
 }
 if ($LoadedBattleEnemyRoundSweep -and -not $LoadedBattleEnemyRoundOverlapOnly) {
@@ -1091,7 +1125,7 @@ try {
                 throw 'playthrough hover acknowledgement has no native window'
             }
         }
-        for ($attempt = 1; $attempt -le 3; ++$attempt) {
+        for ($attempt = 1; $attempt -le 4; ++$attempt) {
             $invokerArguments = @{
                 ProcessId = $gameProcessId
                 DesktopName = $desktopName
@@ -1106,6 +1140,15 @@ try {
             if ($windowHandle -ne 0) {
                 $invokerArguments.WindowHandle = $windowHandle
             }
+            if ($attempt -eq 3) {
+                # Synthetic SendMessage can be ignored when the hidden native
+                # dialog owns capture. Fall back once to a real queued mouse
+                # event on the hidden desktop before trying a posted message.
+                $invokerArguments.PhysicalClick = $true
+                $invokerArguments.LeftClick = $false
+            } elseif ($attempt -eq 4) {
+                $invokerArguments.Post = $true
+            }
             # Use the synchronous click path for blocking action-restore waits.
             # Posting can outlive the exact native window state that emitted the
             # wait and leave the game parked before the next input phase.
@@ -1119,7 +1162,7 @@ try {
                 return
             }
 
-            $completionDeadline = (Get-Date).AddSeconds(5)
+            $completionDeadline = (Get-Date).AddSeconds(2)
             do {
                 Start-Sleep -Milliseconds 50
                 $traceAfter = [string] (Get-RuntimeTraceText)
@@ -5399,6 +5442,7 @@ try {
                                 'HP={1}->{2} total-attacks={3}') -f
                                 $attack.Target, $attack.Before, $attack.After,
                                 $playthroughAttacks.Count)
+                            if ($LoadedBattleAttackOnly) { break }
                         }
                         ++$playthroughActions
                         Start-Sleep -Milliseconds 500
@@ -5610,6 +5654,7 @@ try {
                                 'HP={1}->{2} total-attacks={3}') -f
                                 $attack.Target, $attack.Before, $attack.After,
                                 $playthroughAttacks.Count)
+                            if ($LoadedBattleAttackOnly) { break }
                         }
                     } elseif (-not (Invoke-PlaythroughWaitAction)) {
                         throw 'playthrough wait action did not close the native menu'
@@ -5954,6 +5999,35 @@ try {
                     'rounds={0} actions={1} attacks={2}') -f
                     $playthroughRounds, $playthroughActions,
                     $playthroughAttacks.Count)
+            } elseif ($LoadedBattleAttackOnly) {
+                if ($playthroughAttacks.Count -eq 0) {
+                    throw 'loaded battle attack gate completed no real attack'
+                }
+                $attack = $playthroughAttacks[
+                    $playthroughAttacks.Count - 1]
+                $playthroughEvidence = [ordered] @{
+                    scenario = 'loaded-save'
+                    checkpoint = 'single-attack'
+                    roundTransitions = $playthroughRounds
+                    playerActions = $playthroughActions
+                    attackCount = $playthroughAttacks.Count
+                    attack = [ordered] @{
+                        attacker = $attack.Attacker
+                        target = $attack.Target
+                        targetX = $attack.X
+                        targetY = $attack.Y
+                        hpBefore = $attack.Before
+                        hpAfter = $attack.After
+                    }
+                    inputRestored = $true
+                    startedAtUtc =
+                        $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                }
+                Write-Output (('single attack checkpoint: attacker={0} ' +
+                    'target={1} HP={2}->{3}') -f $attack.Attacker,
+                    $attack.Target, $attack.Before, $attack.After)
             } else {
             if ($null -eq $playthroughTerminalState) {
                 throw ('first scenario did not reach a native victory/failure ' +
@@ -5990,17 +6064,92 @@ try {
             } else {
                 ''
             }
-            if ($playthroughTerminalState -ne 5 -or
+            $failureKind = if ($playthroughTerminalState -ne 5 -or
                     $terminalEvent -eq 'limit-terminal') {
-                throw (('first scenario ended without native victory: ' +
-                    'event={0} state={1}; objective-missing={2}') -f
-                    $terminalEvent, $playthroughTerminalState,
-                    ($missingObjectiveUnits -join ','))
+                'native-terminal-not-victory'
+            } elseif ($missingObjectiveUnits.Count -gt 0) {
+                'objective-not-defeated'
+            } else {
+                ''
             }
-            if ($missingObjectiveUnits.Count -gt 0) {
-                throw (('first scenario reached victory without defeating ' +
-                    'objective units: {0}') -f
-                    ($missingObjectiveUnits -join ','))
+            if (-not [string]::IsNullOrEmpty($failureKind)) {
+                $failureMessage = if ($failureKind -eq
+                        'native-terminal-not-victory') {
+                    ('first scenario ended without native victory: ' +
+                        'event={0} state={1}; objective-missing={2}' -f
+                        $terminalEvent, $playthroughTerminalState,
+                        ($missingObjectiveUnits -join ','))
+                } else {
+                    ('first scenario reached victory without defeating ' +
+                        'objective units: {0}' -f
+                        ($missingObjectiveUnits -join ','))
+                }
+                $finalStatusEvidence = @($finalStatuses.Keys |
+                    Sort-Object | ForEach-Object {
+                        $snapshot = $finalStatuses[$_]
+                        [ordered] @{
+                            unit = [int] $_
+                            hp = $snapshot.Hp
+                            resource = $snapshot.Resource
+                            status = $snapshot.Status
+                            flags = $snapshot.Flags
+                            complete = $snapshot.Complete
+                        }
+                    })
+                $failureRecord = [ordered] @{
+                    schemaVersion = 1
+                    suite = 'code-only-runtime'
+                    result = 'fail'
+                    failureKind = $failureKind
+                    failureMessage = $failureMessage
+                    recordedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                    elapsedSeconds = [Math]::Round(
+                        ((Get-Date) - $acceptanceStartedAt).TotalSeconds, 3)
+                    sourceRevision =
+                        (& git -C $root rev-parse HEAD | Out-String).Trim()
+                    terminalState = $playthroughTerminalState
+                    terminalEvent = $terminalEvent
+                    terminalEvidence = $playthroughTerminalEvidence
+                    objectiveUnits = @($objectiveUnitSlots)
+                    defeatedObjectiveUnits = @($defeatedObjectiveUnits)
+                    missingObjectiveUnits = @($missingObjectiveUnits)
+                    roundTransitions = $playthroughRounds
+                    playerActions = $playthroughActions
+                    attackCount = $playthroughAttacks.Count
+                    attacks = @($playthroughAttacks | ForEach-Object {
+                        [ordered] @{
+                            attacker = $_.Attacker
+                            target = $_.Target
+                            targetX = $_.X
+                            targetY = $_.Y
+                            hpBefore = $_.Before
+                            hpAfter = $_.After
+                        }
+                    })
+                    unitStatuses = $finalStatusEvidence
+                    remainingRenderedEnemies = @($remainingEnemies)
+                    battleCheckpoint = $battleCheckpointEvidence
+                    enemyMovementCheckpoint =
+                        $enemyMovementCheckpointEvidence
+                    traceFile = $tracePath
+                    traceSha256 = (Get-FileHash -LiteralPath $tracePath `
+                        -Algorithm SHA256).Hash.ToLowerInvariant()
+                    startedAtUtc =
+                        $playthroughStarted.ToUniversalTime().ToString('o')
+                    finishedAtUtc =
+                        (Get-Date).ToUniversalTime().ToString('o')
+                }
+                $failureEvidencePath =
+                    Write-AcceptanceEvidence `
+                        -EvidencePath $EvidenceOutput `
+                        -EvidenceDocument $failureRecord
+                if ($null -ne $failureEvidencePath) {
+                    $failureEvidenceWritten = $true
+                    Write-Output (('failure evidence: {0}') -f
+                        $failureEvidencePath)
+                }
+                throw $failureMessage
             }
             $playthroughEvidence = [ordered] @{
                 scenario = if ($ExerciseLoadedBattle) { 'loaded-save' } else { 0 }
@@ -7662,6 +7811,9 @@ try {
         (('loaded save slot {0}, moved a native unit, cancelled its action, ' +
             'and verified immediate coordinate restoration') -f
             ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and $LoadedBattleAttackOnly) {
+        (('loaded save slot {0}, completed one native attack and restored ' +
+            'battle input') -f ($LoadSlotIndex + 1))
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleUnitActionOnly) {
         (('loaded save slot {0}, opened a native unit action menu and ' +
             'completed its wait action') -f ($LoadSlotIndex + 1))
@@ -7771,6 +7923,7 @@ try {
                 loadedCheckpointOnly = [bool] $LoadedCheckpointOnly
                 loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
                 loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
+                loadedBattleAttackOnly = [bool] $LoadedBattleAttackOnly
                 loadedBattleEnemyRoundOverlapOnly = [bool] $LoadedBattleEnemyRoundOverlapOnly
                 loadedBattleEnemyRoundSweep = [bool] $LoadedBattleEnemyRoundSweep
                 captureEnemyMovementCheckpoint = [bool] $CaptureEnemyMovementCheckpoint
@@ -7821,6 +7974,54 @@ try {
     Write-Output '  tracing: stable'
     Write-Output '  audio session: absent or muted'
     Write-Output '  music helper: not started'
+} catch {
+    $caughtError = $_
+    if (-not $failureEvidenceWritten -and
+            -not [string]::IsNullOrWhiteSpace($EvidenceOutput)) {
+        $availableTracePath = if (Test-Path Variable:\tracePath) {
+            $tracePath
+        } else {
+            ''
+        }
+        $errorRecord = [ordered] @{
+            schemaVersion = 1
+            suite = 'code-only-runtime'
+            result = 'fail'
+            failureKind = 'runtime-gate-exception'
+            failureMessage = $caughtError.Exception.Message
+            errorType = $caughtError.Exception.GetType().FullName
+            scriptStackTrace = $caughtError.ScriptStackTrace
+            recordedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+            elapsedSeconds = [Math]::Round(
+                ((Get-Date) - $acceptanceStartedAt).TotalSeconds, 3)
+            sourceRevision =
+                (& git -C $root rev-parse HEAD | Out-String).Trim()
+            gameProcessId = $gameProcessId
+            desktopName = $desktopName
+            traceFile = $availableTracePath
+            traceSha256 = if (-not [string]::IsNullOrWhiteSpace(
+                    $availableTracePath) -and
+                    (Test-Path -LiteralPath $availableTracePath)) {
+                (Get-FileHash -LiteralPath $availableTracePath `
+                    -Algorithm SHA256).Hash.ToLowerInvariant()
+            } else {
+                ''
+            }
+        }
+        try {
+            $errorEvidencePath = Write-AcceptanceEvidence `
+                -EvidencePath $EvidenceOutput `
+                -EvidenceDocument $errorRecord
+            if ($null -ne $errorEvidencePath) {
+                Write-Output (('failure evidence: {0}') -f
+                    $errorEvidencePath)
+            }
+        } catch {
+            Write-Warning ('could not write failure evidence: ' +
+                $_.Exception.Message)
+        }
+    }
+    throw $caughtError
 } finally {
     if ($gameProcessId -gt 0) {
         Stop-Process -Id $gameProcessId -Force -ErrorAction SilentlyContinue

@@ -300,6 +300,7 @@ feel more certain about an isolated change.
 | `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.9 seconds on the current host |
 | `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 10-45 seconds, dominated by incremental compilation |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
+| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | one real attack from the loaded checkpoint |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
 | All-scenario campaign audit | Release evidence across all 58 stages | release/acceptance only |
@@ -312,6 +313,13 @@ panel or other local fix. Escalate one gate only when the changed boundary can
 actually invalidate the faster gate's assumptions. A failed fast gate is useful
 evidence; waiting for an unrelated later scene before reporting the failure is
 not.
+
+`-LoadedBattleAttackOnly` is the narrow gate for combat changes that do not alter
+round sequencing or objectives. It stops immediately after one native attack
+has settled and input has resumed. If a full playthrough fails, the same
+`-EvidenceOutput` path now receives a failure record containing the terminal
+state, every attack, objective-unit HP snapshots and the trace digest before the
+script throws.
 
 A full-scenario gate passes only when native terminal state is 5 and every
 scenario objective unit is defeated. State 3, including a round-limit terminal,
