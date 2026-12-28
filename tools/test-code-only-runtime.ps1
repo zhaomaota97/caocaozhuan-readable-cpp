@@ -18,6 +18,7 @@ param(
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
     [switch] $LoadedBattleUnitActionOnly,
+    [switch] $LoadedBattleMovementCancelOnly,
     [ValidateRange(5, 300)]
     [int] $LoadedBattleReadyTimeoutSeconds = 30,
     [ValidateRange(60, 3600)]
@@ -63,6 +64,9 @@ if ($ExerciseLoadedBattle) {
     $ExerciseLoadGame = $true
 }
 
+if ($LoadedBattleMovementCancelOnly) {
+    $LoadedBattleUnitActionOnly = $true
+}
 if ($LoadedBattleUnitActionOnly) {
     $ExerciseLoadedBattle = $true
     $ExerciseLoadGame = $true
@@ -3945,12 +3949,121 @@ try {
                     throw 'loaded battle unit did not open the native action menu'
                 }
 
-                $actionEndBefore = Get-CumulativeTraceMatchCount `
-                    -TraceText (Get-RuntimeTraceText) `
-                    -Pattern 'battle-unit-action end unit=' `
-                    -Key 'battle-unit-action-end'
-                if (-not (Invoke-PlaythroughWaitAction)) {
-                    throw 'loaded battle wait command did not complete'
+                $movementCancelInputDelta = 0
+                $movementActionEndsDelta = 0
+                $movementBattleInputResumed = $false
+                $restoredActionPosition = $null
+                if ($LoadedBattleMovementCancelOnly) {
+                    $cancelTraceBefore = Get-RuntimeTraceText
+                    $cancelInputBefore = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceBefore `
+                        -Pattern 'selected-unit-action input=255'
+                    $cancelEndBefore = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceBefore `
+                        -Pattern 'battle-unit-action end unit=' `
+                        -Key 'battle-unit-action-end'
+                    $cancelRenderBefore = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceBefore `
+                        -Pattern 'render-map-unit '
+                    $cancelHoverBefore = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceBefore `
+                        -Pattern 'hover-wait phase=begin'
+
+                    # Resource 0x117 contains the native IDCANCEL button
+                    # (control 2). This is the same control path used by the
+                    # full-stage cancellation gate, but it starts from the
+                    # loaded actionable checkpoint instead of replaying story.
+                    $movementCancelPosition =
+                        ((10 -band 0xffff) -shl 16) -bor
+                            (40 -band 0xffff)
+                    $cancelLines = @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 2 `
+                        -WindowMatchControlId 1287 `
+                        -LParam $movementCancelPosition `
+                        -LeftClick `
+                        -Post `
+                        -Activate)
+                    if (-not ($cancelLines |
+                            Where-Object { $_ -eq 'sent' })) {
+                        throw ('loaded battle movement cancel failed: ' +
+                            ($cancelLines -join '; '))
+                    }
+
+                    $cancelDeadline = (Get-Date).AddSeconds(15)
+                    $cancelInputObserved = $false
+                    do {
+                        Start-Sleep -Milliseconds 100
+                        $cancelTrace = Get-RuntimeTraceText
+                        $cancelInputAfter = Get-CumulativeTraceMatchCount `
+                            -TraceText $cancelTrace `
+                            -Pattern 'selected-unit-action input=255'
+                        $cancelWindows = Get-GameWindows
+                        if ($cancelInputAfter -gt $cancelInputBefore -and
+                                $cancelWindows -notmatch
+                                    'id=1287 class=Button .* visible=True') {
+                            $cancelInputObserved = $true
+                            break
+                        }
+                    } while ((Get-Date) -lt $cancelDeadline)
+                    if (-not $cancelInputObserved) {
+                        throw ('loaded battle movement cancellation did not ' +
+                            'reach the native 0xFF restoration branch')
+                    }
+
+                    $cancelTraceAfter = Get-RuntimeTraceText
+                    $restoredPositions = Get-LatestRenderedUnitPositions
+                    if (-not $restoredPositions.ContainsKey($actionUnit)) {
+                        throw ('cancelled unit {0} disappeared from the map' -f
+                            $actionUnit)
+                    }
+                    $restoredActionPosition = $restoredPositions[$actionUnit]
+                    if ($restoredActionPosition.X -ne $actionPosition.X -or
+                            $restoredActionPosition.Y -ne $actionPosition.Y) {
+                        throw ('cancelled unit {0} did not immediately return ' +
+                            'to {1},{2}; latest render was {3},{4}' -f
+                            $actionUnit, $actionPosition.X, $actionPosition.Y,
+                            $restoredActionPosition.X,
+                            $restoredActionPosition.Y)
+                    }
+                    $cancelInputAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceAfter `
+                        -Pattern 'selected-unit-action input=255'
+                    $cancelEndAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceAfter `
+                        -Pattern 'battle-unit-action end unit=' `
+                        -Key 'battle-unit-action-end'
+                    $cancelRenderAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceAfter `
+                        -Pattern 'render-map-unit '
+                    $cancelHoverAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $cancelTraceAfter `
+                        -Pattern 'hover-wait phase=begin'
+                    if ($cancelEndAfter -le $cancelEndBefore) {
+                        throw ('loaded battle cancellation produced no native ' +
+                            'action completion')
+                    }
+                    $movementBattleInputResumed =
+                        $cancelRenderAfter -gt $cancelRenderBefore -or
+                        $cancelHoverAfter -gt $cancelHoverBefore
+                    if (-not $movementBattleInputResumed) {
+                        throw ('battle input loop did not resume after loaded ' +
+                            'battle movement cancellation')
+                    }
+                    $movementCancelInputDelta =
+                        $cancelInputAfter - $cancelInputBefore
+                    $movementActionEndsDelta =
+                        $cancelEndAfter - $cancelEndBefore
+                } else {
+                    $actionEndBefore = Get-CumulativeTraceMatchCount `
+                        -TraceText (Get-RuntimeTraceText) `
+                        -Pattern 'battle-unit-action end unit=' `
+                        -Key 'battle-unit-action-end'
+                    if (-not (Invoke-PlaythroughWaitAction)) {
+                        throw 'loaded battle wait command did not complete'
+                    }
+                    $movementActionEndsDelta = 1
                 }
                 $actionTraceAfter = Get-RuntimeTraceText
                 $actionBeginsAfter = Get-CumulativeTraceMatchCount `
@@ -3960,14 +4073,19 @@ try {
                     -Pattern 'battle-unit-action end unit=' `
                     -Key 'battle-unit-action-end'
                 if ($actionBeginsAfter -le $actionBeginsBefore) {
-                    throw 'loaded battle wait command produced no native unit action'
+                    throw 'loaded battle gate produced no native unit action'
                 }
-                if ($actionEndsAfter -le $actionEndBefore) {
+                if (-not $LoadedBattleMovementCancelOnly -and
+                        $actionEndsAfter -le $actionEndBefore) {
                     throw 'loaded battle wait command produced no native action completion'
                 }
                 $playthroughEvidence = [ordered] @{
                     scenario = 'loaded-save'
-                    checkpoint = 'unit-action-completed'
+                    checkpoint = if ($LoadedBattleMovementCancelOnly) {
+                        'movement-cancellation-restored'
+                    } else {
+                        'unit-action-completed'
+                    }
                     loadSlotIndex = $LoadSlotIndex
                     unit = $actionUnit
                     unitX = $actionPosition.X
@@ -3976,13 +4094,38 @@ try {
                     destinationY = $actionDestination.Y
                     actionMenuVisible = $unitActionMenuVisible
                     actionBegins = $actionBeginsAfter - $actionBeginsBefore
-                    actionEnds = $actionEndsAfter - $actionEndBefore
+                    actionEnds = if ($LoadedBattleMovementCancelOnly) {
+                        $movementActionEndsDelta
+                    } else {
+                        $actionEndsAfter - $actionEndBefore
+                    }
+                    cancellationInput = $movementCancelInputDelta
+                    restoredX = if ($null -eq $restoredActionPosition) {
+                        $null
+                    } else {
+                        $restoredActionPosition.X
+                    }
+                    restoredY = if ($null -eq $restoredActionPosition) {
+                        $null
+                    } else {
+                        $restoredActionPosition.Y
+                    }
+                    battleInputResumed = $movementBattleInputResumed
                     startedAtUtc = $playthroughStarted.ToUniversalTime().ToString('o')
                     finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
                 }
-                Write-Output (('loaded-battle unit-action checkpoint: unit={0} ' +
-                    'position={1},{2} menu=true wait=true') -f
-                    $actionUnit, $actionPosition.X, $actionPosition.Y)
+                if ($LoadedBattleMovementCancelOnly) {
+                    Write-Output (('loaded-battle movement-cancel checkpoint: ' +
+                        'unit={0} destination={1},{2} restored={3},{4} ' +
+                        'native-0xFF=true input-resumed=true') -f
+                        $actionUnit, $actionDestination.X,
+                        $actionDestination.Y, $actionPosition.X,
+                        $actionPosition.Y)
+                } else {
+                    Write-Output (('loaded-battle unit-action checkpoint: unit={0} ' +
+                        'position={1},{2} menu=true wait=true') -f
+                        $actionUnit, $actionPosition.X, $actionPosition.Y)
+                }
             } elseif ($LoadedBattleReadyOnly) {
                 $readyTrace = Get-RuntimeTraceText
                 $readyWindows = Get-GameWindows
@@ -6413,6 +6556,10 @@ try {
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleReadyOnly) {
         (('loaded save slot {0} and reached a player-controlled battle ' +
             'checkpoint') -f ($LoadSlotIndex + 1))
+    } elseif ($ExerciseLoadedBattle -and $LoadedBattleMovementCancelOnly) {
+        (('loaded save slot {0}, moved a native unit, cancelled its action, ' +
+            'and verified immediate coordinate restoration') -f
+            ($LoadSlotIndex + 1))
     } elseif ($ExerciseLoadedBattle -and $LoadedBattleUnitActionOnly) {
         (('loaded save slot {0}, opened a native unit action menu and ' +
             'completed its wait action') -f ($LoadSlotIndex + 1))
@@ -6521,6 +6668,7 @@ try {
                 loadedBattleReadyOnly = [bool] $LoadedBattleReadyOnly
                 loadedCheckpointOnly = [bool] $LoadedCheckpointOnly
                 loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
+                loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
                 unitAction = [bool] $ExerciseUnitAction
                 attack = [bool] $ExerciseAttack
                 movement = [bool] $ExerciseMovement
