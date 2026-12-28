@@ -300,8 +300,8 @@ feel more certain about an isolated change.
 | `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.9 seconds on the current host |
 | `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 10-45 seconds, dominated by incremental compilation |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
-| Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | about 75 seconds, reused by later gates |
-| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 30 seconds from an attack checkpoint |
+| Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | roughly 2 minutes, reused by later gates |
+| `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 40-60 seconds from an attack checkpoint |
 | Mid-scenario round checkpoint | One-time capture before a later battle phase | one-time cost, reused by later gates |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
@@ -315,6 +315,17 @@ panel or other local fix. Escalate one gate only when the changed boundary can
 actually invalidate the faster gate's assumptions. A failed fast gate is useful
 evidence; waiting for an unrelated later scene before reporting the failure is
 not.
+
+For an ordinary local fix the normal feedback loop is the focused differential
+plus one affected runtime gate, normally under one minute after the build. A
+full scenario is a phase/objective gate, not an iteration gate. If a targeted
+gate spends several minutes waiting after the native action has visibly ended,
+the acceptance driver is at fault and should be fixed before another product
+run. Attack settlement now matches the exact attacker/defender pair and fails
+on the new `battle-unit-action end` marker when that pair publishes no outgoing
+damage; enemy counterattacks no longer hide the result behind the old
+ten-minute generic-damage timeout. Successful attacks record
+`SettlementSeconds` in their evidence.
 
 `-LoadedBattleAttackOnly` is the narrow gate for combat changes that do not alter
 round sequencing or objectives. It stops immediately after one native attack

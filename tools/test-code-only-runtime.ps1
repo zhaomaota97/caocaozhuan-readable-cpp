@@ -1982,9 +1982,6 @@ try {
         $acceptedBefore = Get-CumulativeTraceMatchCount `
             -TraceText $trace `
             -Pattern 'unit-action-selection accepted unit='
-        $damagePattern = '(?m)^action-panel-attack-damage '
-        $damageBefore = Get-CumulativeTraceMatchCount `
-            -TraceText $trace -Pattern $damagePattern -Key 'attack-damage'
         $attackHoverBeginsBefore = Get-CumulativeTraceMatchCount `
             -TraceText $trace -Pattern 'hover-wait phase=begin' `
             -Key 'hover-begin'
@@ -2102,19 +2099,47 @@ try {
             return $null
         }
 
+        # Target selection can be followed by a counterattack. Match this
+        # action's outgoing attacker/defender pair from the outset, and fail as
+        # soon as the unit completes without publishing that settlement.
+        $structuredDamagePattern = '^action-panel-attack-damage attacker={0} ' +
+            'defender={1} before=(?<before>\d+) ' +
+            'requested=\d+ after=(?<after>\d+)\s*$'
+        $structuredDamagePattern = [string]::Format(
+            $structuredDamagePattern, [int] $Unit,
+            [int] $selectedTarget.Unit)
+        $damageMatchPattern =
+            '(?m)^action-panel-attack-damage attacker={0} defender={1} ' -f
+                [int] $Unit, [int] $selectedTarget.Unit
+        $damageKey = 'attack-damage-{0}-{1}' -f
+            [int] $Unit, [int] $selectedTarget.Unit
+        $damageBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $actionTraceBefore -Pattern $damageMatchPattern `
+            -Key $damageKey
+        $attackStartedAt = [Diagnostics.Stopwatch]::StartNew()
+
         # The native attack includes the scripted post-hit dialogue, unit
         # animation and action-restore loop. Target selection itself starts the
         # action; it must not be followed by a second attack click. At 5x the
         # complete path can still take minutes because every frame is traced.
-        $damageDeadline = (Get-Date).AddSeconds(600)
+        # A completed action without exact outgoing damage is definitive.
+        $damageDeadline = (Get-Date).AddSeconds(240)
         $nextDamageHeartbeat = (Get-Date).AddSeconds(15)
         do {
             Start-Sleep -Milliseconds 100
             $currentTrace = [string] (Get-RuntimeTraceText)
             $damageAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $currentTrace -Pattern $damagePattern `
-                -Key 'attack-damage'
+                -TraceText $currentTrace -Pattern $damageMatchPattern `
+                -Key $damageKey
             if ($damageAfter -gt $damageBefore) { break }
+            $settlementActionEndAfter = Get-CumulativeTraceMatchCount `
+                -TraceText $currentTrace -Pattern $unitActionEndPattern `
+                -Key ('unit-action-end-{0}' -f [int] $Unit)
+            if ($settlementActionEndAfter -gt $unitActionEndBefore) {
+                throw (('playthrough attack completed without outgoing ' +
+                    'damage: attacker={0} defender={1}') -f
+                    $Unit, $selectedTarget.Unit)
+            }
             # Some native attacks run an action-restore dialogue before the
             # structured damage event. The dialogue blocks in hover-wait and
             # requires the same real move-before-click path as story text.
@@ -2155,8 +2180,8 @@ try {
         if ($damageAfter -le $damageBefore) {
             $currentTrace = [string] (Get-RuntimeTraceText)
             $damageAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $currentTrace -Pattern $damagePattern `
-                -Key 'attack-damage'
+                -TraceText $currentTrace -Pattern $damageMatchPattern `
+                -Key $damageKey
         }
         if ($damageAfter -le $damageBefore) {
             Write-Warning ((('playthrough attack damage timeout: trace={0} ' +
@@ -2164,12 +2189,6 @@ try {
                 $tracePath, $damageBefore, $damageAfter))
             throw 'playthrough attack did not reach HP settlement'
         }
-        $structuredDamagePattern = '^action-panel-attack-damage attacker={0} ' +
-            'defender={1} before=(?<before>\d+) ' +
-            'requested=\d+ after=(?<after>\d+)\s*$'
-        $structuredDamagePattern = [string]::Format(
-            $structuredDamagePattern, [int] $Unit,
-            [int] $selectedTarget.Unit)
         $damage = @(
             [regex]::Matches(
                 $currentTrace,
@@ -2307,6 +2326,8 @@ try {
             Y = $selectedTarget.Y
             Before = $before
             After = $after
+            SettlementSeconds = [Math]::Round(
+                $attackStartedAt.Elapsed.TotalSeconds, 3)
         }
     }
 
