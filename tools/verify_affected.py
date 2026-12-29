@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build-win32"
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
 CACHE_SCHEMA = 7
-PLAN_CACHE_SCHEMA = 2
+PLAN_CACHE_SCHEMA = 3
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -123,16 +123,23 @@ def plan_cache_key(files: list[str]) -> str:
         if path.is_file():
             digest.update(path.read_bytes())
         digest.update(b"\0")
+    # os.walk avoids constructing a Path object and resolving a relative path
+    # for every one of the thousands of source-tree files on each fast run.
     for directory_name in ("include", "src", "tests", "tools"):
         directory = ROOT / directory_name
-        for path in sorted(directory.rglob("*")):
-            if not path.is_file():
-                continue
-            stat = path.stat()
-            relative = path.relative_to(ROOT).as_posix()
-            digest.update(
-                f"tree:{relative}\0{stat.st_size}\0{stat.st_mtime_ns}\0".encode()
-            )
+        for current_root, directories, file_names in os.walk(directory):
+            directories.sort()
+            for file_name in sorted(file_names):
+                path = os.path.join(current_root, file_name)
+                try:
+                    status = os.stat(path)
+                except OSError:
+                    continue
+                relative = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                digest.update(
+                    f"tree:{relative}\0{status.st_size}\0"
+                    f"{status.st_mtime_ns}\0".encode()
+                )
     return digest.hexdigest()
 
 
@@ -1241,6 +1248,18 @@ def main() -> int:
             plan = None
     if plan is None:
         plan = make_plan(changed)
+    phase_seconds = {
+        "plan": round(time.monotonic() - plan_started, 3),
+        "planCacheHit": plan_cache_hit,
+    }
+    if not plan_cache_hit:
+        audit_started = time.monotonic()
+        audit_code_only_reentry()
+        phase_seconds["codeAudit"] = round(
+            time.monotonic() - audit_started, 3
+        )
+        # Do not make an invalid plan reusable: a failed source-wide audit must
+        # fail again until the audited source tree changes or is fixed.
         plan_cache.parent.mkdir(parents=True, exist_ok=True)
         plan_cache.write_text(
             json.dumps(
@@ -1254,14 +1273,9 @@ def main() -> int:
             + "\n",
             encoding="utf-8",
         )
-    audit_code_only_reentry()
     key = verification_key(
         plan, build, executable, args.include_product
     )
-    phase_seconds = {
-        "plan": round(time.monotonic() - plan_started, 3),
-        "planCacheHit": plan_cache_hit,
-    }
 
     print(
         f"changed={len(plan.changed)} tests={len(plan.tests)} "
