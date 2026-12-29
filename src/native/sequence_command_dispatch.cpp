@@ -52,6 +52,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -223,17 +224,50 @@ std::uint32_t __cdecl dispatch_sequence_command(
     void* const packed_command) noexcept {
   const auto command = static_cast<std::uint32_t>(
       consume_packed_word(packed_command, nullptr));
+  static unsigned long trace_count = 0UL;
   if (readable_runtime_trace_enabled() ||
       readable_native_diagnostic_enabled()) {
     constexpr unsigned long kTraceLimit = 16384UL;
-    static unsigned long trace_count = 0UL;
     if (trace_count < kTraceLimit) {
-      std::fprintf(stderr, "sequence-command code=%02lx object=%08lx\n",
+      std::fprintf(stderr,
+                   "sequence-command code=%02lx decimal=%lu object=%08lx\n",
+                   static_cast<unsigned long>(command),
                    static_cast<unsigned long>(command),
                    static_cast<unsigned long>(
                        reinterpret_cast<std::uintptr_t>(packed_command)));
+      if (trace_count < 32UL) {
+        std::uint32_t stream = 0;
+        std::memcpy(&stream,
+                    static_cast<const std::uint8_t*>(packed_command) + 0x0cU,
+                    sizeof(stream));
+        const auto* const bytes = reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(stream));
+        std::fprintf(stderr, "sequence-command-bytes code=%02lx",
+                     static_cast<unsigned long>(command));
+        for (std::size_t index = 0; index < 24U; ++index) {
+          std::fprintf(stderr, " %02x", static_cast<unsigned>(bytes[index]));
+        }
+        std::fputc('\n', stderr);
+      }
     }
     ++trace_count;
+  }
+  if ((readable_runtime_trace_enabled() ||
+       readable_native_diagnostic_enabled()) &&
+      command >= 0x44U && command <= 0x50U) {
+    std::uint32_t stream = 0;
+    std::memcpy(&stream, static_cast<const std::uint8_t*>(packed_command) +
+                            0x0cU, sizeof(stream));
+    const auto* const bytes =
+        reinterpret_cast<const std::uint8_t*>(
+            static_cast<std::uintptr_t>(stream));
+    std::fprintf(stderr, "sequence-command-bytes code=%02lx",
+                 static_cast<unsigned long>(command));
+    for (std::size_t index = 0; index < 32U; ++index) {
+      std::fprintf(stderr, " %02x", static_cast<unsigned>(bytes[index]));
+    }
+    std::fputc('\n', stderr);
+    std::fflush(stderr);
   }
   if (command == 0U) return 3U;
   if (command == 1U) return 4U;

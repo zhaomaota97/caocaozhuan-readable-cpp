@@ -1,11 +1,60 @@
 #include <support/dialog_flow_harness.hpp>
 
+#include <caocao/native/save_dialog.hpp>
+
 #include <cstdlib>
 
 namespace {
 
 void require(bool condition) {
   if (!condition) std::abort();
+}
+
+std::intptr_t load_dialog_result = 0;
+std::uint32_t load_dialog_open_calls = 0;
+
+std::uint32_t __fastcall load_dialog_busy(const void*, void*) noexcept {
+  return 0;
+}
+
+void __fastcall load_dialog_construct(void*) noexcept {}
+
+std::intptr_t __fastcall load_dialog_open(
+    void*, void*, std::uint32_t mode) noexcept {
+  require(mode == 0U);
+  ++load_dialog_open_calls;
+  return load_dialog_result;
+}
+
+void __fastcall load_dialog_destroy(void*) noexcept {}
+
+void check_successful_load_clears_title_loop_status() {
+  using caocao::native::choose_load_state_with_status;
+  using caocao::native::dialog_flow_state;
+  using caocao::native::save_dialog_dependencies;
+
+  load_dialog_result = 0;
+  load_dialog_open_calls = 0;
+  auto& access = save_dialog_dependencies();
+  access = {&load_dialog_busy, &load_dialog_construct, &load_dialog_open,
+            &load_dialog_destroy};
+  dialog_flow_state().status_run_start_dialog_flow = 1;
+  choose_load_state_with_status();
+  require(dialog_flow_state().status_run_start_dialog_flow == 0);
+  require(load_dialog_open_calls == 1U);
+
+  load_dialog_result = -1;
+  dialog_flow_state().status_run_start_dialog_flow = 1;
+  choose_load_state_with_status();
+  require(dialog_flow_state().status_run_start_dialog_flow == 1);
+  require(load_dialog_open_calls == 2U);
+
+  load_dialog_result = 0;
+  dialog_flow_state().status_run_start_dialog_flow = 7;
+  choose_load_state_with_status();
+  require(dialog_flow_state().status_run_start_dialog_flow == 7);
+  require(load_dialog_open_calls == 3U);
+  caocao::native::reset_save_dialog_dependencies();
 }
 
 void check(const caocao::test_support::FlowVector& vector,
@@ -29,6 +78,7 @@ void check(const caocao::test_support::FlowVector& vector,
 
 int main() {
   using caocao::test_support::FlowVector;
+  check_successful_load_clears_title_loop_status();
   FlowVector immediate{};
   immediate.selections = {3};
   immediate.check_result = 1;

@@ -49,10 +49,6 @@ void __fastcall default_initialize_window(
   select_cd_track(receiver, nullptr, track, 1U);
 }
 
-void default_choose_load_state() noexcept {
-  (void)load_state_dialog();
-}
-
 std::uint32_t default_check_selection() noexcept {
   std::uint32_t result = 0U;
   __try {
@@ -88,7 +84,7 @@ DialogFlowDependencies current_dependencies = {
     &default_initialize_modules,
     &initialize_action_record,
     &default_initialize_window,
-    &default_choose_load_state,
+    &choose_load_state_with_status,
     &default_open_kankyou,
     &default_check_selection,
     &default_show_error,
@@ -146,7 +142,7 @@ void reset_dialog_flow_dependencies() noexcept {
       &default_initialize_modules,
       &initialize_action_record,
       &default_initialize_window,
-      &default_choose_load_state,
+      &choose_load_state_with_status,
       &default_open_kankyou,
       &default_check_selection,
       &default_show_error,
@@ -157,6 +153,17 @@ void reset_dialog_flow_dependencies() noexcept {
 
 DialogFlowState& dialog_flow_state() noexcept {
   return current_state;
+}
+
+void choose_load_state_with_status() noexcept {
+  const auto loaded = load_state_dialog();
+  if (loaded != 0U &&
+      dialog_flow_state().status_run_start_dialog_flow == 1) {
+    // The successful load leaves the title-loop status clear in the shipped
+    // runtime. The following sequence refresh must therefore take the reset
+    // branch before it executes the restored script.
+    dialog_flow_state().status_run_start_dialog_flow = 0;
+  }
 }
 
 void* start_dialog_window_procedure() noexcept {
@@ -233,6 +240,14 @@ std::int32_t __cdecl run_start_dialog_flow() noexcept {
 
   dependencies.reset_status();
   state.end_marker = 0xffff;
+  if (readable_runtime_trace_enabled() ||
+      readable_native_diagnostic_enabled()) {
+    std::fprintf(stderr,
+                 "dialog-flow start-menu return status=%08x selected=%lu\n",
+                 static_cast<unsigned int>(state.status_run_start_dialog_flow),
+                 static_cast<unsigned long>(state.selected_option));
+    std::fflush(stderr);
+  }
   return state.status_run_start_dialog_flow;
 }
 

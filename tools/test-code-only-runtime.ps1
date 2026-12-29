@@ -28,6 +28,7 @@ param(
     [switch] $LoadedCheckpointOnly,
     [ValidateRange(2, 60)]
     [int] $LoadedCheckpointWaitSeconds = 10,
+    [string] $ExpectedLoadedCommandPrefix = '',
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
     [switch] $LoadedBattleAttackOnly,
@@ -259,6 +260,10 @@ if ($LoadedBattleReadyOnly -and -not $ExerciseLoadedBattle) {
 if ($LoadedCheckpointOnly -and -not $ExerciseLoadedBattle) {
     throw 'LoadedCheckpointOnly requires ExerciseLoadedBattle'
 }
+if (-not [string]::IsNullOrWhiteSpace($ExpectedLoadedCommandPrefix) -and
+        -not $LoadedCheckpointOnly) {
+    throw 'ExpectedLoadedCommandPrefix requires LoadedCheckpointOnly'
+}
 if ($LoadedCheckpointOnly -and $LoadedBattleReadyOnly) {
     throw 'LoadedCheckpointOnly and LoadedBattleReadyOnly are separate gates'
 }
@@ -429,6 +434,66 @@ $enemyMovementCheckpointCaptured = $false
 $loadedCheckpointEvidence = $null
 $battleCheckpointCaptureOnlyCompleted = $false
 $script:playthroughDialogInterrupted = $false
+
+function Convert-ExpectedSequencePrefix {
+    param([Parameter(Mandatory = $true)] [string] $Value)
+    $commands = [Collections.Generic.List[int]]::new()
+    foreach ($field in ($Value -split ',')) {
+        $token = $field.Trim()
+        if ($token.Length -eq 0) {
+            throw 'ExpectedLoadedCommandPrefix contains an empty command'
+        }
+        $command = 0
+        if (-not [int]::TryParse(
+                $token,
+                [Globalization.NumberStyles]::None,
+                [Globalization.CultureInfo]::InvariantCulture,
+                [ref] $command) -or $command -lt 0 -or $command -gt 255) {
+            throw ("invalid sequence command '{0}'" -f $token)
+        }
+        $commands.Add($command)
+    }
+    if ($commands.Count -eq 0) {
+        throw 'ExpectedLoadedCommandPrefix must contain at least one command'
+    }
+    return [int[]] $commands.ToArray()
+}
+
+function Get-LoadedSequenceCommandPrefix {
+    param([Parameter(Mandatory = $true)] [string] $TraceText)
+    $resetIndex = $TraceText.LastIndexOf(
+        'sequence-entry-count count=',
+        [StringComparison]::Ordinal)
+    if ($resetIndex -lt 0) { return [int[]] @() }
+    $commands = [Collections.Generic.List[int]]::new()
+    foreach ($match in [regex]::Matches(
+            $TraceText.Substring($resetIndex),
+            '(?m)^sequence-command code=(?<command>[0-9a-fA-F]+)')) {
+        $commands.Add([Convert]::ToInt32(
+            $match.Groups['command'].Value, 16))
+        if ($commands.Count -ge 32) { break }
+    }
+    return [int[]] $commands.ToArray()
+}
+
+function Test-LoadedSequenceCommandPrefix {
+    param(
+        [Parameter(Mandatory = $true)] [int[]] $Actual,
+        [Parameter(Mandatory = $true)] [int[]] $Expected
+    )
+    if ($Actual.Count -lt $Expected.Count) { return $false }
+    for ($index = 0; $index -lt $Expected.Count; ++$index) {
+        if ($Actual[$index] -ne $Expected[$index]) { return $false }
+    }
+    return $true
+}
+
+$expectedLoadedCommands = if (
+        [string]::IsNullOrWhiteSpace($ExpectedLoadedCommandPrefix)) {
+    [int[]] @()
+} else {
+    Convert-ExpectedSequencePrefix $ExpectedLoadedCommandPrefix
+}
 
 function Get-GameExitCode {
     if ($null -eq $gameProcess) { return $null }
@@ -3697,6 +3762,7 @@ try {
                 $checkpointDeadline = $loadedCheckpointStarted.AddSeconds(10)
                 $loadedStableSamples = 0
                 $loadedWindows = ''
+                $loadedCommandPrefix = [int[]] @()
                 do {
                     Start-Sleep -Milliseconds 100
                     if (-not (Get-Process -Id $gameProcessId `
@@ -3705,6 +3771,8 @@ try {
                             ($LoadSlotIndex + 1))
                     }
                     $loadedTrace = Get-RuntimeTraceText
+                    $loadedCommandPrefix =
+                        Get-LoadedSequenceCommandPrefix $loadedTrace
                     $loadedWindows = Get-GameWindows
                     $loadedDetailHandle =
                         Get-VisibleNativeDialogHandleForControl `
@@ -3733,12 +3801,30 @@ try {
                     $loadedMenusVisible = $loadedWindows -match
                         'id=1487 class=SysListView32 .* visible=True|' +
                         'id=1027 class=Button .* visible=True'
+                    $loadedPrefixMatches = if (
+                            $expectedLoadedCommands.Count -eq 0) {
+                        $true
+                    } else {
+                        Test-LoadedSequenceCommandPrefix `
+                            -Actual $loadedCommandPrefix `
+                            -Expected $expectedLoadedCommands
+                    }
+                    $stableDelaySeconds = if (
+                            $expectedLoadedCommands.Count -eq 0) {
+                        2.0
+                    } else {
+                        0.25
+                    }
                     if ($loadedMenusVisible -and
                             ((Get-Date) - $loadedCheckpointStarted).TotalSeconds -ge 2) {
                         $loadedStableSamples = 0
                     } elseif (-not $loadedMenusVisible -and
-                            ((Get-Date) - $loadedCheckpointStarted).TotalSeconds -ge 2) {
+                            $loadedPrefixMatches -and
+                            ((Get-Date) - $loadedCheckpointStarted).TotalSeconds -ge
+                                $stableDelaySeconds) {
                         ++$loadedStableSamples
+                    } else {
+                        $loadedStableSamples = 0
                     }
                 } while ($loadedStableSamples -lt 4 -and
                     (Get-Date) -lt $checkpointDeadline)
@@ -3751,10 +3837,23 @@ try {
                                 '{0}:{1}' -f $_.Groups['class'].Value,
                                 $_.Groups['title'].Value
                             }))
-                    throw (('save slot {0} did not remain outside the load/title ' +
-                        'menus; visible={1}') -f ($LoadSlotIndex + 1),
-                        $loadedVisibleWindows)
+                    $actualPrefix = if ($loadedCommandPrefix.Count -eq 0) {
+                        '<none>'
+                    } else {
+                        $loadedCommandPrefix -join ','
+                    }
+                    $expectedPrefix = if ($expectedLoadedCommands.Count -eq 0) {
+                        '<not asserted>'
+                    } else {
+                        $expectedLoadedCommands -join ','
+                    }
+                    throw (('save slot {0} did not reach the expected loaded ' +
+                        'checkpoint; visible={1}; command-prefix actual=[{2}] ' +
+                        'expected=[{3}]') -f ($LoadSlotIndex + 1),
+                        $loadedVisibleWindows, $actualPrefix, $expectedPrefix)
                 }
+                $loadedStableMilliseconds = [int] [Math]::Round(
+                    ((Get-Date) - $loadedCheckpointStarted).TotalMilliseconds)
                 $loadedRenderUnits = Get-CumulativeTraceMatchCount `
                     -TraceText $loadedTrace -Pattern 'render-map-unit ' `
                     -Key 'render-map-unit'
@@ -3792,9 +3891,11 @@ try {
                     sequenceRecordLoaded = -not [string]::IsNullOrEmpty(
                         $loadedSequenceRecord)
                     resumedStorySequence = $loadedSequenceCount -gt 0
+                    restoredCommandPrefix = $loadedCommandPrefix
+                    expectedCommandPrefix = $expectedLoadedCommands
                     mainWindowVisible = [bool] ($loadedWindows -match
                         'window=\d+ class=三国志曹操传 .* visible=True')
-                    stableMilliseconds = 2000
+                    stableMilliseconds = $loadedStableMilliseconds
                     startedAtUtc = $loadedCheckpointStarted.ToUniversalTime().ToString('o')
                     finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
                 }

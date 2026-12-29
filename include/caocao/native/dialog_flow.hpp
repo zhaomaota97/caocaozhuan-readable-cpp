@@ -49,4 +49,9 @@ void* start_dialog_window_procedure() noexcept;
 
 std::int32_t __cdecl run_start_dialog_flow() noexcept;
 
+// Apply the status transition performed after load_state_dialog returns.
+// A successful load leaves the title loop cleared so sequence refresh takes
+// the shipped runtime's reset path before resuming the restored script.
+void choose_load_state_with_status() noexcept;
+
 }  // namespace caocao::native
