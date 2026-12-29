@@ -4,12 +4,14 @@
 #include <caocao/native/list_control_runtime.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_heap.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -174,6 +176,10 @@ std::uint32_t load_u32(const void* base, std::size_t offset) noexcept {
   return value;
 }
 
+std::uint8_t load_u8(const void* base, std::size_t offset) noexcept {
+  return *(static_cast<const std::uint8_t*>(base) + offset);
+}
+
 void store_u32(void* base, std::size_t offset, std::uint32_t value) noexcept {
   std::memcpy(static_cast<std::uint8_t*>(base) + offset,
               &value, sizeof(value));
@@ -239,6 +245,7 @@ std::uint32_t __stdcall dialog_tracking_window(
   auto& hooks = dialog_tracking_procedure_dependencies();
   auto* holder = reinterpret_cast<void*>(lparam);
   auto* tracker = list_control_tracker();
+  std::uint32_t register_result = 0U;
 
   if (message == 0x110U) {
     if (tracker == nullptr) {
@@ -247,20 +254,76 @@ std::uint32_t __stdcall dialog_tracking_window(
                     ? nullptr : hooks.initialize_receiver_map(tracker);
       set_list_control_tracker(tracker);
     }
-    (void)hooks.register_receiver(
+    register_result = hooks.register_receiver(
         tracker, nullptr, value(window), holder);
     store_u32(holder, 4U, value(window));
   }
 
   tracker = list_control_tracker();
-  if (tracker == nullptr) return 0U;
-
-  std::uint32_t receiver = 0;
-  if (hooks.lookup_receiver(tracker, value(window), &receiver) == 0U) {
+  if (tracker == nullptr) {
+    if (message == 0x110U && readable_runtime_trace_enabled()) {
+      std::fprintf(stderr,
+                   "dialog-tracking init window=%08x tracker=00000000 "
+                   "holder=%08x register=%08x dispatch=no-tracker\n",
+                   value(window), value(holder), register_result);
+      std::fflush(stderr);
+    }
     return 0U;
   }
-  return dialog_tracking_message(
+
+  std::uint32_t receiver = 0;
+  const auto lookup_result =
+      hooks.lookup_receiver(tracker, value(window), &receiver);
+  if (readable_runtime_trace_enabled() &&
+      (message == 0x110U || lookup_result == 0U || message == 2U)) {
+    std::fprintf(stderr,
+                 "dialog-tracking message=%04x window=%08x tracker=%08x "
+                 "holder=%08x register=%08x lookup=%08x receiver=%08x\n",
+                 message, value(window), value(tracker), value(holder),
+                 register_result, lookup_result, receiver);
+    std::fflush(stderr);
+  }
+  if (lookup_result == 0U) {
+    return 0U;
+  }
+  const auto track_action_result = receiver == 0x004B5E98U;
+  const auto action_result_before = track_action_result
+      ? static_cast<unsigned int>(load_u8(pointer(receiver), 0x28U)) : 0U;
+  if (readable_runtime_trace_enabled() &&
+      track_action_result &&
+      (message == 0x0010U || message == 0x0111U ||
+       message == 0x030FU || message == 0x0002U)) {
+    std::fprintf(stderr,
+                 "dialog-tracking action-message=%04x wparam=%08x "
+                 "command=%04x lparam=%08x result-byte=%02x receiver=%08x\n",
+                 message, static_cast<std::uint32_t>(wparam),
+                 static_cast<unsigned int>(wparam) & 0xFFFFU,
+                 static_cast<std::uint32_t>(lparam),
+                 static_cast<unsigned int>(
+                     load_u8(pointer(receiver), 0x28U)),
+                 receiver);
+    std::fflush(stderr);
+  }
+  const auto result = dialog_tracking_message(
       pointer(receiver), nullptr, message, wparam, lparam);
+  if (readable_runtime_trace_enabled() &&
+      (message == 0x110U || message == 2U)) {
+    std::fprintf(stderr,
+                 "dialog-tracking result=%08x message=%04x receiver=%08x\n",
+                 result, message, receiver);
+    std::fflush(stderr);
+  }
+  if (readable_runtime_trace_enabled() && track_action_result) {
+    std::fprintf(stderr,
+                 "dialog-tracking action-result-byte before=%02x after=%02x "
+                 "receiver=%08x message=%04x dispatch=%08x\n",
+                 action_result_before,
+                 static_cast<unsigned int>(
+                     load_u8(pointer(receiver), 0x28U)),
+                 receiver, message, result);
+    std::fflush(stderr);
+  }
+  return result;
 }
 
 std::uint32_t __fastcall dialog_tracking_message(

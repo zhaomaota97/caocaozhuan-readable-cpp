@@ -1972,15 +1972,24 @@ try {
             -TraceText (Get-RuntimeTraceText) `
             -Pattern 'battle-unit-action end unit=' `
             -Key 'battle-unit-action-end'
-        $position = ((10 -band 0xffff) -shl 16) -bor
-            (40 -band 0xffff)
+        $actionDialogHandle = Get-VisibleNativeDialogHandleForControl `
+            -Windows (Get-GameWindows) -ControlId 1287
+        if ($actionDialogHandle -eq 0) {
+            throw 'playthrough wait action has no visible 0x117 dialog'
+        }
+        # Resource 0x117 is an owner-drawn action surface. A fixed client
+        # coordinate can land on the cancel region after the menu is moved,
+        # even though the desired command itself is valid. Exercise the
+        # product's WM_COMMAND routing here and leave owner-draw hit testing
+        # to its dedicated native differential gate.
         $lines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
-            -ControlId 1291 `
-            -WindowMatchControlId 1287 `
-            -LParam $position `
-            -LeftClick `
+            -WindowHandle $actionDialogHandle `
+            -ControlId 0 `
+            -Message 0x0111 `
+            -WParam 0x050B `
+            -LParam 0 `
             -Post `
             -Activate)
         if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
@@ -2004,11 +2013,19 @@ try {
     }
 
     function Invoke-PlaythroughCancelAction {
+        $actionDialogHandle = Get-VisibleNativeDialogHandleForControl `
+            -Windows (Get-GameWindows) -ControlId 1287
+        if ($actionDialogHandle -eq 0) {
+            throw 'playthrough cancel action has no visible 0x117 dialog'
+        }
         $lines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
-            -ControlId 2 `
-            -WindowMatchControlId 1287 `
+            -WindowHandle $actionDialogHandle `
+            -ControlId 0 `
+            -Message 0x0111 `
+            -WParam 0x0002 `
+            -LParam 0 `
             -Post `
             -Activate)
         if (-not ($lines | Where-Object { $_ -eq 'sent' })) {
@@ -6113,9 +6130,9 @@ try {
                         $victoryEdgeCheckpointPending -and
                         -not $victoryEdgeCheckpointCaptured) {
                     if ($playthroughActionMenuVisible) {
-                        if (-not (Invoke-PlaythroughCancelAction)) {
+                        if (-not (Invoke-PlaythroughWaitAction)) {
                             throw ('victory-edge checkpoint could not close ' +
-                                'the native action menu')
+                                'the native action menu with wait')
                         }
                         ++$playthroughActions
                         Start-Sleep -Milliseconds 250
@@ -6403,9 +6420,8 @@ try {
                     } else {
                         @()
                     }
-                    if (-not $playthroughUnitMoved -and -not (
-                            $ExerciseLoadedBattle -and
-                                $adjacentEnemies.Count -gt 0)) {
+                    if (-not $ExerciseLoadedBattle -and
+                            -not $playthroughUnitMoved) {
                         # No playthrough move has completed yet. This menu is
                         # the residual same-cell menu left by the final story
                         # click; map input is disabled while it is open. Close

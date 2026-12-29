@@ -8,6 +8,7 @@
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/map_selection_interaction.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/sequence_runtime.hpp>
 #include <caocao/native/session_initialization.hpp>
@@ -28,6 +29,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 namespace caocao::native {
@@ -445,12 +447,24 @@ void* __fastcall initialize_vtable_initialize(
 
 std::uint32_t __cdecl open_fixed_dialog() noexcept {
   auto& hooks = small_forwarder_variant_dependencies();
-  (void)hooks.call_small_forwarder_variant_dependencies_slot_8(
+  const auto action_result = hooks.call_small_forwarder_variant_dependencies_slot_8(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5E98U)),
       nullptr);
-  return hooks.call_small_forwarder_variant_dependencies_slot_9(
+  const auto input = hooks.call_small_forwarder_variant_dependencies_slot_9(
       reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x004B5EBCU)),
       nullptr);
+  if (readable_runtime_trace_enabled()) {
+    std::fprintf(stderr,
+                 "fixed-action-dialog action-result=%08x input=%08x "
+                 "secondary-byte=%02x\n",
+                 action_result, input,
+                 static_cast<unsigned int>(
+                     field_u8_default_unit_is_friendly(
+                         reinterpret_cast<const void*>(
+                             static_cast<std::uintptr_t>(0x004B5EBCU)))));
+    std::fflush(stderr);
+  }
+  return input;
 }
 
 std::uint32_t __fastcall forward_packed_pair(
