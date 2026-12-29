@@ -376,22 +376,18 @@ if ($ExerciseApplicationMenuExtensions -and (
         $ExerciseLoadProgressDialog -or $ExerciseLoadGame)) {
     throw 'ExerciseApplicationMenuExtensions is a separate title-menu acceptance gate'
 }
-if ($ExerciseSaveGame -or $ExerciseLoadedBattle -or
-        $CaptureBattleCheckpoint -or
-        $CaptureEnemyMovementCheckpoint -or
-        $CapturePlaythroughCheckpointAtRound -gt 0 -or
-        $CaptureLoadedAttackCheckpoint -or
-        $CaptureVictoryEdgeCheckpointOnly) {
-    $sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
-    $sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
-    [void] (New-Item -ItemType Directory -Path $sandboxBase -Force)
-    $sandboxRoot = Join-Path $sandboxBase ([guid]::NewGuid().ToString('N'))
-    $sandbox = & $sandboxCreator `
-        -SourceDirectory $sourceNativeDirectoryPath `
-        -DestinationRoot $sandboxRoot
-    $nativeDirectoryPath = $sandbox.NativeDirectory
-    $workingDirectoryPath = $sandbox.WorkingDirectory
-}
+# Every runtime gate may write saves or mutable configuration. Keep the
+# caller-supplied native directory immutable; the sandbox hard-links immutable
+# resources and copies only files that the game can modify.
+$sandboxCreator = Join-Path $PSScriptRoot 'new-runtime-sandbox.ps1'
+$sandboxBase = Join-Path $root 'build-win32\runtime-sandboxes'
+[void] (New-Item -ItemType Directory -Path $sandboxBase -Force)
+$sandboxRoot = Join-Path $sandboxBase ([guid]::NewGuid().ToString('N'))
+$sandbox = & $sandboxCreator `
+    -SourceDirectory $sourceNativeDirectoryPath `
+    -DestinationRoot $sandboxRoot
+$nativeDirectoryPath = $sandbox.NativeDirectory
+$workingDirectoryPath = $sandbox.WorkingDirectory
 $musicHelperPath = Join-Path $nativeDirectoryPath 'Mp3SERV.DAT'
 if ($ExerciseLoadGame -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
