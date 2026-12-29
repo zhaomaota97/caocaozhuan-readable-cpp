@@ -236,10 +236,12 @@ def run_native(vectors, executable, working_directory):
         device.kill(pid)
 
 
-def run_cxx(probe, vectors_path):
+def run_cxx(probe, vectors_path, address=None):
+    command = [str(probe), str(vectors_path)]
+    if address is not None:
+        command.extend(['--address', hex(address)])
     completed = subprocess.run(
-        [str(probe), str(vectors_path)], check=True, capture_output=True,
-        text=True, encoding='utf-8')
+        command, check=True, capture_output=True, text=True, encoding='utf-8')
     return completed.stdout.splitlines()
 
 
@@ -249,17 +251,24 @@ def main():
     parser.add_argument('--working-directory', type=Path)
     parser.add_argument('--cxx-probe', type=Path, required=True)
     parser.add_argument('--vectors', type=Path, default=DEFAULT_VECTORS)
+    parser.add_argument('--address', type=lambda value: int(value, 0))
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     executable = args.exe.resolve()
     working_directory = (args.working_directory or executable.parent).resolve()
     probe = args.cxx_probe.resolve()
     vectors = load_vectors(args.vectors)
+    if args.address is not None:
+        vectors = [vector for vector in vectors
+                   if vector['address'] == args.address]
+        if not vectors:
+            raise ValueError('differential address was not found: '
+                             + hex(args.address))
     reference = load_reference_image()
     actual_digest = sha256(executable)
     if actual_digest != reference['sha256']:
         raise ValueError('Ekd5.exe digest does not match the reference manifest')
-    cxx_rows = run_cxx(probe, args.vectors.resolve())
+    cxx_rows = run_cxx(probe, args.vectors.resolve(), args.address)
     native_rows = run_native(vectors, executable, working_directory)
     if cxx_rows != native_rows:
         for index, (expected, actual) in enumerate(zip(cxx_rows, native_rows)):

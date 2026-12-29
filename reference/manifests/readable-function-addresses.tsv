@@ -1,5 +1,7 @@
 address	name
 0X004083EF	render_item_use_presentation
+0X0041023C	initialize_fields_main
+0X00418D60	set_configuration_byte_07
 0X00421F04	render_scene_character_overlay
 0X0044D427	initialize_fresh_game_session
 0X0044D092	restore_saved_game_session

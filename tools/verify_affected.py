@@ -648,6 +648,45 @@ def mask_cpp_non_code(source: str) -> str:
     return "".join(masked)
 
 
+_FUNCTION_LIKE_KEYWORDS = {
+    "if", "for", "while", "switch", "catch", "return", "sizeof",
+    "alignof", "decltype", "noexcept", "static_assert", "do", "else",
+    "try", "throw",
+}
+_CALLABLE_NAME = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\(")
+_POST_PARAMETER_KEYWORDS = {
+    "const",
+    "final",
+    "noexcept",
+    "override",
+    "requires",
+    "try",
+    "volatile",
+}
+
+
+def function_body_after_parameters(source: str, close_paren: int) -> int:
+    """Return the opening brace of a definition, excluding calls in expressions."""
+    cursor = close_paren + 1
+    while cursor < len(source) and source[cursor].isspace():
+        cursor += 1
+    if cursor >= len(source):
+        return -1
+    if source[cursor] == "{":
+        return cursor
+    if source.startswith("[[", cursor):
+        pass
+    elif source.startswith("->", cursor) or source[cursor] in ":&":
+        pass
+    else:
+        token = re.match(r"[A-Za-z_][A-Za-z0-9_]*", source[cursor:])
+        if token is None or token.group(0) not in _POST_PARAMETER_KEYWORDS:
+            return -1
+    while cursor < len(source) and source[cursor] not in "{;":
+        cursor += 1
+    return cursor if cursor < len(source) and source[cursor] == "{" else -1
+
+
 def matching_delimiter(source: str, start: int, opening: str, closing: str) -> int:
     depth = 0
     for index in range(start, len(source)):
@@ -683,10 +722,8 @@ def implementation_line_ranges(
         close_paren = matching_delimiter(masked, open_paren, "(", ")")
         if close_paren < 0:
             continue
-        cursor = close_paren + 1
-        while cursor < len(masked) and masked[cursor] not in "{;":
-            cursor += 1
-        if cursor >= len(masked) or masked[cursor] != "{":
+        cursor = function_body_after_parameters(masked, close_paren)
+        if cursor < 0:
             continue
         close_brace = matching_delimiter(masked, cursor, "{", "}")
         if close_brace < 0:
@@ -695,6 +732,15 @@ def implementation_line_ranges(
         end_line = masked.count("\n", 0, close_brace) + 1
         ranges.setdefault(match.group(1), []).append((start_line, end_line))
     return ranges
+
+
+def possible_function_names(source: str) -> set[str]:
+    # Identifiers that could head a definition in this source file.
+    masked = mask_cpp_non_code(source)
+    return {
+        match.group(1)
+        for match in _CALLABLE_NAME.finditer(masked)
+    } - _FUNCTION_LIKE_KEYWORDS
 
 
 def git_text(arguments: list[str]) -> str | None:
@@ -792,8 +838,12 @@ def exact_changed_symbols(
             continue
         current_source = path.read_text(encoding="utf-8", errors="replace")
         base_source = git_text(["show", f"HEAD:{relative}"]) or ""
-        current_ranges = implementation_line_ranges(current_source, symbols)
-        base_ranges = implementation_line_ranges(base_source, symbols)
+        current_ranges = implementation_line_ranges(
+            current_source, symbols | possible_function_names(current_source)
+        )
+        base_ranges = implementation_line_ranges(
+            base_source, symbols | possible_function_names(base_source)
+        )
         touched: set[str] = set()
         covered = True
         for hunk in hunks:
@@ -812,11 +862,12 @@ def exact_changed_symbols(
                 not line.strip() or line.lstrip().startswith("#include")
                 for line in hunk.changed_lines
             ):
-                # An include-only edit can affect every definition in the TU,
-                # but it is still narrower than the structural fallback. Keep
-                # the exact symbols owned by this source and let their native
-                # address selectors bound the evidence.
-                touched.update(symbols)
+                # Includes accompany their body edits. A changed body hunk
+                # identifies the only functions that can use the new include.
+                # Do not widen that evidence to every function in the file.
+                # A standalone include edit has no such owner and therefore
+                # falls through to the safer structural fallback below.
+                pass
             else:
                 covered = False
                 break
@@ -891,6 +942,14 @@ def translated_addresses_by_behaviour() -> dict[str, set[str]]:
 _RUNNER_ADDRESSES: dict[Path, set[str]] = {}
 
 
+def canonical_address(value: str) -> str:
+    text = value.strip().lower()
+    try:
+        return f"0x{int(text, 16):08x}"
+    except ValueError:
+        return text
+
+
 def runner_supported_addresses(runner: Path) -> set[str]:
     """Return vectors addressable through a runner's precise selector."""
     if runner in _RUNNER_ADDRESSES:
@@ -916,7 +975,7 @@ def runner_supported_addresses(runner: Path) -> set[str]:
             _RUNNER_ADDRESSES[runner] = set()
             return set()
         addresses = {
-            row[address_field].strip().lower()
+            canonical_address(row[address_field])
             for row in reader
             if row.get(address_field, "").strip()
         }

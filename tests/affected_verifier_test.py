@@ -167,6 +167,18 @@ int other_name() { return 0; }
             verifier.symbols_for_lines(ranges, 10, 1), {'target_name'})
         self.assertEqual(verifier.symbols_for_lines(ranges, 2, 2), set())
 
+    def test_function_ranges_do_not_treat_condition_calls_as_definitions(self):
+        source = '''bool predicate();
+int target_name() {
+  if (predicate()) { return 1; }
+  return 0;
+}
+'''
+        ranges = verifier.implementation_line_ranges(
+            source, {'predicate', 'target_name'})
+        self.assertNotIn('predicate', ranges)
+        self.assertEqual(ranges['target_name'], [(2, 5)])
+
     def test_exact_git_hunk_maps_only_the_changed_function(self):
         previous = '''int first_name(int value) {
   return value + 1;
@@ -217,7 +229,65 @@ int second_name(int value) {
         self.assertEqual(exact, {})
         self.assertEqual(structural, {'sample.cpp'})
 
-    def test_include_only_hunk_keeps_exact_owned_symbols(self):
+    def test_changed_body_is_owned_even_without_a_ledger_symbol(self):
+        previous = '''int first_name(int value) {
+  return value + 1;
+}
+
+int other_name() { return 3; }
+'''
+        current = previous.replace('value + 1', 'value + 2')
+        changed_line = current[:current.index('value + 2')].count('\n') + 1
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'sample.cpp').write_text(current, encoding='utf-8')
+            hunk = verifier.DiffHunk(
+                changed_line, 1, changed_line, 1)
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value={'sample.cpp': {'other_name'}}), \
+                    mock.patch.object(
+                        verifier, 'git_diff_hunks', return_value=[hunk]), \
+                    mock.patch.object(
+                        verifier, 'git_text', return_value=previous):
+                exact, structural = verifier.exact_changed_symbols(
+                    ['sample.cpp'])
+        self.assertEqual(exact, {'sample.cpp': {'first_name'}})
+        self.assertEqual(structural, set())
+
+    def test_include_hunk_uses_companion_body_owner(self):
+        previous = '''#include <cstdint>
+int first_name() { return 1; }
+int other_name() { return 3; }
+'''
+        current = previous.replace(
+            '#include <cstdint>\n',
+            '#include <cstdint>\n#include <cstring>\n').replace(
+                'return 1', 'return 2')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'sample.cpp').write_text(current, encoding='utf-8')
+            hunks = [
+                verifier.DiffHunk(1, 0, 2, 1, ('#include <cstring>',)),
+                verifier.DiffHunk(2, 1, 3, 1, ('int first_name() { return 2; }',)),
+            ]
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value={
+                            'sample.cpp': {'first_name', 'other_name'}
+                        }), \
+                    mock.patch.object(
+                        verifier, 'git_diff_hunks', return_value=hunks), \
+                    mock.patch.object(
+                        verifier, 'git_text', return_value=previous):
+                exact, structural = verifier.exact_changed_symbols(
+                    ['sample.cpp'])
+        self.assertEqual(exact, {'sample.cpp': {'first_name'}})
+        self.assertEqual(structural, set())
+
+    def test_standalone_include_change_uses_structural_fallback(self):
         previous = '''#include <cstdint>
 int first_name() { return 1; }
 '''
@@ -227,22 +297,20 @@ int first_name() { return 1; }
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'sample.cpp').write_text(current, encoding='utf-8')
-            hunks = [
-                verifier.DiffHunk(1, 0, 2, 1, ('#include <cstring>',)),
-                verifier.DiffHunk(2, 1, 3, 1),
-            ]
+            hunk = verifier.DiffHunk(
+                1, 0, 2, 1, ('#include <cstring>',))
             with mock.patch.object(verifier, 'ROOT', root), \
                     mock.patch.object(
                         verifier, 'behavior_symbols_by_source',
                         return_value={'sample.cpp': {'first_name'}}), \
                     mock.patch.object(
-                        verifier, 'git_diff_hunks', return_value=hunks), \
+                        verifier, 'git_diff_hunks', return_value=[hunk]), \
                     mock.patch.object(
                         verifier, 'git_text', return_value=previous):
                 exact, structural = verifier.exact_changed_symbols(
                     ['sample.cpp'])
-        self.assertEqual(exact, {'sample.cpp': {'first_name'}})
-        self.assertEqual(structural, set())
+        self.assertEqual(exact, {})
+        self.assertEqual(structural, {'sample.cpp'})
 
     def test_selected_same_name_suite_covers_structural_fallback(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -331,13 +399,14 @@ int first_name() { return 1; }
             vectors.parent.mkdir(parents=True)
             vectors.write_text(
                 'case' + chr(9) + 'operation' + chr(10) +
-                'first' + chr(9) + '0x004109EF' + chr(10),
+                'first' + chr(9) + '0x004109EF' + chr(10) +
+                'short' + chr(9) + '0x418D60' + chr(10),
                 encoding='utf-8')
             verifier._RUNNER_ADDRESSES.clear()
             with mock.patch.object(verifier, 'ROOT', root):
                 addresses = verifier.runner_supported_addresses(runner)
             verifier._RUNNER_ADDRESSES.clear()
-        self.assertEqual(addresses, {'0x004109ef'})
+        self.assertEqual(addresses, {'0x004109ef', '0x00418d60'})
 
     def test_behaviour_join_maps_implementation_to_native_address(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -167,8 +167,19 @@ Invocation invoke(const Vector& v, std::uint8_t* r) {
 }
 }  // namespace
 int main(int argc, char** argv) {
-  if (argc != 2) return 2;
-  const std::vector<Vector> vectors = load_vectors(argv[1]);
+  if (argc != 2 && argc != 4) return 2;
+  std::vector<Vector> vectors = load_vectors(argv[1]);
+  if (argc == 4) {
+    if (std::string(argv[2]) != "--address") return 2;
+    const std::uint32_t address = static_cast<std::uint32_t>(
+        std::strtoul(argv[3], nullptr, 0));
+    std::vector<Vector> filtered;
+    for (const Vector& vector : vectors) {
+      if (vector.address == address) filtered.push_back(vector);
+    }
+    if (filtered.empty()) return 3;
+    vectors = filtered;
+  }
   for (Vector vector : vectors) {
     const Invocation result = invoke(vector, vector.initial.data());
     const std::uint32_t digest = crc32(vector.initial.data(), vector.initial.size());
