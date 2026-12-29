@@ -8,10 +8,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$originalPath = (Resolve-Path -LiteralPath (
-    Join-Path $root $OriginalTrace)).Path
-$evidencePath = (Resolve-Path -LiteralPath (
-    Join-Path $root $RuntimeEvidence)).Path
+$originalCandidate = if ([IO.Path]::IsPathRooted($OriginalTrace)) {
+    $OriginalTrace
+} else {
+    Join-Path $root $OriginalTrace
+}
+$runtimeCandidate = if ([IO.Path]::IsPathRooted($RuntimeEvidence)) {
+    $RuntimeEvidence
+} else {
+    Join-Path $root $RuntimeEvidence
+}
+$originalPath = (Resolve-Path -LiteralPath $originalCandidate).Path
+$evidencePath = (Resolve-Path -LiteralPath $runtimeCandidate).Path
 
 $originalCommands = [Collections.Generic.List[object]]::new()
 $afterReset = $false

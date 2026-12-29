@@ -396,6 +396,21 @@ $sandbox = & $sandboxCreator `
 $nativeDirectoryPath = $sandbox.NativeDirectory
 $workingDirectoryPath = $sandbox.WorkingDirectory
 $musicHelperPath = Join-Path $nativeDirectoryPath 'Mp3SERV.DAT'
+
+function Get-MusicHelperProcesses {
+    $expected = [IO.Path]::GetFullPath($musicHelperPath)
+    foreach ($process in @(Get-Process -Name 'Mp3SERV' `
+            -ErrorAction SilentlyContinue)) {
+        try {
+            if ([IO.Path]::GetFullPath($process.Path) -eq $expected) {
+                $process
+            }
+        } catch {
+            # A process owned by another user cannot expose its path. It also
+            # cannot have been launched by this sandbox as the current user.
+        }
+    }
+}
 if ($ExerciseLoadGame -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
         $ExerciseMovement -or $ExerciseEnvironmentDialog -or
@@ -4321,11 +4336,7 @@ try {
     Write-Output 'runtime checkpoint: first stage ready'
     Complete-AcceptancePhase -Name 'stage-entry'
 
-    $musicProcesses = @(Get-CimInstance Win32_Process |
-        Where-Object {
-            $_.Name -eq 'Mp3SERV.DAT' -and
-            $_.ExecutablePath -eq $musicHelperPath
-        })
+    $musicProcesses = @(Get-MusicHelperProcesses)
     if ($musicProcesses.Count -ne 0) {
         throw 'muted runtime started Mp3SERV.DAT'
     }
@@ -10090,11 +10101,7 @@ try {
         throw 'runtime trace does not prove native executable protection'
     }
 
-    $musicProcesses = @(Get-CimInstance Win32_Process |
-        Where-Object {
-            $_.Name -eq 'Mp3SERV.DAT' -and
-            $_.ExecutablePath -eq $musicHelperPath
-        })
+    $musicProcesses = @(Get-MusicHelperProcesses)
     if ($musicProcesses.Count -ne 0) {
         throw 'muted runtime started Mp3SERV.DAT'
     }
@@ -10413,11 +10420,7 @@ try {
     if ($audioWatcherProcessId -gt 0) {
         Stop-Process -Id $audioWatcherProcessId -Force -ErrorAction SilentlyContinue
     }
-    Get-CimInstance Win32_Process |
-        Where-Object {
-            $_.Name -eq 'Mp3SERV.DAT' -and
-            $_.ExecutablePath -eq $musicHelperPath
-        } |
+    Get-MusicHelperProcesses |
         ForEach-Object {
             Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
         }
