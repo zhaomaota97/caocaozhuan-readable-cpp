@@ -113,6 +113,34 @@ int second_name(int value) {
         self.assertEqual(exact, {})
         self.assertEqual(structural, {'sample.cpp'})
 
+    def test_selected_same_name_suite_covers_structural_fallback(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'sample.cpp'
+            source.write_text('int sample() { return 1; }\n', encoding='utf-8')
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'cmake_targets',
+                        return_value=({'sample'}, {'sample_test'})), \
+                    mock.patch.object(
+                        verifier, 'affected_code_files',
+                        return_value={source}), \
+                    mock.patch.object(
+                        verifier, 'exact_changed_symbols',
+                        return_value=({}, {'sample.cpp'})), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value={'sample.cpp': {'sample'}}), \
+                    mock.patch.object(
+                        verifier, 'suites_referencing_symbols',
+                        return_value=[]), \
+                    mock.patch.object(
+                        verifier, 'translated_addresses_by_source',
+                        return_value={}):
+                plan = verifier.make_plan(['sample.cpp'])
+        self.assertEqual(plan.tests, ['sample'])
+        self.assertEqual(plan.uncovered, [])
+
 
 if __name__ == '__main__':
     unittest.main()

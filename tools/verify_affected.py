@@ -999,7 +999,10 @@ def make_plan(files: list[str]) -> Plan:
                     plan.full_differentials.append(suite)
             if suites:
                 plan.symbol_mapped[relative] = suites
-            elif relative.startswith(("src/", "include/", "tests/")):
+            elif (
+                relative.startswith(("src/", "include/", "tests/"))
+                and (suite is None or suite not in plan.tests)
+            ):
                 plan.uncovered.append(relative)
         plan.uncovered = [
             relative

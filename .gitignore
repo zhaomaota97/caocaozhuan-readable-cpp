@@ -13,6 +13,10 @@
 /out/
 /verification/*.json
 /verification/*.txt
+/verification/*.jsonl
+/verification/*.log
+/verification/*.png
+/verification/*.pid
 /.vs/
 /.vscode/
 *.user
