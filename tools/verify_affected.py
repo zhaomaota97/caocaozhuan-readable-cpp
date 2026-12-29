@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Verify the tests, native differentials and product affected by a change.
+"""Verify the smallest evidence slice affected by a change.
 
-The default gate rebuilds the executable users run, then executes only the
-focused tests and native differentials selected for the changed source.
-``--fast-no-product`` is an explicit local shortcut and must not be used as
-handoff evidence. Successful evidence is content-addressed, so repeating the
-same complete verification is cheap.
+The default profile keeps the edit loop fast: one source file selects its
+focused test and exact native address without rebuilding the product, while a
+multi-source group builds its focused targets once. ``--profile release`` is
+the handoff gate that also rebuilds the user-facing launcher and host DLL.
+Successful evidence is content-addressed, so repeating the same verification
+is cheap.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import csv
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -31,8 +33,8 @@ NINJA_BUILD = ROOT / "build-win32-ninja"
 # developer's existing Visual Studio build directory.
 ACCEPTANCE_BUILD = NINJA_BUILD
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
-CACHE_SCHEMA = 8
-PLAN_CACHE_SCHEMA = 4
+CACHE_SCHEMA = 9
+PLAN_CACHE_SCHEMA = 5
 SUITE_INDEX_SCHEMA = 2
 
 SOURCE_SUITE_ALIASES = {
@@ -123,6 +125,7 @@ def plan_cache_key(files: list[str]) -> str:
     fixed = (
         ROOT / "CMakeLists.txt",
         ROOT / "translations" / "implementations.tsv",
+        ROOT / "reference" / "manifests" / "function-prose-names.tsv",
         ROOT / "reference" / "manifests" / "translation-ledger.tsv",
     )
     for path in fixed:
@@ -435,21 +438,72 @@ def add_suite(
 _SUITE_REFERENCE_TOKENS: dict[str, set[str]] | None = None
 
 
-def behavior_symbols_by_source() -> dict[str, set[str]]:
-    """Map each readable implementation to the source file that owns it."""
-    ledger = ROOT / "translations" / "implementations.tsv"
-    if not ledger.is_file():
-        return {}
+def behavior_symbols_by_source(
+    files: list[str] | None = None,
+) -> dict[str, set[str]]:
+    """Map readable implementations, including prose-only names, to sources."""
+    return _behavior_symbols_by_source(ROOT, tuple(files or ()))
+
+
+@lru_cache(maxsize=8)
+def _behavior_symbols_by_source(
+    root: Path, files: tuple[str, ...]
+) -> dict[str, set[str]]:
+    ledger = root / "translations" / "implementations.tsv"
     symbols: dict[str, set[str]] = {}
-    with ledger.open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            source = row.get("source", "").strip()
-            implementation = row.get("implementation", "").strip()
-            if not source or not implementation:
-                continue
-            symbols.setdefault(source, set()).add(
-                implementation.rsplit("::", 1)[-1]
-            )
+    if ledger.is_file():
+        with ledger.open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                source = row.get("source", "").strip()
+                implementation = row.get("implementation", "").strip()
+                if not source or not implementation:
+                    continue
+                symbols.setdefault(source, set()).add(
+                    implementation.rsplit("::", 1)[-1]
+                )
+
+    # Some verified recovery names have an assembly/prose ledger entry but no
+    # public implementation-ledger row yet. Resolve those names by their unique
+    # C++ definition so an edit still selects the exact native address rather
+    # than falling back to the whole translation unit.
+    prose_path = root / "reference" / "manifests" / "function-prose-names.tsv"
+    if not prose_path.is_file():
+        return symbols
+    with prose_path.open(encoding="utf-8", newline="") as stream:
+        prose_names = {
+            row.get("name", "").strip()
+            for row in csv.DictReader(stream, delimiter="\t")
+            if row.get("name", "").strip()
+        }
+    known_names = {
+        name for source_symbols in symbols.values() for name in source_symbols
+    }
+    missing = prose_names - known_names
+    if not missing:
+        return symbols
+
+    definitions: dict[str, set[str]] = {}
+    token_pattern = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+    if files:
+        source_paths = [root / relative for relative in files]
+    else:
+        source_paths = sorted((root / "src").rglob("*"))
+    for path in source_paths:
+        if (
+            not path.is_file()
+            or path.suffix.lower() not in {".c", ".cc", ".cpp", ".cxx"}
+        ):
+            continue
+        source = path.read_text(encoding="utf-8", errors="replace")
+        candidates = missing & set(token_pattern.findall(source))
+        if not candidates:
+            continue
+        relative = path.relative_to(root).as_posix()
+        for name in implementation_line_ranges(source, candidates):
+            definitions.setdefault(name, set()).add(relative)
+    for name, sources in definitions.items():
+        if len(sources) == 1:
+            symbols.setdefault(next(iter(sources)), set()).add(name)
     return symbols
 
 
@@ -459,6 +513,7 @@ class DiffHunk:
     old_count: int
     new_start: int
     new_count: int
+    changed_lines: tuple[str, ...] = ()
 
 
 def mask_cpp_non_code(source: str) -> str:
@@ -601,15 +656,29 @@ def git_diff_hunks(relative: str) -> list[DiffHunk]:
         r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@",
         re.MULTILINE,
     )
-    return [
-        DiffHunk(
-            old_start=int(match.group(1)),
-            old_count=int(match.group(2) or 1),
-            new_start=int(match.group(3)),
-            new_count=int(match.group(4) or 1),
+    matches = list(pattern.finditer(diff))
+    hunks: list[DiffHunk] = []
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(diff)
+        changed_lines = tuple(
+            line[1:]
+            for line in diff[match.end():end].splitlines()
+            if (
+                len(line) > 1
+                and line[0] in "+-"
+                and not line.startswith(("+++", "---"))
+            )
         )
-        for match in pattern.finditer(diff)
-    ]
+        hunks.append(
+            DiffHunk(
+                old_start=int(match.group(1)),
+                old_count=int(match.group(2) or 1),
+                new_start=int(match.group(3)),
+                new_count=int(match.group(4) or 1),
+                changed_lines=changed_lines,
+            )
+        )
+    return hunks
 
 
 def symbols_for_lines(
@@ -634,7 +703,7 @@ def exact_changed_symbols(
     files: list[str],
 ) -> tuple[dict[str, set[str]], set[str]]:
     """Resolve Git hunks to implementation bodies, with structural fallback."""
-    symbols_by_source = behavior_symbols_by_source()
+    symbols_by_source = behavior_symbols_by_source(files)
     exact: dict[str, set[str]] = {}
     structural: set[str] = set()
     for relative in files:
@@ -668,6 +737,15 @@ def exact_changed_symbols(
             )
             if hunk_touched:
                 touched.update(hunk_touched)
+            elif hunk.changed_lines and all(
+                not line.strip() or line.lstrip().startswith("#include")
+                for line in hunk.changed_lines
+            ):
+                # An include-only edit can affect every definition in the TU,
+                # but it is still narrower than the structural fallback. Keep
+                # the exact symbols owned by this source and let their native
+                # address selectors bound the evidence.
+                touched.update(symbols)
             else:
                 covered = False
                 break
@@ -703,7 +781,7 @@ def translated_addresses_by_behaviour() -> dict[str, set[str]]:
     """
     implementations = ROOT / "translations" / "implementations.tsv"
     ledger = ROOT / "reference" / "manifests" / "translation-ledger.tsv"
-    if not implementations.is_file() or not ledger.is_file():
+    if not ledger.is_file():
         return {}
 
     addresses_by_behaviour: dict[str, set[str]] = {}
@@ -717,15 +795,25 @@ def translated_addresses_by_behaviour() -> dict[str, set[str]]:
                 )
 
     addresses_by_symbol: dict[str, set[str]] = {}
-    with implementations.open(encoding="utf-8", newline="") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
-            implementation = row.get("implementation", "").strip()
-            behaviour = row.get("behaviour", "").strip()
-            symbol = implementation.rsplit("::", 1)[-1]
-            if symbol and behaviour in addresses_by_behaviour:
-                addresses_by_symbol.setdefault(symbol, set()).update(
-                    addresses_by_behaviour[behaviour]
-                )
+    if implementations.is_file():
+        with implementations.open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                implementation = row.get("implementation", "").strip()
+                behaviour = row.get("behaviour", "").strip()
+                symbol = implementation.rsplit("::", 1)[-1]
+                if symbol and behaviour in addresses_by_behaviour:
+                    addresses_by_symbol.setdefault(symbol, set()).update(
+                        addresses_by_behaviour[behaviour]
+                    )
+
+    prose = ROOT / "reference" / "manifests" / "function-prose-names.tsv"
+    if prose.is_file():
+        with prose.open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream, delimiter="\t"):
+                symbol = row.get("name", "").strip()
+                address = row.get("address", "").strip().lower()
+                if symbol and address:
+                    addresses_by_symbol.setdefault(symbol, set()).add(address)
     return addresses_by_symbol
 
 
@@ -1004,7 +1092,10 @@ def make_plan(files: list[str]) -> Plan:
         plan.relevant_files.append(relative)
 
     if waiting_for_symbol_mapping:
-        symbols_by_source = behavior_symbols_by_source()
+        mapped_files = [
+            path.relative_to(ROOT).as_posix() for path in affected
+        ]
+        symbols_by_source = behavior_symbols_by_source(mapped_files)
         addresses_by_source = translated_addresses_by_source()
         addresses_by_symbol = translated_addresses_by_behaviour()
         mapped_any = False
@@ -1142,7 +1233,11 @@ def file_sha256(path: Path) -> str:
 
 
 def verification_key(
-    plan: Plan, build: Path, native_executable: Path, include_product: bool
+    plan: Plan,
+    build: Path,
+    native_executable: Path,
+    include_product: bool,
+    profile: str,
 ) -> str:
     digest = hashlib.sha256()
     digest.update(f"cache-schema:{CACHE_SCHEMA}\0".encode())
@@ -1150,6 +1245,7 @@ def verification_key(
     digest.update(f"python:{sys.version}\0".encode())
     digest.update(f"platform:{sys.platform}\0".encode())
     digest.update(f"include-product:{include_product}\0".encode())
+    digest.update(f"verification-profile:{profile}\0".encode())
     for selection_name, selection in (
         ("tests", plan.tests),
         ("probes", plan.probes),
@@ -1284,6 +1380,68 @@ def find_msbuild() -> Path | None:
 
 
 _MSVC_ENVIRONMENT_READY = False
+_MSVC_ENVIRONMENT_NAMES = {
+    "PATH",
+    "INCLUDE",
+    "LIB",
+    "LIBPATH",
+    "VCINSTALLDIR",
+    "VCToolsInstallDir",
+    "VCToolsVersion",
+    "WindowsSdkDir",
+    "WindowsSDKVersion",
+    "UCRTVersion",
+    "UniversalCRTSdkDir",
+    "VSINSTALLDIR",
+    "Platform",
+}
+
+
+def cached_msvc_environment(build: Path, vcvars: Path) -> dict[str, str] | None:
+    cache_path = build / ".msvc-x86-environment.json"
+    if not cache_path.is_file():
+        return None
+    try:
+        document = json.loads(cache_path.read_text(encoding="utf-8"))
+        stat = vcvars.stat()
+        if (
+            document.get("vcvars") != str(vcvars)
+            or document.get("mtimeNs") != stat.st_mtime_ns
+            or document.get("size") != stat.st_size
+        ):
+            return None
+        environment = document.get("environment")
+        if not isinstance(environment, dict) or not all(
+            isinstance(name, str) and isinstance(value, str)
+            for name, value in environment.items()
+        ):
+            return None
+        return environment
+    except (OSError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def store_msvc_environment(
+    build: Path, vcvars: Path, environment: dict[str, str]
+) -> None:
+    names = _MSVC_ENVIRONMENT_NAMES
+    selected = {
+        name: value
+        for name, value in environment.items()
+        if name in names or name.startswith("VSCMD_ARG_")
+    }
+    stat = vcvars.stat()
+    payload = {
+        "vcvars": str(vcvars),
+        "mtimeNs": stat.st_mtime_ns,
+        "size": stat.st_size,
+        "environment": selected,
+    }
+    cache_path = build / ".msvc-x86-environment.json"
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = cache_path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    temporary.replace(cache_path)
 
 
 def prepare_msvc_environment(build: Path) -> None:
@@ -1310,6 +1468,11 @@ def prepare_msvc_environment(build: Path) -> None:
     vcvars = Path(install[0]) / "VC" / "Auxiliary" / "Build" / "vcvarsall.bat"
     if not vcvars.is_file():
         return
+    cached = cached_msvc_environment(build, vcvars)
+    if cached is not None:
+        os.environ.update(cached)
+        _MSVC_ENVIRONMENT_READY = True
+        return
     command = f'call "{vcvars}" x86 >nul && set'
     environment = subprocess.run(
         command,
@@ -1322,12 +1485,31 @@ def prepare_msvc_environment(build: Path) -> None:
     )
     if environment.returncode:
         raise RuntimeError("failed to initialise the x86 MSVC environment")
+    imported: dict[str, str] = {}
     for line in environment.stdout.splitlines():
         if "=" not in line:
             continue
         name, value = line.split("=", 1)
         os.environ[name] = value
+        imported[name] = value
+    try:
+        store_msvc_environment(build, vcvars, imported)
+    except OSError:
+        pass
     _MSVC_ENVIRONMENT_READY = True
+
+
+def ninja_build_has_work(build: Path, targets: list[str]) -> bool:
+    """Ask Ninja whether the selected targets are already up to date."""
+    command = ["cmake", "--build", str(build)]
+    if is_multi_config(build):
+        command.extend(["--config", "Release"])
+    command.extend(["--target", *targets, "--", "-n"])
+    result = call_captured(command, 60)
+    if result.returncode:
+        return True
+    output = result.stdout + result.stderr
+    return "no work to do" not in output.lower()
 
 
 def build_affected(
@@ -1372,6 +1554,8 @@ def build_affected(
             ],
             1800,
         )
+        return
+    if "Ninja" in generator and not ninja_build_has_work(build, requested):
         return
     prepare_msvc_environment(build)
     command = [
@@ -1462,13 +1646,27 @@ def main() -> int:
         help=argparse.SUPPRESS,
     )
     parser.add_argument(
-        "--fast-no-product",
-        dest="fast_no_product",
-        action="store_true",
+        "--profile",
+        choices=("auto", "function", "group", "release"),
+        default="auto",
         help=(
-            "skip rebuilding the user-facing executable; never use this for "
-            "handoff evidence"
+            "auto: one source is function, several are group; release also "
+            "rebuilds the user-facing product (default: auto)"
         ),
+    )
+    parser.add_argument(
+        "--release",
+        dest="profile",
+        action="store_const",
+        const="release",
+        help="run the handoff gate, including product launcher and host DLL",
+    )
+    parser.add_argument(
+        "--fast-no-product",
+        dest="profile",
+        action="store_const",
+        const="function",
+        help=argparse.SUPPRESS,
     )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-cache", action="store_true")
@@ -1478,17 +1676,25 @@ def main() -> int:
         default=ACCEPTANCE_BUILD / "affected-verification.json",
     )
     args = parser.parse_args()
-    # Always produce the executable under test unless the developer explicitly
-    # opts into the non-handoff fast mode. A stale product binary must never
-    # receive a green receipt for newly changed source.
-    args.build_product = not args.fast_no_product
+    changed = changed_files(args.base, args.files)
+    changed_sources = [
+        relative
+        for relative in changed
+        if (ROOT / relative).suffix.lower() in CODE_SUFFIXES
+    ]
+    profile = args.profile
+    if args.include_product:
+        profile = "release"
+    if profile == "auto":
+        profile = "function" if len(changed_sources) <= 1 else "group"
+    args.profile = profile
+    args.build_product = profile == "release"
 
     started = time.monotonic()
     plan_started = started
     build = args.build_directory.resolve()
     native = args.native_directory.resolve()
     executable = (args.executable or native / "Ekd5.exe").resolve()
-    changed = changed_files(args.base, args.files)
     plan_key = plan_cache_key(changed)
     plan_cache = build / ".affected-plan-cache" / f"{plan_key}.json"
     plan_cache_hit = False
@@ -1533,11 +1739,11 @@ def main() -> int:
             encoding="utf-8",
         )
     key = verification_key(
-        plan, build, executable, args.build_product
+        plan, build, executable, args.build_product, profile
     )
 
     print(
-        f"changed={len(plan.changed)} tests={len(plan.tests)} "
+        f"profile={profile} changed={len(plan.changed)} tests={len(plan.tests)} "
         f"differentials={len(plan.differentials)} "
         f"uncovered={len(plan.uncovered)}"
     )
@@ -1581,6 +1787,12 @@ def main() -> int:
             summary["elapsedSeconds"] = round(
                 time.monotonic() - started, 3
             )
+            budget = summary.get("feedbackBudgetSeconds")
+            summary["withinFeedbackBudget"] = (
+                summary["elapsedSeconds"] <= budget
+                if isinstance(budget, (int, float))
+                else None
+            )
             summary["phaseSeconds"] = {
                 **phase_seconds,
                 "cacheLookup": round(
@@ -1599,7 +1811,9 @@ def main() -> int:
     )
 
     build_started = time.monotonic()
-    total = ctest_total(build)
+    # Enumerating all 805 tests is useful release metadata, but it is pure
+    # overhead in the function/group edit loop.
+    total = ctest_total(build) if profile == "release" else None
     build_affected(
         build, plan.build_targets, args.jobs, args.build_product
     )
@@ -1706,11 +1920,8 @@ def main() -> int:
     summary = {
         "schemaVersion": 5,
         "suite": "affected-change-verification",
-        "verificationMode": (
-            "product-affected"
-            if args.build_product
-            else "fast-no-product"
-        ),
+        "verificationProfile": profile,
+        "verificationMode": f"{profile}-affected",
         "changedFiles": plan.changed,
         "selectedTestCount": len(plan.tests),
         "totalConfiguredTestCount": total,
@@ -1730,6 +1941,16 @@ def main() -> int:
         "uncoveredSourceChanges": plan.uncovered,
         "elapsedSeconds": elapsed_seconds,
         "phaseSeconds": phase_seconds,
+        "feedbackBudgetSeconds": (
+            3.0 if profile == "function" else 30.0 if profile == "group" else None
+        ),
+        "withinFeedbackBudget": (
+            elapsed_seconds <= 3.0
+            if profile == "function"
+            else elapsed_seconds <= 30.0
+            if profile == "group"
+            else None
+        ),
         "planCacheHit": plan_cache_hit,
         "cacheHit": False,
         "verificationKey": key,

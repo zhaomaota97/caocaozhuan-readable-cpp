@@ -265,29 +265,42 @@ changed source files:
 python tools\verify_affected.py
 ```
 
+The default `auto` profile is a function gate for one changed source and a
+group gate for several related sources. A function gate runs one focused CTest
+and the exact changed native address; a group gate builds its selected
+test/probe targets once and runs the union of their focused evidence. Neither
+profile rebuilds the product on every edit. Use the explicit release profile
+at a handoff boundary, when product launcher/host DLL changes are part of the
+change, or before publishing:
+
+```powershell
+python tools\verify_affected.py --release
+```
+
 The runner derives affected CTest names from `CMakeLists.txt`, follows header
-dependencies to their consumers, builds all selected test/probe targets and the
-actual product launcher/host DLL, and executes only the matching native
-differentials. On first use it configures an isolated Ninja build in
-`build-win32-ninja`; later focused builds avoid the roughly nine-second
-Visual Studio solution scan even when nothing needs relinking. The
-plan itself is cached against the changed files, source/test/tool metadata,
-project configuration and verifier revision; the resulting evidence is cached
-against the artifact and original-executable hashes. A normal run rebuilds the
-user-facing executable together with the selected focused targets, so a green
-receipt cannot point at stale product code. `--fast-no-product` is available
-only as an explicit local shortcut and is not valid handoff evidence. The
-verifier's own hash is part of the evidence key, so a change to acceptance
-logic invalidates old passing receipts.
+dependencies to their consumers, and builds only selected test/probe targets
+unless the release profile requests the actual product. On first use it
+configures an isolated Ninja build in `build-win32-ninja`; later focused builds
+avoid the roughly nine-second Visual Studio solution scan. An up-to-date Ninja
+tree is checked with a dry run, so the verifier does not pay the MSVC
+environment startup cost merely to discover there is nothing to relink. The
+plan is cached against the changed files, source/test/tool metadata, project
+configuration and verifier revision; evidence is cached against artifact and
+original-executable hashes. The verifier's own hash is part of the evidence
+key, so a change to acceptance logic invalidates old passing receipts.
 The runner resolves zero-context Git hunks to the exact implementation bodies
 they overlap. A one-function edit therefore selects only probes that call that
-function, not every readable implementation in the same translation unit. The
-JSON receipt records the exact names in `changedFunctions` and the resulting
-suites in `symbolMappedSources`. Changes outside a known function body, such as
-class layout, macros, includes or file-scope data, deliberately use the safer
-whole-source fallback and are listed in `structuralFallbackFiles`. A source
-with neither a same-name suite nor any behaviour consumer still fails as
-uncovered instead of silently triggering a full run.
+function, not every readable implementation in the same translation unit.
+Function names present in the private prose manifest are resolved against only
+the changed translation unit, avoiding a whole-tree symbol scan. An
+include-only hunk retains the symbols owned by that source instead of forcing
+the structural fallback. The JSON receipt records the exact names in
+`changedFunctions` and the resulting suites in `symbolMappedSources`. Changes
+outside a known function body, such as class layout, macros or file-scope data,
+deliberately use the safer whole-source fallback and are listed in
+`structuralFallbackFiles`. A source with neither a same-name suite nor any
+behaviour consumer still fails as uncovered instead of silently triggering a
+full run.
 If that mapping reaches an omnibus runner that supports address selection, the
 runner reads the source's native addresses from the translation ledger and
 passes only the matching vectors. `filteredDifferentials` records the exact
@@ -319,8 +332,9 @@ already-covered stages.
 | Gate | Use it for | Typical feedback time |
 | --- | --- | --- |
 | `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.6 seconds on the current host |
-| `verify_affected.py` cold plan | First affected-file mapping for a new source tree | about 0.8 seconds on the current host |
-| `verify_affected.py` uncached | Source, probe or focused differential changes | roughly 10-45 seconds, dominated by incremental compilation |
+| Function gate, unchanged targets | One-function edit with an exact address | about 1.5 seconds on the current host |
+| Function/group gate, changed targets | Focused incremental compilation | normally 3-25 seconds |
+| `--release` product gate | Product launcher/host DLL handoff | stage boundary only |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
 | Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | roughly 2 minutes, reused by later gates |
 | `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 17 seconds from an attack checkpoint on the current host |

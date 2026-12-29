@@ -113,6 +113,33 @@ int second_name(int value) {
         self.assertEqual(exact, {})
         self.assertEqual(structural, {'sample.cpp'})
 
+    def test_include_only_hunk_keeps_exact_owned_symbols(self):
+        previous = '''#include <cstdint>
+int first_name() { return 1; }
+'''
+        current = previous.replace(
+            '#include <cstdint>\n',
+            '#include <cstdint>\n#include <cstring>\n')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'sample.cpp').write_text(current, encoding='utf-8')
+            hunks = [
+                verifier.DiffHunk(1, 0, 2, 1, ('#include <cstring>',)),
+                verifier.DiffHunk(2, 1, 3, 1),
+            ]
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value={'sample.cpp': {'first_name'}}), \
+                    mock.patch.object(
+                        verifier, 'git_diff_hunks', return_value=hunks), \
+                    mock.patch.object(
+                        verifier, 'git_text', return_value=previous):
+                exact, structural = verifier.exact_changed_symbols(
+                    ['sample.cpp'])
+        self.assertEqual(exact, {'sample.cpp': {'first_name'}})
+        self.assertEqual(structural, set())
+
     def test_selected_same_name_suite_covers_structural_fallback(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -206,6 +233,36 @@ int second_name(int value) {
                 encoding='utf-8')
             with mock.patch.object(verifier, 'ROOT', root):
                 addresses = verifier.translated_addresses_by_behaviour()
+        self.assertEqual(addresses, {'dispatch_exact': {'0x004109ef'}})
+
+    def test_prose_name_maps_to_unique_source_and_address(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'translations').mkdir()
+            (root / 'reference' / 'manifests').mkdir(parents=True)
+            (root / 'src' / 'native').mkdir(parents=True)
+            (root / 'translations' / 'implementations.tsv').write_text(
+                'implementation\tstate\tsource\tbehaviour\n',
+                encoding='utf-8')
+            (root / 'reference' / 'manifests' /
+             'translation-ledger.tsv').write_text(
+                'address\tstate\tsource\tbehaviour\n'
+                '0x004109EF\tdifferential-verified\tsrc/native/sample.cpp\t'
+                'Dispatch exactly\n',
+                encoding='utf-8')
+            (root / 'reference' / 'manifests' /
+             'function-prose-names.tsv').write_text(
+                'address\tname\tprovenance\n'
+                '0X004109EF\tdispatch_exact\tnative-comment\n',
+                encoding='utf-8')
+            (root / 'src' / 'native' / 'sample.cpp').write_text(
+                'int dispatch_exact() { return 1; }\n',
+                encoding='utf-8')
+            with mock.patch.object(verifier, 'ROOT', root):
+                symbols = verifier.behavior_symbols_by_source()
+                addresses = verifier.translated_addresses_by_behaviour()
+        self.assertEqual(
+            symbols, {'src/native/sample.cpp': {'dispatch_exact'}})
         self.assertEqual(addresses, {'dispatch_exact': {'0x004109ef'}})
 
 
