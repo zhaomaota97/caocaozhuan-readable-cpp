@@ -36,7 +36,7 @@ NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
 CACHE_SCHEMA = 9
 PLAN_CACHE_SCHEMA = 5
 SUITE_INDEX_SCHEMA = 2
-FILE_RECEIPT_SCHEMA = 1
+FILE_RECEIPT_SCHEMA = 2
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -1272,11 +1272,10 @@ def file_receipt_eligible(
 
 
 def file_receipt_key(
-    relative: str, build: Path, native_executable: Path, head: str
+    relative: str, build: Path, native_executable: Path
 ) -> str:
     digest = hashlib.sha256()
     digest.update(f'receipt-schema:{FILE_RECEIPT_SCHEMA}\0'.encode())
-    digest.update(f'head:{head}\0'.encode())
     digest.update(f'source:{relative}\0'.encode())
     source = ROOT / relative
     if source.is_file():
@@ -1305,9 +1304,8 @@ def file_receipt_hit(
     relative: str,
     build: Path,
     native_executable: Path,
-    head: str,
 ) -> dict[str, object] | None:
-    key = file_receipt_key(relative, build, native_executable, head)
+    key = file_receipt_key(relative, build, native_executable)
     path = file_receipt_path(relative, build, key)
     if not path.is_file():
         return None
@@ -1317,7 +1315,6 @@ def file_receipt_hit(
             receipt.get('receiptSchema') != FILE_RECEIPT_SCHEMA
             or receipt.get('key') != key
             or receipt.get('source') != relative
-            or receipt.get('head') != head
         ):
             return None
         plan = plan_from_document(receipt['plan'])
@@ -1331,8 +1328,22 @@ def file_receipt_hit(
         return None
     if not isinstance(evidence, list):
         return None
+    artifact_hashes = receipt.get('artifactHashes')
+    input_hashes = receipt.get('inputHashes')
+    if not isinstance(artifact_hashes, dict) or not isinstance(
+        input_hashes, dict
+    ):
+        return None
     for artifact in artifact_paths(plan, build, False):
         if not artifact.is_file():
+            return None
+        artifact_key = artifact.resolve().as_posix()
+        if artifact_hashes.get(artifact_key) != file_sha256(artifact):
+            return None
+    for input_path, expected_hash in input_hashes.items():
+        path = ROOT / str(input_path)
+        actual_hash = file_sha256(path) if path.is_file() else '<missing>'
+        if expected_hash != actual_hash:
             return None
     for relative_evidence in evidence:
         if not (ROOT / str(relative_evidence)).is_file():
@@ -1350,7 +1361,7 @@ def write_file_receipts(
     differential_evidence: list[str],
 ) -> None:
     for relative in files:
-        key = file_receipt_key(relative, build, native_executable, head)
+        key = file_receipt_key(relative, build, native_executable)
         path = file_receipt_path(relative, build, key)
         path.parent.mkdir(parents=True, exist_ok=True)
         per_file_plan = Plan(
@@ -1375,6 +1386,26 @@ def write_file_receipts(
             differential_addresses=plan.differential_addresses,
             full_differentials=plan.full_differentials,
         )
+        artifact_hashes = {
+            path.resolve().as_posix(): file_sha256(path)
+            for path in artifact_paths(per_file_plan, build, False)
+            if path.is_file()
+        }
+        input_paths = set(per_file_plan.relevant_files)
+        input_paths.add('CMakeLists.txt')
+        input_paths.update(
+            path.relative_to(ROOT).as_posix()
+            for path in per_file_plan.differentials
+            if path.is_relative_to(ROOT)
+        )
+        input_hashes = {
+            relative: (
+                file_sha256(ROOT / relative)
+                if (ROOT / relative).is_file()
+                else '<missing>'
+            )
+            for relative in sorted(input_paths)
+        }
         receipt = {
             'receiptSchema': FILE_RECEIPT_SCHEMA,
             'key': key,
@@ -1383,6 +1414,8 @@ def write_file_receipts(
             'plan': plan_to_document(per_file_plan),
             'summary': summary,
             'differentialEvidence': differential_evidence,
+            'artifactHashes': artifact_hashes,
+            'inputHashes': input_hashes,
         }
         path.write_text(
             json.dumps(receipt, indent=2) + '\n', encoding='utf-8'
@@ -1855,7 +1888,6 @@ def main() -> int:
                 relative,
                 build_for_receipts,
                 executable_for_receipts,
-                receipt_head,
             )
             if receipt is not None:
                 receipt_hits[relative] = receipt

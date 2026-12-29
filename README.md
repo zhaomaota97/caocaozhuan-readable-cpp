@@ -286,8 +286,11 @@ tree is checked with a dry run, so the verifier does not pay the MSVC
 environment startup cost merely to discover there is nothing to relink. The
 plan is cached against the changed files, source/test/tool metadata, project
 configuration and verifier revision; evidence is cached against artifact and
-original-executable hashes. The verifier's own hash is part of the evidence
-key, so a change to acceptance logic invalidates old passing receipts.
+original-executable hashes. Per-source receipts are content-addressed rather
+than commit-addressed: they survive a new commit when the source, dependencies,
+built test/probe artifacts and native executable are byte-identical. The
+verifier's own hash is part of the evidence key, so a change to acceptance
+logic invalidates old passing receipts.
 The runner resolves zero-context Git hunks to the exact implementation bodies
 they overlap. A one-function edit therefore selects only probes that call that
 function, not every readable implementation in the same translation unit.

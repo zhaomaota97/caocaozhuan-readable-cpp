@@ -38,7 +38,7 @@ class VerifyAffectedTest(unittest.TestCase):
             self.assertEqual(
                 verifier.release_directory(build), build / 'Release')
 
-    def test_file_receipts_are_scoped_to_source_content_and_head(self):
+    def test_file_receipts_are_content_addressed_across_commits(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             relative = 'src/native/sample.cpp'
@@ -63,14 +63,18 @@ class VerifyAffectedTest(unittest.TestCase):
                 verifier.write_file_receipts(
                     [relative], build, native, 'head-a', plan, summary, [])
                 receipt = verifier.file_receipt_hit(
-                    relative, build, native, 'head-a')
+                    relative, build, native)
                 self.assertIsNotNone(receipt)
+                self.assertIsNotNone(verifier.file_receipt_hit(
+                    relative, build, native))
+                (build / 'sample_test.exe').write_bytes(b'changed-binary')
                 self.assertIsNone(verifier.file_receipt_hit(
-                    relative, build, native, 'head-b'))
+                    relative, build, native))
+                (build / 'sample_test.exe').write_bytes(b'binary')
                 source.write_text(
                     'int sample() { return 2; }\n', encoding='utf-8')
                 self.assertIsNone(verifier.file_receipt_hit(
-                    relative, build, native, 'head-a'))
+                    relative, build, native))
 
     def test_file_receipts_require_their_test_artifact(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -92,10 +96,16 @@ class VerifyAffectedTest(unittest.TestCase):
                     [relative], build, native, 'head-a', plan,
                     {'pass': True}, [])
                 self.assertIsNone(verifier.file_receipt_hit(
-                    relative, build, native, 'head-a'))
+                    relative, build, native))
                 (build / 'sample_test.exe').write_bytes(b'binary')
+                verifier.write_file_receipts(
+                    [relative], build, native, 'head-a', plan,
+                    {'pass': True}, [])
                 self.assertIsNotNone(verifier.file_receipt_hit(
-                    relative, build, native, 'head-a'))
+                    relative, build, native))
+                (build / 'sample_test.exe').write_bytes(b'changed-binary')
+                self.assertIsNone(verifier.file_receipt_hit(
+                    relative, build, native))
 
     def test_file_receipt_scope_is_auto_source_only(self):
         with tempfile.TemporaryDirectory() as temporary:
