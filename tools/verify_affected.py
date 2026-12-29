@@ -37,6 +37,7 @@ CACHE_SCHEMA = 9
 PLAN_CACHE_SCHEMA = 5
 SUITE_INDEX_SCHEMA = 2
 FILE_RECEIPT_SCHEMA = 2
+CODE_AUDIT_CACHE_SCHEMA = 1
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -77,12 +78,60 @@ _ABSOLUTE_NATIVE_BRANCH = re.compile(
 )
 
 
-def audit_code_only_reentry() -> None:
+def audit_code_only_reentry(cache_path: Path | None = None) -> dict[str, int]:
+    """Audit source files, reusing results for byte-identical files.
+
+    The audit is intentionally source-wide, but its expensive regular
+    expressions only need to run when a file's contents change.  The cache is
+    written only after a complete successful audit, so a cached file is always
+    known to have passed this exact audit schema.
+    """
+    previous: dict[str, dict[str, object]] = {}
+    if cache_path is not None and cache_path.is_file():
+        try:
+            document = json.loads(cache_path.read_text(encoding='utf-8'))
+            if (
+                document.get('schemaVersion') == CODE_AUDIT_CACHE_SCHEMA
+                and document.get('audit') == 'code-only-reentry'
+            ):
+                previous = {
+                    str(entry['path']): dict(entry)
+                    for entry in document.get('files', [])
+                    if isinstance(entry, dict) and entry.get('path')
+                }
+        except (OSError, TypeError, ValueError, json.JSONDecodeError):
+            previous = {}
+
     issues: list[str] = []
+    current: list[dict[str, object]] = []
+    scanned = 0
+    reused = 0
     for path in sorted((ROOT / 'src').rglob('*')):
         if path.suffix.lower() not in CODE_SUFFIXES or not path.is_file():
             continue
-        source = path.read_text(encoding='utf-8', errors='replace')
+        relative = path.relative_to(ROOT).as_posix()
+        status = path.stat()
+        prior = previous.get(relative)
+        if (
+            prior is not None
+            and prior.get('size') == status.st_size
+            and prior.get('mtime') == status.st_mtime_ns
+            and isinstance(prior.get('sha256'), str)
+        ):
+            current.append(prior)
+            reused += 1
+            continue
+
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        current.append({
+            'path': relative,
+            'size': status.st_size,
+            'mtime': status.st_mtime_ns,
+            'sha256': digest,
+        })
+        scanned += 1
+        source = data.decode('utf-8', errors='replace')
         for match in _ABSOLUTE_NATIVE_MOVE.finditer(source):
             register = match.group(1)
             tail = source[match.end():match.end() + 512]
@@ -108,6 +157,27 @@ def audit_code_only_reentry() -> None:
         raise RuntimeError(
             'code-only re-entry audit failed:\n' + '\n'.join(issues)
         )
+    if cache_path is not None:
+        try:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = cache_path.with_suffix(cache_path.suffix + '.tmp')
+            temporary.write_text(
+                json.dumps(
+                    {
+                        'schemaVersion': CODE_AUDIT_CACHE_SCHEMA,
+                        'audit': 'code-only-reentry',
+                        'files': current,
+                    },
+                    indent=2,
+                ) + '\n',
+                encoding='utf-8',
+            )
+            temporary.replace(cache_path)
+        except OSError:
+            # A cache write failure cannot turn a successful audit into a
+            # failed verification.
+            pass
+    return {'files': len(current), 'reused': reused, 'scanned': scanned}
 
 
 def plan_cache_key(files: list[str]) -> str:
@@ -1980,9 +2050,11 @@ def main() -> int:
         "plan": round(time.monotonic() - plan_started, 3),
         "planCacheHit": plan_cache_hit,
     }
+    code_audit_stats: dict[str, int] | None = None
     if not plan_cache_hit:
         audit_started = time.monotonic()
-        audit_code_only_reentry()
+        audit_cache = build / '.affected-code-audit.json'
+        code_audit_stats = audit_code_only_reentry(audit_cache)
         phase_seconds["codeAudit"] = round(
             time.monotonic() - audit_started, 3
         )
@@ -2204,6 +2276,7 @@ def main() -> int:
         "uncoveredSourceChanges": plan.uncovered,
         "elapsedSeconds": elapsed_seconds,
         "phaseSeconds": phase_seconds,
+        "codeAudit": code_audit_stats,
         "feedbackBudgetSeconds": (
             3.0 if profile == "function" else 30.0 if profile == "group" else None
         ),
