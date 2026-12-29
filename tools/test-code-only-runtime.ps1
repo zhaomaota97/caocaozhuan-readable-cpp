@@ -2220,15 +2220,25 @@ try {
         $unitActionEndBefore = Get-CumulativeTraceMatchCount `
             -TraceText $actionTraceBefore -Pattern $unitActionEndPattern `
             -Key ('unit-action-end-{0}' -f [int] $Unit)
-        $position = ((10 -band 0xffff) -shl 16) -bor
-            (40 -band 0xffff)
+        $actionDialogHandle = Get-PlaythroughActionDialogHandle `
+            -TimeoutMilliseconds 3000
+        if ($actionDialogHandle -eq 0) {
+            throw 'playthrough attack action found no visible 0x117 menu'
+        }
+        # Resource 0x117 defines Attack as command 0x0507. The rows are
+        # owner-drawn and use dialog units, so a client-pixel coordinate can
+        # silently hit a different row after the menu is repositioned or the
+        # window DPI changes. Exercise the same WM_COMMAND route as a real
+        # button notification; owner-draw hit testing has its own fast
+        # differential gate.
         $lines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
-            -ControlId 1287 `
-            -WindowMatchControlId 1287 `
-            -LParam $position `
-            -LeftClick `
+            -WindowHandle $actionDialogHandle `
+            -ControlId 0 `
+            -Message 0x0111 `
+            -WParam 0x0507 `
+            -LParam 0 `
             -Post `
             -Activate)
         if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
