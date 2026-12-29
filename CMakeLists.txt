@@ -10748,6 +10748,21 @@ if(BUILD_TESTING)
   target_include_directories(campaign_transition_tiles_probe
     PRIVATE tests/support)
 
+  # Millisecond-to-low-seconds regression set for ordinary translation work.
+  # End-to-end playthroughs remain separate fixture/integration gates.
+  set_tests_properties(
+    action_path_search
+    unit_occupancy_marker
+    active_battle_round
+    battle_side_round
+    action_neighbor_occupancy
+    battle_phase_process
+    settings_mode_command
+    dialog_tracking_procedures
+    action_dialog_commands
+    small_forwarder_variants
+    PROPERTIES LABELS core-fast)
+
   if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     # Formatted string arguments are native 32-bit addresses.
     add_executable(character_output_test tests/character_output_test.cpp)
