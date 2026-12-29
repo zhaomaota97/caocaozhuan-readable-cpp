@@ -835,13 +835,20 @@ def runner_supported_addresses(runner: Path) -> set[str]:
         return set()
     with vector.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
-        if not reader.fieldnames or "address" not in reader.fieldnames:
+        address_field = next(
+            (
+                field for field in ("address", "operation")
+                if reader.fieldnames and field in reader.fieldnames
+            ),
+            None,
+        )
+        if address_field is None:
             _RUNNER_ADDRESSES[runner] = set()
             return set()
         addresses = {
-            row["address"].strip().lower()
+            row[address_field].strip().lower()
             for row in reader
-            if row.get("address", "").strip()
+            if row.get(address_field, "").strip()
         }
     _RUNNER_ADDRESSES[runner] = addresses
     return addresses

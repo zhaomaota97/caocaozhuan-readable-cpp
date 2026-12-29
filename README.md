@@ -291,6 +291,13 @@ than commit-addressed: they survive a new commit when the source, dependencies,
 built test/probe artifacts and native executable are byte-identical. The
 verifier's own hash is part of the evidence key, so a change to acceptance
 logic invalidates old passing receipts.
+Native differential runners may cache their native rows independently of the
+C++ probe. The cache key includes the reference executable hash, runner hash,
+working directory and the exact vector payload; every accepted candidate still
+runs the C++ probe and every row is compared again. For the 69-vector
+small-forwarder suite this reduced a repeated differential from about 2.6
+seconds to about 0.18 seconds on the current host. Use
+`--no-native-cache` when validating the native capture mechanism itself.
 The runner resolves zero-context Git hunks to the exact implementation bodies
 they overlap. A one-function edit therefore selects only probes that call that
 function, not every readable implementation in the same translation unit.

@@ -891,6 +891,9 @@ if(BUILD_TESTING)
     add_test(NAME affected_verifier
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/affected_verifier_test.py)
+    add_test(NAME small_forwarder_native_cache
+      COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/small_forwarder_native_cache_test.py)
     add_test(NAME readable_identifiers
       COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_readable_identifiers.py)

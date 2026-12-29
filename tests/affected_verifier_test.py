@@ -318,6 +318,27 @@ int first_name() { return 1; }
             {'sequence_runtime': ['0x004109ef']})
         self.assertNotIn('sequence_runtime', plan.full_differentials)
 
+    def test_runner_address_selector_accepts_operation_vectors(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runner = root / 'tools' / 'run_sample_differential.py'
+            runner.parent.mkdir(parents=True)
+            runner.write_text(
+                'DEFAULT_VECTORS = ROOT / "tests" / "vectors" / '
+                '"sample.tsv"' + chr(10) + '# supports --address' + chr(10),
+                encoding='utf-8')
+            vectors = root / 'tests' / 'vectors' / 'sample.tsv'
+            vectors.parent.mkdir(parents=True)
+            vectors.write_text(
+                'case' + chr(9) + 'operation' + chr(10) +
+                'first' + chr(9) + '0x004109EF' + chr(10),
+                encoding='utf-8')
+            verifier._RUNNER_ADDRESSES.clear()
+            with mock.patch.object(verifier, 'ROOT', root):
+                addresses = verifier.runner_supported_addresses(runner)
+            verifier._RUNNER_ADDRESSES.clear()
+        self.assertEqual(addresses, {'0x004109ef'})
+
     def test_behaviour_join_maps_implementation_to_native_address(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -3,13 +3,20 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import subprocess
+import tempfile
 import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VECTORS = ROOT / "tests" / "vectors" / "small_forwarder_variants.tsv"
 REFERENCE_MODULES = ROOT / "reference" / "manifests" / "reference-modules.json"
+DEFAULT_NATIVE_CACHE = (
+    ROOT / 'build-win32' / '.native-differential-cache' /
+    'small-forwarder-variants'
+)
+NATIVE_CACHE_SCHEMA = 1
 PROCEDURES = (
     0x0040E2F0, 0x00472E70, 0x00419167, 0x0041921F,
     0x0041927D, 0x0045B910, 0x0040BED8, 0x0045418F,
@@ -1150,6 +1157,73 @@ def load_vectors(path):
   return vectors
 
 
+def normalize_address(value):
+  number = value if isinstance(value, int) else int(value, 0)
+  return f'0x{number:08x}'
+
+
+def select_vectors(vectors, addresses):
+  selected = {normalize_address(value) for value in addresses or []}
+  if not selected:
+    return vectors
+  return [
+      vector for vector in vectors
+      if normalize_address(vector['operation']) in selected
+  ]
+
+
+def native_snapshot_key(vectors, executable_digest, working_directory):
+  payload = {
+      'schema': NATIVE_CACHE_SCHEMA,
+      'nativeImageSha256': executable_digest,
+      'runnerSha256': sha256(Path(__file__)),
+      'workingDirectory': str(working_directory.resolve()).lower(),
+      'vectors': vectors,
+  }
+  return hashlib.sha256(json.dumps(
+      payload, sort_keys=True, separators=(',', ':')).encode('utf-8')
+  ).hexdigest()
+
+
+def load_native_snapshot(path, key):
+  try:
+    document = json.loads(path.read_text(encoding='utf-8'))
+  except (OSError, json.JSONDecodeError):
+    return None
+  if (document.get('schemaVersion') != NATIVE_CACHE_SCHEMA or
+      document.get('key') != key):
+    return None
+  rows = document.get('rows')
+  if not isinstance(rows, list) or not all(
+      isinstance(row, str) for row in rows):
+    return None
+  return rows
+
+
+def store_native_snapshot(path, key, executable_digest, rows):
+  path.parent.mkdir(parents=True, exist_ok=True)
+  document = {
+      'schemaVersion': NATIVE_CACHE_SCHEMA,
+      'key': key,
+      'nativeImageSha256': executable_digest,
+      'rowCount': len(rows),
+      'rows': rows,
+  }
+  temporary = None
+  try:
+    with tempfile.NamedTemporaryFile(
+        mode='w', encoding='utf-8', newline='\n',
+        prefix=path.stem + '-', suffix='.tmp', dir=path.parent,
+        delete=False) as stream:
+      temporary = Path(stream.name)
+      json.dump(document, stream, indent=2)
+      stream.write('\n')
+    os.replace(temporary, path)
+  finally:
+    if temporary is not None and temporary.exists():
+      temporary.unlink()
+
+
 def run_native(vectors, executable, working_directory):
   try:
     import frida
@@ -1205,21 +1279,52 @@ def main():
   parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
   parser.add_argument("--suite", default="small-forwarder-variants")
   parser.add_argument("--output", type=Path)
+  parser.add_argument(
+      '--native-cache-dir', type=Path, default=DEFAULT_NATIVE_CACHE)
+  parser.add_argument('--no-native-cache', action='store_true')
+  parser.add_argument(
+      '--address', action='append', default=[],
+      help='run only vectors for this exact native entry address')
   args = parser.parse_args()
 
   executable = args.exe.resolve()
   working_directory = (args.working_directory or executable.parent).resolve()
   probe = args.cxx_probe.resolve()
-  vectors = load_vectors(args.vectors.resolve())
+  all_vectors = load_vectors(args.vectors.resolve())
+  vectors = select_vectors(all_vectors, args.address)
+  if not vectors:
+    raise ValueError('no vectors matched the requested address selector')
   digest = sha256(executable)
   if digest != reference_digest():
     raise ValueError("Ekd5.exe digest does not match the reference manifest")
 
-  native_rows = run_native(vectors, executable, working_directory)
+  native_cache_key = native_snapshot_key(
+      vectors, digest, working_directory)
+  native_cache_path = args.native_cache_dir.resolve() / (
+      native_cache_key + '.json')
+  native_rows = None
+  if not args.no_native_cache:
+    native_rows = load_native_snapshot(native_cache_path, native_cache_key)
+  native_cache_hit = native_rows is not None
+  if native_rows is None:
+    native_rows = run_native(vectors, executable, working_directory)
+    if not args.no_native_cache:
+      store_native_snapshot(
+          native_cache_path, native_cache_key, digest, native_rows)
   completed = subprocess.run(
       [str(probe), str(args.vectors.resolve())], check=True,
       capture_output=True, text=True, encoding="utf-8")
   cxx_rows = completed.stdout.splitlines()
+  if len(cxx_rows) != len(all_vectors):
+    raise RuntimeError(
+        f'C++ row count mismatch: probe={len(cxx_rows)} '
+        f'vectors={len(all_vectors)}')
+  if args.address:
+    selected = {normalize_address(value) for value in args.address}
+    cxx_rows = [
+        row for vector, row in zip(all_vectors, cxx_rows)
+        if normalize_address(vector['operation']) in selected
+    ]
   if cxx_rows != native_rows:
     for index, (actual, expected) in enumerate(zip(cxx_rows, native_rows)):
       if actual != expected:
@@ -1235,6 +1340,11 @@ def main():
   output_digest = hashlib.sha256(
       ("\n".join(cxx_rows) + "\n").encode("utf-8")).hexdigest()
   report = {
+      'nativeCacheHit': native_cache_hit,
+      'nativeCacheKey': (
+          native_cache_key if not args.no_native_cache else None),
+      'addressSelectors': [
+          normalize_address(value) for value in args.address],
       "schemaVersion": 1,
       "suite": args.suite,
       "nativeImage": "Ekd5.exe",
