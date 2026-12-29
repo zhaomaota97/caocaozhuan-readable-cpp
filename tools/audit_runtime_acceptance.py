@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERIFICATION = ROOT / "verification"
 
 
+SCENARIO_COUNT = 58
+
+
 def digest(path: Path) -> str:
     result = hashlib.sha256()
     with path.open("rb") as stream:
@@ -85,16 +88,27 @@ def exercise(evidence_name: str, directory: Path) -> dict[str, Any]:
     return load_evidence(directory, evidence_name).get("exercise", {})
 
 
+def terminal_is_accepted(playthrough: dict[str, Any]) -> bool:
+    terminal_state = playthrough.get('terminalState')
+    terminal_event = playthrough.get('terminalEvent')
+    return (terminal_state == 5 and terminal_event == 'state-five-return') or (
+        terminal_state == 2
+        and terminal_event == 'return'
+        and playthrough.get('postEncounterCompleted') is True
+    )
+
+
 def playthrough_specifications(
     directory: Path,
 ) -> tuple[
     dict[str, tuple[str, list[tuple[bool, str]]]],
     dict[str, list[str]],
+    dict[int, str],
 ]:
     """Return full-playthrough gates found in the evidence set."""
     specifications = {}
     failures = {}
-    scenarios = {}
+    scenarios: dict[int, str] = {}
     for path in sorted(directory.glob("*playthrough-runtime.json")):
         try:
             evidence = load_evidence(directory, path.name)
@@ -102,7 +116,11 @@ def playthrough_specifications(
             if not isinstance(playthrough, dict):
                 raise ValueError("playthrough object is missing")
             scenario = playthrough.get("scenario")
-            if not isinstance(scenario, int) or scenario < 0 or scenario >= 58:
+            if (
+                not isinstance(scenario, int)
+                or scenario < 0
+                or scenario >= SCENARIO_COUNT
+            ):
                 raise ValueError("playthrough scenario index is invalid")
         except (OSError, ValueError, json.JSONDecodeError) as error:
             failures[path.name] = [str(error)]
@@ -156,7 +174,68 @@ def playthrough_specifications(
             ),
         ])
         specifications[f"playthrough-scenario-{scenario}"] = (path.name, predicates)
-    return specifications, failures
+    return specifications, failures, scenarios
+
+
+def scenario_coverage(
+    directory: Path,
+    scenario_files: dict[int, str],
+    gates: dict[str, Any],
+) -> tuple[list[dict[str, Any]], dict[str, list[int]]]:
+    rows: list[dict[str, Any]] = []
+    missing: list[int] = []
+    invalid: list[int] = []
+    failed: list[int] = []
+    for scenario in range(SCENARIO_COUNT):
+        name = scenario_files.get(scenario)
+        gate = gates.get(f'playthrough-scenario-{scenario}', {})
+        if name is None:
+            missing.append(scenario)
+            rows.append({
+                'scenario': scenario,
+                'state': 'missing',
+                'evidence': None,
+                'gatePass': False,
+            })
+            continue
+        try:
+            evidence = load_evidence(directory, name)
+            playthrough = evidence.get('playthrough', {})
+            exercise_value = evidence.get('exercise', {})
+            state = 'verified' if gate.get('pass') is True else 'failed'
+            rows.append({
+                'scenario': scenario,
+                'state': state,
+                'evidence': name,
+                'gatePass': state == 'verified',
+                'story': exercise_value.get('story') is True,
+                'battle': exercise_value.get('playthrough') is True,
+                'terminal': terminal_is_accepted(playthrough),
+                'realAttack': (
+                    isinstance(playthrough.get('attackCount'), int)
+                    and playthrough['attackCount'] >= 1
+                ),
+                'playerAction': (
+                    isinstance(playthrough.get('playerActions'), int)
+                    and playthrough['playerActions'] >= 1
+                ),
+                'objectives': playthrough.get('objectivesSatisfied') is True,
+            })
+            if state == 'failed':
+                failed.append(scenario)
+        except (OSError, ValueError, json.JSONDecodeError):
+            invalid.append(scenario)
+            rows.append({
+                'scenario': scenario,
+                'state': 'invalid',
+                'evidence': name,
+                'gatePass': False,
+            })
+    return rows, {
+        'missing': missing,
+        'invalid': invalid,
+        'failed': failed,
+    }
 
 
 def main() -> int:
@@ -272,7 +351,7 @@ def main() -> int:
             ],
         )
 
-    playthrough_gates, playthrough_failures = playthrough_specifications(
+    playthrough_gates, playthrough_failures, scenario_files = playthrough_specifications(
         verification
     )
     specifications.update(playthrough_gates)
@@ -328,7 +407,23 @@ def main() -> int:
                 f"expected 58 HM stage maps, found {len(stage_maps)}"
             )
 
+    scenarios, scenario_summary = scenario_coverage(
+        verification, scenario_files, gates
+    )
     report = {
+        'coverage': {
+            'scenarioCount': SCENARIO_COUNT,
+            'verifiedScenarioCount': sum(
+                row['state'] == 'verified' for row in scenarios
+            ),
+            'missingScenarioCount': len(scenario_summary['missing']),
+            'invalidScenarioCount': len(scenario_summary['invalid']),
+            'failedScenarioCount': len(scenario_summary['failed']),
+            'missingScenarios': scenario_summary['missing'],
+            'invalidScenarios': scenario_summary['invalid'],
+            'failedScenarios': scenario_summary['failed'],
+            'scenarios': scenarios,
+        },
         "schemaVersion": 1,
         "suite": "runtime-acceptance-audit",
         "baseRuntimeGatesPass": not failures,
@@ -369,7 +464,7 @@ def main() -> int:
             "completionClaim": all(
                 gates.get(f"playthrough-scenario-{scenario}", {}).get("pass")
                 is True
-                for scenario in range(58)
+                for scenario in range(SCENARIO_COUNT)
             ),
             "remainingScope": "complete story, objectives, battle AI, rendering, audio and transitions for every stage",
         },

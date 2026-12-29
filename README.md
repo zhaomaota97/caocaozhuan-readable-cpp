@@ -295,6 +295,22 @@ the check instead of silently falling back to a full-suite run.
 Use the following acceptance ladder. Do not jump to a slower gate merely to
 feel more certain about an isolated change.
 
+Before selecting the next runtime fix, generate the stage matrix instead of
+starting a playthrough to discover coverage:
+
+```powershell
+python tools\audit_runtime_acceptance.py `
+  --native-directory 'C:\path\to\original\game' `
+  --output verification\acceptance-summary.json
+```
+
+The audit takes well under a second and always emits all 58 scenarios. Each
+row is `verified`, `failed`, `invalid` or `missing` and records whether story,
+terminal battle, a real attack, a player action and all objectives have
+independent evidence. Choose the smallest missing/failed boundary and create a
+reusable checkpoint for it; do not spend the matrix-generation time replaying
+already-covered stages.
+
 | Gate | Use it for | Typical feedback time |
 | --- | --- | --- |
 | `verify_affected.py` cache hit | Rechecking an unchanged affected slice | about 0.9 seconds on the current host |
