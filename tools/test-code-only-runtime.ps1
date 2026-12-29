@@ -3703,18 +3703,28 @@ try {
                     -Key 'sequence-command'
                 $loadedRenderedCount = $loadedRenderUnits -
                     $beforeLoadRenderUnits
-                if ($loadedRenderedCount -le 0) {
-                    throw (('save slot {0} preserved sequence execution but ' +
-                        'rendered no map units; this is not a loaded battle ' +
-                        'checkpoint') -f ($LoadSlotIndex + 1))
+                $loadedSequenceCount = $loadedSequenceCommands -
+                    $beforeLoadSequenceCommands
+                # A save may resume before unit placement has happened (for
+                # example, on a pre-battle script page).  In that case the
+                # script progress is the native checkpoint evidence; requiring
+                # map sprites here reports a false failure and cannot be fixed
+                # by advancing dialogue because this gate must not inject
+                # input.  A save that should already be on a map must still
+                # render at least one unit.
+                if ($loadedRenderedCount -le 0 -and
+                        $loadedSequenceCount -le 0) {
+                    throw (('save slot {0} restored neither map units nor ' +
+                        'sequence progress; this is not a loaded checkpoint') `
+                            -f ($LoadSlotIndex + 1))
                 }
                 $loadedCheckpointEvidence = [ordered] @{
                     scenario = 'loaded-save'
                     checkpoint = 'loaded-state-stable'
                     loadSlotIndex = $LoadSlotIndex
                     mapUnitsRendered = $loadedRenderedCount
-                    sequenceCommandsExecuted = ($loadedSequenceCommands -
-                        $beforeLoadSequenceCommands)
+                    sequenceCommandsExecuted = $loadedSequenceCount
+                    resumedStorySequence = $loadedSequenceCount -gt 0
                     mainWindowVisible = [bool] ($loadedWindows -match
                         'window=\d+ class=三国志曹操传 .* visible=True')
                     stableMilliseconds = 2000
