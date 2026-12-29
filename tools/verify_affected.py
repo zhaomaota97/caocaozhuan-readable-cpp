@@ -36,6 +36,7 @@ NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
 CACHE_SCHEMA = 9
 PLAN_CACHE_SCHEMA = 5
 SUITE_INDEX_SCHEMA = 2
+FILE_RECEIPT_SCHEMA = 1
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -1232,6 +1233,162 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def git_head() -> str:
+    return text(['git', 'rev-parse', 'HEAD']).strip()
+
+
+def file_receipt_sources(changed: list[str]) -> list[str]:
+    suffixes = {'.c', '.cc', '.cpp', '.cxx'}
+    return [
+        relative for relative in changed
+        if relative.startswith('src/')
+        and (ROOT / relative).suffix.lower() in suffixes
+        and (ROOT / relative).is_file()
+    ]
+
+
+def file_receipt_neutral(relative: str) -> bool:
+    if relative.startswith('verification/') or relative.startswith('docs/'):
+        return True
+    if not relative.startswith('tools/'):
+        return False
+    return (
+        re.fullmatch(r'tools/run_.+_differential\.py', relative) is None
+        and re.fullmatch(r'tools/.+_native\.js', relative) is None
+    )
+
+
+def file_receipt_eligible(
+    changed: list[str], requested_profile: str, no_cache: bool
+) -> bool:
+    sources = file_receipt_sources(changed)
+    if no_cache or requested_profile != 'auto' or len(sources) <= 1:
+        return False
+    source_set = set(sources)
+    return all(
+        relative in source_set or file_receipt_neutral(relative)
+        for relative in changed
+    )
+
+
+def file_receipt_key(
+    relative: str, build: Path, native_executable: Path, head: str
+) -> str:
+    digest = hashlib.sha256()
+    digest.update(f'receipt-schema:{FILE_RECEIPT_SCHEMA}\0'.encode())
+    digest.update(f'head:{head}\0'.encode())
+    digest.update(f'source:{relative}\0'.encode())
+    source = ROOT / relative
+    if source.is_file():
+        digest.update(file_sha256(source).encode('ascii'))
+    else:
+        digest.update(b'<deleted>')
+    digest.update(b'\0')
+    digest.update(b'verifier:' + file_sha256(Path(__file__)).encode() + b'\0')
+    digest.update(f'python:{sys.version}\0'.encode())
+    digest.update(f'platform:{sys.platform}\0'.encode())
+    for path in (build / 'CMakeCache.txt', native_executable):
+        digest.update(str(path).encode('utf-8') + b'\0')
+        if path.is_file():
+            digest.update(file_sha256(path).encode('ascii'))
+        else:
+            digest.update(b'<missing>')
+        digest.update(b'\0')
+    return digest.hexdigest()
+
+
+def file_receipt_path(relative: str, build: Path, key: str) -> Path:
+    return build / '.affected-file-receipts' / f'{key}.json'
+
+
+def file_receipt_hit(
+    relative: str,
+    build: Path,
+    native_executable: Path,
+    head: str,
+) -> dict[str, object] | None:
+    key = file_receipt_key(relative, build, native_executable, head)
+    path = file_receipt_path(relative, build, key)
+    if not path.is_file():
+        return None
+    try:
+        receipt = json.loads(path.read_text(encoding='utf-8'))
+        if (
+            receipt.get('receiptSchema') != FILE_RECEIPT_SCHEMA
+            or receipt.get('key') != key
+            or receipt.get('source') != relative
+            or receipt.get('head') != head
+        ):
+            return None
+        plan = plan_from_document(receipt['plan'])
+        summary = receipt['summary']
+        evidence = receipt.get('differentialEvidence', [])
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+    if plan.changed != [relative] or plan.uncovered:
+        return None
+    if not isinstance(summary, dict) or summary.get('pass') is not True:
+        return None
+    if not isinstance(evidence, list):
+        return None
+    for artifact in artifact_paths(plan, build, False):
+        if not artifact.is_file():
+            return None
+    for relative_evidence in evidence:
+        if not (ROOT / str(relative_evidence)).is_file():
+            return None
+    return receipt
+
+
+def write_file_receipts(
+    files: list[str],
+    build: Path,
+    native_executable: Path,
+    head: str,
+    plan: Plan,
+    summary: dict[str, object],
+    differential_evidence: list[str],
+) -> None:
+    for relative in files:
+        key = file_receipt_key(relative, build, native_executable, head)
+        path = file_receipt_path(relative, build, key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        per_file_plan = Plan(
+            changed=[relative],
+            tests=plan.tests,
+            probes=plan.probes,
+            differentials=plan.differentials,
+            build_targets=plan.build_targets,
+            relevant_files=plan.relevant_files,
+            uncovered=plan.uncovered,
+            non_product=plan.non_product,
+            symbol_mapped=plan.symbol_mapped,
+            changed_symbols={
+                source: symbols
+                for source, symbols in plan.changed_symbols.items()
+                if source == relative
+            },
+            structural_files=[
+                source for source in plan.structural_files
+                if source == relative
+            ],
+            differential_addresses=plan.differential_addresses,
+            full_differentials=plan.full_differentials,
+        )
+        receipt = {
+            'receiptSchema': FILE_RECEIPT_SCHEMA,
+            'key': key,
+            'source': relative,
+            'head': head,
+            'plan': plan_to_document(per_file_plan),
+            'summary': summary,
+            'differentialEvidence': differential_evidence,
+        }
+        path.write_text(
+            json.dumps(receipt, indent=2) + '\n', encoding='utf-8'
+        )
+
+
 def verification_key(
     plan: Plan,
     build: Path,
@@ -1676,7 +1833,75 @@ def main() -> int:
         default=ACCEPTANCE_BUILD / "affected-verification.json",
     )
     args = parser.parse_args()
+    started = time.monotonic()
     changed = changed_files(args.base, args.files)
+    all_changed = list(changed)
+    requested_profile = args.profile
+    receipt_files = (
+        file_receipt_sources(changed)
+        if file_receipt_eligible(changed, requested_profile, args.no_cache)
+        else []
+    )
+    receipt_head = git_head() if receipt_files else None
+    receipt_hits: dict[str, dict[str, object]] = {}
+    if receipt_head is not None:
+        build_for_receipts = args.build_directory.resolve()
+        native_for_receipts = args.native_directory.resolve()
+        executable_for_receipts = (
+            args.executable or native_for_receipts / 'Ekd5.exe'
+        ).resolve()
+        for relative in receipt_files:
+            receipt = file_receipt_hit(
+                relative,
+                build_for_receipts,
+                executable_for_receipts,
+                receipt_head,
+            )
+            if receipt is not None:
+                receipt_hits[relative] = receipt
+        changed = [
+            relative for relative in changed
+            if relative not in receipt_hits
+        ]
+    if receipt_hits:
+        print('file-receipt hits:', ', '.join(sorted(receipt_hits)))
+    if (
+        receipt_files
+        and len(receipt_hits) == len(receipt_files)
+        and set(receipt_files) == set(all_changed)
+    ):
+        cached_tests = sorted({
+            str(test)
+            for receipt in receipt_hits.values()
+            for test in receipt['plan'].get('tests', [])
+        })
+        cached_evidence = sorted({
+            str(evidence)
+            for receipt in receipt_hits.values()
+            for evidence in receipt.get('differentialEvidence', [])
+        })
+        summary = {
+            'schemaVersion': 6,
+            'suite': 'affected-change-verification',
+            'verificationProfile': 'auto',
+            'verificationMode': 'file-receipt-cache',
+            'changedFiles': all_changed,
+            'plannedFiles': [],
+            'fileReceiptHitFiles': sorted(receipt_hits),
+            'fileReceiptMissFiles': [],
+            'cachedTests': cached_tests,
+            'cachedDifferentialEvidence': cached_evidence,
+            'elapsedSeconds': round(time.monotonic() - started, 3),
+            'cacheHit': True,
+            'planCacheHit': False,
+            'pass': True,
+        }
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(
+            json.dumps(summary, indent=2) + '\n', encoding='utf-8'
+        )
+        print(json.dumps(summary, indent=2))
+        return 0
     changed_sources = [
         relative
         for relative in changed
@@ -1690,7 +1915,6 @@ def main() -> int:
     args.profile = profile
     args.build_product = profile == "release"
 
-    started = time.monotonic()
     plan_started = started
     build = args.build_directory.resolve()
     native = args.native_directory.resolve()
@@ -1956,6 +2180,30 @@ def main() -> int:
         "verificationKey": key,
         "pass": not plan.uncovered,
     }
+
+    summary['schemaVersion'] = 6
+    summary['changedFiles'] = all_changed
+    summary['plannedFiles'] = plan.changed
+    summary['fileReceiptHitFiles'] = sorted(receipt_hits)
+    summary['fileReceiptMissFiles'] = sorted(
+        relative for relative in receipt_files
+        if relative not in receipt_hits
+    )
+    if summary['pass'] and receipt_files and receipt_head is not None:
+        receipt_targets = [
+            relative for relative in receipt_files
+            if relative not in receipt_hits
+        ]
+        write_file_receipts(
+            receipt_targets,
+            build,
+            executable,
+            receipt_head,
+            plan,
+            summary,
+            differential_evidence,
+        )
+        summary['fileReceiptsWritten'] = receipt_targets
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

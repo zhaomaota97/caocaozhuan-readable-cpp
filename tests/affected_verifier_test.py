@@ -38,6 +38,100 @@ class VerifyAffectedTest(unittest.TestCase):
             self.assertEqual(
                 verifier.release_directory(build), build / 'Release')
 
+    def test_file_receipts_are_scoped_to_source_content_and_head(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            relative = 'src/native/sample.cpp'
+            source = root / relative
+            source.parent.mkdir(parents=True)
+            source.write_text(
+                'int sample() { return 1; }\n', encoding='utf-8')
+            build = root / 'build'
+            build.mkdir()
+            (build / 'CMakeCache.txt').write_text('cache\n', encoding='utf-8')
+            (build / 'sample_test.exe').write_bytes(b'binary')
+            native = root / 'Ekd5.exe'
+            native.write_bytes(b'native')
+            plan = verifier.Plan(
+                changed=[relative],
+                tests=['sample'],
+                probes=['sample_probe'],
+                build_targets=['sample_test'],
+            )
+            summary = {'pass': True}
+            with mock.patch.object(verifier, 'ROOT', root):
+                verifier.write_file_receipts(
+                    [relative], build, native, 'head-a', plan, summary, [])
+                receipt = verifier.file_receipt_hit(
+                    relative, build, native, 'head-a')
+                self.assertIsNotNone(receipt)
+                self.assertIsNone(verifier.file_receipt_hit(
+                    relative, build, native, 'head-b'))
+                source.write_text(
+                    'int sample() { return 2; }\n', encoding='utf-8')
+                self.assertIsNone(verifier.file_receipt_hit(
+                    relative, build, native, 'head-a'))
+
+    def test_file_receipts_require_their_test_artifact(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            relative = 'src/native/sample.cpp'
+            source = root / relative
+            source.parent.mkdir(parents=True)
+            source.write_text(
+                'int sample() { return 1; }\n', encoding='utf-8')
+            build = root / 'build'
+            build.mkdir()
+            (build / 'CMakeCache.txt').write_text('cache\n', encoding='utf-8')
+            native = root / 'Ekd5.exe'
+            native.write_bytes(b'native')
+            plan = verifier.Plan(
+                changed=[relative], build_targets=['sample_test'])
+            with mock.patch.object(verifier, 'ROOT', root):
+                verifier.write_file_receipts(
+                    [relative], build, native, 'head-a', plan,
+                    {'pass': True}, [])
+                self.assertIsNone(verifier.file_receipt_hit(
+                    relative, build, native, 'head-a'))
+                (build / 'sample_test.exe').write_bytes(b'binary')
+                self.assertIsNotNone(verifier.file_receipt_hit(
+                    relative, build, native, 'head-a'))
+
+    def test_file_receipt_scope_is_auto_source_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for relative in ('src/native/a.cpp', 'src/native/b.cpp'):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('\n', encoding='utf-8')
+            header = root / 'src/native/a.hpp'
+            header.write_text('\n', encoding='utf-8')
+            diagnostic = root / 'tools/inspect_original_ui.py'
+            diagnostic.parent.mkdir(parents=True)
+            diagnostic.write_text('\n', encoding='utf-8')
+            runner = root / 'tools/run_sample_differential.py'
+            runner.write_text('\n', encoding='utf-8')
+            with mock.patch.object(verifier, 'ROOT', root):
+                self.assertTrue(verifier.file_receipt_eligible(
+                    ['src/native/a.cpp', 'src/native/b.cpp'], 'auto', False))
+                self.assertTrue(verifier.file_receipt_eligible(
+                    ['src/native/a.cpp', 'src/native/b.cpp',
+                     'tools/inspect_original_ui.py'], 'auto', False))
+                self.assertEqual(
+                    verifier.file_receipt_sources(
+                        ['src/native/a.cpp', 'src/native/b.cpp',
+                         'tools/inspect_original_ui.py']),
+                    ['src/native/a.cpp', 'src/native/b.cpp'])
+                self.assertFalse(verifier.file_receipt_eligible(
+                    ['src/native/a.cpp', 'src/native/a.hpp'], 'auto', False))
+                self.assertFalse(verifier.file_receipt_eligible(
+                    ['src/native/a.cpp', 'src/native/b.cpp',
+                     'tools/run_sample_differential.py'], 'auto', False))
+                self.assertFalse(verifier.file_receipt_eligible(
+                    ['src/native/a.cpp', 'src/native/b.cpp'], 'release', False))
+                self.assertFalse(verifier.file_receipt_eligible(
+                    ['src/native/a.cpp', 'src/native/b.cpp'], 'auto', True))
+
     def test_function_ranges_ignore_calls_comments_and_strings(self):
         source = '''// target_name( should not count
 static int call_target() {
