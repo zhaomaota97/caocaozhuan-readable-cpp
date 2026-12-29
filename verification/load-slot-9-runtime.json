@@ -3,19 +3,19 @@
     "suite":  "code-only-runtime",
     "result":  "pass",
     "runtimeOutcome":  "loaded save slot 10 and preserved its native checkpoint state",
-    "recordedAtUtc":  "2026-12-29T14:05:43.6697668Z",
-    "elapsedSeconds":  20.354,
+    "recordedAtUtc":  "2026-12-29T14:07:32.3281789Z",
+    "elapsedSeconds":  20.474,
     "phaseSeconds":  {
-                         "launch":  3.794,
-                         "title":  2.792
+                         "launch":  3.754,
+                         "title":  2.817
                      },
-    "sourceRevision":  "49a120ca0d0371d127961e64364aa3443e3bf548",
+    "sourceRevision":  "fbb67f5d59ec8f8d1066ed7dc67c00fd204ccf34",
     "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
     "hostLibrarySha256":  "cca3d20eddf16db08c98d57fa8e91da4b88b09807b12cd3ef73b22f8d320b89d",
     "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
     "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-    "traceFile":  "build-win32/background-logs/9943d4829d67435bb60503215cb9a157.hidden-stderr.log",
-    "traceSha256":  "8909013b60b9ce011965d36274c3e658233b8ec3fc02e94fef93490bfd870d3f",
+    "traceFile":  "build-win32/background-logs/322b7522333b45e5a4429a0db18c7647.hidden-stderr.log",
+    "traceSha256":  "6308cf5b608e217277364935f8a7a812cc5c6fb17c9fe718991bbcd183285038",
     "exercise":  {
                      "story":  false,
                      "storyChoice":  false,
@@ -107,9 +107,9 @@
                                                            20
                                                        ],
                              "mainWindowVisible":  true,
-                             "stableMilliseconds":  8090,
-                             "startedAtUtc":  "2026-12-29T14:05:31.2166495Z",
-                             "finishedAtUtc":  "2026-12-29T14:05:39.3303126Z"
+                             "stableMilliseconds":  8141,
+                             "startedAtUtc":  "2026-12-29T14:07:19.6738406Z",
+                             "finishedAtUtc":  "2026-12-29T14:07:27.8366427Z"
                          },
     "battleCheckpoint":  null,
     "loadedAttackCheckpoint":  null,
@@ -119,9 +119,9 @@
                           "eventCount":  28,
                           "soundRequestCount":  6,
                           "soundTargets":  [
-                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e974e171b3314156a975b958ea142891\\native\\SE_E_03.WAV",
-                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e974e171b3314156a975b958ea142891\\native\\SE00.WAV",
-                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e974e171b3314156a975b958ea142891\\native\\SE01.WAV"
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\b0d70fa939c042a0be418bf86763e165\\native\\SE_E_03.WAV",
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\b0d70fa939c042a0be418bf86763e165\\native\\SE00.WAV",
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\b0d70fa939c042a0be418bf86763e165\\native\\SE01.WAV"
                                            ],
                           "cdAudioRequestCount":  10,
                           "cdPlayTracks":  [
