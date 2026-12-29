@@ -34,3 +34,8 @@ if ([string]::IsNullOrWhiteSpace($EvidenceOutput)) {
     -ExpectedLoadedCommandPrefix $expectedPrefix `
     -EvidenceOutput $EvidenceOutput
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($Deep) {
+    & (Join-Path $PSScriptRoot 'compare-slot10-trace.ps1') `
+        -RuntimeEvidence $EvidenceOutput
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
