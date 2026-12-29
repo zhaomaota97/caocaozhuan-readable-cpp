@@ -141,6 +141,73 @@ int second_name(int value) {
         self.assertEqual(plan.tests, ['sample'])
         self.assertEqual(plan.uncovered, [])
 
+    def test_structural_change_uses_same_suite_runner_address_filter(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            relative = 'src/native/sequence_command_dispatch.cpp'
+            source = root / relative
+            source.parent.mkdir(parents=True)
+            source.write_text('int sample() { return 1; }\n', encoding='utf-8')
+            runner = (
+                root / 'tools' / 'run_sequence_runtime_differential.py')
+            runner.parent.mkdir(parents=True)
+            runner.write_text('# supports --address\n', encoding='utf-8')
+            with mock.patch.object(verifier, 'ROOT', root), \
+                    mock.patch.object(
+                        verifier, 'cmake_targets',
+                        return_value=(
+                            {'sequence_runtime'},
+                            {'sequence_runtime_test',
+                             'sequence_runtime_probe'})), \
+                    mock.patch.object(
+                        verifier, 'affected_code_files',
+                        return_value={source}), \
+                    mock.patch.object(
+                        verifier, 'exact_changed_symbols',
+                        return_value=({}, {relative})), \
+                    mock.patch.object(
+                        verifier, 'behavior_symbols_by_source',
+                        return_value={}), \
+                    mock.patch.object(
+                        verifier, 'suites_referencing_symbols',
+                        return_value=[]), \
+                    mock.patch.object(
+                        verifier, 'translated_addresses_by_source',
+                        return_value={
+                            relative: {'0x004109ef'}}), \
+                    mock.patch.object(
+                        verifier, 'translated_addresses_by_behaviour',
+                        return_value={}), \
+                    mock.patch.object(
+                        verifier, 'runner_supported_addresses',
+                        return_value={'0x004109ef'}):
+                plan = verifier.make_plan([relative])
+        self.assertEqual(
+            plan.differential_addresses,
+            {'sequence_runtime': ['0x004109ef']})
+        self.assertNotIn('sequence_runtime', plan.full_differentials)
+
+    def test_behaviour_join_maps_implementation_to_native_address(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'translations').mkdir()
+            (root / 'reference' / 'manifests').mkdir(parents=True)
+            behaviour = 'Dispatch the exact rebuilt function'
+            (root / 'translations' / 'implementations.tsv').write_text(
+                'implementation\tstate\tsource\tbehaviour\n'
+                f'dispatch_exact\tdifferential-verified\tsrc/sample.cpp\t'
+                f'{behaviour}\n',
+                encoding='utf-8')
+            (root / 'reference' / 'manifests' /
+             'translation-ledger.tsv').write_text(
+                'address\tstate\tsource\tbehaviour\n'
+                f'0x004109EF\tdifferential-verified\tsrc/sample.cpp\t'
+                f'{behaviour}\n',
+                encoding='utf-8')
+            with mock.patch.object(verifier, 'ROOT', root):
+                addresses = verifier.translated_addresses_by_behaviour()
+        self.assertEqual(addresses, {'dispatch_exact': {'0x004109ef'}})
+
 
 if __name__ == '__main__':
     unittest.main()

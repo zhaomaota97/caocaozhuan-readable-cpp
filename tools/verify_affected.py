@@ -33,7 +33,7 @@ ACCEPTANCE_BUILD = NINJA_BUILD
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
 CACHE_SCHEMA = 8
 PLAN_CACHE_SCHEMA = 4
-SUITE_INDEX_SCHEMA = 1
+SUITE_INDEX_SCHEMA = 2
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -693,6 +693,42 @@ def translated_addresses_by_source() -> dict[str, set[str]]:
     return addresses
 
 
+def translated_addresses_by_behaviour() -> dict[str, set[str]]:
+    """Map readable implementation names to their native entry addresses.
+
+    The two provenance tables deliberately carry the same behaviour sentence.
+    Using that sentence as the join key lets a function-level diff select only
+    its own native vectors instead of every vector owned by the source file.
+    Missing joins fall back to the source-level mapping below.
+    """
+    implementations = ROOT / "translations" / "implementations.tsv"
+    ledger = ROOT / "reference" / "manifests" / "translation-ledger.tsv"
+    if not implementations.is_file() or not ledger.is_file():
+        return {}
+
+    addresses_by_behaviour: dict[str, set[str]] = {}
+    with ledger.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            address = row.get("address", "").strip().lower()
+            behaviour = row.get("behaviour", "").strip()
+            if address and behaviour:
+                addresses_by_behaviour.setdefault(behaviour, set()).add(
+                    address
+                )
+
+    addresses_by_symbol: dict[str, set[str]] = {}
+    with implementations.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            implementation = row.get("implementation", "").strip()
+            behaviour = row.get("behaviour", "").strip()
+            symbol = implementation.rsplit("::", 1)[-1]
+            if symbol and behaviour in addresses_by_behaviour:
+                addresses_by_symbol.setdefault(symbol, set()).update(
+                    addresses_by_behaviour[behaviour]
+                )
+    return addresses_by_symbol
+
+
 _RUNNER_ADDRESSES: dict[Path, set[str]] = {}
 
 
@@ -760,10 +796,10 @@ def suite_reference_tokens() -> dict[str, set[str]]:
     if _SUITE_REFERENCE_TOKENS is not None:
         return _SUITE_REFERENCE_TOKENS
 
-    index_schema = (
-        f"schema:{SUITE_INDEX_SCHEMA}\0"
-        f"verifier:{file_sha256(Path(__file__))}\0"
-    )
+    # The index describes test sources and runner names, not the verifier
+    # implementation. Bump SUITE_INDEX_SCHEMA when index construction changes
+    # so unrelated verifier edits do not rebuild this multi-megabyte index.
+    index_schema = f"schema:{SUITE_INDEX_SCHEMA}\0"
     index_key = hashlib.sha256(index_schema.encode()).hexdigest()
     tests_directory = ROOT / "tests"
     for current_root, directories, file_names in os.walk(tests_directory):
@@ -958,7 +994,6 @@ def make_plan(files: list[str]) -> Plan:
             suite,
             tests,
             targets,
-            full_differential=True,
         )
         if (
             relative in exact_symbols
@@ -971,14 +1006,19 @@ def make_plan(files: list[str]) -> Plan:
     if waiting_for_symbol_mapping:
         symbols_by_source = behavior_symbols_by_source()
         addresses_by_source = translated_addresses_by_source()
+        addresses_by_symbol = translated_addresses_by_behaviour()
         mapped_any = False
         for path in waiting_for_symbol_mapping:
             relative = path.relative_to(ROOT).as_posix()
+            suite = suite_for_code(path)
             selected_symbols = exact_symbols.get(relative)
             if selected_symbols is None:
                 selected_symbols = symbols_by_source.get(relative, set())
             suites = suites_referencing_symbols(selected_symbols)
-            for suite in suites:
+            related_suites = set(suites)
+            if suite is not None and suite in plan.tests:
+                related_suites.add(suite)
+            for suite in sorted(related_suites):
                 mapped_any = add_suite(plan, suite, tests, targets) or mapped_any
                 if suite in plan.full_differentials:
                     continue
@@ -987,8 +1027,15 @@ def make_plan(files: list[str]) -> Plan:
                 )
                 if not runner.is_file():
                     continue
+                precise_addresses: set[str] = set()
+                if relative in exact_symbols:
+                    for symbol in exact_symbols[relative]:
+                        precise_addresses.update(
+                            addresses_by_symbol.get(symbol, set())
+                        )
+                source_addresses = addresses_by_source.get(relative, set())
                 addresses = (
-                    addresses_by_source.get(relative, set())
+                    (precise_addresses or source_addresses)
                     & runner_supported_addresses(runner)
                 )
                 if addresses:
