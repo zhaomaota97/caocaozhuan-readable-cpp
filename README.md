@@ -378,6 +378,26 @@ directory with `-ExerciseLoadedBattle`; the original story is not replayed.
 `battle`, so a regression is attributed to the slow boundary instead of being
 hidden inside one total duration.
 
+For terminal-state work, capture one reusable checkpoint after the first
+scenario objective has fallen but before the last objective is defeated:
+
+```powershell
+.\tools\test-code-only-runtime.ps1 `
+  -NativeDirectory <known-good-native-directory> `
+  -CaptureVictoryEdgeCheckpointOnly `
+  -EvidenceOutput verification\first-scenario-victory-edge-checkpoint.json
+```
+
+The capture records the isolated directory and the remaining objective unit.
+It deliberately waits for every native action-restore and hover-wait to settle
+and for the battle input candidate to be republished; a save taken immediately
+after lethal damage can reload in the middle of a scripted sequence and is not a
+valid checkpoint. Subsequent state-machine changes load that directory once
+with `-ExerciseLoadedBattle`, so only the final round and victory transition
+run. Run `verify_affected.py` first for every focused source change. The full
+scenario is required again only when story setup, round traversal or the
+checkpoint format itself changes.
+
 Runtime control commands run through one persistent process on the game's
 hidden desktop by default. Previously every pointer move and click started
 several PowerShell processes. Use `-NoPersistentControlHost` only to diagnose

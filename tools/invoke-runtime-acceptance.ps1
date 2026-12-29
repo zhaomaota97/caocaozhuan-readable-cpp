@@ -223,6 +223,7 @@ function Test-CacheEntry {
             'battleCheckpoint',
             'loadedAttackCheckpoint',
             'enemyMovementCheckpoint',
+            'victoryEdgeCheckpoint',
             'playthrough')) {
         if (-not (Test-CheckpointDependencies $evidence.$name)) {
             return $false
