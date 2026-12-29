@@ -11,6 +11,12 @@ $script:nativeBattlePostEncounterEventPattern = (
 $script:nativeBattlePostEncounterPattern = (
     '(?m)^battle-phase-state event=return state=2 ' +
     'phase=(?<phase>\d+) limit=(?<limit>\d+) caller=(?<caller>\d+)\r?$')
+$script:nativeBattlePostActionHandoffPattern = (
+    '(?m)^(?:(?:battle-phase-state event=' +
+    '(?:phase-return state=2|state-five-return state=5|limit-terminal state=3) ' +
+    'phase=\d+ limit=\d+ caller=\d+\r?$)|' +
+    '(?:sequence-entry-count count=\d+\r?$)|' +
+    '(?:campaign-event begin [^\r\n]*\r?$))')
 
 function Get-NativeBattleTerminalPattern {
     return $script:nativeBattleTerminalPattern
@@ -94,8 +100,8 @@ function Get-NativeBattlePostEncounterCompletions {
                 $returnEvent.Phase -ne $processBegin.Phase -or
                 $processBegin.Limit -ne $phaseReturn.Limit -or
                 $returnEvent.Limit -ne $phaseReturn.Limit -or
-                $processBegin.Caller -ne $phaseReturn.Caller -or
-                $returnEvent.Caller -ne $phaseReturn.Caller) {
+                $processBegin.Caller -ne 0 -or
+                $returnEvent.Caller -ne 0) {
             continue
         }
         [pscustomobject] @{
@@ -114,6 +120,23 @@ function Get-NativeBattlePostEncounterCompletions {
     }
 }
 
+function Test-NativeBattlePostActionHandoff {
+    param(
+        [AllowEmptyString()]
+        [string] $TraceText,
+        [ValidateRange(0, [int]::MaxValue)]
+        [int] $AfterOffset = 0
+    )
+
+    if ([string]::IsNullOrEmpty($TraceText) -or
+            $AfterOffset -ge $TraceText.Length) {
+        return $false
+    }
+    return [regex]::IsMatch(
+        $TraceText.Substring($AfterOffset),
+        $script:nativeBattlePostActionHandoffPattern)
+}
+
 function Test-NativeBattleVictoryEvent {
     param([AllowNull()] $Event)
 
@@ -129,4 +152,5 @@ Export-ModuleMember -Function @(
     'Get-LatestNativeBattleTerminalEvent',
     'Get-NativeBattlePostEncounterEvents',
     'Get-NativeBattlePostEncounterCompletions',
+    'Test-NativeBattlePostActionHandoff',
     'Test-NativeBattleVictoryEvent')

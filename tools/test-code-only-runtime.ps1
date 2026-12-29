@@ -2375,6 +2375,7 @@ try {
             [Parameter(Mandatory = $true)] [int] $UnitX,
             [Parameter(Mandatory = $true)] [int] $UnitY,
             [int[]] $PriorityUnits = @(),
+            [int[]] $TerminalObjectiveUnits = @(),
             [switch] $AllowNativeMiss
         )
         $actionTraceBefore = [string] (Get-RuntimeTraceText)
@@ -2781,6 +2782,16 @@ try {
                 'attacker={0} defender={1} before={2} after={3}') -f
                 $Unit, $selectedTarget.Unit, $before, $after)
         }
+        # A loaded victory-edge checkpoint deliberately stops before the last
+        # objective falls. Once that exact unit reaches zero HP, the native
+        # post-action script can replace the normal battle input loop. Do not
+        # wait for a candidate count that will never be republished.
+        $expectTerminalHandoff = $after -eq 0 -and
+            $TerminalObjectiveUnits -contains [int] $selectedTarget.Unit -and
+            @($TerminalObjectiveUnits | Where-Object {
+                [int] $_ -ne [int] $selectedTarget.Unit -and
+                    -not $script:playthroughDefeatedEnemies.Contains([int] $_)
+            }).Count -eq 0
         $menuDeadline = (Get-Date).AddSeconds(
             [Math]::Min($focusedAttackStallSeconds, 10))
         do {
@@ -2798,6 +2809,7 @@ try {
         $lastPostActionTraceLength = -1
         $actionEnded = $false
         $inputResumed = $false
+        $terminalHandoffStarted = $false
         $nativeSaveCompleted = $false
         $lastDialogueClickAt = -1
         $postActionDialogueClicks = 0
@@ -2887,6 +2899,13 @@ try {
                 Start-Sleep -Milliseconds 250
             }
             if ($actionEnded) {
+                if ($expectTerminalHandoff -and
+                        (Test-NativeBattlePostActionHandoff `
+                            -TraceText $postActionTrace `
+                            -AfterOffset ([Math]::Max(0, $lastActionEnd)))) {
+                    $terminalHandoffStarted = $true
+                    break
+                }
                 $lastCandidateCount = $postActionTrace.LastIndexOf(
                     'battle-active-candidate-count value=',
                     [StringComparison]::Ordinal)
@@ -2901,7 +2920,8 @@ try {
             throw ('playthrough attack unit action did not complete: unit={0}' -f
                 $Unit)
         }
-        if (-not $inputResumed -and -not $nativeSaveCompleted) {
+        if (-not $inputResumed -and -not $nativeSaveCompleted -and
+                -not $terminalHandoffStarted) {
             throw ('battle input loop did not resume after attack: unit={0}' -f
                 $Unit)
         }
@@ -2951,6 +2971,7 @@ try {
             After = $after
             Missed = $false
             StageTransitioned = $nativeSaveCompleted
+            TerminalHandoffStarted = $terminalHandoffStarted
             SettlementSeconds = [Math]::Round(
                 $attackStartedAt.Elapsed.TotalSeconds, 3)
         }
@@ -3680,12 +3701,18 @@ try {
                     -TraceText $loadedTrace `
                     -Pattern 'sequence-command code=' `
                     -Key 'sequence-command'
+                $loadedRenderedCount = $loadedRenderUnits -
+                    $beforeLoadRenderUnits
+                if ($loadedRenderedCount -le 0) {
+                    throw (('save slot {0} preserved sequence execution but ' +
+                        'rendered no map units; this is not a loaded battle ' +
+                        'checkpoint') -f ($LoadSlotIndex + 1))
+                }
                 $loadedCheckpointEvidence = [ordered] @{
                     scenario = 'loaded-save'
                     checkpoint = 'loaded-state-stable'
                     loadSlotIndex = $LoadSlotIndex
-                    mapUnitsRendered = ($loadedRenderUnits -
-                        $beforeLoadRenderUnits)
+                    mapUnitsRendered = $loadedRenderedCount
                     sequenceCommandsExecuted = ($loadedSequenceCommands -
                         $beforeLoadSequenceCommands)
                     mainWindowVisible = [bool] ($loadedWindows -match
@@ -4060,6 +4087,42 @@ try {
         $informationMenusExercised = 7
     }
 
+    function Enable-PlaythroughFiveTimesSpeed {
+        $speedBefore = ([regex]::Matches(
+            (Get-RuntimeTraceText),
+            [regex]::Escape('amext:speed:500'))).Count
+        $speedLines = @(& $controlInvoker `
+            -ProcessId $gameProcessId `
+            -DesktopName $desktopName `
+            -ControlId 0 `
+            -WindowMatchControlId 113 `
+            -Message 0x0111 `
+            -WParam 0xC104 `
+            -Post)
+        if (-not ($speedLines | Where-Object { $_ -eq 'sent' })) {
+            throw ('playthrough speed command failed: ' +
+                ($speedLines -join '; '))
+        }
+        $speedDeadline = (Get-Date).AddSeconds(5)
+        do {
+            Start-Sleep -Milliseconds 100
+            $speedAfter = ([regex]::Matches(
+                (Get-RuntimeTraceText),
+                [regex]::Escape('amext:speed:500'))).Count
+        } while ($speedAfter -eq $speedBefore -and
+            (Get-Date) -lt $speedDeadline)
+        if ($speedAfter -eq $speedBefore) {
+            throw 'playthrough could not enable native 5x speed'
+        }
+        Write-Output 'runtime checkpoint: native 5x speed enabled'
+    }
+
+    if ($ExercisePlaythrough -or $ExerciseLoadedBattle) {
+        # Apply acceleration before the opening story. Waiting until the first
+        # battle made every scripted scene play at normal speed.
+        Enable-PlaythroughFiveTimesSpeed
+    }
+
     if (-not $ExerciseLoadGame -or $ExerciseLoadedBattle) {
     if (-not $ExerciseLoadedBattle) {
     $invokeLines = @(& $controlInvoker `
@@ -4105,33 +4168,9 @@ try {
     }
 
     if ($ExercisePlaythrough -or $ExerciseLoadedBattle) {
-        $speedBefore = ([regex]::Matches(
-            (Get-RuntimeTraceText),
-            [regex]::Escape('amext:speed:500'))).Count
-        $speedLines = @(& $controlInvoker `
-            -ProcessId $gameProcessId `
-            -DesktopName $desktopName `
-            -ControlId 0 `
-            -WindowMatchControlId 113 `
-            -Message 0x0111 `
-            -WParam 0xC104 `
-            -Post)
-        if (-not ($speedLines | Where-Object { $_ -eq 'sent' })) {
-            throw ('playthrough speed command failed: ' +
-                ($speedLines -join '; '))
-        }
-        $speedDeadline = (Get-Date).AddSeconds(5)
-        do {
-            Start-Sleep -Milliseconds 100
-            $speedAfter = ([regex]::Matches(
-                (Get-RuntimeTraceText),
-                [regex]::Escape('amext:speed:500'))).Count
-        } while ($speedAfter -eq $speedBefore -and
-            (Get-Date) -lt $speedDeadline)
-        if ($speedAfter -eq $speedBefore) {
-            throw 'playthrough could not enable native 5x speed'
-        }
-        Write-Output 'runtime checkpoint: native 5x speed enabled'
+        # Reassert acceleration after stage entry in case the native stage
+        # transition restored a previous speed selection.
+        Enable-PlaythroughFiveTimesSpeed
     }
 
     function Save-PlaythroughBattleCheckpoint {
@@ -6377,6 +6416,17 @@ try {
                 $readyActionMenu = [bool] (
                     $readyWindows -match
                         'id=1287 class=Button .* visible=True')
+                $readyMapUnits = (Get-CumulativeTraceMatchCount `
+                    -TraceText $readyTrace -Pattern 'render-map-unit ' `
+                    -Key 'render-map-unit') - $beforeLoadRenderUnits
+                $readyMainWindow = [bool] ($readyWindows -match
+                    'window=\d+ class=.* visible=True')
+                if (-not $readyMainWindow -or $readyMapUnits -le 0) {
+                    throw (('battle input gate requires a visible main ' +
+                        'window with rendered map units; window={0} ' +
+                        'map-units={1}') -f $readyMainWindow,
+                        $readyMapUnits)
+                }
                 if ($readyActiveUnits.Count -eq 0 -and
                         -not $readyActionMenu) {
                     throw ('battle input signal did not identify a ' +
@@ -6390,6 +6440,8 @@ try {
                     advancedDialogueWaitCount = $readyDialogueWaitCount
                     activeUnits = @($readyActiveUnits)
                     actionMenuVisible = $readyActionMenu
+                    mapUnitsRendered = $readyMapUnits
+                    mainWindowVisible = $readyMainWindow
                     startedAtUtc = $playthroughStarted.ToUniversalTime().ToString('o')
                     finishedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
                 }
@@ -6474,19 +6526,20 @@ try {
                             Get-NativeBattlePostEncounterCompletions `
                                 -TraceText $trace)
                     }
-                    if ($postEncounterCompletions.Count -eq 0) {
-                        throw ('battle post-encounter completion count ' +
-                            'advanced without a parseable sequence; ' +
-                            'count={0}' -f $postEncounterCount)
+                    # phase-return is published before process-begin and the
+                    # final state-two return. Do not reject the gate during
+                    # that legitimate intermediate interval; keep polling
+                    # until the complete ordered sequence is observable.
+                    if ($postEncounterCompletions.Count -gt 0) {
+                        $postEncounterEvidence =
+                            $postEncounterCompletions[
+                                $postEncounterCompletions.Count - 1]
+                        $playthroughTerminalState = 2
+                        $playthroughTerminalEvidence =
+                            $postEncounterEvidence.Value
+                        $playthroughPostEncounterCompleted = $true
+                        break
                     }
-                    $postEncounterEvidence =
-                        $postEncounterCompletions[
-                            $postEncounterCompletions.Count - 1]
-                    $playthroughTerminalState = 2
-                    $playthroughTerminalEvidence =
-                        $postEncounterEvidence.Value
-                    $playthroughPostEncounterCompleted = $true
-                    break
                 }
 
                 if ($trace.Length -ne $lastPlaythroughTraceLength) {
@@ -7027,6 +7080,7 @@ try {
                                 -UnitX $unitPosition.X `
                                 -UnitY $unitPosition.Y `
                                 -PriorityUnits $objectiveUnitSlots `
+                                -TerminalObjectiveUnits $objectiveUnitSlots `
                                 -AllowNativeMiss)
                         if ($null -eq $attack) {
                             if ((Get-GameWindows) -match
@@ -7426,6 +7480,7 @@ try {
                                 -UnitX $unitPosition.X `
                                 -UnitY $unitPosition.Y `
                                 -PriorityUnits $objectiveUnitSlots `
+                                -TerminalObjectiveUnits $objectiveUnitSlots `
                                 -AllowNativeMiss)
                         if ($null -eq $attack) {
                             if ($script:playthroughActionMenuPending -or

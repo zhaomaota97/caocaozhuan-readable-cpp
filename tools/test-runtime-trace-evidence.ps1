@@ -59,6 +59,60 @@ if ([regex]::Matches(
     throw 'mismatched fixture did not exercise the return-marker gate'
 }
 
+$newline = [string] [char] 10
+$handoffFixture = @(
+    'sequence-entry-count count=18',
+    'battle-unit-action end unit=0 result=1',
+    'sequence-command code=53 object=00492f90'
+) -join $newline
+$handoffOffset = $handoffFixture.IndexOf(
+    'battle-unit-action end unit=0 result=1',
+    [StringComparison]::Ordinal)
+if (Test-NativeBattlePostActionHandoff `
+        -TraceText $handoffFixture -AfterOffset $handoffOffset) {
+    throw 'a pre-action handoff marker authorized an early terminal wait'
+}
+$handoffFixture += $newline + 'sequence-entry-count count=19' + $newline
+if (-not (Test-NativeBattlePostActionHandoff `
+            -TraceText $handoffFixture -AfterOffset $handoffOffset)) {
+    throw 'a post-action native sequence handoff was not recognized'
+}
+$unstagedFixture = @(
+    'battle-unit-action end unit=0 result=1',
+    'sequence-command code=53 object=00492f90'
+) -join $newline
+if (Test-NativeBattlePostActionHandoff `
+        -TraceText $unstagedFixture -AfterOffset 0) {
+    throw 'an ordinary action command was accepted as terminal handoff'
+}
+$stateFiveHandoff = @(
+    'battle-phase-state event=state-five-return state=5 ' +
+        'phase=8 limit=20 caller=0'
+) -join $newline
+if (-not (Test-NativeBattlePostActionHandoff `
+            -TraceText $stateFiveHandoff)) {
+    throw 'state-five handoff was not recognized'
+}
+
+$callerResetFixture = @(
+    'battle-phase-state event=phase-return state=2 phase=8 limit=20 caller=1',
+    'battle-phase-state event=process-begin state=2 phase=9 limit=20 caller=0',
+    'battle-phase-state event=return state=2 phase=9 limit=20 caller=0'
+) -join $newline
+if (@(Get-NativeBattlePostEncounterCompletions `
+            -TraceText $callerResetFixture).Count -ne 1) {
+    throw 'native caller reset after phase-return was rejected'
+}
+$badProcessCallerFixture = @(
+    'battle-phase-state event=phase-return state=2 phase=8 limit=20 caller=1',
+    'battle-phase-state event=process-begin state=2 phase=9 limit=20 caller=1',
+    'battle-phase-state event=return state=2 phase=9 limit=20 caller=0'
+) -join $newline
+if (@(Get-NativeBattlePostEncounterCompletions `
+            -TraceText $badProcessCallerFixture).Count -ne 0) {
+    throw 'nonzero process-begin caller was accepted as completion'
+}
+
 $victoryEvent = @'
 battle-phase-state event=state-five-return state=5 limit=20 caller=0
 '@
