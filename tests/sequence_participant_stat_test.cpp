@@ -51,6 +51,9 @@ std::uint32_t expected_result(
 
 int main() {
   using namespace small_forwarder_variants_test_support;
+  for (const auto index : caocao::native::sequence_candidate_indices()) {
+    if (index != 0xFFFFU) return 9;
+  }
   const auto vectors = load_vectors(
       CAOCAO_SOURCE_DIR "/tests/vectors/sequence_participant_stat.tsv");
   if (vectors.size() != 10U) return 10;
