@@ -3,19 +3,19 @@
     "suite":  "code-only-runtime",
     "result":  "pass",
     "runtimeOutcome":  "loaded save slot 10 and preserved its native checkpoint state",
-    "recordedAtUtc":  "2026-12-29T14:04:31.3205376Z",
-    "elapsedSeconds":  13.436,
+    "recordedAtUtc":  "2026-12-29T14:05:43.6697668Z",
+    "elapsedSeconds":  20.354,
     "phaseSeconds":  {
-                         "launch":  4.117,
-                         "title":  2.848
+                         "launch":  3.794,
+                         "title":  2.792
                      },
-    "sourceRevision":  "84a866558920c5baac1676bacddc896d3d89c8e7",
+    "sourceRevision":  "49a120ca0d0371d127961e64364aa3443e3bf548",
     "executableSha256":  "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
     "hostLibrarySha256":  "cca3d20eddf16db08c98d57fa8e91da4b88b09807b12cd3ef73b22f8d320b89d",
     "imageSha256":  "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
     "nativeExecutableSha256":  "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0",
-    "traceFile":  "build-win32/background-logs/b426f60bc0cd4c24b8f4cdf329b926e9.hidden-stderr.log",
-    "traceSha256":  "e48b2ae7962cdb83f67cbfaa3e689c082b7d28e0691acc0330492a552e7c1b20",
+    "traceFile":  "build-win32/background-logs/9943d4829d67435bb60503215cb9a157.hidden-stderr.log",
+    "traceSha256":  "8909013b60b9ce011965d36274c3e658233b8ec3fc02e94fef93490bfd870d3f",
     "exercise":  {
                      "story":  false,
                      "storyChoice":  false,
@@ -61,7 +61,7 @@
                              "checkpoint":  "loaded-state-stable",
                              "loadSlotIndex":  9,
                              "mapUnitsRendered":  0,
-                             "sequenceCommandsExecuted":  6,
+                             "sequenceCommandsExecuted":  19,
                              "sequenceRecordLoaded":  true,
                              "resumedStorySequence":  true,
                              "restoredCommandPrefix":  [
@@ -70,7 +70,20 @@
                                                            10,
                                                            47,
                                                            8,
-                                                           39
+                                                           39,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           28,
+                                                           35,
+                                                           9,
+                                                           24,
+                                                           23,
+                                                           52,
+                                                           20
                                                        ],
                              "expectedCommandPrefix":  [
                                                            2,
@@ -78,12 +91,25 @@
                                                            10,
                                                            47,
                                                            8,
-                                                           39
+                                                           39,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           48,
+                                                           28,
+                                                           35,
+                                                           9,
+                                                           24,
+                                                           23,
+                                                           52,
+                                                           20
                                                        ],
                              "mainWindowVisible":  true,
-                             "stableMilliseconds":  850,
-                             "startedAtUtc":  "2026-12-29T14:04:26.0824212Z",
-                             "finishedAtUtc":  "2026-12-29T14:04:26.9517454Z"
+                             "stableMilliseconds":  8090,
+                             "startedAtUtc":  "2026-12-29T14:05:31.2166495Z",
+                             "finishedAtUtc":  "2026-12-29T14:05:39.3303126Z"
                          },
     "battleCheckpoint":  null,
     "loadedAttackCheckpoint":  null,
@@ -93,9 +119,9 @@
                           "eventCount":  28,
                           "soundRequestCount":  6,
                           "soundTargets":  [
-                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\203b8ac7c2f14525b02b5833df3181cc\\native\\SE_E_03.WAV",
-                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\203b8ac7c2f14525b02b5833df3181cc\\native\\SE00.WAV",
-                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\203b8ac7c2f14525b02b5833df3181cc\\native\\SE01.WAV"
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e974e171b3314156a975b958ea142891\\native\\SE_E_03.WAV",
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e974e171b3314156a975b958ea142891\\native\\SE00.WAV",
+                                               "C:\\Users\\40902\\Desktop\\caocaozhuan-readable-cpp\\build-win32\\runtime-sandboxes\\e974e171b3314156a975b958ea142891\\native\\SE01.WAV"
                                            ],
                           "cdAudioRequestCount":  10,
                           "cdPlayTracks":  [
