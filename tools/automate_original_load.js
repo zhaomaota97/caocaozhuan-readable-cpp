@@ -63,6 +63,10 @@ const showWindow = new NativeFunction(
   user32.getExportByName('ShowWindow'),
   'int', ['pointer', 'int'],
 );
+const enableWindow = new NativeFunction(
+  user32.getExportByName('EnableWindow'),
+  'int', ['pointer', 'int'],
+);
 const getWindowLongA = new NativeFunction(
   user32.getExportByName('GetWindowLongA'),
   'int', ['pointer', 'int'],
@@ -488,6 +492,12 @@ function clickRow(popup, item) {
 }
 
 rpc.exports = {
+  gameWindow() {
+    return ptr(0x004b6a68).readPointer().toString();
+  },
+  enableWindow(handle, enabled) {
+    return enableWindow(ptr(handle), enabled ? 1 : 0);
+  },
   menu(id) {
     const game = ptr(0x004b6a68).readPointer();
     return postMessageA(game, 0x0111, ptr(id >>> 0), ptr(0));

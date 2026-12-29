@@ -361,6 +361,28 @@ already-covered stages.
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
 | All-scenario campaign audit | Release evidence across all 58 stages | release/acceptance only |
 
+Original slot traces stop early when the native command stream settles into an
+exact repeated cycle. The recorder requires four identical periods, emits a
+`sequence-stable-cycle` marker with the period and command count, and then
+stops collecting commands. This distinguishes a real input wait from a fixed
+duration timeout without truncating a non-periodic story. Both the idle timeout
+and the hard recording limit remain explicit command-line options:
+
+```powershell
+python tools\trace_original_slot_load.py `
+  --native-directory C:\path\to\original\game `
+  --slot 10 `
+  --post-load-duration 20 `
+  --post-load-idle-timeout 3 `
+  --max-sequence-commands 4096 `
+  --output verification\original-slot10.jsonl
+```
+
+A trace containing either `sequence-stable-cycle` or
+`post-load-stable-cycle-stop` is complete for the current input state. A trace
+containing `sequence-dispatch-limit` is truncated and must not be used as an
+acceptance oracle.
+
 The focused differential is the first proof for a local function change. The
 loaded checkpoint is the first proof that the production executable and native
 runtime still agree. A full playthrough is not a substitute for a missing

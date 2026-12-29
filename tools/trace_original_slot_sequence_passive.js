@@ -53,6 +53,64 @@ function stateSnapshot() {
 
 let dispatchCount = 0;
 let commandCount = 0;
+let maxRecordedCommands = 4096;
+let suppressedCommandCount = 0;
+let limitReported = false;
+let captureStopped = false;
+let sequenceSignatures = [];
+
+function commandSignature(command, commandBytes) {
+  return command + ':' + (commandBytes === null ? '' : commandBytes.join(','));
+}
+
+function publishStableCycle() {
+  const count = sequenceSignatures.length;
+  const maxPeriod = Math.min(256, Math.floor(count / 4));
+  for (let period = 4; period <= maxPeriod; ++period) {
+    let matches = true;
+    for (let offset = 0; offset < period; ++offset) {
+      const end = count - offset;
+      const signature = sequenceSignatures[end - 1];
+      if (signature !== sequenceSignatures[end - period - 1] ||
+          signature !== sequenceSignatures[end - period * 2 - 1] ||
+          signature !== sequenceSignatures[end - period * 3 - 1]) {
+        matches = false;
+        break;
+      }
+    }
+    if (!matches) continue;
+    captureStopped = true;
+    send({
+      type: 'sequence-stable-cycle',
+      period,
+      commandCount: count,
+      repetitions: 4,
+    });
+    return;
+  }
+}
+
+rpc.exports = {
+  setcommandlimit(limit) {
+    const parsed = Number(limit);
+    if (!Number.isSafeInteger(parsed) || parsed < 1) {
+      throw new Error('command limit must be a positive integer');
+    }
+    maxRecordedCommands = parsed;
+    suppressedCommandCount = 0;
+    limitReported = false;
+    captureStopped = false;
+    sequenceSignatures = [];
+  },
+  tracestats() {
+    return {
+      maxRecordedCommands,
+      commandCount,
+      recordedCommandCount: sequenceSignatures.length,
+      suppressedCommandCount,
+    };
+  },
+};
 
 send({type: 'ready', pid: Process.id, moduleBase: moduleBase.toString()});
 
@@ -60,6 +118,10 @@ Interceptor.attach(address(0x41ad06), {
   onEnter() {
     dispatchCount = 0;
     commandCount = 0;
+    suppressedCommandCount = 0;
+    limitReported = false;
+    captureStopped = false;
+    sequenceSignatures = [];
     send({
       type: 'sequence-load-enter',
       candidates: candidateSnapshot(),
@@ -167,22 +229,38 @@ Interceptor.attach(address(0x4100a1), {
 Interceptor.attach(address(0x4109ef), {
   onEnter() {
     const ordinal = commandCount++;
+    if (captureStopped) return;
     const object = this.context.ecx;
     const stream = safeRead(() => object.add(0x0c).readPointer(), null);
     const command = stream === null
       ? null
       : safeRead(() => stream.readU8(), null);
-    if (command === null || ordinal >= 256) return;
+    if (command === null) return;
+    if (ordinal >= maxRecordedCommands) {
+      ++suppressedCommandCount;
+      if (!limitReported) {
+        limitReported = true;
+        send({
+          type: 'sequence-dispatch-limit',
+          ordinal,
+          command,
+          maxRecordedCommands,
+        });
+      }
+      return;
+    }
     this.sequenceRelevant = true;
     this.sequenceCommand = command;
     this.sequenceOrdinal = ordinal;
+    const commandBytes = bytes(stream, 24);
+    sequenceSignatures.push(commandSignature(command, commandBytes));
     send({
       type: 'sequence-dispatch-enter',
       ordinal: this.sequenceOrdinal,
       command,
       object: object.toString(),
       stream: stream.toString(),
-      commandBytes: bytes(stream, 24),
+      commandBytes,
       caller: safeRead(
         () => Thread.backtrace(this.context, Backtracer.ACCURATE)[0]
           .toString(),
@@ -191,6 +269,7 @@ Interceptor.attach(address(0x4109ef), {
       candidates: command >= 0x40 ? candidateSnapshot() : null,
       state: command >= 0x40 ? stateSnapshot() : null,
     });
+    if (ordinal >= 31) publishStableCycle();
   },
   onLeave(retval) {
     if (!this.sequenceRelevant) return;

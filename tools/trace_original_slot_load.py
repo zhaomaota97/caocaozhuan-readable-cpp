@@ -48,17 +48,79 @@ def stop_process(process: subprocess.Popen[bytes] | None) -> None:
         process.kill()
 
 
+def invoke_control(
+    process_id: int,
+    handle: str | None,
+    control_id: int,
+    message: int,
+    *,
+    desktop_name: str = 'Default',
+    activate: bool = False,
+) -> str:
+    command = [
+        'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', str(TOOLS / 'invoke-hidden-desktop-control.ps1'),
+        '-ProcessId', str(process_id),
+        '-ControlId', str(control_id),
+        '-DesktopName', desktop_name,
+        '-Message', str(message),
+        '-TimeoutMilliseconds', '5000',
+        '-PrintResult',
+    ]
+    if handle is not None:
+        command.extend(('-WindowHandle', str(int(handle, 0))))
+    if activate:
+        command.append('-Activate')
+    completed = subprocess.run(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding='utf-8',
+        errors='replace',
+        creationflags=CREATE_NO_WINDOW,
+        timeout=15,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(
+            'control invocation failed: ' + completed.stderr.strip())
+    return completed.stdout.strip()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--native-directory', type=Path, required=True)
     parser.add_argument('--slot', type=int, choices=range(1, 11), required=True)
     parser.add_argument('--startup-timeout', type=float, default=120.0)
+    parser.add_argument(
+        '--start-menu-timeout',
+        type=float,
+        default=20.0,
+        help='wait this long for the original title dialog to close itself',
+    )
     parser.add_argument('--post-load-duration', type=float, default=20.0)
+    parser.add_argument(
+        '--post-load-idle-timeout',
+        type=float,
+        default=3.0,
+        help=(
+            'stop after this many seconds without a sequence event; '
+            'zero keeps running until post-load-duration'
+        ),
+    )
+    parser.add_argument('--max-sequence-commands', type=int, default=4096)
     parser.add_argument(
         '--post-load-input-interval',
         type=float,
         default=0.0,
         help='post Enter to the game window at this interval after loading',
+    )
+    parser.add_argument(
+        '--load-activation',
+        choices=('schedule', 'notify-double'),
+        default='schedule',
     )
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -85,8 +147,50 @@ def main() -> int:
     hider = None
     session = None
     activation_session = None
+    activity_lock = threading.Lock()
+    activity = {
+        'tracking': False,
+        'sequenceStarted': False,
+        'sequenceCommands': 0,
+        'eventCount': 0,
+        'lastSequenceEvent': None,
+        'sequenceStartedAt': None,
+        'stableCycle': None,
+    }
+
+    def observe_activity(body: dict) -> None:
+        event_type = body.get('type')
+        if not isinstance(event_type, str):
+            return
+        is_sequence_event = event_type.startswith(
+            ('sequence-', 'scene-load-', 'startup-interaction-')
+        )
+        if not is_sequence_event:
+            return
+        with activity_lock:
+            if not activity['tracking']:
+                return
+            now = time.monotonic()
+            if event_type == 'sequence-fields-reset-enter':
+                activity['sequenceStarted'] = True
+                activity['sequenceStartedAt'] = now
+                activity['sequenceCommands'] = 0
+                activity['eventCount'] = 0
+                activity['stableCycle'] = None
+                activity['lastSequenceEvent'] = now
+                return
+            if not activity['sequenceStarted']:
+                return
+            activity['eventCount'] += 1
+            activity['lastSequenceEvent'] = now
+            if event_type == 'sequence-dispatch-enter':
+                activity['sequenceCommands'] += 1
+            if event_type == 'sequence-stable-cycle':
+                activity['stableCycle'] = body
 
     def emit(message, data=None):
+        if message.get('type') == 'send':
+            observe_activity(message.get('payload', {}))
         payload = {
             'message': message,
             'dataLength': len(data) if data is not None else 0,
@@ -151,12 +255,16 @@ def main() -> int:
         )
         sequence_trace.on('message', observe)
         sequence_trace.load()
+        sequence_trace.exports_sync.setcommandlimit(
+            args.max_sequence_commands)
         automation = session.create_script(
             AUTOMATION_SCRIPT.read_text(encoding='utf-8'),
             name=AUTOMATION_SCRIPT.name,
         )
         automation.on('message', emit)
         automation.load()
+        with activity_lock:
+            activity['tracking'] = True
         device.resume(pid)
         emit({'type': 'send', 'payload': {'type': 'resumed', 'pid': pid}})
 
@@ -173,10 +281,22 @@ def main() -> int:
                 automation.exports_sync.post(handle, 0x0201, 1, 0x00010001)
                 automation.exports_sync.post(handle, 0x0202, 0, 0x00010001)
         time.sleep(1.5)
+        title_windows = automation.exports_sync.windows()
+        load_button = next((
+            child
+            for window in title_windows
+            if window.get('className') == '#32770'
+            and window.get('visible')
+            for child in window.get('children', [])
+            if child.get('id') == 1028 and child.get('visible')
+        ), None)
+        if load_button is None:
+            raise RuntimeError('title load button was not found')
         emit({
             'type': 'automation',
             'action': 'open-load-menu',
-            'result': automation.exports_sync.menu(102),
+            'result': automation.exports_sync.button_click(
+                load_button['handle']),
         })
 
         popup = '0x0'
@@ -200,10 +320,18 @@ def main() -> int:
             'result': automation.exports_sync.select_slot(item),
         })
         time.sleep(0.25)
+        activation_result = (
+            automation.exports_sync.schedule_native_load(item)
+            if args.load_activation == 'schedule'
+            else automation.exports_sync.notify_double(item)
+        )
         emit({
             'type': 'automation',
-            'action': 'schedule-native-load',
-            'result': automation.exports_sync.schedule_native_load(item),
+            'action': 'activate-load',
+            'result': {
+                'mode': args.load_activation,
+                'activation': activation_result,
+            },
         })
 
         confirmation = None
@@ -232,29 +360,60 @@ def main() -> int:
                 'result': automation.exports_sync.windows(),
             })
             raise RuntimeError('original load confirmation was not created')
+        confirm_button = next((
+            child for child in confirmation.get('children', [])
+            if child.get('id') == 6
+        ), None)
+        if confirm_button is None:
+            raise RuntimeError('load confirmation has no Yes button')
         emit({
             'type': 'automation',
             'action': 'accept-confirmation',
-            'result': automation.exports_sync.command(
-                confirmation['handle'], 6),
+            'result': invoke_control(
+                pid, confirmation['handle'], 6, 0x00F5,
+                activate=True),
         })
 
         main_window = None
         if args.post_load_input_interval > 0:
-            time.sleep(1.0)
-            post_load_windows = automation.exports_sync.windows()
+            deadline = time.monotonic() + args.start_menu_timeout
+            while True:
+                post_load_windows = automation.exports_sync.windows()
+                main_window = next((
+                    window['handle']
+                    for window in post_load_windows
+                    if any(
+                        child.get('className') == 'ToolbarWindow32'
+                        for child in window.get('children', [])
+                    )
+                ), None)
+                start_menu = next((
+                    window for window in post_load_windows
+                    if window.get('className') == '#32770'
+                    and window.get('visible')
+                    and any(
+                        child.get('id') == 1027
+                        for child in window.get('children', [])
+                    )
+                ), None)
+                if main_window is not None and start_menu is None:
+                    break
+                if time.monotonic() >= deadline:
+                    emit({
+                        'type': 'automation',
+                        'action': 'post-load-start-menu-timeout',
+                        'result': {
+                            'startMenu': start_menu,
+                            'mainWindow': main_window,
+                        },
+                    })
+                    break
+                time.sleep(0.1)
             emit({
                 'type': 'automation',
                 'action': 'post-load-windows',
                 'result': post_load_windows,
             })
-            for window in post_load_windows:
-                if any(
-                    child.get('className') == 'ToolbarWindow32'
-                    for child in window.get('children', [])
-                ):
-                    main_window = window['handle']
-                    break
             emit({
                 'type': 'automation',
                 'action': 'post-load-main-window',
@@ -262,32 +421,82 @@ def main() -> int:
             })
             if main_window is None:
                 raise RuntimeError('post-load game window was not found')
-            start_menu = next((
-                window for window in post_load_windows
-                if window.get('className') == '#32770'
-                and any(
-                    child.get('id') == 1027
-                    for child in window.get('children', [])
-                )
-            ), None)
-            if start_menu is not None:
-                emit({
-                    'type': 'automation',
-                    'action': 'close-loaded-start-menu',
-                    'result': automation.exports_sync.enddialog(
-                        start_menu['handle'], 0),
-                })
-                time.sleep(0.5)
+
+            game_window = automation.exports_sync.game_window()
+            emit({
+                'type': 'automation',
+                'action': 'post-load-game-window',
+                'result': game_window,
+            })
+            emit({
+                'type': 'automation',
+                'action': 'enable-post-load-game-window',
+                'result': automation.exports_sync.enable_window(
+                    game_window, True),
+            })
+            automation.exports_sync.post(game_window, 0x0006, 1, 0)
+            automation.exports_sync.post(game_window, 0x0007, 0, 0)
+            time.sleep(0.25)
 
         end = time.monotonic() + args.post_load_duration
+        if args.max_sequence_commands < 1:
+            raise ValueError('--max-sequence-commands must be positive')
+        if args.post_load_idle_timeout < 0:
+            raise ValueError('--post-load-idle-timeout cannot be negative')
+        started_at = time.monotonic()
+        with activity_lock:
+            sequence_started_at = activity['sequenceStartedAt']
+        if sequence_started_at is not None:
+            started_at = sequence_started_at
         reported_post_load = False
         next_input = time.monotonic()
         while time.monotonic() < end:
             time.sleep(0.05)
+            now = time.monotonic()
+            with activity_lock:
+                idle_since = (
+                    activity['lastSequenceEvent']
+                    if activity['lastSequenceEvent'] is not None
+                    else started_at
+                )
+                idle = now - idle_since
+                sequence_started = activity['sequenceStarted']
+                stable_cycle = activity['stableCycle']
+                event_count = activity['eventCount']
+                sequence_commands = activity['sequenceCommands']
+            if stable_cycle is not None:
+                emit({
+                    'type': 'automation',
+                    'action': 'post-load-stable-cycle-stop',
+                    'result': {
+                        'elapsedSeconds': round(now - started_at, 3),
+                        'eventCount': event_count,
+                        'sequenceCommands': sequence_commands,
+                        'stableCycle': stable_cycle,
+                    },
+                })
+                break
+            if (args.post_load_idle_timeout > 0 and sequence_started and
+                    idle >= args.post_load_idle_timeout):
+                emit({
+                    'type': 'automation',
+                    'action': 'post-load-idle-stop',
+                    'result': {
+                        'elapsedSeconds': round(now - started_at, 3),
+                        'idleSeconds': round(idle, 3),
+                        'sequenceStarted': sequence_started,
+                        'eventCount': event_count,
+                        'sequenceCommands': sequence_commands,
+                    },
+                })
+                break
             if (
                 main_window is not None
                 and time.monotonic() >= next_input
             ):
+                automation.exports_sync.post(
+                    main_window, 0x0200, 0, 0x00F00140,
+                )
                 automation.exports_sync.post(
                     main_window, 0x0100, 13, 0x001C0001,
                 )
@@ -312,6 +521,21 @@ def main() -> int:
             'type': 'automation',
             'action': 'post-load-final-state',
             'result': automation.exports_sync.state(),
+        })
+        with activity_lock:
+            activity['tracking'] = False
+            event_count = activity['eventCount']
+            sequence_commands = activity['sequenceCommands']
+        emit({
+            'type': 'automation',
+            'action': 'trace-statistics',
+            'result': {
+                'elapsedSeconds': round(time.monotonic() - started_at, 3),
+                'eventCount': event_count,
+                'sequenceCommands': sequence_commands,
+                'maxSequenceCommands': args.max_sequence_commands,
+                'traceStats': sequence_trace.exports_sync.tracestats(),
+            },
         })
     finally:
         detach_complete = threading.Event()
