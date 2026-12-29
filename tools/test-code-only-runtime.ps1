@@ -27,6 +27,7 @@ param(
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
     [switch] $LoadedBattleAttackOnly,
+    [switch] $LoadedBattleVictoryBoundaryOnly,
     [switch] $CaptureLoadedAttackCheckpoint,
     [switch] $LoadedBattleEnemyRoundOverlapOnly,
     [switch] $LoadedBattleEnemyRoundSweep,
@@ -229,6 +230,10 @@ if ($LoadedBattleAttackOnly) {
     $ExerciseLoadedBattle = $true
     $ExerciseLoadGame = $true
 }
+if ($LoadedBattleVictoryBoundaryOnly) {
+    $ExerciseLoadedBattle = $true
+    $ExerciseLoadGame = $true
+}
 if ($CaptureLoadedAttackCheckpoint) {
     $LoadedBattleAttackOnly = $true
     $ExerciseLoadedBattle = $true
@@ -260,6 +265,14 @@ if ($LoadedBattleUnitActionOnly -and (
 if ($LoadedBattleAttackOnly -and (
         $LoadedCheckpointOnly -or $LoadedBattleReadyOnly)) {
     throw 'LoadedBattleAttackOnly is a separate loaded-battle gate'
+}
+if ($LoadedBattleVictoryBoundaryOnly -and (
+        $LoadedCheckpointOnly -or $LoadedBattleReadyOnly -or
+        $LoadedBattleUnitActionOnly -or $LoadedBattleAttackOnly -or
+        $CaptureLoadedAttackCheckpoint -or
+        $LoadedBattleEnemyRoundOverlapOnly -or
+        $LoadedBattleEnemyRoundSweep)) {
+    throw 'LoadedBattleVictoryBoundaryOnly is a separate loaded-battle gate'
 }
 if ($LoadedBattleEnemyRoundOverlapOnly -and (
         $LoadedBattleUnitActionOnly -or $LoadedCheckpointOnly -or
@@ -404,6 +417,7 @@ $victoryEdgeStableSince = $null
 $victoryEdgeCheckpointSaveCount = 0
 $victoryEdgeCheckpointSavedProgress = ''
 $victoryEdgeCheckpointSavedAt = $null
+$victoryEdgeCheckpointDiagnostic = ''
 $enemyMovementCheckpointEvidence = $null
 $enemyMovementCheckpointCaptured = $false
 $loadedCheckpointEvidence = $null
@@ -805,7 +819,18 @@ try {
         $lastEndIndex = $tail.LastIndexOf(
             'readable-dialog-box end ', [StringComparison]::Ordinal)
         if ($lastEndIndex -gt $lastBegin.Index) { return $null }
+        $dialogWindowMatch = [regex]::Match(
+            $tail.Substring($lastBegin.Index),
+            '(?m)^dialog-tracking message=0110 window=(?<window>[0-9A-Fa-f]+) ')
         return [pscustomobject] @{
+            Instance = [Convert]::ToUInt64(
+                $lastBegin.Groups['instance'].Value, 16)
+            Window = if ($dialogWindowMatch.Success) {
+                [Convert]::ToUInt64(
+                    $dialogWindowMatch.Groups['window'].Value, 16)
+            } else {
+                [UInt64] 0
+            }
             Template = [Convert]::ToInt32(
                 $lastBegin.Groups['template'].Value, 16)
             Parent = $lastBegin.Groups['parent'].Value
@@ -1669,6 +1694,7 @@ try {
                 'id=1287 class=Button .* visible=True') {
             throw 'unit action menu was already open before destination click'
         }
+        $script:playthroughActionMenuPending = $false
         # The unit activation click has already entered the native target
         # selection loop. Confirm the destination with the down transition;
         # the recovered selected-action loop owns the matching release.
@@ -1738,6 +1764,7 @@ try {
                 }
                 if ($rendered -and
                         $windows -match 'id=1287 class=Button .* visible=True') {
+                    $script:playthroughActionMenuPending = $true
                     return $true
                 }
                 if ($actionInputAfter -gt $actionInputBefore -and
@@ -1968,14 +1995,56 @@ try {
     }
 
     function Invoke-PlaythroughWaitAction {
+        $entryTrace = [string] (Get-RuntimeTraceText)
         $beforeEnd = Get-CumulativeTraceMatchCount `
-            -TraceText (Get-RuntimeTraceText) `
+            -TraceText $entryTrace `
             -Pattern 'battle-unit-action end unit=' `
             -Key 'battle-unit-action-end'
-        $actionDialogHandle = Get-VisibleNativeDialogHandleForControl `
-            -Windows (Get-GameWindows) -ControlId 1287
+        # The menu can open and close between two acceptance-driver polls when
+        # the native action completes immediately. Poll the durable action-end
+        # trace alongside the window snapshot so that lifecycle event is a
+        # valid success, without treating an unexplained missing menu as one.
+        $deadline = (Get-Date).AddSeconds(3)
+        $nextWindowCheck = Get-Date
+        $actionDialogHandle = [UInt64] 0
+        do {
+            $openDialog = Get-OpenReadableDialogDescriptor
+            if ($null -ne $openDialog -and
+                    $openDialog.Template -eq 0x0117 -and
+                    $openDialog.Window -ne 0) {
+                $actionDialogHandle = [UInt64] $openDialog.Window
+                break
+            }
+            $afterEnd = Get-CumulativeTraceMatchCount `
+                -TraceText (Get-RuntimeTraceText) `
+                -Pattern 'battle-unit-action end unit=' `
+                -Key 'battle-unit-action-end'
+            if ($afterEnd -gt $beforeEnd) { return $true }
+            if ((Get-Date) -ge $nextWindowCheck) {
+                $visibleHandle = Get-VisibleNativeDialogHandleForControl `
+                    -Windows (Get-GameWindows) -ControlId 1287
+                if ($visibleHandle -ne 0) {
+                    $actionDialogHandle = [UInt64] $visibleHandle
+                    break
+                }
+                $nextWindowCheck = (Get-Date).AddMilliseconds(100)
+            }
+            Start-Sleep -Milliseconds 25
+        } while ((Get-Date) -lt $deadline)
         if ($actionDialogHandle -eq 0) {
-            throw 'playthrough wait action has no visible 0x117 dialog'
+            # The window snapshot that requested this helper can be one poll
+            # old. If the latest native action has a matching end, it already
+            # completed and there is no dialog left to click.
+            $settledTrace = [string] (Get-RuntimeTraceText)
+            $lastBegin = $settledTrace.LastIndexOf(
+                'battle-unit-action begin unit=', [StringComparison]::Ordinal)
+            $lastEnd = $settledTrace.LastIndexOf(
+                'battle-unit-action end unit=', [StringComparison]::Ordinal)
+            if ($lastBegin -ge 0 -and $lastEnd -gt $lastBegin) {
+                return $true
+            }
+            throw ('playthrough wait action found neither a 0x117 menu nor ' +
+                'a completed native action')
         }
         # Resource 0x117 is an owner-drawn action surface. A fixed client
         # coordinate can land on the cancel region after the menu is moved,
@@ -1996,6 +2065,7 @@ try {
             throw ('playthrough wait action failed: ' + ($lines -join '; '))
         }
         $deadline = (Get-Date).AddSeconds(30)
+        $menuClosedSince = $null
         do {
             Start-Sleep -Milliseconds 100
             $trace = Get-RuntimeTraceText
@@ -2003,9 +2073,24 @@ try {
                 -TraceText $trace `
                 -Pattern 'battle-unit-action end unit=' `
                 -Key 'battle-unit-action-end'
-            $windows = Get-GameWindows
-            if ($afterEnd -gt $beforeEnd -and
-                    $windows -notmatch 'id=1287 class=Button .* visible=True') {
+            if ($afterEnd -gt $beforeEnd) {
+                return $true
+            }
+            # The exact dialog that received WM_COMMAND is also authoritative.
+            # Waiting for its destruction avoids depending on a trace counter
+            # whose cache can be advanced by another lifecycle poll while the
+            # native menu is closing.
+            $visibleHandle = Get-VisibleNativeDialogHandleForControl `
+                -Windows (Get-GameWindows) -ControlId 1287
+            $openDialog = Get-OpenReadableDialogDescriptor
+            $menuStillOpen = $visibleHandle -ne 0 -or
+                ($null -ne $openDialog -and
+                    $openDialog.Template -eq 0x0117)
+            if ($menuStillOpen) {
+                $menuClosedSince = $null
+            } elseif ($null -eq $menuClosedSince) {
+                $menuClosedSince = Get-Date
+            } elseif (((Get-Date) - $menuClosedSince).TotalMilliseconds -ge 200) {
                 return $true
             }
         } while ((Get-Date) -lt $deadline)
@@ -2013,9 +2098,12 @@ try {
     }
 
     function Invoke-PlaythroughCancelAction {
-        $actionDialogHandle = Get-VisibleNativeDialogHandleForControl `
-            -Windows (Get-GameWindows) -ControlId 1287
+        $actionDialogHandle = Get-PlaythroughActionDialogHandle `
+            -TimeoutMilliseconds 3000
         if ($actionDialogHandle -eq 0) {
+            if (-not $script:playthroughActionMenuPending) {
+                return $true
+            }
             throw 'playthrough cancel action has no visible 0x117 dialog'
         }
         $lines = @(& $controlInvoker `
@@ -2041,6 +2129,26 @@ try {
             }
         } while ((Get-Date) -lt $deadline)
         return $false
+    }
+
+    function Get-PlaythroughActionDialogHandle {
+        param(
+            [ValidateRange(50, 10000)] [int] $TimeoutMilliseconds = 3000
+        )
+        $deadline = (Get-Date).AddMilliseconds($TimeoutMilliseconds)
+        do {
+            $openDialog = Get-OpenReadableDialogDescriptor
+            if ($null -ne $openDialog -and
+                    $openDialog.Template -eq 0x0117 -and
+                    $openDialog.Window -ne 0) {
+                return [UInt64] $openDialog.Window
+            }
+            $visibleHandle = Get-VisibleNativeDialogHandleForControl `
+                -Windows (Get-GameWindows) -ControlId 1287
+            if ($visibleHandle -ne 0) { return [UInt64] $visibleHandle }
+            Start-Sleep -Milliseconds 25
+        } while ((Get-Date) -lt $deadline)
+        return [UInt64] 0
     }
 
     function Invoke-PlaythroughEndFriendlyRound {
@@ -2430,14 +2538,19 @@ try {
             -Key ('native-miss-panel-{0}-{1}' -f [int] $Unit,
                 [int] $selectedTarget.Unit)
         $attackStartedAt = [Diagnostics.Stopwatch]::StartNew()
+        $focusedAttackStallSeconds = [Math]::Max(
+            5, [Math]::Min($PlaythroughStallTimeoutSeconds, 30))
 
         # The native attack includes the scripted post-hit dialogue, unit
         # animation and action-restore loop. Target selection itself starts the
         # action; it must not be followed by a second attack click. At 5x the
-        # complete path can still take minutes because every frame is traced.
-        # A completed action without exact outgoing damage is definitive.
-        $damageDeadline = (Get-Date).AddSeconds(240)
-        $nextDamageHeartbeat = (Get-Date).AddSeconds(15)
+        # complete path can still emit a large amount of trace. Use sustained
+        # absence of new trace as the failure signal instead of a fixed
+        # multi-minute deadline: legitimate progress extends the deadline,
+        # while a deadlocked native call fails within the configured stall.
+        $damageDeadline = (Get-Date).AddSeconds($focusedAttackStallSeconds)
+        $lastDamageTraceLength = -1
+        $nextDamageHeartbeat = (Get-Date).AddSeconds(5)
         $nextSettlementDialogCheck = Get-Date
         do {
             Start-Sleep -Milliseconds 100
@@ -2453,6 +2566,11 @@ try {
                 $nextSettlementDialogCheck = (Get-Date).AddMilliseconds(750)
             }
             $currentTrace = [string] (Get-RuntimeTraceText)
+            if ($currentTrace.Length -gt $lastDamageTraceLength) {
+                $lastDamageTraceLength = $currentTrace.Length
+                $damageDeadline = (Get-Date).AddSeconds(
+                    $focusedAttackStallSeconds)
+            }
             $damageAfter = Get-CumulativeTraceMatchCount `
                 -TraceText $currentTrace -Pattern $damageMatchPattern `
                 -Key $damageKey
@@ -2529,7 +2647,7 @@ try {
                     'damageBefore={1} damageNow={2} lastTrace={3}') -f
                     $tracePath, $damageBefore, $damageAfter,
                     $lastTraceLine))
-                $nextDamageHeartbeat = (Get-Date).AddSeconds(15)
+                $nextDamageHeartbeat = (Get-Date).AddSeconds(5)
             }
         } while ((Get-Date) -lt $damageDeadline)
         if ($damageAfter -le $damageBefore) {
@@ -2542,7 +2660,9 @@ try {
             Write-Warning ((('playthrough attack damage timeout: trace={0} ' +
                 'matchesBefore={1} matchesAfter={2}') -f
                 $tracePath, $damageBefore, $damageAfter))
-            throw 'playthrough attack did not reach HP settlement'
+            throw (('playthrough attack stalled for {0}s without trace ' +
+                'progress before HP settlement') -f
+                $focusedAttackStallSeconds)
         }
         $damage = @(
             [regex]::Matches(
@@ -2570,7 +2690,8 @@ try {
                 'attacker={0} defender={1} before={2} after={3}') -f
                 $Unit, $selectedTarget.Unit, $before, $after)
         }
-        $menuDeadline = (Get-Date).AddSeconds(180)
+        $menuDeadline = (Get-Date).AddSeconds(
+            [Math]::Min($focusedAttackStallSeconds, 10))
         do {
             Start-Sleep -Milliseconds 100
             $windows = Get-GameWindows
@@ -2582,7 +2703,8 @@ try {
         # The attack, hit settlement, dialogue and action-restore sequence can
         # still be running. Wait until this unit reports completion and the
         # battle input loop has resumed before selecting another unit.
-        $actionEndDeadline = (Get-Date).AddSeconds(240)
+        $actionEndDeadline = (Get-Date).AddSeconds($focusedAttackStallSeconds)
+        $lastPostActionTraceLength = -1
         $actionEnded = $false
         $inputResumed = $false
         $nativeSaveCompleted = $false
@@ -2591,6 +2713,11 @@ try {
         do {
             Start-Sleep -Milliseconds 100
             $postActionTrace = [string] (Get-RuntimeTraceText)
+            if ($postActionTrace.Length -gt $lastPostActionTraceLength) {
+                $lastPostActionTraceLength = $postActionTrace.Length
+                $actionEndDeadline = (Get-Date).AddSeconds(
+                    $focusedAttackStallSeconds)
+            }
             $actionEndAfter = Get-CumulativeTraceMatchCount `
                 -TraceText $postActionTrace -Pattern $unitActionEndPattern `
                 -Key ('unit-action-end-{0}' -f [int] $Unit)
@@ -2686,6 +2813,43 @@ try {
         if (-not $inputResumed -and -not $nativeSaveCompleted) {
             throw ('battle input loop did not resume after attack: unit={0}' -f
                 $Unit)
+        }
+        # One native action can publish multiple outgoing damage records
+        # (for example a normal hit followed by a special/extra hit). The
+        # initial poll intentionally stops at the first record so a miss or
+        # stalled settlement fails quickly, but the action result must use the
+        # complete chain. Re-read after battle-unit-action end and take the
+        # final cumulative HP value; otherwise the driver treats a defeated
+        # target as alive and issues unrelated movement commands.
+        $settlementTrace = [string] (Get-RuntimeTraceText)
+        $settlementDamage = @(
+            [regex]::Matches(
+                $settlementTrace,
+                '(?m)^action-panel-attack-damage [^\r\n]*') |
+                Select-Object -Skip $damageBefore |
+                ForEach-Object {
+                    $settlementMatch = [regex]::Match(
+                        $_.Value, $structuredDamagePattern)
+                    if ($settlementMatch.Success) {
+                        [pscustomobject] @{
+                            Before = [int] $settlementMatch.Groups[
+                                'before'].Value
+                            After = [int] $settlementMatch.Groups[
+                                'after'].Value
+                        }
+                    }
+                })
+        if ($settlementDamage.Count -eq 0) {
+            throw 'playthrough attack lost its structured damage chain'
+        }
+        $lastSettlementDamage =
+            $settlementDamage[$settlementDamage.Count - 1]
+        $before = [int] $lastSettlementDamage.Before
+        $after = [int] $lastSettlementDamage.After
+        if ($after -ge $before) {
+            throw (('playthrough attack chain did not reduce target HP: ' +
+                'attacker={0} defender={1} before={2} after={3}') -f
+                $Unit, $selectedTarget.Unit, $before, $after)
         }
         return [pscustomobject] @{
             Attacker = $Unit
@@ -3991,6 +4155,142 @@ try {
         }) -join ':')
     }
 
+    function Save-VictoryEdgeCheckpointAfterDefeat {
+        param(
+            [Parameter(Mandatory = $true)] [int] $DefeatedUnit,
+            [Parameter(Mandatory = $true)] [int] $Attacker
+        )
+        if (-not $CaptureVictoryEdgeCheckpointOnly) {
+            return $false
+        }
+        if ($victoryEdgeCheckpointCaptured) {
+            if ($null -eq $victoryEdgeCheckpointEvidence) {
+                throw 'victory-edge checkpoint flag was set without evidence'
+            }
+            return $true
+        }
+        if ($objectiveUnitSlots -notcontains $DefeatedUnit -or
+                $objectiveUnitSlots.Count -le 1) {
+            throw ('victory-edge checkpoint cannot start from defeated={0}; ' +
+                'objective={1}' -f $DefeatedUnit,
+                ($objectiveUnitSlots -join ','))
+        }
+        Write-Output (('victory-edge capture: defeated={0} attacker={1}; ' +
+            'waiting for stable native input') -f $DefeatedUnit, $Attacker)
+        # A lethal action can end the player's active round immediately. The
+        # native action marker therefore appears before the round transition,
+        # post-hit hover waits and next input candidate. Saving at a fixed
+        # delay captured the transition instead of a replayable player state,
+        # while allowing the driver to continue could defeat the last target.
+        # Wait for the input state itself and fail this gate rather than issue
+        # another battle command when that state does not arrive.
+        $deadline = (Get-Date).AddSeconds(15)
+        $diagnostic = 'no post-action trace'
+        $inputReady = $false
+        $saveReady = $false
+        do {
+            Start-Sleep -Milliseconds 100
+            $trace = [string] (Get-RuntimeTraceText)
+            $actionEndText = 'battle-unit-action end unit={0} result=' -f $Attacker
+            $lastActionEnd = $trace.LastIndexOf(
+                $actionEndText, [StringComparison]::Ordinal)
+            $lastActiveRound = $trace.LastIndexOf(
+                'battle-active-round enter', [StringComparison]::Ordinal)
+            $lastCandidateCountAt = $trace.LastIndexOf(
+                'battle-active-candidate-count value=',
+                [StringComparison]::Ordinal)
+            $lastCandidateCount = 0
+            if ($lastCandidateCountAt -ge 0) {
+                $candidateMatch = [regex]::Match(
+                    $trace.Substring($lastCandidateCountAt),
+                    '^battle-active-candidate-count value=(?<count>\d+)\r?$',
+                    [Text.RegularExpressions.RegexOptions]::Multiline)
+                if ($candidateMatch.Success) {
+                    $lastCandidateCount =
+                        [int] $candidateMatch.Groups['count'].Value
+                }
+            }
+            $inputReady = $lastActionEnd -ge 0 -and (
+                $lastActiveRound -gt $lastActionEnd -or
+                ($lastCandidateCountAt -gt $lastActionEnd -and
+                    $lastCandidateCount -gt 0))
+            $windows = Get-GameWindows
+            $actionMenuVisible = $windows -match
+                'id=1287 class=Button .* visible=True'
+            # The main game frame itself is class #32770. Matching that class
+            # alone treats the always-visible application window as a modal
+            # and prevents every settled checkpoint from being saved.
+            $openDialog = Get-OpenReadableDialogDescriptor
+            $unitInfoDialog = Get-VisibleUnitInformationDialogHandle `
+                -Windows $windows
+            $blockingModalVisible = $null -ne $openDialog -or
+                $unitInfoDialog -ne 0
+            $blockingTemplate = if ($null -eq $openDialog) {
+                'none'
+            } else {
+                '0x{0:X}' -f [int] $openDialog.Template
+            }
+            $diagnostic = ('actionEnd={0} activeRound={1} ' +
+                'candidateAt={2} candidates={3} menu={4} modal={5} ' +
+                'template={6}') -f
+                $lastActionEnd, $lastActiveRound, $lastCandidateCountAt,
+                $lastCandidateCount, $actionMenuVisible, $blockingModalVisible,
+                $blockingTemplate
+            if (-not $inputReady -or $actionMenuVisible -or
+                    $blockingModalVisible) {
+                continue
+            }
+            # Require the same idle input state on two observations so a
+            # window-list race cannot save during the final transition frame.
+            Start-Sleep -Milliseconds 500
+            $settledWindows = Get-GameWindows
+            $settledDialog = Get-OpenReadableDialogDescriptor
+            $settledUnitInfo = Get-VisibleUnitInformationDialogHandle `
+                -Windows $settledWindows
+            if ($settledWindows -match 'id=1287 class=Button .* visible=True' -or
+                    $null -ne $settledDialog -or $settledUnitInfo -ne 0) {
+                continue
+            }
+
+            $snapshots = Get-LatestUnitStatuses
+            $defeated = @($objectiveUnitSlots | Where-Object {
+                $objectiveUnit = [int] $_
+                $snapshot = $snapshots[$objectiveUnit]
+                $script:playthroughDefeatedEnemies.Contains($objectiveUnit) -or
+                    ($null -ne $snapshot -and $snapshot.Hp -le 0)
+            })
+            $remaining = @($objectiveUnitSlots | Where-Object {
+                $defeated -notcontains [int] $_
+            })
+            if ($defeated.Count -eq 0 -or $remaining.Count -eq 0) {
+                throw ('victory-edge checkpoint objective state is invalid: ' +
+                    'defeated={0} remaining={1}' -f
+                    ($defeated -join ','), ($remaining -join ','))
+            }
+            $saveReady = $true
+            break
+        } while ((Get-Date) -lt $deadline)
+        if (-not $saveReady) {
+            throw ('victory-edge checkpoint did not resume stable battle ' +
+                'input after defeating unit {0}: {1}' -f
+                $DefeatedUnit, $diagnostic)
+        }
+        $evidence = Save-PlaythroughBattleCheckpoint -SlotIndex 0
+        $evidence.Add('remainingObjectiveUnits', $remaining)
+        $evidence.Add('defeatedObjectiveUnits', $defeated)
+        $evidence.Add('settleSaveCount', 1)
+        $evidence.Add('postSaveQuietMilliseconds', 500)
+        $evidence.Add('gameplayProgressStable', $true)
+        $script:victoryEdgeCheckpointEvidence = $evidence
+        $script:victoryEdgeCheckpointCaptured = $true
+        $script:victoryEdgeCheckpointPending = $false
+        Write-Output (('victory-edge checkpoint: remaining={0} ' +
+            'defeated={1} native-directory={2}') -f
+            ($remaining -join ','), ($defeated -join ','),
+            $evidence.nativeDirectory)
+        return $true
+    }
+
     if ($ExerciseStory) {
         $storyDeadline = (Get-Date).AddSeconds($TimeoutSeconds)
         $storyTrace = ''
@@ -4444,7 +4744,7 @@ try {
                         $afterBegin -gt $afterComplete -and
                         (Get-Date) -ge $nextClickRetry -and
                         ($afterBegin -gt $lastClickedWaitBegin -or
-                            ((Get-Date) - $lastClickAt).TotalSeconds -ge 1.5)) {
+                            ((Get-Date) - $lastClickAt).TotalSeconds -ge 0.5)) {
                     if ($storyClickRetryCount -ge $StoryClickRetryLimit) {
                         throw (('story click {0} repeated {1} times without ' +
                             'advancing the native script ' +
@@ -4466,7 +4766,7 @@ try {
                     ++$storyClickRetryCount
                     $lastClickedWaitBegin = $afterBegin
                     $lastClickAt = Get-Date
-                    $nextClickRetry = (Get-Date).AddMilliseconds(300)
+                    $nextClickRetry = (Get-Date).AddMilliseconds(100)
                 }
             } while (-not $readyForClick -and -not $storyBoundary -and
                 -not $transitionBoundary -and
@@ -4803,6 +5103,8 @@ try {
                 ForEach-Object { [int] $_ } | Select-Object -Unique)
             $objectiveLastRenderedPositions = @{}
             $playthroughUnitMoved = $false
+            $playthroughPendingActionTargets = @()
+            $script:playthroughActionMenuPending = $false
             $playthroughDetailConfirmations = 0
             $script:playthroughRejectedDestinations = @{}
             $script:playthroughRejectedDestinationRound = -1
@@ -4813,9 +5115,15 @@ try {
             $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) `
                 -Pattern 'battle-active-round enter'
-            $terminalPattern =
-                '(?m)^battle-phase-state event=(?:return|state-five-return|' +
-                'limit-terminal) state=(?<state>[35]) '
+            $terminalPattern = if ($LoadedBattleVictoryBoundaryOnly) {
+                ('(?m)^battle-phase-state event=' +
+                    '(?<event>phase-return|process-begin) ' +
+                    'state=(?<state>2) phase=(?<phase>9|10) ')
+            } else {
+                ('(?m)^battle-phase-state event=' +
+                    '(?:return|state-five-return|limit-terminal) ' +
+                    'state=(?<state>[35]) ')
+            }
             $playthroughTerminalBaseline = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) `
                 -Pattern $terminalPattern `
@@ -5991,7 +6299,17 @@ try {
                 $terminalCount = Get-CumulativeTraceMatchCount `
                     -TraceText $trace -Pattern $terminalPattern `
                     -Key 'battle-terminal'
-                if ($terminalCount -gt $playthroughTerminalBaseline) {
+                $terminalCandidate =
+                    $terminalCount -gt $playthroughTerminalBaseline
+                if ($terminalCandidate -and
+                        $LoadedBattleVictoryBoundaryOnly) {
+                    $terminalCandidate = @($objectiveUnitSlots |
+                        Where-Object {
+                            -not $script:playthroughDefeatedEnemies.Contains(
+                                [int] $_)
+                        }).Count -eq 0
+                }
+                if ($terminalCandidate) {
                     $terminalTail = Get-RuntimeTraceTailText `
                         -MaximumLength 1048576
                     $terminalMatches = [regex]::Matches(
@@ -6079,8 +6397,16 @@ try {
                     Start-Sleep -Milliseconds 250
                     continue
                 }
+                # A completed action can leave the pending hint set after the
+                # owner-drawn menu has already closed. Only a fresh window
+                # snapshot may authorize another Wait command; otherwise the
+                # driver can miss the menu and then spend its timeout looking
+                # for an action end that happened before this poll.
                 $playthroughActionMenuVisible = $windows -match
                     'id=1287 class=Button .* visible=True'
+                if ($playthroughActionMenuVisible) {
+                    $script:playthroughActionMenuPending = $true
+                }
                 $openReadableDialog = Get-OpenReadableDialogDescriptor
                 $playthroughMessageDialogOpen =
                     $null -ne $openReadableDialog
@@ -6181,7 +6507,25 @@ try {
                             $lastRestoreBegin -le $lastRestoreEnd -and
                             $lastHoverBegin -le $lastHoverComplete
                         $checkpointInputRestored =
-                            $lastInputCandidate -gt $lastUnitActionEnd
+                            $lastInputCandidate -gt $lastUnitActionEnd -or
+                            ($lastUnitActionEnd -ge 0 -and
+                                $lastRestoreEnd -gt $lastUnitActionEnd -and
+                                $lastHoverComplete -gt $lastUnitActionEnd)
+                        $checkpointDiagnostic = ('menu={0} blocking={1} ' +
+                            'waits={2} restored={3} candidate={4} ' +
+                            'action-end={5}') -f
+                            [bool] $playthroughActionMenuVisible,
+                            [bool] $captureBlockingDialog,
+                            [bool] $checkpointWaitsSettled,
+                            [bool] $checkpointInputRestored,
+                            $lastInputCandidate, $lastUnitActionEnd
+                        if ($checkpointDiagnostic -ne
+                                $victoryEdgeCheckpointDiagnostic) {
+                            $victoryEdgeCheckpointDiagnostic =
+                                $checkpointDiagnostic
+                            Write-Output (('victory-edge checkpoint wait: ' +
+                                '{0}') -f $checkpointDiagnostic)
+                        }
                         if ($checkpointWaitsSettled -and
                                 $checkpointInputRestored) {
                             if ($null -eq $victoryEdgeStableSince) {
@@ -6430,6 +6774,14 @@ try {
                     } else {
                         @()
                     }
+                    if ($adjacentEnemies.Count -eq 0 -and
+                            $playthroughPendingActionTargets.Count -gt 0) {
+                        $adjacentEnemies = @(
+                            $playthroughPendingActionTargets | Where-Object {
+                                -not $script:playthroughDefeatedEnemies.
+                                    Contains([int] $_)
+                            })
+                    }
                     if (-not $ExerciseLoadedBattle -and
                             -not $playthroughUnitMoved) {
                         # No playthrough move has completed yet. This menu is
@@ -6438,6 +6790,8 @@ try {
                         # it through the native Cancel control, then perform a
                         # real hover-to-unit and click-destination movement.
                         if (Invoke-PlaythroughCancelAction) {
+                            $playthroughPendingActionTargets = @()
+                            $script:playthroughActionMenuPending = $false
                             Start-Sleep -Milliseconds 300
                             continue
                         }
@@ -6453,6 +6807,8 @@ try {
                             throw ('victory-edge checkpoint wait action did not ' +
                                 'close the native menu')
                         }
+                        $playthroughPendingActionTargets = @()
+                        $script:playthroughActionMenuPending = $false
                         ++$playthroughActions
                         Start-Sleep -Milliseconds 250
                         continue
@@ -6480,6 +6836,8 @@ try {
                                 }
                             }
                         } else {
+                            $playthroughPendingActionTargets = @()
+                            $script:playthroughActionMenuPending = $false
                             ++$playthroughAttackAttempts
                             if ($attack.Missed) {
                                 ++$playthroughNativeMisses
@@ -6494,6 +6852,11 @@ try {
                                 if ($attack.After -eq 0) {
                                     [void] $script:playthroughDefeatedEnemies.Add(
                                         [int] $attack.Target)
+                                    if (Save-VictoryEdgeCheckpointAfterDefeat `
+                                            -DefeatedUnit ([int] $attack.Target) `
+                                            -Attacker ([int] $attack.Attacker)) {
+                                        break
+                                    }
                                 }
                                 Write-Output (('playthrough attack: ' +
                                     'target={0} HP={1}->{2} ' +
@@ -6512,6 +6875,8 @@ try {
                     if (-not (Invoke-PlaythroughWaitAction)) {
                         throw 'playthrough wait action did not close the native menu'
                     }
+                    $playthroughPendingActionTargets = @()
+                    $script:playthroughActionMenuPending = $false
                     ++$playthroughActions
                     Start-Sleep -Milliseconds 500
                     continue
@@ -6655,8 +7020,22 @@ try {
                             $snapshot = $latestStatuses[[int] $_]
                             $null -eq $snapshot -or $snapshot.Hp -gt 0
                         })
-                    if ($statusDefeatedObjectives.Count -gt 0 -and
-                            $statusLiveObjectives.Count -gt 0) {
+                    $trackedDefeatedObjectives = @($objectiveUnitSlots |
+                        Where-Object {
+                            $script:playthroughDefeatedEnemies.Contains(
+                                [int] $_)
+                        })
+                    $trackedLiveObjectives = @($objectiveUnitSlots |
+                        Where-Object {
+                            -not $script:playthroughDefeatedEnemies.Contains(
+                                [int] $_)
+                        })
+                    if ((
+                            $statusDefeatedObjectives.Count -gt 0 -and
+                            $statusLiveObjectives.Count -gt 0) -or
+                        (
+                            $trackedDefeatedObjectives.Count -gt 0 -and
+                            $trackedLiveObjectives.Count -gt 0)) {
                         $victoryEdgeCheckpointPending = $true
                     }
                 }
@@ -6748,17 +7127,45 @@ try {
                     $aliveEnemies
                 }
 
-                if ($windows -match 'id=1287 class=Button .* visible=True') {
+                # In loaded-battle acceptance, target-select completion is the
+                # authoritative menu-open event. Window enumeration can retain
+                # the previous action button for one or more frames after the
+                # action has already ended, which must not open a second actor.
+                if ($script:playthroughActionMenuPending -or
+                        (-not $ExerciseLoadedBattle -and
+                            $windows -match
+                                'id=1287 class=Button .* visible=True')) {
                     $unitPosition = $positions[$unit]
                     $adjacentEnemies = @($progressTargets | Where-Object {
                         $targetPosition = $positions[$_]
                         ([Math]::Abs($targetPosition.X - $unitPosition.X) +
                             [Math]::Abs($targetPosition.Y - $unitPosition.Y)) -le 72
                     })
+                    Write-Output (('playthrough action menu: unit={0} ' +
+                        'position={1},{2} adjacent={3} pending={4}') -f
+                        $unit, $unitPosition.X, $unitPosition.Y,
+                        ($adjacentEnemies -join ','),
+                        ($playthroughPendingActionTargets -join ','))
+                    # A menu can appear on the same native turn that its render
+                    # snapshot is replaced by panel drawing. In that window the
+                    # map position/status trace may temporarily omit the unit
+                    # or target, causing the driver to choose Wait by mistake.
+                    # Preserve the movement plan target as event context until
+                    # this one action menu is consumed.
+                    if ($adjacentEnemies.Count -eq 0 -and
+                            $playthroughPendingActionTargets.Count -gt 0) {
+                        $adjacentEnemies = @(
+                            $playthroughPendingActionTargets | Where-Object {
+                                -not $script:playthroughDefeatedEnemies.
+                                    Contains([int] $_)
+                            })
+                    }
                     if (-not $playthroughUnitMoved -and -not (
                             $ExerciseLoadedBattle -and
                                 $adjacentEnemies.Count -gt 0)) {
                         if (Invoke-PlaythroughCancelAction) {
+                            $playthroughPendingActionTargets = @()
+                            $script:playthroughActionMenuPending = $false
                             Start-Sleep -Milliseconds 300
                             continue
                         }
@@ -6771,6 +7178,8 @@ try {
                             throw ('victory-edge checkpoint wait action did not ' +
                                 'close the native menu')
                         }
+                        $playthroughPendingActionTargets = @()
+                        $script:playthroughActionMenuPending = $false
                         ++$playthroughActions
                         Start-Sleep -Milliseconds 250
                         continue
@@ -6790,14 +7199,17 @@ try {
                                 -PriorityUnits $objectiveUnitSlots `
                                 -AllowNativeMiss)
                         if ($null -eq $attack) {
-                            if ((Get-GameWindows) -match
-                                    'id=1287 class=Button .* visible=True') {
+                            if ($script:playthroughActionMenuPending -or
+                                    (Get-GameWindows) -match
+                                        'id=1287 class=Button .* visible=True') {
                                 if (-not (Invoke-PlaythroughWaitAction)) {
                                     throw ('playthrough wait action did not close ' +
                                         'the menu after an unavailable target')
                                 }
                             }
                         } else {
+                            $playthroughPendingActionTargets = @()
+                            $script:playthroughActionMenuPending = $false
                             ++$playthroughAttackAttempts
                             if ($attack.Missed) {
                                 ++$playthroughNativeMisses
@@ -6812,6 +7224,11 @@ try {
                                 if ($attack.After -eq 0) {
                                     [void] $script:playthroughDefeatedEnemies.Add(
                                         [int] $attack.Target)
+                                    if (Save-VictoryEdgeCheckpointAfterDefeat `
+                                            -DefeatedUnit ([int] $attack.Target) `
+                                            -Attacker ([int] $attack.Attacker)) {
+                                        break
+                                    }
                                 }
                                 Write-Output (('playthrough attack: ' +
                                     'target={0} HP={1}->{2} ' +
@@ -6825,6 +7242,9 @@ try {
                         }
                     } elseif (-not (Invoke-PlaythroughWaitAction)) {
                         throw 'playthrough wait action did not close the native menu'
+                    } else {
+                        $playthroughPendingActionTargets = @()
+                        $script:playthroughActionMenuPending = $false
                     }
                     ++$playthroughActions
                     Start-Sleep -Milliseconds 500
@@ -6989,6 +7409,8 @@ try {
                         'already adjacent to target(s) {1}; confirming ' +
                         'current cell') -f $unit,
                         ($adjacentProgressTargets -join ','))
+                    $playthroughPendingActionTargets =
+                        @($adjacentProgressTargets)
                     $currentActivated = Start-PlaythroughUnitAction `
                         -Unit $unit `
                         -X $unitPosition.X `
@@ -7012,6 +7434,7 @@ try {
                             # confirmation and must not be retried next round.
                             $script:playthroughUnavailableSelfCells[
                                 $selfCellKey] = $true
+                            $playthroughPendingActionTargets = @()
                             ++$playthroughActions
                             Start-Sleep -Milliseconds 250
                             continue
@@ -7031,6 +7454,7 @@ try {
                             $currentCellKey] = $true
                         $script:playthroughUnavailableSelfCells[
                             $selfCellKey] = $true
+                        $playthroughPendingActionTargets = @()
                     } elseif ((Get-GameWindows) -match
                             'id=1287 class=Button .* visible=True') {
                         $playthroughUnitMoved = $true
@@ -7130,6 +7554,7 @@ try {
                         [Math]::Abs($targetPosition.Y - $unitPosition.Y)
                 } | Select-Object -First 1
                 $targetPosition = $positions[$targetUnit]
+                $playthroughPendingActionTargets = @([int] $targetUnit)
                 $nativeRange = Get-PlaythroughNativeRangeMap -Unit $unit
                 $destinations = @(Get-PlaythroughMoveDestinations `
                     -Positions $positions `
@@ -7452,7 +7877,17 @@ try {
             } else {
                 ''
             }
-            $failureKind = if ($playthroughTerminalState -ne 5 -or
+            $failureKind = if ($LoadedBattleVictoryBoundaryOnly) {
+                if ($playthroughTerminalState -ne 2 -or
+                        $terminalEvent -notin @('phase-return',
+                            'process-begin')) {
+                    'native-victory-boundary-missing'
+                } elseif ($missingObjectiveUnits.Count -gt 0) {
+                    'objective-not-defeated'
+                } else {
+                    ''
+                }
+            } elseif ($playthroughTerminalState -ne 5 -or
                     $terminalEvent -ne 'state-five-return') {
                 'native-terminal-not-victory'
             } elseif ($missingObjectiveUnits.Count -gt 0) {
@@ -7462,6 +7897,13 @@ try {
             }
             if (-not [string]::IsNullOrEmpty($failureKind)) {
                 $failureMessage = if ($failureKind -eq
+                        'native-victory-boundary-missing') {
+                    ('loaded battle never entered the native post-victory ' +
+                        'boundary: event={0} state={1}; ' +
+                        'objective-missing={2}' -f
+                        $terminalEvent, $playthroughTerminalState,
+                        ($missingObjectiveUnits -join ','))
+                } elseif ($failureKind -eq
                         'native-terminal-not-victory') {
                     ('first scenario ended without native victory: ' +
                         'event={0} state={1}; objective-missing={2}' -f
@@ -7545,6 +7987,13 @@ try {
             }
             $playthroughEvidence = [ordered] @{
                 scenario = if ($ExerciseLoadedBattle) { 'loaded-save' } else { 0 }
+                acceptanceScope = if ($LoadedBattleVictoryBoundaryOnly) {
+                    'battle-victory-boundary'
+                } else {
+                    'full-terminal'
+                }
+                postbattleUiValidated =
+                    -not [bool] $LoadedBattleVictoryBoundaryOnly
                 terminalState = $playthroughTerminalState
                 terminalEvent = $terminalEvent
                 terminalEvidence = $playthroughTerminalEvidence
@@ -9334,6 +9783,8 @@ try {
                 loadedBattleUnitActionOnly = [bool] $LoadedBattleUnitActionOnly
                 loadedBattleMovementCancelOnly = [bool] $LoadedBattleMovementCancelOnly
                 loadedBattleAttackOnly = [bool] $LoadedBattleAttackOnly
+                loadedBattleVictoryBoundaryOnly =
+                    [bool] $LoadedBattleVictoryBoundaryOnly
                 captureLoadedAttackCheckpoint =
                     [bool] $CaptureLoadedAttackCheckpoint
                 loadedBattleEnemyRoundOverlapOnly = [bool] $LoadedBattleEnemyRoundOverlapOnly
