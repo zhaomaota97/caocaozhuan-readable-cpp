@@ -21,6 +21,8 @@ param(
     [int] $CapturePlaythroughCheckpointAtRound = 0,
     [switch] $CapturePlaythroughCheckpointOnly,
     [switch] $CaptureVictoryEdgeCheckpointOnly,
+    [ValidateRange(0, 9999)]
+    [int] $CaptureVictoryEdgeCheckpointHPThreshold = 0,
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
@@ -348,6 +350,11 @@ if ($CaptureVictoryEdgeCheckpointOnly -and (
         $CaptureLoadedAttackCheckpoint -or $LoadedBattleAttackOnly -or
         ($ExerciseLoadedBattle -and $ExercisePlaythrough))) {
     throw 'CaptureVictoryEdgeCheckpointOnly is a separate checkpoint gate'
+}
+if ($CaptureVictoryEdgeCheckpointHPThreshold -gt 0 -and
+        -not $CaptureVictoryEdgeCheckpointOnly) {
+    throw ('CaptureVictoryEdgeCheckpointHPThreshold requires ' +
+        'CaptureVictoryEdgeCheckpointOnly')
 }
 if ($ExerciseLoadedBattle -and (
         $ExerciseStory -or $ExerciseUnitAction -or $ExerciseAttack -or
@@ -4159,7 +4166,10 @@ try {
     function Save-VictoryEdgeCheckpointAfterDefeat {
         param(
             [Parameter(Mandatory = $true)] [int] $DefeatedUnit,
-            [Parameter(Mandatory = $true)] [int] $Attacker
+            [Parameter(Mandatory = $true)] [int] $Attacker,
+            [ValidateSet('objective-defeat', 'low-hp-before-final-hit')]
+            [string] $Trigger = 'objective-defeat',
+            [int] $RemainingObjectiveHp = -1
         )
         if (-not $CaptureVictoryEdgeCheckpointOnly) {
             return $false
@@ -4170,14 +4180,16 @@ try {
             }
             return $true
         }
-        if ($objectiveUnitSlots -notcontains $DefeatedUnit -or
-                $objectiveUnitSlots.Count -le 1) {
+        if ($Trigger -eq 'objective-defeat' -and (
+                $objectiveUnitSlots -notcontains $DefeatedUnit -or
+                $objectiveUnitSlots.Count -le 1)) {
             throw ('victory-edge checkpoint cannot start from defeated={0}; ' +
                 'objective={1}' -f $DefeatedUnit,
                 ($objectiveUnitSlots -join ','))
         }
-        Write-Output (('victory-edge capture: defeated={0} attacker={1}; ' +
-            'waiting for stable native input') -f $DefeatedUnit, $Attacker)
+        Write-Output (('victory-edge capture: trigger={0} unit={1} ' +
+            'attacker={2} hp={3}; waiting for stable native input') -f
+            $Trigger, $DefeatedUnit, $Attacker, $RemainingObjectiveHp)
         # A lethal action can end the player's active round immediately. The
         # native action marker therefore appears before the round transition,
         # post-hit hover waits and next input candidate. Saving at a fixed
@@ -4273,12 +4285,16 @@ try {
         } while ((Get-Date) -lt $deadline)
         if (-not $saveReady) {
             throw ('victory-edge checkpoint did not resume stable battle ' +
-                'input after defeating unit {0}: {1}' -f
+                'input after action on unit {0}: {1}' -f
                 $DefeatedUnit, $diagnostic)
         }
         $evidence = Save-PlaythroughBattleCheckpoint -SlotIndex 0
         $evidence.Add('remainingObjectiveUnits', $remaining)
         $evidence.Add('defeatedObjectiveUnits', $defeated)
+        $evidence.Add('captureTrigger', $Trigger)
+        if ($RemainingObjectiveHp -ge 0) {
+            $evidence.Add('remainingObjectiveHp', $RemainingObjectiveHp)
+        }
         $evidence.Add('settleSaveCount', 1)
         $evidence.Add('postSaveQuietMilliseconds', 500)
         $evidence.Add('gameplayProgressStable', $true)
@@ -4290,6 +4306,33 @@ try {
             ($remaining -join ','), ($defeated -join ','),
             $evidence.nativeDirectory)
         return $true
+    }
+
+    function Save-VictoryEdgeCheckpointForAttack {
+        param([Parameter(Mandatory = $true)] $Attack)
+
+        if (-not $CaptureVictoryEdgeCheckpointOnly) { return $false }
+        if ([int] $Attack.After -eq 0) {
+            # A threshold checkpoint is taken before the last objective dies.
+            # Once that unit is gone the useful replay edge has been lost.
+            if ($CaptureVictoryEdgeCheckpointHPThreshold -gt 0) {
+                return $false
+            }
+            return Save-VictoryEdgeCheckpointAfterDefeat `
+                -DefeatedUnit ([int] $Attack.Target) `
+                -Attacker ([int] $Attack.Attacker)
+        }
+        if ($CaptureVictoryEdgeCheckpointHPThreshold -le 0 -or
+                $objectiveUnitSlots -notcontains [int] $Attack.Target -or
+                [int] $Attack.After -gt
+                    $CaptureVictoryEdgeCheckpointHPThreshold) {
+            return $false
+        }
+        return Save-VictoryEdgeCheckpointAfterDefeat `
+            -DefeatedUnit ([int] $Attack.Target) `
+            -Attacker ([int] $Attack.Attacker) `
+            -Trigger 'low-hp-before-final-hit' `
+            -RemainingObjectiveHp ([int] $Attack.After)
     }
 
     if ($ExerciseStory) {
@@ -6921,11 +6964,13 @@ try {
                                 if ($attack.After -eq 0) {
                                     [void] $script:playthroughDefeatedEnemies.Add(
                                         [int] $attack.Target)
-                                    if (Save-VictoryEdgeCheckpointAfterDefeat `
-                                            -DefeatedUnit ([int] $attack.Target) `
-                                            -Attacker ([int] $attack.Attacker)) {
+                                    if (Save-VictoryEdgeCheckpointForAttack `
+                                            -Attack $attack) {
                                         break
                                     }
+                                } elseif (Save-VictoryEdgeCheckpointForAttack `
+                                        -Attack $attack) {
+                                    break
                                 }
                                 Write-Output (('playthrough attack: ' +
                                     'target={0} HP={1}->{2} ' +
@@ -7293,11 +7338,13 @@ try {
                                 if ($attack.After -eq 0) {
                                     [void] $script:playthroughDefeatedEnemies.Add(
                                         [int] $attack.Target)
-                                    if (Save-VictoryEdgeCheckpointAfterDefeat `
-                                            -DefeatedUnit ([int] $attack.Target) `
-                                            -Attacker ([int] $attack.Attacker)) {
+                                    if (Save-VictoryEdgeCheckpointForAttack `
+                                            -Attack $attack) {
                                         break
                                     }
+                                } elseif (Save-VictoryEdgeCheckpointForAttack `
+                                        -Attack $attack) {
+                                    break
                                 }
                                 Write-Output (('playthrough attack: ' +
                                     'target={0} HP={1}->{2} ' +
@@ -9870,6 +9917,8 @@ try {
                     [bool] $CapturePlaythroughCheckpointOnly
                 captureVictoryEdgeCheckpointOnly =
                     [bool] $CaptureVictoryEdgeCheckpointOnly
+                captureVictoryEdgeCheckpointHPThreshold =
+                    $CaptureVictoryEdgeCheckpointHPThreshold
                 captureBattleCheckpointOnly =
                     [bool] $CaptureBattleCheckpointOnly
                 unitAction = [bool] $ExerciseUnitAction

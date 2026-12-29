@@ -302,6 +302,7 @@ feel more certain about an isolated change.
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
 | Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | roughly 2 minutes, reused by later gates |
 | `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 17 seconds from an attack checkpoint on the current host |
+| Last-hit victory boundary | Terminal defeat, post-encounter boundary and objective proof after loading the low-HP checkpoint | about 50 seconds on the current host |
 | Mid-scenario round checkpoint | One-time capture before a later battle phase | one-time cost, reused by later gates |
 | Focused runtime interaction | The specific story, input, menu or battle interaction changed | seconds to a minute |
 | Full scenario playthrough | Story sequencing, transitions, objectives, battle AI or end-to-end integration changed | minutes |
@@ -405,6 +406,14 @@ with `-ExerciseLoadedBattle`, so only the final round and victory transition
 run. Run `verify_affected.py` first for every focused source change. The full
 scenario is required again only when story setup, round traversal or the
 checkpoint format itself changes.
+
+For a faster terminal-state loop, add
+`-CaptureVictoryEdgeCheckpointHPThreshold 30`. The same gate then saves one
+additional checkpoint after a nonlethal hit reduces the remaining objective to
+30 HP or less. Subsequent `-LoadedBattleVictoryBoundaryOnly` runs load directly
+before the lethal attack, so they do not replay the earlier attack and
+settlement animations. The evidence records `captureTrigger` and
+`remainingObjectiveHp`; the full-scenario terminal rule is unchanged.
 
 Runtime control commands run through one persistent process on the game's
 hidden desktop by default. Previously every pointer move and click started
