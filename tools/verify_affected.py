@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Verify only the tests and native differentials affected by changed files.
+"""Verify the tests, native differentials and product affected by a change.
 
-The fast gate deliberately separates compilation/function checks from the
-release executable. Pass ``--include-product`` when validating a handoff or
-release build. Successful evidence is content-addressed in the build tree, so
-running the same verification twice does not rebuild or relaunch native code.
+The default gate rebuilds the executable users run, then executes only the
+focused tests and native differentials selected for the changed source.
+``--fast-no-product`` is an explicit local shortcut and must not be used as
+handoff evidence. Successful evidence is content-addressed, so repeating the
+same complete verification is cheap.
 """
 
 from __future__ import annotations
@@ -24,9 +25,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build-win32"
+NINJA_BUILD = ROOT / "build-win32-ninja"
+# Ninja avoids loading the 800-project Visual Studio solution on every focused
+# receipt. The verifier configures it on first use and never mutates the
+# developer's existing Visual Studio build directory.
+ACCEPTANCE_BUILD = NINJA_BUILD
 NATIVE = Path(r"C:\Users\40902\Desktop\sanguozhi")
-CACHE_SCHEMA = 7
-PLAN_CACHE_SCHEMA = 3
+CACHE_SCHEMA = 8
+PLAN_CACHE_SCHEMA = 4
+SUITE_INDEX_SCHEMA = 1
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -732,11 +739,83 @@ def source_token_closure(path: Path, known: set[Path]) -> set[Path]:
     return seen
 
 
+def support_file_belongs_to_suite(path: Path, suite: str) -> bool:
+    """Exclude generic mega-fixtures from unrelated suite token indexes.
+
+    Many focused tests include ``small_forwarder_variants_fixture.hpp`` only
+    to reuse ``run`` and one vector parser. Indexing the whole fixture for
+    every consumer makes each symbol appear to affect every such test. A
+    support fixture is a direct reference only for the suite named by its
+    filename prefix; the owning differential still covers the generic
+    forwarder itself.
+    """
+    if path.parent != ROOT / "tests" / "support":
+        return True
+    return path.stem.startswith(f"{suite}_")
+
+
 def suite_reference_tokens() -> dict[str, set[str]]:
     """Index identifiers referenced by each focused C++ test and probe."""
     global _SUITE_REFERENCE_TOKENS
     if _SUITE_REFERENCE_TOKENS is not None:
         return _SUITE_REFERENCE_TOKENS
+
+    index_schema = (
+        f"schema:{SUITE_INDEX_SCHEMA}\0"
+        f"verifier:{file_sha256(Path(__file__))}\0"
+    )
+    index_key = hashlib.sha256(index_schema.encode()).hexdigest()
+    tests_directory = ROOT / "tests"
+    for current_root, directories, file_names in os.walk(tests_directory):
+        directories.sort()
+        for file_name in sorted(file_names):
+            path = Path(current_root) / file_name
+            try:
+                status = path.stat()
+            except OSError:
+                continue
+            relative = path.relative_to(ROOT).as_posix()
+            index_key = hashlib.sha256(
+                (
+                    index_key
+                    + f"\0{relative}:{status.st_size}:{status.st_mtime_ns}"
+                ).encode()
+            ).hexdigest()
+    index_key = hashlib.sha256(
+        (
+            index_key
+            + "\0cmake:"
+            + file_sha256(ROOT / "CMakeLists.txt")
+            + "\0runners:"
+            + ",".join(
+                sorted(
+                    path.name
+                    for path in (ROOT / "tools").glob(
+                        "run_*_differential.py"
+                    )
+                )
+            )
+        ).encode()
+    ).hexdigest()
+    index_path = (
+        ACCEPTANCE_BUILD
+        / ".affected-index"
+        / "suite-reference-tokens.json"
+    )
+    if index_path.is_file():
+        try:
+            cached_index = json.loads(index_path.read_text(encoding="utf-8"))
+            if (
+                cached_index.get("schema") == SUITE_INDEX_SCHEMA
+                and cached_index.get("key") == index_key
+            ):
+                _SUITE_REFERENCE_TOKENS = {
+                    suite: set(tokens)
+                    for suite, tokens in cached_index["suites"].items()
+                }
+                return _SUITE_REFERENCE_TOKENS
+        except (OSError, KeyError, TypeError, json.JSONDecodeError):
+            pass
 
     tests, _ = cmake_targets()
     differential_suites = {
@@ -766,7 +845,10 @@ def suite_reference_tokens() -> dict[str, set[str]]:
             # test that includes a public header appear to cover every
             # function declared by it. The executable test code and its local
             # support fixtures are the actual references we can map safely.
-            if not path.is_relative_to(ROOT / "tests"):
+            if (
+                not path.is_relative_to(ROOT / "tests")
+                or not support_file_belongs_to_suite(path, suite)
+            ):
                 continue
             tokens.update(
                 token_pattern.findall(
@@ -775,6 +857,24 @@ def suite_reference_tokens() -> dict[str, set[str]]:
             )
         index[suite] = tokens
     _SUITE_REFERENCE_TOKENS = index
+    try:
+        index_path.parent.mkdir(parents=True, exist_ok=True)
+        index_path.write_text(
+            json.dumps(
+                {
+                    "schema": SUITE_INDEX_SCHEMA,
+                    "key": index_key,
+                    "suites": {
+                        suite: sorted(tokens)
+                        for suite, tokens in index.items()
+                    },
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    except OSError:
+        pass
     return index
 
 
@@ -901,6 +1001,14 @@ def make_plan(files: list[str]) -> Plan:
                 plan.symbol_mapped[relative] = suites
             elif relative.startswith(("src/", "include/", "tests/")):
                 plan.uncovered.append(relative)
+        plan.uncovered = [
+            relative
+            for relative in plan.uncovered
+            if (
+                not relative.startswith('tests/')
+                or suite_for_code(Path(relative)) not in plan.tests
+            )
+        ]
         if mapped_any:
             plan.relevant_files.append("translations/implementations.tsv")
             plan.relevant_files.append(
@@ -1034,11 +1142,16 @@ def verification_key(
 def artifact_paths(
     plan: Plan, build: Path, include_product: bool
 ) -> list[Path]:
+    output = release_directory(build)
     artifacts = [
-        build / "Release" / f"{target}.exe" for target in plan.build_targets
+        output / f"{target}.exe" for target in plan.build_targets
     ]
     if include_product:
-        artifacts.append(build / "Release" / "caocao_readable_remake.exe")
+        artifacts.append(output / "caocao_readable_remake.exe")
+        # The small launcher delegates the recovered implementation to this
+        # host DLL. Hashing only the launcher would allow stale product code
+        # to reuse a successful receipt.
+        artifacts.append(output / "caocao_readable_host.dll")
     return artifacts
 
 
@@ -1066,6 +1179,27 @@ def cache_hit(
             return None
     summary = cached.get("summary")
     return summary if isinstance(summary, dict) else None
+
+
+def build_generator(build: Path) -> str:
+    cache_file = build / "CMakeCache.txt"
+    if not cache_file.is_file():
+        return ""
+    match = re.search(
+        r"^CMAKE_GENERATOR:INTERNAL=(.+)$",
+        cache_file.read_text(encoding="utf-8", errors="replace"),
+        re.MULTILINE,
+    )
+    return match.group(1).strip() if match else ""
+
+
+def is_multi_config(build: Path) -> bool:
+    generator = build_generator(build)
+    return generator.startswith(("Visual Studio", "Xcode")) or "Multi-Config" in generator
+
+
+def release_directory(build: Path) -> Path:
+    return build / "Release" if is_multi_config(build) else build
 
 
 def find_msbuild() -> Path | None:
@@ -1099,6 +1233,53 @@ def find_msbuild() -> Path | None:
     return Path(lines[0]) if result.returncode == 0 and lines else None
 
 
+_MSVC_ENVIRONMENT_READY = False
+
+
+def prepare_msvc_environment(build: Path) -> None:
+    """Import the x86 MSVC toolchain environment for a Ninja build."""
+    global _MSVC_ENVIRONMENT_READY
+    if _MSVC_ENVIRONMENT_READY or build_generator(build).startswith("Visual Studio"):
+        return
+    vswhere = Path(
+        r"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe"
+    )
+    if not vswhere.is_file():
+        return
+    result = subprocess.run(
+        [str(vswhere), "-latest", "-products", "*", "-property", "installationPath"],
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        check=False,
+    )
+    install = result.stdout.strip().splitlines()
+    if result.returncode or not install:
+        return
+    vcvars = Path(install[0]) / "VC" / "Auxiliary" / "Build" / "vcvarsall.bat"
+    if not vcvars.is_file():
+        return
+    command = f'call "{vcvars}" x86 >nul && set'
+    environment = subprocess.run(
+        command,
+        shell=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        check=False,
+    )
+    if environment.returncode:
+        raise RuntimeError("failed to initialise the x86 MSVC environment")
+    for line in environment.stdout.splitlines():
+        if "=" not in line:
+            continue
+        name, value = line.split("=", 1)
+        os.environ[name] = value
+    _MSVC_ENVIRONMENT_READY = True
+
+
 def build_affected(
     build: Path, targets: list[str], jobs: int, include_product: bool
 ) -> None:
@@ -1109,16 +1290,22 @@ def build_affected(
         requested.append("caocao_readable_remake")
     requested = sorted(set(requested))
 
-    generator = ""
-    cache_file = build / "CMakeCache.txt"
-    if cache_file.is_file():
-        match = re.search(
-            r"^CMAKE_GENERATOR:INTERNAL=(.+)$",
-            cache_file.read_text(encoding="utf-8", errors="replace"),
-            re.MULTILINE,
+    if not (build / "CMakeCache.txt").is_file():
+        prepare_msvc_environment(build)
+        call(
+            [
+                "cmake",
+                "-S",
+                str(ROOT),
+                "-B",
+                str(build),
+                "-G",
+                "Ninja",
+                "-DCMAKE_BUILD_TYPE=Release",
+            ],
+            1800,
         )
-        if match:
-            generator = match.group(1).strip()
+    generator = build_generator(build)
     solutions = sorted(build.glob("*.sln"))
     msbuild = find_msbuild() if "Visual Studio" in generator else None
     if solutions and msbuild is not None:
@@ -1136,20 +1323,19 @@ def build_affected(
             1800,
         )
         return
-    call(
-        [
-            "cmake",
-            "--build",
-            str(build),
-            "--config",
-            "Release",
-            "--target",
-            *requested,
-            "--parallel",
-            str(jobs),
-        ],
-        1800,
-    )
+    prepare_msvc_environment(build)
+    command = [
+        "cmake",
+        "--build",
+        str(build),
+        "--target",
+        *requested,
+        "--parallel",
+        str(jobs),
+    ]
+    if is_multi_config(build):
+        command[3:3] = ["--config", "Release"]
+    call(command, 1800)
 
 
 def run_differential(
@@ -1206,23 +1392,46 @@ def main() -> int:
         default=[],
         help="verify these repository-relative files instead of reading Git",
     )
-    parser.add_argument("--build-directory", type=Path, default=BUILD)
+    parser.add_argument("--build-directory", type=Path, default=ACCEPTANCE_BUILD)
     parser.add_argument("--native-directory", type=Path, default=NATIVE)
     parser.add_argument("--executable", type=Path)
-    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=max(4, min(16, os.cpu_count() or 4)),
+    )
     parser.add_argument(
         "--differential-jobs",
         type=int,
         default=4,
         help="maximum independent native differentials to run in parallel",
     )
-    parser.add_argument("--include-product", action="store_true")
+    parser.add_argument(
+        "--include-product",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
+        "--fast-no-product",
+        dest="fast_no_product",
+        action="store_true",
+        help=(
+            "skip rebuilding the user-facing executable; never use this for "
+            "handoff evidence"
+        ),
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-cache", action="store_true")
     parser.add_argument(
-        "--output", type=Path, default=BUILD / "affected-verification.json"
+        "--output",
+        type=Path,
+        default=ACCEPTANCE_BUILD / "affected-verification.json",
     )
     args = parser.parse_args()
+    # Always produce the executable under test unless the developer explicitly
+    # opts into the non-handoff fast mode. A stale product binary must never
+    # receive a green receipt for newly changed source.
+    args.build_product = not args.fast_no_product
 
     started = time.monotonic()
     plan_started = started
@@ -1274,7 +1483,7 @@ def main() -> int:
             encoding="utf-8",
         )
     key = verification_key(
-        plan, build, executable, args.include_product
+        plan, build, executable, args.build_product
     )
 
     print(
@@ -1311,7 +1520,7 @@ def main() -> int:
     )
 
     cache_started = time.monotonic()
-    artifacts = artifact_paths(plan, build, args.include_product)
+    artifacts = artifact_paths(plan, build, args.build_product)
     active_cache = build / ".affected-cache" / f"{key}.json"
     if not args.no_cache:
         cached_summary = cache_hit(active_cache, key, artifacts)
@@ -1342,7 +1551,7 @@ def main() -> int:
     build_started = time.monotonic()
     total = ctest_total(build)
     build_affected(
-        build, plan.build_targets, args.jobs, args.include_product
+        build, plan.build_targets, args.jobs, args.build_product
     )
     phase_seconds["build"] = round(
         time.monotonic() - build_started, 3
@@ -1382,7 +1591,7 @@ def main() -> int:
             f"{stem}_probe" if f"{stem}_probe" in plan.probes
             else f"{stem}_test"
         )
-        probe = build / "Release" / f"{probe_target}.exe"
+        probe = release_directory(build) / f"{probe_target}.exe"
         if not probe.is_file():
             raise RuntimeError(f"missing probe: {probe}")
         addresses = (
@@ -1448,7 +1657,9 @@ def main() -> int:
         "schemaVersion": 5,
         "suite": "affected-change-verification",
         "verificationMode": (
-            "release" if args.include_product else "fast-affected"
+            "product-affected"
+            if args.build_product
+            else "fast-no-product"
         ),
         "changedFiles": plan.changed,
         "selectedTestCount": len(plan.tests),
@@ -1465,7 +1676,7 @@ def main() -> int:
         "differentials": differentials,
         "differentialJobs": parallel_jobs,
         "buildTargets": plan.build_targets,
-        "productBuilt": args.include_product,
+        "productBuilt": args.build_product,
         "uncoveredSourceChanges": plan.uncovered,
         "elapsedSeconds": elapsed_seconds,
         "phaseSeconds": phase_seconds,

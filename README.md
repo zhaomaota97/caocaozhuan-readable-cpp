@@ -266,14 +266,19 @@ python tools\verify_affected.py
 ```
 
 The runner derives affected CTest names from `CMakeLists.txt`, follows header
-dependencies to their consumers, builds all selected test/probe targets in one
-MSBuild invocation, and executes only the matching native differentials. The
+dependencies to their consumers, builds all selected test/probe targets and the
+actual product launcher/host DLL, and executes only the matching native
+differentials. On first use it configures an isolated Ninja build in
+`build-win32-ninja`; later focused builds avoid the roughly nine-second
+Visual Studio solution scan even when nothing needs relinking. The
 plan itself is cached against the changed files, source/test/tool metadata,
 project configuration and verifier revision; the resulting evidence is cached
-against the artifact and original-executable hashes. The fast gate does not
-rebuild the release executable; add `--include-product` immediately before a
-handoff or release. The verifier's own hash is part of the evidence key, so a
-change to acceptance logic invalidates old passing receipts.
+against the artifact and original-executable hashes. A normal run rebuilds the
+user-facing executable together with the selected focused targets, so a green
+receipt cannot point at stale product code. `--fast-no-product` is available
+only as an explicit local shortcut and is not valid handoff evidence. The
+verifier's own hash is part of the evidence key, so a change to acceptance
+logic invalidates old passing receipts.
 The runner resolves zero-context Git hunks to the exact implementation bodies
 they overlap. A one-function edit therefore selects only probes that call that
 function, not every readable implementation in the same translation unit. The

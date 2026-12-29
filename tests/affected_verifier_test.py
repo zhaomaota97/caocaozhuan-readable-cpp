@@ -14,6 +14,30 @@ import verify_affected as verifier
 
 
 class VerifyAffectedTest(unittest.TestCase):
+    def test_generic_support_fixture_does_not_map_every_suite(self):
+        support = verifier.ROOT / 'tests' / 'support'
+        self.assertFalse(verifier.support_file_belongs_to_suite(
+            support / 'small_forwarder_variants_fixture.hpp',
+            'file_io_helpers'))
+        self.assertTrue(verifier.support_file_belongs_to_suite(
+            support / 'small_forwarder_variants_fixture.hpp',
+            'small_forwarder_variants'))
+        self.assertTrue(verifier.support_file_belongs_to_suite(
+            verifier.ROOT / 'tests' / 'file_io_helpers_test.cpp',
+            'file_io_helpers'))
+
+    def test_release_directory_supports_single_config_generators(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            build = Path(temporary)
+            (build / 'CMakeCache.txt').write_text(
+                'CMAKE_GENERATOR:INTERNAL=Ninja\n', encoding='utf-8')
+            self.assertEqual(verifier.release_directory(build), build)
+            (build / 'CMakeCache.txt').write_text(
+                'CMAKE_GENERATOR:INTERNAL=Visual Studio 17 2022\n',
+                encoding='utf-8')
+            self.assertEqual(
+                verifier.release_directory(build), build / 'Release')
+
     def test_function_ranges_ignore_calls_comments_and_strings(self):
         source = '''// target_name( should not count
 static int call_target() {
