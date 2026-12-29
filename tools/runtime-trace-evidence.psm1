@@ -4,10 +4,13 @@ $script:nativeBattleTerminalPattern = (
     '(?m)^battle-phase-state event=' +
     '(?<event>state-five-return|limit-terminal|return) ' +
     'state=(?<state>[35]) limit=(?<limit>\d+) caller=(?<caller>\d+)\r?$')
-$script:nativeBattlePostEncounterPattern = (
+$script:nativeBattlePostEncounterEventPattern = (
     '(?m)^battle-phase-state event=' +
-    '(?<event>phase-return|process-begin) state=2 ' +
-    'phase=(?<phase>9|10) limit=(?<limit>\d+) caller=(?<caller>\d+)\r?$')
+    '(?<event>phase-return|process-begin|return) state=2 ' +
+    'phase=(?<phase>\d+) limit=(?<limit>\d+) caller=(?<caller>\d+)\r?$')
+$script:nativeBattlePostEncounterPattern = (
+    '(?m)^battle-phase-state event=return state=2 ' +
+    'phase=(?<phase>\d+) limit=(?<limit>\d+) caller=(?<caller>\d+)\r?$')
 
 function Get-NativeBattleTerminalPattern {
     return $script:nativeBattleTerminalPattern
@@ -57,7 +60,7 @@ function Get-NativeBattlePostEncounterEvents {
 
     if ([string]::IsNullOrEmpty($TraceText)) { return }
     foreach ($match in [regex]::Matches(
-            $TraceText, $script:nativeBattlePostEncounterPattern)) {
+            $TraceText, $script:nativeBattlePostEncounterEventPattern)) {
         [pscustomobject] @{
             Event = $match.Groups['event'].Value
             State = 2
@@ -67,6 +70,46 @@ function Get-NativeBattlePostEncounterEvents {
             Index = $match.Index
             Length = $match.Length
             Value = $match.Value
+        }
+    }
+}
+
+function Get-NativeBattlePostEncounterCompletions {
+    param(
+        [AllowEmptyString()]
+        [string] $TraceText
+    )
+
+    $events = @(Get-NativeBattlePostEncounterEvents -TraceText $TraceText)
+    for ($index = 0; $index + 2 -lt $events.Count; ++$index) {
+        $phaseReturn = $events[$index]
+        $processBegin = $events[$index + 1]
+        $returnEvent = $events[$index + 2]
+        if ($phaseReturn.Event -ne 'phase-return' -or
+                $processBegin.Event -ne 'process-begin' -or
+                $returnEvent.Event -ne 'return') {
+            continue
+        }
+        if ($processBegin.Phase -ne ($phaseReturn.Phase + 1) -or
+                $returnEvent.Phase -ne $processBegin.Phase -or
+                $processBegin.Limit -ne $phaseReturn.Limit -or
+                $returnEvent.Limit -ne $phaseReturn.Limit -or
+                $processBegin.Caller -ne $phaseReturn.Caller -or
+                $returnEvent.Caller -ne $phaseReturn.Caller) {
+            continue
+        }
+        [pscustomobject] @{
+            Event = 'return'
+            State = 2
+            Phase = $returnEvent.Phase
+            StartPhase = $phaseReturn.Phase
+            Limit = $returnEvent.Limit
+            Caller = $returnEvent.Caller
+            Index = $returnEvent.Index
+            Length = $returnEvent.Length
+            Value = $returnEvent.Value
+            ReturnEvent = $returnEvent
+            Events = @($phaseReturn, $processBegin, $returnEvent)
         }
     }
 }
@@ -85,4 +128,5 @@ Export-ModuleMember -Function @(
     'Get-NativeBattleTerminalEvents',
     'Get-LatestNativeBattleTerminalEvent',
     'Get-NativeBattlePostEncounterEvents',
+    'Get-NativeBattlePostEncounterCompletions',
     'Test-NativeBattleVictoryEvent')

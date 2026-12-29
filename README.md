@@ -443,20 +443,19 @@ wandering through unrelated rounds. If a full playthrough fails, the same
 state, every attack, objective-unit HP snapshots and the trace digest before the
 script throws.
 
-A full-scenario gate passes only when the battle emits the explicit
-`state-five-return` terminal event and every scenario objective unit is
-defeated. A bare saved-state value of 5 is not victory evidence, and state 3,
-including a round-limit terminal, is a failure even if the map stopped
-advancing and every attack executed so far was valid.
+A full-scenario gate accepts either authoritative native completion path:
 
-`state=2 phase=9` and `phase=10` are post-encounter processing boundaries, not
-victory evidence by themselves: the first scenario's failed checkpoint reached
-that boundary while objective unit 35 still had `26` HP. The loaded victory
-boundary gate therefore accepts state two only when objective-defeat evidence is
-also present; otherwise it fails immediately with the missing units and attacks.
-Full playthroughs still require `state-five-return state=5`. The sub-second
-`runtime_trace_evidence` CTest validates both the boundary and the rule that the
-boundary alone is not a victory before any native process is launched.
+- `state-five-return state=5` without post-encounter processing; or
+- the complete `phase-return` -> `process-begin` -> `return` state-two sequence,
+  with consecutive phase numbers, matching limit/caller fields, and the final
+  `return` record.
+
+Both paths also require at least one real attack and proof that every scenario
+objective unit was defeated. A bare state value, an early `phase-return`, or an
+unfinished state-two sequence is not completion evidence. State 3, including a
+round-limit terminal, is always a failure. The sub-second
+`runtime_trace_evidence` test rejects truncated and phase-mismatched state-two
+sequences before any native process is launched.
 
 Full-scenario driving has a separate semantic progress watchdog. It keys on
 the active candidate, its map position, the priority targets, target positions

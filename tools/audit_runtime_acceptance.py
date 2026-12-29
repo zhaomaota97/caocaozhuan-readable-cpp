@@ -115,9 +115,18 @@ def playthrough_specifications(
             continue
         scenarios[scenario] = path.name
         exercise_value = evidence.get("exercise", {})
+        terminal_state = playthrough.get("terminalState")
+        terminal_event = playthrough.get("terminalEvent")
+        native_terminal_accepted = (
+            terminal_state == 5 and terminal_event == "state-five-return"
+        ) or (
+            terminal_state == 2
+            and terminal_event == "return"
+            and playthrough.get("postEncounterCompleted") is True
+        )
         predicates = [
             (exercise_value.get("playthrough") is True, "playthrough exercise absent"),
-            (playthrough.get("terminalState") in (3, 5), "terminal battle state absent"),
+            (terminal_state in (2, 3, 5), "terminal battle state absent"),
             (
                 isinstance(playthrough.get("attackCount"), int)
                 and playthrough["attackCount"] >= 1,
@@ -131,9 +140,8 @@ def playthrough_specifications(
         ]
         predicates.extend([
             (
-                playthrough.get('terminalState') == 5
-                and playthrough.get('terminalEvent') == 'state-five-return',
-                'native state-five battle return absent',
+                native_terminal_accepted,
+                'authoritative native battle return absent',
             ),
             (
                 isinstance(playthrough.get('objectiveUnits'), list)

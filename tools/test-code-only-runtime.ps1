@@ -798,7 +798,15 @@ try {
         $window = $TraceText.Substring($start)
         $count = [int] $entry.Count
         foreach ($match in [regex]::Matches($window, $Pattern)) {
-            if (($start + $match.Index) -ge $entry.Length) {
+            $absoluteStart = [long] $start + $match.Index
+            $absoluteEnd = $absoluteStart + $match.Length
+            # A multi-line native record can begin in the overlap and finish
+            # after the previous scan boundary. Count it once when its end
+            # crosses that boundary, while ignoring matches wholly inside the
+            # overlap that were already counted on an earlier poll.
+            if ($absoluteStart -ge $entry.Length -or
+                    ($absoluteStart -lt $entry.Length -and
+                        $absoluteEnd -gt $entry.Length)) {
                 ++$count
             }
         }
@@ -1702,6 +1710,47 @@ try {
                 'id=1287 class=Button .* visible=True') {
             throw 'unit action menu was already open before destination click'
         }
+        # battle-unit-action begin is emitted before the native selected-action
+        # loop has finished resetting the activation click. At 5x the next
+        # target-down message can otherwise be accepted by the input hook and
+        # then remain queued forever. Require the loop's own map-selection
+        # publication and synthetic release before publishing a new press.
+        $inputReadyTrace = [string] (Get-RuntimeTraceTailText `
+            -MaximumLength 1048576)
+        $actionBeginAt = $inputReadyTrace.LastIndexOf(
+            'battle-unit-action begin unit=', [StringComparison]::Ordinal)
+        $inputReadyDeadline = (Get-Date).AddSeconds(2)
+        $selectionLoopReady = $false
+        do {
+            $inputReadyTrace = [string] (Get-RuntimeTraceTailText `
+                -MaximumLength 1048576)
+            if ($actionBeginAt -ge 0 -and
+                    $actionBeginAt -lt $inputReadyTrace.Length) {
+                $actionWindow = $inputReadyTrace.Substring($actionBeginAt)
+                $selectionEnterAt = $actionWindow.IndexOf(
+                    'map-selection-enter', [StringComparison]::Ordinal)
+                $releaseAt = if ($selectionEnterAt -ge 0) {
+                    $actionWindow.IndexOf(
+                        'message=0202 coordinates=00000000',
+                        $selectionEnterAt, [StringComparison]::Ordinal)
+                } else {
+                    -1
+                }
+                if ($selectionEnterAt -ge 0 -and $releaseAt -gt $selectionEnterAt) {
+                    $selectionLoopReady = $true
+                    break
+                }
+            }
+            Start-Sleep -Milliseconds 20
+        } while ((Get-Date) -lt $inputReadyDeadline)
+        if (-not $selectionLoopReady) {
+            throw ('native target selection did not finish resetting the ' +
+                'activation click for unit={0}' -f $Unit)
+        }
+        # The release record is written by the native loop before its next
+        # GetMessage call. Let that final transition complete without adding a
+        # full destination timeout when the race does occur.
+        Start-Sleep -Milliseconds 100
         $script:playthroughActionMenuPending = $false
         # The unit activation click has already entered the native target
         # selection loop. Confirm the destination with the down transition;
@@ -2342,32 +2391,6 @@ try {
         if ($actionDialogHandle -eq 0) {
             throw 'playthrough attack action found no visible 0x117 menu'
         }
-        # Resource 0x117 publishes the native attack expansion result before
-        # WM_COMMAND can be dispatched. Value 0xFF means that this actor has no
-        # legal attack target at its current cell: the menu remains open and
-        # selecting Attack only dismisses and reopens the same menu. Treat that
-        # as an unavailable action immediately so the playthrough driver can
-        # choose Wait instead of spending a target-selection timeout here.
-        $readyPattern = [regex]::Escape(
-            "unit-action-selection ready unit=$([int] $Unit) ") +
-            'range=\d+ interaction=\d+ class=\d+ expand=(?<expand>\d+)'
-        # The cumulative trace helper is intentionally cached for expensive
-        # historical scans. The 0x117 menu becomes ready while the caller is
-        # already polling, so read the uncached tail here or this guard can
-        # mistake an earlier actor's expansion result for the current menu.
-        $readyMatches = [regex]::Matches(
-            [string] (Get-RuntimeTraceTailText -MaximumLength 1048576),
-            $readyPattern)
-        if ($readyMatches.Count -gt 0) {
-            $expand = [int] $readyMatches[
-                $readyMatches.Count - 1].Groups['expand'].Value
-            if ($expand -eq 255) {
-                Write-Output (('playthrough attack unavailable: unit={0} ' +
-                    'expand=255; preserving the native action menu') -f
-                    [int] $Unit)
-                return $null
-            }
-        }
         # Resource 0x117 defines Attack as command 0x0507. The rows are
         # owner-drawn and use dialog units, so a client-pixel coordinate can
         # silently hit a different row after the menu is repositioned or the
@@ -2387,21 +2410,54 @@ try {
         if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
             throw ('playthrough attack action failed: ' + ($lines -join '; '))
         }
+        # Only the readiness record appended after this Attack command belongs
+        # to the current action. Reusing an older record for the same unit can
+        # authorize a target click after the actor has moved and its native
+        # expansion has become unavailable (0xFF).
+        $readyPattern = [regex]::Escape(
+            "unit-action-selection ready unit=$([int] $Unit) ") +
+            'range=\d+ interaction=\d+ class=\d+ expand=(?<expand>\d+)'
         $readyDeadline = (Get-Date).AddSeconds(20)
         $ready = $false
+        $readyExpand = 255
         do {
             Start-Sleep -Milliseconds 100
             $trace = Get-RuntimeTraceText
-            $readyAfter = Get-CumulativeTraceMatchCount `
-                -TraceText $trace `
-                -Pattern 'unit-action-selection ready unit='
-            if ($readyAfter -gt $readyBefore) {
+            $appendedTrace = if ($trace.Length -ge
+                    $actionTraceBefore.Length) {
+                $trace.Substring($actionTraceBefore.Length)
+            } else {
+                $trace
+            }
+            $readyMatches = [regex]::Matches(
+                $appendedTrace, $readyPattern)
+            if ($readyMatches.Count -gt 0) {
+                $readyExpand = [int] $readyMatches[
+                    $readyMatches.Count - 1].Groups['expand'].Value
                 $ready = $true
                 break
             }
         } while ((Get-Date) -lt $readyDeadline)
         if (-not $ready) {
             throw 'playthrough attack did not enter native target selection'
+        }
+        if ($readyExpand -eq 255) {
+            Write-Output (('playthrough attack unavailable: unit={0} ' +
+                'expand=255; returning to the native action menu') -f
+                [int] $Unit)
+            [void] (Invoke-PlaythroughRightClickCancel)
+            # A failed expansion returns from target selection to a fresh
+            # 0x117 menu. Waiting there consumes the unit action while keeping
+            # the movement that opened this menu. Cancelling the second menu
+            # restores the actor to its original cell and repeats the same
+            # movement forever.
+            if (-not (Invoke-PlaythroughWaitAction)) {
+                throw (('playthrough unavailable attack for unit={0} ' +
+                    'did not finish its native action menu') -f
+                    [int] $Unit)
+            }
+            $script:playthroughActionMenuPending = $false
+            return $null
         }
 
         $acceptedBefore = Get-CumulativeTraceMatchCount `
@@ -5157,6 +5213,7 @@ try {
             $playthroughActions = 0
             $playthroughTerminalState = $null
             $playthroughTerminalEvidence = $null
+            $playthroughPostEncounterCompleted = $false
             $playthroughNoAliveEnemySince = $null
             $lastPlaythroughTraceLength = -1
             $playthroughTraceProgressAt = Get-Date
@@ -5186,9 +5243,10 @@ try {
             $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) `
                 -Pattern 'battle-active-round enter'
-            # State two / phase nine is the native post-encounter processing
-            # path, not proof that the battle objectives were met. Only the
-            # explicit state-five return is accepted as victory. A round-limit
+            # State two is the native post-encounter processing path. It is
+            # terminal only after the exact phase-return, process-begin and
+            # return sequence; objective proof is checked separately below. A
+            # round-limit
             # state three remains a terminal failure that must be reported.
             $terminalPattern = Get-NativeBattleTerminalPattern
             $postEncounterPattern = Get-NativeBattlePostEncounterPattern
@@ -6396,35 +6454,39 @@ try {
                         $terminalEventEvidence.Value
                     break
                 }
-                if ($LoadedBattleVictoryBoundaryOnly) {
-                    $postEncounterCount = Get-CumulativeTraceMatchCount `
-                        -TraceText $trace -Pattern $postEncounterPattern `
-                        -Key 'battle-post-encounter'
-                    if ($postEncounterCount -gt
-                            $playthroughPostEncounterBaseline) {
-                        $postEncounterTail = Get-RuntimeTraceTailText `
-                            -MaximumLength 1048576
-                        $postEncounterEvents = @(
-                            Get-NativeBattlePostEncounterEvents `
-                                -TraceText $postEncounterTail)
-                        if ($postEncounterEvents.Count -eq 0) {
-                            $postEncounterEvents = @(
-                                Get-NativeBattlePostEncounterEvents `
-                                    -TraceText $trace)
-                        }
-                        if ($postEncounterEvents.Count -eq 0) {
-                            throw ('battle post-encounter count advanced ' +
-                                'without a parseable boundary; count={0}' -f
-                                $postEncounterCount)
-                        }
-                        $postEncounterEvidence =
-                            $postEncounterEvents[
-                                $postEncounterEvents.Count - 1]
-                        $playthroughTerminalState = 2
-                        $playthroughTerminalEvidence =
-                            $postEncounterEvidence.Value
-                        break
+                # Native scenarios that resolve through post-encounter script
+                # processing return state two rather than state five. Accept
+                # only the complete phase-return -> process-begin -> return
+                # sequence; the boot loop and early phase-return are not
+                # terminal evidence.
+                $postEncounterCount = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace -Pattern $postEncounterPattern `
+                    -Key 'battle-post-encounter'
+                if ($postEncounterCount -gt
+                        $playthroughPostEncounterBaseline) {
+                    $postEncounterTail = Get-RuntimeTraceTailText `
+                        -MaximumLength 1048576
+                    $postEncounterCompletions = @(
+                        Get-NativeBattlePostEncounterCompletions `
+                            -TraceText $postEncounterTail)
+                    if ($postEncounterCompletions.Count -eq 0) {
+                        $postEncounterCompletions = @(
+                            Get-NativeBattlePostEncounterCompletions `
+                                -TraceText $trace)
                     }
+                    if ($postEncounterCompletions.Count -eq 0) {
+                        throw ('battle post-encounter completion count ' +
+                            'advanced without a parseable sequence; ' +
+                            'count={0}' -f $postEncounterCount)
+                    }
+                    $postEncounterEvidence =
+                        $postEncounterCompletions[
+                            $postEncounterCompletions.Count - 1]
+                    $playthroughTerminalState = 2
+                    $playthroughTerminalEvidence =
+                        $postEncounterEvidence.Value
+                    $playthroughPostEncounterCompleted = $true
+                    break
                 }
 
                 if ($trace.Length -ne $lastPlaythroughTraceLength) {
@@ -6974,6 +7036,8 @@ try {
                                         'the menu after an unavailable target')
                                 }
                             }
+                            $playthroughPendingActionTargets = @()
+                            $script:playthroughActionMenuPending = $false
                         } else {
                             $playthroughPendingActionTargets = @()
                             $script:playthroughActionMenuPending = $false
@@ -7372,6 +7436,8 @@ try {
                                         'the menu after an unavailable target')
                                 }
                             }
+                            $playthroughPendingActionTargets = @()
+                            $script:playthroughActionMenuPending = $false
                         } else {
                             $playthroughPendingActionTargets = @()
                             $script:playthroughActionMenuPending = $false
@@ -8046,19 +8112,15 @@ try {
             }
             $nativeVictory = $playthroughTerminalState -eq 5 -and
                 $terminalEvent -eq 'state-five-return'
-            $postEncounterBoundary = $LoadedBattleVictoryBoundaryOnly -and
-                $playthroughTerminalState -eq 2 -and
-                $terminalEvent -in @('phase-return', 'process-begin')
-            $failureKind = if ($LoadedBattleVictoryBoundaryOnly) {
-                if (-not $nativeVictory -and -not $postEncounterBoundary) {
-                    'native-victory-boundary-missing'
-                } elseif ($missingObjectiveUnits.Count -gt 0) {
-                    'objective-not-defeated'
-                } else {
-                    ''
-                }
-            } elseif (-not $nativeVictory) {
+            $postEncounterBoundary = $playthroughTerminalState -eq 2 -and
+                $terminalEvent -eq 'return' -and
+                $playthroughPostEncounterCompleted
+            $nativeTerminalAccepted = $nativeVictory -or
+                $postEncounterBoundary
+            $failureKind = if ($playthroughTerminalState -eq 3) {
                 'native-terminal-not-victory'
+            } elseif (-not $nativeTerminalAccepted) {
+                'native-victory-boundary-missing'
             } elseif ($missingObjectiveUnits.Count -gt 0) {
                 'objective-not-defeated'
             } else {
@@ -8067,14 +8129,15 @@ try {
             if (-not [string]::IsNullOrEmpty($failureKind)) {
                 $failureMessage = if ($failureKind -eq
                         'native-victory-boundary-missing') {
-                    ('loaded battle never reached the authoritative native ' +
-                        'state-five victory return: event={0} state={1}; ' +
+                    ('battle never reached an authoritative native victory ' +
+                        'or complete post-encounter return: event={0} ' +
+                        'state={1}; ' +
                         'objective-missing={2}' -f
                         $terminalEvent, $playthroughTerminalState,
                         ($missingObjectiveUnits -join ','))
                 } elseif ($failureKind -eq
                         'native-terminal-not-victory') {
-                    ('first scenario ended without native victory: ' +
+                    ('battle ended in a non-victory native terminal: ' +
                         'event={0} state={1}; objective-missing={2}' -f
                         $terminalEvent, $playthroughTerminalState,
                         ($missingObjectiveUnits -join ','))
@@ -8167,6 +8230,8 @@ try {
                 terminalState = $playthroughTerminalState
                 terminalEvent = $terminalEvent
                 terminalEvidence = $playthroughTerminalEvidence
+                postEncounterCompleted =
+                    [bool] $playthroughPostEncounterCompleted
                 phaseSeconds = $script:acceptancePhaseSeconds
                 objectiveUnits = @($objectiveUnitSlots)
                 defeatedObjectiveUnits = @($defeatedObjectiveUnits)
