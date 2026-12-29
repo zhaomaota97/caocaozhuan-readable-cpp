@@ -298,6 +298,12 @@ runs the C++ probe and every row is compared again. For the 69-vector
 small-forwarder suite this reduced a repeated differential from about 2.6
 seconds to about 0.18 seconds on the current host. Use
 `--no-native-cache` when validating the native capture mechanism itself.
+The shared snapshot cache is also used by the text-dialog save/load,
+text-dialog save-progress and session-lifecycle differentials. Their repeated
+native captures fall from roughly 2.7-3.1 seconds to about 0.30 seconds each
+while their C++ probes continue to run. The cache binds the traced JavaScript,
+reference manifest, original-image digest, working directory and complete
+typed vector payload; changing any of them forces a new native capture.
 The runner resolves zero-context Git hunks to the exact implementation bodies
 they overlap. A one-function edit therefore selects only probes that call that
 function, not every readable implementation in the same translation unit.

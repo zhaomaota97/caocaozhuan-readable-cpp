@@ -7,6 +7,13 @@ import subprocess
 import threading
 from pathlib import Path
 
+from native_snapshot_cache import (
+    load_native_snapshot,
+    native_snapshot_key,
+    snapshot_path,
+    store_native_snapshot,
+)
+
 import frida
 import pefile
 
@@ -20,6 +27,9 @@ FIELDS = (
     "status_word", "viewport_initial", "fixed_window", "final_state_byte",
 )
 FUNCTIONS = ["0x0044F053"]
+
+
+DEFAULT_NATIVE_CACHE = ROOT / 'build-win32' / '.native-differential-cache'
 
 
 def reference_digest():
@@ -112,6 +122,9 @@ def main():
   parser.add_argument("--cxx-probe", type=Path, required=True)
   parser.add_argument("--vectors", type=Path, default=DEFAULT_VECTORS)
   parser.add_argument("--output", type=Path)
+  parser.add_argument('--native-cache-dir', type=Path,
+                      default=DEFAULT_NATIVE_CACHE)
+  parser.add_argument('--no-native-cache', action='store_true')
   args = parser.parse_args()
 
   executable = args.exe.resolve()
@@ -122,7 +135,25 @@ def main():
   if hashlib.sha256(executable.read_bytes()).hexdigest() != reference_digest():
     raise ValueError("Ekd5.exe digest does not match the reference manifest")
 
-  native_rows = run_native(vectors, executable, working_directory)
+  digest = hashlib.sha256(executable.read_bytes()).hexdigest()
+  native_cache_key = native_snapshot_key(
+      executable_digest=digest, working_directory=working_directory,
+      vectors=vectors, input_paths=[
+          Path(__file__), NATIVE_SOURCE, REFERENCE_MODULES,
+      ])
+  native_cache_path = snapshot_path(
+      args.native_cache_dir, 'session-lifecycle-cleanup',
+      native_cache_key)
+  native_rows = None
+  if not args.no_native_cache:
+    native_rows = load_native_snapshot(
+        native_cache_path, native_cache_key)
+  native_cache_hit = native_rows is not None
+  if native_rows is None:
+    native_rows = run_native(vectors, executable, working_directory)
+    if not args.no_native_cache:
+      store_native_snapshot(
+          native_cache_path, native_cache_key, digest, native_rows)
   cxx_rows = run_cxx(probe, vectors_path)
   if len(native_rows) != len(cxx_rows):
     raise RuntimeError(
