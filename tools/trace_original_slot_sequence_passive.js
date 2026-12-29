@@ -52,12 +52,14 @@ function stateSnapshot() {
 }
 
 let dispatchCount = 0;
+let commandCount = 0;
 
 send({type: 'ready', pid: Process.id, moduleBase: moduleBase.toString()});
 
 Interceptor.attach(address(0x41ad06), {
   onEnter() {
     dispatchCount = 0;
+    commandCount = 0;
     send({
       type: 'sequence-load-enter',
       candidates: candidateSnapshot(),
@@ -110,17 +112,70 @@ Interceptor.attach(address(0x417ed2), {
   },
 });
 
+Interceptor.attach(address(0x41023c), {
+  onEnter() {
+    const object = this.context.ecx;
+    this.sequenceObject = object;
+    send({
+      type: 'sequence-fields-reset-enter',
+      object: object.toString(),
+      objectBytes: bytes(object, 0x18),
+    });
+  },
+  onLeave() {
+    send({
+      type: 'sequence-fields-reset-leave',
+      object: this.sequenceObject.toString(),
+      objectBytes: bytes(this.sequenceObject, 0x18),
+    });
+  },
+});
+
+Interceptor.attach(address(0x40b8b0), {
+  onLeave(retval) {
+    send({
+      type: 'startup-interaction-state',
+      mode: retval.toUInt32(),
+      state: stateSnapshot(),
+    });
+  },
+});
+
+Interceptor.attach(address(0x4100a1), {
+  onEnter() {
+    const object = this.context.ecx;
+    this.sequenceObject = object;
+    send({
+      type: 'sequence-entries-enter',
+      object: object.toString(),
+      objectBytes: bytes(object, 0x38),
+      state: stateSnapshot(),
+    });
+  },
+  onLeave(retval) {
+    const object = this.sequenceObject;
+    send({
+      type: 'sequence-entries-leave',
+      object: object.toString(),
+      result: retval.toUInt32(),
+      objectBytes: bytes(object, 0x38),
+      state: stateSnapshot(),
+    });
+  },
+});
+
 Interceptor.attach(address(0x4109ef), {
   onEnter() {
+    const ordinal = commandCount++;
     const object = this.context.ecx;
     const stream = safeRead(() => object.add(0x0c).readPointer(), null);
     const command = stream === null
       ? null
       : safeRead(() => stream.readU8(), null);
-    if (command === null || command < 0x40 || dispatchCount >= 16384) return;
+    if (command === null || ordinal >= 256) return;
     this.sequenceRelevant = true;
     this.sequenceCommand = command;
-    this.sequenceOrdinal = dispatchCount++;
+    this.sequenceOrdinal = ordinal;
     send({
       type: 'sequence-dispatch-enter',
       ordinal: this.sequenceOrdinal,
@@ -133,8 +188,8 @@ Interceptor.attach(address(0x4109ef), {
           .toString(),
         null,
       ),
-      candidates: candidateSnapshot(),
-      state: stateSnapshot(),
+      candidates: command >= 0x40 ? candidateSnapshot() : null,
+      state: command >= 0x40 ? stateSnapshot() : null,
     });
   },
   onLeave(retval) {
@@ -144,8 +199,8 @@ Interceptor.attach(address(0x4109ef), {
       ordinal: this.sequenceOrdinal,
       command: this.sequenceCommand,
       result: retval.toUInt32(),
-      candidates: candidateSnapshot(),
-      state: stateSnapshot(),
+      candidates: this.sequenceCommand >= 0x40 ? candidateSnapshot() : null,
+      state: this.sequenceCommand >= 0x40 ? stateSnapshot() : null,
     });
   },
 });

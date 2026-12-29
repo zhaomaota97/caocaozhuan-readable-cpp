@@ -380,6 +380,23 @@ int main() {
   }
   {
     reset_fake();
+    fake.virtual_8_results = {0, 3, 1, 3};
+    std::array<std::uint8_t, 0x80> object{};
+    std::array<std::uint8_t, 0x200> sequence{};
+    store_u32(object.data(), 0x10, 0xffffU);
+    store_u32(object.data(), 0x20, address(sequence.data()));
+    store_u32(object.data(), 0x28, 1);
+    store_u32(sequence.data(), 0x00, 0x20);
+    store_u16(sequence.data(), 0x20, 2);
+    store_u16(sequence.data(), 0x40, 0);
+    store_u16(sequence.data(), 0x42, 7);
+    check(caocao::native::reload_sequence_entries(
+              object.data(), nullptr) == 0U,
+          131);
+    check(fake.virtual_8_index == 4U, 132);
+  }
+  {
+    reset_fake();
     caocao::native::fixed_condition_state()[0x02] = 5U;
     std::array<std::uint8_t, 0x80> object{};
     std::array<std::uint8_t, 0x40> command{};

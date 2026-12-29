@@ -147,6 +147,17 @@ void* sequence_dde_conversation() noexcept {
 
 std::uint32_t __fastcall reload_sequence_entries(
     void* object, void*) noexcept {
+  static const bool sequence_entry_trace_requested = []() noexcept {
+    char value[2]{};
+    return ::GetEnvironmentVariableA(
+               "CAOCAO_TRACE_SEQUENCE_ENTRIES", value,
+               sizeof(value)) != 0U;
+  }();
+  const auto sequence_entry_trace_enabled = [&]() noexcept {
+    return sequence_entry_trace_requested &&
+        readable_runtime_trace_enabled();
+  };
+
   if (static_cast<std::uint16_t>(load_u32(object, 0x10U)) != 0xffffU) {
     if (dependencies.invoke_virtual_c(object, nullptr) != 0U) return 0U;
     store_u16(object, 0x10U, 0xffffU);
@@ -171,11 +182,26 @@ std::uint32_t __fastcall reload_sequence_entries(
     if (++reload_count % 64UL == 0UL) {
       std::fprintf(stderr, "sequence-entry-batch count=64\n");
     }
-    std::fflush(stderr);
+    if (sequence_entry_trace_enabled()) {
+      std::fprintf(
+          stderr,
+          "sequence-entries-enter count=%lu entry=%lu cursor=%lu "
+          "active=%lu stream=%08lx\n",
+          static_cast<unsigned long>(count),
+          static_cast<unsigned long>(load_u32(object, 0x04U)),
+          static_cast<unsigned long>(load_u32(object, 0x08U)),
+          static_cast<unsigned long>(load_u32(object, 0x28U)),
+          static_cast<unsigned long>(load_u32(object, 0x0cU)));
+      std::fflush(stderr);
+    }
   }
 
   std::array<std::uint32_t, 5> result{};
   (void)initialize_fields_initialize_control_window(result.data());
+  // FUN_004100a1 keeps this flag across every entry.  Resetting it per entry
+  // accepts the whole sequence when only the final entry followed the
+  // unambiguous path, which can leave object+0x04 pointing at the wrong entry.
+  bool all_states_are_one = true;
   for (std::uint32_t index = 0; index < count; ++index) {
     read_sequence_words(object, nullptr,
                                static_cast<std::int32_t>(index));
@@ -184,7 +210,6 @@ std::uint32_t __fastcall reload_sequence_entries(
     }
     (void)consume_packed_word(object, nullptr);
 
-    bool all_states_are_one = true;
     std::uint32_t state = 0;
     do {
       state = dependencies.invoke_virtual_8(object, nullptr);
@@ -200,9 +225,27 @@ std::uint32_t __fastcall reload_sequence_entries(
 
   if (static_cast<std::int32_t>(result[0]) < 0 ||
       static_cast<std::int32_t>(result[1]) < 0) {
+    if (sequence_entry_trace_enabled()) {
+      std::fprintf(stderr,
+                   "sequence-entries-leave result=0 entry=%lu cursor=%lu "
+                   "active=%lu\n",
+                   static_cast<unsigned long>(load_u32(object, 0x04U)),
+                   static_cast<unsigned long>(load_u32(object, 0x08U)),
+                   static_cast<unsigned long>(load_u32(object, 0x28U)));
+      std::fflush(stderr);
+    }
     return 0U;
   }
   copy_u32_5_from(object, result.data());
+  if (sequence_entry_trace_enabled()) {
+    std::fprintf(stderr,
+                 "sequence-entries-leave result=1 entry=%lu cursor=%lu "
+                 "active=%lu\n",
+                 static_cast<unsigned long>(load_u32(object, 0x04U)),
+                 static_cast<unsigned long>(load_u32(object, 0x08U)),
+                 static_cast<unsigned long>(load_u32(object, 0x28U)));
+    std::fflush(stderr);
+  }
   return 1U;
 }
 
