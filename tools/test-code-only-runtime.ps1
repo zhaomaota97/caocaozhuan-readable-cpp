@@ -61,6 +61,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+Import-Module (Join-Path $PSScriptRoot 'runtime-trace-evidence.psm1')
 $executablePath = (Resolve-Path -LiteralPath $Executable).Path
 $imagePath = (Resolve-Path -LiteralPath $Image).Path
 $sourceNativeDirectoryPath = (Resolve-Path -LiteralPath $NativeDirectory).Path
@@ -5115,19 +5116,21 @@ try {
             $lastActiveRoundCount = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) `
                 -Pattern 'battle-active-round enter'
-            $terminalPattern = if ($LoadedBattleVictoryBoundaryOnly) {
-                ('(?m)^battle-phase-state event=' +
-                    '(?<event>phase-return|process-begin) ' +
-                    'state=(?<state>2) phase=(?<phase>9|10) ')
-            } else {
-                ('(?m)^battle-phase-state event=' +
-                    '(?:return|state-five-return|limit-terminal) ' +
-                    'state=(?<state>[35]) ')
-            }
+            # State two / phase nine is the native post-encounter processing
+            # path, not proof that the battle objectives were met. Only the
+            # explicit state-five return is accepted as victory. A round-limit
+            # state three remains a terminal failure that must be reported.
+            $terminalPattern = Get-NativeBattleTerminalPattern
+            $postEncounterPattern = Get-NativeBattlePostEncounterPattern
             $playthroughTerminalBaseline = Get-CumulativeTraceMatchCount `
                 -TraceText (Get-RuntimeTraceText) `
                 -Pattern $terminalPattern `
                 -Key 'battle-terminal'
+            $playthroughPostEncounterBaseline =
+                Get-CumulativeTraceMatchCount `
+                    -TraceText (Get-RuntimeTraceText) `
+                    -Pattern $postEncounterPattern `
+                    -Key 'battle-post-encounter'
 
             # A loaded save may resume an automatic story sequence before the
             # first player-controlled round. Rendered units alone are not proof
@@ -5154,6 +5157,24 @@ try {
                 # tail and audit native windows at a bounded cadence; neither
                 # optimization changes the condition used to accept input.
                 $readyTrace = Get-RuntimeTraceTailText
+                $readyTerminalCount = Get-CumulativeTraceMatchCount `
+                    -TraceText (Get-RuntimeTraceText) `
+                    -Pattern $terminalPattern -Key 'battle-terminal'
+                $readyPostEncounterCount = Get-CumulativeTraceMatchCount `
+                    -TraceText (Get-RuntimeTraceText) `
+                    -Pattern $postEncounterPattern `
+                    -Key 'battle-post-encounter'
+                if ($readyTerminalCount -gt $playthroughTerminalBaseline -or
+                        ($LoadedBattleVictoryBoundaryOnly -and
+                            $readyPostEncounterCount -gt
+                                $playthroughPostEncounterBaseline)) {
+                    # A loaded checkpoint can reach its terminal while a
+                    # scripted action is still finishing. Let the main loop
+                    # record the terminal instead of waiting for input that
+                    # will never become available.
+                    $playthroughReady = $true
+                    break
+                }
                 if ((Get-Date) -ge $nextReadyWindowAudit) {
                     $readyWindows = Get-GameWindows
                     $nextReadyWindowAudit = (Get-Date).AddMilliseconds(750)
@@ -6272,20 +6293,96 @@ try {
                         -Pattern 'battle-active-round enter'
                 }
                 $trace = Get-RuntimeTraceText
+                # A terminal already present in the trace is authoritative even
+                # if no bytes arrived during the latest poll. Evaluate it before
+                # the stall watchdog so a quiet post-action frame cannot turn a
+                # completed terminal into a false timeout.
+                $terminalCount = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace -Pattern $terminalPattern `
+                    -Key 'battle-terminal'
+                $terminalCandidate =
+                    $terminalCount -gt $playthroughTerminalBaseline
+                if ($terminalCandidate) {
+                    $terminalTail = Get-RuntimeTraceTailText `
+                        -MaximumLength 1048576
+                    $terminalEvents = @(
+                        Get-NativeBattleTerminalEvents `
+                            -TraceText $terminalTail)
+                    if ($terminalEvents.Count -eq 0) {
+                        $terminalEvents = @(
+                            Get-NativeBattleTerminalEvents `
+                                -TraceText $trace)
+                    }
+                    if ($terminalEvents.Count -eq 0) {
+                        throw ('battle terminal count advanced without a ' +
+                            'parseable terminal event; count={0}' -f
+                            $terminalCount)
+                    }
+                    $terminalEventEvidence =
+                        $terminalEvents[$terminalEvents.Count - 1]
+                    $playthroughTerminalState =
+                        [int] $terminalEventEvidence.State
+                    $playthroughTerminalEvidence =
+                        $terminalEventEvidence.Value
+                    break
+                }
+                if ($LoadedBattleVictoryBoundaryOnly) {
+                    $postEncounterCount = Get-CumulativeTraceMatchCount `
+                        -TraceText $trace -Pattern $postEncounterPattern `
+                        -Key 'battle-post-encounter'
+                    if ($postEncounterCount -gt
+                            $playthroughPostEncounterBaseline) {
+                        $postEncounterTail = Get-RuntimeTraceTailText `
+                            -MaximumLength 1048576
+                        $postEncounterEvents = @(
+                            Get-NativeBattlePostEncounterEvents `
+                                -TraceText $postEncounterTail)
+                        if ($postEncounterEvents.Count -eq 0) {
+                            $postEncounterEvents = @(
+                                Get-NativeBattlePostEncounterEvents `
+                                    -TraceText $trace)
+                        }
+                        if ($postEncounterEvents.Count -eq 0) {
+                            throw ('battle post-encounter count advanced ' +
+                                'without a parseable boundary; count={0}' -f
+                                $postEncounterCount)
+                        }
+                        $postEncounterEvidence =
+                            $postEncounterEvents[
+                                $postEncounterEvents.Count - 1]
+                        $playthroughTerminalState = 2
+                        $playthroughTerminalEvidence =
+                            $postEncounterEvidence.Value
+                        break
+                    }
+                }
+
                 if ($trace.Length -ne $lastPlaythroughTraceLength) {
                     $lastPlaythroughTraceLength = $trace.Length
                     $playthroughTraceProgressAt = Get-Date
                 } elseif (((Get-Date) -
-                        $playthroughTraceProgressAt).TotalSeconds -ge 60) {
+                        $playthroughTraceProgressAt).TotalSeconds -ge
+                        $PlaythroughStallTimeoutSeconds) {
+                    $stallStatuses = Get-LatestUnitStatuses
+                    $objectiveState = @($objectiveUnitSlots |
+                        ForEach-Object {
+                            $unit = [int] $_
+                            $snapshot = $stallStatuses[$unit]
+                            '{0}:{1}' -f $unit, $(if ($null -eq $snapshot) {
+                                'missing'
+                            } else {
+                                'hp={0},status={1},flags={2}' -f
+                                    $snapshot.Hp, $snapshot.Status,
+                                    $snapshot.Flags
+                            })
+                        })
                     throw (('battle produced no native trace progress for ' +
-                        'sixty seconds; attacks={0} actions={1} rounds={2} ' +
-                        'last-state={3}') -f $playthroughAttacks.Count,
-                        $playthroughActions, $playthroughRounds,
-                        $(if ($null -eq $playthroughTerminalState) {
-                            'none'
-                        } else {
-                            $playthroughTerminalState
-                        }))
+                        '{0} seconds; attacks={1} actions={2} rounds={3} ' +
+                        'terminal-matches={4} objectives={5}') -f
+                        $PlaythroughStallTimeoutSeconds,
+                        $playthroughAttacks.Count, $playthroughActions,
+                        $playthroughRounds, $terminalCount,
+                        ($objectiveState -join ';'))
                 }
                 $activeRoundCount = Get-CumulativeTraceMatchCount `
                     -TraceText $trace -Pattern 'battle-active-round enter'
@@ -6295,34 +6392,6 @@ try {
                     $script:playthroughRejectedDestinations.Clear()
                     $script:playthroughRejectedDestinationRound =
                         $activeRoundCount
-                }
-                $terminalCount = Get-CumulativeTraceMatchCount `
-                    -TraceText $trace -Pattern $terminalPattern `
-                    -Key 'battle-terminal'
-                $terminalCandidate =
-                    $terminalCount -gt $playthroughTerminalBaseline
-                if ($terminalCandidate -and
-                        $LoadedBattleVictoryBoundaryOnly) {
-                    $terminalCandidate = @($objectiveUnitSlots |
-                        Where-Object {
-                            -not $script:playthroughDefeatedEnemies.Contains(
-                                [int] $_)
-                        }).Count -eq 0
-                }
-                if ($terminalCandidate) {
-                    $terminalTail = Get-RuntimeTraceTailText `
-                        -MaximumLength 1048576
-                    $terminalMatches = [regex]::Matches(
-                        $terminalTail, $terminalPattern)
-                    if ($terminalMatches.Count -eq 0) {
-                        $terminalMatches = [regex]::Matches(
-                            $trace, $terminalPattern)
-                    }
-                    $playthroughTerminalState = [int] $terminalMatches[
-                        $terminalMatches.Count - 1].Groups['state'].Value
-                    $playthroughTerminalEvidence = $terminalMatches[
-                        $terminalMatches.Count - 1].Value
-                    break
                 }
 
                 if ($CaptureEnemyMovementCheckpointOnly -and
@@ -7877,18 +7946,20 @@ try {
             } else {
                 ''
             }
+            $nativeVictory = $playthroughTerminalState -eq 5 -and
+                $terminalEvent -eq 'state-five-return'
+            $postEncounterBoundary = $LoadedBattleVictoryBoundaryOnly -and
+                $playthroughTerminalState -eq 2 -and
+                $terminalEvent -in @('phase-return', 'process-begin')
             $failureKind = if ($LoadedBattleVictoryBoundaryOnly) {
-                if ($playthroughTerminalState -ne 2 -or
-                        $terminalEvent -notin @('phase-return',
-                            'process-begin')) {
+                if (-not $nativeVictory -and -not $postEncounterBoundary) {
                     'native-victory-boundary-missing'
                 } elseif ($missingObjectiveUnits.Count -gt 0) {
                     'objective-not-defeated'
                 } else {
                     ''
                 }
-            } elseif ($playthroughTerminalState -ne 5 -or
-                    $terminalEvent -ne 'state-five-return') {
+            } elseif (-not $nativeVictory) {
                 'native-terminal-not-victory'
             } elseif ($missingObjectiveUnits.Count -gt 0) {
                 'objective-not-defeated'
@@ -7898,8 +7969,8 @@ try {
             if (-not [string]::IsNullOrEmpty($failureKind)) {
                 $failureMessage = if ($failureKind -eq
                         'native-victory-boundary-missing') {
-                    ('loaded battle never entered the native post-victory ' +
-                        'boundary: event={0} state={1}; ' +
+                    ('loaded battle never reached the authoritative native ' +
+                        'state-five victory return: event={0} state={1}; ' +
                         'objective-missing={2}' -f
                         $terminalEvent, $playthroughTerminalState,
                         ($missingObjectiveUnits -join ','))
@@ -7910,9 +7981,10 @@ try {
                         $terminalEvent, $playthroughTerminalState,
                         ($missingObjectiveUnits -join ','))
                 } else {
-                    ('first scenario reached victory without defeating ' +
-                        'objective units: {0}' -f
-                        ($missingObjectiveUnits -join ','))
+                    ('native post-encounter boundary was reached without ' +
+                        'defeating objective units: {0}; attacks={1}' -f
+                        ($missingObjectiveUnits -join ','),
+                        $playthroughAttacks.Count)
                 }
                 $finalStatusEvidence = @($finalStatuses.Keys |
                     Sort-Object | ForEach-Object {

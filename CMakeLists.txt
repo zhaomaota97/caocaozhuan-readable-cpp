@@ -849,6 +849,13 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  if(WIN32)
+    add_test(NAME runtime_trace_evidence
+      COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+        -File ${CMAKE_CURRENT_SOURCE_DIR}/tools/test-runtime-trace-evidence.ps1)
+    set_tests_properties(runtime_trace_evidence PROPERTIES LABELS core-fast)
+  endif()
+
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
     add_test(NAME reference_corpus

@@ -440,6 +440,15 @@ defeated. A bare saved-state value of 5 is not victory evidence, and state 3,
 including a round-limit terminal, is a failure even if the map stopped
 advancing and every attack executed so far was valid.
 
+`state=2 phase=9` and `phase=10` are post-encounter processing boundaries, not
+victory evidence by themselves: the first scenario's failed checkpoint reached
+that boundary while objective unit 35 still had `26` HP. The loaded victory
+boundary gate therefore accepts state two only when objective-defeat evidence is
+also present; otherwise it fails immediately with the missing units and attacks.
+Full playthroughs still require `state-five-return state=5`. The sub-second
+`runtime_trace_evidence` CTest validates both the boundary and the rule that the
+boundary alone is not a victory before any native process is launched.
+
 Full-scenario driving has a separate semantic progress watchdog. It keys on
 the active candidate, its map position, the priority targets, target positions
 and target HP, so render and dialog tracing cannot hide a closed loop. The
