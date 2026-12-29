@@ -440,6 +440,16 @@ defeated. A bare saved-state value of 5 is not victory evidence, and state 3,
 including a round-limit terminal, is a failure even if the map stopped
 advancing and every attack executed so far was valid.
 
+Full-scenario driving has a separate semantic progress watchdog. It keys on
+the active candidate, its map position, the priority targets, target positions
+and target HP, so render and dialog tracing cannot hide a closed loop. The
+default stops after 20 seconds without any of those values changing; use
+`-PlaythroughStallTimeoutSeconds` only for a known slower boundary. It also
+ends a destination probe as soon as native resource `0x117` opens and returns
+without publishing control 1287, instead of waiting for the generic
+destination timeout. A failed run now produces the actionable native state
+instead of consuming the full `-PlaythroughTimeoutSeconds` allowance.
+
 The default sequence-command dispatcher now connects all 95 command cases
 explicitly present in the recovered native switch to their readable handlers.
 Commands absent from that switch retain the native out-of-range result, and the
