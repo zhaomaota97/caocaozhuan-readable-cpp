@@ -352,6 +352,7 @@ already-covered stages.
 | Function/group gate, changed targets | Focused incremental compilation | normally 3-25 seconds |
 | `--release` product gate | Product launcher/host DLL handoff | stage boundary only |
 | `-LoadedCheckpointOnly -ExerciseLoadedBattle` | Save loading, startup wiring and restored battle state | about 16 seconds on the current host |
+| `invoke-runtime-acceptance.ps1` cache hit | Rechecking unchanged runtime evidence and resources | about 0.4 seconds after the first run |
 | Attack checkpoint seed | One-time capture of a native battle state already adjacent to an enemy | roughly 2 minutes, reused by later gates |
 | `-LoadedBattleAttackOnly` | Attack target selection, HP settlement, damage rendering path and restored input | about 17 seconds from an attack checkpoint on the current host |
 | Last-hit victory boundary | Terminal defeat, post-encounter boundary and objective proof after loading the low-HP checkpoint | about 50 seconds on the current host |
@@ -486,7 +487,10 @@ game again:
 
 Pass `-NoCache` to force a fresh execution. The cache stores only a receipt and
 directory fingerprint under `build-win32`; it never rewrites the acceptance
-evidence.
+evidence. The first fingerprint read hashes every shipped resource. Later reads
+reuse per-file hashes only when that file's relative path, length and UTC
+modification time are unchanged, so a warm resource check does not reread the
+full shipped tree.
 
 The direct attack gate intentionally requires an immediately adjacent native
 target. If the checkpoint is not attack-ready, it fails early rather than

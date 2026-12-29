@@ -61,20 +61,61 @@ function Get-FileSha256 {
         Hash.ToLowerInvariant()
 }
 
+function Get-DirectoryFingerprintCachePath {
+    param([string] $Directory)
+    $rootPath = [IO.Path]::GetFullPath($Directory).TrimEnd(
+        [IO.Path]::DirectorySeparatorChar,
+        [IO.Path]::AltDirectorySeparatorChar)
+    $digest = [Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [Text.Encoding]::UTF8.GetBytes(
+            $rootPath.ToUpperInvariant())
+        $key = -join ($digest.ComputeHash($bytes) | ForEach-Object {
+            $_.ToString('x2')
+        })
+    } finally {
+        $digest.Dispose()
+    }
+    return (Join-Path $cacheRoot ('directory-' + $key + '.json'))
+}
+
 function Get-DirectoryContentSha256 {
     param([string] $Directory)
     if ([string]::IsNullOrWhiteSpace($Directory) -or
             -not (Test-Path -LiteralPath $Directory -PathType Container)) {
         return ''
     }
-    $digest = [Security.Cryptography.SHA256]::Create()
+
+    $rootPath = [IO.Path]::GetFullPath($Directory).TrimEnd(
+        [IO.Path]::DirectorySeparatorChar,
+        [IO.Path]::AltDirectorySeparatorChar)
+    $rootPrefix = $rootPath + [IO.Path]::DirectorySeparatorChar
+    $files = @(Get-ChildItem -LiteralPath $rootPath -File -Recurse |
+        Sort-Object FullName)
+    $cachePath = Get-DirectoryFingerprintCachePath $rootPath
+    $previous = $null
+    if (Test-Path -LiteralPath $cachePath -PathType Leaf) {
+        try {
+            $previous = Get-Content -LiteralPath $cachePath -Raw |
+                ConvertFrom-Json
+            if ($previous.schemaVersion -ne 1 -or
+                    -not [string]::Equals(
+                        [string] $previous.root,
+                        $rootPath,
+                        [StringComparison]::OrdinalIgnoreCase)) {
+                $previous = $null
+            }
+        } catch {
+            $previous = $null
+        }
+    }
+
+    # Reuse content hashes when size and modification time prove a file was
+    # not changed. This keeps the same exact content identity while avoiding
+    # rereading the ~1.1 GiB shipped resource tree on every cached gate.
+    $metadataDigest = [Security.Cryptography.SHA256]::Create()
     try {
-        $rootPath = [IO.Path]::GetFullPath($Directory).TrimEnd(
-            [IO.Path]::DirectorySeparatorChar,
-            [IO.Path]::AltDirectorySeparatorChar)
-        foreach ($file in Get-ChildItem -LiteralPath $rootPath -File -Recurse |
-                Sort-Object FullName) {
-            $rootPrefix = $rootPath + [IO.Path]::DirectorySeparatorChar
+        foreach ($file in $files) {
             if (-not $file.FullName.StartsWith(
                     $rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
                 throw ('directory entry escaped its root: ' + $file.FullName)
@@ -82,29 +123,112 @@ function Get-DirectoryContentSha256 {
             $relative = $file.FullName.Substring($rootPrefix.Length).
                 Replace('\', '/')
             $header = [Text.Encoding]::UTF8.GetBytes(
-                $relative + ([char] 0) + $file.Length + ([char] 0))
-            [void] $digest.TransformBlock(
+                $relative + ([char] 0) + $file.Length + ([char] 0) +
+                $file.LastWriteTimeUtc.Ticks + ([char] 0))
+            [void] $metadataDigest.TransformBlock(
                 $header, 0, $header.Length, $null, 0)
-            $stream = [IO.File]::Open(
-                $file.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read,
-                [IO.FileShare]::Read)
-            try {
-                $buffer = [byte[]]::new(1048576)
-                while (($read = $stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
-                    [void] $digest.TransformBlock(
-                        $buffer, 0, $read, $null, 0)
-                }
-            } finally {
-                $stream.Dispose()
+        }
+        [void] $metadataDigest.TransformFinalBlock([byte[]]::new(0), 0, 0)
+        $metadataKey = -join ($metadataDigest.Hash | ForEach-Object {
+            $_.ToString('x2')
+        })
+    } finally {
+        $metadataDigest.Dispose()
+    }
+    if ($null -ne $previous -and
+            [string]::Equals(
+                [string] $previous.metadataKey,
+                $metadataKey,
+                [StringComparison]::Ordinal)) {
+        return [string] $previous.contentFingerprint
+    }
+
+    $previousFiles = @{}
+    if ($null -ne $previous) {
+        foreach ($entry in @($previous.files)) {
+            if ($null -ne $entry -and
+                    -not [string]::IsNullOrWhiteSpace([string] $entry.relative)) {
+                $previousFiles[[string] $entry.relative] = $entry
             }
         }
+    }
+    $currentFiles = [Collections.Generic.List[object]]::new()
+    $digest = [Security.Cryptography.SHA256]::Create()
+    try {
+        foreach ($file in $files) {
+            $relative = $file.FullName.Substring($rootPrefix.Length).
+                Replace('\', '/')
+            $reusable = $previousFiles[$relative]
+            $hash = ''
+            if ($null -ne $reusable -and
+                    [long] $reusable.length -eq [long] $file.Length -and
+                    [long] $reusable.lastWriteTimeUtcTicks -eq
+                        [long] $file.LastWriteTimeUtc.Ticks -and
+                    -not [string]::IsNullOrWhiteSpace(
+                        [string] $reusable.sha256)) {
+                $hash = [string] $reusable.sha256
+            } else {
+                $stream = [IO.File]::Open(
+                    $file.FullName, [IO.FileMode]::Open,
+                    [IO.FileAccess]::Read, [IO.FileShare]::Read)
+                $hasher = [Security.Cryptography.SHA256]::Create()
+                try {
+                    $hash = -join ($hasher.ComputeHash($stream) |
+                        ForEach-Object { $_.ToString('x2') })
+                } finally {
+                    $hasher.Dispose()
+                    $stream.Dispose()
+                }
+            }
+            $currentFiles.Add([pscustomobject] @{
+                relative = $relative
+                length = [long] $file.Length
+                lastWriteTimeUtcTicks = [long] $file.LastWriteTimeUtc.Ticks
+                sha256 = $hash
+            })
+            $header = [Text.Encoding]::UTF8.GetBytes(
+                $relative + ([char] 0) + $file.Length + ([char] 0) +
+                $hash + ([char] 0))
+            [void] $digest.TransformBlock(
+                $header, 0, $header.Length, $null, 0)
+        }
         [void] $digest.TransformFinalBlock([byte[]]::new(0), 0, 0)
-        return (-join ($digest.Hash | ForEach-Object {
+        $contentFingerprint = -join ($digest.Hash | ForEach-Object {
             $_.ToString('x2')
-        }))
+        })
     } finally {
         $digest.Dispose()
     }
+
+    try {
+        [void] [IO.Directory]::CreateDirectory($cacheRoot)
+        $temporary = $cachePath + '.' + [guid]::NewGuid().ToString('N') +
+            '.tmp'
+        $document = [ordered] @{
+            schemaVersion = 1
+            root = $rootPath
+            metadataKey = $metadataKey
+            contentFingerprint = $contentFingerprint
+            files = $currentFiles.ToArray()
+        }
+        [IO.File]::WriteAllText(
+            $temporary,
+            ($document | ConvertTo-Json -Depth 4) + [Environment]::NewLine,
+            [Text.UTF8Encoding]::new($false))
+        if (Test-Path -LiteralPath $cachePath -PathType Leaf) {
+            [IO.File]::Replace($temporary, $cachePath, $null)
+        } else {
+            [IO.File]::Move($temporary, $cachePath)
+        }
+    } catch {
+        # Cache persistence is an optimization; it cannot invalidate a
+        # successfully computed directory identity.
+        if ($null -ne $temporary -and
+                (Test-Path -LiteralPath $temporary -PathType Leaf)) {
+            Remove-Item -LiteralPath $temporary -Force -ErrorAction SilentlyContinue
+        }
+    }
+    return $contentFingerprint
 }
 
 function Test-CheckpointDependencies {

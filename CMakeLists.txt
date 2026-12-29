@@ -854,6 +854,11 @@ if(BUILD_TESTING)
       COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
         -File ${CMAKE_CURRENT_SOURCE_DIR}/tools/test-runtime-trace-evidence.ps1)
     set_tests_properties(runtime_trace_evidence PROPERTIES LABELS core-fast)
+    add_test(NAME runtime_acceptance_directory_cache
+      COMMAND powershell.exe -NoProfile -ExecutionPolicy Bypass
+        -File ${CMAKE_CURRENT_SOURCE_DIR}/tests/runtime_acceptance_directory_cache_test.ps1)
+    set_tests_properties(runtime_acceptance_directory_cache
+      PROPERTIES LABELS core-fast)
   endif()
 
   find_package(Python3 COMPONENTS Interpreter QUIET)
