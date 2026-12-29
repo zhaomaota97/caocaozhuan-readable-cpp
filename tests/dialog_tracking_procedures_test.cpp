@@ -1,6 +1,9 @@
 #include "support/dialog_tracking_procedures_fixture.hpp"
 
+#include <caocao/native/direct_sound.hpp>
+
 #include <cstddef>
+#include <cstring>
 #include <iostream>
 #include <string>
 
@@ -8,6 +11,35 @@ namespace {
 
 using dialog_tracking_procedures_test_support::Vector;
 using dialog_tracking_procedures_test_support::hex32;
+
+struct SoundCapture {
+  std::string path;
+  std::uint32_t flags = 0;
+  std::uint32_t calls = 0;
+};
+
+SoundCapture sound_capture;
+
+std::int32_t __stdcall capture_sound(
+    const char* path, std::uint32_t flags) noexcept {
+  sound_capture.path = path != nullptr ? path : std::string();
+  sound_capture.flags = flags;
+  ++sound_capture.calls;
+  return 1;
+}
+
+std::uint32_t __stdcall fixed_current_directory(
+    std::uint32_t size, char* buffer) noexcept {
+  if (buffer == nullptr || size < 3U) return 0U;
+  buffer[0] = 'Z';
+  buffer[1] = ':';
+  buffer[2] = '\0';
+  return 2U;
+}
+
+void __cdecl ignore_sound_wait(std::uint32_t) noexcept {}
+
+std::uint16_t __cdecl sound_enabled() noexcept { return 0x1000U; }
 
 void append_field(std::string& output, const std::string& field) {
   output.push_back(' ');
@@ -143,6 +175,29 @@ int main() {
     std::cerr << "expected: " << expected << '\n';
     std::cerr << "actual:   " << actual << '\n';
     return 12;
+  }
+  using namespace caocao::native;
+  auto& sound = direct_sound_dependencies();
+  const auto previous_sound = sound;
+  sound = {&capture_sound, &fixed_current_directory, &ignore_sound_wait,
+           &sound_enabled};
+  sound_capture = {};
+  reset_dialog_tracking_procedure_dependencies();
+  DirectSoundState state{-1, 0};
+  dialog_tracking_procedure_dependencies().update_char_bold(&state, 1U);
+  sound = previous_sound;
+  reset_dialog_tracking_procedure_dependencies();
+  const std::string expected_suffix =
+      std::string(1U, 'S') + 'E' + '0' + '1' + '.' + 'W' + 'A' + 'V';
+  if (sound_capture.calls != 1U || sound_capture.flags != 0x13U ||
+      sound_capture.path.size() != 11U || sound_capture.path[0] != 'Z' ||
+      sound_capture.path[1] != ':' ||
+      sound_capture.path[2] != static_cast<char>(92) ||
+      sound_capture.path.substr(3U) != expected_suffix ||
+      state.current_sound != -1 || state.auxiliary != 0U) {
+    std::cerr << hex32(sound_capture.calls) << ' ' <<
+        hex32(sound_capture.flags) << ' ' << sound_capture.path << '\n';
+    return 13;
   }
   return 0;
 }

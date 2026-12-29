@@ -57,6 +57,49 @@ class Plan:
     full_differentials: list[str] = field(default_factory=list)
 
 
+_ABSOLUTE_NATIVE_MOVE = re.compile(
+    r'\bmov\s+(eax|ecx|edx|ebx|esi|edi)\s*,\s*0x004[0-9a-f]{5}\b',
+    re.IGNORECASE,
+)
+_ABSOLUTE_NATIVE_BRANCH = re.compile(
+    r'\b(?:call|jmp)\s+(?:0x)?004[0-9a-f]{5}\b',
+    re.IGNORECASE,
+)
+
+
+def audit_code_only_reentry() -> None:
+    issues: list[str] = []
+    for path in sorted((ROOT / 'src').rglob('*')):
+        if path.suffix.lower() not in CODE_SUFFIXES or not path.is_file():
+            continue
+        source = path.read_text(encoding='utf-8', errors='replace')
+        for match in _ABSOLUTE_NATIVE_MOVE.finditer(source):
+            register = match.group(1)
+            tail = source[match.end():match.end() + 512]
+            branch = re.search(
+                rf'\b(?:call|jmp)\s+{re.escape(register)}\b',
+                tail,
+                re.IGNORECASE,
+            )
+            if branch is None:
+                continue
+            line = source.count('\n', 0, match.start()) + 1
+            relative = path.relative_to(ROOT).as_posix()
+            issues.append(
+                f'{relative}:{line}: absolute native branch via {register}'
+            )
+        for match in _ABSOLUTE_NATIVE_BRANCH.finditer(source):
+            line = source.count('\n', 0, match.start()) + 1
+            relative = path.relative_to(ROOT).as_posix()
+            issues.append(
+                f'{relative}:{line}: direct native branch {match.group(0)}'
+            )
+    if issues:
+        raise RuntimeError(
+            'code-only re-entry audit failed:\n' + '\n'.join(issues)
+        )
+
+
 def plan_cache_key(files: list[str]) -> str:
     """Fingerprint the inputs that can change plan construction."""
     digest = hashlib.sha256()
@@ -1211,6 +1254,7 @@ def main() -> int:
             + "\n",
             encoding="utf-8",
         )
+    audit_code_only_reentry()
     key = verification_key(
         plan, build, executable, args.include_product
     )

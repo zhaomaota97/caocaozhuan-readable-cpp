@@ -1,5 +1,6 @@
 #include <caocao/native/dialog_tracking_procedures.hpp>
 
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/list_control_runtime.hpp>
 #include <caocao/native/native_object.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -15,7 +16,6 @@ namespace caocao::native {
 namespace {
 
 constexpr std::uintptr_t kCharBoldObject = 0x004B69B0U;
-constexpr std::uintptr_t kCharBoldProcedure = 0x004746ADU;
 
 void* default_allocate_receiver_map(std::uint32_t size) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(
@@ -45,21 +45,18 @@ void __cdecl default_repaint(
   repaint_window_default_refresh_window(window);
 }
 
-#if defined(_M_IX86)
-__declspec(naked) void __stdcall default_update_char_bold(
-    void*, std::uint32_t) noexcept {
-  __asm {
-    push ebp
-    mov ebp, esp
-    push dword ptr [ebp + 12]
-    mov ecx, dword ptr [ebp + 8]
-    mov eax, 0x004746AD
-    call eax
-    pop ebp
-    ret 8
-  }
+void __stdcall default_update_char_bold(
+    void* object, std::uint32_t command) noexcept {
+  // 0x004746AD is the one-argument wrapper around the direct-sound core at
+  // 0x00474777: ECX is the fixed two-dword sound state and the stack argument
+  // is the sound index. Calling the original address here violates code-only
+  // mode because all executable native sections are deliberately read-only.
+  play_direct_sound_forced(
+      static_cast<DirectSoundState*>(object), nullptr,
+      static_cast<std::int32_t>(command));
 }
 
+#if defined(_M_IX86)
 __declspec(naked) std::uint32_t __stdcall call_vtable_no_args_raw(
     std::uintptr_t, void*) noexcept {
   __asm {
@@ -105,12 +102,6 @@ __declspec(naked) std::uint32_t __stdcall call_vtable_three_args_raw(
   }
 }
 #else
-void __stdcall default_update_char_bold(
-    void* object, std::uint32_t command) noexcept {
-  (void)object;
-  (void)command;
-}
-
 std::uint32_t __stdcall call_vtable_no_args_raw(
     std::uintptr_t, void*) noexcept {
   return 0U;

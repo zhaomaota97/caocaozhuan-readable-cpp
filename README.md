@@ -316,6 +316,14 @@ actually invalidate the faster gate's assumptions. A failed fast gate is useful
 evidence; waiting for an unrelated later scene before reporting the failure is
 not.
 
+Every affected verification also runs a source-wide code-only re-entry audit.
+It rejects inline machine-code moves and direct calls that would branch back
+into the protected native executable, a failure mode that focused behavior
+vectors can miss. This is useful when a default dependency is accidentally left
+as an original-address trampoline instead of being replaced by recovered code.
+The audit adds well under a second and runs before any compilation or runtime
+gate, so this class of crash fails immediately.
+
 For an ordinary local fix the normal feedback loop is the focused differential
 plus one affected runtime gate, normally under one minute after the build. A
 full scenario is a phase/objective gate, not an iteration gate. If a targeted
