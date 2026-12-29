@@ -2054,19 +2054,20 @@ try {
             throw ('playthrough wait action found neither a 0x117 menu nor ' +
                 'a completed native action')
         }
-        # Resource 0x117 is an owner-drawn action surface. A fixed client
-        # coordinate can land on the cancel region after the menu is moved,
-        # even though the desired command itself is valid. Exercise the
-        # product's WM_COMMAND routing here and leave owner-draw hit testing
-        # to its dedicated native differential gate.
+        # Resource 0x117 exposes Wait as button 1291 inside the owner-drawn
+        # action dialog. Sending WM_COMMAND 0x050B directly was not equivalent:
+        # the native dialog translated it to IDCANCEL, restoring the unit to its
+        # starting cell and reopening the action flow. Use the same native
+        # control click path already proven by the movement-cancel checkpoint.
+        $waitControlPosition = ((10 -band 0xffff) -shl 16) -bor
+            (40 -band 0xffff)
         $lines = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
-            -WindowHandle $actionDialogHandle `
-            -ControlId 0 `
-            -Message 0x0111 `
-            -WParam 0x050B `
-            -LParam 0 `
+            -ControlId 1291 `
+            -WindowMatchControlId 1287 `
+            -LParam $waitControlPosition `
+            -LeftClick `
             -Post `
             -Activate)
         if (-not ($lines | Where-Object { "$_" -eq 'sent' })) {
@@ -2340,6 +2341,32 @@ try {
             -TimeoutMilliseconds 3000
         if ($actionDialogHandle -eq 0) {
             throw 'playthrough attack action found no visible 0x117 menu'
+        }
+        # Resource 0x117 publishes the native attack expansion result before
+        # WM_COMMAND can be dispatched. Value 0xFF means that this actor has no
+        # legal attack target at its current cell: the menu remains open and
+        # selecting Attack only dismisses and reopens the same menu. Treat that
+        # as an unavailable action immediately so the playthrough driver can
+        # choose Wait instead of spending a target-selection timeout here.
+        $readyPattern = [regex]::Escape(
+            "unit-action-selection ready unit=$([int] $Unit) ") +
+            'range=\d+ interaction=\d+ class=\d+ expand=(?<expand>\d+)'
+        # The cumulative trace helper is intentionally cached for expensive
+        # historical scans. The 0x117 menu becomes ready while the caller is
+        # already polling, so read the uncached tail here or this guard can
+        # mistake an earlier actor's expansion result for the current menu.
+        $readyMatches = [regex]::Matches(
+            [string] (Get-RuntimeTraceTailText -MaximumLength 1048576),
+            $readyPattern)
+        if ($readyMatches.Count -gt 0) {
+            $expand = [int] $readyMatches[
+                $readyMatches.Count - 1].Groups['expand'].Value
+            if ($expand -eq 255) {
+                Write-Output (('playthrough attack unavailable: unit={0} ' +
+                    'expand=255; preserving the native action menu') -f
+                    [int] $Unit)
+                return $null
+            }
         }
         # Resource 0x117 defines Attack as command 0x0507. The rows are
         # owner-drawn and use dialog units, so a client-pixel coordinate can
@@ -7260,19 +7287,43 @@ try {
                         $unit, $unitPosition.X, $unitPosition.Y,
                         ($adjacentEnemies -join ','),
                         ($playthroughPendingActionTargets -join ','))
-                    # A menu can appear on the same native turn that its render
-                    # snapshot is replaced by panel drawing. In that window the
-                    # map position/status trace may temporarily omit the unit
-                    # or target, causing the driver to choose Wait by mistake.
-                    # Preserve the movement plan target as event context until
-                    # this one action menu is consumed.
+                    # A movement plan is not proof that an attack is legal. The
+                    # native 0x117 readiness record uses expand=255 when no
+                    # target is reachable, and older driver code incorrectly
+                    # substituted the pending movement target here. That sent
+                    # Attack without a target, reopened the menu, and wasted a
+                    # full target-selection/cancel cycle. Reconcile pending
+                    # targets against the current rendered positions so only a
+                    # genuinely adjacent live enemy can authorize Attack.
                     if ($adjacentEnemies.Count -eq 0 -and
                             $playthroughPendingActionTargets.Count -gt 0) {
-                        $adjacentEnemies = @(
-                            $playthroughPendingActionTargets | Where-Object {
-                                -not $script:playthroughDefeatedEnemies.
-                                    Contains([int] $_)
-                            })
+                        $pendingPositions = Get-LatestRenderedUnitPositions
+                        $pendingStatuses = Get-LatestUnitStatuses
+                        if ($pendingPositions.ContainsKey($unit)) {
+                            $pendingUnitPosition = $pendingPositions[$unit]
+                            $adjacentEnemies = @(
+                                $playthroughPendingActionTargets | Where-Object {
+                                    $pendingTarget = [int] $_
+                                    if ($script:playthroughDefeatedEnemies.
+                                            Contains($pendingTarget) -or
+                                            -not $pendingPositions.ContainsKey(
+                                                $pendingTarget) -or
+                                            ($pendingStatuses.ContainsKey(
+                                                $pendingTarget) -and
+                                                $pendingStatuses[
+                                                    $pendingTarget].Hp -le 0)) {
+                                        return $false
+                                    }
+                                    $pendingTargetPosition =
+                                        $pendingPositions[$pendingTarget]
+                                    ([Math]::Abs(
+                                        $pendingTargetPosition.X -
+                                            $pendingUnitPosition.X) +
+                                        [Math]::Abs(
+                                            $pendingTargetPosition.Y -
+                                                $pendingUnitPosition.Y)) -le 72
+                                })
+                        }
                     }
                     if (-not $playthroughUnitMoved -and -not (
                             $ExerciseLoadedBattle -and
@@ -9993,6 +10044,32 @@ try {
             desktopName = $desktopName
             traceFile = $availableTracePath
             traceSha256 = Get-ReadableFileSha256 -Path $availableTracePath
+            # Preserve any checkpoint produced before a later interaction
+            # failed. Replaying a successful 195-second story segment just to
+            # rediscover the same battle state is unnecessary and hides where
+            # the actual regression begins.
+            battleCheckpoint = if (Test-Path Variable:\battleCheckpointEvidence) {
+                $battleCheckpointEvidence
+            } else {
+                $null
+            }
+            loadedCheckpoint = if (Test-Path Variable:\loadedCheckpointEvidence) {
+                $loadedCheckpointEvidence
+            } else {
+                $null
+            }
+            loadedAttackCheckpoint = if (
+                    Test-Path Variable:\loadedAttackCheckpointEvidence) {
+                $loadedAttackCheckpointEvidence
+            } else {
+                $null
+            }
+            victoryEdgeCheckpoint = if (
+                    Test-Path Variable:\victoryEdgeCheckpointEvidence) {
+                $victoryEdgeCheckpointEvidence
+            } else {
+                $null
+            }
         }
         try {
             $errorEvidencePath = Write-AcceptanceEvidence `
