@@ -26,6 +26,8 @@ param(
     [switch] $ExerciseLoadedBattle,
     [switch] $LoadedBattleReadyOnly,
     [switch] $LoadedCheckpointOnly,
+    [ValidateRange(2, 60)]
+    [int] $LoadedCheckpointWaitSeconds = 10,
     [switch] $LoadedBattleUnitActionOnly,
     [switch] $LoadedBattleMovementCancelOnly,
     [switch] $LoadedBattleAttackOnly,
@@ -547,9 +549,16 @@ function Wait-ForGameState {
         [Parameter(Mandatory = $true)]
         [scriptblock] $Predicate,
         [Parameter(Mandatory = $true)]
-        [string] $Description
+        [string] $Description,
+        [ValidateRange(0, 300)]
+        [int] $WaitSeconds = 0
     )
-    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    $effectiveTimeout = if ($WaitSeconds -gt 0) {
+        $WaitSeconds
+    } else {
+        $TimeoutSeconds
+    }
+    $deadline = (Get-Date).AddSeconds($effectiveTimeout)
     do {
         if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
             throw "game exited while waiting for $Description"
@@ -563,6 +572,58 @@ function Wait-ForGameState {
     Get-GameWindows | Set-Content -LiteralPath `
         (Join-Path $root 'build-win32\wait-timeout-audit.log') -Encoding UTF8
     throw "timed out waiting for $Description"
+}
+
+function Wait-ForLoadedCheckpoint {
+    param(
+        [Parameter(Mandatory = $true)]
+        [scriptblock] $Predicate,
+        [Parameter(Mandatory = $true)]
+        [string] $Description
+    )
+    $startedAt = Get-Date
+    $dialogEndedAt = $null
+    $deadline = $startedAt.AddSeconds($LoadedCheckpointWaitSeconds)
+    do {
+        if (-not (Get-Process -Id $gameProcessId -ErrorAction SilentlyContinue)) {
+            throw 'game exited while waiting for the loaded checkpoint'
+        }
+        $windows = Get-GameWindows
+        if (& $Predicate $windows) { return $windows }
+
+        $trace = Get-RuntimeTraceText
+        $resetReached = $trace -match
+            'sequence-fields-reset entry=\d+ cursor=\d+'
+        $startupReached = $trace -match
+            'startup-interaction mode=\d+ entry=0 cursor=0'
+        if ($resetReached -or $startupReached) {
+            $shortDeadline = (Get-Date).AddSeconds(3)
+            if ($shortDeadline -lt $deadline) { $deadline = $shortDeadline }
+        } elseif ($trace -match 'save-stream-results ' -and
+                $trace -match 'readable-dialog-box end result=00000009') {
+            if ($null -eq $dialogEndedAt) {
+                $dialogEndedAt = Get-Date
+            } elseif (((Get-Date) - $dialogEndedAt).TotalSeconds -ge 1.0) {
+                $loadState = [regex]::Match(
+                    $trace,
+                    '(?m)^load-state-bytes=.*$').Value
+                throw ('first divergence after native load confirmation: ' +
+                    'save stream completed and the load dialog ended, but ' +
+                    'neither 0x0041023C nor startup interaction resumed ' +
+                    [Environment]::NewLine + $loadState)
+            }
+        }
+        Start-Sleep -Milliseconds 100
+    } while ((Get-Date) -lt $deadline)
+
+    Write-Host '--- TRACE TAIL ON LOAD CHECKPOINT TIMEOUT ---'
+    $traceTail = Get-RuntimeTraceText
+    if ($traceTail.Length -gt 8192) {
+        $traceTail = $traceTail.Substring($traceTail.Length - 8192)
+    }
+    Write-Host $traceTail
+    Get-GameWindows | Out-Host
+    throw ('timed out waiting for ' + $Description)
 }
 
 function Invoke-NativeCommandDialog {
@@ -3561,6 +3622,10 @@ try {
     }
 
     if ($ExerciseLoadProgressDialog -or $ExerciseLoadGame) {
+        # 0x0041C069 handles title button 0x0404 by ending the title modal
+        # dialog before 0x0041BF67 dispatches the load dialog. Command 102
+        # opens the list but leaves the title modal in place, so it cannot
+        # validate the post-confirmation return to the startup loop.
         $loadOpen = @(& $controlInvoker `
             -ProcessId $gameProcessId `
             -DesktopName $desktopName `
@@ -3616,7 +3681,7 @@ try {
                 throw ('load confirmation failed: ' +
                     ($confirmLoad -join '; '))
             }
-            $loadedWindows = Wait-ForGameState {
+            $loadedWindows = Wait-ForLoadedCheckpoint {
                 param($windows)
                 $windows -notmatch 'id=1487 class=SysListView32 .* visible=True' -and
                     $windows -notmatch 'id=1027 class=Button .* visible=True' -and
@@ -3701,6 +3766,9 @@ try {
                     $beforeLoadRenderUnits
                 $loadedSequenceCount = $loadedSequenceCommands -
                     $beforeLoadSequenceCommands
+                $loadedSequenceRecord = [regex]::Match(
+                    $loadedTrace,
+                    '(?m)^sequence-refresh-loaded .* result=1 .*$').Value
                 # A save may resume before unit placement has happened (for
                 # example, on a pre-battle script page).  In that case the
                 # script progress is the native checkpoint evidence; requiring
@@ -3709,7 +3777,8 @@ try {
                 # input.  A save that should already be on a map must still
                 # render at least one unit.
                 if ($loadedRenderedCount -le 0 -and
-                        $loadedSequenceCount -le 0) {
+                        $loadedSequenceCount -le 0 -and
+                        [string]::IsNullOrEmpty($loadedSequenceRecord)) {
                     throw (('save slot {0} restored neither map units nor ' +
                         'sequence progress; this is not a loaded checkpoint') `
                             -f ($LoadSlotIndex + 1))
@@ -3720,6 +3789,8 @@ try {
                     loadSlotIndex = $LoadSlotIndex
                     mapUnitsRendered = $loadedRenderedCount
                     sequenceCommandsExecuted = $loadedSequenceCount
+                    sequenceRecordLoaded = -not [string]::IsNullOrEmpty(
+                        $loadedSequenceRecord)
                     resumedStorySequence = $loadedSequenceCount -gt 0
                     mainWindowVisible = [bool] ($loadedWindows -match
                         'window=\d+ class=三国志曹操传 .* visible=True')
