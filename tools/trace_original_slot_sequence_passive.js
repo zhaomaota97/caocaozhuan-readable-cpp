@@ -54,6 +54,7 @@ function stateSnapshot() {
 let dispatchCount = 0;
 let commandCount = 0;
 let maxRecordedCommands = 4096;
+let stableCycleRepetitions = 4;
 let suppressedCommandCount = 0;
 let limitReported = false;
 let captureStopped = false;
@@ -64,19 +65,23 @@ function commandSignature(command, commandBytes) {
 }
 
 function publishStableCycle() {
+  if (stableCycleRepetitions < 4) return;
   const count = sequenceSignatures.length;
-  const maxPeriod = Math.min(256, Math.floor(count / 4));
+  const maxPeriod = Math.min(
+    256, Math.floor(count / stableCycleRepetitions));
   for (let period = 4; period <= maxPeriod; ++period) {
     let matches = true;
     for (let offset = 0; offset < period; ++offset) {
       const end = count - offset;
       const signature = sequenceSignatures[end - 1];
-      if (signature !== sequenceSignatures[end - period - 1] ||
-          signature !== sequenceSignatures[end - period * 2 - 1] ||
-          signature !== sequenceSignatures[end - period * 3 - 1]) {
-        matches = false;
-        break;
+      for (let repeat = 1; repeat < stableCycleRepetitions; ++repeat) {
+        if (signature !==
+            sequenceSignatures[end - period * repeat - 1]) {
+          matches = false;
+          break;
+        }
       }
+      if (!matches) break;
     }
     if (!matches) continue;
     captureStopped = true;
@@ -84,7 +89,7 @@ function publishStableCycle() {
       type: 'sequence-stable-cycle',
       period,
       commandCount: count,
-      repetitions: 4,
+      repetitions: stableCycleRepetitions,
     });
     return;
   }
@@ -102,9 +107,19 @@ rpc.exports = {
     captureStopped = false;
     sequenceSignatures = [];
   },
+  setstablecycledetection(repetitions) {
+    const parsed = Number(repetitions);
+    if (!Number.isSafeInteger(parsed) || parsed < 0) {
+      throw new Error('stable-cycle repetitions must be a non-negative integer');
+    }
+    stableCycleRepetitions = parsed;
+    captureStopped = false;
+    sequenceSignatures = [];
+  },
   tracestats() {
     return {
       maxRecordedCommands,
+      stableCycleRepetitions,
       commandCount,
       recordedCommandCount: sequenceSignatures.length,
       suppressedCommandCount,
@@ -315,6 +330,55 @@ for (const [value, name] of [
         candidates: candidateSnapshot(),
         state: stateSnapshot(),
       });
+    },
+  });
+}
+
+// 0x0042F754 owns the transition from a loaded script into the active
+// scenario. A save can stop at command 0x22 until one of these calls returns;
+// record the exact boundary instead of inferring it from the pending command.
+const titleExitCallCounts = new Map();
+for (const [value, name] of [
+  [0x42c600, 'pump-cursor-interactions'],
+  [0x4759bc, 'close-fixed-menu'],
+  [0x474619, 'close-menu-slot-one'],
+  [0x474652, 'close-menu-slot-two'],
+  [0x42c557, 'drain-renderer-input'],
+  [0x40ed36, 'configure-text-state'],
+  [0x40ec84, 'configure-text-color'],
+  [0x41e68f, 'refresh-surface'],
+  [0x41f862, 'configure-audio'],
+  [0x41e222, 'initialize-text'],
+]) {
+  Interceptor.attach(address(value), {
+    onEnter() {
+      const count = titleExitCallCounts.get(value) || 0;
+      titleExitCallCounts.set(value, count + 1);
+      if (count < 64) {
+        send({
+          type: 'title-exit-call-enter',
+          address: '0x' + value.toString(16).padStart(8, '0'),
+          name,
+          ordinal: count,
+          caller: safeRead(
+            () => Thread.backtrace(this.context, Backtracer.ACCURATE)[1]
+              .toString(),
+            null,
+          ),
+        });
+      }
+    },
+    onLeave(retval) {
+      const count = titleExitCallCounts.get(value) || 0;
+      if (count <= 64) {
+        send({
+          type: 'title-exit-call-leave',
+          address: '0x' + value.toString(16).padStart(8, '0'),
+          name,
+          ordinal: count - 1,
+          result: retval.toUInt32(),
+        });
+      }
     },
   });
 }

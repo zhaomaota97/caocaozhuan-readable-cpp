@@ -2722,6 +2722,30 @@ try {
                     -X $dialoguePoint.X -Y $dialoguePoint.Y
                 Start-Sleep -Milliseconds 150
             }
+            $cancelWindows = Get-GameWindows
+            if (Close-UnexpectedUnitInformationDialog `
+                    -Windows $cancelWindows) {
+                Start-Sleep -Milliseconds 250
+                $cancelWindows = Get-GameWindows
+            }
+            $cancelRoundHandle =
+                Get-VisibleNativeDialogHandleForControl `
+                    -Windows $cancelWindows -ControlId 1332
+            if ($cancelRoundHandle -ne 0) {
+                $cancelRoundLines = @(& $controlInvoker `
+                    -ProcessId $gameProcessId `
+                    -DesktopName $desktopName `
+                    -ControlId 6 `
+                    -WindowHandle $cancelRoundHandle `
+                    -Message 0x00F5 `
+                    -Activate)
+                if (-not ($cancelRoundLines |
+                        Where-Object { $_ -eq 'sent' })) {
+                    throw ('round confirmation during target cancellation failed: ' +
+                        ($cancelRoundLines -join '; '))
+                }
+                Start-Sleep -Milliseconds 250
+            }
             if (-not (Invoke-PlaythroughRightClickCancel)) {
                 $failureWindows = Get-GameWindows
                 $failureTail = Get-RuntimeTraceTailText `
@@ -6782,6 +6806,39 @@ try {
                     }
                 }
 
+                # A round-confirmation owner dialog can overlap a stale
+                # hover-wait. Resolve visible native modals before treating
+                # that hover as the next map interaction; otherwise posted
+                # map clicks repeatedly hit the disabled parent window.
+                $earlyWindows = Get-GameWindows
+                if (Close-UnexpectedUnitInformationDialog `
+                        -Windows $earlyWindows) {
+                    Write-Output ('playthrough closed a concurrent native ' +
+                        'unit-information dialog')
+                    ++$playthroughActions
+                    Start-Sleep -Milliseconds 250
+                    continue
+                }
+                $earlyRoundHandle =
+                    Get-VisibleNativeDialogHandleForControl `
+                        -Windows $earlyWindows -ControlId 1332
+                if ($earlyRoundHandle -ne 0) {
+                    $earlyRoundLines = @(& $controlInvoker `
+                        -ProcessId $gameProcessId `
+                        -DesktopName $desktopName `
+                        -ControlId 6 `
+                        -WindowHandle $earlyRoundHandle `
+                        -Message 0x00F5 `
+                        -Activate)
+                    if (-not ($earlyRoundLines |
+                            Where-Object { $_ -eq 'sent' })) {
+                        throw ('early round confirmation failed: ' +
+                            ($earlyRoundLines -join '; '))
+                    }
+                    Start-Sleep -Milliseconds 250
+                    continue
+                }
+
                 # Scripted events can interrupt any quiet point in the battle
                 # loop, including map redraws before active candidates are
                 # published. An open native hover wait owns input; acknowledge
@@ -7322,6 +7379,28 @@ try {
                     -TraceText $trace `
                     -Pattern 'battle-round-transition end result='
                 if ($transitionBegins -gt $transitionEnds) {
+                    $transitionWindows = Get-GameWindows
+                    $roundConfirmationHandle =
+                        Get-VisibleNativeDialogHandleForControl `
+                            -Windows $transitionWindows -ControlId 1332
+                    if ($roundConfirmationHandle -ne 0) {
+                        # The round-end prompt is a modal dialog. Map clicks sent
+                        # to the disabled game window cannot acknowledge it.
+                        $roundConfirmationLines = @(& $controlInvoker `
+                            -ProcessId $gameProcessId `
+                            -DesktopName $desktopName `
+                            -ControlId 6 `
+                            -WindowHandle $roundConfirmationHandle `
+                            -Message 0x00F5 `
+                            -Activate)
+                        if (-not ($roundConfirmationLines |
+                                Where-Object { $_ -eq 'sent' })) {
+                            throw ('round confirmation failed: ' +
+                                ($roundConfirmationLines -join '; '))
+                        }
+                        Start-Sleep -Milliseconds 500
+                        continue
+                    }
                     Invoke-StoryMouseClick
                     Start-Sleep -Milliseconds 500
                     continue

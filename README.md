@@ -308,9 +308,10 @@ The runner resolves zero-context Git hunks to the exact implementation bodies
 they overlap. A one-function edit therefore selects only probes that call that
 function, not every readable implementation in the same translation unit.
 Function names present in the private prose manifest are resolved against only
-the changed translation unit, avoiding a whole-tree symbol scan. An
-include-only hunk retains the symbols owned by that source instead of forcing
-the structural fallback. The JSON receipt records the exact names in
+the changed translation unit, avoiding a whole-tree symbol scan. An include
+hunk is attached only to the function bodies changed in the same source; a
+standalone include edit still uses the structural fallback because it has no
+provable consumer. The JSON receipt records the exact names in
 `changedFunctions` and the resulting suites in `symbolMappedSources`. Changes
 outside a known function body, such as class layout, macros or file-scope data,
 deliberately use the safer whole-source fallback and are listed in
@@ -374,6 +375,7 @@ python tools\trace_original_slot_load.py `
   --slot 10 `
   --post-load-duration 20 `
   --post-load-idle-timeout 3 `
+  --stable-cycle-repetitions 4 `
   --max-sequence-commands 4096 `
   --output verification\original-slot10.jsonl
 ```
@@ -382,6 +384,10 @@ A trace containing either `sequence-stable-cycle` or
 `post-load-stable-cycle-stop` is complete for the current input state. A trace
 containing `sequence-dispatch-limit` is truncated and must not be used as an
 acceptance oracle.
+
+Set `--stable-cycle-repetitions 0` only for an interaction experiment that
+intentionally injects input during a native wait loop. Normal passive captures
+should keep the default of four repetitions.
 
 The focused differential is the first proof for a local function change. The
 loaded checkpoint is the first proof that the production executable and native

@@ -56,6 +56,12 @@ def invoke_control(
     *,
     desktop_name: str = 'Default',
     activate: bool = False,
+    lparam: int = 0,
+    move_cursor: bool = False,
+    left_click: bool = False,
+    move_before_click: bool = False,
+    post_move_before_click: bool = False,
+    click_hold_milliseconds: int | None = None,
 ) -> str:
     command = [
         'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
@@ -69,8 +75,23 @@ def invoke_control(
     ]
     if handle is not None:
         command.extend(('-WindowHandle', str(int(handle, 0))))
+    if lparam:
+        command.extend(('-LParam', str(lparam)))
     if activate:
         command.append('-Activate')
+    if move_cursor:
+        command.append('-MoveCursor')
+    if left_click:
+        command.append('-LeftClick')
+    if move_before_click:
+        command.append('-MoveBeforeClick')
+    if post_move_before_click:
+        command.append('-PostMoveBeforeClick')
+    if click_hold_milliseconds is not None:
+        command.extend((
+            '-ClickHoldMilliseconds',
+            str(click_hold_milliseconds),
+        ))
     completed = subprocess.run(
         command,
         stdin=subprocess.DEVNULL,
@@ -112,10 +133,24 @@ def main() -> int:
     )
     parser.add_argument('--max-sequence-commands', type=int, default=4096)
     parser.add_argument(
+        '--stable-cycle-repetitions',
+        type=int,
+        default=4,
+        help='stop after this many exact repeated command cycles; 0 disables',
+    )
+    parser.add_argument(
         '--post-load-input-interval',
         type=float,
         default=0.0,
         help='post Enter to the game window at this interval after loading',
+    )
+    parser.add_argument(
+        '--post-load-message-click',
+        action='store_true',
+        help=(
+            'post left-button messages directly to the hidden game window '
+            'instead of relying on a physical cursor click'
+        ),
     )
     parser.add_argument(
         '--load-activation',
@@ -257,6 +292,8 @@ def main() -> int:
         sequence_trace.load()
         sequence_trace.exports_sync.setcommandlimit(
             args.max_sequence_commands)
+        sequence_trace.exports_sync.setstablecycledetection(
+            args.stable_cycle_repetitions)
         automation = session.create_script(
             AUTOMATION_SCRIPT.read_text(encoding='utf-8'),
             name=AUTOMATION_SCRIPT.name,
@@ -443,6 +480,10 @@ def main() -> int:
             raise ValueError('--max-sequence-commands must be positive')
         if args.post_load_idle_timeout < 0:
             raise ValueError('--post-load-idle-timeout cannot be negative')
+        if args.stable_cycle_repetitions not in (0,) and (
+                args.stable_cycle_repetitions < 4):
+            raise ValueError(
+                '--stable-cycle-repetitions must be 0 or at least 4')
         started_at = time.monotonic()
         with activity_lock:
             sequence_started_at = activity['sequenceStartedAt']
@@ -493,22 +534,44 @@ def main() -> int:
             if (
                 main_window is not None
                 and time.monotonic() >= next_input
-            ):
-                automation.exports_sync.post(
-                    main_window, 0x0200, 0, 0x00F00140,
+                and (
+                    not args.post_load_message_click
+                    or sequence_commands >= 8
                 )
+            ):
+                if args.post_load_message_click:
+                    click_result = invoke_control(
+                        pid, game_window, 0, 0,
+                        activate=True, lparam=0x00DC0140,
+                        move_cursor=True, left_click=True,
+                        move_before_click=True,
+                        click_hold_milliseconds=150,
+                    )
+                    emit({
+                        'type': 'automation',
+                        'action': 'post-load-dialogue-message-click',
+                        'result': click_result,
+                    })
+                    next_input = (
+                        time.monotonic() + args.post_load_input_interval
+                    )
+                    continue
                 automation.exports_sync.post(
                     main_window, 0x0100, 13, 0x001C0001,
                 )
                 automation.exports_sync.post(
                     main_window, 0x0101, 13, 0xC01C0001,
                 )
-                automation.exports_sync.post(
-                    main_window, 0x0201, 1, 0x00F00140,
+                click_result = invoke_control(
+                    pid, game_window, 0, 0,
+                    activate=True, lparam=0x00DC0140,
+                    move_cursor=True, left_click=True,
                 )
-                automation.exports_sync.post(
-                    main_window, 0x0202, 0, 0x00F00140,
-                )
+                emit({
+                    'type': 'automation',
+                    'action': 'post-load-dialogue-click',
+                    'result': click_result,
+                })
                 next_input = time.monotonic() + args.post_load_input_interval
             if not reported_post_load and end - time.monotonic() <= args.post_load_duration - 2:
                 emit({
@@ -534,6 +597,7 @@ def main() -> int:
                 'eventCount': event_count,
                 'sequenceCommands': sequence_commands,
                 'maxSequenceCommands': args.max_sequence_commands,
+                'stableCycleRepetitions': args.stable_cycle_repetitions,
                 'traceStats': sequence_trace.exports_sync.tracestats(),
             },
         })

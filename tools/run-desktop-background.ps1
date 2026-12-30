@@ -99,10 +99,18 @@ while (-not (Test-Path -LiteralPath $muteReady)) {
 }
 
 if ($InteractiveDesktop) {
-    $process = Start-Process -FilePath $resolvedExecutable `
-        -ArgumentList $GameArguments -WorkingDirectory $resolvedWorkingDirectory `
-        -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $startParameters = @{
+        FilePath = $resolvedExecutable
+        WorkingDirectory = $resolvedWorkingDirectory
+        WindowStyle = 'Hidden'
+        PassThru = $true
+        RedirectStandardOutput = $stdout
+        RedirectStandardError = $stderr
+    }
+    if ($GameArguments.Count -ne 0) {
+        $startParameters.ArgumentList = $GameArguments
+    }
+    $process = Start-Process @startParameters
 } else {
     $encodedArguments = '|'
     if ($GameArguments.Count -ne 0) {

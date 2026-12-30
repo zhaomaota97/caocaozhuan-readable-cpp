@@ -129,6 +129,19 @@ public static class CaoCaoWindowAudit {
         return sent == IntPtr.Zero ? -1 : (long) result.ToUInt64();
     }
 
+    private static long ListSelectedItem(IntPtr window, string className) {
+        var listClass = new string(new[] {
+            'S', 'y', 's', 'L', 'i', 's', 't', 'V', 'i', 'e', 'w', '3', '2' });
+        if (!String.Equals(className, listClass, StringComparison.Ordinal)) {
+            return -1;
+        }
+        UIntPtr result;
+        IntPtr sent = SendMessageTimeout(
+            window, 0x100C, new UIntPtr(unchecked((uint) -1)),
+            new IntPtr(0x0002), 0x0002, 1000, out result);
+        return sent == IntPtr.Zero ? -1 : (long) result.ToUInt64();
+    }
+
     public static string[] Audit(uint processId, string desktopPrefix) {
         var lines = new List<string>();
         EnumDesktops(GetProcessWindowStation(),
@@ -182,7 +195,7 @@ public static class CaoCaoWindowAudit {
                                 GetWindowRect(child, out childRect);
                                 string childClass = ClassName(child);
                                 lines.Add(String.Format(
-                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8} proc={11:x8} items={12}",
+                                    "  child={0} id={1} class={2} title={3} visible={4} rect={5},{6},{7},{8} style={9:x8} exstyle={10:x8} proc={11:x8} items={12} selected={13}",
                                     child, GetDlgCtrlID(child),
                                     childClass, Text(child),
                                     IsWindowVisible(child),
@@ -191,7 +204,8 @@ public static class CaoCaoWindowAudit {
                                     GetWindowLong(child, -16),
                                     GetWindowLong(child, -20),
                                     GetWindowLong(child, -4),
-                                    ListItemCount(child, childClass)));
+                                    ListItemCount(child, childClass),
+                                    ListSelectedItem(child, childClass)));
                                 return true;
                             }, IntPtr.Zero);
                     }

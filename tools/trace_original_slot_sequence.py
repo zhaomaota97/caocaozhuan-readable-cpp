@@ -24,6 +24,7 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--detach-timeout", type=float, default=2.0)
     parser.add_argument("--max-sequence-commands", type=int, default=4096)
+    parser.add_argument("--stable-cycle-repetitions", type=int, default=4)
     args = parser.parse_args()
 
     output_path = args.output
@@ -46,6 +47,8 @@ def main() -> int:
         script.on("message", emit)
         script.load()
         script.exports_sync.setcommandlimit(args.max_sequence_commands)
+        script.exports_sync.setstablecycledetection(
+            args.stable_cycle_repetitions)
         time.sleep(args.duration)
     finally:
         detached = threading.Event()

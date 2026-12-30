@@ -1,13 +1,443 @@
 {
+  "coverage": {
+    "scenarioCount": 58,
+    "verifiedScenarioCount": 1,
+    "missingScenarioCount": 57,
+    "invalidScenarioCount": 0,
+    "failedScenarioCount": 0,
+    "missingScenarios": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+    ],
+    "invalidScenarios": [],
+    "failedScenarios": [],
+    "scenarios": [
+      {
+        "scenario": 0,
+        "state": "verified",
+        "evidence": "first-scenario-playthrough-runtime.json",
+        "gatePass": true,
+        "story": true,
+        "battle": true,
+        "terminal": true,
+        "realAttack": true,
+        "playerAction": true,
+        "objectives": true
+      },
+      {
+        "scenario": 1,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 2,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 3,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 4,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 5,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 6,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 7,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 8,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 9,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 10,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 11,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 12,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 13,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 14,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 15,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 16,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 17,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 18,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 19,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 20,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 21,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 22,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 23,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 24,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 25,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 26,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 27,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 28,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 29,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 30,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 31,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 32,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 33,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 34,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 35,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 36,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 37,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 38,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 39,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 40,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 41,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 42,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 43,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 44,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 45,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 46,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 47,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 48,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 49,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 50,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 51,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 52,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 53,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 54,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 55,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 56,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      },
+      {
+        "scenario": 57,
+        "state": "missing",
+        "evidence": null,
+        "gatePass": false
+      }
+    ]
+  },
   "schemaVersion": 1,
   "suite": "runtime-acceptance-audit",
-  "baseRuntimeGatesPass": true,
-  "failureCount": 0,
-  "failures": {},
+  "baseRuntimeGatesPass": false,
+  "failureCount": 2,
+  "failures": {
+    "binary-identity": [
+      "readable executable hashes differ",
+      "readable host library hashes differ"
+    ]
+  },
   "gates": {
     "application-menu-extensions": {
       "file": "application-menu-extensions-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -17,6 +447,7 @@
     "first-scenario-attack": {
       "file": "first-scenario-attack-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -26,6 +457,7 @@
     "first-scenario-movement-cancel": {
       "file": "first-scenario-movement-cancel-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -35,6 +467,7 @@
     "first-scenario-audio": {
       "file": "first-scenario-audio-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -44,6 +477,7 @@
     "environment-dialog": {
       "file": "environment-dialog-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -53,6 +487,7 @@
     "save-load-information": {
       "file": "save-load-information-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -62,6 +497,7 @@
     "save-slot-1": {
       "file": "load-slot-0-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -71,6 +507,7 @@
     "save-slot-2": {
       "file": "load-slot-1-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -80,6 +517,7 @@
     "save-slot-3": {
       "file": "load-slot-2-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -89,6 +527,7 @@
     "save-slot-4": {
       "file": "load-slot-3-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -98,6 +537,7 @@
     "save-slot-5": {
       "file": "load-slot-4-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -107,6 +547,7 @@
     "save-slot-6": {
       "file": "load-slot-5-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -116,6 +557,7 @@
     "save-slot-7": {
       "file": "load-slot-6-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -125,6 +567,7 @@
     "save-slot-8": {
       "file": "load-slot-7-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -134,6 +577,7 @@
     "save-slot-9": {
       "file": "load-slot-8-runtime.json",
       "pass": true,
+      "elapsedSeconds": null,
       "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
       "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
@@ -143,16 +587,32 @@
     "save-slot-10": {
       "file": "load-slot-9-runtime.json",
       "pass": true,
-      "sourceRevision": "74b654c772c4adbbaec921341671483ede7d1178",
+      "elapsedSeconds": 16.421,
+      "sourceRevision": "2cbffc2bba58649dba25d958e33b5d412c835759",
+      "executableSha256": "fcf0b13e0786e8589feb8bb520cd942fbb1e4c9e8de2c7b6e52ca74fb1b9155c",
+      "hostLibrarySha256": "63766ec1aae8055b5ac51a844b4793c1c52e190f7d5b84167f9bd929002e0039",
+      "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
+      "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
+    },
+    "playthrough-scenario-0": {
+      "file": "first-scenario-playthrough-runtime.json",
+      "pass": true,
+      "elapsedSeconds": 371.039,
+      "sourceRevision": "caae35e37fc15b308f439aed30976f3df12e8f0a",
       "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
-      "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
+      "hostLibrarySha256": "27484fbff78de3b01b102302c78045870aedb4109064b5c3e25787ac468d08c0",
       "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
       "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
     }
   },
+  "performance": {
+    "gateCount": 17,
+    "gatesWithRecordedDuration": 2,
+    "recordedGateSeconds": 387.46
+  },
   "binaryIdentity": {
     "executableSha256": "807666655926b50b8fdf8e1e5a8c5114b5adafe3970c73e598ae1fae6d0cc4d7",
-    "hostLibrarySha256": "040231dd42699d46711208685ef0e969fb39896d3b6e07182b2532b376d571b1",
+    "hostLibrarySha256": "27484fbff78de3b01b102302c78045870aedb4109064b5c3e25787ac468d08c0",
     "imageSha256": "db4a5aa65036f1d1659b26d902f121a156397a1c0f671a4d2333416bba5f4807",
     "nativeExecutableSha256": "199b1b67cf966ead46c49b430b9aab84bdc7d4f0e8dfa8e0ebeec5da280b01e0"
   },
@@ -392,7 +852,7 @@
         "file": "Hm57.e5"
       }
     ],
-    "fullyVerifiedPlaythroughCount": 0,
+    "fullyVerifiedPlaythroughCount": 1,
     "completionClaim": false,
     "remainingScope": "complete story, objectives, battle AI, rendering, audio and transitions for every stage"
   }

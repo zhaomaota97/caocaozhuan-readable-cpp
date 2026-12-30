@@ -5,6 +5,8 @@ param(
     [string] $DesktopName,
     [Parameter(Mandatory = $true)]
     [string] $OutputPath,
+    [int] $Width = 640,
+    [int] $Height = 440,
     [switch] $Worker
 )
 
@@ -91,7 +93,7 @@ public static class HiddenWindowCapture {
         New-Item -ItemType Directory -Force -Path $directory | Out-Null
     }
     $bitmap = [HiddenWindowCapture]::Capture(
-        [uint32] $ProcessId, 640, 440)
+        [uint32] $ProcessId, $Width, $Height)
     try {
         $bitmap.Save(
             $fullPath, [Drawing.Imaging.ImageFormat]::Png)
@@ -113,4 +115,5 @@ $OutputPath = [IO.Path]::GetFullPath($OutputPath)
     '-NoProfile' '-ExecutionPolicy' 'Bypass' `
     '-File' $PSCommandPath `
     '-Worker' '-ProcessId' $ProcessId `
-    '-DesktopName' $DesktopName '-OutputPath' $OutputPath
+    '-DesktopName' $DesktopName '-OutputPath' $OutputPath `
+    '-Width' $Width '-Height' $Height
