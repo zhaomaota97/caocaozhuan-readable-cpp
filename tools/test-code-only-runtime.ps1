@@ -1388,6 +1388,19 @@ try {
             'origin=(?<origin_x>\d+),(?<origin_y>\d+) ' +
             'viewport=(?<left>-?\d+),(?<top>-?\d+),' +
             '(?<width>\d+),(?<height>\d+)\r?$')
+        if ($matches.Count -eq 0) {
+            # A large loaded scenario can append more than the one-megabyte
+            # tail between its last cursor trace and the round-end action.
+            # The cumulative trace is already cached, so recover the most
+            # recent native transform without forcing an extra cursor move.
+            $trace = [string] (Get-RuntimeTraceText)
+            $matches = [regex]::Matches(
+                $trace,
+                '(?m)^map-cursor-input mouse=-?\d+,-?\d+ ' +
+                'origin=(?<origin_x>\d+),(?<origin_y>\d+) ' +
+                'viewport=(?<left>-?\d+),(?<top>-?\d+),' +
+                '(?<width>\d+),(?<height>\d+)\r?$')
+        }
         if ($matches.Count -eq 0) { return $null }
         $match = $matches[$matches.Count - 1]
         return [pscustomobject] @{
@@ -6210,6 +6223,13 @@ try {
                 $enemyGateSideEndBefore = Get-CumulativeTraceMatchCount `
                     -TraceText $enemyGateTrace `
                     -Pattern 'battle-side-round end '
+                $enemyGateOverlapBefore = Get-CumulativeTraceMatchCount `
+                    -TraceText $enemyGateTrace `
+                    -Pattern 'battle-side-overlap '
+                $enemyGateOccupancyMismatchBefore =
+                    Get-CumulativeTraceMatchCount `
+                        -TraceText $enemyGateTrace `
+                        -Pattern 'battle-side-occupancy-mismatch '
                 # The initial-candidate scan describes the current friendly
                 # side even after some units have already acted. Units outside
                 # this roster are opponents whose final coordinates must remain
@@ -6577,6 +6597,28 @@ try {
                     if (-not $enemyGateSideEndObserved) {
                         throw 'enemy side round did not finish'
                     }
+                    $enemyGateTrace = Get-RuntimeTraceText
+                    $enemyGateOverlapAfter = Get-CumulativeTraceMatchCount `
+                        -TraceText $enemyGateTrace `
+                        -Pattern 'battle-side-overlap '
+                    if ($enemyGateOverlapAfter -gt
+                            $enemyGateOverlapBefore) {
+                        throw (('enemy side round produced {0} transient ' +
+                            'overlap checks') -f
+                            ($enemyGateOverlapAfter -
+                                $enemyGateOverlapBefore))
+                    }
+                    $enemyGateOccupancyMismatchAfter =
+                        Get-CumulativeTraceMatchCount `
+                            -TraceText $enemyGateTrace `
+                            -Pattern 'battle-side-occupancy-mismatch '
+                    if ($enemyGateOccupancyMismatchAfter -gt
+                            $enemyGateOccupancyMismatchBefore) {
+                        throw (('enemy side round produced {0} occupancy ' +
+                            'marker mismatches') -f
+                            ($enemyGateOccupancyMismatchAfter -
+                                $enemyGateOccupancyMismatchBefore))
+                    }
 
                     $enemyGateResumeSeconds =
                         $LoadedBattleEnemyRoundTimeoutSeconds
@@ -6645,6 +6687,9 @@ try {
                         throw 'enemy round end snapshot contains no active units'
                     }
                     $enemyGateOverlaps = @($enemyGateFinalEntries |
+                        Where-Object {
+                            $_.Config -ne 3 -and $_.Status -ne 7
+                        } |
                         Group-Object { '{0},{1}' -f $_.X, $_.Y } |
                         Where-Object Count -gt 1)
                     if ($enemyGateOverlaps.Count -gt 0) {

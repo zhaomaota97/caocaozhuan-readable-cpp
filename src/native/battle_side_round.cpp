@@ -13,6 +13,7 @@
 #include <caocao/native/readable_runtime_wiring.hpp>
 #include <caocao/native/side_unit_damage.hpp>
 #include <caocao/native/startup_notice_control.hpp>
+#include <caocao/native/tile_lookup.hpp>
 #include <caocao/native/window_state.hpp>
 
 #include <cstdint>
@@ -75,6 +76,39 @@ void trace_side_unit_snapshot(const char* boundary) noexcept {
   }
   std::fprintf(stderr, "battle-side-unit-snapshot-end boundary=%s\n",
       boundary);
+}
+
+void trace_side_unit_overlap(const char* point) noexcept {
+  if (!readable_runtime_trace_enabled()) return;
+  for (std::uint32_t first = 0U; first < kSelectionCount; ++first) {
+    const auto* const left = reinterpret_cast<const std::uint8_t*>(
+        kUnitRecords + first * kUnitRecordStride);
+    if ((left[6] == 0xFFU && left[7] == 0xFFU) || left[0x0CU] == 3U ||
+        left[0x0EU] == 7U) {
+      continue;
+    }
+    for (std::uint32_t second = first + 1U; second < kSelectionCount;
+         ++second) {
+      const auto* const right = reinterpret_cast<const std::uint8_t*>(
+          kUnitRecords + second * kUnitRecordStride);
+      if ((right[6] == 0xFFU && right[7] == 0xFFU) ||
+          right[0x0CU] == 3U || right[0x0EU] == 7U) {
+        continue;
+      }
+      if (left[6] == right[6] && left[7] == right[7]) {
+        std::fprintf(stderr,
+            "battle-side-overlap point=%s first=%u second=%u x=%u y=%u\n",
+            point, first, second, left[6], left[7]);
+      }
+    }
+    const auto occupant = action_occupant_at_tile(left + 6U);
+    if (occupant != first) {
+      std::fprintf(stderr,
+          "battle-side-occupancy-mismatch point=%s unit=%u occupant=%u "
+          "x=%u y=%u\n",
+          point, first, occupant, left[6], left[7]);
+    }
+  }
 }
 
 void __fastcall default_render_phase_transition(
@@ -270,14 +304,17 @@ void __fastcall execute_battle_side_round(void* state, void*) noexcept {
         if ((map_flags & kMapInputBlockedMask) == 0U) {
           hooks.update_game_window_cursor(0U);
           hooks.complete_action_unit_update(record, nullptr);
+          trace_side_unit_overlap("post-move");
           hooks.send_window_message(hooks.read_game_window(),
                                     kSentWindowMessage, 0U, 0U);
           if (hooks.test_unit_mask(record, nullptr, kCandidateMask) != 0U) {
             hooks.execute_selected_unit_action(action_object(), nullptr, index);
+            trace_side_unit_overlap("post-action");
           }
         }
 
         hooks.cleanup_inactive_units(state, nullptr);
+        trace_side_unit_overlap("post-cleanup");
         if (bytes[1] == 0U &&
             hooks.test_unit_mask(record, nullptr, kCandidateMask) != 0U) {
           hooks.refresh_action_map(record, nullptr);
