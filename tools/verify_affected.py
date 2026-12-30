@@ -37,7 +37,7 @@ CACHE_SCHEMA = 9
 PLAN_CACHE_SCHEMA = 5
 SUITE_INDEX_SCHEMA = 2
 FILE_RECEIPT_SCHEMA = 2
-CODE_AUDIT_CACHE_SCHEMA = 1
+CODE_AUDIT_CACHE_SCHEMA = 2
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -74,6 +74,11 @@ _ABSOLUTE_NATIVE_MOVE = re.compile(
 )
 _ABSOLUTE_NATIVE_BRANCH = re.compile(
     r'\b(?:call|jmp)\s+(?:0x)?004[0-9a-f]{5}\b',
+    re.IGNORECASE,
+)
+_HOST_CRT_ALLOCATION = re.compile(
+    r'(?<![\w:.>])(?:::)?(?:std::)?'
+    r'(malloc|calloc|realloc|free)\s*\(',
     re.IGNORECASE,
 )
 
@@ -152,6 +157,13 @@ def audit_code_only_reentry(cache_path: Path | None = None) -> dict[str, int]:
             relative = path.relative_to(ROOT).as_posix()
             issues.append(
                 f'{relative}:{line}: direct native branch {match.group(0)}'
+            )
+        for match in _HOST_CRT_ALLOCATION.finditer(source):
+            line = source.count('\n', 0, match.start()) + 1
+            relative = path.relative_to(ROOT).as_posix()
+            issues.append(
+                f'{relative}:{line}: host CRT allocation '
+                f'{match.group(1).lower()}'
             )
     if issues:
         raise RuntimeError(
