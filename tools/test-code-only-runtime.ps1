@@ -996,6 +996,48 @@ try {
         }
     }
 
+    function Invoke-OpenFixedConfirmation {
+        param(
+            [Parameter(Mandatory = $true)] $Descriptor
+        )
+        # Resource 0x0154 is the native fixed confirmation template. Its two
+        # command controls are the PE-defined IDs 6 (confirm) and 7 (cancel).
+        # The recovered wrapper 0x00474B0F treats only a DialogBoxParamA result
+        # of exactly 6 as success, so tests must drive the real confirm control
+        # instead of guessing a story-dialogue click point. A stale map/story
+        # coordinate can leave this modal open indefinitely even though the
+        # product branch is correct.
+        if ([int] $Descriptor.Template -ne 0x0154) {
+            throw ('fixed-confirmation helper received template {0:X4}' -f
+                [int] $Descriptor.Template)
+        }
+        $dialogHandle = [UInt64] $Descriptor.Window
+        $deadline = (Get-Date).AddSeconds(2)
+        do {
+            $confirmArguments = @{
+                ProcessId = $gameProcessId
+                DesktopName = $desktopName
+                ControlId = 6
+                Message = 0x00F5
+                Activate = $true
+            }
+            if ($dialogHandle -ne 0) {
+                $confirmArguments.WindowHandle = $dialogHandle
+            }
+            $lines = @(& $controlInvoker @confirmArguments)
+            if ($lines | Where-Object { [string] $_ -eq 'sent' }) {
+                return $true
+            }
+            if ($dialogHandle -eq 0) {
+                $dialogHandle = Get-VisibleNativeDialogHandleForControl `
+                    -Windows (Get-GameWindows) -ControlId 6
+            }
+            Start-Sleep -Milliseconds 50
+        } while ((Get-Date) -lt $deadline)
+        throw ('native fixed confirmation button 6 did not accept input: ' +
+            ($lines -join '; '))
+    }
+
     function Invoke-OpenNativeSaveDialog {
         param(
             [ValidateRange(0, 9)] [int] $SlotIndex = 0
@@ -1559,6 +1601,18 @@ try {
             [Parameter(Mandatory = $true)] [int] $Y,
             [switch] $RequireHoverCompletion
         )
+        # Fixed confirmations are Win32 command dialogs, not story surfaces.
+        # They have a PE-defined button at a stable ID and must not be closed by
+        # a synthetic click at the most recent story dialog centre. Route every
+        # caller through the native button so coordinate reuse cannot turn a
+        # valid post-hit message into twelve no-op acknowledgements.
+        $openFixedConfirmation = Get-OpenReadableDialogDescriptor
+        if ($null -ne $openFixedConfirmation -and
+                [int] $openFixedConfirmation.Template -eq 0x0154) {
+            [void] (Invoke-OpenFixedConfirmation `
+                -Descriptor $openFixedConfirmation)
+            return
+        }
         # action-restore hover waits inspect the real hidden-desktop cursor,
         # but do not run map-cursor coordinate conversion. Move the cursor and
         # click without requiring a map-cursor trace that this modal
