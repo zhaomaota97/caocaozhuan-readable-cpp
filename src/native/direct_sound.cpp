@@ -1,6 +1,7 @@
 #include <caocao/native/direct_sound.hpp>
 
 #include <caocao/native/audio_output.hpp>
+#include <caocao/native/file_open.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -12,7 +13,7 @@
 
 #include <array>
 #include <cstdint>
-#include <string>
+#include <cstring>
 
 namespace caocao::native {
 namespace {
@@ -39,18 +40,13 @@ std::int32_t __stdcall default_play_sound(
   return ::sndPlaySoundA(sound, flags);
 }
 
-std::uint32_t __stdcall default_get_current_directory(
-    std::uint32_t size, char* buffer) noexcept {
-  return ::GetCurrentDirectoryA(size, buffer);
-}
-
 void __cdecl default_wait(std::uint32_t ticks) noexcept {
   wait_for_optional_delay(static_cast<std::int32_t>(ticks));
 }
 
 constexpr DirectSoundDependencies kDefaultDependencies = {
     &default_play_sound,
-    &default_get_current_directory,
+    &build_current_directory_path,
     &default_wait,
     &read_global_pulse_status_mask,
 };
@@ -62,18 +58,22 @@ char digit_byte(std::int32_t value) noexcept {
       static_cast<unsigned char>(value + static_cast<std::int32_t>('0')));
 }
 
-bool make_sound_file_name(std::int32_t sound, std::string& name) {
+constexpr std::size_t kSoundFileNameCapacity = 12U;
+
+bool make_sound_file_name(
+    std::int32_t sound,
+    std::array<char, kSoundFileNameCapacity>& name) noexcept {
   if (sound < 200) {
     if (sound < 100) {
       if (sound > 42) return false;
-      name = "SE00.WAV";
+      std::memcpy(name.data(), "SE00.WAV", sizeof("SE00.WAV"));
       name[2] = digit_byte(sound / 10);
       name[3] = digit_byte(sound % 10);
       return true;
     }
     if (sound > 136) return false;
     const auto adjusted = sound - 100;
-    name = "SE_M_00.WAV";
+    std::memcpy(name.data(), "SE_M_00.WAV", sizeof("SE_M_00.WAV"));
     name[5] = digit_byte(adjusted / 10);
     name[6] = digit_byte(adjusted % 10);
     return true;
@@ -81,20 +81,10 @@ bool make_sound_file_name(std::int32_t sound, std::string& name) {
 
   if (sound > 208) return false;
   const auto adjusted = sound - 200;
-  name = "SE_E_00.WAV";
+  std::memcpy(name.data(), "SE_E_00.WAV", sizeof("SE_E_00.WAV"));
   name[5] = digit_byte(adjusted / 10);
   name[6] = digit_byte(adjusted % 10);
   return true;
-}
-
-std::string make_sound_path(const std::string& file_name) {
-  std::array<char, 0x104> current_directory{};
-  (void)direct_sound_dependencies().get_current_directory(
-      0x104U, current_directory.data());
-  std::string path(current_directory.data());
-  path.push_back('\\');
-  path += file_name;
-  return path;
 }
 
 }  // namespace
@@ -166,37 +156,37 @@ std::int32_t __fastcall play_direct_sound(
     return 0;
   }
 
-  std::string file_name;
+  std::array<char, kSoundFileNameCapacity> file_name{};
   if (!make_sound_file_name(sound, file_name)) return 0;
-  const auto path = make_sound_path(file_name);
+  char* const path = hooks.build_path(file_name.data());
 
   if (mode == 1) {
     if (state->current_sound == sound || force != 0) {
-      (void)hooks.play_sound(path.c_str(), kBaseFlags | kSndNoStop);
+      (void)hooks.play_sound(path, kBaseFlags | kSndNoStop);
       return 1;
     }
     stop_direct_sound_play_direct_sound(state);
     state->current_sound = sound;
-    return hooks.play_sound(path.c_str(), kBaseFlags);
+    return hooks.play_sound(path, kBaseFlags);
   }
 
   if (mode == 0xffff) {
     stop_direct_sound_play_direct_sound(state);
     state->current_sound = sound;
-    return hooks.play_sound(path.c_str(), kBaseFlags);
+    return hooks.play_sound(path, kBaseFlags);
   }
 
   stop_direct_sound_play_direct_sound(state);
   if (mode == 0) {
     state->current_sound = sound;
-    return hooks.play_sound(path.c_str(), kBaseFlags | kSndLoop);
+    return hooks.play_sound(path, kBaseFlags | kSndLoop);
   }
 
   state->current_sound = sound;
   std::int32_t completed = 0;
   do {
     const auto result = hooks.play_sound(
-        path.c_str(), kBaseFlags | kSndNoStop);
+        path, kBaseFlags | kSndNoStop);
     if (result != 0) ++completed;
     hooks.wait(kRetryTicks);
   } while (completed < mode);

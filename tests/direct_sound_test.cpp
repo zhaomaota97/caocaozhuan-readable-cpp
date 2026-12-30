@@ -42,10 +42,13 @@ int main() {
     }
 
     const auto reset = find("wrapper-open-reset");
+    const auto reset_output =
+        reset == vectors.end() ? std::string() : run(*reset);
     if (reset == vectors.end() ||
-        !has(run(*reset), "events=D=00000104:CWD/S=0:00000000/"
-                          "S=CWD\\SE00.WAV:00000003/") ||
-        !has(run(*reset), "state=00000000:00000000")) {
+        !has(reset_output, "events=D=00000104:CWD/S=0:00000000/"
+                           "S=CWD\\SE00.WAV:00000003/") ||
+        !has(reset_output, "state=00000000:00000000") ||
+        !retained_path_pointer_was_preserved()) {
       return 11;
     }
 

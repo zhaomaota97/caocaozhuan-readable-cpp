@@ -2,6 +2,7 @@
 
 #include <caocao/native/direct_sound.hpp>
 
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <fstream>
@@ -73,6 +74,8 @@ namespace detail {
 
 inline std::string events;
 inline const Vector* current = nullptr;
+inline std::array<char, 0x204> path_buffer{};
+inline bool retained_path_pointer = true;
 
 inline std::string hex8(std::uint32_t value) {
   std::ostringstream output;
@@ -87,21 +90,24 @@ inline void event(const std::string& text) {
 
 inline std::int32_t __stdcall record_play(
     const char* sound, std::uint32_t flags) noexcept {
+  if (sound != nullptr && sound != path_buffer.data()) {
+    retained_path_pointer = false;
+  }
   event(std::string("S=") + (sound == nullptr ? "0" : sound) + ':' +
         hex8(flags));
   return current->play_result;
 }
 
-inline std::uint32_t __stdcall record_current_directory(
-    std::uint32_t size, char* buffer) noexcept {
-  event("D=" + hex8(size) + ':' + current->current_directory);
-  const auto length = current->current_directory.size();
-  if (size != 0U) {
-    const auto copied = length < size - 1U ? length : size - 1U;
-    std::memcpy(buffer, current->current_directory.data(), copied);
-    buffer[copied] = '\0';
-  }
-  return static_cast<std::uint32_t>(length);
+inline char* __cdecl record_path(const char* filename) noexcept {
+  event("D=00000104:" + current->current_directory);
+  const auto directory_length = current->current_directory.size();
+  std::memcpy(path_buffer.data(), current->current_directory.data(),
+              directory_length);
+  auto offset = directory_length;
+  path_buffer[offset++] = '\\';
+  const auto filename_length = std::strlen(filename);
+  std::memcpy(path_buffer.data() + offset, filename, filename_length + 1U);
+  return path_buffer.data();
 }
 
 inline void __cdecl record_wait(std::uint32_t ticks) noexcept {
@@ -117,15 +123,20 @@ inline std::uint16_t __cdecl record_enabled() noexcept {
 inline void install_hooks() {
   auto& hooks = direct_sound_dependencies();
   hooks.play_sound = &detail::record_play;
-  hooks.get_current_directory = &detail::record_current_directory;
+  hooks.build_path = &detail::record_path;
   hooks.wait = &detail::record_wait;
   hooks.enabled_word = &detail::record_enabled;
+}
+
+inline bool retained_path_pointer_was_preserved() {
+  return detail::retained_path_pointer;
 }
 
 inline std::string run(const Vector& vector) {
   using namespace detail;
   current = &vector;
   events.clear();
+  retained_path_pointer = true;
   install_hooks();
   DirectSoundState state{vector.object_sound, vector.object_auxiliary};
   std::string result = "void";

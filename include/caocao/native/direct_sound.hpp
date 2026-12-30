@@ -11,15 +11,14 @@ struct DirectSoundState {
 
 using DirectSoundPlayEntry = std::int32_t(__stdcall*)(
     const char* sound, std::uint32_t flags) noexcept;
-using DirectSoundCurrentDirectoryEntry = std::uint32_t(__stdcall*)(
-    std::uint32_t size, char* buffer) noexcept;
+using DirectSoundPathEntry = char*(__cdecl*)(const char* filename) noexcept;
 using DirectSoundWaitEntry = void(__cdecl*)(
     std::uint32_t ticks) noexcept;
 using DirectSoundEnabledEntry = std::uint16_t(__cdecl*)() noexcept;
 
 struct DirectSoundDependencies {
   DirectSoundPlayEntry play_sound;
-  DirectSoundCurrentDirectoryEntry get_current_directory;
+  DirectSoundPathEntry build_path;
   DirectSoundWaitEntry wait;
   DirectSoundEnabledEntry enabled_word;
 };
