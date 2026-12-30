@@ -1,6 +1,8 @@
 #include "support/autodll_locks_fixture.hpp"
 
 #include <caocao/native/autodll_runtime_error.hpp>
+#include <caocao/native/autodll_free.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 
 #include <iostream>
 
@@ -41,6 +43,14 @@ bool production_lock_defaults_are_wired() {
     return false;
   }
   hooks.delete_critical_section(&compatibility_section);
+
+  reset_autodll_lock_dependencies();
+  const auto& lock_defaults = autodll_lock_dependencies();
+  if (lock_defaults.allocate_lock_storage !=
+          &allocate_autodll_with_new_handler ||
+      lock_defaults.free_lock_storage != &free_autodll_block) {
+    return false;
+  }
 
   reset_autodll_runtime_error_dependencies();
   auto& errors = autodll_runtime_error_dependencies();

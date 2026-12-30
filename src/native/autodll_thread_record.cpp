@@ -1,13 +1,13 @@
 #include <caocao/native/autodll_thread_record.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_calloc.hpp>
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/autodll_thread_cleanup.hpp>
 #include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_locale_release.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
-
-#include <cstdlib>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -34,17 +34,12 @@ struct DefaultLocaleStateInitializer {
 
 DefaultLocaleStateInitializer default_locale_state_initializer{};
 
-void* __cdecl default_calloc_record(
-    std::uint32_t count, std::uint32_t size) noexcept {
-  return std::calloc(count, size);
-}
-
 AutoDllThreadRecordDependencies make_default_dependencies() noexcept {
   return {
       autodll_thread_cleanup_dependencies().fls_index,
       reinterpret_cast<AutoDllGetLastErrorEntry>(&::GetLastError),
       reinterpret_cast<AutoDllThreadTlsGetEntry>(&::TlsGetValue),
-      &default_calloc_record,
+      &allocate_autodll_zeroed_block,
       &terminate_autodll_with_runtime_error,
       reinterpret_cast<AutoDllThreadTlsSetEntry>(&::TlsSetValue),
       reinterpret_cast<AutoDllGetCurrentThreadIdEntry>(&::GetCurrentThreadId),
@@ -67,7 +62,7 @@ AutoDllThreadRecordReleaseDependencies make_default_release_dependencies() noexc
   auto* const static_locale = reinterpret_cast<AutoDllLocaleInfo*>(
       autodll_native_address(kStaticLocaleInformationPreferredAddress));
   return {
-      &std::free,
+      &free_autodll_block,
       &lock_record_reference,
       &unlock_record_reference,
       &release_autodll_locale_information,

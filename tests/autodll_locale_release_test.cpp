@@ -1,9 +1,10 @@
 #include "support/autodll_locale_release_fixture.hpp"
 
 #include <iostream>
+#include <caocao/native/autodll_calloc.hpp>
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_locale_cleanup.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
-#include <cstdlib>
 #include <cstring>
 
 #ifndef NOMINMAX
@@ -40,29 +41,40 @@ void __cdecl record_mapped_time(
 bool production_defaults_are_wired() {
   using namespace caocao::native;
 
+  reset_autodll_runtime_allocator_dependencies();
+  reset_autodll_calloc_dependencies();
+  reset_autodll_free_dependencies();
+  auto& allocator = autodll_runtime_allocator_dependencies();
+  allocator.state->startup_mode = 2U;
+  allocator.state->heap = ::GetProcessHeap();
+  allocator.state->small_allocation_limit = 0U;
+
   reset_autodll_locale_cleanup_dependencies();
   autodll_locale_cleanup_dependencies().free_memory = &record_release;
   reset_autodll_locale_release_dependencies();
+  if (autodll_locale_release_dependencies().free_memory !=
+      &free_autodll_block) return false;
 
   auto* const info = static_cast<AutoDllLocaleInfo*>(
-      std::calloc(1U, sizeof(AutoDllLocaleInfo)));
-  auto* const shared = std::calloc(1U, 10U * sizeof(void*));
+      allocate_autodll_zeroed_block(1U, sizeof(AutoDllLocaleInfo)));
+  auto* const shared =
+      allocate_autodll_zeroed_block(1U, 10U * sizeof(void*));
   auto* const marker = static_cast<std::uint32_t*>(
-      std::calloc(1U, sizeof(std::uint32_t)));
+      allocate_autodll_zeroed_block(1U, sizeof(std::uint32_t)));
   auto* const numeric = static_cast<std::uint32_t*>(
-      std::calloc(1U, sizeof(std::uint32_t)));
+      allocate_autodll_zeroed_block(1U, sizeof(std::uint32_t)));
   auto* const monetary = static_cast<std::uint32_t*>(
-      std::calloc(1U, sizeof(std::uint32_t)));
+      allocate_autodll_zeroed_block(1U, sizeof(std::uint32_t)));
   auto* const time = static_cast<AutoDllLocaleTimeData*>(
-      std::calloc(1U, sizeof(AutoDllLocaleTimeData)));
+      allocate_autodll_zeroed_block(1U, sizeof(AutoDllLocaleTimeData)));
   if (info == nullptr || shared == nullptr || marker == nullptr ||
       numeric == nullptr || monetary == nullptr || time == nullptr) {
-    std::free(info);
-    std::free(shared);
-    std::free(marker);
-    std::free(numeric);
-    std::free(monetary);
-    std::free(time);
+    free_autodll_block(info);
+    free_autodll_block(shared);
+    free_autodll_block(marker);
+    free_autodll_block(numeric);
+    free_autodll_block(monetary);
+    free_autodll_block(time);
     return false;
   }
 
@@ -82,6 +94,9 @@ bool production_defaults_are_wired() {
 
   reset_autodll_locale_cleanup_dependencies();
   reset_autodll_locale_release_dependencies();
+  reset_autodll_free_dependencies();
+  reset_autodll_calloc_dependencies();
+  reset_autodll_runtime_allocator_dependencies();
   return released_subtable_entries == 53;
 }
 

@@ -2,9 +2,8 @@
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/autodll_locale_cleanup.hpp>
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
-
-#include <cstdlib>
 
 namespace caocao::native {
 namespace {
@@ -26,7 +25,7 @@ void __cdecl release_time_data(AutoDllLocaleTimeData* time) noexcept {
 
 AutoDllLocaleReleaseDependencies make_default_dependencies() noexcept {
   return {
-      &std::free,
+      &free_autodll_block,
       &release_monetary_data,
       &release_numeric_data,
       &release_time_data,

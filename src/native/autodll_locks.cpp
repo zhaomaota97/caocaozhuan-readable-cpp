@@ -1,10 +1,10 @@
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/autodll_runtime_error.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
-
-#include <cstdlib>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -83,14 +83,6 @@ void __stdcall default_delete_critical_section(void* section) noexcept {
   ::DeleteCriticalSection(static_cast<LPCRITICAL_SECTION>(section));
 }
 
-void __cdecl default_free_lock_storage(void* allocation) noexcept {
-  std::free(allocation);
-}
-
-void* __cdecl default_allocate_lock_storage(std::uint32_t size) noexcept {
-  return std::malloc(size);
-}
-
 std::uint32_t* __cdecl default_get_last_error() noexcept {
   static thread_local std::uint32_t value = 0;
   return &value;
@@ -138,8 +130,8 @@ const AutoDllLockDependencies kDefaultDependencies = {
     &default_leave_critical_section,
     &default_initialize_critical_section,
     &default_delete_critical_section,
-    &default_free_lock_storage,
-    &default_allocate_lock_storage,
+    &free_autodll_block,
+    &allocate_autodll_with_new_handler,
     &default_get_last_error,
     &default_invalid_parameter,
     &default_unwind_lock_initialization,

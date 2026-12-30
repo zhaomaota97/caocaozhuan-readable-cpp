@@ -1,5 +1,6 @@
 #include "support/autodll_locale_cleanup_fixture.hpp"
 
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 #include <array>
 #include <cstdint>
@@ -22,6 +23,12 @@ constexpr std::uintptr_t kNativeStaticMonetary = 0x100097C8U;
 constexpr std::uintptr_t kMappedDefaultLocale = 0x10001000U;
 
 std::vector<void*> mapped_frees;
+
+bool production_free_default_is_wired() {
+  caocao::native::reset_autodll_locale_cleanup_dependencies();
+  return caocao::native::autodll_locale_cleanup_dependencies().free_memory ==
+         &caocao::native::free_autodll_block;
+}
 
 void __cdecl record_mapped_free(void* memory) noexcept {
   mapped_frees.push_back(memory);
@@ -89,6 +96,7 @@ int main(int argc, char** argv) {
     }
   }
   std::cout << "AutoDLL locale cleanup tests passed\n";
+  if (!production_free_default_is_wired()) return 3;
   if (!run_mapped_default_tables_test()) return 1;
   return 0;
 }

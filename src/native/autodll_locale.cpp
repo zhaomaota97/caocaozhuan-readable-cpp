@@ -1,4 +1,7 @@
 #include <caocao/native/autodll_locale.hpp>
+#include <caocao/native/autodll_calloc.hpp>
+#include <caocao/native/autodll_free.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/autodll_thread_locale.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -149,19 +152,6 @@ char* __cdecl default_convert_code_page(
       destination, destination_capacity);
 }
 
-void* __cdecl default_calloc(
-    std::uint32_t count, std::uint32_t size) noexcept {
-  return std::calloc(count, size);
-}
-
-void __cdecl default_free(void* memory) noexcept {
-  std::free(memory);
-}
-
-void* __cdecl default_allocate(std::uint32_t size) noexcept {
-  return std::malloc(size == 0U ? 1U : size);
-}
-
 std::uint32_t __stdcall default_get_code_page_info(
     std::uint32_t code_page, KoeicdaCodePageInfo* information) noexcept {
   return ::GetCPInfo(code_page, reinterpret_cast<CPINFO*>(information));
@@ -205,8 +195,8 @@ const AutoDllGetStringTypeDependencies kDefaultGetStringTypeDependencies = {
     &default_get_last_error,
     &default_ansi_code_page,
     &default_convert_code_page,
-    &default_calloc,
-    &default_free,
+    &allocate_autodll_zeroed_block,
+    &free_autodll_block,
 };
 
 const AutoDllLcmapStringDependencies kDefaultLcmapStringDependencies = {
@@ -220,8 +210,8 @@ const AutoDllLcmapStringDependencies kDefaultLcmapStringDependencies = {
     &default_get_last_error,
     &default_ansi_code_page,
     &default_convert_code_page,
-    &default_allocate,
-    &default_free,
+    &allocate_autodll_with_new_handler,
+    &free_autodll_block,
 };
 
 const AutoDllConvertCodePageDependencies
@@ -229,8 +219,8 @@ const AutoDllConvertCodePageDependencies
         &default_get_code_page_info,
         &default_multi_byte_to_wide_char,
         &default_wide_char_to_multi_byte,
-        &default_calloc,
-        &default_free,
+        &allocate_autodll_zeroed_block,
+        &free_autodll_block,
     };
 
 AutoDllGetStringTypeDependencies get_string_type_dependencies =

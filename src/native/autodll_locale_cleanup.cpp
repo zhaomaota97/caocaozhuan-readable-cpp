@@ -1,9 +1,9 @@
 #include <caocao/native/autodll_locale_cleanup.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_free.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
-#include <cstdlib>
 #include <cstring>
 
 namespace caocao::native {
@@ -14,13 +14,9 @@ AutoDllLocaleCleanupState default_state{};
 constexpr std::uintptr_t kNativeDefaultLocalePreferredAddress = 0x100097ECU;
 constexpr std::uintptr_t kNativeStaticNumericPreferredAddress = 0x100097BCU;
 constexpr std::uintptr_t kNativeStaticMonetaryPreferredAddress = 0x100097C8U;
-void __cdecl default_free(void* memory) noexcept {
-  std::free(memory);
-}
-
 const AutoDllLocaleCleanupDependencies kDefaultDependencies = {
     &default_state,
-    &default_free,
+    &free_autodll_block,
 };
 
 AutoDllLocaleCleanupDependencies dependencies = kDefaultDependencies;

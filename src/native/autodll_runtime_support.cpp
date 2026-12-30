@@ -1,6 +1,9 @@
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_code_page.hpp>
+#include <caocao/native/autodll_runtime_allocator.hpp>
+#include <caocao/native/autodll_thread_record.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 namespace caocao::native {
@@ -75,9 +78,26 @@ std::uint32_t& new_handler_mode_value(std::uint32_t* configured) noexcept {
   return *configured;
 }
 
-AutoDllRuntimeDependencies dependencies = {
-    &default_state, nullptr, nullptr, nullptr, nullptr,
-    &default_new_handler_mode};
+void __cdecl default_initialize_runtime_part(std::int32_t code_page) noexcept {
+  (void)set_autodll_multibyte_code_page(static_cast<int>(code_page));
+}
+
+void* __cdecl default_get_thread_data() noexcept {
+  return get_or_create_autodll_thread_record();
+}
+
+AutoDllRuntimeDependencies make_default_dependencies() noexcept {
+  return {
+      &default_state,
+      nullptr,
+      &allocate_autodll_runtime_block,
+      &default_get_thread_data,
+      &default_initialize_runtime_part,
+      &default_new_handler_mode,
+  };
+}
+
+AutoDllRuntimeDependencies dependencies = make_default_dependencies();
 
 }  // namespace
 
@@ -90,8 +110,7 @@ void reset_autodll_runtime_dependencies() noexcept {
     default_state = AutoDllRuntimeState{};
     default_new_handler_mode = 0U;
   }
-  dependencies = {&default_state, nullptr, nullptr, nullptr, nullptr,
-                  &default_new_handler_mode};
+  dependencies = make_default_dependencies();
 }
 
 void __cdecl reset_autodll_character_state() noexcept {

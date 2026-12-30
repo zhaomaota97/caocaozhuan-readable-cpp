@@ -1,9 +1,15 @@
 #include <caocao/native/autodll_runtime_allocator.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
+#include <caocao/native/autodll_locks.hpp>
 #include <caocao/native/autodll_record_arena.hpp>
 #include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 namespace caocao::native {
 namespace {
@@ -42,8 +48,22 @@ void* __cdecl default_special_allocate(std::uint32_t size) noexcept {
   return allocate_autodll_small_block(size);
 }
 
+void __cdecl default_enter_lock(std::uint32_t index) noexcept {
+  acquire_autodll_lock(index);
+}
+
+void __cdecl default_release_lock(std::uint32_t index) noexcept {
+  release_autodll_lock(index);
+}
+
+void* __stdcall default_heap_allocate(
+    void* heap, std::uint32_t flags, std::uint32_t bytes) noexcept {
+  return ::HeapAlloc(static_cast<HANDLE>(heap), flags, bytes);
+}
+
 AutoDllRuntimeAllocatorDependencies make_default_dependencies() noexcept {
-  return {&default_state, nullptr, &default_special_allocate, nullptr, nullptr};
+  return {&default_state, &default_enter_lock, &default_special_allocate,
+          &default_heap_allocate, &default_release_lock};
 }
 
 AutoDllRuntimeAllocatorDependencies dependencies = make_default_dependencies();

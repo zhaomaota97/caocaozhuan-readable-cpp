@@ -1,5 +1,8 @@
 #include "support/autodll_locale_fixture.hpp"
 
+#include <caocao/native/autodll_calloc.hpp>
+#include <caocao/native/autodll_free.hpp>
+#include <caocao/native/autodll_runtime_support.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <cstdint>
@@ -21,6 +24,22 @@ constexpr std::uintptr_t kGetStringTypeMode = 0x1000A4C0U;
 constexpr std::uintptr_t kMapStringMode = 0x1000A4E8U;
 
 std::uint32_t observed_locale = 0U;
+
+bool production_allocator_defaults_are_wired() {
+  using namespace caocao::native;
+  reset_autodll_get_string_type_dependencies();
+  reset_autodll_lcmap_string_dependencies();
+  reset_autodll_convert_code_page_dependencies();
+  const auto& get = autodll_get_string_type_dependencies();
+  const auto& map = autodll_lcmap_string_dependencies();
+  const auto& convert = autodll_convert_code_page_dependencies();
+  return get.calloc_memory == &allocate_autodll_zeroed_block &&
+         get.free_memory == &free_autodll_block &&
+         map.allocate_memory == &allocate_autodll_with_new_handler &&
+         map.free_memory == &free_autodll_block &&
+         convert.calloc_memory == &allocate_autodll_zeroed_block &&
+         convert.free_memory == &free_autodll_block;
+}
 
 std::int32_t __cdecl mapped_ansi_code_page(
     std::uint32_t locale) noexcept {
@@ -124,6 +143,7 @@ int main(int argc, char** argv) {
       return 1;
     }
   }
+  if (!production_allocator_defaults_are_wired()) return 3;
   if (!run_mapped_default_state_test()) {
     std::cerr << "FAILED: AutoDLL locale mapped defaults"
               << " (last error " << ::GetLastError() << ")\n";
