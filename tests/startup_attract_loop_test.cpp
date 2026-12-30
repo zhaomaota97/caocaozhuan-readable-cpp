@@ -2,11 +2,15 @@
 
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/scalar_fields.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+
+#include <array>
+#include <cstdint>
 
 int main() {
   using namespace startup_attract_loop_test_support;
@@ -33,6 +37,16 @@ int main() {
     VirtualProtect(native_transition_slot, sizeof(*native_transition_slot),
                    original_protection, &original_protection);
     return 13;
+  }
+  *native_transition_slot = 2U;
+  std::array<std::uint8_t, 0x6c> records{};
+  (void)caocao::native::initialize_eight_records(records.data());
+  if (*native_transition_slot != 0U) {
+    caocao::native::set_native_image_mapped(false);
+    *native_transition_slot = original_native_transition;
+    VirtualProtect(native_transition_slot, sizeof(*native_transition_slot),
+                   original_protection, &original_protection);
+    return 20;
   }
   caocao::native::set_native_image_mapped(false);
   caocao::native::attract_transition_state() = local_transition;

@@ -1105,7 +1105,12 @@ void set_scene_status_mode(std::uint8_t value) noexcept {
   global_scene_status_mode = value;
 }
 
-void clear_global_initialize_eight_records() noexcept { global_set_differential_global_value_slot_1 = 0; }
+void clear_global_initialize_eight_records() noexcept {
+  auto* const transition_state = native_image_is_mapped()
+      ? reinterpret_cast<std::uint32_t*>(0x004ABF9CU)
+      : &global_set_differential_global_value_slot_1;
+  *transition_state = 0;
+}
 
 void clear_global_game_globals_slot_1() noexcept {
   auto* const state = native_image_is_mapped()

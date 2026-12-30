@@ -147,7 +147,11 @@ TitleSceneExitDependencies title_exit_dependencies = {
     &unused_no_arg,
 };
 
-std::uint32_t scene_available = 0;
+// DAT_0048E7D0 is initialized to one in the shipped image. The readable
+// runtime normally uses local storage instead of the mapped executable, so
+// the fallback must preserve that PE initializer or 0x0042F754 incorrectly
+// skips the complete title/scenario teardown path.
+std::uint32_t scene_available = 1;
 
 std::uint32_t& scene_available_storage() noexcept {
   if (native_image_is_mapped()) {

@@ -35,6 +35,10 @@
 #include <caocao/native/dialog_entry.hpp>
 #include <caocao/native/dialog_flow.hpp>
 #include <caocao/native/dialog_tracking_procedures.hpp>
+#include <caocao/native/direct_sound.hpp>
+#include <caocao/native/small_passthrough_wrappers.hpp>
+#include <caocao/native/startup_title_scene.hpp>
+#include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/window_state.hpp>
 #include <caocao/native/wrapper_helpers.hpp>
 
@@ -303,6 +307,36 @@ void __cdecl initialize_text_adapter() noexcept {
   fade_palette_to_black();
 }
 
+void __cdecl title_control_audio_zero_adapter() noexcept {
+  startup_audio_control(0U);
+}
+
+void __fastcall title_close_fixed_menu_adapter(
+    void* receiver, void* unused) noexcept {
+  (void)destroy_system_close_audio(receiver, unused);
+}
+
+void __fastcall title_stop_sound_adapter(
+    void* receiver, void* unused) noexcept {
+  (void)unused;
+  stop_direct_sound_stop_direct_sound_adapter(
+      static_cast<DirectSoundState*>(receiver));
+}
+
+void __fastcall configure_title_state_adapter(
+    void*, void*, std::uint32_t value) noexcept {
+  set_text_surface_state(
+      fixed_text_layout_cursor().surface,
+      static_cast<std::uint8_t>(value));
+}
+
+void __fastcall configure_title_color_adapter(
+    void*, void*, std::uint32_t value) noexcept {
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface,
+      static_cast<std::uint8_t>(value));
+}
+
 void __cdecl size_surface_adapter(
     std::uint32_t state, std::uint32_t color,
     std::uint32_t tail_color) noexcept {
@@ -491,6 +525,24 @@ void install_readable_runtime_dependencies() noexcept {
   scene.present_logo = &present_scene_logo;
   scene.configure_startup_audio = &configure_startup_audio;
   scene.present_title = &present_startup_title;
+
+  // Native 0x0042F754 performs these calls in this order when the scripted
+  // scenario mode takes over from the title scene. Keep the recovered runtime
+  // wiring faithful so 0x22 cannot continue dispatching while the title loop
+  // is still alive.
+  auto& title_exit = title_scene_exit_dependencies();
+  title_exit.pump_mouse = &pump_mouse_adapter;
+  title_exit.control_audio_with_zero = &title_control_audio_zero_adapter;
+  title_exit.close_fixed_menu = &title_close_fixed_menu_adapter;
+  title_exit.stop_sound = &title_stop_sound_adapter;
+  title_exit.drain_renderer_input = &drain_renderer_messages_before_delay;
+  title_exit.configure_text_title_scene_exit_dependencies_slot_1 =
+      &configure_title_state_adapter;
+  title_exit.configure_text_title_scene_exit_dependencies_slot_2 =
+      &configure_title_color_adapter;
+  title_exit.finish_scene = &refresh_selected_surface;
+  title_exit.configure_audio = &startup_configure_mci;
+  title_exit.initialize_text = &initialize_text_adapter;
 }
 
 }  // namespace caocao::native
