@@ -2401,6 +2401,8 @@ try {
         $traceBefore = [string] (Get-RuntimeTraceText)
         $sideBefore = Get-CumulativeTraceMatchCount `
             -TraceText $traceBefore -Pattern 'battle-side-round phase=0'
+        $transitionBefore = Get-CumulativeTraceMatchCount `
+            -TraceText $traceBefore -Pattern 'battle-round-transition begin'
         $transform = Get-LatestMapCursorTransform
         if ($null -eq $transform) {
             throw 'end-of-round map transform is unavailable'
@@ -2484,13 +2486,34 @@ try {
                 Start-Sleep -Milliseconds 40
             }
 
-            $deadline = (Get-Date).AddSeconds(2)
+            # Right-clicking an empty map tile enters the recovered round-end
+            # path and opens the native fixed confirmation resource 0x0154.
+            # The modal owns input until its PE-defined button 6 is invoked;
+            # waiting on synthetic game-window clicks would leave the native
+            # round transition blocked. Detect and drive that exact modal,
+            # then wait for the recovered side-round phase-zero entry.
+            $deadline = (Get-Date).AddSeconds(6)
+            $confirmationSent = $false
             do {
                 Start-Sleep -Milliseconds 100
                 $trace = [string] (Get-RuntimeTraceText)
                 $sideAfter = Get-CumulativeTraceMatchCount `
                     -TraceText $trace -Pattern 'battle-side-round phase=0'
                 if ($sideAfter -gt $sideBefore) { return $true }
+                $transitionAfter = Get-CumulativeTraceMatchCount `
+                    -TraceText $trace `
+                    -Pattern 'battle-round-transition begin'
+                if (-not $confirmationSent -and
+                        $transitionAfter -gt $transitionBefore) {
+                    $confirmation = Get-OpenReadableDialogDescriptor
+                    if ($null -ne $confirmation -and
+                            [int] $confirmation.Template -eq 0x0154) {
+                        [void] (Invoke-OpenFixedConfirmation `
+                            -Descriptor $confirmation)
+                        $confirmationSent = $true
+                        $deadline = (Get-Date).AddSeconds(6)
+                    }
+                }
             } while ((Get-Date) -lt $deadline)
         }
         return $false
@@ -6497,6 +6520,7 @@ try {
                     }
 
                     $enemyGateSideEndObserved = $false
+                    $enemyGateSideHoverBegin = 0
                     do {
                         Start-Sleep -Milliseconds 100
                         $enemyGateTrace = Get-RuntimeTraceText
@@ -6507,6 +6531,47 @@ try {
                                 $enemyGateSideEndBefore) {
                             $enemyGateSideEndObserved = $true
                             break
+                        }
+                        $enemyGateCurrentHoverBegin =
+                            Get-CumulativeTraceMatchCount `
+                                -TraceText $enemyGateTrace `
+                                -Pattern 'hover-wait phase=begin' `
+                                -Key 'hover-wait-begin'
+                        $enemyGateCurrentHoverComplete =
+                            Get-CumulativeTraceMatchCount `
+                                -TraceText $enemyGateTrace `
+                                -Pattern 'hover-wait phase=complete' `
+                                -Key 'hover-wait-complete'
+                        if ($enemyGateCurrentHoverBegin -gt
+                                $enemyGateCurrentHoverComplete -and
+                                $enemyGateCurrentHoverBegin -gt
+                                    $enemyGateSideHoverBegin) {
+                            # Enemy actions can emit a recovered dialogue or
+                            # result sequence that blocks in the native hover
+                            # wait. It is user-facing progression, not enemy
+                            # movement completion, so acknowledge the exact
+                            # open wait before continuing to the side-round end.
+                            $enemyGateSideHoverBegin =
+                                $enemyGateCurrentHoverBegin
+                            $enemyGateDialoguePoint =
+                                Get-LatestStoryClickPoint
+                            $enemyGateDialogueX = if (
+                                $null -ne $enemyGateDialoguePoint) {
+                                $enemyGateDialoguePoint.X
+                            } else {
+                                0x140
+                            }
+                            $enemyGateDialogueY = if (
+                                $null -ne $enemyGateDialoguePoint) {
+                                $enemyGateDialoguePoint.Y
+                            } else {
+                                0xDC
+                            }
+                            Invoke-PlaythroughDialogueClick `
+                                -X $enemyGateDialogueX `
+                                -Y $enemyGateDialogueY `
+                                -RequireHoverCompletion
+                            Start-Sleep -Milliseconds 250
                         }
                     } while ((Get-Date) -lt $enemyGateDeadline)
                     if (-not $enemyGateSideEndObserved) {
