@@ -1,5 +1,6 @@
 #include <caocao/native/koeicda_lcmap_string_a.hpp>
 #include <caocao/native/koeicda_convert_code_page.hpp>
+#include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -101,11 +102,11 @@ char* __cdecl default_convert_code_page(
 }
 
 void* __cdecl default_allocate(std::uint32_t size) noexcept {
-  return std::malloc(size == 0U ? 1U : size);
+  return koeicda_heap_alloc(size);
 }
 
 void __cdecl default_free(void* memory) noexcept {
-  std::free(memory);
+  koeicda_free(memory);
 }
 
 const KoeicdaLcmapStringDependencies kDefaultDependencies = {

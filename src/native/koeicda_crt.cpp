@@ -2,6 +2,7 @@
 
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
+#include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
 #include <cstdlib>
@@ -16,6 +17,17 @@
 
 namespace caocao::native {
 namespace {
+
+void sync_runtime_heap_state() noexcept {
+  if (native_image_is_mapped()) return;
+  auto& crt = koeicda_crt_dependencies();
+  auto& runtime = koeicda_runtime_dependencies();
+  runtime.runtime_heap = crt.heap_handle;
+  runtime.runtime_heap_mode = crt.heap_mode;
+  runtime.small_blocks = {
+      crt.small_block_heap.region_count,
+      static_cast<const std::uint8_t*>(crt.small_block_heap.allocation)};
+}
 
 constexpr int kFileIoLock = 8;
 constexpr int kLock12 = 12;
@@ -121,11 +133,11 @@ int __stdcall default_tls_set(std::uint32_t index, void* value) noexcept {
 
 void* __cdecl default_calloc_memory(
     std::uint32_t count, std::uint32_t size) noexcept {
-  return std::calloc(count, size);
+  return koeicda_calloc(count, size);
 }
 
 void* __cdecl default_allocate_memory(std::uint32_t size) noexcept {
-  return std::malloc(size);
+  return koeicda_heap_alloc(size);
 }
 
 std::uint32_t __stdcall default_get_last_error() noexcept {
@@ -156,11 +168,11 @@ void __stdcall default_enter_critical_section(void* section) noexcept {
 }
 
 void __cdecl default_free_memory(void* pointer) noexcept {
-  std::free(pointer);
+  koeicda_free(pointer);
 }
 
 void __stdcall default_free_thread_data(void* pointer) noexcept {
-  std::free(pointer);
+  koeicda_free(pointer);
 }
 
 void __stdcall default_delete_critical_section(void* section) noexcept {
@@ -588,6 +600,7 @@ std::uint32_t __cdecl initialize_small_block_heap(
   heap.current_group = heap.allocation;
   heap.region_size = region_size;
   heap.group_capacity = 0x10;
+  sync_runtime_heap_state();
   return 1;
 }
 
@@ -605,6 +618,7 @@ void* __cdecl allocate_small_block_region() noexcept {
     if (allocation == nullptr) return nullptr;
     heap.group_capacity += 0x10U;
     heap.allocation = allocation;
+    sync_runtime_heap_state();
   }
 
   const auto entry_offset = heap.region_count * 0x14U;
@@ -627,6 +641,7 @@ void* __cdecl allocate_small_block_region() noexcept {
   std::memset(entry, 0, 8);
   ++heap.region_count;
   std::memcpy(descriptor, &missing, sizeof(missing));
+  sync_runtime_heap_state();
   return entry;
 }
 
@@ -1066,6 +1081,7 @@ int __cdecl initialize_runtime_heap(int reserve_flag) noexcept {
     dependencies.destroy_heap(dependencies.heap_handle);
     return 0;
   }
+  sync_runtime_heap_state();
   return 1;
 }
 
@@ -1090,6 +1106,12 @@ void __cdecl terminate_runtime_heap() noexcept {
         dependencies.heap_handle, 0, heap.allocation);
   }
   dependencies.destroy_heap(dependencies.heap_handle);
+  if (!native_image_is_mapped()) {
+    auto& runtime = koeicda_runtime_dependencies();
+    runtime.runtime_heap = nullptr;
+    runtime.runtime_heap_mode = 0U;
+    runtime.small_blocks = {};
+  }
 }
 
 // 0x100015FE preserves GetLastError around TLS lookup, allocates a zeroed

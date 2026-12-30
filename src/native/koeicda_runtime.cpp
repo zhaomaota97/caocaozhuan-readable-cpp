@@ -6,6 +6,7 @@
 #include <caocao/native/koeicda_runtime_message.hpp>
 #include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_lcmap_string_a.hpp>
+#include <caocao/native/koeicda_realloc.hpp>
 #include <caocao/native/local_unwind.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
@@ -80,7 +81,7 @@ std::uint32_t __cdecl default_call_new_handler(std::uint32_t size) noexcept {
 }
 
 void* __cdecl default_heap_allocate(std::uint32_t size) noexcept {
-  return std::malloc(size == 0 ? 1U : size);
+  return koeicda_heap_alloc(size);
 }
 
 void __cdecl default_report_cookie_failure() noexcept {
@@ -147,7 +148,7 @@ void __cdecl default_runtime_unlock(int lock_number) noexcept {
 }
 
 void __cdecl default_free_memory(void* memory) noexcept {
-  std::free(memory);
+  koeicda_free(memory);
 }
 
 int __stdcall default_get_locale_info(
@@ -232,7 +233,7 @@ std::uint32_t __cdecl default_memory_size(const void* memory) noexcept {
 }
 
 void* __cdecl default_reallocate(void* memory, std::uint32_t size) noexcept {
-  return std::realloc(memory, size);
+  return reallocate_memory(memory, size);
 }
 
 const KoeicdaRuntimeDependencies kDefaultDependencies = {

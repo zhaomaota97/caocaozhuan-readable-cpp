@@ -1,5 +1,6 @@
 #include <caocao/native/koeicda_get_string_type_a.hpp>
 #include <caocao/native/koeicda_convert_code_page.hpp>
+#include <caocao/native/koeicda_crt.hpp>
 #include <caocao/native/koeicda_runtime.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -92,11 +93,11 @@ char* __cdecl default_convert_code_page(
 
 void* __cdecl default_calloc(
     std::uint32_t count, std::uint32_t size) noexcept {
-  return std::calloc(count, size);
+  return koeicda_calloc(count, size);
 }
 
 void __cdecl default_free(void* memory) noexcept {
-  std::free(memory);
+  koeicda_free(memory);
 }
 
 const KoeicdaGetStringTypeDependencies kDefaultDependencies = {

@@ -1,4 +1,5 @@
 #include <caocao/native/koeicda_convert_code_page.hpp>
+#include <caocao/native/koeicda_crt.hpp>
 
 #include <cstdlib>
 #include <cstring>
@@ -36,11 +37,11 @@ int __stdcall default_wide_char_to_multi_byte(
 }
 
 void* __cdecl default_calloc(std::uint32_t count, std::uint32_t size) noexcept {
-  return std::calloc(count, size);
+  return koeicda_calloc(count, size);
 }
 
 void __cdecl default_free(void* memory) noexcept {
-  std::free(memory);
+  koeicda_free(memory);
 }
 
 const KoeicdaConvertCodePageDependencies kDefaultDependencies = {

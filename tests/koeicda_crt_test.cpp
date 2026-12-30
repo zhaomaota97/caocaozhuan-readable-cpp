@@ -12,7 +12,10 @@ namespace {
 bool production_crt_defaults_are_wired() {
   using namespace caocao::native;
   reset_koeicda_crt_dependencies();
+  reset_koeicda_runtime_dependencies();
   auto& hooks = koeicda_crt_dependencies();
+
+  if (initialize_runtime_heap(1) == 0) return false;
 
   CRITICAL_SECTION section{};
   if (hooks.initialize_critical_section(&section, 0xFA0U) == 0) return false;
@@ -64,6 +67,24 @@ bool production_crt_defaults_are_wired() {
   hooks.tls_index = 0xFFFFFFFFU;
   hooks.tls_free(tls_index);
 
+  const auto private_request = hooks.small_block_heap.region_size + 0x100U;
+  void* const private_malloc = hooks.allocate_memory(private_request);
+  void* const private_calloc = hooks.calloc_memory(1U, private_request);
+  if (private_malloc == nullptr || private_calloc == nullptr ||
+      ::HeapValidate(static_cast<HANDLE>(hooks.heap_handle), 0,
+                     private_malloc) == FALSE ||
+      ::HeapValidate(static_cast<HANDLE>(hooks.heap_handle), 0,
+                     private_calloc) == FALSE) {
+    return false;
+  }
+  if (static_cast<unsigned char*>(private_calloc)[0] != 0U ||
+      static_cast<unsigned char*>(
+          private_calloc)[private_request - 1U] != 0U) {
+    return false;
+  }
+  hooks.free_memory(private_malloc);
+  hooks.free_memory(private_calloc);
+
   alignas(4) std::array<std::uint8_t, 0x14> small_block_descriptor{};
   constexpr std::uint32_t small_block_base = 0x00200000U;
   std::memcpy(small_block_descriptor.data() + 0x0C,
@@ -111,7 +132,9 @@ bool production_crt_defaults_are_wired() {
           : 3U;
   if (hooks.select_heap_type() != expected_heap_type) return false;
 
+  terminate_runtime_heap();
   reset_koeicda_crt_dependencies();
+  reset_koeicda_runtime_dependencies();
   return true;
 }
 
@@ -139,9 +162,11 @@ int main() {
     return 4;
   }
   auto& dependencies = caocao::native::koeicda_crt_dependencies();
+  if (caocao::native::initialize_runtime_heap(1) == 0) return 5;
   dependencies.tls_index = 0xFFFFFFFFU;
   auto* dynamic_section =
-      std::malloc(caocao::native::KoeicdaCrtLockStorage::slot_size);
+      dependencies.allocate_memory(
+          caocao::native::KoeicdaCrtLockStorage::slot_size);
   if (dynamic_section == nullptr ||
       dependencies.initialize_critical_section(dynamic_section, 0xFA0U) == 0) {
     return 5;
@@ -155,6 +180,9 @@ int main() {
     std::cerr << "FAILED: production lock-table teardown wiring\n";
     return 4;
   }
+  caocao::native::terminate_runtime_heap();
+  caocao::native::reset_koeicda_crt_dependencies();
+  caocao::native::reset_koeicda_runtime_dependencies();
   std::cout << "Koeicda CRT wrapper tests passed\n";
   return 0;
 }
