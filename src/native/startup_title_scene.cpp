@@ -6,6 +6,7 @@
 #include <caocao/native/cd_audio_state.hpp>
 #include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
+#include <caocao/native/fixed_dialog.hpp>
 #include <caocao/native/game_globals.hpp>
 #include <caocao/native/menu_state.hpp>
 #include <caocao/native/mouse_input.hpp>
@@ -28,10 +29,19 @@ void* native_pointer(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
 }
 
-void unused_menu_load(void*, std::uint32_t, std::uint32_t) noexcept {}
+void show_title_dialog(
+    void* text, std::uint32_t caption, std::uint32_t field) noexcept {
+  show_main_window_dialog(
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(text)),
+      caption, field);
+}
 
-std::uint32_t unused_menu_replace(void*, void*, std::uint32_t) noexcept {
-  return 1;
+std::uint32_t confirm_title_dialog(
+    void* text, void* caption, std::uint32_t field) noexcept {
+  return show_exit_confirmation(
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(text)),
+      static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(caption)),
+      field) ? 1U : 0U;
 }
 
 void __fastcall close_title_cd_audio(void* receiver, void*) noexcept {
@@ -162,8 +172,8 @@ StartupTitleSceneDependencies title_scene_dependencies = {
     &format_title_text,
     &wait_for_cursor_interaction_end,
     &drain_renderer_messages_before_delay,
-    &unused_menu_load,
-    &unused_menu_replace,
+    &show_title_dialog,
+    &confirm_title_dialog,
     &draw_title_menu,
     &post_native_left_click,
 };
@@ -205,8 +215,8 @@ void reset_startup_title_scene_dependencies() noexcept {
       &format_title_text,
       &wait_for_cursor_interaction_end,
       &drain_renderer_messages_before_delay,
-      &unused_menu_load,
-      &unused_menu_replace,
+      &show_title_dialog,
+      &confirm_title_dialog,
       &draw_title_menu,
       &post_native_left_click,
   };
