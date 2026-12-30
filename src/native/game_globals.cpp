@@ -226,6 +226,254 @@ constexpr std::uintptr_t kNativeAviContinueFlag = 0x00497A94U;
 constexpr std::uintptr_t kNativeAviHookHandle = 0x00497A98U;
 constexpr std::uintptr_t kNativeAviOverlayWindow = 0x00497A9CU;
 constexpr std::uintptr_t kNativeSelectedStatusObjectCount = 0x00498074U;
+constexpr std::uintptr_t kNativeWindowCallback = 0x004BC010U;
+constexpr std::uintptr_t kNativeWindowProcedure = 0x004BC014U;
+constexpr std::uintptr_t kNativeClearGlobal = 0x004BCB88U;
+constexpr std::uintptr_t kNativeRandomState = 0x0048ECD4U;
+constexpr std::uintptr_t kNativeExchangeGlobal = 0x004BCC48U;
+constexpr std::uintptr_t kNativeClearInitializationOne = 0x004ABF98U;
+constexpr std::uintptr_t kNativeClearInitializationTwo = 0x004AF4BCU;
+constexpr std::uintptr_t kNativeActionSlotMask = 0x00498070U;
+constexpr std::uintptr_t kNativeCoordinateWidth = 0x004B422CU;
+constexpr std::uintptr_t kNativeCoordinateHeight = 0x004B422DU;
+constexpr std::uintptr_t kNativeDefaultByte = 0x004B2C28U;
+constexpr std::uintptr_t kNativeGlobalFlags = 0x004B4230U;
+constexpr std::uintptr_t kNativePaletteStretch = 0x004BCC3CU;
+constexpr std::uintptr_t kNativeMapCodePage = 0x004BCCD0U;
+constexpr std::uintptr_t kNativeResolveCodePage = 0x004BD004U;
+constexpr std::uintptr_t kNativeCodePage = 0x004BCFF0U;
+constexpr std::uintptr_t kNativeWideEncoding = 0x004BD884U;
+constexpr std::uintptr_t kNativeLocale = 0x004BCFF4U;
+constexpr std::uintptr_t kNativeLeadByteOne = 0x004BCFF8U;
+constexpr std::uintptr_t kNativeLeadByteTwo = 0x004BCFFCU;
+constexpr std::uintptr_t kNativeLeadByteThree = 0x004BD000U;
+constexpr std::uintptr_t kNativeTextMappingApi = 0x004BD018U;
+constexpr std::uintptr_t kNativeTextStringTypeApi = 0x004BD020U;
+constexpr std::uintptr_t kNativeMapOriginX = 0x0049CEB4U;
+constexpr std::uintptr_t kNativeMapOriginY = 0x0049CEB6U;
+constexpr std::uintptr_t kNativeMapResourceSelection = 0x0048BAECU;
+constexpr std::uintptr_t kNativeStateFlag = 0x00497738U;
+constexpr std::uintptr_t kNativeActionRouteActivity = 0x004B2C1CU;
+constexpr std::uintptr_t kNativeSceneStatusMode = 0x004AAB94U;
+constexpr std::uintptr_t kNativeMenuResetValues = 0x0048BAE0U;
+constexpr std::uintptr_t kNativeRendererHandoff = 0x004BCBC8U;
+constexpr std::uintptr_t kNativeRendererFinalizationFlags = 0x004BCBF9U;
+constexpr std::uintptr_t kNativeDrawPaletteCount = 0x004BD760U;
+
+extern std::uint32_t global_fill_surface_pattern_rectangle;
+extern std::uint32_t global_allocate_first_clear_bit;
+extern std::uint8_t global_coordinate_within_global_limits;
+extern std::uint8_t global_set_differential_global_value_slot_2;
+extern std::uint8_t global_set_differential_global_value_slot_3;
+extern std::uint8_t global_set_differential_global_value_slot_4;
+extern std::uint8_t global_global_palette_stretch_enabled;
+extern std::uint32_t global_map_multibyte_case;
+extern std::uint32_t global_resolve_code_page;
+extern std::uint32_t global_initialize_code_page_slot_1;
+extern std::uint32_t global_initialize_code_page_slot_2;
+extern std::uint32_t global_initialize_code_page_slot_3;
+extern std::uint32_t global_initialize_code_page_slot_4;
+extern std::uint32_t global_initialize_code_page_slot_5;
+extern std::uint32_t global_initialize_code_page_slot_6;
+extern std::uint32_t global_ensure_text_conversion_api_modes_slot_1;
+extern std::uint32_t global_ensure_text_conversion_api_modes_slot_2;
+extern std::uint16_t global_set_differential_global_value_slot_5;
+extern std::uint16_t global_set_differential_global_value_slot_6;
+extern std::uint32_t global_set_differential_global_value_slot_7;
+extern std::uint32_t global_set_differential_global_value_slot_8;
+extern std::uint8_t action_route_activity_state;
+extern std::uint8_t global_scene_status_mode;
+extern std::array<std::uint32_t, 3> menu_reset_values_storage;
+
+template <typename T>
+T& fixed_global_storage(std::uintptr_t address, T& fallback) noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<T*>(address)
+      : fallback;
+}
+
+template <typename T>
+T mapped_value_or_zero(std::uintptr_t address) noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<const T*>(address)
+      : T{};
+}
+
+std::uint32_t& clear_global_storage() noexcept {
+  return fixed_global_storage(kNativeClearGlobal, global_clear_global_slot_1);
+}
+
+std::uint32_t& resource_mode_storage() noexcept {
+  return fixed_global_storage(kNativeResourceModeState,
+                              global_clear_global_slot_2);
+}
+
+std::uint32_t& palette_holder_storage() noexcept {
+  return fixed_global_storage(kNativePaletteHolder,
+                              global_clear_global_slot_3);
+}
+
+std::uintptr_t& window_callback_storage() noexcept {
+  return fixed_global_storage(kNativeWindowCallback, global_set_window_callback);
+}
+
+std::uintptr_t& window_procedure_storage() noexcept {
+  return fixed_global_storage(kNativeWindowProcedure, global_window_proc_slot_1);
+}
+
+std::uint32_t& random_state_storage() noexcept {
+  return fixed_global_storage(kNativeRandomState, global_next_random);
+}
+
+std::uint32_t& exchange_global_storage() noexcept {
+  return fixed_global_storage(kNativeExchangeGlobal, global_exchange_global);
+}
+
+std::uint32_t& clear_initialization_one_storage() noexcept {
+  return fixed_global_storage(kNativeClearInitializationOne,
+                              global_clear_initialization_globals_slot_1);
+}
+
+std::uint32_t& clear_initialization_two_storage() noexcept {
+  return fixed_global_storage(kNativeClearInitializationTwo,
+                              global_clear_initialization_globals_slot_2);
+}
+
+std::uint32_t& transition_state_storage() noexcept {
+  return fixed_global_storage(0x004ABF9CU,
+                              global_set_differential_global_value_slot_1);
+}
+
+std::uint32_t& consumed_state_storage() noexcept {
+  return fixed_global_storage(0x004AE4C0U, global_consume_global);
+}
+
+std::uint32_t& action_slot_mask_storage() noexcept {
+  return fixed_global_storage(kNativeActionSlotMask,
+                              global_allocate_first_clear_bit);
+}
+
+std::uint8_t& coordinate_width_storage() noexcept {
+  return fixed_global_storage(kNativeCoordinateWidth,
+                              global_coordinate_within_global_limits);
+}
+
+std::uint8_t& coordinate_height_storage() noexcept {
+  return fixed_global_storage(kNativeCoordinateHeight,
+                              global_set_differential_global_value_slot_2);
+}
+
+std::uint8_t& default_byte_storage() noexcept {
+  return fixed_global_storage(kNativeDefaultByte,
+                              global_set_differential_global_value_slot_3);
+}
+
+std::uint8_t& global_flags_storage() noexcept {
+  return fixed_global_storage(kNativeGlobalFlags,
+                              global_set_differential_global_value_slot_4);
+}
+
+std::uint8_t& palette_stretch_storage() noexcept {
+  return fixed_global_storage(kNativePaletteStretch,
+                              global_global_palette_stretch_enabled);
+}
+
+std::uint32_t& map_code_page_storage() noexcept {
+  return fixed_global_storage(kNativeMapCodePage, global_map_multibyte_case);
+}
+
+std::uint32_t& resolve_code_page_storage() noexcept {
+  return fixed_global_storage(kNativeResolveCodePage, global_resolve_code_page);
+}
+
+std::uint32_t& code_page_storage() noexcept {
+  return fixed_global_storage(kNativeCodePage,
+                              global_initialize_code_page_slot_1);
+}
+
+std::uint32_t& wide_encoding_storage() noexcept {
+  return fixed_global_storage(kNativeWideEncoding,
+                              global_initialize_code_page_slot_2);
+}
+
+std::uint32_t& locale_storage() noexcept {
+  return fixed_global_storage(kNativeLocale,
+                              global_initialize_code_page_slot_3);
+}
+
+std::uint32_t& lead_byte_one_storage() noexcept {
+  return fixed_global_storage(kNativeLeadByteOne,
+                              global_initialize_code_page_slot_4);
+}
+
+std::uint32_t& lead_byte_two_storage() noexcept {
+  return fixed_global_storage(kNativeLeadByteTwo,
+                              global_initialize_code_page_slot_5);
+}
+
+std::uint32_t& lead_byte_three_storage() noexcept {
+  return fixed_global_storage(kNativeLeadByteThree,
+                              global_initialize_code_page_slot_6);
+}
+
+std::uint32_t& text_mapping_api_storage() noexcept {
+  return fixed_global_storage(kNativeTextMappingApi,
+                              global_ensure_text_conversion_api_modes_slot_1);
+}
+
+std::uint32_t& text_string_type_api_storage() noexcept {
+  return fixed_global_storage(kNativeTextStringTypeApi,
+                              global_ensure_text_conversion_api_modes_slot_2);
+}
+
+std::uint16_t& map_origin_x_storage() noexcept {
+  return fixed_global_storage(kNativeMapOriginX,
+                              global_set_differential_global_value_slot_5);
+}
+
+std::uint16_t& map_origin_y_storage() noexcept {
+  return fixed_global_storage(kNativeMapOriginY,
+                              global_set_differential_global_value_slot_6);
+}
+
+std::uint32_t& map_resource_selection_storage() noexcept {
+  return fixed_global_storage(kNativeMapResourceSelection,
+                              global_set_differential_global_value_slot_7);
+}
+
+std::uint32_t& state_flag_storage() noexcept {
+  return fixed_global_storage(kNativeStateFlag,
+                              global_set_differential_global_value_slot_8);
+}
+
+std::uint8_t& action_route_activity_storage() noexcept {
+  return fixed_global_storage(kNativeActionRouteActivity,
+                              action_route_activity_state);
+}
+
+std::uint8_t& scene_status_mode_storage() noexcept {
+  return fixed_global_storage(kNativeSceneStatusMode, global_scene_status_mode);
+}
+
+std::array<std::uint32_t, 3>& menu_reset_values_storage_ref() noexcept {
+  if (native_image_is_mapped()) {
+    return *reinterpret_cast<std::array<std::uint32_t, 3>*>(
+        kNativeMenuResetValues);
+  }
+  return menu_reset_values_storage;
+}
+
+std::uint8_t fixed_container_state(std::uintptr_t container,
+                                   std::uint8_t fallback) noexcept {
+  return native_image_is_mapped()
+      ? *reinterpret_cast<const std::uint8_t*>(container + 0x10U)
+      : fallback;
+}
+
+std::uint32_t& draw_palette_count_storage() noexcept {
+  return fixed_global_storage(kNativeDrawPaletteCount,
+                              global_fill_surface_pattern_rectangle);
+}
 
 std::array<std::uint32_t, 2>& fixed_sound_storage() noexcept {
   if (native_image_is_mapped()) {
@@ -768,23 +1016,25 @@ void ensure_text_conversion_api_modes() noexcept {
 void ensure_text_conversion_api_modes() noexcept {
   WCHAR wide_probe[1] = {};
   CHAR narrow_probe[1] = {};
-  if (global_ensure_text_conversion_api_modes_slot_2 == 0) {
+  auto& string_type_api = text_string_type_api_storage();
+  auto& mapping_api = text_mapping_api_storage();
+  if (string_type_api == 0) {
     WORD character_type = 0;
     if (::GetStringTypeW(CT_CTYPE1, wide_probe, 1,
                          &character_type) != 0) {
-      global_ensure_text_conversion_api_modes_slot_2 = 1;
+      string_type_api = 1;
     } else if (::GetStringTypeA(0, CT_CTYPE1, narrow_probe, 1,
                                &character_type) != 0) {
-      global_ensure_text_conversion_api_modes_slot_2 = 2;
+      string_type_api = 2;
     }
   }
-  if (global_ensure_text_conversion_api_modes_slot_1 == 0) {
+  if (mapping_api == 0) {
     if (::LCMapStringW(0, LCMAP_LOWERCASE, wide_probe, 1,
                        nullptr, 0) != 0) {
-      global_ensure_text_conversion_api_modes_slot_1 = 1;
+      mapping_api = 1;
     } else if (::LCMapStringA(0, LCMAP_LOWERCASE, narrow_probe, 1,
                              nullptr, 0) != 0) {
-      global_ensure_text_conversion_api_modes_slot_1 = 2;
+      mapping_api = 2;
     }
   }
 }
@@ -1021,53 +1271,56 @@ SelectSurfaceDrawBaseEntry get_select_surface_draw_base_entry() noexcept {
 }
 
 std::uint32_t write_global_main_slot_1(std::uint32_t value) noexcept {
-  global_window_proc_slot_1 = static_cast<std::uintptr_t>(value);
+  window_procedure_storage() = static_cast<std::uintptr_t>(value);
   return value;
 }
 
 void set_window_callback_run_slot_1(std::uintptr_t callback) noexcept {
-  global_set_window_callback = callback;
+  window_callback_storage() = callback;
 }
 
 std::uintptr_t window_callback_game_globals_slot_1() noexcept {
-  return global_set_window_callback;
+  return window_callback_storage();
 }
 
 void set_window_callback_run_slot_2(std::uintptr_t callback) noexcept {
-  global_window_proc_slot_1 = callback;
+  window_procedure_storage() = callback;
 }
 
 std::uintptr_t window_callback_game_globals_slot_2() noexcept {
-  return global_window_proc_slot_1;
+  return window_procedure_storage();
 }
 
 std::uint32_t clear_global_main() noexcept {
-  global_clear_global_slot_1 = 0;
+  clear_global_storage() = 0;
   return 0;
 }
 
 std::uint32_t write_global_main_slot_2(std::uint32_t value) noexcept {
-  global_next_random = value;
+  random_state_storage() = value;
   return value;
 }
 
 std::uint32_t exchange_global(std::uint32_t value) noexcept {
-  const std::uint32_t previous = global_exchange_global;
-  global_exchange_global = value;
+  auto& state = exchange_global_storage();
+  const std::uint32_t previous = state;
+  state = value;
   return previous;
 }
 
 std::uint32_t retry_heap_allocation(std::uint32_t size) noexcept {
-  if (global_exchange_global == 0) return 0;
+  const std::uint32_t state = exchange_global_storage();
+  if (state == 0) return 0;
   using Callback = int(__cdecl*)(std::uint32_t);
   const auto callback = reinterpret_cast<Callback>(
-      static_cast<std::uintptr_t>(global_exchange_global));
+      static_cast<std::uintptr_t>(state));
   return callback(size) != 0 ? 1U : 0U;
 }
 
 std::uint32_t next_random() noexcept {
-  global_next_random = global_next_random * 0x41c64e6dU + 0x3039U;
-  return (global_next_random & 0x7fff0000U) >> 16U;
+  auto& state = random_state_storage();
+  state = state * 0x41c64e6dU + 0x3039U;
+  return (state & 0x7fff0000U) >> 16U;
 }
 
 std::uint32_t random_modulo(std::uint32_t limit) noexcept {
@@ -1080,8 +1333,8 @@ std::uint8_t random_less_than(std::uint32_t threshold) noexcept {
 }
 
 void clear_initialization_globals() noexcept {
-  global_clear_initialization_globals_slot_1 = 0;
-  global_clear_initialization_globals_slot_2 = 0;
+  clear_initialization_one_storage() = 0;
+  clear_initialization_two_storage() = 0;
   selected_status_object_count_storage() = 0;
 }
 
@@ -1094,22 +1347,19 @@ void set_selected_status_object_count(std::uint16_t count) noexcept {
 }
 
 void set_status_action_mask(std::uint32_t mask) noexcept {
-  global_allocate_first_clear_bit = mask;
+  action_slot_mask_storage() = mask;
 }
 
 std::uint8_t scene_status_mode() noexcept {
-  return global_scene_status_mode;
+  return scene_status_mode_storage();
 }
 
 void set_scene_status_mode(std::uint8_t value) noexcept {
-  global_scene_status_mode = value;
+  scene_status_mode_storage() = value;
 }
 
 void clear_global_initialize_eight_records() noexcept {
-  auto* const transition_state = native_image_is_mapped()
-      ? reinterpret_cast<std::uint32_t*>(0x004ABF9CU)
-      : &global_set_differential_global_value_slot_1;
-  *transition_state = 0;
+  transition_state_storage() = 0;
 }
 
 void clear_global_game_globals_slot_1() noexcept {
@@ -1230,13 +1480,14 @@ void clear_global_byte_initialize_global_slot_10() noexcept {
 }
 
 std::uint32_t consume_global() noexcept {
-  const bool was_set = global_consume_global != 0;
-  global_consume_global = 0;
+  auto& state = consumed_state_storage();
+  const bool was_set = state != 0;
+  state = 0;
   return was_set ? 1U : 0U;
 }
 
 void set_main_window_start_state(std::uint32_t value) noexcept {
-  global_consume_global = value;
+  consumed_state_storage() = value;
 }
 
 std::uint32_t match_one_and_global_word(
@@ -1258,19 +1509,20 @@ std::uint32_t sound_state_is_initialized() noexcept {
 void clear_global_bit(std::uint32_t bit) noexcept {
   const auto word = static_cast<std::uint16_t>(bit);
   if (word < 0x20U) {
-    global_allocate_first_clear_bit &= ~(1U << (word & 0x1fU));
+    action_slot_mask_storage() &= ~(1U << (word & 0x1fU));
   }
 }
 
 std::uint16_t allocate_first_clear_bit() noexcept {
+  auto& state = action_slot_mask_storage();
   std::uint32_t bit = 1U;
   std::uint32_t index = 0;
-  while (index < 32U && (global_allocate_first_clear_bit & bit) != 0U) {
+  while (index < 32U && (state & bit) != 0U) {
     ++index;
     bit <<= 1U;
   }
   if (index == 32U) return 0xffffU;
-  global_allocate_first_clear_bit |= bit;
+  state |= bit;
   return static_cast<std::uint16_t>(index);
 }
 
@@ -1342,22 +1594,23 @@ std::uint8_t read_global_byte_default_read_selector() noexcept {
 }
 
 std::uint8_t global_palette_stretch_enabled() noexcept {
-  return global_global_palette_stretch_enabled;
+  return palette_stretch_storage();
 }
 
 std::int32_t resolve_code_page(std::int32_t requested) noexcept {
-  global_resolve_code_page = 0;
+  auto& resolve_flag = resolve_code_page_storage();
+  resolve_flag = 0;
   if (requested == -2) {
-    global_resolve_code_page = 1;
+    resolve_flag = 1;
     return static_cast<std::int32_t>(::GetOEMCP());
   }
   if (requested == -3) {
-    global_resolve_code_page = 1;
+    resolve_flag = 1;
     return static_cast<std::int32_t>(::GetACP());
   }
   if (requested == -4) {
-    global_resolve_code_page = 1;
-    return static_cast<std::int32_t>(global_map_multibyte_case);
+    resolve_flag = 1;
+    return static_cast<std::int32_t>(map_code_page_storage());
   }
   return requested;
 }
@@ -1366,7 +1619,13 @@ std::uint32_t initialize_code_page(
     std::int32_t requested) noexcept {
   const std::uint32_t code_page = static_cast<std::uint32_t>(
       resolve_code_page(requested));
-  if (code_page == global_initialize_code_page_slot_1) return 0;
+  auto& active_code_page = code_page_storage();
+  auto& wide_encoding = wide_encoding_storage();
+  auto& locale = locale_storage();
+  auto& lead_one = lead_byte_one_storage();
+  auto& lead_two = lead_byte_two_storage();
+  auto& lead_three = lead_byte_three_storage();
+  if (code_page == active_code_page) return 0;
   if (code_page == 0) {
     clear_text_conversion_state();
     rebuild_text_conversion_tables();
@@ -1392,32 +1651,31 @@ std::uint32_t initialize_code_page(
         }
       }
     }
-    global_initialize_code_page_slot_2 = 1;
-    global_initialize_code_page_slot_1 = code_page;
-    global_initialize_code_page_slot_3 =
-        map_code_page_to_windows_codepage(code_page);
-    global_initialize_code_page_slot_4 = built_in->field_4;
-    global_initialize_code_page_slot_5 = built_in->field_8;
-    global_initialize_code_page_slot_6 = built_in->field_12;
+    wide_encoding = 1;
+    active_code_page = code_page;
+    locale = map_code_page_to_windows_codepage(code_page);
+    lead_one = built_in->field_4;
+    lead_two = built_in->field_8;
+    lead_three = built_in->field_12;
     rebuild_text_conversion_tables();
     return 0;
   }
 
   CPINFO code_page_info{};
   if (::GetCPInfo(code_page, &code_page_info) == 0) {
-    if (global_resolve_code_page == 0) return 0xffffffffU;
+    if (resolve_code_page_storage() == 0) return 0xffffffffU;
     clear_text_conversion_state();
     rebuild_text_conversion_tables();
     return 0;
   }
 
   clear_text_conversion_state();
-  global_initialize_code_page_slot_3 = 0;
+  locale = 0;
   if (code_page_info.MaxCharSize < 2) {
-    global_initialize_code_page_slot_2 = 0;
-    global_initialize_code_page_slot_1 = code_page;
+    wide_encoding = 0;
+    active_code_page = code_page;
   } else {
-    global_initialize_code_page_slot_1 = code_page;
+    active_code_page = code_page;
     for (std::size_t index = 0;
          index + 1 < sizeof(code_page_info.LeadByte) &&
          code_page_info.LeadByte[index] != 0;
@@ -1432,13 +1690,12 @@ std::uint32_t initialize_code_page(
     for (std::uint32_t value = 1; value < 0xffU; ++value) {
       text_conversion_data()[value + 1U] |= 8U;
     }
-    global_initialize_code_page_slot_3 =
-        map_code_page_to_windows_codepage(code_page);
-    global_initialize_code_page_slot_2 = 1;
+    locale = map_code_page_to_windows_codepage(code_page);
+    wide_encoding = 1;
   }
-  global_initialize_code_page_slot_4 = 0;
-  global_initialize_code_page_slot_5 = 0;
-  global_initialize_code_page_slot_6 = 0;
+  lead_one = 0;
+  lead_two = 0;
+  lead_three = 0;
   rebuild_text_conversion_tables();
   return 0;
 }
@@ -1449,7 +1706,8 @@ void initialize_default_code_page() noexcept {
 
 void rebuild_text_conversion_tables() noexcept {
   CPINFO code_page_info{};
-  if (::GetCPInfo(global_initialize_code_page_slot_1, &code_page_info) == 0) {
+  const std::uint32_t active_code_page = code_page_storage();
+  if (::GetCPInfo(active_code_page, &code_page_info) == 0) {
     for (std::uint32_t value = 0; value < 0x100U; ++value) {
       if (value >= 0x41U && value <= 0x5aU) {
         text_conversion_data()[value + 1U] |= 0x10U;
@@ -1476,18 +1734,19 @@ void rebuild_text_conversion_tables() noexcept {
 
   std::array<WORD, 0x100> character_types{};
   std::size_t character_count = 0;
-  if (global_ensure_text_conversion_api_modes_slot_2 == 2) {
-    const LCID locale = global_initialize_code_page_slot_3 == 0 ? global_rebuild_text_conversion_tables
-                                           : global_initialize_code_page_slot_3;
+  const std::uint32_t locale_value = locale_storage();
+  if (text_string_type_api_storage() == 2) {
+    const LCID locale = locale_value == 0 ? global_rebuild_text_conversion_tables
+                                           : locale_value;
     if (::GetStringTypeA(locale, CT_CTYPE1, source.data(),
                          static_cast<int>(source.size()),
                          character_types.data()) != 0) {
       character_count = source.size();
     }
-  } else if (global_ensure_text_conversion_api_modes_slot_2 == 1) {
-    const UINT conversion_code_page = global_initialize_code_page_slot_1 == 0
-        ? global_map_multibyte_case
-        : global_initialize_code_page_slot_1;
+  } else if (text_string_type_api_storage() == 1) {
+    const UINT conversion_code_page = active_code_page == 0
+        ? map_code_page_storage()
+        : active_code_page;
     const int wide_count = ::MultiByteToWideChar(
         conversion_code_page, 1, source.data(),
         static_cast<int>(source.size()),
@@ -1507,12 +1766,12 @@ void rebuild_text_conversion_tables() noexcept {
 
   std::array<std::uint8_t, 0x100> lowercase{};
   std::array<std::uint8_t, 0x100> uppercase{};
-  const LCID locale = static_cast<LCID>(global_initialize_code_page_slot_3);
+  const LCID locale = static_cast<LCID>(locale_value);
   map_multibyte_case(
-      global_initialize_code_page_slot_1, locale, LCMAP_LOWERCASE, source, source.size(),
+      active_code_page, locale, LCMAP_LOWERCASE, source, source.size(),
       lowercase);
   map_multibyte_case(
-      global_initialize_code_page_slot_1, locale, LCMAP_UPPERCASE, source, source.size(),
+      active_code_page, locale, LCMAP_UPPERCASE, source, source.size(),
       uppercase);
 
   for (std::size_t value = 0; value < source.size(); ++value) {
@@ -1536,7 +1795,8 @@ bool configuration_byte_is_three() noexcept {
 
 std::uint32_t coordinate_within_global_limits(
     const std::uint8_t* coordinate) noexcept {
-  return coordinate[0] < global_coordinate_within_global_limits && coordinate[1] < global_set_differential_global_value_slot_2
+  return coordinate[0] < coordinate_width_storage() &&
+         coordinate[1] < coordinate_height_storage()
              ? 1U
              : 0U;
 }
@@ -2796,7 +3056,7 @@ void fill_surface_pattern_rectangle(
   const auto stride = std::bit_cast<std::int32_t>(read_renderer_u32(
       advance_address(0x004ba570U, index)));
   const auto row_advance = subtract(stride, width);
-  const auto pattern_period = global_fill_surface_pattern_rectangle;
+  const auto pattern_period = draw_palette_count_storage();
 
   for (std::int32_t y = top; y <= bottom; ++y) {
     const std::uint32_t pattern_row = pattern_period == 0U
@@ -3312,7 +3572,7 @@ void destroy_renderer_surfaces() noexcept {
 
 void terminate_renderer(std::uint32_t exit_code) noexcept {
   if (renderer_termination_state() != 0) return;
-  global_window_proc_slot_1 = 0;
+  window_procedure_storage() = 0;
   renderer_termination_state() = 1;
   write_renderer_u32(0x004b93b4U, exit_code);
   destroy_window(reinterpret_cast<void*>(static_cast<std::uintptr_t>(
@@ -3323,7 +3583,7 @@ void terminate_renderer(std::uint32_t exit_code) noexcept {
 std::uintptr_t window_proc_game_window_proc(
     void* window, std::uint32_t message, std::uintptr_t wparam,
     std::intptr_t lparam) noexcept {
-  const auto callback = global_window_proc_slot_1;
+  const auto callback = window_procedure_storage();
   if (message < 6U) {
     if (message == 5U) {
       if (wparam == 1U) {
@@ -3376,7 +3636,7 @@ std::uintptr_t window_proc_game_window_proc(
       return 0;
     }
     if (message == 6U) {
-      const auto activate_callback = global_set_window_callback;
+      const auto activate_callback = window_callback_storage();
       if (activate_callback != 0U) {
         reinterpret_cast<void(__cdecl*)(std::int32_t)>(
             static_cast<std::uintptr_t>(activate_callback))(wparam != 0U ? 1 : 0);
@@ -3389,16 +3649,16 @@ std::uintptr_t window_proc_game_window_proc(
   }
 
   if (message < 0x15U) {
-    global_window_proc_slot_1 = callback;
+    window_procedure_storage() = callback;
     if (message != 0x14U) {
       if (message != 0x10U) {
         return def_window_proc(window, message, wparam, lparam);
       }
-      if (global_window_proc_slot_1 != 0U) {
-        global_window_proc_slot_1 = 0;
+      if (window_procedure_storage() != 0U) {
+        window_procedure_storage() = 0;
         reinterpret_cast<void(__cdecl*)()>(
             static_cast<std::uintptr_t>(callback))();
-        global_window_proc_slot_1 = callback;
+        window_procedure_storage() = callback;
       }
     }
     return 0;
@@ -3826,7 +4086,7 @@ void expand_draw_palette(
     std::uint32_t ignored, std::int32_t count,
     const std::uint8_t* source) noexcept {
   (void)ignored;
-  global_fill_surface_pattern_rectangle = std::bit_cast<std::uint32_t>(count);
+  draw_palette_count_storage() = std::bit_cast<std::uint32_t>(count);
   if (read_renderer_u32(advance_address(0x004b88b8U, selected_surface_index())) != 7U) {
     std::uint32_t remaining =
         static_cast<std::uint32_t>(count) << 2U;
@@ -3874,17 +4134,17 @@ void expand_palette_bitmask(std::uint32_t bits) noexcept {
 
 void reset_differential_draw_palette_state() noexcept {
   std::memset(draw_palette_data(), 0, draw_palette_block.size());
-  global_fill_surface_pattern_rectangle = 0;
+  draw_palette_count_storage() = 0;
 }
 
 void clear_text_conversion_state() noexcept {
   std::memset(text_conversion_data(), 0, text_conversion_block.size());
-  global_initialize_code_page_slot_1 = 0;
-  global_initialize_code_page_slot_2 = 0;
-  global_initialize_code_page_slot_3 = 0;
-  global_initialize_code_page_slot_4 = 0;
-  global_initialize_code_page_slot_5 = 0;
-  global_initialize_code_page_slot_6 = 0;
+  code_page_storage() = 0;
+  wide_encoding_storage() = 0;
+  locale_storage() = 0;
+  lead_byte_one_storage() = 0;
+  lead_byte_two_storage() = 0;
+  lead_byte_three_storage() = 0;
 }
 
 std::uint8_t text_conversion_byte(std::size_t index) noexcept {
@@ -3898,27 +4158,27 @@ std::uint8_t text_case_mapping_byte(std::size_t index) noexcept {
 }
 
 std::uint32_t text_conversion_api_mode() noexcept {
-  return global_ensure_text_conversion_api_modes_slot_2;
+  return text_string_type_api_storage();
 }
 
 void set_text_conversion_api_mode(std::uint32_t value) noexcept {
-  global_ensure_text_conversion_api_modes_slot_2 = value;
+  text_string_type_api_storage() = value;
 }
 
 std::uint32_t text_case_api_mode() noexcept {
-  return global_ensure_text_conversion_api_modes_slot_1;
+  return text_mapping_api_storage();
 }
 
 void set_text_case_api_mode(std::uint32_t value) noexcept {
-  global_ensure_text_conversion_api_modes_slot_1 = value;
+  text_mapping_api_storage() = value;
 }
 
 std::uint32_t text_conversion_code_page() noexcept {
-  return global_map_multibyte_case;
+  return map_code_page_storage();
 }
 
 void set_text_conversion_code_page(std::uint32_t value) noexcept {
-  global_map_multibyte_case = value;
+  map_code_page_storage() = value;
 }
 
 void set_differential_global_value(std::uint32_t address,
@@ -3971,19 +4231,19 @@ void set_differential_global_value(std::uint32_t address,
     return;
   }
   if (address == 0x0048baecU) {
-    global_set_differential_global_value_slot_7 = value;
+    map_resource_selection_storage() = value;
     return;
   }
   if (address == 0x00497738U) {
-    global_set_differential_global_value_slot_8 = value;
+    state_flag_storage() = value;
     return;
   }
   if (address == 0x0049ceb4U) {
-    global_set_differential_global_value_slot_5 = static_cast<std::uint16_t>(value);
+    map_origin_x_storage() = static_cast<std::uint16_t>(value);
     return;
   }
   if (address == 0x0049ceb6U) {
-    global_set_differential_global_value_slot_6 = static_cast<std::uint16_t>(value);
+    map_origin_y_storage() = static_cast<std::uint16_t>(value);
     return;
   }
   if (address == 0x004b68c8U) {
@@ -4068,11 +4328,11 @@ void set_differential_global_value(std::uint32_t address,
     return;
   }
   switch (address) {
-    case 0x0048ecd4U: global_next_random = value; break;
-    case 0x004abf9cU: global_set_differential_global_value_slot_1 = value; break;
-    case 0x004ae4c0U: global_consume_global = value; break;
+    case 0x0048ecd4U: random_state_storage() = value; break;
+    case 0x004abf9cU: transition_state_storage() = value; break;
+    case 0x004ae4c0U: consumed_state_storage() = value; break;
     case 0x00497ae0U: avi_mci_device_storage() = static_cast<std::uint16_t>(value); break;
-    case 0x00498070U: global_allocate_first_clear_bit = value; break;
+    case 0x00498070U: action_slot_mask_storage() = value; break;
     case 0x004b0770U:
       write_global_set_status_flag_write_and_restore(static_cast<std::uint16_t>(value));
       break;
@@ -4080,35 +4340,35 @@ void set_differential_global_value(std::uint32_t address,
       write_global_word(static_cast<std::uint16_t>(value));
       break;
     case 0x004b422cU:
-      global_coordinate_within_global_limits = static_cast<std::uint8_t>(value);
-      global_set_differential_global_value_slot_2 = static_cast<std::uint8_t>(value >> 8U);
+      coordinate_width_storage() = static_cast<std::uint8_t>(value);
+      coordinate_height_storage() = static_cast<std::uint8_t>(value >> 8U);
       break;
-    case 0x004b422dU: global_set_differential_global_value_slot_2 = static_cast<std::uint8_t>(value); break;
-    case 0x004b2c28U: global_set_differential_global_value_slot_3 = static_cast<std::uint8_t>(value); break;
-    case 0x004b4230U: global_set_differential_global_value_slot_4 = static_cast<std::uint8_t>(value); break;
+    case 0x004b422dU: coordinate_height_storage() = static_cast<std::uint8_t>(value); break;
+    case 0x004b2c28U: default_byte_storage() = static_cast<std::uint8_t>(value); break;
+    case 0x004b4230U: global_flags_storage() = static_cast<std::uint8_t>(value); break;
     case 0x004ac63cU:
       write_global_byte_set_startup_mode_slot_1(
           static_cast<std::uint8_t>(value));
       break;
-    case 0x004bcc3cU: global_global_palette_stretch_enabled = static_cast<std::uint8_t>(value); break;
-    case 0x004bccd0U: global_map_multibyte_case = value; break;
-    case 0x004bd004U: global_resolve_code_page = value; break;
+    case 0x004bcc3cU: palette_stretch_storage() = static_cast<std::uint8_t>(value); break;
+    case 0x004bccd0U: map_code_page_storage() = value; break;
+    case 0x004bd004U: resolve_code_page_storage() = value; break;
     case 0x004bd044U: selected_surface_index() = value; break;
     case 0x004b3d10U: set_flag_word(value); break;
-    case 0x004bc010U: global_set_window_callback = static_cast<std::uintptr_t>(value); break;
-    case 0x004bc014U: global_window_proc_slot_1 = static_cast<std::uintptr_t>(value); break;
+    case 0x004bc010U: window_callback_storage() = static_cast<std::uintptr_t>(value); break;
+    case 0x004bc014U: window_procedure_storage() = static_cast<std::uintptr_t>(value); break;
     case 0x004bc018U: surface_frame_counter() = value; break;
     case 0x004bc028U: renderer_surface_count() = value; break;
     case 0x004bc02cU: window_proc_pending_state() = value; break;
     case 0x004bc030U: renderer_termination_state() = value; break;
-    case 0x004bcff0U: global_initialize_code_page_slot_1 = value; break;
-    case 0x004bd884U: global_initialize_code_page_slot_2 = value; break;
-    case 0x004bcff4U: global_initialize_code_page_slot_3 = value; break;
-    case 0x004bcff8U: global_initialize_code_page_slot_4 = value; break;
-    case 0x004bcffcU: global_initialize_code_page_slot_5 = value; break;
-    case 0x004bd000U: global_initialize_code_page_slot_6 = value; break;
-    case 0x004bd018U: global_ensure_text_conversion_api_modes_slot_1 = value; break;
-    case 0x004bd020U: global_ensure_text_conversion_api_modes_slot_2 = value; break;
+    case 0x004bcff0U: code_page_storage() = value; break;
+    case 0x004bd884U: wide_encoding_storage() = value; break;
+    case 0x004bcff4U: locale_storage() = value; break;
+    case 0x004bcff8U: lead_byte_one_storage() = value; break;
+    case 0x004bcffcU: lead_byte_two_storage() = value; break;
+    case 0x004bd000U: lead_byte_three_storage() = value; break;
+    case 0x004bd018U: text_mapping_api_storage() = value; break;
+    case 0x004bd020U: text_string_type_api_storage() = value; break;
     case 0x004bc01cU:
     case 0x004bc020U:
     case 0x004bc024U:
@@ -4119,35 +4379,35 @@ void set_differential_global_value(std::uint32_t address,
 }
 
 std::uint8_t global_byte_default_result() noexcept {
-  return global_set_differential_global_value_slot_3;
+  return default_byte_storage();
 }
 
 void set_global_byte_default_store_selected(std::uint8_t value) noexcept {
-  global_set_differential_global_value_slot_3 = value;
+  default_byte_storage() = value;
 }
 
 std::uint8_t global_byte_default_global_flags() noexcept {
-  return global_set_differential_global_value_slot_4;
+  return global_flags_storage();
 }
 
 void set_global_byte_run(std::uint8_t value) noexcept {
-  global_set_differential_global_value_slot_4 = value;
+  global_flags_storage() = value;
 }
 
 void set_map_view_origin(std::uint16_t x,
                                        std::uint16_t y) noexcept {
-  global_set_differential_global_value_slot_5 = x;
-  global_set_differential_global_value_slot_6 = y;
+  map_origin_x_storage() = x;
+  map_origin_y_storage() = y;
 }
 
 std::array<std::uint32_t, 3> menu_reset_values() noexcept {
-  return menu_reset_values_storage;
+  return menu_reset_values_storage_ref();
 }
 
 void set_menu_reset_values(
     std::uint32_t value_set_menu_reset_values_slot_1, std::uint32_t value_set_menu_reset_values_slot_2,
     std::uint32_t value_set_menu_reset_values_slot_3) noexcept {
-  menu_reset_values_storage = {
+  menu_reset_values_storage_ref() = {
       value_set_menu_reset_values_slot_1, value_set_menu_reset_values_slot_2, value_set_menu_reset_values_slot_3};
 }
 
@@ -4228,48 +4488,67 @@ std::uint8_t* differential_global_object_dispatch_action_command(
 }
 
 GlobalStateSnapshot global_state_snapshot() noexcept {
-  return {static_cast<std::uint32_t>(global_window_proc_slot_1), global_clear_global_slot_1, global_next_random, global_exchange_global,
-          global_clear_initialization_globals_slot_1, global_set_differential_global_value_slot_1, global_clear_initialization_globals_slot_2, selected_status_object_count_storage(), global_consume_global,
-          avi_mci_device_storage(), global_clear_global_slot_2, global_clear_global_slot_3, global_clear_global_slot_4,
+  return {static_cast<std::uint32_t>(window_procedure_storage()), clear_global_storage(), random_state_storage(), exchange_global_storage(),
+          clear_initialization_one_storage(), transition_state_storage(), clear_initialization_two_storage(), selected_status_object_count_storage(), consumed_state_storage(),
+          avi_mci_device_storage(), resource_mode_storage(), palette_holder_storage(), *fixed_owned_handle(),
           fixed_sound_storage()[0], fixed_sound_storage()[1],
           read_global_pulse_status_mask(),
           read_global_word(),
-          global_global_state_snapshot_slot_1, global_global_state_snapshot_slot_2, global_scene_status_mode, global_global_state_snapshot_slot_3, global_global_state_snapshot_slot_4,
-          global_global_state_snapshot_slot_5, global_global_state_snapshot_slot_6, global_global_state_snapshot_slot_7, global_global_state_snapshot_slot_8,
-          global_global_state_snapshot_slot_9, global_global_state_snapshot_slot_10, global_allocate_first_clear_bit, global_coordinate_within_global_limits,
-          global_set_differential_global_value_slot_2, read_global_byte_render_status_in_mode_two(), global_global_palette_stretch_enabled,
-          global_map_multibyte_case, global_resolve_code_page,
+          fixed_container_state(kNativeMapContainer,
+                                global_global_state_snapshot_slot_1),
+          fixed_container_state(kNativeUnitSpriteContainer,
+                                global_global_state_snapshot_slot_2),
+          scene_status_mode_storage(),
+          fixed_container_state(kNativeUnitTileContainer,
+                                global_global_state_snapshot_slot_3),
+          fixed_container_state(kNativeActionBlockContainer,
+                                global_global_state_snapshot_slot_4),
+          fixed_container_state(kNativeGridContainer,
+                                global_global_state_snapshot_slot_5),
+          fixed_container_state(kNativeImageContainer,
+                                global_global_state_snapshot_slot_6),
+          fixed_container_state(kNativeStreamContainer,
+                                global_global_state_snapshot_slot_7),
+          fixed_container_state(kNativeTextureContainer,
+                                global_global_state_snapshot_slot_8),
+          fixed_container_state(kNativePrimaryBuffer,
+                                global_global_state_snapshot_slot_9),
+          fixed_container_state(kNativePanelBuffer,
+                                global_global_state_snapshot_slot_10),
+          action_slot_mask_storage(), coordinate_width_storage(),
+          coordinate_height_storage(), read_global_byte_render_status_in_mode_two(),
+          palette_stretch_storage(), map_code_page_storage(),
+          resolve_code_page_storage(),
           read_renderer_u32(0x004b93b4U), renderer_termination_state(),
           renderer_surface_count(), window_proc_pending_state(),
-          global_set_differential_global_value_slot_5, global_set_differential_global_value_slot_6,
-          global_set_differential_global_value_slot_7,
-          global_set_differential_global_value_slot_8,
+          map_origin_x_storage(), map_origin_y_storage(),
+          map_resource_selection_storage(), state_flag_storage(),
           fixed_six_stride_state_snapshot(),
           fixed_text_layout_state_snapshot()};
 }
 
 std::uint32_t map_resource_selection() noexcept {
-  return global_set_differential_global_value_slot_7;
+  return map_resource_selection_storage();
 }
 
 void set_map_resource_selection(std::uint32_t value) noexcept {
-  global_set_differential_global_value_slot_7 = value;
+  map_resource_selection_storage() = value;
 }
 
 std::uint32_t state_flag() noexcept {
-  return global_set_differential_global_value_slot_8;
+  return state_flag_storage();
 }
 
 void set_state_flag(std::uint32_t value) noexcept {
-  global_set_differential_global_value_slot_8 = value;
+  state_flag_storage() = value;
 }
 
 std::uint8_t action_route_activity() noexcept {
-  return action_route_activity_state;
+  return action_route_activity_storage();
 }
 
 void set_action_route_activity(std::uint8_t value) noexcept {
-  action_route_activity_state = value;
+  action_route_activity_storage() = value;
 }
 
 std::uint32_t flag_word() noexcept {
@@ -4286,6 +4565,15 @@ void set_flag_word(std::uint32_t value) noexcept {
 
 RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
   const std::uint32_t index = selected_surface_index();
+  std::array<std::uint8_t, 0xC0> palette_values{};
+  std::array<std::uint8_t, 0x101> conversion_values{};
+  std::array<std::uint8_t, 0x100> case_values{};
+  std::memcpy(palette_values.data(), draw_palette_data(),
+              palette_values.size());
+  std::memcpy(conversion_values.data(), text_conversion_data(),
+              conversion_values.size());
+  std::memcpy(case_values.data(), text_case_mapping_data(),
+              case_values.size());
   return {index,
           read_renderer_u32(advance_address(0x004b9220U, index)),
           read_renderer_u32(advance_address(0x004b9ae0U, index)),
@@ -4303,35 +4591,41 @@ RendererGlobalSnapshot renderer_global_state_snapshot() noexcept {
           read_clip_u32(advance_address(0x004bd12cU, index * 4U)),
           read_renderer_u32(advance_address(0x004b8a48U, index)),
           read_renderer_u32(0x004ba21cU),
-          draw_palette_block,
-          global_fill_surface_pattern_rectangle,
-          text_conversion_block,
-          global_initialize_code_page_slot_1,
-          global_initialize_code_page_slot_2,
-          global_initialize_code_page_slot_3,
-          global_initialize_code_page_slot_4,
-          global_initialize_code_page_slot_5,
-          global_initialize_code_page_slot_6,
-          text_case_mapping,
-          global_ensure_text_conversion_api_modes_slot_1,
-          global_ensure_text_conversion_api_modes_slot_2,
+          palette_values,
+          draw_palette_count_storage(),
+          conversion_values,
+          code_page_storage(),
+          wide_encoding_storage(),
+          locale_storage(),
+          lead_byte_one_storage(),
+          lead_byte_two_storage(),
+          lead_byte_three_storage(),
+          case_values,
+          text_mapping_api_storage(),
+          text_string_type_api_storage(),
           palette_bitmask_snapshot()};
 }
 
 std::uint32_t renderer_handoff_value() noexcept {
-  return renderer_handoff_state;
+  return native_image_is_mapped()
+      ? *reinterpret_cast<const std::uint32_t*>(kNativeRendererHandoff)
+      : renderer_handoff_state;
 }
 
 std::uint8_t renderer_finalization_flags() noexcept {
-  return renderer_finalization_flag_state;
+  return native_image_is_mapped()
+      ? *reinterpret_cast<const std::uint8_t*>(
+            kNativeRendererFinalizationFlags)
+      : renderer_finalization_flag_state;
 }
 
 void set_renderer_handoff_value(std::uint32_t value) noexcept {
-  renderer_handoff_state = value;
+  fixed_global_storage(kNativeRendererHandoff, renderer_handoff_state) = value;
 }
 
 void set_renderer_finalization_flags(std::uint8_t value) noexcept {
-  renderer_finalization_flag_state = value;
+  fixed_global_storage(kNativeRendererFinalizationFlags,
+                       renderer_finalization_flag_state) = value;
 }
 
 }  // namespace caocao::native

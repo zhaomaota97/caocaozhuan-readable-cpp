@@ -1,17 +1,23 @@
 #include <caocao/native/startup_title_scene.hpp>
 
+#include <caocao/native/avi_playback.hpp>
 #include <caocao/native/dialog_support.hpp>
 #include <caocao/native/dialog_window.hpp>
+#include <caocao/native/cd_audio_state.hpp>
+#include <caocao/native/direct_sound.hpp>
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/menu_state.hpp>
 #include <caocao/native/mouse_input.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
+#include <caocao/native/palette_transition.hpp>
 #include <caocao/native/render_frame_counter.hpp>
 #include <caocao/native/scalar_fields.hpp>
 #include <caocao/native/startup_title_text.hpp>
 #include <caocao/native/text_layout_cursor.hpp>
 #include <caocao/native/tile_text_helpers.hpp>
 #include <caocao/native/window_state.hpp>
+#include <caocao/native/wrapper_helpers.hpp>
 
 #include <cstdint>
 
@@ -22,22 +28,50 @@ void* native_pointer(std::uint32_t value) noexcept {
   return reinterpret_cast<void*>(static_cast<std::uintptr_t>(value));
 }
 
-void unused_no_arg() noexcept {}
-
 void unused_menu_load(void*, std::uint32_t, std::uint32_t) noexcept {}
 
 std::uint32_t unused_menu_replace(void*, void*, std::uint32_t) noexcept {
   return 1;
 }
 
-void __fastcall unused_method(void*, void*) noexcept {}
+void __fastcall close_title_cd_audio(void* receiver, void*) noexcept {
+  (void)stop_cd_audio(receiver);
+}
 
-void __fastcall unused_method_value(
-    void*, void*, std::uint32_t) noexcept {}
+void __fastcall stop_title_direct_sound(
+    void* receiver, void*) noexcept {
+  stop_direct_sound_play_direct_sound(
+      static_cast<DirectSoundState*>(receiver));
+}
 
-void unused_audio_config(
-    std::uint32_t, std::uint32_t, std::uint32_t,
-    std::uint32_t, std::uint32_t) noexcept {}
+void __fastcall configure_title_text_state(
+    void*, void*, std::uint32_t value) noexcept {
+  set_text_surface_state(
+      fixed_text_layout_cursor().surface,
+      static_cast<std::uint8_t>(value));
+}
+
+void __fastcall configure_title_text_color(
+    void*, void*, std::uint32_t value) noexcept {
+  set_text_surface_color(
+      fixed_text_layout_cursor().surface,
+      static_cast<std::uint8_t>(value));
+}
+
+void configure_title_audio(
+    std::uint32_t first, std::uint32_t second, std::uint32_t third,
+    std::uint32_t fourth, std::uint32_t fifth) noexcept {
+  (void)play_avi(
+      fixed_string_state().data(),
+      reinterpret_cast<void*>(game_window_handle()),
+      static_cast<std::uint16_t>(first), static_cast<std::int32_t>(second),
+      static_cast<std::int32_t>(third), static_cast<std::int32_t>(fourth),
+      0U, fifth);
+}
+
+void disable_title_game_menu() noexcept {
+  enable_game_menu(0U);
+}
 
 constexpr std::uintptr_t kNativeSceneAvailable = 0x0048E7D0U;
 
@@ -136,15 +170,15 @@ StartupTitleSceneDependencies title_scene_dependencies = {
 
 TitleSceneExitDependencies title_exit_dependencies = {
     &wait_for_cursor_interaction_end,
-    &unused_no_arg,
-    &unused_method,
-    &unused_method,
+    &disable_title_game_menu,
+    &close_title_cd_audio,
+    &stop_title_direct_sound,
     &drain_renderer_messages_before_delay,
-    &unused_method_value,
-    &unused_method_value,
-    &unused_no_arg,
-    &unused_audio_config,
-    &unused_no_arg,
+    &configure_title_text_state,
+    &configure_title_text_color,
+    &refresh_selected_surface,
+    &configure_title_audio,
+    &fade_palette_to_black,
 };
 
 // DAT_0048E7D0 is initialized to one in the shipped image. The readable
@@ -193,15 +227,15 @@ void reset_title_scene_draw_dependencies() noexcept {
 void reset_title_scene_exit_dependencies() noexcept {
   title_exit_dependencies = {
       &wait_for_cursor_interaction_end,
-      &unused_no_arg,
-      &unused_method,
-      &unused_method,
+      &disable_title_game_menu,
+      &close_title_cd_audio,
+      &stop_title_direct_sound,
       &drain_renderer_messages_before_delay,
-      &unused_method_value,
-      &unused_method_value,
-      &unused_no_arg,
-      &unused_audio_config,
-      &unused_no_arg,
+      &configure_title_text_state,
+      &configure_title_text_color,
+      &refresh_selected_surface,
+      &configure_title_audio,
+      &fade_palette_to_black,
   };
 }
 

@@ -1276,19 +1276,16 @@ try {
             return @($active | Select-Object -Last $count -Unique)
         }
 
-        # At the beginning of a new native round no per-action candidate count
-        # has been published yet. The initial scan is the only valid source.
+        # At the beginning of a new native round, no per-action candidate
+        # count has been published yet. The initial scan is the only valid
+        # source. The original 0x44E111 scan accepts every record that is not
+        # masked by 0x80 and has status 7/configuration 2; it does not filter
+        # the 0x0D and 0x1E masks here.
         foreach ($match in [regex]::Matches(
                 $roundWindow,
                 '(?m)^battle-initial-candidate unit=(?<unit>\d+) ' +
-                'x=\d+ y=\d+ selection_flags=(?<selection>\d+) ' +
-                'action_flags=(?<action>\d+)\r?$')) {
-            $selectionFlags = [int] $match.Groups['selection'].Value
-            $actionFlags = [int] $match.Groups['action'].Value
-            if (($selectionFlags -band 2) -ne 0 -or
-                    ($actionFlags -band 8) -ne 0) {
-                continue
-            }
+                'x=\d+ y=\d+ selection_flags=\d+ ' +
+                'action_flags=\d+\r?$')) {
             if (-not $active.Contains([int] $match.Groups['unit'].Value)) {
                 [void] $active.Add([int] $match.Groups['unit'].Value)
             }
@@ -1330,12 +1327,8 @@ try {
         return @([regex]::Matches(
             $roundWindow,
             '(?m)^battle-initial-candidate unit=(?<unit>\d+) ' +
-            'x=(?<x>\d+) y=(?<y>\d+) selection_flags=(?<selection>\d+) ' +
-            'action_flags=(?<action>\d+)\r?$') |
-            Where-Object {
-                (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
-                    (([int] $_.Groups['action'].Value) -band 8) -eq 0
-            } |
+            'x=(?<x>\d+) y=(?<y>\d+) selection_flags=\d+ ' +
+            'action_flags=\d+\r?$') |
             ForEach-Object {
                 [pscustomobject] @{
                     Unit = [int] $_.Groups['unit'].Value
@@ -5570,22 +5563,16 @@ try {
                         'native dialogue wait {0}') -f $readyDialogueWaitCount)
                     continue
                 }
-                $readyInitialCandidate = @([regex]::Matches(
-                    $readyTrace,
-                    '(?m)^battle-initial-candidate unit=\d+ x=\d+ y=\d+ ' +
-                    'selection_flags=(?<selection>\d+) ' +
-                    'action_flags=(?<action>\d+)\r?$') | Where-Object {
-                        (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
-                            (([int] $_.Groups['action'].Value) -band 8) -eq 0
-                    }).Count -gt 0
+                $readyInitialCandidate = $readyTrace -match
+                    'battle-initial-candidate unit='
                 $readyActiveCandidate = $readyTrace -match
                     'battle-active-candidate unit='
                 $readyActionMenu = $readyWindows -match
                     'id=1287 class=Button .* visible=True'
-                # Initial candidates are valid after applying the recovered
-                # spent/action masks. The active-candidate list is published
-                # only after the first map interaction, so waiting for it
-                # would deadlock a freshly loaded checkpoint.
+                # The original round-entry scan treats status 7/configuration
+                # 2 records as active regardless of the later 0x02/0x08
+                # masks. Waiting for those masks would deadlock a freshly
+                # loaded checkpoint such as slot 1.
                 $readyForInput = $readyInitialCandidate -or
                     $readyActiveCandidate -or $readyActionMenu
                 if ($readyForInput) {
@@ -6147,12 +6134,7 @@ try {
                     $roundTrace,
                     '(?m)^battle-initial-candidate unit=(?<unit>\d+) ' +
                     'x=(?<x>\d+) y=(?<y>\d+) ' +
-                    'selection_flags=(?<selection>\d+) ' +
-                    'action_flags=(?<action>\d+)\r?$') |
-                    Where-Object {
-                        (([int] $_.Groups['selection'].Value) -band 2) -eq 0 -and
-                            (([int] $_.Groups['action'].Value) -band 8) -eq 0
-                    } |
+                    'selection_flags=\d+ action_flags=\d+\r?$') |
                     ForEach-Object {
                         [pscustomobject] @{
                             Unit = [int] $_.Groups['unit'].Value
