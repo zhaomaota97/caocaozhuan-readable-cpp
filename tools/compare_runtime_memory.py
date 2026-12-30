@@ -7,8 +7,7 @@ import frida
 
 
 SOURCE = r"""
-const base = Process.mainModule.base;
-const address = base.add(__ADDRESS__ - 0x400000);
+const address = ptr(__ADDRESS__);
 const bytes = address.readByteArray(__SIZE__);
 send({module: Process.mainModule.name, address: address.toString(),
       size: __SIZE__}, bytes);
