@@ -6,8 +6,8 @@
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstring>
-#include <string>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -21,6 +21,7 @@ constexpr std::uint32_t kStandardErrorSelector = 0xfffffff4U;
 constexpr std::uint32_t kMessageBoxType = 0x12010U;
 constexpr std::uint32_t kMaximumPath = 0x104U;
 constexpr std::size_t kPathTruncationThreshold = 0x3cU;
+constexpr std::size_t kDiagnosticMessageCapacity = 0x1000U;
 constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x10008914U;
 constexpr std::uintptr_t kNativeDiagnosticModePreferredAddress = 0x10008918U;
 constexpr char kProgramUnknown[] = "<program name unknown>";
@@ -156,15 +157,12 @@ void show_diagnostic(const RuntimeMessage& message) noexcept {
     }
   }
 
-  std::string text;
+  std::array<char, kDiagnosticMessageCapacity> text{};
   const auto* displayed_path = path.data() + path_start;
-  text.reserve(std::strlen(kMessagePrefix) + std::strlen(displayed_path) +
-               std::strlen(kMessageSeparator) + std::strlen(message.text));
-  text.append(kMessagePrefix);
-  text.append(displayed_path);
-  text.append(kMessageSeparator);
-  text.append(message.text);
-  (void)hooks.message_box(text.c_str(), kMessageCaption, kMessageBoxType);
+  (void)std::snprintf(
+      text.data(), text.size(), "%s%s%s%s", kMessagePrefix, displayed_path,
+      kMessageSeparator, message.text);
+  (void)hooks.message_box(text.data(), kMessageCaption, kMessageBoxType);
 }
 
 }  // namespace

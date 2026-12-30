@@ -5,8 +5,8 @@
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
+#include <cstdio>
 #include <cstring>
-#include <string>
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -24,6 +24,7 @@ constexpr std::size_t kRuntimePathLimit = 0x3cU;
 constexpr std::size_t kSecurityPathLimit = 0x3cU;
 constexpr std::size_t kRuntimeDisplayedTail = 0x3bU;
 constexpr std::size_t kSecurityDisplayedTail = 0x31U;
+constexpr std::size_t kRuntimeMessageCapacity = 0x1000U;
 constexpr std::uint32_t kFloatingPointSelector = 8U;
 
 constexpr std::uintptr_t kNativeShutdownModePreferredAddress = 0x1000A12CU;
@@ -360,17 +361,12 @@ void show_runtime_diagnostic(const RuntimeMessage& message) noexcept {
                 sizeof(kTruncationMarker) - 1U);
   }
 
-  std::string text;
-  text.reserve(std::strlen(kRuntimePrefix) +
-               std::strlen(displayed_path) +
-               std::strlen(kRuntimeSeparator) +
-               std::strlen(message.text));
-  text.append(kRuntimePrefix);
-  text.append(displayed_path);
-  text.append(kRuntimeSeparator);
-  text.append(message.text);
+  std::array<char, kRuntimeMessageCapacity> text{};
+  (void)std::snprintf(
+      text.data(), text.size(), "%s%s%s%s", kRuntimePrefix, displayed_path,
+      kRuntimeSeparator, message.text);
   (void)show_autodll_crt_message_box(
-      text.c_str(), kRuntimeCaption, kMessageBoxType);
+      text.data(), kRuntimeCaption, kMessageBoxType);
 }
 
 void invoke_one_argument_handler(

@@ -37,7 +37,7 @@ CACHE_SCHEMA = 9
 PLAN_CACHE_SCHEMA = 5
 SUITE_INDEX_SCHEMA = 2
 FILE_RECEIPT_SCHEMA = 2
-CODE_AUDIT_CACHE_SCHEMA = 2
+CODE_AUDIT_CACHE_SCHEMA = 3
 
 SOURCE_SUITE_ALIASES = {
     # sequence_runtime_test and its probe exercise the production dispatcher
@@ -80,6 +80,10 @@ _HOST_CRT_ALLOCATION = re.compile(
     r'(?<![\w:.>])(?:::)?(?:std::)?'
     r'(malloc|calloc|realloc|free)\s*\(',
     re.IGNORECASE,
+)
+_HOST_DYNAMIC_STL = re.compile(
+    r'\bstd::(string|vector|map|unordered_map|unordered_set|deque|list|'
+    r'unique_ptr|shared_ptr|function)\b',
 )
 
 
@@ -164,6 +168,13 @@ def audit_code_only_reentry(cache_path: Path | None = None) -> dict[str, int]:
             issues.append(
                 f'{relative}:{line}: host CRT allocation '
                 f'{match.group(1).lower()}'
+            )
+        for match in _HOST_DYNAMIC_STL.finditer(source):
+            line = source.count('\n', 0, match.start()) + 1
+            relative = path.relative_to(ROOT).as_posix()
+            issues.append(
+                f'{relative}:{line}: host dynamic STL storage '
+                f'{match.group(1)}'
             )
     if issues:
         raise RuntimeError(
@@ -1858,6 +1869,11 @@ def build_affected(
     requested = list(targets)
     if include_product:
         requested.append("caocao_readable_remake")
+    if any(
+        "autodll" in target or "koeicda" in target
+        for target in requested
+    ):
+        requested.append("dll_module_host")
     requested = sorted(set(requested))
 
     if not (build / "CMakeCache.txt").is_file():
@@ -1920,20 +1936,43 @@ def run_differential(
     address: str | None = None,
 ) -> dict[str, object]:
     start = time.monotonic()
-    command = [
-        sys.executable,
-        str(runner),
-        "--exe",
-        str(executable),
-        "--working-directory",
-        str(native),
-        "--cxx-probe",
-        str(probe),
-        "--output",
-        str(evidence),
-    ]
-    if address is not None:
-        command.extend(["--address", address])
+    runner_source = runner.read_text(encoding="utf-8", errors="replace")
+    if "--dll" in runner_source and "--host" in runner_source:
+        if stem.startswith("koeicda"):
+            image_name = "Koeicda.dll"
+        elif stem.startswith("autodll"):
+            image_name = "AutoDLL.dll"
+        else:
+            raise RuntimeError(
+                f"no native image mapping for differential {stem}"
+            )
+        command = [
+            sys.executable,
+            str(runner),
+            "--dll",
+            str(native / image_name),
+            "--host",
+            str(probe.parent / "dll_module_host.exe"),
+            "--cxx-probe",
+            str(probe),
+            "--output",
+            str(evidence),
+        ]
+    else:
+        command = [
+            sys.executable,
+            str(runner),
+            "--exe",
+            str(executable),
+            "--working-directory",
+            str(native),
+            "--cxx-probe",
+            str(probe),
+            "--output",
+            str(evidence),
+        ]
+        if address is not None:
+            command.extend(["--address", address])
     result = call_captured(
         command
     )
