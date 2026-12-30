@@ -1,5 +1,7 @@
 #include "support/autodll_runtime_error_fixture.hpp"
 
+#include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/native_object_lifecycle.hpp>
 
 #include <array>
@@ -31,7 +33,7 @@ void __cdecl mapped_display_banner() noexcept {
   mapped_trace += "banner;";
 }
 
-void __stdcall mapped_write_message(std::uint32_t message) noexcept {
+void __cdecl mapped_write_message(std::uint32_t message) noexcept {
   mapped_trace += "message:" + std::to_string(message) + ';';
 }
 
@@ -83,6 +85,17 @@ bool mapped_state_is_wired() {
 
 int main(int argc, char** argv) {
   if (argc != 2) return 2;
+  caocao::native::reset_autodll_runtime_error_dependencies();
+  const auto& production =
+      caocao::native::autodll_runtime_error_dependencies();
+  if (production.state == nullptr ||
+      production.display_banner !=
+          &caocao::native::display_autodll_runtime_banner ||
+      production.write_message !=
+          &caocao::native::write_autodll_runtime_message ||
+      production.exit_process == nullptr) {
+    return 5;
+  }
   if (!mapped_state_is_wired()) return 1;
   using namespace autodll_runtime_error_test_support;
   const auto vectors = load_vectors(argv[1]);

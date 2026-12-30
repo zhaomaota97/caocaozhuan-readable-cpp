@@ -1,8 +1,26 @@
 #include "support/autodll_locks_fixture.hpp"
 
+#include <caocao/native/autodll_runtime_error.hpp>
+
 #include <iostream>
 
 namespace {
+
+bool invalid_parameter_banner = false;
+std::uint32_t invalid_parameter_message = 0U;
+std::uint32_t invalid_parameter_exit = 0U;
+
+void __cdecl record_invalid_banner() noexcept {
+  invalid_parameter_banner = true;
+}
+
+void __cdecl record_invalid_message(std::uint32_t message) noexcept {
+  invalid_parameter_message = message;
+}
+
+void __cdecl record_invalid_exit(std::uint32_t code) noexcept {
+  invalid_parameter_exit = code;
+}
 
 bool production_lock_defaults_are_wired() {
   using namespace caocao::native;
@@ -23,6 +41,19 @@ bool production_lock_defaults_are_wired() {
     return false;
   }
   hooks.delete_critical_section(&compatibility_section);
+
+  reset_autodll_runtime_error_dependencies();
+  auto& errors = autodll_runtime_error_dependencies();
+  errors.state->shutdown_mode = 1U;
+  errors.display_banner = &record_invalid_banner;
+  errors.write_message = &record_invalid_message;
+  errors.exit_process = &record_invalid_exit;
+  hooks.invalid_parameter(17U);
+  reset_autodll_runtime_error_dependencies();
+  if (!invalid_parameter_banner || invalid_parameter_message != 17U ||
+      invalid_parameter_exit != 0xFFU) {
+    return false;
+  }
   reset_autodll_lock_dependencies();
   return true;
 }

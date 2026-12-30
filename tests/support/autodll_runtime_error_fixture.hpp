@@ -43,7 +43,7 @@ inline std::vector<Vector> load_vectors(const char* path) {
 inline std::string trace;
 
 inline void __cdecl display_banner() noexcept { trace += "banner;"; }
-inline void __stdcall write_message(std::uint32_t message) noexcept {
+inline void __cdecl write_message(std::uint32_t message) noexcept {
   trace += "message:" + std::to_string(message) + ';';
 }
 inline void __cdecl exit_process(std::uint32_t code) noexcept {

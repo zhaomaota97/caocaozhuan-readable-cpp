@@ -1,4 +1,5 @@
 #include <caocao/native/autodll_locks.hpp>
+#include <caocao/native/autodll_runtime_error.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -95,7 +96,9 @@ std::uint32_t* __cdecl default_get_last_error() noexcept {
   return &value;
 }
 
-void __cdecl default_invalid_parameter(std::uint32_t) noexcept {}
+void __cdecl default_invalid_parameter(std::uint32_t parameter) noexcept {
+  terminate_autodll_with_runtime_error(parameter);
+}
 
 void __cdecl default_unwind_lock_initialization(
     std::int32_t, void*) noexcept {}

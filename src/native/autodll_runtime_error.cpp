@@ -1,4 +1,6 @@
 #include <caocao/native/autodll_runtime_error.hpp>
+#include <caocao/native/autodll_runtime_banner.hpp>
+#include <caocao/native/autodll_runtime_diagnostics.hpp>
 #include <caocao/native/native_module_addresses.hpp>
 
 #include <caocao/native/native_object_lifecycle.hpp>
@@ -39,8 +41,8 @@ void __cdecl default_exit_process(std::uint32_t code) noexcept {
 
 const AutoDllRuntimeErrorDependencies kDefaultDependencies = {
     &default_state,
-    nullptr,
-    nullptr,
+    &display_autodll_runtime_banner,
+    &write_autodll_runtime_message,
     &default_exit_process,
 };
 

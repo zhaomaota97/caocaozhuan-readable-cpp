@@ -12,7 +12,7 @@ struct AutoDllRuntimeErrorState {
 struct AutoDllRuntimeErrorDependencies {
   AutoDllRuntimeErrorState* state;
   void(__cdecl* display_banner)() noexcept;
-  void(__stdcall* write_message)(std::uint32_t message) noexcept;
+  void(__cdecl* write_message)(std::uint32_t message) noexcept;
   void(__cdecl* exit_process)(std::uint32_t code) noexcept;
 };
 
