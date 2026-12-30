@@ -391,7 +391,7 @@ int main() {
     store_u16(sequence.data(), 0x40, 0);
     store_u16(sequence.data(), 0x42, 7);
     check(caocao::native::reload_sequence_entries(
-              object.data(), nullptr) == 0U,
+              object.data(), nullptr) == 1U,
           131);
     check(fake.virtual_8_index == 4U, 132);
   }

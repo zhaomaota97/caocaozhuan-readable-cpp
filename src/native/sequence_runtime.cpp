@@ -157,7 +157,6 @@ std::uint32_t __fastcall reload_sequence_entries(
     return sequence_entry_trace_requested &&
         readable_runtime_trace_enabled();
   };
-
   if (static_cast<std::uint16_t>(load_u32(object, 0x10U)) != 0xffffU) {
     if (dependencies.invoke_virtual_c(object, nullptr) != 0U) return 0U;
     store_u16(object, 0x10U, 0xffffU);
@@ -198,10 +197,6 @@ std::uint32_t __fastcall reload_sequence_entries(
 
   std::array<std::uint32_t, 5> result{};
   (void)initialize_fields_initialize_control_window(result.data());
-  // FUN_004100a1 keeps this flag across every entry.  Resetting it per entry
-  // accepts the whole sequence when only the final entry followed the
-  // unambiguous path, which can leave object+0x04 pointing at the wrong entry.
-  bool all_states_are_one = true;
   for (std::uint32_t index = 0; index < count; ++index) {
     read_sequence_words(object, nullptr,
                                static_cast<std::int32_t>(index));
@@ -210,6 +205,10 @@ std::uint32_t __fastcall reload_sequence_entries(
     }
     (void)consume_packed_word(object, nullptr);
 
+    // FUN_004100a1 initializes this flag inside the entry loop.  A failure in
+    // an earlier entry must not suppress the object snapshot produced by a
+    // later successful entry.
+    bool all_states_are_one = true;
     std::uint32_t state = 0;
     do {
       state = dependencies.invoke_virtual_8(object, nullptr);

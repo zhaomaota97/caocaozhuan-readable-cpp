@@ -28,7 +28,7 @@ std::intptr_t __fastcall load_dialog_open(
 
 void __fastcall load_dialog_destroy(void*) noexcept {}
 
-void check_successful_load_clears_title_loop_status() {
+void check_successful_load_preserves_title_loop_status() {
   using caocao::native::choose_load_state_with_status;
   using caocao::native::dialog_flow_state;
   using caocao::native::save_dialog_dependencies;
@@ -40,7 +40,7 @@ void check_successful_load_clears_title_loop_status() {
             &load_dialog_destroy};
   dialog_flow_state().status_run_start_dialog_flow = 1;
   choose_load_state_with_status();
-  require(dialog_flow_state().status_run_start_dialog_flow == 0);
+  require(dialog_flow_state().status_run_start_dialog_flow == 1);
   require(load_dialog_open_calls == 1U);
 
   load_dialog_result = -1;
@@ -78,7 +78,7 @@ void check(const caocao::test_support::FlowVector& vector,
 
 int main() {
   using caocao::test_support::FlowVector;
-  check_successful_load_clears_title_loop_status();
+  check_successful_load_preserves_title_loop_status();
   FlowVector immediate{};
   immediate.selections = {3};
   immediate.check_result = 1;

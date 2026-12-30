@@ -156,14 +156,7 @@ DialogFlowState& dialog_flow_state() noexcept {
 }
 
 void choose_load_state_with_status() noexcept {
-  const auto loaded = load_state_dialog();
-  if (loaded != 0U &&
-      dialog_flow_state().status_run_start_dialog_flow == 1) {
-    // The successful load leaves the title-loop status clear in the shipped
-    // runtime. The following sequence refresh must therefore take the reset
-    // branch before it executes the restored script.
-    dialog_flow_state().status_run_start_dialog_flow = 0;
-  }
+  (void)load_state_dialog();
 }
 
 void* start_dialog_window_procedure() noexcept {

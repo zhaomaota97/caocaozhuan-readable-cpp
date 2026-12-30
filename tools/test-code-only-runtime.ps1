@@ -493,10 +493,14 @@ function Get-LoadedSequenceCommandPrefix {
 
 function Test-LoadedSequenceCommandPrefix {
     param(
-        [Parameter(Mandatory = $true)] [int[]] $Actual,
+        [Parameter(Mandatory = $true)]
+        [AllowNull()]
+        [int[]] $Actual,
         [Parameter(Mandatory = $true)] [int[]] $Expected
     )
-    if ($Actual.Count -lt $Expected.Count) { return $false }
+    if ($null -eq $Actual -or $Actual.Count -lt $Expected.Count) {
+        return $false
+    }
     for ($index = 0; $index -lt $Expected.Count; ++$index) {
         if ($Actual[$index] -ne $Expected[$index]) { return $false }
     }
