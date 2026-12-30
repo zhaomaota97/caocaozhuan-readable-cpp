@@ -2,13 +2,12 @@
 
 #include <caocao/native/exact_helpers.hpp>
 #include <caocao/native/game_globals.hpp>
+#include <caocao/native/startup_heap.hpp>
 
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
-
-#include <cstdlib>
 
 namespace caocao::native {
 namespace {
@@ -52,12 +51,14 @@ std::int32_t __stdcall wide_to_multi_byte(
 }
 
 void* __cdecl allocate_bytes(std::int32_t bytes) noexcept {
-  return std::calloc(1, static_cast<std::size_t>(
-      static_cast<std::uint32_t>(bytes)));
+  const auto block =
+      allocate_heap_block_main(static_cast<std::uint32_t>(bytes));
+  return reinterpret_cast<void*>(static_cast<std::uintptr_t>(block));
 }
 
 void __cdecl release_bytes(void* buffer) noexcept {
-  std::free(buffer);
+  free_heap_block_main(static_cast<std::uint32_t>(
+      reinterpret_cast<std::uintptr_t>(buffer)));
 }
 
 constexpr AnsiStringCaseDependencies kDefaultDependencies = {
